@@ -39,9 +39,10 @@ Only after P1 and P2 say the sailing and the risk are worth it:
    Jacobian.
 2. **The boats from the core** (C1): Unity draws `core/Sea`'s boats and feeds
    it input; the hull model, foils, sail and bilge are already built and tested.
-4. **Two players on one deck**, online.
-5. **The updater** wired up from the start.
-6. **Probes** (scripted pass or fail scenarios, from the 5e game's
-   `tools/probe.sh`), for example: the raft swamps within 60 s in a 2 m
-   swell and the longship doesn't; a boat without a keel can't make ground
-   upwind; two machines put the same boat on the same wave.
+3. **Two players on one deck**, online.
+4. **The updater** wired up from the start.
+5. **Probes** (scripted pass or fail scenarios, from the 5e game's
+   `tools/probe.sh`) that replay the core's scenarios in the scene, for
+   example: the dugout swamps lying beam on to a strong sea and the longship
+   doesn't; the raft can't make ground upwind; two machines put the same boat
+   on the same wave.
