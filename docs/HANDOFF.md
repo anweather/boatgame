@@ -78,10 +78,17 @@ All on branch `u1-sailing-test` (not merged to `main`).
     term, `seep`: sunlight scattered right through, falling off slowly with the cloud above, so thin
     parts glow and thick parts are grey. From the side and at 45 degrees it's a white and grey quilt
     with blue cracks and ragged holes.
-  - Still wrong: the deck has no big dark grey masses (the second and third photos) and its cells
-    are soft pads without texture; straight up, the holes are still large; far tall clouds lit from
-    the front are flat pale panes with step banding; the anvil is thick, with lobes of the core
-    poking through it; the storm is a plain cone from 23 km.
+  - The user circled the deck seen from below as bad (smooth white pads, big holes). Fixed in the
+    third pass: the cells are pushed about by small noise (ragged, not round), the carving uses the
+    smaller noise and more edge detail for decks, the cut is lower (holes are small), the deck is
+    denser (0.6 of a cumulus), `seep` falls off faster, and the sky's light reaches less far into
+    thick cloud (`ambient` times `0.45 + 0.55 * exp(-0.04 * od)`), which also darkened the bodies
+    of cumulus and storms. The deck is now a textured grey and white sheet with small ragged holes.
+    The user hasn't judged this pass yet.
+  - Still wrong: some small cumulus are tall thin blobs (worst in the `grey-veil` view); far tall
+    clouds lit from the front are flat pale panes with step banding; the anvil is thick and ragged,
+    with lobes of the core poking through it; the storm is a plain cone from 23 km; straight up,
+    the deck still has one large hole in the test view.
   - What failed and why (so it isn't repeated): footprints from slices of the 3D shape noise (too
     jagged: clouds rose as steep slabs the noise couldn't billow); an envelope that saturates just
     inside the surface (smooth plastic slabs: the carving only works where the envelope rises
@@ -111,9 +118,7 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 1. D11 step 2 (item 5 below) is what the user asked for most recently: realistic weather patterns
    and storms. Start there, or with stratus and fog if a short job is wanted.
-2. Finish phase 3: the deck's dark masses (thickness and density varying more over 5 to 10 km,
-   and `seep` against the ambient light: the numbers are in `Clouds` and the last line of
-   `Density`); texture on the deck's cells; a thinner, wider anvil that the core doesn't poke
+2. Finish phase 3: the tall thin cumulus blobs; a thinner, wider anvil that the core doesn't poke
    through; more billow on the storm's sides.
 3. Phase 4, lighting: in-scatter probability darkening edges and bases, height-graded ambient,
    dark sea bounce, back-scatter floor, two-octave multi-scatter (report, section on lighting).

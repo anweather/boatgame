@@ -265,8 +265,10 @@ float Density(float3 p, float dist, out float local, out float storm)
     float foot = saturate((cells.r - (1.0 - air * (0.8 + 0.4 * cells.g))) / 0.5);
     // A deck (stratocumulus) is a sheet of small cells, 750 m across, nearly closed: the blue is thin
     // cracks between cells and a few ragged holes where the air is a little drier.
-    float2 small = Footprints(q.xz * 4.0 + warp * 1500.0, 24000.0);
-    float sheet = saturate((small.r * 0.7 + cells.r * 0.3 - (1.0 - air * (1.0 + 0.3 * cells.g))) / 0.35);
+    // The cells are pushed about by small noise, so they're ragged shapes, not round pads.
+    float2 push = float2(Noise2(q.xz / 3000.0, 0.29), Noise2(q.xz / 3000.0, 0.83)) - 0.5;
+    float2 small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0);
+    float sheet = saturate((small.r * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);
     foot = lerp(sheet, foot, type);
     // A building weather cell is one mass with a few broad heads (cells 7.5 km across); a storm's core
     // is one mountain.
@@ -301,9 +303,11 @@ float Density(float3 p, float dist, out float local, out float storm)
     // billows (or their tops break into shreds).
     float carve = lerp(lerp(0.5, 0.8, type), 0.7, tall);
     if (envelope < 0.03) return sheets * boost;
-    // Big lumps (4 km) and smaller ones (1.5 km), taken off the envelope; tall clouds mostly the big.
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * lerp(0.5, 0.8, tall)
-            + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * lerp(0.5, 0.2, tall);
+    // Big lumps (4 km) and smaller ones (1.5 km), taken off the envelope; tall clouds mostly the big,
+    // decks mostly the small.
+    float big = lerp(lerp(0.25, 0.5, type), 0.8, tall);
+    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * big
+            + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * (1.0 - big);
     float v = envelope - carve * (1.0 - n) - 0.03;
     float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist);
     if (detail > 0.0 && v > -0.15)
@@ -315,10 +319,11 @@ float Density(float3 p, float dist, out float local, out float storm)
         if (fine > 0.0)
             dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, 0).r * 0.35, fine);
         float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall));
-        v -= erode * 0.15 * detail;
+        // A deck's edges and underside are the most ragged.
+        v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail;
     }
     // A deck is thinner stuff than a cumulus: the sun seeps through it, more where it's thin.
-    return max(saturate(v * 4.0) * 2.0 * lerp(0.35, 1.0, saturate(type + tall + rainSheet)), sheets) * boost;
+    return max(saturate(v * 4.0) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)), sheets) * boost;
 }
 
 // How much cloud lies between a point and the sun (optical depth), in steps that grow outward.
@@ -373,8 +378,10 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             // Sunlight that seeps right through, scattered many times: it falls off slowly with the
             // cloud above (not exponentially), so a thin sheet glows white from below and a thick mass
             // is grey. It comes from all round, so the phase doesn't apply.
-            float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.2 * od) * 0.35;
-            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.45, storm);
+            float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
+            // The sky's light gets less far into thick cloud too: grey bodies, dark bases.
+            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.45, storm)
+                * (0.45 + 0.55 * exp(-0.04 * od));
             float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit * phase + seep) + ambient;
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
