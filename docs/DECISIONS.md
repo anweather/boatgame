@@ -12,3 +12,4 @@
 | D8 | [The song leads to the island](adr/0008-the-song-leads-to-the-island.md) | Proposed |
 | D9 | [Boats are made of parts you join, break and mend](adr/0009-boats-are-made-of-parts.md) | Proposed |
 | D10 | [Weather is regional cells from the seed](adr/0010-weather-is-regional-cells.md) | Proposed |
+| D11 | [Weather is systems, fronts and cells, and every cloud has its place](adr/0011-weather-is-systems-fronts-and-cells.md) | Accepted |

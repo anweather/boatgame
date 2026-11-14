@@ -1,6 +1,6 @@
 # Handoff
 
-Where the work stands, for the next session. Updated 2026-11-14.
+Where the work stands, for the next session. Updated 2026-11-14 (second session).
 
 ## Read first
 
@@ -10,7 +10,9 @@ Where the work stands, for the next session. Updated 2026-11-14.
    weather, with the five-phase plan this work follows. Its notes are in
    `research_notes/Realistic sky and weather/` (`cloud_rendering_techniques.md` has the Nubis,
    Frostbite and Red Dead formulas).
-3. `docs/adr/0010-weather-is-regional-cells.md` (the weather, and phases 1 and 2), and
+3. `docs/adr/0011-weather-is-systems-fronts-and-cells.md` (every cloud type and where it lives,
+   pressure systems and fronts, the build order: the plan from here),
+   `docs/adr/0010-weather-is-regional-cells.md` (the weather cells, and phases 1 and 2), and
    `docs/adr/0009-boats-are-made-of-parts.md`.
 4. The cloud code: `unity/Assets/Boat/Shaders/SkyCommon.hlsl` (`Density`, `Clouds`), `Sky.shader`,
    `CloudPass.shader`, `Scripts/Sea/Sky.cs`, `Scripts/Sea/WeatherCells.cs`, `Scripts/Sea/CloudFeature.cs`.
@@ -39,24 +41,49 @@ All on branch `u1-sailing-test` (not merged to `main`).
   by camera rotation, clamped to the neighbourhood; the skybox looks clouds up by direction. Grain
   is gone. Level of detail: steps 25-400 m by distance, a fine 150 m billow octave near, detail
   fading out far, 3 light samples far. GPU cost not measured (the Editor wasn't GPU-bound).
-- **Phase 3, the density model (in progress, not right):** commit `fcb6e66` (WIP). The puff map is
-  gone. `Density` now: smooth coverage = regional humidity times broad 6 km noise; continuous type
-  (0 stratus to 1 cumulus) sets height and profile; 3D noise (Perlin-Worley, 4 km and 1.5 km) times
-  the profile, cut at one minus the coverage (Nubis 2017); tops lean downwind; towers and storm
-  cores from the regional fields (last change: soft ramps instead of hard steps, never looked at).
-  Noise textures are stretched to fill 0..1 (they were bunched low: median 0.2).
-  - Better: cumulus overhead are round, 3D, cauliflower-topped, and glow at dusk.
-  - Still wrong: towers and storms read as shards, glass slivers or "factory chimneys"; fair
-    weather has confetti; overcast regions are crowded puffs, not stratocumulus sheets; bodies are
-    too white (phase 4 lighting not started).
-  - What was tried and why it failed (so it isn't repeated): a 2D footprint noise as each cloud's
-    outline extruded upward made columns and drips; pinning coverage to 1 for tall clouds made
-    walls (the weather field's edge extruded); a hard `saturate(x*2.2-0.2)` storm core made
-    cylinders and cakes; strong detail erosion after stretching the noise made torn, speckled edges.
-  - The last good-looking commit for comparison is `b5054a8` (phase 2, the old puff map).
+- **Phase 3, the density model (second pass, uncommitted, much better; the user hasn't judged it
+  yet):** `Density` in `SkyCommon.hlsl` is now an envelope that noise carves (Nubis 2022's value
+  erosion), not noise cut by a smooth coverage:
+  - Footprints: a new 2D texture `_CloudFoot` (`Sky.cs`, `Footprints()`: r round cells, 1 in the
+    middle falling steadily to 0 at the rim; g broad lumps), 3 km cells, cut by the regional
+    humidity. Nothing is cloud outside a footprint, so the confetti is gone.
+  - Heights are a flat field: decks 600 m, cumulus to 2 km (taller the bigger the footprint), a
+    building cell's heads to 6 km, a storm's core a mountain with shoulders up to the anvil.
+  - Envelope: for low clouds the footprint times a relative height profile; for tall clouds the
+    depth under the top over 1.7 km. Then `v = envelope - carve * (1 - noise)`.
+  - The anvil is one sheet over the storm with a lumpy rim. `LowSheet` is gone (overcast now makes
+    the air damp enough to deck over).
+  - The regional weather is read through a cubic filter and the 2D noise through `Smooth()`.
+  - Judged by `tools/sky.sh` sheets: cumulus are heaps with flat grey bases and billowing tops; the
+    building cell is a piled congestus mass; the storm is a mountain narrowing to a spread anvil,
+    lit pink at dusk, rain under it.
+  - The deck (stratocumulus), after the user's three new photos (nearly overcast sheets: a quilt
+    of small cells with blue cracks; grey masses with bright thin patches; dark against the sun):
+    where the air is damp (type goes to 0 by humidity 0.8) the footprint is a sheet of 750 m cells
+    (`small`, the footprint map at four times the scale), nearly closed, 300 to 850 m thick and
+    thinner cell by cell; its stuff is a third as dense as a cumulus's; and `Clouds` has a new light
+    term, `seep`: sunlight scattered right through, falling off slowly with the cloud above, so thin
+    parts glow and thick parts are grey. From the side and at 45 degrees it's a white and grey quilt
+    with blue cracks and ragged holes.
+  - Still wrong: the deck has no big dark grey masses (the second and third photos) and its cells
+    are soft pads without texture; straight up, the holes are still large; far tall clouds lit from
+    the front are flat pale panes with step banding; the anvil is thick, with lobes of the core
+    poking through it; the storm is a plain cone from 23 km.
+  - What failed and why (so it isn't repeated): footprints from slices of the 3D shape noise (too
+    jagged: clouds rose as steep slabs the noise couldn't billow); an envelope that saturates just
+    inside the surface (smooth plastic slabs: the carving only works where the envelope rises
+    across the whole cloud); smoothstep texel blending on the 1 km regional texture (terraces and
+    boxes in the towers); a relative height profile on tall clouds (their upper third in shreds).
+    From the first pass: a hard storm core made cylinders; strong detail erosion made torn edges.
+  - For comparison: `fcb6e66` is the first pass (shards, confetti), `b5054a8` the old puff map.
 
 ## Decisions from the user to keep
 
+- Every type of cloud, and realistic weather patterns and storms (the user, 2026-11-14): D11 is
+  the plan, accepted. Weather rolls in about ten minutes after its first sign: quick, not
+  hyper-real. The wind's direction and strength come from the weather systems.
+- Decks matter most: the user's latest three photos are all nearly overcast sheets (85 to 95%
+  cover, the blue only cracks and ragged holes, grey where thick and glowing white where thin).
 - Realistic skies, judged against the user's own photos (described in the research report): broken
   to mostly cloudy stratocumulus decks with grey undersides and blue holes; tall sunlit towering
   cumulus; a distant cumulonimbus at dusk with a pink/gold anvil. Variety matters, and more cloud
@@ -69,42 +96,50 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 ## Next steps, in order
 
-1. Fix phase 3 against the photos. Suggested order: get tall clouds right (one broad, billowing
-   cumulonimbus with a flat anvil, not shards), then a real stratocumulus deck type (wide, flat,
-   noise stretched sideways for low types, sheets that merge), then remove confetti. Consider
-   Nubis 2022 (separate bottom and top type, `saturate(noise - (1 - profile*coverage))`) or HDRP's
-   cloud map + LUT layout. Judge each change with screenshots before moving on.
-2. Phase 4, lighting: in-scatter probability darkening edges and bases, height-graded ambient,
+1. Get the user's verdict on the second pass (run `tools/sky.sh <folder>` and
+   `python tools/sheet.py <folder>`, or let them fly it), then commit it if they agree.
+2. Finish phase 3: the deck's dark masses (thickness and density varying more over 5 to 10 km,
+   and `seep` against the ambient light: the numbers are in `Clouds` and the last line of
+   `Density`); texture on the deck's cells; a thinner, wider anvil that the core doesn't poke
+   through; more billow on the storm's sides.
+3. Phase 4, lighting: in-scatter probability darkening edges and bases, height-graded ambient,
    dark sea bounce, back-scatter floor, two-octave multi-scatter (report, section on lighting).
-3. Raise how much of the map is overcast (`WeatherCells.At`: the background `overcast` term).
-4. Phase 5, the weather systems (pressure systems, fronts, convective cells): needs an ADR first.
-5. Measure the cloud pass's GPU cost (a GPU timer, or a build).
+4. Raise how much of the map is overcast (`WeatherCells.At`: the background `overcast` term).
+5. D11's build order: (1) the missing clouds in the shader with a second regional texture
+   (stratus and fog, nimbostratus, altostratus, cirrostratus with a halo, cirrocumulus), each with a
+   view in `tools/sky-views.txt`; (2) `WeatherCells` grown into lows, highs and fronts; (3)
+   lightning, thunder, the gust front, swell; (4) the time of day from the shared clock. Before
+   tuning sizes and speeds, the paper test in D11 (a front on P2's forecast strip).
+6. Fewer storms at once: at clock 300 to 1500 the seed-1 map has three to five (the user wants
+   one or two towering clouds in view). The numbers are in `WeatherCells` (`Slots`, the fate share).
+7. Measure the cloud pass's GPU cost (a GPU timer, or a build).
 
 ## How to work here
 
 - The Editor is driven with the `unity` CLI (see `unity/CLAUDE.md`). Tests: `unity command script
   eval --result-only --timeout 300 -- --code "$(cat ../tools/tests.cs)"` (19 pass).
-- Screenshots: `tools/shots.sh <folder>` (aboard and overview). For the sky over time the session
-  used scratch scripts (now likely gone): set `SeaClock.Source = () => T` and `Sky.Instance.hour`
-  in Play mode through `unity command eval`, place `Camera.main` (after `helm.Aboard(false)` and
-  disabling `overview` and `HelmHud`), tick a few seconds of evals, then `unity command capture
-  --result-only -- game_view --output-path <win path>`. Rebuild those first; they are the only way
-  to judge clouds.
-- After editing `SkyCommon.hlsl`, force a reimport of `Sky.shader` and `CloudPass.shader`
-  (`AssetDatabase.ImportAsset(..., ForceUpdate)`) or captures may show the old shader. Check
-  `ShaderUtil.GetShaderMessages` for errors (the console keeps stale ones).
+- Screenshots: `tools/shots.sh <folder>` (aboard and overview). For the sky: `tools/sky.sh <folder>`
+  shoots the ten views in `tools/sky-views.txt` (a storm near, far and at dusk; a building cell;
+  damp air low, high, straight up and toward the sun; fair weather), each at a fixed clock and time of day, in Play
+  mode, after 90 frames; `python tools/sheet.py <folder>` makes `sheet.png` of them. It leaves Play
+  mode running (`--stop` to end it). Don't pipe it into `head` (that kills it after one shot).
+- Read an eval's answer with `unity command eval --result-only`: the plain output's "success"
+  column is `true` whatever the code returned (this hid that shots were being taken in edit mode,
+  where the kept clouds never settle and the camera move lands on the edited scene).
+- After editing `SkyCommon.hlsl`, the shaders need a forced reimport or captures show the old
+  one; `tools/sky.sh` does it and prints "shaders ok" or the errors.
 - Values the cloud pass reads must be set as globals: `Sky.cs` sets each through `SetF/SetV/SetT`
   (material and global). A uniform only given a default in a shader's Properties block reads 0 in
   the pass (this hid all sunlight on clouds once).
 - Noise scales must divide 120 km (the clouds' wrap) or the drift wrap shows a seam.
-- Long inline Python in a bash heredoc can mangle `\n` and apostrophes: write scripts to a file.
+- Inline Python in a bash heredoc breaks on apostrophes and mangles `\n` and `\r`: write the script
+  to a file and run that.
 - Build the scene only with Play mode stopped. LF line endings (`sed -i 's/\r$//'`).
 - Commit only when the user asks; the branch is `u1-sailing-test`.
 
 ## Loose ends
 
-- Phase 3 is committed as WIP (`fcb6e66`), not finished; nothing is pushed unless this handoff's
-  commit was.
-- Screenshots and scratch scripts were in the session's temp scratchpad and may be gone.
-- Open question for the user: whether to aim phase 3 straight at the overcast-deck photo before the
-  tall clouds.
+- The user said to commit as needed: commit and push on `u1-sailing-test` at each working step.
+- The before and after sheets were in the session's temp scratchpad and may be gone; `tools/sky.sh`
+  remakes them (check out `fcb6e66`'s `SkyCommon.hlsl` and `Sky.cs` for the before).
+- `unity recompile` answered HTTP 400 once this session; entering Play mode compiled the change.

@@ -1,7 +1,7 @@
 // The sky (Sky.cs): a blue dome with the sun, cirrus high up, and the clouds marched through per pixel,
 // after Guerrilla's Nubis clouds (docs/IDEAS.md). Two maps say where cloud is:
-//   - the cloud map (_CloudWeather, from the seed): where each cumulus puff is and how tall it is, and
-//     patches of altocumulus;
+//   - the footprints (_CloudFoot, Sky.cs): round cells a few kilometres across, where clouds stand;
+//     cut by how damp the air is they're separate cumulus or join into a deck (SkyCommon.hlsl, Density);
 //   - the regional weather (_CloudRegion, WeatherCells, round the camera): r how damp the air is (more,
 //     bigger clouds), g how tall clouds grow (towers where a cell is building), b how stormy (one huge
 //     dark cumulonimbus with an anvil, rain under it), a a grey sheet of low cloud (stratocumulus,

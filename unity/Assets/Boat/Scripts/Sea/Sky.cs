@@ -35,6 +35,7 @@ public class Sky : MonoBehaviour
     const int MapTexels = 512;
 
     static Texture3D shape, detail;
+    static Texture2D footprints;
     ReflectionProbe probe;
     float nextProbe, nextRegion, nextAmbient;
     Texture2D region;
@@ -74,7 +75,7 @@ public class Sky : MonoBehaviour
     }
 
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
-        ShapeId = Shader.PropertyToID("_CloudShape"), DetailId = Shader.PropertyToID("_CloudDetail"),
+        ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
         WindId = Shader.PropertyToID("_CloudWind"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
         CirrusId = Shader.PropertyToID("_CirrusCover"), DensityId = Shader.PropertyToID("_CloudDensity"),
@@ -93,6 +94,8 @@ public class Sky : MonoBehaviour
         if (detail == null) detail = Noise3D("Cloud detail", 32, Detail);
         SetT(ShapeId, shape);
         SetT(DetailId, detail);
+        if (footprints == null) footprints = Footprints();
+        SetT(FootId, footprints);
         SetT(TransmittanceId, Atmosphere.TransmittanceTable);
         SetT(MultiId, Atmosphere.MultipleScatteringTable);
         if (sun != null && !sunBaseKept)
@@ -384,6 +387,64 @@ public class Sky : MonoBehaviour
         float lumps = Value(p, 4);
         float pw = Mathf.Clamp01((lumps - (1f - worley)) / Mathf.Max(worley, 1e-3f));
         return Mathf.Clamp01(0.7f * pw + 0.3f * worley);
+    }
+
+    // Where clouds stand (SkyCommon.hlsl, Density), tiling: r round cells, 1 at each one's middle and
+    // falling steadily to 0 at its rim (cut low, they join into a deck with cracks; cut high, they're
+    // separate heaps); g broad smooth lumps, for clouds gathering in groups.
+    static Texture2D Footprints()
+    {
+        const int n = 256;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false, true)
+        {
+            name = "Cloud footprints",
+            wrapMode = TextureWrapMode.Repeat,
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.DontSave,
+        };
+        var r = new float[n * n];
+        var g = new float[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                var p = new Vector2(x, y) / n;
+                r[y * n + x] = 0.8f * Cells2(p, 8) + 0.2f * Cells2(p, 16);
+                g[y * n + x] = Value(new Vector3(p.x, p.y, 0.4f), 3);
+            }
+        Stretch(r);
+        Stretch(g);
+        var px = new Color32[n * n];
+        for (int i = 0; i < px.Length; i++) px[i] = new Color32((byte)(r[i] * 255f), (byte)(g[i] * 255f), 0, 255);
+        tex.SetPixels32(px);
+        tex.Apply(false);
+        return tex;
+    }
+
+    // Stretched to fill 0..1, from the 1st to the 99th percentile.
+    static void Stretch(float[] v)
+    {
+        var sorted = (float[])v.Clone();
+        System.Array.Sort(sorted);
+        float lo = sorted[sorted.Length / 100], hi = sorted[sorted.Length * 99 / 100];
+        for (int i = 0; i < v.Length; i++) v[i] = Mathf.Clamp01((v[i] - lo) / Mathf.Max(hi - lo, 1e-4f));
+    }
+
+    // Flat cellular noise, one minus the distance to the nearest point, tiling over [0,1)^2.
+    static float Cells2(Vector2 p, int n)
+    {
+        var q = p * n;
+        int cx = Mathf.FloorToInt(q.x), cy = Mathf.FloorToInt(q.y);
+        float best = 9f;
+        for (int y = -1; y <= 1; y++)
+            for (int x = -1; x <= 1; x++)
+            {
+                int ix = cx + x, iy = cy + y;
+                int k = (((iy % n) + n) % n) * n + ((ix % n) + n) % n;
+                var point = new Vector2(ix + H(n, k, 31), iy + H(n, k, 32));
+                float d = (point - q).sqrMagnitude;
+                if (d < best) best = d;
+            }
+        return 1f - Mathf.Clamp01(Mathf.Sqrt(best));
     }
 
     static float Detail(Vector3 p) => Worley(p, 4, 0.6f, 0.3f, 0.1f);

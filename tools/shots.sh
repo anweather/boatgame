@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../unity" || exit 1
 u() { unity command --no-banner "$@"; }
 tick() { i=0; while [ $i -lt "$1" ]; do u eval 'return 1;' >/dev/null 2>&1; i=$((i+1)); done; }
 u editor.playmode start --run-in-background true >/dev/null
-until u eval 'return UnityEngine.Application.isPlaying && UnityEngine.Time.time > '"$wait"';' 2>/dev/null | grep -qi "	true	"; do :; done
+until [ "$(u eval --result-only 'return UnityEngine.Application.isPlaying && UnityEngine.Time.time > '"$wait"';' 2>/dev/null | tr -d '"\r')" = true ]; do :; done
 shot() { tick 4; u capture --result-only -- game_view --output-path "$(cygpath -w "$out/$1.png")" | grep -q savedPath || echo "capture failed: $1"; echo "$out/$1.png"; }
 for b in 0 1 2; do
   u eval "var h=UnityEngine.Object.FindFirstObjectByType<Helm>(); h.current=$b; h.sailor.Board(h.Boat); return 1;" >/dev/null

@@ -21,9 +21,17 @@ new idea.
 **Clouds**
 : **Cumulus**: heaped clouds with flat bases and sunlit, cauliflower tops;
   small ones in fair weather, **towers** (towering cumulus) kilometres tall
-  as the weather builds. **Cirrus**: thin streaks very high up. The sky is
-  fixed by the seed and drifts with the wind; more of it fills as the wind
-  rises.
+  as the weather builds, a **cumulonimbus** when a tower becomes a storm: a
+  mountain of cloud with an **anvil** spread flat at its top. A **deck**
+  (stratocumulus) is a sheet of small cells with cracks of blue. **Stratus**
+  is a low grey sheet without features (**fog** when it touches the sea);
+  **nimbostratus** a thick dark one that rains steadily. **Altocumulus**:
+  small puffs in patches, high up. A **veil** is a thin sheet that dims the
+  sun: grey **altostratus** (the sun a dim disc), milky **cirrostratus** very
+  high (a halo round the sun). **Cirrus**: thin streaks very high up;
+  **cirrocumulus** fine ripples there (a mackerel sky). The sky is fixed by
+  the seed and the shared clock; each cloud appears where the weather puts
+  it and is a sign of what comes next (D11).
 
 **Crossing**
 : A voyage from one island to another, usually several in-game days.
@@ -46,6 +54,12 @@ new idea.
 **Forecast strip**
 : The paper prototypes' fixed weather, one row per turn, seen only a few
   turns ahead.
+
+**Front**
+: The edge where one mass of air meets another, dragged along by a low. A
+  **warm front** comes slowly: cirrus, a veil, then steady rain. A **cold
+  front** comes fast: a wall of towers and storms, a squall, a sudden turn
+  of the wind, then clear air (D11).
 
 **Halyard**
 : The line that raises the sail. Lower it to reef or furl.
@@ -144,6 +158,11 @@ new idea.
 **Weather cell**
 : A patch of weather tens of kilometres across that drifts with the wind,
   builds into towers, then becomes a **storm** or dissipates (D10).
+
+**Pressure system**
+: A **low** or a **high**: a mass of air far bigger than a weather cell that
+  drifts over the map. The wind blows round it; lows bring fronts
+  and rain, highs fair weather (D11).
 
 **Village**
 : Home: the players and the villagers who work while the crew is at sea

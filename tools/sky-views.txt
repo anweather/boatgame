@@ -1,0 +1,16 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov]     (seed 1; see tools/sky.sh)
+# A mature storm (cell 4 at -34, -16 km) from 15 km, then whole from 23 km, then at dusk.
+storm-near   300  15.5  -22000 4  -8000  236  14
+storm-far    300  15.5  -14000 4  -4000  239  13
+storm-dusk   300  18.1  -14000 4  -4000  239  13
+# A building cell's towers (cell 0 at 10, 33 km) from 16 km, and from the start.
+tower-near   300  15.5    4000 4  18000   23  14
+tower-far    300  15.5       0 4      0   18  10
+# Damp air at the start: what should be a nearly closed stratocumulus deck. Low, high, straight up,
+# and toward the sun.
+deck-low     300  15.5       0 4      0  150  12
+deck-high    300  15.5       0 4      0  150  45
+deck-up      300  15.5       0 4      0    0  85
+deck-sun     300  16.5       0 4      0  265  30
+# Drier air at the start later on: fair-weather cumulus.
+fair        1500  15.5       0 4      0  150  18

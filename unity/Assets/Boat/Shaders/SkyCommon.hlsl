@@ -10,6 +10,7 @@
 TEXTURE3D(_CloudShape); SAMPLER(sampler_CloudShape);
 TEXTURE3D(_CloudDetail); SAMPLER(sampler_CloudDetail);
 TEXTURE2D(_CloudRegion); SAMPLER(sampler_CloudRegion);
+TEXTURE2D(_CloudFoot); SAMPLER(sampler_CloudFoot);
 TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
 float _SkyExposure;
@@ -44,9 +45,31 @@ float Phase(float mu, float g)
     return (1.0 - g2) / pow(max(1.0 + g2 - 2.0 * g * mu, 1e-4), 1.5);
 }
 
+// A place in a texture of n texels, moved so that the texture's own straight-line blend between texels
+// becomes a smooth one: a field read this way has no creases along the texel grid (they show as facets
+// on a cloud whose shape is the field).
+float2 Smooth(float2 uv, float n)
+{
+    float2 t = uv * n - 0.5, i = floor(t), f = t - i;
+    return (i + f * f * (3.0 - 2.0 * f) + 0.5) / n;
+}
+
+// The regional weather at a place. Its texels are a kilometre across and tall clouds take their height
+// from it, so it's read through a cubic (B-spline) filter, four blended reads: no creases and no
+// terraces, which would show as slabs and boxes in the towers.
 float4 Region(float2 xz)
 {
-    return SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
+    const float n = 128.0;
+    float2 t = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z * n - 0.5;
+    float2 i = floor(t), f = t - i, f2 = f * f, f3 = f2 * f;
+    float2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;
+    float2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;
+    float2 g0 = w0 + w1, g1 = w2 + w3;
+    float2 h0 = (i - 0.5 + w1 / g0) / n, h1 = (i + 1.5 + w3 / g1) / n;
+    return (SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, float2(h0.x, h0.y), 0) * g0.x
+          + SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, float2(h1.x, h0.y), 0) * g1.x) * g0.y
+         + (SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, float2(h0.x, h1.y), 0) * g0.x
+          + SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, float2(h1.x, h1.y), 0) * g1.x) * g1.y;
 }
 
 // ---- The air (km, 1/km): the same numbers and tables as Atmosphere.cs ----
@@ -150,7 +173,15 @@ float3 SunAt(float y, float3 sun)
 // A 2D noise: a slice of the tiling shape noise (its scales divide the 120 km the clouds wrap at).
 float Noise2(float2 xz, float slice)
 {
-    return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(xz.x, slice, xz.y), 0).r;
+    float2 uv = Smooth(xz, 64.0);
+    return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(uv.x, slice, uv.y), 0).r;
+}
+
+// Where clouds stand (Sky.cs, Footprints): r round cells, 1 in the middle of each and 0 at its rim; g
+// broad lumps. The size is how far the texture reaches before it repeats (it must divide 120 km).
+float2 Footprints(float2 xz, float size)
+{
+    return SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, Smooth(xz / size, 256.0), 0).rg;
 }
 
 // Altocumulus: a thin, patchy sheet of small puffs in the middle sky, in patches tens of km across.
@@ -167,39 +198,32 @@ float MidLayer(float3 p, float3 q)
     return saturate(Rescale(n, 1.0 - amount * profile * 0.8, 1.0, 0.0, 1.0)) * 0.6;
 }
 
-// A grey sheet of low cloud, lumpy underneath: nimbostratus round a storm.
-float LowSheet(float3 p, float3 q, float amount)
-{
-    float h = (p.y - _CloudBase - 200.0) / 1000.0;
-    if (h < 0.0 || h > 1.0 || amount < 0.01) return 0.0;
-    float profile = saturate(h / 0.25) * saturate((1.0 - h) / 0.5);
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.6, 0).r * 0.6
-            + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 600.0 + 0.2, 0).r * 0.4;
-    return saturate(Rescale(n, 1.0 - saturate(amount * profile * 1.2), 1.0, 0.0, 1.0)) * 0.6;
-}
-
-// A storm's anvil: where the tower meets the top of the weather it spreads out flat and wide.
+// A storm's anvil: where the tower meets the top of the weather it spreads out flat and wide, one sheet
+// over the whole storm, thick in the middle, its rim lumpy (big slow noise taken off it, as for the
+// clouds below).
 float Anvil(float3 q, float layer, float storm)
 {
-    float band = saturate((layer - 0.78) / 0.05) * saturate((0.95 - layer) / 0.06);
-    float amount = saturate(storm * 2.4 - 0.25) * band;
-    if (amount < 0.01) return 0.0;
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0 + 0.4, 0).r;
-    return saturate(Rescale(n, 1.0 - amount, 1.0, 0.0, 1.0));
+    float band = saturate((layer - 0.78) / 0.04) * saturate((0.95 - layer) / 0.08);
+    float amount = smoothstep(0.02, 0.3, storm) * band;
+    if (amount < 0.05) return 0.0;
+    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / float3(8000.0, 4000.0, 8000.0) + 0.4, 0).r;
+    return saturate((amount - 0.6 * (1.0 - n) - 0.03) * 4.0);
 }
 
 // The cloud's density at a point (x, z flat; y height above the sea), how far up its own cloud the point
 // is (0 its base, 1 its top), and how stormy it is there (darker, denser). After Guerrilla's Nubis (2017,
-// 2022), the clouds are fields, not puffs:
-//   - coverage: smooth and large, the air mass (the regional humidity) varied by broad 6 km footprints;
-//     the clouds themselves are the 3D noise times the height profile, cut at one minus the coverage
-//     (Nubis 2017): dry air leaves the noise's peaks, round cumulus in clusters; damp air lets nearly all
-//     of it through, a deck with holes;
-//   - type, 0 stratus to 1 cumulus: decks (where it's overcast) are thin with flat tops, cumulus taller
-//     and domed; a building weather cell lifts its thickest footprints into towers, a storm's core goes
-//     all the way up to the anvil;
-//   - towers and storms are solid masses that the noise only shapes outside; tops lean downwind (wind
-//     shear), so towers aren't upright columns.
+// 2022), a cloud is an envelope that noise only carves the outside of:
+//   - where clouds stand is a flat field, the footprints: round cells a few kilometres across, cut by
+//     how damp the air is (the regional humidity). Dry air leaves the cells' middles, separate cumulus;
+//     damp air joins them into a deck with cracks. A footprint is 1 in a cloud's middle and falls
+//     steadily to 0 at its rim, and nothing can be cloud outside one (no specks);
+//   - how tall they stand is a flat field too: decks thin, cumulus a couple of kilometres, a building
+//     weather cell one broad mass of heads, a storm's core up to the anvil. Heights change slowly from
+//     place to place, so a tall cloud is as wide as it's high: a mountain, not a chimney;
+//   - the envelope is how far inside the cloud a point is (from its rim, its top and its flat base); the
+//     3D noise is taken off the envelope (Nubis 2022's value erosion), which billows the outside and
+//     leaves the heart whole;
+//   - tops lean downwind (wind shear).
 // Level of detail: dist is the distance along the view ray (m), or below 0 for the march toward the sun,
 // which needs no edge detail. Overhead the edges get a second, finer octave of billows; far off the edge
 // detail fades out (it's smaller than a pixel there).
@@ -217,53 +241,72 @@ float Density(float3 p, float dist, out float local, out float storm)
     float2 warp = float2(Noise2(q.xz / 24000.0, 0.21), Noise2(q.xz / 24000.0, 0.71)) - 0.5;
     float4 rg = Region(p.xz - lean + warp * 9000.0);
     storm = max(rg.b, rg.a * 0.5); // darker under a storm, greyer under a sheet
-    float sheets = max(MidLayer(p, q), LowSheet(p, q, rg.a));
-    sheets = max(sheets, Anvil(q, layer, rg.b));
+    float sheets = max(MidLayer(p, q), Anvil(q, layer, rg.b));
     float boost = 1.0 + 1.5 * storm;
 
-    // Coverage is smooth and large: the air mass (the regional humidity), varied by broad 6 km
-    // footprints. The clouds themselves come from the 3D noise (Nubis 2017): noise times the height
-    // profile, cut where it falls below one minus the coverage. Low coverage leaves the noise's peaks
-    // in the middle of the layer, round cumulus; high coverage lets nearly all of it through, a deck.
-    float broad = Noise2(q.xz / 6000.0, 0.13);
-    float air = saturate(rg.r * _CloudCoverage);
-    float cover = saturate(air * (0.35 + 0.8 * broad));
-    // Type: cumulus by default, varying over tens of km; toward stratocumulus where it's overcast.
-    float type = saturate(0.7 + (Noise2(q.xz / 20000.0, 0.77) - 0.5) * 0.6 - rg.a * 0.5);
-    // Heights, as shares of the sky's cloud layer (1.5 to 11 km): decks under 1 km thick, cumulus
-    // about 2 km; a building cell's towers rise from its broadest footprints; a storm's core to the top.
-    float top = lerp(0.07, 0.2, type);
-    // Soft ramps, not steps: a hard edge in the weather becomes a wall in the sky.
-    float tower = rg.g * smoothstep(0.3, 0.75, broad);
-    float core = smoothstep(0.05, 0.85, rg.b);
-    top = max(max(top, tower), saturate(core * 2.5));
-    cover = max(cover, max(saturate(tower * 1.6), core) * 0.85);
-    local = layer / max(top, 0.03);
-    if (cover < 0.02 || local >= 1.0)
+    // How damp the air is: the regional humidity; where the weather is overcast, damp enough to sheet over.
+    float air = saturate(max(rg.r * _CloudCoverage, rg.a * 1.4));
+    // Type, 0 stratus to 1 cumulus: cumulus by default, varying over tens of km; decks where it's damp.
+    float type = saturate(0.75 + (Noise2(q.xz / 20000.0, 0.77) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9);
+    // Footprints: round cells 3 km across (in groups: the broad lumps make the air damper and drier),
+    // cut by the damp. 1 in a cloud's middle, falling steadily to 0 at its rim.
+    float2 cells = Footprints(q.xz + warp * 3000.0, 24000.0);
+    float foot = saturate((cells.r - (1.0 - air * (0.8 + 0.4 * cells.g))) / 0.5);
+    // A deck (stratocumulus) is a sheet of small cells, 750 m across, nearly closed: the blue is thin
+    // cracks between cells and a few ragged holes where the air is a little drier.
+    float2 small = Footprints(q.xz * 4.0 + warp * 1500.0, 24000.0);
+    float sheet = saturate((small.r * 0.7 + cells.r * 0.3 - (1.0 - air * (1.0 + 0.3 * cells.g))) / 0.35);
+    foot = lerp(sheet, foot, type);
+    // A building weather cell is one mass with a few broad heads (cells 7.5 km across); a storm's core
+    // is one mountain.
+    float heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
+    float mass = saturate(rg.g * 2.0) * (0.6 + 0.4 * heads);
+    float core = saturate((rg.b - 0.03) / 0.75);
+    // Heights of the tops, as shares of the sky's cloud layer (1.5 to 11 km): a deck 300 to 850 m thick (thick and
+    // thin over several km: dark masses and bright patches from below),
+    // cumulus up to 2 km and taller the bigger its footprint; a building cell's heads up to 6 km; a
+    // storm's core a mountain with shoulders, its summit in the anvil.
+    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), 0.22, type) * lerp(1.0, 0.35 + 0.65 * foot, type);
+    float tower = smoothstep(0.0, 0.8, rg.g) * 0.6 * (0.5 + 0.5 * heads);
+    float top = max(low, max(tower, smoothstep(0.0, 1.0, core) * 0.85 * (0.75 + 0.25 * heads)));
+    float rim = max(foot, max(mass, saturate(core * 2.0)));
+    if (rim < 0.02 || layer >= top)
     {
         local = 1.0;
         return sheets * boost;
     }
-    // The height profile: a flat base, then flat-topped (a deck) or domed (cumulus); tall clouds keep
-    // their width high up.
-    float bottom = saturate(local / lerp(0.15, 0.06, type));
-    float roof = pow(saturate(1.0 - local), lerp(lerp(0.35, 1.0, type), 0.5, saturate((top - 0.25) * 3.0)));
-    float gradient = bottom * roof;
-    // Big lumps (4 km) and smaller ones (1.5 km), shaped by the profile, cut by the coverage.
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.6
-            + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * 0.4;
+    local = layer / top;
+    // The envelope: how far inside the cloud the point is, 0 at its rim, its top and its base, 1 in its
+    // heart. For low clouds it rises all the way across the cloud and all the way down from its top (a
+    // deck's top is flat and it fills its footprint, a cumulus is a dome), so the noise carves the whole
+    // outside into billows, not just a skin. A tall cloud is too big for that (its upper third would be
+    // shreds): there it's the depth under the top, over 1.7 km; the tops' heights fall away gently enough
+    // toward the sides that the sides are carved as deep.
     float tall = saturate((top - 0.25) * 3.0);
-    float dens = saturate(Rescale(n * gradient, 1.0 - cover, 1.0, 0.0, 1.0)) * cover * 3.0;
+    float roof = lerp(pow(saturate(1.0 - local), lerp(0.3, 0.8, type)), saturate((top - layer) / 0.18), tall);
+    float envelope = saturate(rim * lerp(2.2, 1.3, type)) * roof * saturate(layer / lerp(0.012, 0.02, tall));
+    // How deep the noise carves: decks least, cumulus nearly through; tall clouds less, in bigger
+    // billows (or their tops break into shreds).
+    float carve = lerp(lerp(0.5, 0.8, type), 0.7, tall);
+    if (envelope < 0.03) return sheets * boost;
+    // Big lumps (4 km) and smaller ones (1.5 km), taken off the envelope; tall clouds mostly the big.
+    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * lerp(0.5, 0.8, tall)
+            + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * lerp(0.5, 0.2, tall);
+    float v = envelope - carve * (1.0 - n) - 0.03;
     float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist);
-    if (detail <= 0.0 || dens <= 0.0) return max(dens, sheets) * boost;
-    // Edges: wispy underneath, billowing on top. Near, a finer octave (150 m) on top of the 600 m one.
-    float3 dq = q + float3(0, _CloudWind.y, 0);
-    float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, 0).r;
-    float fine = 1.0 - smoothstep(3000.0, 12000.0, dist);
-    if (fine > 0.0)
-        dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, 0).r * 0.35, fine);
-    float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall));
-    return max(saturate(Rescale(dens, erode * lerp(0.2, 0.1, tall) * detail, 1.0, 0.0, 1.0)), sheets) * boost;
+    if (detail > 0.0 && v > -0.15)
+    {
+        // Edges: wispy underneath, billowing on top. Near, a finer octave (150 m) on top of the 600 m one.
+        float3 dq = q + float3(0, _CloudWind.y, 0);
+        float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, 0).r;
+        float fine = 1.0 - smoothstep(3000.0, 12000.0, dist);
+        if (fine > 0.0)
+            dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, 0).r * 0.35, fine);
+        float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall));
+        v -= erode * 0.15 * detail;
+    }
+    // A deck is thinner stuff than a cumulus: the sun seeps through it, more where it's thin.
+    return max(saturate(v * 4.0) * 2.0 * lerp(0.35, 1.0, saturate(type + tall)), sheets) * boost;
 }
 
 // How much cloud lies between a point and the sun (optical depth), in steps that grow outward.
@@ -315,8 +358,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             // Sunlight through the cloud, the light scattered round inside it (the slower
             // fall-off), and the sky's light from above, dimmer at the base and under a storm.
             float sunlit = max(exp(-od), 0.65 * exp(-0.22 * od));
+            // Sunlight that seeps right through, scattered many times: it falls off slowly with the
+            // cloud above (not exponentially), so a thin sheet glows white from below and a thick mass
+            // is grey. It comes from all round, so the phase doesn't apply.
+            float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.2 * od) * 0.35;
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.45, storm);
-            float3 l = SunAt(p.y, sun) * _CloudLight * sunlit * phase + ambient;
+            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit * phase + seep) + ambient;
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);

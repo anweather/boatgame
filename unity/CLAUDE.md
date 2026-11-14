@@ -29,6 +29,8 @@ unity command script eval -- --code "$(cat ../tools/tests.cs)"   # the EditMode 
 unity command console get --level error --result-only
 ../tools/polar.sh [Raft Canoe Longship] [--wind 0-4] [--sail 0.5] [--pair 2 | --outrigger] [--flat] [--seconds 60]
 ../tools/shots.sh <folder>                           # screenshots aboard each boat and from the overview
+../tools/sky.sh <folder> [views file] [--stop]       # the sky at fixed clock times and views (tools/sky-views.txt)
+python ../tools/sheet.py <folder>                    # a contact sheet of a folder of screenshots (sheet.png)
 ```
 
 - **Tests:** `unity command test run` stalls in this project (it never
@@ -37,6 +39,12 @@ unity command console get --level error --result-only
   off the wind and prints speed, heel, leeway, speed made good upwind and the
   most water shipped (its crew bails). It
   is the cheap check that a physics change didn't break the boats.
+- **The sky's check:** `tools/sky.sh` is the only way to judge clouds. It
+  reimports the sky shaders, starts Play mode, fixes `SeaClock.Source` and
+  `Sky.hour` for each view, waits 90 frames for the kept clouds to settle and
+  captures the Game view. Compare its sheet before and after a change.
+- **Read an eval's answer with `--result-only`:** the plain output's
+  "success" column is `true` whatever the code returned.
 - **Unfocused Editor:** `editor set_auto_tick --enabled true` keeps it ticking;
   `editor.playmode start --run-in-background true` for Play mode. Turn auto
   tick off afterwards.
