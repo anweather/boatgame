@@ -38,7 +38,7 @@ A 24 × 16 hex sheet. The scenario **The Long Reach**:
 |---|---|---|
 | Reef | J5 to J11 | 0.8 m deep; a 1.5 m gap at J9 |
 | Rocks | N3, N4 | Hull −2 if you enter |
-| Current | Row 12 to 14, columns E to R | Sets 1 hex east each turn; a fast lane home is the other way |
+| Current | Row 12 to 14, columns E to R | Sets 1 hex east each turn: a free ride out, and one to stay clear of coming home |
 | Fog bank | Columns L to O, rows 6 to 10, turns 8 to 16 | Nothing seen inside |
 | Lone rock islet | P8 | Fresh water spring; a landing on its east side |
 | Sandbar | G13 | Dries at calm; you can rest there |
