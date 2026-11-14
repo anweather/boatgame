@@ -23,6 +23,11 @@
   server and the web sandbox. They are machinery for spells, not boats.
 - **Copy, don't depend:** the code is copied into this repo and owned here, so
   the two games can change apart.
+- **A starting point, not a rule** (2026-11-14): copy a piece only where it's
+  good for this game. Where it isn't, use it as a starting point or write our
+  own. The sea is the first case: the 5e `Ocean` rolls swell in toward a shore
+  along a shore map, and this game needs the open sea, so `SeaWaves` and
+  `Sea` are new and only the shader's look was carried over.
 - **Why:** it all works and has shipped to friends; rebuilding it would be
   weeks spent on what isn't this game.
 - **Reopen if:** both games want the same fix often enough that a shared

@@ -1,0 +1,73 @@
+using UnityEngine;
+
+// The sailing test's readout (a debug panel, not the game's UI): the boat, its speed and heading, the
+// wind and the point of sail, the sail's trim, heel and leeway, and the keys. The words are the
+// glossary's (docs/GLOSSARY.md).
+public class HelmHud : MonoBehaviour
+{
+    public Helm helm;
+    public bool showKeys = true;
+
+    GUIStyle style;
+
+    void Update()
+    {
+        if (UnityEngine.InputSystem.Keyboard.current?.hKey.wasPressedThisFrame == true) showKeys = !showKeys;
+    }
+
+    void OnGUI()
+    {
+        var boat = helm != null ? helm.Boat : null;
+        var sea = Sea.Instance;
+        if (boat == null || sea == null || boat.Sail == null) return;
+        style ??= new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true };
+
+        var v = boat.Body.linearVelocity;
+        var flat = new Vector3(v.x, 0f, v.z);
+        var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up).normalized;
+        float knots = flat.magnitude * 1.94384f;
+        float heading = (Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg + 360f) % 360f;
+        float leeway = flat.magnitude > 0.3f ? Vector3.SignedAngle(fwd, flat, Vector3.up) : 0f;
+        float heel = Vector3.SignedAngle(Vector3.ProjectOnPlane(Vector3.up, boat.transform.forward), boat.transform.up, boat.transform.forward);
+
+        var wind = sea.weather.Wind;
+        var from = -new Vector3(wind.x, 0f, wind.z).normalized;
+        float offWind = Vector3.Angle(fwd, from);
+        string point = PointOfSail(offWind, boat.design.squareSail);
+        var sail = boat.Sail;
+        string trim = sail.set < 0.01f ? "furled" : sail.Luffing ? "<color=#ffcc55>luffing</color>" : sail.AngleOfAttack > 35f ? "stalled (let out)" : "drawing";
+        string set = sail.set > 0.99f ? "full" : sail.set > 0.01f ? "reefed" : "furled";
+
+        string[] strength = { "calm", "light", "fresh", "strong", "gale" };
+        var text =
+            $"<b>{boat.design.name}</b>   {knots:0.0} kn   heading {heading:000}\n" +
+            $"Wind {strength[Mathf.Clamp(Mathf.RoundToInt(sea.weather.windStrength), 0, 4)]} ({sea.weather.WindSpeed:0} m/s), {offWind:0}° off the bow: <b>{point}</b>\n" +
+            $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim ? "  [auto-trim]" : "")}\n" +
+            $"Heel {heel:0}°   leeway {leeway:0}°   rowing {boat.row:0.0}   rudder {boat.Rudder.angle:0}°\n" +
+            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²";
+        Box(new Rect(12, 12, 560, 112), text);
+
+        if (showKeys)
+            Box(new Rect(12, Screen.height - 132, 560, 120),
+                "W/S row · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim\n" +
+                "Tab next boat · Backspace reset · RMB look · wheel zoom\n" +
+                "[ ] wind strength · , . wind direction   (H hides this)");
+    }
+
+    void Box(Rect r, string text)
+    {
+        GUI.color = new Color(0f, 0f, 0f, 0.45f);
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.Label(new Rect(r.x + 8, r.y + 6, r.width - 16, r.height - 12), text, style);
+    }
+
+    // The glossary's points of sail by the angle between the bow and where the wind comes from.
+    static string PointOfSail(float offWind, bool square)
+    {
+        if (offWind < (square ? 60f : 42f)) return "in irons";
+        if (offWind < 100f) return "close reach";
+        if (offWind < 155f) return "broad reach";
+        return "run";
+    }
+}

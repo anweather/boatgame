@@ -1,0 +1,21 @@
+# Unity (unity/)
+unity/[Ll]ibrary/
+unity/[Tt]emp/
+unity/[Oo]bj/
+unity/[Ll]ogs/
+unity/[Bb]uilds/
+unity/[Uu]ser[Ss]ettings/
+unity/*.csproj
+unity/*.sln
+unity/*.slnx
+unity/.vs/
+unity/.vsconfig
+.vs/
+.idea/
+.DS_Store
+
+# The unity CLI's per-Editor server settings (com.unity.pipeline).
+unity/ProjectSettings/Packages/com.unity.pipeline/EditorPipelineConfig.json
+
+# Agents' git worktrees (Claude Code)
+.claude/worktrees/

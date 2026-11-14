@@ -3,6 +3,10 @@
 The words we use, in code, docs and talk. Add a word here before naming a
 new idea.
 
+**Apparent wind**
+: The wind a moving boat feels: the true wind less the boat's own motion. The
+  sail works in it; the pennant at the masthead shows it.
+
 **Chart**
 : A map the players make. An item: it can be copied, given away and be wrong.
   The **true chart** is the keeper's (paper) or the world's (game).
@@ -13,6 +17,10 @@ new idea.
 **Crew** and **jobs**
 : The players on one boat. Each turn (paper) or moment (game) each does a
   job: steer, bail, lookout, reef the sail, patch, check the lashings.
+
+**Design**
+: What a boat is made as: hull shape, weight, keel, oars, rudder and sail
+  (`BoatDesign`, D4). Its handling comes from the design, not tuned numbers.
 
 **Draft**
 : How deep a hull sits in the water. A boat can't cross water shallower than
@@ -28,6 +36,10 @@ new idea.
 **Holed**
 : Damaged below the waterline; the boat leaks until **patched**.
 
+**Hull speed**
+: The speed past which a hull climbs its own bow wave and the drag soars. A
+  longer hull has a higher one.
+
 **Keeper**
 : The player in P2 and P3 who holds the true chart and says only what the
   rules let the others see.
@@ -35,13 +47,24 @@ new idea.
 **Leeway**
 : A boat's sideways slide in the wind. A keel keeps it low.
 
+**Luffing**
+: A sail let out so far it lines up with the wind and flaps, pushing nothing.
+
 **Point of sail**
 : A boat's heading against the wind: **run** (wind behind), **broad reach**,
   **close reach**, **in irons** (into the wind, can't sail). **Tacking** is
   turning through the wind.
 
+**Polar**
+: A boat's speed at each angle off the wind (and its heel and leeway):
+  what `tools/polar.sh` measures.
+
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
+
+**Sheet**
+: The line that sets how far the sail can swing out. Haul it in to point
+  higher; let it out until just before the sail luffs. **Trim** is setting it.
 
 **Sign**
 : What the world shows before a danger: white water before a reef, high cloud
@@ -57,6 +80,10 @@ new idea.
 **Swamped** and **capsized**
 : Swamped: so much water in the hull that it can't sail. Capsized: turned
   over.
+
+**Swell**
+: Long, low waves from weather far away. They can arrive before the wind
+  does: a storm's sign.
 
 **Wash up**
 : What happens to a crew whose boat is lost: they reach the nearest shore with

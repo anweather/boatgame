@@ -9,8 +9,10 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P1 | Sailing board | Is working the wind fun, or a chore? Do boats feel different? | `paper/P1-sailing-board.md` |
 | P2 | The crossing | Is "my boat isn't good enough" tension, or frustration? Do signs make hidden danger fair? | `paper/P2-crossing.md` |
 | P3 | Charting | Is making a map fun as a main goal? | `paper/P3-charting.md` |
-| P4 | Two web toys | Does the hull model feel right? (side view: buoyancy, tipping, water sloshing in the hull; top view: sailing with keel and drag) | not written yet |
-| U1 | First Unity test | The water and boats for real | below |
+| P4 | Two web toys | Does the hull model feel right? (side view: buoyancy, tipping, water sloshing in the hull; top view: sailing with keel and drag) | skipped: U1 answers it in Unity |
+| U1 | The sailing test | Is driving a boat fun? The water and boats for real | below; started |
+| U2 | Building boats | Is gathering on an island and building a boat from it fun? | below; not started |
+| U3 | Better boats | Does a new resource make a boat you can feel is better (and different)? | below; not started |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
 (a book standing up) for the keeper, and the boat cards in `paper/boats.md`.
@@ -28,18 +30,47 @@ That's the loop we most want to feel.
 
 Notes go in `docs/playtests/` (one file per session, dated).
 
-## U1: the first Unity test
+## U1: the sailing test
 
-Only after P1 and P2 say the sailing and the risk are worth it:
+Started 2026-11-14, ahead of P1 and P2: the core of the game is water that
+feels real and boats that feel good to drive with friends, and paper can't
+answer how a boat *feels*. P4's question (does the hull model feel right)
+moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
+(**Boat > Build Sailing Test**); how to drive it is in `unity/CLAUDE.md`.
 
-1. **The sea on a shared clock:** `Ocean.cs` and its shader, copied from the
-   5e game, driven by the network's time.
+1. **The sea on a shared clock.** Done for one machine: `SeaWaves` is one
+   function of position, time, seed and weather (wind sea plus a swell), the
+   shader and the CPU use the same numbers, and `SeaClock` is the hook for the
+   network's time (D3).
 2. **Three hulls** (raft, canoe, longship) with per-triangle buoyancy and
-   drag, and a sail.
-3. **Water in the hull** as sloshing mass, and bailing.
-4. **Two players on one deck**, online.
+   drag (Kerner), wave-making drag, a sail, oars and a rudder. Done; the
+   numbers are in `playtests/2026-11-14-U1-probe.md`. A test island with a
+   reef, a gap, a lagoon and rocks shows draft: the longship grounds on the
+   reef, the canoe crosses it.
+3. **Water in the hull** as sloshing mass, and bailing. Next: until then a
+   boat can heel past its gunwale without swamping.
+4. **Two players on one deck**, online: one steers, one trims or rows.
 5. **The updater** wired up from the start.
-6. **Probes** (scripted pass or fail scenarios, from the 5e game's
-   `tools/probe.sh`), for example: the raft swamps within 60 s in a 2 m
-   swell and the longship doesn't; a boat without a keel can't make ground
-   upwind; two machines put the same boat on the same wave.
+6. **Probes:** `tools/polar.sh` (each boat's polar) is the first. Still to
+   write: the raft swamps within 60 s in a 2 m swell and the longship doesn't;
+   two machines put the same boat on the same wave.
+
+**What U1 has to show:** someone who has never sailed gets the canoe across
+the lagoon and out through the gap, and wants to try the longship. Play it
+and write it up in `playtests/`.
+
+## U2: building boats (after U1 is fun)
+
+Gather on a small island (wood, resin, fibre), then build one of the boats
+from `paper/boats.md`'s "What a boat needs to build". Each resource sets a
+number in the boat's design (D4), so what you built from is what you sail.
+A paper pass first is cheap: is the gather-and-build list a chore or a goal?
+
+## U3: better boats (after U2)
+
+New resources, found further out, change a design: better wood (a lighter,
+stiffer hull), pitch (no leaks), sail cloth (more sail, stronger in a gale),
+a keel timber (less leeway, but more draft). Bigger boats have pros and cons
+that come out of the physics: faster, steadier, more cargo and crew, but they
+draw more (the reef keeps them out of the shallows), need a crew to row and
+turn slowly. No motors: oars and sails only.

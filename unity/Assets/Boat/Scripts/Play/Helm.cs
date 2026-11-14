@@ -1,0 +1,113 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// The local player at the helm of one boat (the sailing test, U1). Keys:
+//   W / S       row ahead / back water        A / D   steer to port / starboard
+//   Q / E       haul the sheet in / let it out (the sail's trim)
+//   R / F       raise the sail / reef it (F again furls it)
+//   Tab         take the next boat's helm     Space   auto-trim on/off (on: the forgiving setting)
+//   [ / ]       wind weaker / stronger        , / .   wind backs / veers (the test's own controls)
+//   Backspace   put the boat back at its start, upright and still
+// Gamepad: left stick rows and steers, shoulders trim, d-pad up/down raise/reef, A auto-trim.
+public class Helm : MonoBehaviour
+{
+    public Boat[] boats;
+    public int current;
+    [Tooltip("The forgiving setting: the crew trims the sail for you (docs/IDEAS.md: sailing from forgiving to realistic).")]
+    public bool autoTrim = true;
+
+    public Boat Boat => boats != null && boats.Length > 0 ? boats[Mathf.Clamp(current, 0, boats.Length - 1)] : null;
+
+    Vector3[] startAt;
+    Quaternion[] startTurn;
+
+    void Start()
+    {
+        startAt = new Vector3[boats.Length];
+        startTurn = new Quaternion[boats.Length];
+        for (int i = 0; i < boats.Length; i++)
+        {
+            startAt[i] = boats[i].transform.position;
+            startTurn[i] = boats[i].transform.rotation;
+        }
+    }
+
+    void Update()
+    {
+        var kb = Keyboard.current;
+        var pad = Gamepad.current;
+        var boat = Boat;
+        if (boat == null) return;
+
+        if (kb != null && kb.tabKey.wasPressedThisFrame || pad != null && pad.buttonNorth.wasPressedThisFrame)
+        {
+            boat.row = boat.steer = 0f;
+            current = (current + 1) % boats.Length;
+            boat = Boat;
+        }
+
+        float row = 0f, steer = 0f, trim = 0f;
+        if (kb != null)
+        {
+            row += (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
+            steer += (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
+            trim += (kb.eKey.isPressed ? 1f : 0f) - (kb.qKey.isPressed ? 1f : 0f);
+            if (kb.rKey.wasPressedThisFrame) boat.Sail.set = Mathf.Min(1f, boat.Sail.set < 0.01f ? 0.5f : 1f);
+            if (kb.fKey.wasPressedThisFrame) boat.Sail.set = boat.Sail.set > 0.75f ? 0.5f : 0f;
+            if (kb.spaceKey.wasPressedThisFrame) autoTrim = !autoTrim;
+            if (kb.backspaceKey.wasPressedThisFrame) Reset(current);
+            Weather(kb);
+        }
+        if (pad != null)
+        {
+            var stick = pad.leftStick.ReadValue();
+            row += stick.y;
+            steer += stick.x;
+            trim += (pad.rightShoulder.isPressed ? 1f : 0f) - (pad.leftShoulder.isPressed ? 1f : 0f);
+            if (pad.dpad.up.wasPressedThisFrame) boat.Sail.set = Mathf.Min(1f, boat.Sail.set < 0.01f ? 0.5f : 1f);
+            if (pad.dpad.down.wasPressedThisFrame) boat.Sail.set = boat.Sail.set > 0.75f ? 0.5f : 0f;
+            if (pad.buttonSouth.wasPressedThisFrame) autoTrim = !autoTrim;
+        }
+        boat.row = Mathf.Clamp(row, -1f, 1f);
+        boat.steer = Mathf.Clamp(steer, -1f, 1f);
+
+        var sail = boat.Sail;
+        if (autoTrim) sail.sheet = Mathf.MoveTowards(sail.sheet, BestSheet(sail), 40f * Time.deltaTime);
+        else sail.sheet = Mathf.Clamp(sail.sheet + trim * 30f * Time.deltaTime, sail.minBoom, sail.maxBoom);
+    }
+
+    // What a good crew would trim to: the sail about 20 degrees off the apparent wind.
+    public static float BestSheet(Sail sail)
+    {
+        var w = sail.ApparentWind;
+        if (w.sqrMagnitude < 0.01f) return sail.sheet;
+        float free = Mathf.Abs(Mathf.Atan2(w.x, -w.z) * Mathf.Rad2Deg);
+        return Mathf.Clamp(free - 20f, sail.minBoom, sail.maxBoom);
+    }
+
+    void Weather(Keyboard kb)
+    {
+        var sea = Sea.Instance;
+        if (sea == null) return;
+        var w = sea.weather;
+        if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(4f, Mathf.Round(w.windStrength) + 1f);
+        if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Max(0f, Mathf.Round(w.windStrength) - 1f);
+        float turn = (kb.periodKey.isPressed ? 1f : 0f) - (kb.commaKey.isPressed ? 1f : 0f);
+        if (turn != 0f)
+        {
+            float a = Mathf.Atan2(w.windToward.y, w.windToward.x) - turn * 30f * Mathf.Deg2Rad * Time.deltaTime;
+            w.windToward = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+        }
+        sea.weather = w;
+    }
+
+    void Reset(int i)
+    {
+        var b = boats[i];
+        b.Body.linearVelocity = Vector3.zero;
+        b.Body.angularVelocity = Vector3.zero;
+        b.Body.position = startAt[i];
+        b.Body.rotation = startTurn[i];
+        b.transform.SetPositionAndRotation(startAt[i], startTurn[i]);
+    }
+}

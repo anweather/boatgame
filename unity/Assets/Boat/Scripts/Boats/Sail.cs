@@ -1,0 +1,88 @@
+using UnityEngine;
+
+// A sail on a mast: it swings on its sheet like a weathervane, as far as the sheet lets it, and the
+// wind it feels (the true wind less the boat's own motion, the apparent wind) pushes on it as on a
+// flat plate. Let the sheet out too far and the sail lines up with the wind and luffs (flaps, no push);
+// haul it in and the wind meets it at an angle and drives the boat. The push is applied up the mast,
+// so it also heels the boat. Sailing upwind works only because the hull resists sliding sideways (a
+// keel): the sail pushes across the boat as much as along it.
+//
+// The boom's angle is measured from the stern: 0 is along the centreline, 90 degrees square across.
+// A square sail can't be braced as close to the centreline as a fore-and-aft one (minBoom), so it
+// can't point as high into the wind.
+public class Sail
+{
+    const float AirDensity = 1.225f;
+
+    public float area, height, forward;
+    public float minBoom, maxBoom, normalCoefficient;
+
+    /// <summary>How far the sheet lets the boom out (degrees from the centreline).</summary>
+    public float sheet = 40f;
+    /// <summary>How much of the sail is set: 1 full, less when reefed, 0 furled.</summary>
+    public float set = 1f;
+
+    /// <summary>The boom's angle now (degrees, + to starboard).</summary>
+    public float Boom { get; private set; }
+    /// <summary>The angle between the apparent wind and the sail (degrees): 0 luffing.</summary>
+    public float AngleOfAttack { get; private set; }
+    /// <summary>The apparent wind, in the boat's frame (local xz, m/s).</summary>
+    public Vector3 ApparentWind { get; private set; }
+    /// <summary>The push on the sail (world, N).</summary>
+    public Vector3 Force { get; private set; }
+
+    public bool Luffing => set > 0.01f && AngleOfAttack < 4f;
+
+    public Sail(BoatDesign d)
+    {
+        area = d.sailArea;
+        height = d.sailHeight;
+        forward = d.mastForward;
+        minBoom = d.squareSail ? 38f : 12f;
+        maxBoom = 88f;
+        normalCoefficient = d.squareSail ? 1.15f : 1.3f;
+        sheet = Mathf.Clamp(45f, minBoom, maxBoom);
+    }
+
+    public void Apply(Rigidbody body, Transform t, Vector3 wind)
+    {
+        Vector3 at = t.TransformPoint(new Vector3(0f, height, forward));
+        // The apparent wind, flat in the boat's deck plane.
+        Vector3 apparent = wind - body.GetPointVelocity(at);
+        Vector3 local = t.InverseTransformDirection(apparent);
+        local.y = 0f;
+        ApparentWind = local;
+        sheet = Mathf.Clamp(sheet, minBoom, maxBoom);
+        if (area <= 0f || set <= 0.01f || local.sqrMagnitude < 1e-4f)
+        {
+            Force = Vector3.zero;
+            AngleOfAttack = 0f;
+            Boom = Mathf.MoveTowards(Boom, 0f, 1f);
+            return;
+        }
+
+        // Where the wind would blow the boom (trailing downwind from the mast), held in by the sheet.
+        // A square sail's yard swings either way, but never closer in than minBoom.
+        float free = Mathf.Atan2(local.x, -local.z) * Mathf.Rad2Deg; // 0 when the wind blows from bow to stern
+        float side = Mathf.Sign(free == 0f ? 1f : free);
+        float boom = side * Mathf.Clamp(Mathf.Abs(free), minBoom, sheet);
+        Boom = boom;
+
+        // The sail's chord (mast to boom end) and the wind's angle to it.
+        float rad = boom * Mathf.Deg2Rad;
+        Vector3 chord = new(Mathf.Sin(rad), 0f, -Mathf.Cos(rad));
+        Vector3 w = local.normalized;
+        float alpha = Mathf.Acos(Mathf.Clamp(Vector3.Dot(w, chord), -1f, 1f)) * Mathf.Rad2Deg;
+        if (alpha > 90f) alpha = 180f - alpha;
+        AngleOfAttack = alpha;
+
+        // A flat plate: the push is across the sail, rising quickly with the angle and holding once stalled.
+        float cn = normalCoefficient * Mathf.Sin(Mathf.Min(alpha * 2.2f, 90f) * Mathf.Deg2Rad);
+        Vector3 normal = new(chord.z, 0f, -chord.x);
+        if (Vector3.Dot(normal, w) < 0f) normal = -normal; // the side the wind pushes toward
+        float q = 0.5f * AirDensity * local.sqrMagnitude;
+        Vector3 pushLocal = normal * (q * area * set * cn) + w * (q * area * set * 0.05f);
+        Force = t.TransformDirection(pushLocal);
+        body.AddForceAtPosition(Force, at);
+    }
+}

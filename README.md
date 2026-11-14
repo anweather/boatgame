@@ -9,7 +9,8 @@ There is **no chance** in the game: the sea, the weather and the islands are
 fixed by the map and the world's seed. The danger is what you haven't seen
 yet, and whether your boat is good enough for it (D2).
 
-We are in the **paper prototype** phase. Nothing is built in Unity yet.
+We are in the **prototype** phase: paper prototypes, and a first Unity
+sailing test (`unity/`, U1 in `docs/PROTOTYPES.md`).
 
 | Read | For |
 |---|---|
@@ -18,3 +19,4 @@ We are in the **paper prototype** phase. Nothing is built in Unity yet.
 | `docs/paper/` | Rules for the three paper prototypes, ready to play |
 | `docs/DECISIONS.md` | Decisions (ADRs in `docs/adr/`) |
 | `docs/GLOSSARY.md` | The words we use |
+| `unity/CLAUDE.md` | The Unity project: where things are, and driving the Editor |

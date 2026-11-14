@@ -1,0 +1,267 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A hull in the water: the per-triangle model from Jacques Kerner's "Water interaction model for boats
+// in video games" (2015), docs/IDEAS.md. Every physics step each triangle of a simple closed hull mesh
+// is cut at the sea's surface (Sea.Sample under each corner), and each piece under water gets:
+//   - hydrostatic pressure on its face (buoyancy; it also rights or tips the boat),
+//   - viscous drag along its face (skin friction),
+//   - pressure drag against its face as it moves through the water (and suction behind it).
+// The hull's shape does the work: a keel is a pair of big faces side-on to the water, so it resists
+// sliding sideways (low leeway); a flat bottom slides; a narrow hull tips. Velocities are against the
+// water's own orbit in the waves, so waves push the boat about too.
+//
+// Slamming (the hull hitting a wave) and water in the hull are next (U1 step 3).
+[RequireComponent(typeof(Rigidbody))]
+public class Hull : MonoBehaviour
+{
+    const float WaterDensity = 1025f, Gravity = 9.81f, Viscosity = 1.0e-6f;
+
+    [Tooltip("The hull's shape for the water: closed, outward-facing, a few hundred triangles at most.")]
+    public Mesh hullMesh;
+
+    // Kerner's C_PD1, C_PD2, f_P and C_SD1, C_SD2, f_S, scaled so a face square-on to the flow feels about
+    // a flat plate's push (0.5 rho Cd v^2 with Cd near 1) and a face at a fine angle (the bow) very little
+    // (falloff 2, as in Newtonian flow). His suggested numbers left the sides far too weak against
+    // sliding sideways: every boat crabbed (the probe's first run, 2026-11-14).
+    [Header("Pressure drag (Kerner's C_PD1, C_PD2, f_P) and suction (C_SD1, C_SD2, f_S)")]
+    public float pressureLinear = 100f;
+    public float pressureQuadratic = 520f;
+    [Range(0.1f, 3f)] public float pressureFalloff = 2f;
+    public float suctionLinear = 100f;
+    public float suctionQuadratic = 200f;
+    [Range(0.1f, 3f)] public float suctionFalloff = 2f;
+
+    [Header("Wave-making drag")]
+    [Tooltip("The hull's length at the waterline (m): it sets the speed past which the boat climbs its own bow wave (the hull speed).")]
+    public float waterlineLength = 5f;
+    [Tooltip("The drag at the hull speed as a share of the boat's weight.")]
+    public float waveDragAtHullSpeed = 0.03f;
+    [Tooltip("Reference speed for the pressure drag (m/s).")]
+    public float referenceSpeed = 1f;
+
+    /// <summary>The share of the hull's volume under water now (0 out, 1 under), roughly by area.</summary>
+    public float Submerged { get; private set; }
+
+    /// <summary>The wetted area now (m^2).</summary>
+    public float WettedArea { get; private set; }
+
+    /// <summary>The water's velocity at the hull's centre (its orbit in the waves).</summary>
+    public Vector3 WaterVelocity { get; private set; }
+
+    /// <summary>The water's push on the hull in the last step, and its turn about the centre of mass (world, for probes).</summary>
+    public Vector3 Force { get; private set; }
+    public Vector3 Torque { get; private set; }
+    /// <summary>The same split by kind: hydrostatic, viscous, pressure drag and suction (world torque about the centre of mass).</summary>
+    public readonly Vector3[] TorqueByKind = new Vector3[4];
+
+    Rigidbody body;
+    Vector3[] local;
+    int[] tris;
+    Vector3[] world;
+    float[] depth;
+    Vector3[] flow;
+    float totalArea, length;
+
+    // One piece of a triangle under the water, in world space.
+    struct Piece
+    {
+        public Vector3 a, b, c;
+        public float da, db, dc; // depth under the surface at each corner (m, >= 0)
+        public Vector3 water; // the water's velocity there
+    }
+
+    readonly List<Piece> pieces = new();
+
+    /// <summary>The pieces under water in the last step (for drawing).</summary>
+    public int PieceCount => pieces.Count;
+
+    void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+        Load();
+    }
+
+    /// <summary>A new shape for the water (the boat was built again).</summary>
+    public void SetShape(Mesh shape)
+    {
+        hullMesh = shape;
+        Load();
+    }
+
+    void Load()
+    {
+        if (hullMesh == null) return;
+        local = hullMesh.vertices;
+        tris = hullMesh.triangles;
+        world = new Vector3[local.Length];
+        depth = new float[local.Length];
+        flow = new Vector3[local.Length];
+        totalArea = 0f;
+        for (int i = 0; i < tris.Length; i += 3)
+            totalArea += Vector3.Cross(local[tris[i + 1]] - local[tris[i]], local[tris[i + 2]] - local[tris[i]]).magnitude * 0.5f;
+        length = hullMesh.bounds.size.z;
+    }
+
+    void FixedUpdate()
+    {
+        var sea = Sea.Instance;
+        if (sea == null || local == null) return;
+
+        // Each corner's depth under the sea's surface, and the water's velocity above it.
+        var m = transform.localToWorldMatrix;
+        for (int i = 0; i < local.Length; i++)
+        {
+            world[i] = m.MultiplyPoint3x4(local[i]);
+            var (h, v) = sea.Sample(world[i]);
+            depth[i] = h - world[i].y;
+            flow[i] = v;
+        }
+
+        Cut();
+
+        Vector3 centre = body.worldCenterOfMass;
+        float speed = body.linearVelocity.magnitude;
+        // Skin friction (ITTC 1957), from the Reynolds number along the hull.
+        float rn = Mathf.Max(speed * length / Viscosity, 1e3f);
+        float lg = Mathf.Log10(rn) - 2f;
+        float cf = 0.075f / (lg * lg);
+
+        float wet = 0f;
+        Vector3 forceSum = Vector3.zero, torqueSum = Vector3.zero;
+        for (int k = 0; k < 4; k++) TorqueByKind[k] = Vector3.zero;
+        Vector3 waterSum = Vector3.zero;
+        foreach (var p in pieces)
+        {
+            Vector3 n = Vector3.Cross(p.b - p.a, p.c - p.a);
+            float area = n.magnitude * 0.5f;
+            if (area < 1e-6f) continue;
+            n /= area * 2f;
+            Vector3 at = (p.a + p.b + p.c) / 3f;
+            float d = (p.da + p.db + p.dc) / 3f;
+            wet += area;
+            waterSum += p.water * area;
+
+            // Hydrostatic: the water pushes in on the face, harder the deeper it is.
+            Vector3 force = -WaterDensity * Gravity * d * area * n;
+            Vector3 arm = at - centre;
+            TorqueByKind[0] += Vector3.Cross(arm, force);
+
+            // The face's velocity through the water.
+            Vector3 v = body.GetPointVelocity(at) - p.water;
+            float vm = v.magnitude;
+            if (vm > 1e-4f)
+            {
+                // Viscous: along the face, against the flow.
+                Vector3 vt = v - Vector3.Dot(v, n) * n;
+                Vector3 viscous = -0.5f * WaterDensity * cf * area * vt.magnitude * vt;
+                force += viscous;
+                TorqueByKind[1] += Vector3.Cross(arm, viscous);
+
+                // Pressure drag: pushing into the water (face forward) or pulling away from it (suction).
+                float cos = Vector3.Dot(v / vm, n);
+                float r = vm / referenceSpeed;
+                if (cos > 0f)
+                {
+                    Vector3 push = -(pressureLinear * r + pressureQuadratic * r * r) * area * Mathf.Pow(cos, pressureFalloff) * n;
+                    force += push;
+                    TorqueByKind[2] += Vector3.Cross(arm, push);
+                }
+                else
+                {
+                    Vector3 pull = (suctionLinear * r + suctionQuadratic * r * r) * area * Mathf.Pow(-cos, suctionFalloff) * n;
+                    force += pull;
+                    TorqueByKind[3] += Vector3.Cross(arm, pull);
+                }
+            }
+
+            body.AddForceAtPosition(force, at);
+            forceSum += force;
+            torqueSum += Vector3.Cross(arm, force);
+        }
+        WaveDrag();
+        Force = forceSum;
+        Torque = torqueSum;
+        WettedArea = wet;
+        Submerged = totalArea > 0f ? wet / totalArea : 0f;
+        WaterVelocity = wet > 0f ? waterSum / wet : Vector3.zero;
+    }
+
+    // A displacement hull pushes a wave ahead of it; near the hull speed (a Froude number of about 0.4,
+    // where the wave is as long as the hull) the drag climbs steeply. So a long hull is faster than a
+    // short one, the per-triangle model can't make this itself, and it acts against the way the boat
+    // moves along its own length.
+    void WaveDrag()
+    {
+        if (waterlineLength <= 0f || Submerged <= 0f) return;
+        Vector3 fwd = transform.forward;
+        Vector3 v = body.linearVelocity - WaterVelocity;
+        float along = Vector3.Dot(v, fwd);
+        float fn = Mathf.Abs(along) / Mathf.Sqrt(Gravity * waterlineLength);
+        float x = fn / 0.4f;
+        float share = waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
+        float drag = body.mass * Gravity * share;
+        body.AddForce(-Mathf.Sign(along) * drag * fwd);
+    }
+
+    // Each triangle cut at the waterline: whole if all three corners are under, nothing if none are,
+    // and otherwise the part under the surface (one or two pieces), its new corners where the edges
+    // cross the surface (found by the depths along them, as Kerner does).
+    void Cut()
+    {
+        pieces.Clear();
+        for (int t = 0; t < tris.Length; t += 3)
+        {
+            int i0 = tris[t], i1 = tris[t + 1], i2 = tris[t + 2];
+            bool u0 = depth[i0] > 0f, u1 = depth[i1] > 0f, u2 = depth[i2] > 0f;
+            int under = (u0 ? 1 : 0) + (u1 ? 1 : 0) + (u2 ? 1 : 0);
+            if (under == 0) continue;
+            if (under == 3)
+            {
+                Add(world[i0], world[i1], world[i2], depth[i0], depth[i1], depth[i2], (flow[i0] + flow[i1] + flow[i2]) / 3f);
+                continue;
+            }
+            // Turn the corners so the odd one out is first, keeping the winding.
+            int a = i0, b = i1, c = i2;
+            if (under == 1)
+            {
+                if (u1) (a, b, c) = (i1, i2, i0);
+                else if (u2) (a, b, c) = (i2, i0, i1);
+                // a is under, b and c are out: one piece, a to where ab and ac cross.
+                Vector3 ab = Cross(a, b), ac = Cross(a, c);
+                Add(world[a], ab, ac, depth[a], 0f, 0f, flow[a]);
+            }
+            else
+            {
+                if (!u1) (a, b, c) = (i1, i2, i0);
+                else if (!u2) (a, b, c) = (i2, i0, i1);
+                // a is out, b and c are under: a four-sided piece, two triangles.
+                Vector3 ab = Cross(b, a), ac = Cross(c, a);
+                var w = (flow[b] + flow[c]) * 0.5f;
+                Add(ab, world[b], world[c], 0f, depth[b], depth[c], w);
+                Add(ab, world[c], ac, 0f, depth[c], 0f, w);
+            }
+        }
+    }
+
+    // Where the edge from an under corner to an out one crosses the surface.
+    Vector3 Cross(int under, int out_)
+    {
+        float t = depth[under] / (depth[under] - depth[out_]);
+        return Vector3.Lerp(world[under], world[out_], t);
+    }
+
+    void Add(Vector3 a, Vector3 b, Vector3 c, float da, float db, float dc, Vector3 water) =>
+        pieces.Add(new Piece { a = a, b = b, c = c, da = Mathf.Max(da, 0f), db = Mathf.Max(db, 0f), dc = Mathf.Max(dc, 0f), water = water });
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(0.2f, 0.8f, 1f, 0.6f);
+        foreach (var p in pieces)
+        {
+            Gizmos.DrawLine(p.a, p.b);
+            Gizmos.DrawLine(p.b, p.c);
+            Gizmos.DrawLine(p.c, p.a);
+        }
+    }
+}

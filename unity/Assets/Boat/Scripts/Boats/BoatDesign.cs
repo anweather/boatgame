@@ -1,0 +1,95 @@
+using UnityEngine;
+
+// What a boat is: its hull's shape and weight, its oars and its sail. A boat's handling comes out of
+// these through the water model (Hull) and the sail and oar models, not from tuned speeds, so a
+// better material or a new part (docs/IDEAS.md, "Boats") changes a number here and the boat sails
+// differently. The three presets are the paper prototypes' boats (docs/paper/boats.md). No motors:
+// oars (or paddles) and sails only.
+[System.Serializable]
+public class BoatDesign
+{
+    public string name = "Boat";
+
+    [Header("Hull (m)")]
+    public float length = 5f;
+    public float beam = 0.8f;
+    [Tooltip("From the gunwale down to the bottom of the hull (not counting the keel).")]
+    public float depth = 0.45f;
+    [Tooltip("How square the hull's section is: 2 round, higher flatter and boxier (a raft).")]
+    public float sectionSquareness = 2.2f;
+    [Tooltip("How sharp the ends are: 0 square (a raft), 1 and up pointed.")]
+    public float endSharpness = 1.6f;
+    [Tooltip("How much the gunwale rises at the ends.")]
+    public float sheer = 0.1f;
+    [Tooltip("A keel fin under the hull: how deep (m, 0 for none) and how much of the length it runs.")]
+    public float keelDepth;
+    public float keelLength = 0.7f;
+
+    [Header("Weight")]
+    [Tooltip("Hull, gear and crew (kg).")]
+    public float mass = 250f;
+    [Tooltip("The centre of mass above the hull's bottom (m): lower is steadier.")]
+    public float centreOfMassHeight = 0.18f;
+
+    [Header("Oars")]
+    [Tooltip("People rowing or paddling.")]
+    public int rowers = 2;
+    [Tooltip("Average push of one rower (N) at a standstill.")]
+    public float pushPerRower = 140f;
+    [Tooltip("Above this speed a stroke can't push the water any faster (m/s).")]
+    public float strokeSpeed = 3.2f;
+    [Tooltip("Seconds per stroke.")]
+    public float strokePeriod = 1.6f;
+
+    [Header("Steering")]
+    [Tooltip("The rudder or steering oar's area under water (m^2).")]
+    public float rudderArea = 0.12f;
+
+    [Header("Sail")]
+    [Tooltip("Sail area (m^2); 0 for none.")]
+    public float sailArea = 3f;
+    [Tooltip("The sail's centre above the gunwale (m).")]
+    public float sailHeight = 1.6f;
+    [Tooltip("The mast's place along the hull, from the middle (m, + forward).")]
+    public float mastForward = 0.4f;
+    [Tooltip("A square sail can't be trimmed as close to the centreline as a fore-and-aft one, so it can't point as high.")]
+    public bool squareSail;
+
+    // A raft of logs: square, flat, heavy, can't sink, slides sideways, a small square sail. Draws little.
+    public static BoatDesign Raft => new()
+    {
+        name = "Log raft",
+        length = 4f, beam = 2.4f, depth = 0.4f,
+        sectionSquareness = 10f, endSharpness = 0f, sheer = 0f, keelDepth = 0f,
+        mass = 820f, centreOfMassHeight = 0.2f,
+        rowers = 2, pushPerRower = 120f, strokeSpeed = 2.2f, strokePeriod = 2.2f,
+        rudderArea = 0.25f,
+        sailArea = 6f, sailHeight = 1.7f, mastForward = 0.3f, squareSail = true,
+    };
+
+    // A dugout canoe: long, narrow, round: fast and light, tippy, paddles well; a little sail.
+    public static BoatDesign Canoe => new()
+    {
+        name = "Dugout canoe",
+        length = 5.5f, beam = 0.75f, depth = 0.42f,
+        sectionSquareness = 2.2f, endSharpness = 1.8f, sheer = 0.12f, keelDepth = 0.06f, keelLength = 0.8f,
+        // The crew sit low in the bottom: the centre of mass is low, and it still heels hard under sail.
+        mass = 260f, centreOfMassHeight = 0.12f,
+        rowers = 2, pushPerRower = 130f, strokeSpeed = 3.4f, strokePeriod = 1.3f,
+        rudderArea = 0.08f,
+        sailArea = 2.0f, sailHeight = 1.2f, mastForward = 0.9f, squareSail = false,
+    };
+
+    // A clinker longship: big, seaworthy, a deep keel and a big square sail, many oars. Draws a metre:
+    // it can't cross the shallows the canoe can.
+    public static BoatDesign Longship => new()
+    {
+        name = "Longship",
+        length = 14f, beam = 3.2f, depth = 1.05f,
+        sectionSquareness = 2.4f, endSharpness = 1.4f, sheer = 0.5f, keelDepth = 0.4f, keelLength = 0.8f,
+        mass = 6500f, centreOfMassHeight = 0.42f,
+        rowers = 12, pushPerRower = 140f, strokeSpeed = 3.6f, strokePeriod = 2.0f,
+        rudderArea = 0.6f,
+        sailArea = 45f, sailHeight = 4.5f, mastForward = 0.5f, squareSail = true,
+    };
+}

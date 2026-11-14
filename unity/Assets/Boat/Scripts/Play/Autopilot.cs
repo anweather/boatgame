@@ -1,0 +1,34 @@
+using UnityEngine;
+
+// Holds a boat on a heading against the wind and trims its sail as a good crew would: for the sailing
+// probe (PolarProbe) now, and the start of a crew that can take a job (steer, trim) when a player
+// doesn't. Steering is a plain proportional helm with a little damping.
+[RequireComponent(typeof(Boat))]
+public class Autopilot : MonoBehaviour
+{
+    [Tooltip("The heading to hold, in degrees off where the wind comes from (0 head to wind, 180 dead downwind); + to starboard tack.")]
+    public float offWind = 90f;
+    [Tooltip("Row as well (-1..1).")]
+    public float row;
+    public bool trim = true;
+
+    Boat boat;
+
+    void Awake() => boat = GetComponent<Boat>();
+
+    void Update()
+    {
+        var sea = Sea.Instance;
+        if (sea == null || boat.Sail == null) return;
+        var wind = sea.weather.Wind;
+        var from = -new Vector3(wind.x, 0f, wind.z).normalized;
+        // The heading: the wind's way round by offWind.
+        var want = Quaternion.Euler(0f, offWind, 0f) * from;
+        var fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+        float yawRate = boat.Body.angularVelocity.y * Mathf.Rad2Deg;
+        boat.steer = Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f);
+        boat.row = row;
+        if (trim) boat.Sail.sheet = Mathf.MoveTowards(boat.Sail.sheet, Helm.BestSheet(boat.Sail), 40f * Time.deltaTime);
+    }
+}
