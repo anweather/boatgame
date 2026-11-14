@@ -71,8 +71,18 @@ public static class SailingTestBuilder
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 8000f;
         camGo.AddComponent<AudioListener>();
-        camGo.AddComponent<BoatCamera>().helm = helm;
+        var overview = camGo.AddComponent<BoatCamera>();
+        overview.helm = helm;
         camGo.transform.SetPositionAndRotation(new Vector3(0f, 5f, -16f), Quaternion.Euler(12f, 0f, 0f));
+
+        // The player aboard the canoe with two hands (D7).
+        var sailor = new GameObject("Sailor").AddComponent<Sailor>();
+        sailor.view = cam;
+        sailor.boat = boats[0];
+        sailor.handMaterial = Mat("Skin", Lit(), new Color(0.78f, 0.58f, 0.44f), smoothness: 0.3f);
+        helm.sailor = sailor;
+        helm.overview = overview;
+        helm.aboard = true;
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

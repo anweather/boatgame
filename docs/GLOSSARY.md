@@ -36,6 +36,9 @@ new idea.
 : The paper prototypes' fixed weather, one row per turn, seen only a few
   turns ahead.
 
+**Halyard**
+: The line that raises the sail. Lower it to reef or furl.
+
 **Hold**
 : How much water a boat can take in before it's **swamped**.
 

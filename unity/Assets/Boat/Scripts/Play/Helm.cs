@@ -9,10 +9,17 @@ using UnityEngine.InputSystem;
 //   [ / ]       wind weaker / stronger        , / .   wind backs / veers (the test's own controls)
 //   B (hold)    bail                          Backspace   put the boat back at its start, upright and still
 // Gamepad: left stick rows and steers, shoulders trim, d-pad up/down raise/reef, A auto-trim, X bails.
+//
+// Aboard (the default) the player is a sailor on the deck with two hands (Sailor, D7) and these helm
+// keys are off; F1 switches between the two. Tab, Backspace and the weather keys work in both.
 public class Helm : MonoBehaviour
 {
     public Boat[] boats;
     public int current;
+    [Tooltip("The player aboard with two hands; when on, the helm keys are off.")]
+    public Sailor sailor;
+    public BoatCamera overview;
+    public bool aboard = true;
     [Tooltip("The forgiving setting: the crew trims the sail for you (docs/IDEAS.md: sailing from forgiving to realistic).")]
     public bool autoTrim = true;
 
@@ -30,6 +37,21 @@ public class Helm : MonoBehaviour
             startAt[i] = boats[i].transform.position;
             startTurn[i] = boats[i].transform.rotation;
         }
+        Aboard(aboard);
+    }
+
+    /// <summary>Aboard with two hands, or the helm keys and the camera that follows the boat.</summary>
+    public void Aboard(bool on)
+    {
+        aboard = on && sailor != null;
+        var boat = Boat;
+        if (boat != null) { boat.row = boat.steer = 0f; boat.bailing = 0; }
+        if (sailor != null)
+        {
+            sailor.enabled = aboard;
+            if (aboard && boat != null && sailor.boat != boat) sailor.Board(boat);
+        }
+        if (overview != null) overview.enabled = !aboard;
     }
 
     void Update()
@@ -45,6 +67,18 @@ public class Helm : MonoBehaviour
             boat.bailing = 0;
             current = (current + 1) % boats.Length;
             boat = Boat;
+            if (aboard) sailor.Board(boat);
+        }
+        if (kb != null && kb.f1Key.wasPressedThisFrame) Aboard(!aboard);
+        if (aboard)
+        {
+            // The hands do the work; only the test's own keys here.
+            if (kb != null)
+            {
+                if (kb.backspaceKey.wasPressedThisFrame) Reset(current);
+                Weather(kb);
+            }
+            return;
         }
 
         float row = 0f, steer = 0f, trim = 0f;

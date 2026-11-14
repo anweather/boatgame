@@ -1,0 +1,41 @@
+using UnityEngine;
+
+// Something on a boat a hand can take hold of (D7): the tiller, an oar, the sheet, the halyard, the
+// bucket. What a sailor holds decides what their controls do; there is no job menu. Each handle is held
+// by one hand at a time.
+public enum Grip { Tiller, Oar, Sheet, Halyard, Bucket }
+
+public class Handle : MonoBehaviour
+{
+    public Grip grip;
+    [Tooltip("For an oar: -1 port, 1 starboard.")]
+    public int side;
+    [Tooltip("Carried about in the hand (the bucket), rather than fixed to the boat.")]
+    public bool carried;
+
+    /// <summary>Who holds it now, if anyone.</summary>
+    public Sailor HeldBy { get; set; }
+
+    /// <summary>Where it rests on the boat (local), for a carried thing put down.</summary>
+    public Vector3 Rest { get; set; }
+
+    public string Label => grip switch
+    {
+        Grip.Oar => side < 0 ? "port oar" : "starboard oar",
+        Grip.Sheet => "sheet",
+        Grip.Halyard => "halyard",
+        Grip.Bucket => "bucket",
+        _ => "tiller",
+    };
+
+    /// <summary>What the controls do while it's held.</summary>
+    public string Use => grip switch
+    {
+        Grip.Tiller => "A/D steer",
+        Grip.Oar => "W/S row (an oar in each hand: A/D turn)",
+        Grip.Sheet => "W ease out / S haul in",
+        Grip.Halyard => "W raise / S lower the sail",
+        Grip.Bucket => "W/S bail",
+        _ => "",
+    };
+}

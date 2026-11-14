@@ -8,7 +8,7 @@ version: it upgrades the project. Our code is all under `Assets/Boat/`.
 |---|---|
 | `Scripts/Sea/` | The sea as one function (`SeaWaves`, D3), its clock (`SeaClock`), the surface (`Sea`), the test island's bed (`SeaBed`) |
 | `Scripts/Boats/` | A boat's design (`BoatDesign`), its hull shape (`HullShape`), the water on it (`Hull`), the water in it (`Bilge`), sail, oars and rudder, and `Boat` that puts them together |
-| `Scripts/Play/` | The sailing test's helm, camera, readout, autopilot and polar probe |
+| `Scripts/Play/` | The player aboard with two hands (`Sailor`; what a hand can hold is `Boats/Handle`), the test's helm keys (F1), camera, readout, autopilot and polar probe |
 | `Shaders/` | `Sea.shader` and `SeaWaves.hlsl` (the same maths as `SeaWaves.cs`); `HullMask.shader` keeps the sea out of open hulls (a stencil) |
 | `Editor/` | `SailingTestBuilder` (menu **Boat > Build Sailing Test**) and the tests |
 

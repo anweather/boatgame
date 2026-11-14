@@ -1,0 +1,251 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// A player aboard a boat with two hands (D7): move, look, a left hand and a right hand. A hand takes
+// hold of what you're looking at (Handle) while its button is down, and what it holds decides what the
+// move keys do: the tiller steers, an oar rows, the sheet trims, the halyard raises the sail, a bucket
+// bails. Holding the tiller, an oar, the sheet or the halyard keeps you at your place; a bucket you
+// carry about.
+//
+// The sailor stands on the boat, so it moves in the boat's frame; the eyes keep the horizon level (as
+// a person's do), so the deck rolls under you and the sea doesn't. What the sailor does to the boat
+// (Steer, oars, Bailing) is read by Boat each physics step: online, these are what a player sends.
+//
+// Keys: WASD walk (or work what you hold), mouse look, left / right mouse button left / right hand.
+// Gamepad: left stick, right stick, left / right trigger.
+public class Sailor : MonoBehaviour
+{
+    public Boat boat;
+    public Camera view;
+    public Material handMaterial;
+    [Tooltip("Eyes above the floor (m): kneeling or sitting in a small boat.")]
+    public float eyeHeight = 1.0f;
+    public float walkSpeed = 1.5f;
+    [Tooltip("How far a hand reaches (m).")]
+    public float reach = 2.0f;
+    public float mouseLook = 0.12f, padLook = 140f;
+
+    /// <summary>What each hand holds (0 left, 1 right), or null.</summary>
+    public readonly Handle[] Holding = new Handle[2];
+
+    /// <summary>What you'd take hold of now.</summary>
+    public Handle LookingAt { get; private set; }
+
+    // What this sailor does to the boat now, read by Boat.
+    public bool HasTiller { get; private set; }
+    public float Steer { get; private set; }
+    public float OarPort { get; private set; }
+    public float OarStarboard { get; private set; }
+    public bool Bailing { get; private set; }
+
+    Vector3 feet; // on the boat (local)
+    float yaw, pitch; // yaw from the boat's heading
+    readonly Transform[] hands = new Transform[2];
+
+    void Start()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            var h = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            h.name = i == 0 ? "Left hand" : "Right hand";
+            Destroy(h.GetComponent<Collider>());
+            h.transform.localScale = Vector3.one * 0.09f;
+            if (handMaterial != null) h.GetComponent<MeshRenderer>().sharedMaterial = handMaterial;
+            hands[i] = h.transform;
+        }
+        if (boat != null) Board(boat);
+    }
+
+    void OnEnable() => Cursor.lockState = CursorLockMode.Locked;
+
+    void OnDisable()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        for (int i = 0; i < 2; i++) LetGo(i);
+        Clear();
+        for (int i = 0; i < 2; i++) if (hands[i] != null) hands[i].gameObject.SetActive(false);
+    }
+
+    /// <summary>Step aboard a boat, by its tiller.</summary>
+    public void Board(Boat b)
+    {
+        for (int i = 0; i < 2; i++) LetGo(i);
+        if (boat != null) boat.Crew.Remove(this);
+        boat = b;
+        boat.Crew.Add(this);
+        transform.SetParent(boat.transform, false);
+        var d = boat.design;
+        feet = new Vector3(0f, Floor(d), -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f));
+        yaw = 0f;
+        pitch = 15f;
+        for (int i = 0; i < 2; i++) if (hands[i] != null) hands[i].gameObject.SetActive(true);
+    }
+
+    // Where you stand or kneel: on the floorboards of an open hull, on top of a raft.
+    static float Floor(BoatDesign d) => d.awash ? 0.02f : -d.depth * 0.7f;
+
+    void Update()
+    {
+        if (boat == null || view == null) return;
+        var kb = Keyboard.current;
+        var mouse = Mouse.current;
+        var pad = Gamepad.current;
+
+        Vector2 move = Vector2.zero, look = Vector2.zero;
+        bool[] hand = new bool[2];
+        if (kb != null)
+        {
+            move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
+            if (kb.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+        }
+        if (mouse != null)
+        {
+            if (Cursor.lockState == CursorLockMode.Locked) look += mouse.delta.ReadValue() * mouseLook;
+            else if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+            hand[0] |= mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
+            hand[1] |= mouse.rightButton.isPressed;
+        }
+        if (pad != null)
+        {
+            move += pad.leftStick.ReadValue();
+            look += pad.rightStick.ReadValue() * padLook * Time.deltaTime * new Vector2(1f, 1f);
+            hand[0] |= pad.leftTrigger.ReadValue() > 0.4f;
+            hand[1] |= pad.rightTrigger.ReadValue() > 0.4f;
+        }
+        move = Vector2.ClampMagnitude(move, 1f);
+        yaw += look.x;
+        pitch = Mathf.Clamp(pitch - look.y, -80f, 85f);
+
+        FindLookingAt();
+        for (int i = 0; i < 2; i++)
+        {
+            if (hand[i] && Holding[i] == null && LookingAt != null && LookingAt.HeldBy == null) Grab(i, LookingAt);
+            else if (!hand[i] && Holding[i] != null) LetGo(i);
+        }
+
+        Work(move);
+        transform.localPosition = feet;
+        transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+    }
+
+    // What the held things do with the move keys; with nothing fixed in hand, walk.
+    void Work(Vector2 move)
+    {
+        Clear();
+        bool anchored = false, portOar = false, starboardOar = false;
+        var sail = boat.Sail;
+        foreach (var h in Holding)
+        {
+            if (h == null) continue;
+            switch (h.grip)
+            {
+                case Grip.Tiller:
+                    HasTiller = true;
+                    Steer = move.x;
+                    anchored = true;
+                    break;
+                case Grip.Oar:
+                    if (h.side < 0) portOar = true; else starboardOar = true;
+                    anchored = true;
+                    break;
+                case Grip.Sheet:
+                    sail.sheet = Mathf.Clamp(sail.sheet + move.y * 30f * Time.deltaTime, sail.minBoom, sail.maxBoom);
+                    anchored = true;
+                    break;
+                case Grip.Halyard:
+                    sail.set = Mathf.Clamp01(sail.set + move.y * 0.35f * Time.deltaTime);
+                    anchored = true;
+                    break;
+                case Grip.Bucket:
+                    Bailing = Mathf.Abs(move.y) > 0.3f;
+                    break;
+            }
+        }
+        // Oars: forward rows ahead; with one in each hand, the turn keys pull one side harder.
+        float turn = portOar && starboardOar ? move.x : 0f;
+        if (portOar) OarPort = Mathf.Clamp(move.y + turn, -1f, 1f);
+        if (starboardOar) OarStarboard = Mathf.Clamp(move.y - turn, -1f, 1f);
+
+        if (anchored || Bailing) return;
+        var d = boat.design;
+        var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * Time.deltaTime);
+        feet += step;
+        feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
+        float half = HullShape.HalfWidth(d, feet.z) * (d.awash ? 0.9f : 0.6f);
+        feet.x = Mathf.Clamp(feet.x, -half, half);
+        feet.y = Floor(d);
+    }
+
+    void Clear()
+    {
+        HasTiller = Bailing = false;
+        Steer = OarPort = OarStarboard = 0f;
+    }
+
+    void FindLookingAt()
+    {
+        LookingAt = null;
+        float best = 14f;
+        var eye = view.transform;
+        foreach (var h in boat.Handles)
+        {
+            if (h.HeldBy != null && h.HeldBy != this) continue;
+            if (System.Array.IndexOf(Holding, h) >= 0) continue;
+            var to = h.transform.position - eye.position;
+            if (to.magnitude > reach) continue;
+            float angle = Vector3.Angle(eye.forward, to);
+            if (angle < best)
+            {
+                best = angle;
+                LookingAt = h;
+            }
+        }
+    }
+
+    void Grab(int i, Handle h)
+    {
+        Holding[i] = h;
+        h.HeldBy = this;
+    }
+
+    void LetGo(int i)
+    {
+        var h = Holding[i];
+        if (h == null) return;
+        Holding[i] = null;
+        h.HeldBy = null;
+        // A bucket is put down where you are.
+        if (h.carried && boat != null)
+        {
+            h.Rest = feet + new Vector3(0.25f, 0.05f, 0.2f);
+            h.transform.localPosition = h.Rest;
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (boat == null || view == null) return;
+        // The eyes: above the feet, the horizon level.
+        var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
+        float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
+        var eyes = transform.position + Vector3.up * eyeHeight;
+        var turn = Quaternion.Euler(pitch, heading + yaw, 0f);
+        view.transform.SetPositionAndRotation(eyes, turn);
+
+        for (int i = 0; i < 2; i++)
+        {
+            if (hands[i] == null) continue;
+            var h = Holding[i];
+            if (h != null && h.carried)
+            {
+                // A carried thing goes where the hand does: low in front, dipping into the bilge as you bail.
+                float dip = Bailing ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI / boat.Bilge.scoopPeriod)) * 0.4f : 0f;
+                var at = eyes + turn * new Vector3(i == 0 ? -0.15f : 0.15f, -0.55f - dip, 0.5f);
+                h.transform.position = at;
+                hands[i].position = at + Vector3.up * 0.12f;
+            }
+            else if (h != null) hands[i].position = h.transform.position;
+            else hands[i].position = eyes + turn * new Vector3(i == 0 ? -0.25f : 0.25f, -0.35f, 0.45f);
+        }
+    }
+}

@@ -55,9 +55,15 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
    to bail (until hands, step 4). The hulls are drawn open, with the water
    in them.
 4. **Two players on one deck**, online: one steers, one trims or rows, with
-   bodies and two hands each (D7): grab the tiller, an oar, the sheet or a
-   bucket, and what you hold decides what the controls do. This replaces the
-   test's helm keys.
+   bodies and two hands each (D7). **Aboard with two hands: done, for one
+   player** (`Sailor`, `Handle`): you kneel in the boat with the horizon
+   level, and the left and right mouse buttons take hold of what you look
+   at: the tiller (A/D steers), an oar (W/S rows; one in each hand, A/D
+   turns), the sheet (W eases, S hauls in), the halyard (W raises, S lowers)
+   or the bucket (W/S bails; carry it about). Each hand on an oar is one
+   rower, so one player barely moves the longship. The helm keys are still
+   there on F1. **Next: online** (Netcode, D1), each player sending what
+   their hands do.
 5. **The updater** wired up from the start.
 6. **Probes:** `tools/polar.sh` (each boat's polar) is the first. Still to
    write: two machines put the same boat on the same wave. `polar.sh

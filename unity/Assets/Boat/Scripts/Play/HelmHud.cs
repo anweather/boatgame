@@ -42,17 +42,35 @@ public class HelmHud : MonoBehaviour
         var text =
             $"<b>{boat.design.name}</b>   {knots:0.0} kn   heading {heading:000}\n" +
             $"Wind {strength[Mathf.Clamp(Mathf.RoundToInt(sea.weather.windStrength), 0, 4)]} ({sea.weather.WindSpeed:0} m/s), {offWind:0}° off the bow: <b>{point}</b>\n" +
-            $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim ? "  [auto-trim]" : "")}\n" +
-            $"Heel {heel:0}°   leeway {leeway:0}°   rowing {boat.row:0.0}   rudder {boat.Rudder.angle:0}°\n" +
+            $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [auto-trim]" : "")}\n" +
+            $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
             $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²\n" +
             Water(boat.Bilge);
         Box(new Rect(12, 12, 560, 134), text);
 
+        if (helm.aboard && helm.sailor != null) Hands(helm.sailor);
+
         if (showKeys)
-            Box(new Rect(12, Screen.height - 132, 700, 120),
-                "W/S row · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail\n" +
-                "Tab next boat · Backspace reset · RMB look · wheel zoom\n" +
-                "[ ] wind strength · , . wind direction   (H hides this)");
+            Box(new Rect(12, Screen.height - 132, 700, 120), helm.aboard
+                ? "WASD walk · mouse look · left / right mouse button: take hold with the left / right hand\n" +
+                  "What you hold decides what WASD does · Esc frees the mouse\n" +
+                  "F1 helm keys · Tab next boat · Backspace reset · [ ] , . wind   (H hides this)"
+                : "W/S row · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail\n" +
+                  "Tab next boat · Backspace reset · RMB look · wheel zoom · F1 aboard (hands)\n" +
+                  "[ ] wind strength · , . wind direction   (H hides this)");
+    }
+
+    // Aboard: a dot where you look, what you'd take hold of, and what each hand holds.
+    void Hands(Sailor s)
+    {
+        float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
+        GUI.color = s.LookingAt != null ? new Color(1f, 0.9f, 0.5f) : new Color(1f, 1f, 1f, 0.6f);
+        GUI.DrawTexture(new Rect(cx - 3, cy - 3, 6, 6), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        if (s.LookingAt != null)
+            GUI.Label(new Rect(cx + 12, cy - 10, 400, 24), $"<b>{s.LookingAt.Label}</b>  ({s.LookingAt.Use})", style);
+        string Held(int i) => s.Holding[i] != null ? $"<b>{s.Holding[i].Label}</b> ({s.Holding[i].Use})" : "empty";
+        Box(new Rect(12, 152, 560, 52), $"Left hand: {Held(0)}\nRight hand: {Held(1)}");
     }
 
     static string Water(Bilge b)

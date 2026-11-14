@@ -157,6 +157,9 @@ public static class HullShape
         return m;
     }
 
+    /// <summary>Half the hull's width at the gunwale, at a place along it (m, local z).</summary>
+    public static float HalfWidth(BoatDesign d, float z) => d.beam * 0.5f * Width(Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f), d.endSharpness);
+
     // The hull's width along it (1 amidships), u from -1 at the stern to 1 at the bow.
     static float Width(float u, float sharpness)
     {
