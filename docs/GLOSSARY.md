@@ -61,3 +61,18 @@ new idea.
 **Wash up**
 : What happens to a crew whose boat is lost: they reach the nearest shore with
   nothing. The **wreck** stays where it went down, to be found again.
+
+**Apparent wind**
+: The wind a moving boat feels: the true wind less its own motion. The sail works in it.
+
+**Breaking**
+: A crest where the waves bunch the surface past a threshold (its Jacobian under `breaking.jacobian`). Its water surges forward and pours over a low gunwale. Drawn as foam: the sign of it (D2).
+
+**Foil**
+: A keel, rudder, steering oar or leeboard: makes lift as water flows past at an angle. What lets a boat sail across the wind.
+
+**Hull speed**
+: The speed past which a hull's own waves hold it back (Froude number about 0.4): longer hulls are faster.
+
+**Sea anchor** (drogue)
+: A drag cone streamed from the bow that holds it into the waves in a storm.

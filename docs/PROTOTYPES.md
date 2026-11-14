@@ -10,6 +10,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P2 | The crossing | Is "my boat isn't good enough" tension, or frustration? Do signs make hidden danger fair? | `paper/P2-crossing.md` |
 | P3 | Charting | Is making a map fun as a main goal? | `paper/P3-charting.md` |
 | P4 | Two web toys | Does the hull model feel right? (side view: buoyancy, tipping, water sloshing in the hull; top view: sailing with keel and drag) | not written yet |
+| C1 | The water and boat core | Do the sea and the hull model make the boats differ the way the cards say, with risk from the physics? | Built: `docs/design/water-and-boats.md`, `core/Sea/` |
 | U1 | First Unity test | The water and boats for real | below |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
@@ -33,10 +34,11 @@ Notes go in `docs/playtests/` (one file per session, dated).
 Only after P1 and P2 say the sailing and the risk are worth it:
 
 1. **The sea on a shared clock:** `Ocean.cs` and its shader, copied from the
-   5e game, driven by the network's time.
-2. **Three hulls** (raft, canoe, longship) with per-triangle buoyancy and
-   drag, and a sail.
-3. **Water in the hull** as sloshing mass, and bailing.
+   5e game, changed to draw `rules/sea.json`'s waves (the same sum as
+   `core/Sea/Waves.cs`) on the network's time, with foam from the same
+   Jacobian.
+2. **The boats from the core** (C1): Unity draws `core/Sea`'s boats and feeds
+   it input; the hull model, foils, sail and bilge are already built and tested.
 4. **Two players on one deck**, online.
 5. **The updater** wired up from the start.
 6. **Probes** (scripted pass or fail scenarios, from the 5e game's
