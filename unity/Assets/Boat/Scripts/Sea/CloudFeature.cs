@@ -1,0 +1,207 @@
+using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.RenderGraphModule;
+using UnityEngine.Rendering.Universal;
+
+// The clouds' own pass (phase 2 of reports/Realistic sky and weather.md), on URP's Render Graph: for
+// the game camera, trace the clouds at low resolution with a different start each frame, blend the
+// result into a history kept from frame to frame (reprojected by the camera's turning alone: the sky is
+// at infinity, so a rocking boat costs nothing), and hand it to the skybox (Sky.shader), which looks it
+// up by direction. Shipped games do the same: Horizon traced 1 pixel in 16 and reprojected, Red Dead 2
+// traced at half resolution with a clamped history. For other cameras (the sky's reflection probe, the
+// Scene view) it only says "no clouds from the pass", and the skybox marches them itself, more cheaply.
+//
+// Added to the URP renderer by the scene builder (SailingTestBuilder.EnsureCloudFeature).
+public class CloudFeature : ScriptableRendererFeature
+{
+    [Tooltip("The clouds' resolution on each axis, as a share of the screen's.")]
+    [Range(0.25f, 1f)] public float scale = 0.5f;
+    [Tooltip("How much of each new frame goes into the kept clouds; the rest is the history. Lower is smoother but slower to follow.")]
+    [Range(0.02f, 1f)] public float blend = 0.15f;
+    public Shader shader;
+
+    Material material;
+    CloudPass pass;
+    NoCloudsPass none;
+
+    public override void Create()
+    {
+        if (shader == null) shader = Shader.Find("Hidden/Boat/Cloud Pass");
+        if (shader != null && material == null) material = CoreUtils.CreateEngineMaterial(shader);
+        pass ??= new CloudPass { renderPassEvent = RenderPassEvent.BeforeRenderingSkybox };
+        none ??= new NoCloudsPass { renderPassEvent = RenderPassEvent.BeforeRenderingSkybox };
+    }
+
+    public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
+    {
+        if (material == null || Sky.Instance == null) return;
+        if (renderingData.cameraData.cameraType == CameraType.Game)
+        {
+            pass.material = material;
+            pass.scale = scale;
+            pass.blend = blend;
+            renderer.EnqueuePass(pass);
+        }
+        else renderer.EnqueuePass(none);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        pass?.Release();
+        CoreUtils.Destroy(material);
+        material = null;
+    }
+
+    static readonly int FromPassId = Shader.PropertyToID("_CloudsFromPass"), CloudsId = Shader.PropertyToID("_CloudsTex"),
+        TracedId = Shader.PropertyToID("_CloudTraced"), HistoryId = Shader.PropertyToID("_CloudHistory"),
+        TexelId = Shader.PropertyToID("_CloudTexel"), BlendId = Shader.PropertyToID("_CloudBlend"),
+        ValidId = Shader.PropertyToID("_CloudHistoryValid"), FrameId = Shader.PropertyToID("_CloudFrame"),
+        RightId = Shader.PropertyToID("_CloudViewRight"), UpId = Shader.PropertyToID("_CloudViewUp"),
+        ForwardId = Shader.PropertyToID("_CloudViewForward"), TanId = Shader.PropertyToID("_CloudViewTan"),
+        PrevRightId = Shader.PropertyToID("_PrevViewRight"), PrevUpId = Shader.PropertyToID("_PrevViewUp"),
+        PrevForwardId = Shader.PropertyToID("_PrevViewForward"), PrevTanId = Shader.PropertyToID("_PrevViewTan"),
+        StepScaleId = Shader.PropertyToID("_CloudStepScale");
+
+    // The camera's axes and half-field-of-view tangents: how a direction maps into the pass's texture.
+    struct View
+    {
+        public Vector3 right, up, forward;
+        public Vector2 tan;
+
+        public static View Of(Camera c)
+        {
+            var t = c.transform;
+            float tanY = Mathf.Tan(c.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            return new View { right = t.right, up = t.up, forward = t.forward, tan = new Vector2(tanY * c.aspect, tanY) };
+        }
+    }
+
+    class CloudPass : ScriptableRenderPass
+    {
+        public Material material;
+        public float scale, blend;
+
+        readonly RTHandle[] history = new RTHandle[2];
+        int write;
+        bool valid;
+        View before;
+        int width, height;
+
+        class TraceData
+        {
+            public Material material;
+            public View view, before;
+            public float frame;
+        }
+
+        class ResolveData
+        {
+            public Material material;
+            public TextureHandle traced, kept;
+            public Vector4 texel;
+            public float blend, valid;
+        }
+
+        public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+        {
+            var cameraData = frameData.Get<UniversalCameraData>();
+            var target = cameraData.cameraTargetDescriptor;
+            int w = Mathf.Max(16, Mathf.RoundToInt(target.width * scale)), h = Mathf.Max(16, Mathf.RoundToInt(target.height * scale));
+            var desc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16B16A16_SFloat, GraphicsFormat.None);
+            for (int i = 0; i < 2; i++)
+                RenderingUtils.ReAllocateHandleIfNeeded(ref history[i], desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: $"Clouds kept {i}");
+            if (w != width || h != height) valid = false;
+            width = w;
+            height = h;
+
+            var view = View.Of(cameraData.camera);
+            if (!valid) before = view;
+            var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, desc, "Clouds traced", false, FilterMode.Point);
+            var kept = renderGraph.ImportTexture(history[1 - write]);
+            var next = renderGraph.ImportTexture(history[write]);
+
+            using (var builder = renderGraph.AddRasterRenderPass<TraceData>("Clouds: trace", out var data))
+            {
+                data.material = material;
+                data.view = view;
+                data.before = before;
+                data.frame = Time.frameCount % 1024;
+                builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
+                builder.AllowGlobalStateModification(true);
+                builder.SetRenderFunc((TraceData d, RasterGraphContext ctx) =>
+                {
+                    ctx.cmd.SetGlobalVector(RightId, d.view.right);
+                    ctx.cmd.SetGlobalVector(UpId, d.view.up);
+                    ctx.cmd.SetGlobalVector(ForwardId, d.view.forward);
+                    ctx.cmd.SetGlobalVector(TanId, d.view.tan);
+                    ctx.cmd.SetGlobalVector(PrevRightId, d.before.right);
+                    ctx.cmd.SetGlobalVector(PrevUpId, d.before.up);
+                    ctx.cmd.SetGlobalVector(PrevForwardId, d.before.forward);
+                    ctx.cmd.SetGlobalVector(PrevTanId, d.before.tan);
+                    ctx.cmd.SetGlobalFloat(FrameId, d.frame);
+                    ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
+                    ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3);
+                });
+            }
+
+            using (var builder = renderGraph.AddRasterRenderPass<ResolveData>("Clouds: resolve", out var data))
+            {
+                data.material = material;
+                data.traced = traced;
+                data.kept = kept;
+                data.texel = new Vector4(1f / w, 1f / h, w, h);
+                data.blend = blend;
+                data.valid = valid ? 1f : 0f;
+                builder.UseTexture(traced, AccessFlags.Read);
+                builder.UseTexture(kept, AccessFlags.Read);
+                builder.SetRenderAttachment(next, 0, AccessFlags.Write);
+                builder.AllowGlobalStateModification(true);
+                builder.AllowPassCulling(false);
+                builder.SetGlobalTextureAfterPass(next, CloudsId);
+                builder.SetRenderFunc((ResolveData d, RasterGraphContext ctx) =>
+                {
+                    d.material.SetTexture(TracedId, (Texture)(RTHandle)d.traced);
+                    d.material.SetTexture(HistoryId, (Texture)(RTHandle)d.kept);
+                    d.material.SetVector(TexelId, d.texel);
+                    d.material.SetFloat(BlendId, d.blend);
+                    d.material.SetFloat(ValidId, d.valid);
+                    ctx.cmd.SetGlobalFloat(FromPassId, 1f);
+                    ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3);
+                });
+            }
+
+            before = view;
+            write = 1 - write;
+            valid = true;
+        }
+
+        public void Release()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                history[i]?.Release();
+                history[i] = null;
+            }
+            valid = false;
+        }
+    }
+
+    // For cameras without the pass: the skybox marches the clouds itself, with fewer steps.
+    class NoCloudsPass : ScriptableRenderPass
+    {
+        class Data { }
+
+        public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+        {
+            using var builder = renderGraph.AddUnsafePass<Data>("Clouds: none", out _);
+            builder.AllowGlobalStateModification(true);
+            builder.AllowPassCulling(false);
+            builder.SetRenderFunc((Data d, UnsafeGraphContext ctx) =>
+            {
+                ctx.cmd.SetGlobalFloat(FromPassId, 0f);
+                ctx.cmd.SetGlobalFloat(StepScaleId, 0.35f);
+            });
+        }
+    }
+}

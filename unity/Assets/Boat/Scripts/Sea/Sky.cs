@@ -82,7 +82,8 @@ public class Sky : MonoBehaviour
         CirrusId = Shader.PropertyToID("_CirrusCover"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), ExposureId = Shader.PropertyToID("_SkyExposure"),
+        FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -97,12 +98,12 @@ public class Sky : MonoBehaviour
             weather = WeatherMap(seed);
             weatherSeed = seed;
         }
-        material.SetTexture(ShapeId, shape);
-        material.SetTexture(DetailId, detail);
-        material.SetTexture(WeatherId, weather);
-        material.SetVector(RectId, new Vector4(-MapSize * 0.5f, -MapSize * 0.5f, 1f / MapSize, 0f));
-        material.SetTexture(TransmittanceId, Atmosphere.TransmittanceTable);
-        material.SetTexture(MultiId, Atmosphere.MultipleScatteringTable);
+        SetT(ShapeId, shape);
+        SetT(DetailId, detail);
+        SetT(WeatherId, weather);
+        SetV(RectId, new Vector4(-MapSize * 0.5f, -MapSize * 0.5f, 1f / MapSize, 0f));
+        SetT(TransmittanceId, Atmosphere.TransmittanceTable);
+        SetT(MultiId, Atmosphere.MultipleScatteringTable);
         if (sun != null && !sunBaseKept)
         {
             sunBase = sun.color;
@@ -128,6 +129,10 @@ public class Sky : MonoBehaviour
     void Update()
     {
         if (material == null) return;
+        // Until the cloud pass runs for a camera this frame, the skybox marches clouds itself (a pass that's
+        // off, or a camera it doesn't serve, never leaves last frame's clouds behind).
+        Shader.SetGlobalFloat(FromPassId, 0f);
+        Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
         if (probe != null && Time.time >= nextProbe)
         {
@@ -149,14 +154,15 @@ public class Sky : MonoBehaviour
         // strength where you are doesn't shift the whole sky.
         var toward = new Vector2(wind.x, wind.z).normalized * 8f;
         double now = SeaClock.Now;
-        material.SetFloat(CoverageId, 0.9f);
-        material.SetFloat(CirrusId, 0.45f);
-        material.SetFloat(DensityId, 0.03f);
-        material.SetFloat(BaseId, cloudBase);
-        material.SetFloat(TopId, cloudTop);
+        SetF(CoverageId, 0.9f);
+        SetF(CirrusId, 0.45f);
+        SetF(DensityId, 0.03f);
+        SetF(LightId, 1f); // sunlight on clouds, at full
+        SetF(BaseId, cloudBase);
+        SetF(TopId, cloudTop);
         // Drifted with the wind, wrapped at the map's size (the noise repeats evenly inside it) to stay precise.
         var moved = new Vector2((float)(toward.x * drift * now % MapSize), (float)(toward.y * drift * now % MapSize));
-        material.SetVector(WindId, new Vector4(-moved.x, (float)(now * 1.5 % 1e5), -moved.y, (float)(now % 1e5)));
+        SetV(WindId, new Vector4(-moved.x, (float)(now * 1.5 % 1e5), -moved.y, (float)(now % 1e5)));
 
         var cam = Camera.main;
         var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
@@ -183,12 +189,12 @@ public class Sky : MonoBehaviour
         }
         if (Time.realtimeSinceStartup >= nextAir || hour != airHour) Air(dir, (Vector4)(sunBase.linear * baseIntensity));
         var sunLight = (Vector4)(sunBase.linear * baseIntensity * adapt);
-        material.SetVector(SunDirId, dir);
-        material.SetVector(SunColorId, sunLight);
-        material.SetFloat(ExposureId, exposure * adapt);
-        material.SetVector(HorizonId, horizonLight);
-        material.SetVector(AmbientTopId, ambientTopLight);
-        material.SetVector(AmbientBottomId, ambientBottomLight);
+        SetV(SunDirId, dir);
+        SetV(SunColorId, sunLight);
+        SetF(ExposureId, exposure * adapt);
+        SetV(HorizonId, horizonLight);
+        SetV(AmbientTopId, ambientTopLight);
+        SetV(AmbientBottomId, ambientBottomLight);
 
         float gloom = Mathf.Max(Here.storm, Here.overcast * 0.6f);
         var fog = Horizon.gamma;
@@ -234,6 +240,25 @@ public class Sky : MonoBehaviour
         ambientTopLight = Scale(topSum / 24f * exposure * 1.6f, s);
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
+    }
+
+    // Each setting goes on the skybox's material and out as a global, for the cloud pass (CloudFeature).
+    void SetF(int id, float v)
+    {
+        material.SetFloat(id, v);
+        Shader.SetGlobalFloat(id, v);
+    }
+
+    void SetV(int id, Vector4 v)
+    {
+        material.SetVector(id, v);
+        Shader.SetGlobalVector(id, v);
+    }
+
+    void SetT(int id, Texture t)
+    {
+        material.SetTexture(id, t);
+        Shader.SetGlobalTexture(id, t);
     }
 
     static Vector3 Scale(Vector3 a, Vector3 b) => new(a.x * b.x, a.y * b.y, a.z * b.z);
@@ -319,8 +344,8 @@ public class Sky : MonoBehaviour
             }
         region.SetPixels32(px);
         region.Apply(false, false);
-        material.SetTexture(RegionId, region);
-        material.SetVector(RegionRectId, new Vector4(x0, z0, 1f / MapSize, 0f));
+        SetT(RegionId, region);
+        SetV(RegionRectId, new Vector4(x0, z0, 1f / MapSize, 0f));
     }
 
     void MakeProbe()

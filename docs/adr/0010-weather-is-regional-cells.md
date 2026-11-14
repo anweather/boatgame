@@ -29,6 +29,11 @@
   height, so a distant anvil glows after sunset. The time of day is a
   number on `Sky` for now (the test's 9 and 0 keys); it should come from the
   shared clock.
+- **The clouds' own pass (phase 2):** traced at half resolution by a URP
+  Render Graph feature with a moving start each frame, blended into a
+  history reprojected by the camera's turning (a rocking boat is fine), so
+  the grain is gone; detail and step size scale with distance (fine billows
+  overhead, coarse steps at the horizon).
 - **Not yet:** the swell from a distant storm arriving before its wind
   (IDEAS's sign), lightning and thunder, wind direction turning round a
   storm, the sea darker under it, a time of day.

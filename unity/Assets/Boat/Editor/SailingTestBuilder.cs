@@ -105,6 +105,7 @@ public static class SailingTestBuilder
         helm.overview = overview;
         helm.aboard = true;
 
+        EnsureCloudFeature();
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
@@ -131,6 +132,24 @@ public static class SailingTestBuilder
     {
         d.name = name;
         return d;
+    }
+
+    // The clouds' own render pass (CloudFeature) on each URP renderer, once.
+    static void EnsureCloudFeature()
+    {
+        foreach (var path in new[] { "Assets/Settings/PC_Renderer.asset", "Assets/Settings/Mobile_Renderer.asset" })
+        {
+            var data = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRendererData>(path);
+            if (data == null || data.rendererFeatures.Exists(f => f is CloudFeature)) continue;
+            var feature = ScriptableObject.CreateInstance<CloudFeature>();
+            feature.name = "Clouds";
+            feature.shader = Shader.Find("Hidden/Boat/Cloud Pass");
+            AssetDatabase.AddObjectToAsset(feature, data);
+            data.rendererFeatures.Add(feature);
+            data.SetDirty();
+            EditorUtility.SetDirty(data);
+        }
+        AssetDatabase.SaveAssets();
     }
 
     static Shader Lit() => Shader.Find("Universal Render Pipeline/Lit");

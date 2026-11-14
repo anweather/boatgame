@@ -10,7 +10,7 @@ version: it upgrades the project. Our code is all under `Assets/Boat/`.
 | `Scripts/Boats/` | A boat's design (`BoatDesign`), its hull shape (`HullShape`), the water on it (`Hull`), the water in it (`Bilge`), sail, oars and rudder, and `Boat` that puts them together; boats lashed into one craft with beams (`Beam`, `Boat.Lash`, `LashedAtStart` for the outrigger canoe, D9) |
 | `Scripts/Look/` | Textures painted from numbers (`Paint`: planks, grain, bark, sail cloth); the builder saves them to `Textures/` |
 | `Scripts/Play/` | The player aboard with two hands (`Sailor`, its `Arms`; what a hand can hold is `Boats/Handle`), the test's helm keys (F1), camera, readout, autopilot and polar probe |
-| `Shaders/` | `Sea.shader` and `SeaWaves.hlsl` (the same maths as `SeaWaves.cs`); `HullMask.shader` keeps the sea out of open hulls (a stencil); `Sky.shader` marches the cumulus layer per pixel (after Guerrilla's Nubis) |
+| `Shaders/` | `Sea.shader` and `SeaWaves.hlsl` (the same maths as `SeaWaves.cs`); `HullMask.shader` keeps the sea out of open hulls (a stencil); `Sky.shader` is the skybox (the air, cirrus, and the clouds composited), `SkyCommon.hlsl` the shared air and cloud code, `CloudPass.shader` the clouds traced at half resolution and kept over frames by `Scripts/Sea/CloudFeature` (a URP Render Graph feature the builder adds to the renderers; its scale and blend are on the renderer asset). Cloud detail and step size scale with distance |
 | `Editor/` | `SailingTestBuilder` (menu **Boat > Build Sailing Test**) and the tests |
 
 Scenes are built by builder scripts, never edited by hand (D1). After changing
