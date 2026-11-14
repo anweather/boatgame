@@ -1,0 +1,29 @@
+# D1. Unity infrastructure comes from the 5e game (2026-11-14)
+
+**Status:** Accepted
+
+- **Decision:** build in Unity 6.3 LTS (URP) and copy, then adapt, the
+  infrastructure `anweather/5e-compatible-game` already has working:
+  - **Multiplayer:** Netcode for GameObjects 2.x, one player hosting, Unity
+    Relay with a join code, signed in anonymously (its `docs/MULTIPLAYER.md`).
+    Physics objects are host-authoritative and players own their own bodies
+    (its MULTIPLAYER §7). Boats follow that: **the host runs each boat**.
+  - **Voice:** Vivox, positional.
+  - **Updates:** Velopack (`SelfUpdate.cs`, `UpdateCheck.cs`, `UpdateBuild.cs`,
+    the build stamp), the release steps (`docs/RELEASING.md`) and the
+    `release` and `ship-update` skills. Alphas on this repo's GitHub
+    Releases as pre-releases.
+  - **The sea:** `Ocean.cs`, `Ocean.Tiles.cs`, its shader, `ShoreMap` and
+    `WaterCurrents` as the starting point (D3 changes its clock).
+  - **Small floating things:** `PhysicsProp`'s buoyancy and drag.
+  - **Working habits:** scenes made by builder scripts (never hand-edited
+    YAML), the probe (`tools/probe.sh`, scripted scenarios with pass or fail
+    JSON), `.editorconfig`, the glossary and ADRs.
+- **Not copied:** the cell chemistry core, its lockstep simulation, the rules
+  server and the web sandbox. They are machinery for spells, not boats.
+- **Copy, don't depend:** the code is copied into this repo and owned here, so
+  the two games can change apart.
+- **Why:** it all works and has shipped to friends; rebuilding it would be
+  weeks spent on what isn't this game.
+- **Reopen if:** both games want the same fix often enough that a shared
+  package would save work.
