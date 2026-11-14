@@ -24,6 +24,8 @@ public class BoatDesign
     [Tooltip("A keel fin under the hull: how deep (m, 0 for none) and how much of the length it runs.")]
     public float keelDepth;
     public float keelLength = 0.7f;
+    [Tooltip("Carved from one log (a dugout, a float): smooth and thick-walled, rather than planked.")]
+    public bool carved;
 
     [Header("Weight")]
     [Tooltip("Hull, gear and crew (kg).")]
@@ -60,6 +62,12 @@ public class BoatDesign
     public float mastForward = 0.4f;
     [Tooltip("A square sail can't be trimmed as close to the centreline as a fore-and-aft one, so it can't point as high.")]
     public bool squareSail;
+    [Tooltip("The most bending the mast takes at its foot (N m); 0 for a spar sized to its sail: it holds a reefed sail in a gale, or a full one running before it, but not a full one across the wind.")]
+    public float mastStrength;
+
+    /// <summary>The sail's push acts this high above the mast's foot (m).</summary>
+    public float MastArm => sailHeight + depth * 0.5f;
+    public float MastStrength => mastStrength > 0f ? mastStrength : sailArea * MastArm * (squareSail ? 1.15f : 1.3f) * 230f;
 
     // A raft of logs: square, flat, heavy, can't sink, slides sideways, a small square sail. Draws little.
     public static BoatDesign Raft => new()
@@ -73,17 +81,30 @@ public class BoatDesign
         sailArea = 6f, sailHeight = 1.7f, mastForward = 0.3f, squareSail = true,
     };
 
-    // A dugout canoe: long, narrow, round: fast and light, tippy, paddles well; a little sail.
+    // A dugout canoe: long, narrow, round: fast and light, tippy, paddles well; a little sail. Carved from
+    // one log, so its sides run full most of its length and round into ends that sweep up.
     public static BoatDesign Canoe => new()
     {
         name = "Dugout canoe",
-        length = 5.5f, beam = 0.75f, depth = 0.42f,
-        sectionSquareness = 2.2f, endSharpness = 1.8f, sheer = 0.12f, keelDepth = 0.06f, keelLength = 0.8f,
+        length = 5.5f, beam = 0.8f, depth = 0.42f, carved = true,
+        sectionSquareness = 2.2f, endSharpness = 1.1f, sheer = 0.2f, keelDepth = 0.06f, keelLength = 0.8f,
         // The crew sit low in the bottom: the centre of mass is low, and it still heels hard under sail.
         mass = 260f, centreOfMassHeight = 0.12f,
         rowers = 2, pushPerRower = 130f, strokeSpeed = 3.4f, strokePeriod = 1.3f,
         rudderArea = 0.08f,
         sailArea = 2.0f, sailHeight = 1.2f, mastForward = 0.9f, squareSail = false,
+    };
+
+    // An outrigger's float: a small log, pointed at both ends, lashed out to one side of a canoe with two
+    // booms (Boat.Lash, D9). Solid, so it never fills. Pressed under, it holds the canoe up; lifted, its
+    // weight holds the canoe down: either way the canoe can't roll over toward it or away from it.
+    public static BoatDesign Float => new()
+    {
+        name = "Outrigger float",
+        length = 3.6f, beam = 0.26f, depth = 0.26f, carved = true,
+        sectionSquareness = 2f, endSharpness = 1.2f, sheer = 0.06f, keelDepth = 0f,
+        mass = 30f, centreOfMassHeight = 0.13f, awash = true,
+        rowers = 0, rudderArea = 0f, sailArea = 0f,
     };
 
     // A clinker longship: big, seaworthy, a deep keel and a big square sail, many oars. Draws a metre:

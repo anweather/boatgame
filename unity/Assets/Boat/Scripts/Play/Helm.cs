@@ -127,8 +127,18 @@ public class Helm : MonoBehaviour
         var sea = Sea.Instance;
         if (sea == null) return;
         var w = sea.weather;
+        bool byHand = kb.rightBracketKey.wasPressedThisFrame || kb.leftBracketKey.wasPressedThisFrame;
         if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(4f, Mathf.Round(w.windStrength) + 1f);
         if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Max(0f, Mathf.Round(w.windStrength) - 1f);
+        // The wind keys take the wind from the weather; backslash gives it back.
+        if (byHand && Sky.Instance != null) Sky.Instance.driveSea = false;
+        if (kb.backslashKey.wasPressedThisFrame && Sky.Instance != null) Sky.Instance.driveSea = true;
+        // The time of day: 9 earlier, 0 later, half an hour a press (the test's own keys).
+        if (Sky.Instance != null)
+        {
+            if (kb.digit9Key.wasPressedThisFrame) Sky.Instance.hour = Mathf.Repeat(Sky.Instance.hour - 0.5f, 24f);
+            if (kb.digit0Key.wasPressedThisFrame) Sky.Instance.hour = Mathf.Repeat(Sky.Instance.hour + 0.5f, 24f);
+        }
         float turn = (kb.periodKey.isPressed ? 1f : 0f) - (kb.commaKey.isPressed ? 1f : 0f);
         if (turn != 0f)
         {
@@ -147,5 +157,6 @@ public class Helm : MonoBehaviour
         b.Body.rotation = startTurn[i];
         b.transform.SetPositionAndRotation(startAt[i], startTurn[i]);
         b.Bilge.Empty();
+        if (b.MastBroken) b.StepMast();
     }
 }

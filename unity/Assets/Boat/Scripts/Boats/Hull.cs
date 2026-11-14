@@ -11,8 +11,8 @@ using UnityEngine;
 // sliding sideways (low leeway); a flat bottom slides; a narrow hull tips. Velocities are against the
 // water's own orbit in the waves, so waves push the boat about too.
 //
-// Water in the hull is Bilge's; slamming (the hull hitting a wave) is still to come.
-[RequireComponent(typeof(Rigidbody))]
+// Water in the hull is Bilge's; slamming (the hull hitting a wave) is still to come. A hull pushes the
+// rigidbody it's part of: its own, or, lashed to other hulls (a catamaran), the one they share (Boat.Lash).
 public class Hull : MonoBehaviour
 {
     const float WaterDensity = 1025f, Gravity = 9.81f, Viscosity = 1.0e-6f;
@@ -39,6 +39,8 @@ public class Hull : MonoBehaviour
     public float waveDragAtHullSpeed = 0.03f;
     [Tooltip("Reference speed for the pressure drag (m/s).")]
     public float referenceSpeed = 1f;
+    [Tooltip("The weight the wave-making drag scales with (kg): this hull's own boat's, when it shares a body with others.")]
+    public float dragMass;
 
     /// <summary>The share of the hull's volume under water now (0 out, 1 under), roughly by area.</summary>
     public float Submerged { get; private set; }
@@ -87,9 +89,12 @@ public class Hull : MonoBehaviour
 
     void Awake()
     {
-        body = GetComponent<Rigidbody>();
+        body = GetComponentInParent<Rigidbody>();
         Load();
     }
+
+    /// <summary>Push this body from now on (lashed to another boat, or cut loose again).</summary>
+    public void Attach(Rigidbody b) => body = b;
 
     /// <summary>A new shape for the water (the boat was built again).</summary>
     public void SetShape(Mesh shape)
@@ -215,8 +220,10 @@ public class Hull : MonoBehaviour
         float fn = Mathf.Abs(along) / Mathf.Sqrt(Gravity * waterlineLength);
         float x = fn / 0.4f;
         float share = waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
-        float drag = body.mass * Gravity * share;
-        body.AddForce(-Mathf.Sign(along) * drag * fwd);
+        float drag = (dragMass > 0f ? dragMass : body.mass) * Gravity * share;
+        // On a shared body, at this hull: a hull dragging on one side turns the boat.
+        if (body.gameObject == gameObject) body.AddForce(-Mathf.Sign(along) * drag * fwd);
+        else body.AddForceAtPosition(-Mathf.Sign(along) * drag * fwd, transform.position);
     }
 
     // Each triangle cut at the waterline: whole if all three corners are under, nothing if none are,

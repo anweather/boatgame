@@ -6,10 +6,11 @@ version: it upgrades the project. Our code is all under `Assets/Boat/`.
 
 | Folder | What |
 |---|---|
-| `Scripts/Sea/` | The sea as one function (`SeaWaves`, D3), its clock (`SeaClock`), the surface (`Sea`), the test island's bed (`SeaBed`) |
-| `Scripts/Boats/` | A boat's design (`BoatDesign`), its hull shape (`HullShape`), the water on it (`Hull`), the water in it (`Bilge`), sail, oars and rudder, and `Boat` that puts them together |
-| `Scripts/Play/` | The player aboard with two hands (`Sailor`; what a hand can hold is `Boats/Handle`), the test's helm keys (F1), camera, readout, autopilot and polar probe |
-| `Shaders/` | `Sea.shader` and `SeaWaves.hlsl` (the same maths as `SeaWaves.cs`); `HullMask.shader` keeps the sea out of open hulls (a stencil) |
+| `Scripts/Sea/` | The sea as one function (`SeaWaves`, D3), its clock (`SeaClock`), the surface (`Sea`), the test island's bed (`SeaBed`), the air (`Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables, the sky marched per pixel, the sun coloured by the air, the view adjusting at dusk; `9` `0` move the time of day), the sky and its clouds (`Sky`, from the seed, drifting with the wind), the weather cells that build into storms or fade (`WeatherCells`, D10; the weather sets the wind where you are, `[` `]` take it over, `\` gives it back) |
+| `Scripts/Boats/` | A boat's design (`BoatDesign`), its hull shape (`HullShape`), the water on it (`Hull`), the water in it (`Bilge`), sail, oars and rudder, and `Boat` that puts them together; boats lashed into one craft with beams (`Beam`, `Boat.Lash`, `LashedAtStart` for the outrigger canoe, D9) |
+| `Scripts/Look/` | Textures painted from numbers (`Paint`: planks, grain, bark, sail cloth); the builder saves them to `Textures/` |
+| `Scripts/Play/` | The player aboard with two hands (`Sailor`, its `Arms`; what a hand can hold is `Boats/Handle`), the test's helm keys (F1), camera, readout, autopilot and polar probe |
+| `Shaders/` | `Sea.shader` and `SeaWaves.hlsl` (the same maths as `SeaWaves.cs`); `HullMask.shader` keeps the sea out of open hulls (a stencil); `Sky.shader` marches the cumulus layer per pixel (after Guerrilla's Nubis) |
 | `Editor/` | `SailingTestBuilder` (menu **Boat > Build Sailing Test**) and the tests |
 
 Scenes are built by builder scripts, never edited by hand (D1). After changing
@@ -26,7 +27,8 @@ unity recompile --project-path "$UNITY_PROJECT_PATH"
 unity command editor invoke_menu --path "Boat/Build Sailing Test"
 unity command script eval -- --code "$(cat ../tools/tests.cs)"   # the EditMode tests
 unity command console get --level error --result-only
-../tools/polar.sh [Raft Canoe Longship] [--wind 0-4] [--sail 0.5] [--flat] [--seconds 60]
+../tools/polar.sh [Raft Canoe Longship] [--wind 0-4] [--sail 0.5] [--pair 2 | --outrigger] [--flat] [--seconds 60]
+../tools/shots.sh <folder>                           # screenshots aboard each boat and from the overview
 ```
 
 - **Tests:** `unity command test run` stalls in this project (it never

@@ -17,7 +17,7 @@ public class Sailor : MonoBehaviour
 {
     public Boat boat;
     public Camera view;
-    public Material handMaterial;
+    public Material handMaterial, sleeveMaterial;
     [Tooltip("Eyes above the floor (m): kneeling or sitting in a small boat.")]
     public float eyeHeight = 1.0f;
     public float walkSpeed = 1.5f;
@@ -38,21 +38,23 @@ public class Sailor : MonoBehaviour
     public float OarStarboard { get; private set; }
     public bool Bailing { get; private set; }
 
+    /// <summary>What just happened from something this sailor did, and when (for the readout).</summary>
+    public string Said { get; private set; }
+    public float SaidAt { get; private set; } = -100f;
+
     Vector3 feet; // on the boat (local)
     float yaw, pitch; // yaw from the boat's heading
-    readonly Transform[] hands = new Transform[2];
+    Arms arms;
 
     void Start()
     {
-        for (int i = 0; i < 2; i++)
-        {
-            var h = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            h.name = i == 0 ? "Left hand" : "Right hand";
-            Destroy(h.GetComponent<Collider>());
-            h.transform.localScale = Vector3.one * 0.09f;
-            if (handMaterial != null) h.GetComponent<MeshRenderer>().sharedMaterial = handMaterial;
-            hands[i] = h.transform;
-        }
+        // The arms live in the world, not under the boat: they're posed in world space each frame.
+        var go = new GameObject("Arms");
+        go.SetActive(false);
+        arms = go.AddComponent<Arms>();
+        arms.skin = handMaterial;
+        arms.sleeve = sleeveMaterial;
+        go.SetActive(true);
         if (boat != null) Board(boat);
     }
 
@@ -63,7 +65,7 @@ public class Sailor : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();
-        for (int i = 0; i < 2; i++) if (hands[i] != null) hands[i].gameObject.SetActive(false);
+        if (arms != null) arms.Show(false);
     }
 
     /// <summary>Step aboard a boat, by its tiller.</summary>
@@ -78,7 +80,7 @@ public class Sailor : MonoBehaviour
         feet = new Vector3(0f, Floor(d), -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f));
         yaw = 0f;
         pitch = 15f;
-        for (int i = 0; i < 2; i++) if (hands[i] != null) hands[i].gameObject.SetActive(true);
+        if (arms != null) arms.Show(true);
     }
 
     // Where you stand or kneel: on the floorboards of an open hull, on top of a raft.
@@ -187,8 +189,10 @@ public class Sailor : MonoBehaviour
         LookingAt = null;
         float best = 14f;
         var eye = view.transform;
-        foreach (var h in boat.Handles)
+        foreach (var b in boat.Root.Craft)
+        foreach (var h in b.Handles)
         {
+            if (!h.isActiveAndEnabled) continue;
             if (h.HeldBy != null && h.HeldBy != this) continue;
             if (System.Array.IndexOf(Holding, h) >= 0) continue;
             var to = h.transform.position - eye.position;
@@ -214,12 +218,59 @@ public class Sailor : MonoBehaviour
         if (h == null) return;
         Holding[i] = null;
         h.HeldBy = null;
-        // A bucket is put down where you are.
+        if (h.grip == Grip.Spar && boat != null && Place(h)) return;
+        // A bucket or a spar is put down where you are.
         if (h.carried && boat != null)
         {
             h.Rest = feet + new Vector3(0.25f, 0.05f, 0.2f);
             h.transform.localPosition = h.Rest;
         }
+    }
+
+    // A spar let go where it's needed: on a broken mast's step it's a new mast; across to a boat
+    // alongside (where you look) it's a beam lashing the two together. Used, it's gone from the bottom
+    // of the boat. Anywhere else it's put down.
+    bool Place(Handle spar)
+    {
+        var eye = view.transform;
+        foreach (var b in boat.Root.Craft)
+        {
+            if (!b.MastBroken) continue;
+            var foot = b.MastFoot;
+            var to = foot - eye.position;
+            if (to.magnitude < reach + 1.5f && Vector3.Angle(eye.forward, to) < 25f) // a spar reaches further than a hand
+            {
+                b.StepMast();
+                Use(spar, "You step the spar: a new mast. Raise the sail on the halyard.");
+                return true;
+            }
+        }
+        // The first boat the eye meets past this one.
+        var hits = Physics.RaycastAll(eye.position, eye.forward, 8f);
+        System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+        foreach (var hit in hits)
+        {
+            var other = hit.collider.GetComponentInParent<Boat>();
+            if (other == null || other == boat) continue;
+            var (done, said) = Boat.Lash(boat, other);
+            if (done) Use(spar, said);
+            else Say(said);
+            return done;
+        }
+        return false;
+    }
+
+    void Use(Handle spar, string said)
+    {
+        spar.GetComponentInParent<Boat>()?.Handles.Remove(spar);
+        spar.gameObject.SetActive(false);
+        Say(said);
+    }
+
+    void Say(string said)
+    {
+        Said = said;
+        SaidAt = Time.time;
     }
 
     void LateUpdate()
@@ -232,20 +283,22 @@ public class Sailor : MonoBehaviour
         var turn = Quaternion.Euler(pitch, heading + yaw, 0f);
         view.transform.SetPositionAndRotation(eyes, turn);
 
+        // The hands: on what they hold, or resting in front; a carried thing goes low in front, dipping
+        // into the bilge as you bail. The arms follow them.
+        var at = new Vector3[2];
         for (int i = 0; i < 2; i++)
         {
-            if (hands[i] == null) continue;
             var h = Holding[i];
             if (h != null && h.carried)
             {
-                // A carried thing goes where the hand does: low in front, dipping into the bilge as you bail.
                 float dip = Bailing ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI / boat.Bilge.scoopPeriod)) * 0.4f : 0f;
-                var at = eyes + turn * new Vector3(i == 0 ? -0.15f : 0.15f, -0.55f - dip, 0.5f);
-                h.transform.position = at;
-                hands[i].position = at + Vector3.up * 0.12f;
+                var carry = eyes + turn * new Vector3(i == 0 ? -0.15f : 0.15f, -0.55f - dip, 0.5f);
+                h.transform.position = carry;
+                at[i] = carry + Vector3.up * 0.12f;
             }
-            else if (h != null) hands[i].position = h.transform.position;
-            else hands[i].position = eyes + turn * new Vector3(i == 0 ? -0.25f : 0.25f, -0.35f, 0.45f);
+            else if (h != null) at[i] = h.transform.position;
+            else at[i] = eyes + turn * new Vector3(i == 0 ? -0.24f : 0.24f, -0.24f, 0.5f); // low in view, ready
         }
+        if (arms != null) arms.Pose(eyes, Quaternion.Euler(0f, heading + yaw, 0f), at[0], at[1], turn);
     }
 }

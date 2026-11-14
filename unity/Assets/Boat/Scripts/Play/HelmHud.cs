@@ -44,20 +44,21 @@ public class HelmHud : MonoBehaviour
             $"Wind {strength[Mathf.Clamp(Mathf.RoundToInt(sea.weather.windStrength), 0, 4)]} ({sea.weather.WindSpeed:0} m/s), {offWind:0}° off the bow: <b>{point}</b>\n" +
             $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [auto-trim]" : "")}\n" +
             $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
-            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²\n" +
+            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(Sky.Instance != null ? $"{(int)Sky.Instance.hour:00}:{(int)(Sky.Instance.hour % 1f * 60f):00}  " : "")}sky: {(Sky.Instance != null ? Sky.Instance.Summary + (Sky.Instance.driveSea ? "" : " (wind by hand)") : "-")}\n" +
             Water(boat.Bilge);
         Box(new Rect(12, 12, 560, 134), text);
 
         if (helm.aboard && helm.sailor != null) Hands(helm.sailor);
+        Strains(boat);
 
         if (showKeys)
             Box(new Rect(12, Screen.height - 132, 700, 120), helm.aboard
                 ? "WASD walk · mouse look · left / right mouse button: take hold with the left / right hand\n" +
                   "What you hold decides what WASD does · Esc frees the mouse\n" +
-                  "F1 helm keys · Tab next boat · Backspace reset · [ ] , . wind   (H hides this)"
+                  "F1 helm keys · Tab next boat · Backspace reset · [ ] , . wind (\\ the weather's again) · 9 0 time of day   (H hides this)"
                 : "W/S row · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail\n" +
                   "Tab next boat · Backspace reset · RMB look · wheel zoom · F1 aboard (hands)\n" +
-                  "[ ] wind strength · , . wind direction   (H hides this)");
+                  "[ ] wind strength (\\ back to the weather) · , . wind direction · 9 0 time of day   (H hides this)");
     }
 
     // Aboard: a dot where you look, what you'd take hold of, and what each hand holds.
@@ -71,6 +72,27 @@ public class HelmHud : MonoBehaviour
             GUI.Label(new Rect(cx + 12, cy - 10, 400, 24), $"<b>{s.LookingAt.Label}</b>  ({s.LookingAt.Use})", style);
         string Held(int i) => s.Holding[i] != null ? $"<b>{s.Holding[i].Label}</b> ({s.Holding[i].Use})" : "empty";
         Box(new Rect(12, 152, 560, 52), $"Left hand: {Held(0)}\nRight hand: {Held(1)}");
+    }
+
+    // How hard the mast and the beams are working (the sign before they break, D2), and what just happened.
+    void Strains(Boat boat)
+    {
+        var root = boat.Root;
+        string Strain(float s) => s > 0.8f ? $"<color=#ff6655><b>{s:P0}</b></color>" : s > 0.6f ? $"<color=#ffcc55>{s:P0}</color>" : $"{s:P0}";
+        var text = boat.MastBroken ? "Mast <color=#ff6655><b>broken</b></color>" : $"Mast strain {Strain(boat.MastStrain)}";
+        if (root.Beams.Count > 0)
+        {
+            float worst = 0f;
+            foreach (var b in root.Beams) worst = Mathf.Max(worst, b.Strain);
+            text += $"   {root.Beams.Count} beam{(root.Beams.Count == 1 ? "" : "s")}, strain {Strain(worst)}";
+        }
+        Box(new Rect(Screen.width - 372, 12, 360, 30), text);
+        string news = null;
+        if (Time.time - root.NewsAt < 6f) news = root.News;
+        foreach (var b in root.Craft) if (Time.time - b.NewsAt < 6f) news = b.News;
+        var s2 = helm.sailor;
+        if (helm.aboard && s2 != null && Time.time - s2.SaidAt < 6f && s2.SaidAt > root.NewsAt) news = s2.Said;
+        if (!string.IsNullOrEmpty(news)) Box(new Rect(Screen.width * 0.5f - 300, Screen.height * 0.68f, 600, 30), news);
     }
 
     static string Water(Bilge b)

@@ -10,3 +10,5 @@
 | D6 | [The village works while you sail](adr/0006-the-village-works-while-you-sail.md) | Proposed |
 | D7 | [Two hands, few actions](adr/0007-two-hands-few-actions.md) | Proposed |
 | D8 | [The song leads to the island](adr/0008-the-song-leads-to-the-island.md) | Proposed |
+| D9 | [Boats are made of parts you join, break and mend](adr/0009-boats-are-made-of-parts.md) | Proposed |
+| D10 | [Weather is regional cells from the seed](adr/0010-weather-is-regional-cells.md) | Proposed |

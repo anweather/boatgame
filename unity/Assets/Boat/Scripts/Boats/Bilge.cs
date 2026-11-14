@@ -57,9 +57,6 @@ public class Bilge
     readonly BoatDesign design;
     readonly int[] port, starboard;
     readonly float tankLength, tankBeam, tankArea, bottom;
-    readonly float hullMass;
-    readonly Vector3 hullCentre, hullInertia;
-    readonly Quaternion hullInertiaRotation;
     Vector2 shift, shiftSpeed; // the water's middle off the centreline (x across, y along) and how fast it moves
     Vector3 lastVelocity;
     bool started;
@@ -67,14 +64,13 @@ public class Bilge
     // A boat just put in the water (or put back) bobs down before it floats: that isn't water shipped.
     float launching = 3f;
 
-    public Bilge(BoatDesign d, Hull hull, Rigidbody body)
+    /// <summary>The water's weight (kg): Boat adds it to the body, at Centre.</summary>
+    public float Mass => Water * WaterDensity;
+
+    public Bilge(BoatDesign d, Hull hull)
     {
         design = d;
         (port, starboard) = HullShape.Gunwale();
-        hullMass = body.mass;
-        hullCentre = body.centerOfMass;
-        hullInertia = body.inertiaTensor;
-        hullInertiaRotation = body.inertiaTensorRotation;
         // Full, the hull's own volume holds up its weight and the water's: it floats awash.
         Hold = d.awash ? 0f : Mathf.Max(0f, hull.Volume - d.mass / WaterDensity);
         // Inside, the water lies in something like a box: not quite the beam, a share of the length
@@ -116,13 +112,6 @@ public class Bilge
         if (Vector3.Dot(t.up, Vector3.up) < -0.2f) Water = Mathf.Max(0f, Water - 0.5f * dt);
 
         Slosh(body, t, dt);
-
-        // The water as mass on the hull: the boat's weight and balance change with it.
-        float m = Water * WaterDensity;
-        body.mass = hullMass + m;
-        body.centerOfMass = (hullCentre * hullMass + Centre * m) / (hullMass + m);
-        body.inertiaTensorRotation = hullInertiaRotation;
-        body.inertiaTensor = hullInertia * (1f + 0.5f * m / hullMass);
     }
 
     float OverTheSide(Hull hull, int[] side)

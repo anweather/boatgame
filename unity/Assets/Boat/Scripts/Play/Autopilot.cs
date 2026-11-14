@@ -31,7 +31,11 @@ public class Autopilot : MonoBehaviour
         float yawRate = boat.Body.angularVelocity.y * Mathf.Rad2Deg;
         boat.steer = Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f);
         boat.row = row;
-        boat.bailing = bail && boat.Bilge.Fill > 0.01f ? (boat.design.rowers > 4 ? 2 : 1) : 0;
-        if (trim) boat.Sail.sheet = Mathf.MoveTowards(boat.Sail.sheet, Helm.BestSheet(boat.Sail), 40f * Time.deltaTime);
+        // Every hull of a lashed craft: its sail trimmed, its water bailed.
+        foreach (var b in boat.Root.Craft)
+        {
+            b.bailing = bail && b.Bilge.Fill > 0.01f ? (b.design.rowers > 4 ? 2 : 1) : 0;
+            if (trim) b.Sail.sheet = Mathf.MoveTowards(b.Sail.sheet, Helm.BestSheet(b.Sail), 40f * Time.deltaTime);
+        }
     }
 }

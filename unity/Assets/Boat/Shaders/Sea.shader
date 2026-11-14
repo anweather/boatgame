@@ -39,6 +39,11 @@ Shader "Boat/Sea"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            // Forward+ finds reflection probes per pixel: without these the sea reads a stale default sky
+            // instead of the sky probe (Sky.cs), and never shows the sunset.
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "SeaWaves.hlsl"
@@ -132,7 +137,7 @@ Shader "Boat/Sea"
 
                 // The sky in the water at a glancing angle, and the sun's glint.
                 half fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(n, v)), 5.0);
-                half3 sky = GlossyEnvironmentReflection(reflect(-v, n), 0.1, 1.0);
+                half3 sky = GlossyEnvironmentReflection(reflect(-v, n), p, 0.1, 1.0, GetNormalizedScreenSpaceUV(input.positionCS));
                 color = lerp(color, sky, saturate(fresnel * 0.9));
                 float3 h = normalize(light.direction + v);
                 color += sun * pow(saturate(dot(n, h)), 600.0) * 4.0;

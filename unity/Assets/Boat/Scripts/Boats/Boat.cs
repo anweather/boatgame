@@ -6,7 +6,12 @@ using UnityEngine;
 // with two hands on its handles (Handle, D7): the tiller, an oar a side, the sheet, the halyard, a
 // bucket. The test's helm keys (Helm) can drive it too. The boat turns all of it into forces every
 // physics step. Online the host will run this (D1) and each player sends what their hands do.
-[RequireComponent(typeof(Rigidbody), typeof(Hull))]
+//
+// Boats can be lashed together with spars (Lash, Beam): two canoes become a catamaran. The one lashed
+// on keeps its hull, sail, oars and crew, and pushes the first one's rigidbody; the beams between them
+// carry the load and can snap, setting it free again. A mast carries its sail's push and can break too
+// (a gale with the sail full); a spare spar stepped in its place is a new mast.
+[RequireComponent(typeof(Hull))]
 public class Boat : MonoBehaviour
 {
     public BoatDesign design = BoatDesign.Canoe;
@@ -27,13 +32,47 @@ public class Boat : MonoBehaviour
     public Hull Hull { get; private set; }
     public Rigidbody Body { get; private set; }
 
+    [Header("Strength")]
+    [Tooltip("The most bending a lashed beam takes (N m).")]
+    public float beamStrength = 800f;
+
+    /// <summary>The boat this one is lashed to and moves with, or null.</summary>
+    public Boat LashedTo { get; private set; }
+    /// <summary>The boat the whole lashed-up craft moves as: this one, or the one it's lashed to.</summary>
+    public Boat Root => LashedTo != null ? LashedTo : this;
+    /// <summary>On the root: the boats lashed to it, and the beams holding them.</summary>
+    public readonly List<Boat> Lashed = new();
+    public readonly List<Beam> Beams = new();
+
+    /// <summary>This boat and every boat lashed to it (call on the root).</summary>
+    public IEnumerable<Boat> Craft
+    {
+        get
+        {
+            yield return this;
+            foreach (var b in Lashed) yield return b;
+        }
+    }
+
+    public bool MastBroken { get; private set; }
+    /// <summary>How hard the mast is working: its sail's bending over its strength (1 breaks it).</summary>
+    public float MastStrain { get; private set; }
+
+    /// <summary>Something that just happened to the boat (a beam snapped), and when, for the crew.</summary>
+    public string News { get; private set; }
+    public float NewsAt { get; private set; } = -100f;
+
     /// <summary>The sailors aboard.</summary>
     public readonly List<Sailor> Crew = new();
 
     /// <summary>What hands can take hold of.</summary>
     public readonly List<Handle> Handles = new();
 
-    Transform sailVisual, boomVisual, pennant, bilgeVisual, tillerVisual;
+    Transform sailVisual, boomVisual, pennant, bilgeVisual, tillerVisual, rig;
+    float mastLoad;
+    Vector3 dryCentre, dryInertia;
+    Quaternion dryInertiaRotation;
+    readonly Dictionary<Boat, Vector3> lastPointVelocity = new();
     readonly Transform[] oarVisual = new Transform[2];
     LineRenderer sheetLine;
     Handle sheetHandle;
@@ -55,20 +94,14 @@ public class Boat : MonoBehaviour
         Hull.SetShape(shape);
         Hull.waterlineLength = design.length * (design.endSharpness > 0f ? 0.9f : 1f);
 
-        Body.mass = design.mass;
-        Body.linearDamping = 0.01f;
-        Body.angularDamping = 0.05f;
-        Body.interpolation = RigidbodyInterpolation.Interpolate;
-        Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-
         if (!TryGetComponent(out MeshCollider collider)) collider = gameObject.AddComponent<MeshCollider>();
         collider.sharedMesh = HullShape.Collider(design);
         collider.convex = true;
-        // Inertia from the hull's shape, then the centre of mass where the design puts it.
-        Body.ResetInertiaTensor();
-        Body.centerOfMass = new Vector3(0f, -design.depth + design.centreOfMassHeight, 0f);
+        SetUpBody();
+        Hull.dragMass = design.mass;
         waterlineLocal = -design.depth * 0.5f;
-        Bilge = new Bilge(design, Hull, Body);
+        Bilge = new Bilge(design, Hull);
+        MastBroken = false;
 
         Sail = new Sail(design);
         Oars = new Oars(design);
@@ -76,11 +109,31 @@ public class Boat : MonoBehaviour
         BuildLook(shape);
     }
 
+    // The body on its own: its weight, inertia from the hull's shape, the centre of mass where the design puts it.
+    void SetUpBody()
+    {
+        Body.mass = design.mass;
+        Body.linearDamping = 0.01f;
+        Body.angularDamping = 0.05f;
+        Body.interpolation = RigidbodyInterpolation.Interpolate;
+        Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        Body.ResetInertiaTensor();
+        Body.centerOfMass = new Vector3(0f, -design.depth + design.centreOfMassHeight, 0f);
+        dryCentre = Body.centerOfMass;
+        dryInertia = Body.inertiaTensor;
+        dryInertiaRotation = Body.inertiaTensorRotation;
+    }
+
     void FixedUpdate()
     {
         var sea = Sea.Instance;
         if (sea == null) return;
         float dt = Time.fixedDeltaTime;
+        if (LashedTo == null)
+        {
+            Weigh();
+            Strain(dt);
+        }
 
         // Steering: the rudder follows the helm (a tiller swings back to the middle when let go), and
         // when rowing, one side pulls harder than the other.
@@ -112,7 +165,228 @@ public class Boat : MonoBehaviour
         Oars.Apply(Body, transform, waterlineLocal, dt);
         Rudder.Apply(Body, transform, Hull.WaterVelocity);
         Sail.Apply(Body, transform, sea.weather.Wind);
+
+        // The mast bends with its sail's push; past its strength it breaks.
+        float bending = MastBroken ? 0f : Sail.Force.magnitude * design.MastArm;
+        mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
+        MastStrain = design.MastStrength > 0f ? mastLoad / design.MastStrength : 0f;
+        if (!MastBroken && MastStrain >= 1f) BreakMast();
     }
+
+    // The craft's weight and balance: every hull's own, the water in each, the beams. A lone boat's
+    // inertia is its hull's, grown with the water in it; lashed hulls add theirs, out where they sit.
+    void Weigh()
+    {
+        float dry = 0f, wet = 0f;
+        Vector3 dryMoment = Vector3.zero, wetMoment = Vector3.zero;
+        foreach (var b in Craft)
+        {
+            dry += b.design.mass;
+            dryMoment += Local(b, b.dryCentre) * b.design.mass;
+            wet += b.Bilge.Mass;
+            wetMoment += Local(b, b.Bilge.Centre) * b.Bilge.Mass;
+        }
+        foreach (var beam in Beams)
+        {
+            dry += Beam.Mass;
+            dryMoment += beam.look.localPosition * Beam.Mass;
+        }
+        var dryAt = dryMoment / dry;
+        var inertia = dryInertia;
+        if (Lashed.Count > 0)
+        {
+            inertia = Vector3.zero;
+            foreach (var b in Craft) inertia += b.dryInertia + Parallel(b.design.mass, Local(b, b.dryCentre) - dryAt);
+            foreach (var beam in Beams) inertia += Parallel(Beam.Mass, beam.look.localPosition - dryAt);
+        }
+        Body.mass = dry + wet;
+        Body.centerOfMass = (dryMoment + wetMoment) / (dry + wet);
+        Body.inertiaTensorRotation = Lashed.Count > 0 ? Quaternion.identity : dryInertiaRotation;
+        Body.inertiaTensor = inertia * (1f + 0.5f * wet / dry);
+    }
+
+    Vector3 Local(Boat b, Vector3 local) => b == this ? local : transform.InverseTransformPoint(b.transform.TransformPoint(local));
+
+    static Vector3 Parallel(float m, Vector3 d) => m * new Vector3(d.y * d.y + d.z * d.z, d.x * d.x + d.z * d.z, d.x * d.x + d.y * d.y);
+
+    // The beams' load. What the lashed hull needs to move with the craft, less what pushes it (the
+    // water, its sail, its weight), is what the beams give it; up and down across the gap, that bends
+    // them at their lashings. Shared by the beams between the pair, smoothed over a moment.
+    void Strain(float dt)
+    {
+        foreach (var b in Lashed)
+        {
+            var at = b.transform.TransformPoint(b.dryCentre);
+            var v = Body.GetPointVelocity(at);
+            var accel = lastPointVelocity.TryGetValue(b, out var last) ? (v - last) / dt : Vector3.zero;
+            lastPointVelocity[b] = v;
+            float m = b.design.mass + b.Bilge.Mass;
+            var pushed = b.Hull.Force + b.Sail.Force + m * Physics.gravity;
+            var held = m * accel - pushed;
+            float span = Mathf.Abs(b.transform.localPosition.x);
+            int n = 0;
+            foreach (var beam in Beams) if (beam.other == b) n++;
+            if (n == 0) continue;
+            float bending = Mathf.Abs(Vector3.Dot(held, transform.up)) * span / n;
+            foreach (var beam in Beams)
+            {
+                if (beam.other != b) continue;
+                beam.Age += dt;
+                if (beam.Age > Beam.Settle) beam.Load = Mathf.Lerp(beam.Load, bending, Mathf.Clamp01(dt / 0.3f));
+            }
+        }
+        for (int i = 0; i < Beams.Count; i++)
+        {
+            if (Beams[i].Strain < 1f) continue;
+            Snap(Beams[i]);
+            break; // one at a time: the rest take its share next step
+        }
+    }
+
+    /// <summary>Lash two boats together with a spar across them (a beam). If they're already lashed,
+    /// it's one more beam between them. They must lie alongside, near parallel, close enough for a spar
+    /// to reach. Says what happened.</summary>
+    public static (bool done, string said) Lash(Boat a, Boat b)
+    {
+        if (a == null || b == null || a == b) return (false, "");
+        var root = a.Root;
+        if (b.Root == root)
+        {
+            var other = a == root ? b : b == root ? a : null;
+            if (other == null) return (false, "Lash each hull to the middle one.");
+            int n = 0;
+            foreach (var beam in root.Beams) if (beam.other == other) n++;
+            if (n >= 4) return (false, "No room for another beam.");
+            root.AddBeam(other);
+            return (true, $"Another beam: {n + 1} hold them now.");
+        }
+        // The one joining is a boat on its own.
+        Boat keep = root, join = b;
+        if (b.Root.Lashed.Count > 0 || b.LashedTo != null)
+        {
+            if (root.Lashed.Count > 0) return (false, "Both are lashed up already.");
+            keep = b.Root;
+            join = a;
+        }
+        var p = keep.transform.InverseTransformPoint(join.transform.position);
+        float apart = Mathf.Abs(p.x);
+        float reach = keep.design.beam * 0.5f + join.design.beam * 0.5f + 3.5f;
+        if (apart > reach || Mathf.Abs(p.z) > keep.design.length * 0.6f) return (false, "Too far apart: bring them alongside.");
+        if (Vector3.Angle(Flat(keep.transform.forward), Flat(join.transform.forward)) > 35f) return (false, "Bring them alongside, pointing the same way.");
+        float side = p.x < 0f ? -1f : 1f;
+        foreach (var l in keep.Lashed)
+            if (Mathf.Sign(l.transform.localPosition.x) == side) return (false, "A hull is lashed on that side already.");
+        float gap = keep.design.beam * 0.5f + join.design.beam * 0.5f + 0.4f;
+        keep.Take(join, side * Mathf.Max(apart, gap), Mathf.Clamp(p.z, -keep.design.length * 0.3f, keep.design.length * 0.3f));
+        return (true, $"Lashed: the {keep.design.name} and the {join.design.name} move as one. One beam is weak: lash another.");
+    }
+
+    static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
+
+    // Take a boat alongside: it gives up its own body and pushes this one's, set square and level.
+    void Take(Boat b, float x, float z)
+    {
+        DestroyImmediate(b.Body);
+        b.transform.SetParent(transform, true);
+        b.transform.SetLocalPositionAndRotation(new Vector3(x, 0f, z), Quaternion.identity);
+        b.Body = Body;
+        b.Hull.Attach(Body);
+        b.LashedTo = this;
+        Lashed.Add(b);
+        AddBeam(b);
+    }
+
+    void AddBeam(Boat b)
+    {
+        int n = 0;
+        foreach (var beam in Beams) if (beam.other == b) n++;
+        // Spread along the shorter hull: forward, aft, then between.
+        float half = Mathf.Min(design.length, b.design.length) * 0.5f, bz = b.transform.localPosition.z;
+        float[] places = { 0.6f, -0.6f, 0.2f, -0.2f };
+        float z = bz + places[Mathf.Min(n, 3)] * half;
+        var made = new Beam(this, b, z, beamStrength);
+        float x = b.transform.localPosition.x;
+        // It rests on the higher of the two gunwales where it crosses them (the sheer rises toward the ends).
+        float top = Mathf.Max(Gunwale(design, z), Gunwale(b.design, z - bz)) + 0.06f;
+        made.look = Round(transform, "Beam", trimMaterial, new Vector3(x * 0.5f, top, z), 0.12f, Mathf.Abs(x) + 0.6f, Quaternion.Euler(0f, 0f, 90f));
+        Beams.Add(made);
+    }
+
+    // The gunwale's height at a place along a hull (local y): the sheer, rising toward the ends.
+    static float Gunwale(BoatDesign d, float z)
+    {
+        float u = Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f);
+        return d.sheer * u * u;
+    }
+
+    // A beam gives and falls into the sea. With none left between them, the lashed boat is free again.
+    void Snap(Beam beam)
+    {
+        Beams.Remove(beam);
+        Drop(beam.look);
+        int left = 0;
+        foreach (var other in Beams) if (other.other == beam.other) left++;
+        if (left == 0)
+        {
+            CutLoose(beam.other);
+            Tell($"The last beam snapped: the {beam.other.design.name} is loose!");
+        }
+        else Tell($"A beam snapped! {left} left.");
+    }
+
+    void CutLoose(Boat b)
+    {
+        var v = Body.GetPointVelocity(b.transform.position);
+        Lashed.Remove(b);
+        lastPointVelocity.Remove(b);
+        b.transform.SetParent(null, true);
+        b.LashedTo = null;
+        b.Body = b.gameObject.AddComponent<Rigidbody>();
+        b.SetUpBody();
+        b.Body.linearVelocity = v;
+        b.Body.angularVelocity = Body.angularVelocity;
+        b.Hull.Attach(b.Body);
+    }
+
+    static void Drop(Transform piece)
+    {
+        if (piece == null) return;
+        piece.SetParent(null, true);
+        piece.gameObject.AddComponent<Rigidbody>().mass = Beam.Mass;
+        piece.gameObject.AddComponent<CapsuleCollider>();
+        Destroy(piece.gameObject, 8f);
+    }
+
+    void Tell(string news)
+    {
+        News = news;
+        NewsAt = Time.time;
+    }
+
+    // The mast goes over the side, to leeward, and the sail with it.
+    void BreakMast()
+    {
+        MastBroken = true;
+        Sail.area = 0f;
+        mastLoad = 0f;
+        float lee = Vector3.Dot(Sail.Force, transform.right) >= 0f ? 1f : -1f;
+        if (rig != null) rig.localRotation = Quaternion.Euler(0f, 0f, -lee * 70f);
+        Tell("The mast broke! Step a spare spar in its place.");
+    }
+
+    /// <summary>A spar stepped in place of a broken mast: the sail goes back on it, furled.</summary>
+    public void StepMast()
+    {
+        MastBroken = false;
+        Sail.area = design.sailArea;
+        Sail.set = 0f;
+        mastLoad = 0f;
+        if (rig != null) rig.localRotation = Quaternion.identity;
+        Tell("A new mast. Raise the sail on the halyard.");
+    }
+
+    /// <summary>Where the mast stands in the bottom of the boat (world).</summary>
+    public Vector3 MastFoot => transform.TransformPoint(new Vector3(0f, design.awash ? 0f : -design.depth * 0.6f, design.mastForward));
 
     void LateUpdate()
     {
@@ -178,10 +452,14 @@ public class Boat : MonoBehaviour
         var look = new GameObject("Look").transform;
         look.SetParent(transform, false);
 
-        var hull = new GameObject("Hull").transform;
-        hull.SetParent(look, false);
-        hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(design);
-        hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = hullMaterial;
+        if (design.awash && !design.carved) Logs(look);
+        else
+        {
+            var hull = new GameObject("Hull").transform;
+            hull.SetParent(look, false);
+            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(design);
+            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = hullMaterial;
+        }
 
         if (!design.awash)
         {
@@ -207,19 +485,25 @@ public class Boat : MonoBehaviour
 
         if (design.sailArea <= 0f) return;
         float mastHeight = SailFoot + SailHeight + 0.4f;
-        Part(look, "Mast", trimMaterial, new Vector3(0f, mastHeight * 0.5f - design.depth * 0.5f, design.mastForward),
-            new Vector3(0.08f, mastHeight + design.depth * 0.5f, 0.08f) * Mathf.Max(1f, design.beam * 0.4f));
+        float mastWidth = 0.08f * Mathf.Max(1f, design.beam * 0.4f);
+        // The rig (mast, boom, sail, pennant) turns about the mast's foot: it falls over the side when the mast breaks.
+        float foot = -design.depth * 0.5f;
+        rig = new GameObject("Rig").transform;
+        rig.SetParent(look, false);
+        rig.localPosition = new Vector3(0f, foot, design.mastForward);
+        Round(rig, "Mast", trimMaterial, new Vector3(0f, (mastHeight - foot) * 0.5f, 0f), mastWidth, mastHeight - foot, Quaternion.identity);
         var pivot = new GameObject("Boom").transform;
-        pivot.SetParent(look, false);
-        pivot.localPosition = new Vector3(0f, 0f, design.mastForward);
+        pivot.SetParent(rig, false);
+        pivot.localPosition = new Vector3(0f, -foot, 0f);
         boomVisual = pivot;
         sailVisual = Part(pivot, "Sail", sailMaterial, Vector3.zero, new Vector3(0.03f, SailHeight, SailWidth));
         sailVisual.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
         var p = new GameObject("Pennant").transform;
-        p.SetParent(look, false);
-        p.localPosition = new Vector3(0f, mastHeight, design.mastForward);
+        p.SetParent(rig, false);
+        p.localPosition = new Vector3(0f, mastHeight - foot, 0f);
         pennant = p;
-        Part(p, "Cloth", sailMaterial, new Vector3(0f, 0f, 0.35f), new Vector3(0.02f, 0.12f, 0.7f));
+        float flag = Mathf.Clamp(design.sailHeight * 0.18f, 0.2f, 0.8f);
+        Part(p, "Cloth", sailMaterial, new Vector3(0f, 0f, flag * 0.5f), new Vector3(0.015f, flag * 0.2f, flag));
     }
 
     // What the crew's hands take hold of, each with a look: a tiller over the stern, an oar each side
@@ -227,6 +511,7 @@ public class Boat : MonoBehaviour
     void BuildHandles(Transform look)
     {
         Handles.Clear();
+        if (design.rowers <= 0 && design.sailArea <= 0f) return; // a float: nothing to hold
         float half = design.length * 0.5f, floor = design.awash ? 0.05f : -design.depth * 0.6f;
         float beamHalf = HullShape.HalfWidth(design, 0f);
         float size = Mathf.Clamp(design.length / 6f, 0.7f, 1.6f);
@@ -248,8 +533,7 @@ public class Boat : MonoBehaviour
             oar.localPosition = new Vector3(side * beamHalf, 0.05f, 0f);
             oarVisual[i] = oar;
             float length = Mathf.Clamp(design.beam * 1.4f, 2f, 4.2f);
-            var shaft = Part(oar, "Shaft", trimMaterial, new Vector3(side * length * 0.3f, -0.25f, 0f), new Vector3(length, 0.05f, 0.05f));
-            shaft.localRotation = Quaternion.Euler(0f, 0f, side * -18f);
+            Round(oar, "Shaft", trimMaterial, new Vector3(side * length * 0.3f, -0.25f, 0f), 0.05f, length, Quaternion.Euler(0f, 0f, side * -18f + 90f));
             Part(oar, "Blade", trimMaterial, new Vector3(side * length * 0.78f, -0.42f - length * 0.12f, 0f), new Vector3(0.5f, 0.04f, 0.16f));
             AddHandle(oar, Grip.Oar, side, new Vector3(-side * 0.35f, 0.12f, 0f));
         }
@@ -272,8 +556,13 @@ public class Boat : MonoBehaviour
         {
             var bucket = AddHandle(look, Grip.Bucket, 0, new Vector3(-beamHalf * 0.3f, floor + 0.1f, -0.6f));
             bucket.carried = true;
-            Part(bucket.transform, "Pail", trimMaterial, Vector3.zero, new Vector3(0.2f, 0.22f, 0.2f));
+            Round(bucket.transform, "Pail", trimMaterial, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
         }
+
+        // A spare spar along the bottom: a new mast if this one breaks, or a beam to lash on another boat.
+        var spar = AddHandle(look, Grip.Spar, 0, new Vector3(beamHalf * 0.35f, floor + 0.06f, -0.2f));
+        spar.carried = true;
+        Round(spar.transform, "Spar", trimMaterial, Vector3.zero, 0.09f, Mathf.Min(3f, design.length * 0.6f), Quaternion.Euler(90f, 0f, 0f));
     }
 
     Handle AddHandle(Transform parent, Grip grip, int side, Vector3 at)
@@ -287,6 +576,37 @@ public class Boat : MonoBehaviour
         h.Rest = at;
         Handles.Add(h);
         return h;
+    }
+
+    // A raft's look: its logs side by side, and two cross beams lashed over them.
+    void Logs(Transform look)
+    {
+        int n = Mathf.Max(1, Mathf.RoundToInt(design.beam / Mathf.Max(design.depth, 0.1f)));
+        float d = design.beam / n;
+        for (int i = 0; i < n; i++)
+        {
+            // Each log a little different, as trees are: fixed by its place, not rolled (D2).
+            float wobble = Mathf.Sin(i * 2.3f) * 0.04f;
+            Round(look, $"Log {i + 1}", hullMaterial, new Vector3(-design.beam * 0.5f + d * (i + 0.5f), -design.depth * 0.5f, wobble * design.length),
+                d * (0.96f + wobble), design.length * (1f - Mathf.Abs(wobble)), Quaternion.Euler(90f, 0f, 0f));
+        }
+        for (int i = 0; i < 2 && n > 1; i++)
+            Round(look, "Cross beam", hullMaterial, new Vector3(0f, d * 0.12f, design.length * (i == 0 ? -0.32f : 0.32f)),
+                d * 0.5f, design.beam * 1.04f, Quaternion.Euler(0f, 0f, 90f));
+    }
+
+    // A round part (a cylinder) this thick and long, lying along local y turned by turn.
+    static Transform Round(Transform parent, string name, Material m, Vector3 at, float thickness, float length, Quaternion turn)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        go.name = name;
+        Destroy(go.GetComponent<Collider>());
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = at;
+        go.transform.localRotation = turn;
+        go.transform.localScale = new Vector3(thickness, length * 0.5f, thickness);
+        go.GetComponent<MeshRenderer>().sharedMaterial = m;
+        return go.transform;
     }
 
     static Transform Part(Transform parent, string name, Material m, Vector3 at, Vector3 size)

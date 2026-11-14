@@ -7,12 +7,23 @@ new idea.
 : The wind a moving boat feels: the true wind less the boat's own motion. The
   sail works in it; the pennant at the masthead shows it.
 
+**Beam**
+: A spar lashed across two hulls, holding them together (D9). Two canoes
+  and two beams are a catamaran.
+
 **Bilge**
 : The bottom of a hull, and the water in it. **Bailing** scoops it out.
 
 **Chart**
 : A map the players make. An item: it can be copied, given away and be wrong.
   The **true chart** is the keeper's (paper) or the world's (game).
+
+**Clouds**
+: **Cumulus**: heaped clouds with flat bases and sunlit, cauliflower tops;
+  small ones in fair weather, **towers** (towering cumulus) kilometres tall
+  as the weather builds. **Cirrus**: thin streaks very high up. The sky is
+  fixed by the seed and drifts with the wind; more of it fills as the wind
+  rises.
 
 **Crossing**
 : A voyage from one island to another, usually several in-game days.
@@ -57,11 +68,20 @@ new idea.
 : A weighted, marked line dropped over the side to find the depth. The
   **leadsman** calls it.
 
+**Lash**
+: Join with rope: a spar across two boats lashes them into one **craft**
+  (D9).
+
 **Leeway**
 : A boat's sideways slide in the wind. A keel keeps it low.
 
 **Luffing**
 : A sail let out so far it lines up with the wind and flaps, pushing nothing.
+
+**Outrigger**
+: A **float** (a small log hull) lashed out to one side of a canoe on two
+  beams (**booms**). Pressed under it holds the canoe up, lifted its weight
+  holds it down: the canoe can't roll over (D9).
 
 **Point of sail**
 : A boat's heading against the wind: **run** (wind behind), **broad reach**,
@@ -83,6 +103,10 @@ new idea.
 : What the world shows before a danger: white water before a reef, high cloud
   before a storm, birds before land (D2).
 
+**Spar**
+: A pole: a mast, or a beam. A boat carries a spare to mend a broken mast
+  or lash on another boat.
+
 **Song** and **verse**
 : A song tells the way to a place no one has seen in generations; each
   **verse** is found on an island and describes signs. Several verses
@@ -96,8 +120,13 @@ new idea.
 : The village's stock of materials and goods. Villagers take from it and
   add to it.
 
+**Strain**
+: How hard a part is working: its load over what it can take. At 100% it
+  breaks (D9). The sign before a mast or a beam goes.
+
 **Strength**
-: The wind's force: 0 calm, 1 light, 2 fresh, 3 strong, 4 gale.
+: The wind's force: 0 calm, 1 light, 2 fresh, 3 strong, 4 gale. (A part's
+  strength is what it takes before it breaks: see Strain.)
 
 **Swamped** and **capsized**
 : Swamped: so much water in the hull that it can't sail. Capsized: turned
@@ -111,6 +140,10 @@ new idea.
 : The sea's level rising and falling on a fixed schedule. A gap in a reef
   may be passable only near high water; **slack water** is the still time
   between.
+
+**Weather cell**
+: A patch of weather tens of kilometres across that drifts with the wind,
+  builds into towers, then becomes a **storm** or dissipates (D10).
 
 **Village**
 : Home: the players and the villagers who work while the crew is at sea

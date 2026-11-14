@@ -11,7 +11,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P3 | Charting | Is making a map fun as a main goal? | `paper/P3-charting.md` |
 | P4 | Two web toys | Does the hull model feel right? (side view: buoyancy, tipping, water sloshing in the hull; top view: sailing with keel and drag) | skipped: U1 answers it in Unity |
 | U1 | The sailing test | Is driving a boat fun? The water and boats for real | below; started |
-| U2 | Building boats | Is gathering on an island and building a boat from it fun? | below; not started |
+| U2 | Building boats | Is building and changing a boat from parts fun? (D9) | below; started |
 | U3 | Better boats | Does a new resource make a boat you can feel is better (and different)? | below; not started |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
@@ -73,14 +73,32 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
 the lagoon and out through the gap, and wants to try the longship. Play it
 and write it up in `playtests/`.
 
-## U2: building boats (after U1 is fun)
+## U2: building boats from parts (D9)
 
-Gather on a small island (wood, resin, fibre), then build one of the boats
-from `paper/boats.md`'s "What a boat needs to build". Each resource sets a
-number in the boat's design (D4), so what you built from is what you sail.
-A paper pass first is cheap: is the gather-and-build list a chore or a goal?
-With D6, villagers make the parts (rope, pitch, cloth) from what you bring
-back, and the players build the boat itself in the boatyard.
+Boats are parts you put together with your hands: hulls, spars (masts and
+beams), sails, oars. Lash two boats together, break a mast in a gale and
+step a spare, build a boat on the beach from what the village made (D6).
+Not hyper-real. Each part is numbers in the design (D4), so what you built
+is what you sail.
+
+1. **Lash and mend (built, in the sailing test).** Every boat carries a spare
+   spar. Let go of it on a boat alongside and the two are lashed into one
+   craft with a beam; let go of another for a second beam. A mast breaks
+   under a full sail across a gale and falls over the side; let go of a spar
+   on its step for a new one. The readout shows mast and beam strain.
+   `tools/polar.sh Canoe --pair 2` sails lashed pairs.
+2. **Bring them alongside.** Grab another boat's gunwale to pull it in and
+   hold it (today the boats have to drift alongside, or two players sail them
+   there).
+   **The outrigger canoe (built):** a canoe with a float lashed out to port
+   on two booms, in the sailing test. `tools/polar.sh Canoe --outrigger`.
+3. **Parts on the beach.** A hull, spars, a float and a sail lying on the
+   sand; carry them (two hands for a heavy one, crew-build's grips), let go
+   where they go, launch what you made.
+4. **Take it apart.** Pry a part off to change a boat or move it to another.
+
+A paper pass is still cheap for the gathering side: is the gather-and-build
+list a chore or a goal?
 
 ## U3: better boats (after U2)
 

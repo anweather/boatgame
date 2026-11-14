@@ -4,9 +4,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Builds the sailing test scene (U1: the water and the boats for real): the open sea, the test island
-// with its reef, lagoon and rocks, and the three boats (log raft, dugout canoe, longship) side by side
-// at the start, a few hundred metres off the reef. Scenes are made by builder scripts, never edited
-// by hand (D1); run Boat > Build Sailing Test after changing this.
+// with its reef, lagoon and rocks, and the boats (log raft, dugout canoe, longship, and a second canoe
+// alongside the first to lash on, and an outrigger canoe) side by side at the start, a few hundred
+// metres off the reef. Scenes are made by builder scripts, never edited by hand (D1); run
+// Boat > Build Sailing Test after changing this.
 public static class SailingTestBuilder
 {
     const string Folder = "Assets/Boat";
@@ -17,6 +18,7 @@ public static class SailingTestBuilder
     {
         EnsureFolder(Folder + "/Scenes");
         EnsureFolder(Folder + "/Materials");
+        EnsureFolder(Folder + "/Textures");
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -33,12 +35,17 @@ public static class SailingTestBuilder
         sun.shadows = LightShadows.Soft;
         sun.transform.rotation = Quaternion.Euler(28f, -35f, 0f);
         RenderSettings.sun = sun;
-        RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+        // The sky: blue, cirrus, cumulus up to towering heads, from the seed (Sky).
+        var skyMat = Mat("Sky", Shader.Find("Boat/Sky"), Color.white);
+        var sky = new GameObject("Sky").AddComponent<Sky>();
+        sky.material = skyMat;
+        sky.sun = sun;
+        RenderSettings.skybox = skyMat;
         RenderSettings.ambientMode = AmbientMode.Skybox;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogDensity = 0.0011f;
-        RenderSettings.fogColor = new Color(0.62f, 0.72f, 0.8f);
+        RenderSettings.fogColor = new Color(0.66f, 0.77f, 0.88f); // Sky sets it from the air as the sun moves
 
         // The sea and the ground under it.
         var seaMat = Mat("Sea", Shader.Find("Boat/Sea"), Color.white);
@@ -48,18 +55,31 @@ public static class SailingTestBuilder
         bed.material = Mat("Sand", Lit(), new Color(0.76f, 0.69f, 0.52f), smoothness: 0.1f);
 
         // The boats, side by side, bows toward the island.
-        var wood = Mat("Wood", Lit(), new Color(0.45f, 0.3f, 0.18f), smoothness: 0.25f);
-        var darkWood = Mat("Dark wood", Lit(), new Color(0.26f, 0.17f, 0.1f), smoothness: 0.2f);
-        var cloth = Mat("Sail cloth", Lit(), new Color(0.86f, 0.8f, 0.66f), smoothness: 0.05f);
+        // Painted wood, bark and cloth (Paint): the hull's texture repeats every 2 m along it.
+        var grain = Tex(Paint.Grain());
+        var wood = Mat("Wood", Lit(), new Color(0.5f, 0.36f, 0.24f), smoothness: 0.2f, texture: grain);
+        var darkWood = Mat("Dark wood", Lit(), new Color(0.36f, 0.24f, 0.15f), smoothness: 0.2f, texture: grain);
+        var planking = Mat("Planking", Lit(), new Color(0.42f, 0.29f, 0.18f), smoothness: 0.2f, texture: Tex(Paint.Planks()));
+        var bark = Mat("Bark", Lit(), new Color(0.5f, 0.4f, 0.3f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
+        var cloth = Mat("Sail cloth", Lit(), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
         cloth.SetFloat("_Cull", 0f); // both sides
         var bilge = Mat("Bilge water", Lit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f);
         var mask = Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white);
         var boats = new[]
         {
             MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), wood, cloth, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.Longship, new Vector3(28f, 0f, -8f), darkWood, cloth, wood, bilge, mask),
+            MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), bark, cloth, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Longship, new Vector3(28f, 0f, -8f), planking, cloth, wood, bilge, mask),
+            // A second canoe alongside the first, to lash into a catamaran with a spar (D9).
+            MakeBoat(BoatDesign.Canoe, new Vector3(3.2f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
+            // An outrigger canoe: a canoe with a float lashed out to port on two booms (D9).
+            MakeBoat(Named(BoatDesign.Canoe, "Outrigger canoe"), new Vector3(-10f, 0f, 6f), wood, cloth, darkWood, bilge, mask),
         };
+        boats[3].name = "Second canoe";
+        var outrigger = MakeBoat(BoatDesign.Float, new Vector3(-12.1f, 0f, 6.2f), wood, cloth, darkWood, bilge, mask);
+        var lash = outrigger.gameObject.AddComponent<LashedAtStart>();
+        lash.to = boats[4];
+        lash.beams = 2;
 
         var helmGo = new GameObject("Helm");
         var helm = helmGo.AddComponent<Helm>();
@@ -80,6 +100,7 @@ public static class SailingTestBuilder
         sailor.view = cam;
         sailor.boat = boats[0];
         sailor.handMaterial = Mat("Skin", Lit(), new Color(0.78f, 0.58f, 0.44f), smoothness: 0.3f);
+        sailor.sleeveMaterial = Mat("Sleeve", Lit(), new Color(0.55f, 0.5f, 0.42f), smoothness: 0.1f);
         helm.sailor = sailor;
         helm.overview = overview;
         helm.aboard = true;
@@ -106,10 +127,16 @@ public static class SailingTestBuilder
         return boat;
     }
 
+    static BoatDesign Named(BoatDesign d, string name)
+    {
+        d.name = name;
+        return d;
+    }
+
     static Shader Lit() => Shader.Find("Universal Render Pipeline/Lit");
 
     // A material in the boat's folder, made or brought up to date.
-    static Material Mat(string name, Shader shader, Color color, float smoothness = 0.3f)
+    static Material Mat(string name, Shader shader, Color color, float smoothness = 0.3f, Texture2D texture = null)
     {
         string path = $"{Folder}/Materials/{name}.mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -121,8 +148,23 @@ public static class SailingTestBuilder
         m.shader = shader;
         if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
         if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", texture);
         EditorUtility.SetDirty(m);
         return m;
+    }
+
+    // A painted texture saved as a PNG in the boat's folder, repeating, and loaded back as the asset.
+    static Texture2D Tex(Texture2D painted)
+    {
+        string path = $"{Folder}/Textures/{painted.name}.png";
+        System.IO.File.WriteAllBytes(path, painted.EncodeToPNG());
+        Object.DestroyImmediate(painted);
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.wrapMode = TextureWrapMode.Repeat;
+        importer.anisoLevel = 4;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
     static void EnsureFolder(string path)
