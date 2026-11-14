@@ -6,3 +6,7 @@
 | D2 | [No chance](adr/0002-no-chance.md) | Accepted |
 | D3 | [The sea is one function on a shared clock](adr/0003-the-sea-runs-on-a-shared-clock.md) | Proposed |
 | D4 | [Boats are designs sailed by one water model](adr/0004-boats-are-designs-sailed-by-one-model.md) | Proposed |
+| D5 | [No combat](adr/0005-no-combat.md) | Accepted |
+| D6 | [The village works while you sail](adr/0006-the-village-works-while-you-sail.md) | Proposed |
+| D7 | [Two hands, few actions](adr/0007-two-hands-few-actions.md) | Proposed |
+| D8 | [The song leads to the island](adr/0008-the-song-leads-to-the-island.md) | Proposed |

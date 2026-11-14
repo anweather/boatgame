@@ -8,6 +8,9 @@ answer the question first.
 - **No chance** (D2): no dice, no shuffled decks, no random rolls. Anything
   unknown is fixed by the map or the world's seed and only *hidden*. Every
   danger has a sign the player can learn to read.
+- **No combat** (D5): dangers are read, avoided, outwitted or escaped.
+- **Few actions** (D7): move, look, jump and two hands; what a hand holds
+  decides what it does. Don't add a button for a new job.
 - **Words:** use the words in `docs/GLOSSARY.md`; add one there before
   naming a new idea.
 - **Decisions are ADRs:** `docs/DECISIONS.md` is the index, one file per

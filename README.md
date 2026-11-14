@@ -1,9 +1,11 @@
 # Boat Game (working title)
 
-A co-op exploring game in Unity. Explore a small island, build a boat, and
-sail a long way to a new island you have to chart yourself. The vibe is
-Valheim's (moody weather, building, friends together), but the game is about
-boats, the sea and mapping rather than fighting.
+A co-op exploring game in Unity. Build boats from what your village makes of
+the things you bring home, sail a long way to new islands you chart
+yourself, and follow the verses of an old song toward an island no one has
+seen in generations. The vibe is Valheim's (moody weather, building, friends
+together), but the game is about boats, the sea and mapping, and there is no
+combat (D5).
 
 There is **no chance** in the game: the sea, the weather and the islands are
 fixed by the map and the world's seed. The danger is what you haven't seen

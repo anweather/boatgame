@@ -1,0 +1,29 @@
+# D7. Two hands, few actions (2026-11-14)
+
+**Status:** Proposed (test in U4)
+
+- **Decision:** a player has **move, look, jump, a left hand and a right
+  hand** (the triggers on a pad, the mouse buttons on PC), and perhaps one
+  button to point and call. A hand grabs what you're looking at, and **what
+  it holds decides what the controls do**:
+
+  | Holding | Controls |
+  |---|---|
+  | Oar | Hold and pull back to stroke |
+  | Tiller | The stick steers |
+  | Sheet | Alternate hands to haul it in, let go to ease it |
+  | Bucket | Scoop, then throw over the side |
+  | Lead line | Let it run, haul hand over hand, read the mark |
+  | Chart | Hold it up to read it |
+
+  Jobs on a boat (helm, trim, row, bail, sound) are just what you're
+  holding. No job menu.
+- **Why:** friends should be able to pick it up in a minute, and the fun is
+  doing things together with your hands: two players on two oars row in
+  time, one hauls the sheet while another steers. It's the same feel as the
+  physical, context-driven hands in The Big Walk (inspiration for the idea,
+  nothing copied).
+- **Replaces:** the U1 test's helm keys (row, steer, sheet, sail set) once
+  players have bodies on the deck.
+- **Reopen if:** a job needs more than a hand can give, or playtests find
+  grabbing fiddly on a moving deck.

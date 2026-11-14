@@ -13,6 +13,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | U1 | The sailing test | Is driving a boat fun? The water and boats for real | below; started |
 | U2 | Building boats | Is gathering on an island and building a boat from it fun? | below; not started |
 | U3 | Better boats | Does a new resource make a boat you can feel is better (and different)? | below; not started |
+| P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
 (a book standing up) for the keeper, and the boat cards in `paper/boats.md`.
@@ -49,7 +50,10 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
    reef, the canoe crosses it.
 3. **Water in the hull** as sloshing mass, and bailing. Next: until then a
    boat can heel past its gunwale without swamping.
-4. **Two players on one deck**, online: one steers, one trims or rows.
+4. **Two players on one deck**, online: one steers, one trims or rows, with
+   bodies and two hands each (D7): grab the tiller, an oar, the sheet or a
+   bucket, and what you hold decides what the controls do. This replaces the
+   test's helm keys.
 5. **The updater** wired up from the start.
 6. **Probes:** `tools/polar.sh` (each boat's polar) is the first. Still to
    write: the raft swamps within 60 s in a 2 m swell and the longship doesn't;
@@ -65,6 +69,8 @@ Gather on a small island (wood, resin, fibre), then build one of the boats
 from `paper/boats.md`'s "What a boat needs to build". Each resource sets a
 number in the boat's design (D4), so what you built from is what you sail.
 A paper pass first is cheap: is the gather-and-build list a chore or a goal?
+With D6, villagers make the parts (rope, pitch, cloth) from what you bring
+back, and the players build the boat itself in the boatyard.
 
 ## U3: better boats (after U2)
 

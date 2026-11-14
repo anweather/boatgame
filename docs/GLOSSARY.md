@@ -16,7 +16,10 @@ new idea.
 
 **Crew** and **jobs**
 : The players on one boat. Each turn (paper) or moment (game) each does a
-  job: steer, bail, lookout, reef the sail, patch, check the lashings.
+  job: steer, bail, lookout, reef the sail, patch, check the lashings. In
+  the game a player's job is just what their hands hold (D7). A villager's
+  job is what they do while the crew is away (weaver, resin tapper, smoker);
+  players assign jobs and priorities, not tasks (D6).
 
 **Design**
 : What a boat is made as: hull shape, weight, keel, oars, rudder and sail
@@ -44,6 +47,10 @@ new idea.
 : The player in P2 and P3 who holds the true chart and says only what the
   rules let the others see.
 
+**Lead line**
+: A weighted, marked line dropped over the side to find the depth. The
+  **leadsman** calls it.
+
 **Leeway**
 : A boat's sideways slide in the wind. A keel keeps it low.
 
@@ -70,9 +77,18 @@ new idea.
 : What the world shows before a danger: white water before a reef, high cloud
   before a storm, birds before land (D2).
 
+**Song** and **verse**
+: A song tells the way to a place no one has seen in generations; each
+  **verse** is found on an island and describes signs. Several verses
+  together point the way (D8).
+
 **Stability**
 : The strongest wind a boat takes without shipping water. In the game it comes
   from the hull's shape and its load.
+
+**Store**
+: The village's stock of materials and goods. Villagers take from it and
+  add to it.
 
 **Strength**
 : The wind's force: 0 calm, 1 light, 2 fresh, 3 strong, 4 gale.
@@ -84,6 +100,15 @@ new idea.
 **Swell**
 : Long, low waves from weather far away. They can arrive before the wind
   does: a storm's sign.
+
+**Tide**
+: The sea's level rising and falling on a fixed schedule. A gap in a reef
+  may be passable only near high water; **slack water** is the still time
+  between.
+
+**Village**
+: Home: the players and the villagers who work while the crew is at sea
+  (D6).
 
 **Wash up**
 : What happens to a crew whose boat is lost: they reach the nearest shore with

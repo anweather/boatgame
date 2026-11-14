@@ -1,0 +1,29 @@
+# D6. The village works while you sail (2026-11-14)
+
+**Status:** Proposed (paper first: does it pull players home?)
+
+- **Decision:** the players belong to a **village**, not a solo survival
+  camp. Villagers have **jobs** (weaver, resin tapper, smoker, shipwright's
+  hand) that the players assign, with a few priorities ("sail cloth first").
+  Villagers take what they need from the store and turn it into goods while
+  the crew is at sea. Players never queue tasks.
+  - **Players build the boats** themselves in the boatyard; villagers make
+    the parts (rope, pitch, cloth, dried food).
+  - **Research:** bringing back a new material opens a branch of the tech
+    tree, and a villager spends time working it out (flax opens woven sails;
+    a long straight timber opens the keel; a found sunstone opens navigation
+    by it). Progress is what you've found, not experience points.
+  - **Deterministic:** production is a function of time, jobs and stock, and
+    new villagers arrive at fixed moments (a new island found, a verse
+    brought home), never by chance (D2).
+  - **Survival is for the sea:** food and water matter on a long crossing,
+    not at home.
+- **Why:** friends get to spend their evening sailing, not chopping trees,
+  and coming home is a reward: the store has changed, the loom is working,
+  and the village shows what it's short of, which is the next voyage's
+  purpose.
+- **Open:** does the village keep working while nobody is playing (time on
+  the host's save between sessions)? How many villagers, and how much do
+  they talk?
+- **Reopen if:** players feel the village is a chore, or that it does the
+  interesting building for them.
