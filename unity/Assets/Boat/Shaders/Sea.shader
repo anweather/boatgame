@@ -25,6 +25,13 @@ Shader "Boat/Sea"
             Tags { "LightMode" = "UniversalForward" }
             ZWrite On
             Cull Back
+            // Not inside an open hull (HullMask.shader marks it).
+            Stencil
+            {
+                Ref 8
+                ReadMask 8
+                Comp NotEqual
+            }
 
             HLSLPROGRAM
             #pragma target 3.5

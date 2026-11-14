@@ -7,8 +7,8 @@ using UnityEngine.InputSystem;
 //   R / F       raise the sail / reef it (F again furls it)
 //   Tab         take the next boat's helm     Space   auto-trim on/off (on: the forgiving setting)
 //   [ / ]       wind weaker / stronger        , / .   wind backs / veers (the test's own controls)
-//   Backspace   put the boat back at its start, upright and still
-// Gamepad: left stick rows and steers, shoulders trim, d-pad up/down raise/reef, A auto-trim.
+//   B (hold)    bail                          Backspace   put the boat back at its start, upright and still
+// Gamepad: left stick rows and steers, shoulders trim, d-pad up/down raise/reef, A auto-trim, X bails.
 public class Helm : MonoBehaviour
 {
     public Boat[] boats;
@@ -42,11 +42,13 @@ public class Helm : MonoBehaviour
         if (kb != null && kb.tabKey.wasPressedThisFrame || pad != null && pad.buttonNorth.wasPressedThisFrame)
         {
             boat.row = boat.steer = 0f;
+            boat.bailing = 0;
             current = (current + 1) % boats.Length;
             boat = Boat;
         }
 
         float row = 0f, steer = 0f, trim = 0f;
+        bool bail = kb != null && kb.bKey.isPressed || pad != null && pad.buttonWest.isPressed;
         if (kb != null)
         {
             row += (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
@@ -70,6 +72,7 @@ public class Helm : MonoBehaviour
         }
         boat.row = Mathf.Clamp(row, -1f, 1f);
         boat.steer = Mathf.Clamp(steer, -1f, 1f);
+        boat.bailing = bail ? 1 : 0;
 
         var sail = boat.Sail;
         if (autoTrim) sail.sheet = Mathf.MoveTowards(sail.sheet, BestSheet(sail), 40f * Time.deltaTime);
@@ -109,5 +112,6 @@ public class Helm : MonoBehaviour
         b.Body.position = startAt[i];
         b.Body.rotation = startTurn[i];
         b.transform.SetPositionAndRotation(startAt[i], startTurn[i]);
+        b.Bilge.Empty();
     }
 }

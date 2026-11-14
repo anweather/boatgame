@@ -31,6 +31,12 @@ public class BoatDesign
     [Tooltip("The centre of mass above the hull's bottom (m): lower is steadier.")]
     public float centreOfMassHeight = 0.18f;
 
+    [Header("Water in the hull")]
+    [Tooltip("Water runs straight through (a raft of logs): it never fills, and never sinks.")]
+    public bool awash;
+    [Tooltip("Water seeping in through the seams (litres a second): pitch seals them.")]
+    public float leak;
+
     [Header("Oars")]
     [Tooltip("People rowing or paddling.")]
     public int rowers = 2;
@@ -61,7 +67,7 @@ public class BoatDesign
         name = "Log raft",
         length = 4f, beam = 2.4f, depth = 0.4f,
         sectionSquareness = 10f, endSharpness = 0f, sheer = 0f, keelDepth = 0f,
-        mass = 820f, centreOfMassHeight = 0.2f,
+        mass = 820f, centreOfMassHeight = 0.2f, awash = true,
         rowers = 2, pushPerRower = 120f, strokeSpeed = 2.2f, strokePeriod = 2.2f,
         rudderArea = 0.25f,
         sailArea = 6f, sailHeight = 1.7f, mastForward = 0.3f, squareSail = true,

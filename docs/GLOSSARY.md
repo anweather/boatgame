@@ -7,6 +7,9 @@ new idea.
 : The wind a moving boat feels: the true wind less the boat's own motion. The
   sail works in it; the pennant at the masthead shows it.
 
+**Bilge**
+: The bottom of a hull, and the water in it. **Bailing** scoops it out.
+
 **Chart**
 : A map the players make. An item: it can be copied, given away and be wrong.
   The **true chart** is the keeper's (paper) or the world's (game).

@@ -44,14 +44,23 @@ public class HelmHud : MonoBehaviour
             $"Wind {strength[Mathf.Clamp(Mathf.RoundToInt(sea.weather.windStrength), 0, 4)]} ({sea.weather.WindSpeed:0} m/s), {offWind:0}° off the bow: <b>{point}</b>\n" +
             $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim ? "  [auto-trim]" : "")}\n" +
             $"Heel {heel:0}°   leeway {leeway:0}°   rowing {boat.row:0.0}   rudder {boat.Rudder.angle:0}°\n" +
-            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²";
-        Box(new Rect(12, 12, 560, 112), text);
+            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²\n" +
+            Water(boat.Bilge);
+        Box(new Rect(12, 12, 560, 134), text);
 
         if (showKeys)
-            Box(new Rect(12, Screen.height - 132, 560, 120),
-                "W/S row · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim\n" +
+            Box(new Rect(12, Screen.height - 132, 700, 120),
+                "W/S row · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail\n" +
                 "Tab next boat · Backspace reset · RMB look · wheel zoom\n" +
                 "[ ] wind strength · , . wind direction   (H hides this)");
+    }
+
+    static string Water(Bilge b)
+    {
+        if (b.Hold <= 0f) return "Water runs through (awash)";
+        string state = b.Swamped ? "<color=#ff6655><b>swamped</b></color>" : b.Inflow > 0.001f ? "<color=#ffcc55>shipping water</color>" : "";
+        string bail = b.bailers > 0 ? $"  bailing {b.Outflow * 1000f:0} L/s" : "";
+        return $"Water in the hull {b.Water * 1000f:0} L of {b.Hold * 1000f:0} ({b.Fill:P0}) {state}{bail}";
     }
 
     void Box(Rect r, string text)

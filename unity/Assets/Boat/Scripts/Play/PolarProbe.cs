@@ -14,13 +14,13 @@ public class PolarProbe : MonoBehaviour
 
     static readonly float[] Angles = { 40f, 55f, 70f, 90f, 115f, 140f, 165f, 180f };
 
-    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f)
+    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f)
     {
         var go = new GameObject("Polar probe");
-        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale));
+        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail));
     }
 
-    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale)
+    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail)
     {
         Running = true;
         Report = "";
@@ -43,10 +43,13 @@ public class PolarProbe : MonoBehaviour
             b.hullMaterial = template.hullMaterial;
             b.sailMaterial = template.sailMaterial;
             b.trimMaterial = template.trimMaterial;
+            b.waterMaterial = template.waterMaterial;
+            b.maskMaterial = template.maskMaterial;
             var pilot = go.AddComponent<Autopilot>();
             pilot.offWind = Angles[i];
             pilot.row = rowing;
             go.SetActive(true);
+            b.Sail.set = sail;
             boats.Add(b);
         }
 
@@ -65,6 +68,7 @@ public class PolarProbe : MonoBehaviour
         var made = new float[boats.Count];
         var off = new float[boats.Count];
         var course = new Vector3[boats.Count];
+        var water = new float[boats.Count];
         int n = 0;
         var start = new Vector3[boats.Count];
         for (int i = 0; i < boats.Count; i++) start[i] = boats[i].transform.position;
@@ -82,6 +86,7 @@ public class PolarProbe : MonoBehaviour
                 heel[i] += Mathf.Abs(Vector3.SignedAngle(Vector3.ProjectOnPlane(Vector3.up, b.transform.forward), b.transform.up, b.transform.forward));
                 course[i] += fwd;
                 off[i] += Mathf.Abs(Vector3.Angle(fwd, from) - Angles[i]);
+                water[i] = Mathf.Max(water[i], b.Bilge.Fill);
             }
             n++;
             yield return null;
@@ -99,12 +104,12 @@ public class PolarProbe : MonoBehaviour
         Time.timeScale = oldScale;
 
         var r = new StringBuilder();
-        r.Append($"{design.name}{(sea.flat ? " (flat water)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}\n");
-        r.Append("off wind | knots | heel | leeway | upwind kn | off course\n");
+        r.Append($"{design.name}{(sea.flat ? " (flat water)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}\n");
+        r.Append("off wind | knots | heel | leeway | upwind kn | off course | most water\n");
         for (int i = 0; i < boats.Count; i++)
         {
             float kn = speed[i] / n * 1.94384f;
-            r.Append($"{Angles[i],7:0}° | {kn,5:0.0} | {heel[i] / n,3:0}° | {leeway[i] / n,5:0}° | {made[i] * 1.94384f,6:0.0} | {off[i] / n,4:0}°\n");
+            r.Append($"{Angles[i],7:0}° | {kn,5:0.0} | {heel[i] / n,3:0}° | {leeway[i] / n,5:0}° | {made[i] * 1.94384f,6:0.0} | {off[i] / n,4:0}° | {water[i],5:P0}{(boats[i].Bilge.Swamped ? " swamped" : "")}\n");
             Object.Destroy(boats[i].gameObject);
         }
         Report = r.ToString();

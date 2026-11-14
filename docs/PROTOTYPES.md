@@ -48,16 +48,20 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
    numbers are in `playtests/2026-11-14-U1-probe.md`. A test island with a
    reef, a gap, a lagoon and rocks shows draft: the longship grounds on the
    reef, the canoe crosses it.
-3. **Water in the hull** as sloshing mass, and bailing. Next: until then a
-   boat can heel past its gunwale without swamping.
+3. **Water in the hull** as sloshing mass, and bailing. Done (`Bilge`): water
+   comes over any stretch of gunwale under the sea and through leaky seams,
+   adds its weight, runs to the low side of the hull and sloshes; a full
+   hull floats awash (swamped); the raft's logs let it run through. Hold B
+   to bail (until hands, step 4). The hulls are drawn open, with the water
+   in them.
 4. **Two players on one deck**, online: one steers, one trims or rows, with
    bodies and two hands each (D7): grab the tiller, an oar, the sheet or a
    bucket, and what you hold decides what the controls do. This replaces the
    test's helm keys.
 5. **The updater** wired up from the start.
 6. **Probes:** `tools/polar.sh` (each boat's polar) is the first. Still to
-   write: the raft swamps within 60 s in a 2 m swell and the longship doesn't;
-   two machines put the same boat on the same wave.
+   write: two machines put the same boat on the same wave. `polar.sh
+   --sail 0.5` sails reefed and reports the most water each boat shipped.
 
 **What U1 has to show:** someone who has never sailed gets the canoe across
 the lagoon and out through the gap, and wants to try the longship. Play it

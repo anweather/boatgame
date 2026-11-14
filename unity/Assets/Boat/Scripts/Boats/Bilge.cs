@@ -1,0 +1,200 @@
+using UnityEngine;
+
+// The water in the bottom of a hull (docs/IDEAS.md: "water in the boat is real mass"). It comes in
+// over the side wherever the gunwale dips under the sea (heeled too far, or a wave higher than the
+// side), and through leaky seams. It's mass: the boat sits lower and sluggish. It runs to the low
+// side and sloshes there (the free-surface effect, which is why a little water makes a boat tippy),
+// lagging the boat by its own natural period. Bailing scoops it out. Full, the boat is swamped: it
+// floats awash, held up by its wood and crew, and can't sail. A raft (awash) never holds any.
+//
+// Not a MonoBehaviour: Boat runs it each physics step with the Hull's depths from the step before.
+public class Bilge
+{
+    const float WaterDensity = 1025f, Gravity = 9.81f;
+
+    // Over a gunwale under the water by h, a side of length b passes Q = Cd (2/3) sqrt(2g) b h^1.5
+    // (a sharp-crested weir, Cd about 0.62).
+    const float Weir = 0.62f * 2f / 3f * 4.429f;
+
+    /// <summary>Water in the hull (m^3).</summary>
+    public float Water { get; private set; }
+
+    /// <summary>The most it can hold (m^3): full, the boat floats awash.</summary>
+    public float Hold { get; }
+
+    /// <summary>The water coming in over the side and through the seams (m^3/s), last step.</summary>
+    public float Inflow { get; private set; }
+
+    /// <summary>The water bailed out (m^3/s), last step.</summary>
+    public float Outflow { get; private set; }
+
+    /// <summary>How many of the crew are bailing.</summary>
+    public int bailers;
+
+    /// <summary>One scoop of a bucket (m^3), and a scoop every so many seconds.</summary>
+    public float scoop = 0.008f, scoopPeriod = 1.3f;
+
+    public bool Swamped => Hold > 0f && Water >= Hold * 0.95f;
+    public float Fill => Hold > 0f ? Water / Hold : 0f;
+
+    /// <summary>Where the water's middle is now (local).</summary>
+    public Vector3 Centre { get; private set; }
+
+    /// <summary>How deep the water is in the bottom of the hull, about (m).</summary>
+    public float Depth => Water / tankArea;
+
+    /// <summary>The water's surface (local height), and how wide and long it is there, about (m): for drawing it.</summary>
+    public (float height, float width, float length) Surface
+    {
+        get
+        {
+            float y = Mathf.Min(Centre.y + 0.6f * Depth, 0f);
+            float across = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y / (design.depth * design.depth)));
+            return (y, tankBeam * across, tankLength * 1.2f * Mathf.Sqrt(across));
+        }
+    }
+
+    readonly BoatDesign design;
+    readonly int[] port, starboard;
+    readonly float tankLength, tankBeam, tankArea, bottom;
+    readonly float hullMass;
+    readonly Vector3 hullCentre, hullInertia;
+    readonly Quaternion hullInertiaRotation;
+    Vector2 shift, shiftSpeed; // the water's middle off the centreline (x across, y along) and how fast it moves
+    Vector3 lastVelocity;
+    bool started;
+    float scoopClock;
+    // A boat just put in the water (or put back) bobs down before it floats: that isn't water shipped.
+    float launching = 3f;
+
+    public Bilge(BoatDesign d, Hull hull, Rigidbody body)
+    {
+        design = d;
+        (port, starboard) = HullShape.Gunwale();
+        hullMass = body.mass;
+        hullCentre = body.centerOfMass;
+        hullInertia = body.inertiaTensor;
+        hullInertiaRotation = body.inertiaTensorRotation;
+        // Full, the hull's own volume holds up its weight and the water's: it floats awash.
+        Hold = d.awash ? 0f : Mathf.Max(0f, hull.Volume - d.mass / WaterDensity);
+        // Inside, the water lies in something like a box: not quite the beam, a share of the length
+        // (the ends are fine), as deep as the hull.
+        tankBeam = d.beam * 0.75f;
+        tankLength = d.length * (d.endSharpness > 0f ? 0.6f : 0.9f);
+        tankArea = Mathf.Max(hull.Volume / Mathf.Max(d.depth, 0.05f), 0.05f);
+        bottom = -d.depth * 0.85f;
+        Centre = new Vector3(0f, bottom, 0f);
+    }
+
+    public void Step(Rigidbody body, Transform t, Hull hull, float dt)
+    {
+        if (Hold <= 0f) return;
+        launching -= dt;
+
+        // In: over each stretch of gunwale that's under the sea, and through the seams.
+        float q = design.leak * 0.001f;
+        if (launching <= 0f && Vector3.Dot(t.up, Vector3.up) > 0f) q += OverTheSide(hull, port) + OverTheSide(hull, starboard);
+        Inflow = q;
+        Water = Mathf.Min(Hold, Water + q * dt);
+
+        // Out: a bucket at a time, on a steady stroke (D2: no chance). It can't scoop a puddle.
+        Outflow = 0f;
+        if (bailers > 0 && Water > tankArea * 0.01f)
+        {
+            scoopClock += dt * bailers;
+            while (scoopClock >= scoopPeriod)
+            {
+                scoopClock -= scoopPeriod;
+                float out_ = Mathf.Min(scoop, Water);
+                Water -= out_;
+                Outflow += out_ / dt;
+            }
+        }
+        else scoopClock = 0f;
+
+        // Capsized: it pours out.
+        if (Vector3.Dot(t.up, Vector3.up) < -0.2f) Water = Mathf.Max(0f, Water - 0.5f * dt);
+
+        Slosh(body, t, dt);
+
+        // The water as mass on the hull: the boat's weight and balance change with it.
+        float m = Water * WaterDensity;
+        body.mass = hullMass + m;
+        body.centerOfMass = (hullCentre * hullMass + Centre * m) / (hullMass + m);
+        body.inertiaTensorRotation = hullInertiaRotation;
+        body.inertiaTensor = hullInertia * (1f + 0.5f * m / hullMass);
+    }
+
+    float OverTheSide(Hull hull, int[] side)
+    {
+        float q = 0f;
+        for (int i = 0; i + 1 < side.Length; i++)
+        {
+            float a = Mathf.Max(hull.DepthOf(side[i]), 0f), b = Mathf.Max(hull.DepthOf(side[i + 1]), 0f);
+            if (a <= 0f && b <= 0f) continue;
+            float h = (a + b) * 0.5f;
+            float length = Vector3.Distance(hull.CornerOf(side[i]), hull.CornerOf(side[i + 1]));
+            q += Weir * length * h * Mathf.Sqrt(h);
+        }
+        return q;
+    }
+
+    // The water runs to the low point of the hull. Across, the section is near an ellipse (half the beam
+    // by the depth): tilted by an angle a, its lowest point is where its side lies level,
+    // tan(theta) = (half beam / depth) tan(a), so the water climbs the low side the way a weight hung
+    // from the gunwale would swing (the free-surface effect: a little water makes a boat tippier).
+    // Along, it runs down the rocker to the low end. A deeper pool's middle sits nearer the centre.
+    // It gets there at its own sloshing rate (a pendulum as long as the depth across, a shallow tank
+    // along), so it surges when the boat stops short and sloshes back when it rolls. "Down" is gravity
+    // less the boat's own acceleration.
+    void Slosh(Rigidbody body, Transform t, float dt)
+    {
+        var v = body.linearVelocity;
+        var accel = started ? (v - lastVelocity) / dt : Vector3.zero;
+        lastVelocity = v;
+        started = true;
+        if (Water <= 1e-5f)
+        {
+            shift = shiftSpeed = Vector2.zero;
+            Centre = new Vector3(0f, bottom, 0f);
+            return;
+        }
+
+        var down = t.InverseTransformDirection(Physics.gravity - accel);
+        float level = Mathf.Max(-down.y, 0.1f);
+        float halfBeam = tankBeam * 0.5f, deep = design.depth;
+        float h = Mathf.Max(Water / tankArea, 0.005f);
+        float pool = 1f - Mathf.Clamp01(0.6f * h / deep); // a deep pool's middle is nearer the centre
+        float theta = Mathf.Atan(halfBeam / deep * (down.x / level));
+        float rocker = design.endSharpness > 0f ? 0.35f : 0f;
+        float along = rocker > 0f
+            ? (down.z / level) * design.length * design.length / (2.8f * rocker / 0.35f * deep)
+            : Mathf.Sign(down.z) * tankLength;
+        var target = new Vector2(
+            halfBeam * Mathf.Sin(theta) * pool,
+            Mathf.Clamp(along * pool, -tankLength / 3f, tankLength / 3f));
+        float wx = Mathf.Sqrt(Gravity / deep), wz = Mathf.PI / tankLength * Mathf.Sqrt(Gravity * h);
+        const float damping = 0.15f;
+        shiftSpeed.x += (wx * wx * (target.x - shift.x) - 2f * damping * wx * shiftSpeed.x) * dt;
+        shiftSpeed.y += (wz * wz * (target.y - shift.y) - 2f * damping * wz * shiftSpeed.y) * dt;
+        shift += shiftSpeed * dt;
+        float side = halfBeam * pool;
+        shift.x = Mathf.Clamp(shift.x, -side, side);
+        shift.y = Mathf.Clamp(shift.y, -tankLength / 3f, tankLength / 3f);
+        // On the ellipse, as high up the side as it has swung.
+        float s = side > 0f ? shift.x / side : 0f;
+        Centre = new Vector3(shift.x, -deep * pool * Mathf.Sqrt(Mathf.Max(0f, 1f - s * s)), shift.y);
+    }
+
+    /// <summary>Water in from somewhere else (a wave breaking aboard, a test), m^3.</summary>
+    public void Pour(float volume) => Water = Mathf.Clamp(Water + volume, 0f, Hold);
+
+    /// <summary>Empty it (the boat was put back at its start).</summary>
+    public void Empty()
+    {
+        Water = 0f;
+        shift = shiftSpeed = Vector2.zero;
+        started = false;
+        launching = 3f;
+    }
+}

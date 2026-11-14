@@ -8,21 +8,24 @@ using UnityEngine;
 public class Boat : MonoBehaviour
 {
     public BoatDesign design = BoatDesign.Canoe;
-    public Material hullMaterial, sailMaterial, trimMaterial;
+    public Material hullMaterial, sailMaterial, trimMaterial, waterMaterial, maskMaterial;
 
     [Header("At the helm")]
     [Tooltip("Rowing: -1 back water .. 1 full ahead.")]
     [Range(-1f, 1f)] public float row;
     [Tooltip("Steering: -1 to port .. 1 to starboard (the rudder, and the oars when rowing).")]
     [Range(-1f, 1f)] public float steer;
+    [Tooltip("How many of the crew are bailing.")]
+    public int bailing;
 
     public Sail Sail { get; private set; }
     public Oars Oars { get; private set; }
     public Rudder Rudder { get; private set; }
+    public Bilge Bilge { get; private set; }
     public Hull Hull { get; private set; }
     public Rigidbody Body { get; private set; }
 
-    Transform sailVisual, boomVisual, pennant;
+    Transform sailVisual, boomVisual, pennant, bilgeVisual;
     float waterlineLocal;
 
     void Awake()
@@ -30,6 +33,8 @@ public class Boat : MonoBehaviour
         Body = GetComponent<Rigidbody>();
         Hull = GetComponent<Hull>();
         Build();
+        // Put in the water a little high, so it settles down onto its waterline rather than up to it.
+        transform.position += Vector3.up * design.depth * 0.4f;
     }
 
     /// <summary>Everything from the design again: hull, weight, oars, rudder, sail and their look.</summary>
@@ -52,6 +57,7 @@ public class Boat : MonoBehaviour
         Body.ResetInertiaTensor();
         Body.centerOfMass = new Vector3(0f, -design.depth + design.centreOfMassHeight, 0f);
         waterlineLocal = -design.depth * 0.5f;
+        Bilge = new Bilge(design, Hull, Body);
 
         Sail = new Sail(design);
         Oars = new Oars(design);
@@ -77,6 +83,8 @@ public class Boat : MonoBehaviour
             Oars.starboard = -steer * 0.7f;
         }
 
+        Bilge.bailers = bailing;
+        Bilge.Step(Body, transform, Hull, dt);
         Oars.Apply(Body, transform, waterlineLocal, dt);
         Rudder.Apply(Body, transform, Hull.WaterVelocity);
         Sail.Apply(Body, transform, sea.weather.Wind);
@@ -84,6 +92,7 @@ public class Boat : MonoBehaviour
 
     void LateUpdate()
     {
+        ShowBilge();
         if (sailVisual == null) return;
         // The boom swings on its sheet; a luffing sail shivers (a steady flutter, not a random one).
         float flutter = Sail.Luffing ? Mathf.Sin(Time.time * 23f) * 6f + Mathf.Sin(Time.time * 37f) * 3f : 0f;
@@ -94,6 +103,23 @@ public class Boat : MonoBehaviour
         // The pennant at the masthead streams with the apparent wind.
         var w = Sail.ApparentWind;
         if (w.sqrMagnitude > 0.01f) pennant.localRotation = Quaternion.LookRotation(new Vector3(w.x, 0f, w.z), Vector3.up);
+    }
+
+    // The water in the hull: a level surface as high as it's filled, run to the low side. A crew can
+    // see how much they've shipped (D2: the sign before the boat swamps).
+    void ShowBilge()
+    {
+        if (bilgeVisual == null || Bilge == null) return;
+        bool show = Bilge.Water > 0.002f;
+        if (bilgeVisual.gameObject.activeSelf != show) bilgeVisual.gameObject.SetActive(show);
+        if (!show) return;
+        var (height, width, length) = Bilge.Surface;
+        var c = Bilge.Centre;
+        bilgeVisual.position = transform.TransformPoint(new Vector3(c.x * 0.5f, height, c.z * 0.5f));
+        var ahead = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        bilgeVisual.rotation = Quaternion.LookRotation(ahead.sqrMagnitude > 1e-4f ? ahead : Vector3.forward, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);
+        float level = Mathf.Abs(Vector3.Dot(transform.up, Vector3.up)); // a level sheet in a heeled hull spans less of it
+        bilgeVisual.localScale = new Vector3(width * level * 0.9f, length * 0.9f, 1f);
     }
 
     float SailHeight => Mathf.Sqrt(design.sailArea) * (design.squareSail ? 1f : 1.25f);
@@ -110,8 +136,28 @@ public class Boat : MonoBehaviour
 
         var hull = new GameObject("Hull").transform;
         hull.SetParent(look, false);
-        hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Faceted(shape);
+        hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(design);
         hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = hullMaterial;
+
+        if (!design.awash)
+        {
+            var lid = new GameObject("Lid (keeps the sea out of the look)");
+            lid.transform.SetParent(look, false);
+            lid.AddComponent<MeshFilter>().sharedMesh = HullShape.Lid(design);
+            var lidRenderer = lid.AddComponent<MeshRenderer>();
+            lidRenderer.sharedMaterial = maskMaterial;
+            lidRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lid.SetActive(maskMaterial != null);
+
+            var water = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            water.name = "Bilge water";
+            Destroy(water.GetComponent<Collider>());
+            water.GetComponent<MeshRenderer>().sharedMaterial = waterMaterial != null ? waterMaterial : hullMaterial;
+            water.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            bilgeVisual = water.transform;
+            bilgeVisual.SetParent(look, true);
+            water.SetActive(false);
+        }
 
         if (design.sailArea <= 0f) return;
         float mastHeight = SailFoot + SailHeight + 0.4f;

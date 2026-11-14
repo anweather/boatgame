@@ -11,6 +11,8 @@ public class Autopilot : MonoBehaviour
     [Tooltip("Row as well (-1..1).")]
     public float row;
     public bool trim = true;
+    [Tooltip("Bail when there's water in the hull, as a crew would (one bailer, two on a big boat).")]
+    public bool bail = true;
 
     Boat boat;
 
@@ -29,6 +31,7 @@ public class Autopilot : MonoBehaviour
         float yawRate = boat.Body.angularVelocity.y * Mathf.Rad2Deg;
         boat.steer = Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f);
         boat.row = row;
+        boat.bailing = bail && boat.Bilge.Fill > 0.01f ? (boat.design.rowers > 4 ? 2 : 1) : 0;
         if (trim) boat.Sail.sheet = Mathf.MoveTowards(boat.Sail.sheet, Helm.BestSheet(boat.Sail), 40f * Time.deltaTime);
     }
 }

@@ -11,7 +11,7 @@ using UnityEngine;
 // sliding sideways (low leeway); a flat bottom slides; a narrow hull tips. Velocities are against the
 // water's own orbit in the waves, so waves push the boat about too.
 //
-// Slamming (the hull hitting a wave) and water in the hull are next (U1 step 3).
+// Water in the hull is Bilge's; slamming (the hull hitting a wave) is still to come.
 [RequireComponent(typeof(Rigidbody))]
 public class Hull : MonoBehaviour
 {
@@ -45,6 +45,15 @@ public class Hull : MonoBehaviour
 
     /// <summary>The wetted area now (m^2).</summary>
     public float WettedArea { get; private set; }
+
+    /// <summary>The volume the closed hull shell holds (m^3).</summary>
+    public float Volume { get; private set; }
+
+    /// <summary>How far a corner of the hull mesh was under the sea's surface in the last step (m, negative above it).</summary>
+    public float DepthOf(int vertex) => depth != null && vertex < depth.Length ? depth[vertex] : -1f;
+
+    /// <summary>Where a corner of the hull mesh was in the last step (world).</summary>
+    public Vector3 CornerOf(int vertex) => world[vertex];
 
     /// <summary>The water's velocity at the hull's centre (its orbit in the waves).</summary>
     public Vector3 WaterVelocity { get; private set; }
@@ -98,8 +107,14 @@ public class Hull : MonoBehaviour
         depth = new float[local.Length];
         flow = new Vector3[local.Length];
         totalArea = 0f;
+        float volume = 0f;
         for (int i = 0; i < tris.Length; i += 3)
-            totalArea += Vector3.Cross(local[tris[i + 1]] - local[tris[i]], local[tris[i + 2]] - local[tris[i]]).magnitude * 0.5f;
+        {
+            Vector3 a = local[tris[i]], b = local[tris[i + 1]], c = local[tris[i + 2]];
+            totalArea += Vector3.Cross(b - a, c - a).magnitude * 0.5f;
+            volume += Vector3.Dot(a, Vector3.Cross(b, c)) / 6f; // the divergence theorem, faces out
+        }
+        Volume = volume;
         length = hullMesh.bounds.size.z;
     }
 

@@ -52,11 +52,13 @@ public static class SailingTestBuilder
         var darkWood = Mat("Dark wood", Lit(), new Color(0.26f, 0.17f, 0.1f), smoothness: 0.2f);
         var cloth = Mat("Sail cloth", Lit(), new Color(0.86f, 0.8f, 0.66f), smoothness: 0.05f);
         cloth.SetFloat("_Cull", 0f); // both sides
+        var bilge = Mat("Bilge water", Lit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f);
+        var mask = Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white);
         var boats = new[]
         {
-            MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, cloth, darkWood),
-            MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), wood, cloth, darkWood),
-            MakeBoat(BoatDesign.Longship, new Vector3(28f, 0f, -8f), darkWood, cloth, wood),
+            MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), wood, cloth, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Longship, new Vector3(28f, 0f, -8f), darkWood, cloth, wood, bilge, mask),
         };
 
         var helmGo = new GameObject("Helm");
@@ -78,7 +80,7 @@ public static class SailingTestBuilder
         Debug.Log($"Built {ScenePath}");
     }
 
-    static Boat MakeBoat(BoatDesign design, Vector3 at, Material hull, Material sail, Material trim)
+    static Boat MakeBoat(BoatDesign design, Vector3 at, Material hull, Material sail, Material trim, Material water, Material mask)
     {
         var go = new GameObject(design.name);
         go.transform.position = at;
@@ -89,6 +91,8 @@ public static class SailingTestBuilder
         boat.hullMaterial = hull;
         boat.sailMaterial = sail;
         boat.trimMaterial = trim;
+        boat.waterMaterial = water;
+        boat.maskMaterial = mask;
         return boat;
     }
 

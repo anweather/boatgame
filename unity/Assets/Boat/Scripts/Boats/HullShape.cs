@@ -8,8 +8,25 @@ using UnityEngine;
 // hanging below.
 public static class HullShape
 {
+    const int Stations = 18, HalfSection = 6;
+
     /// <summary>The hull for the water and for drawing: fine enough that each face's push acts near where it should.</summary>
-    public static Mesh Build(BoatDesign d) => Build(d, 18, 6);
+    public static Mesh Build(BoatDesign d) => Build(d, Stations, HalfSection);
+
+    /// <summary>The gunwale's corners in Build's mesh, stern to bow: the port side and the starboard side.
+    /// Water comes over the side where these dip under the sea (Bilge).</summary>
+    public static (int[] port, int[] starboard) Gunwale()
+    {
+        int ring = HalfSection * 2 + 1;
+        var port = new int[Stations + 1];
+        var starboard = new int[Stations + 1];
+        for (int s = 0; s <= Stations; s++)
+        {
+            port[s] = s * ring;
+            starboard[s] = s * ring + ring - 1;
+        }
+        return (port, starboard);
+    }
 
     /// <summary>A coarse hull for the collider: PhysX's convex shapes take at most 255 faces.</summary>
     public static Mesh Collider(BoatDesign d) => Build(d, 8, 3);
@@ -69,6 +86,55 @@ public static class HullShape
         mesh.RecalculateBounds();
         mesh.RecalculateNormals();
         return mesh;
+    }
+
+    /// <summary>The hull's look: Build's shape open at the top (the deck is only there to close the shell for
+    /// the water model), drawn inside and out, each face with its own corners for a faceted look. A raft
+    /// keeps its deck: it's a deck of logs.</summary>
+    public static Mesh Look(BoatDesign d)
+    {
+        var hull = Build(d);
+        if (d.awash) return Faceted(hull);
+        var (port, starboard) = Gunwale();
+        var rim = new HashSet<int>(port);
+        rim.UnionWith(starboard);
+        var t = hull.triangles;
+        var open = new List<int>();
+        for (int i = 0; i < t.Length; i += 3)
+        {
+            if (rim.Contains(t[i]) && rim.Contains(t[i + 1]) && rim.Contains(t[i + 2])) continue; // the deck
+            open.Add(t[i]); open.Add(t[i + 1]); open.Add(t[i + 2]);
+        }
+        int outside = open.Count;
+        for (int i = 0; i < outside; i += 3) { open.Add(open[i]); open.Add(open[i + 2]); open.Add(open[i + 1]); } // the inside
+        hull.SetTriangles(open, 0);
+        return Faceted(hull);
+    }
+
+    /// <summary>The lid over an open hull, across the gunwales: never drawn, it keeps the sea from showing
+    /// inside the boat (HullMask.shader).</summary>
+    public static Mesh Lid(BoatDesign d)
+    {
+        var hull = Build(d);
+        var v = hull.vertices;
+        var (port, starboard) = Gunwale();
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        for (int s = 0; s < port.Length; s++)
+        {
+            verts.Add(v[port[s]]);
+            verts.Add(v[starboard[s]]);
+        }
+        for (int s = 0; s + 1 < port.Length; s++)
+        {
+            int a = s * 2, b = a + 1, c = a + 3, e = a + 2;
+            tris.AddRange(new[] { a, c, b, a, e, c });
+        }
+        var lid = new Mesh { name = d.name + " lid" };
+        lid.SetVertices(verts);
+        lid.SetTriangles(tris, 0);
+        lid.RecalculateBounds();
+        return lid;
     }
 
     /// <summary>The same shape, each face with its own corners, for a faceted look.</summary>

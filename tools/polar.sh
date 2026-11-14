@@ -2,15 +2,16 @@
 # The sailing probe (U1 step 6): sails each boat on autopilot at fixed angles off the wind in the open
 # Editor and prints its polar (speed, heel, leeway, speed made good upwind). The Editor must be open on
 # Assets/Boat/Scenes/SailingTest.unity with no compile errors. Run from Git Bash on Windows.
-#   tools/polar.sh [Canoe|Raft|Longship ...] [--seconds 60] [--row 0] [--wind 2] [--flat]
+#   tools/polar.sh [Canoe|Raft|Longship ...] [--seconds 60] [--row 0] [--wind 2] [--sail 1] [--flat]
 set -euo pipefail
 export UNITY_PROJECT_PATH="${UNITY_PROJECT_PATH:-$(cd "$(dirname "$0")/../unity" && pwd -W 2>/dev/null || pwd)}"
-seconds=60 row=0 wind="" flat=false boats=()
+seconds=60 row=0 sail=1 wind="" flat=false boats=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --seconds) seconds="$2"; shift 2 ;;
     --row) row="$2"; shift 2 ;;
     --wind) wind="$2"; shift 2 ;;
+    --sail) sail="$2"; shift 2 ;;
     --flat) flat=true; shift ;;
     *) boats+=("$1"); shift ;;
   esac
@@ -29,7 +30,7 @@ eval_cs "Sea.Instance.flat = ${flat}; return Sea.Instance.flat;" >/dev/null
 [ -n "$wind" ] && eval_cs "var w = Sea.Instance.weather; w.windStrength = ${wind}f; Sea.Instance.weather = w; return w.windStrength;" >/dev/null
 
 for b in "${boats[@]}"; do
-  eval_cs "PolarProbe.Begin(BoatDesign.${b}, ${seconds}f, ${row}f); return PolarProbe.Running;" >/dev/null
+  eval_cs "PolarProbe.Begin(BoatDesign.${b}, ${seconds}f, ${row}f, 4f, ${sail}f); return PolarProbe.Running;" >/dev/null
   while [ "$(eval_cs 'return PolarProbe.Running;')" = "true" ]; do sleep 3; done
   # The report comes back as a JSON string: print it as text.
   eval_cs 'return PolarProbe.Report;' | python -c 'import json,sys; print(json.loads(sys.stdin.read()))'
