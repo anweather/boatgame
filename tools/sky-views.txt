@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov]     (seed 1; see tools/sky.sh)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.sh)
 # A mature storm (cell 4 at -34, -16 km) from 15 km, then whole from 23 km, then at dusk.
 storm-near   300  15.5  -22000 4  -8000  236  14
 storm-far    300  15.5  -14000 4  -4000  239  13
@@ -14,3 +14,10 @@ deck-up      300  15.5       0 4      0    0  85
 deck-sun     300  16.5       0 4      0  265  30
 # Drier air at the start later on: fair-weather cumulus.
 fair        1500  15.5       0 4      0  150  18
+# The sheets a front brings (D11), set by hand until the weather systems make them. Toward the sun at
+# one o'clock through a high veil (the halo); a thin veil broken into ripples; a grey veil with the
+# sun dim; the rain sheet.
+veil-halo    300  13.0       0 4      0  226  58  80  high=0.8,humidity=0.2
+mackerel     300  15.5       0 4      0   80  40  60  high=0.3,humidity=0.2
+grey-veil    300  15.5       0 4      0  259  25  60  high=0.6,mid=0.85,humidity=0.3
+rain-sheet   300  15.5       0 4      0  150  12  60  high=0.6,mid=0.9,rainSheet=0.9,humidity=0.6

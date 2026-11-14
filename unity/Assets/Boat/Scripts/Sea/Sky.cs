@@ -21,6 +21,9 @@ public class Sky : MonoBehaviour
     public bool driveSea = true;
     [Tooltip("How far the clouds drift for each m/s of wind at the sea (they're higher, where it blows harder).")]
     public float drift = 1.0f;
+    /// <summary>The same weather everywhere, set by hand (tools/sky.sh, to look at one kind of sky); null
+    /// for the weather from the seed and the clock.</summary>
+    public WeatherCells.Local? force;
 
     [Header("Sun and air")]
     [Tooltip("The time of day (hours, 0-24): where the sun is. The test's 9 and 0 keys move it for now; the shared clock will later.")]
@@ -38,7 +41,7 @@ public class Sky : MonoBehaviour
     static Texture2D footprints;
     ReflectionProbe probe;
     float nextProbe, nextRegion, nextAmbient;
-    Texture2D region;
+    Texture2D region, region2;
     const int RegionTexels = 128;
     readonly WeatherCells.Cell[] cells = new WeatherCells.Cell[WeatherCells.Slots];
     float sunIntensity = -1f, fogDensity = -1f;
@@ -68,12 +71,18 @@ public class Sky : MonoBehaviour
             string near = NearestStorm(out float km);
             if (h.storm > 0.5f) return "<color=#ff6655><b>storm</b></color>: rain, a gale";
             if (h.storm > 0.15f) return "<color=#ffcc55>a storm close by</color>";
+            if (h.rainSheet > 0.4f) return "steady rain";
+            if (h.stratus > 0.8f) return "fog";
+            if (h.stratus > 0.4f) return "low grey cloud";
+            if (h.mid > 0.4f) return "a grey veil, the sun dim";
+            if (h.high > 0.4f) return "a milky veil, a halo round the sun";
             if (h.overcast > 0.4f) return "overcast";
             string sky = h.humidity < 0.25f ? "clear" : h.tops > 0.45f ? "towers building" : "fair-weather cumulus";
             return near != null ? $"{sky}; {near} {km:0} km off" : sky;
         }
     }
 
+    static readonly int Region2Id = Shader.PropertyToID("_CloudRegion2"), SunDimId = Shader.PropertyToID("_SunDim");
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
@@ -168,7 +177,7 @@ public class Sky : MonoBehaviour
             var unwrapped = new Vector2((float)(toward.x * drift * now), (float)(toward.y * drift * now));
             WeatherCells.Cells(seed, now, unwrapped, cells);
             Region(at, unwrapped);
-            Here = WeatherCells.At(seed, at, unwrapped, cells);
+            Here = force ?? WeatherCells.At(seed, at, unwrapped, cells);
             if (Application.isPlaying) Feel(sea);
         }
 
@@ -184,6 +193,8 @@ public class Sky : MonoBehaviour
         }
         if (Time.realtimeSinceStartup >= nextAir || hour != airHour) Air(dir, (Vector4)(sunBase.linear * baseIntensity));
         var sunLight = (Vector4)(sunBase.linear * baseIntensity * adapt);
+        // Under a veil the sun reaching the lower clouds is dimmer.
+        SetF(SunDimId, Veiled(Here));
         SetV(SunDirId, dir);
         SetV(SunColorId, sunLight);
         SetF(ExposureId, exposure * adapt);
@@ -191,7 +202,7 @@ public class Sky : MonoBehaviour
         SetV(AmbientTopId, ambientTopLight);
         SetV(AmbientBottomId, ambientBottomLight);
 
-        float gloom = Mathf.Max(Here.storm, Here.overcast * 0.6f);
+        float gloom = Mathf.Max(Mathf.Max(Here.storm, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f));
         var fog = Horizon.gamma;
         RenderSettings.fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom);
         if (Application.isPlaying && sun != null)
@@ -256,6 +267,10 @@ public class Sky : MonoBehaviour
         Shader.SetGlobalTexture(id, t);
     }
 
+    // How much of the sun gets through the veils and sheets above a place.
+    static float Veiled(WeatherCells.Local h) =>
+        Mathf.Lerp(1f, 0.85f, h.high) * Mathf.Lerp(1f, 0.35f, h.mid) * Mathf.Lerp(1f, 0.5f, h.rainSheet);
+
     static Vector3 Scale(Vector3 a, Vector3 b) => new(a.x * b.x, a.y * b.y, a.z * b.z);
     static float Luminance(Vector3 c) => 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
 
@@ -267,17 +282,18 @@ public class Sky : MonoBehaviour
         if (sun != null)
         {
             if (sunIntensity < 0f) sunIntensity = sun.intensity;
-            sun.intensity = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.storm) * Mathf.Lerp(1f, 0.7f, h.overcast);
+            sun.intensity = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.storm) * Mathf.Lerp(1f, 0.7f, h.overcast)
+                * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
-        RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, h.storm);
+        RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.storm, h.rainSheet * 0.7f));
         if (Time.time >= nextAmbient)
         {
             nextAmbient = Time.time + 5f;
             DynamicGI.UpdateEnvironment(); // the ambient light, from the sky as it is now
         }
         if (!driveSea || sea == null) return;
-        float want = Mathf.Clamp(1.4f + 1.2f * (h.humidity - 0.3f) + 2.6f * h.storm, 0.5f, 4f);
+        float want = Mathf.Clamp(1.4f + 1.2f * (h.humidity - 0.3f) + 2.6f * h.storm + 1.2f * h.rainSheet, 0.5f, 4f);
         var w = sea.weather;
         if (Mathf.Abs(want - w.windStrength) >= 0.5f)
         {
@@ -314,7 +330,8 @@ public class Sky : MonoBehaviour
         return $"storm clouds {names[Mathf.RoundToInt(bearing / 45f) % 8]}";
     }
 
-    // The regional weather texture round a place: r damp, g tops, b storm, a overcast.
+    // The regional weather textures round a place: r damp, g tops, b storm, a overcast; and the sheets,
+    // r the high veil, g the middle veil, b the rain sheet, a stratus.
     void Region(Vector2 at, Vector2 drift)
     {
         if (region == null)
@@ -327,21 +344,38 @@ public class Sky : MonoBehaviour
                 hideFlags = HideFlags.DontSave,
             };
         }
+        if (region2 == null)
+        {
+            region2 = new Texture2D(RegionTexels, RegionTexels, TextureFormat.RGBA32, false, true)
+            {
+                name = "Cloud region sheets",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.DontSave,
+            };
+        }
         float texel = MapSize / RegionTexels;
         // Snapped to whole texels, so the weather doesn't swim as the camera moves.
         float x0 = Mathf.Floor((at.x - MapSize * 0.5f) / texel) * texel, z0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
         var px = new Color32[RegionTexels * RegionTexels];
+        var px2 = new Color32[RegionTexels * RegionTexels];
         for (int j = 0; j < RegionTexels; j++)
             for (int i = 0; i < RegionTexels; i++)
             {
-                var l = WeatherCells.At(seed, new Vector2(x0 + (i + 0.5f) * texel, z0 + (j + 0.5f) * texel), drift, cells);
+                var l = force ?? WeatherCells.At(seed, new Vector2(x0 + (i + 0.5f) * texel, z0 + (j + 0.5f) * texel), drift, cells);
+                px2[j * RegionTexels + i] = new Color32(B(l.high), B(l.mid), B(l.rainSheet), B(l.stratus));
                 px[j * RegionTexels + i] = new Color32((byte)(l.humidity * 255f), (byte)(Mathf.Clamp01(l.tops) * 255f), (byte)(l.storm * 255f), (byte)(l.overcast * 255f));
             }
         region.SetPixels32(px);
         region.Apply(false, false);
         SetT(RegionId, region);
+        region2.SetPixels32(px2);
+        region2.Apply(false, false);
+        SetT(Region2Id, region2);
         SetV(RegionRectId, new Vector4(x0, z0, 1f / MapSize, 0f));
     }
+
+    static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);
 
     void MakeProbe()
     {

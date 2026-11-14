@@ -3,7 +3,7 @@ import sys, glob, os
 from PIL import Image, ImageDraw
 folder = sys.argv[1]
 files = sorted(glob.glob(os.path.join(folder, '*.png')), key=os.path.getmtime)
-files = [f for f in files if not f.endswith('sheet.png')]
+files = [f for f in files if os.path.basename(f) != 'sheet.png']
 w, h, cols = 640, 360, 3
 rows = (len(files) + cols - 1) // cols
 sheet = Image.new('RGB', (w * cols, h * rows))

@@ -41,8 +41,21 @@ All on branch `u1-sailing-test` (not merged to `main`).
   by camera rotation, clamped to the neighbourhood; the skybox looks clouds up by direction. Grain
   is gone. Level of detail: steps 25-400 m by distance, a fine 150 m billow octave near, detail
   fading out far, 3 light samples far. GPU cost not measured (the Editor wasn't GPU-bound).
-- **Phase 3, the density model (second pass, uncommitted, much better; the user hasn't judged it
-  yet):** `Density` in `SkyCommon.hlsl` is now an envelope that noise carves (Nubis 2022's value
+- **D11 step 1, the missing clouds (started):** the sheets a front brings, as four new fields on
+  `WeatherCells.Local` (`high`, `mid`, `rainSheet`, `stratus`), baked into a second regional
+  texture `_CloudRegion2`. Nothing makes them yet (`WeatherCells.At` leaves them 0: that's step 2),
+  so `Sky.force` sets one weather everywhere by hand and `tools/sky.sh` views can carry it (a last
+  column, `high=0.8,humidity=0.2`).
+  - Done and looking right: cirrostratus (a milky veil with a 22 degree halo), cirrocumulus
+    (patches of ripples where the veil is thin), altostratus (a grey veil, the sun a dim disc), all
+    flat sheets in `Veils()` behind the clouds; the sun on lower clouds and the scene dims under
+    them (`_SunDim`).
+  - First pass: nimbostratus (`rainSheet`: a thick dark sheet in `Density`, rain under it, the
+    wind up). It reads as a flat rainy gloom, too blue, with no lumps underneath and no streaks.
+  - Not done: stratus and fog (the field exists and dims the sun; nothing is drawn. Stratus sits
+    under `_CloudBase`, so the march must start lower when there is some).
+- **Phase 3, the density model (second pass, committed `96da532`; the user saw the sheets and said
+  to carry on):** `Density` in `SkyCommon.hlsl` is now an envelope that noise carves (Nubis 2022's value
   erosion), not noise cut by a smooth coverage:
   - Footprints: a new 2D texture `_CloudFoot` (`Sky.cs`, `Footprints()`: r round cells, 1 in the
     middle falling steadily to 0 at the rim; g broad lumps), 3 km cells, cut by the regional
@@ -96,8 +109,8 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 ## Next steps, in order
 
-1. Get the user's verdict on the second pass (run `tools/sky.sh <folder>` and
-   `python tools/sheet.py <folder>`, or let them fly it), then commit it if they agree.
+1. D11 step 2 (item 5 below) is what the user asked for most recently: realistic weather patterns
+   and storms. Start there, or with stratus and fog if a short job is wanted.
 2. Finish phase 3: the deck's dark masses (thickness and density varying more over 5 to 10 km,
    and `seep` against the ambient light: the numbers are in `Clouds` and the last line of
    `Density`); texture on the deck's cells; a thinner, wider anvil that the core doesn't poke
@@ -105,11 +118,12 @@ All on branch `u1-sailing-test` (not merged to `main`).
 3. Phase 4, lighting: in-scatter probability darkening edges and bases, height-graded ambient,
    dark sea bounce, back-scatter floor, two-octave multi-scatter (report, section on lighting).
 4. Raise how much of the map is overcast (`WeatherCells.At`: the background `overcast` term).
-5. D11's build order: (1) the missing clouds in the shader with a second regional texture
-   (stratus and fog, nimbostratus, altostratus, cirrostratus with a halo, cirrocumulus), each with a
-   view in `tools/sky-views.txt`; (2) `WeatherCells` grown into lows, highs and fronts; (3)
-   lightning, thunder, the gust front, swell; (4) the time of day from the shared clock. Before
-   tuning sizes and speeds, the paper test in D11 (a front on P2's forecast strip).
+5. D11's build order: (1) finish the missing clouds: stratus and fog, a better nimbostratus; (2)
+   `WeatherCells` grown into lows, highs and fronts that fill the new fields, cells born where the
+   air is unstable (one or two towers in view), the wind's direction and strength from the pressure,
+   all sized so weather arrives about ten minutes after its first sign; (3) lightning, thunder, the
+   gust front, swell; (4) the time of day from the shared clock. The paper test in D11 (a front on
+   P2's forecast strip) is worth doing before much tuning.
 6. Fewer storms at once: at clock 300 to 1500 the seed-1 map has three to five (the user wants
    one or two towering clouds in view). The numbers are in `WeatherCells` (`Slots`, the fate share).
 7. Measure the cloud pass's GPU cost (a GPU timer, or a build).
@@ -119,8 +133,9 @@ All on branch `u1-sailing-test` (not merged to `main`).
 - The Editor is driven with the `unity` CLI (see `unity/CLAUDE.md`). Tests: `unity command script
   eval --result-only --timeout 300 -- --code "$(cat ../tools/tests.cs)"` (19 pass).
 - Screenshots: `tools/shots.sh <folder>` (aboard and overview). For the sky: `tools/sky.sh <folder>`
-  shoots the ten views in `tools/sky-views.txt` (a storm near, far and at dusk; a building cell;
-  damp air low, high, straight up and toward the sun; fair weather), each at a fixed clock and time of day, in Play
+  shoots the fourteen views in `tools/sky-views.txt` (a storm near, far and at dusk; a building cell;
+  damp air low, high, straight up and toward the sun; fair weather; four with the weather set by
+  hand: the halo, a mackerel sky, the grey veil, the rain sheet), each at a fixed clock and time of day, in Play
   mode, after 90 frames; `python tools/sheet.py <folder>` makes `sheet.png` of them. It leaves Play
   mode running (`--stop` to end it). Don't pipe it into `head` (that kills it after one shot).
 - Read an eval's answer with `unity command eval --result-only`: the plain output's "success"

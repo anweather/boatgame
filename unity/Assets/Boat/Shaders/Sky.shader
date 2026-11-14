@@ -57,9 +57,10 @@ Shader "Boat/Sky"
                 float3 sun = normalize(_SunDirection);
                 // Under a storm or a grey sheet the whole sky is duller.
                 float4 here = Region(_WorldSpaceCameraPos.xz);
-                float gloom = max(here.b, here.a * 0.6);
+                float4 sheets = Region2(_WorldSpaceCameraPos.xz);
+                float gloom = max(max(here.b, here.a * 0.6), max(sheets.b * 0.8, sheets.a * 0.7));
                 float3 air = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun);
-                float3 sky = Cirrus(d, sun, air) * lerp(1.0, 0.55, gloom);
+                float3 sky = Veils(d, sun, Cirrus(d, sun, air)) * lerp(1.0, 0.55, gloom);
                 float4 c;
                 bool inside;
                 float2 uv = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);

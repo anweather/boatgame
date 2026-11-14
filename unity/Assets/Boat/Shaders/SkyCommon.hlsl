@@ -11,6 +11,8 @@ TEXTURE3D(_CloudShape); SAMPLER(sampler_CloudShape);
 TEXTURE3D(_CloudDetail); SAMPLER(sampler_CloudDetail);
 TEXTURE2D(_CloudRegion); SAMPLER(sampler_CloudRegion);
 TEXTURE2D(_CloudFoot); SAMPLER(sampler_CloudFoot);
+TEXTURE2D(_CloudRegion2); SAMPLER(sampler_CloudRegion2);
+float _SunDim;            // how much sun gets through the veils above the camera, for the clouds below them
 TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
 float _SkyExposure;
@@ -52,6 +54,13 @@ float2 Smooth(float2 uv, float n)
 {
     float2 t = uv * n - 0.5, i = floor(t), f = t - i;
     return (i + f * f * (3.0 - 2.0 * f) + 0.5) / n;
+}
+
+// The sheets a front brings, at a place (Sky.cs): r the high veil (cirrostratus), g the middle veil
+// (altostratus), b the rain sheet (nimbostratus), a stratus. They're broad and smooth: one read.
+float4 Region2(float2 xz)
+{
+    return SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
 }
 
 // The regional weather at a place. Its texels are a kilometre across and tall clouds take their height
@@ -167,7 +176,7 @@ float3 Atmosphere(float3 d, float3 sun)
 // The sun reaching a height above the sea (m): through the air above it.
 float3 SunAt(float y, float3 sun)
 {
-    return _SunColor * AirTransmittance(AtmoGround + y * 0.001, sun.y);
+    return _SunColor * AirTransmittance(AtmoGround + y * 0.001, sun.y) * (y < 4000.0 ? _SunDim : 1.0);
 }
 
 // A 2D noise: a slice of the tiling shape noise (its scales divide the 120 km the clouds wrap at).
@@ -240,14 +249,16 @@ float Density(float3 p, float dist, out float local, out float storm)
     // circles. (24 km divides the clouds' 120 km.)
     float2 warp = float2(Noise2(q.xz / 24000.0, 0.21), Noise2(q.xz / 24000.0, 0.71)) - 0.5;
     float4 rg = Region(p.xz - lean + warp * 9000.0);
-    storm = max(rg.b, rg.a * 0.5); // darker under a storm, greyer under a sheet
+    // The rain sheet (nimbostratus): thick, dark, from the cloud base up to 4 km, its underside lumpy.
+    float rainSheet = Region2(p.xz - lean).b;
+    storm = max(max(rg.b, rg.a * 0.5), rainSheet * 0.8); // darker under a storm, greyer under a sheet
     float sheets = max(MidLayer(p, q), Anvil(q, layer, rg.b));
     float boost = 1.0 + 1.5 * storm;
 
     // How damp the air is: the regional humidity; where the weather is overcast, damp enough to sheet over.
     float air = saturate(max(rg.r * _CloudCoverage, rg.a * 1.4));
     // Type, 0 stratus to 1 cumulus: cumulus by default, varying over tens of km; decks where it's damp.
-    float type = saturate(0.75 + (Noise2(q.xz / 20000.0, 0.77) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9);
+    float type = saturate(0.75 + (Noise2(q.xz / 20000.0, 0.77) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);
     // Footprints: round cells 3 km across (in groups: the broad lumps make the air damper and drier),
     // cut by the damp. 1 in a cloud's middle, falling steadily to 0 at its rim.
     float2 cells = Footprints(q.xz + warp * 3000.0, 24000.0);
@@ -264,12 +275,13 @@ float Density(float3 p, float dist, out float local, out float storm)
     float core = saturate((rg.b - 0.03) / 0.75);
     // Heights of the tops, as shares of the sky's cloud layer (1.5 to 11 km): a deck 300 to 850 m thick (thick and
     // thin over several km: dark masses and bright patches from below),
-    // cumulus up to 2 km and taller the bigger its footprint; a building cell's heads up to 6 km; a
+    // cumulus up to 1.5 km (wider than it's tall) and taller the bigger its footprint; a building cell's heads up to 6 km; a
     // storm's core a mountain with shoulders, its summit in the anvil.
-    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), 0.22, type) * lerp(1.0, 0.35 + 0.65 * foot, type);
+    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), 0.16, type) * lerp(1.0, 0.08 + 0.92 * foot, type);
     float tower = smoothstep(0.0, 0.8, rg.g) * 0.6 * (0.5 + 0.5 * heads);
     float top = max(low, max(tower, smoothstep(0.0, 1.0, core) * 0.85 * (0.75 + 0.25 * heads)));
-    float rim = max(foot, max(mass, saturate(core * 2.0)));
+    top = max(top, rainSheet * (0.24 + 0.08 * cells.g));
+    float rim = max(max(foot, saturate(rainSheet * 2.0)), max(mass, saturate(core * 2.0)));
     if (rim < 0.02 || layer >= top)
     {
         local = 1.0;
@@ -306,7 +318,7 @@ float Density(float3 p, float dist, out float local, out float storm)
         v -= erode * 0.15 * detail;
     }
     // A deck is thinner stuff than a cumulus: the sun seeps through it, more where it's thin.
-    return max(saturate(v * 4.0) * 2.0 * lerp(0.35, 1.0, saturate(type + tall)), sheets) * boost;
+    return max(saturate(v * 4.0) * 2.0 * lerp(0.35, 1.0, saturate(type + tall + rainSheet)), sheets) * boost;
 }
 
 // How much cloud lies between a point and the sun (optical depth), in steps that grow outward.
@@ -393,7 +405,7 @@ float4 Rain(float3 d, float jitter)
     for (int i = 0; i < steps; i++)
     {
         float3 p = camera + d * t;
-        float rain = saturate((Region(p.xz).b - 0.35) * 2.5);
+        float rain = max(saturate((Region(p.xz).b - 0.35) * 2.5), saturate(Region2(p.xz).b * 1.5 - 0.3) * 0.5);
         if (rain > 0.0)
         {
             float3 q = float3(p.x + _CloudWind.x, p.y + _CloudWind.w * 8.0, p.z + _CloudWind.z);
@@ -421,6 +433,52 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
     float c = saturate((n - (1.0 - _CirrusCover * 0.6)) * 3.0) * smoothstep(0.02, 0.2, d.y);
     float3 col = SunAt(11500.0, sun) * 0.75 * (0.6 + 0.4 * Phase(dot(d, sun), 0.5)) + _AmbientTop * 0.5;
     return lerp(sky, col, c * 0.55);
+}
+
+// The veils a warm front sends ahead of it (D11), flat sheets behind the clouds:
+//   - cirrostratus, 9 km up: a milky veil, faintly streaked, with a halo round the sun (a ring 22 degrees
+//     out: the sign that a front is coming); where the veil is thin it breaks into patches of fine
+//     ripples, cirrocumulus (a mackerel sky);
+//   - altostratus, 4.5 km up: a grey veil that hides the blue; the sun shows through as a dim disc.
+float3 Veils(float3 d, float3 sun, float3 sky)
+{
+    if (d.y < 0.005) return sky;
+    float mu = dot(d, sun);
+    float3 camera = _WorldSpaceCameraPos;
+    float fade = smoothstep(0.0, 0.03, d.y);
+
+    float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y);
+    float4 w = Region2(xz);
+    float2 dr = xz + _CloudWind.xz * 2.0;
+    float3 lit = SunAt(9000.0, sun);
+    float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
+    if (w.r > 0.01)
+    {
+        float streak = Noise2(dr / float2(40000.0, 15000.0), 0.52);
+        sky = lerp(sky, white, saturate(w.r * (0.7 + 0.3 * streak) * 0.5) * fade);
+        float angle = acos(clamp(mu, -1.0, 1.0)) * 57.29578;
+        float ring = exp(-pow((angle - 22.5) / 1.1, 2.0)) + 0.3 * exp(-pow(max(angle - 22.5, 0.0) / 3.0, 2.0)) * step(22.5, angle);
+        sky += lit * float3(1.0, 0.94, 0.88) * ring * w.r * (1.0 - w.g) * 0.2 * fade;
+        // Ripples where the veil is thin, in patches.
+        float thin = saturate(w.r * 5.0) * saturate((0.5 - w.r) * 5.0) * saturate((Noise2(dr / 20000.0, 0.9) - 0.4) * 4.0);
+        if (thin > 0.01)
+        {
+            float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(dr.x / 2400.0, 0.3, dr.y / 2400.0), 0).r;
+            sky = lerp(sky, white, saturate((n - 0.4) * 3.0) * thin * 0.75 * fade);
+        }
+    }
+
+    float2 xz2 = camera.xz + d.xz * ((4500.0 - camera.y) / d.y);
+    float mid = Region2(xz2).g;
+    if (mid > 0.01)
+    {
+        float lumps = Noise2((xz2 + _CloudWind.xz) / 12000.0, 0.44);
+        float cover = saturate(mid * (0.8 + 0.4 * lumps) * 1.15);
+        // Grey, brighter toward the sun (its light spread through the veil).
+        float3 grey = _AmbientTop * (0.45 + 0.15 * lumps) + SunAt(4500.0, sun) * (0.06 + 0.5 * pow(saturate(mu), 24.0));
+        sky = lerp(sky, grey, min(cover, 0.985) * fade);
+    }
+    return sky;
 }
 
 // Clouds and the rain in front of them, as one: rgb the light they add, a how much of the sky behind

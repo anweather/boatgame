@@ -34,6 +34,10 @@ public static class WeatherCells
     public struct Local
     {
         public float humidity, storm, overcast, tops;
+        /// <summary>The sheets a front brings (D11), each 0..1: a high milky veil (cirrostratus; thin, it
+        /// breaks into ripples, cirrocumulus), a grey middle veil (altostratus), a thick dark sheet
+        /// that rains (nimbostratus), and a low featureless sheet (stratus; fog near 1).</summary>
+        public float high, mid, rainSheet, stratus;
     }
 
     /// <summary>Every cell at a time. The drift is how the clouds have moved with the wind (m).</summary>
