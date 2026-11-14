@@ -35,8 +35,6 @@ public class Sky : MonoBehaviour
     const int MapTexels = 512;
 
     static Texture3D shape, detail;
-    Texture2D weather;
-    int weatherSeed = int.MinValue;
     ReflectionProbe probe;
     float nextProbe, nextRegion, nextAmbient;
     Texture2D region;
@@ -77,7 +75,7 @@ public class Sky : MonoBehaviour
 
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
         ShapeId = Shader.PropertyToID("_CloudShape"), DetailId = Shader.PropertyToID("_CloudDetail"),
-        WeatherId = Shader.PropertyToID("_CloudWeather"), RectId = Shader.PropertyToID("_CloudWeatherRect"),
+        WindDirId = Shader.PropertyToID("_CloudWindDir"),
         WindId = Shader.PropertyToID("_CloudWind"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
         CirrusId = Shader.PropertyToID("_CirrusCover"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
@@ -93,15 +91,8 @@ public class Sky : MonoBehaviour
         if (material == null) return;
         if (shape == null) shape = Noise3D("Cloud shape", 64, Shape);
         if (detail == null) detail = Noise3D("Cloud detail", 32, Detail);
-        if (weather == null || weatherSeed != seed)
-        {
-            weather = WeatherMap(seed);
-            weatherSeed = seed;
-        }
         SetT(ShapeId, shape);
         SetT(DetailId, detail);
-        SetT(WeatherId, weather);
-        SetV(RectId, new Vector4(-MapSize * 0.5f, -MapSize * 0.5f, 1f / MapSize, 0f));
         SetT(TransmittanceId, Atmosphere.TransmittanceTable);
         SetT(MultiId, Atmosphere.MultipleScatteringTable);
         if (sun != null && !sunBaseKept)
@@ -163,6 +154,7 @@ public class Sky : MonoBehaviour
         // Drifted with the wind, wrapped at the map's size (the noise repeats evenly inside it) to stay precise.
         var moved = new Vector2((float)(toward.x * drift * now % MapSize), (float)(toward.y * drift * now % MapSize));
         SetV(WindId, new Vector4(-moved.x, (float)(now * 1.5 % 1e5), -moved.y, (float)(now % 1e5)));
+        SetV(WindDirId, toward.normalized);
 
         var cam = Camera.main;
         var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
@@ -368,80 +360,6 @@ public class Sky : MonoBehaviour
         nextProbe = 0f;
     }
 
-    // ---- The weather map: r how much cloud, g how tall (a share of the layer), from the seed ----
-
-    static Texture2D WeatherMap(int seed)
-    {
-        var cover = new float[MapTexels * MapTexels];
-        var top = new float[MapTexels * MapTexels];
-        int k = 0;
-        // Small fair-weather cumulus, a few hundred metres to a kilometre tall, from scraps to fat puffs.
-        // How many show, and how tall they grow, is the regional weather's (WeatherCells): this only says
-        // where each one is.
-        for (int i = 0; i < 1800; i++, k++)
-        {
-            float size = H(seed, k, 3);
-            Blob(cover, top, seed, k, Lerp(250f, 1300f, size * size), Lerp(1f, 1.8f, H(seed, k, 7)), Lerp(0.55f, 0.95f, H(seed, k, 4)), Lerp(0.03f, 0.12f, H(seed, k, 5)));
-        }
-        // Bigger cumulus, one to three kilometres; where a weather cell builds, they grow into towers.
-        for (int i = 0; i < 220; i++, k++) Blob(cover, top, seed, k, Lerp(900f, 2200f, H(seed, k, 3)), Lerp(1f, 1.6f, H(seed, k, 7)), Lerp(0.8f, 1f, H(seed, k, 4)), Lerp(0.12f, 0.3f, H(seed, k, 5)));
-        // Long low clouds, stretched out along the wind.
-        for (int i = 0; i < 60; i++, k++) Blob(cover, top, seed, k, Lerp(600f, 1100f, H(seed, k, 3)), Lerp(3f, 6f, H(seed, k, 6)), Lerp(0.55f, 0.8f, H(seed, k, 4)), Lerp(0.05f, 0.12f, H(seed, k, 5)));
-
-        var tex = new Texture2D(MapTexels, MapTexels, TextureFormat.RGBA32, false, true)
-        {
-            name = "Cloud weather",
-            wrapMode = TextureWrapMode.Repeat,
-            filterMode = FilterMode.Bilinear,
-            hideFlags = HideFlags.DontSave,
-        };
-        var px = new Color32[cover.Length];
-        for (int i = 0; i < px.Length; i++)
-        {
-            // Blue: where the middle sky has a sheet of altocumulus, a few patches across the map.
-            float u = (i % MapTexels) / (float)MapTexels, v = (i / MapTexels) / (float)MapTexels;
-            float mid = Mathf.Clamp01((Patches(seed + 7, u, v) - 0.6f) * 4f);
-            px[i] = new Color32((byte)(Mathf.Clamp01(cover[i]) * 255f), (byte)(Mathf.Clamp01(top[i]) * 255f), (byte)(mid * 255f), 255);
-        }
-        tex.SetPixels32(px);
-        tex.Apply(false, false);
-        return tex;
-    }
-
-    // One cloud on the map: round, or stretched along x (the way the start's wind blows) by stretch.
-    static void Blob(float[] cover, float[] top, int seed, int k, float radius, float stretch, float amount, float height, Vector2? atKm = null)
-    {
-        float texel = MapSize / MapTexels;
-        float cx = H(seed, k, 1) * MapTexels, cz = H(seed, k, 2) * MapTexels;
-        if (atKm is Vector2 at)
-        {
-            // A place in the world at the start (the map's middle is the world's origin).
-            cx = (at.x * 1000f / MapSize + 0.5f) * MapTexels;
-            cz = (at.y * 1000f / MapSize + 0.5f) * MapTexels;
-        }
-        float rx = radius * stretch / texel, rz = radius / texel;
-        int ex = Mathf.CeilToInt(rx * 1.6f), ez = Mathf.CeilToInt(rz * 1.6f);
-        for (int z = -ez; z <= ez; z++)
-            for (int x = -ex; x <= ex; x++)
-            {
-                float dx = x / rx, dz = z / rz;
-                float f = Mathf.Exp(-(dx * dx + dz * dz) * 1.6f) * amount;
-                if (f < 0.02f) continue;
-                int ix = ((int)cx + x) & (MapTexels - 1), iz = ((int)cz + z) & (MapTexels - 1);
-                int i = iz * MapTexels + ix;
-                if (f > cover[i]) cover[i] = f;
-                // A cloud is tallest in its middle and lower toward its edges, so a tower builds up from a
-                // broad base. The tallest cloud over a place sets its top.
-                float h = height * Mathf.Clamp01((f / amount - 0.1f) / 0.7f);
-                if (h > top[i]) top[i] = h;
-            }
-    }
-
-    static float Lerp(float a, float b, float t) => a + (b - a) * t;
-
-    // Where the small clouds gather: smooth noise over the map (u, v in 0..1), a few patches across it, tiling.
-    static float Patches(int seed, float u, float v) => 0.6f * Lattice(new Vector3(u, v, seed * 0.137f % 1f), 6) + 0.4f * Lattice(new Vector3(u, v, 0.5f), 12);
-
     static float H(int seed, int k, int salt)
     {
         unchecked
@@ -458,7 +376,15 @@ public class Sky : MonoBehaviour
 
     // ---- Tiling 3D noise: billows (Worley, inverted) and soft lumps (value noise) ----
 
-    static float Shape(Vector3 p) => Mathf.Clamp01(0.7f * Worley(p, 3, 0.625f, 0.25f, 0.125f) + 0.3f * Value(p, 4) + 0.05f);
+    // Perlin-Worley (Nubis): smooth lumps, dilated by inverted cellular noise so they keep their joins
+    // but billow; mixed with a little of the cellular noise itself.
+    static float Shape(Vector3 p)
+    {
+        float worley = Worley(p, 3, 0.625f, 0.25f, 0.125f);
+        float lumps = Value(p, 4);
+        float pw = Mathf.Clamp01((lumps - (1f - worley)) / Mathf.Max(worley, 1e-3f));
+        return Mathf.Clamp01(0.7f * pw + 0.3f * worley);
+    }
 
     static float Detail(Vector3 p) => Worley(p, 4, 0.6f, 0.3f, 0.1f);
 
@@ -471,11 +397,18 @@ public class Sky : MonoBehaviour
             filterMode = FilterMode.Bilinear,
             hideFlags = HideFlags.DontSave,
         };
-        var px = new byte[size * size * size];
+        var values = new float[size * size * size];
         for (int z = 0; z < size; z++)
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
-                    px[(z * size + y) * size + x] = (byte)(Mathf.Clamp01(f(new Vector3(x, y, z) / size)) * 255f);
+                    values[(z * size + y) * size + x] = f(new Vector3(x, y, z) / size);
+        // Stretched to fill 0..1 (from its 2nd to its 98th percentile), so a coverage of one half means
+        // half the noise gets through, whatever the mix of octaves did to its spread.
+        var sorted = (float[])values.Clone();
+        System.Array.Sort(sorted);
+        float lo = sorted[sorted.Length * 2 / 100], hi = sorted[sorted.Length * 98 / 100];
+        var px = new byte[values.Length];
+        for (int i = 0; i < values.Length; i++) px[i] = (byte)(Mathf.Clamp01((values[i] - lo) / Mathf.Max(hi - lo, 1e-4f)) * 255f);
         tex.SetPixelData(px, 0);
         tex.Apply(false);
         return tex;
