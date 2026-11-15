@@ -288,7 +288,13 @@ the sky's, and sound is muffled; the bed shows the waves' gathered light.
 **Clouds cast shadows (the user asked, 2026-11-15):** each cloud's own, on the sea and the land
 (`Sky.CloudShadows`, `CloudShadow.hlsl`), and the scene's sun dims when a cloud comes over the
 view. On the sea they are a faint darker band, as they are at a glancing look; not judged from a
-boat with a cloud passing over. **Released as Alpha 0.0.2** (`tools/release.sh alpha`). Checked by putting the sailor in each place
+boat with a cloud passing over. **Released as Alpha 0.0.2** (`tools/release.sh alpha`).
+**After 0.0.2 (the user, 2026-11-15: "rudimentary underwater with light rays and bubbles... get
+dark as we go down... life in the water, similar rules to the birds, prey and predators,
+schooling, and the predators can disrupt that"; seaweed and rocks "eventually"):** `Underwater`
+(the water's colour by the way you look and how deep, shafts of sun, your breath as bubbles, specks
+adrift; no bed is drawn in the deep, the dive goes to 25 m) and fish (D14: `Shoal`, `Fish`).
+Checked in stills from a script, not swum by hand. Checked by putting the sailor in each place
 from a script, **not by hand with the keys**. Not built: an anchor, tiredness, diving, a body.
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and
