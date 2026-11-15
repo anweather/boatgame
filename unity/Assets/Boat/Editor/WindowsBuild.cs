@@ -7,11 +7,15 @@ using UnityEngine;
 public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
+    /// <summary>The version a build carries (and its release is named by: tools/release.sh).</summary>
+    public const string Version = "0.0.1";
 
     [MenuItem("Boat/Build Windows")]
     public static void Build()
     {
         PlayerSettings.enableFrameTimingStats = true;
+        PlayerSettings.productName = "Boat";
+        PlayerSettings.bundleVersion = Version;
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         var options = new BuildPlayerOptions
         {
