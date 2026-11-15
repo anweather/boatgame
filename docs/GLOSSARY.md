@@ -173,6 +173,10 @@ new idea.
   ground, by its kind. Flying to it at dusk, a bird shows the way to land
   (D14).
 
+**School** and **pack**
+: Prey fish swim in a school that keeps to its home water; hunters swim in a
+  pack that lurks off a school and strikes through it at fixed times (D14).
+
 **Sheet**
 : The line that sets how far the sail can swing out. Haul it in to point
   higher; let it out until just before the sail luffs. **Trim** is setting it.

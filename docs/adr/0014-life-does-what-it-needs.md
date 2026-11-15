@@ -1,6 +1,6 @@
 # D14. Life does what it needs, and the seed fixes it (2026-11-14)
 
-**Status:** Proposed (birds built, a first pass; see "As built")
+**Status:** Proposed (birds and fish built, a first pass each; see "As built")
 
 - **Decision:** every living thing in the game acts from **needs**: food,
   rest, safety, young, and for some, other creatures (a flock to keep with,
@@ -80,6 +80,25 @@
     settling again). Its body goes for the nearest bird in the air; if it
     closes, that bird is gone for a minute and a half and the hawk sits on
     its roost to eat. Not yet judged by eye.
+  - **Fish (2026-11-15; `Shoal`, `Fish`, `Look/FishShape`, `Fish.shader`):** the
+    same two layers. The arithmetic (`Shoal`): round each island, schools of
+    reef fish in the lagoon and of baitfish off the reef's outer edge; in
+    the open sea a school of baitfish in about one square of 420 m in three.
+    Prey need each other, so a school keeps to its home water and wanders it
+    on a slow fixed round. Hunters need the prey: a pack of jacks to every
+    other school of baitfish, and a shark at two islands in five, lurk off
+    their prey and drive through it at their own fixed times (a jack pack
+    every 45 to 90 s). The bodies (`Fish`): each fish keeps toward its
+    school's middle, the school's way and clear of its neighbours, between
+    the surface and the bed, and bolts from a hunter or a swimmer within a
+    few metres, so a school opens round what drives through it and closes
+    behind. Tested (the same fish for a seed, every school in water over its
+    bed and in its home water, hunters with prey, no middle faster than its
+    fish swim). Seen from under water and, in the shallows, from above.
+  - Not yet for the fish: hunters catch nothing (a strike only scatters);
+    the birds don't fish where the schools are (a tern diving should mark
+    baitfish driven up by jacks: the sign a fisherman reads); nothing can be
+    caught or eaten; fish don't go deep by day or come inshore by night.
 - **Not yet:** boobies flying in lines; birds perching
   in the palms (they sit on the ground under them); calls; fish, turtles,
   whales, sharks; birds following fish that follow the weather; seasons

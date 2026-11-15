@@ -92,6 +92,10 @@ demo.
   a beach, swell arriving from a far storm, the sea itself as a field (D12).
 - **The sky's leftovers:** fog and low stratus (IDEAS lists fog as a
   danger), a better storm anvil, cloud lighting, planets and meteors (D15).
+- **Under the water** (built, a first pass: the water's colour and the
+  sun's shafts, bubbles, schools of fish and the packs that hunt them):
+  seaweed and rocks on the shallows near a shore (the user, 2026-11-15:
+  "eventually"), fish worth diving for, hunters that catch.
 - **Islands:** bushes, rocks and paths, palms that sway, fresh water, a
   beach you want to land on.
 - **Rigging:** ropes that are ropes, shading in the sail's folds, an anchor.
@@ -112,7 +116,8 @@ demo.
   seasons, fog banks, the rogue wave.
 - **The song:** verses that point the way, the special island, the myth
   islands (Cyclops, Sirens, Scylla and Charybdis). The whirlpool is shelved.
-- **More life:** fish, whales, weed lines as a sign.
+- **More life:** whales, weed lines as a sign, birds that fish where the
+  schools are.
 
 ## Questions only you can answer
 

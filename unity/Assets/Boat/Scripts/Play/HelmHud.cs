@@ -58,6 +58,7 @@ public class HelmHud : MonoBehaviour
             Water(boat.Bilge);
         // The birds in sight: a sign of land, and of which way it lies (D14).
         if (Birds.Instance != null) text += $"\nBirds: {Birds.Instance.Seen()}";
+        if (Fish.Instance != null) text += $"\nFish: {Fish.Instance.Seen()}";
         if (helm.aboard && helm.sailor != null)
         {
             var hands = helm.sailor;
