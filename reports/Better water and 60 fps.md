@@ -123,11 +123,16 @@ GPU under 13 ms (headroom for a slower card).
 Any water work in the list above has to be paid for out of what the clouds give back: the FFT
 cascades are about 1 to 2 ms on a fast card.
 
-## Open questions for the designer
+## Decided by the designer (2026-11-15)
 
-- Which machine should hold 60 fps: the one this is being built on, or something weaker?
-- Is a look closer to Sea of Thieves (stylised, strong colour through the waves) or closer to a
-  photograph wanted? The lighting step (4) goes one way or the other.
+- **The machine to hold 60 fps on is a tier down from the one this is built on.** That one is an
+  RTX 4080 Super with a Ryzen 7 7700X, on a 4K 60 Hz screen. A tier down is taken to mean an
+  **RTX 4070 class card** (or a Radeon RX 7800 XT). Proposed, not yet agreed: 60 fps at 1440p drawn
+  in full on that card, and 4K by drawing at about two thirds and scaling up. The 1.65 ms measured
+  by others for three FFT cascades was on exactly that class of card.
+- **Realistic water, not stylised:** "more realistic water to set it apart since we did the same
+  for the clouds". So step 4 (light in the water) is the physical kind: light absorbed and scattered
+  by depth and by what is in the water, not a painted glow.
 
 ## Sources
 
