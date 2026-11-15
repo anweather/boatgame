@@ -182,6 +182,9 @@ public class Bilge
     /// <summary>Water coming in through holes knocked in the hull (litres a second): Boat.Strike adds to it.</summary>
     public float holed;
 
+    /// <summary>The water in it as another machine has it (a copy of its boat).</summary>
+    public void Show(float water) => Water = Mathf.Clamp(water, 0f, Mathf.Max(Hold, 0f));
+
     public void Empty()
     {
         holed = 0f;

@@ -109,7 +109,7 @@ public class WindLines : MonoBehaviour
             foreach (var l in lines)
             {
                 if (l.alive) continue;
-                Start(l, eye, here, speed);
+                Launch(l, eye, here, speed);
                 living++;
                 break;
             }
@@ -193,7 +193,7 @@ public class WindLines : MonoBehaviour
         return gradient;
     }
 
-    void Start(Line l, Vector3 eye, Vector3 wind, float speed)
+    void Launch(Line l, Vector3 eye, Vector3 wind, float speed)
     {
         var along = speed > 0.01f ? new Vector3(wind.x, 0f, wind.z).normalized : Vector3.forward;
         var across = Vector3.Cross(Vector3.up, along);

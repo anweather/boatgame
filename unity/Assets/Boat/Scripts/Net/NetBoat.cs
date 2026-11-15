@@ -1,0 +1,81 @@
+using Unity.Netcode;
+using UnityEngine;
+
+// A boat, shared (D1): the host runs it (its hull in the water, its sail, its oars), and every other
+// machine has a copy that is only moved (a NetworkTransform, the host's) and shown: the sail's trim
+// and how much of it is set, the boom, the rudder, the oars, the water in it. What a crew member on
+// another machine does to it goes to the host: their steering, rowing and bailing with their own
+// sailor (NetSailor), and the sheet and the halyard from here while they have them in hand.
+[RequireComponent(typeof(Boat))]
+public class NetBoat : NetworkBehaviour
+{
+    readonly NetworkVariable<Vector4> rig = new();   // sheet, set, boom, rudder
+    readonly NetworkVariable<Vector4> hull = new();  // oars port and starboard, water in it, throttle
+    readonly NetworkVariable<bool> mastBroken = new();
+
+    Boat boat;
+    float sentSheet = float.NaN, sentSet = float.NaN;
+
+    public Boat Boat => boat != null ? boat : boat = GetComponent<Boat>();
+
+    public override void OnNetworkSpawn()
+    {
+        // Only the host's copy feels the water.
+        Boat.remote = !IsServer;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (boat != null) boat.remote = false;
+    }
+
+    void Update()
+    {
+        if (!IsSpawned || Boat.Sail == null) return;
+        var b = Boat;
+        if (IsServer)
+        {
+            var r = new Vector4(b.Sail.sheet, b.Sail.set, b.Sail.Boom, b.Rudder.angle);
+            if ((r - rig.Value).sqrMagnitude > 1e-4f) rig.Value = r;
+            var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
+            if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
+            if (mastBroken.Value != b.MastBroken) mastBroken.Value = b.MastBroken;
+            return;
+        }
+        // A copy: shown as the host has it. But the sheet and the halyard in this machine's own hands are
+        // this machine's to work: what they are set to goes to the host.
+        var mine = Sailor.Mine;
+        bool trimming = false;
+        if (mine != null && mine.boat == b)
+            foreach (var held in mine.Holding)
+                trimming |= held != null && (held.grip == Grip.Sheet || held.grip == Grip.Halyard);
+        if (trimming)
+        {
+            if (b.Sail.sheet != sentSheet || b.Sail.set != sentSet)
+            {
+                sentSheet = b.Sail.sheet;
+                sentSet = b.Sail.set;
+                TrimRpc(sentSheet, sentSet);
+            }
+        }
+        else
+        {
+            b.Sail.sheet = rig.Value.x;
+            b.Sail.set = rig.Value.y;
+        }
+        b.Sail.Show(rig.Value.z);
+        b.Rudder.angle = rig.Value.w;
+        b.Oars.port = hull.Value.x;
+        b.Oars.starboard = hull.Value.y;
+        b.Bilge.Show(hull.Value.z);
+        b.Motor.throttle = hull.Value.w;
+        if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
+    }
+
+    [Rpc(SendTo.Server)]
+    void TrimRpc(float sheet, float set)
+    {
+        Boat.Sail.sheet = Mathf.Clamp(sheet, Boat.Sail.minBoom, Boat.Sail.maxBoom);
+        Boat.Sail.set = Mathf.Clamp01(set);
+    }
+}

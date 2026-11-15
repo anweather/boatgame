@@ -74,7 +74,9 @@ public class Boat : MonoBehaviour
     public float NewsAt { get; private set; } = -100f;
 
     /// <summary>The sailors aboard.</summary>
-    public readonly List<Sailor> Crew = new();
+    public readonly List<ICrew> Crew = new();
+    [Tooltip("A copy of a boat another machine runs (Net/NetBoat): it is moved and shown, and feels no water here.")]
+    [System.NonSerialized] public bool remote;
 
     /// <summary>What hands can take hold of.</summary>
     public readonly List<Handle> Handles = new();
@@ -148,6 +150,7 @@ public class Boat : MonoBehaviour
         var sea = Sea.Instance;
         if (sea == null) return;
         float dt = Time.fixedDeltaTime;
+        if (remote) return;
         if (LashedTo == null)
         {
             Weigh();
@@ -484,6 +487,13 @@ public class Boat : MonoBehaviour
     }
 
     /// <summary>Where the mast stands in the bottom of the boat (world).</summary>
+    /// <summary>The mast as another machine has it (a copy's): broken, or stepped again.</summary>
+    public void ShowMast(bool broken)
+    {
+        if (broken && !MastBroken) BreakMast();
+        else if (!broken && MastBroken) StepMast();
+    }
+
     public Vector3 MastFoot => transform.TransformPoint(new Vector3(0f, design.awash ? 0f : -design.depth * 0.6f, design.mastForward));
 
     void LateUpdate()

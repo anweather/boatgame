@@ -8,7 +8,14 @@
     Relay with a join code, signed in anonymously (its `docs/MULTIPLAYER.md`).
     Physics objects are host-authoritative and players own their own bodies
     (its MULTIPLAYER §7). Boats follow that: **the host runs each boat**.
-  - **Voice:** Vivox, positional.
+  - **Voice:** Vivox, positional. (The 5e game decided this but has not
+    built it: there is nothing to copy yet.)
+  - **As ported (2026-11-15, `unity/Assets/Boat/Scripts/Net`):** its
+    `NetSession` (host and join by address or by a Relay join code,
+    anonymous sign-in, command-line flags for tests) and its rule that the
+    host runs the physics while each player runs their own body. New here,
+    because that game has nothing a player stands on that moves: a player's
+    place is sent as a place on its boat's deck, not in the world.
   - **Updates:** Velopack (`SelfUpdate.cs`, `UpdateCheck.cs`, `UpdateBuild.cs`,
     the build stamp), the release steps (`docs/RELEASING.md`) and the
     `release` and `ship-update` skills. Alphas on this repo's GitHub

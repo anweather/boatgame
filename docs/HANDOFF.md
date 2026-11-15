@@ -298,6 +298,21 @@ Checked in stills from a script, not swum by hand.
 **Then "a coral reef too; underwater near islands should feel alive":** `Reef` (coral on the reef
 and in heads on the lagoon's sand, sea grass in beds, weed and boulders on rocks, all from the
 island's seed) and two more fish that keep to the coral (damselfish, parrotfish).
+**Multiplayer (the user, 2026-11-15: "let's add in the multiplayer stuff now, two players... the
+5e game has proven multiplayer"):** ported from the 5e game (`Scripts/Net`, D1): Netcode for
+GameObjects 2.13, one player hosting. The host runs the boats; each player runs their own body and
+says where it is on its boat's deck (so a crew mate stands still on a pitching deck on every
+machine: the 5e game has nothing for this, it was the one new thing); the world's clock is the
+host's, and the sea, weather, islands, birds and fish come out of it and the seed on each machine.
+`tools/net.sh` proves it on one machine: the raft within 0.27 m between the two, both players seen
+by both, and the joiner's hand on the tiller turning the host's rudder. **Relay join codes are
+written but can't run: the project is not linked to Unity Cloud** (the user's to do: the Editor's
+Project Settings > Services, then Relay on the dashboard). Voice: the 5e game decided on Vivox but
+never built it; nothing to port. Not shared yet: lashing and broken masts' spars, grounding's
+holes, who holds which handle (two can take the same tiller), the motor canoe's throttle from a
+joiner's helm keys (the tiller in hand works), time and wind keys on a joiner's machine (the
+host's only), the joiner's own boat feeling slams. Far apart, each machine's sea is the one for its
+own view (D12), so a boat a joiner sails far from the host floats on the host's water.
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of

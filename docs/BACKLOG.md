@@ -68,7 +68,12 @@ In order. Each is small enough to build and judge in a day or two.
 7. **Losing is not the end.** A swamped or holed boat washes you up on the
    nearest shore; the wreck stays where it sank. Mending a holed hull with
    your hands.
-8. **Two players on one deck** (U1 step 4). Netcode, Relay and voice from
+8. **Two players on one deck** (U1 step 4). **Built, a first pass
+   (2026-11-15):** host or join from the debug panel, the host runs the
+   boats, a joiner can steer, row, trim and bail, each sees the other's
+   body. Proven with two copies on one machine (`tools/net.sh`). Still to
+   do: link the project to Unity Cloud so Relay join codes work for friends
+   elsewhere; play it with a second person; voice. Original note: Netcode, Relay and voice from
    the 5e game (D1). Walking on a moving deck online is the biggest
    technical risk in the whole game and has had no test. It is listed late
    only because items 2 to 5 give two players something to do; if co-op is

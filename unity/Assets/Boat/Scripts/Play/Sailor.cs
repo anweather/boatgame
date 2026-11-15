@@ -19,7 +19,7 @@ using UnityEngine.InputSystem;
 //
 // Keys: WASD walk (or work what you hold), mouse look, left / right mouse button left / right hand,
 // Space jump (over the side). Gamepad: left stick, right stick, left / right trigger, the south button.
-public class Sailor : MonoBehaviour
+public class Sailor : MonoBehaviour, ICrew
 {
     public Boat boat;
     public Camera view;
@@ -84,6 +84,22 @@ public class Sailor : MonoBehaviour
     public static Sailor Mine { get; private set; }
 
     float moving;        // how much it is moving on its own feet or arms (0 still, 1 at its pace)
+
+    /// <summary>Where it stands on its boat's deck, and the way it faces and looks (the yaw from the boat's
+    /// heading aboard, from north off it), for telling the other players (Net/NetSailor).</summary>
+    public Vector3 Feet => feet;
+    public float Yaw => yaw;
+    public float Pitch => pitch;
+
+    Grip? testGrip;
+    Vector2 testMove;
+
+    /// <summary>For a test: take hold of a thing on the boat with the left hand and push the move keys one way.</summary>
+    public void TestTake(Grip grip, Vector2 move)
+    {
+        testGrip = grip;
+        testMove = move;
+    }
 
     /// <summary>On a boat (else on its own feet: ashore, wading or swimming).</summary>
     public bool Aboard => boat != null;
@@ -223,6 +239,17 @@ public class Sailor : MonoBehaviour
             look += pad.rightStick.ReadValue() * padLook * Time.deltaTime * new Vector2(1f, 1f);
             hand[0] |= pad.leftTrigger.ReadValue() > 0.4f;
             hand[1] |= pad.rightTrigger.ReadValue() > 0.4f;
+        }
+        // (A test's hand: it takes hold of one thing and pushes the move keys one way.)
+        if (testGrip.HasValue)
+        {
+            move = testMove;
+            hand[0] = true;
+            if (Holding[0] == null && boat != null)
+            {
+                var want = boat.Handles.Find(h => h.grip == testGrip.Value && h.HeldBy == null);
+                if (want != null) Grab(0, want);
+            }
         }
         move = Vector2.ClampMagnitude(move, 1f);
         yaw += look.x;

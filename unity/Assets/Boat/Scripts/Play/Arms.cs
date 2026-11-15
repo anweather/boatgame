@@ -11,6 +11,8 @@ public class Arms : MonoBehaviour
     public const float UpperArm = 0.3f, Forearm = 0.29f, Thigh = 0.44f, Shin = 0.44f;
 
     public Material sleeve, skin;
+    [Tooltip("With a head to see (another player's body), not only its shadow (your own).")]
+    public bool wholeHead;
 
     readonly Transform[] upper = new Transform[2], lower = new Transform[2], hands = new Transform[2];
     readonly Transform[] thigh = new Transform[2], shin = new Transform[2], feet = new Transform[2];
@@ -36,7 +38,9 @@ public class Arms : MonoBehaviour
         trunk = Limb("Trunk", PrimitiveType.Capsule, sleeve, 0.24f, true);
         // (The head is only its shadow: the eyes are inside it.)
         head = Limb("Head", PrimitiveType.Sphere, skin, 0.22f, true);
-        head.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+        if (!wholeHead) head.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+        // (Another player's arms cast shadows too.)
+        if (wholeHead) foreach (var r in GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
     }
 
     Transform Limb(string name, PrimitiveType type, Material m, float width, bool shadow)
@@ -81,7 +85,7 @@ public class Arms : MonoBehaviour
         // (The chest is behind the eyes, as it is: looking down you see past it to your legs.)
         var neck = eyes + body * new Vector3(0f, -0.22f, -0.17f);
         Bone(trunk, neck, hips);
-        head.position = eyes + body * new Vector3(0f, 0.02f, -0.05f);
+        head.position = eyes + body * new Vector3(0f, -0.04f, -0.09f);
         var across = body * Vector3.right;
         for (int i = 0; i < 2; i++)
         {

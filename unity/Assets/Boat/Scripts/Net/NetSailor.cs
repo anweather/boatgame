@@ -1,0 +1,202 @@
+using Unity.Netcode;
+using UnityEngine;
+
+// A player, shared (D1, D7): each machine runs its own player's sailor (Sailor) and tells the others
+// where it is and what it is doing; on every other machine it is a body to see (Arms) and, on the
+// host, one of a boat's crew (ICrew: its hand on the tiller, its oars, its bucket), so the host's boat
+// answers to it.
+//
+// Where a sailor is goes by the boat it is on: its place on the deck, not in the world. The boat
+// moves under everyone the same (NetBoat), so a crew mate on a pitching deck stands still on it on
+// every machine, with nothing to jitter. Off a boat (ashore, swimming) it is a place in the world.
+public class NetSailor : NetworkBehaviour, ICrew
+{
+    const NetworkVariableWritePermission Mine = NetworkVariableWritePermission.Owner;
+    readonly NetworkVariable<NetworkBehaviourReference> aboard = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector3> place = new(default, NetworkVariableReadPermission.Everyone, Mine);   // on the boat's deck, or in the world
+    readonly NetworkVariable<Vector4> look = new(default, NetworkVariableReadPermission.Everyone, Mine);    // yaw (from the boat's heading), pitch, how far under water, 1 swimming
+    readonly NetworkVariable<Vector4> work = new(default, NetworkVariableReadPermission.Everyone, Mine);    // steer, throttle, oar port, oar starboard
+    readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);             // what each hand holds (the boat's handle, +1), the tiller, bailing
+
+    Arms body;
+    Boat crewOf;
+    Vector3 shown;
+    float shownYaw;
+    NetworkBehaviourReference shownOn;
+    bool placed;
+
+    // The boat's crew, on the host: what this player's hands ask of it.
+    public bool HasTiller => (hands.Value & 0x10000) != 0;
+    public float Steer => work.Value.x;
+    public float Throttle => work.Value.y;
+    public float OarPort => work.Value.z;
+    public float OarStarboard => work.Value.w;
+    public bool Bailing => (hands.Value & 0x20000) != 0;
+
+    Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
+
+    /// <summary>Where this player's eyes are (world), and what it is on, for a test's report.</summary>
+    public Vector3 Eyes { get; private set; }
+    public string BoatName => On != null ? On.design.name : look.Value.w > 0.5f ? "(swimming)" : "(ashore)";
+
+    public override void OnNetworkSpawn()
+    {
+        if (IsOwner)
+        {
+            // One who joins comes aboard the host's boat a step along the deck from the tiller (each
+            // after the first a step further), not on top of whoever is there.
+            var me = Sailor.Mine;
+            if (!IsServer && me != null && me.boat != null)
+                me.Board(me.boat, me.boat.transform.TransformPoint(me.Feet + new Vector3(0.55f * (OwnerClientId % 2 == 0 ? -1f : 1f), 0f, 1.1f + 0.5f * (OwnerClientId / 2))));
+            return;
+        }
+        // Someone else: a body to see.
+        var go = new GameObject("Crew mate " + OwnerClientId);
+        go.SetActive(false);
+        body = go.AddComponent<Arms>();
+        var mine = Sailor.Mine != null ? Sailor.Mine : FindFirstObjectByType<Sailor>();
+        if (mine != null)
+        {
+            body.skin = mine.handMaterial;
+            body.sleeve = mine.sleeveMaterial;
+        }
+        body.wholeHead = true;
+        go.SetActive(true);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (crewOf != null) crewOf.Crew.Remove(this);
+        crewOf = null;
+        if (body != null) Destroy(body.gameObject);
+    }
+
+    void Update()
+    {
+        if (!IsSpawned) return;
+        if (IsOwner)
+        {
+            Tell();
+            return;
+        }
+        // On the host: one of the crew of the boat it is on.
+        if (IsServer)
+        {
+            var on = On;
+            if (on != crewOf)
+            {
+                if (crewOf != null) crewOf.Crew.Remove(this);
+                crewOf = on;
+                if (crewOf != null) crewOf.Crew.Add(this);
+            }
+        }
+    }
+
+    // This machine's own player: what the others need to know of it.
+    void Tell()
+    {
+        var s = Sailor.Mine;
+        if (s == null || !s.isActiveAndEnabled) return;
+        var boat = s.boat;
+        NetworkBehaviourReference on = boat != null && boat.TryGetComponent(out NetBoat net) && net.IsSpawned ? net : default;
+        if (!on.Equals(aboard.Value)) aboard.Value = on;
+        var at = boat != null ? s.Feet : s.transform.position;
+        if ((at - place.Value).sqrMagnitude > 1e-6f) place.Value = at;
+        var l = new Vector4(s.Yaw, s.Pitch, s.Under, s.Swimming ? 1f : 0f);
+        if ((l - look.Value).sqrMagnitude > 1e-4f) look.Value = l;
+        var w = new Vector4(s.Steer, s.Throttle, s.OarPort, s.OarStarboard);
+        if ((w - work.Value).sqrMagnitude > 1e-6f) work.Value = w;
+        int h = 0;
+        for (int i = 0; i < 2; i++)
+        {
+            int index = boat != null && s.Holding[i] != null ? boat.Handles.IndexOf(s.Holding[i]) : -1;
+            h |= (index + 1 & 0xFF) << (i * 8);
+        }
+        if (s.HasTiller) h |= 0x10000;
+        if (s.Bailing) h |= 0x20000;
+        if (h != hands.Value) hands.Value = h;
+        var cam = Camera.main;
+        if (cam != null) Eyes = cam.transform.position;
+    }
+
+    // Someone else's player: its body, where it says it is.
+    void LateUpdate()
+    {
+        if (!IsSpawned || IsOwner || body == null) return;
+        var on = On;
+        float dt = Time.deltaTime;
+        // Smoothed between what is heard of it (in the boat's own space aboard, so the boat's motion needs none).
+        if (!placed || !shownOn.Equals(aboard.Value))
+        {
+            shown = place.Value;
+            shownYaw = look.Value.x;
+            shownOn = aboard.Value;
+            placed = true;
+        }
+        float k = 1f - Mathf.Exp(-dt / 0.07f);
+        shown = Vector3.Lerp(shown, place.Value, k);
+        shownYaw = Mathf.LerpAngle(shownYaw, look.Value.x, k);
+
+        bool swims = look.Value.w > 0.5f && on == null;
+        float under = look.Value.z, pitch = look.Value.y;
+        Vector3 feet = on != null ? on.transform.TransformPoint(shown) : shown;
+        float yaw = shownYaw;
+        if (on != null)
+        {
+            var fwd = Vector3.ProjectOnPlane(on.transform.forward, Vector3.up);
+            yaw += fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
+        }
+        var turned = Quaternion.Euler(0f, yaw, 0f);
+        var facing = Quaternion.Euler(pitch, yaw, 0f);
+        var eyes = feet + Vector3.up * (on != null ? 1.0f : 1.6f);
+        Eyes = eyes;
+
+        var hand = new Vector3[2];
+        Vector3 hips, knees;
+        var foot = new Vector3[2];
+        if (swims)
+        {
+            // A breaststroke, on its own beat.
+            bool dived = under > 0.05f;
+            var lie = dived ? Quaternion.Euler(Mathf.Clamp(pitch, -60f, 75f), yaw, 0f) : turned;
+            float beat = Mathf.Repeat(Time.time * 0.55f + OwnerClientId * 0.37f, 1f);
+            Vector3 reach = new(0.07f, -0.24f, 0.62f), wide = new(0.4f, -0.44f, 0.24f), tucked = new(0.12f, -0.46f, 0.24f), across;
+            if (beat < 0.35f) across = Vector3.Lerp(reach, wide, Mathf.SmoothStep(0f, 1f, beat / 0.35f));
+            else if (beat < 0.6f) across = Vector3.Lerp(wide, tucked, Mathf.SmoothStep(0f, 1f, (beat - 0.35f) / 0.25f));
+            else across = Vector3.Lerp(tucked, reach, Mathf.SmoothStep(0f, 1f, (beat - 0.6f) / 0.4f));
+            for (int i = 0; i < 2; i++) hand[i] = eyes + lie * new Vector3(i == 0 ? -across.x : across.x, across.y, across.z);
+            float drawn = beat < 0.35f ? 0f : beat < 0.6f ? Mathf.SmoothStep(0f, 1f, (beat - 0.35f) / 0.25f) : 1f - Mathf.SmoothStep(0f, 1f, (beat - 0.6f) / 0.25f);
+            hips = eyes + lie * (dived ? new Vector3(0f, -0.28f, -0.62f) : new Vector3(0f, -0.62f, -0.38f));
+            var back = dived ? new Vector3(0f, -0.05f, -1f) : new Vector3(0f, -0.72f, -0.7f).normalized;
+            for (int i = 0; i < 2; i++) foot[i] = hips + lie * (back * Mathf.Lerp(0.86f, 0.45f, drawn) + new Vector3((i == 0 ? -1f : 1f) * Mathf.Lerp(0.1f, 0.34f, drawn), 0f, 0f));
+            knees = lie * new Vector3(0f, dived ? -1f : -0.3f, dived ? 0.2f : 1f);
+            turned = lie;
+        }
+        else
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                int index = (hands.Value >> (i * 8) & 0xFF) - 1;
+                var held = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
+                hand[i] = held != null && !held.carried ? held.transform.position : eyes + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
+            }
+            if (on != null)
+            {
+                // Kneeling on the deck.
+                hips = feet + turned * new Vector3(0f, 0.3f, -0.2f);
+                foot[0] = feet + turned * new Vector3(-0.13f, 0.06f, -0.42f);
+                foot[1] = feet + turned * new Vector3(0.13f, 0.06f, -0.42f);
+                knees = turned * new Vector3(0f, -0.25f, 1f);
+            }
+            else
+            {
+                hips = eyes + turned * new Vector3(0f, -0.72f, -0.16f);
+                foot[0] = feet + turned * new Vector3(-0.11f, 0.04f, -0.06f);
+                foot[1] = feet + turned * new Vector3(0.11f, 0.04f, -0.06f);
+                knees = turned * Vector3.forward;
+            }
+        }
+        body.Pose(eyes, turned, hand[0], hand[1], facing);
+        body.Stand(eyes, turned, hips, foot[0], foot[1], knees);
+    }
+}

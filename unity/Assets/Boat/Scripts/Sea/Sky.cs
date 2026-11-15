@@ -46,6 +46,9 @@ public class Sky : MonoBehaviour
     public float moonRadius = 1.1f;
     float hourShift;
 
+    /// <summary>How far the day has been moved on or back by hand (hours): the host's, for everyone (Net/NetWorld).</summary>
+    public float HourShift { get => hourShift; set => hourShift = value; }
+
     /// <summary>Days of the shared clock since the midnight before it started (the hour is its fraction).</summary>
     public double Days => SeaClock.World / Colony.Day + (startHour + hourShift) / 24.0;
 

@@ -124,6 +124,28 @@ public static class SailingTestBuilder
             lash.beams = 2;
         }
 
+        // Playing together (D1, Scripts/Net): the network's manager and how players meet; the world's clock;
+        // each boat the host's to run; and the player every machine has one of.
+        var netGo = new GameObject("Network");
+        var manager = netGo.AddComponent<Unity.Netcode.NetworkManager>();
+        var transport = netGo.AddComponent<Unity.Netcode.Transports.UTP.UnityTransport>();
+        transport.MaxPacketQueueSize = 512;
+        var player = NetPlayerPrefab();
+        manager.NetworkConfig = new Unity.Netcode.NetworkConfig { NetworkTransport = transport, PlayerPrefab = player, ConnectionApproval = true };
+        manager.NetworkConfig.Prefabs.Add(new Unity.Netcode.NetworkPrefab { Prefab = player });
+        netGo.AddComponent<NetSession>();
+        var world = new GameObject("Net world");
+        world.AddComponent<Unity.Netcode.NetworkObject>();
+        world.AddComponent<NetWorld>();
+        foreach (var b in boats)
+        {
+            b.gameObject.AddComponent<Unity.Netcode.NetworkObject>();
+            var moved = b.gameObject.AddComponent<Unity.Netcode.Components.NetworkTransform>();
+            moved.SyncScaleX = moved.SyncScaleY = moved.SyncScaleZ = false;
+            b.gameObject.AddComponent<Unity.Netcode.Components.NetworkRigidbody>();
+            b.gameObject.AddComponent<NetBoat>();
+        }
+
         var helmGo = new GameObject("Helm");
         var helm = helmGo.AddComponent<Helm>();
         helm.boats = boats;
@@ -156,6 +178,22 @@ public static class SailingTestBuilder
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
         Debug.Log($"Built {ScenePath}");
+    }
+
+    // The player every machine has one of (Net/NetSailor): made here, kept in git (its id must be the
+    // same on every machine).
+    static GameObject NetPlayerPrefab()
+    {
+        const string path = Folder + "/Prefabs/NetSailor.prefab";
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (existing != null && existing.GetComponent<NetSailor>() != null) return existing;
+        if (!AssetDatabase.IsValidFolder(Folder + "/Prefabs")) AssetDatabase.CreateFolder(Folder, "Prefabs");
+        var go = new GameObject("NetSailor");
+        go.AddComponent<Unity.Netcode.NetworkObject>();
+        go.AddComponent<NetSailor>();
+        var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+        Object.DestroyImmediate(go);
+        return prefab;
     }
 
     static Boat MakeBoat(BoatDesign design, Vector3 at, Material hull, Material sail, Material trim, Material water, Material mask)

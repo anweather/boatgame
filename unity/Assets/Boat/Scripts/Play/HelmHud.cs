@@ -77,9 +77,37 @@ public class HelmHud : MonoBehaviour
                 + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
                   "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>H</b> hides the keys</color>";
+        var net = NetSession.Instance;
+        if (net != null) text += "\n<b>Together:</b> " + net.Status;
         const float wide = 470f;
         float tall = style.CalcHeight(new GUIContent(text), wide - 16f) + 12f;
         Box(new Rect(8, 8, wide, tall), text);
+        if (net != null) Together(net, new Rect(8, 8 + tall + 4, wide, 26));
+    }
+
+    string joinWhere = "127.0.0.1";
+
+    // Hosting and joining: buttons under the panel (Esc frees the mouse to press them). An address joins
+    // a host on this machine or network; a join code (letters and digits, no dots) joins through Relay.
+    void Together(NetSession net, Rect r)
+    {
+        GUI.color = new Color(0f, 0f, 0f, 0.45f);
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        float x = r.x + 6, y = r.y + 3, h = 20;
+        if (net.Together)
+        {
+            if (GUI.Button(new Rect(x, y, 70, h), "Leave")) net.Leave();
+            return;
+        }
+        if (GUI.Button(new Rect(x, y, 80, h), "Host here")) net.Host();
+        if (GUI.Button(new Rect(x + 84, y, 90, h), "Host online")) _ = net.HostOnline();
+        joinWhere = GUI.TextField(new Rect(x + 180, y, 150, h), joinWhere, 40);
+        if (GUI.Button(new Rect(x + 334, y, 60, h), "Join"))
+        {
+            if (joinWhere.Contains(".") || joinWhere.Contains(":") || joinWhere.Trim().ToLowerInvariant() == "localhost") net.Join(joinWhere);
+            else _ = net.JoinOnline(joinWhere);
+        }
     }
 
     // Aboard: a dot where you look, brighter when a hand can take hold there. No words.

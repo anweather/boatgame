@@ -1,0 +1,66 @@
+using Unity.Netcode;
+using UnityEngine;
+
+// The world's time and the test's own weather, shared (D3): everything else about the world (the
+// waves, the weather, the islands, the birds and fish) comes out of the seed and the clock the same
+// on every machine, so only the clock is sent. The host's clock is the clock: how far it is from the
+// network's own time, how far the world's time has been hurried ahead of it (F5), and how far the day
+// has been moved (9, 0). And the wind when it has been taken over by hand ([ ] , .), which is the
+// host's to set.
+public class NetWorld : NetworkBehaviour
+{
+    readonly NetworkVariable<double> clockAhead = new();   // the sea's clock less the network's time
+    readonly NetworkVariable<double> worldAhead = new();   // SeaClock.Ahead
+    readonly NetworkVariable<float> hourShift = new();
+    readonly NetworkVariable<bool> byHand = new();
+    readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
+
+    public override void OnNetworkSpawn()
+    {
+        if (!IsServer) SeaClock.Source = () => NetworkManager.ServerTime.Time + clockAhead.Value;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (!IsServer) SeaClock.Source = null;
+    }
+
+    void Update()
+    {
+        if (!IsSpawned) return;
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        if (IsServer)
+        {
+            double ahead = SeaClock.Now - NetworkManager.ServerTime.Time;
+            if (System.Math.Abs(ahead - clockAhead.Value) > 0.02) clockAhead.Value = ahead;
+            if (System.Math.Abs(SeaClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = SeaClock.Ahead;
+            if (sky != null)
+            {
+                if (hourShift.Value != sky.HourShift) hourShift.Value = sky.HourShift;
+                if (byHand.Value == sky.driveSea) byHand.Value = !sky.driveSea;
+            }
+            if (sea != null && byHand.Value)
+            {
+                var w = new Vector3(sea.weather.windStrength, sea.weather.windToward.x, sea.weather.windToward.y);
+                if ((w - wind.Value).sqrMagnitude > 1e-6f) wind.Value = w;
+            }
+            return;
+        }
+        // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
+        SeaClock.Speed = 1f;
+        SeaClock.Ahead = worldAhead.Value;
+        if (sky != null)
+        {
+            sky.HourShift = hourShift.Value;
+            sky.driveSea = !byHand.Value;
+        }
+        if (sea != null && byHand.Value)
+        {
+            var w = sea.weather;
+            w.windStrength = wind.Value.x;
+            w.windToward = new Vector2(wind.Value.y, wind.Value.z);
+            sea.weather = w;
+        }
+    }
+}

@@ -33,6 +33,9 @@ public class Sail
 
     float side; // which side the sail is on: 1 starboard, -1 port, 0 not yet set
 
+    /// <summary>The boom where another machine has it (a copy of its boat).</summary>
+    public void Show(float boom) => Boom = boom;
+
     public bool Luffing => set > 0.01f && AngleOfAttack < 4f;
 
     public Sail(BoatDesign d)
