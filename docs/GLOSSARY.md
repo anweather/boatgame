@@ -33,6 +33,11 @@ new idea.
   the seed and the shared clock; each cloud appears where the weather puts
   it and is a sign of what comes next (D11).
 
+**Crossing sea**
+: Two seas running across each other: an old sea still running after the
+  wind has turned, or two swells from different storms. Lumpy and
+  pyramid-shaped. The sign of a rogue wave (D12).
+
 **Crossing**
 : A voyage from one island to another, usually several in-game days.
 
@@ -154,6 +159,15 @@ new idea.
 : The sea's level rising and falling on a fixed schedule. A gap in a reef
   may be passable only near high water; **slack water** is the still time
   between.
+
+**Wave bank**
+: The sea's fixed set of waves for a seed. The weather changes how high
+  each one is, never which there are, so the sea grows and turns without a
+  jump; it remembers the wind's last minutes (D12).
+
+**Wave group**
+: A few big waves travelling together: a set. A rogue wave is one placed
+  where seas cross (D12; not built).
 
 **Weather cell**
 : A patch of weather tens of kilometres across that drifts with the wind,

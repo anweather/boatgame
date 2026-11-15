@@ -44,7 +44,9 @@ public class Sky : MonoBehaviour
     Texture2D region, region2;
     const int RegionTexels = 128;
     readonly WeatherCells.Systems systems = new();
-    Vector2 windHere;
+    Vector2 windHere, placeHere;
+    readonly WeatherCells.Systems pastSystems = new();
+    System.Func<double, SeaWeather> pastWeather;
     // The bake under way: the next row to do (-1 none), its corner and the clouds' drift.
     int bakeRow = -1;
     float bakeX0, bakeZ0;
@@ -192,6 +194,9 @@ public class Sky : MonoBehaviour
 
         var cam = Camera.main;
         var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
+        placeHere = at;
+        // The sea remembers the wind through the weather, while the weather drives it.
+        if (sea != null) sea.past = driveSea && Application.isPlaying ? pastWeather ??= Past : null;
         if (bakeRow < 0 && Time.realtimeSinceStartup >= nextRegion)
         {
             // The regional weather round the camera, a kilometre a texel: it changes over minutes.
@@ -299,8 +304,8 @@ public class Sky : MonoBehaviour
     static Vector3 Scale(Vector3 a, Vector3 b) => new(a.x * b.x, a.y * b.y, a.z * b.z);
     static float Luminance(Vector3 c) => 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
 
-    // The weather where the player is, felt: the wind and the sea (in half steps of strength, so the
-    // waves change now and then, not every frame), the sun dimmed under cloud, the haze thick in rain.
+    // The weather where the player is, felt: the wind and the sea, the sun dimmed under cloud, the haze
+    // thick in rain.
     void Feel(Sea sea)
     {
         var h = Here;
@@ -318,29 +323,26 @@ public class Sky : MonoBehaviour
             DynamicGI.UpdateEnvironment(); // the ambient light, from the sky as it is now
         }
         if (!driveSea || sea == null) return;
-        // The strength from the pressure systems' wind, and a gale under a storm.
-        float want = Mathf.Clamp(WeatherCells.Strength(windHere.magnitude) + 2.6f * h.storm, 0.5f, 4f);
-        var w = sea.weather;
-        bool changed = false;
-        if (Mathf.Abs(want - w.windStrength) >= 0.5f)
-        {
-            w.windStrength = Mathf.Round(want * 2f) / 2f;
-            changed = true;
-        }
-        // The direction in sixteenths of a turn (each change rebuilds the waves), once it's a whole
-        // sixteenth off.
-        if (windHere.sqrMagnitude > 0.01f)
-        {
-            float wantAngle = Mathf.Atan2(windHere.y, windHere.x) * Mathf.Rad2Deg;
-            float have = Mathf.Atan2(w.windToward.y, w.windToward.x) * Mathf.Rad2Deg;
-            if (Mathf.Abs(Mathf.DeltaAngle(have, wantAngle)) >= 22.5f * 0.75f)
-            {
-                float snapped = Mathf.Round(wantAngle / 22.5f) * 22.5f * Mathf.Deg2Rad;
-                w.windToward = new Vector2(Mathf.Cos(snapped), Mathf.Sin(snapped));
-                changed = true;
-            }
-        }
-        if (changed) sea.weather = w;
+        // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
+        sea.weather = Felt(sea.weather, windHere, h.storm);
+    }
+
+    // The sea's weather for a wind: the strength from the pressure systems' wind, and a gale under a storm.
+    static SeaWeather Felt(SeaWeather w, Vector2 wind, float storm)
+    {
+        w.windStrength = Mathf.Clamp(WeatherCells.Strength(wind.magnitude) + 2.6f * storm, 0.5f, 4f);
+        if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
+        return w;
+    }
+
+    // The weather where the camera is, at another time on the shared clock: what the sea remembers (Sea.past).
+    SeaWeather Past(double time)
+    {
+        var sea = Sea.Instance;
+        var drifted = WeatherCells.Steering(seed) * 8f * drift;
+        WeatherCells.Now(seed, time, placeHere, pastSystems);
+        var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * time), (float)(drifted.y * time)), pastSystems);
+        return Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h.storm);
     }
 
     // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.

@@ -1,0 +1,76 @@
+# D12. The sea is a wave bank that remembers the wind (2026-11-14)
+
+**Status:** Proposed (step 1 built; see "As built")
+
+- **Decision:** the open sea (D3) is a fixed **wave bank**: for a seed, the
+  same waves for ever, each with its own way, length and phase. The weather
+  never changes which waves there are, only how high each one is. The sea
+  **remembers the wind**: each wave's height is a mix of what the wind of the
+  last minutes would raise, short waves following the wind in seconds and
+  long ones in minutes. It is still a pure function of the seed, the shared
+  clock and the place (D2, D3), because the wind's past is (D11).
+- **Why:**
+  - The sea jumped. The old sea rebuilt all eight waves at each half step of
+    wind strength and each sixteenth of a turn, so the whole surface popped
+    under the boat. With a bank only heights change, and they change
+    smoothly.
+  - Sudden weather needs it. A gust front or a cold front's turn of the wind
+    (D11) can now hit in seconds: the chop comes up at once, the big waves
+    follow, and the old sea lingers after the wind has gone round. That
+    lingering sea crossing the new one is a **crossing sea**, the sign of a
+    rogue wave (docs/IDEAS.md).
+  - Patterns. Eight waves within 40 degrees of the wind repeat to the eye.
+    The bank's waves are nudged off any even grid of lengths and ways, and
+    48 are drawn.
+  - Precision. Waves are measured from a place near the view, with each
+    wave's phase there worked out in double precision, so the sea is as
+    sharp 100 km out as at the world's middle.
+- **The water that floats a boat is a little smoother than the water drawn:**
+  the shader draws the 48 highest waves, the CPU floats boats on the 16
+  highest (about 95% of the sea's height). The waves left out are short and
+  low: they wet a hull's side but don't move it.
+- **Build order** (each step leaves the sailing test better):
+  1. The wave bank, the sea's memory of the wind, and the origin near the
+     view. *Built.*
+  2. The surface: detail from tiling textures at unrelated scales (not
+     lattice noise, which breaks far from the world's middle), the sun's
+     glitter path and roughness from the wind far off, whitecaps by wind
+     strength, cloud shadows on the sea.
+  3. Swell from the lows (D11's sign), crossing seas, and the rogue wave as
+     a **wave group** placed by the seed and the clock where seas cross.
+  4. The gust front and gusts seen on the water (D11 step 3).
+  5. Wakes, splashes and rings: a ripple simulation and a foam trail round
+     the view. For looks only, on each machine: they never move a boat, so
+     D3 holds.
+- **As built (step 1, `SeaWaves`, `Sea`, 2026-11-14):** the numbers are
+  first guesses.
+  - **The bank:** 11 bands of wavelength (each 1.55 times the last, from
+    1.6 m to about 130 m) by 16 ways round the compass: 176 waves, each
+    nudged in length and way by the seed.
+  - **The wind sea:** for a wind, energy goes to the waves near the peak
+    length for its strength and within about 40 degrees of it (shorter
+    waves spread wider), adding up to the same heights as before (0.08 m
+    calm to 3.6 m in a gale).
+  - **The memory:** the wind is asked about at 0, 15, 30, 60, 100, 150, 220,
+    300, 400 and 520 seconds ago. A band remembers for three seconds per
+    metre of its wavelength, between 20 seconds and 5 minutes. Worked out
+    once a second on the shared clock and blended between.
+  - **The swell:** three waves of its own (a main one and two near it in
+    length and way, so it comes in sets). Still a fixed number on `Sea`.
+  - **Crests:** every wave has the same sharpness, set so the highest crests
+    fold a little and almost none loop over (tested).
+  - **By hand:** with the wind keys or the probe, the sea eases to the new
+    wind's sea over a few seconds.
+  - **Cost:** the weather's past costs 0.02 ms a call, ten calls a second. A
+    hull corner's sample costs about 2 microseconds (16 waves, where the old
+    sea had 8): about 4 ms a physics step for the test's three boats.
+  - `tools/sea.cs` is the cheap check: the waves as they are, the costs, and
+    the biggest jolt in the water under a point over ten minutes of weather.
+- **Not yet:** the sea is the same sea out to the horizon (the wind where
+  the view is). A storm five kilometres off should have rougher water under
+  it: that needs the sea's state as a field over the map. And in multiplayer
+  two crews a long way apart would each get the sea for their own place;
+  boats near each other agree.
+- **Reopen if:** the buoyancy's cost matters (move it to a job, or float
+  boats on fewer waves); boats visibly float off the drawn water in a short
+  steep sea; the sea's memory makes a calm after a storm too slow to come.

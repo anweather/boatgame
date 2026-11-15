@@ -88,7 +88,7 @@ Shader "Boat/Sea"
                 float spacing = SeaSpacing(input.positionOS.xz);
                 float3 offset, n;
                 float jacobian;
-                SeaDisplace(p.xz, spacing, offset, n, jacobian);
+                SeaDisplace(input.positionOS.xz, spacing, offset, n, jacobian);
                 p.y = _SeaLevel;
                 p += offset;
                 o.positionWS = p;

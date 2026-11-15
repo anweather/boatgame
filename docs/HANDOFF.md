@@ -1,6 +1,6 @@
 # Handoff
 
-Where the work stands, for the next session. Updated 2026-11-14 (third session: the weather systems).
+Where the work stands, for the next session. Updated 2026-11-14 (fourth session: the sea's wave bank, D12 step 1).
 
 ## Read first
 
@@ -14,7 +14,10 @@ Where the work stands, for the next session. Updated 2026-11-14 (third session: 
    pressure systems and fronts, the build order: the plan from here),
    `docs/adr/0010-weather-is-regional-cells.md` (the weather cells, and phases 1 and 2), and
    `docs/adr/0009-boats-are-made-of-parts.md`.
-4. The cloud code: `unity/Assets/Boat/Shaders/SkyCommon.hlsl` (`Density`, `Clouds`), `Sky.shader`,
+4. `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md` (the sea: what is built and
+   the build order for the surface, rogue waves, gusts and wakes) and the sea code:
+   `Scripts/Sea/SeaWaves.cs`, `Sea.cs`, `Shaders/Sea.shader`, `SeaWaves.hlsl`.
+5. The cloud code: `unity/Assets/Boat/Shaders/SkyCommon.hlsl` (`Density`, `Clouds`), `Sky.shader`,
    `CloudPass.shader`, `Scripts/Sea/Sky.cs`, `Scripts/Sea/WeatherCells.cs`, `Scripts/Sea/CloudFeature.cs`.
 
 ## The project
@@ -29,6 +32,18 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 - Boats from parts (D9: lashing, beams, masts break and mend, outrigger canoe), the carved canoe,
   arms in view. Probes: `tools/polar.sh --pair 2 | --outrigger`.
+- **D12 step 1, the wave bank (built, `SeaWaves`, `Sea`; numbers in D12's "As built"):** the sea is
+  176 fixed waves whose heights follow the wind's last minutes (asked of `Sky.Past`, ten times a
+  second), so nothing jumps when the wind changes; 48 are drawn, boats float on the 16 highest; waves
+  are measured from the sea mesh's place, so the sea is precise far from the world's middle. `Sky`
+  now gives the sea the exact wind (no half steps). Proven by: 6 sea tests (a small change of wind is
+  a small change of sea; the sea is as high as the wind makes it; the same from any origin; crests
+  sharpen but almost never loop over), `tools/sea.cs` (ten minutes of weather, the sea rising from 1.0
+  to 1.3 m, biggest jolt 2 cm), `tools/polar.sh Canoe Longship --wind 3` (both sail, ship no water;
+  not compared with the old sea's numbers), and screenshots of a gale (a lumpy, irregular sea).
+  - Not done: foam is rare even in a gale (whitecaps by wind strength are D12 step 2); the ripple
+    and foam noise in `Sea.shader` is still lattice noise that should break tens of km from the
+    world's middle (predicted from the code, not seen); the swell is still a fixed number on `Sea`.
 - **D11 step 2, the weather systems (built, `WeatherCells`; numbers in D11's "As built"):** lows
   and highs on a staggered grid drifting the steering way (seed 1: toward 293 degrees, WNW) at
   20 m/s; each low drags a warm and a cold front (rays at 55 and 125 degrees right of the steering
@@ -132,6 +147,22 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 ## Next steps, in order
 
+The user's order (2026-11-14): the wave bank first (done), then wakes, then the rest of D12.
+
+1. **Wakes, splashes and rings (D12 step 5):** a ripple simulation in a texture following the view
+   (about 64 m across) that hulls, oar blades and things falling in push into, added to the sea's
+   height and normal near the view; a wider foam trail texture (about 500 m) that boats stamp into,
+   fading over a minute; spray where `Hull` sees the bow hit water fast. For looks only: it never
+   moves a boat (D3).
+2. **The sea's surface (D12 step 2):** tiling normal maps at unrelated scales in place of the
+   lattice noise, the sun's glitter path and roughness from the wind far off, whitecaps by wind
+   strength, cloud shadows on the sea.
+3. **Swell from the lows, crossing seas and the rogue wave group (D12 step 3); the gust front and
+   gusts on the water (D12 step 4, D11 step 3).** Sudden weather the user asked about: a sharper
+   cold-front shift (2.5 minutes wide now), fog banks, waterspouts.
+
+Then the sky's list:
+
 1. The user to judge D11 step 2 in play: ten minutes from veil to rain, the wind turning, how often
    fronts come (a low passes a place about every 80 minutes, but only places on its right get its
    fronts), and whether the sky is grey too often. Then stratus and fog (the warm sector is full of
@@ -149,7 +180,7 @@ All on branch `u1-sailing-test` (not merged to `main`).
 ## How to work here
 
 - The Editor is driven with the `unity` CLI (see `unity/CLAUDE.md`). Tests: `unity command script
-  eval --result-only --timeout 300 -- --code "$(cat ../tools/tests.cs)"` (19 pass).
+  eval --timeout 300 -- --code "$(cat ../tools/tests.cs)"` (all pass; the answer ends "all passed").
 - Screenshots: `tools/shots.sh <folder>` (aboard and overview). For the sky: `tools/sky.sh <folder>`
   shoots the views in `tools/sky-views.txt` (the start's tower building and storming, a storm on a
   cold front from the clear air behind it and at dusk, the warm sector's deck, fair air behind a
@@ -170,12 +201,26 @@ All on branch `u1-sailing-test` (not merged to `main`).
   (material and global). A uniform only given a default in a shader's Properties block reads 0 in
   the pass (this hid all sunlight on clouds once).
 - Noise scales must divide 120 km (the clouds' wrap) or the drift wrap shows a seam.
-- Inline Python in a bash heredoc breaks on apostrophes and mangles `\n` and `\r`: write the script
-  to a file and run that.
+- Inline Python in a bash heredoc breaks on apostrophes and mangles `\n` and `\r`, and so does a
+  heredoc that writes the script: make the script with the Write tool, then run it.
+- A shader global array keeps the length it was first set with until the Editor restarts (the
+  shader silently got 8 of 48 waves): rename the array when growing it, and read the console's
+  warnings before trusting a screenshot.
+- With the Editor unfocused, Play mode's clock runs slowly: wait on the game's own state (an eval
+  in an `until` loop with a count), not on `sleep`.
+- `tools/sea.cs` (in Play mode) is the sea's cheap check; `unity recompile` answers HTTP 400, so
+  compile with `unity command eval -- "UnityEditor.AssetDatabase.Refresh(); return 1;"`.
 - Build the scene only with Play mode stopped. LF line endings (`sed -i 's/\r$//'`).
 - Commit only when the user asks; the branch is `u1-sailing-test`.
 
 ## Loose ends
+
+- A `tools/shots.sh` started at 11:19 on 2026-11-14 (process 205192) is still polling the Editor
+  every 5 seconds and will never finish (it reads the eval's answer without `--result-only`). It
+  takes no shots and does no harm; the user can end it with `kill 205192`.
+- The sea is one sea to the horizon, from the wind where the view is: rougher water under a far
+  storm, and one sea for two crews far apart, need the sea's state as a field (D12, "Not yet").
+- Pressing `\` to give the wind back to the weather makes the sea jump once (a test key).
 
 - A building cell (towers, no storm yet) doesn't stand out as a tower in the shader: from 13 to 22 km
   it reads as a flat mass or part of a deck. The old code's `tower-near` view looks the same, so

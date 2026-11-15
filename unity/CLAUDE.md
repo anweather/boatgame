@@ -6,7 +6,7 @@ version: it upgrades the project. Our code is all under `Assets/Boat/`.
 
 | Folder | What |
 |---|---|
-| `Scripts/Sea/` | The sea as one function (`SeaWaves`, D3), its clock (`SeaClock`), the surface (`Sea`), the test island's bed (`SeaBed`), the air (`Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables, the sky marched per pixel, the sun coloured by the air, the view adjusting at dusk; `9` `0` move the time of day), the sky and its clouds (`Sky`, from the seed, drifting with the wind), the weather (`WeatherCells`, D11: lows and highs drifting the steering way, the fronts each low drags, cells that build into storms or fade on cold fronts and in warm sectors; the wind from the pressure sets the sea's strength and direction where you are, `[` `]` `,` `.` take it over, `\` gives it back; `../tools/weather.cs` prints the weather at the start over 45 minutes) |
+| `Scripts/Sea/` | The sea as one function (`SeaWaves`, D3: a fixed wave bank whose heights follow the wind's last minutes, D12; `../tools/sea.cs` is its check), its clock (`SeaClock`), the surface (`Sea`: it mixes the bank's energy, and its mesh's place is the origin waves are measured from), the test island's bed (`SeaBed`), the air (`Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables, the sky marched per pixel, the sun coloured by the air, the view adjusting at dusk; `9` `0` move the time of day), the sky and its clouds (`Sky`, from the seed, drifting with the wind), the weather (`WeatherCells`, D11: lows and highs drifting the steering way, the fronts each low drags, cells that build into storms or fade on cold fronts and in warm sectors; the wind from the pressure is the wind where you are, and the sea follows it, `[` `]` `,` `.` take it over, `\` gives it back; `../tools/weather.cs` prints the weather at the start over 45 minutes) |
 | `Scripts/Boats/` | A boat's design (`BoatDesign`), its hull shape (`HullShape`), the water on it (`Hull`), the water in it (`Bilge`), sail, oars and rudder, and `Boat` that puts them together; boats lashed into one craft with beams (`Beam`, `Boat.Lash`, `LashedAtStart` for the outrigger canoe, D9) |
 | `Scripts/Look/` | Textures painted from numbers (`Paint`: planks, grain, bark, sail cloth); the builder saves them to `Textures/` |
 | `Scripts/Play/` | The player aboard with two hands (`Sailor`, its `Arms`; what a hand can hold is `Boats/Handle`), the test's helm keys (F1), camera, readout, autopilot and polar probe |
@@ -43,6 +43,12 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   reimports the sky shaders, starts Play mode, fixes `SeaClock.Source` and
   `Sky.hour` for each view, waits 90 frames for the kept clouds to settle and
   captures the Game view. Compare its sheet before and after a change.
+- **The sea's check:** in Play mode, `unity command eval --timeout 300 --
+  "$(cat ../tools/sea.cs)"` prints the waves, the costs and the biggest jolt
+  in the water over ten minutes of weather.
+- **A shader array keeps its first size:** Unity fixes a global array's
+  length the first time it's set, until the Editor restarts (a warning in
+  the console, "exceeds previous array size"). After growing one, rename it.
 - **Read an eval's answer with `--result-only`:** the plain output's
   "success" column is `true` whatever the code returned.
 - **Unfocused Editor:** `editor set_auto_tick --enabled true` keeps it ticking;

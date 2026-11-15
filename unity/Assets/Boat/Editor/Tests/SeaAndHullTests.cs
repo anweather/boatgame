@@ -40,12 +40,84 @@ public class SeaAndHullTests
     }
 
     [Test]
-    public void TheWavesNeverFold()
+    public void CrestsSharpenButAlmostNeverLoopOver()
     {
+        // The Jacobian of the sideways motion, as the shader works it out: under about 0.6 a crest is
+        // sharp and foams, under 0 it has looped over itself.
         var w = Gale();
-        float sum = 0f;
-        for (int i = 0; i < w.count; i++) sum += w.waves[i].q * w.waves[i].a * w.waves[i].k;
-        Assert.Less(sum, 1f);
+        int sharp = 0, looped = 0, n = 0;
+        for (int j = 0; j < 150; j++)
+            for (int i = 0; i < 150; i++, n++)
+            {
+                var x0 = new Vector2(i * 1.7f - 120f, j * 1.3f - 90f);
+                float jxx = 1f, jzz = 1f, jxz = 0f;
+                for (int k = 0; k < w.drawn; k++)
+                {
+                    var wave = w.waves[k];
+                    float s = Mathf.Sin(wave.k * Vector2.Dot(wave.dir, x0) - w.phase[k]) * wave.q * wave.a * wave.k;
+                    jxx -= s * wave.dir.x * wave.dir.x;
+                    jzz -= s * wave.dir.y * wave.dir.y;
+                    jxz -= s * wave.dir.x * wave.dir.y;
+                }
+                float jacobian = jxx * jzz - jxz * jxz;
+                if (jacobian < 0.62f) sharp++;
+                if (jacobian < 0f) looped++;
+            }
+        Assert.Greater(sharp, n / 100, "a gale's crests aren't sharp");
+        Assert.Less(looped, n / 1000, "crests loop over");
+    }
+
+    // The wave bank (D12): the weather changes how high each wave is, never which waves there are, so a
+    // little more wind or a little turn of it is a little change in the sea, not a new sea.
+    [Test]
+    public void ASmallChangeOfWindIsASmallChangeOfSea()
+    {
+        float Change(float strength, Vector2 toward)
+        {
+            var a = new SeaWaves();
+            var b = new SeaWaves();
+            a.Build(7, new SeaWeather { windStrength = 2.5f, windToward = new Vector2(1f, 0.3f) });
+            b.Build(7, new SeaWeather { windStrength = strength, windToward = toward });
+            a.Advance(500.0);
+            b.Advance(500.0);
+            float most = 0f;
+            for (int i = 0; i < 60; i++)
+            {
+                var p = new Vector2(i * 5.7f - 150f, i * -4.3f + 90f);
+                most = Mathf.Max(most, Mathf.Abs(a.Sample(p).height - b.Sample(p).height));
+            }
+            return most;
+        }
+        Assert.Less(Change(2.502f, new Vector2(1f, 0.301f)), 0.01f, "a thousandth more wind moved the sea");
+        Assert.Less(Change(2.52f, new Vector2(1f, 0.31f)), 0.08f, "a hundredth more wind moved the sea");
+        Assert.Greater(Change(3.5f, new Vector2(0.3f, 1f)), 0.3f, "a different wind made the same sea");
+    }
+
+    // The sea's height is the wind's: the bank's waves add up to the height for the strength.
+    [Test]
+    public void TheSeaIsAsHighAsTheWindMakesIt()
+    {
+        float[] hs = { 0.08f, 0.35f, 0.9f, 1.9f, 3.6f };
+        for (int strength = 0; strength <= 4; strength++)
+        {
+            var w = new SeaWaves();
+            w.Build(7, new SeaWeather { windStrength = strength, windToward = new Vector2(-0.4f, 1f) });
+            Assert.AreEqual(hs[strength], w.SignificantHeight, hs[strength] * 0.08f, $"strength {strength}");
+        }
+    }
+
+    // Measured from an origin near the view, the sea is the same sea (and stays precise far from the world's middle).
+    [Test]
+    public void TheSeaIsTheSameFromAnyOrigin()
+    {
+        var a = Gale();
+        var b = Gale();
+        b.Advance(1234.5, 3000.0, -2000.0);
+        for (int i = 0; i < 20; i++)
+        {
+            var p = new Vector2(3000f + i * 6.1f, -2000f - i * 3.3f);
+            Assert.AreEqual(a.Sample(p).height, b.Sample(p - new Vector2(3000f, -2000f)).height, 0.01f);
+        }
     }
 
     [Test]

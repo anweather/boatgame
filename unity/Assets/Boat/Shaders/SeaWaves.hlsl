@@ -1,12 +1,13 @@
 #ifndef BOAT_SEA_WAVES_INCLUDED
 #define BOAT_SEA_WAVES_INCLUDED
 
-// The sea's waves, the same maths as SeaWaves.cs (D3). Sea.cs sets these globals every frame; each
-// wave's phase comes from the shared clock, worked out on the CPU in double precision.
-//   _SeaWaveA[i] = (dir.x, dir.z, k, a)      _SeaWaveB[i] = (Q, phase, omega, 0)
-#define SEA_MAX_WAVES 8
-float4 _SeaWaveA[SEA_MAX_WAVES];
-float4 _SeaWaveB[SEA_MAX_WAVES];
+// The sea's waves, the same maths as SeaWaves.cs (D3, D12). Sea.cs sets these globals every frame; each
+// wave's phase comes from the shared clock, worked out on the CPU in double precision, at the sea
+// mesh's place: points are measured from there (the mesh's own x and z), not from the world's middle.
+//   _SeaBankA[i] = (dir.x, dir.z, k, a)      _SeaBankB[i] = (Q, phase, omega, 0)
+#define SEA_MAX_WAVES 48
+float4 _SeaBankA[SEA_MAX_WAVES];
+float4 _SeaBankB[SEA_MAX_WAVES];
 int _SeaWaveCount;
 float _SeaLevel;
 float4 _SeaFine; // fine step, fine half-width, growth
@@ -26,7 +27,7 @@ float SeaDepth(float2 xz)
     return _SeaLevel - SAMPLE_TEXTURE2D_LOD(_SeaBed, sampler_SeaBed, uv, 0).r;
 }
 
-// Moves a point resting at x0 (xz on the flat sea) by the waves: its offset, the surface's slope
+// Moves a point resting at x0 (xz on the flat sea, from the sea mesh's place) by the waves: its offset, the surface's slope
 // (dy/dx, dy/dz), the Jacobian of the sideways motion (under ~0.4 the crest is folding: foam) and
 // the crest's height as a share of the sea's (for light through the crests). Waves too short for
 // the mesh's spacing there fade out so they don't alias.
@@ -37,8 +38,8 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     float jxx = 1, jzz = 1, jxz = 0;
     for (int i = 0; i < _SeaWaveCount; i++)
     {
-        float4 A = _SeaWaveA[i];
-        float4 B = _SeaWaveB[i];
+        float4 A = _SeaBankA[i];
+        float4 B = _SeaBankB[i];
         float2 d = A.xy;
         float k = A.z;
         float wavelength = 6.2831853 / k;

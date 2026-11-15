@@ -2,10 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The open sea in a scene: builds the waves from the seed and the weather (SeaWaves), keeps them on
-// the shared clock (SeaClock), hands them to the shader every frame, and answers "how high is the
-// water here, and how is it moving" for anything that floats (Hull). One mesh follows the camera:
-// fine near the view and coarser out to the horizon, snapped to its fine step so it doesn't swim.
+// The open sea in a scene: gives the wave bank its energy from the weather (SeaWaves, D12), keeps the
+// waves on the shared clock (SeaClock), hands them to the shader every frame, and answers "how high is
+// the water here, and how is it moving" for anything that floats (Hull). One mesh follows the camera:
+// fine near the view and coarser out to the horizon, snapped to its fine step so it doesn't swim. The
+// mesh's place is also the origin the waves are measured from, on the CPU and in the shader.
+//
+// The sea remembers the wind (D12): with the weather driving it (`past`, set by Sky) each wave's energy
+// is a mix of what the wind of the last minutes would raise, so the sea is still a pure function of the
+// seed, the clock and the place. With the wind set by hand it eases to the new sea over a few seconds.
 //
 // Adapted from the 5e game's Ocean (D1): that sea rolls in toward a shore along a shore map; this one
 // is the open sea, its waves running with the wind and the swell.
@@ -37,33 +42,49 @@ public class Sea : MonoBehaviour
     /// <summary>The sea in the scene, if there is one.</summary>
     public static Sea Instance { get; private set; }
 
+    /// <summary>The weather here at a time on the shared clock, when the weather drives the sea (Sky sets
+    /// it): the sea remembers the wind's last minutes through it. Null when the wind is set by hand.</summary>
+    public System.Func<double, SeaWeather> past;
+
+    // How often (s on the shared clock) the remembered sea is worked out; between, it is blended.
+    const double Tick = 1.0;
+
     readonly SeaWaves waves = new();
-    double advancedTo = double.NaN;
-    SeaWeather builtWeather;
-    int builtSeed;
-    bool built, builtFlat;
+    double advancedTo = double.NaN, originX, originZ, advancedX, advancedZ;
+    // The bank's energies now; the sea a steady wind would raise (by hand); the remembered sea at this
+    // tick and the next.
+    readonly float[] energy = new float[SeaWaves.BankSize], target = new float[SeaWaves.BankSize], scratch = new float[SeaWaves.BankSize];
+    float[] tickNow = new float[SeaWaves.BankSize], tickNext = new float[SeaWaves.BankSize];
+    long mixedTick;
+    SeaWeather mixedWeather, targetWeather;
+    int mixedSeed, targetSeed;
+    bool settled, remembered, mixedFlat, hasTarget;
 
     Mesh mesh;
     GameObject surface;
     MeshRenderer surfaceRenderer;
 
-    static readonly int WaveAId = Shader.PropertyToID("_SeaWaveA"), WaveBId = Shader.PropertyToID("_SeaWaveB"),
+    static readonly int WaveAId = Shader.PropertyToID("_SeaBankA"), WaveBId = Shader.PropertyToID("_SeaBankB"),
         CountId = Shader.PropertyToID("_SeaWaveCount"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs");
-    readonly Vector4[] waveA = new Vector4[SeaWaves.MaxWaves], waveB = new Vector4[SeaWaves.MaxWaves];
+    readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn];
 
     /// <summary>The waves as they are now on the shared clock.</summary>
     public SeaWaves Waves
     {
         get
         {
-            Rebuild();
             double now = SeaClock.Now;
-            if (now != advancedTo)
-            {
-                waves.Advance(now);
-                advancedTo = now;
-            }
+            if (settled && now == advancedTo && originX == advancedX && originZ == advancedZ && mixedSeed == seed
+                && mixedFlat == flat && Same(mixedWeather, weather)) return waves;
+            Mix(now);
+            waves.Set(energy, weather);
+            if (flat) waves.count = waves.drawn = 0;
+            waves.Advance(now, originX, originZ);
+            advancedTo = now;
+            advancedX = originX;
+            advancedZ = originZ;
+            mixedFlat = flat;
             return waves;
         }
     }
@@ -71,7 +92,8 @@ public class Sea : MonoBehaviour
     /// <summary>The surface's height (world y) at a point, and the water's velocity there.</summary>
     public (float height, Vector3 velocity) Sample(Vector3 at)
     {
-        var (h, v) = Waves.Sample(new Vector2(at.x, at.z));
+        var w = Waves;
+        var (h, v) = w.Sample(new Vector2((float)(at.x - originX), (float)(at.z - originZ)));
         return (level + h, v);
     }
 
@@ -95,20 +117,67 @@ public class Sea : MonoBehaviour
         surface = null;
     }
 
-    void OnValidate() => built = false;
+    void OnValidate() => settled = hasTarget = false;
 
-    // The waves again when the seed or the weather changed.
-    void Rebuild()
+    // The bank's energies at a time.
+    void Mix(double now)
     {
-        if (built && builtSeed == seed && builtWeather.Equals(weather) && builtFlat == flat) return;
-        waves.Build(seed, weather);
-        if (flat) waves.count = 0;
-        builtFlat = flat;
-        builtSeed = seed;
-        builtWeather = weather;
-        built = true;
-        advancedTo = double.NaN;
+        if (mixedSeed != seed) settled = remembered = false;
+        waves.Bank(seed);
+        if (past != null)
+        {
+            // The remembered sea at whole ticks of the shared clock, blended between: the same on every machine.
+            // (Update and FixedUpdate read the clock a little apart: a time just outside the tick keeps it.)
+            long tick = (long)System.Math.Floor(now / Tick);
+            if (remembered && now / Tick > mixedTick - 0.1 && now / Tick < mixedTick + 1.1) tick = mixedTick;
+            if (!remembered || tick != mixedTick)
+            {
+                if (remembered && tick == mixedTick + 1) (tickNow, tickNext) = (tickNext, tickNow);
+                else Remember(tick, tickNow);
+                Remember(tick + 1, tickNext);
+                mixedTick = tick;
+                remembered = true;
+            }
+            float f = (float)(now / Tick - tick);
+            for (int i = 0; i < energy.Length; i++) energy[i] = Mathf.Max(0f, Mathf.LerpUnclamped(tickNow[i], tickNext[i], f));
+            hasTarget = false;
+        }
+        else
+        {
+            remembered = false;
+            if (!hasTarget || targetSeed != seed || !Same(targetWeather, weather))
+            {
+                waves.WindSea(weather, target);
+                targetWeather = weather;
+                targetSeed = seed;
+                hasTarget = true;
+            }
+            float dt = Mathf.Abs((float)(now - advancedTo));
+            // By hand: at once out of Play mode and the first time, else eased over a few seconds.
+            float k = settled && Application.isPlaying && dt < 1f ? 1f - Mathf.Exp(-dt / 3f) : 1f;
+            for (int i = 0; i < energy.Length; i++) energy[i] += (target[i] - energy[i]) * k;
+        }
+        mixedSeed = seed;
+        mixedWeather = weather;
+        settled = true;
     }
+
+    // The sea at a tick: for each band, the wind seas of the last minutes' winds, weighted by how long
+    // that band remembers.
+    void Remember(long tick, float[] into)
+    {
+        System.Array.Clear(into, 0, into.Length);
+        var memory = SeaWaves.Memory;
+        for (int j = 0; j < SeaWaves.Lags.Length; j++)
+        {
+            waves.WindSea(past(System.Math.Max(0.0, tick * Tick - SeaWaves.Lags[j])), scratch);
+            for (int i = 0; i < into.Length; i++) into[i] += memory[SeaWaves.Band(i), j] * scratch[i];
+        }
+    }
+
+    static bool Same(in SeaWeather a, in SeaWeather b) =>
+        a.windStrength == b.windStrength && a.windToward == b.windToward && a.swellHeight == b.swellHeight
+        && a.swellLength == b.swellLength && a.swellToward == b.swellToward;
 
     void Update()
     {
@@ -122,9 +191,9 @@ public class Sea : MonoBehaviour
     void Publish()
     {
         var w = Waves;
-        for (int i = 0; i < SeaWaves.MaxWaves; i++)
+        for (int i = 0; i < SeaWaves.MaxDrawn; i++)
         {
-            if (i < w.count)
+            if (i < w.drawn)
             {
                 var wave = w.waves[i];
                 waveA[i] = new Vector4(wave.dir.x, wave.dir.y, wave.k, wave.a);
@@ -138,7 +207,7 @@ public class Sea : MonoBehaviour
         }
         Shader.SetGlobalVectorArray(WaveAId, waveA);
         Shader.SetGlobalVectorArray(WaveBId, waveB);
-        Shader.SetGlobalInt(CountId, w.count);
+        Shader.SetGlobalInt(CountId, w.drawn);
         Shader.SetGlobalFloat(LevelId, level);
         Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, 0f));
         Shader.SetGlobalFloat(HsId, w.SignificantHeight);
@@ -157,6 +226,9 @@ public class Sea : MonoBehaviour
         var centre = t.position + ahead * Mathf.Min(fineHalf * 0.4f, 20f);
         float snap = fineStep * 2f;
         surface.transform.position = new Vector3(Mathf.Round(centre.x / snap) * snap, level, Mathf.Round(centre.z / snap) * snap);
+        // The waves are measured from here, by the shader (the mesh's own coordinates) and the CPU alike.
+        originX = surface.transform.position.x;
+        originZ = surface.transform.position.z;
     }
 
     static Camera ViewCamera()
