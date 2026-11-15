@@ -29,6 +29,7 @@ float _SkyExposure;
 // count at low resolution; the skybox's own march (reflection probes, the Scene view) takes fewer.
 float _CloudStepScale;
 
+float4 _CloudLand4[4];    // the islands near: x, z, 1 / (their cloud's reach squared), how much cloud
 float4 _CloudRegionRect;  // x0, z0, 1 / size (round the camera, in the world)
 float2 _CloudWindDir;     // the way the clouds drift (x, z), for their tops leaning downwind
 float4 _CloudWind;        // x, z: how far the clouds have drifted (m); y: how far they've boiled; w: time (s)
@@ -260,6 +261,17 @@ float Density(float3 p, float dist, out float local, out float storm)
     // circles. (24 km divides the clouds' 120 km.)
     float2 warp = float2(Noise2(q.xz / 24000.0, 0.21), Noise2(q.xz / 24000.0, 0.71)) - 0.5;
     float4 rg = Region(p.xz - lean + warp * 9000.0);
+    // A cloud standing over land (Sky.LandClouds): over each island near, by day, the air is damp
+    // and builds as a weather cell's does, where the island is (it doesn't drift with the rest).
+    float land = 0.0;
+    for (int isle = 0; isle < 4; isle++)
+    {
+        float2 off = p.xz - lean - _CloudLand4[isle].xy + warp * 500.0;
+        float within = saturate(1.0 - dot(off, off) * _CloudLand4[isle].z);
+        land = max(land, _CloudLand4[isle].w * within * within);
+    }
+    rg.g = max(rg.g, land);
+    rg.r = max(rg.r, land * 1.2);
     // The rain sheet (nimbostratus): thick and dark where it rains, up to 4 km. A front is a nearly
     // straight line, but its sheet's edge isn't: it is read a few kilometres off by slow noise (bays and
     // tongues) and by quicker noise (a ragged rim), so it never shows as a ruled bar across the sky.

@@ -384,6 +384,40 @@ public class Sky : MonoBehaviour
         return $"storm clouds {names[Mathf.RoundToInt(bearing / 45f) % 8]}";
     }
 
+    // A cloud standing over land (D13: a sign of an island past the haze). By day the sun warms an
+    // island more than the sea round it, the air over it rises, and a cloud heaps up there and stays
+    // while the others drift by: taller than the fair-weather clouds, building from mid-morning, gone
+    // after dusk. The bigger the island, the bigger its cloud. From the islands' plans (the seed).
+    [Header("A cloud over land")]
+    [Tooltip("How tall the cloud over an island builds (as the weather's building cells: 0 none).")]
+    public float landCloudTops = 0.75f;
+    [Tooltip("How far out from an island's middle its cloud reaches (m).")]
+    public float landCloudReach = 1400f;
+    readonly System.Collections.Generic.List<IslandPlan> lands = new();
+    readonly Vector4[] landClouds = new Vector4[4];
+    static readonly int LandId = Shader.PropertyToID("_CloudLand4");
+
+    // The four islands nearest the view, to the cloud shader: (x, z, 1 / reach squared, how much cloud).
+    // (Not through the regional weather's picture: the clouds read that pushed about by kilometres.)
+    void LandClouds(Vector2 at)
+    {
+        var islands = FindFirstObjectByType<Islands>();
+        float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(8.5f, 12f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(17.5f, 19.5f, hour)));
+        for (int i = 0; i < 4; i++) landClouds[i] = Vector4.zero;
+        if (islands != null && force == null && landCloudTops > 0f && day > 0f)
+        {
+            IslandPlan.Near(islands.seed, at, 16000f, lands);
+            lands.Sort((a, b) => (a.centre - at).sqrMagnitude.CompareTo((b.centre - at).sqrMagnitude));
+            for (int i = 0; i < Mathf.Min(4, lands.Count); i++)
+            {
+                float size = Mathf.Clamp(lands[i].half / 450f, 0.6f, 1f);
+                float reach = landCloudReach * size;
+                landClouds[i] = new Vector4(lands[i].centre.x, lands[i].centre.y, 1f / (reach * reach), landCloudTops * size * day);
+            }
+        }
+        Shader.SetGlobalVectorArray(LandId, landClouds);
+    }
+
     byte[] storms;
     float stormsX0, stormsZ0;
     static readonly int StormsId = Shader.PropertyToID("_SeaStorms"), StormsRectId = Shader.PropertyToID("_SeaStormsRect");
@@ -413,6 +447,7 @@ public class Sky : MonoBehaviour
         bakeZ0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
         bakeDrift = drift;
         bakeRow = 0;
+        LandClouds(at);
     }
 
     // Some more rows of the bake under way; when it's done, the textures go to the shader.
@@ -446,6 +481,7 @@ public class Sky : MonoBehaviour
             for (int i = 0; i < RegionTexels; i++)
             {
                 var l = force ?? WeatherCells.At(seed, new Vector2(bakeX0 + (i + 0.5f) * texel, bakeZ0 + (j + 0.5f) * texel), bakeDrift, systems);
+
                 px2[j * RegionTexels + i] = new Color32(B(l.high), B(l.mid), B(l.rainSheet), B(l.stratus));
                 px[j * RegionTexels + i] = new Color32(B(l.humidity), B(l.tops), B(l.storm), B(l.overcast));
             }
