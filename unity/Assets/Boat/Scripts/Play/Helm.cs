@@ -144,6 +144,7 @@ public class Helm : MonoBehaviour
         {
             float a = Mathf.Atan2(w.windToward.y, w.windToward.x) - turn * 30f * Mathf.Deg2Rad * Time.deltaTime;
             w.windToward = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            if (Sky.Instance != null) Sky.Instance.driveSea = false; // the weather turns it too: by hand now
         }
         sea.weather = w;
     }

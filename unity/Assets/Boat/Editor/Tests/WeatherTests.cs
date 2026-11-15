@@ -1,0 +1,172 @@
+using NUnit.Framework;
+using UnityEngine;
+
+// The weather (D11): a pure function of the seed, the clock and the place; every field in 0..1; a warm
+// front's signs come in order, about ten minutes from the first overhead to the rain; the wind turns at
+// a cold front; nothing jumps; and never more than two storms near one place.
+public class WeatherTests
+{
+    const int Seed = 1;
+
+    static WeatherCells.Local Weather(double t, Vector2 at, out Vector2 wind, int seed = Seed)
+    {
+        var s = new WeatherCells.Systems();
+        WeatherCells.Now(seed, t, at, s);
+        wind = WeatherCells.Wind(seed, at, s);
+        return WeatherCells.At(seed, at, WeatherCells.Steering(seed) * (float)(8.0 * t), s);
+    }
+
+    static float[] Fields(WeatherCells.Local l) =>
+        new[] { l.humidity, l.storm, l.overcast, l.tops, l.high, l.mid, l.rainSheet, l.stratus, l.cirrus };
+
+    [Test]
+    public void SameSeedAndTimeSameWeather()
+    {
+        for (int k = 0; k < 20; k++)
+        {
+            var at = new Vector2(k * 13700f - 90000f, k * -8100f + 40000f);
+            double t = 300 + k * 1111.1;
+            var a = Weather(t, at, out var wa);
+            var b = Weather(t, at, out var wb);
+            Assert.AreEqual(Fields(a), Fields(b), $"at {at}, {t} s");
+            Assert.AreEqual(wa, wb);
+        }
+        // And another seed gives other weather.
+        int differ = 0;
+        for (int k = 0; k < 20; k++)
+        {
+            var at = new Vector2(k * 13700f, 0f);
+            if (Weather(5000, at, out _).humidity != Weather(5000, at, out _, Seed + 1).humidity) differ++;
+        }
+        Assert.Greater(differ, 10);
+    }
+
+    [Test]
+    public void EveryFieldStaysInRange()
+    {
+        var s = new WeatherCells.Systems();
+        for (int k = 0; k < 30; k++)
+        {
+            double t = k * 1733.0;
+            WeatherCells.Now(Seed, t, Vector2.zero, s, 150000f);
+            var drift = WeatherCells.Steering(Seed) * (float)(8.0 * t);
+            for (int i = 0; i < 40; i++)
+                for (int j = 0; j < 40; j++)
+                {
+                    var at = new Vector2(i * 5000f - 100000f, j * 5000f - 100000f);
+                    foreach (float v in Fields(WeatherCells.At(Seed, at, drift, s)))
+                        Assert.That(v >= 0f && v <= 1f && !float.IsNaN(v), $"{v} at {at}, {t} s");
+                }
+        }
+    }
+
+    // The first time from t0 on (every 10 s) that a field reaches a level at a place, or -1.
+    static double First(System.Func<WeatherCells.Local, float> field, float level, Vector2 at, double t0, double t1)
+    {
+        for (double t = t0; t <= t1; t += 10)
+            if (field(Weather(t, at, out _)) >= level) return t;
+        return -1;
+    }
+
+    [Test]
+    public void AWarmFrontsSignsComeInOrder()
+    {
+        // At the start the start's low's warm front passes in the first quarter hour.
+        var at = Vector2.zero;
+        double high = First(l => l.high, 0.3f, at, 0, 2400);
+        double mid = First(l => l.mid, 0.5f, at, 0, 2400);
+        double rain = First(l => l.rainSheet, 0.4f, at, 0, 2400);
+        double stratus = First(l => l.stratus, 0.4f, at, 0, 2400);
+        Assert.That(high >= 0 && high < mid && mid < rain && rain < stratus, $"high {high}, mid {mid}, rain {rain}, stratus {stratus}");
+        Assert.That(rain - high > 420 && rain - high < 840, $"the veil overhead {(rain - high) / 60:0.0} min before the rain");
+        Assert.Greater(First(l => l.cirrus, 0.5f, at, 0, 2400), -1, "cirrus first");
+        // The rain sheet has gone by the time the stratus is in.
+        Assert.Less(Weather(stratus + 60, at, out _).rainSheet, 0.3f);
+    }
+
+    [Test]
+    public void TheWindRisesInTheRainAndTurnsAtTheColdFront()
+    {
+        var at = Vector2.zero;
+        Weather(60, at, out var early);
+        double rain = First(l => l.rainSheet, 0.9f, at, 0, 2400);
+        Weather(rain, at, out var inRain);
+        Assert.Greater(inRain.magnitude, early.magnitude * 1.4f, "rising in the rain");
+
+        // Find the cold front's passage at the start, then compare the wind 5 min before and after.
+        var s = new WeatherCells.Systems();
+        double passed = -1;
+        for (double t = 600; t < 3000 && passed < 0; t += 10)
+        {
+            WeatherCells.Now(Seed, t, at, s);
+            WeatherCells.Fronts(at, s, out _, out float cold);
+            if (cold < 0f) passed = t;
+        }
+        Assert.Greater(passed, 0, "a cold front passes");
+        Weather(passed - 300, at, out var before);
+        Weather(passed + 300, at, out var after);
+        Assert.Greater(Vector2.Angle(before, after), 45f, $"from {before} to {after}");
+        // Behind it the air is clearer than in the warm sector.
+        Assert.Less(Weather(passed + 600, at, out _).humidity, Weather(passed - 600, at, out _).humidity - 0.2f);
+    }
+
+    [Test]
+    public void NothingJumps()
+    {
+        // Over time at a few places, and across space: neither a field nor the wind leaps between near samples.
+        foreach (var at in new[] { Vector2.zero, new Vector2(40000f, -25000f), new Vector2(-70000f, 90000f) })
+        {
+            var last = Weather(0, at, out var lastWind);
+            for (double t = 5; t < 7200; t += 5)
+            {
+                var l = Weather(t, at, out var w);
+                var a = Fields(last);
+                var b = Fields(l);
+                for (int i = 0; i < a.Length; i++) Assert.Less(Mathf.Abs(a[i] - b[i]), 0.12f, $"field {i} at {at}, {t} s");
+                Assert.Less((w - lastWind).magnitude, 3f, $"the wind at {at}, {t} s: {lastWind} to {w}");
+                last = l;
+                lastWind = w;
+            }
+        }
+        for (int k = 0; k < 6; k++)
+        {
+            double t = 2000 + k * 2500;
+            // Every 200 m: the steepest edge (the warm sector's, over 1.5 km) changes 0.2 in that.
+            var last = Weather(t, new Vector2(-100000f, k * 9000f), out var lastWind);
+            for (float x = -100000f + 200f; x < 100000f; x += 200f)
+            {
+                var at = new Vector2(x, k * 9000f);
+                var l = Weather(t, at, out var w);
+                var a = Fields(last);
+                var b = Fields(l);
+                for (int i = 0; i < a.Length; i++) Assert.Less(Mathf.Abs(a[i] - b[i]), 0.25f, $"field {i} at {at}, {t} s");
+                Assert.Less((w - lastWind).magnitude, 3f, $"the wind at {at}, {t} s");
+                last = l;
+                lastWind = w;
+            }
+        }
+    }
+
+    [Test]
+    public void NeverMoreThanTwoStormsNearAPlace()
+    {
+        var s = new WeatherCells.Systems();
+        int most = 0;
+        for (double t = 0; t < 30000; t += 120)
+            for (int i = 0; i < 6; i++)
+                for (int j = 0; j < 6; j++)
+                {
+                    var at = new Vector2(i * 40000f - 120000f, j * 40000f - 120000f);
+                    WeatherCells.Now(Seed, t, at, s, 40000f);
+                    int near = 0;
+                    for (int c = 0; c < s.cellCount; c++)
+                    {
+                        var cell = s.cells[c];
+                        if ((cell.at - at).magnitude < 40000f && cell.storm * cell.intensity > 0.3f) near++;
+                    }
+                    Assert.LessOrEqual(near, 2, $"at {at}, {t} s");
+                    most = Mathf.Max(most, near);
+                }
+        Assert.Greater(most, 0, "some storms at all");
+    }
+}

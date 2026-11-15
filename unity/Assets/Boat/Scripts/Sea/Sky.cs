@@ -43,7 +43,13 @@ public class Sky : MonoBehaviour
     float nextProbe, nextRegion, nextAmbient;
     Texture2D region, region2;
     const int RegionTexels = 128;
-    readonly WeatherCells.Cell[] cells = new WeatherCells.Cell[WeatherCells.Slots];
+    readonly WeatherCells.Systems systems = new();
+    Vector2 windHere;
+    // The bake under way: the next row to do (-1 none), its corner and the clouds' drift.
+    int bakeRow = -1;
+    float bakeX0, bakeZ0;
+    Vector2 bakeDrift;
+    Color32[] px, px2;
     float sunIntensity = -1f, fogDensity = -1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
@@ -62,6 +68,13 @@ public class Sky : MonoBehaviour
     /// <summary>The weather where the camera is now.</summary>
     public WeatherCells.Local Here { get; private set; }
 
+    /// <summary>The weather's own wind where the camera is (m/s, the way it blows toward), before the
+    /// sea takes it in steps.</summary>
+    public Vector2 WindHere => windHere;
+
+    /// <summary>The systems and cells gathered round the camera at the last bake.</summary>
+    public WeatherCells.Systems Systems => systems;
+
     /// <summary>The weather where the camera is, in words, for the readout (the sign to read, D2).</summary>
     public string Summary
     {
@@ -69,15 +82,22 @@ public class Sky : MonoBehaviour
         {
             var h = Here;
             string near = NearestStorm(out float km);
+            float warm = float.NaN, cold = float.NaN;
+            var cam = Camera.main;
+            if (force == null && cam != null) WeatherCells.Fronts(new Vector2(cam.transform.position.x, cam.transform.position.z), systems, out warm, out cold);
             if (h.storm > 0.5f) return "<color=#ff6655><b>storm</b></color>: rain, a gale";
             if (h.storm > 0.15f) return "<color=#ffcc55>a storm close by</color>";
-            if (h.rainSheet > 0.4f) return "steady rain";
+            if (cold > -1500f && cold < 4000f) return "<color=#ffcc55>a cold front: a squall, the wind turning</color>";
+            if (cold > 0f && cold < 15000f) return "a line of towers: a cold front coming";
+            if (h.rainSheet > 0.4f) return "steady rain, the wind rising: a warm front";
             if (h.stratus > 0.8f) return "fog";
-            if (h.stratus > 0.4f) return "low grey cloud";
-            if (h.mid > 0.4f) return "a grey veil, the sun dim";
-            if (h.high > 0.4f) return "a milky veil, a halo round the sun";
+            if (h.stratus > 0.4f) return "low grey cloud, damp: behind a warm front";
+            if (h.mid > 0.4f) return "a grey veil, the sun dim: rain soon";
+            if (h.high > 0.4f) return "a milky veil, a halo round the sun: a front coming";
+            if (h.cirrus > 0.4f) return "cirrus thickening: a front coming";
+            if (cold < 0f && cold > -25000f && h.humidity < 0.6f) return "clear air behind a cold front";
             if (h.overcast > 0.4f) return "overcast";
-            string sky = h.humidity < 0.25f ? "clear" : h.tops > 0.45f ? "towers building" : "fair-weather cumulus";
+            string sky = h.humidity < 0.25f ? "clear" : h.humidity >= 0.8f ? "a deck of cloud" : h.tops > 0.45f ? "towers building" : "fair-weather cumulus";
             return near != null ? $"{sky}; {near} {km:0} km off" : sky;
         }
     }
@@ -116,6 +136,7 @@ public class Sky : MonoBehaviour
         RenderSettings.skybox = material;
         if (Application.isPlaying) MakeProbe();
         nextRegion = 0f;
+        bakeRow = -1;
         Apply();
     }
 
@@ -152,13 +173,14 @@ public class Sky : MonoBehaviour
     void Apply()
     {
         var sea = Sea.Instance;
-        Vector3 wind = sea != null ? sea.weather.Wind : new Vector3(4f, 0f, 2f);
-        // The clouds drift with the wind's direction at a steady fresh breeze, so a change of wind
-        // strength where you are doesn't shift the whole sky.
-        var toward = new Vector2(wind.x, wind.z).normalized * 8f;
+        // The clouds drift the steering way (the way the pressure systems go, fixed by the seed) at a
+        // steady fresh breeze, so neither a change of wind strength nor a turn of the wind where you are
+        // shifts the whole sky.
+        var toward = WeatherCells.Steering(seed) * 8f;
         double now = SeaClock.Now;
         SetF(CoverageId, 0.9f);
-        SetF(CirrusId, 0.45f);
+        // Cirrus everywhere, thicker as a warm front comes (the first sign).
+        SetF(CirrusId, force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus));
         SetF(DensityId, 0.03f);
         SetF(LightId, 1f); // sunlight on clouds, at full
         SetF(BaseId, cloudBase);
@@ -170,16 +192,19 @@ public class Sky : MonoBehaviour
 
         var cam = Camera.main;
         var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
-        if (Time.realtimeSinceStartup >= nextRegion)
+        if (bakeRow < 0 && Time.realtimeSinceStartup >= nextRegion)
         {
             // The regional weather round the camera, a kilometre a texel: it changes over minutes.
             nextRegion = Time.realtimeSinceStartup + 0.5f;
             var unwrapped = new Vector2((float)(toward.x * drift * now), (float)(toward.y * drift * now));
-            WeatherCells.Cells(seed, now, unwrapped, cells);
-            Region(at, unwrapped);
-            Here = force ?? WeatherCells.At(seed, at, unwrapped, cells);
+            WeatherCells.Now(seed, now, at, systems);
+            StartRegion(at, unwrapped);
+            Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
+            windHere = WeatherCells.Wind(seed, at, systems);
             if (Application.isPlaying) Feel(sea);
         }
+        // A bake takes a few frames in play (16 rows a frame); out of play, or the first, all at once.
+        if (bakeRow >= 0) Region(Application.isPlaying && region != null ? 16 : RegionTexels);
 
         // The sun: where the time of day puts it, its light as it is above the air (the sky shader
         // takes the air's colour off it for each cloud's height).
@@ -293,13 +318,29 @@ public class Sky : MonoBehaviour
             DynamicGI.UpdateEnvironment(); // the ambient light, from the sky as it is now
         }
         if (!driveSea || sea == null) return;
-        float want = Mathf.Clamp(1.4f + 1.2f * (h.humidity - 0.3f) + 2.6f * h.storm + 1.2f * h.rainSheet, 0.5f, 4f);
+        // The strength from the pressure systems' wind, and a gale under a storm.
+        float want = Mathf.Clamp(WeatherCells.Strength(windHere.magnitude) + 2.6f * h.storm, 0.5f, 4f);
         var w = sea.weather;
+        bool changed = false;
         if (Mathf.Abs(want - w.windStrength) >= 0.5f)
         {
             w.windStrength = Mathf.Round(want * 2f) / 2f;
-            sea.weather = w;
+            changed = true;
         }
+        // The direction in sixteenths of a turn (each change rebuilds the waves), once it's a whole
+        // sixteenth off.
+        if (windHere.sqrMagnitude > 0.01f)
+        {
+            float wantAngle = Mathf.Atan2(windHere.y, windHere.x) * Mathf.Rad2Deg;
+            float have = Mathf.Atan2(w.windToward.y, w.windToward.x) * Mathf.Rad2Deg;
+            if (Mathf.Abs(Mathf.DeltaAngle(have, wantAngle)) >= 22.5f * 0.75f)
+            {
+                float snapped = Mathf.Round(wantAngle / 22.5f) * 22.5f * Mathf.Deg2Rad;
+                w.windToward = new Vector2(Mathf.Cos(snapped), Mathf.Sin(snapped));
+                changed = true;
+            }
+        }
+        if (changed) sea.weather = w;
     }
 
     // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.
@@ -311,12 +352,11 @@ public class Sky : MonoBehaviour
         var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
         float best = float.MaxValue;
         Vector2 way = Vector2.zero;
-        foreach (var c in cells)
+        for (int i = 0; i < systems.cellCount; i++)
         {
+            var c = systems.cells[i];
             if (!c.fate || c.intensity < 0.3f) continue;
             var d = c.at - at;
-            d.x = Mathf.Repeat(d.x + MapSize * 0.5f, MapSize) - MapSize * 0.5f;
-            d.y = Mathf.Repeat(d.y + MapSize * 0.5f, MapSize) - MapSize * 0.5f;
             if (d.magnitude < best)
             {
                 best = d.magnitude;
@@ -331,8 +371,19 @@ public class Sky : MonoBehaviour
     }
 
     // The regional weather textures round a place: r damp, g tops, b storm, a overcast; and the sheets,
-    // r the high veil, g the middle veil, b the rain sheet, a stratus.
-    void Region(Vector2 at, Vector2 drift)
+    // r the high veil, g the middle veil, b the rain sheet, a stratus. Started here, baked by Region.
+    void StartRegion(Vector2 at, Vector2 drift)
+    {
+        float texel = MapSize / RegionTexels;
+        // Snapped to whole texels, so the weather doesn't swim as the camera moves.
+        bakeX0 = Mathf.Floor((at.x - MapSize * 0.5f) / texel) * texel;
+        bakeZ0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
+        bakeDrift = drift;
+        bakeRow = 0;
+    }
+
+    // Some more rows of the bake under way; when it's done, the textures go to the shader.
+    void Region(int rows)
     {
         if (region == null)
         {
@@ -354,25 +405,27 @@ public class Sky : MonoBehaviour
                 hideFlags = HideFlags.DontSave,
             };
         }
+        px ??= new Color32[RegionTexels * RegionTexels];
+        px2 ??= new Color32[RegionTexels * RegionTexels];
         float texel = MapSize / RegionTexels;
-        // Snapped to whole texels, so the weather doesn't swim as the camera moves.
-        float x0 = Mathf.Floor((at.x - MapSize * 0.5f) / texel) * texel, z0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
-        var px = new Color32[RegionTexels * RegionTexels];
-        var px2 = new Color32[RegionTexels * RegionTexels];
-        for (int j = 0; j < RegionTexels; j++)
+        int end = Mathf.Min(RegionTexels, bakeRow + rows);
+        for (int j = bakeRow; j < end; j++)
             for (int i = 0; i < RegionTexels; i++)
             {
-                var l = force ?? WeatherCells.At(seed, new Vector2(x0 + (i + 0.5f) * texel, z0 + (j + 0.5f) * texel), drift, cells);
+                var l = force ?? WeatherCells.At(seed, new Vector2(bakeX0 + (i + 0.5f) * texel, bakeZ0 + (j + 0.5f) * texel), bakeDrift, systems);
                 px2[j * RegionTexels + i] = new Color32(B(l.high), B(l.mid), B(l.rainSheet), B(l.stratus));
-                px[j * RegionTexels + i] = new Color32((byte)(l.humidity * 255f), (byte)(Mathf.Clamp01(l.tops) * 255f), (byte)(l.storm * 255f), (byte)(l.overcast * 255f));
+                px[j * RegionTexels + i] = new Color32(B(l.humidity), B(l.tops), B(l.storm), B(l.overcast));
             }
+        bakeRow = end;
+        if (bakeRow < RegionTexels) return;
+        bakeRow = -1;
         region.SetPixels32(px);
         region.Apply(false, false);
         SetT(RegionId, region);
         region2.SetPixels32(px2);
         region2.Apply(false, false);
         SetT(Region2Id, region2);
-        SetV(RegionRectId, new Vector4(x0, z0, 1f / MapSize, 0f));
+        SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 0f));
     }
 
     static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);
