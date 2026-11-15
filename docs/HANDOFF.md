@@ -317,7 +317,8 @@ own view (D12), so a boat a joiner sails far from the host floats on the host's 
 into the crew-build game... voice chat... is going to be a core aspect of this game... proximity
 voice chat and ways to make your voice louder like a megaphone"):**
 `RobotBody` puts the 5e game's robot (Unity's Starter Assets humanoid; idle, walk, run) on each
-player: crouched aboard, its run for a swim kick, a hand put on what it holds; one's own has no
+player: crouched aboard, swimming by the 5e game's own swim pose (its `SwimPose`: there is no swim
+animation there either; treading upright, a breaststroke and frog kick moving), a hand put on what it holds; one's own has no
 head. The pack is copied into `unity/Assets/Starter Assets` by hand and is not in git (as in the
 5e game; 82 MB, Asset Store terms): a fresh clone draws the plain limbs (`Arms`) until it is
 copied in. `NetVoice` is crew-build's `CrewVoice` ported (Vivox 16.12.1, one group channel a

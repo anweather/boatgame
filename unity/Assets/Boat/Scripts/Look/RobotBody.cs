@@ -5,9 +5,12 @@ using UnityEngine.Playables;
 // A player's body as a rigged figure (the user, 2026-11-15: use the robot the 5e game uses, not limbs
 // posed by hand; a new look later is a new model on the same bones). The figure is a standard
 // humanoid with its own standing, walking and running; what a sailor does that it has no motion for
-// is made from those: aboard it crouches (its hips let down, its feet kept on the deck), swimming it
-// lies along the water with its run for a kick, and a hand on a tiller, an oar or a line is put
-// there (a short reach from the shoulder, laid over whatever the arm was doing).
+// is made from those: aboard it crouches (its hips let down, its feet kept on the deck), and a hand
+// on a tiller, an oar or a line is put there (a short reach from the shoulder, laid over whatever the
+// arm was doing). Swimming is the 5e game's own (its SwimPose and SwimStyle: the figure has no swim
+// of its own there either): still, it treads water upright, sculling; moving, it leans into a
+// breaststroke, the arms reaching, sweeping out and pulling in, the legs drawing up and kicking out
+// half a stroke behind.
 //
 // The pieces (the figure and its three motions) are the builder's to find (RobotKit, in the scene);
 // where they are missing a plain body of limbs is drawn instead (Arms).
@@ -31,7 +34,14 @@ public class RobotBody : MonoBehaviour
     PlayableGraph graph;
     AnimationMixerPlayable mixer;
     AnimationClipPlayable idle, walk, run;
-    Transform hips, head;
+    Transform hips, head, chest;
+    bool swims;
+    float moving, phase, tilt;
+
+    // A breaststroke in water (the 5e game's SwimStyle.Water): seconds for a stroke and for a scull
+    // treading, how far the hands reach and sweep (m), how far the feet draw up (m), how far the body
+    // leans into a stroke (degrees), and how much higher it rides stroking (m).
+    const float StrokeSeconds = 1.3f, TreadSeconds = 2.2f, ReachOut = 0.55f, Sweep = 0.45f, Kick = 0.4f, Lean = 58f, Lift = 0.3f;
     readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], hand = new Transform[2];
     readonly Transform[] upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2];
     float pace, stride, back;
@@ -70,6 +80,8 @@ public class RobotBody : MonoBehaviour
 
         hips = animator.GetBoneTransform(HumanBodyBones.Hips);
         head = animator.GetBoneTransform(HumanBodyBones.Head);
+        chest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
+        if (chest == null) chest = animator.GetBoneTransform(HumanBodyBones.Chest);
         for (int i = 0; i < 2; i++)
         {
             bool left = i == 0;
@@ -108,22 +120,20 @@ public class RobotBody : MonoBehaviour
     {
         float dt = Time.deltaTime;
         pace = Mathf.Lerp(pace, speed, 1f - Mathf.Exp(-dt / 0.15f));
-        // Standing to walking by 2 m/s, to running by 5; swimming, the run's legs, slowly, for a kick.
-        float w = swimming ? 0f : Mathf.Clamp01(pace / 2f) * (1f - Mathf.Clamp01((pace - 2f) / 3f)), r = swimming ? 1f : Mathf.Clamp01((pace - 2f) / 3f);
+        // Standing to walking by 2 m/s, to running by 5; swimming, it only stands (the stroke is laid over that).
+        float w = swimming ? 0f : Mathf.Clamp01(pace / 2f) * (1f - Mathf.Clamp01((pace - 2f) / 3f)), r = swimming ? 0f : Mathf.Clamp01((pace - 2f) / 3f);
         mixer.SetInputWeight(0, 1f - w - r);
         mixer.SetInputWeight(1, w);
         mixer.SetInputWeight(2, r);
-        run.SetSpeed(swimming ? 0.45f + 0.35f * Mathf.Clamp01(pace) : 1f);
         walk.SetSpeed(Mathf.Clamp(pace / 1.6f, 0.6f, 1.6f));
 
-        // The whole figure: its feet under its eyes standing or crouched; lying forward from its head, swimming.
+        // The whole figure: its feet under its eyes, standing, crouched or hanging in the water.
         var facing = Quaternion.Euler(0f, yaw, 0f);
-        if (swimming)
-        {
-            var lie = Quaternion.Euler(Mathf.Clamp(72f + pitch * 0.6f, 40f, 120f), yaw, 0f);
-            transform.SetPositionAndRotation(eyes - lie * new Vector3(0f, EyeHeight, 0.08f), lie);
-        }
-        else transform.SetPositionAndRotation(eyes - Vector3.up * (EyeHeight - crouch) - facing * new Vector3(0f, 0f, back), facing);
+        transform.SetPositionAndRotation(eyes - Vector3.up * (EyeHeight - (swimming ? 0f : crouch)) - facing * new Vector3(0f, 0f, back), facing);
+        swims = swimming;
+        moving = Mathf.MoveTowards(moving, swimming ? Mathf.Clamp01(pace / 1.2f) : 0f, dt * 2f);
+        // (Under the water, looking down, it leans further: head first into a dive.)
+        tilt = swimming ? Mathf.Clamp(pitch, 0f, 70f) * 0.55f : 0f;
         stride = crouch;
         hands[0] = left;
         hands[1] = right;
@@ -138,6 +148,19 @@ public class RobotBody : MonoBehaviour
     {
         if (laid || hips == null) return;
         laid = true;
+        if (swims && chest != null)
+        {
+            phase = (phase + Time.deltaTime / Mathf.Lerp(TreadSeconds, StrokeSeconds, moving)) % 1f;
+            // Forward into the stroke from the hips, riding a little higher so the head stays out.
+            hips.SetPositionAndRotation(hips.position + Vector3.up * (Lift * moving), Quaternion.AngleAxis(Mathf.Min(Lean * moving + tilt, 100f), transform.right) * hips.rotation);
+            for (int i = 0; i < 2; i++)
+            {
+                float sign = i == 0 ? -1f : 1f;
+                SwimArm(i, sign);
+                SwimLeg(i, sign);
+            }
+            return;
+        }
         if (stride > 0.01f)
         {
             // Crouched: the hips come down and back, the feet stay where they stood.
@@ -149,6 +172,34 @@ public class RobotBody : MonoBehaviour
         for (int i = 0; i < 2; i++)
             if (hands[i].HasValue)
                 Reach(upperArm[i], lowerArm[i], hand[i], hands[i].Value, -transform.up + transform.right * (i == 0 ? -0.6f : 0.6f) - transform.forward * 0.3f);
+    }
+
+    // Breaststroke while moving (reach forward, sweep out, pull in under the chin, back out); sculling
+    // small circles at the sides while treading.
+    void SwimArm(int i, float sign)
+    {
+        var up = chest.up;                                  // toward the head
+        var right = transform.right * sign;
+        var front = Vector3.Cross(transform.right, up);     // the chest's front: down when lying prone
+        var shoulder = upperArm[i].position;
+        float t = phase * Mathf.PI * 2f;
+        var stroke = shoulder + up * (ReachOut * (0.45f + 0.55f * Mathf.Cos(t))) + right * (0.08f + Sweep * Mathf.Max(0f, Mathf.Sin(t))) + front * 0.22f;
+        var tread = shoulder + front * (0.3f + 0.08f * Mathf.Sin(t)) + right * (0.3f + 0.1f * Mathf.Cos(t)) - up * 0.25f;
+        Reach(upperArm[i], lowerArm[i], hand[i], Vector3.Lerp(tread, stroke, moving), right * 0.5f - up * 0.2f - front * 0.1f);
+    }
+
+    // A frog kick, half a stroke behind the arms: feet drawn up and out, then driven back together.
+    // Treading: slow small kicks under the body.
+    void SwimLeg(int i, float sign)
+    {
+        var down = -hips.up;
+        var right = transform.right * sign;
+        var front = Vector3.Cross(transform.right, hips.up);
+        var hip = upperLeg[i].position;
+        float drawn = 0.5f + 0.5f * Mathf.Sin((phase + 0.5f) * Mathf.PI * 2f);
+        float length = Vector3.Distance(upperLeg[i].position, lowerLeg[i].position) + Vector3.Distance(lowerLeg[i].position, foot[i].position);
+        var target = hip + down * (length * 0.97f - Kick * drawn * Mathf.Lerp(0.4f, 1f, moving)) + right * (0.1f + 0.22f * drawn * moving) - front * (0.12f * drawn);
+        Reach(upperLeg[i], lowerLeg[i], foot[i], target, down * 0.4f + right * 0.3f + front * 0.3f);
     }
 
     // A limb of two bones turned so its end is at a place, its middle joint bent the way given.
