@@ -173,9 +173,15 @@ public sealed class IslandPlan
     /// <summary>The ground's height (world y) at a point: below 0 is under the sea's level.</summary>
     public float Height(Vector2 xz) => Shape(xz, out _, out _, out _);
 
+    /// <summary>How many tunnels run under the reef (one to three where there is a reef): ways through for a
+    /// swimmer, from the lagoon to the open sea. In the ground they are channels cut through the reef down to
+    /// the lagoon's floor; the reef's own rock is laid over them as a roof (Life/Reef), at the height
+    /// <see cref="Shape"/> gives with its tunnels left out.</summary>
+    public int Tunnels => reefAt > 0f ? 1 + (int)(Hash(seed, 229) * 2.99f) : 0;
+
     /// <summary>The ground's height at a point, how much it is reef or coral there (0..1), how much rock, and
     /// how far inside a shore the point is (m; negative out in the water).</summary>
-    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore)
+    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
     {
         // The island's own frame: turned, and squeezed along its length so a long island is round here.
         var d = xz - centre;
@@ -222,12 +228,27 @@ public sealed class IslandPlan
                     openDepth = i == 0 ? gapDepth : Mathf.Min(1.15f, gapDepth);
                 }
             }
+            // The tunnels: narrow channels right through the reef, down to the floor on either side of it.
+            // (What the reef is, coral, goes by the reef as it stands over them: its rock is their roof.)
+            float roofed = open;
+            if (tunnels)
+                for (int i = 0; i < Tunnels; i++)
+                {
+                    float at = gapBearing + 130f + i * 47f + Hash(seed, 230 + i) * 110f;
+                    float o = Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(bearing, at)) * Mathf.Deg2Rad * reefR / 6f * 2f - 0.55f);
+                    if (o < open)
+                    {
+                        open = o;
+                        openDepth = 60f;
+                    }
+                }
             float reefDepth = Mathf.Lerp(openDepth, Mathf.Max(0.15f, reefTop + n * 0.35f + Noise(np * 0.21f) * 0.45f), open);
             float fall = 38f + 30f * (Round(1.9f, 97f) * 0.5f + 0.5f);
             float outside = Mathf.Lerp(floorIn, -deep, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((r - reefR) / fall)));
             floor = r < reefR ? floorIn : outside;
             h = Mathf.Max(floor, Mathf.Lerp(floor, -reefDepth, reefShape));
-            coral = reefShape * open;
+            coral = reefShape * roofed;
+            open = roofed;
 
             // Coral heads in the lagoon: lumps that come up to just under the surface.
             if (ashore < -16f && r < reefR - reefAcross)

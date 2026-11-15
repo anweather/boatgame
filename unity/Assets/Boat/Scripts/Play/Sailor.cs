@@ -264,7 +264,8 @@ public class Sailor : MonoBehaviour
         LookingAt = null;
         float dt = Mathf.Min(Time.deltaTime, 0.05f);
         var sea = Sea.Instance;
-        float ground = Ground(at), water = -1000f;
+        float look = Under > 0.05f ? standHeight - 0.05f : 3f;
+        float ground = Ground(at, look), water = -1000f;
         Vector3 flow = Vector3.zero;
         if (sea != null) (water, flow) = sea.Sample(at);
         float depth = water - ground;
@@ -274,8 +275,10 @@ public class Sailor : MonoBehaviour
         var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (speed * dt);
         // (Not up a wall: a step that would climb steeper than it is long is not taken.)
         var next = at + step;
-        float nextGround = Ground(next);
-        if (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f)) at = next;
+        float nextGround = Ground(next, look);
+        // (Nor through a wall of rock, under water: a tunnel's mouth is as wide as it is, and no wider.)
+        bool walled = Under > 0.05f && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * standHeight, step);
+        if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f))) at = next;
         else nextGround = ground;
         stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
 
@@ -294,6 +297,14 @@ public class Sailor : MonoBehaviour
             if (Breath <= 0f) down = -1.6f;
             else if (Under > 0f) down -= 0.3f;              // the body floats up
             Under = Mathf.Clamp(Under + down * dt, 0f, Mathf.Min(deepest, Mathf.Max(0f, depth - 0.7f)));
+            // Under a roof of rock (a tunnel): no higher than it lets you.
+            if (Under > 0.05f)
+            {
+                float eyeNow = floatAt + headAbove - Under;
+                int over = Physics.RaycastNonAlloc(new Vector3(at.x, eyeNow, at.z), Vector3.up, hits, 3f, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < over; i++)
+                    if (hits[i].rigidbody == null && hits[i].distance < 0.4f) Under += 0.4f - hits[i].distance;
+            }
             Breath = Mathf.Clamp01(Breath + (Under > 0.05f ? -dt / breathFor : dt / 3f));
             // (Under water the stroke that went along the view's slope doesn't also go its whole length along the flat.)
             if (Under > 0f) at -= step * (1f - Mathf.Cos(pitch * Mathf.Deg2Rad)) * Mathf.Clamp01(move.y);
@@ -327,10 +338,21 @@ public class Sailor : MonoBehaviour
         if (CouldBoard != null && took) Board(CouldBoard, where);
     }
 
-    // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
-    static float Ground(Vector3 p)
+    // Whether rock stands in the way of a stroke (a face too steep to slide up: a wall, a tunnel's lintel).
+    static bool Walled(Vector3 eye, Vector3 step)
     {
-        int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + 3f, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
+        int n = Physics.SphereCastNonAlloc(eye, 0.2f, step.normalized, hits, step.magnitude + 0.3f, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+            if (hits[i].rigidbody == null && hits[i].distance > 0f && Mathf.Abs(hits[i].normal.y) < 0.45f) return true;
+        return false;
+    }
+
+    // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
+    // (Looked for from a height above the feet: from over the head as a rule, so a step up is found;
+    // from the eyes when under water, so the ground under a roof of rock is the floor, not the roof.)
+    static float Ground(Vector3 p, float from = 3f)
+    {
+        int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + from, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
         float best = -1000f;
         for (int i = 0; i < n; i++)
             if (hits[i].rigidbody == null && hits[i].point.y > best) best = hits[i].point.y;

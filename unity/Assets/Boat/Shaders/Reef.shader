@@ -8,6 +8,8 @@ Shader "Boat/Reef"
     {
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
 
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+
         Pass
         {
             Tags { "LightMode" = "UniversalForward" }
@@ -76,6 +78,8 @@ Shader "Boat/Reef"
                 }
                 // (Soft: light under water comes from all round.)
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) * 0.55 + 0.3) * sunHere) + SampleSH(n) * 1.1;
+                // (What faces down gets little of it: the underside of a table of coral, the roof of a tunnel.)
+                lit *= lerp(0.16, 1.0, smoothstep(-0.7, 0.25, n.y));
                 half3 color = input.color.rgb * lit;
                 if (_SeaUnder > 0.5)
                     return half4(lerp(UnderWater(normalize(p - _WorldSpaceCameraPos), _Time.y), color, ComputeFogIntensity(input.fogFactor)), 1.0);

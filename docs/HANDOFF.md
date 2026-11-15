@@ -297,7 +297,17 @@ adrift; no bed is drawn in the deep, the dive goes to 25 m) and fish (D14: `Shoa
 Checked in stills from a script, not swum by hand.
 **Then "a coral reef too; underwater near islands should feel alive":** `Reef` (coral on the reef
 and in heads on the lagoon's sand, sea grass in beds, weed and boulders on rocks, all from the
-island's seed) and two more fish that keep to the coral (damselfish, parrotfish). Checked by putting the sailor in each place
+island's seed) and two more fish that keep to the coral (damselfish, parrotfish).
+**Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
+"underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
+onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of
+centimetres) and coral grows on a boulder sunk in the bed. **Tunnels under the reef**
+(`IslandPlan.Tunnels`, one to three an island with a reef): the plan cuts a channel through the
+reef to the floor (`Shape(..., tunnels: false)` gives the reef whole), and `Reef.Roof` lays the
+reef's rock over it as a slab with a collider. The swimmer looks for the ground from its eyes when
+under water, is held under a roof, and can't swim through a wall (`Sailor.Walled`). A height map
+can't have a cave: real caves (in a cliff, branching, with air in them) need ground that isn't
+one. Checked by putting the sailor in each place
 from a script, **not by hand with the keys**. Not built: an anchor, tiredness, diving, a body.
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and

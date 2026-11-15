@@ -95,7 +95,9 @@ demo.
 - **Under the water** (built, a first pass: the water's colour and the
   sun's shafts, bubbles, schools of fish and the packs that hunt them):
   a living reef (coral, sea fans, sea grass, weed and boulders, and the
-  small fish that keep to the coral: built, a first pass). Still: things
+  small fish that keep to the coral, and tunnels under the reef: built, a
+  first pass). Still: real caves (in a cliff, branching, with air in
+  them), which need ground that is more than a height map; things
   that live on the bed itself (urchins, clams, a turtle), fish worth
   diving for, hunters that catch, and the reef's cost measured from a
   boat right over it.

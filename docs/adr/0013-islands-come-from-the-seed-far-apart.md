@@ -75,7 +75,15 @@
     weed and boulders on the rocks. What grows where is the island's seed's
     (by what the plan says the bed is there). Built a patch of 28 m at a
     time as the view comes within 70 m, one mesh a patch; grass and fans
-    sway. Seen from under water and, through it, from a boat.
+    sway. Seen from under water and, through it, from a boat. Each thing
+    stands on the bed as drawn, and coral on a boulder sunk in it.
+  - **Tunnels under the reef** (2026-11-15; `IslandPlan.Tunnels`,
+    `Reef.Roof`): one to three where there is a reef, ways through for a
+    swimmer from the lagoon to the open sea. The plan cuts a channel through
+    the reef down to the floor; the reef's own rock is laid over it as a
+    roof, so from above the reef is whole. About 6 m wide and 2 m high.
+    They are slots more than caves: the ground is a height map, and a real
+    cave needs ground that isn't.
 - **Not yet:** mending a holed hull (the test's Backspace puts a boat back
   whole); surf that throws a boat onto the reef; the other signs of an
   island a crew can't see (floating weed, the green of a lagoon on a
