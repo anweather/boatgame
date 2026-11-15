@@ -88,7 +88,12 @@ public static class SailingTestBuilder
         var mask = Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white);
         // The raft alone for now (the user, 2026-11-14): the water, the weather and the effects are got
         // right round one boat before the other designs come back. RaftOnly = false brings them back.
-        var boats = RaftOnly ? new[] { MakeBoat(BoatDesign.Raft, new Vector3(0f, 0f, 0f), bark, cloth, darkWood, bilge, mask) } : new[]
+        // (And the motor canoe beside it, Tab: the test's own, to feel the sea at speed.)
+        var boats = RaftOnly ? new[]
+        {
+            MakeBoat(BoatDesign.Raft, new Vector3(0f, 0f, 0f), bark, cloth, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.MotorCanoe, new Vector3(7f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
+        } : new[]
         {
             MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
             MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), bark, cloth, darkWood, bilge, mask),

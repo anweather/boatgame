@@ -227,7 +227,15 @@ the water lit by roughness; the small waves from an FFT (`SmallWaves`); foam tha
 the wave tops only, bright lines on a shallow bed); things reflected in the water. All five of
 the report's water steps are built, a first pass each, and **wait for the user to judge them in
 play** (the build: `unity/Builds/Windows/Boat.exe`; pictures: `tools/water.sh`). D12's "As built"
-lists the known faults. Left: then the cheap
+lists them; its first known faults (far foam, late whitecaps, brown glitter, reef surf) are mended.
+**The motor canoe** (the user, 2026-11-15: "a less realistic way to move the boat around... a canoe
+with a motor that we can move faster to see how that feels"): the test's second boat (Tab), a wider
+dugout with an outboard (`Motor`, `BoatDesign.MotorCanoe`; hold its tiller: A/D steer, W/S the
+motor), 18 knots, sheds its water. It is the test's own, not one of the game's boats. `tools/fast.sh`
+drives it on autopilot and prints whether it leaves the water: it does (in a fresh breeze, head
+on, flights to 0.6 s, about 5% of the time; in a strong wind to 1 s; across the waves hardly at
+all). It lands on plain buoyancy: there is no slamming yet (`Hull`'s note). Waits for the user to
+say how it feels. Left: then the cheap
 performance items if wanted (cloud march cuts, buoyancy in a Burst job for four boats, two shadow
 cascades). The hawk's screenshots are still not judged.
 

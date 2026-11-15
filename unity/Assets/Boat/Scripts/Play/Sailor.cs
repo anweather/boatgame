@@ -34,6 +34,8 @@ public class Sailor : MonoBehaviour
     // What this sailor does to the boat now, read by Boat.
     public bool HasTiller { get; private set; }
     public float Steer { get; private set; }
+    /// <summary>With a motor's tiller in hand: -1 astern .. 1 ahead.</summary>
+    public float Throttle { get; private set; }
     public float OarPort { get; private set; }
     public float OarStarboard { get; private set; }
     public bool Bailing { get; private set; }
@@ -144,6 +146,7 @@ public class Sailor : MonoBehaviour
                 case Grip.Tiller:
                     HasTiller = true;
                     Steer = move.x;
+                    Throttle = h.motor ? move.y : 0f;
                     anchored = true;
                     break;
                 case Grip.Oar:
@@ -181,7 +184,7 @@ public class Sailor : MonoBehaviour
     void Clear()
     {
         HasTiller = Bailing = false;
-        Steer = OarPort = OarStarboard = 0f;
+        Steer = Throttle = OarPort = OarStarboard = 0f;
     }
 
     void FindLookingAt()

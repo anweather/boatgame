@@ -129,6 +129,11 @@ new idea.
 **Luffing**
 : A sail let out so far it lines up with the wind and flaps, pushing nothing.
 
+**Motor canoe**
+: The sailing test's own fast boat: a dugout with a motor over the stern, to
+  feel the sea at speed. Not one of the game's boats (they have oars and
+  sails only).
+
 **Need**
 : What a living thing must have: food, rest, safety, young to feed, others
   of its kind. What it is doing is what it needs most now, so its behaviour

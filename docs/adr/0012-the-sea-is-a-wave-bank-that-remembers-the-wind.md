@@ -223,11 +223,15 @@
     reflection. A low island at a few hundred metres shows only as short
     streaks under its shore, as it would on rippled water; it has not been
     judged in a flat calm near a tall thing. No measurable cost.
-  - The report's five steps are all built (a first pass each). Known
-    faults: thick foam is a soft-edged blob from far off; the first whitecaps
-    come late (none at strength 2, 8 m/s, where a real sea has a few); the
-    wide glitter in a gale is a dull brown rather than silver; the surf over
-    the reef still uses the old dimpled foam.
+  - The report's five steps are all built (a first pass each). Their first
+    faults, mended the same day: foam far off is torn by a lumpier pattern
+    laid bigger with distance (the bubbles' strings are too thin to see
+    there, so thick foam was a flat sheet); a fresh breeze (strength 2,
+    8 m/s) has a few whitecaps, about 0.7% of the sea; the wide glitter of a
+    rough sea is whitened and brightened to silver; the surf over the reef
+    and the fringe on the sand use the same bubbles as the open sea's foam.
+    Still to judge: foam patches far off in a storm are ragged streaks now
+    but may still be too big.
 - **Not yet:** the sea is the same sea out to the horizon (the wind where
   the view is). A storm five kilometres off should have rougher water under
   it: that needs the sea's state as a field over the map. And in multiplayer

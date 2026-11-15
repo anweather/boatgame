@@ -98,7 +98,7 @@ public class HelmHud : MonoBehaviour
 
     static string Water(Bilge b)
     {
-        if (b.Hold <= 0f) return "Water runs through (awash)";
+        if (b.Hold <= 0f) return "Water runs through or off (it never fills)";
         string state = b.Swamped ? "<color=#ff6655><b>swamped</b></color>" : b.Inflow > 0.001f ? "<color=#ffcc55>shipping water</color>" : "";
         string bail = b.bailers > 0 ? $"  bailing {b.Outflow * 1000f:0} L/s" : "";
         return $"Water in the hull {b.Water * 1000f:0} L of {b.Hold * 1000f:0} ({b.Fill:P0}) {state}{bail}";

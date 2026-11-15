@@ -72,7 +72,7 @@ public class Bilge
         design = d;
         (port, starboard) = HullShape.Gunwale();
         // Full, the hull's own volume holds up its weight and the water's: it floats awash.
-        Hold = d.awash ? 0f : Mathf.Max(0f, hull.Volume - d.mass / WaterDensity);
+        Hold = d.awash || d.shedsWater ? 0f : Mathf.Max(0f, hull.Volume - d.mass / WaterDensity);
         // Inside, the water lies in something like a box: not quite the beam, a share of the length
         // (the ends are fine), as deep as the hull.
         tankBeam = d.beam * 0.75f;

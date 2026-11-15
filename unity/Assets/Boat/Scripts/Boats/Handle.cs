@@ -12,6 +12,8 @@ public class Handle : MonoBehaviour
     public int side;
     [Tooltip("Carried about in the hand (the bucket), rather than fixed to the boat.")]
     public bool carried;
+    [Tooltip("For a tiller: it is a motor's, with its throttle.")]
+    public bool motor;
 
     /// <summary>Who holds it now, if anyone.</summary>
     public Sailor HeldBy { get; set; }
@@ -32,7 +34,7 @@ public class Handle : MonoBehaviour
     /// <summary>What the controls do while it's held.</summary>
     public string Use => grip switch
     {
-        Grip.Tiller => "A/D steer",
+        Grip.Tiller => motor ? "A/D steer, W/S the motor ahead / astern" : "A/D steer",
         Grip.Oar => "W/S row (an oar in each hand: A/D turn)",
         Grip.Sheet => "W ease out / S haul in",
         Grip.Halyard => "W raise / S lower the sail",

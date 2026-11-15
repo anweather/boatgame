@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // The local player at the helm of one boat (the sailing test, U1). Keys:
-//   W / S       row ahead / back water        A / D   steer to port / starboard
+//   W / S       row ahead / back water (a boat with a motor: the motor)   A / D   steer to port / starboard
 //   Q / E       haul the sheet in / let it out (the sail's trim)
 //   R / F       raise the sail / reef it (F again furls it)
 //   Tab         take the next boat's helm     Space   auto-trim on/off (on: the forgiving setting)
@@ -45,7 +45,7 @@ public class Helm : MonoBehaviour
     {
         aboard = on && sailor != null;
         var boat = Boat;
-        if (boat != null) { boat.row = boat.steer = 0f; boat.bailing = 0; }
+        if (boat != null) { boat.row = boat.throttle = boat.steer = 0f; boat.bailing = 0; }
         if (sailor != null)
         {
             sailor.enabled = aboard;
@@ -63,7 +63,7 @@ public class Helm : MonoBehaviour
 
         if (kb != null && kb.tabKey.wasPressedThisFrame || pad != null && pad.buttonNorth.wasPressedThisFrame)
         {
-            boat.row = boat.steer = 0f;
+            boat.row = boat.throttle = boat.steer = 0f;
             boat.bailing = 0;
             current = (current + 1) % boats.Length;
             boat = Boat;
@@ -104,7 +104,9 @@ public class Helm : MonoBehaviour
             if (pad.dpad.down.wasPressedThisFrame) boat.Sail.set = boat.Sail.set > 0.75f ? 0.5f : 0f;
             if (pad.buttonSouth.wasPressedThisFrame) autoTrim = !autoTrim;
         }
-        boat.row = Mathf.Clamp(row, -1f, 1f);
+        bool motor = boat.design.motorPush > 0f;
+        boat.row = motor ? 0f : Mathf.Clamp(row, -1f, 1f);
+        boat.throttle = motor ? Mathf.Clamp(row, -1f, 1f) : 0f;
         boat.steer = Mathf.Clamp(steer, -1f, 1f);
         boat.bailing = bail ? 1 : 0;
 

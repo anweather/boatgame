@@ -41,6 +41,8 @@ public class Hull : MonoBehaviour
     public float referenceSpeed = 1f;
     [Tooltip("The weight the wave-making drag scales with (kg): this hull's own boat's, when it shares a body with others.")]
     public float dragMass;
+    [Tooltip("The most the wave-making drag grows to, as a share of the weight (a hull that planes); 0: no limit.")]
+    public float planingDrag;
 
     /// <summary>The share of the hull's volume under water now (0 out, 1 under), roughly by area.</summary>
     public float Submerged { get; private set; }
@@ -220,6 +222,7 @@ public class Hull : MonoBehaviour
         float fn = Mathf.Abs(along) / Mathf.Sqrt(Gravity * waterlineLength);
         float x = fn / 0.4f;
         float share = waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
+        if (planingDrag > 0f) share = Mathf.Min(share, planingDrag);
         float drag = (dragMass > 0f ? dragMass : body.mass) * Gravity * share;
         // On a shared body, at this hull: a hull dragging on one side turns the boat.
         if (body.gameObject == gameObject) body.AddForce(-Mathf.Sign(along) * drag * fwd);

@@ -4,7 +4,8 @@ using UnityEngine;
 // these through the water model (Hull) and the sail and oar models, not from tuned speeds, so a
 // better material or a new part (docs/IDEAS.md, "Boats") changes a number here and the boat sails
 // differently. The three presets are the paper prototypes' boats (docs/paper/boats.md). No motors:
-// oars (or paddles) and sails only.
+// oars (or paddles) and sails only. (But for the motor canoe, which is the sailing test's own: a
+// way to feel the sea at speed.)
 [System.Serializable]
 public class BoatDesign
 {
@@ -36,6 +37,8 @@ public class BoatDesign
     [Header("Water in the hull")]
     [Tooltip("Water runs straight through (a raft of logs): it never fills, and never sinks.")]
     public bool awash;
+    [Tooltip("Sheds the water it ships as fast as it comes (the test's motor canoe): it never fills.")]
+    public bool shedsWater;
     [Tooltip("Water seeping in through the seams (litres a second): pitch seals them.")]
     public float leak;
 
@@ -48,6 +51,14 @@ public class BoatDesign
     public float strokeSpeed = 3.2f;
     [Tooltip("Seconds per stroke.")]
     public float strokePeriod = 1.6f;
+
+    [Header("Motor (the sailing test's own)")]
+    [Tooltip("The motor's push at a standstill (N); 0 for none.")]
+    public float motorPush;
+    [Tooltip("The speed at which its push has fallen to nothing (m/s).")]
+    public float motorSpeed = 12f;
+    [Tooltip("The most the wave-making drag grows to, as a share of the boat's weight: past its hull speed a fast boat climbs onto its bow wave and planes. 0: no limit (a hull that can't).")]
+    public float planingDrag;
 
     [Header("Steering")]
     [Tooltip("The rudder or steering oar's area under water (m^2).")]
@@ -93,6 +104,21 @@ public class BoatDesign
         rowers = 2, pushPerRower = 130f, strokeSpeed = 3.4f, strokePeriod = 1.3f,
         rudderArea = 0.08f,
         sailArea = 2.0f, sailHeight = 1.2f, mastForward = 0.9f, squareSail = false,
+    };
+
+    // The sailing test's motor canoe: the dugout with an outboard and no sail, a little wider and
+    // heavier so it stays upright at speed, and it sheds the water it ships (at full speed into a
+    // fresh breeze's waves an open canoe fills in half a minute). Not one of the game's boats.
+    public static BoatDesign MotorCanoe => new()
+    {
+        name = "Motor canoe",
+        length = 5.5f, beam = 1.15f, depth = 0.5f, carved = true,
+        sectionSquareness = 3f, endSharpness = 1.1f, sheer = 0.2f, keelDepth = 0.06f, keelLength = 0.8f,
+        mass = 320f, centreOfMassHeight = 0.12f,
+        rowers = 2, pushPerRower = 130f, strokeSpeed = 3.4f, strokePeriod = 1.3f,
+        rudderArea = 0.08f,
+        sailArea = 0f,
+        motorPush = 2600f, motorSpeed = 16f, planingDrag = 0.12f, shedsWater = true,
     };
 
     // An outrigger's float: a small log, pointed at both ends, lashed out to one side of a canoe with two

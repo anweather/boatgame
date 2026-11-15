@@ -20,6 +20,8 @@ public class Boat : MonoBehaviour
     [Header("At the helm")]
     [Tooltip("Rowing: -1 back water .. 1 full ahead.")]
     [Range(-1f, 1f)] public float row;
+    [Tooltip("The motor, if it has one: -1 full astern .. 1 full ahead.")]
+    [Range(-1f, 1f)] public float throttle;
     [Tooltip("Steering: -1 to port .. 1 to starboard (the rudder, and the oars when rowing).")]
     [Range(-1f, 1f)] public float steer;
     [Tooltip("How many of the crew are bailing.")]
@@ -27,6 +29,12 @@ public class Boat : MonoBehaviour
 
     public Sail Sail { get; private set; }
     public Oars Oars { get; private set; }
+    public Motor Motor { get; private set; }
+
+    /// <summary>How long the hull has been wholly out of the water now (s; 0 afloat), the longest such flight, and all of them together.</summary>
+    public float Flying { get; private set; }
+    public float LongestFlight { get; private set; }
+    public float TimeFlying { get; private set; }
     public Rudder Rudder { get; private set; }
     public Bilge Bilge { get; private set; }
     public Hull Hull { get; private set; }
@@ -99,12 +107,14 @@ public class Boat : MonoBehaviour
         collider.convex = true;
         SetUpBody();
         Hull.dragMass = design.mass;
+        Hull.planingDrag = design.planingDrag;
         waterlineLocal = -design.depth * 0.5f;
         Bilge = new Bilge(design, Hull);
         MastBroken = false;
 
         Sail = new Sail(design);
         Oars = new Oars(design);
+        Motor = new Motor(design);
         Rudder = new Rudder(design);
         BuildLook(shape);
     }
@@ -139,11 +149,11 @@ public class Boat : MonoBehaviour
         // when rowing, one side pulls harder than the other.
         // The crew's hands: whoever holds the tiller steers; each hand on an oar is one rower of that
         // side's; each bucket is a bailer.
-        float tiller = 0f, portHands = 0f, starboardHands = 0f;
+        float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
         int buckets = 0;
         foreach (var s in Crew)
         {
-            if (s.HasTiller) tiller = s.Steer;
+            if (s.HasTiller) { tiller = s.Steer; lever = s.Throttle; }
             portHands += s.OarPort;
             starboardHands += s.OarStarboard;
             if (s.Bailing) buckets++;
@@ -160,10 +170,19 @@ public class Boat : MonoBehaviour
             Oars.starboard = -steer * 0.7f;
         }
 
+        // Thrown clear of the water (off a crest, at speed): how long for.
+        bool clear = true;
+        foreach (var b in Craft) clear &= b.Hull.Submerged <= 0.0005f;
+        Flying = clear ? Flying + dt : 0f;
+        if (clear) TimeFlying += dt;
+        LongestFlight = Mathf.Max(LongestFlight, Flying);
+
         Bilge.bailers = bailing + buckets;
         Bilge.Step(Body, transform, Hull, dt);
         Oars.Apply(Body, transform, waterlineLocal, dt);
         Rudder.Apply(Body, transform, Hull.WaterVelocity);
+        Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
+        Motor.Apply(Body, transform, sea, Rudder.angle);
         Sail.Apply(Body, transform, sea.WindAt(transform.position)); // the wind here, gusts and all
 
         // The mast bends with its sail's push; past its strength it breaks.
@@ -522,7 +541,13 @@ public class Boat : MonoBehaviour
         pivot.localPosition = new Vector3(0f, design.sheer + 0.05f, -half + 0.05f);
         tillerVisual = pivot;
         Part(pivot, "Bar", trimMaterial, new Vector3(0f, 0f, 0.45f * size), new Vector3(0.05f, 0.05f, 0.9f * size));
-        AddHandle(pivot, Grip.Tiller, 0, new Vector3(0f, 0f, 0.85f * size));
+        AddHandle(pivot, Grip.Tiller, 0, new Vector3(0f, 0f, 0.85f * size)).motor = design.motorPush > 0f;
+        if (design.motorPush > 0f)
+        {
+            // The motor: a head on the stern and a leg down to the propeller, turning with the tiller.
+            Part(pivot, "Motor", trimMaterial, new Vector3(0f, 0.1f, -0.2f), new Vector3(0.3f, 0.32f, 0.45f));
+            Part(pivot, "Leg", trimMaterial, new Vector3(0f, -0.45f, -0.25f), new Vector3(0.08f, 0.9f, 0.14f));
+        }
 
         // The oars: one each side, over the gunwale amidships, the blade out and down in the water.
         for (int i = 0; i < 2; i++)
