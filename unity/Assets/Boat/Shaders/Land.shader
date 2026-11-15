@@ -1,0 +1,198 @@
+// The ground (SeaBed.cs): the sea's bed, the reef and the island, coloured by what it is. Sand at the
+// shore and under the water (darker where it is wet), grass and scrub above the beach where the ground
+// is gentle, bare rock where it is steep, and coral brown on the reef and the coral heads (the mesh's
+// colour says where: r reef, g rock). Lit by the sun and the sky, with shadows.
+Shader "Boat/Land"
+{
+    Properties
+    {
+        _Sand ("Sand", Color) = (0.78, 0.71, 0.54, 1)
+        _Grass ("Grass and scrub", Color) = (0.2, 0.33, 0.12, 1)
+        _Rock ("Rock", Color) = (0.3, 0.27, 0.24, 1)
+        _Reef ("Reef", Color) = (0.42, 0.33, 0.24, 1)
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+        CBUFFER_START(UnityPerMaterial)
+        half4 _Sand, _Grass, _Rock, _Reef;
+        CBUFFER_END
+
+        float Hash(float2 p)
+        {
+            p = frac(p * float2(0.1031, 0.1030));
+            p += dot(p, p.yx + 33.33);
+            return frac((p.x + p.y) * p.y);
+        }
+
+        // Smooth noise, 0 to 1 (the ground is near the world's middle, so this keeps its precision).
+        float Noise(float2 p)
+        {
+            float2 i = floor(p), f = frac(p);
+            float2 u = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                half4 color : COLOR;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                half4 color : COLOR;
+                half fogFactor : TEXCOORD2;
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o;
+                o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.color = input.color;
+                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                float3 p = input.positionWS;
+                float3 n = normalize(input.normalWS);
+                float rough = Noise(p.xz * 0.35) * 0.6 + Noise(p.xz * 1.7) * 0.4;
+                float patchy = Noise(p.xz * 0.06);
+
+                // Sand, darker where the sea wets it; a line of weed and shell where the waves leave off.
+                half3 color = _Sand.rgb * (0.86 + 0.24 * rough);
+                color *= lerp(0.72, 1.0, smoothstep(0.1, 0.7, p.y));
+                color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
+                // Grass and scrub above the beach, where the ground is gentle enough to hold soil.
+                float green = smoothstep(1.7, 3.6, p.y + (patchy - 0.5) * 2.2 + (rough - 0.5) * 0.8) * smoothstep(0.45, 0.62, n.y);
+                color = lerp(color, _Grass.rgb * (0.7 + 0.6 * rough) * lerp(half3(1.25, 1.1, 0.7), half3(0.8, 1.0, 0.9), patchy), green);
+                // Rock where it is steep, and where the mesh says so (the rocks in the water).
+                float bare = max(input.color.g, (1.0 - smoothstep(0.42, 0.58, n.y + (rough - 0.5) * 0.12)) * smoothstep(0.3, 1.2, p.y));
+                color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
+                // Coral: brown and blotched, under the water.
+                float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
+                color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(p.xz * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(p.xz * 0.23)), coral);
+
+                Light light = GetMainLight(TransformWorldToShadowCoord(p));
+                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation) + SampleSH(n);
+                return half4(MixFog(color * lit, input.fogFactor), 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+
+            float4 Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL) : SV_POSITION
+            {
+                float3 positionWS = TransformObjectToWorld(positionOS.xyz);
+                float3 normalWS = TransformObjectToWorldNormal(normalOS);
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
+                #if UNITY_REVERSED_Z
+                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                return positionCS;
+            }
+
+            half4 Frag() : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        // The sea reads the camera's depth to see the bed through the water: the ground must be in it.
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+
+            float4 Vert(float4 positionOS : POSITION) : SV_POSITION
+            {
+                return TransformObjectToHClip(positionOS.xyz);
+            }
+
+            half4 Frag() : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+            };
+
+            Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
+            {
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(normalOS);
+                return o;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                return half4(normalize(input.normalWS), 0.0);
+            }
+            ENDHLSL
+        }
+    }
+}

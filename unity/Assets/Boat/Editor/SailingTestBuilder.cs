@@ -58,7 +58,11 @@ public static class SailingTestBuilder
         // Water in the air: spray off the crests and the bows, rain round the view (D12).
         sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
         var bed = new GameObject("Sea bed").AddComponent<SeaBed>();
-        bed.material = Mat("Sand", Lit(), new Color(0.76f, 0.69f, 0.52f), smoothness: 0.1f);
+        // The ground coloured by what it is (sand, grass, rock, reef), and palms behind the beaches.
+        bed.material = Mat("Land", Shader.Find("Boat/Land"), Color.white);
+        bed.palmTrunk = Mat("Palm trunk", Lit(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
+        bed.palmLeaf = Mat("Palm leaf", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
+        bed.palmLeaf.SetFloat("_Cull", 0f); // both sides
 
         // The boats, side by side, bows toward the island.
         // Painted wood, bark and cloth (Paint): the hull's texture repeats every 2 m along it.

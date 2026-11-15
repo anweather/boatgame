@@ -52,6 +52,16 @@ All on branch `u1-sailing-test` (not merged to `main`).
   over strength 2; a wider glint far off. Judged on screenshots aboard at strengths 1, 2 and 3.5:
   it reads as sea, still a little harsh (dark water against bright sky in the ripples). The user
   said the close water "doesn't look like ocean" before this pass and hasn't judged it since.
+- **The island, organic (first pass, `SeaBed`, `Land.shader`, `Look/PalmShape`):** the user asked for
+  islands "more organic" with "terrain and slopes and palm trees" after spotting the reef's perfect
+  circle. The shore, the reef (its width, its top, a deep gap and two shallow breaks), the lagoon's
+  floor and the fall to the deep are all bent by the seed's noise; three hills up to 24 m; coral
+  heads in the lagoon; the ground is coloured by height and slope (sand, wet sand, grass, rock,
+  reef) by its own shader (with depth passes, so the sea still sees the bed through the water);
+  about a hundred palms grown from numbers stand in groves behind the beaches. Judged on shots from
+  above, from the sea, from the lagoon and among the palms. Weak: it still reads as one hill; the
+  grass is one flat green; no bushes, rocks on land or surf line; palms don't sway and have no
+  collider; one island only (the generator takes a seed, so more can come).
 - **High seas, gusts, lightning, sheets of rain (first pass; D12's "As built"):** wind strengths 5
   (storm, 7.5 m sea) and 6 (hurricane, 13 m); gusts as a pure function of place and clock, seen on
   the water and felt in the sail (`Sea.WindAt`); `Lightning` (flashes fixed by the seed and clock,
@@ -178,10 +188,11 @@ All on branch `u1-sailing-test` (not merged to `main`).
 ## Next steps, in order
 
 The user's order (2026-11-14): the wave bank first (done), then wakes, then the rest of D12; then
-high seas, lightning, sheets of rain and gusts (done, first pass); **next a whirlpool "like in
-Pirates of the Caribbean 3"** (a maelstrom a boat is drawn round and down: design it with its sign
-and a way past first, D2 and D5; `docs/IDEAS.md` has "Whirlpool: spinning foam, a roar, birds
-circling; slack water only: time it").
+high seas, lightning, sheets of rain and gusts (done, first pass); then the island made organic
+(done, first pass). **The whirlpool "like in Pirates of the Caribbean 3" is shelved** (the user,
+2026-11-14: "let's shelf the whirlpool for now"); when it comes back, design it with its sign and a
+way past first (D2, D5; `docs/IDEAS.md`: "spinning foam, a roar, birds circling; slack water only:
+time it"), and ask where it lives and how deadly it is.
 
 1. **The user to judge the wave bank and the wake in play**, then finish the wake (D12 step 5):
    call `Wake.Splash` where things hit the water (the sailor jumping in, an oar's catch, a dropped
