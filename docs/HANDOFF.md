@@ -218,6 +218,17 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 ## Next steps, in order
 
+**Now (the user, 2026-11-15: "start executing this plan"): the plan in
+`reports/Better water and 60 fps.md`.** Done: frame times measured in a Windows build
+(`tools/build.sh`, `tools/bench.sh`; 128 to 460 fps at 1440p on the RTX 4080 Super, so the target
+of 60 on an RTX 4070 holds with room); the 85 ms hitch every 2 s fixed (the birds re-finding roosts);
+the water lit by roughness; the small waves from an FFT (`SmallWaves`). Left, in order: **foam that
+stays** (a foam texture round the view fed by the small waves' squeeze and the bank's Jacobian,
+fading over tens of seconds; the blobby whitecaps at strength 4 and up are now the worst thing on
+the water), **light in the water** (physical), **reflections of things**; then the cheap
+performance items if wanted (cloud march cuts, buoyancy in a Burst job for four boats, two shadow
+cascades). The hawk's screenshots are still not judged.
+
 The user's order (2026-11-14): the wave bank first (done), then wakes, then the rest of D12; then
 high seas, lightning, sheets of rain and gusts (done, first pass); then the island generator
 (done, D13); then birds (done, D14, first pass). More life is to come on the same foundation (the

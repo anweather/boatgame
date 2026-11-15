@@ -167,6 +167,32 @@
     middle-sized chop on their faces; crests don't tumble; a storm cell is
     keyed by its place in the list, so two players could count different
     flashes for the same cell; under the surface the sea isn't drawn.
+- **As built (realistic small waves and light, `SmallWaves`, `Sea.shader`,
+  2026-11-15; the research is `reports/Better water and 60 fps.md`):** the
+  user wants "more realistic water to set it apart", as the clouds are.
+  - **The small waves are an FFT** (`SmallWaves`, `SmallWaves.compute`): every
+    wave from 3.5 m down to 2.3 cm, as three tiling squares (37 m, 7.3 m,
+    1.45 m, 256 texels each) summed on the graphics card each frame. Each wave
+    runs at its own speed, so the pattern re-forms as real ripples do. A wave's
+    phase is fixed by the seed and the shared clock (speeds are whole multiples
+    of a turn in 120 s, so the clock loops without a jump); most run down the
+    wind. They replace the painted ripple picture slid across the sea (still
+    read for the foam's torn edges). For looks only: boats float on the wave
+    bank, which has every longer wave (D3 holds).
+  - **The water is lit by its roughness:** the sea's whole slope variance for
+    the wind (Cox and Munk) is shared between what a pixel sees as waves and
+    what it can't (far off or at a glancing angle it reads a blurred copy of
+    the squares, and the smallest real waves are in no square). The unseen part
+    is GGX roughness for the sun's glitter and the sky's reflection, with the
+    rough sea's mean Fresnel (Bruneton 2010). This replaced a guessed glint and
+    pixels that were either sky or dark water.
+  - Checked by `tools/small.cs` (the slopes are the heights' own to 0.996; the
+    squares' slope variance comes to 0.94 of the 1 aimed at) and
+    `tools/water.sh` (the close water from seven views at a wind by hand).
+    Cost: none measurable in the build's benchmark (`tools/bench.sh`).
+  - Still to do, in the report's order: foam that stays (laid where crests
+    squeeze, fading over tens of seconds); the light inside the water worked
+    out physically; things reflected in the water.
 - **Not yet:** the sea is the same sea out to the horizon (the wind where
   the view is). A storm five kilometres off should have rougher water under
   it: that needs the sea's state as a field over the map. And in multiplayer

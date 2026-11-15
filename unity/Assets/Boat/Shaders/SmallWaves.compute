@@ -1,0 +1,101 @@
+// The sea's small waves (SmallWaves.cs, D12): three tiling squares of sea, each the sum of some
+// 65,000 waves that each run at their own speed (an inverse FFT, after Tessendorf 2001). Each wave's
+// phase is fixed by the seed; its height follows the wind's way. For looks only: boats float on the
+// wave bank (SeaWaves), which carries every wave longer than these.
+//   Spectrum: every wave's height and phase now, as the four fields the sea's shader reads.
+//   Step: one stage of the FFT, along x or along y.
+//   Assemble: one square's fields into its texture.
+#pragma kernel Spectrum
+#pragma kernel Step
+#pragma kernel Assemble
+
+#define N 256
+#define TWO_PI 6.2831853
+
+RWTexture2DArray<float4> _Out;
+Texture2DArray<float4> _In;
+RWTexture2D<float4> _Final;
+
+float4 _Sizes;        // each square's side (m)
+float4 _KLow, _KHigh; // each square's waves: wavenumbers from, to (rad/m)
+float4 _Wind;         // the way the wind blows toward (x, z), unit; z: the least wavenumber of all; w: the norm
+float _Time;          // the shared clock within its loop (s)
+float _Omega0;        // 2 pi / the loop (rad/s): every wave's speed is a whole multiple, so the loop closes
+int _Seed;
+int _Stage, _Vertical, _First, _Cascade;
+
+uint Hash(uint v)
+{
+    v = v * 747796405u + 2891336453u;
+    uint w = ((v >> ((v >> 28u) + 4u)) ^ v) * 277803737u;
+    return (w >> 22u) ^ w;
+}
+
+// A fixed complex number for a wave, each part with the bell curve's spread of 1 (no chance: the seed).
+float2 Gauss(uint2 n, uint z)
+{
+    uint h = Hash(n.x + N * n.y + N * N * z + 7919u * (uint)_Seed);
+    float u1 = (Hash(h) + 1.0) / 4294967297.0, u2 = Hash(h ^ 0x9e3779b9u) / 4294967296.0;
+    float r = sqrt(-2.0 * log(u1));
+    return r * float2(cos(TWO_PI * u2), sin(TWO_PI * u2));
+}
+
+// A wave's height (m, for a sea whose small waves' slopes have a variance of 1): equal slope in every
+// octave of wavelength, most of it running down the wind.
+float Height(float2 k, uint z)
+{
+    float kl = length(k);
+    if (kl < _KLow[z] || kl >= _KHigh[z]) return 0.0;
+    float along = dot(k / kl, _Wind.xy);
+    float spread = (0.15 + 0.85 * along * along * (along > 0.0 ? 1.0 : 0.1)) / 0.38375;
+    float gentle = smoothstep(_Wind.z, _Wind.z * 1.6, kl);
+    float dk = TWO_PI / _Sizes[z];
+    return sqrt(_Wind.w * spread * gentle) / (kl * kl) * dk;
+}
+
+[numthreads(8, 8, 1)]
+void Spectrum(uint3 id : SV_DispatchThreadID)
+{
+    uint z = id.z;
+    int2 n = id.xy;
+    int2 s = n - (n >= N / 2 ? N : 0);
+    float2 k = TWO_PI * s / _Sizes[z];
+    float kl = length(k);
+    if (kl < 1e-6) { _Out[id] = 0.0; return; }
+    float2 here = Gauss(id.xy, z) * Height(k, z) * 0.5;
+    float2 there = Gauss((N - id.xy) % N, z) * Height(-k, z) * 0.5;
+    // Gravity, and the water's skin for the smallest.
+    float omega = round(sqrt(9.81 * kl + 7.4e-5 * kl * kl * kl) / _Omega0) * _Omega0;
+    float c = cos(omega * _Time), sn = sin(omega * _Time);
+    // here * e^(i w t) + conj(there) * e^(-i w t)
+    float2 h = float2(here.x * c - here.y * sn, here.x * sn + here.y * c) + float2(there.x * c - there.y * sn, -there.x * sn - there.y * c);
+    // Four real fields from one transform, two to a complex number: the height and how much the
+    // surface is squeezed together (crests, for foam); the slope along x and along z.
+    _Out[id] = float4(h.x + kl * h.y, h.y - kl * h.x, -k.x * h.y - k.y * h.x, k.x * h.x - k.y * h.y);
+}
+
+[numthreads(8, 8, 1)]
+void Step(uint3 id : SV_DispatchThreadID)
+{
+    uint x = _Vertical ? id.y : id.x;
+    uint span = 1u << _Stage, block = span << 1;
+    uint j = x & (block - 1u);
+    bool top = j < span;
+    uint ia = top ? x : x - span, ib = ia + span;
+    float angle = TWO_PI * (top ? j : j - span) / block;
+    float2 w = float2(cos(angle), sin(angle));
+    // (The first stage reads the waves in bit-reversed order.)
+    if (_First) { ia = reversebits(ia) >> 24; ib = reversebits(ib) >> 24; }
+    float4 a = _In[_Vertical ? uint3(id.x, ia, id.z) : uint3(ia, id.y, id.z)];
+    float4 b = _In[_Vertical ? uint3(id.x, ib, id.z) : uint3(ib, id.y, id.z)];
+    float4 wb = float4(w.x * b.x - w.y * b.y, w.x * b.y + w.y * b.x, w.x * b.z - w.y * b.w, w.x * b.w + w.y * b.z);
+    _Out[id] = top ? a + wb : a - wb;
+}
+
+// rg: the slope (dy/dx, dy/dz); b: the height; a: the squeeze (above 0 at crests).
+[numthreads(8, 8, 1)]
+void Assemble(uint3 id : SV_DispatchThreadID)
+{
+    float4 f = _In[uint3(id.xy, _Cascade)];
+    _Final[id.xy] = float4(f.z, f.w, f.x, -f.y);
+}

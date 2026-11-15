@@ -77,6 +77,14 @@ Shader "Boat/Sea"
             SAMPLER(sampler_SeaDetail);
             float4 _SeaWind; // the way the wind blows toward (x, z), its strength (0 calm .. 4 gale), its speed (m/s)
             float4 _SeaDriftA, _SeaDriftB, _SeaDriftC; // how far each layer of ripples has drifted (in tiles)
+            // The small waves (SmallWaves.cs): three tiling squares worked out each frame, for slopes with a
+            // variance of 1. rg the slope (x, z), b the height, a the squeeze (crests).
+            TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+            TEXTURE2D(_SeaSmall1);
+            TEXTURE2D(_SeaSmall2);
+            float4 _SeaSmallSize; // each square's side (m); w: 1 when they are there
+            float4 _SeaSmallShiftA, _SeaSmallShiftB; // where the sea's mesh is in each square's repeat (in tiles)
+            float4 _SeaSmallOctaves; // the octaves of wavelength each square holds; w: all of them
             float _SeaDetailKept[10]; // the share of the small waves' slope variance left in each smaller copy of the texture
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
             float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
@@ -107,6 +115,7 @@ Shader "Boat/Sea"
                 float3 normalWS : TEXCOORD1;
                 float4 surf : TEXCOORD2; // Jacobian, the crest's lift (m), distance from the view (m), depth (m)
                 half fogFactor : TEXCOORD3;
+                float2 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's
             };
 
             // The ripples' slope (dy/dx, dy/dz) and the wake's foam at a place.
@@ -203,6 +212,7 @@ Shader "Boat/Sea"
                 o.positionCS = TransformWorldToHClip(p);
                 o.normalWS = n;
                 o.surf = float4(jacobian, offset.y, length(p - _WorldSpaceCameraPos), SeaDepth(p.xz));
+                o.local = input.positionOS.xz + offset.xz;
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -223,34 +233,39 @@ Shader "Boat/Sea"
                 float rain = over.z;
                 float blow = clamp(_SeaWind.z + 2.6 * (over.y - mine.y), 0.0, 6.0) * lerp(1.0, gust, 0.8);
 
-                // Ripples: three sizes of small waves, the two bigger each laid twice drifting apart so they
-                // work against each other and never slide past as a sheet. As steep as the wind makes them
-                // (Cox and Munk's slopes); far off the texture's own blur smooths them, and the light below
-                // spreads to make up for it.
+                // The old picture of ripples, still read for its heights: they tear the foam's edges (the
+                // slopes come from the small waves below).
                 float level = clamp(log(max(input.surf.z, 1.0) / 40.0) / log(5.3), 0.0, 2.99);
                 float3 a0 = DetailFrom(p.xz, 9.0, float2(1.0, 0.0), _SeaDriftA.xy, level);
                 float3 a1 = DetailFrom(p.xz, 9.0, float2(0.809, 0.588), _SeaDriftA.zw, level);
                 float3 b0 = DetailFrom(p.xz, 3.7, float2(0.857, 0.515), _SeaDriftB.xy, level);
                 float3 b1 = DetailFrom(p.xz, 3.7, float2(-0.342, 0.940), _SeaDriftB.zw, level);
                 float3 c0 = Detail(p.xz, 1.3, float2(0.391, 0.921), _SeaDriftC.xy);
-                // (Rain pocks the water: the smallest ripples stand up.)
-                float steep = _Ripple * sqrt(0.003 + 0.005 * wind);
-                float fine = (1.0 + 0.8 * rain) * (1.0 - saturate(input.surf.z / 70.0));
-                c0.xy *= fine;
-                float2 slope = ((a0.xy + a1.xy) * 0.22 + (b0.xy + b1.xy) * 0.3 + c0.xy * 0.4) * steep;
+                c0.z = lerp(0.5, c0.z, 1.0 - saturate(input.surf.z / 70.0));
 
-                // How rough the water is here: the sea's whole slope variance for this wind (Cox and Munk),
-                // less what the pixel still sees as ripples. A pixel covers more water the further and the
-                // more glancing it is, and reads a smaller copy of the ripples' texture: what that copy has
-                // lost is lit as roughness, so the far sea is never a mirror.
-                float2 fx = ddx(p.xz), fy = ddy(p.xz);
-                float major = max(length(fx), length(fy)), minor = min(length(fx), length(fy));
-                float lod = log2(max(sqrt(major * max(minor, major / 8.0)) * 256.0, 1e-4)); // for a tile a metre wide
-                // (Seen whole, the ripples stand for most of the sea's slopes: the texture has no waves as
-                // small as the real sea's smallest, which a near pixel would see one by one.)
-                float seen = (2.0 * 0.0484 * KeptFrom(lod - 3.17, level) + 2.0 * 0.09 * KeptFrom(lod - 1.888, level) + 0.16 * fine * fine * Kept(lod - 0.379)) / 0.4368;
+                // The small waves themselves: three squares of sea, each the sum of thousands of waves running
+                // at their own speeds (SmallWaves.cs). As steep as the wind here makes the sea (Cox and Munk's
+                // slopes; rain pocks it steeper). What a pixel can't see of them (far off, or at a glancing
+                // angle, it reads a blurred copy that has lost the shortest) is lit as roughness instead, so
+                // the far sea is never a mirror; so are the waves smaller than the smallest here.
                 float whole = _Ripple * _Ripple * (0.003 + 0.00512 * wind) * (1.0 + 0.8 * rain);
-                float mss = max(whole * (1.0 - 0.88 * saturate(seen)), 0.0004);
+                float2 slope = 0.0;
+                float seen = 0.0, squeeze = 0.0;
+                if (_SeaSmallSize.w > 0.5)
+                {
+                    float2 fx = ddx(input.local), fy = ddy(input.local);
+                    float major = max(length(fx), length(fy)), minor = min(length(fx), length(fy));
+                    float lod = log2(max(sqrt(major * max(minor, major / 8.0)) * 256.0, 1e-4)); // for a square a metre wide
+                    float4 s0 = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, input.local / _SeaSmallSize.x + _SeaSmallShiftA.xy);
+                    float4 s1 = SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, input.local / _SeaSmallSize.y + _SeaSmallShiftA.zw);
+                    float4 s2 = SAMPLE_TEXTURE2D(_SeaSmall2, sampler_SeaSmall0, input.local / _SeaSmallSize.z + _SeaSmallShiftB.xy);
+                    float3 left = saturate(1.0 - max(lod - log2(_SeaSmallSize.xyz), 0.0) / _SeaSmallOctaves.xyz);
+                    seen = dot(left, _SeaSmallOctaves.xyz) / _SeaSmallOctaves.w;
+                    float steep = sqrt(0.85 * whole);
+                    slope = (s0.xy + s1.xy + s2.xy) * steep;
+                    squeeze = (s0.w + s1.w + s2.w) * steep;
+                }
+                float mss = max(whole * (1.0 - 0.85 * seen), 0.0004);
 
                 // And the wake: bow waves, rings, the trail astern.
                 float wakeFoam;

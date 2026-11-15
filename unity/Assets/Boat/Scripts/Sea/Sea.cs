@@ -45,6 +45,9 @@ public class Sea : MonoBehaviour
     /// <summary>The sea in the scene, if there is one.</summary>
     public static Sea Instance { get; private set; }
 
+    /// <summary>The sea mesh's place (x, z): what the waves, and the small waves' squares, are measured from.</summary>
+    public (double x, double z) Origin => (originX, originZ);
+
     /// <summary>The weather here at a time on the shared clock, when the weather drives the sea (Sky sets
     /// it): the sea remembers the wind's last minutes through it. Null when the wind is set by hand.</summary>
     public System.Func<double, SeaWeather> past;
