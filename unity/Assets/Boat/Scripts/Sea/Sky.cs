@@ -44,7 +44,6 @@ public class Sky : MonoBehaviour
     Texture2D region, region2;
     const int RegionTexels = 128;
     readonly WeatherCells.Systems systems = new();
-    static readonly int SeaRainId = Shader.PropertyToID("_SeaRain");
     Vector2 windHere, placeHere;
     readonly WeatherCells.Systems pastSystems = new();
     System.Func<double, SeaWeather> pastWeather;
@@ -323,8 +322,6 @@ public class Sky : MonoBehaviour
             nextAmbient = Time.time + 5f;
             DynamicGI.UpdateEnvironment(); // the ambient light, from the sky as it is now
         }
-        // Rain on the water: it pocks the surface and hides what's under it.
-        Shader.SetGlobalFloat(SeaRainId, Mathf.Max(h.storm, h.rainSheet));
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
         sea.weather = Felt(sea.weather, windHere, h.storm);

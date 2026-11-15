@@ -1,0 +1,59 @@
+// Spray and rain (Spray.cs): soft round specks, lit by the sun and the sky, drawn over the sea.
+Shader "Boat/Spray"
+{
+    SubShader
+    {
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
+
+        Pass
+        {
+            Name "Spray"
+            Tags { "LightMode" = "UniversalForward" }
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                half4 color : COLOR;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                half4 color : COLOR;
+                float2 uv : TEXCOORD0;
+                half fogFactor : TEXCOORD1;
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                // Water in the air takes the light there is: the sun's and the sky's.
+                half3 lit = GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 0.9;
+                o.color = half4(input.color.rgb * lit, input.color.a);
+                o.uv = input.uv;
+                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                float2 d = input.uv - 0.5;
+                half soft = saturate(1.0 - dot(d, d) * 4.0);
+                return half4(MixFog(input.color.rgb, input.fogFactor), input.color.a * soft * soft);
+            }
+            ENDHLSL
+        }
+    }
+}

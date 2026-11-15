@@ -92,11 +92,28 @@
     sea; foam streaks down the wind; light rippling on the bed; nothing
     under water is lit less for being deep until the sea is drawn over it,
     so from under the surface it would look wrong.
-  - **A storm on the water, so far:** a gale's sea (3.6 m), whitecaps on the
-    highest crests, rain pocking the water and hiding what's under it, the
-    murk stirred up, the light dimmed and the haze thick (D10). Not yet
-    frightening: no spray off the crests or the bow, no crests that break
-    and tumble, no streaks of foam down the wind, no sound.
+- **As built (a storm on the water, `Spray`, `Sea.shader`, 2026-11-14):** a
+  first pass, tuned by eye on screenshots of a storm set overhead by hand.
+  - **The weather over each stretch of water:** the sea's shader reads the
+    sky's regional textures, so the water is dark under a storm and bright
+    where the sun gets through, rain pocks it and hides what's under it, and
+    it is white under a far gale (a storm's own wind whitens its water). No
+    sun glint under thick cloud.
+  - **Whitecaps and streaks:** more crests break the harder it blows; over
+    strength 2.6 foam is blown into lines down the wind, in patches. The
+    lines lie along the two of sixteen fixed ways nearest the wind's,
+    cross-faded, so a turning wind never swings them round.
+  - **Spray (`Spray`):** specks torn off the highest crests round the view
+    and carried down the wind; a burst where a bow comes down into the water
+    or meets a wave fast (with a splash in the wake), and a feather off the
+    bow at speed. **Rain** round the view under a rain cloud, slanting with
+    the wind.
+  - With what was there: a gale's sea (3.6 m), the murk stirred up, the
+    light dimmed and the haze thick (D10).
+  - Not done: crests that break and tumble; sound; lightning and the gust
+    front (D11 step 3); a sea any higher than a gale's (the rogue wave
+    group, swell from the lows). The streaks near the view still look like
+    scratches; spray off the crests is faint in the shots.
 - **As built (step 5, the wake, `Wake`, `Wake.shader`, 2026-11-14):** a first
   pass, tuned by eye on three screenshots.
   - A texture of 1024 texels over a 128 m square follows the view (12.5 cm a

@@ -80,6 +80,8 @@ public class Sea : MonoBehaviour
     static readonly float[] LayerSize = { 9f, 9f, 3.7f, 3.7f, 1.3f }, LayerTurn = { 0f, 36f, 31f, 110f, 67f },
         LayerSpeed = { 1f, 0.7f, 1.25f, 0.85f, 1.6f }, LayerAcross = { 0.1f, -0.12f, -0.09f, 0.11f, 0.05f };
     double driftedAt = double.NaN;
+    float streaked;
+    static readonly int StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB");
 
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn];
 
@@ -255,6 +257,16 @@ public class Sea : MonoBehaviour
         Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
         Shader.SetGlobalVector(DriftBId, new Vector4(drifted[2].x, drifted[2].y, drifted[3].x, drifted[3].y));
         Shader.SetGlobalVector(DriftCId, new Vector4(drifted[4].x, drifted[4].y, 0f, 0f));
+        // Foam streaks run down the wind: drawn along the two of sixteen fixed ways nearest the wind's,
+        // each with its share, so the lines never swing round as the wind turns.
+        float windAngle = Mathf.Atan2(toward.y, toward.x) / (Mathf.PI * 2f) * 16f;
+        float slot = Mathf.Floor(windAngle), share = windAngle - slot;
+        streaked = Mathf.Repeat(streaked + run * 4f * dt, 46f);
+        for (int i = 0; i < 2; i++)
+        {
+            float a = (slot + i) / 16f * Mathf.PI * 2f;
+            Shader.SetGlobalVector(i == 0 ? StreakAId : StreakBId, new Vector4(Mathf.Cos(a), Mathf.Sin(a), i == 0 ? 1f - share : share, streaked));
+        }
         // Murk: a high sea stirs the water up, so you see less far into it.
         Shader.SetGlobalFloat(MurkId, murk * (1f + 1.2f * Mathf.Clamp01((w.SignificantHeight - 1f) / 2.5f)));
     }

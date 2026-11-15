@@ -53,6 +53,8 @@ public static class SailingTestBuilder
         sea.material = seaMat;
         // The wake: ripples and foam round the view, pushed by hulls, oars and things falling in (D12).
         sea.gameObject.AddComponent<Wake>().shader = Shader.Find("Hidden/Boat/Wake");
+        // Water in the air: spray off the crests and the bows, rain round the view (D12).
+        sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
         var bed = new GameObject("Sea bed").AddComponent<SeaBed>();
         bed.material = Mat("Sand", Lit(), new Color(0.76f, 0.69f, 0.52f), smoothness: 0.1f);
 

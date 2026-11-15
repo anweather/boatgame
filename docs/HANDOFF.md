@@ -52,6 +52,11 @@ All on branch `u1-sailing-test` (not merged to `main`).
   over strength 2; a wider glint far off. Judged on screenshots aboard at strengths 1, 2 and 3.5:
   it reads as sea, still a little harsh (dark water against bright sky in the ripples). The user
   said the close water "doesn't look like ocean" before this pass and hasn't judged it since.
+- **A storm on the water (first pass, `Spray`, `Spray.shader`, `Sea.shader`; D12's "As built"):** the
+  sea reads the sky's regional textures (dark under a storm, rain on it, white under a far gale);
+  more whitecaps; foam streaks down the wind; spray off crests and bows; rain round the view. Judged
+  on screenshots with `Sky.force` set to a storm: a dark sea with breaking crests, slanting rain and
+  spray at the bow. The user hasn't judged it.
 - **D12 step 5, the wake (first pass, `Wake`, `Wake.shader`; D12's "As built"):** a 128 m texture
   following the view; hulls, oar blades and the sailor drawn into it from above push ripples (a V
   off the bow) and leave foam that fades in 7 seconds; `Wake.Splash` makes rings. Judged on
@@ -168,10 +173,10 @@ The user's order (2026-11-14): the wave bank first (done), then wakes, then the 
    thing), spray where `Hull` sees the bow hit water fast, a wider and coarser foam trail (about
    500 m) so a far boat's wake shows, and tune the strengths (`Wake`'s fields; the foam terms are
    in `Wake.shader`'s Step pass and `Sea.shader`'s last foam line).
-2. **Storms that frighten (the user, 2026-11-14: "big storms should be scary on the water"):**
-   spray off breaking crests and off the bow when it slams, crests that break and tumble, streaks of
-   foam down the wind, more whitecaps (a gale shows few now), a darker sea under the storm, sound.
-   Then the surface's leftovers (D12 step 2): murk by region, cloud shadows on the sea.
+2. **Storms that frighten (the user, 2026-11-14: "big storms should be scary on the water"),
+   what's left:** crests that break and tumble, sound, lightning and the gust front (D11 step 3), a
+   higher sea (the rogue wave group and swell from the lows, D12 step 3), better streaks near the
+   view, stronger crest spray. Then the surface's leftovers (D12 step 2): murk by region.
    Then **the day and night cycle** (the user, 2026-11-14): sunsets and sunrises that look good, a
    star sky that is the same every night for navigation (a catalogue from the seed), with variety:
    planets, meteor showers and comets on fixed dates. Decided by the user: **a moon with a small
@@ -240,6 +245,9 @@ Then the sky's list:
   takes no shots and does no harm; the user can end it with `kill 205192`.
 - The sea is one sea to the horizon, from the wind where the view is: rougher water under a far
   storm, and one sea for two crews far apart, need the sea's state as a field (D12, "Not yet").
+- In one gale shot from inside the heeled longship a patch of sea showed through the hull's inner
+  side: the hull mask only hides the sea where you look down through the boat's open top. Probably
+  older than this session's work (not checked against the old code).
 - Pressing `\` to give the wind back to the weather makes the sea jump once (a test key).
 
 - A building cell (towers, no storm yet) doesn't stand out as a tower in the shader: from 13 to 22 km

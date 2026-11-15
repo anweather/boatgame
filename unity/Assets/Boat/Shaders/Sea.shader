@@ -13,6 +13,9 @@ Shader "Boat/Sea"
     //     reflection lie over it; foam hides it; in a boat's shadow there is no glare;
     //   - the sky in the water at a glancing angle, the sun's glint (a wider, softer path far off) and
     //     its light through the thin tops of the crests;
+    //   - the weather over each stretch of water (Sky.cs's regional textures): the sea is dark under a
+    //     storm and bright where the sun gets through, rain pocks it, and it is white under a far gale;
+    //   - streaks of foam down the wind when it blows hard;
     //   - foam where the crests fold (the waves' Jacobian), whitecaps on the highest crests in a
     //     strong wind, white water over reefs and at the sand.
     Properties
@@ -73,7 +76,13 @@ Shader "Boat/Sea"
             float4 _SeaWind; // the way the wind blows toward (x, z), its strength (0 calm .. 4 gale), its speed (m/s)
             float4 _SeaDriftA, _SeaDriftB, _SeaDriftC; // how far each layer of ripples has drifted (in tiles)
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
-            float _SeaRain; // rain on the water here, 0 to 1 (Sky.cs)
+            float4 _SeaStreakA, _SeaStreakB; // two fixed ways near the wind's: its cos and sin, its share, how far the streaks have run (m)
+
+            // The weather by region (Sky.cs): humidity, tops, storm, overcast; and the high veil, the grey
+            // veil, the rain sheet, stratus. A kilometre a texel, round the camera.
+            TEXTURE2D(_CloudRegion);
+            TEXTURE2D(_CloudRegion2);
+            float4 _CloudRegionRect; // x0, z0, 1 / size
 
             // The wake round the view (Wake.cs): r the ripples' height (m), b foam.
             TEXTURE2D(_WakeTex);
@@ -119,6 +128,25 @@ Shader "Boat/Sea"
                 return float3(t.x * turn.x + t.y * turn.y, -t.x * turn.y + t.y * turn.x, t.z);
             }
 
+            // How much of the sun reaches the water under the weather (as Sky.cs dims the sun where you
+            // are), and the storm and the rain there.
+            float3 Weather(float2 xz)
+            {
+                if (_CloudRegionRect.z <= 0.0) return float3(1.0, 0.0, 0.0);
+                float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+                float4 a = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_LinearClamp, uv, 0);
+                float4 b = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_LinearClamp, uv, 0);
+                float light = lerp(1.0, 0.3, a.b) * lerp(1.0, 0.7, a.a) * lerp(1.0, 0.85, b.r) * lerp(1.0, 0.35, b.g) * lerp(1.0, 0.5, b.b) * lerp(1.0, 0.4, b.a);
+                return float3(light, a.b, max(saturate((a.b - 0.35) * 2.5), b.b));
+            }
+
+            // Foam streaks along one way: long thin lines of the small waves' texture, stretched.
+            float Streaks(float2 xz, float4 way)
+            {
+                float2 uv = float2((xz.y * way.x - xz.x * way.y) / 1.7, (xz.x * way.x + xz.y * way.y - way.w) / 38.0);
+                return smoothstep(0.7, 0.84, SAMPLE_TEXTURE2D(_SeaDetail, sampler_SeaDetail, uv).b) * way.z;
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -143,6 +171,14 @@ Shader "Boat/Sea"
                 float far = saturate(input.surf.z / 400.0);
                 float wind = _SeaWind.w;
 
+                // The weather over this water against the weather over the eye (the sun's light is already
+                // dimmed for there): darker under a storm, brighter where the sun gets through; its rain;
+                // and how hard it blows there (a storm brings its own gale).
+                float3 over = Weather(p.xz), mine = Weather(_WorldSpaceCameraPos.xz);
+                float shade = clamp(over.x / max(mine.x, 0.05), 0.25, 3.0);
+                float rain = over.z;
+                float blow = clamp(_SeaWind.z + 2.6 * (over.y - mine.y), 0.0, 4.0);
+
                 // Ripples: three sizes of small waves, the two bigger each laid twice drifting apart so they
                 // work against each other and never slide past as a sheet. As steep as the wind makes them
                 // (Cox and Munk's slopes); far off the texture's own blur smooths them, and the light below
@@ -154,8 +190,8 @@ Shader "Boat/Sea"
                 float3 c0 = Detail(p.xz, 1.3, float2(0.391, 0.921), _SeaDriftC.xy);
                 // (Rain pocks the water: the smallest ripples stand up.)
                 float steep = _Ripple * sqrt(0.003 + 0.005 * wind);
-                c0.xy *= 1.0 + 2.0 * _SeaRain;
-                float2 slope = ((a0.xy + a1.xy) * 0.22 + (b0.xy + b1.xy) * 0.3 + c0.xy * 0.4 * (1.0 - far)) * steep * (1.0 - 0.6 * far);
+                c0.xy *= (1.0 + 0.8 * rain) * (1.0 - saturate(input.surf.z / 70.0));
+                float2 slope = ((a0.xy + a1.xy) * 0.22 + (b0.xy + b1.xy) * 0.3 + c0.xy * 0.4) * steep * (1.0 - 0.6 * far);
 
                 // And the wake: bow waves, rings, the trail astern.
                 float wakeFoam;
@@ -164,12 +200,12 @@ Shader "Boat/Sea"
 
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation);
+                half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * shade;
 
                 // The water's own colour, lit a little by the sky and the sun.
                 float depth = input.surf.w;
                 half3 body = lerp(_Body.rgb, _Deep.rgb, saturate(0.4 + far));
-                half3 color = body * (SampleSH(n) * 0.7 + sun * saturate(dot(n, light.direction)) * 0.25);
+                half3 color = body * (SampleSH(n) * 0.7 * sqrt(shade) + sun * saturate(dot(n, light.direction)) * 0.25);
 
                 // What is behind the water, seen through it, bent by the ripples (not onto something that
                 // stands in front of the water). Light crosses the water down from the sun to the thing and
@@ -186,7 +222,7 @@ Shader "Boat/Sea"
                 float along = max(0.0, behind - here) / max(dot(-v, -UNITY_MATRIX_V[2].xyz), 0.2);
                 float down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78); // the eye's ray bent into the water
                 float water = along + along * down / max(light.direction.y, 0.2);
-                half3 through = exp(-half3(0.3, 0.07, 0.045) * _SeaMurk * water) * (1.0 - 0.75 * _SeaRain);
+                half3 through = exp(-half3(0.3, 0.07, 0.045) * _SeaMurk * water) * (1.0 - 0.75 * rain);
                 color = lerp(color, SampleSceneColor(bent), through);
 
                 // Light through the crests: thin water facing away from the sun, toward the viewer, glows.
@@ -202,10 +238,12 @@ Shader "Boat/Sea"
                 color = lerp(color, sky, saturate(fresnel * 0.9));
                 float3 h = normalize(light.direction + v);
                 float shine = lerp(700.0, 90.0, saturate(far * 1.5 + 0.08 * _SeaWind.z));
-                color += sun * pow(saturate(dot(n, h)), shine) * lerp(4.0, 0.9, far);
+                // (No glint where the cloud has the sun: only the dimmed light of the sky is left.)
+                float direct = saturate(over.x * 2.0 - 0.5);
+                color += sun * pow(saturate(dot(n, h)), shine) * lerp(4.0, 0.9, far) * direct;
                 // Glare: rough water throws the sun back in a wide patch under it, which lies over whatever
                 // is below. Worst with the sun low and ahead; none in a shadow.
-                color += sun * pow(saturate(dot(n, h)), 40.0) * (0.25 + 0.15 * _SeaWind.z) * lerp(0.03, 1.0, fresnel);
+                color += sun * pow(saturate(dot(n, h)), 40.0) * (0.25 + 0.15 * _SeaWind.z) * lerp(0.03, 1.0, fresnel) * direct;
 
                 // Foam: where the crest folds over, torn up by the small waves' heights, and a thinner lace
                 // trailing off it.
@@ -213,9 +251,16 @@ Shader "Boat/Sea"
                 float fold = saturate((_FoamFold - input.surf.x) / 0.35);
                 float foam = saturate(fold * (0.55 + 1.1 * lace) - (1.0 - fold) * 0.1);
                 // Whitecaps: in a strong wind the highest crests break, more of them the harder it blows.
-                float white = saturate((_SeaWind.z - 2.0) / 2.0);
+                float white = saturate((blow - 2.0) / 2.0);
                 float top = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1));
-                foam = max(foam, white * saturate((top - 1.05 + 0.75 * white) * 2.5) * (0.25 + 1.5 * lace));
+                foam = max(foam, white * saturate((top - 1.05 + 0.5 * white) * 2.0) * (0.25 + 1.5 * lace));
+                // Streaks: over a strong wind the foam is blown into long lines down the wind, thickest in a
+                // gale. (Along two fixed ways near the wind's, cross-faded, so a turning wind never swings
+                // the lines round.)
+                float blown = saturate((blow - 2.6) / 1.2);
+                float lines = Streaks(p.xz, _SeaStreakA) + Streaks(p.xz, _SeaStreakB);
+                // (In patches, as the small waves' bigger lumps have it: not a ruled sheet.)
+                foam = max(foam, blown * lines * saturate(a1.z * 2.4 - 0.7) * (0.1 + 0.9 * lace) * 0.7 * (1.0 - far * 0.7) * saturate(input.surf.z / 30.0));
                 // White water: the waves break where the water is shallower than they are high (over the
                 // reef and the rocks), most on the crests; and a fringe where the sea meets the sand.
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
