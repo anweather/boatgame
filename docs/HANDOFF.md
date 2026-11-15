@@ -1,6 +1,6 @@
 # Handoff
 
-Where the work stands, for the next session. Updated 2026-11-14 (second session).
+Where the work stands, for the next session. Updated 2026-11-14 (third session: the weather systems).
 
 ## Read first
 
@@ -151,11 +151,16 @@ All on branch `u1-sailing-test` (not merged to `main`).
 - The Editor is driven with the `unity` CLI (see `unity/CLAUDE.md`). Tests: `unity command script
   eval --result-only --timeout 300 -- --code "$(cat ../tools/tests.cs)"` (19 pass).
 - Screenshots: `tools/shots.sh <folder>` (aboard and overview). For the sky: `tools/sky.sh <folder>`
-  shoots the fourteen views in `tools/sky-views.txt` (a storm near, far and at dusk; a building cell;
-  damp air low, high, straight up and toward the sun; fair weather; four with the weather set by
-  hand: the halo, a mackerel sky, the grey veil, the rain sheet), each at a fixed clock and time of day, in Play
-  mode, after 90 frames; `python tools/sheet.py <folder>` makes `sheet.png` of them. It leaves Play
-  mode running (`--stop` to end it). Don't pipe it into `head` (that kills it after one shot).
+  shoots the views in `tools/sky-views.txt` (the start's tower building and storming, a storm on a
+  cold front from the clear air behind it and at dusk, the warm sector's deck, fair air behind a
+  cold front, the start's warm front every two minutes from clock 0 to 16 minutes, its cold front
+  from 26 to 34 minutes, and four with the weather set by hand: the halo, a mackerel sky, the grey
+  veil, the rain sheet), each at a fixed clock and time of day, in Play mode, after 90 frames;
+  `python tools/sheet.py <folder>` makes `sheet.png` of them. It leaves Play mode running (`--stop`
+  to end it). Don't pipe it into `head` (that kills it after one shot). The weather comes from the
+  ESE for seed 1: run `tools/weather.cs` before aiming a new view.
+- The weather's cheap check: `unity command eval --result-only --timeout 300 -- "$(cat
+  ../tools/weather.cs)"` (the answer is a JSON string: decode it to read the table).
 - Read an eval's answer with `unity command eval --result-only`: the plain output's "success"
   column is `true` whatever the code returned (this hid that shots were being taken in edit mode,
   where the kept clouds never settle and the camera move lands on the edited scene).
@@ -171,6 +176,18 @@ All on branch `u1-sailing-test` (not merged to `main`).
 - Commit only when the user asks; the branch is `u1-sailing-test`.
 
 ## Loose ends
+
+- A building cell (towers, no storm yet) doesn't stand out as a tower in the shader: from 13 to 22 km
+  it reads as a flat mass or part of a deck. The old code's `tower-near` view looks the same, so
+  it's phase 3's shapes, not the weather; storms (which have a core) draw well. Worth fixing with
+  phase 3, since the start's tower is meant to be the first thing to read.
+- The rain sheet's leading edge and the far grey veil draw as a straight dark band along the
+  horizon in several views (`front-04`, `tower-far`): the sheet's look, not its placement.
+- The wind turns in the northern hemisphere's sense always (`WeatherCells.Wind`); `Sky.latitude`
+  isn't read. A southern map would need the sign flipped.
+- Stratus is filled (0.7 in every warm sector) but not drawn, so the warm sector shows as a deck.
+- The start's tower stands ahead of the warm front, not in unstable air: the one exception to D11's
+  rule, kept so a new crew sees a tower in the first minutes.
 
 - The user said to commit as needed: commit and push on `u1-sailing-test` at each working step.
 - The before and after sheets were in the session's temp scratchpad and may be gone; `tools/sky.sh`
