@@ -222,10 +222,10 @@ All on branch `u1-sailing-test` (not merged to `main`).
 `reports/Better water and 60 fps.md`.** Done: frame times measured in a Windows build
 (`tools/build.sh`, `tools/bench.sh`; 128 to 460 fps at 1440p on the RTX 4080 Super, so the target
 of 60 on an RTX 4070 holds with room); the 85 ms hitch every 2 s fixed (the birds re-finding roosts);
-the water lit by roughness; the small waves from an FFT (`SmallWaves`). Left, in order: **foam that
-stays** (a foam texture round the view fed by the small waves' squeeze and the bank's Jacobian,
-fading over tens of seconds; the blobby whitecaps at strength 4 and up are now the worst thing on
-the water), **light in the water** (physical), **reflections of things**; then the cheap
+the water lit by roughness; the small waves from an FFT (`SmallWaves`); foam that stays
+(`SeaFoam`; D12's "As built" lists its known faults). Left, in order: **light in the water**
+(physical: the green light through crests is still the old painted glow, too strong far off on a
+high sea), **reflections of things**; then the cheap
 performance items if wanted (cloud march cuts, buoyancy in a Burst job for four boats, two shadow
 cascades). The hawk's screenshots are still not judged.
 

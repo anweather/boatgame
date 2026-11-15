@@ -57,6 +57,8 @@ public static class SailingTestBuilder
         sea.gameObject.AddComponent<Wake>().shader = Shader.Find("Hidden/Boat/Wake");
         // The small waves: every wave too short for the wave bank, worked out on the graphics card (D12).
         sea.gameObject.AddComponent<SmallWaves>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SmallWaves.compute");
+        // Foam that stays where crests have broken, round the view (D12).
+        sea.gameObject.AddComponent<SeaFoam>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SeaFoam.compute");
         // Water in the air: spray off the crests and the bows, rain round the view (D12).
         sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
         // The birds: each island's colonies, out fishing by day and home to roost at dusk (D14).

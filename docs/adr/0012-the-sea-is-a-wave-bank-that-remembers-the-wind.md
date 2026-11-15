@@ -190,9 +190,26 @@
     squares' slope variance comes to 0.94 of the 1 aimed at) and
     `tools/water.sh` (the close water from seven views at a wind by hand).
     Cost: none measurable in the build's benchmark (`tools/bench.sh`).
-  - Still to do, in the report's order: foam that stays (laid where crests
-    squeeze, fading over tens of seconds); the light inside the water worked
-    out physically; things reflected in the water.
+  - **Foam that stays** (`SeaFoam`, `SeaFoam.compute`): a square of sea round
+    the view (512 m, half a metre a texel) remembers where crests have broken.
+    Foam is laid where the surface folds over itself (the wave bank's Jacobian,
+    sharpened by the small waves' squeeze) and falls to a third every 9
+    seconds. The square is in the water's resting places, so foam rides the
+    surface as the waves pass and needs no carrying. It thins to lace: it goes
+    first from the middles of its bubbles (`Sea.Lace`, a pattern of packed
+    bubbles painted from numbers, pulled about so it is never a net). How soon
+    a crest breaks is set for each wind strength so that as much of the sea is
+    white as in a real one (`SeaFoam.foldAt`; `tools/foam.cs` prints the
+    share: none at strength 2, 3% at 3, 25% at 4, 56% at 5, 84% at 6, counting
+    thin lace). Beyond the square the foam is where the surface folds now. It
+    replaced the whitecaps laid by height in ragged white patches. Cost: about
+    0.2 ms a frame. For looks only, on each machine.
+  - Still to do, in the report's order: the light inside the water worked
+    out physically; things reflected in the water. Known faults: thick foam
+    is a soft-edged blob from far off; the first whitecaps come late (none at
+    strength 2, 8 m/s, where a real sea has a few); the wide glitter in a gale
+    is a dull brown rather than silver; the green band of light through the
+    crests far off is too strong on a high sea.
 - **Not yet:** the sea is the same sea out to the horizon (the wind where
   the view is). A storm five kilometres off should have rougher water under
   it: that needs the sea's state as a field over the map. And in multiplayer

@@ -148,7 +148,8 @@ is at risk, and the cloud cuts would buy more.
 - Step 1, light by roughness, and step 2, the small waves from an FFT (three squares of 37 m,
   7.3 m and 1.45 m, 256 texels), are built: see D12's "As built". The benchmark shows no
   measurable cost (the old ripple picture's nine reads went; three came).
-- Left: foam that stays, light in the water, reflections of things.
+- Step 3, foam that stays, is built (`SeaFoam`): about 0.2 ms a frame.
+- Left: light in the water, reflections of things.
 
 ## Decided by the designer (2026-11-15)
 

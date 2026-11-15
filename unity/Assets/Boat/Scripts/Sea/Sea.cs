@@ -74,12 +74,13 @@ public class Sea : MonoBehaviour
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs");
     static float[] detailKept;
+    static readonly int LaceId = Shader.PropertyToID("_SeaLace");
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
     static readonly int DetailId = Shader.PropertyToID("_SeaDetail"), WindId = Shader.PropertyToID("_SeaWind"),
         DriftAId = Shader.PropertyToID("_SeaDriftA"), DriftBId = Shader.PropertyToID("_SeaDriftB"),
         DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk");
     // The small waves' texture, and how far each of the shader's five layers of it has drifted (in tiles).
-    Texture2D detail;
+    Texture2D detail, lace;
     readonly Vector2[] drifted = new Vector2[5];
     // Each layer's tile (m), turn (degrees), share of the ripples' speed, and drift across the wind (m/s):
     // the same sizes and turns as Sea.shader's.
@@ -184,6 +185,12 @@ public class Sea : MonoBehaviour
             else DestroyImmediate(detail);
         }
         detail = null;
+        if (lace != null)
+        {
+            if (Application.isPlaying) Destroy(lace);
+            else DestroyImmediate(lace);
+        }
+        lace = null;
         if (surface != null)
         {
             if (Application.isPlaying) Destroy(surface);
@@ -310,6 +317,8 @@ public class Sea : MonoBehaviour
             drifted[i] = new Vector2(Mathf.Repeat(d.x, 1f), Mathf.Repeat(d.y, 1f));
         }
         Shader.SetGlobalTexture(DetailId, detail);
+        if (lace == null) lace = Lace(seed);
+        Shader.SetGlobalTexture(LaceId, lace);
         if (detailKept != null) Shader.SetGlobalFloatArray(DetailKeptId, detailKept);
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
         Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
@@ -332,6 +341,52 @@ public class Sea : MonoBehaviour
     // The small waves, painted from numbers (D2): a few dozen waves running every way, each a whole
     // number of times across the tile so it repeats without a seam. rg the slope (x, z), scaled so its
     // usual size is 1; b the height, 0 to 1. The shader lays it at sizes and turns that never line up.
+    // Foam's pattern, painted from numbers (D2): bubbles packed together, as foam is. r: 0 on the walls
+    // between big bubbles, 1 in their middles; g: the same for small bubbles. Fading foam goes from the
+    // bubbles' middles first, so what is left is strings along the walls: lace. It tiles.
+    static Texture2D Lace(int seed)
+    {
+        const int n = 256;
+        var pixels = new Color[n * n];
+        var cells = new[] { 9, 29 };
+        var value = new float[2][];
+        for (int layer = 0; layer < 2; layer++)
+        {
+            int c = cells[layer];
+            var points = new Vector2[c * c];
+            for (int j = 0; j < c; j++)
+                for (int i = 0; i < c; i++)
+                    points[j * c + i] = new Vector2(i + 0.1f + 0.8f * Unit(seed, 5000 + layer * 4000 + (j * c + i) * 2), j + 0.1f + 0.8f * Unit(seed, 5001 + layer * 4000 + (j * c + i) * 2));
+            var v = value[layer] = new float[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    var at = new Vector2((x + 0.5f) * c / n, (y + 0.5f) * c / n);
+                    int ci = (int)at.x, cj = (int)at.y;
+                    float nearest = 9f, next = 9f;
+                    for (int dj = -1; dj <= 1; dj++)
+                        for (int di = -1; di <= 1; di++)
+                        {
+                            int i = ci + di, j = cj + dj;
+                            var point = points[(j + c) % c * c + (i + c) % c] + new Vector2(i - (i + c) % c, j - (j + c) % c);
+                            float d = (point - at).magnitude;
+                            if (d < nearest) { next = nearest; nearest = d; }
+                            else if (d < next) next = d;
+                        }
+                    v[y * n + x] = Mathf.Clamp01((next - nearest) * 1.6f);
+                }
+        }
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color(value[0][i], value[1][i], 0f, 1f);
+        var texture = new Texture2D(n, n, TextureFormat.RGHalf, true, true)
+        {
+            name = "Sea lace", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4,
+            hideFlags = HideFlags.DontSave,
+        };
+        texture.SetPixels(pixels);
+        texture.Apply(true);
+        return texture;
+    }
+
     static Texture2D Detail(int seed)
     {
         const int n = 256, count = 56;

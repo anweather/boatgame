@@ -85,6 +85,12 @@ Shader "Boat/Sea"
             float4 _SeaSmallSize; // each square's side (m); w: 1 when they are there
             float4 _SeaSmallShiftA, _SeaSmallShiftB; // where the sea's mesh is in each square's repeat (in tiles)
             float4 _SeaSmallOctaves; // the octaves of wavelength each square holds; w: all of them
+            // Foam that stays (SeaFoam.cs): a square round the view, in the water's resting places.
+            TEXTURE2D(_SeaFoamTex);
+            TEXTURE2D(_SeaLace); // foam's pattern (Sea.cs): r big bubbles, g small; 0 on their walls, 1 in their middles
+            float4 _SeaFoamFold; // foam starts where the Jacobian is under x, full by x - y
+            float4 _SeaFoamRect; // its corner from the sea mesh's place (x, z); 1 / its side; 1 when there is one
+            float4 _SeaOrigin; // the sea mesh's place (x, z)
             float _SeaDetailKept[10]; // the share of the small waves' slope variance left in each smaller copy of the texture
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
             float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
@@ -115,7 +121,7 @@ Shader "Boat/Sea"
                 float3 normalWS : TEXCOORD1;
                 float4 surf : TEXCOORD2; // Jacobian, the crest's lift (m), distance from the view (m), depth (m)
                 half fogFactor : TEXCOORD3;
-                float2 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's
+                float4 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's; zw: where this water rests
             };
 
             // The ripples' slope (dy/dx, dy/dz) and the wake's foam at a place.
@@ -212,7 +218,7 @@ Shader "Boat/Sea"
                 o.positionCS = TransformWorldToHClip(p);
                 o.normalWS = n;
                 o.surf = float4(jacobian, offset.y, length(p - _WorldSpaceCameraPos), SeaDepth(p.xz));
-                o.local = input.positionOS.xz + offset.xz;
+                o.local = float4(input.positionOS.xz + offset.xz, input.positionOS.xz);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -253,12 +259,12 @@ Shader "Boat/Sea"
                 float seen = 0.0, squeeze = 0.0;
                 if (_SeaSmallSize.w > 0.5)
                 {
-                    float2 fx = ddx(input.local), fy = ddy(input.local);
+                    float2 fx = ddx(input.local.xy), fy = ddy(input.local.xy);
                     float major = max(length(fx), length(fy)), minor = min(length(fx), length(fy));
                     float lod = log2(max(sqrt(major * max(minor, major / 8.0)) * 256.0, 1e-4)); // for a square a metre wide
-                    float4 s0 = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, input.local / _SeaSmallSize.x + _SeaSmallShiftA.xy);
-                    float4 s1 = SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, input.local / _SeaSmallSize.y + _SeaSmallShiftA.zw);
-                    float4 s2 = SAMPLE_TEXTURE2D(_SeaSmall2, sampler_SeaSmall0, input.local / _SeaSmallSize.z + _SeaSmallShiftB.xy);
+                    float4 s0 = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.x + _SeaSmallShiftA.xy);
+                    float4 s1 = SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.y + _SeaSmallShiftA.zw);
+                    float4 s2 = SAMPLE_TEXTURE2D(_SeaSmall2, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.z + _SeaSmallShiftB.xy);
                     float3 left = saturate(1.0 - max(lod - log2(_SeaSmallSize.xyz), 0.0) / _SeaSmallOctaves.xyz);
                     seen = dot(left, _SeaSmallOctaves.xyz) / _SeaSmallOctaves.w;
                     float steep = sqrt(0.85 * whole);
@@ -348,6 +354,30 @@ Shader "Boat/Sea"
                 float lines = Streaks(p.xz, _SeaStreakA) + Streaks(p.xz, _SeaStreakB);
                 // (In patches, as the small waves' bigger lumps have it: not a ruled sheet.)
                 foam = max(foam, blown * lines * saturate(a1.z * 2.4 - 0.7) * (0.1 + 0.9 * lace) * 0.7 * _Streaks * (1.0 - far * 0.7) * saturate(input.surf.z / 30.0));
+                // Foam that stays: round the view, the foam is where crests have broken in the last half minute
+                // (SeaFoam.cs), thick where one just has and thinning to lace as it fades: it goes first
+                // from the middles of its bubbles (a fixed pattern in the water, Sea.Lace), leaving strings.
+                if (_SeaFoamRect.w > 0.5)
+                {
+                    float2 fuv = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z;
+                    float2 fe = min(fuv, 1.0 - fuv);
+                    float within = saturate(min(fe.x, fe.y) * 12.0);
+                    float kept = SAMPLE_TEXTURE2D(_SeaFoamTex, sampler_LinearClamp, fuv).r;
+                    float2 still = input.local.zw + _SeaOrigin.xy;
+                    // (Pulled about by the old ripple picture, and three sizes of bubble, so it is never a net.)
+                    float3 pull = Detail(still, 23.0, float2(0.94, 0.342), 0.0), tug = Detail(still, 6.1, float2(0.5, 0.866), 0.0);
+                    float2 laced = still + pull.xy * 1.6 + tug.xy * 0.35;
+                    float big = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, laced / 11.3).r, mid = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, laced.yx / 3.7 + 0.37).r;
+                    float tiny = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, laced / 1.9 + 0.61).g;
+                    float holes = saturate(min(big, mid + 0.25) * 0.7 + tiny * 0.2 + (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4 + 0.1);
+                    holes = lerp(holes, 0.5, saturate(input.surf.z / 250.0)); // too far to see the bubbles: an even grey
+                    float stays = saturate((kept * 1.5 - holes * 0.85) * 2.2) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
+                    // Beyond the square: where the surface is folding now, a little wider (for the patches
+                    // that would be left), torn by the same pattern.
+                    float folding = saturate((_SeaFoamFold.x + 0.1 - input.surf.x) / _SeaFoamFold.y);
+                    float beyond = saturate((folding * 1.5 - holes * 0.85) * 2.2) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
+                    foam = lerp(beyond, stays, within);
+                }
                 // White water: the waves break where the water is shallower than they are high (over the
                 // reef and the rocks), most on the crests; and a fringe where the sea meets the sand.
                 float breakDepth = max(_SeaHs * 0.9, 0.35);

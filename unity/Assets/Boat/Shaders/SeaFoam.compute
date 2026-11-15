@@ -1,0 +1,51 @@
+// Foam that stays (SeaFoam.cs, D12): a square of sea round the view that remembers where crests have
+// broken. Each frame, foam is laid wherever the surface folds over itself now (the wave bank's
+// Jacobian, as the sea's shader works it out, sharpened by the small waves' squeeze), and what was
+// there fades. So a whitecap leaves a patch that thins into lace behind the crest that made it.
+//
+// The square is in the water's resting places, not where the waves have carried it: foam rides the
+// surface back and forth as the waves pass, as real foam does, and needs no carrying here.
+#pragma kernel Step
+
+#define SEA_MAX_WAVES 64
+float4 _SeaWaveSetA[SEA_MAX_WAVES]; // (dir.x, dir.z, k, a), as SeaWaves.hlsl
+float4 _SeaWaveSetB[SEA_MAX_WAVES]; // (Q, phase, omega, 0)
+int _SeaWaveCount;
+
+Texture2D<float> _Prev;
+RWTexture2D<float> _Next;
+Texture2D<float4> _Small;      // the small waves' biggest square (a: the squeeze)
+SamplerState sampler_LinearRepeat;
+
+float4 _Window;  // the square's corner from the sea mesh's place (x, z); a texel (m); texels a side
+float4 _Moved;   // how many texels the square has moved since _Prev (x, z)
+float4 _Foaming; // foam starts where the Jacobian is under x, full by x - y; z: how much a full fold lays this step; w: what is left of old foam
+float4 _SmallAt; // 1 / the small square's side; where the mesh is in its repeat (x, z); how steep the small waves are
+
+[numthreads(8, 8, 1)]
+void Step(uint3 id : SV_DispatchThreadID)
+{
+    float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
+    float jxx = 1, jzz = 1, jxz = 0;
+    for (int i = 0; i < _SeaWaveCount; i++)
+    {
+        float4 A = _SeaWaveSetA[i];
+        float4 B = _SeaWaveSetB[i];
+        float fade = saturate((6.2831853 / A.z / _Window.z - 2.0) * 0.5);
+        float qaks = B.x * A.w * fade * A.z * sin(A.z * dot(A.xy, x0) - B.y);
+        jxx -= qaks * A.x * A.x;
+        jzz -= qaks * A.y * A.y;
+        jxz -= qaks * A.x * A.y;
+    }
+    float jacobian = jxx * jzz - jxz * jxz;
+    jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w;
+    float fold = saturate((_Foaming.x - jacobian) / _Foaming.y);
+
+    // What was here: the same water, wherever the square has moved to; spread a little, so a patch softens.
+    int2 from = (int2)id.xy + (int2)_Moved.xy;
+    int n = (int)_Window.w;
+    float old = 0.0;
+    if (from.x >= 1 && from.y >= 1 && from.x < n - 1 && from.y < n - 1)
+        old = _Prev[from] * 0.84 + 0.04 * (_Prev[from + int2(1, 0)] + _Prev[from - int2(1, 0)] + _Prev[from + int2(0, 1)] + _Prev[from - int2(0, 1)]);
+    _Next[id.xy] = min(old * _Foaming.w + fold * _Foaming.z, 1.5);
+}
