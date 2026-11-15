@@ -32,6 +32,8 @@ public class Sea : MonoBehaviour
     public float level;
     [Tooltip("No waves at all, the wind still blowing: for probing a hull on its own.")]
     public bool flat;
+    [Tooltip("How murky the water is: 1 is clear ocean water (sand shows through about ten metres); more hides the bed sooner.")]
+    public float murk = 1f;
 
     [Header("Mesh")]
     [Tooltip("Spacing near the view (m), and how far each way it holds.")]
@@ -67,6 +69,18 @@ public class Sea : MonoBehaviour
     static readonly int WaveAId = Shader.PropertyToID("_SeaBankA"), WaveBId = Shader.PropertyToID("_SeaBankB"),
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs");
+    static readonly int DetailId = Shader.PropertyToID("_SeaDetail"), WindId = Shader.PropertyToID("_SeaWind"),
+        DriftAId = Shader.PropertyToID("_SeaDriftA"), DriftBId = Shader.PropertyToID("_SeaDriftB"),
+        DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk");
+    // The small waves' texture, and how far each of the shader's five layers of it has drifted (in tiles).
+    Texture2D detail;
+    readonly Vector2[] drifted = new Vector2[5];
+    // Each layer's tile (m), turn (degrees), share of the ripples' speed, and drift across the wind (m/s):
+    // the same sizes and turns as Sea.shader's.
+    static readonly float[] LayerSize = { 9f, 9f, 3.7f, 3.7f, 1.3f }, LayerTurn = { 0f, 36f, 31f, 110f, 67f },
+        LayerSpeed = { 1f, 0.7f, 1.25f, 0.85f, 1.6f }, LayerAcross = { 0.1f, -0.12f, -0.09f, 0.11f, 0.05f };
+    double driftedAt = double.NaN;
+
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn];
 
     /// <summary>The waves as they are now on the shared clock.</summary>
@@ -109,6 +123,12 @@ public class Sea : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+        if (detail != null)
+        {
+            if (Application.isPlaying) Destroy(detail);
+            else DestroyImmediate(detail);
+        }
+        detail = null;
         if (surface != null)
         {
             if (Application.isPlaying) Destroy(surface);
@@ -212,6 +232,106 @@ public class Sea : MonoBehaviour
         Shader.SetGlobalFloat(LevelId, level);
         Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, 0f));
         Shader.SetGlobalFloat(HsId, w.SignificantHeight);
+
+        // The ripples: they run with the wind, far slower than it, each layer at its own pace so they
+        // never move as one sheet. (For looks, and kept on this machine: the wind turning must not swing
+        // the pattern round the world's middle, so each layer is carried along, not laid out afresh.)
+        if (detail == null) detail = Detail(seed);
+        var toward = weather.windToward.sqrMagnitude > 1e-6f ? weather.windToward.normalized : Vector2.right;
+        float speed = weather.WindSpeed, run = 0.25f + 0.05f * speed;
+        double now = SeaClock.Now;
+        float dt = double.IsNaN(driftedAt) ? 0f : Mathf.Clamp((float)(now - driftedAt), 0f, 0.25f);
+        driftedAt = now;
+        for (int i = 0; i < drifted.Length; i++)
+        {
+            var move = (toward * (run * LayerSpeed[i]) + new Vector2(-toward.y, toward.x) * LayerAcross[i]) * dt;
+            float a = LayerTurn[i] * Mathf.Deg2Rad, c = Mathf.Cos(a), sn = Mathf.Sin(a);
+            // The ripples move with the wind, so the texture slides the other way under a fixed point.
+            var d = drifted[i] - new Vector2(move.x * c - move.y * sn, move.x * sn + move.y * c) / LayerSize[i];
+            drifted[i] = new Vector2(Mathf.Repeat(d.x, 1f), Mathf.Repeat(d.y, 1f));
+        }
+        Shader.SetGlobalTexture(DetailId, detail);
+        Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
+        Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
+        Shader.SetGlobalVector(DriftBId, new Vector4(drifted[2].x, drifted[2].y, drifted[3].x, drifted[3].y));
+        Shader.SetGlobalVector(DriftCId, new Vector4(drifted[4].x, drifted[4].y, 0f, 0f));
+        // Murk: a high sea stirs the water up, so you see less far into it.
+        Shader.SetGlobalFloat(MurkId, murk * (1f + 1.2f * Mathf.Clamp01((w.SignificantHeight - 1f) / 2.5f)));
+    }
+
+    // The small waves, painted from numbers (D2): a few dozen waves running every way, each a whole
+    // number of times across the tile so it repeats without a seam. rg the slope (x, z), scaled so its
+    // usual size is 1; b the height, 0 to 1. The shader lays it at sizes and turns that never line up.
+    static Texture2D Detail(int seed)
+    {
+        const int n = 256, count = 56;
+        var height = new float[n * n];
+        var sx = new float[n * n];
+        var sz = new float[n * n];
+        var cu = new float[n];
+        var su = new float[n];
+        var cv = new float[n];
+        var sv = new float[n];
+        for (int w = 0; w < count; w++)
+        {
+            float angle = Unit(seed, w * 3) * Mathf.PI * 2f;
+            float cycles = Mathf.Lerp(2f, 34f, Mathf.Pow(Unit(seed, w * 3 + 1), 1.4f));
+            int kx = Mathf.RoundToInt(cycles * Mathf.Cos(angle)), kz = Mathf.RoundToInt(cycles * Mathf.Sin(angle));
+            if (kx == 0 && kz == 0) kx = 2;
+            float k = Mathf.Sqrt(kx * kx + kz * kz), a = 1f / Mathf.Pow(k, 1.6f), phase = Unit(seed, w * 3 + 2) * Mathf.PI * 2f;
+            for (int i = 0; i < n; i++)
+            {
+                float fu = 2f * Mathf.PI * kx * i / n + phase, fv = 2f * Mathf.PI * kz * i / n;
+                cu[i] = Mathf.Cos(fu);
+                su[i] = Mathf.Sin(fu);
+                cv[i] = Mathf.Cos(fv);
+                sv[i] = Mathf.Sin(fv);
+            }
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    // cos and sin of (fu + fv).
+                    float c = cu[x] * cv[y] - su[x] * sv[y], sn = su[x] * cv[y] + cu[x] * sv[y];
+                    int at = y * n + x;
+                    height[at] += a * c;
+                    sx[at] -= a * kx * sn;
+                    sz[at] -= a * kz * sn;
+                }
+        }
+        float low = float.MaxValue, high = float.MinValue, sumSq = 0f;
+        for (int i = 0; i < height.Length; i++)
+        {
+            low = Mathf.Min(low, height[i]);
+            high = Mathf.Max(high, height[i]);
+            sumSq += sx[i] * sx[i] + sz[i] * sz[i];
+        }
+        float usual = Mathf.Sqrt(sumSq / height.Length);
+        var pixels = new Color[n * n];
+        for (int i = 0; i < pixels.Length; i++)
+            pixels[i] = new Color(sx[i] / usual, sz[i] / usual, (height[i] - low) / (high - low), 1f);
+        var texture = new Texture2D(n, n, TextureFormat.RGBAHalf, true, true)
+        {
+            name = "Sea detail", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 8,
+            hideFlags = HideFlags.DontSave,
+        };
+        texture.SetPixels(pixels);
+        texture.Apply(true);
+        return texture;
+    }
+
+    // A fixed number in [0, 1) from the seed and an index (no randomness, D2).
+    static float Unit(int seed, int i)
+    {
+        unchecked
+        {
+            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 7919) * 0x85EBCA77u;
+            h ^= h >> 15;
+            h *= 0x2C1B3C6Du;
+            h ^= h >> 12;
+            h *= 0x297A2D39u;
+            h ^= h >> 15;
+            return (h & 0xFFFFFF) / 16777216f;
+        }
     }
 
     // The mesh under the view: centred a little ahead of the camera, on whole fine steps.

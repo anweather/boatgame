@@ -1,6 +1,6 @@
 # D12. The sea is a wave bank that remembers the wind (2026-11-14)
 
-**Status:** Proposed (step 1 built, step 5 a first pass; see "As built")
+**Status:** Proposed (step 1 built, steps 2 and 5 a first pass; see "As built")
 
 - **Decision:** the open sea (D3) is a fixed **wave bank**: for a seed, the
   same waves for ever, each with its own way, length and phase. The weather
@@ -66,6 +66,26 @@
     sea had 8): about 4 ms a physics step for the test's three boats.
   - `tools/sea.cs` is the cheap check: the waves as they are, the costs, and
     the biggest jolt in the water under a point over ten minutes of weather.
+- **As built (step 2, the surface, `Sea.shader`, `Sea.Detail`, 2026-11-14):** a
+  first pass, tuned by eye on screenshots aboard at three wind strengths.
+  - **Ripples:** a tiling texture of small waves painted from numbers (56
+    waves running every way, each a whole number of times across the tile),
+    laid at three sizes (9 m, 3.7 m, 1.3 m) and five turns that never line
+    up, drifting with the wind far slower than it. Their steepness is the
+    wind's (Cox and Munk's slopes). The lattice noise is gone, so nothing
+    breaks far from the world's middle.
+  - **Seeing into the water:** light dies with the water it crosses down to
+    the bed and back to the eye (red first), more water when you look along
+    the surface than straight down, and faster in murky water (`Sea.murk`,
+    and a high sea stirs it up). Sand shows turquoise under a metre or two
+    and is gone under twenty.
+  - **Whitecaps:** over strength 2 the highest crests break, more the
+    harder it blows. Far off the sun's glint widens to a soft path and the
+    sky's reflection blurs.
+  - Not done: the water is still opaque (a hull or an oar under water isn't
+    seen through it: that needs the sea drawn after everything else, bending
+    what's behind it); cloud shadows on the sea; foam streaks down the wind;
+    rain on the water; the bed has one colour (sand).
 - **As built (step 5, the wake, `Wake`, `Wake.shader`, 2026-11-14):** a first
   pass, tuned by eye on three screenshots.
   - A texture of 1024 texels over a 128 m square follows the view (12.5 cm a
