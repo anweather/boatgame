@@ -33,6 +33,17 @@ public class NetVoice : MonoBehaviour
     public int Others { get; private set; }
     public int Placed { get; private set; }
 
+    /// <summary>How loud the voices arriving through the taps are (root mean square), for a test.</summary>
+    public float HeardLevel => taps.Values.Where(t => t != null).Select(t => t.Level).DefaultIfEmpty(0f).Max();
+
+    /// <summary>For a test with no microphone to speak into: plays a recording (a 48 kHz wav) into this machine's voice.</summary>
+    public void Inject(string wav)
+    {
+        if (Channel == null) return;
+        VivoxService.Instance.StartAudioInjection(wav);
+        Debug.Log("NET VOICE injecting " + wav);
+    }
+
     readonly Dictionary<string, VoiceMeter> taps = new();
     bool initialized, busy;
     float nextMatch;

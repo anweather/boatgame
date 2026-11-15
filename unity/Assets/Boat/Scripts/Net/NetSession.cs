@@ -24,6 +24,7 @@ using UnityEngine;
 //   -join-code <code>      join by code
 //   -net-report <file>     write what this machine sees once a second (who is here, where the boats are)
 //   -net-film <folder>     a few pictures of what this machine sees, twenty seconds in
+//   -net-voice-inject <wav> a recording (48 kHz) played into this machine's voice, for a test with no one to speak
 //   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
 public class NetSession : MonoBehaviour
 {
@@ -42,7 +43,7 @@ public class NetSession : MonoBehaviour
     ISession session;
     string reportFile;
     bool testTiller;
-    string filmTo;
+    string filmTo, injectWav;
     float nextReport;
 
     public bool Together => Net != null && Net.IsListening;
@@ -61,6 +62,7 @@ public class NetSession : MonoBehaviour
         reportFile = Arg("-net-report");
         testTiller = Array.IndexOf(args, "-net-test-tiller") >= 0;
         filmTo = Arg("-net-film");
+        injectWav = Arg("-net-voice-inject");
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();
@@ -176,6 +178,12 @@ public class NetSession : MonoBehaviour
         var voice = NetVoice.Instance != null ? NetVoice.Instance : gameObject.AddComponent<NetVoice>();
         for (int i = 0; i < 100 && session != null && (Net == null || Net.LocalClient == null || Net.LocalClient.PlayerObject == null); i++) await Task.Delay(100);
         if (session != null) await voice.Join(session.Id);
+        // (A test: a recording stands in for this machine's microphone.)
+        if (injectWav != null && voice.Channel != null)
+        {
+            await Task.Delay(3000);
+            voice.Inject(injectWav);
+        }
     }
 
     static string Short(Exception e)
@@ -239,6 +247,8 @@ public class NetSession : MonoBehaviour
                 Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f));
         foreach (var s in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | player {0}{1} at ({2:0.00},{3:0.00},{4:0.00}) on {5}", s.OwnerClientId, s.IsOwner ? " (me)" : "", s.Eyes.x, s.Eyes.y, s.Eyes.z, s.BoatName));
+        var v = NetVoice.Instance;
+        if (v != null) sb.Append(string.Format(inv, " | voice {0} others={1} placed={2} heard={3:0.0000}", v.Channel != null ? "on" : v.Problem ?? "off", v.Others, v.Placed, v.HeardLevel));
         File.AppendAllText(reportFile, sb + "\n");
     }
 }

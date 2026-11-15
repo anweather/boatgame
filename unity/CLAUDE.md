@@ -42,8 +42,10 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   a window opens). The target is 60 fps on an RTX 4070 at 1440p.
 - **Two players:** `../tools/net.sh <folder>` runs two copies of the build on this machine, one
   hosting and one joining (the joiner takes the tiller), and prints whether they agree. In a
-  session started by hand: the debug panel's buttons (Esc frees the mouse). Relay join codes need
-  the project linked to Unity Cloud, which it is not yet.
+  session started by hand: the debug panel's buttons (Esc frees the mouse). `../tools/net.sh
+  <folder> 45 online` does the same through Relay by a join code and tries the voices (a recording
+  played into the host's, the joiner's level heard); the project is linked to Unity Cloud, with
+  Relay and Vivox on.
 - **A flicker or a hitch:** `../tools/film.sh <folder> [seconds]` films Play mode (small pictures
   and every frame's numbers) and prints where the picture jumped and came straight back. Stills
   can't show these: two were found this way that had been there for a day (the sea flickering at

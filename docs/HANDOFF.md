@@ -305,9 +305,8 @@ says where it is on its boat's deck (so a crew mate stands still on a pitching d
 machine: the 5e game has nothing for this, it was the one new thing); the world's clock is the
 host's, and the sea, weather, islands, birds and fish come out of it and the seed on each machine.
 `tools/net.sh` proves it on one machine: the raft within 0.27 m between the two, both players seen
-by both, and the joiner's hand on the tiller turning the host's rudder. **Relay join codes are
-written but can't run: the project is not linked to Unity Cloud** (the user's to do: the Editor's
-Project Settings > Services, then Relay on the dashboard). Voice: the 5e game decided on Vivox but
+by both, and the joiner's hand on the tiller turning the host's rudder. **Relay join codes work** (the project is linked to
+Unity Cloud since 2026-11-15; `tools/net.sh ... online`). Voice: the 5e game decided on Vivox but
 never built it; nothing to port. Not shared yet: lashing and broken masts' spars, grounding's
 holes, who holds which handle (two can take the same tiller), the motor canoe's throttle from a
 joiner's helm keys (the tiller in hand works), time and wind keys on a joiner's machine (the
@@ -324,8 +323,10 @@ head. The pack is copied into `unity/Assets/Starter Assets` by hand and is not i
 copied in. `NetVoice` is crew-build's `CrewVoice` ported (Vivox 16.12.1, one group channel a
 session, each voice a 3D AudioSource at its speaker's head; full to 3 m, gone at 45 m) with **the
 speaking horn** added (`Grip.Horn`, a thing on each boat a hand picks up: full to 12 m, gone at
-260 m). **Voice has never run here**: it needs the project linked to Unity Cloud with Relay and
-Vivox switched on (the user's to do), and then two machines with microphones. crew-build's own
+260 m). **The user linked the project to Unity Cloud and switched on Vivox (2026-11-15), and it runs:**
+`tools/net.sh <folder> 45 online` hosts through Relay, joins by the code, and plays a recording
+into the host's voice; the joiner hears it from the host's body (level 0.13). **Still not heard
+by a person, nor tried with microphones on two machines, nor the horn by ear.** crew-build's own
 voice was proven only by a recording played in, never heard by a person (its HANDOFF).
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down

@@ -72,10 +72,10 @@ In order. Each is small enough to build and judge in a day or two.
    (2026-11-15):** host or join from the debug panel, the host runs the
    boats, a joiner can steer, row, trim and bail, each sees the other's
    body. Proven with two copies on one machine (`tools/net.sh`). Still to
-   do: link the project to Unity Cloud and switch on Relay and Vivox, so
-   join codes work for friends elsewhere and voices run (the voice code is
-   in, ported from crew-build, with a speaking horn that carries; it has
-   never run); play it with a second person. Original note: Netcode, Relay and voice from
+   do: play it with a second person on a second machine, with
+   microphones (join codes and voices run between two copies on one
+   machine, with a recording for a voice; no one has heard it, or tried
+   the speaking horn by ear). Original note: Netcode, Relay and voice from
    the 5e game (D1). Walking on a moving deck online is the biggest
    technical risk in the whole game and has had no test. It is listed late
    only because items 2 to 5 give two players something to do; if co-op is
