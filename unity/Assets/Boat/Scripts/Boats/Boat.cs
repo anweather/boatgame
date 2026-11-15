@@ -90,7 +90,7 @@ public class Boat : MonoBehaviour
     Quaternion dryInertiaRotation;
     readonly Dictionary<Boat, Vector3> lastPointVelocity = new();
     readonly Transform[] oarVisual = new Transform[2];
-    LineRenderer sheetLine;
+    LineRenderer sheetLine, otherSheet;
     Handle sheetHandle;
     float waterlineLocal;
 
@@ -531,7 +531,22 @@ public class Boat : MonoBehaviour
         if (sheetLine != null && boomVisual != null)
         {
             sheetLine.SetPosition(0, sheetHandle.transform.position);
-            sheetLine.SetPosition(1, boomVisual.TransformPoint(new Vector3(0f, SailFoot, -SailWidth)));
+            if (design.squareSail && sailPoints != null)
+            {
+                // A square sail's two sheets: from each lower corner to its own side of the boat.
+                var port = boomVisual.TransformPoint(sailPoints[0]);
+                var starboard = boomVisual.TransformPoint(sailPoints[SailAcross]);
+                var cleat = sheetHandle.transform.position;
+                var other = transform.TransformPoint(Vector3.Scale(transform.InverseTransformPoint(cleat), new Vector3(-1f, 1f, 1f)));
+                bool swap = (port - cleat).sqrMagnitude > (starboard - cleat).sqrMagnitude;
+                sheetLine.SetPosition(1, swap ? starboard : port);
+                if (otherSheet != null)
+                {
+                    otherSheet.SetPosition(0, other);
+                    otherSheet.SetPosition(1, swap ? port : starboard);
+                }
+            }
+            else sheetLine.SetPosition(1, boomVisual.TransformPoint(new Vector3(0f, SailFoot, -SailWidth)));
         }
     }
 
@@ -556,35 +571,55 @@ public class Boat : MonoBehaviour
         float slack = 1f - full;
         float time = (float)(SeaClock.Now % 1000.0);
         float wind = Mathf.Clamp01(Sail.ApparentWind.magnitude / 12f);
+        bool square = design.squareSail;
         // A square sail hangs from its yard with a loose foot; a fore-and-aft one is laced to its boom.
-        float looseFoot = design.squareSail ? 0.55f : 0.08f;
+        float looseFoot = square ? 1f : 0.08f;
 
         for (int j = 0; j <= SailUp; j++)
             for (int i = 0; i <= SailAcross; i++)
             {
                 float u = i / (float)SailAcross, v = j / (float)SailUp;
-                // Held along the mast (u = 0), the yard (v = 1) and, as far as it is laced, the boom (v = 0).
-                float hold = Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f)) * (0.25f + 0.75f * u);
-                float up = Mathf.Sin(Mathf.PI * Mathf.Lerp(looseFoot * 0.5f, 1f, v)) ;
-                float free = Mathf.Max(hold * up, u * (1f - v) * looseFoot); // the loose corner at the foot flies
-                // Full: a belly a fifth of its width deep, deepest a little ahead of the middle.
-                float x = side * full * wide * 0.19f * hold * (0.35f + 0.65f * up);
+                float hold, up, free, along;
+                if (square)
+                {
+                    // Held along the yard (v = 1) and at the two lower corners, where the sheets are: the
+                    // middle bellies most, low down; the sides bow less; the corners hardly move.
+                    float out_ = Mathf.Abs(2f * u - 1f);                 // 0 at the mast, 1 at either side
+                    float corner = Mathf.Pow(out_, 3f) * Mathf.Pow(1f - v, 3f);
+                    hold = (0.4f + 0.6f * Mathf.Cos(out_ * Mathf.PI * 0.5f)) * (1f - corner);
+                    up = Mathf.Sin(Mathf.PI * 0.5f * Mathf.Pow(1f - v, 0.7f));
+                    free = hold * up;
+                    along = u - 0.5f;                                    // its middle at the mast
+                }
+                else
+                {
+                    // Held along the mast (u = 0), the head (v = 1) and, as far as it is laced, the boom (v = 0).
+                    hold = Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f)) * (0.25f + 0.75f * u);
+                    up = Mathf.Sin(Mathf.PI * Mathf.Lerp(looseFoot * 0.5f, 1f, v));
+                    free = Mathf.Max(hold * up, u * (1f - v) * looseFoot);
+                    along = u;
+                }
+                // Full: a belly a fifth of its width deep.
+                float x = side * full * wide * 0.19f * hold * (square ? up : 0.35f + 0.65f * up);
                 // Slack: it hangs in a few upright folds that sway.
                 x += slack * 0.035f * wide * free * Mathf.Sin(u * 9f + v * 1.3f + 0.9f * Mathf.Sin(time * 0.9f + v * 2f));
-                // Luffing: waves run back through it from the mast, bigger toward the free edge.
+                // Luffing: waves run through it, bigger toward the free edges.
                 x += sailShiver * wide * 0.07f * (0.3f + 0.7f * wind) * free * (Mathf.Sin(u * 11f - time * 17f + v * 2.5f) + 0.5f * Mathf.Sin(u * 19f - time * 29f - v * 4f));
                 // Full in a breeze: the free edge trembles.
-                x += full * wind * wide * 0.012f * u * u * (1f - Mathf.Abs(2f * v - 1f) * 0.5f) * Mathf.Sin(v * 14f - time * 21f + u * 5f);
-                // The cloth is no longer than it is: bellied or folded, its free edge draws in a little.
-                float drawn = 1f - 0.035f * full * u - 0.02f * slack * u;
-                // Slack, the foot's loose corner droops.
-                float droop = slack * looseFoot * 0.12f * tall * u * (1f - v) * (1f - v);
-                sailPoints[j * (SailAcross + 1) + i] = new Vector3(x, SailFoot + tall * v - droop, -wide * u * drawn);
+                float edge = square ? (1f - v) * (1f - v) : u * u * (1f - Mathf.Abs(2f * v - 1f) * 0.5f);
+                x += full * wind * wide * 0.012f * edge * Mathf.Sin((square ? u : v) * 14f - time * 21f + (square ? v : u) * 5f);
+                // The cloth is no longer than it is: bellied or folded, it draws in a little, and a full
+                // square sail's foot lifts.
+                float drawn = 1f - 0.035f * full * Mathf.Abs(along) * (square ? 2f : 1f) - 0.02f * slack * Mathf.Abs(along);
+                float lift = square ? full * 0.05f * tall * (1f - v) * hold : 0f;
+                // Slack, a loose foot's free corner droops.
+                float droop = square ? 0f : slack * looseFoot * 0.12f * tall * u * (1f - v) * (1f - v);
+                sailPoints[j * (SailAcross + 1) + i] = new Vector3(x, SailFoot + tall * v - droop + lift, -wide * along * drawn);
             }
         sailMesh.vertices = sailPoints;
         sailMesh.RecalculateNormals();
         sailMesh.RecalculateBounds();
-        if (yardVisual != null) yardVisual.localPosition = new Vector3(0f, SailFoot + tall, -wide * 0.5f);
+        if (yardVisual != null) yardVisual.localPosition = new Vector3(0f, SailFoot + tall, square ? 0f : -wide * 0.5f);
     }
 
     // The push on the sail now (world), smoothed by ShapeSail.
@@ -671,9 +706,12 @@ public class Boat : MonoBehaviour
         var clothRenderer = cloth.AddComponent<MeshRenderer>();
         clothRenderer.sharedMaterial = sailMaterial;
         clothRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
-        // Its spars: a boom along the foot, and a yard along the head that comes down as the sail is reefed.
-        Round(pivot, "Boom spar", trimMaterial, new Vector3(0f, SailFoot, -SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
-        yardVisual = Round(pivot, "Yard", trimMaterial, new Vector3(0f, SailFoot + SailHeight, -SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
+        // Its spars. A square sail (a raft's, a longship's) hangs from a yard across the mast, its middle
+        // at the mast, and has no boom: its foot is loose, held by a sheet at each lower corner. The
+        // yard is hauled up the mast and let down it. A fore-and-aft sail has a boom along its foot,
+        // out from the mast, and its head comes down as it is reefed.
+        if (!design.squareSail) Round(pivot, "Boom spar", trimMaterial, new Vector3(0f, SailFoot, -SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
+        yardVisual = Round(pivot, "Yard", trimMaterial, new Vector3(0f, SailFoot + SailHeight, design.squareSail ? 0f : -SailWidth * 0.5f), 0.06f, SailWidth * (design.squareSail ? 1.08f : 1f), Quaternion.Euler(90f, 0f, 0f));
         sailFill = 0f;
         ShapeSail(0f);
         var p = new GameObject("Pennant").transform;
@@ -731,6 +769,18 @@ public class Boat : MonoBehaviour
             sheetLine.widthMultiplier = 0.02f;
             sheetLine.positionCount = 2;
             sheetLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            otherSheet = null;
+            if (design.squareSail)
+            {
+                var second = new GameObject("Other sheet");
+                second.transform.SetParent(look, false);
+                otherSheet = second.AddComponent<LineRenderer>();
+                otherSheet.sharedMaterial = trimMaterial;
+                otherSheet.widthMultiplier = 0.02f;
+                otherSheet.positionCount = 2;
+                otherSheet.useWorldSpace = true;
+                otherSheet.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
 
             var halyard = AddHandle(look, Grip.Halyard, 0, new Vector3(0.12f, floor + 0.7f, design.mastForward));
             Part(halyard.transform, "Line", trimMaterial, Vector3.zero, new Vector3(0.03f, 0.25f, 0.03f));
