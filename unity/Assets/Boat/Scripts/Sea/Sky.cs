@@ -40,6 +40,8 @@ public class Sky : MonoBehaviour
     static Texture3D shape, detail;
     static Texture2D footprints;
     ReflectionProbe probe;
+    /// <summary>For measuring: the water's picture of the sky is not redrawn.</summary>
+    public static bool noProbe, noAmbient;
     float nextProbe, nextRegion, nextAmbient;
     Texture2D region, region2;
     const int RegionTexels = 128;
@@ -164,7 +166,7 @@ public class Sky : MonoBehaviour
         Shader.SetGlobalFloat(FromPassId, 0f);
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
-        if (probe != null && Time.time >= nextProbe)
+        if (probe != null && Time.time >= nextProbe && !noProbe)
         {
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
             var cam = Camera.main;
@@ -322,7 +324,7 @@ public class Sky : MonoBehaviour
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
         RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.storm, h.rainSheet * 0.7f));
-        if (Time.time >= nextAmbient)
+        if (Time.time >= nextAmbient && !noAmbient)
         {
             nextAmbient = Time.time + 5f;
             DynamicGI.UpdateEnvironment(); // the ambient light, from the sky as it is now
@@ -450,7 +452,7 @@ public class Sky : MonoBehaviour
         probe = go.AddComponent<ReflectionProbe>();
         probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
         probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
-        probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+        probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.IndividualFaces; // a face a frame: all six at once was an 85 ms hitch every 2 s
         probe.clearFlags = UnityEngine.Rendering.ReflectionProbeClearFlags.Skybox;
         probe.cullingMask = 0; // the sky alone
         probe.size = new Vector3(100000f, 20000f, 100000f);

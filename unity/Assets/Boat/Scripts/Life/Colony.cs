@@ -48,6 +48,27 @@ public sealed class Colony
     /// <summary>The colonies of an island: which kinds roost on it goes by what the island is.</summary>
     public static void Of(IslandPlan island, List<Colony> into)
     {
+        // Kept once worked out (finding a roost walks the island's ground: asked for every island in
+        // reach every two seconds, it was an 85 ms hitch). An island's colonies never change.
+        var key = (island.seed, island.centre.x, island.centre.y);
+        List<Colony> made;
+        lock (known)
+        {
+            if (!known.TryGetValue(key, out made))
+            {
+                if (known.Count > 400) known.Clear();
+                made = new List<Colony>();
+                Make(island, made);
+                known[key] = made;
+            }
+        }
+        into.AddRange(made);
+    }
+
+    static readonly Dictionary<(int, float, float), List<Colony>> known = new();
+
+    static void Make(IslandPlan island, List<Colony> into)
+    {
         foreach (var kind in BirdKind.All)
         {
             bool lives = island.kind switch

@@ -123,6 +123,26 @@ GPU under 13 ms (headroom for a slower card).
 Any water work in the list above has to be paid for out of what the clouds give back: the FFT
 cascades are about 1 to 2 ms on a fast card.
 
+## Measured (2026-11-15)
+
+A Windows build now exists (`Boat > Build Windows`, `tools/build.sh`) with a benchmark of ten fixed
+views (`tools/bench.sh`; `FrameMeter`, F3 shows the line in play). At 2560 by 1440 on the RTX 4080
+Super (table: `reports/bench-2026-11-15-1440p.csv`):
+
+- **The steady rate is already well over 60:** from 128 fps (fair weather, small cumulus over the
+  whole sky: 7.5 ms on the graphics card) to 460 fps (looking down at the water). On the island
+  160 fps. The main thread takes 1.6 to 3.5 ms.
+- **On the target card** (an RTX 4070 is about 1.6 times slower than this one; a guess from public
+  benchmarks, not measured) the worst view would take about 12 ms of the 16.7: inside the target,
+  with little to spare. The clouds are the biggest cost, as counted, but not the emergency the
+  count suggested.
+- **The real fault was a hitch:** an 85 ms frame every 2 seconds, in every view. It was not the
+  reflection redraw (the report's guess) but the birds: every 2 s they worked out afresh where every
+  island in reach has its roosts. Kept now once worked out; the worst frame is 10 to 16 ms.
+
+So the water plan has room: about 4 ms on this card in the worst view before 60 fps on the target
+is at risk, and the cloud cuts would buy more.
+
 ## Decided by the designer (2026-11-15)
 
 - **The machine to hold 60 fps on is a tier down from the one this is built on.** That one is an
