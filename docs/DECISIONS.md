@@ -15,3 +15,4 @@
 | D11 | [Weather is systems, fronts and cells, and every cloud has its place](adr/0011-weather-is-systems-fronts-and-cells.md) | Accepted |
 | D12 | [The sea is a wave bank that remembers the wind](adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md) | Proposed |
 | D13 | [Islands come from the seed, far apart](adr/0013-islands-come-from-the-seed-far-apart.md) | Proposed |
+| D14 | [Life does what it needs, and the seed fixes it](adr/0014-life-does-what-it-needs.md) | Proposed |

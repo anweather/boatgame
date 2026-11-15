@@ -44,7 +44,11 @@ public class Sky : MonoBehaviour
     Texture2D region, region2;
     const int RegionTexels = 128;
     readonly WeatherCells.Systems systems = new();
-    Vector2 windHere, placeHere;
+    Vector2 windHere, placeHere, driftNow;
+
+    /// <summary>The weather at a place now (within about 90 km of the camera, where the systems are gathered).</summary>
+    public WeatherCells.Local WeatherAt(Vector2 xz) => force ?? WeatherCells.At(seed, xz, driftNow, systems);
+
     readonly WeatherCells.Systems pastSystems = new();
     System.Func<double, SeaWeather> pastWeather;
     // The bake under way: the next row to do (-1 none), its corner and the clouds' drift.
@@ -202,6 +206,7 @@ public class Sky : MonoBehaviour
             // The regional weather round the camera, a kilometre a texel: it changes over minutes.
             nextRegion = Time.realtimeSinceStartup + 0.5f;
             var unwrapped = new Vector2((float)(toward.x * drift * now), (float)(toward.y * drift * now));
+            driftNow = unwrapped;
             WeatherCells.Now(seed, now, at, systems);
             StartRegion(at, unwrapped);
             Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);

@@ -41,6 +41,10 @@ new idea.
   the seed and the shared clock; each cloud appears where the weather puts
   it and is a sign of what comes next (D11).
 
+**Colony**
+: The birds of one kind that roost on one island. Its birds leave after
+  dawn, fish by day and are home by dusk (D14).
+
 **Crossing sea**
 : Two seas running across each other: an old sea still running after the
   wind has turned, or two swells from different storms. Lumpy and
@@ -125,10 +129,19 @@ new idea.
 **Luffing**
 : A sail let out so far it lines up with the wind and flaps, pushing nothing.
 
+**Need**
+: What a living thing must have: food, rest, safety, young to feed, others
+  of its kind. What it is doing is what it needs most now, so its behaviour
+  can be read as a sign (D14).
+
 **Outrigger**
 : A **float** (a small log hull) lashed out to one side of a canoe on two
   beams (**booms**). Pressed under it holds the canoe up, lifted its weight
   holds it down: the canoe can't roll over (D9).
+
+**Pirate** (a bird)
+: A bird that lives by robbing other birds of their catch: the frigatebird.
+  It goes where others are fishing and no further (D14).
 
 **Point of sail**
 : A boat's heading against the wind: **run** (wind behind), **broad reach**,
@@ -141,6 +154,11 @@ new idea.
 
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
+
+**Roost**
+: Where a bird spends the night, on its island: among trees or on open
+  ground, by its kind. Flying to it at dusk, a bird shows the way to land
+  (D14).
 
 **Sheet**
 : The line that sets how far the sail can swing out. Haul it in to point

@@ -57,6 +57,8 @@ public static class SailingTestBuilder
         sea.gameObject.AddComponent<Wake>().shader = Shader.Find("Hidden/Boat/Wake");
         // Water in the air: spray off the crests and the bows, rain round the view (D12).
         sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
+        // The birds: each island's colonies, out fishing by day and home to roost at dusk (D14).
+        new GameObject("Birds").AddComponent<Birds>().shader = Shader.Find("Boat/Bird");
         var bed = new GameObject("Islands").AddComponent<Islands>();
         // The ground coloured by what it is (sand, grass, rock, reef), and palms behind the beaches.
         bed.material = Mat("Land", Shader.Find("Boat/Land"), Color.white);

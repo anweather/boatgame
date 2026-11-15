@@ -45,7 +45,9 @@ public class HelmHud : MonoBehaviour
             $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
             $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(Sky.Instance != null ? $"{(int)Sky.Instance.hour:00}:{(int)(Sky.Instance.hour % 1f * 60f):00}  " : "")}sky: {(Sky.Instance != null ? Sky.Instance.Summary + (Sky.Instance.driveSea ? "" : " (wind by hand)") : "-")}\n" +
             Water(boat.Bilge);
-        Box(new Rect(12, 12, 560, 134), text);
+        // The birds in sight: a sign of land, and of which way it lies (D14).
+        if (Birds.Instance != null) text += $"\nBirds: {Birds.Instance.Seen()}";
+        Box(new Rect(12, 12, 560, 168), text);
 
         if (helm.aboard && helm.sailor != null) Hands(helm.sailor);
         Strains(boat);

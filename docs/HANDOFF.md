@@ -52,6 +52,18 @@ All on branch `u1-sailing-test` (not merged to `main`).
   over strength 2; a wider glint far off. Judged on screenshots aboard at strengths 1, 2 and 3.5:
   it reads as sea, still a little harsh (dark water against bright sky in the ripples). The user
   said the close water "doesn't look like ocean" before this pass and hasn't judged it since.
+- **Birds, the first life (D14; `Scripts/Life`: `BirdKind`, `Colony`, `Birds`; `Look/BirdShape`;
+  `Bird.shader`):** the user asked for birds that aren't "dumb": species, prey and predator, flocking,
+  some near islands and some far "but they need a reason to", nesting in the evening, acting from
+  their motivations, as a foundation for other life. Each bird's place and purpose is pure
+  arithmetic from the seed, the hour, the clock and the weather (`Colony.At`); birds near the view
+  get bodies that fly after their places (`Birds`). Terns (prey, within 2.6 km of land), boobies
+  (5.2 km), frigatebirds (pirates: up to 9 km, only to where others fish). Out after dawn, home
+  before dusk, ashore in a storm. The readout names the birds in sight and the way the homing ones
+  fly (the way to land). 8 tests; judged on screenshots with time frozen (a tern close up, the
+  wheeling flock, a frigatebird, a tern flying toward the island at dusk). Not seen in a shot: a
+  chase, boobies (none on the home island), the dawn stream. The hour still stands still
+  (`Colony.hourStandsStill`): the night is black until the night sky (now D15) is built.
 - **The island generator (D13; `IslandPlan`, `Islands`, `Land.shader`, `Look/PalmShape`):** the user
   asked for "a good island generator", "a lot of islands, but very far apart so you can't just see
   them in the distance", with LOD, and said to make judgement calls. Islands come from the seed on
@@ -189,7 +201,8 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 The user's order (2026-11-14): the wave bank first (done), then wakes, then the rest of D12; then
 high seas, lightning, sheets of rain and gusts (done, first pass); then the island generator
-(done, D13). **The whirlpool "like in Pirates of the Caribbean 3" is shelved** (the user,
+(done, D13); then birds (done, D14, first pass). More life is to come on the same foundation (the
+user: "we'll have other life later"). **The whirlpool "like in Pirates of the Caribbean 3" is shelved** (the user,
 2026-11-14: "let's shelf the whirlpool for now"); when it comes back, design it with its sign and a
 way past first (D2, D5; `docs/IDEAS.md`: "spinning foam, a roar, birds circling; slack water only:
 time it"), and ask where it lives and how deadly it is.
@@ -207,7 +220,8 @@ time it"), and ask where it lives and how deadly it is.
    star sky that is the same every night for navigation (a catalogue from the seed), with variety:
    planets, meteor showers and comets on fixed dates. Decided by the user: **a moon with a small
    moon of its own** (not two moons), and **a day of 48 minutes** ("maybe we go shorter on all,
-   but later": the weather's ten minutes too). Write it as D14 before building (D13 is the islands).
+   but later": the weather's ten minutes too). Write it as D15 before building (D13 is the islands, D14 the life). When the day runs by
+   the clock, set `Colony.hourStandsStill` false.
 3. **Swell from the lows, crossing seas and the rogue wave group (D12 step 3); the gust front and
    gusts on the water (D12 step 4, D11 step 3).** Sudden weather the user asked about: a sharper
    cold-front shift (2.5 minutes wide now), fog banks, waterspouts.
