@@ -151,6 +151,8 @@ public class Sky : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+        Shader.SetGlobalVector(StormsRectId, Vector4.zero);
+        storms = null;
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
         if (sun != null && sunBaseKept && Application.isPlaying) sun.color = sunBase;
         if (fogDensity >= 0f) RenderSettings.fogDensity = fogDensity;
@@ -382,6 +384,25 @@ public class Sky : MonoBehaviour
         return $"storm clouds {names[Mathf.RoundToInt(bearing / 45f) % 8]}";
     }
 
+    byte[] storms;
+    float stormsX0, stormsZ0;
+    static readonly int StormsId = Shader.PropertyToID("_SeaStorms"), StormsRectId = Shader.PropertyToID("_SeaStormsRect");
+
+    /// <summary>Whether the storms round the view are known yet.</summary>
+    public bool HasStorms => storms != null;
+
+    /// <summary>How much of a storm is over a place (0 to 1), as the regional weather has it: read as the shader reads its picture.</summary>
+    public float StormAt(Vector2 xz)
+    {
+        if (storms == null) return Here.storm;
+        const int n = RegionTexels;
+        float u = Mathf.Clamp((xz.x - stormsX0) / MapSize * n - 0.5f, 0f, n - 1f), v = Mathf.Clamp((xz.y - stormsZ0) / MapSize * n - 0.5f, 0f, n - 1f);
+        int i = Mathf.Min((int)u, n - 2), j = Mathf.Min((int)v, n - 2);
+        float fu = u - i, fv = v - j;
+        float low = Mathf.Lerp(storms[j * n + i], storms[j * n + i + 1], fu), high = Mathf.Lerp(storms[(j + 1) * n + i], storms[(j + 1) * n + i + 1], fu);
+        return Mathf.Lerp(low, high, fv) / 255f;
+    }
+
     // The regional weather textures round a place: r damp, g tops, b storm, a overcast; and the sheets,
     // r the high veil, g the middle veil, b the rain sheet, a stratus. Started here, baked by Region.
     void StartRegion(Vector2 at, Vector2 drift)
@@ -438,6 +459,13 @@ public class Sky : MonoBehaviour
         region2.Apply(false, false);
         SetT(Region2Id, region2);
         SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 0f));
+        // The storms again for the sea (Sea.Rough): the same picture, and its numbers kept here for the boats.
+        storms ??= new byte[RegionTexels * RegionTexels];
+        for (int i = 0; i < storms.Length; i++) storms[i] = px[i].b;
+        stormsX0 = bakeX0;
+        stormsZ0 = bakeZ0;
+        Shader.SetGlobalTexture(StormsId, region);
+        Shader.SetGlobalVector(StormsRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
     }
 
     static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);

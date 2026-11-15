@@ -117,9 +117,48 @@ public class Sea : MonoBehaviour
     public (float height, Vector3 velocity) Sample(Vector3 at)
     {
         var w = Waves;
-        var (h, v) = w.Sample(new Vector2((float)(at.x - originX), (float)(at.z - originZ)));
+        var (h, v) = w.Sample(new Vector2((float)(at.x - originX), (float)(at.z - originZ)), rough: Rough(at));
         return (level + h, v);
     }
+
+    // The sea under a storm (D12): the weather's storms are over places, and the sea there is rougher
+    // than where the view is; out from under one, calmer. Every wave of the bank stands that many
+    // times as high there, in the shader (SeaWaves.hlsl, SeaRough) and here alike, so a boat over
+    // there floats on the water drawn there. (As far as steepness lets the same waves be scaled: half
+    // to twice. A storm's own long waves come only when the view, and the bank, are under it.)
+    readonly float[] roughBy = new float[9];
+    float stormHere;
+    bool roughKnown;
+
+    /// <summary>How many times as high the waves stand at a place as where the view is.</summary>
+    public float Rough(Vector3 at)
+    {
+        var sky = Sky.Instance;
+        if (!roughKnown || sky == null || !sky.HasStorms) return 1f;
+        float d = Mathf.Clamp((sky.StormAt(new Vector2(at.x, at.z)) - stormHere) * 4f + 4f, 0f, 7.999f);
+        int i = (int)d;
+        return Mathf.Lerp(roughBy[i], roughBy[i + 1], d - i);
+    }
+
+    void SetRough()
+    {
+        var sky = Sky.Instance;
+        var cam = Camera.main;
+        roughKnown = sky != null && sky.HasStorms && cam != null;
+        if (roughKnown) stormHere = sky.StormAt(new Vector2(cam.transform.position.x, cam.transform.position.z));
+        // (As the shader's foam and whitecaps have it: a storm is 2.6 strengths more wind.)
+        for (int i = 0; i < 9; i++) roughBy[i] = SeaWaves.Higher(weather.windStrength, 2.6f * (i - 4) * 0.25f);
+        Shader.SetGlobalVector(RoughHereId, new Vector4(stormHere, 0f, 0f, 0f));
+        Shader.SetGlobalFloatArray(RoughById, roughBy);
+        Shader.SetGlobalFloatArray(SpeedById, SeaWeather.Speeds);
+        var foam = SeaFoam.Instance;
+        for (int i = 0; i < 7; i++) foldBy[i] = foam != null ? foam.FoldAt(i) : 0.4f;
+        Shader.SetGlobalFloatArray(FoldById, foldBy);
+    }
+
+    readonly float[] foldBy = new float[7];
+    static readonly int RoughHereId = Shader.PropertyToID("_SeaRoughHere"), RoughById = Shader.PropertyToID("_SeaRoughBy9"),
+        SpeedById = Shader.PropertyToID("_SeaSpeedBy7"), FoldById = Shader.PropertyToID("_SeaFoldBy7");
 
     // Gusts (D12): the wind's speed rises and falls in patches a hundred metres and more across, which
     // drift the way the clouds do (the steering way), so they are seen coming over the water before
@@ -321,6 +360,7 @@ public class Sea : MonoBehaviour
         Shader.SetGlobalTexture(LaceId, lace);
         if (detailKept != null) Shader.SetGlobalFloatArray(DetailKeptId, detailKept);
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
+        SetRough();
         Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
         Shader.SetGlobalVector(DriftBId, new Vector4(drifted[2].x, drifted[2].y, drifted[3].x, drifted[3].y));
         Shader.SetGlobalVector(DriftCId, new Vector4(drifted[4].x, drifted[4].y, 0f, 0f));

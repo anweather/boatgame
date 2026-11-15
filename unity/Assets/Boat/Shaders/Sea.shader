@@ -91,8 +91,8 @@ Shader "Boat/Sea"
             TEXTURE2D(_SeaFoamTex);
             TEXTURE2D(_SeaLace); // foam's pattern (Sea.cs): r big bubbles, g small; 0 on their walls, 1 in their middles
             float4 _SeaFoamFold; // foam starts where the Jacobian is under x, full by x - y
+            float _SeaSpeedBy7[7], _SeaFoldBy7[7]; // the wind's speed, and the Jacobian crests break under, at each strength
             float4 _SeaFoamRect; // its corner from the sea mesh's place (x, z); 1 / its side; 1 when there is one
-            float4 _SeaOrigin; // the sea mesh's place (x, z)
             float _SeaDetailKept[10]; // the share of the small waves' slope variance left in each smaller copy of the texture
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
             float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
@@ -292,7 +292,12 @@ Shader "Boat/Sea"
                 float3 over = Weather(p.xz), mine = Weather(_WorldSpaceCameraPos.xz);
                 float shade = clamp(over.x / max(mine.x, 0.05), 0.25, 3.0);
                 float rain = over.z;
-                float blow = clamp(_SeaWind.z + 2.6 * (over.y - mine.y), 0.0, 6.0) * lerp(1.0, gust, 0.8);
+                float local = clamp(_SeaWind.z + 2.6 * (over.y - mine.y), 0.0, 5.999);
+                float blow = local * lerp(1.0, gust, 0.8);
+                // (The wind's speed and where crests start to break, at that strength.)
+                int rung = (int)local;
+                wind *= lerp(_SeaSpeedBy7[rung], _SeaSpeedBy7[rung + 1], local - rung) / max(_SeaWind.w, 0.1);
+                float foldsAt = lerp(_SeaFoldBy7[rung], _SeaFoldBy7[rung + 1], local - rung);
 
                 // The old picture of ripples, still read for its heights: they tear the foam's edges (the
                 // slopes come from the small waves below).
@@ -377,7 +382,7 @@ Shader "Boat/Sea"
                 // Light through the crests: the sun behind a wave shines through its thin top toward you.
                 // Only the top of a wave is thin enough, the thinner the higher; the light is coloured by
                 // the water it crossed (a metre or two at the tip: pale turquoise; more below: deep green).
-                float tip = saturate(input.surf.y / max(_SeaHs * 0.55, 0.25) - 0.45);
+                float tip = saturate(input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.55, 0.25) - 0.45); // (by the sea's height there)
                 float toward = pow(saturate(dot(v, -light.direction) * 0.5 + 0.5), 4.0);
                 half3 crossed = exp(-absorbed * lerp(7.0, 1.2, tip)) * (scattered / (scattered + 0.004));
                 color += _CrestBright * crossed * sun * toward * tip * (1.0 - 0.6 * far) * 3.0;
@@ -471,10 +476,16 @@ Shader "Boat/Sea"
                     float stays = saturate((kept * 1.5 - holes * 0.85) * gain) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
                     // Beyond the square: where the surface is folding now, a little wider (for the patches
                     // that would be left), torn by the same pattern.
-                    float folding = saturate((_SeaFoamFold.x + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
+                    float folding = saturate((foldsAt + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
                     float beyond = saturate((folding * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
                     foam = lerp(beyond, stays, within);
                 }
+                // Too far off to see a crest break (the mesh there is too coarse to fold): the sea is as white
+                // as a sea in that wind is (Monahan's whitecap cover, and more of it seen at a glancing
+                // look), in the lumps of the old ripple picture. So the water under a storm some
+                // kilometres off is a pale, streaked band under its dark cloud.
+                float cover = saturate(3.84e-6 * pow(max(wind, 0.0), 3.41) * 2.5);
+                foam = max(foam, cover * (0.4 + 1.2 * a1.z) * saturate((input.surf.z - 350.0) / 700.0));
                 // White water: the waves break where the water is shallower than they are high (over the
                 // reef and the rocks), most on the crests; and a fringe where the sea meets the sand. The
                 // same bubbles as the open sea's foam: thick on a breaking crest, lace between.

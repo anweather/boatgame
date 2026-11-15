@@ -19,7 +19,6 @@ Shader "Hidden/Boat/Wake"
         #include "SeaWaves.hlsl"
 
         float4 _WakeRect; // the square's corner x, z; 1 / its side; 1 when there is one
-        float4 _SeaOrigin; // the place the sea's waves are measured from (x, z)
 
         // A place in the square (0..1) to clip space, so that a texel drawn at uv is read back at uv.
         float4 Clip(float2 uv)

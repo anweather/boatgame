@@ -284,13 +284,13 @@ public sealed class SeaWaves
     /// waves move points sideways too, so this finds the resting point x0 whose displaced position lands
     /// on (x, z) (a few fixed-point steps; converges while the waves don't loop over).
     /// </summary>
-    public (float height, Vector3 velocity) Sample(Vector2 xz, int iterations = 4)
+    public (float height, Vector3 velocity) Sample(Vector2 xz, int iterations = 4, float rough = 1f)
     {
         Vector2 x0 = xz;
         Vector3 d = Vector3.zero;
         for (int i = 0; i < iterations; i++)
         {
-            d = Displacement(x0);
+            d = Displacement(x0) * rough; // (every wave that many times as high there: Sea.Rough)
             x0 = xz - new Vector2(d.x, d.z);
         }
         // The height and the velocity at the resting point, in one pass over the waves.
@@ -306,8 +306,12 @@ public sealed class SeaWaves
             v.z += w.q * a * w.dir.y * w.omega * s;
             v.y -= a * w.omega * c;
         }
-        return (height, v);
+        return (height * rough, v * rough);
     }
+
+    /// <summary>How many times as high the sea would stand, in time, in a wind so much stronger (or weaker) than this one.</summary>
+    public static float Higher(float strength, float by) =>
+        Mathf.Clamp(Table(SeaHs, Mathf.Clamp(strength + by, 0f, 6f)) / Mathf.Max(Table(SeaHs, strength), 0.02f), 0.5f, 2f);
 
     /// <summary>The significant height (m) of the waves boats float on: a little under the sea's as drawn.</summary>
     public float FloatedHeight
