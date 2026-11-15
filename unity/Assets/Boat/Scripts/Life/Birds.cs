@@ -85,6 +85,7 @@ public class Birds : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Birds.Update");
         var cam = Camera.main;
         if (cam == null || materials.Count == 0) return;
         var eye = cam.transform.position;

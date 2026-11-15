@@ -109,6 +109,7 @@ public class Wake : MonoBehaviour
     // After the boats have moved.
     void LateUpdate()
     {
+        using var cost = Cost.Of("Wake.LateUpdate");
         var cam = Camera.main;
         if (material == null || cam == null) return;
         owed = Mathf.Min(owed + Time.deltaTime, 3f * StepTime);

@@ -20,6 +20,7 @@ public class Autopilot : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Autopilot.Update");
         var sea = Sea.Instance;
         if (sea == null || boat.Sail == null) return;
         var wind = sea.weather.Wind;

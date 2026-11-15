@@ -57,6 +57,7 @@ public class Helm : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Helm.Update");
         var kb = Keyboard.current;
         var pad = Gamepad.current;
         var boat = Boat;

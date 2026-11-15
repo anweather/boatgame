@@ -60,6 +60,7 @@ public class FrameMeter : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("FrameMeter.Update");
         if (UnityEngine.InputSystem.Keyboard.current?.f3Key.wasPressedThisFrame == true) show = !show;
         float ms = Time.unscaledDeltaTime * 1000f;
         FrameTimingManager.CaptureFrameTimings();
@@ -89,6 +90,7 @@ public class FrameMeter : MonoBehaviour
 
     void OnGUI()
     {
+        using var cost = Cost.Of("FrameMeter.OnGUI");
         if (!show) return;
         style ??= new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true };
         var r = new Rect(Screen.width - 532, Screen.height - 42, 520, 30);
@@ -171,6 +173,7 @@ public class FrameMeter : MonoBehaviour
         string only = null;
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench-views") only = "," + args[i + 1] + ",";
+        var costs = new System.Text.StringBuilder();
         foreach (var v in Views)
         {
             if (only != null && !only.Contains("," + v.name + ",")) continue;
@@ -180,8 +183,12 @@ public class FrameMeter : MonoBehaviour
             float until = Time.realtimeSinceStartup + settle;
             while (Time.realtimeSinceStartup < until || (Islands.Instance != null && !Islands.Instance.Ready && Time.realtimeSinceStartup < until + 30f)) yield return null;
             Begin();
+            Cost.Report();
             yield return new WaitForSecondsRealtime(seconds);
             var t = Stop();
+            // (What each part of the game cost the main thread in this view, beside the table.)
+            costs.AppendLine("== " + v.name).AppendLine(Cost.Report());
+            File.WriteAllText(Path.ChangeExtension(benchFile, ".costs.txt"), costs.ToString());
             sb.AppendLine(string.Format(inv, "{0},{1:0.0},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.00},{7:0.00},{8},{9}",
                 v.name, t.frame > 0 ? 1000.0 / t.frame : 0, t.frame, t.main, t.render, t.gpu, t.p99, t.worst, t.frames, hitches));
             File.WriteAllText(benchFile, sb.ToString());

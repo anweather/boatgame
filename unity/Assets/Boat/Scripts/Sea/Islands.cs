@@ -91,6 +91,7 @@ public class Islands : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Islands.Update");
         Instance = this;
         if (rebuild)
         {

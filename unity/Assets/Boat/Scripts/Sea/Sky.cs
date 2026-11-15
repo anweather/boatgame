@@ -248,6 +248,7 @@ public class Sky : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Sky.Update");
         if (material == null) return;
         // Until the cloud pass runs for a camera this frame, the skybox marches clouds itself (a pass that's
         // off, or a camera it doesn't serve, never leaves last frame's clouds behind).

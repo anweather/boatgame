@@ -16,6 +16,7 @@ public class BoatCamera : MonoBehaviour
 
     void LateUpdate()
     {
+        using var cost = Cost.Of("BoatCamera.LateUpdate");
         var boat = helm != null ? helm.Boat : null;
         if (boat == null) return;
         var mouse = Mouse.current;

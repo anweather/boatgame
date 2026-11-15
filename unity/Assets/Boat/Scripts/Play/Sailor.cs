@@ -99,6 +99,7 @@ public class Sailor : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Sailor.Update");
         if (boat == null || view == null) return;
         var kb = Keyboard.current;
         var mouse = Mouse.current;
@@ -287,6 +288,7 @@ public class Sailor : MonoBehaviour
 
     void LateUpdate()
     {
+        using var cost = Cost.Of("Sailor.LateUpdate");
         if (boat == null || view == null) return;
         // The eyes: above the feet, the horizon level.
         var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);

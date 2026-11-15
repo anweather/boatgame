@@ -246,6 +246,17 @@ public sealed class SeaWaves
         }
     }
 
+    /// <summary>The waves boats float on, as numbers for a job (SeaSampler): (dir.x, dir.z, k, height) and (q, phase, omega, 0).</summary>
+    public void Pack(Unity.Collections.NativeArray<Unity.Mathematics.float4> a, Unity.Collections.NativeArray<Unity.Mathematics.float4> b)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            ref var w = ref waves[i];
+            a[i] = new Unity.Mathematics.float4(w.dir.x, w.dir.y, w.k, floatA[i]);
+            b[i] = new Unity.Mathematics.float4(w.q, phase[i], w.omega, 0f);
+        }
+    }
+
     /// <summary>Where the sea moves a point resting at x0 (measured from the origin), as an offset from it (x, height, z).</summary>
     public Vector3 Displacement(Vector2 x0)
     {

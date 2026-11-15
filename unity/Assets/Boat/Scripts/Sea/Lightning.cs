@@ -91,6 +91,7 @@ public class Lightning : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Lightning.Update");
         var sky = Sky.Instance;
         var cam = Camera.main;
         if (sky == null || cam == null || !Application.isPlaying) return;

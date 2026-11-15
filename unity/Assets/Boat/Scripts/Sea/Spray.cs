@@ -112,6 +112,7 @@ public class Spray : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Spray.Update");
         var sea = Sea.Instance;
         var cam = Camera.main;
         if (spray == null || sea == null || cam == null) return;

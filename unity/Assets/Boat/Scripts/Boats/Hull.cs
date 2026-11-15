@@ -144,18 +144,15 @@ public class Hull : MonoBehaviour
 
     void FixedUpdate()
     {
+        using var cost = Cost.Of("Hull.FixedUpdate");
         var sea = Sea.Instance;
         if (sea == null || local == null) return;
 
         // Each corner's depth under the sea's surface, and the water's velocity above it.
         var m = transform.localToWorldMatrix;
-        for (int i = 0; i < local.Length; i++)
-        {
-            world[i] = m.MultiplyPoint3x4(local[i]);
-            var (h, v) = sea.Sample(world[i]);
-            depth[i] = h - world[i].y;
-            flow[i] = v;
-        }
+        for (int i = 0; i < local.Length; i++) world[i] = m.MultiplyPoint3x4(local[i]);
+        sea.SampleMany(world, local.Length, depth, flow); // (the heights, into depth for a moment)
+        for (int i = 0; i < local.Length; i++) depth[i] -= world[i].y;
 
         Cut();
 

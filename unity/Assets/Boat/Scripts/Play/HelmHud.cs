@@ -16,6 +16,7 @@ public class HelmHud : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("HelmHud.Update");
         var kb = UnityEngine.InputSystem.Keyboard.current;
         if (kb == null) return;
         if (kb.hKey.wasPressedThisFrame) showKeys = !showKeys;
@@ -24,6 +25,7 @@ public class HelmHud : MonoBehaviour
 
     void OnGUI()
     {
+        using var cost = Cost.Of("HelmHud.OnGUI");
         var boat = helm != null ? helm.Boat : null;
         var sea = Sea.Instance;
         if (boat == null || sea == null || boat.Sail == null) return;

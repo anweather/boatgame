@@ -206,6 +206,10 @@ public class Sea : MonoBehaviour
     /// <summary>The wind at a place now (m/s, world space): the steady wind and its gusts.</summary>
     public Vector3 WindAt(Vector3 at) => weather.Wind * Gust(at);
 
+    /// <summary>The surface's height (world y) and the water's velocity at each of the first n places, all at
+    /// once on the worker threads (SeaSampler): for a hull's corners.</summary>
+    public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
+
     /// <summary>The surface's height (world y) at a point.</summary>
     public float HeightAt(Vector3 at) => Sample(at).height;
 
@@ -218,6 +222,7 @@ public class Sea : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+        SeaSampler.Release();
         if (detail != null)
         {
             if (Application.isPlaying) Destroy(detail);
@@ -304,6 +309,7 @@ public class Sea : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("Sea.Update");
         Instance = this;
         Follow();
         Publish();

@@ -144,6 +144,7 @@ public class Boat : MonoBehaviour
 
     void FixedUpdate()
     {
+        using var cost = Cost.Of("Boat.FixedUpdate");
         var sea = Sea.Instance;
         if (sea == null) return;
         float dt = Time.fixedDeltaTime;
@@ -487,6 +488,7 @@ public class Boat : MonoBehaviour
 
     void LateUpdate()
     {
+        using var cost = Cost.Of("Boat.LateUpdate");
         ShowBilge();
         ShowHandles();
         if (sailVisual == null) return;

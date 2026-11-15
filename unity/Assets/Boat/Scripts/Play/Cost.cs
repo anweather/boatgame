@@ -1,0 +1,53 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+
+// What each part of the game costs the main thread: every Update, LateUpdate, FixedUpdate and OnGUI
+// of ours opens with `using var cost = Cost.Of("Class.Method");`, and the time until it returns is
+// added up under that name. `Cost.Report()` gives the milliseconds a frame each has cost since the
+// last report, dearest first (tools/cost.sh prints it). It costs two clock readings a call.
+public static class Cost
+{
+    public readonly struct Scope : System.IDisposable
+    {
+        readonly int id;
+        readonly long from;
+        public Scope(int id) { this.id = id; from = Stopwatch.GetTimestamp(); }
+        public void Dispose() => ticks[id] += Stopwatch.GetTimestamp() - from;
+    }
+
+    static readonly Dictionary<string, int> ids = new();
+    static readonly List<string> names = new();
+    static long[] ticks = new long[64];
+    static int sinceFrame = -1;
+
+    public static Scope Of(string name)
+    {
+        if (!ids.TryGetValue(name, out int id))
+        {
+            ids[name] = id = names.Count;
+            names.Add(name);
+            if (id >= ticks.Length) System.Array.Resize(ref ticks, ticks.Length * 2);
+        }
+        return new Scope(id);
+    }
+
+    /// <summary>Milliseconds a frame for each name since the last report, dearest first; and starts again.</summary>
+    public static string Report()
+    {
+        int frames = UnityEngine.Time.frameCount - sinceFrame;
+        sinceFrame = UnityEngine.Time.frameCount;
+        var rows = new List<(string name, double ms)>();
+        double all = 0.0;
+        for (int i = 0; i < names.Count; i++)
+        {
+            double ms = ticks[i] * 1000.0 / Stopwatch.Frequency / System.Math.Max(frames, 1);
+            ticks[i] = 0;
+            all += ms;
+            rows.Add((names[i], ms));
+        }
+        rows.Sort((a, b) => b.ms.CompareTo(a.ms));
+        var sb = new System.Text.StringBuilder($"{frames} frames, ours {all:0.00} ms a frame\n");
+        foreach (var (name, ms) in rows) if (ms >= 0.005) sb.Append($"{ms,6:0.00}  {name}\n");
+        return sb.ToString();
+    }
+}

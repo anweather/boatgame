@@ -88,6 +88,7 @@ public class SmallWaves : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("SmallWaves.Update");
         var sea = Sea.Instance;
         if (sea == null || ping == null) return;
         var wind = sea.weather.Wind;

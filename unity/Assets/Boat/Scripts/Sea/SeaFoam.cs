@@ -82,6 +82,7 @@ public class SeaFoam : MonoBehaviour
     // After the sea has set this frame's waves and the small waves are made.
     void LateUpdate()
     {
+        using var cost = Cost.Of("SeaFoam.LateUpdate");
         var sea = Sea.Instance;
         var cam = Camera.main;
         if (sea == null || cam == null || now == null) return;

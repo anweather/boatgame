@@ -92,6 +92,7 @@ public class SeaSound : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("SeaSound.Update");
         var sea = Sea.Instance;
         var cam = Camera.main;
         if (sea == null || cam == null || wind == null) return;

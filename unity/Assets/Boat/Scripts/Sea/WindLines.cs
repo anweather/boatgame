@@ -84,6 +84,7 @@ public class WindLines : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("WindLines.Update");
         var sea = Sea.Instance;
         var cam = Camera.main;
         if (sea == null || cam == null || lines == null) return;
