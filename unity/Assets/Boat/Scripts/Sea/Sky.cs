@@ -146,7 +146,7 @@ public class Sky : MonoBehaviour
     int bakeRow = -1;
     float bakeX0, bakeZ0;
     Vector2 bakeDrift;
-    Color32[] px, px2;
+    [System.NonSerialized] Color32[] px, px2; // (not kept over a reload of the scripts: they would come back empty)
     float sunIntensity = -1f, fogDensity = -1f;
     Color sunBase = Color.white;
     bool sunBaseKept;

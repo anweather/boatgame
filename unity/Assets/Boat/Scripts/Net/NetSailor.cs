@@ -19,6 +19,8 @@ public class NetSailor : NetworkBehaviour, ICrew
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);             // what each hand holds (the boat's handle, +1), the tiller, bailing
 
     Arms body;
+    RobotBody robot;
+    Vector3 was;
     Boat crewOf;
     Vector3 shown;
     float shownYaw;
@@ -50,7 +52,9 @@ public class NetSailor : NetworkBehaviour, ICrew
                 me.Board(me.boat, me.boat.transform.TransformPoint(me.Feet + new Vector3(0.55f * (OwnerClientId % 2 == 0 ? -1f : 1f), 0f, 1.1f + 0.5f * (OwnerClientId / 2))));
             return;
         }
-        // Someone else: a body to see.
+        // Someone else: a body to see (the rigged figure where there is one, else plain limbs).
+        robot = RobotBody.Make("Crew mate " + OwnerClientId, false);
+        if (robot != null) return;
         var go = new GameObject("Crew mate " + OwnerClientId);
         go.SetActive(false);
         body = go.AddComponent<Arms>();
@@ -69,6 +73,7 @@ public class NetSailor : NetworkBehaviour, ICrew
         if (crewOf != null) crewOf.Crew.Remove(this);
         crewOf = null;
         if (body != null) Destroy(body.gameObject);
+        if (robot != null) Destroy(robot.gameObject);
     }
 
     void Update()
@@ -122,7 +127,7 @@ public class NetSailor : NetworkBehaviour, ICrew
     // Someone else's player: its body, where it says it is.
     void LateUpdate()
     {
-        if (!IsSpawned || IsOwner || body == null) return;
+        if (!IsSpawned || IsOwner || (body == null && robot == null)) return;
         var on = On;
         float dt = Time.deltaTime;
         // Smoothed between what is heard of it (in the boat's own space aboard, so the boat's motion needs none).
@@ -150,6 +155,21 @@ public class NetSailor : NetworkBehaviour, ICrew
         var facing = Quaternion.Euler(pitch, yaw, 0f);
         var eyes = feet + Vector3.up * (on != null ? 1.0f : 1.6f);
         Eyes = eyes;
+
+        if (robot != null)
+        {
+            // The figure: crouched aboard, its hands on what they hold; how fast it goes by how its place changes.
+            float going = dt > 1e-4f ? (shown - was).magnitude / dt : 0f;
+            was = shown;
+            Vector3? Held(int i)
+            {
+                int index = (hands.Value >> (i * 8) & 0xFF) - 1;
+                var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
+                return h != null && !h.carried ? h.transform.position : (Vector3?)null;
+            }
+            robot.Pose(eyes, yaw, going, on != null ? RobotBody.EyeHeight - 1f : 0f, swims, pitch, Held(0), Held(1));
+            return;
+        }
 
         var hand = new Vector3[2];
         Vector3 hips, knees;

@@ -1,0 +1,163 @@
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+// A player's body as a rigged figure (the user, 2026-11-15: use the robot the 5e game uses, not limbs
+// posed by hand; a new look later is a new model on the same bones). The figure is a standard
+// humanoid with its own standing, walking and running; what a sailor does that it has no motion for
+// is made from those: aboard it crouches (its hips let down, its feet kept on the deck), swimming it
+// lies along the water with its run for a kick, and a hand on a tiller, an oar or a line is put
+// there (a short reach from the shoulder, laid over whatever the arm was doing).
+//
+// The pieces (the figure and its three motions) are the builder's to find (RobotKit, in the scene);
+// where they are missing a plain body of limbs is drawn instead (Arms).
+public class RobotKit : MonoBehaviour
+{
+    public GameObject figure;
+    public AnimationClip idle, walk, run;
+
+    public static RobotKit Instance { get; private set; }
+    public bool Whole => figure != null && idle != null && walk != null && run != null;
+
+    void Awake() => Instance = this;
+}
+
+public class RobotBody : MonoBehaviour
+{
+    /// <summary>The figure's eyes above its feet standing (m): the view is put here.</summary>
+    public const float EyeHeight = 1.62f;
+
+    Animator animator;
+    PlayableGraph graph;
+    AnimationMixerPlayable mixer;
+    AnimationClipPlayable idle, walk, run;
+    Transform hips, head;
+    readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], hand = new Transform[2];
+    readonly Transform[] upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2];
+    float pace, stride, back;
+
+    /// <summary>Makes a body from the kit: one's own (no head in the way of the view), or another player's.</summary>
+    public static RobotBody Make(string name, bool own)
+    {
+        var kit = RobotKit.Instance;
+        if (kit == null || !kit.Whole) return null;
+        var go = Instantiate(kit.figure);
+        go.name = name;
+        var body = go.AddComponent<RobotBody>();
+        body.Set(kit, own);
+        return body;
+    }
+
+    void Set(RobotKit kit, bool own)
+    {
+        animator = GetComponent<Animator>();
+        if (animator == null) animator = gameObject.AddComponent<Animator>();
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        // Its three motions, mixed by how fast it goes.
+        graph = PlayableGraph.Create(name);
+        graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+        mixer = AnimationMixerPlayable.Create(graph, 3);
+        idle = AnimationClipPlayable.Create(graph, kit.idle);
+        walk = AnimationClipPlayable.Create(graph, kit.walk);
+        run = AnimationClipPlayable.Create(graph, kit.run);
+        graph.Connect(idle, 0, mixer, 0);
+        graph.Connect(walk, 0, mixer, 1);
+        graph.Connect(run, 0, mixer, 2);
+        mixer.SetInputWeight(0, 1f);
+        AnimationPlayableOutput.Create(graph, "Body", animator).SetSourcePlayable(mixer);
+        graph.Play();
+
+        hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+        head = animator.GetBoneTransform(HumanBodyBones.Head);
+        for (int i = 0; i < 2; i++)
+        {
+            bool left = i == 0;
+            upperArm[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+            lowerArm[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+            hand[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            upperLeg[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
+            lowerLeg[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
+            foot[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+        }
+        // One's own head would be in the way of one's own eyes: it is shrunk away (its shadow with it).
+        if (own && head != null) head.localScale = Vector3.one * 0.001f;
+        back = own ? 0.26f : 0.1f; // (one's own chest stands back from one's own eyes, to see past it looking down)
+        foreach (var r in GetComponentsInChildren<Renderer>())
+        {
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            if (r is SkinnedMeshRenderer skin) skin.updateWhenOffscreen = true;
+        }
+    }
+
+    // (The figure's motions call these as its feet come down: nothing to do yet. Footsteps' sound, later.)
+    void OnFootstep(AnimationEvent e) { }
+    void OnLand(AnimationEvent e) { }
+
+    void OnDestroy()
+    {
+        if (graph.IsValid()) graph.Destroy();
+    }
+
+    // What the body is to do, set each frame before the bones are laid (LateUpdate order: whoever owns
+    // the body calls Pose from its own LateUpdate, after the figure's motion has been worked out).
+    /// <summary>Lays the body: its eyes at a place, facing a way; how fast it goes over the ground (m/s); how far
+    /// it crouches (m, aboard); swimming (lying along the way it looks, by so many degrees of pitch); and
+    /// where each hand is, if it holds something.</summary>
+    public void Pose(Vector3 eyes, float yaw, float speed, float crouch, bool swimming, float pitch, Vector3? left, Vector3? right)
+    {
+        float dt = Time.deltaTime;
+        pace = Mathf.Lerp(pace, speed, 1f - Mathf.Exp(-dt / 0.15f));
+        // Standing to walking by 2 m/s, to running by 5; swimming, the run's legs, slowly, for a kick.
+        float w = swimming ? 0f : Mathf.Clamp01(pace / 2f) * (1f - Mathf.Clamp01((pace - 2f) / 3f)), r = swimming ? 1f : Mathf.Clamp01((pace - 2f) / 3f);
+        mixer.SetInputWeight(0, 1f - w - r);
+        mixer.SetInputWeight(1, w);
+        mixer.SetInputWeight(2, r);
+        run.SetSpeed(swimming ? 0.45f + 0.35f * Mathf.Clamp01(pace) : 1f);
+        walk.SetSpeed(Mathf.Clamp(pace / 1.6f, 0.6f, 1.6f));
+
+        // The whole figure: its feet under its eyes standing or crouched; lying forward from its head, swimming.
+        var facing = Quaternion.Euler(0f, yaw, 0f);
+        if (swimming)
+        {
+            var lie = Quaternion.Euler(Mathf.Clamp(72f + pitch * 0.6f, 40f, 120f), yaw, 0f);
+            transform.SetPositionAndRotation(eyes - lie * new Vector3(0f, EyeHeight, 0.08f), lie);
+        }
+        else transform.SetPositionAndRotation(eyes - Vector3.up * (EyeHeight - crouch) - facing * new Vector3(0f, 0f, back), facing);
+        stride = crouch;
+        hands[0] = left;
+        hands[1] = right;
+        laid = false;
+    }
+
+    readonly Vector3?[] hands = new Vector3?[2];
+    bool laid = true;
+
+    // After the figure's own motion each frame: the crouch and the hands, over it.
+    void LateUpdate()
+    {
+        if (laid || hips == null) return;
+        laid = true;
+        if (stride > 0.01f)
+        {
+            // Crouched: the hips come down and back, the feet stay where they stood.
+            var stood = new Vector3[2];
+            for (int i = 0; i < 2; i++) stood[i] = foot[i].position;
+            hips.position += Vector3.down * stride - transform.forward * (stride * 0.25f);
+            for (int i = 0; i < 2; i++) Reach(upperLeg[i], lowerLeg[i], foot[i], stood[i], transform.forward + transform.right * (i == 0 ? -0.2f : 0.2f));
+        }
+        for (int i = 0; i < 2; i++)
+            if (hands[i].HasValue)
+                Reach(upperArm[i], lowerArm[i], hand[i], hands[i].Value, -transform.up + transform.right * (i == 0 ? -0.6f : 0.6f) - transform.forward * 0.3f);
+    }
+
+    // A limb of two bones turned so its end is at a place, its middle joint bent the way given.
+    static void Reach(Transform upper, Transform lower, Transform end, Vector3 to, Vector3 bend)
+    {
+        if (upper == null || lower == null || end == null) return;
+        float a = (lower.position - upper.position).magnitude, b = (end.position - lower.position).magnitude;
+        var joint = Arms.Joint(upper.position, to, bend, a, b);
+        upper.rotation = Quaternion.FromToRotation(lower.position - upper.position, joint - upper.position) * upper.rotation;
+        lower.rotation = Quaternion.FromToRotation(end.position - lower.position, to - lower.position) * lower.rotation;
+    }
+}

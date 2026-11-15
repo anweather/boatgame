@@ -64,7 +64,7 @@ public class Islands : MonoBehaviour
     readonly Dictionary<long, Built> built = new();
     readonly List<IslandPlan> near = new();
     readonly List<long> gone = new();
-    Mesh[] palmShapes, palmFarShapes;
+    [System.NonSerialized] Mesh[] palmShapes, palmFarShapes; // (not kept over a reload of the scripts)
 
     static long Key(IslandPlan p) => ((long)Mathf.RoundToInt(p.centre.x) << 32) ^ (uint)Mathf.RoundToInt(p.centre.y);
 

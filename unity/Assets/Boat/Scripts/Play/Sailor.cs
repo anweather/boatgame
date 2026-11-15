@@ -118,6 +118,7 @@ public class Sailor : MonoBehaviour, ICrew
     Vector3 feet; // on the boat (local)
     float yaw, pitch; // yaw from the boat's heading
     Arms arms;
+    RobotBody robot;
 
     void Start()
     {
@@ -128,6 +129,9 @@ public class Sailor : MonoBehaviour, ICrew
         arms.skin = handMaterial;
         arms.sleeve = sleeveMaterial;
         go.SetActive(true);
+        // The rigged figure, where the builder found one (RobotBody): then it is the body, and the plain limbs are put away.
+        robot = RobotBody.Make("My body", true);
+        if (robot != null) arms.Show(false);
         if (boat != null) Board(boat);
     }
 
@@ -135,6 +139,7 @@ public class Sailor : MonoBehaviour, ICrew
     {
         Cursor.lockState = CursorLockMode.Locked;
         Mine = this;
+        if (robot != null) robot.gameObject.SetActive(true);
     }
 
     void OnDisable()
@@ -143,6 +148,7 @@ public class Sailor : MonoBehaviour, ICrew
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();
         if (arms != null) arms.Show(false);
+        if (robot != null) robot.gameObject.SetActive(false);
         if (view != null && restFov > 0f) view.fieldOfView = restFov;
     }
 
@@ -161,7 +167,7 @@ public class Sailor : MonoBehaviour, ICrew
         Swimming = false;
         CouldBoard = null;
         Under = 0f;
-        if (arms != null) arms.Show(true);
+        if (arms != null) arms.Show(robot == null);
     }
 
     /// <summary>Climb aboard a boat at a place on it (world), keeping the way you face.</summary>
@@ -593,6 +599,7 @@ public class Sailor : MonoBehaviour, ICrew
                     arms.Stand(head, turned, hips, feet[0], feet[1], turned * Vector3.forward);
                 }
             }
+            if (robot != null) robot.Pose(head, yaw, moving * (Swimming ? swimSpeed : landSpeed), 0f, Swimming, pitch, null, null);
             return;
         }
         // The eyes: above the feet, the horizon level.
@@ -648,5 +655,8 @@ public class Sailor : MonoBehaviour, ICrew
             var hips = deck + body * new Vector3(0f, 0.3f, -0.2f) + Vector3.up * Mathf.Clamp(dip, -0.2f, 0.05f);
             arms.Stand(eyes, body, hips, deck + body * new Vector3(-0.13f, 0.06f, -0.42f), deck + body * new Vector3(0.13f, 0.06f, -0.42f), body * new Vector3(0f, -0.25f, 1f));
         }
+        if (robot != null)
+            robot.Pose(eyes, heading + yaw, 0f, RobotBody.EyeHeight - eyeHeight, false, pitch,
+                Holding[0] != null ? at[0] : (Vector3?)null, Holding[1] != null ? at[1] : (Vector3?)null);
     }
 }

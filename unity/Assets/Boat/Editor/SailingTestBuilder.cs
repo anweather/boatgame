@@ -146,6 +146,16 @@ public static class SailingTestBuilder
             b.gameObject.AddComponent<NetBoat>();
         }
 
+        // The players' body: the 5e game's robot (Unity's Starter Assets), where it has been copied in
+        // (it is not ours to keep in git); without it a plain body of limbs is drawn.
+        const string figure = "Assets/Starter Assets/Runtime/ThirdPersonController/Character";
+        var kit = new GameObject("Robot kit").AddComponent<RobotKit>();
+        kit.figure = AssetDatabase.LoadAssetAtPath<GameObject>(figure + "/Models/Armature.fbx");
+        kit.idle = Clip(figure + "/Animations/Stand--Idle.anim.fbx");
+        kit.walk = Clip(figure + "/Animations/Locomotion--Walk_N.anim.fbx");
+        kit.run = Clip(figure + "/Animations/Locomotion--Run_N.anim.fbx");
+        if (!kit.Whole) Debug.LogWarning("No robot figure in " + figure + ": players get the plain body.");
+
         var helmGo = new GameObject("Helm");
         var helm = helmGo.AddComponent<Helm>();
         helm.boats = boats;
@@ -194,6 +204,14 @@ public static class SailingTestBuilder
         var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
         Object.DestroyImmediate(go);
         return prefab;
+    }
+
+    // A motion out of a model file.
+    static AnimationClip Clip(string path)
+    {
+        foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
+            if (o is AnimationClip clip && !clip.name.StartsWith("__preview__")) return clip;
+        return null;
     }
 
     static Boat MakeBoat(BoatDesign design, Vector3 at, Material hull, Material sail, Material trim, Material water, Material mask)

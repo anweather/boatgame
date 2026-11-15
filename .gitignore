@@ -19,3 +19,8 @@ unity/ProjectSettings/Packages/com.unity.pipeline/EditorPipelineConfig.json
 
 # Agents' git worktrees (Claude Code)
 .claude/worktrees/
+
+# The robot the players wear (Unity's Starter Assets: from the Asset Store, not ours to hand on;
+# copied in by hand, as the 5e game does; without it a plain body is drawn)
+unity/Assets/Starter Assets/
+unity/Assets/Starter Assets.meta
