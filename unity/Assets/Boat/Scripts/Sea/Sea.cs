@@ -70,6 +70,8 @@ public class Sea : MonoBehaviour
     static readonly int WaveAId = Shader.PropertyToID("_SeaWaveSetA"), WaveBId = Shader.PropertyToID("_SeaWaveSetB"),
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs");
+    static float[] detailKept;
+    static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
     static readonly int DetailId = Shader.PropertyToID("_SeaDetail"), WindId = Shader.PropertyToID("_SeaWind"),
         DriftAId = Shader.PropertyToID("_SeaDriftA"), DriftBId = Shader.PropertyToID("_SeaDriftB"),
         DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk");
@@ -305,6 +307,7 @@ public class Sea : MonoBehaviour
             drifted[i] = new Vector2(Mathf.Repeat(d.x, 1f), Mathf.Repeat(d.y, 1f));
         }
         Shader.SetGlobalTexture(DetailId, detail);
+        if (detailKept != null) Shader.SetGlobalFloatArray(DetailKeptId, detailKept);
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
         Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
         Shader.SetGlobalVector(DriftBId, new Vector4(drifted[2].x, drifted[2].y, drifted[3].x, drifted[3].y));
@@ -370,6 +373,31 @@ public class Sea : MonoBehaviour
             sumSq += sx[i] * sx[i] + sz[i] * sz[i];
         }
         float usual = Mathf.Sqrt(sumSq / height.Length);
+        // How much of the slopes' variance is left in each smaller copy of the texture (each halves it,
+        // averaging four texels into one): what a far or glancing pixel no longer sees of the ripples
+        // the shader lights as roughness instead.
+        var kept = new float[10];
+        for (int level = 0; level < 9; level++)
+        {
+            int block = 1 << level, m = n / block;
+            double sum = 0.0;
+            for (int by = 0; by < m; by++)
+                for (int bx = 0; bx < m; bx++)
+                {
+                    float ax = 0f, az = 0f;
+                    for (int y = 0; y < block; y++)
+                        for (int x = 0; x < block; x++)
+                        {
+                            int at = (by * block + y) * n + bx * block + x;
+                            ax += sx[at];
+                            az += sz[at];
+                        }
+                    ax /= block * block; az /= block * block;
+                    sum += ax * ax + az * az;
+                }
+            kept[level] = (float)(sum / (m * m)) / (usual * usual);
+        }
+        detailKept = kept;
         var pixels = new Color[n * n];
         for (int i = 0; i < pixels.Length; i++)
             pixels[i] = new Color(sx[i] / usual, sz[i] / usual, (height[i] - low) / (high - low), 1f);

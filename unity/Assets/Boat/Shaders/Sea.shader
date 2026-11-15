@@ -11,7 +11,8 @@ Shader "Boat/Sea"
     //     (further when you look along the surface than straight down, so the masthead sees deepest).
     //     Murk and rain on the water cut it short; the sun's glare off rough water and the sky's
     //     reflection lie over it; foam hides it; in a boat's shadow there is no glare;
-    //   - the sky in the water at a glancing angle, the sun's glint (a wider, softer path far off) and
+    //   - the sky in the water and the sun's glitter, lit by how rough the water is in each pixel (the
+    //     ripples too far or too glancing to see one by one), and
     //     its light through the thin tops of the crests;
     //   - the weather over each stretch of water (Sky.cs's regional textures): the sea is dark under a
     //     storm and bright where the sun gets through, rain pocks it, and it is white under a far gale;
@@ -76,6 +77,7 @@ Shader "Boat/Sea"
             SAMPLER(sampler_SeaDetail);
             float4 _SeaWind; // the way the wind blows toward (x, z), its strength (0 calm .. 4 gale), its speed (m/s)
             float4 _SeaDriftA, _SeaDriftB, _SeaDriftC; // how far each layer of ripples has drifted (in tiles)
+            float _SeaDetailKept[10]; // the share of the small waves' slope variance left in each smaller copy of the texture
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
             float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
             float _SeaGusts; // how gusty the wind is, 0 to 1
@@ -171,6 +173,22 @@ Shader "Boat/Sea"
                 return lerp(near, farther, smoothstep(0.0, 1.0, level - whole));
             }
 
+            // The share of a layer's slope variance a pixel still sees, by which copy of the texture it reads.
+            float Kept(float lod)
+            {
+                lod = clamp(lod, 0.0, 8.99);
+                int i = (int)lod;
+                return lerp(_SeaDetailKept[i], _SeaDetailKept[i + 1], lod - i);
+            }
+
+            // The same for a layer laid bigger with distance (DetailFrom): two sizes fading into each other
+            // (a blend of two unrelated pictures has less slope than either).
+            float KeptFrom(float lod, float level)
+            {
+                float whole = floor(level), f = smoothstep(0.0, 1.0, level - whole);
+                return (1.0 - f) * (1.0 - f) * Kept(lod - whole * 2.406) + f * f * Kept(lod - (whole + 1.0) * 2.406);
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -217,8 +235,22 @@ Shader "Boat/Sea"
                 float3 c0 = Detail(p.xz, 1.3, float2(0.391, 0.921), _SeaDriftC.xy);
                 // (Rain pocks the water: the smallest ripples stand up.)
                 float steep = _Ripple * sqrt(0.003 + 0.005 * wind);
-                c0.xy *= (1.0 + 0.8 * rain) * (1.0 - saturate(input.surf.z / 70.0));
-                float2 slope = ((a0.xy + a1.xy) * 0.22 + (b0.xy + b1.xy) * 0.3 + c0.xy * 0.4) * steep * (1.0 - 0.6 * far);
+                float fine = (1.0 + 0.8 * rain) * (1.0 - saturate(input.surf.z / 70.0));
+                c0.xy *= fine;
+                float2 slope = ((a0.xy + a1.xy) * 0.22 + (b0.xy + b1.xy) * 0.3 + c0.xy * 0.4) * steep;
+
+                // How rough the water is here: the sea's whole slope variance for this wind (Cox and Munk),
+                // less what the pixel still sees as ripples. A pixel covers more water the further and the
+                // more glancing it is, and reads a smaller copy of the ripples' texture: what that copy has
+                // lost is lit as roughness, so the far sea is never a mirror.
+                float2 fx = ddx(p.xz), fy = ddy(p.xz);
+                float major = max(length(fx), length(fy)), minor = min(length(fx), length(fy));
+                float lod = log2(max(sqrt(major * max(minor, major / 8.0)) * 256.0, 1e-4)); // for a tile a metre wide
+                // (Seen whole, the ripples stand for most of the sea's slopes: the texture has no waves as
+                // small as the real sea's smallest, which a near pixel would see one by one.)
+                float seen = (2.0 * 0.0484 * KeptFrom(lod - 3.17, level) + 2.0 * 0.09 * KeptFrom(lod - 1.888, level) + 0.16 * fine * fine * Kept(lod - 0.379)) / 0.4368;
+                float whole = _Ripple * _Ripple * (0.003 + 0.00512 * wind) * (1.0 + 0.8 * rain);
+                float mss = max(whole * (1.0 - 0.88 * saturate(seen)), 0.0004);
 
                 // And the wake: bow waves, rings, the trail astern.
                 float wakeFoam;
@@ -257,20 +289,28 @@ Shader "Boat/Sea"
                 float glow = pow(saturate(dot(v, -light.direction) * 0.6 + 0.4), 3.0) * lift * lift;
                 color += _Crest.rgb * sun * glow * 0.6;
 
-                // The sky in the water at a glancing angle, blurred where the ripples are too far to see
-                // one by one; and the sun's glint, a hard sparkle near and a wide soft path far off.
-                float rough = lerp(0.04, 0.3, far) + 0.03 * min(_SeaWind.z, 4.0) + 0.1 * saturate(gust - 1.0);
-                half fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(n, v)), 5.0);
-                half3 sky = GlossyEnvironmentReflection(reflect(-v, n), p, rough, 1.0, GetNormalizedScreenSpaceUV(input.positionCS));
-                color = lerp(color, sky, saturate(fresnel * 0.9));
+                // The sky in the water and the sun's glitter, both by how rough the water is (GGX, with the
+                // roughness from the slopes the pixel can't see). A rough sea reflects less at a glancing
+                // angle than a mirror would (the facets you see face you: Bruneton's mean Fresnel), and
+                // what it reflects comes from higher in the sky.
+                float alpha = sqrt(mss);
+                float sigma = sqrt(0.5 * mss);
+                float nv = saturate(dot(n, v));
+                half fresnel = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sigma)) / (1.0 + 22.7 * pow(sigma, 1.5));
+                float3 mirrored = reflect(-v, n);
+                mirrored.y = abs(mirrored.y);
+                mirrored = normalize(mirrored + float3(0.0, 1.0, 0.0) * 2.5 * alpha * (1.0 - nv));
+                half3 sky = GlossyEnvironmentReflection(mirrored, p, sqrt(alpha), 1.0, GetNormalizedScreenSpaceUV(input.positionCS));
+                color = lerp(color, sky, saturate(fresnel));
                 float3 h = normalize(light.direction + v);
-                float shine = lerp(700.0, 90.0, saturate(far * 1.5 + 0.08 * _SeaWind.z));
+                float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
+                float d = nh * nh * (mss - 1.0) + 1.0;
+                float facets = mss / (PI * d * d);
+                float seenBoth = 0.5 / max(nl * (nv * (1.0 - alpha) + alpha) + nv * (nl * (1.0 - alpha) + alpha), 1e-3);
                 // (No glint where the cloud has the sun: only the dimmed light of the sky is left.)
                 float direct = saturate(over.x * 2.0 - 0.5);
-                color += sun * pow(saturate(dot(n, h)), shine) * lerp(4.0, 0.9, far) * direct;
-                // Glare: rough water throws the sun back in a wide patch under it, which lies over whatever
-                // is below. Worst with the sun low and ahead; none in a shadow.
-                color += sun * pow(saturate(dot(n, h)), 40.0) * (0.25 + 0.15 * _SeaWind.z) * lerp(0.03, 1.0, fresnel) * direct;
+                // (The sun is far brighter against the sky than the scene's light is: its glitter is scaled up to match.)
+                color += sun * min(4.0 * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
 
                 // Foam: where the crest folds over, torn up by the small waves' heights, and a thinner lace
                 // trailing off it.
