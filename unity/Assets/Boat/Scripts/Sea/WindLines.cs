@@ -36,6 +36,8 @@ public class WindLines : MonoBehaviour
     }
 
     Line[] lines;
+    Vector3[] places, flows;
+    float[] heights;
     Material material;
     uint scatter = 2891336453u;
     float owed;
@@ -117,8 +119,19 @@ public class WindLines : MonoBehaviour
         var lit = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.white;
         float bright = Mathf.Clamp(lit.maxColorComponent * 2.2f, 0.08f, 1f);
 
-        foreach (var l in lines)
+        // The sea's height under every line at once (SeaSampler), as it was a frame ago: near enough.
+        if (places == null || places.Length != lines.Length)
         {
+            places = new Vector3[lines.Length];
+            heights = new float[lines.Length];
+            flows = new Vector3[lines.Length];
+        }
+        for (int i = 0; i < lines.Length; i++) places[i] = lines[i].alive ? lines[i].head : eye;
+        sea.SampleMany(places, lines.Length, heights, flows);
+
+        for (int index = 0; index < lines.Length; index++)
+        {
+            var l = lines[index];
             if (!l.alive) continue;
             l.age += dt;
             if (l.age >= l.life || (l.head - eye).sqrMagnitude > reach * reach * 2.2f)
@@ -131,7 +144,7 @@ public class WindLines : MonoBehaviour
             var wind = sea.WindAt(l.head);
             wind.y = 0f;
             l.head += wind * (pace * dt);
-            l.head.y = sea.HeightAt(l.head) + l.above + 0.25f * Mathf.Sin(l.age * 2.3f + l.side * 5f);
+            l.head.y = heights[index] + l.above + 0.25f * Mathf.Sin(l.age * 2.3f + l.side * 5f);
             var at = l.head;
             // The loop: once round, up and over, a little to one side.
             float through = (l.age - l.loopAt) / 0.7f;

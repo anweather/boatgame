@@ -23,6 +23,8 @@ public class Spray : MonoBehaviour
     readonly Dictionary<Hull, Rigidbody> bodies = new();
     readonly Dictionary<Hull, bool> under = new();
     readonly Dictionary<Hull, Boat> boats = new();
+    Vector3[] lookAt, lookFlow;
+    float[] lookHeight;
     readonly Dictionary<Hull, float> landed = new();
     float nextLook, rainOwed, bowOwed, sheetOwed;
     uint scatter = 2463534242u;
@@ -131,11 +133,24 @@ public class Spray : MonoBehaviour
         // with the water's own motion and is carried off down the wind.
         float tearing = Mathf.Clamp01((strength * sea.Gust(cam.transform.position) - crestsFrom) / (4f - crestsFrom));
         int looks = Mathf.RoundToInt(crestsLooked * tearing * dt * 60f);
+        // (The sea at every place looked at, all at once: SeaSampler.)
+        if (lookAt == null || lookAt.Length < looks)
+        {
+            lookAt = new Vector3[Mathf.Max(looks, 128)];
+            lookHeight = new float[lookAt.Length];
+            lookFlow = new Vector3[lookAt.Length];
+        }
         for (int i = 0; i < looks; i++)
         {
             float a = Next() * Mathf.PI * 2f, r = Mathf.Sqrt(Next()) * reach;
-            var at = new Vector3(eye.x + Mathf.Cos(a) * r, 0f, eye.z + Mathf.Sin(a) * r);
-            var (h, water) = sea.Sample(at);
+            lookAt[i] = new Vector3(eye.x + Mathf.Cos(a) * r, 0f, eye.z + Mathf.Sin(a) * r);
+        }
+        if (looks > 0) sea.SampleMany(lookAt, looks, lookHeight, lookFlow);
+        for (int i = 0; i < looks; i++)
+        {
+            var at = lookAt[i];
+            float h = lookHeight[i];
+            var water = lookFlow[i];
             if (h - sea.level < hs * (0.5f - 0.2f * tearing)) continue;
             at.y = h + 0.1f;
             int specks = 1 + Mathf.RoundToInt(tearing * 2f * Next());

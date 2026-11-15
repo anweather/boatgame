@@ -262,6 +262,16 @@ wind go by it (`SeaClock.World`), the waves themselves do not. The keys are list
 panel. At 30 times the frame rate halves (the sky's light is worked out again every frame).
 The sail is cloth (`Boat.ShapeSail`) and the wind lines were made faint (the user: "too bold and
 stylized").
+**Optimising (the user, 2026-11-15: "further optimization, quarter time cloud updates, those type
+of things"):** measured first with a cost meter on every update (`Cost`; the benchmark writes
+`*.costs.txt`). Floating the hulls was two thirds of the main thread: now a Burst job
+(`SeaSampler`, `Sea.SampleMany`; the same answers to 0.003 mm), 2.5 to 4 ms down to 0.2 to 0.6.
+The clouds trace one pixel in four of their half-size picture a frame (`CloudFeature.quarter`):
+the fair sky's GPU time 6.9 ms down to 3.3. Two shadow cascades, not four; the spray's and the
+wind lines' sea heights asked for all at once. The benchmark at 1440p on the RTX 4080 Super went
+from 119-220 fps to 264-486 (`reports/bench-2026-11-15-1440p-optimised.csv`). **Not judged in
+motion:** the quarter-traced clouds while the view turns fast or time is hurried on. What costs
+most now: `Birds.Update` (0.4 ms), then the hulls' forces (0.2 to 0.3 ms).
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and
 not judged; the far storm's pale band is faint; the landing spray was only judged in one still.

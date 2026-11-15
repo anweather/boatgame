@@ -19,6 +19,8 @@ public class CloudFeature : ScriptableRendererFeature
     [Range(0.25f, 1f)] public float scale = 0.5f;
     [Tooltip("How much of each new frame goes into the kept clouds; the rest is the history. Lower is smoother but slower to follow.")]
     [Range(0.02f, 1f)] public float blend = 0.15f;
+    [Tooltip("Trace only one pixel in four of the clouds' picture each frame (each is traced anew every fourth frame, and kept from the history between): a quarter of the tracing. Off: every pixel every frame.")]
+    public bool quarter = true;
     public Shader shader;
 
     Material material;
@@ -41,6 +43,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.blend = blend;
+            pass.quarter = quarter;
             renderer.EnqueuePass(pass);
         }
         else renderer.EnqueuePass(none);
@@ -81,6 +84,9 @@ public class CloudFeature : ScriptableRendererFeature
     {
         public Material material;
         public float scale, blend;
+        public bool quarter;
+        static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
+        static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
 
         readonly RTHandle[] history = new RTHandle[2];
         int write;
@@ -93,6 +99,7 @@ public class CloudFeature : ScriptableRendererFeature
             public Material material;
             public View view, before;
             public float frame;
+            public Vector4 sparse, texel;
         }
 
         class ResolveData
@@ -117,7 +124,15 @@ public class CloudFeature : ScriptableRendererFeature
 
             var view = View.Of(cameraData.camera);
             if (!valid) before = view;
-            var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, desc, "Clouds traced", false, FilterMode.Point);
+            // Traced this frame: the whole picture, or (quarter) one pixel of each two-by-two, a different
+            // one each frame, so every pixel has its turn every fourth frame.
+            int step = quarter ? 2 : 1;
+            var tracedDesc = desc;
+            tracedDesc.width = (w + step - 1) / step;
+            tracedDesc.height = (h + step - 1) / step;
+            var turn = quarter ? Turns[Time.frameCount % 4] : Vector2.zero;
+            var sparse = new Vector4(turn.x, turn.y, step, 0f);
+            var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
             var kept = renderGraph.ImportTexture(history[1 - write]);
             var next = renderGraph.ImportTexture(history[write]);
 
@@ -127,6 +142,8 @@ public class CloudFeature : ScriptableRendererFeature
                 data.view = view;
                 data.before = before;
                 data.frame = Time.frameCount % 1024;
+                data.sparse = sparse;
+                data.texel = new Vector4(1f / w, 1f / h, w, h);
                 builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
                 builder.AllowGlobalStateModification(true);
                 builder.SetRenderFunc((TraceData d, RasterGraphContext ctx) =>
@@ -141,6 +158,8 @@ public class CloudFeature : ScriptableRendererFeature
                     ctx.cmd.SetGlobalVector(PrevTanId, d.before.tan);
                     ctx.cmd.SetGlobalFloat(FrameId, d.frame);
                     ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
+                    ctx.cmd.SetGlobalVector(SparseId, d.sparse);
+                    ctx.cmd.SetGlobalVector(TexelId, d.texel);
                     ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3);
                 });
             }
@@ -151,7 +170,8 @@ public class CloudFeature : ScriptableRendererFeature
                 data.traced = traced;
                 data.kept = kept;
                 data.texel = new Vector4(1f / w, 1f / h, w, h);
-                data.blend = blend;
+                // (A pixel traced anew only every fourth frame takes more of the new each time, to follow as fast.)
+                data.blend = quarter ? Mathf.Min(1f, blend * 2.5f) : blend;
                 data.valid = valid ? 1f : 0f;
                 builder.UseTexture(traced, AccessFlags.Read);
                 builder.UseTexture(kept, AccessFlags.Read);

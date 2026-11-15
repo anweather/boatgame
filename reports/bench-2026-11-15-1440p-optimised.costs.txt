@@ -1,0 +1,139 @@
+== aboard-fair
+4420 frames, ours 1.18 ms a frame
+  0.40  Birds.Update
+  0.18  Hull.FixedUpdate
+  0.16  FrameMeter.OnGUI
+  0.14  Sky.Update
+  0.13  WindLines.Update
+  0.07  Boat.LateUpdate
+  0.04  Spray.Update
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Sailor.Update
+  0.01  Sea.Update
+  0.01  Boat.FixedUpdate
+
+== fair-sea
+2636 frames, ours 1.37 ms a frame
+  0.40  Birds.Update
+  0.31  Hull.FixedUpdate
+  0.22  Sky.Update
+  0.13  WindLines.Update
+  0.11  FrameMeter.OnGUI
+  0.07  Boat.LateUpdate
+  0.05  Spray.Update
+  0.01  Wake.LateUpdate
+  0.01  SmallWaves.Update
+  0.01  Boat.FixedUpdate
+  0.01  Sea.Update
+
+== deck
+3743 frames, ours 1.16 ms a frame
+  0.39  Birds.Update
+  0.22  Hull.FixedUpdate
+  0.16  Sky.Update
+  0.12  WindLines.Update
+  0.12  FrameMeter.OnGUI
+  0.07  Boat.LateUpdate
+  0.02  Spray.Update
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Boat.FixedUpdate
+  0.01  Sea.Update
+
+== storm-far
+3623 frames, ours 1.24 ms a frame
+  0.40  Birds.Update
+  0.23  Hull.FixedUpdate
+  0.15  Sky.Update
+  0.15  FrameMeter.OnGUI
+  0.13  WindLines.Update
+  0.07  Boat.LateUpdate
+  0.05  Spray.Update
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Boat.FixedUpdate
+  0.01  Sea.Update
+
+== storm-near
+3479 frames, ours 0.85 ms a frame
+  0.25  Hull.FixedUpdate
+  0.16  Sky.Update
+  0.11  Birds.Update
+  0.11  WindLines.Update
+  0.10  FrameMeter.OnGUI
+  0.07  Boat.LateUpdate
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Boat.FixedUpdate
+  0.01  Sea.Update
+
+== sunset
+3220 frames, ours 1.24 ms a frame
+  0.39  Birds.Update
+  0.25  Hull.FixedUpdate
+  0.18  Sky.Update
+  0.13  WindLines.Update
+  0.10  FrameMeter.OnGUI
+  0.07  Boat.LateUpdate
+  0.05  Spray.Update
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Boat.FixedUpdate
+  0.01  Sea.Update
+
+== island
+3248 frames, ours 1.29 ms a frame
+  0.40  Birds.Update
+  0.25  Hull.FixedUpdate
+  0.18  Sky.Update
+  0.14  WindLines.Update
+  0.14  FrameMeter.OnGUI
+  0.07  Boat.LateUpdate
+  0.05  Spray.Update
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Boat.FixedUpdate
+  0.01  Sea.Update
+
+== island-ashore
+3200 frames, ours 1.23 ms a frame
+  0.40  Birds.Update
+  0.26  Hull.FixedUpdate
+  0.18  Sky.Update
+  0.13  WindLines.Update
+  0.12  FrameMeter.OnGUI
+  0.07  Boat.LateUpdate
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Spray.Update
+  0.01  Boat.FixedUpdate
+  0.01  Sea.Update
+
+== hurricane
+3634 frames, ours 1.26 ms a frame
+  0.40  Birds.Update
+  0.22  Hull.FixedUpdate
+  0.15  Sky.Update
+  0.15  FrameMeter.OnGUI
+  0.13  WindLines.Update
+  0.08  Spray.Update
+  0.07  Boat.LateUpdate
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Boat.FixedUpdate
+  0.01  Sea.Update
+
+== looking-down
+4857 frames, ours 1.10 ms a frame
+  0.40  Birds.Update
+  0.16  Hull.FixedUpdate
+  0.13  WindLines.Update
+  0.12  Sky.Update
+  0.11  FrameMeter.OnGUI
+  0.07  Boat.LateUpdate
+  0.05  Spray.Update
+  0.01  SmallWaves.Update
+  0.01  Wake.LateUpdate
+  0.01  Sea.Update
+

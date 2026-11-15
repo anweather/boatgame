@@ -34,6 +34,11 @@ Shader "Hidden/Boat/Cloud Pass"
         }
 
         float _CloudFrame;
+        float4 _CloudTexel;   // the kept picture: 1 / width, 1 / height, width, height
+        float4 _CloudSparse;  // which pixel of each block is traced this frame (x, y), and the block's side (1: every pixel)
+
+        // The traced picture's size (a block of the kept picture's pixels to each of its own).
+        float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
         ENDHLSL
 
         Pass
@@ -45,13 +50,15 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float4 Trace(Varyings i) : SV_Target
             {
-                float3 d = ViewDirection(i.uv);
+                // The pixel of the kept picture this one is traced for: this frame's one of its block.
+                float2 whole = floor(i.uv * TracedSize()) * _CloudSparse.z + _CloudSparse.xy;
+                float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
                 float3 sun = normalize(_SunDirection);
                 // Jimenez's interleaved gradient noise, moved on each frame.
-                float2 pixel = i.positionCS.xy + _CloudFrame * 5.588238;
+                float2 pixel = whole + 0.5 + _CloudFrame * 5.588238;
                 float jitter = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
                 float3 air = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun);
-                return CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
+                return CloudsAndRain(d, sun, whole + 0.5, jitter, air);
             }
             ENDHLSL
         }
@@ -65,28 +72,35 @@ Shader "Hidden/Boat/Cloud Pass"
 
             TEXTURE2D(_CloudTraced); SAMPLER(sampler_CloudTraced);
             TEXTURE2D(_CloudHistory); SAMPLER(sampler_CloudHistory);
-            float4 _CloudTexel;   // 1 / width, 1 / height
             float _CloudBlend;    // how much of the new frame goes in
             float _CloudHistoryValid;
 
             float4 Resolve(Varyings i) : SV_Target
             {
-                float4 now = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, i.uv, 0);
-                if (_CloudHistoryValid < 0.5) return now;
+                // This pixel's block in the traced picture, and whether this frame traced this very pixel.
+                float2 size = TracedSize();
+                float2 pixel = floor(i.uv * _CloudTexel.zw);
+                float2 block = floor(pixel / _CloudSparse.z);
+                bool traced = all(abs(pixel - block * _CloudSparse.z - _CloudSparse.xy) < 0.5);
+                float4 now = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5) / size, 0);
+                // (Where there is nothing kept to go by: the traced picture, smoothed up to size.)
+                float4 rough = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, ((pixel - _CloudSparse.xy) / _CloudSparse.z + 0.5) / size, 0);
+                if (_CloudHistoryValid < 0.5) return rough;
                 // The new frame's neighbourhood: the kept value may not leave it.
                 float4 lo = now, hi = now;
                 [unroll] for (int y = -1; y <= 1; y++)
                 [unroll] for (int x = -1; x <= 1; x++)
                 {
-                    float4 n = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, i.uv + float2(x, y) * _CloudTexel.xy, 0);
+                    float4 n = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5 + float2(x, y)) / size, 0);
                     lo = min(lo, n);
                     hi = max(hi, n);
                 }
                 bool inside;
                 float2 before = ViewUV(ViewDirection(i.uv), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
-                if (!inside) return now;
+                if (!inside) return rough;
                 float4 kept = clamp(SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), lo, hi);
-                return lerp(kept, now, _CloudBlend);
+                // Traced anew this frame: some of the new goes in. Not its turn: it keeps what it had.
+                return traced ? lerp(kept, now, _CloudBlend) : kept;
             }
             ENDHLSL
         }
