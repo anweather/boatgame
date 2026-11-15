@@ -1,6 +1,6 @@
 # D11. Weather is systems, fronts and cells, and every cloud has its place (2026-11-14)
 
-**Status:** Accepted (not built; the plan below is in order)
+**Status:** Accepted (step 2 built, step 1 partly; see "As built")
 
 - **Decision:** the weather is three things at three sizes, each a pure
   function of the seed and the shared clock (D2, D3), and each cloud type
@@ -72,6 +72,43 @@
      air is unstable; the wind from the pressure.
   3. The storm's other signs: lightning and thunder, the gust front, swell.
   4. The time of day from the shared clock.
+- **As built (step 2, `WeatherCells`, 2026-11-14):** the numbers are first
+  guesses, to be judged in play.
+  - **Systems:** lows on a staggered grid 100 km along the steering way by
+    120 km across, drifting the steering way (fixed by the seed: 293 degrees
+    for seed 1) at 20 m/s. Each slot lives about 2.5 hours (deepens over the
+    first quarter, fills over the last), one generation in five empty; highs
+    50 to 70 km across sit between them on longer lives, drying their middle
+    and decking their rim where the air is damp.
+  - **Fronts:** straight rays from the low, 70 km long, bent back toward the
+    far end and wobbling a little: the warm front 55 degrees right of the
+    steering way, the cold front 125 degrees, the warm sector between. Each
+    moves over a place at about 16 m/s. Ahead of the warm front: cirrus from
+    22 km, the high veil from 14 km, the grey veil from 9 km, the rain sheet
+    from 3.5 km to just behind it; drier low air 10 to 28 km ahead so the
+    first signs are seen. The warm sector is damp and dull (a deck, stratus
+    0.7). The cold front is a band of heaped cloud 2 to 5 km ahead of it,
+    then clearer air for 25 km behind. Round the low's middle a rain shield
+    (7 km), the grey veil (12 km) and the high veil (16 km).
+  - **Timing at one place:** the high veil overhead about 10 minutes before
+    the rain; the warm sector 15 minutes; the cold front 15 minutes later.
+  - **Cells:** two on each cold front, 2.5 km ahead of it, half a life apart
+    (so one storms at a time), each storming three times in five; one tower
+    in the warm sector that only showers. Lives of 30 to 40 minutes. Never
+    more than two storms within 40 km of a place (tested).
+  - **The wind:** the gradient of a pressure field (lows a bowl, highs a
+    dome, each front a V-shaped trough) turned along the lines of equal
+    pressure and a little in toward the low (northern hemisphere), with a
+    3 m/s breeze under it all, rising 70% under the rain sheet, and a squall
+    of 9 m/s at the cold front. It veers about 55 degrees at the warm front
+    and 90 at the cold. The sea takes it in half steps of strength (a storm
+    cell adds its gale) and sixteenths of a turn. The clouds drift the
+    steering way at 8 m/s whatever the wind does, so nothing in the sky jumps
+    when it turns.
+  - **The start:** for the clock's first hour a low is placed so its warm
+    front's veil is overhead at the start a minute in, its rain at about 11
+    minutes, its cold front at about 31, with a tower building in its warm
+    sector 30 km east that storms from about 8 minutes.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

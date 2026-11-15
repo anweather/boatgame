@@ -29,9 +29,25 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 - Boats from parts (D9: lashing, beams, masts break and mend, outrigger canoe), the carved canoe,
   arms in view. Probes: `tools/polar.sh --pair 2 | --outrigger`.
-- Weather cells (D10, `WeatherCells`): about 10 cells that build, then storm or dissipate, from
-  the seed and the shared clock; baked every 0.5 s into a regional texture round the camera
-  (r humidity, g tower height, b storm, a grey sheet); the local weather sets the sea's wind.
+- **D11 step 2, the weather systems (built, `WeatherCells`; numbers in D11's "As built"):** lows
+  and highs on a staggered grid drifting the steering way (seed 1: toward 293 degrees, WNW) at
+  20 m/s; each low drags a warm and a cold front (rays at 55 and 125 degrees right of the steering
+  way, 70 km long); the distance ahead of each front sets cirrus, the high veil, the grey veil, the
+  rain sheet, the warm sector's deck and stratus, the cold front's band and the clearing behind.
+  Cells (D10's life) only on cold fronts (two, half a life apart) and in warm sectors (one that
+  showers). `WeatherCells.Now` gathers the systems round a place, `At` gives the fields, `Wind` the
+  wind from the pressure (round the systems, a trough at each front, a squall at the cold front),
+  `Fronts` the distances for the readout. A start low (clock's first hour) puts a warm front's veil
+  overhead at the start at 1 minute, rain at 11, the cold front at 31, and a tower in its warm
+  sector 30 km east that storms from 8 minutes.
+  - The clouds now drift the steering way at a fixed 8 m/s (`Sky.Apply`), not the sea's wind, so a
+    turning wind moves nothing in the sky. The sea takes the wind in half steps of strength and
+    sixteenths of a turn (`Sky.Feel`); `,` `.` now also take the wind by hand.
+  - The region bake (16,000 `At` calls, about 22 ms in the Editor) is spread over 8 frames, 16 rows
+    a frame; out of Play mode it's done at once.
+  - `tools/weather.cs` is the cheap check: the weather at the start every 30 s for 45 minutes, the
+    map's share of each sky, the most storms within 40 km, and the bake's cost. Six tests in
+    `Editor/Tests/WeatherTests.cs`.
 - **Phase 1, the air (done, looks right):** Hillaire 2020 atmosphere (`Atmosphere.cs`, LUTs made on
   the CPU, sky marched per pixel), sun coloured by the air at each cloud's height, view adjusting
   at dusk, time of day keys `9` `0`. Also fixed: the sea never reflected the live sky (realtime
@@ -116,22 +132,19 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 ## Next steps, in order
 
-1. D11 step 2 (item 5 below) is what the user asked for most recently: realistic weather patterns
-   and storms. Start there, or with stratus and fog if a short job is wanted.
+1. The user to judge D11 step 2 in play: ten minutes from veil to rain, the wind turning, how often
+   fronts come (a low passes a place about every 80 minutes, but only places on its right get its
+   fronts), and whether the sky is grey too often. Then stratus and fog (the warm sector is full of
+   stratus that isn't drawn).
 2. Finish phase 3: the tall thin cumulus blobs; a thinner, wider anvil that the core doesn't poke
    through; more billow on the storm's sides.
 3. Phase 4, lighting: in-scatter probability darkening edges and bases, height-graded ambient,
    dark sea bounce, back-scatter floor, two-octave multi-scatter (report, section on lighting).
-4. Raise how much of the map is overcast (`WeatherCells.At`: the background `overcast` term).
-5. D11's build order: (1) finish the missing clouds: stratus and fog, a better nimbostratus; (2)
-   `WeatherCells` grown into lows, highs and fronts that fill the new fields, cells born where the
-   air is unstable (one or two towers in view), the wind's direction and strength from the pressure,
-   all sized so weather arrives about ten minutes after its first sign; (3) lightning, thunder, the
-   gust front, swell; (4) the time of day from the shared clock. The paper test in D11 (a front on
+4. D11's build order from here: (1) finish the missing clouds: stratus and fog, a better
+   nimbostratus; (3) lightning, thunder, the gust front, swell (a far low's swell is now easy: the
+   systems are known); (4) the time of day from the shared clock. The paper test in D11 (a front on
    P2's forecast strip) is worth doing before much tuning.
-6. Fewer storms at once: at clock 300 to 1500 the seed-1 map has three to five (the user wants
-   one or two towering clouds in view). The numbers are in `WeatherCells` (`Slots`, the fate share).
-7. Measure the cloud pass's GPU cost (a GPU timer, or a build).
+5. Measure the cloud pass's GPU cost (a GPU timer, or a build).
 
 ## How to work here
 

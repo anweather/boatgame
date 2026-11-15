@@ -12,8 +12,8 @@ using UnityEngine;
 //   (stratus, a deck); at the cold front a line of towers and a squall; behind it clear air.
 // - Weather cells (D10): towers that build, then storm or fade, born only where the air is unstable: two
 //   on each cold front (out of step, so one storms at a time) and one in the warm sector. Plus, for the
-//   first hour, a low whose warm front's veil is overhead at the start in the first minute, with a cell
-//   building in its warm sector in sight of the start, so a new crew has something to read.
+//   first hour, a low whose warm front's veil is overhead at the start in the first minute, and a cell
+//   building in sight of the start ahead of that front, so a new crew has something to read.
 //
 // Sizes and speeds are the game's (D11, "quick, not hyper-real"): a warm front's veil is overhead about
 // ten minutes before its rain. The background damp still drifts with the clouds and wraps at MapSize as
@@ -221,17 +221,19 @@ public static class WeatherCells
                 float a = Mathf.Lerp(WarmAngle + 15f, ColdAngle - 15f, H(seed, cs, cgi, 32)) * Mathf.Deg2Rad;
                 float r = Mathf.Lerp(0.35f, 0.6f, H(seed, cs, cgi, 34)) * FrontLength;
                 fate = false;
+                at = low.at + (ahead * Mathf.Cos(a) + right * Mathf.Sin(a)) * r;
                 if (slot < 0)
                 {
-                    // The start's low: its warm-sector cell is a tower in sight of the start in the
-                    // first minutes, building already, that becomes a storm.
-                    a = 90f * Mathf.Deg2Rad;
-                    r = 0.45f * FrontLength;
+                    // The start's low: instead, a tower in sight of the start in the first minutes,
+                    // building already, that becomes a storm. It stands in the clearer air ahead of the
+                    // warm front (45 km along it, 16 km ahead), where a deck can't hide it: the one
+                    // cell born outside unstable air, so a new crew has something to read.
+                    float w = WarmAngle * Mathf.Deg2Rad;
+                    at = low.at + (ahead * Mathf.Cos(w) + right * Mathf.Sin(w)) * 45000f + (ahead * Mathf.Sin(w) - right * Mathf.Cos(w)) * 16000f;
                     fate = true;
                     life = (float)(time / period) + 0.22f;
                     if (life >= 1f) continue;
                 }
-                at = low.at + (ahead * Mathf.Cos(a) + right * Mathf.Sin(a)) * r;
             }
             if (into.cellCount < into.cells.Length)
             {

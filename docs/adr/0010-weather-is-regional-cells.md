@@ -1,6 +1,9 @@
 # D10. Weather is regional cells from the seed (2026-11-14)
 
-**Status:** Proposed (first pass in the sailing test)
+**Status:** Proposed (first pass in the sailing test); its cells are now
+the smallest of D11's three sizes (D11, "As built"): they live 30 to 40
+minutes, are born on cold fronts and in warm sectors, and move with their
+low, not with the wind. The rest stands.
 
 - **Decision:** the weather is a handful of **weather cells** tens of
   kilometres across, drifting with the wind over the map (`WeatherCells`).
