@@ -6,7 +6,11 @@ Where the work stands, for the next session. Updated 2026-11-14 (fourth session:
 
 1. `CLAUDE.md` (the rules: no chance D2, no combat D5, few actions D7, glossary words, LF) and
    `unity/CLAUDE.md` (folders, driving the open Editor with the `unity` CLI, tests, probes).
-2. `reports/Realistic sky and weather.md`: the research report on clouds, the atmosphere and
+2. `reports/Better water and 60 fps.md` (2026-11-14, desk research, nothing measured): why the close
+   water reads as texture and the order to fix it in (light by roughness, small waves from an FFT as
+   a second bank, foam that stays), and where the frame time likely goes (clouds on the GPU,
+   buoyancy on the CPU) with what to do first (measure in a build). The user wants **60 fps**.
+   `reports/Realistic sky and weather.md`: the research report on clouds, the atmosphere and
    weather, with the five-phase plan this work follows. Its notes are in
    `research_notes/Realistic sky and weather/` (`cloud_rendering_techniques.md` has the Nubis,
    Frostbite and Red Dead formulas).
