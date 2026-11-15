@@ -71,6 +71,21 @@ public class Sailor : MonoBehaviour
     [Tooltip("How much the waves' own motion carries a swimmer along (0 none, 1 as the water goes).")]
     [Range(0f, 1f)] public float carried = 0.6f;
 
+    [Tooltip("How long a breath lasts under water (s).")]
+    public float breathFor = 30f;
+    [Tooltip("How deep a dive can go (m).")]
+    public float deepest = 12f;
+
+    /// <summary>Under the water now (a dive): how far the eyes are under the surface (m; 0 at the surface).</summary>
+    public float Under { get; private set; }
+    /// <summary>How much breath is left (1 a full breath, 0 none: you come up whether you will or not).</summary>
+    public float Breath { get; private set; } = 1f;
+    /// <summary>The player's own sailor, for what goes by where its head is (the water's look from below, the sound).</summary>
+    public static Sailor Mine { get; private set; }
+
+    float moving;        // how much it is moving on its own feet or arms (0 still, 1 at its pace)
+    float airFog = -1f;  // the air's haze, kept while the head is under
+
     /// <summary>On a boat (else on its own feet: ashore, wading or swimming).</summary>
     public bool Aboard => boat != null;
     /// <summary>Off the boat and out of its depth.</summary>
@@ -101,7 +116,11 @@ public class Sailor : MonoBehaviour
         if (boat != null) Board(boat);
     }
 
-    void OnEnable() => Cursor.lockState = CursorLockMode.Locked;
+    void OnEnable()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Mine = this;
+    }
 
     void OnDisable()
     {
@@ -126,6 +145,8 @@ public class Sailor : MonoBehaviour
         pitch = 15f;
         Swimming = false;
         CouldBoard = null;
+        Under = 0f;
+        Submerge(Sea.Instance);
         if (arms != null) arms.Show(true);
     }
 
@@ -260,21 +281,36 @@ public class Sailor : MonoBehaviour
         else nextGround = ground;
         stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
 
+        moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
         if (Swimming)
         {
             // Carried a little by the waves' own motion, and floating: the body follows the surface a
-            // moment behind (the steadier, the longer), but the head is never let under.
-            at += new Vector3(flow.x, 0f, flow.z) * (carried * dt);
+            // moment behind (the steadier, the longer), but at the surface the head is never let under.
+            at += new Vector3(flow.x, 0f, flow.z) * (carried * dt * Mathf.Exp(-Under / 3f));
             floatAt = Mathf.Lerp(floatAt, water, 1f - Mathf.Exp(-dt / Mathf.Lerp(0.1f, 1.1f, swimCalm)));
             floatAt = Mathf.Max(floatAt, water - headAbove + 0.05f);
-            at.y = floatAt + headAbove - standHeight;
+            // Diving: swim forward looking down and you go under, the way you look; looking up, you
+            // come up. Let be, the body rises by itself. Out of breath, it comes up whatever you do.
+            float down = Mathf.Sin(pitch * Mathf.Deg2Rad) * move.y * swimSpeed;
+            if (Under <= 0f && pitch < 25f) down = 0f;      // at the surface: only a real look down dives
+            if (Breath <= 0f) down = -1.6f;
+            else if (Under > 0f) down -= 0.3f;              // the body floats up
+            Under = Mathf.Clamp(Under + down * dt, 0f, Mathf.Min(deepest, Mathf.Max(0f, depth - 0.7f)));
+            Breath = Mathf.Clamp01(Breath + (Under > 0.05f ? -dt / breathFor : dt / 3f));
+            // (Under water the stroke that went along the view's slope doesn't also go its whole length along the flat.)
+            if (Under > 0f) at -= step * (1f - Mathf.Cos(pitch * Mathf.Deg2Rad)) * Mathf.Clamp01(move.y);
+            at.y = floatAt + headAbove - Under - standHeight;
+            stroke += (Under > 0f ? 0.5f : 0.35f) * (1f - moving) * dt; // still: treading water, or drifting
         }
         else
         {
             // On the ground: down to it under your weight, up onto it at once.
             at.y = at.y > nextGround ? Mathf.MoveTowards(at.y, nextGround, 7f * dt) : nextGround;
             floatAt = water;
+            Under = 0f;
+            Breath = Mathf.Clamp01(Breath + dt / 3f);
         }
+        Submerge(sea);
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
 
         // A boat looked at, within reach: take hold with either hand and you climb aboard there.
@@ -293,6 +329,34 @@ public class Sailor : MonoBehaviour
         }
         if (CouldBoard != null && took) Board(CouldBoard, where);
     }
+
+    // The head under water: the water takes the place of the air's haze (green-blue, and nothing seen
+    // past a few boat's lengths), and gives it back on coming up. The sea's shader draws its own
+    // underside (Sea.shader); the sound is muffled (SeaSound).
+    void Submerge(Sea sea)
+    {
+        bool under = Under > 0.05f;
+        Shader.SetGlobalFloat(UnderId, under ? 1f : 0f);
+        if (under)
+        {
+            if (airFog < 0f) airFog = RenderSettings.fogDensity;
+            var light = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.gray;
+            float dim = Mathf.Exp(-Under / 9f);
+            RenderSettings.fogColor = new Color(0.03f, 0.2f, 0.24f) * (Mathf.Clamp(light.maxColorComponent * 2.2f, 0.15f, 1f) * dim);
+            RenderSettings.fogDensity = 0.05f;
+            // (No sky down here: past the water you can see through there is only more water.)
+            view.clearFlags = CameraClearFlags.SolidColor;
+            view.backgroundColor = RenderSettings.fogColor;
+        }
+        else if (airFog >= 0f)
+        {
+            RenderSettings.fogDensity = airFog;
+            airFog = -1f;
+            view.clearFlags = CameraClearFlags.Skybox;
+        }
+    }
+
+    static readonly int UnderId = Shader.PropertyToID("_SeaUnder");
 
     // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
     static float Ground(Vector3 p)
@@ -455,21 +519,62 @@ public class Sailor : MonoBehaviour
         if (boat == null)
         {
             // On its own feet: the eyes over them, level; a little sway with each stride or stroke.
-            float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
+            bool dived = Under > 0.05f;
+            float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
             var head = transform.position + Vector3.up * (standHeight + sway);
             var facing = Quaternion.Euler(pitch, yaw, Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
             view.transform.SetPositionAndRotation(head, facing);
             if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-Time.deltaTime / 0.6f));
-            // The hands: low and ready ashore; swimming, out in front, drawing back in turn.
+            var turned = Quaternion.Euler(0f, yaw, 0f);
             var hand = new Vector3[2];
-            for (int i = 0; i < 2; i++)
+            if (Swimming)
             {
-                float pull = Swimming ? 0.5f + 0.5f * Mathf.Sin(stroke * 2.2f + i * Mathf.PI) : 0f;
-                hand[i] = head + facing * (Swimming
-                    ? new Vector3((i == 0 ? -0.22f : 0.22f) * (1f + 0.4f * pull), -0.32f - 0.06f * pull, 0.55f - 0.25f * pull)
-                    : new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f));
+                // A breaststroke, by how far it has swum: both hands reach ahead together, sweep out and
+                // back, and come in under the chest; the legs draw up and kick out behind. Under water
+                // the body lies along the way it looks; at the surface it hangs slanting from the head.
+                var lie = dived ? Quaternion.Euler(Mathf.Clamp(pitch, -60f, 75f), yaw, 0f) : turned;
+                float beat = Mathf.Repeat(stroke * 0.35f, 1f), size = 0.45f + 0.55f * moving;
+                // (0 to 0.35 the pull, 0.35 to 0.6 the hands come in, 0.6 to 1 the reach and the glide.)
+                Vector3 reach = new(0.07f, -0.24f, 0.62f), wide = new(0.4f, -0.44f, 0.24f), tucked = new(0.12f, -0.46f, 0.24f), across;
+                if (beat < 0.35f) across = Vector3.Lerp(reach, wide, Mathf.SmoothStep(0f, 1f, beat / 0.35f));
+                else if (beat < 0.6f) across = Vector3.Lerp(wide, tucked, Mathf.SmoothStep(0f, 1f, (beat - 0.35f) / 0.25f));
+                else across = Vector3.Lerp(tucked, reach, Mathf.SmoothStep(0f, 1f, (beat - 0.6f) / 0.4f));
+                across = Vector3.Lerp(new Vector3(0.22f, -0.32f, 0.4f), across, size);
+                for (int i = 0; i < 2; i++) hand[i] = head + lie * new Vector3(i == 0 ? -across.x : across.x, across.y, across.z);
+                // The kick: knees drawn up as the hands come in, feet thrown out and together on the reach.
+                float drawn = beat < 0.35f ? 0f : beat < 0.6f ? Mathf.SmoothStep(0f, 1f, (beat - 0.35f) / 0.25f) : 1f - Mathf.SmoothStep(0f, 1f, (beat - 0.6f) / 0.25f);
+                drawn *= size;
+                var hips = head + lie * (dived ? new Vector3(0f, -0.28f, -0.62f) : new Vector3(0f, -0.62f, -0.38f));
+                var back = dived ? new Vector3(0f, -0.05f, -1f) : new Vector3(0f, -0.72f, -0.7f).normalized;
+                var feet = new Vector3[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    float sgn = i == 0 ? -1f : 1f;
+                    feet[i] = hips + lie * (back * Mathf.Lerp(0.86f, 0.45f, drawn) + new Vector3(sgn * Mathf.Lerp(0.1f, 0.34f, drawn), 0f, 0f));
+                }
+                if (arms != null)
+                {
+                    arms.Pose(head, lie, hand[0], hand[1], facing);
+                    arms.Stand(head, lie, hips, feet[0], feet[1], lie * new Vector3(0f, dived ? -1f : -0.3f, dived ? 0.2f : 1f));
+                }
             }
-            if (arms != null) arms.Pose(head, Quaternion.Euler(0f, yaw, 0f), hand[0], hand[1], facing);
+            else
+            {
+                // Ashore: hands low and ready, the feet under you, striding as you go.
+                for (int i = 0; i < 2; i++) hand[i] = head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
+                var hips = head + turned * new Vector3(0f, -0.72f, -0.16f);
+                var feet = new Vector3[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    float sgn = i == 0 ? -1f : 1f, swing = stroke * 2.6f + i * Mathf.PI;
+                    feet[i] = transform.position + turned * new Vector3(sgn * 0.11f, 0.04f + 0.09f * moving * Mathf.Max(0f, Mathf.Cos(swing)), -0.06f + 0.3f * moving * Mathf.Sin(swing));
+                }
+                if (arms != null)
+                {
+                    arms.Pose(head, turned, hand[0], hand[1], facing);
+                    arms.Stand(head, turned, hips, feet[0], feet[1], turned * Vector3.forward);
+                }
+            }
             return;
         }
         // The eyes: above the feet, the horizon level.
@@ -516,6 +621,14 @@ public class Sailor : MonoBehaviour
             else if (h != null) at[i] = h.transform.position;
             else at[i] = eyes + turn * new Vector3(i == 0 ? -0.24f : 0.24f, -0.24f, 0.5f); // low in view, ready
         }
-        if (arms != null) arms.Pose(eyes, Quaternion.Euler(0f, heading + yaw, 0f), at[0], at[1], turn);
+        if (arms != null)
+        {
+            var body = Quaternion.Euler(0f, heading + yaw, 0f);
+            arms.Pose(eyes, body, at[0], at[1], turn);
+            // Kneeling on the deck: the hips over the heels, the knees forward on the boards.
+            var deck = transform.position;
+            var hips = deck + body * new Vector3(0f, 0.3f, -0.2f) + Vector3.up * Mathf.Clamp(dip, -0.2f, 0.05f);
+            arms.Stand(eyes, body, hips, deck + body * new Vector3(-0.13f, 0.06f, -0.42f), deck + body * new Vector3(0.13f, 0.06f, -0.42f), body * new Vector3(0f, -0.25f, 1f));
+        }
     }
 }

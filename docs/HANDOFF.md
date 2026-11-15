@@ -278,7 +278,13 @@ could be overwhelming):** built in `Sailor`. Options were given for swimming (su
 same steadied, full diving, none) and the first two built as one: the head stays above the water
 and follows the surface a moment behind (`swimCalm`), never under it; no diving. Space at a
 boat's edge steps over the side; taking hold of a boat looked at, within reach, climbs aboard
-there; wading slows you; land is walked standing. Checked by putting the sailor in each place
+there; wading slows you; land is walked standing. **Then (the user: "diving and IK motion for
+swimming, and a full body that you see when looking down"):** a body of plain limbs on IK (`Arms`:
+kneeling aboard, striding ashore, a breaststroke and a frog kick when swimming); diving (look
+down past 25 degrees and swim forward; the body floats up when let be; a breath lasts 30 s and the
+view darkens as it runs out; `Sailor.Under`, `Breath`); under water the sea is drawn from below
+(a bright window overhead, a dim mirror round it), the water's colour takes the haze's place and
+the sky's, and sound is muffled. Checked by putting the sailor in each place
 from a script, **not by hand with the keys**. Not built: an anchor, tiredness, diving, a body.
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and

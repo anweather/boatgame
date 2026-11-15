@@ -49,7 +49,8 @@ In order. Each is small enough to build and judge in a day or two.
    water, wade, walk the island, and climb back aboard by taking hold of a
    boat you look at. Still to do: beach the boat or drop a stone anchor so
    it is still there when you come back (a boat left with its sail up sails
-   away); getting tired in the water; diving.
+   away); getting tired in the water. Diving and a body seen looking down
+   are in too, a first pass.
 3. **Something to find and carry.** One thing lying on the far island
    (flax, say) that a hand picks up, carries and stows aboard as cargo with
    weight. One verse stone to find (D8).

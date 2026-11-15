@@ -62,7 +62,7 @@ public class HelmHud : MonoBehaviour
         {
             var hands = helm.sailor;
             string Held(int i) => hands.Holding[i] != null ? $"<b>{hands.Holding[i].Label}</b> ({hands.Holding[i].Use})" : "empty";
-            if (!hands.Aboard) text += hands.Swimming ? "\n<b>Swimming</b>" : "\n<b>Ashore</b>";
+            if (!hands.Aboard) text += hands.Under > 0.05f ? $"\n<b>Under water</b> {hands.Under:0.0} m, breath {hands.Breath:P0}" : hands.Swimming ? "\n<b>Swimming</b> (look down and swim to dive)" : "\n<b>Ashore</b>";
             if (hands.CouldBoard != null) text += $": take hold to climb aboard the {hands.CouldBoard.design.name}";
             text += $"\nLeft hand: {Held(0)}   Right hand: {Held(1)}";
             if (hands.LookingAt != null) text += $"\nLooking at: <b>{hands.LookingAt.Label}</b> ({hands.LookingAt.Use})";
@@ -84,6 +84,13 @@ public class HelmHud : MonoBehaviour
     // Aboard: a dot where you look, brighter when a hand can take hold there. No words.
     void Dot(Sailor s)
     {
+        // Out of breath: the view darkens (no meter).
+        if (s.Breath < 0.6f)
+        {
+            GUI.color = new Color(0f, 0f, 0f, Mathf.Pow(1f - s.Breath / 0.6f, 1.6f) * 0.85f);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+        }
         float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
         bool can = s.LookingAt != null || s.CouldBoard != null;
         GUI.color = can ? new Color(1f, 0.9f, 0.5f) : new Color(1f, 1f, 1f, 0.45f);

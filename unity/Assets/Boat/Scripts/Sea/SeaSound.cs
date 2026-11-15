@@ -17,6 +17,7 @@ public class SeaSound : MonoBehaviour
     Vector3 eyeBefore;
     bool had;
     float lastLanding, lastStruck, moving;
+    AudioLowPassFilter muffle;
     Boat[] boats = new Boat[0];
     float nextLook;
 
@@ -98,6 +99,18 @@ public class SeaSound : MonoBehaviour
         if (sea == null || cam == null || wind == null) return;
         float dt = Mathf.Max(Time.deltaTime, 1e-4f);
         var eye = cam.transform.position;
+        // Under water everything is heard dull and far off.
+        bool under = Sailor.Mine != null && Sailor.Mine.Under > 0.05f;
+        if (muffle == null)
+        {
+            var ear = FindFirstObjectByType<AudioListener>();
+            if (ear != null) muffle = ear.gameObject.AddComponent<AudioLowPassFilter>();
+        }
+        if (muffle != null)
+        {
+            muffle.enabled = under;
+            muffle.cutoffFrequency = 500f;
+        }
         // How fast the view itself moves (smoothed: it steps with the physics).
         var went = had ? (eye - eyeBefore) / dt : Vector3.zero;
         eyeBefore = eye;

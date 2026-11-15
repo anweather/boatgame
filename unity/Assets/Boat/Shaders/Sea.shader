@@ -42,7 +42,7 @@ Shader "Boat/Sea"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             ZWrite On
-            Cull Back
+            Cull Off // (the underside is drawn too: seen from below on a dive)
             // Not inside an open hull (HullMask.shader marks it).
             Stencil
             {
@@ -72,6 +72,7 @@ Shader "Boat/Sea"
             half4 _Deep, _Sand, _Foam;
             float _WaterBright, _CrestBright;
             float _FoamFold, _Ripple, _Streaks;
+            float _SeaUnder; // 1 when the view is under the water
             CBUFFER_END
 
             // The small waves (Sea.cs): rg a slope (x, z), b a height (0..1); it tiles.
@@ -278,9 +279,24 @@ Shader "Boat/Sea"
                 return o;
             }
 
-            half4 Frag(Varyings input) : SV_Target
+            half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 float3 p = input.positionWS;
+                // From below (a dive): the sky shows through a round window overhead (light can't leave the
+                // water at a flatter angle than about 48 degrees from straight up, nor come in), rippling
+                // with the waves; outside it the surface is a dim mirror of the water under it.
+                if (_SeaUnder > 0.5)
+                {
+                    float3 toEye = GetWorldSpaceNormalizeViewDir(p);
+                    float3 under = normalize(float3(-input.normalWS.x, -abs(input.normalWS.y), -input.normalWS.z));
+                    float steep = saturate(dot(toEye, under));
+                    float window = smoothstep(0.62, 0.74, steep);
+                    Light sunlight = GetMainLight();
+                    half3 above = SampleSH(half3(0, 1, 0)) * 1.6 + sunlight.color * 0.5 * pow(saturate(dot(-toEye, sunlight.direction)), 24.0);
+                    half3 mirror = half3(0.012, 0.085, 0.11) * (SampleSH(half3(0, 1, 0)).g * 2.0 + 0.1);
+                    half3 from = lerp(mirror, above * half3(0.55, 0.9, 0.95), window);
+                    return half4(MixFog(from, input.fogFactor), 1.0);
+                }
                 float far = saturate(input.surf.z / 400.0);
                 // A gust is seen on the water before it is felt: its patch is ruffled and dark, a lull's smooth.
                 float gust = Gust(p.xz);
