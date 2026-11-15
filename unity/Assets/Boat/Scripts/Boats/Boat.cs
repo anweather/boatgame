@@ -572,6 +572,12 @@ public class Boat : MonoBehaviour
         float time = (float)(SeaClock.Now % 1000.0);
         float wind = Mathf.Clamp01(Sail.ApparentWind.magnitude / 12f);
         bool square = design.squareSail;
+        // A square sail's yard hangs on the mast's forward side, and the cloth with it: the mast is
+        // behind the sail seen from ahead. Blown back against the mast (the wind from ahead: aback),
+        // the cloth can't pass through it: it lies on the mast down its middle and bellies either side.
+        float ahead = Vector3.Dot(boomVisual.right, transform.forward) >= 0f ? 1f : -1f; // which way along the sail's own x is toward the bow
+        float clear = square ? ahead * (MastWidth * 0.5f + 0.05f) : 0f;
+        bool aback = square && side * ahead < 0f;
         // A square sail hangs from its yard with a loose foot; a fore-and-aft one is laced to its boom.
         float looseFoot = square ? 1f : 0.08f;
 
@@ -614,17 +620,24 @@ public class Boat : MonoBehaviour
                 float lift = square ? full * 0.05f * tall * (1f - v) * hold : 0f;
                 // Slack, a loose foot's free corner droops.
                 float droop = square ? 0f : slack * looseFoot * 0.12f * tall * u * (1f - v) * (1f - v);
-                sailPoints[j * (SailAcross + 1) + i] = new Vector3(x, SailFoot + tall * v - droop + lift, -wide * along * drawn);
+                if (aback)
+                {
+                    // Held off by the mast: nothing at the mast's line, the full belly a quarter of the way out.
+                    float off = Mathf.Abs(2f * u - 1f);
+                    x *= Mathf.Clamp01(off * 2.4f) * (0.6f + 0.4f * off);
+                }
+                sailPoints[j * (SailAcross + 1) + i] = new Vector3(x + clear, SailFoot + tall * v - droop + lift, -wide * along * drawn);
             }
         sailMesh.vertices = sailPoints;
         sailMesh.RecalculateNormals();
         sailMesh.RecalculateBounds();
-        if (yardVisual != null) yardVisual.localPosition = new Vector3(0f, SailFoot + tall, square ? 0f : -wide * 0.5f);
+        if (yardVisual != null) yardVisual.localPosition = new Vector3(clear, SailFoot + tall, square ? 0f : -wide * 0.5f);
     }
 
     // The push on the sail now (world), smoothed by ShapeSail.
     Vector3 Force() => Sail != null ? Sail.Force : Vector3.zero;
 
+    float MastWidth => 0.08f * Mathf.Max(1f, design.beam * 0.4f);
     float SailHeight => Mathf.Sqrt(design.sailArea) * (design.squareSail ? 1f : 1.25f);
     float SailWidth => design.sailArea / Mathf.Max(SailHeight, 0.01f);
     float SailFoot => Mathf.Max(0.4f, design.sailHeight - SailHeight * 0.5f);
@@ -670,7 +683,7 @@ public class Boat : MonoBehaviour
 
         if (design.sailArea <= 0f) return;
         float mastHeight = SailFoot + SailHeight + 0.4f;
-        float mastWidth = 0.08f * Mathf.Max(1f, design.beam * 0.4f);
+        float mastWidth = MastWidth;
         // The rig (mast, boom, sail, pennant) turns about the mast's foot: it falls over the side when the mast breaks.
         float foot = -design.depth * 0.5f;
         rig = new GameObject("Rig").transform;
