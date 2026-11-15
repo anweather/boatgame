@@ -66,6 +66,12 @@ new idea.
   front** comes fast: a wall of towers and storms, a squall, a sudden turn
   of the wind, then clear air (D11).
 
+**Gust** and **lull**
+: The wind blowing harder or lighter than its steady speed for a few
+  seconds, in patches a hundred metres across that drift with the clouds.
+  A gust is seen coming as dark ruffled water before it is felt (a sign).
+  Strongest under a storm (D12).
+
 **Halyard**
 : The line that raises the sail. Lower it to reef or furl.
 
@@ -86,6 +92,11 @@ new idea.
 **Lead line**
 : A weighted, marked line dropped over the side to find the depth. The
   **leadsman** calls it.
+
+**Lightning** and **thunder**
+: Every storm flashes, in the cloud or down to the sea. The thunder comes
+  three seconds later for each kilometre: the gap tells how far the storm
+  is (a sign, D11).
 
 **Lash**
 : Join with rope: a spar across two boats lashes them into one **craft**
@@ -144,8 +155,10 @@ new idea.
   breaks (D9). The sign before a mast or a beam goes.
 
 **Strength**
-: The wind's force: 0 calm, 1 light, 2 fresh, 3 strong, 4 gale. (A part's
-  strength is what it takes before it breaks: see Strain.)
+: The wind's force: 0 calm, 1 light, 2 fresh, 3 strong, 4 gale, 5 storm,
+  6 hurricane. A storm's sea stands as high as a house (7.5 m), a
+  hurricane's as high as a mast (13 m). (A part's strength is what it takes
+  before it breaks: see Strain.)
 
 **Swamped** and **capsized**
 : Swamped: so much water in the hull that it can't sail. Capsized: turned

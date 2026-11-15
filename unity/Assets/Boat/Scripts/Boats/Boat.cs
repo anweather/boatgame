@@ -164,7 +164,7 @@ public class Boat : MonoBehaviour
         Bilge.Step(Body, transform, Hull, dt);
         Oars.Apply(Body, transform, waterlineLocal, dt);
         Rudder.Apply(Body, transform, Hull.WaterVelocity);
-        Sail.Apply(Body, transform, sea.weather.Wind);
+        Sail.Apply(Body, transform, sea.WindAt(transform.position)); // the wind here, gusts and all
 
         // The mast bends with its sail's push; past its strength it breaks.
         float bending = MastBroken ? 0f : Sail.Force.magnitude * design.MastArm;

@@ -38,10 +38,9 @@ public class HelmHud : MonoBehaviour
         string trim = sail.set < 0.01f ? "furled" : sail.Luffing ? "<color=#ffcc55>luffing</color>" : sail.AngleOfAttack > 35f ? "stalled (let out)" : "drawing";
         string set = sail.set > 0.99f ? "full" : sail.set > 0.01f ? "reefed" : "furled";
 
-        string[] strength = { "calm", "light", "fresh", "strong", "gale" };
         var text =
             $"<b>{boat.design.name}</b>   {knots:0.0} kn   heading {heading:000}\n" +
-            $"Wind {strength[Mathf.Clamp(Mathf.RoundToInt(sea.weather.windStrength), 0, 4)]} ({sea.weather.WindSpeed:0} m/s), {offWind:0}° off the bow: <b>{point}</b>\n" +
+            $"Wind {sea.weather.Name} ({sea.weather.WindSpeed:0} m/s, now {sea.WindAt(boat.transform.position).magnitude:0}), {offWind:0}° off the bow: <b>{point}</b>\n" +
             $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [auto-trim]" : "")}\n" +
             $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
             $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(Sky.Instance != null ? $"{(int)Sky.Instance.hour:00}:{(int)(Sky.Instance.hour % 1f * 60f):00}  " : "")}sky: {(Sky.Instance != null ? Sky.Instance.Summary + (Sky.Instance.driveSea ? "" : " (wind by hand)") : "-")}\n" +

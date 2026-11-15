@@ -19,12 +19,13 @@ using UnityEngine;
 // Nothing here is random (D2): ways, lengths and phase offsets come from a hash of the seed.
 public sealed class SeaWaves
 {
-    /// <summary>The bank: wavelength bands (each 1.55 times the last, from 1.6 m) by ways round the compass.</summary>
-    public const int Bands = 11, Ways = 16, BankSize = Bands * Ways;
+    /// <summary>The bank: wavelength bands (each 1.55 times the last, from 1.6 m to about 300 m, a
+    /// hurricane's waves) by ways round the compass.</summary>
+    public const int Bands = 13, Ways = 16, BankSize = Bands * Ways;
     /// <summary>The most waves the shader draws, and the most the CPU floats boats on (the highest of them).
     /// The same: a boat must float on the water that's drawn (D3). Floating on fewer left the hull tens of
     /// centimetres off the surface.</summary>
-    public const int MaxDrawn = 48, MaxWaves = 48;
+    public const int MaxDrawn = 64, MaxWaves = 64;
     const int SwellWaves = 3;
     const float Gravity = 9.81f, FirstLength = 1.6f, BandRatio = 1.55f;
 
@@ -208,14 +209,19 @@ public sealed class SeaWaves
 
     // Significant height (m), peak wavelength (m) and choppiness for each wind strength (GLOSSARY: Strength).
     // Roughly a fetch-limited sea: smaller than the open ocean's fully grown one, so a gale is frightening, not absurd.
-    static readonly float[] SeaHs = { 0.08f, 0.35f, 0.9f, 1.9f, 3.6f }, SeaLength = { 6f, 13f, 26f, 48f, 80f }, SeaChop = { 0.25f, 0.4f, 0.55f, 0.68f, 0.78f };
+    // Past a gale the sea is the open ocean's in a storm: a storm's waves stand as high as a house, a
+    // hurricane's as high as a mast and a quarter of a kilometre from crest to crest.
+    static readonly float[] SeaHs = { 0.08f, 0.35f, 0.9f, 1.9f, 3.6f, 7.5f, 13f }, SeaLength = { 6f, 13f, 26f, 48f, 80f, 140f, 220f },
+        SeaChop = { 0.25f, 0.4f, 0.55f, 0.68f, 0.78f, 0.84f, 0.88f };
 
-    static (float hs, float length) ForStrength(float strength)
+    static (float hs, float length) ForStrength(float strength) => (Table(SeaHs, strength), Table(SeaLength, strength));
+
+    /// <summary>A table's value at a wind strength (0 calm .. 6 hurricane), between its whole strengths.</summary>
+    public static float Table(float[] table, float strength)
     {
-        float s = Mathf.Clamp(strength, 0f, 4f);
-        int lo = Mathf.FloorToInt(Mathf.Min(s, 3.999f));
-        float t = s - lo;
-        return (Mathf.Lerp(SeaHs[lo], SeaHs[lo + 1], t), Mathf.Lerp(SeaLength[lo], SeaLength[lo + 1], t));
+        float s = Mathf.Clamp(strength, 0f, table.Length - 1);
+        int lo = Mathf.Min(Mathf.FloorToInt(s), table.Length - 2);
+        return Mathf.Lerp(table[lo], table[lo + 1], s - lo);
     }
 
     // The choppiness of a sea of a significant height: the higher, the sharper its crests.
@@ -337,8 +343,16 @@ public sealed class SeaWaves
 [System.Serializable]
 public struct SeaWeather
 {
-    [Tooltip("The wind's strength: 0 calm, 1 light, 2 fresh, 3 strong, 4 gale.")]
-    [Range(0f, 4f)] public float windStrength;
+    /// <summary>The strongest wind there is: a hurricane.</summary>
+    public const float MaxStrength = 6f;
+    /// <summary>The wind's speed (m/s) at each whole strength, and the strengths' names.</summary>
+    public static readonly float[] Speeds = { 1f, 4f, 8f, 13f, 20f, 28f, 37f };
+    public static readonly string[] Names = { "calm", "light", "fresh", "strong", "gale", "storm", "hurricane" };
+
+    [Tooltip("The wind's strength: 0 calm, 1 light, 2 fresh, 3 strong, 4 gale, 5 storm, 6 hurricane.")]
+    [Range(0f, 6f)] public float windStrength;
+    [Tooltip("How gusty the wind is: 0 steady, 1 gusts and lulls of well over half its speed (under a storm).")]
+    [Range(0f, 1f)] public float gusts;
     [Tooltip("The way the wind blows toward (x, z).")]
     public Vector2 windToward;
     [Tooltip("The swell's height crest to trough (m): from weather far away.")]
@@ -351,16 +365,13 @@ public struct SeaWeather
     /// <summary>The wind's speed (m/s) at its strength.</summary>
     public float WindSpeed
     {
-        get
-        {
-            float[] speed = { 1f, 4f, 8f, 13f, 20f };
-            float s = Mathf.Clamp(windStrength, 0f, 4f);
-            int lo = Mathf.FloorToInt(Mathf.Min(s, 3.999f));
-            return Mathf.Lerp(speed[lo], speed[lo + 1], s - lo);
-        }
+        get => SeaWaves.Table(Speeds, windStrength);
     }
 
-    /// <summary>The wind's velocity (m/s) over the sea, in world space.</summary>
+    /// <summary>The strength's name.</summary>
+    public string Name => Names[Mathf.Clamp(Mathf.RoundToInt(windStrength), 0, Names.Length - 1)];
+
+    /// <summary>The wind's velocity (m/s) over the sea, in world space: its steady part (Sea.WindAt adds the gusts).</summary>
     public Vector3 Wind
     {
         get

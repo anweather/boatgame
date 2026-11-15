@@ -23,6 +23,7 @@ public class Sea : MonoBehaviour
     public SeaWeather weather = new()
     {
         windStrength = 2f,
+        gusts = 0.15f,
         windToward = new Vector2(0.8f, 0.6f),
         swellHeight = 0.6f,
         swellLength = 90f,
@@ -66,7 +67,7 @@ public class Sea : MonoBehaviour
     GameObject surface;
     MeshRenderer surfaceRenderer;
 
-    static readonly int WaveAId = Shader.PropertyToID("_SeaBankA"), WaveBId = Shader.PropertyToID("_SeaBankB"),
+    static readonly int WaveAId = Shader.PropertyToID("_SeaWaveSetA"), WaveBId = Shader.PropertyToID("_SeaWaveSetB"),
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs");
     static readonly int DetailId = Shader.PropertyToID("_SeaDetail"), WindId = Shader.PropertyToID("_SeaWind"),
@@ -81,6 +82,7 @@ public class Sea : MonoBehaviour
         LayerSpeed = { 1f, 0.7f, 1.25f, 0.85f, 1.6f }, LayerAcross = { 0.1f, -0.12f, -0.09f, 0.11f, 0.05f };
     double driftedAt = double.NaN;
     float streaked;
+    static readonly int GustId = Shader.PropertyToID("_SeaGust"), GustsId = Shader.PropertyToID("_SeaGusts");
     static readonly int StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB");
 
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn];
@@ -112,6 +114,52 @@ public class Sea : MonoBehaviour
         var (h, v) = w.Sample(new Vector2((float)(at.x - originX), (float)(at.z - originZ)));
         return (level + h, v);
     }
+
+    // Gusts (D12): the wind's speed rises and falls in patches a hundred metres and more across, which
+    // drift the way the clouds do (the steering way), so they are seen coming over the water before
+    // they are felt. A few long waves of "more wind, less wind" fixed by the seed, on the shared clock:
+    // the same gust for every player, and the same in the shader (dark ruffled patches).
+    const int GustWaves = 5;
+    static readonly float[] GustLength = { 310f, 190f, 125f, 80f, 52f }, GustShare = { 0.3f, 0.25f, 0.2f, 0.14f, 0.11f };
+    readonly Vector4[] gust = new Vector4[GustWaves];
+    int gustSeed = int.MinValue;
+    Vector2[] gustWay;
+    float[] gustPhase0;
+
+    // The gusts' waves now: (k x, k z, phase, share) each, the phase from the clock in double precision.
+    void Gusts(double now)
+    {
+        if (gustSeed != seed || gustWay == null)
+        {
+            gustWay = new Vector2[GustWaves];
+            gustPhase0 = new float[GustWaves];
+            for (int i = 0; i < GustWaves; i++)
+            {
+                float a = Unit(seed, 500 + i) * Mathf.PI * 2f;
+                gustWay[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (2f * Mathf.PI / GustLength[i]);
+                gustPhase0[i] = Unit(seed, 520 + i) * Mathf.PI * 2f;
+            }
+            gustSeed = seed;
+        }
+        var drift = WeatherCells.Steering(seed) * 11f;
+        for (int i = 0; i < GustWaves; i++)
+        {
+            double p = gustPhase0[i] - (gustWay[i].x * (double)drift.x + gustWay[i].y * (double)drift.y) * now;
+            p -= System.Math.Floor(p / (2.0 * System.Math.PI)) * (2.0 * System.Math.PI);
+            gust[i] = new Vector4(gustWay[i].x, gustWay[i].y, (float)p, GustShare[i]);
+        }
+    }
+
+    /// <summary>How much more or less than its steady speed the wind blows at a place now (1 is steady).</summary>
+    public float Gust(Vector3 at)
+    {
+        float n = 0f;
+        for (int i = 0; i < GustWaves; i++) n += gust[i].w * Mathf.Sin(gust[i].x * at.x + gust[i].y * at.z + gust[i].z);
+        return Mathf.Max(0.35f, 1f + weather.gusts * Mathf.Clamp(n * 2.4f, -1f, 1.4f));
+    }
+
+    /// <summary>The wind at a place now (m/s, world space): the steady wind and its gusts.</summary>
+    public Vector3 WindAt(Vector3 at) => weather.Wind * Gust(at);
 
     /// <summary>The surface's height (world y) at a point.</summary>
     public float HeightAt(Vector3 at) => Sample(at).height;
@@ -198,7 +246,7 @@ public class Sea : MonoBehaviour
     }
 
     static bool Same(in SeaWeather a, in SeaWeather b) =>
-        a.windStrength == b.windStrength && a.windToward == b.windToward && a.swellHeight == b.swellHeight
+        a.windStrength == b.windStrength && a.gusts == b.gusts && a.windToward == b.windToward && a.swellHeight == b.swellHeight
         && a.swellLength == b.swellLength && a.swellToward == b.swellToward;
 
     void Update()
@@ -234,6 +282,10 @@ public class Sea : MonoBehaviour
         Shader.SetGlobalFloat(LevelId, level);
         Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, 0f));
         Shader.SetGlobalFloat(HsId, w.SignificantHeight);
+
+        Gusts(SeaClock.Now);
+        Shader.SetGlobalVectorArray(GustId, gust);
+        Shader.SetGlobalFloat(GustsId, weather.gusts);
 
         // The ripples: they run with the wind, far slower than it, each layer at its own pace so they
         // never move as one sheet. (For looks, and kept on this machine: the wind turning must not swing

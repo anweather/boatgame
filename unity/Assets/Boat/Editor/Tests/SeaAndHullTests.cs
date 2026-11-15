@@ -97,8 +97,8 @@ public class SeaAndHullTests
     [Test]
     public void TheSeaIsAsHighAsTheWindMakesIt()
     {
-        float[] hs = { 0.08f, 0.35f, 0.9f, 1.9f, 3.6f };
-        for (int strength = 0; strength <= 4; strength++)
+        float[] hs = { 0.08f, 0.35f, 0.9f, 1.9f, 3.6f, 7.5f, 13f };
+        for (int strength = 0; strength <= 6; strength++)
         {
             var w = new SeaWaves();
             w.Build(7, new SeaWeather { windStrength = strength, windToward = new Vector2(-0.4f, 1f) });

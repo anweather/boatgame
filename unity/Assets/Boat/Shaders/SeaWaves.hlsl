@@ -4,10 +4,10 @@
 // The sea's waves, the same maths as SeaWaves.cs (D3, D12). Sea.cs sets these globals every frame; each
 // wave's phase comes from the shared clock, worked out on the CPU in double precision, at the sea
 // mesh's place: points are measured from there (the mesh's own x and z), not from the world's middle.
-//   _SeaBankA[i] = (dir.x, dir.z, k, a)      _SeaBankB[i] = (Q, phase, omega, 0)
-#define SEA_MAX_WAVES 48
-float4 _SeaBankA[SEA_MAX_WAVES];
-float4 _SeaBankB[SEA_MAX_WAVES];
+//   _SeaWaveSetA[i] = (dir.x, dir.z, k, a)      _SeaWaveSetB[i] = (Q, phase, omega, 0)
+#define SEA_MAX_WAVES 64
+float4 _SeaWaveSetA[SEA_MAX_WAVES];
+float4 _SeaWaveSetB[SEA_MAX_WAVES];
 int _SeaWaveCount;
 float _SeaLevel;
 float4 _SeaFine; // fine step, fine half-width, growth
@@ -38,8 +38,8 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     float jxx = 1, jzz = 1, jxz = 0;
     for (int i = 0; i < _SeaWaveCount; i++)
     {
-        float4 A = _SeaBankA[i];
-        float4 B = _SeaBankB[i];
+        float4 A = _SeaWaveSetA[i];
+        float4 B = _SeaWaveSetB[i];
         float2 d = A.xy;
         float k = A.z;
         float wavelength = 6.2831853 / k;

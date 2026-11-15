@@ -17,12 +17,12 @@ public class Spray : MonoBehaviour
     [Tooltip("Rain: drops a second in the heaviest rain.")]
     public float rainDrops = 3000f;
 
-    ParticleSystem spray, rain;
+    ParticleSystem spray, rain, sheets;
     Material material;
     Hull[] hulls = new Hull[0];
     readonly Dictionary<Hull, Rigidbody> bodies = new();
     readonly Dictionary<Hull, bool> under = new();
-    float nextLook, rainOwed, bowOwed;
+    float nextLook, rainOwed, bowOwed, sheetOwed;
     uint scatter = 2463534242u;
 
     void OnEnable()
@@ -31,14 +31,18 @@ public class Spray : MonoBehaviour
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
         spray = Make("Spray", 5000, false);
         rain = Make("Rain", 8000, true);
+        // Sheets of rain: tall soft veils that sweep by on the gusts.
+        sheets = Make("Rain sheets", 600, true);
+        var veil = sheets.GetComponent<ParticleSystemRenderer>();
+        veil.velocityScale = 0.45f;
     }
 
     void OnDisable()
     {
-        foreach (var ps in new[] { spray, rain })
+        foreach (var ps in new[] { spray, rain, sheets })
             if (ps != null) Destroy(ps.gameObject);
         if (material != null) Destroy(material);
-        spray = rain = null;
+        spray = rain = sheets = null;
     }
 
     ParticleSystem Make(string name, int most, bool streaks)
@@ -116,13 +120,13 @@ public class Spray : MonoBehaviour
         }
         float dt = Mathf.Min(Time.deltaTime, 0.05f);
         if (dt <= 0f) return;
-        var wind = sea.weather.Wind;
+        var wind = sea.WindAt(cam.transform.position);
         float strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight;
         var eye = cam.transform.position;
 
         // The crests: the higher and the harder it blows, the more of them tear. Spray leaves a crest
         // with the water's own motion and is carried off down the wind.
-        float tearing = Mathf.Clamp01((strength - crestsFrom) / (4f - crestsFrom));
+        float tearing = Mathf.Clamp01((strength * sea.Gust(cam.transform.position) - crestsFrom) / (4f - crestsFrom));
         int looks = Mathf.RoundToInt(crestsLooked * tearing * dt * 60f);
         for (int i = 0; i < looks; i++)
         {
@@ -189,6 +193,9 @@ public class Spray : MonoBehaviour
         // Rain round the view: slanting down the wind.
         var sky = Sky.Instance;
         float falling = sky != null ? Mathf.Max(Mathf.Clamp01((sky.Here.storm - 0.35f) * 2.5f), sky.Here.rainSheet) : 0f;
+        // Heavier in a gust, thinner in a lull: the rain comes in sheets.
+        float gusting = sea.Gust(eye);
+        falling *= Mathf.Clamp(1f + (gusting - 1f) * 1.6f, 0.3f, 2.2f);
         rainOwed += falling * rainDrops * dt;
         int drops = Mathf.Min((int)rainOwed, 400);
         rainOwed -= drops;
@@ -197,6 +204,14 @@ public class Spray : MonoBehaviour
         {
             var at = eye + new Vector3((Next() - 0.5f) * 44f, 4f + Next() * 12f, (Next() - 0.5f) * 44f) - fall * 0.4f;
             Speck(rain, at, fall, 1.5f, 0.035f + 0.03f * Next(), 0.4f + 0.25f * Next());
+        }
+        sheetOwed += Mathf.Max(0f, falling - 0.4f) * 70f * dt;
+        while (sheetOwed >= 1f)
+        {
+            sheetOwed -= 1f;
+            float a = Next() * Mathf.PI * 2f, r = 12f + Next() * 70f;
+            var at = eye + new Vector3(Mathf.Cos(a) * r, 6f + Next() * 10f, Mathf.Sin(a) * r) - fall * 0.5f;
+            Speck(sheets, at, fall * 0.9f, 2.2f, 2.5f + 4f * Next(), 0.05f + 0.06f * Next());
         }
     }
 }

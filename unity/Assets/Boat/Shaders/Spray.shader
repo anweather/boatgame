@@ -20,6 +20,8 @@ Shader "Boat/Spray"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            float4 _SeaFlash; // lightning's light now (Lightning.cs)
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -40,7 +42,7 @@ Shader "Boat/Spray"
                 Varyings o;
                 o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 // Water in the air takes the light there is: the sun's and the sky's.
-                half3 lit = GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 0.9;
+                half3 lit = GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 1.5 + _SeaFlash.rgb * 0.5;
                 o.color = half4(input.color.rgb * lit, input.color.a);
                 o.uv = input.uv;
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);

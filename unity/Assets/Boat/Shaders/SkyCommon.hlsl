@@ -13,6 +13,15 @@ TEXTURE2D(_CloudRegion); SAMPLER(sampler_CloudRegion);
 TEXTURE2D(_CloudFoot); SAMPLER(sampler_CloudFoot);
 TEXTURE2D(_CloudRegion2); SAMPLER(sampler_CloudRegion2);
 float _SunDim;            // how much sun gets through the veils above the camera, for the clouds below them
+float4 _FlashColor;       // lightning's light now (Lightning.cs), and where the flash is (world, m)
+float4 _FlashPlace;
+
+// Lightning's light at a place in the cloud: bright round the flash, gone a few kilometres off.
+float3 Flash(float3 p)
+{
+    float3 d = p - _FlashPlace.xyz;
+    return _FlashColor.rgb / (1.0 + dot(d, d) / (1800.0 * 1800.0));
+}
 TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
 float _SkyExposure;
@@ -382,7 +391,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             // The sky's light gets less far into thick cloud too: grey bodies, dark bases.
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.45, storm)
                 * (0.45 + 0.55 * exp(-0.04 * od));
-            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit * phase + seep) + ambient;
+            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit * phase + seep) + ambient + Flash(p);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);
@@ -419,7 +428,7 @@ float4 Rain(float3 d, float jitter)
             float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / float3(1200.0, 3000.0, 1200.0), 0).r;
             float sigma = rain * (0.4 + 0.6 * streak) * 0.0003;
             float tr = exp(-sigma * ds);
-            float3 col = lerp(_AmbientBottom * 0.55, _HorizonColor * 0.8, smoothstep(5000.0, 45000.0, t) * 0.6);
+            float3 col = lerp(_AmbientBottom * 0.55, _HorizonColor * 0.8, smoothstep(5000.0, 45000.0, t) * 0.6) + Flash(p) * 0.25;
             light += transmit * col * (1.0 - tr);
             transmit *= tr;
         }

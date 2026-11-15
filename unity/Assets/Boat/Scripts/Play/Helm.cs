@@ -128,7 +128,7 @@ public class Helm : MonoBehaviour
         if (sea == null) return;
         var w = sea.weather;
         bool byHand = kb.rightBracketKey.wasPressedThisFrame || kb.leftBracketKey.wasPressedThisFrame;
-        if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(4f, Mathf.Round(w.windStrength) + 1f);
+        if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(SeaWeather.MaxStrength, Mathf.Round(w.windStrength) + 1f);
         if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Max(0f, Mathf.Round(w.windStrength) - 1f);
         // The wind keys take the wind from the weather; backslash gives it back.
         if (byHand && Sky.Instance != null) Sky.Instance.driveSea = false;

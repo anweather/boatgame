@@ -324,13 +324,16 @@ public class Sky : MonoBehaviour
         }
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        sea.weather = Felt(sea.weather, windHere, h.storm);
+        sea.weather = Felt(sea.weather, windHere, h);
     }
 
-    // The sea's weather for a wind: the strength from the pressure systems' wind, and a gale under a storm.
-    static SeaWeather Felt(SeaWeather w, Vector2 wind, float storm)
+    // The sea's weather for a wind: the strength from the pressure systems' wind, and a storm's own wind
+    // on top of it (a storm in a fresh breeze blows a gale and more; on a cold front's squall, a
+    // hurricane). The wind is gusty under a storm and in rain.
+    static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h)
     {
-        w.windStrength = Mathf.Clamp(WeatherCells.Strength(wind.magnitude) + 2.6f * storm, 0.5f, 4f);
+        w.windStrength = Mathf.Clamp(WeatherCells.Strength(wind.magnitude) + 2.6f * h.storm, 0.5f, SeaWeather.MaxStrength);
+        w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
         return w;
     }
@@ -342,7 +345,7 @@ public class Sky : MonoBehaviour
         var drifted = WeatherCells.Steering(seed) * 8f * drift;
         WeatherCells.Now(seed, time, placeHere, pastSystems);
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * time), (float)(drifted.y * time)), pastSystems);
-        return Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h.storm);
+        return Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h);
     }
 
     // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.

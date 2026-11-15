@@ -134,6 +134,39 @@
   - Not done: spray; a wider, coarser foam trail so a far boat's wake shows
     (past 64 m there is none); the ripples lifting the surface near the
     view; its cost on the GPU isn't measured.
+- **As built (high seas, gusts, lightning, sheets of rain; 2026-11-14):** the
+  user asked for seas "like the movie Perfect Storm", lightning, sheets of
+  rain and gusty wind. First pass, judged on screenshots of the raft.
+  - **High seas:** the wind's strength now runs past a gale to 5, a storm
+    (28 m/s, a 7.5 m sea, 140 m crest to crest) and 6, a hurricane (37 m/s,
+    13 m, 220 m). The bank has 13 bands (to about 300 m) and 64 waves are
+    drawn and floated on. A storm cell's own wind still adds 2.6 to the
+    strength where you are, now up to 6: a storm in a fresh breeze blows
+    4.6 (a 6 m sea), on a cold front's squall a hurricane. The raft's mast
+    breaks; the raft floats (to 8 cm of the drawn water at worst).
+  - **Gusts (`Sea.Gust`, `Sea.WindAt`):** five long waves of "more wind,
+    less wind" fixed by the seed, drifting the steering way at 11 m/s on the
+    shared clock: a pure function of the place and the time, the same in
+    the shader. The sail takes the wind where the boat is, gusts and all;
+    the readout shows it. A gust's patch is ruffled, dark and whiter; the
+    rain is heavier in it. How gusty: 0.15 in fair weather, up to 0.95
+    under a storm in rain (`SeaWeather.gusts`).
+  - **Lightning and thunder (`Lightning`):** each storm cell flashes in
+    about half of the clock's 2.4-second spells at its height, at a place
+    and with strokes fixed by the seed and the clock; under half strike the
+    sea, drawn as a bolt. A flash lights the cloud round it, the sea, the
+    spray and the boat. Thunder is made from numbers (a rumble, and a crack
+    for a strike within 2.5 km) and comes at the speed of sound.
+  - **Sheets of rain:** tall soft veils among the drops, thick in a gust and
+    thin in a lull.
+  - **No grid from above:** each layer of the small waves is laid bigger the
+    further off it is seen, one size fading into the next, so its repeats
+    never show. Foam is lit by the light there is (it was a fixed white).
+  - Not done: the thunder hasn't been heard by anyone (made, not listened
+    to); in-cloud flashes weren't caught in a shot; big seas have no
+    middle-sized chop on their faces; crests don't tumble; a storm cell is
+    keyed by its place in the list, so two players could count different
+    flashes for the same cell; under the surface the sea isn't drawn.
 - **Not yet:** the sea is the same sea out to the horizon (the wind where
   the view is). A storm five kilometres off should have rougher water under
   it: that needs the sea's state as a field over the map. And in multiplayer

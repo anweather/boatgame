@@ -52,6 +52,12 @@ All on branch `u1-sailing-test` (not merged to `main`).
   over strength 2; a wider glint far off. Judged on screenshots aboard at strengths 1, 2 and 3.5:
   it reads as sea, still a little harsh (dark water against bright sky in the ripples). The user
   said the close water "doesn't look like ocean" before this pass and hasn't judged it since.
+- **High seas, gusts, lightning, sheets of rain (first pass; D12's "As built"):** wind strengths 5
+  (storm, 7.5 m sea) and 6 (hurricane, 13 m); gusts as a pure function of place and clock, seen on
+  the water and felt in the sail (`Sea.WindAt`); `Lightning` (flashes fixed by the seed and clock,
+  bolts on the sea, thunder made from numbers arriving at the speed of sound); rain in sheets. `]`
+  now goes to 6. Judged on screenshots: a 9 m sea with the raft a speck, a bolt held on the clock
+  (`Lightning.NextStrike`), no tiling grid from 70 m up. Nobody has listened to the thunder.
 - **A storm on the water (first pass, `Spray`, `Spray.shader`, `Sea.shader`; D12's "As built"):** the
   sea reads the sky's regional textures (dark under a storm, rain on it, white under a far gale);
   more whitecaps; foam streaks down the wind; spray off crests and bows; rain round the view. Judged
@@ -171,7 +177,11 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 ## Next steps, in order
 
-The user's order (2026-11-14): the wave bank first (done), then wakes, then the rest of D12.
+The user's order (2026-11-14): the wave bank first (done), then wakes, then the rest of D12; then
+high seas, lightning, sheets of rain and gusts (done, first pass); **next a whirlpool "like in
+Pirates of the Caribbean 3"** (a maelstrom a boat is drawn round and down: design it with its sign
+and a way past first, D2 and D5; `docs/IDEAS.md` has "Whirlpool: spinning foam, a roar, birds
+circling; slack water only: time it").
 
 1. **The user to judge the wave bank and the wake in play**, then finish the wake (D12 step 5):
    call `Wake.Splash` where things hit the water (the sailor jumping in, an oar's catch, a dropped

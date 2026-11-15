@@ -1,0 +1,314 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Lightning and thunder (D11): every storm flashes, in the cloud or down to the sea, at moments fixed
+// by the seed and the shared clock (D2): the same flash for every player. A flash lights the cloud
+// round it (SkyCommon.hlsl), the sea (Sea.shader) and the boat (a light of its own), and a bolt is
+// drawn for a strike on the sea. Thunder follows by the time sound takes to come: three seconds a
+// kilometre, so the gap tells how far the storm is (a sign). The thunder is made from numbers here: a
+// rumble for any strike, a crack on top for a near one.
+public class Lightning : MonoBehaviour
+{
+    public Shader boltShader;
+    [Tooltip("The clock is cut into spells this long (s); a storm at its height flashes in about this share of them.")]
+    public float spell = 2.4f;
+    public float share = 0.55f;
+    [Tooltip("How far a flash lights the sea and the boat as brightly as half its full light (m).")]
+    public float reach = 4000f;
+
+    Light lamp;
+    LineRenderer bolt;
+    Material boltMaterial;
+    AudioSource voice;
+    AudioClip rumble, crack;
+
+    struct Thunder
+    {
+        public double at;
+        public float distance;
+    }
+
+    /// <summary>How brightly the flash going on now lights the view (0 none), where it is, and whether it strikes the sea.</summary>
+    public float Brightness { get; private set; }
+    public Vector3 Place { get; private set; }
+    public bool Striking { get; private set; }
+
+    readonly List<Thunder> coming = new();
+    readonly HashSet<long> seen = new();
+    readonly Vector3[] path = new Vector3[18];
+
+    static readonly int FlashColorId = Shader.PropertyToID("_FlashColor"), FlashPlaceId = Shader.PropertyToID("_FlashPlace"),
+        SeaFlashId = Shader.PropertyToID("_SeaFlash");
+    static readonly Color Tint = new(0.72f, 0.82f, 1f);
+
+    void OnEnable()
+    {
+        var lampGo = new GameObject("Lightning light") { hideFlags = HideFlags.DontSave };
+        lampGo.transform.SetParent(transform, false);
+        lamp = lampGo.AddComponent<Light>();
+        lamp.type = LightType.Directional;
+        lamp.shadows = LightShadows.None;
+        lamp.color = Tint;
+        lamp.intensity = 0f;
+        lamp.enabled = false;
+
+        if (boltShader != null)
+        {
+            boltMaterial = new Material(boltShader) { hideFlags = HideFlags.DontSave };
+            var boltGo = new GameObject("Lightning bolt") { hideFlags = HideFlags.DontSave };
+            boltGo.transform.SetParent(transform, false);
+            bolt = boltGo.AddComponent<LineRenderer>();
+            bolt.sharedMaterial = boltMaterial;
+            bolt.useWorldSpace = true;
+            bolt.positionCount = path.Length;
+            bolt.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            bolt.receiveShadows = false;
+            bolt.alignment = LineAlignment.View;
+            bolt.textureMode = LineTextureMode.Stretch;
+            bolt.enabled = false;
+        }
+
+        var voiceGo = new GameObject("Thunder") { hideFlags = HideFlags.DontSave };
+        voiceGo.transform.SetParent(transform, false);
+        voice = voiceGo.AddComponent<AudioSource>();
+        voice.spatialBlend = 0f;
+        voice.playOnAwake = false;
+        rumble = Rumble();
+        crack = Crack();
+    }
+
+    void OnDisable()
+    {
+        Shader.SetGlobalVector(FlashColorId, Vector4.zero);
+        Shader.SetGlobalVector(SeaFlashId, Vector4.zero);
+        foreach (var o in new Object[] { lamp != null ? lamp.gameObject : null, bolt != null ? bolt.gameObject : null, voice != null ? voice.gameObject : null, boltMaterial, rumble, crack })
+            if (o != null)
+            {
+                if (Application.isPlaying) Destroy(o);
+                else DestroyImmediate(o);
+            }
+    }
+
+    void Update()
+    {
+        var sky = Sky.Instance;
+        var cam = Camera.main;
+        if (sky == null || cam == null || !Application.isPlaying) return;
+        double now = SeaClock.Now;
+        var eye = cam.transform.position;
+        long spellNow = (long)System.Math.Floor(now / spell);
+
+        // The brightest flash going on now, of every storm round the view.
+        float bright = 0f, flicker = 0f;
+        Vector3 place = Vector3.zero;
+        bool strike = false;
+        int strikeKey = 0;
+        long strikeSpell = 0;
+        Gather(sky, eye);
+        foreach (var storm in storms)
+            for (long n = spellNow - 1; n <= spellNow; n++)
+            {
+                if (!Flash(sky, storm, n, out double at, out var where, out bool toSea, out float h)) continue;
+                double since = now - at;
+                if (since < 0.0) continue;
+                float distance = Vector3.Distance(where, eye);
+                long id = storm.key * 1000003L + n;
+                if (since < spell && seen.Add(id)) coming.Add(new Thunder { at = at + distance / 343.0, distance = distance });
+                if (since > 0.6) continue;
+                // Two or three strokes down the same path, each dying away.
+                float s = (float)since, f = Mathf.Exp(-s / 0.04f);
+                float second = 0.08f + 0.07f * h, third = 0.2f + 0.12f * h;
+                if (s > second) f += 0.7f * Mathf.Exp(-(s - second) / 0.04f);
+                if (s > third) f += 0.5f * Mathf.Exp(-(s - third) / 0.05f);
+                f = Mathf.Min(f, 1f);
+                float here = f * Mathf.Lerp(0.5f, 1f, storm.storm) / (1f + distance * distance / (reach * reach));
+                if (here <= bright) continue;
+                bright = here;
+                flicker = f;
+                place = where;
+                strike = toSea;
+                strikeKey = storm.key;
+                strikeSpell = n;
+            }
+
+        Brightness = bright;
+        Place = place;
+        Striking = strike && bright > 0f;
+
+        // The light: in the cloud round the flash, on the sea, and on the boat from where the flash is.
+        Shader.SetGlobalVector(FlashColorId, (Vector4)(Tint * (flicker * 2.2f)));
+        Shader.SetGlobalVector(FlashPlaceId, place);
+        Shader.SetGlobalVector(SeaFlashId, (Vector4)(Tint * (bright * 1.5f)));
+        lamp.enabled = bright > 0.01f;
+        if (lamp.enabled)
+        {
+            lamp.intensity = bright * 4f;
+            lamp.transform.rotation = Quaternion.LookRotation((eye - place).normalized + Vector3.down * 0.4f);
+        }
+        if (bolt != null)
+        {
+            bolt.enabled = strike && flicker > 0.04f;
+            if (bolt.enabled)
+            {
+                // A crooked path from the cloud's base to the sea, the same for every stroke of the flash.
+                float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+                var foot = new Vector3(place.x + (Unit(sky.seed, strikeKey, strikeSpell, 6) - 0.5f) * 900f, sea, place.z + (Unit(sky.seed, strikeKey, strikeSpell, 7) - 0.5f) * 900f);
+                var head = new Vector3(place.x, sky.cloudBase + 150f, place.z);
+                for (int i = 0; i < path.Length; i++)
+                {
+                    float t = i / (path.Length - 1f), wander = Mathf.Sin(t * Mathf.PI) * 130f;
+                    path[i] = Vector3.Lerp(head, foot, t) + new Vector3(Unit(sky.seed, strikeKey, strikeSpell, 10 + i) - 0.5f, 0f, Unit(sky.seed, strikeKey, strikeSpell, 40 + i) - 0.5f) * wander;
+                }
+                bolt.SetPositions(path);
+                float distance = Vector3.Distance(foot, eye);
+                bolt.widthMultiplier = Mathf.Max(5f, distance * 0.006f);
+                bolt.startColor = bolt.endColor = new Color(1f, 1f, 1f, flicker);
+            }
+        }
+
+        // The thunder, when its sound has come this far.
+        for (int i = coming.Count - 1; i >= 0; i--)
+        {
+            if (coming[i].at > now) continue;
+            if (now - coming[i].at < 1.0)
+            {
+                float d = coming[i].distance;
+                voice.PlayOneShot(rumble, Mathf.Clamp01(2200f / d));
+                if (d < 2500f) voice.PlayOneShot(crack, Mathf.Clamp01(700f / d));
+            }
+            coming.RemoveAt(i);
+        }
+        if (seen.Count > 2000) seen.Clear();
+    }
+
+    struct StormAt
+    {
+        public Vector2 middle;
+        public float radius, storm;
+        public int key;
+    }
+
+    readonly List<StormAt> storms = new();
+
+    // The storms that can flash: the weather's storm cells, or (the weather set by hand to a storm, for
+    // the test's views) one over the view.
+    void Gather(Sky sky, Vector3 eye)
+    {
+        storms.Clear();
+        if (sky.force is { } forced)
+        {
+            if (forced.storm > 0.4f)
+                storms.Add(new StormAt { middle = new Vector2(Mathf.Round(eye.x / 4000f) * 4000f, Mathf.Round(eye.z / 4000f) * 4000f), radius = 5000f, storm = forced.storm, key = 9999 });
+            return;
+        }
+        var systems = sky.Systems;
+        for (int i = 0; i < systems.cellCount; i++)
+            if (systems.cells[i].storm > 0.35f)
+                storms.Add(new StormAt { middle = systems.cells[i].at, radius = systems.cells[i].radius, storm = systems.cells[i].storm, key = i });
+    }
+
+    // Whether a storm flashes in a spell of the clock, and if so when, where, whether it strikes the sea,
+    // and a number for its strokes' timing: all fixed by the seed.
+    bool Flash(Sky sky, StormAt storm, long n, out double at, out Vector3 where, out bool toSea, out float h)
+    {
+        at = 0.0;
+        where = Vector3.zero;
+        toSea = false;
+        h = 0f;
+        if (Unit(sky.seed, storm.key, n, 0) > share * storm.storm) return false;
+        at = (n + 0.8 * Unit(sky.seed, storm.key, n, 1)) * spell;
+        var spot = storm.middle + new Vector2(Unit(sky.seed, storm.key, n, 2) - 0.5f, Unit(sky.seed, storm.key, n, 3) - 0.5f) * (storm.radius * 1.3f);
+        where = new Vector3(spot.x, sky.cloudBase + 600f, spot.y);
+        toSea = Unit(sky.seed, storm.key, n, 5) < 0.45f;
+        h = Unit(sky.seed, storm.key, n, 4);
+        return true;
+    }
+
+    /// <summary>When the next strike on the sea begins after a time on the shared clock, among the storms
+    /// round the view now (or a negative number if there is none soon): for tests and the test's views.</summary>
+    public double NextStrike(double after)
+    {
+        var sky = Sky.Instance;
+        var cam = Camera.main;
+        if (sky == null || cam == null) return -1.0;
+        Gather(sky, cam.transform.position);
+        double best = -1.0;
+        long first = (long)System.Math.Floor(after / spell);
+        foreach (var storm in storms)
+            for (long n = first; n < first + 60; n++)
+                if (Flash(sky, storm, n, out double at, out _, out bool toSea, out _) && toSea && at > after && (best < 0.0 || at < best))
+                {
+                    best = at;
+                    break;
+                }
+        return best;
+    }
+
+    // Thunder's rumble: deep noise that swells at once and rolls away over seconds, in lumps.
+    static AudioClip Rumble()
+    {
+        const int rate = 22050;
+        var data = new float[rate * 8];
+        uint state = 987654321u;
+        float low = 0f, lower = 0f, lump = 0f, peak = 0f;
+        for (int i = 0; i < data.Length; i++)
+        {
+            float t = i / (float)rate;
+            low += (White(ref state) - low) * 0.03f;
+            lower += (low - lower) * 0.03f;
+            lump += (White(ref state) - lump) * 0.0006f;
+            float swell = (1f - Mathf.Exp(-t / 0.06f)) * Mathf.Exp(-t / 2.4f) * Mathf.Clamp(1f + lump * 45f, 0.25f, 2f);
+            data[i] = lower * swell;
+            peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+        }
+        for (int i = 0; i < data.Length; i++) data[i] *= 0.9f / peak;
+        var clip = AudioClip.Create("Thunder rumble", data.Length, 1, rate, false);
+        clip.hideFlags = HideFlags.DontSave;
+        clip.SetData(data, 0);
+        return clip;
+    }
+
+    // A near strike's crack: a sharp tearing burst.
+    static AudioClip Crack()
+    {
+        const int rate = 22050;
+        var data = new float[rate];
+        uint state = 192837465u;
+        float low = 0f, peak = 0f;
+        for (int i = 0; i < data.Length; i++)
+        {
+            float t = i / (float)rate, white = White(ref state);
+            low += (white - low) * 0.25f;
+            data[i] = (white * 0.5f + low) * (Mathf.Exp(-t / 0.05f) + 0.35f * Mathf.Exp(-t / 0.3f));
+            peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+        }
+        for (int i = 0; i < data.Length; i++) data[i] *= 0.9f / peak;
+        var clip = AudioClip.Create("Thunder crack", data.Length, 1, rate, false);
+        clip.hideFlags = HideFlags.DontSave;
+        clip.SetData(data, 0);
+        return clip;
+    }
+
+    static float White(ref uint state)
+    {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        return (state >> 8) / 8388608f - 1f;
+    }
+
+    // A fixed number in [0, 1) from the seed, a storm, a spell of the clock and an index (no randomness, D2).
+    static float Unit(int seed, int key, long spell, int i)
+    {
+        unchecked
+        {
+            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(key + 1) * 0x85EBCA77u ^ (uint)spell * 0xC2B2AE3Du ^ (uint)(i + 1) * 0x27D4EB2Fu;
+            h ^= h >> 15;
+            h *= 0x2C1B3C6Du;
+            h ^= h >> 12;
+            h *= 0x297A2D39u;
+            h ^= h >> 15;
+            return (h & 0xFFFFFF) / 16777216f;
+        }
+    }
+}

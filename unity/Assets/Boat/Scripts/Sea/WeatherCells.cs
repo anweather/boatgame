@@ -405,14 +405,14 @@ public static class WeatherCells
         return wind * (1f + 0.7f * rise);
     }
 
-    /// <summary>The wind's speed (m/s) as the sea's strength (0 calm .. 4 gale; GLOSSARY: Strength).</summary>
+    /// <summary>The wind's speed (m/s) as the sea's strength (0 calm .. 6 hurricane; GLOSSARY: Strength).</summary>
     public static float Strength(float speed)
     {
-        float[] at = { 1f, 4f, 8f, 13f, 20f };
+        var at = SeaWeather.Speeds;
         if (speed <= at[0]) return 0f;
         for (int i = 1; i < at.Length; i++)
             if (speed <= at[i]) return i - 1 + (speed - at[i - 1]) / (at[i] - at[i - 1]);
-        return 4f;
+        return SeaWeather.MaxStrength;
     }
 
     /// <summary>How far the place is ahead of the nearest warm and cold fronts that reach it (m; positive
