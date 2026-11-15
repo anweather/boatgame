@@ -150,7 +150,10 @@ is at risk, and the cloud cuts would buy more.
   measurable cost (the old ripple picture's nine reads went; three came).
 - Step 3, foam that stays, is built (`SeaFoam`): about 0.2 ms a frame.
 - Step 4, the light in the water, is built (no measurable cost).
-- Left: reflections of things.
+- Step 5, reflections of things, is built (no measurable cost).
+- After all five, the benchmark at 1440p on the RTX 4080 Super is 142 to 377 fps
+  (`reports/bench-2026-11-15-1440p-water.csv`): the water work cost nothing overall, because the
+  old ripple picture's texture reads went.
 
 ## Decided by the designer (2026-11-15)
 

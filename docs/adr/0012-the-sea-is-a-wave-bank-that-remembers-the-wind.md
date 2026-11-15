@@ -216,7 +216,14 @@
     by how much water it crossed. The small waves gather the sun into moving
     bright lines on a shallow bed. `_WaterBright` and `_CrestBright` (set by
     the builder) are the two dials.
-  - Still to do, in the report's order: things reflected in the water. Known
+  - **Things reflected in the water** (`Sea.shader`, `Mirrored`): where the
+    water is smooth enough and looked at glancingly enough, the reflected ray
+    is followed across the picture of everything solid (20 growing steps, to
+    about 350 m, then found exactly) and what it meets replaces the sky's
+    reflection. A low island at a few hundred metres shows only as short
+    streaks under its shore, as it would on rippled water; it has not been
+    judged in a flat calm near a tall thing. No measurable cost.
+  - The report's five steps are all built (a first pass each). Known
     faults: thick foam is a soft-edged blob from far off; the first whitecaps
     come late (none at strength 2, 8 m/s, where a real sea has a few); the
     wide glitter in a gale is a dull brown rather than silver; the surf over

@@ -224,8 +224,10 @@ All on branch `u1-sailing-test` (not merged to `main`).
 of 60 on an RTX 4070 holds with room); the 85 ms hitch every 2 s fixed (the birds re-finding roosts);
 the water lit by roughness; the small waves from an FFT (`SmallWaves`); foam that stays
 (`SeaFoam`); the light in the water (its colour from absorption and scattering, crest light at
-the wave tops only, bright lines on a shallow bed). D12's "As built" lists the known faults. Left:
-**reflections of things** (the island, palms and boat in the water near them); then the cheap
+the wave tops only, bright lines on a shallow bed); things reflected in the water. All five of
+the report's water steps are built, a first pass each, and **wait for the user to judge them in
+play** (the build: `unity/Builds/Windows/Boat.exe`; pictures: `tools/water.sh`). D12's "As built"
+lists the known faults. Left: then the cheap
 performance items if wanted (cloud march cuts, buoyancy in a Burst job for four boats, two shadow
 cascades). The hawk's screenshots are still not judged.
 
@@ -310,9 +312,6 @@ Then the sky's list:
 
 ## Loose ends
 
-- A `tools/shots.sh` started at 11:19 on 2026-11-14 (process 205192) is still polling the Editor
-  every 5 seconds and will never finish (it reads the eval's answer without `--result-only`). It
-  takes no shots and does no harm; the user can end it with `kill 205192`.
 - The sea is one sea to the horizon, from the wind where the view is: rougher water under a far
   storm, and one sea for two crews far apart, need the sea's state as a field (D12, "Not yet").
 - The raft floats high (820 kg on 3.7 m3 of logs: about 11 cm under of 40, like balsa). As heavy

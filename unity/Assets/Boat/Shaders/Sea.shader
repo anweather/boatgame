@@ -14,6 +14,7 @@ Shader "Boat/Sea"
     //   - the sky in the water and the sun's glitter, lit by how rough the water is in each pixel (the
     //     ripples too far or too glancing to see one by one), and
     //     its light through the thin tops of the crests;
+    //   - things reflected in the water (an island, its palms, a boat), found on the screen;
     //   - the weather over each stretch of water (Sky.cs's regional textures): the sea is dark under a
     //     storm and bright where the sun gets through, rain pocks it, and it is white under a far gale;
     //   - streaks of foam down the wind when it blows hard;
@@ -205,6 +206,51 @@ Shader "Boat/Sea"
                 return (1.0 - f) * (1.0 - f) * Kept(lod - whole * 2.406) + f * f * Kept(lod - (whole + 1.0) * 2.406);
             }
 
+            // Things in the water: the reflected ray is followed across the picture of everything solid
+            // (drawn before the sea) in steps that grow, until it passes behind something; then the place
+            // is found more exactly between the last two steps. rgb: what is there; a: how sure (0: the ray
+            // met nothing, left the screen, or went behind something it can't see the back of).
+            half4 Mirrored(float3 from, float3 ray, float2 pixel, float2 screen)
+            {
+                // (Which way up the screen is depends on what is being drawn to: the pixel's own place tells.)
+                float2 own = ComputeNormalizedDeviceCoordinates(from, GetWorldToHClipMatrix());
+                bool flip = abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
+                float t = 0.3 * (0.8 + 0.4 * InterleavedGradientNoise(pixel, 0)), before = 0.0;
+                bool found = false;
+                for (int i = 0; i < 20; i++)
+                {
+                    float3 q = from + ray * t;
+                    float eye = LinearEyeDepth(q, GetWorldToViewMatrix());
+                    float2 uv = ComputeNormalizedDeviceCoordinates(q, GetWorldToHClipMatrix());
+                    if (flip) uv.y = 1.0 - uv.y;
+                    if (eye < 0.05 || any(uv < 0.0) || any(uv > 1.0)) break;
+                    float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
+                    if (solid < eye - 0.05)
+                    {
+                        found = eye - solid < max(1.5, (t - before) * 1.5);
+                        break;
+                    }
+                    before = t;
+                    t *= 1.45;
+                }
+                if (!found) return 0.0;
+                float near = before, far = t;
+                for (int j = 0; j < 4; j++)
+                {
+                    float mid = 0.5 * (near + far);
+                    float3 q = from + ray * mid;
+                    float2 uv = ComputeNormalizedDeviceCoordinates(q, GetWorldToHClipMatrix());
+                    if (flip) uv.y = 1.0 - uv.y;
+                    float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
+                    if (solid < LinearEyeDepth(q, GetWorldToViewMatrix())) far = mid;
+                    else near = mid;
+                }
+                float2 at = ComputeNormalizedDeviceCoordinates(from + ray * far, GetWorldToHClipMatrix());
+                if (flip) at.y = 1.0 - at.y;
+                float2 edge = min(at, 1.0 - at);
+                return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb, saturate(min(edge.x, edge.y) * 10.0));
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -340,6 +386,16 @@ Shader "Boat/Sea"
                 mirrored.y = abs(mirrored.y);
                 mirrored = normalize(mirrored + float3(0.0, 1.0, 0.0) * 2.5 * alpha * (1.0 - nv));
                 half3 sky = GlossyEnvironmentReflection(mirrored, p, sqrt(alpha), 1.0, GetNormalizedScreenSpaceUV(input.positionCS));
+                // Things in the water (an island, its palms, a boat), where the water is smooth enough to
+                // show them and looked at glancingly enough to reflect much. (By a calmer surface than the
+                // ripples': each pixel's own tilt would scatter the picture to noise.)
+                if (fresnel > 0.05 && alpha < 0.3)
+                {
+                    float3 ray = reflect(-v, normalize(lerp(input.normalWS, n, 0.35)));
+                    ray.y = max(ray.y, 0.02);
+                    half4 thing = Mirrored(p, normalize(ray), input.positionCS.xy, screen);
+                    sky = lerp(sky, thing.rgb, thing.a * saturate(1.0 - alpha / 0.3));
+                }
                 color = lerp(color, sky, saturate(fresnel));
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
