@@ -68,6 +68,7 @@ Shader "Boat/Sea"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "SeaWaves.hlsl"
             #include "CloudShadow.hlsl"
+            #include "Underwater.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
@@ -294,9 +295,11 @@ Shader "Boat/Sea"
                     float window = smoothstep(0.62, 0.74, steep);
                     Light sunlight = GetMainLight();
                     half3 above = SampleSH(half3(0, 1, 0)) * 1.6 + sunlight.color * 0.5 * pow(saturate(dot(-toEye, sunlight.direction)), 24.0);
-                    half3 mirror = half3(0.012, 0.085, 0.11) * (SampleSH(half3(0, 1, 0)).g * 2.0 + 0.1);
-                    half3 from = lerp(mirror, above * half3(0.55, 0.9, 0.95), window);
-                    return half4(MixFog(from, input.fogFactor), 1.0);
+                    half3 mirror = _UnderColor.rgb * 0.7;
+                    half3 from = lerp(mirror, above * half3(0.55, 0.9, 0.95) * exp(-_UnderColor.a / 14.0), window);
+                    // (And the sun's shafts between the eye and the surface.)
+                    // Far off it is lost in the water, as the water looks that way (with its shafts).
+                    return half4(lerp(UnderWater(-toEye, _Time.y), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _Time.y) * 0.8, ComputeFogIntensity(input.fogFactor)), 1.0);
                 }
                 float far = saturate(input.surf.z / 400.0);
                 // A gust is seen on the water before it is felt: its patch is ruffled and dark, a lull's smooth.

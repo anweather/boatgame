@@ -74,7 +74,7 @@ public class Sailor : MonoBehaviour
     [Tooltip("How long a breath lasts under water (s).")]
     public float breathFor = 30f;
     [Tooltip("How deep a dive can go (m).")]
-    public float deepest = 12f;
+    public float deepest = 25f;
 
     /// <summary>Under the water now (a dive): how far the eyes are under the surface (m; 0 at the surface).</summary>
     public float Under { get; private set; }
@@ -84,7 +84,6 @@ public class Sailor : MonoBehaviour
     public static Sailor Mine { get; private set; }
 
     float moving;        // how much it is moving on its own feet or arms (0 still, 1 at its pace)
-    float airFog = -1f;  // the air's haze, kept while the head is under
 
     /// <summary>On a boat (else on its own feet: ashore, wading or swimming).</summary>
     public bool Aboard => boat != null;
@@ -146,7 +145,6 @@ public class Sailor : MonoBehaviour
         Swimming = false;
         CouldBoard = null;
         Under = 0f;
-        Submerge(Sea.Instance);
         if (arms != null) arms.Show(true);
     }
 
@@ -310,7 +308,6 @@ public class Sailor : MonoBehaviour
             Under = 0f;
             Breath = Mathf.Clamp01(Breath + dt / 3f);
         }
-        Submerge(sea);
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
 
         // A boat looked at, within reach: take hold with either hand and you climb aboard there.
@@ -329,34 +326,6 @@ public class Sailor : MonoBehaviour
         }
         if (CouldBoard != null && took) Board(CouldBoard, where);
     }
-
-    // The head under water: the water takes the place of the air's haze (green-blue, and nothing seen
-    // past a few boat's lengths), and gives it back on coming up. The sea's shader draws its own
-    // underside (Sea.shader); the sound is muffled (SeaSound).
-    void Submerge(Sea sea)
-    {
-        bool under = Under > 0.05f;
-        Shader.SetGlobalFloat(UnderId, under ? 1f : 0f);
-        if (under)
-        {
-            if (airFog < 0f) airFog = RenderSettings.fogDensity;
-            var light = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.gray;
-            float dim = Mathf.Exp(-Under / 9f);
-            RenderSettings.fogColor = new Color(0.03f, 0.2f, 0.24f) * (Mathf.Clamp(light.maxColorComponent * 2.2f, 0.15f, 1f) * dim);
-            RenderSettings.fogDensity = 0.05f;
-            // (No sky down here: past the water you can see through there is only more water.)
-            view.clearFlags = CameraClearFlags.SolidColor;
-            view.backgroundColor = RenderSettings.fogColor;
-        }
-        else if (airFog >= 0f)
-        {
-            RenderSettings.fogDensity = airFog;
-            airFog = -1f;
-            view.clearFlags = CameraClearFlags.Skybox;
-        }
-    }
-
-    static readonly int UnderId = Shader.PropertyToID("_SeaUnder");
 
     // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
     static float Ground(Vector3 p)

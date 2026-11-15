@@ -1,0 +1,39 @@
+// What is seen under the water where there is nothing to see (Underwater.cs): a ball round the view,
+// drawn first, showing the water's colour each way and the sun's shafts. Everything else is drawn over
+// it and fades into the same colour with distance (the haze, set to the water's colour down here).
+Shader "Boat/Underwater"
+{
+    SubShader
+    {
+        Tags { "Queue" = "Background" "RenderType" = "Background" "RenderPipeline" = "UniversalPipeline" }
+        Cull Front
+        ZWrite Off
+        ZTest Always
+
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Underwater.hlsl"
+
+            struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
+
+            Varyings Vert(float3 positionOS : POSITION)
+            {
+                Varyings o;
+                float3 world = TransformObjectToWorld(positionOS);
+                o.positionCS = TransformWorldToHClip(world);
+                o.dir = world - _WorldSpaceCameraPos;
+                return o;
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                return half4(UnderWater(normalize(i.dir), _Time.y), 1.0);
+            }
+            ENDHLSL
+        }
+    }
+}

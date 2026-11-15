@@ -19,6 +19,7 @@ Shader "Boat/Land"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "CloudShadow.hlsl"
+        #include "Underwater.hlsl"
 
         // The sea over the ground (Sea.cs, SmallWaves.cs): its level, whether the view is under it, and
         // the small waves' squares (a: how they gather the light).
@@ -126,6 +127,13 @@ Shader "Boat/Land"
                     sunHere *= gathered * gathered * 1.2;
                 }
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n);
+                // (Seen from under the water, the ground fades into the water as it looks that way: dark
+                // looking down, lighter looking up, not one colour all round.)
+                if (_SeaUnder > 0.5)
+                {
+                    float3 toward = normalize(p - _WorldSpaceCameraPos);
+                    return half4(lerp(UnderWater(toward, _Time.y), color * lit, ComputeFogIntensity(input.fogFactor)), 1.0);
+                }
                 return half4(MixFog(color * lit, input.fogFactor), 1.0);
             }
             ENDHLSL
