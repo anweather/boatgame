@@ -8,8 +8,12 @@
 # With "online" they meet through Unity's Relay by a join code (the project must be linked to Unity
 # Cloud, with Relay and Vivox on), and voices are tried: a recording is played into the host's voice
 # and the joiner says how loud it hears it.
-# Usage: tools/net.sh <folder> [seconds, default 40] [online]
+# With "pull" (after "local" or "online") the joiner goes over the side and hangs on to the raft
+# instead of steering, and the host takes hold of it to pull it aboard.
+# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull]
 out="${1:?folder}"; run="${2:-40}"; how="${3:-local}"
+joiner="-net-test-tiller"; hoster=""
+[ "$4" = pull ] && { joiner="-net-test-overboard"; hoster="-net-test-pull"; }
 mkdir -p "$out"; out="$(cd "$out" && pwd)"; rm -rf "$out"/*.txt "$out"/*.log "$out"/hostfilm "$out"/clientfilm
 here="$(cd "$(dirname "$0")/.." && pwd)"
 exe="$here/unity/Builds/Windows/Boat.exe"
@@ -27,16 +31,16 @@ for n in range(48000 * 20):
     frames += struct.pack('<h', int(12000 * math.sin(2 * math.pi * (220 + 300 * (t % 1.5)) * t) * (0.6 + 0.4 * math.sin(t * 9))))
 w.writeframes(bytes(frames)); w.close()
 EOF
-  "$exe" $common -host-online -net-voice-inject "$w\\voice.wav" -net-film "$w\\hostfilm" -net-report "$w\\host.txt" -logFile "$w\\host.log" >/dev/null 2>&1 &
+  "$exe" $common $hoster -host-online -net-voice-inject "$w\\voice.wav" -net-film "$w\\hostfilm" -net-report "$w\\host.txt" -logFile "$w\\host.log" >/dev/null 2>&1 &
   code=""; n=0
   until [ -n "$code" ] || [ $n -gt 60 ]; do sleep 1; n=$((n+1)); code="$(grep -o 'NET JOIN CODE [A-Z0-9]*' "$out/host.log" 2>/dev/null | head -1 | cut -d' ' -f4)"; done
   [ -z "$code" ] && { echo "the host got no join code:"; grep "NET " "$out/host.log" | head -5; taskkill //IM Boat.exe //F >/dev/null 2>&1; exit 1; }
   echo "join code $code"
-  "$exe" $common -join-code "$code" -net-test-tiller -net-film "$w\\clientfilm" -net-report "$w\\client.txt" -logFile "$w\\client.log" >/dev/null 2>&1 &
+  "$exe" $common -join-code "$code" $joiner -net-film "$w\\clientfilm" -net-report "$w\\client.txt" -logFile "$w\\client.log" >/dev/null 2>&1 &
 else
-  "$exe" $common -host-local -net-film "$w\\hostfilm" -net-report "$w\\host.txt" -logFile "$w\\host.log" >/dev/null 2>&1 &
+  "$exe" $common $hoster -host-local -net-film "$w\\hostfilm" -net-report "$w\\host.txt" -logFile "$w\\host.log" >/dev/null 2>&1 &
   sleep 6
-  "$exe" $common -join-address 127.0.0.1 -net-test-tiller -net-film "$w\\clientfilm" -net-report "$w\\client.txt" -logFile "$w\\client.log" >/dev/null 2>&1 &
+  "$exe" $common -join-address 127.0.0.1 $joiner -net-film "$w\\clientfilm" -net-report "$w\\client.txt" -logFile "$w\\client.log" >/dev/null 2>&1 &
 fi
 sleep "$run"
 taskkill //IM Boat.exe //F >/dev/null 2>&1
@@ -78,4 +82,4 @@ if client[-1][3]:
     print(f"voice on the host: {host[-1][3][0]}; on the joiner: {client[-1][3][0]}, {client[-1][3][1]} other voice(s), {client[-1][3][2]} placed at a body; loudest it heard the host: {heard:.4f} (0 is silence)")
 EOF
 grep -il "exception" "$out"/*.log | sed 's/^/an exception in /'
-grep -h "NET VOICE\|NET STATUS could" "$out"/*.log | sort | uniq -c | cut -c1-200
+grep -h "NET VOICE\|NET STATUS could\|NET PULL" "$out"/*.log | sort | uniq -c | cut -c1-200

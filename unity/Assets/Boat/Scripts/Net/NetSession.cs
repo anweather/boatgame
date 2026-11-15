@@ -25,6 +25,8 @@ using UnityEngine;
 //   -net-report <file>     write what this machine sees once a second (who is here, where the boats are)
 //   -net-film <folder>     a few pictures of what this machine sees, twenty seconds in
 //   -net-voice-inject <wav> a recording (48 kHz) played into this machine's voice, for a test with no one to speak
+//   -net-test-overboard    once joined, this machine's player goes over the side and hangs on to the boat's side
+//   -net-test-pull         (the host) looks at a crew mate in the water and takes hold of them, to pull them aboard
 //   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
 public class NetSession : MonoBehaviour
 {
@@ -44,6 +46,8 @@ public class NetSession : MonoBehaviour
     string reportFile;
     bool testTiller;
     string filmTo, injectWav;
+    bool testOverboard, testPull;
+    float testAt;
     float nextReport;
 
     public bool Together => Net != null && Net.IsListening;
@@ -63,6 +67,8 @@ public class NetSession : MonoBehaviour
         testTiller = Array.IndexOf(args, "-net-test-tiller") >= 0;
         filmTo = Arg("-net-film");
         injectWav = Arg("-net-voice-inject");
+        testOverboard = Array.IndexOf(args, "-net-test-overboard") >= 0;
+        testPull = Array.IndexOf(args, "-net-test-pull") >= 0;
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();
@@ -217,6 +223,33 @@ public class NetSession : MonoBehaviour
         {
             testTiller = false;
             Sailor.Mine.TestTake(Grip.Tiller, new Vector2(1f, 0f));
+        }
+        // (A test: once joined, this machine's player goes over the side and takes hold of the boat's side
+        // with one hand; and the other machine's looks at it and takes hold of it, to pull it aboard.)
+        if (testOverboard && Net.IsConnectedClient && Time.timeSinceLevelLoad > 9f && Sailor.Mine != null)
+        {
+            if (testAt == 0f) { testAt = Time.time; Sailor.Mine.TestLeap(false); }
+            else if (Time.time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
+        }
+        if (testPull && Net.IsServer && Time.timeSinceLevelLoad > 24f && Sailor.Mine != null)
+        {
+            testPull = false;
+            Sailor.Mine.TestLookAndHold(() =>
+            {
+                foreach (var other in NetSailor.All)
+                    if (other != null && !other.IsOwner && other.InWater)
+                    {
+                        if (Time.frameCount % 60 == 0 && Camera.main != null)
+                        {
+                            var to = other.Eyes - Camera.main.transform.position;
+                            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET PULL TRY {0:0.00} m off, {1:0} degrees off the look, looking at {2}, could help {3}, holding {4}/{5}",
+                                to.magnitude, Vector3.Angle(Camera.main.transform.forward, to), Sailor.Mine.LookingAt != null ? Sailor.Mine.LookingAt.name : "nothing", Sailor.Mine.CouldHelp != null,
+                                Sailor.Mine.Holding[0] != null ? Sailor.Mine.Holding[0].name : "-", Sailor.Mine.Holding[1] != null ? Sailor.Mine.Holding[1].name : "-"));
+                        }
+                        return other.Eyes;
+                    }
+                return null;
+            });
         }
         // (A test: a few pictures of what this machine sees, twenty seconds in.)
         if (filmTo != null && Time.timeSinceLevelLoad > 20f)

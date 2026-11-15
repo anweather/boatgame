@@ -329,6 +329,17 @@ speaking horn** added (`Grip.Horn`, a thing on each boat a hand picks up: full t
 into the host's voice; the joiner hears it from the host's body (level 0.13). **Still not heard
 by a person, nor tried with microphones on two machines, nor the horn by ear.** crew-build's own
 voice was proven only by a recording played in, never heard by a person (its HANDOFF).
+**Helping each other aboard, and diving (the user, 2026-11-15: "grab their arm and pull them up
+onto a boat. Maybe it's hard to get onto the boat yourself in the water and need your friend";
+"dive off the boat where you jump and cut your body headfirst into the water"):** from the water,
+taking hold of a boat is now hanging on to its side (`Sailor.HangingOn`); both hands and forward
+haul you up (2.5 s a raft, 5 s a hull, a quarter more each wind strength); a crew mate aboard
+who looks at a player in the water and holds a free hand on them for 0.7 s has them on deck
+(`NetSailor.PullAboard`, an RPC to the swimmer's machine). Space at the edge going forward is a
+dive (`Sailor.Diving`: a thrown arc, the robot laid head first along it, in at about 60 degrees,
+gliding to about 2 m under). Proven by `tools/net.sh <folder> 36 local pull` (the joiner hangs
+on, the host pulls it aboard) and a filmed dive with its numbers. **Not yet tried by hand: the
+times are guesses, and whether hauling up alone is hard enough to want a friend.**
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of

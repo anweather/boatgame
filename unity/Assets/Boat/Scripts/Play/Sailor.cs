@@ -14,8 +14,11 @@ using UnityEngine.InputSystem;
 // Off the boat (boat is null) the sailor is on its own feet in the world, always in first person: it
 // walks the ground, wades where the water is shallow, and swims where it is deep, its head above the
 // water and riding the waves (steadied: the eye follows the surface a moment behind, never under it).
-// No diving. Jump at a boat's edge steps over the side; taking hold of a boat you look at, within
-// reach, climbs you aboard where you took hold (D7: move, look, jump and two hands; no new button).
+// Jump at a boat's edge steps over the side, or going forward dives off it head first. In the water,
+// taking hold of a boat you look at is hanging on to its side, carried with it; hauling yourself
+// aboard from there takes both hands, a push forward and some seconds (more on a boat that stands
+// higher, more in a sea), and letting go drops you back. A crew mate aboard who takes hold of you
+// has you on deck beside them in a moment (D7: move, look, jump and two hands; no new button).
 //
 // Keys: WASD walk (or work what you hold), mouse look, left / right mouse button left / right hand,
 // Space jump (over the side). Gamepad: left stick, right stick, left / right trigger, the south button.
@@ -106,6 +109,40 @@ public class Sailor : MonoBehaviour, ICrew
 
     /// <summary>On a boat (else on its own feet: ashore, wading or swimming).</summary>
     public bool Aboard => boat != null;
+
+    [Header("Getting aboard, and off")]
+    [Tooltip("Seconds to haul yourself aboard alone from the water: a raft (awash), and a boat with sides; each wind strength adds a quarter.")]
+    public float climbRaft = 2.5f, climbHull = 5f;
+    [Tooltip("Seconds a crew mate must pull to have a swimmer aboard.")]
+    public float pullFor = 0.7f;
+    [Tooltip("A dive off a boat: how fast out and how fast up it starts (m/s).")]
+    public float diveOut = 3.6f, diveUp = 3.1f;
+
+    /// <summary>Hanging on to a boat's side in the water (and where on it, in the boat's frame), and how far it has hauled itself up (0 to 1).</summary>
+    public Boat HangingOn { get; private set; }
+    public Vector3 HangAt { get; private set; }
+    public float Climb { get; private set; }
+    /// <summary>In the air or just under the water on a dive, and the way it is going.</summary>
+    public bool Diving { get; private set; }
+    public Vector3 DiveWay => diveSpeed.sqrMagnitude > 1e-4f ? diveSpeed.normalized : Vector3.down;
+    /// <summary>Aboard: the crew mate in the water it could pull aboard now (looked at, within reach), and the one it is pulling.</summary>
+    public NetSailor CouldHelp { get; private set; }
+    public NetSailor Pulling { get; private set; }
+
+    Vector3 diveSpeed;
+    bool diveWet;
+    float pulled;
+
+    /// <summary>A crew mate has pulled this sailor aboard a boat (it was in the water by it): on deck, at a place.</summary>
+    public void PulledAboard(Boat b, Vector3 where)
+    {
+        if (boat != null || b == null || Diving) return;
+        if ((transform.position - b.transform.position).magnitude > b.design.length + 6f) return;
+        HangingOn = null;
+        Climb = 0f;
+        Board(b, where);
+        Debug.Log("NET PULLED aboard the " + b.design.name);
+    }
     /// <summary>Off the boat and out of its depth.</summary>
     public bool Swimming { get; private set; }
     /// <summary>Off the boat, the boat it could climb aboard now (looked at, within reach).</summary>
@@ -260,6 +297,20 @@ public class Sailor : MonoBehaviour, ICrew
                 if (want != null) Grab(0, want);
             }
         }
+        if (testHold > 0)
+        {
+            hand[0] = true;
+            hand[1] = testHold > 1 || (testLook != null && Holding[0] != null);
+            if (!testGrip.HasValue) move = testMove;
+            var to = testLook?.Invoke();
+            if (to.HasValue)
+            {
+                var d = to.Value - view.transform.position;
+                float heading = boat != null ? Heading(boat) : 0f;
+                yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - heading;
+                pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
+            }
+        }
         move = Vector2.ClampMagnitude(move, 1f);
         yaw += look.x;
         pitch = Mathf.Clamp(pitch - look.y, -80f, 85f);
@@ -284,22 +335,102 @@ public class Sailor : MonoBehaviour, ICrew
         transform.localPosition = feet;
         transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
 
+        // A crew mate in the water, looked at and within a reach down: a hand held on them pulls them aboard.
+        CouldHelp = null;
+        if (LookingAt == null)
+            foreach (var other in NetSailor.All)
+            {
+                if (other == null || other.IsOwner || !other.InWater) continue;
+                var to = other.Eyes - view.transform.position;
+                if (to.magnitude < reach + 1.4f && Vector3.Angle(view.transform.forward, to) < 28f) CouldHelp = other;
+            }
+        bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null || hand[1] && Holding[1] == null);
+        Pulling = pulls ? CouldHelp : null;
+        pulled = pulls ? pulled + Time.deltaTime : 0f;
+        if (pulls && pulled >= pullFor)
+        {
+            pulled = 0f;
+            var toward = boat.transform.InverseTransformPoint(CouldHelp.Eyes) - feet;
+            toward.y = 0f;
+            CouldHelp.PullAboard(boat, feet + toward.normalized * 0.7f);
+            Debug.Log("NET PULL a crew mate out of the water");
+        }
+
         // Jump at the edge: over the side, the way you are going (or looking). Not with a tiller, an
         // oar or a line in hand.
         if (jump && !HasTiller && System.Array.TrueForAll(Holding, h => h == null || h.carried))
         {
             var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
             var probe = feet + way.normalized * 0.7f;
-            if ((Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f) Leave(way);
+            if ((Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f)
+                Leap(way, move.y > 0.5f);
         }
     }
+
+    // Off the boat's edge. Going forward: a dive, out and up and over, head first. Standing: a step over the side.
+    void Leap(Vector3 way, bool dive)
+    {
+        var push = dive ? boat.Root.Body.GetPointVelocity(transform.position) : Vector3.zero;
+        var out_ = boat.transform.TransformDirection(way.normalized);
+        out_.y = 0f;
+        Leave(way);
+        if (!dive) return;
+        Diving = true;
+        diveWet = false;
+        diveSpeed = new Vector3(push.x, 0f, push.z) + out_.normalized * diveOut + Vector3.up * diveUp;
+    }
+
+    // For tests (no keys to press): over the starboard side, stepping or diving; hold of the nearest
+    // boat's side from the water, with one hand or with both and hauling; eyes and a hand on a place.
+    public void TestLeap(bool dive)
+    {
+        if (boat == null) return;
+        feet = Within(boat.design, new Vector3(100f, 0f, feet.z));
+        yaw = 90f;
+        Leap(Vector3.right, dive);
+    }
+
+    public void TestHang(bool haul)
+    {
+        Boat near = null;
+        float best = 8f;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        {
+            float d = (b.transform.position - transform.position).magnitude;
+            if (d < best) { best = d; near = b; }
+        }
+        if (near == null) return;
+        var local = near.transform.InverseTransformPoint(transform.position);
+        float half = HullShape.HalfWidth(near.design, 0f);
+        HangingOn = near;
+        HangAt = new Vector3(Mathf.Sign(local.x) * half, 0.05f, Mathf.Clamp(local.z, -near.design.length * 0.3f, near.design.length * 0.3f));
+        Climb = 0f;
+        Under = 0f;
+        Diving = false;
+        testHold = haul ? 2 : 1;
+        testMove = haul ? new Vector2(0f, 1f) : Vector2.zero;
+    }
+
+    public void TestLookAndHold(System.Func<Vector3?> where)
+    {
+        testLook = where;
+        testHold = 1;
+    }
+
+    /// <summary>For tests: when set, a dive writes each frame of itself here.</summary>
+    public System.Text.StringBuilder TestTrail;
+    int testHold;
+    System.Func<Vector3?> testLook;
 
     // On its own feet: walking, wading, swimming; and climbing aboard a boat taken hold of.
     void Afoot(Vector2 move, bool took)
     {
         LookingAt = null;
+        CouldHelp = Pulling = null;
         float dt = Mathf.Min(Time.deltaTime, 0.05f);
         var sea = Sea.Instance;
+        if (Diving && Dive(sea, dt)) return;
+        if (HangingOn != null && Hang(sea, move, dt)) return;
         float look = Under > 0.05f ? standHeight - 0.05f : 3f;
         float ground = Ground(at, look), water = -1000f;
         Vector3 flow = Vector3.zero;
@@ -371,7 +502,18 @@ public class Sailor : MonoBehaviour, ICrew
             CouldBoard = b;
             where = hits[i].distance > 0f ? hits[i].point : b.transform.position;
         }
-        if (CouldBoard != null && took) Board(CouldBoard, where);
+        if (CouldBoard != null && took)
+        {
+            if (Swimming)
+            {
+                // From the water: hold of its side, not aboard yet.
+                HangingOn = CouldBoard;
+                HangAt = CouldBoard.transform.InverseTransformPoint(where);
+                Climb = 0f;
+                Under = 0f;
+            }
+            else Board(CouldBoard, where);
+        }
     }
 
     // Whether rock stands in the way of a stroke (a face too steep to slide up: a wall, a tunnel's lintel).
@@ -381,6 +523,80 @@ public class Sailor : MonoBehaviour, ICrew
         for (int i = 0; i < n; i++)
             if (hits[i].rigidbody == null && hits[i].distance > 0f && Mathf.Abs(hits[i].normal.y) < 0.45f) return true;
         return false;
+    }
+
+    // A dive: through the air as a thrown thing goes, head first; into the water with a splash and on
+    // down under its own way, which the water takes off it; then it is a swimmer under water. The view
+    // looks the way it goes. (False when the dive is over.)
+    bool Dive(Sea sea, float dt)
+    {
+        float water = sea != null ? sea.HeightAt(at) : -1000f;
+        float eye = at.y + standHeight;
+        if (!diveWet)
+        {
+            diveSpeed += Vector3.down * (9.81f * dt);
+            if (eye <= water)
+            {
+                diveWet = true;
+                Wake.Splash(new Vector3(at.x, water, at.z), 0.7f, 0.3f);
+            }
+        }
+        else diveSpeed *= Mathf.Exp(-dt * 2.6f);
+        at += diveSpeed * dt;
+        float ground = Ground(at, standHeight - 0.05f);
+        if (at.y < ground + 0.2f - standHeight + 0.9f) { at.y = ground + 1.1f - standHeight; diveSpeed.y = Mathf.Max(diveSpeed.y, 0f); }
+        // The view tips over with the body: down as it goes down.
+        float going = Mathf.Atan2(-diveSpeed.y, new Vector2(diveSpeed.x, diveSpeed.z).magnitude) * Mathf.Rad2Deg;
+        pitch = Mathf.MoveTowards(pitch, Mathf.Clamp(going, -30f, 80f), 160f * dt);
+        Swimming = true;
+        floatAt = water;
+        Under = Mathf.Max(0f, water + headAbove - (at.y + standHeight));
+        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s eye {1:0.00} over the water, {2:0.0} m/s, looking {3:0} down{4}; ", Time.time, at.y + standHeight - water, diveSpeed.magnitude, pitch, diveWet ? ", wet" : ""));
+        if (diveWet && diveSpeed.magnitude < 0.9f)
+        {
+            Diving = false;
+            return false;
+        }
+        return true;
+    }
+
+    // Hanging on to a boat's side: carried with it, head out of the water. Both hands on it and a push
+    // forward hauls you up, slowly; one hand let go and you slip back; both, and you are swimming again.
+    // (False when it has let go or is aboard.)
+    bool Hang(Sea sea, Vector2 move, float dt)
+    {
+        var on = HangingOn;
+        if (on == null || (!held[0] && !held[1]))
+        {
+            HangingOn = null;
+            Climb = 0f;
+            return false;
+        }
+        var grip = on.transform.TransformPoint(HangAt);
+        float water = sea != null ? sea.HeightAt(grip) : grip.y;
+        float need = (on.design.awash ? climbRaft : climbHull) * (1f + 0.25f * (sea != null ? sea.weather.windStrength : 0f));
+        bool hauling = held[0] && held[1] && move.y > 0.3f;
+        Climb = hauling ? Climb + dt / need : Mathf.Max(0f, Climb - dt * 0.6f);
+        if (Climb >= 1f)
+        {
+            HangingOn = null;
+            Climb = 0f;
+            Board(on, grip);
+            return true;
+        }
+        var outward = grip - on.transform.position;
+        outward.y = 0f;
+        outward = outward.sqrMagnitude > 1e-4f ? outward.normalized : Vector3.forward;
+        float eye = Mathf.Max(water + headAbove, grip.y - 0.25f) + Climb * 0.75f;
+        at = new Vector3(grip.x, eye - standHeight, grip.z) + outward * Mathf.Lerp(0.4f, 0.1f, Climb);
+        Swimming = true;
+        Under = 0f;
+        floatAt = water;
+        CouldBoard = on;
+        moving = Mathf.Lerp(moving, hauling ? 1f : 0f, 1f - Mathf.Exp(-dt / 0.25f));
+        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        return true;
     }
 
     // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
@@ -602,7 +818,13 @@ public class Sailor : MonoBehaviour, ICrew
                     arms.Stand(head, turned, hips, feet[0], feet[1], turned * Vector3.forward);
                 }
             }
-            if (robot != null) robot.Pose(head, yaw, moving * (Swimming ? swimSpeed : landSpeed), 0f, Swimming, pitch, null, null);
+            if (robot != null)
+            {
+                // Hanging on: the hands that hold are on the boat's side. Diving: head first, the way it goes.
+                Vector3? Grip(int i) => HangingOn != null && held[i]
+                    ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f) : (Vector3?)null;
+                robot.Pose(head, yaw, moving * (Swimming ? swimSpeed : landSpeed), 0f, Swimming, pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);
+            }
             return;
         }
         // The eyes: above the feet, the horizon level.
@@ -659,7 +881,10 @@ public class Sailor : MonoBehaviour, ICrew
             arms.Stand(eyes, body, hips, deck + body * new Vector3(-0.13f, 0.06f, -0.42f), deck + body * new Vector3(0.13f, 0.06f, -0.42f), body * new Vector3(0f, -0.25f, 1f));
         }
         if (robot != null)
-            robot.Pose(eyes, heading + yaw, 0f, RobotBody.EyeHeight - eyeHeight, false, pitch,
-                Holding[0] != null ? at[0] : (Vector3?)null, Holding[1] != null ? at[1] : (Vector3?)null);
+        {
+            // (A hand pulling a crew mate out of the water reaches down to them.)
+            Vector3? Hand(int i) => Holding[i] != null ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : (Vector3?)null;
+            robot.Pose(eyes, heading + yaw, 0f, RobotBody.EyeHeight - eyeHeight, false, pitch, Hand(0), Hand(1));
+        }
     }
 }

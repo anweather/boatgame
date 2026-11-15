@@ -39,6 +39,23 @@ public class NetSailor : NetworkBehaviour, ICrew
     }
     Transform mouth;
 
+    /// <summary>Every player's sailor on this machine.</summary>
+    public static readonly System.Collections.Generic.List<NetSailor> All = new();
+    /// <summary>In the water: swimming, hanging on to a boat's side, or on a dive (look.w: 1, 2, 3).</summary>
+    public bool InWater => look.Value.w > 0.5f;
+
+    /// <summary>Asked by a crew mate aboard who has hold of this player: have it aboard their boat, at a place on its deck.</summary>
+    public void PullAboard(Boat boat, Vector3 deckPlace)
+    {
+        if (boat != null && boat.TryGetComponent(out NetBoat net) && net.IsSpawned) PulledAboardRpc(net, deckPlace);
+    }
+
+    [Rpc(SendTo.Owner)]
+    void PulledAboardRpc(NetworkBehaviourReference onto, Vector3 deckPlace)
+    {
+        if (onto.TryGet(out NetBoat net) && Sailor.Mine != null) Sailor.Mine.PulledAboard(net.Boat, net.Boat.transform.TransformPoint(deckPlace));
+    }
+
     Arms body;
     RobotBody robot;
     Vector3 was;
@@ -64,6 +81,7 @@ public class NetSailor : NetworkBehaviour, ICrew
 
     public override void OnNetworkSpawn()
     {
+        All.Add(this);
         if (IsOwner)
         {
             // One who joins comes aboard the host's boat a step along the deck from the tiller (each
@@ -91,6 +109,7 @@ public class NetSailor : NetworkBehaviour, ICrew
 
     public override void OnNetworkDespawn()
     {
+        All.Remove(this);
         if (crewOf != null) crewOf.Crew.Remove(this);
         crewOf = null;
         if (body != null) Destroy(body.gameObject);
@@ -109,7 +128,7 @@ public class NetSailor : NetworkBehaviour, ICrew
         // On the host: one of the crew of the boat it is on.
         if (IsServer)
         {
-            var on = On;
+            var on = look.Value.w > 0.5f ? null : On; // (hanging on to its side is not being of its crew)
             if (on != crewOf)
             {
                 if (crewOf != null) crewOf.Crew.Remove(this);
@@ -125,11 +144,13 @@ public class NetSailor : NetworkBehaviour, ICrew
         var s = Sailor.Mine;
         if (s == null || !s.isActiveAndEnabled) return;
         var boat = s.boat;
-        NetworkBehaviourReference on = boat != null && boat.TryGetComponent(out NetBoat net) && net.IsSpawned ? net : default;
+        // (Hanging on to a boat's side, its place is a place on that boat too: it is carried with it.)
+        var by = boat != null ? boat : s.HangingOn;
+        NetworkBehaviourReference on = by != null && by.TryGetComponent(out NetBoat net) && net.IsSpawned ? net : default;
         if (!on.Equals(aboard.Value)) aboard.Value = on;
-        var at = boat != null ? s.Feet : s.transform.position;
+        var at = boat != null ? s.Feet : s.HangingOn != null ? s.HangAt : s.transform.position;
         if ((at - place.Value).sqrMagnitude > 1e-6f) place.Value = at;
-        var l = new Vector4(s.Yaw, s.Pitch, s.Under, s.Swimming ? 1f : 0f);
+        var l = new Vector4(s.Yaw, s.Pitch, s.Under, s.Diving ? 3f : s.HangingOn != null ? 2f : s.Swimming ? 1f : 0f);
         if ((l - look.Value).sqrMagnitude > 1e-4f) look.Value = l;
         var w = new Vector4(s.Steer, s.Throttle, s.OarPort, s.OarStarboard);
         if ((w - work.Value).sqrMagnitude > 1e-6f) work.Value = w;
@@ -169,7 +190,9 @@ public class NetSailor : NetworkBehaviour, ICrew
         shown = Vector3.Lerp(shown, place.Value, k);
         shownYaw = Mathf.LerpAngle(shownYaw, look.Value.x, k);
 
-        bool swims = look.Value.w > 0.5f && on == null;
+        int state = Mathf.RoundToInt(look.Value.w);
+        bool hangs = state == 2 && on != null;
+        bool swims = state >= 1 && (on == null || hangs);
         float under = look.Value.z, pitch = look.Value.y;
         Vector3 feet = on != null ? on.transform.TransformPoint(shown) : shown;
         float yaw = shownYaw;
@@ -181,6 +204,18 @@ public class NetSailor : NetworkBehaviour, ICrew
         var turned = Quaternion.Euler(0f, yaw, 0f);
         var facing = Quaternion.Euler(pitch, yaw, 0f);
         var eyes = feet + Vector3.up * (on != null ? 1.0f : 1.6f);
+        Vector3 grip = feet;
+        if (hangs)
+        {
+            // Hanging on to the boat's side: its head out of the water beside its hold.
+            float water = Sea.Instance != null ? Sea.Instance.HeightAt(grip) : grip.y;
+            var outward = grip - on.transform.position;
+            outward.y = 0f;
+            eyes = new Vector3(grip.x, Mathf.Max(water + 0.16f, grip.y - 0.25f), grip.z) + (outward.sqrMagnitude > 1e-4f ? outward.normalized * 0.4f : Vector3.zero);
+            yaw = shownYaw;
+            turned = Quaternion.Euler(0f, yaw, 0f);
+            facing = Quaternion.Euler(pitch, yaw, 0f);
+        }
         Eyes = eyes;
         if (mouth != null) mouth.position = eyes;
 
@@ -188,6 +223,7 @@ public class NetSailor : NetworkBehaviour, ICrew
         {
             // The figure: crouched aboard, its hands on what they hold; how fast it goes by how its place changes.
             float going = dt > 1e-4f ? (shown - was).magnitude / dt : 0f;
+            var before = was;
             was = shown;
             Vector3? Held(int i)
             {
@@ -195,7 +231,9 @@ public class NetSailor : NetworkBehaviour, ICrew
                 var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
                 return h != null && !h.carried ? h.transform.position : (Vector3?)null;
             }
-            robot.Pose(eyes, yaw, going, on != null ? RobotBody.EyeHeight - 1f : 0f, swims, pitch, Held(0), Held(1));
+            if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));
+            else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
+            else robot.Pose(eyes, yaw, going, on != null ? RobotBody.EyeHeight - 1f : 0f, swims, pitch, Held(0), Held(1));
             return;
         }
 

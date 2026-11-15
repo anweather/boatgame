@@ -63,7 +63,7 @@ public class HelmHud : MonoBehaviour
         {
             var hands = helm.sailor;
             string Held(int i) => hands.Holding[i] != null ? $"<b>{hands.Holding[i].Label}</b> ({hands.Holding[i].Use})" : "empty";
-            if (!hands.Aboard) text += hands.Under > 0.05f ? $"\n<b>Under water</b> {hands.Under:0.0} m, breath {hands.Breath:P0}" : hands.Swimming ? "\n<b>Swimming</b> (look down and swim to dive)" : "\n<b>Ashore</b>";
+            if (!hands.Aboard) text += hands.Under > 0.05f ? $"\n<b>Under water</b> {hands.Under:0.0} m, breath {hands.Breath:P0}" : hands.Swimming ? hands.HangingOn != null ? $"\n<b>Hanging on</b> to the {hands.HangingOn.design.name}: both hands and W haul you aboard ({hands.Climb:P0})" : "\n<b>Swimming</b> (look down and swim to dive)" : "\n<b>Ashore</b>";
             if (hands.CouldBoard != null) text += $": take hold to climb aboard the {hands.CouldBoard.design.name}";
             text += $"\nLeft hand: {Held(0)}   Right hand: {Held(1)}";
             if (hands.LookingAt != null) text += $"\nLooking at: <b>{hands.LookingAt.Label}</b> ({hands.LookingAt.Use})";
@@ -122,7 +122,7 @@ public class HelmHud : MonoBehaviour
             GUI.color = Color.white;
         }
         float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
-        bool can = s.LookingAt != null || s.CouldBoard != null;
+        bool can = s.LookingAt != null || s.CouldBoard != null || s.CouldHelp != null;
         GUI.color = can ? new Color(1f, 0.9f, 0.5f) : new Color(1f, 1f, 1f, 0.45f);
         float half = can ? 4f : 2f;
         GUI.DrawTexture(new Rect(cx - half, cy - half, half * 2f, half * 2f), Texture2D.whiteTexture);
