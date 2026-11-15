@@ -51,6 +51,9 @@ public static class SailingTestBuilder
 
         // The sea and the ground under it.
         var seaMat = Mat("Sea", Shader.Find("Boat/Sea"), Color.white);
+        // (Set here, not left to the shader's defaults: a material keeps the numbers it was first given.)
+        seaMat.SetFloat("_WaterBright", 1.1f);
+        seaMat.SetFloat("_CrestBright", 1f);
         var sea = new GameObject("Sea").AddComponent<Sea>();
         sea.material = seaMat;
         // The wake: ripples and foam round the view, pushed by hulls, oars and things falling in (D12).

@@ -21,9 +21,9 @@ Shader "Boat/Sea"
     //     strong wind, white water over reefs and at the sand.
     Properties
     {
-        _Deep ("Deep", Color) = (0.015, 0.09, 0.14, 1)
-        _Body ("Body (under the surface)", Color) = (0.03, 0.2, 0.26, 1)
-        _Crest ("Light through the crests", Color) = (0.1, 0.55, 0.5, 1)
+        _Deep ("Deep (not used)", Color) = (0.015, 0.09, 0.14, 1)
+        _WaterBright ("How bright the water's own colour is", Range(0, 3)) = 1.1
+        _CrestBright ("How bright the light through the crests is", Range(0, 3)) = 1
         _Sand ("The bed's colour (sand)", Color) = (0.8, 0.74, 0.56, 1)
         _Foam ("Foam", Color) = (0.93, 0.96, 0.96, 1)
         _FoamFold ("Foam starts where the Jacobian is under", Range(0, 1.2)) = 0.62
@@ -68,7 +68,8 @@ Shader "Boat/Sea"
             #include "SeaWaves.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-            half4 _Deep, _Body, _Crest, _Sand, _Foam;
+            half4 _Deep, _Sand, _Foam;
+            float _WaterBright, _CrestBright;
             float _FoamFold, _Ripple, _Streaks;
             CBUFFER_END
 
@@ -282,16 +283,25 @@ Shader "Boat/Sea"
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * shade;
 
-                // The water's own colour, lit a little by the sky and the sun.
+                // The water's own colour: the light that goes down into it and is scattered back up. Water
+                // absorbs red first, then green, then blue, and scatters blue the most, so deep clear water
+                // sends back blue (its colour is what is scattered back over what is absorbed and scattered
+                // back, for each of red, green and blue). Murk (what a rough sea stirs up) scatters every
+                // colour and absorbs blue too: the water turns greener, greyer and brighter. Lit by the sky
+                // and by the sun as it stands over the sea (not by each ripple: the light is gathered under
+                // a wide patch of surface).
                 float depth = input.surf.w;
-                half3 body = lerp(_Body.rgb, _Deep.rgb, saturate(0.4 + far)) * (1.0 - 0.35 * saturate(gust - 1.0));
-                half3 color = body * (SampleSH(n) * 0.7 * sqrt(shade) + sun * saturate(dot(n, light.direction)) * 0.25 + _SeaFlash.rgb * 0.5);
+                float murk = max(_SeaMurk - 1.0, 0.0);
+                half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk + half3(0.0, 0.01, 0.04) * murk;
+                half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
+                half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0));
+                half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + _SeaFlash.rgb * 0.5);
 
                 // What is behind the water, seen through it, bent by the ripples (not onto something that
                 // stands in front of the water). Light crosses the water down from the sun to the thing and
-                // back up along the eye's ray; red dies first, then green, then blue, faster in murky water.
-                // So sand shows pale turquoise under a metre or two, green-blue under five, and not at all
-                // under twenty; a low sun or a glancing look reaches less deep.
+                // back up along the eye's ray, and dies as above. So sand shows pale turquoise under a metre
+                // or two, green-blue under five, and not at all under twenty; a low sun or a glancing look
+                // reaches less deep.
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float here = input.positionCS.w;
                 float behind = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
@@ -302,13 +312,21 @@ Shader "Boat/Sea"
                 float along = max(0.0, behind - here) / max(dot(-v, -UNITY_MATRIX_V[2].xyz), 0.2);
                 float down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78); // the eye's ray bent into the water
                 float water = along + along * down / max(light.direction.y, 0.2);
-                half3 through = exp(-half3(0.3, 0.07, 0.045) * _SeaMurk * water) * (1.0 - 0.75 * rain);
-                color = lerp(color, SampleSceneColor(bent), through);
+                half3 through = exp(-absorbed * water) * (1.0 - 0.75 * rain);
+                // The small waves gather the sun's light into bright moving lines on a shallow bed (each crest
+                // is a lens): brightest a metre or so down, washed out deeper.
+                float under = along * down;
+                float gathered = saturate(1.0 + squeeze * 2.2 * saturate(under / 0.7) * exp(-under / 5.0)) ;
+                half3 bed = SampleSceneColor(bent) * lerp(1.0, gathered * gathered * 1.15, saturate(light.shadowAttenuation * shade) * 0.8);
+                color = lerp(color, bed, through);
 
-                // Light through the crests: thin water facing away from the sun, toward the viewer, glows.
-                float lift = saturate(input.surf.y / 1.5 + 0.2);
-                float glow = pow(saturate(dot(v, -light.direction) * 0.6 + 0.4), 3.0) * lift * lift;
-                color += _Crest.rgb * sun * glow * 0.6;
+                // Light through the crests: the sun behind a wave shines through its thin top toward you.
+                // Only the top of a wave is thin enough, the thinner the higher; the light is coloured by
+                // the water it crossed (a metre or two at the tip: pale turquoise; more below: deep green).
+                float tip = saturate(input.surf.y / max(_SeaHs * 0.55, 0.25) - 0.45);
+                float toward = pow(saturate(dot(v, -light.direction) * 0.5 + 0.5), 4.0);
+                half3 crossed = exp(-absorbed * lerp(7.0, 1.2, tip)) * (scattered / (scattered + 0.004));
+                color += _CrestBright * crossed * sun * toward * tip * (1.0 - 0.6 * far) * 3.0;
 
                 // The sky in the water and the sun's glitter, both by how rough the water is (GGX, with the
                 // roughness from the slopes the pixel can't see). A rough sea reflects less at a glancing

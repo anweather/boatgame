@@ -204,12 +204,23 @@
     thin lace). Beyond the square the foam is where the surface folds now. It
     replaced the whitecaps laid by height in ragged white patches. Cost: about
     0.2 ms a frame. For looks only, on each machine.
-  - Still to do, in the report's order: the light inside the water worked
-    out physically; things reflected in the water. Known faults: thick foam
-    is a soft-edged blob from far off; the first whitecaps come late (none at
-    strength 2, 8 m/s, where a real sea has a few); the wide glitter in a gale
-    is a dull brown rather than silver; the green band of light through the
-    crests far off is too strong on a high sea.
+  - **The light in the water** (`Sea.shader`): the water's own colour is no
+    longer two painted colours but what clear sea water does to light: it
+    absorbs red first, then green, then blue, and scatters blue back the most,
+    so the colour is "scattered back over absorbed and scattered back" for
+    each of red, green and blue. Murk (what a rough sea stirs up, `Sea.murk`)
+    scatters every colour and absorbs blue: a storm sea turns slate green and
+    paler by itself. The same absorption colours the bed seen through the
+    water (as before) and the light through a crest, which now shows only at
+    the thin top of a wave (by the wave's height against the sea's), coloured
+    by how much water it crossed. The small waves gather the sun into moving
+    bright lines on a shallow bed. `_WaterBright` and `_CrestBright` (set by
+    the builder) are the two dials.
+  - Still to do, in the report's order: things reflected in the water. Known
+    faults: thick foam is a soft-edged blob from far off; the first whitecaps
+    come late (none at strength 2, 8 m/s, where a real sea has a few); the
+    wide glitter in a gale is a dull brown rather than silver; the surf over
+    the reef still uses the old dimpled foam.
 - **Not yet:** the sea is the same sea out to the horizon (the wind where
   the view is). A storm five kilometres off should have rougher water under
   it: that needs the sea's state as a field over the map. And in multiplayer

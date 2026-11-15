@@ -223,9 +223,9 @@ All on branch `u1-sailing-test` (not merged to `main`).
 (`tools/build.sh`, `tools/bench.sh`; 128 to 460 fps at 1440p on the RTX 4080 Super, so the target
 of 60 on an RTX 4070 holds with room); the 85 ms hitch every 2 s fixed (the birds re-finding roosts);
 the water lit by roughness; the small waves from an FFT (`SmallWaves`); foam that stays
-(`SeaFoam`; D12's "As built" lists its known faults). Left, in order: **light in the water**
-(physical: the green light through crests is still the old painted glow, too strong far off on a
-high sea), **reflections of things**; then the cheap
+(`SeaFoam`); the light in the water (its colour from absorption and scattering, crest light at
+the wave tops only, bright lines on a shallow bed). D12's "As built" lists the known faults. Left:
+**reflections of things** (the island, palms and boat in the water near them); then the cheap
 performance items if wanted (cloud march cuts, buoyancy in a Burst job for four boats, two shadow
 cascades). The hawk's screenshots are still not judged.
 
