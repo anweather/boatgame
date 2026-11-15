@@ -65,7 +65,7 @@ public class Sea : MonoBehaviour
     MeshRenderer surfaceRenderer;
 
     static readonly int WaveAId = Shader.PropertyToID("_SeaBankA"), WaveBId = Shader.PropertyToID("_SeaBankB"),
-        CountId = Shader.PropertyToID("_SeaWaveCount"), LevelId = Shader.PropertyToID("_SeaLevel"),
+        CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs");
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn];
 
@@ -208,6 +208,7 @@ public class Sea : MonoBehaviour
         Shader.SetGlobalVectorArray(WaveAId, waveA);
         Shader.SetGlobalVectorArray(WaveBId, waveB);
         Shader.SetGlobalInt(CountId, w.drawn);
+        Shader.SetGlobalVector(OriginId, new Vector4((float)originX, (float)originZ, 0f, 0f));
         Shader.SetGlobalFloat(LevelId, level);
         Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, 0f));
         Shader.SetGlobalFloat(HsId, w.SignificantHeight);

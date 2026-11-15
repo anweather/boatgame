@@ -160,6 +160,10 @@ new idea.
   may be passable only near high water; **slack water** is the still time
   between.
 
+**Wake**
+: The ripples and foam a boat, an oar or anything falling in leaves on the
+  water near the view. For looks: it doesn't move boats (D12).
+
 **Wave bank**
 : The sea's fixed set of waves for a seed. The weather changes how high
   each one is, never which there are, so the sea grows and turns without a

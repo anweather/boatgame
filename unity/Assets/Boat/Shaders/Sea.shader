@@ -67,6 +67,27 @@ Shader "Boat/Sea"
                 half fogFactor : TEXCOORD3;
             };
 
+            // The wake round the view (Wake.cs): r the ripples' height (m), b foam.
+            TEXTURE2D(_WakeTex);
+            float4 _WakeRect; // the square's corner x, z; 1 / its side; 1 when there is one
+            float4 _WakeTexel; // a texel in uv, and in metres
+
+            // The ripples' slope (dy/dx, dy/dz) and the wake's foam at a place.
+            float2 Wake(float2 xz, out float foam)
+            {
+                foam = 0.0;
+                if (_WakeRect.w < 0.5) return 0.0;
+                float2 uv = (xz - _WakeRect.xy) * _WakeRect.z;
+                float2 e = min(uv, 1.0 - uv);
+                float edge = saturate(min(e.x, e.y) * 16.0);
+                if (edge <= 0.0) return 0.0;
+                float t = _WakeTexel.x;
+                float dx = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(t, 0)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(t, 0)).r;
+                float dz = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(0, t)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(0, t)).r;
+                foam = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv).b * edge;
+                return float2(dx, dz) / (2.0 * _WakeTexel.y) * edge;
+            }
+
             float Hash(float2 p)
             {
                 p = frac(p * float2(123.34, 456.21));
@@ -116,7 +137,10 @@ Shader "Boat/Sea"
                 float ex = Noise(rq + float2(0.05, 0)) - m1;
                 float ez = Noise(rq + float2(0, 0.05)) - m1;
                 float ripple = _Ripple * (1.0 - far * 0.85);
-                half3 n = normalize(input.normalWS + float3(-dx - ex * 0.5, 0, -dz - ez * 0.5) * ripple);
+                // And the wake: bow waves, rings, the trail astern.
+                float wakeFoam;
+                float2 wake = Wake(p.xz, wakeFoam);
+                half3 n = normalize(input.normalWS + float3(-dx - ex * 0.5, 0, -dz - ez * 0.5) * ripple - float3(wake.x, 0, wake.y));
 
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
@@ -154,6 +178,8 @@ Shader "Boat/Sea"
                 foam = max(foam, breaking * crest * (0.35 + 1.0 * lace));
                 foam = max(foam, saturate((0.3 - depth) / 0.3) * (0.4 + 0.8 * lace));
                 foam *= 1.0 - far * 0.5;
+                // The wake's foam: churned water at the bow and a trail astern, breaking up as it fades.
+                foam = max(foam, saturate(wakeFoam * (0.3 + 1.7 * lace) - (1.0 - wakeFoam) * 0.3));
                 color = lerp(color, _Foam.rgb * (0.7 + 0.35 * sun), foam);
 
                 return half4(MixFog(color, input.fogFactor), 1.0);

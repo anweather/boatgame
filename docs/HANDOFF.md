@@ -1,6 +1,6 @@
 # Handoff
 
-Where the work stands, for the next session. Updated 2026-11-14 (fourth session: the sea's wave bank, D12 step 1).
+Where the work stands, for the next session. Updated 2026-11-14 (fourth session: the sea's wave bank and a first wake, D12 steps 1 and 5).
 
 ## Read first
 
@@ -16,7 +16,7 @@ Where the work stands, for the next session. Updated 2026-11-14 (fourth session:
    `docs/adr/0009-boats-are-made-of-parts.md`.
 4. `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md` (the sea: what is built and
    the build order for the surface, rogue waves, gusts and wakes) and the sea code:
-   `Scripts/Sea/SeaWaves.cs`, `Sea.cs`, `Shaders/Sea.shader`, `SeaWaves.hlsl`.
+   `Scripts/Sea/SeaWaves.cs`, `Sea.cs`, `Wake.cs`, `Shaders/Sea.shader`, `SeaWaves.hlsl`, `Wake.shader`.
 5. The cloud code: `unity/Assets/Boat/Shaders/SkyCommon.hlsl` (`Density`, `Clouds`), `Sky.shader`,
    `CloudPass.shader`, `Scripts/Sea/Sky.cs`, `Scripts/Sea/WeatherCells.cs`, `Scripts/Sea/CloudFeature.cs`.
 
@@ -44,6 +44,12 @@ All on branch `u1-sailing-test` (not merged to `main`).
   - Not done: foam is rare even in a gale (whitecaps by wind strength are D12 step 2); the ripple
     and foam noise in `Sea.shader` is still lattice noise that should break tens of km from the
     world's middle (predicted from the code, not seen); the swell is still a fixed number on `Sea`.
+- **D12 step 5, the wake (first pass, `Wake`, `Wake.shader`; D12's "As built"):** a 128 m texture
+  following the view; hulls, oar blades and the sailor drawn into it from above push ripples (a V
+  off the bow) and leave foam that fades in 7 seconds; `Wake.Splash` makes rings. Judged on
+  screenshots from the overview only: a broken foam trail astern of the canoe and a ring from a
+  splash. The user hasn't judged it. Not done: spray, anything calling `Wake.Splash`, a far boat's
+  wake (none past 64 m), the GPU cost.
 - **D11 step 2, the weather systems (built, `WeatherCells`; numbers in D11's "As built"):** lows
   and highs on a staggered grid drifting the steering way (seed 1: toward 293 degrees, WNW) at
   20 m/s; each low drags a warm and a cold front (rays at 55 and 125 degrees right of the steering
@@ -149,11 +155,11 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 The user's order (2026-11-14): the wave bank first (done), then wakes, then the rest of D12.
 
-1. **Wakes, splashes and rings (D12 step 5):** a ripple simulation in a texture following the view
-   (about 64 m across) that hulls, oar blades and things falling in push into, added to the sea's
-   height and normal near the view; a wider foam trail texture (about 500 m) that boats stamp into,
-   fading over a minute; spray where `Hull` sees the bow hit water fast. For looks only: it never
-   moves a boat (D3).
+1. **The user to judge the wave bank and the wake in play**, then finish the wake (D12 step 5):
+   call `Wake.Splash` where things hit the water (the sailor jumping in, an oar's catch, a dropped
+   thing), spray where `Hull` sees the bow hit water fast, a wider and coarser foam trail (about
+   500 m) so a far boat's wake shows, and tune the strengths (`Wake`'s fields; the foam terms are
+   in `Wake.shader`'s Step pass and `Sea.shader`'s last foam line).
 2. **The sea's surface (D12 step 2):** tiling normal maps at unrelated scales in place of the
    lattice noise, the sun's glitter path and roughness from the wind far off, whitecaps by wind
    strength, cloud shadows on the sea.

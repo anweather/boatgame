@@ -1,6 +1,6 @@
 # D12. The sea is a wave bank that remembers the wind (2026-11-14)
 
-**Status:** Proposed (step 1 built; see "As built")
+**Status:** Proposed (step 1 built, step 5 a first pass; see "As built")
 
 - **Decision:** the open sea (D3) is a fixed **wave bank**: for a seed, the
   same waves for ever, each with its own way, length and phase. The weather
@@ -41,7 +41,7 @@
   4. The gust front and gusts seen on the water (D11 step 3).
   5. Wakes, splashes and rings: a ripple simulation and a foam trail round
      the view. For looks only, on each machine: they never move a boat, so
-     D3 holds.
+     D3 holds. *First pass built.*
 - **As built (step 1, `SeaWaves`, `Sea`, 2026-11-14):** the numbers are
   first guesses.
   - **The bank:** 11 bands of wavelength (each 1.55 times the last, from
@@ -66,6 +66,23 @@
     sea had 8): about 4 ms a physics step for the test's three boats.
   - `tools/sea.cs` is the cheap check: the waves as they are, the costs, and
     the biggest jolt in the water under a point over ten minutes of weather.
+- **As built (step 5, the wake, `Wake`, `Wake.shader`, 2026-11-14):** a first
+  pass, tuned by eye on three screenshots.
+  - A texture of 1024 texels over a 128 m square follows the view (12.5 cm a
+    texel), holding the ripples' height and foam.
+  - Each frame every body is drawn into it from above as how much of the
+    water it takes up: hulls, oar blades (counted for less) and the sailor.
+    Where that changes the water is pushed, and a wave equation carries the
+    push outward at 1 m/s: slower than a boat sails, so the ripples trail
+    off the bow in a V. Foam is left where a body churns the water and fades
+    in about 7 seconds.
+  - `Wake.Splash(place, radius, depth)` is for anything that falls in: rings
+    and a patch of foam. Nothing calls it yet.
+  - The sea's shader bends its normal by the ripples and whitens by the
+    foam. The ripples don't move the surface's own height.
+  - Not done: spray; a wider, coarser foam trail so a far boat's wake shows
+    (past 64 m there is none); the ripples lifting the surface near the
+    view; its cost on the GPU isn't measured.
 - **Not yet:** the sea is the same sea out to the horizon (the wind where
   the view is). A storm five kilometres off should have rougher water under
   it: that needs the sea's state as a field over the map. And in multiplayer
