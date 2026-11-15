@@ -27,6 +27,7 @@ Shader "Boat/Sea"
         _Foam ("Foam", Color) = (0.93, 0.96, 0.96, 1)
         _FoamFold ("Foam starts where the Jacobian is under", Range(0, 1.2)) = 0.62
         _Ripple ("Ripple strength", Range(0, 4)) = 1
+        _Streaks ("Foam streaks down the wind (off: they read as scratches so far)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -67,7 +68,7 @@ Shader "Boat/Sea"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Body, _Crest, _Sand, _Foam;
-            float _FoamFold, _Ripple;
+            float _FoamFold, _Ripple, _Streaks;
             CBUFFER_END
 
             // The small waves (Sea.cs): rg a slope (x, z), b a height (0..1); it tiles.
@@ -260,7 +261,7 @@ Shader "Boat/Sea"
                 float blown = saturate((blow - 2.6) / 1.2);
                 float lines = Streaks(p.xz, _SeaStreakA) + Streaks(p.xz, _SeaStreakB);
                 // (In patches, as the small waves' bigger lumps have it: not a ruled sheet.)
-                foam = max(foam, blown * lines * saturate(a1.z * 2.4 - 0.7) * (0.1 + 0.9 * lace) * 0.7 * (1.0 - far * 0.7) * saturate(input.surf.z / 30.0));
+                foam = max(foam, blown * lines * saturate(a1.z * 2.4 - 0.7) * (0.1 + 0.9 * lace) * 0.7 * _Streaks * (1.0 - far * 0.7) * saturate(input.surf.z / 30.0));
                 // White water: the waves break where the water is shallower than they are high (over the
                 // reef and the rocks), most on the crests; and a fringe where the sea meets the sand.
                 float breakDepth = max(_SeaHs * 0.9, 0.35);

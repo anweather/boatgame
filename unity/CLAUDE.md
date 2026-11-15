@@ -43,6 +43,8 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   reimports the sky shaders, starts Play mode, fixes `SeaClock.Source` and
   `Sky.hour` for each view, waits 90 frames for the kept clouds to settle and
   captures the Game view. Compare its sheet before and after a change.
+- **Does a boat float on the drawn water:** in Play mode, `unity command eval
+  --timeout 300 -- "$(cat ../tools/float.cs)"`.
 - **The sea's check:** in Play mode, `unity command eval --timeout 300 --
   "$(cat ../tools/sea.cs)"` prints the waves, the costs and the biggest jolt
   in the water over ten minutes of weather.

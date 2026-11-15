@@ -25,10 +25,11 @@
   - Precision. Waves are measured from a place near the view, with each
     wave's phase there worked out in double precision, so the sea is as
     sharp 100 km out as at the world's middle.
-- **The water that floats a boat is a little smoother than the water drawn:**
-  the shader draws the 48 highest waves, the CPU floats boats on the 16
-  highest (about 95% of the sea's height). The waves left out are short and
-  low: they wet a hull's side but don't move it.
+- **A boat floats on exactly the water that's drawn:** the shader draws the
+  48 highest waves and the CPU floats boats on the same 48. (First built
+  floating on the 16 highest to save time; the user saw the boat "isn't
+  floating right", and that was taken back. `tools/float.cs` checks it: the
+  two agree to under a centimetre as a rule, 3 cm at worst in a gale.)
 - **Build order** (each step leaves the sailing test better):
   1. The wave bank, the sea's memory of the wind, and the origin near the
      view. *Built.*
@@ -62,8 +63,9 @@
   - **By hand:** with the wind keys or the probe, the sea eases to the new
     wind's sea over a few seconds.
   - **Cost:** the weather's past costs 0.02 ms a call, ten calls a second. A
-    hull corner's sample costs about 2 microseconds (16 waves, where the old
-    sea had 8): about 4 ms a physics step for the test's three boats.
+    hull corner's sample costs about 6 microseconds (48 waves, where the old
+    sea had 8): 1.6 ms a physics step for the raft's 249 corners. More boats
+    will need the sampling moved to a job.
   - `tools/sea.cs` is the cheap check: the waves as they are, the costs, and
     the biggest jolt in the water under a point over ten minutes of weather.
 - **As built (step 2, the surface, `Sea.shader`, `Sea.Detail`, 2026-11-14):** a
@@ -102,7 +104,8 @@
   - **Whitecaps and streaks:** more crests break the harder it blows; over
     strength 2.6 foam is blown into lines down the wind, in patches. The
     lines lie along the two of sixteen fixed ways nearest the wind's,
-    cross-faded, so a turning wind never swings them round.
+    cross-faded, so a turning wind never swings them round. **Off for now**
+    (the material's `_Streaks` is 0): they read as scratches and bars.
   - **Spray (`Spray`):** specks torn off the highest crests round the view
     and carried down the wind; a burst where a bow comes down into the water
     or meets a wave fast (with a splash in the wake), and a feather off the

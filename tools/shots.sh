@@ -9,9 +9,12 @@ tick() { i=0; while [ $i -lt "$1" ]; do u eval 'return 1;' >/dev/null 2>&1; i=$(
 u editor.playmode start --run-in-background true >/dev/null
 until [ "$(u eval --result-only 'return UnityEngine.Application.isPlaying && UnityEngine.Time.time > '"$wait"';' 2>/dev/null | tr -d '"\r')" = true ]; do :; done
 shot() { tick 4; u capture --result-only -- game_view --output-path "$(cygpath -w "$out/$1.png")" | grep -q savedPath || echo "capture failed: $1"; echo "$out/$1.png"; }
-for b in 0 1 2; do
+boats="$(u eval --result-only 'return UnityEngine.Object.FindFirstObjectByType<Helm>().boats.Length;' | tr -d '"\r')"
+b=0
+while [ "$b" -lt "${boats:-1}" ]; do
   u eval "var h=UnityEngine.Object.FindFirstObjectByType<Helm>(); h.current=$b; h.sailor.Board(h.Boat); return 1;" >/dev/null
   shot "aboard$b"
+  b=$((b+1))
 done
 u eval 'var h=UnityEngine.Object.FindFirstObjectByType<Helm>(); h.current=0; h.Aboard(false); return 1;' >/dev/null
 shot overview

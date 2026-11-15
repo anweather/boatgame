@@ -69,7 +69,9 @@ public static class SailingTestBuilder
         cloth.SetFloat("_Cull", 0f); // both sides
         var bilge = Mat("Bilge water", Lit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f);
         var mask = Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white);
-        var boats = new[]
+        // The raft alone for now (the user, 2026-11-14): the water, the weather and the effects are got
+        // right round one boat before the other designs come back. RaftOnly = false brings them back.
+        var boats = RaftOnly ? new[] { MakeBoat(BoatDesign.Raft, new Vector3(0f, 0f, 0f), bark, cloth, darkWood, bilge, mask) } : new[]
         {
             MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
             MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), bark, cloth, darkWood, bilge, mask),
@@ -79,11 +81,14 @@ public static class SailingTestBuilder
             // An outrigger canoe: a canoe with a float lashed out to port on two booms (D9).
             MakeBoat(Named(BoatDesign.Canoe, "Outrigger canoe"), new Vector3(-10f, 0f, 6f), wood, cloth, darkWood, bilge, mask),
         };
-        boats[3].name = "Second canoe";
-        var outrigger = MakeBoat(BoatDesign.Float, new Vector3(-12.1f, 0f, 6.2f), wood, cloth, darkWood, bilge, mask);
-        var lash = outrigger.gameObject.AddComponent<LashedAtStart>();
-        lash.to = boats[4];
-        lash.beams = 2;
+        if (!RaftOnly)
+        {
+            boats[3].name = "Second canoe";
+            var outrigger = MakeBoat(BoatDesign.Float, new Vector3(-12.1f, 0f, 6.2f), wood, cloth, darkWood, bilge, mask);
+            var lash = outrigger.gameObject.AddComponent<LashedAtStart>();
+            lash.to = boats[4];
+            lash.beams = 2;
+        }
 
         var helmGo = new GameObject("Helm");
         var helm = helmGo.AddComponent<Helm>();
@@ -99,7 +104,7 @@ public static class SailingTestBuilder
         overview.helm = helm;
         camGo.transform.SetPositionAndRotation(new Vector3(0f, 5f, -16f), Quaternion.Euler(12f, 0f, 0f));
 
-        // The player aboard the canoe with two hands (D7).
+        // The player aboard the first boat with two hands (D7).
         var sailor = new GameObject("Sailor").AddComponent<Sailor>();
         sailor.view = cam;
         sailor.boat = boats[0];
@@ -137,6 +142,9 @@ public static class SailingTestBuilder
         d.name = name;
         return d;
     }
+
+    // One boat in the test, the raft, or all the designs.
+    static readonly bool RaftOnly = true;
 
     // The clouds' own render pass (CloudFeature) on each URP renderer, once.
     static void EnsureCloudFeature()

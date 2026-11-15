@@ -21,8 +21,10 @@ public sealed class SeaWaves
 {
     /// <summary>The bank: wavelength bands (each 1.55 times the last, from 1.6 m) by ways round the compass.</summary>
     public const int Bands = 11, Ways = 16, BankSize = Bands * Ways;
-    /// <summary>The most waves the shader draws, and the most the CPU floats boats on (the highest of them).</summary>
-    public const int MaxDrawn = 48, MaxWaves = 16;
+    /// <summary>The most waves the shader draws, and the most the CPU floats boats on (the highest of them).
+    /// The same: a boat must float on the water that's drawn (D3). Floating on fewer left the hull tens of
+    /// centimetres off the surface.</summary>
+    public const int MaxDrawn = 48, MaxWaves = 48;
     const int SwellWaves = 3;
     const float Gravity = 9.81f, FirstLength = 1.6f, BandRatio = 1.55f;
 
@@ -171,7 +173,7 @@ public sealed class SeaWaves
             var w = bank[sortIndex[n]];
             w.a = a;
             waves[drawn] = w;
-            floatA[drawn] = n < floatRoom ? a * Edge(a, floatCut) : 0f;
+            floatA[drawn] = floatRoom >= room ? a : n < floatRoom ? a * Edge(a, floatCut) : 0f;
             if (floatA[drawn] > 1e-4f) count = drawn + 1;
             drawn++;
             steep += a * w.k * a * w.k;

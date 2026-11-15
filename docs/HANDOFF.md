@@ -34,7 +34,7 @@ All on branch `u1-sailing-test` (not merged to `main`).
   arms in view. Probes: `tools/polar.sh --pair 2 | --outrigger`.
 - **D12 step 1, the wave bank (built, `SeaWaves`, `Sea`; numbers in D12's "As built"):** the sea is
   176 fixed waves whose heights follow the wind's last minutes (asked of `Sky.Past`, ten times a
-  second), so nothing jumps when the wind changes; 48 are drawn, boats float on the 16 highest; waves
+  second), so nothing jumps when the wind changes; 48 are drawn and boats float on the same 48; waves
   are measured from the sea mesh's place, so the sea is precise far from the world's middle. `Sky`
   now gives the sea the exact wind (no half steps). Proven by: 6 sea tests (a small change of wind is
   a small change of sea; the sea is as high as the wind makes it; the same from any origin; crests
@@ -149,6 +149,11 @@ All on branch `u1-sailing-test` (not merged to `main`).
 
 ## Decisions from the user to keep
 
+- **The raft alone for now** (2026-11-14): "go back to the raft only and get all the other effects
+  right. Then we'll add more boat types." The builder's `RaftOnly` is true; the other designs are
+  still in the code. The user said the boat "isn't floating right": boats now float on every drawn
+  wave (`tools/float.cs` proves it); ask what still looks off if it does.
+
 - Every type of cloud, and realistic weather patterns and storms (the user, 2026-11-14): D11 is
   the plan, accepted. Weather rolls in about ten minutes after its first sign: quick, not
   hyper-real. The wind's direction and strength come from the weather systems.
@@ -245,6 +250,10 @@ Then the sky's list:
   takes no shots and does no harm; the user can end it with `kill 205192`.
 - The sea is one sea to the horizon, from the wind where the view is: rougher water under a far
   storm, and one sea for two crews far apart, need the sea's state as a field (D12, "Not yet").
+- The raft floats high (820 kg on 3.7 m3 of logs: about 11 cm under of 40, like balsa). As heavy
+  as real logs (2100 kg) it sat half under but made 0.5 knots where it makes 1.7: left as it was.
+- Foam streaks down the wind are off (`_Streaks` 0 on the sea's material): they looked like
+  scratches near the view and bars far off. They need a better way than a stretched texture.
 - In one gale shot from inside the heeled longship a patch of sea showed through the hull's inner
   side: the hull mask only hides the sea where you look down through the boat's open top. Probably
   older than this session's work (not checked against the old code).
