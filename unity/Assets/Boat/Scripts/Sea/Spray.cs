@@ -22,6 +22,8 @@ public class Spray : MonoBehaviour
     Hull[] hulls = new Hull[0];
     readonly Dictionary<Hull, Rigidbody> bodies = new();
     readonly Dictionary<Hull, bool> under = new();
+    readonly Dictionary<Hull, Boat> boats = new();
+    readonly Dictionary<Hull, float> landed = new();
     float nextLook, rainOwed, bowOwed, sheetOwed;
     uint scatter = 2463534242u;
 
@@ -151,6 +153,44 @@ public class Spray : MonoBehaviour
             if (!bodies.TryGetValue(hull, out var body)) bodies[hull] = body = hull.GetComponentInParent<Rigidbody>();
             if (body == null) continue;
             var b = hull.hullMesh.bounds;
+            // A hull landing hard off a crest throws a sheet out from both its sides; a motor throws
+            // a tail up astern.
+            if (!boats.TryGetValue(hull, out var boat)) boats[hull] = boat = hull.GetComponent<Boat>();
+            if (boat != null && (hull.transform.position - eye).sqrMagnitude < 200f * 200f)
+            {
+                landed.TryGetValue(hull, out float last);
+                float slam = hull.Slam / (body.mass * 9.81f);
+                if (slam > 0.8f && Time.time - last > 0.35f)
+                {
+                    landed[hull] = Time.time;
+                    var mid = hull.transform.TransformPoint(new Vector3(0f, 0f, b.size.z * 0.15f));
+                    mid.y = sea.HeightAt(mid) + 0.05f;
+                    var along = hull.transform.forward;
+                    var across = hull.transform.right;
+                    var going = body.linearVelocity; going.y = 0f;
+                    int thrown = Mathf.Clamp(Mathf.RoundToInt(slam * 45f + b.size.x * 14f), 16, 220);
+                    for (int k = 0; k < thrown; k++)
+                    {
+                        float way = (k & 1) == 0 ? -1f : 1f;
+                        Speck(spray, mid + along * ((Next() - 0.35f) * b.size.z * 0.6f) + across * (way * b.size.x * 0.5f),
+                            going * 0.6f + across * (way * (1.5f + (2f + slam) * Next())) + Vector3.up * (1f + (1.5f + 0.8f * slam) * Next()) + wind * 0.2f,
+                            0.5f + 0.7f * Next(), (0.2f + 0.5f * Next()) * Mathf.Sqrt(Mathf.Max(b.size.x, 0.6f)), 0.45f + 0.35f * Next());
+                    }
+                    Wake.Splash(mid, 0.6f + b.size.x * 0.8f, Mathf.Min(0.12f + 0.05f * slam, 0.4f));
+                }
+                var motor = boat.Motor;
+                if (motor != null && motor.InWater && Mathf.Abs(motor.throttle) > 0.2f && bowOwed >= 0.03f)
+                {
+                    var stern = hull.transform.TransformPoint(new Vector3(0f, 0f, b.min.z - 0.2f));
+                    stern.y = sea.HeightAt(stern) + 0.05f;
+                    float pushing = Mathf.Abs(motor.throttle), astern = Mathf.Sign(motor.throttle);
+                    int thrown = Mathf.Clamp(Mathf.RoundToInt(pushing * 4f), 1, 4);
+                    for (int k = 0; k < thrown; k++)
+                        Speck(spray, stern + hull.transform.right * ((Next() - 0.5f) * 0.3f),
+                            body.linearVelocity * 0.5f - hull.transform.forward * (astern * (1f + 2f * Next()) * pushing) + hull.transform.right * (Next() - 0.5f) + Vector3.up * ((1.2f + 2.2f * Next()) * pushing),
+                            0.4f + 0.5f * Next(), 0.25f + 0.45f * Next(), 0.4f + 0.3f * Next());
+                }
+            }
             var bow = hull.transform.TransformPoint(new Vector3(0f, b.min.y + b.size.y * 0.55f, b.max.z * 0.94f));
             if ((bow - eye).sqrMagnitude > 200f * 200f) continue;
             var (h, water) = sea.Sample(bow);

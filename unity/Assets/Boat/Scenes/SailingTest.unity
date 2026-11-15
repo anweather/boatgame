@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 1429656434}
+  m_Sun: {fileID: 1810012192}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &161886355
+--- !u!1 &48079449
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,207 +127,145 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 161886359}
-  - component: {fileID: 161886358}
-  - component: {fileID: 161886357}
-  - component: {fileID: 161886356}
+  - component: {fileID: 48079456}
+  - component: {fileID: 48079455}
+  - component: {fileID: 48079454}
+  - component: {fileID: 48079453}
+  - component: {fileID: 48079452}
+  - component: {fileID: 48079451}
+  - component: {fileID: 48079450}
   m_Layer: 0
-  m_Name: Motor canoe
+  m_Name: Sea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &161886356
+--- !u!114 &48079450
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161886355}
+  m_GameObject: {fileID: 48079449}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
+  m_Script: {fileID: 11500000, guid: b072dff43130677408c5d550b1aedfa2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
-  design:
-    name: Motor canoe
-    length: 5.5
-    beam: 1.15
-    depth: 0.5
-    sectionSquareness: 3
-    endSharpness: 1.1
-    sheer: 0.2
-    keelDepth: 0.06
-    keelLength: 0.8
-    carved: 1
-    mass: 320
-    centreOfMassHeight: 0.12
-    awash: 0
-    shedsWater: 1
-    leak: 0
-    rowers: 2
-    pushPerRower: 130
-    strokeSpeed: 3.4
-    strokePeriod: 1.3
-    motorPush: 2600
-    motorSpeed: 16
-    planingDrag: 0.12
-    rudderArea: 0.08
-    sailArea: 0
-    sailHeight: 1.6
-    mastForward: 0.4
-    squareSail: 0
-    mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 768d22775783aff4395c034e7d0980c0, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 1d74fcfff1f858e4db931be4bdcb88a5, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
-  waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
-  maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
-  row: 0
-  throttle: 0
-  steer: 0
-  bailing: 0
-  beamStrength: 800
---- !u!114 &161886357
+  m_EditorClassIdentifier: Assembly-CSharp::SeaSound
+  volume: 0.7
+--- !u!114 &48079451
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161886355}
+  m_GameObject: {fileID: 48079449}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
+  m_Script: {fileID: 11500000, guid: ccc64378818f2ff4c87acb4d9e9b27c9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
-  hullMesh: {fileID: 0}
-  pressureLinear: 100
-  pressureQuadratic: 520
-  pressureFalloff: 2
-  suctionLinear: 100
-  suctionQuadratic: 200
-  suctionFalloff: 2
-  waterlineLength: 5
-  waveDragAtHullSpeed: 0.03
-  referenceSpeed: 1
-  dragMass: 0
-  planingDrag: 0
---- !u!54 &161886358
-Rigidbody:
+  m_EditorClassIdentifier: Assembly-CSharp::Spray
+  shader: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
+  crestsFrom: 2.4
+  crestsLooked: 90
+  reach: 90
+  rainDrops: 3000
+--- !u!114 &48079452
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161886355}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!4 &161886359
+  m_GameObject: {fileID: 48079449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79fdbf2081de6644ea3f96b8d5eb7912, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SeaFoam
+  compute: {fileID: 7200000, guid: ded8300accd4ac347a80ac61db6f93cd, type: 3}
+  size: 1024
+  texel: 0.5
+  life: 9
+  rate: 5
+  foldAt:
+  - 0.15
+  - 0.34
+  - 0.54
+  - 0.47
+  - 0.5
+  - 0.55
+  - 0.62
+  foldWidth: 0.3
+  small: 0.8
+--- !u!114 &48079453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48079449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 173bb45ce151e99468dbf06050669e08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SmallWaves
+  compute: {fileID: 7200000, guid: 492b59c10fdf578469f1f08d63ea6301, type: 3}
+  seed: 1
+--- !u!114 &48079454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48079449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b47712099548884eafd31d66c47f9dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Wake
+  shader: {fileID: 4800000, guid: 1d3cb417bb9dec94c826b95fc25fd3ce, type: 3}
+  size: 1024
+  span: 128
+  speed: 1
+  damping: 0.9
+  push: 0.035
+  foamLife: 7
+--- !u!114 &48079455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48079449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8446245ba51b40f44a59567f12448069, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sea
+  material: {fileID: 2100000, guid: 78dfcb739a5ffaf4ebef31fb2770c508, type: 2}
+  seed: 1
+  weather:
+    windStrength: 2
+    gusts: 0.15
+    windToward: {x: 0.8, y: 0.6}
+    swellHeight: 0.6
+    swellLength: 90
+    swellToward: {x: 1, y: -0.2}
+  level: 0
+  flat: 0
+  murk: 1
+  fineStep: 0.5
+  fineHalf: 48
+  reach: 6000
+  growth: 1.07
+--- !u!4 &48079456
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161886355}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &200071402
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200071406}
-  - component: {fileID: 200071403}
-  - component: {fileID: 200071405}
-  - component: {fileID: 200071404}
-  m_Layer: 0
-  m_Name: Helm
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &200071403
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 200071402}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d2ce5b7c19421a448efde8b89eaf436, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Helm
-  boats:
-  - {fileID: 345088019}
-  - {fileID: 161886356}
-  current: 0
-  sailor: {fileID: 267541279}
-  overview: {fileID: 437609183}
-  aboard: 1
-  autoTrim: 1
---- !u!114 &200071404
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 200071402}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 48e7132039507af469d1fd0dd5c1521c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FrameMeter
-  show: 1
---- !u!114 &200071405
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 200071402}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed06d96405b553c428afb9e3bbc62290, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HelmHud
-  helm: {fileID: 200071403}
-  showKeys: 1
---- !u!4 &200071406
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 200071402}
+  m_GameObject: {fileID: 48079449}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -336,7 +274,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &267541278
+--- !u!1 &166209179
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -344,199 +282,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 267541280}
-  - component: {fileID: 267541279}
-  m_Layer: 0
-  m_Name: Sailor
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &267541279
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 267541278}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0bca40438dbda3a469eaf8a83d131dc3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sailor
-  boat: {fileID: 345088019}
-  view: {fileID: 437609182}
-  handMaterial: {fileID: 2100000, guid: f28998dcc4821d0438fdc9ce33cee419, type: 2}
-  sleeveMaterial: {fileID: 2100000, guid: becc6e3afcd40dd42a3b0e009622f1c1, type: 2}
-  eyeHeight: 1
-  walkSpeed: 1.5
-  reach: 2
-  mouseLook: 0.12
-  padLook: 140
---- !u!4 &267541280
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 267541278}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &345088018
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 345088022}
-  - component: {fileID: 345088021}
-  - component: {fileID: 345088020}
-  - component: {fileID: 345088019}
-  m_Layer: 0
-  m_Name: Log raft
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &345088019
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 345088018}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
-  design:
-    name: Log raft
-    length: 4
-    beam: 2.4
-    depth: 0.4
-    sectionSquareness: 10
-    endSharpness: 0
-    sheer: 0
-    keelDepth: 0
-    keelLength: 0.7
-    carved: 0
-    mass: 820
-    centreOfMassHeight: 0.2
-    awash: 1
-    shedsWater: 0
-    leak: 0
-    rowers: 2
-    pushPerRower: 120
-    strokeSpeed: 2.2
-    strokePeriod: 2.2
-    motorPush: 0
-    motorSpeed: 12
-    planingDrag: 0
-    rudderArea: 0.25
-    sailArea: 6
-    sailHeight: 1.7
-    mastForward: 0.3
-    squareSail: 1
-    mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 29de98b479e60dc44b1cb7297d10676d, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 1d74fcfff1f858e4db931be4bdcb88a5, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
-  waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
-  maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
-  row: 0
-  throttle: 0
-  steer: 0
-  bailing: 0
-  beamStrength: 800
---- !u!114 &345088020
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 345088018}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
-  hullMesh: {fileID: 0}
-  pressureLinear: 100
-  pressureQuadratic: 520
-  pressureFalloff: 2
-  suctionLinear: 100
-  suctionQuadratic: 200
-  suctionFalloff: 2
-  waterlineLength: 5
-  waveDragAtHullSpeed: 0.03
-  referenceSpeed: 1
-  dragMass: 0
-  planingDrag: 0
---- !u!54 &345088021
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 345088018}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!4 &345088022
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 345088018}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &437609181
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 437609185}
-  - component: {fileID: 437609182}
-  - component: {fileID: 437609184}
-  - component: {fileID: 437609183}
+  - component: {fileID: 166209183}
+  - component: {fileID: 166209180}
+  - component: {fileID: 166209182}
+  - component: {fileID: 166209181}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -544,13 +293,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &437609182
+--- !u!20 &166209180
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 437609181}
+  m_GameObject: {fileID: 166209179}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
@@ -595,38 +344,38 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!114 &437609183
+--- !u!114 &166209181
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 437609181}
+  m_GameObject: {fileID: 166209179}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f9279a34e127be4c98ace7b19306794, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoatCamera
-  helm: {fileID: 200071403}
+  helm: {fileID: 2120619162}
   distance: 14
   height: 3
   minDistance: 4
   maxDistance: 80
---- !u!81 &437609184
+--- !u!81 &166209182
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 437609181}
+  m_GameObject: {fileID: 166209179}
   m_Enabled: 1
---- !u!4 &437609185
+--- !u!4 &166209183
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 437609181}
+  m_GameObject: {fileID: 166209179}
   serializedVersion: 2
   m_LocalRotation: {x: 0.104528464, y: 0, z: 0, w: 0.9945219}
   m_LocalPosition: {x: 0, y: 5, z: -16}
@@ -635,7 +384,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &623066071
+--- !u!1 &426960865
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -643,8 +392,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 623066073}
-  - component: {fileID: 623066072}
+  - component: {fileID: 426960867}
+  - component: {fileID: 426960866}
   m_Layer: 0
   m_Name: Islands
   m_TagString: Untagged
@@ -652,13 +401,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &623066072
+--- !u!114 &426960866
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 623066071}
+  m_GameObject: {fileID: 426960865}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1cabd10a45c200343b1a7316c8518fc6, type: 3}
@@ -673,13 +422,13 @@ MonoBehaviour:
   groundNear: 800
   palmNear: 140
   drawnTo: 4200
---- !u!4 &623066073
+--- !u!4 &426960867
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 623066071}
+  m_GameObject: {fileID: 426960865}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -688,7 +437,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1223007249
+--- !u!1 &813986926
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -696,8 +445,342 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1223007251}
-  - component: {fileID: 1223007250}
+  - component: {fileID: 813986928}
+  - component: {fileID: 813986927}
+  m_Layer: 0
+  m_Name: Sailor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &813986927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 813986926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bca40438dbda3a469eaf8a83d131dc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sailor
+  boat: {fileID: 1374080953}
+  view: {fileID: 166209180}
+  handMaterial: {fileID: 2100000, guid: f28998dcc4821d0438fdc9ce33cee419, type: 2}
+  sleeveMaterial: {fileID: 2100000, guid: becc6e3afcd40dd42a3b0e009622f1c1, type: 2}
+  eyeHeight: 1
+  walkSpeed: 1.5
+  reach: 2
+  mouseLook: 0.12
+  padLook: 140
+  rideShare: 0.3
+  joltBy: 0.22
+  widenBy: 0.9
+--- !u!4 &813986928
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 813986926}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1121117320
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1121117324}
+  - component: {fileID: 1121117323}
+  - component: {fileID: 1121117322}
+  - component: {fileID: 1121117321}
+  m_Layer: 0
+  m_Name: Motor canoe
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1121117321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121117320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  design:
+    name: Motor canoe
+    length: 5.5
+    beam: 1.15
+    depth: 0.5
+    sectionSquareness: 3
+    endSharpness: 1.1
+    sheer: 0.2
+    keelDepth: 0.06
+    keelLength: 0.8
+    carved: 1
+    mass: 320
+    centreOfMassHeight: 0.12
+    awash: 0
+    shedsWater: 1
+    leak: 0
+    rowers: 2
+    pushPerRower: 130
+    strokeSpeed: 3.4
+    strokePeriod: 1.3
+    motorPush: 2600
+    motorSpeed: 16
+    planingDrag: 0.12
+    rudderArea: 0.08
+    sailArea: 0
+    sailHeight: 1.6
+    mastForward: 0.4
+    squareSail: 0
+    mastStrength: 0
+  hullMaterial: {fileID: 2100000, guid: 768d22775783aff4395c034e7d0980c0, type: 2}
+  sailMaterial: {fileID: 2100000, guid: 1d74fcfff1f858e4db931be4bdcb88a5, type: 2}
+  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
+  maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  row: 0
+  throttle: 0
+  steer: 0
+  bailing: 0
+  beamStrength: 800
+--- !u!114 &1121117322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121117320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  hullMesh: {fileID: 0}
+  pressureLinear: 100
+  pressureQuadratic: 520
+  pressureFalloff: 2
+  suctionLinear: 100
+  suctionQuadratic: 200
+  suctionFalloff: 2
+  slamAt: 160
+  slamPower: 2
+  slamMost: 8
+  waterlineLength: 5
+  waveDragAtHullSpeed: 0.03
+  referenceSpeed: 1
+  dragMass: 0
+  planingDrag: 0
+--- !u!54 &1121117323
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121117320}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!4 &1121117324
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121117320}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1374080952
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1374080956}
+  - component: {fileID: 1374080955}
+  - component: {fileID: 1374080954}
+  - component: {fileID: 1374080953}
+  m_Layer: 0
+  m_Name: Log raft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1374080953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374080952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  design:
+    name: Log raft
+    length: 4
+    beam: 2.4
+    depth: 0.4
+    sectionSquareness: 10
+    endSharpness: 0
+    sheer: 0
+    keelDepth: 0
+    keelLength: 0.7
+    carved: 0
+    mass: 820
+    centreOfMassHeight: 0.2
+    awash: 1
+    shedsWater: 0
+    leak: 0
+    rowers: 2
+    pushPerRower: 120
+    strokeSpeed: 2.2
+    strokePeriod: 2.2
+    motorPush: 0
+    motorSpeed: 12
+    planingDrag: 0
+    rudderArea: 0.25
+    sailArea: 6
+    sailHeight: 1.7
+    mastForward: 0.3
+    squareSail: 1
+    mastStrength: 0
+  hullMaterial: {fileID: 2100000, guid: 29de98b479e60dc44b1cb7297d10676d, type: 2}
+  sailMaterial: {fileID: 2100000, guid: 1d74fcfff1f858e4db931be4bdcb88a5, type: 2}
+  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
+  maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  row: 0
+  throttle: 0
+  steer: 0
+  bailing: 0
+  beamStrength: 800
+--- !u!114 &1374080954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374080952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  hullMesh: {fileID: 0}
+  pressureLinear: 100
+  pressureQuadratic: 520
+  pressureFalloff: 2
+  suctionLinear: 100
+  suctionQuadratic: 200
+  suctionFalloff: 2
+  slamAt: 160
+  slamPower: 2
+  slamMost: 8
+  waterlineLength: 5
+  waveDragAtHullSpeed: 0.03
+  referenceSpeed: 1
+  dragMass: 0
+  planingDrag: 0
+--- !u!54 &1374080955
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374080952}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!4 &1374080956
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374080952}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1476328074
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1476328076}
+  - component: {fileID: 1476328075}
   m_Layer: 0
   m_Name: Birds
   m_TagString: Untagged
@@ -705,13 +788,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1223007250
+--- !u!114 &1476328075
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1223007249}
+  m_GameObject: {fileID: 1476328074}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b59bcde5c94c68a4dbdb656f53e7415c, type: 3}
@@ -721,13 +804,13 @@ MonoBehaviour:
   seed: 1
   drawWithin: 1500
   larger: 1.7
---- !u!4 &1223007251
+--- !u!4 &1476328076
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1223007249}
+  m_GameObject: {fileID: 1476328074}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -736,7 +819,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1429656433
+--- !u!1 &1696671413
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -744,8 +827,79 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1429656435}
-  - component: {fileID: 1429656434}
+  - component: {fileID: 1696671416}
+  - component: {fileID: 1696671415}
+  - component: {fileID: 1696671414}
+  m_Layer: 0
+  m_Name: Sky
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1696671414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1696671413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db335362f278b8041ac3d8142233a86c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lightning
+  boltShader: {fileID: 4800000, guid: a6b985e9c7be04d46b2a4d0140e8326b, type: 3}
+  spell: 2.4
+  share: 0.55
+  reach: 4000
+--- !u!114 &1696671415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1696671413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 162d46be9374be54cbfda1cf2ae69720, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sky
+  material: {fileID: 2100000, guid: 876594abbdce13048a2ba461d2439f9b, type: 2}
+  sun: {fileID: 1810012192}
+  seed: 1
+  cloudBase: 1500
+  cloudTop: 11000
+  driveSea: 1
+  drift: 1
+  hour: 15.5
+  latitude: 15
+  exposure: 14
+--- !u!4 &1696671416
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1696671413}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1810012191
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1810012193}
+  - component: {fileID: 1810012192}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -753,13 +907,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &1429656434
+--- !u!108 &1810012192
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1429656433}
+  m_GameObject: {fileID: 1810012191}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
@@ -818,13 +972,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1429656435
+--- !u!4 &1810012193
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1429656433}
+  m_GameObject: {fileID: 1810012191}
   serializedVersion: 2
   m_LocalRotation: {x: 0.23072504, y: -0.2917736, z: 0.07274733, w: 0.9253875}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -833,7 +987,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1777836059
+--- !u!1 &2120619161
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -841,202 +995,71 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1777836062}
-  - component: {fileID: 1777836061}
-  - component: {fileID: 1777836060}
+  - component: {fileID: 2120619165}
+  - component: {fileID: 2120619162}
+  - component: {fileID: 2120619164}
+  - component: {fileID: 2120619163}
   m_Layer: 0
-  m_Name: Sky
+  m_Name: Helm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1777836060
+--- !u!114 &2120619162
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1777836059}
+  m_GameObject: {fileID: 2120619161}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: db335362f278b8041ac3d8142233a86c, type: 3}
+  m_Script: {fileID: 11500000, guid: 0d2ce5b7c19421a448efde8b89eaf436, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Lightning
-  boltShader: {fileID: 4800000, guid: a6b985e9c7be04d46b2a4d0140e8326b, type: 3}
-  spell: 2.4
-  share: 0.55
-  reach: 4000
---- !u!114 &1777836061
+  m_EditorClassIdentifier: Assembly-CSharp::Helm
+  boats:
+  - {fileID: 1374080953}
+  - {fileID: 1121117321}
+  current: 0
+  sailor: {fileID: 813986927}
+  overview: {fileID: 166209181}
+  aboard: 1
+  autoTrim: 1
+--- !u!114 &2120619163
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1777836059}
+  m_GameObject: {fileID: 2120619161}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 162d46be9374be54cbfda1cf2ae69720, type: 3}
+  m_Script: {fileID: 11500000, guid: 48e7132039507af469d1fd0dd5c1521c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sky
-  material: {fileID: 2100000, guid: 876594abbdce13048a2ba461d2439f9b, type: 2}
-  sun: {fileID: 1429656434}
-  seed: 1
-  cloudBase: 1500
-  cloudTop: 11000
-  driveSea: 1
-  drift: 1
-  hour: 15.5
-  latitude: 15
-  exposure: 14
---- !u!4 &1777836062
+  m_EditorClassIdentifier: Assembly-CSharp::FrameMeter
+  show: 1
+--- !u!114 &2120619164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120619161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed06d96405b553c428afb9e3bbc62290, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HelmHud
+  helm: {fileID: 2120619162}
+  showKeys: 1
+--- !u!4 &2120619165
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1777836059}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1887375158
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1887375164}
-  - component: {fileID: 1887375163}
-  - component: {fileID: 1887375162}
-  - component: {fileID: 1887375161}
-  - component: {fileID: 1887375160}
-  - component: {fileID: 1887375159}
-  m_Layer: 0
-  m_Name: Sea
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1887375159
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1887375158}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ccc64378818f2ff4c87acb4d9e9b27c9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Spray
-  shader: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
-  crestsFrom: 2.4
-  crestsLooked: 90
-  reach: 90
-  rainDrops: 3000
---- !u!114 &1887375160
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1887375158}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 79fdbf2081de6644ea3f96b8d5eb7912, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SeaFoam
-  compute: {fileID: 7200000, guid: ded8300accd4ac347a80ac61db6f93cd, type: 3}
-  size: 1024
-  texel: 0.5
-  life: 9
-  rate: 5
-  foldAt:
-  - 0.15
-  - 0.34
-  - 0.54
-  - 0.47
-  - 0.5
-  - 0.55
-  - 0.62
-  foldWidth: 0.3
-  small: 0.8
---- !u!114 &1887375161
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1887375158}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 173bb45ce151e99468dbf06050669e08, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SmallWaves
-  compute: {fileID: 7200000, guid: 492b59c10fdf578469f1f08d63ea6301, type: 3}
-  seed: 1
---- !u!114 &1887375162
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1887375158}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b47712099548884eafd31d66c47f9dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Wake
-  shader: {fileID: 4800000, guid: 1d3cb417bb9dec94c826b95fc25fd3ce, type: 3}
-  size: 1024
-  span: 128
-  speed: 1
-  damping: 0.9
-  push: 0.035
-  foamLife: 7
---- !u!114 &1887375163
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1887375158}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8446245ba51b40f44a59567f12448069, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sea
-  material: {fileID: 2100000, guid: 78dfcb739a5ffaf4ebef31fb2770c508, type: 2}
-  seed: 1
-  weather:
-    windStrength: 2
-    gusts: 0.15
-    windToward: {x: 0.8, y: 0.6}
-    swellHeight: 0.6
-    swellLength: 90
-    swellToward: {x: 1, y: -0.2}
-  level: 0
-  flat: 0
-  murk: 1
-  fineStep: 0.5
-  fineHalf: 48
-  reach: 6000
-  growth: 1.07
---- !u!4 &1887375164
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1887375158}
+  m_GameObject: {fileID: 2120619161}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1049,13 +1072,13 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1429656435}
-  - {fileID: 1777836062}
-  - {fileID: 1887375164}
-  - {fileID: 1223007251}
-  - {fileID: 623066073}
-  - {fileID: 345088022}
-  - {fileID: 161886359}
-  - {fileID: 200071406}
-  - {fileID: 437609185}
-  - {fileID: 267541280}
+  - {fileID: 1810012193}
+  - {fileID: 1696671416}
+  - {fileID: 48079456}
+  - {fileID: 1476328076}
+  - {fileID: 426960867}
+  - {fileID: 1374080956}
+  - {fileID: 1121117324}
+  - {fileID: 2120619165}
+  - {fileID: 166209183}
+  - {fileID: 813986928}

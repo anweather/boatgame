@@ -81,6 +81,8 @@ public class Helm : MonoBehaviour
             return;
         }
 
+        // (A boat on autopilot, a probe's or a test's, is left to it.)
+        if (boat.TryGetComponent(out Autopilot pilot) && pilot.enabled) return;
         float row = 0f, steer = 0f, trim = 0f;
         bool bail = kb != null && kb.bKey.isPressed || pad != null && pad.buttonWest.isPressed;
         if (kb != null)

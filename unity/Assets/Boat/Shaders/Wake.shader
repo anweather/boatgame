@@ -88,6 +88,8 @@ Shader "Hidden/Boat/Wake"
                 // (The height is kept within a hand's breadth or two: a thin deep body would else throw up a wall.)
                 h = clamp(h, -0.2, 0.2);
                 float foam = p.b * _WakeStep2.z + saturate((abs(change) - 0.1) * 0.15) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
+                // A hull going fast leaves the water it has passed over white: a track astern.
+                foam = max(foam, body.b);
                 return float4(h, p.r, saturate(foam), body.r);
             }
             ENDHLSL
@@ -99,11 +101,12 @@ Shader "Hidden/Boat/Wake"
             Name "Body"
             BlendOp Max
             Blend One One
-            ColorMask R
+            ColorMask RB
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
 
+            float _WakeChurn; // how white a hull leaves the water it passes over (by its speed)
             float _WakeBody; // how much of the water this body counts for (a hull 1, a thin blade less)
 
             struct Varyings
@@ -127,7 +130,8 @@ Shader "Hidden/Boat/Wake"
 
             float4 Frag(Varyings input) : SV_Target
             {
-                return float4(saturate(input.below * 6.0) * _WakeBody, 0, 0, 0);
+                float under = saturate(input.below * 6.0);
+                return float4(under * _WakeBody, 0, under * _WakeChurn, 0);
             }
             ENDHLSL
         }

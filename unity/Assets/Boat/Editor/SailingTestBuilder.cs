@@ -64,6 +64,8 @@ public static class SailingTestBuilder
         sea.gameObject.AddComponent<SeaFoam>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SeaFoam.compute");
         // Water in the air: spray off the crests and the bows, rain round the view (D12).
         sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
+        // What it sounds like: wind, wash, water along the hull, rain, landings, the motor.
+        sea.gameObject.AddComponent<SeaSound>();
         // The birds: each island's colonies, out fishing by day and home to roost at dusk (D14).
         new GameObject("Birds").AddComponent<Birds>().shader = Shader.Find("Boat/Bird");
         var bed = new GameObject("Islands").AddComponent<Islands>();

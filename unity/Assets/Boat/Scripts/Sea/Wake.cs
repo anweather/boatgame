@@ -53,6 +53,8 @@ public class Wake : MonoBehaviour
     Hull[] hulls = new Hull[0];
     Sailor[] sailors = new Sailor[0];
     readonly List<Transform> blades = new();
+    readonly Dictionary<Hull, (MaterialPropertyBlock block, Rigidbody body)> churns = new();
+    static readonly int ChurnId = Shader.PropertyToID("_WakeChurn");
 
     static readonly int RectId = Shader.PropertyToID("_WakeRect"), TexId = Shader.PropertyToID("_WakeTex"),
         TexelId = Shader.PropertyToID("_WakeTexel"), PrevId = Shader.PropertyToID("_WakePrev"),
@@ -137,9 +139,22 @@ public class Wake : MonoBehaviour
         cmd.ClearRenderTarget(false, true, Color.clear);
         whole.SetFloat(BodyId, 1f);
         thin.SetFloat(BodyId, 0.3f);
+        thin.SetFloat(ChurnId, 0f);
         foreach (var hull in hulls)
             if (hull != null && hull.isActiveAndEnabled && hull.hullMesh != null)
-                cmd.DrawMesh(hull.hullMesh, hull.transform.localToWorldMatrix, material, 0, 1, whole);
+            {
+                // (The faster a hull goes, the whiter the track it leaves: none at a walk, thick at a motor's speed.)
+                if (!churns.TryGetValue(hull, out var mine))
+                {
+                    churns[hull] = mine = (new MaterialPropertyBlock(), hull.GetComponentInParent<Rigidbody>());
+                    mine.block.SetFloat(BodyId, 1f);
+                }
+                var v = mine.body != null ? mine.body.linearVelocity : Vector3.zero;
+                v.y = 0f;
+                mine.block.SetFloat(ChurnId, Mathf.Clamp01((v.magnitude - 2.5f) / 5f) * 0.9f);
+                cmd.DrawMesh(hull.hullMesh, hull.transform.localToWorldMatrix, material, 0, 1, mine.block);
+            }
+        whole.SetFloat(ChurnId, 0f);
         foreach (var blade in blades)
             if (blade != null && blade.gameObject.activeInHierarchy) cmd.DrawMesh(cube, blade.localToWorldMatrix, material, 0, 1, thin);
         foreach (var sailor in sailors)

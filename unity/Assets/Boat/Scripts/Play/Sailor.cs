@@ -44,6 +44,14 @@ public class Sailor : MonoBehaviour
     public string Said { get; private set; }
     public float SaidAt { get; private set; } = -100f;
 
+    [Tooltip("How much of the boat's heel and pitch the view takes (0 the horizon stays level, 1 the head is nailed to the boat).")]
+    [Range(0f, 1f)] public float rideShare = 0.3f;
+    [Tooltip("How far a landing knocks the view down, for each of the boat's weights it lands with (m/s).")]
+    public float joltBy = 0.22f;
+    [Tooltip("How much the view opens for each m/s over a walk (degrees).")]
+    public float widenBy = 0.9f;
+
+    float dip, dipSpeed, joltedAt, restFov;
     Vector3 feet; // on the boat (local)
     float yaw, pitch; // yaw from the boat's heading
     Arms arms;
@@ -68,6 +76,7 @@ public class Sailor : MonoBehaviour
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();
         if (arms != null) arms.Show(false);
+        if (view != null && restFov > 0f) view.fieldOfView = restFov;
     }
 
     /// <summary>Step aboard a boat, by its tiller.</summary>
@@ -282,9 +291,25 @@ public class Sailor : MonoBehaviour
         // The eyes: above the feet, the horizon level.
         var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
         float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
-        var eyes = transform.position + Vector3.up * eyeHeight;
-        var turn = Quaternion.Euler(pitch, heading + yaw, 0f);
+        // A landing off a crest knocks you down a little: the knees give and come back.
+        var root = boat.Root;
+        if (root.Slam > 0.8f && Time.time - joltedAt > 0.3f)
+        {
+            joltedAt = Time.time;
+            dipSpeed -= Mathf.Min(root.Slam, 6f) * joltBy;
+        }
+        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
+        dip += dipSpeed * dt;
+        var eyes = transform.position + Vector3.up * (eyeHeight + Mathf.Clamp(dip, -0.35f, 0.1f));
+        // The view takes a share of the boat's heel and pitch (all of it would turn the stomach; none
+        // and the boat seems to roll under a head that floats), and opens a little with speed.
+        var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), rideShare);
+        var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
         view.transform.SetPositionAndRotation(eyes, turn);
+        if (restFov <= 0f) restFov = view.fieldOfView;
+        var going = root.Body.linearVelocity; going.y = 0f;
+        view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + Mathf.Clamp(going.magnitude - 3f, 0f, 9f) * widenBy, 1f - Mathf.Exp(-dt / 0.6f));
 
         // The hands: on what they hold, or resting in front; a carried thing goes low in front, dipping
         // into the bilge as you bail. The arms follow them.
