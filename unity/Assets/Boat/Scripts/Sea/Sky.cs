@@ -509,17 +509,17 @@ public class Sky : MonoBehaviour
         Shader.SetGlobalVectorArray(LandId, landClouds);
     }
 
-    byte[] storms;
+    [System.NonSerialized] byte[] storms; // (not kept over a reload of the scripts: it would come back empty)
     float stormsX0, stormsZ0;
     static readonly int StormsId = Shader.PropertyToID("_SeaStorms"), StormsRectId = Shader.PropertyToID("_SeaStormsRect");
 
     /// <summary>Whether the storms round the view are known yet.</summary>
-    public bool HasStorms => storms != null;
+    public bool HasStorms => storms != null && storms.Length >= RegionTexels * RegionTexels;
 
     /// <summary>How much of a storm is over a place (0 to 1), as the regional weather has it: read as the shader reads its picture.</summary>
     public float StormAt(Vector2 xz)
     {
-        if (storms == null) return Here.storm;
+        if (storms == null || storms.Length < RegionTexels * RegionTexels) return Here.storm;
         const int n = RegionTexels;
         float u = Mathf.Clamp((xz.x - stormsX0) / MapSize * n - 0.5f, 0f, n - 1f), v = Mathf.Clamp((xz.y - stormsZ0) / MapSize * n - 0.5f, 0f, n - 1f);
         if (float.IsNaN(u) || float.IsNaN(v)) return Here.storm;
@@ -588,7 +588,7 @@ public class Sky : MonoBehaviour
         SetT(Region2Id, region2);
         SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 0f));
         // The storms again for the sea (Sea.Rough): the same picture, and its numbers kept here for the boats.
-        storms ??= new byte[RegionTexels * RegionTexels];
+        if (storms == null || storms.Length != RegionTexels * RegionTexels) storms = new byte[RegionTexels * RegionTexels];
         for (int i = 0; i < storms.Length; i++) storms[i] = px[i].b;
         stormsX0 = bakeX0;
         stormsZ0 = bakeZ0;

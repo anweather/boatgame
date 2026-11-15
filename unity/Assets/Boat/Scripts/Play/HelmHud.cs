@@ -1,18 +1,25 @@
 using UnityEngine;
 
-// The sailing test's readout (a debug panel, not the game's UI): the boat, its speed and heading, the
-// wind and the point of sail, the sail's trim, heel and leeway, and the keys. The words are the
-// glossary's (docs/GLOSSARY.md).
+// The sailing test's readout: one debug panel in a corner (F2 hides it), not the game's UI. The game
+// itself puts no words on the screen (the user, 2026-11-15: "minimal with no text"): what a crew
+// needs to know they see and hear (the wind's lines, the pennant, the sea, the boat). All there is
+// besides the panel is a dot where you look, brighter when a hand can take hold there.
+// In the panel: the boat, its speed and heading, the wind and the point of sail, the sail's trim,
+// heel and leeway, the hands, the strains, what just happened, and the keys (H). The words are
+// the glossary's (docs/GLOSSARY.md).
 public class HelmHud : MonoBehaviour
 {
     public Helm helm;
-    public bool showKeys = true;
+    public bool show = true, showKeys = true;
 
     GUIStyle style;
 
     void Update()
     {
-        if (UnityEngine.InputSystem.Keyboard.current?.hKey.wasPressedThisFrame == true) showKeys = !showKeys;
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb == null) return;
+        if (kb.hKey.wasPressedThisFrame) showKeys = !showKeys;
+        if (kb.f2Key.wasPressedThisFrame) show = !show;
     }
 
     void OnGUI()
@@ -20,7 +27,9 @@ public class HelmHud : MonoBehaviour
         var boat = helm != null ? helm.Boat : null;
         var sea = Sea.Instance;
         if (boat == null || sea == null || boat.Sail == null) return;
-        style ??= new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true };
+        style ??= new GUIStyle(GUI.skin.label) { fontSize = 12, richText = true, wordWrap = true };
+        if (helm.aboard && helm.sailor != null) Dot(helm.sailor);
+        if (!show) return;
 
         var v = boat.Body.linearVelocity;
         var flat = new Vector3(v.x, 0f, v.z);
@@ -47,36 +56,39 @@ public class HelmHud : MonoBehaviour
             Water(boat.Bilge);
         // The birds in sight: a sign of land, and of which way it lies (D14).
         if (Birds.Instance != null) text += $"\nBirds: {Birds.Instance.Seen()}";
-        Box(new Rect(12, 12, 560, 168), text);
-
-        if (helm.aboard && helm.sailor != null) Hands(helm.sailor);
-        Strains(boat);
-
+        if (helm.aboard && helm.sailor != null)
+        {
+            var hands = helm.sailor;
+            string Held(int i) => hands.Holding[i] != null ? $"<b>{hands.Holding[i].Label}</b> ({hands.Holding[i].Use})" : "empty";
+            text += $"\nLeft hand: {Held(0)}   Right hand: {Held(1)}";
+            if (hands.LookingAt != null) text += $"\nLooking at: <b>{hands.LookingAt.Label}</b> ({hands.LookingAt.Use})";
+        }
+        text += "\n" + Strains(boat);
         if (showKeys)
-            Box(new Rect(12, Screen.height - 132, 700, 120), helm.aboard
-                ? "WASD walk · mouse look · left / right mouse button: take hold with the left / right hand\n" +
-                  "What you hold decides what WASD does · Esc frees the mouse\n" +
-                  "F1 helm keys · Tab next boat · Backspace reset · [ ] , . wind (\\ the weather's again) · 9 0 time of day   (H hides this)"
-                : "W/S row · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail\n" +
-                  "Tab next boat · Backspace reset · RMB look · wheel zoom · F1 aboard (hands)\n" +
-                  "[ ] wind strength (\\ back to the weather) · , . wind direction · 9 0 time of day   (H hides this)");
+            text += "\n<color=#aaaaaa>" + (helm.aboard
+                ? "WASD walk · mouse look · left / right mouse button: take hold with that hand · what you hold decides what WASD does · Esc frees the mouse\n" +
+                  "F1 helm keys · Tab next boat · Backspace reset · [ ] , . wind (\\ the weather's again) · 9 0 time of day"
+                : "W/S row or motor · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail · RMB look · wheel zoom\n" +
+                  "F1 aboard (hands) · Tab next boat · Backspace reset · [ ] wind strength (\\ back to the weather) · , . wind direction · 9 0 time of day")
+                + "\nF2 hides this panel · H its keys · F3 frame times</color>";
+        const float wide = 470f;
+        float tall = style.CalcHeight(new GUIContent(text), wide - 16f) + 12f;
+        Box(new Rect(8, 8, wide, tall), text);
     }
 
-    // Aboard: a dot where you look, what you'd take hold of, and what each hand holds.
-    void Hands(Sailor s)
+    // Aboard: a dot where you look, brighter when a hand can take hold there. No words.
+    void Dot(Sailor s)
     {
         float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
-        GUI.color = s.LookingAt != null ? new Color(1f, 0.9f, 0.5f) : new Color(1f, 1f, 1f, 0.6f);
-        GUI.DrawTexture(new Rect(cx - 3, cy - 3, 6, 6), Texture2D.whiteTexture);
+        bool can = s.LookingAt != null;
+        GUI.color = can ? new Color(1f, 0.9f, 0.5f) : new Color(1f, 1f, 1f, 0.45f);
+        float half = can ? 4f : 2f;
+        GUI.DrawTexture(new Rect(cx - half, cy - half, half * 2f, half * 2f), Texture2D.whiteTexture);
         GUI.color = Color.white;
-        if (s.LookingAt != null)
-            GUI.Label(new Rect(cx + 12, cy - 10, 400, 24), $"<b>{s.LookingAt.Label}</b>  ({s.LookingAt.Use})", style);
-        string Held(int i) => s.Holding[i] != null ? $"<b>{s.Holding[i].Label}</b> ({s.Holding[i].Use})" : "empty";
-        Box(new Rect(12, 152, 560, 52), $"Left hand: {Held(0)}\nRight hand: {Held(1)}");
     }
 
     // How hard the mast and the beams are working (the sign before they break, D2), and what just happened.
-    void Strains(Boat boat)
+    string Strains(Boat boat)
     {
         var root = boat.Root;
         string Strain(float s) => s > 0.8f ? $"<color=#ff6655><b>{s:P0}</b></color>" : s > 0.6f ? $"<color=#ffcc55>{s:P0}</color>" : $"{s:P0}";
@@ -87,13 +99,13 @@ public class HelmHud : MonoBehaviour
             foreach (var b in root.Beams) worst = Mathf.Max(worst, b.Strain);
             text += $"   {root.Beams.Count} beam{(root.Beams.Count == 1 ? "" : "s")}, strain {Strain(worst)}";
         }
-        Box(new Rect(Screen.width - 372, 12, 360, 30), text);
         string news = null;
         if (Time.time - root.NewsAt < 6f) news = root.News;
         foreach (var b in root.Craft) if (Time.time - b.NewsAt < 6f) news = b.News;
         var s2 = helm.sailor;
         if (helm.aboard && s2 != null && Time.time - s2.SaidAt < 6f && s2.SaidAt > root.NewsAt) news = s2.Said;
-        if (!string.IsNullOrEmpty(news)) Box(new Rect(Screen.width * 0.5f - 300, Screen.height * 0.68f, 600, 30), news);
+        if (!string.IsNullOrEmpty(news)) text += $"\n<color=#ffcc55>{news}</color>";
+        return text;
     }
 
     static string Water(Bilge b)

@@ -66,6 +66,8 @@ public static class SailingTestBuilder
         sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
         // What it sounds like: wind, wash, water along the hull, rain, landings, the motor.
         sea.gameObject.AddComponent<SeaSound>();
+        // The wind, seen: lines in the air that ride it.
+        sea.gameObject.AddComponent<WindLines>().shader = Shader.Find("Boat/Wind Line");
         // The birds: each island's colonies, out fishing by day and home to roost at dusk (D14).
         new GameObject("Birds").AddComponent<Birds>().shader = Shader.Find("Boat/Bird");
         var bed = new GameObject("Islands").AddComponent<Islands>();

@@ -249,6 +249,13 @@ opens up to 8 degrees with speed: `Sailor.rideShare`, `joltBy`, `widenBy`);
 (6) the day by the clock and the night sky (D15: 48 minutes, starting at 10:00; stars, pole star,
 moon and small moon, moonlight);
 (7) grounding (`Boat.Touch`, D13: sand stops a boat, coral and rock hole it; no mending yet).
+**UX (the user, 2026-11-15): "minimal with no text. An obvious debug panel in the corner is
+great"; and wind shown as in Ghost of Tsushima or Breath of the Wild.** Built: the readout is one
+debug panel top left (`HelmHud`, F2 hides it) and nothing else is written on the screen, only the
+dot where you look (brighter when a hand can take hold); the wind is lines in the air
+(`WindLines`). Things that were told in words and now have no sign of their own, still to design:
+what a handle is and does before you take it, the mast's and beams' strain before they break,
+"holed" and how fast it leaks, the point of sail and a stalled sail.
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and
 not judged; the far storm's pale band is faint; the landing spray was only judged in one still.
