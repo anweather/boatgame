@@ -251,6 +251,14 @@ Shader "Boat/Sea"
                 return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb, saturate(min(edge.x, edge.y) * 10.0));
             }
 
+            // The foam's holes: three sizes of bubble (Sea.Lace), laid a number of times bigger.
+            float Bubbles(float2 at, float bigger)
+            {
+                float big = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, at / (11.3 * bigger)).r, mid = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, at.yx / (3.7 * bigger) + 0.37).r;
+                float tiny = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, at / (1.9 * bigger) + 0.61).g;
+                return min(big, mid + 0.25) * 0.7 + tiny * 0.2 + 0.1;
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -405,7 +413,12 @@ Shader "Boat/Sea"
                 // (No glint where the cloud has the sun: only the dimmed light of the sky is left.)
                 float direct = saturate(over.x * 2.0 - 0.5);
                 // (The sun is far brighter against the sky than the scene's light is: its glitter is scaled up to match.)
-                color += sun * min(4.0 * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
+                // On a rough sea the glitter is a wide field of glints too small to see one by one, each
+                // far brighter than the picture can hold: together they read as silver (white, and brighter
+                // than their share of the sun's light alone), not as the water tinted by a dim sun.
+                float wideness = saturate((alpha - 0.12) / 0.2);
+                half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness);
+                color += glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
 
                 // Foam: where the crest folds over, torn up by the small waves' heights, and a thinner lace
                 // trailing off it.
@@ -431,34 +444,45 @@ Shader "Boat/Sea"
                 // Foam that stays: round the view, the foam is where crests have broken in the last half minute
                 // (SeaFoam.cs), thick where one just has and thinning to lace as it fades: it goes first
                 // from the middles of its bubbles (a fixed pattern in the water, Sea.Lace), leaving strings.
+                // (Pulled about by the old ripple picture, and three sizes of bubble, so it is never a net.)
+                float2 still = input.local.zw + _SeaOrigin.xy;
+                float3 pull = Detail(still, 23.0, float2(0.94, 0.342), 0.0), tug = Detail(still, 6.1, float2(0.5, 0.866), 0.0);
+                float2 laced = still + pull.xy * 1.6 + tug.xy * 0.35;
+                // The further off, the bigger the bubbles are laid (each size 3.3 times the last, one fading
+                // into the next), so a patch far off is still torn into strings and holes that can be seen,
+                // not a flat white sheet; and it whitens the water more by how much foam there is.
+                float reach = clamp(log(max(input.surf.z, 1.0) / 22.0) / log(3.3), 0.0, 2.99);
+                float nearer = pow(3.3, floor(reach));
+                float holes = lerp(Bubbles(laced, nearer), Bubbles(laced, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
+                holes = saturate(holes + (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4);
+                // (The strings between far bubbles are too thin to see: there the foam is torn by the old
+                // ripple picture's lumps, which are also laid bigger with distance.)
+                float lumps = saturate(0.5 + (a0.z - 0.5) * 2.4 + (b0.z - 0.5) * 1.8 + (pull.z - 0.5) * 1.2);
+                holes = lerp(holes, lumps, saturate((input.surf.z - 20.0) / 60.0));
+                float gain = lerp(2.2, 1.4, saturate(input.surf.z / 220.0));
                 if (_SeaFoamRect.w > 0.5)
                 {
                     float2 fuv = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z;
                     float2 fe = min(fuv, 1.0 - fuv);
                     float within = saturate(min(fe.x, fe.y) * 12.0);
                     float kept = SAMPLE_TEXTURE2D(_SeaFoamTex, sampler_LinearClamp, fuv).r;
-                    float2 still = input.local.zw + _SeaOrigin.xy;
-                    // (Pulled about by the old ripple picture, and three sizes of bubble, so it is never a net.)
-                    float3 pull = Detail(still, 23.0, float2(0.94, 0.342), 0.0), tug = Detail(still, 6.1, float2(0.5, 0.866), 0.0);
-                    float2 laced = still + pull.xy * 1.6 + tug.xy * 0.35;
-                    float big = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, laced / 11.3).r, mid = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, laced.yx / 3.7 + 0.37).r;
-                    float tiny = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, laced / 1.9 + 0.61).g;
-                    float holes = saturate(min(big, mid + 0.25) * 0.7 + tiny * 0.2 + (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4 + 0.1);
-                    holes = lerp(holes, 0.5, saturate(input.surf.z / 250.0)); // too far to see the bubbles: an even grey
-                    float stays = saturate((kept * 1.5 - holes * 0.85) * 2.2) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
+                    // (Thick foam far off is never one flat white: the bubbles still show in it.)
+                    kept = min(kept, lerp(1.5, 0.72, saturate((input.surf.z - 15.0) / 70.0)));
+                    float stays = saturate((kept * 1.5 - holes * 0.85) * gain) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
                     // Beyond the square: where the surface is folding now, a little wider (for the patches
                     // that would be left), torn by the same pattern.
-                    float folding = saturate((_SeaFoamFold.x + 0.1 - input.surf.x) / _SeaFoamFold.y);
-                    float beyond = saturate((folding * 1.5 - holes * 0.85) * 2.2) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
+                    float folding = saturate((_SeaFoamFold.x + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
+                    float beyond = saturate((folding * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
                     foam = lerp(beyond, stays, within);
                 }
                 // White water: the waves break where the water is shallower than they are high (over the
-                // reef and the rocks), most on the crests; and a fringe where the sea meets the sand.
+                // reef and the rocks), most on the crests; and a fringe where the sea meets the sand. The
+                // same bubbles as the open sea's foam: thick on a breaking crest, lace between.
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
                 float crest = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1) + 0.6);
-                foam = max(foam, breaking * crest * (0.35 + 1.0 * lace));
-                foam = max(foam, saturate((0.3 - depth) / 0.3) * (0.4 + 0.8 * lace));
+                float surf = max(breaking * crest * 1.1, saturate((0.3 - depth) / 0.3) * 0.9);
+                foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));
                 foam *= 1.0 - far * 0.5;
                 // The wake's foam: churned water at the bow and a trail astern, breaking up as it fades.
                 foam = max(foam, saturate(wakeFoam * (0.2 + 1.6 * lace) - (1.0 - wakeFoam) * 0.45));

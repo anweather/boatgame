@@ -19,7 +19,7 @@ public class SeaFoam : MonoBehaviour
     [Tooltip("How fast a fold lays foam (a full fold fills a texel in 1 / this seconds).")]
     public float rate = 5f;
     [Tooltip("Foam starts where the surface's Jacobian is under this, for each wind strength (0 to 6): set so that as much of the sea is white as in a real one (tools/foam.cs).")]
-    public float[] foldAt = { 0.15f, 0.3f, 0.42f, 0.47f, 0.5f, 0.55f, 0.62f };
+    public float[] foldAt = { 0.15f, 0.34f, 0.54f, 0.47f, 0.5f, 0.55f, 0.62f };
     [Tooltip("How far under that is a full fold.")]
     public float foldWidth = 0.3f;
     [Tooltip("How much the small waves' squeeze sharpens a fold.")]
