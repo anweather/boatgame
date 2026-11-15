@@ -52,16 +52,16 @@ All on branch `u1-sailing-test` (not merged to `main`).
   over strength 2; a wider glint far off. Judged on screenshots aboard at strengths 1, 2 and 3.5:
   it reads as sea, still a little harsh (dark water against bright sky in the ripples). The user
   said the close water "doesn't look like ocean" before this pass and hasn't judged it since.
-- **The island, organic (first pass, `SeaBed`, `Land.shader`, `Look/PalmShape`):** the user asked for
-  islands "more organic" with "terrain and slopes and palm trees" after spotting the reef's perfect
-  circle. The shore, the reef (its width, its top, a deep gap and two shallow breaks), the lagoon's
-  floor and the fall to the deep are all bent by the seed's noise; three hills up to 24 m; coral
-  heads in the lagoon; the ground is coloured by height and slope (sand, wet sand, grass, rock,
-  reef) by its own shader (with depth passes, so the sea still sees the bed through the water);
-  about a hundred palms grown from numbers stand in groves behind the beaches. Judged on shots from
-  above, from the sea, from the lagoon and among the palms. Weak: it still reads as one hill; the
-  grass is one flat green; no bushes, rocks on land or surf line; palms don't sway and have no
-  collider; one island only (the generator takes a seed, so more can come).
+- **The island generator (D13; `IslandPlan`, `Islands`, `Land.shader`, `Look/PalmShape`):** the user
+  asked for "a good island generator", "a lot of islands, but very far apart so you can't just see
+  them in the distance", with LOD, and said to make judgement calls. Islands come from the seed on
+  6 km squares (three in five hold one), in four kinds (high island, atoll, cay, islet), nothing a
+  circle; built on other threads as the view comes within 3.2 km (about 2.5 s), coarse ground and
+  simple palms far off, dropped past 4.6 km. The start's square holds the home island. Proven by 5
+  tests (same seed same islands; 2.5 km of open sea between any two; every kind turns up; each
+  whole, in deep water, with land right for its kind; the start has its island) and screenshots
+  of one of each kind from above and from the sea. `SeaBed` is gone. Not done: how a crew finds an
+  island it can't see; bushes, land rocks, surf; palms don't sway or collide; GPU cost unmeasured.
 - **High seas, gusts, lightning, sheets of rain (first pass; D12's "As built"):** wind strengths 5
   (storm, 7.5 m sea) and 6 (hurricane, 13 m); gusts as a pure function of place and clock, seen on
   the water and felt in the sail (`Sea.WindAt`); `Lightning` (flashes fixed by the seed and clock,
@@ -188,8 +188,8 @@ All on branch `u1-sailing-test` (not merged to `main`).
 ## Next steps, in order
 
 The user's order (2026-11-14): the wave bank first (done), then wakes, then the rest of D12; then
-high seas, lightning, sheets of rain and gusts (done, first pass); then the island made organic
-(done, first pass). **The whirlpool "like in Pirates of the Caribbean 3" is shelved** (the user,
+high seas, lightning, sheets of rain and gusts (done, first pass); then the island generator
+(done, D13). **The whirlpool "like in Pirates of the Caribbean 3" is shelved** (the user,
 2026-11-14: "let's shelf the whirlpool for now"); when it comes back, design it with its sign and a
 way past first (D2, D5; `docs/IDEAS.md`: "spinning foam, a roar, birds circling; slack water only:
 time it"), and ask where it lives and how deadly it is.
@@ -207,7 +207,7 @@ time it"), and ask where it lives and how deadly it is.
    star sky that is the same every night for navigation (a catalogue from the seed), with variety:
    planets, meteor showers and comets on fixed dates. Decided by the user: **a moon with a small
    moon of its own** (not two moons), and **a day of 48 minutes** ("maybe we go shorter on all,
-   but later": the weather's ten minutes too). Write it as D13 before building.
+   but later": the weather's ten minutes too). Write it as D14 before building (D13 is the islands).
 3. **Swell from the lows, crossing seas and the rogue wave group (D12 step 3); the gust front and
    gusts on the water (D12 step 4, D11 step 3).** Sudden weather the user asked about: a sharper
    cold-front shift (2.5 minutes wide now), fog banks, waterspouts.

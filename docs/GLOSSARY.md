@@ -7,12 +7,20 @@ new idea.
 : The wind a moving boat feels: the true wind less the boat's own motion. The
   sail works in it; the pennant at the masthead shows it.
 
+**Atoll**
+: A ring of reef round a deep lagoon, with low sandy islets on parts of the
+  ring and no land in the middle. One of the four kinds of island (D13).
+
 **Beam**
 : A spar lashed across two hulls, holding them together (D9). Two canoes
   and two beams are a catamaran.
 
 **Bilge**
 : The bottom of a hull, and the water in it. **Bailing** scoops it out.
+
+**Cay**
+: A low bank of sand on a wide shallow flat of reef: a few palms, shoal
+  water a long way out. One of the four kinds of island (D13).
 
 **Chart**
 : A map the players make. An item: it can be copied, given away and be wrong.
@@ -75,6 +83,11 @@ new idea.
 **Halyard**
 : The line that raises the sail. Lower it to reef or furl.
 
+**High island**
+: An island with hills along a ridge, beaches, and usually a reef round a
+  lagoon. The **home island** is the one a crew starts beside. One of the
+  four kinds of island (D13).
+
 **Hold**
 : How much water a boat can take in before it's **swamped**.
 
@@ -84,6 +97,10 @@ new idea.
 **Hull speed**
 : The speed past which a hull climbs its own bow wave and the drag soars. A
   longer hull has a higher one.
+
+**Islet**
+: A steep rock standing out of deep water: no beach, no reef, rocks off it.
+  A seamark, not a landing. One of the four kinds of island (D13).
 
 **Keeper**
 : The player in P2 and P3 who holds the true chart and says only what the

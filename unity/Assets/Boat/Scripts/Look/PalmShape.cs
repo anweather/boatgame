@@ -3,10 +3,11 @@ using UnityEngine;
 
 // A coconut palm, grown from numbers (D2: the same palm for the same number): a leaning, tapering trunk
 // that curves up, and a crown of feather fronds, the young ones standing and the old ones hanging.
-// Submesh 0 is the trunk, 1 the fronds (drawn from both sides).
+// Submesh 0 is the trunk, 1 the fronds (drawn from both sides). The same palm can be built in full or
+// simply (a few faces, for far off).
 public static class PalmShape
 {
-    public static Mesh Build(int seed, float height)
+    public static Mesh Build(int seed, float height, bool full = true)
     {
         var verts = new List<Vector3>();
         var uvs = new List<Vector2>();
@@ -14,7 +15,7 @@ public static class PalmShape
         var fronds = new List<int>();
 
         // The trunk: it leans one way from the root and straightens toward the top.
-        const int rings = 9, sides = 7;
+        int rings = full ? 9 : 3, sides = full ? 7 : 4;
         float leanWay = Unit(seed, 0) * Mathf.PI * 2f, lean = height * Mathf.Lerp(0.08f, 0.38f, Unit(seed, 1));
         var leanDir = new Vector3(Mathf.Cos(leanWay), 0f, Mathf.Sin(leanWay));
         Vector3 Spine(float t) => leanDir * (lean * (1f - (1f - t) * (1f - t))) + Vector3.up * (height * t);
@@ -52,7 +53,7 @@ public static class PalmShape
             float rise = Mathf.Lerp(-0.25f, 1.1f, Unit(seed, 30 + f));
             float length = height * Mathf.Lerp(0.36f, 0.5f, Unit(seed, 50 + f)) + 0.6f;
             var dir = new Vector3(Mathf.Cos(way) * Mathf.Cos(rise), Mathf.Sin(rise), Mathf.Sin(way) * Mathf.Cos(rise));
-            const int segments = 13;
+            int segments = full ? 13 : 5;
             float step = length / segments;
             var at = top;
             for (int s = 0; s < segments; s++)

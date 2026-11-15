@@ -1,0 +1,410 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// The islands round the view (D13): each is built from its plan (IslandPlan: the seed's numbers) as
+// the view comes near, and dropped when it has gone. The sea is mostly empty and the islands far
+// apart, so only one or two are ever built at a time.
+//
+// Building never stops the game: an island's ground (a quarter of a million heights), its palms and
+// its collider are worked out on other threads, and only handed to Unity on this one. Far off an
+// island is drawn as a coarse copy of its ground and simple palms; near, in full; past the haze, not
+// at all. Boats hit the ground (a mesh collider, once it is baked). The nearest island's depths go to
+// the sea's shader, which draws pale water over the shallows and white water on the reef (its signs).
+[ExecuteAlways]
+public class Islands : MonoBehaviour
+{
+    public Material material;
+    [Tooltip("The palms' trunk and fronds.")]
+    public Material palmTrunk, palmLeaf;
+    [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
+    public int seed = 1;
+    [Tooltip("An island is built when its ground comes this near the view (m), and dropped past the second distance.")]
+    public float buildWithin = 3200f, dropBeyond = 4600f;
+    [Tooltip("How far off the ground and the palms are drawn in full, and how far off at all (m).")]
+    public float groundNear = 800f, palmNear = 140f, drawnTo = 4200f;
+
+    /// <summary>The islands in the scene, if there are any.</summary>
+    public static Islands Instance { get; private set; }
+
+    static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect");
+
+    struct PalmAt
+    {
+        public Vector3 at;
+        public float turn, size;
+        public int shape;
+    }
+
+    // An island's ground as plain numbers: made on any thread.
+    sealed class Ground
+    {
+        public int n;
+        public float step;
+        public Vector3[] verts, normals, farVerts, farNormals;
+        public Color[] colors, farColors;
+        public int[] tris, farTris;
+        public float[] heights;
+        public List<PalmAt> palms;
+    }
+
+    sealed class Built
+    {
+        public IslandPlan plan;
+        public Task<Ground> making;
+        public Task baking;
+        public GameObject root;
+        public Mesh mesh, far;
+        public Texture2D map;
+        public Vector4 mapRect;
+        public MeshCollider collider;
+    }
+
+    readonly Dictionary<long, Built> built = new();
+    readonly List<IslandPlan> near = new();
+    readonly List<long> gone = new();
+    Mesh[] palmShapes, palmFarShapes;
+
+    static long Key(IslandPlan p) => ((long)Mathf.RoundToInt(p.centre.x) << 32) ^ (uint)Mathf.RoundToInt(p.centre.y);
+
+    void OnEnable()
+    {
+        Instance = this;
+        Look(true);
+    }
+
+    void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+        foreach (var b in built.Values) Drop(b);
+        built.Clear();
+        Shader.SetGlobalVector(BedRectId, Vector4.zero);
+    }
+
+    void OnValidate()
+    {
+        if (isActiveAndEnabled) rebuild = true;
+    }
+
+    bool rebuild;
+
+    void Update()
+    {
+        Instance = this;
+        if (rebuild)
+        {
+            rebuild = false;
+            foreach (var b in built.Values) Drop(b);
+            built.Clear();
+        }
+        Look(!Application.isPlaying);
+    }
+
+    /// <summary>The ground's height (world y) at a point, of whichever island's ground it is on; the deep sea elsewhere.</summary>
+    public float HeightAt(Vector2 xz)
+    {
+        foreach (var b in built.Values)
+        {
+            var d = xz - b.plan.centre;
+            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.plan.Height(xz);
+        }
+        return -100f;
+    }
+
+    /// <summary>The plans of the islands built or being built now.</summary>
+    public IEnumerable<IslandPlan> Plans
+    {
+        get
+        {
+            foreach (var b in built.Values) yield return b.plan;
+        }
+    }
+
+    /// <summary>Whether every island near the view is built, collider and all.</summary>
+    public bool Ready
+    {
+        get
+        {
+            foreach (var b in built.Values)
+                if (b.root == null || b.collider == null) return false;
+            return true;
+        }
+    }
+
+    // Which islands should be here, and the next step of each one's building. `atOnce`: wait for the
+    // work (out of Play mode, where nothing ticks to pick it up later).
+    void Look(bool atOnce)
+    {
+        var eye = Eye();
+        var at = new Vector2(eye.x, eye.z);
+        IslandPlan.Near(seed, at, buildWithin, near);
+        foreach (var plan in near)
+        {
+            long key = Key(plan);
+            if (built.ContainsKey(key)) continue;
+            var p = plan;
+            int worldSeed = seed;
+            built[key] = new Built { plan = p, making = Task.Run(() => Make(p, worldSeed)) };
+        }
+        gone.Clear();
+        Built nearest = null;
+        float nearestAt = float.MaxValue;
+        foreach (var pair in built)
+        {
+            var b = pair.Value;
+            float away = (b.plan.centre - at).magnitude - b.plan.half;
+            if (away > dropBeyond)
+            {
+                gone.Add(pair.Key);
+                continue;
+            }
+            if (b.root == null)
+            {
+                if (atOnce) b.making.Wait();
+                if (b.making.IsFaulted) Debug.LogException(b.making.Exception);
+                if (b.making.IsCompleted && !b.making.IsFaulted) Raise(b, atOnce);
+            }
+            else if (b.collider == null && b.baking != null && b.baking.IsCompleted)
+            {
+                b.collider = b.root.transform.GetChild(0).gameObject.AddComponent<MeshCollider>();
+                b.collider.sharedMesh = b.mesh;
+            }
+            if (b.map != null && away < nearestAt)
+            {
+                nearestAt = away;
+                nearest = b;
+            }
+        }
+        foreach (long key in gone)
+        {
+            Drop(built[key]);
+            built.Remove(key);
+        }
+        // The nearest island's depths to the sea's shader.
+        if (nearest != null)
+        {
+            Shader.SetGlobalTexture(BedId, nearest.map);
+            Shader.SetGlobalVector(BedRectId, nearest.mapRect);
+        }
+        else Shader.SetGlobalVector(BedRectId, Vector4.zero);
+    }
+
+    static Vector3 Eye()
+    {
+#if UNITY_EDITOR
+        if (!Application.isPlaying && UnityEditor.SceneView.lastActiveSceneView != null)
+            return UnityEditor.SceneView.lastActiveSceneView.camera.transform.position;
+#endif
+        return Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+    }
+
+    // An island's ground and palms, as numbers (any thread): a grid of heights fine enough for its rocks,
+    // the same grid at a quarter of the fineness for far off, and where the palms stand.
+    static Ground Make(IslandPlan plan, int worldSeed)
+    {
+        float want = plan.half <= 330f ? 2f : plan.half <= 480f ? 3f : 4f;
+        int n = Mathf.CeilToInt(plan.half * 2f / want / 4f) * 4 + 1;
+        float step = plan.half * 2f / (n - 1);
+        var g = new Ground { n = n, step = step, heights = new float[n * n], verts = new Vector3[n * n], normals = new Vector3[n * n], colors = new Color[n * n] };
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                var local = new Vector2(-plan.half + i * step, -plan.half + j * step);
+                float h = plan.Shape(plan.centre + local, out float coral, out float rock, out _);
+                g.heights[j * n + i] = h;
+                g.verts[j * n + i] = new Vector3(local.x, h, local.y);
+                g.colors[j * n + i] = new Color(coral, rock, 0f, 1f);
+            }
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
+                float dx = (g.heights[j * n + r] - g.heights[j * n + l]) / ((r - l) * step), dz = (g.heights[u * n + i] - g.heights[d * n + i]) / ((u - d) * step);
+                g.normals[j * n + i] = new Vector3(-dx, 1f, -dz).normalized;
+            }
+        g.tris = Grid(n);
+        // The far copy: every fourth point.
+        int m = (n - 1) / 4 + 1;
+        g.farVerts = new Vector3[m * m];
+        g.farNormals = new Vector3[m * m];
+        g.farColors = new Color[m * m];
+        for (int j = 0; j < m; j++)
+            for (int i = 0; i < m; i++)
+            {
+                int from = j * 4 * n + i * 4;
+                g.farVerts[j * m + i] = g.verts[from];
+                g.farNormals[j * m + i] = g.normals[from];
+                g.farColors[j * m + i] = g.colors[from];
+            }
+        g.farTris = Grid(m);
+
+        // Palms: thick behind the beaches, thinner up the slopes, none where it's steep or the sea
+        // reaches. Where each stands, how tall it is and which way it faces are the seed's.
+        g.palms = new List<PalmAt>();
+        if (plan.palms > 0f)
+        {
+            const float cell = 6.5f;
+            float reach = plan.half - 60f;
+            int index = 0;
+            for (float z = -reach; z < reach && g.palms.Count < 240; z += cell)
+                for (float x = -reach; x < reach && g.palms.Count < 240; x += cell, index++)
+                {
+                    var xz = plan.centre + new Vector2(x + (Unit(plan.seed, 1000 + index) - 0.5f) * cell, z + (Unit(plan.seed, 50000 + index) - 0.5f) * cell);
+                    float h = plan.Shape(xz, out _, out float rock, out float ashore);
+                    if (h < 1.25f || ashore < 4f || rock > 0.3f) continue;
+                    float dx = plan.Height(xz + new Vector2(1.5f, 0f)) - plan.Height(xz - new Vector2(1.5f, 0f));
+                    float dz = plan.Height(xz + new Vector2(0f, 1.5f)) - plan.Height(xz - new Vector2(0f, 1.5f));
+                    if (Mathf.Sqrt(dx * dx + dz * dz) / 3f > 0.55f) continue; // gentle ground only
+                    // Most stand just behind the beach; fewer the higher the ground. In groves, not evenly.
+                    float grove = IslandPlan.Noise(xz * 0.045f + new Vector2(201f, 88f)) + 0.5f;
+                    float chance = Mathf.Lerp(0.8f, 0.14f, Mathf.Clamp01((h - 2f) / 9f)) * Mathf.Lerp(0.25f, 1.3f, grove) * plan.palms;
+                    if (Unit(plan.seed, 90000 + index) > chance) continue;
+                    g.palms.Add(new PalmAt
+                    {
+                        at = new Vector3(xz.x - plan.centre.x, h - 0.15f, xz.y - plan.centre.y),
+                        turn = Unit(plan.seed, 130000 + index) * 360f, size = Mathf.Lerp(0.85f, 1.2f, Unit(plan.seed, 170000 + index)),
+                        shape = Mathf.Min((int)(Unit(plan.seed, 210000 + index) * 5f), 4),
+                    });
+                }
+        }
+        return g;
+    }
+
+    static int[] Grid(int n)
+    {
+        var tris = new int[(n - 1) * (n - 1) * 6];
+        int t = 0;
+        for (int j = 0; j + 1 < n; j++)
+            for (int i = 0; i + 1 < n; i++)
+            {
+                int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+                tris[t++] = a; tris[t++] = c; tris[t++] = b;
+                tris[t++] = b; tris[t++] = c; tris[t++] = d;
+            }
+        return tris;
+    }
+
+    // The island into the scene: its ground near and far, its palms, its depth map; its collider when baked.
+    void Raise(Built b, bool atOnce)
+    {
+        var g = b.making.Result;
+        var plan = b.plan;
+        b.root = new GameObject($"Island ({plan.kind})") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+        b.root.transform.SetParent(transform, false);
+        b.root.transform.position = new Vector3(plan.centre.x, 0f, plan.centre.y);
+
+        b.mesh = MakeMesh("Island", g.verts, g.normals, g.colors, g.tris);
+        b.far = MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris);
+        var ground = Part(b.root.transform, "Ground", b.mesh, material);
+        var farGround = Part(b.root.transform, "Ground, far", b.far, material);
+        var lod = b.root.AddComponent<LODGroup>();
+        lod.SetLODs(new[] { new LOD(1f, new Renderer[] { ground }), new LOD(0.5f, new Renderer[] { farGround }) });
+        lod.RecalculateBounds();
+        lod.SetLODs(new[] { new LOD(Share(lod.size, groundNear), new Renderer[] { ground }), new LOD(Share(lod.size, drawnTo), new Renderer[] { farGround }) });
+
+        // The depths, a texel a point of the grid.
+        b.map = new Texture2D(g.n, g.n, TextureFormat.RFloat, false, true)
+        {
+            name = "Sea bed", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
+        };
+        b.map.SetPixelData(g.heights, 0);
+        b.map.Apply(false, true);
+        float side = g.n * g.step;
+        b.mapRect = new Vector4(plan.centre.x - side * 0.5f, plan.centre.y - side * 0.5f, 1f / side, 1f);
+
+        if (palmTrunk != null && palmLeaf != null && g.palms.Count > 0)
+        {
+            if (palmShapes == null)
+            {
+                palmShapes = new Mesh[5];
+                palmFarShapes = new Mesh[5];
+                for (int i = 0; i < 5; i++)
+                {
+                    float height = Mathf.Lerp(5.5f, 9.5f, i / 4f);
+                    palmShapes[i] = PalmShape.Build(seed * 31 + i, height, true);
+                    palmFarShapes[i] = PalmShape.Build(seed * 31 + i, height, false);
+                }
+            }
+            var materials = new[] { palmTrunk, palmLeaf };
+            foreach (var p in g.palms)
+            {
+                var palm = new GameObject("Palm") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+                palm.transform.SetParent(b.root.transform, false);
+                palm.transform.localPosition = p.at;
+                palm.transform.localRotation = Quaternion.Euler(0f, p.turn, 0f);
+                palm.transform.localScale = Vector3.one * p.size;
+                var full = Part(palm.transform, "Near", palmShapes[p.shape], null);
+                var simple = Part(palm.transform, "Far", palmFarShapes[p.shape], null);
+                full.sharedMaterials = materials;
+                simple.sharedMaterials = materials;
+                var group = palm.AddComponent<LODGroup>();
+                group.SetLODs(new[] { new LOD(1f, new Renderer[] { full }), new LOD(0.5f, new Renderer[] { simple }) });
+                group.RecalculateBounds();
+                group.SetLODs(new[] { new LOD(Share(group.size * p.size, palmNear), new Renderer[] { full }), new LOD(Share(group.size * p.size, drawnTo * 0.6f), new Renderer[] { simple }) });
+            }
+        }
+
+        // The collider: baked on another thread, so a quarter of a million triangles don't stop the game.
+        if (atOnce)
+        {
+            b.collider = ground.gameObject.AddComponent<MeshCollider>();
+            b.collider.sharedMesh = b.mesh;
+        }
+        else
+        {
+            var id = b.mesh.GetEntityId();
+            b.baking = Task.Run(() => Physics.BakeMesh(id, false));
+        }
+    }
+
+    // How tall a thing of a size stands on the screen (as a share of it) at a distance: a LOD's threshold.
+    static float Share(float size, float distance) => Mathf.Clamp(size / (distance * 1.1547f), 0.0005f, 0.99f);
+
+    static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris)
+    {
+        var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        mesh.vertices = verts;
+        mesh.normals = normals;
+        mesh.colors = colors;
+        mesh.triangles = tris;
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    static MeshRenderer Part(Transform parent, string name, Mesh mesh, Material material)
+    {
+        var go = new GameObject(name) { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+        go.transform.SetParent(parent, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var draw = go.AddComponent<MeshRenderer>();
+        draw.sharedMaterial = material;
+        return draw;
+    }
+
+    static void Drop(Built b)
+    {
+        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.map })
+            if (o != null)
+            {
+                if (Application.isPlaying) Destroy(o);
+                else DestroyImmediate(o);
+            }
+        b.root = null;
+    }
+
+    // A fixed number in [0, 1) from a seed and an index (no randomness, D2).
+    static float Unit(int seed, int i)
+    {
+        unchecked
+        {
+            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u;
+            h ^= h >> 15;
+            h *= 0x2C1B3C6Du;
+            h ^= h >> 12;
+            h *= 0x297A2D39u;
+            h ^= h >> 15;
+            return (h & 0xFFFFFF) / 16777216f;
+        }
+    }
+}

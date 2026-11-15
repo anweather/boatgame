@@ -65,6 +65,7 @@ Shader "Boat/Land"
                 float3 normalWS : TEXCOORD1;
                 half4 color : COLOR;
                 half fogFactor : TEXCOORD2;
+                float2 local : TEXCOORD3; // the place on the island (from its middle): the ground's patterns are read here, so they keep their precision far out at sea
             };
 
             Varyings Vert(Attributes input)
@@ -74,6 +75,7 @@ Shader "Boat/Land"
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.color = input.color;
+                o.local = input.positionOS.xz;
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -82,8 +84,9 @@ Shader "Boat/Land"
             {
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
-                float rough = Noise(p.xz * 0.35) * 0.6 + Noise(p.xz * 1.7) * 0.4;
-                float patchy = Noise(p.xz * 0.06);
+                float2 q = input.local;
+                float rough = Noise(q * 0.35) * 0.6 + Noise(q * 1.7) * 0.4;
+                float patchy = Noise(q * 0.06);
 
                 // Sand, darker where the sea wets it; a line of weed and shell where the waves leave off.
                 half3 color = _Sand.rgb * (0.86 + 0.24 * rough);
@@ -91,13 +94,18 @@ Shader "Boat/Land"
                 color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
                 // Grass and scrub above the beach, where the ground is gentle enough to hold soil.
                 float green = smoothstep(1.7, 3.6, p.y + (patchy - 0.5) * 2.2 + (rough - 0.5) * 0.8) * smoothstep(0.45, 0.62, n.y);
-                color = lerp(color, _Grass.rgb * (0.7 + 0.6 * rough) * lerp(half3(1.25, 1.1, 0.7), half3(0.8, 1.0, 0.9), patchy), green);
+                // Grass in more than one green: lush low down and in patches, dry and yellow on the heights; dark
+                // scrub in clumps.
+                float dry = saturate((p.y - 6.0) / 22.0 + (Noise(q * 0.021) - 0.5) * 0.9);
+                half3 turf = _Grass.rgb * (0.7 + 0.6 * rough) * lerp(half3(1.0, 1.05, 0.8), half3(1.75, 1.35, 0.7), dry);
+                turf = lerp(turf, _Grass.rgb * half3(0.45, 0.6, 0.5), smoothstep(0.55, 0.7, Noise(q * 0.16)) * 0.8);
+                color = lerp(color, turf, green);
                 // Rock where it is steep, and where the mesh says so (the rocks in the water).
                 float bare = max(input.color.g, (1.0 - smoothstep(0.42, 0.58, n.y + (rough - 0.5) * 0.12)) * smoothstep(0.3, 1.2, p.y));
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
                 // Coral: brown and blotched, under the water.
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
-                color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(p.xz * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(p.xz * 0.23)), coral);
+                color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation) + SampleSH(n);

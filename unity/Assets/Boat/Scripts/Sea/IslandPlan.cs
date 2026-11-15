@@ -1,0 +1,357 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>The kinds of island (D13; GLOSSARY).</summary>
+public enum IslandKind
+{
+    /// <summary>Hills along a ridge, beaches, usually a reef round a lagoon.</summary>
+    High,
+    /// <summary>A ring of reef round a deep lagoon, with low sandy islets on parts of it and no land in the middle.</summary>
+    Atoll,
+    /// <summary>A low bank of sand on a wide shallow reef flat.</summary>
+    Cay,
+    /// <summary>A steep rock standing out of deep water: no beach, no reef.</summary>
+    Islet,
+}
+
+// One island, as numbers (D13): what kind it is, where, how big, and everything else that shapes its
+// ground. The world's seed fixes which islands there are and each one's numbers (D2): the same sea
+// every time, to be learned. The plan answers "how high is the ground here" as pure arithmetic, so an
+// island can be built on another thread and tested without a scene.
+//
+// The map: the sea is cut into squares 6 km on a side; about three in five hold one island, somewhere
+// in the square's middle, so no two are nearer than 4 km. The haze hides anything past about 2 km, so
+// an island is never seen from another: it has to be found.
+public sealed class IslandPlan
+{
+    /// <summary>The map's squares (m), and how far from a square's middle its island may be.</summary>
+    public const float Square = 6000f, Wander = 1000f;
+
+    public IslandKind kind;
+    public int seed;
+    /// <summary>The island's middle (world x, z), and how far each way its ground reaches before the sea is simply deep.</summary>
+    public Vector2 centre;
+    public float half;
+    /// <summary>The shore: its usual radius (0: no land in the middle), how much longer than wide the island is,
+    /// which way its length lies (radians), and how ragged the shore is.</summary>
+    public float radius, stretch = 1f, turn, rough = 0.3f;
+    /// <summary>The hills: how many, the highest (m), and the way the ridge they stand along runs (radians).</summary>
+    public int hills;
+    public float peak, ridge;
+    /// <summary>The reef: its usual radius (0: none), width, and how far under the surface its top is (m).</summary>
+    public float reefAt, reefWidth = 16f, reefTop = 0.45f;
+    /// <summary>Depths (m): the lagoon inside the reef (or the shelf round a reefless shore), and the deep sea.</summary>
+    public float lagoon = 3.2f, deep = 28f;
+    /// <summary>The way in: the gap's bearing (degrees, 0 toward -z), width and depth; and how many shallow breaks besides.</summary>
+    public float gapBearing, gapWidth = 22f, gapDepth = 2.2f;
+    public int breaks = 2;
+    /// <summary>The beach's width, at its narrowest and broadest (m).</summary>
+    public float beachMin = 5f, beachMax = 22f;
+    /// <summary>How thick the palms stand (1: the home island's groves), and how many rocks lie off the shore.</summary>
+    public float palms = 1f;
+    public int rocks = 14;
+
+    Vector2 noiseAt;
+
+    /// <summary>The island every crew starts beside: a high island 300 m ahead of the start, its gap toward it.</summary>
+    public static IslandPlan Home(int worldSeed)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High, seed = worldSeed, centre = new Vector2(0f, 300f),
+            radius = 96f, rough = 0.3f, hills = 3, peak = 24f, ridge = Unit(worldSeed, 0, 0, 40) * Mathf.PI,
+            reefAt = 180f, gapBearing = 20f,
+        };
+        p.Finish();
+        return p;
+    }
+
+    /// <summary>The island of a square of the map, or null if it holds none.</summary>
+    public static IslandPlan For(int worldSeed, int i, int j)
+    {
+        if (i == 0 && j == 0) return Home(worldSeed);
+        if (Unit(worldSeed, i, j, 0) > 0.62f) return null;
+        float U(int k) => Unit(worldSeed, i, j, k);
+        var p = new IslandPlan
+        {
+            seed = (int)(U(1) * 1e9f),
+            centre = new Vector2((i + 0.5f) * Square + (U(2) - 0.5f) * 2f * Wander - Square * 0.5f, (j + 0.5f) * Square + (U(3) - 0.5f) * 2f * Wander - Square * 0.5f),
+            turn = U(4) * Mathf.PI, ridge = U(5) * Mathf.PI, gapBearing = U(6) * 360f,
+        };
+        float kind = U(7), size = U(8);
+        if (kind < 0.4f)
+        {
+            // A high island: the bigger, the more hills and the higher. Most have a reef, near or far.
+            p.kind = IslandKind.High;
+            p.radius = Mathf.Lerp(70f, 190f, size * size);
+            p.stretch = Mathf.Lerp(1f, 1.7f, U(9));
+            p.rough = Mathf.Lerp(0.2f, 0.4f, U(10));
+            p.hills = 2 + Mathf.FloorToInt(size * 3.99f);
+            p.peak = Mathf.Min(p.radius * Mathf.Lerp(0.2f, 0.42f, U(11)), 62f);
+            float reef = U(12);
+            p.reefAt = reef < 0.2f ? 0f : p.radius + (reef < 0.5f ? Mathf.Lerp(34f, 50f, U(13)) : Mathf.Lerp(70f, 120f, U(13)));
+            p.lagoon = p.reefAt > 0f ? Mathf.Lerp(2.2f, 5f, U(14)) : 3f;
+            p.breaks = 1 + Mathf.FloorToInt(U(15) * 2.99f);
+            p.palms = Mathf.Lerp(0.6f, 1.2f, U(16));
+            p.rocks = 8 + Mathf.FloorToInt(U(17) * 14f);
+        }
+        else if (kind < 0.62f)
+        {
+            // An atoll: no land but the low islets on its reef; a deep lagoon; one or two ways in.
+            p.kind = IslandKind.Atoll;
+            p.radius = 0f;
+            p.reefAt = Mathf.Lerp(150f, 270f, size);
+            p.stretch = Mathf.Lerp(1f, 1.5f, U(9));
+            p.reefWidth = Mathf.Lerp(22f, 36f, U(10));
+            p.lagoon = Mathf.Lerp(6f, 12f, U(11));
+            p.gapWidth = Mathf.Lerp(20f, 34f, U(12));
+            p.gapDepth = 3f;
+            p.breaks = Mathf.FloorToInt(U(13) * 2.99f);
+            p.palms = Mathf.Lerp(0.7f, 1.3f, U(14));
+            p.rocks = 6;
+        }
+        else if (kind < 0.84f)
+        {
+            // A sand cay: a low bank on a wide flat of reef. A few palms, or none.
+            p.kind = IslandKind.Cay;
+            p.radius = Mathf.Lerp(24f, 60f, size);
+            p.stretch = Mathf.Lerp(1.2f, 2.4f, U(9));
+            p.rough = 0.22f;
+            p.reefAt = p.radius + Mathf.Lerp(45f, 100f, U(10));
+            p.reefWidth = 20f;
+            p.lagoon = Mathf.Lerp(0.9f, 1.6f, U(11));
+            p.gapDepth = 1.6f;
+            p.gapWidth = 16f;
+            p.breaks = 1;
+            p.beachMin = 8f;
+            p.beachMax = 26f;
+            p.palms = U(12) < 0.3f ? 0f : Mathf.Lerp(0.25f, 0.7f, U(13));
+            p.rocks = 4;
+        }
+        else
+        {
+            // A rocky islet: steep out of deep water. No beach to land on, no reef to warn of it but its rocks.
+            p.kind = IslandKind.Islet;
+            p.radius = Mathf.Lerp(22f, 64f, size);
+            p.stretch = Mathf.Lerp(1f, 1.6f, U(9));
+            p.rough = Mathf.Lerp(0.35f, 0.5f, U(10));
+            p.hills = 1 + Mathf.FloorToInt(U(11) * 1.99f);
+            p.peak = p.radius * Mathf.Lerp(0.7f, 1.2f, U(12));
+            p.lagoon = 4f;
+            p.beachMin = 1f;
+            p.beachMax = 4f;
+            p.palms = 0.12f;
+            p.rocks = 10 + Mathf.FloorToInt(U(13) * 10f);
+        }
+        p.Finish();
+        return p;
+    }
+
+    /// <summary>The islands whose ground comes within a range of a place.</summary>
+    public static void Near(int worldSeed, Vector2 xz, float range, List<IslandPlan> into)
+    {
+        into.Clear();
+        float reach = range + Wander + 700f;
+        int i0 = Mathf.FloorToInt((xz.x - reach) / Square + 0.5f), i1 = Mathf.FloorToInt((xz.x + reach) / Square + 0.5f);
+        int j0 = Mathf.FloorToInt((xz.y - reach) / Square + 0.5f), j1 = Mathf.FloorToInt((xz.y + reach) / Square + 0.5f);
+        for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++)
+            {
+                var p = For(worldSeed, i, j);
+                if (p != null && (p.centre - xz).magnitude - p.half <= range) into.Add(p);
+            }
+    }
+
+    // How far the island's ground reaches, and where its noise is read (each island its own).
+    void Finish()
+    {
+        float outer = reefAt > 0f ? reefAt * 1.25f + 68f : radius * (1f + rough * 1.45f) + 75f;
+        half = Mathf.Ceil((outer * stretch + 46f + 10f + 16f) / 8f) * 8f;
+        noiseAt = new Vector2(Hash(seed, 900) * 4000f, Hash(seed, 901) * 4000f);
+    }
+
+    /// <summary>The ground's height (world y) at a point: below 0 is under the sea's level.</summary>
+    public float Height(Vector2 xz) => Shape(xz, out _, out _, out _);
+
+    /// <summary>The ground's height at a point, how much it is reef or coral there (0..1), how much rock, and
+    /// how far inside a shore the point is (m; negative out in the water).</summary>
+    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore)
+    {
+        // The island's own frame: turned, and squeezed along its length so a long island is round here.
+        var d = xz - centre;
+        float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
+        var local = new Vector2((d.x * ct + d.y * st) / stretch, -d.x * st + d.y * ct);
+        // Everything is laid out round the middle, then pushed about by noise: no circles.
+        var np = xz + noiseAt;
+        float size = Mathf.Max(radius, reefAt * 0.55f);
+        float push = Mathf.Clamp(size * 0.48f, 10f, 46f);
+        var bent = local + new Vector2(Noise(np * 0.011f + new Vector2(11f, 3f)), Noise(np * 0.011f + new Vector2(47f, 29f))) * push
+            + new Vector2(Noise(np * 0.04f + new Vector2(5f, 61f)), Noise(np * 0.04f + new Vector2(91f, 17f))) * (push * 0.22f);
+        float r = bent.magnitude;
+        var way = r > 1e-3f ? bent / r : Vector2.up;
+        float bearing = Mathf.Atan2(bent.x, -bent.y) * Mathf.Rad2Deg;
+        var roundAt = noiseAt * 0.01f;
+        // A number that varies smoothly round the island, -1 to 1 (it comes back to itself all the way round).
+        float Round(float turns, float offset) => Noise(way * turns + roundAt + new Vector2(offset, offset * 0.7f)) * 2f;
+        float n = Noise(np * 0.03f) * 0.6f + Noise(np * 0.11f) * 0.25f;
+
+        float shore = radius > 0f ? radius * (1f + rough * Round(1.3f, 3f) + rough * 0.45f * Round(3.1f, 17f)) : 0f;
+        ashore = radius > 0f ? shore - r : -1000f;
+        coral = 0f;
+        rock = 0f;
+        float h, floor, open = 1f;
+        float floorIn = -lagoon * (0.75f + 0.9f * (Noise(np * 0.02f + new Vector2(7f, 7f)) + 0.5f)) - n * 0.6f;
+        float reefR = 0f, reefAcross = 0f;
+
+        if (reefAt > 0f)
+        {
+            // The lagoon's floor, the reef, and the drop to the deep outside.
+            reefR = Mathf.Max(reefAt * (1f + 0.17f * Round(1.1f, 29f) + 0.08f * Round(2.7f, 53f)), shore + 28f);
+            reefAcross = reefWidth * (0.55f + 0.95f * (Round(2.3f, 71f) * 0.5f + 0.5f));
+            float reefShape = Mathf.Exp(-Mathf.Pow((r - reefR) / (reefAcross * 0.5f), 2f));
+            // The gap (deep: the way in for a boat that draws water) and the shallow breaks the seed places.
+            float openDepth = gapDepth;
+            for (int i = 0; i <= breaks; i++)
+            {
+                float at = i == 0 ? gapBearing : gapBearing + 60f + Hash(seed, 200 + i) * 240f;
+                float width = i == 0 ? gapWidth : Mathf.Lerp(11f, 17f, Hash(seed, 210 + i));
+                float o = Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(bearing, at)) * Mathf.Deg2Rad * reefR / width * 2f - 0.6f);
+                if (o < open)
+                {
+                    open = o;
+                    openDepth = i == 0 ? gapDepth : Mathf.Min(1.15f, gapDepth);
+                }
+            }
+            float reefDepth = Mathf.Lerp(openDepth, Mathf.Max(0.15f, reefTop + n * 0.35f + Noise(np * 0.21f) * 0.45f), open);
+            float fall = 38f + 30f * (Round(1.9f, 97f) * 0.5f + 0.5f);
+            float outside = Mathf.Lerp(floorIn, -deep, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((r - reefR) / fall)));
+            floor = r < reefR ? floorIn : outside;
+            h = Mathf.Max(floor, Mathf.Lerp(floor, -reefDepth, reefShape));
+            coral = reefShape * open;
+
+            // Coral heads in the lagoon: lumps that come up to just under the surface.
+            if (ashore < -16f && r < reefR - reefAcross)
+            {
+                float head = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Noise(np * 0.075f + new Vector2(123f, 45f)) - 0.27f) / 0.1f));
+                head *= Mathf.Clamp01((-ashore - 16f) / 10f) * Mathf.Clamp01((reefR - reefAcross - r) / 10f);
+                h = Mathf.Lerp(h, Mathf.Max(h, -0.9f + n * 0.5f), head);
+                coral = Mathf.Max(coral, head);
+            }
+
+            // An atoll's islets: low sand on the lagoon side of the reef's crest, along parts of the ring.
+            if (kind == IslandKind.Atoll)
+            {
+                float along = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Round(2.1f, 211f) + 0.12f) / 0.3f)) * open;
+                float crest = Mathf.Exp(-Mathf.Pow((r - reefR + reefAcross * 0.3f) / (reefAcross * 0.42f), 2f));
+                float islet = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(along * crest * 1.7f - 0.25f));
+                float land = Mathf.Lerp(h, 1.5f + n * 0.7f + Noise(np * 0.05f) * 0.8f, islet);
+                if (land > h)
+                {
+                    h = land;
+                    coral *= 1f - islet;
+                }
+                ashore = (h - 0.85f) * 10f;
+            }
+        }
+        else
+        {
+            // No reef: a narrow shelf, then deep water close in.
+            float fall = 26f + 20f * (Round(1.9f, 97f) * 0.5f + 0.5f);
+            floor = Mathf.Lerp(floorIn, -deep, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((r - shore - 6f) / fall)));
+            h = floor;
+        }
+
+        // The land: a beach (broad on some shores, narrow on others), then ground that climbs to the
+        // hills, which stand along a ridge with rough ground between them.
+        if (radius > 0f && ashore > -12f)
+        {
+            float beach = Mathf.Lerp(beachMin, beachMax, Round(1.7f, 83f) * 0.5f + 0.5f);
+            float high = 0f;
+            var along = new Vector2(Mathf.Cos(ridge), Mathf.Sin(ridge));
+            var across = new Vector2(-along.y, along.x);
+            for (int i = 0; i < hills; i++)
+            {
+                float place = hills > 1 ? Mathf.Lerp(-0.55f, 0.55f, (i + Hash(seed, 300 + i) * 0.6f + 0.2f) / hills) : (Hash(seed, 300) - 0.5f) * 0.3f;
+                var top = centre + (along * place + across * ((Hash(seed, 310 + i) - 0.5f) * 0.35f)) * radius;
+                // The middle hills are the highest; each has its own breadth.
+                float share = Mathf.Lerp(0.5f, 1f, Hash(seed, 320 + i)) * (1f - 0.5f * Mathf.Abs(place));
+                float wide = radius * Mathf.Lerp(0.28f, 0.44f, Hash(seed, 330 + i)) * (hills == 1 ? 1.5f : 1f);
+                float k = (xz - top).magnitude / wide;
+                high = Mathf.Max(high, peak * share * Mathf.Exp(-k * k)) + 0.35f * Mathf.Min(high, peak * share * Mathf.Exp(-k * k));
+            }
+            // Spurs and gullies: the hills' sides are furrowed, more the higher they are.
+            float furrow = Mathf.Abs(Noise(np * 0.028f + new Vector2(31f, 77f))) * 2f;
+            high = Mathf.Max(0f, high * (1f - 0.45f * furrow) + (Noise(np * 0.06f + new Vector2(5f, 9f)) * 6f + Noise(np * 0.15f) * 2f) * Mathf.Clamp01(high / 8f + 0.25f));
+            // An islet is a crag: its sides stand in steps and buttresses.
+            if (kind == IslandKind.Islet) high += peak * 0.55f * Mathf.Abs(Noise(np * 0.075f + new Vector2(13f, 57f))) * Mathf.Clamp01(high / (peak * 0.3f));
+            if (hills == 0) high = 1.1f * Mathf.Clamp01(ashore / 16f) + Noise(np * 0.09f) * 0.5f; // a cay: a low dune
+            float up = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((ashore - beach * 0.5f) / (beach * 0.5f + radius * 0.3f)));
+            float land = Mathf.SmoothStep(floorIn, 1.15f + n * 0.5f, Mathf.Clamp01((ashore + 12f) / (12f + beach))) + high * up;
+            // Behind the beach the ground rises a little at once (soil, grass), before the hills begin.
+            if (hills > 0) land += 2.4f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((ashore - beach) / 26f));
+            if (kind == IslandKind.Islet) rock = Mathf.Max(rock, Mathf.Clamp01((land + 1.5f) / 2.5f)); // rock to the water and under it
+            h = Mathf.Max(h, land);
+        }
+
+        // Rocks: just under the surface, off the shore and off the reef. Where they are is the seed's.
+        float nearest = radius > 0f ? radius * (1f + rough) + 22f : reefAt - 60f;
+        float furthest = reefAt > 0f ? reefAt + 30f : radius * (1f + rough) + 80f;
+        for (int i = 0; i < rocks; i++)
+        {
+            float a = Hash(seed, i) * 360f, rr = Mathf.Lerp(nearest, furthest, Hash(seed, i + 40));
+            if (reefAt > 0f && Mathf.Abs(Mathf.DeltaAngle(a, gapBearing)) < 14f) continue; // the gap stays clear
+            var from = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), -Mathf.Cos(a * Mathf.Deg2Rad)) * rr;
+            // In the island's frame, so the rocks lie round a long island's length too.
+            var at = centre + new Vector2(from.x * stretch * ct - from.y * st, from.x * stretch * st + from.y * ct);
+            float across = Mathf.Lerp(3f, 7f, Hash(seed, i + 80));
+            float k = (xz - at).magnitude / across;
+            if (k < 1.6f)
+            {
+                float t = Mathf.SmoothStep(0f, 1f, k / 1.6f);
+                float top = kind == IslandKind.Islet && Hash(seed, i + 160) < 0.5f ? 1.5f + Hash(seed, i + 120) * 3f : -0.25f - Hash(seed, i + 120) * 0.4f;
+                h = Mathf.Max(h, Mathf.Lerp(top, floor, t));
+                rock = Mathf.Max(rock, 1f - t);
+            }
+        }
+        return h;
+    }
+
+    static float Hash(int seed, int i)
+    {
+        unchecked
+        {
+            uint h = (uint)seed * 0x27D4EB2Fu ^ (uint)(i + 1) * 0x165667B1u;
+            h ^= h >> 15;
+            h *= 0x85EBCA77u;
+            h ^= h >> 13;
+            return (h & 0xFFFFFF) / 16777216f;
+        }
+    }
+
+    // A fixed number in [0, 1) from the world's seed, a square of the map and an index.
+    static float Unit(int seed, int i, int j, int k)
+    {
+        unchecked
+        {
+            uint h = (uint)seed * 0x9E3779B1u ^ (uint)i * 0x85EBCA77u ^ (uint)j * 0xC2B2AE3Du ^ (uint)(k + 1) * 0x27D4EB2Fu;
+            h ^= h >> 15;
+            h *= 0x2C1B3C6Du;
+            h ^= h >> 12;
+            h *= 0x297A2D39u;
+            h ^= h >> 15;
+            return (h & 0xFFFFFF) / 16777216f;
+        }
+    }
+
+    /// <summary>Smooth value noise in about [-0.5, 0.5], fixed by position.</summary>
+    public static float Noise(Vector2 p)
+    {
+        int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.y);
+        float fx = p.x - x, fy = p.y - y;
+        fx = fx * fx * (3f - 2f * fx);
+        fy = fy * fy * (3f - 2f * fy);
+        return Mathf.Lerp(Mathf.Lerp(Corner(x, y), Corner(x + 1, y), fx), Mathf.Lerp(Corner(x, y + 1), Corner(x + 1, y + 1), fx), fy) - 0.5f;
+    }
+
+    static float Corner(int cx, int cy) => Hash(cx * 73856093 ^ cy * 19349663, 7);
+}

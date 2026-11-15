@@ -1,0 +1,66 @@
+# D13. Islands come from the seed, far apart (2026-11-14)
+
+**Status:** Proposed (the generator is built; see "As built")
+
+- **Decision:** the world's seed fixes which islands there are, where, and
+  the shape of each (D2): the same sea every time, to be learned and
+  charted. There are a lot of them, and they are **far apart**: no island
+  is ever seen from another, so each has to be found (by its signs, a song's
+  verses, a chart), not spotted.
+  - **The map:** the sea is cut into squares 6 km on a side. About three in
+    five hold one island, within a kilometre of the square's middle, so no
+    two islands' middles are nearer than 4 km and there is always at least
+    2.5 km of open sea between their grounds (tested). The haze hides
+    anything past about 2 km.
+  - **Kinds** (each reads differently from the sea, and asks something
+    different of a crew):
+
+    | Kind | What it is | From the sea | For a crew |
+    |---|---|---|---|
+    | High island | Hills along a ridge, beaches, usually a reef round a lagoon | A green hill over palms | Water, wood, a harbour inside the reef: find the gap |
+    | Atoll | A ring of reef round a deep lagoon, low sandy islets on parts of it | A line of palms and breakers, nothing behind | Shelter in the lagoon; one or two ways in |
+    | Cay | A low bank of sand on a wide shallow flat | A few palms on the horizon, pale water far out | Shoal water a long way off: a canoe's landing |
+    | Islet | A steep rock out of deep water | A crag, white water at its foot | No landing; rocks off it; a seamark |
+
+  - **Nothing is a circle:** every shore, reef and hill is bent by the
+    island's own noise, and an island may be long, lying any way.
+- **Why:** the user wants "a lot of islands, but very far apart so you can't
+  just see them in the distance", and the first test island's reef was a
+  perfect circle that showed through the water. An exploring game needs the
+  sea between islands to be a real crossing (D8: the song leads to the
+  island; docs/IDEAS.md, "Read the sea").
+- **Built as the view comes near, never stopping the game:** an island's
+  ground, palms and collider are worked out on other threads and handed to
+  the scene when ready; it is dropped when the view has gone. Far off it is
+  drawn coarsely (the user: "LoD could help here too").
+- **As built (`IslandPlan`, `Islands`, `Land.shader`, `Look/PalmShape`):** the
+  numbers are first guesses, judged on screenshots of one island of each
+  kind.
+  - **The plan (`IslandPlan`)** is one island as numbers, and answers "how
+    high is the ground here" as plain arithmetic (so it runs on any thread
+    and in tests). Kinds by share: high 40%, atoll 22%, cay 22%, islet 16%.
+    A high island is 70 to 190 m in radius with 2 to 5 hills up to about
+    60 m; an atoll's reef 150 to 270 m; a cay 24 to 60 m; an islet 22 to
+    64 m and about as high. The start's square always holds the **home
+    island**: a high island 300 m ahead of the start, its gap toward it.
+  - **The ground:** a grid of heights at 2 to 4 m, coloured by height and
+    slope (sand, wet sand, grass in more than one green, scrub, rock, coral)
+    by its own shader, with a copy at a quarter of the fineness for far off.
+    The reef has a deep gap and up to three shallow breaks; the lagoon has
+    coral heads; rocks lie off the shore.
+  - **Palms:** up to 240, in groves behind the beaches and thinning up the
+    slopes; each drawn in full within 140 m and simply beyond.
+  - **Coming and going (`Islands`):** built when its ground is within 3.2 km
+    of the view, dropped past 4.6 km. Building took about 2.5 s in the
+    Editor, on other threads. The nearest island's depths go to the sea's
+    shader (pale water, white water on the reef).
+- **Not yet:** how a crew finds an island they can't see (birds, a cloud
+  standing over land, floating weed, the song: docs/IDEAS.md); bushes, rocks
+  and paths on land; surf on the beaches; palms that sway and can be walked
+  into; a village; islands in groups; the cost on the GPU and in a build.
+  The squares make islands evenly scattered: real seas have chains and
+  empty quarters.
+- **Reopen if:** 6 km is too far to cross on the boats there are (a raft
+  makes under 2 knots: over an hour and a half), or too near to feel like a
+  voyage; finding an island turns out to be luck, not reading; two islands
+  near each other would make a better sea than one in each square.
