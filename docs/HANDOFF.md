@@ -312,6 +312,9 @@ Then the sky's list:
 
 ## Loose ends
 
+- A `tools/shots.sh` started at 11:19 on 2026-11-14 (process 205192) is still polling the Editor
+  every 5 seconds and will never finish (seen still running on 2026-11-15). It takes no shots and
+  does no harm; the user can end it with `kill 205192`.
 - The sea is one sea to the horizon, from the wind where the view is: rougher water under a far
   storm, and one sea for two crews far apart, need the sea's state as a field (D12, "Not yet").
 - The raft floats high (820 kg on 3.7 m3 of logs: about 11 cm under of 40, like balsa). As heavy
