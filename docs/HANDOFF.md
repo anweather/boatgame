@@ -272,6 +272,14 @@ wind lines' sea heights asked for all at once. The benchmark at 1440p on the RTX
 from 119-220 fps to 264-486 (`reports/bench-2026-11-15-1440p-optimised.csv`). **Not judged in
 motion:** the quarter-traced clouds while the view turns fast or time is hurried on. What costs
 most now: `Birds.Update` (0.4 ms), then the hulls' forces (0.2 to 0.3 ms).
+**Off the boat (the user, 2026-11-15: "get off the boat, go ashore, climb back aboard, swim";
+"I want first person for this game", not third; swimming should "feel normal", though the ocean
+could be overwhelming):** built in `Sailor`. Options were given for swimming (surface swim, the
+same steadied, full diving, none) and the first two built as one: the head stays above the water
+and follows the surface a moment behind (`swimCalm`), never under it; no diving. Space at a
+boat's edge steps over the side; taking hold of a boat looked at, within reach, climbs aboard
+there; wading slows you; land is walked standing. Checked by putting the sailor in each place
+from a script, **not by hand with the keys**. Not built: an anchor, tiredness, diving, a body.
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and
 not judged; the far storm's pale band is faint; the landing spray was only judged in one still.

@@ -62,6 +62,8 @@ public class HelmHud : MonoBehaviour
         {
             var hands = helm.sailor;
             string Held(int i) => hands.Holding[i] != null ? $"<b>{hands.Holding[i].Label}</b> ({hands.Holding[i].Use})" : "empty";
+            if (!hands.Aboard) text += hands.Swimming ? "\n<b>Swimming</b>" : "\n<b>Ashore</b>";
+            if (hands.CouldBoard != null) text += $": take hold to climb aboard the {hands.CouldBoard.design.name}";
             text += $"\nLeft hand: {Held(0)}   Right hand: {Held(1)}";
             if (hands.LookingAt != null) text += $"\nLooking at: <b>{hands.LookingAt.Label}</b> ({hands.LookingAt.Use})";
         }
@@ -69,7 +71,7 @@ public class HelmHud : MonoBehaviour
         if (SeaClock.Speed != 1f) text += $"\n<color=#ffcc55><b>Time x{SeaClock.Speed:0}</b> (the day, the weather and the clouds; the waves keep their own speed)</color>";
         if (showKeys)
             text += "\n<color=#aaaaaa>" + (helm.aboard
-                ? "WASD walk · mouse look · left / right mouse button: take hold with that hand · what you hold decides what WASD does · Esc frees the mouse"
+                ? "WASD walk · mouse look · left / right mouse button: take hold with that hand · what you hold decides what WASD does · Space at the edge: over the side · take hold of a boat to climb aboard · Esc frees the mouse"
                 : "W/S row or motor · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail · RMB look · wheel zoom")
                 + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
@@ -83,7 +85,7 @@ public class HelmHud : MonoBehaviour
     void Dot(Sailor s)
     {
         float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
-        bool can = s.LookingAt != null;
+        bool can = s.LookingAt != null || s.CouldBoard != null;
         GUI.color = can ? new Color(1f, 0.9f, 0.5f) : new Color(1f, 1f, 1f, 0.45f);
         float half = can ? 4f : 2f;
         GUI.DrawTexture(new Rect(cx - half, cy - half, half * 2f, half * 2f), Texture2D.whiteTexture);

@@ -11,8 +11,14 @@ using UnityEngine.InputSystem;
 // a person's do), so the deck rolls under you and the sea doesn't. What the sailor does to the boat
 // (Steer, oars, Bailing) is read by Boat each physics step: online, these are what a player sends.
 //
-// Keys: WASD walk (or work what you hold), mouse look, left / right mouse button left / right hand.
-// Gamepad: left stick, right stick, left / right trigger.
+// Off the boat (boat is null) the sailor is on its own feet in the world, always in first person: it
+// walks the ground, wades where the water is shallow, and swims where it is deep, its head above the
+// water and riding the waves (steadied: the eye follows the surface a moment behind, never under it).
+// No diving. Jump at a boat's edge steps over the side; taking hold of a boat you look at, within
+// reach, climbs you aboard where you took hold (D7: move, look, jump and two hands; no new button).
+//
+// Keys: WASD walk (or work what you hold), mouse look, left / right mouse button left / right hand,
+// Space jump (over the side). Gamepad: left stick, right stick, left / right trigger, the south button.
 public class Sailor : MonoBehaviour
 {
     public Boat boat;
@@ -50,6 +56,33 @@ public class Sailor : MonoBehaviour
     public float joltBy = 0.22f;
     [Tooltip("How much the view opens for each m/s over a walk (degrees).")]
     public float widenBy = 0.9f;
+
+    [Header("Off the boat")]
+    [Tooltip("Eyes above the feet standing on land (m).")]
+    public float standHeight = 1.6f;
+    [Tooltip("Walking on land, wading waist deep, and swimming (m/s).")]
+    public float landSpeed = 3.2f, wadeSpeed = 1.2f, swimSpeed = 1.2f;
+    [Tooltip("Deeper than this you swim (m).")]
+    public float swimDepth = 1.25f;
+    [Tooltip("Swimming, how far the eyes are above the water (m).")]
+    public float headAbove = 0.16f;
+    [Tooltip("How steady the swimmer's view is: 0 rides every wave as a cork does, 1 follows the sea's slow heave only.")]
+    [Range(0f, 1f)] public float swimCalm = 0.5f;
+    [Tooltip("How much the waves' own motion carries a swimmer along (0 none, 1 as the water goes).")]
+    [Range(0f, 1f)] public float carried = 0.6f;
+
+    /// <summary>On a boat (else on its own feet: ashore, wading or swimming).</summary>
+    public bool Aboard => boat != null;
+    /// <summary>Off the boat and out of its depth.</summary>
+    public bool Swimming { get; private set; }
+    /// <summary>Off the boat, the boat it could climb aboard now (looked at, within reach).</summary>
+    public Boat CouldBoard { get; private set; }
+
+    Vector3 at;          // off the boat: the feet, in the world
+    float floatAt;       // swimming: the water's height as the body follows it
+    float stroke;        // swimming and walking: how far through a stroke or a stride
+    readonly bool[] held = new bool[2];
+    static readonly RaycastHit[] hits = new RaycastHit[16];
 
     float dip, dipSpeed, joltedAt, restFov, struckSeen;
     Vector3 feet; // on the boat (local)
@@ -91,7 +124,52 @@ public class Sailor : MonoBehaviour
         feet = new Vector3(0f, Floor(d), -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f));
         yaw = 0f;
         pitch = 15f;
+        Swimming = false;
+        CouldBoard = null;
         if (arms != null) arms.Show(true);
+    }
+
+    /// <summary>Climb aboard a boat at a place on it (world), keeping the way you face.</summary>
+    public void Board(Boat b, Vector3 where)
+    {
+        float facing = transform.eulerAngles.y, look = pitch;
+        Board(b);
+        feet = Within(b.design, b.transform.InverseTransformPoint(where));
+        yaw = Mathf.DeltaAngle(Heading(b), facing);
+        pitch = look;
+    }
+
+    /// <summary>Over the side, a step out from where you stand the way given (in the boat's frame).</summary>
+    public void Leave(Vector3 way)
+    {
+        if (boat == null) return;
+        for (int i = 0; i < 2; i++) LetGo(i);
+        Clear();
+        float facing = Heading(boat) + yaw;
+        at = boat.transform.TransformPoint(feet + way.normalized * 0.9f);
+        boat.Crew.Remove(this);
+        boat = null;
+        transform.SetParent(null, true);
+        yaw = facing;
+        var sea = Sea.Instance;
+        floatAt = sea != null ? sea.HeightAt(at) : at.y;
+        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+    }
+
+    static float Heading(Boat b)
+    {
+        var fwd = Vector3.ProjectOnPlane(b.transform.forward, Vector3.up);
+        return fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
+    }
+
+    // A place on a boat's deck, kept inside its sides.
+    static Vector3 Within(BoatDesign d, Vector3 local)
+    {
+        local.z = Mathf.Clamp(local.z, -d.length * 0.42f, d.length * 0.42f);
+        float half = HullShape.HalfWidth(d, local.z) * (d.awash ? 0.9f : 0.6f);
+        local.x = Mathf.Clamp(local.x, -half, half);
+        local.y = Floor(d);
+        return local;
     }
 
     // Where you stand or kneel: on the floorboards of an open hull, on top of a raft.
@@ -100,13 +178,14 @@ public class Sailor : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("Sailor.Update");
-        if (boat == null || view == null) return;
+        if (view == null) return;
         var kb = Keyboard.current;
         var mouse = Mouse.current;
         var pad = Gamepad.current;
 
         Vector2 move = Vector2.zero, look = Vector2.zero;
         bool[] hand = new bool[2];
+        bool jump = kb != null && kb.spaceKey.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame;
         if (kb != null)
         {
             move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
@@ -130,6 +209,15 @@ public class Sailor : MonoBehaviour
         yaw += look.x;
         pitch = Mathf.Clamp(pitch - look.y, -80f, 85f);
 
+        bool took = hand[0] && !held[0] || hand[1] && !held[1]; // a hand closed this frame
+        held[0] = hand[0];
+        held[1] = hand[1];
+        if (boat == null)
+        {
+            Afoot(move, took);
+            return;
+        }
+
         FindLookingAt();
         for (int i = 0; i < 2; i++)
         {
@@ -140,6 +228,80 @@ public class Sailor : MonoBehaviour
         Work(move);
         transform.localPosition = feet;
         transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+
+        // Jump at the edge: over the side, the way you are going (or looking). Not with a tiller, an
+        // oar or a line in hand.
+        if (jump && !HasTiller && System.Array.TrueForAll(Holding, h => h == null || h.carried))
+        {
+            var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
+            var probe = feet + way.normalized * 0.7f;
+            if ((Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f) Leave(way);
+        }
+    }
+
+    // On its own feet: walking, wading, swimming; and climbing aboard a boat taken hold of.
+    void Afoot(Vector2 move, bool took)
+    {
+        LookingAt = null;
+        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        var sea = Sea.Instance;
+        float ground = Ground(at), water = -1000f;
+        Vector3 flow = Vector3.zero;
+        if (sea != null) (water, flow) = sea.Sample(at);
+        float depth = water - ground;
+        Swimming = depth > swimDepth;
+
+        float speed = Swimming ? swimSpeed : Mathf.Lerp(landSpeed, wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
+        var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (speed * dt);
+        // (Not up a wall: a step that would climb steeper than it is long is not taken.)
+        var next = at + step;
+        float nextGround = Ground(next);
+        if (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f)) at = next;
+        else nextGround = ground;
+        stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
+
+        if (Swimming)
+        {
+            // Carried a little by the waves' own motion, and floating: the body follows the surface a
+            // moment behind (the steadier, the longer), but the head is never let under.
+            at += new Vector3(flow.x, 0f, flow.z) * (carried * dt);
+            floatAt = Mathf.Lerp(floatAt, water, 1f - Mathf.Exp(-dt / Mathf.Lerp(0.1f, 1.1f, swimCalm)));
+            floatAt = Mathf.Max(floatAt, water - headAbove + 0.05f);
+            at.y = floatAt + headAbove - standHeight;
+        }
+        else
+        {
+            // On the ground: down to it under your weight, up onto it at once.
+            at.y = at.y > nextGround ? Mathf.MoveTowards(at.y, nextGround, 7f * dt) : nextGround;
+            floatAt = water;
+        }
+        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+
+        // A boat looked at, within reach: take hold with either hand and you climb aboard there.
+        CouldBoard = null;
+        var eye = view.transform;
+        int n = Physics.SphereCastNonAlloc(eye.position, 0.25f, eye.forward, hits, reach + 0.8f, ~0, QueryTriggerInteraction.Ignore);
+        float nearest = float.MaxValue;
+        Vector3 where = default;
+        for (int i = 0; i < n; i++)
+        {
+            var b = hits[i].collider.GetComponentInParent<Boat>();
+            if (b == null || hits[i].distance >= nearest) continue;
+            nearest = hits[i].distance;
+            CouldBoard = b;
+            where = hits[i].distance > 0f ? hits[i].point : b.transform.position;
+        }
+        if (CouldBoard != null && took) Board(CouldBoard, where);
+    }
+
+    // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
+    static float Ground(Vector3 p)
+    {
+        int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + 3f, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
+        float best = -1000f;
+        for (int i = 0; i < n; i++)
+            if (hits[i].rigidbody == null && hits[i].point.y > best) best = hits[i].point.y;
+        return best;
     }
 
     // What the held things do with the move keys; with nothing fixed in hand, walk.
@@ -289,7 +451,27 @@ public class Sailor : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("Sailor.LateUpdate");
-        if (boat == null || view == null) return;
+        if (view == null) return;
+        if (boat == null)
+        {
+            // On its own feet: the eyes over them, level; a little sway with each stride or stroke.
+            float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
+            var head = transform.position + Vector3.up * (standHeight + sway);
+            var facing = Quaternion.Euler(pitch, yaw, Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
+            view.transform.SetPositionAndRotation(head, facing);
+            if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-Time.deltaTime / 0.6f));
+            // The hands: low and ready ashore; swimming, out in front, drawing back in turn.
+            var hand = new Vector3[2];
+            for (int i = 0; i < 2; i++)
+            {
+                float pull = Swimming ? 0.5f + 0.5f * Mathf.Sin(stroke * 2.2f + i * Mathf.PI) : 0f;
+                hand[i] = head + facing * (Swimming
+                    ? new Vector3((i == 0 ? -0.22f : 0.22f) * (1f + 0.4f * pull), -0.32f - 0.06f * pull, 0.55f - 0.25f * pull)
+                    : new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f));
+            }
+            if (arms != null) arms.Pose(head, Quaternion.Euler(0f, yaw, 0f), hand[0], hand[1], facing);
+            return;
+        }
         // The eyes: above the feet, the horizon level.
         var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
         float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;

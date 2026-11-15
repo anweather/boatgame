@@ -44,10 +44,12 @@ In order. Each is small enough to build and judge in a day or two.
 1. **Play what there is, and write it down.** An hour in the build
    (`docs/playtests/`). Most of this backlog's order should bend to what
    that hour finds. The sound has never been heard by anyone.
-2. **Go ashore.** Step off the boat onto sand, walk the island, wade, swim,
-   climb back aboard. Beach the boat or drop a stone anchor so it is still
-   there when you come back. Today the sailor cannot leave the deck. This
-   unlocks everything below.
+2. **Go ashore.** Built, a first pass (2026-11-15, `Sailor`): Space at
+   the boat's edge steps over the side; you swim with your head above the
+   water, wade, walk the island, and climb back aboard by taking hold of a
+   boat you look at. Still to do: beach the boat or drop a stone anchor so
+   it is still there when you come back (a boat left with its sail up sails
+   away); getting tired in the water; diving.
 3. **Something to find and carry.** One thing lying on the far island
    (flax, say) that a hand picks up, carries and stows aboard as cargo with
    weight. One verse stone to find (D8).
