@@ -18,6 +18,13 @@ Shader "Boat/Land"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "CloudShadow.hlsl"
+
+        // The sea over the ground (Sea.cs, SmallWaves.cs): its level, whether the view is under it, and
+        // the small waves' squares (a: how they gather the light).
+        float _SeaLevel, _SeaUnder;
+        TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+        TEXTURE2D(_SeaSmall1);
 
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Rock, _Reef;
@@ -108,7 +115,17 @@ Shader "Boat/Land"
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation) + SampleSH(n);
+                // The sun, through the clouds over this ground; and under water (seen from under it, on a
+                // dive) gathered by the waves into bright moving lines on a shallow bed.
+                float sunHere = CloudShadow(p.xz);
+                float deep = _SeaLevel - p.y;
+                if (_SeaUnder > 0.5 && deep > 0.0)
+                {
+                    float squeeze = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, p.xz / 37.0).a + SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, p.xz / 7.3).a;
+                    float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
+                    sunHere *= gathered * gathered * 1.2;
+                }
+                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n);
                 return half4(MixFog(color * lit, input.fogFactor), 1.0);
             }
             ENDHLSL

@@ -104,5 +104,36 @@ Shader "Hidden/Boat/Cloud Pass"
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            // The clouds' shadows from above (Sky.cs): for each place round the view, how much of the sun
+            // gets through the clouds between it and the sun.
+            Name "Shadow"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Shadow
+
+            float4 _CloudShadowRect; // corner x, z; 1 / side
+
+            float4 Shadow(Varyings i) : SV_Target
+            {
+                float3 sun = normalize(_SunDirection);
+                if (sun.y < 0.06) return 1.0;
+                float3 p = float3(_CloudShadowRect.x + i.uv.x / _CloudShadowRect.z, 2.0, _CloudShadowRect.y + i.uv.y / _CloudShadowRect.z);
+                // Up the sun's ray through the cloud layer: close steps low down, where most cloud is.
+                float depth = 0.0, height = _CloudBase + 80.0, step = 260.0;
+                for (int j = 0; j < 7; j++)
+                {
+                    float l, s;
+                    depth += Density(p + sun * ((height - p.y) / sun.y), -1.0, l, s) * step / sun.y;
+                    height += step;
+                    step *= 1.55;
+                }
+                // (Never quite black: the light that comes round and through a cloud.)
+                return max(exp(-depth * _CloudDensity * 0.45), 0.2);
+            }
+            ENDHLSL
+        }
     }
 }

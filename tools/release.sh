@@ -32,6 +32,7 @@ The sailing test: a log raft and a motor canoe on an open sea with weather, isla
 **Aboard (the default)**
 - WASD walk, mouse look. Left and right mouse buttons take hold with the left and right hand; what you hold decides what WASD does (the tiller steers, an oar rows, the sheet trims, the halyard raises and lowers the sail).
 - Tab moves to the next boat. On the motor canoe, hold the tiller: A/D steer, W/S the motor.
+- Space at the boat's edge steps over the side. You swim with your head above the water; look down and swim to dive (a breath lasts half a minute). Take hold of a boat you look at to climb aboard.
 - Backspace puts the boat back at its start.
 
 **The test's own keys**

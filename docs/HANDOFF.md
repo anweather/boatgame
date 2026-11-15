@@ -284,7 +284,11 @@ kneeling aboard, striding ashore, a breaststroke and a frog kick when swimming);
 down past 25 degrees and swim forward; the body floats up when let be; a breath lasts 30 s and the
 view darkens as it runs out; `Sailor.Under`, `Breath`); under water the sea is drawn from below
 (a bright window overhead, a dim mirror round it), the water's colour takes the haze's place and
-the sky's, and sound is muffled. Checked by putting the sailor in each place
+the sky's, and sound is muffled; the bed shows the waves' gathered light.
+**Clouds cast shadows (the user asked, 2026-11-15):** each cloud's own, on the sea and the land
+(`Sky.CloudShadows`, `CloudShadow.hlsl`), and the scene's sun dims when a cloud comes over the
+view. On the sea they are a faint darker band, as they are at a glancing look; not judged from a
+boat with a cloud passing over. **Released as Alpha 0.0.2** (`tools/release.sh alpha`). Checked by putting the sailor in each place
 from a script, **not by hand with the keys**. Not built: an anchor, tiredness, diving, a body.
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and

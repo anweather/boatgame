@@ -67,6 +67,7 @@ Shader "Boat/Sea"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "SeaWaves.hlsl"
+            #include "CloudShadow.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
@@ -356,7 +357,9 @@ Shader "Boat/Sea"
 
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * shade;
+                // (And each cloud's own shadow, where the weather's broad shade doesn't already speak for a storm.)
+                float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0));
+                half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * shade * cloud;
 
                 // The water's own colour: the light that goes down into it and is scattered back up. Water
                 // absorbs red first, then green, then blue, and scatters blue the most, so deep clear water
@@ -370,7 +373,8 @@ Shader "Boat/Sea"
                 half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk + half3(0.0, 0.01, 0.04) * murk;
                 half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
                 half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0));
-                half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + _SeaFlash.rgb * 0.5);
+                // (Under a cloud's shadow less light goes down into the water at all: the sea is darker there, seen from any side.)
+                half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + _SeaFlash.rgb * 0.5);
 
                 // What is behind the water, seen through it, bent by the ripples (not onto something that
                 // stands in front of the water). Light crosses the water down from the sun to the thing and

@@ -238,6 +238,9 @@ public class Sky : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         Shader.SetGlobalVector(StormsRectId, Vector4.zero);
+        Shader.SetGlobalVector(ShadowRectId, Vector4.zero);
+        if (shadows != null) { shadows.Release(); DestroyImmediate(shadows); shadows = null; }
+        if (shadowMaterial != null) { DestroyImmediate(shadowMaterial); shadowMaterial = null; }
         storms = null;
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
         if (sun != null && sunBaseKept && Application.isPlaying) sun.color = sunBase;
@@ -340,7 +343,9 @@ public class Sky : MonoBehaviour
             sun.transform.rotation = Quaternion.LookRotation(-dir);
             var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y);
             var above = lightNow / Mathf.Max(baseIntensity, 1e-4f);
-            sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z)).gamma;
+            // (And through the cloud over the view: the shadows' own picture, CloudShadows.)
+            CloudShadows(at);
+            sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z) * shadowHere).gamma;
         }
     }
 
@@ -509,6 +514,70 @@ public class Sky : MonoBehaviour
             }
         }
         Shader.SetGlobalVectorArray(LandId, landClouds);
+    }
+
+    // The clouds' shadows (CloudShadow.hlsl): a picture from above of how much sun gets through to each
+    // place round the view, traced by the cloud shader's third pass. The sea and the land shade
+    // themselves by it; the scene's sun is dimmed by the cloud over the view itself (read back from the
+    // picture's middle), so the boat you stand on darkens as a cloud comes over.
+    [Header("Cloud shadows")]
+    [Tooltip("The side of the square of shadows round the view (m), and its texels a side.")]
+    public float shadowSpan = 9000f;
+    public int shadowTexels = 256;
+    RenderTexture shadows;
+    Material shadowMaterial;
+    float shadowHere = 1f, shadowWanted = 1f;
+    bool readingShadow;
+    static readonly int ShadowTexId = Shader.PropertyToID("_CloudShadowTex"), ShadowRectId = Shader.PropertyToID("_CloudShadowRect"),
+        ShadowHereId = Shader.PropertyToID("_CloudShadowHere");
+
+    /// <summary>How much of the sun gets through the clouds to the view now (1 clear, toward 0.12 under thick cloud).</summary>
+    public float SunThroughHere => shadowHere;
+
+    void CloudShadows(Vector2 at)
+    {
+        if (!Application.isPlaying) return;
+        if (shadowMaterial == null)
+        {
+            var shader = Shader.Find("Hidden/Boat/Cloud Pass");
+            if (shader == null) return;
+            shadowMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
+        }
+        if (shadows == null)
+        {
+            shadows = new RenderTexture(shadowTexels, shadowTexels, 0, RenderTextureFormat.R16, RenderTextureReadWrite.Linear)
+            {
+                name = "Cloud shadows", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
+            };
+            shadows.Create();
+        }
+        // Every other frame is plenty (clouds drift slowly); on whole texels, so the shadows don't swim.
+        if (Time.frameCount % 2 == 0)
+        {
+            float texel = shadowSpan / shadowTexels;
+            var corner = new Vector2(Mathf.Floor((at.x - shadowSpan * 0.5f) / texel) * texel, Mathf.Floor((at.y - shadowSpan * 0.5f) / texel) * texel);
+            var rect = new Vector4(corner.x, corner.y, 1f / shadowSpan, 1f);
+            shadowMaterial.SetVector(ShadowRectId, rect);
+            Graphics.Blit(null, shadows, shadowMaterial, 2);
+            Shader.SetGlobalTexture(ShadowTexId, shadows);
+            Shader.SetGlobalVector(ShadowRectId, rect);
+            // The cloud over the view itself, read back from the picture's middle now and then.
+            if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
+            {
+                readingShadow = true;
+                UnityEngine.Rendering.AsyncGPUReadback.Request(shadows, 0, shadowTexels / 2 - 1, 2, shadowTexels / 2 - 1, 2, 0, 1, TextureFormat.R16, r =>
+                {
+                    readingShadow = false;
+                    if (r.hasError) return;
+                    var d = r.GetData<ushort>();
+                    float sum = 0f;
+                    for (int i = 0; i < d.Length; i++) sum += d[i] / 65535f;
+                    if (d.Length > 0) shadowWanted = sum / d.Length;
+                });
+            }
+        }
+        shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-Time.deltaTime / 0.4f));
+        Shader.SetGlobalFloat(ShadowHereId, shadowHere);
     }
 
     [System.NonSerialized] byte[] storms; // (not kept over a reload of the scripts: it would come back empty)
