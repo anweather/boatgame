@@ -218,8 +218,8 @@ Then the sky's list:
    fronts come (a low passes a place about every 80 minutes, but only places on its right get its
    fronts), and whether the sky is grey too often. Then stratus and fog (the warm sector is full of
    stratus that isn't drawn).
-2. Finish phase 3: the tall thin cumulus blobs; a thinner, wider anvil that the core doesn't poke
-   through; more billow on the storm's sides.
+2. Finish phase 3: a thinner, wider anvil that the core doesn't poke through; more billow on the
+   storm's sides (`storm-cold` is a slanted box). (The tall thin cumulus blobs are done.)
 3. Phase 4, lighting: in-scatter probability darkening edges and bases, height-graded ambient,
    dark sea bounce, back-scatter floor, two-octave multi-scatter (report, section on lighting).
 4. D11's build order from here: (1) finish the missing clouds: stratus and fog, a better
@@ -288,6 +288,13 @@ Then the sky's list:
   it reads as a flat mass or part of a deck. The old code's `tower-near` view looks the same, so
   it's phase 3's shapes, not the weather; storms (which have a core) draw well. Worth fixing with
   phase 3, since the start's tower is meant to be the first thing to read.
+- The grey-veil view's shards and white streaks are fixed (the user sent the shot, 2026-11-14), in
+  `SkyCommon.hlsl`: a cumulus's height goes by its own footprint (`heap`, to the power 1.35: never
+  taller than wide), the thinnest outskirts of a footprint hold no cloud (`solid`), the low clouds
+  under a veil get far less sun and less sky light, and the middle puffs (`MidLayer`, 5 km) are
+  hidden where the grey veil under them is thick (they drew in front of it). A faint row of pale
+  specks is left low on the horizon in that view. The cold-front storm in `storm-cold` is still a
+  slanted box (older, not touched).
 - The rain sheet's ruled dark bar is fixed (the user sent a shot of it, 2026-11-14): in
   `SkyCommon.hlsl`'s `Density` the sheet is read a few kilometres off by noise (a wandering, ragged
   edge), comes on thin and high and lowers as it thickens (a layer of its own over any deck until it
