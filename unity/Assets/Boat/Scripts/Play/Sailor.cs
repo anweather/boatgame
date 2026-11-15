@@ -101,6 +101,9 @@ public class Sailor : MonoBehaviour, ICrew
         testMove = move;
     }
 
+    /// <summary>With the speaking horn in hand: its voice carries (Net/NetVoice).</summary>
+    public bool Horn => System.Array.Exists(Holding, h => h != null && h.grip == Grip.Horn);
+
     /// <summary>On a boat (else on its own feet: ashore, wading or swimming).</summary>
     public bool Aboard => boat != null;
     /// <summary>Off the boat and out of its depth.</summary>

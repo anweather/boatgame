@@ -818,6 +818,12 @@ public class Boat : MonoBehaviour
             Round(bucket.transform, "Pail", trimMaterial, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
         }
 
+        // A speaking horn: with it in hand a voice carries several times as far (Net/NetVoice).
+        var horn = AddHandle(look, Grip.Horn, 0, new Vector3(-beamHalf * 0.35f, floor + 0.1f, 0.5f));
+        horn.carried = true;
+        Round(horn.transform, "Horn", trimMaterial, new Vector3(0f, 0f, 0.1f), 0.14f, 0.3f, Quaternion.Euler(90f, 0f, 0f));
+        Round(horn.transform, "Mouthpiece", trimMaterial, new Vector3(0f, 0f, -0.1f), 0.05f, 0.14f, Quaternion.Euler(90f, 0f, 0f));
+
         // A spare spar along the bottom: a new mast if this one breaks, or a beam to lash on another boat.
         var spar = AddHandle(look, Grip.Spar, 0, new Vector3(beamHalf * 0.35f, floor + 0.06f, -0.2f));
         spar.carried = true;

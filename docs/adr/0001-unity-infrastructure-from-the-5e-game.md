@@ -8,8 +8,11 @@
     Relay with a join code, signed in anonymously (its `docs/MULTIPLAYER.md`).
     Physics objects are host-authoritative and players own their own bodies
     (its MULTIPLAYER §7). Boats follow that: **the host runs each boat**.
-  - **Voice:** Vivox, positional. (The 5e game decided this but has not
-    built it: there is nothing to copy yet.)
+  - **Voice:** Vivox. (The 5e game decided this but has not built it; the
+    working one is crew-build's, ported here as `NetVoice`: a plain group
+    channel, with Unity's own 3D sound placing each voice at its speaker's
+    head, because crew-build found Vivox's positional channel gave no left
+    and right.)
   - **As ported (2026-11-15, `unity/Assets/Boat/Scripts/Net`):** its
     `NetSession` (host and join by address or by a Relay join code,
     anonymous sign-in, command-line flags for tests) and its rule that the

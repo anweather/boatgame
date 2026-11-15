@@ -130,6 +130,7 @@ public class NetSession : MonoBehaviour
             session = await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = MaxPlayers }.WithRelayNetwork());
             Status = $"hosting: join code {session.Code}";
             Debug.Log("NET JOIN CODE " + session.Code);
+            _ = StartVoice();
         }
         catch (Exception e)
         {
@@ -150,6 +151,7 @@ public class NetSession : MonoBehaviour
             await SignIn();
             session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
             Status = "joined " + session.Code;
+            _ = StartVoice();
         }
         catch (Exception e)
         {
@@ -168,6 +170,14 @@ public class NetSession : MonoBehaviour
         return false;
     }
 
+    // Voices, once this machine's own sailor is in the session (NetVoice: one channel a session).
+    async Task StartVoice()
+    {
+        var voice = NetVoice.Instance != null ? NetVoice.Instance : gameObject.AddComponent<NetVoice>();
+        for (int i = 0; i < 100 && session != null && (Net == null || Net.LocalClient == null || Net.LocalClient.PlayerObject == null); i++) await Task.Delay(100);
+        if (session != null) await voice.Join(session.Id);
+    }
+
     static string Short(Exception e)
     {
         string m = e.Message ?? e.GetType().Name;
@@ -179,6 +189,7 @@ public class NetSession : MonoBehaviour
     {
         try
         {
+            if (NetVoice.Instance != null) await NetVoice.Instance.Leave();
             if (session != null) await session.LeaveAsync();
         }
         catch (Exception) { }

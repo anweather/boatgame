@@ -119,6 +119,10 @@ new idea.
   three seconds later for each kilometre: the gap tells how far the storm
   is (a sign, D11).
 
+**Horn** (speaking horn)
+: A thing on each boat a hand picks up: with it in hand your voice carries
+  several times as far (heard at a hundred metres and more).
+
 **Lash**
 : Join with rope: a spar across two boats lashes them into one **craft**
   (D9).

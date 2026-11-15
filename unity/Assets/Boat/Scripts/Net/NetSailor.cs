@@ -18,6 +18,27 @@ public class NetSailor : NetworkBehaviour, ICrew
     readonly NetworkVariable<Vector4> work = new(default, NetworkVariableReadPermission.Everyone, Mine);    // steer, throttle, oar port, oar starboard
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);             // what each hand holds (the boat's handle, +1), the tiller, bailing
 
+    readonly NetworkVariable<Unity.Collections.FixedString64Bytes> signIn = new(default, NetworkVariableReadPermission.Everyone, Mine); // its Unity sign-in id: its voice's too
+
+    /// <summary>This player's Unity sign-in id (its Vivox id too): how a voice finds its body.</summary>
+    public string SignInId => signIn.Value.ToString();
+    /// <summary>With the speaking horn in hand.</summary>
+    public bool Horn => (hands.Value & 0x40000) != 0;
+    /// <summary>Where its voice comes from: its head.</summary>
+    public Transform VoiceAnchor
+    {
+        get
+        {
+            if (mouth == null)
+            {
+                mouth = new GameObject("Mouth of player " + OwnerClientId).transform;
+                mouth.position = Eyes;
+            }
+            return mouth;
+        }
+    }
+    Transform mouth;
+
     Arms body;
     RobotBody robot;
     Vector3 was;
@@ -74,6 +95,7 @@ public class NetSailor : NetworkBehaviour, ICrew
         crewOf = null;
         if (body != null) Destroy(body.gameObject);
         if (robot != null) Destroy(robot.gameObject);
+        if (mouth != null) Destroy(mouth.gameObject);
     }
 
     void Update()
@@ -119,6 +141,11 @@ public class NetSailor : NetworkBehaviour, ICrew
         }
         if (s.HasTiller) h |= 0x10000;
         if (s.Bailing) h |= 0x20000;
+        if (s.Horn) h |= 0x40000;
+        // (Its sign-in id, once it has one: an online session's.)
+        if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
+            && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
+            signIn.Value = Unity.Services.Authentication.AuthenticationService.Instance.PlayerId;
         if (h != hands.Value) hands.Value = h;
         var cam = Camera.main;
         if (cam != null) Eyes = cam.transform.position;
@@ -155,6 +182,7 @@ public class NetSailor : NetworkBehaviour, ICrew
         var facing = Quaternion.Euler(pitch, yaw, 0f);
         var eyes = feet + Vector3.up * (on != null ? 1.0f : 1.6f);
         Eyes = eyes;
+        if (mouth != null) mouth.position = eyes;
 
         if (robot != null)
         {

@@ -313,6 +313,20 @@ holes, who holds which handle (two can take the same tiller), the motor canoe's 
 joiner's helm keys (the tiller in hand works), time and wind keys on a joiner's machine (the
 host's only), the joiner's own boat feeling slams. Far apart, each machine's sea is the one for its
 own view (D12), so a boat a joiner sails far from the host floats on the host's water.
+**The body and voices (the user, 2026-11-15: use "the same robot model asset" as the 5e game, not
+"a bunch of manual inverse kinematics... we can look at re-skinning that model later"; and "look
+into the crew-build game... voice chat... is going to be a core aspect of this game... proximity
+voice chat and ways to make your voice louder like a megaphone"):**
+`RobotBody` puts the 5e game's robot (Unity's Starter Assets humanoid; idle, walk, run) on each
+player: crouched aboard, its run for a swim kick, a hand put on what it holds; one's own has no
+head. The pack is copied into `unity/Assets/Starter Assets` by hand and is not in git (as in the
+5e game; 82 MB, Asset Store terms): a fresh clone draws the plain limbs (`Arms`) until it is
+copied in. `NetVoice` is crew-build's `CrewVoice` ported (Vivox 16.12.1, one group channel a
+session, each voice a 3D AudioSource at its speaker's head; full to 3 m, gone at 45 m) with **the
+speaking horn** added (`Grip.Horn`, a thing on each boat a hand picks up: full to 12 m, gone at
+260 m). **Voice has never run here**: it needs the project linked to Unity Cloud with Relay and
+Vivox switched on (the user's to do), and then two machines with microphones. crew-build's own
+voice was proven only by a recording played in, never heard by a person (its HANDOFF).
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of
