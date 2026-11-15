@@ -39,6 +39,10 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   (menu **Boat > Build Windows**, into `Builds/Windows`, not in git), then
   `../tools/bench.sh [width height]` prints the table (about three minutes;
   a window opens). The target is 60 fps on an RTX 4070 at 1440p.
+- **A flicker or a hitch:** `../tools/film.sh <folder> [seconds]` films Play mode (small pictures
+  and every frame's numbers) and prints where the picture jumped and came straight back. Stills
+  can't show these: two were found this way that had been there for a day (the sea flickering at
+  each step of its mesh, the sail changing sides every frame before the wind).
 - **The close water's look:** `../tools/water.sh <folder> [wind 0-6] [seconds] [views file]`
   shoots the views in `tools/water-views.txt`, each after the sea has run some
   seconds in it (foam needs the waves to move).

@@ -31,6 +31,8 @@ public class Sail
     /// <summary>The push on the sail (world, N).</summary>
     public Vector3 Force { get; private set; }
 
+    float side; // which side the sail is on: 1 starboard, -1 port, 0 not yet set
+
     public bool Luffing => set > 0.01f && AngleOfAttack < 4f;
 
     public Sail(BoatDesign d)
@@ -64,8 +66,15 @@ public class Sail
         // Where the wind would blow the boom (trailing downwind from the mast), held in by the sheet.
         // A square sail's yard swings either way, but never closer in than minBoom.
         float free = Mathf.Atan2(local.x, -local.z) * Mathf.Rad2Deg; // 0 when the wind blows from bow to stern
-        float side = Mathf.Sign(free == 0f ? 1f : free);
-        float boom = side * Mathf.Clamp(Mathf.Abs(free), minBoom, sheet);
+        // Which side the sail is on. It goes over to the other (a gybe, or a tack) only when the wind
+        // has properly come round: with the wind within a few degrees of dead astern or dead ahead it
+        // stays where it is. (It once changed sides the moment the wind crossed the centreline, and
+        // running before the wind it crossed every frame: the sail flickered from side to side.)
+        float wants = Mathf.Sign(free == 0f ? 1f : free);
+        if (side == 0f) side = wants;
+        else if (wants != side && Mathf.Abs(free) > 12f && Mathf.Abs(free) < 168f) side = wants;
+        // And it swings across in its own time, not at once.
+        float boom = Mathf.MoveTowards(Boom, side * Mathf.Clamp(Mathf.Abs(free), minBoom, sheet), 140f * Time.fixedDeltaTime);
         Boom = boom;
 
         // The sail's chord (mast to boom end) and the wind's angle to it.

@@ -158,6 +158,65 @@ public class FrameMeter : MonoBehaviour
         cam.fieldOfView = 60f;
     }
 
+    /// <summary>Records the game's picture for some seconds into a folder: small pictures a number of times a
+    /// second (a film to look through), and frames.csv with every frame's length and how bright three
+    /// patches of it were (the near sea, the far sea, the sky), to find a flicker or a hitch by its numbers.</summary>
+    public void Record(string folder, float seconds = 10f, float perSecond = 30f) => StartCoroutine(Recording(folder, seconds, perSecond));
+
+    public bool IsRecording { get; private set; }
+
+    IEnumerator Recording(string folder, float seconds, float perSecond)
+    {
+        IsRecording = true;
+        Directory.CreateDirectory(folder);
+        const int w = 480, h = 270;
+        var full = new RenderTexture(Screen.width, Screen.height, 0, RenderTextureFormat.ARGB32);
+        var small = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32);
+        var read = new Texture2D(w, h, TextureFormat.RGB24, false);
+        var rows = new StringBuilder("frame,time,dt_ms,near,far,sky,clock,origin_x,origin_z,waves,hs\n");
+        var inv = CultureInfo.InvariantCulture;
+        float from = Time.realtimeSinceStartup, nextShot = 0f;
+        int frame = 0, shot = 0;
+        var wait = new WaitForEndOfFrame();
+        while (Time.realtimeSinceStartup - from < seconds)
+        {
+            yield return wait;
+            ScreenCapture.CaptureScreenshotIntoRenderTexture(full);
+            Graphics.Blit(full, small);
+            var was = RenderTexture.active;
+            RenderTexture.active = small;
+            read.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            RenderTexture.active = was;
+            var px = read.GetPixelData<byte>(0);
+            float Patch(int x0, int y0, int x1, int y1)
+            {
+                long sum = 0;
+                for (int y = y0; y < y1; y++)
+                    for (int x = x0; x < x1; x++) { int i = (y * w + x) * 3; sum += px[i] + px[i + 1] + px[i + 2]; }
+                return sum / (3f * (x1 - x0) * (y1 - y0));
+            }
+            // (The capture is upside down on some graphics APIs: the patches are named by where they are in the file.)
+            float t = Time.realtimeSinceStartup - from;
+            var sea = Sea.Instance;
+            rows.AppendLine(string.Format(inv, "{0},{1:0.0000},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.000},{7:0.00},{8:0.00},{9},{10:0.000}",
+                frame, t, Time.unscaledDeltaTime * 1000f, Patch(300, 20, 460, 70), Patch(300, 100, 460, 125), Patch(300, 210, 460, 260),
+                SeaClock.Now, sea != null ? sea.Origin.x : 0.0, sea != null ? sea.Origin.z : 0.0, sea != null ? sea.Waves.drawn : 0, sea != null ? sea.Waves.SignificantHeight : 0f));
+            if (t >= nextShot)
+            {
+                nextShot += 1f / perSecond;
+                File.WriteAllBytes(Path.Combine(folder, $"f{shot++:0000}.jpg"), read.EncodeToJPG(80));
+            }
+            frame++;
+        }
+        File.WriteAllText(Path.Combine(folder, "frames.csv"), rows.ToString());
+        full.Release();
+        small.Release();
+        Destroy(full);
+        Destroy(small);
+        Destroy(read);
+        IsRecording = false;
+    }
+
     IEnumerator Bench()
     {
         QualitySettings.vSyncCount = 0;

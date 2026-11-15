@@ -15,6 +15,10 @@ using UnityEngine.Rendering;
 // Adapted from the 5e game's Ocean (D1): that sea rolls in toward a shore along a shore map; this one
 // is the open sea, its waves running with the wind and the swell.
 [ExecuteAlways]
+// (First among the scripts each frame: the mesh's place, which the waves are measured from, moves here,
+// and everything that lays itself by that place the same frame must see it moved. The small waves
+// once read it a frame late, and the whole sea flickered for one frame at every step of the mesh.)
+[DefaultExecutionOrder(-100)]
 public class Sea : MonoBehaviour
 {
     public Material material;
