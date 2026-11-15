@@ -74,6 +74,8 @@ public static class SailingTestBuilder
         sea.gameObject.AddComponent<WindLines>().shader = Shader.Find("Boat/Wind Line");
         // The birds: each island's colonies, out fishing by day and home to roost at dusk (D14).
         new GameObject("Birds").AddComponent<Birds>().shader = Shader.Find("Boat/Bird");
+        // What grows on the reef and the lagoon's bed (D13, D14).
+        new GameObject("Reef").AddComponent<Reef>().shader = Shader.Find("Boat/Reef");
         // Fish (D14): schools of prey and the packs that hunt them.
         new GameObject("Fish").AddComponent<Fish>().shader = Shader.Find("Boat/Fish");
         var bed = new GameObject("Islands").AddComponent<Islands>();

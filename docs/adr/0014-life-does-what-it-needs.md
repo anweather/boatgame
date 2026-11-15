@@ -95,6 +95,8 @@
     behind. Tested (the same fish for a seed, every school in water over its
     bed and in its home water, hunters with prey, no middle faster than its
     fish swim). Seen from under water and, in the shallows, from above.
+  - On the coral (the same day): little clouds of damselfish each over its
+    own head of coral, and a few parrotfish grazing along the reef.
   - Not yet for the fish: hunters catch nothing (a strike only scatters);
     the birds don't fish where the schools are (a tern diving should mark
     baitfish driven up by jacks: the sign a fisherman reads); nothing can be

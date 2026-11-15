@@ -68,6 +68,14 @@
     it is mended; sand only stops it. The readout says "aground" and what
     was struck. The home island's reef is never less than 0.2 m under: a
     canoe floats over it, a longship would not.
+  - **A living reef** (2026-11-15; `Life/Reef`, `Look/ReefShape`,
+    `Reef.shader`): coral grows on the reef (branching, boulders of brain
+    coral, tables, sea fans) and in heads scattered over the lagoon's sand
+    where it is deep enough for big ones; sea grass in beds on the sand,
+    weed and boulders on the rocks. What grows where is the island's seed's
+    (by what the plan says the bed is there). Built a patch of 28 m at a
+    time as the view comes within 70 m, one mesh a patch; grass and fans
+    sway. Seen from under water and, through it, from a boat.
 - **Not yet:** mending a holed hull (the test's Backspace puts a boat back
   whole); surf that throws a boat onto the reef; the other signs of an
   island a crew can't see (floating weed, the green of a lagoon on a

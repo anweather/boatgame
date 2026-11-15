@@ -94,8 +94,11 @@ demo.
   danger), a better storm anvil, cloud lighting, planets and meteors (D15).
 - **Under the water** (built, a first pass: the water's colour and the
   sun's shafts, bubbles, schools of fish and the packs that hunt them):
-  seaweed and rocks on the shallows near a shore (the user, 2026-11-15:
-  "eventually"), fish worth diving for, hunters that catch.
+  a living reef (coral, sea fans, sea grass, weed and boulders, and the
+  small fish that keep to the coral: built, a first pass). Still: things
+  that live on the bed itself (urchins, clams, a turtle), fish worth
+  diving for, hunters that catch, and the reef's cost measured from a
+  boat right over it.
 - **Islands:** bushes, rocks and paths, palms that sway, fresh water, a
   beach you want to land on.
 - **Rigging:** ropes that are ropes, shading in the sail's folds, an anchor.

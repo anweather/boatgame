@@ -294,7 +294,10 @@ dark as we go down... life in the water, similar rules to the birds, prey and pr
 schooling, and the predators can disrupt that"; seaweed and rocks "eventually"):** `Underwater`
 (the water's colour by the way you look and how deep, shafts of sun, your breath as bubbles, specks
 adrift; no bed is drawn in the deep, the dive goes to 25 m) and fish (D14: `Shoal`, `Fish`).
-Checked in stills from a script, not swum by hand. Checked by putting the sailor in each place
+Checked in stills from a script, not swum by hand.
+**Then "a coral reef too; underwater near islands should feel alive":** `Reef` (coral on the reef
+and in heads on the lagoon's sand, sea grass in beds, weed and boulders on rocks, all from the
+island's seed) and two more fish that keep to the coral (damselfish, parrotfish). Checked by putting the sailor in each place
 from a script, **not by hand with the keys**. Not built: an anchor, tiredness, diving, a body.
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and

@@ -33,6 +33,18 @@ public sealed class FishKind
         name = "reef fish", length = 0.22f, count = 36, apart = 0.55f, cruise = 0.5f, burst = 3.2f,
         back = new Color(0.75f, 0.6f, 0.12f), belly = new Color(0.95f, 0.9f, 0.6f),
     };
+    // Damselfish: small and blue, a little cloud of them over one head of coral, never far from it.
+    public static readonly FishKind Damsel = new()
+    {
+        name = "damselfish", length = 0.09f, count = 16, apart = 0.22f, cruise = 0.35f, burst = 2.6f,
+        back = new Color(0.1f, 0.35f, 0.85f), belly = new Color(0.45f, 0.75f, 0.95f),
+    };
+    // Parrotfish: big, green and few, grazing along the reef.
+    public static readonly FishKind Parrot = new()
+    {
+        name = "parrotfish", length = 0.42f, count = 5, apart = 1.1f, cruise = 0.45f, burst = 3f,
+        back = new Color(0.1f, 0.55f, 0.5f), belly = new Color(0.85f, 0.55f, 0.6f),
+    };
     // Jacks: hunters as long as an arm, in a pack of a few.
     public static readonly FishKind Jack = new()
     {
@@ -46,7 +58,7 @@ public sealed class FishKind
         back = new Color(0.27f, 0.3f, 0.32f), belly = new Color(0.78f, 0.8f, 0.8f),
     };
 
-    public static readonly FishKind[] All = { Bait, Reef, Jack, Shark };
+    public static readonly FishKind[] All = { Bait, Reef, Damsel, Parrot, Jack, Shark };
 }
 
 public sealed class Shoal
@@ -115,6 +127,26 @@ public sealed class Shoal
                         home = new Vector3(plan.centre.x + way.x * (r + 18f), -deep - 1f, plan.centre.y + way.y * (r + 18f)), range = 40f, bed = bed,
                         every = 45f + 40f * Unit(plan.seed, 750 + i), strikeFor = 20f,
                     });
+            }
+            // On the coral itself: little clouds of damselfish each over its own head of coral, and a few
+            // parrotfish that graze along the reef.
+            int clouds = 10 + (int)(Unit(plan.seed, 780) * 8f);
+            for (int i = 0; i < clouds + 3; i++)
+            {
+                bool parrot = i >= clouds;
+                float bearing = (i + Unit(plan.seed, 790 + i)) / (clouds + 3) * Mathf.PI * 2f * 1.7f;
+                var way = new Vector2(Mathf.Sin(bearing), Mathf.Cos(bearing));
+                for (float r = 20f; r < plan.half; r += 3f)
+                {
+                    float bed = plan.Shape(plan.centre + way * r, out float coral, out _, out _);
+                    if (coral < 0.55f || bed > -1.3f || bed < -7f) continue;
+                    Add(into, xz, within, new Shoal
+                    {
+                        seed = plan.seed * 31 + 300 + i, kind = parrot ? FishKind.Parrot : FishKind.Damsel,
+                        home = new Vector3(plan.centre.x + way.x * r, bed + (parrot ? 0.9f : 0.7f), plan.centre.y + way.y * r), range = parrot ? 9f : 1.2f, bed = bed,
+                    });
+                    break;
+                }
             }
             if (Unit(plan.seed, 770) < 0.4f)
             {
