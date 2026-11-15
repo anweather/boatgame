@@ -35,6 +35,9 @@ public class Boat : MonoBehaviour
     public float Flying { get; private set; }
     public float LongestFlight { get; private set; }
     public float TimeFlying { get; private set; }
+    /// <summary>How hard the water is stopping the craft now, in its own weights (a landing off a crest: 1 and up is felt), and the hardest yet.</summary>
+    public float Slam { get; private set; }
+    public float HardestSlam { get; private set; }
     public Rudder Rudder { get; private set; }
     public Bilge Bilge { get; private set; }
     public Hull Hull { get; private set; }
@@ -176,6 +179,10 @@ public class Boat : MonoBehaviour
         Flying = clear ? Flying + dt : 0f;
         if (clear) TimeFlying += dt;
         LongestFlight = Mathf.Max(LongestFlight, Flying);
+        float slam = 0f;
+        foreach (var b in Craft) slam += b.Hull.Slam;
+        Slam = slam / (Body.mass * 9.81f);
+        HardestSlam = Mathf.Max(HardestSlam, Slam);
 
         Bilge.bailers = bailing + buckets;
         Bilge.Step(Body, transform, Hull, dt);
