@@ -31,7 +31,7 @@ Shader "Boat/Wind Line"
             half4 Frag(Varyings i) : SV_Target
             {
                 float across = 1.0 - abs(i.uv.y * 2.0 - 1.0);
-                return half4(i.color.rgb, i.color.a * smoothstep(0.0, 0.35, across));
+                return half4(i.color.rgb, i.color.a * smoothstep(0.0, 0.8, across));
             }
             ENDHLSL
         }

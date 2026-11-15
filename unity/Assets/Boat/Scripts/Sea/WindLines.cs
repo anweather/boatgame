@@ -2,7 +2,8 @@ using UnityEngine;
 
 // The wind, seen (no words, no arrow): thin pale lines in the air round the view that ride the wind
 // as it is at each place (Sea.WindAt, gusts and all). The harder it blows, the more of them, the
-// faster and the longer; in a calm there are none. Now and then one curls over in a loop, as a
+// faster and the longer; in a calm there are none. Faint and thin (the user, 2026-11-15: the first
+// were "too bold and stylized"): seen when looked for, not drawn over the picture. Rarely one curls over in a loop, as a
 // leaf does. They move with the true wind over the sea, so from a boat under way they show the
 // wind you feel; and a gust is seen coming, as on the water.
 //
@@ -11,15 +12,15 @@ public class WindLines : MonoBehaviour
 {
     public Shader shader;
     [Tooltip("How many lines at most (in a gale), and how far round the view they are.")]
-    public int most = 48;
+    public int most = 30;
     public float reach = 45f;
     [Tooltip("The wind (m/s) at which the first lines show, and at which there are all of them.")]
     public float from = 1.5f, full = 16f;
     [Tooltip("How fast a line goes, as a share of the wind (the real speed is too fast to follow in a gale).")]
     public float pace = 0.7f;
     [Tooltip("How long a line is, in seconds of its own flight, and how wide (m).")]
-    public float tail = 0.8f, width = 0.09f;
-    [Range(0f, 1f)] public float alpha = 0.9f;
+    public float tail = 0.45f, width = 0.035f;
+    [Range(0f, 1f)] public float alpha = 0.32f;
 
     const int Points = 18;
 
@@ -113,7 +114,7 @@ public class WindLines : MonoBehaviour
 
         // The light there is: the lines are as bright as the sky makes things, and gone in the dark.
         var lit = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.white;
-        float bright = Mathf.Clamp(lit.maxColorComponent * 4f, 0.3f, 1f);
+        float bright = Mathf.Clamp(lit.maxColorComponent * 2.2f, 0.08f, 1f);
 
         foreach (var l in lines)
         {
@@ -189,8 +190,8 @@ public class WindLines : MonoBehaviour
         l.head.y = 0f;
         l.age = 0f;
         l.life = 2.2f + 2.4f * Next();
-        l.loopAt = Next() < 0.4f ? 0.5f + Next() * 1.5f : 100f;
-        l.loopSize = 0.35f + 0.5f * Next();
+        l.loopAt = Next() < 0.12f ? 0.5f + Next() * 1.5f : 100f;
+        l.loopSize = 0.2f + 0.25f * Next();
         l.side = Next() < 0.5f ? -1f : 1f;
         l.laid = 0;
         l.sinceLaid = 0f;
