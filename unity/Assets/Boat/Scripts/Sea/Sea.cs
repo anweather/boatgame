@@ -249,8 +249,10 @@ public class Sea : MonoBehaviour
         {
             // The remembered sea at whole ticks of the shared clock, blended between: the same on every machine.
             // (Update and FixedUpdate read the clock a little apart: a time just outside the tick keeps it.)
-            long tick = (long)System.Math.Floor(now / Tick);
-            if (remembered && now / Tick > mixedTick - 0.1 && now / Tick < mixedTick + 1.1) tick = mixedTick;
+            // (By the world's time, as the weather goes: hurried on, the sea follows the hurried weather.)
+            double world = now + SeaClock.Ahead;
+            long tick = (long)System.Math.Floor(world / Tick);
+            if (remembered && world / Tick > mixedTick - 0.1 && world / Tick < mixedTick + 1.1) tick = mixedTick;
             if (!remembered || tick != mixedTick)
             {
                 if (remembered && tick == mixedTick + 1) (tickNow, tickNext) = (tickNext, tickNow);
@@ -259,7 +261,7 @@ public class Sea : MonoBehaviour
                 mixedTick = tick;
                 remembered = true;
             }
-            float f = (float)(now / Tick - tick);
+            float f = (float)(world / Tick - tick);
             for (int i = 0; i < energy.Length; i++) energy[i] = Mathf.Max(0f, Mathf.LerpUnclamped(tickNow[i], tickNext[i], f));
             hasTarget = false;
         }

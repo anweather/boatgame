@@ -94,7 +94,7 @@ public class Lightning : MonoBehaviour
         var sky = Sky.Instance;
         var cam = Camera.main;
         if (sky == null || cam == null || !Application.isPlaying) return;
-        double now = SeaClock.Now;
+        double now = SeaClock.World;
         var eye = cam.transform.position;
         long spellNow = (long)System.Math.Floor(now / spell);
 

@@ -137,6 +137,8 @@ public class FrameMeter : MonoBehaviour
     {
         double t0 = Time.timeAsDouble;
         SeaClock.Source = () => v.clock + (Time.timeAsDouble - t0);
+        SeaClock.Speed = 1f;
+        SeaClock.Ahead = 0.0;
         var sky = Sky.Instance; var sea = Sea.Instance;
         if (sky != null) { sky.SetHour(v.hour); sky.driveSea = v.wind < 0f; }
         if (sea != null && v.wind >= 0f) { var w = sea.weather; w.windStrength = v.wind; sea.weather = w; }

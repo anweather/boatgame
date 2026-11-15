@@ -47,7 +47,7 @@ public class Sky : MonoBehaviour
     float hourShift;
 
     /// <summary>Days of the shared clock since the midnight before it started (the hour is its fraction).</summary>
-    public double Days => SeaClock.Now / Colony.Day + (startHour + hourShift) / 24.0;
+    public double Days => SeaClock.World / Colony.Day + (startHour + hourShift) / 24.0;
 
     /// <summary>Puts the hour by hand, and it stands there (a tool's view).</summary>
     public void SetHour(float h)
@@ -273,7 +273,8 @@ public class Sky : MonoBehaviour
         // steady fresh breeze, so neither a change of wind strength nor a turn of the wind where you are
         // shifts the whole sky.
         var toward = WeatherCells.Steering(seed) * 8f;
-        double now = SeaClock.Now;
+        SeaClock.Run();
+        double now = SeaClock.World;
         SetF(CoverageId, 0.9f);
         // Cirrus everywhere, thicker as a warm front comes (the first sign).
         SetF(CirrusId, force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus));

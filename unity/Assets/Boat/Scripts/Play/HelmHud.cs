@@ -64,13 +64,14 @@ public class HelmHud : MonoBehaviour
             if (hands.LookingAt != null) text += $"\nLooking at: <b>{hands.LookingAt.Label}</b> ({hands.LookingAt.Use})";
         }
         text += "\n" + Strains(boat);
+        if (SeaClock.Speed != 1f) text += $"\n<color=#ffcc55><b>Time x{SeaClock.Speed:0}</b> (the day, the weather and the clouds; the waves keep their own speed)</color>";
         if (showKeys)
             text += "\n<color=#aaaaaa>" + (helm.aboard
-                ? "WASD walk · mouse look · left / right mouse button: take hold with that hand · what you hold decides what WASD does · Esc frees the mouse\n" +
-                  "F1 helm keys · Tab next boat · Backspace reset · [ ] , . wind (\\ the weather's again) · 9 0 time of day"
-                : "W/S row or motor · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail · RMB look · wheel zoom\n" +
-                  "F1 aboard (hands) · Tab next boat · Backspace reset · [ ] wind strength (\\ back to the weather) · , . wind direction · 9 0 time of day")
-                + "\nF2 hides this panel · H its keys · F3 frame times</color>";
+                ? "WASD walk · mouse look · left / right mouse button: take hold with that hand · what you hold decides what WASD does · Esc frees the mouse"
+                : "W/S row or motor · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail · RMB look · wheel zoom")
+                + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
+                  "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
+                  "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>H</b> hides the keys</color>";
         const float wide = 470f;
         float tall = style.CalcHeight(new GUIContent(text), wide - 16f) + 12f;
         Box(new Rect(8, 8, wide, tall), text);

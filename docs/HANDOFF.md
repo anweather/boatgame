@@ -256,6 +256,12 @@ dot where you look (brighter when a hand can take hold); the wind is lines in th
 (`WindLines`). Things that were told in words and now have no sign of their own, still to design:
 what a handle is and does before you take it, the mast's and beams' strain before they break,
 "holed" and how fast it leaks, the point of sail and a stalled sail.
+**Time hurried on (the user, 2026-11-15):** F5 steps the world's time faster (2, 3, 6, 12, 30
+times), F4 puts it back; the day, the weather, the clouds, the birds and the sea's memory of the
+wind go by it (`SeaClock.World`), the waves themselves do not. The keys are listed in the debug
+panel. At 30 times the frame rate halves (the sky's light is worked out again every frame).
+The sail is cloth (`Boat.ShapeSail`) and the wind lines were made faint (the user: "too bold and
+stylized").
 Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
 constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and
 not judged; the far storm's pale band is faint; the landing spray was only judged in one still.

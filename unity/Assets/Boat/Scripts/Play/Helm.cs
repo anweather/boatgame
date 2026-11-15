@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 //   R / F       raise the sail / reef it (F again furls it)
 //   Tab         take the next boat's helm     Space   auto-trim on/off (on: the forgiving setting)
 //   [ / ]       wind weaker / stronger        , / .   wind backs / veers (the test's own controls)
+//   F5          time faster (2, 3, 6, 12, 30 times, then 1 again)        F4   time at its own speed
 //   B (hold)    bail                          Backspace   put the boat back at its start, upright and still
 // Gamepad: left stick rows and steers, shoulders trim, d-pad up/down raise/reef, A auto-trim, X bails.
 //
@@ -137,6 +138,9 @@ public class Helm : MonoBehaviour
         // The wind keys take the wind from the weather; backslash gives it back.
         if (byHand && Sky.Instance != null) Sky.Instance.driveSea = false;
         if (kb.backslashKey.wasPressedThisFrame && Sky.Instance != null) Sky.Instance.driveSea = true;
+        // Time hurried on (the day, the weather, the clouds; not the waves): F5 steps it faster, F4 puts it back.
+        if (kb.f5Key.wasPressedThisFrame) SeaClock.Faster();
+        if (kb.f4Key.wasPressedThisFrame) SeaClock.Speed = 1f;
         // The time of day: 9 earlier, 0 later, half an hour a press (the test's own keys).
         if (Sky.Instance != null)
         {

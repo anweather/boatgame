@@ -89,7 +89,7 @@ public class Birds : MonoBehaviour
         if (cam == null || materials.Count == 0) return;
         var eye = cam.transform.position;
         float hour = Hour, dt = Mathf.Min(Time.deltaTime, 0.05f);
-        double clock = SeaClock.Now;
+        double clock = SeaClock.World;
         if (Time.time >= nextLook)
         {
             nextLook = Time.time + 2f;
