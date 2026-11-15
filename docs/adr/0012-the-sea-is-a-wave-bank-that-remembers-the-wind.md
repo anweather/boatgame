@@ -74,18 +74,29 @@
     up, drifting with the wind far slower than it. Their steepness is the
     wind's (Cox and Munk's slopes). The lattice noise is gone, so nothing
     breaks far from the world's middle.
-  - **Seeing into the water:** light dies with the water it crosses down to
-    the bed and back to the eye (red first), more water when you look along
-    the surface than straight down, and faster in murky water (`Sea.murk`,
-    and a high sea stirs it up). Sand shows turquoise under a metre or two
-    and is gone under twenty.
+  - **Seeing into the water:** the sea is drawn after everything solid and
+    shows what is behind it (a hull, an oar blade, the bed), bent by the
+    ripples. Light dies with the water it crosses, red first: down from the
+    sun to the thing (further when the sun is low) and back up to the eye
+    (further when you look along the surface than straight down, so the
+    masthead sees deepest). Murk (`Sea.murk`; a high sea stirs it up) and
+    rain on the water cut it short; the sun's glare off rough water and the
+    sky's reflection lie over it; foam hides it; a boat's shadow has no
+    glare. Sand shows turquoise under a metre or two and is gone under
+    twenty. Seen on the test island: the lagoon bright at noon, dark with a
+    low sun ahead.
   - **Whitecaps:** over strength 2 the highest crests break, more the
     harder it blows. Far off the sun's glint widens to a soft path and the
     sky's reflection blurs.
-  - Not done: the water is still opaque (a hull or an oar under water isn't
-    seen through it: that needs the sea drawn after everything else, bending
-    what's behind it); cloud shadows on the sea; foam streaks down the wind;
-    rain on the water; the bed has one colour (sand).
+  - Not done: murk by region (plankton, river mud); cloud shadows on the
+    sea; foam streaks down the wind; light rippling on the bed; nothing
+    under water is lit less for being deep until the sea is drawn over it,
+    so from under the surface it would look wrong.
+  - **A storm on the water, so far:** a gale's sea (3.6 m), whitecaps on the
+    highest crests, rain pocking the water and hiding what's under it, the
+    murk stirred up, the light dimmed and the haze thick (D10). Not yet
+    frightening: no spray off the crests or the bow, no crests that break
+    and tumble, no streaks of foam down the wind, no sound.
 - **As built (step 5, the wake, `Wake`, `Wake.shader`, 2026-11-14):** a first
   pass, tuned by eye on three screenshots.
   - A texture of 1024 texels over a 128 m square follows the view (12.5 cm a

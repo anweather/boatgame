@@ -46,7 +46,9 @@ All on branch `u1-sailing-test` (not merged to `main`).
     world's middle (predicted from the code, not seen); the swell is still a fixed number on `Sea`.
 - **D12 step 2, the surface (first pass, `Sea.shader`, `Sea.Detail`; D12's "As built"):** ripples
   from a tiling texture painted from numbers at three unrelated sizes, as steep as the wind makes
-  them; how far you see into the water from the depth, the view's angle and the murk; whitecaps
+  them; see-through water (the sea is in the transparent queue and reads the camera's opaque and
+  depth textures, which the builder turns on): hulls, oar blades and the bed show through, dimmed by
+  the water crossed (the sun's height, the view's angle), murk, rain, glare and foam; whitecaps
   over strength 2; a wider glint far off. Judged on screenshots aboard at strengths 1, 2 and 3.5:
   it reads as sea, still a little harsh (dark water against bright sky in the ripples). The user
   said the close water "doesn't look like ocean" before this pass and hasn't judged it since.
@@ -166,15 +168,15 @@ The user's order (2026-11-14): the wave bank first (done), then wakes, then the 
    thing), spray where `Hull` sees the bow hit water fast, a wider and coarser foam trail (about
    500 m) so a far boat's wake shows, and tune the strengths (`Wake`'s fields; the foam terms are
    in `Wake.shader`'s Step pass and `Sea.shader`'s last foam line).
-2. **The sea's surface (D12 step 2), what's left:** see-through water (the sea drawn after the
-   rest, bending what's behind it, so hulls, oars and the bed show under it); what else changes how
-   far you see in (the user asked: the sun's height and glare, overcast, rain on the water, foam,
-   plankton and river mud by region, your height above the water, the boat's own shadow); cloud
-   shadows on the sea; foam streaks down the wind.
+2. **Storms that frighten (the user, 2026-11-14: "big storms should be scary on the water"):**
+   spray off breaking crests and off the bow when it slams, crests that break and tumble, streaks of
+   foam down the wind, more whitecaps (a gale shows few now), a darker sea under the storm, sound.
+   Then the surface's leftovers (D12 step 2): murk by region, cloud shadows on the sea.
    Then **the day and night cycle** (the user, 2026-11-14): sunsets and sunrises that look good, a
    star sky that is the same every night for navigation (a catalogue from the seed), with variety:
-   planets, meteor showers and comets on fixed dates, and a moon with a small moon of its own or
-   two moons (not decided; it sets the tides). Write it as D13 before building.
+   planets, meteor showers and comets on fixed dates. Decided by the user: **a moon with a small
+   moon of its own** (not two moons), and **a day of 48 minutes** ("maybe we go shorter on all,
+   but later": the weather's ten minutes too). Write it as D13 before building.
 3. **Swell from the lows, crossing seas and the rogue wave group (D12 step 3); the gust front and
    gusts on the water (D12 step 4, D11 step 3).** Sudden weather the user asked about: a sharper
    cold-front shift (2.5 minutes wide now), fog banks, waterspouts.

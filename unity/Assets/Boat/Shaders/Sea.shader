@@ -5,9 +5,12 @@ Shader "Boat/Sea"
     //   - ripples: a tiling texture of small waves (Sea.cs paints it from numbers) laid three sizes
     //     deep at unrelated scales and turns, drifting with the wind, rougher the harder it blows;
     //   - the wake's ripples and foam round the view (Wake.cs);
-    //   - how far you see into the water: light dies with the water it crosses (red first, so sand
-    //     under a little water is turquoise and under a lot is gone), more water when you look along
-    //     the surface than straight down, and less far in murky water;
+    //   - seeing into the water: the sea is drawn after everything else and shows what is behind it
+    //     (a hull, an oar, the bed), bent by the ripples. Light dies with the water it crosses, red
+    //     first: down from the sun to the thing (further when the sun is low) and back up to the eye
+    //     (further when you look along the surface than straight down, so the masthead sees deepest).
+    //     Murk and rain on the water cut it short; the sun's glare off rough water and the sky's
+    //     reflection lie over it; foam hides it; in a boat's shadow there is no glare;
     //   - the sky in the water at a glancing angle, the sun's glint (a wider, softer path far off) and
     //     its light through the thin tops of the crests;
     //   - foam where the crests fold (the waves' Jacobian), whitecaps on the highest crests in a
@@ -24,7 +27,9 @@ Shader "Boat/Sea"
     }
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "Queue" = "Geometry+10" "RenderPipeline" = "UniversalPipeline" }
+        // After everything solid, so the sea can show it through the water (the camera's opaque and
+        // depth textures); it still writes depth, and draws before other see-through things.
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent-100" "RenderPipeline" = "UniversalPipeline" }
 
         Pass
         {
@@ -53,6 +58,8 @@ Shader "Boat/Sea"
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "SeaWaves.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -66,6 +73,7 @@ Shader "Boat/Sea"
             float4 _SeaWind; // the way the wind blows toward (x, z), its strength (0 calm .. 4 gale), its speed (m/s)
             float4 _SeaDriftA, _SeaDriftB, _SeaDriftC; // how far each layer of ripples has drifted (in tiles)
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
+            float _SeaRain; // rain on the water here, 0 to 1 (Sky.cs)
 
             // The wake round the view (Wake.cs): r the ripples' height (m), b foam.
             TEXTURE2D(_WakeTex);
@@ -144,7 +152,9 @@ Shader "Boat/Sea"
                 float3 b0 = Detail(p.xz, 3.7, float2(0.857, 0.515), _SeaDriftB.xy);
                 float3 b1 = Detail(p.xz, 3.7, float2(-0.342, 0.940), _SeaDriftB.zw);
                 float3 c0 = Detail(p.xz, 1.3, float2(0.391, 0.921), _SeaDriftC.xy);
+                // (Rain pocks the water: the smallest ripples stand up.)
                 float steep = _Ripple * sqrt(0.003 + 0.005 * wind);
+                c0.xy *= 1.0 + 2.0 * _SeaRain;
                 float2 slope = ((a0.xy + a1.xy) * 0.22 + (b0.xy + b1.xy) * 0.3 + c0.xy * 0.4 * (1.0 - far)) * steep * (1.0 - 0.6 * far);
 
                 // And the wake: bow waves, rings, the trail astern.
@@ -156,17 +166,28 @@ Shader "Boat/Sea"
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation);
 
-                // The water's own colour, and the bed through it. Light crosses the water down to the bed and
-                // back up to the eye, further when the eye looks along the surface than straight down; red
-                // dies first, then green, then blue, faster in murky water. So sand shows pale turquoise
-                // under a metre or two, green-blue under five, and not at all under twenty.
+                // The water's own colour, lit a little by the sky and the sun.
                 float depth = input.surf.w;
                 half3 body = lerp(_Body.rgb, _Deep.rgb, saturate(0.4 + far));
-                float down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78); // the eye's ray bent into the water
-                float water = depth * (1.0 + 1.0 / max(down, 0.2));
-                half3 through = exp(-half3(0.3, 0.07, 0.045) * _SeaMurk * water);
-                body = lerp(body, _Sand.rgb, through);
                 half3 color = body * (SampleSH(n) * 0.7 + sun * saturate(dot(n, light.direction)) * 0.25);
+
+                // What is behind the water, seen through it, bent by the ripples (not onto something that
+                // stands in front of the water). Light crosses the water down from the sun to the thing and
+                // back up along the eye's ray; red dies first, then green, then blue, faster in murky water.
+                // So sand shows pale turquoise under a metre or two, green-blue under five, and not at all
+                // under twenty; a low sun or a glancing look reaches less deep.
+                float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
+                float here = input.positionCS.w;
+                float behind = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
+                float2 bent = screen + n.xz * 0.04 * saturate((behind - here) * 0.5);
+                float bentBehind = LinearEyeDepth(SampleSceneDepth(bent), _ZBufferParams);
+                if (bentBehind > here) behind = bentBehind;
+                else bent = screen;
+                float along = max(0.0, behind - here) / max(dot(-v, -UNITY_MATRIX_V[2].xyz), 0.2);
+                float down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78); // the eye's ray bent into the water
+                float water = along + along * down / max(light.direction.y, 0.2);
+                half3 through = exp(-half3(0.3, 0.07, 0.045) * _SeaMurk * water) * (1.0 - 0.75 * _SeaRain);
+                color = lerp(color, SampleSceneColor(bent), through);
 
                 // Light through the crests: thin water facing away from the sun, toward the viewer, glows.
                 float lift = saturate(input.surf.y / 1.5 + 0.2);
@@ -182,6 +203,9 @@ Shader "Boat/Sea"
                 float3 h = normalize(light.direction + v);
                 float shine = lerp(700.0, 90.0, saturate(far * 1.5 + 0.08 * _SeaWind.z));
                 color += sun * pow(saturate(dot(n, h)), shine) * lerp(4.0, 0.9, far);
+                // Glare: rough water throws the sun back in a wide patch under it, which lies over whatever
+                // is below. Worst with the sun low and ahead; none in a shadow.
+                color += sun * pow(saturate(dot(n, h)), 40.0) * (0.25 + 0.15 * _SeaWind.z) * lerp(0.03, 1.0, fresnel);
 
                 // Foam: where the crest folds over, torn up by the small waves' heights, and a thinner lace
                 // trailing off it.
@@ -191,7 +215,7 @@ Shader "Boat/Sea"
                 // Whitecaps: in a strong wind the highest crests break, more of them the harder it blows.
                 float white = saturate((_SeaWind.z - 2.0) / 2.0);
                 float top = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1));
-                foam = max(foam, white * saturate((top - 1.05 + 0.5 * white) * 2.5) * (0.25 + 1.5 * lace));
+                foam = max(foam, white * saturate((top - 1.05 + 0.75 * white) * 2.5) * (0.25 + 1.5 * lace));
                 // White water: the waves break where the water is shallower than they are high (over the
                 // reef and the rocks), most on the crests; and a fringe where the sea meets the sand.
                 float breakDepth = max(_SeaHs * 0.9, 0.35);

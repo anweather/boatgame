@@ -87,7 +87,7 @@ Shader "Hidden/Boat/Wake"
                 // Foam where a body churns the water and where the ripples are steep; it fades.
                 // (The height is kept within a hand's breadth or two: a thin deep body would else throw up a wall.)
                 h = clamp(h, -0.2, 0.2);
-                float foam = p.b * _WakeStep2.z + saturate((abs(change) - 0.1) * 0.3) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
+                float foam = p.b * _WakeStep2.z + saturate((abs(change) - 0.1) * 0.15) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
                 return float4(h, p.r, saturate(foam), body.r);
             }
             ENDHLSL

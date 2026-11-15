@@ -139,6 +139,24 @@ public static class SailingTestBuilder
     // The clouds' own render pass (CloudFeature) on each URP renderer, once.
     static void EnsureCloudFeature()
     {
+        // The sea shows what is behind it through the water: it needs the camera's picture of the solid
+        // things and their depth (Sea.shader).
+        foreach (var path in new[] { "Assets/Settings/PC_RPAsset.asset", "Assets/Settings/Mobile_RPAsset.asset" })
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>(path);
+            if (asset == null) continue;
+            asset.supportsCameraOpaqueTexture = true;
+            asset.supportsCameraDepthTexture = true;
+            // At full size: at half, a thing's edge under water is ragged.
+            var so = new SerializedObject(asset);
+            var down = so.FindProperty("m_OpaqueDownsampling");
+            if (down != null)
+            {
+                down.intValue = 0;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            EditorUtility.SetDirty(asset);
+        }
         foreach (var path in new[] { "Assets/Settings/PC_Renderer.asset", "Assets/Settings/Mobile_Renderer.asset" })
         {
             var data = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRendererData>(path);
