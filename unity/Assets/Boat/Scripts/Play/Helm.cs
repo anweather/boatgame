@@ -140,8 +140,8 @@ public class Helm : MonoBehaviour
         // The time of day: 9 earlier, 0 later, half an hour a press (the test's own keys).
         if (Sky.Instance != null)
         {
-            if (kb.digit9Key.wasPressedThisFrame) Sky.Instance.hour = Mathf.Repeat(Sky.Instance.hour - 0.5f, 24f);
-            if (kb.digit0Key.wasPressedThisFrame) Sky.Instance.hour = Mathf.Repeat(Sky.Instance.hour + 0.5f, 24f);
+            if (kb.digit9Key.wasPressedThisFrame) Sky.Instance.ShiftHour(-0.5f);
+            if (kb.digit0Key.wasPressedThisFrame) Sky.Instance.ShiftHour(0.5f);
         }
         float turn = (kb.periodKey.isPressed ? 1f : 0f) - (kb.commaKey.isPressed ? 1f : 0f);
         if (turn != 0f)

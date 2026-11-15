@@ -39,7 +39,7 @@ public class HelmHud : MonoBehaviour
         string set = sail.set > 0.99f ? "full" : sail.set > 0.01f ? "reefed" : "furled";
 
         var text =
-            $"<b>{boat.design.name}</b>   {knots:0.0} kn   heading {heading:000}\n" +
+            $"<b>{boat.design.name}</b>   {knots:0.0} kn{(boat.Root.Aground ? "  <color=#ff6655><b>aground</b></color>" : "")}   heading {heading:000}\n" +
             $"Wind {sea.weather.Name} ({sea.weather.WindSpeed:0} m/s, now {sea.WindAt(boat.transform.position).magnitude:0}), {offWind:0}° off the bow: <b>{point}</b>\n" +
             $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [auto-trim]" : "")}\n" +
             $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
@@ -99,7 +99,8 @@ public class HelmHud : MonoBehaviour
     static string Water(Bilge b)
     {
         if (b.Hold <= 0f) return "Water runs through or off (it never fills)";
-        string state = b.Swamped ? "<color=#ff6655><b>swamped</b></color>" : b.Inflow > 0.001f ? "<color=#ffcc55>shipping water</color>" : "";
+        string holed = b.holed > 0.01f ? $"  <color=#ff6655>holed, {b.holed:0.0} L/s</color>" : "";
+        string state = holed + (b.Swamped ? "<color=#ff6655><b>swamped</b></color>" : b.Inflow > 0.001f ? "<color=#ffcc55>shipping water</color>" : "");
         string bail = b.bailers > 0 ? $"  bailing {b.Outflow * 1000f:0} L/s" : "";
         return $"Water in the hull {b.Water * 1000f:0} L of {b.Hold * 1000f:0} ({b.Fill:P0}) {state}{bail}";
     }

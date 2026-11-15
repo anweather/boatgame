@@ -36,7 +36,7 @@ Sky.Instance.driveSea = false; return 1;' >/dev/null
 
 grep -v '^ *#' "$views" | grep -v '^ *$' | while read -r name clock hour x y z yaw pitch fov weather; do
   force=null; [ -n "$weather" ] && force="new WeatherCells.Local { $(echo "$weather" | sed 's/,/f, /g')f }"
-  u eval "SeaClock.Source = () => (double)$clock; Sky.Instance.hour = ${hour}f; Sky.Instance.force = $force;
+  u eval "SeaClock.Source = () => (double)$clock; Sky.Instance.SetHour(${hour}f); Sky.Instance.force = $force;
 var c = UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${x}f, ${y}f, ${z}f);
 c.transform.rotation = UnityEngine.Quaternion.Euler(-(${pitch}f), ${yaw}f, 0f); c.fieldOfView = ${fov:-60}f; return 1;" >/dev/null
   # The regional weather is baked every half second; then the kept clouds settle.

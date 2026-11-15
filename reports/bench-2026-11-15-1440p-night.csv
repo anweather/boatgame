@@ -1,0 +1,4 @@
+# NVIDIA GeForce RTX 4080 SUPER, AMD Ryzen 7 7700X 8-Core Processor , 2560x1440, Direct3D12, 6000.3.27f1
+view,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,hitches (when:ms over 25)
+aboard-fair,193.1,5.18,4.24,0.49,1.60,11.44,13.79,1930,
+fair-sea,125.8,7.95,5.70,0.48,4.67,11.73,14.15,1259,

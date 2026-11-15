@@ -33,6 +33,92 @@ public class Sky : MonoBehaviour
     [Tooltip("How bright the sky is beside the sun's own light (the air's radiance is for sunlight of 1).")]
     public float exposure = 14f;
 
+    [Header("Day and night (D15)")]
+    [Tooltip("The day runs by the shared clock (in play): 48 minutes a day. Off: the hour stands where it is put (the tools' views).")]
+    public bool dayByClock = true;
+    [Tooltip("The hour when the clock starts.")]
+    public float startHour = 10f;
+    [Tooltip("Days from one full moon to the next; days for the moon's own small moon to go round it; days in a year (the stars rise a little earlier each night).")]
+    public float monthDays = 8f, smallMoonDays = 2.6f, yearDays = 48f;
+    [Tooltip("The full moon's light as a share of the sun's (far more than the real one's: the eye's adjusting is only partly shown).")]
+    public float moonBright = 0.02f;
+    [Tooltip("How big the moon looks (its radius, degrees; the real one's is a quarter of a degree).")]
+    public float moonRadius = 1.1f;
+    float hourShift;
+
+    /// <summary>Days of the shared clock since the midnight before it started (the hour is its fraction).</summary>
+    public double Days => SeaClock.Now / Colony.Day + (startHour + hourShift) / 24.0;
+
+    /// <summary>Puts the hour by hand, and it stands there (a tool's view).</summary>
+    public void SetHour(float h)
+    {
+        dayByClock = false;
+        hour = Mathf.Repeat(h, 24f);
+    }
+
+    /// <summary>Moves the time of day on or back (the test's keys): the day runs on from there.</summary>
+    public void ShiftHour(float by)
+    {
+        if (dayByClock) hourShift += by;
+        else hour = Mathf.Repeat(hour + by, 24f);
+    }
+
+    /// <summary>The way to the moon now, and how much of its face is lit (0 new, 1 full).</summary>
+    public Vector3 MoonDirection { get; private set; } = Vector3.up;
+    public float MoonLit { get; private set; }
+    /// <summary>How far into the night it is (0 by day and at dusk, 1 when the stars are all out).</summary>
+    public float Night { get; private set; }
+
+    static readonly int NightId = Shader.PropertyToID("_Night"), StarXId = Shader.PropertyToID("_StarTurnX"), StarYId = Shader.PropertyToID("_StarTurnY"),
+        StarZId = Shader.PropertyToID("_StarTurnZ"), StarPoleId = Shader.PropertyToID("_StarPole"), NightGlowId = Shader.PropertyToID("_NightGlow"),
+        TrueSunId = Shader.PropertyToID("_TrueSun"), MoonDirId = Shader.PropertyToID("_MoonDir"), MoonSmallId = Shader.PropertyToID("_MoonSmall"),
+        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc");
+    static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
+
+    // The night sky's own things (D15): the moon and its small moon where the day of the month puts
+    // them, the stars turned about the pole by the hour and the day of the year. And whose light it
+    // is: the sun's, or deep in the night the moon's (the same air and clouds, lit far more dimly:
+    // the view adjusts, Adapt). Returns the way to that light and its colour above the air.
+    Vector3 NightSky(Vector3 sunDir, float baseIntensity, out Vector4 light)
+    {
+        double days = Days;
+        float month = (float)(days / monthDays % 1.0);
+        // The moon lags the sun by the day of the month (it rises about three hours later each night),
+        // and swings north and south of the sun's path.
+        MoonDirection = SunDirection(hour - 12f - month * 24f, latitude + 14f * Mathf.Sin(month * 2f * Mathf.PI * 1.07f + 1f));
+        MoonLit = 0.5f * (1f - Vector3.Dot(MoonDirection, sunDir));
+        Night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sunDir.y));
+
+        // The small moon goes round the moon, a little tilted: in front of it for half its round, behind for half.
+        float round = (float)(days / smallMoonDays % 1.0) * 2f * Mathf.PI, r = moonRadius * Mathf.Deg2Rad;
+        var side = Vector3.Cross(MoonDirection, Vector3.up).normalized;
+        var up = Vector3.Cross(side, MoonDirection);
+        var small = (MoonDirection + (side * Mathf.Cos(round) + up * (0.35f * Mathf.Sin(round))) * (r * 4.2f)).normalized;
+
+        // The stars' sphere: turned about the pole once a day and once more a year.
+        var pole = new Vector3(0f, Mathf.Sin(latitude * Mathf.Deg2Rad), Mathf.Cos(latitude * Mathf.Deg2Rad));
+        float turned = (float)((days * (1.0 + 1.0 / yearDays)) % 1.0) * 360f;
+        var toStars = Matrix4x4.Rotate(Quaternion.AngleAxis(turned, pole));
+        SetV(StarXId, toStars.GetRow(0));
+        SetV(StarYId, toStars.GetRow(1));
+        SetV(StarZId, toStars.GetRow(2));
+        SetV(StarPoleId, pole);
+        float gloom = Mathf.Max(Mathf.Max(Here.storm, Here.overcast), Mathf.Max(Here.rainSheet, Here.stratus));
+        SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
+        SetV(NightGlowId, (Vector4)(NightGlow * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
+        SetV(TrueSunId, sunDir);
+        SetV(MoonDirId, new Vector4(MoonDirection.x, MoonDirection.y, MoonDirection.z, r));
+        SetV(MoonSmallId, new Vector4(small.x, small.y, small.z, r * 0.27f * (Mathf.Sin(round) < 0f ? -1f : 1f)));
+        SetV(MoonLightId, (Vector4)(new Color(1f, 0.98f, 0.92f) * Mathf.Lerp(0.3f, 1.1f, Night)));
+
+        // Whose light: the sun's until it is well down, then the moon's while it is up.
+        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.17f, -0.27f, sunDir.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, MoonDirection.y));
+        bool moonlit = sunDir.y < -0.17f && byMoon > 0f;
+        SetF(SunDiscId, moonlit ? 0f : 1f);
+        light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * baseIntensity);
+        return moonlit ? MoonDirection : sunDir;
+    }
+
     /// <summary>The weather map: x0, z0 of its corner and its size (m). It repeats beyond that.</summary>
     public const float MapSize = 120000f;
     const int MapTexels = 512;
@@ -222,16 +308,18 @@ public class Sky : MonoBehaviour
 
         // The sun: where the time of day puts it, its light as it is above the air (the sky shader
         // takes the air's colour off it for each cloud's height).
-        var dir = SunDirection(hour, latitude);
+        if (dayByClock && Application.isPlaying) hour = (float)(Days % 1.0 * 24.0);
+        Colony.hourStandsStill = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
-        if (hour != airHour)
+        var dir = NightSky(SunDirection(hour, latitude), baseIntensity, out var lightNow);
+        if (Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             // The sun moved: the water's picture of the sky and the ambient light catch up now.
             nextProbe = 0f;
             nextAmbient = 0f;
         }
-        if (Time.realtimeSinceStartup >= nextAir || hour != airHour) Air(dir, (Vector4)(sunBase.linear * baseIntensity));
-        var sunLight = (Vector4)(sunBase.linear * baseIntensity * adapt);
+        if (Time.realtimeSinceStartup >= nextAir || Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
+        var sunLight = lightNow * adapt;
         // Under a veil the sun reaching the lower clouds is dimmer.
         SetF(SunDimId, Veiled(Here));
         SetV(SunDirId, dir);
@@ -249,7 +337,8 @@ public class Sky : MonoBehaviour
             // The scene's sun is the sun through the air at sea level: white at noon, gold and dim at dusk.
             sun.transform.rotation = Quaternion.LookRotation(-dir);
             var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y);
-            sun.color = (sunBase.linear * new Color(t.x, t.y, t.z)).gamma;
+            var above = lightNow / Mathf.Max(baseIntensity, 1e-4f);
+            sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z)).gamma;
         }
     }
 
@@ -281,8 +370,10 @@ public class Sky : MonoBehaviour
         if (noonHorizon < 0f) noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, SunDirection(12f, latitude)));
         adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, 8f);
         s *= adapt;
-        horizonLight = Scale(horizonSum / 8f * exposure, s);
-        ambientTopLight = Scale(topSum / 24f * exposure * 1.6f, s);
+        // (By night the sky is never quite black: its own faint glow, more under a moon.)
+        var glow = (Vector4)(NightGlow * (Night * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
+        horizonLight = Scale(horizonSum / 8f * exposure, s) + new Vector3(glow.x, glow.y, glow.z);
+        ambientTopLight = Scale(topSum / 24f * exposure * 1.6f, s) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
     }
@@ -431,7 +522,8 @@ public class Sky : MonoBehaviour
         if (storms == null) return Here.storm;
         const int n = RegionTexels;
         float u = Mathf.Clamp((xz.x - stormsX0) / MapSize * n - 0.5f, 0f, n - 1f), v = Mathf.Clamp((xz.y - stormsZ0) / MapSize * n - 0.5f, 0f, n - 1f);
-        int i = Mathf.Min((int)u, n - 2), j = Mathf.Min((int)v, n - 2);
+        if (float.IsNaN(u) || float.IsNaN(v)) return Here.storm;
+        int i = Mathf.Clamp((int)u, 0, n - 2), j = Mathf.Clamp((int)v, 0, n - 2);
         float fu = u - i, fv = v - j;
         float low = Mathf.Lerp(storms[j * n + i], storms[j * n + i + 1], fu), high = Mathf.Lerp(storms[(j + 1) * n + i], storms[(j + 1) * n + i + 1], fu);
         return Mathf.Lerp(low, high, fv) / 255f;

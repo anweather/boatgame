@@ -54,8 +54,24 @@
     of the view, dropped past 4.6 km. Building took about 2.5 s in the
     Editor, on other threads. The nearest island's depths go to the sea's
     shader (pale water, white water on the reef).
-- **Not yet:** how a crew finds an island they can't see (birds, a cloud
-  standing over land, floating weed, the song: docs/IDEAS.md); bushes, rocks
+  - **A cloud standing over land** (2026-11-15; `Sky.LandClouds`, and
+    `Density` in `SkyCommon.hlsl`): by day a tower of cloud builds over each
+    of the four islands nearest the view, from mid-morning, gone after dusk,
+    the bigger the island the bigger the cloud. It stands still while the
+    other clouds drift, and stands taller than they do: seen from 5 km, past
+    the haze. (The islands go to the cloud shader by themselves: the clouds
+    read the weather's picture pushed about by kilometres, which would have
+    stood the cloud off its island.)
+  - **Hitting the ground** (2026-11-15; `Boat.Touch`): a hull that loses
+    half its speed to the ground has struck. On coral or rock it is holed,
+    the harder the worse (`Bilge.holed`, litres a second), and leaks until
+    it is mended; sand only stops it. The readout says "aground" and what
+    was struck. The home island's reef is never less than 0.2 m under: a
+    canoe floats over it, a longship would not.
+- **Not yet:** mending a holed hull (the test's Backspace puts a boat back
+  whole); surf that throws a boat onto the reef; the other signs of an
+  island a crew can't see (floating weed, the green of a lagoon on a
+  cloud's base, the song: docs/IDEAS.md); bushes, rocks
   and paths on land; surf on the beaches; palms that sway and can be walked
   into; a village; islands in groups; the cost on the GPU and in a build.
   The squares make islands evenly scattered: real seas have chains and

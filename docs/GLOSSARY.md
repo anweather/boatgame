@@ -129,6 +129,10 @@ new idea.
 **Luffing**
 : A sail let out so far it lines up with the wind and flaps, pushing nothing.
 
+**Moon** and **small moon**
+: The moon goes round in a month of 8 days and shows its phase; it has one
+  small moon of its own, which goes round it in 2.6 days (D15).
+
 **Motor canoe**
 : The sailing test's own fast boat: a dugout with a motor over the stern, to
   feel the sea at speed. Not one of the game's boats (they have oars and
@@ -153,6 +157,10 @@ new idea.
   **close reach**, **in irons** (into the wind, can't sail). **Tacking** is
   turning through the wind.
 
+**Pole star**
+: The one star that stands still: over the north, as high as the latitude.
+  The rest of the night sky turns about it (D15).
+
 **Polar**
 : A boat's speed at each angle off the wind (and its heel and leeway):
   what `tools/polar.sh` measures.
@@ -168,6 +176,10 @@ new idea.
 **Sheet**
 : The line that sets how far the sail can swing out. Haul it in to point
   higher; let it out until just before the sail luffs. **Trim** is setting it.
+
+**Slam**
+: A hull coming down hard on the water off a crest, measured in the boat's
+  own weights (`Boat.Slam`): 1 and up is felt.
 
 **Sign**
 : What the world shows before a danger: white water before a reef, high cloud

@@ -16,7 +16,7 @@ public class SeaSound : MonoBehaviour
     AudioClip landing;
     Vector3 eyeBefore;
     bool had;
-    float lastLanding, moving;
+    float lastLanding, lastStruck, moving;
     Boat[] boats = new Boat[0];
     float nextLook;
 
@@ -141,6 +141,13 @@ public class SeaSound : MonoBehaviour
             {
                 throttle = Mathf.Abs(near.Motor.throttle);
                 racing = near.Motor.InWater ? 0f : 1f; // out of the water the propeller races
+            }
+            // Striking the ground: the same knock, deeper and with no hiss of water after it.
+            if (near.StruckAt > lastStruck)
+            {
+                lastStruck = near.StruckAt;
+                thump.pitch = 0.55f;
+                thump.PlayOneShot(landing, Mathf.Clamp01(near.StruckBy / 4f) * close * volume);
             }
             if (near.Slam > 0.8f && Time.time - lastLanding > 0.35f)
             {

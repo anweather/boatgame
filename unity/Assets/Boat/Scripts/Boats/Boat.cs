@@ -173,6 +173,13 @@ public class Boat : MonoBehaviour
             Oars.starboard = -steer * 0.7f;
         }
 
+        // (The speed it had before it touched the ground, for Touch.)
+        if (Time.time - touchedAt > 0.1f)
+        {
+            var free = Body.linearVelocity;
+            free.y = 0f;
+            freeSpeed = free.magnitude;
+        }
         // Thrown clear of the water (off a crest, at speed): how long for.
         bool clear = true;
         foreach (var b in Craft) clear &= b.Hull.Submerged <= 0.0005f;
@@ -381,6 +388,65 @@ public class Boat : MonoBehaviour
         piece.gameObject.AddComponent<Rigidbody>().mass = Beam.Mass;
         piece.gameObject.AddComponent<CapsuleCollider>();
         Destroy(piece.gameObject, 8f);
+    }
+
+    /// <summary>Whether the hull is on the ground now (a reef, a beach, a rock).</summary>
+    public bool Aground => Time.time - touchedAt < 0.3f;
+    /// <summary>The last time the hull struck the ground hard, and how hard (the speed it lost, m/s).</summary>
+    public float StruckAt { get; private set; } = -100f;
+    public float StruckBy { get; private set; }
+    float touchedAt = -100f;
+
+    // Hitting the ground (an island's: reef, rock, sand): a touch is nothing, but a hull that loses
+    // real speed to it has struck. On coral or rock it is holed, the harder the worse, and leaks
+    // until it is mended (D9; mending is still to come: the test's Backspace puts the boat back
+    // whole); sand only stops it. The sign is the pale and the white water over the shallows (D2).
+    float freeSpeed, firstTouch = -100f;
+    bool struck;
+    static readonly List<IslandPlan> under = new();
+    static Islands islands;
+
+    void OnCollisionEnter(Collision hit) => Touch(hit);
+    void OnCollisionStay(Collision hit) => Touch(hit);
+
+    void Touch(Collision hit)
+    {
+        if (hit.rigidbody != null) return; // another boat: the beams' business
+        if (Time.time - touchedAt > 0.5f)
+        {
+            firstTouch = Time.time;
+            struck = false;
+        }
+        touchedAt = Time.time;
+        // Struck: it has lost half the speed it came with (and a walking pace at least) soon after touching.
+        var going = Body.linearVelocity;
+        going.y = 0f;
+        float lost = freeSpeed - going.magnitude;
+        if (struck || Time.time - firstTouch > 1.5f || lost < Mathf.Max(1.5f, freeSpeed * 0.5f)) return;
+        struck = true;
+        StruckAt = Time.time;
+        StruckBy = Time.time - firstTouch < 0.6f ? freeSpeed : lost;
+        var at = hit.GetContact(0).point;
+        Wake.Splash(at, 0.6f + design.beam * 0.5f, 0.15f);
+        // What it struck: the island's plan says (coral and rock break planks; sand doesn't).
+        float hard = 0f;
+        if (islands == null) islands = FindFirstObjectByType<Islands>();
+        if (islands != null)
+        {
+            IslandPlan.Near(islands.seed, new Vector2(at.x, at.z), 10f, under);
+            foreach (var plan in under)
+            {
+                plan.Shape(new Vector2(at.x, at.z), out float coral, out float rock, out _);
+                hard = Mathf.Max(hard, Mathf.Max(coral, rock));
+            }
+        }
+        string what = hard > 0.4f ? "the reef" : "the sand";
+        if (hard > 0.4f && Bilge.Hold > 0f)
+        {
+            Bilge.holed += Mathf.Min((StruckBy - 1.2f) * (StruckBy - 1.2f) * 0.5f, 12f);
+            Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: the hull is holed ({Bilge.holed:0.0} L/s)");
+        }
+        else Tell($"Ran onto {what} at {StruckBy * 1.944f:0} knots");
     }
 
     void Tell(string news)

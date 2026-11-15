@@ -73,8 +73,8 @@ All on branch `u1-sailing-test` (not merged to `main`).
   sea); its body goes for the nearest bird in the air and, if it closes, that bird is gone for 90 s
   and the hawk sits on its roost to eat. Tested (stays on its island, comes down on the roost, terns
   up, nothing by night). Shots were taken (`hk1-*` in the session's scratchpad) but **not looked
-  at**: the user paused the work to play. The hour still stands still
-  (`Colony.hourStandsStill`): the night is black until the night sky (now D15) is built.
+  at**: the user paused the work to play. The day now runs by the
+  clock (D15), so the birds' morning and evening streams are the real ones.
 - **The island generator (D13; `IslandPlan`, `Islands`, `Land.shader`, `Look/PalmShape`):** the user
   asked for "a good island generator", "a lot of islands, but very far apart so you can't just see
   them in the distance", with LOD, and said to make judgement calls. Islands come from the seed on
@@ -235,7 +235,24 @@ motor), 18 knots, sheds its water. It is the test's own, not one of the game's b
 drives it on autopilot and prints whether it leaves the water: it does (in a fresh breeze, head
 on, flights to 0.6 s, about 5% of the time; in a strong wind to 1 s; across the waves hardly at
 all). It lands on plain buoyancy: there is no slamming yet (`Hull`'s note). Waits for the user to
-say how it feels. Left: then the cheap
+say how it feels.
+**Then "let's do all 7" (the user, 2026-11-15), the seven gaps in how the ocean feels to cross, a
+first pass each, all waiting for the user to judge in play:**
+(1) slamming (`Hull.Slamming`; landings to 4.7 weights);
+(2) water thrown at speed (a burst from both sides on a landing, a tail behind the motor, a white
+track astern: `Spray`, `Wake`);
+(3) sound (`SeaSound`: made from numbers, **never heard by Claude**, only checked to be playing)
+and the view aboard (it takes 0.3 of the boat's heel and pitch, dips on a landing or a grounding,
+opens up to 8 degrees with speed: `Sailor.rideShare`, `joltBy`, `widenBy`);
+(4) the sea under a far storm is higher and whiter (`Sea.Rough`, D12);
+(5) a cloud standing over each island near, by day (`Sky.LandClouds`, D13);
+(6) the day by the clock and the night sky (D15: 48 minutes, starting at 10:00; stars, pole star,
+moon and small moon, moonlight);
+(7) grounding (`Boat.Touch`, D13: sand stops a boat, coral and rock hole it; no mending yet).
+Known gaps in these: no planets, meteors or comets; the star catalogue is a scatter with no
+constellations to name; clouds by moonlight and the orange glow at moonrise are as the sun's and
+not judged; the far storm's pale band is faint; the landing spray was only judged in one still.
+Left: then the cheap
 performance items if wanted (cloud march cuts, buoyancy in a Burst job for four boats, two shadow
 cascades). The hawk's screenshots are still not judged.
 
@@ -256,12 +273,10 @@ time it"), and ask where it lives and how deadly it is.
    what's left:** crests that break and tumble, sound, lightning and the gust front (D11 step 3), a
    higher sea (the rogue wave group and swell from the lows, D12 step 3), better streaks near the
    view, stronger crest spray. Then the surface's leftovers (D12 step 2): murk by region.
-   Then **the day and night cycle** (the user, 2026-11-14): sunsets and sunrises that look good, a
-   star sky that is the same every night for navigation (a catalogue from the seed), with variety:
-   planets, meteor showers and comets on fixed dates. Decided by the user: **a moon with a small
-   moon of its own** (not two moons), and **a day of 48 minutes** ("maybe we go shorter on all,
-   but later": the weather's ten minutes too). Write it as D15 before building (D13 is the islands, D14 the life). When the day runs by
-   the clock, set `Colony.hourStandsStill` false.
+   **The day and night cycle is built, a first pass (D15):** the day by the clock, stars from the
+   seed, the pole star, the moon with its small moon. Still to come from the user's asking
+   (2026-11-14): planets, meteor showers and comets on fixed dates; and "maybe we go shorter on
+   all, but later" (the weather's ten minutes too).
 3. **Swell from the lows, crossing seas and the rogue wave group (D12 step 3); the gust front and
    gusts on the water (D12 step 4, D11 step 3).** Sudden weather the user asked about: a sharper
    cold-front shift (2.5 minutes wide now), fog banks, waterspouts.
@@ -323,8 +338,8 @@ Then the sky's list:
 - A `tools/shots.sh` started at 11:19 on 2026-11-14 (process 205192) is still polling the Editor
   every 5 seconds and will never finish (seen still running on 2026-11-15). It takes no shots and
   does no harm; the user can end it with `kill 205192`.
-- The sea is one sea to the horizon, from the wind where the view is: rougher water under a far
-  storm, and one sea for two crews far apart, need the sea's state as a field (D12, "Not yet").
+- The sea under a far storm is higher (D12, `Sea.Rough`), but the bank is still the one for the
+  wind where the view is: one sea for two crews far apart needs the bank itself as a field.
 - The raft floats high (820 kg on 3.7 m3 of logs: about 11 cm under of 40, like balsa). As heavy
   as real logs (2100 kg) it sat half under but made 0.5 knots where it makes 1.7: left as it was.
 - Patterns (the user sent a shot of a grid in the far water, 2026-11-14): fixed by laying each layer

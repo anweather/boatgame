@@ -232,11 +232,28 @@
     and the fringe on the sand use the same bubbles as the open sea's foam.
     Still to judge: foam patches far off in a storm are ragged streaks now
     but may still be too big.
-- **Not yet:** the sea is the same sea out to the horizon (the wind where
-  the view is). A storm five kilometres off should have rougher water under
-  it: that needs the sea's state as a field over the map. And in multiplayer
-  two crews a long way apart would each get the sea for their own place;
-  boats near each other agree.
+  - **The sea under a storm** (2026-11-15; `Sea.Rough`, `SeaRough` in
+    `SeaWaves.hlsl`): the weather's storms are over places, and every wave
+    of the bank stands higher under one than where the view is (and lower
+    out from under one), by what the wind there would raise in time, held
+    between half and twice (the same waves can't be scaled further without
+    looping over). The shader and `Sea.Sample` read the same picture of the
+    storms (Sky's regional weather, a kilometre a texel), so a boat over
+    there floats on the water drawn there (`tools/float.cs` still within
+    1.4 cm). The foam's fold, the whitecaps and the roughness go by the
+    wind there too; and past where the mesh can show a crest break, the sea
+    is as white as a sea in that wind is (Monahan's cover), so the water
+    under a storm some kilometres off is a pale band under its cloud.
+  - **Slamming** (2026-11-15; `Hull.Slamming`, Kerner's second part): a
+    face of the hull that goes under fast is stopped hard, by how fast its
+    wetted area grows. A boat thrown off a crest lands at up to 4.7 of its
+    own weights (the motor canoe at 18 knots into a 2 m sea); a raft afloat
+    feels nothing of it. `Boat.Slam` is what the spray, the sound and the
+    view's jolt go by.
+- **Not yet:** the bank itself is still the sea for the wind where the view
+  is: a storm's own long waves come only when the view is under it, and in
+  multiplayer two crews a long way apart would each get the bank for their
+  own place; boats near each other agree.
 - **Reopen if:** the buoyancy's cost matters (move it to a job, or float
   boats on fewer waves); boats visibly float off the drawn water in a short
   steep sea; the sea's memory makes a calm after a storm too slow to come.

@@ -88,7 +88,7 @@ public class Bilge
         launching -= dt;
 
         // In: over each stretch of gunwale that's under the sea, and through the seams.
-        float q = design.leak * 0.001f;
+        float q = (design.leak + holed) * 0.001f;
         if (launching <= 0f && Vector3.Dot(t.up, Vector3.up) > 0f) q += OverTheSide(hull, port) + OverTheSide(hull, starboard);
         Inflow = q;
         Water = Mathf.Min(Hold, Water + q * dt);
@@ -179,8 +179,12 @@ public class Bilge
     public void Pour(float volume) => Water = Mathf.Clamp(Water + volume, 0f, Hold);
 
     /// <summary>Empty it (the boat was put back at its start).</summary>
+    /// <summary>Water coming in through holes knocked in the hull (litres a second): Boat.Strike adds to it.</summary>
+    public float holed;
+
     public void Empty()
     {
+        holed = 0f;
         Water = 0f;
         shift = shiftSpeed = Vector2.zero;
         started = false;

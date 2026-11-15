@@ -51,7 +51,7 @@ public class Sailor : MonoBehaviour
     [Tooltip("How much the view opens for each m/s over a walk (degrees).")]
     public float widenBy = 0.9f;
 
-    float dip, dipSpeed, joltedAt, restFov;
+    float dip, dipSpeed, joltedAt, restFov, struckSeen;
     Vector3 feet; // on the boat (local)
     float yaw, pitch; // yaw from the boat's heading
     Arms arms;
@@ -297,6 +297,11 @@ public class Sailor : MonoBehaviour
         {
             joltedAt = Time.time;
             dipSpeed -= Mathf.Min(root.Slam, 6f) * joltBy;
+        }
+        if (root.StruckAt > struckSeen)
+        {
+            struckSeen = root.StruckAt;
+            dipSpeed -= Mathf.Min(root.StruckBy, 8f) * joltBy;
         }
         float dt = Mathf.Min(Time.deltaTime, 0.05f);
         dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;

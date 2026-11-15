@@ -35,6 +35,7 @@ float2 _CloudWindDir;     // the way the clouds drift (x, z), for their tops lea
 float4 _CloudWind;        // x, z: how far the clouds have drifted (m); y: how far they've boiled; w: time (s)
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
 float3 _SunDirection, _SunColor;
+float _SunDisc;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
 static const float Earth = 6371000.0;
@@ -179,7 +180,7 @@ float3 Atmosphere(float3 d, float3 sun)
 {
     float3 through;
     float3 col = AirSky(d, sun, through) * _SkyExposure * _SunColor;
-    col += _SunColor * through * smoothstep(0.99955, 0.9998, dot(d, sun)) * 20.0; // the disc
+    col += _SunColor * through * smoothstep(0.99955, 0.9998, dot(d, sun)) * 20.0 * _SunDisc; // the disc (not when the light is the moon's)
     return col;
 }
 
