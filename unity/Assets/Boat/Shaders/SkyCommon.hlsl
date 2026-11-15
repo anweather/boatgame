@@ -258,9 +258,15 @@ float Density(float3 p, float dist, out float local, out float storm)
     // circles. (24 km divides the clouds' 120 km.)
     float2 warp = float2(Noise2(q.xz / 24000.0, 0.21), Noise2(q.xz / 24000.0, 0.71)) - 0.5;
     float4 rg = Region(p.xz - lean + warp * 9000.0);
-    // The rain sheet (nimbostratus): thick, dark, from the cloud base up to 4 km, its underside lumpy.
-    float rainSheet = Region2(p.xz - lean).b;
-    storm = max(max(rg.b, rg.a * 0.5), rainSheet * 0.8); // darker under a storm, greyer under a sheet
+    // The rain sheet (nimbostratus): thick and dark where it rains, up to 4 km. A front is a nearly
+    // straight line, but its sheet's edge isn't: it is read a few kilometres off by slow noise (bays and
+    // tongues) and by quicker noise (a ragged rim), so it never shows as a ruled bar across the sky.
+    float2 stray = warp * 7000.0 + (float2(Noise2(q.xz / 6000.0, 0.37), Noise2(q.xz / 6000.0, 0.91)) - 0.5) * 3000.0;
+    float rainSheet = Region2(p.xz - lean + stray).b;
+    // Its leading edge is thin and high (it comes on as the grey veil lowering) and breaks into patches;
+    // the base comes down to the cloud base only where the sheet is thick. Dark only where it's thick.
+    float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
+    storm = max(max(rg.b, rg.a * 0.5), rainSheet * sqrt(rainSheet) * 0.8); // darker under a storm, greyer under a sheet
     float sheets = max(MidLayer(p, q), Anvil(q, layer, rg.b));
     float boost = 1.0 + 1.5 * storm;
 
@@ -291,14 +297,34 @@ float Density(float3 p, float dist, out float local, out float storm)
     float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), 0.16, type) * lerp(1.0, 0.08 + 0.92 * foot, type);
     float tower = smoothstep(0.0, 0.8, rg.g) * 0.6 * (0.5 + 0.5 * heads);
     float top = max(low, max(tower, smoothstep(0.0, 1.0, core) * 0.85 * (0.75 + 0.25 * heads)));
-    top = max(top, rainSheet * (0.24 + 0.08 * cells.g));
-    float rim = max(max(foot, saturate(rainSheet * 2.0)), max(mass, saturate(core * 2.0)));
+    // The sheet's own top, base (lumpy underneath: hanging shreds a few hundred metres deep) and rim.
+    // Where its base is above the low clouds' tops it is a layer of its own over them (a deck under a
+    // lowering veil); where it has come down into them, they are one cloud from the cloud base up.
+    float sheetTop = sheetBase + smoothstep(0.0, 0.6, rainSheet) * (0.22 + 0.08 * cells.g) * (1.0 - 0.6 * sheetBase / 0.2);
+    float sheetRim = saturate((rainSheet - (1.0 - cells.r * 0.7 - small.r * 0.3) * 0.35 * (1.0 - rainSheet)) * 2.4);
+    float sheetBottom = max(0.0, sheetBase + (small.r - 0.5) * 0.03 * saturate(rainSheet * 3.0));
+    float rim = max(foot, max(mass, saturate(core * 2.0)));
+    float bottom = 0.0;
+    if (sheetRim >= 0.02 && sheetTop > top && layer < sheetTop)
+    {
+        if (sheetBottom <= top)
+        {
+            top = sheetTop;
+            rim = max(rim, sheetRim);
+        }
+        else if (layer > sheetBottom)
+        {
+            top = sheetTop;
+            rim = sheetRim;
+            bottom = sheetBottom;
+        }
+    }
     if (rim < 0.02 || layer >= top)
     {
         local = 1.0;
         return sheets * boost;
     }
-    local = layer / top;
+    local = (layer - bottom) / (top - bottom);
     // The envelope: how far inside the cloud the point is, 0 at its rim, its top and its base, 1 in its
     // heart. For low clouds it rises all the way across the cloud and all the way down from its top (a
     // deck's top is flat and it fills its footprint, a cumulus is a dome), so the noise carves the whole
@@ -307,7 +333,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     // toward the sides that the sides are carved as deep.
     float tall = saturate((top - 0.25) * 3.0);
     float roof = lerp(pow(saturate(1.0 - local), lerp(0.3, 0.8, type)), saturate((top - layer) / 0.18), tall);
-    float envelope = saturate(rim * lerp(2.2, 1.3, type)) * roof * saturate(layer / lerp(0.012, 0.02, tall));
+    float envelope = saturate(rim * lerp(2.2, 1.3, type)) * roof * saturate((layer - bottom) / lerp(0.012, 0.02, tall));
     // How deep the noise carves: decks least, cumulus nearly through; tall clouds less, in bigger
     // billows (or their tops break into shreds).
     float carve = lerp(lerp(0.5, 0.8, type), 0.7, tall);
@@ -421,7 +447,12 @@ float4 Rain(float3 d, float jitter)
     for (int i = 0; i < steps; i++)
     {
         float3 p = camera + d * t;
-        float rain = max(saturate((Region(p.xz).b - 0.35) * 2.5), saturate(Region2(p.xz).b * 1.5 - 0.3) * 0.5);
+        // (Under a storm, and under the rain sheet where it is thick: its thin leading edge is dry. Its
+            // edge wanders as the sheet's does.)
+            float2 where = p.xz + _CloudWind.xz;
+            float2 stray = (float2(Noise2(where / 24000.0, 0.21), Noise2(where / 24000.0, 0.71)) - 0.5) * 7000.0
+                + (float2(Noise2(where / 6000.0, 0.37), Noise2(where / 6000.0, 0.91)) - 0.5) * 3000.0;
+            float rain = max(saturate((Region(p.xz + stray).b - 0.35) * 2.5), saturate(Region2(p.xz + stray).b * 2.2 - 1.0) * 0.5);
         if (rain > 0.0)
         {
             float3 q = float3(p.x + _CloudWind.x, p.y + _CloudWind.w * 8.0, p.z + _CloudWind.z);

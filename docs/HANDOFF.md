@@ -288,8 +288,12 @@ Then the sky's list:
   it reads as a flat mass or part of a deck. The old code's `tower-near` view looks the same, so
   it's phase 3's shapes, not the weather; storms (which have a core) draw well. Worth fixing with
   phase 3, since the start's tower is meant to be the first thing to read.
-- The rain sheet's leading edge and the far grey veil draw as a straight dark band along the
-  horizon in several views (`front-04`, `tower-far`): the sheet's look, not its placement.
+- The rain sheet's ruled dark bar is fixed (the user sent a shot of it, 2026-11-14): in
+  `SkyCommon.hlsl`'s `Density` the sheet is read a few kilometres off by noise (a wandering, ragged
+  edge), comes on thin and high and lowers as it thickens (a layer of its own over any deck until it
+  reaches it), has a lumpy base, and rains only where thick. Views `front-edge`, `front-edge2` and
+  `front-04` to `front-14` show it. Its dark masses still have rather flat, hard-edged faces, and the
+  sheet overhead at the rain's start is patchier than a real nimbostratus.
 - The wind turns in the northern hemisphere's sense always (`WeatherCells.Wind`); `Sky.latitude`
   isn't read. A southern map would need the sign flipped.
 - Stratus is filled (0.7 in every warm sector) but not drawn, so the warm sector shows as a deck.

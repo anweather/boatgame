@@ -31,6 +31,10 @@ front-10     600  15.5       0 4      0  110  25
 front-12     720  15.5       0 4      0  110  25
 front-14     840  15.5       0 4      0  110  25
 front-16     960  15.5       0 4      0  110  25
+# The same rain sheet seen edge on from 9 km off, from beside a cay to the south-east (it once drew as
+# a ruled dark bar across the sky: its edge must wander and come on thin and high).
+front-edge    45  11      5108 4  -5988   19   6
+front-edge2   45  11      5108 4  -5988  350  12
 # Its cold front coming (it passes at about 31 minutes): the line of towers, then clearing behind.
 cold-26     1560  15.5       0 4      0  110  12
 cold-28     1680  15.5       0 4      0  110  12
