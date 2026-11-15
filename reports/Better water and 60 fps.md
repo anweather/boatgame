@@ -127,7 +127,7 @@ cascades are about 1 to 2 ms on a fast card.
 
 - **The machine to hold 60 fps on is a tier down from the one this is built on.** That one is an
   RTX 4080 Super with a Ryzen 7 7700X, on a 4K 60 Hz screen. A tier down is taken to mean an
-  **RTX 4070 class card** (or a Radeon RX 7800 XT). Proposed, not yet agreed: 60 fps at 1440p drawn
+  **RTX 4070 class card** (or a Radeon RX 7800 XT). Agreed: 60 fps at 1440p drawn
   in full on that card, and 4K by drawing at about two thirds and scaling up. The 1.65 ms measured
   by others for three FFT cascades was on exactly that class of card.
 - **Realistic water, not stylised:** "more realistic water to set it apart since we did the same

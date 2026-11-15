@@ -189,7 +189,7 @@ All on branch `u1-sailing-test` (not merged to `main`).
 ## Decisions from the user to keep
 
 - **60 fps on a tier down from this PC** (2026-11-15). This PC is an RTX 4080 Super, Ryzen 7 7700X,
-  4K 60 Hz; a tier down is taken as an RTX 4070 class card. Proposed and not yet agreed: 1440p in
+  4K 60 Hz; a tier down is taken as an RTX 4070 class card. Agreed: 1440p in
   full, 4K scaled up from two thirds. Nothing has been measured yet: a frame-time readout and a
   Windows build come first (`reports/Better water and 60 fps.md`).
 - **Realistic water to set the game apart, as the clouds are** (2026-11-15): not stylised. The order
