@@ -62,7 +62,14 @@ All on branch `u1-sailing-test` (not merged to `main`).
   before dusk, ashore in a storm. The readout names the birds in sight and the way the homing ones
   fly (the way to land). 8 tests; judged on screenshots with time frozen (a tern close up, the
   wheeling flock, a frigatebird, a tern flying toward the island at dusk). Not seen in a shot: a
-  chase, boobies (none on the home island), the dawn stream. The hour still stands still
+  chase, boobies (none on the home island), the dawn stream. **The hawk** (a hunter, added at the
+  user's asking): one or two on each high island, roosting on its highest ground; it circles over
+  the island and once a round (75 to 120 s) comes down on the terns' roost, and every tern there
+  goes up in a cloud (`Colony.Alarm`, pure, so it is the same for every player and seen from the
+  sea); its body goes for the nearest bird in the air and, if it closes, that bird is gone for 90 s
+  and the hawk sits on its roost to eat. Tested (stays on its island, comes down on the roost, terns
+  up, nothing by night). Shots were taken (`hk1-*` in the session's scratchpad) but **not looked
+  at**: the user paused the work to play. The hour still stands still
   (`Colony.hourStandsStill`): the night is black until the night sky (now D15) is built.
 - **The island generator (D13; `IslandPlan`, `Islands`, `Land.shader`, `Look/PalmShape`):** the user
   asked for "a good island generator", "a lot of islands, but very far apart so you can't just see

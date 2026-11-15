@@ -71,8 +71,16 @@
     running, and the hour standing still); a pirate goes where there are
     birds to rob and nowhere without that reason; a bird's place never
     jumps.
-- **Not yet:** a hunter of birds near the islands (a hawk or sea eagle:
-  flocks that burst up in a panic); boobies flying in lines; birds perching
+  - **The hawk** (a hunter, added after the first three): one or two on each
+    high island, roosting on its highest ground. It never leaves the island:
+    it circles over it and, once in a round of 75 to 120 seconds, comes down
+    fast on the terns' roost. While it does, every bird at that roost is up
+    in a cloud over it (pure arithmetic, like the rest: the same for every
+    player, and seen from the sea as birds going up over an island and
+    settling again). Its body goes for the nearest bird in the air; if it
+    closes, that bird is gone for a minute and a half and the hawk sits on
+    its roost to eat. Not yet judged by eye.
+- **Not yet:** boobies flying in lines; birds perching
   in the palms (they sit on the ground under them); calls; fish, turtles,
   whales, sharks; birds following fish that follow the weather; seasons
   (nesting, migration); the chase and the catch seen by every player alike

@@ -22,7 +22,7 @@ public static class BirdShape
             tris.Add(v); tris.Add(v + 1); tris.Add(v + 2);
         }
 
-        bool frigate = kind == BirdKind.Frigatebird, booby = kind == BirdKind.Booby;
+        bool frigate = kind == BirdKind.Frigatebird, booby = kind == BirdKind.Booby, hawk = kind == BirdKind.Hawk;
         // The body: a spindle from bill to tail, thicker for a booby.
         float length = frigate ? 0.42f : booby ? 0.5f : 0.44f, girth = booby ? 0.06f : 0.045f;
         var bill = new Vector3(0f, 0f, length * 0.5f);
@@ -34,7 +34,8 @@ public static class BirdShape
             Tri(rump, ring[i], ring[(i + 1) % 4]);
         }
         // The wings: an inner and an outer panel each side. A frigatebird's are bent sharply back at the wrist.
-        float chord = frigate ? 0.11f : booby ? 0.12f : 0.13f, sweep = frigate ? 0.2f : booby ? 0.08f : 0.1f, wrist = frigate ? 0.08f : 0.02f;
+        // (A hawk's are broad and blunt, for soaring over land.)
+        float chord = hawk ? 0.21f : frigate ? 0.11f : booby ? 0.12f : 0.13f, sweep = hawk ? 0.03f : frigate ? 0.2f : booby ? 0.08f : 0.1f, wrist = frigate ? 0.08f : 0.02f;
         for (int s = -1; s <= 1; s += 2)
         {
             var rootFront = new Vector3(s * 0.03f, 0.01f, 0.1f);
@@ -47,12 +48,18 @@ public static class BirdShape
             Tri(midFront, tip, midBack, 0.52f, 1f, 0.52f);
         }
         // The tail: forked for a tern, a long scissor for a frigatebird, a wedge for a booby.
-        float tail = frigate ? 0.3f : booby ? 0.14f : 0.13f, fork = frigate ? 0.07f : booby ? 0f : 0.045f;
+        float tail = frigate ? 0.3f : booby ? 0.14f : hawk ? 0.17f : 0.13f, fork = frigate ? 0.07f : booby || hawk ? 0f : 0.045f;
         var tailRoot = new Vector3(0f, 0f, -length * 0.3f);
         if (fork > 0f)
         {
             Tri(tailRoot + Vector3.right * 0.02f, tailRoot + new Vector3(fork, 0f, -tail), tailRoot + new Vector3(0f, 0f, -tail * 0.35f));
             Tri(tailRoot - Vector3.right * 0.02f, tailRoot + new Vector3(0f, 0f, -tail * 0.35f), tailRoot + new Vector3(-fork, 0f, -tail));
+        }
+        else if (hawk)
+        {
+            // A fan.
+            Tri(tailRoot + Vector3.right * 0.03f, tailRoot + new Vector3(0.09f, 0f, -tail), tailRoot + new Vector3(-0.09f, 0f, -tail));
+            Tri(tailRoot + Vector3.right * 0.03f, tailRoot + new Vector3(-0.09f, 0f, -tail), tailRoot - Vector3.right * 0.03f);
         }
         else Tri(tailRoot + Vector3.right * 0.03f, tailRoot + new Vector3(0f, 0f, -tail), tailRoot - Vector3.right * 0.03f);
 

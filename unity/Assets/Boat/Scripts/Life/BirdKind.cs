@@ -21,6 +21,12 @@ public enum BirdDoing
     Soaring,
     /// <summary>A pirate with no one to rob in reach, idling near home (food, unmet).</summary>
     Loitering,
+    /// <summary>A hunter circling high over its island, watching the birds below (food, not yet pressing).</summary>
+    Patrolling,
+    /// <summary>A hunter coming down on the birds at their roost (food).</summary>
+    Stooping,
+    /// <summary>Up off the roost in a cloud with the others, a hunter overhead (safety).</summary>
+    Alarmed,
 }
 
 // A kind of sea bird, as numbers (D14): how it flies, how far it will go from land, when it leaves and
@@ -31,12 +37,15 @@ public enum BirdDoing
 //   - the tern: small, white, in flocks; never far from land (prey);
 //   - the booby: bigger, flies low in lines, dives from a height; goes twice as far (prey);
 //   - the frigatebird: huge, black, soars high and never touches the water. It robs the others of
-//     their catch (a pirate), so it goes where they are fishing, and no further than it must.
+//     their catch (a pirate), so it goes where they are fishing, and no further than it must;
+//   - the hawk: broad wings, brown; one or two to a high island. It hunts the other birds where they
+//     gather (a hunter), so it never leaves its island: it circles over it and, every minute or two,
+//     comes down on the roost, and the birds there go up in a cloud.
 public sealed class BirdKind
 {
     public string name;
-    /// <summary>Whether it lives by robbing other birds.</summary>
-    public bool pirate;
+    /// <summary>Whether it lives by robbing other birds, or by hunting them.</summary>
+    public bool pirate, hunter;
     /// <summary>Wing tip to wing tip (m), its cruising speed (m/s), and how far from its roost it will go (m).</summary>
     public float span, speed, range;
     /// <summary>The heights it flies at (m over the sea).</summary>
@@ -76,5 +85,12 @@ public sealed class BirdKind
         top = new Color(0.06f, 0.06f, 0.07f), under = new Color(0.09f, 0.08f, 0.09f),
     };
 
-    public static readonly BirdKind[] All = { Tern, Booby, Frigatebird };
+    public static readonly BirdKind Hawk = new()
+    {
+        name = "hawk", hunter = true, span = 1.5f, speed = 14f, range = 700f, low = 28f, high = 60f, leave = 6.2f, home = 18.4f,
+        fewest = 1, most = 2, trees = true, young = false, wheel = 110f, dive = 0f, apart = 40f,
+        top = new Color(0.3f, 0.22f, 0.15f), under = new Color(0.78f, 0.7f, 0.58f),
+    };
+
+    public static readonly BirdKind[] All = { Tern, Booby, Frigatebird, Hawk };
 }

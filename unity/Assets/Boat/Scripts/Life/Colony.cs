@@ -42,6 +42,8 @@ public sealed class Colony
     public int seed, count;
     /// <summary>The middle of its roost (world; y is the ground's height).</summary>
     public Vector3 roost;
+    /// <summary>The colony that hunts this one at its roost, if its island has one; and for a hunter, the colony it hunts.</summary>
+    public Colony hunter, quarry;
 
     /// <summary>The colonies of an island: which kinds roost on it goes by what the island is.</summary>
     public static void Of(IslandPlan island, List<Colony> into)
@@ -50,8 +52,9 @@ public sealed class Colony
         {
             bool lives = island.kind switch
             {
+                // (A hawk needs high ground and birds enough to live on: high islands only.)
                 IslandKind.High => kind != BirdKind.Booby,
-                IslandKind.Atoll => true,
+                IslandKind.Atoll => !kind.hunter,
                 IslandKind.Cay => kind == BirdKind.Booby || (kind == BirdKind.Tern && island.palms > 0f),
                 _ => kind == BirdKind.Booby,
             };
@@ -61,6 +64,21 @@ public sealed class Colony
             c.count = kind.fewest + Mathf.FloorToInt(Unit(c.seed, 0, 0) * (kind.most - kind.fewest + 0.99f));
             if (island.kind == IslandKind.Cay || island.kind == IslandKind.Islet) c.count = Mathf.Max(kind.fewest, c.count * 2 / 3);
             if (c.FindRoost()) into.Add(c);
+        }
+        // Who hunts whom on this island: the hunter knows where its quarry roosts, and the quarry knows
+        // its hunter (it is the hunter's stoops that send them up off the roost).
+        Colony hunter = null, quarry = null;
+        foreach (var c in into)
+        {
+            if (c.island != island) continue;
+            if (c.kind.hunter) hunter = c;
+            else if (!c.kind.pirate && quarry == null) quarry = c;
+        }
+        if (hunter != null && quarry != null)
+        {
+            hunter.quarry = quarry;
+            foreach (var c in into)
+                if (c.island == island && !c.kind.hunter) c.hunter = hunter;
         }
     }
 
@@ -91,7 +109,7 @@ public sealed class Colony
         float nearest = pirate.kind.range;
         foreach (var c in scratch)
         {
-            if (c.kind.pirate) continue;
+            if (c.kind.pirate || c.kind.hunter) continue;
             if (hour < c.kind.leave + 1.2f || hour > c.kind.home - 1.2f) continue; // not out yet, or going home
             if (storm != null && storm(new Vector2(c.roost.x, c.roost.z)) > 0.45f) continue; // kept ashore
             float d = (c.Ground(clock) - home).magnitude;
@@ -110,17 +128,28 @@ public sealed class Colony
     {
         float reach = island.radius > 0f ? island.radius * 1.3f * island.stretch : island.reefAt * 1.3f * island.stretch;
         int start = System.Array.IndexOf(BirdKind.All, kind) * 37;
+        bool found = false;
         for (int k = 0; k < 500; k++)
         {
             float a = (k + start) * 2.39996f, r = Mathf.Sqrt((k + 0.5f) / 500f) * reach;
             var xz = island.centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
             float h = island.Shape(xz, out _, out float rock, out float ashore);
+            if (kind.hunter)
+            {
+                // A hunter roosts on the highest ground there is: it sees everything from there.
+                if (ashore > 4f && h > roost.y)
+                {
+                    roost = new Vector3(xz.x, h, xz.y);
+                    found = true;
+                }
+                continue;
+            }
             bool good = kind.trees ? h > 1.6f && h < 14f && ashore > 6f && rock < 0.3f : h > (island.kind == IslandKind.Islet ? 3f : 1.2f);
             if (!good) continue;
             roost = new Vector3(xz.x, h, xz.y);
             return true;
         }
-        return false;
+        return found;
     }
 
     /// <summary>Where the colony fishes at a moment: a place the seed fixes for the day, out to sea within the
@@ -142,6 +171,50 @@ public sealed class Colony
     /// over its island (0..1). `prey`: for a pirate, the nearest fishing of other birds in its reach, if any.</summary>
     public BirdAt At(int bird, float hour, double clock, float storm, Vector2? prey = null)
     {
+        var now = Round(bird, hour, clock, storm, prey);
+        // Safety: a hunter coming down on the roost sends up every bird that is there, in a cloud that
+        // wheels over it until the hunter has gone. (It is seen from far off: birds going up over an
+        // island, and coming down again.)
+        if (hunter == null || now.doing == BirdDoing.Sheltering) return now;
+        float alarm = hunter.Alarm(hour, clock, storm);
+        // (Only the birds at the roost: one flying in is drawn into the cloud as it nears, not all at once.)
+        alarm *= Mathf.SmoothStep(0f, 1f, (130f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 70f);
+        if (alarm <= 0.01f) return now;
+        // Round and round over the roost, each at its own distance, as fast as it can fly.
+        float wide = Mathf.Lerp(10f, 38f, Unit(seed, bird + 1, 16));
+        float turn = (float)(clock * (kind.speed * 1.2f / wide) % (Mathf.PI * 2.0)) * (Unit(seed, bird + 1, 19) < 0.5f ? 1f : -1f) + Unit(seed, bird + 1, 17) * Mathf.PI * 2f;
+        var up = new Vector3(roost.x + Mathf.Cos(turn) * wide, roost.y + Mathf.Lerp(8f, 30f, Unit(seed, bird + 1, 18)), roost.z + Mathf.Sin(turn) * wide);
+        now.at = Vector3.Lerp(now.at, up, alarm);
+        now.doing = BirdDoing.Alarmed;
+        now.perched = false;
+        now.diving = false;
+        return now;
+    }
+
+    /// <summary>How long a hunter's round is (s): it comes down on the roost once in each.</summary>
+    public float Hunt => 75f + 45f * Unit(seed, 0, 5);
+
+    /// <summary>For a hunter colony: how alarmed the birds at the roost are now (0 calm .. 1 all up), from where
+    /// each hunter is in its round. Nothing by night or in a storm: the hunters are on their own roost.</summary>
+    public float Alarm(float hour, double clock, float storm)
+    {
+        if (!kind.hunter || quarry == null || storm > 0.45f) return 0f;
+        float most = 0f, round = Hunt;
+        for (int i = 0; i < count; i++)
+        {
+            float leave = kind.leave + Unit(seed, i + 1, 2) * 0.9f + 0.3f, home = kind.home - Unit(seed, i + 1, 3) * 0.7f - 0.3f;
+            if (hour < leave || hour > home) continue;
+            float s = (float)((clock + i * (double)round / count) % round);
+            // Up as it comes down (it takes 9 s over the roost), settling over the 14 s after.
+            float level = s < 9f ? Mathf.SmoothStep(0f, 1f, s / 3f) : 1f - Mathf.SmoothStep(0f, 1f, (s - 9f) / 14f);
+            most = Mathf.Max(most, level);
+        }
+        return most;
+    }
+
+    // What the bird's own needs have it doing (before any alarm).
+    BirdAt Round(int bird, float hour, double clock, float storm, Vector2? prey)
+    {
         float U(int k) => Unit(seed, bird + 1, k);
         // Its own place at the roost, and its own hours.
         var spot = roost + new Vector3((U(0) - 0.5f) * 2f, 0f, (U(1) - 0.5f) * 2f) * (kind.trees ? 11f : 16f);
@@ -151,6 +224,27 @@ public sealed class Colony
         // Safety, then rest: a storm keeps it ashore; by night it roosts.
         if (storm > 0.45f) return new BirdAt { at = spot, doing = BirdDoing.Sheltering, perched = true };
         if (hour < leave || hour >= home) return new BirdAt { at = spot, doing = BirdDoing.Roosting, perched = true };
+
+        if (kind.hunter)
+        {
+            // A hunter circles over its island, above the hills, wide and slow: it is watching. Once in
+            // each round it comes down fast on its quarry's roost, passes low over it and climbs back.
+            float around = kind.wheel * (0.7f + 0.6f * U(7)), over = island.peak * 0.9f + Mathf.Lerp(kind.low, kind.high, U(9));
+            float circling = (float)(clock * (kind.speed * 0.6f / around) % (Mathf.PI * 2.0)) + U(8) * Mathf.PI * 2f;
+            var high = new Vector3(island.centre.x + Mathf.Cos(circling) * around, over, island.centre.y + Mathf.Sin(circling) * around);
+            var hunt = new BirdAt { at = high, doing = BirdDoing.Patrolling };
+            if (quarry != null && hour > leave + 0.3f && hour < home - 0.3f)
+            {
+                float s = (float)((clock + bird * (double)Hunt / count) % Hunt);
+                if (s < 9f)
+                {
+                    float down = Mathf.Pow(Mathf.Sin(Mathf.PI * s / 9f), 1.5f);
+                    hunt.at = Vector3.Lerp(high, quarry.roost + Vector3.up * 7f, down);
+                    if (down > 0.05f) hunt.doing = BirdDoing.Stooping;
+                }
+            }
+            return hunt;
+        }
 
         // Food: where the fishing is, and this bird's own place in it.
         var ground = kind.pirate && prey.HasValue ? prey.Value : Ground(clock);

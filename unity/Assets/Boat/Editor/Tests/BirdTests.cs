@@ -30,6 +30,7 @@ public class BirdTests
         Assert.NotNull(tern);
         Assert.NotNull(frigate);
         Assert.Null(Of(BirdKind.Booby), "boobies roost on open ground: atolls, cays and islets");
+        Assert.NotNull(Of(BirdKind.Hawk), "a high island has its hawk");
         Assert.Greater(tern.count, frigate.count * 3, "prey far outnumber pirates");
         // The roost is on the island's land.
         Assert.Greater(tern.island.Height(new Vector2(tern.roost.x, tern.roost.z)), 1f);
@@ -81,7 +82,7 @@ public class BirdTests
                     if (far > c.island.half) out_++;
                     if (!at.perched) Assert.Greater(at.at.y, 0f, "under the sea");
                 }
-            if (!c.kind.pirate) Assert.Greater(out_, 0, $"no {c.kind.name} ever left the island");
+            if (!c.kind.pirate && !c.kind.hunter) Assert.Greater(out_, 0, $"no {c.kind.name} ever left the island");
         }
     }
 
@@ -189,6 +190,54 @@ public class BirdTests
         Assert.Null(Colony.Robbed(1, pirate, 6f, 5000.0, null, scratch, islands));
     }
 
+    // The hunter: it never leaves its island; once in each round it comes down low over the terns'
+    // roost; while it does, every tern there is up in the air over the roost; and none of this by night.
+    [Test]
+    public void AHawkHuntsTheRoostAndTheTernsGoUp()
+    {
+        Colony hawk = null, terns = null;
+        foreach (var c in Home())
+        {
+            if (c.kind == BirdKind.Hawk) hawk = c;
+            if (c.kind == BirdKind.Tern) terns = c;
+        }
+        Assert.NotNull(hawk, "the home island has no hawk");
+        Assert.AreSame(hawk, terns.hunter);
+        Assert.AreSame(terns, hawk.quarry);
+        Assert.Greater(hawk.roost.y, terns.roost.y, "the hawk roosts on the high ground");
+        float nearest = float.MaxValue, furthest = 0f;
+        double stoop = -1.0;
+        for (double clock = 2000.0; clock < 2000.0 + hawk.Hunt; clock += 0.25)
+        {
+            var at = hawk.At(0, 12f, clock, 0f);
+            furthest = Mathf.Max(furthest, new Vector2(at.at.x - hawk.island.centre.x, at.at.z - hawk.island.centre.y).magnitude);
+            float d = (at.at - terns.roost).magnitude;
+            if (d < nearest)
+            {
+                nearest = d;
+                stoop = clock;
+            }
+        }
+        Assert.Less(furthest, hawk.island.half, "the hawk left its island");
+        Assert.Less(nearest, 12f, "the hawk never came down on the roost");
+        // At the bottom of the stoop: the terns that would be sitting there are up over the roost.
+        int sitting = 0, up = 0;
+        for (int i = 0; i < terns.count; i++)
+        {
+            var at = terns.At(i, 12f, stoop, 0f);
+            if (new Vector2(at.at.x - terns.roost.x, at.at.z - terns.roost.z).magnitude > 60f) continue; // out fishing
+            if (at.perched) sitting++;
+            if (at.doing == BirdDoing.Alarmed && at.at.y > terns.roost.y + 5f) up++;
+        }
+        Assert.AreEqual(0, sitting, "terns sat still under a stooping hawk");
+        Assert.Greater(up, 0, "no tern at the roost to alarm");
+        // Half a round later all is calm; and by night nothing stirs.
+        Assert.AreEqual(0f, hawk.Alarm(12f, stoop + hawk.Hunt * 0.5, 0f));
+        Assert.AreEqual(0f, hawk.Alarm(23f, stoop, 0f));
+        Assert.AreEqual(BirdDoing.Roosting, hawk.At(0, 23f, stoop, 0f).doing);
+        for (int i = 0; i < terns.count; i++) Assert.AreEqual(BirdDoing.Roosting, terns.At(i, 23f, stoop, 0f).doing);
+    }
+
     // A bird's place never jumps while the clock runs at a fixed hour: it can be flown after.
     [Test]
     public void ABirdsPlaceMovesNoFasterThanItFlies()
@@ -200,8 +249,9 @@ public class BirdTests
                 for (int s = 1; s <= 1500; s++)
                 {
                     var now = c.At(i, 11f, 3000.0 + s * 0.5, 0f);
-                    // (A dive is quicker than level flight.)
-                    Assert.Less((now.at - before.at).magnitude, c.kind.speed * 0.5f * 1.6f + (now.diving || before.diving ? 12f : 0f), $"{c.kind.name} {i} at step {s}: {before.doing} to {now.doing}");
+                    // (A dive, a stoop and a flight up in alarm are quicker than level flight.)
+                    bool quick = now.diving || before.diving || now.doing == BirdDoing.Stooping || before.doing == BirdDoing.Stooping || now.doing == BirdDoing.Alarmed || before.doing == BirdDoing.Alarmed;
+                    Assert.Less((now.at - before.at).magnitude, c.kind.speed * 0.5f * 1.6f + (quick ? 16f : 0f), $"{c.kind.name} {i} at step {s}: {before.doing} to {now.doing}");
                     before = now;
                 }
             }
