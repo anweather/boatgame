@@ -262,6 +262,10 @@ Then the sky's list:
   storm, and one sea for two crews far apart, need the sea's state as a field (D12, "Not yet").
 - The raft floats high (820 kg on 3.7 m3 of logs: about 11 cm under of 40, like balsa). As heavy
   as real logs (2100 kg) it sat half under but made 0.5 knots where it makes 1.7: left as it was.
+- Patterns (the user sent a shot of a grid in the far water, 2026-11-14): fixed by laying each layer
+  of the small waves bigger with distance (`DetailFrom` in `Sea.shader`) and keeping the smallest
+  layer out of far foam. Checked from 12, 70 and 300 m up, toward and away from the sun, at
+  strength 3. Whitecaps from above are ragged white patches, perhaps too many and too hard-edged.
 - Foam streaks down the wind are off (`_Streaks` 0 on the sea's material): they looked like
   scratches near the view and bars far off. They need a better way than a stretched texture.
 - In one gale shot from inside the heeled longship a patch of sea showed through the hull's inner

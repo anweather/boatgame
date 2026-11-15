@@ -283,8 +283,9 @@ Shader "Boat/Sea"
                 float white = saturate((blow - 2.0) / 2.0);
                 float top = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1));
                 float patch = smoothstep(0.38, 0.62, SAMPLE_TEXTURE2D(_SeaDetail, sampler_SeaDetail, p.xz / 67.0 + _SeaDriftA.xy * 0.13).b);
-                float torn = saturate(lace + (c0.z - 0.5) * 0.5);
-                foam = max(foam, white * saturate((top - 1.05 + 0.5 * white) * 2.0) * (0.2 + 1.8 * torn) * lerp(1.0, 0.35 + 0.65 * patch, saturate(_SeaHs / 4.0 - 0.5)));
+                // (The smallest waves only tear the foam close to: far off their tiles would show as a stipple.)
+                float torn = saturate(lace + (c0.z - 0.5) * 0.5 * (1.0 - saturate(input.surf.z / 45.0)));
+                foam = max(foam, white * saturate((top - 1.05 + 0.5 * white + (torn - 0.45) * 0.7) * 1.6) * (0.3 + 1.0 * torn) * lerp(1.0, 0.35 + 0.65 * patch, saturate(_SeaHs / 4.0 - 0.5)));
                 // Streaks: over a strong wind the foam is blown into long lines down the wind, thickest in a
                 // gale. (Along two fixed ways near the wind's, cross-faded, so a turning wind never swings
                 // the lines round.)
