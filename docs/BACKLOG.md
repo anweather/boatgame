@@ -32,6 +32,8 @@ works through them unattended is `docs/backlog/README.md`.
 | B06 | Surf that is waves: rollers by distance from the shore, and the boat feels them | L | Ready | | `backlog/B06-surf-that-is-waves.md` |
 | B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |
+| B35 | The first crossing's wind: a steady breeze from the wreck island straight to the village, from building the raft to arriving; the weather's own after (the user, 2026-11-16) | S | Ready | | (this row) |
+| B36 | The tiller made plain: a rudder blade seen under the stern, turning with the tiller (the user, 2026-11-16: "is it obvious which way you turn it") | S | Ready | | (this row) |
 | B21 | Leaving the village under sail | M | Decide | Q3 | |
 | B34 | Hanging on to the raft's side in the storm, the view goes inside its logs (42 to 44% of frames; found by B04) | S | Later | a spec | `backlog/LOG.md`, B04 |
 | B33 | The raft makes no way running before a light wind once a sea has built from another quarter (found by B01: 0.15 m/s at minute 14 of the world's clock, in 1x and 8x alike) | M | Later | a spec | `backlog/LOG.md`, B01 |
@@ -66,6 +68,12 @@ works through them unattended is `docs/backlog/README.md`.
 | B32 | Villagers: adults and children, men and women, pets; life in the village (the user, Q5: "eventually") | L | Later | Q6 (the figure), B10 | |
 
 ## Later, unsorted
+
+**Effects on the cells of a boat's model** (the user, 2026-11-16): the models cut into cells, each with its own
+state, the way the Punchy game's chemistry does it (wood damp, wet, burning, and an effect spreading cell to cell
+over a larger boat), without the spells. Not on the sea's water, or only at a coarser grain than on the models.
+Look at `Punchy-chemistry` on this machine first.
+
 
 Food and water on a crossing · tiring in the water · tides over a reef ·
 seasons · fog · the rogue wave · the song's verses and the special island ·

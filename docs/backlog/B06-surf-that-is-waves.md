@@ -8,7 +8,8 @@ Along every shore the sea comes in as waves: they stand up as the water
 shallows, crest a realistic distance out, break, and run in as white water
 (the user, 2026-11-15: "make sure we have the waves breaking toward shore in
 all cases. And see them cresting out off shore a realistic distance away";
-earlier: "it's just like foam and not waves"). And a boat or a swimmer in
+earlier: "it's just like foam and not waves"; 2026-11-16: "the beach waves look a
+lot better... the waves as they come in and crash, not just foam"). And a boat or a swimmer in
 the surf is lifted by the wave that is drawn.
 
 ## Now
