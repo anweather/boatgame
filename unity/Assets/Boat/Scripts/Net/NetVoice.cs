@@ -82,7 +82,7 @@ public class NetVoice : MonoBehaviour
         source.rolloffMode = AudioRolloffMode.Custom;
         source.minDistance = near;
         source.maxDistance = far;
-        source.volume = 1f;
+        source.volume = Settings.Voices;
         source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(
             new Keyframe(0f, 1f), new Keyframe(near / far, 1f), new Keyframe(0.4f, 0.35f), new Keyframe(0.7f, 0.1f), new Keyframe(1f, 0f)));
     }
@@ -220,6 +220,8 @@ public class NetVoice : MonoBehaviour
                 meter.transform.SetParent(anchor, false);
                 meter.transform.localPosition = Vector3.zero;
             }
+            var heard = meter.GetComponent<AudioSource>();
+            if (heard != null && heard.volume != Settings.Voices) heard.volume = Settings.Voices;
             meter.Speaking = person.SpeechDetected;
             meter.Who = "player " + body.OwnerClientId;
             placed++;

@@ -105,7 +105,88 @@ public class PauseMenu : MonoBehaviour
         return null;
     }
 
-    enum Page { Main, Together, Keys, Code }
+    enum Page { Main, Together, Keys, Code, Settings }
+
+    // A row of the Settings page: its word, how to read and set its value, its range and a step for the keys
+    // and the pad (left and right), and whether it is a two-way toggle.
+    sealed class Row
+    {
+        public string name;
+        public System.Func<float> get;
+        public System.Action<float> set;
+        public float min, max, step;
+        public bool toggle;
+    }
+    readonly List<Row> rows = new();
+    Resolution[] sizes;
+
+    void Awake()
+    {
+        Settings.Load();
+        Settings.Apply();
+    }
+
+    IEnumerator Start()
+    {
+        // (In a build, what the screen came to, a little after: for a test.)
+        if (Application.isEditor) yield break;
+        yield return new WaitForSecondsRealtime(3f);
+        Debug.Log($"SETTINGS the screen is {Screen.width}x{Screen.height} {Screen.fullScreenMode}");
+    }
+
+    int SizeIndex()
+    {
+        if (sizes == null || sizes.Length == 0) return 0;
+        int w = Settings.Width > 0 ? Settings.Width : Display.main.systemWidth, h = Settings.Height > 0 ? Settings.Height : Display.main.systemHeight;
+        int best = 0;
+        for (int i = 0; i < sizes.Length; i++)
+            if (Mathf.Abs(sizes[i].width - w) + Mathf.Abs(sizes[i].height - h) < Mathf.Abs(sizes[best].width - w) + Mathf.Abs(sizes[best].height - h)) best = i;
+        return best;
+    }
+
+    void SetSize(float index)
+    {
+        if (sizes == null || sizes.Length == 0) return;
+        var r = sizes[Mathf.Clamp(Mathf.RoundToInt(index), 0, sizes.Length - 1)];
+        Settings.Width = r.width;
+        Settings.Height = r.height;
+    }
+
+    void MakeRows()
+    {
+        if (rows.Count > 0) return;
+        // (The screen's sizes, each once, smallest first.)
+        var seen = new List<Resolution>();
+        foreach (var r in Screen.resolutions)
+            if (!seen.Exists(o => o.width == r.width && o.height == r.height)) seen.Add(r);
+        sizes = seen.ToArray();
+        rows.Add(new Row { name = "Sound", get = () => Settings.Sound, set = v => Settings.Sound = v, min = 0f, max = 1f, step = 0.1f });
+        rows.Add(new Row { name = "Voices", get = () => Settings.Voices, set = v => Settings.Voices = v, min = 0f, max = 1f, step = 0.1f });
+        rows.Add(new Row { name = "Mouse", get = () => Settings.Mouse, set = v => Settings.Mouse = v, min = 0.25f, max = 3f, step = 0.25f });
+        rows.Add(new Row { name = "Pad", get = () => Settings.Pad, set = v => Settings.Pad = v, min = 0.25f, max = 3f, step = 0.25f });
+        rows.Add(new Row { name = "Invert", get = () => Settings.InvertY ? 1f : 0f, set = v => Settings.InvertY = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
+        rows.Add(new Row { name = "Full screen", get = () => Settings.FullScreen ? 1f : 0f, set = v => Settings.FullScreen = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
+        rows.Add(new Row { name = "Size", get = () => SizeIndex(), set = SetSize, min = 0f, max = Mathf.Max(0, sizes.Length - 1), step = 1f });
+        rows.Add(new Row { name = "Detail", get = () => Settings.Detail, set = v => Settings.Detail = Mathf.RoundToInt(v), min = 0f, max = 2f, step = 1f });
+        rows.Add(new Row { name = "View", get = () => Settings.Fov, set = v => Settings.Fov = Mathf.Round(v), min = 60f, max = 100f, step = 5f });
+    }
+
+    /// <summary>Changes a setting by its row (a test's or the keys'): the value, kept and applied.</summary>
+    public void SetRow(string name, float value)
+    {
+        MakeRows();
+        var row = rows.Find(r => r.name == name);
+        if (row == null) return;
+        row.set(Mathf.Clamp(value, row.min, row.max));
+        Settings.Save();
+        Settings.Apply();
+    }
+
+    void Nudge(Row row, int dir)
+    {
+        float v = row.toggle ? (row.get() > 0.5f ? 0f : 1f) : row.get() + dir * row.step;
+        SetRow(row.name, v);
+    }
 
     /// <summary>The letters and figures a join code is made of (Relay's), and how long one is.</summary>
     public const string CodeLetters = "BCDFGHJKLMNPQRTW6789";
@@ -167,6 +248,16 @@ public class PauseMenu : MonoBehaviour
         if (pad != null && (pad.dpad.up.wasPressedThisFrame || pad.leftStick.up.wasPressedThisFrame)) step = -1;
         if (items.Count > 0) chosen = (chosen + step + items.Count) % items.Count;
         bool take = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame;
+        // On the Settings page, left and right change the chosen row.
+        if (page == Page.Settings && chosen < rows.Count)
+        {
+            int side = 0;
+            if (kb != null && (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)) side = 1;
+            if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)) side = -1;
+            if (pad != null && (pad.dpad.right.wasPressedThisFrame || pad.leftStick.right.wasPressedThisFrame)) side = 1;
+            if (pad != null && (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame)) side = -1;
+            if (side != 0) Nudge(rows[chosen], side);
+        }
         if (take && chosen < items.Count) items[chosen].act();
     }
 
@@ -333,7 +424,7 @@ public class PauseMenu : MonoBehaviour
         const float wide = 420f;
         float x = (Screen.width - wide) * 0.5f, y = Mathf.Max(40f, Screen.height * 0.5f - 250f);
         GUILayout.BeginArea(new Rect(x, y, wide, Screen.height - y - 20f));
-        GUILayout.Label(page == Page.Main ? "Boat" : page == Page.Keys ? "Keys" : "Play together", title);
+        GUILayout.Label(page == Page.Main ? "Boat" : page == Page.Keys ? "Keys" : page == Page.Settings ? "Settings" : "Play together", title);
         GUILayout.Space(14f);
 
         if (page == Page.Main)
@@ -342,9 +433,40 @@ public class PauseMenu : MonoBehaviour
             items.Add(("Play together", () => { page = Page.Together; chosen = 0; }));
             if (!crew) items.Add(("Save", SaveNow));
             if (!crew && (File.Exists(SaveFile) || File.Exists(BackupOf(SaveFile)))) items.Add((Time.unscaledTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
+            items.Add(("Settings", () => { page = Page.Settings; chosen = 0; }));
             items.Add(("Keys", () => { page = Page.Keys; chosen = 0; }));
-            items.Add((Screen.fullScreen ? "Window" : "Full screen", () => Screen.fullScreenMode = Screen.fullScreen ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow));
             items.Add(("Quit", QuitNow));
+        }
+        else if (page == Page.Settings)
+        {
+            // One row a setting: its word and a slider, or a toggle. Nothing else.
+            MakeRows();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(row.name, i == chosen ? itemOn : item, GUILayout.Width(150f))) { chosen = i; if (row.toggle) Nudge(row, 1); }
+                GUILayout.Space(12f);
+                float was = row.get(), now;
+                if (row.toggle) now = GUILayout.Toggle(was > 0.5f, "", GUILayout.Width(40f), GUILayout.Height(40f)) ? 1f : 0f;
+                else
+                {
+                    GUILayout.BeginVertical();
+                    GUILayout.Space(16f);
+                    now = GUILayout.HorizontalSlider(was, row.min, row.max);
+                    GUILayout.EndVertical();
+                }
+                GUILayout.EndHorizontal();
+                if (!Mathf.Approximately(now, was)) { chosen = i; SetRow(row.name, row.step >= 1f ? Mathf.Round(now) : now); }
+                items.Add((row.name, () => { if (row.toggle) Nudge(row, 1); }));
+            }
+            GUILayout.Space(10f);
+            if (GUILayout.Button("Back", chosen == rows.Count ? itemOn : item)) { page = Page.Main; chosen = 0; }
+            items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
+            GUILayout.Space(16f);
+            if (Time.unscaledTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
+            GUILayout.EndArea();
+            return;
         }
         else if (page == Page.Keys)
         {

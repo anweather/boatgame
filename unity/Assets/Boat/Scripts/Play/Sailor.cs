@@ -37,6 +37,8 @@ public class Sailor : MonoBehaviour, ICrew
     [Tooltip("How far a hand reaches (m).")]
     public float reach = 2.0f;
     public float mouseLook = 0.12f, padLook = 140f;
+    /// <summary>How far the view turns for a unit of the mouse's movement, the player's setting with it (B14).</summary>
+    public float MouseTurn => mouseLook * Settings.Mouse;
 
     /// <summary>What each hand holds (0 left, 1 right), or null.</summary>
     public readonly Handle[] Holding = new Handle[2];
@@ -180,7 +182,8 @@ public class Sailor : MonoBehaviour, ICrew
     readonly bool[] held = new bool[2];
     static readonly RaycastHit[] hits = new RaycastHit[16];
 
-    float dip, dipSpeed, joltedAt, restFov, struckSeen;
+    float dip, dipSpeed, joltedAt, struckSeen;
+    static float restFov => Settings.Fov; // (the view's width at rest: the player's setting)
     Vector3 feet; // on the boat (local)
     float yaw, pitch; // yaw from the boat's heading
     Arms arms;
@@ -326,7 +329,7 @@ public class Sailor : MonoBehaviour, ICrew
         }
         if (mouse != null)
         {
-            if (Cursor.lockState == CursorLockMode.Locked) look += mouse.delta.ReadValue() * mouseLook;
+            if (Cursor.lockState == CursorLockMode.Locked) look += mouse.delta.ReadValue() * MouseTurn;
             else if (mouse.leftButton.wasPressedThisFrame && !PauseMenu.Open) Cursor.lockState = CursorLockMode.Locked;
             hand[0] |= mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
             hand[1] |= mouse.rightButton.isPressed;
@@ -334,10 +337,11 @@ public class Sailor : MonoBehaviour, ICrew
         if (pad != null)
         {
             move += pad.leftStick.ReadValue();
-            look += pad.rightStick.ReadValue() * padLook * Time.deltaTime * new Vector2(1f, 1f);
+            look += pad.rightStick.ReadValue() * (padLook * Settings.Pad) * Time.deltaTime * new Vector2(1f, 1f);
             hand[0] |= pad.leftTrigger.ReadValue() > 0.4f;
             hand[1] |= pad.rightTrigger.ReadValue() > 0.4f;
         }
+        if (Settings.InvertY) look.y = -look.y;
         // (A test's hand: it takes hold of one thing and pushes the move keys one way.)
         if (testGrip.HasValue)
         {
@@ -1062,7 +1066,6 @@ public class Sailor : MonoBehaviour, ICrew
         var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), rideShare);
         var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
         view.transform.SetPositionAndRotation(eyes, turn);
-        if (restFov <= 0f) restFov = view.fieldOfView;
         var going = root.Body.linearVelocity; going.y = 0f;
         view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + Mathf.Clamp(going.magnitude - 3f, 0f, 9f) * widenBy, 1f - Mathf.Exp(-dt / 0.6f));
 

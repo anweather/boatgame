@@ -217,3 +217,28 @@ entry is in `docs/backlog/README.md`.
   - Stretch 7 (the storm, hands empty) said aboard 4% in this tour (6% in B27's). Being thrown off with empty hands
     is the storm's design, but since crew weight (B27) its spread is wider: for Q8.
 - For the user: none.
+
+## B14 Settings: sound, mouse, resolution; kept between runs (2026-11-16, Done)
+- Did: `Play/Settings.cs` (static, PlayerPrefs): sound (`AudioListener.volume`), voices (each voice tap's volume,
+  `NetVoice`), mouse and pad (times `Sailor`'s, `Sailor.MouseTurn`), invert, full screen and size
+  (`Screen.SetResolution`; not when the size is on the command line, which `Castaway.Awake` handed over), detail
+  (0: the URP asset's render scale 0.75; 2: the clouds traced whole every frame through `CloudFeature.FullDetail`,
+  so the feature asset in git is never changed; the render scale is put back when Play mode ends in the Editor),
+  view (60 to 100 degrees). Loaded and applied from `PauseMenu.Awake`, saved and applied on every change. A
+  Settings page in the menu: a word and a slider or a toggle a row, left and right change the chosen row, the
+  mouse drags; "Full screen / Window" is gone from the main page. Hooks: `-detail N` (not kept), `-settings-window
+  W H` (kept), and a log line of the screen three seconds in. `SettingsTests` (three).
+- Proved: the tests pass with the three new ones (defaults; saved is loaded; out of range clamped). In the Editor:
+  sound set to 0.2, `AudioListener.volume` 0.7 to 0.2; mouse set to 0.5, `Sailor.MouseTurn` 0.12 to 0.06 (the
+  value the look code multiplies by: a mouse delta could not be scripted); view set to 80, the camera at 80.0. In a
+  build: started with `-settings-window 1280 720`, then again with no size: "SETTINGS the screen is 1280x720
+  Windowed". Benchmark at 2560x1440, fair sea and island (fps): detail 0: 369 and 434; 1: 256 and 329; 2: 130 and
+  197 (detail 0 is not slower than 1). Tour within its noise (599 s); `tools/net.sh <folder> 30` passes. The
+  Editor's PlayerPrefs had no settings before and have none after; the build's registry key was exported first and
+  put back after.
+- Not proved: the page by gamepad (B15 is that); how the sliders feel. Picture:
+  `docs/backlog/pictures/B14/settings-page.jpg` (no sentence on it; the toggles are IMGUI's small boxes).
+- Found on the way: the tour took 599 s here, at the edge of ten minutes; the next task runs more of its legs at
+  twice speed.
+- For the user: the Size row is a slider over the screen's sizes and shows no numbers (the spec allowed only words
+  and sliders): is that clear enough?

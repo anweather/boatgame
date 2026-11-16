@@ -21,6 +21,8 @@ public class CloudFeature : ScriptableRendererFeature
     [Range(0.02f, 1f)] public float blend = 0.15f;
     [Tooltip("Trace only one pixel in four of the clouds' picture each frame (each is traced anew every fourth frame, and kept from the history between): a quarter of the tracing. Off: every pixel every frame.")]
     public bool quarter = true;
+    /// <summary>The player's detail is high (Play/Settings): every pixel every frame, whatever quarter says.</summary>
+    public static bool FullDetail;
     public Shader shader;
 
     Material material;
@@ -43,7 +45,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.blend = blend;
-            pass.quarter = quarter;
+            pass.quarter = quarter && !FullDetail;
             renderer.EnqueuePass(pass);
         }
         else renderer.EnqueuePass(none);

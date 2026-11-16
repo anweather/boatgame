@@ -152,10 +152,7 @@ public class Castaway : MonoBehaviour
         Instance = this;
         var args = System.Environment.GetCommandLineArgs();
         Wanted = !Application.isEditor && System.Array.IndexOf(args, "-aboard") < 0 && System.Array.IndexOf(args, "-bench") < 0;
-        // The whole screen (a machine that ran an earlier build remembers its small window: put right
-        // here). Not when the size was asked for on the command line, as the tools do.
-        if (!Application.isEditor && System.Array.IndexOf(args, "-screen-width") < 0 && System.Array.IndexOf(args, "-screen-fullscreen") < 0)
-            Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
+        // (The screen's size and full screen or not are the player's settings: Play/Settings, from PauseMenu.)
     }
 
     void OnDestroy()
