@@ -226,6 +226,7 @@ public class NetSession : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("NetSession.Update");
         if (Net == null) return;
         if (Net.IsListening && !Net.IsServer && Net.IsConnectedClient && !Status.StartsWith("joined")) Status = "joined";
         if (Net.IsServer && session == null) Status = $"hosting here (port {Port}), {Net.ConnectedClientsIds.Count} aboard";

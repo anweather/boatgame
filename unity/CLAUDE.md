@@ -40,7 +40,9 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
 
 - **Frame times are judged on a build, not in the Editor:** `../tools/build.sh`
   (menu **Boat > Build Windows**, into `Builds/Windows`, not in git), then
-  `../tools/bench.sh [width height]` prints the table (about three minutes;
+  `../tools/bench.sh [width height]` prints the table of sixteen views (B17 added the wreck beach, the village
+  and the dock at night, under water over the reef, the storm and the surf: 251 to 485 fps at 2560x1440 on an
+  RTX 4080 Super; about five minutes;
   a window opens). The target is 60 fps on an RTX 4070 at 1440p.
 - **Two players:** `../tools/net.sh <folder>` runs two copies of the build on this machine, one
   hosting and one joining (the joiner takes the tiller), and prints whether they agree. In a

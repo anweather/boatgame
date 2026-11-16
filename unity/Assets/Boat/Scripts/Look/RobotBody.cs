@@ -263,6 +263,7 @@ public class RobotBody : MonoBehaviour
     // After the figure's own motion each frame: the crouch and the hands, over it.
     void LateUpdate()
     {
+        using var cost = Cost.Of("RobotBody.LateUpdate");
         if (laid || hips == null) return;
         laid = true;
         if (swims && chest != null)

@@ -25,6 +25,8 @@ public class FrameMeter : MonoBehaviour
         public float yaw, pitch;    // degrees: 0 north, 90 east; up
         public float wind;          // wind strength by hand (0 to 6), or under 0 for the weather's own
         public bool aboard;         // stand on the raft instead (at, yaw and pitch are not used)
+        public string place;        // a place worked out from the seed instead of at, yaw and pitch (B17): see Place
+        public bool storm;          // the storm forced overhead and its sea, as Castaway.Storm does
     }
 
     // The home island is at (0, 300); the start is at the origin. Clocks as in tools/sky-views.txt.
@@ -40,7 +42,64 @@ public class FrameMeter : MonoBehaviour
         new() { name = "island-ashore", clock = 2400, hour = 15.5f, at = new Vector3(0f, 6f, 300f), yaw = 200f, pitch = -6f, wind = -1f },
         new() { name = "hurricane",     clock = 660,  hour = 15.5f, at = new Vector3(0f, 6f, 0f), yaw = 321f, pitch = 4f, wind = 6f },
         new() { name = "looking-down",  clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = -35f, wind = 3f },
+        // (B17: where a player now is. Their places come from the seed: Place.)
+        new() { name = "wreck-beach",   clock = 60,   hour = 10f,   place = "wreck-beach",   wind = -1f },
+        new() { name = "village-night", clock = 2400, hour = 21f,   place = "village-night", wind = -1f },
+        new() { name = "dock-night",    clock = 2400, hour = 21f,   place = "dock-night",    wind = -1f },
+        new() { name = "reef-under",    clock = 2400, hour = 13f,   place = "reef-under",    wind = -1f },
+        new() { name = "the-storm",     clock = 660,  hour = 15.5f, place = "the-storm",     wind = -1f, storm = true },
+        new() { name = "surf",          clock = 60,   hour = 10f,   place = "surf",          wind = -1f },
     };
+
+    // A view's place from the seed: the wreck island's beach looking out to the smoke; the village's clearing
+    // looking at its fire; from the water off the dock's head looking back at it; two metres under over the home
+    // island's reef looking along it; in the storm far out; low over the wreck island's shallows along its shore.
+    static void Place(string place, int seed, out Vector3 at, out float yaw, out float pitch)
+    {
+        var home = IslandPlan.Home(seed);
+        var wreck = IslandPlan.Wreck(seed);
+        float Yaw(Vector2 d) => Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
+        Vector3 On(IslandPlan p, Vector2 xz, float above) => new(xz.x, Mathf.Max(0f, p.Height(xz)) + above, xz.y);
+        pitch = 2f;
+        switch (place)
+        {
+            case "wreck-beach":
+                at = On(wreck, wreck.village, 1.6f); yaw = Yaw(wreck.villageWay); break;
+            case "village-night":
+                {
+                    var from = home.village - home.villageWay * 9f;
+                    at = On(home, from, 1.6f); yaw = Yaw(home.villageWay); pitch = 4f; break;
+                }
+            case "dock-night":
+                {
+                    var from = home.DockHead + home.villageWay * 10f;
+                    at = new Vector3(from.x, 2.5f, from.y); yaw = Yaw(-home.villageWay); pitch = 2f; break;
+                }
+            case "reef-under":
+                {
+                    // (Out from the middle on the side away from the gap, to where the bed is three to six metres down.)
+                    float b = (home.gapBearing + 180f) * Mathf.Deg2Rad;
+                    var dir = new Vector2(Mathf.Sin(b), -Mathf.Cos(b));
+                    var p = home.centre + dir * home.radius;
+                    for (float r = home.radius; r < home.radius * 3f; r += 2f)
+                    {
+                        float h = home.Height(home.centre + dir * r);
+                        if (h < -3f && h > -6f) { p = home.centre + dir * r; break; }
+                    }
+                    at = new Vector3(p.x, -2f, p.y); yaw = Yaw(new Vector2(-dir.y, dir.x)); pitch = -12f; break;
+                }
+            case "the-storm":
+                at = Castaway.StormAt + Vector3.up * 3f; yaw = 321f; pitch = 4f; break;
+            case "surf":
+                {
+                    var side = new Vector2(wreck.villageWay.y, -wreck.villageWay.x);
+                    var from = wreck.dockFrom - side * 6f;
+                    at = new Vector3(from.x, 1.2f, from.y); yaw = Yaw(side); pitch = -4f; break;
+                }
+            default:
+                at = Vector3.zero; yaw = pitch = 0f; break;
+        }
+    }
 
     public struct Times { public double frame, main, render, gpu, worst, p99; public int frames; }
 
@@ -142,8 +201,17 @@ public class FrameMeter : MonoBehaviour
         SeaClock.Speed = 1f;
         SeaClock.Ahead = 0.0;
         var sky = Sky.Instance; var sea = Sea.Instance;
-        if (sky != null) { sky.SetHour(v.hour); sky.driveSea = v.wind < 0f; }
+        if (sky != null) { sky.SetHour(v.hour); sky.driveSea = v.wind < 0f && !v.storm; sky.force = v.storm ? Castaway.StormSky : (WeatherCells.Local?)null; }
         if (sea != null && v.wind >= 0f) { var w = sea.weather; w.windStrength = v.wind; sea.weather = w; }
+        if (sea != null && v.storm)
+        {
+            // (A hurricane's sea, as Castaway.Storm calls it up.)
+            var w = sea.weather;
+            w.windStrength = 5.4f; w.gusts = 1f; w.swellHeight = 6f; w.swellLength = 260f;
+            if (w.windToward.sqrMagnitude < 0.01f) w.windToward = new Vector2(-0.6f, -0.8f);
+            w.swellToward = w.windToward;
+            sea.weather = w;
+        }
         var helm = FindFirstObjectByType<Helm>();
         if (helm != null)
         {
@@ -152,6 +220,13 @@ public class FrameMeter : MonoBehaviour
         }
         if (v.aboard) return;
         var cam = Camera.main;
+        if (v.place != null)
+        {
+            Place(v.place, sky != null ? sky.seed : 1, out var at, out float yaw, out float pitch);
+            cam.transform.SetPositionAndRotation(at + Vector3.up * (sea != null ? sea.level : 0f), Quaternion.Euler(-pitch, yaw, 0f));
+            cam.fieldOfView = 60f;
+            return;
+        }
         // Above the sea, or above the home island's ground where the view stands on it.
         float level = Mathf.Max(sea != null ? sea.level : 0f, IslandPlan.Home(sky != null ? sky.seed : 1).Height(new Vector2(v.at.x, v.at.z)));
         cam.transform.SetPositionAndRotation(new Vector3(v.at.x, level + v.at.y, v.at.z), Quaternion.Euler(-v.pitch, v.yaw, 0f));

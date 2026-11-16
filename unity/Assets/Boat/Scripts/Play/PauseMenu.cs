@@ -259,6 +259,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("PauseMenu.Update");
         var kb = Keyboard.current;
         var pad = Gamepad.current;
         var mouse = Mouse.current;

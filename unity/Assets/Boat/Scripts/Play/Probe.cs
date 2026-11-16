@@ -182,6 +182,7 @@ public class Probe : MonoBehaviour
     // (it has no keel), and a helm that pointed the bow at the mark was carried past it (B22).
     void FixedUpdate()
     {
+        using var cost = Cost.Of("Probe.FixedUpdate");
         if (label == null || ended || raft == null || !(mark is Vector3 m)) return;
         var p = raft.transform.position;
         var to = new Vector3(m.x - p.x, 0f, m.z - p.z);

@@ -45,8 +45,8 @@ squared, 1.4 m/s by oar; it runs within some 20 degrees of dead downwind and
 no closer to the wind; the first crossing is 650 m, dead downwind in the
 opening weather (about six minutes); under sail the raft cannot leave the
 village (the wind pins it: row). Frame rate
-was 250 to 440 fps at 1440p on an RTX 4080 Super before the last day's
-additions (B17 measures again).
+(B17, sixteen views, everything in): 251 to 485 fps at 2560x1440 on an RTX
+4080 Super; our own code 0.8 to 1.5 ms a frame on the main thread.
 
 ## Decisions from the user to keep
 

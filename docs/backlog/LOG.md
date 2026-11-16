@@ -285,3 +285,27 @@ entry is in `docs/backlog/README.md`.
   two lie along the same line of sight and the look picks the halyard (the ring now shows the halyard's arrows when
   you aim at the anchor). The mark makes it visible; choosing between them is the look's to fix (not done here).
 - For the user: are the tiller and the oar told apart at 1280x720? Is a level bar right for a spar?
+
+## B17 Frame rate measured with everything in, and what it costs (2026-11-16, Done)
+- Did: six more benchmark views (`FrameMeter.Views`, their places worked out from the seed: `FrameMeter.Place`):
+  the wreck island's beach looking out to the smoke, the village's clearing at hour 21 by its fire, off the dock's
+  head at night (first tried a metre up, which was under the lagoon's water: now 2.5 m), two metres under over the
+  home island's reef, the storm forced (its sky and its sea, as `Castaway.Storm` does) at `StormAt`, and low over
+  the wreck island's surf. Cost lines added where missing: `RobotBody.LateUpdate`, `NetBoat`, `NetSailor` (two),
+  `NetSession`, `NetVoice`, `VoiceMeter`, `NetWorld`, `PauseMenu.Update`, `Probe.FixedUpdate`.
+- Proved: `tools/bench.sh 2560 1440`, RTX 4080 Super, every view (fps now; before: the 2026-11-15 optimisation
+  runs where they measured it, else that morning's full run, marked *):
+  aboard-fair 427 (443), fair-sea 251 (251), deck 368 (259*), storm-far 362 (228*), storm-near 345 (214*), sunset
+  319 (203*), island 320 (333), island-ashore 319 (322), hurricane 364 (237*), looking-down 485 (377*),
+  wreck-beach 307, village-night 324, dock-night 346, reef-under 324, the-storm 429, surf 342. None under 144; none
+  more than 25% slower than before (the worst, aboard-fair and island, 4%). Main thread: no method over 1 ms in any
+  view (the costliest `Birds.Update`, 0.53 to 0.58 ms in every view); our code 0.76 to 1.48 ms a frame. The tour's
+  slowest frames: 15, 29, 21, 79, 33, 27, 20, 34, 22, 16, 21, 47 ms against 13, 22, 22, 65, 66, 24, 15, 25, 23,
+  16, 28, 56 the run before (the Editor's spread; stretch 3 has read 48 to 89 today). Tests pass; two copies pass.
+- Not proved: an RTX 4070 (B29). The GPU was not taken apart view by view: nothing was under 144.
+- Found on the way: **the single-frame hitch is still there, now aboard by the home island**: aboard-fair, 5.7 to
+  5.8 s into its ten seconds, four frames of 30 to 45 ms; deck, one of 45 ms at 9.4 s. Not chased (an island or its
+  life being raised, most likely, as before). `NetVoice.cs` holds a second MonoBehaviour (`VoiceMeter`), against
+  the one-a-file rule; it is only ever added at runtime and the online voice test hears through it in a build, so
+  it works. Left for B20.
+- For the user: none.

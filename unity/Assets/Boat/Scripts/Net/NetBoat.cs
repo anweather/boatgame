@@ -33,6 +33,7 @@ public class NetBoat : NetworkBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("NetBoat.Update");
         if (!IsSpawned)
         {
             // No session (playing alone, or after leaving one): the boat is this machine's own to run.

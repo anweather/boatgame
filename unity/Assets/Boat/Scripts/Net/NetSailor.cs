@@ -156,6 +156,7 @@ public class NetSailor : NetworkBehaviour, ICrew
 
     void Update()
     {
+        using var cost = Cost.Of("NetSailor.Update");
         if (!IsSpawned) return;
         if (IsOwner)
         {
@@ -216,6 +217,7 @@ public class NetSailor : NetworkBehaviour, ICrew
     // Someone else's player: its body, where it says it is.
     void LateUpdate()
     {
+        using var cost = Cost.Of("NetSailor.LateUpdate");
         if (!IsSpawned || IsOwner || (body == null && robot == null)) return;
         var on = On;
         float dt = Time.deltaTime;

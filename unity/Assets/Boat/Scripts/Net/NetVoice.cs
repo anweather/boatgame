@@ -161,6 +161,7 @@ public class NetVoice : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("NetVoice.Update");
         var kb = UnityEngine.InputSystem.Keyboard.current;
         if (kb != null && kb.mKey.wasPressedThisFrame) ToggleMute();
         if (Channel == null || Time.unscaledTime < nextMatch) return;
@@ -247,6 +248,7 @@ public class VoiceMeter : MonoBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("VoiceMeter.Update");
         if (Time.unscaledTime < nextTake) return;
         nextTake = Time.unscaledTime + 1f;
         lock (gate)

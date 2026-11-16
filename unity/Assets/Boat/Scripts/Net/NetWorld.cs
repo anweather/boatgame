@@ -63,6 +63,7 @@ public class NetWorld : NetworkBehaviour
 
     void Update()
     {
+        using var cost = Cost.Of("NetWorld.Update");
         if (!IsSpawned) return;
         var sky = Sky.Instance;
         var sea = Sea.Instance;
