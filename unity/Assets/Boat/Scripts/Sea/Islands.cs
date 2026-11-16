@@ -254,6 +254,13 @@ public class Islands : MonoBehaviour
                     var xz = plan.centre + new Vector2(x + (Unit(plan.seed, 1000 + index) - 0.5f) * cell, z + (Unit(plan.seed, 50000 + index) - 0.5f) * cell);
                     float h = plan.Shape(xz, out _, out float rock, out float ashore);
                     if (h < 1.25f || ashore < 4f || rock > 0.3f) continue;
+                    // (None in the village, nor on its way down to the dock.)
+                    if (plan.villageRound > 0f)
+                    {
+                        var v = xz - plan.village;
+                        float alongWay = Vector2.Dot(v, plan.villageWay);
+                        if (v.magnitude < plan.villageRound * 1.25f || (alongWay > 0f && alongWay < 60f && (v - plan.villageWay * alongWay).magnitude < 5f)) continue;
+                    }
                     float dx = plan.Height(xz + new Vector2(1.5f, 0f)) - plan.Height(xz - new Vector2(1.5f, 0f));
                     float dz = plan.Height(xz + new Vector2(0f, 1.5f)) - plan.Height(xz - new Vector2(0f, 1.5f));
                     if (Mathf.Sqrt(dx * dx + dz * dz) / 3f > 0.55f) continue; // gentle ground only

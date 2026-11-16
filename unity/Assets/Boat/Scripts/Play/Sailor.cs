@@ -48,6 +48,7 @@ public class Sailor : MonoBehaviour, ICrew
     public float OarPort { get; private set; }
     public float OarStarboard { get; private set; }
     public bool Bailing { get; private set; }
+    public float Anchoring { get; private set; }
 
     /// <summary>What just happened from something this sailor did, and when (for the readout).</summary>
     public string Said { get; private set; }
@@ -643,6 +644,10 @@ public class Sailor : MonoBehaviour, ICrew
                 case Grip.Bucket:
                     Bailing = Mathf.Abs(move.y) > 0.3f;
                     break;
+                case Grip.Anchor:
+                    Anchoring = move.y;
+                    anchored = true;
+                    break;
             }
         }
         // Oars: forward rows ahead; with one in each hand, the turn keys pull one side harder.
@@ -663,7 +668,7 @@ public class Sailor : MonoBehaviour, ICrew
     void Clear()
     {
         HasTiller = Bailing = false;
-        Steer = Throttle = OarPort = OarStarboard = 0f;
+        Steer = Throttle = OarPort = OarStarboard = Anchoring = 0f;
     }
 
     void FindLookingAt()

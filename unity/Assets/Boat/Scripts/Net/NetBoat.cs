@@ -12,6 +12,7 @@ public class NetBoat : NetworkBehaviour
     readonly NetworkVariable<Vector4> rig = new();   // sheet, set, boom, rudder
     readonly NetworkVariable<Vector4> hull = new();  // oars port and starboard, water in it, throttle
     readonly NetworkVariable<bool> mastBroken = new();
+    readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
 
     Boat boat;
     float sentSheet = float.NaN, sentSet = float.NaN;
@@ -31,7 +32,14 @@ public class NetBoat : NetworkBehaviour
 
     void Update()
     {
-        if (!IsSpawned || Boat.Sail == null) return;
+        if (!IsSpawned)
+        {
+            // No session (playing alone, or after leaving one): the boat is this machine's own to run.
+            // (Netcode's rigidbody holds a body still until it is spawned.)
+            if (Boat.Body != null && Boat.Body.isKinematic) Boat.Body.isKinematic = false;
+            return;
+        }
+        if (Boat.Sail == null) return;
         var b = Boat;
         if (IsServer)
         {
@@ -40,6 +48,9 @@ public class NetBoat : NetworkBehaviour
             var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
             if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
             if (mastBroken.Value != b.MastBroken) mastBroken.Value = b.MastBroken;
+            var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
+            if (b.Anchor.Out <= 0f) a = Vector4.zero;
+            if ((a - anchor.Value).sqrMagnitude > 1e-4f) anchor.Value = a;
             return;
         }
         // A copy: shown as the host has it. But the sheet and the halyard in this machine's own hands are
@@ -69,6 +80,7 @@ public class NetBoat : NetworkBehaviour
         b.Oars.starboard = hull.Value.y;
         b.Bilge.Show(hull.Value.z);
         b.Motor.throttle = hull.Value.w;
+        b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
     }
 

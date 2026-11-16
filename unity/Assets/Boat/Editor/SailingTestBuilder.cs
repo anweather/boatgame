@@ -87,6 +87,16 @@ public static class SailingTestBuilder
         bed.palmTrunk.enableInstancing = true;
         bed.palmLeaf.enableInstancing = true;
 
+        // The home village (D6): huts, a fire and a dock on the home island's shore.
+        var village = new GameObject("Village").AddComponent<Village>();
+        village.thatch = Mat("Thatch", Lit(), new Color(0.74f, 0.62f, 0.36f), smoothness: 0.02f, texture: Tex(Paint.Bark()));
+        village.wall = Mat("Reed wall", Lit(), new Color(0.6f, 0.5f, 0.33f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
+        village.wood = Mat("Dock boards", Lit(), new Color(0.5f, 0.42f, 0.32f), smoothness: 0.1f, texture: Tex(Paint.Planks()));
+        village.bark = Mat("Village bark", Lit(), new Color(0.42f, 0.33f, 0.24f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
+        village.stone = Mat("Hearth stone", Lit(), new Color(0.38f, 0.37f, 0.35f), smoothness: 0.1f);
+        village.earth = Mat("Trodden earth", Lit(), new Color(0.6f, 0.5f, 0.36f), smoothness: 0.02f);
+        village.flame = Shader.Find("Boat/Flame");
+
         // The boats, side by side, bows toward the island.
         // Painted wood, bark and cloth (Paint): the hull's texture repeats every 2 m along it.
         var grain = Tex(Paint.Grain());

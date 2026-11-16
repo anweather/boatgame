@@ -119,6 +119,15 @@ new idea.
   three seconds later for each kilometre: the gap tells how far the storm
   is (a sign, D11).
 
+**Anchor**
+: A stone on a line made fast at a boat's bow. A hand on the line lets it
+  go and hauls it in. It holds where the line reaches the bed, best with
+  three times the water's depth of line out; past what it can hold, it drags.
+
+**Dock**
+: The village's boards on posts out into the lagoon, to bring a boat to.
+  Two torches burn at its head by night.
+
 **Horn** (speaking horn)
 : A thing on each boat a hand picks up: with it in hand your voice carries
   several times as far (heard at a hundred metres and more).

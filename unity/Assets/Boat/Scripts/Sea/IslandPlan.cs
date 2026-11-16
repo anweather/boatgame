@@ -51,19 +51,82 @@ public sealed class IslandPlan
     public float palms = 1f;
     public int rocks = 14;
 
+    /// <summary>The village (the home island's): the middle of its clearing, how far round it the ground is
+    /// levelled (0: no village), the level, and the way from it to the sea.</summary>
+    public Vector2 village, villageWay;
+    public float villageRound, villageLevel;
+    /// <summary>Its dock: where it leaves the beach, and how far out it runs (along villageWay) to water a boat floats in.</summary>
+    public Vector2 dockFrom;
+    public float dockLength;
+
     Vector2 noiseAt;
 
-    /// <summary>The island every crew starts beside: a high island 300 m ahead of the start, its gap toward it.</summary>
+    static IslandPlan home;
+    static readonly object homeLock = new();
+
+    /// <summary>The island every crew starts beside: a high island 300 m ahead of the start, its gap toward it,
+    /// and the village on its shore by the gap. (One plan a seed, kept: siting the village takes some looking.)</summary>
     public static IslandPlan Home(int worldSeed)
     {
-        var p = new IslandPlan
+        lock (homeLock)
         {
-            kind = IslandKind.High, seed = worldSeed, centre = new Vector2(0f, 300f),
-            radius = 96f, rough = 0.3f, hills = 3, peak = 24f, ridge = Unit(worldSeed, 0, 0, 40) * Mathf.PI,
-            reefAt = 180f, gapBearing = 20f,
-        };
-        p.Finish();
-        return p;
+            if (home != null && home.seed == worldSeed) return home;
+            var p = new IslandPlan
+            {
+                kind = IslandKind.High, seed = worldSeed, centre = new Vector2(0f, 300f),
+                radius = 118f, rough = 0.3f, hills = 3, peak = 27f, ridge = Unit(worldSeed, 0, 0, 40) * Mathf.PI,
+                reefAt = 190f, gapBearing = 20f,
+            };
+            p.Finish();
+            p.Settle();
+            return home = p;
+        }
+    }
+
+    // Where the village stands: on the shore near the gap, 40 m in from the water, on the most level
+    // ground there is there; and its dock, straight out from it to water 1.8 m deep.
+    void Settle()
+    {
+        float best = 1e9f, level = 3f;
+        Vector2 at = default, way = default;
+        for (float b = gapBearing - 60f; b <= gapBearing + 60f; b += 4f)
+        {
+            var dir = new Vector2(Mathf.Sin(b * Mathf.Deg2Rad), -Mathf.Cos(b * Mathf.Deg2Rad));
+            float s = radius * 1.7f;
+            while (s > 30f && Height(centre + dir * s) < 0.5f) s -= 1f;
+            if (s <= 30f) continue;
+            var c = centre + dir * (s - 40f);
+            float sum = 0f, lo = 1e9f, hi = -1e9f;
+            for (int i = 0; i < 13; i++)
+            {
+                var p = i == 0 ? c : c + new Vector2(Mathf.Cos(i * 0.5236f), Mathf.Sin(i * 0.5236f)) * 15f;
+                float h = Shape(p, out _, out float rock, out _);
+                sum += h;
+                lo = Mathf.Min(lo, h);
+                hi = Mathf.Max(hi, h + rock * 10f);
+            }
+            float mean = sum / 13f;
+            float cost = hi - lo + Mathf.Abs(mean - 3f) * 0.5f + Mathf.Abs(Mathf.DeltaAngle(b, gapBearing)) * 0.03f + (lo < 1.2f ? 10f : 0f);
+            if (cost < best)
+            {
+                best = cost;
+                at = c;
+                way = dir;
+                level = Mathf.Clamp(mean, 2.4f, 5f);
+            }
+        }
+        if (best > 1e8f) return;
+        village = at;
+        villageWay = way;
+        villageLevel = level;
+        villageRound = 18f;
+        // The dock: from where the beach comes down to a deck's height, out to deep enough water.
+        float t = 0f;
+        while (t < 120f && Height(at + way * t) > 0.9f) t += 0.5f;
+        dockFrom = at + way * (t - 1.5f);
+        float length = 4f;
+        while (length < 60f && Height(dockFrom + way * length) > -1.8f) length += 0.5f;
+        dockLength = length + 1f;
     }
 
     /// <summary>The island of a square of the map, or null if it holds none.</summary>
@@ -312,6 +375,13 @@ public sealed class IslandPlan
             if (hills > 0) land += 2.4f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((ashore - beach) / 26f));
             if (kind == IslandKind.Islet) rock = Mathf.Max(rock, Mathf.Clamp01((land + 1.5f) / 2.5f)); // rock to the water and under it
             h = Mathf.Max(h, land);
+        }
+
+        // The village's ground: levelled, and eased into the ground round it.
+        if (villageRound > 0f)
+        {
+            float k = (xz - village).magnitude / villageRound;
+            if (k < 1.7f) h = Mathf.Lerp(villageLevel, h, Mathf.SmoothStep(0f, 1f, (k - 1f) / 0.7f));
         }
 
         // Rocks: just under the surface, off the shore and off the reef. Where they are is the seed's.

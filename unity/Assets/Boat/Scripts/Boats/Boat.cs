@@ -30,6 +30,7 @@ public class Boat : MonoBehaviour
     public Sail Sail { get; private set; }
     public Oars Oars { get; private set; }
     public Motor Motor { get; private set; }
+    public Anchor Anchor { get; private set; }
 
     /// <summary>How long the hull has been wholly out of the water now (s; 0 afloat), the longest such flight, and all of them together.</summary>
     public float Flying { get; private set; }
@@ -92,7 +93,9 @@ public class Boat : MonoBehaviour
     Quaternion dryInertiaRotation;
     readonly Dictionary<Boat, Vector3> lastPointVelocity = new();
     readonly Transform[] oarVisual = new Transform[2];
-    LineRenderer sheetLine, otherSheet;
+    LineRenderer sheetLine, otherSheet, anchorLine;
+    Transform anchorStone;
+    Vector3 anchorRest;
     Handle sheetHandle;
     float waterlineLocal;
 
@@ -125,6 +128,7 @@ public class Boat : MonoBehaviour
         Sail = new Sail(design);
         Oars = new Oars(design);
         Motor = new Motor(design);
+        Anchor = new Anchor();
         Rudder = new Rudder(design);
         BuildLook(shape);
     }
@@ -132,6 +136,10 @@ public class Boat : MonoBehaviour
     // The body on its own: its weight, inertia from the hull's shape, the centre of mass where the design puts it.
     void SetUpBody()
     {
+        // (Measured as a free body: one held still, as Netcode's rigidbody holds it until a session
+        // spawns it, has no inertia of its own to read.)
+        bool held = Body.isKinematic;
+        Body.isKinematic = false;
         Body.mass = design.mass;
         Body.linearDamping = 0.01f;
         Body.angularDamping = 0.05f;
@@ -142,6 +150,7 @@ public class Boat : MonoBehaviour
         dryCentre = Body.centerOfMass;
         dryInertia = Body.inertiaTensor;
         dryInertiaRotation = Body.inertiaTensorRotation;
+        Body.isKinematic = held;
     }
 
     void FixedUpdate()
@@ -163,8 +172,10 @@ public class Boat : MonoBehaviour
         // side's; each bucket is a bailer.
         float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
         int buckets = 0;
+        float anchoring = 0f;
         foreach (var s in Crew)
         {
+            anchoring += s.Anchoring;
             if (s.HasTiller) { tiller = s.Steer; lever = s.Throttle; }
             portHands += s.OarPort;
             starboardHands += s.OarStarboard;
@@ -204,6 +215,8 @@ public class Boat : MonoBehaviour
         Bilge.Step(Body, transform, Hull, dt);
         Oars.Apply(Body, transform, waterlineLocal, dt);
         Rudder.Apply(Body, transform, Hull.WaterVelocity);
+        if (islands == null) islands = FindFirstObjectByType<Islands>();
+        Anchor.Step(Body, transform, Mathf.Clamp(anchoring, -1f, 1f), xz => islands != null ? islands.HeightAt(xz) : -1000f, dt);
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
         Motor.Apply(Body, transform, sea, Rudder.angle);
         Sail.Apply(Body, transform, sea.WindAt(transform.position)); // the wind here, gusts and all
@@ -458,6 +471,28 @@ public class Boat : MonoBehaviour
         else Tell($"Ran onto {what} at {StruckBy * 1.944f:0} knots");
     }
 
+    // The anchor: its stone on the deck, or on its line in the water; the line from the bow to it.
+    void ShowAnchor()
+    {
+        if (anchorStone == null) return;
+        bool down = Anchor.Out > 0.01f;
+        anchorLine.enabled = down;
+        if (!down)
+        {
+            anchorStone.localPosition = anchorRest;
+            return;
+        }
+        var from = transform.TransformPoint(Anchor.cleat);
+        anchorStone.position = Anchor.Stone;
+        // (The line hangs in a sag when it is slack.)
+        float slack = Mathf.Max(0f, Anchor.Out - (Anchor.Stone - from).magnitude);
+        for (int i = 0; i < 8; i++)
+        {
+            float f = i / 7f;
+            anchorLine.SetPosition(i, Vector3.Lerp(from, Anchor.Stone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)));
+        }
+    }
+
     void Tell(string news)
     {
         News = news;
@@ -501,6 +536,7 @@ public class Boat : MonoBehaviour
         using var cost = Cost.Of("Boat.LateUpdate");
         ShowBilge();
         ShowHandles();
+        ShowAnchor();
         if (sailVisual == null) return;
         // The boom swings on its sheet; a luffing sail shakes it a little (a steady shake, not a random one).
         float flutter = Sail.Luffing ? Mathf.Sin(Time.time * 23f) * 2f + Mathf.Sin(Time.time * 37f) * 1f : 0f;
@@ -817,6 +853,31 @@ public class Boat : MonoBehaviour
             bucket.carried = true;
             Round(bucket.transform, "Pail", trimMaterial, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
         }
+
+        // The anchor: a stone at the bow, and its line on a post there for a hand to work.
+        Anchor.cleat = new Vector3(0f, floor + 0.3f, design.length * 0.38f);
+        var post = AddHandle(look, Grip.Anchor, 0, Anchor.cleat);
+        Round(post.transform, "Post", trimMaterial, new Vector3(0f, -0.12f, 0f), 0.09f, 0.4f, Quaternion.identity);
+        Round(post.transform, "Coil", trimMaterial, new Vector3(0f, -0.26f, 0f), 0.3f, 0.07f, Quaternion.identity);
+        anchorRest = Anchor.cleat + new Vector3(Mathf.Min(0.35f, beamHalf * 0.4f), -0.14f, -0.15f);
+        var stone = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        stone.name = "Anchor stone";
+        Destroy(stone.GetComponent<Collider>());
+        stone.transform.SetParent(look, false);
+        stone.transform.localPosition = anchorRest;
+        stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
+        stone.GetComponent<MeshRenderer>().sharedMaterial = trimMaterial;
+        stone.GetComponent<MeshRenderer>().material.color = new Color(0.36f, 0.35f, 0.33f);
+        anchorStone = stone.transform;
+        var rope = new GameObject("Anchor line");
+        rope.transform.SetParent(look, false);
+        anchorLine = rope.AddComponent<LineRenderer>();
+        anchorLine.sharedMaterial = trimMaterial;
+        anchorLine.widthMultiplier = 0.035f;
+        anchorLine.positionCount = 8;
+        anchorLine.useWorldSpace = true;
+        anchorLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        anchorLine.enabled = false;
 
         // A speaking horn: with it in hand a voice carries several times as far (Net/NetVoice).
         var horn = AddHandle(look, Grip.Horn, 0, new Vector3(-beamHalf * 0.35f, floor + 0.1f, 0.5f));

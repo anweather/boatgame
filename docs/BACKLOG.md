@@ -47,14 +47,15 @@ In order. Each is small enough to build and judge in a day or two.
 2. **Go ashore.** Built, a first pass (2026-11-15, `Sailor`): Space at
    the boat's edge steps over the side; you swim with your head above the
    water, wade, walk the island, and climb back aboard by taking hold of a
-   boat you look at. Still to do: beach the boat or drop a stone anchor so
-   it is still there when you come back (a boat left with its sail up sails
-   away); getting tired in the water. Diving and a body seen looking down
+   boat you look at. A stone anchor keeps the boat there (built, a first pass).
+   Still to do: getting tired in the water; tying up to the dock. Diving and a body seen looking down
    are in too, a first pass.
 3. **Something to find and carry.** One thing lying on the far island
    (flax, say) that a hand picks up, carries and stows aboard as cargo with
    weight. One verse stone to find (D8).
-4. **A home worth coming back to.** The smallest village (D6): a store, one
+4. **A home worth coming back to.** (Its look is built, a first pass:
+   huts, a fire at night and a dock on the home island. Nobody lives
+   there and nothing happens there yet.) The smallest village (D6): a store, one
    villager, one job that turns the thing you brought into a part over
    time. Per the project's own rule, P5 (the village on paper) should
    answer "does coming home pull you back out" before much is built.

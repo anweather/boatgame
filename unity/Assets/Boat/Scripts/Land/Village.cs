@@ -1,0 +1,305 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The home village (D6; GLOSSARY: village), as it looks: grass huts in a ring round a clearing of
+// trodden earth on the home island's shore by the gap, an open shelter, logs to sit on round a fire,
+// and a dock out into the lagoon to bring a boat to. Where it stands is the island plan's
+// (IslandPlan.village: the ground is levelled for it and no palms grow on it), so it is the same every
+// time (D2). The fire and the two torches at the dock's head are lit from dusk to dawn, by the shared
+// hour: a light to steer home by at night. No one lives in it yet.
+public class Village : MonoBehaviour
+{
+    public Material thatch, wall, wood, bark, stone, earth;
+    public Shader flame;
+    public int seed = 1;
+    [Tooltip("The dock's deck above the sea's level, and its width (m).")]
+    public float deck = 1f, dockWidth = 2.4f;
+
+    public static Village Instance { get; private set; }
+
+    /// <summary>The fire's place, the dock's head (where a boat lies), and whether the fires are lit now.</summary>
+    public Vector3 Fire { get; private set; }
+    public Vector3 DockHead { get; private set; }
+    public bool Lit { get; private set; }
+
+    readonly List<(Light light, ParticleSystem flames, float size)> fires = new();
+    Material flameMaterial;
+    Mesh cone, pyramid;
+
+    void OnEnable() => Instance = this;
+
+    void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    void Start()
+    {
+        var plan = IslandPlan.Home(seed);
+        if (plan.villageRound <= 0f) return;
+        cone = Cone(20);
+        pyramid = Cone(4);
+        flameMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
+        var c = plan.village;
+        float y = plan.villageLevel;
+        var middle = new Vector3(c.x, y, c.y);
+        var toSea = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
+        float facing = Mathf.Atan2(toSea.x, toSea.z) * Mathf.Rad2Deg;
+
+        // The clearing: trodden earth.
+        var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
+        ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        // The huts: in a ring, their doors to the middle; the ring is open toward the sea, where the path
+        // to the dock leaves it.
+        const int huts = 6;
+        for (int i = 0; i < huts; i++)
+        {
+            float a = facing + 50f + i * (260f / (huts - 1));
+            var out_ = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+            float r = Mathf.Lerp(2.1f, 2.7f, Hash(i));
+            Hut(middle + out_ * (11.2f + Hash(i + 20) * 1.2f), r, a + 180f, i);
+        }
+        // An open shelter on the landward side of the fire: four posts and a roof.
+        var back = middle - toSea * 6.5f;
+        var shelter = new GameObject("Shelter").transform;
+        shelter.SetParent(transform, false);
+        shelter.SetPositionAndRotation(back, Quaternion.Euler(0f, facing, 0f));
+        for (int i = 0; i < 4; i++)
+            Round("Post", bark, back + Quaternion.Euler(0f, facing, 0f) * new Vector3(i % 2 == 0 ? -2.2f : 2.2f, 1.1f, i < 2 ? -1.3f : 1.3f), 0.16f, 2.2f, Quaternion.identity, true).SetParent(shelter, true);
+        Shape("Roof", pyramid, thatch, back + Vector3.up * 2.1f, new Vector3(3.6f, 1.5f, 2.5f), Quaternion.Euler(0f, facing + 45f, 0f)).SetParent(shelter, true);
+
+        // The fire: a ring of stones, crossed logs; and logs to sit on round it.
+        Fire = middle;
+        for (int i = 0; i < 9; i++)
+        {
+            var at = middle + Quaternion.Euler(0f, i * 40f, 0f) * Vector3.forward * 0.8f + Vector3.up * 0.1f;
+            Ball("Hearth stone", stone, at, new Vector3(0.36f, 0.24f, 0.3f) * Mathf.Lerp(0.8f, 1.2f, Hash(i + 40)), Quaternion.Euler(0f, i * 73f, 0f));
+        }
+        for (int i = 0; i < 3; i++)
+            Round("Fire log", bark, middle + Vector3.up * 0.22f, 0.13f, 1.1f, Quaternion.Euler(0f, i * 60f, 72f), false);
+        for (int i = 0; i < 4; i++)
+        {
+            float a = facing + 45f + i * 90f;
+            Round("Seat", bark, middle + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 2.6f + Vector3.up * 0.2f, 0.4f, 2.2f, Quaternion.Euler(0f, a + 90f, 90f), true);
+        }
+        AddFire(middle + Vector3.up * 0.35f, 1f);
+
+        Dock(plan, toSea, facing);
+
+        // Not drawn from far off (the haze has it by then).
+        var group = gameObject.AddComponent<LODGroup>();
+        group.SetLODs(new[] { new LOD(0.01f, GetComponentsInChildren<Renderer>()) });
+        group.RecalculateBounds();
+    }
+
+    // A hut: a round wall of woven reed, a thatched roof that hangs well over it, a dark doorway.
+    void Hut(Vector3 at, float r, float doorTo, int i)
+    {
+        var hut = new GameObject("Hut").transform;
+        hut.SetParent(transform, false);
+        hut.position = at;
+        float high = 1.8f + Hash(i + 60) * 0.3f;
+        var walls = Round("Wall", wall, at + Vector3.up * (high * 0.5f), r * 2f, high, Quaternion.identity, false);
+        walls.SetParent(hut, true);
+        // (Solid to someone walking: a post of its width.)
+        var solid = hut.gameObject.AddComponent<CapsuleCollider>();
+        solid.radius = r;
+        solid.height = high * 2f + r * 2f;
+        Shape("Thatch", cone, thatch, at + Vector3.up * (high - 0.25f), new Vector3(r + 0.8f, r * 1.25f, r + 0.8f), Quaternion.Euler(0f, i * 37f, 0f)).SetParent(hut, true);
+        var door = Quaternion.Euler(0f, doorTo, 0f);
+        var way = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        way.name = "Doorway";
+        Destroy(way.GetComponent<Collider>());
+        way.transform.SetParent(hut, false);
+        way.transform.SetPositionAndRotation(at + door * Vector3.forward * (r - 0.04f) + Vector3.up * 0.75f, door);
+        way.transform.localScale = new Vector3(0.9f, 1.5f, 0.12f);
+        var m = way.GetComponent<MeshRenderer>();
+        m.sharedMaterial = wall;
+        m.material.color = new Color(0.07f, 0.055f, 0.04f);
+    }
+
+    // The dock: planks on posts from the beach out to water a boat floats in, and a head across its end
+    // with two posts that carry torches.
+    void Dock(IslandPlan plan, Vector3 toSea, float facing)
+    {
+        var from = new Vector3(plan.dockFrom.x, deck, plan.dockFrom.y);
+        float length = plan.dockLength;
+        var turn = Quaternion.Euler(0f, facing, 0f);
+        var dock = new GameObject("Dock").transform;
+        dock.SetParent(transform, false);
+        dock.SetPositionAndRotation(from, turn);
+        // The walk and the head: boards, solid.
+        Box(dock, "Walk", wood, new Vector3(0f, -0.06f, length * 0.5f), new Vector3(dockWidth, 0.12f, length), true);
+        Box(dock, "Head", wood, new Vector3(0f, -0.06f, length + 1.3f), new Vector3(7f, 0.12f, 2.6f), true);
+        DockHead = from + toSea * (length + 1.3f);
+        // Posts down to the bed, a pair every three metres; the head's corners stand above the deck.
+        for (float z = 1.5f; z < length; z += 3f)
+            for (int side = -1; side <= 1; side += 2)
+                Pile(plan, dock, new Vector3(side * (dockWidth * 0.5f - 0.1f), 0f, z), 0.15f);
+        for (int i = 0; i < 4; i++)
+        {
+            var at = new Vector3(i % 2 == 0 ? -3.4f : 3.4f, 0f, length + (i < 2 ? 0.1f : 2.5f));
+            Pile(plan, dock, at, i < 2 ? 0.15f : 1.9f);
+            if (i >= 2) AddFire(dock.TransformPoint(at + Vector3.up * 2f), 0.45f);
+        }
+    }
+
+    void Pile(IslandPlan plan, Transform dock, Vector3 local, float above)
+    {
+        var top = dock.TransformPoint(local);
+        float bed = Mathf.Max(plan.Height(new Vector2(top.x, top.z)), -8f) - 0.5f;
+        float high = top.y + above - bed;
+        Round("Pile", bark, new Vector3(top.x, bed + high * 0.5f, top.z), 0.22f, high, Quaternion.identity, false).SetParent(dock, true);
+    }
+
+    // A fire: flames (specks that rise and fade) and its light. Lit at night.
+    void AddFire(Vector3 at, float size)
+    {
+        var go = new GameObject("Fire");
+        go.transform.SetParent(transform, false);
+        go.transform.position = at;
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = new Color(1f, 0.56f, 0.22f);
+        light.range = 22f * Mathf.Sqrt(size);
+        light.shadows = LightShadows.None;
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.useAutoRandomSeed = false; // the same flames every time
+        ps.randomSeed = (uint)(seed * 7919 + fires.Count + 1);
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.95f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.9f * size, 1.9f * size);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.5f * size, 0.95f * size);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.2f), new Color(1f, 0.35f, 0.08f));
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 80;
+        var emission = ps.emission;
+        emission.rateOverTime = 34f;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 9f;
+        shape.radius = 0.28f * size;
+        shape.rotation = new Vector3(-90f, 0f, 0f);
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.45f, 0.12f), 0.45f), new GradientColorKey(new Color(0.5f, 0.1f, 0.03f), 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.7f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var shrink = ps.sizeOverLifetime;
+        shrink.enabled = true;
+        shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0.15f)));
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = flameMaterial;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        fires.Add((light, ps, size));
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("Village.Update");
+        if (fires.Count == 0) return;
+        // Lit from dusk to dawn, by the hour everyone shares.
+        float hour = Sky.Instance != null ? Sky.Instance.hour : 12f;
+        bool lit = hour < 6.4f || hour > 17.6f;
+        Lit = lit;
+        float t = (float)(SeaClock.Now % 1000.0);
+        for (int i = 0; i < fires.Count; i++)
+        {
+            var (light, flames, size) = fires[i];
+            if (lit != flames.isEmitting)
+            {
+                if (lit) flames.Play();
+                else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
+            light.enabled = lit;
+            // A steady flicker, the same on every machine.
+            light.intensity = size * 7f * (0.82f + 0.12f * Mathf.Sin(t * 11f + i * 2f) + 0.07f * Mathf.Sin(t * 23.7f + i) + 0.05f * Mathf.Sin(t * 5.3f));
+        }
+    }
+
+    float Hash(int i) => Mathf.Abs(Mathf.Sin((seed * 131 + i) * 12.9898f) * 43758.547f) % 1f;
+
+    Transform Round(string name, Material m, Vector3 at, float thickness, float length, Quaternion turn, bool solid)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        go.name = name;
+        if (!solid) Destroy(go.GetComponent<Collider>());
+        go.transform.SetParent(transform, false);
+        go.transform.SetPositionAndRotation(at, turn);
+        go.transform.localScale = new Vector3(thickness, length * 0.5f, thickness);
+        go.GetComponent<MeshRenderer>().sharedMaterial = m;
+        return go.transform;
+    }
+
+    void Ball(string name, Material m, Vector3 at, Vector3 size, Quaternion turn)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = name;
+        Destroy(go.GetComponent<Collider>());
+        go.transform.SetParent(transform, false);
+        go.transform.SetPositionAndRotation(at, turn);
+        go.transform.localScale = size;
+        go.GetComponent<MeshRenderer>().sharedMaterial = m;
+    }
+
+    static void Box(Transform parent, string name, Material m, Vector3 at, Vector3 size, bool solid)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        if (!solid) Destroy(go.GetComponent<Collider>());
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = at;
+        go.transform.localScale = size;
+        go.GetComponent<MeshRenderer>().sharedMaterial = m;
+    }
+
+    Transform Shape(string name, Mesh mesh, Material m, Vector3 at, Vector3 size, Quaternion turn)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        go.transform.SetPositionAndRotation(at, turn);
+        go.transform.localScale = size;
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        go.AddComponent<MeshRenderer>().sharedMaterial = m;
+        return go.transform;
+    }
+
+    // A roof: a cone a unit wide at its foot and a unit high, its sides sagging a little as thatch does;
+    // seen from under too.
+    static Mesh Cone(int sides)
+    {
+        const int rings = 5;
+        var verts = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var tris = new List<int>();
+        for (int ring = 0; ring <= rings; ring++)
+        {
+            float f = ring / (float)rings;
+            float r = 1f - f, y = f - 0.12f * Mathf.Sin(f * Mathf.PI);
+            for (int i = 0; i <= sides; i++)
+            {
+                float a = i / (float)sides * Mathf.PI * 2f;
+                verts.Add(new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r));
+                normals.Add(new Vector3(Mathf.Cos(a), 0.8f, Mathf.Sin(a)).normalized);
+                uvs.Add(new Vector2(i / (float)sides * 6f, f * 2f));
+            }
+        }
+        for (int ring = 0; ring < rings; ring++)
+            for (int i = 0; i < sides; i++)
+            {
+                int a = ring * (sides + 1) + i, b = a + sides + 1;
+                tris.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1, a, a + 1, b, a + 1, b + 1, b });
+            }
+        var mesh = new Mesh { name = "Roof", hideFlags = HideFlags.DontSave };
+        mesh.SetVertices(verts);
+        mesh.SetNormals(normals);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+}

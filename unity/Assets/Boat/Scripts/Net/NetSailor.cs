@@ -72,6 +72,7 @@ public class NetSailor : NetworkBehaviour, ICrew
     public float OarPort => work.Value.z;
     public float OarStarboard => work.Value.w;
     public bool Bailing => (hands.Value & 0x20000) != 0;
+    public float Anchoring => (hands.Value & 0x80000) != 0 ? 1f : (hands.Value & 0x100000) != 0 ? -1f : 0f;
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
 
@@ -163,6 +164,8 @@ public class NetSailor : NetworkBehaviour, ICrew
         if (s.HasTiller) h |= 0x10000;
         if (s.Bailing) h |= 0x20000;
         if (s.Horn) h |= 0x40000;
+        if (s.Anchoring > 0.3f) h |= 0x80000;
+        if (s.Anchoring < -0.3f) h |= 0x100000;
         // (Its sign-in id, once it has one: an online session's.)
         if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)

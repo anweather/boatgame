@@ -340,6 +340,21 @@ dive (`Sailor.Diving`: a thrown arc, the robot laid head first along it, in at a
 gliding to about 2 m under). Proven by `tools/net.sh <folder> 36 local pull` (the joiner hangs
 on, the host pulls it aboard) and a filmed dive with its numbers. **Not yet tried by hand: the
 times are guesses, and whether hauling up alone is hard enough to want a friend.**
+**An anchor and the village (the user, 2026-11-15: "we need an anchor"; "a village on the island
+we start near. Grass huts with a communal area and a fire at night. Maybe we make the island a
+bit bigger too. Make sure the village has a dock that we can bring our boat to"):** every boat
+has a stone anchor at the bow (`Anchor`, `Grip.Anchor`: W lets it go, S hauls it in; shared over
+the network). Tried in the lagoon in 4 m: the raft with its sail set in wind 3 stayed on its
+20 m of line, and hauled back up to its stone. **Dragging has not been seen happen, and the line
+has not been looked at in a picture.** The home island is bigger (radius 96 to 118 m, reef 180
+to 190 m: no more, or the reef reaches the start). `IslandPlan.Home` sites the village on the
+most level ground within 60 degrees of the gap (seed 1: the east shore, 37 m in) and levels it;
+`Village` (Scripts/Land) builds six huts, a shelter, log seats, a fire, and a 12.5 m dock with
+torches, lit from 17.6 to 6.4 by the hour. Huts are solid but can't be entered; no villagers.
+**A bug found on the way, there since multiplayer went in:** Netcode's rigidbody holds a boat
+kinematic until it is spawned, so with no session the boats did not move at all, and a boat's
+inertia, measured while held, was 1 (a hosted boat rolled on that). Both fixed (`NetBoat.Update`,
+`Boat.SetUpBody`); `tools/polar.sh` has not been rerun since.
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of
