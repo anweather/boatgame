@@ -4,6 +4,22 @@ For an agent (or a person) taking tasks from `docs/BACKLOG.md` with nobody
 to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 `docs/HANDOFF.md`, then the spec of the task.
 
+## Who does what (the user, 2026-11-16)
+
+- **The curator** (the user's own session, on Fable) keeps the backlog: which
+  tasks are in it and in what order, each task's spec and its "Done when",
+  the questions that are the user's, and the roadmap. It starts a builder
+  for one task at a time, and when the builder is done it reads the log
+  entry and the diff, checks the numbers against the spec, and says to the
+  user what was proved and what waits on them. **It does not build.**
+- **The builder** (an agent on Opus, started by the curator for one task)
+  builds that task as this file says, proves it, merges it or marks it
+  `Blocked`, and writes its log entry. **It does not change a spec's goal,
+  the order, or any row but its own task's**; what it finds goes in the
+  log under "Found on the way" and the curator makes the rows.
+- **The user** judges what needs eyes, ears and hands, and answers the
+  questions.
+
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is

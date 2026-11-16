@@ -52,18 +52,23 @@ over pictures; commit and push at each working step; releases only when asked). 
   there), from the Punchy chemistry: later, not now (BACKLOG, "Later, unsorted").
 - **A faster build-measure-learn loop**: no ten-minute tours (done); cost telemetry on commits (done).
 - **Use the Mac as a second worker** when it is up (below).
+- **Fable curates, Opus builds** (2026-11-16): this session keeps the backlog right (the tasks, their order and
+  specs, the user's questions) and starts an Opus builder for one task at a time, then checks its log entry and
+  diff. This session does not build. `docs/backlog/README.md`, "Who does what".
 
 ## Next steps, in order
 
-1. **B35** the first crossing's steady wind (`WeatherCells`/`Sky.force` or the sea's weather by hand while
-   `Castaway` is between the raft built and arriving at the village; let go on arrival; shared through `NetWorld`).
-   Prove it with `tools/tour.sh quick` (the crossing) and a run at a world time when the wind has backed.
-2. **B36** a rudder blade drawn under the stern, turning with `Rudder.angle` (`Boat.BuildHandles`, as the tiller).
+1. **B35** the first breeze: written and half proved on `task/B35-the-first-crossings-wind` (the crossing in
+   5 min 53 s); an Opus builder finishes it from `docs/backlog/B35-the-first-crossings-wind.md`. Check its log
+   entry and diff when it is done.
+2. **B36** the rudder seen: `docs/backlog/B36-the-rudder-seen.md`, the next task for a builder.
+   Then **ask the user to play 0.0.5 for twenty minutes** before the costly B06, B07 and B05: nobody has played it,
+   and those three need their eyes and ears anyway.
 3. **B06** surf that is waves (spec in `docs/backlog/`, now with the user's 2026-11-16 words), then B07, B05,
    B11, B09, B10.
-4. The Mac: a message to its session (SpellValleyMac) is queued, asking whether it has the repo, Unity
-   6000.3.27f1 and Claude Code in a terminal. When it answers and the user says go, give it one task on its own
-   branch (first idea: a written study of `Punchy-chemistry`'s material effects); merges stay here.
+4. The Mac (session SpellValleyMac) answered on 2026-11-16: Unity 6000.3.27f1 and Claude Code are there, the
+   Punchy repo too (`~/Documents/Development/Punchy`); this repo is not cloned and the cost hook is not set up.
+   It waits for the user's go. When the user says go, give it one task on its own branch (first idea: a written study of `Punchy-chemistry`'s material effects); merges stay here.
 
 ## How to work here
 
