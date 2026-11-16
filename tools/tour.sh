@@ -67,18 +67,18 @@ r "Probe.Instance.Overboard(false, true, 8f); return 1;" >/dev/null
 hleg
 
 # 6. The storm, a hand on the anchor's post; and 7. the storm with empty hands.
-r "$RAFT c.SkipToStorm(); s.TestTake(Grip.Anchor, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"6 the storm, holding on\", UnityEngine.Vector3.zero); return 1;" >/dev/null
-leg 40
-r "$RAFT c.SkipToStorm(); Probe.Instance.Begin(\"7 the storm, hands empty\", UnityEngine.Vector3.zero); return 1;" >/dev/null
-leg 30
+r "$RAFT c.SkipToStorm(); s.TestTake(Grip.Anchor, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"6 the storm, holding on\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(2f, 40f); return 1;" >/dev/null
+hleg
+r "$RAFT c.SkipToStorm(); Probe.Instance.Begin(\"7 the storm, hands empty\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(2f, 30f); return 1;" >/dev/null
+hleg
 
 # 12. Over the side in the storm, the sail down (B04): the same, a minute and a half at most.
 r "Probe.Instance.Overboard(true, true, 8f); return 1;" >/dev/null
 hleg
 
 # 8. In the water by the raft, in fair weather: swim round it and under it.
-r "$RAFT c.SkipToSea(); s.Strand(raft.transform.position + raft.transform.right * 3f - UnityEngine.Vector3.up * 1.5f, 0f); s.TestLook(() => raft.transform.position - UnityEngine.Vector3.up * 0.6f); typeof(Sailor).GetField(\"testMove\", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField(\"testHold\", B).SetValue(s, 2); Probe.Instance.Begin(\"8 swimming at and under the raft\", UnityEngine.Vector3.zero); return 1;" >/dev/null
-leg 20
+r "$RAFT c.SkipToSea(); s.Strand(raft.transform.position + raft.transform.right * 3f - UnityEngine.Vector3.up * 1.5f, 0f); s.TestLook(() => raft.transform.position - UnityEngine.Vector3.up * 0.6f); typeof(Sailor).GetField(\"testMove\", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField(\"testHold\", B).SetValue(s, 2); Probe.Instance.Begin(\"8 swimming at and under the raft\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(2f, 20f); return 1;" >/dev/null
+hleg
 
 # 9. The first crossing, in a fresh world (Play mode begun again: after the storm the sea stays high
 # for minutes, D12, and the wind has moved on): wrecked, the raft built where it is built, the sail

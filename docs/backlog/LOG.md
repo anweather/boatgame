@@ -242,3 +242,22 @@ entry is in `docs/backlog/README.md`.
   twice speed.
 - For the user: the Size row is a slider over the screen's sizes and shows no numbers (the spec allowed only words
   and sliders): is that clear enough?
+
+## B15 The menu by gamepad, the join code too (2026-11-16, Done)
+- Did: the menu's input now calls small public methods (`Toggle`, `Move`, `Take`, `Back`, `Side`); up and down
+  repeat while held (after 0.4 s, every 0.12 s, unscaled); east goes back a page and shuts the menu from the main
+  page (it already did); a typed address's Join is an item of the list ("Join <address>"), so a pad reaches every
+  control; with a pad in use a small ring (the hands' ring, `HelmHud.Round`) stands beside the chosen item and the
+  cursor is hidden; with the mouse, the cursor. The join code's wheel was already built (2026-11-15). The tour's
+  legs 6 to 8 run at twice speed too (569 s now, against 599 in B14).
+- Proved: by those methods, from closed: Start (open, main page), down (chosen 1), take (Together), down twice
+  (chosen 2, Join), take (the wheel), T M D taken, a picture, K C H taken, take with nothing aimed: the session's
+  status "joining TMDKCH". East from the Together page: the main page; east again: shut. The wheel in a 1280x720
+  view: all twenty letters and the six slots on screen (`docs/backlog/pictures/B15/code-half-entered.jpg`). Save,
+  then Load chosen and taken twice through the same list: the raft back from 40 m off. Tests pass; the tour within
+  its noise; build; `tools/net.sh <folder> 30` passes. The user's save was set aside and put back, byte for byte.
+- Not proved: with a real pad in hand (the repeat and the ring are code read, not felt).
+- Found on the way: stretch 7 (storm, hands empty) said aboard 2% in this tour. Since B27 it reads 6, 4, 19 and 2%
+  in the tour and 52 to 100% alone: a player sliding to the low side now takes their weight with them. Holding on
+  (stretch 6) still keeps you aboard 100%. For Q8.
+- For the user: none.

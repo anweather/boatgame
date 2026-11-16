@@ -211,7 +211,7 @@ public class HelmHud : MonoBehaviour
     }
 
     // A soft white ring (between two radii, as shares of the half width), or a soft disc (inner below 0).
-    static Texture2D Round(int n, float inner, float outer)
+    public static Texture2D Round(int n, float inner, float outer)
     {
         var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
         var px = new Color32[n * n];

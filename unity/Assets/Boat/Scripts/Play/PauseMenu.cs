@@ -222,17 +222,53 @@ public class PauseMenu : MonoBehaviour
         Application.Quit();
     }
 
+    // Held up or down: once at the press, again after 0.4 s, then every 0.12 s (unscaled: alone, the world's
+    // time stands still while the menu is open).
+    int heldWay;
+    float nextRepeat;
+    // Which the player is using: a pad (the chosen item has a ring beside it, and no cursor) or a mouse.
+    bool byPad;
+    Rect chosenAt;
+    Texture2D ring;
+
+    /// <summary>Start or Esc: the menu opened, or shut (or back to the main page).</summary>
+    public void Toggle()
+    {
+        if (Open && page != Page.Main) page = Page.Main;
+        else Show(!Open);
+        chosen = 0;
+    }
+
+    /// <summary>Up (-1) or down (1) the list.</summary>
+    public void Move(int way)
+    {
+        if (items.Count > 0) chosen = (chosen + way + items.Count) % items.Count;
+    }
+
+    /// <summary>The chosen item taken.</summary>
+    public void Take()
+    {
+        if (chosen < items.Count) items[chosen].act();
+    }
+
+    /// <summary>Left (-1) or right (1): on the Settings page, the chosen row's value.</summary>
+    public void Side(int way)
+    {
+        if (page == Page.Settings && chosen < rows.Count && way != 0) Nudge(rows[chosen], way);
+    }
+
     void Update()
     {
         var kb = Keyboard.current;
         var pad = Gamepad.current;
+        var mouse = Mouse.current;
+        // (The device in use: the last that did anything.)
+        if (pad != null && (pad.wasUpdatedThisFrame && (pad.leftStick.ReadValue().magnitude > 0.3f || pad.dpad.ReadValue().sqrMagnitude > 0.1f
+            || pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame || pad.startButton.wasPressedThisFrame))) byPad = true;
+        if (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 4f || mouse.leftButton.wasPressedThisFrame)) byPad = false;
+        if (Open) Cursor.visible = !byPad;
         bool toggle = kb != null && kb.escapeKey.wasPressedThisFrame || pad != null && pad.startButton.wasPressedThisFrame;
-        if (toggle)
-        {
-            if (Open && page != Page.Main) page = Page.Main;
-            else Show(!Open);
-            chosen = 0;
-        }
+        if (toggle) Toggle();
         if (!Open) return;
         if (pad != null && pad.buttonEast.wasPressedThisFrame) Back();
         if (page == Page.Code)
@@ -240,25 +276,32 @@ public class PauseMenu : MonoBehaviour
             CodeInput(kb, pad);
             return;
         }
-        // Up and down, and the chosen one taken.
-        int step = 0;
-        if (kb != null && (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame && GUI.GetNameOfFocusedControl() != "code")) step = 1;
-        if (kb != null && (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame && GUI.GetNameOfFocusedControl() != "code")) step = -1;
-        if (pad != null && (pad.dpad.down.wasPressedThisFrame || pad.leftStick.down.wasPressedThisFrame)) step = 1;
-        if (pad != null && (pad.dpad.up.wasPressedThisFrame || pad.leftStick.up.wasPressedThisFrame)) step = -1;
-        if (items.Count > 0) chosen = (chosen + step + items.Count) % items.Count;
-        bool take = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame;
-        // On the Settings page, left and right change the chosen row.
-        if (page == Page.Settings && chosen < rows.Count)
+        // Up and down (once at the press, then repeating while held), the chosen one taken, and on the Settings
+        // page left and right.
+        bool typing = GUI.GetNameOfFocusedControl() == "code";
+        int held = 0;
+        if (kb != null && (kb.downArrowKey.isPressed || kb.sKey.isPressed && !typing) || pad != null && (pad.dpad.down.isPressed || pad.leftStick.down.isPressed)) held = 1;
+        else if (kb != null && (kb.upArrowKey.isPressed || kb.wKey.isPressed && !typing) || pad != null && (pad.dpad.up.isPressed || pad.leftStick.up.isPressed)) held = -1;
+        float now = Time.unscaledTime;
+        if (held != heldWay)
         {
-            int side = 0;
-            if (kb != null && (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)) side = 1;
-            if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)) side = -1;
-            if (pad != null && (pad.dpad.right.wasPressedThisFrame || pad.leftStick.right.wasPressedThisFrame)) side = 1;
-            if (pad != null && (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame)) side = -1;
-            if (side != 0) Nudge(rows[chosen], side);
+            heldWay = held;
+            nextRepeat = now + 0.4f;
+            if (held != 0) Move(held);
         }
-        if (take && chosen < items.Count) items[chosen].act();
+        else if (held != 0 && now >= nextRepeat)
+        {
+            nextRepeat = now + 0.12f;
+            Move(held);
+        }
+        int side = 0;
+        if (kb != null && (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame && !typing)) side = 1;
+        if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame && !typing)) side = -1;
+        if (pad != null && (pad.dpad.right.wasPressedThisFrame || pad.leftStick.right.wasPressedThisFrame)) side = 1;
+        if (pad != null && (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame)) side = -1;
+        Side(side);
+        bool take = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame;
+        if (take) Take();
     }
 
     /// <summary>Back a page; from the first, the menu shuts.</summary>
@@ -389,6 +432,15 @@ public class PauseMenu : MonoBehaviour
         if (Open) Show(false);
     }
 
+    // With a pad in hand, a small ring beside the chosen item (the hands' ring: HelmHud.Round).
+    void Ring()
+    {
+        if (!byPad || chosenAt.width <= 0f) return;
+        if (ring == null) ring = HelmHud.Round(64, 0.74f, 0.92f);
+        float size = 22f;
+        GUI.DrawTexture(new Rect(chosenAt.x - size - 8f, chosenAt.y + (chosenAt.height - size) * 0.5f, size, size), ring);
+    }
+
     void Say(string words)
     {
         said = words;
@@ -446,6 +498,7 @@ public class PauseMenu : MonoBehaviour
                 var row = rows[i];
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(row.name, i == chosen ? itemOn : item, GUILayout.Width(150f))) { chosen = i; if (row.toggle) Nudge(row, 1); }
+                if (i == chosen) chosenAt = GUILayoutUtility.GetLastRect();
                 GUILayout.Space(12f);
                 float was = row.get(), now;
                 if (row.toggle) now = GUILayout.Toggle(was > 0.5f, "", GUILayout.Width(40f), GUILayout.Height(40f)) ? 1f : 0f;
@@ -462,9 +515,11 @@ public class PauseMenu : MonoBehaviour
             }
             GUILayout.Space(10f);
             if (GUILayout.Button("Back", chosen == rows.Count ? itemOn : item)) { page = Page.Main; chosen = 0; }
+            if (chosen == rows.Count) chosenAt = GUILayoutUtility.GetLastRect();
             items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
             GUILayout.Space(16f);
             if (Time.unscaledTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
+            Ring();
             GUILayout.EndArea();
             return;
         }
@@ -489,28 +544,35 @@ public class PauseMenu : MonoBehaviour
                 items.Add(("Host on this network", net.Host));
                 items.Add(("Join", () => { page = Page.Code; aimed = -1; }));
             }
+            // (A friend's address, typed: its Join is one of the list, so a pad reaches it too.)
+            if (net != null && !together && joinCode.Trim().Length > 0)
+                items.Add(("Join " + joinCode.Trim(), () =>
+                {
+                    string to = joinCode.Trim();
+                    if (to.Contains(".") || to == "localhost") net.Join(to);
+                    else { joinCode = to.ToUpperInvariant(); _ = net.JoinOnline(joinCode); }
+                }));
             items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
         }
+        if (chosen >= items.Count) chosen = Mathf.Max(0, items.Count - 1);
         for (int i = 0; i < items.Count; i++)
+        {
             if (GUILayout.Button(items[i].label, i == chosen ? itemOn : item))
             {
                 chosen = i;
                 items[i].act();
                 break;
             }
+            if (i == chosen) chosenAt = GUILayoutUtility.GetLastRect();
+        }
         if (page == Page.Together && net != null && !together)
         {
             GUILayout.Space(12f);
             GUILayout.Label("Address", note);
             GUI.SetNextControlName("code");
             joinCode = GUILayout.TextField(joinCode, 40, field);
-            if (GUILayout.Button("Join", item) && joinCode.Trim().Length > 0)
-            {
-                string to = joinCode.Trim();
-                if (to.Contains(".") || to == "localhost") net.Join(to);
-                else { joinCode = to.ToUpperInvariant(); _ = net.JoinOnline(joinCode); }
-            }
         }
+        Ring();
         GUILayout.Space(16f);
         if (Time.unscaledTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
         GUILayout.EndArea();

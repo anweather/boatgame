@@ -24,7 +24,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B04 | Getting back aboard after going over the side | S | Done | | `backlog/B04-back-aboard.md` |
 | B16 | Saves you can trust: a version, a save on leaving, the crew's places | S | Done | | `backlog/B16-saves-to-trust.md` |
 | B14 | Settings: sound, mouse, resolution; kept between runs | M | Done | | `backlog/B14-settings.md` |
-| B15 | The menu by gamepad, the join code too | S | Ready | B14 | `backlog/B15-menu-by-pad.md` |
+| B15 | The menu by gamepad, the join code too | S | Done | B14 | `backlog/B15-menu-by-pad.md` |
 | B08 | The ring says what a hand is about to take | S | Ready | | `backlog/B08-ring-says-what.md` |
 | B17 | Frame rate measured with everything in, and what it costs | S | Ready | | `backlog/B17-frame-rate-again.md` |
 | B20 | Housekeeping: the polar probe rerun, the glossary in order, stale docs | S | Ready | | `backlog/B20-housekeeping.md` |
