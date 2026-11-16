@@ -77,6 +77,10 @@ Shader "Boat/Sea"
             float _SeaUnder; // 1 when the view is under the water
             CBUFFER_END
 
+            // Fires near the water (Land/Village): where each is (xyz) and how bright (w; 0: none), and their colour.
+            float4 _FireAt[4];
+            half4 _FireColor;
+
             // The small waves (Sea.cs): rg a slope (x, z), b a height (0..1); it tiles.
             TEXTURE2D(_SeaDetail);
             SAMPLER(sampler_SeaDetail);
@@ -447,6 +451,25 @@ Shader "Boat/Sea"
                 float wideness = saturate((alpha - 0.12) / 0.2);
                 half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness);
                 color += glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
+
+                // A fire's light on the water: its glitter, as the sun's is, drawn out toward the eye by the
+                // ripples; fainter the further the water is from the fire.
+                for (int f = 0; f < 4; f++)
+                {
+                    if (_FireAt[f].w <= 0.0) continue;
+                    float3 toFire = _FireAt[f].xyz - p;
+                    float away = length(toFire);
+                    if (away > 400.0) continue;
+                    float3 l = toFire / away;
+                    float3 hf = normalize(l + v);
+                    float fmss = max(mss, 0.006);
+                    float fnh = saturate(dot(n, hf)), fnl = saturate(dot(n, l)), flh = saturate(dot(l, hf));
+                    float fd = fnh * fnh * (fmss - 1.0) + 1.0;
+                    float spread = fmss / (PI * fd * fd);
+                    float both = 0.5 / max(fnl * (nv * (1.0 - alpha) + alpha) + nv * (fnl * (1.0 - alpha) + alpha), 1e-3);
+                    float shine = min(spread * both * (0.02 + 0.98 * pow(1.0 - flh, 5.0)) * fnl, 40.0);
+                    color += _FireColor.rgb * (_FireAt[f].w * shine * 260.0 / (away * away + 120.0));
+                }
 
                 // Foam: where the crest folds over, torn up by the small waves' heights, and a thinner lace
                 // trailing off it.

@@ -6,11 +6,13 @@ using UnityEngine;
 // and a dock out into the lagoon to bring a boat to. Where it stands is the island plan's
 // (IslandPlan.village: the ground is levelled for it and no palms grow on it), so it is the same every
 // time (D2). The fire and the two torches at the dock's head are lit from dusk to dawn, by the shared
-// hour: a light to steer home by at night. No one lives in it yet.
+// hour: a light to steer home by at night, and their light lies on the water (Sea.shader, _FireAt).
+// By day the fire is banked; day and night its smoke stands over the village and leans with the wind:
+// the sign of home from out at sea. No one lives in it yet.
 public class Village : MonoBehaviour
 {
     public Material thatch, wall, wood, bark, stone, earth;
-    public Shader flame;
+    public Shader flame, smoke;
     public int seed = 1;
     [Tooltip("The dock's deck above the sea's level, and its width (m).")]
     public float deck = 1f, dockWidth = 2.4f;
@@ -23,7 +25,10 @@ public class Village : MonoBehaviour
     public bool Lit { get; private set; }
 
     readonly List<(Light light, ParticleSystem flames, float size)> fires = new();
-    Material flameMaterial;
+    Material flameMaterial, smokeMaterial;
+    ParticleSystem smokes;
+    readonly Vector4[] fireAt = new Vector4[4];
+    static readonly int FireAtId = Shader.PropertyToID("_FireAt"), FireColorId = Shader.PropertyToID("_FireColor");
     Mesh cone, pyramid;
 
     void OnEnable() => Instance = this;
@@ -31,6 +36,7 @@ public class Village : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+        Shader.SetGlobalVectorArray(FireAtId, new Vector4[4]);
     }
 
     void Start()
@@ -84,6 +90,7 @@ public class Village : MonoBehaviour
             Round("Seat", bark, middle + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 2.6f + Vector3.up * 0.2f, 0.4f, 2.2f, Quaternion.Euler(0f, a + 90f, 90f), true);
         }
         AddFire(middle + Vector3.up * 0.35f, 1f);
+        if (smoke != null) AddSmoke(middle + Vector3.up * 0.8f);
 
         Dock(plan, toSea, facing);
 
@@ -197,10 +204,65 @@ public class Village : MonoBehaviour
         fires.Add((light, ps, size));
     }
 
+    // The fire's smoke: puffs that rise, spread and thin, carried by the wind; some 100 m high.
+    void AddSmoke(Vector3 at)
+    {
+        var go = new GameObject("Smoke");
+        go.transform.SetParent(transform, false);
+        go.transform.position = at;
+        smokes = go.AddComponent<ParticleSystem>();
+        smokes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        smokes.useAutoRandomSeed = false;
+        smokes.randomSeed = (uint)(seed * 104729 + 5);
+        var main = smokes.main;
+        main.startLifetime = 52f;
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.7f, 2.3f);
+        main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 1.7f);
+        main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+        main.startColor = new Color(0.8f, 0.79f, 0.77f, 1f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 220;
+        var emission = smokes.emission;
+        emission.rateOverTime = 3.6f;
+        var shape = smokes.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 4f;
+        shape.radius = 0.25f;
+        shape.rotation = new Vector3(-90f, 0f, 0f);
+        var grow = smokes.sizeOverLifetime;
+        grow.enabled = true;
+        grow.size = new ParticleSystem.MinMaxCurve(15f, new AnimationCurve(new Keyframe(0f, 0.08f), new Keyframe(0.3f, 0.5f), new Keyframe(1f, 1f)));
+        var fade = smokes.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(new Color(0.55f, 0.53f, 0.5f), 0f), new GradientColorKey(Color.white, 0.25f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.8f, 0.04f), new GradientAlphaKey(0.55f, 0.45f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var carried = smokes.velocityOverLifetime;
+        carried.enabled = true;
+        carried.space = ParticleSystemSimulationSpace.World;
+        smokeMaterial = new Material(smoke) { hideFlags = HideFlags.DontSave };
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = smokeMaterial;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.sortMode = ParticleSystemSortMode.Distance;
+        smokes.Play();
+    }
+
     void Update()
     {
         using var cost = Cost.Of("Village.Update");
         if (fires.Count == 0) return;
+        if (smokes != null && Sea.Instance != null)
+        {
+            // It leans with the wind, more the higher it has risen.
+            var wind = Sea.Instance.WindAt(Fire) * 0.45f;
+            var carried = smokes.velocityOverLifetime;
+            var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
+            carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
+            carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
+            carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
+        }
         // Lit from dusk to dawn, by the hour everyone shares.
         float hour = Sky.Instance != null ? Sky.Instance.hour : 12f;
         bool lit = hour < 6.4f || hour > 17.6f;
@@ -216,8 +278,17 @@ public class Village : MonoBehaviour
             }
             light.enabled = lit;
             // A steady flicker, the same on every machine.
-            light.intensity = size * 7f * (0.82f + 0.12f * Mathf.Sin(t * 11f + i * 2f) + 0.07f * Mathf.Sin(t * 23.7f + i) + 0.05f * Mathf.Sin(t * 5.3f));
+            float flicker = 0.82f + 0.12f * Mathf.Sin(t * 11f + i * 2f) + 0.07f * Mathf.Sin(t * 23.7f + i) + 0.05f * Mathf.Sin(t * 5.3f);
+            light.intensity = size * 7f * flicker;
+            // (For the water: where each fire is and how bright, so the sea can show its light.)
+            if (i < fireAt.Length)
+            {
+                var p = light.transform.position;
+                fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
+            }
         }
+        Shader.SetGlobalVectorArray(FireAtId, fireAt);
+        Shader.SetGlobalColor(FireColorId, new Color(1f, 0.5f, 0.17f));
     }
 
     float Hash(int i) => Mathf.Abs(Mathf.Sin((seed * 131 + i) * 12.9898f) * 43758.547f) % 1f;

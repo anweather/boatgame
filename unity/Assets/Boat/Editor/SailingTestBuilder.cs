@@ -96,6 +96,7 @@ public static class SailingTestBuilder
         village.stone = Mat("Hearth stone", Lit(), new Color(0.38f, 0.37f, 0.35f), smoothness: 0.1f);
         village.earth = Mat("Trodden earth", Lit(), new Color(0.6f, 0.5f, 0.36f), smoothness: 0.02f);
         village.flame = Shader.Find("Boat/Flame");
+        village.smoke = Shader.Find("Boat/Smoke");
 
         // The boats, side by side, bows toward the island.
         // Painted wood, bark and cloth (Paint): the hull's texture repeats every 2 m along it.
