@@ -1,152 +1,82 @@
-# Backlog (2026-11-15)
+# Backlog: the master tracker (2026-11-15)
 
-What is still missing, measured against the game in `README.md` and
-`docs/IDEAS.md`, and put in the order that gets to a demo soonest. The
-handoff (`docs/HANDOFF.md`) says where the work stands day to day; this says
-what to do next and why.
+Every task, one row. The why and the order are in `docs/ROADMAP.md`; each
+task's spec is the file in `docs/backlog/` named in its row; how an agent
+works through them unattended is `docs/backlog/README.md`.
 
-## Where we are
+**Status:** `Ready` (a spec exists and nothing is waiting on the user) ·
+`Decide` (waits on a question in the roadmap) · `Doing` · `Done` ·
+`Blocked` (tried; the reason is in `docs/backlog/LOG.md`) · `Later` (no spec yet).
 
-The game is a loop: **home village, build, cross, chart, return** (IDEAS,
-"The loop"). After two days, one fifth of it is built, and that fifth is
-strong:
+**Size:** S an hour or two · M half a day · L a day or more.
 
-- **Built:** the crossing's world. A sea that follows the weather, weather
-  from pressure systems, a sky with real clouds, a day and a night, islands
-  from the seed, birds, three hulls and a raft that sail by their physics,
-  two hands aboard, breaking a mast and lashing boats. It runs at 264 to 486
-  frames a second at 1440p.
-- **Not built:** every other step of the loop. You cannot leave the boat.
-  There is nothing to find, nothing to bring home, no village, no chart, no
-  second player, and no way to start, save or quit the game.
-- **Not tested:** almost all of it is a first pass that has only been
-  judged in still pictures. The three paper prototypes (P1 sailing, P2 the
-  crossing, P3 charting) have not been played, and no one has sat down and
-  played the sailing test for an hour and written it up.
+**Whoever finishes or stops a task changes its row here in the same commit.**
 
-## The demo to aim for
+## M1. The demo holds up
 
-**One crossing, there and back, for two friends, in about 40 minutes.**
+| ID | Task | Size | Status | Needs | Spec |
+|---|---|---|---|---|---|
+| B01 | The tour sails the whole first crossing and says how long it took | S | Ready | | `backlog/B01-tour-the-first-crossing.md` |
+| B02 | Two players build the raft together (a test, and what it finds) | M | Ready | | `backlog/B02-two-build-the-raft.md` |
+| B19 | The view is never inside your own body (and the tour can tell) | S | Ready | | `backlog/B19-view-clear-of-the-body.md` |
+| B27 | Two on a deck: crew weight heels the boat; nobody stands in anybody | M | Ready | | `backlog/B27-crew-weight-and-room.md` |
+| B04 | Getting back aboard after going over the side | S | Ready | | `backlog/B04-back-aboard.md` |
+| B16 | Saves you can trust: a version, a save on leaving, the crew's places | S | Ready | | `backlog/B16-saves-to-trust.md` |
+| B14 | Settings: sound, mouse, resolution; kept between runs | M | Ready | | `backlog/B14-settings.md` |
+| B15 | The menu by gamepad, the join code too | S | Ready | B14 | `backlog/B15-menu-by-pad.md` |
+| B08 | The ring says what a hand is about to take | S | Ready | | `backlog/B08-ring-says-what.md` |
+| B17 | Frame rate measured with everything in, and what it costs | S | Ready | | `backlog/B17-frame-rate-again.md` |
+| B20 | Housekeeping: the polar probe rerun, the glossary in order, stale docs | S | Ready | | `backlog/B20-housekeeping.md` |
+| B03 | Tying up at the dock | M | Ready | | `backlog/B03-tying-up.md` |
+| B06 | Surf that is waves: rollers by distance from the shore, and the boat feels them | L | Ready | | `backlog/B06-surf-that-is-waves.md` |
+| B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
+| B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |
+| B22 | The first crossing's length and the raft's speed | S | Decide | Q1, B01 | (set two numbers once Q1 is answered: `IslandPlan.WreckAway`, the raft's `slips` and `sailArea`) |
+| B21 | Leaving the village under sail | M | Decide | Q3 | |
+| B28 | Voices heard by people; the horn by ear | S | Blocked | two people, two machines | (the user's: host online from the menu, talk, walk apart, pick up the horn) |
 
-You start on the home island with a raft. A sign (birds, the cloud that
-stands over land) says where the next island is. You cross: weather comes
-through, night falls. You land, find the one thing the village is short of
-and a verse of the song, carry them aboard and sail home. The village turns
-what you brought into a part, and the raft becomes a better boat.
+## M2. A reason to go and a reason to come back
 
-That is every step of the loop once, at its smallest. Each item in "Now"
-below is one piece of it.
+| ID | Task | Size | Status | Needs | Spec |
+|---|---|---|---|---|---|
+| B09 | Something to find and carry home | M | Decide | Q4 | `backlog/B09-something-to-carry.md` (written to the recommended answer) |
+| B10 | The village makes something of it, and the raft is better for it | L | Decide | Q4, Q5, B09 | `backlog/B10-the-village-makes.md` (written to the recommended answers) |
+| B11 | Washed up: losing the boat is not the end | M | Ready | | `backlog/B11-washed-up.md` |
 
-## Now: the loop, at its smallest
+## M3. Finding your way
 
-(2026-11-15: the game now begins wrecked, with a raft to build and the
-village's smoke to sail to: D16. The numbered items below are what comes
-after arriving.)
+| ID | Task | Size | Status | Needs | Spec |
+|---|---|---|---|---|---|
+| B13 | Beacons: an island reached stays found | M | Decide | Q2 | `backlog/B13-beacons.md` (written to the recommended answer) |
+| B12 | A mark to hold a heading by | M | Later | D16 step 3 is not designed | |
+| B23 | The first chart | L | Later | P3 on paper (Q7) | |
+| B24 | A compass, found | M | Later | B12 | |
 
-In order. Each is small enough to build and judge in a day or two.
+## M4. A game around it
 
-1. **Play what there is, and write it down.** An hour in the build
-   (`docs/playtests/`). Most of this backlog's order should bend to what
-   that hour finds. The sound has never been heard by anyone.
-2. **Go ashore.** Built, a first pass (2026-11-15, `Sailor`): Space at
-   the boat's edge steps over the side; you swim with your head above the
-   water, wade, walk the island, and climb back aboard by taking hold of a
-   boat you look at. A stone anchor keeps the boat there (built, a first pass).
-   Still to do: getting tired in the water; tying up to the dock. Diving and a body seen looking down
-   are in too, a first pass.
-3. **Something to find and carry.** One thing lying on the far island
-   (flax, say) that a hand picks up, carries and stows aboard as cargo with
-   weight. One verse stone to find (D8).
-4. **A home worth coming back to.** (Its look is built, a first pass:
-   huts, a fire at night and a dock on the home island. Nobody lives
-   there and nothing happens there yet.) The smallest village (D6): a store, one
-   villager, one job that turns the thing you brought into a part over
-   time. Per the project's own rule, P5 (the village on paper) should
-   answer "does coming home pull you back out" before much is built.
-5. **A better boat from it.** The part goes onto the boat by hand (U2 step
-   3) and changes how it sails: woven cloth for a bigger sail is the
-   simplest, and the physics already makes that felt.
-6. **Finding your way without a readout.** The pole star, the sun, birds
-   and the land cloud exist. Missing: a way to hold a heading (a mark on
-   the deck, a shadow), and the first chart, even if it is only a board you
-   scratch a bearing on. P3 on paper comes first: is charting fun as a goal?
-7. **Losing is not the end.** A swamped or holed boat washes you up on the
-   nearest shore; the wreck stays where it sank. Mending a holed hull with
-   your hands.
-8. **Two players on one deck** (U1 step 4). **Built, a first pass
-   (2026-11-15):** host or join from the debug panel, the host runs the
-   boats, a joiner can steer, row, trim and bail, each sees the other's
-   body. Proven with two copies on one machine (`tools/net.sh`). Still to
-   do: play it with a second person on a second machine, with
-   microphones (join codes and voices run between two copies on one
-   machine, with a recording for a voice; no one has heard it, or tried
-   the speaking horn by ear). Original note: Netcode, Relay and voice from
-   the 5e game (D1). Walking on a moving deck online is the biggest
-   technical risk in the whole game and has had no test. It is listed late
-   only because items 2 to 5 give two players something to do; if co-op is
-   what the demo is for, start it in parallel now.
-9. **A game around the test.** A start screen, continue, quit, a few
-   settings (resolution, sound), a save of the world's clock and what you
-   carry, and the updater so friends always have the newest build.
+| ID | Task | Size | Status | Needs | Spec |
+|---|---|---|---|---|---|
+| B25 | A start screen; a world per save | M | Later | B16 | |
+| B26 | The updater (Velopack, from the 5e game: D1) | M | Later | | |
+| B29 | Quality settings; the benchmark on an RTX 4070 and one weak machine | M | Later | B17, another machine | |
+| B18 | A figure of our own in place of the dressed robot | M | Decide | Q6 | |
 
-## Alongside: looks and performance
+## Later, unsorted
 
-These keep the two pillars honest while the loop is built. None blocks the
-demo.
+Food and water on a crossing · tiring in the water · tides over a reef ·
+seasons · fog · the rogue wave · the song's verses and the special island ·
+the myth islands · villagers with jobs · research · better boats (U3) · the
+longship and a crew to row it · charts as items · whales, weed lines ·
+bushes, rocks, paths and fresh water on islands · real caves · ropes that
+are ropes.
 
-- **Signs that replaced words.** The screen has no text now, so these need
-  a look or a sound of their own: mast and beam strain before they break, a
-  holed hull, a stalled or luffing sail, what a handle does before you take
-  it.
-- **The player has no body.** Two arms and nothing else; a second player
-  needs to see a person.
-- **The sea's leftovers:** crests that break and tumble, surf that runs up
-  a beach, swell arriving from a far storm, the sea itself as a field (D12).
-- **The sky's leftovers:** fog and low stratus (IDEAS lists fog as a
-  danger), a better storm anvil, cloud lighting, planets and meteors (D15).
-- **Under the water** (built, a first pass: the water's colour and the
-  sun's shafts, bubbles, schools of fish and the packs that hunt them):
-  a living reef (coral, sea fans, sea grass, weed and boulders, and the
-  small fish that keep to the coral, and tunnels under the reef: built, a
-  first pass). Still: real caves (in a cliff, branching, with air in
-  them), which need ground that is more than a height map; things
-  that live on the bed itself (urchins, clams, a turtle), fish worth
-  diving for, hunters that catch, and the reef's cost measured from a
-  boat right over it.
-- **Islands:** bushes, rocks and paths, palms that sway, fresh water, a
-  beach you want to land on.
-- **Rigging:** ropes that are ropes, shading in the sail's folds, an anchor.
-- **Performance on the real target.** Every number so far is from an RTX
-  4080 Super. Run the benchmark on an RTX 4070 class card and on one weak
-  machine, and add quality settings. The four-boat scene has not been
-  measured since the hulls moved to a job.
+## Done (for the record; the detail is in git and `docs/HANDOFF.md`)
 
-## Later: after the demo
-
-- **The village in depth:** jobs and priorities, research from discovery,
-  villagers arriving at fixed moments.
-- **Better boats (U3):** pitch, keel timber, clinker planks, the lateen;
-  taking a boat apart; the longship and a crew to row it.
-- **Charting in depth:** bearings from a peak, dead reckoning and its
-  error, charts as items that can be copied and can be wrong.
-- **The crossing's dangers:** food and water, currents, tides over a reef,
-  seasons, fog banks, the rogue wave.
-- **The song:** verses that point the way, the special island, the myth
-  islands (Cyclops, Sirens, Scylla and Charybdis). The whirlpool is shelved.
-- **More life:** whales, weed lines as a sign, birds that fish where the
-  schools are.
-
-## Questions only you can answer
-
-These change the order above.
-
-1. **Who is the demo for?** Friends playing together (then multiplayer
-   moves to the top) or one person seeing the idea (then it can wait).
-2. **Start in the village, or washed up alone with a raft to build?**
-   (IDEAS, open question.) It decides whether item 4 or item 2 comes first.
-3. **Paper prototypes: play them or skip them?** `CLAUDE.md` says paper
-   first, but U1 ran ahead. P3 (charting) and P5 (the village) guard the
-   two biggest unbuilt parts.
-4. **How long is a crossing?** A raft takes an hour and a half for 6 km, and
-   a day is 48 minutes, so every crossing has a night in it. Shorter seas, a
-   faster starting boat, or is that the game?
+The sea, the weather, the sky, day and night, islands, birds, fish, reef and
+tunnels (D10 to D15) · three hulls and a raft on one physics, breaking a mast,
+lashing boats (D4, D9) · first-person hands, going ashore, swimming, diving ·
+multiplayer through Relay, voices, the horn · the anchor · the village's look,
+its fire, smoke and dock · the wrecked beginning and the raft built from parts
+(D16) · hanging on, hauling aboard, pulling a crew mate up, diving off ·
+falling off a tipped deck · four jump-ahead points · the menu, save and load ·
+the tour and F10 notes · Alpha 0.0.1 to 0.0.4 released.

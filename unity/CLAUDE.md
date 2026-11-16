@@ -48,6 +48,8 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   <folder> 45 online` does the same through Relay by a join code and tries the voices (a recording
   played into the host's, the joiner's level heard); the project is linked to Unity Cloud, with
   Relay and Vivox on.
+- **After changing code:** `../tools/compile.sh` (the Editor takes the files in and compiles; any
+  C# errors are printed, then "compiled"); `../tools/compile.sh build` also rebuilds the scene.
 - **Has it got harder to play, or worse:** `../tools/tour.sh` plays the same eight stretches by
   script (walking the beach, leaving the wreck island, leaving the village by oar and by sail, the
   open sea, the storm holding on and not, swimming at the raft) and writes a line of numbers for

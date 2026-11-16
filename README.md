@@ -17,7 +17,9 @@ sailing test (`unity/`, U1 in `docs/PROTOTYPES.md`).
 | Read | For |
 |---|---|
 | `docs/IDEAS.md` | The game: the water, boats, risk, charting, multiplayer |
-| `docs/BACKLOG.md` | What is missing and what to do next, toward a demo |
+| `docs/ROADMAP.md` | Where it is going, in milestones, and the questions still open |
+| `docs/BACKLOG.md` | Every task and its state; the specs are in `docs/backlog/` |
+| `docs/HANDOFF.md` | Where the work stands now |
 | `docs/PROTOTYPES.md` | What to prototype, in what order, and what each one answers |
 | `docs/paper/` | Rules for the three paper prototypes, ready to play |
 | `docs/DECISIONS.md` | Decisions (ADRs in `docs/adr/`) |
