@@ -59,7 +59,8 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   the last run. No pictures. Run it after a change to the raft, the sea, the islands or the player,
   and commit the file. (The view inside one's own body isn't seen by it: the body has no colliders.)
   The crossing (stretch 9) begins Play mode again, so it sails the world's opening weather, and is
-  steered by a helmsman for tests (`Probe.SteerTo`, each physics step) for the village's dock head
+  steered by a helmsman for tests (`Probe.SteerTo`, each physics step: it steers the raft's way over the
+  ground, not its bow, and trims the sail as `Helm.BestSheet` does) for the village's dock head
   with the whole world run eight times as fast (`Probe.Hurry`: the raft sails within 3% of its speed
   at 1; 12 times was 5% slow, 16 times 10%); it says "arrived in M min S s" or how near it got in
   40 minutes. A hurried stretch must be asked `Probe.Finished` at least every 15 s, or it ends
@@ -82,7 +83,8 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   returns), so `tools/tests.cs` runs the NUnit tests through `script eval`.
 - **The probe:** `tools/polar.sh` sails each boat on autopilot at fixed angles
   off the wind and prints speed, heel, leeway, speed made good upwind and the
-  most water shipped (its crew bails). It
+  most water shipped (its crew bails). `--wind` takes the wind by hand (until
+  B22 the weather set it back at once, and every run sailed the weather's wind). It
   is the cheap check that a physics change didn't break the boats.
 - **The sky's check:** `tools/sky.sh` is the only way to judge clouds. It
   reimports the sky shaders, starts Play mode, fixes `SeaClock.Source` and

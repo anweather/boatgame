@@ -23,6 +23,7 @@ public class Probe : MonoBehaviour
     Vector3? mark;
     float arriveWithin = 30f, arrived = -1f, nearest, until, scale = 1f;
     bool ended;
+    Vector3 track; // the raft's way over the ground, over some seconds (the helm's)
     float asked; // (real time) when whoever hurried the stretch last asked whether it was over
     static readonly Collider[] near = new Collider[8];
 
@@ -46,6 +47,7 @@ public class Probe : MonoBehaviour
         arrived = -1f;
         nearest = float.MaxValue;
         ended = false;
+        track = Vector3.zero;
     }
 
     /// <summary>Steer the raft to a mark (flat), as a helmsman would, until it comes within arriveWithin
@@ -135,16 +137,26 @@ public class Probe : MonoBehaviour
         }
     }
 
-    // The helm, each physics step (with time hurried there are several to a frame, and a helm that
+    // The helm and the sheet, each physics step (with time hurried there are several to a frame, and a helm that
     // moved once a frame lagged, yawed the raft about and gybed it: B01): full over at 40 degrees off
-    // the bearing to the mark, eased by how fast it is already turning.
+    // the bearing to the mark, eased by how fast it is already turning. Once under way it steers the
+    // way the raft is going over the ground, not the way its bow points: a raft slides off downwind
+    // (it has no keel), and a helm that pointed the bow at the mark was carried past it (B22).
     void FixedUpdate()
     {
         if (label == null || ended || raft == null || !(mark is Vector3 m)) return;
         var p = raft.transform.position;
         var to = new Vector3(m.x - p.x, 0f, m.z - p.z);
         var fwd = Vector3.ProjectOnPlane(raft.transform.forward, Vector3.up);
+        // (Over some seconds: the waves sway it to and fro under the steady way it makes.)
+        var going = raft.Body.linearVelocity;
+        going.y = 0f;
+        track = Vector3.Lerp(track, going, 1f - Mathf.Exp(-Time.fixedDeltaTime / 3f));
+        if (track.magnitude > 0.4f && Vector3.Angle(track, fwd) < 70f) fwd = track;
         if (to.sqrMagnitude < 0.01f || fwd.sqrMagnitude < 1e-4f) return;
+        // And the sail trimmed as a crew would (Play/Helm): a square sail left braced at 45 degrees on a run
+        // pushes the raft as much sideways as ahead, and it crabbed 40 degrees off its way (B22).
+        if (raft.Sail != null) raft.Sail.sheet = Mathf.MoveTowards(raft.Sail.sheet, Helm.BestSheet(raft.Sail), 40f * Time.fixedDeltaTime);
         float yawRate = raft.Body.angularVelocity.y * Mathf.Rad2Deg;
         raft.steer = Mathf.Clamp(Vector3.SignedAngle(fwd, to, Vector3.up) / 40f - yawRate / 60f, -1f, 1f);
     }

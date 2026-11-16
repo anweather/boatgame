@@ -16,8 +16,8 @@ works through them unattended is `docs/backlog/README.md`.
 
 | ID | Task | Size | Status | Needs | Spec |
 |---|---|---|---|---|---|
-| B01 | The tour sails the whole first crossing and says how long it took | S | Ready | | `backlog/B01-tour-the-first-crossing.md` |
-| B22 | The first crossing takes about six minutes (the user's answer to Q1) | S | Ready | B01 | `backlog/B22-the-first-crossing-in-six-minutes.md` |
+| B01 | The tour sails the whole first crossing and says how long it took | S | Done | | `backlog/B01-tour-the-first-crossing.md` |
+| B22 | The first crossing takes about six minutes (the user's answer to Q1) | S | Done | B01 | `backlog/B22-the-first-crossing-in-six-minutes.md` |
 | B02 | Two players build the raft together (a test, and what it finds) | M | Ready | | `backlog/B02-two-build-the-raft.md` |
 | B19 | The view is never inside your own body (and the tour can tell) | S | Ready | | `backlog/B19-view-clear-of-the-body.md` |
 | B27 | Two on a deck: crew weight heels the boat; nobody stands in anybody | M | Ready | | `backlog/B27-crew-weight-and-room.md` |
@@ -33,6 +33,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |
 | B21 | Leaving the village under sail | M | Decide | Q3 | |
+| B33 | The raft makes no way running before a light wind once a sea has built from another quarter (found by B01: 0.15 m/s at minute 14 of the world's clock, in 1x and 8x alike) | M | Later | a spec | `backlog/LOG.md`, B01 |
 | B28 | Voices heard by people; the horn by ear | S | Blocked | two people, two machines | (the user's: host online from the menu, talk, walk apart, pick up the horn) |
 
 ## M2. A reason to go and a reason to come back

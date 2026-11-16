@@ -39,9 +39,12 @@ for more than a few minutes.
 | Around it | A menu (Esc): play together, save, load, keys, window, quit. A join code is put in on a wheel of its twenty letters (stick and south button; mouse; or typed). Four jumps past the beginning (F6 raft, F7 village, F8 storm, F9 open sea). F10 playtest notes. A debug panel (F2) and frame times (F3), shut by default | By script |
 | Checks | Tests (`tools/tests.cs`), the tour (`tools/tour.sh`: nine stretches, the ninth the whole first crossing steered by a test helmsman at eight times speed, a line of numbers each, diffed against the last run), two-copy tests (`tools/net.sh` with `pull`, `warp`), a benchmark (`tools/bench.sh`), a release script | They pass at this commit |
 
-Numbers worth knowing: the raft makes 0.95 m/s under sail in a 6 m/s wind
-and 1.43 m/s by oar; the first crossing is 1.5 km (about 26 minutes); under
-sail the raft cannot leave the village (the wind pins it: row). Frame rate
+Numbers worth knowing (since B22): the raft makes about 1.5 m/s under sail
+in a 6 m/s wind with the sheet left at 45 degrees and 1.8 m/s with it
+squared, 1.4 m/s by oar; it runs within some 20 degrees of dead downwind and
+no closer to the wind; the first crossing is 650 m, dead downwind in the
+opening weather (about six minutes); under sail the raft cannot leave the
+village (the wind pins it: row). Frame rate
 was 250 to 440 fps at 1440p on an RTX 4080 Super before the last day's
 additions (B17 measures again).
 

@@ -12,7 +12,7 @@ boats are made of parts; `docs/IDEAS.md`: "coming home is a reward").
 ## Now
 
 - B09 gives bundles of flax on a rack by the dock.
-- The raft's sail is 9 m2 on a yard (`BoatDesign.Raft`: `sailArea`,
+- The raft's sail is 12 m2 on a yard (9 until B22 made the raft quicker) (`BoatDesign.Raft`: `sailArea`,
   `sailHeight`); the sail's size is fixed when the boat is built
   (`Boat.Build`, `Sail`, the cloth mesh in `Boat.ShapeSail`).
 - A mast can be broken and a new one stepped by hand with a spar
@@ -36,7 +36,7 @@ boats are made of parts; `docs/IDEAS.md`: "coming home is a reward").
    wreck's mast-and-sail is). The loom begins again if there is more flax.
 3. **Fitting it:** carried aboard and let go at the mast (the ring on the
    mast's foot when you carry it within reach), it replaces the raft's sail:
-   `sailArea` 9 to 14 m2, the yard longer, the cloth's mesh rebuilt. The old
+   `sailArea` 12 to about 18 m2 (half again; written as 9 to 14 before B22), the yard longer, the cloth's mesh rebuilt. The old
    sail is left rolled on the deck (a loose thing; it can be put back the
    same way). A boat's sail becomes a thing it has, not only a number in its
    design: `Boat.Fit(sail)`.

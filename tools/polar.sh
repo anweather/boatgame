@@ -29,7 +29,8 @@ if [ "$(eval_cs 'return Application.isPlaying;')" != "true" ]; then
   sleep 3
 fi
 eval_cs "Sea.Instance.flat = ${flat}; return Sea.Instance.flat;" >/dev/null
-[ -n "$wind" ] && eval_cs "var w = Sea.Instance.weather; w.windStrength = ${wind}f; Sea.Instance.weather = w; return w.windStrength;" >/dev/null
+# (The wind taken by hand, as the test's [ ] keys do: else the weather sets it back the next frame.)
+[ -n "$wind" ] && eval_cs "Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = ${wind}f; Sea.Instance.weather = w; return w.windStrength;" >/dev/null
 
 for b in "${boats[@]}"; do
   eval_cs "PolarProbe.Begin(BoatDesign.${b}, ${seconds}f, ${row}f, 4f, ${sail}f, ${pair}, ${outrigger}); return PolarProbe.Running;" >/dev/null

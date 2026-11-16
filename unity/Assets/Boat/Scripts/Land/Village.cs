@@ -221,7 +221,9 @@ public class Village : MonoBehaviour
         fires.Add((light, ps, size));
     }
 
-    // The fire's smoke: puffs that rise, spread and thin, carried by the wind; some 250 m high, to be seen over the haze from two kilometres and more.
+    // The fire's smoke: puffs that rise, spread and thin, carried by the wind; some 140 m high, a village's fire from
+    // the wreck island's beach 650 m off (B22: it was 250 m, for a crossing of 1.5 km), over the palms, and seen over the
+    // haze from two kilometres.
     void AddSmoke(Vector3 at)
     {
         var go = new GameObject("Smoke");
@@ -232,7 +234,7 @@ public class Village : MonoBehaviour
         smokes.useAutoRandomSeed = false;
         smokes.randomSeed = (uint)(seed * 104729 + 5);
         var main = smokes.main;
-        main.startLifetime = 80f;
+        main.startLifetime = 45f;
         main.startSpeed = new ParticleSystem.MinMaxCurve(2.9f, 3.5f);
         main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 1.7f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
@@ -249,7 +251,7 @@ public class Village : MonoBehaviour
         shape.rotation = new Vector3(-90f, 0f, 0f);
         var grow = smokes.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(38f, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
+        grow.size = new ParticleSystem.MinMaxCurve(26f, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
         var fade = smokes.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();

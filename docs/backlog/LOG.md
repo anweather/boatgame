@@ -2,3 +2,71 @@
 
 What happened to each task that was taken up, newest last. The form of an
 entry is in `docs/backlog/README.md`.
+
+## Baseline (2026-11-15)
+- Tests all passed; the tour ran with 0 console errors; the build succeeded; `tools/net.sh <folder> 30` showed 2 players
+  each side and the rudder at 35. The tour's numbers move run to run (stretch 4 aground 23 against 32 s; stretch 8's
+  raft 13 against 1 m): its legs are timed by `sleep`, so a line is only worse when it is worse by more than that.
+- Killed the stray `tools/shots.sh` (process 205192) the handoff named; it was still polling the Editor.
+
+## B01 The tour sails the whole first crossing and says how long it took (2026-11-16, Done)
+- Did: `Probe` has a helmsman for tests (`SteerTo`, run each physics step), says when the raft came within 30 m of
+  the mark (`ArriveWithin`) or how near it got, and can run the world faster for a stretch (`Hurry`). The tour's new
+  stretch 9 begins Play mode again (a fresh world), builds the raft and sails it for the dock head at 8 times speed,
+  for at most 40 minutes. Merged together with B22, which needed it to measure itself.
+- Proved: the ninth line prints (`tools/tour.txt`: "arrived in 6 min 00 s", then 6 min 01 s); the tour took 530 and
+  533 s of wall time. At 8 times the raft sails as at 1 (stretch 2: 0.95 against 0.98 m/s; from a fixed spot and
+  hour, 1.92 against 1.91 m/s); 12 times was 5.2% slow and 16 times 10%, so it stays at 8. `Time.timeScale` comes
+  back to 1 by itself: killed mid-leg, the scale read 8 at once and 1 twenty seconds later with Play mode still
+  running (a hurried stretch ends itself when nobody has asked `Probe.Finished` for 15 s); stopping Play mode sets
+  it to 1 too. Two crossings differ by 1 s in 360. The other eight lines moved within their noise (before B22).
+- Not proved: nothing that needs eyes.
+- Found on the way:
+  - A helm set once a frame lagged at 8 times speed (eight physics steps a frame), yawed and gybed the raft, and
+    made the raft look stalled. It runs in `FixedUpdate` now.
+  - Running it after the storm stretches sailed the crossing in the storm's leftover sea (carried -5 to +5 m, D12
+    keeps the sea for minutes): hence the fresh Play mode.
+  - **A real stall (new row B33):** with the old raft and the old 1.5 km crossing, at minute 14 of the world's clock
+    the wind backs west and falls to strength 2.3, and the raft running dead before it at about (750, 250) made
+    0.15 m/s and went 4 m backward toward the dock in 3 minutes, at 1x and 8x alike, its sail at 45 or squared.
+    From the same spot and hour with the clock jumped there (so the sea had not built) it made 1.9 m/s. So the sea
+    built by the earlier wind from another quarter stops it. The new six-minute crossing is over long before then.
+  - `tools/polar.sh --wind` never held: the weather set the wind back the next frame (fixed in B22).
+- For the user: none.
+
+## B22 The first crossing takes about six minutes (2026-11-16, Done)
+- Did: the raft is quicker (`BoatDesign.Raft`: `slips` 0.35 to 0.1, sail 9 to 12 m2, the oars 260 to 150 a rower)
+  and the wreck island's beach is 650 m from the dock's head, laid dead upwind of it for the opening wind
+  (`IslandPlan.WreckAway` 650, new `WreckBearing` 35 degrees, measured from the dock head, not the village). The
+  smoke stands about 140 m (it lived 80 s, now 45; puffs to 26 m, not 38). The test helmsman steers the raft's way
+  over the ground and trims the sail as a crew would (`Helm.BestSheet`).
+- Proved: the tour's crossing arrived in 6 min 00 s and 6 min 01 s (two runs; 1.73 m/s average). Line 2 aground
+  1 s both runs (1.33 m/s off the beach, was 0.95); line 3 rowed out, 87 and 88 m (1.43 m/s, was 1.44). The tests
+  pass, `IslandTests` checking the crossing (beach to dock head 649.6 m, within 20 of `WreckAway`), the two grounds
+  apart (middles 816 m apart, more than 612 = 384 + 208 + 20) and deep water (-28 m) under the wreck island. The
+  polar probe in strength 3 (`tools/polar.sh Raft --wind 3`): 6.0 to 7.0 knots at every angle, heel at most 5
+  degrees, no water shipped, mast strain at most 42%: no capsize, no broken mast. `tools/net.sh <folder> 70 local
+  warp`: both jump to the village and the storm together and end 0.7 m apart at the same hour (11.491 and 11.495);
+  the "1770 m apart" it prints is two reports either side of a jump (the host's raft moved 3804 m between them).
+  `tools/net.sh <folder> 30`: 2 players, rudder 35. Build succeeded.
+- The open-sea line's "tipped to" (the spec asks, for Q8): 11 to 17 degrees before, 13 and 13 after. Line 2's
+  tipped to 21 and 19 degrees (was 13): off the beach the quicker raft heels more, at about the slide threshold.
+- Not proved: whether the smoke looks like a village's fire from the beach: one picture,
+  `docs/backlog/pictures/B22/from-the-wreck-beach.jpg` (the frame, the sea, the island 700 m off, its smoke over the
+  palms), for the user.
+- Found on the way:
+  - With so little grip on the water the raft can only run within some 20 degrees of dead downwind (the polar's
+    "off course" is 55 to 73 degrees reaching): laid at the old bearing (the village, not its dock, 49 degrees) the
+    crossing was carried past the island every time. Laying it dead downwind of the dock is what made six minutes
+    possible. A player who wants to go anywhere but downwind on the raft must row.
+  - A square sail left at the sheet's 45 degrees on a run pushes the raft as much sideways as ahead: it crabbed 40
+    degrees. Players will need to square it (the sheet), or the crossing misses the dock.
+  - Stretch 4 (leaving the village under sail) is aground 40 s, was 17 to 32: the known wind that pins the raft
+    there (Q3, B21), a little worse with less grip.
+  - Stretch 6 said "aboard 84%" once in four tries (the storm, holding the anchor's post); alone it held 100% twice.
+    A wave that arrives at the jump, likely; worth B04's eye.
+  - Rebuilding the scene drops the input actions from `ProjectSettings` `preloadedAssets`; not committed (it comes
+    and goes on its own).
+  - B10's spec said the sail goes 9 to 14 m2; it now says 12 to about 18.
+- For the user: is a 12 m2 sail on a 4 m raft too big to look at? Is a raft that can only run before the wind right
+  for the first boat?

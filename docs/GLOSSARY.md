@@ -20,7 +20,7 @@ new idea.
 
 **Castaway**
 : How a game begins (D16): the crew wrecked on the **wreck island**, a low
-  cay 1.5 km east of the village, with a raft to build from what washed up
+  cay 650 m north-east of the village's dock (about six minutes under sail), with a raft to build from what washed up
   and the village's smoke to steer for.
 
 **Cay**

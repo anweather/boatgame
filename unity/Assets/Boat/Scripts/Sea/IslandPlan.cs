@@ -58,6 +58,8 @@ public sealed class IslandPlan
     /// <summary>Its dock: where it leaves the beach, and how far out it runs (along villageWay) to water a boat floats in.</summary>
     public Vector2 dockFrom;
     public float dockLength;
+    /// <summary>The dock's head, where a boat comes alongside (as Land/Village builds it).</summary>
+    public Vector2 DockHead => dockFrom + villageWay * (dockLength + 1.3f);
 
     Vector2 noiseAt;
 
@@ -84,16 +86,22 @@ public sealed class IslandPlan
         }
     }
 
-    /// <summary>How far from the village the wreck island is (m): the first crossing.</summary>
-    public const float WreckAway = 1500f;
+    /// <summary>How far the wreck island's beach is from the village's dock head (m): the first crossing, about six
+    /// minutes under sail (B22; the user, 2026-11-15: "let's make first crossing like 6 minutes"). It was 1500.</summary>
+    public const float WreckAway = 650f;
+    /// <summary>The way from the dock head to the wreck island (compass degrees): where the wind comes from for the
+    /// world's first quarter hour (seed 1: from about 35, blowing toward the south-south-west), so the crossing is
+    /// a run dead before it. A raft slides off downwind and can steer little across the wind (B22): laid any other
+    /// way, a raft too quick for its grip on the water was carried past the island.</summary>
+    public const float WreckBearing = 35f;
 
     static IslandPlan wreck;
     static int wreckFor = int.MinValue;
 
     /// <summary>The island every game begins on (Land/Castaway): a low bank of sand north-east of the village, with no
-    /// reef to cross. From there the village lies south-west, which is within some 45 degrees of dead downwind for
-    /// the first half hour of the world's weather (the wind blows toward the south-south-west, then backs toward
-    /// the west): a raft that can only run before the wind gets off the beach and there. On it: where you come to on the beach that
+    /// reef to cross. From there the village's dock lies south-south-west, dead downwind for the first quarter hour
+    /// of the world's weather (WreckBearing; later the wind backs toward the west): a raft that can only run
+    /// before the wind gets off the beach and there. On it: where you come to on the beach that
     /// faces the village (`village`), the way to the village (`villageWay`), and where the raft is built in the
     /// shallows (`dockFrom`). No ground is levelled.</summary>
     public static IslandPlan Wreck(int worldSeed)
@@ -101,10 +109,11 @@ public sealed class IslandPlan
         lock (homeLock)
         {
             if (wreck != null && wreckFor == worldSeed) return wreck;
-            var to = Home(worldSeed).village;
+            var to = Home(worldSeed).DockHead;
+            var from = new Vector2(Mathf.Sin(WreckBearing * Mathf.Deg2Rad), Mathf.Cos(WreckBearing * Mathf.Deg2Rad));
             var p = new IslandPlan
             {
-                kind = IslandKind.Cay, seed = worldSeed * 31 + 17, centre = to + new Vector2(0.75f, 0.66f).normalized * (WreckAway + 46f),
+                kind = IslandKind.Cay, seed = worldSeed * 31 + 17, centre = to + from * (WreckAway + 46f),
                 radius = 46f, rough = 0.2f, hills = 0, reefAt = 0f, lagoon = 2.4f, palms = 0.5f, rocks = 3,
             };
             p.Finish();

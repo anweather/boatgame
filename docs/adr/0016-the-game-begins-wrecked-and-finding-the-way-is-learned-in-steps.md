@@ -54,6 +54,16 @@
   starts with (the wind blows westward for the whole first hour, so a raft
   runs before it to the village's dock, which faces east; the home island's
   gap was turned east to match).
+  **Since B22 (2026-11-16):** the first crossing is about six minutes (the
+  user's answer to Q1). The wreck island's beach is 650 m from the dock's
+  head (`WreckAway`), on a bearing of 35 degrees (`WreckBearing`): dead
+  upwind of the dock in the wind of the world's first quarter hour, which
+  blows toward the south-south-west. The raft is quicker (`slips` 0.1, a
+  12 m2 sail, the oars 150 a rower) and, with so little grip on the water,
+  can only run within some 20 degrees of dead before the wind: laid at any
+  other angle the crossing carried it past the island. The tour's crossing
+  (stretch 9, its sail trimmed) arrives in about six minutes. The smoke stands
+  some 140 m, not 250.
 - **The beginning** (`Land/Castaway`): a played build starts on the beach
   facing the smoke. The raft's frame lies in the shallows ahead (its two
   outer logs and cross beams, a spar with a strip of sailcloth stood beside

@@ -100,7 +100,9 @@ public class IslandTests
         Assert.AreEqual(2, near.Count, "the start should see its island, the wreck island, and no other");
         // The wreck island: a first crossing away from the village, with its beach and its raft's place.
         var wreck = IslandPlan.Wreck(1);
-        Assert.AreEqual(IslandPlan.WreckAway, (wreck.village - home.village).magnitude, 80f);
+        Assert.AreEqual(IslandPlan.WreckAway, (wreck.dockFrom - home.DockHead).magnitude, 20f, "the first crossing, from the raft's place to the dock's head");
+        Assert.Greater((wreck.centre - home.centre).magnitude, home.half + wreck.half + 20f, "the two islands' grounds do not overlap");
+        Assert.Less(home.Height(wreck.centre), -15f, "the wreck island stands in deep water, clear of the home island's reef and rocks");
         Assert.Greater(wreck.Height(wreck.village), 0.8f, "you come to on dry sand");
         Assert.That(wreck.Height(wreck.dockFrom), Is.InRange(-1.4f, -0.6f), "the raft is built in water that floats it");
     }
