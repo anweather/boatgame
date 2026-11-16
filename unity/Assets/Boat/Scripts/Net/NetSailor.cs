@@ -242,7 +242,10 @@ public class NetSailor : NetworkBehaviour, ICrew
             {
                 int index = (hands.Value >> (i * 8) & 0xFF) - 1;
                 var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
-                return h != null && !h.carried ? h.transform.position : (Vector3?)null;
+                if (h != null && !h.carried) return h.transform.position;
+                // Carrying a part of the raft: both hands under it, as its owner's own body has them (Sailor).
+                if (Carrying != 0 && on == null && !swims) return eyes + turned * new Vector3(i == 0 ? -0.32f : 0.32f, -0.8f, 0.7f);
+                return null;
             }
             if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));
             else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
@@ -277,7 +280,9 @@ public class NetSailor : NetworkBehaviour, ICrew
             {
                 int index = (hands.Value >> (i * 8) & 0xFF) - 1;
                 var held = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
-                hand[i] = held != null && !held.carried ? held.transform.position : eyes + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
+                hand[i] = held != null && !held.carried ? held.transform.position
+                    : Carrying != 0 && on == null ? eyes + turned * new Vector3(i == 0 ? -0.32f : 0.32f, -0.8f, 0.7f)
+                    : eyes + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
             }
             if (on != null)
             {

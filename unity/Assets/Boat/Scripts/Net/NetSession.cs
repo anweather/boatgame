@@ -29,6 +29,7 @@ using UnityEngine;
 //   -net-test-pull         (the host) looks at a crew mate in the water and takes hold of them, to pull them aboard
 //   -net-test-warp         (the host, begun wrecked) once a crew member has joined: jump ahead to the village, then time 12 times faster, then jump to the storm at sea
 //   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
+//   -net-test-build        (both, begun wrecked) build the raft together by script and log what each sees (NetBuildTest)
 public class NetSession : MonoBehaviour
 {
     public const ushort Port = 7777;
@@ -72,6 +73,7 @@ public class NetSession : MonoBehaviour
         testOverboard = Array.IndexOf(args, "-net-test-overboard") >= 0;
         testPull = Array.IndexOf(args, "-net-test-pull") >= 0;
         testWarp = Array.IndexOf(args, "-net-test-warp") >= 0;
+        if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();

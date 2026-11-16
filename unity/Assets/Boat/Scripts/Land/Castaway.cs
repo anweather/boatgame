@@ -76,6 +76,9 @@ public class Castaway : MonoBehaviour
     public int PartCount => items.Length;
     public Vector4 PartPlace(int i) { var p = items[i].t.position; return new Vector4(p.x, p.y, p.z, items[i].state); }
     public Quaternion PartTurn(int i) => items[i].t.rotation;
+    /// <summary>The part in this machine's player's hands (-1: none), and a part's kind (1 a log, 2 the mast).</summary>
+    public int HeldPart => held;
+    public int PartKind(int i) => items[i].kind;
 
     /// <summary>A part as the host has it (a crew member's machine shows it so, but for the one in its own hands).</summary>
     public void ShowPart(int i, Vector4 place, Quaternion turn)

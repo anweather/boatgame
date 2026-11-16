@@ -480,6 +480,9 @@ public class Sailor : MonoBehaviour, ICrew
 
     public void TestClose(bool closed) => testHold = closed ? 1 : -1;
 
+    /// <summary>For tests, with TestLook or TestClose: push the move keys one way (zero to stand).</summary>
+    public void TestMove(Vector2 move) => testMove = move;
+
     /// <summary>For tests: when set, a dive writes each frame of itself here.</summary>
     public System.Text.StringBuilder TestTrail;
     int testHold;

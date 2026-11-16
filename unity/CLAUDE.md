@@ -44,7 +44,7 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   a window opens). The target is 60 fps on an RTX 4070 at 1440p.
 - **Two players:** `../tools/net.sh <folder>` runs two copies of the build on this machine, one
   hosting and one joining (the joiner takes the tiller), and prints whether they agree. In a
-  session started by hand: the debug panel's buttons (Esc frees the mouse). `../tools/net.sh <folder> 60 online warp` begins both wrecked on the island, as a played game does, and has the host jump ahead to the village and hurry time on (the joiner should come with it and keep its hour); `../tools/net.sh
+  session started by hand: the debug panel's buttons (Esc frees the mouse). `../tools/net.sh <folder> 90 local build` (or `online`) has the two build the raft together by script (`Net/NetBuildTest`: each carries a part to the frame, one is dropped and taken again, both reach for one part at the same moment, the host lays the rest) and prints whether they agreed on every part, how far apart they had a part lying still, how near a carried part was to its carrier, that both made the raft in one place, and who won the race on each machine; the loser of the race saves a picture of the winner carrying (`watching-the-other-carry.png` in its film folder). `../tools/net.sh <folder> 60 online warp` begins both wrecked on the island, as a played game does, and has the host jump ahead to the village and hurry time on (the joiner should come with it and keep its hour); `../tools/net.sh
   <folder> 45 online` does the same through Relay by a join code and tries the voices (a recording
   played into the host's, the joiner's level heard); the project is linked to Unity Cloud, with
   Relay and Vivox on.

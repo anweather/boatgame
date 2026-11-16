@@ -10,7 +10,7 @@
 # and the joiner says how loud it hears it.
 # With "pull" (after "local" or "online") the joiner goes over the side and hangs on to the raft
 # instead of steering, and the host takes hold of it to pull it aboard.
-# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp]
+# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build]
 out="${1:?folder}"; run="${2:-40}"; how="${3:-local}"
 joiner="-net-test-tiller"; hoster=""
 [ "$4" = pull ] && { joiner="-net-test-overboard"; hoster="-net-test-pull"; }
@@ -18,6 +18,10 @@ joiner="-net-test-tiller"; hoster=""
 # village and then hurries time on, and the joiner should go with it and keep the same hour.
 aboard="-aboard"
 [ "$4" = warp ] && { joiner=""; hoster="-net-test-warp"; aboard=""; }
+# With "build" both begin wrecked and build the raft together by script (Net/NetBuildTest): the joiner carries
+# part 0 to the frame, the host drops part 1 at the camp and then lays it, both reach for part 2 at the same
+# moment (one only may have it), and the host lays the rest. Printed: whether the two agreed on every part.
+[ "$4" = build ] && { joiner="-net-test-build"; hoster="-net-test-build"; aboard=""; }
 mkdir -p "$out"; out="$(cd "$out" && pwd)"; rm -rf "$out"/*.txt "$out"/*.log "$out"/hostfilm "$out"/clientfilm
 here="$(cd "$(dirname "$0")/.." && pwd)"
 exe="$here/unity/Builds/Windows/Boat.exe"
@@ -90,6 +94,67 @@ if [ "$4" = warp ]; then
     echo "$who, before the jump:  $(grep -m1 'clients=' "$out/$who.txt" | sed 's/listening=[A-Za-z]* clients=[-0-9]* //' | cut -c1-250)"
     echo "$who, at the end:       $(tail -1 "$out/$who.txt" | sed 's/listening=[A-Za-z]* clients=[-0-9]* //' | cut -c1-250)"
   done
+fi
+if [ "$4" = build ]; then
+  python - "$out" <<'EOF'
+import re, sys, os
+folder = sys.argv[1]
+def lines(name):
+    out = []
+    path = os.path.join(folder, name)
+    if not os.path.exists(path): return out
+    for line in open(path, errors='replace'):
+        m = re.search(r'NET BUILD clock=([\d.]+) (\w+) doing=(\S+) \| logs=(\d+) mast=(\w+) done=(\w+) held=(-?\d+) \| parts(.*?) \| carried(.*?)(?: \| raft ([-\d.]+),([-\d.]+),([-\d.]+) stowed=(\w+))?$', line.strip())
+        if not m: continue
+        parts = [(int(a), int(b), float(x), float(y), float(z)) for a, b, x, y, z in re.findall(r'(\d+):(\d+)@([-\d.]+),([-\d.]+),([-\d.]+)', m.group(8))]
+        carried = [(int(a), float(d)) for a, d in re.findall(r'(\d+):([\d.]+)', m.group(9))]
+        raft = (float(m.group(10)), float(m.group(12))) if m.group(10) else None
+        out.append(dict(clock=float(m.group(1)), doing=m.group(3), logs=int(m.group(4)), done=m.group(6) == 'True', held=int(m.group(7)), parts=parts, carried=carried, raft=raft, stowed=m.group(13)))
+    return out
+host, joiner = lines('host.log'), lines('client.log')
+if not host or not joiner:
+    print("build: no NET BUILD lines from", "the host" if not host else "the joiner"); sys.exit(0)
+pairs = []
+for j in joiner:
+    h = min(host, key=lambda h: abs(h['clock'] - j['clock']))
+    if abs(h['clock'] - j['clock']) < 0.6: pairs.append((h, j))
+agree = run = longest = 0
+worst_run_at = None
+for h, j in pairs:
+    same = len(h['parts']) == len(j['parts']) and all(a[1] == b[1] for a, b in zip(h['parts'], j['parts'])) and h['logs'] == j['logs']
+    if same: agree += 1; run = 0
+    else:
+        run += 1
+        if run > longest: longest, worst_run_at = run, (h['clock'], [a[1] for a in h['parts']], [b[1] for b in j['parts']], h['logs'], j['logs'])
+print(f"build: the two agreed on every part's state and the logs laid at {agree} of {len(pairs)} moments; the longest disagreement {longest * 0.5:.1f} s" + (f" (at clock {worst_run_at[0]:.1f}: host {worst_run_at[1]} logs {worst_run_at[3]}, joiner {worst_run_at[2]} logs {worst_run_at[4]})" if worst_run_at else ""))
+# A part lying still on the host: how far the joiner has it from there.
+prev = {}
+far = 0.0; n = 0
+for h, j in pairs:
+    for a, b in zip(h['parts'], j['parts']):
+        was = prev.get(a[0])
+        prev[a[0]] = a
+        if a[1] == 0 and b[1] == 0 and was and was[1] == 0 and ((a[2]-was[2])**2 + (a[3]-was[3])**2 + (a[4]-was[4])**2) ** 0.5 < 0.05:
+            n += 1
+            far = max(far, ((a[2]-b[2])**2 + (a[3]-b[3])**2 + (a[4]-b[4])**2) ** 0.5)
+print(f"build: a part lying still, the two had it at most {far:.2f} m apart ({n} looks)")
+for who, ls in (('the host', host), ('the joiner', joiner)):
+    d = [c[1] for l in ls for c in l['carried']]
+    print(f"build: on {who}'s machine the part the other carried was at most {max(d) if d else 0:.2f} m from the other's eyes ({len(d)} looks)")
+for who, ls in (('host', host), ('joiner', joiner)):
+    l = ls[-1]
+    print(f"build: the {who} at the end: done={l['done']} logs={l['logs']} raft at {l['raft']} stowed={l['stowed']}")
+if host[-1]['raft'] and joiner[-1]['raft']:
+    a, b = host[-1]['raft'], joiner[-1]['raft']
+    print(f"build: the raft {((a[0]-b[0])**2 + (a[1]-b[1])**2) ** 0.5:.2f} m apart at the end")
+# The race for part 2: in the seconds after both reached for it, who holds it on each machine.
+for who, ls in (('host', host), ('joiner', joiner)):
+    took = [l for l in ls if l['doing'].startswith('took_part_2')]
+    if not took: print(f"build: the {who} never reached for part 2"); continue
+    t = took[0]['clock']
+    after = [l for l in ls if t + 1.8 < l['clock'] < t + 3.8]
+    print(f"build: the race, on the {who}'s machine 2 to 3.5 s after: part 2's state " + ",".join(str(l['parts'][2][1]) for l in after) + "; in its own hands " + ",".join(str(l['held']) for l in after))
+EOF
 fi
 grep -il "exception" "$out"/*.log | sed 's/^/an exception in /'
 grep -h "NET VOICE\|NET STATUS could\|NET PULL\|NET WARP\|NET FASTER\|NET STORM" "$out"/*.log | sort | uniq -c | cut -c1-200

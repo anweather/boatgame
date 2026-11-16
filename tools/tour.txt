@@ -1,11 +1,11 @@
-fbd2e2f The tour sails the whole first crossing: a test helmsman steer
-1 walk down the beach to the frame: 9 s | aboard 0% | slowest frame 9 ms | view in something 0.0% of frames
-2 away from the wreck island under sail: 61 s | raft went 81 m (1.32 m/s), 81 m the way meant | aground 1 s | tipped to 19 deg | carried -0.2 to 1.0 m | aboard 100% | slowest frame 21 ms | view in something 0.0% of frames
-3 away from the village by oar: 61 s | raft went 88 m (1.44 m/s), 78 m the way meant | aground 1 s | tipped to 18 deg | carried -0.4 to 0.9 m | aboard 100% | slowest frame 48 ms | view in something 0.0% of frames
-4 away from the village under sail: 61 s | raft went 29 m (0.47 m/s), -12 m the way meant | aground 41 s | tipped to 17 deg | carried -0.3 to 0.8 m | aboard 100% | slowest frame 39 ms | view in something 0.0% of frames
-5 the open sea before the wind: 46 s | raft went 63 m (1.35 m/s), 63 m the way meant | aground 0 s | tipped to 13 deg | carried -0.4 to 1.0 m | aboard 100% | slowest frame 25 ms | view in something 0.0% of frames
-6 the storm, holding on: 41 s | raft went 9 m (0.21 m/s) | aground 0 s | tipped to 23 deg | carried -4.8 to 6.5 m | aboard 100% | slowest frame 22 ms | view in something 0.0% of frames
-7 the storm, hands empty: 31 s | raft went 29 m (0.93 m/s) | aground 0 s | tipped to 25 deg | carried -6.2 to 6.3 m | aboard 100% | slowest frame 21 ms | view in something 0.0% of frames
-8 swimming at and under the raft: 21 s | raft went 10 m (0.46 m/s) | aground 0 s | tipped to 15 deg | carried -2.8 to 3.9 m | aboard 0% | slowest frame 9 ms | view in something 0.0% of frames
-9 the first crossing: arrived in 6 min 01 s | raft went 625 m (1.73 m/s), 625 m the way meant | aground 0 s | tipped to 10 deg | carried -0.4 to 1.0 m | aboard 100% | slowest frame 57 ms | view in something 0.0% of frames
+12f4aaf The first crossing takes six minutes: a quicker raft with a 12
+1 walk down the beach to the frame: 10 s | aboard 0% | slowest frame 10 ms | view in something 0.0% of frames
+2 away from the wreck island under sail: 61 s | raft went 80 m (1.31 m/s), 80 m the way meant | aground 1 s | tipped to 19 deg | carried -0.2 to 1.1 m | aboard 100% | slowest frame 23 ms | view in something 0.0% of frames
+3 away from the village by oar: 61 s | raft went 84 m (1.38 m/s), 80 m the way meant | aground 1 s | tipped to 17 deg | carried -0.2 to 0.9 m | aboard 100% | slowest frame 48 ms | view in something 0.0% of frames
+4 away from the village under sail: 61 s | raft went 61 m (0.99 m/s), -30 m the way meant | aground 11 s | tipped to 11 deg | carried -0.2 to 0.9 m | aboard 100% | slowest frame 34 ms | view in something 0.0% of frames
+5 the open sea before the wind: 46 s | raft went 64 m (1.38 m/s), 64 m the way meant | aground 0 s | tipped to 11 deg | carried -0.3 to 1.0 m | aboard 100% | slowest frame 22 ms | view in something 0.0% of frames
+6 the storm, holding on: 41 s | raft went 17 m (0.42 m/s) | aground 0 s | tipped to 28 deg | carried -5.3 to 6.4 m | aboard 100% | slowest frame 22 ms | view in something 0.0% of frames
+7 the storm, hands empty: 31 s | raft went 13 m (0.42 m/s) | aground 0 s | tipped to 40 deg | carried -5.6 to 7.7 m | aboard 100% | slowest frame 21 ms | view in something 0.0% of frames
+8 swimming at and under the raft: 21 s | raft went 14 m (0.65 m/s) | aground 0 s | tipped to 15 deg | carried -3.0 to 3.8 m | aboard 0% | slowest frame 9 ms | view in something 0.0% of frames
+9 the first crossing: arrived in 6 min 02 s | raft went 625 m (1.73 m/s), 625 m the way meant | aground 0 s | tipped to 10 deg | carried -0.3 to 0.9 m | aboard 100% | slowest frame 58 ms | view in something 0.0% of frames
 errors in the console: 0

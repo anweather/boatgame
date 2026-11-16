@@ -70,3 +70,29 @@ entry is in `docs/backlog/README.md`.
   - B10's spec said the sail goes 9 to 14 m2; it now says 12 to about 18.
 - For the user: is a 12 m2 sail on a 4 m raft too big to look at? Is a raft that can only run before the wind right
   for the first boat?
+
+## B02 Two players build the raft together (2026-11-16, Done)
+- Did: a scripted test of two building the raft (`Net/NetBuildTest`, added by `NetSession` for `-net-test-build`;
+  `tools/net.sh <folder> 90 local|online build`): the joiner walks to part 0, takes it, is stood at the frame and
+  lets go; the host takes part 1, drops it at the camp, takes it again and lays it; both reach for part 2 at the same
+  moment of the shared clock; the host lays the rest. Each copy logs a `NET BUILD` line twice a second and `net.sh`
+  compares them. A crew mate carrying a part now has both hands reaching to it, at the places the owner's own body
+  uses (`NetSailor`, the figure and the plain limbs). Two small test hooks: `Sailor.TestMove`,
+  `Castaway.HeldPart`/`PartKind`.
+- Proved: `local` (three runs): agreed on every part's state and the logs laid at 166 of 166 moments; a part lying
+  still at most 0.01 m apart; a part the other carried 1.31 m from that player's eyes on both machines; both
+  `done=True`, 6 logs, the raft 0.02 m apart; no exception in either log. `online` through Relay: 160 of 161
+  moments, the one miss half a second while the host's take of part 1 travelled; the raft 0.01 m apart; voices on.
+  The race (both took part 2 at clock 30.00, every run): one holder on both machines, the host; the joiner's own
+  hands empty within 2 s on its machine. `tools/net.sh <folder> 30`: 2 players, rudder 35; `70 local warp`: both
+  warped, ending 0.9 m apart at the same hour (its "2510 m apart" is the two jumps). Tests pass; the tour's lines
+  are within their noise (stretch 7 tipped to 40 degrees once, was 25 to 28; aboard 100%).
+- Not proved: how the carrying crew mate looks. `docs/backlog/pictures/B02/a-crew-mate-carrying-a-log.jpg` is the
+  race's loser watching the winner from the side: the arms reach forward toward the log, but the log is carried a
+  metre ahead of the eyes (`Castaway.Carry`), beyond the figure's reach, so the hands are short of it and not under
+  it. The owner's own body has the same hands and the same gap. Moving the log closer changes how parts are carried
+  alone, which this task may not; for the user.
+- Found on the way: nothing broken. The spec's suspected faults (a part snapping back after a client takes it, two
+  takers at once, a client's dropped part falling from the wrong place) did not show.
+- For the user: should a carried log sit closer to the body (about half a metre ahead, where hands can be under it),
+  for the one carrying and for those watching?
