@@ -366,3 +366,41 @@ entry is in `docs/backlog/README.md`.
   got hold of the raft and hauled up), then 0% again on the next run: noise.
 - For the user: a raft on one line swings off the dock; is a second line (at the stern) wanted, or a shorter
   painter?
+
+## B35 The first crossing's wind (2026-11-16, Done)
+- Did: proved and kept the curator's first breeze (`Sky.Breeze`, `Castaway.BreezeUntil`/`Blow`, `NetWorld`,
+  `Saved.breeze`; read through, nothing wrong found). Added what the proofs needed: `BREEZE` lines in the log (the
+  wind felt beside the weather's own, a minute apart while it blows and 0 to 100 s after it is let go), the wind
+  and the breeze on each `-net-report` line, `-net-test-breeze` and `tools/net.sh <folder> 170 local breeze`,
+  `Castaway.BreezeLoaded` with the test `SaveTests.TheFirstBreezeLoadsAsItWasSaved`, and `TILT` lines in the tour's
+  log for each new worst tip. The tour now puts the raft on the water where it is (`TourRunner.Afloat`), not at the
+  sea's level.
+- Proved: `tools/tour.sh quick`, two runs: arrived in 5 min 54 s both, 621 m of 621 the way meant, `BREEZE let go
+  at 363 s ... 60 m from the dock's head` both (`tools/tour-quick.txt`). `quick from 1200` (the weather's own 65.5
+  deg off at 2.31): arrived in 5 min 59 s, 621 m the way meant. `quick from 1900` (106 to 141 deg off, 2.8 to 3.9):
+  arrived in 5 min 50 s, 620 m the way meant. The breeze off (`BreezeStrength` 0, one run, not committed), from
+  1200: not arrived in 40 min, 379 m short at the nearest, -2050 m the way meant. After arriving: on the host of
+  the two-copy run, +90 s and +100 s after let go, the wind 0.0 deg and 0.000 from the weather's own (+60 s: 1.1
+  deg, 0.024); in the tour from 1900 the fade turns it 138 deg in 90 s. Two copies begun wrecked
+  (`net.sh ... 170 local breeze`): the joiner's wind at most 0.00 deg and 0.000 from the host's in 36 moments while
+  it blew, 0.01 deg and 0.001 in 126 moments after. A save: the test passes (saved blowing loads blowing; saved
+  after arriving, or from an older save, none). The tipping, below. Always: tests all pass; build succeeds;
+  `tools/net.sh <folder> 30`: two players each, rudder 35 deg; `tools/tour.sh` twice (`tools/tour.txt`).
+- The tipping: not the breeze's sea. The sea was never young at 30 s (the sea's memory before 0 s is the weather
+  at 0 s), and the worst tip after the first 5 s was 9.4 deg with the breeze and 9.9 without. The 20 to 27 deg was
+  the tour putting the raft at the sea's level (0.17 m) under a crest 0.35 to 0.43 m high: it was thrown 1.6 m up
+  out of the water and tipped as it came down, in the first second (`TILT ... 25.6 deg at 1.0 s ... the raft at
+  1.35 m`); the breeze's slightly higher sea at that spot (1.6 against 1.43) made it 26 not 20. Fixed in the tour
+  only: put on the water there, 14 deg (quick, twice) and 10 (full), the crossing 5 min 54 s.
+- Not proved: a save loaded in a played game while the breeze blows (only the test and the code path); the breeze
+  with a storm overhead (not seen). The full tour's stretch 11 (over the side under sail) took 18 s to be back
+  aboard in both runs, 10 s before; it runs in the weather's own wind, so it is the clock moved on 9 s by the
+  shorter crossing (inferred, not proved). Stretch 13 said aboard 42% once and 100% the next run: noise.
+- Found on the way: the game's own jumps put the raft at a fixed height too (`Castaway.Put`: 0.2 m at the village,
+  0.3 m in the storm), so a jump into a high sea can throw it out of the water as the tour's put did; the storm
+  stretches' first-second tips (26 deg pitch at 0.5 s) look like this. `tools/tour.sh` touched its build stamp
+  before a build that failed to start (the Editor was busy), so the next run would have used the old build: build
+  by hand if its "building first" line is followed by a Pipeline error.
+- For the user: when the breeze is let go in a hard wind, the wind swings round to the weather's in 90 s (138 deg
+  from 1900 s): is that too sudden off the village? While it blows the breeze is everywhere, not only between the
+  islands: a crew who sails off elsewhere keeps it until they reach the village; is that right?

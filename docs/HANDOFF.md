@@ -35,7 +35,12 @@ and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
   by `sh tools/telemetry/install.sh`; `feature-costs.mjs` reports). A session with no transcript on this machine
   (this one, driven from claude.ai) gets no trailers rather than zeros.
 
-Not done: B06 (surf as real waves), B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B35, B36.
+- **B35 the first breeze:** from being wrecked until the raft comes within 60 m of the dock's head, a steady wind
+  of 1.6 blows from the wreck island straight to the dock, whatever the weather; then the weather's own over 90 s.
+  Shared, saved, none after a jump ahead. The crossing takes about six minutes whenever it is made
+  (`tools/tour.sh quick from 1200`, `from 1900`); `tools/net.sh <folder> 170 local breeze` for two.
+
+Not done: B06 (surf as real waves), B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B36.
 
 ## Decisions from the user to keep
 

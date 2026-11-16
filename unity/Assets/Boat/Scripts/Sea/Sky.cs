@@ -443,7 +443,39 @@ public class Sky : MonoBehaviour
         }
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        sea.weather = Breeze(Felt(sea.weather, windHere, h), SeaClock.World);
+        var own = Felt(sea.weather, windHere, h);
+        sea.weather = Breeze(own, SeaClock.World);
+        SayBreeze(own, sea.weather, SeaClock.World);
+    }
+
+    // The first breeze in the log (B35's proofs): a line a minute while it blows, and once let go, at 0, 30, 60, 90
+    // and 100 s after, each the wind felt beside the weather's own.
+    double breezeSaidFor = double.NaN;
+    int breezeSaid;
+    double breezeNext;
+    static readonly float[] BreezeSayAt = { 0f, 30f, 60f, 90f, 100f };
+
+    void SayBreeze(SeaWeather own, SeaWeather felt, double now)
+    {
+        if (breezeStrength <= 0f || double.IsNegativeInfinity(breezeUntil)) return;
+        if (!breezeUntil.Equals(breezeSaidFor)) { breezeSaidFor = breezeUntil; breezeSaid = 0; breezeNext = now; }
+        string what;
+        if (double.IsPositiveInfinity(breezeUntil))
+        {
+            if (now < breezeNext) return;
+            breezeNext = now + 60.0;
+            what = "blowing";
+        }
+        else
+        {
+            if (breezeSaid >= BreezeSayAt.Length || now - breezeUntil < BreezeSayAt[breezeSaid]) return;
+            what = string.Format(System.Globalization.CultureInfo.InvariantCulture, "+{0:0} s after let go", BreezeSayAt[breezeSaid++]);
+        }
+        static float Bearing(Vector2 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg, 360f);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "BREEZE {0} at {1:0} s of the world's clock: the wind toward {2:0.0} deg at {3:0.000}; the weather's own toward {4:0.0} deg at {5:0.000}: {6:0.0} deg and {7:0.000} apart",
+            what, now, Bearing(felt.windToward), felt.windStrength, Bearing(own.windToward), own.windStrength,
+            Vector2.Angle(felt.windToward, own.windToward), Mathf.Abs(felt.windStrength - own.windStrength)));
     }
 
     // The first breeze in place of the weather's wind at a time of the world's clock (B35): all of it before

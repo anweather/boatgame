@@ -14,7 +14,7 @@ public class SaveTests
         aboard = true, feet = new Vector3(0.3f, 0.02f, -0.4f), standing = new Vector3(5f, 1f, 6f), yaw = 33f,
         castaway = new Castaway.Saved
         {
-            begun = true, done = false, storm = true, mast = true, logs = 4,
+            begun = true, done = false, storm = true, mast = true, logs = 4, breeze = true,
             partAt = new[] { new Vector3(7f, 0.5f, 8f) }, partTurn = new[] { Quaternion.Euler(10f, 20f, 30f) }, partLaid = new[] { true },
         },
         anchorOut = 12.5f, anchorStone = new Vector3(9f, -3f, 10f), anchorOnBed = true,
@@ -40,6 +40,28 @@ public class SaveTests
         Assert.AreEqual(12.5f, b.anchorOut);
         Assert.AreEqual("abc", b.crew[0].id);
         Assert.AreEqual(4, b.castaway.logs);
+    }
+
+    // The first breeze (B35): a save made while it blows loads with it blowing; one made after the raft arrived, or
+    // from before there was a breeze, loads without.
+    [Test]
+    public void TheFirstBreezeLoadsAsItWasSaved()
+    {
+        var blowing = Full();
+        var read = PauseMenu.Parse(JsonUtility.ToJson(blowing), out string problem);
+        Assert.IsNull(problem);
+        Assert.IsTrue(read.castaway.breeze);
+        Assert.IsTrue(double.IsPositiveInfinity(Castaway.BreezeLoaded(read.castaway)), "saved while it blew, it blows");
+        var arrived = Full();
+        arrived.castaway.done = true;
+        arrived.castaway.breeze = false;
+        read = PauseMenu.Parse(JsonUtility.ToJson(arrived), out problem);
+        Assert.IsFalse(read.castaway.breeze);
+        Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(read.castaway)), "saved after arriving, none");
+        var older = PauseMenu.Parse("{\"version\":1,\"world\":5.0,\"castaway\":{\"begun\":true,\"done\":true,\"logs\":6}}", out problem);
+        Assert.IsNotNull(older);
+        Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(older.castaway)), "a save from before the breeze has none");
+        Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(null)));
     }
 
     [Test]

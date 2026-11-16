@@ -18,6 +18,7 @@ public class Probe : MonoBehaviour
     Boat raft;
     Vector3 from, toward;
     float time, aground, aboard, tilt, low, high, slowest, path;
+    float tiltSaid; // (the worst tip put in the log so far)
     int frames, touching;
     Vector3 last;
     readonly Dictionary<string, int> touched = new();
@@ -54,7 +55,7 @@ public class Probe : MonoBehaviour
         from = last = raft != null ? raft.transform.position : Vector3.zero;
         way.y = 0f;
         toward = way.sqrMagnitude > 1e-4f ? way.normalized : Vector3.zero;
-        time = aground = aboard = tilt = slowest = path = 0f;
+        time = aground = aboard = tilt = slowest = path = tiltSaid = 0f;
         low = float.MaxValue;
         high = float.MinValue;
         frames = touching = 0;
@@ -134,7 +135,20 @@ public class Probe : MonoBehaviour
             last = p;
             if (raft.Aground) aground += dt;
             var down = raft.transform.InverseTransformDirection(Vector3.down);
-            tilt = Mathf.Max(tilt, down.y > 0f ? 180f : Mathf.Asin(Mathf.Clamp01(new Vector2(down.x, down.z).magnitude)) * Mathf.Rad2Deg);
+            float tipped = down.y > 0f ? 180f : Mathf.Asin(Mathf.Clamp01(new Vector2(down.x, down.z).magnitude)) * Mathf.Rad2Deg;
+            // (In the tour's log, where and how each new worst tip came: rolled or pitched, on the ground or not, how
+            // far from the mark, and the water under it. B35.)
+            if (TourRunner.Active && tipped > tiltSaid + 1f && tipped >= 15f)
+            {
+                tiltSaid = tipped;
+                Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "TILT {0}: {1:0.0} deg at {2:0.0} s (roll {3:0.0}, pitch {4:0.0}), {5:0} m from the mark, aground {6}, the raft at {7:0.00} m, the water there {8:0.00} m",
+                    label, tipped, time, Mathf.Atan2(raft.transform.right.y, raft.transform.up.y) * Mathf.Rad2Deg,
+                    Mathf.Atan2(raft.transform.forward.y, raft.transform.up.y) * Mathf.Rad2Deg,
+                    mark is Vector3 mk ? new Vector2(mk.x - p.x, mk.z - p.z).magnitude : -1f, raft.Aground, p.y,
+                    Sea.Instance != null ? Sea.Instance.HeightAt(p) : 0f));
+            }
+            tilt = Mathf.Max(tilt, tipped);
             low = Mathf.Min(low, p.y);
             high = Mathf.Max(high, p.y);
             if (mark is Vector3 m)

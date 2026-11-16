@@ -33,6 +33,7 @@ using UnityEngine;
 //   -net-test-save         (the host, begun wrecked) once a crew member has joined: save, jump to the open sea, load (B16)
 //   -net-test-tie          (both) the host lays the raft bow-on at the dock's head; the joiner takes the painter and makes it fast (B03)
 //   -net-test-still        this machine's player stands still, whatever input there is (a pad left plugged in drifts)
+//   -net-test-breeze       (the host, begun wrecked) once a crew member has joined: the raft made with both aboard, then laid 40 m off the dock's head, so the first breeze is let go (B35)
 //   -net-test-edge         once joined and aboard, this machine's player stands at the starboard edge, hands open (B27: the host's boat should heel to it)
 public class NetSession : MonoBehaviour
 {
@@ -52,7 +53,8 @@ public class NetSession : MonoBehaviour
     string reportFile;
     bool testTiller;
     string filmTo, injectWav;
-    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie;
+    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze;
+    int breezeStep;
     int tieStep;
     int saveStep;
     int warpStep;
@@ -83,6 +85,7 @@ public class NetSession : MonoBehaviour
         testSave = Array.IndexOf(args, "-net-test-save") >= 0;
         testStill = Array.IndexOf(args, "-net-test-still") >= 0;
         testTie = Array.IndexOf(args, "-net-test-tie") >= 0;
+        testBreeze = Array.IndexOf(args, "-net-test-breeze") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
@@ -352,6 +355,30 @@ public class NetSession : MonoBehaviour
                 Debug.Log("NET WARP the host jumps to the storm");
             }
         }
+        // (A test, the host's: with a crew member joined, the raft made and both aboard it at the building site while
+        // the first breeze blows; then laid 40 m off the village's dock's head, where it is let go. B35.)
+        if (testBreeze && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        {
+            var c = Castaway.Instance;
+            if (breezeStep == 0) { breezeStep = 1; testAt = Time.time; }
+            else if (breezeStep == 1 && Time.time - testAt > 6f)
+            {
+                breezeStep = 2;
+                var wreck = IslandPlan.Wreck(Sea.Instance != null ? Sea.Instance.seed : 1);
+                c.SkipToRaft();
+                c.Place(c.Site + Vector3.up * 0.15f, Quaternion.LookRotation(new Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y), Vector3.up));
+                Debug.Log("NET BREEZE the raft made, both aboard, at clock " + SeaClock.World.ToString("0.00", CultureInfo.InvariantCulture));
+            }
+            else if (breezeStep == 2 && Time.time - testAt > 36f)
+            {
+                breezeStep = 3;
+                var home = IslandPlan.Home(Sea.Instance != null ? Sea.Instance.seed : 1);
+                var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
+                var head = new Vector3(home.DockHead.x, 0.2f, home.DockHead.y);
+                c.Place(head + way * 40f, Quaternion.LookRotation(-way, Vector3.up));
+                Debug.Log("NET BREEZE the raft laid 40 m off the dock's head at clock " + SeaClock.World.ToString("0.00", CultureInfo.InvariantCulture));
+            }
+        }
         if (testPull && Net.IsServer && Time.timeSinceLevelLoad > 24f && Sailor.Mine != null)
         {
             testPull = false;
@@ -400,6 +427,15 @@ public class NetSession : MonoBehaviour
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0}", b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
                 Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg));
+        // (The wind the sails feel here, and the first breeze: blowing, let go at a time, or none. B35.)
+        if (Sea.Instance != null)
+        {
+            var w = Sea.Instance.weather;
+            var cast = Castaway.Instance;
+            double until = cast != null ? cast.BreezeUntil : double.NegativeInfinity;
+            sb.Append(string.Format(inv, " | wind toward {0:0.00} at {1:0.000} breeze {2}", Mathf.Repeat(Mathf.Atan2(w.windToward.x, w.windToward.y) * Mathf.Rad2Deg, 360f), w.windStrength,
+                double.IsPositiveInfinity(until) ? "blowing" : double.IsNegativeInfinity(until) ? "none" : "until " + until.ToString("0.0", inv)));
+        }
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             if (b.TiedTo != null)
                 sb.Append(string.Format(inv, " | {0} tied to post {1} on {2:0.0} m, {3:0.0} m from it", b.design.name, b.TiedTo.Index, b.TieLength,

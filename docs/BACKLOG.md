@@ -32,7 +32,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B06 | Surf that is waves: rollers by distance from the shore, and the boat feels them | L | Ready | | `backlog/B06-surf-that-is-waves.md` |
 | B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |
-| B35 | The first crossing's wind: a steady breeze from the wreck island straight to the village, from building the raft to arriving; the weather's own after (the user, 2026-11-16) | S | Doing | | `backlog/B35-the-first-crossings-wind.md` |
+| B35 | The first crossing's wind: a steady breeze from the wreck island straight to the village, from building the raft to arriving; the weather's own after (the user, 2026-11-16) | S | Done | | `backlog/B35-the-first-crossings-wind.md` |
 | B36 | The tiller made plain: a rudder blade seen under the stern, turning with the tiller (the user, 2026-11-16: "is it obvious which way you turn it") | S | Ready | | `backlog/B36-the-rudder-seen.md` |
 | B21 | Leaving the village under sail | M | Decide | Q3 | |
 | B34 | Hanging on to the raft's side in the storm, the view goes inside its logs (42 to 44% of frames; found by B04) | S | Later | a spec | `backlog/LOG.md`, B04 |

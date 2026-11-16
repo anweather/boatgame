@@ -454,6 +454,10 @@ public class Castaway : MonoBehaviour
         public bool[] partLaid;
     }
 
+    /// <summary>The first breeze as a save brings it back: blowing if it blew when the save was made; none if it had
+    /// been let go (the raft had arrived), or the save is from before there was one.</summary>
+    public static double BreezeLoaded(Saved saved) => saved != null && saved.breeze ? double.PositiveInfinity : double.NegativeInfinity;
+
     public Saved Save()
     {
         var saved = new Saved { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced, breeze = Breezing };
@@ -487,7 +491,7 @@ public class Castaway : MonoBehaviour
             DropAt(i, saved.partAt[i], saved.partTurn[i], Vector3.zero);
         }
         if (!Done && saved.done && s != null) Finish(s);
-        BreezeUntil = saved.breeze ? double.PositiveInfinity : double.NegativeInfinity;
+        BreezeUntil = BreezeLoaded(saved);
         Storm(saved.storm);
     }
 

@@ -78,6 +78,14 @@ public class TourRunner : MonoBehaviour
             s.TestRun(false);
             raft.row = raft.steer = 0f;
         }
+        // The raft put on the water where it is, as it is at that moment: put at the sea's level, it was put under a
+        // crest as often as not and thrown out of the water, and that throw was the worst the first crossing tipped
+        // (20 to 26 degrees in its first second, under 10 for the rest of it; B35).
+        Vector3 Afloat(Vector3 at)
+        {
+            at.y = (Sea.Instance != null ? Sea.Instance.HeightAt(at) : 0f) + 0.15f;
+            return at;
+        }
         void Facing(Vector3 way)
         {
             var q = Quaternion.LookRotation(way, up);
@@ -103,7 +111,7 @@ public class TourRunner : MonoBehaviour
         // helm for the village's dock head, until within 30 m or 40 minutes of game time.
         Clear();
         c.SkipToRaft();
-        c.Place(c.Site + up * 0.15f, Quaternion.LookRotation(wreckWay, up));
+        c.Place(Afloat(c.Site), Quaternion.LookRotation(wreckWay, up));
         c.SkipToRaft();
         raft.Sail.set = 1f;
         s.TestTake(Grip.Tiller, Vector2.zero);
@@ -115,7 +123,7 @@ public class TourRunner : MonoBehaviour
 
         // 2. Away from the wreck island under sail.
         Clear();
-        c.Place(c.Site + up * 0.15f, Quaternion.LookRotation(wreckWay, up));
+        c.Place(Afloat(c.Site), Quaternion.LookRotation(wreckWay, up));
         c.SkipToRaft();
         raft.Sail.set = 1f;
         s.TestTake(Grip.Tiller, Vector2.zero);

@@ -10,7 +10,7 @@
 # and the joiner says how loud it hears it.
 # With "pull" (after "local" or "online") the joiner goes over the side and hangs on to the raft
 # instead of steering, and the host takes hold of it to pull it aboard.
-# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie]
+# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie|breeze]
 out="${1:?folder}"; run="${2:-40}"; how="${3:-local}"
 joiner="-net-test-tiller"; hoster=""
 [ "$4" = pull ] && { joiner="-net-test-overboard"; hoster="-net-test-pull"; }
@@ -31,6 +31,10 @@ aboard="-aboard"
 # With "tie" the host lays the raft at the dock's head and the joiner makes it fast by its painter (B03): printed
 # is whether the host's raft was tied and how far its bow strayed from the post afterwards.
 [ "$4" = tie ] && { hoster="-net-test-tie"; joiner="-net-test-tie"; }
+# With "breeze" both begin wrecked; the host makes the raft with both aboard while the first breeze blows, then lays
+# it 40 m off the village's dock's head, where the breeze is let go (B35): printed is how far apart the two machines
+# have the wind, while it blows and after (give it 160 s: the breeze takes 90 s to give way).
+[ "$4" = breeze ] && { hoster="-net-test-breeze"; joiner="-net-test-still"; aboard=""; }
 mkdir -p "$out"; out="$(cd "$out" && pwd)"; rm -rf "$out"/*.txt "$out"/*.log "$out"/hostfilm "$out"/clientfilm
 here="$(cd "$(dirname "$0")/.." && pwd)"
 exe="$here/unity/Builds/Windows/Boat.exe"
@@ -198,6 +202,40 @@ for who, name in (('host', 'host.txt'), ('joiner', 'client.txt')):
           f"{jumped[-1][3] if jumped else '?'} after the jump, and at the end at ({end[1]:.1f}, {end[2]:.1f}) {end[3]}: {gap:.1f} m from where it was")
 EOF
   grep -h "NET PUT BACK\|SAVE loaded\|SAVE written" "$out"/*.log | cut -c1-160
+fi
+if [ "$4" = breeze ]; then
+  python - "$out" <<'EOF2'
+import re, sys, os
+folder = sys.argv[1]
+def rows(name):
+    out = []
+    for line in open(os.path.join(folder, name), errors='replace'):
+        w = re.search(r'world=([\d.]+)', line)
+        m = re.search(r'wind toward ([\d.]+) at ([\d.]+) breeze (blowing|none|until [\d.]+)', line)
+        c = re.search(r'clients=(-?\d+)', line)
+        if w and m: out.append((float(w.group(1)), float(m.group(1)), float(m.group(2)), m.group(3)))
+    return out
+host, joiner = rows('host.txt'), rows('client.txt')
+if not host or not joiner: print("breeze: no wind in the reports of", "the host" if not host else "the joiner"); sys.exit(0)
+def at(clock):
+    for a, b in zip(host, host[1:]):
+        if a[0] <= clock <= b[0] and b[0] > a[0]:
+            f = (clock - a[0]) / (b[0] - a[0])
+            d = (b[1] - a[1] + 180) % 360 - 180
+            return (a[1] + d * f) % 360, a[2] + (b[2] - a[2]) * f, a[3], b[3]
+for state in ('blowing', 'until'):
+    worst_a = worst_s = 0.0; n = 0
+    for clock, toward, strength, breeze in joiner:
+        h = at(clock)
+        if h is None or not breeze.startswith(state) or not h[2].startswith(state) or not h[3].startswith(state): continue
+        n += 1
+        worst_a = max(worst_a, abs((toward - h[0] + 180) % 360 - 180))
+        worst_s = max(worst_s, abs(strength - h[1]))
+    print(f"breeze: {'while it blows' if state == 'blowing' else 'after it is let go'}: {n} moments compared, the joiner's wind at most {worst_a:.2f} deg and {worst_s:.3f} of strength from the host's")
+for who, rs in (('host', host), ('joiner', joiner)):
+    print(f"breeze: the {who}'s wind: first {rs[0][1]:.1f} deg at {rs[0][2]:.2f} ({rs[0][3]}), last {rs[-1][1]:.1f} deg at {rs[-1][2]:.2f} ({rs[-1][3]}) at world {rs[-1][0]:.0f} s")
+EOF2
+  grep -h "NET BREEZE\|BREEZE let go\|BREEZE +" "$out"/host.log | cut -c1-220
 fi
 if [ "$4" = edge ]; then
   python - "$out" <<'EOF'
