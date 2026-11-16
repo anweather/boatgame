@@ -2,6 +2,8 @@
 # The motor canoe at full throttle on autopilot: how fast it goes, and whether it leaves the water.
 # Prints, each few seconds, its speed, how long it has been thrown clear of the water in all, its
 # longest flight, its hardest landing (in its own weights) and the water in it.
+# Run in open water, four kilometres from any land (Castaway.StormAt): from the old start it ran up on the
+# home island 300 m off within half a minute (B20).
 # Usage: tools/fast.sh [wind strength 0-6, default 2] [degrees off the wind, default 0: into the waves] [seconds, default 60]
 wind="${1:-2}"; off="${2:-0}"; run="${3:-60}"
 cd "$(dirname "$0")/../unity" || exit 1
@@ -14,6 +16,7 @@ if [ "$(r 'return UnityEngine.Application.isPlaying;')" != true ]; then
 fi
 r "var boat = System.Array.Find(UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None), b => b.design.motorPush > 0f);
 if (boat == null) return \"no boat with a motor\";
+var open = Castaway.StormAt; boat.Body.position = open; boat.transform.position = open; boat.Body.linearVelocity = UnityEngine.Vector3.zero; boat.Body.angularVelocity = UnityEngine.Vector3.zero;
 var sea = Sea.Instance; var w = sea.weather; w.windStrength = ${wind}f; sea.weather = w;
 if (Sky.Instance != null) Sky.Instance.driveSea = false;
 var pilot = boat.GetComponent<Autopilot>(); if (pilot == null) pilot = boat.gameObject.AddComponent<Autopilot>();
