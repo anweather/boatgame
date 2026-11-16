@@ -114,6 +114,13 @@ it: `docs/backlog/KICKOFF.md`.
   reimports the shaders.
 - Commits: one sentence saying what the game now does; the session's
   trailers. LF line endings.
+- **Cost on every commit** (from the 5e game): `sh tools/telemetry/install.sh`
+  once per clone puts a `prepare-commit-msg` hook in that appends `Host-Time`,
+  `Host-Tokens`, `Host-Context` and `Host-Tools` (the agent work since the last
+  commit, read from Claude Code's own logs, so it costs nothing to measure).
+  `node tools/telemetry/feature-costs.mjs` reports what each commit cost. A
+  session that keeps no transcript on this machine (one driven from claude.ai,
+  as on 2026-11-16) gets no trailers rather than zeros.
 
 ## Loose ends
 
