@@ -36,7 +36,7 @@ You begin wrecked on a small island. Build a raft from what washed up, and sail 
 - Take hold of the raft to climb aboard. What you hold decides what WASD does: the halyard at the mast raises the sail (W), the tiller steers (A/D), an oar rows, the post at the bow lets the anchor go (W) and hauls it in (S).
 - If the deck tips far enough with no hand on anything fixed (the tiller, an oar, a line, the post at the bow), you slide off it into the sea. Hold on.
 - Steer for the smoke by day, the fire's light by night. The village has a dock.
-- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea (hold on to something), F9 the open sea in fair weather** (or the buttons under the debug panel; Esc frees the mouse). In a session they are the host's.
+- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea (hold on to something), F9 the open sea in fair weather** (or the buttons under the debug panel, F2). In a session they are the host's.
 
 **In the water**
 - Space at the boat's edge steps over the side; going forward, it is a dive.
@@ -44,13 +44,13 @@ You begin wrecked on a small island. Build a raft from what washed up, and sail 
 - Take hold of a boat from the water and you hang on to its side: both hands and W haul you aboard. Someone aboard who takes hold of you pulls you up at once.
 
 **Together**
-- Esc frees the mouse. Under the debug panel: **Host online** gives a join code; a friend types it in the box and presses **Join**. (**Host here** and an address is for one network.)
+- **Esc (or Start on a gamepad) opens the menu.** Play together: **Host online** gives a join code; a friend opens the same page, types it in the box and presses **Join**. (**Host on this network** and an address is for one network.)
+- The menu also saves and loads (one save; in a session it is the host's), switches between the whole screen and a window, and leaves the game.
 - Voices carry as far as a voice does (online sessions only). M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 
 **The test's own keys**
 - **F10 takes a note**: when something looks or plays wrong, press it. It saves a picture and a line about where you were and what was happening, in `%USERPROFILE%\\AppData\\LocalLow\\DefaultCompany\\Boat\\notes`.
 - F2 the debug panel (it lists the rest), F3 frame times, F5 time faster, F4 time at normal speed, 9 0 the time of day.
-- Alt+F4 quits.
 
 Everything here is a first pass, and most of it has not been played by a person yet. The first crossing is long: F5 hurries time, F7 skips it.
 EOF

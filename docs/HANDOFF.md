@@ -437,6 +437,17 @@ and its oars stronger: 0.95 m/s under sail (was 0.66), 1.43 m/s by oar. **Leavin
 still has to be done by oar: nothing in the game says so.** The first crossing is still some 26
 minutes. In fair weather under sail the raft now tips to 22 degrees at moments, past where empty
 hands begin to slide (20).
+**The menu (the user, 2026-11-15: "add a esc / start button menu and move the multiplayer stuff
+there. Then add an exit button. And a save / load"):** `Play/PauseMenu` (Esc or Start): go on,
+play together (host online, host on this network, a box for a join code or an address, leave),
+save, load, full screen or a window, leave the game; a few lines of the keys. Alone the world
+stands still while it is open. The session's buttons are gone from the debug panel. One save
+(`save.json` in the game's data folder): the clock and hour, the raft's building and where each
+loose part lies (`Castaway.Save`, `Load`), the raft and its sail, the storm, and where you are;
+the host's in a session. Tried by script: saved on the beach with a log laid and one dropped,
+went on to the storm three hours later, loaded, and was back; and aboard at the village.
+**Not tried: the menu by hand or with a pad (the join box needs a keyboard); a load in a
+session with a crew member; a crew member's own place is not saved.**
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of

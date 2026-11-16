@@ -177,6 +177,8 @@ public static class SailingTestBuilder
         helmGo.AddComponent<FrameMeter>();
         // What a stretch of play was like, in numbers (tools/tour.sh).
         helmGo.AddComponent<Probe>();
+        // The menu (Esc): play together, save, load, leave.
+        helmGo.AddComponent<PauseMenu>();
         PlayerSettings.enableFrameTimingStats = true;
 
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };

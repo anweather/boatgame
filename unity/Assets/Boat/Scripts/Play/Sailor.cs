@@ -309,12 +309,12 @@ public class Sailor : MonoBehaviour, ICrew
         if (kb != null)
         {
             move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
-            if (kb.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+            // (Esc is the menu's: Play/PauseMenu frees the mouse and takes it back.)
         }
         if (mouse != null)
         {
             if (Cursor.lockState == CursorLockMode.Locked) look += mouse.delta.ReadValue() * mouseLook;
-            else if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+            else if (mouse.leftButton.wasPressedThisFrame && !PauseMenu.Open) Cursor.lockState = CursorLockMode.Locked;
             hand[0] |= mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
             hand[1] |= mouse.rightButton.isPressed;
         }
@@ -352,6 +352,12 @@ public class Sailor : MonoBehaviour, ICrew
                 yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - heading;
                 pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
             }
+        }
+        // (The menu is open: hands and feet are still.)
+        if (PauseMenu.Open)
+        {
+            move = look = Vector2.zero;
+            hand[0] = hand[1] = jump = false;
         }
         move = Vector2.ClampMagnitude(move, 1f);
         // Running: Shift while it is held; the left stick's press turns it on until the stick is let go.

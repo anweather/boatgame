@@ -133,19 +133,18 @@ public class HelmHud : MonoBehaviour
                 + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
                   "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>H</b> hides the keys" +
-                  "\n<b>F6</b> jump to the raft built   <b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n<b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>F9</b> to the open sea   <b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> frees the mouse</color>";
+                  "\n<b>F6</b> jump to the raft built   <b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n<b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>F9</b> to the open sea   <b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> the menu (play together, save, load, leave)</color>";
         var net = NetSession.Instance;
         if (net != null) text += "\n<b>Together:</b> " + net.Status;
         if (net != null && NetVoice.Instance != null) text += "   <b>Voice:</b> " + NetVoice.Instance.Status;
         const float wide = 470f;
         float tall = style.CalcHeight(new GUIContent(text), wide - 16f) + 12f;
         Box(new Rect(8, 8, wide, tall), text);
-        if (net != null) Together(net, new Rect(8, 8 + tall + 4, wide, 26));
         // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
         if (cast != null && cast.CanSkip)
         {
-            var r = new Rect(8, 8 + tall + 34, wide, 26);
+            var r = new Rect(8, 8 + tall + 4, wide, 26);
             GUI.color = new Color(0f, 0f, 0f, 0.45f);
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
@@ -154,31 +153,6 @@ public class HelmHud : MonoBehaviour
             if (GUI.Button(new Rect(r.x + 175, r.y + 3, 84, 20), "village F7")) cast.SkipToVillage();
             if (GUI.Button(new Rect(r.x + 262, r.y + 3, 84, 20), "storm F8")) cast.SkipToStorm();
             if (GUI.Button(new Rect(r.x + 349, r.y + 3, 112, 20), "open sea F9")) cast.SkipToSea();
-        }
-    }
-
-    string joinWhere = "127.0.0.1";
-
-    // Hosting and joining: buttons under the panel (Esc frees the mouse to press them). An address joins
-    // a host on this machine or network; a join code (letters and digits, no dots) joins through Relay.
-    void Together(NetSession net, Rect r)
-    {
-        GUI.color = new Color(0f, 0f, 0f, 0.45f);
-        GUI.DrawTexture(r, Texture2D.whiteTexture);
-        GUI.color = Color.white;
-        float x = r.x + 6, y = r.y + 3, h = 20;
-        if (net.Together)
-        {
-            if (GUI.Button(new Rect(x, y, 70, h), "Leave")) net.Leave();
-            return;
-        }
-        if (GUI.Button(new Rect(x, y, 80, h), "Host here")) net.Host();
-        if (GUI.Button(new Rect(x + 84, y, 90, h), "Host online")) _ = net.HostOnline();
-        joinWhere = GUI.TextField(new Rect(x + 180, y, 150, h), joinWhere, 40);
-        if (GUI.Button(new Rect(x + 334, y, 60, h), "Join"))
-        {
-            if (joinWhere.Contains(".") || joinWhere.Contains(":") || joinWhere.Trim().ToLowerInvariant() == "localhost") net.Join(joinWhere);
-            else _ = net.JoinOnline(joinWhere);
         }
     }
 

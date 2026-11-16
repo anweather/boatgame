@@ -380,6 +380,72 @@ public class Castaway : MonoBehaviour
             }
     }
 
+    /// <summary>What a save keeps of the beginning (Play/PauseMenu).</summary>
+    [System.Serializable]
+    public class Saved
+    {
+        public bool begun, done, storm, mast;
+        public int logs;
+        public Vector3[] partAt;
+        public Quaternion[] partTurn;
+        public bool[] partLaid;
+    }
+
+    public Saved Save()
+    {
+        var saved = new Saved { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced };
+        saved.partAt = new Vector3[items.Length];
+        saved.partTurn = new Quaternion[items.Length];
+        saved.partLaid = new bool[items.Length];
+        for (int i = 0; i < items.Length; i++)
+        {
+            saved.partAt[i] = items[i].t.position;
+            saved.partTurn[i] = items[i].t.rotation;
+            saved.partLaid[i] = items[i].state == 1;
+        }
+        return saved;
+    }
+
+    /// <summary>(The keeper's.) The beginning as it was saved: how far the raft's building had got, where each loose
+    /// part lay, whether the raft was made, and the storm.</summary>
+    public void Load(Saved saved)
+    {
+        if (!Begun || Waiting || parts == null || saved == null || !Keeper) return;
+        var s = Sailor.Mine;
+        held = -1;
+        if (s != null) s.Carrying = 0;
+        LogsPlaced = Mathf.Clamp(saved.logs, AtStart, Logs);
+        MastPlaced = saved.mast;
+        if (Done && !saved.done)
+        {
+            // Not built after all: the frame and the parts again, the raft put by where it will be.
+            Done = false;
+            parts.gameObject.SetActive(true);
+            if (raft != null)
+            {
+                if (s != null && s.boat == raft) s.Strand(Camp, s.Yaw);
+                raft.Anchor.Stow();
+                raft.Stow(true);
+                raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
+            }
+        }
+        for (int i = 0; i < items.Length && saved.partAt != null && i < saved.partAt.Length; i++)
+        {
+            if (saved.partLaid[i]) { items[i].state = 1; continue; }
+            items[i].state = 0;
+            DropAt(i, saved.partAt[i], saved.partTurn[i], Vector3.zero);
+        }
+        if (!Done && saved.done && s != null) Finish(s);
+        Storm(saved.storm);
+    }
+
+    /// <summary>(The keeper's.) The raft put somewhere at once (a load); its crew's machines jump it too, and they come along.</summary>
+    public void Place(Vector3 at, Quaternion turned)
+    {
+        if (raft == null || raft.remote || raft.Stowed) return;
+        Put(at, turned);
+    }
+
     /// <summary>Whether the ways past the beginning can be taken here (begun, the island under you, and the raft this machine's to move).</summary>
     public bool CanSkip => Begun && !Waiting && parts != null && raft != null && !raft.remote && Sailor.Mine != null;
     /// <summary>How many times the raft has been jumped somewhere (the crew of a session follows it each time).</summary>
