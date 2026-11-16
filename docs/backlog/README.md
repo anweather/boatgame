@@ -101,5 +101,5 @@ jpgs or one contact sheet from `tools/sheet.py`; not more than 2 MB a task).
 - **A gamepad left plugged in drifts** and moves the player in the Editor.
   Tests that need stillness use `Sailor.TestLook` (it zeroes other input).
 - **Stills can't show a flicker or a hitch**: `tools/film.sh`.
-- **The tour is the cheap check.** Five minutes, numbers only. Run it before
+- **The tour is the cheap check.** Under ten minutes, numbers only. Run it before
   looking at any picture.

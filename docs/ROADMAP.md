@@ -21,7 +21,7 @@ Three days in. What exists is **the beginning and the sea**:
 - **A village to arrive at:** huts, a fire at night, a dock. Nobody lives
   there and nothing happens there.
 - **The means to work fast:** a menu, save and load, four jump-ahead points,
-  a five-minute scripted tour that prints numbers, F10 playtest notes.
+  a ten-minute scripted tour that prints numbers, F10 playtest notes.
 
 What does not exist: **anything to do after arriving.** The loop in
 `docs/IDEAS.md` (home, build, cross, chart, return) has its crossing and

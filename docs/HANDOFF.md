@@ -95,7 +95,7 @@ it: `docs/backlog/KICKOFF.md`.
   scene or a serialized default changed.
 - **Before a commit:** the tests (`unity command eval --result-only
   --timeout 300 -- "$(cat ../tools/tests.cs)"` from `unity/`, ending "all
-  passed"), `tools/tour.sh` (five minutes; commit `tools/tour.txt`),
+  passed"), `tools/tour.sh` (under ten minutes; commit `tools/tour.txt`),
   `tools/build.sh`, `tools/net.sh <folder> 30`.
 - **To try something in the Editor:** start Play mode
   (`unity command editor.playmode start --run-in-background true`, with
