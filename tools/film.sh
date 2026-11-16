@@ -1,5 +1,5 @@
 #!/bin/sh
-# Films the game in the open Editor (Play mode, as it stands) for some seconds, to find a flicker or a
+# Films the game in the open Editor (Play mode, as it stands; begun if it is not) for some seconds, to find a flicker or a
 # hitch: small pictures thirty times a second, and frames.csv with every frame's length, how bright
 # three patches of the picture were, and where the sea's mesh was (FrameMeter.Record). Prints the
 # moments where the picture changed far more from one frame to the next than it usually does.
@@ -8,7 +8,12 @@ out="${1:?folder}"; seconds="${2:-10}"
 mkdir -p "$out"; out="$(cd "$out" && pwd)"
 cd "$(dirname "$0")/../unity" || exit 1
 r() { unity command --no-banner eval --result-only "$1" 2>/dev/null | tr -d '"\r'; }
-[ "$(r 'return UnityEngine.Application.isPlaying;')" = true ] || { echo "start Play mode first"; exit 1; }
+# (Not playing: Play mode begun, aboard the raft as the tools begin, rather than refused. B20.)
+if [ "$(r 'return UnityEngine.Application.isPlaying;')" != true ]; then
+  unity command --no-banner editor set_auto_tick --enabled true >/dev/null 2>&1
+  unity command --no-banner editor.playmode start --run-in-background true >/dev/null
+  n=0; until [ "$(r 'return UnityEngine.Application.isPlaying && Sea.Instance != null && UnityEngine.Time.time > 4f;')" = true ] || [ $n -gt 60 ]; do sleep 2; n=$((n+1)); done
+fi
 r "var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; fm.Record(@\"$(cygpath -w "$out")\", ${seconds}f, 30f); return 1;" >/dev/null
 n=0; until [ "$(r 'return UnityEngine.Object.FindFirstObjectByType<FrameMeter>().IsRecording;')" = False ] || [ $n -gt 200 ]; do n=$((n+1)); done
 python - "$out/frames.csv" <<'PY'
