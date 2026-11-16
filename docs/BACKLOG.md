@@ -39,6 +39,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B03 | Tying the raft up at the dock | M | done | builder |  |  | `docs/backlog/B03-tying-up.md` |
 | B35 | A steady wind carries the first trip to the village whatever the weather | S | done | builder |  |  | `docs/backlog/B35-the-first-crossings-wind.md` |
 | B36 | A visible rudder, so you can see which way you are steering | S | done | builder |  |  | `docs/backlog/B36-the-rudder-seen.md` |
+| B42 | The scripted play-through gives the same numbers every run (today leaving the village goes 124 m or 9 m, and the storm capsizes the raft in two runs of five) | M | ready | builder |  |  | `docs/backlog/B42-the-same-run-twice.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
 | D01 | Decide how a new game makes sure the first thing you do is reach the village (the wind alone; no boat upgrades until you have been there; the raft visibly failing so you must land) | S | decide | user |  | Andrew's choice; any crisis must show its sign from the start (no chance, D2) |  |
 | B39 | Keep the steady first wind until the raft is tied up or someone is ashore at the village, not just near the dock | S | decide | builder | B35 | Andrew's yes; then a spec |  |
@@ -46,7 +47,6 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B07 | The storm looks like a storm | M | ready | builder |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | ready | builder |  |  | `docs/backlog/B05-sound.md` |
 | B41 | Swimming at the raft, the view now goes inside something about 7% of the time (it was never, before today): find what changed and put it right | S | later | builder |  | a spec; found by B36, docs/backlog/LOG.md |  |
-| B42 | The scripted play-through gives different numbers from one run to the next (leaving the village: 124 m or 9 m; the storm: capsized in two runs of five), so one run proves little: make it repeat, or run it several times and report the spread | M | later | builder |  | a spec; found by B36, docs/backlog/LOG.md |  |
 | B37 | Jumping ahead puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
 | B38 | The tour script only marks the game as built once the build worked | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
 | B34 | Hanging on to the raft's side in the storm, the view goes inside its logs | S | later | builder |  | a spec; found by B04, docs/backlog/LOG.md |  |
