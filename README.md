@@ -11,8 +11,12 @@ There is **no chance** in the game: the sea, the weather and the islands are
 fixed by the map and the world's seed. The danger is what you haven't seen
 yet, and whether your boat is good enough for it (D2).
 
-We are in the **prototype** phase: paper prototypes, and a first Unity
-sailing test (`unity/`, U1 in `docs/PROTOTYPES.md`).
+There is an **alpha** in `unity/` (0.0.5 built, 0.0.4 released): it begins
+wrecked on a small island, the raft is built by hand from what washed up, and
+it is sailed to a village's smoke, by one player or two together with their
+voices. Nothing yet happens after arriving. Where it goes next is
+`docs/ROADMAP.md`; the paper prototypes (`docs/PROTOTYPES.md`) guard the parts
+not built.
 
 | Read | For |
 |---|---|
