@@ -39,7 +39,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B03 | Tying the raft up at the dock | M | done | builder |  |  | `docs/backlog/B03-tying-up.md` |
 | B35 | A steady wind carries the first trip to the village whatever the weather | S | done | builder |  |  | `docs/backlog/B35-the-first-crossings-wind.md` |
 | B36 | A visible rudder, so you can see which way you are steering | S | done | builder |  |  | `docs/backlog/B36-the-rudder-seen.md` |
-| B42 | The scripted play-through gives the same numbers every run (today leaving the village goes 124 m or 9 m, and the storm capsizes the raft in two runs of five) | M | ready | builder |  |  | `docs/backlog/B42-the-same-run-twice.md` |
+| B42 | One game clock that everything tells the time by, with a source a test can swap in and a speed multiplier, so the scripted play-through gives the same numbers every run and can run faster | L | doing | builder |  |  | `docs/backlog/B42-the-same-run-twice.md` |
+| B43 | Timing you can tune: how long a day is and when storms come, as a few numbers in one place | M | ready | builder | B42 |  | `docs/backlog/B43-timing-you-can-tune.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
 | D01 | Decide how a new game makes sure the first thing you do is reach the village (the wind alone; no boat upgrades until you have been there; the raft visibly failing so you must land) | S | decide | user |  | Andrew's choice; any crisis must show its sign from the start (no chance, D2) |  |
 | B39 | Keep the steady first wind until the raft is tied up or someone is ashore at the village, not just near the dock | S | decide | builder | B35 | Andrew's yes; then a spec |  |
