@@ -241,6 +241,14 @@ new idea.
   ground, by its kind. Flying to it at dusk, a bird shows the way to land
   (D14).
 
+**Rudder** and **steering oar**
+: What steers a boat with way on: a blade in the water at the stern, turned
+  by the tiller's bar. The bar and the blade turn about one stock, the bar
+  forward and the blade aft, so the blade's trailing edge goes to the side
+  the bow will turn toward and the bar the other way. A raft and a dugout
+  trail a steering oar over the stern; a planked boat hangs a blade on its
+  sternpost (B36).
+
 **School** and **pack**
 : Prey fish swim in a school that keeps to its home water; hunters swim in a
   pack that lurks off a school and strikes through it at fixed times (D14).

@@ -424,9 +424,9 @@ public class NetSession : MonoBehaviour
             Time.realtimeSinceStartup, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
             SeaClock.Now, SeaClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0}", b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
+            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0}", b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
-                Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg));
+                Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.RudderBladeAngle));
         // (The wind the sails feel here, and the first breeze: blowing, let go at a time, or none. B35.)
         if (Sea.Instance != null)
         {

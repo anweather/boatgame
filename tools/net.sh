@@ -2,7 +2,7 @@
 # Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they
 # agree? (tools/build.sh first.) The joiner takes the tiller and puts it hard over, so the host's boat
 # should turn. Prints how far apart the two machines have the raft at the same moment of the shared
-# clock, whether each sees both players, and the host's rudder; the reports, the logs and a few
+# clock, whether each sees both players, and the host's rudder and each one's rudder blade as drawn (B36); the reports, the logs and a few
 # pictures from each are left in the folder.
 #
 # With "online" they meet through Unity's Relay by a join code (the project must be linked to Unity
@@ -98,6 +98,17 @@ for clock, raft, players, _ in client:
 print(f"{n} moments compared: the raft at most {worst:.2f} m apart, its height over its own water at most {floats:.2f} m apart")
 print("host sees", host[-1][2], "players, client sees", client[-1][2])
 print("the host's rudder with the joiner at the tiller:", int(host[-1][1][5]), "degrees (35 is hard over)")
+def blade(name):
+    path = os.path.join(folder, name)
+    last = None
+    if os.path.exists(path):
+        for line in open(path):
+            b = re.search(r'Log raft at .*? rudder=(-?\d+) roll=[-\d.]+ blade=(-?[\d.]+)', line)
+            if b: last = (int(b.group(1)), float(b.group(2)))
+    return last
+hb, cb = blade('host.txt'), blade('client.txt')
+if hb and cb:
+    print(f"the raft's blade as drawn (+ trailing edge to starboard): the host's {hb[1]:.1f} deg at rudder {hb[0]}, the joiner's copy {cb[1]:.1f} deg at rudder {cb[0]} (B36)")
 if client[-1][3]:
     heard = max(float(r[3][3]) for r in client if r[3])
     print(f"voice on the host: {host[-1][3][0]}; on the joiner: {client[-1][3][0]}, {client[-1][3][1]} other voice(s), {client[-1][3][2]} placed at a body; loudest it heard the host: {heard:.4f} (0 is silence)")

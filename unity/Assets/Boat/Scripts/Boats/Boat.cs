@@ -928,6 +928,8 @@ public class Boat : MonoBehaviour
         tillerVisual = pivot;
         Part(pivot, "Bar", trimMaterial, new Vector3(0f, 0f, 0.45f * size), new Vector3(0.05f, 0.05f, 0.9f * size));
         AddHandle(pivot, Grip.Tiller, 0, new Vector3(0f, 0f, 0.85f * size)).motor = design.motorPush > 0f;
+        RudderBlade = RudderEdge = null;
+        if (design.rudderArea > 0f && design.motorPush <= 0f) BuildRudder(pivot);
         if (design.motorPush > 0f)
         {
             // The motor: a head on the stern and a leg down to the propeller, turning with the tiller.
@@ -1035,6 +1037,65 @@ public class Boat : MonoBehaviour
         spar.carried = true;
         Round(spar.transform, "Spar", trimMaterial, Vector3.zero, 0.09f, Mathf.Min(3f, design.length * 0.6f), Quaternion.Euler(90f, 0f, 0f));
     }
+
+    /// <summary>The rudder's blade as drawn (a raft's or a dugout's: its steering oar's), and a point on its trailing edge;
+    /// null on a boat with none. Drawn only: the physics' rudder is Rudder (B36).</summary>
+    public Transform RudderBlade { get; private set; }
+    public Transform RudderEdge { get; private set; }
+
+    /// <summary>The blade as drawn: which way its trailing edge points from the stock, seen from above in the
+    /// boat's frame (degrees, + to starboard; 0 with no blade). The bow turns toward that side.</summary>
+    public float RudderBladeAngle
+    {
+        get
+        {
+            if (RudderEdge == null || tillerVisual == null) return 0f;
+            var e = transform.InverseTransformPoint(RudderEdge.position) - transform.InverseTransformPoint(tillerVisual.position);
+            return Mathf.Atan2(e.x, -e.z) * Mathf.Rad2Deg;
+        }
+    }
+
+    // The rudder seen (B36): on the tiller's pivot, so it turns about the same stock as the bar, the blade
+    // aft of it and the bar forward of it: the blade's trailing edge swings to the side the bow turns
+    // toward, the bar the other way. A planked boat hangs a blade on a stock at the sternpost, from the
+    // rudder's depth (Rudder.low) up out of the water; a raft or a dugout trails a steering oar over its
+    // stern, its loom down from the bar and its blade upright in the water. No collider, no force.
+    void BuildRudder(Transform pivot)
+    {
+        float low = -design.depth * 0.8f - pivot.localPosition.y; // the rudder's depth, from the pivot
+        if (SteeringOar)
+        {
+            // (Its blade's middle some 0.27 m below the bar, at the water.)
+            const float loom = 1.5f, bladeLength = 0.8f, bladeHeight = 0.42f;
+            float slope = Mathf.Asin(0.27f / (loom - bladeLength * 0.5f)) * Mathf.Rad2Deg;
+            var aft = Quaternion.Euler(slope, 180f, 0f); // aft and a little down
+            var along = aft * Vector3.forward;
+            Round(pivot, "Steering oar", trimMaterial, along * (loom * 0.5f), 0.07f, loom, Quaternion.FromToRotation(Vector3.up, along));
+            RudderBlade = Part(pivot, "Steering oar blade", trimMaterial, along * (loom - bladeLength * 0.5f), new Vector3(0.04f, bladeHeight, bladeLength));
+            RudderBlade.localRotation = aft;
+        }
+        else
+        {
+            float chord = Mathf.Clamp(Mathf.Sqrt(design.rudderArea) * 0.8f, 0.2f, 0.7f);
+            float under = design.rudderArea / chord; // the blade's height under water
+            float top = Mathf.Min(low + under + 0.3f, -0.08f);
+            float thick = Mathf.Clamp(chord * 0.12f, 0.03f, 0.07f);
+            Round(pivot, "Rudder stock", trimMaterial, new Vector3(0f, low * 0.5f, 0f), thick * 1.3f, -low + 0.08f, Quaternion.identity);
+            // (Hung a little aft of the stock on its arms, as on a sternpost, so the hull's end does not hide it.)
+            const float hung = 0.14f;
+            RudderBlade = Part(pivot, "Rudder blade", trimMaterial, new Vector3(0f, (low + top) * 0.5f, -hung - chord * 0.5f), new Vector3(thick, top - low, chord));
+            Part(pivot, "Rudder head", trimMaterial, new Vector3(0f, top - 0.05f, -hung * 0.5f), new Vector3(thick, 0.08f, hung + 0.02f));
+            Part(pivot, "Rudder heel", trimMaterial, new Vector3(0f, low + 0.05f, -hung * 0.5f), new Vector3(thick, 0.08f, hung + 0.02f));
+        }
+        // (The trailing edge: the blade's aft end, at its middle.)
+        RudderEdge = new GameObject("Rudder trailing edge").transform;
+        RudderEdge.SetParent(RudderBlade, false);
+        RudderEdge.localPosition = new Vector3(0f, 0f, SteeringOar ? 0.5f : -0.5f);
+    }
+
+    // A raft and a dugout are steered by an oar over the stern: a hung rudder's blade, close under a dugout's
+    // upswept stern, is out of sight of a helm kneeling a metre forward of it (B36).
+    bool SteeringOar => design.awash || design.carved;
 
     Handle AddHandle(Transform parent, Grip grip, int side, Vector3 at)
     {
