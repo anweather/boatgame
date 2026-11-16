@@ -157,6 +157,10 @@ public class Village : MonoBehaviour
         Box(dock, "Walk", wood, new Vector3(0f, -0.06f, length * 0.5f), new Vector3(dockWidth, 0.12f, length), true);
         Box(dock, "Head", wood, new Vector3(0f, -0.06f, length + 1.3f), new Vector3(7f, 0.12f, 2.6f), true);
         DockHead = from + toSea * (length + 1.3f);
+        // Below the boards, unseen: what a hull lies against. The boards stand a metre above the water and the
+        // piles are drawn only, so a raft slid in under the head and the view went into its boards (B03).
+        Fend(dock, "Under the walk", new Vector3(0f, -1.3f, length * 0.5f), new Vector3(dockWidth, 2.4f, length));
+        Fend(dock, "Under the head", new Vector3(0f, -1.3f, length + 1.3f), new Vector3(7f, 2.4f, 2.6f));
         // Posts down to the bed, a pair every three metres; the head's corners stand above the deck.
         for (float z = 1.5f; z < length; z += 3f)
             for (int side = -1; side <= 1; side += 2)
@@ -164,17 +168,39 @@ public class Village : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             var at = new Vector3(i % 2 == 0 ? -3.4f : 3.4f, 0f, length + (i < 2 ? 0.1f : 2.5f));
-            Pile(plan, dock, at, i < 2 ? 0.15f : 1.9f);
-            if (i >= 2) AddFire(dock.TransformPoint(at + Vector3.up * 2f), 0.45f);
+            var pile = Pile(plan, dock, at, i < 2 ? 0.15f : 1.9f);
+            if (i >= 2)
+            {
+                AddFire(dock.TransformPoint(at + Vector3.up * 2f), 0.45f);
+                // (The head's outer corners: posts a boat's painter can be made fast to. B03.)
+                TiePost(pile, dock.TransformPoint(at), 1.9f);
+            }
+        }
+        // Two more along the walk's seaward half, 0.6 m above the boards, one a side.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var at = new Vector3(side * (dockWidth * 0.5f + 0.15f), 0f, length * 0.72f);
+            TiePost(Pile(plan, dock, at, 0.6f), dock.TransformPoint(at), 0.6f);
         }
     }
 
-    void Pile(IslandPlan plan, Transform dock, Vector3 local, float above)
+    Transform Pile(IslandPlan plan, Transform dock, Vector3 local, float above)
     {
         var top = dock.TransformPoint(local);
         float bed = Mathf.Max(plan.Height(new Vector2(top.x, top.z)), -8f) - 0.5f;
         float high = top.y + above - bed;
-        Round("Pile", bark, new Vector3(top.x, bed + high * 0.5f, top.z), 0.22f, high, Quaternion.identity, false).SetParent(dock, true);
+        var pile = Round("Pile", bark, new Vector3(top.x, bed + high * 0.5f, top.z), 0.22f, high, Quaternion.identity, false);
+        pile.SetParent(dock, true);
+        return pile;
+    }
+
+    // A post a painter is made fast to: the pile, its head this far above the boards.
+    static void TiePost(Transform pile, Vector3 onBoards, float above)
+    {
+        var post = new GameObject("Bollard").AddComponent<Bollard>();
+        post.transform.SetParent(pile, true);
+        post.transform.position = onBoards;
+        post.above = above - 0.05f;
     }
 
     // A fire: flames (specks that rise and fade) and its light. Lit at night.
@@ -357,6 +383,15 @@ public class Village : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = size;
         go.GetComponent<MeshRenderer>().sharedMaterial = m;
+    }
+
+    // A solid that is not drawn.
+    static void Fend(Transform parent, string name, Vector3 at, Vector3 size)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = at;
+        go.AddComponent<BoxCollider>().size = size;
     }
 
     static void Box(Transform parent, string name, Material m, Vector3 at, Vector3 size, bool solid)

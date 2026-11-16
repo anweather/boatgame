@@ -28,7 +28,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B08 | The ring says what a hand is about to take | S | Done | | `backlog/B08-ring-says-what.md` |
 | B17 | Frame rate measured with everything in, and what it costs | S | Done | | `backlog/B17-frame-rate-again.md` |
 | B20 | Housekeeping: the polar probe rerun, the glossary in order, stale docs | S | Done | | `backlog/B20-housekeeping.md` |
-| B03 | Tying up at the dock | M | Ready | | `backlog/B03-tying-up.md` |
+| B03 | Tying up at the dock | M | Done | | `backlog/B03-tying-up.md` |
 | B06 | Surf that is waves: rollers by distance from the shore, and the boat feels them | L | Ready | | `backlog/B06-surf-that-is-waves.md` |
 | B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |

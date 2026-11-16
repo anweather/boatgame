@@ -335,3 +335,34 @@ entry is in `docs/backlog/README.md`.
   speed, the storm and swimming legs at two; 566 s after. Stretch 5 read 1.81 m/s at four times (1.62 to 1.71 at
   two): worth watching.
 - For the user: none.
+
+## B03 Tying up at the dock (2026-11-16, Done)
+- Did: a painter on every boat (`Grip.Painter`, a coil beside the anchor's post, carried; its own mark, a loop of
+  line). Four posts on the dock (`Land/Bollard.cs`): the head's two torch posts and two new ones on the walk's
+  seaward half, 0.6 m above the boards, in a fixed order on every machine. With the painter in hand and a post
+  looked at within 6 m of the bow, the ring shows on the post; let go, the boat is made fast on a line as long as
+  the bow is from the post then (1 to 6 m): `Boat.MakeFast`, held at the bow as by a short anchor line that never
+  drags, with a line drawn. Taking the coil again casts off. Shared (`NetBoat`: the post's number and the line's
+  length; any of the crew asks the host by RPC), saved (save version 3: `tiedTo`, `tieLength`), and a jump casts
+  off. **The dock is now solid below its boards** (`Village.Fend`, not drawn): the boards stood a metre above the
+  water and the piles were drawn only, so a raft slid in under the head and the view went into its boards (12% of
+  frames) - the spec's note asked for the cause before adding anything. Tour stretch 13 (`Probe.Moor`, at eight
+  times speed). `-net-test-tie`; `tools/net.sh <folder> 45 local tie`. The glossary has bollard and painter.
+- Proved: the tour's stretch 13, three runs: made fast on 2.7, 4.8 and 3.2 m; the bow at most 3.0, 4.7 and line +
+  0.5 m from the post in 60 s with the sail up (the bound is line + 0.5); cast off and rowed out, 6.9 to 14.6 m off
+  20 s later. Under sail it does not leave (the wind pins it to the village's shore, Q3), so the stretch rows out.
+  Stepping to the dock and back (twice): aboard a raft tied bow-on at a corner post, walked off its bow onto the
+  boards (feet at 1.03 m, the boards at 1.00), then looked at the raft and took hold when the ring was on it:
+  aboard, still tied. Two copies: the joiner made the raft fast by its painter and on both machines it stayed tied
+  on 2.5 m, the bow at most 2.8 m from the post. A save made tied loads tied (post 1, 1.5 m; ten seconds later 2.0 m
+  from the post). Tests pass (MarksTests with the painter's mark); build; `tools/net.sh <folder> 30` passes.
+- Not proved: the picture is for the user (`docs/backlog/pictures/B03/tied-at-the-dock.jpg`; the short line is hard
+  to see at that size). **The tour took 617 to 636 s**, over B01's ten minutes, even with every leg but 1 and 10 at
+  four times speed: the Editor's own overhead (two Play mode starts, a call for every step) is most of it. The user
+  (2026-11-16) asked for a much faster loop; the next piece of work is a tour that runs inside a build, by itself,
+  faster than real time.
+- Found on the way: on a long line a tied raft swings off the dock in some winds (4 to 6 m) beyond a hand's reach
+  from the boards; tied short at the bow it can be stepped to and from. Stretch 8 once said aboard 79% (the swimmer
+  got hold of the raft and hauled up), then 0% again on the next run: noise.
+- For the user: a raft on one line swings off the dock; is a second line (at the stern) wanted, or a shorter
+  painter?

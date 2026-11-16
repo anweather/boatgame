@@ -10,7 +10,7 @@
 # and the joiner says how loud it hears it.
 # With "pull" (after "local" or "online") the joiner goes over the side and hangs on to the raft
 # instead of steering, and the host takes hold of it to pull it aboard.
-# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save]
+# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie]
 out="${1:?folder}"; run="${2:-40}"; how="${3:-local}"
 joiner="-net-test-tiller"; hoster=""
 [ "$4" = pull ] && { joiner="-net-test-overboard"; hoster="-net-test-pull"; }
@@ -28,6 +28,9 @@ aboard="-aboard"
 # With "save" both begin wrecked; the host saves, jumps to the open sea, and loads (B16): printed is where the
 # joiner was at the save and where it is after the load, on both machines.
 [ "$4" = save ] && { hoster="-net-test-save"; joiner="-net-test-still"; aboard=""; }
+# With "tie" the host lays the raft at the dock's head and the joiner makes it fast by its painter (B03): printed
+# is whether the host's raft was tied and how far its bow strayed from the post afterwards.
+[ "$4" = tie ] && { hoster="-net-test-tie"; joiner="-net-test-tie"; }
 mkdir -p "$out"; out="$(cd "$out" && pwd)"; rm -rf "$out"/*.txt "$out"/*.log "$out"/hostfilm "$out"/clientfilm
 here="$(cd "$(dirname "$0")/.." && pwd)"
 exe="$here/unity/Builds/Windows/Boat.exe"
@@ -161,6 +164,13 @@ for who, ls in (('host', host), ('joiner', joiner)):
     after = [l for l in ls if t + 1.8 < l['clock'] < t + 3.8]
     print(f"build: the race, on the {who}'s machine 2 to 3.5 s after: part 2's state " + ",".join(str(l['parts'][2][1]) for l in after) + "; in its own hands " + ",".join(str(l['held']) for l in after))
 EOF
+fi
+if [ "$4" = tie ]; then
+  grep -h "NET TIE\|NET MOOR" "$out"/*.log | cut -c1-120
+  for who in host client; do
+    t="$(grep "tied to post" "$out/$who.txt" | sed 's/.*Log raft tied to post \([0-9]*\) on \([0-9.]*\) m, \([0-9.]*\) m from it.*/\1 \2 \3/')"
+    echo "tie: on the $who's machine the raft was tied in $(echo "$t" | grep -c .) reports; the line and the bow's distance from the post at most: $(echo "$t" | awk 'BEGIN{m=0} {if ($3>m) m=$3; l=$2} END{print l" m, "m" m"}')"
+  done
 fi
 if [ "$4" = save ]; then
   python - "$out" <<'EOF'

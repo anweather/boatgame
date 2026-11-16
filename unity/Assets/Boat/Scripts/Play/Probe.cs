@@ -39,6 +39,8 @@ public class Probe : MonoBehaviour
     // first had hold of it and when it was aboard (s, -1 not yet), and how far off the raft was at the end.
     bool swimmer;
     float heldAt, backAt, swimFor;
+    // Tied at the dock (B03): what happened, in words for the line.
+    string moored;
 
     void Awake() => Instance = this;
 
@@ -62,6 +64,7 @@ public class Probe : MonoBehaviour
         swimmer = false;
         heldAt = backAt = -1f;
         endedBy = null;
+        moored = null;
         bodyWorst = null;
         arrived = -1f;
         nearest = float.MaxValue;
@@ -220,6 +223,7 @@ public class Probe : MonoBehaviour
         }
         line += string.Format(inv, " | aboard {0:0}% | slowest frame {1:0} ms | view in something {2:0.0}% of frames", time > 0f ? aboard / time * 100f : 0f, slowest, frames > 0 ? touching * 100f / frames : 0f);
         if (touched.Count > 0) line += " (" + string.Join(", ", touched.OrderByDescending(t => t.Value).Take(3).Select(t => t.Key)) + ")";
+        if (moored != null) line += " | " + moored;
         if (swimmer)
         {
             var s = Sailor.Mine;
@@ -379,7 +383,7 @@ public class Probe : MonoBehaviour
         Begin((storm ? "12 overboard in the storm" : "11 overboard under sail") + (astern || metres != 3f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", {0:0} m {1}", metres, astern ? "astern" : "off the beam") : ""), Vector3.zero);
         swimmer = true;
         swimFor = storm ? 90f : 60f;
-        Hurry(2f, swimFor);
+        Hurry(4f, swimFor);
         System.Func<Vector3?> at = () => boat.transform.position + up * 0.3f;
         s.TestLook(at);
         s.TestMove(new Vector2(0f, 1f));
@@ -396,6 +400,112 @@ public class Probe : MonoBehaviour
         s.TestRun(false);
         s.TestMove(Vector2.zero);
         s.TestLook(() => null);
+    }
+
+    /// <summary>Stretch 13 of the tour (B03): at the village, row for the dock's head, take the painter, look at the
+    /// nearest post and let go (made fast); the sail up for a minute: how far the bow strays from the post; then
+    /// the painter taken up again (cast off) and rowed out: how far off it is twenty seconds later. At eight
+    /// times speed (the raft sails within 3% at that). Ask Finished for when it is over.</summary>
+    public void Moor()
+    {
+        Underway();
+        StartCoroutine(Mooring());
+    }
+
+    IEnumerator Mooring()
+    {
+        int mine = run;
+        var s = Sailor.Mine;
+        var c = Castaway.Instance;
+        var village = Village.Instance;
+        Boat boat = null;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (b.design.awash && !b.Stowed) boat = b;
+        if (s == null || c == null || boat == null || village == null) yield break;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        c.SkipToVillage();
+        boat.row = boat.steer = 0f;
+        s.TestTake(Grip.Tiller, Vector2.zero);
+        yield return new WaitForSeconds(1f);
+        Begin("13 tied at the dock", Vector3.zero);
+        Hurry(8f, 300f);
+        Bollard Nearest()
+        {
+            Bollard best = null;
+            float d = float.MaxValue;
+            var bow = boat.transform.TransformPoint(boat.PainterCleat);
+            foreach (var post in Bollard.All)
+                if ((post.Top - bow).magnitude < d) { d = (post.Top - bow).magnitude; best = post; }
+            return best;
+        }
+        float Off(Bollard post) => post == null ? -1f : (post.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude;
+        // Row for the dock's head until a post is within the painter's reach. (Not "arrived": that is the
+        // crossing's, and would end the stretch.)
+        arriveWithin = 0f;
+        SteerTo(village.DockHead);
+        boat.row = 1f;
+        float from = time;
+        while (run == mine && Off(Nearest()) > Boat.PainterReach - 1.5f && time - from < 40f) yield return null;
+        SteerTo(null);
+        arriveWithin = 30f;
+        nearest = float.MaxValue;
+        boat.row = 0f;
+        yield return new WaitForSeconds(1f);
+        var postAt = Nearest();
+        if (run != mine) yield break;
+        if (Off(postAt) > Boat.PainterReach)
+        {
+            moored = string.Format(inv, "never came within reach of a post ({0:0.0} m)", Off(postAt));
+            Slow(); ended = true;
+            yield break;
+        }
+        // Made fast: the tiller let go, the painter taken, the post looked at, the hand opened.
+        s.TestTake(null, Vector2.zero);
+        s.TestClose(false);
+        yield return new WaitForSeconds(0.3f);
+        s.TestTake(Grip.Painter, Vector2.zero);
+        yield return new WaitForSeconds(0.5f);
+        s.TestLookAndHold(() => postAt.Top);
+        yield return new WaitForSeconds(0.5f);
+        s.TestTake(null, Vector2.zero);
+        s.TestClose(false);
+        yield return new WaitForSeconds(1f);
+        if (boat.TiedTo == null)
+        {
+            moored = string.Format(inv, "could not make fast ({0:0.0} m from the post)", Off(postAt));
+            Slow(); ended = true;
+            yield break;
+        }
+        float line = boat.TieLength, worst = 0f;
+        boat.Sail.set = 1f;
+        from = time;
+        while (run == mine && time - from < 60f)
+        {
+            worst = Mathf.Max(worst, Off(boat.TiedTo));
+            yield return null;
+        }
+        // Cast off: the painter taken up again (and held), the sail down, and rowed out, as a raft leaves the
+        // village (the wind there pins it to the shore under sail: Q3).
+        s.TestLook(() => Camera.main.transform.position - Vector3.up * 10f);
+        s.TestTake(Grip.Painter, Vector2.zero);
+        yield return new WaitForSeconds(0.5f);
+        bool free = boat.TiedTo == null;
+        boat.Sail.set = 0f;
+        var home = IslandPlan.Home(village.seed);
+        SteerTo(village.DockHead + new Vector3(home.villageWay.x, 0f, home.villageWay.y) * 60f);
+        arriveWithin = 0f;
+        boat.row = 1f;
+        from = time;
+        while (run == mine && time - from < 20f) yield return null;
+        SteerTo(null);
+        arriveWithin = 30f;
+        nearest = float.MaxValue;
+        boat.row = 0f;
+        moored = string.Format(inv, "made fast on {0:0.0} m of line: the bow at most {1:0.0} m from the post in 60 s, sail up; cast off{2} and rowed out: {3:0.0} m off 20 s later",
+            line, worst, free ? "" : " (it would not!)", Off(postAt));
+        s.TestLook(() => Camera.main.transform.position - Vector3.up * 10f);
+        s.TestTake(null, Vector2.zero);
+        Slow(); ended = true;
     }
 
     // What the player was doing, in a word (for where the body came nearest the eyes).

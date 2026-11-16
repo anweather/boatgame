@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What the ring holds inside it (B08): a mark for the kind of thing a hand is about to take.</summary>
-public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus }
+public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter }
 
 // The marks inside the ring (B08): no words, a few soft white strokes each, so a new player can tell the
 // tiller from the halyard from the anchor before taking hold, and, once it is in hand, which way the move
@@ -20,6 +20,7 @@ public static class Marks
         Grip.Spar => Mark.Spar,
         Grip.Horn => Mark.Horn,
         Grip.Anchor => Mark.Anchor,
+        Grip.Painter => Mark.Painter,
         _ => Mark.None,
     };
 
@@ -29,6 +30,7 @@ public static class Marks
     public static Mark For(Sailor s)
     {
         if (s == null) return Mark.None;
+        if (s.TieAt.HasValue) return Mark.Painter;
         if (s.LookingAt != null) return Of(s.LookingAt.grip);
         if (s.CouldHelp != null) return Mark.Hand;
         if (s.LooseAt.HasValue) return s.Carrying != 0 ? Mark.Plus : Mark.None;
@@ -148,6 +150,14 @@ public static class Marks
                 Line(0.02f, -0.22f, 0.02f, -0.22f, 0.4f);
                 for (int i = 0; i < 4; i++) { float x = -0.2f + i * 0.14f; Line(x, -0.05f, x, 0.44f - Mathf.Abs(i - 1.5f) * 0.1f, 0.1f); }
                 Line(-0.2f, -0.24f, -0.46f, 0.0f, 0.1f);
+                break;
+            case Mark.Painter: // a loop of line, its end hanging
+                for (int i = 0; i < 10; i++)
+                {
+                    float a0 = (0.15f + i * 0.17f) * Mathf.PI, a1 = (0.15f + (i + 1) * 0.17f) * Mathf.PI;
+                    Line(Mathf.Cos(a0) * 0.28f, 0.12f + Mathf.Sin(a0) * 0.28f, Mathf.Cos(a1) * 0.28f, 0.12f + Mathf.Sin(a1) * 0.28f, 0.12f);
+                }
+                Line(0.24f, -0.02f, 0.3f, -0.48f, 0.12f);
                 break;
             case Mark.Plus: // into the frame
                 Line(-0.42f, 0f, 0.42f, 0f, 0.17f);

@@ -3,7 +3,7 @@ using UnityEngine;
 // Something on a boat a hand can take hold of (D7): the tiller, an oar, the sheet, the halyard, the
 // bucket, a spare spar. What a sailor holds decides what their controls do; there is no job menu. Each handle is held
 // by one hand at a time.
-public enum Grip { Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor }
+public enum Grip { Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Painter }
 
 public class Handle : MonoBehaviour
 {
@@ -30,6 +30,7 @@ public class Handle : MonoBehaviour
         Grip.Spar => "spare spar",
         Grip.Horn => "speaking horn",
         Grip.Anchor => "anchor line",
+        Grip.Painter => "painter",
         _ => "tiller",
     };
 
@@ -44,6 +45,7 @@ public class Handle : MonoBehaviour
         Grip.Spar => "let go on a boat alongside to lash it on, or on a broken mast's step",
         Grip.Horn => "in hand, your voice carries several times as far",
         Grip.Anchor => "W let the anchor go and its line out / S haul it in",
+        Grip.Painter => "let go looking at a post on the dock to make the boat fast; take it again to cast off",
         _ => "",
     };
 }

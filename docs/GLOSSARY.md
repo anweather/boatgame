@@ -23,6 +23,10 @@ new idea.
 **Bilge**
 : The bottom of a hull, and the water in it. **Bailing** scoops it out.
 
+**Bollard**
+: A post on the dock a boat's painter is made fast to: the two at the dock head's
+  outer corners and two along the walk (B03).
+
 **Castaway**
 : How a game begins (D16): the crew wrecked on the **wreck island**, a low
   cay 650 m north-east of the village's dock (about six minutes under sail), with a raft to build from what washed up
@@ -188,6 +192,10 @@ new idea.
 : A **float** (a small log hull) lashed out to one side of a canoe on two
   beams (**booms**). Pressed under it holds the canoe up, lifted its weight
   holds it down: the canoe can't roll over (D9).
+
+**Painter**
+: A boat's mooring line, coiled at the bow: carried to a bollard and let go
+  looking at it, the boat is made fast there; taken up again, it is cast off (B03).
 
 **Pirate** (a bird)
 : A bird that lives by robbing other birds of their catch: the frigatebird.

@@ -23,8 +23,9 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    /// <summary>What this build writes: 2 added the anchor and the crew's places. A save from a newer one is refused.</summary>
-    public const int SaveVersion = 2;
+    /// <summary>What this build writes: 2 added the anchor and the crew's places; 3 the post the raft is tied to. A save
+    /// from a newer one is refused.</summary>
+    public const int SaveVersion = 3;
 
     [System.Serializable]
     public class Save
@@ -46,6 +47,9 @@ public class PauseMenu : MonoBehaviour
         public Vector3 anchorStone;
         public bool anchorOnBed;
         public List<CrewPlace> crew = new();
+        // (3) The post on the dock the raft's painter is on (-1: none), and the line's length.
+        public int tiedTo = -1;
+        public float tieLength;
     }
 
     /// <summary>Where one of a session's crew was (by their sign-in id, else "client N"): aboard the raft at a
@@ -601,6 +605,11 @@ public class PauseMenu : MonoBehaviour
                 save.raftTurn = raft.transform.rotation;
                 if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
             }
+            if (raft != null)
+            {
+                save.tiedTo = raft.TiedTo != null ? raft.TiedTo.Index : -1;
+                save.tieLength = raft.TieLength;
+            }
             if (raft != null && raft.Anchor != null)
             {
                 save.anchorOut = raft.Anchor.Out;
@@ -697,6 +706,7 @@ public class PauseMenu : MonoBehaviour
             }
             if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
             if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
+            raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         yield return null;
         // You.

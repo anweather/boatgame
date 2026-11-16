@@ -31,6 +31,7 @@ using UnityEngine;
 //   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
 //   -net-test-build        (both, begun wrecked) build the raft together by script and log what each sees (NetBuildTest)
 //   -net-test-save         (the host, begun wrecked) once a crew member has joined: save, jump to the open sea, load (B16)
+//   -net-test-tie          (both) the host lays the raft bow-on at the dock's head; the joiner takes the painter and makes it fast (B03)
 //   -net-test-still        this machine's player stands still, whatever input there is (a pad left plugged in drifts)
 //   -net-test-edge         once joined and aboard, this machine's player stands at the starboard edge, hands open (B27: the host's boat should heel to it)
 public class NetSession : MonoBehaviour
@@ -51,7 +52,8 @@ public class NetSession : MonoBehaviour
     string reportFile;
     bool testTiller;
     string filmTo, injectWav;
-    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill;
+    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie;
+    int tieStep;
     int saveStep;
     int warpStep;
     float testAt;
@@ -80,6 +82,7 @@ public class NetSession : MonoBehaviour
         testEdge = Array.IndexOf(args, "-net-test-edge") >= 0;
         testSave = Array.IndexOf(args, "-net-test-save") >= 0;
         testStill = Array.IndexOf(args, "-net-test-still") >= 0;
+        testTie = Array.IndexOf(args, "-net-test-tie") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
@@ -244,6 +247,48 @@ public class NetSession : MonoBehaviour
             if (testAt == 0f) { testAt = Time.time; Sailor.Mine.TestLeap(false); }
             else if (Time.time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
         }
+        // (A test of tying up together: the host lays the raft by the dock; the joiner, aboard it, makes it fast.)
+        if (testTie && Village.Instance != null && Sailor.Mine != null && Time.timeSinceLevelLoad > 10f)
+        {
+            Boat raft = null;
+            foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) raft = b;
+            var home = IslandPlan.Home(Village.Instance.seed);
+            var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
+            var side = new Vector3(way.z, 0f, -way.x);
+            Bollard post = null;
+            foreach (var p in Bollard.All) if (p.above > 1f && (post == null || Vector3.Dot(p.Top - Village.Instance.DockHead, side) > 0f)) post = p;
+            // (Laid there again every two seconds until the joiner's line is on: untied, it drifts off.)
+            if (raft != null && post != null && Net.IsServer && raft.TiedTo == null && Time.time >= testAt && Net.ConnectedClientsIds.Count > 1)
+            {
+                testAt = Time.time + 2f;
+                var at = post.Top + way * 2.2f - side * 0.6f;
+                at.y = 0.2f;
+                var turn = Quaternion.LookRotation(-way, Vector3.up);
+                raft.Body.position = at; raft.Body.rotation = turn; raft.transform.SetPositionAndRotation(at, turn);
+                raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
+                if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
+                raft.Sail.set = 0f;
+                if (tieStep++ == 0) Debug.Log("NET TIE the host lays the raft at the dock's head (again every 2 s until it is tied)");
+            }
+            else if (raft != null && post != null && !Net.IsServer && Net.IsConnectedClient && Time.timeSinceLevelLoad > 18f)
+            {
+                var s = Sailor.Mine;
+                if (tieStep == 0) { tieStep = 1; testAt = Time.time; s.TestTake(null, Vector2.zero); s.TestClose(false); }
+                else if (tieStep == 1 && Time.time - testAt > 1f) { tieStep = 2; s.TestTake(Grip.Painter, Vector2.zero); }
+                else if (tieStep == 2 && Time.time - testAt > 2f) { tieStep = 3; s.TestLookAndHold(() => post.Top); }
+                else if (tieStep == 3 && Time.time - testAt > 3f)
+                {
+                    tieStep = 4;
+                    var bow = raft.transform.TransformPoint(raft.PainterCleat);
+                    var eye = Camera.main != null ? Camera.main.transform : null;
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET TIE the joiner lets go of the painter looking at post {0}{1}: holding {2}/{3}, aboard {4}, the bow {5:0.0} m from the post, the look {6:0} degrees off it",
+                        post.Index, s.TieAt.HasValue ? "" : " (no post in reach!)", s.Holding[0] != null ? s.Holding[0].grip.ToString() : "-", s.Holding[1] != null ? s.Holding[1].grip.ToString() : "-",
+                        s.boat != null ? s.boat.design.name : "no", (post.Top - bow).magnitude, eye != null ? Vector3.Angle(eye.forward, post.Top - eye.position) : -1f));
+                    s.TestTake(null, Vector2.zero);
+                    s.TestClose(false);
+                }
+            }
+        }
         // (A test: this machine's player still, whatever the input.)
         if (testStill && Sailor.Mine != null)
         {
@@ -355,6 +400,10 @@ public class NetSession : MonoBehaviour
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0}", b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
                 Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg));
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (b.TiedTo != null)
+                sb.Append(string.Format(inv, " | {0} tied to post {1} on {2:0.0} m, {3:0.0} m from it", b.design.name, b.TiedTo.Index, b.TieLength,
+                    (b.TiedTo.Top - b.transform.TransformPoint(b.PainterCleat)).magnitude));
         foreach (var s in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | player {0}{1} at ({2:0.00},{3:0.00},{4:0.00}) on {5}", s.OwnerClientId, s.IsOwner ? " (me)" : "", s.Eyes.x, s.Eyes.y, s.Eyes.z, s.BoatName));
         var v = NetVoice.Instance;

@@ -550,6 +550,7 @@ public class Castaway : MonoBehaviour
     void Put(Vector3 at, Quaternion turned)
     {
         raft.Anchor.Stow();
+        raft.ShowTie(null, 0f);
         raft.Body.position = at;
         raft.Body.rotation = turned;
         raft.transform.SetPositionAndRotation(at, turned);

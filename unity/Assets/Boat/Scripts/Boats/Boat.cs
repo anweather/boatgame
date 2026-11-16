@@ -122,7 +122,66 @@ public class Boat : MonoBehaviour
     Quaternion dryInertiaRotation;
     readonly Dictionary<Boat, Vector3> lastPointVelocity = new();
     readonly Transform[] oarVisual = new Transform[2];
-    LineRenderer sheetLine, otherSheet, anchorLine;
+    LineRenderer sheetLine, otherSheet, anchorLine, painterLine;
+    Handle painter;
+    Vector3 painterCleat, painterRest;
+
+    /// <summary>The post on the dock this boat's painter is made fast to (none: free), and the line's length (m). B03.</summary>
+    public Bollard TiedTo { get; private set; }
+    public float TieLength { get; private set; }
+    /// <summary>Where the painter is made fast aboard (local), and how far from a post it reaches.</summary>
+    public Vector3 PainterCleat => painterCleat;
+    public const float PainterReach = 6f;
+
+    /// <summary>Makes the boat fast to a post on a line of this length, or (none) casts it off. On a crew member's
+    /// machine it asks the host (Net/NetBoat).</summary>
+    public void MakeFast(Bollard post, float length)
+    {
+        if (remote)
+        {
+            if (TryGetComponent(out NetBoat net)) net.AskMoor(post != null ? post.Index : -1, length);
+            return;
+        }
+        ShowTie(post, length);
+    }
+
+    /// <summary>The tie as it is (the host's, or as the host has it on a copy).</summary>
+    public void ShowTie(Bollard post, float length)
+    {
+        TiedTo = post;
+        TieLength = post != null ? Mathf.Clamp(length, 1f, PainterReach) : 0f;
+    }
+
+    // Tied: the painter pulls the bow toward its post when it is taut, as a short anchor line that never drags.
+    void Moor()
+    {
+        if (TiedTo == null) return;
+        var at = transform.TransformPoint(painterCleat);
+        var to = TiedTo.Top - at;
+        float far = to.magnitude;
+        if (far <= TieLength || far < 1e-3f) return;
+        var along = to / far;
+        float k = Body.mass * 6f, c = Body.mass * 3.5f;
+        float pull = Mathf.Max(0f, k * (far - TieLength) - c * Vector3.Dot(Body.GetPointVelocity(at), along));
+        Body.AddForceAtPosition(along * pull, at);
+    }
+
+    // The painter's line from the bow to its post; its coil at the bow (or in a hand).
+    void ShowPainter()
+    {
+        if (painterLine == null) return;
+        bool tied = TiedTo != null;
+        painterLine.enabled = tied;
+        if (!tied) return;
+        var from = transform.TransformPoint(painterCleat);
+        var to = TiedTo.Top;
+        float slack = Mathf.Max(0f, TieLength - (to - from).magnitude);
+        for (int i = 0; i < 6; i++)
+        {
+            float f = i / 5f;
+            painterLine.SetPosition(i, Vector3.Lerp(from, to, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.4f, 1.5f)));
+        }
+    }
     Transform anchorStone;
     Vector3 anchorRest;
     Handle sheetHandle;
@@ -252,6 +311,7 @@ public class Boat : MonoBehaviour
         Rudder.Apply(Body, transform, Hull.WaterVelocity);
         if (islands == null) islands = FindFirstObjectByType<Islands>();
         Anchor.Step(Body, transform, Mathf.Clamp(anchoring, -1f, 1f), xz => islands != null ? islands.HeightAt(xz) : -1000f, dt);
+        Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
         Motor.Apply(Body, transform, sea, Rudder.angle);
         // With nobody aboard the sail spills its wind, as a sheet let fly does: it stays up and luffs, and the
@@ -599,6 +659,7 @@ public class Boat : MonoBehaviour
         ShowBilge();
         ShowHandles();
         ShowAnchor();
+        ShowPainter();
         if (sailVisual == null) return;
         // The boom swings on its sheet; a luffing sail shakes it a little (a steady shake, not a random one).
         float flutter = Sail.Luffing ? Mathf.Sin(Time.time * 23f) * 2f + Mathf.Sin(Time.time * 37f) * 1f : 0f;
@@ -945,6 +1006,23 @@ public class Boat : MonoBehaviour
         anchorLine.useWorldSpace = true;
         anchorLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         anchorLine.enabled = false;
+
+        // The painter: a coil of line beside the anchor's post, its end made fast aboard; carried to a post on
+        // the dock and let go looking at it, the boat is made fast there (B03).
+        painterCleat = Anchor.cleat + new Vector3(-Mathf.Min(0.4f, beamHalf * 0.5f), -0.15f, -0.05f);
+        painterRest = painterCleat + new Vector3(0f, -0.05f, -0.12f);
+        painter = AddHandle(look, Grip.Painter, 0, painterRest);
+        painter.carried = true;
+        Round(painter.transform, "Painter coil", trimMaterial, Vector3.zero, 0.26f, 0.06f, Quaternion.identity);
+        var painterRope = new GameObject("Painter");
+        painterRope.transform.SetParent(look, false);
+        painterLine = painterRope.AddComponent<LineRenderer>();
+        painterLine.sharedMaterial = trimMaterial;
+        painterLine.widthMultiplier = 0.03f;
+        painterLine.positionCount = 6;
+        painterLine.useWorldSpace = true;
+        painterLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        painterLine.enabled = false;
 
         // A speaking horn: with it in hand a voice carries several times as far (Net/NetVoice).
         var horn = AddHandle(look, Grip.Horn, 0, new Vector3(-beamHalf * 0.35f, floor + 0.1f, 0.5f));

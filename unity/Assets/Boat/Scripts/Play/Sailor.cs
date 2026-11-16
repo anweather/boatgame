@@ -257,6 +257,28 @@ public class Sailor : MonoBehaviour, ICrew
     public bool HandHeld => held[0] || held[1];
     /// <summary>A loose thing on the ground a hand could take now, or the place the thing carried goes (Land/Castaway).</summary>
     public Vector3? LooseAt { get; set; }
+    /// <summary>With the painter in hand: the head of the post it would be made fast to if let go now (B03).</summary>
+    public Vector3? TieAt { get; private set; }
+    Bollard tieTo;
+
+    // The post looked at, within the painter's reach of the bow: the nearest to the look's line.
+    void FindPost()
+    {
+        TieAt = null;
+        tieTo = null;
+        if (boat == null || !System.Array.Exists(Holding, h => h != null && h.grip == Grip.Painter)) return;
+        var eye = view.transform;
+        var bow = boat.transform.TransformPoint(boat.PainterCleat);
+        float best = 20f;
+        foreach (var post in Bollard.All)
+        {
+            if ((post.Top - bow).magnitude > Boat.PainterReach) continue;
+            float off = Vector3.Angle(eye.forward, post.Top - eye.position);
+            if (off < best) { best = off; tieTo = post; }
+        }
+        if (tieTo != null) TieAt = tieTo.Top;
+    }
+
     /// <summary>The move keys or the stick now (for the hands' marks: B08).</summary>
     public Vector2 Moving { get; private set; }
     /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast).</summary>
@@ -399,6 +421,7 @@ public class Sailor : MonoBehaviour, ICrew
         }
 
         FindLookingAt();
+        FindPost();
         for (int i = 0; i < 2; i++)
         {
             if (hand[i] && Holding[i] == null && LookingAt != null && LookingAt.HeldBy == null) Grab(i, LookingAt);
@@ -905,6 +928,8 @@ public class Sailor : MonoBehaviour, ICrew
     {
         Holding[i] = h;
         h.HeldBy = this;
+        // (The painter taken up from its coil: a boat made fast is cast off.)
+        if (h.grip == Grip.Painter && boat != null && boat.TiedTo != null) boat.MakeFast(null, 0f);
     }
 
     void LetGo(int i)
@@ -914,6 +939,16 @@ public class Sailor : MonoBehaviour, ICrew
         Holding[i] = null;
         h.HeldBy = null;
         if (h.grip == Grip.Spar && boat != null && PutSpar(h)) return;
+        // The painter let go looking at a post within its reach: the boat is made fast there, on a line as long
+        // as from the bow to the post now; anywhere else it goes back to its coil at the bow.
+        if (h.grip == Grip.Painter && boat != null)
+        {
+            if (tieTo != null) boat.MakeFast(tieTo, (tieTo.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude);
+            h.transform.localPosition = h.Rest;
+            TieAt = null;
+            tieTo = null;
+            return;
+        }
         // A bucket or a spar is put down where you are.
         if (h.carried && boat != null)
         {

@@ -186,7 +186,7 @@ public class HelmHud : MonoBehaviour
         }
         // Where: on the thing, as the view sees it; the middle of the view for a boat's side.
         var middle = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-        Vector3? thing = s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt;
+        Vector3? thing = s.TieAt ?? (s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt);
         bool can = thing.HasValue || s.CouldBoard != null;
         if (can) ringMark = Marks.For(s);
         var at = middle;

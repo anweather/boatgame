@@ -60,6 +60,12 @@ hleg
 r "$RAFT c.SkipToSea(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var w = Sea.Instance.weather.windToward; Probe.Instance.Begin(\"5 the open sea before the wind\", new UnityEngine.Vector3(w.x, 0f, w.y)); Probe.Instance.Hurry(4f, 45f); return 1;" >/dev/null
 hleg
 
+# 13. Tied at the dock (B03): at the village, row for the dock's head, take the painter, look at the nearest post
+# and let go; the sail up for a minute (how far the bow strays from the post); cast off and row out (how far
+# off twenty seconds later). Probe.Moor, at eight times speed.
+r "Probe.Instance.Moor(); return 1;" >/dev/null
+hleg
+
 # 11. Over the side of the raft in fair weather, under sail (B04): put in the water 8 m astern of it (3 m off
 # the beam, as first written, is already within reach), swim at it
 # hard, take hold when the ring is on it, haul up (Probe.Overboard, at twice speed, a minute at most).
@@ -67,9 +73,9 @@ r "Probe.Instance.Overboard(false, true, 8f); return 1;" >/dev/null
 hleg
 
 # 6. The storm, a hand on the anchor's post; and 7. the storm with empty hands.
-r "$RAFT c.SkipToStorm(); s.TestTake(Grip.Anchor, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"6 the storm, holding on\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(2f, 40f); return 1;" >/dev/null
+r "$RAFT c.SkipToStorm(); s.TestTake(Grip.Anchor, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"6 the storm, holding on\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(4f, 40f); return 1;" >/dev/null
 hleg
-r "$RAFT c.SkipToStorm(); Probe.Instance.Begin(\"7 the storm, hands empty\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(2f, 30f); return 1;" >/dev/null
+r "$RAFT c.SkipToStorm(); Probe.Instance.Begin(\"7 the storm, hands empty\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(4f, 30f); return 1;" >/dev/null
 hleg
 
 # 12. Over the side in the storm, the sail down (B04): the same, a minute and a half at most.
@@ -77,7 +83,7 @@ r "Probe.Instance.Overboard(true, true, 8f); return 1;" >/dev/null
 hleg
 
 # 8. In the water by the raft, in fair weather: swim round it and under it.
-r "$RAFT c.SkipToSea(); s.Strand(raft.transform.position + raft.transform.right * 3f - UnityEngine.Vector3.up * 1.5f, 0f); s.TestLook(() => raft.transform.position - UnityEngine.Vector3.up * 0.6f); typeof(Sailor).GetField(\"testMove\", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField(\"testHold\", B).SetValue(s, 2); Probe.Instance.Begin(\"8 swimming at and under the raft\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(2f, 20f); return 1;" >/dev/null
+r "$RAFT c.SkipToSea(); s.Strand(raft.transform.position + raft.transform.right * 3f - UnityEngine.Vector3.up * 1.5f, 0f); s.TestLook(() => raft.transform.position - UnityEngine.Vector3.up * 0.6f); typeof(Sailor).GetField(\"testMove\", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField(\"testHold\", B).SetValue(s, 2); Probe.Instance.Begin(\"8 swimming at and under the raft\", UnityEngine.Vector3.zero); Probe.Instance.Hurry(4f, 20f); return 1;" >/dev/null
 hleg
 
 # 9. The first crossing, in a fresh world (Play mode begun again: after the storm the sea stays high
