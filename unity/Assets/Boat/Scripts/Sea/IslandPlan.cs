@@ -75,8 +75,8 @@ public sealed class IslandPlan
             {
                 kind = IslandKind.High, seed = worldSeed, centre = new Vector2(0f, 300f),
                 radius = 118f, rough = 0.3f, hills = 3, peak = 27f, ridge = Unit(worldSeed, 0, 0, 40) * Mathf.PI,
-                // (The gap is on the east: the way the wreck island lies, and the village's dock faces.)
-                reefAt = 190f, gapBearing = 90f,
+                // (The gap is on the north-east: the way the wreck island lies, and the village's dock faces.)
+                reefAt = 190f, gapBearing = 131f,
             };
             p.Finish();
             p.Settle();
@@ -90,8 +90,10 @@ public sealed class IslandPlan
     static IslandPlan wreck;
     static int wreckFor = int.MinValue;
 
-    /// <summary>The island every game begins on (Land/Castaway): a low bank of sand east of the village, upwind of
-    /// it in the weather the world starts with, with no reef to cross. On it: where you come to on the beach that
+    /// <summary>The island every game begins on (Land/Castaway): a low bank of sand north-east of the village, with no
+    /// reef to cross. From there the village lies south-west, which is within some 45 degrees of dead downwind for
+    /// the first half hour of the world's weather (the wind blows toward the south-south-west, then backs toward
+    /// the west): a raft that can only run before the wind gets off the beach and there. On it: where you come to on the beach that
     /// faces the village (`village`), the way to the village (`villageWay`), and where the raft is built in the
     /// shallows (`dockFrom`). No ground is levelled.</summary>
     public static IslandPlan Wreck(int worldSeed)
@@ -102,7 +104,7 @@ public sealed class IslandPlan
             var to = Home(worldSeed).village;
             var p = new IslandPlan
             {
-                kind = IslandKind.Cay, seed = worldSeed * 31 + 17, centre = to + new Vector2(0.995f, -0.1f).normalized * (WreckAway + 46f),
+                kind = IslandKind.Cay, seed = worldSeed * 31 + 17, centre = to + new Vector2(0.75f, 0.66f).normalized * (WreckAway + 46f),
                 radius = 46f, rough = 0.2f, hills = 0, reefAt = 0f, lagoon = 2.4f, palms = 0.5f, rocks = 3,
             };
             p.Finish();
@@ -110,7 +112,8 @@ public sealed class IslandPlan
             // place), and back from there to ground a metre up (yours).
             var way = (to - p.centre).normalized;
             float s = p.radius * 1.9f;
-            while (s > 4f && p.Height(p.centre + way * s) < -0.55f) s -= 0.5f;
+            // (A metre of water: a raft built in less sat on the sand and would not leave it.)
+            while (s > 4f && p.Height(p.centre + way * s) < -1f) s -= 0.5f;
             p.dockFrom = p.centre + way * s;
             while (s > 4f && p.Height(p.centre + way * s) < 1f) s -= 0.5f;
             p.village = p.centre + way * s;

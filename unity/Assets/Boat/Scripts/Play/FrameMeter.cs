@@ -14,7 +14,7 @@ using UnityEngine;
 // times to the file and quits: the same views every run (D2), so a change can be measured.
 public class FrameMeter : MonoBehaviour
 {
-    public bool show = true;
+    public bool show = false; // (F3 opens it)
 
     public struct View
     {

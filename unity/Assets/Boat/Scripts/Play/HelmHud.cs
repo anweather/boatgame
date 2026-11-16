@@ -10,7 +10,8 @@ using UnityEngine;
 public class HelmHud : MonoBehaviour
 {
     public Helm helm;
-    public bool show = true, showKeys = true;
+    [Tooltip("The debug panel: shut until F2 opens it (the game itself shows nothing but the ring).")]
+    public bool show = false, showKeys = true;
 
     GUIStyle style;
 
@@ -21,6 +22,45 @@ public class HelmHud : MonoBehaviour
         if (kb == null) return;
         if (kb.hKey.wasPressedThisFrame) showKeys = !showKeys;
         if (kb.f2Key.wasPressedThisFrame) show = !show;
+        if (kb.f10Key.wasPressedThisFrame) Note();
+    }
+
+    /// <summary>Where a playtest's notes are kept: a picture each, and a line each in notes.txt.</summary>
+    public static string NotesFolder => System.IO.Path.Combine(Application.persistentDataPath, "notes");
+    float noted = -10f;
+
+    // A playtest note (F10): something looks or plays wrong, here, now. A picture of the view is saved
+    // with a line saying where and when it was and what was going on, so it can be found again and
+    // looked into without anyone having to describe it.
+    void Note()
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(NotesFolder);
+            string name = System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(NotesFolder, name + ".png"));
+            var s = Sailor.Mine;
+            var sea = Sea.Instance;
+            var cam = Camera.main;
+            var cast = Castaway.Instance;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            string doing = s == null ? "no player" : s.Aboard ? "aboard the " + s.boat.design.name + (s.Sliding ? ", sliding" : "")
+                : s.HangingOn != null ? "hanging on to the " + s.HangingOn.design.name : s.Diving ? "diving" : s.Swimming ? (s.Under > 0.05f ? "under water " + s.Under.ToString("0.0", inv) + " m" : "swimming") : s.InAir ? "in the air" : "on the ground";
+            string holding = s == null ? "" : string.Join(" / ", System.Array.ConvertAll(s.Holding, h => h != null ? h.Label : "empty")) + (s.Carrying == 1 ? ", carrying a log" : s.Carrying == 2 ? ", carrying the mast" : "");
+            string line = string.Format(inv, "{0} | build {1} | clock {2:0} s, hour {3:0.0}, time x{4:0} | at ({5:0.0}, {6:0.0}, {7:0.0}) looking yaw {8:0} pitch {9:0} | {10} | hands: {11} | wind {12:0.0} m/s strength {13:0.0}, waves {14:0.0} m | {15} | {16:0} fps",
+                name, Application.version, SeaClock.World, Sky.Instance != null ? Sky.Instance.hour : 0f, SeaClock.Speed,
+                cam != null ? cam.transform.position.x : 0f, cam != null ? cam.transform.position.y : 0f, cam != null ? cam.transform.position.z : 0f,
+                cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? Mathf.DeltaAngle(0f, cam.transform.eulerAngles.x) : 0f,
+                doing, holding, sea != null ? sea.weather.WindSpeed : 0f, sea != null ? sea.weather.windStrength : 0f, sea != null ? sea.Waves.SignificantHeight : 0f,
+                cast == null || !cast.Begun ? "begun aboard" : cast.Storming ? "the storm" : cast.Done ? "raft built, " + cast.Jumps + " jumps" : "building the raft: " + cast.LogsPlaced + " logs laid",
+                1f / Mathf.Max(Time.smoothDeltaTime, 1e-4f));
+            System.IO.File.AppendAllText(System.IO.Path.Combine(NotesFolder, "notes.txt"), line + "\n");
+            noted = Time.unscaledTime;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("No note: " + e.Message);
+        }
     }
 
     void OnGUI()
@@ -37,6 +77,14 @@ public class HelmHud : MonoBehaviour
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
             return;
+        }
+        // (A note was taken: a small mark in the corner for a moment, after the picture has been made.)
+        float since = Time.unscaledTime - noted;
+        if (since > 0.25f && since < 1.2f)
+        {
+            GUI.color = new Color(1f, 0.94f, 0.78f, 0.8f * (1.2f - since));
+            GUI.DrawTexture(new Rect(Screen.width - 26, 14, 12, 12), Texture2D.whiteTexture);
+            GUI.color = Color.white;
         }
         if (helm.aboard && helm.sailor != null) Dot(helm.sailor);
         if (!show) return;
@@ -85,7 +133,7 @@ public class HelmHud : MonoBehaviour
                 + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
                   "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>H</b> hides the keys" +
-                  "\n<b>F6</b> jump to the raft built   <b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>M</b> mute your voice   <b>Esc</b> frees the mouse</color>";
+                  "\n<b>F6</b> jump to the raft built   <b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n<b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>F9</b> to the open sea   <b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> frees the mouse</color>";
         var net = NetSession.Instance;
         if (net != null) text += "\n<b>Together:</b> " + net.Status;
         if (net != null && NetVoice.Instance != null) text += "   <b>Voice:</b> " + NetVoice.Instance.Status;
@@ -102,9 +150,10 @@ public class HelmHud : MonoBehaviour
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(new Rect(r.x + 6, r.y + 3, 76, 20), "<b>Jump to:</b>", style);
-            if (!cast.Done && GUI.Button(new Rect(r.x + 84, r.y + 3, 118, 20), "raft built (F6)")) cast.SkipToRaft();
-            if (GUI.Button(new Rect(r.x + 206, r.y + 3, 118, 20), "the village (F7)")) cast.SkipToVillage();
-            if (GUI.Button(new Rect(r.x + 328, r.y + 3, 134, 20), "a storm at sea (F8)")) cast.SkipToStorm();
+            if (!cast.Done && GUI.Button(new Rect(r.x + 80, r.y + 3, 92, 20), "raft built F6")) cast.SkipToRaft();
+            if (GUI.Button(new Rect(r.x + 175, r.y + 3, 84, 20), "village F7")) cast.SkipToVillage();
+            if (GUI.Button(new Rect(r.x + 262, r.y + 3, 84, 20), "storm F8")) cast.SkipToStorm();
+            if (GUI.Button(new Rect(r.x + 349, r.y + 3, 112, 20), "open sea F9")) cast.SkipToSea();
         }
     }
 

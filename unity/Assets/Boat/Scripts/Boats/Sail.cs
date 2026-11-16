@@ -62,7 +62,10 @@ public class Sail
         {
             Force = Vector3.zero;
             AngleOfAttack = 0f;
-            Boom = Mathf.MoveTowards(Boom, 0f, 1f);
+            // (A boom swings in to the middle. A square sail's yard stays across the boat where it was: lowered,
+            // it does not turn fore and aft, where its cloth would have no side of the mast to lie on.)
+            if (minBoom < 30f) Boom = Mathf.MoveTowards(Boom, 0f, 1f);
+            else if (Mathf.Abs(Boom) < minBoom) Boom = Mathf.MoveTowards(Boom, (Boom < 0f ? -1f : 1f) * minBoom, 1f);
             return;
         }
 

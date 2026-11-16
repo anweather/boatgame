@@ -114,6 +114,7 @@ public class Boat : MonoBehaviour
     Mesh sailMesh;
     Vector3[] sailPoints;
     Transform yardVisual;
+    float yardAhead = 1f;
     float sailFill, sailShiver; // how full the wind has it (signed: + to starboard), and how much it is shivering
     Transform sailVisual, boomVisual, pennant, bilgeVisual, tillerVisual, rig;
     float mastLoad;
@@ -656,7 +657,12 @@ public class Boat : MonoBehaviour
         // A square sail's yard hangs on the mast's forward side, and the cloth with it: the mast is
         // behind the sail seen from ahead. Blown back against the mast (the wind from ahead: aback),
         // the cloth can't pass through it: it lies on the mast down its middle and bellies either side.
-        float ahead = Vector3.Dot(boomVisual.right, transform.forward) >= 0f ? 1f : -1f; // which way along the sail's own x is toward the bow
+        // (Which way along the sail's own x is toward the bow. Kept until the yard has properly swung
+        // round: with the yard near fore and aft it is neither, and the cloth and the yard once jumped
+        // from one side of the mast to the other and back every frame.)
+        float toBow = Vector3.Dot(boomVisual.right, transform.forward);
+        if (Mathf.Abs(toBow) > 0.2f) yardAhead = toBow > 0f ? 1f : -1f;
+        float ahead = yardAhead;
         float clear = square ? ahead * (MastWidth * 0.5f + 0.05f) : 0f;
         bool aback = square && side * ahead < 0f;
         // A square sail hangs from its yard with a loose foot; a fore-and-aft one is laced to its boom.

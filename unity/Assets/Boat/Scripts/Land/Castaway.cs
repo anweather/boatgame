@@ -11,13 +11,16 @@ using UnityEngine;
 // it is laid with them), then the mast: that is a raft. Over the water, the way the beach faces, smoke
 // stands on the horizon: the village (Land/Village). Sail to it.
 //
-// The parts are counted, not tracked one by one: a log taken is a log off the pile, one let go
-// anywhere but at the raft is back on it. So in a session only the count is shared (Net/NetWorld),
-// and what each crew member has in hand (Net/NetSailor).
+// Each part is a thing of its own (as a board is in crew-build's lumber yard): the one you look at is
+// the one your hand takes, it is carried in front of you while the hand stays closed, and let go it
+// falls where you are, to lie or roll or float there; let go at the frame, it is laid. In a session
+// the host keeps where each lies and who holds it (Net/NetWorld); a held part is shown by every
+// machine in front of its holder.
 //
 // For playing it again and again there are three ways past the beginning (the debug panel's buttons,
-// or F6, F7 and F8): the raft already built, with you aboard it at the beach; the village already
-// found, aboard the raft off its dock; and a storm at sea, aboard the raft far from any land with a
+// or F6 to F9): the raft already built, with you aboard it at the beach; the village already
+// found, aboard the raft off its dock; the open sea in the weather as it is, with nothing in sight;
+// and a storm at sea, aboard the raft far from any land with a
 // hurricane's sea running and the storm overhead. In a session they are the host's, and its crew
 // goes with it.
 //
@@ -48,15 +51,108 @@ public class Castaway : MonoBehaviour
     IslandPlan plan;
     Quaternion siteTurn;
     Boat raft;
-    int carrying; // 0 nothing, 1 a log, 2 the mast
-    Transform[] pile, laid;
-    Transform pileMast, heldLog, heldMast, parts, frame;
+    Transform[] laid;
+    Transform parts, frame;
+
+    // A part of the raft lying loose: a log (kind 1) or the mast (2). Its state: 0 lying free, 1 laid in
+    // the raft, 2 and up held (by the session's client 0, 1, ...; alone, by 0).
+    sealed class Part
+    {
+        public Transform t;
+        public Rigidbody body;
+        public int kind, state;
+        public float taken;
+        public bool moved; // (it lies as the sea left it until a hand has had it: it doesn't roll off down the beach by itself)
+    }
+    Part[] items = new Part[0];
+    int held = -1;
+    static readonly RaycastHit[] hits = new RaycastHit[16];
+
+    // Whether this machine keeps the parts (alone, or the host), and who it is in the session.
+    static bool Keeper => NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || NetWorld.Instance.IsServer;
+    static int Me => NetWorld.Instance != null && NetWorld.Instance.IsSpawned ? (int)NetWorld.Instance.NetworkManager.LocalClientId : 0;
+
+    /// <summary>How many loose parts there are; and each one's place, with its state as the fourth number, and how it lies.</summary>
+    public int PartCount => items.Length;
+    public Vector4 PartPlace(int i) { var p = items[i].t.position; return new Vector4(p.x, p.y, p.z, items[i].state); }
+    public Quaternion PartTurn(int i) => items[i].t.rotation;
+
+    /// <summary>A part as the host has it (a crew member's machine shows it so, but for the one in its own hands).</summary>
+    public void ShowPart(int i, Vector4 place, Quaternion turn)
+    {
+        if (i < 0 || i >= items.Length) return;
+        var part = items[i];
+        int state = Mathf.RoundToInt(place.w);
+        if (i == held)
+        {
+            // (Mine by my own taking, until the host has had time to say otherwise.)
+            if (state == 2 + Me || Time.time - part.taken < 1.5f) return;
+            held = -1;
+        }
+        part.state = state;
+        if (state != 0) return;
+        var to = (Vector3)place;
+        bool far = (to - part.t.position).sqrMagnitude > 9f;
+        float k = far ? 1f : 1f - Mathf.Exp(-Time.deltaTime * 14f);
+        part.t.SetPositionAndRotation(Vector3.Lerp(part.t.position, to, k), Quaternion.Slerp(part.t.rotation, turn, k));
+    }
+
+    /// <summary>(The keeper's.) A crew member takes a part up, if it is lying free.</summary>
+    public void TakeBy(int i, int who)
+    {
+        if (i >= 0 && i < items.Length && items[i].state == 0) items[i].state = 2 + who;
+    }
+
+    /// <summary>(The keeper's.) A part let go somewhere: it falls from there.</summary>
+    public void DropAt(int i, Vector3 at, Quaternion turn, Vector3 going)
+    {
+        if (i < 0 || i >= items.Length || items[i].state == 1) return;
+        var part = items[i];
+        part.state = 0;
+        part.moved = true;
+        part.t.SetPositionAndRotation(at, turn);
+        part.body.isKinematic = false;
+        part.body.position = at;
+        part.body.rotation = turn;
+        part.body.linearVelocity = going;
+        part.body.angularVelocity = Vector3.zero;
+    }
+
+    /// <summary>(The keeper's.) A part let go at the raft's frame: laid in it if it is its turn (the logs, then the
+    /// mast); else it is only dropped there.</summary>
+    public void LayPart(int i)
+    {
+        if (!Begun || Done || i < 0 || i >= items.Length || items[i].state == 1) return;
+        var part = items[i];
+        if (part.kind == 1 && LogsPlaced < Logs) LogsPlaced++;
+        else if (part.kind == 2 && LogsPlaced >= Logs) MastPlaced = true;
+        else
+        {
+            DropAt(i, part.t.position, part.t.rotation, Vector3.zero);
+            return;
+        }
+        part.state = 1;
+        Wake.Splash(Site, 0.5f, 0.2f);
+    }
+
+    // Where a held part is: across the body of whoever holds it, low, in front.
+    static void Carry(Part part, Vector3 eyes, float yaw)
+    {
+        var flat = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        var at = eyes + flat * 1.0f - Vector3.up * 0.85f;
+        var across = Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up);
+        part.t.SetPositionAndRotation(at, part.kind == 1 ? across * Quaternion.Euler(90f, 0f, 0f) : across);
+    }
 
     void Awake()
     {
         Instance = this;
         var args = System.Environment.GetCommandLineArgs();
         Wanted = !Application.isEditor && System.Array.IndexOf(args, "-aboard") < 0 && System.Array.IndexOf(args, "-bench") < 0;
+        // The whole screen (a machine that ran an earlier build remembers its small window: put right
+        // here). Not when the size was asked for on the command line, as the tools do.
+        if (!Application.isEditor && System.Array.IndexOf(args, "-screen-width") < 0 && System.Array.IndexOf(args, "-screen-fullscreen") < 0)
+            Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
     }
 
     void OnDestroy()
@@ -132,12 +228,13 @@ public class Castaway : MonoBehaviour
         // The logs: round the shore, where the sea left them (how far round from the raft's place, in
         // degrees: the first two near, the rest further, one most of the way round).
         float[] round = { -32f, 40f, -85f, 150f };
-        pile = new Transform[Logs - AtStart];
-        for (int i = 0; i < pile.Length; i++)
+        items = new Part[Logs - AtStart + 1];
+        for (int i = 0; i < Logs - AtStart; i++)
         {
             var at = Shore(round[i] + (Hash(i) - 0.5f) * 14f, out var along);
-            at.y += thick * 0.4f;
-            pile[i] = Log("Log", at, Quaternion.LookRotation(along, Vector3.up) * Quaternion.Euler(0f, (Hash(i + 10) - 0.5f) * 40f, 0f), thick, length);
+            at.y += thick * 0.42f;
+            var log = Log("Log", at, Quaternion.LookRotation(along, Vector3.up) * Quaternion.Euler(0f, (Hash(i + 10) - 0.5f) * 40f, 0f), thick, length, true);
+            items[i] = Loose(log, 1, 45f, thick * 0.5f);
         }
         // The raft's frame, afloat in the shallows: the logs in the order they are laid (the two outer
         // ones first, which are there from the start, then inward), and the two cross beams over them.
@@ -166,12 +263,13 @@ public class Castaway : MonoBehaviour
         rag.transform.localScale = new Vector3(0.9f, 0.5f, 0.02f);
         rag.GetComponent<MeshRenderer>().sharedMaterial = cloth;
         // The mast and its sail: on the far side of the island.
-        var mastAt = Shore(-142f, out var mastAlong) + Vector3.up * 0.12f;
-        pileMast = Mast("Mast and sail", mastAt, Quaternion.LookRotation(mastAlong, Vector3.up));
-        heldLog = Log("Log in hand", Vector3.zero, Quaternion.identity, thick, length);
-        heldMast = Mast("Mast in hand", Vector3.zero, Quaternion.identity);
-        heldLog.gameObject.SetActive(false);
-        heldMast.gameObject.SetActive(false);
+        var mastAt = Shore(-142f, out var mastAlong) + Vector3.up * 0.13f;
+        var mast = Mast("Mast and sail", mastAt, Quaternion.LookRotation(mastAlong, Vector3.up));
+        var solid = mast.gameObject.AddComponent<CapsuleCollider>();
+        solid.direction = 2;
+        solid.radius = 0.13f;
+        solid.height = 4f;
+        items[items.Length - 1] = Loose(mast, 2, 30f, 0.13f);
         // The wreck: what is left of it, in the sand.
         for (int i = 0; i < 5; i++)
         {
@@ -201,11 +299,23 @@ public class Castaway : MonoBehaviour
         return at;
     }
 
-    Transform Log(string name, Vector3 at, Quaternion turn, float thick, float length)
+    // A loose part: a body that lies, rolls and floats where it is let go.
+    static Part Loose(Transform t, int kind, float mass, float radius)
+    {
+        var body = t.gameObject.AddComponent<Rigidbody>();
+        body.mass = mass;
+        body.linearDamping = 0.4f;
+        body.angularDamping = 3f;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        t.gameObject.AddComponent<Flotsam>().radius = radius;
+        return new Part { t = t, body = body, kind = kind };
+    }
+
+    Transform Log(string name, Vector3 at, Quaternion turn, float thick, float length, bool solid = false)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = name;
-        Destroy(go.GetComponent<Collider>());
+        if (!solid) Destroy(go.GetComponent<Collider>());
         go.transform.SetParent(parts, false);
         go.transform.SetPositionAndRotation(at, turn * Quaternion.Euler(90f, 0f, 0f));
         go.transform.localScale = new Vector3(thick, length * 0.5f, thick);
@@ -258,12 +368,16 @@ public class Castaway : MonoBehaviour
         }
     }
 
-    /// <summary>A part laid at the raft (on the machine that keeps the count).</summary>
+    /// <summary>A part of a kind laid at the raft, whichever is nearest to hand (for a test: 1 a log, 2 the mast).</summary>
     public void Lay(int kind)
     {
-        if (!Begun || Done) return;
-        if (kind == 1 && LogsPlaced < Logs) LogsPlaced++;
-        else if (kind == 2 && LogsPlaced >= Logs) MastPlaced = true;
+        for (int i = 0; i < items.Length; i++)
+            if (items[i].kind == kind && items[i].state != 1)
+            {
+                if (i == held) held = -1;
+                LayPart(i);
+                return;
+            }
     }
 
     /// <summary>Whether the ways past the beginning can be taken here (begun, the island under you, and the raft this machine's to move).</summary>
@@ -318,6 +432,17 @@ public class Castaway : MonoBehaviour
         Put(StormAt, Quaternion.LookRotation(from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward, Vector3.up));
     }
 
+    /// <summary>Out at sea in the weather as it is: aboard the raft four kilometres from any land, nothing in sight.</summary>
+    public void SkipToSea()
+    {
+        if (!CanSkip) return;
+        SkipToRaft();
+        Storm(false);
+        var sea = Sea.Instance;
+        var with = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
+        Put(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+    }
+
     /// <summary>The storm's weather, forced or let go (on a crew member's machine too: Net/NetWorld).</summary>
     public void Storm(bool on)
     {
@@ -367,6 +492,7 @@ public class Castaway : MonoBehaviour
         if (kb != null && kb.f6Key.wasPressedThisFrame) SkipToRaft();
         if (kb != null && kb.f7Key.wasPressedThisFrame) SkipToVillage();
         if (kb != null && kb.f8Key.wasPressedThisFrame) SkipToStorm();
+        if (kb != null && kb.f9Key.wasPressedThisFrame) SkipToSea();
         var s = Sailor.Mine;
         if (Done || s == null)
         {
@@ -379,83 +505,107 @@ public class Castaway : MonoBehaviour
             return;
         }
 
-        // What the others have in hand comes off the pile too.
-        int othersLogs = 0;
-        bool othersMast = false;
-        foreach (var other in NetSailor.All)
-        {
-            if (other == null || other.IsOwner) continue;
-            if (other.Carrying == 1) othersLogs++;
-            else if (other.Carrying == 2) othersMast = true;
-        }
-        int left = Mathf.Max(0, Logs - LogsPlaced - othersLogs - (carrying == 1 ? 1 : 0));
-        for (int i = 0; i < pile.Length; i++) pile[i].gameObject.SetActive(i < left);
         for (int i = 0; i < laid.Length; i++) laid[i].gameObject.SetActive(i < LogsPlaced);
-        pileMast.gameObject.SetActive(!MastPlaced && !othersMast && carrying != 2);
         // (The frame floats where it lies: on the water as it is.)
         var sea = Sea.Instance;
         if (sea != null) frame.position = new Vector3(Site.x, sea.HeightAt(Site) - 0.03f, Site.z);
 
         var cam = Camera.main;
+        bool keeper = Keeper;
+        int me = Me;
+        // Each part where it is: lying (the keeper's physics; a copy elsewhere), in someone's hands, or gone into the raft.
+        for (int i = 0; i < items.Length; i++)
+        {
+            var part = items[i];
+            part.t.gameObject.SetActive(part.state != 1);
+            if (part.state == 1) continue;
+            if (part.state == 0)
+            {
+                bool still = !keeper || !part.moved;
+                if (part.body.isKinematic != still) part.body.isKinematic = still;
+                continue;
+            }
+            part.moved = true;
+            part.body.isKinematic = true;
+            if (i == held)
+            {
+                if (cam != null) Carry(part, cam.transform.position, cam.transform.eulerAngles.y);
+                continue;
+            }
+            NetSailor holder = null;
+            foreach (var other in NetSailor.All)
+                if (other != null && !other.IsOwner && (int)other.OwnerClientId == part.state - 2) holder = other;
+            if (holder != null) Carry(part, holder.Eyes, holder.LookYaw);
+            // (Its holder has gone, or it was this machine's and is no longer in hand: it falls where it is.)
+            else if (keeper) DropAt(i, part.t.position, part.t.rotation, Vector3.zero);
+        }
+
         bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;
         s.LooseAt = null;
-        if (!afoot || cam == null)
+        if (held >= 0 && (!afoot || cam == null || items[held].state == 1)) Release(false);
+        if (afoot && cam != null && held < 0)
         {
-            carrying = 0;
-        }
-        else if (carrying == 0)
-        {
-            // A part looked at, within a reach: a hand closed on it takes it up.
-            float best = 22f;
-            int kind = 0;
-            for (int i = 0; i <= left && i <= pile.Length; i++)
+            // The part looked at, within a reach: a hand closed on it takes it up.
+            int n = Physics.SphereCastNonAlloc(cam.transform.position, 0.3f, cam.transform.forward, hits, s.reach + 1.2f, ~0, QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            int looked = -1;
+            for (int h = 0; h < n; h++)
             {
-                bool mast = i == left;
-                if (mast && !pileMast.gameObject.activeSelf) continue;
-                if (!mast && i >= pile.Length) continue;
-                var at = mast ? pileMast.position : pile[i].position;
-                var to = at - cam.transform.position;
-                float angle = Vector3.Angle(cam.transform.forward, to);
-                if (to.magnitude < s.reach + 1.2f && angle < best)
-                {
-                    best = angle;
-                    kind = mast ? 2 : 1;
-                    s.LooseAt = at;
-                }
+                if (hits[h].rigidbody == null || hits[h].distance >= nearest) continue;
+                for (int i = 0; i < items.Length; i++)
+                    if (items[i].body == hits[h].rigidbody && items[i].state == 0)
+                    {
+                        nearest = hits[h].distance;
+                        looked = i;
+                        s.LooseAt = hits[h].distance > 0f ? hits[h].point : items[i].t.position;
+                    }
             }
-            if (kind != 0 && s.HandClosed) carrying = kind;
+            if (looked >= 0 && s.HandClosed)
+            {
+                held = looked;
+                items[held].state = 2 + me;
+                items[held].taken = Time.time;
+                if (!keeper) NetWorld.Instance.TakeRpc(held);
+            }
         }
-        else
+        else if (held >= 0)
         {
-            // Carried: let go by the logs in the water and it is laid with them (the logs first, then
-            // the mast); let go anywhere else and it is back where it lay.
+            // Carried: let go by the frame in the water and it is laid in it (the logs first, then the
+            // mast); let go anywhere else and it falls where you stand.
             var here = s.transform.position - Site;
             here.y = 0f;
-            bool fits = carrying == 1 ? LogsPlaced < Logs : LogsPlaced >= Logs;
+            bool fits = items[held].kind == 1 ? LogsPlaced < Logs : LogsPlaced >= Logs;
             bool atRaft = here.magnitude < 3.6f && fits;
             if (atRaft) s.LooseAt = Site + Vector3.up * 0.25f;
-            if (!s.HandHeld)
-            {
-                if (atRaft)
-                {
-                    if (NetWorld.Instance != null && NetWorld.Instance.IsSpawned && !NetWorld.Instance.IsServer) NetWorld.Instance.LayRpc(carrying);
-                    Lay(carrying);
-                    Wake.Splash(Site, 0.5f, 0.2f);
-                }
-                carrying = 0;
-            }
+            if (!s.HandHeld) Release(atRaft);
         }
-        s.Carrying = carrying;
-        // In the hands: held across the body, low.
-        heldLog.gameObject.SetActive(carrying == 1);
-        heldMast.gameObject.SetActive(carrying == 2);
-        if (carrying != 0 && cam != null)
+        s.Carrying = held >= 0 ? items[held].kind : 0;
+    }
+
+    // The part in hand let go: laid at the raft, or dropped where it is.
+    void Release(bool lay)
+    {
+        int i = held;
+        held = -1;
+        if (i < 0 || items[i].state == 1) return;
+        var part = items[i];
+        bool keeper = Keeper;
+        if (lay)
         {
-            var flat = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
-            var at = cam.transform.position + flat * 1.0f - Vector3.up * 0.85f;
-            var across = Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up);
-            if (carrying == 1) heldLog.SetPositionAndRotation(at, across * Quaternion.Euler(90f, 0f, 0f));
-            else heldMast.SetPositionAndRotation(at, across);
+            if (keeper) LayPart(i);
+            else
+            {
+                part.state = 1;
+                part.taken = Time.time;
+                NetWorld.Instance.LayRpc(i);
+            }
+            return;
+        }
+        if (keeper) DropAt(i, part.t.position, part.t.rotation, Vector3.zero);
+        else
+        {
+            part.state = 0;
+            NetWorld.Instance.DropRpc(i, part.t.position, part.t.rotation, Vector3.zero);
         }
     }
 
@@ -463,7 +613,7 @@ public class Castaway : MonoBehaviour
     void Finish(Sailor s)
     {
         Done = true;
-        carrying = 0;
+        held = -1;
         s.Carrying = 0;
         s.LooseAt = null;
         parts.gameObject.SetActive(false);

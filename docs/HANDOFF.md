@@ -408,6 +408,25 @@ shallows from the start (its two outer logs and both cross beams, `Castaway.AtSt
 ahead of where you wake, with a spar and a strip of sailcloth stood in the sand beside it; four
 logs and the mast are left to find. From the far side of the island the spar is hidden by the
 palms.
+**After the user played 0.0.4 (2026-11-15), built as 0.0.5 (not released):** full screen by
+default (Alt+Enter a window); the debug panel and the frame times shut until F2 and F3; running
+(Shift, or the left stick pressed) and a jump on the ground (Space or X); walking on against a
+boat's edge takes you over it (running: a dive). **Each of the raft's parts is its own thing**
+(the user: "it just appears in your hand and the log stays on the beach. Should be able to
+drop. Look into the lumber yard from CrewBuild"): the one looked at is taken, carried, and falls
+where it is let go (`Castaway.Part`, `Flotsam`; the host keeps them, `NetWorld.partPlace`;
+untouched ones lie still, or they roll into the surf). A lowered square sail no longer jumps
+from side to side of the mast. A swimmer's eyes are kept 0.42 m off a boat's hull and one's own
+body back out of the view. **Getting off the wreck island** was hard for three reasons, all
+changed: the raft was built in half a metre of water and sat on the sand (now a metre); the
+village lay across the wind (the island is now north-east of it, the village within 45 degrees
+of downwind for the first half hour); the raft is slow (sail 6 to 9 m2; still about 0.8 m/s in a
+6 m/s wind: the crossing is half an hour and wants its own work). A fourth jump, F9: the open
+sea in the weather as it is. The surf is lines of breakers that run in (`Sea.shader`, by the
+depth), not a sheet of white: still foam on a flat sea, not waves that rise and break, which is
+the real answer and is not started. **F10 takes a playtest note** (a picture and a line of
+where and what, in `notes/` under the game's data folder): the cheap way to find what is wrong.
+**Not tried: two players carrying parts in one session; any of this by hand.**
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of

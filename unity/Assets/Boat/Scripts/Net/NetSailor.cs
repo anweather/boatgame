@@ -74,6 +74,8 @@ public class NetSailor : NetworkBehaviour, ICrew
     public bool Bailing => (hands.Value & 0x20000) != 0;
     /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast: Land/Castaway).</summary>
     public int Carrying => (hands.Value & 0x200000) != 0 ? 1 : (hands.Value & 0x400000) != 0 ? 2 : 0;
+    /// <summary>The way it faces (degrees), as its owner has it.</summary>
+    public float LookYaw => look.Value.x;
     public float Anchoring => (hands.Value & 0x80000) != 0 ? 1f : (hands.Value & 0x100000) != 0 ? -1f : 0f;
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;

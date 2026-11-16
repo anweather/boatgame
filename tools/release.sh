@@ -30,12 +30,13 @@ cat > "$notes" <<EOF
 You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
 **The beginning**
-- WASD walk, mouse look. The left and right mouse buttons are your left and right hands: hold one to take hold of what you look at (a soft ring shows on a thing a hand can take).
+- It opens on the whole screen (Alt+Enter makes it a window). Nothing is on the screen but a soft ring on things a hand can take; **F2 opens the debug panel**, which lists every key and has the buttons for playing together.
+- WASD walk, Shift runs, Space or X jumps, mouse look. The left and right mouse buttons are your left and right hands: hold one to take hold of what you look at (a soft ring shows on a thing a hand can take).
 - The frame of a raft lies in the shallows in front of you, by a spar stood in the sand with a strip of sailcloth on it. Four more logs lie round the island's shore, and the mast with its sail on the far side. Carry them to the frame, one at a time, and let go there: the logs first, then the mast. That is the raft.
 - Take hold of the raft to climb aboard. What you hold decides what WASD does: the halyard at the mast raises the sail (W), the tiller steers (A/D), an oar rows, the post at the bow lets the anchor go (W) and hauls it in (S).
 - If the deck tips far enough with no hand on anything fixed (the tiller, an oar, a line, the post at the bow), you slide off it into the sea. Hold on.
 - Steer for the smoke by day, the fire's light by night. The village has a dock.
-- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea** (hold on to something) (or the buttons under the debug panel; Esc frees the mouse). In a session they are the host's.
+- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea (hold on to something), F9 the open sea in fair weather** (or the buttons under the debug panel; Esc frees the mouse). In a session they are the host's.
 
 **In the water**
 - Space at the boat's edge steps over the side; going forward, it is a dive.
@@ -47,6 +48,7 @@ You begin wrecked on a small island. Build a raft from what washed up, and sail 
 - Voices carry as far as a voice does (online sessions only). M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 
 **The test's own keys**
+- **F10 takes a note**: when something looks or plays wrong, press it. It saves a picture and a line about where you were and what was happening, in `%USERPROFILE%\\AppData\\LocalLow\\DefaultCompany\\Boat\\notes`.
 - F2 the debug panel (it lists the rest), F3 frame times, F5 time faster, F4 time at normal speed, 9 0 the time of day.
 - Alt+F4 quits.
 

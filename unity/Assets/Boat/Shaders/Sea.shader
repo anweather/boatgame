@@ -538,7 +538,14 @@ Shader "Boat/Sea"
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
                 float crest = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1) + 0.6);
-                float surf = max(breaking * crest * 1.1, saturate((0.3 - depth) / 0.3) * 0.9);
+                // Over the last of the shallows the swell comes in as lines of breakers: bands of white that
+                // lie along the shore (by the depth) and run in to it, a few seconds apart, each fading as
+                // it runs up; between them the water is clear. (Not one sheet of white over the whole shelf.)
+                float lineAt = depth / 0.55 + _Time.y / 4.2 + (a1.z - 0.5) * 0.5 + (b1.z - 0.5) * 0.25;
+                float phase = frac(lineAt);
+                float breaker = smoothstep(0.0, 0.12, phase) * (1.0 - smoothstep(0.12, 0.85, phase));
+                breaker *= saturate((1.7 - depth) / 0.9) * saturate(depth * 5.0) * saturate(_SeaHs / 0.5 + 0.35);
+                float surf = max(max(breaking * crest * 0.55, breaker), saturate((0.12 - depth) / 0.12) * 0.9);
                 foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));
                 foam *= 1.0 - far * 0.5;
                 // The wake's foam: churned water at the bow and a trail astern, breaking up as it fades.

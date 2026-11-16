@@ -23,7 +23,9 @@ using UnityEngine.InputSystem;
 // has you on deck beside them in a moment (D7: move, look, jump and two hands; no new button).
 //
 // Keys: WASD walk (or work what you hold), mouse look, left / right mouse button left / right hand,
-// Space jump (over the side). Gamepad: left stick, right stick, left / right trigger, the south button.
+// Space or X jump (on the ground a jump; at a boat's edge, over the side). Shift held, or the left stick
+// pressed (it stays on until you stop), runs. Gamepad: left stick, right stick, left / right trigger, the
+// south button.
 public class Sailor : MonoBehaviour, ICrew
 {
     public Boat boat;
@@ -68,6 +70,15 @@ public class Sailor : MonoBehaviour, ICrew
     public float standHeight = 1.6f;
     [Tooltip("Walking on land, wading waist deep, and swimming (m/s).")]
     public float landSpeed = 3.2f, wadeSpeed = 1.2f, swimSpeed = 1.2f;
+    [Tooltip("Running: how many times as fast on the ground and on a deck, and swimming hard; and how fast a jump leaves the ground (m/s: 4.4 is a metre high).")]
+    public float runs = 1.75f, swimsHard = 1.35f, jumpSpeed = 4.4f;
+
+    /// <summary>Running now (Shift held, or the left stick pressed and still pushed).</summary>
+    public bool Running { get; private set; }
+    /// <summary>Off the ground on a jump or a fall.</summary>
+    public bool InAir { get; private set; }
+    bool runOn, jumped;
+    float rise;
     [Tooltip("Deeper than this you swim (m).")]
     public float swimDepth = 1.25f;
     [Tooltip("Swimming, how far the eyes are above the water (m).")]
@@ -294,7 +305,7 @@ public class Sailor : MonoBehaviour, ICrew
 
         Vector2 move = Vector2.zero, look = Vector2.zero;
         bool[] hand = new bool[2];
-        bool jump = kb != null && kb.spaceKey.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame;
+        bool jump = kb != null && (kb.spaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame;
         if (kb != null)
         {
             move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
@@ -325,10 +336,13 @@ public class Sailor : MonoBehaviour, ICrew
                 if (want != null) Grab(0, want);
             }
         }
-        if (testHold > 0)
+        if (testHold != 0)
         {
-            hand[0] = true;
-            hand[1] = testHold > 1 || (testLook != null && Holding[0] != null);
+            // (Below zero: only looking, with open hands and no other input.)
+            hand[0] = testHold > 0;
+            hand[1] = testHold > 1 || (testHold > 0 && testLook != null && Holding[0] != null);
+            look = Vector2.zero;
+            if (testHold < 0) move = Vector2.zero;
             if (!testGrip.HasValue) move = testMove;
             var to = testLook?.Invoke();
             if (to.HasValue)
@@ -340,6 +354,11 @@ public class Sailor : MonoBehaviour, ICrew
             }
         }
         move = Vector2.ClampMagnitude(move, 1f);
+        // Running: Shift while it is held; the left stick's press turns it on until the stick is let go.
+        if (pad != null && pad.leftStickButton.wasPressedThisFrame) runOn = !runOn;
+        if (move.magnitude < 0.2f) runOn = false;
+        Running = (runOn || kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) && move.magnitude > 0.2f && Carrying == 0;
+        jumped = jump;
         yaw += look.x;
         pitch = Mathf.Clamp(pitch - look.y, -80f, 85f);
 
@@ -446,6 +465,15 @@ public class Sailor : MonoBehaviour, ICrew
         testHold = 1;
     }
 
+    /// <summary>For tests: look at a place with open hands (then TestClose closes one on it).</summary>
+    public void TestLook(System.Func<Vector3?> where)
+    {
+        testLook = where;
+        testHold = -1;
+    }
+
+    public void TestClose(bool closed) => testHold = closed ? 1 : -1;
+
     /// <summary>For tests: when set, a dive writes each frame of itself here.</summary>
     public System.Text.StringBuilder TestTrail;
     int testHold;
@@ -467,14 +495,17 @@ public class Sailor : MonoBehaviour, ICrew
         float depth = water - ground;
         Swimming = depth > swimDepth;
 
-        float speed = Swimming ? swimSpeed : Mathf.Lerp(landSpeed, wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
+        // (Running is for dry ground and ankle-deep water; in the water it is a harder stroke.)
+        float speed = Swimming ? swimSpeed * (Running ? swimsHard : 1f)
+            : Mathf.Lerp(landSpeed * (Running ? runs : 1f), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
         var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (speed * dt);
         // (Not up a wall: a step that would climb steeper than it is long is not taken.)
         var next = at + step;
         float nextGround = Ground(next, look);
         // (Nor through a wall of rock, under water: a tunnel's mouth is as wide as it is, and no wider.)
         bool walled = Under > 0.05f && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * standHeight, step);
-        if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f))) at = next;
+        // (In the air on a jump, a step up no higher than your feet are is taken: onto a rock, a dock.)
+        if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f) || at.y >= nextGround - 0.02f && InAir)) at = next;
         else nextGround = ground;
         stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
 
@@ -484,6 +515,22 @@ public class Sailor : MonoBehaviour, ICrew
             // Carried a little by the waves' own motion, and floating: the body follows the surface a
             // moment behind (the steadier, the longer), but at the surface the head is never let under.
             at += new Vector3(flow.x, 0f, flow.z) * (carried * dt * Mathf.Exp(-Under / 3f));
+            // A boat's hull is solid to a swimmer's head: beside it you are kept off it, under it kept
+            // under it (so the view never goes through its planks or its logs).
+            var skull = at + Vector3.up * standHeight;
+            int near = Physics.OverlapSphereNonAlloc(skull, HullClear, overlaps, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < near; i++)
+            {
+                var hull = overlaps[i];
+                if (hull.attachedRigidbody == null || hull.GetComponentInParent<Boat>() == null) continue;
+                var off = skull - hull.ClosestPoint(skull);
+                float gap = off.magnitude;
+                if (gap >= HullClear) continue;
+                if (gap < 0.02f) { Under += 2.5f * dt; continue; } // (inside it: down and out)
+                var push = off / gap * (HullClear - gap);
+                at += new Vector3(push.x, 0f, push.z);
+                if (push.y < 0f) Under += -push.y;
+            }
             floatAt = Mathf.Lerp(floatAt, water, 1f - Mathf.Exp(-dt / Mathf.Lerp(0.1f, 1.1f, swimCalm)));
             floatAt = Mathf.Max(floatAt, water - headAbove + 0.05f);
             // Diving: swim forward looking down and you go under, the way you look; looking up, you
@@ -509,8 +556,20 @@ public class Sailor : MonoBehaviour, ICrew
         }
         else
         {
-            // On the ground: down to it under your weight, up onto it at once.
-            at.y = at.y > nextGround ? Mathf.MoveTowards(at.y, nextGround, 7f * dt) : nextGround;
+            // On the ground: up onto it at once; off it on a jump, or over a drop, falling as things fall.
+            bool onGround = at.y <= nextGround + 0.03f;
+            if (onGround && jumped && depth < 0.5f) rise = jumpSpeed;
+            if (!onGround || rise > 0f)
+            {
+                rise = Mathf.Max(rise - 9.81f * dt, -14f);
+                at.y += rise * dt;
+            }
+            if (at.y <= nextGround)
+            {
+                at.y = nextGround;
+                rise = 0f;
+            }
+            InAir = at.y > nextGround + 0.03f;
             floatAt = water;
             Under = 0f;
             Breath = Mathf.Clamp01(Breath + dt / 3f);
@@ -631,6 +690,10 @@ public class Sailor : MonoBehaviour, ICrew
     // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
     // (Looked for from a height above the feet: from over the head as a rule, so a step up is found;
     // from the eyes when under water, so the ground under a roof of rock is the floor, not the roof.)
+    /// <summary>How near a swimmer's eyes come to a boat's hull (m).</summary>
+    const float HullClear = 0.42f;
+    static readonly Collider[] overlaps = new Collider[16];
+
     static float Ground(Vector3 p, float from = 3f)
     {
         int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + from, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
@@ -687,10 +750,11 @@ public class Sailor : MonoBehaviour, ICrew
         Sliding = false;
         if (anchored) return;
         var d = boat.design;
+        var walked = Vector3.zero;
         if (!Bailing)
         {
-            var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * Time.deltaTime);
-            feet += step;
+            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * (Running ? runs : 1f) * Time.deltaTime);
+            feet += walked;
         }
         // A deck that tips far enough slides you down it, the faster the steeper; and at its edge, over
         // the side (D2: the sign is the heel itself, and the slide before the fall). A hull's sides keep
@@ -712,10 +776,25 @@ public class Sailor : MonoBehaviour, ICrew
                 return;
             }
         }
+        // Walking on against the boat's edge for a moment takes you over it: a step into the water, or
+        // running, a dive. (A moment, so that a brush against the side doesn't.)
+        // (At the edge, and still walking outward.)
+        float end = d.length * 0.42f;
+        var over = new Vector3(Mathf.Abs(feet.x) >= half - 0.005f && walked.x * feet.x > 0f ? Mathf.Sign(feet.x) : 0f, 0f,
+            Mathf.Abs(feet.z) >= end - 0.005f && walked.z * feet.z > 0f ? Mathf.Sign(feet.z) : 0f);
+        edgePush = over != Vector3.zero && move.magnitude > 0.5f ? edgePush + Time.deltaTime : 0f;
+        if (edgePush > 0.3f)
+        {
+            edgePush = 0f;
+            Leap(over, Running);
+            return;
+        }
         feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
         feet.x = Mathf.Clamp(feet.x, -half, half);
         feet.y = Floor(d);
     }
+
+    float edgePush;
 
     [Header("Keeping your feet")]
     [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]
@@ -892,8 +971,9 @@ public class Sailor : MonoBehaviour, ICrew
                     ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
                     : Carrying != 0 ? head + turned * new Vector3(i == 0 ? -0.32f : 0.32f, -0.8f, 0.7f) : (Vector3?)null;
                 // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
-                var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : head;
-                robot.Pose(from, yaw, moving * (Swimming ? swimSpeed : landSpeed), 0f, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);
+                // (Swimming too: leaning into its stroke, its shoulders would come up through the view.)
+                var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
+                robot.Pose(from, yaw, moving * (Swimming ? swimSpeed : landSpeed * (Running ? runs : 1f)), 0f, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);
             }
             return;
         }

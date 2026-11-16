@@ -8,7 +8,7 @@ public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
     /// <summary>The version a build carries (and its release is named by: tools/release.sh).</summary>
-    public const string Version = "0.0.4";
+    public const string Version = "0.0.5";
 
     [MenuItem("Boat/Build Windows")]
     public static void Build()
@@ -16,6 +16,10 @@ public static class WindowsBuild
         PlayerSettings.enableFrameTimingStats = true;
         PlayerSettings.productName = "Boat";
         PlayerSettings.bundleVersion = Version;
+        // The whole screen, at its own resolution (Alt+Enter makes it a window).
+        PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+        PlayerSettings.defaultIsNativeResolution = true;
+        PlayerSettings.resizableWindow = true;
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         var options = new BuildPlayerOptions
         {

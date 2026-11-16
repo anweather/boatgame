@@ -102,6 +102,6 @@ public class IslandTests
         var wreck = IslandPlan.Wreck(1);
         Assert.AreEqual(IslandPlan.WreckAway, (wreck.village - home.village).magnitude, 80f);
         Assert.Greater(wreck.Height(wreck.village), 0.8f, "you come to on dry sand");
-        Assert.That(wreck.Height(wreck.dockFrom), Is.InRange(-0.9f, -0.3f), "the raft is built in the shallows");
+        Assert.That(wreck.Height(wreck.dockFrom), Is.InRange(-1.4f, -0.6f), "the raft is built in water that floats it");
     }
 }
