@@ -8,7 +8,7 @@ public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
     /// <summary>The version a build carries (and its release is named by: tools/release.sh).</summary>
-    public const string Version = "0.0.2";
+    public const string Version = "0.0.3";
 
     [MenuItem("Boat/Build Windows")]
     public static void Build()

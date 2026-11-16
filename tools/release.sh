@@ -27,20 +27,28 @@ print(sys.argv[1], os.path.getsize(sys.argv[1]) // (1024 * 1024), 'MB')
 EOF
 notes="$here/unity/Builds/release-notes.md"
 cat > "$notes" <<EOF
-The sailing test: a log raft and a motor canoe on an open sea with weather, islands, birds, and a day and night that run by the clock. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
+You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**Aboard (the default)**
-- WASD walk, mouse look. Left and right mouse buttons take hold with the left and right hand; what you hold decides what WASD does (the tiller steers, an oar rows, the sheet trims, the halyard raises and lowers the sail).
-- Tab moves to the next boat. On the motor canoe, hold the tiller: A/D steer, W/S the motor.
-- Space at the boat's edge steps over the side. You swim with your head above the water; look down and swim to dive (a breath lasts half a minute). Take hold of a boat you look at to climb aboard.
-- Backspace puts the boat back at its start.
+**The beginning**
+- WASD walk, mouse look. The left and right mouse buttons are your left and right hands: hold one to take hold of what you look at (a soft ring shows on a thing a hand can take).
+- Carry the logs on the beach, one at a time, to the log in the shallows, and let go there. Then the mast. That is the raft.
+- Take hold of the raft to climb aboard. What you hold decides what WASD does: the halyard at the mast raises the sail (W), the tiller steers (A/D), an oar rows, the post at the bow lets the anchor go (W) and hauls it in (S).
+- Steer for the smoke by day, the fire's light by night. The village has a dock.
+- **To skip ahead: F6 the raft already built, F7 already at the village** (or the buttons under the debug panel; Esc frees the mouse). In a session they are the host's.
+
+**In the water**
+- Space at the boat's edge steps over the side; going forward, it is a dive.
+- You swim with your head above the water; look down and swim to go under (a breath lasts half a minute).
+- Take hold of a boat from the water and you hang on to its side: both hands and W haul you aboard. Someone aboard who takes hold of you pulls you up at once.
+
+**Together**
+- Esc frees the mouse. Under the debug panel: **Host online** gives a join code; a friend types it in the box and presses **Join**. (**Host here** and an address is for one network.)
+- Voices carry as far as a voice does (online sessions only). M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 
 **The test's own keys**
-- F1 hands / helm keys, F2 the debug panel, F3 frame times.
-- F5 time faster (x2, 3, 6, 12, 30), F4 time at normal speed.
-- [ ] wind strength, , . wind direction, \\ the weather's own wind again, 9 0 time of day.
+- F2 the debug panel (it lists the rest), F3 frame times, F5 time faster, F4 time at normal speed, 9 0 the time of day.
 - Alt+F4 quits.
 
-Everything here is a first pass.
+Everything here is a first pass, and most of it has not been played by a person yet. The first crossing is long: F5 hurries time, F7 skips it.
 EOF
 gh release create "v$name" "$zip" --title "${stage:+$(echo "$stage" | sed 's/./\U&/') }$version" --notes-file "$notes" --target "$(git rev-parse HEAD)" ${stage:+--prerelease}

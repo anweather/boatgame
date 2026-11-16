@@ -367,6 +367,10 @@ light was proposed); the compass and the steps before it (D16).** Two things bro
 and are mended: a build's scene would not load at all ("level0 is corrupted") because
 `RobotKit` shared a file with `RobotBody` (now its own file: the robot may have been missing
 from builds for some commits before); the smoke was not there for its first 80 s.
+**Alpha 0.0.3 (the user, 2026-11-15: "cut the next release... start on the island but also... a
+button to jump ahead"):** `Castaway.SkipToRaft` (F6: the raft built, you aboard it) and
+`SkipToVillage` (F7: aboard the raft off the village's dock); buttons for both under the debug
+panel; the host's in a session. Released as `v0.0.3-alpha` (`tools/release.sh alpha`).
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of

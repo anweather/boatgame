@@ -12,6 +12,10 @@ using UnityEngine;
 // anywhere but at the raft is back on it. So in a session only the count is shared (Net/NetWorld),
 // and what each crew member has in hand (Net/NetSailor).
 //
+// For playing it again and again there are two ways past the beginning (the debug panel's buttons, or
+// F6 and F7): the raft already built, with you aboard it at the beach; and the village already
+// found, aboard the raft off its dock. In a session they are the host's.
+//
 // A played build begins this way. The Editor's Play mode and the tools begin aboard the raft off the
 // village, as the sailing test always has (a build too, with -aboard).
 public class Castaway : MonoBehaviour
@@ -205,10 +209,50 @@ public class Castaway : MonoBehaviour
         else if (kind == 2 && LogsPlaced >= Logs) MastPlaced = true;
     }
 
+    /// <summary>Whether the ways past the beginning can be taken here (begun, the island under you, and the raft this machine's to move).</summary>
+    public bool CanSkip => Begun && !Waiting && parts != null && raft != null && !raft.remote && Sailor.Mine != null;
+    /// <summary>The village has been jumped to.</summary>
+    public bool AtVillage { get; private set; }
+
+    /// <summary>Past the building: the raft made, and you aboard it where it lies.</summary>
+    public void SkipToRaft()
+    {
+        if (!CanSkip) return;
+        var s = Sailor.Mine;
+        if (!Done)
+        {
+            LogsPlaced = Logs;
+            MastPlaced = true;
+            Finish(s);
+        }
+        if (s.boat != raft) s.Board(raft, raft.transform.position);
+    }
+
+    /// <summary>Past the first crossing too: aboard the raft off the village's dock, its sail down.</summary>
+    public void SkipToVillage()
+    {
+        if (!CanSkip) return;
+        SkipToRaft();
+        var home = IslandPlan.Home(seed);
+        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
+        var at = new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + 12f);
+        raft.Anchor.Stow();
+        raft.Body.position = at;
+        raft.Body.rotation = Quaternion.LookRotation(-way, Vector3.up);
+        raft.transform.SetPositionAndRotation(at, raft.Body.rotation);
+        raft.Body.linearVelocity = Vector3.zero;
+        raft.Body.angularVelocity = Vector3.zero;
+        if (raft.Sail != null) raft.Sail.set = 0f;
+        AtVillage = true;
+    }
+
     void Update()
     {
         using var cost = Cost.Of("Castaway.Update");
         if (!Begun || Waiting || parts == null) return;
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null && kb.f6Key.wasPressedThisFrame) SkipToRaft();
+        if (kb != null && kb.f7Key.wasPressedThisFrame) SkipToVillage();
         var s = Sailor.Mine;
         if (Done || s == null)
         {
