@@ -1,6 +1,6 @@
 # D4. Boats are designs sailed by one water model (2026-11-14)
 
-**Status:** Proposed (confirm in U1 and U2)
+**Status:** Proposed (built: the raft, canoes, the longship and the motor canoe on one physics, crew weighed where they stand; the polar probe rerun after every boat's inertia was put right, B20; see "As built")
 
 - **Decision:** a boat is a **design**: hull length, beam, depth, section
   and ends, keel, weight, rowers, rudder and sail (`BoatDesign`). How it

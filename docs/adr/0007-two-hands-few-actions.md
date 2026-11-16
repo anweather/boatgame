@@ -1,6 +1,6 @@
 # D7. Two hands, few actions (2026-11-14)
 
-**Status:** Proposed (test in U4)
+**Status:** Proposed (built: move, look, jump and two hands; running (Shift, or the stick pressed) and the jump on the ground are new inputs, not new jobs; the ring's mark says what a hand would take, B08. Test in U4)
 
 - **Decision:** a player has **move, look, jump, a left hand and a right
   hand** (the triggers on a pad, the mouse buttons on PC), and perhaps one

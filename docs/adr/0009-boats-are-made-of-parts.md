@@ -1,6 +1,6 @@
 # D9. Boats are made of parts you join, break and mend (2026-11-14)
 
-**Status:** Proposed (first slice built; test in U2)
+**Status:** Proposed (built: hulls lashed with beams, a mast that breaks and a spar stepped in its place, and the raft made from its parts on the beach, D16; test in U2)
 
 - **Decision:** players make and change boats from **parts**, not from a
   build menu: hulls, **spars** (a mast or a **beam**), sails, oars, a rudder.

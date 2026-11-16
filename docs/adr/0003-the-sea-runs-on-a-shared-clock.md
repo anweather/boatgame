@@ -1,6 +1,6 @@
 # D3. The sea is one function on a shared clock (2026-11-14)
 
-**Status:** Proposed (confirm in U1)
+**Status:** Proposed (built: `SeaClock`, the host's clock shared through `Net/NetWorld`; two copies on one machine put the raft within half a metre of each other; never two machines)
 
 - **Decision:** the open sea's height is a pure function of position, time,
   the world's seed and the weather. The shader draws it and the CPU samples it

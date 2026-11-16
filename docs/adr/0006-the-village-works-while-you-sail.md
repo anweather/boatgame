@@ -1,6 +1,6 @@
 # D6. The village works while you sail (2026-11-14)
 
-**Status:** Proposed (paper first: does it pull players home?)
+**Status:** Proposed (paper first: does it pull players home? The village's look is built, `Land/Village`; nothing works in it yet, B10)
 
 - **Decision:** the players belong to a **village**, not a solo survival
   camp. Villagers have **jobs** (weaver, resin tapper, smoker, shipwright's
