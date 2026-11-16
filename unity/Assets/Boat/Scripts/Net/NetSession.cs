@@ -27,7 +27,7 @@ using UnityEngine;
 //   -net-voice-inject <wav> a recording (48 kHz) played into this machine's voice, for a test with no one to speak
 //   -net-test-overboard    once joined, this machine's player goes over the side and hangs on to the boat's side
 //   -net-test-pull         (the host) looks at a crew mate in the water and takes hold of them, to pull them aboard
-//   -net-test-warp         (the host, begun wrecked) once a crew member has joined: jump ahead to the village, then time 12 times faster
+//   -net-test-warp         (the host, begun wrecked) once a crew member has joined: jump ahead to the village, then time 12 times faster, then jump to the storm at sea
 //   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
 public class NetSession : MonoBehaviour
 {
@@ -249,6 +249,13 @@ public class NetSession : MonoBehaviour
                 warpStep = 3;
                 for (int i = 0; i < 4; i++) SeaClock.Faster();
                 Debug.Log("NET FASTER time at " + SeaClock.Speed + " times");
+            }
+            else if (warpStep == 3 && Time.time - testAt > 28f)
+            {
+                warpStep = 4;
+                SeaClock.Speed = 1f;
+                Castaway.Instance.SkipToStorm();
+                Debug.Log("NET WARP the host jumps to the storm");
             }
         }
         if (testPull && Net.IsServer && Time.timeSinceLevelLoad > 24f && Sailor.Mine != null)

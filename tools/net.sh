@@ -92,4 +92,4 @@ if [ "$4" = warp ]; then
   done
 fi
 grep -il "exception" "$out"/*.log | sed 's/^/an exception in /'
-grep -h "NET VOICE\|NET STATUS could\|NET PULL\|NET WARP\|NET FASTER" "$out"/*.log | sort | uniq -c | cut -c1-200
+grep -h "NET VOICE\|NET STATUS could\|NET PULL\|NET WARP\|NET FASTER\|NET STORM" "$out"/*.log | sort | uniq -c | cut -c1-200

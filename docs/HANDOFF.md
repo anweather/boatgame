@@ -386,6 +386,21 @@ on a dyed wrap, arm bands (each player's own dye, by client id) and a straw hat 
 own head). It is still the robot's shape, joints and all: a figure of our own is the real
 answer (a CC0 or bought humanoid drops in with no code change; the user's to choose).
 Released with the falling off and the crew-follows-the-jump fix as `v0.0.4-alpha`.
+**The demo's three places (the user, 2026-11-15: "the first is the island... raft parts spread
+around the island you have to go collect... the second is... at the village, jump ahead to
+that... the third jump ahead point would be... in the middle of the ocean, no islands around,
+and a huge storm rolls in with giant swells... like the perfect storm movie... on a tiny little
+raft"):** `Castaway` now has three jumps (F6 the raft built, F7 the village, F8 a storm at sea;
+buttons under the debug panel; the host's, and its crew follows each: `Jumps`, `Follow`). The
+storm (`SkipToStorm`, `Storm`): the raft put at (2600, -2600), 4 km from any land, the sky
+forced to a storm (`Sky.force`, so rain and lightning) and the sea taken by hand to wind 5.4,
+full gusts and a 6 m swell (shared: `NetWorld.seaByHand`). Measured: waves Hs 12.9 m, the raft
+carried from 8 m under the mean level to 7 m over it, tipped to 26 degrees; with empty hands
+off the raft in about 8 s, with a hand on the anchor's post still aboard after 28 s. The parts
+of the raft now lie round the wreck island's shore (five logs and, on the far side, the mast).
+The hat sits on the head (`RobotBody.HatOver`); one's own is only a shadow. **Not looked at:
+the storm in motion or by hand, its lightning, whether Hs 12.9 is too much (the user asked for
+about 50 ft crest to trough, which it gives), getting back aboard in it.**
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of

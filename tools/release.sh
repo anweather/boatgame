@@ -31,11 +31,11 @@ You begin wrecked on a small island. Build a raft from what washed up, and sail 
 
 **The beginning**
 - WASD walk, mouse look. The left and right mouse buttons are your left and right hands: hold one to take hold of what you look at (a soft ring shows on a thing a hand can take).
-- Carry the logs on the beach, one at a time, to the log in the shallows, and let go there. Then the mast. That is the raft.
+- One log lies in the shallows. Five more lie round the island's shore, and the mast with its sail on the far side. Carry them to the log in the shallows, one at a time, and let go there: the logs first, then the mast. That is the raft.
 - Take hold of the raft to climb aboard. What you hold decides what WASD does: the halyard at the mast raises the sail (W), the tiller steers (A/D), an oar rows, the post at the bow lets the anchor go (W) and hauls it in (S).
 - If the deck tips far enough with no hand on anything fixed (the tiller, an oar, a line, the post at the bow), you slide off it into the sea. Hold on.
 - Steer for the smoke by day, the fire's light by night. The village has a dock.
-- **To skip ahead: F6 the raft already built, F7 already at the village** (or the buttons under the debug panel; Esc frees the mouse). In a session they are the host's.
+- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea** (hold on to something) (or the buttons under the debug panel; Esc frees the mouse). In a session they are the host's.
 
 **In the water**
 - Space at the boat's edge steps over the side; going forward, it is a dive.

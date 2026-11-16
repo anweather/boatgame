@@ -133,11 +133,19 @@ public class RobotBody : MonoBehaviour
                 var along = (lowerArm[i].position - upperArm[i].position).normalized;
                 Wear("Arm band", Tube(0.062f, 0.062f, 0.05f), kit.cloth, dye, upperArm[i], upperArm[i].position + along * 0.12f, Quaternion.FromToRotation(Vector3.down, along));
             }
-        if (!own && head != null && kit.straw != null)
-            Wear("Hat", Tube(0.05f, 0.28f, 0.14f), kit.straw, Color.white, head, head.position + up * 0.3f, transform.rotation);
+        // The hat sits on the crown. One's own would be in one's eyes (and one's own head is shrunk away):
+        // it rides on the chest's bone where the head would be, and is only its shadow.
+        if (head != null && kit.straw != null)
+        {
+            var hat = Wear("Hat", Tube(0.03f, 0.28f, 0.13f), kit.straw, Color.white, own && chest != null ? chest : head, head.position + up * HatOver, transform.rotation);
+            if (own) hat.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+        }
     }
 
-    void Wear(string name, Mesh mesh, Material material, Color tint, Transform on, Vector3 at, Quaternion turn)
+    /// <summary>How far over the head's bone the hat's point is (m): the crown is some 0.19 over it.</summary>
+    public const float HatOver = 0.215f;
+
+    MeshRenderer Wear(string name, Mesh mesh, Material material, Color tint, Transform on, Vector3 at, Quaternion turn)
     {
         var go = new GameObject(name);
         go.transform.SetPositionAndRotation(at, turn);
@@ -146,6 +154,7 @@ public class RobotBody : MonoBehaviour
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = material;
         if (tint != Color.white) r.material.color = tint;
+        return r;
     }
 
     // A tube that hangs down from its top: its radius at the top and at the foot, its height. Seen from inside too.

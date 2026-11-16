@@ -85,7 +85,7 @@ public class HelmHud : MonoBehaviour
                 + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
                   "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>H</b> hides the keys" +
-                  "\n<b>F6</b> jump to the raft built   <b>F7</b> jump to the village   <b>M</b> mute your voice   <b>Esc</b> frees the mouse</color>";
+                  "\n<b>F6</b> jump to the raft built   <b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>M</b> mute your voice   <b>Esc</b> frees the mouse</color>";
         var net = NetSession.Instance;
         if (net != null) text += "\n<b>Together:</b> " + net.Status;
         if (net != null && NetVoice.Instance != null) text += "   <b>Voice:</b> " + NetVoice.Instance.Status;
@@ -95,15 +95,16 @@ public class HelmHud : MonoBehaviour
         if (net != null) Together(net, new Rect(8, 8 + tall + 4, wide, 26));
         // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
-        if (cast != null && cast.CanSkip && !cast.AtVillage)
+        if (cast != null && cast.CanSkip)
         {
             var r = new Rect(8, 8 + tall + 34, wide, 26);
             GUI.color = new Color(0f, 0f, 0f, 0.45f);
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(new Rect(r.x + 6, r.y + 3, 76, 20), "<b>Jump to:</b>", style);
-            if (!cast.Done && GUI.Button(new Rect(r.x + 84, r.y + 3, 150, 20), "the raft built (F6)")) cast.SkipToRaft();
-            if (GUI.Button(new Rect(r.x + 240, r.y + 3, 150, 20), "the village (F7)")) cast.SkipToVillage();
+            if (!cast.Done && GUI.Button(new Rect(r.x + 84, r.y + 3, 118, 20), "raft built (F6)")) cast.SkipToRaft();
+            if (GUI.Button(new Rect(r.x + 206, r.y + 3, 118, 20), "the village (F7)")) cast.SkipToVillage();
+            if (GUI.Button(new Rect(r.x + 328, r.y + 3, 134, 20), "a storm at sea (F8)")) cast.SkipToStorm();
         }
     }
 

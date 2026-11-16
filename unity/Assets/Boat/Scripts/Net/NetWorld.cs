@@ -14,7 +14,9 @@ public class NetWorld : NetworkBehaviour
     readonly NetworkVariable<float> hourShift = new();
     readonly NetworkVariable<bool> byHand = new();
     readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
-    readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start, 1024 that the host has jumped ahead to the village
+    readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead
+
+    readonly NetworkVariable<Vector4> seaByHand = new();   // with the wind by hand: its gusts, the swell's height and length, and 1 for the storm forced overhead
 
     public static NetWorld Instance { get; private set; }
 
@@ -47,7 +49,7 @@ public class NetWorld : NetworkBehaviour
         {
             if (cast != null && cast.Begun)
             {
-                int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | (cast.AtVillage ? 1024 : 0);
+                int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | ((cast.Jumps & 0xFF) << 10);
                 if (raftParts.Value != parts) raftParts.Value = parts;
             }
             double ahead = SeaClock.Now - NetworkManager.ServerTime.Time;
@@ -62,10 +64,12 @@ public class NetWorld : NetworkBehaviour
             {
                 var w = new Vector3(sea.weather.windStrength, sea.weather.windToward.x, sea.weather.windToward.y);
                 if ((w - wind.Value).sqrMagnitude > 1e-6f) wind.Value = w;
+                var more = new Vector4(sea.weather.gusts, sea.weather.swellHeight, sea.weather.swellLength, cast != null && cast.Storming ? 1f : 0f);
+                if ((more - seaByHand.Value).sqrMagnitude > 1e-6f) seaByHand.Value = more;
             }
             return;
         }
-        if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value & 1024) != 0);
+        if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         SeaClock.Speed = 1f;
         SeaClock.Ahead = worldAhead.Value;
@@ -74,11 +78,16 @@ public class NetWorld : NetworkBehaviour
             sky.HourShift = hourShift.Value;
             sky.driveSea = !byHand.Value;
         }
+        if (cast != null && cast.Begun) cast.Storm(byHand.Value && seaByHand.Value.w > 0.5f);
         if (sea != null && byHand.Value)
         {
             var w = sea.weather;
             w.windStrength = wind.Value.x;
             w.windToward = new Vector2(wind.Value.y, wind.Value.z);
+            w.gusts = seaByHand.Value.x;
+            w.swellHeight = seaByHand.Value.y;
+            w.swellLength = seaByHand.Value.z;
+            w.swellToward = w.windToward;
             sea.weather = w;
         }
     }
