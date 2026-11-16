@@ -163,6 +163,11 @@ public class HelmHud : MonoBehaviour
     Texture2D ring, disc;
     float ringShown, ringFill;
     Vector2 ringAt;
+    // The mark inside the ring (B08: what kind of thing), the last one while it fades; and what is in hand,
+    // shown low in the middle with the ways the move keys work it, for two seconds after taking hold and again
+    // after five seconds standing still with it.
+    Mark ringMark, heldMark;
+    float heldAt = -10f, stillFor;
 
     void Dot(Sailor s)
     {
@@ -183,6 +188,7 @@ public class HelmHud : MonoBehaviour
         var middle = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         Vector3? thing = s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt;
         bool can = thing.HasValue || s.CouldBoard != null;
+        if (can) ringMark = Marks.For(s);
         var at = middle;
         var cam = Camera.main;
         if (thing.HasValue && cam != null)
@@ -196,17 +202,58 @@ public class HelmHud : MonoBehaviour
         ringAt = ringShown < 0.02f ? at : Vector2.Lerp(ringAt, at, 1f - Mathf.Exp(-dt * 30f));
         ringShown = Mathf.MoveTowards(ringShown, can ? 1f : 0f, dt * (can ? 9f : 5f));
         ringFill = effort > ringFill ? effort : Mathf.MoveTowards(ringFill, effort, dt * 3f);
+        Held(s, dt);
         if (ringShown <= 0.01f) return;
         float size = Mathf.Round(Screen.height * 0.036f) * Mathf.Lerp(1.5f, 1f, ringShown);
         var tint = new Color(1f, 0.94f, 0.78f);
         GUI.color = new Color(tint.r, tint.g, tint.b, 0.8f * ringShown);
         GUI.DrawTexture(new Rect(ringAt.x - size * 0.5f, ringAt.y - size * 0.5f, size, size), ring);
+        var mark = Marks.Texture(ringMark);
+        if (mark != null) GUI.DrawTexture(new Rect(ringAt.x - size * 0.5f, ringAt.y - size * 0.5f, size, size), mark);
         if (ringFill > 0.01f)
         {
             float inner = size * Mathf.Sqrt(ringFill) * 1.25f;
             GUI.color = new Color(tint.r, tint.g, tint.b, 0.75f * ringShown);
             GUI.DrawTexture(new Rect(ringAt.x - inner * 0.5f, ringAt.y - inner * 0.5f, inner, inner), disc);
         }
+        GUI.color = Color.white;
+    }
+
+    // What is in hand, low in the middle of the view, with small arrows on the sides the move keys work it.
+    void Held(Sailor s, float dt)
+    {
+        var now = Marks.Held(s);
+        if (now != heldMark)
+        {
+            heldMark = now;
+            heldAt = now != Mark.None ? Time.unscaledTime : -10f;
+            stillFor = 0f;
+        }
+        if (heldMark == Mark.None) return;
+        stillFor = s.Moving.magnitude < 0.1f ? stillFor + dt : 0f;
+        if (stillFor >= 5f) { heldAt = Time.unscaledTime; stillFor = 0f; }
+        float since = Time.unscaledTime - heldAt;
+        float shown = since < 2f ? 1f : 1f - Mathf.Clamp01((since - 2f) / 0.6f);
+        if (shown <= 0.01f) return;
+        float size = Mathf.Round(Screen.height * 0.05f);
+        var at = new Vector2(Screen.width * 0.5f, Screen.height * 0.86f);
+        var tint = new Color(1f, 0.94f, 0.78f, 0.75f * shown);
+        GUI.color = tint;
+        GUI.DrawTexture(new Rect(at.x - size * 0.5f, at.y - size * 0.5f, size, size), ring);
+        GUI.DrawTexture(new Rect(at.x - size * 0.5f, at.y - size * 0.5f, size, size), Marks.Texture(heldMark));
+        int keys = Marks.Keys(heldMark);
+        float a = size * 0.38f, off = size * 0.72f;
+        var arrow = Marks.Arrow();
+        void Point(float angle, Vector2 by)
+        {
+            var c = at + by;
+            var keep = GUI.matrix;
+            GUIUtility.RotateAroundPivot(angle, c);
+            GUI.DrawTexture(new Rect(c.x - a * 0.5f, c.y - a * 0.5f, a, a), arrow);
+            GUI.matrix = keep;
+        }
+        if (keys == 1) { Point(0f, new Vector2(0f, -off)); Point(180f, new Vector2(0f, off)); }
+        else if (keys == 2) { Point(-90f, new Vector2(-off, 0f)); Point(90f, new Vector2(off, 0f)); }
         GUI.color = Color.white;
     }
 

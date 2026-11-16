@@ -261,3 +261,27 @@ entry is in `docs/backlog/README.md`.
   in the tour and 52 to 100% alone: a player sliding to the low side now takes their weight with them. Holding on
   (stretch 6) still keeps you aboard 100%. For Q8.
 - For the user: none.
+
+## B08 The ring says what a hand is about to take (2026-11-16, Done)
+- Did: `Play/Marks.cs`: a mark for each kind of thing, a few soft white strokes drawn once into a 64x64 texture
+  (`Marks.Texture`), shown inside the ring (`HelmHud.Dot`): a lever with a knob (tiller), a shaft and broad blade
+  (oar), arrows across (sheet) and up and down (halyard), an anchor with a barbed U, a pail (bucket), a cone (horn),
+  a level bar (spar), an up arrow over a line (a boat's side from the water), an open hand (a crew mate in the
+  water), nothing (a loose part), a plus (carrying a part at the frame). `Marks.For(Sailor)` decides it. Once a
+  thing is in hand its mark shows low in the middle of the view in a ring with small arrows on the sides the move
+  keys work it (up and down: oar, halyard, sheet, anchor, bucket; left and right: tiller), for two seconds after
+  taking hold and again after five seconds standing still with it, then fades. No letters. `MarksTests` (two).
+- Proved: the tests pass (each grip has its own mark; every mark is drawn; nothing for nothing). In the game,
+  looking at each of the raft's eight handles, the ring's mark was that handle's, but for the anchor's post (below).
+  Looking at the open sea: no mark and no ring. The tour's lines unchanged within their noise; build; two copies.
+- Not proved: whether they read to someone who has not been told. My own judgement, from
+  `docs/backlog/pictures/B08/marks.png` (the middle of the view in the game at 1280x720; every mark drawn at its
+  true size for 1280x720, a 26 px ring, and 2560x1440, a 52 px ring, over the sea, the latter from the same
+  background doubled since the Editor's view is 1280x720): at 2560x1440 all twelve are told apart at a glance. At
+  1280x720 the arrows, the anchor, the pail, the cone, the bar, the hand and the plus are; the tiller and the oar
+  are close (a stick with a knob, a stick with a blade) and want a second look. The first try had strokes a pixel
+  wide at 720 and an anchor that read as a down arrow; both were redrawn. The user's eye is the one that counts.
+- Found on the way: **looking at the anchor's post from where you stand aboard, the hand takes the halyard**: the
+  two lie along the same line of sight and the look picks the halyard (the ring now shows the halyard's arrows when
+  you aim at the anchor). The mark makes it visible; choosing between them is the look's to fix (not done here).
+- For the user: are the tiller and the oar told apart at 1280x720? Is a level bar right for a spar?

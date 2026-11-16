@@ -257,6 +257,8 @@ public class Sailor : MonoBehaviour, ICrew
     public bool HandHeld => held[0] || held[1];
     /// <summary>A loose thing on the ground a hand could take now, or the place the thing carried goes (Land/Castaway).</summary>
     public Vector3? LooseAt { get; set; }
+    /// <summary>The move keys or the stick now (for the hands' marks: B08).</summary>
+    public Vector2 Moving { get; private set; }
     /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast).</summary>
     public int Carrying { get; set; }
 
@@ -377,6 +379,7 @@ public class Sailor : MonoBehaviour, ICrew
             hand[0] = hand[1] = jump = false;
         }
         move = Vector2.ClampMagnitude(move, 1f);
+        Moving = move;
         // Running: Shift while it is held; the left stick's press turns it on until the stick is let go.
         if (pad != null && pad.leftStickButton.wasPressedThisFrame) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
