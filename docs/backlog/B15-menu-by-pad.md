@@ -22,12 +22,15 @@ the menu works with it, including typing a friend's join code.
 2. **Held up or down repeats** after 0.4 s, every 0.12 s (unscaled time).
 3. **Every control is an item**: Join becomes an item in the list on the
    Together page.
-4. **The code by pad:** a row of six slots under "Join code". With the row
-   chosen, left and right move between slots, up and down step the slot
-   through `A..Z 0..9` (held: repeats), the south button on the last slot or
-   the Join item joins. Typing on a keyboard still fills it (and an address
-   with dots is still accepted when typed: the slots are only for codes).
-   The west button clears a slot.
+4. **The code by pad: done (2026-11-15), as a wheel** (the user: "add a
+   radial for the letter selection"): `PauseMenu`'s `Page.Code`. A join
+   code has only twenty characters (`CodeLetters`); they stand in a ring, the
+   left stick points at one, the south button takes it, the west button
+   takes the last one off, and with all six in, the south button with the
+   stick at rest joins. The mouse points and clicks; a keyboard types. Its
+   test hooks: `CodeAim(index)`, `CodeTake()`, `CodeUndo()`, `Code`. What is
+   left here: the "Join" item that opens it is in the list and reachable by
+   pad; check it, and that the wheel reads on a 720-high window.
 5. **Show which device is in use** only by what is drawn: when the last
    input was a pad, the chosen item has a small ring beside it (the same ring
    as the hands': `HelmHud.Round`), and no mouse cursor; when it was the
@@ -39,8 +42,8 @@ the menu works with it, including typing a friend's join code.
 - By script (the Input System's test fixture, or by setting the menu's
   state through small public methods `Move(int)`, `Take()`, `Back()`,
   `Side(int)` that the input code itself calls): from closed, Start, down to
-  "Play together", take, to the code row, enter `TMDKCH` with ups, downs and
-  rights, take Join: `NetSession.JoinOnline` is called with `TMDKCH` (check
+  "Play together", take, to "Join", take, enter `TMDKCH` on the wheel
+  (`CodeAim`, `CodeTake`), take with nothing aimed: `NetSession.JoinOnline` is called with `TMDKCH` (check
   with a stand-in or by its status line "joining TMDKCH").
 - East from the Together page shows the main page; east again closes the menu.
 - A picture of the Together page with the code half entered, in
