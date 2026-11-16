@@ -51,28 +51,19 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   Relay and Vivox on.
 - **After changing code:** `../tools/compile.sh` (the Editor takes the files in and compiles; any
   C# errors are printed, then "compiled"); `../tools/compile.sh build` also rebuilds the scene.
-- **Has it got harder to play, or worse:** `../tools/tour.sh` plays the same twelve stretches by
-  script (walking the beach, one's own body in one's own view, leaving the wreck island, leaving the village by oar and by sail, the
-  open sea, over the side and back aboard in fair weather and in the storm, the storm holding on and not,
-  swimming at the raft, and the whole first crossing) and
-  writes a line of numbers for each to `tools/tour.txt` (`Play/Probe`: how far the raft got and
-  whether the way meant, seconds aground, tilt, how the sea carried it, whether you stayed aboard,
-  the slowest frame, how often the view was inside something solid), then shows what changed since
-  the last run. No pictures. Run it after a change to the raft, the sea, the islands or the player,
-  and commit the file. Every line also says how near one's own body (`RobotBody.ViewParts`: shoulders,
-  upper arms, chest, neck) came to the eyes and in what share of frames it was in the view (nearer than
-  0.12 m, within 50 degrees of the look); stretch 10 (`Probe.BodyTour`, one call) tries the poses where it
-  could be: looking down and up ashore, running, carrying, swimming, under water, hanging on, at the tiller
-  looking round, a dive. The tour waits for the Editor to answer first (after a compile it may not yet).
-  Legs 2 to 8 and the overboard ones run at four times speed, the mooring at eight (`Probe.Hurry`; the raft
-  sails within 3% even at 8 times; the sailor's own step is capped at 0.05 s), so the tour stays under ten minutes; the overboard stretches (`Probe.Overboard`) end as
-  soon as the swimmer is aboard. The crossing (stretch 9) begins Play mode again, so it sails the world's opening weather, and is
-  steered by a helmsman for tests (`Probe.SteerTo`, each physics step: it steers the raft's way over the
-  ground, not its bow, and trims the sail as `Helm.BestSheet` does) for the village's dock head
-  with the whole world run eight times as fast (`Probe.Hurry`: the raft sails within 3% of its speed
-  at 1; 12 times was 5% slow, 16 times 10%); it says "arrived in M min S s" or how near it got in
-  40 minutes. A hurried stretch must be asked `Probe.Finished` at least every 15 s, or it ends
-  itself and puts the time scale back (a stopped script leaves no hurried world behind).
+- **Has it got harder to play, or worse:** `../tools/tour.sh` (about three minutes; `quick`, three
+  stretches, under two) plays the same stretches every time and writes a line of numbers for each to
+  `tools/tour.txt` (`tools/tour-quick.txt`), then shows what changed: walking the beach, one's own body in one's
+  own view, the first crossing, leaving the wreck island, leaving the village by oar and by sail, the open sea,
+  tied at the dock, over the side and back aboard in fair weather and in the storm, the storm holding on and not,
+  swimming at the raft (`Play/Probe`: how far the raft got and whether the way meant, aground, tilt, how the sea
+  carried it, aboard, the slowest frame, the view inside something solid or one's own body, the crossing's
+  minutes). **The game runs it itself in a build** (`Play/TourRunner`, `-tour <file>`): game time is fixed per
+  frame (one physics step a frame) and the shared clock starts from a fixed moment, so it runs about five times
+  faster than real time in a small window, needs no Editor between steps, and two runs agree closely (the
+  crossing within a few seconds; the storm less so). The build is made first only if code, a shader or the scene
+  changed. Run it after a change to the raft, the sea, the islands or the player, and commit the file. The old
+  tour driven through the Editor is `../tools/tour-editor.sh` (ten minutes).
 - **What a player found wrong:** in a build, F10 saves a picture of the view and a line of where
   it was and what was going on (`HelmHud.Note`, in `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes`:
   `notes.txt` and a png each). Read the lines first; open a picture only where a line doesn't say enough.

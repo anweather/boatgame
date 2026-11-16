@@ -115,6 +115,8 @@ public class FrameMeter : MonoBehaviour
         Sky.noProbe = System.Array.IndexOf(args, "-no-probe") >= 0;
         Sky.noAmbient = System.Array.IndexOf(args, "-no-ambient") >= 0;
         if (benchFile != null) StartCoroutine(Bench());
+        // (The tour, run by the game itself: TourRunner.)
+        if (System.Array.IndexOf(args, "-tour") >= 0) gameObject.AddComponent<TourRunner>();
     }
 
     void Update()

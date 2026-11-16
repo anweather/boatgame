@@ -91,7 +91,9 @@ public class Probe : MonoBehaviour
         until = time + forSeconds;
         ended = false;
         asked = Time.realtimeSinceStartup;
-        Time.timeScale = times;
+        // (A tour run in a build fixes game time per frame already: the scale is left at 1. TourRunner.)
+        if (TourRunner.Active) scale = 1f;
+        else Time.timeScale = times;
     }
 
     /// <summary>Whether a hurried stretch is over (arrived, or out of time): its numbers then stand still.
