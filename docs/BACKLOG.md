@@ -19,7 +19,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B01 | The tour sails the whole first crossing and says how long it took | S | Done | | `backlog/B01-tour-the-first-crossing.md` |
 | B22 | The first crossing takes about six minutes (the user's answer to Q1) | S | Done | B01 | `backlog/B22-the-first-crossing-in-six-minutes.md` |
 | B02 | Two players build the raft together (a test, and what it finds) | M | Done | | `backlog/B02-two-build-the-raft.md` |
-| B19 | The view is never inside your own body (and the tour can tell) | S | Ready | | `backlog/B19-view-clear-of-the-body.md` |
+| B19 | The view is never inside your own body (and the tour can tell) | S | Done | | `backlog/B19-view-clear-of-the-body.md` |
 | B27 | Two on a deck: crew weight heels the boat; nobody stands in anybody | M | Ready | | `backlog/B27-crew-weight-and-room.md` |
 | B04 | Getting back aboard after going over the side | S | Ready | | `backlog/B04-back-aboard.md` |
 | B16 | Saves you can trust: a version, a save on leaving, the crew's places | S | Ready | | `backlog/B16-saves-to-trust.md` |

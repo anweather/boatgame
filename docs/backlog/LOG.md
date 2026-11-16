@@ -96,3 +96,32 @@ entry is in `docs/backlog/README.md`.
   takers at once, a client's dropped part falling from the wrong place) did not show.
 - For the user: should a carried log sit closer to the body (about half a metre ahead, where hands can be under it),
   for the one carrying and for those watching?
+
+## B19 The view is never inside your own body (2026-11-16, Done)
+- Did: `RobotBody.ViewParts` gives where the shoulders, upper arms, chest and neck are and how thick; `Probe` adds to
+  every tour line how near the body came to the eyes (less a part's thickness) and in what share of frames it was in
+  the view (nearer than 0.12 m, in front, within 50 degrees of the look). Stretch 10 (`Probe.BodyTour`, a coroutine
+  started by one call, run right after stretch 1 while the logs still lie on the beach) tries looking down and up
+  ashore, running, carrying a log looking down, swimming level, down and up, swimming down under the water, hanging
+  on to the raft's side, aboard at the tiller looking down and back over each shoulder, and a dive. Hooks:
+  `Sailor.Robot`, `Sailor.TestRun`, `TestTake(null)` lets go. The tour waits for the Editor to answer before it
+  begins (once it ran into a compile's reload and wrote failures into the file).
+- Proved: stretch 10 says "in the view 0.0%" (three runs; nearest -0.02 m, while diving, the neck behind the eyes and
+  out of the cone); every other line 0.0% too. With the swimming fix undone (`from` back to `head`) the same stretch
+  said "in the view 11.3%" (nearest -0.08 m, swimming): the measure sees it. No pose needed a fix. Tests pass; the
+  tour took 588 s; build; `tools/net.sh <folder> 30`: 2 players, rudder 35.
+- Not proved: what it looks like. `docs/backlog/pictures/B19/four-poses.jpg`: looking down ashore (the wrap's waist
+  and the hips from above; the wrap hides the legs and feet, which the spec hoped to see), carrying a log looking
+  down (both arms reaching forward; the log itself a metre ahead, out of the frame), swimming level (open water,
+  nothing of the body), hanging on looking at the raft (its deck at eye level; the hands below the frame). No inside
+  faces in any. For the user.
+- Found on the way:
+  - **A fault in the tests' hands, fixed:** a test's look with open hands (`TestLook`) left set opened the hand
+    every frame, so a later `TestTake` grabbed and let go on alternate frames: the tour's "holding on" in the storm
+    held only half the time (it said "aboard 8%" once here, "84%" once in B22). `TestTake` now clears the other test
+    input; stretch 6 then held 100%.
+  - **The B22 raft is turned by the wind when rowed out of the village against it.** Stretch 3 now starts some
+    40 s later on the world's clock (after stretch 10), and makes 16 and 31 m "the way meant" of 86 m rowed, where
+    it made 77 to 80; started earlier, 69 and 91. Hands, rudder and oars were the same either way. With so little
+    grip, which moment of wind and sea it meets decides where its bow goes. It does still get out of the lagoon.
+- For the user: looking straight down ashore shows the wrap, not the feet: is that all right for the stand-in?

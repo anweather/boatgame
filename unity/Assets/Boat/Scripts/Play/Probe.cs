@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -26,6 +27,14 @@ public class Probe : MonoBehaviour
     Vector3 track; // the raft's way over the ground, over some seconds (the helm's)
     float asked; // (real time) when whoever hurried the stretch last asked whether it was over
     static readonly Collider[] near = new Collider[8];
+    // One's own body in one's own view (the body has no colliders, so the check above can't see it): the
+    // nearest any of its parts came to the eyes (less the part's thickness), and in how many frames one was
+    // in the view: nearer than 0.12 m, in front, within 50 degrees of the look (B19).
+    readonly Vector3[] bodyAt = new Vector3[6];
+    readonly float[] bodyThick = new float[6];
+    float bodyNearest;
+    int bodyIn, bodyFrames;
+    string bodyWorst;
 
     void Awake() => Instance = this;
 
@@ -44,6 +53,9 @@ public class Probe : MonoBehaviour
         high = float.MinValue;
         frames = touching = 0;
         touched.Clear();
+        bodyNearest = float.MaxValue;
+        bodyIn = bodyFrames = 0;
+        bodyWorst = null;
         arrived = -1f;
         nearest = float.MaxValue;
         ended = false;
@@ -126,6 +138,20 @@ public class Probe : MonoBehaviour
         // The view inside or against something solid.
         var cam = Camera.main;
         if (cam == null) return;
+        if (s != null && s.Robot != null)
+        {
+            int parts = s.Robot.ViewParts(bodyAt, bodyThick);
+            bool inView = false;
+            for (int i = 0; i < parts; i++)
+            {
+                var to = bodyAt[i] - cam.transform.position;
+                float d = to.magnitude - bodyThick[i];
+                if (d < bodyNearest) { bodyNearest = d; bodyWorst = Pose(s); }
+                if (d < 0.12f && Vector3.Angle(cam.transform.forward, to) < 50f) inView = true;
+            }
+            if (parts > 0) bodyFrames++;
+            if (inView) bodyIn++;
+        }
         int n = Physics.OverlapSphereNonAlloc(cam.transform.position, 0.12f, near, ~0, QueryTriggerInteraction.Ignore);
         if (n == 0) return;
         touching++;
@@ -181,6 +207,114 @@ public class Probe : MonoBehaviour
         }
         line += string.Format(inv, " | aboard {0:0}% | slowest frame {1:0} ms | view in something {2:0.0}% of frames", time > 0f ? aboard / time * 100f : 0f, slowest, frames > 0 ? touching * 100f / frames : 0f);
         if (touched.Count > 0) line += " (" + string.Join(", ", touched.OrderByDescending(t => t.Value).Take(3).Select(t => t.Key)) + ")";
+        if (bodyFrames > 0)
+            line += string.Format(inv, " | body nearest the view {0:0.00} m ({1}), in the view {2:0.0}%", bodyNearest, bodyWorst, bodyIn * 100f / bodyFrames);
         return line;
+    }
+
+    /// <summary>Stretch 10 of the tour (B19), wrecked on the island before the raft is built: a few seconds each of
+    /// standing and looking straight down and then up, running, carrying a log looking down, swimming looking level,
+    /// down and up, swimming down under the water, hanging on to the raft's side looking at it, aboard with the
+    /// tiller looking down and back over each shoulder, and a dive. Then back on the beach, the raft where it is
+    /// built. Ask Finished for when it is over.</summary>
+    public void BodyTour() => StartCoroutine(Poses());
+
+    IEnumerator Poses()
+    {
+        var s = Sailor.Mine;
+        var c = Castaway.Instance;
+        var cam = Camera.main != null ? Camera.main.transform : null;
+        Boat boat = null;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (b.design.awash) boat = b;
+        if (s == null || c == null || cam == null || boat == null || !c.Begun || c.Done) yield break;
+        var up = Vector3.up;
+        var way = Vector3.ProjectOnPlane(c.Site - c.Camp, up).normalized;
+        float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+        var f = way;
+        Begin("10 the body in the view", Vector3.zero);
+        asked = Time.realtimeSinceStartup;
+        ended = false;
+        // Standing on the beach: straight down, then straight up.
+        s.Strand(c.Camp, Yaw(f));
+        s.TestMove(Vector2.zero);
+        s.TestLook(() => cam.position + f * 0.2f - up * 10f);
+        yield return new WaitForSeconds(3f);
+        s.TestLook(() => cam.position + f * 0.2f + up * 10f);
+        yield return new WaitForSeconds(2f);
+        // Running along the beach.
+        s.TestLook(() => cam.position + f * 20f);
+        s.TestMove(new Vector2(0f, 1f));
+        s.TestRun(true);
+        yield return new WaitForSeconds(3f);
+        s.TestRun(false);
+        s.TestMove(Vector2.zero);
+        // Carrying a log, looking down.
+        var p = (Vector3)c.PartPlace(0);
+        var toCamp = Vector3.ProjectOnPlane(c.Camp - p, up).normalized;
+        var by = p + toCamp * 1.3f;
+        s.Strand(new Vector3(by.x, Mathf.Max(p.y, 0f), by.z), Yaw(-toCamp));
+        s.TestLook(() => (Vector3)c.PartPlace(0));
+        yield return new WaitForSeconds(1f);
+        s.TestClose(true);
+        yield return new WaitForSeconds(1f);
+        var down = Vector3.ProjectOnPlane(cam.forward, up).normalized;
+        s.TestLookAndHold(() => cam.position + down * 0.2f - up * 10f);
+        yield return new WaitForSeconds(3f);
+        // Swimming off the beach: level, down, up; then down under the water.
+        s.TestLook(() => null);
+        yield return null;
+        s.Strand(c.Site + way * 25f - up * 1.2f, Yaw(way));
+        s.TestLook(() => cam.position + way * 20f);
+        s.TestMove(new Vector2(0f, 1f));
+        yield return new WaitForSeconds(3f);
+        s.TestLook(() => cam.position + way * 10f - up * 10f);
+        yield return new WaitForSeconds(3f);
+        s.TestLook(() => cam.position + way * 10f + up * 10f);
+        yield return new WaitForSeconds(2f);
+        s.TestLook(() => cam.position + way * 4f - up * 10f);
+        yield return new WaitForSeconds(3f);
+        // Hanging on to the raft's side, looking at it.
+        s.TestMove(Vector2.zero);
+        s.TestLook(() => null);
+        c.SkipToRaft();
+        s.TestLeap(false);
+        yield return new WaitForSeconds(2f);
+        s.TestHang(false);
+        s.TestLookAndHold(() => boat.transform.position + up * 0.4f);
+        yield return new WaitForSeconds(3f);
+        // Aboard with the tiller: looking down, back over the left shoulder, back over the right.
+        s.Strand(s.transform.position, s.Yaw);
+        c.SkipToRaft();
+        s.TestTake(Grip.Tiller, Vector2.zero);
+        s.TestLookAndHold(() => cam.position + boat.transform.forward * 0.2f - up * 10f);
+        yield return new WaitForSeconds(2f);
+        s.TestLookAndHold(() => cam.position - boat.transform.forward * 10f - boat.transform.right * 4f);
+        yield return new WaitForSeconds(2f);
+        s.TestLookAndHold(() => cam.position - boat.transform.forward * 10f + boat.transform.right * 4f);
+        yield return new WaitForSeconds(2f);
+        // A dive off the side.
+        s.TestTake(null, Vector2.zero);
+        s.TestLook(() => null);
+        s.TestLeap(true);
+        yield return new WaitForSeconds(3f);
+        // Done: the stretch's numbers stand; back on the beach, the raft where it is built.
+        ended = true;
+        s.TestLook(() => null);
+        s.TestMove(Vector2.zero);
+        s.Strand(c.Camp, s.Yaw);
+        c.Place(c.Site + up * 0.15f, Quaternion.LookRotation(way, up));
+    }
+
+    // What the player was doing, in a word (for where the body came nearest the eyes).
+    static string Pose(Sailor s)
+    {
+        if (s.Diving) return "diving";
+        if (s.HangingOn != null) return "hanging on";
+        if (s.Under > 0.05f) return "under water";
+        if (s.Swimming) return "swimming";
+        if (s.Aboard) return "aboard";
+        if (s.Carrying != 0) return "carrying";
+        return s.Running ? "running" : "afoot";
     }
 }

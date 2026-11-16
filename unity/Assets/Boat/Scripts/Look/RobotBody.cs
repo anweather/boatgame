@@ -23,7 +23,8 @@ public class RobotBody : MonoBehaviour
     PlayableGraph graph;
     AnimationMixerPlayable mixer;
     AnimationClipPlayable idle, walk, run;
-    Transform hips, head, chest;
+    Transform hips, head, chest, neck;
+    readonly Transform[] shoulder = new Transform[2];
     bool swims;
     float moving, phase, tilt;
 
@@ -79,9 +80,11 @@ public class RobotBody : MonoBehaviour
         head = animator.GetBoneTransform(HumanBodyBones.Head);
         chest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
         if (chest == null) chest = animator.GetBoneTransform(HumanBodyBones.Chest);
+        neck = animator.GetBoneTransform(HumanBodyBones.Neck);
         for (int i = 0; i < 2; i++)
         {
             bool left = i == 0;
+            shoulder[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder);
             upperArm[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
             lowerArm[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
             hand[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
@@ -140,6 +143,23 @@ public class RobotBody : MonoBehaviour
             var hat = Wear("Hat", Tube(0.03f, 0.28f, 0.13f), kit.straw, Color.white, own && chest != null ? chest : head, head.position + up * HatOver, transform.rotation);
             if (own) hat.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
         }
+    }
+
+    /// <summary>The parts of the body that can come into its own eyes' view (both shoulders, both upper arms at
+    /// their middles, the chest, the neck): where each is now, and how thick (m: 0.09 an arm, 0.16 the chest and
+    /// shoulders, the neck as the chest). Fills the arrays (six long) and says how many it filled.</summary>
+    public int ViewParts(Vector3[] at, float[] thick)
+    {
+        int n = 0;
+        void Add(Vector3? p, float r) { if (p.HasValue && n < at.Length) { at[n] = p.Value; thick[n] = r; n++; } }
+        for (int i = 0; i < 2; i++)
+        {
+            Add(shoulder[i] != null ? shoulder[i].position : (Vector3?)null, 0.16f);
+            Add(upperArm[i] != null && lowerArm[i] != null ? (upperArm[i].position + lowerArm[i].position) * 0.5f : (Vector3?)null, 0.09f);
+        }
+        Add(chest != null ? chest.position : (Vector3?)null, 0.16f);
+        Add(neck != null ? neck.position : (Vector3?)null, 0.16f);
+        return n;
     }
 
     /// <summary>How far over the head's bone the hat's point is (m): the crown is some 0.19 over it.</summary>

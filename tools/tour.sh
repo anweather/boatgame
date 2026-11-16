@@ -4,26 +4,43 @@
 # it sat aground, how far it tipped, whether you stayed aboard, the slowest frame, and how much of
 # the time the view was inside something solid. No pictures: compare the lines with the last run's
 # (tools/tour.txt, kept in git), and look closer only where a number has moved.
-# About five minutes. Usage: tools/tour.sh [file to write, default tools/tour.txt]
+# Under ten minutes (B01). Usage: tools/tour.sh [file to write, default tools/tour.txt]
 here="$(cd "$(dirname "$0")/.." && pwd)"
 out="${1:-$here/tools/tour.txt}"
 cd "$here/unity" || exit 1
 r() { unity command --no-banner eval --result-only "$1" 2>&1 | tail -1 | tr -d '"'; }
 leg() { sleep "$1"; r "return Probe.Instance.Report();" | tee -a "$out.new"; }
+# Play mode begun and the castaway on the wreck island's beach, its ground made (no longer than 60 s).
+ready() {
+  n=0; until [ "$(r 'return UnityEngine.Application.isPlaying && Sea.Instance != null && Sailor.Mine != null && Castaway.Instance != null ? 1 : 0;')" = 1 ] || [ $n -gt 30 ]; do sleep 2; n=$((n+1)); done
+  sleep 3
+  r "Castaway.Instance.Begin(); return 1;" >/dev/null
+  n=0; until [ "$(r 'return Castaway.Instance.Begun && !Castaway.Instance.Waiting ? 1 : 0;')" = 1 ] || [ $n -gt 30 ]; do sleep 2; n=$((n+1)); done
+  sleep 2
+}
 RAFT='var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>(); var s = Sailor.Mine; var c = Castaway.Instance; var home = IslandPlan.Home(1); var wreck = IslandPlan.Wreck(1); var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField("testGrip", B).SetValue(s, null); raft.row = 0f; raft.steer = 0f;'
 rm -f "$out.new"
+# (The Editor may still be taking in a compile: wait until it answers.)
+n=0; until [ "$(r 'return 1;')" = 1 ] || [ $n -gt 60 ]; do unity status --until-ready >/dev/null 2>&1; sleep 2; n=$((n+1)); done
 unity command --no-banner editor set_auto_tick --enabled true >/dev/null 2>&1
 unity command --no-banner editor.playmode stop >/dev/null 2>&1; sleep 2
 unity command --no-banner editor.playmode start --run-in-background true >/dev/null
-sleep 24
-r "Castaway.Instance.Begin(); return 1;" >/dev/null
-sleep 12
+ready
 echo "$(git -C "$here" log --oneline -1 | cut -c1-70)" | tee -a "$out.new"
 
 # 1. On the wreck island: walk the beach from where you wake to the raft's frame.
 r "var s = Sailor.Mine; var c = Castaway.Instance; s.TestLook(() => c.Site + UnityEngine.Vector3.up); var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField(\"testMove\", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField(\"testHold\", B).SetValue(s, 2); Probe.Instance.Begin(\"1 walk down the beach to the frame\", UnityEngine.Vector3.zero); return 1;" >/dev/null
 leg 8
 r "var s = Sailor.Mine; var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField(\"testMove\", B).SetValue(s, UnityEngine.Vector2.zero); s.TestLook(() => null); return 1;" >/dev/null
+
+# 10. One's own body in one's own view (B19), before the raft is built: standing looking straight down and
+# up, running, carrying a log looking down, swimming level, down and up, under the water, hanging on to the
+# raft's side, aboard with the tiller looking down and back over each shoulder, a dive (Probe.BodyTour, by
+# itself in the game: one call). The line says how near the body came to the eyes and how often it was in
+# the view; then the castaway is back on the beach and the raft where it is built.
+r "Probe.Instance.BodyTour(); return 1;" >/dev/null
+n=0; until [ "$(r 'return Probe.Instance.Finished ? 1 : 0;')" = 1 ] || [ $n -gt 40 ]; do sleep 3; n=$((n+1)); done
+r "return Probe.Instance.Report();" | tee -a "$out.new"
 
 # 2. Away from the wreck island: the raft built, the sail up, a hand on the tiller held straight.
 r "$RAFT c.SkipToRaft(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"2 away from the wreck island under sail\", new UnityEngine.Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y)); return 1;" >/dev/null
@@ -61,9 +78,7 @@ leg 20
 before="$(unity command --no-banner console get --level error --result-only 2>&1 | grep -c '"message"')"
 unity command --no-banner editor.playmode stop >/dev/null 2>&1; sleep 2
 unity command --no-banner editor.playmode start --run-in-background true >/dev/null
-sleep 24
-r "Castaway.Instance.Begin(); return 1;" >/dev/null
-sleep 12
+ready
 r "$RAFT c.SkipToRaft(); var way = new UnityEngine.Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"9 the first crossing\", way); Probe.Instance.SteerTo(Village.Instance.DockHead); Probe.Instance.Hurry(8f, 2400f); return 1;" >/dev/null
 n=0; until [ "$(r 'return Probe.Instance.Finished ? 1 : 0;')" = 1 ] || [ $n -gt 200 ]; do sleep 3; n=$((n+1)); done
 r "return Probe.Instance.Report() + (Probe.Instance.Finished ? \"\" : \" (stopped by the tour's clock)\");" | tee -a "$out.new"

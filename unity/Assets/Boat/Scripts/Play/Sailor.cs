@@ -111,11 +111,19 @@ public class Sailor : MonoBehaviour, ICrew
     Grip? testGrip;
     Vector2 testMove;
 
-    /// <summary>For a test: take hold of a thing on the boat with the left hand and push the move keys one way.</summary>
-    public void TestTake(Grip grip, Vector2 move)
+    /// <summary>For a test: take hold of a thing on the boat with the left hand and push the move keys one way (null: let it be).</summary>
+    public void TestTake(Grip? grip, Vector2 move)
     {
         testGrip = grip;
         testMove = move;
+        // (And no other test's hands or look left over: a look with open hands, TestLook, left set opened the
+        // hand every frame and the grip let go every other frame, so a test's hold on the anchor's post in the
+        // storm held only half the time. B19.)
+        if (grip.HasValue)
+        {
+            testHold = 0;
+            testLook = null;
+        }
     }
 
     /// <summary>With the speaking horn in hand: its voice carries (Net/NetVoice).</summary>
@@ -175,6 +183,8 @@ public class Sailor : MonoBehaviour, ICrew
     float yaw, pitch; // yaw from the boat's heading
     Arms arms;
     RobotBody robot;
+    /// <summary>Its own body, if the figure's kit is here (else plain limbs): for a test of what the eyes see of it.</summary>
+    public RobotBody Robot => robot;
 
     void Start()
     {
@@ -363,7 +373,7 @@ public class Sailor : MonoBehaviour, ICrew
         // Running: Shift while it is held; the left stick's press turns it on until the stick is let go.
         if (pad != null && pad.leftStickButton.wasPressedThisFrame) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
-        Running = (runOn || kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) && move.magnitude > 0.2f && Carrying == 0;
+        Running = (runOn || testRun || kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) && move.magnitude > 0.2f && Carrying == 0;
         jumped = jump;
         yaw += look.x;
         pitch = Mathf.Clamp(pitch - look.y, -80f, 85f);
@@ -482,6 +492,10 @@ public class Sailor : MonoBehaviour, ICrew
 
     /// <summary>For tests, with TestLook or TestClose: push the move keys one way (zero to stand).</summary>
     public void TestMove(Vector2 move) => testMove = move;
+
+    /// <summary>For tests: run (as Shift held), while it moves.</summary>
+    public void TestRun(bool on) => testRun = on;
+    bool testRun;
 
     /// <summary>For tests: when set, a dive writes each frame of itself here.</summary>
     public System.Text.StringBuilder TestTrail;
