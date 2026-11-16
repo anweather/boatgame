@@ -99,7 +99,7 @@ public class NetSailor : NetworkBehaviour, ICrew
             return;
         }
         // Someone else: a body to see (the rigged figure where there is one, else plain limbs).
-        robot = RobotBody.Make("Crew mate " + OwnerClientId, false);
+        robot = RobotBody.Make("Crew mate " + OwnerClientId, false, (int)OwnerClientId);
         if (robot != null) return;
         var go = new GameObject("Crew mate " + OwnerClientId);
         go.SetActive(false);

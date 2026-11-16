@@ -36,7 +36,14 @@ public class RobotBody : MonoBehaviour
     float pace, stride, back;
 
     /// <summary>Makes a body from the kit: one's own (no head in the way of the view), or another player's.</summary>
-    public static RobotBody Make(string name, bool own)
+    /// <summary>The dyes a crew's wraps come in: each of the crew its own, so they are told apart across the water.</summary>
+    static readonly Color[] Dyes =
+    {
+        new Color(0.55f, 0.24f, 0.17f), new Color(0.22f, 0.31f, 0.42f), new Color(0.68f, 0.52f, 0.22f),
+        new Color(0.27f, 0.38f, 0.28f), new Color(0.4f, 0.27f, 0.41f), new Color(0.8f, 0.76f, 0.66f),
+    };
+
+    public static RobotBody Make(string name, bool own, int which = 0)
     {
         var kit = RobotKit.Instance;
         if (kit == null || !kit.Whole) return null;
@@ -44,6 +51,7 @@ public class RobotBody : MonoBehaviour
         go.name = name;
         var body = go.AddComponent<RobotBody>();
         body.Set(kit, own);
+        body.Dress(kit, own, which);
         return body;
     }
 
@@ -89,6 +97,84 @@ public class RobotBody : MonoBehaviour
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (r is SkinnedMeshRenderer skin) skin.updateWhenOffscreen = true;
         }
+    }
+
+    // The figure is a robot; the game's people are islanders. Until there is a figure of our own it is
+    // dressed as one: its plates and seams painted out for plain sun-browned skin, a wrap of dyed cloth
+    // round its hips (each of the crew its own dye), a band of the same on each upper arm, and a straw
+    // hat (not on one's own head: it would be in one's eyes).
+    void Dress(RobotKit kit, bool own, int which)
+    {
+        var skin = new Color(0.6f, 0.4f, 0.28f);
+        foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            var mats = r.materials;
+            foreach (var m in mats)
+            {
+                m.SetTexture("_BaseMap", null);
+                m.SetTexture("_BumpMap", null);
+                m.SetTexture("_MetallicGlossMap", null);
+                m.DisableKeyword("_NORMALMAP");
+                m.DisableKeyword("_METALLICSPECGLOSSMAP");
+                m.SetFloat("_Metallic", 0f);
+                m.SetFloat("_Smoothness", 0.22f);
+                m.SetColor("_BaseColor", skin);
+            }
+            r.materials = mats;
+        }
+        if (kit.cloth == null || hips == null) return;
+        var dye = Dyes[Mathf.Abs(which) % Dyes.Length];
+        var up = transform.up;
+        // The wrap: from the waist to above the knee, wider at its hem.
+        Wear("Wrap", Tube(0.2f, 0.25f, 0.44f), kit.cloth, dye, hips, hips.position + up * 0.1f, transform.rotation);
+        for (int i = 0; i < 2; i++)
+            if (upperArm[i] != null && lowerArm[i] != null)
+            {
+                var along = (lowerArm[i].position - upperArm[i].position).normalized;
+                Wear("Arm band", Tube(0.062f, 0.062f, 0.05f), kit.cloth, dye, upperArm[i], upperArm[i].position + along * 0.12f, Quaternion.FromToRotation(Vector3.down, along));
+            }
+        if (!own && head != null && kit.straw != null)
+            Wear("Hat", Tube(0.05f, 0.28f, 0.14f), kit.straw, Color.white, head, head.position + up * 0.3f, transform.rotation);
+    }
+
+    void Wear(string name, Mesh mesh, Material material, Color tint, Transform on, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject(name);
+        go.transform.SetPositionAndRotation(at, turn);
+        go.transform.SetParent(on, true);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = material;
+        if (tint != Color.white) r.material.color = tint;
+    }
+
+    // A tube that hangs down from its top: its radius at the top and at the foot, its height. Seen from inside too.
+    static Mesh Tube(float top, float foot, float high)
+    {
+        const int sides = 16;
+        var verts = new Vector3[(sides + 1) * 2];
+        var normals = new Vector3[verts.Length];
+        var uvs = new Vector2[verts.Length];
+        var tris = new int[sides * 12];
+        for (int i = 0; i <= sides; i++)
+        {
+            float a = i / (float)sides * Mathf.PI * 2f;
+            var round = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            verts[i * 2] = round * top;
+            verts[i * 2 + 1] = round * foot + Vector3.down * high;
+            normals[i * 2] = normals[i * 2 + 1] = (round + Vector3.up * ((foot - top) / Mathf.Max(high, 0.01f))).normalized;
+            uvs[i * 2] = new Vector2(i / (float)sides * 3f, 1f);
+            uvs[i * 2 + 1] = new Vector2(i / (float)sides * 3f, 0f);
+        }
+        for (int i = 0; i < sides; i++)
+        {
+            int v = i * 2, t = i * 12;
+            tris[t] = v; tris[t + 1] = v + 2; tris[t + 2] = v + 1; tris[t + 3] = v + 1; tris[t + 4] = v + 2; tris[t + 5] = v + 3;
+            tris[t + 6] = v; tris[t + 7] = v + 1; tris[t + 8] = v + 2; tris[t + 9] = v + 1; tris[t + 10] = v + 3; tris[t + 11] = v + 2;
+        }
+        var mesh = new Mesh { name = "Tube", hideFlags = HideFlags.DontSave, vertices = verts, normals = normals, uv = uvs, triangles = tris };
+        mesh.RecalculateBounds();
+        return mesh;
     }
 
     // (The figure's motions call these as its feet come down: nothing to do yet. Footsteps' sound, later.)

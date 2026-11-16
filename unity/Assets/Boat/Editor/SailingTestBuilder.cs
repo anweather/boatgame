@@ -165,6 +165,8 @@ public static class SailingTestBuilder
         kit.idle = Clip(figure + "/Animations/Stand--Idle.anim.fbx");
         kit.walk = Clip(figure + "/Animations/Locomotion--Walk_N.anim.fbx");
         kit.run = Clip(figure + "/Animations/Locomotion--Run_N.anim.fbx");
+        kit.cloth = cloth;
+        kit.straw = village.thatch;
         if (!kit.Whole) Debug.LogWarning("No robot figure in " + figure + ": players get the plain body.");
 
         var helmGo = new GameObject("Helm");

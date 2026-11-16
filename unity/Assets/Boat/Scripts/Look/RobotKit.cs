@@ -6,6 +6,8 @@ public class RobotKit : MonoBehaviour
 {
     public GameObject figure;
     public AnimationClip idle, walk, run;
+    [Tooltip("What the figure is dressed in (Look/RobotBody.Dress): woven cloth for its wrap, straw for its hat.")]
+    public Material cloth, straw;
 
     public static RobotKit Instance { get; private set; }
     public bool Whole => figure != null && idle != null && walk != null && run != null;

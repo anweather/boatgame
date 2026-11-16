@@ -380,6 +380,12 @@ degrees stands, 28 with a hand on the halyard stays, let go and over. **Not trie
 sea: whether a gale tips a raft that far, or too often.** Also: a host's jump ahead takes its
 crew with it (`Castaway.Follow`), tried through Relay with hurried time (`tools/net.sh <folder>
 60 online warp`); not in a release yet (0.0.3 leaves a joiner on the beach).
+**The figure dressed (the user, 2026-11-15: "skinning the robots with something more appropriate
+for the game's aesthetic"):** `RobotBody.Dress` paints the robot's plates out for skin and puts
+on a dyed wrap, arm bands (each player's own dye, by client id) and a straw hat (not on one's
+own head). It is still the robot's shape, joints and all: a figure of our own is the real
+answer (a CC0 or bought humanoid drops in with no code change; the user's to choose).
+Released with the falling off and the crew-follows-the-jump fix as `v0.0.4-alpha`.
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of
