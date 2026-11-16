@@ -86,6 +86,12 @@ new idea.
 : How deep a hull sits in the water. A boat can't cross water shallower than
   its draft.
 
+**First breeze**
+: The steady wind of the beginning: from the wreck island straight to the
+  village's dock, from the moment you are wrecked until the raft arrives
+  there, whatever the weather's own wind is doing. Then it gives way to the
+  weather. No weather can stop the first crossing (the user, 2026-11-16).
+
 **Forecast strip**
 : The paper prototypes' fixed weather, one row per turn, seen only a few
   turns ahead.

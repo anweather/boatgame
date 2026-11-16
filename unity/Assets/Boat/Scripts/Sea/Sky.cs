@@ -24,6 +24,15 @@ public class Sky : MonoBehaviour
     /// <summary>The same weather everywhere, set by hand (tools/sky.sh, to look at one kind of sky); null
     /// for the weather from the seed and the clock.</summary>
     public WeatherCells.Local? force;
+    /// <summary>The first breeze (B35; GLOSSARY: first breeze): while the world's time is before `breezeUntil` the wind
+    /// where the player is blows this way at this strength, steady, whatever the weather's own wind is doing, and
+    /// the sea is the sea that wind raises; after it, over BreezeFades seconds, the weather's own again. The sky
+    /// stays the weather's throughout. Land/Castaway sets it (no strength: no breeze).</summary>
+    public Vector2 breezeToward;
+    public float breezeStrength;
+    public double breezeUntil = double.NegativeInfinity;
+    /// <summary>How long the first breeze takes to give way to the weather's own wind (s).</summary>
+    public const float BreezeFades = 90f;
 
     [Header("Sun and air")]
     [Tooltip("The time of day (hours, 0-24): where the sun is. The test's 9 and 0 keys move it for now; the shared clock will later.")]
@@ -434,7 +443,23 @@ public class Sky : MonoBehaviour
         }
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        sea.weather = Felt(sea.weather, windHere, h);
+        sea.weather = Breeze(Felt(sea.weather, windHere, h), SeaClock.World);
+    }
+
+    // The first breeze in place of the weather's wind at a time of the world's clock (B35): all of it before
+    // breezeUntil, none of it BreezeFades seconds after, turning and changing strength evenly between.
+    SeaWeather Breeze(SeaWeather w, double time)
+    {
+        if (breezeStrength <= 0f || breezeToward.sqrMagnitude < 0.01f) return w;
+        double since = time - breezeUntil;
+        if (since >= BreezeFades) return w;
+        float k = since <= 0.0 ? 0f : Mathf.SmoothStep(0f, 1f, (float)(since / BreezeFades));
+        var steady = breezeToward.normalized;
+        float turn = Vector2.SignedAngle(steady, w.windToward) * k * Mathf.Deg2Rad;
+        w.windToward = new Vector2(steady.x * Mathf.Cos(turn) - steady.y * Mathf.Sin(turn), steady.x * Mathf.Sin(turn) + steady.y * Mathf.Cos(turn));
+        w.windStrength = Mathf.Lerp(breezeStrength, w.windStrength, k);
+        w.gusts = Mathf.Lerp(0.15f, w.gusts, k);
+        return w;
     }
 
     // The sea's weather for a wind: the strength from the pressure systems' wind, and a storm's own wind
@@ -455,7 +480,7 @@ public class Sky : MonoBehaviour
         var drifted = WeatherCells.Steering(seed) * 8f * drift;
         WeatherCells.Now(seed, time, placeHere, pastSystems);
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * time), (float)(drifted.y * time)), pastSystems);
-        return Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h);
+        return Breeze(Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h), time);
     }
 
     // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.

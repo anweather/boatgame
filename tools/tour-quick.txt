@@ -1,6 +1,6 @@
-22e0035 Telemetry: every commit can carry what the agent work behind i
-9 the first crossing: arrived in 6 min 03 s | raft went 620 m (1.71 m/s), 620 m the way meant | aground 2 s | tipped to 21 deg | carried -0.3 to 1.8 m | aboard 100% | slowest frame 43 ms | view in something 0.0% of frames | body nearest the view 0.29 m (aboard), in the view 0.0%
-2 away from the wreck island under sail: 60 s | raft went 114 m (1.90 m/s), 114 m the way meant | aground 0 s | tipped to 11 deg | carried -0.4 to 1.0 m | aboard 100% | slowest frame 15 ms | view in something 0.0% of frames | body nearest the view 0.29 m (aboard), in the view 0.0%
-6 the storm, holding on: 40 s | raft went 19 m (0.48 m/s) | aground 0 s | tipped to 31 deg | carried -4.8 to 6.2 m | aboard 100% | slowest frame 24 ms | view in something 0.0% of frames | body nearest the view 0.28 m (aboard), in the view 0.0%
+3c3ebc4 docs: the handoff rewritten whole after the overnight run, the
+9 the first crossing: arrived in 5 min 53 s | raft went 620 m (1.75 m/s), 620 m the way meant | aground 1 s | tipped to 27 deg | carried -0.3 to 1.9 m | aboard 100% | slowest frame 41 ms | view in something 0.0% of frames | body nearest the view 0.29 m (aboard), in the view 0.0%
+2 away from the wreck island under sail: 60 s | raft went 107 m (1.79 m/s), 106 m the way meant | aground 2 s | tipped to 8 deg | carried -0.3 to 0.8 m | aboard 100% | slowest frame 15 ms | view in something 0.0% of frames | body nearest the view 0.29 m (aboard), in the view 0.0%
+6 the storm, holding on: 40 s | raft went 38 m (0.95 m/s) | aground 0 s | tipped to 38 deg | carried -4.6 to 7.8 m | aboard 100% | slowest frame 21 ms | view in something 0.0% of frames | body nearest the view 0.28 m (aboard), in the view 0.0%
 errors in the log: 0
-(the tour took 94 s of the clock for 465 s of game time)
+(the tour took 92 s of the clock for 455 s of game time)

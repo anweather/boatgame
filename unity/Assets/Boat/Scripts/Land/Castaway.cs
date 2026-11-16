@@ -47,6 +47,15 @@ public class Castaway : MonoBehaviour
     /// <summary>Where the raft is being built (in the shallows), and where you come to on the beach.</summary>
     public Vector3 Site { get; private set; }
     public Vector3 Camp { get; private set; }
+    /// <summary>The first breeze (B35; GLOSSARY: first breeze): a steady wind from the wreck island straight to the
+    /// village's dock, from the moment you are wrecked until the raft arrives there, so no weather can stop the first
+    /// crossing. The world's time it blows until: for ever while it blows, the moment of arriving once it has been let
+    /// go (it gives way over Sky.BreezeFades), never when there is none (a jump ahead, an older save). The keeper's
+    /// to decide; a crew member's machine follows (Net/NetWorld).</summary>
+    public double BreezeUntil { get; private set; } = double.NegativeInfinity;
+    public bool Breezing => double.IsPositiveInfinity(BreezeUntil);
+    /// <summary>How near the dock's head, and how near the home island's shore, the raft has arrived (m).</summary>
+    public const float ArrivedDock = 60f, ArrivedShore = 30f;
 
     IslandPlan plan;
     Quaternion siteTurn;
@@ -176,7 +185,37 @@ public class Castaway : MonoBehaviour
         Site = new Vector3(plan.dockFrom.x, 0.02f, plan.dockFrom.y);
         Camp = new Vector3(plan.village.x, plan.Height(plan.village) + 0.05f, plan.village.y);
         siteTurn = Quaternion.LookRotation(way, Vector3.up);
+        BreezeUntil = double.PositiveInfinity;
+        Blow();
         StartCoroutine(Run());
+    }
+
+    // The first breeze, into the sky's wind; and let go when the raft has arrived off the village (the keeper's).
+    void Blow()
+    {
+        var sky = Sky.Instance;
+        if (sky == null || plan == null) return;
+        if (Breezing && Done && raft != null && !raft.Stowed && Keeper)
+        {
+            var home = IslandPlan.Home(seed);
+            var at = new Vector2(raft.transform.position.x, raft.transform.position.z);
+            float dock = (at - home.DockHead).magnitude;
+            if (dock < ArrivedDock || (at - home.centre).magnitude < home.radius + ArrivedShore)
+            {
+                BreezeUntil = SeaClock.World;
+                Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "BREEZE let go at {0:0} s of the world's clock, the raft {1:0} m from the dock's head", BreezeUntil, dock));
+            }
+        }
+        sky.breezeToward = plan.villageWay;
+        sky.breezeStrength = IslandPlan.BreezeStrength;
+        sky.breezeUntil = BreezeUntil;
+    }
+
+    /// <summary>The first breeze as the host has it (a crew member's machine).</summary>
+    public void BreezeFollow(double until)
+    {
+        if (Begun) BreezeUntil = until;
     }
 
     IEnumerator Run()
@@ -407,6 +446,8 @@ public class Castaway : MonoBehaviour
     public class Saved
     {
         public bool begun, done, storm, mast;
+        /// <summary>The first breeze still blows (B35). A save from before there was one has none.</summary>
+        public bool breeze;
         public int logs;
         public Vector3[] partAt;
         public Quaternion[] partTurn;
@@ -415,7 +456,7 @@ public class Castaway : MonoBehaviour
 
     public Saved Save()
     {
-        var saved = new Saved { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced };
+        var saved = new Saved { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced, breeze = Breezing };
         saved.partAt = new Vector3[items.Length];
         saved.partTurn = new Quaternion[items.Length];
         saved.partLaid = new bool[items.Length];
@@ -446,6 +487,7 @@ public class Castaway : MonoBehaviour
             DropAt(i, saved.partAt[i], saved.partTurn[i], Vector3.zero);
         }
         if (!Done && saved.done && s != null) Finish(s);
+        BreezeUntil = saved.breeze ? double.PositiveInfinity : double.NegativeInfinity;
         Storm(saved.storm);
     }
 
@@ -491,6 +533,7 @@ public class Castaway : MonoBehaviour
         if (!CanSkip) return;
         SkipToRaft();
         Storm(false);
+        BreezeUntil = double.NegativeInfinity; // (jumped past the first crossing: the weather as it is)
         var home = IslandPlan.Home(seed);
         var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
         Put(new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + 12f), Quaternion.LookRotation(-way, Vector3.up));
@@ -501,6 +544,7 @@ public class Castaway : MonoBehaviour
     {
         if (!CanSkip) return;
         SkipToRaft();
+        BreezeUntil = double.NegativeInfinity;
         Storm(true);
         // (Bow to the seas, as a raft lying to them would be.)
         var sea = Sea.Instance;
@@ -514,6 +558,7 @@ public class Castaway : MonoBehaviour
         if (!CanSkip) return;
         SkipToRaft();
         Storm(false);
+        BreezeUntil = double.NegativeInfinity;
         var sea = Sea.Instance;
         var with = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
         Put(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
@@ -564,6 +609,7 @@ public class Castaway : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("Castaway.Update");
+        if (Begun) Blow();
         if (!Begun || Waiting || parts == null) return;
         var kb = UnityEngine.InputSystem.Keyboard.current;
         if (kb != null && kb.f6Key.wasPressedThisFrame) SkipToRaft();

@@ -17,6 +17,7 @@ public class NetWorld : NetworkBehaviour
     readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead
 
     readonly NetworkVariable<Vector4> seaByHand = new();   // with the wind by hand: its gusts, the swell's height and length, and 1 for the storm forced overhead
+    readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity); // the first breeze (Castaway.BreezeUntil, B35)
 
     // The raft's loose parts: where each lies, with its state as the fourth number (0 free, 1 laid, 2 and up held
     // by that client), and how it lies. The host's to keep.
@@ -74,6 +75,7 @@ public class NetWorld : NetworkBehaviour
             {
                 int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | ((cast.Jumps & 0xFF) << 10);
                 if (raftParts.Value != parts) raftParts.Value = parts;
+                if (!breezeUntil.Value.Equals(cast.BreezeUntil)) breezeUntil.Value = cast.BreezeUntil;
                 // (Each part's place, when it has moved a hand's breadth or changed hands.)
                 int n = cast.PartCount;
                 if (partPlace.Count != n)
@@ -111,6 +113,7 @@ public class NetWorld : NetworkBehaviour
             }
             return;
         }
+        if (cast != null && (raftParts.Value & 512) != 0) cast.BreezeFollow(breezeUntil.Value);
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
         if (cast != null && (raftParts.Value & 512) != 0 && partPlace.Count == cast.PartCount && partTurn.Count == partPlace.Count)
             for (int i = 0; i < partPlace.Count; i++) cast.ShowPart(i, partPlace[i], partTurn[i]);

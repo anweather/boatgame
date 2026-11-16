@@ -94,6 +94,9 @@ public sealed class IslandPlan
     /// a run dead before it. A raft slides off downwind and can steer little across the wind (B22): laid any other
     /// way, a raft too quick for its grip on the water was carried past the island.</summary>
     public const float WreckBearing = 35f;
+    /// <summary>The first breeze's strength (B35; GLOSSARY: first breeze): what the world's own wind is there in its
+    /// first six minutes (seed 1: 1.4 to 1.7), so the first crossing takes the same six minutes whenever it is made.</summary>
+    public const float BreezeStrength = 1.6f;
 
     static IslandPlan wreck;
     static int wreckFor = int.MinValue;

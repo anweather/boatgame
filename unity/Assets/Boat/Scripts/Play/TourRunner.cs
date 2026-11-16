@@ -37,9 +37,7 @@ public class TourRunner : MonoBehaviour
     void Line(string text)
     {
         lines.Add(text);
-        File.WriteAllText(file, string.Join("
-", lines) + "
-"); // (LF, as the repository is)
+        File.WriteAllText(file, string.Join("\n", lines) + "\n"); // (LF, as the repository is)
     }
 
     IEnumerator Leg(Probe p)
@@ -55,7 +53,12 @@ public class TourRunner : MonoBehaviour
         while (c == null || !c.Begun || c.Waiting || Sailor.Mine == null || Probe.Instance == null) { c = Castaway.Instance; yield return null; }
         // The shared clock from a fixed moment, whatever the loading took: the same weather and sea every run.
         double from = Time.timeAsDouble;
-        SeaClock.Source = () => 30.0 + (Time.timeAsDouble - from);
+        // ("-tour-from <seconds>" begins it later in the world's weather: B35, the first crossing when the wind has backed.)
+        double clock = 30.0;
+        var args = System.Environment.GetCommandLineArgs();
+        for (int i = 0; i + 1 < args.Length; i++)
+            if (args[i] == "-tour-from") double.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out clock);
+        SeaClock.Source = () => clock + (Time.timeAsDouble - from);
         SeaClock.Ahead = 0.0;
         yield return Seconds(1f);
         var p = Probe.Instance;
