@@ -7,7 +7,8 @@ using UnityEngine;
 // Report it follows the raft and the view: how far the raft went and how far toward where it was
 // meant to go, how long it sat on the ground, how far it tipped and how high and low the sea carried
 // it, whether you stayed aboard, the slowest frame, and how often the view was inside or against
-// something solid (and what).
+// something solid (and what). For a long stretch it can also steer the raft to a mark (a helmsman for
+// tests, never in the game), say when the raft got there, and run the whole world faster meanwhile.
 public class Probe : MonoBehaviour
 {
     public static Probe Instance { get; private set; }
@@ -19,6 +20,10 @@ public class Probe : MonoBehaviour
     int frames, touching;
     Vector3 last;
     readonly Dictionary<string, int> touched = new();
+    Vector3? mark;
+    float arriveWithin = 30f, arrived = -1f, nearest, until, scale = 1f;
+    bool ended;
+    float asked; // (real time) when whoever hurried the stretch last asked whether it was over
     static readonly Collider[] near = new Collider[8];
 
     void Awake() => Instance = this;
@@ -38,11 +43,60 @@ public class Probe : MonoBehaviour
         high = float.MinValue;
         frames = touching = 0;
         touched.Clear();
+        arrived = -1f;
+        nearest = float.MaxValue;
+        ended = false;
     }
+
+    /// <summary>Steer the raft to a mark (flat), as a helmsman would, until it comes within arriveWithin
+    /// of it; null lets go of the helm. Only while a mark is set does it touch the raft's steering.</summary>
+    public void SteerTo(Vector3? at)
+    {
+        if (mark != null && at == null && raft != null) raft.steer = 0f;
+        mark = at;
+    }
+
+    /// <summary>How near the mark counts as there (m).</summary>
+    public float ArriveWithin { get => arriveWithin; set => arriveWithin = value; }
+
+    /// <summary>Run the world this many times as fast (Time.timeScale) for at most this many seconds of
+    /// game time, or until the raft arrives; then back to 1, whatever the script that asked does.</summary>
+    public void Hurry(float times, float forSeconds)
+    {
+        scale = times;
+        until = time + forSeconds;
+        ended = false;
+        asked = Time.realtimeSinceStartup;
+        Time.timeScale = times;
+    }
+
+    /// <summary>Whether a hurried stretch is over (arrived, or out of time): its numbers then stand still.
+    /// Whoever hurried it must ask this now and then: unasked for 15 s (the script that asked was
+    /// stopped), the stretch ends and the time scale goes back to 1.</summary>
+    public bool Finished
+    {
+        get
+        {
+            asked = Time.realtimeSinceStartup;
+            return label != null && ended;
+        }
+    }
+
+    void Slow()
+    {
+        if (scale != 1f || Time.timeScale != 1f) Time.timeScale = 1f;
+        scale = 1f;
+        until = 0f;
+        if (mark != null && raft != null) raft.steer = 0f;
+        mark = null;
+    }
+
+    void OnDisable() => Slow();
 
     void Update()
     {
-        if (label == null) return;
+        using var cost = Cost.Of("Probe.Update");
+        if (label == null || ended) return;
         float dt = Time.deltaTime;
         time += dt;
         frames++;
@@ -57,7 +111,14 @@ public class Probe : MonoBehaviour
             tilt = Mathf.Max(tilt, down.y > 0f ? 180f : Mathf.Asin(Mathf.Clamp01(new Vector2(down.x, down.z).magnitude)) * Mathf.Rad2Deg);
             low = Mathf.Min(low, p.y);
             high = Mathf.Max(high, p.y);
+            if (mark is Vector3 m)
+            {
+                var to = new Vector3(m.x - p.x, 0f, m.z - p.z);
+                nearest = Mathf.Min(nearest, to.magnitude);
+                if (arrived < 0f && to.magnitude <= arriveWithin) arrived = time;
+            }
         }
+        if (until > 0f && (time >= until || arrived >= 0f || Time.realtimeSinceStartup - asked > 15f)) { Slow(); ended = true; }
         var s = Sailor.Mine;
         if (s != null && s.Aboard) aboard += dt;
         // The view inside or against something solid.
@@ -74,6 +135,20 @@ public class Probe : MonoBehaviour
         }
     }
 
+    // The helm, each physics step (with time hurried there are several to a frame, and a helm that
+    // moved once a frame lagged, yawed the raft about and gybed it: B01): full over at 40 degrees off
+    // the bearing to the mark, eased by how fast it is already turning.
+    void FixedUpdate()
+    {
+        if (label == null || ended || raft == null || !(mark is Vector3 m)) return;
+        var p = raft.transform.position;
+        var to = new Vector3(m.x - p.x, 0f, m.z - p.z);
+        var fwd = Vector3.ProjectOnPlane(raft.transform.forward, Vector3.up);
+        if (to.sqrMagnitude < 0.01f || fwd.sqrMagnitude < 1e-4f) return;
+        float yawRate = raft.Body.angularVelocity.y * Mathf.Rad2Deg;
+        raft.steer = Mathf.Clamp(Vector3.SignedAngle(fwd, to, Vector3.up) / 40f - yawRate / 60f, -1f, 1f);
+    }
+
     /// <summary>The stretch in a line.</summary>
     public string Report()
     {
@@ -82,6 +157,10 @@ public class Probe : MonoBehaviour
         var made = raft != null ? raft.transform.position - from : Vector3.zero;
         made.y = 0f;
         string line = string.Format(inv, "{0}: {1:0} s", label, time);
+        if (nearest < float.MaxValue)
+            line = arrived >= 0f
+                ? string.Format(inv, "{0}: arrived in {1:0} min {2:00} s", label, (int)arrived / 60, (int)arrived % 60)
+                : string.Format(inv, "{0}: not arrived in {1:0} min: {2:0} m short at the nearest", label, time / 60f, nearest - arriveWithin);
         if (raft != null)
         {
             line += string.Format(inv, " | raft went {0:0} m ({1:0.00} m/s)", made.magnitude, time > 0f ? made.magnitude / time : 0f);

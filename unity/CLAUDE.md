@@ -50,14 +50,20 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   Relay and Vivox on.
 - **After changing code:** `../tools/compile.sh` (the Editor takes the files in and compiles; any
   C# errors are printed, then "compiled"); `../tools/compile.sh build` also rebuilds the scene.
-- **Has it got harder to play, or worse:** `../tools/tour.sh` plays the same eight stretches by
+- **Has it got harder to play, or worse:** `../tools/tour.sh` plays the same nine stretches by
   script (walking the beach, leaving the wreck island, leaving the village by oar and by sail, the
-  open sea, the storm holding on and not, swimming at the raft) and writes a line of numbers for
-  each to `tools/tour.txt` (`Play/Probe`: how far the raft got and whether the way meant, seconds
-  aground, tilt, how the sea carried it, whether you stayed aboard, the slowest frame, how often
-  the view was inside something solid), then shows what changed since the last run. Five minutes,
-  no pictures. Run it after a change to the raft, the sea, the islands or the player, and commit
-  the file. (The view inside one's own body isn't seen by it: the body has no colliders.)
+  open sea, the storm holding on and not, swimming at the raft, and the whole first crossing) and
+  writes a line of numbers for each to `tools/tour.txt` (`Play/Probe`: how far the raft got and
+  whether the way meant, seconds aground, tilt, how the sea carried it, whether you stayed aboard,
+  the slowest frame, how often the view was inside something solid), then shows what changed since
+  the last run. No pictures. Run it after a change to the raft, the sea, the islands or the player,
+  and commit the file. (The view inside one's own body isn't seen by it: the body has no colliders.)
+  The crossing (stretch 9) begins Play mode again, so it sails the world's opening weather, and is
+  steered by a helmsman for tests (`Probe.SteerTo`, each physics step) for the village's dock head
+  with the whole world run eight times as fast (`Probe.Hurry`: the raft sails within 3% of its speed
+  at 1; 12 times was 5% slow, 16 times 10%); it says "arrived in M min S s" or how near it got in
+  40 minutes. A hurried stretch must be asked `Probe.Finished` at least every 15 s, or it ends
+  itself and puts the time scale back (a stopped script leaves no hurried world behind).
 - **What a player found wrong:** in a build, F10 saves a picture of the view and a line of where
   it was and what was going on (`HelmHud.Note`, in `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes`:
   `notes.txt` and a png each). Read the lines first; open a picture only where a line doesn't say enough.

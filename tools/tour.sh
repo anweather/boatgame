@@ -51,7 +51,25 @@ leg 30
 r "$RAFT c.SkipToSea(); s.Strand(raft.transform.position + raft.transform.right * 3f - UnityEngine.Vector3.up * 1.5f, 0f); s.TestLook(() => raft.transform.position - UnityEngine.Vector3.up * 0.6f); typeof(Sailor).GetField(\"testMove\", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField(\"testHold\", B).SetValue(s, 2); Probe.Instance.Begin(\"8 swimming at and under the raft\", UnityEngine.Vector3.zero); return 1;" >/dev/null
 leg 20
 
-echo "errors in the console: $(unity command --no-banner console get --level error --result-only 2>&1 | grep -c '"message"')" | tee -a "$out.new"
+# 9. The first crossing, in a fresh world (Play mode begun again: after the storm the sea stays high
+# for minutes, D12, and the wind has moved on): wrecked, the raft built where it is built, the sail
+# up, a helmsman (Probe.SteerTo) steering for the village's dock head, the whole world run eight
+# times as fast (Probe.Hurry: the raft sails the same, within 5%, B01) until it is within 30 m or 40
+# minutes of game time have gone. The Probe puts the time scale back itself, even if this script is
+# stopped.
+# (Play mode begun again may clear the console: count its errors first.)
+before="$(unity command --no-banner console get --level error --result-only 2>&1 | grep -c '"message"')"
+unity command --no-banner editor.playmode stop >/dev/null 2>&1; sleep 2
+unity command --no-banner editor.playmode start --run-in-background true >/dev/null
+sleep 24
+r "Castaway.Instance.Begin(); return 1;" >/dev/null
+sleep 12
+r "$RAFT c.SkipToRaft(); var way = new UnityEngine.Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"9 the first crossing\", way); Probe.Instance.SteerTo(Village.Instance.DockHead); Probe.Instance.Hurry(8f, 2400f); return 1;" >/dev/null
+n=0; until [ "$(r 'return Probe.Instance.Finished ? 1 : 0;')" = 1 ] || [ $n -gt 200 ]; do sleep 3; n=$((n+1)); done
+r "return Probe.Instance.Report() + (Probe.Instance.Finished ? \"\" : \" (stopped by the tour's clock)\");" | tee -a "$out.new"
+r "Probe.Instance.SteerTo(null); UnityEngine.Time.timeScale = 1f; return 1;" >/dev/null
+
+echo "errors in the console: $((before + $(unity command --no-banner console get --level error --result-only 2>&1 | grep -c '"message"')))" | tee -a "$out.new"
 unity command --no-banner editor.playmode stop >/dev/null 2>&1
 unity command --no-banner editor set_auto_tick --enabled false >/dev/null 2>&1
 if [ -f "$out" ]; then echo "--- against the last run:"; diff "$out" "$out.new" | cut -c1-240; fi
