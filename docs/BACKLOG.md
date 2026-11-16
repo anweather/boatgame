@@ -1,96 +1,96 @@
-# Backlog: the master tracker (2026-11-15)
+# Backlog
 
-Every task, one row. The why and the order are in `docs/ROADMAP.md`; each
-task's spec is the file in `docs/backlog/` named in its row; how an agent
-works through them unattended is `docs/backlog/README.md`.
+Made from `docs/backlog/tasks.json` by `node tools/backlog.mjs render`: change that file (or use
+`node tools/backlog.mjs set <id> <status>`), not this one. `node tools/backlog.mjs next` says what can be
+started now. The why and the milestones are in `docs/ROADMAP.md`; how a task is worked is
+`docs/backlog/README.md`.
 
-**Status:** `Ready` (a spec exists and nothing is waiting on the user) ·
-`Decide` (waits on a question in the roadmap) · `Doing` · `Done` ·
-`Blocked` (tried; the reason is in `docs/backlog/LOG.md`) · `Later` (no spec yet).
+**Status:** `ready` (can be started once what it needs is done) · `doing` · `done` · `blocked` · `decide`
+(waits on an answer from the user) · `later` (no spec yet). **Size:** S an hour or two · M half a day · L a
+day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · user · mac.
 
-**Size:** S an hour or two · M half a day · L a day or more.
+## How we work
 
-**Whoever finishes or stops a task changes its row here in the same commit.**
+| ID | Task | Size | Status | Who | Needs | Waits on | Spec |
+|---|---|---|---|---|---|---|---|
+| T01 | The backlog as a file with dependencies, and a script that says what is next | S | done | curator |  |  | `tools/backlog.mjs` |
+| C01 | No comments in code: the rule, and a check that fails a task whose changes add one | S | done | curator | T01 |  | `CLAUDE.md` |
+| L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | ready | curator |  | Andrew reviews the list |  |
+| L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | later | curator | L01 |  |  |
+| L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
+| C02 | Take the existing comments out of the code, moving what is still needed into the docs and decision records | L | later | builder | L02 | a spec |  |
 
 ## M1. The demo holds up
 
-| ID | Task | Size | Status | Needs | Spec |
-|---|---|---|---|---|---|
-| B01 | The tour sails the whole first crossing and says how long it took | S | Done | | `backlog/B01-tour-the-first-crossing.md` |
-| B22 | The first crossing takes about six minutes (the user's answer to Q1) | S | Done | B01 | `backlog/B22-the-first-crossing-in-six-minutes.md` |
-| B02 | Two players build the raft together (a test, and what it finds) | M | Done | | `backlog/B02-two-build-the-raft.md` |
-| B19 | The view is never inside your own body (and the tour can tell) | S | Done | | `backlog/B19-view-clear-of-the-body.md` |
-| B27 | Two on a deck: crew weight heels the boat; nobody stands in anybody | M | Done | | `backlog/B27-crew-weight-and-room.md` |
-| B04 | Getting back aboard after going over the side | S | Done | | `backlog/B04-back-aboard.md` |
-| B16 | Saves you can trust: a version, a save on leaving, the crew's places | S | Done | | `backlog/B16-saves-to-trust.md` |
-| B14 | Settings: sound, mouse, resolution; kept between runs | M | Done | | `backlog/B14-settings.md` |
-| B15 | The menu by gamepad, the join code too | S | Done | B14 | `backlog/B15-menu-by-pad.md` |
-| B08 | The ring says what a hand is about to take | S | Done | | `backlog/B08-ring-says-what.md` |
-| B17 | Frame rate measured with everything in, and what it costs | S | Done | | `backlog/B17-frame-rate-again.md` |
-| B20 | Housekeeping: the polar probe rerun, the glossary in order, stale docs | S | Done | | `backlog/B20-housekeeping.md` |
-| B03 | Tying up at the dock | M | Done | | `backlog/B03-tying-up.md` |
-| B06 | Surf that is waves: rollers by distance from the shore, and the boat feels them | L | Ready | | `backlog/B06-surf-that-is-waves.md` |
-| B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
-| B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |
-| B35 | The first crossing's wind: a steady breeze from the wreck island straight to the village, from building the raft to arriving; the weather's own after (the user, 2026-11-16) | S | Done | | `backlog/B35-the-first-crossings-wind.md` |
-| B36 | The tiller made plain: a rudder blade seen under the stern, turning with the tiller (the user, 2026-11-16: "is it obvious which way you turn it") | S | Blocked | the longship's helm kneels with its eyes below its own stern, so no blade there can be seen from it (branch `task/B36-the-rudder-seen`; raft and canoe pass) | `backlog/B36-the-rudder-seen.md` |
-| B37 | A jump puts the raft on the water where it is, not at a fixed height (found by B35: `Castaway.Put` sets 0.2 m at the village and 0.3 m in the storm, so a jump into a high sea can throw the raft out of the water in its first second; the storm stretches' 26 degree pitch at 0.5 s looks like this; the tour has `TourRunner.Afloat` for its own puts) | S | Later | a spec | `backlog/LOG.md`, B35 |
-| B38 | `tools/tour.sh` marks the build made only once it was (found by B35: the stamp is touched before the build, so a build that fails to start leaves the next tour on the old build) | S | Later | a spec | `backlog/LOG.md`, B35 |
-| B21 | Leaving the village under sail | M | Decide | Q3 | |
-| B34 | Hanging on to the raft's side in the storm, the view goes inside its logs (42 to 44% of frames; found by B04) | S | Later | a spec | `backlog/LOG.md`, B04 |
-| B33 | The raft makes no way running before a light wind once a sea has built from another quarter (found by B01: 0.15 m/s at minute 14 of the world's clock, in 1x and 8x alike) | M | Later | a spec | `backlog/LOG.md`, B01 |
-| B28 | Voices heard by people; the horn by ear | S | Blocked | two people, two machines | (the user's: host online from the menu, talk, walk apart, pick up the horn) |
+| ID | Task | Size | Status | Who | Needs | Waits on | Spec |
+|---|---|---|---|---|---|---|---|
+| B01 | The tour sails the whole first crossing and says how long it took | S | done | builder |  |  | `docs/backlog/B01-tour-the-first-crossing.md` |
+| B22 | The first crossing takes about six minutes | S | done | builder | B01 |  | `docs/backlog/B22-the-first-crossing-in-six-minutes.md` |
+| B02 | Two players build the raft together | M | done | builder |  |  | `docs/backlog/B02-two-build-the-raft.md` |
+| B19 | The view is never inside your own body | S | done | builder |  |  | `docs/backlog/B19-view-clear-of-the-body.md` |
+| B27 | Two on a deck: the crew's weight tips the boat, and nobody stands inside anybody | M | done | builder |  |  | `docs/backlog/B27-crew-weight-and-room.md` |
+| B04 | Getting back aboard after falling in | S | done | builder |  |  | `docs/backlog/B04-back-aboard.md` |
+| B16 | Saves you can trust | S | done | builder |  |  | `docs/backlog/B16-saves-to-trust.md` |
+| B14 | Settings: sound, mouse, screen size; kept between runs | M | done | builder |  |  | `docs/backlog/B14-settings.md` |
+| B15 | The menu works with a gamepad, the join code too | S | done | builder | B14 |  | `docs/backlog/B15-menu-by-pad.md` |
+| B08 | The aiming ring shows what your hand is about to grab | S | done | builder |  |  | `docs/backlog/B08-ring-says-what.md` |
+| B17 | Frame rate measured with everything in | S | done | builder |  |  | `docs/backlog/B17-frame-rate-again.md` |
+| B20 | Housekeeping: boat speed tables rerun, glossary in order, stale docs | S | done | builder |  |  | `docs/backlog/B20-housekeeping.md` |
+| B03 | Tying the raft up at the dock | M | done | builder |  |  | `docs/backlog/B03-tying-up.md` |
+| B35 | A steady wind carries the first trip to the village whatever the weather | S | done | builder |  |  | `docs/backlog/B35-the-first-crossings-wind.md` |
+| B36 | A visible rudder, so you can see which way you are steering | S | doing | builder |  |  | `docs/backlog/B36-the-rudder-seen.md` |
+| P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
+| D01 | Decide how a new game makes sure the first thing you do is reach the village (the wind alone; no boat upgrades until you have been there; the raft visibly failing so you must land) | S | decide | user |  | Andrew's choice; any crisis must show its sign from the start (no chance, D2) |  |
+| B39 | Keep the steady first wind until the raft is tied up or someone is ashore at the village, not just near the dock | S | decide | builder | B35 | Andrew's yes; then a spec |  |
+| B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | ready | builder |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
+| B07 | The storm looks like a storm | M | ready | builder |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
+| B05 | Sound: what is missing, and levels by number | M | ready | builder |  |  | `docs/backlog/B05-sound.md` |
+| B37 | Jumping ahead puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
+| B38 | The tour script only marks the game as built once the build worked | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
+| B34 | Hanging on to the raft's side in the storm, the view goes inside its logs | S | later | builder |  | a spec; found by B04, docs/backlog/LOG.md |  |
+| B33 | The raft stops dead in a light wind when old waves are still running from another direction | M | later | builder |  | a spec; found by B01, docs/backlog/LOG.md |  |
+| B21 | Leaving the village under sail (the wind that brings you pins you there) | M | decide | builder |  | Q3 in docs/ROADMAP.md |  |
+| B28 | Voices and the horn heard by real people | S | blocked | user |  | two people on two machines |  |
 
 ## M2. A reason to go and a reason to come back
 
-| ID | Task | Size | Status | Needs | Spec |
-|---|---|---|---|---|---|
-| B09 | Flax: something to find and carry home (Q4 answered: flax) | M | Ready | | `backlog/B09-something-to-carry.md` |
-| B10 | The village weaves it into a bigger sail, and the raft is faster for it (Q4, Q5 answered) | L | Ready | B09 | `backlog/B10-the-village-makes.md` |
-| B11 | Washed up: losing the boat is not the end | M | Ready | | `backlog/B11-washed-up.md` |
+| ID | Task | Size | Status | Who | Needs | Waits on | Spec |
+|---|---|---|---|---|---|---|---|
+| B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | ready | builder |  |  | `docs/backlog/B11-washed-up.md` |
+| B09 | Flax: something to find on another island and carry home | M | ready | builder |  |  | `docs/backlog/B09-something-to-carry.md` |
+| B10 | The village weaves the flax into a bigger sail, and the raft is faster for it | L | ready | builder | B09 |  | `docs/backlog/B10-the-village-makes.md` |
 
 ## M3. Finding your way
 
-| ID | Task | Size | Status | Needs | Spec |
-|---|---|---|---|---|---|
-| B13 | Smoke means a village: seen-from-afar as its own thing, for every village (Q2 answered: no beacons) | M | Later | a second village | `backlog/B13-beacons.md` |
-| B31 | A volcano: a plume seen from far off, an eruption now and then | L | Decide | Q9 (the user said "maybe") | |
-| B12 | A mark to hold a heading by | M | Later | D16 step 3 is not designed | |
-| B23 | The first chart | L | Later | P3 on paper (Q7) | |
-| B24 | A compass, found | M | Later | B12 | |
+| ID | Task | Size | Status | Who | Needs | Waits on | Spec |
+|---|---|---|---|---|---|---|---|
+| B13 | Smoke means a village: seen from afar, for every village | M | later | builder |  | a second village | `docs/backlog/B13-beacons.md` |
+| B31 | A volcano: a plume seen from far off | L | decide | builder |  | Q9 in docs/ROADMAP.md |  |
+| B12 | Something to hold a heading by (the sun, the pole star) | M | later | builder |  | the design (D16 step 3) |  |
+| B23 | The first chart | L | later | builder |  | the charting paper prototype played (Q7) |  |
+| B24 | A compass, found | M | later | builder | B12 |  |  |
 
 ## M4. A game around it
 
-| ID | Task | Size | Status | Needs | Spec |
-|---|---|---|---|---|---|
-| B25 | A start screen; a world per save | M | Later | B16 | |
-| B26 | The updater (Velopack, from the 5e game: D1) | M | Later | | |
-| B29 | Quality settings; the benchmark on an RTX 4070 and one weak machine | M | Later | B17, another machine | |
-| B18 | A figure of our own in place of the dressed robot | M | Decide | Q6 | |
-| B32 | Villagers: adults and children, men and women, pets; life in the village (the user, Q5: "eventually") | L | Later | Q6 (the figure), B10 | |
+| ID | Task | Size | Status | Who | Needs | Waits on | Spec |
+|---|---|---|---|---|---|---|---|
+| B25 | A start screen; a world per save | M | later | builder | B16 |  |  |
+| B26 | The updater, so friends always have the newest build | M | later | builder |  |  |  |
+| B29 | Quality settings; frame rate on an RTX 4070 and one weak machine | M | later | builder | B17 | another machine |  |
+| B18 | A player figure of our own in place of the dressed robot | M | decide | builder |  | Q6 in docs/ROADMAP.md |  |
+| B32 | Villagers: adults and children, pets, life in the village | L | later | builder | B18, B10 |  |  |
 
-## Later, unsorted
+## Later
 
-**Effects on the cells of a boat's model** (the user, 2026-11-16): the models cut into cells, each with its own
-state, the way the Punchy game's chemistry does it (wood damp, wet, burning, and an effect spreading cell to cell
-over a larger boat), without the spells. Not on the sea's water, or only at a coarser grain than on the models.
-Look at `Punchy-chemistry` on this machine first.
+| ID | Task | Size | Status | Who | Needs | Waits on | Spec |
+|---|---|---|---|---|---|---|---|
+| S01 | A written study of the 5e game's engine for effects on materials (cells that get damp, wet, burn, and spread) | M | doing | mac |  |  | `branch study/5e-effects-engine, docs/studies/5e-effects-engine.md` |
+| X01 | Effects on the cells of a boat (damp, wet, burning wood, spreading over a big boat), from the 5e game's engine; not on the sea, or coarser there | L | later | builder | S01 | the study, then a spec |  |
 
+## Ideas with no task yet
 
-Food and water on a crossing · tiring in the water · tides over a reef ·
-seasons · fog · the rogue wave · the song's verses and the special island ·
-the myth islands · villagers with jobs · research · better boats (U3) · the
-longship and a crew to row it · charts as items · whales, weed lines ·
-bushes, rocks, paths and fresh water on islands · real caves · ropes that
-are ropes.
+Food and water on a crossing · tiring in the water · tides over a reef · seasons · fog · the rogue wave · the song's verses and the special island · the myth islands · villagers with jobs · research · better boats · the longship and a crew to row it · charts as items · whales, weed lines · bushes, rocks, paths and fresh water on islands · real caves · ropes that are ropes.
 
-## Done (for the record; the detail is in git and `docs/HANDOFF.md`)
+## Before this list
 
-The sea, the weather, the sky, day and night, islands, birds, fish, reef and
-tunnels (D10 to D15) · three hulls and a raft on one physics, breaking a mast,
-lashing boats (D4, D9) · first-person hands, going ashore, swimming, diving ·
-multiplayer through Relay, voices, the horn · the anchor · the village's look,
-its fire, smoke and dock · the wrecked beginning and the raft built from parts
-(D16) · hanging on, hauling aboard, pulling a crew mate up, diving off ·
-falling off a tipped deck · four jump-ahead points · the menu, save and load ·
-the tour and F10 notes · Alpha 0.0.1 to 0.0.4 released.
+Built before this list began: the sea, the weather, the sky, day and night, islands, birds, fish, reef and tunnels · three hulls and a raft on one physics, breaking a mast, lashing boats · first-person hands, going ashore, swimming, diving · multiplayer, voices, the horn · the anchor · the village's look, its fire, smoke and dock · the wrecked beginning and the raft built from parts · hanging on, hauling aboard, pulling a crew mate up · four jump-ahead points · the menu, save and load · the tour and playtest notes · Alpha 0.0.1 to 0.0.4 released.

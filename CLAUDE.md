@@ -20,4 +20,17 @@ answer the question first.
   shader, probes and scene builders. It's a starting point, not a rule: copy
   what's good for this game, rework or replace what isn't, and don't add a
   dependency on that repo.
+- **No comments in code** (the user, 2026-11-16): write none, of any kind,
+  in C# or shader code you add or change, and no `///` summaries. A comment
+  goes stale, costs every later change, and can excuse code that does the
+  wrong thing. Say it with names and tests; a decision goes in an ADR, how to
+  use a thing goes in `unity/CLAUDE.md`. `node tools/backlog.mjs comments`
+  fails a task whose changes add one. The comments already there are being
+  taken out (task C02): don't add to them.
+- **The backlog is `docs/backlog/tasks.json`**: every task, its status and
+  what it needs. `node tools/backlog.mjs next` says what can be started;
+  `set <id> <status>` changes a task and rewrites `docs/BACKLOG.md`, which
+  is made from the file and never edited by hand.
+- **Say it plainly to the user:** a task by what it does, not its number
+  alone; what the player would see, not the project's coined words.
 - Line endings are LF.

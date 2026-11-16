@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const file = join(root, 'docs', 'backlog', 'tasks.json');
+const statuses = ['ready', 'doing', 'done', 'blocked', 'decide', 'later'];
+const people = ['builder', 'curator', 'user', 'mac'];
+const usage = `node tools/backlog.mjs <command>
+  next [who]            what can be started now, in order (who: ${people.join(', ')})
+  list [status]         every task, or those with one status
+  show <id>             one task, what it needs and what needs it
+  set <id> <status>     change a task's status (${statuses.join(', ')}) and rewrite docs/BACKLOG.md
+  check                 fail on an unknown id, a cycle, a bad status, a ready task with no spec
+  render                rewrite docs/BACKLOG.md from tasks.json
+  comments [base]       fail if the changes since base (default origin/u1-sailing-test) add a comment to code`;
+
+const load = () => JSON.parse(readFileSync(file, 'utf8'));
+const save = (data) => writeFileSync(file, JSON.stringify(data, null, 2).replace(/\{\n\s+("id": "[^"]+",[\s\S]*?)\n\s+\}/g, (m) => compact(m)) + '\n');
+const compact = (m) => '{ ' + m.slice(1, -1).trim().replace(/\n\s+/g, ' ').replace(/\[ /g, '[').replace(/ \]/g, ']') + ' }';
+
+function problems(data) {
+  const found = [];
+  const byId = new Map();
+  for (const t of data.tasks) {
+    if (byId.has(t.id)) found.push(`${t.id}: listed twice`);
+    byId.set(t.id, t);
+    if (!statuses.includes(t.status)) found.push(`${t.id}: status "${t.status}"`);
+    if (!people.includes(t.who)) found.push(`${t.id}: who "${t.who}"`);
+    if (!data.groups.some((g) => g.id === t.group)) found.push(`${t.id}: group "${t.group}"`);
+    if (t.status === 'ready' && t.who === 'builder' && !t.spec) found.push(`${t.id}: ready for a builder with no spec`);
+  }
+  for (const t of data.tasks) for (const n of t.needs) if (!byId.has(n)) found.push(`${t.id}: needs ${n}, which is not a task`);
+  const state = new Map();
+  const walk = (id, path) => {
+    if (state.get(id) === 2 || !byId.has(id)) return;
+    if (state.get(id) === 1) { found.push(`a cycle: ${[...path, id].join(' -> ')}`); return; }
+    state.set(id, 1);
+    for (const n of byId.get(id).needs) walk(n, [...path, id]);
+    state.set(id, 2);
+  };
+  for (const t of data.tasks) walk(t.id, []);
+  return found;
+}
+
+const open = (data, t) => t.needs.filter((n) => data.tasks.find((x) => x.id === n)?.status !== 'done');
+const line = (data, t) => {
+  const waiting = open(data, t);
+  return `${t.id.padEnd(4)} ${t.status.padEnd(7)} ${t.size} ${t.who.padEnd(7)} ${t.name}` +
+    (waiting.length ? `  [needs ${waiting.join(', ')}]` : '') + (t.waits ? `  [waits on: ${t.waits}]` : '');
+};
+
+function render(data) {
+  const out = ['# Backlog', '', 'Made from `docs/backlog/tasks.json` by `node tools/backlog.mjs render`: change that file (or use', '`node tools/backlog.mjs set <id> <status>`), not this one. `node tools/backlog.mjs next` says what can be', 'started now. The why and the milestones are in `docs/ROADMAP.md`; how a task is worked is', '`docs/backlog/README.md`.', '', '**Status:** `ready` (can be started once what it needs is done) · `doing` · `done` · `blocked` · `decide`', '(waits on an answer from the user) · `later` (no spec yet). **Size:** S an hour or two · M half a day · L a', 'day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · user · mac.', ''];
+  for (const g of data.groups) {
+    const tasks = data.tasks.filter((t) => t.group === g.id);
+    if (!tasks.length) continue;
+    out.push(`## ${g.name}`, '', '| ID | Task | Size | Status | Who | Needs | Waits on | Spec |', '|---|---|---|---|---|---|---|---|');
+    for (const t of tasks) out.push(`| ${t.id} | ${t.name} | ${t.size} | ${t.status} | ${t.who} | ${t.needs.join(', ')} | ${t.waits ?? ''} | ${t.spec ? '`' + t.spec + '`' : ''} |`);
+    out.push('');
+  }
+  out.push('## Ideas with no task yet', '', data.ideas, '', '## Before this list', '', data.before, '');
+  writeFileSync(join(root, 'docs', 'BACKLOG.md'), out.join('\n'));
+}
+
+function addedComments(base) {
+  const diff = execFileSync('git', ['-C', root, 'diff', '--unified=0', base, '--', '*.cs', '*.shader', '*.hlsl', '*.compute'], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  const found = [];
+  let path = '', at = 0;
+  for (const text of diff.split('\n')) {
+    if (text.startsWith('+++ ')) { path = text.slice(6); continue; }
+    const hunk = /^@@ -\S+ \+(\d+)/.exec(text);
+    if (hunk) { at = Number(hunk[1]); continue; }
+    if (!text.startsWith('+') || text.startsWith('+++')) continue;
+    const code = text.slice(1).replace(/@"(?:[^"]|"")*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])'/g, '""');
+    if (/\/\/|\/\*|^\s*\*/.test(code)) found.push(`${path}:${at}: ${text.slice(1).trim().slice(0, 100)}`);
+    at++;
+  }
+  return found;
+}
+
+const [command, a, b] = process.argv.slice(2);
+const data = load();
+const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
+
+if (command === 'next') {
+  const bad = problems(data);
+  if (bad.length) fail(bad);
+  const can = data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && (!a || t.who === a));
+  const doing = data.tasks.filter((t) => t.status === 'doing' && (!a || t.who === a));
+  if (doing.length) console.log('In hand:\n' + doing.map((t) => '  ' + line(data, t)).join('\n'));
+  console.log(can.length ? 'Can be started, in order:\n' + can.map((t) => '  ' + line(data, t)).join('\n') : 'Nothing can be started.');
+  const ask = data.tasks.filter((t) => t.status === 'decide');
+  if (ask.length && !a) console.log('Waiting on an answer from the user:\n' + ask.map((t) => '  ' + line(data, t)).join('\n'));
+} else if (command === 'list') {
+  console.log(data.tasks.filter((t) => !a || t.status === a).map((t) => line(data, t)).join('\n'));
+} else if (command === 'show') {
+  const t = data.tasks.find((x) => x.id === a);
+  if (!t) fail([`no task ${a}`]);
+  console.log(line(data, t));
+  if (t.spec) console.log(`  spec: ${t.spec}`);
+  for (const n of t.needs) console.log('  needs: ' + line(data, data.tasks.find((x) => x.id === n)));
+  for (const x of data.tasks.filter((x) => x.needs.includes(t.id))) console.log('  needed by: ' + line(data, x));
+} else if (command === 'set') {
+  const t = data.tasks.find((x) => x.id === a);
+  if (!t) fail([`no task ${a}`]);
+  if (!statuses.includes(b)) fail([`status must be one of: ${statuses.join(', ')}`]);
+  t.status = b;
+  const bad = problems(data);
+  if (bad.length) fail(bad);
+  save(data);
+  render(data);
+  console.log(line(data, t));
+} else if (command === 'check') {
+  const bad = problems(data);
+  if (bad.length) fail(bad);
+  console.log(`${data.tasks.length} tasks, no problems`);
+} else if (command === 'render') {
+  const bad = problems(data);
+  if (bad.length) fail(bad);
+  render(data);
+  console.log('docs/BACKLOG.md written');
+} else if (command === 'comments') {
+  const found = addedComments(a ?? 'origin/u1-sailing-test');
+  if (found.length) fail([`${found.length} added line(s) with a comment (CLAUDE.md: no comments in code):`, ...found]);
+  console.log('no comments added');
+} else {
+  console.log(usage);
+}

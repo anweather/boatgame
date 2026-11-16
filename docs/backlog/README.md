@@ -1,6 +1,6 @@
 # Working the backlog unattended
 
-For an agent (or a person) taking tasks from `docs/BACKLOG.md` with nobody
+For an agent (or a person) taking tasks from the backlog (`docs/backlog/tasks.json`; `node tools/backlog.mjs next`) with nobody
 to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 `docs/HANDOFF.md`, then the spec of the task.
 
@@ -42,12 +42,13 @@ the user has said yes.
 
 ## One task
 
-1. Mark the row `Doing` in `docs/BACKLOG.md`.
+1. `node tools/backlog.mjs set <id> doing` (it rewrites `docs/BACKLOG.md`; never edit that file by hand).
 2. Branch from the tip of `u1-sailing-test`: `task/B07-the-storm-looks-it`.
 3. Build what the spec's **Build** says, inside its **Not in this task**.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.
-5. Always, as well: the tests pass; `tools/tour.sh` shows no number worse
+5. Always, as well: `node tools/backlog.mjs comments` says "no comments added" (CLAUDE.md: no comments in
+   code); the tests pass; `tools/tour.sh` shows no number worse
    that the task did not mean to change (commit the new `tools/tour.txt`);
    `tools/build.sh` succeeds and the build starts (`tools/net.sh <folder> 30`
    prints two players and a rudder at 35 degrees).
@@ -57,7 +58,7 @@ the user has said yes.
 7. Commit on the task's branch, in the repository's style (a sentence saying
    what the game now does), with the trailers the session gives.
 8. **If every check passed:** merge into `u1-sailing-test` (fast-forward),
-   push, mark the row `Done`.
+   push, `node tools/backlog.mjs set <id> done`.
    **If not, after an honest try:** push the branch as it is, mark the row
    `Blocked`, and do not merge. Go on to the next task from a clean
    `u1-sailing-test`.
