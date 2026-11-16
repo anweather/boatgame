@@ -10,8 +10,8 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P2 | The crossing | Is "my boat isn't good enough" tension, or frustration? Do signs make hidden danger fair? | `paper/P2-crossing.md` |
 | P3 | Charting | Is making a map fun as a main goal? | `paper/P3-charting.md` |
 | P4 | Two web toys | Does the hull model feel right? (side view: buoyancy, tipping, water sloshing in the hull; top view: sailing with keel and drag) | skipped: U1 answers it in Unity |
-| U1 | The sailing test | Is driving a boat fun? The water and boats for real | below; started |
-| U2 | Building boats | Is building and changing a boat from parts fun? (D9) | below; started |
+| U1 | The sailing test | Is driving a boat fun? The water and boats for real | below; built but for the updater; its question waits on the M1 playtest |
+| U2 | Building boats | Is building and changing a boat from parts fun? (D9) | below; lashing, mending and the raft from its parts built |
 | U3 | Better boats | Does a new resource make a boat you can feel is better (and different)? | below; not started |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
@@ -73,6 +73,14 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
 the lagoon and out through the gap, and wants to try the longship. Play it
 and write it up in `playtests/`.
 
+**Where it stands (2026-11-16):** steps 1 to 4 are built and step 6 grew
+(the polar probe, rerun in `playtests/2026-11-16-probe-again.md`; the tour,
+`tools/tour.sh`; two copies on one machine agree, `tools/net.sh`). Online is
+done: two players through Relay with voices. Step 5, the updater, is not
+(B26). The game grew out of the test: the scene is still the sailing test's,
+but a played build begins wrecked (D16). Nobody who has never sailed has
+played it yet: that is M1's playtest.
+
 ## U2: building boats from parts (D9)
 
 Boats are parts you put together with your hands: hulls, spars (masts and
@@ -99,6 +107,10 @@ is what you sail.
 
 A paper pass is still cheap for the gathering side: is the gather-and-build
 list a chore or a goal?
+
+**Where it stands (2026-11-16):** step 1 is built; step 3 is built for the
+raft only (four logs and a mast carried to its frame on the wreck island's
+beach, D16, by one or two players); steps 2 and 4 are not.
 
 ## U3: better boats (after U2)
 
