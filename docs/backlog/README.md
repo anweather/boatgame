@@ -47,8 +47,8 @@ the user has said yes.
 3. Build what the spec's **Build** says, inside its **Not in this task**.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.
-5. Always, as well: `node tools/backlog.mjs comments` says "no comments added" (CLAUDE.md: no comments in
-   code); the tests pass; `tools/tour.sh` shows no number worse
+5. Always, as well: `node tools/lint.mjs` ends with "no errors" (CLAUDE.md: no comments in code but one at
+   the top of a file); the tests pass; `tools/tour.sh` shows no number worse
    that the task did not mean to change (commit the new `tools/tour.txt`);
    `tools/build.sh` succeeds and the build starts (`tools/net.sh <folder> 30`
    prints two players and a rudder at 35 degrees).

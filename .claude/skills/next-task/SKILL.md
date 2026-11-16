@@ -33,7 +33,7 @@ Only one builder at a time: there is one Unity Editor and one build folder. Not 
    its own; and what to report (done or blocked, the number or file behind each "Done when" line, what it
    found on the way, questions for the user, checked apart from inferred).
 3. When it reports: read its entry in `docs/backlog/LOG.md` and `git diff` against the spec, run
-   `node tools/backlog.mjs comments <the commit before the task>`, and check the status it set. Turn what
+   `node tools/lint.mjs --base <the commit before the task>`, and check the status it set. Turn what
    it found into tasks. Then tell the user what was proved, what was not, and what waits on them.
 
 The curating session does not build. It may change the docs, the specs, `tasks.json` and this tooling,

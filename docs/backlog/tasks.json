@@ -10,11 +10,11 @@
   ],
   "tasks": [
     { "id": "T01", "name": "The backlog as a file with dependencies, and a script that says what is next", "group": "process", "size": "S", "status": "done", "who": "curator", "needs": [], "spec": "tools/backlog.mjs" },
-    { "id": "C01", "name": "No comments in code: the rule, and a check that fails a task whose changes add one", "group": "process", "size": "S", "status": "done", "who": "curator", "needs": ["T01"], "spec": "CLAUDE.md" },
+    { "id": "C01", "name": "No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones", "group": "process", "size": "S", "status": "done", "who": "curator", "needs": ["T01"], "spec": "tools/lint.mjs" },
     { "id": "L01", "name": "Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced", "group": "process", "size": "S", "status": "ready", "who": "curator", "needs": [], "waits": "Andrew reviews the list" },
     { "id": "L02", "name": "Rewrite the glossary and every doc in the agreed words, in plain sentences", "group": "process", "size": "M", "status": "later", "who": "curator", "needs": ["L01"] },
     { "id": "L03", "name": "Rename things in the code to the agreed words", "group": "process", "size": "M", "status": "later", "who": "builder", "needs": ["L02"], "waits": "a spec" },
-    { "id": "C02", "name": "Take the existing comments out of the code, moving what is still needed into the docs and decision records", "group": "process", "size": "L", "status": "later", "who": "builder", "needs": ["L02"], "waits": "a spec" },
+    { "id": "C02", "name": "Take the existing comments out of the code (2,371 lines in 92 files), keeping one at the top of each file and moving what is still needed into the docs and decision records", "group": "process", "size": "L", "status": "later", "who": "builder", "needs": ["L02"], "waits": "a spec" },
     { "id": "B01", "name": "The tour sails the whole first crossing and says how long it took", "group": "M1", "size": "S", "status": "done", "who": "builder", "needs": [], "spec": "docs/backlog/B01-tour-the-first-crossing.md" },
     { "id": "B22", "name": "The first crossing takes about six minutes", "group": "M1", "size": "S", "status": "done", "who": "builder", "needs": ["B01"], "spec": "docs/backlog/B22-the-first-crossing-in-six-minutes.md" },
     { "id": "B02", "name": "Two players build the raft together", "group": "M1", "size": "M", "status": "done", "who": "builder", "needs": [], "spec": "docs/backlog/B02-two-build-the-raft.md" },

@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,8 +13,7 @@ const usage = `node tools/backlog.mjs <command>
   show <id>             one task, what it needs and what needs it
   set <id> <status>     change a task's status (${statuses.join(', ')}) and rewrite docs/BACKLOG.md
   check                 fail on an unknown id, a cycle, a bad status, a ready task with no spec
-  render                rewrite docs/BACKLOG.md from tasks.json
-  comments [base]       fail if the changes since base (default origin/u1-sailing-test) add a comment to code`;
+  render                rewrite docs/BACKLOG.md from tasks.json`;
 
 const load = () => JSON.parse(readFileSync(file, 'utf8'));
 const save = (data) => writeFileSync(file, JSON.stringify(data, null, 2).replace(/\{\n\s+("id": "[^"]+",[\s\S]*?)\n\s+\}/g, (m) => compact(m)) + '\n');
@@ -65,22 +63,6 @@ function render(data) {
   writeFileSync(join(root, 'docs', 'BACKLOG.md'), out.join('\n'));
 }
 
-function addedComments(base) {
-  const diff = execFileSync('git', ['-C', root, 'diff', '--unified=0', base, '--', '*.cs', '*.shader', '*.hlsl', '*.compute'], { encoding: 'utf8', maxBuffer: 1 << 28 });
-  const found = [];
-  let path = '', at = 0;
-  for (const text of diff.split('\n')) {
-    if (text.startsWith('+++ ')) { path = text.slice(6); continue; }
-    const hunk = /^@@ -\S+ \+(\d+)/.exec(text);
-    if (hunk) { at = Number(hunk[1]); continue; }
-    if (!text.startsWith('+') || text.startsWith('+++')) continue;
-    const code = text.slice(1).replace(/@"(?:[^"]|"")*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])'/g, '""');
-    if (/\/\/|\/\*|^\s*\*/.test(code)) found.push(`${path}:${at}: ${text.slice(1).trim().slice(0, 100)}`);
-    at++;
-  }
-  return found;
-}
-
 const [command, a, b] = process.argv.slice(2);
 const data = load();
 const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
@@ -122,10 +104,6 @@ if (command === 'next') {
   if (bad.length) fail(bad);
   render(data);
   console.log('docs/BACKLOG.md written');
-} else if (command === 'comments') {
-  const found = addedComments(a ?? 'origin/u1-sailing-test');
-  if (found.length) fail([`${found.length} added line(s) with a comment (CLAUDE.md: no comments in code):`, ...found]);
-  console.log('no comments added');
 } else {
   console.log(usage);
 }
