@@ -133,6 +133,8 @@ public class Sailor : MonoBehaviour, ICrew
     Vector3 diveSpeed;
     bool diveWet;
     float pulled;
+    /// <summary>How far through pulling a crew mate aboard (0 to 1).</summary>
+    public float PullShare => Mathf.Clamp01(pulled / Mathf.Max(pullFor, 0.01f));
 
     /// <summary>A crew mate has pulled this sailor aboard a boat (it was in the water by it): on deck, at a place.</summary>
     public void PulledAboard(Boat b, Vector3 where)
@@ -828,7 +830,9 @@ public class Sailor : MonoBehaviour, ICrew
                 // Hanging on: the hands that hold are on the boat's side. Diving: head first, the way it goes.
                 Vector3? Grip(int i) => HangingOn != null && held[i]
                     ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f) : (Vector3?)null;
-                robot.Pose(head, yaw, moving * (Swimming ? swimSpeed : landSpeed), 0f, Swimming, pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);
+                // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
+                var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : head;
+                robot.Pose(from, yaw, moving * (Swimming ? swimSpeed : landSpeed), 0f, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);
             }
             return;
         }

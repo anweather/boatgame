@@ -3,7 +3,7 @@ using UnityEngine;
 // The sailing test's readout: one debug panel in a corner (F2 hides it), not the game's UI. The game
 // itself puts no words on the screen (the user, 2026-11-15: "minimal with no text"): what a crew
 // needs to know they see and hear (the wind's lines, the pennant, the sea, the boat). All there is
-// besides the panel is a dot where you look, brighter when a hand can take hold there.
+// besides the panel is a soft ring on a thing a hand can take hold of (nothing when there is nothing to take).
 // In the panel: the boat, its speed and heading, the wind and the point of sail, the sail's trim,
 // heel and leeway, the hands, the strains, what just happened, and the keys (H). The words are
 // the glossary's (docs/GLOSSARY.md).
@@ -111,7 +111,14 @@ public class HelmHud : MonoBehaviour
         }
     }
 
-    // Aboard: a dot where you look, brighter when a hand can take hold there. No words.
+    // What a hand can do, shown on the thing itself (no words, and nothing at all when there is nothing
+    // to take hold of): a soft ring on the handle, the boat's side or the crew mate a hand could take
+    // now, fading in and out; it fills while an effort is under way (hauling yourself aboard, pulling a
+    // crew mate out of the water).
+    Texture2D ring, disc;
+    float ringShown, ringFill;
+    Vector2 ringAt;
+
     void Dot(Sailor s)
     {
         // Out of breath: the view darkens (no meter).
@@ -121,12 +128,59 @@ public class HelmHud : MonoBehaviour
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
         }
-        float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
-        bool can = s.LookingAt != null || s.CouldBoard != null || s.CouldHelp != null;
-        GUI.color = can ? new Color(1f, 0.9f, 0.5f) : new Color(1f, 1f, 1f, 0.45f);
-        float half = can ? 4f : 2f;
-        GUI.DrawTexture(new Rect(cx - half, cy - half, half * 2f, half * 2f), Texture2D.whiteTexture);
+        if (Event.current.type != EventType.Repaint) return;
+        if (ring == null)
+        {
+            ring = Round(64, 0.74f, 0.92f);
+            disc = Round(64, -1f, 0.6f);
+        }
+        // Where: on the thing, as the view sees it; the middle of the view for a boat's side.
+        var middle = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        Vector3? thing = s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : (Vector3?)null;
+        bool can = thing.HasValue || s.CouldBoard != null;
+        var at = middle;
+        var cam = Camera.main;
+        if (thing.HasValue && cam != null)
+        {
+            var seen = cam.WorldToScreenPoint(thing.Value);
+            if (seen.z > 0f) at = new Vector2(seen.x, Screen.height - seen.y);
+        }
+        float effort = s.HangingOn != null ? s.Climb : s.Pulling != null ? s.PullShare : 0f;
+        float dt = Time.unscaledDeltaTime;
+        // (It appears where it is wanted, and slides when the thing looked at changes.)
+        ringAt = ringShown < 0.02f ? at : Vector2.Lerp(ringAt, at, 1f - Mathf.Exp(-dt * 30f));
+        ringShown = Mathf.MoveTowards(ringShown, can ? 1f : 0f, dt * (can ? 9f : 5f));
+        ringFill = effort > ringFill ? effort : Mathf.MoveTowards(ringFill, effort, dt * 3f);
+        if (ringShown <= 0.01f) return;
+        float size = Mathf.Round(Screen.height * 0.036f) * Mathf.Lerp(1.5f, 1f, ringShown);
+        var tint = new Color(1f, 0.94f, 0.78f);
+        GUI.color = new Color(tint.r, tint.g, tint.b, 0.8f * ringShown);
+        GUI.DrawTexture(new Rect(ringAt.x - size * 0.5f, ringAt.y - size * 0.5f, size, size), ring);
+        if (ringFill > 0.01f)
+        {
+            float inner = size * Mathf.Sqrt(ringFill) * 1.25f;
+            GUI.color = new Color(tint.r, tint.g, tint.b, 0.75f * ringShown);
+            GUI.DrawTexture(new Rect(ringAt.x - inner * 0.5f, ringAt.y - inner * 0.5f, inner, inner), disc);
+        }
         GUI.color = Color.white;
+    }
+
+    // A soft white ring (between two radii, as shares of the half width), or a soft disc (inner below 0).
+    static Texture2D Round(int n, float inner, float outer)
+    {
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[n * n];
+        float soft = 3f / n;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float r = new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).magnitude / (n * 0.5f);
+                float a = Mathf.Clamp01((outer - r) / soft) * (inner < 0f ? 1f : Mathf.Clamp01((r - inner) / soft));
+                px[y * n + x] = new Color(1f, 1f, 1f, a);
+            }
+        t.SetPixels32(px);
+        t.Apply(false, true);
+        return t;
     }
 
     // How hard the mast and the beams are working (the sign before they break, D2), and what just happened.
