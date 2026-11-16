@@ -1,6 +1,6 @@
 # B09. Something to find and carry home
 
-**Size:** M · **Milestone:** M2 · **Status:** waits on Q4 (what is brought home first). Written to the recommended answer: **flax**.
+**Size:** M · **Milestone:** M2 · **Needs:** nothing. (Q4 answered by the user, 2026-11-15: "flax first to make boat faster is a good plan".)
 
 ## Goal
 

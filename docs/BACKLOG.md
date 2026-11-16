@@ -17,6 +17,7 @@ works through them unattended is `docs/backlog/README.md`.
 | ID | Task | Size | Status | Needs | Spec |
 |---|---|---|---|---|---|
 | B01 | The tour sails the whole first crossing and says how long it took | S | Ready | | `backlog/B01-tour-the-first-crossing.md` |
+| B22 | The first crossing takes about six minutes (the user's answer to Q1) | S | Ready | B01 | `backlog/B22-the-first-crossing-in-six-minutes.md` |
 | B02 | Two players build the raft together (a test, and what it finds) | M | Ready | | `backlog/B02-two-build-the-raft.md` |
 | B19 | The view is never inside your own body (and the tour can tell) | S | Ready | | `backlog/B19-view-clear-of-the-body.md` |
 | B27 | Two on a deck: crew weight heels the boat; nobody stands in anybody | M | Ready | | `backlog/B27-crew-weight-and-room.md` |
@@ -31,7 +32,6 @@ works through them unattended is `docs/backlog/README.md`.
 | B06 | Surf that is waves: rollers by distance from the shore, and the boat feels them | L | Ready | | `backlog/B06-surf-that-is-waves.md` |
 | B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |
-| B22 | The first crossing's length and the raft's speed | S | Decide | Q1, B01 | (set two numbers once Q1 is answered: `IslandPlan.WreckAway`, the raft's `slips` and `sailArea`) |
 | B21 | Leaving the village under sail | M | Decide | Q3 | |
 | B28 | Voices heard by people; the horn by ear | S | Blocked | two people, two machines | (the user's: host online from the menu, talk, walk apart, pick up the horn) |
 
@@ -39,15 +39,16 @@ works through them unattended is `docs/backlog/README.md`.
 
 | ID | Task | Size | Status | Needs | Spec |
 |---|---|---|---|---|---|
-| B09 | Something to find and carry home | M | Decide | Q4 | `backlog/B09-something-to-carry.md` (written to the recommended answer) |
-| B10 | The village makes something of it, and the raft is better for it | L | Decide | Q4, Q5, B09 | `backlog/B10-the-village-makes.md` (written to the recommended answers) |
+| B09 | Flax: something to find and carry home (Q4 answered: flax) | M | Ready | | `backlog/B09-something-to-carry.md` |
+| B10 | The village weaves it into a bigger sail, and the raft is faster for it (Q4, Q5 answered) | L | Ready | B09 | `backlog/B10-the-village-makes.md` |
 | B11 | Washed up: losing the boat is not the end | M | Ready | | `backlog/B11-washed-up.md` |
 
 ## M3. Finding your way
 
 | ID | Task | Size | Status | Needs | Spec |
 |---|---|---|---|---|---|
-| B13 | Beacons: an island reached stays found | M | Decide | Q2 | `backlog/B13-beacons.md` (written to the recommended answer) |
+| B13 | Smoke means a village: seen-from-afar as its own thing, for every village (Q2 answered: no beacons) | M | Later | a second village | `backlog/B13-beacons.md` |
+| B31 | A volcano: a plume seen from far off, an eruption now and then | L | Decide | Q9 (the user said "maybe") | |
 | B12 | A mark to hold a heading by | M | Later | D16 step 3 is not designed | |
 | B23 | The first chart | L | Later | P3 on paper (Q7) | |
 | B24 | A compass, found | M | Later | B12 | |
@@ -60,6 +61,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B26 | The updater (Velopack, from the 5e game: D1) | M | Later | | |
 | B29 | Quality settings; the benchmark on an RTX 4070 and one weak machine | M | Later | B17, another machine | |
 | B18 | A figure of our own in place of the dressed robot | M | Decide | Q6 | |
+| B32 | Villagers: adults and children, men and women, pets; life in the village (the user, Q5: "eventually") | L | Later | Q6 (the figure), B10 | |
 
 ## Later, unsorted
 

@@ -37,7 +37,7 @@ minutes. Every "works" in the handoff means "a script did it".
 *Two friends can play the three places for half an hour without hitting
 something broken or baffling.* No new systems: what is there, made sound.
 
-- The first crossing takes a time you'd choose, not 26 minutes (B01, B22).
+- The first crossing takes about six minutes, not 26 (B01, B22).
 - Two players can build the raft together and it is seen to work (B02).
 - You can get back aboard after falling off, in fair weather and foul (B04).
 - The raft can be tied up at the dock (B03).
@@ -68,7 +68,9 @@ produces a notes file with nothing in it that stops play.
 
 *The ladder of D16, steps 2 to 4.*
 
-- Beacons: an island you have reached stays found (B13).
+- Smoke means a village, and nothing else smokes (decided): an empty island
+  is found by birds, the land cloud and the sky. Perhaps a volcano's plume
+  as a landmark (B13, B31).
 - A mark to hold a heading by the sun and the pole star (B12).
 - The first chart, however crude (P3 on paper first).
 - A compass, late.
@@ -85,32 +87,39 @@ sight for the middle third, and get home, without the debug panel.
 
 ### Later
 
-The village in depth (jobs, research, villagers arriving), better boats
+Villagers: adults and children, men and women, pets, life (B32). The village
+in depth (jobs, research, villagers arriving), better boats
 (U3: pitch, keel, clinker, lateen; the longship and a crew), charting in
 depth, food and water, tides and seasons, the song and the myth islands.
 
-## Decisions that are yours
+## Decisions
 
-Each of these changes the order above or a spec. My recommendation is first
-in each. None blocks M1's first batch.
+**Answered by the user (2026-11-15):**
+
+| # | Question | The answer |
+|---|---|---|
+| Q1 | How long is the first crossing? | **About six minutes** ("let's make first crossing like 6 minutes"). A shorter distance and a somewhat quicker raft: B22, measured by B01. |
+| Q2 | Do other islands smoke before you have been there? | **Only where there is a village** ("islands shouldn't smoke except if there is a village. Except maybe a volcano with a large plume of smoke / eruption"). The crew lights no beacons. Smoke means people; an empty island is found by birds, the land cloud and the sky. A volcano is a maybe (B13, B31). |
+| Q4 | What do you bring home first, and what does the village make of it? | **Flax, to make the boat faster** ("flax first to make boat faster is a good plan"): a bigger sail. B09, B10. |
+| Q5 | Who lives in the village? | **Nobody for now. In time: villagers, adults and children, men and women, pets, life.** B10 shows the work by things; the people are B32. |
+
+**Still yours.** My recommendation is first in each. None blocks the work
+that is ready.
 
 | # | Question | Options | Recommended |
 |---|---|---|---|
-| Q1 | **How long is the first crossing?** It is 1.5 km and about 26 minutes at the raft's 0.95 m/s. | (a) 600 m, about 10 min, the island visible under its smoke from the start; (b) 1 km, about 12 min with a faster raft (1.4 m/s); (c) leave it | (b): keep "smoke with no land under it", make the raft quicker. B01 measures whichever. |
-| Q2 | **Do other islands smoke before you have been there?** | (a) no: you light a beacon where you land, and it smokes from then on; (b) yes, some are lived on | (a): the first crossing is a lesson, every one after is a discovery. Needed for B13. |
 | Q3 | **Leaving the village.** The wind that brings you pins you there; you must row out. | (a) leave it, and give a sign (the oars lie ready on the dock); (b) move the dock to a shore the wind lies along; (c) let the raft point 20 degrees into the wind | (a) for now, as you said; revisit after the two-player playtest. |
-| Q4 | **What do you bring home first, and what does the village make of it?** | (a) flax, woven into a bigger sail; (b) resin, to seal a hull (needs a hull); (c) food | (a): the raft already has a sail, and a bigger one is felt at once. Needed for B09, B10. |
-| Q5 | **Who lives in the village?** D6 says villagers who work while you sail; P5 (on paper) was to test it. | (a) nobody yet: the work is shown by things (a loom filling); (b) a few figures standing at their work, not moving; (c) play P5 first | (a) for M2, (b) soon after. |
-| Q6 | **The players' figure.** Dressed robot now. | (a) a free low-poly pack (CC0); (b) commission; (c) leave it | (a), after M1. Yours to pick: it sets the look of every person. |
+| Q6 | **The players' figure.** Dressed robot now. | (a) a free low-poly pack (CC0); (b) commission; (c) leave it | (a), after M1. Yours to pick: it sets the look of every person, and now of the villagers too. |
 | Q7 | **Paper prototypes.** P1 to P3 and P5 are written and unplayed; the project's own rule says paper first. | (a) play P3 and P5 before M3 and the village's depth; (b) drop the rule | (a): they guard the two biggest unbuilt parts and cost an evening. |
-| Q8 | **Sliding on a tipped deck.** With the faster raft, it tips to 22 degrees at moments in fair weather; empty hands slide from 20. | (a) raise it to 25; (b) leave it and play | (b), then (a) if it annoys. |
+| Q8 | **Sliding on a tipped deck.** With a quicker raft, it tips past 20 degrees at moments in fair weather; empty hands slide from 20. | (a) raise it to 25; (b) leave it and play | (b), then (a) if it annoys. |
+| Q9 | **A volcano?** You said maybe. | (a) yes, one in a region, as a far landmark; (b) not yet | (b) until M3: it is a landmark for finding your way. |
 
 ## What can be built without you, and what can't
 
 **Overnight, by an agent with the Editor open** (see `docs/backlog/README.md`):
 anything whose spec has a "Done when" made of numbers and scripts. The first
-batch is B01, B02, B19, B27, B04, B16, B14, B15, B08, B17, B20, in that
-order, then B03, B06, B07, B05.
+batch is B01, B22, B02, B19, B27, B04, B16, B14, B15, B08, B17, B20, in
+that order, then B03, B06, B07, B05; then M2: B11, B09, B10.
 
 **Needs your eyes or ears:** whether the storm, the surf and the figure look
 right; all sound; how anything feels in the hand. An agent can build these and

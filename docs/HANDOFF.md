@@ -62,7 +62,12 @@ additions (B17 measures again).
   you can be thrown off it. Holding on saves you.
 - **Voice is core**: proximity, and a way to carry further (the horn).
 - **The robot is a stand-in**, dressed as an islander; do not spend on it.
-- **Travel time is wrong and waits** ("20 min might be too much"; Q1).
+- **The first crossing is about six minutes** (B22).
+- **Smoke means a village, nothing else smokes**; the crew lights no
+  beacons. Perhaps a volcano with a great plume.
+- **Flax first, to make the boat faster** (B09, B10).
+- **The village is empty for now; in time it is alive**: adults and
+  children, men and women, pets (B32).
 - **Leaving the village by oar only is left for now** (Q3).
 - **Cheap checks over pictures**: the tour's numbers first; F10 notes from
   play. Do not burn effort on screenshots.
@@ -74,8 +79,9 @@ additions (B17 measures again).
 ## Next steps, in order
 
 `docs/BACKLOG.md` is the list; `docs/ROADMAP.md` gives the order. In short:
-M1's first batch (B01, B02, B19, B27, B04, B16, B14, B15, B08, B17, B20),
-then B03, B06, B07, B05. M2 waits on the user's answers to Q4 and Q5.
+M1's first batch (B01, B22, B02, B19, B27, B04, B16, B14, B15, B08, B17,
+B20), then B03, B06, B07, B05, then M2 (B11, B09, B10). To start an agent on
+it: `docs/backlog/KICKOFF.md`.
 
 ## How to work here
 

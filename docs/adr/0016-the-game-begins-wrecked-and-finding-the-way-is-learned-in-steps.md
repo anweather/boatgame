@@ -30,13 +30,17 @@
 - **Why:** it gives the first minutes a goal with no words on the screen
   (D7's hands, and the rule that the game puts no text up), it teaches the
   two hands, and it makes the village something you arrive at.
+- **Decided since (the user, 2026-11-15):**
+  - **The first crossing is about six minutes** ("let's make first crossing
+    like 6 minutes"). So the village's island is in sight from the beach
+    under its smoke; the middle with nothing in sight belongs to the
+    crossings after. To be built: `docs/backlog/B22-...`.
+  - **Smoke means a village.** "Islands shouldn't smoke except if there is
+    a village. Except maybe a volcano with a large plume of smoke /
+    eruption." The crew lights no beacons (that was proposed and not
+    chosen). An island nobody lives on is found by step 2's signs.
 - **Not decided:**
-  - **How long the first crossing is.** 1.5 km as built, some 20 minutes
-    or more by raft; the user: "20 min might be too much... we'll work on
-    travel time later". One number (`IslandPlan.WreckAway`).
-  - **Whether other islands smoke before you have been there.** Proposed
-    and not answered: they don't, and a crew lights a beacon where it
-    lands, so an island reached stays found.
+  - A volcano as a far landmark: "maybe".
   - Whether the fire's glow should carry further by night than the smoke
     does by day.
 - **Paper first?** `docs/PROTOTYPES.md` would have this tried on paper (P2,

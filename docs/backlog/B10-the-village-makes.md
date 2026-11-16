@@ -1,6 +1,6 @@
 # B10. The village makes something of it, and the raft is better for it
 
-**Size:** L · **Milestone:** M2 · **Status:** waits on Q4, Q5 and B09. Written to the recommended answers: **flax becomes a bigger sail; nobody is seen working, the work is seen**.
+**Size:** L · **Milestone:** M2 · **Needs:** B09. (Q4 and Q5 answered by the user, 2026-11-15: flax, to make the boat faster; "empty village for now. But need villagers eventually: adults and children, men and women, pets, life". So here nobody is seen working: the work is seen. The people are B32.)
 
 ## Goal
 
@@ -66,7 +66,7 @@ boats are made of parts; `docs/IDEAS.md`: "coming home is a reward").
 
 ## Not in this task
 
-- Villagers (Q5), jobs to assign, more than one thing made, research.
+- Villagers (B32: wanted in time, not now), jobs to assign, more than one thing made, research.
 - A sail's shape (a lateen is U3), reefing a big sail (it reefs as it does:
   the halyard).
 - P5 on paper (Q7) would have tested whether this pulls you back out. It is

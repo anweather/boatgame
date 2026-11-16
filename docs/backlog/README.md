@@ -18,8 +18,9 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 
 ## The order
 
-Take the `Ready` rows of M1 in the order `docs/ROADMAP.md` gives ("the first
-batch"). Skip `Decide`, `Blocked` and `Later` rows: do not answer the user's
+Take the `Ready` rows in the order `docs/ROADMAP.md` gives ("the first
+batch": M1, then M2). A task that needs another (the tracker's "Needs") waits
+until that one is `Done`; if that one is `Blocked`, skip both. Skip `Decide`, `Blocked` and `Later` rows: do not answer the user's
 questions for them. A spec "written to the recommended answer" is for after
 the user has said yes.
 
