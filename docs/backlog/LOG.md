@@ -125,3 +125,38 @@ entry is in `docs/backlog/README.md`.
     it made 77 to 80; started earlier, 69 and 91. Hands, rudder and oars were the same either way. With so little
     grip, which moment of wind and sea it meets decides where its bow goes. It does still get out of the lagoon.
 - For the user: looking straight down ashore shows the wrap, not the feet: is that all right for the stand-in?
+
+## B27 Two on a deck: crew weight heels the boat; nobody stands in anybody (2026-11-16, Done)
+- Did: `ICrew.Place` (the deck place: `Sailor.Feet`, `NetSailor`'s shared place). `Boat.Weigh` weighs each of the
+  crew, 75 kg, where it stands, and takes one crew member out of the design's lump (a hull with oars, a sail or a
+  motor; not a float); centre of mass and inertia follow (parallel axes). The host does it for all aboard; a copy
+  does nothing (`remote`, as before). `Sailor.KeepRoom`: another of the crew nearer than 0.45 m on the same boat,
+  and this player steps aside at up to 1 m/s, unless a hand is on something fixed. `CrewStub` is a test's crew
+  member; the polar probe's boats carry one at the middle of the floor (the autopilot stands for a crew).
+  `-net-test-edge` and `tools/net.sh <folder> 40 local edge`. The report line carries each boat's roll.
+  `Sailor.Place` (a spar put down) is renamed `PutSpar`; `Sailor.Floor` is public.
+- **Not as the spec said:** the crew's middle is 0.55 m over the deck, not 0.9. Aboard, players crouch and kneel
+  (their eyes 1.0 m over the deck, `Sailor.eyeHeight`); at 0.9 the dugout canoe with its one crew capsized at
+  every angle of the polar probe in strength 2 (heel 161 to 174 degrees).
+- Proved (still water, `Sea.flat`, wind 0, sail down): the raft heels 0.6 to 1.2 degrees more with one at its edge
+  than at its middle (under 2); with two at that edge 2.9 degrees. The motor canoe (the narrow boat in the scene)
+  heels 12.9 degrees with one at its gunwale (at least 6), 28.6 with two half a metre apart there (at least 10),
+  and does not go over with one. Polar probe, strength 2, mean speed over the eight angles: the raft 4.26 knots
+  against 4.20 before (+1.4%), the dugout canoe 3.03 against 3.18 (-4.7%); the canoe heels more (29 degrees
+  against 9 close-hauled) and ships a little water close-hauled. One put on the player's very spot: 0.450 m apart
+  one second later. Walking straight through one: 1.04 m/s (1.50 alone), passing it. `tools/net.sh <folder> 30`:
+  2 players, rudder 35; `40 local edge`: the host's raft rolls +0.0 degrees with the joiner by the middle and -1.1
+  at its starboard edge (by the flag, not by hand). Tests pass; the tour's lines within their noise.
+- Not proved: how it feels to have the deck tip under a crew mate.
+- Found on the way:
+  - Without a hold (`surefooted` off), two at one gunwale of the canoe tip it to 29 degrees and the player slides
+    over the side (the slide threshold is 30 for a hull with sides). On the raft nothing changes for a player
+    walking to its edge (1 degree). Q8 is the user's; not changed.
+  - Stretch 7 (the storm, hands empty) capsized the raft once (tipped to 180, aboard 6%) in the tour. Run alone
+    seven times with B27: tipped 28 to 47, aboard 52% once and 99 to 100% the rest; three times without B27: 39 to
+    50, aboard 92 to 99%. Within that stretch's wide spread, as far as seven runs can tell; worth a look in B04.
+  - The tour now takes about 620 s, over B01's ten minutes, since B19's stretch 10 (608 to 621 s; running stretch
+    10 at twice speed did not bring it down). To be found and fixed in B04, which adds stretches.
+  - `tools/compile.sh` now waits until the Editor answers (a compile's late domain reload broke the next command
+    three times today).
+- For the user: should a canoe's crew stand or kneel? (The physics now takes them as kneeling.)

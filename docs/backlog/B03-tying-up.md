@@ -15,7 +15,7 @@ it is there when you come back. Casting off is as plain.
 - A boat is kept in place only by its anchor (`Boats/Anchor.cs`: a stone on
   a line at the bow, worked by a hand on the post, `Grip.Anchor`).
 - Things a hand carries: `Handle.carried` (bucket, horn, spar). A spar let go
-  across to a boat alongside lashes the two (`Sailor.Place`, `Boat.Lash`).
+  across to a boat alongside lashes the two (`Sailor.PutSpar`, `Boat.Lash`).
 - D7: no new button. D9: boats are made of parts joined by hand.
 
 ## Build

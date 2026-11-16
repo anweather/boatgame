@@ -13,4 +13,6 @@ unity command --no-banner eval --result-only "UnityEditor.AssetDatabase.Refresh(
 unity status --until-ready >/dev/null 2>&1
 unity command --no-banner console get --level error --result-only 2>&1 | grep -i "error CS" | sort -u | head -8
 [ "$1" = build ] && { unity command --no-banner editor invoke_menu --path "Boat/Build Sailing Test" 2>&1 | tail -1 | cut -c1-40; sleep 2; }
+# (A new file or a compile can set off a domain reload a few seconds later: wait until the Editor answers.)
+n=0; until [ "$(unity command --no-banner eval --result-only 'return 1;' 2>&1 | tail -1)" = 1 ] || [ $n -gt 60 ]; do sleep 2; unity status --until-ready >/dev/null 2>&1; n=$((n+1)); done
 echo compiled

@@ -79,6 +79,10 @@ public class NetSailor : NetworkBehaviour, ICrew
     public float Anchoring => (hands.Value & 0x80000) != 0 ? 1f : (hands.Value & 0x100000) != 0 ? -1f : 0f;
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
+    /// <summary>The boat it is on, or hanging on to the side of (null ashore or swimming).</summary>
+    public Boat OnBoat => On;
+    /// <summary>(ICrew) where it stands on its boat's deck, as its own machine has it.</summary>
+    public Vector3 Place => place.Value;
 
     /// <summary>Where this player's eyes are (world), and what it is on, for a test's report.</summary>
     public Vector3 Eyes { get; private set; }

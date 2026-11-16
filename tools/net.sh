@@ -10,7 +10,7 @@
 # and the joiner says how loud it hears it.
 # With "pull" (after "local" or "online") the joiner goes over the side and hangs on to the raft
 # instead of steering, and the host takes hold of it to pull it aboard.
-# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build]
+# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build|edge]
 out="${1:?folder}"; run="${2:-40}"; how="${3:-local}"
 joiner="-net-test-tiller"; hoster=""
 [ "$4" = pull ] && { joiner="-net-test-overboard"; hoster="-net-test-pull"; }
@@ -22,6 +22,9 @@ aboard="-aboard"
 # part 0 to the frame, the host drops part 1 at the camp and then lays it, both reach for part 2 at the same
 # moment (one only may have it), and the host lays the rest. Printed: whether the two agreed on every part.
 [ "$4" = build ] && { joiner="-net-test-build"; hoster="-net-test-build"; aboard=""; }
+# With "edge" the joiner stands at the raft's starboard edge, hands open, twelve seconds in (B27): printed is
+# the host's raft's roll before and after (the host weighs its crew where they stand).
+[ "$4" = edge ] && { joiner="-net-test-edge"; }
 mkdir -p "$out"; out="$(cd "$out" && pwd)"; rm -rf "$out"/*.txt "$out"/*.log "$out"/hostfilm "$out"/clientfilm
 here="$(cd "$(dirname "$0")/.." && pwd)"
 exe="$here/unity/Builds/Windows/Boat.exe"
@@ -154,6 +157,25 @@ for who, ls in (('host', host), ('joiner', joiner)):
     t = took[0]['clock']
     after = [l for l in ls if t + 1.8 < l['clock'] < t + 3.8]
     print(f"build: the race, on the {who}'s machine 2 to 3.5 s after: part 2's state " + ",".join(str(l['parts'][2][1]) for l in after) + "; in its own hands " + ",".join(str(l['held']) for l in after))
+EOF
+fi
+if [ "$4" = edge ]; then
+  python - "$out" <<'EOF'
+import re, sys, os
+folder = sys.argv[1]
+edge = None
+for line in open(os.path.join(folder, 'client.log'), errors='replace'):
+    if 'NET EDGE' in line: edge = True
+rows = []
+for line in open(os.path.join(folder, 'host.txt')):
+    m = re.search(r'clients=(\d+).*?Log raft at .*? roll=([-\d.]+)', line)
+    if m: rows.append((int(m.group(1)), float(m.group(2))))
+both = [r for c, r in rows if c > 1]
+if not both or edge is None: print("edge: the joiner never stood at the edge" if edge is None else "edge: no report with both players"); sys.exit(0)
+# The joiner joins and stands at the edge twelve seconds into its own run: the first reports with both
+# aboard are before, the last ten after.
+before, after = both[:6], both[-10:]
+print(f"edge: the host's raft's roll with the joiner in the middle {sum(before)/len(before):+.1f} deg ({len(before)} looks), at the starboard edge {sum(after)/len(after):+.1f} deg ({len(after)} looks)")
 EOF
 fi
 grep -il "exception" "$out"/*.log | sed 's/^/an exception in /'

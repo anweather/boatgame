@@ -105,6 +105,8 @@ public class Sailor : MonoBehaviour, ICrew
     /// <summary>Where it stands on its boat's deck, and the way it faces and looks (the yaw from the boat's
     /// heading aboard, from north off it), for telling the other players (Net/NetSailor).</summary>
     public Vector3 Feet => feet;
+    /// <summary>(ICrew) where it stands on its boat's deck.</summary>
+    public Vector3 Place => feet;
     public float Yaw => yaw;
     public float Pitch => pitch;
 
@@ -303,7 +305,8 @@ public class Sailor : MonoBehaviour, ICrew
     }
 
     // Where you stand or kneel: on the floorboards of an open hull, on top of a raft.
-    static float Floor(BoatDesign d) => d.awash ? 0.02f : -d.depth * 0.7f;
+    /// <summary>The height a crew member's feet stand at on a boat's deck or floor, in its own frame.</summary>
+    public static float Floor(BoatDesign d) => d.awash ? 0.02f : -d.depth * 0.7f;
 
     void Update()
     {
@@ -727,6 +730,33 @@ public class Sailor : MonoBehaviour, ICrew
     }
 
     // What the held things do with the move keys; with nothing fixed in hand, walk.
+    /// <summary>How near another of the crew may stand (m, flat on the deck), and how fast one steps aside (m/s): B27.</summary>
+    public const float Room = 0.45f, SteppingAside = 1f;
+
+    // Nobody stands in anybody: with another of the crew nearer than Room on the same boat, this player
+    // steps aside along the line between them, no faster than SteppingAside. Only this player moves (the
+    // other's own machine moves the other), and a walk is quicker than the step, so it never blocks a way
+    // past. Not with a hand on something fixed (that returns before here).
+    void KeepRoom()
+    {
+        var away = Vector3.zero;
+        void From(Vector3 other)
+        {
+            var d = feet - other;
+            d.y = 0f;
+            float m = d.magnitude;
+            if (m >= Room) return;
+            // (Exactly on the spot: aside to whichever side this one's yaw points least, the same way every time.)
+            var dir = m > 1e-3f ? d / m : Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward;
+            away += dir * (Room - m);
+        }
+        foreach (var c in boat.Crew)
+            if (!ReferenceEquals(c, this) && !(c is NetSailor)) From(c.Place);
+        foreach (var o in NetSailor.All)
+            if (o != null && !o.IsOwner && !o.InWater && o.OnBoat == boat) From(o.Place);
+        if (away.sqrMagnitude > 1e-8f) feet += Vector3.ClampMagnitude(away, SteppingAside * Time.deltaTime);
+    }
+
     void Work(Vector2 move)
     {
         Clear();
@@ -779,6 +809,7 @@ public class Sailor : MonoBehaviour, ICrew
             walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * (Running ? runs : 1f) * Time.deltaTime);
             feet += walked;
         }
+        KeepRoom();
         // A deck that tips far enough slides you down it, the faster the steeper; and at its edge, over
         // the side (D2: the sign is the heel itself, and the slide before the fall). A hull's sides keep
         // you in until it is steeper still; a raft has none.
@@ -868,7 +899,7 @@ public class Sailor : MonoBehaviour, ICrew
         if (h == null) return;
         Holding[i] = null;
         h.HeldBy = null;
-        if (h.grip == Grip.Spar && boat != null && Place(h)) return;
+        if (h.grip == Grip.Spar && boat != null && PutSpar(h)) return;
         // A bucket or a spar is put down where you are.
         if (h.carried && boat != null)
         {
@@ -880,7 +911,7 @@ public class Sailor : MonoBehaviour, ICrew
     // A spar let go where it's needed: on a broken mast's step it's a new mast; across to a boat
     // alongside (where you look) it's a beam lashing the two together. Used, it's gone from the bottom
     // of the boat. Anywhere else it's put down.
-    bool Place(Handle spar)
+    bool PutSpar(Handle spar)
     {
         var eye = view.transform;
         foreach (var b in boat.Root.Craft)

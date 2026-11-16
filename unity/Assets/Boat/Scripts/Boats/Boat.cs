@@ -265,16 +265,34 @@ public class Boat : MonoBehaviour
 
     // The craft's weight and balance: every hull's own, the water in each, the beams. A lone boat's
     // inertia is its hull's, grown with the water in it; lashed hulls add theirs, out where they sit.
+    /// <summary>A crew member's weight (kg), and how high its middle is over the deck (m): B27. Aboard, the crew
+    /// crouch and kneel (their eyes a metre over the deck: Sailor.eyeHeight), so their middle is about half that,
+    /// not a standing person's 0.9 (with that, a crewed dugout canoe went over in a moderate breeze).</summary>
+    public const float CrewMass = 75f, CrewHigh = 0.55f;
+
+    // The hull's own weight: its design's mass counts one of its crew in, as a lump at the middle; that one
+    // is taken out and every crew member aboard weighed where it stands (B27), so an empty boat is lighter
+    // and one with one aboard is what it was. (A float with no oars, sail or motor carries no crew.)
+    float HullMass => design.rowers > 0 || design.sailArea > 0f || design.motorPush > 0f ? Mathf.Max(design.mass - CrewMass, design.mass * 0.5f) : design.mass;
+
     void Weigh()
     {
         float dry = 0f, wet = 0f;
         Vector3 dryMoment = Vector3.zero, wetMoment = Vector3.zero;
+        bool crewed = false;
         foreach (var b in Craft)
         {
-            dry += b.design.mass;
-            dryMoment += Local(b, b.dryCentre) * b.design.mass;
+            float hull = b.HullMass;
+            dry += hull;
+            dryMoment += Local(b, b.dryCentre) * hull;
             wet += b.Bilge.Mass;
             wetMoment += Local(b, b.Bilge.Centre) * b.Bilge.Mass;
+            foreach (var c in b.Crew)
+            {
+                dry += CrewMass;
+                dryMoment += Local(b, c.Place + Vector3.up * CrewHigh) * CrewMass;
+                crewed = true;
+            }
         }
         foreach (var beam in Beams)
         {
@@ -282,16 +300,20 @@ public class Boat : MonoBehaviour
             dryMoment += beam.look.localPosition * Beam.Mass;
         }
         var dryAt = dryMoment / dry;
-        var inertia = dryInertia;
-        if (Lashed.Count > 0)
+        var inertia = dryInertia * (HullMass / design.mass);
+        if (Lashed.Count > 0 || crewed)
         {
             inertia = Vector3.zero;
-            foreach (var b in Craft) inertia += b.dryInertia + Parallel(b.design.mass, Local(b, b.dryCentre) - dryAt);
+            foreach (var b in Craft)
+            {
+                inertia += b.dryInertia * (b.HullMass / b.design.mass) + Parallel(b.HullMass, Local(b, b.dryCentre) - dryAt);
+                foreach (var c in b.Crew) inertia += Parallel(CrewMass, Local(b, c.Place + Vector3.up * CrewHigh) - dryAt);
+            }
             foreach (var beam in Beams) inertia += Parallel(Beam.Mass, beam.look.localPosition - dryAt);
         }
         Body.mass = dry + wet;
         Body.centerOfMass = (dryMoment + wetMoment) / (dry + wet);
-        Body.inertiaTensorRotation = Lashed.Count > 0 ? Quaternion.identity : dryInertiaRotation;
+        Body.inertiaTensorRotation = Lashed.Count > 0 || crewed ? Quaternion.identity : dryInertiaRotation;
         Body.inertiaTensor = inertia * (1f + 0.5f * wet / dry);
     }
 

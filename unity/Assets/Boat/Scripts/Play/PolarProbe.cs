@@ -44,8 +44,15 @@ public class PolarProbe : MonoBehaviour
                     ? Make(BoatDesign.Float, template, at + heading * Vector3.left * 2.1f, heading, $"Float at {Angles[i]}")
                     : Make(design, template, at + heading * Vector3.right * (design.beam + 1.6f), heading, $"{design.name} at {Angles[i]}, lashed");
                 for (int k = 0; k < pair; k++) Boat.Lash(b, mate);
-                if (!outrigger) mate.Sail.set = sail;
+                if (!outrigger)
+                {
+                    mate.Sail.set = sail;
+                    mate.Crew.Add(new CrewStub { Place = new Vector3(0f, Sailor.Floor(design), 0f) });
+                }
             }
+            // (Its crew: the one that steers, trims and bails, weighed at the middle, where a design's mass
+            // counted it before crew were weighed where they stand, on its floor. B27.)
+            b.Crew.Add(new CrewStub { Place = new Vector3(0f, Sailor.Floor(design), 0f) });
             var pilot = b.gameObject.AddComponent<Autopilot>();
             pilot.offWind = Angles[i];
             pilot.row = rowing;

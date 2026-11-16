@@ -233,8 +233,8 @@ public class Probe : MonoBehaviour
         float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
         var f = way;
         Begin("10 the body in the view", Vector3.zero);
-        asked = Time.realtimeSinceStartup;
-        ended = false;
+        // (Twice as fast: it is only a body moving, and it keeps the tour under ten minutes.)
+        Hurry(2f, 120f);
         // Standing on the beach: straight down, then straight up.
         s.Strand(c.Camp, Yaw(f));
         s.TestMove(Vector2.zero);
@@ -299,6 +299,7 @@ public class Probe : MonoBehaviour
         s.TestLeap(true);
         yield return new WaitForSeconds(3f);
         // Done: the stretch's numbers stand; back on the beach, the raft where it is built.
+        Slow();
         ended = true;
         s.TestLook(() => null);
         s.TestMove(Vector2.zero);

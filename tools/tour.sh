@@ -13,10 +13,10 @@ leg() { sleep "$1"; r "return Probe.Instance.Report();" | tee -a "$out.new"; }
 # Play mode begun and the castaway on the wreck island's beach, its ground made (no longer than 60 s).
 ready() {
   n=0; until [ "$(r 'return UnityEngine.Application.isPlaying && Sea.Instance != null && Sailor.Mine != null && Castaway.Instance != null ? 1 : 0;')" = 1 ] || [ $n -gt 30 ]; do sleep 2; n=$((n+1)); done
-  sleep 3
+  sleep 1
   r "Castaway.Instance.Begin(); return 1;" >/dev/null
   n=0; until [ "$(r 'return Castaway.Instance.Begun && !Castaway.Instance.Waiting ? 1 : 0;')" = 1 ] || [ $n -gt 30 ]; do sleep 2; n=$((n+1)); done
-  sleep 2
+  sleep 1
 }
 RAFT='var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>(); var s = Sailor.Mine; var c = Castaway.Instance; var home = IslandPlan.Home(1); var wreck = IslandPlan.Wreck(1); var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField("testGrip", B).SetValue(s, null); raft.row = 0f; raft.steer = 0f;'
 rm -f "$out.new"

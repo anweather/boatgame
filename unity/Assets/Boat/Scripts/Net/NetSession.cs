@@ -30,6 +30,7 @@ using UnityEngine;
 //   -net-test-warp         (the host, begun wrecked) once a crew member has joined: jump ahead to the village, then time 12 times faster, then jump to the storm at sea
 //   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
 //   -net-test-build        (both, begun wrecked) build the raft together by script and log what each sees (NetBuildTest)
+//   -net-test-edge         once joined and aboard, this machine's player stands at the starboard edge, hands open (B27: the host's boat should heel to it)
 public class NetSession : MonoBehaviour
 {
     public const ushort Port = 7777;
@@ -48,7 +49,7 @@ public class NetSession : MonoBehaviour
     string reportFile;
     bool testTiller;
     string filmTo, injectWav;
-    bool testOverboard, testPull, testWarp;
+    bool testOverboard, testPull, testWarp, testEdge;
     int warpStep;
     float testAt;
     float nextReport;
@@ -73,6 +74,7 @@ public class NetSession : MonoBehaviour
         testOverboard = Array.IndexOf(args, "-net-test-overboard") >= 0;
         testPull = Array.IndexOf(args, "-net-test-pull") >= 0;
         testWarp = Array.IndexOf(args, "-net-test-warp") >= 0;
+        testEdge = Array.IndexOf(args, "-net-test-edge") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
@@ -236,6 +238,15 @@ public class NetSession : MonoBehaviour
             if (testAt == 0f) { testAt = Time.time; Sailor.Mine.TestLeap(false); }
             else if (Time.time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
         }
+        // (A test: once joined and aboard, this machine's player stands at its boat's starboard edge with open hands.)
+        if (testEdge && Net.IsConnectedClient && Time.timeSinceLevelLoad > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
+        {
+            testEdge = false;
+            var b = Sailor.Mine.boat;
+            Sailor.Mine.Board(b, b.transform.TransformPoint(new Vector3(HullShape.HalfWidth(b.design, 0f) * 0.85f, 0f, 0f)));
+            Sailor.Mine.TestLook(() => null);
+            Debug.Log("NET EDGE this player stands at the " + b.design.name + "'s starboard edge");
+        }
         // (A test, the host's: with a crew member joined, jump ahead to the village; then hurry time on, to 12 times.)
         if (testWarp && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
@@ -305,8 +316,9 @@ public class NetSession : MonoBehaviour
             Time.realtimeSinceStartup, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
             SeaClock.Now, SeaClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0}", b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
-                Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f));
+            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0}", b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
+                Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
+                Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg));
         foreach (var s in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | player {0}{1} at ({2:0.00},{3:0.00},{4:0.00}) on {5}", s.OwnerClientId, s.IsOwner ? " (me)" : "", s.Eyes.x, s.Eyes.y, s.Eyes.z, s.BoatName));
         var v = NetVoice.Instance;

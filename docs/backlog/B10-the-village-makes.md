@@ -16,7 +16,7 @@ boats are made of parts; `docs/IDEAS.md`: "coming home is a reward").
   `sailHeight`); the sail's size is fixed when the boat is built
   (`Boat.Build`, `Sail`, the cloth mesh in `Boat.ShapeSail`).
 - A mast can be broken and a new one stepped by hand with a spar
-  (`Boat.BreakMast`, `StepMast`, `Sailor.Place`): the pattern for fitting a
+  (`Boat.BreakMast`, `StepMast`, `Sailor.PutSpar`): the pattern for fitting a
   part by letting go of it at the place it goes.
 - The village's clock is the world's (`SeaClock.World`), which every machine
   shares and time-hurrying (F5) moves.
