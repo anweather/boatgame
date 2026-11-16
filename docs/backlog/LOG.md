@@ -404,3 +404,47 @@ entry is in `docs/backlog/README.md`.
 - For the user: when the breeze is let go in a hard wind, the wind swings round to the weather's in 90 s (138 deg
   from 1900 s): is that too sudden off the village? While it blows the breeze is everywhere, not only between the
   islands: a crew who sails off elsewhere keeps it until they reach the village; is that right?
+
+## B36 The tiller made plain: the rudder seen (2026-11-16, Blocked)
+- Did: on branch `task/B36-the-rudder-seen` (79ce036, not merged). `Boat.BuildRudder` puts the blade on the
+  tiller's pivot, so it turns with `Rudder.angle` about the same stock as the bar, the blade aft and the bar
+  forward: a steering oar trailing over the stern (raft and dugout canoe; loom 1.5 m, blade 0.8 x 0.42 m upright,
+  its middle 0.27 m below the bar), a blade hung on a stock at the sternpost (longship; sized from `rudderArea`),
+  none on the motor canoe (its leg turns with the tiller already). Drawn only: no collider, no force.
+  `Boat.RudderBladeAngle` (the blade as drawn, + trailing edge to starboard) goes on each `-net-report` line, and
+  `tools/net.sh` prints the host's and the joiner's. `tools/rudder.sh [folder] [wind] [look down]` is the check
+  (Play mode, about six minutes). The canoe had a hung blade first: its upswept stern hid the blade from the helm
+  (9 to 14 of 16 dry points seen, the middle behind the drawn hull), so it trails a steering oar as the raft does;
+  the spec's Build said a blade at the stern of every boat, with the steering oar only for the raft.
+- Proved (`tools/rudder.sh`, wind 0, the tiller held hard over 10 s, rowing, sail down; yaw + is the bow to
+  starboard): raft: port -35.0 deg blade, bar to starboard, yaw -63.0; amidships 0.0, yaw -27.7; starboard +35.0,
+  bar to port, yaw +27.9. Canoe: port -35.0, yaw -169.1; amidships -9.8; starboard +35.0, yaw +154.8. Longship:
+  port -35.0, yaw -45.1; amidships +11.4; starboard +35.0, yaw +66.2. The same signs at wind 2 in three more runs,
+  but one raft run at wind 2 gained -9.8 hard to starboard: the wind and the sea turn the raft about as much as its
+  rudder, so the amidships run is the one to compare with. From the helm's eyes looking aft 35 deg down, hard
+  over each way: raft, blade in the frustum, the ray to its middle hits nothing (colliders or the drawn logs), 24
+  to 49 of its dry points seen, all of those above the sea; canoe, the same, 27 and 28 seen. `tools/net.sh
+  <folder> 30`: two players each, the host's rudder 35, the blade 35.0 deg on the host and 35.0 on the joiner's
+  copy. Pictures: `docs/backlog/pictures/B36/raft-port.jpg`, `raft-starboard.jpg` (looking aft from the helm: the
+  logs' ends at the bottom, the loom running back from between the middle logs to an upright blade standing out
+  of the water, to the right of the picture hard to port and to the left hard to starboard; the bar is behind the
+  view). Always: tests all passed; `tools/build.sh` succeeded; `tools/tour.sh` (committed on the branch).
+- Not proved: the longship. Its helm kneels at -5.8 m with its eyes 0.26 m over the boat's origin, under its own
+  stern's top (sheer 0.5; its bar is above its eyes too); looking aft it sees only the inside of the hull, and 0
+  of the blade's 35 to 49 dry points are seen in any run. The spec's ray test passes there (the physics ray hits
+  nothing) only because the eyes are inside the hull's convex collider; the drawn hull hides it, so the script
+  tests the drawn hull too. No blade at that stern can be seen from there; moving the longship's helm is not this
+  task. "View in something stays 0.0% on every line": not so, but not from this change: stretch 8 (swimming at
+  the raft) reads 5.3, 7.2, 7.6 and 7.3% with the blade and 6.9% in a build with the blade turned off (all 0.0%
+  in every committed tour before); stretch 7 reads 0.4 to 10.4% either way; stretch 10, 1.1% as before. Whether it
+  reads to a new player: the user's, from the pictures.
+- Found on the way: the tour is not the same twice from one build: stretch 4 (away from the village under sail)
+  went 124 m in three runs and 7 to 11 m, 41 s aground, in two (as in the tours of 85f83b8 and c5dff25); stretch 7
+  tipped to 180 deg in two runs of five. Stretch 8's view in the raft, above, is new in this session's builds and
+  in none of the committed tours (5 to 8% of frames; B35's run, ab9cd7d, said 0.0%). The longship's helm (above):
+  eyes under the stern, the bar over its head. `unity command eval` gives `true` for a bare bool and `True` inside
+  a string. `tools/build.sh` once said "No Pipeline instance found" after an edit set off a domain reload, and the
+  tour then ran the old build, as B38 says.
+- For the user: does the steering oar show which way the raft will turn (the pictures)? The dugout canoe now has a
+  steering oar too, not a hung rudder: right? The longship: should its helm stand (or sit higher) at the tiller, so
+  it can see over its stern?

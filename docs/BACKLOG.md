@@ -33,7 +33,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |
 | B35 | The first crossing's wind: a steady breeze from the wreck island straight to the village, from building the raft to arriving; the weather's own after (the user, 2026-11-16) | S | Done | | `backlog/B35-the-first-crossings-wind.md` |
-| B36 | The tiller made plain: a rudder blade seen under the stern, turning with the tiller (the user, 2026-11-16: "is it obvious which way you turn it") | S | Ready | | `backlog/B36-the-rudder-seen.md` |
+| B36 | The tiller made plain: a rudder blade seen under the stern, turning with the tiller (the user, 2026-11-16: "is it obvious which way you turn it") | S | Blocked | the longship's helm kneels with its eyes below its own stern, so no blade there can be seen from it (branch `task/B36-the-rudder-seen`; raft and canoe pass) | `backlog/B36-the-rudder-seen.md` |
 | B37 | A jump puts the raft on the water where it is, not at a fixed height (found by B35: `Castaway.Put` sets 0.2 m at the village and 0.3 m in the storm, so a jump into a high sea can throw the raft out of the water in its first second; the storm stretches' 26 degree pitch at 0.5 s looks like this; the tour has `TourRunner.Afloat` for its own puts) | S | Later | a spec | `backlog/LOG.md`, B35 |
 | B38 | `tools/tour.sh` marks the build made only once it was (found by B35: the stamp is touched before the build, so a build that fails to start leaves the next tour on the old build) | S | Later | a spec | `backlog/LOG.md`, B35 |
 | B21 | Leaving the village under sail | M | Decide | Q3 | |
