@@ -51,8 +51,10 @@
   runs before it to the village's dock, which faces east; the home island's
   gap was turned east to match).
 - **The beginning** (`Land/Castaway`): a played build starts on the beach
-  facing the smoke. Five logs lie along the beach and one in the shallows;
-  the wreck's mast and sail lie to the other side. A hand takes up a part
+  facing the smoke. The raft's frame lies in the shallows ahead (its two
+  outer logs and cross beams, a spar with a strip of sailcloth stood beside
+  it); four logs lie round the island's shore and the wreck's mast and sail
+  on its far side. A hand takes up a part
   looked at, carries it while the hand stays closed, and lays it by letting
   go at the logs in the water (the logs first, then the mast). With all of
   it laid, the raft is there, afloat, its sail down. Parts are counted, not

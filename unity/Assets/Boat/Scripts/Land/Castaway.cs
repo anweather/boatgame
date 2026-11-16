@@ -3,8 +3,10 @@ using UnityEngine;
 
 // How the game begins (GLOSSARY: castaway): wrecked on a small sandy island with nothing but what the
 // sea threw up after you: logs along the beach, and the wreck's mast with its sail rolled round it. One
-// log already lies in the shallows; the rest lie where the sea left them, round the island's shore.
-// Find them and carry them to it, one at a time, in your hands (take hold of
+// frame of a raft already lies in the shallows on the beach that faces the smoke: its two outer logs
+// with the cross beams lashed over them, the gaps between plain to see, and a spar stood in the sand
+// beside it with a strip of sailcloth on it, to be seen from anywhere on the island. The rest lie
+// where the sea left them, round the island's shore. Find them and carry them to the frame, one at a time, in your hands (take hold of
 // one you look at; it is yours while your hand stays closed; let go beside the logs in the water and
 // it is laid with them), then the mast: that is a raft. Over the water, the way the beach faces, smoke
 // stands on the horizon: the village (Land/Village). Sail to it.
@@ -23,8 +25,8 @@ using UnityEngine;
 // village, as the sailing test always has (a build too, with -aboard).
 public class Castaway : MonoBehaviour
 {
-    /// <summary>How many logs make the raft (one lies in the water from the start).</summary>
-    public const int Logs = 6;
+    /// <summary>How many logs make the raft, and how many of them are in its frame from the start (the two outer ones).</summary>
+    public const int Logs = 6, AtStart = 2;
 
     public Material bark, cloth, wood;
     public int seed = 1;
@@ -48,7 +50,7 @@ public class Castaway : MonoBehaviour
     Boat raft;
     int carrying; // 0 nothing, 1 a log, 2 the mast
     Transform[] pile, laid;
-    Transform pileMast, heldLog, heldMast, parts;
+    Transform pileMast, heldLog, heldMast, parts, frame;
 
     void Awake()
     {
@@ -72,7 +74,7 @@ public class Castaway : MonoBehaviour
     {
         if (Begun) return;
         Begun = Waiting = true;
-        LogsPlaced = 1;
+        LogsPlaced = AtStart;
         plan = IslandPlan.Wreck(seed);
         var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
         Site = new Vector3(plan.dockFrom.x, 0.02f, plan.dockFrom.y);
@@ -129,20 +131,40 @@ public class Castaway : MonoBehaviour
 
         // The logs: round the shore, where the sea left them (how far round from the raft's place, in
         // degrees: the first two near, the rest further, one most of the way round).
-        float[] round = { -30f, 36f, -78f, 92f, 150f };
-        pile = new Transform[Logs - 1];
+        float[] round = { -32f, 40f, -85f, 150f };
+        pile = new Transform[Logs - AtStart];
         for (int i = 0; i < pile.Length; i++)
         {
             var at = Shore(round[i] + (Hash(i) - 0.5f) * 14f, out var along);
             at.y += thick * 0.4f;
             pile[i] = Log("Log", at, Quaternion.LookRotation(along, Vector3.up) * Quaternion.Euler(0f, (Hash(i + 10) - 0.5f) * 40f, 0f), thick, length);
         }
+        // The raft's frame, afloat in the shallows: the logs in the order they are laid (the two outer
+        // ones first, which are there from the start, then inward), and the two cross beams over them.
+        frame = new GameObject("Raft's frame").transform;
+        frame.SetParent(parts, false);
+        frame.SetPositionAndRotation(Site, siteTurn);
+        int[] order = { 0, Logs - 1, 1, Logs - 2, 2, Logs - 3 };
         laid = new Transform[Logs];
         for (int i = 0; i < Logs; i++)
         {
-            laid[i] = Log("Laid log", Site + side * ((i - (Logs - 1) * 0.5f) * thick), siteTurn, thick, length);
+            laid[i] = Log("Laid log", Site + side * ((order[i] - (Logs - 1) * 0.5f) * thick), siteTurn, thick, length);
+            laid[i].SetParent(frame, true);
             laid[i].gameObject.SetActive(false);
         }
+        for (int i = 0; i < 2; i++)
+            Log("Cross beam", Site + way * ((i == 0 ? -0.3f : 0.3f) * length) + Vector3.up * (thick * 0.55f), Quaternion.LookRotation(side, Vector3.up), 0.13f, thick * Logs + 0.35f).SetParent(frame, true);
+        // The sign of it: a spar stood in the sand at the water's edge, a strip of sailcloth at its head.
+        var post = edge + side * 2.6f;
+        post.y = plan.Height(new Vector2(post.x, post.z));
+        var spar = Log("Spar in the sand", post + Vector3.up * 1.6f, Quaternion.LookRotation(Vector3.up, way) * Quaternion.Euler(0f, 0f, 4f), 0.09f, 3.6f);
+        var rag = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        rag.name = "Strip of sailcloth";
+        Destroy(rag.GetComponent<Collider>());
+        rag.transform.SetParent(parts, false);
+        rag.transform.SetPositionAndRotation(post + Vector3.up * 3.0f - side * 0.45f, Quaternion.LookRotation(way, Vector3.up));
+        rag.transform.localScale = new Vector3(0.9f, 0.5f, 0.02f);
+        rag.GetComponent<MeshRenderer>().sharedMaterial = cloth;
         // The mast and its sail: on the far side of the island.
         var mastAt = Shore(-142f, out var mastAlong) + Vector3.up * 0.12f;
         pileMast = Mast("Mast and sail", mastAt, Quaternion.LookRotation(mastAlong, Vector3.up));
@@ -370,15 +392,9 @@ public class Castaway : MonoBehaviour
         for (int i = 0; i < pile.Length; i++) pile[i].gameObject.SetActive(i < left);
         for (int i = 0; i < laid.Length; i++) laid[i].gameObject.SetActive(i < LogsPlaced);
         pileMast.gameObject.SetActive(!MastPlaced && !othersMast && carrying != 2);
-        // (Laid logs float where they lie: on the water as it is.)
+        // (The frame floats where it lies: on the water as it is.)
         var sea = Sea.Instance;
-        if (sea != null)
-            for (int i = 0; i < LogsPlaced && i < laid.Length; i++)
-            {
-                var p = laid[i].position;
-                p.y = sea.HeightAt(p) - 0.03f;
-                laid[i].position = p;
-            }
+        if (sea != null) frame.position = new Vector3(Site.x, sea.HeightAt(Site) - 0.03f, Site.z);
 
         var cam = Camera.main;
         bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;

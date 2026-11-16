@@ -401,6 +401,13 @@ of the raft now lie round the wreck island's shore (five logs and, on the far si
 The hat sits on the head (`RobotBody.HatOver`); one's own is only a shadow. **Not looked at:
 the storm in motion or by hand, its lightning, whether Hs 12.9 is too much (the user asked for
 about 50 ft crest to trough, which it gives), getting back aboard in it.**
+**Where to build (the user, 2026-11-15: "make sure it's obvious where you're supposed to build
+the boat... a skeleton of a boat that's kind of ready... you're adding the logs to the boat. That
+way there's no chance of you... not seeing the smoke ahead"):** the raft's frame lies in the
+shallows from the start (its two outer logs and both cross beams, `Castaway.AtStart`), straight
+ahead of where you wake, with a spar and a strip of sailcloth stood in the sand beside it; four
+logs and the mast are left to find. From the far side of the island the spar is hidden by the
+palms.
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of
