@@ -36,7 +36,7 @@ public class PauseMenu : MonoBehaviour
         public Castaway.Saved castaway;
     }
 
-    enum Page { Main, Together }
+    enum Page { Main, Together, Keys }
     Page page;
     int chosen;
     string joinCode = "", said;
@@ -114,27 +114,37 @@ public class PauseMenu : MonoBehaviour
         const float wide = 420f;
         float x = (Screen.width - wide) * 0.5f, y = Mathf.Max(40f, Screen.height * 0.5f - 250f);
         GUILayout.BeginArea(new Rect(x, y, wide, Screen.height - y - 20f));
-        GUILayout.Label(page == Page.Main ? "Boat" : "Play together", title);
+        GUILayout.Label(page == Page.Main ? "Boat" : page == Page.Keys ? "Keys" : "Play together", title);
         GUILayout.Space(14f);
 
         if (page == Page.Main)
         {
-            items.Add(("Go on", () => Show(false)));
-            items.Add((together ? "Play together  (in a session)" : "Play together", () => { page = Page.Together; chosen = 0; }));
+            items.Add(("Resume", () => Show(false)));
+            items.Add(("Play together", () => { page = Page.Together; chosen = 0; }));
             if (!crew) items.Add(("Save", SaveNow));
-            if (!crew && File.Exists(SaveFile)) items.Add(("Load  (" + File.GetLastWriteTime(SaveFile).ToString("d MMM HH:mm") + ")", LoadNow));
-            items.Add((Screen.fullScreen ? "In a window" : "Full screen", () => Screen.fullScreenMode = Screen.fullScreen ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow));
-            items.Add(("Leave the game", Application.Quit));
+            if (!crew && File.Exists(SaveFile)) items.Add(("Load", LoadNow));
+            items.Add(("Keys", () => { page = Page.Keys; chosen = 0; }));
+            items.Add((Screen.fullScreen ? "Window" : "Full screen", () => Screen.fullScreenMode = Screen.fullScreen ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow));
+            items.Add(("Quit", Application.Quit));
+        }
+        else if (page == Page.Keys)
+        {
+            GUILayout.Label("Move  <b>WASD</b>      Run  <b>Shift</b>      Jump  <b>Space</b>\n" +
+                "Hands  <b>left and right mouse</b>: hold to take hold\n" +
+                "What you hold decides what WASD does\n" +
+                "Mute  <b>M</b>      Note a problem  <b>F10</b>      Debug  <b>F2</b>", note);
+            GUILayout.Space(10f);
+            items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
         }
         else
         {
             GUILayout.Label(net != null ? net.Status : "no session here", note);
             if (NetVoice.Instance != null && together) GUILayout.Label("Voice: " + NetVoice.Instance.Status, note);
             GUILayout.Space(8f);
-            if (net != null && together) items.Add(("Leave the session", net.Leave));
+            if (net != null && together) items.Add(("Leave", net.Leave));
             else if (net != null)
             {
-                items.Add(("Host online  (gives a join code)", () => _ = net.HostOnline()));
+                items.Add(("Host", () => _ = net.HostOnline()));
                 items.Add(("Host on this network", net.Host));
             }
             items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
@@ -149,7 +159,7 @@ public class PauseMenu : MonoBehaviour
         if (page == Page.Together && net != null && !together)
         {
             GUILayout.Space(12f);
-            GUILayout.Label("To join: a friend's join code, or an address on this network", note);
+            GUILayout.Label("Join code", note);
             GUI.SetNextControlName("code");
             joinCode = GUILayout.TextField(joinCode, 40, field);
             if (GUILayout.Button("Join", item) && joinCode.Trim().Length > 0)
@@ -161,11 +171,6 @@ public class PauseMenu : MonoBehaviour
         }
         GUILayout.Space(16f);
         if (Time.unscaledTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
-        if (page == Page.Main)
-            GUILayout.Label("WASD walk · Shift run · Space or X jump · mouse look\n" +
-                "Left and right mouse buttons are your hands: hold one to take hold of what you look at\n" +
-                "What you hold decides what WASD does (tiller, oar, halyard, anchor)\n" +
-                "M mutes your voice · F2 the debug panel · F10 a note of something wrong", note);
         GUILayout.EndArea();
     }
 
