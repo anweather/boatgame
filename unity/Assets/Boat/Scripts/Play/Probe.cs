@@ -35,6 +35,10 @@ public class Probe : MonoBehaviour
     float bodyNearest;
     int bodyIn, bodyFrames;
     string bodyWorst;
+    // Overboard (B04): a swimmer put in the water by the raft swims to it, takes hold and hauls aboard; when it
+    // first had hold of it and when it was aboard (s, -1 not yet), and how far off the raft was at the end.
+    bool swimmer;
+    float heldAt, backAt, swimFor;
 
     void Awake() => Instance = this;
 
@@ -55,6 +59,9 @@ public class Probe : MonoBehaviour
         touched.Clear();
         bodyNearest = float.MaxValue;
         bodyIn = bodyFrames = 0;
+        swimmer = false;
+        heldAt = backAt = -1f;
+        endedBy = null;
         bodyWorst = null;
         arrived = -1f;
         nearest = float.MaxValue;
@@ -132,9 +139,14 @@ public class Probe : MonoBehaviour
                 if (arrived < 0f && to.magnitude <= arriveWithin) arrived = time;
             }
         }
-        if (until > 0f && (time >= until || arrived >= 0f || Time.realtimeSinceStartup - asked > 15f)) { Slow(); ended = true; }
+        if (until > 0f && (time >= until || arrived >= 0f || Time.realtimeSinceStartup - asked > 15f)) { endedBy = time >= until ? "time" : arrived >= 0f ? "arrived" : "unwatched"; Slow(); ended = true; }
         var s = Sailor.Mine;
         if (s != null && s.Aboard) aboard += dt;
+        if (swimmer && s != null && raft != null)
+        {
+            if (heldAt < 0f && (s.HangingOn == raft || s.boat == raft)) heldAt = time;
+            if (backAt < 0f && s.boat == raft) { backAt = time; endedBy = "aboard"; Slow(); ended = true; }
+        }
         // The view inside or against something solid.
         var cam = Camera.main;
         if (cam == null) return;
@@ -207,6 +219,14 @@ public class Probe : MonoBehaviour
         }
         line += string.Format(inv, " | aboard {0:0}% | slowest frame {1:0} ms | view in something {2:0.0}% of frames", time > 0f ? aboard / time * 100f : 0f, slowest, frames > 0 ? touching * 100f / frames : 0f);
         if (touched.Count > 0) line += " (" + string.Join(", ", touched.OrderByDescending(t => t.Value).Take(3).Select(t => t.Key)) + ")";
+        if (swimmer)
+        {
+            var s = Sailor.Mine;
+            float apart = s != null && raft != null ? Vector3.ProjectOnPlane(raft.transform.position - s.transform.position, Vector3.up).magnitude : -1f;
+            line += backAt >= 0f ? string.Format(inv, " | took hold in {0:0} s, aboard in {1:0} s", heldAt, backAt)
+                : heldAt >= 0f ? string.Format(inv, " | took hold in {0:0} s, never aboard in {1:0} s", heldAt, swimFor)
+                : string.Format(inv, " | never: the raft was {0:0} m off after {1:0} s", apart, time);
+        }
         if (bodyFrames > 0)
             line += string.Format(inv, " | body nearest the view {0:0.00} m ({1}), in the view {2:0.0}%", bodyNearest, bodyWorst, bodyIn * 100f / bodyFrames);
         return line;
@@ -217,7 +237,11 @@ public class Probe : MonoBehaviour
     /// down and up, swimming down under the water, hanging on to the raft's side looking at it, aboard with the
     /// tiller looking down and back over each shoulder, and a dive. Then back on the beach, the raft where it is
     /// built. Ask Finished for when it is over.</summary>
-    public void BodyTour() => StartCoroutine(Poses());
+    public void BodyTour()
+    {
+        Underway();
+        StartCoroutine(Poses());
+    }
 
     IEnumerator Poses()
     {
@@ -305,6 +329,72 @@ public class Probe : MonoBehaviour
         s.TestMove(Vector2.zero);
         s.Strand(c.Camp, s.Yaw);
         c.Place(c.Site + up * 0.15f, Quaternion.LookRotation(way, up));
+    }
+
+    /// <summary>Stretches 11 and 12 of the tour (B04): over the side of the raft, out at sea under sail in fair
+    /// weather (or in the storm, the sail down): put in the water 3 m off its beam, the swimmer swims at it hard,
+    /// takes hold when the ring is on it and hauls up with both hands, for at most a minute (a minute and a half in
+    /// the storm), at twice speed. Ask Finished for when it is over.</summary>
+    public void Overboard(bool storm, bool astern = false, float metres = 3f)
+    {
+        Underway();
+        StartCoroutine(Swim(storm, astern, metres));
+    }
+
+    // (A stretch of Probe's own has begun: not Finished, whatever the last one was, until it is over.)
+    void Underway()
+    {
+        label = null; // (the last stretch is over and read; nothing is followed until this one begins)
+        swimmer = false;
+        ended = false;
+        asked = Time.realtimeSinceStartup;
+        run++;
+    }
+    int run; // (each of Probe's own stretches is run so many: one left over from the last stops when it sees a new one)
+    string endedBy;
+
+    IEnumerator Swim(bool storm, bool astern, float metres)
+    {
+        int mine = run;
+        var s = Sailor.Mine;
+        var c = Castaway.Instance;
+        Boat boat = null;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (b.design.awash && !b.Stowed) boat = b;
+        if (s == null || c == null || boat == null) yield break;
+        var up = Vector3.up;
+        if (storm) c.SkipToStorm(); else c.SkipToSea();
+        boat.row = boat.steer = 0f;
+        s.TestTake(null, Vector2.zero);
+        s.TestRun(false);
+        yield return new WaitForSeconds(2f);
+        boat.Sail.set = storm ? 0f : 1f;
+        // (Let the sail fill and the raft get under way before going over.)
+        yield return new WaitForSeconds(storm ? 0f : 6f);
+        // (Off the beam, so many metres from its side; or, for a test by hand, astern of it.)
+        var off = (astern ? boat.transform.position - boat.transform.forward * (boat.design.length * 0.5f + metres) : boat.transform.position + boat.transform.right * (HullShape.HalfWidth(boat.design, 0f) + metres)) - up * 1.5f;
+        var to = boat.transform.position - off;
+        s.Strand(off, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+        Begin((storm ? "12 overboard in the storm" : "11 overboard under sail") + (astern || metres != 3f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", {0:0} m {1}", metres, astern ? "astern" : "off the beam") : ""), Vector3.zero);
+        swimmer = true;
+        swimFor = storm ? 90f : 60f;
+        Hurry(2f, swimFor);
+        System.Func<Vector3?> at = () => boat.transform.position + up * 0.3f;
+        s.TestLook(at);
+        s.TestMove(new Vector2(0f, 1f));
+        s.TestRun(true);
+        while (!ended && run == mine)
+        {
+            // The ring on it: a hand closes on its side; hanging on, both hands and forward: up.
+            if (s.HangingOn == boat) s.TestHaul();
+            else if (!s.Aboard && s.CouldBoard == boat) s.TestLookAndHold(at);
+            else if (!s.Aboard) { s.TestLook(at); s.TestMove(new Vector2(0f, 1f)); }
+            yield return null;
+        }
+        if (run != mine) yield break;
+        s.TestRun(false);
+        s.TestMove(Vector2.zero);
+        s.TestLook(() => null);
     }
 
     // What the player was doing, in a word (for where the body came nearest the eyes).

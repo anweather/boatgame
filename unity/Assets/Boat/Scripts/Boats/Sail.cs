@@ -21,6 +21,8 @@ public class Sail
     public float sheet = 40f;
     /// <summary>How much of the sail is set: 1 full, less when reefed, 0 furled.</summary>
     public float set = 1f;
+    /// <summary>Its wind spilled (nobody aboard to hold the sheet: Boat): set, but it luffs and does not drive.</summary>
+    public bool Spilled;
 
     /// <summary>The boom's angle now (degrees, + to starboard).</summary>
     public float Boom { get; private set; }
@@ -90,6 +92,13 @@ public class Sail
         float alpha = Mathf.Acos(Mathf.Clamp(Vector3.Dot(w, chord), -1f, 1f)) * Mathf.Rad2Deg;
         if (alpha > 90f) alpha = 180f - alpha;
         AngleOfAttack = alpha;
+        if (Spilled)
+        {
+            // (Let fly: it swings with the wind and shivers, and pushes nothing.)
+            AngleOfAttack = 0f;
+            Force = Vector3.zero;
+            return;
+        }
 
         // A flat plate: the push is across the sail, rising quickly with the angle and holding once stalled.
         float cn = normalCoefficient * Mathf.Sin(Mathf.Min(alpha * 2.2f, 90f) * Mathf.Deg2Rad);

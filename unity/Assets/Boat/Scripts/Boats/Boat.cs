@@ -254,6 +254,11 @@ public class Boat : MonoBehaviour
         Anchor.Step(Body, transform, Mathf.Clamp(anchoring, -1f, 1f), xz => islands != null ? islands.HeightAt(xz) : -1000f, dt);
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
         Motor.Apply(Body, transform, sea, Rudder.angle);
+        // With nobody aboard the sail spills its wind, as a sheet let fly does: it stays up and luffs, and the
+        // boat does not sail away from whoever went over the side (B04). (Any of a lashed craft's hulls will do.)
+        bool manned = false;
+        foreach (var b in Root.Craft) manned |= b.Crew.Count > 0;
+        Sail.Spilled = !manned;
         Sail.Apply(Body, transform, sea.WindAt(transform.position)); // the wind here, gusts and all
 
         // The mast bends with its sail's push; past its strength it breaks.

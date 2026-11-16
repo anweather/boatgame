@@ -498,6 +498,13 @@ public class Sailor : MonoBehaviour, ICrew
 
     /// <summary>For tests: run (as Shift held), while it moves.</summary>
     public void TestRun(bool on) => testRun = on;
+
+    /// <summary>For tests: both hands closed and pushing forward (hanging on to a boat's side, that hauls you up).</summary>
+    public void TestHaul()
+    {
+        testHold = 2;
+        testMove = new Vector2(0f, 1f);
+    }
     bool testRun;
 
     /// <summary>For tests: when set, a dive writes each frame of itself here.</summary>

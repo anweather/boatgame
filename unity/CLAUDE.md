@@ -50,9 +50,10 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   Relay and Vivox on.
 - **After changing code:** `../tools/compile.sh` (the Editor takes the files in and compiles; any
   C# errors are printed, then "compiled"); `../tools/compile.sh build` also rebuilds the scene.
-- **Has it got harder to play, or worse:** `../tools/tour.sh` plays the same ten stretches by
+- **Has it got harder to play, or worse:** `../tools/tour.sh` plays the same twelve stretches by
   script (walking the beach, one's own body in one's own view, leaving the wreck island, leaving the village by oar and by sail, the
-  open sea, the storm holding on and not, swimming at the raft, and the whole first crossing) and
+  open sea, over the side and back aboard in fair weather and in the storm, the storm holding on and not,
+  swimming at the raft, and the whole first crossing) and
   writes a line of numbers for each to `tools/tour.txt` (`Play/Probe`: how far the raft got and
   whether the way meant, seconds aground, tilt, how the sea carried it, whether you stayed aboard,
   the slowest frame, how often the view was inside something solid), then shows what changed since
@@ -62,7 +63,9 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   0.12 m, within 50 degrees of the look); stretch 10 (`Probe.BodyTour`, one call) tries the poses where it
   could be: looking down and up ashore, running, carrying, swimming, under water, hanging on, at the tiller
   looking round, a dive. The tour waits for the Editor to answer first (after a compile it may not yet).
-  The crossing (stretch 9) begins Play mode again, so it sails the world's opening weather, and is
+  The fair-weather legs (2 to 5) and the overboard ones run at twice speed (`Probe.Hurry`; 8 times sails
+  within 3%), so the whole tour stays under ten minutes; the overboard stretches (`Probe.Overboard`) end as
+  soon as the swimmer is aboard. The crossing (stretch 9) begins Play mode again, so it sails the world's opening weather, and is
   steered by a helmsman for tests (`Probe.SteerTo`, each physics step: it steers the raft's way over the
   ground, not its bow, and trims the sail as `Helm.BestSheet` does) for the village's dock head
   with the whole world run eight times as fast (`Probe.Hurry`: the raft sails within 3% of its speed

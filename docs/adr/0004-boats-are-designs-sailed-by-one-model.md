@@ -17,3 +17,12 @@
 - **Reopen if:** playtests want a handling quirk the models can't produce,
   or tuning a boat through its design is so slow that hand-set numbers win.
   The answer then is a per-design trim factor, not per-boat behaviour.
+
+## As built (2026-11-16)
+
+- **Crew are weighed where they stand** (B27): 75 kg each, their middle 0.55 m over the deck (they kneel
+  aboard), and a design's mass less the one crew member it used to count in. Two at a canoe's gunwale
+  heel it to 29 degrees; a raft hardly notices one at its edge.
+- **A boat with nobody aboard spills its wind** (B04): its sail stays set and luffs and drives nothing, as
+  a sheet let fly does, so a raft does not sail away from whoever went over the side (it drifts some 13 m
+  a minute in strength 2).

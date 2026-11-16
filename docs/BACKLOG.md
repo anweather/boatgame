@@ -21,7 +21,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B02 | Two players build the raft together (a test, and what it finds) | M | Done | | `backlog/B02-two-build-the-raft.md` |
 | B19 | The view is never inside your own body (and the tour can tell) | S | Done | | `backlog/B19-view-clear-of-the-body.md` |
 | B27 | Two on a deck: crew weight heels the boat; nobody stands in anybody | M | Done | | `backlog/B27-crew-weight-and-room.md` |
-| B04 | Getting back aboard after going over the side | S | Ready | | `backlog/B04-back-aboard.md` |
+| B04 | Getting back aboard after going over the side | S | Done | | `backlog/B04-back-aboard.md` |
 | B16 | Saves you can trust: a version, a save on leaving, the crew's places | S | Ready | | `backlog/B16-saves-to-trust.md` |
 | B14 | Settings: sound, mouse, resolution; kept between runs | M | Ready | | `backlog/B14-settings.md` |
 | B15 | The menu by gamepad, the join code too | S | Ready | B14 | `backlog/B15-menu-by-pad.md` |
@@ -33,6 +33,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B07 | The storm looks like a storm | M | Ready | | `backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | Ready | | `backlog/B05-sound.md` |
 | B21 | Leaving the village under sail | M | Decide | Q3 | |
+| B34 | Hanging on to the raft's side in the storm, the view goes inside its logs (42 to 44% of frames; found by B04) | S | Later | a spec | `backlog/LOG.md`, B04 |
 | B33 | The raft makes no way running before a light wind once a sea has built from another quarter (found by B01: 0.15 m/s at minute 14 of the world's clock, in 1x and 8x alike) | M | Later | a spec | `backlog/LOG.md`, B01 |
 | B28 | Voices heard by people; the horn by ear | S | Blocked | two people, two machines | (the user's: host online from the menu, talk, walk apart, pick up the horn) |
 

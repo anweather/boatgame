@@ -160,3 +160,30 @@ entry is in `docs/backlog/README.md`.
   - `tools/compile.sh` now waits until the Editor answers (a compile's late domain reload broke the next command
     three times today).
 - For the user: should a canoe's crew stand or kneel? (The physics now takes them as kneeling.)
+
+## B04 Getting back aboard after going over the side (2026-11-16, Done)
+- Did: `Probe.Overboard(storm, astern, metres)`: from the open sea (sail up) or the storm (sail down), the
+  swimmer is put in the water, swims at the raft hard, closes a hand when the ring is on it and hauls up with both
+  (`Sailor.TestHaul`); the line says "took hold in X s, aboard in Y s" or how far off the raft was. Tour stretches
+  11 (fair, under sail) and 12 (storm), each ending once the swimmer is aboard. **With nobody aboard a boat's sail
+  spills its wind** (`Sail.Spilled`, set in `Boat.FixedUpdate`; D4's "As built"): it stays set and luffs and drives
+  nothing. To keep the tour under ten minutes with two more stretches, legs 2 to 5 and the overboard ones run at
+  twice speed (`Probe.Hurry`), and the tour waits on them instead of sleeping. Each of Probe's own stretches now
+  clears the last one when it starts (a stale "finished" was read once).
+- **Not as the spec said:** the tour starts the swimmer 8 m astern, not 3 m off the beam. From the water the reach
+  is 2.8 m plus the cast's 0.25, so 3 m off the side (or astern) is within reach at once: "took hold in 0 s, aboard
+  in 4 s" every time, which tests nothing about catching a sailing raft.
+- Proved: before the change, from 8 m astern under sail the swimmer never caught it (the raft at 1.7 m/s, a hard
+  swimmer 1.6; 15 and 16 m off after 60 s, two runs); in the storm, aboard in 8 and 9 s. After: under sail aboard in
+  12 s (three runs: 12, 12, 12), in the storm in 8 s (three runs). From 3 m off the beam, aboard in 4 s (fair) and 6
+  to 8 s (storm). A raft left with its sail up and nobody aboard in strength 2 went 13 m in 62 s (under 30),
+  luffing. `tools/net.sh <folder> 36 local pull`: "NET PULL a crew mate out of the water" and "NET PULLED aboard the
+  Log raft". `tools/net.sh <folder> 30`: 2 players, rudder 35. Tests pass. The tour: twelve stretches in 573 s; the
+  other lines within their noise (legs 2 to 5 now hurried: their "slowest frame" is of frames that do two steps).
+- Not proved: whether hauling up in a storm feels right.
+- Found on the way:
+  - Hanging on to the raft's side in the storm (from 3 m off the beam), the view was inside the raft's logs 41.8%
+    and 43.9% of frames (the `Log raft` collider): new row B34.
+  - Step 3 (taking hold up to 1.5 m above the head) was not needed: the storm swimmer got hold in 0 to 3 s.
+- For the user: a raft nobody is aboard now stops sailing (its sail luffs). Is that what you want? (A real square
+  sail with its sheets let go would still drive a little before the wind.)
