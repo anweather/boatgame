@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged]
 The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
-error, failing the run, where it is new or changed since the base (default: where the branch left
-origin/u1-sailing-test), in the working copy or, with --staged, in what is about to be committed.
+error, failing the run, where it is new or changed: in the working copy since the base (default: where the
+branch left origin/u1-sailing-test), or with --staged in what is about to be committed (since HEAD).
   --warnings   list every warning, not only how many each file has
 Rules:
   comment      no comments in C# or shader code, but for one at the top of the file, above its first type`;
@@ -24,6 +24,7 @@ const isCode = (path) => kinds.some((k) => path.endsWith(k)) && path.startsWith(
 function base() {
   const at = args.indexOf('--base');
   if (at >= 0) return args[at + 1];
+  if (staged) return 'HEAD';
   for (const from of ['origin/u1-sailing-test', 'u1-sailing-test']) {
     try { return git('merge-base', 'HEAD', from).trim(); } catch { }
   }

@@ -42,6 +42,17 @@ the stern turns with the tiller, in plain sight from where the helm kneels.
   hard over each way, on the raft).
 - The always-checks of `docs/backlog/README.md`.
 
+## Accepted by the curator (2026-11-16)
+
+The builder marked this blocked on one line: on the longship the helm's eyes
+are below the top of its own stern, so no blade there can be seen. That line
+asked too much: the longship is not in the played game, and where its helm
+sits is the user's question (task B40). Everything else is proved for the
+raft and the dugout canoe, so the work is merged and the task is done. The
+dugout has a steering oar like the raft's, not a hung blade (its stern hid
+one). The tour's "view in something" is not 0.0% on every line, with or
+without the blade: task B41.
+
 ## Not in this task
 
 - Changing which way the keys or the bar go.
