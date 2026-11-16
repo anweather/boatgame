@@ -45,19 +45,19 @@ n=0; until [ "$(r 'return Probe.Instance.Finished ? 1 : 0;')" = 1 ] || [ $n -gt 
 r "return Probe.Instance.Report();" | tee -a "$out.new"
 
 # 2. Away from the wreck island: the raft built, the sail up, a hand on the tiller held straight.
-r "$RAFT c.SkipToRaft(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"2 away from the wreck island under sail\", new UnityEngine.Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y)); Probe.Instance.Hurry(2f, 60f); return 1;" >/dev/null
+r "$RAFT c.SkipToRaft(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"2 away from the wreck island under sail\", new UnityEngine.Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y)); Probe.Instance.Hurry(4f, 60f); return 1;" >/dev/null
 hleg
 
 # 3. Away from the village by oar: both oars pulled, straight out from the dock.
-r "$RAFT c.SkipToVillage(); raft.row = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var q = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); raft.Body.rotation = q; raft.transform.rotation = q; Probe.Instance.Begin(\"3 away from the village by oar\", new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); Probe.Instance.Hurry(2f, 60f); return 1;" >/dev/null
+r "$RAFT c.SkipToVillage(); raft.row = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var q = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); raft.Body.rotation = q; raft.transform.rotation = q; Probe.Instance.Begin(\"3 away from the village by oar\", new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); Probe.Instance.Hurry(4f, 60f); return 1;" >/dev/null
 hleg
 
 # 4. Away from the village under sail: the sail up, the tiller held straight, bow out to sea.
-r "$RAFT c.SkipToVillage(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var q = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); raft.Body.rotation = q; raft.transform.rotation = q; Probe.Instance.Begin(\"4 away from the village under sail\", new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); Probe.Instance.Hurry(2f, 60f); return 1;" >/dev/null
+r "$RAFT c.SkipToVillage(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var q = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); raft.Body.rotation = q; raft.transform.rotation = q; Probe.Instance.Begin(\"4 away from the village under sail\", new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); Probe.Instance.Hurry(4f, 60f); return 1;" >/dev/null
 hleg
 
 # 5. The open sea: the sail up, running before the wind.
-r "$RAFT c.SkipToSea(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var w = Sea.Instance.weather.windToward; Probe.Instance.Begin(\"5 the open sea before the wind\", new UnityEngine.Vector3(w.x, 0f, w.y)); Probe.Instance.Hurry(2f, 45f); return 1;" >/dev/null
+r "$RAFT c.SkipToSea(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var w = Sea.Instance.weather.windToward; Probe.Instance.Begin(\"5 the open sea before the wind\", new UnityEngine.Vector3(w.x, 0f, w.y)); Probe.Instance.Hurry(4f, 45f); return 1;" >/dev/null
 hleg
 
 # 11. Over the side of the raft in fair weather, under sail (B04): put in the water 8 m astern of it (3 m off

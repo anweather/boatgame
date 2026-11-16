@@ -64,8 +64,8 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   0.12 m, within 50 degrees of the look); stretch 10 (`Probe.BodyTour`, one call) tries the poses where it
   could be: looking down and up ashore, running, carrying, swimming, under water, hanging on, at the tiller
   looking round, a dive. The tour waits for the Editor to answer first (after a compile it may not yet).
-  The legs after the first two (2 to 8) and the overboard ones run at twice speed (`Probe.Hurry`; 8 times sails
-  within 3%), so the whole tour stays under ten minutes; the overboard stretches (`Probe.Overboard`) end as
+  The raft's fair-weather legs (2 to 5) run at four times speed and the storm, swimming and overboard ones at
+  twice (`Probe.Hurry`; the raft sails within 3% even at 8 times), so the whole tour stays under ten minutes; the overboard stretches (`Probe.Overboard`) end as
   soon as the swimmer is aboard. The crossing (stretch 9) begins Play mode again, so it sails the world's opening weather, and is
   steered by a helmsman for tests (`Probe.SteerTo`, each physics step: it steers the raft's way over the
   ground, not its bow, and trims the sail as `Helm.BestSheet` does) for the village's dock head

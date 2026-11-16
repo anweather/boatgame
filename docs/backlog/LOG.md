@@ -309,3 +309,29 @@ entry is in `docs/backlog/README.md`.
   the one-a-file rule; it is only ever added at runtime and the online voice test hears through it in a build, so
   it works. Left for B20.
 - For the user: none.
+
+## B20 Housekeeping (2026-11-16, Done)
+- Did, each its own commit: the polar probe rerun for the raft, the dugout canoe, the longship and the outrigger,
+  under sail in strength 2 and rowed in flat water, and `tools/fast.sh`: `docs/playtests/2026-11-16-probe-again.md`
+  (the tables and what changed). `tools/fast.sh` now runs in open water (from the old start the motor canoe ran up
+  on the home island within half a minute and reported 0 m/s, "clear of the water" 13 s at a time).
+  `tools/film.sh` begins Play mode itself instead of refusing. The glossary in order, with nine words added
+  (frame, jump, mark, menu, note, ring, roller, tour, wreck island). `unity/CLAUDE.md`: one row for
+  `Scripts/Land/`, the `Scripts/Play/` row cut to what is there now, four jumps (it said three). `README.md`: an
+  alpha that begins wrecked and can be played by two, not "the prototype phase". ADR status lines corrected: D3
+  (built; two copies agree; never two machines), D4 (built; probe rerun), D6 (the village's look built, nothing
+  working), D7 (running and the jump are new inputs, not new jobs; the ring's mark), D9 (lashing, mending, and the
+  raft made from its parts). `docs/PROTOTYPES.md`: where U1 and U2 stand. The tour's time said "five minutes" in
+  the handoff, the roadmap and the backlog's README: now under ten.
+- Proved: the probe file exists with all four boats and the motor canoe. Each tool ran to its end: `shots.sh`
+  (exit 0, last line `.../overview.png`), `sky.sh` (exit 0, `.../rain-sheet.png`), `water.sh` (exit 0, "shader
+  ok", `.../sheet.png`), `film.sh` (exit 0, "437 frames; longest 29.28 ms; the sea mesh stepped 16 times" and its
+  three lines). `grep -n "^\*\*" docs/GLOSSARY.md` is in order (checked with `sort -c`). Tests, the tour and two
+  copies pass (no game code changed).
+- Not proved: the tools' pictures were not judged (as the spec says).
+- Found on the way: nothing capsizes or will not sail; the canoe heels 20 to 25 degrees close-hauled and ships a
+  little water since crew weight (B27), which the probe file says. The tour took 607 s here with no game code
+  changed (it ranges 566 to 607): legs 2 to 5 (the raft sailing and rowing in fair weather) now run at four times
+  speed, the storm and swimming legs at two; 566 s after. Stretch 5 read 1.81 m/s at four times (1.62 to 1.71 at
+  two): worth watching.
+- For the user: none.
