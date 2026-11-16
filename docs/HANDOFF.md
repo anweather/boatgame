@@ -1,145 +1,92 @@
 # Handoff
 
-Dated 2026-11-15 (rewritten whole: the history of how each thing came about
-is in git, `git log -- docs/HANDOFF.md`). Branch `u1-sailing-test`, pushed.
-Version 0.0.5 is built and **not released**; 0.0.4 is the last release.
+Dated 2026-11-16 (rewritten whole; the history is in git and in `docs/backlog/LOG.md`). Branch
+`u1-sailing-test`, pushed, clean. Version 0.0.5 is built and **not released**; 0.0.4 is the last release.
 
 ## Read first
 
 1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (where things are; driving the Editor; the checks).
-2. `docs/ROADMAP.md` (where it is going, and the eight questions that are the user's).
-3. `docs/BACKLOG.md` (every task and its state) and, to take one up, `docs/backlog/README.md`.
-4. `docs/adr/0016-...` (how the game begins) and `docs/IDEAS.md` (the game).
+2. `docs/backlog/LOG.md`: what each task did, proved and found, and the user's open questions.
+3. `docs/BACKLOG.md` (every task and its state) and `docs/backlog/README.md` (how to work a task).
+4. `docs/ROADMAP.md` (the milestones and the questions that are the user's).
 
 ## The project
 
-A co-op game of boats, the sea and finding your way, in Unity 6 (URP), with
-no chance (D2), no combat (D5), few actions (D7) and no words on the screen.
-You begin wrecked on an island, build a raft with your hands, and sail to a
-village's smoke. Everything about the world comes from a seed and a shared
-clock, so every machine computes the same sea.
+A co-op game of boats, the sea and finding your way, in Unity 6 (URP): no chance (D2), no combat (D5), few
+actions (D7), no words on the screen. You begin wrecked on a cay, build a raft by hand, and sail six minutes to a
+village's smoke. The world comes from a seed and a shared clock, so every machine computes the same sea.
 
 ## What is built
 
-All of it a first pass. "By script" means a tool drove it and read numbers
-or the agent looked at stills; almost nothing has been played by a person
-for more than a few minutes.
+The sea, weather, sky, islands, life, boats, the player and two-player play as before (see `unity/CLAUDE.md`),
+and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
+- B01, B22: the first crossing is about six minutes (650 m, laid dead downwind of the dock; a quicker, slippery
+  raft with a 12 m2 sail that can only run within some 20 degrees of downwind).
+- B02 two build the raft together; B19 one's own body never in the view; B27 crew weighed where they stand and
+  stepping aside on deck; B04 a raft with nobody aboard spills its wind, so a swimmer gets back aboard; B16 saves
+  you can trust (version 3, a backup, saved on quitting, anchor, crew's places, the tie); B14 settings; B15 the
+  menu by pad; B08 a mark inside the ring for each kind of handle; B17 frame rate, sixteen views, 251 to 485 fps
+  at 2560x1440; B20 housekeeping (polar probe rerun: `docs/playtests/2026-11-16-probe-again.md`); B03 tying up
+  at the dock (painter, posts, the dock solid below its boards).
+- **The tour runs in a build by itself** (`tools/tour.sh`, `Play/TourRunner`): game time fixed per frame from a
+  fixed clock: about 3 minutes in all, `tools/tour.sh quick` about 1.5; it builds first only if code changed.
+  The old Editor tour is `tools/tour-editor.sh`. `tools/tour.txt` and `tools/tour-quick.txt` are new baselines.
+- **Telemetry** (from the 5e game): `tools/telemetry/` (commit-cost.mjs in a prepare-commit-msg hook, installed
+  by `sh tools/telemetry/install.sh`; `feature-costs.mjs` reports). A session with no transcript on this machine
+  (this one, driven from claude.ai) gets no trailers rather than zeros.
 
-| Area | What there is | Proved |
-|---|---|---|
-| The sea | A wave bank that follows the wind's last minutes (D12), small waves by FFT, foam, wakes, spray, rollers on shores (drawn only), a storm's sea to 13 m | By script and stills; the tour |
-| Weather and sky | Pressure systems, fronts, storm cells (D11), clouds traced, lightning, day and night with stars and a moon (D15), time that can be hurried (F5) | Stills at fixed clocks (`tools/sky.sh`) |
-| Islands | From the seed, 6 km apart (D13): high islands with reefs and lagoons, atolls, cays, islets; palms; the home island with a village site; the wreck island | Tests; stills |
-| Life | Birds, fish in schools and the packs that hunt them, a reef, tunnels under it (D14) | Tests; stills |
-| Boats | A raft, canoes, a longship on one physics (D4); sail, oars, rudder, bilge, anchor; a mast that breaks; hulls lashed (D9); the crew weighed where they stand, so two at one side heel a canoe, and players keep 0.45 m apart on a deck (B27) | The polar probe for the raft and the dugout canoe (B22, B27); **the longship and the outrigger not rerun since every boat's inertia changed** (B20) |
-| The player | First person, two hands (D7); aboard, ashore, wading, swimming, diving; running and a jump; falls off a tipped deck unless holding on; hangs on, hauls aboard, is pulled aboard; walks or dives off | By script |
-| The beginning (D16) | Wrecked on a cay; a raft's frame in the shallows; four logs and a mast to find, carry (each its own body) and lay; the raft; the village's smoke to steer for | By script; the user played an early version and reported faults, since fixed and not replayed |
-| The village | Six huts, a shelter, a fire lit at night with smoke by day seen from 2.5 km, a dock with torches | Stills. Nobody lives there; nothing happens there |
-| Together | Host and join by a Relay code or an address; the host runs boats; voices by Vivox placed at heads; a speaking horn; the raft's parts, jumps, the storm and the clock all shared | Two copies on one machine (`tools/net.sh`), online too. Two building the raft together by script, local and online (B02: they agree on every part; a race for one part leaves one holder). **Never two machines; no voice heard by a person** |
-| Around it | A menu (Esc): play together, save, load, settings (B14: sound, voices, mouse, pad, invert, full screen, size, detail, view; kept between runs), keys, quit. Saves you can trust (B16): a version, a backup, a save on quitting, the anchor and the crew's places. A join code is put in on a wheel of its twenty letters (stick and south button; mouse; or typed). Four jumps past the beginning (F6 raft, F7 village, F8 storm, F9 open sea). F10 playtest notes. A debug panel (F2) and frame times (F3), shut by default | By script |
-| Checks | Tests (`tools/tests.cs`), the tour (`tools/tour.sh`: ten stretches, one of them one's own body in one's own view, another the whole first crossing steered by a test helmsman at eight times speed, a line of numbers each, diffed against the last run), two-copy tests (`tools/net.sh` with `pull`, `warp`), a benchmark (`tools/bench.sh`), a release script | They pass at this commit |
-
-Numbers worth knowing (since B22): the raft makes about 1.5 m/s under sail
-in a 6 m/s wind with the sheet left at 45 degrees and 1.8 m/s with it
-squared, 1.4 m/s by oar; it runs within some 20 degrees of dead downwind and
-no closer to the wind; the first crossing is 650 m, dead downwind in the
-opening weather (about six minutes); under sail the raft cannot leave the
-village (the wind pins it: row). Frame rate
-(B17, sixteen views, everything in): 251 to 485 fps at 2560x1440 on an RTX
-4080 Super; our own code 0.8 to 1.5 ms a frame on the main thread.
+Not done: B06 (surf as real waves), B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B35, B36.
 
 ## Decisions from the user to keep
 
-- **First person only.** No third person.
-- **No words on the screen; minimal.** A soft ring on what a hand can take,
-  nothing else. The menu is the one place for words, and few of them
-  ("let's minimize the text where we can"). The debug panel is a debugger:
-  shut by default.
-- **The game begins wrecked, and you sail to smoke** (D16). Finding your way
-  is learned in steps; a compass comes late.
-- **It must be obvious where to build the raft**: its frame lies ready,
-  facing the smoke.
-- **Parts are real things**: picked up, carried, dropped where you let go
-  (as crew-build's lumber yard does it).
-- **The storm is the Perfect Storm**: fifteen-metre seas, a tiny raft, and
-  you can be thrown off it. Holding on saves you.
-- **Voice is core**: proximity, and a way to carry further (the horn).
-- **The robot is a stand-in**, dressed as an islander; do not spend on it.
-- **The first crossing is about six minutes** (B22).
-- **Smoke means a village, nothing else smokes**; the crew lights no
-  beacons. Perhaps a volcano with a great plume.
-- **Flax first, to make the boat faster** (B09, B10).
-- **The village is empty for now; in time it is alive**: adults and
-  children, men and women, pets (B32).
-- **Leaving the village by oar only is left for now** (Q3).
-- **Cheap checks over pictures**: the tour's numbers first; F10 notes from
-  play. Do not burn effort on screenshots.
-- **Commit and push at each working step.** Releases only when asked.
-- The infrastructure comes from `anweather/5e-compatible-game` (D1), and
-  voice and carrying from `crew-build`, both on this machine beside this
-  repository: look there first.
+All of the earlier ones still hold (first person only; no words on screen; begins wrecked, sail to smoke; parts
+are real things; the storm is the Perfect Storm and holding on saves you; voice is core; the robot is a stand-in;
+the first crossing about six minutes; smoke means a village; flax first; the village empty for now; cheap checks
+over pictures; commit and push at each working step; releases only when asked). New on 2026-11-16:
+- **The first crossing's wind is fixed**: a steady breeze from the wreck island straight to the village from
+  building the raft until arriving, then the weather's own (B35). No weather may stop the first crossing.
+- **The tiller must be plain**: show the rudder blade under the stern turning with it (B36). Today the keys turn
+  the boat the way pressed and the bar swings the other way, as a real tiller does.
+- **The surf: waves that crest and crash coming in, not only foam** (B06).
+- **Effects on a boat's cells** (damp, wet, burning wood, spreading over a big boat; not on the sea, or coarser
+  there), from the Punchy chemistry: later, not now (BACKLOG, "Later, unsorted").
+- **A faster build-measure-learn loop**: no ten-minute tours (done); cost telemetry on commits (done).
+- **Use the Mac as a second worker** when it is up (below).
 
 ## Next steps, in order
 
-`docs/BACKLOG.md` is the list; `docs/ROADMAP.md` gives the order. In short:
-M1's first batch (B01, B22, B02, B19, B27, B04, B16, B14, B15, B08, B17,
-B20), then B03, B06, B07, B05, then M2 (B11, B09, B10). To start an agent on
-it: `docs/backlog/KICKOFF.md`.
+1. **B35** the first crossing's steady wind (`WeatherCells`/`Sky.force` or the sea's weather by hand while
+   `Castaway` is between the raft built and arriving at the village; let go on arrival; shared through `NetWorld`).
+   Prove it with `tools/tour.sh quick` (the crossing) and a run at a world time when the wind has backed.
+2. **B36** a rudder blade drawn under the stern, turning with `Rudder.angle` (`Boat.BuildHandles`, as the tiller).
+3. **B06** surf that is waves (spec in `docs/backlog/`, now with the user's 2026-11-16 words), then B07, B05,
+   B11, B09, B10.
+4. The Mac: a message to its session (SpellValleyMac) is queued, asking whether it has the repo, Unity
+   6000.3.27f1 and Claude Code in a terminal. When it answers and the user says go, give it one task on its own
+   branch (first idea: a written study of `Punchy-chemistry`'s material effects); merges stay here.
 
 ## How to work here
 
-- **The Editor must be open on `unity/`.** Everything goes through the
-  `unity` CLI: `unity/CLAUDE.md` has the commands.
-- **After changing code:** `tools/compile.sh` (prints C# errors, then
-  "compiled"); `tools/compile.sh build` when a component was added to the
-  scene or a serialized default changed.
-- **Before a commit:** the tests (`unity command eval --result-only
-  --timeout 300 -- "$(cat ../tools/tests.cs)"` from `unity/`, ending "all
-  passed"), `tools/tour.sh` (under ten minutes; commit `tools/tour.txt`),
-  `tools/build.sh`, `tools/net.sh <folder> 30`.
-- **To try something in the Editor:** start Play mode
-  (`unity command editor.playmode start --run-in-background true`, with
-  `editor set_auto_tick --enabled true` first; turn it off after),
-  `Castaway.Instance.Begin()` for the wrecked start, then evals. The test
-  hooks are on `Sailor` (`TestTake`, `TestLook`, `TestClose`, `TestLeap`,
-  `TestHang`, `Strand`) and `Castaway` (`SkipTo...`, `Lay`, `DropAt`).
-- **The gotchas** are listed in `docs/backlog/README.md` ("Things that cost
-  time before") and at the foot of `unity/CLAUDE.md`. The three that bit
-  hardest: a second MonoBehaviour in a file breaks the build's scene; shell
-  heredocs mangle C#; a shader that fails to compile draws magenta and says
-  nothing.
-- The sky's own rules (when changing clouds or weather): values the cloud
-  pass reads must be set as globals (`Sky.SetF/SetV/SetT`); noise scales
-  must divide 120 km; `tools/sky.sh` is the only way to judge clouds, and it
-  reimports the shaders.
-- Commits: one sentence saying what the game now does; the session's
-  trailers. LF line endings.
-- **Cost on every commit** (from the 5e game): `sh tools/telemetry/install.sh`
-  once per clone puts a `prepare-commit-msg` hook in that appends `Host-Time`,
-  `Host-Tokens`, `Host-Context` and `Host-Tools` (the agent work since the last
-  commit, read from Claude Code's own logs, so it costs nothing to measure).
-  `node tools/telemetry/feature-costs.mjs` reports what each commit cost. A
-  session that keeps no transcript on this machine (one driven from claude.ai,
-  as on 2026-11-16) gets no trailers rather than zeros.
+- The Editor open on `unity/`; everything through the `unity` CLI (`unity/CLAUDE.md`). After code changes
+  `sh tools/compile.sh` (it now waits until the Editor answers after a reload).
+- Checks before merging: the tests (`tools/tests.cs` via `unity command eval`, "all passed"), `sh tools/tour.sh`
+  (commit `tools/tour.txt`), `sh tools/build.sh`, `sh tools/net.sh <folder> 30`. More `net.sh` modes: `pull`,
+  `warp`, `build`, `edge`, `save`, `tie`.
+- One branch a task from `u1-sailing-test`, fast-forward merge, push; the row in `docs/BACKLOG.md` and an entry in
+  `docs/backlog/LOG.md`. Commit messages from a file (`git commit -F`) with a blank line before the trailers.
+- Gotchas that cost time: shell heredocs mangle C# and long ones break (write an edit script with the Write tool
+  and run it); a stretch of Probe's own must clear the last one (`Probe.Underway`); a test's `TestTake` clears
+  leftover test hands; the Editor and a build share `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat`
+  (`save.json` there is the user's: copy it before a save test and put it back) and the build's settings live in
+  `HKCU\Software\DefaultCompany\Boat` (export before, import after); a Unity build keeps the exe's old date (the
+  tour uses a stamp file); write LF (`File.WriteAllText` with "\n", not `WriteAllLines`).
 
 ## Loose ends
 
-- **0.0.5 is not released.** `sh tools/release.sh alpha` when the user says.
-- The robot's figure (Unity's Starter Assets) is copied into
-  `unity/Assets/Starter Assets` on this machine and is **not in git**: a
-  fresh clone draws plain limbs.
-- Rollers are drawn only: a hull in the surf sits up to a metre off its
-  water (B06).
-- A raft tips to 22 degrees at moments under sail in fair weather; empty
-  hands slide from 20 (Q8).
-- The physics of every boat changed when its inertia was put right, and the
-  raft was made quicker: only the raft has been looked at since (B20).
-- The sea under a far storm is higher but its bank is the one for the wind
-  at the view: two crews far apart want the bank as a field (D12).
-- Foam streaks down the wind are switched off (`_Streaks` 0): they looked
-  like scratches.
-- A stray `tools/shots.sh` (process 205192) from 2026-11-14 may still be
-  polling the Editor; `kill 205192`.
-- Playtest notes (F10) land in
-  `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes`; none has been
-  read yet.
+- The user's open questions from the night's work are at the end of each log entry (the raft's 12 m2 sail and
+  downwind-only raft, the canoe's crew kneeling, a carried log held out of reach, a second mooring line, the
+  stand-in's feet hidden by its wrap, the marks at 1280x720). Q8 (sliding) now matters more: with crew weight the
+  storm throws an empty-handed player off more often.
+- Found and logged, not fixed: B33 (the raft stalls before a light wind once a sea has built), B34 (hanging on
+  in the storm the view goes inside the raft's logs), the anchor's post looked at from aboard picks the halyard.
+- The closing summary at the end of `docs/backlog/LOG.md` is not written yet (the run was stopped by the user).
