@@ -97,6 +97,11 @@ public class IslandTests
         Assert.Less(home.Height(Vector2.zero), -15f);
         var near = new List<IslandPlan>();
         IslandPlan.Near(1, Vector2.zero, 3000f, near);
-        Assert.AreEqual(1, near.Count, "the start should see its island and no other");
+        Assert.AreEqual(2, near.Count, "the start should see its island, the wreck island, and no other");
+        // The wreck island: a first crossing away from the village, with its beach and its raft's place.
+        var wreck = IslandPlan.Wreck(1);
+        Assert.AreEqual(IslandPlan.WreckAway, (wreck.village - home.village).magnitude, 80f);
+        Assert.Greater(wreck.Height(wreck.village), 0.8f, "you come to on dry sand");
+        Assert.That(wreck.Height(wreck.dockFrom), Is.InRange(-0.9f, -0.3f), "the raft is built in the shallows");
     }
 }

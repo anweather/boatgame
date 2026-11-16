@@ -14,17 +14,6 @@ using UnityEngine.Playables;
 //
 // The pieces (the figure and its three motions) are the builder's to find (RobotKit, in the scene);
 // where they are missing a plain body of limbs is drawn instead (Arms).
-public class RobotKit : MonoBehaviour
-{
-    public GameObject figure;
-    public AnimationClip idle, walk, run;
-
-    public static RobotKit Instance { get; private set; }
-    public bool Whole => figure != null && idle != null && walk != null && run != null;
-
-    void Awake() => Instance = this;
-}
-
 public class RobotBody : MonoBehaviour
 {
     /// <summary>The figure's eyes above its feet standing (m): the view is put here.</summary>

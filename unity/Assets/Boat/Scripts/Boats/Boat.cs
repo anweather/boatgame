@@ -32,6 +32,34 @@ public class Boat : MonoBehaviour
     public Motor Motor { get; private set; }
     public Anchor Anchor { get; private set; }
 
+    /// <summary>Put by: not in the world (unseen, untouched, held still) until it is wanted, as a raft not yet built is.</summary>
+    public bool Stowed { get; private set; }
+    readonly List<Renderer> hidden = new();
+    readonly List<Collider> unsolid = new();
+
+    public void Stow(bool stow)
+    {
+        if (stow == Stowed) return;
+        Stowed = stow;
+        if (stow)
+        {
+            hidden.Clear();
+            unsolid.Clear();
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+            foreach (var c in GetComponentsInChildren<Collider>(true)) if (c.enabled) { c.enabled = false; unsolid.Add(c); }
+            if (Body != null) Body.isKinematic = true;
+            return;
+        }
+        foreach (var r in hidden) if (r != null) r.enabled = true;
+        foreach (var c in unsolid) if (c != null) c.enabled = true;
+        if (Body != null && !remote)
+        {
+            Body.isKinematic = false;
+            Body.linearVelocity = Vector3.zero;
+            Body.angularVelocity = Vector3.zero;
+        }
+    }
+
     /// <summary>How long the hull has been wholly out of the water now (s; 0 afloat), the longest such flight, and all of them together.</summary>
     public float Flying { get; private set; }
     public float LongestFlight { get; private set; }
@@ -159,6 +187,11 @@ public class Boat : MonoBehaviour
         var sea = Sea.Instance;
         if (sea == null) return;
         float dt = Time.fixedDeltaTime;
+        if (Stowed)
+        {
+            if (!Body.isKinematic) Body.isKinematic = true;
+            return;
+        }
         if (remote) return;
         if (LashedTo == null)
         {

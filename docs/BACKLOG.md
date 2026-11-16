@@ -39,6 +39,10 @@ below is one piece of it.
 
 ## Now: the loop, at its smallest
 
+(2026-11-15: the game now begins wrecked, with a raft to build and the
+village's smoke to sail to: D16. The numbered items below are what comes
+after arriving.)
+
 In order. Each is small enough to build and judge in a day or two.
 
 1. **Play what there is, and write it down.** An hour in the build

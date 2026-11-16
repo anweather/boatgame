@@ -224,6 +224,29 @@ public class Sailor : MonoBehaviour, ICrew
     }
 
     /// <summary>Over the side, a step out from where you stand the way given (in the boat's frame).</summary>
+    /// <summary>A hand closed this frame; and a hand is closed.</summary>
+    public bool HandClosed { get; private set; }
+    public bool HandHeld => held[0] || held[1];
+    /// <summary>A loose thing on the ground a hand could take now, or the place the thing carried goes (Land/Castaway).</summary>
+    public Vector3? LooseAt { get; set; }
+    /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast).</summary>
+    public int Carrying { get; set; }
+
+    /// <summary>Put on its own feet at a place (off whatever boat it was on), facing a way.</summary>
+    public void Strand(Vector3 where, float facing)
+    {
+        if (boat != null) Leave(Vector3.right);
+        HangingOn = null;
+        Diving = false;
+        Climb = 0f;
+        Under = 0f;
+        Swimming = false;
+        at = where;
+        yaw = facing;
+        pitch = 0f;
+        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+    }
+
     public void Leave(Vector3 way)
     {
         if (boat == null) return;
@@ -321,6 +344,7 @@ public class Sailor : MonoBehaviour, ICrew
         bool took = hand[0] && !held[0] || hand[1] && !held[1]; // a hand closed this frame
         held[0] = hand[0];
         held[1] = hand[1];
+        HandClosed = took;
         if (boat == null)
         {
             Afoot(move, took);
@@ -500,12 +524,12 @@ public class Sailor : MonoBehaviour, ICrew
         for (int i = 0; i < n; i++)
         {
             var b = hits[i].collider.GetComponentInParent<Boat>();
-            if (b == null || hits[i].distance >= nearest) continue;
+            if (b == null || b.Stowed || hits[i].distance >= nearest) continue;
             nearest = hits[i].distance;
             CouldBoard = b;
             where = hits[i].distance > 0f ? hits[i].point : b.transform.position;
         }
-        if (CouldBoard != null && took)
+        if (CouldBoard != null && took && Carrying == 0)
         {
             if (Swimming)
             {
@@ -828,8 +852,10 @@ public class Sailor : MonoBehaviour, ICrew
             if (robot != null)
             {
                 // Hanging on: the hands that hold are on the boat's side. Diving: head first, the way it goes.
+                // Carrying: both hands under what is carried.
                 Vector3? Grip(int i) => HangingOn != null && held[i]
-                    ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f) : (Vector3?)null;
+                    ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
+                    : Carrying != 0 ? head + turned * new Vector3(i == 0 ? -0.32f : 0.32f, -0.8f, 0.7f) : (Vector3?)null;
                 // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
                 var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : head;
                 robot.Pose(from, yaw, moving * (Swimming ? swimSpeed : landSpeed), 0f, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);

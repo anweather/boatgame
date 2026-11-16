@@ -18,6 +18,11 @@ new idea.
 **Bilge**
 : The bottom of a hull, and the water in it. **Bailing** scoops it out.
 
+**Castaway**
+: How a game begins (D16): the crew wrecked on the **wreck island**, a low
+  cay 1.5 km east of the village, with a raft to build from what washed up
+  and the village's smoke to steer for.
+
 **Cay**
 : A low bank of sand on a wide shallow flat of reef: a few palms, shoal
   water a long way out. One of the four kinds of island (D13).

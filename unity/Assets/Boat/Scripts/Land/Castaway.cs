@@ -1,0 +1,330 @@
+using System.Collections;
+using UnityEngine;
+
+// How the game begins (GLOSSARY: castaway): wrecked on a small sandy island with nothing but what the
+// sea threw up after you: logs along the beach, and the wreck's mast with its sail rolled round it. One
+// log already lies in the shallows. Carry the others to it, one at a time, in your hands (take hold of
+// one you look at; it is yours while your hand stays closed; let go beside the logs in the water and
+// it is laid with them), then the mast: that is a raft. Over the water, the way the beach faces, smoke
+// stands on the horizon: the village (Land/Village). Sail to it.
+//
+// The parts are counted, not tracked one by one: a log taken is a log off the pile, one let go
+// anywhere but at the raft is back on it. So in a session only the count is shared (Net/NetWorld),
+// and what each crew member has in hand (Net/NetSailor).
+//
+// A played build begins this way. The Editor's Play mode and the tools begin aboard the raft off the
+// village, as the sailing test always has (a build too, with -aboard).
+public class Castaway : MonoBehaviour
+{
+    /// <summary>How many logs make the raft (one lies in the water from the start).</summary>
+    public const int Logs = 6;
+
+    public Material bark, cloth, wood;
+    public int seed = 1;
+
+    public static Castaway Instance { get; private set; }
+    /// <summary>Whether this run begins wrecked.</summary>
+    public static bool Wanted { get; private set; }
+
+    /// <summary>Begun (wrecked, this run); still waiting for the island's ground; the raft is built.</summary>
+    public bool Begun { get; private set; }
+    public bool Waiting { get; private set; }
+    public bool Done { get; private set; }
+    public int LogsPlaced { get; private set; }
+    public bool MastPlaced { get; private set; }
+    /// <summary>Where the raft is being built (in the shallows), and where you come to on the beach.</summary>
+    public Vector3 Site { get; private set; }
+    public Vector3 Camp { get; private set; }
+
+    IslandPlan plan;
+    Quaternion siteTurn;
+    Boat raft;
+    int carrying; // 0 nothing, 1 a log, 2 the mast
+    Transform[] pile, laid;
+    Transform pileMast, heldLog, heldMast, parts;
+
+    void Awake()
+    {
+        Instance = this;
+        var args = System.Environment.GetCommandLineArgs();
+        Wanted = !Application.isEditor && System.Array.IndexOf(args, "-aboard") < 0 && System.Array.IndexOf(args, "-bench") < 0;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    void Start()
+    {
+        if (Wanted) Begin();
+    }
+
+    /// <summary>Begin wrecked on the island (a played build does at its start; a test may call it).</summary>
+    public void Begin()
+    {
+        if (Begun) return;
+        Begun = Waiting = true;
+        LogsPlaced = 1;
+        plan = IslandPlan.Wreck(seed);
+        var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
+        Site = new Vector3(plan.dockFrom.x, 0.02f, plan.dockFrom.y);
+        Camp = new Vector3(plan.village.x, plan.Height(plan.village) + 0.05f, plan.village.y);
+        siteTurn = Quaternion.LookRotation(way, Vector3.up);
+        StartCoroutine(Run());
+    }
+
+    IEnumerator Run()
+    {
+        // The boats of the sailing test: the raft is not built yet (it waits, unseen, where it will be);
+        // the others are not in this game.
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        {
+            if (raft == null && b.design.awash) raft = b;
+            else b.gameObject.SetActive(false);
+        }
+        if (raft != null)
+        {
+            raft.Stow(true);
+            raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
+        }
+        // Onto the beach, looking out to sea, where the smoke is. (The island's ground is still being
+        // made when the game starts: held there until it is.)
+        float facing = siteTurn.eulerAngles.y;
+        float waited = 0f;
+        while (Sailor.Mine == null) yield return null;
+        do
+        {
+            Sailor.Mine.Strand(Camp, facing);
+            waited += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        while (waited < 30f && (waited < 0.6f || Islands.Instance == null || !Islands.Instance.Ready
+            || !Physics.Raycast(Camp + Vector3.up * 5f, Vector3.down, 12f)));
+        Sailor.Mine.Strand(Camp, facing);
+        BuildParts();
+        Waiting = false;
+    }
+
+    // What lies on the beach: the logs in a row above the water's edge to one side, the mast and its
+    // sail to the other, a few of the wreck's planks; the first log in the shallows; and the ones a
+    // hand carries.
+    void BuildParts()
+    {
+        parts = new GameObject("Wreck's parts").transform;
+        parts.SetParent(transform, false);
+        var way = siteTurn * Vector3.forward;
+        var side = siteTurn * Vector3.right;
+        // The water's edge: back up the beach from the raft to ground half a metre above the sea.
+        var edge = Site;
+        for (int i = 0; i < 80 && plan.Height(new Vector2(edge.x, edge.z)) < 0.5f; i++) edge -= way * 0.5f;
+        float length = raft != null ? raft.design.length : 4f, thick = raft != null ? raft.design.beam / Logs : 0.4f;
+
+        pile = new Transform[Logs - 1];
+        for (int i = 0; i < pile.Length; i++)
+        {
+            var at = edge - side * (5f + i * (thick + 0.25f)) - way * (Hash(i) * 1.2f);
+            at.y = plan.Height(new Vector2(at.x, at.z)) + thick * 0.4f;
+            pile[i] = Log("Log", at, Quaternion.LookRotation(way, Vector3.up) * Quaternion.Euler(0f, (Hash(i + 10) - 0.5f) * 30f, 0f), thick, length);
+        }
+        laid = new Transform[Logs];
+        for (int i = 0; i < Logs; i++)
+        {
+            laid[i] = Log("Laid log", Site + side * ((i - (Logs - 1) * 0.5f) * thick), siteTurn, thick, length);
+            laid[i].gameObject.SetActive(false);
+        }
+        var mastAt = edge + side * 5f - way * 0.6f;
+        mastAt.y = plan.Height(new Vector2(mastAt.x, mastAt.z)) + 0.12f;
+        pileMast = Mast("Mast and sail", mastAt, Quaternion.LookRotation(side, Vector3.up) * Quaternion.Euler(0f, 20f, 0f));
+        heldLog = Log("Log in hand", Vector3.zero, Quaternion.identity, thick, length);
+        heldMast = Mast("Mast in hand", Vector3.zero, Quaternion.identity);
+        heldLog.gameObject.SetActive(false);
+        heldMast.gameObject.SetActive(false);
+        // The wreck: what is left of it, in the sand.
+        for (int i = 0; i < 5; i++)
+        {
+            var at = edge + side * (9f + i * 0.7f + Hash(i + 20)) - way * (1.5f + Hash(i + 30) * 2.5f);
+            at.y = plan.Height(new Vector2(at.x, at.z)) + 0.25f;
+            var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            plank.name = "Wreck's plank";
+            Destroy(plank.GetComponent<Collider>());
+            plank.transform.SetParent(parts, false);
+            plank.transform.SetPositionAndRotation(at, Quaternion.Euler(Hash(i + 40) * 50f - 10f, Hash(i + 50) * 360f, Hash(i + 60) * 40f - 20f));
+            plank.transform.localScale = new Vector3(0.28f, 0.05f, 1.2f + Hash(i + 70) * 1.4f);
+            plank.GetComponent<MeshRenderer>().sharedMaterial = wood;
+        }
+    }
+
+    Transform Log(string name, Vector3 at, Quaternion turn, float thick, float length)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        go.name = name;
+        Destroy(go.GetComponent<Collider>());
+        go.transform.SetParent(parts, false);
+        go.transform.SetPositionAndRotation(at, turn * Quaternion.Euler(90f, 0f, 0f));
+        go.transform.localScale = new Vector3(thick, length * 0.5f, thick);
+        go.GetComponent<MeshRenderer>().sharedMaterial = bark;
+        return go.transform;
+    }
+
+    // The mast with its sail rolled round it (it lies along its own z).
+    Transform Mast(string name, Vector3 at, Quaternion turn)
+    {
+        var mast = new GameObject(name).transform;
+        mast.SetParent(parts, false);
+        mast.SetPositionAndRotation(at, turn);
+        for (int i = 0; i < 2; i++)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = i == 0 ? "Spar" : "Rolled sail";
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(mast, false);
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localPosition = new Vector3(0f, 0f, i == 0 ? 0f : 0.5f);
+            go.transform.localScale = i == 0 ? new Vector3(0.11f, 2f, 0.11f) : new Vector3(0.26f, 1.1f, 0.26f);
+            go.GetComponent<MeshRenderer>().sharedMaterial = i == 0 ? bark : cloth;
+        }
+        return mast;
+    }
+
+    float Hash(int i) => Mathf.Abs(Mathf.Sin((seed * 977 + i) * 12.9898f) * 43758.547f) % 1f;
+
+    /// <summary>What the host has (a crew member's machine follows it).</summary>
+    public void Follow(int logs, bool mast)
+    {
+        if (!Begun) return;
+        LogsPlaced = Mathf.Max(LogsPlaced, logs);
+        MastPlaced |= mast;
+    }
+
+    /// <summary>A part laid at the raft (on the machine that keeps the count).</summary>
+    public void Lay(int kind)
+    {
+        if (!Begun || Done) return;
+        if (kind == 1 && LogsPlaced < Logs) LogsPlaced++;
+        else if (kind == 2 && LogsPlaced >= Logs) MastPlaced = true;
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("Castaway.Update");
+        if (!Begun || Waiting || parts == null) return;
+        var s = Sailor.Mine;
+        if (Done || s == null)
+        {
+            if (s != null) s.LooseAt = null;
+            return;
+        }
+        if (LogsPlaced >= Logs && MastPlaced)
+        {
+            Finish(s);
+            return;
+        }
+
+        // What the others have in hand comes off the pile too.
+        int othersLogs = 0;
+        bool othersMast = false;
+        foreach (var other in NetSailor.All)
+        {
+            if (other == null || other.IsOwner) continue;
+            if (other.Carrying == 1) othersLogs++;
+            else if (other.Carrying == 2) othersMast = true;
+        }
+        int left = Mathf.Max(0, Logs - LogsPlaced - othersLogs - (carrying == 1 ? 1 : 0));
+        for (int i = 0; i < pile.Length; i++) pile[i].gameObject.SetActive(i < left);
+        for (int i = 0; i < laid.Length; i++) laid[i].gameObject.SetActive(i < LogsPlaced);
+        pileMast.gameObject.SetActive(!MastPlaced && !othersMast && carrying != 2);
+        // (Laid logs float where they lie: on the water as it is.)
+        var sea = Sea.Instance;
+        if (sea != null)
+            for (int i = 0; i < LogsPlaced && i < laid.Length; i++)
+            {
+                var p = laid[i].position;
+                p.y = sea.HeightAt(p) - 0.03f;
+                laid[i].position = p;
+            }
+
+        var cam = Camera.main;
+        bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;
+        s.LooseAt = null;
+        if (!afoot || cam == null)
+        {
+            carrying = 0;
+        }
+        else if (carrying == 0)
+        {
+            // A part looked at, within a reach: a hand closed on it takes it up.
+            float best = 22f;
+            int kind = 0;
+            for (int i = 0; i <= left && i <= pile.Length; i++)
+            {
+                bool mast = i == left;
+                if (mast && !pileMast.gameObject.activeSelf) continue;
+                if (!mast && i >= pile.Length) continue;
+                var at = mast ? pileMast.position : pile[i].position;
+                var to = at - cam.transform.position;
+                float angle = Vector3.Angle(cam.transform.forward, to);
+                if (to.magnitude < s.reach + 1.2f && angle < best)
+                {
+                    best = angle;
+                    kind = mast ? 2 : 1;
+                    s.LooseAt = at;
+                }
+            }
+            if (kind != 0 && s.HandClosed) carrying = kind;
+        }
+        else
+        {
+            // Carried: let go by the logs in the water and it is laid with them (the logs first, then
+            // the mast); let go anywhere else and it is back where it lay.
+            var here = s.transform.position - Site;
+            here.y = 0f;
+            bool fits = carrying == 1 ? LogsPlaced < Logs : LogsPlaced >= Logs;
+            bool atRaft = here.magnitude < 3.6f && fits;
+            if (atRaft) s.LooseAt = Site + Vector3.up * 0.25f;
+            if (!s.HandHeld)
+            {
+                if (atRaft)
+                {
+                    if (NetWorld.Instance != null && NetWorld.Instance.IsSpawned && !NetWorld.Instance.IsServer) NetWorld.Instance.LayRpc(carrying);
+                    Lay(carrying);
+                    Wake.Splash(Site, 0.5f, 0.2f);
+                }
+                carrying = 0;
+            }
+        }
+        s.Carrying = carrying;
+        // In the hands: held across the body, low.
+        heldLog.gameObject.SetActive(carrying == 1);
+        heldMast.gameObject.SetActive(carrying == 2);
+        if (carrying != 0 && cam != null)
+        {
+            var flat = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
+            var at = cam.transform.position + flat * 1.0f - Vector3.up * 0.85f;
+            var across = Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up);
+            if (carrying == 1) heldLog.SetPositionAndRotation(at, across * Quaternion.Euler(90f, 0f, 0f));
+            else heldMast.SetPositionAndRotation(at, across);
+        }
+    }
+
+    // The raft is made: the boat itself where the logs lay, afloat, its sail down.
+    void Finish(Sailor s)
+    {
+        Done = true;
+        carrying = 0;
+        s.Carrying = 0;
+        s.LooseAt = null;
+        parts.gameObject.SetActive(false);
+        if (raft == null) return;
+        if (!raft.remote)
+        {
+            raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
+            raft.Stow(false);
+            if (raft.Sail != null) raft.Sail.set = 0f;
+            Wake.Splash(Site, 1.5f, 0.3f);
+        }
+        // (One who joins a crew whose raft is long built and gone comes aboard it, not onto an empty beach.)
+        else if ((raft.transform.position - s.transform.position).magnitude > 40f && !s.Aboard)
+            s.Board(raft, raft.transform.position);
+    }
+}

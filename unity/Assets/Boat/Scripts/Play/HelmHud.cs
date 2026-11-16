@@ -30,6 +30,14 @@ public class HelmHud : MonoBehaviour
         var sea = Sea.Instance;
         if (boat == null || sea == null || boat.Sail == null) return;
         style ??= new GUIStyle(GUI.skin.label) { fontSize = 12, richText = true, wordWrap = true };
+        // (Wrecked, and the island not yet under your feet: dark until it is.)
+        if (Castaway.Instance != null && Castaway.Instance.Waiting)
+        {
+            GUI.color = Color.black;
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            return;
+        }
         if (helm.aboard && helm.sailor != null) Dot(helm.sailor);
         if (!show) return;
 
@@ -136,7 +144,7 @@ public class HelmHud : MonoBehaviour
         }
         // Where: on the thing, as the view sees it; the middle of the view for a boat's side.
         var middle = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-        Vector3? thing = s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : (Vector3?)null;
+        Vector3? thing = s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt;
         bool can = thing.HasValue || s.CouldBoard != null;
         var at = middle;
         var cam = Camera.main;

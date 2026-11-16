@@ -355,6 +355,18 @@ torches, lit from 17.6 to 6.4 by the hour. Huts are solid but can't be entered; 
 kinematic until it is spawned, so with no session the boats did not move at all, and a boat's
 inertia, measured while held, was 1 (a hosted boat rolled on that). Both fixed (`NetBoat.Update`,
 `Boat.SetUpBody`); `tools/polar.sh` has not been rerun since.
+**The beginning (D16; the user, 2026-11-15: "Start game shipwrecked on an island. You build raft
+and sail to the smoke as step 1"; "Build it. We'll work on travel time later. 20 min might be too
+much"):** a played build now begins wrecked on a cay 1.5 km east of the village (`Castaway`,
+`IslandPlan.Wreck`, `IslandPlan.WreckAway`): carry five logs and the mast to the log in the
+shallows, and the raft is there; the village's smoke (250 m, half hazed, there from the first
+moment) is over the horizon by day and its fire a point of light by night. The Editor and the
+tools still begin aboard off the village. Tried by script only (the ADR's "Not tried"). **Open,
+the user's: the crossing's length; whether other islands smoke before you land (a beacon you
+light was proposed); the compass and the steps before it (D16).** Two things broke on the way
+and are mended: a build's scene would not load at all ("level0 is corrupted") because
+`RobotKit` shared a file with `RobotBody` (now its own file: the robot may have been missing
+from builds for some commits before); the smoke was not there for its first 80 s.
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of

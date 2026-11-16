@@ -186,6 +186,11 @@ public static class SailingTestBuilder
 
         // The player aboard the first boat with two hands (D7).
         var sailor = new GameObject("Sailor").AddComponent<Sailor>();
+        // How a played game begins: wrecked on the island east of the village, with a raft to build (Land/Castaway).
+        var castaway = new GameObject("Castaway").AddComponent<Castaway>();
+        castaway.bark = bark;
+        castaway.cloth = cloth;
+        castaway.wood = planking;
         sailor.view = cam;
         sailor.boat = boats[0];
         sailor.handMaterial = Mat("Skin", Lit(), new Color(0.78f, 0.58f, 0.44f), smoothness: 0.3f);

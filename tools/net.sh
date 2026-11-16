@@ -19,7 +19,7 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 exe="$here/unity/Builds/Windows/Boat.exe"
 [ -f "$exe" ] || { echo "no build: tools/build.sh first"; exit 1; }
 w="$(cygpath -w "$out")"
-common="-screen-width 1280 -screen-height 720 -screen-fullscreen 0"
+common="-aboard -screen-width 1280 -screen-height 720 -screen-fullscreen 0"
 if [ "$how" = online ]; then
   # A voice to send: a second and a half of a rising tone, over and over, at 48 kHz.
   python - "$out/voice.wav" <<'EOF'

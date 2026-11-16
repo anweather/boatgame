@@ -14,6 +14,18 @@ public class NetWorld : NetworkBehaviour
     readonly NetworkVariable<float> hourShift = new();
     readonly NetworkVariable<bool> byHand = new();
     readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
+    readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start
+
+    public static NetWorld Instance { get; private set; }
+
+    void Awake() => Instance = this;
+
+    /// <summary>A crew member has laid a part at the raft (1 a log, 2 the mast).</summary>
+    [Rpc(SendTo.Server)]
+    public void LayRpc(int kind)
+    {
+        if (Castaway.Instance != null) Castaway.Instance.Lay(kind);
+    }
 
     public override void OnNetworkSpawn()
     {
@@ -30,8 +42,14 @@ public class NetWorld : NetworkBehaviour
         if (!IsSpawned) return;
         var sky = Sky.Instance;
         var sea = Sea.Instance;
+        var cast = Castaway.Instance;
         if (IsServer)
         {
+            if (cast != null && cast.Begun)
+            {
+                int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512;
+                if (raftParts.Value != parts) raftParts.Value = parts;
+            }
             double ahead = SeaClock.Now - NetworkManager.ServerTime.Time;
             if (System.Math.Abs(ahead - clockAhead.Value) > 0.02) clockAhead.Value = ahead;
             if (System.Math.Abs(SeaClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = SeaClock.Ahead;
@@ -47,6 +65,7 @@ public class NetWorld : NetworkBehaviour
             }
             return;
         }
+        if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         SeaClock.Speed = 1f;
         SeaClock.Ahead = worldAhead.Value;

@@ -72,6 +72,8 @@ public class NetSailor : NetworkBehaviour, ICrew
     public float OarPort => work.Value.z;
     public float OarStarboard => work.Value.w;
     public bool Bailing => (hands.Value & 0x20000) != 0;
+    /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast: Land/Castaway).</summary>
+    public int Carrying => (hands.Value & 0x200000) != 0 ? 1 : (hands.Value & 0x400000) != 0 ? 2 : 0;
     public float Anchoring => (hands.Value & 0x80000) != 0 ? 1f : (hands.Value & 0x100000) != 0 ? -1f : 0f;
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
@@ -90,6 +92,10 @@ public class NetSailor : NetworkBehaviour, ICrew
             var me = Sailor.Mine;
             if (!IsServer && me != null && me.boat != null)
                 me.Board(me.boat, me.boat.transform.TransformPoint(me.Feet + new Vector3(0.55f * (OwnerClientId % 2 == 0 ? -1f : 1f), 0f, 1.1f + 0.5f * (OwnerClientId / 2))));
+            // (Wrecked together: beside the others on the beach, not in the same footprints.)
+            var cast = Castaway.Instance;
+            if (!IsServer && me != null && me.boat == null && cast != null && cast.Begun && !cast.Done)
+                me.Strand(cast.Camp + Quaternion.Euler(0f, me.Yaw, 0f) * Vector3.right * (1.3f * OwnerClientId), me.Yaw);
             return;
         }
         // Someone else: a body to see (the rigged figure where there is one, else plain limbs).
@@ -166,6 +172,8 @@ public class NetSailor : NetworkBehaviour, ICrew
         if (s.Horn) h |= 0x40000;
         if (s.Anchoring > 0.3f) h |= 0x80000;
         if (s.Anchoring < -0.3f) h |= 0x100000;
+        if (s.Carrying == 1) h |= 0x200000;
+        if (s.Carrying == 2) h |= 0x400000;
         // (Its sign-in id, once it has one: an online session's.)
         if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)

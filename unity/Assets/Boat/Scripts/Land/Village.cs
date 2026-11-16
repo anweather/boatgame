@@ -16,6 +16,8 @@ public class Village : MonoBehaviour
     public int seed = 1;
     [Tooltip("The dock's deck above the sea's level, and its width (m).")]
     public float deck = 1f, dockWidth = 2.4f;
+    [Tooltip("How far off the fire's glow is seen at night (m). The smoke by day carries about as far.")]
+    public float seenFrom = 2700f;
 
     public static Village Instance { get; private set; }
 
@@ -27,6 +29,9 @@ public class Village : MonoBehaviour
     readonly List<(Light light, ParticleSystem flames, float size)> fires = new();
     Material flameMaterial, smokeMaterial;
     ParticleSystem smokes;
+    Transform glow;
+    Mesh glowMesh;
+    readonly Color[] glowColors = new Color[4];
     readonly Vector4[] fireAt = new Vector4[4];
     static readonly int FireAtId = Shader.PropertyToID("_FireAt"), FireColorId = Shader.PropertyToID("_FireColor");
     Mesh cone, pyramid;
@@ -91,12 +96,24 @@ public class Village : MonoBehaviour
         }
         AddFire(middle + Vector3.up * 0.35f, 1f);
         if (smoke != null) AddSmoke(middle + Vector3.up * 0.8f);
+        // The fire seen from far off at night: a glow, as big to the eye from two kilometres as from two hundred metres.
+        glowMesh = new Mesh { name = "Glow", hideFlags = HideFlags.DontSave };
+        glowMesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) });
+        glowMesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
+        glowMesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
+        glowMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 100f);
+        glow = Shape("Glow", glowMesh, flameMaterial, middle + Vector3.up * 4f, Vector3.one, Quaternion.identity);
+        glow.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         Dock(plan, toSea, facing);
 
         // Not drawn from far off (the haze has it by then).
+        // (But the smoke and the fire's glow are: they are what is seen of it from far off.)
         var group = gameObject.AddComponent<LODGroup>();
-        group.SetLODs(new[] { new LOD(0.01f, GetComponentsInChildren<Renderer>()) });
+        var near = new List<Renderer>();
+        foreach (var r in GetComponentsInChildren<Renderer>())
+            if (!(r is ParticleSystemRenderer) && (glow == null || r.transform != glow)) near.Add(r);
+        group.SetLODs(new[] { new LOD(0.01f, near.ToArray()) });
         group.RecalculateBounds();
     }
 
@@ -204,7 +221,7 @@ public class Village : MonoBehaviour
         fires.Add((light, ps, size));
     }
 
-    // The fire's smoke: puffs that rise, spread and thin, carried by the wind; some 100 m high.
+    // The fire's smoke: puffs that rise, spread and thin, carried by the wind; some 250 m high, to be seen over the haze from two kilometres and more.
     void AddSmoke(Vector3 at)
     {
         var go = new GameObject("Smoke");
@@ -215,13 +232,14 @@ public class Village : MonoBehaviour
         smokes.useAutoRandomSeed = false;
         smokes.randomSeed = (uint)(seed * 104729 + 5);
         var main = smokes.main;
-        main.startLifetime = 52f;
-        main.startSpeed = new ParticleSystem.MinMaxCurve(1.7f, 2.3f);
+        main.startLifetime = 80f;
+        main.startSpeed = new ParticleSystem.MinMaxCurve(2.9f, 3.5f);
         main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 1.7f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
         main.startColor = new Color(0.8f, 0.79f, 0.77f, 1f);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 220;
+        main.maxParticles = 320;
+        main.prewarm = true; // (it stands over the village from the first moment: it is what a castaway sees)
         var emission = smokes.emission;
         emission.rateOverTime = 3.6f;
         var shape = smokes.shape;
@@ -231,12 +249,12 @@ public class Village : MonoBehaviour
         shape.rotation = new Vector3(-90f, 0f, 0f);
         var grow = smokes.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(15f, new AnimationCurve(new Keyframe(0f, 0.08f), new Keyframe(0.3f, 0.5f), new Keyframe(1f, 1f)));
+        grow.size = new ParticleSystem.MinMaxCurve(38f, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
         var fade = smokes.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
         g.SetKeys(new[] { new GradientColorKey(new Color(0.55f, 0.53f, 0.5f), 0f), new GradientColorKey(Color.white, 0.25f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.8f, 0.04f), new GradientAlphaKey(0.55f, 0.45f), new GradientAlphaKey(0f, 1f) });
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.03f), new GradientAlphaKey(0.7f, 0.5f), new GradientAlphaKey(0f, 1f) });
         fade.color = g;
         var carried = smokes.velocityOverLifetime;
         carried.enabled = true;
@@ -246,6 +264,14 @@ public class Village : MonoBehaviour
         r.sharedMaterial = smokeMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         r.sortMode = ParticleSystemSortMode.Distance;
+        if (Sea.Instance != null)
+        {
+            var wind = Vector3.ClampMagnitude(Sea.Instance.WindAt(at) * 0.3f, 3.2f);
+            var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
+            carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
+            carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
+            carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
+        }
         smokes.Play();
     }
 
@@ -256,7 +282,7 @@ public class Village : MonoBehaviour
         if (smokes != null && Sea.Instance != null)
         {
             // It leans with the wind, more the higher it has risen.
-            var wind = Sea.Instance.WindAt(Fire) * 0.45f;
+            var wind = Vector3.ClampMagnitude(Sea.Instance.WindAt(Fire) * 0.3f, 3.2f);
             var carried = smokes.velocityOverLifetime;
             var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
             carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
@@ -288,6 +314,21 @@ public class Village : MonoBehaviour
             }
         }
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
+        var cam = Camera.main;
+        if (glow != null && cam != null)
+        {
+            float far = (cam.transform.position - glow.position).magnitude;
+            float shows = lit ? Mathf.Clamp01((seenFrom - far) / 400f) * Mathf.Clamp01((far - 80f) / 200f) : 0f;
+            glow.gameObject.SetActive(shows > 0.001f);
+            if (shows > 0.001f)
+            {
+                glow.rotation = cam.transform.rotation;
+                glow.localScale = Vector3.one * Mathf.Max(4f, far * 0.022f);
+                var c = new Color(1f, 0.55f, 0.2f, shows * (0.8f + 0.2f * Mathf.Sin(t * 7.3f)));
+                for (int i = 0; i < 4; i++) glowColors[i] = c;
+                glowMesh.SetColors(glowColors);
+            }
+        }
         Shader.SetGlobalColor(FireColorId, new Color(1f, 0.5f, 0.17f));
     }
 

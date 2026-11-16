@@ -36,7 +36,9 @@ Shader "Boat/Smoke"
                 float puff = saturate(1.0 - d);
                 puff = puff * puff * (3.0 - 2.0 * puff);
                 half3 lit = i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45);
-                return half4(MixFog(lit, i.uv.z), i.color.a * puff);
+                // (Hazed only half as much as the land under it: a column of smoke stands up out of the haze
+                // that lies on the sea, which is how it is seen from further off than its island.)
+                return half4(lerp(lit, MixFog(lit, i.uv.z), 0.5), i.color.a * puff);
             }
             ENDHLSL
         }
