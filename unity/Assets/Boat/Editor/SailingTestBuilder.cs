@@ -175,6 +175,8 @@ public static class SailingTestBuilder
         helmGo.AddComponent<HelmHud>().helm = helm;
         // Frame times on screen (F3), and the benchmark run of a build ("-bench <file>").
         helmGo.AddComponent<FrameMeter>();
+        // What a stretch of play was like, in numbers (tools/tour.sh).
+        helmGo.AddComponent<Probe>();
         PlayerSettings.enableFrameTimingStats = true;
 
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };

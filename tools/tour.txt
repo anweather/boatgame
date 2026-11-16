@@ -1,0 +1,10 @@
+37b0970 After a playtest: each raft part is its own thing to take, car
+1 walk down the beach to the frame: 10 s | aboard 0% | slowest frame 17 ms | view in something 0.0% of frames
+2 away from the wreck island under sail: 61 s | raft went 58 m (0.95 m/s), 55 m the way meant | aground 1 s | tipped to 13 deg | carried -0.3 to 1.0 m | aboard 100% | slowest frame 23 ms | view in something 0.0% of frames
+3 away from the village by oar: 61 s | raft went 87 m (1.43 m/s), 78 m the way meant | aground 1 s | tipped to 17 deg | carried -0.4 to 0.9 m | aboard 100% | slowest frame 55 ms | view in something 0.0% of frames
+4 away from the village under sail: 61 s | raft went 28 m (0.45 m/s), -11 m the way meant | aground 25 s | tipped to 15 deg | carried -0.2 to 0.8 m | aboard 100% | slowest frame 46 ms | view in something 0.0% of frames
+5 the open sea before the wind: 46 s | raft went 44 m (0.96 m/s), 44 m the way meant | aground 0 s | tipped to 22 deg | carried -0.4 to 1.0 m | aboard 100% | slowest frame 24 ms | view in something 0.0% of frames
+6 the storm, holding on: 41 s | raft went 7 m (0.16 m/s) | aground 0 s | tipped to 25 deg | carried -4.9 to 6.0 m | aboard 100% | slowest frame 23 ms | view in something 0.0% of frames
+7 the storm, hands empty: 31 s | raft went 18 m (0.58 m/s) | aground 0 s | tipped to 25 deg | carried -5.9 to 7.0 m | aboard 100% | slowest frame 24 ms | view in something 0.0% of frames
+8 swimming at and under the raft: 21 s | raft went 15 m (0.72 m/s) | aground 0 s | tipped to 17 deg | carried -2.8 to 3.8 m | aboard 0% | slowest frame 21 ms | view in something 0.0% of frames
+errors in the console: 0

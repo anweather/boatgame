@@ -1,0 +1,58 @@
+#!/bin/sh
+# The tour: the same stretches of play every time, by script, in the open Editor, and a line of
+# numbers for each (Play/Probe): how far the raft got and whether the way it was meant to, how long
+# it sat aground, how far it tipped, whether you stayed aboard, the slowest frame, and how much of
+# the time the view was inside something solid. No pictures: compare the lines with the last run's
+# (tools/tour.txt, kept in git), and look closer only where a number has moved.
+# About five minutes. Usage: tools/tour.sh [file to write, default tools/tour.txt]
+here="$(cd "$(dirname "$0")/.." && pwd)"
+out="${1:-$here/tools/tour.txt}"
+cd "$here/unity" || exit 1
+r() { unity command --no-banner eval --result-only "$1" 2>&1 | tail -1 | tr -d '"'; }
+leg() { sleep "$1"; r "return Probe.Instance.Report();" | tee -a "$out.new"; }
+RAFT='var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>(); var s = Sailor.Mine; var c = Castaway.Instance; var home = IslandPlan.Home(1); var wreck = IslandPlan.Wreck(1); var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField("testGrip", B).SetValue(s, null); raft.row = 0f; raft.steer = 0f;'
+rm -f "$out.new"
+unity command --no-banner editor set_auto_tick --enabled true >/dev/null 2>&1
+unity command --no-banner editor.playmode stop >/dev/null 2>&1; sleep 2
+unity command --no-banner editor.playmode start --run-in-background true >/dev/null
+sleep 24
+r "Castaway.Instance.Begin(); return 1;" >/dev/null
+sleep 12
+echo "$(git -C "$here" log --oneline -1 | cut -c1-70)" | tee -a "$out.new"
+
+# 1. On the wreck island: walk the beach from where you wake to the raft's frame.
+r "var s = Sailor.Mine; var c = Castaway.Instance; s.TestLook(() => c.Site + UnityEngine.Vector3.up); var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField(\"testMove\", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField(\"testHold\", B).SetValue(s, 2); Probe.Instance.Begin(\"1 walk down the beach to the frame\", UnityEngine.Vector3.zero); return 1;" >/dev/null
+leg 8
+r "var s = Sailor.Mine; var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField(\"testMove\", B).SetValue(s, UnityEngine.Vector2.zero); s.TestLook(() => null); return 1;" >/dev/null
+
+# 2. Away from the wreck island: the raft built, the sail up, a hand on the tiller held straight.
+r "$RAFT c.SkipToRaft(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"2 away from the wreck island under sail\", new UnityEngine.Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y)); return 1;" >/dev/null
+leg 60
+
+# 3. Away from the village by oar: both oars pulled, straight out from the dock.
+r "$RAFT c.SkipToVillage(); raft.row = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var q = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); raft.Body.rotation = q; raft.transform.rotation = q; Probe.Instance.Begin(\"3 away from the village by oar\", new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); return 1;" >/dev/null
+leg 60
+
+# 4. Away from the village under sail: the sail up, the tiller held straight, bow out to sea.
+r "$RAFT c.SkipToVillage(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var q = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); raft.Body.rotation = q; raft.transform.rotation = q; Probe.Instance.Begin(\"4 away from the village under sail\", new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); return 1;" >/dev/null
+leg 60
+
+# 5. The open sea: the sail up, running before the wind.
+r "$RAFT c.SkipToSea(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var w = Sea.Instance.weather.windToward; Probe.Instance.Begin(\"5 the open sea before the wind\", new UnityEngine.Vector3(w.x, 0f, w.y)); return 1;" >/dev/null
+leg 45
+
+# 6. The storm, a hand on the anchor's post; and 7. the storm with empty hands.
+r "$RAFT c.SkipToStorm(); s.TestTake(Grip.Anchor, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"6 the storm, holding on\", UnityEngine.Vector3.zero); return 1;" >/dev/null
+leg 40
+r "$RAFT c.SkipToStorm(); Probe.Instance.Begin(\"7 the storm, hands empty\", UnityEngine.Vector3.zero); return 1;" >/dev/null
+leg 30
+
+# 8. In the water by the raft, in fair weather: swim round it and under it.
+r "$RAFT c.SkipToSea(); s.Strand(raft.transform.position + raft.transform.right * 3f - UnityEngine.Vector3.up * 1.5f, 0f); s.TestLook(() => raft.transform.position - UnityEngine.Vector3.up * 0.6f); typeof(Sailor).GetField(\"testMove\", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField(\"testHold\", B).SetValue(s, 2); Probe.Instance.Begin(\"8 swimming at and under the raft\", UnityEngine.Vector3.zero); return 1;" >/dev/null
+leg 20
+
+echo "errors in the console: $(unity command --no-banner console get --level error --result-only 2>&1 | grep -c '"message"')" | tee -a "$out.new"
+unity command --no-banner editor.playmode stop >/dev/null 2>&1
+unity command --no-banner editor set_auto_tick --enabled false >/dev/null 2>&1
+if [ -f "$out" ]; then echo "--- against the last run:"; diff "$out" "$out.new" | cut -c1-240; fi
+mv "$out.new" "$out"

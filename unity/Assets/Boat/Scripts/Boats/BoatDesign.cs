@@ -43,6 +43,8 @@ public class BoatDesign
     public float leak;
 
     [Header("Oars")]
+    [Tooltip("How much of the water's pressure drag the hull feels (Hull.slips): 1 as its shape has it.")]
+    public float slips = 1f;
     [Tooltip("People rowing or paddling.")]
     public int rowers = 2;
     [Tooltip("Average push of one rower (N) at a standstill.")]
@@ -87,7 +89,11 @@ public class BoatDesign
         length = 4f, beam = 2.4f, depth = 0.4f,
         sectionSquareness = 10f, endSharpness = 0f, sheer = 0f, keelDepth = 0f,
         mass = 820f, centreOfMassHeight = 0.2f, awash = true,
-        rowers = 2, pushPerRower = 120f, strokeSpeed = 2.2f, strokePeriod = 2.2f,
+        // (Easier through the water and harder pulled than a real raft of logs, which would take an hour
+        // to make a mile: the first boat of the game has to get somewhere. The user, 2026-11-15: "getting
+        // the raft away from the island is really hard", "leaving the village was hard too".)
+        slips = 0.35f,
+        rowers = 2, pushPerRower = 260f, strokeSpeed = 2.6f, strokePeriod = 2.2f,
         rudderArea = 0.25f,
         sailArea = 9f, sailHeight = 1.9f, mastForward = 0.3f, squareSail = true,
     };

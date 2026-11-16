@@ -27,6 +27,8 @@ public class Hull : MonoBehaviour
     // (falloff 2, as in Newtonian flow). His suggested numbers left the sides far too weak against
     // sliding sideways: every boat crabbed (the probe's first run, 2026-11-14).
     [Header("Pressure drag (Kerner's C_PD1, C_PD2, f_P) and suction (C_SD1, C_SD2, f_S)")]
+    [Tooltip("How much of the pressure drag and suction this hull feels (1: all of it). Less for a hull that is to go faster than its shape would (the game's raft: a real one makes half a knot).")]
+    public float slips = 1f;
     public float pressureLinear = 100f;
     public float pressureQuadratic = 520f;
     [Range(0.1f, 3f)] public float pressureFalloff = 2f;
@@ -199,13 +201,13 @@ public class Hull : MonoBehaviour
                 float r = vm / referenceSpeed;
                 if (cos > 0f)
                 {
-                    Vector3 push = -(pressureLinear * r + pressureQuadratic * r * r) * area * Mathf.Pow(cos, pressureFalloff) * n;
+                    Vector3 push = -(pressureLinear * r + pressureQuadratic * r * r) * slips * area * Mathf.Pow(cos, pressureFalloff) * n;
                     force += push;
                     TorqueByKind[2] += Vector3.Cross(arm, push);
                 }
                 else
                 {
-                    Vector3 pull = (suctionLinear * r + suctionQuadratic * r * r) * area * Mathf.Pow(-cos, suctionFalloff) * n;
+                    Vector3 pull = (suctionLinear * r + suctionQuadratic * r * r) * slips * area * Mathf.Pow(-cos, suctionFalloff) * n;
                     force += pull;
                     TorqueByKind[3] += Vector3.Cross(arm, pull);
                 }

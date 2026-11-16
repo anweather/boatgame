@@ -48,6 +48,14 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   <folder> 45 online` does the same through Relay by a join code and tries the voices (a recording
   played into the host's, the joiner's level heard); the project is linked to Unity Cloud, with
   Relay and Vivox on.
+- **Has it got harder to play, or worse:** `../tools/tour.sh` plays the same eight stretches by
+  script (walking the beach, leaving the wreck island, leaving the village by oar and by sail, the
+  open sea, the storm holding on and not, swimming at the raft) and writes a line of numbers for
+  each to `tools/tour.txt` (`Play/Probe`: how far the raft got and whether the way meant, seconds
+  aground, tilt, how the sea carried it, whether you stayed aboard, the slowest frame, how often
+  the view was inside something solid), then shows what changed since the last run. Five minutes,
+  no pictures. Run it after a change to the raft, the sea, the islands or the player, and commit
+  the file. (The view inside one's own body isn't seen by it: the body has no colliders.)
 - **What a player found wrong:** in a build, F10 saves a picture of the view and a line of where
   it was and what was going on (`HelmHud.Note`, in `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes`:
   `notes.txt` and a png each). Read the lines first; open a picture only where a line doesn't say enough.

@@ -427,6 +427,16 @@ depth), not a sheet of white: still foam on a flat sea, not waves that rise and 
 the real answer and is not started. **F10 takes a playtest note** (a picture and a line of
 where and what, in `notes/` under the game's data folder): the cheap way to find what is wrong.
 **Not tried: two players carrying parts in one session; any of this by hand.**
+**The tour (the user, 2026-11-15, asked for "a repeatable process to look for clipping and
+graphical issues and game play difficulties that is cheap"):** `tools/tour.sh` and `Play/Probe`,
+eight scripted stretches, a line of numbers each, kept in `tools/tour.txt` and diffed against the
+last run. Its first run showed why "leaving the village was hard too": under sail the raft is
+blown back on the shore (the wind that brings you there holds you there: -11 m in a minute, 25 s
+aground), and by oar it made 0.7 m/s. The raft is now easier through the water (`slips` 0.35)
+and its oars stronger: 0.95 m/s under sail (was 0.66), 1.43 m/s by oar. **Leaving the village
+still has to be done by oar: nothing in the game says so.** The first crossing is still some 26
+minutes. In fair weather under sail the raft now tips to 22 degrees at moments, past where empty
+hands begin to slide (20).
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of

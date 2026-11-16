@@ -150,6 +150,7 @@ public class Boat : MonoBehaviour
         SetUpBody();
         Hull.dragMass = design.mass;
         Hull.planingDrag = design.planingDrag;
+        Hull.slips = design.slips;
         waterlineLocal = -design.depth * 0.5f;
         Bilge = new Bilge(design, Hull);
         MastBroken = false;
