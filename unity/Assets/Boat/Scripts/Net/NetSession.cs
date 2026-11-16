@@ -27,6 +27,7 @@ using UnityEngine;
 //   -net-voice-inject <wav> a recording (48 kHz) played into this machine's voice, for a test with no one to speak
 //   -net-test-overboard    once joined, this machine's player goes over the side and hangs on to the boat's side
 //   -net-test-pull         (the host) looks at a crew mate in the water and takes hold of them, to pull them aboard
+//   -net-test-warp         (the host, begun wrecked) once a crew member has joined: jump ahead to the village, then time 12 times faster
 //   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
 public class NetSession : MonoBehaviour
 {
@@ -46,7 +47,8 @@ public class NetSession : MonoBehaviour
     string reportFile;
     bool testTiller;
     string filmTo, injectWav;
-    bool testOverboard, testPull;
+    bool testOverboard, testPull, testWarp;
+    int warpStep;
     float testAt;
     float nextReport;
 
@@ -69,6 +71,7 @@ public class NetSession : MonoBehaviour
         injectWav = Arg("-net-voice-inject");
         testOverboard = Array.IndexOf(args, "-net-test-overboard") >= 0;
         testPull = Array.IndexOf(args, "-net-test-pull") >= 0;
+        testWarp = Array.IndexOf(args, "-net-test-warp") >= 0;
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();
@@ -230,6 +233,23 @@ public class NetSession : MonoBehaviour
         {
             if (testAt == 0f) { testAt = Time.time; Sailor.Mine.TestLeap(false); }
             else if (Time.time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
+        }
+        // (A test, the host's: with a crew member joined, jump ahead to the village; then hurry time on, to 12 times.)
+        if (testWarp && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        {
+            if (warpStep == 0) { warpStep = 1; testAt = Time.time; }
+            else if (warpStep == 1 && Time.time - testAt > 8f)
+            {
+                warpStep = 2;
+                Castaway.Instance.SkipToVillage();
+                Debug.Log("NET WARP the host jumps to the village");
+            }
+            else if (warpStep == 2 && Time.time - testAt > 18f)
+            {
+                warpStep = 3;
+                for (int i = 0; i < 4; i++) SeaClock.Faster();
+                Debug.Log("NET FASTER time at " + SeaClock.Speed + " times");
+            }
         }
         if (testPull && Net.IsServer && Time.timeSinceLevelLoad > 24f && Sailor.Mine != null)
         {

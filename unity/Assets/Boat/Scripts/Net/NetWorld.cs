@@ -14,7 +14,7 @@ public class NetWorld : NetworkBehaviour
     readonly NetworkVariable<float> hourShift = new();
     readonly NetworkVariable<bool> byHand = new();
     readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
-    readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start
+    readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start, 1024 that the host has jumped ahead to the village
 
     public static NetWorld Instance { get; private set; }
 
@@ -47,7 +47,7 @@ public class NetWorld : NetworkBehaviour
         {
             if (cast != null && cast.Begun)
             {
-                int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512;
+                int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | (cast.AtVillage ? 1024 : 0);
                 if (raftParts.Value != parts) raftParts.Value = parts;
             }
             double ahead = SeaClock.Now - NetworkManager.ServerTime.Time;
@@ -65,7 +65,7 @@ public class NetWorld : NetworkBehaviour
             }
             return;
         }
-        if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0);
+        if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value & 1024) != 0);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         SeaClock.Speed = 1f;
         SeaClock.Ahead = worldAhead.Value;

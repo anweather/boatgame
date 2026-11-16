@@ -193,12 +193,27 @@ public class Castaway : MonoBehaviour
 
     float Hash(int i) => Mathf.Abs(Mathf.Sin((seed * 977 + i) * 12.9898f) * 43758.547f) % 1f;
 
+    // A place on the raft for a crew member brought aboard it: to one side of the middle, where the host stands.
+    Vector3 Beside() => raft.transform.TransformPoint(new Vector3(0.75f, 0f, 0.7f));
+
     /// <summary>What the host has (a crew member's machine follows it).</summary>
-    public void Follow(int logs, bool mast)
+    public void Follow(int logs, bool mast, bool atVillage)
     {
         if (!Begun) return;
         LogsPlaced = Mathf.Max(LogsPlaced, logs);
         MastPlaced |= mast;
+        // The host has jumped ahead to the village: its crew goes with it, aboard the raft.
+        if (atVillage && !AtVillage && Done && raft != null && Sailor.Mine != null)
+        {
+            AtVillage = true;
+            var s = Sailor.Mine;
+            if (s.boat != raft)
+            {
+                s.Strand(s.transform.position, s.Yaw); // (off whatever it was on or hanging on to)
+                s.Board(raft, Beside());
+            }
+            Debug.Log("NET WARPED with the host to the village, aboard the " + raft.design.name);
+        }
     }
 
     /// <summary>A part laid at the raft (on the machine that keeps the count).</summary>
@@ -240,6 +255,7 @@ public class Castaway : MonoBehaviour
         raft.Body.position = at;
         raft.Body.rotation = Quaternion.LookRotation(-way, Vector3.up);
         raft.transform.SetPositionAndRotation(at, raft.Body.rotation);
+        if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, raft.Body.rotation);
         raft.Body.linearVelocity = Vector3.zero;
         raft.Body.angularVelocity = Vector3.zero;
         if (raft.Sail != null) raft.Sail.set = 0f;
@@ -369,6 +385,6 @@ public class Castaway : MonoBehaviour
         }
         // (One who joins a crew whose raft is long built and gone comes aboard it, not onto an empty beach.)
         else if ((raft.transform.position - s.transform.position).magnitude > 40f && !s.Aboard)
-            s.Board(raft, raft.transform.position);
+            s.Board(raft, Beside());
     }
 }

@@ -87,6 +87,12 @@ public class NetBoat : NetworkBehaviour
         if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
     }
 
+    /// <summary>The host puts the boat somewhere else at once (a jump ahead): the copies jump too, and don't slide there.</summary>
+    public void Jump(Vector3 to, Quaternion turned)
+    {
+        if (IsSpawned && IsServer && TryGetComponent(out Unity.Netcode.Components.NetworkTransform moved)) moved.Teleport(to, turned, transform.localScale);
+    }
+
     [Rpc(SendTo.Server)]
     void TrimRpc(float sheet, float set)
     {

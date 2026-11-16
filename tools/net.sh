@@ -10,16 +10,20 @@
 # and the joiner says how loud it hears it.
 # With "pull" (after "local" or "online") the joiner goes over the side and hangs on to the raft
 # instead of steering, and the host takes hold of it to pull it aboard.
-# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull]
+# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp]
 out="${1:?folder}"; run="${2:-40}"; how="${3:-local}"
 joiner="-net-test-tiller"; hoster=""
 [ "$4" = pull ] && { joiner="-net-test-overboard"; hoster="-net-test-pull"; }
+# With "warp" both begin wrecked on the island (as a played game does); the host jumps ahead to the
+# village and then hurries time on, and the joiner should go with it and keep the same hour.
+aboard="-aboard"
+[ "$4" = warp ] && { joiner=""; hoster="-net-test-warp"; aboard=""; }
 mkdir -p "$out"; out="$(cd "$out" && pwd)"; rm -rf "$out"/*.txt "$out"/*.log "$out"/hostfilm "$out"/clientfilm
 here="$(cd "$(dirname "$0")/.." && pwd)"
 exe="$here/unity/Builds/Windows/Boat.exe"
 [ -f "$exe" ] || { echo "no build: tools/build.sh first"; exit 1; }
 w="$(cygpath -w "$out")"
-common="-aboard -screen-width 1280 -screen-height 720 -screen-fullscreen 0"
+common="$aboard -screen-width 1280 -screen-height 720 -screen-fullscreen 0"
 if [ "$how" = online ]; then
   # A voice to send: a second and a half of a rising tone, over and over, at 48 kHz.
   python - "$out/voice.wav" <<'EOF'
@@ -81,5 +85,11 @@ if client[-1][3]:
     heard = max(float(r[3][3]) for r in client if r[3])
     print(f"voice on the host: {host[-1][3][0]}; on the joiner: {client[-1][3][0]}, {client[-1][3][1]} other voice(s), {client[-1][3][2]} placed at a body; loudest it heard the host: {heard:.4f} (0 is silence)")
 EOF
+if [ "$4" = warp ]; then
+  for who in host client; do
+    echo "$who, before the jump:  $(grep -m1 'clients=' "$out/$who.txt" | sed 's/listening=[A-Za-z]* clients=[-0-9]* //' | cut -c1-250)"
+    echo "$who, at the end:       $(tail -1 "$out/$who.txt" | sed 's/listening=[A-Za-z]* clients=[-0-9]* //' | cut -c1-250)"
+  done
+fi
 grep -il "exception" "$out"/*.log | sed 's/^/an exception in /'
-grep -h "NET VOICE\|NET STATUS could\|NET PULL" "$out"/*.log | sort | uniq -c | cut -c1-200
+grep -h "NET VOICE\|NET STATUS could\|NET PULL\|NET WARP\|NET FASTER" "$out"/*.log | sort | uniq -c | cut -c1-200
