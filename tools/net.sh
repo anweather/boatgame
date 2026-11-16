@@ -10,7 +10,7 @@
 # and the joiner says how loud it hears it.
 # With "pull" (after "local" or "online") the joiner goes over the side and hangs on to the raft
 # instead of steering, and the host takes hold of it to pull it aboard.
-# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build|edge]
+# Usage: tools/net.sh <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save]
 out="${1:?folder}"; run="${2:-40}"; how="${3:-local}"
 joiner="-net-test-tiller"; hoster=""
 [ "$4" = pull ] && { joiner="-net-test-overboard"; hoster="-net-test-pull"; }
@@ -25,6 +25,9 @@ aboard="-aboard"
 # With "edge" the joiner stands at the raft's starboard edge, hands open, twelve seconds in (B27): printed is
 # the host's raft's roll before and after (the host weighs its crew where they stand).
 [ "$4" = edge ] && { joiner="-net-test-edge"; }
+# With "save" both begin wrecked; the host saves, jumps to the open sea, and loads (B16): printed is where the
+# joiner was at the save and where it is after the load, on both machines.
+[ "$4" = save ] && { hoster="-net-test-save"; joiner="-net-test-still"; aboard=""; }
 mkdir -p "$out"; out="$(cd "$out" && pwd)"; rm -rf "$out"/*.txt "$out"/*.log "$out"/hostfilm "$out"/clientfilm
 here="$(cd "$(dirname "$0")/.." && pwd)"
 exe="$here/unity/Builds/Windows/Boat.exe"
@@ -158,6 +161,33 @@ for who, ls in (('host', host), ('joiner', joiner)):
     after = [l for l in ls if t + 1.8 < l['clock'] < t + 3.8]
     print(f"build: the race, on the {who}'s machine 2 to 3.5 s after: part 2's state " + ",".join(str(l['parts'][2][1]) for l in after) + "; in its own hands " + ",".join(str(l['held']) for l in after))
 EOF
+fi
+if [ "$4" = save ]; then
+  python - "$out" <<'EOF'
+import re, sys, os
+folder = sys.argv[1]
+clocks = {}
+for line in open(os.path.join(folder, 'host.log'), errors='replace'):
+    m = re.search(r'NET SAVE (saved|jumped to the open sea|loaded) at clock ([\d.]+)', line)
+    if m: clocks[m.group(1)] = float(m.group(2))
+if 'loaded' not in clocks: print("save: the host never loaded", clocks); sys.exit(0)
+def joiner(name):
+    rows = []
+    for line in open(os.path.join(folder, name)):
+        c = re.search(r'clock=([\d.]+)', line)
+        p = re.search(r'player 1( \(me\))? at \(([-\d.]+),([-\d.]+),([-\d.]+)\) on (\S+)', line)
+        if c and p: rows.append((float(c.group(1)), float(p.group(2)), float(p.group(4)), p.group(5)))
+    return rows
+for who, name in (('host', 'host.txt'), ('joiner', 'client.txt')):
+    rows = joiner(name)
+    at_save = min(rows, key=lambda r: abs(r[0] - clocks['saved']))
+    jumped = [r for r in rows if clocks['jumped to the open sea'] + 2 < r[0] < clocks['loaded']]
+    end = rows[-1]
+    gap = ((end[1] - at_save[1]) ** 2 + (end[2] - at_save[2]) ** 2) ** 0.5
+    print(f"save: on the {who}'s machine the joiner was at ({at_save[1]:.1f}, {at_save[2]:.1f}) {at_save[3]} at the save, "
+          f"{jumped[-1][3] if jumped else '?'} after the jump, and at the end at ({end[1]:.1f}, {end[2]:.1f}) {end[3]}: {gap:.1f} m from where it was")
+EOF
+  grep -h "NET PUT BACK\|SAVE loaded\|SAVE written" "$out"/*.log | cut -c1-160
 fi
 if [ "$4" = edge ]; then
   python - "$out" <<'EOF'

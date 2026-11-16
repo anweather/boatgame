@@ -30,6 +30,8 @@ using UnityEngine;
 //   -net-test-warp         (the host, begun wrecked) once a crew member has joined: jump ahead to the village, then time 12 times faster, then jump to the storm at sea
 //   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
 //   -net-test-build        (both, begun wrecked) build the raft together by script and log what each sees (NetBuildTest)
+//   -net-test-save         (the host, begun wrecked) once a crew member has joined: save, jump to the open sea, load (B16)
+//   -net-test-still        this machine's player stands still, whatever input there is (a pad left plugged in drifts)
 //   -net-test-edge         once joined and aboard, this machine's player stands at the starboard edge, hands open (B27: the host's boat should heel to it)
 public class NetSession : MonoBehaviour
 {
@@ -49,7 +51,8 @@ public class NetSession : MonoBehaviour
     string reportFile;
     bool testTiller;
     string filmTo, injectWav;
-    bool testOverboard, testPull, testWarp, testEdge;
+    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill;
+    int saveStep;
     int warpStep;
     float testAt;
     float nextReport;
@@ -75,6 +78,8 @@ public class NetSession : MonoBehaviour
         testPull = Array.IndexOf(args, "-net-test-pull") >= 0;
         testWarp = Array.IndexOf(args, "-net-test-warp") >= 0;
         testEdge = Array.IndexOf(args, "-net-test-edge") >= 0;
+        testSave = Array.IndexOf(args, "-net-test-save") >= 0;
+        testStill = Array.IndexOf(args, "-net-test-still") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
@@ -237,6 +242,36 @@ public class NetSession : MonoBehaviour
         {
             if (testAt == 0f) { testAt = Time.time; Sailor.Mine.TestLeap(false); }
             else if (Time.time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
+        }
+        // (A test: this machine's player still, whatever the input.)
+        if (testStill && Sailor.Mine != null)
+        {
+            testStill = false;
+            Sailor.Mine.TestLook(() => null);
+        }
+        // (A test, the host's: with a crew member joined, wrecked, save; jump to the open sea; load.)
+        if (testSave && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        {
+            var menu = FindFirstObjectByType<PauseMenu>();
+            if (saveStep == 0) { saveStep = 1; testAt = Time.time; }
+            else if (saveStep == 1 && Time.time - testAt > 10f)
+            {
+                saveStep = 2;
+                menu.SaveNow();
+                Debug.Log("NET SAVE saved at clock " + SeaClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+            }
+            else if (saveStep == 2 && Time.time - testAt > 16f)
+            {
+                saveStep = 3;
+                Castaway.Instance.SkipToSea();
+                Debug.Log("NET SAVE jumped to the open sea at clock " + SeaClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+            }
+            else if (saveStep == 3 && Time.time - testAt > 26f)
+            {
+                saveStep = 4;
+                menu.LoadNow();
+                Debug.Log("NET SAVE loaded at clock " + SeaClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+            }
         }
         // (A test: once joined and aboard, this machine's player stands at its boat's starboard edge with open hands.)
         if (testEdge && Net.IsConnectedClient && Time.timeSinceLevelLoad > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)

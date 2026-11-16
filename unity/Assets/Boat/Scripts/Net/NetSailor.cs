@@ -83,6 +83,30 @@ public class NetSailor : NetworkBehaviour, ICrew
     public Boat OnBoat => On;
     /// <summary>(ICrew) where it stands on its boat's deck, as its own machine has it.</summary>
     public Vector3 Place => place.Value;
+    /// <summary>Where its feet are in the world (off a boat its place is that already).</summary>
+    public Vector3 Feet => On == null ? place.Value : Eyes - Vector3.up * 1.6f;
+
+    /// <summary>(The host's, loading a save: B16) put this player back where the save has it: aboard a boat at a
+    /// place on its deck, or (no boat) at a place in the world; facing a way.</summary>
+    public void PutBack(Boat aboard, Vector3 at, float yaw)
+    {
+        NetworkBehaviourReference onto = aboard != null && aboard.TryGetComponent(out NetBoat net) && net.IsSpawned ? net : default;
+        PutBackRpc(onto, aboard != null, at, yaw);
+    }
+
+    [Rpc(SendTo.Owner)]
+    void PutBackRpc(NetworkBehaviourReference onto, bool aboard, Vector3 at, float yaw)
+    {
+        var s = Sailor.Mine;
+        if (s == null) return;
+        if (aboard && onto.TryGet(out NetBoat net))
+        {
+            s.Strand(net.Boat.transform.position, yaw);
+            s.Board(net.Boat, net.Boat.transform.TransformPoint(at));
+        }
+        else s.Strand(at, yaw);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET PUT BACK {0} at ({1:0.00},{2:0.00},{3:0.00})", aboard ? "aboard" : "ashore", at.x, at.y, at.z));
+    }
 
     /// <summary>Where this player's eyes are (world), and what it is on, for a test's report.</summary>
     public Vector3 Eyes { get; private set; }

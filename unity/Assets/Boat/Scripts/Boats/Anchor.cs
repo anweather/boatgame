@@ -38,6 +38,16 @@ public class Anchor
         OnBed = onBed;
     }
 
+    /// <summary>As a save had it (B16): so much line out, the stone there, on the bed or hanging.</summary>
+    public void Restore(Vector3 stone, float lineOut, bool onBed)
+    {
+        Stone = stone;
+        Out = Mathf.Clamp(lineOut, 0f, line);
+        OnBed = onBed && Out > 0f;
+        Dragging = false;
+        Pull = 0f;
+    }
+
     /// <summary>Back aboard (the test's reset).</summary>
     public void Stow()
     {

@@ -22,7 +22,7 @@ works through them unattended is `docs/backlog/README.md`.
 | B19 | The view is never inside your own body (and the tour can tell) | S | Done | | `backlog/B19-view-clear-of-the-body.md` |
 | B27 | Two on a deck: crew weight heels the boat; nobody stands in anybody | M | Done | | `backlog/B27-crew-weight-and-room.md` |
 | B04 | Getting back aboard after going over the side | S | Done | | `backlog/B04-back-aboard.md` |
-| B16 | Saves you can trust: a version, a save on leaving, the crew's places | S | Ready | | `backlog/B16-saves-to-trust.md` |
+| B16 | Saves you can trust: a version, a save on leaving, the crew's places | S | Done | | `backlog/B16-saves-to-trust.md` |
 | B14 | Settings: sound, mouse, resolution; kept between runs | M | Ready | | `backlog/B14-settings.md` |
 | B15 | The menu by gamepad, the join code too | S | Ready | B14 | `backlog/B15-menu-by-pad.md` |
 | B08 | The ring says what a hand is about to take | S | Ready | | `backlog/B08-ring-says-what.md` |

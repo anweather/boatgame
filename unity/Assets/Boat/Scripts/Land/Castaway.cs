@@ -355,6 +355,14 @@ public class Castaway : MonoBehaviour
     public void Follow(int logs, bool mast, int jumps)
     {
         if (!Begun) return;
+        // (The host loaded a save from before the raft was built, or from fewer logs: back to that, not only
+        // ever onward. B16.)
+        if (logs < LogsPlaced || MastPlaced && !mast)
+        {
+            if (Done) Unbuild(Sailor.Mine);
+            LogsPlaced = logs;
+            MastPlaced = mast;
+        }
         LogsPlaced = Mathf.Max(LogsPlaced, logs);
         MastPlaced |= mast;
         // The host has jumped ahead: its crew goes with it, aboard the raft.
@@ -381,6 +389,20 @@ public class Castaway : MonoBehaviour
                 LayPart(i);
                 return;
             }
+    }
+
+    // Not built after all (a save from before it was, loaded): the frame and the parts again, and the raft put by
+    // where it will be (a crew member's machine has its raft put by as the host's is: Net/NetBoat).
+    void Unbuild(Sailor s)
+    {
+        Done = false;
+        parts.gameObject.SetActive(true);
+        if (raft == null) return;
+        if (s != null && s.boat == raft) s.Strand(Camp, s.Yaw);
+        if (raft.remote) return;
+        raft.Anchor.Stow();
+        raft.Stow(true);
+        raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
     }
 
     /// <summary>What a save keeps of the beginning (Play/PauseMenu).</summary>
@@ -419,19 +441,7 @@ public class Castaway : MonoBehaviour
         if (s != null) s.Carrying = 0;
         LogsPlaced = Mathf.Clamp(saved.logs, AtStart, Logs);
         MastPlaced = saved.mast;
-        if (Done && !saved.done)
-        {
-            // Not built after all: the frame and the parts again, the raft put by where it will be.
-            Done = false;
-            parts.gameObject.SetActive(true);
-            if (raft != null)
-            {
-                if (s != null && s.boat == raft) s.Strand(Camp, s.Yaw);
-                raft.Anchor.Stow();
-                raft.Stow(true);
-                raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
-            }
-        }
+        if (Done && !saved.done) Unbuild(s);
         for (int i = 0; i < items.Length && saved.partAt != null && i < saved.partAt.Length; i++)
         {
             if (saved.partLaid[i]) { items[i].state = 1; continue; }

@@ -175,7 +175,7 @@ entry is in `docs/backlog/README.md`.
   in 4 s" every time, which tests nothing about catching a sailing raft.
 - Proved: before the change, from 8 m astern under sail the swimmer never caught it (the raft at 1.7 m/s, a hard
   swimmer 1.6; 15 and 16 m off after 60 s, two runs); in the storm, aboard in 8 and 9 s. After: under sail aboard in
-  12 s (three runs: 12, 12, 12), in the storm in 8 s (three runs). From 3 m off the beam, aboard in 4 s (fair) and 6
+  12 s (two runs: 12, 12), in the storm in 8 s (two runs from 8 m astern, 8 and 8; and 8 from 3 m off the beam). From 3 m off the beam, aboard in 4 s (fair) and 6
   to 8 s (storm). A raft left with its sail up and nobody aboard in strength 2 went 13 m in 62 s (under 30),
   luffing. `tools/net.sh <folder> 36 local pull`: "NET PULL a crew mate out of the water" and "NET PULLED aboard the
   Log raft". `tools/net.sh <folder> 30`: 2 players, rudder 35. Tests pass. The tour: twelve stretches in 573 s; the
@@ -187,3 +187,33 @@ entry is in `docs/backlog/README.md`.
   - Step 3 (taking hold up to 1.5 m above the head) was not needed: the storm swimmer got hold in 0 to 3 s.
 - For the user: a raft nobody is aboard now stops sailing (its sail luffs). Is that what you want? (A real square
   sail with its sheets let go would still drive a little before the wind.)
+
+## B16 Saves you can trust (2026-11-16, Done)
+- Did: `PauseMenu`: the save is version 2 (`SaveVersion`); a newer one is refused ("Saved by a newer version"), an
+  older one read with defaults for what it lacks. It is written to `save.json.tmp` and put in place, the last good
+  one kept as `save.bak`; a save that will not read loads the backup and says "The save was broken: loaded the one
+  before it". Quit saves first (alone, or the host); leaving any other way saves too once a save has been made or
+  loaded this run. Load asks for a second press within three seconds ("Load: press again"). The anchor is kept
+  (`Anchor.Restore`). In a session the host's save keeps each crew member's place by sign-in id (or "client N"),
+  and on a load tells each one's own machine where to be (`NetSailor.PutBack`). A crew member's machine now follows
+  the host back as well as forward (`Castaway.Follow`, `Unbuild`): after a load from before the raft was built it
+  showed the raft still built. `-net-test-save`, `-net-test-still`, `tools/net.sh <folder> 50 local save`.
+  `SaveTests` (three) in `tools/tests.cs`.
+- Proved: the tests pass, the three new ones with them (every field kept through a round trip; version 3 refused
+  and version 1 taken; a save cut in half gives way to the one before). By script in the Editor: anchor out (36 m,
+  on the bed at 28 m), saved, stowed and the raft moved 150 m, loaded: line 36.0 m, the stone where it was, on the
+  bed; 30 s later with the sail up the bow was 35.2 m from the stone, holding, not dragging. A save cut to a third:
+  the backup loaded, the menu said so, the raft where the good one had it. Quit (in the Editor it saves; the quit
+  itself does nothing there), Play mode again, Load: the raft and you within 0.3 m of where Quit was pressed.
+  Two copies: the joiner ashore at the save, aboard after the jump to the open sea, ashore at the same place after
+  the load, 0.0 m off on both machines. `tools/net.sh <folder> 30`: 2 players, rudder 35. The tour within its noise.
+  The Editor shares the game's data folder: the save found there (2026-11-15 22:30) was copied first and put back
+  after, byte for byte; nothing of the tests is left there.
+- Not proved: Quit in a build (only its save, in the Editor); a load in a session online.
+- Found on the way:
+  - An unscripted joiner standing ashore in a build ran down the beach into the sea by itself, from 14 s in, at
+    running pace (input reaching the build: likely a gamepad left plugged in, as the docs warn). The test holds it
+    still now; worth knowing when two copies are run by hand on this machine.
+  - Stretch 7 (the storm, hands empty) said aboard 4% in this tour (6% in B27's). Being thrown off with empty hands
+    is the storm's design, but since crew weight (B27) its spread is wider: for Q8.
+- For the user: none.

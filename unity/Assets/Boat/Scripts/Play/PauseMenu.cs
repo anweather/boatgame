@@ -11,20 +11,25 @@ using UnityEngine.InputSystem;
 // goes back. A friend's join code is put in on a wheel of its letters (a code has only twenty: the
 // stick points at one, the south button takes it; the mouse points and clicks; a keyboard just types).
 //
-// A save is one file: the world's clock and hour, where the raft is and how it is rigged, how far the
-// raft's building has got and where each loose part lies, the storm if it was called up, and where you
-// are. In a session it is the host's to save and load; its crew is taken along.
+// A save is one file: the world's clock and hour, where the raft is and how it is rigged, its anchor, how
+// far the raft's building has got and where each loose part lies, the storm if it was called up, where you
+// are, and in a session where each of the crew is. It is the host's to save and load. It knows its version
+// (a newer one is refused), it is written whole or not at all (to a new file, then put in place) with the
+// last good one kept beside it (save.bak, loaded if the save will not read), and it is written on leaving
+// once a save has been made or loaded (B16).
 public class PauseMenu : MonoBehaviour
 {
     /// <summary>The menu is open (a player's hands and feet are still while it is).</summary>
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
+    /// <summary>What this build writes: 2 added the anchor and the crew's places. A save from a newer one is refused.</summary>
+    public const int SaveVersion = 2;
 
     [System.Serializable]
     public class Save
     {
-        public int version = 1;
+        public int version = SaveVersion;
         public string when;
         public double world;
         public float hourShift;
@@ -36,6 +41,68 @@ public class PauseMenu : MonoBehaviour
         public Vector3 feet, standing;
         public float yaw;
         public Castaway.Saved castaway;
+        // (2) The anchor: line out (0 aboard), where the stone is, on the bed or not; and a session's crew.
+        public float anchorOut;
+        public Vector3 anchorStone;
+        public bool anchorOnBed;
+        public List<CrewPlace> crew = new();
+    }
+
+    /// <summary>Where one of a session's crew was (by their sign-in id, else "client N"): aboard the raft at a
+    /// place on its deck, or off it at a place in the world; and the way they faced.</summary>
+    [System.Serializable]
+    public class CrewPlace
+    {
+        public string id;
+        public bool aboard;
+        public Vector3 feet, standing;
+        public float yaw;
+    }
+
+    public const string Newer = "Saved by a newer version";
+
+    /// <summary>A save's text read: the save, or null and why not (it will not read; or it is from a newer
+    /// version). An older one is taken, what it lacks left at its defaults.</summary>
+    public static Save Parse(string json, out string problem)
+    {
+        problem = null;
+        Save save;
+        try { save = string.IsNullOrWhiteSpace(json) ? null : JsonUtility.FromJson<Save>(json); }
+        catch (System.Exception) { save = null; }
+        if (save == null || save.version <= 0) { problem = "The save will not read"; return null; }
+        if (save.version > SaveVersion) { problem = Newer; return null; }
+        save.crew ??= new List<CrewPlace>();
+        return save;
+    }
+
+    /// <summary>The last good save, kept beside it.</summary>
+    public static string BackupOf(string path) => Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + ".bak");
+
+    /// <summary>Writes a save whole or not at all: to a new file, then in place of the old, which (if it read) is kept as the backup.</summary>
+    public static void Write(string path, Save save)
+    {
+        string tmp = path + ".tmp";
+        File.WriteAllText(tmp, JsonUtility.ToJson(save, true));
+        if (File.Exists(path))
+        {
+            if (Parse(File.ReadAllText(path), out _) != null) File.Copy(path, BackupOf(path), true);
+            File.Delete(path);
+        }
+        File.Move(tmp, path);
+    }
+
+    /// <summary>The save at a path; if it will not read, the backup, and a word to say so. Null when neither will
+    /// (or the save is from a newer version: then its backup is not used either).</summary>
+    public static Save Read(string path, out string said)
+    {
+        said = null;
+        var save = File.Exists(path) ? Parse(File.ReadAllText(path), out said) : null;
+        if (save != null || said == Newer) return save;
+        string bak = BackupOf(path);
+        var before = File.Exists(bak) ? Parse(File.ReadAllText(bak), out _) : null;
+        if (before != null) { said = "The save was broken: loaded the one before it"; return before; }
+        said ??= "Nothing saved";
+        return null;
     }
 
     enum Page { Main, Together, Keys, Code }
@@ -52,6 +119,27 @@ public class PauseMenu : MonoBehaviour
     GUIStyle title, item, itemOn, note, field;
     readonly List<(string label, System.Action act)> items = new();
     bool loading;
+    bool keeping;       // a save has been made or loaded this run: leaving writes one
+    float loadAsked = -10f;
+
+    void OnEnable() => Application.quitting += Leaving;
+
+    // Leaving the game, however it is left: once a save has been made or loaded this run, the latest is kept
+    // (alone, or the host). A first-time player who quits in the first minute gets no save they never asked for.
+    void Leaving()
+    {
+        if (keeping && !Crew) SaveNow();
+    }
+
+    static bool Crew => NetSession.Instance != null && NetSession.Instance.Together && !Unity.Netcode.NetworkManager.Singleton.IsServer;
+
+    /// <summary>The menu's Quit: a save first (alone, or the host), then away.</summary>
+    public void QuitNow()
+    {
+        if (!Crew) SaveNow();
+        keeping = false; // (written just now)
+        Application.Quit();
+    }
 
     void Update()
     {
@@ -206,6 +294,7 @@ public class PauseMenu : MonoBehaviour
 
     void OnDisable()
     {
+        Application.quitting -= Leaving;
         if (Open) Show(false);
     }
 
@@ -252,10 +341,10 @@ public class PauseMenu : MonoBehaviour
             items.Add(("Resume", () => Show(false)));
             items.Add(("Play together", () => { page = Page.Together; chosen = 0; }));
             if (!crew) items.Add(("Save", SaveNow));
-            if (!crew && File.Exists(SaveFile)) items.Add(("Load", LoadNow));
+            if (!crew && (File.Exists(SaveFile) || File.Exists(BackupOf(SaveFile)))) items.Add((Time.unscaledTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
             items.Add(("Keys", () => { page = Page.Keys; chosen = 0; }));
             items.Add((Screen.fullScreen ? "Window" : "Full screen", () => Screen.fullScreenMode = Screen.fullScreen ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow));
-            items.Add(("Quit", Application.Quit));
+            items.Add(("Quit", QuitNow));
         }
         else if (page == Page.Keys)
         {
@@ -327,6 +416,12 @@ public class PauseMenu : MonoBehaviour
                 save.raftTurn = raft.transform.rotation;
                 if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
             }
+            if (raft != null && raft.Anchor != null)
+            {
+                save.anchorOut = raft.Anchor.Out;
+                save.anchorStone = raft.Anchor.Stone;
+                save.anchorOnBed = raft.Anchor.OnBed;
+            }
             if (s != null)
             {
                 save.aboard = s.Aboard && s.boat == raft;
@@ -334,8 +429,19 @@ public class PauseMenu : MonoBehaviour
                 save.standing = s.transform.position;
                 save.yaw = s.Yaw;
             }
-            File.WriteAllText(SaveFile, JsonUtility.ToJson(save, true));
+            // A session's crew, each where their own machine has them (the host's save).
+            var net = Unity.Netcode.NetworkManager.Singleton;
+            if (net != null && net.IsServer)
+                foreach (var o in NetSailor.All)
+                {
+                    if (o == null || o.IsOwner) continue;
+                    bool aboard = raft != null && o.OnBoat == raft && !o.InWater;
+                    save.crew.Add(new CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw });
+                }
+            Write(SaveFile, save);
+            keeping = true;
             Say("Saved");
+            Debug.Log("SAVE written, " + save.crew.Count + " of the crew");
         }
         catch (System.Exception e)
         {
@@ -343,21 +449,28 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
+    static string CrewId(NetSailor o) => string.IsNullOrEmpty(o.SignInId) ? "client " + o.OwnerClientId : o.SignInId;
+
+    // Load asks once: a second press within three seconds loads (there is no undoing it).
+    void AskLoad()
+    {
+        if (Time.unscaledTime - loadAsked < 3f) { loadAsked = -10f; LoadNow(); }
+        else
+        {
+            loadAsked = Time.unscaledTime;
+            Say("Load: press again");
+        }
+    }
+
     public void LoadNow()
     {
         if (loading) return;
-        Save save;
-        try
-        {
-            save = JsonUtility.FromJson<Save>(File.ReadAllText(SaveFile));
-        }
-        catch (System.Exception e)
-        {
-            Say("Not loaded: " + e.Message);
-            return;
-        }
-        if (save == null) { Say("Nothing saved"); return; }
+        var save = Read(SaveFile, out string said);
+        if (save == null) { Say(said ?? "Nothing saved"); return; }
         Show(false);
+        if (said != null) Say(said);
+        keeping = true;
+        Debug.Log("SAVE loaded" + (said != null ? ": " + said : ""));
         StartCoroutine(Loading(save));
     }
 
@@ -398,6 +511,7 @@ public class PauseMenu : MonoBehaviour
                 raft.Body.angularVelocity = Vector3.zero;
             }
             if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
+            if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
         }
         yield return null;
         // You.
@@ -406,6 +520,19 @@ public class PauseMenu : MonoBehaviour
         {
             if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet)); }
             else s.Strand(save.standing, save.yaw);
+        }
+        // The crew, each told where to be (after their machines have followed the raft's jump, which would
+        // otherwise put them aboard it); one not in the save stays where the jump put them, by the host.
+        var net = Unity.Netcode.NetworkManager.Singleton;
+        if (net != null && net.IsServer && save.crew.Count > 0)
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+            foreach (var o in NetSailor.All)
+            {
+                if (o == null || o.IsOwner) continue;
+                var at = save.crew.Find(c => c.id == CrewId(o));
+                if (at != null) o.PutBack(at.aboard ? raft : null, at.aboard ? at.feet : at.standing, at.yaw);
+            }
         }
         loading = false;
     }
