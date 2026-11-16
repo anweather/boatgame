@@ -3,6 +3,11 @@
 The words we use, in code, docs and talk. Add a word here before naming a
 new idea.
 
+**Anchor**
+: A stone on a line made fast at a boat's bow. A hand on the line lets it
+  go and hauls it in. It holds where the line reaches the bed, best with
+  three times the water's depth of line out; past what it can hold, it drags.
+
 **Apparent wind**
 : The wind a moving boat feels: the true wind less the boat's own motion. The
   sail works in it; the pennant at the masthead shows it.
@@ -50,14 +55,6 @@ new idea.
 : The birds of one kind that roost on one island. Its birds leave after
   dawn, fish by day and are home by dusk (D14).
 
-**Crossing sea**
-: Two seas running across each other: an old sea still running after the
-  wind has turned, or two swells from different storms. Lumpy and
-  pyramid-shaped. The sign of a rogue wave (D12).
-
-**Crossing**
-: A voyage from one island to another, usually several in-game days.
-
 **Crew** and **jobs**
 : The players on one boat. Each turn (paper) or moment (game) each does a
   job: steer, bail, lookout, reef the sail, patch, check the lashings. In
@@ -65,9 +62,21 @@ new idea.
   job is what they do while the crew is away (weaver, resin tapper, smoker);
   players assign jobs and priorities, not tasks (D6).
 
+**Crossing**
+: A voyage from one island to another, usually several in-game days.
+
+**Crossing sea**
+: Two seas running across each other: an old sea still running after the
+  wind has turned, or two swells from different storms. Lumpy and
+  pyramid-shaped. The sign of a rogue wave (D12).
+
 **Design**
 : What a boat is made as: hull shape, weight, keel, oars, rudder and sail
   (`BoatDesign`, D4). Its handling comes from the design, not tuned numbers.
+
+**Dock**
+: The village's boards on posts out into the lagoon, to bring a boat to.
+  Two torches burn at its head by night.
 
 **Draft**
 : How deep a hull sits in the water. A boat can't cross water shallower than
@@ -76,6 +85,11 @@ new idea.
 **Forecast strip**
 : The paper prototypes' fixed weather, one row per turn, seen only a few
   turns ahead.
+
+**Frame** (the raft's)
+: The raft's two outer logs and its cross beams, lying ready in the shallows of
+  the wreck island and facing the smoke: where the other logs and the mast are
+  laid to make the raft (D16).
 
 **Front**
 : The edge where one mass of air meets another, dragged along by a low. A
@@ -103,6 +117,10 @@ new idea.
 **Holed**
 : Damaged below the waterline; the boat leaks until **patched**.
 
+**Horn** (speaking horn)
+: A thing on each boat a hand picks up: with it in hand your voice carries
+  several times as far (heard at a hundred metres and more).
+
 **Hull speed**
 : The speed past which a hull climbs its own bow wave and the drag soars. A
   longer hull has a higher one.
@@ -111,41 +129,42 @@ new idea.
 : A steep rock standing out of deep water: no beach, no reef, rocks off it.
   A seamark, not a landing. One of the four kinds of island (D13).
 
+**Jump**
+: A way past the beginning, for playing it again: F6 the raft built, F7 at the
+  village, F8 a storm at sea, F9 the open sea. In a session the host jumps and
+  the crew goes along.
+
 **Keeper**
 : The player in P2 and P3 who holds the true chart and says only what the
   rules let the others see.
 
+**Lash**
+: Join with rope: a spar across two boats lashes them into one **craft**
+  (D9).
+
 **Lead line**
 : A weighted, marked line dropped over the side to find the depth. The
   **leadsman** calls it.
+
+**Leeway**
+: A boat's sideways slide in the wind. A keel keeps it low.
 
 **Lightning** and **thunder**
 : Every storm flashes, in the cloud or down to the sea. The thunder comes
   three seconds later for each kilometre: the gap tells how far the storm
   is (a sign, D11).
 
-**Anchor**
-: A stone on a line made fast at a boat's bow. A hand on the line lets it
-  go and hauls it in. It holds where the line reaches the bed, best with
-  three times the water's depth of line out; past what it can hold, it drags.
-
-**Dock**
-: The village's boards on posts out into the lagoon, to bring a boat to.
-  Two torches burn at its head by night.
-
-**Horn** (speaking horn)
-: A thing on each boat a hand picks up: with it in hand your voice carries
-  several times as far (heard at a hundred metres and more).
-
-**Lash**
-: Join with rope: a spar across two boats lashes them into one **craft**
-  (D9).
-
-**Leeway**
-: A boat's sideways slide in the wind. A keel keeps it low.
-
 **Luffing**
 : A sail let out so far it lines up with the wind and flaps, pushing nothing.
+
+**Mark**
+: The sign inside the ring for the kind of thing a hand is about to take: a
+  lever for the tiller, arrows for the halyard and the sheet, an anchor, an open
+  hand for a crew mate in the water (B08). No words.
+
+**Menu**
+: Esc or Start: go on, play together, save, load, settings, keys, quit. The one
+  place the game puts words on the screen, and few of them.
 
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase; it has one
@@ -161,6 +180,10 @@ new idea.
   of its kind. What it is doing is what it needs most now, so its behaviour
   can be read as a sign (D14).
 
+**Note**
+: In a build, F10: a picture of the view and a line of where it was and what
+  was going on, for a player to say what they found wrong.
+
 **Outrigger**
 : A **float** (a small log hull) lashed out to one side of a canoe on two
   beams (**booms**). Pressed under it holds the canoe up, lifted its weight
@@ -175,16 +198,29 @@ new idea.
   **close reach**, **in irons** (into the wind, can't sail). **Tacking** is
   turning through the wind.
 
-**Pole star**
-: The one star that stands still: over the north, as high as the latitude.
-  The rest of the night sky turns about it (D15).
-
 **Polar**
 : A boat's speed at each angle off the wind (and its heel and leeway):
   what `tools/polar.sh` measures.
 
+**Pole star**
+: The one star that stands still: over the north, as high as the latitude.
+  The rest of the night sky turns about it (D15).
+
+**Pressure system**
+: A **low** or a **high**: a mass of air far bigger than a weather cell that
+  drifts over the map. The wind blows round it; lows bring fronts
+  and rain, highs fair weather (D11).
+
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
+
+**Ring**
+: The soft circle drawn on what a hand can take hold of now, filling while an
+  effort is under way. With its mark, the only thing the game itself draws.
+
+**Roller**
+: A wave rising and breaking as the sea comes in over a shore, more and bigger
+  the bigger the sea. Drawn only, so far: a boat does not feel it (B06).
 
 **Roost**
 : Where a bird spends the night, on its island: among trees or on open
@@ -199,22 +235,22 @@ new idea.
 : The line that sets how far the sail can swing out. Haul it in to point
   higher; let it out until just before the sail luffs. **Trim** is setting it.
 
-**Slam**
-: A hull coming down hard on the water off a crest, measured in the boat's
-  own weights (`Boat.Slam`): 1 and up is felt.
-
 **Sign**
 : What the world shows before a danger: white water before a reef, high cloud
   before a storm, birds before land (D2).
 
-**Spar**
-: A pole: a mast, or a beam. A boat carries a spare to mend a broken mast
-  or lash on another boat.
+**Slam**
+: A hull coming down hard on the water off a crest, measured in the boat's
+  own weights (`Boat.Slam`): 1 and up is felt.
 
 **Song** and **verse**
 : A song tells the way to a place no one has seen in generations; each
   **verse** is found on an island and describes signs. Several verses
   together point the way (D8).
+
+**Spar**
+: A pole: a mast, or a beam. A boat carries a spare to mend a broken mast
+  or lash on another boat.
 
 **Stability**
 : The strongest wind a boat takes without shipping water. In the game it comes
@@ -247,9 +283,22 @@ new idea.
   may be passable only near high water; **slack water** is the still time
   between.
 
+**Tour**
+: `tools/tour.sh`: the same stretches of play every time, by script, a line of
+  numbers each, to see whether the game has got harder to play or worse,
+  without looking at pictures.
+
+**Village**
+: Home: the players and the villagers who work while the crew is at sea
+  (D6).
+
 **Wake**
 : The ripples and foam a boat, an oar or anything falling in leaves on the
   water near the view. For looks: it doesn't move boats (D12).
+
+**Wash up**
+: What happens to a crew whose boat is lost: they reach the nearest shore with
+  nothing. The **wreck** stays where it went down, to be found again.
 
 **Wave bank**
 : The sea's fixed set of waves for a seed. The weather changes how high
@@ -264,15 +313,6 @@ new idea.
 : A patch of weather tens of kilometres across that drifts with the wind,
   builds into towers, then becomes a **storm** or dissipates (D10).
 
-**Pressure system**
-: A **low** or a **high**: a mass of air far bigger than a weather cell that
-  drifts over the map. The wind blows round it; lows bring fronts
-  and rain, highs fair weather (D11).
-
-**Village**
-: Home: the players and the villagers who work while the crew is at sea
-  (D6).
-
-**Wash up**
-: What happens to a crew whose boat is lost: they reach the nearest shore with
-  nothing. The **wreck** stays where it went down, to be found again.
+**Wreck island**
+: The low cay every game begins on, 650 m up the wind from the village's dock:
+  see castaway.
