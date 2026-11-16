@@ -37,7 +37,7 @@ for more than a few minutes.
 | The village | Six huts, a shelter, a fire lit at night with smoke by day seen from 2.5 km, a dock with torches | Stills. Nobody lives there; nothing happens there |
 | Together | Host and join by a Relay code or an address; the host runs boats; voices by Vivox placed at heads; a speaking horn; the raft's parts, jumps, the storm and the clock all shared | Two copies on one machine (`tools/net.sh`), online too. **Never two machines; no voice heard by a person; two players carrying parts never run (B02)** |
 | Around it | A menu (Esc): play together, save, load, keys, window, quit. Four jumps past the beginning (F6 raft, F7 village, F8 storm, F9 open sea). F10 playtest notes. A debug panel (F2) and frame times (F3), shut by default | By script |
-| Checks | Tests (`tools/tests.cs`), the tour (`tools/tour.sh`: nine stretches, a line of numbers each, diffed against the last run), two-copy tests (`tools/net.sh` with `pull`, `warp`), a benchmark (`tools/bench.sh`), a release script | They pass at this commit |
+| Checks | Tests (`tools/tests.cs`), the tour (`tools/tour.sh`: eight stretches, a line of numbers each, diffed against the last run), two-copy tests (`tools/net.sh` with `pull`, `warp`), a benchmark (`tools/bench.sh`), a release script | They pass at this commit |
 
 Numbers worth knowing: the raft makes 0.95 m/s under sail in a 6 m/s wind
 and 1.43 m/s by oar; the first crossing is 1.5 km (about 26 minutes); under
