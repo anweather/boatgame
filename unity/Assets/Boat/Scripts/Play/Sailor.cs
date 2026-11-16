@@ -14,6 +14,8 @@ using UnityEngine.InputSystem;
 // Off the boat (boat is null) the sailor is on its own feet in the world, always in first person: it
 // walks the ground, wades where the water is shallow, and swims where it is deep, its head above the
 // water and riding the waves (steadied: the eye follows the surface a moment behind, never under it).
+// Aboard with no hand on anything fixed, a deck that tips far enough slides you down it and over the
+// side; a hand on the tiller, an oar, a line or the anchor's post holds you on.
 // Jump at a boat's edge steps over the side, or going forward dives off it head first. In the water,
 // taking hold of a boat you look at is hanging on to its side, carried with it; hauling yourself
 // aboard from there takes both hands, a push forward and some seconds (more on a boat that stands
@@ -681,15 +683,48 @@ public class Sailor : MonoBehaviour, ICrew
         if (portOar) OarPort = Mathf.Clamp(move.y + turn, -1f, 1f);
         if (starboardOar) OarStarboard = Mathf.Clamp(move.y - turn, -1f, 1f);
 
-        if (anchored || Bailing) return;
+        // With a hand on something fixed you are held on. (The bucket, the horn and a spar are not fixed.)
+        Sliding = false;
+        if (anchored) return;
         var d = boat.design;
-        var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * Time.deltaTime);
-        feet += step;
+        if (!Bailing)
+        {
+            var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * Time.deltaTime);
+            feet += step;
+        }
+        // A deck that tips far enough slides you down it, the faster the steeper; and at its edge, over
+        // the side (D2: the sign is the heel itself, and the slide before the fall). A hull's sides keep
+        // you in until it is steeper still; a raft has none.
+        var down = boat.transform.InverseTransformDirection(Vector3.down);
+        var slope = new Vector3(down.x, 0f, down.z);
+        float steep = slope.magnitude, slipAt = d.awash ? slipRaft : slipHull;
+        float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
+        if (!surefooted && steep > slipAt)
+        {
+            Sliding = true;
+            feet += slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * Time.deltaTime);
+            bool past = Mathf.Abs(feet.x) > half || Mathf.Abs(feet.z) > d.length * 0.42f;
+            if (past && steep > slipAt + (d.awash ? 0f : 0.14f))
+            {
+                Sliding = false;
+                Overboard = Time.time;
+                Leave(slope);
+                return;
+            }
+        }
         feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
-        float half = HullShape.HalfWidth(d, feet.z) * (d.awash ? 0.9f : 0.6f);
         feet.x = Mathf.Clamp(feet.x, -half, half);
         feet.y = Floor(d);
     }
+
+    [Header("Keeping your feet")]
+    [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]
+    public float slipRaft = 0.34f, slipHull = 0.5f;
+    [Tooltip("Never slides or falls (for a test's pictures in a gale).")]
+    public bool surefooted;
+    /// <summary>Sliding down a tipped deck now; and when it last went over the side that way.</summary>
+    public bool Sliding { get; private set; }
+    public float Overboard { get; private set; } = -100f;
 
     void Clear()
     {

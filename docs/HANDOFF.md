@@ -371,6 +371,15 @@ from builds for some commits before); the smoke was not there for its first 80 s
 button to jump ahead"):** `Castaway.SkipToRaft` (F6: the raft built, you aboard it) and
 `SkipToVillage` (F7: aboard the raft off the village's dock); buttons for both under the debug
 panel; the host's in a session. Released as `v0.0.3-alpha` (`tools/release.sh alpha`).
+**Falling off (the user, 2026-11-15: "Can you fall off the boat? ... a good mechanic to add
+especially in rough seas. Maybe you can hold on?"):** aboard with no hand on anything fixed, a
+deck tipped past 20 degrees (a raft; 30 a hull, whose sides keep you in to about 40) slides you
+down it and over the side; a hand on the tiller, an oar, a line or the anchor's post holds you
+on (`Sailor.Work`, `slipRaft`, `slipHull`, `surefooted`). Tried with the raft held tipped: 15
+degrees stands, 28 with a hand on the halyard stays, let go and over. **Not tried in a real
+sea: whether a gale tips a raft that far, or too often.** Also: a host's jump ahead takes its
+crew with it (`Castaway.Follow`), tried through Relay with hurried time (`tools/net.sh <folder>
+60 online warp`); not in a release yet (0.0.3 leaves a joiner on the beach).
 **Then "lots of floating bases... coral should be growing on something, maybe rocks first" and
 "underwater caves or tunnels too":** every growth is stood on the bed as it is drawn (a ray down
 onto the island's own collider; the plan's formula and the coarser mesh disagree by up to tens of
