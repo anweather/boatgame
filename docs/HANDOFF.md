@@ -177,7 +177,7 @@ now; releases only when asked). From 2026-11-16 and 17:
   - The Editor grows over a long day (16 GB once): restart it when free memory is under 6 GB.
   - **Changing branches or rebasing under an open Editor when files under `unity/` differ leaves it stuck on
     a dialog** (it says "ready" but answers nothing; it happened twice on 2026-11-17). Close it first
-    (`unity close unity`). Stuck anyway: `taskkill //IM Unity.exe //F`, delete `unity/Temp/__Backupscenes`
+    (`unity close unity`). Stuck anyway: kill that Editor by its pid from `unity status` run in its own folder (`taskkill //PID <pid> //F`; never by name, the PC can have two Editors, T07), delete `unity/Temp/__Backupscenes`
     (else it opens on "Recovering Scene Backups" and waits), `unity open unity`. The curator merges from its
     own worktree so the project folder never changes under the Editor.
   - In PowerShell an empty `""` argument is dropped (`bench.mjs 2560 1440 ""` then misreads the rest): run
