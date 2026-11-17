@@ -76,7 +76,8 @@ public class Sea : MonoBehaviour
 
     static readonly int WaveAId = Shader.PropertyToID("_SeaWaveSetA"), WaveBId = Shader.PropertyToID("_SeaWaveSetB"),
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
-        FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs");
+        FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs"),
+        SurfId = Shader.PropertyToID("_SeaSurf"), SurfPhaseId = Shader.PropertyToID("_SeaSurfPhase");
     static float[] detailKept;
     static readonly int LaceId = Shader.PropertyToID("_SeaLace");
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
@@ -118,12 +119,7 @@ public class Sea : MonoBehaviour
     }
 
     /// <summary>The surface's height (world y) at a point, and the water's velocity there.</summary>
-    public (float height, Vector3 velocity) Sample(Vector3 at)
-    {
-        var w = Waves;
-        var (h, v) = w.Sample(new Vector2((float)(at.x - originX), (float)(at.z - originZ)), rough: Rough(at));
-        return (level + h, v);
-    }
+    public (float height, Vector3 velocity) Sample(Vector3 at) => SeaSampler.One(this, at);
 
     // The sea under a storm (D12): the weather's storms are over places, and the sea there is rougher
     // than where the view is; out from under one, calmer. Every wave of the bank stands that many
@@ -349,6 +345,9 @@ public class Sea : MonoBehaviour
         Shader.SetGlobalFloat(LevelId, level);
         Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, 0f));
         Shader.SetGlobalFloat(HsId, w.SignificantHeight);
+        var surf = w.SurfNow(level);
+        Shader.SetGlobalVector(SurfId, new Vector4(surf.periodA, surf.periodB, surf.blend, surf.on ? 1f : 0f));
+        Shader.SetGlobalVector(SurfPhaseId, new Vector4(surf.phaseA, surf.phaseB, surf.toward.x, surf.toward.y));
 
         Gusts(GameClock.Now);
         Shader.SetGlobalVectorArray(GustId, gust);

@@ -60,6 +60,9 @@ Since the last handoff:
   at the rack by the village's dock it hangs (up to 24). Shared and saved (version 6). The raft's parts and the
   bundles are one kind of thing now, loose things (`Land/LooseThings`). F11 jumps to the flax; `tools/flax.mjs`;
   net.mjs `flax`.
+- **Surf that is real waves** (B06): along every shore the waves stand up, crest and break, further out the
+  bigger the sea, and run in as white water and a wash up the sand; boats and swimmers ride them (the same
+  function drawn and floated on, `Surf`, `ShoreField`; `tools/surf.mjs`).
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,

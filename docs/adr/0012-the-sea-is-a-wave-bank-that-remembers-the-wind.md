@@ -250,6 +250,30 @@
     own weights (the motor canoe at 18 knots into a 2 m sea); a raft afloat
     feels nothing of it. `Boat.Slam` is what the spray, the sound and the
     view's jolt go by.
+  - **The surf** (2026-11-17, B06; `Surf`, `ShoreField`, `SeaWaves.hlsl`'s
+    `SeaSurface`): breaking waves along every shore are now part of the one
+    function (D3), drawn and floated on alike. When an island is built, its
+    grid also gets, for each point, how long a wave takes from there to the
+    shore at the shallow-water speed, the shallowest water on the way in
+    from the open sea, the distance to the shore and which way it lies.
+    Crests stand where that travel time and the shared clock make a whole
+    period, so they lie along the shore, run in at the speed the depth
+    gives and close up as it shallows; the period is the sea's mean one,
+    taken from a fixed ladder of periods (two neighbours blended, so the
+    phase never jumps). A wave grows 1.3 times as it shoals and breaks where
+    the water is 1.69 times as deep as the open sea's waves are high, none
+    offshore of 2.5 times that; after the break it runs in at 0.65 of the
+    most the depth holds, and a wash runs up the sand and draws back. Behind
+    a reef it is no higher than the shallowest water crossed allows (gaps
+    narrower than 24 m count as closed), and on a shore facing away from the
+    waves a third as high at the least. In the surf the open sea's own waves
+    stand a fifth as high. The broken water carries a floating thing
+    shoreward at up to 0.3 of the shallow-water speed. The drawn and the
+    floated-on agree to 1 cm (`tools/surf.mjs`, the graphics card's surface
+    against `Sea.Sample` at twenty places). For looks only: the white on the
+    crests and behind them, at the wash's edge, and the faces lit by their
+    slope. Not built: waves bending round headlands beyond what the travel
+    time gives, rips, spray off the lip, sound.
 - **Not yet:** the set itself is still the sea for the wind where the view
   is: a storm's own long waves come only when the view is under it, and in
   multiplayer two crews a long way apart would each get the set for their

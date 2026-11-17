@@ -40,13 +40,112 @@ float SeaRough(float2 world)
     return lerp(_SeaRoughBy9[i], _SeaRoughBy9[i + 1], d - i);
 }
 
-// The water's depth at a point (m).
+float4 _SeaSurf;
+float4 _SeaSurfPhase;
+TEXTURE2D(_SeaShoreWay);
+
+float4 SeaBedAt(float2 world)
+{
+    float4 open = float4(-100.0, 1000.0, 100.0, 1000.0);
+    if (_SeaBedRect.w < 0.5) return open;
+    float2 uv = (world - _SeaBedRect.xy) * _SeaBedRect.z;
+    if (any(uv < 0.0) || any(uv > 1.0)) return open;
+    return SAMPLE_TEXTURE2D_LOD(_SeaBed, sampler_SeaBed, uv, 0);
+}
+
+float2 SeaShoreWayAt(float2 world)
+{
+    if (_SeaBedRect.w < 0.5) return 0.0;
+    float2 uv = (world - _SeaBedRect.xy) * _SeaBedRect.z;
+    if (any(uv < 0.0) || any(uv > 1.0)) return 0.0;
+    float2 way = SAMPLE_TEXTURE2D_LOD(_SeaShoreWay, sampler_SeaBed, uv, 0).xy;
+    float size = sqrt(dot(way, way));
+    return size > 1e-6 ? way / size : 0.0;
+}
+
+float SurfLee(float2 shoreward)
+{
+    return lerp(0.35, 1.0, smoothstep(-0.3, 0.6, dot(shoreward, _SeaSurfPhase.zw)));
+}
+
 float SeaDepth(float2 xz)
 {
-    if (_SeaBedRect.w < 0.5) return 100.0;
-    float2 uv = (xz - _SeaBedRect.xy) * _SeaBedRect.z;
-    if (any(uv < 0.0) || any(uv > 1.0)) return 100.0;
-    return _SeaLevel - SAMPLE_TEXTURE2D_LOD(_SeaBed, sampler_SeaBed, uv, 0).r;
+    return _SeaLevel - SeaBedAt(xz).x;
+}
+
+float SurfHeight0(float rough)
+{
+    return min(_SeaHs * rough, 4.0);
+}
+
+void SurfEnvelope(float4 bed, float h0, out float high, out float presence, out float broken)
+{
+    float depth = _SeaLevel - bed.x;
+    float incoming = clamp(bed.z / 1.69, 0.0, h0);
+    float breakDepth = max(1.69 * incoming, 0.05);
+    presence = smoothstep(2.5 * breakDepth, 1.4 * breakDepth, depth);
+    float shoaled = incoming * (1.0 + 0.3 * smoothstep(2.5 * breakDepth, breakDepth, depth));
+    float most = max(depth, 0.0) / 1.3;
+    broken = smoothstep(0.85, 1.0, shoaled / max(most, 1e-3));
+    high = min(shoaled, most) * lerp(1.0, 0.65, broken) * presence;
+}
+
+float SurfCalm(float4 bed, float h0)
+{
+    float high, presence, broken;
+    SurfEnvelope(bed, h0, high, presence, broken);
+    return 1.0 - 0.8 * presence;
+}
+
+float SurfShape(float behind, float broken)
+{
+    float swell = behind < 0.0 ? exp(-behind * behind / 0.009) : exp(-behind * behind / 0.05);
+    float front = max(0.0, 1.0 + behind / 0.08), back = 1.0 - behind / 0.7;
+    float bore = behind < 0.0 ? front * front : back * back;
+    return lerp(swell, bore, broken) - lerp(0.2823, 0.26, broken);
+}
+
+float SurfShapeSlope(float behind, float broken)
+{
+    float swell = behind < 0.0 ? -2.0 * behind / 0.009 * exp(-behind * behind / 0.009) : -2.0 * behind / 0.05 * exp(-behind * behind / 0.05);
+    float bore = behind < 0.0 ? (behind > -0.08 ? 2.0 * (1.0 + behind / 0.08) / 0.08 : 0.0) : -2.0 * (1.0 - behind / 0.7) / 0.7;
+    return lerp(swell, bore, broken);
+}
+
+float SurfWobble(float2 world)
+{
+    return 0.06 * (sin(world.x * 0.11 + world.y * 0.05) + sin(world.y * 0.13 - world.x * 0.07));
+}
+
+float SurfBehind(float travel, float period, float phase, float wobble)
+{
+    return frac(travel / period + phase + wobble) - 0.3;
+}
+
+float SurfRush(float phase, float wobble)
+{
+    float u = frac(phase + wobble - 0.25);
+    return u < 0.3 ? sin(u / 0.3 * 1.5707963) : cos((u - 0.3) / 0.7 * 1.5707963);
+}
+
+float SurfRoller(float4 bed, float2 world, float h0)
+{
+    float high, presence, broken;
+    SurfEnvelope(bed, h0, high, presence, broken);
+    if (high <= 0.0) return 0.0;
+    float wobble = SurfWobble(world);
+    float a = SurfShape(SurfBehind(bed.y, _SeaSurf.x, _SeaSurfPhase.x, wobble), broken);
+    float b = SurfShape(SurfBehind(bed.y, _SeaSurf.y, _SeaSurfPhase.y, wobble), broken);
+    return high * lerp(a, b, _SeaSurf.z);
+}
+
+float SurfSheet(float4 bed, float2 world, float h0)
+{
+    float incoming = clamp(bed.z / 1.69, 0.0, h0);
+    float runUp = min(0.4 * incoming, 1.2);
+    float wobble = SurfWobble(world);
+    float rush = lerp(SurfRush(_SeaSurfPhase.x, wobble), SurfRush(_SeaSurfPhase.y, wobble), _SeaSurf.z);
+    return runUp * rush - 4.0 * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
 }
 
 // Moves a point resting at x0 (xz on the flat sea, from the sea mesh's place) by the waves: its offset, the surface's slope
@@ -80,6 +179,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     }
     // Rougher or calmer here than where the view is: every wave that many times as high.
     float rough = SeaRough(x0 + _SeaOrigin.xy);
+    if (_SeaSurf.w > 0.5) rough *= SurfCalm(SeaBedAt(x0 + _SeaOrigin.xy), SurfHeight0(rough) * SurfLee(SeaShoreWayAt(x0 + _SeaOrigin.xy)));
     offset *= rough;
     slope *= rough;
     jxx = 1.0 - rough * (1.0 - jxx);
@@ -90,6 +190,19 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     float3 dx = float3(jxx, slope.x, jxz);
     float3 dz = float3(jxz, slope.y, jzz);
     normal = normalize(cross(dz, dx));
+}
+
+float3 SeaSurface(float2 local, float2 restWorld, float spacing, out float3 offset, out float3 normal, out float jacobian, out float4 bed)
+{
+    SeaDisplace(local, spacing, offset, normal, jacobian);
+    float3 p = float3(restWorld.x + offset.x, _SeaLevel + offset.y, restWorld.y + offset.z);
+    bed = SeaBedAt(p.xz);
+    if (_SeaSurf.w < 0.5) return p;
+    float h0 = SurfHeight0(SeaRough(p.xz)) * SurfLee(SeaShoreWayAt(p.xz));
+    float wavelength = lerp(_SeaSurf.x, _SeaSurf.y, _SeaSurf.z) * sqrt(9.81 * clamp(_SeaLevel - bed.x, 0.4, 14.0));
+    float fade = saturate((wavelength / spacing - 3.0) * 0.5);
+    p.y = _SeaLevel + max(offset.y + SurfRoller(bed, p.xz, h0) * fade, SurfSheet(bed, p.xz, h0) - 10.0 * (1.0 - fade));
+    return p;
 }
 
 // The mesh's spacing at a point (object space from its middle), as Sea.Stops lays it.

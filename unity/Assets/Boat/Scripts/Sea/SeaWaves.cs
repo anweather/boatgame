@@ -54,7 +54,10 @@ public sealed class SeaWaves
     int swellCount;
     readonly float[] sortKey = new float[BankSize];
     readonly int[] sortIndex = new int[BankSize];
-    float significant;
+    float significant, meanPeriod = Surf.FirstPeriod;
+    Vector2 meanToward;
+    double surfPhaseA, surfPhaseB;
+    float surfPeriodA = Surf.FirstPeriod, surfPeriodB = Surf.FirstPeriod * Surf.PeriodRatio, surfBlend;
 
     /// <summary>How long ago (s) the wind is asked about, for the sea's memory of it.</summary>
     public static readonly float[] Lags = { 0f, 15f, 30f, 60f, 100f, 150f, 220f, 300f, 400f, 520f };
@@ -181,6 +184,17 @@ public sealed class SeaWaves
             sumSq += a * a;
         }
         significant = 4f * Mathf.Sqrt(sumSq * 0.5f);
+        float weighed = 0f, periods = 0f;
+        for (int i = 0; i < drawn; i++)
+        {
+            float e = waves[i].a * waves[i].a;
+            weighed += e;
+            periods += e * 2f * Mathf.PI / waves[i].omega;
+        }
+        meanPeriod = weighed > 1e-9f ? periods / weighed : Surf.FirstPeriod;
+        meanToward = Vector2.zero;
+        for (int i = 0; i < drawn; i++) meanToward += waves[i].dir * (waves[i].a * waves[i].a);
+        if (weighed > 1e-9f) meanToward /= weighed;
         // Sharpness: the same for every wave. Points crowd toward a crest by the sum of Q a k sin f, which
         // over so many waves is seldom far from nothing: Q makes three times its usual size the chop, so
         // the highest crests are sharp and fold a little (foam), and almost none loop right over.
@@ -244,7 +258,22 @@ public sealed class SeaWaves
             p -= System.Math.Floor(p / (2.0 * System.Math.PI)) * (2.0 * System.Math.PI);
             phase[i] = (float)p;
         }
+        float rung = Mathf.Clamp(Mathf.Log(meanPeriod / Surf.FirstPeriod) / Mathf.Log(Surf.PeriodRatio), 0f, 10f);
+        int low = Mathf.Min((int)rung, 9);
+        surfPeriodA = Surf.FirstPeriod * Mathf.Pow(Surf.PeriodRatio, low);
+        surfPeriodB = surfPeriodA * Surf.PeriodRatio;
+        surfBlend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((rung - low - 0.25f) / 0.5f));
+        surfPhaseA = time / surfPeriodA - System.Math.Floor(time / surfPeriodA);
+        surfPhaseB = time / surfPeriodB - System.Math.Floor(time / surfPeriodB);
     }
+
+    public float MeanPeriod => meanPeriod;
+
+    public SurfSea SurfNow(float level) => new SurfSea
+    {
+        hs = significant, level = level, periodA = surfPeriodA, periodB = surfPeriodB, blend = surfBlend,
+        phaseA = (float)surfPhaseA, phaseB = (float)surfPhaseB, on = drawn > 0, toward = new Unity.Mathematics.float2(meanToward.x, meanToward.y),
+    };
 
     /// <summary>The waves boats float on, as numbers for a job (SeaSampler): (dir.x, dir.z, k, height) and (q, phase, omega, 0).</summary>
     public void Pack(Unity.Collections.NativeArray<Unity.Mathematics.float4> a, Unity.Collections.NativeArray<Unity.Mathematics.float4> b)

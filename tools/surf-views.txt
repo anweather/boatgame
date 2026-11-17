@@ -1,0 +1,14 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  strength  wind toward (x z)      The surf (B06, tools/surf.mjs shots). The wind blows onshore at each.
+# The starting island's beach where the raft is built (532, 857; the sea is to the south-west), at 1 m and 3 m waves.
+beach-1m        2400  10.5   537.5  2.6  865.2  215   -8   2.1   0.57  0.82
+low-1m          2400  10.5   520.6  1.4  840.9  355   -4   2.1   0.57  0.82
+above-1m        2400  10.5   508.0  40   828.0   35  -42   2.1   0.57  0.82
+beach-3m        2400  10.5   537.5  2.6  865.2  215   -8   3.6   0.57  0.82
+low-3m          2400  10.5   520.6  1.4  840.9  355   -4   3.6   0.57  0.82
+above-3m        2400  10.5   508.0  40   828.0   35  -42   3.6   0.57  0.82
+# The home island's reef off the dock: from the lagoon (the dock's head) and from outside, at 1 m.
+reef-lagoon     2400  10.5   159.4  2.5  325.3   81   -5   2.1  -0.99 -0.16
+reef-outside    2400  10.5   212.0  3.0  334.0  261   -5   2.1  -0.99 -0.16
+# A steep rock islet out of deep water, 11 km west of home, at 1 m and 3 m.
+islet-1m        2400  10.5 -11272.0 3.0  836.0  275   -8   2.1  -1.0   0.0
+islet-3m        2400  10.5 -11272.0 3.0  836.0  275   -8   3.6  -1.0   0.0

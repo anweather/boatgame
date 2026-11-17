@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -28,7 +29,7 @@ public class Islands : MonoBehaviour
     /// <summary>The islands in the scene, if there are any.</summary>
     public static Islands Instance { get; private set; }
 
-    static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect");
+    static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     struct PalmAt
     {
@@ -46,6 +47,8 @@ public class Islands : MonoBehaviour
         public Color[] colors, farColors;
         public int[] tris, farTris;
         public float[] heights;
+        public Unity.Mathematics.float4[] shore;
+        public Unity.Mathematics.float2[] shoreWays;
         public List<PalmAt> palms;
         public List<Vector3> flax;
     }
@@ -57,8 +60,9 @@ public class Islands : MonoBehaviour
         public Task baking;
         public GameObject root;
         public Mesh mesh, far;
-        public Texture2D map;
+        public Texture2D map, ways;
         public Vector4 mapRect;
+        public SurfBed bed;
         public MeshCollider collider;
     }
 
@@ -112,6 +116,18 @@ public class Islands : MonoBehaviour
             if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.plan.Height(xz);
         }
         return -100f;
+    }
+
+    public SurfBed BedAt(Vector2 xz)
+    {
+        foreach (var b in built.Values)
+        {
+            if (!b.bed.present) continue;
+            var d = xz - b.plan.centre;
+            float side = b.bed.n * b.bed.step * 0.5f;
+            if (Mathf.Abs(d.x) < side && Mathf.Abs(d.y) < side) return b.bed;
+        }
+        return default;
     }
 
     /// <summary>The plans of the islands built or being built now.</summary>
@@ -187,6 +203,7 @@ public class Islands : MonoBehaviour
         if (nearest != null)
         {
             Shader.SetGlobalTexture(BedId, nearest.map);
+            Shader.SetGlobalTexture(ShoreWayId, nearest.ways);
             Shader.SetGlobalVector(BedRectId, nearest.mapRect);
         }
         else Shader.SetGlobalVector(BedRectId, Vector4.zero);
@@ -225,6 +242,7 @@ public class Islands : MonoBehaviour
                 float dx = (g.heights[j * n + r] - g.heights[j * n + l]) / ((r - l) * step), dz = (g.heights[u * n + i] - g.heights[d * n + i]) / ((u - d) * step);
                 g.normals[j * n + i] = new Vector3(-dx, 1f, -dz).normalized;
             }
+        (g.shore, g.shoreWays) = ShoreField.Make(g.heights, n, step);
         g.tris = Grid(n);
         // The far copy: every fourth point.
         int m = (n - 1) / 4 + 1;
@@ -314,14 +332,25 @@ public class Islands : MonoBehaviour
         lod.SetLODs(new[] { new LOD(Share(lod.size, groundNear), new Renderer[] { ground }), new LOD(Share(lod.size, drawnTo), new Renderer[] { farGround }) });
 
         // The depths, a texel a point of the grid.
-        b.map = new Texture2D(g.n, g.n, TextureFormat.RFloat, false, true)
+        b.map = new Texture2D(g.n, g.n, TextureFormat.RGBAFloat, false, true)
         {
             name = "Sea bed", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
         };
-        b.map.SetPixelData(g.heights, 0);
+        b.map.SetPixelData(g.shore, 0);
         b.map.Apply(false, true);
+        b.ways = new Texture2D(g.n, g.n, TextureFormat.RGFloat, false, true)
+        {
+            name = "Sea shore's way", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
+        };
+        b.ways.SetPixelData(g.shoreWays, 0);
+        b.ways.Apply(false, true);
         float side = g.n * g.step;
         b.mapRect = new Vector4(plan.centre.x - side * 0.5f, plan.centre.y - side * 0.5f, 1f / side, 1f);
+        b.bed = new SurfBed
+        {
+            cells = new NativeArray<Unity.Mathematics.float4>(g.shore, Allocator.Persistent), ways = new NativeArray<Unity.Mathematics.float2>(g.shoreWays, Allocator.Persistent), n = g.n, step = g.step,
+            corner = new Unity.Mathematics.float2(b.mapRect.x, b.mapRect.y), present = true,
+        };
 
         if (palmTrunk != null && palmLeaf != null && g.palms.Count > 0)
         {
@@ -400,13 +429,16 @@ public class Islands : MonoBehaviour
 
     static void Drop(Built b)
     {
-        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.map })
+        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.map, b.ways })
             if (o != null)
             {
                 if (Application.isPlaying) Destroy(o);
                 else DestroyImmediate(o);
             }
         b.root = null;
+        if (b.bed.cells.IsCreated) b.bed.cells.Dispose();
+        if (b.bed.ways.IsCreated) b.bed.ways.Dispose();
+        b.bed = default;
     }
 
     // A fixed number in [0, 1) from a seed and an index (no randomness, D2).

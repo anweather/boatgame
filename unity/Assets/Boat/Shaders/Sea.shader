@@ -278,48 +278,17 @@ Shader "Boat/Sea"
                 return min(big, mid + 0.25) * 0.7 + tiny * 0.2 + 0.1;
             }
 
-            // Rollers: over a shoaling bed the sea comes in as lines of waves that lie along the shore (by
-            // the depth) and run in to it, whatever way the open sea is running. Each rises as the water
-            // shallows, its shoreward face the steeper, and breaks where the water is about 1.3 times as
-            // deep as the waves are high (so the bigger the sea, the further out the line of breakers:
-            // some tens of metres off a beach on an ordinary day, far out over the shelf in a gale); from
-            // there it runs in as white water, falling away, to the sand. Drawn only: the sea a boat
-            // floats on (SeaWaves) does not have them, so a hull in the surf sits a little off the water
-            // it is drawn in.
-            // x: the height it adds (m); y: how far it has broken (0..1); z: how far behind the crest (0 at it; below 0 ahead of it).
-            float3 Roller(float2 xz, float depth)
-            {
-                float breaks = clamp(_SeaHs * 1.3, 0.9, 5.0);
-                if (depth <= 0.02 || depth > breaks * 2.6) return float3(0.0, 0.0, 1.0);
-                float wobble = (sin(xz.x * 0.11 + xz.y * 0.05) + sin(xz.y * 0.13 - xz.x * 0.07)) * 0.12;
-                float behind = frac(depth / (breaks * 0.62) + _Time.y / 5.5 + wobble) - 0.3;
-                float shape = behind < 0.0 ? exp(-behind * behind / 0.009) : exp(-behind * behind / 0.05);
-                float grown = smoothstep(breaks * 2.6, breaks, depth);
-                float spent = lerp(1.0, 0.4, saturate((breaks - depth) / breaks));
-                // (They are spaced by the depth, so over a bed that falls away steeply they would stand a metre
-                // or two apart: not waves but a comb. Only where the bed's slope gives them four metres and more.)
-                float fall = length(float2(SeaDepth(xz + float2(2.0, 0.0)) - depth, SeaDepth(xz + float2(0.0, 2.0)) - depth)) / 2.0;
-                float room = saturate((breaks * 0.62 / max(fall, 0.01) - 1.8) / 1.8);
-                float high = clamp(0.3 + 0.34 * _SeaHs, 0.3, 1.25) * grown * spent * saturate(depth * 3.0) * room;
-                return float3(high * shape, saturate((breaks * 1.05 - depth) / (breaks * 0.25)) * room, behind);
-            }
-
             Varyings Vert(Attributes input)
             {
                 Varyings o;
-                float3 p = TransformObjectToWorld(input.positionOS.xyz);
+                float3 rest = TransformObjectToWorld(input.positionOS.xyz);
                 float spacing = SeaSpacing(input.positionOS.xz);
                 float3 offset, n;
                 float jacobian;
-                SeaDisplace(input.positionOS.xz, spacing, offset, n, jacobian);
-                p.y = _SeaLevel;
-                p += offset;
-                // (The rollers, where the mesh is fine enough to hold them.)
-                float bedUnder = SeaDepth(p.xz);
+                float4 bed;
+                float3 p = SeaSurface(input.positionOS.xz, rest.xz, spacing, offset, n, jacobian, bed);
+                float bedUnder = _SeaLevel - bed.x;
                 float seenFrom = length(p - _WorldSpaceCameraPos);
-                // (Further off its points are too far apart to draw a wave a few metres through: there the
-                // rollers are their white only.)
-                p.y += Roller(p.xz, bedUnder).x * saturate((1.6 - spacing) / 0.8);
                 o.positionWS = p;
                 o.positionCS = TransformWorldToHClip(p);
                 o.normalWS = n;
@@ -405,7 +374,24 @@ Shader "Boat/Sea"
                 // And the wake: bow waves, rings, the trail astern.
                 float wakeFoam;
                 float2 wake = Wake(p.xz, wakeFoam);
-                half3 n = normalize(input.normalWS - float3(slope.x + wake.x, 0, slope.y + wake.y));
+                float4 bedHere = SeaBedAt(p.xz);
+                float surfHigh = 0.0, surfPresence = 0.0, surfBroken = 0.0, behindA = 1.0, behindB = 1.0;
+                float2 surfSlope = 0.0;
+                if (_SeaSurf.w > 0.5)
+                {
+                    float2 shoreward = SeaShoreWayAt(p.xz);
+                    SurfEnvelope(bedHere, SurfHeight0(SeaRough(p.xz)) * SurfLee(shoreward), surfHigh, surfPresence, surfBroken);
+                    float wobble = SurfWobble(p.xz);
+                    behindA = SurfBehind(bedHere.y, _SeaSurf.x, _SeaSurfPhase.x, wobble);
+                    behindB = SurfBehind(bedHere.y, _SeaSurf.y, _SeaSurfPhase.y, wobble);
+                    if (surfHigh > 0.0)
+                    {
+                        float2 travelSlope = -shoreward / sqrt(9.81 * clamp(_SeaLevel - bedHere.x, 0.4, 14.0));
+                        float steepness = lerp(SurfShapeSlope(behindA, surfBroken) / _SeaSurf.x, SurfShapeSlope(behindB, surfBroken) / _SeaSurf.y, _SeaSurf.z);
+                        surfSlope = clamp(surfHigh * steepness * travelSlope, -3.0, 3.0);
+                    }
+                }
+                half3 n = normalize(input.normalWS - float3(slope.x + wake.x + surfSlope.x, 0, slope.y + wake.y + surfSlope.y));
 
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
@@ -577,22 +563,17 @@ Shader "Boat/Sea"
                 // kilometres off is a pale, streaked band under its dark cloud.
                 float cover = saturate(3.84e-6 * pow(max(wind, 0.0), 3.41) * 2.5);
                 foam = max(foam, cover * (0.4 + 1.2 * a1.z) * saturate((input.surf.z - 350.0) / 700.0));
-                // White water: the waves break where the water is shallower than they are high (over the
-                // reef and the rocks), most on the crests; and a fringe where the sea meets the sand. The
-                // same bubbles as the open sea's foam: thick on a breaking crest, lace between.
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
                 float crest = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1) + 0.6);
-                // Over the last of the shallows the swell comes in as lines of breakers: bands of white that
-                // lie along the shore (by the depth) and run in to it, a few seconds apart, each fading as
-                // it runs up; between them the water is clear. (Not one sheet of white over the whole shelf.)
-                // (The rollers' white: on the crest once it has broken, and trailing off behind it as it runs in.)
-                float3 roller = Roller(p.xz, depth);
-                float breaker = roller.y * (roller.z < 0.0 ? exp(-roller.z * roller.z / 0.009) : exp(-roller.z / 0.2)) * saturate(depth * 5.0);
+                float trailA = behindA < 0.0 ? exp(-behindA * behindA / 0.004) : exp(-behindA / 0.2);
+                float trailB = behindB < 0.0 ? exp(-behindB * behindB / 0.004) : exp(-behindB / 0.2);
+                float breaker = surfBroken * surfPresence * saturate(surfHigh / 0.05) * lerp(trailA, trailB, _SeaSurf.z);
                 breaker *= 0.75 + 0.5 * a1.z;
-                float surf = max(max(breaking * crest * 0.4, breaker), saturate((0.12 - depth) / 0.12) * 0.9);
-                // (And before it breaks, its face toward the shore stands up darker and its back catches the light.)
-                color *= 1.0 + 0.5 * roller.x * (1.0 - roller.y) * (roller.z < 0.0 ? -0.5 : 0.35);
+                float film = p.y - bedHere.x;
+                float surf = max(max(breaking * crest * 0.4, breaker), max(saturate((0.12 - film) / 0.12) * 0.9, saturate((0.3 - film) / 0.3) * 0.5));
+                float frontA = behindA < 0.0 ? -0.5 : 0.35, frontB = behindB < 0.0 ? -0.5 : 0.35;
+                color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
                 foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));
                 foam *= 1.0 - far * 0.5;
                 // The wake's foam: churned water at the bow and a trail astern, breaking up as it fades.
