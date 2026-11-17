@@ -61,7 +61,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B07 | The storm looks like a storm | M | done | builder (pc) |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B55 | Peaceful home waters: no storm comes overhead near the home island (but for the first trip's gust), while storms stand on the horizon often enough to be watched and learned from | M | done | builder (pc) | B50 |  | `docs/backlog/B55-peaceful-home-waters.md` |
 | B56 | No 0.6-second freeze when the storm skip point puts the raft in the storm (the scripted run's slowest frame in the storm with empty hands is 611 ms) | S | later | builder (pc) |  | a spec; found by B07, docs/backlog/LOG.md |  |
-| B05 | Sound: what is missing, and levels by number | M | ready | builder (pc) |  |  | `docs/backlog/B05-sound.md` |
+| B05 | Sound: what is missing, and levels by number | M | doing | builder (pc) |  |  | `docs/backlog/B05-sound.md` |
 | B41 | Swimming at the raft, the view now goes inside something about 7% of the time (it was never, before today): find what changed and put it right | S | later | builder |  | a spec; found by B36, docs/backlog/LOG.md |  |
 | B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
 | B38 | The scripted run only marks the game as built once the build worked | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
