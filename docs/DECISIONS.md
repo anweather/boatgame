@@ -18,3 +18,4 @@
 | D14 | [Life does what it needs, and the seed fixes it](adr/0014-life-does-what-it-needs.md) | Proposed |
 | D15 | [The day runs by the clock, and the night sky is fixed by the seed](adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md) | Proposed |
 | D16 | [The game begins wrecked, and finding the way is learned in steps](adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md) | Proposed |
+| D17 | [One game clock](adr/0017-one-game-clock.md) | Proposed |

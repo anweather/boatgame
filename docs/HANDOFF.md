@@ -40,6 +40,13 @@ and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
   Shared, saved, none after a jump ahead. The crossing takes about six minutes whenever it is made
   (`tools/tour.sh quick from 1200`, `from 1900`); `tools/net.sh <folder> 170 local breeze` for two.
 
+- **B42 one game clock** (`GameClock`, D17): the whole game tells the time by it, and only it sets Unity's time
+  scale. **The scripted run gives the same lines every time on one build** (five runs, one hash; its last line is
+  the hash). `tools/tour.sh [quick] repeat <n>` says line by line whether runs agreed. Shift F5 runs the whole
+  game 2, 4 or 8 times as fast (F5 still hurries only the day and the weather), shared with a second player;
+  `tools/tour.sh quick times <x>` for a scripted run. Faster is the same to a metre of the way made, not to a
+  second of the arrival (see the log). `node tools/lint.mjs` fails a new direct read of Unity's time.
+
 Not done: B06 (surf as real waves), B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B36.
 
 ## Decisions from the user to keep

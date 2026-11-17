@@ -107,6 +107,14 @@ new idea.
   front** comes fast: a wall of towers and storms, a squall, a sudden turn
   of the wind, then clear air (D11).
 
+**Game clock**
+: The one clock the game tells the time by (`GameClock`, D17): the shared
+  time the sea, the weather and the day run on, this machine's game time and
+  step, and the **multiplier** that runs the whole game faster for a test.
+  Its source is real time, the host's clock (for a second player), or a
+  script (a fixed step a frame, so a scripted run gives the same numbers
+  every time).
+
 **Gust** and **lull**
 : The wind blowing harder or lighter than its steady speed for a few
   seconds, in patches a hundred metres across that drift with the clouds.
