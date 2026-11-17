@@ -1154,3 +1154,5 @@ entry is in `docs/backlog/README.md`.
     parts' path, which only runs while the raft is built).
 - For the user: the woven sail makes the raft 14% faster before the wind, not 20%. Keep 18 m2, make it bigger and
   the mast stronger (24 m2 breaks today's mast in strength 3), or count 14% as enough?
+- The user's answer (2026-11-17): +14% before the wind is enough; done. The flax will also build bigger boats
+  one day, and the numbers are tuned then.

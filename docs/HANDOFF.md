@@ -106,6 +106,11 @@ now; releases only when asked). From 2026-11-16 and 17:
 - **Peace near home** (2026-11-17, after B50): storms too often near the islands would make the sky "always in
   storm mode". No storm overhead in the home waters but the first trip's gust; storms seen on the horizon; the
   great storm that destroys the village (S02) comes later, by the story (B55).
+- **Answers of 2026-11-17 night:** the woven sail's +14% is enough (B10 done); the flax will also build
+  bigger boats one day, tuned then. Waking 3.6 km round the island after a storm is right; the darkening at
+  the screen's edges, fading in as you tire, is warning enough. Washed up, half of what you carried is lost
+  and the rest lies strewn along the shore (B57). **No inventory and no carrying limit for now:** a boat
+  holds as much as you want; if an inventory ever comes it must not be tedious.
 - **Run overnight with two builders:** the Mac starts pulling tasks off the backlog too.
 
 ## Next steps, in order
@@ -113,7 +118,8 @@ now; releases only when asked). From 2026-11-16 and 17:
 1. **The PC's builder is on B55** (peaceful home waters, the user's idea of 2026-11-17 night). After it: B05
    sound; then B53 (a calm lagoon) and B56 (the storm skip point's 0.6 s freeze) need specs.
 2. **The Mac's first queue is done** (T03, B11, B09 done; B10 waits on the user). Sent two more at its end:
-   T05 (every test file runs) and B51 (the birds' round in a 20-minute day); it sends one message when done.
+   T05 (every test file runs), B51 (the birds' round in a 20-minute day), then B57 (half of what you carry
+   lost when you wash up); it sends one message when done.
 3. **Finish L02** when no builder is on them: `unity/CLAUDE.md`, and the specs B09 and B10 (the rest is done).
 4. **Ask the user**, none blocking:
    - The storms (B50), six questions: the first hour has one storm (the quiet start); the first trip now ends
@@ -129,11 +135,6 @@ now; releases only when asked). From 2026-11-16 and 17:
      but for the flashes. Pictures: `docs/backlog/pictures/B07/`. A first pass, not "the perfect storm" yet.
    - Which other weather to build (asked 2026-11-17; the curator offered glassy calm, fog, land and sea
      breezes, squalls, swell from far storms, waterspouts, rainbows and haze).
-   - From the Mac: the woven sail (B10) gives +14% before the wind, not 20% (a 24 m2 sail breaks today's
-     mast): keep 18 m2, a bigger sail and stronger mast, or 14% is enough? Washing up after a storm wakes you
-     3.6 km round the island from the village: wanted? Is the darkening at the screen's edges warning enough
-     (`docs/backlog/pictures/B11/`)? Should what you carry be lost when you wash up? Should a full raft refuse
-     a 13th bundle of flax?
    - The reef by the dock (B54) is worse on the Mac: its quick run's first trip went from 6:15 to 9:16 after
      surf came in.
    - A raft tied at the dock now meets a storm every half hour and tips 37 to 81 degrees (B52): should it ride
