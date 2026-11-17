@@ -99,8 +99,8 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
-1. **The PC's builder is on B06** (surf that is real waves; started 2026-11-17 night). After it: B07 the
-   storm's look (its spec now names the stormy seas' flat-sided towers), B05 sound.
+1. **The PC's builder is on B07** (the storm's look; its spec now names the stormy seas' flat-sided towers).
+   After it: B05 sound, then B53 (a calm lagoon) needs a spec.
 2. **The Mac was briefed once for the night** (2026-11-17): loop `take mac` (T03 and B11 done; B09 flax, then B10), merge by
    the README's rules, one message back when its queue is done or it is stuck. Don't message it before that.
 3. **Finish L02** when no builder is on them: `unity/CLAUDE.md`, and the specs B09 and B10 (the rest is done).
@@ -110,6 +110,10 @@ now; releases only when asked). From 2026-11-16 and 17:
      from the horizon; for great storms, stronger wind (5.5 and up) or the 6 to 8 m seas (both cannot hold
      today; the builder kept the seas); the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on
      an exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
+   - Surf (B06): is surf a third the size on an island's sheltered side too small? Should the first trip be
+     able to go wrong on the reef by the dock (B54: the straight line crosses the breaking reef top; one run in
+     three the raft spun there)? Pictures: `docs/backlog/pictures/B06/`; the 3 m wave's face shows fine
+     vertical streaks.
    - A raft tied at the dock now meets a storm every half hour and tips 37 to 81 degrees (B52): should it ride
      storms out safely?
    - Is the gust's warning sign strong enough? The pictures in `docs/backlog/pictures/B39/` show the water
