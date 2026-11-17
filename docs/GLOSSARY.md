@@ -265,6 +265,12 @@ new idea.
   drifts over the map. The wind blows round it; lows bring fronts
   and rain, highs fair weather (D11).
 
+**Quiet start**
+: The first 40 minutes of a world's weather (`Pace.QuietStart`, B48): no
+  tower that lives then becomes a storm, so nothing storms over the home
+  waters while a new crew finds its feet. The start's own tower, 30 km off,
+  still storms as its sign.
+
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
 
@@ -321,6 +327,13 @@ new idea.
 **Store**
 : The village's stock of materials and goods. Villagers take from it and
   add to it.
+
+**Storm track**
+: The line a low and its storms follow along the steering way. Each time a
+  low is born again its track lies somewhere else across its slot of the
+  weather's grid (`Pace.TrackSpread`, B48), so every place lies under one now
+  and then: a storm overhead about every three days of game time (two to
+  four and a half, for seed 1).
 
 **Strain**
 : How hard a part is working: its load over what it can take. At 100% it

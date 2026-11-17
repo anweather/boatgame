@@ -52,8 +52,8 @@ and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
   the save, on the command line (`-day-minutes`, `-start-hour`, `-weather-pace`, `-weather-start`, `-storm-in`),
   or by the host on the debug panel (F2) in play; the host's is everyone's and a save keeps it. The waves keep the
   game clock's time at any weather pace. `node tools/weather.mjs` asks the weather ahead at a place;
-  `node tools/pace.mjs day|storm|save|net` checks it in play. Storms keep to lanes across the steering way: none
-  ever reaches the home waters for seed 1, so "a storm in 10 minutes" works only where storms pass (`lane`).
+  `node tools/pace.mjs day|storm|save|net` checks it in play. Storms kept to lanes across the steering way then (none
+  reached the home waters for seed 1) until B48.
 
 - **B39 the first landing:** the starting wind now holds until you have landed (the raft tied to a dock post, or
   one of the crew ashore on the home island or the dock). The first time the raft comes within 120 m of the dock
@@ -62,6 +62,13 @@ and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
   then the starting wind at half, and you row in. The raft starts with no spare spar; a new mast stands by the
   village dock's landward end. Shared, saved (save version 5), skipped by the skip points. `tools/landing.mjs`,
   `tools/net.mjs <folder> 120 local gust`.
+
+- **B48 storms reach the islands:** each time a weather slot's low is born again its track lies anywhere across
+  the slot, so every place lies under a storm now and then: for seed 1, 9 to 10 storms over the home waters in 30
+  days of game time (about one in three days), the first over the village at 2 d 4 h 50 min; none in the first 40
+  minutes of a world's weather (the quiet start). The numbers are `Pace.TrackSpread`, `StormShare`, `QuietStart`.
+  `node tools/weather.mjs storms` counts storms at places; `node tools/pace.mjs village` brings the village's
+  storms in play; "a storm in 10 minutes" now works at the village. F8 still forces its storm.
 
 Not done: B06 (surf as real waves)
 , B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B36.

@@ -96,9 +96,18 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   (Play mode, the whole game 4 times as fast: a day of 10 minutes and the weather at 2, the sun, the fires, the wind
   at the crossing), `storm [--weather-pace 2]` (the raft taken to `lane` and a storm asked for in 600 s: when it
   comes, and the wind and the waves round it), `save`, and `net <folder>` (two copies of the build, the host at a
-  day of 10 minutes and the weather at 2). **Storms keep to lanes:** the systems drift only along the steering way,
-  so a place across it never sees one; for seed 1 none reaches the village, the first crossing or the open-sea skip
-  point (2600, -2600) in 30 days of weather. `lane`, 32 km off the village across the steering way, has some.
+  day of 10 minutes and the weather at 2). **Storms reach every place (B48):** each time a slot's low is born again
+  (about every 2.5 hours) its track lies anywhere across its slot (`Pace.TrackSpread`, 0.5 of the 120 km slot), so
+  over days every place lies under storm tracks; three in four of a cold front's towers become storms
+  (`Pace.StormShare`); none that lives in the seed's weather's first 40 minutes does (`Pace.QuietStart`, the quiet
+  start; the start's own tower 30 km off still storms). For seed 1 in 30 days of game time: 9 storms over the
+  village, 10 over the wreck and the crossing, 7 to 14 elsewhere; the first over the village at 2 d 4 h 50 min,
+  over the wreck and the crossing at 23 h 50 min. `node ../tools/weather.mjs storms [places] [--days 30] [--list]`
+  counts them (the places by default the village, the wreck, the crossing and `across20`, `across40`, `across60`,
+  20 to 60 km across the steering way). `node ../tools/pace.mjs village` ties the raft at the dock and brings the
+  village's first storms in play by the weather's start, timing each sign against the forecast;
+  `node ../tools/pace.mjs net <folder> 120 --storm-in 60` has two players meet one (the report's `storm=` and
+  `stormnow=`).
 - **What a player found wrong:** in a build, F10 saves a picture of the view and a line of where
   it was and what was going on (`HelmHud.Note`, in `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes` on the PC, `~/Library/Application Support/DefaultCompany/Boat/notes` on the Mac:
   `notes.txt` and a png each). Read the lines first; open a picture only where a line doesn't say enough.

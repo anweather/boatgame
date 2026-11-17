@@ -598,3 +598,55 @@ entry is in `docs/backlog/README.md`.
 - For the user: is 120 m the right place; is 8 s enough warning (the band is faint at first); should lowering the
   sail save the mast; is a mast waiting at the village enough of a repair; should the gust throw an empty-handed
   player off the raft.
+
+## B48 Storms can reach the islands (2026-11-17, Done)
+- Did: each time a weather slot's low is born again (about every 2.5 hours) its track now lies anywhere across its
+  120 km slot, not within 12% of the middle (`Pace.TrackSpread` 0.5), so every place lies under storm tracks now
+  and then. Chosen over a sideways drift of the whole grid: one number, the grid's search unchanged (a low still
+  stands inside its own slot), and every place gets the same long-run share instead of a sweep that leaves it out
+  for days. Three in four cold-front towers become storms (`Pace.StormShare`, was three in five), and none that
+  lives in the seed's weather's first 40 minutes (`Pace.QuietStart`, the quiet start; the start's own low and
+  tower as they were). `tools/weather.mjs storms` counts storms at places; `tools/pace.mjs village` brings the
+  village's own storms in play; the two-player report carries `storm=` and `stormnow=`.
+- Proved:
+  - `node tools/weather.mjs storms --days 30` (30 days of game time, 86400 s each, seed 1, the default pace):
+    village 9 (first at 2 d 4 h 50 min), wreck 10 (23 h 50 min), crossing 10 (23 h 50 min), across20 14
+    (1 d 0 h 03 min), across40 7 (4 d 0 h 33 min), across60 8 (4 d 0 h 47 min); storms overhead 2 to 7.5 min.
+    Elsewhere: lane 9, (0, 0) 10, the storm skip point (2600, -2600) 13, four places 40 km off 7 to 12. None
+    in the first 40 minutes anywhere (the earliest 8 h 20 min). Test `WeatherTests.StormsReachTheHomeWatersButNotInTheQuietStart`.
+  - The village's storms in play (`tools/pace.mjs village`, the raft tied at the dock on 3 m of line, the
+    weather's start set so each comes 2400 s on, the whole game 4 times as fast): storm 1 (the first of a new
+    world): cirrus 35.2 min before, the high veil 30.4, the grey veil 25.6, a storm's towers within 30 km 23.6,
+    the wind past wind level 3 0.5 min before: in order, 35.2 min from the first sign. Storm 2: 35.0, 27.2,
+    21.3, 11.7, 0.9 min: in order. Storm 3: no veils; the towers 21.6 min before and the wind 1.1 min: only
+    two signs, 21.6 min from the first.
+  - The forecast: the three storms overhead in play 0.5, 0.4, 0.1 s after the forecast; `tools/weather.mjs
+    village --from <s> --weather-start <s>` said 2439.5, 5263.1, 8085.9 s; play 2439.9, 5263.6, 8086.0 s.
+  - Two players (`tools/pace.mjs net <folder> 150 --storm-in 60`): the storm up to 0.80 on both; 142 moments, at
+    most 0.0002 apart (the weather at the camera) and 0.0006 (each sky's own).
+  - The scripted run: the first-crossing line exactly as before (both runs); `repeat 2`: 16 of 16 lines the
+    same, hash 8161b95175f6 (was 7f3b0878a314); quick d0473b987e89 (was c0ac86484399). Lines 1, 10, 9 (tied
+    up) and 14 differ only in the slowest frame. In the weather's own wind: 2 the way made 106 to 101 m; 3 84
+    to 81 m (68 to 73 m the way meant); 4 122 m to 8 m, aground 0 to 35 s (the new wind holds it on the
+    shore); 5 108 to 106 m; 13 aground 20 to 46 s, rowed out 34.4 to 8.7 m; 11 aboard in 20 to 17 s; the forced
+    storm scenes (their heading from the weather's wind): 6 tipped 42 to 45 deg, 7 39 to 56 deg, 12 aboard in 7
+    to 8 s, 8 tipped 15 to 36 deg. Quick: 14 2.70 to 2.69 m/s, 2 114 to 104 m, 6 tipped 27 to 43 deg.
+  - Frame rate (`tools/bench.mjs`, 2560x1440): fair-sea 254.0 to 253.2 fps, storm-near 342.6 to 345.6,
+    village-night 328.1 to 330.3; all sixteen views within 2.3%.
+  - Always: lint no errors; EditMode tests all passed; node tests 31 pass; the build succeeded; `net.mjs 30`:
+    two players each, the rudder 35, the blade 35.0 on both.
+- Not proved: how a storm at the village looks and sounds (B07, B05). The first real storm at the dock: the
+  raft held on its line (bow at most 3.8 m from the post) but tipped to 45 deg, and the player, hands empty, was
+  thrown off about a minute before it, as the wind rose; the third storm (wind level 5.8, waves 7.6 m) rolled
+  the moored raft to 100 deg. Not tuned (the spec's "not in this task").
+- Found on the way:
+  - Storm 3 at the village came with no high or grey veil before it, only its towers: a cold-front storm can
+    reach a place whose warm front passed long before, or none did (inferred, not traced).
+  - Scripted scene 4 ("away from the village under sail") now spends 35 of its 60 s aground: the weather's wind
+    at that moment pins the raft to the shore. The scene's start is the weather's to choose; worth a look.
+  - The skip point F8 could be a real storm now: (2600, -2600) gets 13 in 30 days, and "storm in 10 minutes"
+    works anywhere. It stays forced: a real storm's wind reached wind level 4.3 to 5.8 at the village, not the forced 5.4
+    hurricane sea, and the scripted storm scenes rely on it.
+- For the user: is a storm about every three days of game time (about 90 of the 48-minute days) what you meant,
+  or one every two to four 48-minute days (some 30 times as often, which the tracks alone cannot give)? How long
+  should the quiet start be? Should a moored raft be rolled by a storm at the dock?

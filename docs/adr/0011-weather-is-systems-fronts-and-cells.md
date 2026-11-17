@@ -1,6 +1,6 @@
 # D11. Weather is systems, fronts and cells, and every cloud has its place (2026-11-14)
 
-**Status:** Accepted (step 2 built, step 1 partly; see "As built")
+**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; see "As built")
 
 - **Decision:** the weather is three things at three sizes, each a pure
   function of the seed and the shared clock (D2, D3), and each cloud type
@@ -109,6 +109,19 @@
     front's veil is overhead at the start a minute in, its rain at about 11
     minutes, its cold front at about 31, with a tower building in its warm
     sector 30 km east that storms from about 8 minutes.
+- **As built (B48, storms reach every place, 2026-11-17):** until now a low stood within 12% of its slot's
+  middle, so each place kept the same distance to the side of the lows' tracks for ever, and the home waters lay
+  between tracks: no storm over them in 30 days. Now, each time a slot's low is born again (about every 2.5
+  hours) its track lies anywhere across the slot (`Pace.TrackSpread`, 0.5 of the 120 km), along it as before.
+  This was chosen over a slow sideways drift of the whole grid because it needs one number, keeps the grid's
+  search as it was (a low still stands inside its own slot), and gives every place the same long-run share
+  instead of a sweep that would leave a place out for days at a time. Three in four of a cold front's towers now
+  become storms (`Pace.StormShare`, was three in five), and none that lives in the seed's weather's first 40
+  minutes does (`Pace.QuietStart`, the quiet start; the start's own low and its tower are as they were). For
+  seed 1 over 30 days of game time: 9 storms over the village, 10 over the wreck and the crossing's middle, and
+  7 to 14 at the ten other places measured, up to 60 km off; the first over the village at 2 d 4 h 50 min. Still a pure
+  function of the seed, the clock and the place; `tools/weather.mjs storms` counts them. The storm skip point
+  (F8) still forces its storm.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.
