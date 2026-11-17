@@ -73,7 +73,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B60 | Fog, as weather: banks round dawn and after rain, light winds only, how far you can see (numbers, in the core) | S | ready | builder | W01 |  | `docs/backlog/B60-fog.md` |
 | B66 | How fog looks: the sea closes in to a few dozen metres, lights glow, things loom | M | ready | builder (pc) | B60 |  | `docs/backlog/B66-how-fog-looks.md` |
 | B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (pc) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
-| B62 | Rays at sunrise and sunset: the clouds' shadows thrown across the air and onto the high cloud, as in the user's photograph | M | doing | builder (pc) |  |  | `docs/backlog/B62-rays-at-sunrise.md` |
+| B62 | Rays at sunrise and sunset: the clouds' shadows thrown across the air and onto the high cloud, as in the user's photograph | M | done | builder (pc) |  |  | `docs/backlog/B62-rays-at-sunrise.md` |
 | B61 | Land and sea breezes: near an island the wind blows off it at dawn and onto it in the afternoon, so a raft can sail out of the village at dawn | M | done | builder (mac) | B55 |  | `docs/backlog/B61-land-and-sea-breezes.md` |
 | B56 | No 0.6-second freeze when the storm skip point puts the raft in the storm (the scripted run's slowest frame in the storm with empty hands is 611 ms) | S | ready | builder (pc) |  |  | `docs/backlog/B56-no-freeze-at-the-storm.md` |
 | B05 | Sound: what is missing, and levels by number | M | done | builder (pc) |  | the user's ears: built and measured, nobody has listened (docs/backlog/pictures/B05/) | `docs/backlog/B05-sound.md` |
