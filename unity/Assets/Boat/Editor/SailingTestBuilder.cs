@@ -39,6 +39,7 @@ public static class SailingTestBuilder
         var skyMat = Mat("Sky", Shader.Find("Boat/Sky"), Color.white);
         var sky = new GameObject("Sky").AddComponent<Sky>();
         sky.material = skyMat;
+        sky.ambientCompute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SkyAmbient.compute");
         // Lightning and thunder from the storms (D11).
         sky.gameObject.AddComponent<Lightning>().boltShader = Shader.Find("Boat/Bolt");
         sky.sun = sun;

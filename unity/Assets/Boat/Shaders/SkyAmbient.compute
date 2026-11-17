@@ -1,0 +1,75 @@
+// The ambient light's nine numbers a colour (spherical harmonics, order 2), from the sky's reflection probe (Sky.cs): its cube projected on the graphics card, read back later.
+#pragma kernel Project
+
+TextureCube<float4> _Sky;
+SamplerState sampler_LinearClamp;
+RWStructuredBuffer<float4> _Harmonics;
+uint _Side;
+
+#define THREADS 256
+groupshared float3 partial[THREADS];
+
+void Basis(float3 d, out float b[9])
+{
+    b[0] = 0.282095;
+    b[1] = 0.488603 * d.y;
+    b[2] = 0.488603 * d.z;
+    b[3] = 0.488603 * d.x;
+    b[4] = 1.092548 * d.x * d.y;
+    b[5] = 1.092548 * d.y * d.z;
+    b[6] = 0.315392 * (3.0 * d.z * d.z - 1.0);
+    b[7] = 1.092548 * d.x * d.z;
+    b[8] = 0.546274 * (d.x * d.x - d.y * d.y);
+}
+
+float3 FaceDirection(uint face, float2 uv)
+{
+    if (face == 0) return float3(1.0, -uv.y, -uv.x);
+    if (face == 1) return float3(-1.0, -uv.y, uv.x);
+    if (face == 2) return float3(uv.x, 1.0, uv.y);
+    if (face == 3) return float3(uv.x, -1.0, -uv.y);
+    if (face == 4) return float3(uv.x, -uv.y, 1.0);
+    return float3(-uv.x, -uv.y, -1.0);
+}
+
+[numthreads(THREADS, 1, 1)]
+void Project(uint i : SV_GroupIndex)
+{
+    float3 sum[9];
+    for (int k = 0; k < 9; k++) sum[k] = 0.0;
+    float weight = 0.0;
+    uint perFace = _Side * _Side;
+    for (uint t = i; t < perFace * 6; t += THREADS)
+    {
+        uint face = t / perFace, at = t - face * perFace;
+        float2 uv = (float2(at % _Side, at / _Side) + 0.5) / _Side * 2.0 - 1.0;
+        float3 d = FaceDirection(face, uv);
+        float w = 1.0 / pow(dot(d, d), 1.5);
+        d = normalize(d);
+        float3 c = _Sky.SampleLevel(sampler_LinearClamp, d, 0).rgb * w;
+        float b[9];
+        Basis(d, b);
+        for (int j = 0; j < 9; j++) sum[j] += c * b[j];
+        weight += w;
+    }
+    for (int j = 0; j < 9; j++)
+    {
+        partial[i] = sum[j];
+        GroupMemoryBarrierWithGroupSync();
+        for (uint s = THREADS / 2; s > 0; s >>= 1)
+        {
+            if (i < s) partial[i] += partial[i + s];
+            GroupMemoryBarrierWithGroupSync();
+        }
+        if (i == 0) _Harmonics[j] = float4(partial[0], 0.0);
+        GroupMemoryBarrierWithGroupSync();
+    }
+    partial[i] = weight;
+    GroupMemoryBarrierWithGroupSync();
+    for (uint s = THREADS / 2; s > 0; s >>= 1)
+    {
+        if (i < s) partial[i] += partial[i + s];
+        GroupMemoryBarrierWithGroupSync();
+    }
+    if (i == 0) _Harmonics[9] = float4(partial[0], 0.0);
+}
