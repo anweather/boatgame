@@ -985,3 +985,54 @@ entry is in `docs/backlog/README.md`.
   - A bundle on a deck can be hidden behind a handle: a handle looked at more squarely than a bundle takes the hand.
   - The joiner's report lines in `net.mjs flax` had the raft 1333 m and 1968 m apart once each, at the jump (one machine had jumped before the other's report).
 - For the user: should a full raft refuse a thirteenth bundle, and should what you carry be lost when you wash up?
+
+## B06 Surf that is real waves (2026-11-17, Done)
+- Did: the breaking waves are now part of the sea's one function (D3), drawn and floated on alike. When an island is
+  built its grid also gets, on the worker thread (`ShoreField`), a wave's travel time from each point to the shore at
+  the shallow-water speed (used in place of the spec's distance over wavelength: it gives the right spacing as the
+  water shallows), the shallowest water on the way in from the open sea (reef gaps under 24 m count as closed), the
+  distance to the shore, and which way the shore lies (a second texture). `Surf` (C#, also in `SeaSampler`'s Burst
+  job) and the same functions in `SeaWaves.hlsl` make the rollers on the shared clock: two trains at the two
+  periods of a fixed ladder nearest the sea's mean period, blended (no phase jumps); growing 1.3 times to the break
+  at 1.69 times the sea's height deep, then running in at 0.65 of what the depth holds, and a wash up the sand;
+  the open sea's own waves a fifth as high in the surf; the broken water carries things shoreward (at most 0.3 of
+  the shallow-water speed). Two additions beyond the spec, both to keep the raft able to leave the beach: the
+  surf on a shore facing away from the waves is smaller (a third at the least, `Surf.Lee`), and a broken wave runs
+  in at 0.65 of the depth's most with a gentler front. `tools/surf.mjs` (the check, and `shots <folder>` for
+  `tools/surf-views.txt`).
+- Proved:
+  - Drawn against floated-on (`node tools/surf.mjs`; the graphics card's surface through `Editor/SurfCheck.compute`
+    against `Sea.Sample`, twenty places in the starting island's surf, wind onshore): 1.00 m sea, 0.3 cm as a rule,
+    1.0 cm at worst; 2.92 m sea, 0.1 cm, 0.2 cm. Agree to 5 cm.
+  - Pictures: `docs/backlog/pictures/B06/` (beach, low along the shore, from above, at 1 m and 3 m; the home reef
+    from the lagoon and from outside; the steep islet at 1 m and 3 m). Lines of waves along the shore in each; the
+    islet's are a narrow band at the rock's foot (its bed drops to 4 m within 8 m, so one crest at a time). How far
+    out off the raft's beach (`surf.mjs`): break 6 m out at 1 m, 18 m at 3 m (3 times); standing up 13 m and 21 m.
+  - `tools/film.mjs` over the starting island's beach (1 m sea, onshore), 10 s: 0 flickers, the mesh stepped 0 times.
+  - Line 2 (the raft away from the wreck island): whole run 102 m the way meant (tip 96); quick run 104 m (tip
+    105). Quick runs from 600 and 1200: 127 and 133 m.
+  - Two copies (`net.mjs 30`, the standard test, not held in the surf: the raft starts in the sheltered lagoon):
+    raft at most 0.30 m apart, height over its own water at most 0.11 m apart; plus the sampling check above. Both
+    machines build the same fields from the seed and read one clock.
+  - Frame rate (median of three, 2560x1440; tip measured this session): island-ashore 339.5 (tip 348.5, -2.6%),
+    island 318.1 (333.3, -4.6%), fair-sea 316.6 (327.2, -3.2%), the-storm 483.7 (494.4, -2.2%). Within 5%.
+  - Scripted run, line by line against the tip (f2868a61e2bc -> 7bd7dd1c81ad; quick 35149458ec75 -> e0fd36681f99,
+    the same twice): the first crossing 6:10 (6:14); line 2 above; by oar 80 m (73); the new mast aground 12 s (6),
+    tipped 10 (8); tied at the dock tipped 21 (17); the overboard and storm stretches shift by chance (storm
+    scenes chaotic); washed up as before. The quick run's own first crossing is 7:09 (6:09): the raft broached on
+    the home reef's breakers 35 m from the dock and rowed a 60 s circle back (traced); from 600 and 1200 it is
+    6:14 and 6:11 with 62 to 65 s rowing in.
+  - Always: lint no errors; EditMode tests all passed (also after the Mac's flax came in); node tests 33 pass; the
+    build starts, two players, the rudder 35 on both.
+- Not proved: how it looks to a person (the pictures; the face of a 3 m wave shows fine vertical streaks, and the
+  white is a first pass). Two machines with the raft held in the surf (no flag for it; the standard test and the
+  sampling check instead). The drawn waves past ~70 m fade with the mesh (the white stays).
+- Found on the way:
+  - The first trip now crosses the home reef where its waves break, 25 to 35 m off the dock; a raft can broach there
+    (the quick run's one start did). The route goes over the reef top, not the gap.
+  - The lagoon's open-sea waves are as high as outside: the shelter behind a reef now holds the surf down but not
+    the open sea's own waves (the dock's raft rocks as before).
+  - Sea.Sample now runs `SeaSampler.Point` on the main thread (NativeArrays, not Burst): fine for the few calls it
+    gets, slower than before per call.
+- For the user: are the waves on the sheltered side of an island too small (a third of the windward side's)? Is a
+  raft broaching on the reef by the dock on the first trip a danger you want there?
