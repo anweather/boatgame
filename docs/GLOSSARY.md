@@ -70,6 +70,12 @@ and the sailing word follows once in brackets.
 : The birds of one kind that spend the night on one island. They leave after
   dawn, fish by day and are home by dusk (D14).
 
+**Core** (the .NET build)
+: The game's code that needs no engine (the weather, the storms, the sea's
+  waves, the pace, the islands' plan), built and tested with .NET alone from
+  the same files in `core/` (T08), so a machine with no Unity can work on it.
+  The open Editor still checks it before a merge.
+
 **Crew** and **jobs**
 : The players on one boat. Each one's job is what their hands are holding:
   steering, bailing, watching, reefing the sail, patching, checking the

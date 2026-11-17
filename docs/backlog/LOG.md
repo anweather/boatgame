@@ -1477,3 +1477,46 @@ entry is in `docs/backlog/README.md`.
   beach and the storm like a storm, and is anything far too loud or missing? The weather ducks 12 dB while a crew mate
   within 8 m speaks (more than "a little": it takes that much over a storm for a voice at -18 dB): right, or should
   voices simply be louder? Under water the world is only about 3 dB quieter, and dulled: should it go quieter still?
+## T08 The weather and the sea's numbers run without Unity (2026-11-17, Done)
+- Did: `core/` is a .NET 8 solution (`dotnet test core`) that builds `SeaWaves`, `WeatherCells`, `Storms`,
+  `WeatherAhead`, `PaceSettings`, `IslandPlan`, `SkyFigures`, `SurfPeriods` and `Editor/WeatherTables` where they
+  are in `unity/Assets/`, with `core/UnityMath/` (Unity's own `Mathf`, `Vector2`, `Vector3` formulas) in place of
+  the engine. What reached into the engine went into its own file of the same class, behaviour unchanged:
+  `SkyFigures.cs` (the map's size, the sky's defaults, `SunDirection`, `FeltStrength`, `StormWind`), `PaceSettings.cs`
+  (the struct and the pace now; `Pace.cs` keeps the file, the command line and changes in play),
+  `SeaWavesForJobs.cs` (`SurfNow`, `Pack`), `WeatherAheadInPlay.cs` (`StormIn`), `SurfPeriods.cs`. The tables of
+  `tools/weather.mjs` moved into `WeatherTables` (one `Answer` for the Editor and the .NET build; `tools/weather.cs`
+  is now `WeatherTables.AtTheStart`); `--core` prints them from .NET, `--both` asks both and diffs, `waves` samples
+  the sea, `kept` writes the Editor's answers for `dotnet test`. The core runs the Editor's `StormTests`,
+  `WeatherTests` and `IslandTests` (linked), 5 maths tests and 14 kept answers: 44 tests, 42 s. Lint now covers `core/`.
+- Proved:
+  - `dotnet test core` on the Mac: 44 passed. Changing one number in the kept answers fails it.
+  - The tool's refactor: the Editor's own output before and after is identical for `storms` (60 h, six places),
+    `storms seas seasout village --waves`, `home`, `crossing --reach 3.9 --storm-in 600`, `storms village 12km@120
+    --days 30 --list --waves --storm-dial 0.8` and `weather.cs` (but the bake's wall time).
+  - Editor against .NET (`--both`, logs in `/Users/anweather/boatgame-logs/T08/both/`): `storms` over 60 h at the
+    six B50 places (119 at each across, 0 in the home waters), `home`, the stormy seas (165 storms at `seas`, the
+    highest sea 7.91 m), the forecast with `--reach` and `--storm-in`, the `--list` table and `tools/weather.cs`'s
+    table (95 lines): identical, number for number. The storms table takes 4 s in .NET, 63 s in the Editor.
+  - `SeaWaves` at 100 places and times (the sea's memory of the wind there, `Advance`, `Sample`, `Displacement`):
+    the same waves drawn and floated on in every sample, the places and times to the bit; not bit-identical: the
+    significant height at most 5.1e-6 m apart, the height at a point 4.6 mm, the water's velocity 1.7 cm/s, the
+    lift 3.5 mm. Why: the Editor's Mono keeps a sum of floats at double precision within an expression (in the
+    Editor `x + 1 - x` with x = 16777216f gives 1; .NET gives 0, IEEE single), while `Math.Sin` and `Math.Pow` agree
+    to the bit. The kept test allows 1 cm and 3 cm/s for the sea; every printed table is identical.
+  - The same game: the quick and full scripted runs on this Mac against the tip's runs made on the same build at
+    the start: hashes d47f34f0d0b5 and d5d8af8b654b both unchanged; the build succeeded; `net.mjs 30`: two players
+    each side, the rudder 35 degrees, the raft at most 0.24 m apart (0.25 before). Lint no errors; the Editor's
+    tests all passed (15 classes); `node --test "tools/**/*.test.mjs"` 44 passed (9 new).
+  - After rebasing onto the PC's sound (B05) and second-Editor (T07) work: the Editor's tests all passed (16
+    classes), lint no errors, the tool tests 54 passed, `dotnet test core` 44 passed; the quick scripted run on the
+    combined code 3b4139882c60, the same as the tip alone on the same Mac (the kept quick file is the combined run's;
+    the full kept file is from before the rebase).
+- Not proved: `dotnet test core` on the PC and on Linux (no Docker daemon running on this Mac, no Linux at hand).
+  `tools/sea.cs` and `tools/float.cs` are not reproduced: both need Play mode and the `Sea` component (the sea as
+  it is in play, the shader's mesh), so they stay Editor checks; `weather.mjs waves` is the sea's function out of
+  play instead.
+- Found on the way: the built game may differ from the Editor in the same last bits (a Mono or IL2CPP player's
+  float precision); nothing here depends on it, but lockstep numbers between a build and the Editor would.
+  The kept tour files' hashes (`tour.mac.txt` 4aa2048ee8d8) were from an older tip; this tip's run is d5d8af8b654b.
+- For the user: none.

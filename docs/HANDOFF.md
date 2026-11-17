@@ -47,6 +47,10 @@ Since the last handoff:
 - **Storms can reach the islands** (B48), but far too rarely: see B50.
 - **Each machine its own expected numbers for the scripted run** (T03): `tools/tour.txt` and
   `tools/tour-quick.txt` are the PC's, `tools/tour.mac.txt` and `tools/tour-quick.mac.txt` the Mac's.
+- **The weather and the sea's numbers without Unity** (T08): `dotnet test core` builds the weather, the storms,
+  the sea's waves, the pace and the islands' plan from their own files with .NET alone and checks them against
+  the Editor's kept answers; `node tools/weather.mjs <table> --core` (or `--both`) prints the tables from it.
+  The Editor still checks a change before a merge (`docs/backlog/README.md`, "Without Unity").
 - **Days of 20 minutes and a storm about every day and a half** (B50 a): storms are their own layer (`Storms`),
   one over each place every 1.5 days of the pace with its signs in order 6.7 minutes ahead; four settings beside
   the pace's. Each storm has a size (B50 b): most light, about one in six great, with a dial. The stormy seas

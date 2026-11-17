@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Boat.World</AssemblyName>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SeaWaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/Storms.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/WeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/PaceSettings.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/IslandPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SkyFigures.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SurfPeriods.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

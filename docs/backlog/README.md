@@ -80,6 +80,25 @@ builds it (none: either).
   mode or mid-import: wait for `unity status` to say ready, and rebuild
   the scene after if the scene file changed.
 
+## Without Unity (T08)
+
+The weather, the storms, the sea's waves, the pace and the islands' plan
+build and test with .NET alone (`core/`, the glossary's **core**): a
+machine with .NET 8 or later and git but no Unity can work on them.
+
+- `dotnet test core` builds the game's own files from `unity/Assets/`
+  (linked, not copied) with stand-ins for Unity's maths (`core/UnityMath/`),
+  and runs the Editor's pure tests (storms, weather, islands) and checks the
+  Editor's own answers (`core/Tests/editor-numbers.txt`).
+- `node tools/weather.mjs ... --core` prints the weather's tables (`storms`,
+  `home`, `waves`, `script`, the weather ahead) from the .NET build.
+- **It is still checked in the Editor before a merge.** A change to that
+  code is compiled and tested in the Editor and, if it changes the numbers,
+  the kept answers are written again from the Editor (`node
+  tools/weather.mjs kept`) and committed; `weather.mjs ... --both` says
+  where the two differ. Anything that needs the engine (the sea as it is in
+  play, the hulls, the sky's look, the scripted run) needs a Unity machine.
+
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is

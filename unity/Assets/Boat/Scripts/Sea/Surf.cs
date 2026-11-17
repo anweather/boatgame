@@ -45,9 +45,9 @@ public struct SurfSea
     public bool on;
 }
 
-public static class Surf
+public static partial class Surf
 {
-    public const float Gravity = 9.81f, BreakRatio = 1.3f, BreakDepthPerHeight = 1.69f, HighestSea = 4f, FirstPeriod = 2.5f, PeriodRatio = 1.25f;
+    public const float Gravity = 9.81f, BreakRatio = 1.3f, BreakDepthPerHeight = 1.69f, HighestSea = 4f;
     public const float LeeShare = 0.35f, CalmInSurf = 0.8f, BoreShare = 0.65f, RunUpPerHeight = 0.4f, HighestRunUp = 1.2f;
     public static readonly float4 Open = new float4(-100f, 1000f, 100f, 1000f);
 

@@ -10,7 +10,8 @@ error, failing the run, where it is new or changed: in the working copy since th
 branch left origin/u1-sailing-test), or with --staged in what is about to be committed (since HEAD).
   --warnings   list every warning, not only how many each file has
 Rules:
-  comment      no comments in C# or shader code, but for one at the top of the file, above its first type
+  comment      no comments in C# or shader code (the game's, unity/Assets/Boat, and the .NET build's, core/), but for
+               one at the top of the file, above its first type
   clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now
                or a Stopwatch in game code, but in the places listed as the clock's exceptions (clockFree)`;
 
@@ -21,7 +22,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const staged = args.includes('--staged');
 const everyWarning = args.includes('--warnings');
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
-const isCode = (path) => kinds.some((k) => path.endsWith(k)) && path.startsWith('unity/Assets/Boat/');
+const isCode = (path) => kinds.some((k) => path.endsWith(k)) && (path.startsWith('unity/Assets/Boat/') || path.startsWith('core/'));
 const scripts = 'unity/Assets/Boat/Scripts/';
 const clockFree = [
   { path: 'unity/Assets/Boat/Editor/', why: "the Editor's own code: the builders and the tests" },

@@ -8,7 +8,7 @@ using UnityEngine;
 // where it passes each wind level, each storm overhead (storm over 0.5) arriving and leaving, the sun setting and
 // rising, night and the village's fires; and the moment of the next storm, so a world can begin a set time before
 // it (StormIn, through the weather's start). Pure arithmetic from the seed and the settings (D2): tools/weather.mjs.
-public static class WeatherAhead
+public static partial class WeatherAhead
 {
     public struct Moment
     {
@@ -184,25 +184,6 @@ public static class WeatherAhead
             if (towers >= TowersAt) { if (!t) signs.towers = at; t = true; } else { t = false; signs.towers = double.NaN; }
         }
         return signs;
-    }
-
-    public static bool StormIn(int seed, Vector2 place, float seconds)
-    {
-        double world = GameClock.World;
-        var pace = Pace.Settings;
-        double onset = NextStorm(seed, place, world, seconds, pace);
-        if (double.IsNaN(onset))
-        {
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "PACE no storm over ({0:0}, {1:0}) in the next 48 hours of the weather: the weather's start stays", place.x, place.y));
-            return false;
-        }
-        var next = pace;
-        next.weatherStart = pace.Weather(onset) - (world + seconds) * pace.weatherPace;
-        Pace.Use(next);
-        Debug.Log(string.Format(CultureInfo.InvariantCulture,
-            "PACE a storm over ({0:0}, {1:0}) in {2:0} s: at {3:0.0} s of the world's clock (now {4:0.0}), {5:0.0} s into the seed's weather; the weather's start {6:0.0} s",
-            place.x, place.y, seconds, world + seconds, world, pace.Weather(onset), Pace.Settings.weatherStart));
-        return true;
     }
 
     public static double FirstReaches(int seed, Vector2 place, double fromWorld, float strength, PaceSettings pace, double lookSeconds, double step = 5.0)

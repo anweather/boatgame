@@ -17,7 +17,7 @@ using UnityEngine;
 // the view (Advance), so the phase keeps its precision far from the world's middle.
 //
 // Nothing here is random (D2): ways, lengths and phase offsets come from a hash of the seed.
-public sealed class SeaWaves
+public sealed partial class SeaWaves
 {
     /// <summary>The bank: wavelength bands (each 1.55 times the last, from 1.6 m to about 300 m, a
     /// hurricane's waves) by ways round the compass.</summary>
@@ -268,23 +268,6 @@ public sealed class SeaWaves
     }
 
     public float MeanPeriod => meanPeriod;
-
-    public SurfSea SurfNow(float level) => new SurfSea
-    {
-        hs = significant, level = level, periodA = surfPeriodA, periodB = surfPeriodB, blend = surfBlend,
-        phaseA = (float)surfPhaseA, phaseB = (float)surfPhaseB, on = drawn > 0, toward = new Unity.Mathematics.float2(meanToward.x, meanToward.y),
-    };
-
-    /// <summary>The waves boats float on, as numbers for a job (SeaSampler): (dir.x, dir.z, k, height) and (q, phase, omega, 0).</summary>
-    public void Pack(Unity.Collections.NativeArray<Unity.Mathematics.float4> a, Unity.Collections.NativeArray<Unity.Mathematics.float4> b)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            ref var w = ref waves[i];
-            a[i] = new Unity.Mathematics.float4(w.dir.x, w.dir.y, w.k, floatA[i]);
-            b[i] = new Unity.Mathematics.float4(w.q, phase[i], w.omega, 0f);
-        }
-    }
 
     /// <summary>Where the sea moves a point resting at x0 (measured from the origin), as an offset from it (x, height, z).</summary>
     public Vector3 Displacement(Vector2 x0)

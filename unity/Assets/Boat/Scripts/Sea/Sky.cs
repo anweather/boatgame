@@ -7,7 +7,7 @@ using UnityEngine;
 // sky. Where the player is, the weather sets the wind and the sea (driveSea), the light and the haze: sail
 // into a storm and you're in a gale. A reflection probe that sees only the sky puts the clouds in the water.
 [ExecuteAlways]
-public class Sky : MonoBehaviour
+public partial class Sky : MonoBehaviour
 {
     /// <summary>The sky in the scene, if there is one.</summary>
     public static Sky Instance { get; private set; }
@@ -15,9 +15,9 @@ public class Sky : MonoBehaviour
     public Material material;
     public ComputeShader ambientCompute;
     public Light sun;
-    public int seed = 1;
+    public int seed = DefaultSeed;
     [Tooltip("The cloud layer: the bases, and the tallest tower's top (m).")]
-    public float cloudBase = 1500f, cloudTop = 11000f;
+    public float cloudBase = DefaultCloudBase, cloudTop = DefaultCloudTop;
     [Tooltip("The weather where the player is sets the sea's wind (in half steps of strength). Off when the test's wind keys or a probe set it by hand.")]
     public bool driveSea = true;
     [Tooltip("How far the clouds drift for each m/s of wind at the sea (they're higher, where it blows harder).")]
@@ -58,7 +58,7 @@ public class Sky : MonoBehaviour
     [Tooltip("The time of day (hours, 0-24): where the sun is. The test's 9 and 0 keys move it for now; the shared clock will later.")]
     public float hour = 15.5f;
     [Tooltip("How far north of the equator (degrees): the sun's path across the sky.")]
-    public float latitude = 15f;
+    public float latitude = DefaultLatitude;
     [Tooltip("How bright the sky is beside the sun's own light (the air's radiance is for sunlight of 1).")]
     public float exposure = 14f;
 
@@ -148,8 +148,6 @@ public class Sky : MonoBehaviour
         return moonlit ? MoonDirection : sunDir;
     }
 
-    /// <summary>The weather map: x0, z0 of its corner and its size (m). It repeats beyond that.</summary>
-    public const float MapSize = 120000f;
     const int MapTexels = 512;
 
     static Texture3D shape, detail;
@@ -394,14 +392,6 @@ public class Sky : MonoBehaviour
         }
     }
 
-    /// <summary>The way to the sun at an hour, at a latitude (on an equinox: the sun rises due east at 6
-    /// and sets due west at 18). World x is east, z north.</summary>
-    public static Vector3 SunDirection(float hour, float latitude)
-    {
-        float h = (hour - 12f) * 15f * Mathf.Deg2Rad, phi = latitude * Mathf.Deg2Rad;
-        return new Vector3(-Mathf.Sin(h), Mathf.Cos(phi) * Mathf.Cos(h), -Mathf.Sin(phi) * Mathf.Cos(h)).normalized;
-    }
-
     // The air's light, marched on the CPU now and then: the horizon all round (the haze and the fog), the
     // sky's light on the tops of clouds, and on their bases the sky's light dimmed and the sea's glow.
     void Air(Vector3 dir, Vector4 sunLight)
@@ -562,22 +552,6 @@ public class Sky : MonoBehaviour
         w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
         return w;
-    }
-
-    public static float FeltStrength(Vector2 wind, WeatherCells.Local h)
-    {
-        float own = WeatherCells.Strength(wind.magnitude);
-        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, StormWind(h.size)), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f, SeaWeather.MaxStrength);
-    }
-
-    static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.35f };
-
-    public static float StormWind(float size)
-    {
-        size = Mathf.Clamp01(size);
-        for (int i = 1; i < StormSizes.Length; i++)
-            if (size <= StormSizes[i]) return Mathf.Lerp(StormWinds[i - 1], StormWinds[i], (size - StormSizes[i - 1]) / (StormSizes[i] - StormSizes[i - 1]));
-        return StormWinds[StormWinds.Length - 1];
     }
 
     SeaWeather Past(double time)

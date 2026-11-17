@@ -1,0 +1,350 @@
+using System.Globalization;
+using System.Text;
+using UnityEngine;
+
+// The weather's tables for tools/weather.mjs (B43, B50, B55, T08): the weather ahead at a place, the storms counted at a place over days, the home waters, and the sea's heights at places and times, and tools/weather.cs's weather at the start, as lines for the tool to print. Pure arithmetic from the seed and the pace, the same code in the open Editor and in the .NET build (core/), so the two give the same numbers.
+public static class WeatherTables
+{
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    public static string Answer(string[] words, int seed, PaceSettings pace, string said, float latitude, float cloudBase, float cloudTop, float shift, double now, Vector2? here)
+    {
+        pace = Flagged(pace, string.Join(" ", words), ref said);
+        double Flag(string name, double otherwise)
+        {
+            int i = System.Array.IndexOf(words, name);
+            return i >= 0 && i + 1 < words.Length ? double.Parse(words[i + 1], NumberStyles.Float, Inv) : otherwise;
+        }
+        string At(int i) => i < words.Length ? words[i] : throw new System.ArgumentException("too few words for " + words[0]);
+        Vector2 Where(string name) => name == "here" ? here ?? throw new System.ArgumentException("here is the camera: only the Editor in Play mode knows it") : Place(seed, pace, name);
+        switch (words.Length > 0 ? words[0] : "")
+        {
+            case "ahead":
+                return Ahead(seed, Where(At(1)), Flag("--from", now), double.Parse(At(2), Inv), pace, said, shift, latitude, Flag("--reach", double.NaN), Flag("--storm-in", double.NaN));
+            case "count":
+                return Count(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", At(4) == "1", pace, said, latitude);
+            case "home":
+                return Home(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), double.Parse(At(3), Inv), At(4) == "1", pace, said, latitude, cloudBase, cloudTop);
+            case "waves":
+                return Waves(seed, pace, int.Parse(At(1), Inv));
+            case "script":
+                return AtTheStart();
+        }
+        throw new System.ArgumentException("no table called " + (words.Length > 0 ? words[0] : "(none)"));
+    }
+
+    public static Vector2 Place(int seed, PaceSettings pace, string name)
+    {
+        var home = IslandPlan.Home(seed);
+        var steering = WeatherCells.Steering(seed);
+        var across = new Vector2(steering.y, -steering.x);
+        switch (name)
+        {
+            case "crossing": return 0.5f * (IslandPlan.Wreck(seed).dockFrom + home.DockHead);
+            case "village": return home.DockHead;
+            case "wreck": return IslandPlan.Wreck(seed).dockFrom;
+            case "lane": return home.DockHead - across * 32000f;
+            case "across20": return home.DockHead + across * 20000f;
+            case "across40": return home.DockHead + across * 40000f;
+            case "across60": return home.DockHead + across * 60000f;
+            case "seas": return Storms.SeasMiddle(seed, pace);
+            case "seasout": return Storms.SeasMiddle(seed, pace) + (Storms.SeasMiddle(seed, pace) - home.centre).normalized * (Storms.SeasRadius(pace) + 10000f);
+        }
+        var km = System.Text.RegularExpressions.Regex.Match(name, @"^([\d.]+)km@(-?[\d.]+)$");
+        if (km.Success)
+        {
+            double a = double.Parse(km.Groups[2].Value, Inv) * System.Math.PI / 180.0, d = double.Parse(km.Groups[1].Value, Inv) * 1000.0;
+            return home.centre + new Vector2(Tenth(System.Math.Sin(a) * d), Tenth(System.Math.Cos(a) * d));
+        }
+        var xz = System.Text.RegularExpressions.Regex.Match(name, @"^(-?[\d.]+),(-?[\d.]+)$");
+        if (xz.Success) return new Vector2(float.Parse(xz.Groups[1].Value, Inv), float.Parse(xz.Groups[2].Value, Inv));
+        throw new System.ArgumentException("no place called " + name);
+    }
+
+    static string Bits(float v) => System.BitConverter.SingleToInt32Bits(v).ToString("x8", Inv);
+
+    static float Tenth(double v) => float.Parse(v.ToString("0.0", Inv), Inv);
+
+    public static PaceSettings Flagged(PaceSettings pace, string flags, ref string said)
+    {
+        var given = new System.Collections.Generic.Dictionary<string, double>();
+        var words = flags.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i + 1 < words.Length; i++)
+            if (words[i].StartsWith("--") && double.TryParse(words[i + 1], NumberStyles.Float, Inv, out double v)) given[words[i]] = v;
+        bool Has(string name, out double v) => given.TryGetValue(name, out v);
+        bool changed = false;
+        if (Has("--great-share", out double x)) { pace.greatShare = (float)x; changed = true; }
+        if (Has("--storm-dial", out x)) { pace.stormDial = (float)x; changed = true; }
+        if (changed) said += ", changed by the flags";
+        changed = false;
+        if (Has("--seas-km", out x)) { pace.seasKm = (float)x; changed = true; }
+        if (Has("--seas-wide-km", out x)) { pace.seasWideKm = (float)x; changed = true; }
+        if (Has("--seas-share", out x)) { pace.seasShare = (float)x; changed = true; }
+        if (Has("--seas-great", out x)) { pace.seasGreat = (float)x; changed = true; }
+        if (changed) said += ", changed by the flags";
+        changed = false;
+        if (Has("--home-km", out x)) { pace.homeKm = (float)x; changed = true; }
+        if (Has("--home-fade-km", out x)) { pace.homeFadeKm = (float)x; changed = true; }
+        if (Has("--home-share", out x)) { pace.homeShare = (float)x; changed = true; }
+        if (changed) said += ", changed by the flags";
+        changed = false;
+        if (Has("--storm-days", out x)) { pace.stormDays = (float)x; changed = true; }
+        if (Has("--storm-minutes", out x)) { pace.stormMinutes = (float)x; changed = true; }
+        if (Has("--sign-minutes", out x)) { pace.signMinutes = (float)x; changed = true; }
+        if (Has("--quiet-days", out x)) { pace.quietDays = (float)x; changed = true; }
+        if (changed) said += ", changed by the flags";
+        changed = false;
+        if (Has("--day-minutes", out x)) { pace.dayMinutes = (float)x; changed = true; }
+        if (Has("--start-hour", out x)) { pace.startHour = (float)x; changed = true; }
+        if (Has("--weather-pace", out x)) { pace.weatherPace = (float)x; changed = true; }
+        if (Has("--weather-start", out x)) { pace.weatherStart = x; changed = true; }
+        if (changed) said += ", changed by the flags";
+        return pace.Fit();
+    }
+
+    public static string Ahead(int seed, Vector2 place, double from, double hours, PaceSettings pace, string said, float shift, float latitude, double reach, double stormIn)
+    {
+        var r = new StringBuilder();
+        r.Append("(" + said + ")\n");
+        r.Append(WeatherAhead.Ahead(seed, place, from, hours, pace, shift, latitude));
+        if (!double.IsNaN(reach))
+        {
+            double at = WeatherAhead.FirstReaches(seed, place, from, (float)reach, pace, 48 * 3600.0, 1.0);
+            r.Append(double.IsNaN(at) ? "The wind does not reach wind level " + reach.ToString("0.0#", Inv) + " in 48 hours\n"
+                : string.Format(Inv, "The wind first reaches wind level {0:0.0#} at {1:0.0} s of the world's clock ({2:0.0} s after {3:0}), {4:0.0} s into the seed's weather\n", reach, at, at - from, from, pace.Weather(at)));
+        }
+        if (!double.IsNaN(stormIn))
+        {
+            double onset = WeatherAhead.NextStorm(seed, place, from, (float)stormIn, pace);
+            r.Append(double.IsNaN(onset) ? "No storm comes overhead here in the next 48 hours of the weather\n"
+                : string.Format(Inv, "The next storm here with {0:0} s calm before it: {1:0.0} s into the seed's weather; to have it {0:0} s after {2:0}, the weather's start is {3:0.0} s\n",
+                    stormIn, pace.Weather(onset), from, pace.Weather(onset) - (from + stormIn) * pace.weatherPace));
+        }
+        return r.ToString();
+    }
+
+    public static string Count(int seed, string name, Vector2 place, double from, double days, bool list, bool waves, PaceSettings pace, string said, float latitude)
+    {
+        double span = days * pace.DaySeconds;
+        var storms = WeatherAhead.Storms(seed, place, from, span, pace);
+        var r = new StringBuilder();
+        r.Append(string.Format(Inv, "{0}|{1:0}|{2:0}|{3}|{4}|{5:0.0}|", name, place.x, place.y, storms.Count, said + "; " + pace, span / 3600.0));
+        double overheadAll = 0.0;
+        foreach (var st in storms) overheadAll += (double.IsNaN(st.leaves) ? from + span : st.leaves) - st.arrives;
+        double first = storms.Count > 0 ? storms[0].arrives - from : double.NaN, least = double.PositiveInfinity, most = 0.0, longest = 0.0, shortest = double.PositiveInfinity, leastLead = double.PositiveInfinity;
+        int night = 0, bare = 0, outOfOrder = 0, great = 0, light = 0;
+        double lastGreat = double.NaN, greatLeast = double.PositiveInfinity, greatMost = 0.0;
+        float seaMost = 0f, seaLight = 0f, seaMiddling = 0f, seaGreat = 0f;
+        var each = new StringBuilder();
+        for (int i = 0; i < storms.Count; i++)
+        {
+            var st = storms[i];
+            if (i > 0)
+            {
+                double gap = st.arrives - storms[i - 1].arrives;
+                least = System.Math.Min(least, gap);
+                most = System.Math.Max(most, gap);
+            }
+            double over = double.IsNaN(st.leaves) ? double.NaN : st.leaves - st.arrives;
+            if (!double.IsNaN(over))
+            {
+                longest = System.Math.Max(longest, over);
+                shortest = System.Math.Min(shortest, over);
+            }
+            double middle = double.IsNaN(st.leaves) ? st.arrives : 0.5 * (st.arrives + st.leaves);
+            float hour = pace.HourAt(middle, 0f);
+            bool dark = Sky.SunDirection(hour, latitude).y < 0f;
+            if (dark) night++;
+            var signs = WeatherAhead.SignsBefore(seed, place, st.arrives, pace);
+            if (signs.Bare) bare++;
+            if (!signs.InOrder) outOfOrder++;
+            double lead = st.arrives - signs.First;
+            if (!double.IsNaN(lead)) leastLead = System.Math.Min(leastLead, lead);
+            string kind = Storms.Kind(st.size);
+            if (kind == "light") light++;
+            if (kind == "great")
+            {
+                great++;
+                if (!double.IsNaN(lastGreat))
+                {
+                    greatLeast = System.Math.Min(greatLeast, st.arrives - lastGreat);
+                    greatMost = System.Math.Max(greatMost, st.arrives - lastGreat);
+                }
+                lastGreat = st.arrives;
+            }
+            float sea = waves ? WeatherAhead.HighestSea(seed, place, st, pace) : float.NaN;
+            if (!float.IsNaN(sea))
+            {
+                seaMost = System.Math.Max(seaMost, sea);
+                if (kind == "light") seaLight = System.Math.Max(seaLight, sea);
+                else if (kind == "great") seaGreat = System.Math.Max(seaGreat, sea);
+                else seaMiddling = System.Math.Max(seaMiddling, sea);
+            }
+            if (list)
+                each.Append(string.Format(Inv, "{0:0.0} {1:0.0} {2:0.00} {3:0.00} {4} {5:0.0} {6:0.0} {7:0.0} {8:0.0} {9:0.00} {10:0.00};", st.arrives, over, st.most, hour, dark ? 1 : 0,
+                    st.arrives - signs.cirrus, st.arrives - signs.high, st.arrives - signs.mid, st.arrives - signs.towers, st.size, sea));
+        }
+        r.Append(string.Format(Inv, "{0:0.0}|{1:0}|{2:0}|{3:0}|{4:0}|{5}|{6}|{7}|{8:0}|{9}|{10}|{11:0}|{12:0}|{13:0.00}|{14:0.00}|{15:0.00}|{16:0.00}|{17:0.000}|",
+            first, least, most, shortest, longest, night, bare, outOfOrder, leastLead, light, great, greatLeast, greatMost, seaMost, seaLight, seaMiddling, seaGreat, overheadAll / span));
+        r.Append(each);
+        return r.ToString();
+    }
+
+    public static string Home(int seed, string name, Vector2 place, double from, double days, double step, bool sea, PaceSettings pace, string said, float latitude, float cloudBase, float cloudTop)
+    {
+        const float earth = 6371000f, eye = 3f, range = 60000f;
+        double span = days * pace.DaySeconds;
+        var all = new WeatherCells.Systems();
+        var s = new WeatherCells.Systems();
+        var waves = new SeaWaves();
+        var energy = new float[SeaWaves.BankSize];
+        var scratch = new float[SeaWaves.BankSize];
+        int samples = 0, seen = 0, seenNear = 0, run = 0, runMost = 0, k = 0;
+        double runMostEnds = from;
+        float nearMost = 0f, nearLeast = float.MaxValue, windMost = 0f, seaMost = 0f;
+        double windAt = from, seaAt = from;
+        for (double t = from; t < from + span; t += step, k++)
+        {
+            Storms.Gather(seed, pace.Weather(t), pace, place, range, all);
+            float near = float.MaxValue;
+            for (int n = 0; n < Storms.Count(all); n++)
+            {
+                var site = all.sites[n];
+                if (site.towers < WeatherAhead.TowersAt) continue;
+                float d = (site.at - place).magnitude;
+                if (d > range) continue;
+                float top = cloudBase + site.towers * Mathf.Lerp(0.6f, 1f, site.size) * (cloudTop - cloudBase);
+                if (Mathf.Sqrt(2f * earth * top) + Mathf.Sqrt(2f * earth * eye) < d) continue;
+                near = Mathf.Min(near, d);
+            }
+            samples++;
+            if (near <= 30000f) seenNear++;
+            if (near < float.MaxValue)
+            {
+                seen++;
+                run = 0;
+                nearMost = Mathf.Max(nearMost, near);
+                nearLeast = Mathf.Min(nearLeast, near);
+            }
+            else if (++run > runMost)
+            {
+                runMost = run;
+                runMostEnds = t;
+            }
+            var m = WeatherAhead.At(seed, place, t, pace, 0f, latitude, s);
+            if (m.strength > windMost)
+            {
+                windMost = m.strength;
+                windAt = t;
+            }
+            if (sea && k % 2 == 0)
+            {
+                float h = WeatherAhead.Sea(seed, place, t, pace, waves, energy, scratch, s);
+                if (h > seaMost)
+                {
+                    seaMost = h;
+                    seaAt = t;
+                }
+            }
+        }
+        var centre = IslandPlan.Home(seed).centre;
+        float home = Storms.Home(place, centre, pace);
+        return string.Join("|", name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), ((place - centre).magnitude / 1000f).ToString("0.0", Inv), home.ToString("0.00", Inv),
+            said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), samples, seen, (runMost * step).ToString("0", Inv), runMostEnds.ToString("0", Inv), nearLeast.ToString("0", Inv), nearMost.ToString("0", Inv),
+            windMost.ToString("0.00", Inv), windAt.ToString("0", Inv), seaMost.ToString("0.00", Inv), seaAt.ToString("0", Inv), seenNear);
+    }
+
+    public static string Waves(int seed, PaceSettings pace, int count)
+    {
+        var r = new StringBuilder();
+        var waves = new SeaWaves();
+        var energy = new float[SeaWaves.BankSize];
+        var scratch = new float[SeaWaves.BankSize];
+        var s = new WeatherCells.Systems();
+        var centre = IslandPlan.Home(seed).centre;
+        for (int i = 0; i < count; i++)
+        {
+            double bearing = i * 137.50777 * System.Math.PI / 180.0, far = 2000.0 + i * 7919 % 50 * 1000.0;
+            var place = centre + new Vector2((float)(System.Math.Sin(bearing) * far), (float)(System.Math.Cos(bearing) * far));
+            double world = 600.0 + i * 2161.3;
+            float hs = WeatherAhead.Sea(seed, place, world, pace, waves, energy, scratch, s);
+            waves.Advance(world, place.x, place.y);
+            var (height, velocity) = waves.Sample(new Vector2(3.7f, -1.9f));
+            var moved = waves.Displacement(Vector2.zero);
+            r.Append(i.ToString(Inv));
+            foreach (float v in new[] { place.x, place.y, hs, height, velocity.x, velocity.y, velocity.z, moved.y, waves.FloatedHeight }) r.Append(' ').Append(Bits(v));
+            r.Append(' ').Append(System.BitConverter.DoubleToInt64Bits(world).ToString("x16", Inv)).Append(' ').Append(waves.drawn.ToString(Inv)).Append(' ').Append(waves.count.ToString(Inv)).Append('\n');
+        }
+        return r.ToString();
+    }
+
+    public static string AtTheStart()
+    {
+        int seed = 1;
+        var at = new UnityEngine.Vector2(0f, 0f);
+        double from = 0, step = 30, until = 2700;
+        var s = new WeatherCells.Systems();
+        var r = new System.Text.StringBuilder();
+        string[] names = { "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW" };
+        r.Append(" min  hum storm ovc tops | cirr high  mid rain strat | warm  cold |  wind      m/s str  cells\n");
+        for (double t = from; t <= until; t += step)
+        {
+            var drift = WeatherCells.Steering(seed) * (float)(8.0 * t);
+            WeatherCells.Now(seed, t, at, s);
+            var l = WeatherCells.At(seed, at, drift, s);
+            var w = WeatherCells.Wind(seed, at, s);
+            WeatherCells.Fronts(at, s, out float warm, out float cold);
+            float bearing = UnityEngine.Mathf.Repeat(UnityEngine.Mathf.Atan2(-w.x, -w.y) * UnityEngine.Mathf.Rad2Deg, 360f);
+            int storms = 0, towers = 0;
+            for (int i = 0; i < s.cellCount; i++)
+            {
+                var c = s.cells[i];
+                if ((c.at - at).magnitude > 40000f) continue;
+                if (c.storm * c.intensity > 0.3f) storms++;
+                else if (c.intensity > 0.3f) towers++;
+            }
+            r.Append($"{t / 60.0,4:0.0} {l.humidity,4:0.00} {l.storm,5:0.00} {l.overcast,4:0.00} {l.tops,4:0.00} | {l.cirrus,4:0.00} {l.high,4:0.00} {l.mid,4:0.00} {l.rainSheet,4:0.00} {l.stratus,5:0.00} | "
+                + $"{(float.IsNaN(warm) ? "   - " : (warm / 1000f).ToString("0.0").PadLeft(5))} {(float.IsNaN(cold) ? "   - " : (cold / 1000f).ToString("0.0").PadLeft(5))} | "
+                + $"{names[UnityEngine.Mathf.RoundToInt(bearing / 22.5f) % 16],-4} {w.magnitude,4:0.0} {WeatherCells.Strength(w.magnitude),4:0.0}  {towers}t {storms}s\n");
+        }
+
+        int n = 0, clear = 0, fair = 0, deck = 0, veil = 0, rain = 0, stratus = 0, storm = 0, most = 0;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        for (int k = 0; k < 40; k++)
+        {
+            double t = 5000 + k * 977;
+            var drift = WeatherCells.Steering(seed) * (float)(8.0 * t);
+            for (int gx = 0; gx < 20; gx++)
+                for (int gz = 0; gz < 10; gz++)
+                {
+                    var p = new UnityEngine.Vector2(gx * 30000f - 300000f, gz * 30000f - 150000f);
+                    WeatherCells.Now(seed, t, p, s, 40000f);
+                    var l = WeatherCells.At(seed, p, drift, s);
+                    n++;
+                    if (l.storm > 0.3f) storm++;
+                    else if (l.rainSheet > 0.4f) rain++;
+                    else if (l.stratus > 0.4f) stratus++;
+                    else if (l.mid > 0.4f || l.high > 0.4f) veil++;
+                    else if (l.humidity >= 0.8f || l.overcast > 0.4f) deck++;
+                    else if (l.humidity >= 0.25f) fair++;
+                    else clear++;
+                    int near = 0;
+                    for (int i = 0; i < s.cellCount; i++)
+                        if ((s.cells[i].at - p).magnitude < 40000f && s.cells[i].storm * s.cells[i].intensity > 0.3f) near++;
+                    most = System.Math.Max(most, near);
+                }
+        }
+        float pc(int v) => 100f * v / n;
+        r.Append($"\nmap: clear {pc(clear):0}%  fair cumulus {pc(fair):0}%  deck {pc(deck):0}%  veil {pc(veil):0}%  rain {pc(rain):0}%  stratus {pc(stratus):0}%  storm {pc(storm):0}%;  most storms within 40 km {most}\n");
+
+        var d0 = WeatherCells.Steering(seed) * 4800f;
+        for (int k = 0; k < 2; k++)
+        {
+            sw.Restart();
+            WeatherCells.Now(seed, 600, at, s);
+            for (int j = 0; j < 128; j++) for (int i = 0; i < 128; i++) WeatherCells.At(seed, new UnityEngine.Vector2(i * 937.5f - 60000f, j * 937.5f - 60000f), d0, s);
+        }
+        r.Append($"bake: {sw.Elapsed.TotalMilliseconds:0} ms, {s.lowCount} lows, {s.highCount} highs, {s.cellCount} cells gathered\n");
+        return r.ToString();
+    }
+}

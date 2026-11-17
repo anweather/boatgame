@@ -146,6 +146,21 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   every sound alone at one metre at its loudest (`SoundCheck.Alone`); and ten seconds of the beach and the storm as wav
   files. The scripted run's lines end with each stretch's sound. Nobody has listened to it yet: the levels are sane by
   number only.
+- **Without Unity (T08):** `dotnet test core` (from the repo's root, .NET 8 or later) builds `Sea/SeaWaves.cs`,
+  `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`, `PaceSettings.cs`, `IslandPlan.cs`, `SkyFigures.cs`,
+  `SurfPeriods.cs` and `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of Unity's
+  `Vector2`, `Vector3` and `Mathf` (Unity's own formulas), and runs `StormTests`, `WeatherTests` and `IslandTests`
+  and the Editor's kept answers (`core/Tests/editor-numbers.txt`: storms, the stormy seas, the home waters, the
+  weather ahead, identical; and the sea's height and velocity at 100 places and times, within 1 cm and 3 cm/s: the
+  Editor's Mono works a sum of floats at double precision, the .NET build at single, so the sea's last bits
+  differ, at most 4.6 mm and 1.7 cm/s, while every table printed is identical). What reaches into the
+  engine stays apart in its own file of the same class: `Sky.cs` beside `SkyFigures.cs`, `Pace.cs` beside
+  `PaceSettings.cs`, `SeaWavesForJobs.cs` (the jobs' and the surf's Unity maths), `WeatherAheadInPlay.cs`
+  (`StormIn`), `Surf.cs` beside `SurfPeriods.cs`. A file added to the core must not touch the engine; one that
+  does breaks `dotnet build core`. `node ../tools/weather.mjs <the table> --core` prints a table from the .NET
+  build, `--both` asks both and says where they differ; the tables' code is `WeatherTables` for both, and
+  `tools/weather.cs` is `WeatherTables.AtTheStart`. After changing the weather or the sea, `node
+  ../tools/weather.mjs kept` (out of Play mode) writes the Editor's answers again; commit them with the change.
 - **What a player found wrong:** in a build, F10 saves a picture of the view and a line of where
   it was and what was going on (`HelmHud.Note`, in `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes` on the PC, `~/Library/Application Support/DefaultCompany/Boat/notes` on the Mac:
   `notes.txt` and a png each). Read the lines first; open a picture only where a line doesn't say enough.

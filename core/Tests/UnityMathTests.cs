@@ -1,0 +1,48 @@
+// The stand-ins for Unity's maths (T08) keep Unity's own formulas where they are easy to get wrong: Lerp and Clamp01 clamp, Repeat stays in range, DeltaAngle wraps, SmoothStep is Unity's polynomial, a tiny vector normalises to zero, and == is Unity's near-equality.
+using NUnit.Framework;
+using UnityEngine;
+
+public class UnityMathTests
+{
+    [Test]
+    public void LerpClampsAndUnclampedDoesNot()
+    {
+        Assert.AreEqual(2f, Mathf.Lerp(0f, 2f, 3f));
+        Assert.AreEqual(0f, Mathf.Lerp(0f, 2f, -1f));
+        Assert.AreEqual(6f, Mathf.LerpUnclamped(0f, 2f, 3f));
+    }
+
+    [Test]
+    public void RepeatAndDeltaAngleWrap()
+    {
+        Assert.AreEqual(350f, Mathf.Repeat(-10f, 360f), 1e-4f);
+        Assert.AreEqual(-20f, Mathf.DeltaAngle(10f, 350f), 1e-4f);
+        Assert.AreEqual(170f, Mathf.DeltaAngle(-170f, 0f), 1e-4f);
+    }
+
+    [Test]
+    public void SmoothStepIsUnitysPolynomial()
+    {
+        float t = 0.3f, s = -2f * t * t * t + 3f * t * t;
+        Assert.AreEqual(5f * s + 1f * (1f - s), Mathf.SmoothStep(1f, 5f, t));
+        Assert.AreEqual(5f, Mathf.SmoothStep(1f, 5f, 2f));
+    }
+
+    [Test]
+    public void RoundingFollowsSystemMath()
+    {
+        Assert.AreEqual(2, Mathf.RoundToInt(2.5f));
+        Assert.AreEqual(-3, Mathf.FloorToInt(-2.5f));
+        Assert.AreEqual(1f, Mathf.Sign(0f));
+    }
+
+    [Test]
+    public void VectorsNormaliseAndCompareAsUnitysDo()
+    {
+        Assert.AreEqual(Vector2.zero, new Vector2(1e-6f, 0f).normalized);
+        Assert.AreEqual(1f, new Vector2(3f, 4f).normalized.magnitude, 1e-6f);
+        Assert.IsTrue(new Vector3(1f, 2f, 3f) == new Vector3(1f, 2f, 3f + 1e-7f));
+        Assert.AreEqual(90f, Vector2.SignedAngle(Vector2.right, Vector2.up), 1e-4f);
+        Assert.AreEqual(new Vector3(0f, 0f, 1f), Vector3.Cross(Vector3.right, Vector3.up));
+    }
+}
