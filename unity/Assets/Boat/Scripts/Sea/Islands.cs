@@ -99,7 +99,7 @@ public class Islands : MonoBehaviour
             foreach (var b in built.Values) Drop(b);
             built.Clear();
         }
-        Look(!Application.isPlaying);
+        Look(!Application.isPlaying || GameClock.Scripted);
     }
 
     /// <summary>The ground's height (world y) at a point, of whichever island's ground it is on; the deep sea elsewhere.</summary>

@@ -90,7 +90,7 @@ public class WindLines : MonoBehaviour
         var sea = Sea.Instance;
         var cam = Camera.main;
         if (sea == null || cam == null || lines == null) return;
-        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        float dt = GameClock.StepAtMost(0.05f);
         if (dt <= 0f) return;
         var eye = cam.transform.position;
         var here = sea.WindAt(eye);

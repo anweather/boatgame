@@ -90,11 +90,11 @@ public class Fish : MonoBehaviour
         var sea = Sea.Instance;
         if (cam == null || sea == null || materials.Count == 0) return;
         var eye = cam.transform.position;
-        float dt = Mathf.Min(Time.deltaTime, 0.05f);
-        double clock = SeaClock.World;
-        if (Time.time >= nextLook)
+        float dt = GameClock.StepAtMost(0.05f);
+        double clock = GameClock.World;
+        if (GameClock.Time >= nextLook)
         {
-            nextLook = Time.time + 2f;
+            nextLook = GameClock.Time + 2f;
             Shoal.Near(seed, new Vector2(eye.x, eye.z), within, near, islands);
             gone.Clear();
             foreach (int key in schools.Keys) gone.Add(key);

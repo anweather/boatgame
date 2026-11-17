@@ -247,7 +247,7 @@ public class Boat : MonoBehaviour
         using var cost = Cost.Of("Boat.FixedUpdate");
         var sea = Sea.Instance;
         if (sea == null) return;
-        float dt = Time.fixedDeltaTime;
+        float dt = GameClock.PhysicsStep;
         if (Stowed)
         {
             if (!Body.isKinematic) Body.isKinematic = true;
@@ -288,7 +288,7 @@ public class Boat : MonoBehaviour
         }
 
         // (The speed it had before it touched the ground, for Touch.)
-        if (Time.time - touchedAt > 0.1f)
+        if (GameClock.Time - touchedAt > 0.1f)
         {
             var free = Body.linearVelocity;
             free.y = 0f;
@@ -535,7 +535,7 @@ public class Boat : MonoBehaviour
     }
 
     /// <summary>Whether the hull is on the ground now (a reef, a beach, a rock).</summary>
-    public bool Aground => Time.time - touchedAt < 0.3f;
+    public bool Aground => GameClock.Time - touchedAt < 0.3f;
     /// <summary>The last time the hull struck the ground hard, and how hard (the speed it lost, m/s).</summary>
     public float StruckAt { get; private set; } = -100f;
     public float StruckBy { get; private set; }
@@ -556,20 +556,20 @@ public class Boat : MonoBehaviour
     void Touch(Collision hit)
     {
         if (hit.rigidbody != null) return; // another boat: the beams' business
-        if (Time.time - touchedAt > 0.5f)
+        if (GameClock.Time - touchedAt > 0.5f)
         {
-            firstTouch = Time.time;
+            firstTouch = GameClock.Time;
             struck = false;
         }
-        touchedAt = Time.time;
+        touchedAt = GameClock.Time;
         // Struck: it has lost half the speed it came with (and a walking pace at least) soon after touching.
         var going = Body.linearVelocity;
         going.y = 0f;
         float lost = freeSpeed - going.magnitude;
-        if (struck || Time.time - firstTouch > 1.5f || lost < Mathf.Max(1.5f, freeSpeed * 0.5f)) return;
+        if (struck || GameClock.Time - firstTouch > 1.5f || lost < Mathf.Max(1.5f, freeSpeed * 0.5f)) return;
         struck = true;
-        StruckAt = Time.time;
-        StruckBy = Time.time - firstTouch < 0.6f ? freeSpeed : lost;
+        StruckAt = GameClock.Time;
+        StruckBy = GameClock.Time - firstTouch < 0.6f ? freeSpeed : lost;
         var at = hit.GetContact(0).point;
         Wake.Splash(at, 0.6f + design.beam * 0.5f, 0.15f);
         // What it struck: the island's plan says (coral and rock break planks; sand doesn't).
@@ -618,7 +618,7 @@ public class Boat : MonoBehaviour
     void Tell(string news)
     {
         News = news;
-        NewsAt = Time.time;
+        NewsAt = GameClock.Time;
     }
 
     // The mast goes over the side, to leeward, and the sail with it.
@@ -662,9 +662,9 @@ public class Boat : MonoBehaviour
         ShowPainter();
         if (sailVisual == null) return;
         // The boom swings on its sheet; a luffing sail shakes it a little (a steady shake, not a random one).
-        float flutter = Sail.Luffing ? Mathf.Sin(Time.time * 23f) * 2f + Mathf.Sin(Time.time * 37f) * 1f : 0f;
+        float flutter = Sail.Luffing ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
         boomVisual.localRotation = Quaternion.Euler(0f, -(Sail.Boom + flutter), 0f);
-        ShapeSail(Time.deltaTime);
+        ShapeSail(GameClock.Step);
         // The pennant at the masthead streams with the apparent wind.
         var w = Sail.ApparentWind;
         if (w.sqrMagnitude > 0.01f) pennant.localRotation = Quaternion.LookRotation(new Vector3(w.x, 0f, w.z), Vector3.up);
@@ -740,7 +740,7 @@ public class Boat : MonoBehaviour
         sailShiver = Mathf.Lerp(sailShiver, Sail.Luffing ? 1f : 0f, dt <= 0f ? 1f : 1f - Mathf.Exp(-dt / 0.3f));
         float full = Mathf.Abs(sailFill), side = sailFill >= 0f ? 1f : -1f;
         float slack = 1f - full;
-        float time = (float)(SeaClock.Now % 1000.0);
+        float time = (float)(GameClock.Now % 1000.0);
         float wind = Mathf.Clamp01(Sail.ApparentWind.magnitude / 12f);
         bool square = design.squareSail;
         // A square sail's yard hangs on the mast's forward side, and the cloth with it: the mast is

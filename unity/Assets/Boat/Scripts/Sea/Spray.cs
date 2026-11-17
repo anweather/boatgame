@@ -118,12 +118,12 @@ public class Spray : MonoBehaviour
         var sea = Sea.Instance;
         var cam = Camera.main;
         if (spray == null || sea == null || cam == null) return;
-        if (Time.time >= nextLook)
+        if (GameClock.Time >= nextLook)
         {
-            nextLook = Time.time + 1f;
+            nextLook = GameClock.Time + 1f;
             hulls = FindObjectsByType<Hull>(FindObjectsSortMode.None);
         }
-        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        float dt = GameClock.StepAtMost(0.05f);
         if (dt <= 0f) return;
         var wind = sea.WindAt(cam.transform.position);
         float strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight;
@@ -176,9 +176,9 @@ public class Spray : MonoBehaviour
             {
                 landed.TryGetValue(hull, out float last);
                 float slam = hull.Slam / (body.mass * 9.81f);
-                if (slam > 0.8f && Time.time - last > 0.35f)
+                if (slam > 0.8f && GameClock.Time - last > 0.35f)
                 {
-                    landed[hull] = Time.time;
+                    landed[hull] = GameClock.Time;
                     var mid = hull.transform.TransformPoint(new Vector3(0f, 0f, b.size.z * 0.15f));
                     mid.y = sea.HeightAt(mid) + 0.05f;
                     var along = hull.transform.forward;

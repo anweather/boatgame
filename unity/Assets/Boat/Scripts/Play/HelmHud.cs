@@ -48,14 +48,14 @@ public class HelmHud : MonoBehaviour
                 : s.HangingOn != null ? "hanging on to the " + s.HangingOn.design.name : s.Diving ? "diving" : s.Swimming ? (s.Under > 0.05f ? "under water " + s.Under.ToString("0.0", inv) + " m" : "swimming") : s.InAir ? "in the air" : "on the ground";
             string holding = s == null ? "" : string.Join(" / ", System.Array.ConvertAll(s.Holding, h => h != null ? h.Label : "empty")) + (s.Carrying == 1 ? ", carrying a log" : s.Carrying == 2 ? ", carrying the mast" : "");
             string line = string.Format(inv, "{0} | build {1} | clock {2:0} s, hour {3:0.0}, time x{4:0} | at ({5:0.0}, {6:0.0}, {7:0.0}) looking yaw {8:0} pitch {9:0} | {10} | hands: {11} | wind {12:0.0} m/s strength {13:0.0}, waves {14:0.0} m | {15} | {16:0} fps",
-                name, Application.version, SeaClock.World, Sky.Instance != null ? Sky.Instance.hour : 0f, SeaClock.Speed,
+                name, Application.version, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : 0f, GameClock.Speed,
                 cam != null ? cam.transform.position.x : 0f, cam != null ? cam.transform.position.y : 0f, cam != null ? cam.transform.position.z : 0f,
                 cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? Mathf.DeltaAngle(0f, cam.transform.eulerAngles.x) : 0f,
                 doing, holding, sea != null ? sea.weather.WindSpeed : 0f, sea != null ? sea.weather.windStrength : 0f, sea != null ? sea.Waves.SignificantHeight : 0f,
                 cast == null || !cast.Begun ? "begun aboard" : cast.Storming ? "the storm" : cast.Done ? "raft built, " + cast.Jumps + " jumps" : "building the raft: " + cast.LogsPlaced + " logs laid",
-                1f / Mathf.Max(Time.smoothDeltaTime, 1e-4f));
+                1f / Mathf.Max(GameClock.FrameTookSeconds, 1e-4f));
             System.IO.File.AppendAllText(System.IO.Path.Combine(NotesFolder, "notes.txt"), line + "\n");
-            noted = Time.unscaledTime;
+            noted = GameClock.Time;
         }
         catch (System.Exception e)
         {
@@ -79,7 +79,7 @@ public class HelmHud : MonoBehaviour
             return;
         }
         // (A note was taken: a small mark in the corner for a moment, after the picture has been made.)
-        float since = Time.unscaledTime - noted;
+        float since = GameClock.Time - noted;
         if (since > 0.25f && since < 1.2f)
         {
             GUI.color = new Color(1f, 0.94f, 0.78f, 0.8f * (1.2f - since));
@@ -125,7 +125,7 @@ public class HelmHud : MonoBehaviour
             if (hands.LookingAt != null) text += $"\nLooking at: <b>{hands.LookingAt.Label}</b> ({hands.LookingAt.Use})";
         }
         text += "\n" + Strains(boat);
-        if (SeaClock.Speed != 1f) text += $"\n<color=#ffcc55><b>Time x{SeaClock.Speed:0}</b> (the day, the weather and the clouds; the waves keep their own speed)</color>";
+        if (GameClock.Speed != 1f) text += $"\n<color=#ffcc55><b>Time x{GameClock.Speed:0}</b> (the day, the weather and the clouds; the waves keep their own speed)</color>";
         if (showKeys)
             text += "\n<color=#aaaaaa>" + (helm.aboard
                 ? "WASD walk · mouse look · left / right mouse button: take hold with that hand · what you hold decides what WASD does · Space at the edge: over the side · take hold of a boat to climb aboard · Esc frees the mouse"
@@ -197,7 +197,7 @@ public class HelmHud : MonoBehaviour
             if (seen.z > 0f) at = new Vector2(seen.x, Screen.height - seen.y);
         }
         float effort = s.HangingOn != null ? s.Climb : s.Pulling != null ? s.PullShare : 0f;
-        float dt = Time.unscaledDeltaTime;
+        float dt = GameClock.Step;
         // (It appears where it is wanted, and slides when the thing looked at changes.)
         ringAt = ringShown < 0.02f ? at : Vector2.Lerp(ringAt, at, 1f - Mathf.Exp(-dt * 30f));
         ringShown = Mathf.MoveTowards(ringShown, can ? 1f : 0f, dt * (can ? 9f : 5f));
@@ -226,13 +226,13 @@ public class HelmHud : MonoBehaviour
         if (now != heldMark)
         {
             heldMark = now;
-            heldAt = now != Mark.None ? Time.unscaledTime : -10f;
+            heldAt = now != Mark.None ? GameClock.Time : -10f;
             stillFor = 0f;
         }
         if (heldMark == Mark.None) return;
         stillFor = s.Moving.magnitude < 0.1f ? stillFor + dt : 0f;
-        if (stillFor >= 5f) { heldAt = Time.unscaledTime; stillFor = 0f; }
-        float since = Time.unscaledTime - heldAt;
+        if (stillFor >= 5f) { heldAt = GameClock.Time; stillFor = 0f; }
+        float since = GameClock.Time - heldAt;
         float shown = since < 2f ? 1f : 1f - Mathf.Clamp01((since - 2f) / 0.6f);
         if (shown <= 0.01f) return;
         float size = Mathf.Round(Screen.height * 0.05f);
@@ -288,10 +288,10 @@ public class HelmHud : MonoBehaviour
             text += $"   {root.Beams.Count} beam{(root.Beams.Count == 1 ? "" : "s")}, strain {Strain(worst)}";
         }
         string news = null;
-        if (Time.time - root.NewsAt < 6f) news = root.News;
-        foreach (var b in root.Craft) if (Time.time - b.NewsAt < 6f) news = b.News;
+        if (GameClock.Time - root.NewsAt < 6f) news = root.News;
+        foreach (var b in root.Craft) if (GameClock.Time - b.NewsAt < 6f) news = b.News;
         var s2 = helm.sailor;
-        if (helm.aboard && s2 != null && Time.time - s2.SaidAt < 6f && s2.SaidAt > root.NewsAt) news = s2.Said;
+        if (helm.aboard && s2 != null && GameClock.Time - s2.SaidAt < 6f && s2.SaidAt > root.NewsAt) news = s2.Said;
         if (!string.IsNullOrEmpty(news)) text += $"\n<color=#ffcc55>{news}</color>";
         return text;
     }

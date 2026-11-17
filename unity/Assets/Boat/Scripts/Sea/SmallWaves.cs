@@ -103,7 +103,7 @@ public class SmallWaves : MonoBehaviour
         compute.SetVector(KLowId, low);
         compute.SetVector(KHighId, high);
         compute.SetVector(WindId, new Vector4(toward.x, toward.y, low[0], norm));
-        compute.SetFloat(TimeId, (float)(SeaClock.Now % Loop));
+        compute.SetFloat(TimeId, (float)(GameClock.Now % Loop));
         compute.SetFloat(Omega0Id, (float)(2.0 * System.Math.PI / Loop));
         compute.SetInt(SeedId, seed);
 

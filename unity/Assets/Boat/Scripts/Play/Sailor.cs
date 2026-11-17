@@ -361,7 +361,7 @@ public class Sailor : MonoBehaviour, ICrew
         if (pad != null)
         {
             move += pad.leftStick.ReadValue();
-            look += pad.rightStick.ReadValue() * (padLook * Settings.Pad) * Time.deltaTime * new Vector2(1f, 1f);
+            look += pad.rightStick.ReadValue() * (padLook * Settings.Pad) * GameClock.Step * new Vector2(1f, 1f);
             hand[0] |= pad.leftTrigger.ReadValue() > 0.4f;
             hand[1] |= pad.rightTrigger.ReadValue() > 0.4f;
         }
@@ -443,7 +443,7 @@ public class Sailor : MonoBehaviour, ICrew
             }
         bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null || hand[1] && Holding[1] == null);
         Pulling = pulls ? CouldHelp : null;
-        pulled = pulls ? pulled + Time.deltaTime : 0f;
+        pulled = pulls ? pulled + GameClock.Step : 0f;
         if (pulls && pulled >= pullFor)
         {
             pulled = 0f;
@@ -547,7 +547,7 @@ public class Sailor : MonoBehaviour, ICrew
     {
         LookingAt = null;
         CouldHelp = Pulling = null;
-        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        float dt = GameClock.StepAtMost(0.05f);
         var sea = Sea.Instance;
         if (Diving && Dive(sea, dt)) return;
         if (HangingOn != null && Hang(sea, move, dt)) return;
@@ -703,7 +703,7 @@ public class Sailor : MonoBehaviour, ICrew
         floatAt = water;
         Under = Mathf.Max(0f, water + headAbove - (at.y + standHeight));
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-        TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s eye {1:0.00} over the water, {2:0.0} m/s, looking {3:0} down{4}; ", Time.time, at.y + standHeight - water, diveSpeed.magnitude, pitch, diveWet ? ", wet" : ""));
+        TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s eye {1:0.00} over the water, {2:0.0} m/s, looking {3:0} down{4}; ", GameClock.Time, at.y + standHeight - water, diveSpeed.magnitude, pitch, diveWet ? ", wet" : ""));
         if (diveWet && diveSpeed.magnitude < 0.9f)
         {
             Diving = false;
@@ -791,7 +791,7 @@ public class Sailor : MonoBehaviour, ICrew
             if (!ReferenceEquals(c, this) && !(c is NetSailor)) From(c.Place);
         foreach (var o in NetSailor.All)
             if (o != null && !o.IsOwner && !o.InWater && o.OnBoat == boat) From(o.Place);
-        if (away.sqrMagnitude > 1e-8f) feet += Vector3.ClampMagnitude(away, SteppingAside * Time.deltaTime);
+        if (away.sqrMagnitude > 1e-8f) feet += Vector3.ClampMagnitude(away, SteppingAside * GameClock.Step);
     }
 
     void Work(Vector2 move)
@@ -815,11 +815,11 @@ public class Sailor : MonoBehaviour, ICrew
                     anchored = true;
                     break;
                 case Grip.Sheet:
-                    sail.sheet = Mathf.Clamp(sail.sheet + move.y * 30f * Time.deltaTime, sail.minBoom, sail.maxBoom);
+                    sail.sheet = Mathf.Clamp(sail.sheet + move.y * 30f * GameClock.Step, sail.minBoom, sail.maxBoom);
                     anchored = true;
                     break;
                 case Grip.Halyard:
-                    sail.set = Mathf.Clamp01(sail.set + move.y * 0.35f * Time.deltaTime);
+                    sail.set = Mathf.Clamp01(sail.set + move.y * 0.35f * GameClock.Step);
                     anchored = true;
                     break;
                 case Grip.Bucket:
@@ -843,7 +843,7 @@ public class Sailor : MonoBehaviour, ICrew
         var walked = Vector3.zero;
         if (!Bailing)
         {
-            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * (Running ? runs : 1f) * Time.deltaTime);
+            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * (Running ? runs : 1f) * GameClock.Step);
             feet += walked;
         }
         KeepRoom();
@@ -857,12 +857,12 @@ public class Sailor : MonoBehaviour, ICrew
         if (!surefooted && steep > slipAt)
         {
             Sliding = true;
-            feet += slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * Time.deltaTime);
+            feet += slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * GameClock.Step);
             bool past = Mathf.Abs(feet.x) > half || Mathf.Abs(feet.z) > d.length * 0.42f;
             if (past && steep > slipAt + (d.awash ? 0f : 0.14f))
             {
                 Sliding = false;
-                Overboard = Time.time;
+                Overboard = GameClock.Time;
                 Leave(slope);
                 return;
             }
@@ -873,7 +873,7 @@ public class Sailor : MonoBehaviour, ICrew
         float end = d.length * 0.42f;
         var over = new Vector3(Mathf.Abs(feet.x) >= half - 0.005f && walked.x * feet.x > 0f ? Mathf.Sign(feet.x) : 0f, 0f,
             Mathf.Abs(feet.z) >= end - 0.005f && walked.z * feet.z > 0f ? Mathf.Sign(feet.z) : 0f);
-        edgePush = over != Vector3.zero && move.magnitude > 0.5f ? edgePush + Time.deltaTime : 0f;
+        edgePush = over != Vector3.zero && move.magnitude > 0.5f ? edgePush + GameClock.Step : 0f;
         if (edgePush > 0.3f)
         {
             edgePush = 0f;
@@ -1000,7 +1000,7 @@ public class Sailor : MonoBehaviour, ICrew
     void Say(string said)
     {
         Said = said;
-        SaidAt = Time.time;
+        SaidAt = GameClock.Time;
     }
 
     void LateUpdate()
@@ -1015,7 +1015,7 @@ public class Sailor : MonoBehaviour, ICrew
             var head = transform.position + Vector3.up * (standHeight + sway);
             var facing = Quaternion.Euler(pitch, yaw, Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
             view.transform.SetPositionAndRotation(head, facing);
-            if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-Time.deltaTime / 0.6f));
+            if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-GameClock.Step / 0.6f));
             var turned = Quaternion.Euler(0f, yaw, 0f);
             var hand = new Vector3[2];
             if (Swimming)
@@ -1085,9 +1085,9 @@ public class Sailor : MonoBehaviour, ICrew
         float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
         // A landing off a crest knocks you down a little: the knees give and come back.
         var root = boat.Root;
-        if (root.Slam > 0.8f && Time.time - joltedAt > 0.3f)
+        if (root.Slam > 0.8f && GameClock.Time - joltedAt > 0.3f)
         {
-            joltedAt = Time.time;
+            joltedAt = GameClock.Time;
             dipSpeed -= Mathf.Min(root.Slam, 6f) * joltBy;
         }
         if (root.StruckAt > struckSeen)
@@ -1095,7 +1095,7 @@ public class Sailor : MonoBehaviour, ICrew
             struckSeen = root.StruckAt;
             dipSpeed -= Mathf.Min(root.StruckBy, 8f) * joltBy;
         }
-        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        float dt = GameClock.StepAtMost(0.05f);
         dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
         dip += dipSpeed * dt;
         var eyes = transform.position + Vector3.up * (eyeHeight + Mathf.Clamp(dip, -0.35f, 0.1f));
@@ -1115,7 +1115,7 @@ public class Sailor : MonoBehaviour, ICrew
             var h = Holding[i];
             if (h != null && h.carried)
             {
-                float dip = Bailing ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI / boat.Bilge.scoopPeriod)) * 0.4f : 0f;
+                float dip = Bailing ? Mathf.Abs(Mathf.Sin(GameClock.Time * Mathf.PI / boat.Bilge.scoopPeriod)) * 0.4f : 0f;
                 var carry = eyes + turn * new Vector3(i == 0 ? -0.15f : 0.15f, -0.55f - dip, 0.5f);
                 h.transform.position = carry;
                 at[i] = carry + Vector3.up * 0.12f;

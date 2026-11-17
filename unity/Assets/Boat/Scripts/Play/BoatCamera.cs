@@ -35,16 +35,16 @@ public class BoatCamera : MonoBehaviour
         if (pad != null)
         {
             var r = pad.rightStick.ReadValue();
-            yaw += r.x * 120f * Time.deltaTime;
-            pitch = Mathf.Clamp(pitch - r.y * 80f * Time.deltaTime, -5f, 80f);
+            yaw += r.x * 120f * GameClock.Step;
+            pitch = Mathf.Clamp(pitch - r.y * 80f * GameClock.Step, -5f, 80f);
         }
 
         float size = Mathf.Max(boat.design.length, 4f);
         var target = boat.transform.position + Vector3.up * (height * size / 10f);
-        focus = Vector3.Lerp(focus == Vector3.zero ? target : focus, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
+        focus = Vector3.Lerp(focus == Vector3.zero ? target : focus, target, 1f - Mathf.Exp(-8f * GameClock.Step));
         var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
         if (fwd.sqrMagnitude > 1e-4f)
-            headingYaw = Mathf.LerpAngle(headingYaw, Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg, 1f - Mathf.Exp(-1.5f * Time.deltaTime));
+            headingYaw = Mathf.LerpAngle(headingYaw, Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg, 1f - Mathf.Exp(-1.5f * GameClock.Step));
         var turn = Quaternion.Euler(pitch, headingYaw + yaw, 0f);
         var pos = focus - turn * Vector3.forward * (distance * size / 8f);
         // Stay above the water.

@@ -220,7 +220,7 @@ public class NetSailor : NetworkBehaviour, ICrew
         using var cost = Cost.Of("NetSailor.LateUpdate");
         if (!IsSpawned || IsOwner || (body == null && robot == null)) return;
         var on = On;
-        float dt = Time.deltaTime;
+        float dt = GameClock.Step;
         // Smoothed between what is heard of it (in the boat's own space aboard, so the boat's motion needs none).
         if (!placed || !shownOn.Equals(aboard.Value))
         {
@@ -291,7 +291,7 @@ public class NetSailor : NetworkBehaviour, ICrew
             // A breaststroke, on its own beat.
             bool dived = under > 0.05f;
             var lie = dived ? Quaternion.Euler(Mathf.Clamp(pitch, -60f, 75f), yaw, 0f) : turned;
-            float beat = Mathf.Repeat(Time.time * 0.55f + OwnerClientId * 0.37f, 1f);
+            float beat = Mathf.Repeat(GameClock.Time * 0.55f + OwnerClientId * 0.37f, 1f);
             Vector3 reach = new(0.07f, -0.24f, 0.62f), wide = new(0.4f, -0.44f, 0.24f), tucked = new(0.12f, -0.46f, 0.24f), across;
             if (beat < 0.35f) across = Vector3.Lerp(reach, wide, Mathf.SmoothStep(0f, 1f, beat / 0.35f));
             else if (beat < 0.6f) across = Vector3.Lerp(wide, tucked, Mathf.SmoothStep(0f, 1f, (beat - 0.35f) / 0.25f));

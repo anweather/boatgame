@@ -11,9 +11,9 @@ sea.past = null;
 var surface = sea.transform.Find("Sea surface");
 if (surface == null) return "no sea surface";
 var keep = sea.weather;
-var own = SeaClock.Source;
-double t = SeaClock.Now;
-SeaClock.Source = () => t;
+var own = GameClock.Source;
+double t = GameClock.Now;
+GameClock.Source = () => t;
 foreach (float strength in new[] { 1f, 2f, 3f, 4f })
 {
     var weather = keep;
@@ -47,5 +47,5 @@ foreach (float strength in new[] { 1f, 2f, 3f, 4f })
     r.Append($"strength {strength:0}: sea {w.SignificantHeight:0.00} m, floated on {w.count} of {w.drawn} waves; off by {UnityEngine.Mathf.Sqrt(sumSq / n) * 100f:0.0} cm as a rule, {worst * 100f:0.0} cm at worst\n");
 }
 sea.weather = keep;
-SeaClock.Source = own;
+GameClock.Source = own;
 return r.ToString();

@@ -199,9 +199,9 @@ public class FrameMeter : MonoBehaviour
     public static void Set(View v)
     {
         double t0 = Time.timeAsDouble;
-        SeaClock.Source = () => v.clock + (Time.timeAsDouble - t0);
-        SeaClock.Speed = 1f;
-        SeaClock.Ahead = 0.0;
+        GameClock.Source = () => v.clock + (Time.timeAsDouble - t0);
+        GameClock.Speed = 1f;
+        GameClock.Ahead = 0.0;
         var sky = Sky.Instance; var sea = Sea.Instance;
         if (sky != null) { sky.SetHour(v.hour); sky.driveSea = v.wind < 0f && !v.storm; sky.force = v.storm ? Castaway.StormSky : (WeatherCells.Local?)null; }
         if (sea != null && v.wind >= 0f) { var w = sea.weather; w.windStrength = v.wind; sea.weather = w; }
@@ -277,7 +277,7 @@ public class FrameMeter : MonoBehaviour
             var sea = Sea.Instance;
             rows.AppendLine(string.Format(inv, "{0},{1:0.0000},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.000},{7:0.00},{8:0.00},{9},{10:0.000}",
                 frame, t, Time.unscaledDeltaTime * 1000f, Patch(300, 20, 460, 70), Patch(300, 100, 460, 125), Patch(300, 210, 460, 260),
-                SeaClock.Now, sea != null ? sea.Origin.x : 0.0, sea != null ? sea.Origin.z : 0.0, sea != null ? sea.Waves.drawn : 0, sea != null ? sea.Waves.SignificantHeight : 0f));
+                GameClock.Now, sea != null ? sea.Origin.x : 0.0, sea != null ? sea.Origin.z : 0.0, sea != null ? sea.Waves.drawn : 0, sea != null ? sea.Waves.SignificantHeight : 0f));
             if (t >= nextShot)
             {
                 nextShot += 1f / perSecond;

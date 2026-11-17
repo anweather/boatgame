@@ -93,7 +93,7 @@ public class SeaFoam : MonoBehaviour
         var origin = sea.Origin;
         var corner = new Vector2((float)((x - size / 2) * (double)texel - origin.x), (float)((z - size / 2) * (double)texel - origin.z));
 
-        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        float dt = GameClock.StepAtMost(0.05f);
         float strength = sea.weather.windStrength;
         compute.SetVector(WindowId, new Vector4(corner.x, corner.y, texel, size));
         compute.SetVector(MovedId, new Vector4(movedX, movedZ, 0f, 0f));

@@ -60,13 +60,13 @@ public class PolarProbe : MonoBehaviour
             boats.Add(b);
         }
 
-        float oldScale = Time.timeScale;
-        Time.timeScale = timeScale;
+        float oldScale = GameClock.Multiplier;
+        GameClock.SetMultiplier(timeScale);
         // Settle, then measure over the last third.
         float settle = seconds * 2f / 3f, t = 0f;
         while (t < settle)
         {
-            t += Time.deltaTime;
+            t += GameClock.Step;
             yield return null;
         }
         var speed = new float[boats.Count];
@@ -86,7 +86,7 @@ public class PolarProbe : MonoBehaviour
         float measured = 0f;
         while (measured < seconds - settle)
         {
-            measured += Time.deltaTime;
+            measured += GameClock.Step;
             for (int i = 0; i < boats.Count; i++)
             {
                 var b = boats[i];
@@ -117,7 +117,7 @@ public class PolarProbe : MonoBehaviour
             speed[i] = moved.magnitude / time * n; // the speed made good (divided by n below)
             leeway[i] = moved.magnitude > 1f ? Mathf.Abs(Vector3.SignedAngle(course[i], moved, Vector3.up)) * n : 0f;
         }
-        Time.timeScale = oldScale;
+        GameClock.SetMultiplier(oldScale);
 
         var r = new StringBuilder();
         r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}\n");

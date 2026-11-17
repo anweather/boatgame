@@ -115,8 +115,8 @@ public class Helm : MonoBehaviour
         boat.bailing = bail ? 1 : 0;
 
         var sail = boat.Sail;
-        if (autoTrim) sail.sheet = Mathf.MoveTowards(sail.sheet, BestSheet(sail), 40f * Time.deltaTime);
-        else sail.sheet = Mathf.Clamp(sail.sheet + trim * 30f * Time.deltaTime, sail.minBoom, sail.maxBoom);
+        if (autoTrim) sail.sheet = Mathf.MoveTowards(sail.sheet, BestSheet(sail), 40f * GameClock.Step);
+        else sail.sheet = Mathf.Clamp(sail.sheet + trim * 30f * GameClock.Step, sail.minBoom, sail.maxBoom);
     }
 
     // What a good crew would trim to: the sail about 20 degrees off the apparent wind.
@@ -140,8 +140,8 @@ public class Helm : MonoBehaviour
         if (byHand && Sky.Instance != null) Sky.Instance.driveSea = false;
         if (kb.backslashKey.wasPressedThisFrame && Sky.Instance != null) Sky.Instance.driveSea = true;
         // Time hurried on (the day, the weather, the clouds; not the waves): F5 steps it faster, F4 puts it back.
-        if (kb.f5Key.wasPressedThisFrame) SeaClock.Faster();
-        if (kb.f4Key.wasPressedThisFrame) SeaClock.Speed = 1f;
+        if (kb.f5Key.wasPressedThisFrame) GameClock.Faster();
+        if (kb.f4Key.wasPressedThisFrame) GameClock.Speed = 1f;
         // The time of day: 9 earlier, 0 later, half an hour a press (the test's own keys).
         if (Sky.Instance != null)
         {
@@ -151,7 +151,7 @@ public class Helm : MonoBehaviour
         float turn = (kb.periodKey.isPressed ? 1f : 0f) - (kb.commaKey.isPressed ? 1f : 0f);
         if (turn != 0f)
         {
-            float a = Mathf.Atan2(w.windToward.y, w.windToward.x) - turn * 30f * Mathf.Deg2Rad * Time.deltaTime;
+            float a = Mathf.Atan2(w.windToward.y, w.windToward.x) - turn * 30f * Mathf.Deg2Rad * GameClock.Step;
             w.windToward = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
             if (Sky.Instance != null) Sky.Instance.driveSea = false; // the weather turns it too: by hand now
         }

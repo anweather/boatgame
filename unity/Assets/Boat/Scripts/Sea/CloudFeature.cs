@@ -132,7 +132,7 @@ public class CloudFeature : ScriptableRendererFeature
             var tracedDesc = desc;
             tracedDesc.width = (w + step - 1) / step;
             tracedDesc.height = (h + step - 1) / step;
-            var turn = quarter ? Turns[Time.frameCount % 4] : Vector2.zero;
+            var turn = quarter ? Turns[GameClock.Frame % 4] : Vector2.zero;
             var sparse = new Vector4(turn.x, turn.y, step, 0f);
             var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
             var kept = renderGraph.ImportTexture(history[1 - write]);
@@ -143,7 +143,7 @@ public class CloudFeature : ScriptableRendererFeature
                 data.material = material;
                 data.view = view;
                 data.before = before;
-                data.frame = Time.frameCount % 1024;
+                data.frame = GameClock.Frame % 1024;
                 data.sparse = sparse;
                 data.texel = new Vector4(1f / w, 1f / h, w, h);
                 builder.SetRenderAttachment(traced, 0, AccessFlags.Write);

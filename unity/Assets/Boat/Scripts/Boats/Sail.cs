@@ -82,7 +82,7 @@ public class Sail
         if (side == 0f) side = wants;
         else if (wants != side && Mathf.Abs(free) > 12f && Mathf.Abs(free) < 168f) side = wants;
         // And it swings across in its own time, not at once.
-        float boom = Mathf.MoveTowards(Boom, side * Mathf.Clamp(Mathf.Abs(free), minBoom, sheet), 140f * Time.fixedDeltaTime);
+        float boom = Mathf.MoveTowards(Boom, side * Mathf.Clamp(Mathf.Abs(free), minBoom, sheet), 140f * GameClock.PhysicsStep);
         Boom = boom;
 
         // The sail's chord (mast to boom end) and the wind's angle to it.

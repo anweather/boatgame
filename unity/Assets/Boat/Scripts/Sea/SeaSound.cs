@@ -97,7 +97,7 @@ public class SeaSound : MonoBehaviour
         var sea = Sea.Instance;
         var cam = Camera.main;
         if (sea == null || cam == null || wind == null) return;
-        float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+        float dt = Mathf.Max(GameClock.Step, 1e-4f);
         var eye = cam.transform.position;
         // Under water everything is heard dull and far off.
         bool under = Sailor.Mine != null && Sailor.Mine.Under > 0.05f;
@@ -131,9 +131,9 @@ public class SeaSound : MonoBehaviour
         Set(rain, falling * 0.6f, 1f, dt);
 
         // The boat nearest the view: its water, its landings, its motor.
-        if (Time.time >= nextLook)
+        if (GameClock.Time >= nextLook)
         {
-            nextLook = Time.time + 1f;
+            nextLook = GameClock.Time + 1f;
             boats = FindObjectsByType<Boat>(FindObjectsSortMode.None);
         }
         Boat near = null;
@@ -163,9 +163,9 @@ public class SeaSound : MonoBehaviour
                 thump.pitch = 0.55f;
                 thump.PlayOneShot(landing, Mathf.Clamp01(near.StruckBy / 4f) * close * volume);
             }
-            if (near.Slam > 0.8f && Time.time - lastLanding > 0.35f)
+            if (near.Slam > 0.8f && GameClock.Time - lastLanding > 0.35f)
             {
-                lastLanding = Time.time;
+                lastLanding = GameClock.Time;
                 thump.pitch = Mathf.Clamp(1.3f - near.Slam * 0.08f, 0.7f, 1.3f) * Mathf.Clamp(1.4f - near.design.length / 14f, 0.5f, 1.2f);
                 thump.PlayOneShot(landing, Mathf.Clamp01(near.Slam / 4f) * close * volume);
             }

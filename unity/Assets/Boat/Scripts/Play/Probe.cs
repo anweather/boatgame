@@ -26,7 +26,9 @@ public class Probe : MonoBehaviour
     float arriveWithin = 30f, arrived = -1f, nearest, until, scale = 1f;
     bool ended;
     Vector3 track; // the raft's way over the ground, over some seconds (the helm's)
-    float asked; // (real time) when whoever hurried the stretch last asked whether it was over
+    float asked;
+    bool hurried;
+    float multiplierBefore = 1f;
     static readonly Collider[] near = new Collider[8];
     // One's own body in one's own view (the body has no colliders, so the check above can't see it): the
     // nearest any of its parts came to the eyes (less the part's thickness), and in how many frames one was
@@ -92,9 +94,13 @@ public class Probe : MonoBehaviour
         until = time + forSeconds;
         ended = false;
         asked = Time.realtimeSinceStartup;
-        // (A tour run in a build fixes game time per frame already: the scale is left at 1. TourRunner.)
-        if (TourRunner.Active) scale = 1f;
-        else Time.timeScale = times;
+        if (GameClock.Scripted) scale = 1f;
+        else
+        {
+            if (!hurried) multiplierBefore = GameClock.Multiplier;
+            hurried = true;
+            GameClock.SetMultiplier(times);
+        }
     }
 
     /// <summary>Whether a hurried stretch is over (arrived, or out of time): its numbers then stand still.
@@ -111,7 +117,8 @@ public class Probe : MonoBehaviour
 
     void Slow()
     {
-        if (scale != 1f || Time.timeScale != 1f) Time.timeScale = 1f;
+        if (hurried) GameClock.SetMultiplier(multiplierBefore);
+        hurried = false;
         scale = 1f;
         until = 0f;
         if (mark != null && raft != null) raft.steer = 0f;
@@ -124,10 +131,10 @@ public class Probe : MonoBehaviour
     {
         using var cost = Cost.Of("Probe.Update");
         if (label == null || ended) return;
-        float dt = Time.deltaTime;
+        float dt = GameClock.Step;
         time += dt;
         frames++;
-        if (frames > 3) slowest = Mathf.Max(slowest, Time.unscaledDeltaTime * 1000f);
+        if (frames > 3) slowest = Mathf.Max(slowest, GameClock.FrameTookSeconds * 1000f);
         if (raft != null)
         {
             var p = raft.transform.position;
@@ -209,12 +216,12 @@ public class Probe : MonoBehaviour
         // (Over some seconds: the waves sway it to and fro under the steady way it makes.)
         var going = raft.Body.linearVelocity;
         going.y = 0f;
-        track = Vector3.Lerp(track, going, 1f - Mathf.Exp(-Time.fixedDeltaTime / 3f));
+        track = Vector3.Lerp(track, going, 1f - Mathf.Exp(-GameClock.PhysicsStep / 3f));
         if (track.magnitude > 0.4f && Vector3.Angle(track, fwd) < 70f) fwd = track;
         if (to.sqrMagnitude < 0.01f || fwd.sqrMagnitude < 1e-4f) return;
         // And the sail trimmed as a crew would (Play/Helm): a square sail left braced at 45 degrees on a run
         // pushes the raft as much sideways as ahead, and it crabbed 40 degrees off its way (B22).
-        if (raft.Sail != null) raft.Sail.sheet = Mathf.MoveTowards(raft.Sail.sheet, Helm.BestSheet(raft.Sail), 40f * Time.fixedDeltaTime);
+        if (raft.Sail != null) raft.Sail.sheet = Mathf.MoveTowards(raft.Sail.sheet, Helm.BestSheet(raft.Sail), 40f * GameClock.PhysicsStep);
         float yawRate = raft.Body.angularVelocity.y * Mathf.Rad2Deg;
         raft.steer = Mathf.Clamp(Vector3.SignedAngle(fwd, to, Vector3.up) / 40f - yawRate / 60f, -1f, 1f);
     }

@@ -231,7 +231,7 @@ public class Hull : MonoBehaviour
     // the push that would stop the face's share of the boat in one step.
     Vector3 Slamming(Vector3 centre)
     {
-        float dt = Time.fixedDeltaTime;
+        float dt = GameClock.PhysicsStep;
         float mass = dragMass > 0f ? dragMass : body.mass;
         Vector3 sum = Vector3.zero;
         for (int t = 0; t < wetNow.Length; t++)

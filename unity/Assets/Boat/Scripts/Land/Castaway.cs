@@ -98,14 +98,14 @@ public class Castaway : MonoBehaviour
         if (i == held)
         {
             // (Mine by my own taking, until the host has had time to say otherwise.)
-            if (state == 2 + Me || Time.time - part.taken < 1.5f) return;
+            if (state == 2 + Me || GameClock.Time - part.taken < 1.5f) return;
             held = -1;
         }
         part.state = state;
         if (state != 0) return;
         var to = (Vector3)place;
         bool far = (to - part.t.position).sqrMagnitude > 9f;
-        float k = far ? 1f : 1f - Mathf.Exp(-Time.deltaTime * 14f);
+        float k = far ? 1f : 1f - Mathf.Exp(-GameClock.Step * 14f);
         part.t.SetPositionAndRotation(Vector3.Lerp(part.t.position, to, k), Quaternion.Slerp(part.t.rotation, turn, k));
     }
 
@@ -202,7 +202,7 @@ public class Castaway : MonoBehaviour
             float dock = (at - home.DockHead).magnitude;
             if (dock < ArrivedDock || (at - home.centre).magnitude < home.radius + ArrivedShore)
             {
-                BreezeUntil = SeaClock.World;
+                BreezeUntil = GameClock.World;
                 Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                     "BREEZE let go at {0:0} s of the world's clock, the raft {1:0} m from the dock's head", BreezeUntil, dock));
             }
@@ -240,7 +240,7 @@ public class Castaway : MonoBehaviour
         do
         {
             Sailor.Mine.Strand(Camp, facing);
-            waited += Time.unscaledDeltaTime;
+            waited += GameClock.Step;
             yield return null;
         }
         while (waited < 30f && (waited < 0.6f || Islands.Instance == null || !Islands.Instance.Ready
@@ -691,7 +691,7 @@ public class Castaway : MonoBehaviour
             {
                 held = looked;
                 items[held].state = 2 + me;
-                items[held].taken = Time.time;
+                items[held].taken = GameClock.Time;
                 if (!keeper) NetWorld.Instance.TakeRpc(held);
             }
         }
@@ -723,7 +723,7 @@ public class Castaway : MonoBehaviour
             else
             {
                 part.state = 1;
-                part.taken = Time.time;
+                part.taken = GameClock.Time;
                 NetWorld.Instance.LayRpc(i);
             }
             return;

@@ -100,7 +100,7 @@ ready
 r "$RAFT c.SkipToRaft(); var way = new UnityEngine.Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); Probe.Instance.Begin(\"9 the first crossing\", way); Probe.Instance.SteerTo(Village.Instance.DockHead); Probe.Instance.Hurry(8f, 2400f); return 1;" >/dev/null
 n=0; until [ "$(r 'return Probe.Instance.Finished ? 1 : 0;')" = 1 ] || [ $n -gt 200 ]; do sleep 3; n=$((n+1)); done
 r "return Probe.Instance.Report() + (Probe.Instance.Finished ? \"\" : \" (stopped by the tour's clock)\");" | tee -a "$out.new"
-r "Probe.Instance.SteerTo(null); UnityEngine.Time.timeScale = 1f; return 1;" >/dev/null
+r "Probe.Instance.SteerTo(null); GameClock.SetMultiplier(1f); return 1;" >/dev/null
 
 echo "errors in the console: $((before + $(unity command --no-banner console get --level error --result-only 2>&1 | grep -c '"message"')))" | tee -a "$out.new"
 unity command --no-banner editor.playmode stop >/dev/null 2>&1

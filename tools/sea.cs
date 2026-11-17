@@ -19,10 +19,10 @@ if (sea.past != null)
     r.Append($"asking the weather about another time: {watch.Elapsed.TotalMilliseconds / 200.0:0.000} ms a call ({SeaWaves.Lags.Length} a second)\n");
 }
 // A sea of its own on a clock of its own, fed the same weather: the height under a point over ten minutes.
-var own = SeaClock.Source;
-double start = SeaClock.Now;
+var own = GameClock.Source;
+double start = GameClock.Now;
 double t = start;
-SeaClock.Source = () => t;
+GameClock.Source = () => t;
 var at = UnityEngine.Camera.main.transform.position + new UnityEngine.Vector3(30f, 0f, 30f);
 float last = sea.HeightAt(at), rise = 0f, step = 0f, low = 99f, high = 0f;
 var cost = System.Diagnostics.Stopwatch.StartNew();
@@ -47,5 +47,5 @@ r.Append($"ten minutes: sea from {low:0.00} to {high:0.00} m; the biggest jolt {
 cost.Restart();
 for (int i = 0; i < 2000; i++) sea.HeightAt(at + new UnityEngine.Vector3(i * 0.01f, 0f, 0f));
 r.Append($"a hull corner's sample: {cost.Elapsed.TotalMilliseconds / 2000.0 * 1000.0:0.0} microseconds\n");
-SeaClock.Source = own;
+GameClock.Source = own;
 return r.ToString();

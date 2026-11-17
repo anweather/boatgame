@@ -31,23 +31,23 @@ public class NetBuildTest : MonoBehaviour
         {
             if (host ? Net.ConnectedClientsIds.Count < 2 : !Net.IsConnectedClient) return;
             if (NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || cast.PartCount < 4) return;
-            began = Time.time;
-            stepAt = Time.time + 6f;
+            began = GameClock.Time;
+            stepAt = GameClock.Time + 6f;
             doing = "both in";
         }
-        if (Time.time >= nextLog)
+        if (GameClock.Time >= nextLog)
         {
-            nextLog = Time.time + 0.5f;
+            nextLog = GameClock.Time + 0.5f;
             Log(cast, host);
         }
         // The race for part 2: when both have laid theirs, at the next whole ten seconds of the shared
         // clock that is five or more away (the same moment on both machines).
         if (raceAt < 0 && cast.LogsPlaced >= Castaway.AtStart + 2)
         {
-            raceAt = System.Math.Ceiling((SeaClock.Now + 5.0) / 10.0) * 10.0;
+            raceAt = System.Math.Ceiling((GameClock.Now + 5.0) / 10.0) * 10.0;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET BUILD the race for part 2 is at clock {0:0}", raceAt));
         }
-        if (Time.time < stepAt) return;
+        if (GameClock.Time < stepAt) return;
         if (host) Host(cast, s);
         else Joiner(cast, s);
     }
@@ -55,8 +55,8 @@ public class NetBuildTest : MonoBehaviour
     void Next(float seconds, string what)
     {
         step++;
-        stepAt = Time.time + seconds;
-        phaseFrom = Time.time;
+        stepAt = GameClock.Time + seconds;
+        phaseFrom = GameClock.Time;
         doing = what;
         Debug.Log("NET BUILD " + (Net.IsServer ? "host" : "joiner") + " step " + step + ": " + what);
     }
@@ -95,15 +95,15 @@ public class NetBuildTest : MonoBehaviour
     bool Race(Castaway cast, Sailor s, bool host)
     {
         if (raceAt < 0) return false;
-        if (doing.StartsWith("waiting for the race") && SeaClock.Now >= raceAt - 3.0 && SeaClock.Now < raceAt)
+        if (doing.StartsWith("waiting for the race") && GameClock.Now >= raceAt - 3.0 && GameClock.Now < raceAt)
         {
             StandBy(cast, s, 2, host ? 1f : -1f);
             doing = "at part 2 for the race";
         }
-        else if (doing == "at part 2 for the race" && SeaClock.Now >= raceAt)
+        else if (doing == "at part 2 for the race" && GameClock.Now >= raceAt)
         {
             s.TestClose(true);
-            Next(host ? 4f : 1.5f, "took part 2 at clock " + SeaClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+            Next(host ? 4f : 1.5f, "took part 2 at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
             return true;
         }
         return false;
@@ -120,7 +120,7 @@ public class NetBuildTest : MonoBehaviour
                 break;
             case 1:
                 float off = Flat((Vector3)cast.PartPlace(0) - s.transform.position).magnitude;
-                if (off > 1.6f && Time.time - phaseFrom < 25f) break;
+                if (off > 1.6f && GameClock.Time - phaseFrom < 25f) break;
                 s.TestMove(Vector2.zero);
                 if (off > 1.6f) StandBy(cast, s, 0, 0f);
                 Next(1f, off > 1.6f ? "did not get to part 0 walking (" + off.ToString("0.0", CultureInfo.InvariantCulture) + " m): stood by it" : "walked to part 0");
@@ -256,7 +256,7 @@ public class NetBuildTest : MonoBehaviour
     {
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
-        sb.Append(string.Format(inv, "NET BUILD clock={0:0.00} {1} doing={2} | logs={3} mast={4} done={5} held={6} | parts", SeaClock.Now, host ? "host" : "joiner", doing.Replace(' ', '_'), cast.LogsPlaced, cast.MastPlaced, cast.Done, cast.HeldPart));
+        sb.Append(string.Format(inv, "NET BUILD clock={0:0.00} {1} doing={2} | logs={3} mast={4} done={5} held={6} | parts", GameClock.Now, host ? "host" : "joiner", doing.Replace(' ', '_'), cast.LogsPlaced, cast.MastPlaced, cast.Done, cast.HeldPart));
         for (int i = 0; i < cast.PartCount; i++)
         {
             var p = cast.PartPlace(i);

@@ -223,7 +223,7 @@ public class RobotBody : MonoBehaviour
     /// <summary>... and, in the air on a dive, the way it is going: it flies head first along that, arms ahead.</summary>
     public void Pose(Vector3 eyes, float yaw, float speed, float crouch, bool swimming, float pitch, Vector3? left, Vector3? right, Vector3? headFirst = null)
     {
-        float dt = Time.deltaTime;
+        float dt = GameClock.Step;
         pace = Mathf.Lerp(pace, speed, 1f - Mathf.Exp(-dt / 0.15f));
         // Standing to walking by 2 m/s, to running by 5; swimming, it only stands (the stroke is laid over that).
         float w = swimming ? 0f : Mathf.Clamp01(pace / 2f) * (1f - Mathf.Clamp01((pace - 2f) / 3f)), r = swimming ? 0f : Mathf.Clamp01((pace - 2f) / 3f);
@@ -268,7 +268,7 @@ public class RobotBody : MonoBehaviour
         laid = true;
         if (swims && chest != null)
         {
-            phase = (phase + Time.deltaTime / Mathf.Lerp(TreadSeconds, StrokeSeconds, moving)) % 1f;
+            phase = (phase + GameClock.Step / Mathf.Lerp(TreadSeconds, StrokeSeconds, moving)) % 1f;
             // Forward into the stroke from the hips, riding a little higher so the head stays out.
             hips.SetPositionAndRotation(hips.position + Vector3.up * (Lift * moving), Quaternion.AngleAxis(Mathf.Min(Lean * moving + tilt, 100f), transform.right) * hips.rotation);
             for (int i = 0; i < 2; i++)

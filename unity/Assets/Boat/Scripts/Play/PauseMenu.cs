@@ -426,7 +426,7 @@ public class PauseMenu : MonoBehaviour
         aimed = -1;
         var net = NetSession.Instance;
         bool alone = net == null || !net.Together;
-        Time.timeScale = open && alone ? 0f : 1f;
+        GameClock.Hold(open && alone);
         Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = open;
     }
@@ -595,7 +595,7 @@ public class PauseMenu : MonoBehaviour
             var raft = Raft();
             var save = new Save
             {
-                when = System.DateTime.Now.ToString("s"), world = SeaClock.World, hourShift = sky != null ? sky.HourShift : 0f,
+                when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f,
                 raftThere = raft != null && !raft.Stowed,
                 castaway = cast != null ? cast.Save() : null,
             };
@@ -688,7 +688,7 @@ public class PauseMenu : MonoBehaviour
             yield return null;
         }
         // The clock and the hour.
-        SeaClock.Ahead += save.world - SeaClock.World;
+        GameClock.Ahead += save.world - GameClock.World;
         if (Sky.Instance != null) Sky.Instance.HourShift = save.hourShift;
         // The raft's building, its parts and the storm; then the raft itself where it was.
         if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(save.castaway);

@@ -89,11 +89,11 @@ public class Birds : MonoBehaviour
         var cam = Camera.main;
         if (cam == null || materials.Count == 0) return;
         var eye = cam.transform.position;
-        float hour = Hour, dt = Mathf.Min(Time.deltaTime, 0.05f);
-        double clock = SeaClock.World;
-        if (Time.time >= nextLook)
+        float hour = Hour, dt = GameClock.StepAtMost(0.05f);
+        double clock = GameClock.World;
+        if (GameClock.Time >= nextLook)
         {
-            nextLook = Time.time + 2f;
+            nextLook = GameClock.Time + 2f;
             Look(new Vector2(eye.x, eye.z), hour, clock);
         }
         foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);

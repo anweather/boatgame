@@ -321,7 +321,7 @@ public class Village : MonoBehaviour
         float hour = Sky.Instance != null ? Sky.Instance.hour : 12f;
         bool lit = hour < 6.4f || hour > 17.6f;
         Lit = lit;
-        float t = (float)(SeaClock.Now % 1000.0);
+        float t = (float)(GameClock.Now % 1000.0);
         for (int i = 0; i < fires.Count; i++)
         {
             var (light, flames, size) = fires[i];

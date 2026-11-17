@@ -10,7 +10,7 @@ using UnityEngine;
 public class NetWorld : NetworkBehaviour
 {
     readonly NetworkVariable<double> clockAhead = new();   // the sea's clock less the network's time
-    readonly NetworkVariable<double> worldAhead = new();   // SeaClock.Ahead
+    readonly NetworkVariable<double> worldAhead = new();
     readonly NetworkVariable<float> hourShift = new();
     readonly NetworkVariable<bool> byHand = new();
     readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
@@ -54,12 +54,12 @@ public class NetWorld : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (!IsServer) SeaClock.Source = () => NetworkManager.ServerTime.Time + clockAhead.Value;
+        if (!IsServer) GameClock.UseHost(() => NetworkManager.ServerTime.Time + clockAhead.Value);
     }
 
     public override void OnNetworkDespawn()
     {
-        if (!IsServer) SeaClock.Source = null;
+        if (!IsServer) GameClock.UseReal();
     }
 
     void Update()
@@ -96,9 +96,9 @@ public class NetWorld : NetworkBehaviour
                     if (Quaternion.Angle(turn, partTurn[i]) > 1.5f) partTurn[i] = turn;
                 }
             }
-            double ahead = SeaClock.Now - NetworkManager.ServerTime.Time;
+            double ahead = GameClock.Now - NetworkManager.ServerTime.Time;
             if (System.Math.Abs(ahead - clockAhead.Value) > 0.02) clockAhead.Value = ahead;
-            if (System.Math.Abs(SeaClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = SeaClock.Ahead;
+            if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;
             if (sky != null)
             {
                 if (hourShift.Value != sky.HourShift) hourShift.Value = sky.HourShift;
@@ -118,8 +118,8 @@ public class NetWorld : NetworkBehaviour
         if (cast != null && (raftParts.Value & 512) != 0 && partPlace.Count == cast.PartCount && partTurn.Count == partPlace.Count)
             for (int i = 0; i < partPlace.Count; i++) cast.ShowPart(i, partPlace[i], partTurn[i]);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
-        SeaClock.Speed = 1f;
-        SeaClock.Ahead = worldAhead.Value;
+        GameClock.Speed = 1f;
+        GameClock.Ahead = worldAhead.Value;
         if (sky != null)
         {
             sky.HourShift = hourShift.Value;

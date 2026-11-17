@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // The open sea in a scene: gives the wave bank its energy from the weather (SeaWaves, D12), keeps the
-// waves on the shared clock (SeaClock), hands them to the shader every frame, and answers "how high is
+// waves on the shared clock (GameClock), hands them to the shader every frame, and answers "how high is
 // the water here, and how is it moving" for anything that floats (Hull). One mesh follows the camera:
 // fine near the view and coarser out to the horizon, snapped to its fine step so it doesn't swim. The
 // mesh's place is also the origin the waves are measured from, on the CPU and in the shader.
@@ -102,7 +102,7 @@ public class Sea : MonoBehaviour
     {
         get
         {
-            double now = SeaClock.Now;
+            double now = GameClock.Now;
             if (settled && now == advancedTo && originX == advancedX && originZ == advancedZ && mixedSeed == seed
                 && mixedFlat == flat && Same(mixedWeather, weather)) return waves;
             Mix(now);
@@ -259,7 +259,7 @@ public class Sea : MonoBehaviour
             // The remembered sea at whole ticks of the shared clock, blended between: the same on every machine.
             // (Update and FixedUpdate read the clock a little apart: a time just outside the tick keeps it.)
             // (By the world's time, as the weather goes: hurried on, the sea follows the hurried weather.)
-            double world = now + SeaClock.Ahead;
+            double world = now + GameClock.Ahead;
             long tick = (long)System.Math.Floor(world / Tick);
             if (remembered && world / Tick > mixedTick - 0.1 && world / Tick < mixedTick + 1.1) tick = mixedTick;
             if (!remembered || tick != mixedTick)
@@ -346,7 +346,7 @@ public class Sea : MonoBehaviour
         Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, 0f));
         Shader.SetGlobalFloat(HsId, w.SignificantHeight);
 
-        Gusts(SeaClock.Now);
+        Gusts(GameClock.Now);
         Shader.SetGlobalVectorArray(GustId, gust);
         Shader.SetGlobalFloat(GustsId, weather.gusts);
 
@@ -356,7 +356,7 @@ public class Sea : MonoBehaviour
         if (detail == null) detail = Detail(seed);
         var toward = weather.windToward.sqrMagnitude > 1e-6f ? weather.windToward.normalized : Vector2.right;
         float speed = weather.WindSpeed, run = 0.25f + 0.05f * speed;
-        double now = SeaClock.Now;
+        double now = GameClock.Now;
         float dt = double.IsNaN(driftedAt) ? 0f : Mathf.Clamp((float)(now - driftedAt), 0f, 0.25f);
         driftedAt = now;
         for (int i = 0; i < drifted.Length; i++)

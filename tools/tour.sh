@@ -44,7 +44,7 @@ once() {
   run="$1.run"
   w="$(cygpath -w "$run")"
   rm -f "$run" "$1.new"
-  timeout 900 "$exe" -tour "$w" $quick $from $times -screen-width 640 -screen-height 360 -screen-fullscreen 0 -detail 0 -logFile "$(cygpath -w "$2")" >/dev/null 2>&1
+  timeout 900 "$exe" -tour "$w" $quick $from $times $TOUR_ARGS -screen-width 640 -screen-height 360 -screen-fullscreen 0 -detail 0 -logFile "$(cygpath -w "$2")" >/dev/null 2>&1
   { git -C "$here" log --oneline -1 | cut -c1-70; cat "$run" 2>/dev/null; } > "$1.new"
   sum=$(tail -n +2 "$1.new" | grep -v '^(the tour took ' | sed 's/slowest frame -\?[0-9]* ms/slowest frame _ ms/' | sha1sum | cut -c1-12)
   echo "the run in one number: $sum" >> "$1.new"

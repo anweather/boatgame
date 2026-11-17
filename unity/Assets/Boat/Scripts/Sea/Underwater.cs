@@ -108,7 +108,7 @@ public class Underwater : MonoBehaviour
             was = 0f;
             return;
         }
-        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        float dt = GameClock.StepAtMost(0.05f);
         var eye = cam.transform;
 
         // The light down here: the day's, less with depth.

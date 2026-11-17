@@ -112,11 +112,11 @@ public class Wake : MonoBehaviour
         using var cost = Cost.Of("Wake.LateUpdate");
         var cam = Camera.main;
         if (material == null || cam == null) return;
-        owed = Mathf.Min(owed + Time.deltaTime, 3f * StepTime);
+        owed = Mathf.Min(owed + GameClock.Step, 3f * StepTime);
         int steps = Mathf.FloorToInt(owed / StepTime);
         if (steps == 0) return;
         owed -= steps * StepTime;
-        if (Time.time >= nextLook) Look();
+        if (GameClock.Time >= nextLook) Look();
 
         // The square under the view, on whole texels, so the ripples don't swim as it moves.
         float texel = span / size;
@@ -191,7 +191,7 @@ public class Wake : MonoBehaviour
     // What there is to push the water: looked for now and then.
     void Look()
     {
-        nextLook = Time.time + 1f;
+        nextLook = GameClock.Time + 1f;
         hulls = FindObjectsByType<Hull>(FindObjectsSortMode.None);
         sailors = FindObjectsByType<Sailor>(FindObjectsSortMode.None);
         blades.Clear();

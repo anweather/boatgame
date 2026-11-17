@@ -5,13 +5,25 @@ using UnityEngine;
 
 // The tour, run by the game itself in a build (tools/tour.sh): started with "-tour <file>" ("-tour-quick" for
 // three stretches), it plays the same stretches as the old Editor tour did, through the same Probe, and writes a
-// line of numbers for each, then quits. Game time is fixed per frame (Time.captureDeltaTime: one physics step a
-// frame), so the game runs as fast as it can draw and every run takes the same steps: no Editor, no clock to wait
-// on. A played build is wrecked at the start, as the tour wants.
+// line of numbers for each, then quits. The game clock is scripted (GameClock.UseScript, D17): a fixed step a frame
+// from a fixed start, one physics step a frame times the multiplier ("-tour-times <x>"), so the game runs as fast as
+// it can draw and every run takes the same steps: no Editor, no clock to wait on. A played build is wrecked at the
+// start, as the tour wants.
 public class TourRunner : MonoBehaviour
 {
-    /// <summary>A tour is running: Probe.Hurry leaves the time scale alone (time is fixed per frame already).</summary>
     public static bool Active { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void ScriptedFromTheFirstFrame()
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        if (System.Array.IndexOf(args, "-tour") < 0) return;
+        float times = 1f;
+        for (int i = 0; i + 1 < args.Length; i++)
+            if (args[i] == "-tour-times") float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out times);
+        GameClock.SetMultiplier(times);
+        GameClock.ScriptSteps();
+    }
 
     string file;
     bool quick;
@@ -27,7 +39,6 @@ public class TourRunner : MonoBehaviour
         Active = true;
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
-        Time.captureDeltaTime = Time.fixedDeltaTime;
         Application.logMessageReceived += (text, stack, type) => { if (type == LogType.Error || type == LogType.Exception) errors++; };
         StartCoroutine(Run());
     }
@@ -51,15 +62,12 @@ public class TourRunner : MonoBehaviour
         float began = Time.realtimeSinceStartup;
         Castaway c = null;
         while (c == null || !c.Begun || c.Waiting || Sailor.Mine == null || Probe.Instance == null) { c = Castaway.Instance; yield return null; }
-        // The shared clock from a fixed moment, whatever the loading took: the same weather and sea every run.
-        double from = Time.timeAsDouble;
-        // ("-tour-from <seconds>" begins it later in the world's weather: B35, the first crossing when the wind has backed.)
         double clock = 30.0;
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == "-tour-from") double.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out clock);
-        SeaClock.Source = () => clock + (Time.timeAsDouble - from);
-        SeaClock.Ahead = 0.0;
+        GameClock.UseScript(clock);
+        GameClock.Ahead = 0.0;
         yield return Seconds(1f);
         var p = Probe.Instance;
         var s = Sailor.Mine;
@@ -202,9 +210,9 @@ public class TourRunner : MonoBehaviour
         }
 
         Line($"errors in the log: {errors}");
-        Line($"(the tour took {Time.realtimeSinceStartup - began:0} s of the clock for {Time.time:0} s of game time)");
+        Line($"(the tour took {Time.realtimeSinceStartup - began:0} s of the clock for {GameClock.Time:0} s of game time)");
         Active = false;
-        Time.captureDeltaTime = 0f;
+        GameClock.UseReal();
         Application.Quit();
     }
 }

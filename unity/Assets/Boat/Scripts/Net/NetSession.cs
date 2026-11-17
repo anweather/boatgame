@@ -238,20 +238,20 @@ public class NetSession : MonoBehaviour
         if (Net.IsServer && session == null) Status = $"hosting here (port {Port}), {Net.ConnectedClientsIds.Count} aboard";
         else if (Net.IsServer) Status = $"hosting: join code {session.Code}, {Net.ConnectedClientsIds.Count} aboard";
         // (A test: once joined, this machine's player takes the tiller and puts it hard over.)
-        if (testTiller && Net.IsConnectedClient && Time.timeSinceLevelLoad > 8f && Sailor.Mine != null)
+        if (testTiller && Net.IsConnectedClient && GameClock.Time > 8f && Sailor.Mine != null)
         {
             testTiller = false;
             Sailor.Mine.TestTake(Grip.Tiller, new Vector2(1f, 0f));
         }
         // (A test: once joined, this machine's player goes over the side and takes hold of the boat's side
         // with one hand; and the other machine's looks at it and takes hold of it, to pull it aboard.)
-        if (testOverboard && Net.IsConnectedClient && Time.timeSinceLevelLoad > 9f && Sailor.Mine != null)
+        if (testOverboard && Net.IsConnectedClient && GameClock.Time > 9f && Sailor.Mine != null)
         {
-            if (testAt == 0f) { testAt = Time.time; Sailor.Mine.TestLeap(false); }
-            else if (Time.time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
+            if (testAt == 0f) { testAt = GameClock.Time; Sailor.Mine.TestLeap(false); }
+            else if (GameClock.Time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
         }
         // (A test of tying up together: the host lays the raft by the dock; the joiner, aboard it, makes it fast.)
-        if (testTie && Village.Instance != null && Sailor.Mine != null && Time.timeSinceLevelLoad > 10f)
+        if (testTie && Village.Instance != null && Sailor.Mine != null && GameClock.Time > 10f)
         {
             Boat raft = null;
             foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) raft = b;
@@ -261,9 +261,9 @@ public class NetSession : MonoBehaviour
             Bollard post = null;
             foreach (var p in Bollard.All) if (p.above > 1f && (post == null || Vector3.Dot(p.Top - Village.Instance.DockHead, side) > 0f)) post = p;
             // (Laid there again every two seconds until the joiner's line is on: untied, it drifts off.)
-            if (raft != null && post != null && Net.IsServer && raft.TiedTo == null && Time.time >= testAt && Net.ConnectedClientsIds.Count > 1)
+            if (raft != null && post != null && Net.IsServer && raft.TiedTo == null && GameClock.Time >= testAt && Net.ConnectedClientsIds.Count > 1)
             {
-                testAt = Time.time + 2f;
+                testAt = GameClock.Time + 2f;
                 var at = post.Top + way * 2.2f - side * 0.6f;
                 at.y = 0.2f;
                 var turn = Quaternion.LookRotation(-way, Vector3.up);
@@ -273,13 +273,13 @@ public class NetSession : MonoBehaviour
                 raft.Sail.set = 0f;
                 if (tieStep++ == 0) Debug.Log("NET TIE the host lays the raft at the dock's head (again every 2 s until it is tied)");
             }
-            else if (raft != null && post != null && !Net.IsServer && Net.IsConnectedClient && Time.timeSinceLevelLoad > 18f)
+            else if (raft != null && post != null && !Net.IsServer && Net.IsConnectedClient && GameClock.Time > 18f)
             {
                 var s = Sailor.Mine;
-                if (tieStep == 0) { tieStep = 1; testAt = Time.time; s.TestTake(null, Vector2.zero); s.TestClose(false); }
-                else if (tieStep == 1 && Time.time - testAt > 1f) { tieStep = 2; s.TestTake(Grip.Painter, Vector2.zero); }
-                else if (tieStep == 2 && Time.time - testAt > 2f) { tieStep = 3; s.TestLookAndHold(() => post.Top); }
-                else if (tieStep == 3 && Time.time - testAt > 3f)
+                if (tieStep == 0) { tieStep = 1; testAt = GameClock.Time; s.TestTake(null, Vector2.zero); s.TestClose(false); }
+                else if (tieStep == 1 && GameClock.Time - testAt > 1f) { tieStep = 2; s.TestTake(Grip.Painter, Vector2.zero); }
+                else if (tieStep == 2 && GameClock.Time - testAt > 2f) { tieStep = 3; s.TestLookAndHold(() => post.Top); }
+                else if (tieStep == 3 && GameClock.Time - testAt > 3f)
                 {
                     tieStep = 4;
                     var bow = raft.transform.TransformPoint(raft.PainterCleat);
@@ -302,28 +302,28 @@ public class NetSession : MonoBehaviour
         if (testSave && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             var menu = FindFirstObjectByType<PauseMenu>();
-            if (saveStep == 0) { saveStep = 1; testAt = Time.time; }
-            else if (saveStep == 1 && Time.time - testAt > 10f)
+            if (saveStep == 0) { saveStep = 1; testAt = GameClock.Time; }
+            else if (saveStep == 1 && GameClock.Time - testAt > 10f)
             {
                 saveStep = 2;
                 menu.SaveNow();
-                Debug.Log("NET SAVE saved at clock " + SeaClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+                Debug.Log("NET SAVE saved at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
             }
-            else if (saveStep == 2 && Time.time - testAt > 16f)
+            else if (saveStep == 2 && GameClock.Time - testAt > 16f)
             {
                 saveStep = 3;
                 Castaway.Instance.SkipToSea();
-                Debug.Log("NET SAVE jumped to the open sea at clock " + SeaClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+                Debug.Log("NET SAVE jumped to the open sea at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
             }
-            else if (saveStep == 3 && Time.time - testAt > 26f)
+            else if (saveStep == 3 && GameClock.Time - testAt > 26f)
             {
                 saveStep = 4;
                 menu.LoadNow();
-                Debug.Log("NET SAVE loaded at clock " + SeaClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+                Debug.Log("NET SAVE loaded at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
             }
         }
         // (A test: once joined and aboard, this machine's player stands at its boat's starboard edge with open hands.)
-        if (testEdge && Net.IsConnectedClient && Time.timeSinceLevelLoad > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
+        if (testEdge && Net.IsConnectedClient && GameClock.Time > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
         {
             testEdge = false;
             var b = Sailor.Mine.boat;
@@ -334,23 +334,23 @@ public class NetSession : MonoBehaviour
         // (A test, the host's: with a crew member joined, jump ahead to the village; then hurry time on, to 12 times.)
         if (testWarp && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
-            if (warpStep == 0) { warpStep = 1; testAt = Time.time; }
-            else if (warpStep == 1 && Time.time - testAt > 8f)
+            if (warpStep == 0) { warpStep = 1; testAt = GameClock.Time; }
+            else if (warpStep == 1 && GameClock.Time - testAt > 8f)
             {
                 warpStep = 2;
                 Castaway.Instance.SkipToVillage();
                 Debug.Log("NET WARP the host jumps to the village");
             }
-            else if (warpStep == 2 && Time.time - testAt > 18f)
+            else if (warpStep == 2 && GameClock.Time - testAt > 18f)
             {
                 warpStep = 3;
-                for (int i = 0; i < 4; i++) SeaClock.Faster();
-                Debug.Log("NET FASTER time at " + SeaClock.Speed + " times");
+                for (int i = 0; i < 4; i++) GameClock.Faster();
+                Debug.Log("NET FASTER time at " + GameClock.Speed + " times");
             }
-            else if (warpStep == 3 && Time.time - testAt > 28f)
+            else if (warpStep == 3 && GameClock.Time - testAt > 28f)
             {
                 warpStep = 4;
-                SeaClock.Speed = 1f;
+                GameClock.Speed = 1f;
                 Castaway.Instance.SkipToStorm();
                 Debug.Log("NET WARP the host jumps to the storm");
             }
@@ -360,26 +360,26 @@ public class NetSession : MonoBehaviour
         if (testBreeze && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             var c = Castaway.Instance;
-            if (breezeStep == 0) { breezeStep = 1; testAt = Time.time; }
-            else if (breezeStep == 1 && Time.time - testAt > 6f)
+            if (breezeStep == 0) { breezeStep = 1; testAt = GameClock.Time; }
+            else if (breezeStep == 1 && GameClock.Time - testAt > 6f)
             {
                 breezeStep = 2;
                 var wreck = IslandPlan.Wreck(Sea.Instance != null ? Sea.Instance.seed : 1);
                 c.SkipToRaft();
                 c.Place(c.Site + Vector3.up * 0.15f, Quaternion.LookRotation(new Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y), Vector3.up));
-                Debug.Log("NET BREEZE the raft made, both aboard, at clock " + SeaClock.World.ToString("0.00", CultureInfo.InvariantCulture));
+                Debug.Log("NET BREEZE the raft made, both aboard, at clock " + GameClock.World.ToString("0.00", CultureInfo.InvariantCulture));
             }
-            else if (breezeStep == 2 && Time.time - testAt > 36f)
+            else if (breezeStep == 2 && GameClock.Time - testAt > 36f)
             {
                 breezeStep = 3;
                 var home = IslandPlan.Home(Sea.Instance != null ? Sea.Instance.seed : 1);
                 var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
                 var head = new Vector3(home.DockHead.x, 0.2f, home.DockHead.y);
                 c.Place(head + way * 40f, Quaternion.LookRotation(-way, Vector3.up));
-                Debug.Log("NET BREEZE the raft laid 40 m off the dock's head at clock " + SeaClock.World.ToString("0.00", CultureInfo.InvariantCulture));
+                Debug.Log("NET BREEZE the raft laid 40 m off the dock's head at clock " + GameClock.World.ToString("0.00", CultureInfo.InvariantCulture));
             }
         }
-        if (testPull && Net.IsServer && Time.timeSinceLevelLoad > 24f && Sailor.Mine != null)
+        if (testPull && Net.IsServer && GameClock.Time > 24f && Sailor.Mine != null)
         {
             testPull = false;
             Sailor.Mine.TestLookAndHold(() =>
@@ -387,7 +387,7 @@ public class NetSession : MonoBehaviour
                 foreach (var other in NetSailor.All)
                     if (other != null && !other.IsOwner && other.InWater)
                     {
-                        if (Time.frameCount % 60 == 0 && Camera.main != null)
+                        if (GameClock.Frame % 60 == 0 && Camera.main != null)
                         {
                             var to = other.Eyes - Camera.main.transform.position;
                             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET PULL TRY {0:0.00} m off, {1:0} degrees off the look, looking at {2}, could help {3}, holding {4}/{5}",
@@ -400,7 +400,7 @@ public class NetSession : MonoBehaviour
             });
         }
         // (A test: a few pictures of what this machine sees, twenty seconds in.)
-        if (filmTo != null && Time.timeSinceLevelLoad > 20f)
+        if (filmTo != null && GameClock.Time > 20f)
         {
             var meter = FindFirstObjectByType<FrameMeter>();
             var hud = FindFirstObjectByType<HelmHud>();
@@ -422,7 +422,7 @@ public class NetSession : MonoBehaviour
         var sb = new StringBuilder();
         sb.Append(string.Format(inv, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000}",
             Time.realtimeSinceStartup, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
-            SeaClock.Now, SeaClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f));
+            GameClock.Now, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0}", b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,

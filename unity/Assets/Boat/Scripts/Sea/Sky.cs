@@ -59,7 +59,7 @@ public class Sky : MonoBehaviour
     public float HourShift { get => hourShift; set => hourShift = value; }
 
     /// <summary>Days of the shared clock since the midnight before it started (the hour is its fraction).</summary>
-    public double Days => SeaClock.World / Colony.Day + (startHour + hourShift) / 24.0;
+    public double Days => GameClock.World / Colony.Day + (startHour + hourShift) / 24.0;
 
     /// <summary>Puts the hour by hand, and it stands there (a tool's view).</summary>
     public void SetHour(float h)
@@ -270,13 +270,13 @@ public class Sky : MonoBehaviour
         Shader.SetGlobalFloat(FromPassId, 0f);
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
-        if (probe != null && Time.time >= nextProbe && !noProbe)
+        if (probe != null && GameClock.Time >= nextProbe && !noProbe)
         {
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
             var cam = Camera.main;
             if (cam != null) probe.transform.position = cam.transform.position;
             probe.RenderProbe();
-            nextProbe = Time.time + 2f;
+            nextProbe = GameClock.Time + 2f;
         }
     }
 
@@ -289,8 +289,8 @@ public class Sky : MonoBehaviour
         // steady fresh breeze, so neither a change of wind strength nor a turn of the wind where you are
         // shifts the whole sky.
         var toward = WeatherCells.Steering(seed) * 8f;
-        SeaClock.Run();
-        double now = SeaClock.World;
+        GameClock.Run();
+        double now = GameClock.World;
         SetF(CoverageId, 0.9f);
         // Cirrus everywhere, thicker as a warm front comes (the first sign).
         SetF(CirrusId, force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus));
@@ -308,10 +308,10 @@ public class Sky : MonoBehaviour
         placeHere = at;
         // The sea remembers the wind through the weather, while the weather drives it.
         if (sea != null) sea.past = driveSea && Application.isPlaying ? pastWeather ??= Past : null;
-        if (bakeRow < 0 && Time.realtimeSinceStartup >= nextRegion)
+        if (bakeRow < 0 && GameClock.Reached(nextRegion))
         {
             // The regional weather round the camera, a kilometre a texel: it changes over minutes.
-            nextRegion = Time.realtimeSinceStartup + 0.5f;
+            nextRegion = GameClock.Next(0.5f);
             var unwrapped = new Vector2((float)(toward.x * drift * now), (float)(toward.y * drift * now));
             driftNow = unwrapped;
             WeatherCells.Now(seed, now, at, systems);
@@ -335,7 +335,7 @@ public class Sky : MonoBehaviour
             nextProbe = 0f;
             nextAmbient = 0f;
         }
-        if (Time.realtimeSinceStartup >= nextAir || Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
+        if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
         var sunLight = lightNow * adapt;
         // Under a veil the sun reaching the lower clouds is dimmer.
         SetF(SunDimId, Veiled(Here));
@@ -373,7 +373,7 @@ public class Sky : MonoBehaviour
     // sky's light on the tops of clouds, and on their bases the sky's light dimmed and the sea's glow.
     void Air(Vector3 dir, Vector4 sunLight)
     {
-        nextAir = Time.realtimeSinceStartup + 0.5f;
+        nextAir = GameClock.Next(0.5f);
         airHour = hour;
         var s = new Vector3(sunLight.x, sunLight.y, sunLight.z);
         Vector3 horizonSum = Vector3.zero, topSum = Vector3.zero;
@@ -436,16 +436,16 @@ public class Sky : MonoBehaviour
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
         RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.storm, h.rainSheet * 0.7f));
-        if (Time.time >= nextAmbient && !noAmbient)
+        if (GameClock.Time >= nextAmbient && !noAmbient)
         {
-            nextAmbient = Time.time + 5f;
+            nextAmbient = GameClock.Time + 5f;
             DynamicGI.UpdateEnvironment(); // the ambient light, from the sky as it is now
         }
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
         var own = Felt(sea.weather, windHere, h);
-        sea.weather = Breeze(own, SeaClock.World);
-        SayBreeze(own, sea.weather, SeaClock.World);
+        sea.weather = Breeze(own, GameClock.World);
+        SayBreeze(own, sea.weather, GameClock.World);
     }
 
     // The first breeze in the log (B35's proofs): a line a minute while it blows, and once let go, at 0, 30, 60, 90
@@ -612,7 +612,7 @@ public class Sky : MonoBehaviour
             shadows.Create();
         }
         // Every other frame is plenty (clouds drift slowly); on whole texels, so the shadows don't swim.
-        if (Time.frameCount % 2 == 0)
+        if (GameClock.Frame % 2 == 0)
         {
             float texel = shadowSpan / shadowTexels;
             var corner = new Vector2(Mathf.Floor((at.x - shadowSpan * 0.5f) / texel) * texel, Mathf.Floor((at.y - shadowSpan * 0.5f) / texel) * texel);
@@ -636,7 +636,7 @@ public class Sky : MonoBehaviour
                 });
             }
         }
-        shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-Time.deltaTime / 0.4f));
+        shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-GameClock.Step / 0.4f));
         Shader.SetGlobalFloat(ShadowHereId, shadowHere);
     }
 
