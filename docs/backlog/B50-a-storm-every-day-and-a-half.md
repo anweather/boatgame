@@ -19,6 +19,11 @@ seas and it has constant storms going on." One region of the map where a
 storm is nearly always overhead: a place to dread, to skirt, and to steer
 by, since its cloud and lightning stand on the horizon from far off.
 
+And: "maybe we add an intensity dial for storms too ... more frequent
+lesser storms, then a big storm every certain while, so we could have
+light rain versus huge waves and lightning." Most storms are small; now
+and then a great one comes; and the whole range can be turned up or down.
+
 ## Now
 
 - A day is 48 minutes by default (`Sea/Pace.cs`, day length; settable in
@@ -71,7 +76,24 @@ by, since its cloud and lightning stand on the horizon from far off.
    (default: a storm overhead 80% of the time inside it). Its edge is not
    a wall in the rules: the storms thin out over a few kilometres. Add
    "Stormy seas" to the glossary.
-8. All of it beside the pace's settings: `pace.json`, the command line,
+8. **Every storm has a size, from the seed,** on one scale from light to
+   great:
+   - *light:* rain, a fresh wind (about wind level 3), waves under 2 m,
+     no lightning;
+   - *middling:* a hard wind (about 4), waves to 4 m, some lightning;
+   - *great:* a gale and more (5.5 and up), waves of 6 to 8 m, the sky
+     black, lightning throughout.
+   What a storm does (wind, waves, rain, lightning, how dark) all follows
+   its size, smoothly between those.
+   Settings: **how often a great one comes** (default: about one storm in
+   five, not on a fixed beat), and **an overall dial** that scales every
+   storm's size (1 as above; 0.5 makes the great ones middling; 0 leaves
+   only rain).
+   **The signs say the size:** a great storm's towers stand taller and
+   darker and show lightning from further off, and its signs begin
+   earlier, so a crew can tell from the sky which kind is coming. In the
+   stormy seas, storms are mostly great (its own setting).
+9. All of it beside the pace's settings: `pace.json`, the command line,
    the debug panel (F2), with what each number does in `unity/CLAUDE.md`.
 
 ## Done when
@@ -100,6 +122,17 @@ by, since its cloud and lightning stand on the horizon from far off.
   the sky's drawing range that way, and a picture for the user in
   `docs/backlog/pictures/B50/`). With how stormy set to 0, the region is
   gone and the world's counts are unchanged.
+- Sizes: of the 180 days' storms at the village, between 10% and 30% are
+  great and at least half are light, and the gaps between great ones are
+  not all alike (shortest under half the longest). For one light, one
+  middling and one great storm in play at the same place: the wind level,
+  the highest wave, the rain, and the count of lightning flashes, each
+  rising with the size (a table). With the dial at 0.5, the greatest wave
+  over the 180 days is under 5 m; at 0, no lightning and no wave over 2 m.
+  `tools/weather.mjs` prints each coming storm's size.
+- Told apart from the sky: for a light and a great storm coming, by
+  script from 15 minutes out, the towers' height and the first lightning
+  seen differ (numbers), and a picture of each coming for the user.
 - The forecast is exact: three storms in play within 30 s of the tool's
   time.
 - Two players: the joiner's storms are the host's (`pace.mjs net`), with
