@@ -358,6 +358,7 @@ public partial class Sky : MonoBehaviour
         if (!probesForced) probesOwn = QualitySettings.realtimeReflectionProbes;
         probesForced = true;
         QualitySettings.realtimeReflectionProbes = true;
+        QualitySettingsUnchanged();
     }
 
     void ProbesBack()
@@ -365,6 +366,14 @@ public partial class Sky : MonoBehaviour
         if (!probesForced) return;
         probesForced = false;
         QualitySettings.realtimeReflectionProbes = probesOwn;
+        QualitySettingsUnchanged();
+    }
+
+    static void QualitySettingsUnchanged()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.ClearDirty(QualitySettings.GetQualitySettings());
+#endif
     }
 
     Vector3 playedWay = Vector3.down;
