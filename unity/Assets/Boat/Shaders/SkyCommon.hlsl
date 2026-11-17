@@ -34,6 +34,7 @@ float4 _CloudRegionRect;  // x0, z0, 1 / size (round the camera, in the world)
 float2 _CloudWindDir;     // the way the clouds drift (x, z), for their tops leaning downwind
 float4 _CloudWind;        // x, z: how far the clouds have drifted (m); y: how far they've boiled; w: time (s)
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
+TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float3 _SunDirection, _SunColor;
 float _SunDisc;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
@@ -385,6 +386,27 @@ float Density(float3 p, float dist, out float local, out float storm)
     return max(saturate(v * 4.0) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)), sheets) * boost;
 }
 
+float LandTops(float3 p)
+{
+    float layer = saturate((p.y - _CloudBase) / (_CloudTop - _CloudBase));
+    float2 lean = _CloudWindDir * layer * 2500.0;
+    float land = 0.0;
+    for (int isle = 0; isle < 4; isle++)
+    {
+        float2 off = p.xz - lean - _CloudLand4[isle].xy;
+        float apart = max(length(off) - 360.0, 0.0);
+        float within = saturate(1.0 - apart * apart * _CloudLand4[isle].z);
+        land = max(land, _CloudLand4[isle].w * within * within);
+    }
+    return land > 0.0 ? _CloudBase + 0.6 * smoothstep(0.0, 0.8, land) * (_CloudTop - _CloudBase) + 100.0 : 0.0;
+}
+
+bool AboveEveryCloud(float3 p)
+{
+    float roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (p.xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).r;
+    return _CloudRegionRect.w > 0.5 && p.y > roof && p.y > LandTops(p);
+}
+
 // How much cloud lies between a point and the sun (optical depth), in steps that grow outward.
 // Far clouds take fewer samples (samples 3, near 6) over the same reach.
 float TowardSun(float3 p, float3 sun, int samples)
@@ -395,7 +417,7 @@ float TowardSun(float3 p, float3 sun, int samples)
         if (j >= samples) break;
         t += step;
         float l, s;
-        depth += Density(p + sun * t, -1.0, l, s) * step;
+        if (!AboveEveryCloud(p + sun * t)) depth += Density(p + sun * t, -1.0, l, s) * step;
         step *= 1.9;
     }
     return depth * _CloudDensity;
@@ -426,6 +448,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         ds = clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
         float3 pc = o + d * t;
         float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
+        if (AboveEveryCloud(p))
+        {
+            t += ds;
+            continue;
+        }
         float local, storm;
         float dens = Density(p, t, local, storm);
         if (dens > 0.001)
