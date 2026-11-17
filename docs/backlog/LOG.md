@@ -1787,6 +1787,11 @@ entry is in `docs/backlog/README.md`.
   the views over the lagoon (`island` 262.6, `dock-night` 308.9, `reef-under` 336.3 fps; T06's tip medians 258 to
   267 and 313 to 323: within 7%). Not the two players: nothing here touches playing together, saves, startup or the
   scene's builder, and B64's merge on this machine ran it.
+  - After rebasing over B61 (land and sea breezes): compile, the EditMode tests and the core tests (50) passed
+    again; the quick and the full scripted runs again (kept: quick cce588839958, full af073713368c): the first
+    trip's lines (the crossing, tied up, the new mast) are as before the rebase; leaving the wreck island (111 to
+    97 m full, 104 to 75 m quick), leaving the village under sail (9 to 37 m), and the open sea and storm scenes
+    moved with B61's breeze (the woven sail before the wind now 34 m and 11 deg, the raft's own sail 42 m).
 - Not proved: how the calm lagoon looks and feels (the pictures); whether a fifth is the right share for every
   reef (one setting for all).
 - Found on the way:
