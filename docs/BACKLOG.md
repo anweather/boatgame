@@ -88,8 +88,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B40 | On the longship the person steering cannot see over the stern, so cannot see the rudder: should they stand or sit higher? | S | decide | builder | B36 | Andrew's answer; the longship is not in the played game yet |  |
-| S01 | A written study of the 5e game's engine for effects on materials (cells that get damp, wet, burn, and spread) | M | doing | mac |  |  | `branch study/5e-effects-engine, docs/studies/5e-effects-engine.md` |
-| X01 | Effects on the cells of a boat (damp, wet, burning wood, spreading over a big boat), from the 5e game's engine; not on the sea, or coarser there | L | later | builder | S01 | the study, then a spec |  |
+| S01 | A written study of the 5e game's engine for effects on materials (cells that get damp, wet, burn, and spread) | M | done | mac |  |  | `docs/studies/5e-effects-engine.md` |
+| X01 | Effects on the cells of a boat (damp, wet, burning wood, spreading over a big boat), from the 5e game's engine; not on the sea, or coarser there | L | decide | builder | S01 | Andrew's answers to the study's eight questions (docs/studies/5e-effects-engine.md, the end), then a spec |  |
 
 ## Ideas with no task yet
 
