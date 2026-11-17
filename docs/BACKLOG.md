@@ -19,6 +19,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T03 | Each machine keeps its own expected numbers for the scripted run (the Mac and the PC each repeat exactly but differ from each other), so a task built on the Mac is judged against the Mac | S | done | builder (mac) | T02 |  | `docs/backlog/T03-each-machines-own-numbers.md` |
 | T04 | The scripted run gives the same numbers after a change that does nothing in play: today adding one unused setting to the sky moves its hash, so it cannot tell a drawing change from a play change | M | later | builder | T03 | a spec; found by the PC check of B44, docs/backlog/LOG.md |  |
 | T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | done | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
+| T06 | The frame-rate check's views fix their own weather, so a change to when storms come does not change what they draw (B55's island view lost 7.7% only because its sky cleared) | S | later | builder (pc) |  | a spec; found by B55, docs/backlog/LOG.md |  |
 | L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | done | curator |  |  | `docs/backlog/L01-agreed-words.md` |
 | L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | ready | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
