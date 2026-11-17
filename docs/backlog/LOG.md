@@ -448,3 +448,59 @@ entry is in `docs/backlog/README.md`.
 - For the user: does the steering oar show which way the raft will turn (the pictures)? The dugout canoe now has a
   steering oar too, not a hung rudder: right? The longship: should its helm stand (or sit higher) at the tiller, so
   it can see over its stern?
+
+## B42 One game clock, so a test run can be repeated and sped up (2026-11-16, Blocked)
+- Did: on branch `task/B42-one-game-clock` (d55dc15, not merged). `GameClock` (D17, in place of `SeaClock`) is the
+  one clock: every read of Unity's time in game code goes through it, only it sets `Time.timeScale` and
+  `Time.captureDeltaTime`, and its source is real, the host's (`NetWorld` shares a moment, the network's time then
+  and the multiplier) or scripted (`TourRunner` from the first frame, `-tour-times <x>`). The multiplier by hand is
+  Shift F5 (1, 2, 4, 8; only the host's): F5 keeps its meaning (the day and the weather up to 30 times, which the
+  physics cannot follow) so a front can still be watched come through, and F4 puts both back.
+  `tools/tour.sh [quick] repeat <n>`, `quick times <x>`, a closing hash line; `tools/lint.mjs` rule `clock`.
+- What made runs differ (one flag at a time, uncommitted, three full runs each on one build): measured first, five
+  full runs agreed on 2 of 14 lines (the crossing aground 0 to 2 s; away from the village under sail 18 to 124 m,
+  aground 0 to 38 s; tied at the dock aground 54 to 74 s, aboard 42 to 100%; the storm holding on 36 to 69 deg; hands
+  empty 39 to 180 deg; swimming 9 to 19 m). (1) The run fixed its step only once loaded, so frames and physics
+  steps fell differently each run: fixed alone, 7 of 14 agree (up to the open sea). (2) The weather where the player
+  is refreshed every 0.5 s of real time (`Sky.Apply`): with (1) fixed but not this, 6 of 14, parting from the first
+  stretch after the breeze (under sail out of the village -27 to -26 m, the dock aground 58 to 72 s). Both fixed: 14
+  of 14 in three runs, one hash. (3) Islands built on other threads: made no difference with (1) and (2) fixed (the
+  same hash with and without); made at once in a scripted run all the same. Probe's 15 s real-time timeout and
+  Castaway's wait: not causes (the run asks every frame; the wait now counts game time).
+- Proved: `tools/tour.sh repeat 5` on one build: 14 of 14 lines the same, hash 3706e01788d7 in all five; `quick repeat
+  5`: 4 of 4, d161ba823bb5. `node tools/lint.mjs`: 0 clock warnings in game code (149 before), "no errors"; a
+  `float lintProbe = Time.time;` added to `Sea/Wake.cs` is an error. `tools/net.sh <folder> 30`: two players, the
+  raft at most 0.42 m apart, the host's rudder 35, the blade 35.0 on both; `60 local warp`: the host runs the whole
+  game at 2 for the hurried part, each machine's shared clock ran 2.00 s a second, the world's time ahead of it at
+  most 0.01 s apart, the raft at most 0.77 m apart outside the jumps (its 1620 m is the comparison straddling a
+  jump, as in B35). `tools/bench.sh` views fair sea, island, the storm at 2560x1440, the code before this task
+  (9da377d) against this, alternating: the storm 439.9 to 436.1 fps (-0.9%), the island 319.3 to 313.0 (-2.0%), the
+  fair sea in six pairs 242.0 to 237.2 (-2.0%; the last three pairs alone 237.7 to 237.6); the main thread the same
+  to 0.01 ms in every view. The crossing at normal speed by script: 5 min 50 s (5 min 54 s before; within 10 s).
+  Tests all pass; `tools/build.sh` succeeds; `tools/tour.txt` and `tools/tour-quick.txt` committed on the branch.
+  The decision record: `docs/adr/0017-one-game-clock.md`, D17 in the index.
+- Not proved: **"faster is the same" holds for the way made, not for the time taken.** The first crossing at 1, 2, 4,
+  8, 16 times: 620, 620, 620, 621, 620 m the way meant (within 1 m), but arrived in 5 min 50 s, 5 min 54 s, 5 min
+  50 s, 5 min 54 s, 5 min 54 s: 4 s apart, not 1. Traced: 1 and 2 times part at the seventh decimal place of the
+  raft's height within the first 8 physics steps and are 1.5 cm apart at 70 s; the crossing's end, which touches
+  ground (aground 1 to 4 s), makes that 4 s. Ruled out by trying: the gusts (worked out once a frame, now at each
+  physics step: kept, it moved the crossing 5 min 54 s to 5 min 50 s at 1 times), the weather's refresh and the
+  reef's colliders on whole steps of game time (kept; no change to the crossing). Left, read from the code and not
+  proved: what runs once a frame that the physics feels, most likely the player's place and weight on deck
+  (`Sailor.Update`). So the limit as a number: no time-taken limit holds at all (2 times already differs by 4 s);
+  the way made holds to 16 times; above 4 times per-frame springs fall behind game time (`StepAtMost`, 0.05 s).
+  Before that limit was put back, the storm at 8 times threw the view to infinity (233 errors, the raft carried to
+  -757 m). New task for it (the curator's row): the player's own movement, and anything else a frame at a time that
+  the physics reads, on physics steps, so a multiplier gives the same run.
+- Found on the way: against the committed run from before, two lines moved outside the old spread: away from the
+  village by oar 68 m the way meant (74 to 79 in five runs before; 76 on this branch before the gust change), away
+  from the village under sail 122 m but -61 m the way meant (-27 to -7 before; -38 before the gust change), no longer
+  aground. Q3's knife edge, not tuned. The scripted run is slower to run: 182 to 196 s of wall time for the full one
+  (153 to 165 before): the weather refreshes on game time, five times as often a real second. The 99th-percentile frame
+  is about 0.3 ms longer in all three views (6.2 against 5.85 ms), the main thread the same: not found. `tools/tour.sh`
+  now stops if the build it starts does not say "Succeeded" (it ran an old build twice before); it caught one.
+  `GameClock.StepAtMost`'s callers (birds, fish, spray, the sailor) step at most 0.05 s a frame: at 8 times they run at
+  half speed. The Editor was not restarted: it stayed at 2.4 to 3.2 GB, 12.7 GB or more free.
+- For the user: F5 still hurries only the day and the weather, and Shift F5 the whole game (2, 4, 8): right, or should
+  F5 be the whole game? Is a scripted run that is the same every time but 4 s different at another speed good enough
+  to merge now, with the player's movement on physics steps as its own task?
