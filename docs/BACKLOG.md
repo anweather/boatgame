@@ -56,7 +56,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | done | builder (pc) |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
 | B53 | The lagoon is calm: inside the reef the open sea's waves are as high as outside today (the reef keeps only the breaking waves down) | M | later | builder (pc) | B06 | a spec; found by B06, docs/backlog/LOG.md |  |
 | B54 | The first trip's straight line crosses the reef top where the surf now breaks: in one of three scripted runs the raft turned broadside and spun 35 m from the dock and took a minute longer | S | decide | builder | B06 | Andrew: should the first trip be able to go wrong on the reef, or should the starting wind lead through the gap? |  |
-| B07 | The storm looks like a storm | M | ready | builder (pc) |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
+| B07 | The storm looks like a storm | M | doing | builder (pc) |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | ready | builder (pc) |  |  | `docs/backlog/B05-sound.md` |
 | B41 | Swimming at the raft, the view now goes inside something about 7% of the time (it was never, before today): find what changed and put it right | S | later | builder |  | a spec; found by B36, docs/backlog/LOG.md |  |
 | B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
