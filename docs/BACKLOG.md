@@ -48,7 +48,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | done | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
-| B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | doing | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
+| B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | done | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
 | B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | ready | builder |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
 | B07 | The storm looks like a storm | M | ready | builder |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | ready | builder |  |  | `docs/backlog/B05-sound.md` |
