@@ -1,0 +1,113 @@
+# B50. Days of 20 minutes, and a storm about every day and a half
+
+**Size:** L · **Milestone:** M1 · **Needs:** B48 (storms reach the islands), B43 (the pace settings)
+
+## Goal
+
+The user, 2026-11-17: "A full game day might be too long, 48 minutes.
+Let's assume that the session is an hour. Maybe we should have 20 minute
+days and then have a storm every day and a half so we have a mix of
+daytime storms and nighttime storms. Make sure it's all configurable so
+we can tune it."
+
+In an hour of play a crew lives through three days and nights and meets
+about two storms, some by day and some by night. Every number is a
+setting.
+
+## Now
+
+- A day is 48 minutes by default (`Sea/Pace.cs`, day length; settable in
+  `pace.json`, on the command line and on the debug panel).
+- Storms now reach every place (B48), but rarely: about 9 or 10 in 30
+  days **of play time** at the village and the starting island, the first
+  at the village after 2 days 5 hours of play. That is one about every 70
+  hours; the user wants one about every 30 minutes.
+- Why so rare: storms are born only on a low's cold front and in its warm
+  sector, the lows sit on a grid 100 by 120 km and drift at 20 m/s, and a
+  place meets at most 6 or 7 cold fronts in 24 hours. B48's builder
+  judged that moving the tracks cannot close the gap; the weather's
+  design (the weather-systems decision, D11: "one or two towers in view")
+  has to give.
+- The weather's pace setting hurries everything together, so it cannot do
+  this alone: at the pace needed, a storm would pass in seconds.
+- B48's numbers beside the pace's: `TrackSpread` 0.5, `StormShare` 0.75,
+  `QuietStart` 2400 s.
+
+## Build
+
+1. **The default day is 20 minutes.**
+2. **How often a storm comes is its own setting**, in days: 1.5 by
+   default. Change how the weather makes storms so that a place meets one
+   about that often, whatever the day length and the weather's pace are
+   set to (the interval follows the day length: 1.5 days of 20 minutes is
+   30 minutes). Choose how: smaller, quicker, closer systems; storms of
+   their own between the fronts; or another way. Say why, and write it
+   into D11's "As built" with what was given up.
+3. **A storm keeps its shape in time whatever the interval:** settings for
+   how long one lasts overhead (default 4 minutes) and how long its signs
+   come before it (default at least 6 minutes from the first sign), so
+   that a shorter interval does not make storms that pass in seconds or
+   arrive unannounced. Every storm has its signs in order; none comes
+   bare (B48 found one that did: no veils, towers and wind only).
+4. **By day and by night:** the times of day storms come at are spread,
+   not locked to one hour, with the interval at 1.5 days and at other
+   values.
+5. **The quiet start** is a setting in days (default 1: no storm over the
+   home waters in a new world's first day).
+6. **Nothing random** (the no-chance rule, D2): the same seed and
+   settings give the same storms on every machine; `tools/weather.mjs`
+   forecasts them exactly; a second player takes the host's settings; a
+   save keeps them.
+7. All of it beside the pace's settings: `pace.json`, the command line,
+   the debug panel (F2), with what each number does in `unity/CLAUDE.md`.
+
+## Done when
+
+- With the defaults, over 60 hours of play (180 days) at the village, the
+  starting island, the middle of the first crossing and three places 20
+  km apart (`node tools/weather.mjs storms`): each place meets between 90
+  and 150 storms (one every 24 to 40 minutes on average); the longest gap
+  at any of them is under 90 minutes; none in a world's first 20 minutes
+  at the two home places. The table is in the log.
+- By day and by night: of each place's storms, between 30% and 70% have
+  their middle at night (the sun below the horizon).
+- With the interval set to 3 days and to 0.75: the counts follow (about
+  half, about double, each within 25%).
+- With the day set to 48 minutes and the interval left at 1.5: a storm
+  about every 72 minutes (within 25%).
+- Each storm lasts between 2 and 8 minutes overhead with the defaults; for
+  the first ten at the village, the signs come in order and the first is
+  at least 6 minutes before the storm. No bare storm in the 180 days at
+  any of the six places (a count, by the tool).
+- The forecast is exact: three storms in play within 30 s of the tool's
+  time.
+- Two players: the joiner's storms are the host's (`pace.mjs net`), with
+  the interval changed on the host.
+- A save keeps the new settings; an older save loads with the world's own.
+- The first trip is as it was: its line in the scripted run (the
+  crossing, the gust, the row in, the new mast) is unchanged but for what
+  the 20-minute day changes, said line by line; `repeat 2` agrees with
+  itself.
+- **What an hour of play is like, as numbers:** from a new world, for the
+  first 60 minutes at the village: when each night falls and ends, when
+  each storm's first sign shows, when it is overhead and when it has
+  gone. In the log, for the user.
+- The frame rate is not worse (three views within 3%).
+- The always-checks, both lint rules clean.
+
+## Not in this task
+
+- What storms do to a moored raft or to a crew with empty hands (B48
+  found a storm rolls a tied raft over): say what happens now, with
+  storms this frequent; do not tune it.
+- How a storm looks or sounds (B07, B05).
+- The great storm of the user's story idea (S02).
+- Choosing the final numbers: the user's, by playing.
+
+## Notes
+
+- With a storm every 30 minutes, lasting 4 and announced 6 or more ahead,
+  about a third of all play is "a storm is coming or here". That is what
+  was asked for; the settings are how it gets tuned.
+- The scripted run's scenes in the weather's own wind will move. The storm
+  skip point stays forced unless the real thing can replace it safely.
