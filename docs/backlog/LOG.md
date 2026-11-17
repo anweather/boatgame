@@ -650,3 +650,43 @@ entry is in `docs/backlog/README.md`.
 - For the user: is a storm about every three days of game time (about 90 of the 48-minute days) what you meant,
   or one every two to four 48-minute days (some 30 times as often, which the tracks alone cannot give)? How long
   should the quiet start be? Should a moored raft be rolled by a storm at the dock?
+
+## B44 The game runs well on the Mac's graphics chip: the PC's check (2026-11-17, not merged)
+- Did: the Mac's five commits, rebased cleanly onto `u1-sailing-test` (baeaf9f), were checked on the PC
+  and pushed as `task/B44-fast-on-the-mac-rebased` (530f887). Not merged: the quick scripted run's hash
+  is not the tip's, as the check asked. The Mac wrote no entry here; its numbers are in its commit
+  messages and `docs/backlog/pictures/B44/numbers.txt`.
+- Proved on the PC (RTX 4080 Super, 2560x1440):
+  - Frame rate, `tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island,the-storm`, three runs:
+    fair-sea 316.0, 309.9, 316.7 (median 316.0; best tip 255.9, +23%); island 326.3, 317.4, 325.6
+    (325.6; 313.1, +4%); the-storm 489.7, 482.7, 489.2 (489.2; 442.2, +11%). The rule for this check
+    was the curator's: two runs of the same code here differ by 4 to 7%, so each median was to be
+    within 7% of the best tip number instead of 3%. All three are above it.
+  - Always: the scene rebuilt and compiled; EditMode tests all passed; lint no errors; node tests 31
+    pass; the build succeeded; `net.mjs 30`: two players each, the rudder 35, the blade 35.0 on both,
+    the raft at most 0.27 m apart.
+- Not proved: the quick scripted run. The tip gives d0473b987e89, twice (its committed scene and a
+  rebuilt one). B44 gives 638349a669ee and 33da74bc9cf5 (two scene rebuilds; they differ only in
+  "let go 0.01 s" against "0.00 s"). The lines moved: the first crossing 6 min 17 s to 6 min 09 s,
+  aground 4 to 1 s; tied up 4 to 5 m; the new mast 142 to 136 m, aground 15 to 3 s, tipped 12 to
+  18 deg; away from the wreck 104 to 105 m; the storm holding on 22 to 15 m, tipped 43 to 51 deg.
+  What moves it is not the drawing:
+  - B44's first commit alone (1a59068): cd52976fcb51. The same with Sky.cs put back to before the
+    commit (the old ambient light, `DynamicGI.UpdateEnvironment` every 5 s) but keeping its new
+    `ambientCompute` field and the scene that sets it: cd52976fcb51 again. So the new ambient light's
+    code changes nothing in play.
+  - The tip with only that field added to `Sky` (unused, null in the rebuilt scene): 7e6b7f91ae45,
+    with the way made 104 to 105 m and the storm 0.54 to 0.55 m/s.
+  - On B44's tip: the cloud pass's sea check (`CloudFeature.SeaHidesBelow`) stubbed out, and the old
+    `UpdateEnvironment` put back: still 33da74bc9cf5.
+  So the hash cannot say "only drawing changed": the scripted run plays differently when a serialized
+  field is added to `Sky` or the scene refers to one more asset. Whether B44 should merge with these
+  lines as the PC's new expected numbers is the curator's call.
+- Found on the way:
+  - The scripted run is not steady against changes that do nothing in play (a new field on `Sky`, a
+    compute shader the scene refers to). Its cause was not traced (inferred: an order of objects or
+    assets that something in the physics or the updates follows). A task for the curator: find what
+    it follows, so the hash means "play is the same".
+  - The Editor rewrites `Sky.mat`'s `_CirrusCover` (0.3 to 0.85) whenever it opens; the stash "PC
+    Sky.mat drift before B44 check" holds one such change.
+- For the user: none.
