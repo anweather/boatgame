@@ -11,6 +11,7 @@
   "tasks": [
     { "id": "T01", "name": "The backlog as a file with dependencies, and a script that says what is next", "group": "process", "size": "S", "status": "done", "who": "curator", "needs": [], "spec": "tools/backlog.mjs" },
     { "id": "C01", "name": "No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones", "group": "process", "size": "S", "status": "done", "who": "curator", "needs": ["T01"], "spec": "tools/lint.mjs" },
+    { "id": "T02", "name": "The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder", "group": "process", "size": "L", "status": "doing", "who": "mac", "needs": [], "spec": "docs/backlog/T02-tools-in-node.md" },
     { "id": "L01", "name": "Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced", "group": "process", "size": "S", "status": "done", "who": "curator", "needs": [], "spec": "docs/backlog/L01-agreed-words.md" },
     { "id": "L02", "name": "Rewrite the glossary and every doc in the agreed words, in plain sentences", "group": "process", "size": "M", "status": "ready", "who": "curator", "needs": ["L01"], "spec": "docs/backlog/L01-agreed-words.md" },
     { "id": "L03", "name": "Rename things in the code to the agreed words", "group": "process", "size": "M", "status": "later", "who": "builder", "needs": ["L02"], "waits": "a spec" },
