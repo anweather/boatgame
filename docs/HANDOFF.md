@@ -149,7 +149,9 @@ now; releases only when asked). From 2026-11-16 and 17:
 1. **Three builders now** (T07: a second clone, `C:\Users\Andrew\Development\boatgame-2`, its own Editor,
    lane `pc2`; a graphics lock in `tools/lib/lock.mjs`). Start each PC builder for ONE task with "`take pc`" or
    "`take pc2`" in its own folder, never touching the other's folder or Editor (kill an Editor only by its pid).
-   Memory is the limit: about 4 GB free with both Editors. The PC queue: T06, B53, B59, B62, B56, B60 (fog, after
+   **Memory is the limit:** with both Editors open and full checks running, the PC (31 GB) ran out and Claude Code
+   killed check runs of two tasks (B58, T06, 2026-11-17). Since then the second Editor is closed and one PC
+   builder works; use the second only for light tasks, or with more memory. The PC queue: T06, B53, B59, B62, B56, B60 (fog, after
    calm), then B63 and T09 need specs.
 2. **The Mac's first queue is done** (T03, B11, B09 done; B10 waits on the user). Sent two more at its end:
    T05 (every test file runs), B51 (the birds' round in a 20-minute day), then B57 (half of what you carry
