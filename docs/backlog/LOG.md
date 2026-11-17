@@ -1846,3 +1846,51 @@ entry is in `docs/backlog/README.md`.
   - `tools/sky.mjs` leaves Play mode running unless given `--stop`; a bench run beside it is slowed by a third
     (this task's first bench was, and was run again).
 - For the user: should the rays be stronger (now a 7 to 9% darkening in the bands; the photograph's are deeper)?
+
+## W01 A kind of weather is one pattern (2026-11-17, Done)
+- Did: a kind of weather is now one class (`Scripts/Sea/WeatherKind.cs`): it declares its settings once
+  (`WeatherSetting`: name, default, range, what it does, the debug panel's label and step), answers how much of it is
+  at a place at a moment (`Here`), and lists its warning signs in order with their lead times; `WeatherKinds` finds
+  every kind in the game's code by itself. Storms, the stormy seas, the home waters and the breezes moved onto it
+  (`Storms.Overhead`, `StormySeas`, `HomeWaters`, `LandAndSeaBreeze.Breezes`); `PaceSettings` holds their settings by
+  place (`pace[Storms.StormDays]`, 48 at most, still sent byte for byte), and `pace.json`, the command line,
+  `weather.mjs`'s flags, the debug panel's rows, the host's share and the save (by name, version 8, an older save's
+  names read) all come from the declarations. `WeatherKinds.Spells`/`Next` (when it comes and goes) and `SignsBefore`
+  (its signs: bare, out of order) work for any kind; `WeatherAhead.Storms`, `NextStorm` and `SignsBefore` are the
+  storms' calls of them. `weather.mjs kinds` and `weather.mjs kind <name>` are the tool.
+- Proved:
+  - `dotnet test core` 56 passed (50 before, all of them unchanged, `core/Tests/editor-numbers.txt` untouched);
+    `weather.mjs kept` from the Editor rewrote it byte for byte the same. The .NET tables before and after (storms
+    180 days at the six places with every storm listed, the stormy seas with waves, the home waters, the breeze day,
+    strong day and reach, three weather-ahead tables) identical but for one line of words ("changed by the flags" is
+    said once now, not once a group of flags). `weather.mjs storms`, `home`, `kind storms --both`: identical, number
+    for number (the breeze day: one line differs in its last digit, -0.000 against 0.000 and 3.6412 against 3.6413,
+    Mono against .NET; not run --both before the change).
+  - The signs tool: `weather.mjs kind storms` (and `WeatherKindTests.NoStormComesBareAtTheSixPlaces` in the core)
+    over 180 days (60 hours) at the six B50 places: 0 bare, 0 out of order, 119 storms at each of across20/40/60 as
+    `weather.mjs storms`, the least lead 6.6 min.
+  - A test kind in one file (`Editor/Tests/WeatherKindTests.cs`, `Squalls`, added for each test and taken out):
+    its settings in `pace.json`'s text, the command line (`-test-squall-days`), `weather.mjs`'s flags and `kind`
+    table (6 squalls in 6 days, none bare), and a save (Editor only), with no other file changed. The core lists
+    the test file in `core/Tests/Tests.csproj` once.
+  - The scripted run unchanged: on the tip it branched from (830a81b), full 96b6cbe74c6d and quick 29a7c2022c9c;
+    on the branch the same two hashes, only the slowest frames differ (17 to 30 ms against 18 to 27 and so on).
+    After rebasing over B53 (the calm lagoon): the quick run 0b838e993080 on the tip (5d233c0) and on the rebased branch alike.
+  - Two players: `net.mjs 30` 0.39 m apart at most (0.43 before), both see both, the rudder 35; `net.mjs save` and
+    `breeze` as on the tip (the breeze 0.00 deg, 0.000 apart). `pace.mjs save`: "the pace it was saved with",
+    the breeze at the dock kept through a save.
+  - Speed: the first try at the indexers made the core's weather tests 1.7 to 2.5 times slower; reading the storm
+    settings once a gather (`Storms.Numbers`) brought the 50 old tests back to 37.5 s (39.9 s before).
+  - Lint no errors; `tests.mjs` all passed (19 classes); `node --test tools` 56 passed.
+- Layers: lint; compile and EditMode tests; the core tests; tool tests; the full and quick scripted runs (before and
+  after, and quick again after the rebase); build and two players (`net.mjs 30`, `save`, `breeze`) and
+  `pace.mjs save`, since the pace is shared and saved. Frame rate not benched: nothing drawn changed and the
+  per-frame weather reads its settings once a gather (the core's timings above).
+- Not proved: the debug panel's new rows by eye (a row of three a kind, built from the labels; the storms' "lasts"
+  now goes down to 0.5 min, its range, not 1).
+- Found on the way:
+  - `net.mjs 30 local save` says "the host never loaded" on the tip as on the branch.
+  - A new kind's file needs a line in `core/World/World.csproj` (it lists the game's files); T10's split of the
+    Sea folder could make that a folder.
+  - A save is version 8 now; an older build refuses it as newer.
+- For the user: nothing.
