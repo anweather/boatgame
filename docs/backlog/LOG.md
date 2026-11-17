@@ -1671,3 +1671,67 @@ entry is in `docs/backlog/README.md`.
   clip if it is already near full scale; listen for it when two people play.
 - Found on the way: none.
 - For the user: is a crew mate 3 m off barely over a great storm (+2 dB) the hardness you want?
+
+## B61 Land and sea breezes, at about 600 m (2026-11-17, Done)
+- Did: the user's second answer (2026-11-17): of about 600 m, about 9 minutes, a breeze blowing past 13 h or a faster
+  raft, he chose "Accept ~600 m"; the spec's dawn line now says about 600 m in 6 minutes and its answer section
+  records it. Finished the checks the branch had not run, on the tip: `pace.mjs save` now saves the nine breeze
+  settings and the breeze at the dock's head and reads them back; the breeze in `unity/docs/weather-and-storms.md`
+  (settings table, a section, the tools), D11's As built and the handoff. Three changes beyond the numbers, from the
+  run before, now merged: the breeze is whole for its first 750 m from the shore (gone at 3 km); each island's
+  breeze is added, not averaged (a small sandy island 460 m off the home island had halved the village's); the
+  breeze is not in the sea's memory of the wind, so it raises no waves.
+- Proved (this Mac):
+  - At the dock on day 3, every game hour (`weather.mjs breeze --light --core`, the weather's own at most 1.41):
+    offshore (6 to 28 degrees off straight out) from 22 h to 10 h, 2.80 at 6 h; still at 11, 20 and 21 h; onshore
+    (153 to 167 degrees) from 12 h to 19 h, 2.10 at 15 h. At level 4 and more under 10% added, none in a storm
+    (`BreezeTests`).
+  - Reach (`breeze reach`): 100% to 0.5 km, 97% at 1 km, 42% at 2, 13% at 2.5, 0 at 3 and 5 km.
+  - Leaving at dawn (`pace.mjs breeze`, day 3, untied at the dock's head at 6 h, sail up, nobody rowing): 155, 310,
+    435, 508, 545, **596 m** at minutes 1 to 6 (the target: about 600). At 14 h: 5 to 8 m for 5 minutes, 51 m at 6
+    (it stays). Sailing in at 14 h from 600 m (the dawn's distance): arrived (within 15 m of the dock's head) in
+    5 min 14 s. From the tool's 800 m: 184 m short at 6 min, and not arrived in 10 (`--minutes 10`: the sea breeze
+    dies at 20 h at 182 m off and the land breeze carries it back out to 369 m by 2 h).
+  - A save in play (`pace.mjs save`): the pace with the breezes at 1.5 and 2.5, 4 km, 10/14/19 h and 22/5/10 h
+    saved, changed to the defaults (the breeze at the dock 1.57 at 10.17 h), loaded: the same pace ("the pace it was
+    saved with"); the breeze at the dock 2.17 at 7.26 h before saving, 2.13 at 7.43 h after loading.
+  - The scripted runs against the tip's on the same scene build (T04: the tip run first with its own rebuilt scene,
+    full 23948ca2254f, quick 63218e5016a1; then with the branch's built scene, full ab20575cee38, quick
+    62f23c04bca8, against the branch's 0cd1403b0b08 and 8653a4b51297). On one scene build the first trip's lines
+    (1, 10, the first crossing, tied up, the new mast) are the same, line for line; the scene rebuild alone moved
+    them (the quick first crossing 9 min 16 s with one build, 9 min 12 s with the other, on the tip as on the
+    branch). Moved by the breeze, after landing: quick "2 away from the wreck island" 104 to 75 m (the wreck cay's
+    and the village's breezes then) and "6 the storm, holding on" (tipped 50 to 31 deg); full lines 2, 4, 5, 13, 11,
+    6, 7, 12, 8 and 15 (the hour and place of each scene's wind), and 16 most: before the wind 2.25 to 0.33 m/s on
+    the raft's sail, 2.49 to 0.75 on the woven (+293%). Line 16 sets `driveSea` off and sails in the sea's weather
+    as it was left after washing up on the village's beach; there the breeze nearly cancels the weather's own wind
+    (inferred, not measured), so it no longer measures the woven sail. Kept after the rebase onto e3673d8: full
+    3e8b807fb6f7, quick 2b56b57e0e67 (`tools/tour.mac.txt`, `tools/tour-quick.mac.txt`).
+  - Two players: `net.mjs 30`: two players each, the rudder 35, the blade 35.0 on both, the raft at most 0.44 m
+    apart. `pace.mjs net 60`: the joiner took the host's pace; 53 moments, the hour 0.07 minutes of the day apart,
+    the weather's time 0.02 s, the wind 7.99 degrees and 0.193 of a wind level apart: each reports the wind at its
+    own player, and the host swam 60 m from the joiner on the raft, 185 and 236 m from the shore, where the breeze
+    alone points 0.3 and 5.5 degrees (worked out in the Editor), in a felt wind of level 0.8 (the breeze nearly
+    cancelling the weather's). `net.mjs 170 local breeze`: the joiner's wind 0.00 deg apart throughout, the
+    strength 0.393 apart only in the 4 s the starting wind's gust rose and fell (0.000 elsewhere); the tip on the
+    same scene: 0.081 in the same 4 s.
+  - Frame rate (`bench.mjs` 2560x1440, five views, one run each, the tip then the branch): fair-sea 32.1/32.2,
+    island 32.5/32.4, island-ashore 33.8/33.3, village-night 40.1/40.2, dock-night 32.7/34.0 fps; all within 2%.
+  - Lint no errors; `tests.mjs` all passed (18 classes after the rebase); `dotnet test core` 50 passed; `node
+    --test tools` 56 passed (before and after the rebase).
+- Layers: lint; compile and the EditMode tests; the core tests; tool tests; the quick and full scripted runs; build
+  and two players (`net.mjs 30`, `pace.mjs net`, `net.mjs breeze`); frame rate; a save in play; the spec's lines.
+- Not proved: how the darker water and the leaning smoke look (pictures in `docs/backlog/pictures/B61/`, taken from
+  the raft at sea level, where the band is hard to see); whether the breezes feel right in play.
+- Found on the way:
+  - The scripted run's line 16 (the woven sail against the raft's) now sails in a near-calm left from the village's
+    beach and no longer measures the sail: it wants its own wind.
+  - `net.mjs 170 local breeze` never lets the starting wind go (0 moments after), on the tip as on the branch; B35's
+    run had 126.
+  - `SoundMeter.Mix` (`Scripts/Sound/SoundMeter.cs:229`) throws IndexOutOfRangeException every frame in Play mode in
+    the Editor (logged before, not fixed).
+  - `pace.mjs net` compares the wind at each player's own place; with the breezes, near an island
+    the wind differs from place to place by several degrees, so `pace.mjs net`'s wind line wants both players
+    together.
+- For the user: sailing home in the afternoon works from about 600 m, not from 800 m (the sea breeze dies at 20 h):
+  is that enough?
