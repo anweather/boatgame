@@ -32,7 +32,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B58 | The Editor's view looks like the game when it is not playing: today the sea is milky, spikes stand in the near water and the clouds are blocky (the user, 2026-11-17) | S | ready | builder (pc) |  |  | `docs/backlog/B58-the-editor-view-looks-right.md` |
+| B58 | The Editor's view looks like the game when it is not playing: today the sea is milky, spikes stand in the near water and the clouds are blocky (the user, 2026-11-17) | S | doing | builder (pc2) |  |  | `docs/backlog/B58-the-editor-view-looks-right.md` |
 | B01 | The scripted run sails the whole first crossing and says how long it took | S | done | builder |  |  | `docs/backlog/B01-tour-the-first-crossing.md` |
 | B22 | The first crossing takes about six minutes | S | done | builder | B01 |  | `docs/backlog/B22-the-first-crossing-in-six-minutes.md` |
 | B02 | Two players build the raft together | M | done | builder |  |  | `docs/backlog/B02-two-build-the-raft.md` |
