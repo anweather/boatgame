@@ -66,7 +66,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | ready | builder (mac) |  |  | `docs/backlog/B11-washed-up.md` |
+| B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | doing | builder (mac) |  |  | `docs/backlog/B11-washed-up.md` |
 | B09 | Flax: something to find on another island and carry home | M | ready | builder (mac) |  |  | `docs/backlog/B09-something-to-carry.md` |
 | B10 | The village weaves the flax into a bigger sail, and the raft is faster for it | L | ready | builder (mac) | B09 |  | `docs/backlog/B10-the-village-makes.md` |
 
