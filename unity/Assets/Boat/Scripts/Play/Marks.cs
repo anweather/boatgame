@@ -33,7 +33,7 @@ public static class Marks
         if (s.TieAt.HasValue) return Mark.Painter;
         if (s.LookingAt != null) return Of(s.LookingAt.grip);
         if (s.CouldHelp != null) return Mark.Hand;
-        if (s.LooseAt.HasValue) return s.Carrying != 0 ? Mark.Plus : Mark.None;
+        if (s.LooseAt.HasValue) return s.Carrying != 0 || s.LoosePuts ? Mark.Plus : Mark.None;
         if (s.CouldBoard != null && (s.Swimming || s.HangingOn != null)) return Mark.Side;
         return Mark.None;
     }

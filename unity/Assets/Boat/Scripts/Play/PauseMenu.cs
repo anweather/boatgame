@@ -23,7 +23,7 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    public const int SaveVersion = 5;
+    public const int SaveVersion = 6;
 
     [System.Serializable]
     public class Save
@@ -53,6 +53,8 @@ public class PauseMenu : MonoBehaviour
         public bool newMastUsed, newMastMoved;
         public Vector3 newMastAt;
         public Quaternion newMastTurn;
+        public List<LooseSaved> loose = new();
+        public List<FlaxPull> pulls = new();
     }
 
     /// <summary>Where one of a session's crew was (by their sign-in id, else "client N"): aboard the raft at a
@@ -79,6 +81,8 @@ public class PauseMenu : MonoBehaviour
         if (save == null || save.version <= 0) { problem = "The save will not read"; return null; }
         if (save.version > SaveVersion) { problem = Newer; return null; }
         save.crew ??= new List<CrewPlace>();
+        save.loose ??= new List<LooseSaved>();
+        save.pulls ??= new List<FlaxPull>();
         return save;
     }
 
@@ -618,6 +622,11 @@ public class PauseMenu : MonoBehaviour
                 save.newMastAt = mast.transform.position;
                 save.newMastTurn = mast.Turn;
             }
+            if (LooseThings.Instance != null)
+            {
+                save.loose = LooseThings.Instance.Save(raft);
+                save.pulls = new List<FlaxPull>(Flax.Pulls);
+            }
             if (raft != null)
             {
                 save.tiedTo = raft.TiedTo != null ? raft.TiedTo.Index : -1;
@@ -725,6 +734,7 @@ public class PauseMenu : MonoBehaviour
             raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
+        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null);
         yield return null;
         // You.
 

@@ -49,6 +49,7 @@ public class FrameMeter : MonoBehaviour
         new() { name = "reef-under",    clock = 2400, hour = 13f,   place = "reef-under",    wind = -1f },
         new() { name = "the-storm",     clock = 660,  hour = 15.5f, place = "the-storm",     wind = -1f, storm = true },
         new() { name = "surf",          clock = 60,   hour = 10f,   place = "surf",          wind = -1f },
+        new() { name = "flax",          clock = 2400, hour = 15.5f, place = "flax",          wind = -1f },
     };
 
     // A view's place from the seed: the wreck island's beach looking out to the smoke; the village's clearing
@@ -95,6 +96,13 @@ public class FrameMeter : MonoBehaviour
                     var side = new Vector2(wreck.villageWay.y, -wreck.villageWay.x);
                     var from = wreck.dockFrom - side * 6f;
                     at = new Vector3(from.x, 1.2f, from.y); yaw = Yaw(side); pitch = -4f; break;
+                }
+            case "flax":
+                {
+                    var isle = Flax.FirstIsland(seed);
+                    if (!Flax.Landing(isle, out var stand, out var water)) goto default;
+                    var to = new Vector2(stand.x - water.x, stand.z - water.z).normalized;
+                    at = On(isle, new Vector2(stand.x, stand.z) - to * 3.5f, 1.6f); yaw = Yaw(to); pitch = -8f; break;
                 }
             default:
                 at = Vector3.zero; yaw = pitch = 0f; break;

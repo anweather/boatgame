@@ -37,6 +37,7 @@ using UnityEngine;
 //   -net-test-edge         once joined and aboard, this machine's player stands at the starboard edge, hands open (B27: the host's boat should heel to it)
 //   -net-test-washup       once joined and aboard, this machine's player is put in the sea 900 m off its boat, far from any shallows, until it washes up (B11)
 //   -net-test-gust         (both, begun wrecked) the host sails the raft at the dock from 150 m out until the gust breaks its mast, then ties it at the dock's head; the joiner fetches the village's new mast and steps it (B39)
+//   -net-test-flax         (both, begun wrecked) the host jumps to the flax; the joiner pulls a bundle ashore and lays it on the raft's deck (B09: NetFlaxTest)
 public class NetSession : MonoBehaviour
 {
     public const ushort Port = 7777;
@@ -94,6 +95,7 @@ public class NetSession : MonoBehaviour
         testGust = Array.IndexOf(args, "-net-test-gust") >= 0;
         testWashUp = Array.IndexOf(args, "-net-test-washup") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
+        if (Array.IndexOf(args, "-net-test-flax") >= 0) gameObject.AddComponent<NetFlaxTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();

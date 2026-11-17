@@ -34,37 +34,53 @@ public class NetWorld : NetworkBehaviour
     readonly NetworkVariable<Vector4> mastPlace = new();
     readonly NetworkVariable<Quaternion> mastTurn = new(Quaternion.identity);
 
-    // The raft's loose parts: where each lies, with its state as the fourth number (0 free, 1 laid, 2 and up held
-    // by that client), and how it lies. The host's to keep.
-    NetworkList<Vector4> partPlace;
-    NetworkList<Quaternion> partTurn;
+    NetworkList<LooseShared> loose;
+    NetworkList<FlaxPull> pulls;
+    readonly System.Collections.Generic.HashSet<int> listed = new();
 
     public static NetWorld Instance { get; private set; }
 
     void Awake()
     {
         Instance = this;
-        partPlace = new NetworkList<Vector4>();
-        partTurn = new NetworkList<Quaternion>();
-    }
-
-    /// <summary>A crew member takes a part up, lets one go somewhere, or lays one at the raft.</summary>
-    [Rpc(SendTo.Server)]
-    public void TakeRpc(int part, RpcParams from = default)
-    {
-        if (Castaway.Instance != null) Castaway.Instance.TakeBy(part, (int)from.Receive.SenderClientId);
+        loose = new NetworkList<LooseShared>();
+        pulls = new NetworkList<FlaxPull>();
     }
 
     [Rpc(SendTo.Server)]
-    public void DropRpc(int part, Vector3 at, Quaternion turn, Vector3 going)
+    public void TakeRpc(int id, int hand, RpcParams from = default)
     {
-        if (Castaway.Instance != null) Castaway.Instance.DropAt(part, at, turn, going);
+        if (LooseThings.Instance != null) LooseThings.Instance.TakeBy(id, (int)from.Receive.SenderClientId, hand);
     }
 
     [Rpc(SendTo.Server)]
-    public void LayRpc(int part)
+    public void DropRpc(int id, Vector3 at, Quaternion turn, Vector3 going)
     {
-        if (Castaway.Instance != null) Castaway.Instance.LayPart(part);
+        if (LooseThings.Instance != null) LooseThings.Instance.DropAt(LooseThings.Instance.Find(id), at, turn, going);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void LayRpc(int id)
+    {
+        if (Castaway.Instance != null && LooseThings.Instance != null) Castaway.Instance.LayPart(LooseThings.Instance.Find(id));
+    }
+
+    [Rpc(SendTo.Server)]
+    public void PutAboardRpc(int id, NetworkBehaviourReference onto, Vector3 local, Quaternion turn)
+    {
+        if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.PutAboard(LooseThings.Instance.Find(id), net.Boat, local, turn);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void HangRpc(int id)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Hang(LooseThings.Instance.Find(id));
+    }
+
+    [Rpc(SendTo.Server)]
+    public void PullRpc(long island, int stand, int hand, RpcParams from = default)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Pull(island, stand, (int)from.Receive.SenderClientId, hand);
     }
 
     [Rpc(SendTo.Server)]
@@ -100,6 +116,51 @@ public class NetWorld : NetworkBehaviour
         }
     }
 
+    void ShareLoose()
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        int n = things.All.Count;
+        bool same = loose.Count == n;
+        for (int i = 0; same && i < n; i++) same = things.All[i] != null && loose[i].id == things.All[i].Id;
+        if (!same)
+        {
+            loose.Clear();
+            foreach (var x in things.All) if (x != null) loose.Add(things.Shared(x));
+        }
+        else
+            for (int i = 0; i < n; i++)
+            {
+                var now = things.Shared(things.All[i]);
+                var was = loose[i];
+                if (now.state != was.state || now.who != was.who || now.hand != was.hand || now.slot != was.slot || now.on != was.on
+                    || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f) loose[i] = now;
+            }
+        bool pulled = pulls.Count == Flax.Pulls.Count;
+        for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Equals(Flax.Pulls[i]);
+        if (pulled) return;
+        pulls.Clear();
+        foreach (var p in Flax.Pulls) pulls.Add(p);
+    }
+
+    void FollowLoose()
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        listed.Clear();
+        for (int i = 0; i < loose.Count; i++)
+        {
+            listed.Add(loose[i].id);
+            things.Follow(loose[i]);
+        }
+        things.FollowGone(listed);
+        bool pulled = pulls.Count == Flax.Pulls.Count;
+        for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Equals(Flax.Pulls[i]);
+        if (pulled) return;
+        Flax.Pulls.Clear();
+        foreach (var p in pulls) Flax.Pulls.Add(p);
+    }
+
     void Update()
     {
         using var cost = Cost.Of("NetWorld.Update");
@@ -116,26 +177,8 @@ public class NetWorld : NetworkBehaviour
                 if (!breezeUntil.Value.Equals(cast.BreezeUntil)) breezeUntil.Value = cast.BreezeUntil;
                 if (!gustStrikes.Value.Equals(cast.GustStrikes)) gustStrikes.Value = cast.GustStrikes;
                 if (gustPlace.Value != cast.GustPlace) gustPlace.Value = cast.GustPlace;
-                // (Each part's place, when it has moved a hand's breadth or changed hands.)
-                int n = cast.PartCount;
-                if (partPlace.Count != n)
-                {
-                    partPlace.Clear();
-                    partTurn.Clear();
-                    for (int i = 0; i < n; i++)
-                    {
-                        partPlace.Add(cast.PartPlace(i));
-                        partTurn.Add(cast.PartTurn(i));
-                    }
-                }
-                for (int i = 0; i < n; i++)
-                {
-                    var place = cast.PartPlace(i);
-                    if (place.w != partPlace[i].w || ((Vector3)place - (Vector3)partPlace[i]).sqrMagnitude > 0.0009f) partPlace[i] = place;
-                    var turn = cast.PartTurn(i);
-                    if (Quaternion.Angle(turn, partTurn[i]) > 1.5f) partTurn[i] = turn;
-                }
             }
+            ShareLoose();
             var mast = VillageMast.Instance;
             if (mast != null)
             {
@@ -167,8 +210,7 @@ public class NetWorld : NetworkBehaviour
         if (VillageMast.Instance != null && mastPlace.Value != Vector4.zero) VillageMast.Instance.Show(mastPlace.Value, mastTurn.Value);
 
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
-        if (cast != null && (raftParts.Value & 512) != 0 && partPlace.Count == cast.PartCount && partTurn.Count == partPlace.Count)
-            for (int i = 0; i < partPlace.Count; i++) cast.ShowPart(i, partPlace[i], partTurn[i]);
+        FollowLoose();
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         GameClock.Speed = 1f;
         GameClock.Ahead = worldAhead.Value;

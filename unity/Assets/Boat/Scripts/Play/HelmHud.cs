@@ -46,7 +46,7 @@ public class HelmHud : MonoBehaviour
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             string doing = s == null ? "no player" : s.Aboard ? "aboard the " + s.boat.design.name + (s.Sliding ? ", sliding" : "")
                 : s.HangingOn != null ? "hanging on to the " + s.HangingOn.design.name : s.Diving ? "diving" : s.Swimming ? (s.Under > 0.05f ? "under water " + s.Under.ToString("0.0", inv) + " m" : "swimming") : s.InAir ? "in the air" : "on the ground";
-            string holding = s == null ? "" : string.Join(" / ", System.Array.ConvertAll(s.Holding, h => h != null ? h.Label : "empty")) + (s.Carrying == 1 ? ", carrying a log" : s.Carrying == 2 ? ", carrying the mast" : "");
+            string holding = s == null ? "" : string.Join(" / ", System.Array.ConvertAll(s.Holding, h => h != null ? h.Label : "empty")) + (s.Carrying == 1 ? ", carrying a log" : s.Carrying == 2 ? ", carrying the mast" : "") + (s.Laden[0] || s.Laden[1] ? ", flax in " + (s.Laden[0] && s.Laden[1] ? "both hands" : s.Laden[0] ? "the left hand" : "the right hand") : "");
             string line = string.Format(inv, "{0} | build {1} | clock {2:0} s, hour {3:0.0}, time x{4:0} | at ({5:0.0}, {6:0.0}, {7:0.0}) looking yaw {8:0} pitch {9:0} | {10} | hands: {11} | wind {12:0.0} m/s strength {13:0.0}, waves {14:0.0} m | {15} | {16:0} fps",
                 name, Application.version, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : 0f, GameClock.Speed,
                 cam != null ? cam.transform.position.x : 0f, cam != null ? cam.transform.position.y : 0f, cam != null ? cam.transform.position.z : 0f,
@@ -135,7 +135,7 @@ public class HelmHud : MonoBehaviour
                 + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
                   "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>Shift F5</b> the whole game faster (x2, 4, 8)   <b>H</b> hides the keys" +
-                  "\n<b>F6</b> jump to the raft built   <b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n<b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>F9</b> to the open sea   <b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> the menu (play together, save, load, leave)</color>";
+                  "\n<b>F6</b> jump to the raft built   <b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n<b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>F9</b> to the open sea   <b>F11</b> to the flax   <b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> the menu (play together, save, load, leave)</color>";
         var net = NetSession.Instance;
         if (net != null) text += "\n<b>Together:</b> " + net.Status;
         if (net != null && NetVoice.Instance != null) text += "   <b>Voice:</b> " + NetVoice.Instance.Status;
@@ -156,7 +156,8 @@ public class HelmHud : MonoBehaviour
             if (!cast.Done && GUI.Button(new Rect(r.x + 80, r.y + 3, 92, 20), "raft built F6")) cast.SkipToRaft();
             if (GUI.Button(new Rect(r.x + 175, r.y + 3, 84, 20), "village F7")) cast.SkipToVillage();
             if (GUI.Button(new Rect(r.x + 262, r.y + 3, 84, 20), "storm F8")) cast.SkipToStorm();
-            if (GUI.Button(new Rect(r.x + 349, r.y + 3, 112, 20), "open sea F9")) cast.SkipToSea();
+            if (GUI.Button(new Rect(r.x + 349, r.y + 3, 60, 20), "sea F9")) cast.SkipToSea();
+            if (GUI.Button(new Rect(r.x + 412, r.y + 3, 52, 20), "flax F11")) cast.SkipToFlax();
         }
     }
 

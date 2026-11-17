@@ -1,0 +1,42 @@
+using UnityEngine;
+
+// A loose thing (GLOSSARY): something lying about that a hand takes, carries and lets go, kept by LooseThings: a log or the mast of the raft, a bundle of flax.
+public enum LooseKind { Log = 1, Mast = 2, Flax = 3 }
+
+public enum LooseState { Free, Used, Held, Aboard, Hung }
+
+public class Loose : MonoBehaviour
+{
+    public LooseKind Kind { get; set; }
+    public int Id { get; set; }
+    public LooseState State { get; set; }
+    public int Who { get; set; }
+    public int Hand { get; set; } = -1;
+    public Boat On { get; set; }
+    public int Slot { get; set; } = -1;
+    public Rigidbody Body { get; set; }
+    public Collider Solid { get; set; }
+    public bool Moved { get; set; }
+    public float Taken { get; set; }
+    public float Mass { get; set; }
+
+    public bool OneHanded => Kind == LooseKind.Flax;
+    public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
+
+    void OnCollisionEnter(Collision hit) => Landed(hit);
+
+    void OnCollisionStay(Collision hit) => Landed(hit);
+
+    void Landed(Collision hit)
+    {
+        if (Kind != LooseKind.Flax || State != LooseState.Free || LooseThings.Instance == null || !LooseThings.Keeper) return;
+        var boat = hit.collider.GetComponentInParent<Boat>();
+        if (boat == null || boat.Stowed) return;
+        for (int i = 0; i < hit.contactCount; i++)
+            if (hit.GetContact(i).normal.y > 0.5f)
+            {
+                LooseThings.Instance.PutAboard(this, boat, boat.transform.InverseTransformPoint(transform.position), Quaternion.Inverse(boat.transform.rotation) * transform.rotation);
+                return;
+            }
+    }
+}

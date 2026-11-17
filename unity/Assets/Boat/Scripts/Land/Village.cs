@@ -125,6 +125,9 @@ public class Village : MonoBehaviour
         foot.y = Mathf.Max(plan.Height(new Vector2(foot.x, foot.z)), 0.2f);
         var cast = Castaway.Instance;
         VillageMast.Make(foot, -side, cast != null && cast.bark != null ? cast.bark : bark, cast != null && cast.cloth != null ? cast.cloth : thatch);
+        var rackAt = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 3.5f - side * (dockWidth * 0.5f + 2.6f);
+        rackAt.y = Mathf.Max(plan.Height(new Vector2(rackAt.x, rackAt.z)), 0.2f);
+        FlaxRack.Make(rackAt, toSea, bark);
     }
 
 

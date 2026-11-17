@@ -104,6 +104,7 @@ public class Boat : MonoBehaviour
 
     /// <summary>The sailors aboard.</summary>
     public readonly List<ICrew> Crew = new();
+    public readonly List<Loose> Cargo = new();
     [Tooltip("A copy of a boat another machine runs (Net/NetBoat): it is moved and shown, and feels no water here.")]
     [System.NonSerialized] public bool remote;
 
@@ -358,6 +359,12 @@ public class Boat : MonoBehaviour
                 dryMoment += Local(b, c.Place + Vector3.up * CrewHigh) * CrewMass;
                 crewed = true;
             }
+            foreach (var load in b.Cargo)
+            {
+                dry += load.Mass;
+                dryMoment += Local(b, load.transform.localPosition) * load.Mass;
+                crewed = true;
+            }
         }
         foreach (var beam in Beams)
         {
@@ -373,6 +380,7 @@ public class Boat : MonoBehaviour
             {
                 inertia += b.dryInertia * (b.HullMass / b.design.mass) + Parallel(b.HullMass, Local(b, b.dryCentre) - dryAt);
                 foreach (var c in b.Crew) inertia += Parallel(CrewMass, Local(b, c.Place + Vector3.up * CrewHigh) - dryAt);
+                foreach (var load in b.Cargo) inertia += Parallel(load.Mass, Local(b, load.transform.localPosition) - dryAt);
             }
             foreach (var beam in Beams) inertia += Parallel(Beam.Mass, beam.look.localPosition - dryAt);
         }

@@ -47,6 +47,7 @@ public class Islands : MonoBehaviour
         public int[] tris, farTris;
         public float[] heights;
         public List<PalmAt> palms;
+        public List<Vector3> flax;
     }
 
     sealed class Built
@@ -276,6 +277,7 @@ public class Islands : MonoBehaviour
                     });
                 }
         }
+        g.flax = Flax.Stands(plan);
         return g;
     }
 
@@ -353,6 +355,12 @@ public class Islands : MonoBehaviour
             }
         }
 
+        if (palmLeaf != null && g.flax != null)
+        {
+            long key = Flax.Island(plan);
+            for (int i = 0; i < g.flax.Count; i++) FlaxStand.Make(b.root.transform, key, i, g.flax[i], palmLeaf);
+        }
+
         // The collider: baked on another thread, so a quarter of a million triangles don't stop the game.
         if (atOnce)
         {
@@ -402,7 +410,7 @@ public class Islands : MonoBehaviour
     }
 
     // A fixed number in [0, 1) from a seed and an index (no randomness, D2).
-    static float Unit(int seed, int i)
+    public static float Unit(int seed, int i)
     {
         unchecked
         {

@@ -936,3 +936,52 @@ entry is in `docs/backlog/README.md`.
   of them, because back-to-back storms are counted at their middle where the next one's share mixes in.
 - For the user: is 25 km, 12 km across and a storm 80% of the time right; should the waves there (9 m) be what a raft
   meets, or should the region be a gentler sight than a wall of storms?
+
+## B09 Flax: something to find on another island and carry home (2026-11-17, Done)
+- Did: the raft's parts and anything else a hand carries are now one kind of thing, loose things (`Land/Loose`,
+  `Land/LooseThings`, ticked by `Castaway`, which keeps only the frame, the laying and the count); shared as one
+  list (`NetWorld`'s `LooseShared`, any number) and saved (version 6). Flax grows in stands behind the beaches of
+  every high island but the home one, from each island's seed (`Land/Flax`, `FlaxStand`, raised by `Islands` with
+  the ground; 12 on the first, the high island 5.9 km west); a hand closed on a stand pulls a bundle (8 kg, one a
+  hand), the stand is shorter for it, four a stand, each back a day after it was pulled. Let go on a deck it lies
+  there and rides with the boat (a child of it, weighed where it lies: `Boat.Cargo`); over the side it floats; at
+  the rack by the village's dock's foot (`FlaxRack`, 24 places on two bars) it hangs. F11 and the debug panel's
+  "flax F11" jump aboard the raft off a stand; a bench view `flax` (and `-no-flax`); `tools/flax.mjs`; net.mjs
+  `flax`; six EditMode tests (`FlaxTests`) and a report test.
+- Proved (all on the Mac):
+  - The raft's building unchanged: the whole scripted run's hash 291e589bc0c0 and the quick run's edaf7afdcd83 are
+    the tip's (kept in `~/boatgame-logs/B09/`; only the slowest frames differ), so lines 1 and 2 too (8 s, 38 s,
+    aboard 0% and 16%). B02's check (`net.mjs 90 local build`): first run 163 of 165 moments agreed (one 0.5 s
+    gap as part 2 was taken), run again 166 of 166; the tip's own build gave 165 of 165; parts at most 0.01 m
+    apart lying still, carried 1.31 m from the carrier's eyes on both, the raft made, 0.12 m apart. Read as report
+    timing, not the change.
+  - `node tools/flax.mjs` (Play mode, twice as fast): no stands in sight from the starting island; at the flax 12
+    stands drawn, all 12 where the seed puts them; seven bundles pulled by hand from two stands and let go on the
+    deck (the raft 876 kg with them); jumped to the open sea and sailed 205 m: all seven on the deck, each at most
+    0.000 m from where it was let go in the raft's frame; one taken up and let go over the side: it lay at the
+    water (within 0.10 m of the surface) and fell astern from 15 to 50 m in 13 s; six on the deck after; jumped
+    to the village: the six with the raft; carried two at a time to the rack: six hang; saved, three taken off,
+    loaded: six on the rack (and the one at sea lying where it was). Last clean run in `flax-final.out`.
+  - Two copies (`net.mjs 90 local flax`): the joiner pulled a bundle (the host's log: "pulled bundle 100 from stand
+    11 ... by player 1, 3 left") and let it go on the deck; at the end both machines have bundle 100 aboard at
+    (0.38, 0.08, 1.04) in the raft's frame and the stand at 3 left. `net.mjs 30`: two players each, the rudder 35,
+    the blade 35.0 on both.
+  - Same stands every run and none on the home or the starting island: `FlaxTests` (two calls agree; home 0,
+    starting island 0; each stand on land 6 to 45 m behind the shore) and the play check above.
+  - Frame rate over a stand (`bench.mjs 2560 1440 ... -bench-views flax`, three runs each): with the stands
+    48.3, 48.3, 48.6 fps, without (`-no-flax`) 48.6, 48.4, 48.4: medians 48.3 and 48.4, 0.2% apart.
+  - Rebased onto B50 (c) (game code): compile, lint, EditMode tests and node tests passed again; the whole run
+    291e589bc0c0 and the quick run edaf7afdcd83 again (the kept Mac files are this run's); `net.mjs 30` two
+    players each, the rudder and blade 35 on both; `net.mjs 90 local flax` again: bundle 100 aboard at (0.39,
+    0.08, 0.99) on both, the stand at 3 left. The scene was not rebuilt (no field of it changed), so no T04 churn.
+  - Lint: no errors. EditMode tests: all passed. Node tests: 34 pass.
+- Not proved: how the stands, the bundles and the rack look (plain shapes: a fan of leaves in the palm's green, a
+  green bar, poles): `docs/backlog/pictures/B09/stand.jpg` (a stand from 3.5 m) and `rack.jpg` (the empty rack). A bundle carried by another player
+  is drawn at their eyes' height without their look's tilt.
+- Found on the way:
+  - What a player carries is still not let go on washing up (B11's question): a bundle, a log or the mast comes
+    ashore with them. B09's spec does not say; not built.
+  - "Twelve bundles is a raft's load" is not a limit here: any number can lie on the deck.
+  - A bundle on a deck can be hidden behind a handle: a handle looked at more squarely than a bundle takes the hand.
+  - The joiner's report lines in `net.mjs flax` had the raft 1333 m and 1968 m apart once each, at the jump (one machine had jumped before the other's report).
+- For the user: should a full raft refuse a thirteenth bundle, and should what you carry be lost when you wash up?

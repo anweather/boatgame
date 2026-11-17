@@ -258,6 +258,12 @@ public class Sailor : MonoBehaviour, ICrew
     /// <summary>A hand closed this frame; and a hand is closed.</summary>
     public bool HandClosed { get; private set; }
     public bool HandHeld => held[0] || held[1];
+    public bool Down(int hand) => held[hand];
+    public bool Closed(int hand) => closedNow[hand];
+    public readonly bool[] Laden = new bool[2];
+    public bool LoosePuts { get; set; }
+    public bool Reaching { get; set; }
+    readonly bool[] closedNow = new bool[2];
     /// <summary>A loose thing on the ground a hand could take now, or the place the thing carried goes (Land/Castaway).</summary>
     public Vector3? LooseAt { get; set; }
     /// <summary>With the painter in hand: the head of the post it would be made fast to if let go now (B03).</summary>
@@ -383,8 +389,8 @@ public class Sailor : MonoBehaviour, ICrew
         if (testHold != 0)
         {
             // (Below zero: only looking, with open hands and no other input.)
-            hand[0] = testHold > 0;
-            hand[1] = testHold > 1 || (testHold > 0 && testLook != null && Holding[0] != null);
+            hand[0] = testHold > 0 && testHold != 3;
+            hand[1] = testHold == 2 || testHold == 3 || (testHold == 1 && testLook != null && Holding[0] != null);
             look = Vector2.zero;
             if (testHold < 0) move = Vector2.zero;
             if (!testGrip.HasValue) move = testMove;
@@ -414,6 +420,8 @@ public class Sailor : MonoBehaviour, ICrew
         pitch = Mathf.Clamp(pitch - look.y, -80f, 85f);
 
         bool took = hand[0] && !held[0] || hand[1] && !held[1]; // a hand closed this frame
+        closedNow[0] = hand[0] && !held[0];
+        closedNow[1] = hand[1] && !held[1];
         held[0] = hand[0];
         held[1] = hand[1];
         HandClosed = took;
@@ -427,7 +435,7 @@ public class Sailor : MonoBehaviour, ICrew
         FindPost();
         for (int i = 0; i < 2; i++)
         {
-            if (hand[i] && Holding[i] == null && LookingAt != null && LookingAt.HeldBy == null) Grab(i, LookingAt);
+            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null) Grab(i, LookingAt);
             else if (!hand[i] && Holding[i] != null) LetGo(i);
         }
 
@@ -444,7 +452,7 @@ public class Sailor : MonoBehaviour, ICrew
                 var to = other.Eyes - view.transform.position;
                 if (to.magnitude < reach + 1.4f && Vector3.Angle(view.transform.forward, to) < 28f) CouldHelp = other;
             }
-        bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null || hand[1] && Holding[1] == null);
+        bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null && !Laden[0] || hand[1] && Holding[1] == null && !Laden[1]);
         Pulling = pulls ? CouldHelp : null;
         pulled = pulls ? pulled + GameClock.Step : 0f;
         if (pulls && pulled >= pullFor)
@@ -525,6 +533,8 @@ public class Sailor : MonoBehaviour, ICrew
     }
 
     public void TestClose(bool closed) => testHold = closed ? 1 : -1;
+
+    public void TestHands(bool left, bool right) => testHold = left && right ? 2 : left ? 1 : right ? 3 : -1;
 
     /// <summary>For tests, with TestLook or TestClose: push the move keys one way (zero to stand).</summary>
     public void TestMove(Vector2 move) => testMove = move;
@@ -657,7 +667,7 @@ public class Sailor : MonoBehaviour, ICrew
             CouldBoard = b;
             where = hits[i].distance > 0f ? hits[i].point : b.transform.position;
         }
-        if (CouldBoard != null && took && Carrying == 0)
+        if (CouldBoard != null && took && Carrying == 0 && !Reaching)
         {
             if (Swimming)
             {

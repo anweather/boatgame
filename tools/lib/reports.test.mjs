@@ -160,3 +160,18 @@ test('washing up in a session: the joiner from swimming to ashore on each machin
   assert.equal(lines[2], 'washup: the host was on Log throughout; its hour went from 10.00 to 10.04, at most 0.02 h between reports');
   assert.equal(lines[3], 'joiner: WASHUP came to at (540.0, 640.0, 1.05) facing 210 degrees, 628 m from where lost; the hour not moved');
 });
+
+test('the flax check: what each machine has on the raft at the end, and when the joiner first held a bundle', () => {
+  const host = [
+    'NET FLAX clock=40.00 host doing=at_the_flax | left=4 aboard=0 | bundles',
+    'NET FLAX clock=44.50 host doing=at_the_flax | left=3 aboard=0 | bundles 100:Held:1@-5800.10,2.10,-60.20',
+    'FLAX pulled bundle 100 from stand 3 at 44.4 s of the world\'s clock by player 1, 3 left',
+    'NET FLAX clock=48.00 host doing=at_the_flax | left=3 aboard=1 | bundles 100:Aboard:-1@0.35,0.08,0.90',
+  ].join('\n');
+  const client = 'NET FLAX clock=48.10 joiner doing=lets_it_go_on_the_deck | left=3 aboard=1 | bundles 100:Aboard:-1@0.35,0.08,0.90\nNET FLAX joiner pulls a bundle';
+  const lines = reports.flax({ host, client });
+  assert.equal(lines[0], 'flax: on the host\'s machine at the end the stand has 3 left and 1 bundle(s) lie on the raft: 100 aboard at (0.35, 0.08, 0.90); first seen held by the joiner at clock 44.50, on the deck at 48.00');
+  assert.equal(lines[1], 'flax: on the joiner\'s machine at the end the stand has 3 left and 1 bundle(s) lie on the raft: 100 aboard at (0.35, 0.08, 0.90); first seen held by the joiner at clock -, on the deck at 48.10');
+  assert.equal(lines[2], 'host: FLAX pulled bundle 100 from stand 3 at 44.4 s of the world\'s clock by player 1, 3 left');
+  assert.equal(lines[3], 'joiner: NET FLAX joiner pulls a bundle');
+});

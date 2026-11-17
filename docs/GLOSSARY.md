@@ -100,6 +100,21 @@ and the sailing word follows once in brackets.
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
 
+**Flax**
+: A plant of long tough leaves the village has none of, the first thing worth
+  a second crossing (B09; what it is for is B10). It grows in **stands**, clumps
+  of tall leaves in the damp ground behind the beaches of every high island
+  but the home one, placed by each island's seed. A hand closed on a stand
+  pulls a **bundle** (a loose thing, 8 kg, one to a hand) and the stand is
+  shorter for it; a stand gives four, and each grows back a day after it was
+  pulled. The first island it grows on is the high island 5.9 km west of the
+  village.
+
+**Flax rack**
+: A frame of poles by the village's dock's foot: a bundle of flax let go at it
+  hangs over one of its two bars, up to 24. What it holds is seen by the
+  bundles on it.
+
 **Forecast strip**
 : In the paper prototypes, the fixed weather written one row per turn, of
   which only the next few turns can be seen.
@@ -180,6 +195,13 @@ and the sailing word follows once in brackets.
 : Every storm flashes, in the cloud or down to the sea. The thunder comes
   three seconds later for every kilometre, so the gap says how far off the
   storm is (D11).
+
+**Loose thing**
+: Something lying about that a hand takes, carries and lets go: the raft's
+  logs and mast while it is being built (both hands), a bundle of flax (one
+  hand). Let go, it falls where it is, or is laid at the raft's frame, or
+  lies on the deck it is let go over and rides with that boat, or hangs on
+  the flax rack (`Land/LooseThings`).
 
 **Lost**
 : A player swimming with no boat within 60 m and no shallows (ground under
@@ -310,8 +332,9 @@ and the sailing word follows once in brackets.
 
 **Skip point**
 : A debug shortcut past the beginning, for playing it again: F6 the raft
-  built, F7 at the village, F8 a storm at sea, F9 the open sea. In a
-  two-player game the host skips and everyone goes along.
+  built, F7 at the village, F8 a storm at sea, F9 the open sea, F11 the
+  flax (aboard the raft off a stand of it on the first island it grows on).
+  In a two-player game the host skips and everyone goes along.
 
 **Slam**
 : A hull coming down hard on the water off a wave's top, measured in the

@@ -335,3 +335,21 @@ export function voiceWav() {
   }
   return data;
 }
+
+export function flax(logs) {
+  const lines = [];
+  for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {
+    const rows = linesOf(logs[name]).filter((l) => /NET FLAX clock=/.test(l));
+    if (!rows.length) { lines.push(`flax: no NET FLAX lines on the ${who}'s machine`); continue; }
+    const last = rows.at(-1);
+    const left = /left=(-?\d+)/.exec(last)?.[1] ?? '?';
+    const aboard = /aboard=(-?\d+)/.exec(last)?.[1] ?? '?';
+    const bundles = [...last.matchAll(/ (\d+):(\w+):(-?\d+)@([-\d.]+),([-\d.]+),([-\d.]+)/g)].map((m) => `${m[1]} ${m[2].toLowerCase()}${m[2] === 'Held' ? ` by ${m[3]}` : ''} at (${m[4]}, ${m[5]}, ${m[6]})`);
+    const firstHeld = rows.findIndex((l) => /:Held:1@/.test(l));
+    const firstAboard = rows.findIndex((l) => /aboard=[1-9]/.test(l));
+    const clock = (i) => (i >= 0 ? /clock=([\d.]+)/.exec(rows[i])[1] : '-');
+    lines.push(`flax: on the ${who}'s machine at the end the stand has ${left} left and ${aboard} bundle(s) lie on the raft: ${bundles.join('; ') || 'none'}; first seen held by the joiner at clock ${clock(firstHeld)}, on the deck at ${clock(firstAboard)}`);
+  }
+  for (const name of ['host', 'client']) for (const l of linesOf(logs[name])) if (/FLAX pulled|NET FLAX (host|joiner) /.test(l)) lines.push(`${name === 'host' ? 'host' : 'joiner'}: ${l.slice(0, 200)}`);
+  return lines;
+}

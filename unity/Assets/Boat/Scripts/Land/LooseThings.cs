@@ -1,0 +1,688 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+// The keeper of the loose things (GLOSSARY: loose thing): the raft's logs and mast while it is being built (Castaway registers them and lays them), and bundles of flax anywhere. It finds the one looked at, takes it in a hand (a part of the raft in both, a bundle in one), carries it, and lets it go: a part falls, or is laid at the raft's frame; a bundle falls, or lies on the deck it is let go over and rides with that boat (Boat.Cargo, weighed where it lies), or hangs on the village's rack. In a session the host keeps every thing and the others follow it (Net/NetWorld: LooseShared), each machine drawing a held thing in front of its holder. Castaway ticks it each frame.
+public struct LooseShared : INetworkSerializeByMemcpy, System.IEquatable<LooseShared>
+{
+    public int id, kind, state, who, hand, slot;
+    public ulong on;
+    public Vector3 at;
+    public Quaternion turn;
+
+    public bool Equals(LooseShared o) => id == o.id && kind == o.kind && state == o.state && who == o.who && hand == o.hand && slot == o.slot && on == o.on && at == o.at && turn == o.turn;
+}
+
+[System.Serializable]
+public class LooseSaved
+{
+    public int kind, state, slot = -1;
+    public Vector3 at;
+    public Quaternion turn;
+}
+
+public class LooseThings : MonoBehaviour
+{
+    public const int FirstBundle = 100;
+    public const float TakeWithin = 0.4f, TossedTo = 1.2f;
+
+    public static LooseThings Instance { get; private set; }
+
+    public static bool Keeper => NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || NetWorld.Instance.IsServer;
+    static int Me => NetWorld.Instance != null && NetWorld.Instance.IsSpawned ? (int)NetWorld.Instance.NetworkManager.LocalClientId : 0;
+
+    public readonly List<Loose> All = new();
+    readonly Loose[] mine = new Loose[2];
+    int nextId = FirstBundle;
+    bool pointed;
+    static readonly RaycastHit[] hits = new RaycastHit[16];
+
+    public Loose InHand(int hand) => mine[hand];
+    public Loose HeldPart => mine[0] != null && mine[0].Part ? mine[0] : null;
+
+    void Awake() => Instance = this;
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public Loose Find(int id)
+    {
+        foreach (var x in All)
+            if (x != null && x.Id == id) return x;
+        return null;
+    }
+
+    public Loose Add(Transform t, LooseKind kind, float mass, float radius, int id)
+    {
+        var body = t.gameObject.AddComponent<Rigidbody>();
+        body.mass = mass;
+        body.linearDamping = 0.4f;
+        body.angularDamping = 3f;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        t.gameObject.AddComponent<Flotsam>().radius = radius;
+        var x = t.gameObject.AddComponent<Loose>();
+        x.Kind = kind;
+        x.Id = id;
+        x.Body = body;
+        x.Mass = mass;
+        x.Solid = t.GetComponent<Collider>();
+        All.Add(x);
+        return x;
+    }
+
+    public Loose MakeBundle(int id, Vector3 at, Quaternion turn)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = "Bundle of flax";
+        go.transform.SetPositionAndRotation(at, turn);
+        go.transform.localScale = new Vector3(Flax.BundleThick, Flax.BundleThick * 0.8f, Flax.BundleLength);
+        var leaf = Islands.Instance != null ? Islands.Instance.palmLeaf : null;
+        if (leaf != null) go.GetComponent<MeshRenderer>().sharedMaterial = leaf;
+        var x = Add(go.transform, LooseKind.Flax, Flax.BundleMass, Flax.BundleThick * 0.5f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public void Remove(Loose x)
+    {
+        if (x == null) return;
+        for (int h = 0; h < 2; h++) if (mine[h] == x) mine[h] = null;
+        if (x.On != null) x.On.Cargo.Remove(x);
+        All.Remove(x);
+        Destroy(x.gameObject);
+    }
+
+    public void TakeBy(int id, int who, int hand)
+    {
+        var x = Find(id);
+        if (x == null) return;
+        bool free = x.State == LooseState.Free || (x.OneHanded && (x.State == LooseState.Aboard || x.State == LooseState.Hung));
+        if (!free) return;
+        OffBoat(x);
+        x.State = LooseState.Held;
+        x.Who = who;
+        x.Hand = hand;
+        x.Slot = -1;
+        if (x.Solid != null && x.OneHanded) x.Solid.enabled = false;
+    }
+
+    public void DropAt(Loose x, Vector3 at, Quaternion turn, Vector3 going)
+    {
+        if (x == null || x.State == LooseState.Used) return;
+        OffBoat(x);
+        x.State = LooseState.Free;
+        x.Moved = true;
+        x.Slot = -1;
+        x.transform.SetPositionAndRotation(at, turn);
+        if (x.Solid != null) x.Solid.enabled = true;
+        x.Body.interpolation = RigidbodyInterpolation.Interpolate;
+        x.Body.isKinematic = false;
+        x.Body.position = at;
+        x.Body.rotation = turn;
+        x.Body.linearVelocity = going;
+        x.Body.angularVelocity = Vector3.zero;
+    }
+
+    public void PutAboard(Loose x, Boat boat, Vector3 local, Quaternion turn)
+    {
+        if (x == null || boat == null || x.State == LooseState.Used) return;
+        if (x.On != boat) OffBoat(x);
+        x.State = LooseState.Aboard;
+        x.Moved = true;
+        x.Slot = -1;
+        Settle(x);
+        x.transform.SetParent(boat.transform, false);
+        x.transform.localPosition = local;
+        x.transform.localRotation = turn;
+        x.On = boat;
+        if (!boat.Cargo.Contains(x)) boat.Cargo.Add(x);
+    }
+
+    public void Hang(Loose x, int slot = -1)
+    {
+        var rack = FlaxRack.Instance;
+        if (x == null || rack == null || x.State == LooseState.Used) return;
+        if (slot < 0 || SlotTaken(slot, x)) slot = FreeSlot();
+        if (slot < 0)
+        {
+            DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
+            return;
+        }
+        OffBoat(x);
+        x.State = LooseState.Hung;
+        x.Moved = true;
+        x.Slot = slot;
+        Settle(x);
+        x.transform.SetPositionAndRotation(rack.SlotAt(slot), rack.SlotTurn(slot));
+    }
+
+    public Loose Pull(long island, int stand, int who, int hand)
+    {
+        FlaxStand at = null;
+        foreach (var st in FlaxStand.All)
+            if (st.Island == island && st.Index == stand) at = st;
+        if (at == null || Flax.Left(island, stand) <= 0) return null;
+        Flax.Pulls.Add(new FlaxPull { island = island, stand = stand, at = GameClock.World });
+        var x = MakeBundle(nextId++, at.Look, at.transform.rotation);
+        x.State = LooseState.Held;
+        x.Who = who;
+        x.Hand = hand;
+        if (x.Solid != null) x.Solid.enabled = false;
+        x.Body.isKinematic = true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "FLAX pulled bundle {0} from stand {1} at {2:0.0} s of the world's clock by player {3}, {4} left", x.Id, stand, GameClock.World, who, Flax.Left(island, stand)));
+        return x;
+    }
+
+    void OffBoat(Loose x)
+    {
+        if (x.On == null) return;
+        x.On.Cargo.Remove(x);
+        x.On = null;
+        x.transform.SetParent(null, true);
+    }
+
+    static void Settle(Loose x)
+    {
+        if (x.Solid != null) x.Solid.enabled = false;
+        x.Body.interpolation = RigidbodyInterpolation.None;
+        x.Body.isKinematic = true;
+    }
+
+    bool SlotTaken(int slot, Loose but)
+    {
+        foreach (var x in All)
+            if (x != null && x != but && x.State == LooseState.Hung && x.Slot == slot) return true;
+        return false;
+    }
+
+    public int FreeSlot()
+    {
+        for (int slot = 0; slot < FlaxRack.Slots; slot++)
+            if (!SlotTaken(slot, null)) return slot;
+        return -1;
+    }
+
+    public int Count(LooseKind kind, LooseState state, Boat on = null)
+    {
+        int n = 0;
+        foreach (var x in All)
+            if (x != null && x.Kind == kind && x.State == state && (on == null || x.On == on)) n++;
+        return n;
+    }
+
+    public void Forget(Loose x)
+    {
+        for (int h = 0; h < 2; h++) if (mine[h] == x) mine[h] = null;
+    }
+
+    public void ForgetParts()
+    {
+        for (int h = 0; h < 2; h++) if (mine[h] != null && mine[h].Part) mine[h] = null;
+    }
+
+    public void TakeLocally(Loose x, int hand)
+    {
+        x.State = LooseState.Held;
+        x.Who = Me;
+        x.Hand = hand;
+        x.Taken = GameClock.Time;
+        if (hand < 0) mine[0] = mine[1] = x;
+        else mine[hand] = x;
+    }
+
+    static void Carry(Loose x, Vector3 eyes, Quaternion look)
+    {
+        var flat = Quaternion.Euler(0f, look.eulerAngles.y, 0f) * Vector3.forward;
+        if (x.Part)
+        {
+            var at = eyes + flat * 1.0f - Vector3.up * 0.85f;
+            var across = Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up);
+            x.transform.SetPositionAndRotation(at, x.Kind == LooseKind.Log ? across * Quaternion.Euler(90f, 0f, 0f) : across);
+            return;
+        }
+        float side = x.Hand == 0 ? -1f : 1f;
+        x.transform.SetPositionAndRotation(eyes + look * new Vector3(side * 0.24f, -0.42f, 0.55f), look * Quaternion.Euler(-35f, side * 10f, 0f));
+    }
+
+    static float Heading(Boat b)
+    {
+        var fwd = Vector3.ProjectOnPlane(b.transform.forward, Vector3.up);
+        return fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
+    }
+
+    public void Tick(bool building)
+    {
+        var s = Sailor.Mine;
+        var cam = Camera.main;
+        bool keeper = Keeper;
+        if (keeper) Flax.Prune();
+        for (int i = 0; i < All.Count; i++)
+        {
+            var x = All[i];
+            if (x == null) continue;
+            if (x.Part)
+            {
+                if (!building) continue;
+                x.gameObject.SetActive(x.State != LooseState.Used);
+                if (x.State == LooseState.Used) continue;
+            }
+            if (x.State == LooseState.Free)
+            {
+                bool still = !keeper || (x.Part && !x.Moved);
+                if (x.Body.isKinematic != still) x.Body.isKinematic = still;
+                continue;
+            }
+            if (x.State != LooseState.Held) continue;
+            x.Moved = true;
+            x.Body.isKinematic = true;
+            if (x == mine[0] || x == mine[1])
+            {
+                if (cam != null) Carry(x, cam.transform.position, cam.transform.rotation);
+                continue;
+            }
+            NetSailor holder = null;
+            foreach (var other in NetSailor.All)
+                if (other != null && !other.IsOwner && (int)other.OwnerClientId == x.Who) holder = other;
+            if (holder != null) Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.OnBoat != null ? Heading(holder.OnBoat) : 0f), 0f));
+            else if (keeper) DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
+        }
+        if (s == null) return;
+        if (building) PartHands(s, cam, keeper);
+        FlaxHands(s, cam, keeper);
+        for (int h = 0; h < 2; h++) s.Laden[h] = mine[h] != null && mine[h].OneHanded;
+    }
+
+    void PartHands(Sailor s, Camera cam, bool keeper)
+    {
+        var cast = Castaway.Instance;
+        bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;
+        s.LooseAt = null;
+        var part = HeldPart;
+        if (part != null && (!afoot || cam == null || part.State == LooseState.Used))
+        {
+            ReleasePart(part, false, keeper);
+            part = null;
+        }
+        if (afoot && cam != null && part == null && mine[0] == null && mine[1] == null)
+        {
+            int n = Physics.SphereCastNonAlloc(cam.transform.position, 0.3f, cam.transform.forward, hits, s.reach + 1.2f, ~0, QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            Loose looked = null;
+            for (int h = 0; h < n; h++)
+            {
+                if (hits[h].rigidbody == null || hits[h].distance >= nearest) continue;
+                foreach (var x in All)
+                    if (x != null && x.Part && x.Body == hits[h].rigidbody && x.State == LooseState.Free)
+                    {
+                        nearest = hits[h].distance;
+                        looked = x;
+                        s.LooseAt = hits[h].distance > 0f ? hits[h].point : x.transform.position;
+                    }
+            }
+            if (looked != null && s.HandClosed)
+            {
+                TakeLocally(looked, -1);
+                if (!keeper) NetWorld.Instance.TakeRpc(looked.Id, -1);
+            }
+        }
+        else if (part != null)
+        {
+            bool atRaft = cast != null && cast.AtFrame(s, part.Kind);
+            if (atRaft) s.LooseAt = cast.Site + Vector3.up * 0.25f;
+            if (!s.HandHeld) ReleasePart(part, atRaft, keeper);
+        }
+        s.Carrying = HeldPart != null ? (int)HeldPart.Kind : 0;
+    }
+
+    void ReleasePart(Loose part, bool lay, bool keeper)
+    {
+        ForgetParts();
+        if (part.State == LooseState.Used) return;
+        if (lay)
+        {
+            if (keeper) Castaway.Instance.LayPart(part);
+            else
+            {
+                part.State = LooseState.Used;
+                part.Taken = GameClock.Time;
+                NetWorld.Instance.LayRpc(part.Id);
+            }
+            return;
+        }
+        if (keeper) DropAt(part, part.transform.position, part.transform.rotation, Vector3.zero);
+        else
+        {
+            part.State = LooseState.Free;
+            NetWorld.Instance.DropRpc(part.Id, part.transform.position, part.transform.rotation, Vector3.zero);
+        }
+    }
+
+    enum Goes { Falls, Aboard, Hangs }
+
+    struct Put
+    {
+        public Goes goes;
+        public Boat boat;
+        public Vector3 local, at;
+        public Quaternion turn;
+    }
+
+    Put WhereItGoes(Sailor s, Transform eye, Loose x)
+    {
+        var rack = FlaxRack.Instance;
+        if (rack != null)
+        {
+            var to = rack.Middle - eye.position;
+            int slot = FreeSlot();
+            if (slot >= 0 && to.magnitude < s.reach + 2.2f && Vector3.Angle(eye.forward, to) < 35f) return new Put { goes = Goes.Hangs, at = rack.SlotAt(slot) };
+        }
+        int n = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, s.reach + 1.5f, ~0, QueryTriggerInteraction.Ignore);
+        float nearest = float.MaxValue;
+        Boat deck = null;
+        var point = Vector3.zero;
+        for (int i = 0; i < n; i++)
+        {
+            if (hits[i].distance >= nearest || hits[i].collider.GetComponent<Loose>() != null) continue;
+            var b = hits[i].collider.GetComponentInParent<Boat>();
+            nearest = hits[i].distance;
+            deck = b != null && !b.Stowed ? b : null;
+            point = hits[i].point;
+        }
+        var flat = Quaternion.Euler(0f, eye.eulerAngles.y, 0f);
+        var toss = eye.position + eye.forward * Mathf.Clamp(Mathf.Min(TossedTo, nearest - 0.15f), 0.3f, TossedTo);
+        if (deck == null && s.boat != null && OnDeck(s.boat, toss))
+        {
+            deck = s.boat;
+            point = toss;
+        }
+        if (deck != null)
+        {
+            var local = deck.transform.InverseTransformPoint(point);
+            local.y = Sailor.Floor(deck.design) + Flax.BundleThick * 0.45f;
+            var turn = Quaternion.Inverse(deck.transform.rotation) * flat;
+            return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = Quaternion.Euler(0f, turn.eulerAngles.y, 0f), at = deck.transform.TransformPoint(local) };
+        }
+        return new Put { goes = Goes.Falls, at = toss };
+    }
+
+    static bool OnDeck(Boat b, Vector3 world)
+    {
+        var local = b.transform.InverseTransformPoint(world);
+        float half = HullShape.HalfWidth(b.design, Mathf.Clamp(local.z, -b.design.length * 0.42f, b.design.length * 0.42f)) * (b.design.awash ? 0.9f : 0.6f);
+        return Mathf.Abs(local.z) < b.design.length * 0.42f && Mathf.Abs(local.x) < half;
+    }
+
+    static Vector3 Inside(BoatDesign d, Vector3 local)
+    {
+        local.z = Mathf.Clamp(local.z, -d.length * 0.4f, d.length * 0.4f);
+        float half = HullShape.HalfWidth(d, local.z) * (d.awash ? 0.85f : 0.55f);
+        local.x = Mathf.Clamp(local.x, -half, half);
+        return local;
+    }
+
+    void FlaxHands(Sailor s, Camera cam, bool keeper)
+    {
+        if (pointed)
+        {
+            s.LooseAt = null;
+            s.LoosePuts = false;
+            s.Reaching = false;
+        }
+        pointed = false;
+        if (cam == null) return;
+        var eye = cam.transform;
+        for (int h = 0; h < 2; h++)
+        {
+            var x = mine[h];
+            if (x == null || x.Part) continue;
+            if (x.State != LooseState.Held)
+            {
+                mine[h] = null;
+                continue;
+            }
+            var put = WhereItGoes(s, eye, x);
+            if (!s.Down(h)) LetGo(h, put, keeper);
+            else if (put.goes != Goes.Falls && !pointed)
+            {
+                s.LooseAt = put.at;
+                s.LoosePuts = true;
+                pointed = true;
+            }
+        }
+        if (HeldPart != null || s.Carrying != 0 || s.HangingOn != null || s.Diving) return;
+        int free = -1;
+        for (int h = 1; h >= 0; h--) if (mine[h] == null && s.Holding[h] == null) free = h;
+        if (free < 0) return;
+        var target = Looked(s, eye, out var stand, out var at);
+        if (target == null && stand == null) return;
+        if (s.LookingAt != null && Vector3.Angle(eye.forward, s.LookingAt.transform.position - eye.position) <= Vector3.Angle(eye.forward, at - eye.position)) return;
+        s.Reaching = true;
+        if (!pointed)
+        {
+            s.LooseAt = at;
+            s.LoosePuts = false;
+        }
+        pointed = true;
+        for (int h = 0; h < 2; h++)
+        {
+            if (!s.Closed(h) || mine[h] != null || s.Holding[h] != null) continue;
+            if (target != null)
+            {
+                OffBoat(target);
+                if (target.Solid != null) target.Solid.enabled = false;
+                target.Slot = -1;
+                TakeLocally(target, h);
+                if (!keeper) NetWorld.Instance.TakeRpc(target.Id, h);
+            }
+            else if (keeper)
+            {
+                var x = Pull(stand.Island, stand.Index, Me, h);
+                if (x != null)
+                {
+                    x.Taken = GameClock.Time;
+                    mine[h] = x;
+                }
+            }
+            else NetWorld.Instance.PullRpc(stand.Island, stand.Index, h);
+            break;
+        }
+    }
+
+    void LetGo(int h, Put put, bool keeper)
+    {
+        var x = mine[h];
+        mine[h] = null;
+        if (keeper)
+        {
+            if (put.goes == Goes.Hangs) Hang(x);
+            else if (put.goes == Goes.Aboard) PutAboard(x, put.boat, put.local, put.turn);
+            else DropAt(x, put.at, x.transform.rotation, Vector3.zero);
+            return;
+        }
+        if (put.goes == Goes.Hangs)
+        {
+            x.State = LooseState.Hung;
+            NetWorld.Instance.HangRpc(x.Id);
+        }
+        else if (put.goes == Goes.Aboard && put.boat.TryGetComponent(out NetBoat net) && net.IsSpawned)
+        {
+            PutAboard(x, put.boat, put.local, put.turn);
+            NetWorld.Instance.PutAboardRpc(x.Id, net, put.local, put.turn);
+        }
+        else
+        {
+            x.State = LooseState.Free;
+            x.transform.position = put.at;
+            NetWorld.Instance.DropRpc(x.Id, put.at, x.transform.rotation, Vector3.zero);
+        }
+    }
+
+    Loose Looked(Sailor s, Transform eye, out FlaxStand stand, out Vector3 at)
+    {
+        stand = null;
+        at = Vector3.zero;
+        Loose best = null;
+        float bestOff = TakeWithin;
+        foreach (var x in All)
+        {
+            if (x == null || !x.OneHanded || !(x.State == LooseState.Free || x.State == LooseState.Aboard || x.State == LooseState.Hung)) continue;
+            var half = x.transform.forward * (Flax.BundleLength * 0.5f);
+            if (Toward(eye, x.transform.position - half, x.transform.position + half, s.reach + 1f, out var point, out float off) && off < bestOff)
+            {
+                bestOff = off;
+                best = x;
+                at = point;
+            }
+        }
+        if (best != null || Flax.Hidden) return best;
+        float bestAngle = 25f;
+        foreach (var st in FlaxStand.All)
+        {
+            if (st.Left <= 0) continue;
+            var to = st.Look - eye.position;
+            float angle = Vector3.Angle(eye.forward, to);
+            if (to.magnitude < s.reach + 1.5f && angle < bestAngle)
+            {
+                bestAngle = angle;
+                stand = st;
+                at = st.Look;
+            }
+        }
+        return null;
+    }
+
+    static bool Toward(Transform eye, Vector3 a, Vector3 b, float reach, out Vector3 point, out float off)
+    {
+        var axis = b - a;
+        float length = axis.magnitude;
+        axis = length > 1e-4f ? axis / length : Vector3.forward;
+        var w = eye.position - a;
+        float d = Vector3.Dot(axis, eye.forward), e = Vector3.Dot(axis, w), f = Vector3.Dot(eye.forward, w);
+        float under = 1f - d * d;
+        float u = under > 1e-4f ? Mathf.Clamp((e - d * f) / under, 0f, length) : 0f;
+        point = a + axis * u;
+        float t = Vector3.Dot(point - eye.position, eye.forward);
+        off = (eye.position + eye.forward * Mathf.Max(t, 0f) - point).magnitude;
+        return t > 0f && t < reach;
+    }
+
+    public LooseShared Shared(Loose x)
+    {
+        bool aboard = x.State == LooseState.Aboard && x.On != null;
+        ulong on = 0;
+        if (aboard && x.On.TryGetComponent(out NetBoat net) && net.IsSpawned) on = net.NetworkObjectId + 1;
+        return new LooseShared
+        {
+            id = x.Id, kind = (int)x.Kind, state = (int)x.State, who = x.Who, hand = x.Hand, slot = x.Slot, on = on,
+            at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
+        };
+    }
+
+    public void Follow(LooseShared sh)
+    {
+        var x = Find(sh.id);
+        if (x == null)
+        {
+            if (sh.kind != (int)LooseKind.Flax) return;
+            x = MakeBundle(sh.id, sh.at, sh.turn);
+            x.Body.isKinematic = true;
+        }
+        var state = (LooseState)sh.state;
+        if (x == mine[0] || x == mine[1])
+        {
+            if (state == LooseState.Held && sh.who == Me || GameClock.Time - x.Taken < 1.5f) return;
+            Forget(x);
+        }
+        else if (state == LooseState.Held && sh.who == Me && x.OneHanded && sh.hand >= 0 && mine[sh.hand] == null && x.State != LooseState.Held)
+        {
+            x.State = LooseState.Held;
+            x.Who = sh.who;
+            x.Hand = sh.hand;
+            x.Taken = GameClock.Time;
+            if (x.Solid != null) x.Solid.enabled = false;
+            mine[sh.hand] = x;
+            return;
+        }
+        x.State = state;
+        x.Who = sh.who;
+        x.Hand = sh.hand;
+        x.Slot = sh.slot;
+        if (state == LooseState.Aboard)
+        {
+            Boat boat = null;
+            var spawned = NetWorld.Instance != null ? NetWorld.Instance.NetworkManager.SpawnManager.SpawnedObjects : null;
+            if (sh.on > 0 && spawned != null && spawned.TryGetValue(sh.on - 1, out var obj)) boat = obj.GetComponent<Boat>();
+            if (boat == null) return;
+            if (x.On != boat)
+            {
+                OffBoat(x);
+                Settle(x);
+                x.transform.SetParent(boat.transform, false);
+                x.On = boat;
+            }
+            x.transform.localPosition = sh.at;
+            x.transform.localRotation = sh.turn;
+            return;
+        }
+        OffBoat(x);
+        if (state == LooseState.Hung)
+        {
+            var rack = FlaxRack.Instance;
+            Settle(x);
+            if (rack != null && sh.slot >= 0) x.transform.SetPositionAndRotation(rack.SlotAt(sh.slot), rack.SlotTurn(sh.slot));
+            return;
+        }
+        if (x.OneHanded && x.Solid != null) x.Solid.enabled = state == LooseState.Free;
+        if (state != LooseState.Free) return;
+        bool far = (sh.at - x.transform.position).sqrMagnitude > 9f;
+        float k = far ? 1f : 1f - Mathf.Exp(-GameClock.Step * 14f);
+        x.transform.SetPositionAndRotation(Vector3.Lerp(x.transform.position, sh.at, k), Quaternion.Slerp(x.transform.rotation, sh.turn, k));
+    }
+
+    public void FollowGone(HashSet<int> listed)
+    {
+        for (int i = All.Count - 1; i >= 0; i--)
+        {
+            var x = All[i];
+            if (x != null && x.OneHanded && !listed.Contains(x.Id)) Remove(x);
+        }
+    }
+
+    public List<LooseSaved> Save(Boat raft)
+    {
+        var saved = new List<LooseSaved>();
+        foreach (var x in All)
+        {
+            if (x == null || !x.OneHanded) continue;
+            bool aboard = x.State == LooseState.Aboard && x.On != null && x.On == raft;
+            var state = aboard ? LooseState.Aboard : x.State == LooseState.Hung ? LooseState.Hung : LooseState.Free;
+            saved.Add(new LooseSaved
+            {
+                kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung ? x.Slot : -1,
+                at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
+            });
+        }
+        return saved;
+    }
+
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft)
+    {
+        if (!Keeper) return;
+        for (int i = All.Count - 1; i >= 0; i--)
+            if (All[i] != null && All[i].OneHanded) Remove(All[i]);
+        Flax.Pulls.Clear();
+        if (pulls != null) Flax.Pulls.AddRange(pulls);
+        if (saved == null) return;
+        foreach (var s in saved)
+        {
+            if (s.kind != (int)LooseKind.Flax) continue;
+            var x = MakeBundle(nextId++, s.at, s.turn);
+            if (s.state == (int)LooseState.Aboard && raft != null) PutAboard(x, raft, s.at, s.turn);
+            else if (s.state == (int)LooseState.Hung) Hang(x, s.slot);
+            else DropAt(x, s.at, s.turn, Vector3.zero);
+        }
+    }
+}
