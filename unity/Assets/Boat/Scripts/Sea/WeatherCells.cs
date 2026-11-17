@@ -529,7 +529,7 @@ public static class WeatherCells
         unchecked { return (int)(i * 73856093L ^ j * 19349663L) & 0x3fffffff; }
     }
 
-    static float H(int seed, int slot, int generation, int salt)
+    public static float H(int seed, int slot, int generation, int salt)
     {
         unchecked
         {

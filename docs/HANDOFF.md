@@ -63,6 +63,10 @@ Since the last handoff:
 - **Surf that is real waves** (B06): along every shore the waves stand up, crest and break, further out the
   bigger the sea, and run in as white water and a wash up the sand; boats and swimmers ride them (the same
   function drawn and floated on, `Surf`, `ShoreField`; `tools/surf.mjs`).
+- **The storm looks more like a storm** (B07, first pass): lightning about every 7 s at a storm's height that lights
+  the whole cloud deck, bolts striking the sea, some within a kilometre; under the forced storm (F8) dark towers
+  over a lower deck with lighter rents and the rain heaviest under them; spray torn off the crests and rain driven
+  flat in a gale; a burst of spray when a sea comes over the deck. `tools/storm.mjs` (pictures, film, counts).
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,

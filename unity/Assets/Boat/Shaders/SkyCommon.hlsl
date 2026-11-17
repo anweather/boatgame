@@ -16,11 +16,10 @@ float _SunDim;            // how much sun gets through the veils above the camer
 float4 _FlashColor;       // lightning's light now (Lightning.cs), and where the flash is (world, m)
 float4 _FlashPlace;
 
-// Lightning's light at a place in the cloud: bright round the flash, gone a few kilometres off.
 float3 Flash(float3 p)
 {
     float3 d = p - _FlashPlace.xyz;
-    return _FlashColor.rgb / (1.0 + dot(d, d) / (1800.0 * 1800.0));
+    return _FlashColor.rgb * (1.0 / (1.0 + dot(d, d) / (3000.0 * 3000.0)) + 0.18 * _FlashPlace.w);
 }
 TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
@@ -284,7 +283,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     // Its leading edge is thin and high (it comes on as the grey veil lowering) and breaks into patches;
     // the base comes down to the cloud base only where the sheet is thick. Dark only where it's thick.
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
-    storm = max(max(rg.b, rg.a * 0.5), rainSheet * sqrt(rainSheet) * 0.8); // darker under a storm, greyer under a sheet
+    storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(rg.g * 1.4, rg.a - 0.5))), rg.a * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
     // (The patches of middle puffs stand above the grey veil: where the veil is thick they're hidden by it.)
     float sheets = max(MidLayer(p, q) * saturate(1.0 - front.g * 1.6), Anvil(q, layer, rg.b));
     float boost = 1.0 + 1.5 * storm;
@@ -309,7 +308,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     // is one mountain.
     float heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
     float mass = saturate(rg.g * 2.0) * (0.6 + 0.4 * heads);
-    float core = saturate((rg.b - 0.03) / 0.75);
+    float core = saturate((rg.b - 0.03) / 0.75) * smoothstep(0.2, 0.6, rg.a);
     // Heights of the tops, as shares of the sky's cloud layer (1.5 to 11 km): a deck 300 to 850 m thick (thick and
     // thin over several km: dark masses and bright patches from below),
     // cumulus up to 1.5 km (wider than it's tall) and taller the bigger its footprint; a building cell's heads up to 6 km; a
@@ -319,7 +318,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     // metres and more: shards.)
     float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), 0.16, type) * lerp(1.0, 0.015 + 0.985 * pow(heap, 1.35), type);
     float tower = smoothstep(0.0, 0.8, rg.g) * 0.6 * (0.5 + 0.5 * heads);
-    float top = max(low, max(tower, smoothstep(0.0, 1.0, core) * 0.85 * (0.75 + 0.25 * heads)));
+    float top = max(low, max(tower, smoothstep(0.0, 1.0, core) * lerp(0.3, 0.85, smoothstep(0.0, 0.4, rg.g)) * (0.75 + 0.25 * heads)));
     // The sheet's own top, base (lumpy underneath: hanging shreds a few hundred metres deep) and rim.
     // Where its base is above the low clouds' tops it is a layer of its own over them (a deck under a
     // lowering veil); where it has come down into them, they are one cloud from the cloud base up.
@@ -467,7 +466,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             // is grey. It comes from all round, so the phase doesn't apply.
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
             // The sky's light gets less far into thick cloud too: grey bodies, dark bases.
-            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.45, storm)
+            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.3, storm)
                 * (0.45 + 0.55 * exp(-0.04 * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0);
             float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit * phase + seep) + ambient + Flash(p);
             float sigma = dens * _CloudDensity;
@@ -504,7 +503,9 @@ float4 Rain(float3 d, float jitter)
             float2 where = p.xz + _CloudWind.xz;
             float2 stray = (float2(Noise2(where / 24000.0, 0.21), Noise2(where / 24000.0, 0.71)) - 0.5) * 7000.0
                 + (float2(Noise2(where / 6000.0, 0.37), Noise2(where / 6000.0, 0.91)) - 0.5) * 3000.0;
-            float rain = max(saturate((Region(p.xz + stray).b - 0.35) * 2.5), saturate(Region2(p.xz + stray).b * 2.2 - 1.0) * 0.5);
+            float4 rainAbove = Region(p.xz + stray);
+            float sheetAbove = Region2(p.xz + stray).b;
+            float rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, 1.0, saturate(rainAbove.g * 1.5)), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
         if (rain > 0.0)
         {
             float3 q = float3(p.x + _CloudWind.x, p.y + _CloudWind.w * 8.0, p.z + _CloudWind.z);

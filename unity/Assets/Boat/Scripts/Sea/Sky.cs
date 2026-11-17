@@ -847,7 +847,8 @@ public class Sky : MonoBehaviour
         for (int j = bakeRow; j < end; j++)
             for (int i = 0; i < RegionTexels; i++)
             {
-                var l = force ?? WeatherCells.At(seed, new Vector2(bakeX0 + (i + 0.5f) * texel, bakeZ0 + (j + 0.5f) * texel), bakeDrift, systems);
+                var xz = new Vector2(bakeX0 + (i + 0.5f) * texel, bakeZ0 + (j + 0.5f) * texel);
+                var l = force is { } forced ? ForcedAt(forced, xz, seed) : WeatherCells.At(seed, xz, bakeDrift, systems);
 
                 px2[j * RegionTexels + i] = new Color32(B(l.high), B(l.mid), B(l.rainSheet), B(l.stratus));
                 px[j * RegionTexels + i] = new Color32(B(l.humidity), B(l.tops), B(l.Dark), B(l.overcast));
@@ -873,6 +874,37 @@ public class Sky : MonoBehaviour
     }
 
     static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);
+
+    public const float ForcedHearts = 9000f;
+
+    public static float ForcedHeart(Vector2 xz, int seed)
+    {
+        int ci = Mathf.FloorToInt(xz.x / ForcedHearts), cj = Mathf.FloorToInt(xz.y / ForcedHearts);
+        float most = 0f;
+        for (int b = cj - 1; b <= cj + 1; b++)
+            for (int a = ci - 1; a <= ci + 1; a++)
+            {
+                int cell = a * 7919 + b * 104729;
+                var heart = new Vector2((a + 0.2f + 0.6f * WeatherCells.H(seed, cell, 0, 951)) * ForcedHearts, (b + 0.2f + 0.6f * WeatherCells.H(seed, cell, 0, 952)) * ForcedHearts);
+                float wide = Mathf.Lerp(2600f, 4200f, WeatherCells.H(seed, cell, 0, 953));
+                float r = Mathf.Clamp01((xz - heart).magnitude / wide);
+                most = Mathf.Max(most, (1f - r * r) * (1f - r * r));
+            }
+        return most;
+    }
+
+    public static WeatherCells.Local ForcedAt(WeatherCells.Local f, Vector2 xz, int seed)
+    {
+        float heart = ForcedHeart(xz, seed);
+        float rent = Mathf.PerlinNoise(xz.x / 5200f + seed * 0.37f, xz.y / 5200f + 11.3f);
+        f.tops *= heart;
+        f.rainSheet *= Mathf.Lerp(0.25f, 1f, Mathf.Max(heart, Mathf.SmoothStep(0.35f, 0.75f, rent)));
+        float thick = Mathf.Max(heart, Mathf.SmoothStep(0.3f, 0.7f, rent));
+        f.overcast *= Mathf.Lerp(0.1f, 1f, thick);
+        f.humidity *= Mathf.Lerp(0.55f, 1f, thick);
+        f.stratus *= Mathf.Lerp(0.2f, 1f, rent);
+        return f;
+    }
 
     void MakeProbe()
     {

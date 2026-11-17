@@ -1036,3 +1036,61 @@ entry is in `docs/backlog/README.md`.
     gets, slower than before per call.
 - For the user: are the waves on the sheltered side of an island too small (a third of the windward side's)? Is a
   raft broaching on the reef by the dock on the first trip a danger you want there?
+
+## B07 The storm looks like a storm (2026-11-17, Done, a first pass)
+- Did: looked first (`tools/storm.mjs`, new: the raft jumped to the forced storm, F8; pictures from the deck on a
+  crest, in a trough and looking up, from alongside low and from 30 m up, at 15:00 and 18:30; a ten-second film; a
+  picture with the clock held at a strike; a count of flashes over 60 s). What the "before" showed: lightning did
+  flash (about every 4 s) but lit mainly the sea, for a few hundredths of a second, so stills missed it; the sky one
+  flat grey because the forced storm was the same weather everywhere and the rain in the shader veiled it; no spray
+  off the crests at wind level 5.4. Changed: (1) lightning: a flash lights the whole cloud deck a little and the
+  cloud round it more widely (`SkyCommon.hlsl` `Flash`, `_FlashPlace.w`), flashes fall nearer a storm's middle (the
+  forced storm's middle now the nearest kilometre, not 4 km), strikes land within 250 m of their flash, and a
+  storm at its height flashes about every 7 s (`Lightning.share` 0.55 to 0.35, all storms); (2) the forced storm's
+  sky has shape: in the cloud picture only (`Sky.ForcedAt`, `ForcedHeart`), towers on a 9 km lattice from the seed
+  over a lower deck with lighter rents; the weather felt (`Sky.Here`, the sea's storm channel) is untouched; in the
+  clouds a storm's core stands tall only under its towers and spreads only where it is overcast, its base is darker
+  under the towers, and the rain curtains are heaviest under them (all storms, the shader); (3) spray torn off the
+  crests and blown low down the wind from wind level 4, rain driven nearly flat at 5.4 (`Spray`); (4) a burst of
+  spray and a splash when a sea comes over a deck (`Spray.Awash`). Steps 6 (darker, colder light) and 7 (180 m
+  swell) were looked at and not changed: there is no exposure that adapts the dark away, and the trough pictures
+  already show the next sea standing over the deck.
+- Proved:
+  - Pictures: `docs/backlog/pictures/B07/before.jpg` and `after.jpg` (the same ten views), `film-before.jpg` and
+    `film-after.jpg` (a frame a second of ten seconds from the deck), `strike-at-15-and-18.5.jpg`,
+    `stormy-seas-from-the-village-after.jpg` (B50's picture again).
+  - Lightning (`node tools/storm.mjs flashes --clock <s>`, 60 s from a fixed moment, lit = `Lightning.Brightness`
+    over 0.2, counted once a flash): at 660 s 14 flashes lit the view, 5 strikes, 3 within 1 km (nearest 525 m);
+    at 1500 s 8, 3 within 1 km (64 m); at 3000 s 13, 2 within 1 km (831 m); at 4500 s 6, 1 within 1 km (293 m).
+    Before (660 s): strokes not counted once a flash, 9 strikes, none within 1 km (nearest 1669 m).
+  - The scripted run, line by line against the kept files: every number of every line the same (the two storm
+    lines: holding on 6 m, tipped 47 deg, carried -6.4 to 7.9 m; hands empty 32 m, 57 deg, -5.1 to 6.1 m, aboard
+    80%, in something 6.4%; quick: 19 m, 49 deg, -4.9 to 5.1 m) but the slowest frames. The hashes moved (whole
+    7bd7dd1c81ad to 29b0c6a8b414, quick e0fd36681f99 to 1c1db83b9e40) because the lines now end with "body nearest
+    the view" (see below), not because of the change. The storm's slowest frame: holding on 14 ms (8), quick 24 ms
+    (25); hands empty 611 ms (596 on the tip): over 33 ms, as on the tip (a hitch at the jump, not this task's).
+  - Frame rate (2560x1440, median of three, the tip measured this session before the change): fair-sea 294.2 and
+    again 297.4 (316.5: -7.0% and -6.0%, the graphics card 2.39 to 2.68 ms: the storm clouds thinner where there are
+    no towers, so the cloud march goes further); island 316.2 (318.6, -0.8%); the-storm 453.2 and again 465.4
+    (475.6, -4.7% and -2.1%; the main thread +0.2 ms, the spray); hurricane 338.9 (347.9, -2.6%); storm-near 347.8
+    (356.6, -2.5%). The spec's 10% for hurricane and storm-near holds; the-storm inside 7%; fair-sea at the edge.
+  - A film of the storm (`storm.mjs film`, 10 s): 1406 frames, 1 to 2 flickers by the film's rule (before: 9 to 16,
+    the lightning's strokes, which now light the sky less suddenly).
+  - Always: lint no errors; EditMode tests all passed; node tests 34 pass; the build starts, `net.mjs 30` two players
+    each, the rudder 35, the blade 35.0 on both, the raft at most 0.28 m apart.
+- Not proved, and my judgement: the after pictures are more frightening than the before ones (lightning you see,
+  a bolt into the sea, a sea standing over the deck in the trough, spray off the crests, a darker sky with masses in
+  it), but not yet "the perfect storm". What still is not: the sky straight overhead is still nearly one grey (the
+  rain veil and the deck); at 18:30 everything is black between flashes; the sea seen from above is mostly white
+  foam in blotches; the stormy seas' towers from the dock are now separate towers, not a wall, but still straight-
+  sided; a near flash at 15:00 washes the whole view white. Whether the burst over the deck reads is not seen in a
+  still (no picture caught one). The user judges.
+- Found on the way:
+  - The PC's scripted-run lines now end with "body nearest the view ... , in the view ...%" in every stretch, which
+    the kept files (written by B06's run) lack, so the hash moved with no number changed. The robot figure has been
+    in `Assets/Starter Assets` on this PC since 2026-11-15; why B06's run left the fields out is not known.
+  - The storm with empty hands has a 0.6 s frame on the tip already (596 ms; the spec's 33 ms is not met by the tip).
+  - The film's pictures from `FrameMeter.Record` are upside down on this PC (Direct3D 12); `storm.mjs` turns them.
+  - In the Editor `Castaway.Instance.CanSkip` is false until `Begin()`; `storm.mjs` begins first (as `flax.mjs` does).
+- For the user: is the lightning now often enough (about every 7 s at a storm's height, every storm, not only F8)?
+  Should a storm at dusk be as black as the pictures, lit only by the flashes?

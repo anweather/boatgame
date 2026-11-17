@@ -129,6 +129,18 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
 - **The close water's look:** `node ../tools/water.mjs <folder> [wind 0-6] [seconds] [views file]`
   shoots the views in `tools/water-views.txt`, each after the sea has run some
   seconds in it (foam needs the waves to move).
+- **The storm's look (B07):** `node ../tools/storm.mjs shots <folder> [--hours 15,18.5]` (Play mode: the raft jumped
+  to the storm, F8; from the deck on a crest, in a trough and looking up, from alongside low and from 30 m up, at each
+  hour, and a sheet), `film <folder> [seconds]` (`FrameMeter.Record` from the deck, and a frame a second on a sheet),
+  `bolt <folder>` (the clock held at the next strike on the sea, looking at it), `flashes [--seconds 60] [--clock 660]
+  [--lit 0.2]` (`Lightning.Watch`/`Watched`: how many flashes lit the view over the threshold, and each strike's
+  distance). Under the forced storm the sky is shaped by `Sky.ForcedAt`: towers on a 9 km lattice from the seed
+  (`ForcedHeart`) over a lower deck with lighter rents; only the bake's picture changes, the weather felt
+  (`Sky.Here`, the sea's storm channel) stays the forced one. A storm's core in the clouds is tall only under its
+  towers (the regional tops) and spreads only where it is overcast, and its rain is heaviest under them. Lightning: a
+  flash lights the whole cloud deck a little as well as round itself (`_FlashPlace.w`), flashes fall nearer a
+  storm's middle, about one every 7 s at its height (`Lightning.share` 0.35). `Spray`: more spray torn off the crests and blown low down the wind
+  from wind level 4, rain driven flatter, and a burst of spray when a sea comes over a deck (`Spray.Awash`).
 - **What costs the main thread:** every Update, LateUpdate, FixedUpdate and OnGUI of ours opens
   with `using var cost = Cost.Of("Class.Method");` (`Scripts/Play/Cost.cs`); the benchmark writes
   each view's costs beside its table (`<name>.costs.txt`). Give a new component's updates the

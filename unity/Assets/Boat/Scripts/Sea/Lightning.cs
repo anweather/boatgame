@@ -12,7 +12,7 @@ public class Lightning : MonoBehaviour
     public Shader boltShader;
     [Tooltip("The clock is cut into spells this long (s); a storm at its height flashes in about this share of them.")]
     public float spell = 2.4f;
-    public float share = 0.55f;
+    public float share = 0.35f;
     [Tooltip("How far a flash lights the sea and the boat as brightly as half its full light (m).")]
     public float reach = 4000f;
 
@@ -140,10 +140,11 @@ public class Lightning : MonoBehaviour
         Brightness = bright;
         Place = place;
         Striking = strike && bright > 0f;
+        Count(bright, strike, strikeKey, strikeSpell, sky, eye);
 
         // The light: in the cloud round the flash, on the sea, and on the boat from where the flash is.
         Shader.SetGlobalVector(FlashColorId, (Vector4)(Tint * (flicker * 2.2f)));
-        Shader.SetGlobalVector(FlashPlaceId, place);
+        Shader.SetGlobalVector(FlashPlaceId, new Vector4(place.x, place.y, place.z, flicker > 0f ? bright / flicker : 0f));
         Shader.SetGlobalVector(SeaFlashId, (Vector4)(Tint * (bright * 1.5f)));
         lamp.enabled = bright > 0.01f;
         if (lamp.enabled)
@@ -157,8 +158,7 @@ public class Lightning : MonoBehaviour
             if (bolt.enabled)
             {
                 // A crooked path from the cloud's base to the sea, the same for every stroke of the flash.
-                float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
-                var foot = new Vector3(place.x + (Unit(sky.seed, strikeKey, strikeSpell, 6) - 0.5f) * 900f, sea, place.z + (Unit(sky.seed, strikeKey, strikeSpell, 7) - 0.5f) * 900f);
+                var foot = StrikeFoot(sky, strikeKey, strikeSpell, place);
                 var head = new Vector3(place.x, sky.cloudBase + 150f, place.z);
                 for (int i = 0; i < path.Length; i++)
                 {
@@ -187,6 +187,47 @@ public class Lightning : MonoBehaviour
         if (seen.Count > 2000) seen.Clear();
     }
 
+    static float watchOver = -1f;
+    static readonly HashSet<long> watchLitFlashes = new();
+    static int watchFlashes;
+    static readonly List<float> watchStrikes = new();
+    static readonly HashSet<long> watchStruck = new();
+
+    public static void Watch(float over)
+    {
+        watchOver = over;
+        watchLitFlashes.Clear();
+        watchFlashes = 0;
+        watchStrikes.Clear();
+        watchStruck.Clear();
+    }
+
+    public static string Watched()
+    {
+        watchStrikes.Sort();
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var near = watchStrikes.FindAll(d => d < 1000f).Count;
+        return string.Format(inv, "lit over {0:0.00} by {1} flashes; {2} strikes on the sea, {3} within 1 km; nearest {4}", watchOver, watchFlashes, watchStrikes.Count, near,
+            watchStrikes.Count > 0 ? string.Join(", ", watchStrikes.ConvertAll(d => d.ToString("0", inv))) + " m" : "none");
+    }
+
+    void Count(float bright, bool strike, int key, long n, Sky sky, Vector3 eye)
+    {
+        if (watchOver < 0f) return;
+        if (bright > watchOver && watchLitFlashes.Add(key * 1000003L + n)) watchFlashes++;
+        if (strike && bright > 0f && watchStruck.Add(key * 1000003L + n))
+        {
+            var foot = StrikeFoot(sky, key, n, Place);
+            watchStrikes.Add(Vector2.Distance(new Vector2(foot.x, foot.z), new Vector2(eye.x, eye.z)));
+        }
+    }
+
+    Vector3 StrikeFoot(Sky sky, int key, long n, Vector3 place)
+    {
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        return new Vector3(place.x + (Unit(sky.seed, key, n, 6) - 0.5f) * 500f, sea, place.z + (Unit(sky.seed, key, n, 7) - 0.5f) * 500f);
+    }
+
     struct StormAt
     {
         public Vector2 middle;
@@ -206,7 +247,7 @@ public class Lightning : MonoBehaviour
         if (sky.force is { } forced)
         {
             if (forced.storm > 0.4f)
-                storms.Add(new StormAt { middle = new Vector2(Mathf.Round(eye.x / 4000f) * 4000f, Mathf.Round(eye.z / 4000f) * 4000f), radius = 5000f, storm = forced.storm, key = 9999 });
+                storms.Add(new StormAt { middle = new Vector2(Mathf.Round(eye.x / 1000f) * 1000f, Mathf.Round(eye.z / 1000f) * 1000f), radius = 5000f, storm = forced.storm, key = 9999 });
             return;
         }
         var systems = sky.Systems;
@@ -231,7 +272,8 @@ public class Lightning : MonoBehaviour
         h = 0f;
         if (Unit(sky.seed, storm.key, n, 0) > share * storm.storm) return false;
         at = (n + 0.8 * Unit(sky.seed, storm.key, n, 1)) * spell;
-        var spot = storm.middle + new Vector2(Unit(sky.seed, storm.key, n, 2) - 0.5f, Unit(sky.seed, storm.key, n, 3) - 0.5f) * (storm.radius * 1.3f);
+        float turn = Unit(sky.seed, storm.key, n, 2) * Mathf.PI * 2f, outward = Mathf.Pow(Unit(sky.seed, storm.key, n, 3), 2f) * storm.radius * 0.85f;
+        var spot = storm.middle + new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * outward;
         where = new Vector3(spot.x, sky.cloudBase + 600f, spot.y);
         toSea = Unit(sky.seed, storm.key, n, 5) < 0.45f;
         h = Unit(sky.seed, storm.key, n, 4);
