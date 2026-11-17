@@ -1,4 +1,4 @@
-# B50. Days of 20 minutes, and a storm about every day and a half
+# B50. Days of 20 minutes, a storm about every day and a half, and the stormy seas
 
 **Size:** L · **Milestone:** M1 · **Needs:** B48 (storms reach the islands), B43 (the pace settings)
 
@@ -13,6 +13,11 @@ we can tune it."
 In an hour of play a crew lives through three days and nights and meets
 about two storms, some by day and some by night. Every number is a
 setting.
+
+And, the same day: "maybe there's a place in the world that is the stormy
+seas and it has constant storms going on." One region of the map where a
+storm is nearly always overhead: a place to dread, to skirt, and to steer
+by, since its cloud and lightning stand on the horizon from far off.
 
 ## Now
 
@@ -58,7 +63,15 @@ setting.
    settings give the same storms on every machine; `tools/weather.mjs`
    forecasts them exactly; a second player takes the host's settings; a
    save keeps them.
-7. All of it beside the pace's settings: `pace.json`, the command line,
+7. **How often storms come is a value of the place, not one number for
+   the world.** Everywhere it is the setting above, but for **the stormy
+   seas**: one region, placed by the seed, where a storm is overhead
+   nearly all the time. Settings: how far from the home island its middle
+   is (default 25 km), how wide (default 12 km across), and how stormy
+   (default: a storm overhead 80% of the time inside it). Its edge is not
+   a wall in the rules: the storms thin out over a few kilometres. Add
+   "Stormy seas" to the glossary.
+8. All of it beside the pace's settings: `pace.json`, the command line,
    the debug panel (F2), with what each number does in `unity/CLAUDE.md`.
 
 ## Done when
@@ -79,6 +92,14 @@ setting.
   the first ten at the village, the signs come in order and the first is
   at least 6 minutes before the storm. No bare storm in the 180 days at
   any of the six places (a count, by the tool).
+- The stormy seas: at its middle, a storm is overhead between 70% and 90%
+  of 60 hours; 10 km outside its edge the count is the world's own (within
+  25%); the two home places are not inside it or within 8 km of its edge
+  for any seed from 1 to 20 (a test). From the village, by script on a
+  clear day, its storm towers are in sight in its direction (towers within
+  the sky's drawing range that way, and a picture for the user in
+  `docs/backlog/pictures/B50/`). With how stormy set to 0, the region is
+  gone and the world's counts are unchanged.
 - The forecast is exact: three storms in play within 30 s of the tool's
   time.
 - Two players: the joiner's storms are the host's (`pace.mjs net`), with
@@ -102,6 +123,8 @@ setting.
   storms this frequent; do not tune it.
 - How a storm looks or sounds (B07, B05).
 - The great storm of the user's story idea (S02).
+- Anything to find or do in the stormy seas, and what a raft meets
+  sailing into it (say what happens to one that tries; do not tune it).
 - Choosing the final numbers: the user's, by playing.
 
 ## Notes
