@@ -15,8 +15,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 |---|---|---|---|---|---|---|---|
 | T01 | The backlog as a file with dependencies, and a script that says what is next | S | done | curator |  |  | `tools/backlog.mjs` |
 | C01 | No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones | S | done | curator | T01 |  | `tools/lint.mjs` |
-| L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | ready | curator |  | Andrew reviews the list |  |
-| L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | later | curator | L01 |  |  |
+| L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | done | curator |  |  | `docs/backlog/L01-agreed-words.md` |
+| L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | ready | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
 | C02 | Take the existing comments out of the code (2,371 lines in 92 files), keeping one at the top of each file and moving what is still needed into the docs and decision records | L | later | builder | L02 | a spec |  |
 
