@@ -53,6 +53,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 // The pixel of the kept picture this one is traced for: this frame's one of its block.
                 float2 whole = floor(i.uv * TracedSize()) * _CloudSparse.z + _CloudSparse.xy;
                 float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
+                if (d.y < _SeaHidesBelow - 0.02) return float4(0.0, 0.0, 0.0, 1.0);
                 float3 sun = normalize(_SunDirection);
                 // Jimenez's interleaved gradient noise, moved on each frame.
                 float2 pixel = whole + 0.5 + _CloudFrame * 5.588238;
