@@ -5,7 +5,8 @@ using UnityEngine;
 // The birds (D14): what each does comes from what it needs, and it is all fixed by the seed, the hour
 // and the clock. By night they roost; a storm keeps them ashore; by day they fish no further from home
 // than their kind goes; at dusk they fly toward land and at dawn away from it; a pirate goes where
-// there are birds to rob, and nowhere without that reason.
+// there are birds to rob, and nowhere without that reason. A bird's round is checked in a day of 48 minutes, the
+// day it was made for: in a day of 20 (B50) the flight out and home fills the whole day.
 public class BirdTests
 {
     static List<Colony> Home()
@@ -242,18 +243,25 @@ public class BirdTests
     [Test]
     public void ABirdsPlaceMovesNoFasterThanItFlies()
     {
-        foreach (var c in Home())
-            for (int i = 0; i < Mathf.Min(c.count, 12); i++)
-            {
-                var before = c.At(i, 11f, 3000.0, 0f);
-                for (int s = 1; s <= 1500; s++)
+        var was = Pace.Settings;
+        try
+        {
+            var longDay = was;
+            longDay.dayMinutes = 48f;
+            Pace.Use(longDay);
+            foreach (var c in Home())
+                for (int i = 0; i < Mathf.Min(c.count, 12); i++)
                 {
-                    var now = c.At(i, 11f, 3000.0 + s * 0.5, 0f);
-                    // (A dive, a stoop and a flight up in alarm are quicker than level flight.)
-                    bool quick = now.diving || before.diving || now.doing == BirdDoing.Stooping || before.doing == BirdDoing.Stooping || now.doing == BirdDoing.Alarmed || before.doing == BirdDoing.Alarmed;
-                    Assert.Less((now.at - before.at).magnitude, c.kind.speed * 0.5f * 1.6f + (quick ? 16f : 0f), $"{c.kind.name} {i} at step {s}: {before.doing} to {now.doing}");
-                    before = now;
+                    var before = c.At(i, 11f, 3000.0, 0f);
+                    for (int s = 1; s <= 1500; s++)
+                    {
+                        var now = c.At(i, 11f, 3000.0 + s * 0.5, 0f);
+                        bool quick = now.diving || before.diving || now.doing == BirdDoing.Stooping || before.doing == BirdDoing.Stooping || now.doing == BirdDoing.Alarmed || before.doing == BirdDoing.Alarmed;
+                        Assert.Less((now.at - before.at).magnitude, c.kind.speed * 0.5f * 1.6f + (quick ? 16f : 0f), $"{c.kind.name} {i} at step {s}: {before.doing} to {now.doing}");
+                        before = now;
+                    }
                 }
-            }
+        }
+        finally { Pace.Use(was); }
     }
 }

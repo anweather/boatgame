@@ -1,0 +1,193 @@
+using UnityEngine;
+
+// Storms of their own (B50, D11's "As built"): the storms a place meets about every so many days (the pace's
+// stormDays), whatever the fronts are doing. Each storm stands over a site of a triangular lattice fixed in the
+// world (Spacing apart, each site nudged by the seed), and each site storms once in each of its periods, at a
+// moment in the period fixed by the seed; neighbouring sites take their turns a third of a period apart. A place
+// belongs most to its nearest site: a site's storm is over it wholly well inside the site's own ground (the places
+// nearer it than any other), half at that ground's edge, and fades out over Edge beyond it, so every place has
+// one storm overhead (over half) a period, from its own site, and its neighbours' storms only come near. Each storm keeps its shape in time whatever the period: its
+// signs in order from signMinutes before (cirrus, the high veil, the grey veil, its towers building), then
+// stormMinutes overhead, then it fades. None is overhead in the quiet start (quietDays). Its clock is the
+// weather's time over the weather's pace, so neither the weather's pace nor the day's length changes how long
+// a storm lasts, and the weather's start moves storms as it moves the rest. A pure function of the seed, the
+// clock, the place and the settings (D2).
+public static class Storms
+{
+    public const float Spacing = 8000f;
+    const float RowSpacing = Spacing * 0.8660254f;
+    const float Nudge = 0.15f * Spacing;
+    const float Edge = 2000f;
+    public const float CloudRadius = 0.65f * Spacing;
+    const float Reach = 2f * Spacing;
+    const float StormRamp = 90f, VeilRamp = 100f, CirrusRamp = 160f, CirrusStays = 240f, VeilsStay = 150f, TowersStay = 180f;
+
+    public struct Site
+    {
+        public Vector2 at;
+        public float storm, cirrus, high, mid, towers;
+        public int key;
+        public double overheadAt;
+    }
+
+    public static double Clock(double weather, PaceSettings pace) => weather / pace.weatherPace;
+
+    public static float Life(PaceSettings pace) => pace.signMinutes * 60f + CirrusRamp - 10f + pace.stormMinutes * 60f + CirrusStays;
+
+    public static float Spread(PaceSettings pace) => Mathf.Clamp(1f - Life(pace) / (float)pace.StormSeconds, 0f, 0.6f);
+
+    public static void Gather(int seed, double weather, PaceSettings pace, Vector2 around, float radius, WeatherCells.Systems into)
+    {
+        double clock = Clock(weather, pace);
+        float span = radius + Reach;
+        long j0 = (long)System.Math.Floor((around.y - span) / RowSpacing), j1 = (long)System.Math.Floor((around.y + span) / RowSpacing) + 1;
+        long i0 = (long)System.Math.Floor((around.x - span) / Spacing - j1 * 0.5), i1 = (long)System.Math.Floor((around.x + span) / Spacing - j0 * 0.5) + 1;
+        int ni = (int)(i1 - i0 + 1), nj = (int)(j1 - j0 + 1);
+        if (into.sites == null || into.sites.Length < ni * nj) into.sites = new Site[ni * nj];
+        into.siteI0 = i0;
+        into.siteJ0 = j0;
+        into.siteNi = ni;
+        into.siteNj = nj;
+        double period = pace.StormSeconds, quiet = pace.QuietSeconds;
+        float lead = pace.signMinutes * 60f, over = pace.stormMinutes * 60f, spread = Spread(pace);
+        for (int b = 0; b < nj; b++)
+            for (int a = 0; a < ni; a++)
+            {
+                long i = i0 + a, j = j0 + b;
+                var site = new Site { at = Where(seed, i, j) };
+                double phase = (((i - j) % 3 + 3) % 3) / 3.0;
+                long g0 = (long)System.Math.Floor(clock / period - phase);
+                for (long g = g0 - 1; g <= g0 + 1; g++)
+                {
+                    double overheadAt = (g + phase + 0.5 + spread * (H(seed, i, j, g, 3) - 0.5)) * period;
+                    if (overheadAt - StormRamp < quiet) continue;
+                    float u = (float)(clock - overheadAt);
+                    if (u < -(lead + CirrusRamp) || u > over + CirrusStays) continue;
+                    float storm = S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
+                    float towers = S(-0.35f * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
+                    if (storm > site.storm || (site.storm <= 0f && towers > site.towers))
+                    {
+                        site.key = Key(i, j, g);
+                        site.overheadAt = overheadAt;
+                    }
+                    site.storm = Mathf.Max(site.storm, storm);
+                    site.towers = Mathf.Max(site.towers, towers);
+                    site.cirrus = Mathf.Max(site.cirrus, S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u));
+                    site.high = Mathf.Max(site.high, S(-0.8f * lead - VeilRamp, -0.8f * lead, u) * S(over + VeilsStay, over, u));
+                    site.mid = Mathf.Max(site.mid, S(-0.55f * lead - VeilRamp, -0.55f * lead, u) * S(over + VeilsStay, over, u));
+                }
+                into.sites[b * ni + a] = site;
+            }
+    }
+
+    public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l)
+    {
+        if (!Nearest(xz, s, out long ci, out long cj, out long own, out float d1, out float d2)) return;
+        for (long b = cj - 1; b <= cj + 1; b++)
+            for (long a = ci - 1; a <= ci + 1; a++)
+            {
+                long k = b * s.siteNi + a;
+                var site = s.sites[k];
+                if (site.cirrus <= 0f && site.towers <= 0f) continue;
+                float d = (site.at - xz).magnitude;
+                float w = Share(k == own, d, d1, d2);
+                l.storm = Mathf.Max(l.storm, w * site.storm);
+                l.cirrus = Mathf.Max(l.cirrus, w * site.cirrus);
+                l.high = Mathf.Max(l.high, w * site.high);
+                l.mid = Mathf.Max(l.mid, w * site.mid);
+                l.overcast = Mathf.Max(l.overcast, w * site.storm * 0.7f);
+                l.humidity = Mathf.Max(l.humidity, w * site.storm);
+                if (site.towers <= 0f) continue;
+                float r = d / CloudRadius;
+                l.humidity = Mathf.Max(l.humidity, Mathf.Clamp01(l.humidity + site.towers * Bump(r)));
+                l.tops = Mathf.Max(l.tops, site.towers * 0.9f * Bump(r / 0.45f));
+            }
+    }
+
+    public static bool Strongest(Vector2 xz, WeatherCells.Systems s, out long i, out long j)
+    {
+        i = j = 0;
+        if (!Nearest(xz, s, out long ci, out long cj, out long own, out float d1, out float d2)) return false;
+        float best = -1f;
+        for (long b = cj - 1; b <= cj + 1; b++)
+            for (long a = ci - 1; a <= ci + 1; a++)
+            {
+                long k = b * s.siteNi + a;
+                var site = s.sites[k];
+                float v = Share(k == own, (site.at - xz).magnitude, d1, d2) * Mathf.Max(site.storm, 0.001f * site.towers);
+                if (v <= best) continue;
+                best = v;
+                i = a + s.siteI0;
+                j = b + s.siteJ0;
+            }
+        return true;
+    }
+
+    static bool Nearest(Vector2 xz, WeatherCells.Systems s, out long ci, out long cj, out long own, out float d1, out float d2)
+    {
+        own = -1;
+        d1 = d2 = float.MaxValue;
+        float fj = xz.y / RowSpacing, fi = xz.x / Spacing - fj * 0.5f;
+        ci = (long)System.Math.Round(fi) - s.siteI0;
+        cj = (long)System.Math.Round(fj) - s.siteJ0;
+        if (s.siteNi <= 0 || ci < 1 || cj < 1 || ci >= s.siteNi - 1 || cj >= s.siteNj - 1) return false;
+        for (long b = cj - 1; b <= cj + 1; b++)
+            for (long a = ci - 1; a <= ci + 1; a++)
+            {
+                long k = b * s.siteNi + a;
+                float d = (s.sites[k].at - xz).magnitude;
+                if (d < d1)
+                {
+                    d2 = d1;
+                    d1 = d;
+                    own = k;
+                }
+                else if (d < d2) d2 = d;
+            }
+        return true;
+    }
+
+    public static bool SiteAt(long i, long j, WeatherCells.Systems s, out Site site)
+    {
+        site = default;
+        long a = i - s.siteI0, b = j - s.siteJ0;
+        if (s.siteNi <= 0 || a < 0 || b < 0 || a >= s.siteNi || b >= s.siteNj) return false;
+        site = s.sites[b * s.siteNi + a];
+        return true;
+    }
+
+    public static int Count(WeatherCells.Systems s) => s.siteNi * s.siteNj;
+
+    static float Share(bool own, float d, float d1, float d2) => own ? S(-Edge, Edge, d2 - d1) : S(-Edge, Edge, d1 - d);
+
+    static Vector2 Where(int seed, long i, long j) => new(
+        (float)((i + j * 0.5) * Spacing) + (H(seed, i, j, 0, 1) - 0.5f) * 2f * Nudge,
+        (float)(j * RowSpacing) + (H(seed, i, j, 0, 2) - 0.5f) * 2f * Nudge);
+
+    static int Key(long i, long j, long g)
+    {
+        unchecked { return (int)((i * 73856093L) ^ (j * 19349663L) ^ (g * 83492791L)) & 0x3fffffff | 0x40000000; }
+    }
+
+    static float H(int seed, long i, long j, long g, int salt)
+    {
+        unchecked
+        {
+            ulong h = (ulong)seed * 0x9E3779B97F4A7C15UL ^ (ulong)i * 0xC2B2AE3D27D4EB4FUL ^ (ulong)j * 0x165667B19E3779F9UL ^ (ulong)g * 0xD6E8FEB86659FD93UL ^ (ulong)(salt + 1) * 0x27D4EB2F165667C5UL;
+            h ^= h >> 33;
+            h *= 0xFF51AFD7ED558CCDUL;
+            h ^= h >> 33;
+            h *= 0xC4CEB9FE1A85EC53UL;
+            h ^= h >> 33;
+            return (h & 0xFFFFFF) / 16777216f;
+        }
+    }
+
+    static float S(float a, float b, float x)
+    {
+        float t = Mathf.Clamp01((x - a) / (b - a));
+        return t * t * (3f - 2f * t);
+    }
+
+    static float Bump(float r) => r >= 1f ? 0f : (1f - r * r) * (1f - r * r);
+}

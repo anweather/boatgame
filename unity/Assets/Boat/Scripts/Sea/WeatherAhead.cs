@@ -17,12 +17,12 @@ public static class WeatherAhead
         public Vector2 wind;
     }
 
-    public const float StormOverhead = 0.5f, FireLit = 17.6f, FireOut = 6.4f;
+    public const float StormOverhead = 0.5f, FireLit = 17.6f, FireOut = 6.4f, Near = 1000f, SignAt = 0.4f, TowersAt = 0.3f;
 
     public static Moment At(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, float latitude, WeatherCells.Systems s)
     {
         double weather = pace.Weather(world);
-        WeatherCells.Now(seed, weather, place, s);
+        WeatherCells.Now(seed, weather, pace, place, s, Near);
         var drifted = WeatherCells.Steering(seed) * 8f;
         var l = WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
         var wind = WeatherCells.Wind(seed, place, s);
@@ -110,8 +110,38 @@ public static class WeatherAhead
 
     static float StormAt(int seed, Vector2 place, double world, PaceSettings pace, WeatherCells.Systems s)
     {
-        WeatherCells.Now(seed, pace.Weather(world), place, s);
+        WeatherCells.Now(seed, pace.Weather(world), pace, place, s, Near);
         return WeatherCells.At(seed, place, Vector2.zero, s).storm;
+    }
+
+    public struct Signs
+    {
+        public double cirrus, high, mid, towers;
+        public bool InOrder => !double.IsNaN(high) && !double.IsNaN(mid) && !double.IsNaN(towers) && high <= mid && mid <= towers;
+        public bool Bare => double.IsNaN(high) || double.IsNaN(mid);
+        public double First => Min(Min(cirrus, high), Min(mid, towers));
+        static double Min(double a, double b) => double.IsNaN(a) ? b : double.IsNaN(b) ? a : System.Math.Min(a, b);
+    }
+
+    public static Signs SignsBefore(int seed, Vector2 place, double arrives, PaceSettings pace, double lookBack = 1800.0, double step = 2.0)
+    {
+        var s = new WeatherCells.Systems();
+        var signs = new Signs { cirrus = double.NaN, high = double.NaN, mid = double.NaN, towers = double.NaN };
+        WeatherCells.Now(seed, pace.Weather(arrives + 1.0), pace, place, s, Near);
+        if (!global::Storms.Strongest(place, s, out long i, out long j)) return signs;
+        double from = System.Math.Max(arrives - lookBack, pace.WorldAt(pace.weatherStart));
+        bool c = false, h = false, m = false, t = false;
+        for (double at = from; at <= arrives; at += step)
+        {
+            WeatherCells.Now(seed, pace.Weather(at), pace, place, s, Near);
+            var l = WeatherCells.At(seed, place, Vector2.zero, s);
+            float towers = global::Storms.SiteAt(i, j, s, out var site) ? site.towers : 0f;
+            if (l.cirrus >= SignAt) { if (!c) signs.cirrus = at; c = true; } else { c = false; signs.cirrus = double.NaN; }
+            if (l.high >= SignAt) { if (!h) signs.high = at; h = true; } else { h = false; signs.high = double.NaN; }
+            if (l.mid >= SignAt) { if (!m) signs.mid = at; m = true; } else { m = false; signs.mid = double.NaN; }
+            if (towers >= TowersAt) { if (!t) signs.towers = at; t = true; } else { t = false; signs.towers = double.NaN; }
+        }
+        return signs;
     }
 
     public static bool StormIn(int seed, Vector2 place, float seconds)
@@ -170,7 +200,16 @@ public static class WeatherAhead
                 if (prev.strength < level && m.strength >= level) said.Add((Cross(prev.strength, m.strength, level), $"the wind rises to wind level {level}"));
                 if (prev.strength >= level && m.strength < level) said.Add((Cross(prev.strength, m.strength, level), $"the wind falls below wind level {level}"));
             }
-            if (prev.storm < StormOverhead && m.storm >= StormOverhead) said.Add((Cross(prev.storm, m.storm, StormOverhead), "a storm arrives overhead"));
+            if (prev.storm < StormOverhead && m.storm >= StormOverhead)
+            {
+                double arrives = Cross(prev.storm, m.storm, StormOverhead);
+                said.Add((arrives, "a storm arrives overhead"));
+                var signs = SignsBefore(seed, place, arrives, pace);
+                if (!double.IsNaN(signs.cirrus)) said.Add((signs.cirrus, "its first sign: cirrus thickening"));
+                if (!double.IsNaN(signs.high)) said.Add((signs.high, "its high veil"));
+                if (!double.IsNaN(signs.mid)) said.Add((signs.mid, "its grey veil"));
+                if (!double.IsNaN(signs.towers)) said.Add((signs.towers, "its towers building"));
+            }
             if (prev.storm >= StormOverhead && m.storm < StormOverhead) said.Add((Cross(prev.storm, m.storm, StormOverhead), "the storm leaves"));
             if (prev.sunHeight >= 0f && m.sunHeight < 0f) said.Add((Cross(prev.sunHeight, m.sunHeight, 0f), "the sun sets"));
             if (prev.sunHeight >= -0.2f && m.sunHeight < -0.2f) said.Add((Cross(prev.sunHeight, m.sunHeight, -0.2f), "night: the stars all out"));
@@ -186,6 +225,7 @@ public static class WeatherAhead
         var first = At(seed, place, fromWorld, pace, hourShift, latitude, s);
         r.Append(string.Format(inv, "  now: {0}, wind level {1:0.0} from the {2} ({3:0.0} m/s), {4}\n", Hour(first.hour), first.strength, From(first.wind), first.wind.magnitude,
             first.storm >= StormOverhead ? "a storm overhead" : first.storm > 0.15f ? "a storm close by" : "no storm overhead"));
+        said.Sort((a, b) => a.at.CompareTo(b.at));
         foreach (var (at, what) in said)
         {
             var m = At(seed, place, at, pace, hourShift, latitude, s);

@@ -3,11 +3,15 @@
 import * as editor from './lib/editor.mjs';
 
 const usage = `node tools/weather.mjs [place] [--hours 3] [--from <s>] [--day-minutes <m>] [--start-hour <h>]
-       [--weather-pace <x>] [--weather-start <s>] [--reach <wind level>] [--storm-in <s>]
-node tools/weather.mjs storms [places...] [--days 30] [--list] [the pace's flags]
-       each storm overhead (storm over 0.5) at each place over so many days of the world's clock from --from: how
-       many, the first, the shortest and longest gap between, and with --list each one's time; the places by
-       default the village, the wreck, the crossing and across20, across40, across60
+       [--weather-pace <x>] [--weather-start <s>] [--storm-days <d>] [--storm-minutes <m>] [--sign-minutes <m>]
+       [--quiet-days <d>] [--reach <wind level>] [--storm-in <s>]
+node tools/weather.mjs storms [places...] [--days 180] [--list] [the pace's flags]
+       each storm overhead (storm over 0.5) at each place over so many days of the pace (B50: game days, each the
+       pace's day long) from --from: how many, the first, the shortest and longest gap between, how many have their
+       middle at night (the sun below the horizon), the shortest and longest time overhead, and their signs (the
+       last cirrus, high veil, grey veil and the storm's own towers before it: how many came bare, with no veil,
+       how many out of order, and the least time from the first sign to the storm); with --list each one; the
+       places by default the village, the wreck, the crossing and across20, across40, across60
 place: here (the camera, in Play mode), crossing (the first crossing's middle, the default), village (the dock's
 head), wreck (where the raft is built), lane (32 km off the village across the weather's way, to the left),
 across20, across40, across60 (20, 40, 60 km off the village across the weather's way, to the right), or x,z in metres.
@@ -58,6 +62,12 @@ bool playing = UnityEngine.Application.isPlaying;
 var pace = playing ? Pace.Settings : (Pace.InFile(out var kept) ? kept : PaceSettings.Default);
 string said = playing ? "the pace the game is playing at" : Pace.InFile(out _) ? "the pace in " + Pace.FilePath : "the default pace";
 double? day = ${cs(number('--day-minutes'))}, start = ${cs(number('--start-hour'))}, weather = ${cs(number('--weather-pace'))}, weatherStart = ${cs(number('--weather-start'))};
+double? stormDays = ${cs(number('--storm-days'))}, stormMinutes = ${cs(number('--storm-minutes'))}, signMinutes = ${cs(number('--sign-minutes'))}, quietDays = ${cs(number('--quiet-days'))};
+if (stormDays != null) pace.stormDays = (float)stormDays.Value;
+if (stormMinutes != null) pace.stormMinutes = (float)stormMinutes.Value;
+if (signMinutes != null) pace.signMinutes = (float)signMinutes.Value;
+if (quietDays != null) pace.quietDays = (float)quietDays.Value;
+if (stormDays != null || stormMinutes != null || signMinutes != null || quietDays != null) said += ", changed by the flags";
 if (day != null) pace.dayMinutes = (float)day.Value;
 if (start != null) pace.startHour = (float)start.Value;
 if (weather != null) pace.weatherPace = (float)weather.Value;
@@ -94,41 +104,63 @@ const countCode = (name, days, list) => `${paceCode}
 double from = (double)(${number('--from') ?? 0});
 var place = ${placeCode(name)};
 var inv = System.Globalization.CultureInfo.InvariantCulture;
-var storms = WeatherAhead.Storms(seed, place, from, ${days} * 86400.0, pace);
+float latitude = sky != null ? sky.latitude : 15f;
+double span = ${days} * pace.DaySeconds;
+var storms = WeatherAhead.Storms(seed, place, from, span, pace);
 var r = new System.Text.StringBuilder();
-r.Append(string.Format(inv, "{0}|{1:0}|{2:0}|{3}|{4}|", "${name}", place.x, place.y, storms.Count, said));
-double first = storms.Count > 0 ? storms[0].arrives - from : double.NaN, least = double.PositiveInfinity, most = 0.0, longest = 0.0;
+r.Append(string.Format(inv, "{0}|{1:0}|{2:0}|{3}|{4}|{5:0.0}|", "${name}", place.x, place.y, storms.Count, said + "; " + pace, span / 3600.0));
+double first = storms.Count > 0 ? storms[0].arrives - from : double.NaN, least = double.PositiveInfinity, most = 0.0, longest = 0.0, shortest = double.PositiveInfinity, leastLead = double.PositiveInfinity;
+int night = 0, bare = 0, outOfOrder = 0;
+var each = new System.Text.StringBuilder();
 for (int i = 0; i < storms.Count; i++)
 {
-    if (i > 0) { double gap = storms[i].arrives - storms[i - 1].arrives; least = System.Math.Min(least, gap); most = System.Math.Max(most, gap); }
-    if (!double.IsNaN(storms[i].leaves)) longest = System.Math.Max(longest, storms[i].leaves - storms[i].arrives);
+    var st = storms[i];
+    if (i > 0) { double gap = st.arrives - storms[i - 1].arrives; least = System.Math.Min(least, gap); most = System.Math.Max(most, gap); }
+    double over = double.IsNaN(st.leaves) ? double.NaN : st.leaves - st.arrives;
+    if (!double.IsNaN(over)) { longest = System.Math.Max(longest, over); shortest = System.Math.Min(shortest, over); }
+    double middle = double.IsNaN(st.leaves) ? st.arrives : 0.5 * (st.arrives + st.leaves);
+    float hour = pace.HourAt(middle, 0f);
+    bool dark = Sky.SunDirection(hour, latitude).y < 0f;
+    if (dark) night++;
+    var signs = WeatherAhead.SignsBefore(seed, place, st.arrives, pace);
+    if (signs.Bare) bare++;
+    if (!signs.InOrder) outOfOrder++;
+    double lead = st.arrives - signs.First;
+    if (!double.IsNaN(lead)) leastLead = System.Math.Min(leastLead, lead);
+    ${list ? `each.Append(string.Format(inv, "{0:0.0} {1:0.0} {2:0.00} {3:0.00} {4} {5:0.0} {6:0.0} {7:0.0} {8:0.0};", st.arrives, over, st.most, hour, dark ? 1 : 0, st.arrives - signs.cirrus, st.arrives - signs.high, st.arrives - signs.mid, st.arrives - signs.towers));` : ''}
 }
-r.Append(string.Format(inv, "{0:0.0}|{1:0}|{2:0}|{3:0}|", first, least, most, longest));
-${list ? `foreach (var st in storms) r.Append(string.Format(inv, "{0:0.0} {1:0.0} {2:0.00};", st.arrives, st.leaves - st.arrives, st.most));` : ''}
+r.Append(string.Format(inv, "{0:0.0}|{1:0}|{2:0}|{3:0}|{4:0}|{5}|{6}|{7}|{8:0}|", first, least, most, shortest, longest, night, bare, outOfOrder, leastLead));
+r.Append(each.ToString());
 return r.ToString();`;
 
 const clock = (s) => {
   if (!Number.isFinite(s)) return '-';
-  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-  return `${d ? `${d} d ` : ''}${h} h ${String(m).padStart(2, '0')} min`;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return `${h} h ${String(m).padStart(2, '0')} min`;
 };
 
 async function count() {
-  const days = number('--days') ?? 30;
+  const days = number('--days') ?? 180;
   const list = args.includes('--list');
   const names = positional.length > 1 ? positional.slice(1) : ['village', 'wreck', 'crossing', 'across20', 'across40', 'across60'];
   await editor.ready();
   const rows = [];
   for (const name of names) {
-    const v = editor.text(await editor.evaluate(countCode(name, days, list), { timeoutSeconds: 900 })).split('|');
-    rows.push({ name: v[0], x: v[1], z: v[2], n: Number(v[3]), said: v[4], first: Number(v[5]), least: Number(v[6]), most: Number(v[7]), longest: Number(v[8]), list: v[9] ?? '' });
+    const v = editor.text(await editor.evaluate(countCode(name, days, list), { timeoutSeconds: 1800 })).split('|');
+    rows.push({ name: v[0], x: v[1], z: v[2], n: Number(v[3]), said: v[4], hours: Number(v[5]), first: Number(v[6]), least: Number(v[7]), most: Number(v[8]),
+      shortest: Number(v[9]), longest: Number(v[10]), night: Number(v[11]), bare: Number(v[12]), disorder: Number(v[13]), lead: Number(v[14]), list: v[15] ?? '' });
   }
-  console.log(`Storms overhead (storm over 0.5) over ${days} days of the world's clock from ${number('--from') ?? 0} s, seed 1 (${rows[0].said}):`);
-  console.log('  place        where (x, z)       storms  a storm every  the first           gaps between, shortest to longest   longest overhead');
+  const mins = (s) => (Number.isFinite(s) ? (s / 60).toFixed(1) : '-');
+  console.log(`Storms overhead (storm over 0.5) over ${days} days of the pace (${rows[0].hours} hours of the world's clock) from ${number('--from') ?? 0} s, seed 1 (${rows[0].said}):`);
+  console.log('  place        where (x, z)          storms  every (min)  the first     gaps (min)    overhead (min)  at night   bare  out of order  first sign (min, least)');
   for (const r of rows) {
-    const every = r.n ? (days / r.n).toFixed(1) + ' days' : '-';
-    console.log(`  ${r.name.padEnd(12)} (${r.x}, ${r.z})`.padEnd(34) + `${String(r.n).padStart(6)}  ${every.padStart(13)}  ${clock(r.first).padEnd(18)}  ${(r.n > 1 ? clock(r.least) + ' to ' + clock(r.most) : '-').padEnd(34)}  ${r.n ? (r.longest / 60).toFixed(1) + ' min' : '-'}`);
-    if (list && r.list) for (const e of r.list.split(';').filter(Boolean)) { const [a, d, m] = e.split(' ').map(Number); console.log(`      ${a.toFixed(1).padStart(10)} s (${clock(a)}), overhead ${Number.isFinite(d) ? (d / 60).toFixed(1) + ' min' : 'to the end'}, at most ${m.toFixed(2)}`); }
+    const every = r.n ? mins(r.hours * 3600 / r.n) : '-';
+    const night = r.n ? `${r.night} (${Math.round(100 * r.night / r.n)}%)` : '-';
+    console.log(`  ${r.name.padEnd(12)} (${r.x}, ${r.z})`.padEnd(37) + `${String(r.n).padStart(6)}  ${every.padStart(11)}  ${clock(r.first).padEnd(12)}  ${(r.n > 1 ? mins(r.least) + ' to ' + mins(r.most) : '-').padEnd(12)}  ${(r.n ? mins(r.shortest) + ' to ' + mins(r.longest) : '-').padEnd(14)}  ${night.padEnd(9)}  ${String(r.bare).padStart(4)}  ${String(r.disorder).padStart(12)}  ${mins(r.lead).padStart(10)}`);
+    if (list && r.list) for (const e of r.list.split(';').filter(Boolean)) {
+      const [a, d, m, h, dark, c, hv, gv, tw] = e.split(' ').map(Number);
+      console.log(`      ${a.toFixed(1).padStart(10)} s (${clock(a)}), overhead ${Number.isFinite(d) ? mins(d) + ' min' : 'to the end'}, at most ${m.toFixed(2)}, its middle at ${h.toFixed(1)} h${dark ? ' (night)' : ''}; signs before it (min): cirrus ${mins(c)}, high veil ${mins(hv)}, grey veil ${mins(gv)}, towers ${mins(tw)}`);
+    }
   }
 }
 

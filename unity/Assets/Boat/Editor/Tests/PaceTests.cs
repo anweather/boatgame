@@ -25,12 +25,12 @@ public class PaceTests
     {
         var p = PaceSettings.Default.Fit();
         Assert.AreEqual(PaceSettings.Default, p);
-        Assert.AreEqual(120f, (float)(p.DaySeconds / 24.0));
+        Assert.AreEqual(50f, (float)(p.DaySeconds / 24.0), "a day of 20 minutes (B50)");
         for (double world = 0.0; world < 20000.0; world += 123.456789)
         {
             Assert.AreEqual(world, p.Weather(world), "the weather's time is the world's");
             foreach (float shift in new[] { 0f, 1.5f, -3.25f })
-                Assert.AreEqual(world / (120f * 24f) + (10f + shift) / 24.0, p.Days(world, shift), "the day as it was");
+                Assert.AreEqual(world / (50f * 24f) + (10f + shift) / 24.0, p.Days(world, shift), "the day as long as set");
         }
     }
 
@@ -49,7 +49,8 @@ public class PaceTests
     public void TwiceThePaceBringsTheWindTwiceAsSoon()
     {
         var one = PaceSettings.Default;
-        var two = PaceSettings.Default;
+        one.quietDays = 100f;
+        var two = one;
         two.weatherPace = 2f;
         double atOne = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.9f, one, 4 * 3600.0, 2.0);
         double atTwo = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.9f, two, 2 * 3600.0, 2.0);
@@ -75,7 +76,7 @@ public class PaceTests
     [Test]
     public void ASaveKeepsItsPace()
     {
-        var save = new PauseMenu.Save { world = 500.0, pace = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5 } };
+        var save = new PauseMenu.Save { world = 500.0, pace = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 2f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f } };
         var read = PauseMenu.Parse(JsonUtility.ToJson(save), out string problem);
         Assert.IsNull(problem);
         Assert.AreEqual(save.pace, read.pace);
@@ -83,5 +84,28 @@ public class PaceTests
         var old = PauseMenu.Parse("{\"version\":3,\"world\":500.0}", out problem);
         Assert.IsNull(problem);
         Assert.IsFalse(old.pace.Given, "a save from before there was a pace has none, and the world's own is kept");
+    }
+
+    [Test]
+    public void ASaveFromBeforeTheStormsKeepsTheWorldsStorms()
+    {
+        var old = PauseMenu.Parse("{\"version\":5,\"world\":500.0,\"pace\":{\"dayMinutes\":10.0,\"startHour\":7.0,\"weatherPace\":2.0,\"weatherStart\":1234.5}}", out string problem);
+        Assert.IsNull(problem);
+        Assert.IsTrue(old.pace.Given);
+        Assert.IsFalse(old.pace.StormsGiven);
+        var was = Pace.Settings;
+        try
+        {
+            var world = PaceSettings.Default;
+            world.stormDays = 2.5f;
+            world.quietDays = 0.5f;
+            Pace.Use(world);
+            Pace.Use(old.pace);
+            Assert.AreEqual(10f, Pace.Settings.dayMinutes);
+            Assert.AreEqual(2.5f, Pace.Settings.stormDays, "the world's own storms");
+            Assert.AreEqual(0.5f, Pace.Settings.quietDays);
+            Assert.AreEqual(PaceSettings.Default.stormMinutes, Pace.Settings.stormMinutes);
+        }
+        finally { Pace.Use(was); }
     }
 }

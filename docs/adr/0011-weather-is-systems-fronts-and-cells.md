@@ -1,6 +1,6 @@
 # D11. Weather is systems, fronts and cells, and every cloud has its place (2026-11-14)
 
-**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; see "As built")
+**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; see "As built")
 
 - **Decision:** the weather is three things at three sizes, each a pure
   function of the seed and the shared clock (D2, D3), and each cloud type
@@ -122,6 +122,35 @@
   7 to 14 at the ten other places measured, up to 60 km off; the first over the village at 2 d 4 h 50 min. Still a pure
   function of the seed, the clock and the place; `tools/weather.mjs storms` counts them. The storm skip point
   (F8) still forces its storm.
+- **As built (B50, a storm about every day and a half, 2026-11-17):** the user wants days of 20 minutes and a
+  storm over a place about every 1.5 of them (30 minutes of play), some by day and some by night, each still with
+  its signs. The fronts cannot give that: a place meets at most six or seven cold fronts a day of 86400 s, and
+  hurrying the weather's pace makes a storm pass in seconds. So storms are now their own layer (`Storms`), not the
+  fronts' towers:
+  - **Where:** storm sites on a triangular lattice 8 km apart, fixed in the world, each nudged up to 1.2 km by the
+    seed. A storm stands over its site; it does not drift.
+  - **When:** each site storms once in each period of the pace's `stormDays` (1.5 days of the day's length), at a
+    moment in the period fixed by the seed: spread over up to 60% of the period (less when a storm's whole life,
+    signs to fading, would not fit), so a place's gaps run about 19 to 40 minutes; a site's neighbours take their
+    turns a third of a period apart. 1.5 days is 36 game hours, so one storm and the next fall near opposite hours,
+    shifted by the spread: about half of them are at night.
+  - **Over whom:** a place belongs to its nearest site. That site's storm is wholly over it well inside the site's
+    ground, half at the ground's edge, and fades out over 2 km beyond. So the storm overhead (over 0.5) at a place
+    is always its own site's, once a period, and its neighbours' storms are seen close by. A soft share summing to
+    one was tried first: where three sites' grounds meet each had a third, and places there never had a storm.
+  - **Its shape in time** (the pace's `signMinutes`, `stormMinutes`): cirrus thickening from the signs' length
+    before, the high veil at 0.8 of it, the grey veil at 0.55, its towers building from 0.35, the storm overhead
+    for the set minutes (and about a minute of its edges), then the veils go over 2.5 minutes and the cirrus over 4.
+    The signs are the storm's own anvil spreading, over its site's ground, so none comes bare.
+  - **Its clock:** the weather's time over the weather's pace, so the weather's pace hurries the fronts and not the
+    storms, the day's length sets the interval, and the weather's start moves the storms with the rest (`StormIn`
+    still works). None is overhead in the quiet start (`quietDays`, 1).
+  - **Given up:** "one or two towers in view" and the cold front's line of storms. A cold front's towers now shower
+    and never storm (`Pace.StormShare` 0), and the storms do not move with the systems: a crew can read one coming
+    and get into shelter, not sail round it. About a third of all play has a storm coming or overhead, as asked.
+  - Seed 1 over 180 days of 20 minutes (60 hours): 119 storms at each of the village, the wreck, the crossing and
+    three places 20 km apart (one every 30.3 minutes), gaps 17 to 42 minutes, 4.3 to 5.5 minutes overhead, 45 to 55%
+    at night, none bare, the first sign at least 6.5 minutes before. `tools/weather.mjs storms` counts them.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

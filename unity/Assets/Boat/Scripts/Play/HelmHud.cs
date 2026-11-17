@@ -144,7 +144,7 @@ public class HelmHud : MonoBehaviour
         // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
         bool skips = cast != null && cast.CanSkip;
-        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 30 : 0), wide, 48));
+        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 30 : 0), wide, 71));
         if (skips)
         {
             var r = new Rect(8, 8 + tall + 4, wide, 26);
@@ -159,7 +159,7 @@ public class HelmHud : MonoBehaviour
         }
     }
 
-    static readonly float[] DayMinutes = { 5f, 10f, 20f, 30f, 48f, 60f, 90f, 120f, 240f }, WeatherPaces = { 0.25f, 0.5f, 1f, 2f, 4f, 8f };
+    static readonly float[] DayMinutes = { 5f, 10f, 20f, 30f, 48f, 60f, 90f, 120f, 240f }, WeatherPaces = { 0.25f, 0.5f, 1f, 2f, 4f, 8f }, StormDays = { 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 3f, 5f, 10f };
 
     static float Along(float[] steps, float now, int by)
     {
@@ -191,6 +191,20 @@ public class HelmHud : MonoBehaviour
         x = r.x + 6;
         y += 23;
         Pair($"weather from {p.weatherStart / 60.0:0.#} min", 128, q => { q.weatherStart -= 600.0; return q; }, q => { q.weatherStart += 600.0; return q; });
+        float below = y + 23;
+        if (mine)
+        {
+            float keepX = x, keepY = y;
+            x = r.x + 6;
+            y = below;
+            Pair($"storm every {p.stormDays:0.##} d", 128, q => { q.stormDays = Along(StormDays, q.stormDays, -1); return q; }, q => { q.stormDays = Along(StormDays, q.stormDays, 1); return q; });
+            Pair($"lasts {p.stormMinutes:0.#} min", 70, q => { q.stormMinutes = Mathf.Max(1f, q.stormMinutes - 1f); return q; }, q => { q.stormMinutes += 1f; return q; });
+            Pair($"signs {p.signMinutes:0.#} min", 82, q => { q.signMinutes = Mathf.Max(1f, q.signMinutes - 1f); return q; }, q => { q.signMinutes += 1f; return q; });
+            Pair($"quiet {p.quietDays:0.#} d", 70, q => { q.quietDays = Mathf.Max(0f, q.quietDays - 0.5f); return q; }, q => { q.quietDays += 0.5f; return q; });
+            x = keepX;
+            y = keepY;
+        }
+        else GUI.Label(new Rect(r.x + 6, below, 400, 20), $"storm every {p.stormDays:0.##} d, {p.stormMinutes:0.#} min, signs {p.signMinutes:0.#} min, quiet {p.quietDays:0.#} d", style);
         if (!mine)
         {
             GUI.Label(new Rect(x, y, 200, 20), "(the host's)", style);

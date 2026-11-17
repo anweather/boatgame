@@ -596,6 +596,17 @@ public class Sky : MonoBehaviour
                 way = d;
             }
         }
+        for (int i = 0; i < Storms.Count(systems); i++)
+        {
+            var site = systems.sites[i];
+            if (site.towers < 0.3f) continue;
+            var d = site.at - at;
+            if (d.magnitude < best)
+            {
+                best = d.magnitude;
+                way = d;
+            }
+        }
         if (best > 60000f) return null;
         km = best / 1000f;
         string[] names = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };

@@ -206,6 +206,12 @@ public class Lightning : MonoBehaviour
         for (int i = 0; i < systems.cellCount; i++)
             if (systems.cells[i].storm > 0.35f)
                 storms.Add(new StormAt { middle = systems.cells[i].at, radius = systems.cells[i].radius, storm = systems.cells[i].storm, key = i });
+        for (int i = 0; i < Storms.Count(systems); i++)
+        {
+            var site = systems.sites[i];
+            if (site.storm > 0.35f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+                storms.Add(new StormAt { middle = site.at, radius = Storms.CloudRadius, storm = site.storm, key = site.key });
+        }
     }
 
     // Whether a storm flashes in a spell of the clock, and if so when, where, whether it strikes the sea,

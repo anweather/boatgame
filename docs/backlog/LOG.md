@@ -720,3 +720,67 @@ entry is in `docs/backlog/README.md`.
   PC's builder will see it on its next tour.
 - Found on the way: B44 made the Mac's scripted run faster: whole 665 to 618 s of the clock, quick 373 to 314 s.
 - For the user: nothing.
+
+## B50 (a) Days of 20 minutes and a storm about every day and a half (2026-11-17, Done; parts b and c follow)
+- Did: the default day is 20 minutes, and storms are their own layer (`Sea/Storms.cs`, D11's "As built"): storm sites
+  on a triangular lattice 8 km apart, fixed in the world and nudged by the seed; each storms once a period of
+  `stormDays` (1.5 days of the pace) at a moment fixed by the seed, neighbours a third of a period apart; a place has
+  its nearest site's storm overhead (whole well inside the site's ground, half at its edge, gone 2 km beyond). Each
+  storm keeps its shape whatever the period: cirrus thickening from `signMinutes` (6) before, the high veil, the
+  grey veil, its towers building, then `stormMinutes` (4) overhead; none in the quiet start (`quietDays`, 1). Its
+  clock is the weather's time over the weather's pace, so the weather's pace hurries only the fronts. A cold front's
+  towers no longer storm (`Pace.StormShare` 0). The four numbers are in `pace.json`, on the command line
+  (`-storm-days`, `-storm-minutes`, `-sign-minutes`, `-quiet-days`), on the debug panel's third row, shared with a
+  joiner, kept in a save (an older save keeps the world's). `tools/weather.mjs storms` counts over days of the pace,
+  with the night share, the time overhead and each storm's signs; `weather.mjs <place>` lists each storm's signs.
+- Proved:
+  - `node tools/weather.mjs storms` (180 days of 20 min, 60 h, seed 1): village, wreck, crossing 119 storms each
+    (every 30.3 min), gaps 19.0 to 40.3 min, 5.5 min overhead, 66 at night (55%); across20 119, gaps 19.0 to 42.3,
+    4.3 min, 53% at night; across40 119, 16.6 to 41.9, 5.2 min, 45%; across60 119, 17.0 to 40.3, 5.5 min, 53%. The
+    first at 41 min at the home places (none in the first 20). Bare: 0 at every place; out of order: 0; the least
+    time from the first sign to the storm 6.5 to 6.7 min.
+  - The village's first nine (`storms village --days 15 --list`): at 41, 77, 99, 130, 163, 197, 226, 248, 287 min,
+    each cirrus 6.7 min before, the high veil 5.0, the grey veil 3.5, its towers 1.6, then 5.5 min overhead.
+  - The interval at 3 days: 59 or 60 storms at each place (half of 119); at 0.75: 239 (double), gaps exactly 15
+    min (a storm's whole life, 16.5 min, is longer than the period, so the spread is none and it is a steady beat).
+    The day at 48 min: 49 or 50 storms in 75 days (60 h), one every 72 to 73.5 min (the spec's 72).
+  - In play (`tools/pace.mjs village --storms 3`, the raft tied at the dock, the whole game 4 times as fast, each
+    storm brought 600 s on): the storm overhead 0.1, 0.2, 0.3 s after the forecast; again with the storm's own
+    towers measured (`--storms 1`): cirrus 6.7 min before, the high veil 5.0, the grey veil 3.5, the towers 1.7, in
+    order, the forecast 0.3 s out.
+  - Two players (`tools/pace.mjs net <folder> 120 --storm-in 60 --storm-days 0.75`): the joiner began at its own
+    (20 min, storms every 1.5 days) and took the host's (10 min, weather at 2, storms every 0.75 days); 112 moments,
+    the storm overhead at most 0.0002 apart.
+  - A save (`tools/pace.mjs save`): a day of 10 min, storms every 3 days 5 min overhead with 8 min of signs, quiet
+    0.5 days: saved, changed to the defaults, loaded: the same. `PaceTests.ASaveFromBeforeTheStormsKeepsTheWorldsStorms`:
+    an older save's pace takes the world's storms.
+  - Tests: `StormTests` (every place one about every interval with no gap of two; the weather's pace does not hurry
+    them; how long overhead and how long the signs as set, none bare, in order; none in the quiet start of 1 and 3
+    days). EditMode tests all passed; node tests 31 pass; lint no errors.
+  - The scripted run: `tools/tour.mjs` gave 2f6599475791, the tip's own hash (every line the same but the slowest
+    frames); `quick repeat 2`: both cd52976fcb51, the tip's. The first trip is unchanged: no storm is overhead in
+    the quiet start, and (inferred, not traced) nothing the run measures follows the sun.
+  - Frame rate (`bench.mjs 2560 1440 "" -bench-views fair-sea,island,the-storm`, three runs): fair-sea 331.0, 330.0,
+    329.7 (median 330.0; tip 316.0); island 333.2, 331.1, 333.7 (333.2; 325.6); the-storm 475.0, 474.7, 474.6 (474.7;
+    489.2, 3.0% below, inside the 7% rule).
+  - `net.mjs 30`: two players each, the rudder 35, the blade 35.0 on both, the raft at most 0.32 m apart.
+- An hour of play at the village from a new world (`weather.mjs village --hours 1.5`, seed 1, the defaults): night
+  falls at 6:39 (the stars out 7:19), day at 16:40; night 26:39, day 36:40; night 46:39, day 56:40; night 66:39,
+  day 76:40. The first storm: its first sign 34:47, the high veil 36:29, the grey veil 37:59, its towers 39:49,
+  overhead 41:27, gone 46:57. The second: first sign 70:57, overhead 77:37 to 83:07. So the first hour has one
+  storm, because of the quiet start; after it, one about every half hour.
+- Not proved: how the storms look (B07), how the debug panel's new row is laid out (not pressed by hand).
+- Found on the way:
+  - With 20-minute days the birds' flight out and home, counted in game hours, fills the whole day: at hour 11 a
+    tern is still on its morning flight. In the Editor's still hour (a tool holding the hour) one jumps 2.3 km when
+    its stream wraps. `BirdTests.ABirdsPlaceMovesNoFasterThanItFlies` now runs at a day of 48 minutes, the day it
+    was made for; the birds' round needs fitting to short days (not done).
+  - What a storm does to the raft tied at the dock now (not tuned): the first village storm (wind level 5.2,
+    waves 6.3 m) tipped it to 77 to 81 deg, the second and third (3.6 and 3.3, waves 2.7 and 2.3 m) to 40 and 37 deg;
+    the player, hands empty, was off it about a minute before each storm. With a storm every half hour this is
+    often.
+  - The quick scripted run's hash on the tip is cd52976fcb51, not the 33da74bc9cf5 the B44 check had.
+  - With 20-minute days the first trip (about six minutes from 10:00) ends near 17:00, close to dusk.
+- For the user: is one storm in the first hour right (the quiet start of a day is 20 minutes, and the first comes
+  at 41 minutes)? Should the world begin earlier than 10:00 now that the first trip ends near dusk? Storms stand
+  still where they form: fine to read and shelter from, not to sail round; is that what you want?

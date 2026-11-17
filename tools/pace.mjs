@@ -12,17 +12,18 @@ const usage = `node tools/pace.mjs day [--times 4]
 node tools/pace.mjs storm [--weather-pace 1] [--times 4]
     the raft taken 32 km off the village across the weather's way, where storms pass, and the weather's start set so the
     next storm there comes in 600 s: when the storm overhead passes 0.5, and how the wind and the waves rose around it
-node tools/pace.mjs village [--storms 3] [--lead 2400] [--times 4]
+node tools/pace.mjs village [--storms 3] [--lead 600] [--times 4]
     the raft tied at the dock and, for each of the village's first storms of a new world (the weather tool's), the
     weather's start set so that storm comes in --lead seconds: when each sign comes in play (cirrus, the high veil,
     the grey veil, the storm's towers in sight, the wind rising) and the storm overhead passes 0.5, against the weather
     tool's forecast for the same settings; and what the storm did to the raft
 node tools/pace.mjs save
     a pace set, saved, changed and the save loaded: the pace after (the save folder is put back after)
-node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>]
+node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--storm-days <d>]
     two copies of the build, the host at a day of 10 minutes and the weather at twice the pace: the joiner's pace, and
     how far apart the two have the hour, the wind and the storm overhead at the same moment of the shared clock;
-    --storm-in has the host bring the next storm over the raft that many seconds after it starts`;
+    --storm-in has the host bring the next storm over the raft that many seconds after it starts; --storm-days gives
+    the host that interval between storms (B50)`;
 
 const args = process.argv.slice(2);
 const mode = args[0];
@@ -144,14 +145,14 @@ return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.Here.storm.T
   } finally { await stopPlay(); }
 }
 
-const signs = [['cirrus', 2, 0.4], ['the high veil', 3, 0.4], ['the grey veil', 4, 0.4], ['the storm\'s towers within 30 km', 6, 0.5], ['the wind past wind level 3', 7, 3]];
+const signs = [['cirrus', 2, 0.4], ['the high veil', 3, 0.4], ['the grey veil', 4, 0.4], ['the storm\'s own towers building', 6, 0.5], ['the wind past wind level 3', 7, 3]];
 
 async function village() {
-  const times = flag('--times', 4), count = flag('--storms', 3), lead = flag('--lead', 2400);
+  const times = flag('--times', 4), count = flag('--storms', 3), lead = flag('--lead', 600);
   await startPlay(times);
   try {
     const found = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture;
-var storms = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, 0.0, 30 * 86400.0, PaceSettings.Default);
+var storms = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, 0.0, 12 * 3600.0, PaceSettings.Default);
 var r = new System.Text.StringBuilder();
 for (int i = 0; i < storms.Count && i < ${count}; i++) r.Append(storms[i].arrives.ToString("0.000", inv)).Append(' ');
 return r.ToString().Trim();`, { timeoutSeconds: 600 })).split(' ').map(Number);
@@ -176,17 +177,18 @@ var q = PaceSettings.Default; q.weatherStart = ${found[k]} - (w + ${lead}); Pace
 var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z);
 var here = WeatherAhead.Storms(1, at, w, ${lead} + 1200.0, Pace.Settings);
 var dock = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, w, ${lead} + 1200.0, Pace.Settings);
-return string.Join(" ", w.ToString("0.000", inv), Pace.Settings.weatherStart.ToString("0.000", inv), here.Count > 0 ? here[0].arrives.ToString("0.000", inv) : "NaN", dock.Count > 0 ? dock[0].arrives.ToString("0.000", inv) : "NaN", at.x.ToString("0.0", inv), at.y.ToString("0.0", inv));`)).split(' ').map(Number);
+long si = 0, sj = 0; if (here.Count > 0) { var ss = new WeatherCells.Systems(); WeatherCells.Now(1, Pace.Settings.Weather(here[0].arrives + 1.0), Pace.Settings, at, ss, 1000f); Storms.Strongest(at, ss, out si, out sj); }
+return string.Join(" ", w.ToString("0.000", inv), Pace.Settings.weatherStart.ToString("0.000", inv), here.Count > 0 ? here[0].arrives.ToString("0.000", inv) : "NaN", dock.Count > 0 ? dock[0].arrives.ToString("0.000", inv) : "NaN", at.x.ToString("0.0", inv), at.y.ToString("0.0", inv), si, sj);`)).split(' ').map(Number);
       const [w0, start, forecastHere, forecastDock] = set;
       console.log(`\nstorm ${k + 1}: at ${f(w0)} s of the world's clock the weather's start set to ${f(start, 3)} s; the forecast for the camera's place (${set[4]}, ${set[5]}): a storm overhead at ${f(forecastHere)} s, ${f(forecastHere - w0)} s on; for the dock's head ${f(forecastDock)} s`);
       console.log(`  the tool, to check it: node tools/weather.mjs village --from ${f(w0, 3)} --weather-start ${f(start, 3)} --hours ${f((lead + 600) / 3600, 2)}`);
       const rows = await sample(`${raft} var sky = Sky.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var h = sky.Here;
 var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z); var sys = sky.Systems; float near = 1e9f;
-for (int i = 0; i < sys.cellCount; i++) { var c = sys.cells[i]; if (c.fate && c.intensity >= 0.3f) near = UnityEngine.Mathf.Min(near, (c.at - at).magnitude); }
+if (Storms.SiteAt(${set[6]}, ${set[7]}, sys, out var own) && own.towers >= 0.3f) near = UnityEngine.Mathf.Min(near, (own.at - at).magnitude);
 float tilt = UnityEngine.Vector3.Angle(raft.transform.up, UnityEngine.Vector3.up);
 float off = raft.TiedTo != null ? (raft.TiedTo.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude : -1f;
 return string.Join(" ", GameClock.World.ToString("0.000", inv), h.storm.ToString("0.0000", inv), h.cirrus.ToString("0.000", inv), h.high.ToString("0.000", inv), h.mid.ToString("0.000", inv), h.tops.ToString("0.000", inv),
-  near < 30000f ? "1" : "0", sea.weather.windStrength.ToString("0.000", inv), tilt.ToString("0.0", inv), off.ToString("0.00", inv), Sailor.Mine != null && Sailor.Mine.boat == raft ? "1" : "0", sea.Waves.SignificantHeight.ToString("0.00", inv), (near / 1000f).ToString("0.0", inv));`, w0 + lead + 420);
+  near < 1e8f ? "1" : "0", sea.weather.windStrength.ToString("0.000", inv), tilt.ToString("0.0", inv), off.ToString("0.00", inv), Sailor.Mine != null && Sailor.Mine.boat == raft ? "1" : "0", sea.Waves.SignificantHeight.ToString("0.00", inv), (near / 1000f).ToString("0.0", inv));`, w0 + lead + 420);
       const onset = crossed(rows, 1, 0.5, true);
       const arrived = onset.length ? onset[0] : NaN;
       console.log(`  in play: the storm overhead passes 0.5 at ${f(arrived)} s (${f(arrived - w0)} s on): ${f(arrived - forecastHere)} s from the forecast for the camera's place`);
@@ -218,7 +220,7 @@ async function save() {
   await startPlay(1);
   try {
     const r = editor.text(await editor.evaluate(`var menu = UnityEngine.Object.FindFirstObjectByType<PauseMenu>();
-var made = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5 };
+var made = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 3f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f };
 Pace.Use(made); menu.SaveNow();
 var saved = PauseMenu.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), out string problem);
 Pace.Use(PaceSettings.Default);
@@ -226,7 +228,7 @@ return "made with: " + made + " | in the file: " + saved.pace + " | changed to: 
     console.log(r.split(' | ').join('\n'));
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
     await wait(6000);
-    console.log(`after loading: ${editor.text(await editor.evaluate('return Pace.Settings.ToString() + (Pace.Settings.Equals(new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5 }) ? " (the pace it was saved with)" : " (NOT the pace it was saved with)");'))}`);
+    console.log(`after loading: ${editor.text(await editor.evaluate('return Pace.Settings.ToString() + (Pace.Settings.Equals(new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 3f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f }) ? " (the pace it was saved with)" : " (NOT the pace it was saved with)");'))}`);
   } finally {
     await stopPlay();
     putBack(kept);
@@ -241,7 +243,8 @@ function rowsOf(text) {
     const p = /pace day=([\d.]+) begins=([\d.]+) weather=([\d.]+) from=(-?[\d.]+) weathertime=(-?[\d.]+)/.exec(l);
     const who = /^t=[\d.]+ (host|client) .*?clients=(-?\d+)/.exec(l);
     const st = /storm=([\d.]+) stormnow=([\d.]+)/.exec(l);
-    if (c && w && p && who) rows.push({ who: who[1], clock: +c[1], world: +c[2], hour: +c[3], toward: +w[1], strength: +w[2], pace: p.slice(1, 5).join(' '), weather: +p[5], storm: st ? +st[1] : NaN, stormNow: st ? +st[2] : NaN });
+    const ev = /storms every=([\d.]+) lasting=([\d.]+) signs=([\d.]+) quiet=([\d.]+)/.exec(l);
+    if (c && w && p && who) rows.push({ who: who[1], clock: +c[1], world: +c[2], hour: +c[3], toward: +w[1], strength: +w[2], pace: p.slice(1, 5).join(' ') + (ev ? ` storms ${ev.slice(1, 5).join(' ')}` : ''), weather: +p[5], storm: st ? +st[1] : NaN, stormNow: st ? +st[2] : NaN });
   }
   return rows;
 }
@@ -259,8 +262,9 @@ async function net() {
   const kept = setAside();
   const games = [];
   try {
-    const stormIn = flag('--storm-in', NaN);
-    games.push(startGame([...common, '-host-local', '-day-minutes', '10', '-weather-pace', '2', ...(Number.isFinite(stormIn) ? ['-storm-in', String(stormIn)] : []), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    const stormIn = flag('--storm-in', NaN), stormDays = flag('--storm-days', NaN);
+    games.push(startGame([...common, '-host-local', '-day-minutes', '10', '-weather-pace', '2', ...(Number.isFinite(stormIn) ? ['-storm-in', String(stormIn)] : []),
+      ...(Number.isFinite(stormDays) ? ['-storm-days', String(stormDays)] : []), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
     await wait(6000);
     games.push(startGame([...common, '-join-address', '127.0.0.1', '-net-report', at('client.txt'), '-logFile', at('client.log')]));
     await wait(run * 1000);

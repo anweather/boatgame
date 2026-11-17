@@ -221,13 +221,17 @@ and the sailing word follows once in brackets.
   it down, so the canoe cannot roll over (D9).
 
 **Pace** (the world's)
-: Four numbers that set how fast the world goes (B43, `Pace`): how long a day
-  is (48 minutes unless set), the hour the world begins at, how fast the
-  weather runs against the game clock (the **weather's pace**: at 2 every
-  storm comes twice as soon and passes twice as fast), and how far into the
-  seed's weather the world begins (the **weather's start**). The waves keep
-  the game clock's time; the host's pace is everyone's, a save keeps it, and
-  `pace.json` beside the save sets it.
+: The numbers that set how fast the world goes (B43, `Pace`): how long a day
+  is (20 minutes unless set, B50), the hour the world begins at, how fast the
+  fronts and the pressure systems run against the game clock (the **weather's
+  pace**: at 2 a front comes twice as soon and passes twice as fast), how far
+  into the seed's weather the world begins (the **weather's start**), and the
+  storms' own four (B50): how many days apart they come over a place (1.5),
+  how long one is overhead (4 minutes), how long its signs come before it (6
+  minutes), and the quiet start in days (1). The storms keep their timing
+  whatever the weather's pace. The waves keep the game clock's time; the
+  host's pace is everyone's, a save keeps it, and `pace.json` beside the save
+  sets it.
 
 **Pirate** (a bird)
 : A bird that lives by robbing other birds of their catch: the frigatebird.
@@ -253,9 +257,10 @@ and the sailing word follows once in brackets.
   rain; highs bring fair weather (D11).
 
 **Quiet start**
-: The first 40 minutes of a world's weather (`Pace.QuietStart`, B48), when
-  no tower becomes a storm, so a new crew gets calm water while they find
-  their feet. The one tower 30 km off still storms, as the warning sign.
+: The first day of a world's weather (the pace's `quietDays`, 1 unless set;
+  B48, B50), when no storm comes overhead anywhere, so a new crew gets calm
+  water while they find their feet. The one tower 30 km off still storms, as
+  the warning sign.
 
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
@@ -333,11 +338,19 @@ and the sailing word follows once in brackets.
 : Where the village keeps its materials and goods. Villagers take from it and
   add to it.
 
+**Storm site**
+: A place in the world a storm stands over (B50, `Storms`): they lie about
+  8 km apart, and each has a storm about every day and a half (the pace's
+  `stormDays`), at a moment fixed by the seed. Every place belongs to its
+  nearest site and has that site's storms overhead; its neighbours' storms
+  are seen near. Each storm comes with its signs in order: cirrus thickening,
+  the high veil, the grey veil, its towers building, then the storm.
+
 **Storm track**
-: The line a low and its storms follow across the map. Each time a low forms
-  again its track lies somewhere else (`Pace.TrackSpread`, B48), so every
-  place is under a storm now and then: about every three days of game time
-  (two to four and a half, for seed 1).
+: The line a low follows across the map. Each time a low forms again its
+  track lies somewhere else (`Pace.TrackSpread`, B48), so every place is
+  under its fronts now and then. Since B50 the storms are the storm sites';
+  a cold front's towers shower and do not storm.
 
 **Strain**
 : How hard a part is working: its load over what it can take. At 100% it

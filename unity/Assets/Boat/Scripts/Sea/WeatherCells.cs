@@ -12,10 +12,12 @@ using UnityEngine;
 //   of a warm front cirrus, the high veil, the grey veil, then the rain sheet; behind it damp, dull air
 //   (stratus, a deck); at the cold front a line of towers and a squall; behind it clear air.
 // - Weather cells (D10): towers that build, then storm or fade, born only where the air is unstable: two
-//   on each cold front (out of step, so one storms at a time; Pace.StormShare of them storm, none that lives in
-//   the seed's weather's first Pace.QuietStart seconds) and one in the warm sector. Plus, for the
+//   on each cold front (out of step; Pace.StormShare of them storm, none since B50, and none that lives in the
+//   quiet start) and one in the warm sector. Plus, for the
 //   first hour, a low whose warm front's veil is overhead at the start in the first minute, and a cell
 //   building in sight of the start ahead of that front, so a new crew has something to read.
+// - Storms of their own (Storms, B50): one over each place about every so many days of the pace, with their
+//   signs, wherever the fronts are.
 //
 // Sizes and speeds are the game's (D11, "quick, not hyper-real"): a warm front's veil is overhead about
 // ten minutes before its rain. The background damp still drifts with the clouds and wraps at MapSize as
@@ -97,6 +99,9 @@ public static class WeatherCells
         /// <summary>Where they were gathered round, and the steering way (unit) and its right.</summary>
         public Vector2 around, ahead, right;
         public float radius;
+        public Storms.Site[] sites;
+        public long siteI0, siteJ0;
+        public int siteNi, siteNj;
     }
 
     /// <summary>The way the systems and the clouds drift (unit, world x z): fixed by the seed, so the
@@ -109,8 +114,12 @@ public static class WeatherCells
 
     /// <summary>Gathers the lows, highs and cells that can reach within <paramref name="radius"/> of a
     /// place at a time.</summary>
-    public static void Now(int seed, double time, Vector2 around, Systems into, float radius = 90000f)
+    public static void Now(int seed, double time, Vector2 around, Systems into, float radius = 90000f) =>
+        Now(seed, time, Pace.Settings, around, into, radius);
+
+    public static void Now(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius = 90000f)
     {
+        double quiet = pace.QuietSeconds * pace.weatherPace;
         into.lowCount = into.highCount = into.cellCount = 0;
         into.around = around;
         into.radius = radius;
@@ -149,7 +158,7 @@ public static class WeatherCells
                     {
                         at = at, depth = depth, wobbleWarm = H(seed, slot, g, 9) * 100f, wobbleCold = H(seed, slot, g, 10) * 100f,
                         bendWarm = Mathf.Lerp(2000f, 9000f, H(seed, slot, g, 7)), bendCold = Mathf.Lerp(2000f, 9000f, H(seed, slot, g, 8)),
-                    }, time, slot, g);
+                    }, time, slot, g, quiet);
                 }
                 // A high between this low and the next across, on its own longer life.
                 float hp = LowLife * Mathf.Lerp(1.2f, 1.6f, H(seed, slot, 0, 20));
@@ -181,13 +190,13 @@ public static class WeatherCells
             var normalW = ahead * Mathf.Sin(w) - right * Mathf.Cos(w);
             var at = -(alongW * s + normalW * d) + ahead * (float)((time - 60.0) * SystemSpeed);
             float depth = 1f - Mathf.SmoothStep(0f, 1f, (float)(time - 2400.0) / 1200f);
-            AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0);
-
+            AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }
+        Storms.Gather(seed, time, pace, around, radius, into);
     }
 
     // A low and its cells: two on its cold front, out of step, and one in the warm sector.
-    static void AddLow(int seed, Systems into, Low low, double time, int slot, int g)
+    static void AddLow(int seed, Systems into, Low low, double time, int slot, int g, double quietStart)
     {
         if (low.depth <= 0.001f || (low.at - into.around).sqrMagnitude > Sq(into.radius + Reach)) return;
         into.lows[into.lowCount++] = low;
@@ -215,7 +224,7 @@ public static class WeatherCells
                 at = low.at + alongC * (s * FrontLength) + normalC * 2500f;
                 at -= normalC * (low.bendCold * s * s);
                 double bornAt = time - (t - cg * period);
-                bool quiet = slot >= 0 && bornAt < Pace.QuietStart && bornAt + period > 0.0;
+                bool quiet = slot >= 0 && bornAt < quietStart && bornAt + period > 0.0;
                 fate = !quiet && H(seed, cs, cgi, 33) < Pace.StormShare;
             }
             else
@@ -370,6 +379,8 @@ public static class WeatherCells
             l.storm = Mathf.Max(l.storm, c.storm * c.intensity * core);
             l.overcast = Mathf.Max(l.overcast, c.storm * c.intensity * Bump(r / 1.3f) * 0.7f);
         }
+        Storms.Add(xz, s, ref l);
+        l.cirrus = Mathf.Clamp01(l.cirrus);
         l.humidity = Mathf.Clamp01(l.humidity);
         l.overcast = Mathf.Clamp01(l.overcast);
         l.tops = Mathf.Clamp01(l.tops);

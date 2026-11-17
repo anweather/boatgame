@@ -3,16 +3,18 @@ using UnityEngine;
 
 // The weather (D11): a pure function of the seed, the clock and the place; every field in 0..1; a warm
 // front's signs come in order, about ten minutes from the first overhead to the rain; the wind turns at
-// a cold front; nothing jumps; never more than two storms near one place; and storms reach the home waters, but not
-// in the quiet start (B48).
+// a cold front (these with the storms of their own held off by a long quiet start); nothing jumps; never more than two
+// storms near one place on the fronts; and storms reach the home waters, but not in the quiet start (B48).
 public class WeatherTests
 {
     const int Seed = 1;
 
-    static WeatherCells.Local Weather(double t, Vector2 at, out Vector2 wind, int seed = Seed)
+    static WeatherCells.Local Weather(double t, Vector2 at, out Vector2 wind, int seed = Seed, bool storms = true)
     {
         var s = new WeatherCells.Systems();
-        WeatherCells.Now(seed, t, at, s);
+        var pace = PaceSettings.Default;
+        if (!storms) pace.quietDays = 100f;
+        WeatherCells.Now(seed, t, pace, at, s);
         wind = WeatherCells.Wind(seed, at, s);
         return WeatherCells.At(seed, at, WeatherCells.Steering(seed) * (float)(8.0 * t), s);
     }
@@ -65,7 +67,7 @@ public class WeatherTests
     static double First(System.Func<WeatherCells.Local, float> field, float level, Vector2 at, double t0, double t1)
     {
         for (double t = t0; t <= t1; t += 10)
-            if (field(Weather(t, at, out _)) >= level) return t;
+            if (field(Weather(t, at, out _, storms: false)) >= level) return t;
         return -1;
     }
 
@@ -82,16 +84,16 @@ public class WeatherTests
         Assert.That(rain - high > 420 && rain - high < 840, $"the veil overhead {(rain - high) / 60:0.0} min before the rain");
         Assert.Greater(First(l => l.cirrus, 0.5f, at, 0, 2400), -1, "cirrus first");
         // The rain sheet has gone by the time the stratus is in.
-        Assert.Less(Weather(stratus + 60, at, out _).rainSheet, 0.3f);
+        Assert.Less(Weather(stratus + 60, at, out _, storms: false).rainSheet, 0.3f);
     }
 
     [Test]
     public void TheWindRisesInTheRainAndTurnsAtTheColdFront()
     {
         var at = Vector2.zero;
-        Weather(60, at, out var early);
+        Weather(60, at, out var early, storms: false);
         double rain = First(l => l.rainSheet, 0.9f, at, 0, 2400);
-        Weather(rain, at, out var inRain);
+        Weather(rain, at, out var inRain, storms: false);
         Assert.Greater(inRain.magnitude, early.magnitude * 1.4f, "rising in the rain");
 
         // Find the cold front's passage at the start, then compare the wind 5 min before and after.
@@ -104,11 +106,11 @@ public class WeatherTests
             if (cold < 0f) passed = t;
         }
         Assert.Greater(passed, 0, "a cold front passes");
-        Weather(passed - 300, at, out var before);
-        Weather(passed + 300, at, out var after);
+        Weather(passed - 300, at, out var before, storms: false);
+        Weather(passed + 300, at, out var after, storms: false);
         Assert.Greater(Vector2.Angle(before, after), 45f, $"from {before} to {after}");
         // Behind it the air is clearer than in the warm sector.
-        Assert.Less(Weather(passed + 600, at, out _).humidity, Weather(passed - 600, at, out _).humidity - 0.2f);
+        Assert.Less(Weather(passed + 600, at, out _, storms: false).humidity, Weather(passed - 600, at, out _, storms: false).humidity - 0.2f);
     }
 
     [Test]
@@ -157,7 +159,7 @@ public class WeatherTests
         {
             var storms = WeatherAhead.Storms(Seed, at, 0.0, 4 * 86400.0, PaceSettings.Default);
             Assert.Greater(storms.Count, 0, $"a storm over {at} in four days");
-            Assert.Greater(storms[0].arrives, (double)Pace.QuietStart, $"none over {at} in the quiet start");
+            Assert.Greater(storms[0].arrives, PaceSettings.Default.QuietSeconds, $"none over {at} in the quiet start");
         }
     }
 
