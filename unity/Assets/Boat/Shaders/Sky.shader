@@ -136,6 +136,7 @@ Shader "Boat/Sky"
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 d = normalize(i.direction);
+                if (_CloudsFromPass > 0.5 && d.y < _SeaHidesBelow) return half4(0.0, 0.0, 0.0, 1.0);
                 float3 sun = normalize(_SunDirection);
                 // Under a storm or a grey sheet the whole sky is duller.
                 float4 here = Region(_WorldSpaceCameraPos.xz);

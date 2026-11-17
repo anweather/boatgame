@@ -35,6 +35,7 @@ float2 _CloudWindDir;     // the way the clouds drift (x, z), for their tops lea
 float4 _CloudWind;        // x, z: how far the clouds have drifted (m); y: how far they've boiled; w: time (s)
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
+float _SeaHidesBelow;
 float3 _SunDirection, _SunColor;
 float _SunDisc;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
