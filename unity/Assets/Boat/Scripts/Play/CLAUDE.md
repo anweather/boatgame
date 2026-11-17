@@ -1,0 +1,101 @@
+# Play: player and hands; saves and settings
+
+## The player, the hands, the menu and the body
+
+Code in `Assets/Boat/Scripts/Play/` and `Scripts/Look/`. Two hands and few
+actions: D7, `docs/adr/0007-two-hands-few-actions.md`.
+
+### The player (`Sailor`)
+
+In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
+
+- **Aboard:** it slides off a deck tilted past 20 degrees on a raft, 30 on a
+  hull, unless a hand is on something fixed; it steps aside from crew nearer
+  than 0.45 m (`KeepRoom`).
+- **Ashore:** walking, running, a jump.
+- **In the water:** wading, swimming and diving (a breath lasts 30 s),
+  hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
+  (`NetSailor.PullAboard`), stepping or diving off.
+- Carrying loose things (`Sailor.Laden`, `Down`, `Closed`):
+  `../Land/CLAUDE.md`. Tiring and going under when lost (`Sailor.Weary`,
+  `Sinking`): `../Land/CLAUDE.md`.
+- Tests that need stillness use `Sailor.TestLook` (it zeroes other input): a
+  gamepad left plugged in drifts and moves the player in the Editor.
+
+### The body (`Look/`)
+
+- `RobotBody`: the players' body, the 5e game's robot (Unity's Starter Assets
+  figure), copied into `Assets/Starter Assets` by hand and **not in git**.
+  Without it `Play/Arms` draws plain limbs, and the scripted run's lines leave
+  out how near one's own body came to the view.
+- It is dressed as an islander until there is a figure of our own
+  (`RobotBody.Dress`: its plates painted out for skin, a dyed wrap and arm
+  bands in each player's own colour, a straw hat on the others).
+- `RobotKit` in the scene holds the figure and its three motions. (It was once
+  lost from a build by sharing a file: one MonoBehaviour a file.)
+- Its body seen looking down: `Arms` or the dressed robot.
+
+### What the screen shows
+
+- The aim ring on what a hand can take, with its grab icon (`HelmHud.Dot`,
+  `Marks`, B08): the only thing the game draws.
+- The debug panel (F2) and frame times (F3, `FrameMeter`) are shut until
+  asked for. No words on the screen outside the menu and the debug panel.
+- The menu (`PauseMenu`, Esc or Start; mouse, keys or pad, B15): play
+  together, save and load, settings, keys, quit (`CLAUDE.md`).
+- F10 saves a playtest note (`CLAUDE.md`).
+
+### For tests and tools
+
+- `Helm` (F1): the test's own helm keys and camera.
+- `Autopilot` and `PolarProbe` (`../Boats/CLAUDE.md`).
+- `Probe`: the scripted run's measurer, its helmsman and its own test scenes
+  (`../../../../../tools/CLAUDE.md`). `TourRunner` runs the scripted run in a build.
+- `FrameMeter` (`-bench <file>`) and `Cost` (each update's main-thread cost):
+  `../../../../../tools/CLAUDE.md`, "Frame rate".
+
+## Saves, settings and playtest notes
+
+Code in `Assets/Boat/Scripts/Play/` (`PauseMenu`, `Settings`, `HelmHud`).
+
+### Saves (B16)
+
+- `save.json`, from the menu's save and load; written on quitting; a backup
+  kept. It holds the anchor and the crew's places among the rest.
+- Versioned. What each version added:
+  - 4: the pace (`weather-and-storms.md`);
+  - 5: the broken mast, the spare, the gust and the new mast (B39,
+    `../Land/CLAUDE.md`);
+  - 6: loose things and pulled flax (`Save.loose`, `Save.pulls`; held things as
+    lying where they are; `../Land/CLAUDE.md`);
+  - 7: the woven sail (`raftCloth`, `loomSince`, `loomWoven`, a rolled sail's
+    `moved`; an older save's rack begins weaving when loaded).
+- The starting wind is saved as `Saved.breeze`.
+- `pace.json` beside the save holds the host's pace (`keep` on the debug
+  panel).
+- The save folder and the build's settings are per machine
+  (`tools/lib/machine.mjs`): the registry on the PC, the `defaults` domain of
+  the project's bundle identifier on the Mac. `net.mjs` and the other tools
+  that set them aside take the graphics lock (`../../../../../tools/CLAUDE.md`).
+
+### Settings (B14)
+
+`Settings`, kept in PlayerPrefs. The sound level is 0.7 by default (the sound
+meter mixes at it, `../Sound/CLAUDE.md`).
+
+### Playtest notes
+
+In a build, F10 saves a picture of the view and a line of where it was and
+what was going on (`HelmHud.Note`): `notes.txt` and a png each, in
+`%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes` on the PC and
+`~/Library/Application Support/DefaultCompany/Boat/notes` on the Mac. Read the
+lines first; open a picture only where a line doesn't say enough.
+
+### Checks
+
+- `node tools/net.mjs <folder> 50 local save`: the host saves with the joiner
+  ashore, skips to the open sea and loads, and prints where the joiner is on
+  each machine (B16; the joiner is held still with `-net-test-still`: an
+  unscripted one ran down the beach by itself).
+- `node tools/landing.mjs save`, `tools/flax.mjs`, `tools/loom.mjs` and
+  `tools/pace.mjs save` each save and load what they made.

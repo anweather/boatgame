@@ -17,7 +17,7 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
     at once on the worker threads (`SeaSampler`, a Burst job): use it for more
     than a few.
   - `SeaWavesForJobs.cs` holds the jobs' and the surf's Unity maths, apart
-    from `SeaWaves.cs`, so the sea builds without Unity (`tools-and-checks.md`,
+    from `SeaWaves.cs`, so the sea builds without Unity (`../../tools/CLAUDE.md`,
     "Without Unity").
 - `SmallWaves`: every wave shorter than 3.5 m, three tiling squares summed by
   an FFT on the graphics card each frame (`SmallWaves.compute`), for looks
@@ -41,7 +41,7 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 - `Sea.shader` and `SeaWaves.hlsl` do the same maths as `SeaWaves.cs`.
   `Sea.shader` also shows the village's fires on the water (`_FireAt`, set by
   `Village`) and the first trip's gust as a dark ruffled band (`Squall`, from
-  `_SeaSquall`; `the-start.md`).
+  `_SeaSquall`; `../Assets/Boat/Scripts/Land/CLAUDE.md`).
 
 ## The surf (B06)
 
@@ -71,7 +71,7 @@ From those, the breaking waves:
 `Sea.Sample`, `SeaSampler` (`SeaSampler.Point`) and the shader
 (`SeaWaves.hlsl`'s `SeaSurface` and `Surf...` functions) work out the same.
 `Surf.cs` stands beside `SurfPeriods.cs` (the part that builds without Unity).
-The surf's sound: `sound.md`.
+The surf's sound: `../Assets/Boat/Scripts/Sound/CLAUDE.md`.
 
 ## Checks
 
@@ -88,7 +88,7 @@ The surf's sound: `sound.md`.
 - The close water's look: `node tools/water.mjs <folder> [wind 0-6] [seconds] [views file]`
   shoots the views in `tools/water-views.txt`, each after the sea has run some
   seconds in it (foam needs the waves to move).
-- A flicker in the water: `tools/film.mjs` (`tools-and-checks.md`). Two were
+- A flicker in the water: `tools/film.mjs` (`../../tools/CLAUDE.md`). Two were
   found this way: the sea flickering at each step of its mesh, and the sail
   changing sides every frame before the wind.
 - After changing the sea: `node tools/weather.mjs kept` (out of Play mode)

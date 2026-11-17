@@ -16,7 +16,7 @@ This file says where things are and how to set and check them.
   a slot's low is born again (`Pace.TrackSpread`, B48).
 - Taking the wind over by hand, in play: `[` `]` `,` `.`; `\` gives it back.
 - The starting wind and the first trip's gust replace the weather's wind for a
-  while: `the-start.md`.
+  while: `../Assets/Boat/Scripts/Land/CLAUDE.md`.
 
 ## The pace (`Pace`, B43)
 
@@ -80,7 +80,7 @@ reaches into the engine.
   lights the whole cloud deck a little as well as round itself
   (`_FlashPlace.w`); flashes fall nearer a storm's middle, about one every 7 s
   at its height (`Lightning.share` 0.35). Thunder plays through `Voices`
-  (`sound.md`).
+  (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - A storm's core in the clouds is tall only under its towers (the regional
   tops) and spreads only where it is overcast; its rain is heaviest under
   them.
@@ -126,7 +126,7 @@ Play mode):
   on that bearing).
 - `--core` prints a table from the .NET build, `--both` asks both and says
   where they differ; `weather.mjs kept` writes the Editor's kept answers
-  (`tools-and-checks.md`, "Without Unity").
+  (`../../tools/CLAUDE.md`, "Without Unity").
 - `tools/weather.cs` prints the weather at the start over 45 minutes
   (`WeatherTables.AtTheStart`).
 
@@ -152,7 +152,7 @@ Play mode):
   `net <folder> 120 --storm-in 60 [--storm-days 0.75]` has two players meet a
   storm (the report's `storm=`, `stormnow=` and `storms every=`).
 - With pictures (`sizes`, `seas`, `horizon` with a folder) and `net`, `save`,
-  it takes the graphics lock (`tools-and-checks.md`).
+  it takes the graphics lock (`../../tools/CLAUDE.md`).
 
 `node tools/storm.mjs` (Play mode, B07):
 

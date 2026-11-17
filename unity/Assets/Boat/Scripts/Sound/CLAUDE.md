@@ -20,7 +20,7 @@ Nobody has listened to it yet: the levels are sane by number only.
 
 - `SeaSound`: wind, wash, water along the hull, rain, landings, the motor,
   each a loop of noise made from numbers; the mast's creak (at a mast strained
-  past 55%, and in the first trip's gust, `the-start.md`); the dulling under
+  past 55%, and in the first trip's gust, `../Land/CLAUDE.md`); the dulling under
   water.
 - `WorldSound`:
   - each village fire (a crackle and a roar by its size, a third by day);
@@ -39,7 +39,7 @@ Nobody has listened to it yet: the levels are sane by number only.
     stroke, the anchor's splash and its line running;
   - the raft's free logs and mast thudding on sand, knocking on each other,
     splashing in.
-- Voices of players: `NetVoice` (`net-and-voice.md`).
+- Voices of players: `NetVoice` (`../Net/CLAUDE.md`).
 
 ## The meter (`SoundMeter`)
 

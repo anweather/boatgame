@@ -71,7 +71,7 @@ builds it (none: either).
   before its first import, or the scripted run's body lines differ. The
   clones also share the graphics card, the save folder and the settings, so
   every tool that measures frame times or takes pictures, or sets the save
-  folder aside, takes the **graphics lock** first (`unity/docs/tools-and-checks.md`): the
+  folder aside, takes the **graphics lock** first (`tools/CLAUDE.md`): the
   second waits, saying for whom, and goes on when the first is done.
   Compiling, the tests and an import are not locked: a measurement made
   while the other clone compiles or imports can be slower; run it again if

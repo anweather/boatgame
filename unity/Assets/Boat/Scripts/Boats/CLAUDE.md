@@ -16,7 +16,7 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
   of line out, and drags past what it holds.
-- What a hand holds on a boat is a `Handle` (D7, `player-and-hands.md`).
+- What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`).
 
 ## What `Boat` does
 
@@ -27,14 +27,14 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   middle 0.55 m over the deck as they kneel (`ICrew.Place`); the hull's own
   weight is its stats' less one crew member. `CrewStub` is a test's crew
   member. Loose things aboard are weighed where they lie (`Boat.Cargo`,
-  `flax-and-the-loom.md`).
+  `../Land/CLAUDE.md`).
 - **The sail's cloth (`Boat.ShapeSail`), each frame:** it fills with the push
   on it, hangs slack in a calm, shivers when it flaps (not pulling). A square sail hangs from
   a yard across the mast with no boom and a sheet (the rope that sets the
   sail's angle) at each lower corner, and the yard is hauled up and let down.
-  Another sail is fitted with `Boat.Fit` (`flax-and-the-loom.md`).
+  Another sail is fitted with `Boat.Fit` (`../Land/CLAUDE.md`).
 - **Spares and stowing:** `Boat.Spare`, `HasSpare` (the raft starts with no
-  spare spar, `the-start.md`); `Boat.Stow` keeps the raft hidden until built.
+  spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
 
@@ -73,4 +73,4 @@ bar the other way (`Boat.BuildRudder`, `RudderBlade`, `RudderEdge`,
   of each.
 - Does a boat float on the drawn water: `tools/float.cs` (`sea-and-waves.md`).
 - The boats' sounds (the sail flapping, the rope that raises the sail, the
-  oars, the anchor): `sound.md`.
+  oars, the anchor): `../Sound/CLAUDE.md`.

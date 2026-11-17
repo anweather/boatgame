@@ -10,8 +10,8 @@ GameObjects, one player hosting.
   panel's buttons, and command-line flags for tests.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
   also the starting wind, the gust's moment and place and the new mast
-  (`the-start.md`), loose things (`LooseShared`, the pulls list and their RPCs)
-  and the loom (`loomSince`, `loomWoven`, `FitRpc`; `flax-and-the-loom.md`).
+  (`../Land/CLAUDE.md`), loose things (`LooseShared`, the pulls list and their RPCs)
+  and the loom (`loomSince`, `loomWoven`, `FitRpc`; `../Land/CLAUDE.md`).
 - `NetBoat`: the host runs each boat; the others get a moved copy and its
   sail, rudder, oars and water; also its spare and its cloth.
 - `NetSailor`: each machine runs its own player and tells the others where it
@@ -21,7 +21,7 @@ GameObjects, one player hosting.
 - `NetVoice`: voices, ported from crew-build. One Vivox channel a session,
   each voice played from its speaker's head by Unity's own 3D sound; a speaker
   holding the horn carries several times as far; online sessions only. The
-  weather's sounds duck under a voice (`sound.md`).
+  weather's sounds duck under a voice (`../Sound/CLAUDE.md`).
 - The project is linked to Unity Cloud, with Relay and Vivox on.
 - Netcode's rigidbody holds a body kinematic until spawned (`Boat.SetUpBody`).
 
@@ -44,9 +44,9 @@ stops only this clone's build, by its path, never another clone's.
   the raft in one place, and who won the race on each machine; the loser saves
   a picture of the winner carrying (`watching-the-other-carry.png` in its film
   folder).
-- `breeze` (170), `gust` (120), `washup` (140): `the-start.md`.
-- `save` (50): `saves-and-settings.md`.
-- `flax` (90), `sail` (100): `flax-and-the-loom.md`.
+- `breeze` (170), `gust` (120), `washup` (140): `../Land/CLAUDE.md`.
+- `save` (50): `../Play/CLAUDE.md`.
+- `flax` (90), `sail` (100): `../Land/CLAUDE.md`.
 - `warp` (60, `online`): both begin wrecked on the starting island, as a
   played game does, and the host skips ahead to the village and hurries time
   on (the joiner should come with it and keep its hour).

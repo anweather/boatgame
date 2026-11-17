@@ -3,7 +3,7 @@
 Everything is driven through the `unity` CLI against the open Editor (the
 `com.unity.pipeline` package is in the manifest); there is no headless path.
 Set `UNITY_PROJECT_PATH` to the `unity/` folder's full path. The tools in
-`tools/` do most of this for you (`tools-and-checks.md`).
+`tools/` do most of this for you (`../../tools/CLAUDE.md`).
 
 ## The commands
 
@@ -65,7 +65,7 @@ field's new default does nothing until the scene is rebuilt. A conflict in
   lands on the edited scene, not the played one. Wait for
   `Application.isPlaying` first (`polar.mjs` does).
 - **A gamepad left plugged in drifts** and moves the player in the Editor
-  (`Sailor.TestLook`, `player-and-hands.md`).
+  (`Sailor.TestLook`, `../Assets/Boat/Scripts/Play/CLAUDE.md`).
 - **On the Mac** the Editor first opens on an untitled scene; a tool that
   starts Play mode opens `Scenes/SailingTest.unity` when no scene is open.
 - Shader gotchas (an array keeps its first size, magenta when it will not

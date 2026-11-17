@@ -25,7 +25,7 @@ from its needs and is fixed by the seed, the hour and the clock.
     streams go to and fro;
   - the fishing grounds glide from one day's place to the next, and a
     frigatebird robs the nearest colony whose fishing is in its reach.
-- Their cries: `sound.md`.
+- Their cries: `../Sound/CLAUDE.md`.
 
 Check:
 `unity command script eval --result-only -- --code 'return BirdTests.Report();'`

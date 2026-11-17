@@ -18,7 +18,7 @@ from there.
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below) | seconds |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
-| `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`net-and-voice.md`) | 5 to 10 min together |
+| `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
 | `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
 
 The rest, each in its area's file:
@@ -29,11 +29,11 @@ The rest, each in its area's file:
 - `sky.mjs`, `editview.mjs`: `sky-and-light.md`.
 - `surf.mjs`, `water.mjs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
   `surf.cs`: `sea-and-waves.md`.
-- `polar.mjs`, `fast.mjs`, `rudder.mjs`: `boats-and-sailing.md`.
-- `landing.mjs`, `washup.mjs`: `the-start.md`.
-- `flax.mjs`, `loom.mjs`: `flax-and-the-loom.md`.
-- `sound.mjs`: `sound.md`.
-- `net.mjs` and its modes: `net-and-voice.md`.
+- `polar.mjs`, `fast.mjs`, `rudder.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
+- `landing.mjs`, `washup.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `flax.mjs`, `loom.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `sound.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
+- `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
 - `shots.mjs <folder>`: screenshots aboard each boat and from the overview
   camera; leaves Play mode stopped.
 - `python tools/sheet.py <folder>`: a contact sheet of a folder of
@@ -89,7 +89,7 @@ shows what changed.
   `tools/tour.mac.txt` (`tools/tour-quick.mac.txt`) on the Mac. A file named
   on the command line is used as given. Commit your machine's file.
 - The test scenes: walking the beach, one's own body in one's own view, the
-  first crossing (the first trip, `the-start.md`), leaving the starting island,
+  first crossing (the first trip, `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`), leaving the starting island,
   leaving the village by oar and by sail, the open sea, tied at the dock, over
   the side and back aboard in fair weather and in the storm, the storm holding
   on and not, swimming at the raft, lost 300 m from it in the open sea and
@@ -98,7 +98,7 @@ shows what changed.
 - What `Play/Probe` (the measurer) gives each: how far the raft got and
   whether in the intended direction, aground, tilt, how the sea carried it,
   aboard, the slowest frame, the view inside something solid or one's own
-  body, the crossing's minutes, and the sound (`sound.md`).
+  body, the crossing's minutes, and the sound (`../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - **The game runs it itself in a build** (`Play/TourRunner`, `-tour <file>`):
   the game clock is scripted from the first frame (one physics step a frame,
   the shared clock from a fixed moment, the islands' ground made in the frame
@@ -121,7 +121,7 @@ shows what changed.
   the cheap check: run it before looking at any picture. Its storm scenes are
   chaotic and prove less than the calm ones.
 - On the Mac its lines leave out how near one's own body came to the view (the
-  robot figure is not in git, `player-and-hands.md`).
+  robot figure is not in git, `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`).
 - The old scripted run driven through the Editor: `node tools/tour-editor.mjs`
   (ten minutes).
 
