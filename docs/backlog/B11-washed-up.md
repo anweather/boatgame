@@ -19,7 +19,7 @@ open sea until they quit.
 - The game already begins by coming to on a beach (`Land/Castaway.cs`:
   `Strand`, the dark screen while the island's ground is made, `Waiting`).
 - Islands near a place: `IslandPlan.Near(seed, xz, range, list)`; a point on
-  an island's beach: `Castaway.Shore` does it for the wreck island.
+  an island's beach: `Castaway.Shore` does it for the starting island.
 
 ## Build
 
@@ -27,7 +27,7 @@ open sea until they quit.
    not hanging on, not standing in a depth they can wade) for 90 seconds
    with no boat of their craft within 60 m **and** no ground under 1.5 m of
    water within 150 m is lost. (Numbers in one place, on a new component.)
-   The sign before it (D2): from 45 seconds the view darkens at its edges and
+   The warning sign before it (D2): from 45 seconds the view darkens at its edges and
    the strokes slow, as it does for breath. Getting hold of a boat or
    reaching the shallows clears it.
 2. **Washing up:** the screen goes dark over two seconds; the player comes
@@ -46,21 +46,21 @@ open sea until they quit.
 5. **Seen from outside:** a crew mate watching sees the lost player go under
    and not come up; then they are a body on a beach.
 6. **Saved:** nothing new (a player's place is).
-7. **The tour:** a stretch: put the player in the open sea 300 m from the
+7. **The scripted run:** a test scene: put the player in the open sea 300 m from the
    raft (`SkipToSea`, `Strand`), wait: report the seconds until the dark,
    where they came to and how far that is from where they were lost.
 
 ## Done when
 
-- The tour's new line: washed up after 90 s (within 5), on the nearest
+- The scripted run's new line: washed up after 90 s (within 5), on the nearest
   island's beach, standing on ground above the sea, not inside anything
-  (`Probe`'s "view in something" 0%).
+  (the measurer's "view in something" 0%, `Probe`).
 - A player 20 m from their raft for five minutes is not washed up; nor one
   standing in the shallows; nor one hanging on.
 - Two copies (`tools/net.mjs`, a flag that puts the joiner overboard far
   off): the host sees the joiner's place become the beach; the host itself is
   not moved and its hour is not shifted.
-- The beginning (`Castaway.Begin`) still works: the tour's first two lines.
+- The beginning (`Castaway.Begin`) still works: the scripted run's first two lines.
 
 ## Not in this task
 

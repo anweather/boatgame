@@ -54,10 +54,10 @@ and then a great one comes; and the whole range can be turned up or down.
    their own between the fronts; or another way. Say why, and write it
    into D11's "As built" with what was given up.
 3. **A storm keeps its shape in time whatever the interval:** settings for
-   how long one lasts overhead (default 4 minutes) and how long its signs
+   how long one lasts overhead (default 4 minutes) and how long its warning signs
    come before it (default at least 6 minutes from the first sign), so
    that a shorter interval does not make storms that pass in seconds or
-   arrive unannounced. Every storm has its signs in order; none comes
+   arrive unannounced. Every storm has its warning signs in order; none comes
    bare (B48 found one that did: no veils, towers and wind only).
 4. **By day and by night:** the times of day storms come at are spread,
    not locked to one hour, with the interval at 1.5 days and at other
@@ -89,8 +89,8 @@ and then a great one comes; and the whole range can be turned up or down.
    five, not on a fixed beat), and **an overall dial** that scales every
    storm's size (1 as above; 0.5 makes the great ones middling; 0 leaves
    only rain).
-   **The signs say the size:** a great storm's towers stand taller and
-   darker and show lightning from further off, and its signs begin
+   **The warning signs say the size:** a great storm's towers stand taller and
+   darker and show lightning from further off, and its warning signs begin
    earlier, so a crew can tell from the sky which kind is coming. In the
    stormy seas, storms are mostly great (its own setting).
 9. All of it beside the pace's settings: `pace.json`, the command line,
@@ -111,7 +111,7 @@ and then a great one comes; and the whole range can be turned up or down.
 - With the day set to 48 minutes and the interval left at 1.5: a storm
   about every 72 minutes (within 25%).
 - Each storm lasts between 2 and 8 minutes overhead with the defaults; for
-  the first ten at the village, the signs come in order and the first is
+  the first ten at the village, the warning signs come in order and the first is
   at least 6 minutes before the storm. No bare storm in the 180 days at
   any of the six places (a count, by the tool).
 - The stormy seas: at its middle, a storm is overhead between 70% and 90%
@@ -144,7 +144,7 @@ and then a great one comes; and the whole range can be turned up or down.
   itself.
 - **What an hour of play is like, as numbers:** from a new world, for the
   first 60 minutes at the village: when each night falls and ends, when
-  each storm's first sign shows, when it is overhead and when it has
+  each storm's first warning sign shows, when it is overhead and when it has
   gone. In the log, for the user.
 - The frame rate is not worse (three views within 3%).
 - The always-checks, both lint rules clean.
