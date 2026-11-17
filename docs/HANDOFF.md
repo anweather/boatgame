@@ -99,12 +99,15 @@ now; releases only when asked). From 2026-11-16 and 17:
 - Prefer optimizing the drawing to lower-detail settings.
 - Tools in Node, one copy for both machines.
 - F5 (the day and the weather) and Shift F5 (the whole game) are fine as debug keys.
+- **Peace near home** (2026-11-17, after B50): storms too often near the islands would make the sky "always in
+  storm mode". No storm overhead in the home waters but the first trip's gust; storms seen on the horizon; the
+  great storm that destroys the village (S02) comes later, by the story (B55).
 - **Run overnight with two builders:** the Mac starts pulling tasks off the backlog too.
 
 ## Next steps, in order
 
-1. **The PC's builder is on B07** (the storm's look; its spec now names the stormy seas' flat-sided towers).
-   After it: B05 sound, then B53 (a calm lagoon) needs a spec.
+1. **The PC's builder is on B55** (peaceful home waters, the user's idea of 2026-11-17 night). After it: B05
+   sound; then B53 (a calm lagoon) and B56 (the storm skip point's 0.6 s freeze) need specs.
 2. **The Mac was briefed once for the night** (2026-11-17): loop `take mac` (T03 and B11 done; B09 flax, then B10), merge by
    the README's rules, one message back when its queue is done or it is stuck. Don't message it before that.
 3. **Finish L02** when no builder is on them: `unity/CLAUDE.md`, and the specs B09 and B10 (the rest is done).
@@ -118,6 +121,10 @@ now; releases only when asked). From 2026-11-16 and 17:
      able to go wrong on the reef by the dock (B54: the straight line crosses the breaking reef top; one run in
      three the raft spun there)? Pictures: `docs/backlog/pictures/B06/`; the 3 m wave's face shows fine
      vertical streaks.
+   - The storm's look (B07): lightning about every 7 s at a storm's height, every storm; a storm at dusk black
+     but for the flashes. Pictures: `docs/backlog/pictures/B07/`. A first pass, not "the perfect storm" yet.
+   - Which other weather to build (asked 2026-11-17; the curator offered glassy calm, fog, land and sea
+     breezes, squalls, swell from far storms, waterspouts, rainbows and haze).
    - A raft tied at the dock now meets a storm every half hour and tips 37 to 81 degrees (B52): should it ride
      storms out safely?
    - Is the gust's warning sign strong enough? The pictures in `docs/backlog/pictures/B39/` show the water
