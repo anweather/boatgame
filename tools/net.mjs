@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) Modes: pull, warp, build, edge, save, tie, breeze; "online" meets through Relay and tries the voices.
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs';
+import * as reports from './lib/reports.mjs';
+
+const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie|breeze]
+The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
+moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
+The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
+settings are copied aside first and put back after.`;
+
+const [folder, secondsArg, howArg, mode] = process.argv.slice(2);
+if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
+const run = Number(secondsArg ?? 40);
+const how = howArg ?? 'local';
+
+const flags = {
+  undefined: { joiner: ['-net-test-tiller'], hoster: [], aboard: true },
+  pull: { joiner: ['-net-test-overboard'], hoster: ['-net-test-pull'], aboard: true },
+  warp: { joiner: [], hoster: ['-net-test-warp'], aboard: false },
+  build: { joiner: ['-net-test-build'], hoster: ['-net-test-build'], aboard: false },
+  edge: { joiner: ['-net-test-edge'], hoster: [], aboard: true },
+  save: { joiner: ['-net-test-still'], hoster: ['-net-test-save'], aboard: false },
+  tie: { joiner: ['-net-test-tie'], hoster: ['-net-test-tie'], aboard: true },
+  breeze: { joiner: ['-net-test-still'], hoster: ['-net-test-breeze'], aboard: false },
+}[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const out = path.resolve(folder);
+mkdirSync(out, { recursive: true });
+for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log', 'hostfilm', 'clientfilm']) rmSync(path.join(out, n), { recursive: true, force: true });
+if (!existsSync(here.game)) { console.log('no build: node tools/build.mjs first'); process.exit(1); }
+
+const at = (n) => path.join(out, n);
+const common = [...(flags.aboard ? ['-aboard'] : []), '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'];
+const read = (n) => (existsSync(at(n)) ? readFileSync(at(n), 'utf8') : '');
+const kept = setAside();
+const games = [];
+let code = 0;
+try {
+  if (how === 'online') {
+    writeFileSync(at('voice.wav'), reports.voiceWav());
+    games.push(startGame([...common, ...flags.hoster, '-host-online', '-net-voice-inject', at('voice.wav'), '-net-film', at('hostfilm'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    let join = '';
+    for (let n = 0; n <= 60 && !join; n++) { await wait(1000); join = reports.joinCode(read('host.log')); }
+    if (!join) {
+      console.log('the host got no join code:');
+      for (const l of reports.linesOf(read('host.log')).filter((l) => l.includes('NET ')).slice(0, 5)) console.log(l);
+      throw Object.assign(new Error('no join code'), { quiet: true });
+    }
+    console.log(`join code ${join}`);
+    games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+  } else {
+    games.push(startGame([...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    await wait(6000);
+    games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('clientfilm'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+  }
+  await wait(run * 1000);
+  stopGames(games);
+  await wait(1000);
+
+  const texts = { host: read('host.txt'), client: read('client.txt') };
+  const logs = { host: read('host.log'), client: read('client.log') };
+  const r = reports.compare(texts.host, texts.client);
+  for (const l of r.lines) console.log(l);
+  if (!r.ok) code = 1;
+  {
+    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), edge: () => reports.edge(logs, texts) }[mode];
+    if (more) for (const l of more()) console.log(l);
+    for (const l of reports.events(logs, out, path.sep)) console.log(l);
+  }
+} catch (e) {
+  if (!e.quiet) console.error(e.message);
+  code = 1;
+} finally {
+  stopGames(games);
+  putBack(kept);
+}
+process.exit(code);

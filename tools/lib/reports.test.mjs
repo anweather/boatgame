@@ -1,0 +1,102 @@
+// The parsing of the game's report and log lines in a two-player check, on real runs from the Mac (node --test tools).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as reports from './reports.mjs';
+
+const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
+const read = (run, name) => readFileSync(path.join(fixtures, run, name), 'utf8');
+const run = (name) => ({ host: read(name, 'host.txt'), client: read(name, 'client.txt') });
+
+test('a report line gives the clock, the raft, its rudder and the players seen', () => {
+  const [row] = reports.raftRows('t=29.4 client listening=True clients=-1 clock=26.87 world=26.87 hour=10.224 | Log raft at (-21.12,-0.03,-27.43) water=-0.44 heading=217 rudder=35 roll=-3.5 blade=35.0 | player 0 at (-20.40,0.84,-26.48) on Log raft | player 1 (me) at (-21.50,0.95,-26.98) on Log raft');
+  assert.equal(row.clock, 26.87);
+  assert.deepEqual(row.raft, [-21.12, -0.03, -27.43, -0.44, 217, 35]);
+  assert.equal(row.players, 2);
+  assert.equal(row.voice, null);
+});
+
+test('CRLF lines read the same as LF ones', () => {
+  const line = 'clock=1.00 | Log raft at (1.00,0.00,2.00) water=0.10 heading=5 rudder=-35 roll=0.0 blade=-35.0';
+  assert.deepEqual(reports.raftRows(`${line}\r\n${line}\r\n`), reports.raftRows(`${line}\n${line}\n`));
+});
+
+test('the thirty-second run: two players, the rudder hard over, the blade drawn with it', () => {
+  const { host, client } = run('net30');
+  assert.deepEqual(reports.compare(host, client).lines, [
+    '21 moments compared: the raft at most 0.54 m apart, its height over its own water at most 0.19 m apart',
+    'host sees 2 players, client sees 2',
+    "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
+    "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
+  ]);
+});
+
+test('no report from one side says which', () => {
+  assert.deepEqual(reports.compare('', run('net30').client).lines, ['no report from the host']);
+  assert.equal(reports.compare(run('net30').host, '').ok, false);
+});
+
+test('the save run: where the joiner was at the save, after the jump and at the end', () => {
+  const texts = run('netsave');
+  const logs = { host: read('netsave', 'host.log'), client: read('netsave', 'client.log') };
+  assert.deepEqual(reports.save(logs, texts), [
+    "save: on the host's machine the joiner was at (536.4, 865.9) (ashore) at the save, Log after the jump, and at the end at (536.4, 865.9) (ashore): 0.0 m from where it was",
+    "save: on the joiner's machine the joiner was at (536.4, 865.9) (ashore) at the save, Log after the jump, and at the end at (536.4, 865.9) (ashore): 0.0 m from where it was",
+    'NET PUT BACK ashore at (536.39,1.18,865.90)',
+    'SAVE written, 1 of the crew',
+    'SAVE loaded',
+    'NET SAVE loaded at clock 32.20',
+  ]);
+  assert.deepEqual(reports.events(logs, '/x'), ['      1 NET WARPED with the host, aboard the Log raft']);
+});
+
+test('a build line gives the parts, what is carried and the raft', () => {
+  const line = 'NET BUILD clock=12.50 host doing=took_part_2 | logs=3 mast=False done=False held=2 | parts 0:2@1.00,0.50,2.00 1:0@3.00,0.20,4.00 2:1@5.00,0.30,6.00 | carried 0:0.85 | raft 10.00,0.10,20.00 stowed=False';
+  const [r] = reports.buildRows(line);
+  assert.equal(r.clock, 12.5);
+  assert.equal(r.doing, 'took_part_2');
+  assert.equal(r.logs, 3);
+  assert.equal(r.held, 2);
+  assert.deepEqual(r.parts[1], [1, 0, 3, 0.2, 4]);
+  assert.deepEqual(r.carried, [[0, 0.85]]);
+  assert.deepEqual(r.raft, [10, 20]);
+  assert.equal(r.stowed, 'False');
+});
+
+test('the build check prints Python-style lists and the end state', () => {
+  const h = 'NET BUILD clock=1.00 host doing=idle | logs=1 mast=False done=False held=-1 | parts 0:0@1.00,0.00,1.00 1:1@2.00,0.00,2.00 | carried | raft 5.00,0.00,6.00 stowed=True';
+  const j = 'NET BUILD clock=1.10 joiner doing=idle | logs=1 mast=False done=False held=-1 | parts 0:0@1.00,0.00,1.00 1:2@2.00,0.00,2.00 | carried 1:0.40';
+  const lines = reports.build(h, j);
+  assert.equal(lines[0], "build: the two agreed on every part's state and the logs laid at 0 of 1 moments; the longest disagreement 0.5 s (at clock 1.0: host [0, 1] logs 1, joiner [0, 2] logs 1)");
+  assert.equal(lines[4], 'build: the host at the end: done=False logs=1 raft at (5.0, 6.0) stowed=True');
+  assert.equal(lines[5], 'build: the joiner at the end: done=False logs=1 raft at None stowed=None');
+});
+
+test('the wind lines and the breeze state, with the wind interpolated across north', () => {
+  const host = 'world=10.00 | wind toward 359.00 at 1.600 breeze blowing\nworld=12.00 | wind toward 1.00 at 1.600 breeze blowing\n';
+  const client = 'world=11.00 | wind toward 0.50 at 1.590 breeze blowing\n';
+  const lines = reports.breeze({ host: '' }, { host, client });
+  assert.equal(lines[0], "breeze: while it blows: 1 moments compared, the joiner's wind at most 0.50 deg and 0.010 of strength from the host's");
+  assert.equal(lines[1], "breeze: after it is let go: 0 moments compared, the joiner's wind at most 0.00 deg and 0.000 of strength from the host's");
+});
+
+test('the edge check averages the roll before and after', () => {
+  const host = Array.from({ length: 20 }, (_, i) => `clients=2 | Log raft at (0,0,0) water=0 heading=0 rudder=0 roll=${i < 10 ? '0.0' : '-4.0'} blade=0.0`).join('\n');
+  assert.deepEqual(reports.edge({ client: 'NET EDGE this player stands at the Log raft\'s starboard edge' }, { host }), [
+    "edge: the host's raft's roll with the joiner in the middle +0.0 deg (6 looks), at the starboard edge -4.0 deg (10 looks)",
+  ]);
+});
+
+test('the join code comes out of the host log', () => {
+  assert.equal(reports.joinCode('x\nNET JOIN CODE AB12CD\n'), 'AB12CD');
+  assert.equal(reports.joinCode('nothing'), '');
+});
+
+test('the voice to send is twenty seconds of 16-bit mono at 48 kHz', () => {
+  const w = reports.voiceWav();
+  assert.equal(w.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(w.readUInt32LE(24), 48000);
+  assert.equal(w.length, 44 + 48000 * 20 * 2);
+});

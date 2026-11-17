@@ -2,16 +2,22 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-// Builds the sailing test for Windows into unity/Builds/Windows (not in git): the Editor's frame
-// times mislead, so 60 frames a second is judged on a build (tools/bench.sh runs its benchmark).
+// Builds the sailing test for Windows into unity/Builds/Windows, or for the Mac into unity/Builds/Mac (not in git):
+// the Editor's frame times mislead, so 60 frames a second is judged on a build (tools/bench.mjs runs its benchmark).
 public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
+    public const string MacApp = "Builds/Mac/Boat.app";
     /// <summary>The version a build carries (and its release is named by: tools/release.sh).</summary>
     public const string Version = "0.0.5";
 
     [MenuItem("Boat/Build Windows")]
-    public static void Build()
+    public static void Build() => Build("Windows", Exe, BuildTarget.StandaloneWindows64);
+
+    [MenuItem("Boat/Build Mac")]
+    public static void BuildMac() => Build("Mac", MacApp, BuildTarget.StandaloneOSX);
+
+    static void Build(string machine, string path, BuildTarget target)
     {
         PlayerSettings.enableFrameTimingStats = true;
         PlayerSettings.productName = "Boat";
@@ -24,12 +30,12 @@ public static class WindowsBuild
         var options = new BuildPlayerOptions
         {
             scenes = new[] { "Assets/Boat/Scenes/SailingTest.unity" },
-            locationPathName = Exe,
-            target = BuildTarget.StandaloneWindows64,
+            locationPathName = path,
+            target = target,
             options = BuildOptions.None,
         };
         var report = BuildPipeline.BuildPlayer(options);
         var s = report.summary;
-        Debug.Log($"Windows build: {s.result}, {s.totalSize / (1024 * 1024)} MB, {s.totalTime.TotalSeconds:0} s, {s.totalErrors} errors");
+        Debug.Log($"{machine} build: {s.result}, {s.totalSize / (1024 * 1024)} MB, {s.totalTime.TotalSeconds:0} s, {s.totalErrors} errors");
     }
 }

@@ -1,0 +1,262 @@
+// Reads what the built game writes in a two-player check (its report lines and log lines) and makes the lines tools/net.mjs prints.
+export const linesOf = (text) => (text ?? '').split(/\r?\n/).filter((l, i, a) => l.length > 0 || i < a.length - 1);
+
+const f = (x, n) => x.toFixed(n);
+const signed = (x, n) => (x >= 0 ? '+' : '') + x.toFixed(n);
+const pyFloat = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
+const pyList = (a) => '[' + a.join(', ') + ']';
+const max = (a) => a.reduce((m, x) => Math.max(m, x), -Infinity);
+const near = (rows, clock) => rows.reduce((best, r) => (Math.abs(r.clock - clock) < Math.abs(best.clock - clock) ? r : best));
+
+export function raftRows(text) {
+  const out = [];
+  for (const line of linesOf(text)) {
+    const m = /clock=([\d.]+)/.exec(line);
+    const raft = /Log raft at \(([-\d.]+),([-\d.]+),([-\d.]+)\) water=([-\d.]+) heading=(\d+) rudder=(-?\d+)/.exec(line);
+    const voice = /voice (.*?) others=(\d+) placed=(\d+) heard=([\d.]+)/.exec(line);
+    if (m && raft) out.push({ clock: parseFloat(m[1]), raft: raft.slice(1).map(Number), players: (line.match(/player \d+/g) ?? []).length, voice: voice ? voice.slice(1) : null });
+  }
+  return out;
+}
+
+function lerpAt(rows, clock, pick) {
+  for (let i = 0; i + 1 < rows.length; i++) {
+    const a = rows[i], b = rows[i + 1];
+    if (a.clock <= clock && clock <= b.clock && b.clock > a.clock) return pick(a, b, (clock - a.clock) / (b.clock - a.clock));
+  }
+  return null;
+}
+
+export function lastBlade(text) {
+  let last = null;
+  for (const line of linesOf(text)) {
+    const b = /Log raft at .*? rudder=(-?\d+) roll=[-\d.]+ blade=(-?[\d.]+)/.exec(line);
+    if (b) last = { rudder: parseInt(b[1], 10), blade: parseFloat(b[2]) };
+  }
+  return last;
+}
+
+export function compare(hostText, clientText) {
+  const host = raftRows(hostText), client = raftRows(clientText);
+  if (!host.length || !client.length) return { ok: false, lines: [`no report from ${host.length ? 'the joiner' : 'the host'}`] };
+  const lines = [];
+  let worst = 0, floats = 0, n = 0;
+  for (const c of client) {
+    const h = lerpAt(host, c.clock, (a, b, t) => a.raft.map((x, i) => x + (b.raft[i] - x) * t));
+    if (h === null || c.players < 2) continue;
+    n++;
+    worst = Math.max(worst, Math.hypot(c.raft[0] - h[0], c.raft[2] - h[2]));
+    floats = Math.max(floats, Math.abs((c.raft[1] - c.raft[3]) - (h[1] - h[3])));
+  }
+  lines.push(`${n} moments compared: the raft at most ${f(worst, 2)} m apart, its height over its own water at most ${f(floats, 2)} m apart`);
+  lines.push(`host sees ${host.at(-1).players} players, client sees ${client.at(-1).players}`);
+  lines.push(`the host's rudder with the joiner at the tiller: ${Math.trunc(host.at(-1).raft[5])} degrees (35 is hard over)`);
+  const hb = lastBlade(hostText), cb = lastBlade(clientText);
+  if (hb && cb) lines.push(`the raft's blade as drawn (+ trailing edge to starboard): the host's ${f(hb.blade, 1)} deg at rudder ${hb.rudder}, the joiner's copy ${f(cb.blade, 1)} deg at rudder ${cb.rudder} (B36)`);
+  const cv = client.at(-1).voice;
+  if (cv) {
+    const heard = max(client.filter((r) => r.voice).map((r) => parseFloat(r.voice[3])));
+    lines.push(`voice on the host: ${host.at(-1).voice?.[0]}; on the joiner: ${cv[0]}, ${cv[1]} other voice(s), ${cv[2]} placed at a body; loudest it heard the host: ${f(heard, 4)} (0 is silence)`);
+  }
+  return { ok: true, lines, hostPlayers: host.at(-1).players, clientPlayers: client.at(-1).players, rudder: Math.trunc(host.at(-1).raft[5]) };
+}
+
+export function warp(texts) {
+  const lines = [];
+  const strip = (l) => l.replace(/listening=[A-Za-z]* clients=[-0-9]* /, '').slice(0, 250);
+  for (const who of ['host', 'client']) {
+    const ls = linesOf(texts[who]);
+    lines.push(`${who}, before the jump:  ${strip(ls.find((l) => l.includes('clients=')) ?? '')}`);
+    lines.push(`${who}, at the end:       ${strip(ls.at(-1) ?? '')}`);
+  }
+  return lines;
+}
+
+export function buildRows(text) {
+  const out = [];
+  for (const raw of linesOf(text)) {
+    const m = /NET BUILD clock=([\d.]+) (\w+) doing=(\S+) \| logs=(\d+) mast=(\w+) done=(\w+) held=(-?\d+) \| parts(.*?) \| carried(.*?)(?: \| raft ([-\d.]+),([-\d.]+),([-\d.]+) stowed=(\w+))?$/.exec(raw.trim());
+    if (!m) continue;
+    const parts = [...m[8].matchAll(/(\d+):(\d+)@([-\d.]+),([-\d.]+),([-\d.]+)/g)].map((p) => [parseInt(p[1], 10), parseInt(p[2], 10), parseFloat(p[3]), parseFloat(p[4]), parseFloat(p[5])]);
+    const carried = [...m[9].matchAll(/(\d+):([\d.]+)/g)].map((p) => [parseInt(p[1], 10), parseFloat(p[2])]);
+    out.push({ clock: parseFloat(m[1]), doing: m[3], logs: parseInt(m[4], 10), done: m[6] === 'True', held: parseInt(m[7], 10), parts, carried, raft: m[10] ? [parseFloat(m[10]), parseFloat(m[12])] : null, stowed: m[13] ?? null });
+  }
+  return out;
+}
+
+export function build(hostLog, joinerLog) {
+  const host = buildRows(hostLog), joiner = buildRows(joinerLog);
+  if (!host.length || !joiner.length) return [`build: no NET BUILD lines from ${host.length ? 'the joiner' : 'the host'}`];
+  const lines = [];
+  const pairs = [];
+  for (const j of joiner) { const h = near(host, j.clock); if (Math.abs(h.clock - j.clock) < 0.6) pairs.push([h, j]); }
+  let agree = 0, run = 0, longest = 0, worstAt = null;
+  for (const [h, j] of pairs) {
+    const same = h.parts.length === j.parts.length && h.parts.every((a, i) => a[1] === j.parts[i][1]) && h.logs === j.logs;
+    if (same) { agree++; run = 0; } else {
+      run++;
+      if (run > longest) { longest = run; worstAt = [h.clock, h.parts.map((a) => a[1]), j.parts.map((b) => b[1]), h.logs, j.logs]; }
+    }
+  }
+  lines.push(`build: the two agreed on every part's state and the logs laid at ${agree} of ${pairs.length} moments; the longest disagreement ${f(longest * 0.5, 1)} s` + (worstAt ? ` (at clock ${f(worstAt[0], 1)}: host ${pyList(worstAt[1])} logs ${worstAt[3]}, joiner ${pyList(worstAt[2])} logs ${worstAt[4]})` : ''));
+  const prev = new Map();
+  let far = 0, n = 0;
+  for (const [h, j] of pairs) {
+    h.parts.forEach((a, i) => {
+      const b = j.parts[i];
+      if (!b) return;
+      const was = prev.get(a[0]);
+      prev.set(a[0], a);
+      if (a[1] === 0 && b[1] === 0 && was && was[1] === 0 && Math.hypot(a[2] - was[2], a[3] - was[3], a[4] - was[4]) < 0.05) {
+        n++;
+        far = Math.max(far, Math.hypot(a[2] - b[2], a[3] - b[3], a[4] - b[4]));
+      }
+    });
+  }
+  lines.push(`build: a part lying still, the two had it at most ${f(far, 2)} m apart (${n} looks)`);
+  for (const [who, ls] of [['the host', host], ['the joiner', joiner]]) {
+    const d = ls.flatMap((l) => l.carried.map((c) => c[1]));
+    lines.push(`build: on ${who}'s machine the part the other carried was at most ${f(d.length ? max(d) : 0, 2)} m from the other's eyes (${d.length} looks)`);
+  }
+  for (const [who, ls] of [['host', host], ['joiner', joiner]]) {
+    const l = ls.at(-1);
+    lines.push(`build: the ${who} at the end: done=${l.done ? 'True' : 'False'} logs=${l.logs} raft at ${l.raft ? `(${pyFloat(l.raft[0])}, ${pyFloat(l.raft[1])})` : 'None'} stowed=${l.stowed ?? 'None'}`);
+  }
+  const a = host.at(-1).raft, b = joiner.at(-1).raft;
+  if (a && b) lines.push(`build: the raft ${f(Math.hypot(a[0] - b[0], a[1] - b[1]), 2)} m apart at the end`);
+  for (const [who, ls] of [['host', host], ['joiner', joiner]]) {
+    const took = ls.filter((l) => l.doing.startsWith('took_part_2'));
+    if (!took.length) { lines.push(`build: the ${who} never reached for part 2`); continue; }
+    const t = took[0].clock;
+    const after = ls.filter((l) => t + 1.8 < l.clock && l.clock < t + 3.8);
+    lines.push(`build: the race, on the ${who}'s machine 2 to 3.5 s after: part 2's state ` + after.map((l) => String(l.parts[2]?.[1])).join(',') + '; in its own hands ' + after.map((l) => String(l.held)).join(','));
+  }
+  return lines;
+}
+
+export function tie(logs, texts) {
+  const lines = [];
+  for (const name of Object.keys(logs).sort()) for (const l of linesOf(logs[name])) if (l.includes('NET TIE') || l.includes('NET MOOR')) lines.push(l.slice(0, 120));
+  for (const who of ['host', 'client']) {
+    const rows = linesOf(texts[who]).filter((l) => l.includes('tied to post')).map((l) => /.*Log raft tied to post (\d*) on ([\d.]*) m, ([\d.]*) m from it.*/.exec(l)).filter(Boolean);
+    const most = rows.reduce((m, r) => Math.max(m, parseFloat(r[3]) || 0), 0);
+    lines.push(`tie: on the ${who}'s machine the raft was tied in ${rows.length} reports; the line and the bow's distance from the post at most: ${rows.length ? rows.at(-1)[2] : ''} m, ${most} m`);
+  }
+  return lines;
+}
+
+export function save(logs, texts) {
+  const lines = [];
+  const clocks = {};
+  for (const l of linesOf(logs.host)) {
+    const m = /NET SAVE (saved|jumped to the open sea|loaded) at clock ([\d.]+)/.exec(l);
+    if (m) clocks[m[1]] = parseFloat(m[2]);
+  }
+  if (!('loaded' in clocks)) lines.push(`save: the host never loaded ${JSON.stringify(clocks)}`);
+  else {
+    for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {
+      const rows = [];
+      for (const l of linesOf(texts[name])) {
+        const c = /clock=([\d.]+)/.exec(l);
+        const p = /player 1( \(me\))? at \(([-\d.]+),([-\d.]+),([-\d.]+)\) on (\S+)/.exec(l);
+        if (c && p) rows.push({ clock: parseFloat(c[1]), x: parseFloat(p[2]), z: parseFloat(p[4]), on: p[5] });
+      }
+      if (!rows.length) { lines.push(`save: on the ${who}'s machine no report placed the joiner`); continue; }
+      const atSave = near(rows, clocks.saved);
+      const jumped = rows.filter((r) => clocks['jumped to the open sea'] + 2 < r.clock && r.clock < clocks.loaded);
+      const end = rows.at(-1);
+      const gap = Math.hypot(end.x - atSave.x, end.z - atSave.z);
+      lines.push(`save: on the ${who}'s machine the joiner was at (${f(atSave.x, 1)}, ${f(atSave.z, 1)}) ${atSave.on} at the save, ${jumped.length ? jumped.at(-1).on : '?'} after the jump, and at the end at (${f(end.x, 1)}, ${f(end.z, 1)}) ${end.on}: ${f(gap, 1)} m from where it was`);
+    }
+  }
+  for (const name of Object.keys(logs).sort()) for (const l of linesOf(logs[name])) if (/NET PUT BACK|SAVE loaded|SAVE written/.test(l)) lines.push(l.slice(0, 160));
+  return lines;
+}
+
+export function windRows(text) {
+  const out = [];
+  for (const l of linesOf(text)) {
+    const w = /world=([\d.]+)/.exec(l);
+    const m = /wind toward ([\d.]+) at ([\d.]+) breeze (blowing|none|until [\d.]+)/.exec(l);
+    if (w && m) out.push({ world: parseFloat(w[1]), toward: parseFloat(m[1]), strength: parseFloat(m[2]), breeze: m[3] });
+  }
+  return out;
+}
+
+const wrap180 = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+
+export function breeze(logs, texts) {
+  const host = windRows(texts.host), joiner = windRows(texts.client);
+  if (!host.length || !joiner.length) return [`breeze: no wind in the reports of ${host.length ? 'the joiner' : 'the host'}`];
+  const lines = [];
+  const at = (clock) => {
+    for (let i = 0; i + 1 < host.length; i++) {
+      const a = host[i], b = host[i + 1];
+      if (a.world <= clock && clock <= b.world && b.world > a.world) {
+        const t = (clock - a.world) / (b.world - a.world);
+        const d = wrap180(b.toward - a.toward);
+        return [(((a.toward + d * t) % 360) + 360) % 360, a.strength + (b.strength - a.strength) * t, a.breeze, b.breeze];
+      }
+    }
+    return null;
+  };
+  for (const state of ['blowing', 'until']) {
+    let worstA = 0, worstS = 0, n = 0;
+    for (const j of joiner) {
+      const h = at(j.world);
+      if (h === null || !j.breeze.startsWith(state) || !h[2].startsWith(state) || !h[3].startsWith(state)) continue;
+      n++;
+      worstA = Math.max(worstA, Math.abs(wrap180(j.toward - h[0])));
+      worstS = Math.max(worstS, Math.abs(j.strength - h[1]));
+    }
+    lines.push(`breeze: ${state === 'blowing' ? 'while it blows' : 'after it is let go'}: ${n} moments compared, the joiner's wind at most ${f(worstA, 2)} deg and ${f(worstS, 3)} of strength from the host's`);
+  }
+  for (const [who, rs] of [['host', host], ['joiner', joiner]]) {
+    const a = rs[0], z = rs.at(-1);
+    lines.push(`breeze: the ${who}'s wind: first ${f(a.toward, 1)} deg at ${f(a.strength, 2)} (${a.breeze}), last ${f(z.toward, 1)} deg at ${f(z.strength, 2)} (${z.breeze}) at world ${f(z.world, 0)} s`);
+  }
+  for (const l of linesOf(logs.host)) if (/NET BREEZE|BREEZE let go|BREEZE \+/.test(l)) lines.push(l.slice(0, 220));
+  return lines;
+}
+
+export function edge(logs, texts) {
+  const stood = linesOf(logs.client).some((l) => l.includes('NET EDGE'));
+  const rows = [];
+  for (const l of linesOf(texts.host)) {
+    const m = /clients=(\d+).*?Log raft at .*? roll=([-\d.]+)/.exec(l);
+    if (m) rows.push([parseInt(m[1], 10), parseFloat(m[2])]);
+  }
+  const both = rows.filter(([c]) => c > 1).map(([, r]) => r);
+  if (!both.length || !stood) return [!stood ? 'edge: the joiner never stood at the edge' : 'edge: no report with both players'];
+  const before = both.slice(0, 6), after = both.slice(-10);
+  const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  return [`edge: the host's raft's roll with the joiner in the middle ${signed(mean(before), 1)} deg (${before.length} looks), at the starboard edge ${signed(mean(after), 1)} deg (${after.length} looks)`];
+}
+
+export function events(logs, folder, sep = '/') {
+  const lines = [];
+  for (const name of Object.keys(logs).sort()) if (/exception/i.test(logs[name])) lines.push(`an exception in ${folder}${sep}${name}.log`);
+  const counts = new Map();
+  for (const name of Object.keys(logs)) for (const l of linesOf(logs[name])) if (/NET VOICE|NET STATUS could|NET PULL|NET WARP|NET FASTER|NET STORM/.test(l)) counts.set(l, (counts.get(l) ?? 0) + 1);
+  for (const l of [...counts.keys()].sort()) lines.push(`${String(counts.get(l)).padStart(7)} ${l}`.slice(0, 200));
+  return lines;
+}
+
+export function joinCode(logText) {
+  const m = /NET JOIN CODE ([A-Z0-9]*)/.exec(logText ?? '');
+  return m ? m[1] : '';
+}
+
+export function voiceWav() {
+  const rate = 48000, count = rate * 20;
+  const data = Buffer.alloc(44 + count * 2);
+  data.write('RIFF', 0); data.writeUInt32LE(36 + count * 2, 4); data.write('WAVE', 8);
+  data.write('fmt ', 12); data.writeUInt32LE(16, 16); data.writeUInt16LE(1, 20); data.writeUInt16LE(1, 22);
+  data.writeUInt32LE(rate, 24); data.writeUInt32LE(rate * 2, 28); data.writeUInt16LE(2, 32); data.writeUInt16LE(16, 34);
+  data.write('data', 36); data.writeUInt32LE(count * 2, 40);
+  for (let n = 0; n < count; n++) {
+    const t = n / rate;
+    data.writeInt16LE(Math.trunc(12000 * Math.sin(2 * Math.PI * (220 + 300 * (t % 1.5)) * t) * (0.6 + 0.4 * Math.sin(t * 9))), 44 + n * 2);
+  }
+  return data;
+}
