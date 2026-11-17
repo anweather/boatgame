@@ -1,6 +1,6 @@
 # D17. One game clock (2026-11-16)
 
-**Status:** Proposed (asked for by the user, 2026-11-16; built in B42)
+**Status:** Accepted (asked for by the user, 2026-11-16; built in B42; the F5 and Shift F5 keys agreed by the user as debug controls for now)
 
 Parent: D3 (the sea runs on a shared clock).
 

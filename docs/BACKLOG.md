@@ -45,8 +45,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B43 | Timing you can tune: how long a day is and when storms come, as a few numbers in one place | M | doing | builder | B42 |  | `docs/backlog/B43-timing-you-can-tune.md` |
 | B44 | The game runs well on the Mac's graphics chip (27 to 33 frames a second today) with the same look: find where each frame goes and cut it; lower-detail settings only as a fallback | L | doing | mac |  |  | `docs/backlog/B44-fast-on-the-mac.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
-| D01 | Decide how a new game makes sure the first thing you do is reach the village (the wind alone; no boat upgrades until you have been there; the raft visibly failing so you must land) | S | decide | user |  | Andrew's choice; any crisis must show its sign from the start (no chance, D2) |  |
-| B39 | Keep the steady first wind until the raft is tied up or someone is ashore at the village, not just near the dock | S | decide | builder | B35 | Andrew's yes; then a spec |  |
+| D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
+| B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | ready | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
 | B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | ready | builder |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
 | B07 | The storm looks like a storm | M | ready | builder |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | ready | builder |  |  | `docs/backlog/B05-sound.md` |
