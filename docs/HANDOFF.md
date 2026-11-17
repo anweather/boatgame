@@ -28,23 +28,23 @@ and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
   menu by pad; B08 a mark inside the ring for each kind of handle; B17 frame rate, sixteen views, 251 to 485 fps
   at 2560x1440; B20 housekeeping (polar probe rerun: `docs/playtests/2026-11-16-probe-again.md`); B03 tying up
   at the dock (painter, posts, the dock solid below its boards).
-- **The tour runs in a build by itself** (`tools/tour.sh`, `Play/TourRunner`): game time fixed per frame from a
-  fixed clock: about 3 minutes in all, `tools/tour.sh quick` about 1.5; it builds first only if code changed.
-  The old Editor tour is `tools/tour-editor.sh`. `tools/tour.txt` and `tools/tour-quick.txt` are new baselines.
+- **The tour runs in a build by itself** (`tools/tour.mjs`, `Play/TourRunner`): game time fixed per frame from a
+  fixed clock: about 3 minutes in all on the PC (11 on the Mac), `tools/tour.mjs quick` about 1.5; it builds first only if code changed.
+  The old Editor tour is `tools/tour-editor.mjs`. `tools/tour.txt` and `tools/tour-quick.txt` are new baselines.
 - **Telemetry** (from the 5e game): `tools/telemetry/` (commit-cost.mjs in a prepare-commit-msg hook, installed
-  by `sh tools/telemetry/install.sh`; `feature-costs.mjs` reports). A session with no transcript on this machine
+  by `node tools/telemetry/install.mjs`; `feature-costs.mjs` reports). A session with no transcript on this machine
   (this one, driven from claude.ai) gets no trailers rather than zeros.
 
 - **B35 the first breeze:** from being wrecked until the raft comes within 60 m of the dock's head, a steady wind
   of 1.6 blows from the wreck island straight to the dock, whatever the weather; then the weather's own over 90 s.
   Shared, saved, none after a jump ahead. The crossing takes about six minutes whenever it is made
-  (`tools/tour.sh quick from 1200`, `from 1900`); `tools/net.sh <folder> 170 local breeze` for two.
+  (`tools/tour.mjs quick from 1200`, `from 1900`); `tools/net.mjs <folder> 170 local breeze` for two.
 
 - **B42 one game clock** (`GameClock`, D17): the whole game tells the time by it, and only it sets Unity's time
   scale. **The scripted run gives the same lines every time on one build** (five runs, one hash; its last line is
-  the hash). `tools/tour.sh [quick] repeat <n>` says line by line whether runs agreed. Shift F5 runs the whole
+  the hash). `tools/tour.mjs [quick] repeat <n>` says line by line whether runs agreed. Shift F5 runs the whole
   game 2, 4 or 8 times as fast (F5 still hurries only the day and the weather), shared with a second player;
-  `tools/tour.sh quick times <x>` for a scripted run. Faster is the same to a metre of the way made, not to a
+  `tools/tour.mjs quick times <x>` for a scripted run. Faster is the same to a metre of the way made, not to a
   second of the arrival (see the log). `node tools/lint.mjs` fails a new direct read of Unity's time.
 
 - **B43 the world's pace:** four numbers (`Pace`): the day's length (48 minutes), the hour the world begins at
@@ -93,22 +93,22 @@ over pictures; commit and push at each working step; releases only when asked). 
    B11, B09, B10.
 4. The Mac (session SpellValleyMac) has Unity 6000.3.27f1 and Claude Code. On 2026-11-16 it was sent the go-ahead
    to clone this repo and write `docs/studies/5e-effects-engine.md` on the branch `study/5e-effects-engine`
-   (delivery was not confirmed). Merges stay here; it needs `sh tools/lint-install.sh` and the cost hook once.
+   (delivery was not confirmed). Merges stay here; it needs `node tools/lint-install.mjs` and the cost hook once.
 
 ## How to work here
 
 - The Editor open on `unity/`; everything through the `unity` CLI (`unity/CLAUDE.md`). After code changes
-  `sh tools/compile.sh` (it now waits until the Editor answers after a reload).
-- Checks before merging: the tests (`tools/tests.cs` via `unity command eval`, "all passed"), `sh tools/tour.sh`
-  (commit `tools/tour.txt`), `sh tools/build.sh`, `sh tools/net.sh <folder> 30`. More `net.sh` modes: `pull`,
+  `node tools/compile.mjs` (it now waits until the Editor answers after a reload).
+- Checks before merging: the tests (`node tools/tests.mjs`, "all passed"), `node tools/tour.mjs`
+  (commit `tools/tour.txt`), `node tools/build.mjs`, `node tools/net.mjs <folder> 30`. More `net.mjs` modes: `pull`,
   `warp`, `build`, `edge`, `save`, `tie`.
 - One branch a task from `u1-sailing-test`, fast-forward merge, push; the row in `docs/BACKLOG.md` and an entry in
   `docs/backlog/LOG.md`. Commit messages from a file (`git commit -F`) with a blank line before the trailers.
 - Gotchas that cost time: shell heredocs mangle C# and long ones break (write an edit script with the Write tool
   and run it); a stretch of Probe's own must clear the last one (`Probe.Underway`); a test's `TestTake` clears
-  leftover test hands; the Editor and a build share `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat`
+  leftover test hands; the Editor and a build share `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat` (the Mac: `~/Library/Application Support/DefaultCompany/Boat`)
   (`save.json` there is the user's: copy it before a save test and put it back) and the build's settings live in
-  `HKCU\Software\DefaultCompany\Boat` (export before, import after); a Unity build keeps the exe's old date (the
+  `HKCU\Software\DefaultCompany\Boat` (the Mac: the `defaults` domain of the bundle identifier; `tools/lib/machine.mjs` `setAside` and `putBack` do both, and `net.mjs` uses them); a Unity build keeps the exe's old date (the
   tour uses a stamp file); write LF (`File.WriteAllText` with "\n", not `WriteAllLines`).
 
 ## Loose ends

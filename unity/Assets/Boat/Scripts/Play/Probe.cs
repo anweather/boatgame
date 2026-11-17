@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// What a stretch of play was like, in numbers (for tools/tour.sh: the cheap way to see whether the
+// What a stretch of play was like, in numbers (for tools/tour.mjs: the cheap way to see whether the
 // game has got harder to play or worse to look at, without looking at pictures). Between Begin and
 // Report it follows the raft and the view: how far the raft went and how far toward where it was
 // meant to go, how long it sat on the ground, how far it tipped and how high and low the sea carried

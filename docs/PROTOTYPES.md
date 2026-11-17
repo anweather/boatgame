@@ -65,8 +65,8 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
    there on F1. **Next: online** (Netcode, D1), each player sending what
    their hands do.
 5. **The updater** wired up from the start.
-6. **Probes:** `tools/polar.sh` (each boat's polar) is the first. Still to
-   write: two machines put the same boat on the same wave. `polar.sh
+6. **Probes:** `tools/polar.mjs` (each boat's polar) is the first. Still to
+   write: two machines put the same boat on the same wave. `polar.mjs
    --sail 0.5` sails reefed and reports the most water each boat shipped.
 
 **What U1 has to show:** someone who has never sailed gets the canoe across
@@ -75,7 +75,7 @@ and write it up in `playtests/`.
 
 **Where it stands (2026-11-16):** steps 1 to 4 are built and step 6 grew
 (the polar probe, rerun in `playtests/2026-11-16-probe-again.md`; the tour,
-`tools/tour.sh`; two copies on one machine agree, `tools/net.sh`). Online is
+`tools/tour.mjs`; two copies on one machine agree, `tools/net.mjs`). Online is
 done: two players through Relay with voices. Step 5, the updater, is not
 (B26). The game grew out of the test: the scene is still the sailing test's,
 but a played build begins wrecked (D16). Nobody who has never sailed has
@@ -94,12 +94,12 @@ is what you sail.
    craft with a beam; let go of another for a second beam. A mast breaks
    under a full sail across a gale and falls over the side; let go of a spar
    on its step for a new one. The readout shows mast and beam strain.
-   `tools/polar.sh Canoe --pair 2` sails lashed pairs.
+   `tools/polar.mjs Canoe --pair 2` sails lashed pairs.
 2. **Bring them alongside.** Grab another boat's gunwale to pull it in and
    hold it (today the boats have to drift alongside, or two players sail them
    there).
    **The outrigger canoe (built):** a canoe with a float lashed out to port
-   on two booms, in the sailing test. `tools/polar.sh Canoe --outrigger`.
+   on two booms, in the sailing test. `tools/polar.mjs Canoe --outrigger`.
 3. **Parts on the beach.** A hull, spars, a float and a sail lying on the
    sand; carry them (two hands for a heavy one, crew-build's grips), let go
    where they go, launch what you made.

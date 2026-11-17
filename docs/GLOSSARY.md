@@ -232,7 +232,7 @@ new idea.
 
 **Polar**
 : A boat's speed at each angle off the wind (and its heel and leeway):
-  what `tools/polar.sh` measures.
+  what `tools/polar.mjs` measures.
 
 **Pole star**
 : The one star that stands still: over the north, as high as the latitude.
@@ -324,7 +324,7 @@ new idea.
   between.
 
 **Tour**
-: `tools/tour.sh`: the same stretches of play every time, by script, a line of
+: `tools/tour.mjs`: the same stretches of play every time, by script, a line of
   numbers each, to see whether the game has got harder to play or worse,
   without looking at pictures.
 

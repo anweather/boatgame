@@ -29,7 +29,7 @@ answer the question first.
   `node tools/lint.mjs` checks it: a comment already in the code is a
   warning (they are being taken out, task C02), one on a new or changed
   line is an error and fails the task and the commit
-  (`sh tools/lint-install.sh`, once a clone).
+  (`node tools/lint-install.mjs`, once a clone).
 - **The backlog is `docs/backlog/tasks.json`**: every task, its status and
   what it needs. `node tools/backlog.mjs next` says what can be started;
   `set <id> <status>` changes a task and rewrites `docs/BACKLOG.md`, which

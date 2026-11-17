@@ -28,8 +28,8 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
   `docs/backlog/LOG.md`: nothing else can be done.
 - **One agent at a time.** There is one Editor and one build folder.
 - `git status` is clean and you are on `u1-sailing-test`, up to date.
-- Run the baseline once and keep its output: the tests, `tools/tour.sh`,
-  `tools/build.sh`, `tools/net.sh <folder> 30`. If the baseline itself
+- Run the baseline once and keep its output: the tests (`node tools/tests.mjs`), `tools/tour.mjs`,
+  `tools/build.mjs`, `tools/net.mjs <folder> 30`. If the baseline itself
   fails, fix that first or stop: do not build on a broken base.
 
 ## The order
@@ -48,9 +48,9 @@ the user has said yes.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.
 5. Always, as well: `node tools/lint.mjs` ends with "no errors" (CLAUDE.md: no comments in code but one at
-   the top of a file); the tests pass; `tools/tour.sh` shows no number worse
+   the top of a file); the tests pass; `tools/tour.mjs` shows no number worse
    that the task did not mean to change (commit the new `tools/tour.txt`);
-   `tools/build.sh` succeeds and the build starts (`tools/net.sh <folder> 30`
+   `tools/build.mjs` succeeds and the build starts (`tools/net.mjs <folder> 30`
    prints two players and a rudder at 35 degrees).
 6. Update the docs the change touches: `unity/CLAUDE.md` (where things are,
    how to check them), `docs/GLOSSARY.md` for a new word, the ADR's "As
@@ -104,7 +104,7 @@ jpgs or one contact sheet from `tools/sheet.py`; not more than 2 MB a task).
   Editor and is lost from a build, and then the build's scene will not load
   ("level0 is corrupted").
 - **A serialized field's new default** does nothing until the scene is
-  rebuilt (`Boat > Build Sailing Test`; `compile.sh build` in the handoff).
+  rebuilt (`Boat > Build Sailing Test`; `compile.mjs build` in the handoff).
 - **`unity command eval`**: decimals need an `f` (`1.5f`); read answers with
   `--result-only`; a failed eval prints `}`. Check it before trusting a
   silent `>/dev/null`.
@@ -117,6 +117,6 @@ jpgs or one contact sheet from `tools/sheet.py`; not more than 2 MB a task).
   measured from a boat's body at startup must allow for it (`Boat.SetUpBody`).
 - **A gamepad left plugged in drifts** and moves the player in the Editor.
   Tests that need stillness use `Sailor.TestLook` (it zeroes other input).
-- **Stills can't show a flicker or a hitch**: `tools/film.sh`.
+- **Stills can't show a flicker or a hitch**: `tools/film.mjs`.
 - **The tour is the cheap check.** About three minutes (`quick`: under two), numbers only, run by a build. Run it before
   looking at any picture.

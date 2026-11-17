@@ -3,7 +3,7 @@ using System.Text;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of two players building the raft together (B02; tools/net.sh <folder> 90 local build), on
+// A test of two players building the raft together (B02; tools/net.mjs <folder> 90 local build), on
 // both copies (-net-test-build; NetSession adds it). Both begin wrecked. Once the joiner is in, the
 // joiner walks to part 0, takes it, is stood at the frame and lets go (laid); the host meanwhile takes
 // part 1, drops it at the camp, takes it again and lays it. Then both take part 2 at the same moment of

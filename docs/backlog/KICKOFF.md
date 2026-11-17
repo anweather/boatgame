@@ -18,8 +18,8 @@ Read, in this order, before touching anything:
 4. docs/ROADMAP.md and docs/BACKLOG.md
 
 Then:
-- Check the baseline as docs/backlog/README.md says (tests, tools/tour.sh,
-  tools/build.sh, tools/net.sh). If `unity status` does not answer, or the
+- Check the baseline as docs/backlog/README.md says (tests, tools/tour.mjs,
+  tools/build.mjs, tools/net.mjs). If `unity status` does not answer, or the
   baseline fails and you cannot put it right, write why in
   docs/backlog/LOG.md, commit, push, and stop.
 - Work the tasks marked Ready in docs/BACKLOG.md, one at a time, in this
@@ -46,7 +46,7 @@ works that you did not check. Pictures and sound are for the user to judge:
 build them, measure what can be measured, put the pictures where the spec
 says, and say plainly that they wait on the user.
 
-Prefer numbers to pictures: tools/tour.sh is the cheap check. Keep going
+Prefer numbers to pictures: tools/tour.mjs is the cheap check. Keep going
 until the list is done or nothing more can be done; then finish with a
 summary at the end of docs/backlog/LOG.md of what is Done, what is Blocked
 and why, and what the user should look at first.

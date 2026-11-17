@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.sh)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
 # The weather systems (D11) carry the weather toward 293 degrees (WNW), so it comes from the ESE.
 # The start's tower (ahead of the warm front, NNW of the start, moving with the low): building at
 # clock 300 (-11, 19 km) from 13 km and from the start; a storm at clock 660 (-18, 22 km) from 14 km
