@@ -40,6 +40,13 @@ export async function evaluate(code, { timeoutSeconds = 60 } = {}) {
   return p.value;
 }
 
+export async function script(code, { timeoutSeconds = 60 } = {}) {
+  const r = await command('script eval', ['--', '--code', code], { timeoutSeconds });
+  const p = parseResult(r.out);
+  if (r.code !== 0 || !p.ok) throw new EditorError(`the Editor did not run the script: ${p.error ?? (r.out.trim() || r.err.trim() || `exit ${r.code}`)}`);
+  return p.value;
+}
+
 export async function tryEvaluate(code, options) {
   try { return await evaluate(code, options); } catch { return undefined; }
 }
@@ -95,9 +102,19 @@ export const stopPlay = () => command('editor.playmode stop');
 export const menu = (path, timeoutSeconds = 900) => command('editor invoke_menu', ['--path', path], { timeoutSeconds });
 export const playing = async () => yes(await tryEvaluate('return UnityEngine.Application.isPlaying;'));
 
+export const scene = 'Assets/Boat/Scenes/SailingTest.unity';
+
+export async function openScene() {
+  const open = await evaluate('return UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;');
+  if (open === '') await evaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${scene}"); return 1;`);
+}
+
 export async function play({ when = 'UnityEngine.Application.isPlaying && UnityEngine.Time.time > 2f', seconds = 240 } = {}) {
   await autoTick(true);
-  if (!(await playing())) await command('editor.playmode start', ['--run-in-background', 'true']);
+  if (!(await playing())) {
+    await openScene();
+    await command('editor.playmode start', ['--run-in-background', 'true']);
+  }
   await until(when, { seconds, what: 'Play mode begun' });
 }
 
