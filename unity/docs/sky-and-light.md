@@ -28,6 +28,29 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     keeps a picture from above of how much sun gets through, traced by
     `CloudPass.shader`'s third pass, and dims the scene's sun by the cloud
     over the view.
+  - Rays at sunrise and sunset (B62, `SkyCommon.hlsl`, `RaysShade`): the
+    clouds' shadows in the air and on the cirrus, from the sun 6 degrees
+    below the horizon to 15 up (gone by 20; none by moonlight). The cloud
+    pass (and the skybox's own march) marches the view ray through the
+    sunlit air below 12 km (16 steps, jittered like the clouds, over the
+    stretch beyond the earth's shadow) and asks at each step how much sun
+    gets past the clouds toward it (`SunPastClouds`: where the sun's ray,
+    on the curved earth, crosses four heights: the cumulus at 300 and 1000
+    m above the cloud base, the altocumulus at 5175 m and the towers' middle
+    at 3000 m above the base; each crossing one density read times the
+    path through that layer, so a far cloud casts as sharp a shadow as a
+    near one). The share of the air's sunlit scattering that is shadowed
+    darkens the sky behind the clouds (the cloud pass's alpha is multiplied
+    by it); the shadowed air's own faint light and the multiple scattering
+    are counted at `UnshadedScattering` (0.01) of the tables' value, so the
+    rays fade out smoothly where the earth's shadow takes the air. The
+    cirrus's own sunlight goes where its point is in a cloud's shadow.
+    The geometry is real: the rays meet at the sun below the horizon and
+    again at the point opposite (anticrepuscular rays). With the clouds at
+    5 km, they show from about 2 to 4 degrees below the horizon (the
+    altocumulus is in the earth's shadow itself by then); at 2 degrees
+    below they are faint, and with the sun up they lie close under the
+    clouds. Nothing above 20 degrees: noon draws as before.
   - `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by
     the sky as it is).
 - The storm's sky and lightning: `weather-and-storms.md`.
@@ -78,6 +101,11 @@ recompile (blocky clouds, the sea without its sky): run it again.
   mode, fixes `GameClock.Source` and `Sky.hour` for each view of
   `tools/sky-views.txt`, waits 90 frames for the kept clouds to settle and
   captures the Game view. Compare its sheet before and after a change.
+  `tools/sky-dawn-views.txt` holds the rays' views (B62): three mornings at
+  sunrise and sunset with an altocumulus field, one looking away from the
+  sun, the start's cirrus at sunset, and three at noon. sky.mjs leaves Play
+  mode running unless given `--stop`: stop it before a bench, or the bench
+  is slowed.
 - `node tools/editview.mjs <folder> [--clock 600]`: opens the scene afresh
   with the clock held, takes the Game view from the scene's camera
   (`edit.png`), then the same camera, clock and hour in Play mode twice, 30

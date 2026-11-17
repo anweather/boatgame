@@ -522,17 +522,147 @@ float4 Rain(float3 d, float jitter)
 }
 
 // Cirrus: a thin sheet high up, streaked along the wind.
-float3 Cirrus(float3 d, float3 sun, float3 sky)
+static const float CirrusHeight = 11500.0;
+
+float CirrusCover(float3 d)
 {
-    if (d.y < 0.01 || _CirrusCover <= 0.0) return sky;
-    float t = (11500.0 - _WorldSpaceCameraPos.y) / d.y;
+    if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
+    float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0;
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, 0).r * 0.7
             + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q * float3(5, 1, 3), 0).r * 0.3;
-    float c = saturate((n - (1.0 - _CirrusCover * 0.6)) * 3.0) * smoothstep(0.02, 0.2, d.y);
-    float3 col = SunAt(11500.0, sun) * 0.75 * (0.6 + 0.4 * Phase(dot(d, sun), 0.5)) + _AmbientTop * 0.5;
-    return lerp(sky, col, c * 0.55);
+    return saturate((n - (1.0 - _CirrusCover * 0.6)) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
+}
+
+float3 CirrusSunlight(float3 d, float3 sun)
+{
+    return SunAt(CirrusHeight, sun) * 0.75 * (0.6 + 0.4 * Phase(dot(d, sun), 0.5));
+}
+
+float3 Cirrus(float3 d, float3 sun, float3 sky)
+{
+    float cover = CirrusCover(d);
+    if (cover <= 0.0) return sky;
+    return lerp(sky, CirrusSunlight(d, sun) + _AmbientTop * 0.5, cover);
+}
+
+float RaysShown(float3 sun)
+{
+    if (_SunDisc < 0.5) return 0.0;
+    return smoothstep(-0.1, -0.04, sun.y) * (1.0 - smoothstep(0.26, 0.34, sun.y));
+}
+
+float CloudCrossedTowardSun(float3 from, float3 sun, float height, float thick)
+{
+    float r = length(from);
+    float above = r - (Earth + height);
+    float b = dot(from, sun);
+    float c = above * (r + Earth + height);
+    float disc = b * b - c;
+    if (disc < 0.0) return 0.0;
+    float s = above > 0.0 ? -b - sqrt(disc) : -b + sqrt(disc);
+    if (s <= 0.0 || s > 400000.0) return 0.0;
+    float3 at = from + sun * s;
+    float slope = abs(dot(normalize(at), sun));
+    float l, storm;
+    float dens = Density(float3(_WorldSpaceCameraPos.x + at.x, height, _WorldSpaceCameraPos.z + at.z), -1.0, l, storm);
+    return dens * min(thick / max(slope, 0.01), 20000.0);
+}
+
+float SunPastClouds(float3 from, float3 sun)
+{
+    float depth = CloudCrossedTowardSun(from, sun, _CloudBase + 300.0, 600.0)
+                + CloudCrossedTowardSun(from, sun, _CloudBase + 1000.0, 800.0)
+                + CloudCrossedTowardSun(from, sun, 5175.0, 350.0)
+                + CloudCrossedTowardSun(from, sun, _CloudBase + 3000.0, 2000.0);
+    return exp(-depth * _CloudDensity);
+}
+
+static const float UnshadedScattering = 0.01;
+
+bool InSunlight(float3 at, float3 sun)
+{
+    float b = dot(at, sun);
+    return b >= 0.0 || dot(at, at) - b * b >= Earth * Earth;
+}
+
+float AirSunlitShare(float3 d, float3 sun, float jitter)
+{
+    float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
+    float reach = min(Exit(o, d, Earth + 12000.0), 80000.0);
+    float nu = dot(d, sun);
+    float phaseR = 3.0 / (16.0 * PI) * (1.0 + nu * nu);
+    const float g = 0.8;
+    float phaseM = 3.0 / (8.0 * PI) * (1.0 - g * g) * (1.0 + nu * nu) / ((2.0 + g * g) * pow(max(1.0 + g * g - 2.0 * g * nu, 1e-4), 1.5));
+    float from = 0.0;
+    if (!InSunlight(o + d * reach, sun)) from = reach;
+    else if (!InSunlight(o, sun))
+    {
+        float to = reach;
+        for (int k = 0; k < 8; k++)
+        {
+            float mid = 0.5 * (from + to);
+            if (InSunlight(o + d * mid, sun)) to = mid;
+            else from = mid;
+        }
+        from = to;
+    }
+    float lit = 0.0, all = 0.0, scattered = 0.0;
+    const int shadowed = 4;
+    for (int j = 0; j < shadowed; j++)
+    {
+        float t = from * (j + jitter) / shadowed;
+        float3 at = o + d * t;
+        float r = length(at);
+        float km = (r - Earth) * 0.001;
+        float3 ray, ext;
+        float mie;
+        Air(km, ray, mie, ext);
+        scattered += (ray.g + 0.004 * exp(-km / 3.0)) * AirMulti(AtmoGround + km, dot(at / r, sun)).g * exp(-ext.g * t * 0.001) * from / shadowed;
+    }
+    const int steps = 16;
+    float dt = (reach - from) / steps;
+    for (int i = 0; i < steps; i++)
+    {
+        float t = lerp(from, reach, (i + jitter) / steps);
+        float3 at = o + d * t;
+        float r = length(at);
+        float km = (r - Earth) * 0.001;
+        float3 ray, ext;
+        float mie;
+        Air(km, ray, mie, ext);
+        float haze = 0.004 * exp(-km / 3.0), muS = dot(at / r, sun), through = exp(-ext.g * t * 0.001) * dt;
+        scattered += (ray.g + haze) * AirMulti(AtmoGround + km, muS).g * through;
+        float w = (ray.g * phaseR + haze * phaseM) * AirTransmittance(AtmoGround + km, muS).g * through;
+        if (w <= 0.0) continue;
+        all += w;
+        lit += w * SunPastClouds(at, sun);
+    }
+    scattered *= UnshadedScattering;
+    return (lit + scattered) / max(all + scattered, 1e-9);
+}
+
+float3 CirrusPlace(float3 d)
+{
+    float2 xz = d.xz * ((CirrusHeight - _WorldSpaceCameraPos.y) / max(d.y, 0.01));
+    return float3(xz.x, sqrt(max((Earth + CirrusHeight) * (Earth + CirrusHeight) - dot(xz, xz), 0.0)), xz.y);
+}
+
+float Brightness(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
+
+float RaysShade(float3 d, float3 sun, float jitter, float3 air)
+{
+    float shown = RaysShown(sun);
+    if (shown <= 0.0 || d.y <= 0.0) return 1.0;
+    float airShade = 1.0 - shown * (1.0 - AirSunlitShare(d, sun, jitter));
+    float cover = CirrusCover(d);
+    if (cover <= 0.0) return airShade;
+    float3 sunlight = CirrusSunlight(d, sun);
+    float sky = Brightness(air);
+    float before = sky * (1.0 - cover) + cover * Brightness(sunlight + _AmbientTop * 0.5);
+    float lost = sky * (1.0 - airShade) + cover * shown * Brightness(sunlight) * (1.0 - SunPastClouds(CirrusPlace(d), sun));
+    return saturate(1.0 - lost / max(before, 1e-6));
 }
 
 // The veils a warm front sends ahead of it (D11), flat sheets behind the clouds:
@@ -587,7 +717,7 @@ float4 CloudsAndRain(float3 d, float3 sun, float2 pixel, float jitter, float3 ai
 {
     float4 c = Clouds(d, sun, pixel, jitter, air);
     float4 rain = Rain(d, jitter);
-    return float4(rain.rgb + rain.a * c.rgb, rain.a * c.a);
+    return float4(rain.rgb + rain.a * c.rgb, rain.a * c.a * RaysShade(d, sun, jitter, air));
 }
 
 // The cloud pass's view: the camera's axes and the tangents of half its field of view (x, y). A

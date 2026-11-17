@@ -66,6 +66,8 @@ and the sailing word follows once in brackets.
   one that rains. High up: **altocumulus** (small puffs), a **veil** that
   dims the sun (grey **altostratus**, or milky **cirrostratus** with a halo),
   **cirrus** (thin streaks) and **cirrocumulus** (fine ripples).
+  At a low sun the clouds' shadows in the air show as **rays** (crepuscular
+  rays), fanning from the sun and meeting again at the point opposite it.
 
 **Colony**
 : The birds of one kind that spend the night on one island. They leave after

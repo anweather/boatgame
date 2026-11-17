@@ -1803,3 +1803,46 @@ entry is in `docs/backlog/README.md`.
   - The quick run's first crossing turned on the reef top before this change (B54's spin) and does not now.
 - For the user: is a fifth of the open sea's height inside the reef calm enough (a raft at the dock in a 3 m sea
   outside now tips up to 16 degrees)?
+
+## B62 Rays at sunrise and sunset (2026-11-17, Done)
+- Did: the sky now draws the clouds' shadows in the air at a low sun (from 6 degrees below the horizon to 15 up,
+  gone by 20): the cloud pass marches the sunlit air along each view (16 steps beyond the earth's shadow) and asks
+  how much sun gets past the clouds toward each point, where the sun's ray on the curved earth crosses the cumulus,
+  the towers and the altocumulus; the shadowed share darkens the sky behind the clouds. The cirrus loses its own
+  sunlight where a cloud's shadow falls on it. All in `SkyCommon.hlsl` (`RaysShade`); views in
+  `tools/sky-dawn-views.txt`.
+- Proved:
+  - Pictures before and after, beside the photograph: `docs/backlog/pictures/B62/dawn-before-after.jpg` (three
+    mornings at sunrise, 2.8 degrees below, an altocumulus field east, low cloud held few; the same looking away;
+    2 degrees below) and `dusk-before-after.jpg` (the three at sunset, the start's cirrus at sunset, noon).
+  - The rays in the air, after/before along a line across the sky: dips of 7 to 8.5% in the bands at sunrise and
+    sunset (rise-1 7.7%, rise-2 6.8%, rise-3 8.4%, looking away 8.5%, set-1 7.6%, set-2 8.4%, set-3 8.3%), 2.4% at
+    2 degrees below; before, the same lines have no bands (after/before 1.000 off them).
+  - The cirrus: along a cirrus streak crossing a cloud's shadow (set-front, x 1095,100 to 1170,30, the mean of two
+    runs each): before 112 to 101 to 109, smooth, its lowest 0.908 of the line's ends; after it falls to 78 in the
+    shadow between 89 and 90 either side, 0.809 of the ends: 19% below the line's ends, 13% below the streak just
+    beside the shadow. Against the 15%: met by the dip against the ends, not by the dip against the streak beside
+    it (the streaks at dusk are scarcely brighter than the sky behind them, so their own sunlight is little of a
+    pixel). The curator's call.
+  - Noon unchanged: mean difference per pixel, before against after 0.30 to 2.24 (noon-fair 0.69 to 2.24, noon-up
+    0.54 to 0.83, noon-west 0.64 to 0.66), the tool run twice 0.41 to 2.03 (noon-fair 0.85 and 2.03, noon-up 0.70
+    and 0.78, noon-west 0.41 and 0.52). The code returns before any work above 20 degrees.
+  - Frame rate, once each, after against the tip (both with the Editor idle): aboard-fair 368.4 / 372.7, fair-sea
+    297.1 / 300.4, island 267.6 / 271.1 (all within 1.5%); the dawn view (`sunset`, 1.5 degrees below) 240.9 /
+    294.7 fps, 4.15 / 3.39 ms a frame: the rays cost 0.75 ms there (18%).
+- Layers: lint; compile and the EditMode tests (all passed); the full scripted run as the baseline (af073713368c,
+  as kept but the slowest frames); frame rate as above. Not the quick run: a shader alone, nothing in play reads
+  it. Not the core tests (no C# changed) nor the two players (B64's merge on this machine ran it).
+- Not proved: how it looks against the photograph (the pictures); flicker (`film.mjs` not run: two runs of a
+  dawn view differ by 0.2 to 1.0 a pixel after, 0.04 to 0.24 before, and a faint hatched grain shows in the
+  rays at full size: the jitter of the march not fully averaged).
+- Found on the way:
+  - The photograph's look and ours do not meet at one sun height: with the altocumulus at 5 km the rays show
+    from 2 to 4 degrees below the horizon, but by then the altocumulus is in the earth's shadow itself and grey
+    (the photograph's are bright-rimmed); at 2 degrees below they are lit pink and the rays faint. Nothing changed
+    for "dawn's clouds" (Build 3).
+  - The game's cirrus is sparse: under any held weather (`Sky.force`) its cover is 0.45 and it hardly shows;
+    only the seed's weather near a front draws streaks.
+  - `tools/sky.mjs` leaves Play mode running unless given `--stop`; a bench run beside it is slowed by a third
+    (this task's first bench was, and was run again).
+- For the user: should the rays be stronger (now a 7 to 9% darkening in the bands; the photograph's are deeper)?

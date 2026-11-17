@@ -1,0 +1,23 @@
+# Rays at sunrise and sunset (B62): node tools/sky.mjs <folder> tools/sky-dawn-views.txt
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# Three mornings (the clouds as they stand at three moments) with a field of altocumulus to the east and
+# the low clouds held few (humidity 0.15; a held weather draws cirrus at 0.45). At 5.80 the sun is 2.8
+# degrees below the horizon: the rays fan up from under it.
+rise-1     6000  5.80      0 4 0   90 30 80 humidity=0.15
+rise-2     6600  5.80      0 4 0   90 30 80 humidity=0.15
+rise-3     3000  5.80      0 4 0   90 30 80 humidity=0.15
+# The same morning looking away from the sun: the rays meet again at the point opposite it.
+rise-1-away 6000 5.80      0 4 0  270 30 80 humidity=0.15
+# The sun 2 degrees below: the altocumulus still lit, the rays faint.
+rise-1-lit 6000  5.86      0 4 0   90 30 80 humidity=0.15
+# Sunset on the same three, 2.8 degrees below, looking west.
+set-1      6000 18.20      0 4 0  270 30 80 humidity=0.15
+set-2      6600 18.20      0 4 0  270 30 80 humidity=0.15
+set-3      3000 18.20      0 4 0  270 30 80 humidity=0.15
+# The seed's own weather at the start (clock 0: cirrus thickening ahead of the warm front), at sunset:
+# the cirrus streaks crossed by the low clouds' shadow bands.
+set-front     0 18.22      0 4 0  270 35 80
+# Noon and afternoon: nothing changes.
+noon-fair  2400 15.5       0 4 0  150 18
+noon-up    6000 12         0 4 0   90 40 80
+noon-west  3600 15.5       0 4 0  270 25 80

@@ -70,6 +70,9 @@ Since the last handoff:
 - **The lagoon is calm** (B53): behind a reef the open sea's waves are a fifth as high as outside, the breaking
   waves on the lagoon's beaches too; through the gap they come in more and fade within some tens of metres. A
   raft tied at the dock in a 3 m sea outside tips 16 degrees at most, not 40 (`tools/lagoon.mjs`).
+- **Rays at sunrise and sunset** (B62): with the sun a little below the horizon the clouds' shadows fan across
+  the sky from under it, and meet again opposite it; the cirrus goes dark where a cloud's shadow falls on it.
+  Nothing changes above 20 degrees (`tools/sky.mjs <folder> tools/sky-dawn-views.txt`).
 - **The storm looks more like a storm** (B07, first pass): lightning about every 7 s at a storm's height that lights
   the whole cloud deck, bolts striking the sea, some within a kilometre; under the forced storm (F8) dark towers
   over a lower deck with lighter rents and the rain heaviest under them; spray torn off the crests and rain driven
