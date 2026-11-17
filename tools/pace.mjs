@@ -117,11 +117,13 @@ return (ok ? "1" : "0") + " " + w.ToString("0.000", inv) + " " + Pace.Settings.w
     console.log(`at ${f(w0)} s of the world's clock, over (${set[3]}, ${set[4]}): the weather's start ${set[2]} s, the weather at ${pace} times; the whole game ${times} times as fast`);
     const rows = await sample(`${raft} var sky = Sky.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture;
 var p = raft.transform.position;
-return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.Here.storm.ToString("0.0000", inv), sea.weather.windStrength.ToString("0.0000", inv), sea.Waves.SignificantHeight.ToString("0.000", inv), ((new UnityEngine.Vector2(p.x, p.z) - ${lane}).magnitude).ToString("0", inv));`, w0 + 1000);
+return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.Here.storm.ToString("0.0000", inv), sea.weather.windStrength.ToString("0.0000", inv), sea.Waves.SignificantHeight.ToString("0.000", inv), ((new UnityEngine.Vector2(p.x, p.z) - (${lane})).magnitude).ToString("0", inv));`, w0 + 1000);
     const onset = crossed(rows, 1, 0.5, true);
-    console.log(`the storm overhead passes 0.5 at ${onset.length ? f(onset[0]) : 'never'} s, ${onset.length ? f(onset[0] - w0) : '-'} s after it was asked for (600 wanted); the raft drifted ${rows.at(-1)[4]} m`);
+    console.log(`the storm overhead passes 0.5 at ${onset.length ? f(onset[0]) : 'never'} s, ${onset.length ? f(onset[0] - w0) : '-'} s after it was asked for (600 wanted)`);
     if (!onset.length) return;
     const at = (t) => rows.reduce((b, r) => (Math.abs(r[0] - t) < Math.abs(b[0] - t) ? r : b));
+    const away = rows.find((r) => r[4] > 1000);
+    console.log(`the raft ${at(onset[0])[4]} m from where it was put at the onset; ${away ? `thrown more than 1 km off at ${f(away[0] - onset[0])} s after the onset, ${rows.at(-1)[4]} m by the end` : `at most ${Math.max(...rows.map((r) => r[4]))} m from it throughout`}`);
     console.log('  from the onset   storm  wind level  waves (m)');
     for (let d = -300; d <= 390; d += 30) { const r = at(onset[0] + d); console.log(`  ${String(d).padStart(5)} s        ${f(r[1], 2)}     ${f(r[2], 2)}      ${f(r[3], 2)}`); }
     const span = rows.filter((r) => r[0] >= onset[0] - 300);

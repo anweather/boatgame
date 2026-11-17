@@ -63,6 +63,17 @@ Parent: D3 (the sea runs on a shared clock).
   on whole steps of game time (`GameClock.Next`, `Reached`). Per-frame
   springs keep a 0.05 s step at any multiplier (`StepAtMost`), so above 4
   times they fall behind game time rather than blow up.
+- **As built (B43, the world's pace):** the day and the weather read the clock through four numbers
+  (`Pace`, GLOSSARY: pace): the day's length, the hour the world begins at, the weather's pace and the
+  weather's start. The day's hour is the world's clock over the day's length plus the start hour; the
+  weather's time is the world's clock times the pace plus the start. With the defaults (48 minutes, 10 h,
+  1, 0) both are the same numbers as before to the last bit, so the scripted run gives the same hash. The
+  settings are a small JSON file beside the save (`pace.json`), not a ScriptableObject: a played build can
+  be tried at another pace without the Editor or a rebuild, and the file is read at the start (never in a
+  scripted run, so a file left there cannot change a proof). **The sea's memory of the wind stays on the
+  game clock:** the sea asks the weather about the world's clock up to 520 s back and the sky turns each
+  moment into the weather's time, so at twice the pace the fronts come twice as often but each band of
+  waves takes as many game seconds to build and to die as before.
 - **Reopen if:** a played game needs real time for its behaviour (a clock
   on the wall of the world that follows the player's own day), or physics
   has to run at a different step from the frame in a scripted run.

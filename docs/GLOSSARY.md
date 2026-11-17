@@ -207,6 +207,16 @@ new idea.
   beams (**booms**). Pressed under it holds the canoe up, lifted its weight
   holds it down: the canoe can't roll over (D9).
 
+**Pace** (the world's)
+: Four numbers that set how fast the world goes (B43, `Pace`): how long a day
+  is (48 minutes unless set), the hour the world begins at, the **weather's
+  pace** (how fast the weather runs against the game clock: at 2 every front
+  and storm comes twice as soon and passes twice as fast) and the **weather's
+  start** (how far into the seed's weather the world begins). The **weather's
+  time** is the world's clock times the weather's pace plus the weather's start.
+  The waves keep the game clock's time: they build no faster at a quicker pace.
+  The host's is everyone's; a save keeps it; `pace.json` beside the save sets it.
+
 **Painter**
 : A boat's mooring line, coiled at the bow: carried to a bollard and let go
   looking at it, the boat is made fast there; taken up again, it is cast off (B03).
@@ -342,6 +352,13 @@ new idea.
 **Weather cell**
 : A patch of weather tens of kilometres across that drifts with the wind,
   builds into towers, then becomes a **storm** or dissipates (D10).
+
+**Weather ahead**
+: What the weather will do at a place from now on, at the world's pace, worked
+  out as the sky works it out (B43, `WeatherAhead`, `tools/weather.mjs`): when
+  the wind passes each wind level, when a storm arrives and leaves, when the sun
+  sets and rises. Nothing is rolled (D2): the same seed and pace give the same
+  weather ahead on every machine.
 
 **Wreck island**
 : The low cay every game begins on, 650 m up the wind from the village's dock:

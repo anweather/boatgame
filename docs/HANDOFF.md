@@ -24,7 +24,7 @@ and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
   raft with a 12 m2 sail that can only run within some 20 degrees of downwind).
 - B02 two build the raft together; B19 one's own body never in the view; B27 crew weighed where they stand and
   stepping aside on deck; B04 a raft with nobody aboard spills its wind, so a swimmer gets back aboard; B16 saves
-  you can trust (version 3, a backup, saved on quitting, anchor, crew's places, the tie); B14 settings; B15 the
+  you can trust (version 3, 4 from B43 with the pace, a backup, saved on quitting, anchor, crew's places, the tie); B14 settings; B15 the
   menu by pad; B08 a mark inside the ring for each kind of handle; B17 frame rate, sixteen views, 251 to 485 fps
   at 2560x1440; B20 housekeeping (polar probe rerun: `docs/playtests/2026-11-16-probe-again.md`); B03 tying up
   at the dock (painter, posts, the dock solid below its boards).
@@ -46,6 +46,14 @@ and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
   game 2, 4 or 8 times as fast (F5 still hurries only the day and the weather), shared with a second player;
   `tools/tour.sh quick times <x>` for a scripted run. Faster is the same to a metre of the way made, not to a
   second of the arrival (see the log). `node tools/lint.mjs` fails a new direct read of Unity's time.
+
+- **B43 the world's pace:** four numbers (`Pace`): the day's length (48 minutes), the hour the world begins at
+  (10), the weather's pace (1) and the weather's start (0 s into the seed's weather). Set in `pace.json` beside
+  the save, on the command line (`-day-minutes`, `-start-hour`, `-weather-pace`, `-weather-start`, `-storm-in`),
+  or by the host on the debug panel (F2) in play; the host's is everyone's and a save keeps it. The waves keep the
+  game clock's time at any weather pace. `node tools/weather.mjs` asks the weather ahead at a place;
+  `node tools/pace.mjs day|storm|save|net` checks it in play. Storms keep to lanes across the steering way: none
+  ever reaches the home waters for seed 1, so "a storm in 10 minutes" works only where storms pass (`lane`).
 
 Not done: B06 (surf as real waves), B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B36.
 
