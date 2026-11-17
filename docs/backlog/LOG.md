@@ -1156,3 +1156,28 @@ entry is in `docs/backlog/README.md`.
   the mast stronger (24 m2 breaks today's mast in strength 3), or count 14% as enough?
 - The user's answer (2026-11-17): +14% before the wind is enough; done. The flax will also build bigger boats
   one day, and the numbers are tuned then.
+
+## T05 Every test file runs (2026-11-17, Done)
+- Did: `tools/tests.cs` no longer names the test classes by hand: it finds every class with a `[Test]` method in
+  the Editor's assembly (`Assembly-CSharp-Editor`, which is `Editor/Tests/`) by reflection, runs them in name
+  order, and ends with a count a class and the number of classes before "all passed". `Assert.Pass` now counts as
+  a pass (it was counted a failure). The storm tests (B50) ran for the first time: one failed, its bound wrong.
+- Proved:
+  - `node tools/tests.mjs`: 15 classes, 93 run, all passed (`/Users/anweather/boatgame-logs/T05/tests-after.txt`).
+    Birds 9, fish 4, flax 6, islands 5, loom 8, marks 2, pace 6, parts 7, save 4, sea and hull 15, settings 3,
+    storms 9, voice 1, washing up 7, weather 7. Before: 14 classes, 84 run (`tests-before.txt`), the storms' 9
+    never run.
+  - A throwaway class (`ThrowawayTests`, one plain test with `Assert.Pass`, one with `[Values(1, 2)]`) put in
+    `Editor/Tests/` ran without touching `tests.cs`: 16 classes, its 3 passed (`tests-throwaway.txt`); removed,
+    not committed.
+  - `node --test "tools/**/*.test.mjs"` 35 pass; lint no errors.
+  - The scripted run (quick) from the tip at the start: d47f34f0d0b5, the Mac's kept number; no game code changed,
+    so no run after.
+- Not proved: nothing needs eyes.
+- Found on the way:
+  - `StormTests.TheDialScalesEveryStorm` failed when first run: it held every storm under 0.65 times the dial, but a
+    great storm is 0.8 to 1 times it, so at the dial 0.5 a great one is 0.4 to 0.5 (0.476 at `Places[3]`). That is
+    what B50's spec asks ("0.5 makes the great ones middling") and its log says ("the dial at 0.5: no great
+    storm"): the test was wrong, not the game. Fixed in the test (a small fix, as this spec allows): every storm at
+    most the dial times one, and none great at the dial 0.5. The game code is unchanged.
+- For the user: none.

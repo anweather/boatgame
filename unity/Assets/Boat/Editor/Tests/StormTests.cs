@@ -94,7 +94,8 @@ public class StormTests
             pace.stormDial = dial;
             foreach (var st in WeatherAhead.Storms(Seed, Places[3], 0.0, 40 * pace.StormSeconds, pace))
             {
-                Assert.LessOrEqual(st.size, 0.65f * dial + 1e-4f, $"a storm of size {st.size} at the dial {dial}");
+                Assert.LessOrEqual(st.size, dial + 1e-4f, $"a storm of size {st.size} at the dial {dial}");
+                Assert.AreNotEqual("great", Storms.Kind(st.size), $"a great storm, size {st.size}, at the dial {dial}");
                 if (dial == 0f) Assert.AreEqual(0f, Storms.Flash(st.size, 1f, 1f), "no lightning at the dial 0");
             }
         }

@@ -1,8 +1,22 @@
-// Runs the EditMode tests through `unity command script eval` (the Pipeline test runner stalls here).
+// Runs the EditMode tests through `unity command script eval` (the Pipeline test runner stalls here): every class with a [Test] method in the Editor's own assembly (Assets/Boat/Editor/Tests), found by reflection, a line a test, then a count a class.
 var r = new System.Text.StringBuilder();
+var counts = new System.Text.StringBuilder();
 int fails = 0;
-foreach (var type in new[] { typeof(SeaAndHullTests), typeof(PartsTests), typeof(WeatherTests), typeof(IslandTests), typeof(BirdTests), typeof(FishTests), typeof(VoiceTests), typeof(SaveTests), typeof(SettingsTests), typeof(MarksTests), typeof(PaceTests), typeof(WashUpTests), typeof(FlaxTests), typeof(LoomTests) })
+System.Reflection.Assembly editorAssembly = null;
+foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies())
+    if (a.GetName().Name == "Assembly-CSharp-Editor") editorAssembly = a;
+if (editorAssembly == null) return "FAIL no Assembly-CSharp-Editor loaded\n1 failed";
+var types = new System.Collections.Generic.List<System.Type>();
+foreach (var t in editorAssembly.GetTypes())
 {
+    if (!t.IsClass || t.IsAbstract || t.IsGenericTypeDefinition) continue;
+    foreach (var m in t.GetMethods())
+        if (m.GetCustomAttributes(typeof(NUnit.Framework.TestAttribute), false).Length > 0) { types.Add(t); break; }
+}
+types.Sort((x, y) => string.CompareOrdinal(x.FullName, y.FullName));
+foreach (var type in types)
+{
+    int ran = 0, failed = 0;
     var fixture = System.Activator.CreateInstance(type);
     foreach (var m in type.GetMethods())
     {
@@ -18,11 +32,16 @@ foreach (var type in new[] { typeof(SeaAndHullTests), typeof(PartsTests), typeof
         }
         foreach (var args in cases)
         {
+            ran++;
             string name = m.Name + (args.Length > 0 ? "(" + args[0] + ")" : "");
             try { m.Invoke(fixture, args); r.Append("pass " + name + "\n"); }
-            catch (System.Reflection.TargetInvocationException e) { fails++; r.Append("FAIL " + name + ": " + e.InnerException.Message.Trim() + "\n"); }
+            catch (System.Reflection.TargetInvocationException e) when (e.InnerException is NUnit.Framework.SuccessException) { r.Append("pass " + name + "\n"); }
+            catch (System.Reflection.TargetInvocationException e) { fails++; failed++; r.Append("FAIL " + type.Name + "." + name + ": " + e.InnerException.Message.Trim() + "\n"); }
         }
     }
+    counts.Append("class " + type.Name + ": " + ran + " run" + (failed > 0 ? ", " + failed + " failed" : "") + "\n");
 }
+r.Append(counts);
+r.Append(types.Count + " classes\n");
 r.Append(fails == 0 ? "all passed" : fails + " failed");
 return r.ToString();

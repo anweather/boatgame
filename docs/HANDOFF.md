@@ -71,6 +71,8 @@ Since the last handoff:
   in twelve hours of the day (a loom under the shelter, a small fire smoking while it works), rolled on the dock's
   head; let go at the raft's mast it is fitted (12 to 18 m2), the old one left on the deck. Shared and saved
   (version 7). Only +14% before the wind, not the spec's 20%: a question for the user (`docs/backlog/LOG.md`).
+- **Every test file runs** (T05, the Mac): `tools/tests.cs` finds the test classes itself, so a new one needs no
+  list; the storm tests now run (15 classes, 93 tests).
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,

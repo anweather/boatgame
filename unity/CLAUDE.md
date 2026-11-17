@@ -146,7 +146,9 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   each view's costs beside its table (`<name>.costs.txt`). Give a new component's updates the
   same line.
 - **Tests:** `unity command test run` stalls in this project (it never
-  returns), so `tools/tests.cs` runs the NUnit tests through `script eval`.
+  returns), so `tools/tests.cs` runs the NUnit tests through `script eval`. It finds them itself (T05): every
+  class with a `[Test]` method in the Editor's assembly (`Editor/Tests/`), by reflection, so a new test file
+  needs nothing more; it ends with a count a class and the number of classes.
 - **The probe:** `tools/polar.mjs` sails each boat on autopilot at fixed angles
   off the wind and prints speed, heel, leeway, speed made good upwind and the
   most water shipped (its crew bails). `--wind` takes the wind by hand (until

@@ -18,7 +18,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T02 | The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder | L | done | mac |  |  | `docs/backlog/T02-tools-in-node.md` |
 | T03 | Each machine keeps its own expected numbers for the scripted run (the Mac and the PC each repeat exactly but differ from each other), so a task built on the Mac is judged against the Mac | S | done | builder (mac) | T02 |  | `docs/backlog/T03-each-machines-own-numbers.md` |
 | T04 | The scripted run gives the same numbers after a change that does nothing in play: today adding one unused setting to the sky moves its hash, so it cannot tell a drawing change from a play change | M | later | builder | T03 | a spec; found by the PC check of B44, docs/backlog/LOG.md |  |
-| T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | doing | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
+| T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | done | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
 | L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | done | curator |  |  | `docs/backlog/L01-agreed-words.md` |
 | L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | ready | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
