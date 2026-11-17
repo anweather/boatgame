@@ -66,7 +66,18 @@ public class CloudFeature : ScriptableRendererFeature
         ForwardId = Shader.PropertyToID("_CloudViewForward"), TanId = Shader.PropertyToID("_CloudViewTan"),
         PrevRightId = Shader.PropertyToID("_PrevViewRight"), PrevUpId = Shader.PropertyToID("_PrevViewUp"),
         PrevForwardId = Shader.PropertyToID("_PrevViewForward"), PrevTanId = Shader.PropertyToID("_PrevViewTan"),
-        StepScaleId = Shader.PropertyToID("_CloudStepScale");
+        StepScaleId = Shader.PropertyToID("_CloudStepScale"), SeaHidesId = Shader.PropertyToID("_SeaHidesBelow");
+
+    public static float SeaHidesBelow(Camera c)
+    {
+        var sea = Sea.Instance;
+        if (sea == null || !sea.isActiveAndEnabled || c == null) return -2f;
+        var at = c.transform.position;
+        if (at.y < sea.HeightAt(at) + 0.5f) return -2f;
+        float deepest = sea.level - (4f * sea.Waves.SignificantHeight + 1f);
+        float within = Mathf.Min(sea.reach * 0.4f, c.farClipPlane * 0.5f);
+        return -(at.y - deepest) / within;
+    }
 
     // The camera's axes and half-field-of-view tangents: how a direction maps into the pass's texture.
     struct View
@@ -100,7 +111,7 @@ public class CloudFeature : ScriptableRendererFeature
         {
             public Material material;
             public View view, before;
-            public float frame;
+            public float frame, seaHides;
             public Vector4 sparse, texel;
         }
 
@@ -145,6 +156,7 @@ public class CloudFeature : ScriptableRendererFeature
                 data.before = before;
                 data.frame = GameClock.Frame % 1024;
                 data.sparse = sparse;
+                data.seaHides = SeaHidesBelow(cameraData.camera);
                 data.texel = new Vector4(1f / w, 1f / h, w, h);
                 builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
                 builder.AllowGlobalStateModification(true);
@@ -160,6 +172,7 @@ public class CloudFeature : ScriptableRendererFeature
                     ctx.cmd.SetGlobalVector(PrevTanId, d.before.tan);
                     ctx.cmd.SetGlobalFloat(FrameId, d.frame);
                     ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
+                    ctx.cmd.SetGlobalFloat(SeaHidesId, d.seaHides);
                     ctx.cmd.SetGlobalVector(SparseId, d.sparse);
                     ctx.cmd.SetGlobalVector(TexelId, d.texel);
                     ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3);
@@ -223,6 +236,7 @@ public class CloudFeature : ScriptableRendererFeature
             {
                 ctx.cmd.SetGlobalFloat(FromPassId, 0f);
                 ctx.cmd.SetGlobalFloat(StepScaleId, 0.35f);
+                ctx.cmd.SetGlobalFloat(SeaHidesId, -2f);
             });
         }
     }
