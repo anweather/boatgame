@@ -1094,3 +1094,63 @@ entry is in `docs/backlog/README.md`.
   - In the Editor `Castaway.Instance.CanSkip` is false until `Begin()`; `storm.mjs` begins first (as `flax.mjs` does).
 - For the user: is the lightning now often enough (about every 7 s at a storm's height, every storm, not only F8)?
   Should a storm at dusk be as black as the pictures, lit only by the flashes?
+
+## B10 The village weaves the flax into a bigger sail (2026-11-17, built and merged; one line of "Done when" missed: Decide)
+- Did: a loom under the village's shelter (`Land/Loom`) takes the flax hung on the rack, one bundle an hour of the
+  world's clock (50 s at a day of 20 minutes), worked out from the clock on the keeper's machine (the moment it began
+  and the cloth woven by then; `Loom.Step`), the cloth on its frame growing and a small fire smoking beside the
+  shelter while it has flax. Twelve bundles make a woven sail, rolled on the dock's head (a loose thing, one hand).
+  Carried aboard and let go looking at the mast's foot (the ring there) it is fitted: `Boat.Fit(SailCloth)`, the
+  sail now something the boat has, 12 to 18 m2 (half again, the spec's number, `Boat.WovenSailShare`), as tall,
+  wider, on a longer yard (3.74 to 5.61 m), the rig rebuilt, the mast's strength still its own sail's; the old sail
+  is left rolled on the deck and goes back on the same way. Shared (`NetWorld`, `NetBoat`, `FitRpc`) and saved
+  (version 7). `tools/loom.mjs`, net.mjs `sail` (`NetSailTest`), `polar.mjs --woven`, the scripted run's two
+  lines 16, six EditMode tests (`LoomTests`) and a report test.
+- Proved (all on the Mac):
+  - `node tools/loom.mjs` ("loom: as meant", `~/boatgame-logs/B10/loom-3.out`): twelve hung and twelve hours on:
+    the rack 0, the loom 0, one woven sail on the dock's head; six hours on instead: the rack 6, the loom 6, the
+    cloth 0.50 to 0.53 of the frame, no sail; the same integers with the player 4 m from the village's fire and
+    3837 m off at sea, and with twelve hours passed at once. `LoomTests`: the same cloth whether the hours pass in
+    one jump, by the minute or by the frame (6, 12 and 30 hours of 24 bundles); idle hours do not count.
+  - The sail fitted by hand: taken off the dock, carried aboard, the ring on the mast's foot, let go: the raft's
+    sail Woven 18.0 m2, the yard 5.61 m, the old sail rolled on the deck; put back the same way: 12.0 m2, the yard
+    3.74 m, the woven one on the deck.
+  - A save between the steps (five: twelve on the rack, after six hours, the sail on the dock, fitted, put back),
+    the state changed, loaded: the same state each time. An older (version 6) save's rack begins weaving at load.
+  - Two copies (`net.mjs 100 local sail`): the host hangs twelve, moves the clock on six and six hours (both see 6
+    woven, then the sail), puts the sail aboard; the joiner takes it up and lets it go at the mast: both rafts
+    Woven 18.0 m2, the old sail aboard at (0.54, 0.13, -0.60) on both. `net.mjs 30`: two players each, the rudder
+    and the blade 35 on both, the raft at most 0.24 m apart.
+  - Still sails in strength 3 (`polar.mjs Raft --wind 3 --woven --seconds 90`): no capsize (heel at most 4 deg),
+    the mast at most 80% strained (165 deg), not broken. The raft's own sail in the same run: at most 52%.
+  - The old sail put back: the old speed (the scripted run's line 16 under the raft's own sail is the same sail
+    as before; stretch 5, unchanged, sails it).
+  - Nothing else changed: on the tip I branched from, every existing line of the whole scripted run was the same
+    with this change (hash 291e589bc0c0 before; only the slowest frames differ and the two new lines 16 were
+    added). After rebasing onto the PC's surf (B06) the whole run is 4aa2048ee8d8 and the quick d47f34f0d0b5,
+    kept as the Mac's numbers. The changes there are B06's: a run with the woven sail at 24 m2 had lines 1 to 13
+    identical to this one, and the quick run's first crossing is now 9 min 16 s (aground 18 s, 6 min 15 s before),
+    the raft caught in the home reef's breakers as the PC's B06 log describes for its quick run. Not separately
+    proved with a Mac run of B06 alone.
+  - Lint no errors; EditMode tests all passed (also after rebasing); node tests 35 pass; the build starts.
+- Not proved:
+  - **"At least 20% faster before the same wind": missed.** The scripted run's line 16 (the wind held by hand, 60 s
+    under each sail, measured after the first 15 s): 1.87 m/s under 12 m2, 2.13 m/s under 18 m2, **+14%** (+14% on
+    the tip before B06 too). The raft is held near its hull speed, so speed grows far slower than the square root
+    of the area. Tried 24 m2 (twice the area): `polar.mjs` at strength 3 then **breaks the mast** running dead
+    before the wind (83%, broke), so the two "Done when" lines cannot both hold with this mast. Polar at strength
+    2 (150 s, three headings before the wind) gave 12 m2 4.0 kn, 18 m2 5.0, 24 m2 5.4: noisy, +7 to +26% a heading.
+    Kept the spec's 18 m2 (one number, `Boat.WovenSailShare`).
+  - How the loom, the cloth and the small fire look (plain shapes): `docs/backlog/pictures/B10/` (the loom empty,
+    half and nearly full; the raft under each sail; `sheet.jpg`). The small fire's smoke is not pictured.
+- Found on the way:
+  - `polar.mjs Raft --wind 3` with the raft's own sail showed the raft upside down (heel 177 to 178 deg) at 90, 115
+    and 140 deg off the wind in one run; not from this change (the own sail's physics is unchanged), not repeated.
+  - The run of the whole scripted run on the Mac is now about 750 s of its 900 s limit after B06; run beside
+    another Editor job it overran and was cut off after stretch 13.
+  - net.mjs's "raft at most N m apart" pairs moments across a jump (82.65 m here at the jump to the village; at
+    most 0.29 m apart matched on the shared clock).
+  - A rolled sail is carried in one hand, like a bundle (the spec did not say; two hands would need the raft
+    parts' path, which only runs while the raft is built).
+- For the user: the woven sail makes the raft 14% faster before the wind, not 20%. Keep 18 m2, make it bigger and
+  the mast stronger (24 m2 breaks today's mast in strength 3), or count 14% as enough?

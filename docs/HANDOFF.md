@@ -67,6 +67,10 @@ Since the last handoff:
   the whole cloud deck, bolts striking the sea, some within a kilometre; under the forced storm (F8) dark towers
   over a lower deck with lighter rents and the rain heaviest under them; spray torn off the crests and rain driven
   flat in a gale; a burst of spray when a sea comes over the deck. `tools/storm.mjs` (pictures, film, counts).
+- **The village weaves the flax into a bigger sail** (B10, the Mac): twelve bundles on the rack become a woven sail
+  in twelve hours of the day (a loom under the shelter, a small fire smoking while it works), rolled on the dock's
+  head; let go at the raft's mast it is fitted (12 to 18 m2), the old one left on the deck. Shared and saved
+  (version 7). Only +14% before the wind, not the spec's 20%: a question for the user (`docs/backlog/LOG.md`).
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,
