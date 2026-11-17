@@ -670,6 +670,64 @@ public class Sky : MonoBehaviour
         return Mathf.Lerp(low, high, fv) / 255f;
     }
 
+    public const float MidLayerTop = 5350f;
+    const int CeilingCells = 32, CeilingReach = 3;
+    Texture2D ceilings;
+    [System.NonSerialized] float[] ceilingShare, ceilingPx;
+    static readonly int CeilingsId = Shader.PropertyToID("_CloudCeilings");
+
+    void Ceilings()
+    {
+        int per = RegionTexels / CeilingCells;
+        ceilingShare ??= new float[CeilingCells * CeilingCells];
+        ceilingPx ??= new float[CeilingCells * CeilingCells];
+        for (int cj = 0; cj < CeilingCells; cj++)
+            for (int ci = 0; ci < CeilingCells; ci++)
+            {
+                byte tops = 0, storm = 0, rain = 0;
+                for (int j = cj * per; j < (cj + 1) * per; j++)
+                    for (int i = ci * per; i < (ci + 1) * per; i++)
+                    {
+                        int k = j * RegionTexels + i;
+                        tops = (byte)Mathf.Max(tops, px[k].g);
+                        storm = (byte)Mathf.Max(storm, px[k].b);
+                        rain = (byte)Mathf.Max(rain, px2[k].b);
+                    }
+                float share = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(tops / 255f / 0.8f), 0.85f * Rise((storm / 255f - 0.03f) / 0.75f)));
+                if (rain > 0) share = Mathf.Max(share, 0.5f);
+                if (storm / 255f > 0.02f) share = 1f;
+                ceilingShare[cj * CeilingCells + ci] = share;
+            }
+        for (int cj = 0; cj < CeilingCells; cj++)
+            for (int ci = 0; ci < CeilingCells; ci++)
+            {
+                float share = 0f;
+                for (int j = Mathf.Max(0, cj - CeilingReach); j <= Mathf.Min(CeilingCells - 1, cj + CeilingReach); j++)
+                    for (int i = Mathf.Max(0, ci - CeilingReach); i <= Mathf.Min(CeilingCells - 1, ci + CeilingReach); i++)
+                        share = Mathf.Max(share, ceilingShare[j * CeilingCells + i]);
+                ceilingPx[cj * CeilingCells + ci] = Mathf.Max(cloudBase + share * (cloudTop - cloudBase), MidLayerTop) + 100f;
+            }
+        if (ceilings == null)
+        {
+            ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RFloat, false, true)
+            {
+                name = "Cloud ceilings",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Point,
+                hideFlags = HideFlags.DontSave,
+            };
+        }
+        ceilings.SetPixelData(ceilingPx, 0);
+        ceilings.Apply(false, false);
+        SetT(CeilingsId, ceilings);
+    }
+
+    static float Rise(float x)
+    {
+        x = Mathf.Clamp01(x);
+        return x * x * (3f - 2f * x);
+    }
+
     // The regional weather textures round a place: r damp, g tops, b storm, a overcast; and the sheets,
     // r the high veil, g the middle veil, b the rain sheet, a stratus. Started here, baked by Region.
     void StartRegion(Vector2 at, Vector2 drift)
@@ -727,7 +785,8 @@ public class Sky : MonoBehaviour
         region2.SetPixels32(px2);
         region2.Apply(false, false);
         SetT(Region2Id, region2);
-        SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 0f));
+        Ceilings();
+        SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
         // The storms again for the sea (Sea.Rough): the same picture, and its numbers kept here for the boats.
         if (storms == null || storms.Length != RegionTexels * RegionTexels) storms = new byte[RegionTexels * RegionTexels];
         for (int i = 0; i < storms.Length; i++) storms[i] = px[i].b;
