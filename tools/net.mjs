@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) Modes: pull, warp, build, edge, save, tie, breeze, gust, washup, flax; "online" meets through Relay and tries the voices.
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) Modes: pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail; "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs';
 import * as reports from './lib/reports.mjs';
 
-const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie|breeze|gust|washup|flax]
+const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -28,6 +28,7 @@ const flags = {
   gust: { joiner: ['-net-test-gust'], hoster: ['-net-test-gust'], aboard: false },
   washup: { joiner: ['-net-test-washup'], hoster: ['-net-test-still'], aboard: true },
   flax: { joiner: ['-net-test-flax'], hoster: ['-net-test-flax'], aboard: false },
+  sail: { joiner: ['-net-test-sail'], hoster: ['-net-test-sail'], aboard: false },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -70,7 +71,7 @@ try {
   for (const l of r.lines) console.log(l);
   if (!r.ok) code = 1;
   {
-    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), edge: () => reports.edge(logs, texts) }[mode];
+    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), edge: () => reports.edge(logs, texts) }[mode];
     if (more) for (const l of more()) console.log(l);
     for (const l of reports.events(logs, out, path.sep)) console.log(l);
   }

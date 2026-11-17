@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// A loose thing (GLOSSARY): something lying about that a hand takes, carries and lets go, kept by LooseThings: a log or the mast of the raft, a bundle of flax.
-public enum LooseKind { Log = 1, Mast = 2, Flax = 3 }
+// A loose thing (GLOSSARY): something lying about that a hand takes, carries and lets go, kept by LooseThings: a log or the mast of the raft, a bundle of flax, a rolled sail.
+public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5 }
 
 public enum LooseState { Free, Used, Held, Aboard, Hung }
 
@@ -20,8 +20,13 @@ public class Loose : MonoBehaviour
     public float Taken { get; set; }
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
+    public bool IsSail => Kind == LooseKind.OldSail || Kind == LooseKind.WovenSail;
+    public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
+    public float Length => IsSail ? LooseThings.RolledSailLength : Flax.BundleLength;
+
+    public static LooseKind RolledSail(SailCloth cloth) => cloth == SailCloth.Woven ? LooseKind.WovenSail : LooseKind.OldSail;
 
     void OnCollisionEnter(Collision hit) => Landed(hit);
 
@@ -29,7 +34,7 @@ public class Loose : MonoBehaviour
 
     void Landed(Collision hit)
     {
-        if (Kind != LooseKind.Flax || State != LooseState.Free || LooseThings.Instance == null || !LooseThings.Keeper) return;
+        if (!OneHanded || State != LooseState.Free || LooseThings.Instance == null || !LooseThings.Keeper) return;
         var boat = hit.collider.GetComponentInParent<Boat>();
         if (boat == null || boat.Stowed) return;
         for (int i = 0; i < hit.contactCount; i++)

@@ -1,6 +1,6 @@
 # D6. The village works while you sail (2026-11-14)
 
-**Status:** Proposed (paper first: does it pull players home? The village's look is built, `Land/Village`; nothing works in it yet, B10)
+**Status:** Proposed (paper first: does it pull players home? The village's look is built, `Land/Village`; its first work, the loom, is built ahead of the paper test, B10)
 
 - **Decision:** the players belong to a **village**, not a solo survival
   camp. Villagers have **jobs** (weaver, resin tapper, smoker, shipwright's
@@ -39,3 +39,24 @@
   a good plan"): flax brought home is woven into a bigger sail while the
   crew is away, shown by a loom filling, not by people
   (`docs/backlog/B09-...`, `B10-...`).
+
+## As built: the loom (B10, 2026-11-17)
+
+- **Built before the paper test that would have asked whether it pulls you
+  back out** (P5, the roadmap's Q7): the loop is closed once in the game
+  first, and the paper test waits.
+- The loom under the shelter (`Land/Loom`) weaves the flax hung on the rack
+  into cloth, one bundle an hour of the world's clock, nobody seen working
+  it. It is arithmetic from the clock (D2, D3): the moment it began and the
+  cloth woven by then, so the hours give the same cloth however they pass
+  and wherever the crew is; the host keeps the numbers and shares them
+  (`Net/NetWorld`), and a save keeps them.
+- Twelve bundles make a **woven sail** that lies rolled on the dock's head.
+  Carried aboard and let go at the mast, it replaces the raft's sail
+  (`Boat.Fit`): half again the area (18 m2 to 12), on the same mast, which
+  it strains more. The old sail is left rolled on the deck and can be put
+  back.
+- The sign that it works: the cloth on the frame longer each time you look,
+  and a small fire smoking by the shelter while the loom has flax.
+- Not built: villagers, jobs, priorities, research, more than one thing
+  made.

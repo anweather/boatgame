@@ -33,6 +33,8 @@ public class NetWorld : NetworkBehaviour
     readonly NetworkVariable<Vector2> gustPlace = new();
     readonly NetworkVariable<Vector4> mastPlace = new();
     readonly NetworkVariable<Quaternion> mastTurn = new(Quaternion.identity);
+    readonly NetworkVariable<double> loomSince = new();
+    readonly NetworkVariable<int> loomWoven = new();
 
     NetworkList<LooseShared> loose;
     NetworkList<FlaxPull> pulls;
@@ -75,6 +77,12 @@ public class NetWorld : NetworkBehaviour
     public void HangRpc(int id)
     {
         if (LooseThings.Instance != null) LooseThings.Instance.Hang(LooseThings.Instance.Find(id));
+    }
+
+    [Rpc(SendTo.Server)]
+    public void FitRpc(int id, NetworkBehaviourReference onto)
+    {
+        if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.Fit(LooseThings.Instance.Find(id), net.Boat);
     }
 
     [Rpc(SendTo.Server)]
@@ -179,6 +187,12 @@ public class NetWorld : NetworkBehaviour
                 if (gustPlace.Value != cast.GustPlace) gustPlace.Value = cast.GustPlace;
             }
             ShareLoose();
+            var loom = Loom.Instance;
+            if (loom != null)
+            {
+                if (!loomSince.Value.Equals(loom.Since)) loomSince.Value = loom.Since;
+                if (loomWoven.Value != loom.Woven) loomWoven.Value = loom.Woven;
+            }
             var mast = VillageMast.Instance;
             if (mast != null)
             {
@@ -211,6 +225,7 @@ public class NetWorld : NetworkBehaviour
 
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
         FollowLoose();
+        if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         GameClock.Speed = 1f;
         GameClock.Ahead = worldAhead.Value;

@@ -116,6 +116,8 @@ public class Village : MonoBehaviour
         group.SetLODs(new[] { new LOD(0.01f, near.ToArray()) });
         group.RecalculateBounds();
         NewMast(plan, toSea);
+        var cast = Castaway.Instance;
+        Loom.Make(back, Quaternion.Euler(0f, facing, 0f), bark, cast != null && cast.cloth != null ? cast.cloth : thatch, stone, smoke, seed);
     }
 
     void NewMast(IslandPlan plan, Vector3 toSea)

@@ -12,6 +12,7 @@ public class NetBoat : NetworkBehaviour
     readonly NetworkVariable<Vector4> rig = new();   // sheet, set, boom, rudder
     readonly NetworkVariable<Vector4> hull = new();  // oars port and starboard, water in it, throttle
     readonly NetworkVariable<bool> mastBroken = new();
+    readonly NetworkVariable<int> cloth = new();
     readonly NetworkVariable<bool> stowed = new();   // not in the world yet (a raft not yet built)
     readonly NetworkVariable<bool> spare = new(true);
     readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
@@ -52,6 +53,7 @@ public class NetBoat : NetworkBehaviour
             var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
             if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
             if (mastBroken.Value != b.MastBroken) mastBroken.Value = b.MastBroken;
+            if (cloth.Value != (int)b.Cloth) cloth.Value = (int)b.Cloth;
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
             if (spare.Value != b.HasSpare) spare.Value = b.HasSpare;
             var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
@@ -93,6 +95,7 @@ public class NetBoat : NetworkBehaviour
 
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
+        if (cloth.Value != (int)b.Cloth) b.Fit((SailCloth)cloth.Value);
         b.ShowTie(Bollard.At(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);
     }
 

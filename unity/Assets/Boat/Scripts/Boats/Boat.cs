@@ -95,6 +95,9 @@ public class Boat : MonoBehaviour
     }
 
     public bool MastBroken { get; private set; }
+    public const float WovenSailShare = 1.5f;
+    public SailCloth Cloth { get; private set; }
+    public float ClothArea => Cloth == SailCloth.Woven ? design.sailArea * WovenSailShare : design.sailArea;
     /// <summary>How hard the mast is working: its sail's bending over its strength (1 breaks it).</summary>
     public float MastStrain { get; private set; }
 
@@ -216,6 +219,7 @@ public class Boat : MonoBehaviour
         MastBroken = false;
 
         Sail = new Sail(design);
+        Sail.area = ClothArea;
         Oars = new Oars(design);
         Motor = new Motor(design);
         Anchor = new Anchor();
@@ -635,8 +639,8 @@ public class Boat : MonoBehaviour
         MastBroken = true;
         Sail.area = 0f;
         mastLoad = 0f;
-        float lee = Vector3.Dot(Sail.Force, transform.right) >= 0f ? 1f : -1f;
-        if (rig != null) rig.localRotation = Quaternion.Euler(0f, 0f, -lee * 70f);
+        brokenLee = Vector3.Dot(Sail.Force, transform.right) >= 0f ? 1f : -1f;
+        if (rig != null) rig.localRotation = Quaternion.Euler(0f, 0f, -brokenLee * 70f);
         Tell("The mast broke! Step a spare spar in its place.");
     }
 
@@ -644,11 +648,34 @@ public class Boat : MonoBehaviour
     public void StepMast()
     {
         MastBroken = false;
-        Sail.area = design.sailArea;
+        Sail.area = ClothArea;
         Sail.set = 0f;
         mastLoad = 0f;
         if (rig != null) rig.localRotation = Quaternion.identity;
         Tell("A new mast. Raise the sail on the halyard.");
+    }
+
+    float brokenLee = 1f;
+
+    public void Fit(SailCloth cloth)
+    {
+        if (cloth == Cloth || design.sailArea <= 0f) return;
+        Cloth = cloth;
+        if (!MastBroken) Sail.area = ClothArea;
+        var look = transform.Find("Look");
+        if (look == null) return;
+        if (rig != null)
+        {
+            rig.gameObject.SetActive(false);
+            Gone(rig.gameObject);
+        }
+        BuildRig(look);
+    }
+
+    static void Gone(Object thing)
+    {
+        if (Application.isPlaying) Destroy(thing);
+        else DestroyImmediate(thing);
     }
 
     /// <summary>Where the mast stands in the bottom of the boat (world).</summary>
@@ -740,7 +767,7 @@ public class Boat : MonoBehaviour
         float set = Mathf.Max(Sail.set, 0.02f), wide = SailWidth, tall = SailHeight * set;
         // The push across the sail, in the boom's frame, as a pressure (N/m^2): a fresh breeze fills it.
         float across = Vector3.Dot(Force(), boomVisual.right);
-        float pressure = across / Mathf.Max(design.sailArea * set, 0.1f);
+        float pressure = across / Mathf.Max(ClothArea * set, 0.1f);
         float want = Mathf.Sign(pressure) * Mathf.Clamp01(Mathf.Abs(pressure) / 22f);
         if (MastBroken || Sail.set < 0.01f) want = 0f;
         float k = dt <= 0f ? 1f : 1f - Mathf.Exp(-dt / 0.22f);
@@ -823,7 +850,7 @@ public class Boat : MonoBehaviour
 
     float MastWidth => 0.08f * Mathf.Max(1f, design.beam * 0.4f);
     float SailHeight => Mathf.Sqrt(design.sailArea) * (design.squareSail ? 1f : 1.25f);
-    float SailWidth => design.sailArea / Mathf.Max(SailHeight, 0.01f);
+    float SailWidth => ClothArea / Mathf.Max(SailHeight, 0.01f);
     float SailFoot => Mathf.Max(0.4f, design.sailHeight - SailHeight * 0.5f);
 
     // The look: the hull faceted, a mast, a boom that swings with its sail, and a pennant at the top.
@@ -864,11 +891,15 @@ public class Boat : MonoBehaviour
         }
 
         BuildHandles(look);
+        BuildRig(look);
+    }
 
+    void BuildRig(Transform look)
+    {
         if (design.sailArea <= 0f) return;
+        if (sailMesh != null) Gone(sailMesh);
         float mastHeight = SailFoot + SailHeight + 0.4f;
         float mastWidth = MastWidth;
-        // The rig (mast, boom, sail, pennant) turns about the mast's foot: it falls over the side when the mast breaks.
         float foot = -design.depth * 0.5f;
         rig = new GameObject("Rig").transform;
         rig.SetParent(look, false);
@@ -878,7 +909,6 @@ public class Boat : MonoBehaviour
         pivot.SetParent(rig, false);
         pivot.localPosition = new Vector3(0f, -foot, 0f);
         boomVisual = pivot;
-        // The sail is cloth (ShapeSail): a sheet of points between its spars that the wind fills.
         var cloth = new GameObject("Sail");
         cloth.transform.SetParent(pivot, false);
         sailVisual = cloth.transform;
@@ -903,14 +933,11 @@ public class Boat : MonoBehaviour
         var clothRenderer = cloth.AddComponent<MeshRenderer>();
         clothRenderer.sharedMaterial = sailMaterial;
         clothRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
-        // Its spars. A square sail (a raft's, a longship's) hangs from a yard across the mast, its middle
-        // at the mast, and has no boom: its foot is loose, held by a sheet at each lower corner. The
-        // yard is hauled up the mast and let down it. A fore-and-aft sail has a boom along its foot,
-        // out from the mast, and its head comes down as it is reefed.
         if (!design.squareSail) Round(pivot, "Boom spar", trimMaterial, new Vector3(0f, SailFoot, -SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
         yardVisual = Round(pivot, "Yard", trimMaterial, new Vector3(0f, SailFoot + SailHeight, design.squareSail ? 0f : -SailWidth * 0.5f), 0.06f, SailWidth * (design.squareSail ? 1.08f : 1f), Quaternion.Euler(90f, 0f, 0f));
         sailFill = 0f;
         ShapeSail(0f);
+        if (MastBroken) rig.localRotation = Quaternion.Euler(0f, 0f, -brokenLee * 70f);
         var p = new GameObject("Pennant").transform;
         p.SetParent(rig, false);
         p.localPosition = new Vector3(0f, mastHeight - foot, 0f);

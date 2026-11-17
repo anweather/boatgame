@@ -110,3 +110,5 @@ public class Sail
         body.AddForceAtPosition(Force, at);
     }
 }
+
+public enum SailCloth { Own, Woven }

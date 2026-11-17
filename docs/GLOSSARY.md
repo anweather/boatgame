@@ -104,7 +104,7 @@ and the sailing word follows once in brackets.
 
 **Flax**
 : A plant of long tough leaves the village has none of, the first thing worth
-  a second crossing (B09; what it is for is B10). It grows in **stands**, clumps
+  a second crossing (B09; the village weaves it into a sail, B10). It grows in **stands**, clumps
   of tall leaves in the damp ground behind the beaches of every high island
   but the home one, placed by each island's seed. A hand closed on a stand
   pulls a **bundle** (a loose thing, 8 kg, one to a hand) and the stand is
@@ -198,12 +198,20 @@ and the sailing word follows once in brackets.
   three seconds later for every kilometre, so the gap says how far off the
   storm is (D11).
 
+**Loom**
+: An open frame of poles under the village's shelter (B10). It takes the
+  flax hung on the rack, one bundle an hour of the day, whether or not
+  anyone is there, and the cloth on it grows down from its top bar; twelve
+  bundles make a **woven sail**. While it has flax a small fire smokes beside
+  the shelter.
+
 **Loose thing**
 : Something lying about that a hand takes, carries and lets go: the raft's
-  logs and mast while it is being built (both hands), a bundle of flax (one
-  hand). Let go, it falls where it is, or is laid at the raft's frame, or
-  lies on the deck it is let go over and rides with that boat, or hangs on
-  the flax rack (`Land/LooseThings`).
+  logs and mast while it is being built (both hands), a bundle of flax or a
+  rolled sail (one hand). Let go, it falls where it is, or is laid at the
+  raft's frame, or lies on the deck it is let go over and rides with that
+  boat, or hangs on the flax rack (a bundle), or is fitted to the mast it is
+  let go at (a sail) (`Land/LooseThings`).
 
 **Lost**
 : A player swimming with no boat within 60 m and no shallows (ground under
@@ -471,3 +479,10 @@ and the sailing word follows once in brackets.
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house
   (7.5 m), a hurricane's as high as a mast (13 m).
+
+**Woven sail**
+: The sail the village's loom makes from twelve bundles of flax (B10): half
+  again the raft's own sail (18 m2 to 12), as tall and wider, on a longer
+  yard. It lies rolled on the dock's head; carried aboard and let go at the
+  mast it is fitted, and the sail the raft had is left rolled on the deck,
+  to be put back the same way. A bigger sail strains the mast more.

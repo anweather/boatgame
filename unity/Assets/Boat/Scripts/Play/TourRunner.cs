@@ -62,6 +62,37 @@ public class TourRunner : MonoBehaviour
             c.MastBrokeFrom, (int)into / 60, (int)into % 60, arrived - c.MastBrokeAt);
     }
 
+    IEnumerator BeforeTheWindUnderEachSail(Probe p, Castaway c, Sailor s, Boat raft)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        sky.driveSea = false;
+        var speeds = new float[2];
+        for (int k = 0; k < 2; k++)
+        {
+            c.SkipToSea();
+            var cloth = k == 0 ? SailCloth.Own : SailCloth.Woven;
+            raft.Fit(cloth);
+            raft.Sail.set = 1f;
+            s.TestTake(Grip.Tiller, Vector2.zero);
+            var along = new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y).normalized;
+            p.Begin(k == 0 ? "16 the open sea before the wind, the raft's own sail" : "16 the open sea before the wind, the woven sail", along);
+            p.Hurry(1f, 60f);
+            float settled = GameClock.Time + 15f;
+            while (GameClock.Time < settled && !p.Finished) yield return null;
+            var from = raft.transform.position;
+            float began = GameClock.Time;
+            while (!p.Finished) yield return null;
+            speeds[k] = Vector3.Dot(raft.transform.position - from, along) / Mathf.Max(GameClock.Time - began, 1f);
+            Line(p.Report() + string.Format(inv, " | {0:0.0} m2 of sail, {1:0.00} m/s before the wind after the first 15 s{2}", raft.Sail.area, speeds[k],
+                k == 0 ? "" : string.Format(inv, ", {0:+0;-0}% on the raft's own sail in the same wind", (speeds[1] / Mathf.Max(speeds[0], 0.01f) - 1f) * 100f)));
+            s.TestTake(null, Vector2.zero);
+        }
+        raft.Fit(SailCloth.Own);
+        sky.driveSea = true;
+    }
+
     IEnumerator Leg(Probe p)
 
     {
@@ -262,6 +293,8 @@ public class TourRunner : MonoBehaviour
             Clear();
             p.WashedUp();
             yield return Leg(p);
+            Clear();
+            yield return BeforeTheWindUnderEachSail(p, c, s, raft);
         }
 
         Line($"errors in the log: {errors}");

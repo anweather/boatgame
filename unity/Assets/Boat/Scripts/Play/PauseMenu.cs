@@ -23,7 +23,7 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    public const int SaveVersion = 6;
+    public const int SaveVersion = 7;
 
     [System.Serializable]
     public class Save
@@ -55,6 +55,9 @@ public class PauseMenu : MonoBehaviour
         public Quaternion newMastTurn;
         public List<LooseSaved> loose = new();
         public List<FlaxPull> pulls = new();
+        public int raftCloth;
+        public double loomSince;
+        public int loomWoven;
     }
 
     /// <summary>Where one of a session's crew was (by their sign-in id, else "client N"): aboard the raft at a
@@ -83,6 +86,7 @@ public class PauseMenu : MonoBehaviour
         save.crew ??= new List<CrewPlace>();
         save.loose ??= new List<LooseSaved>();
         save.pulls ??= new List<FlaxPull>();
+        if (save.version < 7) save.loomSince = save.world;
         return save;
     }
 
@@ -612,6 +616,7 @@ public class PauseMenu : MonoBehaviour
                 save.raftTurn = raft.transform.rotation;
                 if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
                 save.mastBroken = raft.MastBroken;
+                save.raftCloth = (int)raft.Cloth;
                 save.spareGone = !raft.HasSpare;
             }
             var mast = VillageMast.Instance;
@@ -626,6 +631,11 @@ public class PauseMenu : MonoBehaviour
             {
                 save.loose = LooseThings.Instance.Save(raft);
                 save.pulls = new List<FlaxPull>(Flax.Pulls);
+            }
+            if (Loom.Instance != null)
+            {
+                save.loomSince = Loom.Instance.Since;
+                save.loomWoven = Loom.Instance.Woven;
             }
             if (raft != null)
             {
@@ -728,6 +738,7 @@ public class PauseMenu : MonoBehaviour
                 raft.Body.angularVelocity = Vector3.zero;
             }
             raft.ShowMast(save.mastBroken);
+            raft.Fit((SailCloth)save.raftCloth);
             raft.Spare(!save.spareGone);
             if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
             if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
@@ -735,6 +746,7 @@ public class PauseMenu : MonoBehaviour
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null);
+        if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         yield return null;
         // You.
 

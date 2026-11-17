@@ -336,6 +336,21 @@ export function voiceWav() {
   return data;
 }
 
+export function sail(logs) {
+  const lines = [];
+  for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {
+    const rows = linesOf(logs[name]).filter((l) => /NET SAIL clock=/.test(l));
+    if (!rows.length) { lines.push(`sail: no NET SAIL lines on the ${who}'s machine`); continue; }
+    const last = rows.at(-1);
+    const get = (re, l = last) => re.exec(l)?.[1] ?? '?';
+    const sails = [...last.matchAll(/ (\d+):(\w+):(\w+):(-?\d+)@([-\d.]+),([-\d.]+),([-\d.]+)/g)].map((m) => `${m[1]} ${m[2] === 'WovenSail' ? 'woven' : 'old'} ${m[3].toLowerCase()} at (${m[5]}, ${m[6]}, ${m[7]})`);
+    const at = (re) => { const i = rows.findIndex((l) => re.test(l)); return i >= 0 ? get(/clock=([\d.]+)/, rows[i]) : '-'; };
+    lines.push(`sail: on the ${who}'s machine at the end the rack has ${get(/rack=(-?\d+)/)}, the loom ${get(/woven=(-?\d+)/)} woven, the raft's sail ${get(/raft=(\w+)/)} ${get(/area=([-\d.]+)/)} m2; rolled sails: ${sails.join('; ') || 'none'}; six woven seen at clock ${at(/woven=6 /)}, the woven sail fitted at ${at(/raft=Woven/)}`);
+  }
+  for (const name of ['host', 'client']) for (const l of linesOf(logs[name])) if (/^(LOOM|SAIL) |NET SAIL (host|joiner) /.test(l)) lines.push(`${name === 'host' ? 'host' : 'joiner'}: ${l.slice(0, 200)}`);
+  return lines;
+}
+
 export function flax(logs) {
   const lines = [];
   for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {

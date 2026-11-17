@@ -17,13 +17,13 @@ public class PolarProbe : MonoBehaviour
 
     static readonly float[] Angles = { 40f, 55f, 70f, 90f, 115f, 140f, 165f, 180f };
 
-    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f, int pair = 0, bool outrigger = false)
+    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f, int pair = 0, bool outrigger = false, bool woven = false)
     {
         var go = new GameObject("Polar probe");
-        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail, outrigger ? 2 : pair, outrigger));
+        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail, outrigger ? 2 : pair, outrigger, woven));
     }
 
-    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail, int pair, bool outrigger)
+    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail, int pair, bool outrigger, bool woven)
     {
         Running = true;
         Report = "";
@@ -38,6 +38,7 @@ public class PolarProbe : MonoBehaviour
             var at = new Vector3(-2500f + i * 80f, 0f, -2000f);
             var heading = Quaternion.LookRotation(Quaternion.Euler(0f, Angles[i], 0f) * from, Vector3.up);
             var b = Make(design, template, at, heading, $"{design.name} at {Angles[i]}");
+            if (woven) b.Fit(SailCloth.Woven);
             if (pair > 0)
             {
                 var mate = outrigger
@@ -120,7 +121,7 @@ public class PolarProbe : MonoBehaviour
         GameClock.SetMultiplier(oldScale);
 
         var r = new StringBuilder();
-        r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}\n");
+        r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}{(woven ? $", the woven sail ({design.sailArea * Boat.WovenSailShare:0} m2)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}\n");
         r.Append("off wind | knots | heel | leeway | upwind kn | off course | most water | mast strain | beam strain\n");
         for (int i = 0; i < boats.Count; i++)
         {

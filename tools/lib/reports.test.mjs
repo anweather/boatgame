@@ -175,3 +175,18 @@ test('the flax check: what each machine has on the raft at the end, and when the
   assert.equal(lines[2], 'host: FLAX pulled bundle 100 from stand 3 at 44.4 s of the world\'s clock by player 1, 3 left');
   assert.equal(lines[3], 'joiner: NET FLAX joiner pulls a bundle');
 });
+
+test('the sail check: what each machine has of the loom and the raft\'s sail at the end, and when', () => {
+  const host = [
+    'NET SAIL clock=40.00 host doing=twelve_hung | rack=12 woven=0 | raft=Own area=12.0 | sails',
+    'NET SAIL clock=44.50 host doing=six_hours_on | rack=6 woven=6 | raft=Own area=12.0 | sails',
+    'LOOM a woven sail made, thing 112, rolled on the dock\'s head at 1240.0 s of the world\'s clock',
+    'NET SAIL clock=52.00 host doing=lets_it_go_at_the_mast | rack=0 woven=0 | raft=Woven area=18.0 | sails 113:OldSail:Aboard:-1@0.54,0.13,-0.60',
+  ].join('\n');
+  const client = 'NET SAIL clock=52.10 joiner doing=lets_it_go_at_the_mast | rack=0 woven=0 | raft=Woven area=18.0 | sails 113:OldSail:Aboard:-1@0.54,0.13,-0.60\nNET SAIL joiner takes it up';
+  const lines = reports.sail({ host, client });
+  assert.equal(lines[0], 'sail: on the host\'s machine at the end the rack has 0, the loom 0 woven, the raft\'s sail Woven 18.0 m2; rolled sails: 113 old aboard at (0.54, 0.13, -0.60); six woven seen at clock 44.50, the woven sail fitted at 52.00');
+  assert.equal(lines[1], 'sail: on the joiner\'s machine at the end the rack has 0, the loom 0 woven, the raft\'s sail Woven 18.0 m2; rolled sails: 113 old aboard at (0.54, 0.13, -0.60); six woven seen at clock -, the woven sail fitted at 52.10');
+  assert.equal(lines[2], 'host: LOOM a woven sail made, thing 112, rolled on the dock\'s head at 1240.0 s of the world\'s clock');
+  assert.equal(lines[3], 'joiner: NET SAIL joiner takes it up');
+});
