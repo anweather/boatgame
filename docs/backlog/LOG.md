@@ -1354,3 +1354,50 @@ entry is in `docs/backlog/README.md`.
   200 m, as it does now; (b) a stronger, longer land breeze (it would need about wind level 3, blowing to about
   11 h, which eats the morning's still spell); (c) a longer day (at 48 minutes the 6 minutes are 3 hours: still
   about 500 m at level 1.5); or (d) a faster boat (the woven sail gave +14%).
+
+## T07 A second Unity Editor on the PC, so two builders work there at once (2026-11-17, Done)
+- Did: a second clone, `C:\Users\Andrew\Development\boatgame-2`, on `u1-sailing-test`, with its own Editor open
+  and imported (the robot figure, not in git, copied in first). A machine-wide graphics lock
+  (`tools/lib/lock.mjs`, the file `boatgame-graphics.lock` in the user's temp folder, naming the holder's folder,
+  tool, pid and start time), taken by `bench`, `film`, `shots`, `sky`, `water`, `surf shots`, `storm`, `pace`
+  (its pictures, `net` and `save`), `landing`, `net` and `tour`; freed on exit, taken over at once from a dead
+  holder and after 20 minutes from one that stopped beating. `backlog.mjs take pc2` takes the first startable
+  `pc` task not in hand, marked `by pc2`; the README and `unity/CLAUDE.md` say how.
+- Proved:
+  - Both Editors open: `unity status` lists both ready (port 7800 the first clone's, pid 55112; 7801 this one's,
+    pid 34436); `unity command eval "1+1" --result-only` in this clone: 2. Not sent to the first clone's Editor:
+    a builder was working in it.
+  - The first import: 102 s from `unity open` to ready; `Library` 4.0 GB.
+  - The quick scripted run from this clone on 174b167: `1c1db83b9e40`, the hash in `tools/tour-quick.txt`
+    (the first clone's run); only the slowest frames and the wall time differ (204 s against 154 s: the other
+    builder was working beside it).
+  - Two `bench.mjs` started a second apart (five views, `-bench-views fair-sea,island,the-storm,storm-near,
+    village-night`): the first took the lock at 10:38:27 and printed at 10:39:57; the second printed `waiting for
+    C:\Users\Andrew\Development\boatgame-2 (bench.mjs, pid 42244) since 10:38:27` and took it at 10:39:58, after
+    1 min 30 s. Against a run alone just after: the largest change 5.3% (first, island) and 4.3% (second,
+    fair-sea), none over 7%. Both ran in this clone: the first clone's tools do not take the lock until its
+    builder rebases onto this. Across processes the lock's tests show the same (a holder in a child process
+    waited for, a killed one taken over).
+  - `node --test "tools/**/*.test.mjs"`: 45 pass (new: seven for the lock, three for `take pc2`). Lint no errors.
+    `node tools/tests.mjs --quiet`: all passed, 15 classes.
+  - Free memory, both Editors open: about 4.2 GB available of 31 GB idle; 0.4 GB available while this clone's
+    scripted run played (the Editors 3.6 and 3.0 GB, two of their worker processes 1.1 GB each). A scripted run
+    in each at once was not tried: the first clone's builder was at work.
+- Not proved: two benches one from each clone (the first clone's tools are older than the lock); a scripted run
+  from the first clone on the same commit as this one's (its kept run is from 4f007d1, the same game code).
+- Found on the way:
+  - **The two-player runs stopped every copy of the game on the machine** (`stopGames`: `taskkill /IM Boat.exe`),
+    so one clone's `net.mjs` or `pace.mjs net` killed the other's bench or scripted run. It happened here: a full
+    bench pair at 10:27 lost its last two views and its second run at 10:32:03, when the first clone's tools
+    stopped their games. `stopGames` now stops only this clone's build, by its path; the first clone keeps the
+    old one until it rebases.
+  - The lock does not cover an Editor in Play mode outside these tools: a lone bench at 10:37 was a third slower
+    in three views than one at 10:42, with no game or tool of the other builder running; its Editor was likely
+    busy. A builder's frame-rate numbers should be judged on a run made when the other is not in Play mode.
+  - Memory is the limit of two Editors: under 1 GB free during one scripted run. Two scripted runs, or a bench
+    beside a two-player run, may page.
+  - The two clones share the save folder and the settings key; the tools that set them aside take the lock, but
+    the Editor tools that save in Play mode (`flax.mjs`, `loom.mjs`) do not, and two at once would mix saves.
+  - `tools/tour-editor.mjs` does not parse (an apostrophe in its usage string): `node --check` fails.
+  - With two clones registered, `unity open unity` says "Multiple registered projects match": open by full path.
+- For the user: none.
