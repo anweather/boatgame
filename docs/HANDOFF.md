@@ -117,12 +117,17 @@ now; releases only when asked). From 2026-11-16 and 17:
   the screen's edges, fading in as you tire, is warning enough. Washed up, half of what you carried is lost
   and the rest lies strewn along the shore (B57). **No inventory and no carrying limit for now:** a boat
   holds as much as you want; if an inventory ever comes it must not be tedious.
+- **More kinds of weather** (2026-11-17): glassy calm (B59), fog (B60) and land and sea breezes (B61) first,
+  each with its warning signs; others offered and not chosen yet: squalls, swell from far storms, waterspouts,
+  rainbows, haze, red skies.
+- **The Editor's view must look right when not playing** (the user saw a milky sea, spikes and blocky clouds;
+  B58, the PC's next).
 - **Run overnight with two builders:** the Mac starts pulling tasks off the backlog too.
 
 ## Next steps, in order
 
-1. **The PC's builder is on B05** (sound). After it, specs to write: B53 (a calm lagoon), B56 (the storm skip
-   point's 0.6 s freeze), T06 (the frame-rate views fix their own weather), T04 (a steadier scripted run).
+1. **The PC's builder is on B05** (sound). Its queue after: B58 (the Editor's view), T06, B53, B56, B59 (calm),
+   B60 (fog). The Mac's after its own: B57, B61 (land and sea breezes). Still without a spec: T04.
 2. **The Mac's first queue is done** (T03, B11, B09 done; B10 waits on the user). Sent two more at its end:
    T05 (every test file runs), B51 (the birds' round in a 20-minute day), then B57 (half of what you carry
    lost when you wash up); it sends one message when done.
@@ -144,8 +149,6 @@ now; releases only when asked). From 2026-11-16 and 17:
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
    - The storm's look (B07): lightning about every 7 s at a storm's height, every storm; a storm at dusk black
      but for the flashes. Pictures: `docs/backlog/pictures/B07/`. A first pass, not "the perfect storm" yet.
-   - Which other weather to build (asked 2026-11-17; the curator offered glassy calm, fog, land and sea
-     breezes, squalls, swell from far storms, waterspouts, rainbows and haze).
    - The reef by the dock (B54) is worse on the Mac: its quick run's first trip went from 6:15 to 9:16 after
      surf came in.
    - A raft tied at the dock now meets a storm every half hour and tips 37 to 81 degrees (B52): should it ride
