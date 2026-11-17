@@ -676,8 +676,7 @@ public partial class Sky : MonoBehaviour
         if (held != null) held(placeHere, pastSystems);
         else WeatherCells.Now(seed, weather, placeHere, pastSystems);
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
-        var wind = LandAndSeaBreeze.Blow(seed, WeatherCells.Wind(seed, placeHere, pastSystems), h.storm, placeHere, HourAt(time), Pace.Settings);
-        return Breeze(Felt(sea != null ? sea.weather : default, wind, h), time, false);
+        return Breeze(Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h), time, false);
     }
 
     public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, hourShift) : hour;

@@ -207,17 +207,18 @@ and the sailing word follows once in brackets.
 : Each island's own wind, following the day (B61, `LandAndSeaBreeze`). From
   late morning to dusk the land is warmer than the sea and a sea breeze
   blows onto the island, toward its middle, strongest in mid-afternoon; from
-  late evening to an hour after dawn the land is cooler and a land breeze
-  blows off it, strongest just before dawn; a still spell between. Out of
+  late evening to 11 h the land is cooler and a land breeze blows off it,
+  strongest just before dawn, giving way straight to the sea breeze; a
+  still spell in the evening. Out of
   the village on the dawn breeze, home on the afternoon one. Whole for a
   high island, half for an atoll or a cay, none for a rocky islet; it fades
-  out over 3 km from the shore; where it blows fully it takes half the
-  weather's own wind's place; it gives way as the weather's own wind rises
+  out over 3 km from the shore; it does not raise the waves; where it blows
+  fully it takes half the weather's own wind's place; it gives way as the weather's own wind rises
   from wind level 2 to 4, and in a storm there is none. Its signs: heaped
   clouds building over the island in the late morning before the sea
   breeze, the village's smoke leaning out to sea in the land breeze, and in
   both a line of darker, ruffled water moving out from the shore. The
-  pace's `seaBreeze` (wind level 2), `landBreeze` (1.5), `breezeKm` (3) and
+  pace's `seaBreeze` (wind level 2), `landBreeze` (3), `breezeKm` (3) and
   the hours each begins, is strongest and ends. Not the **starting wind**
   (the first breeze), which still wins until the crew has landed.
 

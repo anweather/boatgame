@@ -32,14 +32,14 @@ node tools/pace.mjs horizon [folder] [--from <s>]
     from the village's dock on a clear day in the home waters (B55: no storm, no veil overhead, the hour held at 11),
     the first storm of middling size or more 10 to 25 km off from --from after the quiet start: how far, which way,
     how tall, how many storms' towers stand within 60 km, and with a folder a picture looking at it
-node tools/pace.mjs breeze [--day 3] [--times 4] [--minutes 6] [--out 800] [--land-breeze <level>] [--land-breeze-most <h>] ...
+node tools/pace.mjs breeze [--day 3] [--times 4] [--minutes 6] [--out 800] [--dawn] [--land-breeze <level>] [--land-breeze-most <h>] ...
     leaving the village under sail on the land and sea breezes (B61), on a day of light weather (the weather tool's
     first day whose own wind stays under wind level 2 at the dock, or --day): the hour and the weather's start set to
     that day's dawn (6 h), the raft laid untied at the dock's head, bow out, its sail up, nobody rowing, steered for a
     mark 1.5 km out on the way off the island: how far from the dock's head each minute and when it is 1 km off; then
     the same at 14 h; then at 14 h the raft laid --out m off on that way, sail up, steered for the dock's head: when it
     is within 15 m of it; the breeze's settings (--sea-breeze, --land-breeze, --breeze-km, --sea-breeze-from, -most, -to,
-    --land-breeze-from, -most, -to) change the pace for the run
+    --land-breeze-from, -most, -to) change the pace for the run; --dawn runs only the first
 node tools/pace.mjs save
     a pace set, saved, changed and the save loaded: the pace after (the save folder is put back after)
 node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--storm-days <d>] [--home-share <x>]
@@ -473,6 +473,7 @@ async function breeze() {
     };
     const dawn = say(await breezeRun('leaving at dawn', 6, day, 0, times, minutes), 'at dawn, untied at the dock, sail up, nobody rowing');
     console.log(`  1 km from the dock's head ${Number.isFinite(dawn.kmAt) ? `after ${f(dawn.kmAt / 60, 2)} min` : `not reached in ${minutes} min (at most ${f(dawn.far, 0)} m)`}`);
+    if (args.includes('--dawn')) return;
     await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
     await wait(3000);
     const noon = say(await breezeRun('leaving in the afternoon', 14, day, 0, times, minutes), 'at 14 h, the same');

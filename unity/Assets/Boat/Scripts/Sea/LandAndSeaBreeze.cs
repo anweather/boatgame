@@ -3,17 +3,20 @@ using UnityEngine;
 
 // Land and sea breezes (B61, GLOSSARY): near an island the wind follows the day. From late morning to dusk the land is
 // warmer than the sea and a sea breeze blows onto it, toward its middle, strongest in mid-afternoon; from late evening
-// to after dawn the land is cooler and a land breeze blows off it, strongest just before dawn; a still spell between.
+// to 11 h the land is cooler and a land breeze blows off it, strongest just before dawn, and gives way straight to the sea
+// breeze (the user's stronger, longer land breeze, 2026-11-17); a still spell in the evening.
 // Each island's breeze is the pace's (seaBreeze and landBreeze, at most so many wind levels; breezeKm, how far out
-// from the shore it reaches, fading to nothing; the hours each begins, is strongest and ends), whole for a high
+// from the shore it reaches, whole for its first quarter and fading to nothing at it; the hours each begins, is
+// strongest and ends), whole for a high
 // island, half for an atoll or a cay, none for a rocky islet. Where it blows fully the island's own air takes half
 // the weather's wind's place and the breeze blows on what is left; it gives way as the weather's own wind rises from
-// wind level 2 to 4, and in a storm there is none. A place between islands has the nearer's the more. A pure function
-// of the seed, the hour, the place and the settings (D2), added to the weather's wind wherever the wind is asked for
-// (Sky, its memory for the sea, WeatherAhead).
+// wind level 2 to 4, and in a storm there is none. Between islands each one's breeze is added, a farther one's the
+// less. A pure function of the seed, the hour, the place and the settings (D2), added to the weather's wind for the
+// wind now (Sky, WeatherAhead) but not for the sea's memory of it: a breeze off the shore has too little sea to raise
+// waves.
 public static class LandAndSeaBreeze
 {
-    public const float YieldsFrom = 2f, GoneAt = 4f, Nearer = 250f, TakesHalf = 0.5f;
+    public const float YieldsFrom = 2f, GoneAt = 4f, Nearer = 250f, TakesHalf = 0.5f, FullFor = 0.25f;
 
     public struct Here
     {
@@ -50,7 +53,7 @@ public static class LandAndSeaBreeze
         if (span <= 0f || x >= span) return 0f;
         peak = Mathf.Clamp(peak, 0.01f, span - 0.01f);
         float s = x < peak ? S(0f, peak, x) : S(span, peak, x);
-        return Mathf.Sqrt(s);
+        return Mathf.Sqrt(Mathf.Sqrt(s));
     }
 
     public static float Front(float hour, float from, float most, float to)
@@ -60,7 +63,7 @@ public static class LandAndSeaBreeze
         return S(0f, Mathf.Clamp(peak, 0.01f, span), x);
     }
 
-    public static float Reach(float fromShore, PaceSettings p) => p.breezeKm <= 0f ? 0f : 1f - S(0f, p.breezeKm * 1000f, Mathf.Max(fromShore, 0f));
+    public static float Reach(float fromShore, PaceSettings p) => p.breezeKm <= 0f ? 0f : 1f - S(FullFor * p.breezeKm * 1000f, p.breezeKm * 1000f, Mathf.Max(fromShore, 0f));
 
     public static float Yields(float weatherLevel) => 1f - S(YieldsFrom, GoneAt, weatherLevel);
 
@@ -114,8 +117,8 @@ public static class LandAndSeaBreeze
             }
         }
         if (weights <= 0f) return here;
-        here.breeze = sum / weights;
-        here.share = shares / weights;
+        here.breeze = sum;
+        here.share = Mathf.Min(shares, 1f);
         return here;
     }
 

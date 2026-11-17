@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The land and sea breezes (B61): off the island before and after dawn, onto it in the afternoon, still between; fading
+// The land and sea breezes (B61): off the island from late evening to 11 h, strongest before dawn, onto it in the afternoon, still between; fading
 // to a fifth by 3 km out and none by 5; whole for a high island, half for an atoll or a cay, none for an islet; giving
 // way to a strong wind and to a storm; and the settings kept by an older save's pace.
 public class BreezeTests
@@ -16,7 +16,7 @@ public class BreezeTests
     public void OffTheIslandAtDawnOntoItInTheAfternoon()
     {
         var p = PaceSettings.Default;
-        foreach (float hour in new[] { 4f, 5f, 6f, 7f })
+        foreach (float hour in new[] { 4f, 5f, 6f, 7f, 8f, 9f, 10f })
         {
             var wind = LandAndSeaBreeze.Blow(Seed, Vector2.zero, 0f, Dock, hour, p);
             Assert.Less(Vector2.Angle(wind, Out), 45f, $"offshore at {hour} h");
@@ -28,7 +28,8 @@ public class BreezeTests
             Assert.Greater(Vector2.Angle(wind, Out), 135f, $"onshore at {hour} h");
             Assert.Greater(wind.magnitude, 1f, $"a breeze to feel at {hour} h");
         }
-        Assert.Less(LandAndSeaBreeze.Blow(Seed, Vector2.zero, 0f, Dock, 9.5f, p).magnitude, 0.3f, "still in the morning");
+        Assert.Greater(WeatherCells.Strength(LandAndSeaBreeze.Blow(Seed, Vector2.zero, 0f, Dock, 6f, p).magnitude), 2.5f, "about wind level 3 off the dock at dawn");
+        Assert.Less(LandAndSeaBreeze.Blow(Seed, Vector2.zero, 0f, Dock, 11f, p).magnitude, 0.3f, "the land breeze gives way to the sea breeze at 11 h");
         Assert.Less(LandAndSeaBreeze.Blow(Seed, Vector2.zero, 0f, Dock, 20.5f, p).magnitude, 0.3f, "still in the evening");
     }
 
@@ -41,8 +42,9 @@ public class BreezeTests
         Assert.AreEqual(0f, LandAndSeaBreeze.SeaShape(3f, p));
         Assert.AreEqual(0f, LandAndSeaBreeze.LandShape(15f, p));
         Assert.AreEqual(LandAndSeaBreeze.Speed(2f), 8f, 1e-4f);
-        Assert.AreEqual(LandAndSeaBreeze.Speed(1.5f), 6f, 1e-4f);
-        Assert.AreEqual(1.5f, WeatherCells.Strength(LandAndSeaBreeze.Speed(1.5f)), 1e-3f);
+        Assert.AreEqual(LandAndSeaBreeze.Speed(3f), 13f, 1e-4f);
+        Assert.AreEqual(3f, WeatherCells.Strength(LandAndSeaBreeze.Speed(3f)), 1e-3f);
+        Assert.Greater(LandAndSeaBreeze.LandShape(10f, p), 0.4f, "still blowing at 10 h");
     }
 
     [Test]
