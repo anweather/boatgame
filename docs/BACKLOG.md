@@ -15,7 +15,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 |---|---|---|---|---|---|---|---|
 | T01 | The backlog as a file with dependencies, and a script that says what is next | S | done | curator |  |  | `tools/backlog.mjs` |
 | C01 | No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones | S | done | curator | T01 |  | `tools/lint.mjs` |
-| T02 | The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder | L | doing | mac |  |  | `docs/backlog/T02-tools-in-node.md` |
+| T02 | The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder | L | done | mac |  |  | `docs/backlog/T02-tools-in-node.md` |
+| T03 | Each machine keeps its own expected numbers for the scripted run: the Mac and the PC each repeat exactly but differ from each other in the storm, overboard and dock scenes, so a task built on the Mac cannot be judged against the PC's saved file | S | later | builder | T02 | a spec; found by T02 |  |
 | L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | done | curator |  |  | `docs/backlog/L01-agreed-words.md` |
 | L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | ready | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
@@ -46,7 +47,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B44 | The game runs well on the Mac's graphics chip (27 to 33 frames a second today) with the same look: find where each frame goes and cut it; lower-detail settings only as a fallback | L | doing | mac |  |  | `docs/backlog/B44-fast-on-the-mac.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
-| B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | ready | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
+| B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | doing | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
 | B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | ready | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
 | B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | ready | builder |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
 | B07 | The storm looks like a storm | M | ready | builder |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
