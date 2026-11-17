@@ -61,6 +61,53 @@ public static class WeatherAhead
         return double.NaN;
     }
 
+    public struct Storm
+    {
+        public double arrives, leaves;
+        public float most;
+    }
+
+    public static List<Storm> Storms(int seed, Vector2 place, double fromWorld, double seconds, PaceSettings pace, double step = 5.0)
+    {
+        var s = new WeatherCells.Systems();
+        var found = new List<Storm>();
+        double before = fromWorld;
+        float was = StormAt(seed, place, fromWorld, pace, s);
+        bool over = was >= StormOverhead;
+        var storm = new Storm { arrives = over ? fromWorld : double.NaN, leaves = double.NaN, most = was };
+        for (double t = fromWorld + step; t <= fromWorld + seconds; t += step)
+        {
+            float now = StormAt(seed, place, t, pace, s);
+            if (!over && now >= StormOverhead)
+            {
+                storm = new Storm { arrives = Edge(seed, place, before, t, pace, s), leaves = double.NaN, most = now };
+                over = true;
+            }
+            else if (over && now < StormOverhead)
+            {
+                storm.leaves = Edge(seed, place, before, t, pace, s);
+                found.Add(storm);
+                over = false;
+            }
+            else if (over) storm.most = Mathf.Max(storm.most, now);
+            before = t;
+        }
+        if (over) found.Add(storm);
+        return found;
+    }
+
+    static double Edge(int seed, Vector2 place, double lo, double hi, PaceSettings pace, WeatherCells.Systems s)
+    {
+        bool overAtLo = StormAt(seed, place, lo, pace, s) >= StormOverhead;
+        for (int k = 0; k < 24; k++)
+        {
+            double mid = 0.5 * (lo + hi);
+            if (StormAt(seed, place, mid, pace, s) >= StormOverhead == overAtLo) lo = mid;
+            else hi = mid;
+        }
+        return hi;
+    }
+
     static float StormAt(int seed, Vector2 place, double world, PaceSettings pace, WeatherCells.Systems s)
     {
         WeatherCells.Now(seed, pace.Weather(world), place, s);

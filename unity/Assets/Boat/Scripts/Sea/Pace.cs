@@ -9,6 +9,10 @@ using UnityEngine;
 // pace.json beside the save (not in a scripted run), then from the command line (-day-minutes, -start-hour,
 // -weather-pace, -weather-start, -storm-in); the host's is everyone's (Net/NetWorld), a save keeps it, and the
 // debug panel changes it in play.
+// How often storms come (B48) is three numbers beside it, fixed in the code: TrackSpread, how far across its slot a
+// low's track may lie each time the slot's low is born again (0.5: anywhere in it, so every place is crossed now and
+// then); StormShare, the share of a cold front's towers that become storms; QuietStart, the seed's weather's first
+// seconds in which no grid low's tower that lives then becomes a storm (the quiet start).
 [System.Serializable]
 public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEquatable<PaceSettings>
 {
@@ -50,6 +54,8 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
 
 public static class Pace
 {
+    public const float TrackSpread = 0.5f, StormShare = 0.75f, QuietStart = 2400f;
+
     public static PaceSettings Settings { get; private set; } = PaceSettings.Default;
 
     public static PaceSettings Mine { get; private set; } = PaceSettings.Default;

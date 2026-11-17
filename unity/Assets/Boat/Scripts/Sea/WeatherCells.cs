@@ -4,14 +4,16 @@ using UnityEngine;
 // the place (D2, D3): nothing is rolled or stored, so every player sees the same sky.
 //
 // - Pressure systems: lows and highs on a staggered grid that drifts over the map the steering way at
-//   SystemSpeed. Each slot lives out a life (deepens, then fills) and is born again elsewhere in its slot.
-//   The wind blows round them (Wind).
+//   SystemSpeed. Each slot lives out a life (deepens, then fills) and is born again elsewhere in its slot:
+//   anywhere across it (Pace.TrackSpread, B48), so its track differs each life and every place is crossed by
+//   storms now and then. The wind blows round them (Wind).
 // - Fronts: each low drags a warm front (ahead, on its right) and a cold front (trailing, on its right),
 //   with the warm sector between. The sky at a place is how far ahead of or behind each front it is: ahead
 //   of a warm front cirrus, the high veil, the grey veil, then the rain sheet; behind it damp, dull air
 //   (stratus, a deck); at the cold front a line of towers and a squall; behind it clear air.
 // - Weather cells (D10): towers that build, then storm or fade, born only where the air is unstable: two
-//   on each cold front (out of step, so one storms at a time) and one in the warm sector. Plus, for the
+//   on each cold front (out of step, so one storms at a time; Pace.StormShare of them storm, none that lives in
+//   the seed's weather's first Pace.QuietStart seconds) and one in the warm sector. Plus, for the
 //   first hour, a low whose warm front's veil is overhead at the start in the first minute, and a cell
 //   building in sight of the start ahead of that front, so a new crew has something to read.
 //
@@ -136,7 +138,7 @@ public static class WeatherCells
                 float life = (float)(t - generation * period) / period;
                 int g = (int)(generation & 0x7fffffff);
                 double la = (i + shift + 0.5 + (H(seed, slot, g, 3) - 0.5) * 2f * Jitter) * GridAlong + moved;
-                double lc = (j + 0.5 + (H(seed, slot, g, 4) - 0.5) * 2f * Jitter) * GridAcross;
+                double lc = (j + 0.5 + (H(seed, slot, g, 4) - 0.5) * 2f * Pace.TrackSpread) * GridAcross;
                 var at = ahead * (float)(la - (qa + moved)) + right * (float)(lc - qc) + around;
                 // One slot in five is empty this generation: a spell of fair weather.
                 if (H(seed, slot, g, 5) >= 0.2f && into.lowCount < into.lows.Length)
@@ -212,7 +214,9 @@ public static class WeatherCells
                 float s = (k == 0 ? 0.3f : 0.62f) + (H(seed, cs, cgi, 32) - 0.5f) * 0.16f;
                 at = low.at + alongC * (s * FrontLength) + normalC * 2500f;
                 at -= normalC * (low.bendCold * s * s);
-                fate = H(seed, cs, cgi, 33) < 0.6f;
+                double bornAt = time - (t - cg * period);
+                bool quiet = slot >= 0 && bornAt < Pace.QuietStart && bornAt + period > 0.0;
+                fate = !quiet && H(seed, cs, cgi, 33) < Pace.StormShare;
             }
             else
             {

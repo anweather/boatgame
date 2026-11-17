@@ -496,6 +496,11 @@ public class NetSession : MonoBehaviour
         }
         var pace = Pace.Settings;
         sb.Append(string.Format(inv, " | pace day={0:0.###} begins={1:0.###} weather={2:0.###} from={3:0.###} weathertime={4:0.00}", pace.dayMinutes, pace.startHour, pace.weatherPace, pace.weatherStart, Pace.WeatherNow));
+        var sky = Sky.Instance;
+        var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+        if (sky != null)
+            sb.Append(string.Format(inv, " storm={0:0.0000} stormnow={1:0.0000}", sky.Here.storm,
+                WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.latitude, new WeatherCells.Systems()).storm));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             if (b.TiedTo != null)
                 sb.Append(string.Format(inv, " | {0} tied to post {1} on {2:0.0} m, {3:0.0} m from it", b.design.name, b.TiedTo.Index, b.TieLength,

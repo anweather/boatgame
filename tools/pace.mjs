@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The world's pace checked in play (B43): the day's length and the weather's pace on the running game's clock, a storm brought by the weather's start, a save keeping its pace, and a second player at the host's pace. day, storm and save drive Play mode in the open Editor (the whole game run faster by the multiplier); net runs two copies of the build.
+// The world's pace checked in play (B43): the day's length and the weather's pace on the running game's clock, a storm brought by the weather's start, a save keeping its pace, a second player at the host's pace, and the weather's own storms reaching the village (B48). day, storm, village and save drive Play mode in the open Editor (the whole game run faster by the multiplier); net runs two copies of the build.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
@@ -12,11 +12,17 @@ const usage = `node tools/pace.mjs day [--times 4]
 node tools/pace.mjs storm [--weather-pace 1] [--times 4]
     the raft taken 32 km off the village across the weather's way, where storms pass, and the weather's start set so the
     next storm there comes in 600 s: when the storm overhead passes 0.5, and how the wind and the waves rose around it
+node tools/pace.mjs village [--storms 3] [--lead 2400] [--times 4]
+    the raft tied at the dock and, for each of the village's first storms of a new world (the weather tool's), the
+    weather's start set so that storm comes in --lead seconds: when each sign comes in play (cirrus, the high veil,
+    the grey veil, the storm's towers in sight, the wind rising) and the storm overhead passes 0.5, against the weather
+    tool's forecast for the same settings; and what the storm did to the raft
 node tools/pace.mjs save
     a pace set, saved, changed and the save loaded: the pace after (the save folder is put back after)
-node tools/pace.mjs net <folder> [seconds, default 45]
+node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>]
     two copies of the build, the host at a day of 10 minutes and the weather at twice the pace: the joiner's pace, and
-    how far apart the two have the hour and the wind at the same moment of the shared clock`;
+    how far apart the two have the hour, the wind and the storm overhead at the same moment of the shared clock;
+    --storm-in has the host bring the next storm over the raft that many seconds after it starts`;
 
 const args = process.argv.slice(2);
 const mode = args[0];
@@ -138,6 +144,75 @@ return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.Here.storm.T
   } finally { await stopPlay(); }
 }
 
+const signs = [['cirrus', 2, 0.4], ['the high veil', 3, 0.4], ['the grey veil', 4, 0.4], ['the storm\'s towers within 30 km', 6, 0.5], ['the wind past wind level 3', 7, 3]];
+
+async function village() {
+  const times = flag('--times', 4), count = flag('--storms', 3), lead = flag('--lead', 2400);
+  await startPlay(times);
+  try {
+    const found = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture;
+var storms = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, 0.0, 30 * 86400.0, PaceSettings.Default);
+var r = new System.Text.StringBuilder();
+for (int i = 0; i < storms.Count && i < ${count}; i++) r.Append(storms[i].arrives.ToString("0.000", inv)).Append(' ');
+return r.ToString().Trim();`, { timeoutSeconds: 600 })).split(' ').map(Number);
+    console.log(`the village's first ${found.length} storms in a new world (the weather tool, the default pace): ${found.map((x) => `${f(x)} s (${f(x / 3600, 2)} h)`).join(', ')}`);
+    await editor.evaluate(`Castaway.Instance.SkipToVillage(); return 1;`);
+    await wait(3000);
+    const tied = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
+Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.PainterCleat);
+foreach (var post in Bollard.All) { float e = (post.Top - bow).magnitude; if (e < d) { d = e; best = post; } }
+var flat = new UnityEngine.Vector3(bow.x - best.Top.x, 0f, bow.z - best.Top.z);
+var shift = new UnityEngine.Vector3(best.Top.x, bow.y, best.Top.z) + flat.normalized * 3f - bow;
+var p = raft.Body.position + shift; raft.Body.position = p; raft.transform.position = p; raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
+
+raft.MakeFast(best, 3f);
+return best.Index + " " + (best.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude.ToString("0.0", inv);`)).split(' ');
+    console.log(`the raft made fast to post ${tied[0]} on 3 m of line, its bow ${tied[1]} m from it, the sail down; the whole game ${times} times as fast`);
+    await wait(4000);
+    const results = [];
+    for (let k = 0; k < found.length; k++) {
+      const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
+var q = PaceSettings.Default; q.weatherStart = ${found[k]} - (w + ${lead}); Pace.Use(q);
+var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z);
+var here = WeatherAhead.Storms(1, at, w, ${lead} + 1200.0, Pace.Settings);
+var dock = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, w, ${lead} + 1200.0, Pace.Settings);
+return string.Join(" ", w.ToString("0.000", inv), Pace.Settings.weatherStart.ToString("0.000", inv), here.Count > 0 ? here[0].arrives.ToString("0.000", inv) : "NaN", dock.Count > 0 ? dock[0].arrives.ToString("0.000", inv) : "NaN", at.x.ToString("0.0", inv), at.y.ToString("0.0", inv));`)).split(' ').map(Number);
+      const [w0, start, forecastHere, forecastDock] = set;
+      console.log(`\nstorm ${k + 1}: at ${f(w0)} s of the world's clock the weather's start set to ${f(start, 3)} s; the forecast for the camera's place (${set[4]}, ${set[5]}): a storm overhead at ${f(forecastHere)} s, ${f(forecastHere - w0)} s on; for the dock's head ${f(forecastDock)} s`);
+      console.log(`  the tool, to check it: node tools/weather.mjs village --from ${f(w0, 3)} --weather-start ${f(start, 3)} --hours ${f((lead + 600) / 3600, 2)}`);
+      const rows = await sample(`${raft} var sky = Sky.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var h = sky.Here;
+var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z); var sys = sky.Systems; float near = 1e9f;
+for (int i = 0; i < sys.cellCount; i++) { var c = sys.cells[i]; if (c.fate && c.intensity >= 0.3f) near = UnityEngine.Mathf.Min(near, (c.at - at).magnitude); }
+float tilt = UnityEngine.Vector3.Angle(raft.transform.up, UnityEngine.Vector3.up);
+float off = raft.TiedTo != null ? (raft.TiedTo.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude : -1f;
+return string.Join(" ", GameClock.World.ToString("0.000", inv), h.storm.ToString("0.0000", inv), h.cirrus.ToString("0.000", inv), h.high.ToString("0.000", inv), h.mid.ToString("0.000", inv), h.tops.ToString("0.000", inv),
+  near < 30000f ? "1" : "0", sea.weather.windStrength.ToString("0.000", inv), tilt.ToString("0.0", inv), off.ToString("0.00", inv), Sailor.Mine != null && Sailor.Mine.boat == raft ? "1" : "0", sea.Waves.SignificantHeight.ToString("0.00", inv), (near / 1000f).ToString("0.0", inv));`, w0 + lead + 420);
+      const onset = crossed(rows, 1, 0.5, true);
+      const arrived = onset.length ? onset[0] : NaN;
+      console.log(`  in play: the storm overhead passes 0.5 at ${f(arrived)} s (${f(arrived - w0)} s on): ${f(arrived - forecastHere)} s from the forecast for the camera's place`);
+      const before = rows.filter((r) => r[0] <= arrived);
+      const firsts = [];
+      for (const [name, i, level] of signs) {
+        const start0 = before.length && before[0][i] >= level;
+        const up = crossed(before, i, level, true);
+        const t = start0 ? before[0][0] : up.length ? up[0] : NaN;
+        firsts.push(t);
+        console.log(`  ${name.padEnd(34)} ${start0 ? 'already at the start,' : Number.isFinite(t) ? `from ${f(t)} s,` : 'not before the storm'} ${Number.isFinite(t) ? `${f((arrived - t) / 60, 1)} min before the storm` : ''}`);
+      }
+      const order = firsts.slice(1, 4);
+      const inOrder = order.every((t, i) => i === 0 || (Number.isFinite(t) && Number.isFinite(order[i - 1]) && order[i - 1] <= t));
+      const firstSign = Math.min(...firsts.filter(Number.isFinite));
+      console.log(`  the high veil, the grey veil, the towers: ${inOrder ? 'in that order' : 'NOT in that order'}; from the first sign to the storm overhead ${f((arrived - firstSign) / 60, 1)} min`);
+      const after = rows.filter((r) => r[0] >= arrived - 60);
+      const top = (i) => Math.max(...after.map((r) => r[i]));
+      const lost = after.find((r) => r[10] === 0);
+      console.log(`  through the storm (from a minute before it to 7 min after): the wind up to wind level ${f(top(7), 2)}, waves up to ${f(top(11), 2)} m, the raft tipped up to ${f(top(8), 1)} deg, its bow up to ${f(top(9), 2)} m from the post${after.some((r) => r[9] < 0) ? ', the line let go' : ''}, ${lost ? `the player off it at ${f(lost[0] - arrived)} s` : 'the player aboard throughout'}`);
+      results.push({ arrived, forecastHere, firstSign });
+    }
+    console.log(`\nthe forecast against play: ${results.map((r) => f(r.arrived - r.forecastHere)).join(', ')} s`);
+  } finally { await stopPlay(); }
+}
+
 async function save() {
   const kept = setAside();
   await startPlay(1);
@@ -165,7 +240,8 @@ function rowsOf(text) {
     const w = /wind toward ([\d.]+) at ([\d.]+)/.exec(l);
     const p = /pace day=([\d.]+) begins=([\d.]+) weather=([\d.]+) from=(-?[\d.]+) weathertime=(-?[\d.]+)/.exec(l);
     const who = /^t=[\d.]+ (host|client) .*?clients=(-?\d+)/.exec(l);
-    if (c && w && p && who) rows.push({ who: who[1], clock: +c[1], world: +c[2], hour: +c[3], toward: +w[1], strength: +w[2], pace: p.slice(1, 5).join(' '), weather: +p[5] });
+    const st = /storm=([\d.]+) stormnow=([\d.]+)/.exec(l);
+    if (c && w && p && who) rows.push({ who: who[1], clock: +c[1], world: +c[2], hour: +c[3], toward: +w[1], strength: +w[2], pace: p.slice(1, 5).join(' '), weather: +p[5], storm: st ? +st[1] : NaN, stormNow: st ? +st[2] : NaN });
   }
   return rows;
 }
@@ -173,7 +249,7 @@ function rowsOf(text) {
 async function net() {
   const folder = args[1];
   if (!folder) { console.log(usage); process.exit(1); }
-  const run = Number(args[2] ?? 45);
+  const run = Number(args[2] && !args[2].startsWith('--') ? args[2] : 45);
   if (!existsSync(here.game)) { console.log('no build: node tools/build.mjs first'); process.exit(1); }
   const outDir = path.resolve(folder);
   mkdirSync(outDir, { recursive: true });
@@ -183,7 +259,8 @@ async function net() {
   const kept = setAside();
   const games = [];
   try {
-    games.push(startGame([...common, '-host-local', '-day-minutes', '10', '-weather-pace', '2', '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    const stormIn = flag('--storm-in', NaN);
+    games.push(startGame([...common, '-host-local', '-day-minutes', '10', '-weather-pace', '2', ...(Number.isFinite(stormIn) ? ['-storm-in', String(stormIn)] : []), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
     await wait(6000);
     games.push(startGame([...common, '-join-address', '127.0.0.1', '-net-report', at('client.txt'), '-logFile', at('client.log')]));
     await wait(run * 1000);
@@ -196,7 +273,7 @@ async function net() {
   const host = rowsOf(read('host.txt')).filter((r) => r.who === 'host'), client = rowsOf(read('client.txt')).filter((r) => r.who === 'client');
   if (!host.length || !client.length) { console.log(`no report from ${host.length ? 'the joiner' : 'the host'} with the pace in it`); process.exit(1); }
   console.log(`the host's pace: ${host.at(-1).pace}; the joiner's own at its first report: ${client[0].pace}; at its last: ${client.at(-1).pace}`);
-  let n = 0, hour = 0, strength = 0, angle = 0, weather = 0, samePace = 0;
+  let n = 0, hour = 0, strength = 0, angle = 0, weather = 0, samePace = 0, storm = 0, stormNow = 0, mostStorm = 0;
   for (const c of client) {
     let h = null;
     for (let i = 0; i + 1 < host.length; i++) {
@@ -204,7 +281,8 @@ async function net() {
       if (a.clock <= c.clock && c.clock <= b.clock && b.clock > a.clock) {
         const t = (c.clock - a.clock) / (b.clock - a.clock);
         const turn = ((b.toward - a.toward + 540) % 360) - 180;
-        h = { hour: a.hour + (((b.hour - a.hour + 36) % 24) - 12) * t, strength: a.strength + (b.strength - a.strength) * t, toward: a.toward + turn * t, weather: a.weather + (b.weather - a.weather) * t, pace: a.pace };
+        h = { hour: a.hour + (((b.hour - a.hour + 36) % 24) - 12) * t, strength: a.strength + (b.strength - a.strength) * t, toward: a.toward + turn * t, weather: a.weather + (b.weather - a.weather) * t, pace: a.pace,
+          storm: a.storm + (b.storm - a.storm) * t, stormNow: a.stormNow + (b.stormNow - a.stormNow) * t };
         break;
       }
     }
@@ -214,9 +292,15 @@ async function net() {
     strength = Math.max(strength, Math.abs(c.strength - h.strength));
     angle = Math.max(angle, Math.abs((((c.toward - h.toward) % 360) + 540) % 360 - 180));
     weather = Math.max(weather, Math.abs(c.weather - h.weather));
+    if (Number.isFinite(c.storm) && Number.isFinite(h.storm)) {
+      storm = Math.max(storm, Math.abs(c.storm - h.storm));
+      stormNow = Math.max(stormNow, Math.abs(c.stormNow - h.stormNow));
+      mostStorm = Math.max(mostStorm, c.stormNow, h.stormNow);
+    }
     samePace++;
   }
   console.log(`${n} moments of the shared clock with the joiner at the host's pace: the hour at most ${f(hour * 60, 2)} minutes of the day apart, the wind at most ${f(angle, 2)} degrees and ${f(strength, 3)} of a wind level apart, the weather's time ${f(weather, 2)} s apart`);
+  console.log(`the storm overhead: at most ${f(mostStorm, 2)} on either machine; the two at most ${f(stormNow, 4)} apart at the same moment (the weather at the camera then), ${f(storm, 4)} as each sky last had it (refreshed every 0.5 s of game time on each)`);
   console.log(`the hour over the run: the host's from ${f(host[0].hour, 3)} to ${f(host.at(-1).hour, 3)} in ${f(host.at(-1).clock - host[0].clock)} s of the shared clock (a day of 10 minutes: 0.04 hours a second)`);
   writeFileSync(at('pace.txt'), `${n} ${hour} ${angle} ${strength} ${weather}\n`);
 }
@@ -225,6 +309,7 @@ try {
   if (mode === 'day') await day();
   else if (mode === 'storm') await storm();
   else if (mode === 'save') await save();
+  else if (mode === 'village') await village();
   else if (mode === 'net') await net();
   else { console.log(usage); process.exit(1); }
 } catch (e) { editor.fail(e); }

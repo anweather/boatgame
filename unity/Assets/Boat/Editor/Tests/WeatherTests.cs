@@ -3,7 +3,8 @@ using UnityEngine;
 
 // The weather (D11): a pure function of the seed, the clock and the place; every field in 0..1; a warm
 // front's signs come in order, about ten minutes from the first overhead to the rain; the wind turns at
-// a cold front; nothing jumps; and never more than two storms near one place.
+// a cold front; nothing jumps; never more than two storms near one place; and storms reach the home waters, but not
+// in the quiet start (B48).
 public class WeatherTests
 {
     const int Seed = 1;
@@ -144,6 +145,19 @@ public class WeatherTests
                 last = l;
                 lastWind = w;
             }
+        }
+    }
+
+    [Test]
+    public void StormsReachTheHomeWatersButNotInTheQuietStart()
+    {
+        var home = IslandPlan.Home(Seed);
+        var wreck = IslandPlan.Wreck(Seed);
+        foreach (var at in new[] { home.DockHead, wreck.dockFrom, 0.5f * (home.DockHead + wreck.dockFrom) })
+        {
+            var storms = WeatherAhead.Storms(Seed, at, 0.0, 4 * 86400.0, PaceSettings.Default);
+            Assert.Greater(storms.Count, 0, $"a storm over {at} in four days");
+            Assert.Greater(storms[0].arrives, (double)Pace.QuietStart, $"none over {at} in the quiet start");
         }
     }
 
