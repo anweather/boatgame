@@ -4,12 +4,22 @@ using UnityEngine;
 // The world's time and the test's own weather, shared (D3): everything else about the world (the
 // waves, the weather, the islands, the birds and fish) comes out of the seed and the clock the same
 // on every machine, so only the clock is sent. The host's clock is the clock: how far it is from the
-// network's own time, how far the world's time has been hurried ahead of it (F5), and how far the day
-// has been moved (9, 0). And the wind when it has been taken over by hand ([ ] , .), which is the
-// host's to set.
+// network's own time and how fast it runs against it (the game clock's multiplier, Shift F5), how far the
+// world's time has been hurried ahead of it (F5), and how far the day has been moved (9, 0). And the wind when it
+// has been taken over by hand ([ ] , .), which is the host's to set.
+public struct HostClock : INetworkSerializeByMemcpy, System.IEquatable<HostClock>
+{
+    public double now, server;
+    public float times;
+
+    public double At(double serverNow) => now + (serverNow - server) * times;
+
+    public bool Equals(HostClock o) => now == o.now && server == o.server && times == o.times;
+}
+
 public class NetWorld : NetworkBehaviour
 {
-    readonly NetworkVariable<double> clockAhead = new();   // the sea's clock less the network's time
+    readonly NetworkVariable<HostClock> hostClock = new(new HostClock { times = 1f });
     readonly NetworkVariable<double> worldAhead = new();
     readonly NetworkVariable<float> hourShift = new();
     readonly NetworkVariable<bool> byHand = new();
@@ -54,12 +64,16 @@ public class NetWorld : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (!IsServer) GameClock.UseHost(() => NetworkManager.ServerTime.Time + clockAhead.Value);
+        if (!IsServer) GameClock.UseHost(() => hostClock.Value.At(NetworkManager.ServerTime.Time));
     }
 
     public override void OnNetworkDespawn()
     {
-        if (!IsServer) GameClock.UseReal();
+        if (!IsServer)
+        {
+            GameClock.UseReal();
+            GameClock.SetMultiplier(1f);
+        }
     }
 
     void Update()
@@ -96,8 +110,9 @@ public class NetWorld : NetworkBehaviour
                     if (Quaternion.Angle(turn, partTurn[i]) > 1.5f) partTurn[i] = turn;
                 }
             }
-            double ahead = GameClock.Now - NetworkManager.ServerTime.Time;
-            if (System.Math.Abs(ahead - clockAhead.Value) > 0.02) clockAhead.Value = ahead;
+            double server = NetworkManager.ServerTime.Time;
+            if (hostClock.Value.times != GameClock.Multiplier || System.Math.Abs(GameClock.Now - hostClock.Value.At(server)) > 0.02)
+                hostClock.Value = new HostClock { now = GameClock.Now, server = server, times = GameClock.Multiplier };
             if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;
             if (sky != null)
             {
@@ -120,6 +135,7 @@ public class NetWorld : NetworkBehaviour
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         GameClock.Speed = 1f;
         GameClock.Ahead = worldAhead.Value;
+        if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
         if (sky != null)
         {
             sky.HourShift = hourShift.Value;

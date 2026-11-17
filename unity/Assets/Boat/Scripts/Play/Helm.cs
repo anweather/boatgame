@@ -139,9 +139,14 @@ public class Helm : MonoBehaviour
         // The wind keys take the wind from the weather; backslash gives it back.
         if (byHand && Sky.Instance != null) Sky.Instance.driveSea = false;
         if (kb.backslashKey.wasPressedThisFrame && Sky.Instance != null) Sky.Instance.driveSea = true;
-        // Time hurried on (the day, the weather, the clouds; not the waves): F5 steps it faster, F4 puts it back.
-        if (kb.f5Key.wasPressedThisFrame) GameClock.Faster();
-        if (kb.f4Key.wasPressedThisFrame) GameClock.Speed = 1f;
+        bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+        if (kb.f5Key.wasPressedThisFrame && !shift) GameClock.Faster();
+        if (kb.f5Key.wasPressedThisFrame && shift && GameClock.SourceKind != GameClock.Kind.Host) GameClock.Quicker();
+        if (kb.f4Key.wasPressedThisFrame)
+        {
+            GameClock.Speed = 1f;
+            if (GameClock.SourceKind != GameClock.Kind.Host) GameClock.SetMultiplier(1f);
+        }
         // The time of day: 9 earlier, 0 later, half an hour a press (the test's own keys).
         if (Sky.Instance != null)
         {

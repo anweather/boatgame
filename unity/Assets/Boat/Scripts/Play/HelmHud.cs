@@ -125,6 +125,7 @@ public class HelmHud : MonoBehaviour
             if (hands.LookingAt != null) text += $"\nLooking at: <b>{hands.LookingAt.Label}</b> ({hands.LookingAt.Use})";
         }
         text += "\n" + Strains(boat);
+        if (GameClock.Multiplier != 1f) text += $"\n<color=#ffcc55><b>Game x{GameClock.Multiplier:0}</b> (all of it, the waves and the boats too)</color>";
         if (GameClock.Speed != 1f) text += $"\n<color=#ffcc55><b>Time x{GameClock.Speed:0}</b> (the day, the weather and the clouds; the waves keep their own speed)</color>";
         if (showKeys)
             text += "\n<color=#aaaaaa>" + (helm.aboard
@@ -132,7 +133,7 @@ public class HelmHud : MonoBehaviour
                 : "W/S row or motor · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail · RMB look · wheel zoom")
                 + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
-                  "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>H</b> hides the keys" +
+                  "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>Shift F5</b> the whole game faster (x2, 4, 8)   <b>H</b> hides the keys" +
                   "\n<b>F6</b> jump to the raft built   <b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n<b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>F9</b> to the open sea   <b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> the menu (play together, save, load, leave)</color>";
         var net = NetSession.Instance;
         if (net != null) text += "\n<b>Together:</b> " + net.Status;

@@ -118,6 +118,20 @@ if [ "$4" = warp ]; then
     echo "$who, before the jump:  $(grep -m1 'clients=' "$out/$who.txt" | sed 's/listening=[A-Za-z]* clients=[-0-9]* //' | cut -c1-250)"
     echo "$who, at the end:       $(tail -1 "$out/$who.txt" | sed 's/listening=[A-Za-z]* clients=[-0-9]* //' | cut -c1-250)"
   done
+  python - "$out" <<'EOF'
+import re, sys, os
+folder = sys.argv[1]
+for who in ('host', 'client'):
+    rows = []
+    for line in open(os.path.join(folder, who + '.txt')):
+        m = re.search(r't=([\d.]+) .*?clock=([\d.]+) world=([\d.]+) hour=[-\d.]+ times=([\d.]+)', line)
+        if m: rows.append(tuple(map(float, m.groups())))
+    fast = [r for r in rows if r[3] > 1.5]
+    if len(fast) < 3:
+        print(f"{who}: the whole game was never hurried ({len(fast)} lines at times 2)"); continue
+    a, b = fast[1], fast[-1]
+    print(f"{who}: the whole game at x{b[3]:.0f} for {b[0] - a[0]:.0f} s of real time: the shared clock ran {(b[1] - a[1]) / (b[0] - a[0]):.2f} s a second, the world's {(b[2] - a[2]) / (b[0] - a[0]):.2f}")
+EOF
 fi
 if [ "$4" = build ]; then
   python - "$out" <<'EOF'
