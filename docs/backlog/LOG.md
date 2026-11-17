@@ -1875,7 +1875,7 @@ entry is in `docs/backlog/README.md`.
     the test file in `core/Tests/Tests.csproj` once.
   - The scripted run unchanged: on the tip it branched from (830a81b), full 96b6cbe74c6d and quick 29a7c2022c9c;
     on the branch the same two hashes, only the slowest frames differ (17 to 30 ms against 18 to 27 and so on).
-    After rebasing over B53 (the calm lagoon): the quick run 0b838e993080 on the tip (5d233c0) and on the rebased branch alike.
+    After rebasing over B53 (the calm lagoon): the quick run 0b838e993080 on the tip (5d233c0) and on the rebased branch alike, and again after rebasing over B62 (the rays at sunrise).
   - Two players: `net.mjs 30` 0.39 m apart at most (0.43 before), both see both, the rudder 35; `net.mjs save` and
     `breeze` as on the tip (the breeze 0.00 deg, 0.000 apart). `pace.mjs save`: "the pace it was saved with",
     the breeze at the dock kept through a save.
