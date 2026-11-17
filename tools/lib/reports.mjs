@@ -238,7 +238,7 @@ export function events(logs, folder, sep = '/') {
   for (const name of Object.keys(logs).sort()) if (/exception/i.test(logs[name])) lines.push(`an exception in ${folder}${sep}${name}.log`);
   const counts = new Map();
   for (const name of Object.keys(logs)) for (const l of linesOf(logs[name])) if (/NET VOICE|NET STATUS could|NET PULL|NET WARP|NET FASTER|NET STORM/.test(l)) counts.set(l, (counts.get(l) ?? 0) + 1);
-  for (const l of [...counts.keys()].sort()) lines.push(`${String(counts.get(l)).padStart(7)} ${l}`.slice(0, 200));
+  for (const l of [...counts.keys()].sort((a, b) => a.localeCompare(b, 'en'))) lines.push(`${String(counts.get(l)).padStart(7)} ${l}`.slice(0, 200));
   return lines;
 }
 

@@ -100,3 +100,27 @@ test('the voice to send is twenty seconds of 16-bit mono at 48 kHz', () => {
   assert.equal(w.readUInt32LE(24), 48000);
   assert.equal(w.length, 44 + 48000 * 20 * 2);
 });
+
+test('the build run: the lines the old Python printed for the same logs', () => {
+  assert.deepEqual(reports.build(read('netbuild', 'host.log'), read('netbuild', 'client.log')), [
+    "build: the two agreed on every part's state and the logs laid at 165 of 166 moments; the longest disagreement 0.5 s (at clock 30.0: host [1, 1, 0, 0, 0] logs 4, joiner [1, 1, 2, 0, 0] logs 4)",
+    "build: a part lying still, the two had it at most 0.00 m apart (208 looks)",
+    "build: on the host's machine the part the other carried was at most 1.31 m from the other's eyes (7 looks)",
+    "build: on the joiner's machine the part the other carried was at most 1.31 m from the other's eyes (20 looks)",
+    "build: the host at the end: done=True logs=6 raft at (531.46, 853.05) stowed=False",
+    "build: the joiner at the end: done=True logs=6 raft at (531.47, 852.97) stowed=False",
+    "build: the raft 0.08 m apart at the end",
+    "build: the race, on the host's machine 2 to 3.5 s after: part 2's state 2,2,2,0; in its own hands 2,2,2,-1",
+    "build: the race, on the joiner's machine 2 to 3.5 s after: part 2's state 2,2,2,2; in its own hands -1,-1,-1,-1",
+  ]);
+});
+
+test('the tie run: the lines the old shell printed for the same reports', () => {
+  assert.deepEqual(reports.tie({ host: read('nettie', 'host.log'), client: read('nettie', 'client.log') }, run('nettie')), [
+    "NET TIE the joiner lets go of the painter looking at post 1: holding Painter/Halyard, aboard Log raft, the bow 2.6 m fro",
+    "NET TIE the host lays the raft at the dock's head (again every 2 s until it is tied)",
+    "NET MOOR made fast to post 1 on 2.6 m",
+    "tie: on the host's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
+    "tie: on the client's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
+  ]);
+});
