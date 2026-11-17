@@ -33,6 +33,10 @@ public static class WeatherTables
                 return said + "; " + pace + "#" + WeatherAhead.BreezeReach(seed, pace);
             case "script":
                 return AtTheStart();
+            case "kinds":
+                return Kinds();
+            case "kind":
+                return Kind(seed, At(1), At(2), Where(At(2)), Flag("--from", 0.0), double.Parse(At(3), Inv), At(4) == "1", pace, said);
         }
         throw new System.ArgumentException("no table called " + (words.Length > 0 ? words[0] : "(none)"));
     }
@@ -71,44 +75,70 @@ public static class WeatherTables
 
     public static PaceSettings Flagged(PaceSettings pace, string flags, ref string said)
     {
-        var given = new System.Collections.Generic.Dictionary<string, double>();
-        var words = flags.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
-        for (int i = 0; i + 1 < words.Length; i++)
-            if (words[i].StartsWith("--") && double.TryParse(words[i + 1], NumberStyles.Float, Inv, out double v)) given[words[i]] = v;
-        bool Has(string name, out double v) => given.TryGetValue(name, out v);
-        bool changed = false;
-        if (Has("--great-share", out double x)) { pace.greatShare = (float)x; changed = true; }
-        if (Has("--storm-dial", out x)) { pace.stormDial = (float)x; changed = true; }
-        if (changed) said += ", changed by the flags";
-        changed = false;
-        if (Has("--seas-km", out x)) { pace.seasKm = (float)x; changed = true; }
-        if (Has("--seas-wide-km", out x)) { pace.seasWideKm = (float)x; changed = true; }
-        if (Has("--seas-share", out x)) { pace.seasShare = (float)x; changed = true; }
-        if (Has("--seas-great", out x)) { pace.seasGreat = (float)x; changed = true; }
-        if (changed) said += ", changed by the flags";
-        changed = false;
-        if (Has("--home-km", out x)) { pace.homeKm = (float)x; changed = true; }
-        if (Has("--home-fade-km", out x)) { pace.homeFadeKm = (float)x; changed = true; }
-        if (Has("--home-share", out x)) { pace.homeShare = (float)x; changed = true; }
-        if (changed) said += ", changed by the flags";
-        changed = false;
-        if (Has("--sea-breeze", out x)) { pace.seaBreeze = (float)x; changed = true; }
-        if (Has("--land-breeze", out x)) { pace.landBreeze = (float)x; changed = true; }
-        if (Has("--breeze-km", out x)) { pace.breezeKm = (float)x; changed = true; }
-        if (changed) said += ", changed by the flags";
-        changed = false;
-        if (Has("--storm-days", out x)) { pace.stormDays = (float)x; changed = true; }
-        if (Has("--storm-minutes", out x)) { pace.stormMinutes = (float)x; changed = true; }
-        if (Has("--sign-minutes", out x)) { pace.signMinutes = (float)x; changed = true; }
-        if (Has("--quiet-days", out x)) { pace.quietDays = (float)x; changed = true; }
-        if (changed) said += ", changed by the flags";
-        changed = false;
-        if (Has("--day-minutes", out x)) { pace.dayMinutes = (float)x; changed = true; }
-        if (Has("--start-hour", out x)) { pace.startHour = (float)x; changed = true; }
-        if (Has("--weather-pace", out x)) { pace.weatherPace = (float)x; changed = true; }
-        if (Has("--weather-start", out x)) { pace.weatherStart = x; changed = true; }
+        pace = PaceSettings.FromFlags(flags.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries), "--", pace, out bool changed);
         if (changed) said += ", changed by the flags";
         return pace.Fit();
+    }
+
+    public static string Kinds()
+    {
+        var r = new StringBuilder();
+        foreach (var k in WeatherKinds.All)
+        {
+            r.Append(k.Name).Append('|').Append(k.Over.ToString("0.##", Inv)).Append('|');
+            foreach (var st in k.Settings)
+                r.Append(string.Format(Inv, "{0} {1} {2:0.###} {3:0.###} {4:0.###} {5};", st.name, st.Flag, st.byDefault, st.least, st.most, st.what));
+            r.Append('|');
+            foreach (var sign in k.Signs) r.Append(string.Format(Inv, "{0} {1:0.###} {2:0.###} {3} {4};", sign.name, sign.lead, sign.at, sign.needed ? 1 : 0, sign.ordered ? 1 : 0));
+            r.Append('\n');
+        }
+        return r.ToString();
+    }
+
+    public static string Kind(int seed, string kindName, string name, Vector2 place, double from, double days, bool list, PaceSettings pace, string said)
+    {
+        var kind = WeatherKinds.Named(kindName) ?? throw new System.ArgumentException("no kind of weather called " + kindName);
+        double span = days * pace.DaySeconds;
+        var spells = WeatherKinds.Spells(kind, seed, place, from, span, pace);
+        var s = new WeatherCells.Systems();
+        float now = kind.Here(seed, place, from, pace, 0f, s);
+        double on = 0.0, least = double.PositiveInfinity, most = 0.0, shortest = double.PositiveInfinity, longest = 0.0, leastLead = double.PositiveInfinity;
+        int bare = 0, outOfOrder = 0;
+        var each = new StringBuilder();
+        bool signed = kind.Signs.Length > 0;
+        for (int i = 0; i < spells.Count; i++)
+        {
+            var sp = spells[i];
+            double goes = double.IsNaN(sp.goes) ? from + span : sp.goes;
+            on += goes - sp.comes;
+            if (!double.IsNaN(sp.goes))
+            {
+                shortest = System.Math.Min(shortest, sp.goes - sp.comes);
+                longest = System.Math.Max(longest, sp.goes - sp.comes);
+            }
+            if (i > 0)
+            {
+                least = System.Math.Min(least, sp.comes - spells[i - 1].comes);
+                most = System.Math.Max(most, sp.comes - spells[i - 1].comes);
+            }
+            var signs = signed && sp.comes > from ? WeatherKinds.SignsBefore(kind, seed, place, sp.comes, pace) : null;
+            if (signs != null)
+            {
+                if (WeatherKinds.Bare(kind, signs)) bare++;
+                if (!WeatherKinds.InOrder(kind, signs)) outOfOrder++;
+                double lead = sp.comes - WeatherKinds.First(signs);
+                if (!double.IsNaN(lead)) leastLead = System.Math.Min(leastLead, lead);
+            }
+            if (!list) continue;
+            each.Append(string.Format(Inv, "{0:0.0} {1:0.0} {2:0.00}", sp.comes, sp.goes, sp.most));
+            if (signs != null) foreach (double at in signs) each.Append(string.Format(Inv, " {0:0.0}", sp.comes - at));
+            each.Append(';');
+        }
+        var signNames = new StringBuilder();
+        foreach (var sign in kind.Signs) signNames.Append(sign.name).Append(';');
+        return string.Join("|", kind.Name, name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), now.ToString("0.000", Inv),
+            spells.Count, spells.Count > 0 ? (spells[0].comes - from).ToString("0.0", Inv) : "NaN", least.ToString("0", Inv), most.ToString("0", Inv), shortest.ToString("0", Inv), longest.ToString("0", Inv),
+            (on / span).ToString("0.000", Inv), signed ? bare.ToString(Inv) : "-", signed ? outOfOrder.ToString(Inv) : "-", leastLead.ToString("0", Inv), signNames, each);
     }
 
     public static string Breeze(int seed, Vector2 place, int day, bool strong, PaceSettings pace, string said, float latitude)

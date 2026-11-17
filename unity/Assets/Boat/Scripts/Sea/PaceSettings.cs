@@ -1,90 +1,52 @@
+using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using UnityEngine;
 
-// The world's pace as numbers (B43, B50, B55, B61; Pace.cs says what each one is): the settings a world is played at, shared between players and kept in a save, and the pace the world is at now. No engine in it, so the .NET build (core/) has the same pace; reading it from a file and the command line, and changing it in play, are in Pace.cs.
+// The world's pace as numbers (B43; Pace.cs says what each one is): how long a day is, the hour the world begins at, how fast the weather runs and from where, and every kind of weather's settings (W01, WeatherKind: each kind declares its own, held here by their place in the list), shared between players byte for byte and kept in a save; read from and written to pace.json's text and the command line from the declarations. No engine in it, so the .NET build (core/) has the same pace; the file, the command line at the start and changing it in play are in Pace.cs.
 [System.Serializable]
 public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEquatable<PaceSettings>
 {
     public float dayMinutes, startHour, weatherPace;
     public double weatherStart;
-    public float stormDays, stormMinutes, signMinutes, quietDays;
-    public float greatShare, stormDial;
-    public float seasKm, seasWideKm, seasShare, seasGreat;
-    public float homeKm, homeFadeKm, homeShare;
-    public float seaBreeze, landBreeze, breezeKm;
-    public float seaBreezeFrom, seaBreezeMost, seaBreezeTo, landBreezeFrom, landBreezeMost, landBreezeTo;
+    [System.NonSerialized] public WeatherDials dials;
 
-    public static PaceSettings Default => new()
+    public float this[WeatherSetting s]
     {
-        dayMinutes = 20f, startHour = 10f, weatherPace = 1f, weatherStart = 0.0,
-        stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, quietDays = 1f, greatShare = 0.2f, stormDial = 1f,
-        seasKm = 25f, seasWideKm = 12f, seasShare = 0.8f, seasGreat = 0.7f,
-        homeKm = 6f, homeFadeKm = 4f, homeShare = 0f,
-        seaBreeze = 2f, landBreeze = 3f, breezeKm = 3f,
-        seaBreezeFrom = 11f, seaBreezeMost = 15f, seaBreezeTo = 20f, landBreezeFrom = 21f, landBreezeMost = 5.5f, landBreezeTo = 11f,
-    };
+        get => dials[s.Slot];
+        set => dials[s.Slot] = value;
+    }
+
+    public static PaceSettings Default
+    {
+        get
+        {
+            var p = new PaceSettings { dayMinutes = 20f, startHour = 10f, weatherPace = 1f, weatherStart = 0.0 };
+            foreach (var s in WeatherKinds.Settings) p[s] = s.byDefault;
+            return p;
+        }
+    }
 
     public bool Given => dayMinutes > 0f && weatherPace > 0f;
 
-    public bool StormsGiven => stormDays > 0f && stormMinutes > 0f && signMinutes > 0f;
+    public bool KindGiven(WeatherKind kind) => kind.Given(this);
 
-    public bool HomeGiven => homeKm > 0f || homeFadeKm > 0f || homeShare > 0f;
-
-    public bool BreezeGiven => seaBreeze > 0f || landBreeze > 0f || breezeKm > 0f || seaBreezeFrom > 0f || seaBreezeMost > 0f || seaBreezeTo > 0f
-        || landBreezeFrom > 0f || landBreezeMost > 0f || landBreezeTo > 0f;
-
-    public PaceSettings WithBreezeOf(PaceSettings o)
+    public PaceSettings WithKindOf(WeatherKind kind, PaceSettings o)
     {
         var p = this;
-        p.seaBreeze = o.seaBreeze;
-        p.landBreeze = o.landBreeze;
-        p.breezeKm = o.breezeKm;
-        p.seaBreezeFrom = o.seaBreezeFrom;
-        p.seaBreezeMost = o.seaBreezeMost;
-        p.seaBreezeTo = o.seaBreezeTo;
-        p.landBreezeFrom = o.landBreezeFrom;
-        p.landBreezeMost = o.landBreezeMost;
-        p.landBreezeTo = o.landBreezeTo;
-        return p;
-    }
-
-    public PaceSettings WithHomeOf(PaceSettings o)
-    {
-        var p = this;
-        p.homeKm = o.homeKm;
-        p.homeFadeKm = o.homeFadeKm;
-        p.homeShare = o.homeShare;
+        foreach (var s in kind.Settings) p[s] = o[s];
         return p;
     }
 
     public PaceSettings FilledFrom(PaceSettings o)
     {
-        var p = StormsGiven ? this : WithStormsOf(o);
-        p = p.HomeGiven ? p : p.WithHomeOf(o);
-        return p.BreezeGiven ? p : p.WithBreezeOf(o);
-    }
-
-    public PaceSettings WithStormsOf(PaceSettings o)
-    {
         var p = this;
-        p.stormDays = o.stormDays;
-        p.stormMinutes = o.stormMinutes;
-        p.signMinutes = o.signMinutes;
-        p.quietDays = o.quietDays;
-        p.greatShare = o.greatShare;
-        p.stormDial = o.stormDial;
-        p.seasKm = o.seasKm;
-        p.seasWideKm = o.seasWideKm;
-        p.seasShare = o.seasShare;
-        p.seasGreat = o.seasGreat;
-        return p.WithHomeOf(o).WithBreezeOf(o);
+        foreach (var kind in WeatherKinds.All)
+            if (!kind.Given(this)) p = p.WithKindOf(kind, o);
+        return p;
     }
 
     public double DaySeconds => dayMinutes * 60.0;
-
-    public double StormSeconds => stormDays * DaySeconds;
-
-    public double QuietSeconds => quietDays * DaySeconds;
 
     public double Weather(double world) => world * weatherPace + weatherStart;
 
@@ -94,53 +56,246 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
 
     public float HourAt(double world, float hourShift) => (float)(Days(world, hourShift) % 1.0 * 24.0);
 
-    public PaceSettings Fit() => new()
+    public PaceSettings Fit()
     {
-        dayMinutes = Mathf.Clamp(dayMinutes, 1f, 24f * 60f),
-        startHour = Mathf.Repeat(startHour, 24f),
-        weatherPace = Mathf.Clamp(weatherPace, 0.05f, 60f),
-        weatherStart = double.IsNaN(weatherStart) || double.IsInfinity(weatherStart) ? 0.0 : weatherStart,
-        stormDays = Mathf.Clamp(stormDays, 0.05f, 100f),
-        stormMinutes = Mathf.Clamp(stormMinutes, 0.5f, 60f),
-        signMinutes = Mathf.Clamp(signMinutes, 1f, 60f),
-        quietDays = Mathf.Clamp(quietDays, 0f, 100f),
-        greatShare = Mathf.Clamp01(greatShare),
-        stormDial = Mathf.Clamp(stormDial, 0f, 2f),
-        seasKm = Mathf.Clamp(seasKm, 0f, 500f),
-        seasWideKm = Mathf.Clamp(seasWideKm, 0f, 200f),
-        seasShare = Mathf.Clamp(seasShare, 0f, 0.95f),
-        seasGreat = Mathf.Clamp01(seasGreat),
-        homeKm = Mathf.Clamp(homeKm, 0f, 200f),
-        homeFadeKm = Mathf.Clamp(homeFadeKm, 0f, 100f),
-        homeShare = Mathf.Clamp01(homeShare),
-        seaBreeze = Mathf.Clamp(seaBreeze, 0f, 4f),
-        landBreeze = Mathf.Clamp(landBreeze, 0f, 4f),
-        breezeKm = Mathf.Clamp(breezeKm, 0f, 50f),
-        seaBreezeFrom = Mathf.Repeat(seaBreezeFrom, 24f),
-        seaBreezeMost = Mathf.Repeat(seaBreezeMost, 24f),
-        seaBreezeTo = Mathf.Repeat(seaBreezeTo, 24f),
-        landBreezeFrom = Mathf.Repeat(landBreezeFrom, 24f),
-        landBreezeMost = Mathf.Repeat(landBreezeMost, 24f),
-        landBreezeTo = Mathf.Repeat(landBreezeTo, 24f),
-    };
+        var p = new PaceSettings
+        {
+            dayMinutes = Mathf.Clamp(dayMinutes, 1f, 24f * 60f),
+            startHour = Mathf.Repeat(startHour, 24f),
+            weatherPace = Mathf.Clamp(weatherPace, 0.05f, 60f),
+            weatherStart = double.IsNaN(weatherStart) || double.IsInfinity(weatherStart) ? 0.0 : weatherStart,
+        };
+        foreach (var s in WeatherKinds.Settings) p[s] = s.Fit(this[s]);
+        return p;
+    }
 
-    public bool Equals(PaceSettings o) => dayMinutes == o.dayMinutes && startHour == o.startHour && weatherPace == o.weatherPace && weatherStart == o.weatherStart
-        && stormDays == o.stormDays && stormMinutes == o.stormMinutes && signMinutes == o.signMinutes && quietDays == o.quietDays
-        && greatShare == o.greatShare && stormDial == o.stormDial
-        && seasKm == o.seasKm && seasWideKm == o.seasWideKm && seasShare == o.seasShare && seasGreat == o.seasGreat
-        && homeKm == o.homeKm && homeFadeKm == o.homeFadeKm && homeShare == o.homeShare
-        && seaBreeze == o.seaBreeze && landBreeze == o.landBreeze && breezeKm == o.breezeKm
-        && seaBreezeFrom == o.seaBreezeFrom && seaBreezeMost == o.seaBreezeMost && seaBreezeTo == o.seaBreezeTo
-        && landBreezeFrom == o.landBreezeFrom && landBreezeMost == o.landBreezeMost && landBreezeTo == o.landBreezeTo;
+    public bool Equals(PaceSettings o) => dayMinutes == o.dayMinutes && startHour == o.startHour && weatherPace == o.weatherPace && weatherStart == o.weatherStart && dials.Equals(o.dials);
 
     public override bool Equals(object o) => o is PaceSettings p && Equals(p);
 
-    public override int GetHashCode() => System.HashCode.Combine(System.HashCode.Combine(dayMinutes, startHour, weatherPace, weatherStart), stormDays, stormMinutes, signMinutes, quietDays, greatShare, System.HashCode.Combine(stormDial, seasKm, seasWideKm, seasShare, seasGreat, homeKm, homeFadeKm, System.HashCode.Combine(homeShare, seaBreeze, landBreeze, breezeKm, seaBreezeFrom, seaBreezeMost, seaBreezeTo, System.HashCode.Combine(landBreezeFrom, landBreezeMost, landBreezeTo))));
+    public override int GetHashCode() => System.HashCode.Combine(dayMinutes, startHour, weatherPace, weatherStart, dials.GetHashCode());
 
-    public override string ToString() => string.Format(CultureInfo.InvariantCulture,
-        "a day of {0:0.##} min, the world begins at {1:0.##} h, the weather at {2:0.##} times from {3:0.#} s into the seed's weather, a storm every {4:0.###} days {5:0.##} min overhead with {6:0.##} min of signs, none in the first {7:0.##} days, {8:0.##} of them great, the dial at {9:0.##}, the stormy seas {10:0.#} km off {11:0.#} km wide, a storm overhead {12:0.##} of the time there, {13:0.##} of them great, the home waters {14:0.#} km fading over {15:0.#} km, {16:0.##} as stormy, the sea breeze to wind level {17:0.##} from {18:0.##} h, strongest at {19:0.##} h, to {20:0.##} h, the land breeze to {21:0.##} from {22:0.##} h, strongest at {23:0.##} h, to {24:0.##} h, {25:0.##} km out",
-        dayMinutes, startHour, weatherPace, weatherStart, stormDays, stormMinutes, signMinutes, quietDays, greatShare, stormDial, seasKm, seasWideKm, seasShare, seasGreat, homeKm, homeFadeKm, homeShare,
-        seaBreeze, seaBreezeFrom, seaBreezeMost, seaBreezeTo, landBreeze, landBreezeFrom, landBreezeMost, landBreezeTo, breezeKm);
+    public override string ToString()
+    {
+        var r = new StringBuilder(string.Format(Inv,
+            "a day of {0:0.##} min, the world begins at {1:0.##} h, the weather at {2:0.##} times from {3:0.#} s into the seed's weather",
+            dayMinutes, startHour, weatherPace, weatherStart));
+        foreach (var kind in WeatherKinds.All)
+        {
+            string said = kind.Say(this);
+            if (!string.IsNullOrEmpty(said)) r.Append(", ").Append(said);
+        }
+        return r.ToString();
+    }
+
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    public string ToJson()
+    {
+        var r = new StringBuilder("{\n");
+        r.Append("    \"dayMinutes\": ").Append(Number(dayMinutes)).Append(",\n");
+        r.Append("    \"startHour\": ").Append(Number(startHour)).Append(",\n");
+        r.Append("    \"weatherPace\": ").Append(Number(weatherPace)).Append(",\n");
+        r.Append("    \"weatherStart\": ").Append(weatherStart.ToString("R", Inv));
+        foreach (var s in WeatherKinds.Settings) r.Append(",\n    \"").Append(s.name).Append("\": ").Append(Number(this[s]));
+        return r.Append("\n}\n").ToString();
+    }
+
+    static string Number(float v) => v.ToString("R", Inv);
+
+    static readonly System.Text.RegularExpressions.Regex Pair = new("\"(\\w+)\"\\s*:\\s*(-?[0-9][0-9.eE+-]*)");
+
+    public static PaceSettings FromJson(string text, PaceSettings start, out bool any, bool kindsOnly = false)
+    {
+        var p = start;
+        any = false;
+        foreach (System.Text.RegularExpressions.Match m in Pair.Matches(text ?? ""))
+        {
+            if (!double.TryParse(m.Groups[2].Value, NumberStyles.Float, Inv, out double v)) continue;
+            var s = kindsOnly ? WeatherKinds.ByName(m.Groups[1].Value) : null;
+            if (kindsOnly && s == null) continue;
+            any |= p.Set(m.Groups[1].Value, v);
+        }
+        return p;
+    }
+
+    public static string Inside(string json, string key)
+    {
+        int at = json.IndexOf("\"" + key + "\"", System.StringComparison.Ordinal);
+        if (at < 0) return "";
+        int open = json.IndexOf('{', at);
+        if (open < 0) return "";
+        int depth = 0;
+        for (int i = open; i < json.Length; i++)
+        {
+            if (json[i] == '{') depth++;
+            else if (json[i] == '}' && --depth == 0) return json.Substring(open, i - open + 1);
+        }
+        return "";
+    }
+
+    public bool Set(string name, double v)
+    {
+        switch (name)
+        {
+            case "dayMinutes": dayMinutes = (float)v; return true;
+            case "startHour": startHour = (float)v; return true;
+            case "weatherPace": weatherPace = (float)v; return true;
+            case "weatherStart": weatherStart = v; return true;
+        }
+        var s = WeatherKinds.ByName(name);
+        if (s == null) return false;
+        this[s] = (float)v;
+        return true;
+    }
+
+    public static PaceSettings FromFlags(IList<string> words, string dash, PaceSettings start, out bool any)
+    {
+        var p = start;
+        any = false;
+        for (int i = 0; i + 1 < words.Count; i++)
+        {
+            string w = words[i];
+            if (!w.StartsWith(dash, System.StringComparison.Ordinal) || w.Length <= dash.Length || w[dash.Length] == '-') continue;
+            if (!double.TryParse(words[i + 1], NumberStyles.Float, Inv, out double v)) continue;
+            any |= p.Set(NameOfFlag("-" + w.Substring(dash.Length)), v);
+        }
+        return p;
+    }
+
+    static string NameOfFlag(string flag)
+    {
+        switch (flag)
+        {
+            case "-day-minutes": return "dayMinutes";
+            case "-start-hour": return "startHour";
+            case "-weather-pace": return "weatherPace";
+            case "-weather-start": return "weatherStart";
+        }
+        var s = WeatherKinds.ByFlag(flag);
+        return s != null ? s.name : "";
+    }
+
+    [System.Serializable]
+    public struct Named
+    {
+        public string name;
+        public float value;
+    }
+
+    public List<Named> Kept()
+    {
+        var list = new List<Named>();
+        foreach (var s in WeatherKinds.Settings) list.Add(new Named { name = s.name, value = this[s] });
+        return list;
+    }
+
+    public PaceSettings WithKept(List<Named> kept)
+    {
+        var p = this;
+        if (kept == null) return p;
+        foreach (var n in kept)
+        {
+            var s = WeatherKinds.ByName(n.name);
+            if (s != null) p[s] = n.value;
+        }
+        return p;
+    }
+}
+
+[System.Serializable]
+public struct WeatherDials : System.IEquatable<WeatherDials>
+{
+    public const int Count = 48;
+    public Four q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11;
+
+    public float this[int i]
+    {
+        get
+        {
+            if ((uint)i >= Count) throw new System.IndexOutOfRangeException();
+            switch (i >> 2)
+            {
+                case 0: return q0[i & 3];
+                case 1: return q1[i & 3];
+                case 2: return q2[i & 3];
+                case 3: return q3[i & 3];
+                case 4: return q4[i & 3];
+                case 5: return q5[i & 3];
+                case 6: return q6[i & 3];
+                case 7: return q7[i & 3];
+                case 8: return q8[i & 3];
+                case 9: return q9[i & 3];
+                case 10: return q10[i & 3];
+                default: return q11[i & 3];
+            }
+        }
+        set
+        {
+            if ((uint)i >= Count) throw new System.IndexOutOfRangeException();
+            switch (i >> 2)
+            {
+                case 0: q0[i & 3] = value; break;
+                case 1: q1[i & 3] = value; break;
+                case 2: q2[i & 3] = value; break;
+                case 3: q3[i & 3] = value; break;
+                case 4: q4[i & 3] = value; break;
+                case 5: q5[i & 3] = value; break;
+                case 6: q6[i & 3] = value; break;
+                case 7: q7[i & 3] = value; break;
+                case 8: q8[i & 3] = value; break;
+                case 9: q9[i & 3] = value; break;
+                case 10: q10[i & 3] = value; break;
+                default: q11[i & 3] = value; break;
+            }
+        }
+    }
+
+    public bool Equals(WeatherDials o)
+    {
+        for (int i = 0; i < Count; i++)
+            if (this[i] != o[i]) return false;
+        return true;
+    }
+
+    public override bool Equals(object o) => o is WeatherDials d && Equals(d);
+
+    public override int GetHashCode()
+    {
+        var h = new System.HashCode();
+        for (int i = 0; i < Count; i++) h.Add(this[i]);
+        return h.ToHashCode();
+    }
+
+    [System.Serializable]
+    public struct Four
+    {
+        public float a, b, c, d;
+
+        public float this[int i]
+        {
+            get
+            {
+                switch (i)
+                {
+                    case 0: return a;
+                    case 1: return b;
+                    case 2: return c;
+                    default: return d;
+                }
+            }
+            set
+            {
+                switch (i)
+                {
+                    case 0: a = value; break;
+                    case 1: b = value; break;
+                    case 2: c = value; break;
+                    default: d = value; break;
+                }
+            }
+        }
+    }
 }
 
 public static partial class Pace

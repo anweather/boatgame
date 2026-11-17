@@ -15,7 +15,7 @@ public class StormTests
         get
         {
             var p = PaceSettings.Default;
-            p.homeShare = 1f;
+            p[Storms.HomeShare] = 1f;
             return p;
         }
     }
@@ -39,13 +39,13 @@ public class StormTests
     public void EveryPlaceMeetsOneAboutEveryInterval()
     {
         var pace = Anywhere;
-        double span = 40 * pace.StormSeconds;
+        double span = 40 * Storms.Period(pace);
         foreach (var at in Places)
         {
-            var storms = WeatherAhead.Storms(Seed, at, 0.0, span + pace.QuietSeconds, pace);
+            var storms = WeatherAhead.Storms(Seed, at, 0.0, span + Storms.QuietSeconds(pace), pace);
             Assert.That(storms.Count >= 32 && storms.Count <= 48, $"{storms.Count} storms over {at} in 40 intervals");
             for (int i = 1; i < storms.Count; i++)
-                Assert.Less(storms[i].arrives - storms[i - 1].arrives, 2.0 * pace.StormSeconds, $"a gap over {at} at {storms[i].arrives}");
+                Assert.Less(storms[i].arrives - storms[i - 1].arrives, 2.0 * Storms.Period(pace), $"a gap over {at} at {storms[i].arrives}");
         }
     }
 
@@ -68,8 +68,8 @@ public class StormTests
         foreach (var (over, signs) in new[] { (4f, 6f), (2f, 10f) })
         {
             var pace = PaceSettings.Default;
-            pace.stormMinutes = over;
-            pace.signMinutes = signs;
+            pace[Storms.StormMinutes] = over;
+            pace[Storms.SignMinutes] = signs;
             var storms = WeatherAhead.Storms(Seed, Places[2], 0.0, 6 * 3600.0, pace);
             Assert.Greater(storms.Count, 5);
             foreach (var st in storms)
@@ -89,7 +89,7 @@ public class StormTests
     public void MostAreLightAndSomeGreatNotOnABeat()
     {
         var pace = PaceSettings.Default;
-        var storms = WeatherAhead.Storms(Seed, Places[3], 0.0, 120 * pace.StormSeconds, pace);
+        var storms = WeatherAhead.Storms(Seed, Places[3], 0.0, 120 * Storms.Period(pace), pace);
         int light = 0, great = 0;
         double last = double.NaN, least = double.MaxValue, most = 0.0;
         foreach (var st in storms)
@@ -112,8 +112,8 @@ public class StormTests
         foreach (float dial in new[] { 0f, 0.5f })
         {
             var pace = PaceSettings.Default;
-            pace.stormDial = dial;
-            foreach (var st in WeatherAhead.Storms(Seed, Places[3], 0.0, 40 * pace.StormSeconds, pace))
+            pace[Storms.StormDial] = dial;
+            foreach (var st in WeatherAhead.Storms(Seed, Places[3], 0.0, 40 * Storms.Period(pace), pace))
             {
                 Assert.LessOrEqual(st.size, dial + 1e-4f, $"a storm of size {st.size} at the dial {dial}");
                 Assert.AreNotEqual("great", Storms.Kind(st.size), $"a great storm, size {st.size}, at the dial {dial}");
@@ -160,11 +160,11 @@ public class StormTests
     {
         var pace = PaceSettings.Default;
         var middle = Storms.SeasMiddle(Seed, pace);
-        double from = pace.QuietSeconds, span = 6 * 3600.0, over = 0.0;
+        double from = Storms.QuietSeconds(pace), span = 6 * 3600.0, over = 0.0;
         foreach (var st in WeatherAhead.Storms(Seed, middle, from, span, pace)) over += (double.IsNaN(st.leaves) ? from + span : st.leaves) - System.Math.Max(st.arrives, from);
         Assert.That(over / span >= 0.7 && over / span <= 0.9, $"a storm overhead {over / span:P0} of the time");
         var none = pace;
-        none.seasShare = 0f;
+        none[Storms.SeasShare] = 0f;
         Assert.AreEqual(0f, Storms.Seas(middle, middle, none), "with how stormy at 0 there are none");
     }
 
@@ -176,12 +176,12 @@ public class StormTests
         foreach (float days in new[] { 1f, 3f })
         {
             var pace = Anywhere;
-            pace.quietDays = days;
+            pace[Storms.QuietDays] = days;
             foreach (var at in new[] { home.DockHead, wreck.dockFrom, Places[1] })
             {
-                var storms = WeatherAhead.Storms(Seed, at, 0.0, pace.QuietSeconds + 3 * pace.StormSeconds, pace);
+                var storms = WeatherAhead.Storms(Seed, at, 0.0, Storms.QuietSeconds(pace) + 3 * Storms.Period(pace), pace);
                 Assert.Greater(storms.Count, 0);
-                Assert.Greater(storms[0].arrives, pace.QuietSeconds, $"none over {at} in {days} quiet days");
+                Assert.Greater(storms[0].arrives, Storms.QuietSeconds(pace), $"none over {at} in {days} quiet days");
             }
         }
     }
@@ -191,13 +191,13 @@ public class StormTests
     {
         foreach (var at in HomePlaces)
         {
-            Assert.AreEqual(0, WeatherAhead.Storms(Seed, at, 0.0, 40 * PaceSettings.Default.StormSeconds, PaceSettings.Default).Count, $"a storm over {at}");
-            int anywhere = WeatherAhead.Storms(Seed, at, 0.0, 40 * Anywhere.StormSeconds, Anywhere).Count;
+            Assert.AreEqual(0, WeatherAhead.Storms(Seed, at, 0.0, 40 * Storms.Period(PaceSettings.Default), PaceSettings.Default).Count, $"a storm over {at}");
+            int anywhere = WeatherAhead.Storms(Seed, at, 0.0, 40 * Storms.Period(Anywhere), Anywhere).Count;
             Assert.That(anywhere >= 32 && anywhere <= 48, $"{anywhere} storms over {at} as stormy as anywhere");
         }
         var half = PaceSettings.Default;
-        half.homeShare = 0.5f;
-        int some = WeatherAhead.Storms(Seed, HomePlaces[0], 0.0, 40 * half.StormSeconds, half).Count;
+        half[Storms.HomeShare] = 0.5f;
+        int some = WeatherAhead.Storms(Seed, HomePlaces[0], 0.0, 40 * Storms.Period(half), half).Count;
         Assert.That(some >= 8 && some <= 32, $"{some} storms over the village at half as stormy");
     }
 
@@ -208,7 +208,7 @@ public class StormTests
         var at = HomePlaces[0];
         var s = new WeatherCells.Systems();
         int samples = 0, seen = 0;
-        for (double t = pace.QuietSeconds; t < pace.QuietSeconds + 6 * 3600.0; t += 120.0)
+        for (double t = Storms.QuietSeconds(pace); t < Storms.QuietSeconds(pace) + 6 * 3600.0; t += 120.0)
         {
             Storms.Gather(Seed, pace.Weather(t), pace, at, 60000f, s);
             bool any = false;

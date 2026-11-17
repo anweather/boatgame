@@ -82,7 +82,7 @@ public static partial class WeatherAhead
         while (LandAndSeaBreeze.FromShore(home, home.centre + way * shoreAt) < 0f) shoreAt += 1f;
         var inv = CultureInfo.InvariantCulture;
         var r = new StringBuilder();
-        float land = pace.landBreezeMost, sea = pace.seaBreezeMost;
+        float land = pace[LandAndSeaBreeze.LandBreezeMost], sea = pace[LandAndSeaBreeze.SeaBreezeMost];
         float landShore = LandAndSeaBreeze.Of(home, home.centre + way * shoreAt, land, pace).magnitude;
         float seaShore = LandAndSeaBreeze.Of(home, home.centre + way * shoreAt, sea, pace).magnitude;
         foreach (float km in new[] { 0f, 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 4f, 5f, 6f })
@@ -95,32 +95,8 @@ public static partial class WeatherAhead
         return r.ToString();
     }
 
-    public static double NextStorm(int seed, Vector2 place, double fromWorld, float calmBefore, PaceSettings pace, double lookSeconds = 48 * 3600.0, double step = 5.0)
-    {
-        var s = new WeatherCells.Systems();
-        double calmSince = fromWorld, before = fromWorld;
-        float was = StormAt(seed, place, fromWorld, pace, s);
-        if (was >= StormOverhead) calmSince = double.NaN;
-        for (double t = fromWorld + step; t <= fromWorld + lookSeconds; t += step)
-        {
-            float now = StormAt(seed, place, t, pace, s);
-            if (now >= StormOverhead && was < StormOverhead)
-            {
-                double lo = before, hi = t;
-                for (int k = 0; k < 24; k++)
-                {
-                    double mid = 0.5 * (lo + hi);
-                    if (StormAt(seed, place, mid, pace, s) >= StormOverhead) hi = mid;
-                    else lo = mid;
-                }
-                if (!double.IsNaN(calmSince) && hi - calmSince >= calmBefore) return hi;
-            }
-            if (now < StormOverhead && was >= StormOverhead) calmSince = t;
-            was = now;
-            before = t;
-        }
-        return double.NaN;
-    }
+    public static double NextStorm(int seed, Vector2 place, double fromWorld, float calmBefore, PaceSettings pace, double lookSeconds = 48 * 3600.0, double step = 5.0) =>
+        WeatherKinds.Next(global::Storms.Weather, seed, place, fromWorld, calmBefore, pace, lookSeconds, step);
 
     public struct Storm
     {
@@ -167,54 +143,14 @@ public static partial class WeatherAhead
 
     public static List<Storm> Storms(int seed, Vector2 place, double fromWorld, double seconds, PaceSettings pace, double step = 5.0)
     {
-        var s = new WeatherCells.Systems();
         var found = new List<Storm>();
-        double before = fromWorld;
-        float was = StormAt(seed, place, fromWorld, pace, s);
-        bool over = was >= StormOverhead;
-        var storm = new Storm { arrives = over ? fromWorld : double.NaN, leaves = double.NaN, most = was };
-        for (double t = fromWorld + step; t <= fromWorld + seconds; t += step)
-        {
-            float now = StormAt(seed, place, t, pace, s);
-            if (!over && now >= StormOverhead)
+        foreach (var spell in WeatherKinds.Spells(global::Storms.Weather, seed, place, fromWorld, seconds, pace, 0f, step))
+            found.Add(new Storm
             {
-                storm = new Storm { arrives = Edge(seed, place, before, t, pace, s), leaves = double.NaN, most = now };
-                over = true;
-            }
-            else if (over && now < StormOverhead)
-            {
-                storm.leaves = Edge(seed, place, before, t, pace, s);
-                storm.size = SizeAt(seed, place, 0.5 * (storm.arrives + storm.leaves), pace);
-                found.Add(storm);
-                over = false;
-            }
-            else if (over) storm.most = Mathf.Max(storm.most, now);
-            before = t;
-        }
-        if (over)
-        {
-            storm.size = SizeAt(seed, place, storm.arrives + 60.0, pace);
-            found.Add(storm);
-        }
+                arrives = spell.comes, leaves = spell.goes, most = spell.most,
+                size = SizeAt(seed, place, double.IsNaN(spell.goes) ? spell.comes + 60.0 : 0.5 * (spell.comes + spell.goes), pace),
+            });
         return found;
-    }
-
-    static double Edge(int seed, Vector2 place, double lo, double hi, PaceSettings pace, WeatherCells.Systems s)
-    {
-        bool overAtLo = StormAt(seed, place, lo, pace, s) >= StormOverhead;
-        for (int k = 0; k < 24; k++)
-        {
-            double mid = 0.5 * (lo + hi);
-            if (StormAt(seed, place, mid, pace, s) >= StormOverhead == overAtLo) lo = mid;
-            else hi = mid;
-        }
-        return hi;
-    }
-
-    static float StormAt(int seed, Vector2 place, double world, PaceSettings pace, WeatherCells.Systems s)
-    {
-        WeatherCells.Now(seed, pace.Weather(world), pace, place, s, Near);
-        return WeatherCells.At(seed, place, Vector2.zero, s).storm;
     }
 
     public struct Signs
@@ -228,23 +164,8 @@ public static partial class WeatherAhead
 
     public static Signs SignsBefore(int seed, Vector2 place, double arrives, PaceSettings pace, double lookBack = 1800.0, double step = 2.0)
     {
-        var s = new WeatherCells.Systems();
-        var signs = new Signs { cirrus = double.NaN, high = double.NaN, mid = double.NaN, towers = double.NaN };
-        WeatherCells.Now(seed, pace.Weather(arrives + 1.0), pace, place, s, Near);
-        if (!global::Storms.Strongest(place, s, out long i, out long j)) return signs;
-        double from = System.Math.Max(arrives - lookBack, pace.WorldAt(pace.weatherStart));
-        bool c = false, h = false, m = false, t = false;
-        for (double at = from; at <= arrives; at += step)
-        {
-            WeatherCells.Now(seed, pace.Weather(at), pace, place, s, Near);
-            var l = WeatherCells.At(seed, place, Vector2.zero, s);
-            float towers = global::Storms.SiteAt(i, j, s, out var site) ? site.towers : 0f;
-            if (l.cirrus >= SignAt) { if (!c) signs.cirrus = at; c = true; } else { c = false; signs.cirrus = double.NaN; }
-            if (l.high >= SignAt) { if (!h) signs.high = at; h = true; } else { h = false; signs.high = double.NaN; }
-            if (l.mid >= SignAt) { if (!m) signs.mid = at; m = true; } else { m = false; signs.mid = double.NaN; }
-            if (towers >= TowersAt) { if (!t) signs.towers = at; t = true; } else { t = false; signs.towers = double.NaN; }
-        }
-        return signs;
+        var at = WeatherKinds.SignsBefore(global::Storms.Weather, seed, place, arrives, pace, lookBack, step);
+        return new Signs { cirrus = at[0], high = at[1], mid = at[2], towers = at[3] };
     }
 
     public static double FirstReaches(int seed, Vector2 place, double fromWorld, float strength, PaceSettings pace, double lookSeconds, double step = 5.0)

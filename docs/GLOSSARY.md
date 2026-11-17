@@ -206,6 +206,15 @@ and the sailing word follows once in brackets.
   around it. A landmark, not a landing. One of the four kinds of island
   (D13).
 
+**Kind of weather**
+: One sort of weather the world has, made to one pattern (W01, `WeatherKind`):
+  storms, the stormy seas, the home waters, the land and sea breezes. Each
+  declares its settings once (from them they are in `pace.json`, on the
+  command line, on the debug panel, sent by the host and kept in a save),
+  says how much of it is at a place at a moment and so when it comes and
+  goes, and lists its **warning signs** in order with their lead times.
+  `tools/weather.mjs kinds` lists them; `weather.mjs kind <name>` counts one.
+
 **Land breeze** and **sea breeze**
 : Each island's own wind, following the day (B61, `LandAndSeaBreeze`). From
   late morning to dusk the land is warmer than the sea and a sea breeze

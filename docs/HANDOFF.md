@@ -92,6 +92,12 @@ Since the last handoff:
   3 km; the raft left untied at the dock at dawn sails about 600 m out in 6 minutes on it; in the afternoon it does
   not get out. Signs: darker water moving out from the shore, the smoke leaning, the heaped cloud's hours. It raises
   no waves. Nine settings beside the pace's; `weather.mjs breeze`, `pace.mjs breeze`.
+- **A kind of weather is one pattern** (W01, the Mac): storms, the stormy seas, the home waters and the breezes are each
+  a `WeatherKind` that declares its settings once (from them: `pace.json`, the command line, `weather.mjs`'s flags, the
+  debug panel's rows, the host's share and the save, by name, version 8), answers how much of it is at a place at a
+  moment (when it comes and goes follows from that, `WeatherKinds.Spells`), and lists its warning signs in order with
+  their lead times (`WeatherKinds.SignsBefore`). Nothing they do changed. Calm (B59) and fog (B60) are now each one
+  file (and a line in `core/World/World.csproj`). `weather.mjs kinds`, `weather.mjs kind <name>`.
 - **The birds keep their daily round in a 20-minute day** (B51, the Mac): out after dawn, fishing by mid-morning,
   home by half an hour after sunset, at any day length from 10 to 60 minutes; the fishing lies nearer in a short
   day; no bird's place jumps (`BirdTests.Report()`).

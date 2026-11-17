@@ -54,7 +54,7 @@ public class BreezeTests
         var home = IslandPlan.Home(Seed);
         float shore = 0f;
         while (LandAndSeaBreeze.FromShore(home, home.centre + Out * shore) < 0f) shore += 1f;
-        float At(float km) => LandAndSeaBreeze.Of(home, home.centre + Out * (shore + km * 1000f), p.seaBreezeMost, p).magnitude;
+        float At(float km) => LandAndSeaBreeze.Of(home, home.centre + Out * (shore + km * 1000f), p[LandAndSeaBreeze.SeaBreezeMost], p).magnitude;
         float atShore = At(0f);
         Assert.Greater(atShore, 7f, "the sea breeze near its full 8 m/s at the shore");
         Assert.Less(At(3f), atShore / 5f, "under a fifth 3 km out");
@@ -78,7 +78,7 @@ public class BreezeTests
                 var plan = IslandPlan.For(Seed, i, j);
                 if (plan == null || plan.kind != IslandKind.Islet) continue;
                 var at = plan.centre + Vector2.right * (LandAndSeaBreeze.ShoreRadius(plan) * plan.stretch + 300f);
-                var here = LandAndSeaBreeze.At(Seed, at, p.seaBreezeMost, p);
+                var here = LandAndSeaBreeze.At(Seed, at, p[LandAndSeaBreeze.SeaBreezeMost], p);
                 if (here.island != plan) continue;
                 Assert.Less(here.breeze.magnitude, 2f, "an islet makes no breeze of its own");
                 found++;
@@ -106,15 +106,15 @@ public class BreezeTests
     [Test]
     public void AnOlderPaceTakesTheBreezesDefaults()
     {
-        var old = new PaceSettings { dayMinutes = 20f, startHour = 10f, weatherPace = 1f, stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, homeKm = 6f, homeFadeKm = 4f };
+        var old = new PaceSettings { dayMinutes = 20f, startHour = 10f, weatherPace = 1f, [Storms.StormDays] = 1.5f, [Storms.StormMinutes] = 4f, [Storms.SignMinutes] = 6f, [Storms.HomeKm] = 6f, [Storms.HomeFadeKm] = 4f };
         var filled = old.FilledFrom(PaceSettings.Default);
-        Assert.AreEqual(PaceSettings.Default.seaBreeze, filled.seaBreeze);
-        Assert.AreEqual(PaceSettings.Default.landBreezeMost, filled.landBreezeMost);
+        Assert.AreEqual(PaceSettings.Default[LandAndSeaBreeze.SeaBreeze], filled[LandAndSeaBreeze.SeaBreeze]);
+        Assert.AreEqual(PaceSettings.Default[LandAndSeaBreeze.LandBreezeMost], filled[LandAndSeaBreeze.LandBreezeMost]);
         var none = PaceSettings.Default;
-        none.seaBreeze = none.landBreeze = 0f;
+        none[LandAndSeaBreeze.SeaBreeze] = none[LandAndSeaBreeze.LandBreeze] = 0f;
         Assert.AreEqual(Vector2.zero, LandAndSeaBreeze.Blow(Seed, Vector2.zero, 0f, Dock, 15f, none.FilledFrom(PaceSettings.Default)), "0 takes it away");
         var wrapped = PaceSettings.Default;
-        wrapped.landBreezeFrom = 25f;
-        Assert.AreEqual(1f, wrapped.Fit().landBreezeFrom, 1e-4f);
+        wrapped[LandAndSeaBreeze.LandBreezeFrom] = 25f;
+        Assert.AreEqual(1f, wrapped.Fit()[LandAndSeaBreeze.LandBreezeFrom], 1e-4f);
     }
 }

@@ -20,8 +20,11 @@ This file says where things are and how to set and check them.
 
 ## The pace (`Pace`, B43)
 
-`PaceSettings` holds the world's pace; `Pace.cs` (beside it) is the part that
-reaches into the engine.
+`PaceSettings` holds the world's pace (its own four numbers, and each kind of
+weather's settings by their place in the list, below); `Pace.cs` (beside it)
+is the part that reaches into the engine. Each kind's settings are declared in
+its own file (`Storms.cs`, `LandAndSeaBreeze.cs`); the table is what they
+declare (`node tools/weather.mjs kinds` prints it from the code).
 
 | Setting | Default | What | Flag |
 |---|---|---|---|
@@ -55,10 +58,43 @@ reaches into the engine.
   then the command line.
 - The host's pace is everyone's. It is kept in a save (an older save keeps the
   world's storms).
-- On the debug panel (F2) for the host to change in play: a third row for the
-  storms, a fifth for the home waters; changing the day or the storms in play
+- On the debug panel (F2) for the host to change in play: below the pace's two
+  rows, a row (three to a row) for each kind's settings that have a label (the
+  storms two, the stormy seas, the home waters, the breezes); changing the day or the storms in play
   moves the storms' times. A button brings a storm in 10 minutes; `keep` writes
   `pace.json`.
+
+## Kinds of weather (`WeatherKind`, W01)
+
+A kind of weather is one class (`WeatherKind.cs`): storms (`Storms.Overhead`,
+`storms`), the stormy seas (`Storms.StormySeas`, `stormy-seas`), the home
+waters (`Storms.HomeWaters`, `home-waters`) and the breezes
+(`LandAndSeaBreeze.Breezes`, `breezes`). `WeatherKinds` finds every one in
+the game's code by itself and orders them by `Order` (a new kind takes a
+higher one, so no other setting moves).
+
+- **Its settings:** each a `WeatherSetting` (its name, default, range, what it
+  does, and for the debug panel a label and a step, or steps); read with
+  `pace[Storms.StormDays]`. From the declarations alone: `pace.json`
+  (`PaceSettings.ToJson`, `FromJson`), the command line (`-` and the name,
+  dashed: `-storm-days`), `weather.mjs`'s flags (`--storm-days`), the debug
+  panel (a row a kind, the settings with a label), the host's share (the pace is
+  sent byte for byte, 48 settings at most: `WeatherDials.Count`) and the save
+  (by name, `Save.weather`; version 8; an older save's flat names are read). A
+  kind a save or a host lacks stays the world's (`Given`, `FilledFrom`).
+- **Its answer:** `Here` (seed, place, world clock, pace): how much of it is
+  there, 0 to 1; over `Over` (0.5) it is "here". `WeatherKinds.Spells` (each
+  time it comes and goes) and `Next` (the next coming after a calm) work from
+  that one answer; `WeatherAhead.Storms` and `NextStorm` are the storms' calls of
+  them. `Say` gives its part of the pace's sentence.
+- **Its warning signs:** `Signs`, in order, each with its lead (a share of the
+  kind's `Lead`), the level it shows at, whether a coming without it is bare and
+  whether it is in the order; `ReadSigns` gives their levels for one coming and
+  `WeatherKinds.SignsBefore` finds when each began (`Bare`, `InOrder`).
+- **A new kind** (calm, fog): one file with its class and settings; in the core
+  add the file to `core/World/World.csproj` (it lists the game's files one by
+  one). `WeatherKindTests` makes one in the tests alone and checks it reaches
+  `pace.json`, the command line, the save and `weather.mjs`.
 
 ## The land and sea breezes (`LandAndSeaBreeze`, B61)
 
@@ -153,6 +189,12 @@ Play mode):
 - `--core` prints a table from the .NET build, `--both` asks both and says
   where they differ; `weather.mjs kept` writes the Editor's kept answers
   (`../../tools/CLAUDE.md`, "Without Unity").
+- `weather.mjs kinds`: every kind, its settings and its signs.
+  `weather.mjs kind <name> [places] [--days 180] [--list]`: one kind at each
+  place (the six of `storms` by default) from its one answer: how much of it at
+  the start, how many times it came, the gaps, how long it stayed, its share of
+  the time, and its signs: how many bare, how many out of order, the least lead.
+  For storms the same counts as `storms`.
 - `tools/weather.cs` prints the weather at the start over 45 minutes
   (`WeatherTables.AtTheStart`).
 

@@ -23,10 +23,10 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    public const int SaveVersion = 7;
+    public const int SaveVersion = 8;
 
     [System.Serializable]
-    public class Save
+    public class Save : ISerializationCallbackReceiver
     {
         public int version = SaveVersion;
         public string when;
@@ -49,6 +49,7 @@ public class PauseMenu : MonoBehaviour
         public int tiedTo = -1;
         public float tieLength;
         public PaceSettings pace;
+        public List<PaceSettings.Named> weather = new();
         public bool mastBroken, spareGone;
         public bool newMastUsed, newMastMoved;
         public Vector3 newMastAt;
@@ -58,6 +59,10 @@ public class PauseMenu : MonoBehaviour
         public int raftCloth;
         public double loomSince;
         public int loomWoven;
+
+        public void OnBeforeSerialize() => weather = pace.Kept();
+
+        public void OnAfterDeserialize() => pace = pace.WithKept(weather);
     }
 
     /// <summary>Where one of a session's crew was (by their sign-in id, else "client N"): aboard the raft at a
@@ -87,6 +92,7 @@ public class PauseMenu : MonoBehaviour
         save.loose ??= new List<LooseSaved>();
         save.pulls ??= new List<FlaxPull>();
         if (save.version < 7) save.loomSince = save.world;
+        if (save.version < 8) save.pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), save.pace, out _, true);
         return save;
     }
 

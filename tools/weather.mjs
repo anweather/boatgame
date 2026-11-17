@@ -37,6 +37,15 @@ node tools/weather.mjs breeze reach [the pace's flags] [--core | --both]
        the breeze alone, in no weather of its own, along the way out from the home island past the village's dock
        (from the island's middle through the dock's head), at the shore and 0.5 to 6 km out, at the land breeze's
        strongest hour and the sea breeze's: its wind level and its share of the strength at the shore
+node tools/weather.mjs kinds [--core | --both]
+       every kind of weather (W01, WeatherKind): its name, its settings (each with its flag, default, range and what it
+       does) and its warning signs in order (each with its lead, a share of the kind's own, and the level it shows at)
+node tools/weather.mjs kind <name> [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
+       one kind of weather at each place over so many days of the pace, from the kind's one answer (how much of it is
+       here, and when it comes and goes): how much of it is here at --from, how many times it came (over its own
+       threshold, 0.5 for most), the first, the gaps, how long each stayed, the share of the time it was here, and its
+       warning signs: how many came bare (a sign it must have missing), how many out of order, and the least time from
+       the first sign; with --list each one; the places by default the six of B50 (as storms)
 node tools/weather.mjs waves [--count 100] [the pace's flags] [--core | --both]
        the sea (SeaWaves, D3) at so many places and times round the home island: the significant height from the
        sea's memory of the wind, the water's height and velocity at a point and how high the waves lift the place
@@ -70,7 +79,7 @@ const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both', '
 const taken = new Set();
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) { taken.add(i); if (!switches.has(args[i])) taken.add(i + 1); }
 const positional = args.filter((a, i) => !taken.has(i));
-const counting = positional[0] === 'storms' || positional[0] === 'home' || positional[0] === 'breeze';
+const counting = positional[0] === 'storms' || positional[0] === 'home' || positional[0] === 'breeze' || positional[0] === 'kind';
 const place = (counting ? positional[1] : positional[0]) ?? 'crossing';
 const hours = number('--hours') ?? 3;
 const source = args.includes('--both') ? 'both' : args.includes('--core') ? 'core' : 'editor';
@@ -165,6 +174,43 @@ async function count() {
   }
 }
 
+async function kinds() {
+  const out = await ask(['kinds']);
+  for (const line of out.split('\n').filter(Boolean)) {
+    const [name, over, settings, signs] = line.split('|');
+    console.log(`${name} (here when over ${over}):`);
+    for (const s of settings.split(';').filter(Boolean)) {
+      const [setting, flag, byDefault, least, most, ...what] = s.split(' ');
+      console.log(`  ${setting.padEnd(16)} -${flag.padEnd(20)} ${byDefault.padStart(6)} (${least} to ${most})  ${what.join(' ')}`);
+    }
+    const listed = signs.split(';').filter(Boolean);
+    if (listed.length) console.log(`  its warning signs, in order: ${listed.map((x) => { const w = x.split(' '); const [ordered, needed, at, lead] = [w.pop(), w.pop(), w.pop(), w.pop()]; return `${w.join(' ')} (from ${lead} of its lead, at ${at}${needed === '1' ? ', bare without it' : ''}${ordered === '1' ? '' : ', not in the order'})`; }).join(', ')}`);
+  }
+}
+
+async function kind() {
+  const name = positional[1];
+  if (!name) { console.error('kind wants a name: node tools/weather.mjs kinds lists them'); process.exit(1); }
+  const days = number('--days') ?? 180, list = args.includes('--list');
+  const names = positional.length > 2 ? positional.slice(2) : ['village', 'wreck', 'crossing', 'across20', 'across40', 'across60'];
+  const mins = (s) => (Number.isFinite(Number(s)) ? (Number(s) / 60).toFixed(1) : '-');
+  let said = false;
+  for (const place of names) {
+    const v = (await ask(['kind', name, place, days, list ? 1 : 0, ...given].map(String))).split('|');
+    if (!said) { console.log(`${v[0]} over ${days} days of the pace (${v[5]} hours of the world's clock) from ${number('--from') ?? 0} s, seed 1 (${v[4]}):`); said = true; }
+    const n = Number(v[7]);
+    console.log(`  ${v[1].padEnd(12)} (${v[2]}, ${v[3]}): ${v[6]} of it here at the start; came ${n} times${n ? `, first after ${clock(Number(v[8]))}, gaps ${n > 1 ? mins(v[9]) + ' to ' + mins(v[10]) + ' min' : '-'}, stayed ${mins(v[11])} to ${mins(v[12])} min` : ''}; here ${(100 * Number(v[13])).toFixed(1)}% of the time` +
+      (v[14] === '-' ? '; no warning signs' : `; bare ${v[14]}, out of order ${v[15]}, the first sign at least ${mins(v[16])} min before`));
+    if (list && v[18]) {
+      const signs = v[17].split(';').filter(Boolean);
+      for (const e of v[18].split(';').filter(Boolean)) {
+        const [comes, goes, most, ...before] = e.split(' ');
+        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}) to ${goes === 'NaN' ? 'the end' : Number(goes).toFixed(1) + ' s'}, at most ${most}${before.length ? '; signs before it (min): ' + before.map((b, i) => `${signs[i]} ${mins(b)}`).join(', ') : ''}`);
+      }
+    }
+  }
+}
+
 async function seaSamples() {
   const n = number('--count') ?? 100;
   const words = ['waves', n, ...given].map(String);
@@ -253,6 +299,8 @@ try {
   else if (positional[0] === 'home') await homeWaters();
   else if (positional[0] === 'breeze') await breezes();
   else if (positional[0] === 'waves') await seaSamples();
+  else if (positional[0] === 'kinds') await kinds();
+  else if (positional[0] === 'kind') await kind();
   else if (positional[0] === 'script') await script();
   else if (positional[0] === 'kept') await writeKept();
   else {

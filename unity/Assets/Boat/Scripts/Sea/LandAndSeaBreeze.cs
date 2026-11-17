@@ -18,6 +18,35 @@ public static class LandAndSeaBreeze
 {
     public const float YieldsFrom = 2f, GoneAt = 4f, Nearer = 250f, TakesHalf = 0.5f, FullFor = 0.25f;
 
+    public static readonly WeatherSetting SeaBreeze = new("seaBreeze", 2f, 0f, 4f, "the sea breeze's strength at most, in wind levels (0 takes it away)", "sea breeze {0:0.#}", 0.5f);
+    public static readonly WeatherSetting LandBreeze = new("landBreeze", 3f, 0f, 4f, "the land breeze's strength at most, in wind levels (0 takes it away)", "land breeze {0:0.#}", 0.5f);
+    public static readonly WeatherSetting BreezeKm = new("breezeKm", 3f, 0f, 50f, "how far out from the shore the breezes reach, in km: whole for the first quarter, gone at it", "out {0:0.#} km", 0.5f);
+    public static readonly WeatherSetting SeaBreezeFrom = WeatherSetting.Hour("seaBreezeFrom", 11f, "the hour the sea breeze begins");
+    public static readonly WeatherSetting SeaBreezeMost = WeatherSetting.Hour("seaBreezeMost", 15f, "the hour the sea breeze is strongest");
+    public static readonly WeatherSetting SeaBreezeTo = WeatherSetting.Hour("seaBreezeTo", 20f, "the hour the sea breeze ends");
+    public static readonly WeatherSetting LandBreezeFrom = WeatherSetting.Hour("landBreezeFrom", 21f, "the hour the land breeze begins");
+    public static readonly WeatherSetting LandBreezeMost = WeatherSetting.Hour("landBreezeMost", 5.5f, "the hour the land breeze is strongest");
+    public static readonly WeatherSetting LandBreezeTo = WeatherSetting.Hour("landBreezeTo", 11f, "the hour the land breeze ends");
+
+    public sealed class Breezes : WeatherKind
+    {
+        public override string Name => "breezes";
+
+        public override int Order => 40;
+
+        public override WeatherSetting[] Settings => new[] { SeaBreeze, LandBreeze, BreezeKm, SeaBreezeFrom, SeaBreezeMost, SeaBreezeTo, LandBreezeFrom, LandBreezeMost, LandBreezeTo };
+
+        public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "the sea breeze to wind level {0:0.##} from {1:0.##} h, strongest at {2:0.##} h, to {3:0.##} h, the land breeze to {4:0.##} from {5:0.##} h, strongest at {6:0.##} h, to {7:0.##} h, {8:0.##} km out",
+            p[SeaBreeze], p[SeaBreezeFrom], p[SeaBreezeMost], p[SeaBreezeTo], p[LandBreeze], p[LandBreezeFrom], p[LandBreezeMost], p[LandBreezeTo], p[BreezeKm]);
+
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)
+        {
+            var here = At(seed, place, pace.HourAt(world, hourShift), pace);
+            return here.share * Mathf.Max(here.sea, here.land);
+        }
+    }
+
     public struct Here
     {
         public Vector2 breeze;
@@ -43,9 +72,9 @@ public static class LandAndSeaBreeze
         return i == 0 ? at[1] * within : Mathf.Lerp(at[i], at[i + 1], within);
     }
 
-    public static float SeaShape(float hour, PaceSettings p) => Hump(hour, p.seaBreezeFrom, p.seaBreezeMost, p.seaBreezeTo);
+    public static float SeaShape(float hour, PaceSettings p) => Hump(hour, p[SeaBreezeFrom], p[SeaBreezeMost], p[SeaBreezeTo]);
 
-    public static float LandShape(float hour, PaceSettings p) => Hump(hour, p.landBreezeFrom, p.landBreezeMost, p.landBreezeTo);
+    public static float LandShape(float hour, PaceSettings p) => Hump(hour, p[LandBreezeFrom], p[LandBreezeMost], p[LandBreezeTo]);
 
     public static float Hump(float hour, float from, float most, float to)
     {
@@ -63,7 +92,7 @@ public static class LandAndSeaBreeze
         return S(0f, Mathf.Clamp(peak, 0.01f, span), x);
     }
 
-    public static float Reach(float fromShore, PaceSettings p) => p.breezeKm <= 0f ? 0f : 1f - S(FullFor * p.breezeKm * 1000f, p.breezeKm * 1000f, Mathf.Max(fromShore, 0f));
+    public static float Reach(float fromShore, PaceSettings p) => p[BreezeKm] <= 0f ? 0f : 1f - S(FullFor * p[BreezeKm] * 1000f, p[BreezeKm] * 1000f, Mathf.Max(fromShore, 0f));
 
     public static float Yields(float weatherLevel) => 1f - S(YieldsFrom, GoneAt, weatherLevel);
 
@@ -85,12 +114,12 @@ public static class LandAndSeaBreeze
     public static Here At(int seed, Vector2 xz, float hour, PaceSettings p)
     {
         var here = new Here { fromShore = float.MaxValue };
-        float sea = Speed(p.seaBreeze) * SeaShape(hour, p), land = Speed(p.landBreeze) * LandShape(hour, p);
+        float sea = Speed(p[SeaBreeze]) * SeaShape(hour, p), land = Speed(p[LandBreeze]) * LandShape(hour, p);
         here.sea = SeaShape(hour, p);
         here.land = LandShape(hour, p);
-        if ((sea <= 0f && land <= 0f) || p.breezeKm <= 0f) return here;
+        if ((sea <= 0f && land <= 0f) || p[BreezeKm] <= 0f) return here;
         near ??= new List<IslandPlan>();
-        IslandPlan.Near(seed, xz, p.breezeKm * 1000f, near);
+        IslandPlan.Near(seed, xz, p[BreezeKm] * 1000f, near);
         float best = float.MaxValue;
         foreach (var plan in near)
             if (Share(plan.kind) > 0f) best = Mathf.Min(best, FromShore(plan, xz));
@@ -128,7 +157,7 @@ public static class LandAndSeaBreeze
         var off = xz - plan.centre;
         float r = off.magnitude;
         if (share <= 0f || r < 1e-3f) return Vector2.zero;
-        float land = Speed(p.landBreeze) * LandShape(hour, p), sea = Speed(p.seaBreeze) * SeaShape(hour, p);
+        float land = Speed(p[LandBreeze]) * LandShape(hour, p), sea = Speed(p[SeaBreeze]) * SeaShape(hour, p);
         return share * S(0f, 0.5f * ShoreRadius(plan), r) * (land - sea) * (off / r);
     }
 

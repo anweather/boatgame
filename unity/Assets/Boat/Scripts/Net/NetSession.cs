@@ -512,8 +512,10 @@ public class NetSession : MonoBehaviour
         }
         var pace = Pace.Settings;
         sb.Append(string.Format(inv, " | pace day={0:0.###} begins={1:0.###} weather={2:0.###} from={3:0.###} weathertime={4:0.00}", pace.dayMinutes, pace.startHour, pace.weatherPace, pace.weatherStart, Pace.WeatherNow));
-        sb.Append(string.Format(inv, " storms every={0:0.###} lasting={1:0.###} signs={2:0.###} quiet={3:0.###}", pace.stormDays, pace.stormMinutes, pace.signMinutes, pace.quietDays));
-        sb.Append(string.Format(inv, " home={0:0.###} fade={1:0.###} homeshare={2:0.###}", pace.homeKm, pace.homeFadeKm, pace.homeShare));
+        sb.Append(string.Format(inv, " storms every={0:0.###} lasting={1:0.###} signs={2:0.###} quiet={3:0.###}", pace[Storms.StormDays], pace[Storms.StormMinutes], pace[Storms.SignMinutes], pace[Storms.QuietDays]));
+        sb.Append(string.Format(inv, " home={0:0.###} fade={1:0.###} homeshare={2:0.###}", pace[Storms.HomeKm], pace[Storms.HomeFadeKm], pace[Storms.HomeShare]));
+        sb.Append(" kinds");
+        foreach (var setting in WeatherKinds.Settings) sb.Append(' ').Append(setting.name).Append('=').Append(pace[setting].ToString("0.###", inv));
         var sky = Sky.Instance;
         var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
         if (sky != null)

@@ -55,8 +55,8 @@ public class BenchViewTests
             for (int k = 0; k < 4; k++)
             {
                 var p = PaceSettings.Default;
-                p.homeShare = k % 2;
-                p.stormDays = k < 2 ? 1.5f : 3f;
+                p[Storms.HomeShare] = k % 2;
+                p[Storms.StormDays] = k < 2 ? 1.5f : 3f;
                 paces[k] = p;
             }
             foreach (var v in BenchViews.All)
@@ -66,7 +66,7 @@ public class BenchViewTests
                 for (int k = 1; k < paces.Length; k++)
                 {
                     Pace.Use(paces[k]);
-                    Assert.AreEqual(first, Sampled(v, new Vector2(k * 7000f, -k * 3000f)), $"{v.name} with the home waters {paces[k].homeShare} and storms every {paces[k].stormDays} days");
+                    Assert.AreEqual(first, Sampled(v, new Vector2(k * 7000f, -k * 3000f)), $"{v.name} with the home waters {paces[k][Storms.HomeShare]} and storms every {paces[k][Storms.StormDays]} days");
                 }
             }
         }

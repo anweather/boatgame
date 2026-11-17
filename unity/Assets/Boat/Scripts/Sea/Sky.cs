@@ -742,7 +742,7 @@ public partial class Sky : MonoBehaviour
     {
         var islands = FindFirstObjectByType<Islands>();
         var pace = Pace.Settings;
-        float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace.seaBreezeFrom - 1.5f, pace.seaBreezeFrom + 2f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace.seaBreezeTo - 2.5f, pace.seaBreezeTo - 0.5f, hour)));
+        float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, hour)));
         for (int i = 0; i < 4; i++) landClouds[i] = Vector4.zero;
         if (islands != null && force == null && landCloudTops > 0f && day > 0f)
         {
@@ -766,10 +766,10 @@ public partial class Sky : MonoBehaviour
     {
         var pace = Pace.Settings;
         float h = HourAt(GameClock.World);
-        float sea = LandAndSeaBreeze.SeaShape(h, pace) * (pace.seaBreeze > 0f ? 1f : 0f), land = LandAndSeaBreeze.LandShape(h, pace) * (pace.landBreeze > 0f ? 1f : 0f);
-        float front = pace.breezeKm * 1000f * (sea >= land
-            ? LandAndSeaBreeze.Front(h, pace.seaBreezeFrom, pace.seaBreezeMost, pace.seaBreezeTo)
-            : LandAndSeaBreeze.Front(h, pace.landBreezeFrom, pace.landBreezeMost, pace.landBreezeTo));
+        float sea = LandAndSeaBreeze.SeaShape(h, pace) * (pace[LandAndSeaBreeze.SeaBreeze] > 0f ? 1f : 0f), land = LandAndSeaBreeze.LandShape(h, pace) * (pace[LandAndSeaBreeze.LandBreeze] > 0f ? 1f : 0f);
+        float front = pace[LandAndSeaBreeze.BreezeKm] * 1000f * (sea >= land
+            ? LandAndSeaBreeze.Front(h, pace[LandAndSeaBreeze.SeaBreezeFrom], pace[LandAndSeaBreeze.SeaBreezeMost], pace[LandAndSeaBreeze.SeaBreezeTo])
+            : LandAndSeaBreeze.Front(h, pace[LandAndSeaBreeze.LandBreezeFrom], pace[LandAndSeaBreeze.LandBreezeMost], pace[LandAndSeaBreeze.LandBreezeTo]));
         float k = LandAndSeaBreeze.Yields(WeatherCells.Strength(OwnWindHere.magnitude)) * LandAndSeaBreeze.Stilled(Here.storm) * Mathf.Max(sea, land);
         for (int i = 0; i < 4; i++) breezeAt[i] = breezeWay[i] = Vector4.zero;
         if (k > 0f && force == null)

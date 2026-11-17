@@ -101,11 +101,11 @@ async function day() {
   const times = flag('--times', 4);
   await startPlay(times);
   try {
-    const set = await editor.evaluate(`Pace.Use(new PaceSettings { dayMinutes = 10f, startHour = 10f, weatherPace = 2f, weatherStart = 0.0, homeShare = 1f });
+    const set = await editor.evaluate(`Pace.Use(new PaceSettings { dayMinutes = 10f, startHour = 10f, weatherPace = 2f, weatherStart = 0.0, [Storms.HomeShare] = 1f });
 var sky = Sky.Instance; sky.HourShift = 0f;
 return Pace.Settings.ToString() + "; the world's clock " + GameClock.World.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`);
     console.log(`set: ${set}; the whole game ${times} times as fast`);
-    const ahead = editor.text(await editor.evaluate(`var anywhere = PaceSettings.Default; anywhere.homeShare = 1f; return WeatherAhead.FirstReaches(1, ${crossing}, 0.0, 3.9f, Pace.Settings, 7200.0, 1.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " " + WeatherAhead.FirstReaches(1, ${crossing}, 0.0, 3.9f, anywhere, 7200.0, 1.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`)).split(' ').map(Number);
+    const ahead = editor.text(await editor.evaluate(`var anywhere = PaceSettings.Default; anywhere[Storms.HomeShare] = 1f; return WeatherAhead.FirstReaches(1, ${crossing}, 0.0, 3.9f, Pace.Settings, 7200.0, 1.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " " + WeatherAhead.FirstReaches(1, ${crossing}, 0.0, 3.9f, anywhere, 7200.0, 1.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`)).split(' ').map(Number);
     const rows = await sample(`var sky = Sky.Instance; var v = UnityEngine.Object.FindFirstObjectByType<Village>(); var s = new WeatherCells.Systems();
 var c = WeatherAhead.At(1, ${crossing}, GameClock.World, Pace.Settings, sky.HourShift, sky.latitude, s);
 var cam = UnityEngine.Camera.main.transform.position; var h = WeatherAhead.At(sky.seed, new UnityEngine.Vector2(cam.x, cam.z), GameClock.World, Pace.Settings, sky.HourShift, sky.latitude, s);
@@ -177,7 +177,7 @@ async function village() {
   await startPlay(times);
   try {
     const found = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture;
-var anywhere = PaceSettings.Default; anywhere.homeShare = 1f;
+var anywhere = PaceSettings.Default; anywhere[Storms.HomeShare] = 1f;
 var storms = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, 0.0, 12 * 3600.0, anywhere);
 var r = new System.Text.StringBuilder();
 for (int i = 0; i < storms.Count && i < ${count}; i++) r.Append(storms[i].arrives.ToString("0.000", inv)).Append(' ');
@@ -199,7 +199,7 @@ return best.Index + " " + (best.Top - raft.transform.TransformPoint(raft.Painter
     const results = [];
     for (let k = 0; k < found.length; k++) {
       const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
-var q = PaceSettings.Default; q.homeShare = 1f; q.weatherStart = ${found[k]} - (w + ${lead}); Pace.Use(q);
+var q = PaceSettings.Default; q[Storms.HomeShare] = 1f; q.weatherStart = ${found[k]} - (w + ${lead}); Pace.Use(q);
 var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z);
 var here = WeatherAhead.Storms(1, at, w, ${lead} + 1200.0, Pace.Settings);
 var dock = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, w, ${lead} + 1200.0, Pace.Settings);
@@ -264,7 +264,7 @@ async function sizes() {
   const table = [];
   try {
     const found = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture;
-var anywhere = PaceSettings.Default; anywhere.homeShare = 1f;
+var anywhere = PaceSettings.Default; anywhere[Storms.HomeShare] = 1f;
 var storms = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, 0.0, 12 * 3600.0, anywhere);
 string light = null, middling = null, great = null;
 foreach (var st in storms)
@@ -279,7 +279,7 @@ return light + " " + middling + " " + great;`, { timeoutSeconds: 600 })).split('
     for (let k = 0; k < 3; k++) {
       const [arrivesNew, size, overhead] = found[k];
       const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
-var q = PaceSettings.Default; q.homeShare = 1f; q.weatherStart = ${arrivesNew} - (w + ${lead}); Pace.Use(q);
+var q = PaceSettings.Default; q[Storms.HomeShare] = 1f; q.weatherStart = ${arrivesNew} - (w + ${lead}); Pace.Use(q);
 var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z);
 var here = WeatherAhead.Storms(1, at, w, ${lead} + 1200.0, Pace.Settings);
 double arrives = here.Count > 0 ? here[0].arrives : double.NaN;
@@ -331,7 +331,7 @@ async function seas() {
     const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
 var pace = PaceSettings.Default; var dock = IslandPlan.Home(1).DockHead; var s = new WeatherCells.Systems();
 double clear = double.NaN;
-for (double t = pace.QuietSeconds + 600.0; t < 40000.0 && double.IsNaN(clear); t += 30.0)
+for (double t = Storms.QuietSeconds(pace) + 600.0; t < 40000.0 && double.IsNaN(clear); t += 30.0)
 {
     WeatherCells.Now(1, t, pace, dock, s, 1000f);
     var l = WeatherCells.At(1, dock, UnityEngine.Vector2.zero, s);
@@ -384,7 +384,7 @@ async function horizon() {
     const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
 var pace = PaceSettings.Default; var dock = IslandPlan.Home(1).DockHead; var s = new WeatherCells.Systems(); var all = new WeatherCells.Systems();
 double clear = double.NaN; UnityEngine.Vector2 at = UnityEngine.Vector2.zero;
-for (double t = pace.QuietSeconds + ${from}; t < pace.QuietSeconds + ${from} + 40000.0 && double.IsNaN(clear); t += 30.0)
+for (double t = Storms.QuietSeconds(pace) + ${from}; t < Storms.QuietSeconds(pace) + ${from} + 40000.0 && double.IsNaN(clear); t += 30.0)
 {
     WeatherCells.Now(1, t, pace, dock, s, 1000f);
     var l = WeatherCells.At(1, dock, UnityEngine.Vector2.zero, s);
@@ -419,9 +419,8 @@ return string.Join("|", (d.magnitude / 1000f).ToString("0.0", inv), UnityEngine.
   } finally { await stopPlay(); }
 }
 
-const breezeSettings = { '--sea-breeze': 'seaBreeze', '--land-breeze': 'landBreeze', '--breeze-km': 'breezeKm', '--sea-breeze-from': 'seaBreezeFrom', '--sea-breeze-most': 'seaBreezeMost',
-  '--sea-breeze-to': 'seaBreezeTo', '--land-breeze-from': 'landBreezeFrom', '--land-breeze-most': 'landBreezeMost', '--land-breeze-to': 'landBreezeTo' };
-const breezeFlags = () => Object.entries(breezeSettings).filter(([k]) => Number.isFinite(flag(k, NaN))).map(([k, v]) => `q.${v} = ${flag(k, NaN)}f;`).join(' ');
+const breezeSettings = ['--sea-breeze', '--land-breeze', '--breeze-km', '--sea-breeze-from', '--sea-breeze-most', '--sea-breeze-to', '--land-breeze-from', '--land-breeze-most', '--land-breeze-to'];
+const breezeFlags = () => breezeSettings.filter((k) => Number.isFinite(flag(k, NaN))).map((k) => `q[WeatherKinds.ByFlag("${k.slice(1)}")] = ${flag(k, NaN)}f;`).join(' ');
 
 async function breezeRun(label, hour, day, start, times, minutes) {
   const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
@@ -497,7 +496,7 @@ async function save() {
   await startPlay(1);
   try {
     const r = editor.text(await editor.evaluate(`var menu = UnityEngine.Object.FindFirstObjectByType<PauseMenu>();
-var made = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 3f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f, homeKm = 4f, homeFadeKm = 3f, homeShare = 0.25f, seaBreeze = 1.5f, landBreeze = 2.5f, breezeKm = 4f, seaBreezeFrom = 10f, seaBreezeMost = 14f, seaBreezeTo = 19f, landBreezeFrom = 22f, landBreezeMost = 5f, landBreezeTo = 10f };
+var made = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, [Storms.StormDays] = 3f, [Storms.StormMinutes] = 5f, [Storms.SignMinutes] = 8f, [Storms.QuietDays] = 0.5f, [Storms.GreatShare] = 0.4f, [Storms.StormDial] = 0.5f, [Storms.SeasKm] = 30f, [Storms.SeasWideKm] = 8f, [Storms.SeasShare] = 0.6f, [Storms.SeasGreat] = 0.5f, [Storms.HomeKm] = 4f, [Storms.HomeFadeKm] = 3f, [Storms.HomeShare] = 0.25f, [LandAndSeaBreeze.SeaBreeze] = 1.5f, [LandAndSeaBreeze.LandBreeze] = 2.5f, [LandAndSeaBreeze.BreezeKm] = 4f, [LandAndSeaBreeze.SeaBreezeFrom] = 10f, [LandAndSeaBreeze.SeaBreezeMost] = 14f, [LandAndSeaBreeze.SeaBreezeTo] = 19f, [LandAndSeaBreeze.LandBreezeFrom] = 22f, [LandAndSeaBreeze.LandBreezeMost] = 5f, [LandAndSeaBreeze.LandBreezeTo] = 10f };
 Pace.Use(made); menu.SaveNow();
 var saved = PauseMenu.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), out string problem);
 return "made with: " + made + " | in the file: " + saved.pace;`));
@@ -510,7 +509,7 @@ return "made with: " + made + " | in the file: " + saved.pace;`));
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
     await wait(6000);
     console.log(`the breeze after loading: ${editor.text(await editor.evaluate(breezeAtDock))}`);
-    console.log(`after loading: ${editor.text(await editor.evaluate('return Pace.Settings.ToString() + (Pace.Settings.Equals(new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 3f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f, homeKm = 4f, homeFadeKm = 3f, homeShare = 0.25f, seaBreeze = 1.5f, landBreeze = 2.5f, breezeKm = 4f, seaBreezeFrom = 10f, seaBreezeMost = 14f, seaBreezeTo = 19f, landBreezeFrom = 22f, landBreezeMost = 5f, landBreezeTo = 10f }) ? " (the pace it was saved with)" : " (NOT the pace it was saved with)");'))}`);
+    console.log(`after loading: ${editor.text(await editor.evaluate('return Pace.Settings.ToString() + (Pace.Settings.Equals(new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, [Storms.StormDays] = 3f, [Storms.StormMinutes] = 5f, [Storms.SignMinutes] = 8f, [Storms.QuietDays] = 0.5f, [Storms.GreatShare] = 0.4f, [Storms.StormDial] = 0.5f, [Storms.SeasKm] = 30f, [Storms.SeasWideKm] = 8f, [Storms.SeasShare] = 0.6f, [Storms.SeasGreat] = 0.5f, [Storms.HomeKm] = 4f, [Storms.HomeFadeKm] = 3f, [Storms.HomeShare] = 0.25f, [LandAndSeaBreeze.SeaBreeze] = 1.5f, [LandAndSeaBreeze.LandBreeze] = 2.5f, [LandAndSeaBreeze.BreezeKm] = 4f, [LandAndSeaBreeze.SeaBreezeFrom] = 10f, [LandAndSeaBreeze.SeaBreezeMost] = 14f, [LandAndSeaBreeze.SeaBreezeTo] = 19f, [LandAndSeaBreeze.LandBreezeFrom] = 22f, [LandAndSeaBreeze.LandBreezeMost] = 5f, [LandAndSeaBreeze.LandBreezeTo] = 10f }) ? " (the pace it was saved with)" : " (NOT the pace it was saved with)");'))}`);
   } finally {
     await stopPlay();
     putBack(kept);

@@ -145,7 +145,7 @@ public class HelmHud : MonoBehaviour
         // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
         bool skips = cast != null && cast.CanSkip;
-        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 30 : 0), wide, 117));
+        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 30 : 0), wide, 3f + 23f * (2 + KindRows())));
         if (skips)
         {
             var r = new Rect(8, 8 + tall + 4, wide, 26);
@@ -161,7 +161,23 @@ public class HelmHud : MonoBehaviour
         }
     }
 
-    static readonly float[] DayMinutes = { 5f, 10f, 20f, 30f, 48f, 60f, 90f, 120f, 240f }, WeatherPaces = { 0.25f, 0.5f, 1f, 2f, 4f, 8f }, StormDays = { 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 3f, 5f, 10f };
+    static readonly float[] DayMinutes = { 5f, 10f, 20f, 30f, 48f, 60f, 90f, 120f, 240f }, WeatherPaces = { 0.25f, 0.5f, 1f, 2f, 4f, 8f };
+
+    const int ShownInARow = 3;
+
+    static int Shown(WeatherKind kind)
+    {
+        int n = 0;
+        foreach (var s in kind.Settings) if (s.shown != null) n++;
+        return n;
+    }
+
+    static int KindRows()
+    {
+        int rows = 0;
+        foreach (var kind in WeatherKinds.All) rows += (Shown(kind) + ShownInARow - 1) / ShownInARow;
+        return rows;
+    }
 
     static float Along(float[] steps, float now, int by)
     {
@@ -194,29 +210,37 @@ public class HelmHud : MonoBehaviour
         y += 23;
         Pair($"weather from {p.weatherStart / 60.0:0.#} min", 128, q => { q.weatherStart -= 600.0; return q; }, q => { q.weatherStart += 600.0; return q; });
         float below = y + 23;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
         if (mine)
         {
             float keepX = x, keepY = y;
-            x = r.x + 6;
-            y = below;
-            Pair($"storm every {p.stormDays:0.##} d", 128, q => { q.stormDays = Along(StormDays, q.stormDays, -1); return q; }, q => { q.stormDays = Along(StormDays, q.stormDays, 1); return q; });
-            Pair($"lasts {p.stormMinutes:0.#} min", 70, q => { q.stormMinutes = Mathf.Max(1f, q.stormMinutes - 1f); return q; }, q => { q.stormMinutes += 1f; return q; });
-            Pair($"signs {p.signMinutes:0.#} min", 82, q => { q.signMinutes = Mathf.Max(1f, q.signMinutes - 1f); return q; }, q => { q.signMinutes += 1f; return q; });
-            Pair($"quiet {p.quietDays:0.#} d", 70, q => { q.quietDays = Mathf.Max(0f, q.quietDays - 0.5f); return q; }, q => { q.quietDays += 0.5f; return q; });
-            x = r.x + 6;
-            y = below + 23;
-            Pair($"great {p.greatShare:0.##}", 128, q => { q.greatShare = Mathf.Max(0f, q.greatShare - 0.05f); return q; }, q => { q.greatShare = Mathf.Min(1f, q.greatShare + 0.05f); return q; });
-            Pair($"dial x{p.stormDial:0.##}", 70, q => { q.stormDial = Mathf.Max(0f, q.stormDial - 0.25f); return q; }, q => { q.stormDial = Mathf.Min(2f, q.stormDial + 0.25f); return q; });
-            Pair($"seas {p.seasShare:0.##}", 82, q => { q.seasShare = Mathf.Max(0f, q.seasShare - 0.1f); return q; }, q => { q.seasShare = Mathf.Min(0.95f, q.seasShare + 0.1f); return q; });
-            x = r.x + 6;
-            y = below + 46;
-            Pair($"home {p.homeKm:0.#} km", 128, q => { q.homeKm = Mathf.Max(0f, q.homeKm - 1f); return q; }, q => { q.homeKm += 1f; return q; });
-            Pair($"fades {p.homeFadeKm:0.#} km", 70, q => { q.homeFadeKm = Mathf.Max(0f, q.homeFadeKm - 1f); return q; }, q => { q.homeFadeKm += 1f; return q; });
-            Pair($"stormy {p.homeShare:0.##}", 82, q => { q.homeShare = Mathf.Max(0f, q.homeShare - 0.25f); return q; }, q => { q.homeShare = Mathf.Min(1f, q.homeShare + 0.25f); return q; });
+            y = below - 23;
+            foreach (var kind in WeatherKinds.All)
+            {
+                int n = 0;
+                foreach (var s in kind.Settings)
+                {
+                    if (s.shown == null) continue;
+                    if (n++ % ShownInARow == 0)
+                    {
+                        x = r.x + 6;
+                        y += 23;
+                    }
+                    var setting = s;
+                    Pair(string.Format(inv, s.shown, p[s]), 108, q => { q[setting] = setting.Down(q[setting]); return q; }, q => { q[setting] = setting.Up(q[setting]); return q; });
+                }
+            }
             x = keepX;
             y = keepY;
         }
-        else GUI.Label(new Rect(r.x + 6, below, 400, 20), $"storm every {p.stormDays:0.##} d, {p.stormMinutes:0.#} min, signs {p.signMinutes:0.#} min, quiet {p.quietDays:0.#} d, great {p.greatShare:0.##}, dial x{p.stormDial:0.##}, seas {p.seasShare:0.##}, home {p.homeKm:0.#} km fading {p.homeFadeKm:0.#} km, {p.homeShare:0.##} as stormy", style);
+        else
+        {
+            var all = new System.Text.StringBuilder();
+            foreach (var kind in WeatherKinds.All)
+                foreach (var s in kind.Settings)
+                    if (s.shown != null) all.Append(all.Length > 0 ? ", " : "").Append(string.Format(inv, s.shown, p[s]));
+            GUI.Label(new Rect(r.x + 6, below, r.width - 12, r.yMax - below), all.ToString(), style);
+        }
         if (!mine)
         {
             GUI.Label(new Rect(x, y, 200, 20), "(the host's)", style);

@@ -35,6 +35,107 @@ public static class Storms
     const float Reach = 2f * Spacing;
     const float StormRamp = 90f, VeilRamp = 100f, CirrusRamp = 160f, CirrusStays = 240f, VeilsStay = 150f, TowersStay = 180f;
 
+    public static readonly WeatherSetting StormDays = new("stormDays", 1.5f, 0.05f, 100f, "days between storms over a place", "storm every {0:0.##} d", steps: new[] { 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 3f, 5f, 10f });
+    public static readonly WeatherSetting StormMinutes = new("stormMinutes", 4f, 0.5f, 60f, "how long one is overhead, in minutes", "lasts {0:0.#} min", 1f);
+    public static readonly WeatherSetting SignMinutes = new("signMinutes", 6f, 1f, 60f, "how long its warning signs come before it, in minutes", "signs {0:0.#} min", 1f);
+    public static readonly WeatherSetting QuietDays = new("quietDays", 1f, 0f, 100f, "the quiet start: days of the seed's weather before the first", "quiet {0:0.#} d", 0.5f);
+    public static readonly WeatherSetting GreatShare = new("greatShare", 0.2f, 0f, 1f, "the share of storms that are great", "great {0:0.##}", 0.05f);
+    public static readonly WeatherSetting StormDial = new("stormDial", 1f, 0f, 2f, "scales every storm's size (0.5 makes the great ones middling, 0 leaves only rain)", "dial x{0:0.##}", 0.25f);
+    public static readonly WeatherSetting SeasKm = new("seasKm", 25f, 0f, 500f, "how far the stormy seas' middle is from the home island's, in km");
+    public static readonly WeatherSetting SeasWideKm = new("seasWideKm", 12f, 0f, 200f, "how wide the stormy seas are, in km");
+    public static readonly WeatherSetting SeasShare = new("seasShare", 0.8f, 0f, 0.95f, "how much of the time a storm is overhead in the stormy seas (0 takes them away)", "seas {0:0.##}", 0.1f);
+    public static readonly WeatherSetting SeasGreat = new("seasGreat", 0.7f, 0f, 1f, "the share of great storms in the stormy seas");
+    public static readonly WeatherSetting HomeKm = new("homeKm", 6f, 0f, 200f, "how far from the home island's middle no storm comes overhead, in km", "home {0:0.#} km", 1f);
+    public static readonly WeatherSetting HomeFadeKm = new("homeFadeKm", 4f, 0f, 100f, "how far past that the calm fades out, in km", "fades {0:0.#} km", 1f);
+    public static readonly WeatherSetting HomeShare = new("homeShare", 0f, 0f, 1f, "how stormy the home waters are against anywhere else (1 makes them like anywhere else)", "stormy {0:0.##}", 0.25f);
+
+    const float HighLead = 0.8f, MidLead = 0.55f, TowersLead = 0.35f;
+
+    static readonly Overhead overhead = new();
+
+    public static WeatherKind Weather => overhead;
+
+    public static double Period(PaceSettings pace) => pace[StormDays] * pace.DaySeconds;
+
+    public static double QuietSeconds(PaceSettings pace) => pace[QuietDays] * pace.DaySeconds;
+
+    public sealed class Overhead : WeatherKind
+    {
+        static readonly WeatherSign[] signs =
+        {
+            new("cirrus", 1f, WeatherAhead.SignAt, false, false),
+            new("high veil", HighLead, WeatherAhead.SignAt, true, true),
+            new("grey veil", MidLead, WeatherAhead.SignAt, true, true),
+            new("towers", TowersLead, WeatherAhead.TowersAt, false, true),
+        };
+
+        public override string Name => "storms";
+
+        public override int Order => 10;
+
+        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial };
+
+        public override WeatherSign[] Signs => signs;
+
+        public override float Lead(PaceSettings pace) => pace[SignMinutes] * 60f;
+
+        public override bool Given(PaceSettings pace) => pace[StormDays] > 0f && pace[StormMinutes] > 0f && pace[SignMinutes] > 0f;
+
+        public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "a storm every {0:0.###} days {1:0.##} min overhead with {2:0.##} min of signs, none in the first {3:0.##} days, {4:0.##} of them great, the dial at {5:0.##}",
+            p[StormDays], p[StormMinutes], p[SignMinutes], p[QuietDays], p[GreatShare], p[StormDial]);
+
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)
+        {
+            WeatherCells.Now(seed, pace.Weather(world), pace, place, s, WeatherAhead.Near);
+            return WeatherCells.At(seed, place, Vector2.zero, s).storm;
+        }
+
+        public override SignLevels ReadSigns(int seed, Vector2 place, double arrives, PaceSettings pace, WeatherCells.Systems s)
+        {
+            WeatherCells.Now(seed, pace.Weather(arrives + 1.0), pace, place, s, WeatherAhead.Near);
+            if (!Strongest(place, s, out long i, out long j)) return null;
+            return (at, into) =>
+            {
+                WeatherCells.Now(seed, pace.Weather(at), pace, place, s, WeatherAhead.Near);
+                var l = WeatherCells.At(seed, place, Vector2.zero, s);
+                into[0] = l.cirrus;
+                into[1] = l.high;
+                into[2] = l.mid;
+                into[3] = SiteAt(i, j, s, out var site) ? site.towers : 0f;
+            };
+        }
+    }
+
+    public sealed class StormySeas : WeatherKind
+    {
+        public override string Name => "stormy-seas";
+
+        public override int Order => 20;
+
+        public override WeatherSetting[] Settings => new[] { SeasKm, SeasWideKm, SeasShare, SeasGreat };
+
+        public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "the stormy seas {0:0.#} km off {1:0.#} km wide, a storm overhead {2:0.##} of the time there, {3:0.##} of them great", p[SeasKm], p[SeasWideKm], p[SeasShare], p[SeasGreat]);
+
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => Seas(place, SeasMiddle(seed, pace), pace);
+    }
+
+    public sealed class HomeWaters : WeatherKind
+    {
+        public override string Name => "home-waters";
+
+        public override int Order => 30;
+
+        public override WeatherSetting[] Settings => new[] { HomeKm, HomeFadeKm, HomeShare };
+
+        public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "the home waters {0:0.#} km fading over {1:0.#} km, {2:0.##} as stormy", p[HomeKm], p[HomeFadeKm], p[HomeShare]);
+
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) =>
+            Home(place, IslandPlan.Home(seed).centre, pace) * (1f - pace[HomeShare]);
+    }
+
     public struct Site
     {
         public Vector2 at;
@@ -45,7 +146,30 @@ public static class Storms
 
     public static double Clock(double weather, PaceSettings pace) => weather / pace.weatherPace;
 
-    public static float Life(PaceSettings pace) => pace.signMinutes * 60f * EarlierAtMost + CirrusRamp - 10f + pace.stormMinutes * 60f + CirrusStays;
+    readonly struct Numbers
+    {
+        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare;
+        public readonly double period;
+
+        public Numbers(PaceSettings pace)
+        {
+            stormMinutes = pace[StormMinutes];
+            signMinutes = pace[SignMinutes];
+            greatShare = pace[GreatShare];
+            seasGreat = pace[SeasGreat];
+            stormDial = pace[StormDial];
+            seasShare = pace[SeasShare];
+            seasWideKm = pace[SeasWideKm];
+            homeKm = pace[HomeKm];
+            homeFadeKm = pace[HomeFadeKm];
+            homeShare = pace[HomeShare];
+            period = Period(pace);
+        }
+    }
+
+    public static float Life(PaceSettings pace) => Life(new Numbers(pace));
+
+    static float Life(in Numbers n) => n.signMinutes * 60f * EarlierAtMost + CirrusRamp - 10f + n.stormMinutes * 60f + CirrusStays;
 
     const float EarlierAtMost = 1.5f;
 
@@ -54,30 +178,36 @@ public static class Storms
     public static Vector2 SeasMiddle(int seed, PaceSettings pace)
     {
         float a = H(seed, 0, 0, 0, 77) * Mathf.PI * 2f;
-        return IslandPlan.Home(seed).centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (pace.seasKm * 1000f);
+        return IslandPlan.Home(seed).centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (pace[SeasKm] * 1000f);
     }
 
-    public static float SeasRadius(PaceSettings pace) => pace.seasWideKm * 500f;
+    public static float SeasRadius(PaceSettings pace) => pace[SeasWideKm] * 500f;
 
-    public static float Seas(Vector2 at, Vector2 middle, PaceSettings pace)
+    public static float Seas(Vector2 at, Vector2 middle, PaceSettings pace) => Seas(at, middle, new Numbers(pace));
+
+    static float Seas(Vector2 at, Vector2 middle, in Numbers n)
     {
-        if (pace.seasShare <= 0f || pace.seasWideKm <= 0f) return 0f;
-        float r = SeasRadius(pace);
+        if (n.seasShare <= 0f || n.seasWideKm <= 0f) return 0f;
+        float r = n.seasWideKm * 500f;
         return S(r + SeasThin, r, (at - middle).magnitude);
     }
 
-    public static float Home(Vector2 at, Vector2 middle, PaceSettings pace)
+    public static float Home(Vector2 at, Vector2 middle, PaceSettings pace) => Home(at, middle, new Numbers(pace));
+
+    static float Home(Vector2 at, Vector2 middle, in Numbers n)
     {
-        if (pace.homeShare >= 1f) return 0f;
-        float r = pace.homeKm * 1000f;
-        return S(r + Mathf.Max(pace.homeFadeKm * 1000f, 1f), r, (at - middle).magnitude);
+        if (n.homeShare >= 1f) return 0f;
+        float r = n.homeKm * 1000f;
+        return S(r + Mathf.Max(n.homeFadeKm * 1000f, 1f), r, (at - middle).magnitude);
     }
 
-    public static float Kept(float home, PaceSettings pace) => Mathf.Lerp(1f, pace.homeShare, home);
+    public static float Kept(float home, PaceSettings pace) => Mathf.Lerp(1f, pace[HomeShare], home);
+
+    static float Kept(float home, in Numbers n) => Mathf.Lerp(1f, n.homeShare, home);
 
     public const float HomeKnee = 13f, HomeCeiling = 18f;
 
-    public static float Calm(Vector2 at, WeatherCells.Systems s) => Home(at, s.homeAt, s.pace) * (1f - s.pace.homeShare);
+    public static float Calm(Vector2 at, WeatherCells.Systems s) => Home(at, s.homeAt, s.pace) * (1f - s.pace[HomeShare]);
 
     public static Vector2 Calmed(Vector2 wind, Vector2 at, WeatherCells.Systems s)
     {
@@ -89,21 +219,27 @@ public static class Storms
         return wind * (Mathf.Lerp(v, eased, calm) / v);
     }
 
-    public static float Size(int seed, long i, long j, long g, PaceSettings pace, float seas = 0f)
+    public static float Size(int seed, long i, long j, long g, PaceSettings pace, float seas = 0f) => Size(seed, i, j, g, new Numbers(pace), seas);
+
+    static float Size(int seed, long i, long j, long g, in Numbers n, float seas)
     {
-        float great = Mathf.Lerp(pace.greatShare, pace.seasGreat, seas);
+        float great = Mathf.Lerp(n.greatShare, n.seasGreat, seas);
         float raw = H(seed, i, j, g, 4) < great ? 0.8f + 0.2f * H(seed, i, j, g, 5) : 0.65f * H(seed, i, j, g, 5) * H(seed, i, j, g, 5);
-        return Mathf.Clamp01(raw * pace.stormDial);
+        return Mathf.Clamp01(raw * n.stormDial);
     }
 
-    public static float Lead(float size, PaceSettings pace) => pace.signMinutes * 60f * Mathf.Lerp(1f, EarlierAtMost, size);
+    public static float Lead(float size, PaceSettings pace) => Lead(size, new Numbers(pace));
+
+    static float Lead(float size, in Numbers n) => n.signMinutes * 60f * Mathf.Lerp(1f, EarlierAtMost, size);
 
     public static float Flash(float size, float storm, float towers) =>
         S(1f / 3f, 0.75f, size) * Mathf.Max(storm, towers * S(0.55f, 1f, size));
 
     public static string Kind(float size) => size < 1f / 3f ? "light" : size < 0.75f ? "middling" : "great";
 
-    public static float Spread(PaceSettings pace) => Mathf.Clamp(1f - Life(pace) / (float)pace.StormSeconds, 0f, 0.6f);
+    public static float Spread(PaceSettings pace) => Spread(new Numbers(pace));
+
+    static float Spread(in Numbers n) => Mathf.Clamp(1f - Life(n) / (float)n.period, 0f, 0.6f);
 
     public static void Gather(int seed, double weather, PaceSettings pace, Vector2 around, float radius, WeatherCells.Systems into)
     {
@@ -117,8 +253,9 @@ public static class Storms
         into.siteJ0 = j0;
         into.siteNi = ni;
         into.siteNj = nj;
-        double quiet = pace.QuietSeconds;
-        float earliest = Lead(1f, pace);
+        double quiet = QuietSeconds(pace);
+        var n = new Numbers(pace);
+        float earliest = Lead(1f, n);
         var seasAt = SeasMiddle(seed, pace);
         var homeAt = IslandPlan.Home(seed).centre;
         into.pace = pace;
@@ -128,11 +265,11 @@ public static class Storms
             {
                 long i = i0 + a, j = j0 + b;
                 var site = new Site { at = Where(seed, i, j) };
-                float seas = Seas(site.at, seasAt, pace);
-                float kept = Kept(Home(site.at, homeAt, pace), pace);
-                float over = Mathf.Lerp(pace.stormMinutes * 60f, SeasOverhead, seas);
-                double period = seas <= 0f ? pace.StormSeconds : Mathf.Lerp((float)pace.StormSeconds, (SeasOverhead + SeasEdges) / Mathf.Max(pace.seasShare, 0.05f), seas);
-                float spread = seas <= 0f ? Spread(pace) : Mathf.Clamp(1f - (Life(pace) - pace.stormMinutes * 60f + over) / (float)period, 0f, 0.6f);
+                float seas = Seas(site.at, seasAt, n);
+                float kept = Kept(Home(site.at, homeAt, n), n);
+                float over = Mathf.Lerp(n.stormMinutes * 60f, SeasOverhead, seas);
+                double period = seas <= 0f ? n.period : Mathf.Lerp((float)n.period, (SeasOverhead + SeasEdges) / Mathf.Max(n.seasShare, 0.05f), seas);
+                float spread = seas <= 0f ? Spread(n) : Mathf.Clamp(1f - (Life(n) - n.stormMinutes * 60f + over) / (float)period, 0f, 0.6f);
                 double phase = (((i - j) % 3 + 3) % 3) / 3.0;
                 long g0 = (long)System.Math.Floor(clock / period - phase);
                 for (long g = g0 - 1; g <= g0 + 1; g++)
@@ -142,10 +279,10 @@ public static class Storms
                     if (kept < 1f && H(seed, i, j, g, 6) >= kept) continue;
                     float u = (float)(clock - overheadAt);
                     if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
-                    float size = Size(seed, i, j, g, pace, seas), lead = Lead(size, pace);
+                    float size = Size(seed, i, j, g, n, seas), lead = Lead(size, n);
                     if (u < -(lead + CirrusRamp)) continue;
                     float storm = S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
-                    float towers = S(-0.35f * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
+                    float towers = S(-TowersLead * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
                     if (storm > site.storm || (site.storm <= 0f && towers > site.towers))
                     {
                         site.key = Key(i, j, g);
@@ -156,8 +293,8 @@ public static class Storms
                     site.storm = Mathf.Max(site.storm, storm);
                     site.towers = Mathf.Max(site.towers, towers);
                     site.cirrus = Mathf.Max(site.cirrus, S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u));
-                    site.high = Mathf.Max(site.high, S(-0.8f * lead - VeilRamp, -0.8f * lead, u) * S(over + VeilsStay, over, u));
-                    site.mid = Mathf.Max(site.mid, S(-0.55f * lead - VeilRamp, -0.55f * lead, u) * S(over + VeilsStay, over, u));
+                    site.high = Mathf.Max(site.high, S(-HighLead * lead - VeilRamp, -HighLead * lead, u) * S(over + VeilsStay, over, u));
+                    site.mid = Mathf.Max(site.mid, S(-MidLead * lead - VeilRamp, -MidLead * lead, u) * S(over + VeilsStay, over, u));
                 }
                 into.sites[b * ni + a] = site;
             }

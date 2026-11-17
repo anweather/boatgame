@@ -1,6 +1,6 @@
 # D11. Weather is systems, fronts and cells, and every cloud has its place (2026-11-14)
 
-**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; land and sea breezes, B61; see "As built")
+**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; land and sea breezes, B61; one pattern for a kind of weather, W01; see "As built")
 
 - **Decision:** the weather is three things at three sizes, each a pure
   function of the seed and the shared clock (D2, D3), and each cloud type
@@ -192,6 +192,17 @@
   not in the sea's memory of the wind, so it raises no waves (off a shore there is too little sea). Nine settings
   beside the pace's, shared and saved. A raft leaving the dock at dawn makes about 600 m in 6 minutes (the user
   accepted it for the spec's 1 km).
+- **As built (W01, a kind of weather is one pattern, 2026-11-17):** storms, the stormy seas, the home waters and the
+  breezes are each a kind of weather (`WeatherKind`, `WeatherKinds`): each declares its settings (name, default, range,
+  what it does, how the debug panel steps it) beside its code, and the pace holds them by their place in the list
+  (`PaceSettings[setting]`, 48 at most, sent byte for byte); `pace.json`, the command line (`-` and the setting's name,
+  `-storm-days`), `weather.mjs`'s flags (`--storm-days`), the debug panel's rows and the save (by name, version 8; an
+  older save's flat names read) all come from the declarations. Each answers how much of it is at a place at a moment
+  (`Here`), and from that one answer `WeatherKinds.Spells` and `Next` find when it comes and goes (`WeatherAhead.Storms`
+  and `NextStorm` use them); its warning signs are listed in order with their lead times (the storms': cirrus, the high
+  veil, the grey veil, the towers, from 1, 0.8, 0.55 and 0.35 of the lead) and `WeatherKinds.SignsBefore` reads them for
+  any kind (`weather.mjs kind <name>`: how many bare, how many out of order). Nothing they do changed: the core's kept
+  answers, the tables and the scripted run are the same.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

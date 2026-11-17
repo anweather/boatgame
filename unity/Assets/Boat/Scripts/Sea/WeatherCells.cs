@@ -129,7 +129,7 @@ public static class WeatherCells
 
     public static void Now(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius = 90000f)
     {
-        double quiet = pace.QuietSeconds * pace.weatherPace;
+        double quiet = Storms.QuietSeconds(pace) * pace.weatherPace;
         into.lowCount = into.highCount = into.cellCount = 0;
         into.background = null;
         into.around = around;
@@ -289,7 +289,7 @@ public static class WeatherCells
         into.right = new Vector2(into.ahead.y, -into.ahead.x);
         into.siteNi = into.siteNj = 0;
         var pace = PaceSettings.Default;
-        pace.homeShare = 1f;
+        pace[Storms.HomeShare] = 1f;
         into.pace = pace;
         into.homeAt = IslandPlan.Home(seed).centre;
         into.background = background;
