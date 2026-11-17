@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// The weather's tables for tools/weather.mjs (B43, B50, B55, T08): the weather ahead at a place, the storms counted at a place over days, the home waters, and the sea's heights at places and times, and tools/weather.cs's weather at the start, as lines for the tool to print. Pure arithmetic from the seed and the pace, the same code in the open Editor and in the .NET build (core/), so the two give the same numbers.
+// The weather's tables for tools/weather.mjs (B43, B50, B55, T08): the weather ahead at a place, the storms counted at a place over days, the home waters, the land and sea breezes (B61), and the sea's heights at places and times, and tools/weather.cs's weather at the start, as lines for the tool to print. Pure arithmetic from the seed and the pace, the same code in the open Editor and in the .NET build (core/), so the two give the same numbers.
 public static class WeatherTables
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -27,6 +27,10 @@ public static class WeatherTables
                 return Home(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), double.Parse(At(3), Inv), At(4) == "1", pace, said, latitude, cloudBase, cloudTop);
             case "waves":
                 return Waves(seed, pace, int.Parse(At(1), Inv));
+            case "breeze":
+                return Breeze(seed, Where(At(1)), int.Parse(At(2), Inv), At(3) == "strong", pace, said, latitude);
+            case "breeze-reach":
+                return said + "; " + pace + "#" + WeatherAhead.BreezeReach(seed, pace);
             case "script":
                 return AtTheStart();
         }
@@ -88,6 +92,11 @@ public static class WeatherTables
         if (Has("--home-share", out x)) { pace.homeShare = (float)x; changed = true; }
         if (changed) said += ", changed by the flags";
         changed = false;
+        if (Has("--sea-breeze", out x)) { pace.seaBreeze = (float)x; changed = true; }
+        if (Has("--land-breeze", out x)) { pace.landBreeze = (float)x; changed = true; }
+        if (Has("--breeze-km", out x)) { pace.breezeKm = (float)x; changed = true; }
+        if (changed) said += ", changed by the flags";
+        changed = false;
         if (Has("--storm-days", out x)) { pace.stormDays = (float)x; changed = true; }
         if (Has("--storm-minutes", out x)) { pace.stormMinutes = (float)x; changed = true; }
         if (Has("--sign-minutes", out x)) { pace.signMinutes = (float)x; changed = true; }
@@ -100,6 +109,13 @@ public static class WeatherTables
         if (Has("--weather-start", out x)) { pace.weatherStart = x; changed = true; }
         if (changed) said += ", changed by the flags";
         return pace.Fit();
+    }
+
+    public static string Breeze(int seed, Vector2 place, int day, bool strong, PaceSettings pace, string said, float latitude)
+    {
+        if (day <= 0) day = WeatherAhead.FindDay(seed, place, pace, 1, 400, !strong);
+        if (day <= 0) return "none";
+        return day.ToString(Inv) + "#" + said + "; " + pace + "#" + WeatherAhead.BreezeDay(seed, place, day, pace, latitude);
     }
 
     public static string Ahead(int seed, Vector2 place, double from, double hours, PaceSettings pace, string said, float shift, float latitude, double reach, double stormIn)

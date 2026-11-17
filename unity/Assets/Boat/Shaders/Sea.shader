@@ -105,6 +105,7 @@ Shader "Boat/Sea"
             float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
             float _SeaGusts; // how gusty the wind is, 0 to 1
             float4 _SeaSquall, _SeaSquallWay;
+            float4 _SeaBreeze4[4], _SeaBreezeWay4[4];
             float4 _SeaFlash; // lightning's light on the sea now (Lightning.cs)
             float4 _SeaStreakA, _SeaStreakB; // two fixed ways near the wind's: its cos and sin, its share, how far the streaks have run (m)
 
@@ -188,6 +189,25 @@ Shader "Boat/Sea"
                 float inside = smoothstep(0.0, 9.0, up) * (1.0 - smoothstep(_SeaSquallWay.w - 14.0, _SeaSquallWay.w, up));
                 float side = 1.0 - smoothstep(_SeaSquallWay.z * 0.55, _SeaSquallWay.z, abs(across));
                 return inside * side * _SeaSquall.w;
+            }
+
+            float BreezeWater(float2 xz)
+            {
+                float most = 0.0;
+                for (int i = 0; i < 4; i++)
+                {
+                    float4 at = _SeaBreeze4[i], way = _SeaBreezeWay4[i];
+                    if (way.w <= 0.0) continue;
+                    float2 d = xz - at.xy;
+                    float2 local = float2((d.x * way.x + d.y * way.y) / way.z, -d.x * way.y + d.y * way.x);
+                    float a = atan2(local.y, local.x);
+                    float front = at.w + 45.0 * sin(a * 5.0 + at.x * 0.013) + 20.0 * sin(a * 13.0 + at.y * 0.011);
+                    float r = length(local) - at.z;
+                    float behind = smoothstep(-20.0, 15.0, r) * (1.0 - smoothstep(front - 90.0, front, r));
+                    float edge = exp(-(r - front) * (r - front) / 1800.0) * step(0.0, at.w - 1.0);
+                    most = max(most, way.w * max(0.22 * behind, 0.5 * edge));
+                }
+                return most;
             }
 
             // Foam streaks along one way: long thin lines of the small waves' texture, stretched.
@@ -320,7 +340,7 @@ Shader "Boat/Sea"
                 }
                 float far = saturate(input.surf.z / 400.0);
                 // A gust is seen on the water before it is felt: its patch is ruffled and dark, a lull's smooth.
-                float squall = Squall(p.xz);
+                float squall = max(Squall(p.xz), BreezeWater(p.xz));
                 float gust = Gust(p.xz) + 1.6 * squall;
                 float wind = _SeaWind.w * gust;
 

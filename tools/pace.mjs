@@ -32,6 +32,14 @@ node tools/pace.mjs horizon [folder] [--from <s>]
     from the village's dock on a clear day in the home waters (B55: no storm, no veil overhead, the hour held at 11),
     the first storm of middling size or more 10 to 25 km off from --from after the quiet start: how far, which way,
     how tall, how many storms' towers stand within 60 km, and with a folder a picture looking at it
+node tools/pace.mjs breeze [--day 3] [--times 4] [--minutes 6] [--out 800] [--land-breeze <level>] [--land-breeze-most <h>] ...
+    leaving the village under sail on the land and sea breezes (B61), on a day of light weather (the weather tool's
+    first day whose own wind stays under wind level 2 at the dock, or --day): the hour and the weather's start set to
+    that day's dawn (6 h), the raft laid untied at the dock's head, bow out, its sail up, nobody rowing, steered for a
+    mark 1.5 km out on the way off the island: how far from the dock's head each minute and when it is 1 km off; then
+    the same at 14 h; then at 14 h the raft laid --out m off on that way, sail up, steered for the dock's head: when it
+    is within 15 m of it; the breeze's settings (--sea-breeze, --land-breeze, --breeze-km, --sea-breeze-from, -most, -to,
+    --land-breeze-from, -most, -to) change the pace for the run
 node tools/pace.mjs save
     a pace set, saved, changed and the save loaded: the pace after (the save folder is put back after)
 node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--storm-days <d>] [--home-share <x>]
@@ -410,6 +418,74 @@ return string.Join("|", (d.magnitude / 1000f).ToString("0.0", inv), UnityEngine.
   } finally { await stopPlay(); }
 }
 
+const breezeSettings = { '--sea-breeze': 'seaBreeze', '--land-breeze': 'landBreeze', '--breeze-km': 'breezeKm', '--sea-breeze-from': 'seaBreezeFrom', '--sea-breeze-most': 'seaBreezeMost',
+  '--sea-breeze-to': 'seaBreezeTo', '--land-breeze-from': 'landBreezeFrom', '--land-breeze-most': 'landBreezeMost', '--land-breeze-to': 'landBreezeTo' };
+const breezeFlags = () => Object.entries(breezeSettings).filter(([k]) => Number.isFinite(flag(k, NaN))).map(([k, v]) => `q.${v} = ${flag(k, NaN)}f;`).join(' ');
+
+async function breezeRun(label, hour, day, start, times, minutes) {
+  const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
+var q = Pace.Settings; ${breezeFlags()} double target = WeatherAhead.DayBegins(${day}, PaceSettings.Default) + ${hour} * PaceSettings.Default.DaySeconds / 24.0;
+q.weatherStart = target - w * q.weatherPace; Pace.Use(q);
+var sky = Sky.Instance; sky.HourShift = 0f; sky.HourShift = UnityEngine.Mathf.Repeat(${hour}f - Pace.Settings.HourAt(w, 0f), 24f);
+return w.ToString("0.000", inv) + " " + Pace.Settings.HourAt(w, sky.HourShift).ToString("0.00", inv);`)).split(' ').map(Number);
+  await wait(1500);
+  const placed = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
+var home = IslandPlan.Home(1); var outward = (home.DockHead - home.centre).normalized; var way = new UnityEngine.Vector3(outward.x, 0f, outward.y);
+var head = new UnityEngine.Vector3(home.DockHead.x, raft.transform.position.y, home.DockHead.y);
+var at = head + way * (${start} + 6f); var turned = UnityEngine.Quaternion.LookRotation(${start} > 0 ? -way : way, UnityEngine.Vector3.up);
+raft.Anchor.Stow(); raft.Body.position = at; raft.Body.rotation = turned; raft.transform.SetPositionAndRotation(at, turned);
+if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turned);
+raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
+raft.Sail.set = 1f; raft.row = 0f;
+var probe = Probe.Instance; probe.Begin("${label}", ${start} > 0 ? -way : way);
+var mark = ${start} > 0 ? head : head + way * 1500f; probe.SteerTo(mark); probe.ArriveWithin = ${start} > 0 ? 15f : 0f; probe.Hurry(${times}f, ${minutes * 60}f);
+return GameClock.World.ToString("0.000", inv);`)).split(' ').map(Number);
+  const w0 = placed[0];
+  const rows = await sample(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture; var home = IslandPlan.Home(1); var p = raft.transform.position;
+bool done = Probe.Instance.Finished; raft.row = 0f;
+var sea = Sea.Instance; var b = Sky.Instance.BreezeHere;
+return string.Join(" ", (GameClock.World - ${w0}).ToString("0.00", inv), (new UnityEngine.Vector2(p.x, p.z) - home.DockHead).magnitude.ToString("0.0", inv), Sky.Instance.hour.ToString("0.00", inv),
+  sea.weather.windStrength.ToString("0.000", inv), UnityEngine.Mathf.Repeat(UnityEngine.Mathf.Atan2(sea.weather.windToward.x, sea.weather.windToward.y) * UnityEngine.Mathf.Rad2Deg, 360f).ToString("0", inv),
+  (raft.Aground ? 1 : 0), done ? 1 : 0, Sailor.Mine != null && Sailor.Mine.boat == raft ? 1 : 0, WeatherCells.Strength(b.breeze.magnitude).ToString("0.00", inv));`, minutes * 60, 250);
+  const report = editor.text(await editor.evaluate('return Probe.Instance.Report();'));
+  return { set, rows, report };
+}
+
+async function breeze() {
+  const times = flag('--times', 4), minutes = flag('--minutes', 6), out = flag('--out', 800);
+  await startPlay(times);
+  try {
+    let day = flag('--day', NaN);
+    if (!Number.isFinite(day)) day = Number(editor.text(await editor.evaluate('return WeatherAhead.FindDay(1, IslandPlan.Home(1).DockHead, PaceSettings.Default, 1, 400, true).ToString();', { timeoutSeconds: 900 })));
+    console.log(`day ${day} of the pace (light weather at the dock); the whole game ${times} times as fast`);
+    await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
+    await wait(3000);
+    const say = (r, what) => {
+      const { rows } = r;
+      const kmAt = rows.find((x) => x[1] >= 1000);
+      console.log(`\n${what}: the hour ${f(r.set[1], 2)} at the start`);
+      for (let m = 0; m <= minutes; m++) {
+        const x = rows.reduce((b, y) => (Math.abs(y[0] - m * 60) < Math.abs(b[0] - m * 60) ? y : b));
+        console.log(`  ${String(m).padStart(2)} min (${f(x[0], 0)} s): ${f(x[1], 0).padStart(5)} m from the dock's head, the hour ${f(x[2], 2)}, the wind toward ${f(x[4], 0)} at wind level ${f(x[3], 2)} (the breeze alone ${f(x[8], 2)})${x[5] ? ', aground' : ''}${x[7] ? '' : ', the player NOT aboard'}`);
+      }
+      const far = Math.max(...rows.map((x) => x[1]));
+      return { kmAt: kmAt ? kmAt[0] : NaN, far, last: rows.at(-1)[1], near: Math.min(...rows.map((x) => x[1])) };
+    };
+    const dawn = say(await breezeRun('leaving at dawn', 6, day, 0, times, minutes), 'at dawn, untied at the dock, sail up, nobody rowing');
+    console.log(`  1 km from the dock's head ${Number.isFinite(dawn.kmAt) ? `after ${f(dawn.kmAt / 60, 2)} min` : `not reached in ${minutes} min (at most ${f(dawn.far, 0)} m)`}`);
+    await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
+    await wait(3000);
+    const noon = say(await breezeRun('leaving in the afternoon', 14, day, 0, times, minutes), 'at 14 h, the same');
+    console.log(`  1 km from the dock's head ${Number.isFinite(noon.kmAt) ? `after ${f(noon.kmAt / 60, 2)} min` : `not reached in ${minutes} min (at most ${f(noon.far, 0)} m, ${f(noon.last, 0)} m at the end)`}`);
+    await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
+    await wait(3000);
+    const home = await breezeRun('sailing in in the afternoon', 14, day, out, times, minutes);
+    const inn = say(home, `at 14 h, laid ${out} m off, sail up, steered for the dock's head`);
+    console.log(`  ${home.report}`);
+    console.log(`  the nearest to the dock's head ${f(inn.near, 0)} m`);
+  } finally { await stopPlay(); }
+}
+
 async function save() {
   const kept = setAside();
   await startPlay(1);
@@ -511,6 +587,7 @@ try {
   if (mode === 'day') await day();
   else if (mode === 'storm') await storm();
   else if (mode === 'save') await save();
+  else if (mode === 'breeze') await breeze();
   else if (mode === 'village') await village();
   else if (mode === 'sizes') await sizes();
   else if (mode === 'seas') await seas();

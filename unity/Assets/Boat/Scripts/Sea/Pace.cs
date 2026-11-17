@@ -19,7 +19,12 @@ using UnityEngine;
 // takes it away), and seasGreat, the share of great storms in it (0.7), with -seas-km, -seas-wide-km, -seas-share
 // and -seas-great; and three for the home waters (B55): homeKm, how far from the home island's middle no storm comes
 // overhead (6), homeFadeKm, how far past that the calm fades out (4), and homeShare, how stormy they are as a share
-// of the world's rate (0; 1 makes them like anywhere else), with -home-km, -home-fade-km and -home-share. A save or
+// of the world's rate (0; 1 makes them like anywhere else), with -home-km, -home-fade-km and -home-share; and nine for
+// the land and sea breezes (B61, LandAndSeaBreeze): seaBreeze and landBreeze, how strong each is at most (wind levels 2
+// and 3; 0 takes it away), breezeKm, how far out from the shore they reach (3), and the hours each begins, is
+// strongest and ends (the sea breeze 11, 15, 20; the land breeze 21, 5.5, 11: the user's stronger, longer land breeze), with -sea-breeze, -land-breeze,
+// -breeze-km, -sea-breeze-from, -sea-breeze-most, -sea-breeze-to, -land-breeze-from, -land-breeze-most and
+// -land-breeze-to. A save or
 // a host from before them leaves the world's own. Two numbers stay fixed in the code:
 // TrackSpread, how far across its slot a low's track may lie each time the slot's low is born again (B48), and
 // StormShare, the share of a cold front's towers that become storms (none since B50: the storms are Storms').
@@ -64,6 +69,9 @@ public static partial class Pace
             greatShare = Settings.greatShare, stormDial = Settings.stormDial,
             seasKm = Settings.seasKm, seasWideKm = Settings.seasWideKm, seasShare = Settings.seasShare, seasGreat = Settings.seasGreat,
             homeKm = Settings.homeKm, homeFadeKm = Settings.homeFadeKm, homeShare = Settings.homeShare,
+            seaBreeze = Settings.seaBreeze, landBreeze = Settings.landBreeze, breezeKm = Settings.breezeKm,
+            seaBreezeFrom = Settings.seaBreezeFrom, seaBreezeMost = Settings.seaBreezeMost, seaBreezeTo = Settings.seaBreezeTo,
+            landBreezeFrom = Settings.landBreezeFrom, landBreezeMost = Settings.landBreezeMost, landBreezeTo = Settings.landBreezeTo,
         };
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
         File.WriteAllText(FilePath, JsonUtility.ToJson(f, true).Replace("\r\n", "\n") + "\n");
@@ -78,6 +86,8 @@ public static partial class Pace
         public float stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, quietDays = 1f, greatShare = 0.2f, stormDial = 1f;
         public float seasKm = 25f, seasWideKm = 12f, seasShare = 0.8f, seasGreat = 0.7f;
         public float homeKm = 6f, homeFadeKm = 4f, homeShare;
+        public float seaBreeze = 2f, landBreeze = 3f, breezeKm = 3f;
+        public float seaBreezeFrom = 11f, seaBreezeMost = 15f, seaBreezeTo = 20f, landBreezeFrom = 21f, landBreezeMost = 5.5f, landBreezeTo = 11f;
     }
 
     public static bool InFile(out PaceSettings kept)
@@ -95,6 +105,9 @@ public static partial class Pace
                 greatShare = f.greatShare, stormDial = f.stormDial,
                 seasKm = f.seasKm, seasWideKm = f.seasWideKm, seasShare = f.seasShare, seasGreat = f.seasGreat,
                 homeKm = f.homeKm, homeFadeKm = f.homeFadeKm, homeShare = f.homeShare,
+                seaBreeze = f.seaBreeze, landBreeze = f.landBreeze, breezeKm = f.breezeKm,
+                seaBreezeFrom = f.seaBreezeFrom, seaBreezeMost = f.seaBreezeMost, seaBreezeTo = f.seaBreezeTo,
+                landBreezeFrom = f.landBreezeFrom, landBreezeMost = f.landBreezeMost, landBreezeTo = f.landBreezeTo,
             };
             return kept.Given;
         }
@@ -142,6 +155,15 @@ public static partial class Pace
                 case "-home-km": p.homeKm = (float)v; break;
                 case "-home-fade-km": p.homeFadeKm = (float)v; break;
                 case "-home-share": p.homeShare = (float)v; break;
+                case "-sea-breeze": p.seaBreeze = (float)v; break;
+                case "-land-breeze": p.landBreeze = (float)v; break;
+                case "-breeze-km": p.breezeKm = (float)v; break;
+                case "-sea-breeze-from": p.seaBreezeFrom = (float)v; break;
+                case "-sea-breeze-most": p.seaBreezeMost = (float)v; break;
+                case "-sea-breeze-to": p.seaBreezeTo = (float)v; break;
+                case "-land-breeze-from": p.landBreezeFrom = (float)v; break;
+                case "-land-breeze-most": p.landBreezeMost = (float)v; break;
+                case "-land-breeze-to": p.landBreezeTo = (float)v; break;
                 default: given = false; break;
             }
             if (given && ReadFrom == "the defaults") ReadFrom = "the command line";

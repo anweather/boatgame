@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Asking the weather (B43): for a place, the next hours of the weather in words and numbers at the world's pace (WeatherAhead in the game): when the wind passes each wind level, when each storm arrives and leaves, when the sun sets and rises and the village's fires are lit. `storms` (B48) counts the storms overhead at several places over days. Through the open Editor, in or out of Play mode, or with --core through the .NET build of the same code (core/, T08), on a machine with no Unity.
+// Asking the weather (B43): for a place, the next hours of the weather in words and numbers at the world's pace (WeatherAhead in the game): when the wind passes each wind level, when each storm arrives and leaves, when the sun sets and rises and the village's fires are lit. `storms` (B48) counts the storms overhead at several places over days; `breeze` (B61) the land and sea breezes at a place by the hour. Through the open Editor, in or out of Play mode, or with --core through the .NET build of the same code (core/, T08), on a machine with no Unity.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
@@ -11,7 +11,7 @@ const usage = `node tools/weather.mjs [place] [--hours 3] [--from <s>] [--day-mi
        [--weather-pace <x>] [--weather-start <s>] [--storm-days <d>] [--storm-minutes <m>] [--sign-minutes <m>]
        [--quiet-days <d>] [--great-share <x>] [--storm-dial <x>] [--seas-km <km>] [--seas-wide-km <km>]
        [--seas-share <x>] [--seas-great <x>] [--home-km <km>] [--home-fade-km <km>] [--home-share <x>]
-       [--reach <wind level>] [--storm-in <s>] [--core | --both]
+       [--sea-breeze <level>] [--land-breeze <level>] [--breeze-km <km>] [--reach <wind level>] [--storm-in <s>] [--core | --both]
 node tools/weather.mjs storms [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
        each storm overhead (storm over 0.5) at each place over so many days of the pace (B50: game days, each the
        pace's day long) from --from: how many, the first, the shortest and longest gap between, how many have their
@@ -27,6 +27,16 @@ node tools/weather.mjs home [places...] [--days 180] [--step 60] [--no-sea] [the
        (towers of 0.3 and up, within the sky's drawing range, 60 km, and above the horizon from 3 m up), the longest
        stretch with none, how far off the nearest was, the strongest wind and the highest sea there (the sea
        sampled every 2 steps); the places by default the village, the wreck and the crossing
+node tools/weather.mjs breeze [place, default village] [--day <n>] [--light] [--strong] [the pace's flags] [--core | --both]
+       the land and sea breezes (B61) at a place over one day of the pace, every game hour: the weather's own wind,
+       the breeze alone, the wind felt (each the way it blows toward and its wind level), how far the wind felt is
+       from straight off the island (its middle to the place) and what the breeze adds to the weather's own; the day
+       --day (from 1), or with --light the first day whose own wind stays under wind level 2 all day, or with
+       --strong the first whose own wind reaches 3.9 (the home waters never blow that hard: with --home-share 1)
+node tools/weather.mjs breeze reach [the pace's flags] [--core | --both]
+       the breeze alone, in no weather of its own, along the way out from the home island past the village's dock
+       (from the island's middle through the dock's head), at the shore and 0.5 to 6 km out, at the land breeze's
+       strongest hour and the sea breeze's: its wind level and its share of the strength at the shore
 node tools/weather.mjs waves [--count 100] [the pace's flags] [--core | --both]
        the sea (SeaWaves, D3) at so many places and times round the home island: the significant height from the
        sea's memory of the wind, the water's height and velocity at a point and how high the waves lift the place
@@ -56,11 +66,11 @@ const number = (name) => {
   if (!Number.isFinite(Number(v))) { console.error(`${name} wants a number, not ${v}`); process.exit(1); }
   return Number(v);
 };
-const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both']);
+const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both', '--light', '--strong']);
 const taken = new Set();
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) { taken.add(i); if (!switches.has(args[i])) taken.add(i + 1); }
 const positional = args.filter((a, i) => !taken.has(i));
-const counting = positional[0] === 'storms' || positional[0] === 'home';
+const counting = positional[0] === 'storms' || positional[0] === 'home' || positional[0] === 'breeze';
 const place = (counting ? positional[1] : positional[0]) ?? 'crossing';
 const hours = number('--hours') ?? 3;
 const source = args.includes('--both') ? 'both' : args.includes('--core') ? 'core' : 'editor';
@@ -175,6 +185,36 @@ async function seaSamples() {
   }
 }
 
+async function breezes() {
+  if (positional[1] === 'reach') {
+    const [said, rows] = (await ask(['breeze-reach', ...given].map(String))).split('#');
+    console.log(`The home island's own breeze alone (no weather of its own, no other island's) on the way out from the home island past the village's dock, seed 1 (${said}):`);
+    console.log('  from the shore   at the land breeze\'s strongest          at the sea breeze\'s strongest');
+    for (const r of rows.split(';').filter(Boolean)) {
+      const [km, hl, ll, ls, hs, sl, ss] = r.split(' ').map(Number);
+      console.log(`  ${(km.toFixed(1) + ' km').padStart(8)}         ${hl.toFixed(1)} h: wind level ${ll.toFixed(2)}, ${(100 * ls).toFixed(0).padStart(3)}% of the shore's      ${hs.toFixed(1)} h: wind level ${sl.toFixed(2)}, ${(100 * ss).toFixed(0).padStart(3)}% of the shore's`);
+    }
+    return;
+  }
+  const name = positional[1] ?? 'village';
+  const find = args.includes('--strong') ? 'strong' : 'light';
+  const day = number('--day') ?? 0;
+  const out = await ask(['breeze', name, day, find, ...given].map(String));
+  if (out === 'none') { console.log(`no such day in the first 400 (${find})`); return; }
+  const [d, said, rows] = out.split('#');
+  const compass = (b) => ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'][Math.round(((b % 360) + 360) % 360 / 22.5) % 16];
+  const lines = rows.split(';').filter(Boolean).map((r) => r.split(' ').map(Number));
+  const most = Math.max(...lines.map((l) => l[3]));
+  console.log(`The land and sea breezes at ${name} on day ${d} of the pace${number('--day') ? '' : find === 'strong' ? ' (the first whose own wind reaches 3.9)' : ' (the first whose own wind stays under wind level 2)'}, the weather's own at most wind level ${most.toFixed(2)}; seed 1 (${said})`);
+  console.log(`  (the wind's way is the way it blows toward; "off the island" is how far the wind felt is from straight off it, the island's middle to the place: under 45 offshore, over 135 onshore)`);
+  console.log('   hour    sun   the weather\'s own       the breeze alone        the wind felt           off the island   adds');
+  for (const [h, sun, ot, ol, bt, bl, ft, fl, off, adds] of lines) {
+    const kind = off < 45 ? 'offshore' : off > 135 ? 'onshore' : 'along';
+    console.log(`  ${h.toFixed(1).padStart(5)}  ${sun.toFixed(2).padStart(5)}   toward ${compass(ot).padEnd(3)} ${ot.toFixed(0).padStart(3)} at ${ol.toFixed(2)}   toward ${compass(bt).padEnd(3)} ${bt.toFixed(0).padStart(3)} at ${bl.toFixed(2)}   toward ${compass(ft).padEnd(3)} ${ft.toFixed(0).padStart(3)} at ${fl.toFixed(2)}   ${off.toFixed(0).padStart(4)} ${kind.padEnd(9)}  ${(100 * adds).toFixed(0).padStart(4)}%`);
+  }
+  if (lines.length) console.log(`  ${lines[0][10].toFixed(0)} m from the nearest island's shore (as the breeze reckons it)`);
+}
+
 async function script() {
   const code = readFileSync(path.join(root, 'tools', 'weather.cs'), 'utf8');
   const bake = (line) => line.startsWith('bake: ');
@@ -211,6 +251,7 @@ try {
   sayWhere();
   if (positional[0] === 'storms') await count();
   else if (positional[0] === 'home') await homeWaters();
+  else if (positional[0] === 'breeze') await breezes();
   else if (positional[0] === 'waves') await seaSamples();
   else if (positional[0] === 'script') await script();
   else if (positional[0] === 'kept') await writeKept();

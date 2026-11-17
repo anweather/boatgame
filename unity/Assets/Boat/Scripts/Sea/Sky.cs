@@ -449,7 +449,9 @@ public partial class Sky : MonoBehaviour
             else WeatherCells.Now(seed, now, at, systems);
             StartRegion(at, unwrapped);
             Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
-            windHere = WeatherCells.Wind(seed, at, systems);
+            BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World), Pace.Settings);
+            OwnWindHere = WeatherCells.Wind(seed, at, systems);
+            windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere);
             if (Application.isPlaying) Feel(sea);
         }
         // A bake takes a few frames in play (16 rows a frame); out of play, or the first, all at once.
@@ -470,6 +472,7 @@ public partial class Sky : MonoBehaviour
         var sunLight = lightNow * adapt;
         // Under a veil the sun reaching the lower clouds is dimmer.
         SetF(SunDimId, Veiled(Here));
+        BreezeWater(at);
         SetV(SunDirId, dir);
         SetV(SunColorId, sunLight);
         SetF(ExposureId, exposure * adapt);
@@ -673,8 +676,15 @@ public partial class Sky : MonoBehaviour
         if (held != null) held(placeHere, pastSystems);
         else WeatherCells.Now(seed, weather, placeHere, pastSystems);
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
-        return Breeze(Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h), time, false);
+        var wind = LandAndSeaBreeze.Blow(seed, WeatherCells.Wind(seed, placeHere, pastSystems), h.storm, placeHere, HourAt(time), Pace.Settings);
+        return Breeze(Felt(sea != null ? sea.weather : default, wind, h), time, false);
     }
+
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, hourShift) : hour;
+
+    public LandAndSeaBreeze.Here BreezeHere { get; private set; }
+
+    public Vector2 OwnWindHere { get; private set; }
 
     // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.
     string NearestStorm(out float km)
@@ -732,7 +742,8 @@ public partial class Sky : MonoBehaviour
     void LandClouds(Vector2 at)
     {
         var islands = FindFirstObjectByType<Islands>();
-        float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(8.5f, 12f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(17.5f, 19.5f, hour)));
+        var pace = Pace.Settings;
+        float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace.seaBreezeFrom - 1.5f, pace.seaBreezeFrom + 2f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace.seaBreezeTo - 2.5f, pace.seaBreezeTo - 0.5f, hour)));
         for (int i = 0; i < 4; i++) landClouds[i] = Vector4.zero;
         if (islands != null && force == null && landCloudTops > 0f && day > 0f)
         {
@@ -746,6 +757,41 @@ public partial class Sky : MonoBehaviour
             }
         }
         Shader.SetGlobalVectorArray(LandId, landClouds);
+    }
+
+    readonly System.Collections.Generic.List<IslandPlan> breezing = new();
+    readonly Vector4[] breezeAt = new Vector4[4], breezeWay = new Vector4[4];
+    static readonly int BreezeAtId = Shader.PropertyToID("_SeaBreeze4"), BreezeWayId = Shader.PropertyToID("_SeaBreezeWay4");
+
+    void BreezeWater(Vector2 at)
+    {
+        var pace = Pace.Settings;
+        float h = HourAt(GameClock.World);
+        float sea = LandAndSeaBreeze.SeaShape(h, pace) * (pace.seaBreeze > 0f ? 1f : 0f), land = LandAndSeaBreeze.LandShape(h, pace) * (pace.landBreeze > 0f ? 1f : 0f);
+        float front = pace.breezeKm * 1000f * (sea >= land
+            ? LandAndSeaBreeze.Front(h, pace.seaBreezeFrom, pace.seaBreezeMost, pace.seaBreezeTo)
+            : LandAndSeaBreeze.Front(h, pace.landBreezeFrom, pace.landBreezeMost, pace.landBreezeTo));
+        float k = LandAndSeaBreeze.Yields(WeatherCells.Strength(OwnWindHere.magnitude)) * LandAndSeaBreeze.Stilled(Here.storm) * Mathf.Max(sea, land);
+        for (int i = 0; i < 4; i++) breezeAt[i] = breezeWay[i] = Vector4.zero;
+        if (k > 0f && force == null)
+            for (int i = 0, n = 0; i < breezing.Count && n < 4; i++)
+            {
+                var plan = breezing[i];
+                float share = LandAndSeaBreeze.Share(plan.kind);
+                if (share <= 0f) continue;
+                breezeAt[n] = new Vector4(plan.centre.x, plan.centre.y, LandAndSeaBreeze.ShoreRadius(plan), front);
+                breezeWay[n++] = new Vector4(Mathf.Cos(plan.turn), Mathf.Sin(plan.turn), plan.stretch, share * k);
+            }
+        Shader.SetGlobalVectorArray(BreezeAtId, breezeAt);
+        Shader.SetGlobalVectorArray(BreezeWayId, breezeWay);
+    }
+
+    void BreezingNear(Vector2 at)
+    {
+        var islands = FindFirstObjectByType<Islands>();
+        if (islands == null) { breezing.Clear(); return; }
+        IslandPlan.Near(islands.seed, at, 9000f, breezing);
+        breezing.Sort((a, b) => (a.centre - at).sqrMagnitude.CompareTo((b.centre - at).sqrMagnitude));
     }
 
     // The clouds' shadows (CloudShadow.hlsl): a picture from above of how much sun gets through to each
@@ -901,6 +947,7 @@ public partial class Sky : MonoBehaviour
         bakeDrift = drift;
         bakeRow = 0;
         LandClouds(at);
+        BreezingNear(at);
     }
 
     // Some more rows of the bake under way; when it's done, the textures go to the shader.

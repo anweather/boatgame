@@ -13,8 +13,9 @@ public static partial class WeatherAhead
     public struct Moment
     {
         public double world, weather;
-        public float hour, sunHeight, strength, storm;
-        public Vector2 wind;
+        public float hour, sunHeight, strength, storm, ownStrength;
+        public Vector2 wind, own;
+        public LandAndSeaBreeze.Here breeze;
     }
 
     public const float StormOverhead = 0.5f, FireLit = 17.6f, FireOut = 6.4f, Near = 1000f, SignAt = 0.4f, TowersAt = 0.3f;
@@ -25,13 +26,73 @@ public static partial class WeatherAhead
         WeatherCells.Now(seed, weather, pace, place, s, Near);
         var drifted = WeatherCells.Steering(seed) * 8f;
         var l = WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
-        var wind = WeatherCells.Wind(seed, place, s);
+        var own = WeatherCells.Wind(seed, place, s);
         float hour = pace.HourAt(world, hourShift);
+        var breeze = LandAndSeaBreeze.At(seed, place, hour, pace);
+        var wind = LandAndSeaBreeze.Blow(own, l.storm, breeze);
         return new Moment
         {
             world = world, weather = weather, hour = hour, sunHeight = Sky.SunDirection(hour, latitude).y,
-            strength = Sky.FeltStrength(wind, l), storm = l.storm, wind = wind,
+            strength = Sky.FeltStrength(wind, l), storm = l.storm, wind = wind, own = own, ownStrength = Sky.FeltStrength(own, l), breeze = breeze,
         };
+    }
+
+    public static double DayBegins(int day, PaceSettings pace) => (day - pace.startHour / 24.0) * pace.DaySeconds;
+
+    public static int FindDay(int seed, Vector2 place, PaceSettings pace, int from, int upTo, bool light)
+    {
+        var s = new WeatherCells.Systems();
+        double hour = pace.DaySeconds / 24.0;
+        for (int day = from; day <= upTo; day++)
+        {
+            float most = 0f;
+            for (int q = 0; q < 96; q++)
+                most = Mathf.Max(most, At(seed, place, DayBegins(day, pace) + q * hour / 4.0, pace, 0f, 15f, s).ownStrength);
+            if (light ? most < 2f : most >= 3.9f) return day;
+        }
+        return -1;
+    }
+
+    public static string BreezeDay(int seed, Vector2 place, int day, PaceSettings pace, float latitude)
+    {
+        var s = new WeatherCells.Systems();
+        var inv = CultureInfo.InvariantCulture;
+        var r = new StringBuilder();
+        double hour = pace.DaySeconds / 24.0;
+        static float Bearing(Vector2 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg, 360f);
+        for (int h = 0; h < 24; h++)
+        {
+            var m = At(seed, place, DayBegins(day, pace) + h * hour, pace, 0f, latitude, s);
+            var island = m.breeze.island ?? IslandPlan.Home(seed);
+            var outward = place - island.centre;
+            float off = Vector2.Angle(m.wind, outward);
+            float adds = m.own.sqrMagnitude > 1e-6f ? (m.wind - m.own).magnitude / m.own.magnitude : 0f;
+            r.Append(string.Format(inv, "{0:0.0} {1:0.000} {2:0.0} {3:0.000} {4:0.0} {5:0.000} {6:0.0} {7:0.000} {8:0.0} {9:0.0000} {10:0};",
+                m.hour, m.sunHeight, Bearing(m.own), m.ownStrength, Bearing(m.breeze.breeze), WeatherCells.Strength(m.breeze.breeze.magnitude),
+                Bearing(m.wind), m.strength, off, adds, m.breeze.fromShore));
+        }
+        return r.ToString();
+    }
+
+    public static string BreezeReach(int seed, PaceSettings pace)
+    {
+        var home = IslandPlan.Home(seed);
+        var way = (home.DockHead - home.centre).normalized;
+        float shoreAt = 0f;
+        while (LandAndSeaBreeze.FromShore(home, home.centre + way * shoreAt) < 0f) shoreAt += 1f;
+        var inv = CultureInfo.InvariantCulture;
+        var r = new StringBuilder();
+        float land = pace.landBreezeMost, sea = pace.seaBreezeMost;
+        float landShore = LandAndSeaBreeze.Of(home, home.centre + way * shoreAt, land, pace).magnitude;
+        float seaShore = LandAndSeaBreeze.Of(home, home.centre + way * shoreAt, sea, pace).magnitude;
+        foreach (float km in new[] { 0f, 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 4f, 5f, 6f })
+        {
+            var at = home.centre + way * (shoreAt + km * 1000f);
+            float l = LandAndSeaBreeze.Of(home, at, land, pace).magnitude, s = LandAndSeaBreeze.Of(home, at, sea, pace).magnitude;
+            r.Append(string.Format(inv, "{0:0.0} {1:0.0} {2:0.000} {3:0.000} {4:0.0} {5:0.000} {6:0.000};", km, land, WeatherCells.Strength(l), landShore > 0f ? l / landShore : 0f,
+                sea, WeatherCells.Strength(s), seaShore > 0f ? s / seaShore : 0f));
+        }
+        return r.ToString();
     }
 
     public static double NextStorm(int seed, Vector2 place, double fromWorld, float calmBefore, PaceSettings pace, double lookSeconds = 48 * 3600.0, double step = 5.0)
