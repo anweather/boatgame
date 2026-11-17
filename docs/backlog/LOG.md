@@ -1411,9 +1411,10 @@ entry is in `docs/backlog/README.md`.
   and sea in a calm (it was nearly silent), the sea's wash quieter ashore and in the shallows (the surf takes over).
   `tools/sound.mjs` (levels, the voice over the storm, every sound alone, recordings); `SoundTests` (5 tests).
 - Proved:
-  - The scripted run prints a sound level for every stretch (`tools/tour.txt`, whole run 071895c3c32e; quick
-    09eea44423ae). Every stretch's level is -30 to -19 dB, every second of every stretch -35 to -17, the highest peak
-    -5 dB (the storm stretches), and no voice is ever 15 dB over the rest for two seconds running. The storm stretches
+  - The scripted run prints a sound level for every stretch (`tools/tour.txt`, on the combined code with the Mac's
+    birds, B51: whole run f65f0299a289, kept; quick 09eea44423ae, the same as before the rebase; before the rebase the
+    whole run was 071895c3c32e, its storm stretches a little different). Every stretch's level is -30 to -19 dB,
+    every second of every stretch -35 to -17, the highest peak -4 dB (overboard in the storm), and no voice is ever 15 dB over the rest for two seconds running. The storm stretches
     are the loudest (6, 7, 12: -19 dB); the beach walk the quietest (1: -30 dB, level with tied up at the village and
     leaving the wreck island, -30 and -29): 11 dB apart. Heard by the speakers against worked out (`sound.mjs
     levels`, Play mode, ten seconds each): the wreck beach standing -32.3 / -32, walking -28.7 / -29, the raft at the
@@ -1443,8 +1444,9 @@ entry is in `docs/backlog/README.md`.
     `DeedSound.Update` 0.06 ms a frame, `SeaSound.Update` 0.01, `WorldSound` under 0.01 (the meter's mix runs only
     in a scripted run or a tool). The scripted run's slowest frames: in the calm stretches within 1 to 5 ms of before
     (6 to 43 ms); the storm skip's freeze (B56) 410 ms before, 510, 514, 848 and 568 ms over four runs since; the swim
-    575 against 618 and 668; washed up 529 against 524 and 592 (the last whole run took 388 s of wall time against 310
-    for the one before: the machine was busier). Not clearly worse, not clearly the same.
+    575 against 618 and 668; washed up 529 against 524 and 592 (that run took 388 s of wall time against 310 for the one
+    before: a second Editor was at work on the PC, T07). On the combined code, the last run: the storm skip 403 ms,
+    the swim 580, washed up 520, against 410, 575 and 529 before this task: the same within the run's own spread.
   - The scripted run's play numbers moved, and not because of anything the sound does: the beach walk, the body in
     the view, leaving the wreck island, leaving the village by oar and the open sea before the wind are as before; the
     first crossing 6 min 04 s (was 6 min 10 s), the gust 104.2 m (104.9), the mast broke 102.4 m (103.1), within 10 m

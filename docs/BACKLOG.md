@@ -69,7 +69,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B62 | Rays at sunrise and sunset: the clouds' shadows thrown across the air and onto the high cloud, as in the user's photograph | M | ready | builder (pc) |  |  | `docs/backlog/B62-rays-at-sunrise.md` |
 | B61 | Land and sea breezes: near an island the wind blows off it at dawn and onto it in the afternoon, so a raft can sail out of the village at dawn | M | ready | builder (mac) | B55 |  | `docs/backlog/B61-land-and-sea-breezes.md` |
 | B56 | No 0.6-second freeze when the storm skip point puts the raft in the storm (the scripted run's slowest frame in the storm with empty hands is 611 ms) | S | ready | builder (pc) |  |  | `docs/backlog/B56-no-freeze-at-the-storm.md` |
-| B05 | Sound: what is missing, and levels by number | M | doing | builder (pc) |  |  | `docs/backlog/B05-sound.md` |
+| B05 | Sound: what is missing, and levels by number | M | done | builder (pc) |  | the user's ears: built and measured, nobody has listened (docs/backlog/pictures/B05/) | `docs/backlog/B05-sound.md` |
 | B41 | Swimming at the raft, the view now goes inside something about 7% of the time (it was never, before today): find what changed and put it right | S | later | builder |  | a spec; found by B36, docs/backlog/LOG.md |  |
 | B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
 | B38 | The scripted run only marks the game as built once the build worked | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
