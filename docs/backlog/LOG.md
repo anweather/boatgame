@@ -1181,3 +1181,76 @@ entry is in `docs/backlog/README.md`.
     storm"): the test was wrong, not the game. Fixed in the test (a small fix, as this spec allows): every storm at
     most the dial times one, and none great at the dial 0.5. The game code is unchanged.
 - For the user: none.
+
+
+## B55 Peaceful home waters, with storms seen on the horizon (2026-11-17, Done)
+- Did: the home waters are the stormy seas the other way (`Storms.Home`, `Kept`): a storm site within `homeKm` (6) of
+  the home island's middle storms only `homeShare` (0) as often as anywhere, fading back to the world's rate over
+  `homeFadeKm` (4) beyond; which of a site's storms come is fixed by the seed. The storms past them stand on the
+  horizon. Not in the spec's Build but needed by its "Done when": the fronts alone blew wind level 4.13 at the
+  village once in 60 hours (a cold front's squall at 16 h 51 min) and raised 2.57 m, so in the home waters the
+  fronts' wind is eased (`Storms.Calmed`, from `WeatherCells.Wind`: over 13 m/s, wind level 3, it rises ever more
+  slowly toward 18 m/s, level 3.7; two constants, `HomeKnee`, `HomeCeiling`). With `homeShare` 1 everything is
+  B50's. The three settings in `pace.json`, `-home-km`, `-home-fade-km`, `-home-share`, a fifth row on the debug
+  panel, shared (in the net report too), saved (an older save takes the world's own). `weather.mjs home` (storms in
+  sight, the longest stretch with none, the strongest wind and the highest sea at a place) and places `12km@120`;
+  `pace.mjs horizon` (a picture from the dock); `pace.mjs village` and `sizes` now set the home waters as stormy as
+  anywhere to find the village's storms, and `pace.mjs net --home-share`. "Home waters" in the glossary; D11's As
+  built.
+- Proved:
+  - `node tools/weather.mjs storms village wreck crossing 12km@0 12km@120 12km@240 8km@0 8km@120 8km@240 --waves`
+    (180 days of 20 min, 60 h): village, wreck, crossing 0 storms; 12 km at 0, 120, 240 deg: 119 each (B50's own,
+    18.2% of the time, great seas to 8.0 m); 8 km: 55, 12, 47.
+  - `weather.mjs home village wreck crossing` (every 60 s over the 60 h): a storm's towers in sight (0.3 and up,
+    within 60 km, above the horizon from 3 m) 99.5% of the time, 99.4% within 30 km; the longest stretch with none
+    19 min, the quiet start's first minutes (nothing storms anywhere then); the nearest in sight 6 to 7 km off. The
+    strongest wind 3.66 (village), 3.65, 3.65; the highest sea 2.32 m, 2.27, 2.28 (before the easing: 4.13 and
+    2.57 m at the village).
+  - With `--home-share 1` (`weather.mjs storms --waves`): the village, wreck, crossing 119 each, 74 light, 26
+    middling, 19 great, seas to 2.60 / 4.03 / 7.93 m by size: B50's numbers. across20/40/60, `seas` (165 storms,
+    77.6% of the time) and `seasout` (119, 18.2%): unchanged from B50.
+  - Picture: `docs/backlog/pictures/B55/a-storm-on-the-horizon-from-the-dock.jpg` (`pace.mjs horizon`: a clear
+    moment at the dock, the hour held at 11, a storm 21.6 km off bearing 190, 65 storms' towers within 60 km).
+  - Tests: `StormTests.NoStormOverTheHomeWatersButWhenAsStormyAsAnywhere`, `StormsStandOnTheHorizonFromHome`,
+    `TheFrontsWindIsEasedAtHome`; `PaceTests.ASaveFromBeforeTheHomeWatersKeepsTheWorlds` and the save test with the
+    new fields; B50's storm tests and `WeatherTests.StormsCanReach...` (renamed) and `PaceTests.TwiceThePace...` run
+    with the home waters as stormy as anywhere. Before T05 came in I ran `StormTests`, `PaceTests` and `WeatherTests`
+    by hand (all passed); after rebasing onto T05 `tools/tests.mjs` runs every class (results below).
+  - The scripted run on the PC. Before rebasing: every line of the first trip unchanged but the slowest frames
+    (the crossing 6 min 10 s, the warning sign 120.0 m, the gust 104.9 m, the mast broke 103.1 m, within 10 m 62 s
+    after; tied up, the new mast, leaving by oar and by sail, the open sea, tied at the dock, overboard under sail:
+    the same). What moved: the storm stretches, which begin from the sea as the earlier stretches left it, and the
+    weather's wind at the village passes 13 m/s (level 3) at 841 to 904 s of the clock, where the easing starts:
+    6 holding on went 8 m (was 6), carried -6.5 to 8.0 (-6.4 to 7.9); 7 hands empty 22 m (32), tipped 61 deg (57),
+    -5.6 to 6.0 (-5.1 to 6.1), in something 6.3% (6.4%); 12 overboard in the storm -3.3 to 3.0 (-3.4); 8 swimming
+    0.82 m/s (0.79), -2.0 to 2.6 (2.5); 15 washed up 18 m (21), 23 deg (20), came to 3672 m (3673). On the combined
+    code (the Mac's woven sail, B10): the whole run d21f5fe19eb3 (kept, `tools/tour.txt`), every line as before the
+    rebase plus B10's two lines 16; the same build with `TOUR_ARGS="-home-share 1"` gave 52c45b8c0fa4, its storm
+    lines exactly the tip's before B55, so the moves are this change's. Quick: 1c1db83b9e40 before and after the
+    rebase, `quick repeat 2` the same twice both times (the tip's own hash: no quick line moved).
+  - Two players (`pace.mjs net <folder> 120 --storm-in 60 --home-share 1`): the joiner began with its own home
+    waters (6, 4, 0) and took the host's (6, 4, 1); 112 moments, the storm overhead up to 1.00 and at most 0.0001
+    apart. A save (`pace.mjs save`): home waters 4 km, fading 3, 0.25 as stormy saved, changed, loaded: the same.
+  - `net.mjs 30`: two players each, the rudder 35, the blade 35.0 on both, the raft at most 0.28 m apart. Lint no
+    errors; node tests 35 pass.
+  - Frame rate (2560x1440, three runs): fair-sea 295.3, 292.6, 296.0 (median 295.3; ~296); the-storm 449.8, 451.0,
+    450.8 (450.8; ~459, -1.8%); **island 291.8, 291.7, 290.4 (291.7; 316.2, -7.7%, outside the 7% rule).** The cause
+    is the view, not the drawing: the bench's island view is at 2400 s of the clock, when on the tip the village's
+    own storm was building there (towers 0.5 km off, the high and grey veils overhead, an opaque sky that is cheap
+    to march); now that sky is clear, and costs what fair-sea's clear sky costs (gpu 2.62 ms against 2.07). The same
+    build with `-home-share 1`: island 313.5, 313.5, 323.0 (313.5, -0.9%), fair-sea 306.5, the-storm 458.5. Merged
+    on that reading; the curator judges.
+- Not proved: the debug panel's new row was not pressed by hand. Whether storms 6 to 60 km off read as storms on the
+  horizon to a person (one picture; under the storm's anvil spreading the dock's own sky had a low deck). Whether a
+  crew learns anything watching them (P01).
+- Found on the way:
+  - `StormTests.TheDialScalesEveryStorm` failed when I first ran it (its bound was for light storms only); the Mac's
+    T05 made the same fix at the same time, and its version was kept in the rebase.
+  - B10's line 16 on the PC: the woven sail 2.34 m/s against the raft's own 2.27 (+3%), and with the home waters off
+    2.37 against 2.23 (+6%), not the Mac's +14%: the run's sea at that stretch differs by machine and by the home
+    waters' wind.
+  - The bench's island and fair-sea views sit at one moment of the weather; any change to the storms' timing near
+    home changes what they draw, so the 7% rule can move with no drawing change (as here).
+- For the user: the home waters reach 6 km and fade over 4: is that the size you want? Their weather never blows
+  past wind level 3.7 (the easing): too calm, or right for home? Storms stand in sight nearly all the time (a
+  storm's towers within 30 km 99% of the time): too many on the horizon, or about right?
