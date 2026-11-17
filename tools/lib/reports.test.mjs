@@ -149,3 +149,14 @@ test('the gust on both machines: when the mast broke and was stepped again, and 
   assert.equal(lines[1], 'gust: a mast stepped again on the host at 200.00 s, on the joiner never');
   assert.equal(lines[2], "gust: the joiner took the village's new mast up at 180.25 s");
 });
+
+test('washing up in a session: the joiner from swimming to ashore on each machine, the host not moved', () => {
+  const row = (clock, hour, joiner) => `t=1 host listening=True clients=2 clock=${clock} world=${clock} hour=${hour} times=1.0 | player 0 (me) at (10.00,1.60,5.00) on Log raft | player 1 at ${joiner}`;
+  const host = [row('100.00', '10.000', '(900.00,0.20,150.00) on (swimming)'), row('101.00', '10.020', '(900.00,0.10,150.00) on (swimming)'), row('102.00', '10.040', '(540.00,2.70,640.00) on (ashore)')].join('\n');
+  const client = host.replaceAll('player 0 (me)', 'player 0').replaceAll('player 1 at', 'player 1 (me) at');
+  const lines = reports.washup({ host: 'x', client: 'WASHUP came to at (540.0, 640.0, 1.05) facing 210 degrees, 628 m from where lost; the hour not moved' }, { host, client });
+  assert.equal(lines[0], 'washup: on the host\'s machine the joiner was swimming at (900.0, 150.0) at clock 101.0, then ashore at (540.0, 640.0, eyes 2.70) at 102.0: 608 m away');
+  assert.equal(lines[1], 'washup: on the joiner\'s machine the joiner was swimming at (900.0, 150.0) at clock 101.0, then ashore at (540.0, 640.0, eyes 2.70) at 102.0: 608 m away');
+  assert.equal(lines[2], 'washup: the host was on Log throughout; its hour went from 10.00 to 10.04, at most 0.02 h between reports');
+  assert.equal(lines[3], 'joiner: WASHUP came to at (540.0, 640.0, 1.05) facing 210 degrees, 628 m from where lost; the hour not moved');
+});

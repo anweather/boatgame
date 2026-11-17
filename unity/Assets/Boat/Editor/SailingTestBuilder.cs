@@ -198,6 +198,7 @@ public static class SailingTestBuilder
         castaway.bark = bark;
         castaway.cloth = cloth;
         castaway.wood = planking;
+        castaway.gameObject.AddComponent<WashUp>();
         sailor.view = cam;
         sailor.boat = boats[0];
         sailor.handMaterial = Mat("Skin", Lit(), new Color(0.78f, 0.58f, 0.44f), smoothness: 0.3f);

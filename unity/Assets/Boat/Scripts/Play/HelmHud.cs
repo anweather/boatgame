@@ -87,6 +87,7 @@ public class HelmHud : MonoBehaviour
             GUI.color = Color.white;
         }
         if (helm.aboard && helm.sailor != null) Dot(helm.sailor);
+        if (WashUp.Instance != null) WashUp.Instance.Draw();
         if (!show) return;
 
         var v = boat.Body.linearVelocity;

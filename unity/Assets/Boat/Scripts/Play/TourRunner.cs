@@ -259,6 +259,9 @@ public class TourRunner : MonoBehaviour
             p.Begin("8 swimming at and under the raft", Vector3.zero);
             p.Hurry(1f, 20f);
             yield return Leg(p);
+            Clear();
+            p.WashedUp();
+            yield return Leg(p);
         }
 
         Line($"errors in the log: {errors}");

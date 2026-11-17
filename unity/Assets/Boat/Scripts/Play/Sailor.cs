@@ -99,6 +99,9 @@ public class Sailor : MonoBehaviour, ICrew
     public float Under { get; private set; }
     /// <summary>How much breath is left (1 a full breath, 0 none: you come up whether you will or not).</summary>
     public float Breath { get; private set; } = 1f;
+    public float Weary { get; set; }
+    public bool Sinking { get; set; }
+    public void Rested() => Breath = 1f;
     /// <summary>The player's own sailor, for what goes by where its head is (the water's look from below, the sound).</summary>
     public static Sailor Mine { get; private set; }
 
@@ -559,7 +562,7 @@ public class Sailor : MonoBehaviour, ICrew
         Swimming = depth > swimDepth;
 
         // (Running is for dry ground and ankle-deep water; in the water it is a harder stroke.)
-        float speed = Swimming ? swimSpeed * (Running ? swimsHard : 1f)
+        float speed = Swimming ? swimSpeed * (Running ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
             : Mathf.Lerp(landSpeed * (Running ? runs : 1f), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
         var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (speed * dt);
         // (Not up a wall: a step that would climb steeper than it is long is not taken.)
@@ -602,6 +605,7 @@ public class Sailor : MonoBehaviour, ICrew
             if (Under <= 0f && pitch < 25f) down = 0f;      // at the surface: only a real look down dives
             if (Breath <= 0f) down = -1.6f;
             else if (Under > 0f) down -= 0.3f;              // the body floats up
+            if (Sinking) down = 1.2f;
             Under = Mathf.Clamp(Under + down * dt, 0f, Mathf.Min(deepest, Mathf.Max(0f, depth - 0.7f)));
             // Under a roof of rock (a tunnel): no higher than it lets you.
             if (Under > 0.05f)

@@ -274,6 +274,40 @@ export function edge(logs, texts) {
   return [`edge: the host's raft's roll with the joiner in the middle ${signed(mean(before), 1)} deg (${before.length} looks), at the starboard edge ${signed(mean(after), 1)} deg (${after.length} looks)`];
 }
 
+export function playerRows(text, who) {
+  const out = [];
+  for (const l of linesOf(text)) {
+    const c = /clock=([\d.]+)/.exec(l);
+    const h = /hour=([-\d.]+)/.exec(l);
+    const p = new RegExp(`player ${who}( \\(me\\))? at \\(([-\\d.]+),([-\\d.]+),([-\\d.]+)\\) on (\\S+)`).exec(l);
+    if (c && p) out.push({ clock: parseFloat(c[1]), hour: h ? parseFloat(h[1]) : NaN, x: parseFloat(p[2]), y: parseFloat(p[3]), z: parseFloat(p[4]), on: p[5] });
+  }
+  return out;
+}
+
+export function washup(logs, texts) {
+  const lines = [];
+  for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {
+    const rows = playerRows(texts[name], 1);
+    const came = rows.findIndex((r, i) => i > 0 && rows[i - 1].on === '(swimming)' && r.on === '(ashore)');
+    if (came < 0) { lines.push(`washup: on the ${who}'s machine the joiner never went from swimming to ashore (${rows.length} reports, last on ${rows.at(-1)?.on ?? '?'})`); continue; }
+    const a = rows[came - 1], b = rows[came];
+    lines.push(`washup: on the ${who}'s machine the joiner was swimming at (${f(a.x, 1)}, ${f(a.z, 1)}) at clock ${f(a.clock, 1)}, then ashore at (${f(b.x, 1)}, ${f(b.z, 1)}, eyes ${f(b.y, 2)}) at ${f(b.clock, 1)}: ${f(Math.hypot(b.x - a.x, b.z - a.z), 0)} m away`);
+  }
+  const host = playerRows(texts.host, 0);
+  if (host.length) {
+    const ons = [...new Set(host.map((r) => r.on))];
+    let jump = 0;
+    for (let i = 1; i < host.length; i++) {
+      const d = (((host[i].hour - host[i - 1].hour) % 24) + 24) % 24;
+      jump = Math.max(jump, Math.min(d, 24 - d));
+    }
+    lines.push(`washup: the host was on ${ons.join(', ')} throughout; its hour went from ${f(host[0].hour, 2)} to ${f(host.at(-1).hour, 2)}, at most ${f(jump, 2)} h between reports`);
+  }
+  for (const name of ['host', 'client']) for (const l of linesOf(logs[name])) if (/WASHUP/.test(l)) lines.push(`${name === 'host' ? 'host' : 'joiner'}: ${l.slice(0, 200)}`);
+  return lines;
+}
+
 export function events(logs, folder, sep = '/') {
   const lines = [];
   for (const name of Object.keys(logs).sort()) if (/exception/i.test(logs[name])) lines.push(`an exception in ${folder}${sep}${name}.log`);

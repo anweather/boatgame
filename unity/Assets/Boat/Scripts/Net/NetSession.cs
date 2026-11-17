@@ -35,6 +35,7 @@ using UnityEngine;
 //   -net-test-still        this machine's player stands still, whatever input there is (a pad left plugged in drifts)
 //   -net-test-breeze       (the host, begun wrecked) once a crew member has joined: the raft made with both aboard, then laid 40 m off the dock's head, so the first breeze is let go (B35)
 //   -net-test-edge         once joined and aboard, this machine's player stands at the starboard edge, hands open (B27: the host's boat should heel to it)
+//   -net-test-washup       once joined and aboard, this machine's player is put in the sea 900 m off its boat, far from any shallows, until it washes up (B11)
 //   -net-test-gust         (both, begun wrecked) the host sails the raft at the dock from 150 m out until the gust breaks its mast, then ties it at the dock's head; the joiner fetches the village's new mast and steps it (B39)
 public class NetSession : MonoBehaviour
 {
@@ -55,6 +56,7 @@ public class NetSession : MonoBehaviour
     bool testTiller;
     string filmTo, injectWav;
     bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze, testGust;
+    bool testWashUp;
     int gustStep;
     float gustAt;
     int breezeStep;
@@ -90,6 +92,7 @@ public class NetSession : MonoBehaviour
         testTie = Array.IndexOf(args, "-net-test-tie") >= 0;
         testBreeze = Array.IndexOf(args, "-net-test-breeze") >= 0;
         testGust = Array.IndexOf(args, "-net-test-gust") >= 0;
+        testWashUp = Array.IndexOf(args, "-net-test-washup") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
@@ -327,6 +330,15 @@ public class NetSession : MonoBehaviour
             }
         }
         // (A test: once joined and aboard, this machine's player stands at its boat's starboard edge with open hands.)
+        if (testWashUp && Net.IsConnectedClient && !Net.IsServer && GameClock.Time > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
+        {
+            testWashUp = false;
+            var home = IslandPlan.Home(Village.Instance != null ? Village.Instance.seed : 1);
+            var at = Sailor.Mine.boat.transform.position + new Vector3(home.villageWay.x, 0f, home.villageWay.y) * 900f - Vector3.up * 1.5f;
+            Sailor.Mine.Strand(at, Sailor.Mine.Yaw);
+            Sailor.Mine.TestLook(() => null);
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET WASHUP this player is put in the sea at ({0:0.0}, {1:0.0}), 900 m off its boat", at.x, at.z));
+        }
         if (testEdge && Net.IsConnectedClient && GameClock.Time > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
         {
             testEdge = false;

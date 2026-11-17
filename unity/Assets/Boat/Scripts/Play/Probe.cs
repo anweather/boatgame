@@ -722,6 +722,56 @@ public class Probe : MonoBehaviour
             carriedFrom, walked - carriedFrom, GameClock.Time - began, mast.Used ? "let go on the mast's step" : s.Carrying != 0 ? "still in hand" : "let go but not stepped"));
     }
 
+    public void WashedUp()
+    {
+        Underway();
+        StartCoroutine(Adrift());
+    }
+
+    IEnumerator Adrift()
+    {
+        int mine = run;
+        var s = Sailor.Mine;
+        var c = Castaway.Instance;
+        var wash = WashUp.Instance;
+        Boat boat = null;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (b.design.awash && !b.Stowed) boat = b;
+        if (s == null || c == null || boat == null || wash == null) yield break;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        c.SkipToSea();
+        boat.row = boat.steer = 0f;
+        s.TestTake(null, Vector2.zero);
+        s.TestRun(false);
+        yield return new WaitForSeconds(2f);
+        var off = boat.transform.position + boat.transform.right * 300f - Vector3.up * 1.5f;
+        s.Strand(off, s.Yaw);
+        s.TestLook(() => null);
+        s.TestMove(Vector2.zero);
+        int times = wash.Times;
+        Begin("15 washed up", Vector3.zero);
+        Hurry(1f, 200f);
+        float beganAt = GameClock.Time;
+        while (run == mine && !ended && (wash.Times == times || wash.Washing)) yield return null;
+        if (run != mine) yield break;
+        if (wash.Times == times)
+        {
+            moored = string.Format(inv, "never washed up: {0:0} s adrift, {1:0} m from the raft", wash.Adrift, Vector3.ProjectOnPlane(boat.transform.position - s.transform.position, Vector3.up).magnitude);
+            yield break;
+        }
+        float dark = wash.LostAtTime - beganAt;
+        yield return new WaitForSeconds(5f);
+        if (run != mine) yield break;
+        var feet = s.transform.position;
+        float sea = Sea.Instance != null ? Sea.Instance.HeightAt(feet) : 0f;
+        var lost = wash.LostAt - wash.CameTo;
+        lost.y = 0f;
+        string island = wash.CameOn == null ? "no island" : wash.CameOn == IslandPlan.Home(1) ? "the village's island" : wash.CameOn == IslandPlan.Wreck(1) ? "the wreck island" : "a " + wash.CameOn.kind + " island";
+        moored = string.Format(inv, "dark {0:0} s after going over; came to {1:0} m from where lost, on {2}'s beach, its nearest; 5 s later {3}, the feet {4:0.00} m above the sea; the hour {5}",
+            dark, lost.magnitude, island, s.Aboard ? "aboard" : s.Swimming ? "swimming" : "standing", feet.y - sea, wash.HourMoved ? "moved on " + WashUp.HoursOn + " h" : "not moved");
+        Slow(); ended = true;
+    }
+
     // What the player was doing, in a word (for where the body came nearest the eyes).
 
     static string Pose(Sailor s)

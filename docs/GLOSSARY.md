@@ -181,6 +181,12 @@ and the sailing word follows once in brackets.
   three seconds later for every kilometre, so the gap says how far off the
   storm is (D11).
 
+**Lost**
+: A player swimming with no boat within 60 m and no shallows (ground under
+  1.5 m of water) within 150 m for 90 seconds. From 45 seconds the view
+  darkens at its edges and the strokes slow: the warning sign. Then they
+  **wash up** (B11).
+
 **Measurer**
 : The code that measures things during a scripted run (speed, tilt, water
   aboard, frame time) and prints them as numbers.
@@ -401,6 +407,10 @@ and the sailing word follows once in brackets.
 **Wash up**
 : What happens to a crew whose boat is lost: they reach the nearest shore
   with nothing. The **wreck** stays where it went down, to be found again.
+  As built (B11): a player who is **lost** goes under as the screen goes
+  dark, and comes to on the nearest point of any island's beach, a metre
+  above the sea, facing inland, three hours later, holding nothing; the boat
+  stays where it was.
 
 **Wave group**
 : A few big waves travelling together. A rogue wave is one placed where seas

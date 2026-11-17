@@ -51,6 +51,9 @@ Since the last handoff:
   one over each place every 1.5 days of the pace with its signs in order 6.7 minutes ahead; four settings beside
   the pace's. Each storm has a size (B50 b): most light, about one in six great, with a dial; the stormy seas (c)
   follow.
+- **Washed up when lost at sea** (B11, the Mac): swimming 90 s with no boat within 60 m and no shallows within
+  150 m (the view darkening at its edges from 45 s), the player goes under and comes to on the nearest island's
+  beach three hours later, the boat left where it was (`Land/WashUp`; `tools/washup.mjs`; net.mjs `washup`).
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,

@@ -829,3 +829,63 @@ entry is in `docs/backlog/README.md`.
 - For the user: a great storm blows level 5.2 to 5.5 to keep its waves at 7 to 8 m: stronger wind, or higher waves?
   Since storms stand where they form, a place near a storm site sees its storms grow overhead: is that right, or
   should they drift in from the horizon?
+
+## B11 Washed up: losing the boat is not the end (2026-11-17, Done)
+- Did: a new component, `Land/WashUp` (numbers in one place on it), watches this machine's player: swimming,
+  not hanging on, with no boat within 60 m and no ground under 1.5 m of water within 150 m for 90 s, it is
+  lost. From 45 s the view darkens at its edges and the strokes slow (to half speed at 90 s); then the screen
+  goes dark over 2 s while the player sinks (so a crew mate sees them go under), and they come to on the
+  nearest point of any island's beach by the plans (the first ground a metre above the sea, 360 bearings an
+  island, found on a worker thread while the screen darkens; the next nearest if that place is inside
+  something), facing inland, holding nothing, the screen lightening over 2 s. The hour moves on 3 only on the
+  keeper's machine (alone or the host) and only when no other player is aboard a boat; a joiner never moves
+  it. The boat is left alone. Nothing new is shared or saved. Checks: a new stretch at the end of the whole
+  scripted run (`15 washed up`), `tools/washup.mjs` (Play mode), `net.mjs <folder> 150 local washup` (the
+  joiner put 900 m off the raft), and seven EditMode tests (`WashUpTests`).
+- Proved (all on the Mac):
+  - The tour's new line (rebased build): `15 washed up: ... view in something 0.0% of frames | dark 90 s after
+    going over; came to 3625 m from where lost, on the village's island's beach, its nearest; 5 s later
+    standing, the feet 0.53 m above the sea; the hour moved on 3 h`. Washed up at 90 s; standing on ground
+    above the sea; nothing in the view. Its log: `WASHUP came to at (128.4, 237.4, 1.05) facing -64 degrees`.
+  - Not washed up (`node tools/washup.mjs`, the whole game 8 times as fast, before the rebase): 20 m from the
+    raft for 307 s, most adrift 0.0 s; hanging on 124 s, 0.0 s; standing in the village's shallows with the
+    raft 3.8 km off, 125 s, 0.0 s; swimming in its lagoon, 124 s, 0.0 s. And 300 m off: lost 90.0 s after
+    going over, came to on the village's island 3567 m away, standing, the ground 0.02 m below the feet.
+    After the rebase again: 310, 121, 122 and 122 s, each most adrift 0.0 s; 300 m off, lost 87.9 s after the
+    tool's first look (90.0 s adrift by the game's own count), standing on the same beach.
+    EditMode tests say the same of the rule (20 m for 300 s, hanging on, wading, shallows near, aboard: never;
+    far: at 90 s; taking hold clears it), and that the nearest beach from `StormAt` is a metre above the sea
+    with lower ground seaward and land inland.
+  - Two copies (`net.mjs ... 150 local washup`): on both machines the joiner went from swimming at (879.7,
+    134.6) to ashore at (156.9, 294.5) within a report (740 m); the host was on the raft throughout (after
+    its first report, before the session began, which says ashore) and its hour ran on at most 0.02 h between
+    reports (10.00 to 12.99 in 150 s after the rebase, days of 20 minutes; 10.00 to 11.24 before); the
+    joiner's log: `the hour not moved`. Run before and after the rebase, the same places. `net.mjs 30`: two players each, the rudder 35, the
+    blade 35.0 on both.
+  - The beginning still works: the whole run's first two lines are the tip's (8 s, 38 s, aboard 0% and 16%).
+  - The tip's run before the task (kept in `~/boatgame-logs/B11/`): whole fc703c69335b, quick 1b0f4010892b, the
+    kept files' own. After the rebase onto B50 (a): whole 291e589bc0c0 (668 s of the clock), quick
+    edaf7afdcd83 (309 s); `quick repeat 2`: 6 lines the same, edaf7afdcd83. B50 (b) came in under it before the
+    merge: compile, EditMode tests, lint, node tests passed again; whole 291e589bc0c0 and quick edaf7afdcd83 again
+    (unchanged), `net.mjs 30` two players each, the rudder and blade 35 on both.
+  - The scripted run moves with the scene's rebuild alone (T04): the same code with the scene built twice gave
+    quick 1743bacbbbed and then edaf7afdcd83. The committed scene is the second; its quick lines are the tip's
+    but the new mast's view in something 2.2 to 2.3% and the storm's stretch (22 m, 36 deg, was 25 m, 31 deg).
+    In the whole run, against the tip's: the body in the view 0.0 to 1.2% of frames in a log, overboard under
+    sail took hold in 16 s and aboard in 20 (was 13 and 17), overboard in the storm aboard in 11 (was 8), tied
+    at the dock aground 30 s (was 45); the storm with empty hands 6.5 to 0.0% in something. The first build of
+    the same code had those swimmers' stretches at 17 s and 7 s: I read it as the rebuild's churn, not the
+    change (in every stretch but 15 the new code multiplies the swim speed by exactly 1 and returns early).
+  - Lint: no errors. EditMode tests: all passed. Node tests: 33 pass (one new, the washup report).
+- Not proved: how the sign looks to a person: the edges darkening at 30, 68 and 88 s, the dark, and coming to
+  are in `docs/backlog/pictures/B11/`. That a crew mate sees the lost player go under (the sinking is shared as
+  how far under the water they are, as a dive is; no picture from the other machine). The hour's rule when
+  both players of a session are lost at once (the host's own wash-up moves it only if no one is aboard).
+- Found on the way:
+  - The storm's wash-up (from `StormAt`) lands on the village's own island, 3.6 to 3.8 km away, its beach on
+    the side facing the storm (128, 237), not near the village (the dock is at the other side): a walk round.
+  - A part of the raft (a log, the mast) or the village's new mast held while swimming would be carried
+    ashore with the player: nothing lets go of it on washing up (losing what you carry is B09's).
+  - `StormTests` (B50 a) is not in `tools/tests.cs`'s list, so `tools/tests.mjs` never runs it.
+- For the user: is washing up on the far side of the village's island (a walk round to the village) what you
+  want from the storm? Is the edges' darkening a clear enough warning (pictures)?
