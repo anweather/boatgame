@@ -121,8 +121,8 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
-1. **The PC's builder is on B55** (peaceful home waters, the user's idea of 2026-11-17 night). After it: B05
-   sound; then B53 (a calm lagoon) and B56 (the storm skip point's 0.6 s freeze) need specs.
+1. **The PC's builder is on B05** (sound). After it, specs to write: B53 (a calm lagoon), B56 (the storm skip
+   point's 0.6 s freeze), T06 (the frame-rate views fix their own weather), T04 (a steadier scripted run).
 2. **The Mac's first queue is done** (T03, B11, B09 done; B10 waits on the user). Sent two more at its end:
    T05 (every test file runs), B51 (the birds' round in a 20-minute day), then B57 (half of what you carry
    lost when you wash up); it sends one message when done.
@@ -137,6 +137,11 @@ now; releases only when asked). From 2026-11-16 and 17:
      able to go wrong on the reef by the dock (B54: the straight line crosses the breaking reef top; one run in
      three the raft spun there)? Pictures: `docs/backlog/pictures/B06/`; the 3 m wave's face shows fine
      vertical streaks.
+   - Peaceful home waters (B55, done): no storm within 6 km of home, fading over 4 km; the home wind eased to
+     at most wind level 3.7; a storm in sight on the horizon 99% of the time (within 30 km). Is 99% too many
+     for "not always storm mode"? Picture: `docs/backlog/pictures/B55/`. (The island view's frame rate fell
+     7.7% only because its sky is now clear; accepted.)
+   - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
    - The storm's look (B07): lightning about every 7 s at a storm's height, every storm; a storm at dusk black
      but for the flashes. Pictures: `docs/backlog/pictures/B07/`. A first pass, not "the perfect storm" yet.
    - Which other weather to build (asked 2026-11-17; the curator offered glassy calm, fog, land and sea
