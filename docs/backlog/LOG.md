@@ -1558,6 +1558,20 @@ entry is in `docs/backlog/README.md`.
     again (its `OnEnable` ran before the builder gave it its material).
   - Play mode's `Sky.MakeProbe` turns the realtime reflection probes on and leaves them on in the Editor after play.
 - For the user: none.
+- Afterwards (2026-11-17, found while measuring T06; merged with T06): two corrections to the entry above.
+  - **The Editor drew without end.** Out of Play mode the sky's cloud shadows, read back from the graphics card,
+    asked the Editor for another update each time, so an idle Editor drew about 50 frames a second and took about
+    68% of the graphics card (the frame-rate check fell to about 100 fps in every view while it ran). Out of Play
+    mode they are now worked out once every 5 s of the Editor's clock: an idle Editor draws no frames, and the view
+    still measures as play does (`editview.mjs` twice: the sky 0.49 a pixel off play, play against play 0.51 and
+    0.46; the sea's colour 0.28 and 1.50 off, play against play 0.36 and 1.49).
+  - **The quality settings.** Clearing the changed mark inside a draw did not undo the probe and the clouds, as
+    written above, most likely: `editview.mjs` fails now and then on the same code (2 of 7 runs here, each the first after a
+    recompile: blocky clouds and the sea without its sky), so that first failure was most likely this, not the clearing. And
+    clearing it on the Editor's next tick did not hold: an unfocused Editor may not tick, and a build after a fresh
+    open, a scene build and the tests did rewrite `QualitySettings.asset` (not committed). Now `Sky` turns the
+    realtime probes on once and leaves them on, as Play mode already did, clearing the mark then; no toggling at
+    each draw. The edit-mode probe stays.
 
 ## B61 Land and sea breezes, at the stronger, longer land breeze (2026-11-17, Blocked again)
 - Did: brought the branch onto the tip (`task/B61-land-and-sea-breezes`, now a78111b on ffbafc7, pushed, not
@@ -1594,3 +1608,39 @@ entry is in `docs/backlog/README.md`.
 - For the user: to sail 1 km out at dawn in 6 minutes, which gives way? (a) the distance: about 600 m at level 3
   to 11 h; (b) the time: about 9 minutes (to be measured); (c) a land breeze of level 3 blowing past 13 h, over
   most of the morning; (d) a faster raft before the wind.
+
+## T06 The frame-rate check's views hold their own weather (2026-11-17, Done)
+- Did: each of the seventeen views of the frame-rate check names the weather it is drawn in (the wind, the cloud, a
+  storm overhead or one in sight at a distance and bearing, the swell) in `Scripts/Play/BenchViews.cs`, and the
+  check sets it directly, not from the seed's storms, the home waters or the pace; it prints the weather each view
+  drew after the table; `-bench-own-weather` draws the seed's weather as before. Built by the PC's first builder,
+  whose runs were cut short for memory; measured and merged by the PC's builder after B58.
+- Proved:
+  - Three bench runs (2560x1440, the PC's RTX 4080 Super, the Editor idle and the second Editor closed) for each of
+    the home waters at 0 and at 1 (`-home-share`) and storms every 3 days (`-storm-days 3`, with the home waters at
+    0 and at 1) beside the default 1.5: every view's median of three within 3.5% of the others (the widest
+    `fair-sea` 284.5 to 294.7, `flax` 342.6 to 353.8, `island` 258.2 to 266.6, `sunset` 279.2 to 288.0, `dock-night`
+    313.1 to 323.2; the rest within 2.6%). The weather each view drew was identical in all twelve runs (one md5 for
+    the twelve weather files). The runs in `unity/Builds/t06-bench/` (not in git).
+  - The tip's three runs (the defaults, the home waters at 0 and storms every 1.5 days, on the merged code):
+    medians 266 (`island`) to 528 (`looking-down`) fps; in `tools/CLAUDE.md`'s "Frame rate" beside the old 251 to 485.
+  - The 7% rule: already in `docs/backlog/README.md`'s "The checks, in layers" (the curator's); T06's own wording
+    of it dropped at the rebase, as the curator asked.
+  - `node --test "tools/**/*.test.mjs"` 56 passed; lint no errors; the Editor's tests all passed (17 classes, with
+    `BenchViewTests`: every view draws the same weather at the home waters 0 and 1 and storms every 1.5 and 3 days).
+- Layers: lint; compile and the EditMode tests; the core tests (`dotnet test core`, 44 passed: `Storms` and
+  `WeatherCells` changed); the tool tests; the quick scripted run (every line as the tip's but the slowest frames,
+  09eea44423ae); frame rate (the spec's own runs above); the build (succeeded). Not the two players: nothing here
+  touches playing together, saves or startup, and B58's merge ran it on this machine today (two players, the
+  rudder 35 degrees). Not the full scripted run: the quick one did not move.
+- Not proved: nothing a person needs to judge.
+- Found on the way:
+  - The first bench runs gave about 100 fps in every view: the Editor, idle out of Play mode, was drawing without
+    end and taking about 68% of the graphics card (B58's cloud shadows asked for another update each time). Fixed
+    here (B58's addendum above); a bench beside an open Editor should check the Editor is idle.
+  - Stopping a background bench loop does not stop the game it started or the loop's later runs on Windows: they
+    went on and held the build's files, so the next build failed to copy `lib_burst_generated.dll`. Stop the
+    loop's processes by pid, and any `Boat.exe` of this clone's build.
+  - An interrupted build left `unity/Assets/Resources/` (`PerformanceTestRunInfo.json`, `...Settings.json`); deleted,
+    not committed.
+- For the user: none.

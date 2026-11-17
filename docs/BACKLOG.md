@@ -23,7 +23,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T10 | Split the Sea folder by area (the sea, the clock, the weather, the sky, the islands), each subfolder with its own CLAUDE.md beside its code | S | ready | builder (pc) | T08, W01 |  | `docs/backlog/T10-split-the-sea-folder.md` |
 | T08 | The weather and the sea's numbers run without Unity (a .NET build of the pure code), so machines without Unity can work on them | M | done | builder (mac) |  |  | `docs/backlog/T08-the-weather-without-unity.md` |
 | T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | done | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
-| T06 | The frame-rate check's views fix their own weather, so a change to when storms come does not change what they draw (B55's island view lost 7.7% only because its sky cleared) | S | doing | builder (pc) |  |  | `docs/backlog/T06-bench-views-hold-the-weather.md` |
+| T06 | The frame-rate check's views fix their own weather, so a change to when storms come does not change what they draw (B55's island view lost 7.7% only because its sky cleared) | S | done | builder (pc) |  |  | `docs/backlog/T06-bench-views-hold-the-weather.md` |
 | L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | done | curator |  |  | `docs/backlog/L01-agreed-words.md` |
 | L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | done | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
