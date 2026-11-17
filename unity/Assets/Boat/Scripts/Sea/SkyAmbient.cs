@@ -11,7 +11,7 @@ public sealed class SkyAmbient : System.IDisposable
     bool asked;
 
     static readonly int SkyId = Shader.PropertyToID("_Sky"), HarmonicsId = Shader.PropertyToID("_Harmonics"), SideId = Shader.PropertyToID("_Side");
-    static readonly float[] BandScale = { 0.2425f, 0.280f, 0.280f, 0.280f, 0.2348f, 0.2348f, 0.0678f, 0.2348f, 0.1174f };
+    static readonly float[] BandScale = { 0.2820f, 0.3256f, 0.3256f, 0.3256f, 0.2730f, 0.2730f, 0.0788f, 0.2730f, 0.1365f };
 
     public SkyAmbient(ComputeShader compute)
     {
