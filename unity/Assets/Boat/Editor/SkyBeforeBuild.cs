@@ -1,4 +1,4 @@
-// Before a player is built, the Editor's sky puts back the realtime reflection probes its edit-mode probe turned on and clears the quality settings' changed mark, so the build does not rewrite QualitySettings.asset.
+// Before a player is built, the quality settings' changed mark left by the Editor's sky probe is cleared, so the build does not rewrite QualitySettings.asset.
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 

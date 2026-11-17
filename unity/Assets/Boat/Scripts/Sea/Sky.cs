@@ -275,7 +275,6 @@ public partial class Sky : MonoBehaviour
     {
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= ShowAsPlayed;
         UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= PutBack;
-        ProbesBack();
         if (Instance == this) Instance = null;
         Shader.SetGlobalVector(StormsRectId, Vector4.zero);
         Shader.SetGlobalVector(ShadowRectId, Vector4.zero);
@@ -352,45 +351,19 @@ public partial class Sky : MonoBehaviour
         probe.importance = 10;
     }
 
-    bool probesOwn, probesForced;
-
     void ProbesOn()
     {
-        if (!probesForced) probesOwn = QualitySettings.realtimeReflectionProbes;
-        probesForced = true;
+        if (QualitySettings.realtimeReflectionProbes) return;
         QualitySettings.realtimeReflectionProbes = true;
         QualitySettingsUnchanged();
     }
 
-    void ProbesBack()
-    {
-        if (!probesForced) return;
-        probesForced = false;
-        QualitySettings.realtimeReflectionProbes = probesOwn;
-        QualitySettingsUnchanged();
-    }
-
-    public void BeforeBuild()
-    {
-        ProbesBack();
-#if UNITY_EDITOR
-        UnityEditor.EditorUtility.ClearDirty(QualitySettings.GetQualitySettings());
-#endif
-    }
-
-    static bool unchangedAsked;
+    public void BeforeBuild() => QualitySettingsUnchanged();
 
     static void QualitySettingsUnchanged()
     {
 #if UNITY_EDITOR
-        if (unchangedAsked) return;
-        unchangedAsked = true;
-        UnityEditor.EditorApplication.delayCall += () =>
-        {
-            unchangedAsked = false;
-            var settings = QualitySettings.GetQualitySettings();
-            if (UnityEditor.EditorUtility.IsDirty(settings)) UnityEditor.EditorUtility.ClearDirty(settings);
-        };
+        UnityEditor.EditorUtility.ClearDirty(QualitySettings.GetQualitySettings());
 #endif
     }
 
@@ -425,7 +398,6 @@ public partial class Sky : MonoBehaviour
     {
         if (!showing) return;
         showing = false;
-        ProbesBack();
         sun.transform.rotation = keptTurn;
         sun.color = keptColor;
         sun.intensity = keptIntensity;
