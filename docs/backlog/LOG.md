@@ -1558,3 +1558,39 @@ entry is in `docs/backlog/README.md`.
     again (its `OnEnable` ran before the builder gave it its material).
   - Play mode's `Sky.MakeProbe` turns the realtime reflection probes on and leaves them on in the Editor after play.
 - For the user: none.
+
+## B61 Land and sea breezes, at the stronger, longer land breeze (2026-11-17, Blocked again)
+- Did: brought the branch onto the tip (`task/B61-land-and-sea-breezes`, now a78111b on ffbafc7, pushed, not
+  merged) and onto T08: `LandAndSeaBreeze` is in `core/` (`dotnet test core` 50 passed, `BreezeTests` among them;
+  the kept answers rewritten from the Editor, `weather.mjs kept`), and `weather.mjs breeze` goes through
+  `WeatherTables` (`--core` works). Set to the user's answer: the land breeze to wind level 3 from 21 h, strongest
+  at 5.5 h, blowing until 11 h, and the sea breeze from 11 h (to 15 h's level 2, gone by 20 h), so no still spell in
+  the morning; a flatter rise and fall (the fourth root of the old curve, not the square root). Three changes found
+  while trying it: (1) the breeze is whole for the first quarter of its reach and gone at 3 km (it was already half
+  gone 1.5 km out); (2) each island's breeze is added, a farther one's the less, not averaged: a cay 460 m beside
+  the home island halved the village's; (3) the breeze no longer goes into the sea's memory of the wind: at 10 h,
+  the Editor's start, the raft at level 2.4 threw its sailor off at once (the waves of a 10 m/s wind); a wind off a
+  shore has too little sea to raise them. `pace.mjs breeze` takes the breeze's settings as flags and `--dawn`.
+- Why blocked: the dawn line still fails at the answer's numbers. Day 3, the raft untied at the dock's head at
+  6 h, sail up, nobody rowing (`pace.mjs breeze`): 154 m after 1 min, 312 after 2, 431 after 3, 495 after 4 (the
+  breeze gone at 10.9 h), 527 after 5, **589 m after 6** (spec: 1 km). Tried within "about": level 3.3 to 11.5 h:
+  740 m; level 3 to 13 h: 741 m. The raft makes 2.6 to 2.9 m/s at wind level 2.7 to 3.1, and 6 minutes of a
+  20-minute day are 7.2 hours (6 to 13.3 h): 1 km needs about 2.8 m/s for all of them, a level-3 wind blowing
+  past 13 h. Not tuned further (the brief).
+- Proved (on the branch, this Mac): at the dock on day 3 (`weather.mjs breeze`, own wind at most 1.41) the wind
+  felt is offshore (6 to 28 degrees off straight out) from 22 h to 10 h, level 2.8 at 5 to 6 h, 1.58 at 10 h;
+  still at 11 h, 20 h and 21 h; onshore (153 to 167 degrees) 12 h to 19 h, 2.10 at 15 h. Reach: 100% to 0.5 km,
+  97% at 1 km, 42% at 2, 13% at 2.5, 0 at 3 and 5 km. Leaving at 14 h: 147 m at most (not 1 km, as wanted).
+  Sailing in at 14 h from 800 m: 177 m off after 6 min, coming in at 1.75 m/s (not arrived in 6 min). At wind
+  level 4 and more under 10% added, none in a storm (tests). Lint no errors; `tests.mjs` all passed (17 classes);
+  `node --test tools` 54 passed. The tip's baseline on this Mac (ffbafc7, scene rebuilt): full 23948ca2254f, quick
+  63218e5016a1 (`/Users/anweather/boatgame-logs/B61/run2/`; the kept Mac files say d5d8af8b654b and 3b4139882c60,
+  older code).
+- Not proved (stopped at the blocked line, as briefed): the scripted runs on the branch, `net.mjs`, `pace.mjs net`,
+  a save in play, the frame rate, the pictures of the darker water and the smoke.
+- Found on the way: `SoundMeter.Mix` throws IndexOutOfRangeException every frame in Play mode in the Editor
+  (`Scripts/Sound/SoundMeter.cs:229`, 262 in one session's log). On a day whose own wind reaches 3.9 at some hour
+  (`breeze --strong --home-share 1`), the dawn hours' own wind is lighter and the breeze adds up to 72% then.
+- For the user: to sail 1 km out at dawn in 6 minutes, which gives way? (a) the distance: about 600 m at level 3
+  to 11 h; (b) the time: about 9 minutes (to be measured); (c) a land breeze of level 3 blowing past 13 h, over
+  most of the morning; (d) a faster raft before the wind.
