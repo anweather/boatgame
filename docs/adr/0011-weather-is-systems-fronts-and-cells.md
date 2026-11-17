@@ -1,6 +1,6 @@
 # D11. Weather is systems, fronts and cells, and every cloud has its place (2026-11-14)
 
-**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; see "As built")
+**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; see "As built")
 
 - **Decision:** the weather is three things at three sizes, each a pure
   function of the seed and the shared clock (D2, D3), and each cloud type
@@ -169,6 +169,19 @@
   - Seed 1 over 180 days of 20 minutes (60 hours): 119 storms at each of the village, the wreck, the crossing and
     three places 20 km apart (one every 30.3 minutes), gaps 17 to 42 minutes, 4.3 to 5.5 minutes overhead, 45 to 55%
     at night, none bare, the first sign at least 6.5 minutes before. `tools/weather.mjs storms` counts them.
+- **As built (B55, peaceful home waters, 2026-11-17):** the user, after B50: storms every half hour near the islands
+  were too many; more peace near home, but for the first trip's gust, with storms to see in the distance. So the
+  home waters are the stormy seas the other way: a storm site within `homeKm` (6 km) of the home island's middle
+  storms only `homeShare` (0) as often as anywhere, fading back to the world's rate over `homeFadeKm` (4 km) beyond
+  (`Storms.Home`, `Kept`: which of a site's storms come is fixed by the seed, so a share between 0 and 1 thins them
+  without chance). The starting island and the whole first trip are inside. Their weather is the fronts' only, and
+  the fronts' strongest wind is eased there too (`Storms.Calmed`, from `WeatherCells.Wind`: over 13 m/s the wind rises
+  ever more slowly toward 18 m/s, wind level 3.7): the fronts alone had blown level 4.1 at the village once in 60
+  hours and raised 2.6 m. The storms beyond stand on the horizon: from the village a storm's towers are within the
+  sky's drawing range 99.5% of the time after the quiet start. With `homeShare` 1 everything is B50's. The first
+  trip's gust is not a storm and is unchanged. Seed 1 over 60 hours: no storm at the village, the wreck or the
+  crossing; 119 at 12 km in three directions; 12 to 55 at 8 km; the stormy seas as they were. A storm that comes
+  into the home waters by the story (S02) would raise `homeShare`.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

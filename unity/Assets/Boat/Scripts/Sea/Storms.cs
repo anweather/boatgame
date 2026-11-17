@@ -15,7 +15,13 @@ using UnityEngine;
 // comes, and its signs begin earlier (up to half as long again). The stormy seas (Seas): one region, its middle
 // seasKm from the home island's the way the seed says, seasWideKm across, where a site's storms come so close
 // together and stay so long that a storm is overhead seasShare of the time, most of them great (seasGreat); a site
-// is the more of it the nearer it is, fading out over SeasThin beyond its edge, so the storms thin out. Its clock is the
+// is the more of it the nearer it is, fading out over SeasThin beyond its edge, so the storms thin out. The home
+// waters (Home, B55) the other way: within homeKm of the home island's middle a site storms only homeShare as often as
+// anywhere (none by default), fading back to the world's rate over homeFadeKm beyond; which of its storms are kept is
+// fixed by the seed. Their storms are not there to be seen, so the sky over home has only the fronts' weather, and the
+// storms of the sites beyond stand on its horizon. There the fronts' own wind is eased too (Calmed): over HomeKnee it
+// rises ever more slowly toward HomeCeiling (wind level 3.7), so a squall at a cold front never blows a gale at home.
+// Its clock is the
 // weather's time over the weather's pace, so neither the weather's pace nor the day's length changes how long
 // a storm lasts, and the weather's start moves storms as it moves the rest. A pure function of the seed, the
 // clock, the place and the settings (D2).
@@ -60,6 +66,29 @@ public static class Storms
         return S(r + SeasThin, r, (at - middle).magnitude);
     }
 
+    public static float Home(Vector2 at, Vector2 middle, PaceSettings pace)
+    {
+        if (pace.homeShare >= 1f) return 0f;
+        float r = pace.homeKm * 1000f;
+        return S(r + Mathf.Max(pace.homeFadeKm * 1000f, 1f), r, (at - middle).magnitude);
+    }
+
+    public static float Kept(float home, PaceSettings pace) => Mathf.Lerp(1f, pace.homeShare, home);
+
+    public const float HomeKnee = 13f, HomeCeiling = 18f;
+
+    public static float Calm(Vector2 at, WeatherCells.Systems s) => Home(at, s.homeAt, s.pace) * (1f - s.pace.homeShare);
+
+    public static Vector2 Calmed(Vector2 wind, Vector2 at, WeatherCells.Systems s)
+    {
+        float v = wind.magnitude;
+        if (v <= HomeKnee) return wind;
+        float calm = Calm(at, s);
+        if (calm <= 0f) return wind;
+        float x = (v - HomeKnee) / (HomeCeiling - HomeKnee), eased = HomeKnee + (HomeCeiling - HomeKnee) * (1f - 2f / (1f + Mathf.Exp(2f * x)));
+        return wind * (Mathf.Lerp(v, eased, calm) / v);
+    }
+
     public static float Size(int seed, long i, long j, long g, PaceSettings pace, float seas = 0f)
     {
         float great = Mathf.Lerp(pace.greatShare, pace.seasGreat, seas);
@@ -91,12 +120,16 @@ public static class Storms
         double quiet = pace.QuietSeconds;
         float earliest = Lead(1f, pace);
         var seasAt = SeasMiddle(seed, pace);
+        var homeAt = IslandPlan.Home(seed).centre;
+        into.pace = pace;
+        into.homeAt = homeAt;
         for (int b = 0; b < nj; b++)
             for (int a = 0; a < ni; a++)
             {
                 long i = i0 + a, j = j0 + b;
                 var site = new Site { at = Where(seed, i, j) };
                 float seas = Seas(site.at, seasAt, pace);
+                float kept = Kept(Home(site.at, homeAt, pace), pace);
                 float over = Mathf.Lerp(pace.stormMinutes * 60f, SeasOverhead, seas);
                 double period = seas <= 0f ? pace.StormSeconds : Mathf.Lerp((float)pace.StormSeconds, (SeasOverhead + SeasEdges) / Mathf.Max(pace.seasShare, 0.05f), seas);
                 float spread = seas <= 0f ? Spread(pace) : Mathf.Clamp(1f - (Life(pace) - pace.stormMinutes * 60f + over) / (float)period, 0f, 0.6f);
@@ -106,6 +139,7 @@ public static class Storms
                 {
                     double overheadAt = (g + phase + 0.5 + spread * (H(seed, i, j, g, 3) - 0.5)) * period;
                     if (overheadAt - StormRamp < quiet) continue;
+                    if (kept < 1f && H(seed, i, j, g, 6) >= kept) continue;
                     float u = (float)(clock - overheadAt);
                     if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
                     float size = Size(seed, i, j, g, pace, seas), lead = Lead(size, pace);

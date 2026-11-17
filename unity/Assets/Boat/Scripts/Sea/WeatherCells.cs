@@ -17,7 +17,8 @@ using UnityEngine;
 //   first hour, a low whose warm front's veil is overhead at the start in the first minute, and a cell
 //   building in sight of the start ahead of that front, so a new crew has something to read.
 // - Storms of their own (Storms, B50): one over each place about every so many days of the pace, with their
-//   signs, wherever the fronts are.
+//   signs, wherever the fronts are; none over the home waters (B55), where the fronts' wind is eased too
+//   (Storms.Calmed).
 //
 // Sizes and speeds are the game's (D11, "quick, not hyper-real"): a warm front's veil is overhead about
 // ten minutes before its rain. The background damp still drifts with the clouds and wraps at MapSize as
@@ -108,6 +109,8 @@ public static class WeatherCells
         public Storms.Site[] sites;
         public long siteI0, siteJ0;
         public int siteNi, siteNj;
+        public PaceSettings pace;
+        public Vector2 homeAt;
     }
 
     /// <summary>The way the systems and the clouds drift (unit, world x z): fixed by the seed, so the
@@ -427,7 +430,7 @@ public static class WeatherCells
             var normalC = s.ahead * Mathf.Sin(c) - s.right * Mathf.Cos(c);
             wind += normalC * (9f * squall);
         }
-        return wind * (1f + 0.7f * rise);
+        return Storms.Calmed(wind * (1f + 0.7f * rise), xz, s);
     }
 
     /// <summary>The wind's speed (m/s) as the sea's strength (0 calm .. 6 hurricane; GLOSSARY: Strength).</summary>

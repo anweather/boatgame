@@ -151,15 +151,17 @@ public class WeatherTests
     }
 
     [Test]
-    public void StormsReachTheHomeWatersButNotInTheQuietStart()
+    public void StormsCanReachTheHomeWatersButNotInTheQuietStart()
     {
+        var pace = PaceSettings.Default;
+        pace.homeShare = 1f;
         var home = IslandPlan.Home(Seed);
         var wreck = IslandPlan.Wreck(Seed);
         foreach (var at in new[] { home.DockHead, wreck.dockFrom, 0.5f * (home.DockHead + wreck.dockFrom) })
         {
-            var storms = WeatherAhead.Storms(Seed, at, 0.0, 4 * 86400.0, PaceSettings.Default);
+            var storms = WeatherAhead.Storms(Seed, at, 0.0, 4 * 86400.0, pace);
             Assert.Greater(storms.Count, 0, $"a storm over {at} in four days");
-            Assert.Greater(storms[0].arrives, PaceSettings.Default.QuietSeconds, $"none over {at} in the quiet start");
+            Assert.Greater(storms[0].arrives, pace.QuietSeconds, $"none over {at} in the quiet start");
         }
     }
 

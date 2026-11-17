@@ -4,10 +4,31 @@ using UnityEngine;
 // The storms of their own (B50): every place meets one about every stormDays, whatever the weather's pace; how long
 // one is overhead and how long its signs come before it are as set; none in the quiet start; each comes with its
 // signs in order; most are light and about one in five great, not on a beat; the dial scales them, and what a storm
-// does rises with its size.
+// does rises with its size. The home waters (B55) have none overhead, with storms in sight beyond them, and the
+// fronts' wind eased; as stormy as anywhere they are B50's again.
 public class StormTests
 {
     const int Seed = 1;
+
+    static PaceSettings Anywhere
+    {
+        get
+        {
+            var p = PaceSettings.Default;
+            p.homeShare = 1f;
+            return p;
+        }
+    }
+
+    static Vector2[] HomePlaces
+    {
+        get
+        {
+            var home = IslandPlan.Home(Seed);
+            var wreck = IslandPlan.Wreck(Seed);
+            return new[] { home.DockHead, wreck.dockFrom, 0.5f * (home.DockHead + wreck.dockFrom) };
+        }
+    }
 
     static readonly Vector2[] Places =
     {
@@ -17,7 +38,7 @@ public class StormTests
     [Test]
     public void EveryPlaceMeetsOneAboutEveryInterval()
     {
-        var pace = PaceSettings.Default;
+        var pace = Anywhere;
         double span = 40 * pace.StormSeconds;
         foreach (var at in Places)
         {
@@ -31,7 +52,7 @@ public class StormTests
     [Test]
     public void TheWeathersPaceDoesNotHurryTheStorms()
     {
-        var one = PaceSettings.Default;
+        var one = Anywhere;
         var two = one;
         two.weatherPace = 2f;
         var at = Places[1];
@@ -154,7 +175,7 @@ public class StormTests
         var wreck = IslandPlan.Wreck(Seed);
         foreach (float days in new[] { 1f, 3f })
         {
-            var pace = PaceSettings.Default;
+            var pace = Anywhere;
             pace.quietDays = days;
             foreach (var at in new[] { home.DockHead, wreck.dockFrom, Places[1] })
             {
@@ -163,5 +184,55 @@ public class StormTests
                 Assert.Greater(storms[0].arrives, pace.QuietSeconds, $"none over {at} in {days} quiet days");
             }
         }
+    }
+
+    [Test]
+    public void NoStormOverTheHomeWatersButWhenAsStormyAsAnywhere()
+    {
+        foreach (var at in HomePlaces)
+        {
+            Assert.AreEqual(0, WeatherAhead.Storms(Seed, at, 0.0, 40 * PaceSettings.Default.StormSeconds, PaceSettings.Default).Count, $"a storm over {at}");
+            int anywhere = WeatherAhead.Storms(Seed, at, 0.0, 40 * Anywhere.StormSeconds, Anywhere).Count;
+            Assert.That(anywhere >= 32 && anywhere <= 48, $"{anywhere} storms over {at} as stormy as anywhere");
+        }
+        var half = PaceSettings.Default;
+        half.homeShare = 0.5f;
+        int some = WeatherAhead.Storms(Seed, HomePlaces[0], 0.0, 40 * half.StormSeconds, half).Count;
+        Assert.That(some >= 8 && some <= 32, $"{some} storms over the village at half as stormy");
+    }
+
+    [Test]
+    public void StormsStandOnTheHorizonFromHome()
+    {
+        var pace = PaceSettings.Default;
+        var at = HomePlaces[0];
+        var s = new WeatherCells.Systems();
+        int samples = 0, seen = 0;
+        for (double t = pace.QuietSeconds; t < pace.QuietSeconds + 6 * 3600.0; t += 120.0)
+        {
+            Storms.Gather(Seed, pace.Weather(t), pace, at, 60000f, s);
+            bool any = false;
+            for (int k = 0; k < Storms.Count(s) && !any; k++)
+                any = s.sites[k].towers >= WeatherAhead.TowersAt && (s.sites[k].at - at).magnitude <= 60000f;
+            samples++;
+            if (any) seen++;
+        }
+        Assert.GreaterOrEqual(seen, samples / 2, $"towers in sight {seen} of {samples} times");
+    }
+
+    [Test]
+    public void TheFrontsWindIsEasedAtHome()
+    {
+        var s = new WeatherCells.Systems();
+        var at = HomePlaces[0];
+        Storms.Gather(Seed, 0.0, PaceSettings.Default, at, 1000f, s);
+        var gale = new Vector2(25f, 0f);
+        Assert.Less(WeatherCells.Strength(Storms.Calmed(gale, at, s).magnitude), 4f, "a gale at home");
+        Assert.AreEqual(new Vector2(10f, 0f), Storms.Calmed(new Vector2(10f, 0f), at, s), "a fair wind at home");
+        var far = at + new Vector2(0f, 12000f);
+        Storms.Gather(Seed, 0.0, PaceSettings.Default, far, 1000f, s);
+        Assert.AreEqual(gale, Storms.Calmed(gale, far, s), "a gale 12 km off");
+        Storms.Gather(Seed, 0.0, Anywhere, at, 1000f, s);
+        Assert.AreEqual(gale, Storms.Calmed(gale, at, s), "a gale at home as stormy as anywhere");
     }
 }

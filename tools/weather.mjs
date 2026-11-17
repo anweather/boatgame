@@ -5,7 +5,8 @@ import * as editor from './lib/editor.mjs';
 const usage = `node tools/weather.mjs [place] [--hours 3] [--from <s>] [--day-minutes <m>] [--start-hour <h>]
        [--weather-pace <x>] [--weather-start <s>] [--storm-days <d>] [--storm-minutes <m>] [--sign-minutes <m>]
        [--quiet-days <d>] [--great-share <x>] [--storm-dial <x>] [--seas-km <km>] [--seas-wide-km <km>]
-       [--seas-share <x>] [--seas-great <x>] [--reach <wind level>] [--storm-in <s>]
+       [--seas-share <x>] [--seas-great <x>] [--home-km <km>] [--home-fade-km <km>] [--home-share <x>]
+       [--reach <wind level>] [--storm-in <s>]
 node tools/weather.mjs storms [places...] [--days 180] [--list] [the pace's flags]
        each storm overhead (storm over 0.5) at each place over so many days of the pace (B50: game days, each the
        pace's day long) from --from: how many, the first, the shortest and longest gap between, how many have their
@@ -15,10 +16,17 @@ node tools/weather.mjs storms [places...] [--days 180] [--list] [the pace's flag
        how many great, the shortest and longest time between great ones) and with --waves the highest sea any
        raised (the significant height, from the sea's memory of the wind as the game has it); with --list each
        one; the places by default the village, the wreck, the crossing and across20, across40, across60
+node tools/weather.mjs home [places...] [--days 180] [--step 60] [--no-sea] [the pace's flags]
+       the home waters (B55) at each place over so many days of the pace: how far it is from the home island's
+       middle and how much of the home waters it is, how much of the time at least one storm's towers stand in sight
+       (towers of 0.3 and up, within the sky's drawing range, 60 km, and above the horizon from 3 m up), the longest
+       stretch with none, how far off the nearest was, the strongest wind and the highest sea there (the sea
+       sampled every 2 steps); the places by default the village, the wreck and the crossing
 place: here (the camera, in Play mode), crossing (the first crossing's middle, the default), village (the dock's
 head), wreck (where the raft is built), lane (32 km off the village across the weather's way, to the left),
 across20, across40, across60 (20, 40, 60 km off the village across the weather's way, to the right), seas (the
-stormy seas' middle, B50), seasout (10 km outside the stormy seas' edge, on the far side from home), or x,z in metres.
+stormy seas' middle, B50), seasout (10 km outside the stormy seas' edge, on the far side from home), <km>km@<degrees>
+(so far from the home island's middle on that compass bearing, B55: 12km@0, 8km@120), or x,z in metres.
 The settings are the game's own: in Play mode the pace it is playing at, else pace.json beside the save if there
 is one, else the defaults; each flag sets one of them. --from is the world's clock to start from (default 0, or
 now in Play mode). --reach prints when the wind first reaches a wind level; --storm-in prints the weather's start
@@ -36,7 +44,7 @@ const number = (name) => {
 const taken = new Set();
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) { taken.add(i); taken.add(i + 1); }
 const positional = args.filter((a, i) => !taken.has(i));
-const counting = positional[0] === 'storms';
+const counting = positional[0] === 'storms' || positional[0] === 'home';
 const place = (counting ? positional[1] : positional[0]) ?? 'crossing';
 const hours = number('--hours') ?? 3;
 const cs = (v) => (v === undefined ? 'null' : `${v}`);
@@ -55,6 +63,11 @@ const places = {
 };
 const placeCode = (name) => {
   if (places[name]) return places[name];
+  const r = /^([\d.]+)km@(-?[\d.]+)$/.exec(name);
+  if (r) {
+    const a = Number(r[2]) * Math.PI / 180, d = Number(r[1]) * 1000;
+    return `(IslandPlan.Home(seed).centre + new UnityEngine.Vector2(${(Math.sin(a) * d).toFixed(1)}f, ${(Math.cos(a) * d).toFixed(1)}f))`;
+  }
   const m = /^(-?[\d.]+),(-?[\d.]+)$/.exec(name);
   if (!m) { console.error(`no place called ${name}\n${usage}`); process.exit(1); }
   return `new UnityEngine.Vector2(${Number(m[1])}f, ${Number(m[2])}f)`;
@@ -79,6 +92,11 @@ if (seasWide != null) pace.seasWideKm = (float)seasWide.Value;
 if (seasShare != null) pace.seasShare = (float)seasShare.Value;
 if (seasGreat != null) pace.seasGreat = (float)seasGreat.Value;
 if (seasKm != null || seasWide != null || seasShare != null || seasGreat != null) said += ", changed by the flags";
+double? homeKm = ${cs(number('--home-km'))}, homeFade = ${cs(number('--home-fade-km'))}, homeShare = ${cs(number('--home-share'))};
+if (homeKm != null) pace.homeKm = (float)homeKm.Value;
+if (homeFade != null) pace.homeFadeKm = (float)homeFade.Value;
+if (homeShare != null) pace.homeShare = (float)homeShare.Value;
+if (homeKm != null || homeFade != null || homeShare != null) said += ", changed by the flags";
 if (stormDays != null) pace.stormDays = (float)stormDays.Value;
 if (stormMinutes != null) pace.stormMinutes = (float)stormMinutes.Value;
 if (signMinutes != null) pace.signMinutes = (float)signMinutes.Value;
@@ -167,6 +185,64 @@ r.Append(string.Format(inv, "{0:0.0}|{1:0}|{2:0}|{3:0}|{4:0}|{5}|{6}|{7}|{8:0}|{
 r.Append(each.ToString());
 return r.ToString();`;
 
+const homeCode = (name, days, step, sea) => `${paceCode}
+double from = (double)(${number('--from') ?? 0});
+var place = ${placeCode(name)};
+var inv = System.Globalization.CultureInfo.InvariantCulture;
+float latitude = sky != null ? sky.latitude : 15f, cloudBase = sky != null ? sky.cloudBase : 1500f, cloudTop = sky != null ? sky.cloudTop : 11000f;
+const float earth = 6371000f, eye = 3f, range = 60000f;
+double span = ${days} * pace.DaySeconds, step = ${step};
+var all = new WeatherCells.Systems(); var s = new WeatherCells.Systems();
+var waves = new SeaWaves(); var energy = new float[SeaWaves.BankSize]; var scratch = new float[SeaWaves.BankSize];
+int samples = 0, seen = 0, seenNear = 0, run = 0, runMost = 0, k = 0;
+double runMostEnds = from;
+float nearMost = 0f, nearLeast = float.MaxValue, windMost = 0f, seaMost = 0f; double windAt = from, seaAt = from;
+for (double t = from; t < from + span; t += step, k++)
+{
+    Storms.Gather(seed, pace.Weather(t), pace, place, range, all);
+    float near = float.MaxValue;
+    for (int n = 0; n < Storms.Count(all); n++)
+    {
+        var site = all.sites[n];
+        if (site.towers < WeatherAhead.TowersAt) continue;
+        float d = (site.at - place).magnitude;
+        if (d > range) continue;
+        float top = cloudBase + site.towers * UnityEngine.Mathf.Lerp(0.6f, 1f, site.size) * (cloudTop - cloudBase);
+        if (UnityEngine.Mathf.Sqrt(2f * earth * top) + UnityEngine.Mathf.Sqrt(2f * earth * eye) < d) continue;
+        near = UnityEngine.Mathf.Min(near, d);
+    }
+    samples++;
+    if (near <= 30000f) seenNear++;
+    if (near < float.MaxValue) { seen++; run = 0; nearMost = UnityEngine.Mathf.Max(nearMost, near); nearLeast = UnityEngine.Mathf.Min(nearLeast, near); }
+    else if (++run > runMost) { runMost = run; runMostEnds = t; }
+    var m = WeatherAhead.At(seed, place, t, pace, 0f, latitude, s);
+    if (m.strength > windMost) { windMost = m.strength; windAt = t; }
+    if (${sea ? 'true' : 'false'} && k % 2 == 0)
+    {
+        float h = WeatherAhead.Sea(seed, place, t, pace, waves, energy, scratch, s);
+        if (h > seaMost) { seaMost = h; seaAt = t; }
+    }
+}
+var home = Storms.Home(place, IslandPlan.Home(seed).centre, pace);
+return string.Join("|", "${name}", place.x.ToString("0", inv), place.y.ToString("0", inv), ((place - IslandPlan.Home(seed).centre).magnitude / 1000f).ToString("0.0", inv), home.ToString("0.00", inv),
+  said + "; " + pace, (span / 3600.0).ToString("0.0", inv), samples, seen, (runMost * step).ToString("0", inv), runMostEnds.ToString("0", inv), nearLeast.ToString("0", inv), nearMost.ToString("0", inv),
+  windMost.ToString("0.00", inv), windAt.ToString("0", inv), seaMost.ToString("0.00", inv), seaAt.ToString("0", inv), seenNear);`;
+
+async function homeWaters() {
+  const days = number('--days') ?? 180, step = number('--step') ?? 60, sea = !args.includes('--no-sea');
+  const names = positional.length > 1 ? positional.slice(1) : ['village', 'wreck', 'crossing'];
+  await editor.ready();
+  let said = false;
+  for (const name of names) {
+    const v = editor.text(await editor.evaluate(homeCode(name, days, step, sea), { timeoutSeconds: 3600 })).split('|');
+    if (!said) { console.log(`The home waters over ${days} days of the pace (${v[6]} hours of the world's clock) from ${number('--from') ?? 0} s, every ${step} s, seed 1 (${v[5]}):`); said = true; }
+    const n = Number(v[7]), seen = Number(v[8]);
+    console.log(`  ${v[0].padEnd(12)} (${v[1]}, ${v[2]}), ${v[3]} km from the home island's middle, ${v[4]} of the home waters`);
+    console.log(`      a storm's towers in sight ${(100 * seen / n).toFixed(1)}% of the time, the longest stretch with none ${(Number(v[9]) / 60).toFixed(1)} min (ending at ${clock(Number(v[10]))}), the nearest in sight ${seen ? (Number(v[11]) / 1000).toFixed(1) + ' to ' + (Number(v[12]) / 1000).toFixed(1) + ' km off' : '-'}; within 30 km ${(100 * Number(v[17]) / n).toFixed(1)}% of the time`);
+    console.log(`      the strongest wind wind level ${v[13]} (at ${clock(Number(v[14]))})${sea ? `, the highest sea ${v[15]} m (at ${clock(Number(v[16]))})` : ''}`);
+  }
+}
+
 const clock = (s) => {
   if (!Number.isFinite(s)) return '-';
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
@@ -204,7 +280,8 @@ async function count() {
 }
 
 try {
-  if (counting) await count();
+  if (positional[0] === 'storms') await count();
+  else if (positional[0] === 'home') await homeWaters();
   else {
     await editor.ready();
     console.log(editor.text(await editor.evaluate(code, { timeoutSeconds: 300 })).trimEnd());

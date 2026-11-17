@@ -17,7 +17,10 @@ using UnityEngine;
 // -great-share and -storm-dial; and four for the stormy seas (B50): seasKm, how far its middle is from the home
 // island's (25), seasWideKm, how wide it is (12), seasShare, how much of the time a storm is overhead in it (0.8; 0
 // takes it away), and seasGreat, the share of great storms in it (0.7), with -seas-km, -seas-wide-km, -seas-share
-// and -seas-great. A save or a host from before them leaves the world's own. Two numbers stay fixed in the code:
+// and -seas-great; and three for the home waters (B55): homeKm, how far from the home island's middle no storm comes
+// overhead (6), homeFadeKm, how far past that the calm fades out (4), and homeShare, how stormy they are as a share
+// of the world's rate (0; 1 makes them like anywhere else), with -home-km, -home-fade-km and -home-share. A save or
+// a host from before them leaves the world's own. Two numbers stay fixed in the code:
 // TrackSpread, how far across its slot a low's track may lie each time the slot's low is born again (B48), and
 // StormShare, the share of a cold front's towers that become storms (none since B50: the storms are Storms').
 [System.Serializable]
@@ -28,17 +31,36 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
     public float stormDays, stormMinutes, signMinutes, quietDays;
     public float greatShare, stormDial;
     public float seasKm, seasWideKm, seasShare, seasGreat;
+    public float homeKm, homeFadeKm, homeShare;
 
     public static PaceSettings Default => new()
     {
         dayMinutes = 20f, startHour = 10f, weatherPace = 1f, weatherStart = 0.0,
         stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, quietDays = 1f, greatShare = 0.2f, stormDial = 1f,
         seasKm = 25f, seasWideKm = 12f, seasShare = 0.8f, seasGreat = 0.7f,
+        homeKm = 6f, homeFadeKm = 4f, homeShare = 0f,
     };
 
     public bool Given => dayMinutes > 0f && weatherPace > 0f;
 
     public bool StormsGiven => stormDays > 0f && stormMinutes > 0f && signMinutes > 0f;
+
+    public bool HomeGiven => homeKm > 0f || homeFadeKm > 0f || homeShare > 0f;
+
+    public PaceSettings WithHomeOf(PaceSettings o)
+    {
+        var p = this;
+        p.homeKm = o.homeKm;
+        p.homeFadeKm = o.homeFadeKm;
+        p.homeShare = o.homeShare;
+        return p;
+    }
+
+    public PaceSettings FilledFrom(PaceSettings o)
+    {
+        var p = StormsGiven ? this : WithStormsOf(o);
+        return p.HomeGiven ? p : p.WithHomeOf(o);
+    }
 
     public PaceSettings WithStormsOf(PaceSettings o)
     {
@@ -53,7 +75,7 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
         p.seasWideKm = o.seasWideKm;
         p.seasShare = o.seasShare;
         p.seasGreat = o.seasGreat;
-        return p;
+        return p.WithHomeOf(o);
     }
 
     public double DaySeconds => dayMinutes * 60.0;
@@ -86,20 +108,24 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
         seasWideKm = Mathf.Clamp(seasWideKm, 0f, 200f),
         seasShare = Mathf.Clamp(seasShare, 0f, 0.95f),
         seasGreat = Mathf.Clamp01(seasGreat),
+        homeKm = Mathf.Clamp(homeKm, 0f, 200f),
+        homeFadeKm = Mathf.Clamp(homeFadeKm, 0f, 100f),
+        homeShare = Mathf.Clamp01(homeShare),
     };
 
     public bool Equals(PaceSettings o) => dayMinutes == o.dayMinutes && startHour == o.startHour && weatherPace == o.weatherPace && weatherStart == o.weatherStart
         && stormDays == o.stormDays && stormMinutes == o.stormMinutes && signMinutes == o.signMinutes && quietDays == o.quietDays
         && greatShare == o.greatShare && stormDial == o.stormDial
-        && seasKm == o.seasKm && seasWideKm == o.seasWideKm && seasShare == o.seasShare && seasGreat == o.seasGreat;
+        && seasKm == o.seasKm && seasWideKm == o.seasWideKm && seasShare == o.seasShare && seasGreat == o.seasGreat
+        && homeKm == o.homeKm && homeFadeKm == o.homeFadeKm && homeShare == o.homeShare;
 
     public override bool Equals(object o) => o is PaceSettings p && Equals(p);
 
-    public override int GetHashCode() => System.HashCode.Combine(System.HashCode.Combine(dayMinutes, startHour, weatherPace, weatherStart), stormDays, stormMinutes, signMinutes, quietDays, greatShare, System.HashCode.Combine(stormDial, seasKm, seasWideKm, seasShare, seasGreat));
+    public override int GetHashCode() => System.HashCode.Combine(System.HashCode.Combine(dayMinutes, startHour, weatherPace, weatherStart), stormDays, stormMinutes, signMinutes, quietDays, greatShare, System.HashCode.Combine(stormDial, seasKm, seasWideKm, seasShare, seasGreat, homeKm, homeFadeKm, homeShare));
 
     public override string ToString() => string.Format(CultureInfo.InvariantCulture,
-        "a day of {0:0.##} min, the world begins at {1:0.##} h, the weather at {2:0.##} times from {3:0.#} s into the seed's weather, a storm every {4:0.###} days {5:0.##} min overhead with {6:0.##} min of signs, none in the first {7:0.##} days, {8:0.##} of them great, the dial at {9:0.##}, the stormy seas {10:0.#} km off {11:0.#} km wide, a storm overhead {12:0.##} of the time there, {13:0.##} of them great",
-        dayMinutes, startHour, weatherPace, weatherStart, stormDays, stormMinutes, signMinutes, quietDays, greatShare, stormDial, seasKm, seasWideKm, seasShare, seasGreat);
+        "a day of {0:0.##} min, the world begins at {1:0.##} h, the weather at {2:0.##} times from {3:0.#} s into the seed's weather, a storm every {4:0.###} days {5:0.##} min overhead with {6:0.##} min of signs, none in the first {7:0.##} days, {8:0.##} of them great, the dial at {9:0.##}, the stormy seas {10:0.#} km off {11:0.#} km wide, a storm overhead {12:0.##} of the time there, {13:0.##} of them great, the home waters {14:0.#} km fading over {15:0.#} km, {16:0.##} as stormy",
+        dayMinutes, startHour, weatherPace, weatherStart, stormDays, stormMinutes, signMinutes, quietDays, greatShare, stormDial, seasKm, seasWideKm, seasShare, seasGreat, homeKm, homeFadeKm, homeShare);
 }
 
 public static class Pace
@@ -134,15 +160,13 @@ public static class Pace
     public static void Use(PaceSettings p)
     {
         if (!p.Given) return;
-        if (!p.StormsGiven) p = p.WithStormsOf(Settings);
-        Settings = p.Fit();
+        Settings = p.FilledFrom(Settings).Fit();
     }
 
     public static void Change(PaceSettings next)
     {
         if (!next.Given) return;
-        if (!next.StormsGiven) next = next.WithStormsOf(Settings);
-        next = next.Fit();
+        next = next.FilledFrom(Settings).Fit();
         double world = GameClock.World;
         var was = Settings;
         if (next.weatherPace != was.weatherPace && next.weatherStart == was.weatherStart)
@@ -162,6 +186,7 @@ public static class Pace
             stormDays = Settings.stormDays, stormMinutes = Settings.stormMinutes, signMinutes = Settings.signMinutes, quietDays = Settings.quietDays,
             greatShare = Settings.greatShare, stormDial = Settings.stormDial,
             seasKm = Settings.seasKm, seasWideKm = Settings.seasWideKm, seasShare = Settings.seasShare, seasGreat = Settings.seasGreat,
+            homeKm = Settings.homeKm, homeFadeKm = Settings.homeFadeKm, homeShare = Settings.homeShare,
         };
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
         File.WriteAllText(FilePath, JsonUtility.ToJson(f, true).Replace("\r\n", "\n") + "\n");
@@ -175,6 +200,7 @@ public static class Pace
         public double weatherStart;
         public float stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, quietDays = 1f, greatShare = 0.2f, stormDial = 1f;
         public float seasKm = 25f, seasWideKm = 12f, seasShare = 0.8f, seasGreat = 0.7f;
+        public float homeKm = 6f, homeFadeKm = 4f, homeShare;
     }
 
     public static bool InFile(out PaceSettings kept)
@@ -191,6 +217,7 @@ public static class Pace
                 stormDays = f.stormDays, stormMinutes = f.stormMinutes, signMinutes = f.signMinutes, quietDays = f.quietDays,
                 greatShare = f.greatShare, stormDial = f.stormDial,
                 seasKm = f.seasKm, seasWideKm = f.seasWideKm, seasShare = f.seasShare, seasGreat = f.seasGreat,
+                homeKm = f.homeKm, homeFadeKm = f.homeFadeKm, homeShare = f.homeShare,
             };
             return kept.Given;
         }
@@ -235,6 +262,9 @@ public static class Pace
                 case "-seas-wide-km": p.seasWideKm = (float)v; break;
                 case "-seas-share": p.seasShare = (float)v; break;
                 case "-seas-great": p.seasGreat = (float)v; break;
+                case "-home-km": p.homeKm = (float)v; break;
+                case "-home-fade-km": p.homeFadeKm = (float)v; break;
+                case "-home-share": p.homeShare = (float)v; break;
                 default: given = false; break;
             }
             if (given && ReadFrom == "the defaults") ReadFrom = "the command line";
