@@ -6,11 +6,14 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = join(root, 'docs', 'backlog', 'tasks.json');
 const statuses = ['ready', 'doing', 'done', 'blocked', 'decide', 'later'];
+const lanes = ['pc', 'mac'];
 const people = ['builder', 'curator', 'user', 'mac'];
 const usage = `node tools/backlog.mjs <command>
   next [who]            what can be started now, in order (who: ${people.join(', ')})
   list [status]         every task, or those with one status
   show <id>             one task, what it needs and what needs it
+  next builder <lane>   the same, for one machine's builder (lane: ${lanes.join(', ')})
+  take <lane>           take the first task that machine's builder can start: marks it doing, by that machine
   set <id> <status>     change a task's status (${statuses.join(', ')}) and rewrite docs/BACKLOG.md
   check                 fail on an unknown id, a cycle, a bad status, a ready task with no spec
   render                rewrite docs/BACKLOG.md from tasks.json`;
@@ -28,6 +31,7 @@ function problems(data) {
     if (!statuses.includes(t.status)) found.push(`${t.id}: status "${t.status}"`);
     if (!people.includes(t.who)) found.push(`${t.id}: who "${t.who}"`);
     if (!data.groups.some((g) => g.id === t.group)) found.push(`${t.id}: group "${t.group}"`);
+    if (t.lane && !lanes.includes(t.lane)) found.push(`${t.id}: lane "${t.lane}"`);
     if (t.status === 'ready' && t.who === 'builder' && !t.spec) found.push(`${t.id}: ready for a builder with no spec`);
   }
   for (const t of data.tasks) for (const n of t.needs) if (!byId.has(n)) found.push(`${t.id}: needs ${n}, which is not a task`);
@@ -47,7 +51,7 @@ const open = (data, t) => t.needs.filter((n) => data.tasks.find((x) => x.id === 
 const line = (data, t) => {
   const waiting = open(data, t);
   return `${t.id.padEnd(4)} ${t.status.padEnd(7)} ${t.size} ${t.who.padEnd(7)} ${t.name}` +
-    (waiting.length ? `  [needs ${waiting.join(', ')}]` : '') + (t.waits ? `  [waits on: ${t.waits}]` : '');
+    (t.lane ? `  [${t.lane}]` : '') + (t.by ? `  [by ${t.by}]` : '') + (waiting.length ? `  [needs ${waiting.join(', ')}]` : '') + (t.waits ? `  [waits on: ${t.waits}]` : '');
 };
 
 function render(data) {
@@ -56,7 +60,7 @@ function render(data) {
     const tasks = data.tasks.filter((t) => t.group === g.id);
     if (!tasks.length) continue;
     out.push(`## ${g.name}`, '', '| ID | Task | Size | Status | Who | Needs | Waits on | Spec |', '|---|---|---|---|---|---|---|---|');
-    for (const t of tasks) out.push(`| ${t.id} | ${t.name} | ${t.size} | ${t.status} | ${t.who} | ${t.needs.join(', ')} | ${t.waits ?? ''} | ${t.spec ? '`' + t.spec + '`' : ''} |`);
+    for (const t of tasks) out.push(`| ${t.id} | ${t.name} | ${t.size} | ${t.status} | ${t.who}${t.by ? ' (' + t.by + ')' : t.lane ? ' (' + t.lane + ')' : ''} | ${t.needs.join(', ')} | ${t.waits ?? ''} | ${t.spec ? '`' + t.spec + '`' : ''} |`);
     out.push('');
   }
   out.push('## Ideas with no task yet', '', data.ideas, '', '## Before this list', '', data.before, '');
@@ -64,13 +68,15 @@ function render(data) {
 }
 
 const [command, a, b] = process.argv.slice(2);
+const startable = (data, lane) => data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && t.who === 'builder' && (!t.lane || t.lane === lane));
 const data = load();
 const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
 
 if (command === 'next') {
   const bad = problems(data);
   if (bad.length) fail(bad);
-  const can = data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && (!a || t.who === a));
+  if (b && !lanes.includes(b)) fail([`lane must be one of: ${lanes.join(', ')}`]);
+  const can = b ? startable(data, b) : data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && (!a || t.who === a));
   const doing = data.tasks.filter((t) => t.status === 'doing' && (!a || t.who === a));
   if (doing.length) console.log('In hand:\n' + doing.map((t) => '  ' + line(data, t)).join('\n'));
   console.log(can.length ? 'Can be started, in order:\n' + can.map((t) => '  ' + line(data, t)).join('\n') : 'Nothing can be started.');
@@ -95,6 +101,18 @@ if (command === 'next') {
   save(data);
   render(data);
   console.log(line(data, t));
+} else if (command === 'take') {
+  if (!lanes.includes(a)) fail([`lane must be one of: ${lanes.join(', ')}`]);
+  const bad = problems(data);
+  if (bad.length) fail(bad);
+  const t = startable(data, a)[0];
+  if (!t) { console.log('Nothing can be started.'); process.exit(2); }
+  t.status = 'doing';
+  t.by = a;
+  save(data);
+  render(data);
+  console.log(line(data, t));
+  console.log(`  spec: ${t.spec}`);
 } else if (command === 'check') {
   const bad = problems(data);
   if (bad.length) fail(bad);

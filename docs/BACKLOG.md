@@ -16,7 +16,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T01 | The backlog as a file with dependencies, and a script that says what is next | S | done | curator |  |  | `tools/backlog.mjs` |
 | C01 | No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones | S | done | curator | T01 |  | `tools/lint.mjs` |
 | T02 | The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder | L | done | mac |  |  | `docs/backlog/T02-tools-in-node.md` |
-| T03 | Each machine keeps its own expected numbers for the scripted run: the Mac and the PC each repeat exactly but differ from each other in the storm, overboard and dock scenes, so a task built on the Mac cannot be judged against the PC's saved file | S | later | builder | T02 | a spec; found by T02 |  |
+| T03 | Each machine keeps its own expected numbers for the scripted run (the Mac and the PC each repeat exactly but differ from each other), so a task built on the Mac is judged against the Mac | S | ready | builder (mac) | T02 |  | `docs/backlog/T03-each-machines-own-numbers.md` |
 | L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | done | curator |  |  | `docs/backlog/L01-agreed-words.md` |
 | L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | ready | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
@@ -49,10 +49,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | done | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
 | B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | done | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
-| B50 | Days of 20 minutes and a storm about every day and a half (every 30 minutes of play), some by day and some by night, most of them light (rain) and now and then a great one (huge waves, lightning), with a dial for how fierce; plus the stormy seas, one region where storms are nearly constant; every number a setting | L | ready | builder | B48, B43 |  | `docs/backlog/B50-a-storm-every-day-and-a-half.md` |
-| B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | ready | builder |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
-| B07 | The storm looks like a storm | M | ready | builder |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
-| B05 | Sound: what is missing, and levels by number | M | ready | builder |  |  | `docs/backlog/B05-sound.md` |
+| B50 | Days of 20 minutes and a storm about every day and a half (every 30 minutes of play), some by day and some by night, most of them light (rain) and now and then a great one (huge waves, lightning), with a dial for how fierce; plus the stormy seas, one region where storms are nearly constant; every number a setting | L | ready | builder (pc) | B48, B43 |  | `docs/backlog/B50-a-storm-every-day-and-a-half.md` |
+| B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | ready | builder (pc) |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
+| B07 | The storm looks like a storm | M | ready | builder (pc) |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
+| B05 | Sound: what is missing, and levels by number | M | ready | builder (pc) |  |  | `docs/backlog/B05-sound.md` |
 | B41 | Swimming at the raft, the view now goes inside something about 7% of the time (it was never, before today): find what changed and put it right | S | later | builder |  | a spec; found by B36, docs/backlog/LOG.md |  |
 | B37 | Jumping ahead puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
 | B38 | The tour script only marks the game as built once the build worked | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
@@ -65,9 +65,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | ready | builder |  |  | `docs/backlog/B11-washed-up.md` |
-| B09 | Flax: something to find on another island and carry home | M | ready | builder |  |  | `docs/backlog/B09-something-to-carry.md` |
-| B10 | The village weaves the flax into a bigger sail, and the raft is faster for it | L | ready | builder | B09 |  | `docs/backlog/B10-the-village-makes.md` |
+| B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | ready | builder (mac) |  |  | `docs/backlog/B11-washed-up.md` |
+| B09 | Flax: something to find on another island and carry home | M | ready | builder (mac) |  |  | `docs/backlog/B09-something-to-carry.md` |
+| B10 | The village weaves the flax into a bigger sail, and the raft is faster for it | L | ready | builder (mac) | B09 |  | `docs/backlog/B10-the-village-makes.md` |
 
 ## M3. Finding your way
 

@@ -20,13 +20,51 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 - **The user** judges what needs eyes, ears and hands, and answers the
   questions.
 
+## Two builders, two machines (the user, 2026-11-17)
+
+The PC and the Mac each have a builder working through the backlog at the
+same time, each with its own Unity Editor, both merging into
+`u1-sailing-test`. A task's `lane` in `tasks.json` says which machine
+builds it (none: either).
+
+- **Take a task** with `node tools/backlog.mjs take pc` (or `mac`): it marks
+  the first task your machine can start as `doing`, by you. Commit that
+  one change and push it to `u1-sailing-test` at once, before any work,
+  so the other builder sees it. If the push is refused, pull, and take
+  again.
+- **Your machine's numbers are your own.** The scripted run repeats
+  exactly on each machine but the two machines differ from each other.
+  Judge your change against a run made on your machine, from the tip you
+  branched from, at the start of your task; keep that run. The kept files
+  are `tools/tour.txt` and `tools/tour-quick.txt` (the PC's) and
+  `tools/tour.mac.txt` and `tools/tour-quick.mac.txt` (the Mac's): write
+  only your own machine's.
+- **Before you merge:** `git fetch`, rebase your task branch onto the tip
+  of `u1-sailing-test`, and if the other builder's work came in under you,
+  compile and run the tests again (and the quick scripted run if game
+  code came in). Then fast-forward and push. If the push is refused, the
+  other builder got there first: fetch, rebase, check, push again.
+- **Conflicts in the made files:** `docs/BACKLOG.md` is made from
+  `tasks.json`: resolve it with `node tools/backlog.mjs render`. In
+  `docs/backlog/LOG.md` keep both entries. In `tasks.json` keep both
+  builders' changes (one task a line). The scene
+  (`unity/Assets/Boat/Scenes/SailingTest.unity`) is made by the builder
+  script: resolve it by rebuilding it (`node tools/compile.mjs build`).
+- **When your task is done or blocked, take the next.** Stop when
+  `take` says nothing can be started, or when the same kind of failure
+  has blocked two tasks in a row.
+- **Never run git commands that move files under an open Editor**
+  (`stash`, `checkout` of another branch, `rebase`) while it is in Play
+  mode or mid-import: wait for `unity status` to say ready, and rebuild
+  the scene after if the scene file changed.
+
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is
   driven through the `unity` CLI against the open Editor; there is no
   headless path. If `unity status` does not answer, stop and say so in
   `docs/backlog/LOG.md`: nothing else can be done.
-- **One agent at a time.** There is one Editor and one build folder.
+- **One agent at a time on a machine.** Each machine has one Editor and one build folder.
 - `git status` is clean and you are on `u1-sailing-test`, up to date.
 - Run the baseline once and keep its output: the tests (`node tools/tests.mjs`), `tools/tour.mjs`,
   `tools/build.mjs`, `tools/net.mjs <folder> 30`. If the baseline itself
