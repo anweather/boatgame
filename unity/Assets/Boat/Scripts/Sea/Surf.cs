@@ -1,11 +1,11 @@
 using Unity.Collections;
 using Unity.Mathematics;
 
-// The surf (B06, D3): the breaking waves along a shore, one function for the CPU (Sea.Sample, SeaSampler's job) and the shader (SeaWaves.hlsl's Surf functions, the same maths).
+// The surf (B06, D3) and the reef's shelter (B53): the breaking waves along a shore and the open sea's waves cut down behind a reef, one function for the CPU (Sea.Sample, SeaSampler's job) and the shader (SeaWaves.hlsl's Surf functions, the same maths).
 public struct SurfBed
 {
     [ReadOnly] public NativeArray<float4> cells;
-    [ReadOnly] public NativeArray<float2> ways;
+    [ReadOnly] public NativeArray<float4> ways;
     public int n;
     public float2 corner;
     public float step;
@@ -32,9 +32,21 @@ public struct SurfBed
         int2 i = math.min((int2)math.floor(g), n - 2);
         float2 f = g - i;
         int k = i.y * n + i.x;
-        float2 way = math.lerp(math.lerp(ways[k], ways[k + 1], f.x), math.lerp(ways[k + n], ways[k + n + 1], f.x), f.y);
+        float2 way = math.lerp(math.lerp(ways[k].xy, ways[k + 1].xy, f.x), math.lerp(ways[k + n].xy, ways[k + n + 1].xy, f.x), f.y);
         float length = math.length(way);
         return length > 1e-6f ? way / length : 0f;
+    }
+
+    public float ShelterAt(float2 world)
+    {
+        if (!present) return 1f;
+        float2 g = (world - corner) / step - 0.5f;
+        if (g.x < -0.5f || g.y < -0.5f || g.x > n - 0.5f || g.y > n - 0.5f) return 1f;
+        g = math.clamp(g, 0f, n - 1);
+        int2 i = math.min((int2)math.floor(g), n - 2);
+        float2 f = g - i;
+        int k = i.y * n + i.x;
+        return math.lerp(math.lerp(ways[k].z, ways[k + 1].z, f.x), math.lerp(ways[k + n].z, ways[k + n + 1].z, f.x), f.y);
     }
 }
 
@@ -72,6 +84,11 @@ public static partial class Surf
         Envelope(bed, level, h0, out _, out float presence, out _);
         return 1f - CalmInSurf * presence;
     }
+
+    public static float Height0Here(in SurfBed bed, float2 world, float open, float2 toward) => open * Lee(bed.WayAt(world), toward) * bed.ShelterAt(world);
+
+    public static float OpenSeaHere(in SurfBed bed, float2 world, float level, float open, float2 toward) =>
+        Calm(bed.At(world), level, Height0Here(bed, world, open, toward)) * bed.ShelterAt(world);
 
     public static float Shape(float behind, float broken)
     {

@@ -48,7 +48,7 @@ public class Islands : MonoBehaviour
         public int[] tris, farTris;
         public float[] heights;
         public Unity.Mathematics.float4[] shore;
-        public Unity.Mathematics.float2[] shoreWays;
+        public Unity.Mathematics.float4[] shoreWays;
         public List<PalmAt> palms;
         public List<Vector3> flax;
     }
@@ -266,7 +266,7 @@ public class Islands : MonoBehaviour
                 float dx = (g.heights[j * n + r] - g.heights[j * n + l]) / ((r - l) * step), dz = (g.heights[u * n + i] - g.heights[d * n + i]) / ((u - d) * step);
                 g.normals[j * n + i] = new Vector3(-dx, 1f, -dz).normalized;
             }
-        (g.shore, g.shoreWays) = ShoreField.Make(g.heights, n, step);
+        (g.shore, g.shoreWays) = ShoreField.Make(g.heights, n, step, plan.reefAt > 0f);
         g.tris = Grid(n);
         // The far copy: every fourth point.
         int m = (n - 1) / 4 + 1;
@@ -362,7 +362,7 @@ public class Islands : MonoBehaviour
         };
         b.map.SetPixelData(g.shore, 0);
         b.map.Apply(false, true);
-        b.ways = new Texture2D(g.n, g.n, TextureFormat.RGFloat, false, true)
+        b.ways = new Texture2D(g.n, g.n, TextureFormat.RGBAFloat, false, true)
         {
             name = "Sea shore's way", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
         };
@@ -372,7 +372,7 @@ public class Islands : MonoBehaviour
         b.mapRect = new Vector4(plan.centre.x - side * 0.5f, plan.centre.y - side * 0.5f, 1f / side, 1f);
         b.bed = new SurfBed
         {
-            cells = new NativeArray<Unity.Mathematics.float4>(g.shore, Allocator.Persistent), ways = new NativeArray<Unity.Mathematics.float2>(g.shoreWays, Allocator.Persistent), n = g.n, step = g.step,
+            cells = new NativeArray<Unity.Mathematics.float4>(g.shore, Allocator.Persistent), ways = new NativeArray<Unity.Mathematics.float4>(g.shoreWays, Allocator.Persistent), n = g.n, step = g.step,
             corner = new Unity.Mathematics.float2(b.mapRect.x, b.mapRect.y), present = true,
         };
 

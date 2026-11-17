@@ -134,7 +134,7 @@ public class WorldSound : MonoBehaviour
         var outside = shore - way * 25f;
         var cell = bed.At(outside);
         var s = sea.Waves.SurfNow(sea.level);
-        float h0 = Surf.Height0(s.hs, sea.Rough(new Vector3(shore.x, 0f, shore.y)));
+        float h0 = Surf.Height0(s.hs, sea.Rough(new Vector3(shore.x, 0f, shore.y))) * bed.ShelterAt(new Unity.Mathematics.float2(outside.x, outside.y));
         float incoming = Mathf.Clamp(cell.z / Surf.BreakDepthPerHeight, 0f, h0);
         float lee = Surf.Lee(new Unity.Mathematics.float2(way.x, way.y), s.toward);
         float high = incoming * lee;

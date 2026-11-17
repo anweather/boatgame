@@ -63,6 +63,14 @@ float2 SeaShoreWayAt(float2 world)
     return size > 1e-6 ? way / size : 0.0;
 }
 
+float SeaShelterAt(float2 world)
+{
+    if (_SeaBedRect.w < 0.5) return 1.0;
+    float2 uv = (world - _SeaBedRect.xy) * _SeaBedRect.z;
+    if (any(uv < 0.0) || any(uv > 1.0)) return 1.0;
+    return SAMPLE_TEXTURE2D_LOD(_SeaShoreWay, sampler_SeaBed, uv, 0).z;
+}
+
 float SurfLee(float2 shoreward)
 {
     return lerp(0.35, 1.0, smoothstep(-0.3, 0.6, dot(shoreward, _SeaSurfPhase.zw)));
@@ -179,7 +187,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     }
     // Rougher or calmer here than where the view is: every wave that many times as high.
     float rough = SeaRough(x0 + _SeaOrigin.xy);
-    if (_SeaSurf.w > 0.5) rough *= SurfCalm(SeaBedAt(x0 + _SeaOrigin.xy), SurfHeight0(rough) * SurfLee(SeaShoreWayAt(x0 + _SeaOrigin.xy)));
+    if (_SeaSurf.w > 0.5) rough *= SurfCalm(SeaBedAt(x0 + _SeaOrigin.xy), SurfHeight0(rough) * SurfLee(SeaShoreWayAt(x0 + _SeaOrigin.xy)) * SeaShelterAt(x0 + _SeaOrigin.xy)) * SeaShelterAt(x0 + _SeaOrigin.xy);
     offset *= rough;
     slope *= rough;
     jxx = 1.0 - rough * (1.0 - jxx);
@@ -198,7 +206,7 @@ float3 SeaSurface(float2 local, float2 restWorld, float spacing, out float3 offs
     float3 p = float3(restWorld.x + offset.x, _SeaLevel + offset.y, restWorld.y + offset.z);
     bed = SeaBedAt(p.xz);
     if (_SeaSurf.w < 0.5) return p;
-    float h0 = SurfHeight0(SeaRough(p.xz)) * SurfLee(SeaShoreWayAt(p.xz));
+    float h0 = SurfHeight0(SeaRough(p.xz)) * SurfLee(SeaShoreWayAt(p.xz)) * SeaShelterAt(p.xz);
     float wavelength = lerp(_SeaSurf.x, _SeaSurf.y, _SeaSurf.z) * sqrt(9.81 * clamp(_SeaLevel - bed.x, 0.4, 14.0));
     float fade = saturate((wavelength / spacing - 3.0) * 0.5);
     p.y = _SeaLevel + max(offset.y + SurfRoller(bed, p.xz, h0) * fade, SurfSheet(bed, p.xz, h0) - 10.0 * (1.0 - fade));

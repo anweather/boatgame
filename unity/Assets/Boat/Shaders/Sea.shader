@@ -400,7 +400,7 @@ Shader "Boat/Sea"
                 if (_SeaSurf.w > 0.5)
                 {
                     float2 shoreward = SeaShoreWayAt(p.xz);
-                    SurfEnvelope(bedHere, SurfHeight0(SeaRough(p.xz)) * SurfLee(shoreward), surfHigh, surfPresence, surfBroken);
+                    SurfEnvelope(bedHere, SurfHeight0(SeaRough(p.xz)) * SurfLee(shoreward) * SeaShelterAt(p.xz), surfHigh, surfPresence, surfBroken);
                     float wobble = SurfWobble(p.xz);
                     behindA = SurfBehind(bedHere.y, _SeaSurf.x, _SeaSurfPhase.x, wobble);
                     behindB = SurfBehind(bedHere.y, _SeaSurf.y, _SeaSurfPhase.y, wobble);

@@ -34,7 +34,7 @@ public static class SeaSampler
         float scale = rough;
         for (int n = 0; n < iterations; n++)
         {
-            if (shore) scale = rough * Surf.Calm(bed.At(x0 + origin), surf.level, open * Surf.Lee(bed.WayAt(x0 + origin), surf.toward));
+            if (shore) scale = rough * Surf.OpenSeaHere(bed, x0 + origin, surf.level, open, surf.toward);
             float2 d = 0f;
             for (int i = 0; i < count; i++)
             {
@@ -44,7 +44,7 @@ public static class SeaSampler
             }
             x0 = xz - d * scale;
         }
-        if (shore) scale = rough * Surf.Calm(bed.At(x0 + origin), surf.level, open * Surf.Lee(bed.WayAt(x0 + origin), surf.toward));
+        if (shore) scale = rough * Surf.OpenSeaHere(bed, x0 + origin, surf.level, open, surf.toward);
         float height = 0f;
         float3 v = 0f;
         for (int i = 0; i < count; i++)
@@ -63,7 +63,7 @@ public static class SeaSampler
         float2 world = xz + origin;
         float4 here = bed.At(world);
         float2 shoreward = bed.WayAt(world);
-        float h0 = open * Surf.Lee(shoreward, surf.toward);
+        float h0 = open * Surf.Lee(shoreward, surf.toward) * bed.ShelterAt(world);
         float roller = Surf.Roller(here, world, h0, surf, 0f);
         float sheet = Surf.Sheet(here, world, h0, surf, 0f);
         if (sheet > height + roller) return new float4(0f, (Surf.Sheet(here, world, h0, surf, Moment) - Surf.Sheet(here, world, h0, surf, -Moment)) / (2f * Moment), 0f, sheet);
@@ -79,7 +79,7 @@ public static class SeaSampler
     }
 
     static NativeArray<float4> a, b, result, none;
-    static NativeArray<float2> noWays;
+    static NativeArray<float4> noWays;
     static NativeArray<float3> at;
 
     static void Room(int n)
@@ -89,7 +89,7 @@ public static class SeaSampler
             a = new NativeArray<float4>(SeaWaves.MaxDrawn, Allocator.Persistent);
             b = new NativeArray<float4>(SeaWaves.MaxDrawn, Allocator.Persistent);
             none = new NativeArray<float4>(4, Allocator.Persistent);
-            noWays = new NativeArray<float2>(4, Allocator.Persistent);
+            noWays = new NativeArray<float4>(4, Allocator.Persistent);
         }
         if (!at.IsCreated || at.Length < n)
         {

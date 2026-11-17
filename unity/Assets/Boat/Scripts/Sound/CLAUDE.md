@@ -28,7 +28,8 @@ Nobody has listened to it yet: the levels are sane by number only.
   - each village fire (a crackle and a roar by its size, a third by day);
   - the surf at the shore nearest the ears, placed there, crashing and running
     out with the breaking waves' period (`Surf.Behind` at 25 m off the shore),
-    louder with the breakers' height, `Surf.Lee`;
+    louder with the breakers' height, `Surf.Lee`; behind a reef the breakers
+    are a fifth as high (`SurfBed.ShelterAt`, B53);
   - birds' cries from colonies within 260 m (`Colony.At`, each bird at moments
     from the seed and the clock, none roosting or sheltering).
 - `DeedSound`:

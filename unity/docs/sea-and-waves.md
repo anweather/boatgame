@@ -68,6 +68,30 @@ From those, the breaking waves:
 - the open sea's own waves a fifth as high in the surf;
 - the broken waves carry things toward the shore.
 
+## The reef's shelter (B53)
+
+Behind a reef the open sea's waves are cut down. `ShoreField` works out, on
+the island's worker thread and only for an island with a reef (`reefAt > 0`:
+not an islet or the starting island), how much of the open sea's waves reach
+each point, kept in the shore way's texture's third channel (`_SeaShoreWay.z`,
+`SurfBed.ShelterAt`, `SeaShelterAt`):
+
+- the cheapest way in from the grid's edge, where each metre of reef crossed
+  (water under `ReefFrom` 2 m, all of it under `ReefFull` 1 m) costs
+  1 / `ReefLength` (3 m), and gaps narrower than `TunnelsNarrowerThan`
+  (10 m: the tunnels, which are roofed) count as reef;
+- each metre inside the lagoon costs 1 / `GapFade` (25 m), so waves through
+  the gap fan out and fade; inside means behind the reef with gaps narrower
+  than `LagoonGapsNarrowerThan` (60 m) closed;
+- the share is `LagoonShare` (0.2, a fifth) plus the rest times e to minus
+  the cost.
+
+The open sea's waves there (`Surf.OpenSeaHere`), and the height the surf
+starts from (`Surf.Height0Here`, so a lagoon beach's breakers are a fifth as
+high too, and its sound), are multiplied by it. The wind's own chop on a
+lagoon of a few hundred metres is under 3.5 m long, which `SmallWaves` draws,
+unchanged.
+
 `Sea.Sample`, `SeaSampler` (`SeaSampler.Point`) and the shader
 (`SeaWaves.hlsl`'s `SeaSurface` and `Surf...` functions) work out the same.
 `Surf.cs` stands beside `SurfPeriods.cs` (the part that builds without Unity).
@@ -80,6 +104,13 @@ The surf's sound: `../Assets/Boat/Scripts/Sound/CLAUDE.md`.
   on the graphics card) against `Sea.Sample` at twenty places in the starting
   island's surf, at 1 m and 3 m waves, and how far out the waves break.
   `surf.mjs shots <folder>` takes the views of `tools/surf-views.txt`.
+- `node tools/lagoon.mjs` (Play mode, by the home island): the significant
+  height at a 1 m and a 3 m sea at five points across the home lagoon, the
+  dock's head, the gap and 200 m outside, and the drawn against the
+  floated-on surface there (1 cm); `raft` ties the raft at the dock in a 3 m
+  sea for ten minutes (its greatest tilt and heave); `shots <folder>` the
+  lagoon from the dock and the reef; `kinds` the share inside and outside
+  the reef of an atoll, a cay, a high island and an islet (none for an islet).
 - The sea's check, in Play mode: `unity command eval --timeout 300 -- "$(cat ../tools/sea.cs)"`
   prints the waves, the costs and the biggest jolt in the water over ten
   minutes of weather.

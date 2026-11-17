@@ -1735,3 +1735,66 @@ entry is in `docs/backlog/README.md`.
     together.
 - For the user: sailing home in the afternoon works from about 600 m, not from 800 m (the sea breeze dies at 20 h):
   is that enough?
+
+## B53 The lagoon is calm (2026-11-17, Done)
+- Did: behind a reef the open sea's waves are now cut down by how much reef they cross on the way in, to a fifth of
+  outside (`ShoreField.LagoonShare`, a setting) in the home island's lagoon; through the gap they come in more and
+  fade over some tens of metres inside (`GapFade` 25 m), the roofed tunnels counting as reef. Worked out once per
+  island on its worker thread (two cheapest-way-in passes over its grid, only for an island with a reef) and kept
+  in the shore way's texture, so `Sea.Sample`, `SeaSampler` and the shader read the same number; the breakers on a
+  lagoon's beaches start from the calmed height too (so does the surf's sound). The wind's own chop on a lagoon a
+  few hundred metres across is 0.1 to 0.3 m and under 3.5 m long (fetch-limited), which `SmallWaves` already draws,
+  unchanged. New `tools/lagoon.mjs` (the table, `raft`, `shots`, `kinds`).
+- Proved:
+  - `node tools/lagoon.mjs` (significant height of the floated-on water over 40 minutes of the clock; share of the
+    height 200 m outside), before and after:
+
+    | place | depth | 1 m sea before | after | 3 m sea before | after |
+    |---|---|---|---|---|---|
+    | lagoon, 100 deg round from the gap | 1.5 m | 0.96 | 0.20 (0.20) | 2.67 | 0.61 (0.21) |
+    | lagoon, 150 deg | 4.4 m | 1.02 | 0.20 (0.20) | 2.84 | 0.59 (0.20) |
+    | lagoon, 200 deg | 3.9 m | 0.98 | 0.20 (0.20) | 2.99 | 0.58 (0.20) |
+    | lagoon, 250 deg | 0.9 m | 0.56 | 0.20 (0.20) | 1.02 | 0.54 (0.18) |
+    | lagoon, 300 deg | 3.2 m | 1.12 | 0.20 (0.20) | 3.41 | 0.58 (0.20) |
+    | the dock's head | 2.4 m | 1.03 | 0.20 (0.20) | 2.97 | 0.62 (0.21) |
+    | the gap | 2.2 m | 1.76 | 0.38 (0.38) | 1.39 | 2.08 (0.70) |
+    | 200 m outside | 28 m | 1.03 | 1.00 | 2.42 | 2.97 |
+
+    (The "before" ran over 6 minutes, so its outside 3 m figure is noisier.) Lagoon away from the gap and the dock:
+    0.18 to 0.21 of outside, under a quarter. The gap: 0.38 and 0.70, between a quarter and the full height.
+  - Drawn against floated-on: at the eight lagoon places 0.42 cm (1 m sea) and 0.14 cm (3 m) at worst (before: 1.08
+    cm); at the twenty surf places (`tools/surf.mjs`) 0.6 and 0.2 cm at worst.
+  - The raft tied at the dock, a 3 m sea outside, 10 minutes (`lagoon.mjs raft`): before tipped to 39.7 deg, heaved
+    2.09 m (0.84 m significant); after 16.1 deg, 0.68 m (0.41 m).
+  - Other kinds (`lagoon.mjs kinds`): an atoll's lagoon 0.20 of outside, a cay's flat 0.20, a high island's lagoon
+    0.20; an islet (no reef) 1.00.
+  - Pictures: `docs/backlog/pictures/B53/` (before left, after right): from the dock looking out, from the dock
+    along the shore, from the reef toward the dock, at a 3 m sea.
+  - The first trip in the scripted run, line by line (full run; the kept numbers were the tip's, re-run first):
+    the first crossing 6 min 04 s to 6 min 08 s, 640 m, aground 0 s, tipped 15 to 14 deg; tied up at the village
+    5 s to 7 s, tipped 9 to 1 deg, carried -0.1..0.7 to 0.2..0.4 m, made fast to post 1 not 0; the new mast 132 to
+    137 m, aground 4 to 2 s; leaving the village by oar 82 to 86 m, tipped 14 to 12; under sail 7 to 9 m, aground
+    46 to 20 s, tipped 15 to 2; tied at the dock tipped 19 to 6 deg, carried -0.6..1.2 to 0.1..0.5 m. In the quick
+    run (its own clock) the first crossing was 6 min 56 s with 10 s aground and 658 m (the raft turning on the reef
+    top, B54) and is now 6 min 10 s, 1 s aground, 640 m. Leaving the wreck island (no reef) unchanged in the full
+    run.
+  - The open sea and storm scenes moved too (5, 11, 6, 7, 12, 8, 15, 16), though no island is within 2.5 km of
+    them and the sea there is the same function: see Found on the way. The woven sail before the wind tipped to 70
+    deg (was 25), the raft's own sail 19 (was 38).
+- Layers: lint; compile and the EditMode tests (all passed); the core tests (44 passed; `weather.mjs kept` wrote
+  the same answers); the tool tests (56 passed); the full scripted run as the baseline (as kept but slowest frames)
+  and after; the quick run, after and on the tip's code (the tip's gave the kept 09eea44423ae); frame rate once on
+  the views over the lagoon (`island` 262.6, `dock-night` 308.9, `reef-under` 336.3 fps; T06's tip medians 258 to
+  267 and 313 to 323: within 7%). Not the two players: nothing here touches playing together, saves, startup or the
+  scene's builder, and B64's merge on this machine ran it.
+- Not proved: how the calm lagoon looks and feels (the pictures); whether a fifth is the right share for every
+  reef (one setting for all).
+- Found on the way:
+  - The scripted run's scenes are not independent: the open sea scene (5, 2.6 km from any island) and leaving the
+    wreck island in the quick run (2, no reef) moved a little when only the lagoon changed, so something carries
+    over from the village scenes before them (the raft's or the player's state); a change at the village moves the
+    storm lines too.
+  - `tools/surf.mjs shots` still builds `FrameMeter.View`, gone since T06 (`BenchView` now): it no longer runs.
+  - The quick run's first crossing turned on the reef top before this change (B54's spin) and does not now.
+- For the user: is a fifth of the open sea's height inside the reef calm enough (a raft at the dock in a 3 m sea
+  outside now tips up to 16 degrees)?

@@ -45,7 +45,8 @@ and the sailing word follows once in brackets.
   the sea, the further out they break and the bigger they are. Along every
   shore, smaller on the side of an island facing away from the waves and
   behind a reef; a boat or a swimmer in them rides them, and the broken
-  water runs in and up the sand (B06).
+  water runs in and up the sand (B06). In a lagoon they are a fifth as high
+  as outside, as the reef breaks the open sea's waves (B53).
 
 **Cay**
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water

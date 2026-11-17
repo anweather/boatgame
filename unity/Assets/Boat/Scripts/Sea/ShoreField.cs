@@ -1,12 +1,13 @@
 using Unity.Mathematics;
 
-// What the surf knows of an island's water (B06), made from its grid of heights on the island's worker thread: for each point its height, how long a wave takes from there to the shore at the shallow-water speed, how deep the shallowest water is on the way in from the open sea, how far it is from the shore, and which way the shore is.
+// What the surf knows of an island's water (B06, B53), made from its grid of heights on the island's worker thread: for each point its height, how long a wave takes from there to the shore at the shallow-water speed, how deep the shallowest water is on the way in from the open sea, how far it is from the shore, which way the shore is, and how much of the open sea's waves come in past the reef.
 public static class ShoreField
 {
     public const float ShoreDepth = 0.3f, ShallowestSpeedDepth = 0.4f, DeepestSpeedDepth = 14f, GapsNarrowerThan = 24f, LastStretch = 20f, UpTheBeach = 30f;
+    public const float LagoonShare = 0.2f, ReefFrom = 2f, ReefFull = 1f, ReefLength = 3f, GapFade = 25f, LagoonGapsNarrowerThan = 60f, TunnelsNarrowerThan = 10f;
     const float Far = 1e9f, Unknown = 1e4f;
 
-    public static (float4[] cells, float2[] ways) Make(float[] heights, int n, float step)
+    public static (float4[] cells, float4[] ways) Make(float[] heights, int n, float step, bool reef)
     {
         int count = n * n;
         var land = new bool[count];
@@ -28,7 +29,67 @@ public static class ShoreField
             cells[k] = land[k]
                 ? new float4(heights[k], -math.min(inland[k], Unknown) * landSlow, wayIn[k], -math.min(inland[k], Unknown))
                 : new float4(heights[k], math.min(travel[k], Unknown), wayIn[k], math.min(offshore[k], Unknown));
-        return (cells, Ways(cells, n));
+        var ways = Ways(cells, n);
+        var shelter = reef ? Shelter(heights, land, n, step) : null;
+        var packed = new float4[count];
+        for (int k = 0; k < count; k++) packed[k] = new float4(ways[k], shelter != null ? shelter[k] : 1f, 0f);
+        return (cells, packed);
+    }
+
+    public static float Reefiness(float depth) => math.smoothstep(ReefFrom, ReefFull, depth);
+
+    static float[] Shelter(float[] heights, bool[] land, int n, float step)
+    {
+        int count = n * n;
+        var depth = new float[count];
+        for (int k = 0; k < count; k++) depth[k] = land[k] ? 0f : -heights[k];
+        var closed = Filter(depth, n, math.max(1, (int)math.ceil(LagoonGapsNarrowerThan * 0.5f / step)), true);
+        var cost = new float[count];
+        for (int k = 0; k < count; k++) cost[k] = Reefiness(closed[k]) / ReefLength;
+        var crossedClosed = Crossed(cost, n, step);
+        var roofed = Filter(depth, n, math.max(1, (int)math.ceil(TunnelsNarrowerThan * 0.5f / step)), true);
+        for (int k = 0; k < count; k++) cost[k] = Reefiness(roofed[k]) / ReefLength + (1f - math.exp(-crossedClosed[k])) / GapFade;
+        var crossed = Crossed(cost, n, step);
+        var share = new float[count];
+        for (int k = 0; k < count; k++) share[k] = LagoonShare + (1f - LagoonShare) * math.exp(-crossed[k]);
+        return share;
+    }
+
+    static float[] Crossed(float[] cost, int n, float step)
+    {
+        int count = n * n;
+        var total = new float[count];
+        var done = new bool[count];
+        var heap = new Heap(count);
+        for (int k = 0; k < count; k++) total[k] = Far;
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                if (i != 0 && j != 0 && i != n - 1 && j != n - 1) continue;
+                total[j * n + i] = 0f;
+                heap.Push(0f, j * n + i);
+            }
+        float diagonal = step * math.SQRT2;
+        while (heap.Pop(out float key, out int k))
+        {
+            if (done[k]) continue;
+            done[k] = true;
+            int i = k % n, j = k / n;
+            for (int dj = -1; dj <= 1; dj++)
+                for (int di = -1; di <= 1; di++)
+                {
+                    if (di == 0 && dj == 0) continue;
+                    int ni = i + di, nj = j + dj;
+                    if (ni < 0 || nj < 0 || ni >= n || nj >= n) continue;
+                    int q = nj * n + ni;
+                    if (done[q]) continue;
+                    float through = -key + 0.5f * (cost[k] + cost[q]) * (di != 0 && dj != 0 ? diagonal : step);
+                    if (through >= total[q]) continue;
+                    total[q] = through;
+                    heap.Push(-through, q);
+                }
+        }
+        return total;
     }
 
     static float2[] Ways(float4[] cells, int n)
