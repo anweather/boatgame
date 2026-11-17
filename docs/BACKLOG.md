@@ -27,7 +27,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B01 | The tour sails the whole first crossing and says how long it took | S | done | builder |  |  | `docs/backlog/B01-tour-the-first-crossing.md` |
+| B01 | The scripted run sails the whole first crossing and says how long it took | S | done | builder |  |  | `docs/backlog/B01-tour-the-first-crossing.md` |
 | B22 | The first crossing takes about six minutes | S | done | builder | B01 |  | `docs/backlog/B22-the-first-crossing-in-six-minutes.md` |
 | B02 | Two players build the raft together | M | done | builder |  |  | `docs/backlog/B02-two-build-the-raft.md` |
 | B19 | The view is never inside your own body | S | done | builder |  |  | `docs/backlog/B19-view-clear-of-the-body.md` |
@@ -36,7 +36,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B16 | Saves you can trust | S | done | builder |  |  | `docs/backlog/B16-saves-to-trust.md` |
 | B14 | Settings: sound, mouse, screen size; kept between runs | M | done | builder |  |  | `docs/backlog/B14-settings.md` |
 | B15 | The menu works with a gamepad, the join code too | S | done | builder | B14 |  | `docs/backlog/B15-menu-by-pad.md` |
-| B08 | The aiming ring shows what your hand is about to grab | S | done | builder |  |  | `docs/backlog/B08-ring-says-what.md` |
+| B08 | The aim ring shows what your hand is about to grab | S | done | builder |  |  | `docs/backlog/B08-ring-says-what.md` |
 | B17 | Frame rate measured with everything in | S | done | builder |  |  | `docs/backlog/B17-frame-rate-again.md` |
 | B20 | Housekeeping: boat speed tables rerun, glossary in order, stale docs | S | done | builder |  |  | `docs/backlog/B20-housekeeping.md` |
 | B03 | Tying the raft up at the dock | M | done | builder |  |  | `docs/backlog/B03-tying-up.md` |
@@ -55,8 +55,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B07 | The storm looks like a storm | M | ready | builder (pc) |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | ready | builder (pc) |  |  | `docs/backlog/B05-sound.md` |
 | B41 | Swimming at the raft, the view now goes inside something about 7% of the time (it was never, before today): find what changed and put it right | S | later | builder |  | a spec; found by B36, docs/backlog/LOG.md |  |
-| B37 | Jumping ahead puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
-| B38 | The tour script only marks the game as built once the build worked | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
+| B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
+| B38 | The scripted run only marks the game as built once the build worked | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
 | B34 | Hanging on to the raft's side in the storm, the view goes inside its logs | S | later | builder |  | a spec; found by B04, docs/backlog/LOG.md |  |
 | B33 | The raft stops dead in a light wind when old waves are still running from another direction | M | later | builder |  | a spec; found by B01, docs/backlog/LOG.md |  |
 | B21 | Leaving the village under sail (the wind that brings you pins you there) | M | decide | builder |  | Q3 in docs/ROADMAP.md |  |
@@ -106,4 +106,4 @@ Food and water on a crossing · tiring in the water · tides over a reef · seas
 
 ## Before this list
 
-Built before this list began: the sea, the weather, the sky, day and night, islands, birds, fish, reef and tunnels · three hulls and a raft on one physics, breaking a mast, lashing boats · first-person hands, going ashore, swimming, diving · multiplayer, voices, the horn · the anchor · the village's look, its fire, smoke and dock · the wrecked beginning and the raft built from parts · hanging on, hauling aboard, pulling a crew mate up · four jump-ahead points · the menu, save and load · the tour and playtest notes · Alpha 0.0.1 to 0.0.4 released.
+Built before this list began: the sea, the weather, the sky, day and night, islands, birds, fish, reef and tunnels · three hulls and a raft on one physics, breaking a mast, lashing boats · first-person hands, going ashore, swimming, diving · multiplayer, voices, the horn · the anchor · the village's look, its fire, smoke and dock · the wrecked beginning and the raft built from parts · hanging on, hauling aboard, pulling a crew mate up · four jump-ahead points · the menu, save and load · the scripted run and playtest notes · Alpha 0.0.1 to 0.0.4 released.
