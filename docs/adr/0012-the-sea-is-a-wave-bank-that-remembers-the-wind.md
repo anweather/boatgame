@@ -1,8 +1,8 @@
-# D12. The sea is a wave bank that remembers the wind (2026-11-14)
+# D12. The sea is a wave set that remembers the wind (2026-11-14)
 
 **Status:** Proposed (step 1 built, steps 2 and 5 a first pass; see "As built")
 
-- **Decision:** the open sea (D3) is a fixed **wave bank**: for a seed, the
+- **Decision:** the open sea (D3) is a fixed **wave set**: for a seed, the
   same waves for ever, each with its own way, length and phase. The weather
   never changes which waves there are, only how high each one is. The sea
   **remembers the wind**: each wave's height is a mix of what the wind of the
@@ -11,16 +11,16 @@
   clock and the place (D2, D3), because the wind's past is (D11).
 - **Why:**
   - The sea jumped. The old sea rebuilt all eight waves at each half step of
-    wind strength and each sixteenth of a turn, so the whole surface popped
-    under the boat. With a bank only heights change, and they change
+    wind level and each sixteenth of a turn, so the whole surface popped
+    under the boat. With a set only heights change, and they change
     smoothly.
   - Sudden weather needs it. A gust front or a cold front's turn of the wind
     (D11) can now hit in seconds: the chop comes up at once, the big waves
     follow, and the old sea lingers after the wind has gone round. That
-    lingering sea crossing the new one is a **crossing sea**, the sign of a
+    lingering sea crossing the new one is a **crossing sea**, the warning sign of a
     rogue wave (docs/IDEAS.md).
   - Patterns. Eight waves within 40 degrees of the wind repeat to the eye.
-    The bank's waves are nudged off any even grid of lengths and ways, and
+    The set's waves are nudged off any even grid of lengths and ways, and
     48 are drawn.
   - Precision. Waves are measured from a place near the view, with each
     wave's phase there worked out in double precision, so the sea is as
@@ -31,13 +31,13 @@
   floating right", and that was taken back. `tools/float.cs` checks it: the
   two agree to under a centimetre as a rule, 3 cm at worst in a gale.)
 - **Build order** (each step leaves the sailing test better):
-  1. The wave bank, the sea's memory of the wind, and the origin near the
+  1. The wave set, the sea's memory of the wind, and the origin near the
      view. *Built.*
   2. The surface: detail from tiling textures at unrelated scales (not
      lattice noise, which breaks far from the world's middle), the sun's
      glitter path and roughness from the wind far off, whitecaps by wind
-     strength, cloud shadows on the sea.
-  3. Swell from the lows (D11's sign), crossing seas, and the rogue wave as
+     level, cloud shadows on the sea.
+  3. Swell from the lows (D11's warning sign), crossing seas, and the rogue wave as
      a **wave group** placed by the seed and the clock where seas cross.
   4. The gust front and gusts seen on the water (D11 step 3).
   5. Wakes, splashes and rings: a ripple simulation and a foam trail round
@@ -45,11 +45,11 @@
      D3 holds. *First pass built.*
 - **As built (step 1, `SeaWaves`, `Sea`, 2026-11-14):** the numbers are
   first guesses.
-  - **The bank:** 11 bands of wavelength (each 1.55 times the last, from
+  - **The set:** 11 bands of wavelength (each 1.55 times the last, from
     1.6 m to about 130 m) by 16 ways round the compass: 176 waves, each
     nudged in length and way by the seed.
   - **The wind sea:** for a wind, energy goes to the waves near the peak
-    length for its strength and within about 40 degrees of it (shorter
+    length for its wind level and within about 40 degrees of it (shorter
     waves spread wider), adding up to the same heights as before (0.08 m
     calm to 3.6 m in a gale).
   - **The memory:** the wind is asked about at 0, 15, 30, 60, 100, 150, 220,
@@ -60,7 +60,7 @@
     length and way, so it comes in sets). Still a fixed number on `Sea`.
   - **Crests:** every wave has the same sharpness, set so the highest crests
     fold a little and almost none loop over (tested).
-  - **By hand:** with the wind keys or the probe, the sea eases to the new
+  - **By hand:** with the wind keys or the measurer, the sea eases to the new
     wind's sea over a few seconds.
   - **Cost:** the weather's past costs 0.02 ms a call, ten calls a second. A
     hull corner's sample costs about 6 microseconds (48 waves, where the old
@@ -69,7 +69,7 @@
   - `tools/sea.cs` is the cheap check: the waves as they are, the costs, and
     the biggest jolt in the water under a point over ten minutes of weather.
 - **As built (step 2, the surface, `Sea.shader`, `Sea.Detail`, 2026-11-14):** a
-  first pass, tuned by eye on screenshots aboard at three wind strengths.
+  first pass, tuned by eye on screenshots aboard at three wind levels.
   - **Ripples:** a tiling texture of small waves painted from numbers (56
     waves running every way, each a whole number of times across the tile),
     laid at three sizes (9 m, 3.7 m, 1.3 m) and five turns that never line
@@ -87,7 +87,7 @@
     glare. Sand shows turquoise under a metre or two and is gone under
     twenty. Seen on the test island: the lagoon bright at noon, dark with a
     low sun ahead.
-  - **Whitecaps:** over strength 2 the highest crests break, more the
+  - **Whitecaps:** over wind level 2 the highest crests break, more the
     harder it blows. Far off the sun's glint widens to a soft path and the
     sky's reflection blurs.
   - Not done: murk by region (plankton, river mud); cloud shadows on the
@@ -102,7 +102,7 @@
     it is white under a far gale (a storm's own wind whitens its water). No
     sun glint under thick cloud.
   - **Whitecaps and streaks:** more crests break the harder it blows; over
-    strength 2.6 foam is blown into lines down the wind, in patches. The
+    wind level 2.6 foam is blown into lines down the wind, in patches. The
     lines lie along the two of sixteen fixed ways nearest the wind's,
     cross-faded, so a turning wind never swings them round. **Off for now**
     (the material's `_Streaks` is 0): they read as scratches and bars.
@@ -137,11 +137,11 @@
 - **As built (high seas, gusts, lightning, sheets of rain; 2026-11-14):** the
   user asked for seas "like the movie Perfect Storm", lightning, sheets of
   rain and gusty wind. First pass, judged on screenshots of the raft.
-  - **High seas:** the wind's strength now runs past a gale to 5, a storm
+  - **High seas:** the wind level now runs past a gale to 5, a storm
     (28 m/s, a 7.5 m sea, 140 m crest to crest) and 6, a hurricane (37 m/s,
-    13 m, 220 m). The bank has 13 bands (to about 300 m) and 64 waves are
+    13 m, 220 m). The set has 13 bands (to about 300 m) and 64 waves are
     drawn and floated on. A storm cell's own wind still adds 2.6 to the
-    strength where you are, now up to 6: a storm in a fresh breeze blows
+    wind level where you are, now up to 6: a storm in a fresh breeze blows
     4.6 (a 6 m sea), on a cold front's squall a hurricane. The raft's mast
     breaks; the raft floats (to 8 cm of the drawn water at worst).
   - **Gusts (`Sea.Gust`, `Sea.WindAt`):** five long waves of "more wind,
@@ -178,7 +178,7 @@
     of a turn in 120 s, so the clock loops without a jump); most run down the
     wind. They replace the painted ripple picture slid across the sea (still
     read for the foam's torn edges). For looks only: boats float on the wave
-    bank, which has every longer wave (D3 holds).
+    set, which has every longer wave (D3 holds).
   - **The water is lit by its roughness:** the sea's whole slope variance for
     the wind (Cox and Munk) is shared between what a pixel sees as waves and
     what it can't (far off or at a glancing angle it reads a blurred copy of
@@ -192,15 +192,15 @@
     Cost: none measurable in the build's benchmark (`tools/bench.sh`).
   - **Foam that stays** (`SeaFoam`, `SeaFoam.compute`): a square of sea round
     the view (512 m, half a metre a texel) remembers where crests have broken.
-    Foam is laid where the surface folds over itself (the wave bank's Jacobian,
+    Foam is laid where the surface folds over itself (the wave set's Jacobian,
     sharpened by the small waves' squeeze) and falls to a third every 9
     seconds. The square is in the water's resting places, so foam rides the
     surface as the waves pass and needs no carrying. It thins to lace: it goes
     first from the middles of its bubbles (`Sea.Lace`, a pattern of packed
     bubbles painted from numbers, pulled about so it is never a net). How soon
-    a crest breaks is set for each wind strength so that as much of the sea is
+    a crest breaks is set for each wind level so that as much of the sea is
     white as in a real one (`SeaFoam.foldAt`; `tools/foam.cs` prints the
-    share: none at strength 2, 3% at 3, 25% at 4, 56% at 5, 84% at 6, counting
+    share: none at wind level 2, 3% at 3, 25% at 4, 56% at 5, 84% at 6, counting
     thin lace). Beyond the square the foam is where the surface folds now. It
     replaced the whitecaps laid by height in ragged white patches. Cost: about
     0.2 ms a frame. For looks only, on each machine.
@@ -226,7 +226,7 @@
   - The report's five steps are all built (a first pass each). Their first
     faults, mended the same day: foam far off is torn by a lumpier pattern
     laid bigger with distance (the bubbles' strings are too thin to see
-    there, so thick foam was a flat sheet); a fresh breeze (strength 2,
+    there, so thick foam was a flat sheet); a fresh breeze (wind level 2,
     8 m/s) has a few whitecaps, about 0.7% of the sea; the wide glitter of a
     rough sea is whitened and brightened to silver; the surf over the reef
     and the fringe on the sand use the same bubbles as the open sea's foam.
@@ -234,7 +234,7 @@
     but may still be too big.
   - **The sea under a storm** (2026-11-15; `Sea.Rough`, `SeaRough` in
     `SeaWaves.hlsl`): the weather's storms are over places, and every wave
-    of the bank stands higher under one than where the view is (and lower
+    of the set stands higher under one than where the view is (and lower
     out from under one), by what the wind there would raise in time, held
     between half and twice (the same waves can't be scaled further without
     looping over). The shader and `Sea.Sample` read the same picture of the
@@ -250,9 +250,9 @@
     own weights (the motor canoe at 18 knots into a 2 m sea); a raft afloat
     feels nothing of it. `Boat.Slam` is what the spray, the sound and the
     view's jolt go by.
-- **Not yet:** the bank itself is still the sea for the wind where the view
+- **Not yet:** the set itself is still the sea for the wind where the view
   is: a storm's own long waves come only when the view is under it, and in
-  multiplayer two crews a long way apart would each get the bank for their
+  multiplayer two crews a long way apart would each get the set for their
   own place; boats near each other agree.
 - **Reopen if:** the buoyancy's cost matters (move it to a job, or float
   boats on fewer waves); boats visibly float off the drawn water in a short

@@ -15,7 +15,7 @@ source; need multipliers so we can test faster."
    (all of it, physics too), and the result is the same as at normal speed.
 4. **Run the scripted play-through twice and get the same lines.** Today
    leaving the village under sail goes 124 m in three runs and about 9 m
-   (41 s aground) in two; the storm with empty hands capsizes the raft in
+   (41 s aground) in two; the storm with empty hands flips the raft over in
    two runs of five. Every "proved" in this project rests on that script.
 
 ## Now
@@ -46,12 +46,12 @@ source; need multipliers so we can test faster."
      those threads finish.
   3. `Castaway.Run` and `PauseMenu` wait on the island's ground by
      `Time.unscaledDeltaTime`.
-  4. `Probe` ends a stretch nobody has asked about for 15 s of real time.
+  4. `Probe` ends a test scene nobody has asked about for 15 s of real time.
 
 ## Build
 
-1. **Measure first.** Run `tools/tour.sh` five times on one build, keep the
-   five files, and say which lines differ and by how much.
+1. **Measure first.** Run the scripted run (`tools/tour.sh`) five times on one
+   build, keep the five files, and say which lines differ and by how much.
 2. **Find the cause of each difference** before changing anything: turn
    one suspect off at a time (a flag, not committed) and run again.
 3. **The clock.** One place (grow `SeaClock` or replace it; name it in the
@@ -67,7 +67,7 @@ source; need multipliers so we can test faster."
    frame meter and cost lines, the voices, the playtest notes' file names,
    and a test's own timeout.
 5. **Work done on other threads** that the physics touches (an island's
-   ground): a test waits until it is there before a stretch begins. A
+   ground): a test waits until it is there before a test scene begins. A
    played game keeps building as it goes.
 6. **The multiplier, by hand**: the existing F5 key (which today hurries
    only the day and the weather) either becomes "the whole game faster" or
@@ -75,7 +75,7 @@ source; need multipliers so we can test faster."
    why in the log. Shared with a second player by the host, as `Ahead` is.
 7. `tools/tour.sh repeat <n>`: runs it n times and prints, for each line,
    whether every run agreed and the spread where they did not. A closing
-   line in the tour's file that sums the run up in one number (a hash).
+   line in the scripted run's file that sums the run up in one number (a hash).
 8. **A check that keeps it so** (`tools/lint.mjs`, a second rule,
    `clock`): a direct read of `Time.*`, `realtimeSinceStartup`,
    `unscaledTime`, `DateTime.Now` or `Stopwatch` in game code outside the
@@ -88,9 +88,9 @@ source; need multipliers so we can test faster."
   runs, but for "slowest frame" (real time) and the closing line of wall
   time. The same for `tools/tour.sh quick repeat 5`.
 - **Faster is the same:** the first crossing by script at 1, 4 and 8 times
-  speed arrives at the same game time within 1 s and is as far "the way
-  meant" within 1 m. Say how fast it can go before it is not (the limit,
-  as a number).
+  speed arrives at the same game time within 1 s and has gone as far in the
+  intended direction ("the way meant") within 1 m. Say how fast it can go
+  before it is not (the limit, as a number).
 - If a line still differs after an honest try: which one, by how much,
   what was ruled out, and `repeat` reports its spread; a new task is named
   in the log for it.
@@ -123,7 +123,7 @@ Proposed until the user has answered the two questions in the log.
 
 - How long a day is and when storms come: B43, which needs this.
 - Making the raft sail better out of the village (Q3) or stay upright in
-  the storm (Q8). If a stretch is on a knife's edge (a small difference
+  the storm (Q8). If a test scene is on a knife's edge (a small difference
   tips it either way), say so; do not tune the game to hide it.
 - Swimming at the raft with the view inside something (B41).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The sailing probe: sails each boat on autopilot at fixed angles off the wind in the open Editor (PolarProbe) and prints its polar: speed, heel, leeway, speed made good upwind, the most water shipped.
+// The sailing measurer: sails each boat on autopilot at fixed angles off the wind in the open Editor (PolarProbe) and prints its boat speed table: speed, tilt, sideways drift, speed made good upwind, the most water shipped.
 import * as editor from './lib/editor.mjs';
 
 const usage = 'node tools/polar.mjs [Canoe|Raft|Longship ...] [--seconds 60] [--row 0] [--wind 2] [--sail 1] [--pair 0] [--outrigger] [--flat]';

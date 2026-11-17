@@ -9,14 +9,14 @@ and the documents say what is true.
 
 ## Build, each its own small commit
 
-1. **The polar probe.** `tools/polar.sh Raft`, `Canoe` and `Longship` (and
+1. **The boat speed tables.** `tools/polar.sh Raft`, `Canoe` and `Longship` (and
    `--outrigger`) have not been run since: every boat's inertia was found to
    be wrong and put right (`Boat.SetUpBody`); the raft got a bigger sail
    (6 to 9 m2), less drag (`BoatDesign.slips` 0.35) and stronger oars. Run
    them, put the tables in `docs/playtests/` beside the first
    (`2026-11-14-U1-probe.md`) as a new dated file, and say in it what
-   changed: speeds, heel, leeway, water shipped. If a boat other than the
-   raft now capsizes or will not sail, that is a finding for the log and a
+   changed: speeds, heel, sideways drift, water shipped. If a boat other than the
+   raft now flips over or will not sail, that is a finding for the log and a
    tracker row, not something to tune here.
 2. **`tools/fast.sh`** (the motor canoe at full throttle): the same. Its
    numbers were taken with the wrong inertia.
@@ -26,10 +26,11 @@ and the documents say what is true.
    some place the player at the old start: fix what is stale. Do not judge
    their pictures.
 4. **The glossary** (`docs/GLOSSARY.md`) is in alphabetical order but for
-   entries added in a hurry (Anchor, Castaway, Dock, Horn). Put it in order.
+   entries added in a hurry (Anchor, the start, Dock, Horn). Put it in order.
    Add what the game now has and the glossary lacks: frame (the raft's),
-   roller, jump (a way past the beginning), note (F10), tour, menu, wreck
-   island. One or two lines each, in the glossary's plain style.
+   breaking wave, skip point (a way past the beginning), playtest note
+   (F10), scripted run, menu, starting island. One or two lines each, in
+   the glossary's plain style.
 5. **`unity/CLAUDE.md`'s table** has one row for `Scripts/Land/` and a
    second "(more)" row: make it one. Its `Scripts/Play/` row has grown to a
    paragraph of history: say what is there now, shortly.
@@ -46,7 +47,7 @@ and the documents say what is true.
 
 ## Done when
 
-- A new file in `docs/playtests/` with the polar tables and what changed.
+- A new file in `docs/playtests/` with the boat speed tables and what changed.
 - Each tool in step 3 ran to its end (its last line of output in the log).
 - `grep -n "^\*\*" docs/GLOSSARY.md` is in order.
 - Nothing in `README.md`, `unity/CLAUDE.md` or an ADR's status line

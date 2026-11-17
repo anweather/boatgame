@@ -38,7 +38,7 @@
   - **Smoke means a village.** "Islands shouldn't smoke except if there is
     a village. Except maybe a volcano with a large plume of smoke /
     eruption." The crew lights no beacons (that was proposed and not
-    chosen). An island nobody lives on is found by step 2's signs.
+    chosen). An island nobody lives on is found by step 2's warning signs.
 - **Not decided:**
   - A volcano as a far landmark: "maybe".
   - Whether the fire's glow should carry further by night than the smoke
@@ -49,22 +49,22 @@
 
 ## As built (2026-11-15)
 
-- **The wreck island** (`IslandPlan.Wreck`): a low cay with no reef, 1.5 km
+- **The starting island** (`IslandPlan.Wreck`): a low cay with no reef, 1.5 km
   east of the village, which is upwind of it in the weather the world
   starts with (the wind blows westward for the whole first hour, so a raft
   runs before it to the village's dock, which faces east; the home island's
   gap was turned east to match).
   **Since B22 (2026-11-16):** the first crossing is about six minutes (the
-  user's answer to Q1). The wreck island's beach is 650 m from the dock's
+  user's answer to Q1). The starting island's beach is 650 m from the dock's
   head (`WreckAway`), on a bearing of 35 degrees (`WreckBearing`): dead
   upwind of the dock in the wind of the world's first quarter hour, which
   blows toward the south-south-west. The raft is quicker (`slips` 0.1, a
   12 m2 sail, the oars 150 a rower) and, with so little grip on the water,
   can only run within some 20 degrees of dead before the wind: laid at any
-  other angle the crossing carried it past the island. The tour's crossing
-  (stretch 9, its sail trimmed) arrives in about six minutes. The smoke stands
+  other angle the crossing carried it past the island. The scripted run's crossing
+  (test scene 9, its sail trimmed) arrives in about six minutes. The smoke stands
   some 140 m, not 250.
-- **The beginning** (`Land/Castaway`): a played build starts on the beach
+- **The start** (`Land/Castaway`): a played build starts on the beach
   facing the smoke. The raft's frame lies in the shallows ahead (its two
   outer logs and cross beams, a spar with a strip of sailcloth stood beside
   it); four logs lie round the island's shore and the wreck's mast and sail
@@ -76,7 +76,7 @@
   count is shared and any of the crew can carry.
 - **Seen from afar** (`Land/Village`): the smoke stands some 250 m high and
   is hazed half as much as the land, so it shows over the horizon from the
-  wreck island by day; at night the fire is a point of light out to 2.7 km.
+  starting island by day; at night the fire is a point of light out to 2.7 km.
 - **The Editor and the tools still begin aboard the raft off the village**
   (a build too, with `-aboard`): the sailing test as it was.
 - **Not built:** steps 3 and 4, beacons, anything to do at the village on
@@ -88,11 +88,11 @@
 
 ## As built (B39, 2026-11-16): the first trip ends at the village
 
-- The starting wind (B35) holds until you have landed: the raft made fast to a dock post, or one of the crew on
+- The starting wind (B35) holds until you have landed: the raft tied to a dock post, or one of the crew on
   the home island's ground or the dock (`Castaway.Landed`); not by distance.
 - The first trip's gust: the first time the raft comes within 120 m of the dock's head with the starting wind
   blowing, 8 s of warning sign (a dark ruffled band coming down the wind from astern, the wind's sound rising, the
-  mast creaking), then the starting wind at gale strength for 4 s. It breaks the raft's mast through the mast's own
+  mast creaking), then the starting wind blowing a gale for 4 s. It breaks the raft's mast through the mast's own
   load if the sail is up; a crew who lowers it in time keeps the mast (`GustSparesLowered`, on, the user's to
   confirm). After it the starting wind blows at half. The same in every game begun at the start; the skip points
   skip it. The scripted run's mast breaks about 103 m out and it is rowed to the dock in about a minute.

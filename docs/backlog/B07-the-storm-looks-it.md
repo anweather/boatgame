@@ -14,9 +14,9 @@ and we're on a tiny little raft").
 
 - `Castaway.SkipToStorm` puts the raft at `StormAt` (2600, -2600), forces
   the sky (`Sky.force = StormSky`: full storm, overcast, rain) and takes the
-  sea by hand: wind strength 5.4, gusts 1, a 6 m swell 260 m long.
+  sea by hand: wind level 5.4, gusts 1, a 6 m swell 260 m long.
 - Measured: significant height 12.9 m; the raft carried from 8 m under the
-  mean level to 7 m over it; tipped to 26 degrees.
+  mean level to 7 m over it; tilted as far as 26 degrees.
 - Seen, in six stills: huge grey waves, rain streaks, a tiny raft; **the sky
   a flat dark grey; no lightning in any frame; nothing in the air but rain;
   the light the same everywhere.**
@@ -27,7 +27,7 @@ and we're on a tiny little raft").
 
 ## Build, in the order of what the pictures show is most lacking
 
-1. **Look first.** Jump to the storm in the Editor and take a fixed set of
+1. **Look first.** Skip to the storm in the Editor (its skip point) and take a fixed set of
    pictures (own view from the deck at a crest and in a trough, from
    alongside low, from 30 m up, looking up at the sky; day at hour 15 and
    dusk at 18.5) and film ten seconds (`tools/film.sh`). Keep them as the
@@ -44,7 +44,7 @@ and we're on a tiny little raft").
    (`overcast` 0.85, `stratus` lower) gives the clouds form again.
 4. **Wind you can see:** spray torn off every crest downwind (a gale's
    spindrift), streaks of foam down the wind on the wave faces, rain driven
-   nearly flat. `Spray` and the sea's streaks have these at lower strengths;
+   nearly flat. `Spray` and the sea's streaks have these at lower wind levels;
    see that they scale to 5.4.
 5. **Water over the raft:** when a crest breaks over the deck (the deck
    under the sampled sea), a burst of spray across the view and a wash over
@@ -65,7 +65,7 @@ and we're on a tiny little raft").
 - In sixty seconds of the storm, lightning lit the view at least four times
   (counted by `Lightning.Brightness` over a threshold, by script), and at
   least one bolt struck within a kilometre.
-- The tour's two storm lines: the raft's ride is what it was within noise
+- The scripted run's two storm lines: the raft's ride is what it was within noise
   (this task changes the look, not the sea); the slowest frame is not over
   33 ms.
 - `tools/bench.sh ... -bench-views hurricane,storm-near`: not more than 10%

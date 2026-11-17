@@ -20,7 +20,7 @@ judging to the user.
 - Silent now: the village's fire, the surf on a beach, footsteps (the
   robot's animation calls `OnFootstep`, which does nothing), a log dropped,
   a splash going into the water, swimming strokes, the sail (filling,
-  luffing, the halyard), oars, the anchor going down, the dock's boards,
+  flapping, the rope that raises it), oars, the anchor going down, the dock's boards,
   under water (the world should go dull), birds.
 
 ## Build
@@ -28,27 +28,27 @@ judging to the user.
 1. **A meter**, for tests: a component on the listener that keeps the level
    (RMS and peak over the last second, in dB) of what reaches the ears, as
    `VoiceMeter` does for a voice (`NetVoice.cs`), and can say which voices
-   were playing. `Play/Probe.cs` reports "sound: -23 dB, peak -9 dB".
+   were playing. The measurer (`Play/Probe.cs`) reports "sound: -23 dB, peak -9 dB".
 2. **The sounds that are missing**, each made from numbers in the way
    `SeaSound` makes its own (so nothing is added to the repository but code),
    each placed in the world where it comes from (3D, falling off with
    distance) unless it is the player's own:
    - Fire: a crackle and a low roar, at each fire (`Village`), by its size.
-   - Surf: a wash that rises and falls with the rollers' period, along the
+   - Surf: a wash that rises and falls with the breaking waves' period, along the
      nearest shore, louder with the sea's height (`Sea.shader`'s `Roller`
      has the period; B06 will change it: read it from one place).
    - Footsteps: on sand, on boards (the dock, a deck), in shallow water; from
      `OnFootstep` for the robot, or by distance walked.
    - Into the water and out; a swimming stroke; under water, a low-pass over
      everything else and a faint rumble.
-   - The sail: a flap when it luffs (`Sail.Luffing`), a creak when it fills.
+   - The sail: a flapping sound when it flaps (`Sail.Luffing`), a creak when it fills.
    - Oars: a dip and a pull each stroke (`Oars`' period).
    - The anchor: a splash, the line running.
    - A log: a thud on sand, a knock on another log, a splash.
    - Birds: a cry now and then from a colony near the view (`Life/Birds`),
      by the seed and the clock (D2).
-3. **Levels:** in each of the tour's stretches, the level stays between -35
-   and -12 dB RMS with peaks under -3 dB; the storm is the loudest stretch
+3. **Levels:** in each of the scripted run's test scenes, the level stays between -35
+   and -12 dB RMS with peaks under -3 dB; the storm is the loudest test scene
    and a calm beach the quietest, by at least 10 dB between them; no voice
    is more than 15 dB over the rest together for more than a second.
 4. **The voice over the storm:** a crew mate's voice at 3 m must be over the
@@ -57,15 +57,15 @@ judging to the user.
 
 ## Done when
 
-- The tour prints a sound level for every stretch, inside the bounds of
+- The scripted run prints a sound level for every test scene, inside the bounds of
   step 3.
 - A list in the log of every sound added, what triggers it, and its level
   alone at one metre.
-- Two ten-second recordings (the wreck beach on an ordinary day; the storm)
+- Two ten-second recordings (the starting island's beach on an ordinary day; the storm)
   saved as wav files in `docs/backlog/pictures/B05/` for the user to listen
   to (capture with an `OnAudioFilterRead` writer; not over 2 MB each).
-- The frame time is not worse (`Cost.Of` on every new update; the tour's
-  slowest frame).
+- The frame time is not worse (`Cost.Of` on every new update; the scripted
+  run's slowest frame).
 
 ## Not in this task
 

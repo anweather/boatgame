@@ -6,7 +6,7 @@
   build menu: hulls, **spars** (a mast or a **beam**), sails, oars, a rudder.
   Parts go together with the hands (D7): you carry a part and let go of it
   where it goes. Not hyper-real: no planking plans, no rigging diagrams. A
-  part is a few numbers in the design (D4), so what you put together is what
+  part is a few numbers in the boat's stats (D4), so what you put together is what
   you sail.
   - **Lash** two boats with a spar across them and they move as one craft:
     two canoes and two beams are a catamaran. Each hull keeps its own water,
@@ -14,7 +14,7 @@
   - **Parts break** when the load on them is more than their strength: a
     mast under a full sail across a gale, a beam when the hulls work against
     each other in big seas. Fixed by the numbers, never rolled (D2), and each
-    has a sign first: the **strain** shown rising, the part flexing and
+    has a warning sign first: the **strain** shown rising, the part flexing and
     creaking.
   - **Mend** with a spare part: a spar let go on a broken mast's step is a new
     mast; another beam strengthens a lashing.

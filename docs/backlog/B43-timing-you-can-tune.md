@@ -16,7 +16,7 @@ or for nightfall at a known moment.
 - Storms come from the weather: lows and highs drifting at a fixed speed
   across a fixed grid (`Sea/WeatherCells.cs`: `SystemSpeed`, `GridAlong`,
   `LowLife`, `StartLow`, ...), all from the seed. For seed 1, where the
-  game begins, the wind rises to strength 3.9 at about minute 32 and the
+  game begins, the wind rises to wind level 3.9 at about minute 32 and the
   first hour has no real storm.
 - The only ways to change the pace today: the F5 key hurries the day and
   the weather together; the 9 and 0 keys move the hour; F8 forces a storm
@@ -40,7 +40,7 @@ or for nightfall at a known moment.
    weather.
 3. **Asking the weather:** a function and a tool, `tools/weather.sh`, that
    prints for a place the next hours of weather in plain words and
-   numbers: when the wind passes each strength, when each storm arrives
+   numbers: when the wind passes each wind level, when each storm arrives
    and leaves, when night falls. It reads the settings.
 4. **For tests:** a way to begin the world at "ten minutes before the next
    storm reaches here", through the weather's start, in place of forcing a
@@ -54,7 +54,7 @@ or for nightfall at a known moment.
   a whole day in 600 s of game time (within 2 s), and the village's fire
   is lit and put out at the hours it was.
 - With the weather's pace at 2, the wind at the first crossing's middle
-  reaches strength 3.9 at half the game time it did (within 20 s), and
+  reaches wind level 3.9 at half the game time it did (within 20 s), and
   `tools/weather.sh` prints the same.
 - With the weather's start set by "ten minutes before the next storm
   here", a storm (`storm` over 0.5 overhead) arrives at 600 s of game time
@@ -70,7 +70,7 @@ or for nightfall at a known moment.
 
 - Choosing the numbers the game ships with: the user's, by playing.
 - Changing what a storm is, how strong, or how it looks (B07).
-- The steady first wind (B35): it still holds whatever the weather does.
+- The starting wind (B35): it still holds whatever the weather does.
 
 ## Notes
 

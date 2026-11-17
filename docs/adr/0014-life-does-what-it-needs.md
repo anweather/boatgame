@@ -16,9 +16,9 @@
     flock, turns, dives, and reacts to the bodies near it. What bodies do to
     each other (a chase, a flight from a predator) is short and local, and
     never changes where anyone should be.
-  - **Behaviour is a sign.** Because it follows from needs and from the
+  - **Behaviour is a warning sign.** Because it follows from needs and from the
     world, what an animal is doing tells a crew about the world: where land
-    is, where fish are, what the weather will do (D2: every sign can be
+    is, where fish are, what the weather will do (D2: every warning sign can be
     learned).
 - **Why:** the user wants life that isn't "just dumb birds": different
   species, prey and predator, flocking where it fits, some near islands and
@@ -28,7 +28,7 @@
   another (D13): birds are the first way to find them.
 - **Birds, the first life.** Three kinds, each read differently by a sailor:
 
-  | Kind | What it is | Needs made exact | The sign |
+  | Kind | What it is | Needs made exact | The warning sign |
   |---|---|---|---|
   | Tern | Small, white, in flocks; roosts among trees (high islands, atolls, cays with palms). Prey | Never more than 2.6 km from its roost; fishes in a wheeling flock, dives; carries fish home to its young and goes out again, all day | Land within 2.6 km. A line of birds carrying fish points at it |
   | Booby | Bigger, brown above; roosts on open ground and rock (atolls, cays, islets). Prey | Goes 5.2 km; flies low, dives from a height; feeds young | Land within about 5 km |
@@ -36,10 +36,10 @@
 
   - **The day:** by night every bird is on its roost. After dawn they
     stream out from the land; before dusk they stream back toward it (the
-    oldest sign of land there is). Each bird keeps its own hours, a little
+    oldest warning sign of land there is). Each bird keeps its own hours, a little
     apart, so a stream lasts.
   - **A storm** over its island keeps a colony ashore: no birds at sea by
-    day is a sign too.
+    day is a warning sign too.
   - **Where the fish are** is a place the seed fixes for each colony each
     day, drifting slowly as a shoal does. (When there are fish in the sea,
     the birds will go to them.)
@@ -99,7 +99,7 @@
     own head of coral, and a few parrotfish grazing along the reef.
   - Not yet for the fish: hunters catch nothing (a strike only scatters);
     the birds don't fish where the schools are (a tern diving should mark
-    baitfish driven up by jacks: the sign a fisherman reads); nothing can be
+    baitfish driven up by jacks: the warning sign a fisherman reads); nothing can be
     caught or eaten; fish don't go deep by day or come inshore by night.
 - **Not yet:** boobies flying in lines; birds perching
   in the palms (they sit on the ground under them); calls; fish, turtles,

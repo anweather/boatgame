@@ -32,8 +32,8 @@ the menu works with it, including typing a friend's join code.
    left here: the "Join" item that opens it is in the list and reachable by
    pad; check it, and that the wheel reads on a 720-high window.
 5. **Show which device is in use** only by what is drawn: when the last
-   input was a pad, the chosen item has a small ring beside it (the same ring
-   as the hands': `HelmHud.Round`), and no mouse cursor; when it was the
+   input was a pad, the chosen item has a small ring beside it (the same as
+   the hands' aim ring: `HelmHud.Round`), and no mouse cursor; when it was the
    mouse, the cursor.
 6. The chosen item stays on screen on a small window (720 high).
 

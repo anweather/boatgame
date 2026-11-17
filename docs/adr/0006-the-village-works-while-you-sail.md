@@ -5,7 +5,7 @@
 - **Decision:** the players belong to a **village**, not a solo survival
   camp. Villagers have **jobs** (weaver, resin tapper, smoker, shipwright's
   hand) that the players assign, with a few priorities ("sail cloth first").
-  Villagers take what they need from the store and turn it into goods while
+  Villagers take what they need from the storehouse and turn it into goods while
   the crew is at sea. Players never queue tasks.
   - **Players build the boats** themselves in the boatyard; villagers make
     the parts (rope, pitch, cloth, dried food).
@@ -19,7 +19,7 @@
   - **Survival is for the sea:** food and water matter on a long crossing,
     not at home.
 - **Why:** friends get to spend their evening sailing, not chopping trees,
-  and coming home is a reward: the store has changed, the loom is working,
+  and coming home is a reward: the storehouse has changed, the loom is working,
   and the village shows what it's short of, which is the next voyage's
   purpose.
 - **Open:** does the village keep working while nobody is playing (time on

@@ -7,7 +7,7 @@
 Know the frame rate of the game as it now is, in the places a player will
 be, and put right anything that has become slow. The last benchmark was
 before the reef, the fish, the village, the wrecked beginning, multiplayer,
-the robot body and the rollers.
+the robot body and the breaking waves.
 
 ## Now
 
@@ -17,7 +17,7 @@ the robot body and the rollers.
 - Last numbers (2026-11-15, RTX 4080 Super, 2560x1440): 250 to 440 fps. The
   target is 60 fps on an RTX 4070 at 1440p (`unity/CLAUDE.md`).
 - The ten views are all at the old start (the origin) or the home island.
-  **None is at the wreck island, the village at night, under water over the
+  **None is at the starting island, the village at night, under water over the
   reef, in the storm, or with a second player.**
 - A build with `-bench` begins aboard (`Castaway.Wanted` is false for it).
 
@@ -25,14 +25,14 @@ the robot body and the rollers.
 
 1. **Six more views** in `FrameMeter.Views` (same form as the others; places
    from `IslandPlan.Wreck(seed)`, `IslandPlan.Home(seed)`, `Castaway.StormAt`):
-   - `wreck-beach`: on the wreck island's beach looking out to the smoke.
+   - `wreck-beach`: on the starting island's beach looking out to the smoke.
    - `village-night`: in the clearing at hour 21, the fire lit.
    - `dock-night`: from the water at the dock head, the torches on the water.
    - `reef-under`: two metres under, over the home island's reef, looking along it.
    - `the-storm`: at `StormAt` with the storm forced (`Castaway.Storm(true)`
      needs `Begun`: give the bench its own way to force it, `Sky.force =
      Castaway.StormSky` and the sea by hand as `Storm` does).
-   - `surf`: low over the wreck island's shallows, looking along the shore.
+   - `surf`: low over the starting island's shallows, looking along the shore.
 2. **Run `tools/bench.sh 2560 1440`** and put the table in the log, beside
    the last one. Read each view's `.costs.txt`.
 3. **Anything under 144 fps on this machine, or any view more than 25%
@@ -54,7 +54,7 @@ the robot body and the rollers.
 - No view is under 144 fps on this machine, or the ones that are have a
   cause named and a tracker row.
 - No single main-thread method costs over 1 ms in any view, or it is named.
-- The tour's "slowest frame" numbers are not worse.
+- The scripted run's "slowest frame" numbers are not worse.
 
 ## Not in this task
 

@@ -432,7 +432,7 @@ from the seed and the same inputs. The 5e game tests this with fixed hashes of
 the cells, its "goldens" (`packages/com.anweather.chemistry-core/CLAUDE.md`).
 
 **Inferred: repeatable, but it is still chance.** The boat game's no-chance rule (D2) says "no
-dice, no random rolls" and "every danger has a sign the player can learn to
+dice, no random rolls" and "every danger has a warning sign the player can learn to
 read". A seeded roll each tick for each neighbour is repeatable, but a player
 can't read it. The same fire on the same boat would spread differently if
 anything else drew a number first, because every system shares one stream.
@@ -594,7 +594,7 @@ Pack.
    material table, one tick of wetting, drying, heating, burning and burning out.
    Tests with a fixed hash of the cells after N ticks, so a change in behaviour
    shows up.
-3. **Cut a boat into cells** from its design and parts (`BoatDesign`, `Hull`,
+3. **Cut a boat into cells** from its boat stats and parts (`BoatDesign`, `Hull`,
    the mast and beams), one grid per part, with links. Test that a raft and a
    longship cut the same way every time.
 4. **Feed it on the host:** hull triangles under water and bilge water wet cells,

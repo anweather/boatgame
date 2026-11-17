@@ -19,7 +19,7 @@ game, at the same place, and it shows a warning sign first.
 
 ## Now
 
-- The starting wind (B35, "first breeze" in the code) is let go when the
+- The starting wind (B35, `breeze` in the code) is let go when the
   raft comes within 60 m of the dock's head or 30 m of the home island's
   shore (`Castaway.Blow`, `ArrivedDock`, `ArrivedShore`), and gives way to
   the weather's own wind over 90 s. In a hard weather wind that turns the
@@ -47,8 +47,8 @@ game, at the same place, and it shows a warning sign first.
      breaks the raft's mast if the sail is up (through the existing mast
      load, not by decree), holds 4 s, and falls back to the starting wind
      at half its strength, so the row in is not a fight.
-   - **A crew who lowers the sail in time keeps the mast** (the sign can
-     be read: the user's to confirm; behind one flag, `GustSparesLowered`,
+   - **A crew who lowers the sail in time keeps the mast** (the warning sign
+     can be read: the user's to confirm; behind one flag, `GustSparesLowered`,
      on by default). They still land: the wind still takes them in.
 3. **The raft carries no spare spar at the start**, so the mast cannot be
    mended at sea.
@@ -58,7 +58,7 @@ game, at the same place, and it shows a warning sign first.
    (the existing carrying and `StepMast`). It is there in every game,
    whether or not the mast broke; once used it is gone.
 5. **Two players and saves:** the host decides the gust; both see the
-   sign, the gust and the mast go at the same moment; a save keeps the
+   warning sign, the gust and the mast go at the same moment; a save keeps the
    broken mast, whether the gust has happened, and whether the village's
    mast has been taken.
 6. **Skip points** (the debug shortcuts) skip the gust: the raft arrives
@@ -67,12 +67,12 @@ game, at the same place, and it shows a warning sign first.
 ## Done when
 
 - The scripted run's first trip (sail up, steered at the dock): the log
-  has the sign's line, then the gust's, then "the mast broke", all between
+  has the warning sign's line, then the gust's, then "the mast broke", all between
   130 and 100 m from the dock's head; the raft is then rowed in and
   reaches the dock (within 10 m of its head) within 4 minutes of the mast
   breaking; the starting wind is still blowing until the raft is tied up
   or the player steps ashore, and is let go then (the log's line).
-- The same trip with the sail lowered 3 s into the sign: the mast is not
+- The same trip with the sail lowered 3 s into the warning sign: the mast is not
   broken (with the flag on); with the flag off, say what happens.
 - From clock starts of 30 s, 1200 s and 1900 s (the weather's wind light,
   backed, and hard and against): the mast breaks at the same distance
@@ -85,7 +85,7 @@ game, at the same place, and it shows a warning sign first.
   clock time; the joiner can carry and step the new mast.
 - A save made between the mast breaking and landing loads with the mast
   broken, the gust not due again, and the starting wind still blowing.
-- The sign: a picture or a short film of the dark band coming, in
+- The warning sign: a picture or a short film of the dark band coming, in
   `docs/backlog/pictures/B39/`, for the user.
 - The other test scenes of the scripted run are unchanged, or the change
   is explained (the first trip's line will change: say how).
@@ -102,5 +102,5 @@ game, at the same place, and it shows a warning sign first.
 - For the user to judge after: is 120 m the right place; is 8 s enough
   warning; should lowering the sail save the mast; is a mast simply
   waiting at the village enough of a "repair" for now.
-- The sign must be the same thing a player will later meet before a real
+- The warning sign must be the same thing a player will later meet before a real
   squall, so that the first trip teaches it.

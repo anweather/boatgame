@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Screenshots of the close water at a wind strength set by hand, for judging the sea's look: each view is shot after the sea has run some seconds in it (foam needs the waves to move), then a contact sheet (tools/sheet.py).
+// Screenshots of the close water at a wind level set by hand, for judging the sea's look: each view is shot after the sea has run some seconds in it (foam needs the waves to move), then a contact sheet (tools/sheet.py).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';

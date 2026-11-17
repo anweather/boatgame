@@ -1,4 +1,4 @@
-// Does a boat float on the water that's drawn (D3, D12)? In Play mode, for each wind strength: 400
+// Does a boat float on the water that's drawn (D3, D12)? In Play mode, for each wind level: 400
 // points of the sea's mesh are moved exactly as the shader moves them (every drawn wave), and the CPU
 // is asked for the water's height at each place they land (Sea.Sample, what boats float on). The two
 // must agree.

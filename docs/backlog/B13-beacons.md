@@ -9,10 +9,11 @@
 
 So:
 
-- **Smoke over an island means people live there.** It is a sign with one
-  meaning (D2: every sign can be learned). The crew does not light beacons.
-- **An island with no village is found by the other signs** (D16, step 2):
-  birds going home at dusk, the cloud that stands over land, the stars and
+- **Smoke over an island means people live there.** It is a warning sign
+  with one meaning (D2: every warning sign can be learned). The crew does
+  not light beacons.
+- **An island with no village is found by the other warning signs** (D16,
+  step 2): birds going home at dusk, the cloud that stands over land, the stars and
   the sun to hold a course by. Then by a mark and a chart (B12, B23).
 - **A volcano, perhaps:** one island whose plume stands far higher and is
   seen from much further than a village's smoke, a landmark for a whole

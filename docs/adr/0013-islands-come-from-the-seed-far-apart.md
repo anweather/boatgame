@@ -5,7 +5,7 @@
 - **Decision:** the world's seed fixes which islands there are, where, and
   the shape of each (D2): the same sea every time, to be learned and
   charted. There are a lot of them, and they are **far apart**: no island
-  is ever seen from another, so each has to be found (by its signs, a song's
+  is ever seen from another, so each has to be found (by its warning signs, a song's
   verses, a chart), not spotted.
   - **The map:** the sea is cut into squares 6 km on a side. About three in
     five hold one island, within a kilometre of the square's middle, so no
@@ -85,7 +85,7 @@
     They are slots more than caves: the ground is a height map, and a real
     cave needs ground that isn't.
 - **Not yet:** mending a holed hull (the test's Backspace puts a boat back
-  whole); surf that throws a boat onto the reef; the other signs of an
+  whole); surf that throws a boat onto the reef; the other warning signs of an
   island a crew can't see (floating weed, the green of a lagoon on a
   cloud's base, the song: docs/IDEAS.md); bushes, rocks
   and paths on land; surf on the beaches; palms that sway and can be walked

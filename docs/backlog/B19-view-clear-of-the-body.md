@@ -5,7 +5,7 @@
 ## Goal
 
 The player never sees the inside of their own shoulders, chest, arms or hat,
-in any pose; and the tour can tell when they would.
+in any pose; and the scripted run can tell when they would.
 
 ## Now
 
@@ -28,7 +28,8 @@ in any pose; and the tour can tell when they would.
    of the camera and inside a cone of 50 degrees about the view's forward at
    under 0.25 m.
    Report: `body nearest the view 0.31 m, in the view 0.0%`.
-2. **Stretches that try it**, added to `tools/tour.sh` as stretch 10: standing
+2. **Test scenes that try it**, added to the scripted run (`tools/tour.sh`)
+   as test scene 10: standing
    and looking straight down, then up; running; swimming looking level, down
    45 degrees and up; under water swimming down; hanging on to the raft's
    side; carrying a log looking down; on a dive; aboard holding the tiller
@@ -41,8 +42,8 @@ in any pose; and the tour can tell when they would.
 
 ## Done when
 
-- The tour's new line says the body was in the view 0.0% of frames over all
-  of stretch 10's poses, and gives the nearest it came.
+- The scripted run's new line says the body was in the view 0.0% of frames over all
+  of test scene 10's poses, and gives the nearest it came.
 - Deliberately undoing the swimming fix (`from` back to `head`) makes the
   same line say more than 0%: the measure works. (Put the fix back.)
 - Pictures of four poses (looking down ashore, swimming, hanging on,

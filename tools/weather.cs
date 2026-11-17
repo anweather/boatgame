@@ -1,7 +1,7 @@
 // The weather at one place over time, as a table (D11): run with
 //   unity command eval --result-only -- "$(cat ../tools/weather.cs)"
 // Every 30 s of clock for 45 minutes at the start (x 0, z 0), seed 1: the fields the sky draws, the
-// fronts' distances (km, + still to come), and the wind (from where, m/s, strength).
+// fronts' distances (km, + still to come), and the wind (from where, m/s, wind level).
 // Then how the map's sky divides up over many places and times, and the most storms near one place.
 int seed = 1;
 var at = new UnityEngine.Vector2(0f, 0f);

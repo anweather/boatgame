@@ -51,9 +51,9 @@ signs, at a pace that can be tuned.
   apart: each sees between 6 and 20 storms (a storm: `storm` over 0.5
   overhead), none in a world's first 40 minutes at the two home places.
   The table is in the log.
-- A storm that reaches the village, by script in play: its signs come in
-  order before it (the high veil, the grey veil, the towers; the wind
-  rising), and the time from the first sign to the storm overhead is at
+- A storm that reaches the village, by script in play: its warning signs come
+  in order before it (the high veil, the grey veil, the towers; the wind
+  rising), and the time from the first warning sign to the storm overhead is at
   least 8 minutes at the default pace. Numbers for each.
 - The forecast is exact: for three storms, the time the tool gives and
   the time it arrives in play agree within 30 s.
@@ -72,7 +72,7 @@ signs, at a pace that can be tuned.
   backlog's "later").
 - How a storm looks (B07) or sounds (B05).
 - Storms the raft cannot survive near home: if the first real storm at the
-  village capsizes a moored raft, say so; do not tune it.
+  village flips over a moored raft, say so; do not tune it.
 
 ## Notes
 

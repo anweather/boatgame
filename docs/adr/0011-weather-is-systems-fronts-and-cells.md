@@ -8,7 +8,7 @@
   keeps its weather cells as the smallest of the three.
   - **Pressure systems:** a few **lows** and **highs**, far bigger than
     a weather cell, drifting over the map. The wind
-    blows round them (its direction from where the systems are, its strength
+    blows round them (its direction from where the systems are, its force
     from how close together they are), so the wind turns as a system passes.
   - **Fronts:** each low drags a **warm front** and a **cold front**. What
     the sky is depends on how far ahead of or behind the front you are.
@@ -27,7 +27,7 @@
   | Nimbostratus | A thick dark sheet, steady rain | At a warm front | Steady rain, wind rising |
   | Altocumulus | Small puffs in patches, high | Ahead of a front, or after one | Change coming |
   | Altostratus | A grey veil; the sun a dim disc | A few minutes ahead of a warm front | Rain soon |
-  | Cirrus | Thin streaks, very high | Far ahead of a warm front; blown off an anvil | The first sign, about ten minutes out |
+  | Cirrus | Thin streaks, very high | Far ahead of a warm front; blown off an anvil | The first warning sign, about ten minutes out |
   | Cirrostratus | A milky veil, a halo round the sun | Ahead of a warm front, after the cirrus | A front is coming |
   | Cirrocumulus | Fine ripples, very high (a mackerel sky) | Ahead of a front | Change coming |
 
@@ -37,11 +37,11 @@
   stratocumulus). **A cold front passing:** a wall of towers and
   cumulonimbus, a squall and a sudden turn of the wind, then cold clear air
   with small cumulus and far sight. Both are sequences a crew can learn and
-  act on: the signs (D2).
+  act on: the warning signs (D2).
 - **Storms are more than a cloud:** lightning seen before thunder is heard
   (the gap is the distance), a gust front running out ahead of the rain, the
   sea darker under it, and **swell** from a far storm arriving before its
-  wind (the sign D10 left for later).
+  wind (the warning sign D10 left for later).
 - **The time of day** comes from the shared clock, so towers by islands in
   the afternoon is a rule to learn.
 - **Why:** the user wants every kind of cloud and realistic weather patterns
@@ -51,12 +51,12 @@
   about the next hours (docs/IDEAS.md, "Read the sea";
   `reports/Realistic sky and weather.md`).
 - **Quick, not hyper-real** (the user): weather rolls in about **ten
-  minutes** of play after its first sign, a front's cirrus or a cell's first
+  minutes** of play after its first warning sign, a front's cirrus or a cell's first
   towers. Sizes and speeds are the game's, not the Earth's (real systems are
   a thousand kilometres across and take days): whatever makes ten minutes
-  from sign to arrival at sailing speeds. The exact numbers are guesses
+  from the first warning sign to arrival at sailing speeds. The exact numbers are guesses
   until played.
-- **The wind comes from the weather** (the user): its direction and strength
+- **The wind comes from the weather** (the user): its direction and force
   are the pressure systems', so it turns and rises as they pass. The test's
   wind keys still take it over by hand.
 - **Test first on paper:** whether a crew can read a front's sequence in
@@ -70,7 +70,7 @@
   2. `WeatherCells` grows into the systems: lows, highs and fronts from the
      seed and the clock, writing the regional textures; cells born where the
      air is unstable; the wind from the pressure.
-  3. The storm's other signs: lightning and thunder, the gust front, swell.
+  3. The storm's other warning signs: lightning and thunder, the gust front, swell.
   4. The time of day from the shared clock.
 - **As built (step 2, `WeatherCells`, 2026-11-14):** the numbers are first
   guesses, to be judged in play.
@@ -86,7 +86,7 @@
     moves over a place at about 16 m/s. Ahead of the warm front: cirrus from
     22 km, the high veil from 14 km, the grey veil from 9 km, the rain sheet
     from 3.5 km to just behind it; drier low air 10 to 28 km ahead so the
-    first signs are seen. The warm sector is damp and dull (a deck, stratus
+    first warning signs are seen. The warm sector is damp and dull (a deck, stratus
     0.7). The cold front is a band of heaped cloud 2 to 5 km ahead of it,
     then clearer air for 25 km behind. Round the low's middle a rain shield
     (7 km), the grey veil (12 km) and the high veil (16 km).
@@ -101,7 +101,7 @@
     pressure and a little in toward the low (northern hemisphere), with a
     3 m/s breeze under it all, rising 70% under the rain sheet, and a squall
     of 9 m/s at the cold front. It veers about 55 degrees at the warm front
-    and 90 at the cold. The sea takes it in half steps of strength (a storm
+    and 90 at the cold. The sea takes it in half steps of wind level (a storm
     cell adds its gale) and sixteenths of a turn. The clouds drift the
     steering way at 8 m/s whatever the wind does, so nothing in the sky jumps
     when it turns.

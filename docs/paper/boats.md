@@ -6,19 +6,19 @@ Copy each boat onto an index card. All three paper prototypes use these.
 
 | Stat | Meaning |
 |---|---|
-| **Run / Broad / Close** | Hexes moved per turn under sail at each **point of sail**, in a fresh wind (strength 2). "–" means the boat can't sail at that angle |
+| **Run / Broad / Close** | Hexes moved per turn under sail at each **point of sail**, in a fresh wind (wind level 2). "–" means the boat can't sail at that angle |
 | **Paddle** | Hexes per turn by paddle or oar, in any direction, with the whole crew working |
-| **Draft** | How deep the hull sits (m). The boat can't cross water shallower than this |
+| **Depth** | How deep the boat sits in the water (m; its draft). The boat can't cross water shallower than this |
 | **Stability** | The strongest wind the boat takes without shipping water |
-| **Hold** | Water it can carry before it's **swamped** |
+| **Hold** | Water it can carry before it's **full of water** |
 | **Hull** | Damage it can take before it sinks |
-| **Leeway** | How much it slides sideways: High, Medium or Low |
+| **Drift** | How much it slides sideways (leeway): High, Medium or Low |
 | **Cargo** | Units of food, water, pitch and goods it carries |
 | **Crew** | Smallest and largest crew |
 
 ## The cards
 
-| Boat | Run | Broad | Close | Paddle | Draft | Stability | Hold | Hull | Leeway | Cargo | Crew |
+| Boat | Run | Broad | Close | Paddle | Depth | Stability | Hold | Hull | Drift | Cargo | Crew |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **Log raft** | 2 | 1 | – | 1 | 0.3 | 4 | – | 3 | High | 4 | 1–3 |
 | **Coracle** | 1 | – | – | 1 | 0.2 | 1 | 1 | 1 | High | 1 | 1 |
@@ -28,15 +28,15 @@ Copy each boat onto an index card. All three paper prototypes use these.
 
 ## Traits
 
-- **Log raft: Awash.** It never swamps (no Hold), but at strength 2 or more
-  the sea washes over it: lose 1 food each turn unless the food is kept dry
-  (one crew member's job that turn).
+- **Log raft: Awash.** It never fills with water (no Hold), but at wind level
+  2 or more the sea washes over it: lose 1 food each turn unless the food is
+  kept dry (one crew member's job that turn).
 - **Coracle: River boat.** It turns freely (no turning costs). More than 1 hex
-  from land it ships 1 extra water each turn at strength 2 or more. It can
+  from land it ships 1 extra water each turn at wind level 2 or more. It can
   be carried over land.
 - **Dugout canoe: Light.** Tacking costs only 1 hex of movement, not the
   whole turn.
-- **Outrigger: Lashings.** At strength 4 (gale) the hull takes 1 damage each
+- **Outrigger: Lashings.** At wind level 4 (gale) the hull takes 1 damage each
   turn unless one crew member spends the turn checking the lashings.
 - **Longship: Oars.** *Paddle is 3 with 4 or more crew, 2 with 3, and 1 with 2.
   It needs 2 crew to tack.

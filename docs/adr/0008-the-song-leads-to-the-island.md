@@ -6,7 +6,7 @@
   seen in generations. The way there is a **song**: its **verses** are
   scattered, one to an island (carved on a stone, remembered by an old
   hermit, the prize for getting past a myth island). Each verse describes
-  **signs** in the world ("where the morning star sets between two sisters,
+  **warning signs** in the world ("where the morning star sets between two sisters,
   the water turns green and birds carry fish"). One verse is vague; several
   together point the way. At home the village elder sings the verses you
   have.
@@ -15,7 +15,7 @@
 - **Extensible:** a song is a general thing. More songs can lead to other
   places or goals later (a lost wreck, a whale's road, the edge of the map).
 - **Why:** it gives every island a reason to be visited beyond its
-  resources, turns charting and reading signs into the main skill, and gives
+  resources, turns charting and reading warning signs into the main skill, and gives
   the group something to argue about at the fire.
 - **Open:** what the island is and what finding it does (an ending, a new
   sea, the village moving?).

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The first landing checked in play (B39): a game begun at the start, the raft laid on the first crossing's line short of the village, sailed at the dock in the starting wind until the gust takes its mast. save saves between the mast breaking and landing, jumps away and loads; sign takes pictures of the warning sign coming from astern. Both drive Play mode in the open Editor.
+// The first landing checked in play (B39): a game begun at the start, the raft laid on the first crossing's line short of the village, sailed at the dock in the starting wind until the gust takes its mast. save saves between the mast breaking and landing, goes to the open sea's skip point and loads; sign takes pictures of the warning sign coming from astern. Both drive Play mode in the open Editor.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';

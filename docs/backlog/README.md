@@ -66,7 +66,7 @@ builds it (none: either).
   `docs/backlog/LOG.md`: nothing else can be done.
 - **One agent at a time on a machine.** Each machine has one Editor and one build folder.
 - `git status` is clean and you are on `u1-sailing-test`, up to date.
-- Run the baseline once and keep its output: the tests (`node tools/tests.mjs`), `tools/tour.mjs`,
+- Run the baseline once and keep its output: the tests (`node tools/tests.mjs`), the scripted run (`tools/tour.mjs`),
   `tools/build.mjs`, `tools/net.mjs <folder> 30`. If the baseline itself
   fails, fix that first or stop: do not build on a broken base.
 
@@ -86,7 +86,7 @@ the user has said yes.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.
 5. Always, as well: `node tools/lint.mjs` ends with "no errors" (CLAUDE.md: no comments in code but one at
-   the top of a file); the tests pass; `tools/tour.mjs` shows no number worse
+   the top of a file); the tests pass; the scripted run (`tools/tour.mjs`) shows no number worse
    that the task did not mean to change (commit the new `tools/tour.txt`);
    `tools/build.mjs` succeeds and the build starts (`tools/net.mjs <folder> 30`
    prints two players and a rudder at 35 degrees).
@@ -148,7 +148,7 @@ jpgs or one contact sheet from `tools/sheet.py`; not more than 2 MB a task).
   silent `>/dev/null`.
 - **A shader that will not compile draws magenta** and says nothing in the
   console: ask `ShaderUtil.GetShaderMessages` (the handoff has the line).
-- **A build starts wrecked on the island; the Editor and the tools start
+- **A build starts wrecked on the starting island; the Editor and the tools start
   aboard off the village.** `-aboard` makes a build do the same;
   `Castaway.Instance.Begin()` makes the Editor begin wrecked.
 - **Netcode's rigidbody holds a body kinematic until spawned.** Anything
@@ -156,5 +156,5 @@ jpgs or one contact sheet from `tools/sheet.py`; not more than 2 MB a task).
 - **A gamepad left plugged in drifts** and moves the player in the Editor.
   Tests that need stillness use `Sailor.TestLook` (it zeroes other input).
 - **Stills can't show a flicker or a hitch**: `tools/film.mjs`.
-- **The tour is the cheap check.** About three minutes (`quick`: under two), numbers only, run by a build. Run it before
+- **The scripted run is the cheap check.** About three minutes (`quick`: under two), numbers only, run by a build. Run it before
   looking at any picture.

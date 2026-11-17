@@ -37,7 +37,7 @@ the stern turns with the tiller, in plain sight from where the helm kneels.
   ray from the eyes to the blade's middle hits nothing first) on all three.
 - `tools/net.sh <folder> 30`: the joiner's copy of the blade is at the
   host's angle (the rudder at 35).
-- The tour's "view in something" stays 0.0% on every line.
+- The scripted run's "view in something" stays 0.0% on every line.
 - A picture for the user: `docs/backlog/pictures/B36/` (the helm's view,
   hard over each way, on the raft).
 - The always-checks of `docs/backlog/README.md`.
@@ -50,13 +50,13 @@ asked too much: the longship is not in the played game, and where its helm
 sits is the user's question (task B40). Everything else is proved for the
 raft and the dugout canoe, so the work is merged and the task is done. The
 dugout has a steering oar like the raft's, not a hung blade (its stern hid
-one). The tour's "view in something" is not 0.0% on every line, with or
+one). The scripted run's "view in something" is not 0.0% on every line, with or
 without the blade: task B41.
 
 ## Not in this task
 
 - Changing which way the keys or the bar go.
-- A mark or an arrow on the screen (the ring's mark is B08's).
+- An icon or an arrow on the screen (the aim ring's grab icon is B08's).
 
 ## Notes
 

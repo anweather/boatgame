@@ -11,14 +11,14 @@ the test finds.
 ## Now
 
 - Each loose part is its own body (`Land/Castaway.cs`: `Part`, `items`);
-  the host keeps them (`Keeper`), and shares each one's place and state
+  the host owns them (`Keeper`), and shares each one's place and state
   through `Net/NetWorld.cs` (`partPlace`, `partTurn`; state 0 lying, 1 laid,
   2 and up held by that client).
 - A crew member takes a part with `TakeRpc`, lets it go with `DropRpc` or
   `LayRpc`. A held part is drawn by every machine in front of its holder
   (`Castaway.Carry`, from `NetSailor.Eyes` and `LookYaw`).
 - **None of this has run between two machines.** `tools/net.sh <folder> 70
-  local warp` starts two wrecked copies and jumps past the building.
+  local warp` starts two wrecked copies and skips past the building.
 - Test hooks that exist: `Sailor.TestLook(func)`, `TestClose(bool)`,
   `Strand(place, yaw)`; `Castaway.PartPlace(i)`, `PartCount`, `LogsPlaced`,
   `Done`, `Site`, `Camp`.

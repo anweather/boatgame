@@ -15,13 +15,13 @@ Three days in. What exists is **the beginning and the sea**:
 - **A sea worth crossing:** waves from the weather, weather from pressure
   systems, a sky with real clouds, day and night, a storm that throws a raft
   fifteen metres, islands from the seed with reefs, fish and birds.
-- **A boat you work with two hands:** tiller, oars, halyard, sheet, anchor,
+- **A boat you work with two hands:** tiller, oars, the sail ropes, anchor,
   bucket; you can fall off it, hang on to it, be pulled aboard, dive off it.
 - **Two players** through a join code, with voices placed in the world.
 - **A village to arrive at:** huts, a fire at night, a dock. Nobody lives
   there and nothing happens there.
-- **The means to work fast:** a menu, save and load, four jump-ahead points,
-  a ten-minute scripted tour that prints numbers, F10 playtest notes.
+- **The means to work fast:** a menu, save and load, four skip points,
+  a ten-minute scripted run that prints numbers, F10 playtest notes.
 
 What does not exist: **anything to do after arriving.** The loop in
 `docs/IDEAS.md` (home, build, cross, chart, return) has its crossing and
@@ -43,14 +43,14 @@ something broken or baffling.* No new systems: what is there, made sound.
 - The raft can be tied up at the dock (B03).
 - The view never goes inside your own body or anything else (B19).
 - Two on a deck: weight that heels the boat, no standing in each other (B27).
-- A hand knows what it is about to take: the ring says tiller from oar (B08).
+- A hand knows what it is about to take: the aim ring says tiller from oar (B08).
 - The storm looks like a storm (B07); the surf is real waves (B06).
 - It sounds like something (B05).
 - Settings, a pad in the menus, saves you can trust (B14, B15, B16).
 - Frame rate measured again with everything in it (B17).
 
 **Done when:** a playtest of thirty minutes by two people on two machines
-produces a notes file with nothing in it that stops play.
+produces playtest notes with nothing in them that stops play.
 
 ### M2. A reason to go and a reason to come back
 

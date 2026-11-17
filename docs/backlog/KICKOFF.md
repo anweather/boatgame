@@ -18,9 +18,9 @@ Read, in this order, before touching anything:
 4. docs/ROADMAP.md and docs/BACKLOG.md
 
 Then:
-- Check the baseline as docs/backlog/README.md says (tests, tools/tour.mjs,
-  tools/build.mjs, tools/net.mjs). If `unity status` does not answer, or the
-  baseline fails and you cannot put it right, write why in
+- Check the baseline as docs/backlog/README.md says (tests, the scripted
+  run tools/tour.mjs, tools/build.mjs, tools/net.mjs). If `unity status`
+  does not answer, or the baseline fails and you cannot put it right, write why in
   docs/backlog/LOG.md, commit, push, and stop.
 - Work the tasks marked Ready in docs/BACKLOG.md, one at a time, in this
   order: B01, B22, B02, B19, B27, B04, B16, B14, B15, B08, B17, B20, then
@@ -29,7 +29,7 @@ Then:
   says, prove every line of its "Done when", stay inside "Not in this task".
 - One branch a task, from the tip of u1-sailing-test. Merge it
   (fast-forward) and push only when the task's own checks, the tests, the
-  tour and the two-copy test all pass. If a task will not come right after
+  scripted run and the two-copy test all pass. If a task will not come right after
   an honest try, push its branch unmerged, mark it Blocked with the reason,
   and go on to the next from a clean u1-sailing-test.
 - After each task: its row in docs/BACKLOG.md, an entry in
@@ -46,7 +46,8 @@ works that you did not check. Pictures and sound are for the user to judge:
 build them, measure what can be measured, put the pictures where the spec
 says, and say plainly that they wait on the user.
 
-Prefer numbers to pictures: tools/tour.mjs is the cheap check. Keep going
+Prefer numbers to pictures: the scripted run (tools/tour.mjs) is the cheap
+check. Keep going
 until the list is done or nothing more can be done; then finish with a
 summary at the end of docs/backlog/LOG.md of what is Done, what is Blocked
 and why, and what the user should look at first.

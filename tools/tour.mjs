@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The tour, run by the game itself in a build (Play/TourRunner, the game clock scripted, D17): the same stretches of play every time and a line of numbers for each, compared with the last run (tools/tour.txt); the build is made first if code, a shader or the scene changed since it was.
+// The scripted run, played by the game itself in a build (Play/TourRunner, the game clock scripted, D17): the same test scenes every time and a line of numbers for each, compared with the last run (tools/tour.txt); the build is made first if code, a shader or the scene changed since it was.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

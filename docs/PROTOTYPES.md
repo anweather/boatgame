@@ -7,7 +7,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | # | Prototype | Answers | Rules |
 |---|---|---|---|
 | P1 | Sailing board | Is working the wind fun, or a chore? Do boats feel different? | `paper/P1-sailing-board.md` |
-| P2 | The crossing | Is "my boat isn't good enough" tension, or frustration? Do signs make hidden danger fair? | `paper/P2-crossing.md` |
+| P2 | The crossing | Is "my boat isn't good enough" tension, or frustration? Do warning signs make hidden danger fair? | `paper/P2-crossing.md` |
 | P3 | Charting | Is making a map fun as a main goal? | `paper/P3-charting.md` |
 | P4 | Two web toys | Does the hull model feel right? (side view: buoyancy, tipping, water sloshing in the hull; top view: sailing with keel and drag) | skipped: U1 answers it in Unity |
 | U1 | The sailing test | Is driving a boat fun? The water and boats for real | below; built but for the updater; its question waits on the M1 playtest |
@@ -16,8 +16,8 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
-(a book standing up) for the keeper, and the boat cards in `paper/boats.md`.
-**No dice, no shuffled cards** (D2).
+(a book standing up) for the chart holder, and the boat cards in
+`paper/boats.md`. **No dice, no shuffled cards** (D2).
 
 P2 and P3 chain: the chart you make in P3 is the one you sail with in P2.
 That's the loop we most want to feel.
@@ -29,7 +29,7 @@ That's the loop we most want to feel.
 - Each rule that got argued about.
 - What we'd change, as a list, and which change goes into the next play.
 
-Notes go in `docs/playtests/` (one file per session, dated).
+Write-ups go in `docs/playtests/` (one file per session, dated).
 
 ## U1: the sailing test
 
@@ -43,15 +43,15 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
    function of position, time, seed and weather (wind sea plus a swell), the
    shader and the CPU use the same numbers, and `SeaClock` is the hook for the
    network's time (D3).
-2. **Three hulls** (raft, canoe, longship) with per-triangle buoyancy and
-   drag (Kerner), wave-making drag, a sail, oars and a rudder. Done; the
-   numbers are in `playtests/2026-11-14-U1-probe.md`. A test island with a
-   reef, a gap, a lagoon and rocks shows draft: the longship grounds on the
-   reef, the canoe crosses it.
+2. **Three hulls** (raft, canoe, longship) with per-triangle buoyancy and drag
+   (Kerner), wave-making drag, a sail, oars and a rudder. Done; the numbers
+   are in `playtests/2026-11-14-U1-probe.md`. A test island with a reef, a
+   gap, a lagoon and rocks shows how deep each boat sits: the longship grounds
+   on the reef, the canoe crosses it.
 3. **Water in the hull** as sloshing mass, and bailing. Done (`Bilge`): water
-   comes over any stretch of gunwale under the sea and through leaky seams,
+   comes over any part of the gunwale under the sea and through leaky seams,
    adds its weight, runs to the low side of the hull and sloshes; a full
-   hull floats awash (swamped); the raft's logs let it run through. Hold B
+   hull floats awash (full of water); the raft's logs let it run through. Hold B
    to bail (until hands, step 4). The hulls are drawn open, with the water
    in them.
 4. **Two players on one deck**, online: one steers, one trims or rows, with
@@ -59,34 +59,35 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
    player** (`Sailor`, `Handle`): you kneel in the boat with the horizon
    level, and the left and right mouse buttons take hold of what you look
    at: the tiller (A/D steers), an oar (W/S rows; one in each hand, A/D
-   turns), the sheet (W eases, S hauls in), the halyard (W raises, S lowers)
+   turns), the rope that sets the sail's angle (W eases, S hauls in), the rope
+   that raises and lowers the sail (W raises, S lowers)
    or the bucket (W/S bails; carry it about). Each hand on an oar is one
    rower, so one player barely moves the longship. The helm keys are still
    there on F1. **Next: online** (Netcode, D1), each player sending what
    their hands do.
 5. **The updater** wired up from the start.
-6. **Probes:** `tools/polar.mjs` (each boat's polar) is the first. Still to
-   write: two machines put the same boat on the same wave. `polar.mjs
+6. **Measurers:** `tools/polar.mjs` (each boat's speed table) is the first.
+   Still to write: two machines put the same boat on the same wave. `polar.mjs
    --sail 0.5` sails reefed and reports the most water each boat shipped.
 
 **What U1 has to show:** someone who has never sailed gets the canoe across
 the lagoon and out through the gap, and wants to try the longship. Play it
 and write it up in `playtests/`.
 
-**Where it stands (2026-11-16):** steps 1 to 4 are built and step 6 grew
-(the polar probe, rerun in `playtests/2026-11-16-probe-again.md`; the tour,
-`tools/tour.mjs`; two copies on one machine agree, `tools/net.mjs`). Online is
-done: two players through Relay with voices. Step 5, the updater, is not
-(B26). The game grew out of the test: the scene is still the sailing test's,
-but a played build begins wrecked (D16). Nobody who has never sailed has
-played it yet: that is M1's playtest.
+**Where it stands (2026-11-16):** steps 1 to 4 are built and step 6 grew (the
+boat speed table, measured again in `playtests/2026-11-16-probe-again.md`; the
+scripted run, `tools/tour.mjs`; two copies on one machine agree,
+`tools/net.mjs`). Online is done: two players through Relay with voices. Step
+5, the updater, is not (B26). The game grew out of the test: the scene is
+still the sailing test's, but a played build begins wrecked (D16). Nobody who
+has never sailed has played it yet: that is M1's playtest.
 
 ## U2: building boats from parts (D9)
 
 Boats are parts you put together with your hands: hulls, spars (masts and
 beams), sails, oars. Lash two boats together, break a mast in a gale and
 step a spare, build a boat on the beach from what the village made (D6).
-Not hyper-real. Each part is numbers in the design (D4), so what you built
+Not hyper-real. Each part is numbers in the boat stats (D4), so what you built
 is what you sail.
 
 1. **Lash and mend (built, in the sailing test).** Every boat carries a spare
@@ -109,14 +110,14 @@ A paper pass is still cheap for the gathering side: is the gather-and-build
 list a chore or a goal?
 
 **Where it stands (2026-11-16):** step 1 is built; step 3 is built for the
-raft only (four logs and a mast carried to its frame on the wreck island's
+raft only (four logs and a mast carried to its frame on the starting island's
 beach, D16, by one or two players); steps 2 and 4 are not.
 
 ## U3: better boats (after U2)
 
-New resources, found further out, change a design: better wood (a lighter,
-stiffer hull), pitch (no leaks), sail cloth (more sail, stronger in a gale),
-a keel timber (less leeway, but more draft). Bigger boats have pros and cons
-that come out of the physics: faster, steadier, more cargo and crew, but they
-draw more (the reef keeps them out of the shallows), need a crew to row and
-turn slowly. No motors: oars and sails only.
+New resources, found further out, change a boat's stats: better wood (a
+lighter, stiffer hull), pitch (no leaks), sail cloth (more sail, stronger in a
+gale), a keel timber (less sideways drift, but the boat sits deeper). Bigger
+boats have pros and cons that come out of the physics: faster, steadier, more
+cargo and crew, but they draw more (the reef keeps them out of the shallows),
+need a crew to row and turn slowly. No motors: oars and sails only.

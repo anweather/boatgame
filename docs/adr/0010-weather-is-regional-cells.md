@@ -14,12 +14,12 @@ low, not with the wind. The rest stands.
   air is damper or drier by region: clear sky, fair-weather cumulus, grey
   sheets of stratocumulus.
 - **Where you are, the weather is felt:** the wind and the sea follow it in
-  half steps of strength (sail under a storm and you're in a gale with a
+  half steps of wind level (sail under a storm and you're in a gale with a
   high sea), the sun dims under cloud and the haze thickens in rain.
 - **It's a pure function of the seed and the shared clock** (D2, D3): every
   player sees the same storms, and it's the same next time. Nothing is
   rolled. A storm always builds for minutes first, where you can watch it:
-  the sign (D2). The readout names what's overhead and the nearest storm
+  the warning sign (D2). The readout names what's overhead and the nearest storm
   clouds by bearing and distance.
 - **Why:** the user wants weather patterns, not one sky: clouds that build
   and sometimes break into a dark storm, sometimes fade, sometimes storm in
@@ -38,8 +38,8 @@ low, not with the wind. The rest stands.
   the grain is gone; detail and step size scale with distance (fine billows
   overhead, coarse steps at the horizon).
 - **Not yet:** the swell from a distant storm arriving before its wind
-  (IDEAS's sign), lightning and thunder, wind direction turning round a
+  (IDEAS's warning sign), lightning and thunder, wind direction turning round a
   storm, the sea darker under it, a time of day.
-- **Reopen if:** steps in the sea's strength feel like jumps, or storms are
+- **Reopen if:** steps in the sea's wind level feel like jumps, or storms are
   too common or too rare to plan round. The numbers are in `WeatherCells`
   (period, the share that become storms, radius).

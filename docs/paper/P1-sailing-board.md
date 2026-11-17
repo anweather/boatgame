@@ -4,7 +4,7 @@
 different from each other?
 
 **Players:** 1 to 4, all on one boat (a crew) or each with their own. No
-keeper: nothing is hidden except how far ahead you can see the weather.
+chart holder: nothing is hidden except how far ahead you can see the weather.
 
 **You need:** hex paper, a boat token per boat with a mark for its heading,
 the boat cards (`boats.md`), a pencil track for water and stamina, the
@@ -18,17 +18,18 @@ Label columns A to R across and rows 1 to 14 down (A1 top left).
 The **Errand** map:
 
 - **Home cove:** B7, a sheltered beach on the west edge. Land fills column A.
-- **The islet:** a small island on L3, L4 and M4, with a beach on L4's south side.
-- **The reef:** a band across column G from G2 to G9, 0.5 m deep, with a
-  deep gap at G6. Boats with a draft over 0.5 must go through the gap or
+- **The islet:** a small island on L3, L4 and M4, with a beach on L4's south
+  side.
+- **The reef:** a band across column G from G2 to G9, 0.5 m deep, with a deep
+  gap at G6. Boats that sit deeper than 0.5 (Depth) must go through the gap or
   round the ends.
 - Everything else is open sea, deep enough for any boat.
 
 ## The wind
 
-The wind always blows **from** one of the six sides. Its strength:
+The wind always blows **from** one of the six sides. Its wind level:
 
-| Strength | Name |
+| Wind level | Name |
 |---|---|
 | 0 | Calm |
 | 1 | Light |
@@ -43,7 +44,7 @@ strip with a card and slide it down one row per turn. You can see **this
 turn and the next 2**. A crew member on **lookout** that turn lets you see
 one more.
 
-| Turn | Wind from | Strength | What you see in the sky |
+| Turn | Wind from | Wind level | What you see in the sky |
 |---|---|---|---|
 | 1 | E | 1 | Clear |
 | 2 | E | 1 | Clear |
@@ -81,7 +82,7 @@ Compare the boat's heading with the side the wind blows **towards**:
 
 Hexes moved under sail = the card's value for that point of sail, then:
 
-| Strength | Change |
+| Wind level | Change |
 |---|---|
 | 0 | Can't sail |
 | 1 | −1 |
@@ -104,18 +105,20 @@ Hexes moved under sail = the card's value for that point of sail, then:
    whole crew paddles and nobody else does a job (one crew member still steers).
    Paddling costs 1 stamina. Each crew member has 6 stamina; a night ashore
    brings it back.
-5. **Leeway.** After sailing at strength 2 or more, drift 1 hex downwind if
-   Leeway is High; if it's Medium, drift only on a close reach. Low never drifts.
-6. **Water.** If the strength is over the boat's Stability, it ships water:
-   strength minus Stability, each turn. Bailing comes off after.
+5. **Sideways drift** (leeway). After sailing at wind level 2 or more, drift
+   1 hex downwind if Drift is High; if it's Medium, drift only on a close
+   reach. Low never drifts.
+6. **Water.** If the wind level is over the boat's Stability, it ships water:
+   wind level minus Stability, each turn. Bailing comes off after.
 
 ### Too much wind
 
 - **Reef the sail** (a crew job): halve the sail's hexes (rounded down) and
   count Stability 1 higher this turn.
-- **Swamped:** water reaches Hold. The boat can't sail or paddle; it drifts 1
-  hex downwind each turn at strength 3 or more. Bail to get back below Hold.
-- **Capsized:** swamped at strength 4. The trip is over.
+- **Full of water** (swamped): water reaches Hold. The boat can't sail or
+  paddle; it drifts 1 hex downwind each turn at wind level 3 or more. Bail to
+  get back below Hold.
+- **Flipped over** (capsized): full of water at wind level 4. The trip is over.
 
 ## Running it
 

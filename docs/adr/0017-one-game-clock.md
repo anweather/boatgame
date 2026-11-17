@@ -36,7 +36,7 @@ Parent: D3 (the sea runs on a shared clock).
     `tools/lint.mjs`, `clockFree`, and in `unity/CLAUDE.md`): the clock
     itself, the menu (`PauseMenu`, `Settings`), the frame meter and the cost
     lines, the voices, the playtest notes' file names, a test's own timeout
-    (`Probe` ends a stretch nobody has asked about in 15 s) and a test's own
+    (`Probe` ends a test scene nobody has asked about in 15 s) and a test's own
     wall time and report (`TourRunner`, `NetSession`). The slowest frame and
     a note's frames a second are measured by `GameClock.FrameTookSeconds`.
   - **Kept so by a check:** `node tools/lint.mjs`, rule `clock`: a direct

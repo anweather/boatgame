@@ -1,4 +1,4 @@
-// The tour's file (tools/tour.mjs): the commit line, the game's lines, and the closing line that sums the run up in one number, the same one tools/tour.sh made with sha1sum.
+// The scripted run's file (tools/tour.mjs): the commit line, the game's lines, and the closing line that sums the run up in one number, the same one tools/tour.sh made with sha1sum.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';

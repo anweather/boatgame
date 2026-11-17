@@ -4,8 +4,8 @@
 
 ## Goal
 
-You bring the raft to the village's dock, make it fast with your hands, and
-it is there when you come back. Casting off is as plain.
+You bring the raft to the village's dock, tie it up with your hands, and
+it is there when you come back. Untying is as plain.
 
 ## Now
 
@@ -20,38 +20,38 @@ it is there when you come back. Casting off is as plain.
 
 ## Build
 
-1. **A mooring line on every boat** (GLOSSARY: add **painter**): a coil at
-   the bow beside the anchor's post, a carried handle (`Grip.Painter`). Its
-   own end is made fast to the boat.
-2. **Posts to tie to:** the dock's piles that stand above the deck. Add two
-   more along the walk's seaward half, standing 0.6 m above the boards, and
+1. **A mooring rope on every boat** (GLOSSARY: add **mooring rope**
+   (painter)): a coil at the bow beside the anchor's post, a carried handle
+   (`Grip.Painter`). Its own end is tied to the boat.
+2. **Dock posts to tie to** (bollards): the dock's piles that stand above
+   the deck. Add two more along the walk's seaward half, standing 0.6 m above the boards, and
    mark each tie-able post with a small component (`Land/Bollard.cs`: its
    place, and which boat's line is on it, if any).
-3. **Making fast:** with the painter in hand, looking at a post within a
-   reach (the ring appears on the post), let go: the line's free end is on
+3. **Tying up:** with the mooring rope in hand, looking at a post within a
+   reach (the aim ring appears on the post), let go: the line's free end is on
    the post. From then the boat is held as by a short spring: a line of
    fixed length (the distance at the moment of tying, between 1 and 6 m;
    further than 6 m it will not reach, and it stays in the hand). The force
    is the anchor's kind (a spring with damping along the line, at the bow),
    never dragging. A drawn line from bow to post (a `LineRenderer`, as the
    anchor's is).
-4. **Casting off:** a hand taking the line at the post (the ring on the post
-   when a line is on it), or the coil's place at the bow, has the painter in
-   hand again and the boat free.
-5. **Shared:** the host keeps which post a boat is tied to (`NetBoat`: one
-   more value, the post's index among the village's bollards, or none);
-   any of the crew can tie and cast off (an RPC, as the anchor's work goes
+4. **Untying:** a hand taking the line at the post (the aim ring on the
+   post when a line is on it), or the coil's place at the bow, has the
+   mooring rope in hand again and the boat free.
+5. **Shared:** the host owns which post a boat is tied to (`NetBoat`: one
+   more value, the post's index among the village's dock posts, or none);
+   any of the crew can tie and untie (an RPC, as the anchor's work goes
    through the crew's hands).
-6. **Saved** with the raft (`PauseMenu.Save`: the bollard's index).
-7. **The tour:** a stretch: at the village (`SkipToVillage`), row to the
+6. **Saved** with the raft (`PauseMenu.Save`: the dock post's index).
+7. **The scripted run:** a test scene: at the village (`SkipToVillage`), row to the
    dock head, tie up (by the test hooks: `TestLook` at a post, `TestTake`
-   the painter, let go), raise the sail in the wind there, wait 60 s: how far
+   the mooring rope, let go), raise the sail in the wind there, wait 60 s: how far
    the raft is from the post.
 
 ## Done when
 
-- The tour's new line: tied, the raft stays within its line's length plus
-  half a metre of the post for 60 s with the sail up; cast off, it leaves.
+- The scripted run's new line: tied, the raft stays within its line's length plus
+  half a metre of the post for 60 s with the sail up; untied, it leaves.
 - Stepping from the tied raft to the dock and back works by walking off the
   edge and taking hold (check by script: aboard, then on the dock's boards
   at their height, then aboard again).

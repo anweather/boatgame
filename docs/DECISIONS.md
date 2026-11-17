@@ -5,7 +5,7 @@
 | D1 | [Unity infrastructure comes from the 5e game](adr/0001-unity-infrastructure-from-the-5e-game.md) | Accepted |
 | D2 | [No chance](adr/0002-no-chance.md) | Accepted |
 | D3 | [The sea is one function on a shared clock](adr/0003-the-sea-runs-on-a-shared-clock.md) | Proposed |
-| D4 | [Boats are designs sailed by one water model](adr/0004-boats-are-designs-sailed-by-one-model.md) | Proposed |
+| D4 | [Boats are their stats, sailed by one water model](adr/0004-boats-are-designs-sailed-by-one-model.md) | Proposed |
 | D5 | [No combat](adr/0005-no-combat.md) | Accepted |
 | D6 | [The village works while you sail](adr/0006-the-village-works-while-you-sail.md) | Proposed |
 | D7 | [Two hands, few actions](adr/0007-two-hands-few-actions.md) | Proposed |
@@ -13,7 +13,7 @@
 | D9 | [Boats are made of parts you join, break and mend](adr/0009-boats-are-made-of-parts.md) | Proposed |
 | D10 | [Weather is regional cells from the seed](adr/0010-weather-is-regional-cells.md) | Proposed |
 | D11 | [Weather is systems, fronts and cells, and every cloud has its place](adr/0011-weather-is-systems-fronts-and-cells.md) | Accepted |
-| D12 | [The sea is a wave bank that remembers the wind](adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md) | Proposed |
+| D12 | [The sea is a wave set that remembers the wind](adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md) | Proposed |
 | D13 | [Islands come from the seed, far apart](adr/0013-islands-come-from-the-seed-far-apart.md) | Proposed |
 | D14 | [Life does what it needs, and the seed fixes it](adr/0014-life-does-what-it-needs.md) | Proposed |
 | D15 | [The day runs by the clock, and the night sky is fixed by the seed](adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md) | Proposed |

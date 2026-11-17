@@ -58,7 +58,7 @@ and a broken or older file is refused politely.
 - A hand-corrupted `save.json` loads the backup and the menu says so.
 - Quit from the menu, start again, Load: back where Quit was pressed.
 - Two copies (`tools/net.sh`, a small `-net-test-save` flag on the host:
-  save, jump to the open sea, load): the joiner, who stood ashore at the
+  save, skip to the open sea, load): the joiner, who stood ashore at the
   save, is ashore at the same place after the load, on both machines.
 
 ## Not in this task

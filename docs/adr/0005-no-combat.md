@@ -11,4 +11,4 @@
   Combat would pull the design, the tuning and the controls toward itself,
   and the controls are meant to stay few (D7).
 - **Reopen if:** never for player combat. A creature that harms you (a shark
-  for someone overboard) is a hazard, and is fine under D2: it has signs.
+  for someone overboard) is a hazard, and is fine under D2: it has warning signs.

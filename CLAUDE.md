@@ -7,7 +7,7 @@ answer the question first.
 
 - **No chance** (D2): no dice, no shuffled decks, no random rolls. Anything
   unknown is fixed by the map or the world's seed and only *hidden*. Every
-  danger has a sign the player can learn to read.
+  danger has a warning sign the player can learn to read.
 - **No combat** (D5): dangers are read, avoided, outwitted or escaped.
 - **Few actions** (D7): move, look, jump and two hands; what a hand holds
   decides what it does. Don't add a button for a new job.
@@ -17,9 +17,9 @@ answer the question first.
   decision in `docs/adr/`.
 - **Unity infrastructure comes from `anweather/5e-compatible-game`** (D1):
   multiplayer, voice, the Velopack updater, the release tooling, the sea
-  shader, probes and scene builders. It's a starting point, not a rule: copy
-  what's good for this game, rework or replace what isn't, and don't add a
-  dependency on that repo.
+  shader, the measurers (probes) and scene builders. It's a starting point,
+  not a rule: copy what's good for this game, rework or replace what isn't,
+  and don't add a dependency on that repo.
 - **No comments in code** (the user, 2026-11-16), but for one at the top
   of a file, above its first type, saying what the file is. None on methods,
   fields or lines, and no `///` summaries, in C# or shader code you add or

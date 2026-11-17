@@ -27,7 +27,7 @@
     `WaterCurrents` as the starting point (D3 changes its clock).
   - **Small floating things:** `PhysicsProp`'s buoyancy and drag.
   - **Working habits:** scenes made by builder scripts (never hand-edited
-    YAML), the probe (`tools/probe.sh`, scripted scenarios with pass or fail
+    YAML), the measurer (`tools/probe.sh`, scripted scenarios with pass or fail
     JSON), `.editorconfig`, the glossary and ADRs.
 - **Not copied:** the cell chemistry core, its lockstep simulation, the rules
   server and the web sandbox. They are machinery for spells, not boats.
