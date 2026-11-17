@@ -1,138 +1,131 @@
 # Handoff
 
-Dated 2026-11-16 (rewritten whole; the history is in git and in `docs/backlog/LOG.md`). Branch
-`u1-sailing-test`, pushed, clean. Version 0.0.5 is built and **not released**; 0.0.4 is the last release.
+Dated 2026-11-17 (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
+`u1-sailing-test`, pushed. Version 0.0.5 is built and **not released**; 0.0.4 is the last release.
 
 ## Read first
 
 1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (where things are; driving the Editor; the checks).
-2. `docs/backlog/LOG.md`: what each task did, proved and found, and the user's open questions.
-3. `docs/BACKLOG.md` (every task and its state) and `docs/backlog/README.md` (how to work a task).
-4. `docs/ROADMAP.md` (the milestones and the questions that are the user's).
+2. `docs/backlog/README.md`: who does what, two builders on two machines, how a task is worked.
+3. `node tools/backlog.mjs next` (the backlog is `docs/backlog/tasks.json`; `docs/BACKLOG.md` is made from it).
+4. `.claude/skills/next-task/SKILL.md`: the curator's loop.
+5. `docs/backlog/L01-agreed-words.md`: the plain words agreed with the user.
+6. `docs/backlog/LOG.md`, the last entries (B39, B48), and `docs/ROADMAP.md` for the milestones.
 
 ## The project
 
-A co-op game of boats, the sea and finding your way, in Unity 6 (URP): no chance (D2), no combat (D5), few
-actions (D7), no words on the screen. You begin wrecked on a cay, build a raft by hand, and sail six minutes to a
-village's smoke. The world comes from a seed and a shared clock, so every machine computes the same sea.
+A co-op game of boats, the sea and finding your way, in Unity 6 (URP): nothing random, no combat, few actions,
+no words on the screen. You begin shipwrecked on a small island, build a raft by hand, and sail six minutes to
+a village's smoke. The world comes from a seed and one game clock, so every machine computes the same sea.
 
-## What is built
+## How we work now (the user, 2026-11-16 and 17)
 
-The sea, weather, sky, islands, life, boats, the player and two-player play as before (see `unity/CLAUDE.md`),
-and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
-- B01, B22: the first crossing is about six minutes (650 m, laid dead downwind of the dock; a quicker, slippery
-  raft with a 12 m2 sail that can only run within some 20 degrees of downwind).
-- B02 two build the raft together; B19 one's own body never in the view; B27 crew weighed where they stand and
-  stepping aside on deck; B04 a raft with nobody aboard spills its wind, so a swimmer gets back aboard; B16 saves
-  you can trust (version 3, 4 from B43 with the pace, a backup, saved on quitting, anchor, crew's places, the tie); B14 settings; B15 the
-  menu by pad; B08 a mark inside the ring for each kind of handle; B17 frame rate, sixteen views, 251 to 485 fps
-  at 2560x1440; B20 housekeeping (polar probe rerun: `docs/playtests/2026-11-16-probe-again.md`); B03 tying up
-  at the dock (painter, posts, the dock solid below its boards).
-- **The tour runs in a build by itself** (`tools/tour.mjs`, `Play/TourRunner`): game time fixed per frame from a
-  fixed clock: about 3 minutes in all on the PC (11 on the Mac), `tools/tour.mjs quick` about 1.5; it builds first only if code changed.
-  The old Editor tour is `tools/tour-editor.mjs`. `tools/tour.txt` and `tools/tour-quick.txt` are new baselines.
-- **Telemetry** (from the 5e game): `tools/telemetry/` (commit-cost.mjs in a prepare-commit-msg hook, installed
-  by `node tools/telemetry/install.mjs`; `feature-costs.mjs` reports). A session with no transcript on this machine
-  (this one, driven from claude.ai) gets no trailers rather than zeros.
+- **This session (Fable) curates and does not build.** It keeps the tasks, their order and specs, turns what
+  builders find into tasks, checks each finished task against its spec, and tells the user in plain words.
+- **Opus builds**, one builder a machine, one task at a time (the Agent tool, `model: opus`; the brief's shape
+  is in the `next-task` skill). The PC's builder is started by this session. **The Mac** (session
+  `SpellValleyMac`, reached with SendMessage) has its own Unity Editor and a clone at
+  `~/Documents/Development/boatgame`.
+- **Very few messages between sessions:** one full brief, then nothing until the result. Look at git instead
+  of asking.
+- **Say it plainly to the user:** a task by what it does, never its number alone; everyday words.
+- **No comments in code** below the top of a file, and **no direct reads of Unity's time**: `node tools/lint.mjs`
+  warns about old ones and fails new ones, on every commit too.
 
-- **B35 the first breeze:** from being wrecked until the raft comes within 60 m of the dock's head, a steady wind
-  of 1.6 blows from the wreck island straight to the dock, whatever the weather; then the weather's own over 90 s.
-  Shared, saved, none after a jump ahead. The crossing takes about six minutes whenever it is made
-  (`tools/tour.mjs quick from 1200`, `from 1900`); `tools/net.mjs <folder> 170 local breeze` for two.
+## What is built (each in the log with its numbers)
 
-- **B42 one game clock** (`GameClock`, D17): the whole game tells the time by it, and only it sets Unity's time
-  scale. **The scripted run gives the same lines every time on one build** (five runs, one hash; its last line is
-  the hash). `tools/tour.mjs [quick] repeat <n>` says line by line whether runs agreed. Shift F5 runs the whole
-  game 2, 4 or 8 times as fast (F5 still hurries only the day and the weather), shared with a second player;
-  `tools/tour.mjs quick times <x>` for a scripted run. Faster is the same to a metre of the way made, not to a
-  second of the arrival (see the log). `node tools/lint.mjs` fails a new direct read of Unity's time.
+Since the last handoff:
+- The steady starting wind for the first trip (B35).
+- A visible rudder (B36, accepted for the raft and the dugout; the longship's helm cannot see over its
+  stern, B40).
+- **One game clock** (B42, D17: `GameClock`). The scripted run now repeats exactly on one machine; Shift F5
+  runs the whole game 1 to 8 times as fast; faster runs differ by 4 s (B46).
+- **The world's pace as settings** (B43): day length, start hour, the weather's pace and start, in
+  `pace.json`, on the command line and on the debug panel; `node tools/weather.mjs` forecasts.
+- **The first landing** (B39): the starting wind holds until you land; 120 m from the dock a warning sign,
+  then a gust that breaks a raised mast; you row in; a new mast waits on the dock.
+- **Storms can reach the islands** (B48), but far too rarely: see B50.
+- **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
+  copy has never been run.
+- The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,
+  `check`, `render`); the agreed word list (L01); the Mac's study of the 5e game's cell effects engine
+  (`docs/studies/5e-effects-engine.md`).
 
-- **B43 the world's pace:** four numbers (`Pace`): the day's length (48 minutes), the hour the world begins at
-  (10), the weather's pace (1) and the weather's start (0 s into the seed's weather). Set in `pace.json` beside
-  the save, on the command line (`-day-minutes`, `-start-hour`, `-weather-pace`, `-weather-start`, `-storm-in`),
-  or by the host on the debug panel (F2) in play; the host's is everyone's and a save keeps it. The waves keep the
-  game clock's time at any weather pace. `node tools/weather.mjs` asks the weather ahead at a place;
-  `node tools/pace.mjs day|storm|save|net` checks it in play. Storms kept to lanes across the steering way then (none
-  reached the home waters for seed 1) until B48.
-
-- **B39 the first landing:** the starting wind now holds until you have landed (the raft tied to a dock post, or
-  one of the crew ashore on the home island or the dock). The first time the raft comes within 120 m of the dock
-  with it blowing, a squall comes down the wind from astern: 8 s of warning (a dark band on the water, the wind
-  rising, the mast creaking), then 4 s of gale that breaks a mast with its sail up (lowered in time, it holds);
-  then the starting wind at half, and you row in. The raft starts with no spare spar; a new mast stands by the
-  village dock's landward end. Shared, saved (save version 5), skipped by the skip points. `tools/landing.mjs`,
-  `tools/net.mjs <folder> 120 local gust`.
-
-- **B48 storms reach the islands:** each time a weather slot's low is born again its track lies anywhere across
-  the slot, so every place lies under a storm now and then: for seed 1, 9 to 10 storms over the home waters in 30
-  days of game time (about one in three days), the first over the village at 2 d 4 h 50 min; none in the first 40
-  minutes of a world's weather (the quiet start). The numbers are `Pace.TrackSpread`, `StormShare`, `QuietStart`.
-  `node tools/weather.mjs storms` counts storms at places; `node tools/pace.mjs village` brings the village's
-  storms in play; "a storm in 10 minutes" now works at the village. F8 still forces its storm.
-
-Not done: B06 (surf as real waves)
-, B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B36.
+**Not merged:** the Mac's drawing optimization (B44), on `origin/task/B44-fast-on-the-mac` (76ed4ba). On the
+Mac every view is faster by 1 to 27% and the 5-second hitch is gone (the ambient light now comes from the
+sky's probe); 60 frames a second was not reached. It rebased cleanly onto the tip as the local branch
+`verify/B44`, but its check on the PC did not finish (see Loose ends). The PC's numbers before it, at
+2560x1440: fair-sea 239.1, island 313.1, the-storm 422.8 frames a second.
 
 ## Decisions from the user to keep
 
-All of the earlier ones still hold (first person only; no words on screen; begins wrecked, sail to smoke; parts
-are real things; the storm is the Perfect Storm and holding on saves you; voice is core; the robot is a stand-in;
-the first crossing about six minutes; smoke means a village; flax first; the village empty for now; cheap checks
-over pictures; commit and push at each working step; releases only when asked). New on 2026-11-16:
-- **The first crossing's wind is fixed**: a steady breeze from the wreck island straight to the village from
-  building the raft until arriving, then the weather's own (B35). No weather may stop the first crossing.
-- **The tiller must be plain**: show the rudder blade under the stern turning with it (B36). Today the keys turn
-  the boat the way pressed and the bar swings the other way, as a real tiller does.
-- **The surf: waves that crest and crash coming in, not only foam** (B06).
-- **Effects on a boat's cells** (damp, wet, burning wood, spreading over a big boat; not on the sea, or coarser
-  there), **from the 5e game's engine, where it began; nothing from Punchy**: later. The Mac was asked for a
-  written study of it first (S01).
-- **No comments in code** but one at the top of a file; `node tools/lint.mjs` warns about old ones and fails new
-  ones, on every commit too (CLAUDE.md).
-- **A new game must begin by reaching the village**: the steady wind blowing everywhere until then is fine; how
-  else to force it is the user's to decide (D01).
-- **A faster build-measure-learn loop**: no ten-minute tours (done); cost telemetry on commits (done).
-- **Use the Mac as a second worker** when it is up (below).
-- **Fable curates, Opus builds** (2026-11-16): this session keeps the backlog right (the tasks, their order and
-  specs, the user's questions) and starts an Opus builder for one task at a time, then checks its log entry and
-  diff. This session does not build. `docs/backlog/README.md`, "Who does what".
+All the earlier ones hold (first person only; no words on screen; begins wrecked; parts are real things;
+voice is core; the first trip about six minutes; smoke means a village; flax first; the village empty for
+now; releases only when asked). From 2026-11-16 and 17:
+- A new game's first act is always "build the raft, reach the village": the starting wind until landed, and
+  the gust that takes the mast near the dock (built, B39). The starting wind blowing everywhere until then
+  is fine.
+- **Days of 20 minutes; a storm about every day and a half** where you are, by day and by night. Most storms
+  light (rain), now and then a great one (huge waves, lightning), with a dial. **The stormy seas:** one region
+  of nearly constant storms. Every number a setting. A session is about an hour. (B50: specified, not started.)
+- Storms must be able to reach the islands. A story idea kept for later (S02): a great storm destroys the
+  village and you build a bigger boat to take the villagers to a new island.
+- The effects engine comes from the 5e game, **nothing from Punchy**; it is "build new, borrowing the ideas".
+- Prefer optimizing the drawing to lower-detail settings.
+- Tools in Node, one copy for both machines.
+- F5 (the day and the weather) and Shift F5 (the whole game) are fine as debug keys.
+- **Run overnight with two builders:** the Mac starts pulling tasks off the backlog too.
 
 ## Next steps, in order
 
-1. `node tools/backlog.mjs next` says what can be started (the backlog is `docs/backlog/tasks.json`; the skill
-   `next-task` is the loop). The steady first wind (B35) and the visible rudder (B36) are done.
-2. **Agree the project's words with the user** (L01): a short list of plain names, the confusing coined ones
-   replaced; then rewrite the glossary and the docs in them (L02). The user finds the docs' language very hard to
-   follow: say everything to them in everyday words, a task by what it does and not its number alone.
-3. **Ask the user to play for twenty minutes** (P01) before the costly surf, storm and sound tasks.
-3. **B06** surf that is waves (spec in `docs/backlog/`, now with the user's 2026-11-16 words), then B07, B05,
-   B11, B09, B10.
-4. The Mac (session SpellValleyMac) has Unity 6000.3.27f1 and Claude Code. On 2026-11-16 it was sent the go-ahead
-   to clone this repo and write `docs/studies/5e-effects-engine.md` on the branch `study/5e-effects-engine`
-   (delivery was not confirmed). Merges stay here; it needs `node tools/lint-install.mjs` and the cost hook once.
+1. **Sort out the PC's Editor** (Loose ends), then finish checking B44 on the PC. On `verify/B44`: rebuild
+   the scene (`node tools/compile.mjs build`), tests, lint, build, then
+   `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island,the-storm` (each within 3% of the numbers
+   above, or better), `node tools/tour.mjs quick` (drawing changes should not move its hash from the tip's),
+   `node tools/net.mjs <folder> 30`. If it passes, fast-forward `u1-sailing-test` and set B44 done.
+2. **Start the PC's builder on B50** (`docs/backlog/B50-a-storm-every-day-and-a-half.md`; lane pc). It is
+   large: if one part fights the others, split it. After it: B06 surf, B07 the storm's look, B05 sound.
+3. **Brief the Mac once for the night** (not yet sent): read `docs/backlog/README.md` ("Two builders, two
+   machines"), then loop `node tools/backlog.mjs take mac`. Its queue: T03 (its own expected numbers for the
+   scripted run), B11 (washed up after losing the boat), B09 (flax), B10 (the village weaves a bigger sail).
+   It merges its own work by those rules and sends one message when its queue is done or it is stuck.
+4. **L02**, the curator's own: rewrite the glossary and the docs in the agreed words.
+5. **Ask the user**, none blocking:
+   - Is the gust's warning sign strong enough? The pictures in `docs/backlog/pictures/B39/` show the water
+     darkening all at once, not a clear band coming.
+   - Should the gust throw an empty-handed player off the raft?
+   - The lower-detail settings the Mac proposed, and the study's eight questions.
+   - To play for twenty minutes (P01): nobody has yet.
 
 ## How to work here
 
-- The Editor open on `unity/`; everything through the `unity` CLI (`unity/CLAUDE.md`). After code changes
-  `node tools/compile.mjs` (it now waits until the Editor answers after a reload).
-- Checks before merging: the tests (`node tools/tests.mjs`, "all passed"), `node tools/tour.mjs`
-  (commit `tools/tour.txt`), `node tools/build.mjs`, `node tools/net.mjs <folder> 30`. More `net.mjs` modes: `pull`,
-  `warp`, `build`, `edge`, `save`, `tie`.
-- One branch a task from `u1-sailing-test`, fast-forward merge, push; the row in `docs/BACKLOG.md` and an entry in
-  `docs/backlog/LOG.md`. Commit messages from a file (`git commit -F`) with a blank line before the trailers.
-- Gotchas that cost time: shell heredocs mangle C# and long ones break (write an edit script with the Write tool
-  and run it); a stretch of Probe's own must clear the last one (`Probe.Underway`); a test's `TestTake` clears
-  leftover test hands; the Editor and a build share `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat` (the Mac: `~/Library/Application Support/DefaultCompany/Boat`)
-  (`save.json` there is the user's: copy it before a save test and put it back) and the build's settings live in
-  `HKCU\Software\DefaultCompany\Boat` (the Mac: the `defaults` domain of the bundle identifier; `tools/lib/machine.mjs` `setAside` and `putBack` do both, and `net.mjs` uses them); a Unity build keeps the exe's old date (the
-  tour uses a stamp file); write LF (`File.WriteAllText` with "\n", not `WriteAllLines`).
+- The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
+  changes `node tools/compile.mjs`. The checks: `node tools/tests.mjs --quiet`, `node tools/tour.mjs`
+  (`quick`, `repeat <n>`, `from <s>`; a closing line gives the run's hash), `node tools/build.mjs`,
+  `node tools/net.mjs <folder> 30`, `node tools/lint.mjs`, `node --test "tools/**/*.test.mjs"`.
+- One branch a task from `u1-sailing-test`, fast-forward merge, push. Commit messages from a file
+  (`git commit -F`), a blank line before the trailers.
+- **A builder is using the project folder while it works.** For the curator's own commits then, use a spare
+  working copy: `git worktree add <scratch folder> origin/u1-sailing-test --detach`, commit,
+  `git push origin HEAD:u1-sailing-test`, remove it.
+- Gotchas that cost time:
+  - The Editor grows over a long day (16 GB once): restart it when free memory is under 6 GB.
+  - **Changing branches or rebasing under an open Editor when the scene file differs can leave it stuck on a
+    dialog** (it says "ready" but answers nothing). Do it with the Editor closed, or rebuild the scene after.
+  - A stopped builder cannot be continued by message: start a fresh one with what the last one found.
+  - The Mac and the PC each repeat the scripted run exactly, but not each other's.
+  - The storm scenes of the scripted run are chaotic and prove less than the calm ones.
+  - Long shell heredocs break, and they mangle C#: write files with the Write tool.
 
 ## Loose ends
 
-- The user's open questions from the night's work are at the end of each log entry (the raft's 12 m2 sail and
-  downwind-only raft, the canoe's crew kneeling, a carried log held out of reach, a second mooring line, the
-  stand-in's feet hidden by its wrap, the marks at 1280x720). Q8 (sliding) now matters more: with crew weight the
-  storm throws an empty-handed player off more often.
-- Found and logged, not fixed: B33 (the raft stalls before a light wind once a sea has built), B34 (hanging on
-  in the storm the view goes inside the raft's logs), the anchor's post looked at from aboard picks the halyard.
-- The closing summary at the end of `docs/backlog/LOG.md` is not written yet (the run was stopped by the user).
+- **The PC's project folder is on the local branch `verify/B44`, and the Editor (pid 35620) is very likely
+  stuck on a dialog** after that branch change: `unity status` says ready, a command times out. A check job
+  (`node tools/compile.mjs build`, started by the last session) may still be waiting on it. The last session
+  was not allowed to close the Editor. The user should look at the Unity window and dismiss the dialog
+  (reload the scene from disk), or restart Unity; then `git checkout u1-sailing-test`.
+- The Mac is idle after B44 and has had no brief for the night.
+- B50 has grown three times in a day (frequency, the stormy seas, storm sizes).
+- A Mac build's settings share Unity's template app ID with Punchy (B45).
+- Two old comments still name deleted shell scripts (`SailingTestBuilder.cs`, `Sky.cs`); they go with the
+  comment clean-up (C02: 2,361 old comment lines).
