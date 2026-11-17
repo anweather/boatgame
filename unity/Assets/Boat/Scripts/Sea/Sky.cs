@@ -319,7 +319,7 @@ public partial class Sky : MonoBehaviour
         if (!Application.isPlaying && GameClock.Reached(nextEnvironment)) EnvironmentAsPlayed();
     }
 
-    float nextEnvironment;
+    float nextEnvironment, nextShadowsInEditor;
 
     void EnvironmentAsPlayed()
     {
@@ -495,7 +495,11 @@ public partial class Sky : MonoBehaviour
             playedWay = dir;
             playedLight = lightNow;
             playedBase = baseIntensity;
-            CloudShadows(at);
+            if (GameClock.Reached(nextShadowsInEditor))
+            {
+                nextShadowsInEditor = GameClock.Next(5f);
+                CloudShadows(at);
+            }
         }
     }
 
