@@ -34,12 +34,22 @@ console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).si
 const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
+**New in 0.0.5**
+- **Days of 20 minutes, and weather to read.** Out at sea a storm comes over about every half hour, by day and by night, most of them rain and a fresh wind, now and then a great one with huge seas and lightning. Each gives its warning signs in order, from about seven minutes before: thin high streaks, a veil over the sun, a grey veil, then the towers. A great storm's towers stand taller and it flashes before it comes.
+- **Peace near home.** No storm comes over the home island's waters; you watch them on the horizon instead. Far out there is one stormy region where they hardly stop.
+- **Surf.** Along every shore the waves rise, crest and break, further out the bigger the sea, and a raft or a swimmer in them is lifted and carried.
+- **Sound.** The village's fires, the surf, birds, footsteps, splashes and swimming, the sail filling and flapping, oars, the anchor, the logs knocking. A crew mate's voice is louder the nearer they are; in a storm you have to get close, or use the horn.
+- **The first trip** ends in a squall near the dock that breaks a raised mast (lower the sail when the water darkens); row in, and a new mast waits on the dock.
+- **Lost at sea**, you wake on the nearest beach hours later; the raft stays where you left it.
+- **Flax** grows behind the beaches of the high islands. Carry bundles home to the rack by the dock; the village weaves twelve into a bigger sail for the raft.
+- Faster drawing, and the storm looks like a storm.
+
 **The beginning**
-- It opens on the whole screen (Alt+Enter makes it a window). Nothing is on the screen but a soft ring on things a hand can take; **F2 opens the debug panel**, which lists every key and has the buttons for playing together.
-- WASD walk, Shift runs, Space or X jumps, mouse look. The left and right mouse buttons are your left and right hands: hold one to take hold of what you look at (a soft ring shows on a thing a hand can take).
-- The frame of a raft lies in the shallows in front of you, by a spar stood in the sand with a strip of sailcloth on it. Four more logs lie round the island's shore, and the mast with its sail on the far side. Carry them to the frame, one at a time, and let go there: the logs first, then the mast. That is the raft.
-- Take hold of the raft to climb aboard. What you hold decides what WASD does: the halyard at the mast raises the sail (W), the tiller steers (A/D), an oar rows, the post at the bow lets the anchor go (W) and hauls it in (S).
-- If the deck tips far enough with no hand on anything fixed (the tiller, an oar, a line, the post at the bow), you slide off it into the sea. Hold on.
+- It opens on the whole screen (Alt+Enter makes it a window). Nothing is on the screen but the aim ring on things a hand can take; **F2 opens the debug panel**, which lists every key and has the buttons for playing together.
+- WASD walk, Shift runs, Space or X jumps, mouse look. The left and right mouse buttons are your left and right hands: hold one to take hold of what you look at.
+- The frame of a raft lies in the shallows in front of you. Four more logs lie round the island's shore, and the mast with its sail on the far side. Carry them to the frame, one at a time, and let go there: the logs first, then the mast. That is the raft.
+- Take hold of the raft to climb aboard. What you hold decides what WASD does: the rope at the mast raises the sail (W), the tiller steers (A/D), an oar rows, the post at the bow lets the anchor go (W) and hauls it in (S).
+- If the deck tips far enough with no hand on anything fixed, you slide off into the sea. Hold on.
 - Steer for the smoke by day, the fire's light by night. The village has a dock.
 - **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea (hold on to something), F9 the open sea in fair weather** (or the buttons under the debug panel, F2). In a session they are the host's.
 
@@ -54,10 +64,10 @@ writeFileSync(notes, `You begin wrecked on a small island. Build a raft from wha
 - Voices carry as far as a voice does (online sessions only). M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 
 **The test's own keys**
-- **F10 takes a note**: when something looks or plays wrong, press it. It saves a picture and a line about where you were and what was happening, in \`%USERPROFILE%\\AppData\\LocalLow\\DefaultCompany\\Boat\\notes\`.
-- F2 the debug panel (it lists the rest), F3 frame times, F5 time faster, F4 time at normal speed, 9 0 the time of day.
+- **F10 takes a playtest note**: when something looks or plays wrong, press it. It saves a picture and a line about where you were and what was happening, in \`%USERPROFILE%\\AppData\\LocalLow\\DefaultCompany\\Boat\\notes\`.
+- F2 the debug panel (it lists the rest), F3 frame times, F5 the day and the weather faster, Shift F5 the whole game faster, F4 back to normal, 9 0 the time of day.
 
-Everything here is a first pass, and most of it has not been played by a person yet. The first crossing is long: F5 hurries time, F7 skips it.
+Everything here is a first pass, and most of it has not been played by a person yet. The first crossing takes about six minutes; F7 skips it.
 EOF
 `);
 const title = (stage ? stage[0].toUpperCase() + stage.slice(1) + ' ' : '') + version;
