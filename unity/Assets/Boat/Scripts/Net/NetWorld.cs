@@ -5,7 +5,7 @@ using UnityEngine;
 // waves, the weather, the islands, the birds and fish) comes out of the seed and the clock the same
 // on every machine, so only the clock is sent. The host's clock is the clock: how far it is from the
 // network's own time and how fast it runs against it (the game clock's multiplier, Shift F5), how far the
-// world's time has been hurried ahead of it (F5), and how far the day has been moved (9, 0). And the wind when it
+// world's time has been hurried ahead of it (F5), how far the day has been moved (9, 0), and the world's pace (Pace). And the wind when it
 // has been taken over by hand ([ ] , .), which is the host's to set.
 public struct HostClock : INetworkSerializeByMemcpy, System.IEquatable<HostClock>
 {
@@ -22,6 +22,7 @@ public class NetWorld : NetworkBehaviour
     readonly NetworkVariable<HostClock> hostClock = new(new HostClock { times = 1f });
     readonly NetworkVariable<double> worldAhead = new();
     readonly NetworkVariable<float> hourShift = new();
+    readonly NetworkVariable<PaceSettings> pace = new(PaceSettings.Default);
     readonly NetworkVariable<bool> byHand = new();
     readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
     readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead
@@ -73,6 +74,7 @@ public class NetWorld : NetworkBehaviour
         {
             GameClock.UseReal();
             GameClock.SetMultiplier(1f);
+            Pace.Use(Pace.Mine);
         }
     }
 
@@ -114,6 +116,7 @@ public class NetWorld : NetworkBehaviour
             if (hostClock.Value.times != GameClock.Multiplier || System.Math.Abs(GameClock.Now - hostClock.Value.At(server)) > 0.02)
                 hostClock.Value = new HostClock { now = GameClock.Now, server = server, times = GameClock.Multiplier };
             if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;
+            if (!pace.Value.Equals(Pace.Settings)) pace.Value = Pace.Settings;
             if (sky != null)
             {
                 if (hourShift.Value != sky.HourShift) hourShift.Value = sky.HourShift;
@@ -135,6 +138,7 @@ public class NetWorld : NetworkBehaviour
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         GameClock.Speed = 1f;
         GameClock.Ahead = worldAhead.Value;
+        if (!Pace.Settings.Equals(pace.Value)) Pace.Use(pace.Value);
         if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
         if (sky != null)
         {

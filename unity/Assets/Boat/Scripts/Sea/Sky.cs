@@ -43,10 +43,8 @@ public class Sky : MonoBehaviour
     public float exposure = 14f;
 
     [Header("Day and night (D15)")]
-    [Tooltip("The day runs by the shared clock (in play): 48 minutes a day. Off: the hour stands where it is put (the tools' views).")]
+    [Tooltip("The day runs by the shared clock (in play), as long as the pace's day (Pace). Off: the hour stands where it is put (the tools' views).")]
     public bool dayByClock = true;
-    [Tooltip("The hour when the clock starts.")]
-    public float startHour = 10f;
     [Tooltip("Days from one full moon to the next; days for the moon's own small moon to go round it; days in a year (the stars rise a little earlier each night).")]
     public float monthDays = 8f, smallMoonDays = 2.6f, yearDays = 48f;
     [Tooltip("The full moon's light as a share of the sun's (far more than the real one's: the eye's adjusting is only partly shown).")]
@@ -58,8 +56,7 @@ public class Sky : MonoBehaviour
     /// <summary>How far the day has been moved on or back by hand (hours): the host's, for everyone (Net/NetWorld).</summary>
     public float HourShift { get => hourShift; set => hourShift = value; }
 
-    /// <summary>Days of the shared clock since the midnight before it started (the hour is its fraction).</summary>
-    public double Days => GameClock.World / Colony.Day + (startHour + hourShift) / 24.0;
+    public double Days => Pace.Settings.Days(GameClock.World, hourShift);
 
     /// <summary>Puts the hour by hand, and it stands there (a tool's view).</summary>
     public void SetHour(float h)
@@ -290,7 +287,7 @@ public class Sky : MonoBehaviour
         // shifts the whole sky.
         var toward = WeatherCells.Steering(seed) * 8f;
         GameClock.Run();
-        double now = GameClock.World;
+        double now = Pace.WeatherNow;
         SetF(CoverageId, 0.9f);
         // Cirrus everywhere, thicker as a warm front comes (the first sign).
         SetF(CirrusId, force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus));
@@ -306,6 +303,11 @@ public class Sky : MonoBehaviour
         var cam = Camera.main;
         var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
         placeHere = at;
+        if (Application.isPlaying && cam != null && GameClock.Time > 2f && GameClock.SourceKind != GameClock.Kind.Host && Pace.StormInAsked(out float stormIn))
+        {
+            WeatherAhead.StormIn(seed, at, stormIn);
+            now = Pace.WeatherNow;
+        }
         // The sea remembers the wind through the weather, while the weather drives it.
         if (sea != null) sea.past = driveSea && Application.isPlaying ? pastWeather ??= Past : null;
         if (bakeRow < 0 && GameClock.Reached(nextRegion))
@@ -499,19 +501,21 @@ public class Sky : MonoBehaviour
     // hurricane). The wind is gusty under a storm and in rain.
     static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h)
     {
-        w.windStrength = Mathf.Clamp(WeatherCells.Strength(wind.magnitude) + 2.6f * h.storm, 0.5f, SeaWeather.MaxStrength);
+        w.windStrength = FeltStrength(wind, h);
         w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
         return w;
     }
 
-    // The weather where the camera is, at another time on the shared clock: what the sea remembers (Sea.past).
+    public static float FeltStrength(Vector2 wind, WeatherCells.Local h) => Mathf.Clamp(WeatherCells.Strength(wind.magnitude) + 2.6f * h.storm, 0.5f, SeaWeather.MaxStrength);
+
     SeaWeather Past(double time)
     {
         var sea = Sea.Instance;
         var drifted = WeatherCells.Steering(seed) * 8f * drift;
-        WeatherCells.Now(seed, time, placeHere, pastSystems);
-        var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * time), (float)(drifted.y * time)), pastSystems);
+        double weather = Pace.Weather(time);
+        WeatherCells.Now(seed, weather, placeHere, pastSystems);
+        var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
         return Breeze(Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h), time);
     }
 

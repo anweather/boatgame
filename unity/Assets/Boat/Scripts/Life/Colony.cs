@@ -29,8 +29,9 @@ public struct BirdAt
 //     and with none in reach it has no reason to leave home, so it idles there.
 public sealed class Colony
 {
-    /// <summary>An hour of the day in seconds of the shared clock (a day is 48 minutes), and a day.</summary>
-    public const float Hour = 120f, Day = Hour * 24f;
+    public static float Hour => Pace.HourSeconds;
+
+    public static float Day => Hour * 24f;
 
     /// <summary>Whether the hour of the day is set by hand and stands still while the clock runs (so it is
     /// until the day runs by the clock: the night sky has to come first). It changes only how the morning

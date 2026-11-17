@@ -23,9 +23,7 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    /// <summary>What this build writes: 2 added the anchor and the crew's places; 3 the post the raft is tied to. A save
-    /// from a newer one is refused.</summary>
-    public const int SaveVersion = 3;
+    public const int SaveVersion = 4;
 
     [System.Serializable]
     public class Save
@@ -50,6 +48,7 @@ public class PauseMenu : MonoBehaviour
         // (3) The post on the dock the raft's painter is on (-1: none), and the line's length.
         public int tiedTo = -1;
         public float tieLength;
+        public PaceSettings pace;
     }
 
     /// <summary>Where one of a session's crew was (by their sign-in id, else "client N"): aboard the raft at a
@@ -595,7 +594,7 @@ public class PauseMenu : MonoBehaviour
             var raft = Raft();
             var save = new Save
             {
-                when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f,
+                when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings,
                 raftThere = raft != null && !raft.Stowed,
                 castaway = cast != null ? cast.Save() : null,
             };
@@ -688,6 +687,7 @@ public class PauseMenu : MonoBehaviour
             yield return null;
         }
         // The clock and the hour.
+        if (save.pace.Given) Pace.Use(save.pace);
         GameClock.Ahead += save.world - GameClock.World;
         if (Sky.Instance != null) Sky.Instance.HourShift = save.hourShift;
         // The raft's building, its parts and the storm; then the raft itself where it was.

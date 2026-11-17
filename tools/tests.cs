@@ -1,7 +1,7 @@
 // Runs the EditMode tests through `unity command script eval` (the Pipeline test runner stalls here).
 var r = new System.Text.StringBuilder();
 int fails = 0;
-foreach (var type in new[] { typeof(SeaAndHullTests), typeof(PartsTests), typeof(WeatherTests), typeof(IslandTests), typeof(BirdTests), typeof(FishTests), typeof(VoiceTests), typeof(SaveTests), typeof(SettingsTests), typeof(MarksTests) })
+foreach (var type in new[] { typeof(SeaAndHullTests), typeof(PartsTests), typeof(WeatherTests), typeof(IslandTests), typeof(BirdTests), typeof(FishTests), typeof(VoiceTests), typeof(SaveTests), typeof(SettingsTests), typeof(MarksTests), typeof(PaceTests) })
 {
     var fixture = System.Activator.CreateInstance(type);
     foreach (var m in type.GetMethods())

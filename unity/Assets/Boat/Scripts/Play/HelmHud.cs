@@ -143,7 +143,9 @@ public class HelmHud : MonoBehaviour
         Box(new Rect(8, 8, wide, tall), text);
         // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
-        if (cast != null && cast.CanSkip)
+        bool skips = cast != null && cast.CanSkip;
+        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 30 : 0), wide, 48));
+        if (skips)
         {
             var r = new Rect(8, 8 + tall + 4, wide, 26);
             GUI.color = new Color(0f, 0f, 0f, 0.45f);
@@ -155,6 +157,50 @@ public class HelmHud : MonoBehaviour
             if (GUI.Button(new Rect(r.x + 262, r.y + 3, 84, 20), "storm F8")) cast.SkipToStorm();
             if (GUI.Button(new Rect(r.x + 349, r.y + 3, 112, 20), "open sea F9")) cast.SkipToSea();
         }
+    }
+
+    static readonly float[] DayMinutes = { 5f, 10f, 20f, 30f, 48f, 60f, 90f, 120f, 240f }, WeatherPaces = { 0.25f, 0.5f, 1f, 2f, 4f, 8f };
+
+    static float Along(float[] steps, float now, int by)
+    {
+        int i = 0;
+        for (int k = 0; k < steps.Length; k++) if (Mathf.Abs(steps[k] - now) < Mathf.Abs(steps[i] - now)) i = k;
+        if (steps[i] == now || (by > 0) == (steps[i] < now)) i += by;
+        return steps[Mathf.Clamp(i, 0, steps.Length - 1)];
+    }
+
+    void PaceRows(Rect r)
+    {
+        GUI.color = new Color(0f, 0f, 0f, 0.45f);
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        var p = Pace.Settings;
+        bool mine = GameClock.SourceKind != GameClock.Kind.Host;
+        float x = r.x + 6, y = r.y + 3;
+        void Pair(string label, float width, System.Func<PaceSettings, PaceSettings> down, System.Func<PaceSettings, PaceSettings> up)
+        {
+            GUI.Label(new Rect(x, y, width, 20), label, style);
+            x += width;
+            if (mine && GUI.Button(new Rect(x, y, 20, 20), "-")) Pace.Change(down(Pace.Settings));
+            if (mine && GUI.Button(new Rect(x + 21, y, 20, 20), "+")) Pace.Change(up(Pace.Settings));
+            x += 46;
+        }
+        Pair($"<b>Pace:</b> day {p.dayMinutes:0.##} min", 128, q => { q.dayMinutes = Along(DayMinutes, q.dayMinutes, -1); return q; }, q => { q.dayMinutes = Along(DayMinutes, q.dayMinutes, 1); return q; });
+        Pair($"begins {p.startHour:0.#} h", 70, q => { q.startHour -= 1f; return q; }, q => { q.startHour += 1f; return q; });
+        Pair($"weather x{p.weatherPace:0.##}", 82, q => { q.weatherPace = Along(WeatherPaces, q.weatherPace, -1); return q; }, q => { q.weatherPace = Along(WeatherPaces, q.weatherPace, 1); return q; });
+        x = r.x + 6;
+        y += 23;
+        Pair($"weather from {p.weatherStart / 60.0:0.#} min", 128, q => { q.weatherStart -= 600.0; return q; }, q => { q.weatherStart += 600.0; return q; });
+        if (!mine)
+        {
+            GUI.Label(new Rect(x, y, 200, 20), "(the host's)", style);
+            return;
+        }
+        var cam = Camera.main;
+        if (cam != null && Sky.Instance != null && GUI.Button(new Rect(x, y, 104, 20), "storm in 10 min"))
+            WeatherAhead.StormIn(Sky.Instance.seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f);
+        if (GUI.Button(new Rect(x + 108, y, 58, 20), "defaults")) Pace.Use(PaceSettings.Default);
+        if (GUI.Button(new Rect(x + 170, y, 40, 20), "keep")) Pace.Keep();
     }
 
     // What a hand can do, shown on the thing itself (no words, and nothing at all when there is nothing

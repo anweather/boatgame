@@ -1,0 +1,87 @@
+using NUnit.Framework;
+using UnityEngine;
+
+// The world's pace (B43): the defaults give the world the clock gave it before, a day as long as it is set to, the
+// weather twice as soon at twice the pace, a storm when asked for, and a save keeps the pace it was made with.
+public class PaceTests
+{
+    const int Seed = 1;
+
+    static Vector2 Crossing()
+    {
+        var wreck = IslandPlan.Wreck(Seed);
+        var home = IslandPlan.Home(Seed);
+        return 0.5f * (wreck.dockFrom + home.DockHead);
+    }
+
+    static Vector2 InAStormLane()
+    {
+        var ahead = WeatherCells.Steering(Seed);
+        return IslandPlan.Home(Seed).DockHead - new Vector2(ahead.y, -ahead.x) * 32000f;
+    }
+
+    [Test]
+    public void TheDefaultsChangeNothing()
+    {
+        var p = PaceSettings.Default.Fit();
+        Assert.AreEqual(PaceSettings.Default, p);
+        Assert.AreEqual(120f, (float)(p.DaySeconds / 24.0));
+        for (double world = 0.0; world < 20000.0; world += 123.456789)
+        {
+            Assert.AreEqual(world, p.Weather(world), "the weather's time is the world's");
+            foreach (float shift in new[] { 0f, 1.5f, -3.25f })
+                Assert.AreEqual(world / (120f * 24f) + (10f + shift) / 24.0, p.Days(world, shift), "the day as it was");
+        }
+    }
+
+    [Test]
+    public void ADayIsAsLongAsItIsSet()
+    {
+        var p = PaceSettings.Default;
+        p.dayMinutes = 10f;
+        for (double world = 0.0; world < 5000.0; world += 97.0)
+            Assert.AreEqual(p.HourAt(world, 0f), p.HourAt(world + 600.0, 0f), 1e-3f);
+        Assert.AreEqual(10f, p.HourAt(0.0, 0f), 1e-4f);
+        Assert.AreEqual(16f, p.HourAt(150.0, 0f), 1e-4f, "a quarter of the day in a quarter of 600 s");
+    }
+
+    [Test]
+    public void TwiceThePaceBringsTheWindTwiceAsSoon()
+    {
+        var one = PaceSettings.Default;
+        var two = PaceSettings.Default;
+        two.weatherPace = 2f;
+        double atOne = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.9f, one, 4 * 3600.0, 2.0);
+        double atTwo = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.9f, two, 2 * 3600.0, 2.0);
+        Assert.IsFalse(double.IsNaN(atOne), "the wind reaches 3.9 in the first hours");
+        Assert.AreEqual(atOne / 2.0, atTwo, 2.0);
+    }
+
+    [Test]
+    public void AStormComesWhenAskedFor()
+    {
+        var place = InAStormLane();
+        var pace = PaceSettings.Default;
+        double now = 100.0;
+        double onset = WeatherAhead.NextStorm(Seed, place, now, 600f, pace);
+        Assert.IsFalse(double.IsNaN(onset), "a storm in the next hours");
+        pace.weatherStart = pace.Weather(onset) - (now + 600.0) * pace.weatherPace;
+        var s = new WeatherCells.Systems();
+        Assert.Less(WeatherAhead.At(Seed, place, now, pace, 0f, 15f, s).storm, WeatherAhead.StormOverhead, "no storm now");
+        Assert.Less(WeatherAhead.At(Seed, place, now + 590.0, pace, 0f, 15f, s).storm, WeatherAhead.StormOverhead, "none 10 s before");
+        Assert.GreaterOrEqual(WeatherAhead.At(Seed, place, now + 600.5, pace, 0f, 15f, s).storm, WeatherAhead.StormOverhead, "a storm at 600 s");
+    }
+
+    [Test]
+    public void ASaveKeepsItsPace()
+    {
+        var save = new PauseMenu.Save { world = 500.0, pace = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5 } };
+        var read = PauseMenu.Parse(JsonUtility.ToJson(save), out string problem);
+        Assert.IsNull(problem);
+        Assert.AreEqual(save.pace, read.pace);
+        Assert.IsTrue(read.pace.Given);
+        var old = PauseMenu.Parse("{\"version\":3,\"world\":500.0}", out problem);
+        Assert.IsNull(problem);
+        Assert.IsFalse(old.pace.Given, "a save from before there was a pace has none, and the world's own is kept");
+    }
+}
