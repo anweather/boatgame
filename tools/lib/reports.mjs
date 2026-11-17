@@ -69,6 +69,26 @@ export function warp(texts) {
     lines.push(`${who}, before the jump:  ${strip(ls.find((l) => l.includes('clients=')) ?? '')}`);
     lines.push(`${who}, at the end:       ${strip(ls.at(-1) ?? '')}`);
   }
+  return [...lines, ...clockRates(texts)];
+}
+
+export function clockRows(text) {
+  const out = [];
+  for (const line of linesOf(text)) {
+    const m = /t=([\d.]+) .*?clock=([\d.]+) world=([\d.]+) hour=[-\d.]+ times=([\d.]+)/.exec(line);
+    if (m) out.push({ t: parseFloat(m[1]), clock: parseFloat(m[2]), world: parseFloat(m[3]), times: parseFloat(m[4]) });
+  }
+  return out;
+}
+
+export function clockRates(texts) {
+  const lines = [];
+  for (const who of ['host', 'client']) {
+    const fast = clockRows(texts[who]).filter((r) => r.times > 1.5);
+    if (fast.length < 3) { lines.push(`${who}: the whole game was never hurried (${fast.length} lines at times 2)`); continue; }
+    const a = fast[1], b = fast.at(-1), real = b.t - a.t;
+    lines.push(`${who}: the whole game at x${f(b.times, 0)} for ${f(real, 0)} s of real time: the shared clock ran ${f((b.clock - a.clock) / real, 2)} s a second, the world's ${f((b.world - a.world) / real, 2)}`);
+  }
   return lines;
 }
 

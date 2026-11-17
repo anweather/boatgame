@@ -1,0 +1,51 @@
+// The tour's file (tools/tour.mjs): the commit line, the game's lines, and the closing line that sums the run up in one number, the same one tools/tour.sh made with sha1sum.
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+
+export const wallLine = /^\(the tour took /;
+export const slowest = /slowest frame -?\d* ms/;
+export const hashLine = 'the run in one number: ';
+
+export function summed(lines) {
+  const kept = lines.filter((l) => !wallLine.test(l)).map((l) => l.replace(slowest, 'slowest frame _ ms'));
+  const text = kept.length ? kept.join('\n') + '\n' : '';
+  return createHash('sha1').update(text).digest('hex').slice(0, 12);
+}
+
+export function gameLines(run) {
+  if (!run) return [];
+  const lines = run.split('\n');
+  if (lines.at(-1) === '') lines.pop();
+  return lines;
+}
+
+export function tourFile(commit, run) {
+  const lines = gameLines(run);
+  return [commit, ...lines, hashLine + summed(lines)].join('\n') + '\n';
+}
+
+export function hashOf(fileText) {
+  const lines = gameLines(fileText).slice(1);
+  if (lines.at(-1)?.startsWith(hashLine)) lines.pop();
+  return summed(lines);
+}
+
+export function changedSince(dir, since, kinds = ['.cs', '.shader', '.hlsl', '.compute', '.unity']) {
+  let entries;
+  try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return false; }
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (changedSince(p, since, kinds)) return true; }
+    else if (kinds.some((k) => e.name.endsWith(k))) { try { if (statSync(p).mtimeMs > since) return true; } catch { } }
+  }
+  return false;
+}
+
+export function difference(a, b) {
+  const run = (cmd, list) => spawnSync(cmd, list, { encoding: 'utf8', maxBuffer: 1 << 26 });
+  let d = run('diff', [a, b]);
+  if (d.error) d = run('git', ['diff', '--no-index', '--no-color', '-U0', a, b]);
+  return (d.stdout ?? '').split('\n').filter((l, i, all) => l !== '' || i < all.length - 1).map((l) => l.slice(0, 240));
+}
