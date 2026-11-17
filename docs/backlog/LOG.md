@@ -925,6 +925,10 @@ entry is in `docs/backlog/README.md`.
     (321.6; 325.6); the-storm 475.5, 477.1, 473.0 (475.5; 489.2, 2.8% below).
   - Always: EditMode tests all passed; node tests 32 pass; lint no errors; `net.mjs 30`: two players each, the
     rudder 35, the blade 35.0 on both, the raft at most 0.31 m apart.
+  - Before merging, the Mac's wash-up (B11, game code and the scene) came in: rebased with the Editor closed;
+    compiled, EditMode tests all passed, node tests 33 pass, lint no errors; the PC's scripted run on the combined
+    code: whole f2868a61e2bc (the first crossing's line as before; B11's new stretch 15), quick 35149458ec75, and
+    `quick repeat 2` the same twice: kept as the PC's expected numbers (`tools/tour.txt`, `tools/tour-quick.txt`).
 - Not proved: a raft sailed into the stormy seas (only the tool's sea); whether the region reads as a place to dread
   from the dock (the picture).
 - Found on the way: the stormy seas' towers are drawn as tall flat-sided walls (the picture): how storms look is
