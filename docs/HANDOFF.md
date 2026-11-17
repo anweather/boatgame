@@ -140,8 +140,11 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
-1. **The PC's builder is on B05** (sound). Its queue after: B58 (the Editor's view), T06, B53, B56, B59 (calm),
-   B60 (fog). The Mac's after its own: B57, B61 (land and sea breezes). Still without a spec: T04.
+1. **Three builders now** (T07: a second clone, `C:\Users\Andrew\Development\boatgame-2`, its own Editor,
+   lane `pc2`; a graphics lock in `tools/lib/lock.mjs`). Start each PC builder for ONE task with "`take pc`" or
+   "`take pc2`" in its own folder, never touching the other's folder or Editor (kill an Editor only by its pid).
+   Memory is the limit: about 4 GB free with both Editors. The PC queue: T06, B53, B59, B62, B56, B60 (fog, after
+   calm), then B63 and T09 need specs.
 2. **The Mac's first queue is done** (T03, B11, B09 done; B10 waits on the user). Sent two more at its end:
    T05 (every test file runs), B51 (the birds' round in a 20-minute day), then B57 (half of what you carry
    lost when you wash up); it sends one message when done.
@@ -161,6 +164,10 @@ now; releases only when asked). From 2026-11-16 and 17:
      for "not always storm mode"? Picture: `docs/backlog/pictures/B55/`. (The island view's frame rate fell
      7.7% only because its sky is now clear; accepted.)
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
+   - Sound (B05, done, waits on ears): listen to `docs/backlog/pictures/B05/beach.wav` and `storm.wav`. The
+     weather drops 12 dB while a crew mate within 8 m speaks: right, or louder voices instead? Under water only
+     3 dB quieter (and muffled): quieter?
+   - Land and sea breezes (B61): answered (a stronger, longer land breeze); the Mac finishes it after T08.
    - The storm's look (B07): lightning about every 7 s at a storm's height, every storm; a storm at dusk black
      but for the flashes. Pictures: `docs/backlog/pictures/B07/`. A first pass, not "the perfect storm" yet.
    - The reef by the dock (B54) is worse on the Mac: its quick run's first trip went from 6:15 to 9:16 after
