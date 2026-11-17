@@ -13,6 +13,7 @@ public class Sky : MonoBehaviour
     public static Sky Instance { get; private set; }
 
     public Material material;
+    public ComputeShader ambientCompute;
     public Light sun;
     public int seed = 1;
     [Tooltip("The cloud layer: the bases, and the tallest tower's top (m).")]
@@ -156,7 +157,9 @@ public class Sky : MonoBehaviour
     ReflectionProbe probe;
     /// <summary>For measuring: the water's picture of the sky is not redrawn.</summary>
     public static bool noProbe, noAmbient;
-    float nextProbe, nextRegion, nextAmbient;
+    float nextProbe, nextRegion;
+    int probeRender = -1;
+    SkyAmbient ambient;
     Texture2D region, region2;
     const int RegionTexels = 128;
     readonly WeatherCells.Systems systems = new();
@@ -275,6 +278,9 @@ public class Sky : MonoBehaviour
         if (fogDensity >= 0f) RenderSettings.fogDensity = fogDensity;
         if (probe != null) Destroy(probe.gameObject);
         probe = null;
+        probeRender = -1;
+        ambient?.Dispose();
+        ambient = null;
     }
 
     void Update()
@@ -292,8 +298,14 @@ public class Sky : MonoBehaviour
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
             var cam = Camera.main;
             if (cam != null) probe.transform.position = cam.transform.position;
-            probe.RenderProbe();
+            probeRender = probe.RenderProbe();
             nextProbe = GameClock.Next(2f);
+        }
+        if (probeRender >= 0 && probe != null && probe.IsFinishedRendering(probeRender) && !noAmbient)
+        {
+            ambient ??= ambientCompute != null && SystemInfo.supportsComputeShaders ? new SkyAmbient(ambientCompute) : null;
+            ambient?.From(probe.realtimeTexture);
+            probeRender = -1;
         }
     }
 
@@ -355,7 +367,6 @@ public class Sky : MonoBehaviour
         {
             // The sun moved: the water's picture of the sky and the ambient light catch up now.
             nextProbe = 0f;
-            nextAmbient = 0f;
         }
         if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
         var sunLight = lightNow * adapt;
@@ -458,11 +469,6 @@ public class Sky : MonoBehaviour
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
         RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.storm, h.rainSheet * 0.7f));
-        if (GameClock.Reached(nextAmbient) && !noAmbient)
-        {
-            nextAmbient = GameClock.Next(5f);
-            DynamicGI.UpdateEnvironment(); // the ambient light, from the sky as it is now
-        }
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
         var own = Felt(sea.weather, windHere, h);
