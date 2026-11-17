@@ -13,6 +13,7 @@ public class NetBoat : NetworkBehaviour
     readonly NetworkVariable<Vector4> hull = new();  // oars port and starboard, water in it, throttle
     readonly NetworkVariable<bool> mastBroken = new();
     readonly NetworkVariable<bool> stowed = new();   // not in the world yet (a raft not yet built)
+    readonly NetworkVariable<bool> spare = new(true);
     readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
     readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f)); // the post its painter is on (-1: none), and the line's length
 
@@ -52,6 +53,7 @@ public class NetBoat : NetworkBehaviour
             if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
             if (mastBroken.Value != b.MastBroken) mastBroken.Value = b.MastBroken;
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
+            if (spare.Value != b.HasSpare) spare.Value = b.HasSpare;
             var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
             if (b.Anchor.Out <= 0f) a = Vector4.zero;
             if ((a - anchor.Value).sqrMagnitude > 1e-4f) anchor.Value = a;
@@ -87,6 +89,8 @@ public class NetBoat : NetworkBehaviour
         b.Bilge.Show(hull.Value.z);
         b.Motor.throttle = hull.Value.w;
         if (stowed.Value != b.Stowed) b.Stow(stowed.Value);
+        if (spare.Value != b.HasSpare) b.Spare(spare.Value);
+
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
         b.ShowTie(Bollard.At(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);

@@ -104,6 +104,7 @@ Shader "Boat/Sea"
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
             float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
             float _SeaGusts; // how gusty the wind is, 0 to 1
+            float4 _SeaSquall, _SeaSquallWay;
             float4 _SeaFlash; // lightning's light on the sea now (Lightning.cs)
             float4 _SeaStreakA, _SeaStreakB; // two fixed ways near the wind's: its cos and sin, its share, how far the streaks have run (m)
 
@@ -176,6 +177,17 @@ Shader "Boat/Sea"
                 float n = 0.0;
                 for (int i = 0; i < 5; i++) n += _SeaGust[i].w * sin(_SeaGust[i].x * xz.x + _SeaGust[i].y * xz.y + _SeaGust[i].z);
                 return max(0.35, 1.0 + _SeaGusts * clamp(n * 2.4, -1.0, 1.4));
+            }
+
+            float Squall(float2 xz)
+            {
+                if (_SeaSquall.w <= 0.0) return 0.0;
+                float2 d = xz - _SeaSquall.xy;
+                float across = d.x * _SeaSquallWay.y - d.y * _SeaSquallWay.x;
+                float up = -dot(d, _SeaSquallWay.xy) - _SeaSquall.z + 5.0 * sin(across * 0.071) + 2.5 * sin(across * 0.23 + 1.3);
+                float inside = smoothstep(0.0, 9.0, up) * (1.0 - smoothstep(_SeaSquallWay.w - 14.0, _SeaSquallWay.w, up));
+                float side = 1.0 - smoothstep(_SeaSquallWay.z * 0.55, _SeaSquallWay.z, abs(across));
+                return inside * side * _SeaSquall.w;
             }
 
             // Foam streaks along one way: long thin lines of the small waves' texture, stretched.
@@ -339,7 +351,8 @@ Shader "Boat/Sea"
                 }
                 float far = saturate(input.surf.z / 400.0);
                 // A gust is seen on the water before it is felt: its patch is ruffled and dark, a lull's smooth.
-                float gust = Gust(p.xz);
+                float squall = Squall(p.xz);
+                float gust = Gust(p.xz) + 1.6 * squall;
                 float wind = _SeaWind.w * gust;
 
                 // The weather over this water against the weather over the eye (the sun's light is already
@@ -411,7 +424,7 @@ Shader "Boat/Sea"
                 float murk = max(_SeaMurk - 1.0, 0.0);
                 half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk + half3(0.0, 0.01, 0.04) * murk;
                 half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
-                half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0));
+                half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * squall);
                 // (Under a cloud's shadow less light goes down into the water at all: the sea is darker there, seen from any side.)
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + _SeaFlash.rgb * 0.5);
 
@@ -468,7 +481,7 @@ Shader "Boat/Sea"
                     half4 thing = Mirrored(p, normalize(ray), input.positionCS.xy, screen);
                     sky = lerp(sky, thing.rgb, thing.a * saturate(1.0 - alpha / 0.3));
                 }
-                color = lerp(color, sky, saturate(fresnel));
+                color = lerp(color, sky, saturate(fresnel) * (1.0 - 0.4 * squall));
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
                 float d = nh * nh * (mss - 1.0) + 1.0;

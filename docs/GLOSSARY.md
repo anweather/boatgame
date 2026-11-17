@@ -88,9 +88,23 @@ new idea.
 
 **First breeze**
 : The steady wind of the beginning: from the wreck island straight to the
-  village's dock, from the moment you are wrecked until the raft arrives
-  there, whatever the weather's own wind is doing. Then it gives way to the
-  weather. No weather can stop the first crossing (the user, 2026-11-16).
+  village's dock, from the moment you are wrecked until you have landed
+  there (the raft tied to a dock post, or one of the crew standing on the
+  home island or the dock: B39), whatever the weather's own wind is doing.
+  Then it gives way to the weather. No weather can stop the first crossing
+  (the user, 2026-11-16). Called the **starting wind** in the agreed words
+  (L01).
+
+**First trip's gust**
+: The one scripted event (B39): in a game begun at the start, the first
+  time the raft comes within 120 m of the village's dock with the starting
+  wind blowing, a squall comes down the wind from astern. Its warning sign,
+  for 8 s: a dark band of ruffled water running at the raft, the wind's
+  sound rising and the mast creaking. Then it blows a gale for 4 s, which
+  breaks a mast with its sail up; lowered in time, the mast holds. After it
+  the starting wind blows at half its strength, and the raft is rowed in to
+  the new mast. The same every game, and the same sign a real squall will
+  give.
 
 **Forecast strip**
 : The paper prototypes' fixed weather, one row per turn, seen only a few
@@ -193,7 +207,15 @@ new idea.
   feel the sea at speed. Not one of the game's boats (they have oars and
   sails only).
 
+**New mast**
+: A spar with a sail rolled round it, stood in the sand by the village
+  dock's landward end in every game (B39). Carried to a raft whose mast is
+  broken and let go on its step, it is the raft's mast. Once used it is gone.
+  The raft begins with no spare spar, so the first trip's broken mast can
+  only be mended there.
+
 **Need**
+
 : What a living thing must have: food, rest, safety, young to feed, others
   of its kind. What it is doing is what it needs most now, so its behaviour
   can be read as a sign (D14).

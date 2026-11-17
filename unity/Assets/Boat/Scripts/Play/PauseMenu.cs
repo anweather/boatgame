@@ -23,7 +23,7 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    public const int SaveVersion = 4;
+    public const int SaveVersion = 5;
 
     [System.Serializable]
     public class Save
@@ -49,6 +49,10 @@ public class PauseMenu : MonoBehaviour
         public int tiedTo = -1;
         public float tieLength;
         public PaceSettings pace;
+        public bool mastBroken, spareGone;
+        public bool newMastUsed, newMastMoved;
+        public Vector3 newMastAt;
+        public Quaternion newMastTurn;
     }
 
     /// <summary>Where one of a session's crew was (by their sign-in id, else "client N"): aboard the raft at a
@@ -603,6 +607,16 @@ public class PauseMenu : MonoBehaviour
                 save.raftAt = raft.transform.position;
                 save.raftTurn = raft.transform.rotation;
                 if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
+                save.mastBroken = raft.MastBroken;
+                save.spareGone = !raft.HasSpare;
+            }
+            var mast = VillageMast.Instance;
+            if (mast != null)
+            {
+                save.newMastUsed = mast.Used;
+                save.newMastMoved = mast.Moved;
+                save.newMastAt = mast.transform.position;
+                save.newMastTurn = mast.Turn;
             }
             if (raft != null)
             {
@@ -704,12 +718,16 @@ public class PauseMenu : MonoBehaviour
                 raft.Body.linearVelocity = Vector3.zero;
                 raft.Body.angularVelocity = Vector3.zero;
             }
+            raft.ShowMast(save.mastBroken);
+            raft.Spare(!save.spareGone);
             if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
             if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
             raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
+        if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
         yield return null;
         // You.
+
         var s = Sailor.Mine;
         if (s != null)
         {

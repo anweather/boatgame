@@ -85,3 +85,16 @@
   hand and laid, the rest laid by the count, the raft afloat and sailing;
   two copies beginning wrecked together. The raft made well under 1 m/s in
   the first minute with no one steering: the crossing may be far too long.
+
+## As built (B39, 2026-11-16): the first trip ends at the village
+
+- The starting wind (B35) holds until you have landed: the raft made fast to a dock post, or one of the crew on
+  the home island's ground or the dock (`Castaway.Landed`); not by distance.
+- The first trip's gust: the first time the raft comes within 120 m of the dock's head with the starting wind
+  blowing, 8 s of warning sign (a dark ruffled band coming down the wind from astern, the wind's sound rising, the
+  mast creaking), then the starting wind at gale strength for 4 s. It breaks the raft's mast through the mast's own
+  load if the sail is up; a crew who lowers it in time keeps the mast (`GustSparesLowered`, on, the user's to
+  confirm). After it the starting wind blows at half. The same in every game begun at the start; the skip points
+  skip it. The scripted run's mast breaks about 103 m out and it is rowed to the dock in about a minute.
+- The raft carries no spare spar at the start; the village has a new mast by its dock, carried and stepped as a
+  spar is.

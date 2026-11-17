@@ -239,6 +239,27 @@ export function breeze(logs, texts) {
   return lines;
 }
 
+export function gust(logs) {
+  const at = (text, what) => {
+    for (const l of linesOf(text)) {
+      const m = new RegExp(what + ' at ([\\d.]+) s').exec(l);
+      if (m) return parseFloat(m[1]);
+    }
+    return null;
+  };
+  const lines = [];
+  const broke = { host: at(logs.host, 'MAST the mast broke'), joiner: at(logs.client, 'MAST the mast broke') };
+  const mended = { host: at(logs.host, 'MAST a mast stepped again'), joiner: at(logs.client, 'MAST a mast stepped again') };
+  const say = (x) => (x === null ? 'never' : `at ${f(x, 2)} s`);
+  const apart = (a, b) => (a === null || b === null ? '' : `: ${f(Math.abs(a - b), 2)} s apart`);
+  lines.push(`gust: the mast broke on the host ${say(broke.host)}, on the joiner ${say(broke.joiner)} of the world's clock${apart(broke.host, broke.joiner)}`);
+  lines.push(`gust: a mast stepped again on the host ${say(mended.host)}, on the joiner ${say(mended.joiner)}${apart(mended.host, mended.joiner)}`);
+  const took = at(logs.client, "MAST the village's new mast taken up");
+  lines.push(`gust: the joiner took the village's new mast up ${say(took)}`);
+  for (const name of ['host', 'client']) for (const l of linesOf(logs[name])) if (/GUST |NET GUST|MAST the village|BREEZE let go/.test(l)) lines.push(`${name === 'host' ? 'host' : 'joiner'}: ${l.slice(0, 200)}`);
+  return lines;
+}
+
 export function edge(logs, texts) {
   const stood = linesOf(logs.client).some((l) => l.includes('NET EDGE'));
   const rows = [];

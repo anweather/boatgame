@@ -551,3 +551,50 @@ entry is in `docs/backlog/README.md`.
 - For the user: storms never reach the home waters as the weather is now: should they (a lane that crosses near the
   islands, or the systems wandering across the steering way)? The numbers to play with first are in `pace.json`
   (write it from the panel's "keep"): which day length and weather pace feel right?
+
+## B39 The first trip ends at the village: the wind holds until you land, and a gust takes the mast (2026-11-16, Done)
+- Did: the starting wind is now let go only when you have landed (the raft made fast to a dock post, or one of the
+  crew on the home island or the dock), not by distance. The first time the raft comes within 120 m of the dock's
+  head with the starting wind blowing (a game begun at the start; skip points skip it), a squall comes down the
+  wind from astern: 8 s of warning sign (a dark ruffled band on the water running at the raft, `Sea.shader`
+  `Squall`; the wind's sound rising and a new mast creak, `SeaSound`), then the starting wind at level 5 for 4 s,
+  which breaks a raised mast through its own load, then the starting wind at half. The raft starts with no spare
+  spar; the village has a new mast by its dock's landward end (`Land/VillageMast`), carried and let go on the
+  broken mast's step. Shared (the gust's moment, the new mast, the spare), saved (version 5), and checked by
+  `tools/landing.mjs` (save, sign) and `tools/net.mjs <folder> 120 local gust`.
+- Proved:
+  - The scripted run's first trip (`tools/tour.txt`): the sign at 120.0 m, the gust 103.8 m, "the mast broke"
+    102.6 m (5 min 10 s into the trip); rowed to within 10 m of the dock's head 65 s after it broke; then "9 tied
+    up": the starting wind blowing until the painter went on, let go 0.01 s after ("the raft made fast to post 0").
+    The quick run: sign 120.0, gust 104.7, broke 102.6, 67 s to the dock.
+  - Sail lowered 3 s into the sign (`TOUR_ARGS="-tour-lower-sail 3"`), flag on: "the mast held", landed. Flag
+    off (`-gust-spares-lowered 0`): the mast breaks anyway 0.5 s after the gust strikes (106.3 m), the raft is
+    rowed in in 72 s.
+  - Clock starts 30, 1200, 1900 s: the mast broke at 102.6, 102.8, 104.7 m (within 5 m), each landed (60 to 67 s
+    of rowing). `tools/tour.mjs quick repeat 3`: all six lines the same, one hash (c0ac86484399).
+  - The new mast by script (test scene 14): walked 19 m to it, carried 19 m back, let go on the step: stepped;
+    then 1.68 m/s under sail in the starting wind's direction (1.63 quick).
+  - Two players (`net.mjs ... 120 local gust`): the mast broke at 46.59 s on the host and 46.55 s on the joiner
+    (0.04 s apart); the joiner took the new mast up and stepped it (the mast whole on both 0.03 s apart).
+  - Save (`tools/landing.mjs save`): saved at 102 m with the mast broken; jumped to the open sea (mast whole, no
+    starting wind); loaded: mast broken, the gust not due, the starting wind blowing; the same 20 s later.
+  - Always-checks: lint "no errors"; EditMode tests all passed; node tests 31 pass; build succeeded;
+    `net.mjs 30`: two players, the rudder at 35.
+  - The other scenes: quick run lines 2 and 6 unchanged. Full run lines 1, 10, 2, 3, 5 unchanged; 4 by 0.01 m/s;
+    13, 11, 6, 7, 12, 8 changed. The first trip now runs on to the dock (10 m, not 30) and two scenes follow it
+    (tie up, new mast); the run then puts the clock and the starting wind's let-go back where the old run had them,
+    which keeps 2 to 5 the same, but the raft and the physics do not start those later scenes in the same state,
+    and the storm scenes are chaotic: "6 the storm, holding on" tipped 42 deg (was 23); across the last twelve
+    commits of `tools/tour.txt` it was 23 to 61. Not a change to the storm.
+- Not proved: whether the band reads as a warning to a player (`docs/backlog/pictures/B39/`, sign-01 6.5 s
+  before the gust to sign-06 0.8 s after, and sheet.jpg to 5.5 s after); the wind and creak sounds were not heard.
+- Found on the way:
+  - With empty hands the gust heels the raft past 20 degrees and slides the player off it (sheet.jpg, frame 7):
+    the tiller held keeps you aboard. Maybe right (hold on), maybe too harsh for a first trip.
+  - `tools/tour.mjs from <s>` runs put the starting wind's let-go back at the 30 s run's moment after the trip,
+    so their later BREEZE lines read oddly; only the crossing's lines mean anything there.
+  - `net.mjs` says "the raft at most 205 m apart" in the gust mode: the host jumps the raft to the dock, and a
+    moment straddles the jump.
+- For the user: is 120 m the right place; is 8 s enough warning (the band is faint at first); should lowering the
+  sail save the mast; is a mast waiting at the village enough of a repair; should the gust throw an empty-handed
+  player off the raft.

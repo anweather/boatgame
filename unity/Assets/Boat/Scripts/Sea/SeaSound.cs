@@ -12,7 +12,7 @@ public class SeaSound : MonoBehaviour
 {
     [Range(0f, 1f)] public float volume = 0.7f;
 
-    AudioSource wind, wash, hull, rain, motor, thump;
+    AudioSource wind, wash, hull, rain, motor, thump, creak;
     AudioClip landing;
     Vector3 eyeBefore;
     bool had;
@@ -66,6 +66,21 @@ public class SeaSound : MonoBehaviour
             float pop = Mathf.Exp(-beat * 9f) * (0.8f + 0.5f * m.a);
             return pop * Mathf.Sin(beat * 38f) * 0.8f + Mathf.Sin(m.t * Mathf.PI * 2f * 120f) * 0.12f;
         }));
+        creak = Voice("Creak", Loop("Creak", 3.2f, 97u, (ref Maker m) =>
+        {
+            float groan = Mathf.Repeat(m.t, 1.6f) / 1.6f;
+            float swell = Mathf.Sin(Mathf.Clamp01(groan / 0.55f) * Mathf.PI);
+            float rate = 34f + 40f * groan + 5f * Mathf.Sin(m.t * 9f);
+            m.c += rate / Rate;
+            if (m.c >= 1f)
+            {
+                m.c -= 1f;
+                m.a = 1f + 0.35f * m.White();
+            }
+            m.a *= 0.92f;
+            m.b += (m.a - m.b) * 0.35f;
+            return (m.a - m.b * 0.6f) * swell;
+        }));
         thump = Voice("Landing", null);
         thump.loop = false;
         landing = Once("Landing", 0.9f, 83u, (ref Maker m) =>
@@ -82,7 +97,7 @@ public class SeaSound : MonoBehaviour
 
     void OnDisable()
     {
-        foreach (var v in new[] { wind, wash, hull, rain, motor, thump })
+        foreach (var v in new[] { wind, wash, hull, rain, motor, thump, creak })
             if (v != null)
             {
                 if (v.clip != null) Destroy(v.clip);
@@ -118,7 +133,9 @@ public class SeaSound : MonoBehaviour
         went.y = 0f;
         moving = Mathf.Lerp(moving, Mathf.Min(went.magnitude, 40f), 1f - Mathf.Exp(-dt / 0.5f));
         var dir = went.sqrMagnitude > 0.01f ? went.normalized : Vector3.zero;
-        float air = (sea.WindAt(eye) - dir * moving).magnitude;
+        var sky = Sky.Instance;
+        float coming = sky != null && sky.GustWarning ? sky.GustComing : 0f;
+        float air = (sea.WindAt(eye) - dir * moving).magnitude + 12f * coming * coming;
 
         // The wind: nothing in a calm, a roar in a gale; higher the harder it blows.
         Set(wind, Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * 1.1f, 0.6f + air / 28f, dt);
@@ -126,7 +143,6 @@ public class SeaSound : MonoBehaviour
         float hs = sea.Waves.SignificantHeight, breaking = Mathf.Clamp01((sea.weather.windStrength - 1.5f) / 3.5f);
         Set(wash, Mathf.Clamp01(0.08f + hs * 0.09f + breaking * 0.45f), 0.8f + breaking * 0.35f, dt);
         // Rain, as Spray has it falling.
-        var sky = Sky.Instance;
         float falling = sky != null ? Mathf.Max(Mathf.Clamp01((sky.Here.storm - 0.35f) * 2.5f), sky.Here.rainSheet) : 0f;
         Set(rain, falling * 0.6f, 1f, dt);
 
@@ -170,6 +186,8 @@ public class SeaSound : MonoBehaviour
                 thump.PlayOneShot(landing, Mathf.Clamp01(near.Slam / 4f) * close * volume);
             }
         }
+        float strained = near != null && !near.MastBroken && near.Sail != null && near.Sail.area > 0f ? Mathf.InverseLerp(0.55f, 0.95f, near.MastStrain) : 0f;
+        Set(creak, Mathf.Max(strained, coming) * 0.6f * close, 0.9f + 0.2f * Mathf.Max(strained, coming), dt);
         Set(hull, Mathf.Clamp01(through / 9f) * 0.8f * close, 0.7f + through / 14f, dt);
         Set(motor, (throttle > 0.02f ? 0.25f + 0.45f * throttle : 0f) * close, 0.55f + 0.6f * throttle + 0.02f * through + 0.35f * racing * throttle, dt);
     }

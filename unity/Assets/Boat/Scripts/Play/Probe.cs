@@ -531,7 +531,199 @@ public class Probe : MonoBehaviour
         Slow(); ended = true;
     }
 
+    public void TieUp()
+    {
+        Underway();
+        StartCoroutine(TyingUp());
+    }
+
+    static Bollard NearestPost(Boat boat)
+    {
+        Bollard best = null;
+        float d = float.MaxValue;
+        var bow = boat.transform.TransformPoint(boat.PainterCleat);
+        foreach (var post in Bollard.All)
+            if ((post.Top - bow).magnitude < d) { d = (post.Top - bow).magnitude; best = post; }
+        return best;
+    }
+
+    static float OffPost(Boat boat, Bollard post) => post == null ? -1f : (post.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude;
+
+    IEnumerator TyingUp()
+    {
+        int mine = run;
+        var s = Sailor.Mine;
+        var c = Castaway.Instance;
+        var village = Village.Instance;
+        Boat boat = null;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (b.design.awash && !b.Stowed) boat = b;
+        if (s == null || c == null || boat == null || village == null) yield break;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        Begin("9 tied up at the village after the first trip", Vector3.zero);
+        Hurry(1f, 240f);
+        bool blew = c.Breezing;
+        boat.Sail.set = 0f;
+        arriveWithin = 0f;
+        SteerTo(village.DockHead);
+        boat.row = 1f;
+        while (run == mine && OffPost(boat, NearestPost(boat)) > Boat.PainterReach - 1.5f && time < 120f) yield return null;
+        SteerTo(null);
+        arriveWithin = 30f;
+        nearest = float.MaxValue;
+        boat.row = 0f;
+        yield return new WaitForSeconds(1f);
+        var post = NearestPost(boat);
+        if (run != mine) yield break;
+        if (OffPost(boat, post) > Boat.PainterReach)
+        {
+            moored = string.Format(inv, "never came within reach of a post ({0:0.0} m)", OffPost(boat, post));
+            Slow(); ended = true;
+            yield break;
+        }
+        s.TestTake(null, Vector2.zero);
+        s.TestClose(false);
+        yield return new WaitForSeconds(0.3f);
+        s.TestTake(Grip.Painter, Vector2.zero);
+        yield return new WaitForSeconds(0.5f);
+        s.TestLookAndHold(() => post.Top);
+        yield return new WaitForSeconds(0.5f);
+        bool windBefore = c.Breezing;
+        s.TestTake(null, Vector2.zero);
+        s.TestClose(false);
+        float tiedAt = -1f;
+        double tiedWorld = double.NaN;
+        for (float waited = 0f; waited < 1f && run == mine; waited += GameClock.Step)
+        {
+            if (tiedAt < 0f && boat.TiedTo != null) { tiedAt = time; tiedWorld = GameClock.World; }
+            yield return null;
+        }
+        if (run != mine) yield break;
+        moored = boat.TiedTo == null
+            ? string.Format(inv, "could not make fast ({0:0.0} m from the post)", OffPost(boat, post))
+            : string.Format(inv, "made fast to post {0} in {1:0} s; the starting wind {2} until then, {3}", boat.TiedTo.Index, tiedAt,
+                blew && windBefore ? "blowing" : "not blowing",
+                c.Breezing ? "and still blowing (not let go!)" : double.IsNaN(tiedWorld) ? "let go" : string.Format(inv, "let go {0:0.00} s after the line was on ({1})", c.BreezeUntil - tiedWorld, c.LandedBy));
+        s.TestLook(() => null);
+        Slow(); ended = true;
+    }
+
+    public void NewMast()
+    {
+        Underway();
+        StartCoroutine(TheNewMast());
+    }
+
+    IEnumerator TheNewMast()
+    {
+        int mine = run;
+        var s = Sailor.Mine;
+        var c = Castaway.Instance;
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        var village = Village.Instance;
+        Boat boat = null;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (b.design.awash && !b.Stowed) boat = b;
+        if (s == null || c == null || boat == null || village == null || sky == null || sea == null) yield break;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        Begin("14 the new mast from the village", Vector3.zero);
+        Hurry(1f, 400f);
+        bool broken = boat.MastBroken;
+        string fetched = "";
+        yield return Fetch(s, boat, said => fetched = said, () => run != mine);
+        if (run != mine) yield break;
+        bool stepped = broken && !boat.MastBroken;
+        s.TestLook(() => null);
+        s.TestMove(Vector2.zero);
+        s.Strand(s.transform.position, s.Yaw);
+        s.Board(boat, boat.transform.position);
+        boat.MakeFast(null, 0f);
+        sky.driveSea = false;
+        var w = sea.weather;
+        w.windStrength = IslandPlan.BreezeStrength;
+        w.windToward = sky.breezeToward;
+        w.gusts = 0.15f;
+        sea.weather = w;
+        var way = new Vector3(sky.breezeToward.x, 0f, sky.breezeToward.y).normalized;
+        var start = village.DockHead - way * 200f;
+        start.y = sea.HeightAt(start) + 0.15f;
+        c.Place(start, Quaternion.LookRotation(way, Vector3.up));
+        boat.Sail.set = 1f;
+        s.TestTake(Grip.Tiller, Vector2.zero);
+        yield return new WaitForSeconds(5f);
+        var from = boat.transform.position;
+        SteerTo(village.DockHead);
+        arriveWithin = 0f;
+        yield return new WaitForSeconds(30f);
+        SteerTo(null);
+        arriveWithin = 30f;
+        nearest = float.MaxValue;
+        if (run != mine) yield break;
+        float made = Vector3.Dot(boat.transform.position - from, way) / 30f;
+        sky.driveSea = true;
+        moored = string.Format(inv, "{0}; the mast {1}; then under sail in the starting wind (by hand, wind level {2:0.0}) {3:0.00} m/s its way over 30 s",
+            fetched, stepped ? "stepped" : broken ? "still broken" : "was not broken", IslandPlan.BreezeStrength, made);
+        s.TestTake(null, Vector2.zero);
+        Slow(); ended = true;
+    }
+
+    public static IEnumerator Fetch(Sailor s, Boat boat, System.Action<string> said, System.Func<bool> stop)
+    {
+        var mast = VillageMast.Instance;
+        var village = Village.Instance;
+        if (s == null || boat == null || mast == null || village == null) { said("no new mast to fetch"); yield break; }
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var up = Vector3.up;
+        var home = IslandPlan.Home(village.seed);
+        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
+        var landward = new Vector3(home.dockFrom.x, village.deck, home.dockFrom.y) + way * 0.6f;
+        float began = GameClock.Time;
+        s.TestTake(null, Vector2.zero);
+        s.TestClose(false);
+        s.Strand(village.DockHead + up * 0.05f, Mathf.Atan2(-way.x, -way.z) * Mathf.Rad2Deg);
+        yield return null;
+        float walked = 0f;
+        var last = s.transform.position;
+        IEnumerator Walk(System.Func<Vector3> to, float within, bool holding, float most)
+        {
+            if (holding) s.TestLookAndHold(() => to() + up * 1.2f);
+            else s.TestLook(() => to() + up * 1.2f);
+            s.TestMove(new Vector2(0f, 1f));
+            float from = GameClock.Time;
+            while (!stop() && GameClock.Time - from < most)
+            {
+                var d = to() - s.transform.position;
+                d.y = 0f;
+                walked += Vector3.ProjectOnPlane(s.transform.position - last, up).magnitude;
+                last = s.transform.position;
+                if (d.magnitude < within) break;
+                yield return null;
+            }
+            s.TestMove(Vector2.zero);
+        }
+        yield return Walk(() => landward, 0.6f, false, 60f);
+        yield return Walk(() => mast.transform.position, 1.3f, false, 30f);
+        if (stop()) yield break;
+        s.TestLook(() => mast.transform.position);
+        yield return new WaitForSeconds(0.6f);
+        s.TestClose(true);
+        yield return new WaitForSeconds(0.6f);
+        if (!mast.HeldHere) { said(string.Format(inv, "could not take the new mast up ({0:0.0} m from it)", (mast.transform.position - s.transform.position).magnitude)); yield break; }
+        float carriedFrom = walked;
+        yield return Walk(() => landward, 0.6f, true, 60f);
+        yield return Walk(() => boat.MastFoot, 3.2f, true, 60f);
+        if (stop()) yield break;
+        s.TestLookAndHold(() => boat.MastFoot);
+        yield return new WaitForSeconds(0.6f);
+        s.TestClose(false);
+        yield return new WaitForSeconds(0.5f);
+        said(string.Format(inv, "the new mast fetched from the dock's head: walked {0:0} m to it, carried it {1:0} m back to the raft, {2:0} s in all, {3}",
+            carriedFrom, walked - carriedFrom, GameClock.Time - began, mast.Used ? "let go on the mast's step" : s.Carrying != 0 ? "still in hand" : "let go but not stepped"));
+    }
+
     // What the player was doing, in a word (for where the body came nearest the eyes).
+
     static string Pose(Sailor s)
     {
         if (s.Diving) return "diving";

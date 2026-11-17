@@ -115,7 +115,18 @@ public class Village : MonoBehaviour
             if (!(r is ParticleSystemRenderer) && (glow == null || r.transform != glow)) near.Add(r);
         group.SetLODs(new[] { new LOD(0.01f, near.ToArray()) });
         group.RecalculateBounds();
+        NewMast(plan, toSea);
     }
+
+    void NewMast(IslandPlan plan, Vector3 toSea)
+    {
+        var side = new Vector3(toSea.z, 0f, -toSea.x);
+        var foot = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 1.5f + side * (dockWidth * 0.5f + 1.3f);
+        foot.y = Mathf.Max(plan.Height(new Vector2(foot.x, foot.z)), 0.2f);
+        var cast = Castaway.Instance;
+        VillageMast.Make(foot, -side, cast != null && cast.bark != null ? cast.bark : bark, cast != null && cast.cloth != null ? cast.cloth : thatch);
+    }
+
 
     // A hut: a round wall of woven reed, a thatched roof that hangs well over it, a dark doorway.
     void Hut(Vector3 at, float r, float doorTo, int i)

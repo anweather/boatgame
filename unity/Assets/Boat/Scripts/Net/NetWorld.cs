@@ -29,6 +29,10 @@ public class NetWorld : NetworkBehaviour
 
     readonly NetworkVariable<Vector4> seaByHand = new();   // with the wind by hand: its gusts, the swell's height and length, and 1 for the storm forced overhead
     readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity); // the first breeze (Castaway.BreezeUntil, B35)
+    readonly NetworkVariable<double> gustStrikes = new(double.NaN);
+    readonly NetworkVariable<Vector2> gustPlace = new();
+    readonly NetworkVariable<Vector4> mastPlace = new();
+    readonly NetworkVariable<Quaternion> mastTurn = new(Quaternion.identity);
 
     // The raft's loose parts: where each lies, with its state as the fourth number (0 free, 1 laid, 2 and up held
     // by that client), and how it lies. The host's to keep.
@@ -63,6 +67,24 @@ public class NetWorld : NetworkBehaviour
         if (Castaway.Instance != null) Castaway.Instance.LayPart(part);
     }
 
+    [Rpc(SendTo.Server)]
+    public void TakeMastRpc(RpcParams from = default)
+    {
+        if (VillageMast.Instance != null) VillageMast.Instance.TakeBy((int)from.Receive.SenderClientId);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void DropMastRpc(Vector3 at, Quaternion turn)
+    {
+        if (VillageMast.Instance != null) VillageMast.Instance.DropAt(at, turn);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void StepMastRpc(Vector3 from)
+    {
+        if (VillageMast.Instance != null) VillageMast.Instance.StepBy(from);
+    }
+
     public override void OnNetworkSpawn()
     {
         if (!IsServer) GameClock.UseHost(() => hostClock.Value.At(NetworkManager.ServerTime.Time));
@@ -92,6 +114,8 @@ public class NetWorld : NetworkBehaviour
                 int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | ((cast.Jumps & 0xFF) << 10);
                 if (raftParts.Value != parts) raftParts.Value = parts;
                 if (!breezeUntil.Value.Equals(cast.BreezeUntil)) breezeUntil.Value = cast.BreezeUntil;
+                if (!gustStrikes.Value.Equals(cast.GustStrikes)) gustStrikes.Value = cast.GustStrikes;
+                if (gustPlace.Value != cast.GustPlace) gustPlace.Value = cast.GustPlace;
                 // (Each part's place, when it has moved a hand's breadth or changed hands.)
                 int n = cast.PartCount;
                 if (partPlace.Count != n)
@@ -111,6 +135,13 @@ public class NetWorld : NetworkBehaviour
                     var turn = cast.PartTurn(i);
                     if (Quaternion.Angle(turn, partTurn[i]) > 1.5f) partTurn[i] = turn;
                 }
+            }
+            var mast = VillageMast.Instance;
+            if (mast != null)
+            {
+                var place = mast.Place;
+                if (place.w != mastPlace.Value.w || ((Vector3)place - (Vector3)mastPlace.Value).sqrMagnitude > 0.0009f) mastPlace.Value = place;
+                if (Quaternion.Angle(mast.Turn, mastTurn.Value) > 1.5f) mastTurn.Value = mast.Turn;
             }
             double server = NetworkManager.ServerTime.Time;
             if (hostClock.Value.times != GameClock.Multiplier || System.Math.Abs(GameClock.Now - hostClock.Value.At(server)) > 0.02)
@@ -132,6 +163,9 @@ public class NetWorld : NetworkBehaviour
             return;
         }
         if (cast != null && (raftParts.Value & 512) != 0) cast.BreezeFollow(breezeUntil.Value);
+        if (cast != null && (raftParts.Value & 512) != 0) cast.GustFollow(gustStrikes.Value, gustPlace.Value);
+        if (VillageMast.Instance != null && mastPlace.Value != Vector4.zero) VillageMast.Instance.Show(mastPlace.Value, mastTurn.Value);
+
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
         if (cast != null && (raftParts.Value & 512) != 0 && partPlace.Count == cast.PartCount && partTurn.Count == partPlace.Count)
             for (int i = 0; i < partPlace.Count; i++) cast.ShowPart(i, partPlace[i], partTurn[i]);

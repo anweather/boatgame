@@ -35,6 +35,7 @@ using UnityEngine;
 //   -net-test-still        this machine's player stands still, whatever input there is (a pad left plugged in drifts)
 //   -net-test-breeze       (the host, begun wrecked) once a crew member has joined: the raft made with both aboard, then laid 40 m off the dock's head, so the first breeze is let go (B35)
 //   -net-test-edge         once joined and aboard, this machine's player stands at the starboard edge, hands open (B27: the host's boat should heel to it)
+//   -net-test-gust         (both, begun wrecked) the host sails the raft at the dock from 150 m out until the gust breaks its mast, then ties it at the dock's head; the joiner fetches the village's new mast and steps it (B39)
 public class NetSession : MonoBehaviour
 {
     public const ushort Port = 7777;
@@ -53,7 +54,9 @@ public class NetSession : MonoBehaviour
     string reportFile;
     bool testTiller;
     string filmTo, injectWav;
-    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze;
+    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze, testGust;
+    int gustStep;
+    float gustAt;
     int breezeStep;
     int tieStep;
     int saveStep;
@@ -86,6 +89,7 @@ public class NetSession : MonoBehaviour
         testStill = Array.IndexOf(args, "-net-test-still") >= 0;
         testTie = Array.IndexOf(args, "-net-test-tie") >= 0;
         testBreeze = Array.IndexOf(args, "-net-test-breeze") >= 0;
+        testGust = Array.IndexOf(args, "-net-test-gust") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
@@ -381,6 +385,7 @@ public class NetSession : MonoBehaviour
                 Debug.Log("NET BREEZE the raft laid 40 m off the dock's head at clock " + GameClock.World.ToString("0.00", CultureInfo.InvariantCulture));
             }
         }
+        if (testGust) TestGust();
         if (testPull && Net.IsServer && GameClock.Time > 24f && Sailor.Mine != null)
         {
             testPull = false;
@@ -417,7 +422,58 @@ public class NetSession : MonoBehaviour
         }
     }
 
+    void TestGust()
+    {
+        var c = Castaway.Instance;
+        var village = Village.Instance;
+        if (c == null || village == null || Sailor.Mine == null) return;
+        Boat raft = null;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.design.awash) raft = b;
+        if (raft == null) return;
+        var inv = CultureInfo.InvariantCulture;
+        var home = IslandPlan.Home(village.seed);
+        var toSea = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && c.CanSkip)
+        {
+            if (gustStep == 0) { gustStep = 1; gustAt = GameClock.Time; }
+            else if (gustStep == 1 && GameClock.Time - gustAt > 6f)
+            {
+                gustStep = 2;
+                var sky = Sky.Instance;
+                var way = new Vector3(sky.breezeToward.x, 0f, sky.breezeToward.y).normalized;
+                c.SkipToRaft();
+                var at = village.DockHead - way * 150f;
+                at.y = 0.2f;
+                c.Place(at, Quaternion.LookRotation(way, Vector3.up));
+                raft.Sail.set = 1f;
+                Sailor.Mine.TestTake(Grip.Tiller, Vector2.zero);
+                Debug.Log("NET GUST the raft laid 150 m off the dock's head, both aboard, the sail up, at clock " + GameClock.World.ToString("0.00", inv));
+            }
+            else if (gustStep == 2 && raft.MastBroken) { gustStep = 3; gustAt = GameClock.Time; }
+            else if (gustStep == 3 && GameClock.Time - gustAt > 4f)
+            {
+                gustStep = 4;
+                var side = new Vector3(toSea.z, 0f, -toSea.x);
+                Bollard post = null;
+                foreach (var p in Bollard.All) if (p.above > 1f && (post == null || Vector3.Dot(p.Top - village.DockHead, side) > 0f)) post = p;
+                if (post == null) return;
+                var at = post.Top + toSea * 2.2f - side * 0.6f;
+                at.y = 0.2f;
+                c.Place(at, Quaternion.LookRotation(-toSea, Vector3.up));
+                raft.ShowTie(post, 3f);
+                Debug.Log("NET GUST the host ties the raft at the dock's head at clock " + GameClock.World.ToString("0.00", inv));
+            }
+        }
+        else if (!Net.IsServer && Net.IsConnectedClient && gustStep == 0 && raft.MastBroken && raft.TiedTo != null)
+        {
+            gustStep = 1;
+            Debug.Log("NET GUST the joiner goes for the village's new mast at clock " + GameClock.World.ToString("0.00", inv));
+            StartCoroutine(Probe.Fetch(Sailor.Mine, raft, said => Debug.Log("NET GUST the joiner: " + said), () => false));
+        }
+    }
+
     // What this machine sees, a line a second (for a test of two copies: do they agree?).
+
     void Report()
     {
         var inv = CultureInfo.InvariantCulture;

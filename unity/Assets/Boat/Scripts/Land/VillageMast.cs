@@ -1,0 +1,275 @@
+using UnityEngine;
+
+// The village's new mast (B39; GLOSSARY: new mast): a spar with a sail rolled round it, as the wreck's was, stood
+// in the sand beside the dock's landward end, in every game, for a raft whose mast the first trip's gust took. Taken
+// up by a hand that looks at it (afoot), carried in front while the hand stays closed, and let go looking at a broken
+// mast's step (from the dock or wading beside the boat) it is that boat's new mast (Boat.StepMast), and gone; let go
+// anywhere else it falls, to lie, roll or float there. It has no body in the physics until it is let go somewhere
+// (standing, carried or used it touches nothing). In a session the host keeps where it is and who holds it
+// (Net/NetWorld), and steps it.
+public class VillageMast : MonoBehaviour
+{
+    public static VillageMast Instance { get; private set; }
+
+    public int State { get; private set; }
+    public bool Used => State == 1;
+    public bool HeldHere => mine;
+    public bool Moved => moved;
+    public Vector3 Stands { get; private set; }
+    public Quaternion StandsTurned { get; private set; }
+
+    public const float Length = 4f, Thick = 0.13f;
+
+    Rigidbody body;
+    bool moved, mine, pointed, hidden;
+    float taken;
+
+    static bool Keeper => NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || NetWorld.Instance.IsServer;
+    static int Me => NetWorld.Instance != null && NetWorld.Instance.IsSpawned ? (int)NetWorld.Instance.NetworkManager.LocalClientId : 0;
+
+    public static VillageMast Make(Vector3 foot, Vector3 lean, Material bark, Material cloth)
+    {
+        var go = new GameObject("Village's new mast");
+        var mast = go.AddComponent<VillageMast>();
+        for (int i = 0; i < 2; i++)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            part.name = i == 0 ? "Spar" : "Rolled sail";
+            DestroyImmediate(part.GetComponent<Collider>());
+            part.transform.SetParent(go.transform, false);
+            part.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            part.transform.localPosition = new Vector3(0f, 0f, i == 0 ? 0f : 0.5f);
+            part.transform.localScale = i == 0 ? new Vector3(0.11f, Length * 0.5f, 0.11f) : new Vector3(0.26f, 1.1f, 0.26f);
+            part.GetComponent<MeshRenderer>().sharedMaterial = i == 0 ? bark : cloth;
+        }
+        mast.StandsTurned = Quaternion.LookRotation(Vector3.up + lean * 0.12f, -lean);
+        mast.Stands = foot + mast.StandsTurned * Vector3.forward * (Length * 0.5f - 0.05f);
+        go.transform.SetPositionAndRotation(mast.Stands, mast.StandsTurned);
+        return mast;
+    }
+
+    void OnEnable() => Instance = this;
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public Vector4 Place { get { var p = transform.position; return new Vector4(p.x, p.y, p.z, State); } }
+    public Quaternion Turn => transform.rotation;
+
+    public void Show(Vector4 place, Quaternion turn)
+    {
+        int state = Mathf.RoundToInt(place.w);
+        if (mine)
+        {
+            if (state == 2 + Me || GameClock.Time - taken < 1.5f) return;
+            Release();
+        }
+        State = state;
+        if (state != 0) return;
+        var to = (Vector3)place;
+        bool far = (to - transform.position).sqrMagnitude > 9f;
+        float k = far ? 1f : 1f - Mathf.Exp(-GameClock.Step * 14f);
+        transform.SetPositionAndRotation(Vector3.Lerp(transform.position, to, k), Quaternion.Slerp(transform.rotation, turn, k));
+    }
+
+    public void TakeBy(int who)
+    {
+        if (State == 0) State = 2 + who;
+    }
+
+    public void DropAt(Vector3 at, Quaternion turn)
+    {
+        if (State == 1) return;
+        State = 0;
+        moved = true;
+        transform.SetPositionAndRotation(at, turn);
+        Loosen();
+        body.position = at;
+        body.rotation = turn;
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+    }
+
+    void Loosen()
+    {
+        if (body != null) return;
+        var solid = gameObject.AddComponent<CapsuleCollider>();
+        solid.direction = 2;
+        solid.radius = Thick;
+        solid.height = Length;
+        body = gameObject.AddComponent<Rigidbody>();
+        body.mass = 30f;
+        body.linearDamping = 0.4f;
+        body.angularDamping = 3f;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.isKinematic = !Keeper;
+        gameObject.AddComponent<Flotsam>().radius = Thick;
+    }
+
+    void Settle()
+    {
+        if (body == null) return;
+        Destroy(GetComponent<Flotsam>());
+        Destroy(body);
+        Destroy(GetComponent<Collider>());
+        body = null;
+    }
+
+    public bool StepBy(Vector3 near)
+    {
+        if (State == 1) return false;
+        var boat = BrokenNear(near, 8f);
+        if (boat == null)
+        {
+            DropAt(transform.position, transform.rotation);
+            return false;
+        }
+        boat.StepMast();
+        State = 1;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "MAST the village's new mast stepped on the {0} at {1:0.00} s of the world's clock", boat.design.name, GameClock.World));
+        return true;
+    }
+
+    public void Load(bool used, bool wasMoved, Vector3 at, Quaternion turn)
+    {
+        if (!Keeper) return;
+        Release();
+        if (used) { State = 1; return; }
+        State = 0;
+        if (wasMoved) DropAt(at, turn);
+        else
+        {
+            moved = false;
+            Settle();
+            transform.SetPositionAndRotation(Stands, StandsTurned);
+        }
+    }
+
+    static Boat BrokenNear(Vector3 at, float within)
+    {
+        Boat best = null;
+        float d = within;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        {
+            if (b.Stowed || !b.MastBroken) continue;
+            float far = (b.MastFoot - at).magnitude;
+            if (far < d) { d = far; best = b; }
+        }
+        return best;
+    }
+
+    void Release()
+    {
+        if (!mine) return;
+        mine = false;
+        var s = Sailor.Mine;
+        if (s != null && s.Carrying == 2) s.Carrying = 0;
+    }
+
+    bool LookedAt(Transform eye, float reach, out Vector3 point)
+    {
+        var axis = transform.forward;
+        var end = transform.position - axis * (Length * 0.5f);
+        var w = eye.position - end;
+        float b = Vector3.Dot(axis, eye.forward), d = Vector3.Dot(axis, w), e = Vector3.Dot(eye.forward, w);
+        float under = 1f - b * b;
+        float s = under > 1e-4f ? Mathf.Clamp((d - b * e) / under, 0f, Length) : 0f;
+        point = end + axis * s;
+        float t = Vector3.Dot(point - eye.position, eye.forward);
+        if (t < 0f || t > reach) return false;
+        return (eye.position + eye.forward * t - point).magnitude < Thick + 0.3f;
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("VillageMast.Update");
+        var s = Sailor.Mine;
+        bool keeper = Keeper;
+        if (pointed && s != null) s.LooseAt = null;
+        pointed = false;
+        if ((State == 1) != hidden)
+        {
+            hidden = State == 1;
+            foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = !hidden;
+            if (hidden) Settle();
+        }
+        if (hidden)
+        {
+            Release();
+            return;
+        }
+        var cam = Camera.main;
+        if (State == 0)
+        {
+            if (body != null && body.isKinematic == keeper) body.isKinematic = !keeper;
+        }
+        else if (!mine)
+        {
+            if (body != null) body.isKinematic = true;
+            NetSailor holder = null;
+            foreach (var other in NetSailor.All)
+                if (other != null && !other.IsOwner && (int)other.OwnerClientId == State - 2) holder = other;
+            if (holder != null) Carry(holder.Eyes, holder.LookYaw);
+            else if (keeper) DropAt(transform.position, transform.rotation);
+        }
+        if (s == null || cam == null) return;
+        bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;
+        if (mine)
+        {
+            if (body != null) body.isKinematic = true;
+            Carry(cam.transform.position, cam.transform.eulerAngles.y);
+            s.Carrying = 2;
+            var boat = BrokenNear(cam.transform.position, s.reach + 4f);
+            bool fits = boat != null && Vector3.Angle(cam.transform.forward, boat.MastFoot - cam.transform.position) < 30f;
+            if (fits)
+            {
+                s.LooseAt = boat.MastFoot;
+                pointed = true;
+            }
+            if (!afoot) Let(false);
+            else if (!s.HandHeld) Let(fits);
+            return;
+        }
+        if (State != 0 || !afoot || s.Carrying != 0 || !LookedAt(cam.transform, s.reach + 1.2f, out var at)) return;
+        s.LooseAt = at;
+        pointed = true;
+        if (!s.HandClosed) return;
+        mine = true;
+        taken = GameClock.Time;
+        State = 2 + Me;
+        moved = true;
+        if (!keeper) NetWorld.Instance.TakeMastRpc();
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "MAST the village's new mast taken up at {0:0.00} s of the world's clock", GameClock.World));
+    }
+
+    void Let(bool step)
+    {
+        Release();
+        var at = transform.position;
+        if (step)
+        {
+            if (Keeper) StepBy(Camera.main.transform.position);
+            else
+            {
+                State = 1;
+                NetWorld.Instance.StepMastRpc(Camera.main.transform.position);
+            }
+            return;
+        }
+        if (Keeper) DropAt(at, transform.rotation);
+        else
+        {
+            State = 0;
+            NetWorld.Instance.DropMastRpc(at, transform.rotation);
+        }
+    }
+
+    void Carry(Vector3 eyes, float yaw)
+    {
+        var flat = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        var at = eyes + flat * 1.0f - Vector3.up * 0.85f;
+        transform.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up));
+    }
+}

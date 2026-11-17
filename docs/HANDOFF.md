@@ -55,7 +55,16 @@ and from the overnight run of 2026-11-15/16 (each in the log with its numbers):
   `node tools/pace.mjs day|storm|save|net` checks it in play. Storms keep to lanes across the steering way: none
   ever reaches the home waters for seed 1, so "a storm in 10 minutes" works only where storms pass (`lane`).
 
-Not done: B06 (surf as real waves), B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B36.
+- **B39 the first landing:** the starting wind now holds until you have landed (the raft tied to a dock post, or
+  one of the crew ashore on the home island or the dock). The first time the raft comes within 120 m of the dock
+  with it blowing, a squall comes down the wind from astern: 8 s of warning (a dark band on the water, the wind
+  rising, the mast creaking), then 4 s of gale that breaks a mast with its sail up (lowered in time, it holds);
+  then the starting wind at half, and you row in. The raft starts with no spare spar; a new mast stands by the
+  village dock's landward end. Shared, saved (save version 5), skipped by the skip points. `tools/landing.mjs`,
+  `tools/net.mjs <folder> 120 local gust`.
+
+Not done: B06 (surf as real waves)
+, B07 (the storm's look), B05 (sound), B11, B09, B10, and the new B36.
 
 ## Decisions from the user to keep
 

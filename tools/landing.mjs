@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+// The first landing checked in play (B39): a game begun at the start, the raft laid on the first crossing's line short of the village, sailed at the dock in the starting wind until the gust takes its mast. save saves between the mast breaking and landing, jumps away and loads; sign takes pictures of the warning sign coming from astern. Both drive Play mode in the open Editor.
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import * as editor from './lib/editor.mjs';
+import { setAside, putBack } from './lib/machine.mjs';
+
+const usage = `node tools/landing.mjs save [--from 150]
+    the raft laid so many metres from the dock's head on the first crossing's line and sailed at it until the gust
+    breaks its mast; saved; jumped to the open sea (the mast whole, no starting wind); the save loaded: whether the
+    mast is broken, the gust due again, the starting wind blowing (the save folder is put back after)
+node tools/landing.mjs sign <folder> [--from 135] [--every 1]
+    the same sail at the dock, the view looking astern from the raft: a picture every so many seconds of game time
+    from the warning sign's start until the gust has passed (the folder gets them, and sheet.png if python is there)`;
+
+const args = process.argv.slice(2);
+const mode = args[0];
+if (!mode || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(mode ? 0 : 1); }
+const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash) raft = b;';
+const way = 'var way = new UnityEngine.Vector3(Sky.Instance.breezeToward.x, 0f, Sky.Instance.breezeToward.y).normalized; var head = Village.Instance.DockHead;';
+
+async function begin(from) {
+  await editor.ready();
+  if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null' });
+  await editor.evaluate('Castaway.Instance.Begin(); return 1;');
+  await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
+  await editor.evaluate(`${raft} ${way} var c = Castaway.Instance; c.SkipToRaft();
+var at = head - way * ${from}f; at.y = Sea.Instance.HeightAt(at) + 0.15f;
+c.Place(at, UnityEngine.Quaternion.LookRotation(way, UnityEngine.Vector3.up));
+raft.Sail.set = 1f; Sailor.Mine.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); return 1;`);
+}
+
+async function stop() {
+  await editor.evaluate('GameClock.SetMultiplier(1f); return 1;').catch(() => { });
+  await editor.stopPlay().catch(() => { });
+  await editor.autoTick(false).catch(() => { });
+}
+
+async function save() {
+  const kept = setAside();
+  try {
+    await begin(flag('--from', 150));
+    await editor.evaluate('GameClock.SetMultiplier(2f); return 1;');
+    await editor.until(`${raft} return raft.MastBroken;`, { seconds: 240, what: 'the mast broken by the gust' });
+    await editor.evaluate('GameClock.SetMultiplier(1f); return 1;');
+    const state = `${raft} var c = Castaway.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture;
+var d = (new UnityEngine.Vector2(raft.transform.position.x, raft.transform.position.z) - IslandPlan.Home(1).DockHead).magnitude;
+return string.Format(inv, "the mast {0}, the gust {1} (it struck at {2:0.0} s; the world's clock {3:0.0} s), the starting wind {4}, the raft {5:0} m from the dock's head, a spare spar {6}",
+raft.MastBroken ? "broken" : "whole", c.GustDue ? "still due" : "not due", c.GustStrikes, GameClock.World, c.Breezing ? "blowing" : "not blowing", d, raft.HasSpare ? "aboard" : "not aboard");`;
+    console.log(`before the save: ${editor.text(await editor.evaluate(state))}`);
+    await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
+    await editor.evaluate('Castaway.Instance.SkipToSea(); return 1;');
+    await wait(1500);
+    console.log(`jumped to the open sea: ${editor.text(await editor.evaluate(state))}`);
+    await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
+    await wait(4000);
+    console.log(`the save loaded: ${editor.text(await editor.evaluate(state))}`);
+    await editor.seconds(20);
+    console.log(`20 s later: ${editor.text(await editor.evaluate(state))}`);
+    const said = (await editor.allLogs()).filter((l) => /^(GUST|MAST|BREEZE let go|SAVE)/.test(l));
+    for (const l of said) console.log(`  log: ${l.split('\n')[0].slice(0, 200)}`);
+  } finally {
+    await stop();
+    putBack(kept);
+  }
+}
+
+async function sign(folder) {
+  const out = path.resolve(folder);
+  mkdirSync(out, { recursive: true });
+  const every = flag('--every', 1);
+  try {
+    await begin(flag('--from', 135));
+    await editor.evaluate(`${raft} Sailor.Mine.TestTake(null, UnityEngine.Vector2.zero); Sailor.Mine.TestLook(() => raft.transform.position - raft.transform.forward * 60f - UnityEngine.Vector3.up * 3f); return 1;`);
+    await editor.until('return !double.IsNaN(Castaway.Instance.GustStrikes);', { seconds: 240, every: 100, what: 'the warning sign begun' });
+    const strikes = Number(await editor.evaluate('return Castaway.Instance.GustStrikes;'));
+    let n = 0;
+    for (let t = strikes - 8 + 0.5; t <= strikes + 4.5; t += every) {
+      await editor.until(`return GameClock.World >= ${t};`, { seconds: 120, every: 50 });
+      const name = path.join(out, `sign-${String(++n).padStart(2, '0')}.png`);
+      await editor.capture(name);
+      const at = Number(await editor.evaluate('return GameClock.World - Castaway.Instance.GustStrikes;'));
+      console.log(`${path.basename(name)}: ${at.toFixed(1)} s ${at < 0 ? 'before the gust strikes' : 'after it struck'}`);
+    }
+  } finally {
+    await stop();
+  }
+}
+
+try {
+  if (mode === 'save') await save();
+  else if (mode === 'sign') await sign(args[1] ?? 'sign');
+  else { console.log(usage); process.exit(1); }
+} catch (e) {
+  editor.fail(e);
+}

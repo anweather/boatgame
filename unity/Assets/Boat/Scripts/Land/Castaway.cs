@@ -54,8 +54,18 @@ public class Castaway : MonoBehaviour
     /// to decide; a crew member's machine follows (Net/NetWorld).</summary>
     public double BreezeUntil { get; private set; } = double.NegativeInfinity;
     public bool Breezing => double.IsPositiveInfinity(BreezeUntil);
-    /// <summary>How near the dock's head, and how near the home island's shore, the raft has arrived (m).</summary>
-    public const float ArrivedDock = 60f, ArrivedShore = 30f;
+    public const float GustAt = 120f, GustStrength = 5f, GustLeaves = 0.5f;
+    public static bool GustSparesLowered = true;
+    public bool GustDue { get; private set; }
+    public double GustStrikes { get; private set; } = double.NaN;
+    public Vector2 GustPlace { get; private set; }
+    public float SignFrom { get; private set; } = -1f;
+    public float StruckFrom { get; private set; } = -1f;
+    public float MastBrokeFrom { get; private set; } = -1f;
+    public double MastBrokeAt { get; private set; } = double.NaN;
+    public string LandedBy { get; private set; }
+    IslandPlan home;
+    bool gustSaid, gustTook, mastWas;
 
     IslandPlan plan;
     Quaternion siteTurn;
@@ -161,6 +171,8 @@ public class Castaway : MonoBehaviour
         Instance = this;
         var args = System.Environment.GetCommandLineArgs();
         Wanted = !Application.isEditor && System.Array.IndexOf(args, "-aboard") < 0 && System.Array.IndexOf(args, "-bench") < 0;
+        int spares = System.Array.IndexOf(args, "-gust-spares-lowered");
+        GustSparesLowered = spares < 0 || spares + 1 >= args.Length || args[spares + 1] != "0";
         // (The screen's size and full screen or not are the player's settings: Play/Settings, from PauseMenu.)
     }
 
@@ -186,6 +198,7 @@ public class Castaway : MonoBehaviour
         Camp = new Vector3(plan.village.x, plan.Height(plan.village) + 0.05f, plan.village.y);
         siteTurn = Quaternion.LookRotation(way, Vector3.up);
         BreezeUntil = double.PositiveInfinity;
+        GustDue = true;
         Blow();
         StartCoroutine(Run());
     }
@@ -195,21 +208,92 @@ public class Castaway : MonoBehaviour
     {
         var sky = Sky.Instance;
         if (sky == null || plan == null) return;
+        home ??= IslandPlan.Home(seed);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        float dock = raft != null ? (new Vector2(raft.transform.position.x, raft.transform.position.z) - home.DockHead).magnitude : -1f;
         if (Breezing && Done && raft != null && !raft.Stowed && Keeper)
         {
-            var home = IslandPlan.Home(seed);
-            var at = new Vector2(raft.transform.position.x, raft.transform.position.z);
-            float dock = (at - home.DockHead).magnitude;
-            if (dock < ArrivedDock || (at - home.centre).magnitude < home.radius + ArrivedShore)
+            string landed = Landed();
+            if (landed != null)
             {
                 BreezeUntil = GameClock.World;
-                Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                    "BREEZE let go at {0:0} s of the world's clock, the raft {1:0} m from the dock's head", BreezeUntil, dock));
+                GustDue = false;
+                LandedBy = landed;
+                Debug.Log(string.Format(inv, "BREEZE let go at {0:0.0} s of the world's clock: {1}, the raft {2:0} m from the dock's head", BreezeUntil, landed, dock));
             }
+            else if (GustDue && dock < GustAt)
+            {
+                GustDue = false;
+                var going = raft.Body.linearVelocity;
+                GustStrikes = GameClock.World + Sky.GustWarns;
+                GustPlace = new Vector2(raft.transform.position.x + going.x * Sky.GustWarns, raft.transform.position.z + going.z * Sky.GustWarns);
+                SignFrom = dock;
+                Debug.Log(string.Format(inv, "GUST the warning sign at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head: the gust strikes at {2:0.00} s", GameClock.World, dock, GustStrikes));
+            }
+        }
+        bool blowing = !double.IsNaN(GustStrikes) && GameClock.World < GustStrikes + Sky.GustHolds;
+        if (raft != null && blowing && !gustSaid && GameClock.World >= GustStrikes)
+        {
+            gustSaid = true;
+            StruckFrom = dock;
+            Debug.Log(string.Format(inv, "GUST strikes at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head, the sail {2:0%} up", GameClock.World, dock, raft.Sail != null ? raft.Sail.set : 0f));
+        }
+        if (raft != null && Keeper && blowing && !GustSparesLowered && !gustTook && !raft.MastBroken && GameClock.World >= GustStrikes + Sky.GustRises)
+        {
+            gustTook = true;
+            raft.BreakMast();
+        }
+        if (raft != null && raft.MastBroken != mastWas)
+        {
+            mastWas = raft.MastBroken;
+            if (mastWas)
+            {
+                MastBrokeAt = GameClock.World;
+                MastBrokeFrom = dock;
+            }
+            Debug.Log(string.Format(inv, "MAST {0} at {1:0.00} s of the world's clock, the raft {2:0.0} m from the dock's head", mastWas ? "the mast broke" : "a mast stepped again", GameClock.World, dock));
         }
         sky.breezeToward = plan.villageWay;
         sky.breezeStrength = IslandPlan.BreezeStrength;
         sky.breezeUntil = BreezeUntil;
+        sky.gustStrikes = GustStrikes;
+        sky.gustPlace = GustPlace;
+        sky.gustStrength = GustStrength;
+        sky.gustLeaves = GustLeaves;
+    }
+
+    string Landed()
+    {
+        if (raft.TiedTo != null) return "the raft made fast to post " + raft.TiedTo.Index;
+        var s = Sailor.Mine;
+        if (s != null && !s.Aboard && !s.Swimming && s.HangingOn == null && !s.Diving && AtHome(s.transform.position)) return "this machine's player stepped ashore";
+        foreach (var o in NetSailor.All)
+            if (o != null && !o.IsOwner && o.OnBoat == null && !o.InWater && AtHome(o.Feet)) return "player " + o.OwnerClientId + " stepped ashore";
+        return null;
+    }
+
+    bool AtHome(Vector3 at) => (new Vector2(at.x, at.z) - home.centre).magnitude < (home.dockFrom - home.centre).magnitude + home.dockLength + 8f;
+
+    public void GustFollow(double strikes, Vector2 place)
+    {
+        if (!Begun) return;
+        GustStrikes = strikes;
+        GustPlace = place;
+    }
+
+    public void SkipTheGust()
+    {
+        GustDue = false;
+        GustStrikes = double.NaN;
+        if (raft == null || raft.remote) return;
+        if (raft.MastBroken) raft.StepMast();
+        raft.Spare(true);
+    }
+
+    public void StartingWindLetGoAt(double at)
+    {
+        BreezeUntil = at;
+        SkipTheGust();
     }
 
     /// <summary>The first breeze as the host has it (a crew member's machine).</summary>
@@ -230,6 +314,7 @@ public class Castaway : MonoBehaviour
         if (raft != null)
         {
             raft.Stow(true);
+            raft.Spare(false);
             raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
         }
         // Onto the beach, looking out to sea, where the smoke is. (The island's ground is still being
@@ -448,6 +533,9 @@ public class Castaway : MonoBehaviour
         public bool begun, done, storm, mast;
         /// <summary>The first breeze still blows (B35). A save from before there was one has none.</summary>
         public bool breeze;
+        public bool gusted, gustHad;
+        public double gustAt;
+        public Vector2 gustPlace;
         public int logs;
         public Vector3[] partAt;
         public Quaternion[] partTurn;
@@ -460,7 +548,7 @@ public class Castaway : MonoBehaviour
 
     public Saved Save()
     {
-        var saved = new Saved { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced, breeze = Breezing };
+        var saved = new Saved { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced, breeze = Breezing, gusted = !GustDue, gustHad = !double.IsNaN(GustStrikes), gustAt = double.IsNaN(GustStrikes) ? 0.0 : GustStrikes, gustPlace = GustPlace };
         saved.partAt = new Vector3[items.Length];
         saved.partTurn = new Quaternion[items.Length];
         saved.partLaid = new bool[items.Length];
@@ -492,6 +580,10 @@ public class Castaway : MonoBehaviour
         }
         if (!Done && saved.done && s != null) Finish(s);
         BreezeUntil = BreezeLoaded(saved);
+        GustDue = Breezing && !saved.gusted;
+        GustStrikes = saved.gustHad ? saved.gustAt : double.NaN;
+        GustPlace = saved.gustPlace;
+        gustSaid = gustTook = saved.gustHad && GameClock.World >= GustStrikes;
         Storm(saved.storm);
     }
 
@@ -537,7 +629,8 @@ public class Castaway : MonoBehaviour
         if (!CanSkip) return;
         SkipToRaft();
         Storm(false);
-        BreezeUntil = double.NegativeInfinity; // (jumped past the first crossing: the weather as it is)
+        BreezeUntil = double.NegativeInfinity;
+        SkipTheGust();
         var home = IslandPlan.Home(seed);
         var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
         Put(new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + 12f), Quaternion.LookRotation(-way, Vector3.up));
@@ -549,6 +642,7 @@ public class Castaway : MonoBehaviour
         if (!CanSkip) return;
         SkipToRaft();
         BreezeUntil = double.NegativeInfinity;
+        SkipTheGust();
         Storm(true);
         // (Bow to the seas, as a raft lying to them would be.)
         var sea = Sea.Instance;
@@ -563,6 +657,7 @@ public class Castaway : MonoBehaviour
         SkipToRaft();
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
+        SkipTheGust();
         var sea = Sea.Instance;
         var with = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
         Put(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
@@ -621,11 +716,8 @@ public class Castaway : MonoBehaviour
         if (kb != null && kb.f8Key.wasPressedThisFrame) SkipToStorm();
         if (kb != null && kb.f9Key.wasPressedThisFrame) SkipToSea();
         var s = Sailor.Mine;
-        if (Done || s == null)
-        {
-            if (s != null) s.LooseAt = null;
-            return;
-        }
+        if (Done || s == null) return;
+
         if (LogsPlaced >= Logs && MastPlaced)
         {
             Finish(s);

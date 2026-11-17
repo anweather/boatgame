@@ -33,6 +33,25 @@ public class Sky : MonoBehaviour
     public double breezeUntil = double.NegativeInfinity;
     /// <summary>How long the first breeze takes to give way to the weather's own wind (s).</summary>
     public const float BreezeFades = 90f;
+    public double gustStrikes = double.NaN;
+    public Vector2 gustPlace;
+    public float gustStrength, gustLeaves = 1f;
+    public const float GustWarns = 8f, GustHolds = 4f, GustRises = 0.5f, GustRuns = 14f, GustWide = 70f;
+
+    public float GustComing
+    {
+        get
+        {
+            if (double.IsNaN(gustStrikes)) return 0f;
+            double t = GameClock.World - gustStrikes;
+            if (t < -GustWarns) return 0f;
+            if (t < 0.0) return (float)((t + GustWarns) / GustWarns);
+            if (t < GustHolds) return 1f;
+            return Mathf.Clamp01(1f - (float)(t - GustHolds) / GustRises);
+        }
+    }
+
+    public bool GustWarning => !double.IsNaN(gustStrikes) && GameClock.World >= gustStrikes - GustWarns && GameClock.World < gustStrikes;
 
     [Header("Sun and air")]
     [Tooltip("The time of day (hours, 0-24): where the sun is. The test's 9 and 0 keys move it for now; the shared clock will later.")]
@@ -267,6 +286,7 @@ public class Sky : MonoBehaviour
         Shader.SetGlobalFloat(FromPassId, 0f);
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
+        Gust();
         if (probe != null && GameClock.Reached(nextProbe) && !noProbe)
         {
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
@@ -446,8 +466,39 @@ public class Sky : MonoBehaviour
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
         var own = Felt(sea.weather, windHere, h);
+        ownHere = own;
         sea.weather = Breeze(own, GameClock.World);
         SayBreeze(own, sea.weather, GameClock.World);
+    }
+
+    SeaWeather ownHere;
+    static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay");
+
+    void Gust()
+    {
+        double t = double.IsNaN(gustStrikes) ? double.NegativeInfinity : GameClock.World - gustStrikes;
+        float shown = double.IsInfinity(t) ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-GustWarns, -GustWarns + 2f, (float)t)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(GustHolds, GustHolds + 20f, (float)t)));
+        var way = breezeToward.sqrMagnitude > 0.01f ? breezeToward.normalized : Vector2.up;
+        Shader.SetGlobalVector(SquallId, shown > 0f ? new Vector4(gustPlace.x, gustPlace.y, (float)(-t * GustRuns), shown) : Vector4.zero);
+        Shader.SetGlobalVector(SquallWayId, new Vector4(way.x, way.y, GustWide, GustRuns * GustHolds));
+        var sea = Sea.Instance;
+        if (!Application.isPlaying || !driveSea || sea == null || t < -0.1 || t > GustHolds + GustRises + 1.0) return;
+        var w = sea.weather;
+        var felt = Breeze(ownHere, GameClock.World);
+        w.windStrength = felt.windStrength;
+        w.windToward = felt.windToward;
+        w.gusts = felt.gusts;
+        sea.weather = w;
+    }
+
+    float BreezeNow(double time, bool felt)
+    {
+        if (double.IsNaN(gustStrikes) || time < gustStrikes) return breezeStrength;
+        float after = (float)(time - gustStrikes), calmer = breezeStrength * gustLeaves;
+        if (!felt) return after < GustHolds + GustRises ? breezeStrength : calmer;
+        if (after < GustRises) return Mathf.Lerp(breezeStrength, gustStrength, after / GustRises);
+        if (after < GustHolds) return gustStrength;
+        return Mathf.Lerp(gustStrength, calmer, (after - GustHolds) / GustRises);
     }
 
     // The first breeze in the log (B35's proofs): a line a minute while it blows, and once let go, at 0, 30, 60, 90
@@ -482,7 +533,7 @@ public class Sky : MonoBehaviour
 
     // The first breeze in place of the weather's wind at a time of the world's clock (B35): all of it before
     // breezeUntil, none of it BreezeFades seconds after, turning and changing strength evenly between.
-    SeaWeather Breeze(SeaWeather w, double time)
+    SeaWeather Breeze(SeaWeather w, double time, bool felt = true)
     {
         if (breezeStrength <= 0f || breezeToward.sqrMagnitude < 0.01f) return w;
         double since = time - breezeUntil;
@@ -491,7 +542,7 @@ public class Sky : MonoBehaviour
         var steady = breezeToward.normalized;
         float turn = Vector2.SignedAngle(steady, w.windToward) * k * Mathf.Deg2Rad;
         w.windToward = new Vector2(steady.x * Mathf.Cos(turn) - steady.y * Mathf.Sin(turn), steady.x * Mathf.Sin(turn) + steady.y * Mathf.Cos(turn));
-        w.windStrength = Mathf.Lerp(breezeStrength, w.windStrength, k);
+        w.windStrength = Mathf.Lerp(BreezeNow(time, felt), w.windStrength, k);
         w.gusts = Mathf.Lerp(0.15f, w.gusts, k);
         return w;
     }
@@ -516,7 +567,7 @@ public class Sky : MonoBehaviour
         double weather = Pace.Weather(time);
         WeatherCells.Now(seed, weather, placeHere, pastSystems);
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
-        return Breeze(Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h), time);
+        return Breeze(Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h), time, false);
     }
 
     // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.

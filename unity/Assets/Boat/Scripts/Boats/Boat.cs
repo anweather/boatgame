@@ -622,7 +622,7 @@ public class Boat : MonoBehaviour
     }
 
     // The mast goes over the side, to leeward, and the sail with it.
-    void BreakMast()
+    public void BreakMast()
     {
         MastBroken = true;
         Sail.area = 0f;
@@ -1036,6 +1036,23 @@ public class Boat : MonoBehaviour
         var spar = AddHandle(look, Grip.Spar, 0, new Vector3(beamHalf * 0.35f, floor + 0.06f, -0.2f));
         spar.carried = true;
         Round(spar.transform, "Spar", trimMaterial, Vector3.zero, 0.09f, Mathf.Min(3f, design.length * 0.6f), Quaternion.Euler(90f, 0f, 0f));
+        spareSpar = spar;
+    }
+
+    Handle spareSpar;
+
+    public bool HasSpare => spareSpar != null && Handles.Contains(spareSpar);
+
+    public void Spare(bool aboard)
+    {
+        if (spareSpar == null || HasSpare == aboard) return;
+        if (aboard)
+        {
+            Handles.Add(spareSpar);
+            spareSpar.transform.localPosition = spareSpar.Rest;
+        }
+        else Handles.Remove(spareSpar);
+        spareSpar.gameObject.SetActive(aboard);
     }
 
     /// <summary>The rudder's blade as drawn (a raft's or a dugout's: its steering oar's), and a point on its trailing edge;

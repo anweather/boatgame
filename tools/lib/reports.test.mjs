@@ -140,3 +140,12 @@ test('a warp run never hurried says how few lines it had at times 2', () => {
     'client: the whole game was never hurried (0 lines at times 2)',
   ]);
 });
+
+test('the gust on both machines: when the mast broke and was stepped again, and how far apart', () => {
+  const host = "MAST the mast broke at 120.50 s of the world's clock, the raft 103.0 m from the dock's head\nMAST a mast stepped again at 200.00 s of the world's clock\n";
+  const client = "MAST the mast broke at 120.58 s of the world's clock, the raft 103.1 m from the dock's head\nMAST the village's new mast taken up at 180.25 s of the world's clock\n";
+  const lines = reports.gust({ host, client });
+  assert.equal(lines[0], "gust: the mast broke on the host at 120.50 s, on the joiner at 120.58 s of the world's clock: 0.08 s apart");
+  assert.equal(lines[1], 'gust: a mast stepped again on the host at 200.00 s, on the joiner never');
+  assert.equal(lines[2], "gust: the joiner took the village's new mast up at 180.25 s");
+});

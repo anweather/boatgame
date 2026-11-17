@@ -51,7 +51,19 @@ public class TourRunner : MonoBehaviour
         File.WriteAllText(file, string.Join("\n", lines) + "\n"); // (LF, as the repository is)
     }
 
+    static string FirstTrip(Castaway c, double from, double arrived)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (c.SignFrom < 0f) return " | no gust";
+        string said = string.Format(inv, " | the warning sign {0:0.0} m from the dock's head, the gust {1:0.0} m", c.SignFrom, c.StruckFrom);
+        if (double.IsNaN(c.MastBrokeAt)) return said + ", the mast held";
+        double into = c.MastBrokeAt - from;
+        return said + string.Format(inv, ", the mast broke {0:0.0} m, {1:0} min {2:00} s into the trip; within 10 m of the dock's head {3:0} s after it broke",
+            c.MastBrokeFrom, (int)into / 60, (int)into % 60, arrived - c.MastBrokeAt);
+    }
+
     IEnumerator Leg(Probe p)
+
     {
         while (!p.Finished) yield return null;
         Line(p.Report());
@@ -115,19 +127,59 @@ public class TourRunner : MonoBehaviour
             yield return Leg(p);
         }
 
-        // 9. The first crossing, while the world is fresh: the raft built where it is built, the sail up, the
-        // helm for the village's dock head, until within 30 m or 40 minutes of game time.
         Clear();
+        double lag = GameClock.Now - GameClock.TimeAsDouble;
         c.SkipToRaft();
         c.Place(Afloat(c.Site), Quaternion.LookRotation(wreckWay, up));
         c.SkipToRaft();
         raft.Sail.set = 1f;
         s.TestTake(Grip.Tiller, Vector2.zero);
         p.Begin("9 the first crossing", wreckWay);
+        double tripFrom = GameClock.World;
+        p.ArriveWithin = 10f;
         p.SteerTo(Village.Instance.DockHead);
         p.Hurry(1f, 2400f);
-        yield return Leg(p);
+        float lowerAt = -1f;
+        for (int i = 0; i + 1 < args.Length; i++)
+            if (args[i] == "-tour-lower-sail") float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out lowerAt);
+        bool lowered = false, raised = false;
+        while (!p.Finished)
+        {
+            if (raft.MastBroken) raft.row = 1f;
+            if (lowerAt >= 0f && !double.IsNaN(c.GustStrikes))
+            {
+                if (!lowered && GameClock.World >= c.GustStrikes - Sky.GustWarns + lowerAt)
+                {
+                    lowered = true;
+                    raft.Sail.set = 0f;
+                    Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TOUR the sail lowered {0:0.0} s into the warning sign, at {1:0.00} s of the world's clock", lowerAt, GameClock.World));
+                }
+                if (lowered && !raised && !raft.MastBroken && GameClock.World >= c.GustStrikes + Sky.GustHolds + 1f)
+                {
+                    raised = true;
+                    raft.Sail.set = 1f;
+                    Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TOUR the sail raised again at {0:0.00} s of the world's clock", GameClock.World));
+                }
+            }
+            yield return null;
+        }
+        double arrivedAt = GameClock.World;
         p.SteerTo(null);
+        p.ArriveWithin = 30f;
+        Line(p.Report() + FirstTrip(c, tripFrom, arrivedAt));
+        Clear();
+        p.TieUp();
+        yield return Leg(p);
+        Clear();
+        p.NewMast();
+        yield return Leg(p);
+        Clear();
+        double afterTrip = clock + (quick ? 351.525 : 398.9875);
+        c.StartingWindLetGoAt(afterTrip - (quick ? 18.325 : 18.0875));
+        while (System.Math.Abs(System.Math.IEEERemainder(GameClock.TimeAsDouble - (afterTrip - lag), 10.0)) > 0.004) yield return null;
+        GameClock.UseScript(afterTrip - 20.0);
+        while (GameClock.Now < afterTrip - 0.006) yield return null;
+
 
         // 2. Away from the wreck island under sail.
         Clear();
