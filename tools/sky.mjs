@@ -5,6 +5,7 @@ import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { root } from './lib/machine.mjs';
 import { readViews, forced } from './lib/views.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/sky.mjs <folder> [views file] [--stop]
   views file (default tools/sky-views.txt), one view a line:
@@ -22,6 +23,7 @@ mkdirSync(out, { recursive: true });
 const r = async (code) => editor.text(await editor.evaluate(code));
 
 try {
+  await take('sky.mjs');
   await editor.ready();
   console.log(await r(`UnityEditor.AssetDatabase.Refresh();
 foreach (var p in new[]{"Assets/Boat/Shaders/Sky.shader","Assets/Boat/Shaders/CloudPass.shader"}) UnityEditor.AssetDatabase.ImportAsset(p, UnityEditor.ImportAssetOptions.ForceUpdate);

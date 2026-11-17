@@ -1,19 +1,20 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import path, { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = join(root, 'docs', 'backlog', 'tasks.json');
 const statuses = ['ready', 'doing', 'done', 'blocked', 'decide', 'later'];
 const lanes = ['pc', 'mac'];
+const takers = { pc: 'pc', pc2: 'pc', mac: 'mac' };
 const people = ['builder', 'curator', 'user', 'mac'];
 const usage = `node tools/backlog.mjs <command>
   next [who]            what can be started now, in order (who: ${people.join(', ')})
   list [status]         every task, or those with one status
   show <id>             one task, what it needs and what needs it
-  next builder <lane>   the same, for one machine's builder (lane: ${lanes.join(', ')})
-  take <lane>           take the first task that machine's builder can start: marks it doing, by that machine
+  next builder <taker>  the same, for one machine's builder (taker: ${Object.keys(takers).join(', ')}; pc2 is the PC's second clone, pc's lane)
+  take <taker>          take the first task that machine's builder can start: marks it doing, by that taker
   set <id> <status>     change a task's status (${statuses.join(', ')}) and rewrite docs/BACKLOG.md
   check                 fail on an unknown id, a cycle, a bad status, a ready task with no spec
   render                rewrite docs/BACKLOG.md from tasks.json`;
@@ -67,61 +68,71 @@ function render(data) {
   writeFileSync(join(root, 'docs', 'BACKLOG.md'), out.join('\n'));
 }
 
-const [command, a, b] = process.argv.slice(2);
-const startable = (data, lane) => data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && t.who === 'builder' && (!t.lane || t.lane === lane));
-const data = load();
-const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
-
-if (command === 'next') {
-  const bad = problems(data);
-  if (bad.length) fail(bad);
-  if (b && !lanes.includes(b)) fail([`lane must be one of: ${lanes.join(', ')}`]);
-  const can = b ? startable(data, b) : data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && (!a || t.who === a));
-  const doing = data.tasks.filter((t) => t.status === 'doing' && (!a || t.who === a));
-  if (doing.length) console.log('In hand:\n' + doing.map((t) => '  ' + line(data, t)).join('\n'));
-  console.log(can.length ? 'Can be started, in order:\n' + can.map((t) => '  ' + line(data, t)).join('\n') : 'Nothing can be started.');
-  const ask = data.tasks.filter((t) => t.status === 'decide');
-  if (ask.length && !a) console.log('Waiting on an answer from the user:\n' + ask.map((t) => '  ' + line(data, t)).join('\n'));
-} else if (command === 'list') {
-  console.log(data.tasks.filter((t) => !a || t.status === a).map((t) => line(data, t)).join('\n'));
-} else if (command === 'show') {
-  const t = data.tasks.find((x) => x.id === a);
-  if (!t) fail([`no task ${a}`]);
-  console.log(line(data, t));
-  if (t.spec) console.log(`  spec: ${t.spec}`);
-  for (const n of t.needs) console.log('  needs: ' + line(data, data.tasks.find((x) => x.id === n)));
-  for (const x of data.tasks.filter((x) => x.needs.includes(t.id))) console.log('  needed by: ' + line(data, x));
-} else if (command === 'set') {
-  const t = data.tasks.find((x) => x.id === a);
-  if (!t) fail([`no task ${a}`]);
-  if (!statuses.includes(b)) fail([`status must be one of: ${statuses.join(', ')}`]);
-  t.status = b;
-  const bad = problems(data);
-  if (bad.length) fail(bad);
-  save(data);
-  render(data);
-  console.log(line(data, t));
-} else if (command === 'take') {
-  if (!lanes.includes(a)) fail([`lane must be one of: ${lanes.join(', ')}`]);
-  const bad = problems(data);
-  if (bad.length) fail(bad);
-  const t = startable(data, a)[0];
-  if (!t) { console.log('Nothing can be started.'); process.exit(2); }
+export const startable = (data, taker) => data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && t.who === 'builder' && (!t.lane || t.lane === takers[taker]));
+export function takeFor(data, taker) {
+  const t = startable(data, taker)[0];
+  if (!t) return null;
   t.status = 'doing';
-  t.by = a;
-  save(data);
-  render(data);
-  console.log(line(data, t));
-  console.log(`  spec: ${t.spec}`);
-} else if (command === 'check') {
-  const bad = problems(data);
-  if (bad.length) fail(bad);
-  console.log(`${data.tasks.length} tasks, no problems`);
-} else if (command === 'render') {
-  const bad = problems(data);
-  if (bad.length) fail(bad);
-  render(data);
-  console.log('docs/BACKLOG.md written');
-} else {
-  console.log(usage);
+  t.by = taker;
+  return t;
 }
+
+function main() {
+  const [command, a, b] = process.argv.slice(2);
+  const data = load();
+  const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
+
+  if (command === 'next') {
+    const bad = problems(data);
+    if (bad.length) fail(bad);
+    if (b && !takers[b]) fail([`taker must be one of: ${Object.keys(takers).join(', ')}`]);
+    const can = b ? startable(data, b) : data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && (!a || t.who === a));
+    const doing = data.tasks.filter((t) => t.status === 'doing' && (!a || t.who === a));
+    if (doing.length) console.log('In hand:\n' + doing.map((t) => '  ' + line(data, t)).join('\n'));
+    console.log(can.length ? 'Can be started, in order:\n' + can.map((t) => '  ' + line(data, t)).join('\n') : 'Nothing can be started.');
+    const ask = data.tasks.filter((t) => t.status === 'decide');
+    if (ask.length && !a) console.log('Waiting on an answer from the user:\n' + ask.map((t) => '  ' + line(data, t)).join('\n'));
+  } else if (command === 'list') {
+    console.log(data.tasks.filter((t) => !a || t.status === a).map((t) => line(data, t)).join('\n'));
+  } else if (command === 'show') {
+    const t = data.tasks.find((x) => x.id === a);
+    if (!t) fail([`no task ${a}`]);
+    console.log(line(data, t));
+    if (t.spec) console.log(`  spec: ${t.spec}`);
+    for (const n of t.needs) console.log('  needs: ' + line(data, data.tasks.find((x) => x.id === n)));
+    for (const x of data.tasks.filter((x) => x.needs.includes(t.id))) console.log('  needed by: ' + line(data, x));
+  } else if (command === 'set') {
+    const t = data.tasks.find((x) => x.id === a);
+    if (!t) fail([`no task ${a}`]);
+    if (!statuses.includes(b)) fail([`status must be one of: ${statuses.join(', ')}`]);
+    t.status = b;
+    const bad = problems(data);
+    if (bad.length) fail(bad);
+    save(data);
+    render(data);
+    console.log(line(data, t));
+  } else if (command === 'take') {
+    if (!takers[a]) fail([`taker must be one of: ${Object.keys(takers).join(', ')}`]);
+    const bad = problems(data);
+    if (bad.length) fail(bad);
+    const t = takeFor(data, a);
+    if (!t) { console.log('Nothing can be started.'); process.exit(2); }
+    save(data);
+    render(data);
+    console.log(line(data, t));
+    console.log(`  spec: ${t.spec}`);
+  } else if (command === 'check') {
+    const bad = problems(data);
+    if (bad.length) fail(bad);
+    console.log(`${data.tasks.length} tasks, no problems`);
+  } else if (command === 'render') {
+    const bad = problems(data);
+    if (bad.length) fail(bad);
+    render(data);
+    console.log('docs/BACKLOG.md written');
+  } else {
+    console.log(usage);
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

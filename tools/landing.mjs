@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { setAside, putBack } from './lib/machine.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/landing.mjs save [--from 150]
     the raft laid so many metres from the dock's head on the first crossing's line and sailed at it until the gust
@@ -92,6 +93,7 @@ async function sign(folder) {
 }
 
 try {
+  await take(`landing.mjs ${mode}`);
   if (mode === 'save') await save();
   else if (mode === 'sign') await sign(args[1] ?? 'sign');
   else { console.log(usage); process.exit(1); }

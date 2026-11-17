@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/pace.mjs day [--times 4]
     a day of 10 minutes and the weather at twice the pace: the sun's height over 1150 s of game time (each sunset and
@@ -505,6 +506,8 @@ async function net() {
 }
 
 try {
+  const pictures = ['sizes', 'seas', 'horizon'].includes(mode) && args[1] && !args[1].startsWith('--');
+  if (pictures || mode === 'net' || mode === 'save') await take(`pace.mjs ${mode}`);
   if (mode === 'day') await day();
   else if (mode === 'storm') await storm();
   else if (mode === 'save') await save();

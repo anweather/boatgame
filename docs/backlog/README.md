@@ -54,6 +54,27 @@ builds it (none: either).
 - **When your task is done or blocked, take the next.** Stop when
   `take` says nothing can be started, or when the same kind of failure
   has blocked two tasks in a row.
+- **A second builder on the PC (T07):** the PC has a second clone,
+  `C:\Users\Andrew\Development\boatgame-2`, with its own Editor (open it
+  from that folder by its full path: `unity open "<the clone>\unity"`; the
+  `unity` command and the tools find the Editor by the folder they are run
+  in), its own `Library` and its own build. Its builder takes with
+  `node tools/backlog.mjs take pc2`: the first startable `pc` task not in
+  hand, marked `by pc2`; the first clone's builder takes with `take pc`.
+  Work only in your own clone: never run git, `unity` or a tool in the
+  other's folder, and stop only your own Editor (by the pid `unity status`
+  shows for your project, never by name). The two clones are one machine:
+  they share the PC's kept files (`tools/tour.txt`, `tools/tour-quick.txt`),
+  and the scripted run's hash is the same from both on one commit. Copy the
+  robot figure (`unity/Assets/Starter Assets`, not in git) into a new clone
+  before its first import, or the scripted run's body lines differ. The
+  clones also share the graphics card, the save folder and the settings, so
+  every tool that measures frame times or takes pictures, or sets the save
+  folder aside, takes the **graphics lock** first (`unity/CLAUDE.md`): the
+  second waits, saying for whom, and goes on when the first is done.
+  Compiling, the tests and an import are not locked: a measurement made
+  while the other clone compiles or imports can be slower; run it again if
+  it breaks the 7% rule.
 - **Never run git commands that move files under an open Editor**
   (`stash`, `checkout` of another branch, `rebase`) while it is in Play
   mode or mid-import: wait for `unity status` to say ready, and rebuild
@@ -65,7 +86,7 @@ builds it (none: either).
   driven through the `unity` CLI against the open Editor; there is no
   headless path. If `unity status` does not answer, stop and say so in
   `docs/backlog/LOG.md`: nothing else can be done.
-- **One agent at a time on a machine.** Each machine has one Editor and one build folder.
+- **One agent at a time in a clone.** Each clone has one Editor and one build folder; the PC has two clones (above).
 - `git status` is clean and you are on `u1-sailing-test`, up to date.
 - Run the baseline once and keep its output: the tests (`node tools/tests.mjs`), the scripted run (`tools/tour.mjs`),
   `tools/build.mjs`, `tools/net.mjs <folder> 30`. If the baseline itself

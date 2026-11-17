@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import * as editor from './lib/editor.mjs';
 import { here as machine, root } from './lib/machine.mjs';
 import { readViews } from './lib/views.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/surf.mjs [--stop]                       the drawn and the floated-on surf at twenty places, and whether they agree to 5 cm
 node tools/surf.mjs shots <folder> [seconds] [views]   pictures of the surf (views: tools/surf-views.txt)`;
@@ -42,6 +43,7 @@ var sea = Sea.Instance; var w = sea.weather; w.windToward = new UnityEngine.Vect
 }
 
 try {
+  if (args[0] === 'shots') await take('surf.mjs shots');
   await editor.ready();
   await editor.play();
   if (args[0] === 'shots') await shots(args[1] ?? 'surf-shots', Number(args[2] ?? 12), path.resolve(args[3] ?? path.join(root, 'tools', 'surf-views.txt')));

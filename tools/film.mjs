@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { filmSummary } from './lib/frames.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = 'node tools/film.mjs <folder> [seconds, default 10]';
 const args = process.argv.slice(2);
@@ -13,6 +14,7 @@ const seconds = args[1] ?? '10';
 mkdirSync(out, { recursive: true });
 
 try {
+  await take('film.mjs');
   await editor.ready();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && Sea.Instance != null && UnityEngine.Time.time > 4f' });
   await editor.evaluate(`var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; fm.Record(@"${out}", ${seconds}f, 30f); return 1;`);

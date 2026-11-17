@@ -69,8 +69,10 @@ export function runGame(args, { timeoutSeconds, game = here.game } = {}) {
 export function stopGames(children = []) {
   for (const c of children) if (c.exitCode === null) c.kill('SIGKILL');
   try {
-    if (process.platform === 'win32') execFileSync('taskkill', ['/IM', here.processName, '/F'], { stdio: 'ignore' });
-    else execFileSync('pkill', ['-9', '-f', here.game], { stdio: 'ignore' });
+    if (process.platform === 'win32') {
+      const game = here.game.replace(/'/g, "''");
+      execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='${here.processName}'" | Where-Object { $_.ExecutablePath -eq '${game}' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`], { stdio: 'ignore' });
+    } else execFileSync('pkill', ['-9', '-f', here.game], { stdio: 'ignore' });
   } catch { }
 }
 

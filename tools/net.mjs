@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path';
 import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs';
 import * as reports from './lib/reports.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
@@ -40,6 +41,7 @@ if (!existsSync(here.game)) { console.log('no build: node tools/build.mjs first'
 const at = (n) => path.join(out, n);
 const common = [...(flags.aboard ? ['-aboard'] : []), '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'];
 const read = (n) => (existsSync(at(n)) ? readFileSync(at(n), 'utf8') : '');
+await take('net.mjs');
 const kept = setAside();
 const games = [];
 let code = 0;

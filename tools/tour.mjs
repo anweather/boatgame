@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, s
 import path from 'node:path';
 import { here, root, runGame } from './lib/machine.mjs';
 import { changedSince, difference, tourFile } from './lib/tour.mjs';
+import { take as takeLock } from './lib/lock.mjs';
 
 const usage = `node tools/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/tour.txt and tools/tour-quick.txt on the PC,
                     tools/tour.mac.txt and tools/tour-quick.mac.txt on the Mac]
@@ -62,6 +63,7 @@ const seconds = (start) => Math.floor((Date.now() - start) / 1000);
 const lastLine = (f) => read(f).trimEnd().split('\n').pop();
 
 if (repeat) {
+  await takeLock('tour.mjs repeat');
   const dir = path.join(builds, 'repeat');
   mkdirSync(dir, { recursive: true });
   for (const f of readdirSync(dir)) if (/^run-.*\.(txt|log)$/.test(f)) rmSync(path.join(dir, f), { force: true });
@@ -78,6 +80,7 @@ if (repeat) {
   process.exit(s.status ?? 1);
 }
 
+await takeLock('tour.mjs');
 const start = Date.now();
 await once(out, path.join(builds, 'tour.log'));
 process.stdout.write(read(out + '.new'));

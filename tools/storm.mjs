@@ -6,6 +6,7 @@ import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { filmSummary } from './lib/frames.mjs';
 import { here as machine, root } from './lib/machine.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/storm.mjs shots <folder> [--hours 15,18.5]   pictures of the storm from the deck, alongside and above
 node tools/storm.mjs film <folder> [seconds]             a film of the storm from the deck, and a frame a second on a sheet
@@ -146,6 +147,7 @@ async function flashes() {
 }
 
 try {
+  await take(`storm.mjs ${args[0]}`);
   if (args[0] === 'shots') await shots(args[1] ?? 'storm-shots');
   else if (args[0] === 'film') await film(args[1] ?? 'storm-film', Number(args[2] ?? 10));
   else if (args[0] === 'flashes') await flashes();

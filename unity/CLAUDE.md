@@ -40,6 +40,18 @@ node ../tools/sky.mjs <folder> [views file] [--stop]       # the sky at fixed cl
 python ../tools/sheet.py <folder>                    # a contact sheet of a folder of screenshots (sheet.png)
 ```
 
+- **The graphics lock (T07):** the PC has two clones with an Editor each, sharing one graphics card, one save
+  folder and one settings key. `tools/lib/lock.mjs` is a machine-wide lock, the file `boatgame-graphics.lock` in the
+  user's temp folder (`%USERPROFILE%\AppData\Local\Temp` on the PC), naming its holder's folder, tool, pid and start
+  time. `bench.mjs`, `film.mjs`, `shots.mjs`, `sky.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
+  pictures (`sizes`, `seas`, `horizon` with a folder) and its `net` and `save`, `landing.mjs`, `net.mjs` and
+  `tour.mjs` (its slowest frames are measured through the whole run, and its load would spoil a bench beside it) take
+  it before they begin. A tool that finds it held prints `graphics lock: waiting for <folder> (<tool>, pid <n>) since
+  <time>` and waits, then `graphics lock: taken at <time>, after waiting ...`. It is freed when the tool exits; a holder
+  that died is taken over at once (its pid gone), one that stopped beating (every 30 s) after 20 minutes. A tool
+  started by the holder shares it (`BOAT_GRAPHICS_LOCK_TOKEN`); `BOAT_GRAPHICS_LOCK` names another file (the tests). A
+  stuck lock: read the file, and delete it only if its pid is not running. `stopGames` (`net.mjs`, `pace.mjs net`)
+  stops only this clone's build, by its path, never another clone's.
 - **Frame times are judged on a build, not in the Editor:** `node ../tools/build.mjs`
   (menu **Boat > Build Windows** into `Builds/Windows` on the PC, **Boat > Build Mac** into `Builds/Mac` on the Mac; not in git), then
   `node ../tools/bench.mjs [width height]` prints the table of seventeen views (B17 added the wreck beach, the village

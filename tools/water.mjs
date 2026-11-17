@@ -6,6 +6,7 @@ import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { here, root } from './lib/machine.mjs';
 import { readViews } from './lib/views.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/water.mjs <folder> [strength 0-6, default 2] [seconds to run each view, default 14] [views file]
   the views (default tools/water-views.txt), one a line:  name  clock(s)  hour  x  y  z  yaw  pitch`;
@@ -19,6 +20,7 @@ mkdirSync(out, { recursive: true });
 const r = async (code) => editor.text(await editor.evaluate(code));
 
 try {
+  await take('water.mjs');
   await editor.ready();
   await editor.autoTick(true);
   console.log(await r(`UnityEditor.AssetDatabase.Refresh();

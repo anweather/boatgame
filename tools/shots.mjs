@@ -3,6 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = 'node tools/shots.mjs <folder> [seconds to wait first, default 4]';
 const args = process.argv.slice(2);
@@ -20,6 +21,7 @@ const shot = async (name) => {
 };
 
 try {
+  await take('shots.mjs');
   await editor.ready();
   await editor.openScene();
   await editor.command('editor.playmode start', ['--run-in-background', 'true']);
