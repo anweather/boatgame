@@ -79,7 +79,7 @@ now; releases only when asked). From 2026-11-16 and 17:
   is fine.
 - **Days of 20 minutes; a storm about every day and a half** where you are, by day and by night. Most storms
   light (rain), now and then a great one (huge waves, lightning), with a dial. **The stormy seas:** one region
-  of nearly constant storms. Every number a setting. A session is about an hour. (B50: specified, not started.)
+  of nearly constant storms. Every number a setting. A session is about an hour. (B50: built 2026-11-17; the final numbers are the user's, by playing.)
 - Storms must be able to reach the islands. A story idea kept for later (S02): a great storm destroys the
   village and you build a bigger boat to take the villagers to a new island.
 - The effects engine comes from the 5e game, **nothing from Punchy**; it is "build new, borrowing the ideas".
@@ -90,13 +90,19 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
-1. **The PC's builder is on B50** (storms every day and a half; started 2026-11-17 night), in three parts
-   merged one at a time: the day, interval and timing; storm sizes; the stormy seas. Its first commit is the
-   PC's new expected numbers after B44. After it: B06 surf, B07 the storm's look, B05 sound.
-2. **The Mac was briefed once for the night** (2026-11-17): loop `take mac` (T03, B11, B09, B10), merge by
+1. **The PC's builder is on B06** (surf that is real waves; started 2026-11-17 night). After it: B07 the
+   storm's look (its spec now names the stormy seas' flat-sided towers), B05 sound.
+2. **The Mac was briefed once for the night** (2026-11-17): loop `take mac` (T03 and B11 done; B09 flax, then B10), merge by
    the README's rules, one message back when its queue is done or it is stuck. Don't message it before that.
-3. **Finish L02** when no builder is on them: `unity/CLAUDE.md`, the task names, the five specs above.
+3. **Finish L02** when no builder is on them: `unity/CLAUDE.md`, and the specs B09 and B10 (the rest is done).
 4. **Ask the user**, none blocking:
+   - The storms (B50), six questions: the first hour has one storm (the quiet start); the first trip now ends
+     near dusk, so should the world begin before 10:00; storms stand where they form, so should they drift in
+     from the horizon; for great storms, stronger wind (5.5 and up) or the 6 to 8 m seas (both cannot hold
+     today; the builder kept the seas); the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on
+     an exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
+   - A raft tied at the dock now meets a storm every half hour and tips 37 to 81 degrees (B52): should it ride
+     storms out safely?
    - Is the gust's warning sign strong enough? The pictures in `docs/backlog/pictures/B39/` show the water
      darkening all at once, not a clear band coming.
    - Should the gust throw an empty-handed player off the raft?
