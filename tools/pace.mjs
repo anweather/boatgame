@@ -41,7 +41,8 @@ node tools/pace.mjs breeze [--day 3] [--times 4] [--minutes 6] [--out 800] [--da
     is within 15 m of it; the breeze's settings (--sea-breeze, --land-breeze, --breeze-km, --sea-breeze-from, -most, -to,
     --land-breeze-from, -most, -to) change the pace for the run; --dawn runs only the first
 node tools/pace.mjs save
-    a pace set, saved, changed and the save loaded: the pace after (the save folder is put back after)
+    a pace set (with the breezes' settings), saved, changed and the save loaded: the pace after and the breeze at the
+    dock's head before saving, after the change and after loading (the save folder is put back after)
 node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--storm-days <d>] [--home-share <x>]
     two copies of the build, the host at a day of 10 minutes and the weather at twice the pace: the joiner's pace, and
     how far apart the two have the hour, the wind and the storm overhead at the same moment of the shared clock;
@@ -487,20 +488,29 @@ async function breeze() {
   } finally { await stopPlay(); }
 }
 
+const breezeAtDock = `var inv = System.Globalization.CultureInfo.InvariantCulture; var home = IslandPlan.Home(1); var h = Sky.Instance.hour;
+var bz = LandAndSeaBreeze.At(1, home.DockHead, h, Pace.Settings);
+return "at the dock's head at " + h.ToString("0.00", inv) + " h, wind level " + WeatherCells.Strength(bz.breeze.magnitude).ToString("0.00", inv) + " (land breeze " + bz.land.ToString("0.00", inv) + ", sea breeze " + bz.sea.ToString("0.00", inv) + ")";`;
+
 async function save() {
   const kept = setAside();
   await startPlay(1);
   try {
     const r = editor.text(await editor.evaluate(`var menu = UnityEngine.Object.FindFirstObjectByType<PauseMenu>();
-var made = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 3f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f, homeKm = 4f, homeFadeKm = 3f, homeShare = 0.25f };
+var made = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 3f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f, homeKm = 4f, homeFadeKm = 3f, homeShare = 0.25f, seaBreeze = 1.5f, landBreeze = 2.5f, breezeKm = 4f, seaBreezeFrom = 10f, seaBreezeMost = 14f, seaBreezeTo = 19f, landBreezeFrom = 22f, landBreezeMost = 5f, landBreezeTo = 10f };
 Pace.Use(made); menu.SaveNow();
 var saved = PauseMenu.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), out string problem);
-Pace.Use(PaceSettings.Default);
-return "made with: " + made + " | in the file: " + saved.pace + " | changed to: " + Pace.Settings;`));
+return "made with: " + made + " | in the file: " + saved.pace;`));
     console.log(r.split(' | ').join('\n'));
+    await wait(1500);
+    console.log(`the breeze before saving: ${editor.text(await editor.evaluate(breezeAtDock))}`);
+    console.log(`changed to: ${editor.text(await editor.evaluate('Pace.Use(PaceSettings.Default); return Pace.Settings.ToString();'))}`);
+    await wait(1500);
+    console.log(`the breeze changed to: ${editor.text(await editor.evaluate(breezeAtDock))}`);
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
     await wait(6000);
-    console.log(`after loading: ${editor.text(await editor.evaluate('return Pace.Settings.ToString() + (Pace.Settings.Equals(new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 3f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f, homeKm = 4f, homeFadeKm = 3f, homeShare = 0.25f }) ? " (the pace it was saved with)" : " (NOT the pace it was saved with)");'))}`);
+    console.log(`the breeze after loading: ${editor.text(await editor.evaluate(breezeAtDock))}`);
+    console.log(`after loading: ${editor.text(await editor.evaluate('return Pace.Settings.ToString() + (Pace.Settings.Equals(new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 3f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f, homeKm = 4f, homeFadeKm = 3f, homeShare = 0.25f, seaBreeze = 1.5f, landBreeze = 2.5f, breezeKm = 4f, seaBreezeFrom = 10f, seaBreezeMost = 14f, seaBreezeTo = 19f, landBreezeFrom = 22f, landBreezeMost = 5f, landBreezeTo = 10f }) ? " (the pace it was saved with)" : " (NOT the pace it was saved with)");'))}`);
   } finally {
     await stopPlay();
     putBack(kept);

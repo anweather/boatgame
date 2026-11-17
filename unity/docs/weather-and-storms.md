@@ -42,6 +42,11 @@ reaches into the engine.
 | `homeKm` | 6 | how far from the home island's middle no storm comes overhead (B55) | `-home-km` |
 | `homeFadeKm` | 4 | how far past that the calm fades out | `-home-fade-km` |
 | `homeShare` | 0 | how stormy the home waters are against anywhere else; 1 makes them like anywhere else (a story's storm could raise it later) | `-home-share` |
+| `seaBreeze` | 2 | the sea breeze's strength at most, in wind levels; 0 takes it away (B61) | `-sea-breeze` |
+| `landBreeze` | 3 | the land breeze's strength at most; 0 takes it away | `-land-breeze` |
+| `breezeKm` | 3 | how far out from the shore the breezes reach: whole for the first quarter, gone at it | `-breeze-km` |
+| `seaBreezeFrom`, `seaBreezeMost`, `seaBreezeTo` | 11, 15, 20 | the hours the sea breeze begins, is strongest and ends | `-sea-breeze-from`, `-most`, `-to` |
+| `landBreezeFrom`, `landBreezeMost`, `landBreezeTo` | 21, 5.5, 11 | the hours the land breeze begins, is strongest and ends | `-land-breeze-from`, `-most`, `-to` |
 
 - `-storm-in <s>` brings the next storm here in so many seconds.
 - The weather's time is the world's clock times the pace plus the start
@@ -54,6 +59,27 @@ reaches into the engine.
   storms, a fifth for the home waters; changing the day or the storms in play
   moves the storms' times. A button brings a storm in 10 minutes; `keep` writes
   `pace.json`.
+
+## The land and sea breezes (`LandAndSeaBreeze`, B61)
+
+- Each island's own wind, by the hour: off it from 21 h to 11 h (strongest at
+  5.5 h), onto it from 11 h to 20 h (strongest at 15 h); whole for a high
+  island, half for an atoll or a cay, none for an islet. Added to the
+  weather's wind for the wind now (`Sky`, `WeatherAhead`); each island's is
+  added, a farther one's the less. Where it blows fully it takes half the
+  weather's own wind's place; it gives way as that wind rises from level 2 to
+  4, and in a storm there is none. Not in the sea's memory of the wind: it
+  raises no waves. The starting wind (B35) still wins until the crew lands.
+- Signs: a band of darker, ruffled water moving out from the shore as each
+  comes (`Sea.shader` `BreezeWater`, from `Sky`), the village's smoke leaning
+  with it, the island's heaped cloud keeping the sea breeze's hours.
+- `weather.mjs breeze [place] [--day <n>] [--light] [--strong]`: a day by the
+  game hour (the weather's own wind, the breeze alone, the wind felt, how far
+  from straight off the island); `weather.mjs breeze reach`: the breeze along
+  the way out from the dock. `pace.mjs breeze [--dawn] [--out <m>] [--minutes
+  <n>]` (Play mode): the raft leaving the dock at dawn and at 14 h untied, sail
+  up, nobody rowing, and sailing in at 14 h, minute by minute. `pace.mjs
+  save` checks the breezes' settings and the breeze at the dock through a save.
 
 ## The storms (`Storms`, B50)
 

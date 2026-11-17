@@ -81,6 +81,11 @@ Since the last handoff:
   blows a gale (the fronts' strongest wind eased there); storms stand on the horizon nearly all the time; past the
   edge the calm fades over 4 km into the world's weather. Three settings (`homeKm`, `homeFadeKm`, `homeShare`: how
   stormy, 0, and 1 makes it like anywhere else). The first trip's gust is unchanged. `tools/weather.mjs home`.
+- **Land and sea breezes** (B61, the Mac): near an island the wind blows off it from late evening until 11 h
+  (to wind level 3, strongest just before dawn) and onto it from 11 h to dusk (to level 2, mid-afternoon), out to
+  3 km; the raft left untied at the dock at dawn sails about 600 m out in 6 minutes on it; in the afternoon it does
+  not get out. Signs: darker water moving out from the shore, the smoke leaning, the heaped cloud's hours. It raises
+  no waves. Nine settings beside the pace's; `weather.mjs breeze`, `pace.mjs breeze`.
 - **The birds keep their daily round in a 20-minute day** (B51, the Mac): out after dawn, fishing by mid-morning,
   home by half an hour after sunset, at any day length from 10 to 60 minutes; the fishing lies nearer in a short
   day; no bird's place jumps (`BirdTests.Report()`).

@@ -56,8 +56,8 @@ there.
 - 3 km out the breeze is under a fifth of its strength at the shore; 5 km
   out none.
 - **Leaving the village under sail, by script:** at dawn, the raft
-  untied at the dock with its sail up and nobody rowing reaches 1 km from
-  the dock within 6 minutes (number). In the afternoon it does not (it is
+  untied at the dock with its sail up and nobody rowing reaches about 600 m
+  from the dock within 6 minutes (number; the user's answer, 2026-11-17). In the afternoon it does not (it is
   blown back or stays), and sailing in to the dock then works (number).
 - The first trip's lines in the scripted run unchanged but for what the
   breeze changes after landing, said line by line.
@@ -76,3 +76,8 @@ The raft could not reach 1 km under the spec's numbers. Of the Mac builder's opt
 stronger, longer land breeze: "Stronger longer land breeze is fine. I like that approach." About wind level 3
 offshore, blowing until about 11:00 and taking the morning's still spell. The "Done when" lines stand, with these
 numbers; the branch `task/B61-land-and-sea-breezes` (00d9385) is the start.
+
+The second answer (2026-11-17): at that breeze the raft leaving the dock at dawn made 589 m in 6 minutes, not
+1 km (154, 312, 431, 495, 527 and 589 m at minutes 1 to 6). Of the options (about 600 m; about 9 minutes; a land
+breeze blowing past 13:00; a faster raft) the user chose "Accept ~600 m". The dawn sail-out's target is now about
+600 m in 6 minutes; no other line changes.

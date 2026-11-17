@@ -1,6 +1,6 @@
 # D11. Weather is systems, fronts and cells, and every cloud has its place (2026-11-14)
 
-**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; see "As built")
+**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; land and sea breezes, B61; see "As built")
 
 - **Decision:** the weather is three things at three sizes, each a pure
   function of the seed and the shared clock (D2, D3), and each cloud type
@@ -182,6 +182,16 @@
   trip's gust is not a storm and is unchanged. Seed 1 over 60 hours: no storm at the village, the wreck or the
   crossing; 119 at 12 km in three directions; 12 to 55 at 8 km; the stormy seas as they were. A storm that comes
   into the home waters by the story (S02) would raise `homeShare`.
+- **As built (B61, land and sea breezes, 2026-11-17):** near an island the wind follows the day
+  (`LandAndSeaBreeze`, added to the weather's wind for the wind now: `Sky`, `WeatherAhead`): a land breeze off it
+  from 21 h, strongest at 5.5 h, to wind level 3, blowing until 11 h (the user's stronger, longer land breeze), then a
+  sea breeze onto it from 11 h, strongest at 15 h to level 2, gone by 20 h; whole for a high island, half for an atoll
+  or a cay, none for an islet; whole for the first 750 m from the shore and gone at 3 km; each island's breeze added,
+  a farther one's the less (averaged, a cay 460 m off the home island had halved the village's); where it blows fully
+  it takes half the weather's own wind's place, gives way as that wind rises from level 2 to 4, none in a storm. It is
+  not in the sea's memory of the wind, so it raises no waves (off a shore there is too little sea). Nine settings
+  beside the pace's, shared and saved. A raft leaving the dock at dawn makes about 600 m in 6 minutes (the user
+  accepted it for the spec's 1 km).
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.
