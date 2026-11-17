@@ -1,7 +1,7 @@
 # Handoff
 
 Dated 2026-11-17, updated overnight (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
-`u1-sailing-test`, pushed. Version 0.0.5 was built before B44 and **not released**; 0.0.4 is the last release.
+`u1-sailing-test`, pushed. **Alpha 0.0.5 is released** (2026-11-17, at f988e4e: https://github.com/anweather/boatgame/releases/tag/v0.0.5-alpha); the next is 0.0.6, when the user asks.
 
 ## Read first
 
