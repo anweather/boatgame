@@ -69,3 +69,10 @@ there.
 - Deciding the leaving-the-village question (B21): this gives a way out;
   the user decides whether it is the answer.
 - Choosing the final numbers: the user's, by playing.
+
+## The user's answer (2026-11-17)
+
+The raft could not reach 1 km under the spec's numbers. Of the Mac builder's options the user chose (b), a
+stronger, longer land breeze: "Stronger longer land breeze is fine. I like that approach." About wind level 3
+offshore, blowing until about 11:00 and taking the morning's still spell. The "Done when" lines stand, with these
+numbers; the branch `task/B61-land-and-sea-breezes` (00d9385) is the start.
