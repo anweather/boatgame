@@ -42,6 +42,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B36 | A visible rudder, so you can see which way you are steering | S | done | builder |  |  | `docs/backlog/B36-the-rudder-seen.md` |
 | B42 | One game clock that everything tells the time by, with a source a test can swap in and a speed multiplier, so the scripted play-through gives the same numbers every run and can run faster | L | doing | builder |  |  | `docs/backlog/B42-the-same-run-twice.md` |
 | B43 | Timing you can tune: how long a day is and when storms come, as a few numbers in one place | M | ready | builder | B42 |  | `docs/backlog/B43-timing-you-can-tune.md` |
+| B44 | The game runs well on the Mac's graphics chip (27 to 33 frames a second today) with the same look: find where each frame goes and cut it; lower-detail settings only as a fallback | L | doing | mac |  |  | `docs/backlog/B44-fast-on-the-mac.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
 | D01 | Decide how a new game makes sure the first thing you do is reach the village (the wind alone; no boat upgrades until you have been there; the raft visibly failing so you must land) | S | decide | user |  | Andrew's choice; any crisis must show its sign from the start (no chance, D2) |  |
 | B39 | Keep the steady first wind until the raft is tied up or someone is ashore at the village, not just near the dock | S | decide | builder | B35 | Andrew's yes; then a spec |  |
@@ -78,6 +79,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| B45 | The game gets its own app ID on the Mac (it shares the Unity template's with Punchy, so their saved settings collide) | S | later | builder |  | a spec; found by T02 |  |
 | B25 | A start screen; a world per save | M | later | builder | B16 |  |  |
 | B26 | The updater, so friends always have the newest build | M | later | builder |  |  |  |
 | B29 | Quality settings; frame rate on an RTX 4070 and one weak machine | M | later | builder | B17 | another machine |  |
