@@ -11,8 +11,11 @@ using UnityEngine;
 //
 // For looks only: nothing floats on these (boats float on the wave bank), so the sea stays one
 // function (D3).
+[ExecuteAlways]
 public class SmallWaves : MonoBehaviour
 {
+    public static SmallWaves InEditor { get; private set; }
+
     public ComputeShader compute;
     public int seed = 1;
 
@@ -50,7 +53,12 @@ public class SmallWaves : MonoBehaviour
 
     void OnEnable()
     {
-        if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
+        if (compute == null || !SystemInfo.supportsComputeShaders)
+        {
+            if (Application.isPlaying) enabled = false;
+            return;
+        }
+        if (!Application.isPlaying) InEditor = this;
         spectrum = compute.FindKernel("Spectrum");
         step = compute.FindKernel("Step");
         assemble = compute.FindKernel("Assemble");
@@ -80,6 +88,7 @@ public class SmallWaves : MonoBehaviour
 
     void OnDisable()
     {
+        if (InEditor == this) InEditor = null;
         Shader.SetGlobalVector(SmallSizeId, Vector4.zero);
         foreach (var t in new[] { ping, pong, squares[0], squares[1], squares[2] })
             if (t != null) { t.Release(); DestroyImmediate(t); }
@@ -89,6 +98,11 @@ public class SmallWaves : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("SmallWaves.Update");
+        Work();
+    }
+
+    public void Work()
+    {
         var sea = Sea.Instance;
         if (sea == null || ping == null) return;
         var wind = sea.weather.Wind;

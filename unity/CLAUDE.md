@@ -200,6 +200,19 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   reimports the sky shaders, starts Play mode, fixes `GameClock.Source` and
   `Sky.hour` for each view, waits 90 frames for the kept clouds to settle and
   captures the Game view. Compare its sheet before and after a change.
+- **The Editor's view out of Play mode (B58)** draws as the game does: out of Play mode nothing ticks but when the
+  scene changes, so the sea, the islands' depths, the small waves, the sun, the haze, the ambient light and the
+  water's picture of the sky are set up for each Game or Scene view camera as it is drawn
+  (`RenderPipelineManager.beginCameraRendering`, edit mode only): the sea's mesh and waves follow that camera
+  (`Sea.DrawnFor`) with the wind the weather gives there (`Sky.WeatherAsPlayed`) and the remembered sea; the
+  nearest island's depths to it (`Islands.DrawnFor`); the sun turned, coloured and dimmed and the haze thickened as
+  in play for that draw only, put back after it (`Sky.ShowAsPlayed`, `PutBack`), so nothing in the scene file
+  changes; the ambient light from `DynamicGI.UpdateEnvironment` and a hidden sky probe like play's, redrawn every 5
+  s of the Editor's clock (`Sky.EnvironmentAsPlayed`); the cloud shadows; and the clouds traced 32 times a draw as
+  play's history would build them (`CloudFeature`). `node ../tools/editview.mjs <folder> [--clock 600]` opens the
+  scene afresh with the clock held, takes the Game view from the scene's camera, then the same camera, clock and
+  hour in Play mode twice (the boats and the fires' smoke hidden), and prints how far the clouds and the sea's
+  colour differ and the drawn sea's highest point in view.
 - **Does a boat float on the drawn water:** in Play mode, `unity command eval
   --timeout 300 -- "$(cat ../tools/float.cs)"`.
 - **The sea's check:** in Play mode, `unity command eval --timeout 300 --

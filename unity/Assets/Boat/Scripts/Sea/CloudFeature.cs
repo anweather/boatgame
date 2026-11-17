@@ -23,6 +23,7 @@ public class CloudFeature : ScriptableRendererFeature
     public bool quarter = true;
     /// <summary>The player's detail is high (Play/Settings): every pixel every frame, whatever quarter says.</summary>
     public static bool FullDetail;
+    const int TracesInEditor = 32;
     public Shader shader;
 
     Material material;
@@ -45,6 +46,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.blend = blend;
+            pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
             renderer.EnqueuePass(pass);
         }
@@ -98,6 +100,7 @@ public class CloudFeature : ScriptableRendererFeature
         public Material material;
         public float scale, blend;
         public bool quarter;
+        public int traces = 1;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
 
@@ -136,79 +139,80 @@ public class CloudFeature : ScriptableRendererFeature
             height = h;
 
             var view = View.Of(cameraData.camera);
+            if (traces > 1) valid = false;
             if (!valid) before = view;
-            // Traced this frame: the whole picture, or (quarter) one pixel of each two-by-two, a different
-            // one each frame, so every pixel has its turn every fourth frame.
             int step = quarter ? 2 : 1;
             var tracedDesc = desc;
             tracedDesc.width = (w + step - 1) / step;
             tracedDesc.height = (h + step - 1) / step;
-            var turn = quarter ? Turns[GameClock.Frame % 4] : Vector2.zero;
-            var sparse = new Vector4(turn.x, turn.y, step, 0f);
-            var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
-            var kept = renderGraph.ImportTexture(history[1 - write]);
-            var next = renderGraph.ImportTexture(history[write]);
-
-            using (var builder = renderGraph.AddRasterRenderPass<TraceData>("Clouds: trace", out var data))
+            for (int t = 0; t < traces; t++)
             {
-                data.material = material;
-                data.view = view;
-                data.before = before;
-                data.frame = GameClock.Frame % 1024;
-                data.sparse = sparse;
-                data.seaHides = SeaHidesBelow(cameraData.camera);
-                data.texel = new Vector4(1f / w, 1f / h, w, h);
-                builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
-                builder.AllowGlobalStateModification(true);
-                builder.SetRenderFunc((TraceData d, RasterGraphContext ctx) =>
-                {
-                    ctx.cmd.SetGlobalVector(RightId, d.view.right);
-                    ctx.cmd.SetGlobalVector(UpId, d.view.up);
-                    ctx.cmd.SetGlobalVector(ForwardId, d.view.forward);
-                    ctx.cmd.SetGlobalVector(TanId, d.view.tan);
-                    ctx.cmd.SetGlobalVector(PrevRightId, d.before.right);
-                    ctx.cmd.SetGlobalVector(PrevUpId, d.before.up);
-                    ctx.cmd.SetGlobalVector(PrevForwardId, d.before.forward);
-                    ctx.cmd.SetGlobalVector(PrevTanId, d.before.tan);
-                    ctx.cmd.SetGlobalFloat(FrameId, d.frame);
-                    ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
-                    ctx.cmd.SetGlobalFloat(SeaHidesId, d.seaHides);
-                    ctx.cmd.SetGlobalVector(SparseId, d.sparse);
-                    ctx.cmd.SetGlobalVector(TexelId, d.texel);
-                    ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3);
-                });
-            }
+                var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
+                var sparse = new Vector4(turn.x, turn.y, step, 0f);
+                var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
+                var kept = renderGraph.ImportTexture(history[1 - write]);
+                var next = renderGraph.ImportTexture(history[write]);
 
-            using (var builder = renderGraph.AddRasterRenderPass<ResolveData>("Clouds: resolve", out var data))
-            {
-                data.material = material;
-                data.traced = traced;
-                data.kept = kept;
-                data.texel = new Vector4(1f / w, 1f / h, w, h);
-                // (A pixel traced anew only every fourth frame takes more of the new each time, to follow as fast.)
-                data.blend = quarter ? Mathf.Min(1f, blend * 2.5f) : blend;
-                data.valid = valid ? 1f : 0f;
-                builder.UseTexture(traced, AccessFlags.Read);
-                builder.UseTexture(kept, AccessFlags.Read);
-                builder.SetRenderAttachment(next, 0, AccessFlags.Write);
-                builder.AllowGlobalStateModification(true);
-                builder.AllowPassCulling(false);
-                builder.SetGlobalTextureAfterPass(next, CloudsId);
-                builder.SetRenderFunc((ResolveData d, RasterGraphContext ctx) =>
+                using (var builder = renderGraph.AddRasterRenderPass<TraceData>("Clouds: trace", out var data))
                 {
-                    d.material.SetTexture(TracedId, (Texture)(RTHandle)d.traced);
-                    d.material.SetTexture(HistoryId, (Texture)(RTHandle)d.kept);
-                    d.material.SetVector(TexelId, d.texel);
-                    d.material.SetFloat(BlendId, d.blend);
-                    d.material.SetFloat(ValidId, d.valid);
-                    ctx.cmd.SetGlobalFloat(FromPassId, 1f);
-                    ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3);
-                });
-            }
+                    data.material = material;
+                    data.view = view;
+                    data.before = before;
+                    data.frame = (GameClock.Frame + t) % 1024;
+                    data.sparse = sparse;
+                    data.seaHides = SeaHidesBelow(cameraData.camera);
+                    data.texel = new Vector4(1f / w, 1f / h, w, h);
+                    builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
+                    builder.AllowGlobalStateModification(true);
+                    builder.SetRenderFunc((TraceData d, RasterGraphContext ctx) =>
+                    {
+                        ctx.cmd.SetGlobalVector(RightId, d.view.right);
+                        ctx.cmd.SetGlobalVector(UpId, d.view.up);
+                        ctx.cmd.SetGlobalVector(ForwardId, d.view.forward);
+                        ctx.cmd.SetGlobalVector(TanId, d.view.tan);
+                        ctx.cmd.SetGlobalVector(PrevRightId, d.before.right);
+                        ctx.cmd.SetGlobalVector(PrevUpId, d.before.up);
+                        ctx.cmd.SetGlobalVector(PrevForwardId, d.before.forward);
+                        ctx.cmd.SetGlobalVector(PrevTanId, d.before.tan);
+                        ctx.cmd.SetGlobalFloat(FrameId, d.frame);
+                        ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
+                        ctx.cmd.SetGlobalFloat(SeaHidesId, d.seaHides);
+                        ctx.cmd.SetGlobalVector(SparseId, d.sparse);
+                        ctx.cmd.SetGlobalVector(TexelId, d.texel);
+                        ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3);
+                    });
+                }
 
-            before = view;
-            write = 1 - write;
-            valid = true;
+                using (var builder = renderGraph.AddRasterRenderPass<ResolveData>("Clouds: resolve", out var data))
+                {
+                    data.material = material;
+                    data.traced = traced;
+                    data.kept = kept;
+                    data.texel = new Vector4(1f / w, 1f / h, w, h);
+                    data.blend = quarter ? Mathf.Min(1f, blend * 2.5f) : blend;
+                    data.valid = valid ? 1f : 0f;
+                    builder.UseTexture(traced, AccessFlags.Read);
+                    builder.UseTexture(kept, AccessFlags.Read);
+                    builder.SetRenderAttachment(next, 0, AccessFlags.Write);
+                    builder.AllowGlobalStateModification(true);
+                    builder.AllowPassCulling(false);
+                    builder.SetGlobalTextureAfterPass(next, CloudsId);
+                    builder.SetRenderFunc((ResolveData d, RasterGraphContext ctx) =>
+                    {
+                        d.material.SetTexture(TracedId, (Texture)(RTHandle)d.traced);
+                        d.material.SetTexture(HistoryId, (Texture)(RTHandle)d.kept);
+                        d.material.SetVector(TexelId, d.texel);
+                        d.material.SetFloat(BlendId, d.blend);
+                        d.material.SetFloat(ValidId, d.valid);
+                        ctx.cmd.SetGlobalFloat(FromPassId, 1f);
+                        ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3);
+                    });
+                }
+
+                before = view;
+                write = 1 - write;
+                valid = true;
+            }
         }
 
         public void Release()

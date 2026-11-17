@@ -77,10 +77,12 @@ public class Islands : MonoBehaviour
     {
         Instance = this;
         Look(true);
+        if (!Application.isPlaying) RenderPipelineManager.beginCameraRendering += DrawnFor;
     }
 
     void OnDisable()
     {
+        RenderPipelineManager.beginCameraRendering -= DrawnFor;
         if (Instance == this) Instance = null;
         foreach (var b in built.Values) Drop(b);
         built.Clear();
@@ -154,24 +156,25 @@ public class Islands : MonoBehaviour
     // work (out of Play mode, where nothing ticks to pick it up later).
     void Look(bool atOnce)
     {
-        var eye = Eye();
-        var at = new Vector2(eye.x, eye.z);
-        IslandPlan.Near(seed, at, buildWithin, near);
-        foreach (var plan in near)
+        Eyes(eyes);
+        foreach (var at in eyes)
         {
-            long key = Key(plan);
-            if (built.ContainsKey(key)) continue;
-            var p = plan;
-            int worldSeed = seed;
-            built[key] = new Built { plan = p, making = Task.Run(() => Make(p, worldSeed)) };
+            IslandPlan.Near(seed, at, buildWithin, near);
+            foreach (var plan in near)
+            {
+                long key = Key(plan);
+                if (built.ContainsKey(key)) continue;
+                var p = plan;
+                int worldSeed = seed;
+                built[key] = new Built { plan = p, making = Task.Run(() => Make(p, worldSeed)) };
+            }
         }
         gone.Clear();
-        Built nearest = null;
-        float nearestAt = float.MaxValue;
         foreach (var pair in built)
         {
             var b = pair.Value;
-            float away = (b.plan.centre - at).magnitude - b.plan.half;
+            float away = float.MaxValue;
+            foreach (var at in eyes) away = Mathf.Min(away, (b.plan.centre - at).magnitude - b.plan.half);
             if (away > dropBeyond)
             {
                 gone.Add(pair.Key);
@@ -188,18 +191,28 @@ public class Islands : MonoBehaviour
                 b.collider = b.root.transform.GetChild(0).gameObject.AddComponent<MeshCollider>();
                 b.collider.sharedMesh = b.mesh;
             }
-            if (b.map != null && away < nearestAt)
-            {
-                nearestAt = away;
-                nearest = b;
-            }
         }
         foreach (long key in gone)
         {
             Drop(built[key]);
             built.Remove(key);
         }
-        // The nearest island's depths to the sea's shader.
+        BedFor(eyes[0]);
+    }
+
+    void BedFor(Vector2 at)
+    {
+        Built nearest = null;
+        float nearestAt = float.MaxValue;
+        foreach (var b in built.Values)
+        {
+            float away = (b.plan.centre - at).magnitude - b.plan.half;
+            if (b.map != null && away < nearestAt)
+            {
+                nearestAt = away;
+                nearest = b;
+            }
+        }
         if (nearest != null)
         {
             Shader.SetGlobalTexture(BedId, nearest.map);
@@ -209,13 +222,24 @@ public class Islands : MonoBehaviour
         else Shader.SetGlobalVector(BedRectId, Vector4.zero);
     }
 
-    static Vector3 Eye()
+    void DrawnFor(ScriptableRenderContext context, Camera cam)
     {
+        if (Application.isPlaying || (cam.cameraType != CameraType.Game && cam.cameraType != CameraType.SceneView)) return;
+        BedFor(new Vector2(cam.transform.position.x, cam.transform.position.z));
+    }
+
+    readonly List<Vector2> eyes = new();
+
+    static void Eyes(List<Vector2> into)
+    {
+        into.Clear();
+        var main = Camera.main;
+        if (Application.isPlaying || main != null) into.Add(main != null ? new Vector2(main.transform.position.x, main.transform.position.z) : Vector2.zero);
 #if UNITY_EDITOR
-        if (!Application.isPlaying && UnityEditor.SceneView.lastActiveSceneView != null)
-            return UnityEditor.SceneView.lastActiveSceneView.camera.transform.position;
+        var scene = UnityEditor.SceneView.lastActiveSceneView;
+        if (!Application.isPlaying && scene != null) into.Add(new Vector2(scene.camera.transform.position.x, scene.camera.transform.position.z));
 #endif
-        return Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+        if (into.Count == 0) into.Add(Vector2.zero);
     }
 
     // An island's ground and palms, as numbers (any thread): a grid of heights fine enough for its rocks,

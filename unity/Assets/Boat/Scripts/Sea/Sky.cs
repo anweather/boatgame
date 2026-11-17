@@ -258,13 +258,23 @@ public partial class Sky : MonoBehaviour
         nextAir = -1f;
         RenderSettings.skybox = material;
         if (Application.isPlaying) MakeProbe();
+        else
+        {
+            MakeEditorProbe();
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += ShowAsPlayed;
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += PutBack;
+        }
         nextRegion = 0f;
         bakeRow = -1;
         Apply();
+        EnvironmentAsPlayed();
     }
 
     void OnDisable()
     {
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= ShowAsPlayed;
+        UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= PutBack;
+        ProbesBack();
         if (Instance == this) Instance = null;
         Shader.SetGlobalVector(StormsRectId, Vector4.zero);
         Shader.SetGlobalVector(ShadowRectId, Vector4.zero);
@@ -274,7 +284,8 @@ public partial class Sky : MonoBehaviour
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
         if (sun != null && sunBaseKept && Application.isPlaying) sun.color = sunBase;
         if (fogDensity >= 0f) RenderSettings.fogDensity = fogDensity;
-        if (probe != null) Destroy(probe.gameObject);
+        if (probe != null && Application.isPlaying) Destroy(probe.gameObject);
+        else if (probe != null) DestroyImmediate(probe.gameObject);
         probe = null;
         probeRender = -1;
         ambient?.Dispose();
@@ -291,7 +302,7 @@ public partial class Sky : MonoBehaviour
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
         Gust();
-        if (probe != null && GameClock.Reached(nextProbe) && !noProbe)
+        if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe)
         {
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
             var cam = Camera.main;
@@ -299,13 +310,102 @@ public partial class Sky : MonoBehaviour
             probeRender = probe.RenderProbe();
             nextProbe = GameClock.Next(2f);
         }
-        if (probeRender >= 0 && probe != null && probe.IsFinishedRendering(probeRender) && !noAmbient)
+        if (Application.isPlaying && probeRender >= 0 && probe != null && probe.IsFinishedRendering(probeRender) && !noAmbient)
         {
             ambient ??= ambientCompute != null && SystemInfo.supportsComputeShaders ? new SkyAmbient(ambientCompute) : null;
             ambient?.From(probe.realtimeTexture);
             probeRender = -1;
         }
+        if (!Application.isPlaying && GameClock.Reached(nextEnvironment)) EnvironmentAsPlayed();
     }
+
+    float nextEnvironment;
+
+    void EnvironmentAsPlayed()
+    {
+        if (Application.isPlaying || material == null || noAmbient) return;
+        nextEnvironment = GameClock.Next(5f);
+        Shader.SetGlobalFloat(FromPassId, 0f);
+        Shader.SetGlobalFloat(StepScaleId, 0.35f);
+        DynamicGI.UpdateEnvironment();
+        if (probe == null || noProbe) return;
+        var cam = Camera.main;
+        if (cam != null) probe.transform.position = cam.transform.position;
+        ProbesOn();
+        probe.RenderProbe();
+    }
+
+    void MakeEditorProbe()
+    {
+        if (probe != null) return;
+        var go = new GameObject("Sky reflection") { hideFlags = HideFlags.HideAndDontSave };
+        probe = go.AddComponent<ReflectionProbe>();
+        probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+        probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+        probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+        probe.clearFlags = UnityEngine.Rendering.ReflectionProbeClearFlags.Skybox;
+        probe.cullingMask = 0;
+        probe.size = new Vector3(100000f, 20000f, 100000f);
+        probe.resolution = 128;
+        probe.hdr = true;
+        probe.importance = 10;
+    }
+
+    bool probesOwn, probesForced;
+
+    void ProbesOn()
+    {
+        if (!probesForced) probesOwn = QualitySettings.realtimeReflectionProbes;
+        probesForced = true;
+        QualitySettings.realtimeReflectionProbes = true;
+    }
+
+    void ProbesBack()
+    {
+        if (!probesForced) return;
+        probesForced = false;
+        QualitySettings.realtimeReflectionProbes = probesOwn;
+    }
+
+    Vector3 playedWay = Vector3.down;
+    Vector4 playedLight;
+    float playedBase = 1f;
+    bool showing;
+    Quaternion keptTurn;
+    Color keptColor;
+    float keptIntensity, keptFog;
+
+    void ShowAsPlayed(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
+    {
+        if (Application.isPlaying || showing || sun == null || (cam.cameraType != CameraType.Game && cam.cameraType != CameraType.SceneView)) return;
+        showing = true;
+        ProbesOn();
+        keptTurn = sun.transform.rotation;
+        keptColor = sun.color;
+        keptIntensity = sun.intensity;
+        keptFog = RenderSettings.fogDensity;
+        var h = Here;
+        var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, playedWay.y);
+        var above = playedLight / Mathf.Max(playedBase, 1e-4f);
+        sun.transform.rotation = Quaternion.LookRotation(-playedWay);
+        sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z) * shadowWanted).gamma;
+        sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
+        RenderSettings.fogDensity = keptFog * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
+        Shader.SetGlobalFloat(ShadowHereId, shadowWanted);
+    }
+
+    void PutBack(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
+    {
+        if (!showing) return;
+        showing = false;
+        ProbesBack();
+        sun.transform.rotation = keptTurn;
+        sun.color = keptColor;
+        sun.intensity = keptIntensity;
+        RenderSettings.fogDensity = keptFog;
+    }
+
+    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here), GameClock.World) : own;
 
     // The weather and the clock into the shader: how much cloud, how far it has drifted, where the sun is;
     // and the weather where the player is into the sea, the light and the haze.
@@ -339,7 +439,7 @@ public partial class Sky : MonoBehaviour
             now = Pace.WeatherNow;
         }
         // The sea remembers the wind through the weather, while the weather drives it.
-        if (sea != null) sea.past = driveSea && Application.isPlaying ? pastWeather ??= Past : null;
+        if (sea != null) sea.past = driveSea ? pastWeather ??= Past : null;
         if (bakeRow < 0 && GameClock.Reached(nextRegion))
         {
             // The regional weather round the camera, a kilometre a texel: it changes over minutes.
@@ -389,6 +489,13 @@ public partial class Sky : MonoBehaviour
             // (And through the cloud over the view: the shadows' own picture, CloudShadows.)
             CloudShadows(at);
             sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z) * shadowHere).gamma;
+        }
+        else if (!Application.isPlaying)
+        {
+            playedWay = dir;
+            playedLight = lightNow;
+            playedBase = baseIntensity;
+            CloudShadows(at);
         }
     }
 
@@ -656,7 +763,6 @@ public partial class Sky : MonoBehaviour
 
     void CloudShadows(Vector2 at)
     {
-        if (!Application.isPlaying) return;
         if (shadowMaterial == null)
         {
             var shader = Shader.Find("Hidden/Boat/Cloud Pass");
@@ -672,7 +778,7 @@ public partial class Sky : MonoBehaviour
             shadows.Create();
         }
         // Every other frame is plenty (clouds drift slowly); on whole texels, so the shadows don't swim.
-        if (GameClock.Frame % 2 == 0)
+        if (!Application.isPlaying || GameClock.Frame % 2 == 0)
         {
             float texel = shadowSpan / shadowTexels;
             var corner = new Vector2(Mathf.Floor((at.x - shadowSpan * 0.5f) / texel) * texel, Mathf.Floor((at.y - shadowSpan * 0.5f) / texel) * texel);
@@ -694,6 +800,7 @@ public partial class Sky : MonoBehaviour
                     for (int i = 0; i < d.Length; i++) sum += d[i] / 65535f;
                     if (d.Length > 0) shadowWanted = sum / d.Length;
                 });
+                if (!Application.isPlaying) UnityEngine.Rendering.AsyncGPUReadback.WaitAllRequests();
             }
         }
         shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-GameClock.Step / 0.4f));

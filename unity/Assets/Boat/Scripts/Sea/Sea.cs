@@ -221,10 +221,12 @@ public class Sea : MonoBehaviour
     {
         Instance = this;
         BuildMesh();
+        if (!Application.isPlaying) RenderPipelineManager.beginCameraRendering += DrawnFor;
     }
 
     void OnDisable()
     {
+        RenderPipelineManager.beginCameraRendering -= DrawnFor;
         if (Instance == this) Instance = null;
         SeaSampler.Release();
         if (detail != null)
@@ -315,8 +317,20 @@ public class Sea : MonoBehaviour
     {
         using var cost = Cost.Of("Sea.Update");
         Instance = this;
-        Follow();
+        Follow(ViewCamera());
         Publish();
+    }
+
+    void DrawnFor(ScriptableRenderContext context, Camera cam)
+    {
+        if (Application.isPlaying || (cam.cameraType != CameraType.Game && cam.cameraType != CameraType.SceneView)) return;
+        Instance = this;
+        var own = weather;
+        if (Sky.Instance != null) weather = Sky.Instance.WeatherAsPlayed(own);
+        Follow(cam);
+        Publish();
+        if (SmallWaves.InEditor != null) SmallWaves.InEditor.Work();
+        weather = own;
     }
 
     // The waves to the shader, as globals, so anything drawn with the sea's maths (the sea, later foam
@@ -540,11 +554,10 @@ public class Sea : MonoBehaviour
     }
 
     // The mesh under the view: centred a little ahead of the camera, on whole fine steps.
-    void Follow()
+    void Follow(Camera cam)
     {
         if (surface == null) BuildMesh();
         if (surface == null) return;
-        var cam = ViewCamera();
         if (cam == null) return;
         var t = cam.transform;
         var ahead = Vector3.ProjectOnPlane(t.forward, Vector3.up);
