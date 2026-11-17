@@ -208,7 +208,10 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
   nearest island's depths to it (`Islands.DrawnFor`); the sun turned, coloured and dimmed and the haze thickened as
   in play for that draw only, put back after it (`Sky.ShowAsPlayed`, `PutBack`), so nothing in the scene file
   changes; the ambient light from `DynamicGI.UpdateEnvironment` and a hidden sky probe like play's, redrawn every 5
-  s of the Editor's clock (`Sky.EnvironmentAsPlayed`); the cloud shadows; and the clouds traced 32 times a draw as
+  s of the Editor's clock (`Sky.EnvironmentAsPlayed`; the probe needs the realtime reflection probes on, and turning
+  them on marks the quality settings changed: `Sky` clears the mark between frames, never inside a draw, which undoes
+  the probe and the clouds, and `Editor/SkyBeforeBuild` puts them back before a build, so a build does not rewrite
+  `ProjectSettings/QualitySettings.asset`); the cloud shadows; and the clouds traced 32 times a draw as
   play's history would build them (`CloudFeature`). `node ../tools/editview.mjs <folder> [--clock 600]` opens the
   scene afresh with the clock held, takes the Game view from the scene's camera, then the same camera, clock and
   hour in Play mode twice (the boats and the fires' smoke hidden), and prints how far the clouds and the sea's

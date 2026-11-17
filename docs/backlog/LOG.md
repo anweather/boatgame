@@ -1520,3 +1520,41 @@ entry is in `docs/backlog/README.md`.
   float precision); nothing here depends on it, but lockstep numbers between a build and the Editor would.
   The kept tour files' hashes (`tour.mac.txt` 4aa2048ee8d8) were from an older tip; this tip's run is d5d8af8b654b.
 - For the user: none.
+
+## B58 The Editor's view looks like the game when it is not playing (2026-11-17, Done)
+- Did: out of Play mode the Game and Scene views now draw as the game does: the sea's mesh, waves and small waves
+  follow each camera as it is drawn, with the wind the weather gives there and the remembered sea; the nearest
+  island's depths; the sun, its colour, the haze and the cloud shadows as in play for that draw only; the ambient
+  light and a hidden sky probe for the water's reflection, redrawn every 5 s; the clouds traced 32 times a draw.
+  Built by the PC's second builder; finished by the PC's first after the second Editor was closed for memory: the
+  hidden probe needs the realtime reflection probes on, which marks the quality settings changed, so `Sky` clears
+  that mark between frames and `Editor/SkyBeforeBuild` puts the probes back before a build.
+- Which commit made the faults (its builder's report): none of B44, B06, B07 or B55; they go back at least to
+  b64ebd7 of 2026-11-15 (`docs/backlog/pictures/B58/edit-at-b64ebd7-2026-11-15.jpg`). Out of Play mode the sea had
+  no waves set up (the spikes and the flat milky sea), the cloud pass got one frame of its many-frame build-up (the
+  blocks), and the sun, the haze, the ambient light and the reflection were never set.
+- Proved:
+  - `tools/editview.mjs` on the rebased code with the final change: the drawn sea's highest point 0.92 m in view
+    against the wave set's highest crest of 1.87 m (3.75 m at the roughest); the sky 0.50 a pixel off play, play
+    against play 0.56; the sea's mean colour 1.22 off play, play against play 1.23 (its builder's run before the
+    rebase: 0.92 m, 0.54 against 0.55, 0.73 against 0.81). Pictures before, after and in play in
+    `docs/backlog/pictures/B58/`.
+  - The quality settings: a build after the probes were turned on and off left `QualitySettings.asset` unchanged
+    (the changed mark false before and after). The first try, clearing the mark inside each draw, held for the
+    build but undid the probe and the clouds' build-up (the sky 2.51 a pixel off play against 0.41, the sea's
+    colour 3.79 against 1.36), so the mark is cleared once between frames instead (`EditorApplication.delayCall`).
+    The edit-mode probe stays.
+  - The scripted run (quick, PC): f9dc54a4c7dc, the same as the tip's own run on this PC at the start, line for
+    line. The build succeeded; `net.mjs 30`: two players each side, the rudder 35 degrees, the raft at most 0.27 m
+    apart. Lint no errors; the Editor's tests all passed (16 classes); `node --test` 54 passed.
+- Not proved: whether the user finds the Editor's view right by eye.
+- Found on the way:
+  - The first quick scripted run on the B58 build differed from the tip (the first crossing 7 min 09 s against 6 min
+    56 s) and took 372 s of the clock against 158 s; the same code built again and run again gave the tip's lines
+    exactly. The run had followed straight on a build and some probing of the Editor's sky; two other Unity
+    processes of about 1 GB each were running. So a scripted run can differ when the machine is loaded, not only
+    when the code changes; run it again before blaming a change.
+  - After `compile.mjs build` rebuilds the scene, the Editor's `Sky` has no hidden probe until the scene is opened
+    again (its `OnEnable` ran before the builder gave it its material).
+  - Play mode's `Sky.MakeProbe` turns the realtime reflection probes on and leaves them on in the Editor after play.
+- For the user: none.
