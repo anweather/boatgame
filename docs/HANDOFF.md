@@ -77,6 +77,9 @@ Since the last handoff:
   blows a gale (the fronts' strongest wind eased there); storms stand on the horizon nearly all the time; past the
   edge the calm fades over 4 km into the world's weather. Three settings (`homeKm`, `homeFadeKm`, `homeShare`: how
   stormy, 0, and 1 makes it like anywhere else). The first trip's gust is unchanged. `tools/weather.mjs home`.
+- **The birds keep their daily round in a 20-minute day** (B51, the Mac): out after dawn, fishing by mid-morning,
+  home by half an hour after sunset, at any day length from 10 to 60 minutes; the fishing lies nearer in a short
+  day; no bird's place jumps (`BirdTests.Report()`).
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,

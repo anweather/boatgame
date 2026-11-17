@@ -120,26 +120,21 @@ public sealed class Colony
         }
     }
 
-    /// <summary>Whose fishing a pirate colony soars over now: the nearest fishing of other birds within its
-    /// reach of home, among colonies that are out fishing (by day, in fair weather). None: it has no
-    /// reason to leave home. `storm`: how much of a storm is over a place (0..1).</summary>
     public static Colony Robbed(int worldSeed, Colony pirate, float hour, double clock, System.Func<Vector2, float> storm, List<Colony> scratch, List<IslandPlan> islands)
     {
         var home = new Vector2(pirate.roost.x, pirate.roost.z);
-        Near(worldSeed, home, pirate.kind.range, scratch, islands);
+        Near(worldSeed, home, pirate.Far, scratch, islands);
         Colony best = null;
-        float nearest = pirate.kind.range;
+        float nearest = float.MaxValue, reach = pirate.Far + pirate.kind.wheel * 1.5f;
         foreach (var c in scratch)
         {
             if (c.kind.pirate || c.kind.hunter) continue;
-            if (hour < c.kind.leave + 1.2f || hour > c.kind.home - 1.2f) continue; // not out yet, or going home
-            if (storm != null && storm(new Vector2(c.roost.x, c.roost.z)) > 0.45f) continue; // kept ashore
-            float d = (c.Ground(clock) - home).magnitude;
-            if (d < nearest)
-            {
-                nearest = d;
-                best = c;
-            }
+            if (hour < c.kind.leave + 1.2f || hour > c.kind.home) continue;
+            if (storm != null && storm(new Vector2(c.roost.x, c.roost.z)) > 0.45f) continue;
+            float apart = (new Vector2(c.roost.x, c.roost.z) - home).magnitude;
+            if (apart + c.Far > reach || apart >= nearest) continue;
+            nearest = apart;
+            best = c;
         }
         return best;
     }
@@ -174,35 +169,43 @@ public sealed class Colony
         return found;
     }
 
-    /// <summary>Where the colony fishes at a moment: a place the seed fixes for the day, out to sea within the
-    /// kind's range, drifting slowly as a shoal does.</summary>
+    public const float FlightHours = 2.5f, Slack = 1.1f;
+
+    public static float Furthest(BirdKind kind) => Mathf.Min(kind.range * 0.92f, kind.speed * FlightHours * Hour / Slack - kind.wheel * 1.5f);
+
+    public float Far => Mathf.Max(Furthest(kind), island.half + 320f);
+
+    public float FlightSeconds => (Far + kind.wheel * 1.5f) / kind.speed * Slack;
+
+    public float StreamHours => Mathf.Max((kind.hunter ? Climb / kind.speed * 2.5f : FlightSeconds) / Hour, 0.15f);
+
+    float Climb => new Vector2(roost.x - island.centre.x, roost.z - island.centre.y).magnitude + kind.wheel * 1.3f + Mathf.Abs(island.peak * 0.9f + kind.high - roost.y);
+
     public Vector2 Ground(double clock)
     {
-        long day = (long)System.Math.Floor(clock / Day);
-        float into = (float)(clock - day * (double)Day);
-        float a = Unit(seed, (int)day, 1) * Mathf.PI * 2f;
-        float nearest = island.half + 220f, furthest = Mathf.Max(kind.range * 0.92f, nearest + 100f);
-        // A pirate with no one to rob keeps close to home: it has no reason to go far.
-        float d = kind.pirate ? Mathf.Lerp(nearest, nearest + kind.range * 0.12f, Unit(seed, (int)day, 2)) : Mathf.Lerp(Mathf.Max(nearest, kind.range * 0.4f), furthest, Unit(seed, (int)day, 2));
-        float drift = Unit(seed, (int)day, 3) * Mathf.PI * 2f;
-        var home = new Vector2(roost.x, roost.z);
-        return home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d + new Vector2(Mathf.Cos(drift), Mathf.Sin(drift)) * (0.25f * (into - Day * 0.5f));
+        double days = clock / Day;
+        long day = (long)System.Math.Floor(days);
+        float into = (float)(days - day);
+        GroundOn(day, out float way0, out float far0);
+        GroundOn(day + 1, out float way1, out float far1);
+        float way = way0 + Mathf.DeltaAngle(way0 * Mathf.Rad2Deg, way1 * Mathf.Rad2Deg) * Mathf.Deg2Rad * into;
+        return new Vector2(roost.x, roost.z) + new Vector2(Mathf.Cos(way), Mathf.Sin(way)) * Mathf.Lerp(far0, far1, into);
     }
 
-    /// <summary>Where a bird of the colony should be and what it is doing. `storm`: how much of a storm is
-    /// over its island (0..1). `prey`: for a pirate, the nearest fishing of other birds in its reach, if any.</summary>
+    void GroundOn(long day, out float way, out float far)
+    {
+        float nearest = island.half + 220f, furthest = Far, u = Unit(seed, (int)day, 2);
+        way = Unit(seed, (int)day, 1) * Mathf.PI * 2f;
+        far = kind.pirate ? Mathf.Lerp(nearest, Mathf.Min(nearest + kind.range * 0.12f, furthest), u) : Mathf.Lerp(Mathf.Min(Mathf.Max(nearest, kind.range * 0.4f), furthest), furthest, u);
+    }
+
     public BirdAt At(int bird, float hour, double clock, float storm, Vector2? prey = null)
     {
         var now = Round(bird, hour, clock, storm, prey);
-        // Safety: a hunter coming down on the roost sends up every bird that is there, in a cloud that
-        // wheels over it until the hunter has gone. (It is seen from far off: birds going up over an
-        // island, and coming down again.)
         if (hunter == null || now.doing == BirdDoing.Sheltering) return now;
         float alarm = hunter.Alarm(hour, clock, storm);
-        // (Only the birds at the roost: one flying in is drawn into the cloud as it nears, not all at once.)
-        alarm *= Mathf.SmoothStep(0f, 1f, (130f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 70f);
+        alarm *= Mathf.SmoothStep(0f, 1f, (260f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 220f);
         if (alarm <= 0.01f) return now;
-        // Round and round over the roost, each at its own distance, as fast as it can fly.
         float wide = Mathf.Lerp(10f, 38f, Unit(seed, bird + 1, 16));
         float turn = (float)(clock * (kind.speed * 1.2f / wide) % (Mathf.PI * 2.0)) * (Unit(seed, bird + 1, 19) < 0.5f ? 1f : -1f) + Unit(seed, bird + 1, 17) * Mathf.PI * 2f;
         var up = new Vector3(roost.x + Mathf.Cos(turn) * wide, roost.y + Mathf.Lerp(8f, 30f, Unit(seed, bird + 1, 18)), roost.z + Mathf.Sin(turn) * wide);
@@ -213,148 +216,180 @@ public sealed class Colony
         return now;
     }
 
-    /// <summary>How long a hunter's round is (s): it comes down on the roost once in each.</summary>
     public float Hunt => 75f + 45f * Unit(seed, 0, 5);
 
-    /// <summary>For a hunter colony: how alarmed the birds at the roost are now (0 calm .. 1 all up), from where
-    /// each hunter is in its round. Nothing by night or in a storm: the hunters are on their own roost.</summary>
     public float Alarm(float hour, double clock, float storm)
     {
         if (!kind.hunter || quarry == null || storm > 0.45f) return 0f;
-        float most = 0f, round = Hunt;
+        float most = 0f;
         for (int i = 0; i < count; i++)
         {
-            float leave = kind.leave + Unit(seed, i + 1, 2) * 0.9f + 0.3f, home = kind.home - Unit(seed, i + 1, 3) * 0.7f - 0.3f;
-            if (hour < leave || hour > home) continue;
-            float s = (float)((clock + i * (double)round / count) % round);
-            // Up as it comes down (it takes 9 s over the roost), settling over the 14 s after.
-            float level = s < 9f ? Mathf.SmoothStep(0f, 1f, s / 3f) : 1f - Mathf.SmoothStep(0f, 1f, (s - 9f) / 14f);
+            if (!Hunts(i, hour, clock, out float s)) continue;
+            float level = s < 9f ? Mathf.SmoothStep(0f, 1f, s / 4.5f) : 1f - Mathf.SmoothStep(0f, 1f, (s - 9f) / 14f);
             most = Mathf.Max(most, level);
         }
         return most;
     }
 
-    // What the bird's own needs have it doing (before any alarm).
+    bool Hunts(int bird, float hour, double clock, out float s)
+    {
+        float round = Hunt;
+        s = (float)((clock + bird * (double)round / count) % round);
+        float leave = Leave(bird);
+        if (hourStandsStill) return hour > leave + 0.3f && hour < Home(bird) - 0.3f;
+        float began = hour - s / Hour;
+        return began >= leave + StreamHours && began <= Depart(bird) - 9f / Hour;
+    }
+
+    float U(int bird, int k) => Unit(seed, bird + 1, k);
+
+    float Leave(int bird) => kind.leave + U(bird, 2) * 0.9f;
+
+    float Home(int bird) => kind.home - U(bird, 3) * 0.7f;
+
+    float Depart(int bird) => Mathf.Max(Home(bird) - StreamHours, Leave(bird) + StreamHours);
+
+    float Cruise(int bird) => Mathf.Lerp(kind.low, kind.high, U(bird, 9));
+
+    float Lane(int bird) => (U(bird, 11) - 0.5f) * Mathf.Min(70f, kind.wheel);
+
+    Vector3 Spot(int bird)
+    {
+        var spot = roost + new Vector3((U(bird, 0) - 0.5f) * 2f, 0f, (U(bird, 1) - 0.5f) * 2f) * (kind.trees ? 11f : 16f);
+        spot.y = Mathf.Max(island.Height(new Vector2(spot.x, spot.z)), 0.4f) + 0.12f;
+        return spot;
+    }
+
+    static BirdAt Sitting(Vector3 spot, BirdDoing doing) => new() { at = spot, doing = doing, perched = true };
+
+    Vector2 Fishing(double clock, Vector2? prey) => kind.pirate && prey.HasValue ? prey.Value : Ground(clock);
+
+    static float Rise(float up, float distance) => Mathf.Max(Mathf.Min(Mathf.Max(60f, 2f * Mathf.Abs(up)), distance), 1f);
+
     BirdAt Round(int bird, float hour, double clock, float storm, Vector2? prey)
     {
-        float U(int k) => Unit(seed, bird + 1, k);
-        // Its own place at the roost, and its own hours.
-        var spot = roost + new Vector3((U(0) - 0.5f) * 2f, 0f, (U(1) - 0.5f) * 2f) * (kind.trees ? 11f : 16f);
-        spot.y = Mathf.Max(island.Height(new Vector2(spot.x, spot.z)), 0.4f) + 0.12f;
-        float leave = kind.leave + U(2) * 0.9f, home = kind.home - U(3) * 0.7f;
+        var spot = Spot(bird);
+        float leave = Leave(bird), home = Home(bird);
+        if (storm > 0.45f) return Sitting(spot, BirdDoing.Sheltering);
+        if (hour < leave || hour >= home) return Sitting(spot, BirdDoing.Roosting);
+        if (hourStandsStill) return Held(bird, hour, clock, prey, spot, leave, home);
+        float hours = StreamHours, arrive = leave + hours, depart = Depart(bird);
+        if (hour < arrive) return Leaving(bird, clock, prey, spot, (hour - leave) / hours);
+        if (hour < depart) return Out(bird, hour, (hour - arrive) * (double)Hour, clock, prey, spot);
+        double then = clock - (hour - depart) * (double)Hour;
+        var from = Out(bird, depart, (depart - arrive) * (double)Hour, then, prey, spot);
+        return Homing(bird, from.at, kind.hunter ? from.at.y : Cruise(bird), spot, Mathf.Clamp01((hour - depart) / Mathf.Max(home - depart, 1e-4f)));
+    }
 
-        // Safety, then rest: a storm keeps it ashore; by night it roosts.
-        if (storm > 0.45f) return new BirdAt { at = spot, doing = BirdDoing.Sheltering, perched = true };
-        if (hour < leave || hour >= home) return new BirdAt { at = spot, doing = BirdDoing.Roosting, perched = true };
+    BirdAt Held(int bird, float hour, double clock, Vector2? prey, Vector3 spot, float leave, float home)
+    {
+        float hours = StreamHours;
+        bool morning = hour < leave + hours, evening = hour >= home - hours;
+        if (kind.hunter || (!morning && !evening)) return Out(bird, hour, clock + 60.0 + U(bird, 6) * (double)Day, clock, prey, spot);
+        float through = morning ? (hour - leave) / hours : (hour - (home - hours)) / hours;
+        if (U(bird, 14) < (morning ? 1f - through : through) * 0.85f) return Sitting(spot, BirdDoing.Roosting);
+        float there = FlightSeconds, back = there / Slack;
+        float s = (float)((clock + U(bird, 15) * (double)(there + back)) % (there + back));
+        bool onward = s < there;
+        float t = onward ? s / there : 1f - (s - there) / back;
+        BirdDoing doing;
+        if (morning) doing = onward ? BirdDoing.Outbound : kind.young ? BirdDoing.Carrying : BirdDoing.Homing;
+        else
+        {
+            t = 1f - t;
+            doing = onward ? BirdDoing.Homing : BirdDoing.Outbound;
+        }
+        return new BirdAt { at = Way(bird, spot, Fishing(clock, prey), t), doing = doing };
+    }
 
+    BirdAt Leaving(int bird, double clock, Vector2? prey, Vector3 spot, float p)
+    {
+        var at = kind.hunter ? Vector3.Lerp(spot, Patrol(bird, clock), p) : Way(bird, spot, Fishing(clock, prey), p);
+        return new BirdAt { at = at, doing = BirdDoing.Outbound };
+    }
+
+    BirdAt Homing(int bird, Vector3 from, float cruise, Vector3 spot, float p)
+    {
+        var start = new Vector3(from.x, 0f, from.z);
+        var away = new Vector3(spot.x, 0f, spot.z) - start;
+        float distance = away.magnitude;
+        if (distance < 3f && Mathf.Abs(from.y - spot.y) < 3f) return Sitting(spot, BirdDoing.Roosting);
+        var across = distance > 1f ? new Vector3(-away.z, 0f, away.x) / distance : Vector3.right;
+        var at = start + away * p + across * (Lane(bird) * Mathf.Sin(Mathf.PI * p));
+        float rise = Rise(cruise - spot.y, distance), gone = p * distance;
+        float high = Mathf.Lerp(from.y, cruise, Mathf.Clamp01(gone / rise));
+        at.y = Mathf.Lerp(spot.y, high, Mathf.Clamp01((distance - gone) / rise));
+        return new BirdAt { at = at, doing = BirdDoing.Homing };
+    }
+
+    Vector3 Way(int bird, Vector3 spot, Vector2 ground, float t)
+    {
+        var from = new Vector3(spot.x, 0f, spot.z);
+        var away = new Vector3(ground.x, 0f, ground.y) - from;
+        float distance = away.magnitude, height = Cruise(bird);
+        var across = distance > 1f ? new Vector3(-away.z, 0f, away.x) / distance : Vector3.right;
+        var p = from + away * t + across * (Lane(bird) * Mathf.Sin(Mathf.PI * t));
+        p.y = Mathf.Lerp(spot.y, height, Mathf.Clamp01(t * distance / Rise(height - spot.y, distance)));
+        return p;
+    }
+
+    Vector3 Patrol(int bird, double clock)
+    {
+        float around = kind.wheel * (0.7f + 0.6f * U(bird, 7)), over = island.peak * 0.9f + Cruise(bird);
+        float circling = (float)(clock * (kind.speed * 0.6f / around) % (Mathf.PI * 2.0)) + U(bird, 8) * Mathf.PI * 2f;
+        return new Vector3(island.centre.x + Mathf.Cos(circling) * around, over, island.centre.y + Mathf.Sin(circling) * around);
+    }
+
+    BirdAt Out(int bird, float hour, double seconds, double clock, Vector2? prey, Vector3 spot)
+    {
         if (kind.hunter)
         {
-            // A hunter circles over its island, above the hills, wide and slow: it is watching. Once in
-            // each round it comes down fast on its quarry's roost, passes low over it and climbs back.
-            float around = kind.wheel * (0.7f + 0.6f * U(7)), over = island.peak * 0.9f + Mathf.Lerp(kind.low, kind.high, U(9));
-            float circling = (float)(clock * (kind.speed * 0.6f / around) % (Mathf.PI * 2.0)) + U(8) * Mathf.PI * 2f;
-            var high = new Vector3(island.centre.x + Mathf.Cos(circling) * around, over, island.centre.y + Mathf.Sin(circling) * around);
-            var hunt = new BirdAt { at = high, doing = BirdDoing.Patrolling };
-            if (quarry != null && hour > leave + 0.3f && hour < home - 0.3f)
+            var hunt = new BirdAt { at = Patrol(bird, clock), doing = BirdDoing.Patrolling };
+            if (quarry != null && Hunts(bird, hour, clock, out float s) && s < 9f)
             {
-                float s = (float)((clock + bird * (double)Hunt / count) % Hunt);
-                if (s < 9f)
-                {
-                    float down = Mathf.Pow(Mathf.Sin(Mathf.PI * s / 9f), 1.5f);
-                    hunt.at = Vector3.Lerp(high, quarry.roost + Vector3.up * 7f, down);
-                    if (down > 0.05f) hunt.doing = BirdDoing.Stooping;
-                }
+                float down = Mathf.Pow(Mathf.Sin(Mathf.PI * s / 9f), 1.5f);
+                hunt.at = Vector3.Lerp(hunt.at, quarry.roost + Vector3.up * 7f, down);
+                if (down > 0f) hunt.doing = BirdDoing.Stooping;
             }
             return hunt;
         }
-
-        // Food: where the fishing is, and this bird's own place in it.
-        var ground = kind.pirate && prey.HasValue ? prey.Value : Ground(clock);
-        float height = Mathf.Lerp(kind.low, kind.high, U(9));
-        var away = new Vector3(ground.x, 0f, ground.y) - new Vector3(roost.x, 0f, roost.z);
-        float distance = away.magnitude, flight = distance / kind.speed;
-        var across = distance > 1f ? new Vector3(-away.z, 0f, away.x) / distance : Vector3.right;
-        float lane = (U(11) - 0.5f) * Mathf.Min(70f, kind.wheel);
-
-        // A point on the way between the roost and the fishing: `t` 0 at the roost, 1 at the fishing. It
-        // climbs away from the roost, keeps its own lane, and comes down to it again.
-        Vector3 Way(float t)
-        {
-            var p = Vector3.Lerp(new Vector3(spot.x, 0f, spot.z), new Vector3(ground.x, 0f, ground.y), t) + across * (lane * Mathf.Sin(Mathf.PI * t));
-            p.y = Mathf.Lerp(spot.y, height, Mathf.Clamp01(Mathf.Min(t, 1f) * distance / 60f));
-            return p;
-        }
-
-        BirdAt now;
+        var ground = Fishing(clock, prey);
+        float height = Cruise(bird);
         if (kind.pirate)
         {
-            // A pirate circles high over the fishing (or, with none to rob, near home), wide and slow.
-            float radius = kind.wheel * (0.6f + 0.8f * U(7)), turn = (float)(clock * (kind.speed * 0.8f / radius) % (Mathf.PI * 2.0)) + U(8) * Mathf.PI * 2f;
-            now = new BirdAt
+            float wide = kind.wheel * (0.6f + 0.8f * U(bird, 7)), radius = wide * Mathf.SmoothStep(0f, 1f, (float)(seconds / 90.0));
+            float turn = (float)(clock * (kind.speed * 0.8f / wide) % (Mathf.PI * 2.0)) + U(bird, 8) * Mathf.PI * 2f;
+            return new BirdAt
             {
                 at = new Vector3(ground.x + Mathf.Cos(turn) * radius, height, ground.y + Mathf.Sin(turn) * radius),
                 doing = prey.HasValue ? BirdDoing.Soaring : BirdDoing.Loitering,
             };
         }
-        else
+        float flight = FlightSeconds;
+        float fish = kind.fishHours * Hour * (0.7f + 0.6f * U(bird, 4)), nest = kind.young ? kind.nestHours * Hour * (0.7f + 0.6f * U(bird, 5)) : 0f;
+        float round = kind.young ? fish + flight + nest + flight : fish;
+        float phase = (float)(seconds % round);
+        if (phase < fish)
         {
-            // The day's round: fish until full, carry the catch home, stay at the nest, fly out again.
-            // (A kind with no young to feed stays out and fishes.)
-            float fish = kind.fishTime * (0.7f + 0.6f * U(4)), nest = kind.young ? kind.nestTime * (0.7f + 0.6f * U(5)) : 0f;
-            float round = kind.young ? fish + flight + nest + flight : fish;
-            float phase = (float)((clock + U(6) * (double)round) % round);
-            if (phase < fish)
+            float wheel = Mathf.Lerp(12f, kind.wheel, Mathf.Sqrt(U(bird, 7)));
+            float settled = Mathf.SmoothStep(0f, 1f, Mathf.Min(phase, fish - phase) / 12f), radius = wheel * settled + 0.5f;
+            float turn = (float)(clock * (kind.speed * 0.7f / wheel) % (Mathf.PI * 2.0)) * (U(bird, 12) < 0.5f ? 1f : -1f) + U(bird, 8) * Mathf.PI * 2f;
+            var now = new BirdAt { at = new Vector3(ground.x + Mathf.Cos(turn) * radius, height, ground.y + Mathf.Sin(turn) * radius), doing = BirdDoing.Fishing };
+            if (kind.dive > 0f)
             {
-                // Wheeling over the fish, and now and then a plunge to the water.
-                // (It spirals out into the wheel as it arrives and in again as it leaves, so its place never jumps.)
-                float wide = Mathf.Lerp(12f, kind.wheel, Mathf.Sqrt(U(7)));
-                float radius = wide * Mathf.SmoothStep(0f, 1f, Mathf.Min(phase, fish - phase) / 12f) + 0.5f;
-                float turn = (float)(clock * (kind.speed * 0.7f / wide) % (Mathf.PI * 2.0)) * (U(12) < 0.5f ? 1f : -1f) + U(8) * Mathf.PI * 2f;
-                now = new BirdAt { at = new Vector3(ground.x + Mathf.Cos(turn) * radius, height, ground.y + Mathf.Sin(turn) * radius), doing = BirdDoing.Fishing };
-                if (kind.dive > 0f)
+                float every = kind.dive * (0.7f + 0.6f * U(bird, 10)), since = (float)((clock + U(bird, 13) * (double)every) % every);
+                float plunge = (1f - Mathf.Clamp01(Mathf.Abs(since - (every - 1.3f)) / 1.3f)) * settled;
+                if (plunge > 0f)
                 {
-                    float every = kind.dive * (0.7f + 0.6f * U(10)), since = (float)((clock + U(13) * (double)every) % every);
-                    float plunge = 1f - Mathf.Clamp01(Mathf.Abs(since - (every - 1.3f)) / 1.3f); // down and up over the last 2.6 s
-                    if (plunge > 0f)
-                    {
-                        now.at.y = Mathf.Lerp(height, 0.2f, plunge * plunge * (3f - 2f * plunge));
-                        now.diving = true;
-                    }
+                    now.at.y = Mathf.Lerp(height, 0.2f, plunge * plunge * (3f - 2f * plunge));
+                    now.diving = true;
                 }
             }
-            else if (phase < fish + flight) now = new BirdAt { at = Way(1f - (phase - fish) / flight), doing = BirdDoing.Carrying };
-            else if (phase < fish + flight + nest) now = new BirdAt { at = spot, doing = BirdDoing.AtNest, perched = true };
-            else now = new BirdAt { at = Way((phase - fish - flight - nest) / flight), doing = BirdDoing.Outbound };
+            return now;
         }
-
-        // Morning and evening: the birds leave the roost over the time the flight out takes, and come
-        // home over the time the flight back takes. So after dawn they stream away from the land, and
-        // before dusk they stream toward it.
-        float hours = Mathf.Max(flight / Hour, 0.15f) * 1.1f;
-        bool morning = hour < leave + hours, evening = hour > home - hours;
-        if (!morning && !evening) return now;
-        float through = morning ? (hour - leave) / hours : (hour - (home - hours)) / hours; // 0 to 1 through the morning or the evening
-        if (hourStandsStill)
-        {
-            // The hour is set by hand and stands still while the clock runs (until the day runs by the
-            // clock): the stream is kept flowing the right way. Through the evening more and more of the
-            // birds are home already; the rest fly in from the fishing, one after another, for as long as
-            // the hour stands. The morning is the same, outward.
-            bool done = U(14) < (morning ? 1f - through : through) * 0.85f;
-            if (done) return new BirdAt { at = spot, doing = BirdDoing.Roosting, perched = true };
-            float along = (float)((clock / (flight * 1.1 + 4.0) + U(15)) % 1.0);
-            now.at = Way(morning ? along : 1f - along);
-        }
-        else
-        {
-            // The day runs: each bird flies between its roost and wherever its day's round has it.
-            float t = Mathf.SmoothStep(0f, 1f, morning ? through : 1f - through);
-            now.at = Vector3.Lerp(spot, now.at, t);
-        }
-        now.doing = morning ? BirdDoing.Outbound : BirdDoing.Homing;
-        now.perched = false;
-        now.diving = false;
-        return now;
+        if (phase < fish + flight) return new BirdAt { at = Way(bird, spot, ground, 1f - (phase - fish) / flight), doing = BirdDoing.Carrying };
+        if (phase < fish + flight + nest) return Sitting(spot, BirdDoing.AtNest);
+        return new BirdAt { at = Way(bird, spot, ground, (phase - fish - flight - nest) / flight), doing = BirdDoing.Outbound };
     }
 
     // A fixed number in [0, 1) from a seed and two indices (no randomness, D2).

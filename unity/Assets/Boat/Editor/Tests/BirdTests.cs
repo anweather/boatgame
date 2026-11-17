@@ -5,8 +5,8 @@ using UnityEngine;
 // The birds (D14): what each does comes from what it needs, and it is all fixed by the seed, the hour
 // and the clock. By night they roost; a storm keeps them ashore; by day they fish no further from home
 // than their kind goes; at dusk they fly toward land and at dawn away from it; a pirate goes where
-// there are birds to rob, and nowhere without that reason. A bird's round is checked in a day of 48 minutes, the
-// day it was made for: in a day of 20 (B50) the flight out and home fills the whole day.
+// there are birds to rob, and nowhere without that reason. The round fits the day: checked in days of 20 and 48
+// minutes (B51).
 public class BirdTests
 {
     static List<Colony> Home()
@@ -140,7 +140,7 @@ public class BirdTests
                 float hour = dusk ? c.kind.home - 0.9f : c.kind.leave + 1.1f;
                 var a = c.At(i, hour, 5000.0, 0f);
                 var b = c.At(i, hour, 5003.0, 0f);
-                if (a.doing != (dusk ? BirdDoing.Homing : BirdDoing.Outbound) || (b.at - a.at).magnitude > 100f) continue;
+                if (a.doing != (dusk ? BirdDoing.Homing : BirdDoing.Outbound) || b.doing != a.doing) continue;
                 flying++;
                 float closing = (a.at - c.roost).magnitude - (b.at - c.roost).magnitude;
                 if (dusk ? closing > 0f : closing < 0f) right++;
@@ -239,16 +239,11 @@ public class BirdTests
         for (int i = 0; i < terns.count; i++) Assert.AreEqual(BirdDoing.Roosting, terns.At(i, 23f, stoop, 0f).doing);
     }
 
-    // A bird's place never jumps while the clock runs at a fixed hour: it can be flown after.
     [Test]
-    public void ABirdsPlaceMovesNoFasterThanItFlies()
+    public void ABirdsPlaceMovesNoFasterThanItFlies([Values(20f, 48f)] float dayMinutes)
     {
-        var was = Pace.Settings;
-        try
+        InADayOf(dayMinutes, () =>
         {
-            var longDay = was;
-            longDay.dayMinutes = 48f;
-            Pace.Use(longDay);
             foreach (var c in Home())
                 for (int i = 0; i < Mathf.Min(c.count, 12); i++)
                 {
@@ -256,12 +251,221 @@ public class BirdTests
                     for (int s = 1; s <= 1500; s++)
                     {
                         var now = c.At(i, 11f, 3000.0 + s * 0.5, 0f);
-                        bool quick = now.diving || before.diving || now.doing == BirdDoing.Stooping || before.doing == BirdDoing.Stooping || now.doing == BirdDoing.Alarmed || before.doing == BirdDoing.Alarmed;
-                        Assert.Less((now.at - before.at).magnitude, c.kind.speed * 0.5f * 1.6f + (quick ? 16f : 0f), $"{c.kind.name} {i} at step {s}: {before.doing} to {now.doing}");
+                        Assert.Less((now.at - before.at).magnitude, c.kind.speed * 0.5f * 1.6f + (Quick(before, now) ? 16f : 0f), $"{c.kind.name} {i} at step {s}: {before.doing} to {now.doing}");
                         before = now;
                     }
                 }
+        });
+    }
+
+    public const float Dawn = 6f, Dusk = 18f;
+
+    public static readonly float[] Asked = { Dawn + 1f, 12f, Dusk - 1f, Dusk + 0.5f };
+
+    [Test]
+    public void TheDaysRoundFitsTheDay([Values(20f, 48f)] float dayMinutes)
+    {
+        InADayOf(dayMinutes, () =>
+        {
+            foreach (var c in OneOfEach())
+            {
+                var share = Shares(c);
+                if (c.kind.hunter) Assert.AreEqual(0f, share[1], $"a {c.kind.name} left its island");
+                else Assert.Greater(share[1], 0.5f, $"most {c.kind.name}s are not away at noon");
+                Assert.GreaterOrEqual(share[3], 0.95f, $"not nearly all {c.kind.name}s are home after dusk");
+            }
+        });
+    }
+
+    [Test]
+    public void NothingJumpsThroughAWholeDay([Values(20f, 48f)] float dayMinutes)
+    {
+        InADayOf(dayMinutes, () =>
+        {
+            foreach (bool held in new[] { false, true })
+            {
+                var steps = Steps.Through(held);
+                Assert.Less(steps.worst, 1f, steps.where);
+                Assert.Less(steps.flight, 1f, steps.flightWhere);
+                Assert.Less(steps.quick, 16f, steps.quickWhere);
+            }
+        });
+    }
+
+    public static string Report()
+    {
+        var s = new System.Text.StringBuilder();
+        foreach (float minutes in new[] { 20f, 48f })
+            InADayOf(minutes, () =>
+            {
+                s.Append($"a day of {minutes} min (an hour {Colony.Hour:0} s)\n");
+                s.Append("kind          colony island    furthest m  stream h  away 7:00  away 12:00  away 17:00  home 18:30\n");
+                foreach (var c in OneOfEach())
+                {
+                    var share = Shares(c);
+                    s.Append($"{c.kind.name,-13} {c.count,6} {c.island.kind,-8} {(c.kind.hunter ? 0f : c.Far),11:0} {c.StreamHours,9:0.00} {share[0],10:0%} {share[1],11:0%} {share[2],11:0%} {share[3],11:0%}\n");
+                }
+                foreach (bool held in new[] { false, true })
+                {
+                    var steps = Steps.Through(held);
+                    s.Append($"{(held ? "held hours" : "the day running")}: the largest step {steps.worst:0.00} of what the bird's body flies at most, 1.5 times its kind's speed ({steps.where}); flying out, home or with a catch at most {steps.flight:0.00} of its kind's speed ({steps.flightWhere}); the most past the body's speed in a dive, a stoop or an alarm {steps.quick:0.0} m ({steps.quickWhere})\n");
+                }
+            });
+        return s.ToString();
+    }
+
+    static void InADayOf(float minutes, System.Action run)
+    {
+        var was = Pace.Settings;
+        try
+        {
+            var day = was;
+            day.dayMinutes = minutes;
+            Pace.Use(day);
+            run();
         }
-        finally { Pace.Use(was); }
+        finally
+        {
+            Pace.Use(was);
+            Colony.hourStandsStill = true;
+        }
+    }
+
+    static List<Colony> OneOfEach()
+    {
+        var islands = new List<IslandPlan>();
+        var home = IslandPlan.For(1, 0, 0).centre;
+        IslandPlan.Near(1, home, 8000f, islands);
+        islands.Sort((a, b) => (a.centre - home).sqrMagnitude.CompareTo((b.centre - home).sqrMagnitude));
+        var each = new List<Colony>();
+        var colonies = new List<Colony>();
+        foreach (var kind in BirdKind.All)
+            foreach (var island in islands)
+            {
+                colonies.Clear();
+                Colony.Of(island, colonies);
+                var c = colonies.Find(x => x.kind == kind);
+                if (c == null) continue;
+                each.Add(c);
+                break;
+            }
+        return each;
+    }
+
+    static double ClockAt(float hour) => (3.0 * 24.0 + hour - Pace.Settings.startHour) * Colony.Hour;
+
+    static BirdAt Running(Colony c, int bird, double clock, Vector2? prey)
+    {
+        Colony.hourStandsStill = false;
+        return c.At(bird, Pace.Settings.HourAt(clock, 0f), clock, 0f, prey);
+    }
+
+    static Colony Robbed(Colony c, float hour, double clock) => c.kind.pirate ? Colony.Robbed(1, c, hour, clock, null, new List<Colony>(), new List<IslandPlan>()) : null;
+
+    static float[] Shares(Colony c)
+    {
+        var share = new float[Asked.Length];
+        for (int h = 0; h < Asked.Length; h++)
+        {
+            double clock = ClockAt(Asked[h]);
+            var prey = Robbed(c, Asked[h], clock)?.Ground(clock);
+            int n = 0;
+            for (int i = 0; i < c.count; i++)
+            {
+                var at = Running(c, i, clock, prey);
+                bool away = new Vector2(at.at.x - c.roost.x, at.at.z - c.roost.z).magnitude > c.island.half;
+                bool home = at.perched && at.doing == BirdDoing.Roosting;
+                if (h == Asked.Length - 1 ? home : away) n++;
+            }
+            share[h] = n / (float)c.count;
+        }
+        Colony.hourStandsStill = true;
+        return share;
+    }
+
+    static bool Quick(BirdAt a, BirdAt b) => a.diving || b.diving || a.doing == BirdDoing.Stooping || b.doing == BirdDoing.Stooping || a.doing == BirdDoing.Alarmed || b.doing == BirdDoing.Alarmed;
+
+    public sealed class Steps
+    {
+        public float worst, flight, quick;
+        public string where = "none", flightWhere = "none", quickWhere = "none";
+
+        public static Steps Through(bool held)
+        {
+            var steps = new Steps();
+            foreach (var c in OneOfEach())
+            {
+                int birds = Mathf.Min(c.count, 10);
+                if (held)
+                {
+                    Colony.hourStandsStill = true;
+                    for (float hour = 4f; hour <= 20f; hour += 1f)
+                    {
+                        double step = 0.5, start = ClockAt(hour);
+                        var robbed = Robbed(c, hour, start);
+                        for (int i = 0; i < birds; i++)
+                        {
+                            var before = c.At(i, hour, start, 0f, robbed?.Ground(start));
+                            for (double clock = start + step; clock <= start + Colony.Day; clock += step)
+                            {
+                                var now = c.At(i, hour, clock, 0f, robbed?.Ground(clock));
+                                steps.Measure(c, i, before, now, (float)step, hour, clock - start);
+                                before = now;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    double step = 0.1, start = ClockAt(0f), nextPrey = start + 2.0;
+                    var robbed = Robbed(c, Pace.Settings.HourAt(start, 0f), start);
+                    var before = new BirdAt[birds];
+                    for (int i = 0; i < birds; i++) before[i] = Running(c, i, start, robbed?.Ground(start));
+                    for (double clock = start + step; clock <= start + Colony.Day; clock += step)
+                    {
+                        if (clock >= nextPrey)
+                        {
+                            nextPrey += 2.0;
+                            robbed = Robbed(c, Pace.Settings.HourAt(clock, 0f), clock);
+                        }
+                        var prey = robbed?.Ground(clock);
+                        for (int i = 0; i < birds; i++)
+                        {
+                            var now = Running(c, i, clock, prey);
+                            steps.Measure(c, i, before[i], now, (float)step, Pace.Settings.HourAt(clock, 0f), -1.0);
+                            before[i] = now;
+                        }
+                    }
+                    Colony.hourStandsStill = true;
+                }
+            }
+            return steps;
+        }
+
+        void Measure(Colony c, int bird, BirdAt before, BirdAt now, float step, float hour, double held)
+        {
+            float moved = (now.at - before.at).magnitude, flies = c.kind.speed * 1.5f * step;
+            string What() => $"{c.kind.name} {bird} at {hour:0.00} h{(held >= 0.0 ? $" held, {held:0} s on" : "")}: {before.doing} to {now.doing}, {moved:0.00} m";
+            if (Quick(before, now))
+            {
+                if (moved - flies > quick)
+                {
+                    quick = moved - flies;
+                    quickWhere = What();
+                }
+                return;
+            }
+            if (moved / flies > worst)
+            {
+                worst = moved / flies;
+                where = What();
+            }
+            bool flying = before.doing == now.doing && (now.doing == BirdDoing.Outbound || now.doing == BirdDoing.Homing || now.doing == BirdDoing.Carrying);
+            if (flying && moved / (c.kind.speed * step) > flight)
+            {
+                flight = moved / (c.kind.speed * step);
+                flightWhere = What();
+            }
+        }
     }
 }

@@ -71,6 +71,14 @@
     running, and the hour standing still); a pirate goes where there are
     birds to rob and nowhere without that reason; a bird's place never
     jumps.
+  - **The round in a day of any length** (B51, after days of 20 minutes, B50): a flight out or home takes
+    at most 2.5 hours of the day, so the shorter the day the nearer the fishing (at 20 minutes: a tern's within
+    1.1 km of its roost, a booby's 1.5 km, a frigatebird's 1.1 km; never nearer than 320 m past the island's edge);
+    the fishing and the time at the nest are counted in hours of the day. With the day running, each bird flies
+    out once, keeps its round, and flies home once from wherever its round has it, no bird faster than its kind
+    flies; a colony's fishing glides from one day's place to the next instead of jumping; a frigatebird robs the
+    nearest colony whose fishing is in its reach, all day. Terns are home by 18:18 at the latest and boobies by
+    18:24 (they were 18:36 and 18:54), so all are home half an hour after sunset.
   - **The hawk** (a hunter, added after the first three): one or two on each
     high island, roosting on its highest ground. It never leaves the island:
     it circles over it and, once in a round of 75 to 120 seconds, comes down

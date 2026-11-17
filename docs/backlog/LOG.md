@@ -1254,3 +1254,61 @@ entry is in `docs/backlog/README.md`.
 - For the user: the home waters reach 6 km and fade over 4: is that the size you want? Their weather never blows
   past wind level 3.7 (the easing): too calm, or right for home? Storms stand in sight nearly all the time (a
   storm's towers within 30 km 99% of the time): too many on the horizon, or about right?
+
+## B51 The birds keep their daily round in a 20-minute day (2026-11-17, Done)
+- Did: a flight out or home now takes at most 2.5 hours of the day (`Colony.FlightHours`), so the shorter the day
+  the nearer the fishing (`Colony.Furthest`, `Far`), and the fishing and the time at the nest are counted in hours
+  of the day (`BirdKind.fishHours`, `nestHours`). With the day running each bird flies out once from its own hour of
+  leaving, keeps its round, and flies home once from wherever its round has it, arriving by its own hour; with the
+  hour held (a tool's still hour) the streams go to and fro instead of jumping back. Other jumps found on the way
+  are gone too: a colony's fishing now glides from one day's place to the next (it jumped at 10:00 every day, the
+  clock's day), a frigatebird robs the nearest colony whose fishing is in its reach all day (it switched between
+  colonies), dives ease in and out at the start and end of the fishing, the whole stoop counts as a stoop, and the
+  terns' alarm rises over 4.5 s and draws in birds from 260 m (was 3 s, 130 m). Terns are home by 18:18 at the
+  latest and boobies by 18:24 (were 18:36 and 18:54), so all are home half an hour after sunset (18:00).
+- Proved:
+  - `node tools/tests.mjs`: 15 classes, 98 run, all passed; birds 14 (were 9): `ABirdsPlaceMovesNoFasterThanItFlies`
+    at 20 and 48 minutes, `TheDaysRoundFitsTheDay` at 20 and 48, `NothingJumpsThroughAWholeDay` at 20 and 48
+    (`/Users/anweather/boatgame-logs/B51/tests-after.txt`).
+  - The shares (`BirdTests.Report()`; dawn 6:00 and dusk 18:00, the sun on the horizon; away: farther from its
+    roost than the island's half-size; the booby from the cay 700 m off the home island, the rest the home island's):
+
+    | day | kind | fishing at most | flight out | away 7:00 | away 12:00 | away 17:00 | home 18:30 |
+    |---|---|---|---|---|---|---|---|
+    | 20 min | tern | 1145 m | 2.50 h | 52% | 100% | 0% | 100% |
+    | 20 min | booby | 1540 m | 2.50 h | 100% | 100% | 36% | 100% |
+    | 20 min | frigatebird | 1147 m | 2.50 h | 0% | 100% | 25% | 100% |
+    | 20 min | hawk | never leaves | 0.95 h | 0% | 0% | 0% | 100% |
+    | 48 min | tern | 2392 m | 2.08 h | 100% | 100% | 85% | 100% |
+    | 48 min | booby | 3926 m | 2.50 h | 100% | 100% | 55% | 100% |
+    | 48 min | frigatebird | 3215 m | 2.50 h | 0% | 100% | 75% | 100% |
+    | 48 min | hawk | never leaves | 0.39 h | 0% | 0% | 0% | 100% |
+
+    The frigatebirds leave from 7:00, so none are out at 7:00.
+  - The largest step any bird's place takes over a whole day (steps of 0.1 s with the day running; at each held hour
+    from 4:00 to 20:00, steps of 0.5 s over a whole day of the clock), against what its body flies at most (1.5 times
+    its kind's speed, `Birds`): 20 minutes, running 0.85 (a tern arriving at the fishing), held 0.82 (a booby
+    fishing); 48 minutes, running 0.77, held 0.78. Flying out, home or with a catch, at most 0.95 of the kind's own
+    speed (20 minutes; 0.79 at 48). Dives, stoops and alarms at most 13.6 m (20) and 14.1 m (48) past what the body
+    flies in a step (the old test's allowance was 16 m). Before: a 2.3 km jump at a held hour (B50's log), and in
+    the first run of the new test on this branch, a frigatebird's place jumped 1.5 km when its prey changed.
+  - At 10 and 60 minutes too (not a test, `/Users/anweather/boatgame-logs/B51/lengths.cs`): all home at 18:30, all
+    but the hawk away at noon (the tern 36 of 46 at 60 minutes), no step over 0.80 of what the body flies.
+  - The scripted run, full and quick, from the tip at the start and after: the same hash both times (full
+    4aa2048ee8d8, quick d47f34f0d0b5); only the slowest frames and the wall time differ. No rebuild of the scene.
+  - `net.mjs 30`: two players each, the rudder 35, the blade 35.0 on both, the raft at most 0.28 m apart.
+  - Cost: `Colony.At` timed beside a copy of the old one in the Editor, 204,000 calls: the same with the hour held,
+    6% more with the day running (1.37 s against 1.30 s). A short bench (fair-sea, island, 2560x1440, 20 s each):
+    32.0 and 35.4 fps, held by the graphics card (60 to 66 ms); `Birds.Update` 0.95 and 0.91 ms (0.87 and 0.85 in
+    the last bench file, 2026-11-16, older code). No bench of the tip was run for a side by side.
+  - Lint no errors; `node --test "tools/**/*.test.mjs"` 35 pass.
+- Not proved: how the streams look at dawn and dusk in play (no pictures taken); whether a fishing ground gliding
+  up to 4 m/s reads as a shoal moving.
+- Found on the way:
+  - At 10-minute days the fishing cannot come near enough: it never comes nearer than 320 m past the island's edge,
+    so a tern's flight out takes 3.2 hours and a frigatebird's 3.5, over the 2.5 asked for.
+  - A storm over an island still sends its birds home in one step (`Sheltering`); a frigatebird's prey still
+    changes in one step when a storm comes over the prey's island. Both are flown after by the bodies, not drawn
+    as jumps; not fixed here.
+  - The kinds leave before sunrise (terns from 5:36, boobies from 5:12), in the half light; left as they were.
+- For the user: none.
