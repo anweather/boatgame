@@ -136,6 +136,8 @@ now; releases only when asked). From 2026-11-16 and 17:
   rainbows, haze, red skies.
 - **The Editor's view must look right when not playing** (the user saw a milky sea, spikes and blocky clouds;
   B58, the PC's next).
+- **Storms drown out voices, on purpose** (2026-11-17): no turning the weather down while someone speaks;
+  a voice is louder the nearer the speaker, and the horn carries it further (B64).
 - **Run overnight with two builders:** the Mac starts pulling tasks off the backlog too.
 
 ## Next steps, in order
@@ -164,8 +166,7 @@ now; releases only when asked). From 2026-11-16 and 17:
      for "not always storm mode"? Picture: `docs/backlog/pictures/B55/`. (The island view's frame rate fell
      7.7% only because its sky is now clear; accepted.)
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
-   - Sound (B05, done, waits on ears): listen to `docs/backlog/pictures/B05/beach.wav` and `storm.wav`. The
-     weather drops 12 dB while a crew mate within 8 m speaks: right, or louder voices instead? Under water only
+   - Sound (B05, done, waits on ears): listen to `docs/backlog/pictures/B05/beach.wav` and `storm.wav`. Under water only
      3 dB quieter (and muffled): quieter?
    - Land and sea breezes (B61): answered (a stronger, longer land breeze); the Mac finishes it after T08.
    - The storm's look (B07): lightning about every 7 s at a storm's height, every storm; a storm at dusk black
