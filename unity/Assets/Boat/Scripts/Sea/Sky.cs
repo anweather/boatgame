@@ -369,10 +369,27 @@ public partial class Sky : MonoBehaviour
         QualitySettingsUnchanged();
     }
 
+    public void BeforeBuild()
+    {
+        ProbesBack();
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.ClearDirty(QualitySettings.GetQualitySettings());
+#endif
+    }
+
+    static bool unchangedAsked;
+
     static void QualitySettingsUnchanged()
     {
 #if UNITY_EDITOR
-        UnityEditor.EditorUtility.ClearDirty(QualitySettings.GetQualitySettings());
+        if (unchangedAsked) return;
+        unchangedAsked = true;
+        UnityEditor.EditorApplication.delayCall += () =>
+        {
+            unchangedAsked = false;
+            var settings = QualitySettings.GetQualitySettings();
+            if (UnityEditor.EditorUtility.IsDirty(settings)) UnityEditor.EditorUtility.ClearDirty(settings);
+        };
 #endif
     }
 
