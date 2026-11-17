@@ -116,7 +116,7 @@ public class Wake : MonoBehaviour
         int steps = Mathf.FloorToInt(owed / StepTime);
         if (steps == 0) return;
         owed -= steps * StepTime;
-        if (GameClock.Time >= nextLook) Look();
+        if (GameClock.Reached(nextLook)) Look();
 
         // The square under the view, on whole texels, so the ripples don't swim as it moves.
         float texel = span / size;
@@ -191,7 +191,7 @@ public class Wake : MonoBehaviour
     // What there is to push the water: looked for now and then.
     void Look()
     {
-        nextLook = GameClock.Time + 1f;
+        nextLook = GameClock.Next(1f);
         hulls = FindObjectsByType<Hull>(FindObjectsSortMode.None);
         sailors = FindObjectsByType<Sailor>(FindObjectsSortMode.None);
         blades.Clear();

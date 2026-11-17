@@ -174,6 +174,7 @@ public class Sea : MonoBehaviour
     int gustSeed = int.MinValue;
     Vector2[] gustWay;
     float[] gustPhase0;
+    double gustsAt = double.NaN;
 
     // The gusts' waves now: (k x, k z, phase, share) each, the phase from the clock in double precision.
     void Gusts(double now)
@@ -197,11 +198,14 @@ public class Sea : MonoBehaviour
             p -= System.Math.Floor(p / (2.0 * System.Math.PI)) * (2.0 * System.Math.PI);
             gust[i] = new Vector4(gustWay[i].x, gustWay[i].y, (float)p, GustShare[i]);
         }
+        gustsAt = now;
     }
 
     /// <summary>How much more or less than its steady speed the wind blows at a place now (1 is steady).</summary>
     public float Gust(Vector3 at)
     {
+        double now = GameClock.Now;
+        if (now != gustsAt) Gusts(now);
         float n = 0f;
         for (int i = 0; i < GustWaves; i++) n += gust[i].w * Mathf.Sin(gust[i].x * at.x + gust[i].y * at.z + gust[i].z);
         return Mathf.Max(0.35f, 1f + weather.gusts * Mathf.Clamp(n * 2.4f, -1f, 1.4f));

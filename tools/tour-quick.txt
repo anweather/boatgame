@@ -1,6 +1,7 @@
-c5dff25 B35 in progress: the first breeze, a steady wind from the wrec
-9 the first crossing: arrived in 5 min 54 s | raft went 621 m (1.75 m/s), 621 m the way meant | aground 3 s | tipped to 14 deg | carried -0.3 to 1.1 m | aboard 100% | slowest frame 42 ms | view in something 0.0% of frames | body nearest the view 0.29 m (aboard), in the view 0.0%
-2 away from the wreck island under sail: 60 s | raft went 110 m (1.84 m/s), 110 m the way meant | aground 1 s | tipped to 10 deg | carried -0.3 to 1.0 m | aboard 100% | slowest frame 18 ms | view in something 0.0% of frames | body nearest the view 0.29 m (aboard), in the view 0.0%
-6 the storm, holding on: 40 s | raft went 34 m (0.85 m/s) | aground 0 s | tipped to 44 deg | carried -5.2 to 6.8 m | aboard 100% | slowest frame 21 ms | view in something 0.0% of frames | body nearest the view 0.28 m (aboard), in the view 0.0%
+578936d The whole game can be run faster, physics too, by the game clo
+9 the first crossing: arrived in 5 min 50 s | raft went 620 m (1.77 m/s), 620 m the way meant | aground 1 s | tipped to 14 deg | carried -0.2 to 1.1 m | aboard 100% | slowest frame 39 ms | view in something 0.0% of frames | body nearest the view 0.29 m (aboard), in the view 0.0%
+2 away from the wreck island under sail: 60 s | raft went 114 m (1.90 m/s), 114 m the way meant | aground 0 s | tipped to 9 deg | carried -0.5 to 0.9 m | aboard 100% | slowest frame 17 ms | view in something 0.0% of frames | body nearest the view 0.29 m (aboard), in the view 0.0%
+6 the storm, holding on: 40 s | raft went 25 m (0.63 m/s) | aground 0 s | tipped to 27 deg | carried -4.9 to 6.3 m | aboard 100% | slowest frame 22 ms | view in something 0.0% of frames | body nearest the view 0.28 m (aboard), in the view 0.0%
 errors in the log: 0
-(the tour took 91 s of the clock for 456 s of game time)
+(the tour took 101 s of the clock for 452 s of game time)
+the run in one number: d161ba823bb5

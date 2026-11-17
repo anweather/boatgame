@@ -37,7 +37,7 @@ public static class GameClock
 
     public static int Frame => UnityEngine.Time.frameCount;
 
-    public static float StepAtMost(float seconds) => Mathf.Min(UnityEngine.Time.deltaTime, seconds * Multiplier);
+    public static float StepAtMost(float seconds) => Mathf.Min(UnityEngine.Time.deltaTime, seconds);
 
     public static float Next(float every) => (Mathf.Floor((Time + 1e-3f) / every) + 1f) * every;
 

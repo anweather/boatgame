@@ -91,9 +91,9 @@ public class Birds : MonoBehaviour
         var eye = cam.transform.position;
         float hour = Hour, dt = GameClock.StepAtMost(0.05f);
         double clock = GameClock.World;
-        if (GameClock.Time >= nextLook)
+        if (GameClock.Reached(nextLook))
         {
-            nextLook = GameClock.Time + 2f;
+            nextLook = GameClock.Next(2f);
             Look(new Vector2(eye.x, eye.z), hour, clock);
         }
         foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);

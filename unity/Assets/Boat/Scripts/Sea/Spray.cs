@@ -118,9 +118,9 @@ public class Spray : MonoBehaviour
         var sea = Sea.Instance;
         var cam = Camera.main;
         if (spray == null || sea == null || cam == null) return;
-        if (GameClock.Time >= nextLook)
+        if (GameClock.Reached(nextLook))
         {
-            nextLook = GameClock.Time + 1f;
+            nextLook = GameClock.Next(1f);
             hulls = FindObjectsByType<Hull>(FindObjectsSortMode.None);
         }
         float dt = GameClock.StepAtMost(0.05f);

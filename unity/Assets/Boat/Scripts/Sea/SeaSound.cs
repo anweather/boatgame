@@ -131,9 +131,9 @@ public class SeaSound : MonoBehaviour
         Set(rain, falling * 0.6f, 1f, dt);
 
         // The boat nearest the view: its water, its landings, its motor.
-        if (GameClock.Time >= nextLook)
+        if (GameClock.Reached(nextLook))
         {
-            nextLook = GameClock.Time + 1f;
+            nextLook = GameClock.Next(1f);
             boats = FindObjectsByType<Boat>(FindObjectsSortMode.None);
         }
         Boat near = null;

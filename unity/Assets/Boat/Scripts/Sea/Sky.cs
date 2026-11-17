@@ -270,13 +270,13 @@ public class Sky : MonoBehaviour
         Shader.SetGlobalFloat(FromPassId, 0f);
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
-        if (probe != null && GameClock.Time >= nextProbe && !noProbe)
+        if (probe != null && GameClock.Reached(nextProbe) && !noProbe)
         {
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
             var cam = Camera.main;
             if (cam != null) probe.transform.position = cam.transform.position;
             probe.RenderProbe();
-            nextProbe = GameClock.Time + 2f;
+            nextProbe = GameClock.Next(2f);
         }
     }
 
@@ -436,9 +436,9 @@ public class Sky : MonoBehaviour
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
         RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.storm, h.rainSheet * 0.7f));
-        if (GameClock.Time >= nextAmbient && !noAmbient)
+        if (GameClock.Reached(nextAmbient) && !noAmbient)
         {
-            nextAmbient = GameClock.Time + 5f;
+            nextAmbient = GameClock.Next(5f);
             DynamicGI.UpdateEnvironment(); // the ambient light, from the sky as it is now
         }
         if (!driveSea || sea == null) return;

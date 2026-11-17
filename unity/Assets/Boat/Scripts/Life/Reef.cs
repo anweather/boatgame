@@ -71,9 +71,9 @@ public class Reef : MonoBehaviour
         var cam = Camera.main;
         if (cam == null || material == null) return;
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
-        if (GameClock.Time >= nextLook)
+        if (GameClock.Reached(nextLook))
         {
-            nextLook = GameClock.Time + 1f;
+            nextLook = GameClock.Next(1f);
             IslandPlan.Near(seed, eye, within, islands);
             // Patches of islands the view has left are let go.
             far.Clear();
