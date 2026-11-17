@@ -38,7 +38,7 @@ crew has to get close, or use the horn, to be heard.
 - The weather's levels unchanged whether anyone speaks (a number).
 - The two-player voice test (`net.mjs ... online`) still carries a voice.
 - The scripted run's sound lines unchanged but for the duck's removal; the
-  always-checks; lint clean.
+  check layers the change touches (`docs/backlog/README.md`).
 
 ## Not in this task
 

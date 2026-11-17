@@ -27,6 +27,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | ready | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
 | C02 | Take the existing comments out of the code (2,371 lines in 92 files), keeping one at the top of each file and moving what is still needed into the docs and decision records | L | later | builder | L02 | a spec |  |
+| D02 | Split calm and fog into parts (the first split node): the weather's numbers, the look, steering by sound, with their shared plumbing as its own task (W01) | S | done | curator |  |  |  |
 
 ## M1. The demo holds up
 
@@ -65,8 +66,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B54 | The first trip's straight line crosses the reef top where the surf now breaks: in one of three scripted runs the raft turned broadside and spun 35 m from the dock and took a minute longer | S | decide | builder | B06 | Andrew: should the first trip be able to go wrong on the reef, or should the starting wind lead through the gap? |  |
 | B07 | The storm looks like a storm | M | done | builder (pc) |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B55 | Peaceful home waters: no storm comes overhead near the home island (but for the first trip's gust), while storms stand on the horizon often enough to be watched and learned from | M | done | builder (pc) | B50 |  | `docs/backlog/B55-peaceful-home-waters.md` |
-| B59 | Glassy calm: now and then the wind dies and the sea turns to glass, with only the swell under it; the sail hangs and you row or wait | M | ready | builder (pc) | B50, B55 |  | `docs/backlog/B59-glassy-calm.md` |
-| B60 | Fog: the sea closes in to a few dozen metres, mostly round dawn and after rain, and you find your way by sound (the surf, the birds, a horn) | L | ready | builder (pc) | B05, B59 |  | `docs/backlog/B60-fog.md` |
+| W01 | A kind of weather is one pattern: its settings, sharing, saving, forecast and warning signs declared once, so calm and fog are mostly their own numbers (storms, home waters, stormy seas and breezes moved onto it) | M | ready | builder (mac) | T08, B61 |  | `docs/backlog/W01-a-kind-of-weather.md` |
+| B59 | Calm, as weather: now and then the wind dies over a region for 4 to 8 minutes, with its warning signs (numbers, in the core) | S | ready | builder | W01 |  | `docs/backlog/B59-glassy-calm.md` |
+| B65 | The sea in a calm: glass, sharp reflections, only the swell; the wind coming back as dark water | S | ready | builder (pc) | B59 |  | `docs/backlog/B65-the-sea-in-a-calm.md` |
+| B60 | Fog, as weather: banks round dawn and after rain, light winds only, how far you can see (numbers, in the core) | S | ready | builder | W01 |  | `docs/backlog/B60-fog.md` |
+| B66 | How fog looks: the sea closes in to a few dozen metres, lights glow, things loom | M | ready | builder (pc) | B60 |  | `docs/backlog/B66-how-fog-looks.md` |
+| B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (pc) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
 | B62 | Rays at sunrise and sunset: the clouds' shadows thrown across the air and onto the high cloud, as in the user's photograph | M | ready | builder (pc) |  |  | `docs/backlog/B62-rays-at-sunrise.md` |
 | B61 | Land and sea breezes: near an island the wind blows off it at dawn and onto it in the afternoon, so a raft can sail out of the village at dawn | M | blocked | builder (mac) | B55 | the user: at wind level 3 to 11 h a raft leaving the dock at dawn gets 589 m in 6 minutes, not 1 km (docs/backlog/LOG.md) | `docs/backlog/B61-land-and-sea-breezes.md` |
 | B56 | No 0.6-second freeze when the storm skip point puts the raft in the storm (the scripted run's slowest frame in the storm with empty hands is 611 ms) | S | ready | builder (pc) |  |  | `docs/backlog/B56-no-freeze-at-the-storm.md` |

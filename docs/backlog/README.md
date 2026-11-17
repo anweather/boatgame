@@ -126,12 +126,9 @@ the user has said yes.
 3. Build what the spec's **Build** says, inside its **Not in this task**.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.
-5. Always, as well: `node tools/lint.mjs` ends with "no errors" (CLAUDE.md: no comments in code but one at
-   the top of a file); the tests pass; the scripted run (`tools/tour.mjs`) shows no number worse
-   that the task did not mean to change (commit your machine's new kept file: `tools/tour.txt` on the PC,
-   `tools/tour.mac.txt` on the Mac);
-   `tools/build.mjs` succeeds and the build starts (`tools/net.mjs <folder> 30`
-   prints two players and a rudder at 35 degrees).
+5. Run the check layers your change touches ("The checks, in layers", below), and say which in
+   the log. Commit your machine's new kept file of the scripted run if you ran it (`tools/tour.txt` on the
+   PC, `tools/tour.mac.txt` on the Mac).
 6. Update the docs the change touches: `unity/CLAUDE.md` (where things are,
    how to check them), `docs/GLOSSARY.md` for a new word, the ADR's "As
    built" if a decision's state changed, `docs/HANDOFF.md`'s "What is built".
@@ -144,6 +141,31 @@ the user has said yes.
    `u1-sailing-test`.
 9. Add an entry to `docs/backlog/LOG.md` (below).
 
+## The checks, in layers (the user, 2026-11-17)
+
+No single check catches everything, and running every check on every task
+cost half of each task's time. The checks are layers, like slices of Swiss
+cheese: each has holes, and a fault has to get through every layer the
+change passes to reach the user. Run the layers that cover what your
+change touches; the table says which. Say in the log which layers you ran
+("Layers:"), and why any you skipped did not apply.
+
+| Layer | Takes | Catches | Run it when |
+|---|---|---|---|
+| Lint (`node tools/lint.mjs`) | seconds | comments in code, reads of Unity's time | always (the commit hook runs it) |
+| Compile and EditMode tests (`compile.mjs`, `tests.mjs --quiet`) | 1 to 2 min | broken code, broken rules of the world | any C# or shader change |
+| The core tests (`dotnet test core`) | seconds | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast |
+| Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |
+| The quick scripted run (`tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04) |
+| The full scripted run (`tour.mjs`) | about 3 min | the scenes the quick run leaves out (storms, swimming, washed up, the woven sail) | the change touches one of those scenes, or the quick run moved; and as every task's starting baseline, which catches what the task before it let through |
+| Build and two players (`build.mjs`, `net.mjs <folder> 30`) | 5 to 10 min | a build that will not start, two machines that disagree, saves | the change touches playing together, saves, settings, startup, the scene's builder, or adds a MonoBehaviour or an asset; and when no merge on your machine has run it in the last three merged tasks (the log's "Layers:" lines say) |
+| Frame rate (`bench.mjs`) | 1 to 2 min a view | a slower frame | the change touches drawing or work done every frame: the views it touches, once; three times only if the first is within 7% of the line (the median of three may not be more than 7% below the tip's) |
+| The spec's own "Done when" | varies | whether the task does what was asked | always |
+| Eyes and ears (pictures, recordings) | the user | how it looks and sounds | when the spec asks; never a reason to skip the numbers |
+
+After rebasing over another builder's merge: compile and the tests again,
+and the quick scripted run if game code came in.
+
 ## The log
 
 `docs/backlog/LOG.md`, newest last, one entry a task:
@@ -152,6 +174,7 @@ the user has said yes.
 ## B07 The storm looks like a storm (2026-11-16, Done)
 - Did: three sentences.
 - Proved: each "Done when" line and the number or file that shows it.
+- Layers: the check layers run, and why any skipped did not apply.
 - Not proved: what only a person can judge, and where the pictures are.
 - Found on the way: anything broken or surprising outside the task (do not fix
   it in this task unless it blocks; add a row to the tracker instead).

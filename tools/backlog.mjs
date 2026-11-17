@@ -16,17 +16,36 @@ const usage = `node tools/backlog.mjs <command>
   next builder <taker>  the same, for one machine's builder (taker: ${Object.keys(takers).join(', ')}; pc2 is the PC's second clone, pc's lane)
   take <taker>          take the first task that machine's builder can start: marks it doing, by that taker
   set <id> <status>     change a task's status (${statuses.join(', ')}) and rewrite docs/BACKLOG.md
-  check                 fail on an unknown id, a cycle, a bad status, a ready task with no spec
+  check                 fail on an unknown id, a cycle, a bad status, a ready task with no spec, a ready L task (split it first), a spec with over 6 "Done when" lines
   render                rewrite docs/BACKLOG.md from tasks.json`;
 
 const load = () => JSON.parse(readFileSync(file, 'utf8'));
 const save = (data) => writeFileSync(file, JSON.stringify(data, null, 2).replace(/\{\n\s+("id": "[^"]+",[\s\S]*?)\n\s+\}/g, (m) => compact(m)) + '\n');
 const compact = (m) => '{ ' + m.slice(1, -1).trim().replace(/\n\s+/g, ' ').replace(/\[ /g, '[').replace(/ \]/g, ']') + ' }';
 
-function problems(data) {
+export const maxDoneWhen = 6;
+export const doneWhenLines = (text) => {
+  const at = text.search(/^## Done when/m);
+  if (at < 0) return 0;
+  const rest = text.slice(at).split('\n').slice(1);
+  const end = rest.findIndex((l) => l.startsWith('## '));
+  return (end < 0 ? rest : rest.slice(0, end)).filter((l) => /^- /.test(l)).length;
+};
+export function tooBig(t, specText) {
+  if (t.status !== 'ready' || t.who !== 'builder') return null;
+  if (t.size === 'L') return `${t.id}: size L, ready for a builder: split it first (a curator task "Split ${t.id}" that it needs, its parts as tasks)`;
+  const n = specText == null ? 0 : doneWhenLines(specText);
+  if (n > maxDoneWhen) return `${t.id}: its spec's "Done when" has ${n} lines (at most ${maxDoneWhen}): prune it, or split the task`;
+  return null;
+}
+const readSpec = (p) => { try { return readFileSync(join(root, p), 'utf8'); } catch { return null; } };
+
+function problems(data, specOf = readSpec) {
   const found = [];
   const byId = new Map();
   for (const t of data.tasks) {
+    const big = tooBig(t, t.spec ? specOf(t.spec) : null);
+    if (big) found.push(big);
     if (byId.has(t.id)) found.push(`${t.id}: listed twice`);
     byId.set(t.id, t);
     if (!statuses.includes(t.status)) found.push(`${t.id}: status "${t.status}"`);

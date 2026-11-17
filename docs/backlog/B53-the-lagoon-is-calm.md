@@ -47,8 +47,8 @@ as high as outside, and the raft at the dock rocks as it would at sea.
   over 10 minutes before and after (numbers), smaller after.
 - Pictures for the user in `docs/backlog/pictures/B53/`: the lagoon from
   the dock and from the reef, at a 3 m sea, before and after.
-- The first trip's lines in the scripted run, said line by line; the
-  always-checks; frame rate (the curator's 7% rule); lint clean.
+- The first trip's lines in the scripted run, said line by line; the check
+  layers the change touches (`docs/backlog/README.md`).
 
 ## Not in this task
 

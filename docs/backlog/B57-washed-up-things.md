@@ -41,8 +41,7 @@ be picked up again.
   same places, and the host's count of bundles agrees with the joiner's.
 - A picture of the beach with the strewn things for the user in
   `docs/backlog/pictures/B57/`.
-- The scripted run: no number worse that this task did not mean to change;
-  the always-checks; both lint rules clean.
+- The check layers the change touches (`docs/backlog/README.md`).
 
 ## Not in this task
 

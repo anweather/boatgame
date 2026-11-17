@@ -29,5 +29,4 @@ by the skip point, has no such frame.
   sign to its end, under 33 ms.
 - The other skip points (F6, F7, F9): their slowest frame after the skip,
   before and after (a table); none worse.
-- The scripted run's other numbers unchanged but for what this task means
-  to change; the always-checks; lint clean.
+- The check layers the change touches (`docs/backlog/README.md`).

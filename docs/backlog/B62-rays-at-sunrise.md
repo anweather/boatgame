@@ -51,7 +51,7 @@ What the photograph shows, and what the sky has today:
   what the tool gives run twice, B44's method).
 - Frame rate: noon views within the 7% rule; a dawn view's cost before and
   after, stated.
-- The scripted run unchanged; the always-checks; lint clean.
+- The check layers the change touches (`docs/backlog/README.md`).
 
 ## Not in this task
 
