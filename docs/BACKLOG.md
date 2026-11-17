@@ -16,7 +16,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T01 | The backlog as a file with dependencies, and a script that says what is next | S | done | curator |  |  | `tools/backlog.mjs` |
 | C01 | No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones | S | done | curator | T01 |  | `tools/lint.mjs` |
 | T02 | The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder | L | done | mac |  |  | `docs/backlog/T02-tools-in-node.md` |
-| T03 | Each machine keeps its own expected numbers for the scripted run (the Mac and the PC each repeat exactly but differ from each other), so a task built on the Mac is judged against the Mac | S | ready | builder (mac) | T02 |  | `docs/backlog/T03-each-machines-own-numbers.md` |
+| T03 | Each machine keeps its own expected numbers for the scripted run (the Mac and the PC each repeat exactly but differ from each other), so a task built on the Mac is judged against the Mac | S | doing | builder (mac) | T02 |  | `docs/backlog/T03-each-machines-own-numbers.md` |
 | L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | done | curator |  |  | `docs/backlog/L01-agreed-words.md` |
 | L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | ready | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
