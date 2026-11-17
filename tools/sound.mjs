@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// The sound by number (B05), in Play mode in the open Editor: the level at the ears in each of the demo's places (the meter's own mix on the game clock, and what the speakers were sent), each voice's level there, a crew mate's voice at 3 m over the storm, every sound alone at one metre, and two ten-second recordings for a person to listen to.
+// The sound by number (B05), in Play mode in the open Editor: the level at the ears in each of the demo's places (the meter's own mix on the game clock, and what the speakers were sent), each voice's level there, a crew mate's voice by distance over a still day, a fair day and a great storm, every sound alone at one metre, and two ten-second recordings for a person to listen to.
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 
 const usage = `node tools/sound.mjs [levels] [voice] [alone] [record <folder>] [--seconds 10]
   levels          the wreck beach standing and walking, the raft at the village by day and by night, the open sea,
                   the storm, swimming under water: the level each second (worked out and heard), its peak, each voice
-  voice           the storm, with a speaking crew mate 3 m off (a voice made from numbers at -18 dB, a stand-in for
-                  one through Vivox): the voice, the rest, and how far over the rest it is, with and without the duck
+  voice           a still day, a fair day and a great storm, with a speaking crew mate (a voice made from numbers at
+                  -18 dB, a stand-in for one through Vivox) at 1, 3, 8 and 20 m, and through the horn at 100 m too:
+                  the voice, the rest, and how far over the rest it is (a table); and the rest with nobody speaking
   alone           every sound made, alone at one metre at its loudest
   record <folder> beach.wav (the wreck beach, an ordinary day, walking) and storm.wav, ten seconds each, as heard
 With none, all but record.`;
@@ -79,13 +80,44 @@ try {
       { keep: 's.TestLook(() => s.transform.position - UnityEngine.Vector3.up * 5f + s.transform.forward); s.TestMove(new UnityEngine.Vector2(0f, 1f));', settle: 1 });
   }
   if (doing.includes('voice')) {
-    for (const duck of [true, false]) {
-      await measure(duck ? 'the storm, a crew mate speaking 3 m off' : 'the same, the weather not ducked', `${still} ${duck ? 'c.SkipToStorm();' : ''} s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); SoundCheck.Speak(${duck});`, { settle: duck ? 6 : 2 });
+    const hold = (wind, gusts, swell) => `Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = ${wind}f; w.gusts = ${gusts}f; w.swellHeight = ${swell}f; Sea.Instance.weather = w;`;
+    const days = [
+      ['a still day (wind 0, swell 0.2 m)', `${still} Sky.Instance.SetHour(11f); c.SkipToSea(); ${hold(0, 0, 0.2)}`],
+      ['a fair day (wind 2, swell 0.6 m)', `${still} ${hold(2, 0.15, 0.6)}`],
+      ['a great storm', `${still} Sky.Instance.driveSea = true; c.SkipToStorm();`],
+    ];
+    const plain = [1, 3, 8, 20], horned = [1, 3, 8, 20, 100];
+    const levels = async (seconds) => {
+      await editor.evaluate(`${s} SoundMeter.Measuring = true; m.BeginStretch(); return 1;`);
+      await gameSeconds(seconds);
       const said = editor.text(await editor.evaluate(`${s} return string.Format(${inv}, "{0:0.0}|{1:0.0}", m.StretchGroupDb("Voice"), m.StretchRestDb("Voice"));`));
-      const [voice, rest] = said.split('|').map(Number);
-      console.log(`    the voice ${voice.toFixed(1)} dB, the rest together ${rest.toFixed(1)} dB: the voice ${(voice - rest).toFixed(1)} dB over the storm`);
+      return said.split('|').map(Number);
+    };
+    const table = [];
+    for (const [name, setUp] of days) {
+      await editor.evaluate(`${setUp} s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); return 1;`);
+      await gameSeconds(6);
+      const [, quiet] = await levels(span);
+      await editor.evaluate('SoundCheck.Speak(1f, false); return 1;');
+      await gameSeconds(1);
+      const [, speaking] = await levels(span);
+      console.log(`${name}: the rest ${quiet.toFixed(1)} dB with nobody speaking, ${speaking.toFixed(1)} dB with a crew mate speaking at 1 m (${(speaking - quiet).toFixed(1)} dB)`);
+      const row = { name, rest: quiet, plain: [], horn: [] };
+      for (const [horn, at] of [[false, plain], [true, horned]])
+        for (const d of at) {
+          await editor.evaluate(`SoundCheck.Speak(${d}f, ${horn}); return 1;`);
+          await gameSeconds(0.5);
+          const [voice, rest] = await levels(3);
+          (horn ? row.horn : row.plain).push({ d, voice, over: voice - rest });
+        }
+      await editor.evaluate('SoundCheck.Quiet(); return 1;');
+      table.push(row);
     }
-    await editor.evaluate('SoundCheck.Quiet(); return 1;');
+    const cell = (x) => `${x.voice.toFixed(0).padStart(4)} (${x.over >= 0 ? '+' : ''}${x.over.toFixed(0)})`.padEnd(11);
+    console.log(`
+the voice's level, and how far over the rest (dB), at the distance from the ears:
+${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${horned.map((d) => (d + ' m').padEnd(11)).join('')}`);
+    for (const r of table) console.log(`${(r.name + ', rest ' + r.rest.toFixed(0)).padEnd(36)}${r.plain.map(cell).join('')}         ${r.horn.map(cell).join('')}`);
   }
   if (doing.includes('alone')) console.log(editor.text(await editor.evaluate('return SoundCheck.Alone();')));
   if (folder) {
@@ -111,7 +143,7 @@ try {
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('SoundMeter.Measuring = false; SeaSound.TestSpeaker = null; return 1;').catch(() => { });
+  await editor.evaluate('SoundMeter.Measuring = false; SoundCheck.Quiet(); return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

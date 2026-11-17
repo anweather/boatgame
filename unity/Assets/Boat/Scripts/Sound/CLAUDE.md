@@ -10,10 +10,12 @@ Nobody has listened to it yet: the levels are sane by number only.
   each frame by their owner) and one-shots from a pool of 40 (`Voices.Play`).
 - Each is placed where it comes from and falls off with distance
   (`Voices.Fall`: full within its near distance, then near over distance, gone
-  at its far) unless it is the player's own.
-- The weather's voices (wind, wash, hull, rain, surf, thunder, the flapping
-  sail) duck `DuckDb` (12 dB) over 0.3 s while a crew mate within 8 m is
-  speaking (`VoiceMeter.Speaking`, or `SeaSound.TestSpeaker`).
+  at its far) unless it is the player's own; or by a fall of its own
+  (`Voice.fall`, a crew mate's voice by `NetVoice`'s curve) and made louder
+  by `Voice.loud`.
+- **Nothing ducks** (B64, the user: hard hearing in a storm is the point):
+  the wind, wash, hull, rain, surf, thunder and sail are as loud whoever is
+  speaking. A crew mate is heard by distance alone (`../Net/CLAUDE.md`).
 - Thunder (`Lightning`) and `SeaSound` play through `Voices` too.
 
 ## What plays
@@ -65,9 +67,13 @@ On the listener (put there by `SeaSound` with the dulling under water).
 - the level at the ears worked out and heard at the starting island's beach
   standing and walking, the raft at the village by day and night, the open
   sea, the storm and under water, and each voice's level;
-- the storm with a crew mate's voice 3 m off (a voice made from numbers at
-  -18 dB, `Editor/SoundCheck.Speech`, a stand-in for one through Vivox), with
-  the duck and without;
+- `voice`: a still day, a fair day and a great storm with a crew mate's
+  voice (a voice made from numbers at -18 dB, `Editor/SoundCheck.Speech`, a
+  stand-in for one through Vivox; `SoundCheck.Speak(distance, horn)`) at 1,
+  3, 8 and 20 m, and through the horn at 100 m too: a table of the voice's
+  level and how far over the rest, and the rest with nobody speaking and
+  with a crew mate speaking at 1 m (the same, but for the weather's own
+  change from one stretch to the next);
 - every sound alone at one metre at its loudest (`SoundCheck.Alone`);
 - ten seconds of the beach and the storm as wav files, for a person to
   listen to.

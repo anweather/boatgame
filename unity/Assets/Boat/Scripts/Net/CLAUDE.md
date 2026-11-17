@@ -20,8 +20,18 @@ GameObjects, one player hosting.
   mate pulls one aboard.
 - `NetVoice`: voices, ported from crew-build. One Vivox channel a session,
   each voice played from its speaker's head by Unity's own 3D sound; a speaker
-  holding the horn carries several times as far; online sessions only. The
-  weather's sounds duck under a voice (`../Sound/CLAUDE.md`).
+  holding the horn carries several times as far; online sessions only.
+- **A voice carries by distance alone** (B64): nothing turns the weather
+  down. `NetVoice.Near` (1 m, full: arm's length) and `Far` (26 m, gone),
+  3 dB fainter each time the distance doubles (`Steep` 0.5) and fading out over its last 40% (`Voices.Fall`'s
+  shape, `Voices.Curve`); every voice is made `LoudDb` (12 dB) louder as it
+  arrives (`VoiceMeter`, on the tap), so at arm's length it is over a great
+  storm and by 8 m under it. The horn (`HornNear` 12 m, `HornFar` 260 m,
+  its curve as before) carries it several times as far. The settings for
+  the curve are those numbers, `Steep` and `LoudDb`; `tools/sound.mjs voice`
+  prints what they give (`../Sound/CLAUDE.md`).
+- `VoiceMeter` (its own file): on each voice's tap: who, speaking, the
+  horn, the level arriving (before `LoudDb`), for `net.mjs online`.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
 - Netcode's rigidbody holds a body kinematic until spawned (`Boat.SetUpBody`).
 

@@ -296,7 +296,7 @@ public class DeedSound : MonoBehaviour
             flap.source.transform.position = mast;
             float air = sail.ApparentWind.magnitude;
             bool luffing = sail.Luffing;
-            Fade(flap, luffing ? SailLevel * Mathf.Clamp01(air / 8f) * sail.set * Voices.Weather : 0f, dt);
+            Fade(flap, luffing ? SailLevel * Mathf.Clamp01(air / 8f) * sail.set : 0f, dt);
             flap.source.pitch = 0.8f + Mathf.Clamp01(air / 12f) * 0.5f;
             if (wasLuffing && !luffing && sail.set > 0.3f && air > 2f)
                 Voices.Play("Sail", fill, mast, SailLevel * Mathf.Clamp01(air / 7f), 1f, 2f, 80f);

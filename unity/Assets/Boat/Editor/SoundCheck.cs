@@ -1,10 +1,10 @@
 using System.Linq;
 using UnityEngine;
 
-// The sound's checks for tools/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played 3 m in front of the ears as a voice through Vivox is (NetVoice.Configure), and every sound the game makes alone at one metre at its loudest.
+// The sound's checks for tools/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played at a distance in front of the ears as a voice through Vivox is (NetVoice.Configure, VoiceMeter), plain or through the horn, and every sound the game makes alone at one metre at its loudest.
 public static class SoundCheck
 {
-    public const float SpeechDb = -18f, SpeakerAt = 3f;
+    public const float SpeechDb = -18f;
 
     static Voice speaker;
 
@@ -36,26 +36,29 @@ public static class SoundCheck
         return Noise.Clip("Speech", data);
     }
 
-    public static string Speak(bool duck)
+    public static string Speak(float distance, bool horn)
     {
         var cam = Camera.main;
         if (cam == null) return "no camera";
         if (speaker == null)
         {
             speaker = Voices.Loop("Voice", Speech(), cam.transform, false, NetVoice.Near, NetVoice.Far);
-            NetVoice.Configure(speaker.source, false);
-            speaker.near = NetVoice.Near;
-            speaker.far = NetVoice.Far;
-            speaker.source.transform.localPosition = new Vector3(0f, 0f, SpeakerAt);
+            speaker.source.gameObject.AddComponent<VoiceMeter>().Speaking = true;
+            speaker.loud = NetVoice.Loud;
+            var source = speaker.source;
+            speaker.fall = d => NetVoice.Gain(source, d);
         }
+        NetVoice.Configure(speaker.source, horn);
+        speaker.source.GetComponent<VoiceMeter>().horn = horn;
+        speaker.near = horn ? NetVoice.HornNear : NetVoice.Near;
+        speaker.far = horn ? NetVoice.HornFar : NetVoice.Far;
+        speaker.source.transform.localPosition = new Vector3(0f, 0f, distance);
         speaker.source.volume = Settings.Voices;
-        SeaSound.TestSpeaker = duck ? speaker.source.transform : null;
         return "speaking";
     }
 
     public static void Quiet()
     {
-        SeaSound.TestSpeaker = null;
         Voices.Forget(speaker);
         speaker = null;
     }

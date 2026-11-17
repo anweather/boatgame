@@ -141,7 +141,7 @@ public class WorldSound : MonoBehaviour
         float wobble = Surf.Wobble(new Unity.Mathematics.float2(outside.x, outside.y));
         float crash = Mathf.Lerp(Crash(Surf.Behind(cell.y, s.periodA, s.phaseA, wobble)), Crash(Surf.Behind(cell.y, s.periodB, s.phaseB, wobble)), s.blend);
         surf.source.transform.position = new Vector3(shore.x, sea.level + 0.5f, shore.y);
-        float want = SurfLevel * Mathf.Pow(Mathf.Clamp01(high / 2.5f), 0.6f) * (0.3f + 0.7f * crash) * Voices.Weather;
+        float want = SurfLevel * Mathf.Pow(Mathf.Clamp01(high / 2.5f), 0.6f) * (0.3f + 0.7f * crash);
         float k = 1f - Mathf.Exp(-GameClock.Step / 0.08f);
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
         surf.source.pitch = 0.85f + 0.25f * Mathf.Clamp01(high / 3f);

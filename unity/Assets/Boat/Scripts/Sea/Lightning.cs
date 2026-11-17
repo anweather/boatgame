@@ -174,8 +174,8 @@ public class Lightning : MonoBehaviour
             if (now - coming[i].at < 1.0)
             {
                 float d = coming[i].distance;
-                Voices.Play("Thunder", rumble, null, Mathf.Clamp01(2200f / d) * ThunderLevel * Voices.Weather);
-                if (d < 2500f) Voices.Play("Thunder", crack, null, Mathf.Clamp01(700f / d) * ThunderLevel * Voices.Weather);
+                Voices.Play("Thunder", rumble, null, Mathf.Clamp01(2200f / d) * ThunderLevel);
+                if (d < 2500f) Voices.Play("Thunder", crack, null, Mathf.Clamp01(700f / d) * ThunderLevel);
             }
             coming.RemoveAt(i);
         }

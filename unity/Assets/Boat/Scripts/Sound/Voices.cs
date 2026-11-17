@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Every sound the game plays, kept in one place (B05) so the ears' meter (SoundMeter) can say how loud each is where the listener is: voices that go round, turned up and down each frame by whoever owns them, and one-shots from a shared pool; each placed in the world and falling off with distance unless it is the player's own; the weather's voices duck while someone near is speaking.
+// Every sound the game plays, kept in one place (B05) so the ears' meter (SoundMeter) can say how loud each is where the listener is: voices that go round, turned up and down each frame by whoever owns them, and one-shots from a shared pool; each placed in the world and falling off with distance unless it is the player's own, or by a fall of its own (a crew mate's voice, Net/NetVoice).
 public sealed class Voice
 {
     public string group;
     public AudioSource source;
     public bool weather, placed;
-    public float near, far, position;
+    public float near, far, position, loud = 1f;
+    public System.Func<float, float> fall;
 }
 
 public struct Shot
@@ -21,11 +22,10 @@ public struct Shot
 
 public static class Voices
 {
-    public const float DuckDb = 12f, DuckWithin = 8f, Master = Settings.SoundDefault, Pan = 0.7071f;
+    public const float Master = Settings.SoundDefault, Pan = 0.7071f;
 
     public static readonly List<Voice> Loops = new();
     public static readonly List<Shot> Shots = new();
-    public static float Weather { get; set; } = 1f;
     public static bool Tracking { get; set; }
 
     static readonly Dictionary<AudioClip, float[]> data = new();
@@ -97,16 +97,21 @@ public static class Voices
             Shots.Add(new Shot { group = group, clip = clip, start = GameClock.Time, volume = s.volume, pitch = s.pitch, near = near, far = far, at = placed ? at.Value : Vector3.zero, placed = placed });
     }
 
-    public static float Fall(float near, float far, float distance)
+    public static float Fall(float near, float far, float distance, float steep = 1f)
     {
         if (far <= 0f) return 1f;
         if (distance >= far) return 0f;
-        float g = distance <= near ? 1f : near / distance;
+        float g = distance <= near ? 1f : Mathf.Pow(near / distance, steep);
         float edge = Mathf.InverseLerp(far * 0.6f, far, distance);
         return g * (1f - edge * edge * (3f - 2f * edge));
     }
 
-    public static float Gain(Voice v, Vector3 ear) => v.placed ? Fall(v.near, v.far, (v.source.transform.position - ear).magnitude) : 1f;
+    public static float Gain(Voice v, Vector3 ear)
+    {
+        if (!v.placed) return v.loud;
+        float distance = (v.source.transform.position - ear).magnitude;
+        return v.loud * (v.fall != null ? v.fall(distance) : Fall(v.near, v.far, distance));
+    }
 
     public static float[] Data(AudioClip clip)
     {
@@ -118,12 +123,6 @@ public static class Voices
             data[clip] = d;
         }
         return d;
-    }
-
-    public static void Duck(bool speaking, float dt)
-    {
-        float want = speaking ? Noise.Amplitude(-DuckDb) : 1f;
-        Weather = Mathf.MoveTowards(Weather, want, dt / 0.3f);
     }
 
     static void Place(AudioSource s, float near, float far)
@@ -138,14 +137,19 @@ public static class Voices
         s.minDistance = Mathf.Max(near, 0.1f);
         s.maxDistance = far;
         s.spread = 30f;
-        long key = ((long)Mathf.RoundToInt(near * 100f) << 32) | (uint)Mathf.RoundToInt(far * 100f);
+        s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Curve(near, far));
+    }
+
+    public static AnimationCurve Curve(float near, float far, float steep = 1f)
+    {
+        long key = ((long)Mathf.RoundToInt(near * 100f) << 40) ^ ((long)Mathf.RoundToInt(far * 100f) << 12) ^ Mathf.RoundToInt(steep * 1000f);
         if (!curves.TryGetValue(key, out var curve))
         {
             var keys = new Keyframe[40];
             for (int i = 0; i < keys.Length; i++)
             {
                 float x = Mathf.Pow(i / (keys.Length - 1f), 2f);
-                keys[i] = new Keyframe(x, Fall(near, far, x * far));
+                keys[i] = new Keyframe(x, Fall(near, far, x * far, steep));
             }
             for (int i = 0; i < keys.Length; i++)
             {
@@ -156,6 +160,6 @@ public static class Voices
             curve = new AnimationCurve(keys);
             curves[key] = curve;
         }
-        s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, curve);
+        return curve;
     }
 }

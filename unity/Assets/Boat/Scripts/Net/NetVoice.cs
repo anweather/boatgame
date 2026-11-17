@@ -12,15 +12,16 @@ using UnityEngine;
 // left and right). Their Vivox id is their Unity sign-in id, which NetSailor shares, so a voice finds
 // its body. Open microphone; M mutes.
 //
-// A voice carries as a voice does over water: plain at arm's length, faint across a few boat's
-// lengths, gone past that. A speaker with the horn in hand (Grip.Horn: what a hand holds decides, D7)
-// is heard several times as far, and louder.
+// A voice carries by distance alone (B64), against whatever the sea and the weather are doing: loud
+// at arm's length, 3 dB fainter each time the distance doubles, gone past a few boat's lengths. In a
+// storm a crew gets close to be heard. A speaker with the horn in hand (Grip.Horn: what a hand holds
+// decides, D7) is heard several times as far.
 //
 // Online sessions only (it needs the same sign-in): a session on one network has no voice.
 public class NetVoice : MonoBehaviour
 {
-    /// <summary>A voice is full out to here, and silent from there (m); and through the horn.</summary>
-    public const float Near = 3f, Far = 45f, HornNear = 12f, HornFar = 260f;
+    public const float Near = 1f, Far = 26f, Steep = 0.5f, HornNear = 12f, HornFar = 260f, LoudDb = 12f;
+    public static readonly float Loud = Noise.Amplitude(LoudDb);
 
     public static NetVoice Instance { get; private set; }
 
@@ -69,25 +70,23 @@ public class NetVoice : MonoBehaviour
         }
     }
 
-    /// <summary>The fall-off and direction for a voice: full near, fainter with distance, gone past the far
-    /// distance; through the horn, the same shape drawn out several times as far.</summary>
     public static void Configure(AudioSource source, bool horn)
     {
         float near = horn ? HornNear : Near, far = horn ? HornFar : Far;
         source.spatialBlend = 1f;
         source.dopplerLevel = 0f;
-        // Some spread, so a voice beside you still reaches the far ear a little, as real ones do.
         source.spread = 60f;
         source.priority = 0;
         source.rolloffMode = AudioRolloffMode.Custom;
         source.minDistance = near;
         source.maxDistance = far;
         source.volume = Settings.Voices;
-        source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(
-            new Keyframe(0f, 1f), new Keyframe(near / far, 1f), new Keyframe(0.4f, 0.35f), new Keyframe(0.7f, 0.1f), new Keyframe(1f, 0f)));
+        source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, horn ? HornCurve() : Voices.Curve(near, far, Steep));
     }
 
-    /// <summary>How loud a voice is at a distance, from Configure's curve.</summary>
+    static AnimationCurve HornCurve() => new(
+        new Keyframe(0f, 1f), new Keyframe(HornNear / HornFar, 1f), new Keyframe(0.4f, 0.35f), new Keyframe(0.7f, 0.1f), new Keyframe(1f, 0f));
+
     public static float Gain(AudioSource source, float distance) =>
         distance >= source.maxDistance ? 0f : source.GetCustomCurve(AudioSourceCurveType.CustomRolloff).Evaluate(distance / source.maxDistance);
 
@@ -229,42 +228,5 @@ public class NetVoice : MonoBehaviour
         }
         Others = others;
         Placed = placed;
-    }
-}
-
-// Sits on a voice's tap: who it is, whether they are speaking, whether through the horn, and how loud
-// it is arriving (for checks).
-public class VoiceMeter : MonoBehaviour
-{
-    public bool Speaking, horn;
-    public string Who;
-
-    float sum, nextTake;
-    int count;
-    readonly object gate = new();
-
-    /// <summary>The level over roughly the last second.</summary>
-    public float Level { get; private set; }
-
-    void Update()
-    {
-        using var cost = Cost.Of("VoiceMeter.Update");
-        if (Time.unscaledTime < nextTake) return;
-        nextTake = Time.unscaledTime + 1f;
-        lock (gate)
-        {
-            Level = count == 0 ? 0f : Mathf.Sqrt(sum / count);
-            sum = 0f;
-            count = 0;
-        }
-    }
-
-    void OnAudioFilterRead(float[] data, int channels)
-    {
-        lock (gate)
-        {
-            for (int i = 0; i < data.Length; i++) sum += data[i] * data[i];
-            count += data.Length;
-        }
     }
 }

@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The sound's arithmetic (B05): a sound made from numbers is the same every time from its seed (D2), the meter's decibels, the fall-off with distance, and the weather ducking while someone near speaks.
+// The sound's arithmetic (B05): a sound made from numbers is the same every time from its seed (D2), the meter's decibels and the fall-off with distance.
 public class SoundTests
 {
     static float Hiss(ref Maker m)
@@ -53,23 +53,5 @@ public class SoundTests
             before = g;
         }
         Assert.AreEqual(1f, Voices.Fall(2f, 0f, 500f), "the player's own sound does not fall off");
-    }
-
-    [Test]
-    public void TheWeatherDucksWhileSomeoneNearSpeaksAndComesBack()
-    {
-        float was = Voices.Weather;
-        try
-        {
-            Voices.Weather = 1f;
-            for (int i = 0; i < 60; i++) Voices.Duck(true, 0.02f);
-            Assert.AreEqual(Noise.Amplitude(-Voices.DuckDb), Voices.Weather, 1e-4f);
-            for (int i = 0; i < 60; i++) Voices.Duck(false, 0.02f);
-            Assert.AreEqual(1f, Voices.Weather, 1e-4f);
-        }
-        finally
-        {
-            Voices.Weather = was;
-        }
     }
 }

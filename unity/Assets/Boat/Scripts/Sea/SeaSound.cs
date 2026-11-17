@@ -1,13 +1,11 @@
 using UnityEngine;
 
-// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak; each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the ears' meter (SoundMeter) and the dulling under water on the listener, and ducks the weather's voices while someone near is speaking (Sound/Voices).
+// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak; each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the ears' meter (SoundMeter) and the dulling under water on the listener.
 public class SeaSound : MonoBehaviour
 {
     [Range(0f, 1f)] public float volume = 0.7f;
 
     public const float WindFloor = 0.2f, WindTop = 0.95f, WashFloor = 0.4f, AshoreShare = 0.25f;
-
-    public static Transform TestSpeaker { get; set; }
 
     Voice wind, wash, hull, rain, motor, creak;
     AudioClip landing;
@@ -16,7 +14,6 @@ public class SeaSound : MonoBehaviour
     float lastLanding, lastStruck, moving;
     AudioLowPassFilter muffle;
     Boat[] boats = new Boat[0];
-    VoiceMeter[] speakers = new VoiceMeter[0];
     float nextLook;
 
     void OnEnable()
@@ -133,22 +130,15 @@ public class SeaSound : MonoBehaviour
         {
             nextLook = GameClock.Next(1f);
             boats = FindObjectsByType<Boat>(FindObjectsSortMode.None);
-            speakers = FindObjectsByType<VoiceMeter>(FindObjectsSortMode.None);
         }
-        bool speaking = TestSpeaker != null && (TestSpeaker.position - eye).magnitude < Voices.DuckWithin;
-        foreach (var s in speakers)
-            if (s != null && s.Speaking && (s.transform.position - eye).magnitude < Voices.DuckWithin) speaking = true;
-        Voices.Duck(speaking, dt);
-        float weather = Voices.Weather;
-
-        Set(wind, (WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop) * weather, 0.6f + air / 28f, dt);
+        Set(wind, WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop, 0.6f + air / 28f, dt);
         float hs = sea.Waves.SignificantHeight, breaking = Mathf.Clamp01((sea.weather.windStrength - 1.5f) / 3.5f);
         var isles = Islands.Instance;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
         float ashore = Mathf.Lerp(AshoreShare, 1f, Mathf.InverseLerp(0.3f, 2.5f, deep));
-        Set(wash, Mathf.Clamp01(WashFloor + hs * 0.07f + breaking * 0.3f) * ashore * weather, 0.8f + breaking * 0.35f, dt);
+        Set(wash, Mathf.Clamp01(WashFloor + hs * 0.07f + breaking * 0.3f) * ashore, 0.8f + breaking * 0.35f, dt);
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
-        Set(rain, falling * 0.65f * weather, 1f, dt);
+        Set(rain, falling * 0.65f, 1f, dt);
 
         Boat near = null;
         float best = 60f * 60f;
@@ -184,7 +174,7 @@ public class SeaSound : MonoBehaviour
         }
         float strained = near != null && !near.MastBroken && near.Sail != null && near.Sail.area > 0f ? Mathf.InverseLerp(0.55f, 0.95f, near.MastStrain) : 0f;
         Set(creak, Mathf.Max(strained, coming) * 0.5f * close, 0.9f + 0.2f * Mathf.Max(strained, coming), dt);
-        Set(hull, Mathf.Clamp01(through / 9f) * 0.6f * close * weather, 0.7f + through / 14f, dt);
+        Set(hull, Mathf.Clamp01(through / 9f) * 0.6f * close, 0.7f + through / 14f, dt);
         Set(motor, (throttle > 0.02f ? 0.25f + 0.45f * throttle : 0f) * close, 0.55f + 0.6f * throttle + 0.02f * through + 0.35f * racing * throttle, dt);
     }
 

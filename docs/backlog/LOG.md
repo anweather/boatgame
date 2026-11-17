@@ -1644,3 +1644,30 @@ entry is in `docs/backlog/README.md`.
   - An interrupted build left `unity/Assets/Resources/` (`PerformanceTestRunInfo.json`, `...Settings.json`); deleted,
     not committed.
 - For the user: none.
+
+## B64 Voices carry by distance alone; the storm drowns them out (2026-11-17, Done)
+- Did: took out the weather's 12 dB duck under a nearby voice (the wind, sea, hull, rain, surf, thunder and sail now
+  read no speaker at all). A crew mate's voice now falls by distance alone: full at 1 m, 3 dB fainter each time the
+  distance doubles, faded out by 26 m, and made 12 dB louder as it arrives (`NetVoice.Near`, `Far`, `Steep`,
+  `LoudDb`, applied in `VoiceMeter`, now its own file); the horn's reach is unchanged. `tools/sound.mjs voice` now
+  prints a table over a still day, a fair day and a great storm.
+- Proved (`sound.mjs voice`, the -18 dB stand-in voice; the voice's level and how far over the rest, dB):
+
+  |                        | 1 m      | 3 m      | 8 m      | 20 m     | horn 1 to 20 m | horn 100 m |
+  |---|---|---|---|---|---|---|
+  | still day (rest -31)   | -12 (+20)| -17 (+15)| -21 (+9) | -29 (+3) | -12 (+18 to +20) | -21 (+9) |
+  | fair day (rest -29)    | -12 (+16)| -17 (+10)| -21 (+8) | -29 (-1) | -12 (+16 to +18) | -21 (+9) |
+  | great storm (rest -19) | -12 (+8) | -17 (+2) | -21 (-3) | -29 (-11)| -12 (+6 to +7)  | -21 (-1) |
+
+  In the great storm without the horn: over it at 1 m (+8), under it by 8 m (-3). Still day: over the background at
+  20 m (+3), so past 15 m. The weather with and without a speaker at 1 m: still -31.4 and -31.3, fair -28.5 and
+  -28.3, storm -19.0 and -19.8 (the storm's own change between two 10 s stretches; no code reads a speaker). The
+  first try (6 dB a doubling, 8 dB louder) was under a still day's background by 8 m, so the slope was made gentler.
+  Two players online: see Layers. The quick scripted run: every play and sound line as kept (only slowest-frame ms).
+- Layers: lint; compile and the EditMode tests (all passed); the quick scripted run; build and two players online
+  (the voice test). Not the core tests (nothing under the weather's or sea's numbers changed), not the bench (no
+  drawing; one multiply per voice sample).
+- Not proved: how it sounds; the real Vivox voice level (B05's -18 dB assumed). A real voice made 12 dB louder could
+  clip if it is already near full scale; listen for it when two people play.
+- Found on the way: none.
+- For the user: is a crew mate 3 m off barely over a great storm (+2 dB) the hardness you want?

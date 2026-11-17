@@ -93,7 +93,7 @@ Since the last handoff:
   fires, the surf on the nearest shore in time with the breaking waves, birds' cries, footsteps (sand, boards,
   shallows), into and out of the water, swimming strokes, a rumble under water, the sail flapping and filling, the
   halyard, the oars, the anchor, the raft's logs; all made from numbers (`Scripts/Sound/`). A meter on the listener;
-  the scripted run prints each stretch's sound level. The weather ducks 12 dB while a crew mate near is speaking.
+  the scripted run prints each stretch's sound level. A crew mate is heard by distance alone, louder the nearer, the horn further; nothing turns the weather down for a voice (B64).
   `tools/sound.mjs`; two recordings in `docs/backlog/pictures/B05/` wait on the user's ears.
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
