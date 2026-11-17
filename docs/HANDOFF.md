@@ -49,8 +49,8 @@ Since the last handoff:
   `tools/tour-quick.txt` are the PC's, `tools/tour.mac.txt` and `tools/tour-quick.mac.txt` the Mac's.
 - **Days of 20 minutes and a storm about every day and a half** (B50 a): storms are their own layer (`Storms`),
   one over each place every 1.5 days of the pace with its signs in order 6.7 minutes ahead; four settings beside
-  the pace's. Each storm has a size (B50 b): most light, about one in six great, with a dial; the stormy seas (c)
-  follow.
+  the pace's. Each storm has a size (B50 b): most light, about one in six great, with a dial. The stormy seas
+  (B50 c): 25 km off, a storm overhead 78% of the time, its towers on the horizon from the dock.
 - **Washed up when lost at sea** (B11, the Mac): swimming 90 s with no boat within 60 m and no shallows within
   150 m (the view darkening at its edges from 45 s), the player goes under and comes to on the nearest island's
   beach three hours later, the boat left where it was (`Land/WashUp`; `tools/washup.mjs`; net.mjs `washup`).

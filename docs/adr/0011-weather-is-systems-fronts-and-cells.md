@@ -150,13 +150,22 @@
     and get into shelter, not sail round it. About a third of all play has a storm coming or overhead, as asked.
   - **Sizes** (part b): each storm has a size from the seed, 0 to 1. One in `greatShare` (0.2) is great (0.8 to
     1), the rest 0.65 times a square of a number from the seed (so most are light); `stormDial` scales them all.
-    The size sets the storm's wind (`Sky.StormWind`, a table: light 2.6 to 3, middling to 5.15, great 5.15 to
-    5.45, the storm's wind taking over from the place's own as the storm comes overhead, never lowering it), how
+    The size sets the storm's wind (`Sky.StormWind`, a table: light 2.6 to 3, middling to 5.05, great 5.05 to
+    5.35, the storm's wind taking over from the place's own as the storm comes overhead, wholly from three quarters
+    of a storm overhead (part c: at the edge of a site's ground a storm is over a place only partly, and its wind
+    had followed that, so a great storm there blew like a middling one), never lowering it), how
     dark it is (`Local.Dark`), its rain (`Local.Rain`), its lightning (`Storms.Flash`: none under a third, all of
     it at 0.75, and a great one's towers flash before it comes) and its signs (a great one's begin half as long
     again earlier, its towers stand taller and wider). The wind table was cut to keep the waves in the spec's
     bands: at "wind level 5.5 and up" the great storms raised 8 to 8.9 m in their 5.5 minutes, over the spec's 6
-    to 8 m, so they blow 5.15 to 5.45 and raise 7 to 7.9 m. The forced storm (F8) is a great one (size 1).
+    to 8 m, so they blow 5.05 to 5.35 and raise 7.1 to 7.9 m. The forced storm (F8) is a great one (size 1).
+  - **The stormy seas** (part c): how often storms come is a value of the site. A site inside the region (its
+    middle `seasKm` from the home island's middle, the way the seed says, `seasWideKm` across) has storms 16 minutes
+    long, one after another, so that a storm is overhead `seasShare` of the time (0.8), most of them great
+    (`seasGreat`, 0.7); a site is the more of the region the nearer it is, fading out over 4 km past the edge. For
+    seed 1 its middle is 24.9 km from the dock, bearing 111 degrees: a storm overhead there 77.6% of 60 hours, and
+    from the dock on a clear day five of its towers stand 21 to 29 km off. 10 km past its edge the count is the
+    world's own (119), and with `seasShare` 0 it is gone.
   - Seed 1 over 180 days of 20 minutes (60 hours): 119 storms at each of the village, the wreck, the crossing and
     three places 20 km apart (one every 30.3 minutes), gaps 17 to 42 minutes, 4.3 to 5.5 minutes overhead, 45 to 55%
     at night, none bare, the first sign at least 6.5 minutes before. `tools/weather.mjs storms` counts them.

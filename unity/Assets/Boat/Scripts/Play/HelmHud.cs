@@ -206,10 +206,11 @@ public class HelmHud : MonoBehaviour
             y = below + 23;
             Pair($"great {p.greatShare:0.##}", 128, q => { q.greatShare = Mathf.Max(0f, q.greatShare - 0.05f); return q; }, q => { q.greatShare = Mathf.Min(1f, q.greatShare + 0.05f); return q; });
             Pair($"dial x{p.stormDial:0.##}", 70, q => { q.stormDial = Mathf.Max(0f, q.stormDial - 0.25f); return q; }, q => { q.stormDial = Mathf.Min(2f, q.stormDial + 0.25f); return q; });
+            Pair($"seas {p.seasShare:0.##}", 82, q => { q.seasShare = Mathf.Max(0f, q.seasShare - 0.1f); return q; }, q => { q.seasShare = Mathf.Min(0.95f, q.seasShare + 0.1f); return q; });
             x = keepX;
             y = keepY;
         }
-        else GUI.Label(new Rect(r.x + 6, below, 400, 20), $"storm every {p.stormDays:0.##} d, {p.stormMinutes:0.#} min, signs {p.signMinutes:0.#} min, quiet {p.quietDays:0.#} d, great {p.greatShare:0.##}, dial x{p.stormDial:0.##}", style);
+        else GUI.Label(new Rect(r.x + 6, below, 400, 20), $"storm every {p.stormDays:0.##} d, {p.stormMinutes:0.#} min, signs {p.signMinutes:0.#} min, quiet {p.quietDays:0.#} d, great {p.greatShare:0.##}, dial x{p.stormDial:0.##}, seas {p.seasShare:0.##}", style);
         if (!mine)
         {
             GUI.Label(new Rect(x, y, 200, 20), "(the host's)", style);

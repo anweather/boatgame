@@ -4,7 +4,8 @@ import * as editor from './lib/editor.mjs';
 
 const usage = `node tools/weather.mjs [place] [--hours 3] [--from <s>] [--day-minutes <m>] [--start-hour <h>]
        [--weather-pace <x>] [--weather-start <s>] [--storm-days <d>] [--storm-minutes <m>] [--sign-minutes <m>]
-       [--quiet-days <d>] [--great-share <x>] [--storm-dial <x>] [--reach <wind level>] [--storm-in <s>]
+       [--quiet-days <d>] [--great-share <x>] [--storm-dial <x>] [--seas-km <km>] [--seas-wide-km <km>]
+       [--seas-share <x>] [--seas-great <x>] [--reach <wind level>] [--storm-in <s>]
 node tools/weather.mjs storms [places...] [--days 180] [--list] [the pace's flags]
        each storm overhead (storm over 0.5) at each place over so many days of the pace (B50: game days, each the
        pace's day long) from --from: how many, the first, the shortest and longest gap between, how many have their
@@ -16,7 +17,8 @@ node tools/weather.mjs storms [places...] [--days 180] [--list] [the pace's flag
        one; the places by default the village, the wreck, the crossing and across20, across40, across60
 place: here (the camera, in Play mode), crossing (the first crossing's middle, the default), village (the dock's
 head), wreck (where the raft is built), lane (32 km off the village across the weather's way, to the left),
-across20, across40, across60 (20, 40, 60 km off the village across the weather's way, to the right), or x,z in metres.
+across20, across40, across60 (20, 40, 60 km off the village across the weather's way, to the right), seas (the
+stormy seas' middle, B50), seasout (10 km outside the stormy seas' edge, on the far side from home), or x,z in metres.
 The settings are the game's own: in Play mode the pace it is playing at, else pace.json beside the save if there
 is one, else the defaults; each flag sets one of them. --from is the world's clock to start from (default 0, or
 now in Play mode). --reach prints when the wind first reaches a wind level; --storm-in prints the weather's start
@@ -47,6 +49,8 @@ const places = {
   across20: 'IslandPlan.Home(seed).DockHead + new UnityEngine.Vector2(WeatherCells.Steering(seed).y, -WeatherCells.Steering(seed).x) * 20000f',
   across40: 'IslandPlan.Home(seed).DockHead + new UnityEngine.Vector2(WeatherCells.Steering(seed).y, -WeatherCells.Steering(seed).x) * 40000f',
   across60: 'IslandPlan.Home(seed).DockHead + new UnityEngine.Vector2(WeatherCells.Steering(seed).y, -WeatherCells.Steering(seed).x) * 60000f',
+  seas: 'Storms.SeasMiddle(seed, pace)',
+  seasout: 'Storms.SeasMiddle(seed, pace) + (Storms.SeasMiddle(seed, pace) - IslandPlan.Home(seed).centre).normalized * (Storms.SeasRadius(pace) + 10000f)',
   here: 'UnityEngine.Camera.main != null ? new UnityEngine.Vector2(UnityEngine.Camera.main.transform.position.x, UnityEngine.Camera.main.transform.position.z) : UnityEngine.Vector2.zero',
 };
 const placeCode = (name) => {
@@ -69,6 +73,12 @@ double? greatShare = ${cs(number('--great-share'))}, stormDial = ${cs(number('--
 if (greatShare != null) pace.greatShare = (float)greatShare.Value;
 if (stormDial != null) pace.stormDial = (float)stormDial.Value;
 if (greatShare != null || stormDial != null) said += ", changed by the flags";
+double? seasKm = ${cs(number('--seas-km'))}, seasWide = ${cs(number('--seas-wide-km'))}, seasShare = ${cs(number('--seas-share'))}, seasGreat = ${cs(number('--seas-great'))};
+if (seasKm != null) pace.seasKm = (float)seasKm.Value;
+if (seasWide != null) pace.seasWideKm = (float)seasWide.Value;
+if (seasShare != null) pace.seasShare = (float)seasShare.Value;
+if (seasGreat != null) pace.seasGreat = (float)seasGreat.Value;
+if (seasKm != null || seasWide != null || seasShare != null || seasGreat != null) said += ", changed by the flags";
 if (stormDays != null) pace.stormDays = (float)stormDays.Value;
 if (stormMinutes != null) pace.stormMinutes = (float)stormMinutes.Value;
 if (signMinutes != null) pace.signMinutes = (float)signMinutes.Value;
@@ -115,6 +125,8 @@ double span = ${days} * pace.DaySeconds;
 var storms = WeatherAhead.Storms(seed, place, from, span, pace);
 var r = new System.Text.StringBuilder();
 r.Append(string.Format(inv, "{0}|{1:0}|{2:0}|{3}|{4}|{5:0.0}|", "${name}", place.x, place.y, storms.Count, said + "; " + pace, span / 3600.0));
+double overheadAll = 0.0;
+foreach (var st in storms) overheadAll += (double.IsNaN(st.leaves) ? from + span : st.leaves) - st.arrives;
 double first = storms.Count > 0 ? storms[0].arrives - from : double.NaN, least = double.PositiveInfinity, most = 0.0, longest = 0.0, shortest = double.PositiveInfinity, leastLead = double.PositiveInfinity;
 int night = 0, bare = 0, outOfOrder = 0, great = 0, light = 0;
 double lastGreat = double.NaN, greatLeast = double.PositiveInfinity, greatMost = 0.0;
@@ -151,7 +163,7 @@ for (int i = 0; i < storms.Count; i++)
     }
     ${list ? `each.Append(string.Format(inv, "{0:0.0} {1:0.0} {2:0.00} {3:0.00} {4} {5:0.0} {6:0.0} {7:0.0} {8:0.0} {9:0.00} {10:0.00};", st.arrives, over, st.most, hour, dark ? 1 : 0, st.arrives - signs.cirrus, st.arrives - signs.high, st.arrives - signs.mid, st.arrives - signs.towers, st.size, sea));` : ''}
 }
-r.Append(string.Format(inv, "{0:0.0}|{1:0}|{2:0}|{3:0}|{4:0}|{5}|{6}|{7}|{8:0}|{9}|{10}|{11:0}|{12:0}|{13:0.00}|{14:0.00}|{15:0.00}|{16:0.00}|", first, least, most, shortest, longest, night, bare, outOfOrder, leastLead, light, great, greatLeast, greatMost, seaMost, seaLight, seaMiddling, seaGreat));
+r.Append(string.Format(inv, "{0:0.0}|{1:0}|{2:0}|{3:0}|{4:0}|{5}|{6}|{7}|{8:0}|{9}|{10}|{11:0}|{12:0}|{13:0.00}|{14:0.00}|{15:0.00}|{16:0.00}|{17:0.000}|", first, least, most, shortest, longest, night, bare, outOfOrder, leastLead, light, great, greatLeast, greatMost, seaMost, seaLight, seaMiddling, seaGreat, overheadAll / span));
 r.Append(each.ToString());
 return r.ToString();`;
 
@@ -171,7 +183,7 @@ async function count() {
     const v = editor.text(await editor.evaluate(countCode(name, days, list, waves), { timeoutSeconds: 3600 })).split('|');
     rows.push({ name: v[0], x: v[1], z: v[2], n: Number(v[3]), said: v[4], hours: Number(v[5]), first: Number(v[6]), least: Number(v[7]), most: Number(v[8]),
       shortest: Number(v[9]), longest: Number(v[10]), night: Number(v[11]), bare: Number(v[12]), disorder: Number(v[13]), lead: Number(v[14]), light: Number(v[15]), great: Number(v[16]), greatLeast: Number(v[17]), greatMost: Number(v[18]),
-      sea: Number(v[19]), seaLight: Number(v[20]), seaMiddling: Number(v[21]), seaGreat: Number(v[22]), list: v[23] ?? '' });
+      sea: Number(v[19]), seaLight: Number(v[20]), seaMiddling: Number(v[21]), seaGreat: Number(v[22]), share: Number(v[23]), list: v[24] ?? '' });
   }
   const mins = (s) => (Number.isFinite(s) ? (s / 60).toFixed(1) : '-');
   console.log(`Storms overhead (storm over 0.5) over ${days} days of the pace (${rows[0].hours} hours of the world's clock) from ${number('--from') ?? 0} s, seed 1 (${rows[0].said}):`);
@@ -181,7 +193,7 @@ async function count() {
     const night = r.n ? `${r.night} (${Math.round(100 * r.night / r.n)}%)` : '-';
     console.log(`  ${r.name.padEnd(12)} (${r.x}, ${r.z})`.padEnd(37) + `${String(r.n).padStart(6)}  ${every.padStart(11)}  ${clock(r.first).padEnd(12)}  ${(r.n > 1 ? mins(r.least) + ' to ' + mins(r.most) : '-').padEnd(12)}  ${(r.n ? mins(r.shortest) + ' to ' + mins(r.longest) : '-').padEnd(14)}  ${night.padEnd(9)}  ${String(r.bare).padStart(4)}  ${String(r.disorder).padStart(12)}  ${mins(r.lead).padStart(10)}`);
     const pc = (k) => (r.n ? `${k} (${Math.round(100 * k / r.n)}%)` : '-');
-    console.log(`      sizes: ${pc(r.light)} light, ${pc(r.n - r.light - r.great)} middling, ${pc(r.great)} great; between great ones ${r.great > 1 ? mins(r.greatLeast) + ' to ' + mins(r.greatMost) + ' min' : '-'}` +
+    console.log(`      a storm overhead ${(100 * r.share).toFixed(1)}% of the time; sizes: ${pc(r.light)} light, ${pc(r.n - r.light - r.great)} middling, ${pc(r.great)} great; between great ones ${r.great > 1 ? mins(r.greatLeast) + ' to ' + mins(r.greatMost) + ' min' : '-'}` +
       (waves ? `; the highest sea ${r.sea.toFixed(2)} m (light ${r.seaLight.toFixed(2)}, middling ${r.seaMiddling.toFixed(2)}, great ${r.seaGreat.toFixed(2)})` : ''));
     if (list && r.list) for (const e of r.list.split(';').filter(Boolean)) {
       const [a, d, m, h, dark, c, hv, gv, tw, size, sea] = e.split(' ').map(Number);

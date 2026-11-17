@@ -22,6 +22,10 @@ node tools/pace.mjs sizes [folder] [--lead 900] [--times 4]
     tool's) each brought --lead seconds on (B50): from then, the coming storm's towers (how tall at its middle) and
     the first of its lightning seen, a picture looking at it 2.5 and 1 minutes before it comes (with a folder), and
     through it the wind level, the highest sea, the rain and how many of its flashes; a table at the end
+node tools/pace.mjs seas [folder]
+    from the village's dock on a clear day (no storm, no veil overhead, the hour held at 11): the stormy seas' storms
+    (B50) in that direction, how many of their towers stand within the sky's drawing range, how far and how tall,
+    and with a folder a picture looking that way
 node tools/pace.mjs save
     a pace set, saved, changed and the save loaded: the pace after (the save folder is put back after)
 node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--storm-days <d>]
@@ -299,6 +303,58 @@ return string.Join(" ", GameClock.World.ToString("0.000", inv), h.storm.ToString
   } finally { await stopPlay(); }
 }
 
+async function seas() {
+  const folder = args[1] && !args[1].startsWith('--') ? path.resolve(args[1]) : null;
+  if (folder) mkdirSync(folder, { recursive: true });
+  await startPlay(1);
+  try {
+    await editor.evaluate(`Castaway.Instance.SkipToVillage(); return 1;`);
+    await wait(3000);
+    const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
+var pace = PaceSettings.Default; var dock = IslandPlan.Home(1).DockHead; var s = new WeatherCells.Systems();
+double clear = double.NaN;
+for (double t = pace.QuietSeconds + 600.0; t < 40000.0 && double.IsNaN(clear); t += 30.0)
+{
+    WeatherCells.Now(1, t, pace, dock, s, 1000f);
+    var l = WeatherCells.At(1, dock, UnityEngine.Vector2.zero, s);
+    if (l.storm > 0.01f || l.high > 0.2f || l.mid > 0.2f || l.cirrus > 0.35f || l.rainSheet > 0.1f || l.stratus > 0.2f) continue;
+    var middle = Storms.SeasMiddle(1, pace); WeatherCells.Now(1, t, pace, middle, s, 1000f);
+    if (WeatherCells.At(1, middle, UnityEngine.Vector2.zero, s).storm >= 0.5f) clear = t;
+}
+var q = pace; q.weatherStart = clear - (w + 20.0); Pace.Use(q); Sky.Instance.SetHour(11f);
+return string.Join(" ", w.ToString("0.0", inv), clear.ToString("0.0", inv));`, { timeoutSeconds: 600 })).split(' ').map(Number);
+    console.log(`a clear moment at the dock with a storm over the stormy seas' middle: ${f(set[1])} s into the seed's weather, brought to 20 s on; the hour held at 11`);
+    await editor.until(`return GameClock.World >= ${set[0] + 25};`, { seconds: 120, every: 100 });
+    await wait(3000);
+    const r = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = Sky.Instance; var sys = sky.Systems; var pace = Pace.Settings;
+var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z);
+var middle = Storms.SeasMiddle(1, pace); var way = (middle - at).normalized; var h = sky.Here;
+int towers = 0, storming = 0; float nearest = 1e9f, farthest = 0f, tallest = 0f;
+for (int i = 0; i < Storms.Count(sys); i++)
+{
+    var site = sys.sites[i];
+    if (Storms.Seas(site.at, middle, pace) <= 0f || site.towers < 0.3f) continue;
+    var d = site.at - at;
+    if (UnityEngine.Mathf.Abs(d.x) > Sky.MapSize * 0.5f || UnityEngine.Mathf.Abs(d.y) > Sky.MapSize * 0.5f) continue;
+    towers++; if (site.storm >= 0.5f) storming++;
+    nearest = UnityEngine.Mathf.Min(nearest, d.magnitude); farthest = UnityEngine.Mathf.Max(farthest, d.magnitude);
+    tallest = UnityEngine.Mathf.Max(tallest, sky.WeatherAt(site.at).tops);
+}
+float bearing = UnityEngine.Mathf.Repeat(UnityEngine.Mathf.Atan2(way.x, way.y) * UnityEngine.Mathf.Rad2Deg, 360f);
+return string.Join("|", (middle - at).magnitude.ToString("0", inv), bearing.ToString("0", inv), towers, storming, nearest.ToString("0", inv), farthest.ToString("0", inv), tallest.ToString("0.00", inv),
+  h.storm.ToString("0.00", inv), h.high.ToString("0.00", inv), h.mid.ToString("0.00", inv), h.cirrus.ToString("0.00", inv), middle.x.ToString("0", inv), middle.y.ToString("0", inv));`)).split('|');
+    console.log(`the stormy seas' middle ${f(Number(r[0]) / 1000, 1)} km off, bearing ${r[1]} deg; overhead at the dock: storm ${r[7]}, high veil ${r[8]}, grey veil ${r[9]}, cirrus ${r[10]}`);
+    console.log(`its storms' towers within the sky's drawing range (60 km each way): ${r[2]} (${r[3]} of them storming), ${f(Number(r[4]) / 1000, 1)} to ${f(Number(r[5]) / 1000, 1)} km off, the tallest ${r[6]} of the sky`);
+    if (folder) {
+      await editor.evaluate(`${raft} Sailor.Mine.TestTake(null, UnityEngine.Vector2.zero); Sailor.Mine.TestLook(() => new UnityEngine.Vector3(${r[11]}f, 1800f, ${r[12]}f)); return 1;`);
+      await wait(4000);
+      const name = path.join(folder, 'stormy-seas-from-the-village.png');
+      await editor.capture(name);
+      console.log(`picture: ${name}`);
+    }
+  } finally { await stopPlay(); }
+}
+
 async function save() {
   const kept = setAside();
   await startPlay(1);
@@ -399,6 +455,7 @@ try {
   else if (mode === 'save') await save();
   else if (mode === 'village') await village();
   else if (mode === 'sizes') await sizes();
+  else if (mode === 'seas') await seas();
   else if (mode === 'net') await net();
   else { console.log(usage); process.exit(1); }
 } catch (e) { editor.fail(e); }

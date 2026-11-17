@@ -12,7 +12,10 @@ using UnityEngine;
 // from the seed, 0 to 1 (Size): one in greatShare is great (0.8 and up, never on a beat), the rest mostly light,
 // all scaled by stormDial; what it does follows the size (Sky.FeltStrength, Local.Dark, the rain, its lightning,
 // Flash), and its signs say it: a great one's towers stand taller and wider, it flashes from its towers before it
-// comes, and its signs begin earlier (up to half as long again). Its clock is the
+// comes, and its signs begin earlier (up to half as long again). The stormy seas (Seas): one region, its middle
+// seasKm from the home island's the way the seed says, seasWideKm across, where a site's storms come so close
+// together and stay so long that a storm is overhead seasShare of the time, most of them great (seasGreat); a site
+// is the more of it the nearer it is, fading out over SeasThin beyond its edge, so the storms thin out. Its clock is the
 // weather's time over the weather's pace, so neither the weather's pace nor the day's length changes how long
 // a storm lasts, and the weather's start moves storms as it moves the rest. A pure function of the seed, the
 // clock, the place and the settings (D2).
@@ -40,9 +43,27 @@ public static class Storms
 
     const float EarlierAtMost = 1.5f;
 
-    public static float Size(int seed, long i, long j, long g, PaceSettings pace)
+    const float SeasThin = 4000f, SeasOverhead = 960f, SeasEdges = 80f;
+
+    public static Vector2 SeasMiddle(int seed, PaceSettings pace)
     {
-        float raw = H(seed, i, j, g, 4) < pace.greatShare ? 0.8f + 0.2f * H(seed, i, j, g, 5) : 0.65f * H(seed, i, j, g, 5) * H(seed, i, j, g, 5);
+        float a = H(seed, 0, 0, 0, 77) * Mathf.PI * 2f;
+        return IslandPlan.Home(seed).centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (pace.seasKm * 1000f);
+    }
+
+    public static float SeasRadius(PaceSettings pace) => pace.seasWideKm * 500f;
+
+    public static float Seas(Vector2 at, Vector2 middle, PaceSettings pace)
+    {
+        if (pace.seasShare <= 0f || pace.seasWideKm <= 0f) return 0f;
+        float r = SeasRadius(pace);
+        return S(r + SeasThin, r, (at - middle).magnitude);
+    }
+
+    public static float Size(int seed, long i, long j, long g, PaceSettings pace, float seas = 0f)
+    {
+        float great = Mathf.Lerp(pace.greatShare, pace.seasGreat, seas);
+        float raw = H(seed, i, j, g, 4) < great ? 0.8f + 0.2f * H(seed, i, j, g, 5) : 0.65f * H(seed, i, j, g, 5) * H(seed, i, j, g, 5);
         return Mathf.Clamp01(raw * pace.stormDial);
     }
 
@@ -67,13 +88,18 @@ public static class Storms
         into.siteJ0 = j0;
         into.siteNi = ni;
         into.siteNj = nj;
-        double period = pace.StormSeconds, quiet = pace.QuietSeconds;
-        float over = pace.stormMinutes * 60f, spread = Spread(pace), earliest = Lead(1f, pace);
+        double quiet = pace.QuietSeconds;
+        float earliest = Lead(1f, pace);
+        var seasAt = SeasMiddle(seed, pace);
         for (int b = 0; b < nj; b++)
             for (int a = 0; a < ni; a++)
             {
                 long i = i0 + a, j = j0 + b;
                 var site = new Site { at = Where(seed, i, j) };
+                float seas = Seas(site.at, seasAt, pace);
+                float over = Mathf.Lerp(pace.stormMinutes * 60f, SeasOverhead, seas);
+                double period = seas <= 0f ? pace.StormSeconds : Mathf.Lerp((float)pace.StormSeconds, (SeasOverhead + SeasEdges) / Mathf.Max(pace.seasShare, 0.05f), seas);
+                float spread = seas <= 0f ? Spread(pace) : Mathf.Clamp(1f - (Life(pace) - pace.stormMinutes * 60f + over) / (float)period, 0f, 0.6f);
                 double phase = (((i - j) % 3 + 3) % 3) / 3.0;
                 long g0 = (long)System.Math.Floor(clock / period - phase);
                 for (long g = g0 - 1; g <= g0 + 1; g++)
@@ -82,7 +108,7 @@ public static class Storms
                     if (overheadAt - StormRamp < quiet) continue;
                     float u = (float)(clock - overheadAt);
                     if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
-                    float size = Size(seed, i, j, g, pace), lead = Lead(size, pace);
+                    float size = Size(seed, i, j, g, pace, seas), lead = Lead(size, pace);
                     if (u < -(lead + CirrusRamp)) continue;
                     float storm = S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = S(-0.35f * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);

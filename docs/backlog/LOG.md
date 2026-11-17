@@ -889,3 +889,46 @@ entry is in `docs/backlog/README.md`.
   - `StormTests` (B50 a) is not in `tools/tests.cs`'s list, so `tools/tests.mjs` never runs it.
 - For the user: is washing up on the far side of the village's island (a walk round to the village) what you
   want from the storm? Is the edges' darkening a clear enough warning (pictures)?
+
+## B50 (c) The stormy seas (2026-11-17, Done; B50 done)
+- Did: how often storms come is now a value of the place (`Storms.Seas`): one region, its middle `seasKm` (25) from
+  the home island's middle the way the seed says, `seasWideKm` (12) across, where a storm site's storms stay 16
+  minutes and come one after another so a storm is overhead `seasShare` (0.8) of the time, `seasGreat` (0.7) of
+  them great; a site is the more of it the nearer it is, fading out over 4 km past the edge. Four settings beside
+  the pace's (`-seas-km`, `-seas-wide-km`, `-seas-share`, `-seas-great`, `pace.json`, the debug panel's fourth row,
+  shared, saved); "Stormy seas" in the glossary. One change to part (b): a storm's wind now comes in wholly from
+  three quarters of a storm overhead (it followed the storm's share straight, so at the edge of a site's ground,
+  where a storm is over a place only in part, a great storm blew like a middling one); the great storms' wind
+  trimmed to 5.05 to 5.35 to keep their waves under 8 m. `weather.mjs` knows the places `seas` and `seasout` and
+  prints the share of time a storm is overhead; `pace.mjs seas` looks toward them from the dock.
+- Proved:
+  - `node tools/weather.mjs storms seas seasout village` (180 days): at the stormy seas' middle (23269, -8842), 24.9
+    km from the dock, a storm overhead 77.6% of the time (165 storms of 17 min, 53% great, 35% middling); 10 km past
+    its edge (seasout) 119 storms, 18.2% of the time, the world's own (the village: 119, 18.2%).
+  - `--seas-share 0`: the middle back to 119 storms (16.5% of the time); the six places of part (a) the same with the
+    seas on and off, line for line.
+  - `StormTests.TheStormySeasAreFarFromHome`: for seeds 1 to 20 the dock and the wreck's beach at least 8 km
+    outside the edge (the middle 25 km from the home island's middle, the edge 6 km from it);
+    `AStormIsNearlyAlwaysOverTheStormySeas`: 70 to 90% of six hours, and with how stormy at 0 none.
+  - From the dock on a clear day (`pace.mjs seas <folder>`: no storm, no veil overhead, cirrus 0.14, the hour held at
+    11, a storm over the seas' middle): its middle bearing 111 deg, five of its storms' towers within the sky's
+    drawing range, 21.2 to 29.0 km off, two of them storming, the tallest 0.96 of the sky. Picture:
+    `docs/backlog/pictures/B50/stormy-seas-from-the-village.jpg`.
+  - What a raft would meet sailing in (by the tool, not sailed): over 60 days of the pace at its middle the sea
+    reached 9.0 m; light storms there raised 5.7 m, because the next storm comes before the sea goes down.
+  - With the final wind: the village over 180 days, light 1.48 to 2.60 m (one over 2 m, the front's wind of part
+    b), middling 1.92 to 4.03, great 7.09 to 7.93; the dial at 0.5 highest 2.71 m, at 0 2.58 m (that front).
+    In play (`pace.mjs sizes`): light 0.23 wind 2.88, sea 2.08 m, rain 0.61, no flashes; middling 0.46: 3.48, 2.70 m,
+    0.73, 20 flashes, the first 0.1 min before; great 0.89: 5.22, 7.48 m, 0.94, 101 flashes, the first 2.9 min before.
+  - The scripted run: whole 2f6599475791, `quick repeat 2` cd52976fcb51 twice: the tip's own.
+  - Frame rate (three runs): fair-sea 316.6, 318.1, 312.9 (median 316.6; tip 316.0); island 323.1, 321.6, 318.8
+    (321.6; 325.6); the-storm 475.5, 477.1, 473.0 (475.5; 489.2, 2.8% below).
+  - Always: EditMode tests all passed; node tests 32 pass; lint no errors; `net.mjs 30`: two players each, the
+    rudder 35, the blade 35.0 on both, the raft at most 0.31 m apart.
+- Not proved: a raft sailed into the stormy seas (only the tool's sea); whether the region reads as a place to dread
+  from the dock (the picture).
+- Found on the way: the stormy seas' towers are drawn as tall flat-sided walls (the picture): how storms look is
+  B07's. At its middle the region's storms run together; counted one by one a storm there is "mostly great" for 53%
+  of them, because back-to-back storms are counted at their middle where the next one's share mixes in.
+- For the user: is 25 km, 12 km across and a storm 80% of the time right; should the waves there (9 m) be what a raft
+  meets, or should the region be a gentler sight than a wall of storms?

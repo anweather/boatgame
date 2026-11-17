@@ -122,6 +122,31 @@ public class StormTests
     }
 
     [Test]
+    public void TheStormySeasAreFarFromHome()
+    {
+        var pace = PaceSettings.Default;
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            var middle = Storms.SeasMiddle(seed, pace);
+            foreach (var home in new[] { IslandPlan.Home(seed).DockHead, IslandPlan.Wreck(seed).dockFrom })
+                Assert.GreaterOrEqual((home - middle).magnitude, Storms.SeasRadius(pace) + 8000f, $"seed {seed}: home at {home}, the stormy seas' middle at {middle}");
+        }
+    }
+
+    [Test]
+    public void AStormIsNearlyAlwaysOverTheStormySeas()
+    {
+        var pace = PaceSettings.Default;
+        var middle = Storms.SeasMiddle(Seed, pace);
+        double from = pace.QuietSeconds, span = 6 * 3600.0, over = 0.0;
+        foreach (var st in WeatherAhead.Storms(Seed, middle, from, span, pace)) over += (double.IsNaN(st.leaves) ? from + span : st.leaves) - System.Math.Max(st.arrives, from);
+        Assert.That(over / span >= 0.7 && over / span <= 0.9, $"a storm overhead {over / span:P0} of the time");
+        var none = pace;
+        none.seasShare = 0f;
+        Assert.AreEqual(0f, Storms.Seas(middle, middle, none), "with how stormy at 0 there are none");
+    }
+
+    [Test]
     public void NoneInTheQuietStart()
     {
         var home = IslandPlan.Home(Seed);

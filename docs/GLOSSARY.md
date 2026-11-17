@@ -235,7 +235,8 @@ and the sailing word follows once in brackets.
   storms' own four (B50): how many days apart they come over a place (1.5),
   how long one is overhead (4 minutes), how long its signs come before it (6
   minutes), and the quiet start in days (1), and two for their sizes: the
-  share of great storms (0.2) and the storm dial (1). The storms keep their timing
+  share of great storms (0.2) and the storm dial (1), and four for the stormy
+  seas (how far, how wide, how stormy, how many great). The storms keep their timing
   whatever the weather's pace. The waves keep the game clock's time; the
   host's pace is everyone's, a save keeps it, and `pace.json` beside the save
   sets it.
@@ -344,6 +345,15 @@ and the sailing word follows once in brackets.
 **Storehouse**
 : Where the village keeps its materials and goods. Villagers take from it and
   add to it.
+
+**Stormy seas**
+: One region of the sea, placed by the seed about 25 km from the home island
+  and about 12 km across, where a storm is overhead most of the time (B50,
+  `Storms.Seas`): its storms come one after another, stay a quarter of an
+  hour, and are mostly great. Its towers and lightning stand on the horizon
+  from the home island, a place to dread, to skirt and to steer by. Its edge
+  is not a wall: the storms thin out over a few kilometres. The pace's
+  `seasKm`, `seasWideKm`, `seasShare` (0 takes it away) and `seasGreat`.
 
 **Storm site**
 : A place in the world a storm stands over (B50, `Storms`): they lie about

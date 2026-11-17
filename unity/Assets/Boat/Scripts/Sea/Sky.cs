@@ -567,10 +567,10 @@ public class Sky : MonoBehaviour
     public static float FeltStrength(Vector2 wind, WeatherCells.Local h)
     {
         float own = WeatherCells.Strength(wind.magnitude);
-        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, StormWind(h.size)), h.storm), 0.5f, SeaWeather.MaxStrength);
+        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, StormWind(h.size)), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f, SeaWeather.MaxStrength);
     }
 
-    static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.15f, 5.45f };
+    static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.35f };
 
     public static float StormWind(float size)
     {
