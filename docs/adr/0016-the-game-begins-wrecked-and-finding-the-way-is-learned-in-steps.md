@@ -49,7 +49,7 @@
 
 ## As built (2026-11-15)
 
-- **The starting island** (`IslandPlan.Wreck`): a low cay with no reef, 1.5 km
+- **The starting island** (`IslandPlan.Wreck`): a low cay with no reef, at first 1.5 km
   east of the village, which is upwind of it in the weather the world
   starts with (the wind blows westward for the whole first hour, so a raft
   runs before it to the village's dock, which faces east; the home island's
@@ -74,7 +74,7 @@
   it laid, the raft is there, afloat, its sail down. Parts are counted, not
   tracked: one let go anywhere else is back where it lay. In a session the
   count is shared and any of the crew can carry.
-- **Seen from afar** (`Land/Village`): the smoke stands some 250 m high and
+- **Seen from afar** (`Land/Village`): the smoke stands some 250 m high (140 m since B22) and
   is hazed half as much as the land, so it shows over the horizon from the
   starting island by day; at night the fire is a point of light out to 2.7 km.
 - **The Editor and the tools still begin aboard the raft off the village**

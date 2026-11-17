@@ -18,7 +18,7 @@ boats are made of parts; `docs/IDEAS.md`: "coming home is a reward").
 - A mast can be broken and a new one stepped by hand with a spar
   (`Boat.BreakMast`, `StepMast`, `Sailor.PutSpar`): the pattern for fitting a
   part by letting go of it at the place it goes.
-- The village's clock is the world's (`SeaClock.World`), which every machine
+- The village's clock is the world's (`GameClock.World`, D17), which every machine
   shares and time-hurrying (F5) moves.
 
 ## Build
@@ -51,12 +51,12 @@ boats are made of parts; `docs/IDEAS.md`: "coming home is a reward").
 ## Done when
 
 - By script: twelve bundles on the rack; the clock moved on twelve hours
-  (`SeaClock.Ahead`); the loom is empty of flax, the rack empty, a rolled
+  (by the game clock, D17); the loom is empty of flax, the rack empty, a rolled
   sail lies on the dock. Moved on six hours instead: half the cloth, six
   bundles left. The same numbers whether the hours passed with the player at
   the village or four kilometres off.
 - The sail fitted: the tour's open-sea line shows the raft at least 20%
-  faster before the same wind, and the polar probe (`tools/polar.sh Raft`)
+  faster before the same wind, and the polar probe (`tools/polar.mjs Raft`)
   shows it still sails (it does not capsize or break its mast in strength 3).
 - The old sail put back: the old speed.
 - A save between any two steps loads to the same state.

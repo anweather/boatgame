@@ -30,7 +30,7 @@ and we're on a tiny little raft").
 1. **Look first.** Skip to the storm in the Editor (its skip point) and take a fixed set of
    pictures (own view from the deck at a crest and in a trough, from
    alongside low, from 30 m up, looking up at the sky; day at hour 15 and
-   dusk at 18.5) and film ten seconds (`tools/film.sh`). Keep them as the
+   dusk at 18.5) and film ten seconds (`tools/film.mjs`). Keep them as the
    "before". Decide from them; the list below is what is expected.
 2. **Lightning that is seen.** Find why no still caught a flash (how often
    a forced storm flashes, how long, how bright; whether the flash lights the
@@ -68,7 +68,7 @@ and we're on a tiny little raft").
 - The scripted run's two storm lines: the raft's ride is what it was within noise
   (this task changes the look, not the sea); the slowest frame is not over
   33 ms.
-- `tools/bench.sh ... -bench-views hurricane,storm-near`: not more than 10%
+- `tools/bench.mjs ... -bench-views hurricane,storm-near`: not more than 10%
   slower than before.
 - The agent says plainly in the log whether, in its judgement, the after
   pictures are frightening, and what still is not. The user judges.

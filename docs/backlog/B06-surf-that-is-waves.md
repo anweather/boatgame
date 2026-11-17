@@ -60,7 +60,7 @@ the surf is lifted by the wave that is drawn.
    things in). The shader's and the C#'s must agree: extend `tools/sea.cs` or
    add a test that samples both at twenty points in the surf and compares
    (there is `tools/float.cs`, which checks a boat floats on the drawn water).
-4. **The shared clock:** `SeaClock.Now` goes to the shader as the sea's time
+4. **The shared clock:** `GameClock.Now` goes to the shader as the sea's time
    already (find how `SeaWaves.hlsl` gets its time) and the breaking waves use it.
 5. **The white** as now, but from the new phase: on the crest from the
    break, a trail behind it, a wash up the sand that runs up and draws back
@@ -72,19 +72,19 @@ the surf is lifted by the wave that is drawn.
 
 - `tools/sea.cs` (or the new test): the drawn surface and the sampled one
   agree to 0.05 m at twenty points in the surf of the starting island.
-- Pictures in `docs/backlog/pictures/B06/`, the same six views as
-  `scratchpad surfshots` took (from the beach, low along the shore, from
+- Pictures in `docs/backlog/pictures/B06/`, six views
+  (from the beach, low along the shore, from
   above; an ordinary day at 1 m and a strong wind at 3 m), plus the home
   island's reef from the lagoon and from outside, plus a steep rock islet.
   In every one there are lines of waves along the shore; in the strong wind
   the outer line is at least twice as far out as on the ordinary day.
-- `tools/film.sh` over the starting island's beach for 10 s reports no jump (a flicker).
+- `tools/film.mjs` over the starting island's beach for 10 s reports no jump (a flicker).
 - The raft built in the shallows (`Castaway`: the site is in a metre of
   water) still gets away: the scripted run's line 2 is not worse by more than 10%.
-- Two copies (`tools/net.sh`): the raft's "height over its own water" stays
+- Two copies (`tools/net.mjs`): the raft's "height over its own water" stays
   under 0.3 m apart with the raft held in the surf (put it there by a flag,
   or accept the standard test plus the sampling test and say so).
-- `tools/bench.sh 2560 1440 "" -bench-views island,island-ashore`: within 5%
+- `tools/bench.mjs 2560 1440 "" -bench-views island,island-ashore`: within 5%
   of before.
 
 ## Not in this task

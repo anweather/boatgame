@@ -63,7 +63,7 @@
   time to act belongs in P2 (the crossing): a forecast strip with a front on
   it. Worth doing before much tuning in Unity.
 - **Build order** (each step leaves the sailing test better):
-  1. The missing clouds in the shader, each seen in `tools/sky.sh`: stratus
+  1. The missing clouds in the shader, each seen in `tools/sky.mjs`: stratus
      and fog, nimbostratus, altostratus and cirrostratus (veils that dim the
      sun, with a halo), cirrocumulus, a better anvil; a second regional
      texture for the high and middle sheets.

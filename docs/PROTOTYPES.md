@@ -41,7 +41,7 @@ moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
 
 1. **The sea on a shared clock.** Done for one machine: `SeaWaves` is one
    function of position, time, seed and weather (wind sea plus a swell), the
-   shader and the CPU use the same numbers, and `SeaClock` is the hook for the
+   shader and the CPU use the same numbers, and `GameClock` (D17) is the hook for the
    network's time (D3).
 2. **Three hulls** (raft, canoe, longship) with per-triangle buoyancy and drag
    (Kerner), wave-making drag, a sail, oars and a rudder. Done; the numbers

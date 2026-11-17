@@ -188,8 +188,8 @@
     pixels that were either sky or dark water.
   - Checked by `tools/small.cs` (the slopes are the heights' own to 0.996; the
     squares' slope variance comes to 0.94 of the 1 aimed at) and
-    `tools/water.sh` (the close water from seven views at a wind by hand).
-    Cost: none measurable in the build's benchmark (`tools/bench.sh`).
+    `tools/water.mjs` (the close water from seven views at a wind by hand).
+    Cost: none measurable in the build's benchmark (`tools/bench.mjs`).
   - **Foam that stays** (`SeaFoam`, `SeaFoam.compute`): a square of sea round
     the view (512 m, half a metre a texel) remembers where crests have broken.
     Foam is laid where the surface folds over itself (the wave set's Jacobian,

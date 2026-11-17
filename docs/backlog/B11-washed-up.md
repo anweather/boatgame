@@ -57,7 +57,7 @@ open sea until they quit.
   (`Probe`'s "view in something" 0%).
 - A player 20 m from their raft for five minutes is not washed up; nor one
   standing in the shallows; nor one hanging on.
-- Two copies (`tools/net.sh`, a flag that puts the joiner overboard far
+- Two copies (`tools/net.mjs`, a flag that puts the joiner overboard far
   off): the host sees the joiner's place become the beach; the host itself is
   not moved and its hour is not shifted.
 - The beginning (`Castaway.Begin`) still works: the tour's first two lines.
