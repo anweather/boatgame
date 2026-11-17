@@ -47,6 +47,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | ready | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
+| B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | ready | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
 | B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | ready | builder |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
 | B07 | The storm looks like a storm | M | ready | builder |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B05 | Sound: what is missing, and levels by number | M | ready | builder |  |  | `docs/backlog/B05-sound.md` |
@@ -92,6 +93,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B40 | On the longship the person steering cannot see over the stern, so cannot see the rudder: should they stand or sit higher? | S | decide | builder | B36 | Andrew's answer; the longship is not in the played game yet |  |
+| S02 | Story idea (the user, 2026-11-16): a great storm rolls through and destroys the village, and you must build a bigger boat to take the villagers to a new island | L | later | builder | B48, B32 | the design: the storm must come from the world's weather with its warning signs, not by chance; needs villagers and a bigger boat to build |  |
 | S01 | A written study of the 5e game's engine for effects on materials (cells that get damp, wet, burn, and spread) | M | done | mac |  |  | `docs/studies/5e-effects-engine.md` |
 | X01 | Effects on the cells of a boat (damp, wet, burning wood, spreading over a big boat), from the 5e game's engine; not on the sea, or coarser there | L | decide | builder | S01 | Andrew's answers to the study's eight questions (docs/studies/5e-effects-engine.md, the end), then a spec |  |
 
