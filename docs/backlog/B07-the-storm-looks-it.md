@@ -80,3 +80,10 @@ and we're on a tiny little raft").
 - Sound: thunder exists; the rest is B05.
 - The storm arriving by itself in the world's weather (it does, elsewhere:
   D11). This is the forced one.
+
+## Found since (B50, 2026-11-17)
+
+- Storms now stand where they form (sites 8 km apart) and have a size from light to great; a great storm's
+  towers stand taller. The stormy seas' towers, seen from the dock 21 to 29 km off, are drawn as
+  flat-sided walls (`docs/backlog/pictures/B50/stormy-seas-from-the-village.jpg`): include them.
+- The village's own storm site is 0.2 km from the dock, so its storms build straight overhead.
