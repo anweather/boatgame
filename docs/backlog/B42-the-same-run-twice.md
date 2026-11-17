@@ -108,6 +108,17 @@ source; need multipliers so we can test faster."
   reads it, what may not, how a test drives it. D3 (the sea runs on a
   shared clock) is its parent.
 
+## Accepted by the curator (2026-11-16)
+
+The builder marked this blocked on one line: at other speeds the first
+crossing goes the same way (620 to 621 m) but not in the same time (5 min
+50 s at 1 and 4 times, 5 min 54 s at 2, 8 and 16 times; the line asked for
+1 s). Everything else is proved, and the curator ran the quick scripted
+run again and got the builder's own number (d161ba823bb5). The task's
+point, a run that repeats, is met, so the work is merged and the task is
+done. The 4 s is its own task (B46). The decision record D17 stays
+Proposed until the user has answered the two questions in the log.
+
 ## Not in this task
 
 - How long a day is and when storms come: B43, which needs this.
