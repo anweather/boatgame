@@ -9,105 +9,13 @@ using UnityEngine;
 // render thread's and the graphics card's, from Unity's FrameTimingManager, and the worst frame of
 // the last second (a stutter shows there and nowhere else). F3 shows or hides the line.
 //
-// Started with "-bench <file>" on the command line (a build), it runs the views in Views one after
-// another, each for a few seconds with the clock running from a fixed moment, writes a table of the
-// times to the file and quits: the same views every run (D2), so a change can be measured.
+// Started with "-bench <file>" on the command line (a build), it runs the views in BenchViews one after
+// another, each for a few seconds with the clock running from a fixed moment and in the weather the view
+// gives, writes a table of the times to the file and what weather each drew beside it, and quits: the same
+// views every run (D2), so a change can be measured.
 public class FrameMeter : MonoBehaviour
 {
     public bool show = false; // (F3 opens it)
-
-    public struct View
-    {
-        public string name;
-        public double clock;        // the shared clock at the start of the view, seconds
-        public float hour;          // time of day
-        public Vector3 at;          // the camera; y is above the sea's level
-        public float yaw, pitch;    // degrees: 0 north, 90 east; up
-        public float wind;          // wind strength by hand (0 to 6), or under 0 for the weather's own
-        public bool aboard;         // stand on the raft instead (at, yaw and pitch are not used)
-        public string place;        // a place worked out from the seed instead of at, yaw and pitch (B17): see Place
-        public bool storm;          // the storm forced overhead and its sea, as Castaway.Storm does
-    }
-
-    // The home island is at (0, 300); the start is at the origin. Clocks as in tools/sky-views.txt.
-    public static readonly View[] Views =
-    {
-        new() { name = "aboard-fair",   clock = 2400, hour = 15.5f, wind = -1f, aboard = true },
-        new() { name = "fair-sea",      clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, wind = -1f },
-        new() { name = "deck",          clock = 1100, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 12f, wind = -1f },
-        new() { name = "storm-far",     clock = 660,  hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 321f, pitch = 13f, wind = -1f },
-        new() { name = "storm-near",    clock = 660,  hour = 15.5f, at = new Vector3(-8000f, 4f, 12000f), yaw = 315f, pitch = 14f, wind = -1f },
-        new() { name = "sunset",        clock = 2400, hour = 18.1f, at = new Vector3(0f, 4f, 0f), yaw = 265f, pitch = 6f, wind = -1f },
-        new() { name = "island",        clock = 2400, hour = 15.5f, at = new Vector3(0f, 3f, 0f), yaw = 0f, pitch = 2f, wind = -1f },
-        new() { name = "island-ashore", clock = 2400, hour = 15.5f, at = new Vector3(0f, 6f, 300f), yaw = 200f, pitch = -6f, wind = -1f },
-        new() { name = "hurricane",     clock = 660,  hour = 15.5f, at = new Vector3(0f, 6f, 0f), yaw = 321f, pitch = 4f, wind = 6f },
-        new() { name = "looking-down",  clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = -35f, wind = 3f },
-        // (B17: where a player now is. Their places come from the seed: Place.)
-        new() { name = "wreck-beach",   clock = 60,   hour = 10f,   place = "wreck-beach",   wind = -1f },
-        new() { name = "village-night", clock = 2400, hour = 21f,   place = "village-night", wind = -1f },
-        new() { name = "dock-night",    clock = 2400, hour = 21f,   place = "dock-night",    wind = -1f },
-        new() { name = "reef-under",    clock = 2400, hour = 13f,   place = "reef-under",    wind = -1f },
-        new() { name = "the-storm",     clock = 660,  hour = 15.5f, place = "the-storm",     wind = -1f, storm = true },
-        new() { name = "surf",          clock = 60,   hour = 10f,   place = "surf",          wind = -1f },
-        new() { name = "flax",          clock = 2400, hour = 15.5f, place = "flax",          wind = -1f },
-    };
-
-    // A view's place from the seed: the wreck island's beach looking out to the smoke; the village's clearing
-    // looking at its fire; from the water off the dock's head looking back at it; two metres under over the home
-    // island's reef looking along it; in the storm far out; low over the wreck island's shallows along its shore.
-    static void Place(string place, int seed, out Vector3 at, out float yaw, out float pitch)
-    {
-        var home = IslandPlan.Home(seed);
-        var wreck = IslandPlan.Wreck(seed);
-        float Yaw(Vector2 d) => Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
-        Vector3 On(IslandPlan p, Vector2 xz, float above) => new(xz.x, Mathf.Max(0f, p.Height(xz)) + above, xz.y);
-        pitch = 2f;
-        switch (place)
-        {
-            case "wreck-beach":
-                at = On(wreck, wreck.village, 1.6f); yaw = Yaw(wreck.villageWay); break;
-            case "village-night":
-                {
-                    var from = home.village - home.villageWay * 9f;
-                    at = On(home, from, 1.6f); yaw = Yaw(home.villageWay); pitch = 4f; break;
-                }
-            case "dock-night":
-                {
-                    var from = home.DockHead + home.villageWay * 10f;
-                    at = new Vector3(from.x, 2.5f, from.y); yaw = Yaw(-home.villageWay); pitch = 2f; break;
-                }
-            case "reef-under":
-                {
-                    // (Out from the middle on the side away from the gap, to where the bed is three to six metres down.)
-                    float b = (home.gapBearing + 180f) * Mathf.Deg2Rad;
-                    var dir = new Vector2(Mathf.Sin(b), -Mathf.Cos(b));
-                    var p = home.centre + dir * home.radius;
-                    for (float r = home.radius; r < home.radius * 3f; r += 2f)
-                    {
-                        float h = home.Height(home.centre + dir * r);
-                        if (h < -3f && h > -6f) { p = home.centre + dir * r; break; }
-                    }
-                    at = new Vector3(p.x, -2f, p.y); yaw = Yaw(new Vector2(-dir.y, dir.x)); pitch = -12f; break;
-                }
-            case "the-storm":
-                at = Castaway.StormAt + Vector3.up * 3f; yaw = 321f; pitch = 4f; break;
-            case "surf":
-                {
-                    var side = new Vector2(wreck.villageWay.y, -wreck.villageWay.x);
-                    var from = wreck.dockFrom - side * 6f;
-                    at = new Vector3(from.x, 1.2f, from.y); yaw = Yaw(side); pitch = -4f; break;
-                }
-            case "flax":
-                {
-                    var isle = Flax.FirstIsland(seed);
-                    if (!Flax.Landing(isle, out var stand, out var water)) goto default;
-                    var to = new Vector2(stand.x - water.x, stand.z - water.z).normalized;
-                    at = On(isle, new Vector2(stand.x, stand.z) - to * 3.5f, 1.6f); yaw = Yaw(to); pitch = -8f; break;
-                }
-            default:
-                at = Vector3.zero; yaw = pitch = 0f; break;
-        }
-    }
 
     public struct Times { public double frame, main, render, gpu, worst, p99; public int frames; }
 
@@ -202,26 +110,24 @@ public class FrameMeter : MonoBehaviour
         return t;
     }
 
-    /// <summary>Puts the game in a view: the clock running on from the view's moment, the hour, the wind and
-    /// the camera.</summary>
-    public static void Set(View v)
+    public static bool ownWeather;
+
+    public static void Set(BenchView v)
     {
         double t0 = Time.timeAsDouble;
         GameClock.Source = () => v.clock + (Time.timeAsDouble - t0);
         GameClock.Speed = 1f;
         GameClock.Ahead = 0.0;
         var sky = Sky.Instance; var sea = Sea.Instance;
-        if (sky != null) { sky.SetHour(v.hour); sky.driveSea = v.wind < 0f && !v.storm; sky.force = v.storm ? Castaway.StormSky : (WeatherCells.Local?)null; }
-        if (sea != null && v.wind >= 0f) { var w = sea.weather; w.windStrength = v.wind; sea.weather = w; }
-        if (sea != null && v.storm)
+        var weather = v.weather;
+        if (sky != null)
         {
-            // (A hurricane's sea, as Castaway.Storm calls it up.)
-            var w = sea.weather;
-            w.windStrength = 5.4f; w.gusts = 1f; w.swellHeight = 6f; w.swellLength = 260f;
-            if (w.windToward.sqrMagnitude < 0.01f) w.windToward = new Vector2(-0.6f, -0.8f);
-            w.swellToward = w.windToward;
-            sea.weather = w;
+            sky.SetHour(v.hour);
+            sky.driveSea = false;
+            sky.force = weather.Overhead ? weather.sky : null;
+            sky.held = ownWeather ? null : (at, into) => weather.Hold(sky.seed, at, into);
         }
+        if (sea != null) sea.weather = weather.Sea;
         var helm = FindFirstObjectByType<Helm>();
         if (helm != null)
         {
@@ -232,7 +138,7 @@ public class FrameMeter : MonoBehaviour
         var cam = Camera.main;
         if (v.place != null)
         {
-            Place(v.place, sky != null ? sky.seed : 1, out var at, out float yaw, out float pitch);
+            BenchViews.Place(v.place, sky != null ? sky.seed : 1, out var at, out float yaw, out float pitch);
             cam.transform.SetPositionAndRotation(at + Vector3.up * (sea != null ? sea.level : 0f), Quaternion.Euler(-pitch, yaw, 0f));
             cam.fieldOfView = 60f;
             return;
@@ -317,8 +223,10 @@ public class FrameMeter : MonoBehaviour
         string only = null;
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench-views") only = "," + args[i + 1] + ",";
+        ownWeather = System.Array.IndexOf(args, "-bench-own-weather") >= 0;
         var costs = new System.Text.StringBuilder();
-        foreach (var v in Views)
+        var drew = new StringBuilder();
+        foreach (var v in BenchViews.All)
         {
             if (only != null && !only.Contains("," + v.name + ",")) continue;
             benching = v.name;
@@ -330,6 +238,8 @@ public class FrameMeter : MonoBehaviour
             Cost.Report();
             yield return new WaitForSecondsRealtime(seconds);
             var t = Stop();
+            drew.AppendLine($"{v.name}: {BenchViews.Drawn(Sky.Instance, Sea.Instance, Camera.main.transform.position)}");
+            File.WriteAllText(Path.ChangeExtension(benchFile, ".weather.txt"), drew.ToString());
             // (What each part of the game cost the main thread in this view, beside the table.)
             costs.AppendLine("== " + v.name).AppendLine(Cost.Report());
             File.WriteAllText(Path.ChangeExtension(benchFile, ".costs.txt"), costs.ToString());

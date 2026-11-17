@@ -133,8 +133,22 @@ shows what changed.
   `-bench <file>`). B17 added the starting island's beach, the village and the
   dock at night, under water over the reef, the storm and the surf; B09
   `flax`, 3.5 m from a stand of it, and `-no-flax` the same view without.
-  251 to 485 fps at 2560x1440 on an RTX 4080 Super; about five minutes; a
-  window opens. The target is 60 fps on an RTX 4070 at 1440p.
+  251 to 485 fps at 2560x1440 on an RTX 4080 Super before T06; since T06, the
+  median of three runs on the PC 266 (`island`) to 528 (`looking-down`); about
+  five minutes; a window opens. The target is 60 fps on an RTX 4070 at 1440p.
+- **Each view draws the weather it names (T06):** `Scripts/Play/BenchViews.cs`
+  gives each view its weather beside its place and clock (the wind, the cloud,
+  a storm overhead or one in sight at a distance and bearing, the swell), set
+  directly and not from the seed's storms, the home waters or the pace, so a
+  change to when storms come does not move its number. After the table the tool
+  prints the weather each view drew (from the sky as drawn: the wind, the
+  cloud, the veils, rain, a storm overhead, the nearest storm).
+  `-bench-own-weather` draws the seed's weather instead, as before T06. With
+  the home waters at 0 and 1 and storms every 1.5 and 3 days every view drew
+  the same weather and its median of three stayed within 3.5% of the others.
+- **An idle Editor beside a bench** should draw nothing out of Play mode. If
+  every view falls to about 100 fps, look at the Editor's use of the graphics
+  card (B58's view drew without end until it was fixed).
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the

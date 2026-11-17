@@ -25,6 +25,7 @@ public partial class Sky : MonoBehaviour
     /// <summary>The same weather everywhere, set by hand (tools/sky.sh, to look at one kind of sky); null
     /// for the weather from the seed and the clock.</summary>
     public WeatherCells.Local? force;
+    public System.Action<Vector2, WeatherCells.Systems> held;
     /// <summary>The first breeze (B35; GLOSSARY: first breeze): while the world's time is before `breezeUntil` the wind
     /// where the player is blows this way at this strength, steady, whatever the weather's own wind is doing, and
     /// the sea is the sea that wind raises; after it, over BreezeFades seconds, the weather's own again. The sky
@@ -472,7 +473,8 @@ public partial class Sky : MonoBehaviour
             nextRegion = GameClock.Next(0.5f);
             var unwrapped = new Vector2((float)(toward.x * drift * now), (float)(toward.y * drift * now));
             driftNow = unwrapped;
-            WeatherCells.Now(seed, now, at, systems);
+            if (held != null) held(at, systems);
+            else WeatherCells.Now(seed, now, at, systems);
             StartRegion(at, unwrapped);
             Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
             windHere = WeatherCells.Wind(seed, at, systems);
@@ -692,7 +694,8 @@ public partial class Sky : MonoBehaviour
         var sea = Sea.Instance;
         var drifted = WeatherCells.Steering(seed) * 8f * drift;
         double weather = Pace.Weather(time);
-        WeatherCells.Now(seed, weather, placeHere, pastSystems);
+        if (held != null) held(placeHere, pastSystems);
+        else WeatherCells.Now(seed, weather, placeHere, pastSystems);
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
         return Breeze(Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h), time, false);
     }

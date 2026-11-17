@@ -111,6 +111,7 @@ public static class WeatherCells
         public int siteNi, siteNj;
         public PaceSettings pace;
         public Vector2 homeAt;
+        public Local? background;
     }
 
     /// <summary>The way the systems and the clouds drift (unit, world x z): fixed by the seed, so the
@@ -130,6 +131,7 @@ public static class WeatherCells
     {
         double quiet = pace.QuietSeconds * pace.weatherPace;
         into.lowCount = into.highCount = into.cellCount = 0;
+        into.background = null;
         into.around = around;
         into.radius = radius;
         var ahead = Steering(seed);
@@ -278,10 +280,39 @@ public static class WeatherCells
         return c;
     }
 
+    public static void Hold(int seed, Vector2 around, Local background, Systems into, float radius = 90000f)
+    {
+        into.lowCount = into.highCount = into.cellCount = 0;
+        into.around = around;
+        into.radius = radius;
+        into.ahead = Steering(seed);
+        into.right = new Vector2(into.ahead.y, -into.ahead.x);
+        into.siteNi = into.siteNj = 0;
+        var pace = PaceSettings.Default;
+        pace.homeShare = 1f;
+        into.pace = pace;
+        into.homeAt = IslandPlan.Home(seed).centre;
+        into.background = background;
+    }
+
+    static Local HeldAt(Local held, Vector2 xz, Systems s)
+    {
+        var l = held;
+        float sized = 0f, sizes = 0f;
+        Storms.Add(xz, s, ref l, ref sized, ref sizes);
+        l.size = sized > 1e-4f ? Mathf.Clamp01(sizes / sized) : held.size;
+        l.cirrus = Mathf.Clamp01(l.cirrus);
+        l.humidity = Mathf.Clamp01(l.humidity);
+        l.overcast = Mathf.Clamp01(l.overcast);
+        l.tops = Mathf.Clamp01(l.tops);
+        return l;
+    }
+
     /// <summary>The weather at a place, from the systems and cells gathered round it, and the background
     /// damp drifting with the clouds (the drift, m).</summary>
     public static Local At(int seed, Vector2 xz, Vector2 drift, Systems s)
     {
+        if (s.background is { } held) return HeldAt(held, xz, s);
         // The background: damper and drier regions, moving with the clouds, tens of kilometres across.
         var p = (xz - drift) / MapSize;
         float damp = 0.65f * Lattice(p.x, p.y, 4, seed) + 0.35f * Lattice(p.x, p.y, 8, seed + 1);

@@ -163,6 +163,26 @@ public static class Storms
             }
     }
 
+    public static void Hold(int seed, Vector2 near, float size, WeatherCells.Systems into)
+    {
+        float fj = near.y / RowSpacing;
+        long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(near.x / Spacing - fj * 0.5f);
+        const int ni = 5, nj = 5;
+        if (into.sites == null || into.sites.Length < ni * nj) into.sites = new Site[ni * nj];
+        into.siteI0 = ci - 2;
+        into.siteJ0 = cj - 2;
+        into.siteNi = ni;
+        into.siteNj = nj;
+        for (int b = 0; b < nj; b++)
+            for (int a = 0; a < ni; a++)
+                into.sites[b * ni + a] = new Site { at = Where(seed, into.siteI0 + a, into.siteJ0 + b) };
+        into.sites[2 * ni + 2] = new Site
+        {
+            at = Where(seed, ci, cj), storm = 1f, towers = 1f, cirrus = 1f, high = 1f, mid = 1f, size = size,
+            flash = Flash(size, 1f, 1f), key = Key(ci, cj, 0),
+        };
+    }
+
     public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l, ref float sized, ref float sizes)
     {
         if (!Nearest(xz, s, out long ci, out long cj, out long own, out float d1, out float d2)) return;

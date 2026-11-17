@@ -47,14 +47,19 @@ changes, so these are set up for each Game or Scene view camera as it is drawn
 - the ambient light from `DynamicGI.UpdateEnvironment` and a hidden sky probe
   like play's, redrawn every 5 s of the Editor's clock
   (`Sky.EnvironmentAsPlayed`);
-- the cloud shadows, and the clouds traced 32 times a draw as play's history
-  would build them (`CloudFeature`).
+- the cloud shadows, worked out once every 5 s of the Editor's clock (reading
+  them back from the graphics card asks the Editor for another update, so
+  doing it at every update made an idle Editor draw without end), and the
+  clouds traced 32 times a draw as play's history would build them
+  (`CloudFeature`).
 
 The sky probe needs the realtime reflection probes on, and turning them on
-marks the quality settings changed. `Sky` clears the mark between frames,
-never inside a draw (that undoes the probe and the clouds), and
-`Editor/SkyBeforeBuild` puts them back before a build, so a build does not
-rewrite `ProjectSettings/QualitySettings.asset`.
+marks the quality settings changed. `Sky` turns them on once and leaves them
+on (Play mode does too) and clears the mark then; `Editor/SkyBeforeBuild`
+clears it again before a build, so a build does not rewrite
+`ProjectSettings/QualitySettings.asset`. An idle Editor out of Play mode draws
+no frames. `tools/editview.mjs` fails now and then on its first run after a
+recompile (blocky clouds, the sea without its sky): run it again.
 
 ## Gotchas
 
