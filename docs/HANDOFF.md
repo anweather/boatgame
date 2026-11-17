@@ -106,9 +106,12 @@ Since the last handoff:
   (2560x1440, median of three: fair-sea 316.0, island 325.6, the-storm 489.2). Every check passed but the
   quick scripted run's hash, which also moves when one unused setting is added to the sky: the scripted run
   cannot tell a drawing change from a play change (T04, later).
-- **Every doc in the agreed words** (L02, mostly): the glossary, the decision records, the specs, the paper
-  prototypes, the roadmap, CLAUDE.md. Still to do: `unity/CLAUDE.md`, this file, the task names in
-  `tasks.json`, and the specs B50, T03, B11, B09, B10 (builders were on them).
+- **Every doc in the agreed words** (L02, done 2026-11-17): the glossary, the decision records, the specs,
+  the guides; the finished specs and the log are left as written.
+- **The guides by progressive disclosure** (the user, 2026-11-17): `unity/CLAUDE.md` is a 6 KB map, the detail in
+  `unity/docs/` (one topic file an area). **Checks in layers** (`docs/backlog/README.md`): a builder runs the
+  layers its change touches. **Short specs, big ones split first** (the next-task skill; `backlog.mjs check`
+  fails a ready L task or a spec over six "Done when" lines); calm and fog split by D02, sharing W01.
 
 ## Decisions from the user to keep
 
@@ -156,7 +159,8 @@ now; releases only when asked). From 2026-11-16 and 17:
 2. **The Mac's first queue is done** (T03, B11, B09 done; B10 waits on the user). Sent two more at its end:
    T05 (every test file runs), B51 (the birds' round in a 20-minute day), then B57 (half of what you carry
    lost when you wash up); it sends one message when done.
-3. **Finish L02** when no builder is on them: `unity/CLAUDE.md`, and the specs B09 and B10 (the rest is done).
+3. **The weather's next:** W01 (one pattern for a kind of weather; the Mac, after B61), then calm and fog's
+   numbers (B59, B60, either machine, in the core), their look (B65, B66) and steering by sound (B67) on the PC.
 4. **Ask the user**, none blocking:
    - The storms (B50), six questions: the first hour has one storm (the quiet start); the first trip now ends
      near dusk, so should the world begin before 10:00; storms stand where they form, so should they drift in

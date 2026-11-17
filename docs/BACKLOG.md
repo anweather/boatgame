@@ -24,7 +24,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | done | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
 | T06 | The frame-rate check's views fix their own weather, so a change to when storms come does not change what they draw (B55's island view lost 7.7% only because its sky cleared) | S | doing | builder (pc) |  |  | `docs/backlog/T06-bench-views-hold-the-weather.md` |
 | L01 | Agree the project's words: a short list of plain names for the things in the game, with the confusing ones replaced | S | done | curator |  |  | `docs/backlog/L01-agreed-words.md` |
-| L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | ready | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
+| L02 | Rewrite the glossary and every doc in the agreed words, in plain sentences | M | done | curator | L01 |  | `docs/backlog/L01-agreed-words.md` |
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
 | C02 | Take the existing comments out of the code (2,371 lines in 92 files), keeping one at the top of each file and moving what is still needed into the docs and decision records | L | later | builder | L02 | a spec |  |
 | D02 | Split calm and fog into parts (the first split node): the weather's numbers, the look, steering by sound, with their shared plumbing as its own task (W01) | S | done | curator |  |  |  |
