@@ -504,3 +504,50 @@ entry is in `docs/backlog/README.md`.
 - For the user: F5 still hurries only the day and the weather, and Shift F5 the whole game (2, 4, 8): right, or should
   F5 be the whole game? Is a scripted run that is the same every time but 4 s different at another speed good enough
   to merge now, with the player's movement on physics steps as its own task?
+
+## B43 Timing you can tune: how long a day is, and when storms come (2026-11-16, Done)
+- Did: the world's pace (`Sea/Pace.cs`, GLOSSARY: pace) is four numbers: the day's length (48 min), the hour the
+  world begins at (10), the weather's pace (1) and the weather's start (0 s into the seed's weather). They live in a
+  small `pace.json` beside the save (not a ScriptableObject: a played build can be tried at another pace without the
+  Editor or a rebuild; never read in a scripted run, so a file left there cannot change a proof), then the command
+  line (`-day-minutes`, `-start-hour`, `-weather-pace`, `-weather-start`, `-storm-in <s>`). The day's hour is the
+  world's clock over the day's length; the weather's time is the world's clock times the pace plus the start (the
+  sky, the sea's memory through `Sky.Past`, the clouds' drift). Shared by `NetWorld`, kept in a save (version 4),
+  and on the debug panel (F2) for the host: each number with - and +, "storm in 10 min", "defaults", "keep" (writes
+  `pace.json`). `Sea/WeatherAhead.cs` asks the weather ahead the way the sky does; `tools/weather.mjs` prints it;
+  `tools/pace.mjs day|storm|save|net` checks it in play. The birds' hour (`Colony.Hour`) follows the day's length.
+- Proved: (1) a day of 10 min, in Play mode, the whole game 4 times as fast (`tools/pace.mjs day`): the sun set at
+  200.0 and 800.0 s and rose at 500.0 and 1100.0 s of the world's clock: 600.00 s a day both ways; the village's
+  fires lit between hour 17.59 and 17.67 and again 17.53 and 17.61, put out between 6.36 and 6.43 and 6.34 and 6.42
+  (the code's 17.6 and 6.4, as before). (2) the weather at 2: the wind at the first crossing's middle first reaches
+  wind level 3.9 at 954.2 s in play, and `tools/weather.mjs crossing --weather-pace 2 --reach 3.9` says 954.2 s; at
+  the default pace 1908.4 s (half: 954.2); in the same run the wind the sea had at the camera was at most 0.020 of a
+  wind level from the weather tool's for that place and moment. (3) "storm in 600 s" (`tools/pace.mjs storm`, the
+  raft at `lane`, 32 km off the village across the weather's way): storm over 0.5 overhead at 617.5, 616.9 and
+  617.0 s after asking at pace 1, 607.9 s at pace 2 (the raft drifted 1.5 km in those 600 s in a rising wind, which
+  is most of the 17 s). (4) `tools/tour.sh repeat 2`: 14 of 14 lines the same, hash 3706e01788d7 both runs, as
+  before the task; `tools/tour.txt` unchanged. (5) `tools/pace.mjs net <folder> 45` (two copies, the host with
+  `-day-minutes 10 -weather-pace 2`, the joiner with nothing): the joiner began at 48/10/1/0 and took 10/10/2/0;
+  37 moments compared: the hour at most 0.05 minutes of the day apart, the wind at most 0.06 deg and 0.002 of a wind
+  level, the weather's time 0.02 s. (6) `tools/pace.mjs save`: a pace of 10 min/7 h/2/1234.5 s saved, changed to
+  the defaults, the save loaded: 10 min/7 h/2/1234.5 s again; `PaceTests.ASaveKeepsItsPace` (an older save has none
+  and keeps the world's). Always: `node tools/lint.mjs` no errors; the tests all pass (five new in `PaceTests`);
+  the build succeeds; `tools/net.sh <folder> 30` (node): two players each, the rudder 35, the blade 35.0 on both.
+- The waves' memory: kept on the game clock (D12 as it was): the sea asks about the world's clock up to 520 s back
+  and the sky turns each moment into the weather's time. The number: through the same storm, at pace 1 the waves
+  rose from 1.76 to 8.70 m (10% to 90% in 234 s, highest 257 s after the onset); at pace 2, where the storm passes
+  twice as fast, they reached only 6.85 m (10% to 90% in 136 s, highest 141 s after): the sea had half the game
+  time to build. Had the memory hurried with the weather, it would have built to the same 8.7 m in half the time.
+- Not proved: the panel's buttons were not pressed by hand (the code they call is what the tools call); nothing
+  here needs eyes. The scene still carries Sky's old `startHour: 10` in its YAML (the field is gone; Unity drops it
+  at the next scene build; not rebuilt, to keep the scripted run's inputs as they were).
+- Found on the way: **storms keep to lanes.** The pressure systems drift only along the steering way, so a place's
+  distance across it never changes, and storm cells ride 17 to 36 km to the right of their lows. For seed 1 no
+  storm comes over the village's dock, the first crossing's middle, the origin or the storm skip point (2600, -2600)
+  in 30 days of weather (`storm` never over 0.06); across the way, places 8 to 56 km to one side see one or a few in
+  2 days, the other side none. So "storm in 10 minutes" at the village says there is none in 48 hours, and F8 still
+  has to force its storm. This is the weather's shape (D11, B07), not this task's to change. A rise of the wind to
+  3.9 near minute 32 at the crossing is the front's squall (storm 0.04), not a storm.
+- For the user: storms never reach the home waters as the weather is now: should they (a lane that crosses near the
+  islands, or the systems wandering across the steering way)? The numbers to play with first are in `pace.json`
+  (write it from the panel's "keep"): which day length and weather pace feel right?
