@@ -1312,3 +1312,45 @@ entry is in `docs/backlog/README.md`.
     as jumps; not fixed here.
   - The kinds leave before sunrise (terns from 5:36, boobies from 5:12), in the half light; left as they were.
 - For the user: none.
+
+## B61 Land and sea breezes (2026-11-17, Blocked)
+- Did: built on the Mac's local branch `task/B61-land-and-sea-breezes` (commit 00d9385, not pushed, not merged).
+  Each island has its own breeze (`Sea/LandAndSeaBreeze`): a sea breeze onto it from 10 h (strongest 15 h, gone by
+  20 h, to wind level 2) and a land breeze off it from 21 h (strongest 5.5 h, gone by 9 h, to 1.5), fading out over
+  3 km from the shore, whole for a high island, half for an atoll or a cay, none for an islet, the nearer island
+  counting the more; where it blows fully it takes half the weather's own wind's place; it gives way as the
+  weather's own wind rises from level 2 to 4, none in a storm. Added wherever the wind is asked for (the sky, the
+  sea's memory, `WeatherAhead`), so the smoke leans with it and two players agree by the shared pace. Nine settings
+  beside the pace's (pace.json, `-sea-breeze`, `-land-breeze`, `-breeze-km`, `-sea-breeze-from/most/to`,
+  `-land-breeze-from/most/to`; shared, saved; an older save takes the defaults). Signs: the island's heaped cloud
+  keeps the sea breeze's hours (the defaults give today's 8.5 to 19.5 h exactly); a band of darker, ruffled water
+  moves out from the shore as each breeze comes (`Sea.shader` `BreezeWater`). `tools/weather.mjs breeze` (a day by
+  the hour), `weather.mjs breeze reach`, `tools/pace.mjs breeze` (leaving and coming in by script). 6 tests.
+- Why blocked: one "Done when" line cannot be met at the spec's own numbers, and which number gives way is the
+  user's. **Leaving at dawn:** on day 3 (the first whose own wind stays under level 2 at the dock, at most 1.41),
+  the raft untied at the dock's head at 6 h, sail up, nobody rowing, steered out: 68 m after 1 min, 117 m after 2,
+  206 m at most, 188 m after 6 min (spec: 1 km within 6). At a 20-minute day 6 minutes is 7.2 hours of the day:
+  the land breeze has nearly died by 8.5 h, 2.5 minutes after dawn, and the raft makes 1 to 1.7 m/s at wind level
+  1.2 to 1.6 (the first trip: 1.73 m/s at 1.6). 1 km in 6 minutes needs 2.8 m/s all the way, more than the raft
+  makes in the open sea at level 2 (2.3 m/s). **Sailing in at 14 h** from 800 m off: 318 m off after 6 min, still
+  coming in at 1.4 m/s when the sea breeze died at 19.5 h (it does work, slowly). **Leaving at 14 h:** at most 148 m
+  off (not 1 km), as the spec wants.
+- Proved (on the branch):
+  - At the dock on day 3, every game hour (`weather.mjs breeze --light`): offshore 20 to 30 degrees off straight
+    off the island from 2 h to 7 h (wind level 1.0 to 1.25); onshore 141 to 166 degrees from 11 h to 19 h (to 1.99
+    at 15 h); still at 9, 10, 20 and 21 h. The weather's own wind blew toward NNW, across the breeze.
+  - The home island's breeze alone (`breeze reach`): at the shore 100%, 1 km 74%, 2 km 26%, 2.5 km 7%, 3 km 0, 5 km 0.
+  - At wind level 4 and more the breeze adds under 10% (a test: 0); in a storm none (a test).
+  - The quick scripted run against the tip's on the same Mac: the first trip, tying up and the new mast's lines the
+    same (9 min 16 s, the gust at 104.7 m, the mast at 102.6 m); "2 away from the wreck island" 104 m to 81 m (the
+    wreck cay's own breeze then) and "6 the storm, holding on" moved (the sea's memory); hash d47f34f0d0b5 to
+    1d5215402c33. The full run of the tip is kept (`/Users/anweather/boatgame-logs/B61/base-tour.txt`); not re-run.
+  - Lint no errors; the tests all passed (16 classes, `BreezeTests` 6); `Sea.shader` compiles (no messages).
+- Not proved: the full scripted run, the build's two players (`net.mjs`, `pace.mjs net`), a save in play, the
+  frame rate; what the darker water and the smoke look like (no pictures).
+- Found on the way: the wreck cay is 650 m from the dock, so its own half breeze works against the village's
+  between them (the nearer island counts the more).
+- For the user: to sail out at dawn, which gives way? (a) the distance: out through the reef and clear, about
+  200 m, as it does now; (b) a stronger, longer land breeze (it would need about wind level 3, blowing to about
+  11 h, which eats the morning's still spell); (c) a longer day (at 48 minutes the 6 minutes are 3 hours: still
+  about 500 m at level 1.5); or (d) a faster boat (the woven sail gave +14%).
