@@ -1,7 +1,7 @@
 # Handoff
 
-Dated 2026-11-17 (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
-`u1-sailing-test`, pushed. Version 0.0.5 is built and **not released**; 0.0.4 is the last release.
+Dated 2026-11-17, updated overnight (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
+`u1-sailing-test`, pushed. Version 0.0.5 was built before B44 and **not released**; 0.0.4 is the last release.
 
 ## Read first
 
@@ -51,11 +51,14 @@ Since the last handoff:
   `check`, `render`); the agreed word list (L01); the Mac's study of the 5e game's cell effects engine
   (`docs/studies/5e-effects-engine.md`).
 
-**Not merged:** the Mac's drawing optimization (B44), on `origin/task/B44-fast-on-the-mac` (76ed4ba). On the
-Mac every view is faster by 1 to 27% and the 5-second hitch is gone (the ambient light now comes from the
-sky's probe); 60 frames a second was not reached. It rebased cleanly onto the tip as the local branch
-`verify/B44`, but its check on the PC did not finish (see Loose ends). The PC's numbers before it, at
-2560x1440: fair-sea 239.1, island 313.1, the-storm 422.8 frames a second.
+- **The Mac's drawing optimization (B44), merged 2026-11-17** by the curator's judgement: on the Mac every
+  view 1 to 27% faster and the 5-second hitch gone (60 frames a second not reached); on the PC 4 to 23% faster
+  (2560x1440, median of three: fair-sea 316.0, island 325.6, the-storm 489.2). Every check passed but the
+  quick scripted run's hash, which also moves when one unused setting is added to the sky: the scripted run
+  cannot tell a drawing change from a play change (T04, later).
+- **Every doc in the agreed words** (L02, mostly): the glossary, the decision records, the specs, the paper
+  prototypes, the roadmap, CLAUDE.md. Still to do: `unity/CLAUDE.md`, this file, the task names in
+  `tasks.json`, and the specs B50, T03, B11, B09, B10 (builders were on them).
 
 ## Decisions from the user to keep
 
@@ -78,19 +81,13 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
-1. **Sort out the PC's Editor** (Loose ends), then finish checking B44 on the PC. On `verify/B44`: rebuild
-   the scene (`node tools/compile.mjs build`), tests, lint, build, then
-   `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island,the-storm` (each within 3% of the numbers
-   above, or better), `node tools/tour.mjs quick` (drawing changes should not move its hash from the tip's),
-   `node tools/net.mjs <folder> 30`. If it passes, fast-forward `u1-sailing-test` and set B44 done.
-2. **Start the PC's builder on B50** (`docs/backlog/B50-a-storm-every-day-and-a-half.md`; lane pc). It is
-   large: if one part fights the others, split it. After it: B06 surf, B07 the storm's look, B05 sound.
-3. **Brief the Mac once for the night** (not yet sent): read `docs/backlog/README.md` ("Two builders, two
-   machines"), then loop `node tools/backlog.mjs take mac`. Its queue: T03 (its own expected numbers for the
-   scripted run), B11 (washed up after losing the boat), B09 (flax), B10 (the village weaves a bigger sail).
-   It merges its own work by those rules and sends one message when its queue is done or it is stuck.
-4. **L02**, the curator's own: rewrite the glossary and the docs in the agreed words.
-5. **Ask the user**, none blocking:
+1. **The PC's builder is on B50** (storms every day and a half; started 2026-11-17 night), in three parts
+   merged one at a time: the day, interval and timing; storm sizes; the stormy seas. Its first commit is the
+   PC's new expected numbers after B44. After it: B06 surf, B07 the storm's look, B05 sound.
+2. **The Mac was briefed once for the night** (2026-11-17): loop `take mac` (T03, B11, B09, B10), merge by
+   the README's rules, one message back when its queue is done or it is stuck. Don't message it before that.
+3. **Finish L02** when no builder is on them: `unity/CLAUDE.md`, the task names, the five specs above.
+4. **Ask the user**, none blocking:
    - Is the gust's warning sign strong enough? The pictures in `docs/backlog/pictures/B39/` show the water
      darkening all at once, not a clear band coming.
    - Should the gust throw an empty-handed player off the raft?
@@ -110,8 +107,13 @@ now; releases only when asked). From 2026-11-16 and 17:
   `git push origin HEAD:u1-sailing-test`, remove it.
 - Gotchas that cost time:
   - The Editor grows over a long day (16 GB once): restart it when free memory is under 6 GB.
-  - **Changing branches or rebasing under an open Editor when the scene file differs can leave it stuck on a
-    dialog** (it says "ready" but answers nothing). Do it with the Editor closed, or rebuild the scene after.
+  - **Changing branches or rebasing under an open Editor when files under `unity/` differ leaves it stuck on
+    a dialog** (it says "ready" but answers nothing; it happened twice on 2026-11-17). Close it first
+    (`unity close unity`). Stuck anyway: `taskkill //IM Unity.exe //F`, delete `unity/Temp/__Backupscenes`
+    (else it opens on "Recovering Scene Backups" and waits), `unity open unity`. The curator merges from its
+    own worktree so the project folder never changes under the Editor.
+  - In PowerShell an empty `""` argument is dropped (`bench.mjs 2560 1440 ""` then misreads the rest): run
+    such commands from Bash.
   - A stopped builder cannot be continued by message: start a fresh one with what the last one found.
   - The Mac and the PC each repeat the scripted run exactly, but not each other's.
   - The storm scenes of the scripted run are chaotic and prove less than the calm ones.
@@ -119,13 +121,11 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Loose ends
 
-- **The PC's project folder is on the local branch `verify/B44`, and the Editor (pid 35620) is very likely
-  stuck on a dialog** after that branch change: `unity status` says ready, a command times out. A check job
-  (`node tools/compile.mjs build`, started by the last session) may still be waiting on it. The last session
-  was not allowed to close the Editor. The user should look at the Unity window and dismiss the dialog
-  (reload the scene from disk), or restart Unity; then `git checkout u1-sailing-test`.
-- The Mac is idle after B44 and has had no brief for the night.
+- The PC's stash "PC Sky.mat drift before B44 check": the Editor rewrites `_CirrusCover` in `Sky.mat` each
+  time it opens. Never commit it; the stash can be dropped.
 - B50 has grown three times in a day (frequency, the stormy seas, storm sizes).
+- The "within 3%" frame-rate rule in specs is tighter than the PC's own noise (4 to 7% between runs of the
+  same code): the curator reads it as the median of three runs no more than 7% below the tip's.
 - A Mac build's settings share Unity's template app ID with Punchy (B45).
 - Two old comments still name deleted shell scripts (`SailingTestBuilder.cs`, `Sky.cs`); they go with the
   comment clean-up (C02: 2,361 old comment lines).
