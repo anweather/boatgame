@@ -45,6 +45,8 @@ Since the last handoff:
 - **The first landing** (B39): the starting wind holds until you land; 120 m from the dock a warning sign,
   then a gust that breaks a raised mast; you row in; a new mast waits on the dock.
 - **Storms can reach the islands** (B48), but far too rarely: see B50.
+- **Each machine its own expected numbers for the scripted run** (T03): `tools/tour.txt` and
+  `tools/tour-quick.txt` are the PC's, `tools/tour.mac.txt` and `tools/tour-quick.mac.txt` the Mac's.
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,

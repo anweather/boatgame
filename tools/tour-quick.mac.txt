@@ -1,0 +1,9 @@
+3a3092b Each machine keeps its own expected numbers for the scripted r
+9 the first crossing: arrived in 6 min 15 s | raft went 640 m (1.70 m/s), 640 m the way meant | aground 3 s | tipped to 14 deg | carried -0.4 to 1.1 m | aboard 100% | slowest frame 50 ms | view in something 0.0% of frames | the warning sign 120.0 m from the dock's head, the gust 103.7 m, the mast broke 102.2 m, 5 min 10 s into the trip; within 10 m of the dock's head 66 s after it broke
+9 tied up at the village after the first trip: 4 s | raft went 5 m (1.20 m/s) | aground 1 s | tipped to 5 deg | carried -0.1 to 0.7 m | aboard 100% | slowest frame 35 ms | view in something 0.0% of frames | made fast to post 0 in 3 s; the starting wind blowing until then, let go 0.00 s after the line was on (the raft made fast to post 0)
+14 the new mast from the village: 54 s | raft went 143 m (2.67 m/s) | aground 4 s | tipped to 12 deg | carried -0.4 to 0.9 m | aboard 65% | slowest frame 37 ms | view in something 2.2% of frames (Under the head) | the new mast fetched from the dock's head: walked 19 m to it, carried it 21 m back to the raft, 19 s in all, let go on the mast's step; the mast stepped; then under sail in the starting wind (by hand, wind level 1.6) 1.61 m/s its way over 30 s
+2 away from the wreck island under sail: 60 s | raft went 105 m (1.74 m/s), 104 m the way meant | aground 0 s | tipped to 8 deg | carried -0.3 to 1.0 m | aboard 100% | slowest frame 23 ms | view in something 0.0% of frames
+6 the storm, holding on: 40 s | raft went 25 m (0.62 m/s) | aground 0 s | tipped to 31 deg | carried -4.9 to 5.8 m | aboard 100% | slowest frame 29 ms | view in something 0.0% of frames
+errors in the log: 0
+(the tour took 314 s of the clock for 562 s of game time)
+the run in one number: 1b0f4010892b

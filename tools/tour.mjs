@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// The scripted run, played by the game itself in a build (Play/TourRunner, the game clock scripted, D17): the same test scenes every time and a line of numbers for each, compared with the last run (tools/tour.txt); the build is made first if code, a shader or the scene changed since it was.
+// The scripted run, played by the game itself in a build (Play/TourRunner, the game clock scripted, D17): the same test scenes every time and a line of numbers for each, compared with the last run on this machine (tools/tour.txt on the PC, tools/tour.mac.txt on the Mac); the build is made first if code, a shader or the scene changed since it was.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame } from './lib/machine.mjs';
 import { changedSince, difference, tourFile } from './lib/tour.mjs';
 
-const usage = `node tools/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default tools/tour.txt, or tools/tour-quick.txt]
+const usage = `node tools/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/tour.txt and tools/tour-quick.txt on the PC,
+                    tools/tour.mac.txt and tools/tour-quick.mac.txt on the Mac]
   quick        three stretches (the crossing, off the wreck beach, the storm)
   repeat <n>   runs it n times on one build and prints, for each line, whether every run agreed and the spread where
                they did not (tools/tour-spread.mjs); the runs go to unity/Builds/repeat/, not over the kept file
@@ -25,7 +26,7 @@ const repeat = take('repeat')?.[0];
 const from = take('from');
 const times = take('times');
 const builds = path.join(root, 'unity', 'Builds');
-let out = args[0] ?? path.join(root, 'tools', quick.length ? 'tour-quick.txt' : 'tour.txt');
+let out = args[0] ?? (quick.length ? here.tourQuick : here.tour);
 if (from && !args[0]) out = path.join(builds, 'tour-from.txt');
 if (times && !args[0]) out = path.join(builds, 'tour-times.txt');
 out = path.resolve(out);

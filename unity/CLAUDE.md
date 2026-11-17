@@ -61,7 +61,7 @@ python ../tools/sheet.py <folder>                    # a contact sheet of a fold
 - **Has it got harder to play, or worse:**
  `node ../tools/tour.mjs` (about three minutes on the PC, eleven on the Mac; `quick`, three
   stretches, under two) plays the same stretches every time and writes a line of numbers for each to
-  `tools/tour.txt` (`tools/tour-quick.txt`), then shows what changed (`tools/tour.mjs quick from 1200`: the world's clock begins there, the first crossing in later weather, B35; its lines go to `Builds/tour-from.txt`; `TILT` lines in `Builds/tour.log` say when and how each new worst tip came): walking the beach, one's own body in one's
+  the machine's own kept file, `tools/tour.txt` (`tools/tour-quick.txt`) on the PC and `tools/tour.mac.txt` (`tools/tour-quick.mac.txt`) on the Mac, chosen by `tools/lib/machine.mjs` (a file named on the command line is used as given; the two machines' runs differ, T03), then shows what changed (`tools/tour.mjs quick from 1200`: the world's clock begins there, the first crossing in later weather, B35; its lines go to `Builds/tour-from.txt`; `TILT` lines in `Builds/tour.log` say when and how each new worst tip came): walking the beach, one's own body in one's
   own view, the first crossing, leaving the wreck island, leaving the village by oar and by sail, the open sea,
   tied at the dock, over the side and back aboard in fair weather and in the storm, the storm holding on and not,
   swimming at the raft (`Play/Probe`: how far the raft got and whether the way meant, aground, tilt, how the sea

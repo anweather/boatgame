@@ -1,4 +1,4 @@
-// What differs between the PC and the Mac: where the built game is and how to start and stop it, the build's menu, and the save and settings places.
+// What differs between the PC and the Mac: where the built game is and how to start and stop it, the build's menu, the save and settings places, and the machine's own kept files of the tour.
 import { spawn, execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -21,6 +21,7 @@ const projectSettings = (repo) => { try { return readFileSync(path.join(repo, 'u
 export function machine(platform = process.platform, home = homedir(), repo = root, settings = projectSettings(repo)) {
   const p = platform === 'win32' ? path.win32 : path.posix;
   const builds = p.join(repo, 'unity', 'Builds');
+  const tours = (mark) => ({ tour: p.join(repo, 'tools', `tour${mark}.txt`), tourQuick: p.join(repo, 'tools', `tour-quick${mark}.txt`) });
   if (platform === 'win32') {
     return {
       name: 'Windows',
@@ -31,6 +32,7 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
       saves: p.join(home, 'AppData', 'LocalLow', company, product),
       settings: { kind: 'registry', key: `HKCU\\Software\\${company}\\${product}` },
       python: 'python',
+      ...tours(''),
     };
   }
   if (platform === 'darwin') {
@@ -43,6 +45,7 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
       saves: p.join(home, 'Library', 'Application Support', company, product),
       settings: { kind: 'defaults', domain: bundleId(settings) },
       python: 'python3',
+      ...tours('.mac'),
     };
   }
   throw new Error(`no builds for ${platform}: the game is built for Windows and the Mac`);

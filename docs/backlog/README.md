@@ -38,7 +38,8 @@ builds it (none: either).
   branched from, at the start of your task; keep that run. The kept files
   are `tools/tour.txt` and `tools/tour-quick.txt` (the PC's) and
   `tools/tour.mac.txt` and `tools/tour-quick.mac.txt` (the Mac's): write
-  only your own machine's.
+  only your own machine's. `tools/tour.mjs` (and `tools/tour-editor.mjs`)
+  picks the machine's file by itself (`tools/lib/machine.mjs`).
 - **Before you merge:** `git fetch`, rebase your task branch onto the tip
   of `u1-sailing-test`, and if the other builder's work came in under you,
   compile and run the tests again (and the quick scripted run if game
@@ -87,7 +88,8 @@ the user has said yes.
    outputs.
 5. Always, as well: `node tools/lint.mjs` ends with "no errors" (CLAUDE.md: no comments in code but one at
    the top of a file); the tests pass; the scripted run (`tools/tour.mjs`) shows no number worse
-   that the task did not mean to change (commit the new `tools/tour.txt`);
+   that the task did not mean to change (commit your machine's new kept file: `tools/tour.txt` on the PC,
+   `tools/tour.mac.txt` on the Mac);
    `tools/build.mjs` succeeds and the build starts (`tools/net.mjs <folder> 30`
    prints two players and a rudder at 35 degrees).
 6. Update the docs the change touches: `unity/CLAUDE.md` (where things are,

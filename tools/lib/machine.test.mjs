@@ -24,6 +24,15 @@ test('the Mac build keeps its settings under the project\'s bundle identifier', 
   assert.equal(machine('darwin', '/Users/a').settings.domain, 'com.Unity-Technologies.com.unity.template.urp-blank');
 });
 
+test('the tour keeps its lines in the PC\'s files on Windows and in the Mac\'s own on the Mac', () => {
+  const pc = machine('win32', 'C:\\Users\\a', 'C:\\work\\boatgame');
+  assert.equal(pc.tour, 'C:\\work\\boatgame\\tools\\tour.txt');
+  assert.equal(pc.tourQuick, 'C:\\work\\boatgame\\tools\\tour-quick.txt');
+  const mac = machine('darwin', '/Users/a', '/work/boatgame', '');
+  assert.equal(mac.tour, '/work/boatgame/tools/tour.mac.txt');
+  assert.equal(mac.tourQuick, '/work/boatgame/tools/tour-quick.mac.txt');
+});
+
 test('a machine with no build says so', () => {
   assert.throws(() => machine('linux', '/home/a', '/work'), /no builds for linux/);
 });

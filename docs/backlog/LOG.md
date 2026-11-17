@@ -695,3 +695,28 @@ entry is in `docs/backlog/README.md`.
   gave the same hash as the old ambient light with B44's scene, and one unused field on `Sky` moved the
   tip's hash. The scripted run's steadiness against such changes is its own task (T04). The PC's
   builder of the next task records the PC's new expected numbers from this tip.
+
+## T03 Each machine keeps its own expected numbers for the scripted run (2026-11-17, Done)
+- Did: `tools/lib/machine.mjs` now names each machine's kept files of the tour (`tour`, `tourQuick`):
+  `tools/tour.txt` and `tools/tour-quick.txt` on the PC, `tools/tour.mac.txt` and `tools/tour-quick.mac.txt` on
+  the Mac. `tools/tour.mjs` and `tools/tour-editor.mjs` write the machine's own by default; a file named on the
+  command line is used as given. The Mac's two files are made from the tip after B44 came in (46fc859) and committed;
+  `unity/CLAUDE.md` and this folder's README say which file is whose.
+- Proved (all on the Mac):
+  - The run from the tip before the change (kept in `~/boatgame-logs/T03/`): whole 896556f5a95b, quick
+    688f34d9a82f.
+  - `node tools/tour.mjs repeat 2`: 16 lines the same in both runs, 896556f5a95b. `node tools/tour.mjs quick
+    repeat 2`: 6 lines the same, 688f34d9a82f. Both the tip's own hashes.
+  - Before merging, B44 (game code) came in under the task: compile, lint, EditMode tests, node tests passed
+    again, and the Mac's two files were made again from the new tip: whole fc703c69335b (618 s of the clock,
+    was 665), quick 1b0f4010892b (314 s, was 373); `quick repeat 2` on it: 6 lines the same, 1b0f4010892b.
+  - `node tools/tour.mjs quick` and `node tools/tour.mjs` with no file wrote `tools/tour-quick.mac.txt` and
+    `tools/tour.mac.txt` (the same hashes); `git status` showed `tools/tour.txt` and `tools/tour-quick.txt`
+    untouched.
+  - `node --test "tools/**/*.test.mjs"`: 32 pass, with a new test that the PC's and the Mac's files are the
+    ones chosen. Lint: no errors. EditMode tests: all passed. `net.mjs 30`: two players each, the rudder 35,
+    the blade 35.0 on both.
+- Not proved: that the PC still writes its old files: only the test says so (`machine('win32', ...)`); the
+  PC's builder will see it on its next tour.
+- Found on the way: B44 made the Mac's scripted run faster: whole 665 to 618 s of the clock, quick 373 to 314 s.
+- For the user: nothing.
