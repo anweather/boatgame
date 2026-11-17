@@ -68,7 +68,6 @@ writeFileSync(notes, `You begin wrecked on a small island. Build a raft from wha
 - F2 the debug panel (it lists the rest), F3 frame times, F5 the day and the weather faster, Shift F5 the whole game faster, F4 back to normal, 9 0 the time of day.
 
 Everything here is a first pass, and most of it has not been played by a person yet. The first crossing takes about six minutes; F7 skips it.
-EOF
 `);
 const title = (stage ? stage[0].toUpperCase() + stage.slice(1) + ' ' : '') + version;
 execFileSync('gh', ['release', 'create', `v${name}`, zip, '--title', title, '--notes-file', notes, '--target', git('rev-parse', 'HEAD'), ...(stage ? ['--prerelease'] : [])], { cwd: root, stdio: 'inherit' });
