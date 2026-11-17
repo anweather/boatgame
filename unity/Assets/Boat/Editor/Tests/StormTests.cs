@@ -3,7 +3,8 @@ using UnityEngine;
 
 // The storms of their own (B50): every place meets one about every stormDays, whatever the weather's pace; how long
 // one is overhead and how long its signs come before it are as set; none in the quiet start; each comes with its
-// signs in order.
+// signs in order; most are light and about one in five great, not on a beat; the dial scales them, and what a storm
+// does rises with its size.
 public class StormTests
 {
     const int Seed = 1;
@@ -61,6 +62,63 @@ public class StormTests
                 Assert.GreaterOrEqual((st.arrives - seen.First) / 60.0, signs, $"the storm at {st.arrives}");
             }
         }
+    }
+
+    [Test]
+    public void MostAreLightAndSomeGreatNotOnABeat()
+    {
+        var pace = PaceSettings.Default;
+        var storms = WeatherAhead.Storms(Seed, Places[3], 0.0, 120 * pace.StormSeconds, pace);
+        int light = 0, great = 0;
+        double last = double.NaN, least = double.MaxValue, most = 0.0;
+        foreach (var st in storms)
+        {
+            string kind = Storms.Kind(st.size);
+            if (kind == "light") light++;
+            if (kind != "great") continue;
+            great++;
+            if (!double.IsNaN(last)) { least = System.Math.Min(least, st.arrives - last); most = System.Math.Max(most, st.arrives - last); }
+            last = st.arrives;
+        }
+        Assert.That(great >= 0.1 * storms.Count && great <= 0.3 * storms.Count, $"{great} great of {storms.Count}");
+        Assert.GreaterOrEqual(light, storms.Count / 2, $"{light} light of {storms.Count}");
+        Assert.Less(least, 0.5 * most, "the gaps between great ones differ");
+    }
+
+    [Test]
+    public void TheDialScalesEveryStorm()
+    {
+        foreach (float dial in new[] { 0f, 0.5f })
+        {
+            var pace = PaceSettings.Default;
+            pace.stormDial = dial;
+            foreach (var st in WeatherAhead.Storms(Seed, Places[3], 0.0, 40 * pace.StormSeconds, pace))
+            {
+                Assert.LessOrEqual(st.size, 0.65f * dial + 1e-4f, $"a storm of size {st.size} at the dial {dial}");
+                if (dial == 0f) Assert.AreEqual(0f, Storms.Flash(st.size, 1f, 1f), "no lightning at the dial 0");
+            }
+        }
+    }
+
+    [Test]
+    public void WhatAStormDoesRisesWithItsSize()
+    {
+        float lastWind = 0f, lastRain = 0f, lastFlash = -1f, lastDark = 0f;
+        foreach (float size in new[] { 0.1f, 0.5f, 0.9f })
+        {
+            var h = new WeatherCells.Local { storm = 1f, size = size };
+            float wind = Sky.FeltStrength(new Vector2(4f, 0f), h), flash = Storms.Flash(size, 1f, 1f);
+            Assert.Greater(wind, lastWind);
+            Assert.Greater(h.Rain, lastRain);
+            Assert.Greater(h.Dark, lastDark);
+            Assert.Greater(flash, lastFlash);
+            lastWind = wind;
+            lastRain = h.Rain;
+            lastDark = h.Dark;
+            lastFlash = flash;
+        }
+        Assert.AreEqual(0f, Storms.Flash(0.1f, 1f, 1f), "a light storm has no lightning");
+        Assert.Greater(Storms.Lead(0.9f, PaceSettings.Default), Storms.Lead(0.1f, PaceSettings.Default), "a great storm's signs begin earlier");
     }
 
     [Test]

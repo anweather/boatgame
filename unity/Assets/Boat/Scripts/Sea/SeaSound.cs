@@ -143,7 +143,7 @@ public class SeaSound : MonoBehaviour
         float hs = sea.Waves.SignificantHeight, breaking = Mathf.Clamp01((sea.weather.windStrength - 1.5f) / 3.5f);
         Set(wash, Mathf.Clamp01(0.08f + hs * 0.09f + breaking * 0.45f), 0.8f + breaking * 0.35f, dt);
         // Rain, as Spray has it falling.
-        float falling = sky != null ? Mathf.Max(Mathf.Clamp01((sky.Here.storm - 0.35f) * 2.5f), sky.Here.rainSheet) : 0f;
+        float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
         Set(rain, falling * 0.6f, 1f, dt);
 
         // The boat nearest the view: its water, its landings, its motor.

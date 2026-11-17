@@ -114,7 +114,12 @@ public class Lightning : MonoBehaviour
                 if (since < 0.0) continue;
                 float distance = Vector3.Distance(where, eye);
                 long id = storm.key * 1000003L + n;
-                if (since < spell && seen.Add(id)) coming.Add(new Thunder { at = at + distance / 343.0, distance = distance });
+                if (since < spell && seen.Add(id))
+                {
+                    coming.Add(new Thunder { at = at + distance / 343.0, distance = distance });
+                    Seen.TryGetValue(storm.key, out var was);
+                    Seen[storm.key] = (was.count == 0 ? at : was.first, was.count + 1, distance);
+                }
                 if (since > 0.6) continue;
                 // Two or three strokes down the same path, each dying away.
                 float s = (float)since, f = Mathf.Exp(-s / 0.04f);
@@ -191,6 +196,8 @@ public class Lightning : MonoBehaviour
 
     readonly List<StormAt> storms = new();
 
+    public static readonly Dictionary<int, (double first, int count, float distance)> Seen = new();
+
     // The storms that can flash: the weather's storm cells, or (the weather set by hand to a storm, for
     // the test's views) one over the view.
     void Gather(Sky sky, Vector3 eye)
@@ -209,8 +216,8 @@ public class Lightning : MonoBehaviour
         for (int i = 0; i < Storms.Count(systems); i++)
         {
             var site = systems.sites[i];
-            if (site.storm > 0.35f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
-                storms.Add(new StormAt { middle = site.at, radius = Storms.CloudRadius, storm = site.storm, key = site.key });
+            if (site.flash > 0.05f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+                storms.Add(new StormAt { middle = site.at, radius = Storms.CloudRadius, storm = site.flash, key = site.key });
         }
     }
 

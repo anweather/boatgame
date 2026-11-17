@@ -784,3 +784,48 @@ entry is in `docs/backlog/README.md`.
 - For the user: is one storm in the first hour right (the quiet start of a day is 20 minutes, and the first comes
   at 41 minutes)? Should the world begin earlier than 10:00 now that the first trip ends near dusk? Storms stand
   still where they form: fine to read and shelter from, not to sail round; is that what you want?
+
+## B50 (b) Storm sizes and the dial, and the signs say the size (2026-11-17, Done)
+- Did: each storm has a size from the seed, 0 to 1 (`Storms.Size`): one in `greatShare` (0.2) is great (0.8 to 1),
+  the rest mostly light; `stormDial` (1) scales them all. The size sets the storm's wind (`Sky.StormWind`, a table:
+  light 2.6 to 3, middling to 5.15, great 5.15 to 5.45; the storm's wind takes over from the place's own and never
+  lowers it), its darkness (`Local.Dark`: the sun, the haze, the clouds' storm channel), its rain (`Local.Rain`),
+  its lightning (`Storms.Flash`: none under a third, full at 0.75; a great one flashes from its towers before it
+  comes) and its signs (a great one's begin up to half as long again earlier; its towers stand taller and wider).
+  Both are settings beside the pace's (`-great-share`, `-storm-dial`, `pace.json`, a fourth row on the debug panel,
+  shared, saved). The forced storm (F8) is a great one, so the scripted storm scenes are as they were.
+  `weather.mjs storms` prints sizes and with `--waves` the highest sea each storm raised; `pace.mjs sizes` brings a
+  light, a middling and a great storm in play.
+- Proved:
+  - `node tools/weather.mjs storms` (180 days): village, wreck, crossing 74 light (62%), 26 middling, 19 great
+    (16%), between great ones 23.9 to 695 min; across20 56% light, 18% great (24.8 to 418 min); across40 58%, 21%
+    (24.9 to 1054); across60 60%, 24% (26.3 to 485). Every other column as in part (a) (119 storms, none bare, the
+    first sign at least 6.6 min ahead); the spread of a storm's moment is a little narrower (gaps 19.6 to 39.5 min)
+    because a great storm's longer signs make a storm's life longer.
+  - The sea each raised at the village (`storms village --waves --list`, the sea's memory of the wind worked out as
+    the game does): light 1.44 to 2.60 m (median 1.55; one over 2 m, at 16 h 43 min, where a front's own wind of
+    level 4.1 raises 2.56 m with the storms off), middling 1.88 to 3.90 m, great 6.98 to 7.87 m.
+  - The dial at 0.5: no great storm, the highest sea 2.67 m (under 5). At 0: all light, no lightning (`Flash` is 0
+    under a third; test), the highest sea 2.58 m, the same front's wind (above): no storm raised one over 2 m.
+  - In play (`tools/pace.mjs sizes <folder>`, the raft tied at the dock, each storm brought 15 minutes on):
+    | storm | size | wind level | highest sea | rain | flashes | first lightning | tallest towers before |
+    | light | 0.23 | 2.88 | 2.07 m | 0.61 | 0 | none | 0.63 |
+    | middling | 0.46 | 3.48 | 2.60 m | 0.73 | 22 | 0.1 min before | 0.72 |
+    | great | 0.89 | 5.32 | 7.34 m | 0.94 | 99 | 3.0 min before | 0.89 |
+    and from the forecast the great storm's first sign 9.3 min before it, a light one's 6.7.
+  - Tests: `StormTests.MostAreLightAndSomeGreatNotOnABeat`, `TheDialScalesEveryStorm`, `WhatAStormDoesRisesWithItsSize`;
+    the save test carries the two new settings. EditMode tests all passed; node tests 32 pass; lint no errors.
+  - The scripted run: whole 2f6599475791 and `quick repeat 2` cd52976fcb51 twice, the tip's own.
+  - Frame rate (three runs): fair-sea 306.0, 320.1, 312.8 (median 312.8; tip 316.0); island 322.3, 331.6, 330.0
+    (330.0; 325.6); the-storm 472.6, 481.0, 476.4 (476.4; 489.2, 2.6% below).
+  - `net.mjs 30`: two players each, the rudder 35, the blade 35.0 on both, the raft at most 0.32 m apart.
+- Not proved: whether a crew can tell the sizes apart from the sky by eye (`docs/backlog/pictures/B50/sizes-coming.jpg`,
+  each storm 2.5 and 1 minutes before it; the light one fell at night). The village's own storm site is 0.2 km from
+  the dock, so its storms build overhead rather than come in from the horizon: the pictures look straight up.
+- Found on the way:
+  - The spec's great storm (wind level 5.5 and up, waves 6 to 8 m) does not fit the sea as it is: in a 5.5-minute
+    storm, level 5.5 to 5.9 raised 8 to 9.5 m. The waves were kept in the spec's band; the wind is 5.2 to 5.5.
+  - The PC's scripted run still writes `tools/tour.txt` and `tools/tour-quick.txt` after T03 (its "not proved").
+- For the user: a great storm blows level 5.2 to 5.5 to keep its waves at 7 to 8 m: stronger wind, or higher waves?
+  Since storms stand where they form, a place near a storm site sees its storms grow overhead: is that right, or
+  should they drift in from the horizon?

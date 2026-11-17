@@ -17,6 +17,11 @@ node tools/pace.mjs village [--storms 3] [--lead 600] [--times 4]
     weather's start set so that storm comes in --lead seconds: when each sign comes in play (cirrus, the high veil,
     the grey veil, the storm's towers in sight, the wind rising) and the storm overhead passes 0.5, against the weather
     tool's forecast for the same settings; and what the storm did to the raft
+node tools/pace.mjs sizes [folder] [--lead 900] [--times 4]
+    the raft tied at the dock and the village's first light, middling and great storm of a new world (the weather
+    tool's) each brought --lead seconds on (B50): from then, the coming storm's towers (how tall at its middle) and
+    the first of its lightning seen, a picture looking at it 2.5 and 1 minutes before it comes (with a folder), and
+    through it the wind level, the highest sea, the rain and how many of its flashes; a table at the end
 node tools/pace.mjs save
     a pace set, saved, changed and the save loaded: the pace after (the save folder is put back after)
 node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--storm-days <d>]
@@ -215,6 +220,85 @@ return string.Join(" ", GameClock.World.ToString("0.000", inv), h.storm.ToString
   } finally { await stopPlay(); }
 }
 
+async function tieAtTheDock() {
+  await editor.evaluate(`Castaway.Instance.SkipToVillage(); return 1;`);
+  await wait(3000);
+  const tied = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
+Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.PainterCleat);
+foreach (var post in Bollard.All) { float e = (post.Top - bow).magnitude; if (e < d) { d = e; best = post; } }
+var flat = new UnityEngine.Vector3(bow.x - best.Top.x, 0f, bow.z - best.Top.z);
+var shift = new UnityEngine.Vector3(best.Top.x, bow.y, best.Top.z) + flat.normalized * 3f - bow;
+var p = raft.Body.position + shift; raft.Body.position = p; raft.transform.position = p; raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
+raft.MakeFast(best, 3f);
+return best.Index + " " + (best.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude.ToString("0.0", inv);`)).split(' ');
+  await wait(4000);
+  return tied;
+}
+
+async function sizes() {
+  const times = flag('--times', 4), lead = flag('--lead', 900);
+  const folder = args[1] && !args[1].startsWith('--') ? path.resolve(args[1]) : null;
+  if (folder) mkdirSync(folder, { recursive: true });
+  await startPlay(times);
+  const table = [];
+  try {
+    const found = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture;
+var storms = WeatherAhead.Storms(1, IslandPlan.Home(1).DockHead, 0.0, 12 * 3600.0, PaceSettings.Default);
+string light = null, middling = null, great = null;
+foreach (var st in storms)
+{
+    string k = Storms.Kind(st.size), v = st.arrives.ToString("0.000", inv) + ":" + st.size.ToString("0.000", inv) + ":" + (st.leaves - st.arrives).ToString("0.0", inv);
+    if (k == "light" && light == null) light = v; else if (k == "middling" && middling == null) middling = v; else if (k == "great" && great == null) great = v;
+}
+return light + " " + middling + " " + great;`, { timeoutSeconds: 600 })).split(' ').map((x) => x.split(':').map(Number));
+    const tied = await tieAtTheDock();
+    console.log(`the raft made fast to post ${tied[0]} on 3 m of line, its bow ${tied[1]} m from it, the sail down; the whole game ${times} times as fast`);
+    const names = ['light', 'middling', 'great'];
+    for (let k = 0; k < 3; k++) {
+      const [arrivesNew, size, overhead] = found[k];
+      const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
+var q = PaceSettings.Default; q.weatherStart = ${arrivesNew} - (w + ${lead}); Pace.Use(q);
+var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z);
+var here = WeatherAhead.Storms(1, at, w, ${lead} + 1200.0, Pace.Settings);
+double arrives = here.Count > 0 ? here[0].arrives : double.NaN;
+var ss = new WeatherCells.Systems(); WeatherCells.Now(1, Pace.Settings.Weather(arrives + 1.0), Pace.Settings, at, ss, 1000f);
+Storms.Strongest(at, ss, out long si, out long sj); Storms.SiteAt(si, sj, ss, out var site);
+return string.Join(" ", w.ToString("0.000", inv), arrives.ToString("0.000", inv), si, sj, site.key, site.at.x.ToString("0.0", inv), site.at.y.ToString("0.0", inv), (site.at - at).magnitude.ToString("0", inv), here.Count > 0 ? here[0].size.ToString("0.000", inv) : "NaN");`)).split(' ').map(Number);
+      const [w0, arrives, si, sj, key, sx, sz, away, sizeHere] = set;
+      console.log(`\nthe ${names[k]} storm (size ${f(size, 2)}; ${f(sizeHere, 2)} over the raft): brought to ${f(arrives - w0)} s on, its site ${f(away / 1000, 1)} km off at (${sx}, ${sz})`);
+      const row = `${raft} var sky = Sky.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var h = sky.Here;
+var mid = sky.WeatherAt(new UnityEngine.Vector2(${sx}f, ${sz}f));
+Lightning.Seen.TryGetValue(${key}, out var fl);
+return string.Join(" ", GameClock.World.ToString("0.000", inv), h.storm.ToString("0.000", inv), sea.weather.windStrength.ToString("0.000", inv), sea.Waves.SignificantHeight.ToString("0.00", inv), h.Rain.ToString("0.000", inv),
+  fl.count, fl.count > 0 ? fl.first.ToString("0.0", inv) : "NaN", fl.count > 0 ? fl.distance.ToString("0", inv) : "NaN", mid.tops.ToString("0.000", inv), mid.storm.ToString("0.000", inv));`;
+      const rows = [];
+      if (folder) {
+        await editor.evaluate(`${raft} Sailor.Mine.TestTake(null, UnityEngine.Vector2.zero); Sailor.Mine.TestLook(() => new UnityEngine.Vector3(${sx}f, 2500f, ${sz}f)); return 1;`);
+        for (const before of [150, 60]) {
+          rows.push(...await sample(row, arrives - before));
+          const name = path.join(folder, `${names[k]}-${before}s-before.png`);
+          await editor.capture(name);
+          console.log(`  ${path.basename(name)}: looking at its site ${f(before / 60, 1)} min before it comes`);
+        }
+      }
+      rows.push(...await sample(row, arrives + overhead + 300));
+      const at = (t) => rows.find((r) => r[0] >= t) ?? rows.at(-1);
+      const towers = [900, 600, 300, 120, 0].map((b) => `${f(b / 60, 0)} min before ${f(at(arrives - b)[8], 2)}`).join(', ');
+      const through = rows.filter((r) => r[0] >= arrives - 60);
+      const top = (i) => Math.max(...through.map((r) => r[i]));
+      const last = rows.at(-1);
+      const firstFlash = last[6];
+      console.log(`  the towers at its middle (how tall, 0 to 1): ${towers}`);
+      console.log(`  its first lightning seen: ${Number.isFinite(firstFlash) ? `${f((arrives - firstFlash) / 60, 1)} min before it came overhead` : 'none'}; its flashes in all ${last[5]}`);
+      console.log(`  through it: the wind up to wind level ${f(top(2), 2)}, the sea up to ${f(top(3), 2)} m, the rain up to ${f(top(4), 2)}`);
+      table.push({ name: names[k], size, wind: top(2), sea: top(3), rain: top(4), flashes: last[5], first: Number.isFinite(firstFlash) ? (arrives - firstFlash) / 60 : NaN, tops: Math.max(...rows.filter((r) => r[0] <= arrives).map((r) => r[8])) });
+    }
+    console.log('\nthe three side by side:');
+    console.log('  storm      size   wind level   highest sea (m)   rain   flashes   first lightning (min before)   tallest towers before it');
+    for (const r of table) console.log(`  ${r.name.padEnd(9)}  ${f(r.size, 2).padStart(4)}   ${f(r.wind, 2).padStart(10)}   ${f(r.sea, 2).padStart(15)}   ${f(r.rain, 2).padStart(4)}   ${String(r.flashes).padStart(7)}   ${(Number.isFinite(r.first) ? f(r.first, 1) : 'none').padStart(28)}   ${f(r.tops, 2).padStart(24)}`);
+  } finally { await stopPlay(); }
+}
+
 async function save() {
   const kept = setAside();
   await startPlay(1);
@@ -314,6 +398,7 @@ try {
   else if (mode === 'storm') await storm();
   else if (mode === 'save') await save();
   else if (mode === 'village') await village();
+  else if (mode === 'sizes') await sizes();
   else if (mode === 'net') await net();
   else { console.log(usage); process.exit(1); }
 } catch (e) { editor.fail(e); }

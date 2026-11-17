@@ -604,7 +604,7 @@ public class Castaway : MonoBehaviour
     /// <summary>The storm's weather overhead: everything a storm has.</summary>
     public static readonly WeatherCells.Local StormSky = new()
     {
-        humidity = 1f, storm = 1f, overcast = 1f, tops = 1f, high = 0.6f, mid = 0.8f, rainSheet = 1f, stratus = 0.6f, cirrus = 0.5f,
+        humidity = 1f, storm = 1f, overcast = 1f, tops = 1f, high = 0.6f, mid = 0.8f, rainSheet = 1f, stratus = 0.6f, cirrus = 0.5f, size = 1f,
     };
     /// <summary>Where the storm is met: open sea, four kilometres from any land.</summary>
     public static readonly Vector3 StormAt = new(2600f, 0.3f, -2600f);

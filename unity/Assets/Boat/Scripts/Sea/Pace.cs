@@ -12,7 +12,9 @@ using UnityEngine;
 // The storms (B50, Storms) are four more: how many days apart they come over a place (stormDays), how long one is
 // overhead (stormMinutes), how long its signs come before it (signMinutes), and how many days of the seed's weather
 // pass before the first (quietDays, the quiet start), with -storm-days, -storm-minutes, -sign-minutes and
-// -quiet-days; a save or a host from before them leaves the world's own. Two numbers stay fixed in the code:
+// -quiet-days; and two for their sizes (B50): greatShare, the share of storms that are great (0.2, not on a beat),
+// and stormDial, which scales every storm's size (1; 0.5 makes the great ones middling, 0 leaves only rain), with
+// -great-share and -storm-dial. A save or a host from before them leaves the world's own. Two numbers stay fixed in the code:
 // TrackSpread, how far across its slot a low's track may lie each time the slot's low is born again (B48), and
 // StormShare, the share of a cold front's towers that become storms (none since B50: the storms are Storms').
 [System.Serializable]
@@ -21,11 +23,12 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
     public float dayMinutes, startHour, weatherPace;
     public double weatherStart;
     public float stormDays, stormMinutes, signMinutes, quietDays;
+    public float greatShare, stormDial;
 
     public static PaceSettings Default => new()
     {
         dayMinutes = 20f, startHour = 10f, weatherPace = 1f, weatherStart = 0.0,
-        stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, quietDays = 1f,
+        stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, quietDays = 1f, greatShare = 0.2f, stormDial = 1f,
     };
 
     public bool Given => dayMinutes > 0f && weatherPace > 0f;
@@ -39,6 +42,8 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
         p.stormMinutes = o.stormMinutes;
         p.signMinutes = o.signMinutes;
         p.quietDays = o.quietDays;
+        p.greatShare = o.greatShare;
+        p.stormDial = o.stormDial;
         return p;
     }
 
@@ -66,18 +71,21 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
         stormMinutes = Mathf.Clamp(stormMinutes, 0.5f, 60f),
         signMinutes = Mathf.Clamp(signMinutes, 1f, 60f),
         quietDays = Mathf.Clamp(quietDays, 0f, 100f),
+        greatShare = Mathf.Clamp01(greatShare),
+        stormDial = Mathf.Clamp(stormDial, 0f, 2f),
     };
 
     public bool Equals(PaceSettings o) => dayMinutes == o.dayMinutes && startHour == o.startHour && weatherPace == o.weatherPace && weatherStart == o.weatherStart
-        && stormDays == o.stormDays && stormMinutes == o.stormMinutes && signMinutes == o.signMinutes && quietDays == o.quietDays;
+        && stormDays == o.stormDays && stormMinutes == o.stormMinutes && signMinutes == o.signMinutes && quietDays == o.quietDays
+        && greatShare == o.greatShare && stormDial == o.stormDial;
 
     public override bool Equals(object o) => o is PaceSettings p && Equals(p);
 
-    public override int GetHashCode() => System.HashCode.Combine(System.HashCode.Combine(dayMinutes, startHour, weatherPace, weatherStart), stormDays, stormMinutes, signMinutes, quietDays);
+    public override int GetHashCode() => System.HashCode.Combine(System.HashCode.Combine(dayMinutes, startHour, weatherPace, weatherStart), stormDays, stormMinutes, signMinutes, quietDays, greatShare, stormDial);
 
     public override string ToString() => string.Format(CultureInfo.InvariantCulture,
-        "a day of {0:0.##} min, the world begins at {1:0.##} h, the weather at {2:0.##} times from {3:0.#} s into the seed's weather, a storm every {4:0.###} days {5:0.##} min overhead with {6:0.##} min of signs, none in the first {7:0.##} days",
-        dayMinutes, startHour, weatherPace, weatherStart, stormDays, stormMinutes, signMinutes, quietDays);
+        "a day of {0:0.##} min, the world begins at {1:0.##} h, the weather at {2:0.##} times from {3:0.#} s into the seed's weather, a storm every {4:0.###} days {5:0.##} min overhead with {6:0.##} min of signs, none in the first {7:0.##} days, {8:0.##} of them great, the dial at {9:0.##}",
+        dayMinutes, startHour, weatherPace, weatherStart, stormDays, stormMinutes, signMinutes, quietDays, greatShare, stormDial);
 }
 
 public static class Pace
@@ -138,6 +146,7 @@ public static class Pace
         {
             dayMinutes = Settings.dayMinutes, startHour = Settings.startHour, weatherPace = Settings.weatherPace, weatherStart = Settings.weatherStart,
             stormDays = Settings.stormDays, stormMinutes = Settings.stormMinutes, signMinutes = Settings.signMinutes, quietDays = Settings.quietDays,
+            greatShare = Settings.greatShare, stormDial = Settings.stormDial,
         };
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
         File.WriteAllText(FilePath, JsonUtility.ToJson(f, true).Replace("\r\n", "\n") + "\n");
@@ -149,7 +158,7 @@ public static class Pace
     {
         public float dayMinutes = 20f, startHour = 10f, weatherPace = 1f;
         public double weatherStart;
-        public float stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, quietDays = 1f;
+        public float stormDays = 1.5f, stormMinutes = 4f, signMinutes = 6f, quietDays = 1f, greatShare = 0.2f, stormDial = 1f;
     }
 
     public static bool InFile(out PaceSettings kept)
@@ -164,6 +173,7 @@ public static class Pace
             {
                 dayMinutes = f.dayMinutes, startHour = f.startHour, weatherPace = f.weatherPace, weatherStart = f.weatherStart,
                 stormDays = f.stormDays, stormMinutes = f.stormMinutes, signMinutes = f.signMinutes, quietDays = f.quietDays,
+                greatShare = f.greatShare, stormDial = f.stormDial,
             };
             return kept.Given;
         }
@@ -202,6 +212,8 @@ public static class Pace
                 case "-storm-minutes": p.stormMinutes = (float)v; break;
                 case "-sign-minutes": p.signMinutes = (float)v; break;
                 case "-quiet-days": p.quietDays = (float)v; break;
+                case "-great-share": p.greatShare = (float)v; break;
+                case "-storm-dial": p.stormDial = (float)v; break;
                 default: given = false; break;
             }
             if (given && ReadFrom == "the defaults") ReadFrom = "the command line";

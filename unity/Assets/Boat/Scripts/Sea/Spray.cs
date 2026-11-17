@@ -248,7 +248,7 @@ public class Spray : MonoBehaviour
 
         // Rain round the view: slanting down the wind.
         var sky = Sky.Instance;
-        float falling = sky != null ? Mathf.Max(Mathf.Clamp01((sky.Here.storm - 0.35f) * 2.5f), sky.Here.rainSheet) : 0f;
+        float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
         // Heavier in a gust, thinner in a lull: the rain comes in sheets.
         float gusting = sea.Gust(eye);
         falling *= Mathf.Clamp(1f + (gusting - 1f) * 1.6f, 0.3f, 2.2f);

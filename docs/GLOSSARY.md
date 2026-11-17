@@ -228,7 +228,8 @@ and the sailing word follows once in brackets.
   into the seed's weather the world begins (the **weather's start**), and the
   storms' own four (B50): how many days apart they come over a place (1.5),
   how long one is overhead (4 minutes), how long its signs come before it (6
-  minutes), and the quiet start in days (1). The storms keep their timing
+  minutes), and the quiet start in days (1), and two for their sizes: the
+  share of great storms (0.2) and the storm dial (1). The storms keep their timing
   whatever the weather's pace. The waves keep the game clock's time; the
   host's pace is everyone's, a save keeps it, and `pace.json` beside the save
   sets it.
@@ -345,6 +346,17 @@ and the sailing word follows once in brackets.
   nearest site and has that site's storms overhead; its neighbours' storms
   are seen near. Each storm comes with its signs in order: cirrus thickening,
   the high veil, the grey veil, its towers building, then the storm.
+
+**Storm size**
+: How big a storm is, from 0 to 1, fixed by the seed for each storm (B50):
+  **light** (under a third: rain, wind level about 3, waves under 2 m, no
+  lightning), **middling** (to 0.75: wind level about 4, waves to 4 m, some
+  lightning) or **great** (0.75 and up: wind level over 5, waves of 7 to 8 m,
+  the sky black, lightning throughout). About one storm in five is great
+  (`greatShare`), never on a beat; the **storm dial** (`stormDial`) scales
+  every storm's size (0.5 makes the great ones middling, 0 leaves only rain).
+  A great storm's signs say so: they begin earlier, its towers stand taller,
+  and it flashes from its towers before it comes.
 
 **Storm track**
 : The line a low follows across the map. Each time a low forms again its

@@ -132,7 +132,7 @@ public class Sky : MonoBehaviour
         SetV(StarYId, toStars.GetRow(1));
         SetV(StarZId, toStars.GetRow(2));
         SetV(StarPoleId, pole);
-        float gloom = Mathf.Max(Mathf.Max(Here.storm, Here.overcast), Mathf.Max(Here.rainSheet, Here.stratus));
+        float gloom = Mathf.Max(Mathf.Max(Here.Dark, Here.overcast), Mathf.Max(Here.rainSheet, Here.stratus));
         SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
         SetV(NightGlowId, (Vector4)(NightGlow * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         SetV(TrueSunId, sunDir);
@@ -379,7 +379,7 @@ public class Sky : MonoBehaviour
         SetV(AmbientTopId, ambientTopLight);
         SetV(AmbientBottomId, ambientBottomLight);
 
-        float gloom = Mathf.Max(Mathf.Max(Here.storm, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f));
+        float gloom = Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f));
         var fog = Horizon.gamma;
         RenderSettings.fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom);
         if (Application.isPlaying && sun != null)
@@ -464,11 +464,11 @@ public class Sky : MonoBehaviour
         if (sun != null)
         {
             if (sunIntensity < 0f) sunIntensity = sun.intensity;
-            sun.intensity = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.storm) * Mathf.Lerp(1f, 0.7f, h.overcast)
+            sun.intensity = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
                 * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
-        RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.storm, h.rainSheet * 0.7f));
+        RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
         var own = Felt(sea.weather, windHere, h);
@@ -564,7 +564,21 @@ public class Sky : MonoBehaviour
         return w;
     }
 
-    public static float FeltStrength(Vector2 wind, WeatherCells.Local h) => Mathf.Clamp(WeatherCells.Strength(wind.magnitude) + 2.6f * h.storm, 0.5f, SeaWeather.MaxStrength);
+    public static float FeltStrength(Vector2 wind, WeatherCells.Local h)
+    {
+        float own = WeatherCells.Strength(wind.magnitude);
+        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, StormWind(h.size)), h.storm), 0.5f, SeaWeather.MaxStrength);
+    }
+
+    static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.15f, 5.45f };
+
+    public static float StormWind(float size)
+    {
+        size = Mathf.Clamp01(size);
+        for (int i = 1; i < StormSizes.Length; i++)
+            if (size <= StormSizes[i]) return Mathf.Lerp(StormWinds[i - 1], StormWinds[i], (size - StormSizes[i - 1]) / (StormSizes[i] - StormSizes[i - 1]));
+        return StormWinds[StormWinds.Length - 1];
+    }
 
     SeaWeather Past(double time)
     {
@@ -836,7 +850,7 @@ public class Sky : MonoBehaviour
                 var l = force ?? WeatherCells.At(seed, new Vector2(bakeX0 + (i + 0.5f) * texel, bakeZ0 + (j + 0.5f) * texel), bakeDrift, systems);
 
                 px2[j * RegionTexels + i] = new Color32(B(l.high), B(l.mid), B(l.rainSheet), B(l.stratus));
-                px[j * RegionTexels + i] = new Color32(B(l.humidity), B(l.tops), B(l.storm), B(l.overcast));
+                px[j * RegionTexels + i] = new Color32(B(l.humidity), B(l.tops), B(l.Dark), B(l.overcast));
             }
         bakeRow = end;
         if (bakeRow < RegionTexels) return;

@@ -49,7 +49,8 @@ Since the last handoff:
   `tools/tour-quick.txt` are the PC's, `tools/tour.mac.txt` and `tools/tour-quick.mac.txt` the Mac's.
 - **Days of 20 minutes and a storm about every day and a half** (B50 a): storms are their own layer (`Storms`),
   one over each place every 1.5 days of the pace with its signs in order 6.7 minutes ahead; four settings beside
-  the pace's. Sizes (b) and the stormy seas (c) follow.
+  the pace's. Each storm has a size (B50 b): most light, about one in six great, with a dial; the stormy seas (c)
+  follow.
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|mac>`, `set`,

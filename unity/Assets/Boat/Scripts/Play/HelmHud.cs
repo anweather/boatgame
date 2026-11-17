@@ -144,7 +144,7 @@ public class HelmHud : MonoBehaviour
         // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
         bool skips = cast != null && cast.CanSkip;
-        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 30 : 0), wide, 71));
+        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 30 : 0), wide, 94));
         if (skips)
         {
             var r = new Rect(8, 8 + tall + 4, wide, 26);
@@ -201,10 +201,14 @@ public class HelmHud : MonoBehaviour
             Pair($"lasts {p.stormMinutes:0.#} min", 70, q => { q.stormMinutes = Mathf.Max(1f, q.stormMinutes - 1f); return q; }, q => { q.stormMinutes += 1f; return q; });
             Pair($"signs {p.signMinutes:0.#} min", 82, q => { q.signMinutes = Mathf.Max(1f, q.signMinutes - 1f); return q; }, q => { q.signMinutes += 1f; return q; });
             Pair($"quiet {p.quietDays:0.#} d", 70, q => { q.quietDays = Mathf.Max(0f, q.quietDays - 0.5f); return q; }, q => { q.quietDays += 0.5f; return q; });
+            x = r.x + 6;
+            y = below + 23;
+            Pair($"great {p.greatShare:0.##}", 128, q => { q.greatShare = Mathf.Max(0f, q.greatShare - 0.05f); return q; }, q => { q.greatShare = Mathf.Min(1f, q.greatShare + 0.05f); return q; });
+            Pair($"dial x{p.stormDial:0.##}", 70, q => { q.stormDial = Mathf.Max(0f, q.stormDial - 0.25f); return q; }, q => { q.stormDial = Mathf.Min(2f, q.stormDial + 0.25f); return q; });
             x = keepX;
             y = keepY;
         }
-        else GUI.Label(new Rect(r.x + 6, below, 400, 20), $"storm every {p.stormDays:0.##} d, {p.stormMinutes:0.#} min, signs {p.signMinutes:0.#} min, quiet {p.quietDays:0.#} d", style);
+        else GUI.Label(new Rect(r.x + 6, below, 400, 20), $"storm every {p.stormDays:0.##} d, {p.stormMinutes:0.#} min, signs {p.signMinutes:0.#} min, quiet {p.quietDays:0.#} d, great {p.greatShare:0.##}, dial x{p.stormDial:0.##}", style);
         if (!mine)
         {
             GUI.Label(new Rect(x, y, 200, 20), "(the host's)", style);

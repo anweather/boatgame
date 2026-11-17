@@ -76,7 +76,7 @@ public class PaceTests
     [Test]
     public void ASaveKeepsItsPace()
     {
-        var save = new PauseMenu.Save { world = 500.0, pace = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 2f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f } };
+        var save = new PauseMenu.Save { world = 500.0, pace = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, stormDays = 2f, stormMinutes = 5f, signMinutes = 8f, quietDays = 0.5f, greatShare = 0.4f, stormDial = 0.5f } };
         var read = PauseMenu.Parse(JsonUtility.ToJson(save), out string problem);
         Assert.IsNull(problem);
         Assert.AreEqual(save.pace, read.pace);

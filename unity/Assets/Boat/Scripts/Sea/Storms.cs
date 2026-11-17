@@ -8,7 +8,11 @@ using UnityEngine;
 // nearer it than any other), half at that ground's edge, and fades out over Edge beyond it, so every place has
 // one storm overhead (over half) a period, from its own site, and its neighbours' storms only come near. Each storm keeps its shape in time whatever the period: its
 // signs in order from signMinutes before (cirrus, the high veil, the grey veil, its towers building), then
-// stormMinutes overhead, then it fades. None is overhead in the quiet start (quietDays). Its clock is the
+// stormMinutes overhead, then it fades. None is overhead in the quiet start (quietDays). Each storm has a size
+// from the seed, 0 to 1 (Size): one in greatShare is great (0.8 and up, never on a beat), the rest mostly light,
+// all scaled by stormDial; what it does follows the size (Sky.FeltStrength, Local.Dark, the rain, its lightning,
+// Flash), and its signs say it: a great one's towers stand taller and wider, it flashes from its towers before it
+// comes, and its signs begin earlier (up to half as long again). Its clock is the
 // weather's time over the weather's pace, so neither the weather's pace nor the day's length changes how long
 // a storm lasts, and the weather's start moves storms as it moves the rest. A pure function of the seed, the
 // clock, the place and the settings (D2).
@@ -25,14 +29,29 @@ public static class Storms
     public struct Site
     {
         public Vector2 at;
-        public float storm, cirrus, high, mid, towers;
+        public float storm, cirrus, high, mid, towers, size, flash;
         public int key;
         public double overheadAt;
     }
 
     public static double Clock(double weather, PaceSettings pace) => weather / pace.weatherPace;
 
-    public static float Life(PaceSettings pace) => pace.signMinutes * 60f + CirrusRamp - 10f + pace.stormMinutes * 60f + CirrusStays;
+    public static float Life(PaceSettings pace) => pace.signMinutes * 60f * EarlierAtMost + CirrusRamp - 10f + pace.stormMinutes * 60f + CirrusStays;
+
+    const float EarlierAtMost = 1.5f;
+
+    public static float Size(int seed, long i, long j, long g, PaceSettings pace)
+    {
+        float raw = H(seed, i, j, g, 4) < pace.greatShare ? 0.8f + 0.2f * H(seed, i, j, g, 5) : 0.65f * H(seed, i, j, g, 5) * H(seed, i, j, g, 5);
+        return Mathf.Clamp01(raw * pace.stormDial);
+    }
+
+    public static float Lead(float size, PaceSettings pace) => pace.signMinutes * 60f * Mathf.Lerp(1f, EarlierAtMost, size);
+
+    public static float Flash(float size, float storm, float towers) =>
+        S(1f / 3f, 0.75f, size) * Mathf.Max(storm, towers * S(0.55f, 1f, size));
+
+    public static string Kind(float size) => size < 1f / 3f ? "light" : size < 0.75f ? "middling" : "great";
 
     public static float Spread(PaceSettings pace) => Mathf.Clamp(1f - Life(pace) / (float)pace.StormSeconds, 0f, 0.6f);
 
@@ -49,7 +68,7 @@ public static class Storms
         into.siteNi = ni;
         into.siteNj = nj;
         double period = pace.StormSeconds, quiet = pace.QuietSeconds;
-        float lead = pace.signMinutes * 60f, over = pace.stormMinutes * 60f, spread = Spread(pace);
+        float over = pace.stormMinutes * 60f, spread = Spread(pace), earliest = Lead(1f, pace);
         for (int b = 0; b < nj; b++)
             for (int a = 0; a < ni; a++)
             {
@@ -62,14 +81,18 @@ public static class Storms
                     double overheadAt = (g + phase + 0.5 + spread * (H(seed, i, j, g, 3) - 0.5)) * period;
                     if (overheadAt - StormRamp < quiet) continue;
                     float u = (float)(clock - overheadAt);
-                    if (u < -(lead + CirrusRamp) || u > over + CirrusStays) continue;
+                    if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
+                    float size = Size(seed, i, j, g, pace), lead = Lead(size, pace);
+                    if (u < -(lead + CirrusRamp)) continue;
                     float storm = S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = S(-0.35f * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
                     if (storm > site.storm || (site.storm <= 0f && towers > site.towers))
                     {
                         site.key = Key(i, j, g);
                         site.overheadAt = overheadAt;
+                        site.size = size;
                     }
+                    site.flash = Mathf.Max(site.flash, Flash(size, storm, towers));
                     site.storm = Mathf.Max(site.storm, storm);
                     site.towers = Mathf.Max(site.towers, towers);
                     site.cirrus = Mathf.Max(site.cirrus, S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u));
@@ -80,7 +103,7 @@ public static class Storms
             }
     }
 
-    public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l)
+    public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l, ref float sized, ref float sizes)
     {
         if (!Nearest(xz, s, out long ci, out long cj, out long own, out float d1, out float d2)) return;
         for (long b = cj - 1; b <= cj + 1; b++)
@@ -92,15 +115,17 @@ public static class Storms
                 float d = (site.at - xz).magnitude;
                 float w = Share(k == own, d, d1, d2);
                 l.storm = Mathf.Max(l.storm, w * site.storm);
+                sized += w * site.storm;
+                sizes += w * site.storm * site.size;
                 l.cirrus = Mathf.Max(l.cirrus, w * site.cirrus);
                 l.high = Mathf.Max(l.high, w * site.high);
                 l.mid = Mathf.Max(l.mid, w * site.mid);
                 l.overcast = Mathf.Max(l.overcast, w * site.storm * 0.7f);
                 l.humidity = Mathf.Max(l.humidity, w * site.storm);
                 if (site.towers <= 0f) continue;
-                float r = d / CloudRadius;
+                float r = d / (CloudRadius * Mathf.Lerp(0.85f, 1.15f, site.size));
                 l.humidity = Mathf.Max(l.humidity, Mathf.Clamp01(l.humidity + site.towers * Bump(r)));
-                l.tops = Mathf.Max(l.tops, site.towers * 0.9f * Bump(r / 0.45f));
+                l.tops = Mathf.Max(l.tops, site.towers * Mathf.Lerp(0.6f, 1f, site.size) * Bump(r / 0.45f));
             }
     }
 

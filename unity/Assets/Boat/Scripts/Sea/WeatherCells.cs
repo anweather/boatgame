@@ -42,6 +42,7 @@ public static class WeatherCells
     const float Reach = 95000f;
     // The start's low and tower live only in the clock's first hour.
     const float StartLow = 3600f;
+    const float CellSize = 0.75f;
 
     /// <summary>A low now: where (world x, z), how deep (0..1), and the shape of its fronts.</summary>
     public struct Low
@@ -87,6 +88,11 @@ public static class WeatherCells
         /// <summary>Cirrus streaks thickening, far ahead of a warm front: the first sign (0..1). The sky
         /// draws cirrus everywhere; this sets how much, from the weather where the camera is.</summary>
         public float cirrus;
+        public float size;
+
+        public readonly float Dark => storm * Mathf.Lerp(0.45f, 1f, size);
+
+        public readonly float Rain => Mathf.Clamp01((storm - 0.35f) * 2.5f) * Mathf.Lerp(0.5f, 1f, size);
     }
 
     /// <summary>The systems and cells near a place at a time (Now fills it; At and Wind read it).</summary>
@@ -364,6 +370,7 @@ public static class WeatherCells
         l.humidity = Mathf.Max(Mathf.Min(humidity, 0.3f + 0.7f * clearTo), l.humidity);
         l.overcast = Mathf.Max(overcast * clearTo, l.overcast);
 
+        float sized = 0f, sizes = 0f;
         // The cells' own cloud: a mass of towers in the middle, taller as it builds, lower as it fades.
         for (int i = 0; i < s.cellCount; i++)
         {
@@ -377,9 +384,12 @@ public static class WeatherCells
             l.humidity = Mathf.Max(l.humidity, Mathf.Clamp01(l.humidity + c.intensity * f));
             l.tops = Mathf.Max(l.tops, c.intensity * 0.9f * Bump(r / 0.45f));
             l.storm = Mathf.Max(l.storm, c.storm * c.intensity * core);
+            sized += c.storm * c.intensity * core;
+            sizes += c.storm * c.intensity * core * CellSize;
             l.overcast = Mathf.Max(l.overcast, c.storm * c.intensity * Bump(r / 1.3f) * 0.7f);
         }
-        Storms.Add(xz, s, ref l);
+        Storms.Add(xz, s, ref l, ref sized, ref sizes);
+        l.size = sized > 1e-4f ? Mathf.Clamp01(sizes / sized) : 0f;
         l.cirrus = Mathf.Clamp01(l.cirrus);
         l.humidity = Mathf.Clamp01(l.humidity);
         l.overcast = Mathf.Clamp01(l.overcast);
