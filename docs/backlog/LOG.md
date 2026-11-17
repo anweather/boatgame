@@ -1401,3 +1401,77 @@ entry is in `docs/backlog/README.md`.
   - `tools/tour-editor.mjs` does not parse (an apostrophe in its usage string): `node --check` fails.
   - With two clones registered, `unity open unity` says "Multiple registered projects match": open by full path.
 - For the user: none.
+## B05 Sound: what is missing, and levels by number (2026-11-17, Done: built and measured, waits on the user's ears)
+- Did: the missing sounds, each made from numbers in code (`Scripts/Sound/`: `Noise` makes them, `Voices` keeps every
+  sound playing, placed where it comes from and falling off with distance unless it is the player's own) and the
+  ears' meter (`SoundMeter`, on the listener): what is sent to the speakers (RMS and peak over the last second, and a
+  wav recorder), and the same voices mixed again on the game clock at the settings' own sound level, so the scripted
+  run prints the same sound numbers every run. `SeaSound` and the thunder play through it; the weather's sounds duck
+  12 dB while a crew mate within 8 m is speaking (`VoiceMeter.Speaking`). Levels set by measurement: a floor of wind
+  and sea in a calm (it was nearly silent), the sea's wash quieter ashore and in the shallows (the surf takes over).
+  `tools/sound.mjs` (levels, the voice over the storm, every sound alone, recordings); `SoundTests` (5 tests).
+- Proved:
+  - The scripted run prints a sound level for every stretch (`tools/tour.txt`, whole run 071895c3c32e; quick
+    09eea44423ae). Every stretch's level is -30 to -19 dB, every second of every stretch -35 to -17, the highest peak
+    -5 dB (the storm stretches), and no voice is ever 15 dB over the rest for two seconds running. The storm stretches
+    are the loudest (6, 7, 12: -19 dB); the beach walk the quietest (1: -30 dB, level with tied up at the village and
+    leaving the wreck island, -30 and -29): 11 dB apart. Heard by the speakers against worked out (`sound.mjs
+    levels`, Play mode, ten seconds each): the wreck beach standing -32.3 / -32, walking -28.7 / -29, the raft at the
+    village by day -30.2 / -30 and by night -30.1 / -30, the open sea -30.0 / -30, the storm -19.5 / -19 (peak heard
+    -4.9), the storm under water -24.0 / -22: the meter's own mix within 1 dB of what the speakers get (2 dB under
+    water, where Unity's filter is not one pole).
+  - The voice over the storm (`sound.mjs voice`): a voice made from numbers at -18 dB (`Editor/SoundCheck.Speech`, a
+    stand-in for one through Vivox: its real level is not known) 3 m off in the forced storm, holding the tiller:
+    -24.1 dB at the ears against the rest -31.0: 6.9 dB over. Without the duck 5.4 dB under.
+  - Every sound added, what sets it off, and its level alone at one metre at its loudest (RMS, at the settings' own
+    sound level; `sound.mjs alone`): fire, each village fire, lit from dusk to dawn, a third by day: -31 dB. Surf,
+    at the shore nearest the ears, crashing with the breaking waves' period, a 2.5 m breaker: -23. Birds' cries, from
+    colonies of islands within 2.5 km, each bird at moments from the seed and the clock, within 260 m, none on the
+    roost or in a storm: tern -24, booby -26, frigatebird and hawk -32. Footsteps, each 0.75 m walked (1 m run), a
+    jump's landing 1.4 times: sand -34, boards (a deck, the dock) -31, shallows -32. Into the water (from a deck, a
+    jump or a dive; wading in, half) -25; out of it -26; a swimming stroke each 1.1 m swum -29; the rumble under water
+    -27. The sail flapping while it luffs, by the wind on it, -32; filling after a luff -30; the halyard as the sail
+    goes up or down -28. An oar's dip each stroke -28, its pull -31. The anchor stone into the water -28; its line
+    running -29. A log or the mast landing on sand -23, on another log -27, falling into the water -27. (The sounds
+    there before, at their new loudest: wind in a storm -18, the sea's wash -23, hull -24, rain -20, motor -24, mast
+    creak -44, a hull landing -27, thunder -28, a near strike's crack -31.)
+  - Two recordings, ten seconds each, 48 kHz stereo, 1.9 MB each: `docs/backlog/pictures/B05/beach.wav` (walking
+    down the wreck beach into the shallows at 10:00, an ordinary day: -28.9 dB, peak -12.7) and `storm.wav` (aboard
+    in the forced storm, F8: -19.0 dB, peak -5.1), taken from what the speakers were sent (`SoundMeter.Record`).
+  - Frame rate (2560x1440, three runs): fair-sea 302.8, 309.9, 299.3 (median 302.8; 295.3 before, +2.5%), island
+    289.0, 300.7, 292.8 (292.8; 291.7, +0.4%), the-storm 447.7, 457.1, 447.9 (447.9; 450.8, -0.6%). Main thread:
+    `DeedSound.Update` 0.06 ms a frame, `SeaSound.Update` 0.01, `WorldSound` under 0.01 (the meter's mix runs only
+    in a scripted run or a tool). The scripted run's slowest frames: in the calm stretches within 1 to 5 ms of before
+    (6 to 43 ms); the storm skip's freeze (B56) 410 ms before, 510, 514, 848 and 568 ms over four runs since; the swim
+    575 against 618 and 668; washed up 529 against 524 and 592 (the last whole run took 388 s of wall time against 310
+    for the one before: the machine was busier). Not clearly worse, not clearly the same.
+  - The scripted run's play numbers moved, and not because of anything the sound does: the beach walk, the body in
+    the view, leaving the wreck island, leaving the village by oar and the open sea before the wind are as before; the
+    first crossing 6 min 04 s (was 6 min 10 s), the gust 104.2 m (104.9), the mast broke 102.4 m (103.1), within 10 m
+    55 s after (62); and the stretches after it differ by what the sea does to the raft (tied up 9 deg tipped against
+    4; the storm hands empty 35 m against 22, in something 0.3% against 6.3%; the open sea under each sail 1.96 and
+    2.04 m/s against 2.25 and 2.34, +4% for the woven sail both times). Four tuning runs gave the same play numbers to
+    the digit with different sound levels; the quick run with each new part's per-frame work switched off in turn
+    (the world's sounds, the deeds', the meter's mix, the sea's new reads) and with all four off at once gave the same
+    moved numbers; forty more idle sound objects made at the start moved nothing. So the move comes from making the
+    new sounds at the start or the old sounds' rewiring, none of which reads anything back into play: as T04 says, the
+    run cannot yet tell a change that does nothing in play. `quick repeat 2`: the same twice.
+  - `net.mjs 30`: two players each, the rudder 35, the blade 35.0 on both, the raft at most 0.28 m apart. Tests: 16
+    classes, all passed (`SoundTests` 5); node tests 35 pass; lint no errors.
+- Not proved: whether any of it sounds good, or like what it is: nobody has listened (the two recordings and the list
+  above are for the user). The voice over the storm is a stand-in at an assumed -18 dB, not a voice through Vivox.
+  Other players' footsteps, strokes and splashes are not made (only this machine's player's; the boats' and the
+  world's sounds are heard by everyone). The logs' thuds, the anchor, the halyard and the sail filling were never set
+  off by a tool or a hand, only made and measured alone.
+- Found on the way:
+  - `Castaway.Begin()` after the storm skip point (F8) begins on the beach still under the forced storm (checked:
+    `Storming` True, the sky forced, rain 1 after `SkipToStorm` then `Begin`): `Begin` never lets the storm go, as the
+    other skip points do. Only tools reach it today; the first beach recording was spoiled by it.
+  - `VoiceMeter` is a second MonoBehaviour in `Net/NetVoice.cs`, against the one-a-file rule (it is only added at run
+    time, so nothing is lost from a build today).
+  - Birds fishing far out from an island more than 2.5 km off do not cry: the cries look only at colonies of islands
+    within 2.5 km (every colony within a frigatebird's 9 km reach was a cost at the storm skip point).
+- For the user: listen to `beach.wav` and `storm.wav` in `docs/backlog/pictures/B05/`: does the beach sound like a
+  beach and the storm like a storm, and is anything far too loud or missing? The weather ducks 12 dB while a crew mate
+  within 8 m speaks (more than "a little": it takes that much over a storm for a voice at -18 dB): right, or should
+  voices simply be louder? Under water the world is only about 3 dB quieter, and dulled: should it go quieter still?

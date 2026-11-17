@@ -85,6 +85,12 @@ Since the last handoff:
   (`take pc2`); every tool that measures frame times or takes pictures, the scripted run and the two-player runs
   take one machine-wide lock and wait for each other (`tools/lib/lock.mjs`). Memory is the limit: with both
   Editors open the PC has about 4 GB free, under 1 GB while a scripted run plays.
+- **The sound filled in and its levels measured** (B05, built and measured, **not yet listened to**): the village's
+  fires, the surf on the nearest shore in time with the breaking waves, birds' cries, footsteps (sand, boards,
+  shallows), into and out of the water, swimming strokes, a rumble under water, the sail flapping and filling, the
+  halyard, the oars, the anchor, the raft's logs; all made from numbers (`Scripts/Sound/`). A meter on the listener;
+  the scripted run prints each stretch's sound level. The weather ducks 12 dB while a crew mate near is speaking.
+  `tools/sound.mjs`; two recordings in `docs/backlog/pictures/B05/` wait on the user's ears.
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|pc2|mac>`, `set`,

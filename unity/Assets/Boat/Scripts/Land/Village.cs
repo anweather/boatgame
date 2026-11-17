@@ -27,6 +27,8 @@ public class Village : MonoBehaviour
     public bool Lit { get; private set; }
 
     readonly List<(Light light, ParticleSystem flames, float size)> fires = new();
+    public int FireCount => fires.Count;
+    public (Vector3 at, float size) FireAt(int i) => (fires[i].light.transform.position, fires[i].size);
     Material flameMaterial, smokeMaterial;
     ParticleSystem smokes;
     Transform glow;

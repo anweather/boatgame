@@ -73,6 +73,8 @@ public class Probe : MonoBehaviour
         nearest = float.MaxValue;
         ended = false;
         track = Vector3.zero;
+        SoundMeter.Measuring = true;
+        if (SoundMeter.Instance != null) SoundMeter.Instance.BeginStretch();
     }
 
     /// <summary>Steer the raft to a mark (flat), as a helmsman would, until it comes within arriveWithin
@@ -257,6 +259,7 @@ public class Probe : MonoBehaviour
         }
         if (bodyFrames > 0)
             line += string.Format(inv, " | body nearest the view {0:0.00} m ({1}), in the view {2:0.0}%", bodyNearest, bodyWorst, bodyIn * 100f / bodyFrames);
+        if (SoundMeter.Instance != null) line += " | " + SoundMeter.Instance.Stretch();
         return line;
     }
 

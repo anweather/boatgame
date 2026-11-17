@@ -19,7 +19,7 @@ public class Lightning : MonoBehaviour
     Light lamp;
     LineRenderer bolt;
     Material boltMaterial;
-    AudioSource voice;
+    public const float ThunderLevel = 0.5f;
     AudioClip rumble, crack;
 
     struct Thunder
@@ -68,11 +68,6 @@ public class Lightning : MonoBehaviour
             bolt.enabled = false;
         }
 
-        var voiceGo = new GameObject("Thunder") { hideFlags = HideFlags.DontSave };
-        voiceGo.transform.SetParent(transform, false);
-        voice = voiceGo.AddComponent<AudioSource>();
-        voice.spatialBlend = 0f;
-        voice.playOnAwake = false;
         rumble = Rumble();
         crack = Crack();
     }
@@ -81,7 +76,7 @@ public class Lightning : MonoBehaviour
     {
         Shader.SetGlobalVector(FlashColorId, Vector4.zero);
         Shader.SetGlobalVector(SeaFlashId, Vector4.zero);
-        foreach (var o in new Object[] { lamp != null ? lamp.gameObject : null, bolt != null ? bolt.gameObject : null, voice != null ? voice.gameObject : null, boltMaterial, rumble, crack })
+        foreach (var o in new Object[] { lamp != null ? lamp.gameObject : null, bolt != null ? bolt.gameObject : null, boltMaterial, rumble, crack })
             if (o != null)
             {
                 if (Application.isPlaying) Destroy(o);
@@ -179,8 +174,8 @@ public class Lightning : MonoBehaviour
             if (now - coming[i].at < 1.0)
             {
                 float d = coming[i].distance;
-                voice.PlayOneShot(rumble, Mathf.Clamp01(2200f / d));
-                if (d < 2500f) voice.PlayOneShot(crack, Mathf.Clamp01(700f / d));
+                Voices.Play("Thunder", rumble, null, Mathf.Clamp01(2200f / d) * ThunderLevel * Voices.Weather);
+                if (d < 2500f) Voices.Play("Thunder", crack, null, Mathf.Clamp01(700f / d) * ThunderLevel * Voices.Weather);
             }
             coming.RemoveAt(i);
         }
