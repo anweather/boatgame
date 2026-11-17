@@ -124,3 +124,19 @@ test('the tie run: the lines the old shell printed for the same reports', () => 
     "tie: on the client's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
   ]);
 });
+
+test('the warp run: how fast each clock ran while the whole game was hurried, as the old Python said it', () => {
+  assert.deepEqual(reports.clockRates(run('netwarp')), [
+    "host: the whole game at x2 for 3 s of real time: the shared clock ran 2.02 s a second, the world's 24.21",
+    "client: the whole game at x2 for 2 s of real time: the shared clock ran 1.95 s a second, the world's 23.32",
+  ]);
+  assert.equal(reports.warp(run('netwarp')).length, 6);
+});
+
+test('a warp run never hurried says how few lines it had at times 2', () => {
+  const still = 't=1.0 host listening=True clients=1 clock=1.00 world=1.00 hour=10.000 times=1.0 | Log raft at (0,0,0)';
+  assert.deepEqual(reports.clockRates({ host: still, client: '' }), [
+    'host: the whole game was never hurried (0 lines at times 2)',
+    'client: the whole game was never hurried (0 lines at times 2)',
+  ]);
+});

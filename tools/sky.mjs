@@ -35,7 +35,7 @@ Sky.Instance.driveSea = false; return 1;`);
   for (const v of readViews(file, ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'fov', 'weather'])) {
     const fov = v.fov || '60';
     const weather = v.weather;
-    await r(`SeaClock.Source = () => (double)${v.clock}; Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)};
+    await r(`GameClock.Source = () => (double)${v.clock}; Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)};
 var c = UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f);
 c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0f); c.fieldOfView = ${fov}f; return 1;`);
     await editor.frames(30);
@@ -45,5 +45,5 @@ c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0
     for (let n = 0; n < 50 && !(existsSync(shot) && statSync(shot).size > 0); n++) await editor.tryEvaluate('return 1;');
     console.log(shot);
   }
-  if (stop === '--stop') { await r('SeaClock.Source = null; return 1;'); await editor.stopPlay(); }
+  if (stop === '--stop') { await r('GameClock.Source = null; return 1;'); await editor.stopPlay(); }
 } catch (e) { editor.fail(e); }

@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// The tour, run by the game itself in a build (Play/TourRunner, the game clock scripted, D17): the same stretches of play every time and a line of numbers for each, compared with the last run (tools/tour.txt); the build is made first if code, a shader or the scene changed since it was.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { here, root, runGame } from './lib/machine.mjs';
+import { changedSince, difference, tourFile } from './lib/tour.mjs';
+
+const usage = `node tools/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default tools/tour.txt, or tools/tour-quick.txt]
+  quick        three stretches (the crossing, off the wreck beach, the storm)
+  repeat <n>   runs it n times on one build and prints, for each line, whether every run agreed and the spread where
+               they did not (tools/tour-spread.mjs); the runs go to unity/Builds/repeat/, not over the kept file
+  from <s>     the world's clock begins there, not at 30 s (B35); its lines go to unity/Builds/tour-from.txt
+  times <x>    the game clock's multiplier (the whole game x times as fast a frame, physics too); its lines go to
+               unity/Builds/tour-times.txt
+The file's last line sums the run up in one number (a hash of every line but the commit, the slowest frames and the
+wall time): two runs that agree have the same one. TOUR_ARGS in the environment are passed to the game as well.
+The old tour, driven step by step through the Editor, is tools/tour-editor.mjs.`;
+
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
+const take = (word, n = 1) => { if (args[0] !== word) return null; const v = args.slice(1, 1 + n); args.splice(0, 1 + n); return v; };
+const quick = take('quick', 0) ? ['-tour-quick'] : [];
+const repeat = take('repeat')?.[0];
+const from = take('from');
+const times = take('times');
+const builds = path.join(root, 'unity', 'Builds');
+let out = args[0] ?? path.join(root, 'tools', quick.length ? 'tour-quick.txt' : 'tour.txt');
+if (from && !args[0]) out = path.join(builds, 'tour-from.txt');
+if (times && !args[0]) out = path.join(builds, 'tour-times.txt');
+out = path.resolve(out);
+const gameArgs = [...quick, ...(from ? ['-tour-from', from[0]] : []), ...(times ? ['-tour-times', times[0]] : []), ...(process.env.TOUR_ARGS ?? '').split(/\s+/).filter(Boolean)];
+
+const stamp = path.join(here.folder, '.tour-built');
+const builtAt = existsSync(stamp) ? statSync(stamp).mtimeMs : -1;
+if (!existsSync(here.game) || builtAt < 0 || changedSince(path.join(root, 'unity', 'Assets'), builtAt)) {
+  console.log('building first (code changed since the last build)');
+  const b = spawnSync(process.execPath, [path.join(root, 'tools', 'build.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const said = (b.stdout + b.stderr).trim().split('\n').pop() ?? '';
+  console.log(said);
+  if (!said.includes('Succeeded')) {
+    console.error('the build did not succeed (the Editor busy? build by hand: node tools/build.mjs): no tour run');
+    process.exit(1);
+  }
+  writeFileSync(stamp, '');
+}
+
+const commit = () => execFileSync('git', ['-C', root, 'log', '--oneline', '-1'], { encoding: 'utf8' }).trim().slice(0, 70);
+const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
+
+async function once(file, log) {
+  const run = file + '.run';
+  rmSync(run, { force: true });
+  rmSync(file + '.new', { force: true });
+  await runGame(['-tour', run, ...gameArgs, '-screen-width', '640', '-screen-height', '360', '-screen-fullscreen', '0', '-detail', '0', '-logFile', log], { timeoutSeconds: 900 });
+  writeFileSync(file + '.new', tourFile(commit(), read(run)));
+  rmSync(run, { force: true });
+}
+
+const seconds = (start) => Math.floor((Date.now() - start) / 1000);
+const lastLine = (f) => read(f).trimEnd().split('\n').pop();
+
+if (repeat) {
+  const dir = path.join(builds, 'repeat');
+  mkdirSync(dir, { recursive: true });
+  for (const f of readdirSync(dir)) if (/^run-.*\.(txt|log)$/.test(f)) rmSync(path.join(dir, f), { force: true });
+  const files = [];
+  for (let k = 1; k <= Number(repeat); k++) {
+    const start = Date.now();
+    const file = path.join(dir, `run-${k}.txt`);
+    await once(file, path.join(dir, `run-${k}.log`));
+    renameSync(file + '.new', file);
+    console.log(`run ${k} of ${repeat}: ${lastLine(file)} (wall ${seconds(start)} s)`);
+    files.push(file);
+  }
+  const s = spawnSync(process.execPath, [path.join(root, 'tools', 'tour-spread.mjs'), ...files], { stdio: 'inherit' });
+  process.exit(s.status ?? 1);
+}
+
+const start = Date.now();
+await once(out, path.join(builds, 'tour.log'));
+process.stdout.write(read(out + '.new'));
+console.log(`(wall ${seconds(start)} s)`);
+if (existsSync(out)) {
+  console.log('--- against the last run:');
+  for (const l of difference(out, out + '.new')) console.log(l);
+}
+renameSync(out + '.new', out);

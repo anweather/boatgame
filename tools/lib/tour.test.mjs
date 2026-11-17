@@ -1,0 +1,46 @@
+// The tour file's closing hash (tools/tour.mjs) against the PC's kept runs, made there by sha1sum (node --test tools).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, utimesSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as tour from './tour.mjs';
+
+const tools = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const kept = (name) => readFileSync(path.join(tools, 'lib', 'fixtures', 'tour', name), 'utf8');
+
+test("the kept runs' hashes are the ones the PC's shell wrote", () => {
+  assert.equal(tour.hashOf(kept('tour.txt')), '3706e01788d7');
+  assert.equal(tour.hashOf(kept('tour-quick.txt')), 'd161ba823bb5');
+});
+
+test('the slowest frame and the wall time do not change the hash; any other number does', () => {
+  const lines = tour.gameLines(kept('tour.txt')).slice(1, -1);
+  const same = lines.map((l) => l.replace(/slowest frame \d+ ms/, 'slowest frame 999 ms').replace(/took \d+ s of the clock/, 'took 1 s of the clock'));
+  assert.equal(tour.summed(same), '3706e01788d7');
+  assert.notEqual(tour.summed(lines.map((l) => l.replace('620 m the way', '621 m the way'))), '3706e01788d7');
+});
+
+test('a tour file is the commit, the game lines and the hash of them', () => {
+  const text = tour.tourFile('abc1234 a commit', 'a line: 1 s | slowest frame 5 ms\n(the tour took 3 s of the clock for 9 s of game time)\n');
+  const lines = text.trimEnd().split('\n');
+  assert.equal(lines.length, 4);
+  assert.equal(lines[0], 'abc1234 a commit');
+  assert.equal(lines[3], tour.hashLine + tour.hashOf(text));
+});
+
+test('a game that wrote nothing still gets a closing line, the hash of nothing', () => {
+  assert.equal(tour.tourFile('c', ''), 'c\nthe run in one number: da39a3ee5e6b\n');
+});
+
+test('the build is due when code, a shader or the scene is newer than the stamp', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'tour-'));
+  mkdirSync(path.join(dir, 'Scripts'));
+  writeFileSync(path.join(dir, 'Scripts', 'A.cs'), '');
+  writeFileSync(path.join(dir, 'notes.txt'), '');
+  utimesSync(path.join(dir, 'Scripts', 'A.cs'), 1000, 1000);
+  assert.equal(tour.changedSince(dir, 2000 * 1000), false);
+  assert.equal(tour.changedSince(dir, 500 * 1000), true);
+  assert.equal(tour.changedSince(path.join(dir, 'none'), 0), false);
+});
