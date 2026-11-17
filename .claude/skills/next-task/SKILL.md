@@ -53,7 +53,8 @@ PC's 31 GB out (2026-11-17).
 
 1. The repository is on `u1-sailing-test`, clean, pushed; `unity status` answers.
 2. Start one agent on Opus (the Agent tool, `model: opus`) with: the task's id and plain name; its spec's
-   path; the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/backlog/README.md`, then the spec; what is
+   path; the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/backlog/README.md`, then the spec and the
+   topic files in `unity/docs/` it touches; what is
    already known that it need not find again; the commit trailers; the rule that it changes no task but
    its own; and what to report (done or blocked, the number or file behind each "Done when" line, what it
    found on the way, questions for the user, checked apart from inferred).

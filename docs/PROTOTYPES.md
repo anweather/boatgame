@@ -37,7 +37,7 @@ Started 2026-11-14, ahead of P1 and P2: the core of the game is water that
 feels real and boats that feel good to drive with friends, and paper can't
 answer how a boat *feels*. P4's question (does the hull model feel right)
 moved here. The scene is `unity/Assets/Boat/Scenes/SailingTest.unity`
-(**Boat > Build Sailing Test**); how to drive it is in `unity/CLAUDE.md`.
+(**Boat > Build Sailing Test**); how to drive it is in `unity/docs/editor-driving.md`.
 
 1. **The sea on a shared clock.** Done for one machine: `SeaWaves` is one
    function of position, time, seed and weather (wind sea plus a swell), the

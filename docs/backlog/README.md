@@ -2,7 +2,8 @@
 
 For an agent (or a person) taking tasks from the backlog (`docs/backlog/tasks.json`; `node tools/backlog.mjs next`) with nobody
 to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
-`docs/HANDOFF.md`, then the spec of the task.
+`docs/HANDOFF.md`, then the spec of the task and the topic files in
+`unity/docs/` it touches.
 
 ## Who does what (the user, 2026-11-16)
 
@@ -70,7 +71,7 @@ builds it (none: either).
   before its first import, or the scripted run's body lines differ. The
   clones also share the graphics card, the save folder and the settings, so
   every tool that measures frame times or takes pictures, or sets the save
-  folder aside, takes the **graphics lock** first (`unity/CLAUDE.md`): the
+  folder aside, takes the **graphics lock** first (`unity/docs/tools-and-checks.md`): the
   second waits, saying for whom, and goes on when the first is done.
   Compiling, the tests and an import are not locked: a measurement made
   while the other clone compiles or imports can be slower; run it again if
@@ -129,8 +130,8 @@ the user has said yes.
 5. Run the check layers your change touches ("The checks, in layers", below), and say which in
    the log. Commit your machine's new kept file of the scripted run if you ran it (`tools/tour.txt` on the
    PC, `tools/tour.mac.txt` on the Mac).
-6. Update the docs the change touches: `unity/CLAUDE.md` (where things are,
-   how to check them), `docs/GLOSSARY.md` for a new word, the ADR's "As
+6. Update the docs the change touches: the topic file in `unity/docs/` (where
+   things are, how to check them; `unity/CLAUDE.md` is only the map), `docs/GLOSSARY.md` for a new word, the ADR's "As
    built" if a decision's state changed, `docs/HANDOFF.md`'s "What is built".
 7. Commit on the task's branch, in the repository's style (a sentence saying
    what the game now does), with the trailers the session gives.

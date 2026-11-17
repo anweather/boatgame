@@ -43,7 +43,7 @@ there.
 5. `tools/weather.mjs` reports the breeze at a place by hour; a second
    player takes the host's; a save keeps the settings. "Land breeze" and
    "Sea breeze" in the glossary, a line in D11's "As built", every setting
-   in `unity/CLAUDE.md`.
+   in `unity/docs/weather-and-storms.md`.
 
 ## Done when
 

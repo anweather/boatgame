@@ -1,0 +1,52 @@
+# Living things: birds, fish and the reef
+
+Code in `Assets/Boat/Scripts/Life/`, shapes in `Scripts/Look/`. The decision:
+D14, `docs/adr/0014-life-does-what-it-needs.md`. What each thing does comes
+from its needs and is fixed by the seed, the hour and the clock.
+
+## Birds
+
+- `BirdKind`: a kind's numbers (tern, booby, frigatebird).
+- `Colony`: where a bird of an island's colony should be and what it is doing,
+  pure arithmetic (`Colony.At`).
+- `Birds`: bodies for the birds near the view: flocking, dives, the
+  frigatebird's chase; drawn many at a time (`Bird.shader`, each with its own
+  wing beat). `BirdShape` (`Look/`): a bird as a few faces.
+- **The day's round fits a day of any length (B51):**
+  - no flight out or home longer than `Colony.FlightHours` (2.5 hours of the
+    day), so in a short day the fishing lies nearer (`Colony.Furthest`, `Far`:
+    1.1 km for a tern at a day of 20 minutes, never nearer than 320 m past the
+    island's edge);
+  - the fishing and the nest counted in hours (`BirdKind.fishHours`,
+    `nestHours`);
+  - with the day running, each bird flies out once after its own hour of
+    leaving, keeps its round, and flies home once from wherever its round has
+    it (`StreamHours`); with the hour held (`Colony.hourStandsStill`) the
+    streams go to and fro;
+  - the fishing grounds glide from one day's place to the next, and a
+    frigatebird robs the nearest colony whose fishing is in its reach.
+- Their cries: `sound.md`.
+
+Check:
+`unity command script eval --result-only -- --code 'return BirdTests.Report();'`
+prints, at days of 20 and 48 minutes, each kind's share away at 7:00, noon and
+17:00 and home at 18:30, and the largest step any bird's place takes.
+
+## Fish
+
+The same way: `Shoal` (which schools and packs there are and where each one's
+middle is, pure arithmetic, with `FishKind`) and `Fish` (bodies near the view:
+schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
+
+## The reef
+
+`Reef`: what grows on the sea bed round an island: coral on rocks, sea fans,
+sea grass and weed from the island's seed, a patch of bed at a time, each
+thing stood on the bed as drawn (`Look/ReefShape`, `Reef.shader`, swaying);
+and the rock roofs of the tunnels under the reef (`IslandPlan.Tunnels`).
+
+## Other shapes from numbers (`Look/`)
+
+- `PalmShape`: a palm grown from numbers.
+- `Paint`: textures painted from numbers (planks, grain, bark, sail cloth);
+  the builder saves them to `Textures/`.

@@ -28,4 +28,4 @@ not built.
 | `docs/paper/` | Rules for the three paper prototypes, ready to play |
 | `docs/DECISIONS.md` | Decisions (ADRs in `docs/adr/`) |
 | `docs/GLOSSARY.md` | The words we use |
-| `unity/CLAUDE.md` | The Unity project: where things are, and driving the Editor |
+| `unity/CLAUDE.md` | The Unity project's map: where things are, and the topic files in `unity/docs/` |

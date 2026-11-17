@@ -4,257 +4,103 @@ Unity **6000.3.27f1** (6.3 LTS, URP), the version in
 `ProjectSettings/ProjectVersion.txt` (D1). Never open it with another Editor
 version: it upgrades the project. Our code is all under `Assets/Boat/`.
 
-| Folder | What |
-|---|---|
-| `Scripts/Sea/` | The sea as one function (`SeaWaves`, D3: a fixed wave bank whose heights follow the wind's last minutes, D12; `../tools/sea.cs` is its check), the game clock (`GameClock`, D17: the one clock the whole game tells the time by; `Now` for the waves; `World` for the day, the weather, the clouds and the living things, which the test's F5 hurries on; `Time`, `Step`, `PhysicsStep` for this machine's game time; the multiplier, the whole game faster, physics too, Shift F5; F4 puts both back; its source real, the host's or scripted), the world's pace (`Pace`, B43: `PaceSettings`: the day's length in minutes, 20 by default (B50), the hour the world begins at, the weather's pace against the game clock and the weather's start, how far into the seed's weather the world begins; and the storms' four (B50): `stormDays`, how many days apart a storm comes over a place (1.5), `stormMinutes`, how long one is overhead (4), `signMinutes`, how long its signs come before it (6), `quietDays`, the quiet start (1); `greatShare`, the share of great storms (0.2), and `stormDial`, which scales
-every storm's size (1); the stormy seas' `seasKm` (25), `seasWideKm` (12), `seasShare` (0.8, 0 takes it away) and `seasGreat` (0.7); the home waters' (B55) `homeKm` (6, how far from the home island's middle no storm comes overhead), `homeFadeKm` (4, how far past that the calm fades out) and `homeShare` (0, how stormy they are as a share of anywhere else; 1 makes them like anywhere else, a number a story's storm could raise later); the weather's time is the world's clock times the pace plus the start, `Pace.Weather`, and the sea's memory of the wind stays on the game clock; read at the start from `pace.json` beside the save, not in a scripted run, then the command line, `-day-minutes`, `-start-hour`, `-weather-pace`, `-weather-start`, `-storm-days`, `-storm-minutes`, `-sign-minutes`, `-quiet-days`, `-great-share`, `-storm-dial`, `-seas-km`, `-seas-wide-km`, `-seas-share`, `-seas-great`, `-home-km`, `-home-fade-km`, `-home-share`, `-storm-in <s>`; the host's for everyone, kept in a save (an older save keeps the world's storms), on the debug panel for the host to change in play (a third row for the storms, a fifth for the home waters; changing the day or the storms in play moves the storms' times), with a storm in 10 minutes and `keep` to write `pace.json`), the storms (`Storms`, B50, D11's As built: a site every 8 km, each storming once every `stormDays` at a moment fixed by the seed; a place has its nearest site's storm overhead; signs in order, cirrus, high veil, grey veil, towers; each storm's size from the seed, `Storms.Size`, `Kind` light,
-middling or great, and what follows it: `Sky.StormWind`, `Local.Dark`, `Local.Rain`, `Storms.Flash`, `Storms.Lead`;
-the stormy seas, `Storms.SeasMiddle`, `SeasRadius`, `Seas` (how much of them a place is); the home waters, `Storms.Home` (how much of them a place is), `Kept` (the share of a site's storms that come, which of them fixed by the seed), and the fronts' wind eased there, `Storms.Calmed` (over `HomeKnee`, 13 m/s, it rises ever more slowly toward `HomeCeiling`, 18 m/s, wind level 3.7, called from `WeatherCells.Wind`); `Storms.Strongest`, `SiteAt` for a tool; `Lightning.Seen` counts each storm's flashes seen), asking the weather ahead (`WeatherAhead`: for a place, from a moment, at a pace, the same calls the sky makes: the wind passing each wind level, storms overhead arriving and leaving, the sun, the fires; `NextStorm`, and `StormIn` sets the weather's start so the next storm here comes in so many seconds), the surface (`Sea`: it mixes the bank's energy, and its mesh's place is the origin waves are measured from; `Sea.SampleMany` asks about many places at once on the worker threads, `SeaSampler`, a Burst job: use it for more than a few), the surf (B06, `Surf`, `ShoreField`: each island's grid also holds, worked out on its worker thread, how long a wave takes from each point to the shore at the shallow-water speed, how deep the shallowest water is on the way in from the open sea (gaps in a reef narrower than 24 m count as closed; the last 20 m off a shore take the value from beyond them), how far the shore is, and which way (a second texture, `_SeaShoreWay`); from those the breaking waves: two trains of them at the two periods of a fixed ladder nearest the sea's mean period, blended, each crest where the travel time and the shared clock make a whole period; the open sea's height growing 1.3 times to the break, where the water is 1.69 times as deep as it, then a broken wave 0.65 of the most the depth holds running in, and a wash up the sand; smaller on a shore facing away from the waves (`Surf.Lee`, a third at the least) and behind a reef by the shallowest water crossed; the open sea's own waves a fifth as high in the surf; `Sea.Sample`, `SeaSampler` (`SeaSampler.Point`) and the shader (`SeaWaves.hlsl`'s `SeaSurface`, `Surf...` functions) work out the same, and the broken waves carry things shoreward; `node ../tools/surf.mjs` holds the drawn surface (`Editor/SurfCheck.compute`, on the graphics card) against `Sea.Sample` at twenty places in the starting island's surf and says how far out the waves break, `surf.mjs shots <folder>` takes the views of `tools/surf-views.txt`), the small waves (`SmallWaves`: every wave shorter than 3.5 m, three tiling squares summed by an FFT on the graphics card each frame, for looks only; `../tools/small.cs` is its check), foam that stays where crests have broken (`SeaFoam`: a square round the view that lays foam where the surface folds and lets it fade to lace; `../tools/foam.cs` prints how much of the sea is white), the wake (`Wake`: ripples and foam round the view from hulls, oar blades, the sailor and `Wake.Splash`, and a white track behind a fast hull, for looks only), the wind seen (`WindLines`: pale lines in the air round the view that ride the wind, more and faster the harder it blows), what it sounds like (`SeaSound`: wind, wash, water along the hull, rain, landings, the motor, each a loop of noise made from numbers; the rest of the sound is in `Scripts/Sound/`), water in the air (`Spray`: spray off crests and bows, rain and its sheets round the view), lightning and thunder (`Lightning`, from the storms, fixed by the seed and the clock), the islands (D13: `IslandPlan` is one island as numbers, its kind, place and shape from the seed, 6 km apart; `Islands` builds the ones near the view on other threads, coarser far off, and drops them when the view has gone), the air (`Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables, the sky marched per pixel, the sun coloured by the air, the view adjusting at dusk), the day and the night (D15, in `Sky`: the hour from the shared clock, as long a day as the pace says, 20 minutes by default; the moon, its small moon and the stars; `9` `0` move the day on or back; a tool that wants one hour calls `Sky.SetHour`), the sky and its clouds (`Sky`, from the seed, drifting with the wind), the weather (`WeatherCells`, D11: lows and highs drifting the steering way, the fronts each low drags, cells that build and shower on cold fronts and in warm sectors (since B50 the storms are `Storms`'); the wind from the pressure is the wind where you are, and the sea follows it, `[` `]` `,` `.` take it over, `\` gives it back; the first breeze in its place while it blows (B35: `Sky.breezeToward`, `breezeStrength`, `breezeUntil`, `Breeze()`, for the wind now and the wind the sea remembers, giving way over `Sky.BreezeFades`, 90 s; `BREEZE` lines in the log, a minute apart while it blows and at 0 to 100 s after it is let go); `../tools/weather.cs` prints the weather at the start over 45 minutes) |
-| `Scripts/Sound/` | The sound (B05), all made from numbers, no recordings (`Noise`: `Maker`, `Loop`, `Once`, fixed seeds, D2). `Voices` keeps every sound the game plays: loops (`Voices.Loop`, turned up and down each frame by their owner) and one-shots from a pool of 40 (`Voices.Play`), each placed where it comes from and falling off with distance (`Voices.Fall`: full within its near distance, then near over distance, gone at its far) unless it is the player's own; the weather's voices (wind, wash, hull, rain, surf, thunder, the flapping sail) duck `DuckDb` (12 dB) over 0.3 s while a crew mate within 8 m is speaking (`VoiceMeter.Speaking`, or `SeaSound.TestSpeaker`). `SoundMeter` on the listener (put there by `SeaSound` with the dulling under water): heard, the mix as sent to the speakers, RMS and peak over the last second of real time (`HeardDb`, `HeardPeakDb`) and `Record(path, seconds)` to a wav; worked out, while `Measuring`, the voices mixed again on the game clock at the settings' own sound level (0.7) and the speakers' pan (-3 dB), so the scripted run's numbers are the same every run (`LevelDb`, `PeakDb`, `GroupsDb` each voice, `Playing()`; a stretch: `BeginStretch`, `Stretch()`, the line the scripted run prints: its level, the quietest and loudest second, the peak, the loudest voice over the rest, and any voice 15 dB over the rest for two seconds or more). `WorldSound`: each village fire (a crackle and a roar by its size, a third by day), the surf at the shore nearest the ears (placed there, crashing and running out with the breaking waves' period, `Surf.Behind` at 25 m off the shore, louder with the breakers' height, `Surf.Lee`), birds' cries from colonies within 260 m (`Colony.At`, each bird at moments from the seed and the clock, none roosting or sheltering). `DeedSound`: this machine's player's footsteps (each 0.75 m walked, 1 m run, on a deck as aboard; on sand, boards when 0.2 m over the island's ground, the shallows when in water; a jump's landing), into and out of the water, a stroke each 1.1 m swum, a rumble under water; from the boat nearest the ears its sail flapping while it luffs, filling, the halyard as it is hauled, the oars' dip and pull each stroke, the anchor's splash and its line running; the raft's free logs and mast thudding on sand, knocking on each other, splashing in. Thunder (`Lightning`) and `SeaSound` play through `Voices` too |
-| `Scripts/Boats/` | A boat's design (`BoatDesign`), its hull shape (`HullShape`), the water on it (`Hull`, slamming too), the water in it (`Bilge`), sail, oars and rudder, and `Boat` that puts them together (its painter at the bow makes it fast to a post on the dock, `Boat.MakeFast`, held at the bow as by a short anchor line that never drags, B03; it weighs its crew where they stand, B27: 75 kg each, their middle 0.55 m over the deck as they kneel, `ICrew.Place`, the hull's own weight its design's less one crew member; `CrewStub` is a test's crew member; the rudder seen, B36: on the tiller's pivot, so it turns with `Rudder.angle` about the same stock as the bar, the blade's trailing edge to the side the bow turns toward and the bar the other way (`Boat.BuildRudder`, `RudderBlade`, `RudderEdge`, `RudderBladeAngle`): a steering oar trailing over the stern on the raft and the dugout, a blade hung on a stock at the sternpost on a planked boat, none on the motor canoe (its leg is its rudder); drawn only, no collider, no force; `node ../tools/rudder.mjs [folder] [wind]` checks it on the raft, the canoe and the longship; and shapes the sail's cloth each frame, `Boat.ShapeSail`: it fills with the push on it, hangs slack in a calm, shivers when it luffs; a square sail hangs from a yard across the mast with no boom and a sheet at each lower corner, and the yard is hauled up and let down); the anchor (`Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line; it lies on the bed where the line reaches it, holds best with three depths of line out, and drags past what it holds); the test's motor (`Motor`, on the motor canoe only); boats lashed into one craft with beams (`Beam`, `Boat.Lash`, `LashedAtStart` for the outrigger canoe, D9) |
-| `Scripts/Life/` | Living things (D14): what each does comes from its needs and is fixed by the seed, the hour and the clock. `BirdKind` (a kind's numbers: tern, booby, frigatebird), `Colony` (where a bird of an island's colony should be and what it is doing, pure arithmetic), `Birds` (bodies for the birds near the view: flocking, dives, the frigatebird's chase; drawn many at a time); the day's round fits a day of any length (B51): no flight out or home longer than `Colony.FlightHours` (2.5 hours of the day), so in a short day the fishing lies nearer (`Colony.Furthest`, `Far`: 1.1 km for a tern at a day of 20 minutes, never nearer than 320 m past the island's edge), the fishing and the nest counted in hours (`BirdKind.fishHours`, `nestHours`); with the day running each bird flies out once after its own hour of leaving, keeps its round, and flies home once from wherever its round has it (`StreamHours`), and with the hour held (`Colony.hourStandsStill`) the streams go to and fro; the fishing grounds glide from one day's place to the next, and a frigatebird robs the nearest colony whose fishing is in its reach; `unity command script eval --result-only -- --code 'return BirdTests.Report();'` prints, at days of 20 and 48 minutes, each kind's share away at 7:00, noon and 17:00 and home at 18:30, and the largest step any bird's place takes; fish the same way: `Shoal` (which schools and packs there are and where each one's middle is, pure arithmetic, with `FishKind`), `Fish` (bodies near the view: schooling, bolting from hunters and swimmers); what grows on the sea bed round an island (`Reef`: coral on rocks, sea fans, sea grass and weed from the island's seed, a patch of bed at a time, each thing stood on the bed as drawn; and the rock roofs of the tunnels under the reef, `IslandPlan.Tunnels`) |
-| `Scripts/Land/` | The home village as it looks (`Village`, D6: huts round a clearing, a shelter, a fire, a dock into the lagoon, solid below its boards for a hull to lie against, with four posts a painter is made fast to (`Bollard`, B03); sited by `IslandPlan.Home`, which levels its ground (`village`, `dockFrom`, `dockLength`); the fire and the dock's torches are lit from dusk to dawn by the shared hour; the fire's smoke stands some 100 m over it day and night and leans with the wind, seen from about a kilometre; solid to walk on and into; nobody lives there yet). How a game begins (`Castaway`, D16): wrecked on the wreck island (`IslandPlan.Wreck`), with logs and a mast on the beach to carry to the shallows and lay into a raft; the raft itself waits there put by (`Boat.Stow`) until it is built. The first breeze (B35, GLOSSARY) blows from the moment you are wrecked, 1.6 straight for the village's dock (`IslandPlan.BreezeStrength`, the wreck's `villageWay`), whatever the weather, until you have landed (B39: the raft tied to a dock post, or one of the crew on the home island's ground or the dock, `Castaway.Landed`; `BREEZE let go ... : <how>` in the log) (`Castaway.BreezeUntil`, `Blow()`, the keeper's; shared by `NetWorld`, saved as `Saved.breeze`; none after a jump ahead). **The first trip's gust (B39, GLOSSARY):** the first time the raft comes within `Castaway.GustAt` (120 m) of the dock's head with the starting wind blowing, the warning sign for `Sky.GustWarns` (8 s): a dark ruffled band coming down the wind from astern (`Sea.shader`'s `Squall`, from `_SeaSquall`, set by `Sky.Gust`), the wind's sound rising and the mast creaking (`SeaSound`'s creak, which also creaks at a mast strained past 55%); then the starting wind at `Castaway.GustStrength` (5) for `Sky.GustHolds` (4 s), breaking a mast with its sail up through the mast's own load, and then the starting wind at half (`GustLeaves`). The sea's memory does not take the gust in (`Sky.Breeze(..., felt: false)`). `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` off): off, the gust breaks the mast even with the sail down. `GUST` and `MAST` lines in the log. The raft starts with no spare spar (`Boat.Spare`, `HasSpare`); the village's new mast (`Land/VillageMast`, by the dock's landward end, no physics body until it is let go somewhere) is carried and let go looking at the broken mast's step. The skip points skip the gust (`SkipTheGust`: the mast whole, the spare back). Shared (`NetWorld`: the gust's moment and place, the new mast; `NetBoat`: the spare), saved (version 5: the mast broken, the spare, the gust, the new mast). **A played build begins this way; Play mode in the Editor and every tool begin aboard the raft off the village as before** (a build too, with `-aboard`: `tools/net.mjs` passes it). To try the beginning in the Editor: in Play mode, `unity command eval "Castaway.Instance.Begin(); return 1;"`. Four jumps past it (F6, F7, F8, F9, or `SkipToRaft`, `SkipToVillage`, `SkipToStorm`, `SkipToSea`): the raft built, the village, a storm at sea (a forced storm sky and a hurricane's sea by hand, 4 km from land), and the open sea in the weather as it is. **Washing up (B11, GLOSSARY: lost, wash up):** `WashUp` (on the Castaway object) watches this machine's player: swimming, not hanging on, with no boat within `WashUp.BoatWithin` (60 m) and no ground under `ShallowDepth` (1.5 m) of water within `ShallowWithin` (150 m, by the plans, `ShallowsNear`, looked at once a second) for `LostAfter` (90 s) it is lost; from `SignFrom` (45 s) the view darkens at its edges and the strokes slow (`Sailor.Weary`, to half speed); then the screen goes dark over 2 s as the player goes under (`Sailor.Sinking`, so a crew mate sees them go down), and they come to on the nearest point of any island's beach (`WashUp.Shores`, 360 bearings an island, the first ground a metre above the sea, found on a worker thread while the screen darkens; the next nearest if the place is inside something), facing inland, the screen lightening over 2 s. The hour moves on 3 (`Sky.ShiftHour`) only on the keeper's machine (alone, or the host) and only when no other player is aboard a boat; a joiner washing up never moves it. Nothing new is shared or saved: a player's place already is. The boat is left where it was. `WASHUP` lines in the log. `node tools/washup.mjs` (Play mode, the whole game 8 times as fast) checks a swimmer 20 m from the raft for five minutes, hanging on, in the village's shallows and its lagoon (none lost), and one 300 m off (lost at 90 s, where it came to); `node tools/net.mjs <folder> 140 local washup` puts the joiner 900 m off the raft and prints its place going from the sea to the beach on both machines and the host's hour; the scripted run's `15 washed up`. What a player holds is not let go when they wash up (a bundle of flax comes ashore with them). **Loose things (B09, GLOSSARY):** `LooseThings` (on the Castaway object, ticked by `Castaway.Update`) keeps every `Loose`: the raft's logs and mast while it is built (ids 0 to 4, both hands, `Castaway.LayPart`, `AtFrame`; `Castaway.PartPlace` and the rest read them as before) and bundles of flax (ids from 100, one a hand: `Sailor.Laden`, `Down`, `Closed`; a handle looked at more squarely than a bundle wins the hand). A thing is free (the keeper's physics, `Flotsam`), used (laid), held (by a client, in a hand or both), aboard a boat (a child of it, its collider off, weighed where it lies: `Boat.Cargo`, 8 kg a bundle; a free bundle that lands on a deck goes aboard too) or hung on the rack (a slot). Let go: on the rack if looked at within reach, else on the deck looked at or under the hand, else it falls from where the look goes (at most `TossedTo`, 1.2 m). Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`, `DropRpc`, `LayRpc`, `PutAboardRpc`, `HangRpc`, `PullRpc`); saved (version 6: `Save.loose`, `Save.pulls`; held things as lying where they are). **Flax** (`Flax`): stands from each high island's seed but the home island's (`Flax.Stands`, at most 12, 14 m apart, 0.8 to 4 m up and 6 to 45 m behind the shore; `Islands` raises them as `FlaxStand`s with the ground), four bundles a stand, each pull back after a day of the pace (`Flax.Pulls`, `Left`); the first island it grows on (`Flax.FirstIsland`, seed 1: the high island 5.9 km west) and the water off its handiest stand (`Flax.Landing`); `-no-flax` hides the stands. The rack (`FlaxRack`, built by `Village` by the dock's foot, 24 slots on two bars). The jump F11 (`SkipToFlax`, debug panel "flax F11"): aboard the raft in that water, `FlaxStandAt` the stand. `node tools/flax.mjs [--verbose]` (Play mode, the whole game twice as fast) pulls seven bundles by hand, lays them on the deck, jumps to the open sea and sails 200 m (each where it was?), lets one go over the side (floats, falls astern?), jumps to the village, hangs six on the rack, saves, takes three off and loads (six on the rack?); `node tools/net.mjs <folder> 90 local flax` (NetFlaxTest: the joiner pulls a bundle and lays it on the deck, the host sees it there). **The loom and the woven sail (B10, GLOSSARY):** `Loom` (made by `Village` under the shelter, no colliders) weaves the flax hung on the rack, one bundle an hour of the world's clock (`Loom.SecondsABundle`, `HoursABundle`: 50 s at a day of 20 minutes), by arithmetic from the clock on the keeper's machine (`Loom.Step`, `WovenBy`, `Progress`: the moment it began, `Since`, and the bundles in the cloth, `Woven`; idle hours with an empty rack do not count; a bundle leaves the rack, the highest slot first, when it is woven; `LOOM` lines in the log); the cloth on the frame shows `ClothShare`; a small fire beside the shelter smokes while the rack has flax. Twelve (`BundlesASail`) make a woven sail: a rolled sail (`LooseKind.WovenSail`, 15 kg; the raft's own rolled is `OldSail`, 10 kg; one hand) lying still on the dock's head until taken. Carried aboard and let go looking at a mast's foot within reach (the ring there; `LooseThings.Fit`, `Fits`, `FitWithin`), it is fitted: `Boat.Fit(SailCloth)` (`Boat.Cloth`, `ClothArea`: the woven sail `WovenSailShare`, half again, 18 m2 on the raft, as tall and wider, the yard longer; the rig rebuilt, `BuildRig`; the mast's strength stays its own sail's), and the sail it had is left rolled on the deck. `SAIL` lines in the log. Shared (`NetWorld`: `loomSince`, `loomWoven`, `FitRpc`; `NetBoat`: the cloth), saved (version 7: `raftCloth`, `loomSince`, `loomWoven`, a rolled sail's `moved`; an older save's rack begins weaving when loaded). `node tools/loom.mjs [--pictures <folder>]` (Play mode, twice as fast): twelve hung and the clock moved on six and twelve hours at the village and 4 km off, the sail carried from the dock and fitted by hand, the old one put back, a save between the steps; `node tools/net.mjs <folder> 100 local sail` (NetSailTest: the host hangs twelve, moves the clock on twelve hours and puts the sail aboard, the joiner fits it); `node tools/polar.mjs Raft --woven`; the scripted run's `16` lines (the open sea before the wind held by hand, under each sail in turn) |
-| `Scripts/Look/` | A bird as a few faces (`BirdShape`); a fish (`FishShape`); the players' body (`RobotBody`: the 5e game's robot, Unity's Starter Assets figure, copied into `Assets/Starter Assets` by hand and **not in git**; without it `Play/Arms` draws plain limbs; it is dressed as an islander until there is a figure of our own (`RobotBody.Dress`: its plates painted out for skin, a dyed wrap and arm bands in each player's own colour, a straw hat on the others); `RobotKit` in the scene holds the figure and its three motions); coral, fans and sea grass (`ReefShape`); a palm grown from numbers (`PalmShape`); textures painted from numbers (`Paint`: planks, grain, bark, sail cloth); the builder saves them to `Textures/` |
-| `Scripts/Net/` | Playing together (D1, ported from the 5e game: Netcode for GameObjects, one player hosting): `NetSession` (host or join, by address or by a Relay join code; the debug panel's buttons, and command-line flags for tests), `NetWorld` (the host's clock, hurried time and hand-set wind, for everyone), `NetBoat` (the host runs each boat; the others get a moved copy and its sail, rudder, oars and water), `NetSailor` (each machine runs its own player and tells the others where it is **on its boat's deck**, not in the world; elsewhere it is a body to see and, on the host, one of the boat's crew), `NetVoice` (voices, ported from crew-build: one Vivox channel a session, each voice played from its speaker's head by Unity's own 3D sound; a speaker holding the horn carries several times as far; online sessions only) |
-| `Scripts/Play/` | The player, in first person with two hands (`Sailor`; its body seen looking down, `Arms` or the dressed robot, `Look/RobotBody`; what a hand holds is `Boats/Handle`, D7): aboard (it slides off a deck tipped past 20 degrees on a raft, 30 a hull, unless a hand is on something fixed; it steps aside from crew nearer than 0.45 m, `KeepRoom`), ashore (walking, running, a jump), wading, swimming and diving (a breath lasts 30 s), hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate (`NetSailor.PullAboard`), stepping or diving off. The menu (`PauseMenu`, Esc or Start; mouse, keys or pad, B15): play together, save and load (`save.json`, B16: versioned, 4 added the pace, 5 the broken mast and the new mast (B39), a backup kept, written on quitting, the anchor and the crew's places), settings (`Settings`, B14, kept in PlayerPrefs), keys, quit. The ring on what a hand can take, with its mark (`HelmHud.Dot`, `Marks`, B08): the only thing the game draws; the debug panel (F2) and frame times (F3, `FrameMeter`) are shut until asked for. For tests and tools: `Helm` (F1, the test's own helm keys and camera), `Autopilot` and `PolarProbe`, `Probe` (the tour's numbers, its helmsman and its own stretches), `FrameMeter` (`-bench <file>`: sixteen views and a table), `Cost` (each update's main-thread cost) |
-| `Shaders/` | `Sea.shader` and `SeaWaves.hlsl` (the same maths as `SeaWaves.cs`); `SmallWaves.compute` (the small waves' FFT); `SeaFoam.compute` (foam laid and fading); `Wake.shader` (the ripples' step, and bodies and splashes drawn from above); `Spray.shader` (spray and rain specks); `WindLine.shader` (a line of wind); `Bolt.shader` (a lightning bolt); `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by the sky as it is); `Sea.shader` shows the village's fires on the water (`_FireAt`, set by `Village`); `Bird.shader` (a bird with its own wing beat, many drawn at once); `Fish.shader` (a fish swimming); `Reef.shader` (what grows on the reef, swaying); `Underwater.shader` and `Underwater.hlsl` (the water seen from under it: its colour by the way you look and how deep, and the sun's shafts; `Scripts/Sea/Underwater` runs it, with bubbles and specks); `Land.shader` (the ground coloured by height and slope: sand, grass, rock, reef); `HullMask.shader` keeps the sea out of open hulls (a stencil); `Sky.shader` is the skybox (the air, cirrus, and the clouds composited), `SkyCommon.hlsl` the shared air and cloud code, `CloudShadow.hlsl` (the clouds' shadows on the sea and the land: `Sky` keeps a picture from above of how much sun gets through, traced by `CloudPass.shader`'s third pass, and dims the scene's sun by the cloud over the view), `CloudPass.shader` the clouds traced at half resolution and kept over frames by `Scripts/Sea/CloudFeature` (a URP Render Graph feature the builder adds to the renderers; its scale and blend are on the renderer asset; `quarter` traces one pixel in four of that picture a frame and keeps the rest). Cloud detail and step size scale with distance |
-| `Editor/` | `SailingTestBuilder` (menu **Boat > Build Sailing Test**) and the tests |
+This file is the map. The detail is in `docs/` beside it: read the topic file
+for the part of the game your task touches, not all of them.
 
-Scenes are built by builder scripts, never edited by hand (D1). After changing
-the builder, run **Boat > Build Sailing Test**.
+## Where things are
 
-## Driving the open Editor
+| Folder | What lives there | Detail |
+|---|---|---|
+| `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray | `docs/sea-and-waves.md` |
+| | the game clock | `docs/game-clock.md` |
+| | the weather, the storms, the pace, the weather ahead, lightning | `docs/weather-and-storms.md` |
+| | the sky, the clouds, the day and the night | `docs/sky-and-light.md` |
+| | the islands' plan and building | `docs/islands-and-land.md` |
+| `Scripts/Land/` | the village, its dock posts | `docs/islands-and-land.md` |
+| | the start, the starting wind, the gust, washing up | `docs/the-start.md` |
+| | loose things, flax, the rack, the loom, the woven sail | `docs/flax-and-the-loom.md` |
+| `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing | `docs/boats-and-sailing.md` |
+| `Scripts/Play/` | the player and its hands, the menu, the aim ring | `docs/player-and-hands.md` |
+| | saves, settings, playtest notes | `docs/saves-and-settings.md` |
+| | the measurers and the frame meter | `docs/tools-and-checks.md` |
+| `Scripts/Life/` | birds, fish, the reef's growth | `docs/life.md` |
+| `Scripts/Look/` | shapes and textures from numbers, the players' body | `docs/life.md`, `docs/player-and-hands.md` |
+| `Scripts/Sound/` | every sound, made from numbers; the sound meter | `docs/sound.md` |
+| `Scripts/Net/` | playing together, the voices | `docs/net-and-voice.md` |
+| `Shaders/` | each shader is listed in its area's file | |
+| `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**) and the tests | `docs/editor-driving.md` |
 
-Use the `unity` CLI (the `com.unity.pipeline` package is in the manifest),
-with `UNITY_PROJECT_PATH` set to this folder's full path.
+## Driving the Editor, in short
+
+Everything goes through the `unity` CLI against the open Editor, with
+`UNITY_PROJECT_PATH` set to this folder's full path. From the repo's root:
 
 ```sh
-unity status --until-ready                          # wait out imports and domain reloads
-unity recompile --project-path "$UNITY_PROJECT_PATH"
-unity command editor invoke_menu --path "Boat/Build Sailing Test"
-node ../tools/tests.mjs                             # the EditMode tests (tools/tests.cs): a line a test, then "all passed"
-unity command console get --level error --result-only
-node ../tools/fast.mjs [wind 0-6] [degrees off the wind] [seconds]   # the motor canoe at full throttle: its speed, and how long it is thrown clear of the water
-node ../tools/polar.mjs [Raft Canoe Longship] [--wind 0-4] [--sail 0.5] [--pair 2 | --outrigger] [--flat] [--seconds 60] [--woven]
-node ../tools/shots.mjs <folder>                           # screenshots aboard each boat and from the overview
-node ../tools/sky.mjs <folder> [views file] [--stop]       # the sky at fixed clock times and views (tools/sky-views.txt)
-python ../tools/sheet.py <folder>                    # a contact sheet of a folder of screenshots (sheet.png)
+unity status --until-ready      # wait out imports and domain reloads
+node tools/compile.mjs [build]  # compile, print C# errors; build also rebuilds the scene
+node tools/tests.mjs            # the EditMode tests, then "all passed"
+node tools/lint.mjs             # ends "no errors"
+node tools/tour.mjs [quick]     # the scripted run against this machine's kept numbers
+node tools/build.mjs; node tools/net.mjs <folder> 30   # the build starts, two players
 ```
 
-- **The graphics lock (T07):** the PC has two clones with an Editor each, sharing one graphics card, one save
-  folder and one settings key. `tools/lib/lock.mjs` is a machine-wide lock, the file `boatgame-graphics.lock` in the
-  user's temp folder (`%USERPROFILE%\AppData\Local\Temp` on the PC), naming its holder's folder, tool, pid and start
-  time. `bench.mjs`, `film.mjs`, `shots.mjs`, `sky.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
-  pictures (`sizes`, `seas`, `horizon` with a folder) and its `net` and `save`, `landing.mjs`, `net.mjs` and
-  `tour.mjs` (its slowest frames are measured through the whole run, and its load would spoil a bench beside it) take
-  it before they begin. A tool that finds it held prints `graphics lock: waiting for <folder> (<tool>, pid <n>) since
-  <time>` and waits, then `graphics lock: taken at <time>, after waiting ...`. It is freed when the tool exits; a holder
-  that died is taken over at once (its pid gone), one that stopped beating (every 30 s) after 20 minutes. A tool
-  started by the holder shares it (`BOAT_GRAPHICS_LOCK_TOKEN`); `BOAT_GRAPHICS_LOCK` names another file (the tests). A
-  stuck lock: read the file, and delete it only if its pid is not running. `stopGames` (`net.mjs`, `pace.mjs net`)
-  stops only this clone's build, by its path, never another clone's.
-- **Frame times are judged on a build, not in the Editor:** `node ../tools/build.mjs`
-  (menu **Boat > Build Windows** into `Builds/Windows` on the PC, **Boat > Build Mac** into `Builds/Mac` on the Mac; not in git), then
-  `node ../tools/bench.mjs [width height]` prints the table of seventeen views (B17 added the wreck beach, the village
-  and the dock at night, under water over the reef, the storm and the surf; B09 `flax`, 3.5 m from a stand of it, and `-no-flax` the same view without: 251 to 485 fps at 2560x1440 on an
-  RTX 4080 Super; about five minutes;
-  a window opens). The target is 60 fps on an RTX 4070 at 1440p.
-- **Two players:** `node ../tools/net.mjs <folder>` runs two copies of the build on this machine, one
-  hosting and one joining (the joiner takes the tiller), and prints whether they agree. In a
-  session started by hand: the debug panel's buttons (Esc frees the mouse). `node ../tools/net.mjs <folder> 90 local build` (or `online`) has the two build the raft together by script (`Net/NetBuildTest`: each carries a part to the frame, one is dropped and taken again, both reach for one part at the same moment, the host lays the rest) and prints whether they agreed on every part, how far apart they had a part lying still, how near a carried part was to its carrier, that both made the raft in one place, and who won the race on each machine; the loser of the race saves a picture of the winner carrying (`watching-the-other-carry.png` in its film folder). `node ../tools/net.mjs <folder> 170 local breeze` begins both wrecked, makes the raft with both aboard and then lays it off the dock's head, and prints how far apart the two have the wind while the first breeze blows and after it is let go (each report line has the wind and the breeze, B35). `node ../tools/net.mjs <folder> 50 local save` has the host save with the joiner ashore, jump to the open sea and load, and prints where the joiner is on each machine (B16; the joiner is held still with `-net-test-still`: an unscripted one ran down the beach by itself). `node ../tools/net.mjs <folder> 60 online warp` begins both wrecked on the island, as a played game does, and has the host jump ahead to the village and hurry time on (the joiner should come with it and keep its hour); `node ../tools/net.mjs
-  <folder> 45 online` does the same through Relay by a join code and tries the voices (a recording
-  played into the host's, the joiner's level heard); the project is linked to Unity Cloud, with
-  Relay and Vivox on.
-- **After changing code:** `node ../tools/compile.mjs` (the Editor takes the files in and compiles; any
-  C# errors are printed, then "compiled"); `node ../tools/compile.mjs build` also rebuilds the scene.
-- **The rudder seen (B36):** `node ../tools/rudder.mjs [folder] [wind 0-6] [look down]` (about six minutes, Play mode in
-  the Editor): the scene's raft made each of the raft, the canoe and the longship, rowed ahead with the tiller hard
-  to port, amidships and hard to starboard for 10 s each: the blade's angle as drawn, the bar's side, the yaw
-  gained; then from the helm's eyes looking aft and down whether the blade is in the frustum, what a ray to its
-  middle hits (the colliders, and the drawn hull: the colliders are convex, and the eyes are inside one), and how
-  many of 49 points on the blade above the sea are seen. With a folder, a picture of each.
-- **The first landing (B39):** the scripted run's first crossing is the first trip: it sails at the dock, the gust breaks the mast at about 103 m, it rows the rest (to within 10 m of the dock's head), then `9 tied up at the village after the first trip` (the painter on a post: the starting wind let go then) and `14 the new mast from the village` (fetched from the dock by script, stepped, sailed). `TOUR_ARGS="-tour-lower-sail 3"` lowers the sail 3 s into the warning sign. `node tools/landing.mjs save` (Play mode: a save between the mast breaking and landing, loaded), `node tools/landing.mjs sign <folder>` (pictures of the sign from the raft, looking astern), `node tools/net.mjs <folder> 120 local gust` (two players: the mast breaks on both, the joiner fetches and steps the new mast).
-- **Has it got harder to play, or worse:**
- `node ../tools/tour.mjs` (about three minutes on the PC, eleven on the Mac; `quick`, three
-  stretches, under two) plays the same stretches every time and writes a line of numbers for each to
-  the machine's own kept file, `tools/tour.txt` (`tools/tour-quick.txt`) on the PC and `tools/tour.mac.txt` (`tools/tour-quick.mac.txt`) on the Mac, chosen by `tools/lib/machine.mjs` (a file named on the command line is used as given; the two machines' runs differ, T03), then shows what changed (`tools/tour.mjs quick from 1200`: the world's clock begins there, the first crossing in later weather, B35; its lines go to `Builds/tour-from.txt`; `TILT` lines in `Builds/tour.log` say when and how each new worst tip came): walking the beach, one's own body in one's
-  own view, the first crossing, leaving the wreck island, leaving the village by oar and by sail, the open sea,
-  tied at the dock, over the side and back aboard in fair weather and in the storm, the storm holding on and not,
-  swimming at the raft, lost 300 m from it in the open sea and washed up (B11), the open sea before the wind under the raft's own sail and then the woven one (B10, stretch 16, the whole run only) (`Play/Probe`: how far the raft got and whether the way meant, aground, tilt, how the sea
-  carried it, aboard, the slowest frame, the view inside something solid or one's own body, the crossing's
-  minutes). **The game runs it itself in a build** (`Play/TourRunner`, `-tour <file>`): the game clock is
-  scripted from the first frame (one physics step a frame, the shared clock from a fixed moment, the islands'
-  ground made in the frame it is asked for), so it runs about five times faster than real time in a small window,
-  needs no Editor between steps, and **every run on one build gives the same lines** (B42: the file's last line, a
-  hash of every line but the slowest frames and the wall time, is the same). `tools/tour.mjs [quick] repeat <n>`
-  runs it n times and prints, line by line, whether they agreed and the spread where not (`tools/tour-spread.mjs`;
-  the runs in `Builds/repeat/`); `tools/tour.mjs quick times <x>` runs it with the whole game x times as fast a
-  frame (`Builds/tour-times.txt`); `TOUR_ARGS` passes more to the game. The build is made first only if code, a
-  shader or the scene changed (if that build fails, it stops: build by hand). Run it after a change to the raft,
-  the sea, the islands or the player, and commit the file. The old tour driven through the Editor is
-  `node ../tools/tour-editor.mjs` (ten minutes).
-- **The game clock (D17):** game code tells the time by `GameClock` only (`Time`, `Step`, `PhysicsStep`,
-  `Frame`, `Now`, `World`; `Next`/`Reached` for work done every so often on whole steps of game time), and only
-  it sets `Time.timeScale` and `Time.captureDeltaTime`. `node ../tools/lint.mjs` (rule `clock`) fails a new
-  direct read. The only exceptions (its `clockFree` list): the Editor's own code, the clock itself, the menu
-  (`PauseMenu`, `Settings`), the frame meter and the cost lines, the voices (`NetVoice`), the playtest notes' file
-  names (`HelmHud`, `DateTime.Now`), a test's own timeout (`Probe`'s `asked`), a test's own wall time and report
-  (`TourRunner`'s `began`, `NetSession`'s report a second apart). A frame's real length for a measure is
-  `GameClock.FrameTookSeconds`. A tool that wants one moment sets `GameClock.Source` and puts it back. Work done
-  every so often: `if (GameClock.Reached(next)) { next = GameClock.Next(1f); ... }`, so it falls on the same
-  physics step at any multiplier. **The multiplier's limits (B42):** the way made is the same to a metre at 1 to
-  16 times, the time taken not to a second (the first crossing 5 min 50 s or 5 min 54 s): what runs once a frame
-  (the player's movement) steps differently. Per-frame springs step at most 0.05 s (`StepAtMost`), so above 4
-  times they fall behind game time; at 8 times before that limit the storm threw the view to infinity.
-- **The world's pace (B43):** `node ../tools/weather.mjs [place] [--hours 3] [--weather-pace 2] [--reach 3.9]
-  [--storm-in 600]` asks the weather ahead at a place (`crossing`, `village`, `wreck`, `lane`, `here` in Play mode,
-  or `x,z`) at the game's pace or the flags'; out of Play mode, no Play mode needed. `node ../tools/pace.mjs day`
-  (Play mode, the whole game 4 times as fast: a day of 10 minutes and the weather at 2, the sun, the fires, the wind
-  at the crossing), `storm [--weather-pace 2]` (the raft taken to `lane` and a storm asked for in 600 s: when it
-  comes, and the wind and the waves round it), `save`, and `net <folder>` (two copies of the build, the host at a
-  day of 10 minutes and the weather at 2). **A storm about every day and a half (B50):** the fronts' tracks still
-  move each time a slot's low is born again (`Pace.TrackSpread`, B48), but a cold front's towers no longer storm
-  (`Pace.StormShare` 0); the storms are `Storms`', on their own clock (the weather's time over the weather's pace),
-  none overhead in the quiet start (the start's own tower 30 km off still storms). For seed 1 over 180 days of 20
-  minutes: 119 storms at each of the six places, 4.3 to 5.5 minutes overhead, half at night (since B55 none at the
-  village, the wreck and the crossing, in the home waters, and 119 again with `--home-share 1`).
-  `node ../tools/weather.mjs storms [places] [--days 180] [--list] [--storm-days 3 ...]` counts them over days of
-  the pace (the places by default the village, the wreck, the crossing and `across20`, `across40`, `across60`, 20
-  to 60 km across the steering way): how many, the gaps, the time overhead, how many at night, and their signs (how
-  many bare, how many out of order, the least time from the first sign), their sizes (light, great, the gaps
-  between great ones) and with `--waves` the highest sea each raised (`WeatherAhead.HighestSea`, the sea's memory
-  of the wind worked out as the game does); `--great-share`, `--storm-dial` set those. `weather.mjs village --hours
-  1` lists each storm's signs and size with the sun and the fires. `node ../tools/pace.mjs sizes [folder]` brings
-  the village's first light, middling and great storm over the tied raft 15 minutes ahead: their towers, the first
-  lightning seen, a picture of each coming, and through each the wind, the sea, the rain and the flashes.
-  **The home waters (B55):** no storm overhead within `homeKm` of the home island's middle, the fronts' wind eased
-  there; `node ../tools/weather.mjs home [places] [--days 180] [--step 60] [--no-sea]` prints, for each place, how
-  much of the time a storm's towers stand in sight (towers of 0.3 and up within 60 km, the sky's drawing range, and
-  above the horizon; and within 30 km), the longest stretch with none, the strongest wind and the highest sea; a
-  place can be `12km@120` (so far from the home island's middle on that bearing). `pace.mjs village` and `sizes`
-  set the home waters as stormy as anywhere to bring the village's storms; `pace.mjs net ... --home-share <x>`.
-  `weather.mjs storms seas seasout` counts at the stormy seas' middle and 10 km past its edge, with the share of the
-  time a storm is overhead (`--seas-share` and the rest set them); `pace.mjs seas [folder]` looks from the dock
-  toward the stormy seas on a clear day: their towers in sight, and a picture. `node ../tools/pace.mjs village [--lead 600]` ties the raft at the dock
-  and brings the village's first storms in play by the weather's start, timing each sign against the forecast;
-  `node ../tools/pace.mjs net <folder> 120 --storm-in 60 [--storm-days 0.75]` has two players meet one (the report's
-  `storm=`, `stormnow=` and `storms every=`).
-- **The sound by number (B05):** `node ../tools/sound.mjs [levels] [voice] [alone] [record <folder>] [--seconds 10]` (Play mode):
-  the level at the ears worked out and heard at the wreck beach standing and walking, the raft at the village by day and
-  night, the open sea, the storm and under water, each voice's level; the storm with a crew mate's voice 3 m off (a voice
-  made from numbers at -18 dB, `Editor/SoundCheck.Speech`, a stand-in for one through Vivox) with the duck and without;
-  every sound alone at one metre at its loudest (`SoundCheck.Alone`); and ten seconds of the beach and the storm as wav
-  files. The scripted run's lines end with each stretch's sound. Nobody has listened to it yet: the levels are sane by
-  number only.
-- **Without Unity (T08):** `dotnet test core` (from the repo's root, .NET 8 or later) builds `Sea/SeaWaves.cs`,
-  `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`, `PaceSettings.cs`, `IslandPlan.cs`, `SkyFigures.cs`,
-  `SurfPeriods.cs` and `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of Unity's
-  `Vector2`, `Vector3` and `Mathf` (Unity's own formulas), and runs `StormTests`, `WeatherTests` and `IslandTests`
-  and the Editor's kept answers (`core/Tests/editor-numbers.txt`: storms, the stormy seas, the home waters, the
-  weather ahead, identical; and the sea's height and velocity at 100 places and times, within 1 cm and 3 cm/s: the
-  Editor's Mono works a sum of floats at double precision, the .NET build at single, so the sea's last bits
-  differ, at most 4.6 mm and 1.7 cm/s, while every table printed is identical). What reaches into the
-  engine stays apart in its own file of the same class: `Sky.cs` beside `SkyFigures.cs`, `Pace.cs` beside
-  `PaceSettings.cs`, `SeaWavesForJobs.cs` (the jobs' and the surf's Unity maths), `WeatherAheadInPlay.cs`
-  (`StormIn`), `Surf.cs` beside `SurfPeriods.cs`. A file added to the core must not touch the engine; one that
-  does breaks `dotnet build core`. `node ../tools/weather.mjs <the table> --core` prints a table from the .NET
-  build, `--both` asks both and says where they differ; the tables' code is `WeatherTables` for both, and
-  `tools/weather.cs` is `WeatherTables.AtTheStart`. After changing the weather or the sea, `node
-  ../tools/weather.mjs kept` (out of Play mode) writes the Editor's answers again; commit them with the change.
-- **What a player found wrong:** in a build, F10 saves a picture of the view and a line of where
-  it was and what was going on (`HelmHud.Note`, in `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes` on the PC, `~/Library/Application Support/DefaultCompany/Boat/notes` on the Mac:
-  `notes.txt` and a png each). Read the lines first; open a picture only where a line doesn't say enough.
-- **A flicker or a hitch:** `node ../tools/film.mjs <folder> [seconds]` films Play mode (small pictures
-  and every frame's numbers) and prints where the picture jumped and came straight back. Stills
-  can't show these: two were found this way that had been there for a day (the sea flickering at
-  each step of its mesh, the sail changing sides every frame before the wind).
-- **The close water's look:** `node ../tools/water.mjs <folder> [wind 0-6] [seconds] [views file]`
-  shoots the views in `tools/water-views.txt`, each after the sea has run some
-  seconds in it (foam needs the waves to move).
-- **The storm's look (B07):** `node ../tools/storm.mjs shots <folder> [--hours 15,18.5]` (Play mode: the raft jumped
-  to the storm, F8; from the deck on a crest, in a trough and looking up, from alongside low and from 30 m up, at each
-  hour, and a sheet), `film <folder> [seconds]` (`FrameMeter.Record` from the deck, and a frame a second on a sheet),
-  `bolt <folder>` (the clock held at the next strike on the sea, looking at it), `flashes [--seconds 60] [--clock 660]
-  [--lit 0.2]` (`Lightning.Watch`/`Watched`: how many flashes lit the view over the threshold, and each strike's
-  distance). Under the forced storm the sky is shaped by `Sky.ForcedAt`: towers on a 9 km lattice from the seed
-  (`ForcedHeart`) over a lower deck with lighter rents; only the bake's picture changes, the weather felt
-  (`Sky.Here`, the sea's storm channel) stays the forced one. A storm's core in the clouds is tall only under its
-  towers (the regional tops) and spreads only where it is overcast, and its rain is heaviest under them. Lightning: a
-  flash lights the whole cloud deck a little as well as round itself (`_FlashPlace.w`), flashes fall nearer a
-  storm's middle, about one every 7 s at its height (`Lightning.share` 0.35). `Spray`: more spray torn off the crests and blown low down the wind
-  from wind level 4, rain driven flatter, and a burst of spray when a sea comes over a deck (`Spray.Awash`).
-- **What costs the main thread:** every Update, LateUpdate, FixedUpdate and OnGUI of ours opens
-  with `using var cost = Cost.Of("Class.Method");` (`Scripts/Play/Cost.cs`); the benchmark writes
-  each view's costs beside its table (`<name>.costs.txt`). Give a new component's updates the
-  same line.
-- **Tests:** `unity command test run` stalls in this project (it never
-  returns), so `tools/tests.cs` runs the NUnit tests through `script eval`. It finds them itself (T05): every
-  class with a `[Test]` method in the Editor's assembly (`Editor/Tests/`), by reflection, so a new test file
-  needs nothing more; it ends with a count a class and the number of classes.
-- **The probe:** `tools/polar.mjs` sails each boat on autopilot at fixed angles
-  off the wind and prints speed, heel, leeway, speed made good upwind and the
-  most water shipped (its crew bails). `--wind` takes the wind by hand (until
-  B22 the weather set it back at once, and every run sailed the weather's wind). It
-  is the cheap check that a physics change didn't break the boats.
-- **The sky's check:** `tools/sky.mjs` is the only way to judge clouds. It
-  reimports the sky shaders, starts Play mode, fixes `GameClock.Source` and
-  `Sky.hour` for each view, waits 90 frames for the kept clouds to settle and
-  captures the Game view. Compare its sheet before and after a change.
-- **The Editor's view out of Play mode (B58)** draws as the game does: out of Play mode nothing ticks but when the
-  scene changes, so the sea, the islands' depths, the small waves, the sun, the haze, the ambient light and the
-  water's picture of the sky are set up for each Game or Scene view camera as it is drawn
-  (`RenderPipelineManager.beginCameraRendering`, edit mode only): the sea's mesh and waves follow that camera
-  (`Sea.DrawnFor`) with the wind the weather gives there (`Sky.WeatherAsPlayed`) and the remembered sea; the
-  nearest island's depths to it (`Islands.DrawnFor`); the sun turned, coloured and dimmed and the haze thickened as
-  in play for that draw only, put back after it (`Sky.ShowAsPlayed`, `PutBack`), so nothing in the scene file
-  changes; the ambient light from `DynamicGI.UpdateEnvironment` and a hidden sky probe like play's, redrawn every 5
-  s of the Editor's clock (`Sky.EnvironmentAsPlayed`; the probe needs the realtime reflection probes on, and turning
-  them on marks the quality settings changed: `Sky` clears the mark between frames, never inside a draw, which undoes
-  the probe and the clouds, and `Editor/SkyBeforeBuild` puts them back before a build, so a build does not rewrite
-  `ProjectSettings/QualitySettings.asset`); the cloud shadows; and the clouds traced 32 times a draw as
-  play's history would build them (`CloudFeature`). `node ../tools/editview.mjs <folder> [--clock 600]` opens the
-  scene afresh with the clock held, takes the Game view from the scene's camera, then the same camera, clock and
-  hour in Play mode twice (the boats and the fires' smoke hidden), and prints how far the clouds and the sea's
-  colour differ and the drawn sea's highest point in view.
-- **Does a boat float on the drawn water:** in Play mode, `unity command eval
-  --timeout 300 -- "$(cat ../tools/float.cs)"`.
-- **The sea's check:** in Play mode, `unity command eval --timeout 300 --
-  "$(cat ../tools/sea.cs)"` prints the waves, the costs and the biggest jolt
-  in the water over ten minutes of weather.
-- **One MonoBehaviour a file, named as the file is:** a second one in the same file works in the
-  Editor and is lost from a build ("script is missing"), and the build's scene then fails to load
-  at all ("level0 is corrupted"). `RobotKit` was lost this way.
-- **A shader array keeps its first size:** Unity fixes a global array's
-  length the first time it's set, until the Editor restarts (a warning in
-  the console, "exceeds previous array size"). After growing one, rename it.
-- **Read an eval's answer with `--result-only`:** the plain output's
-  "success" column is `true` whatever the code returned.
-- **Unfocused Editor:** `editor set_auto_tick --enabled true` keeps it ticking;
-  `editor.playmode start --run-in-background true` for Play mode. Turn auto
-  tick off afterwards.
-- **A command times out and the Editor is idle:** look for a modal dialog
-  (a new project showed "URP Material upgrade"). Read its text before
-  clicking anything; only dismiss harmless info. Never accept a licence or
-  legal dialog for the user.
-- **Don't poke the scene while Play mode is starting:** a change made then
-  lands on the edited scene, not the played one. Wait for
-  `Application.isPlaying` first (`polar.mjs` does).
+Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 
-## The checks are Node scripts
+## Always
 
-`tools/*.mjs` run the same on the PC and the Mac (T02): `tools/lib/machine.mjs` is what differs (the build's
-place and menu, starting and stopping it, the save folder and the build's settings: the registry on the PC, the
-`defaults` domain of the project's bundle identifier on the Mac), `tools/lib/editor.mjs` drives the Editor
-(always this project's, by `--project-path`, so another open Editor is never sent a command). `net.mjs` copies
-the save folder and the settings aside before the two copies run and puts them back after. Their own tests need
-no Unity: `node --test "tools/**/*.test.mjs"`. On the Mac the Editor first opens on an untitled scene; a tool
-that starts Play mode opens `Scenes/SailingTest.unity` when no scene is open. Still in shell: `release.sh` (its
-`release.mjs` is ported but not yet run, and a release is not run to prove it). On the Mac the tour takes about
-eleven minutes, not three, and its lines leave out how near one's own body came to the view (the robot figure,
-`Starter Assets`, is not in git).
+- **Scenes are built by the builder, never edited by hand** (D1). After
+  changing the builder or a serialized default: `node tools/compile.mjs build`.
+- **Tell the time by `GameClock`, never Unity's `Time`** (D17;
+  `docs/game-clock.md`); `lint.mjs` fails a new direct read.
+- **No comments in code** but one at the top of a file (root `CLAUDE.md`).
+- **One MonoBehaviour a file, named as the file:** a second one is lost from a
+  build, and its scene then will not load ("level0 is corrupted").
+- **Every Update, LateUpdate, FixedUpdate and OnGUI of ours** opens with
+  `using var cost = Cost.Of("Class.Method");`.
+- **Frame rate is judged on a build** (`tools/bench.mjs`), never in the Editor.
+- **Tools that draw or measure frames take the graphics lock**
+  (`docs/tools-and-checks.md`); stop only your own clone's Editor and build.
+
+## Top gotchas
+
+- **Changing branches or rebasing under an open Editor** when files under
+  `unity/` differ leaves it stuck ("ready" but answering nothing). Close it
+  first (`unity close unity`).
+- **Kill a stuck Editor by its pid** from `unity status` in its own folder
+  (`taskkill //PID <pid> //F`), never by name; delete
+  `unity/Temp/__Backupscenes`, then `unity open unity`.
+- **The Editor rewrites `_CirrusCover` in `Sky.mat`** each time it opens:
+  never commit that change.
+- **PowerShell drops an empty `""` argument:** run such commands from Bash.
+- **`unity command test run` never returns** here: use `tools/tests.mjs`.
+- **A build starts wrecked on the starting island; the Editor and the tools
+  start aboard off the village** (`-aboard` makes a build do the same).
+
+## Topic files (`docs/`): read the one your task touches
+
+- `editor-driving.md`: a `unity` command hangs or misbehaves.
+- `tools-and-checks.md`: proving a task (every tool, the scripted run, the
+  bench, the graphics lock, the tests, the .NET build).
+- `game-clock.md`: anything timed.
+- `sea-and-waves.md`: the waves, surf, foam, wake, spray.
+- `weather-and-storms.md`: wind, storms, the pace's settings and flags.
+- `sky-and-light.md`: clouds, the day, the Editor's view, shaders.
+- `islands-and-land.md`: the islands and the village.
+- `the-start.md`: the start, the starting wind, the gust, washing up.
+- `flax-and-the-loom.md`: carrying things, flax, the woven sail.
+- `boats-and-sailing.md`: hulls, sails, rudder, anchor, boat checks.
+- `player-and-hands.md`: moving, hands, the body, the screen.
+- `saves-and-settings.md`: the save's versions, settings, playtest notes.
+- `life.md`: birds, fish, the reef.
+- `sound.md`: any sound, and measuring it.
+- `net-and-voice.md`: two players, the voices, `net.mjs`.
+
+When a task changes how a thing works or is checked, update its topic file
+(add a new one, and a line here, for a new area).
 
 ## What's in git
 
 The scene and materials are generated but committed (text YAML). `Library/`,
-`Temp/`, `Logs/`, `UserSettings/` and the IDE files are ignored. Line endings
+`Temp/`, `Logs/`, `UserSettings/`, `Builds/` and the IDE files are ignored, as
+is the robot figure (`Assets/Starter Assets`, copied in by hand). Line endings
 are LF; Windows tools that write CRLF need fixing before a commit.

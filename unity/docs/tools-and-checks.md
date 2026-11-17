@@ -1,0 +1,188 @@
+# The tools and the checks
+
+Every tool is in `tools/` at the repo's root and says what it does in its
+first line and with `--help`. Run them from the repo's root
+(`node tools/<name>.mjs`); from `unity/`, `node ../tools/<name>.mjs`.
+
+## Every tool
+
+The everyday ones, in the order a task uses them. Which to run for a change
+is the backlog's "checks, in layers" (`docs/backlog/README.md`); the times are
+from there.
+
+| Tool | What it proves | Takes |
+|---|---|---|
+| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`); ends "no errors" | seconds |
+| `compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
+| `tests.mjs [--quiet]` | the EditMode tests (`tools/tests.cs`): a line a test, then "all passed"; exits 1 on a failure | |
+| `dotnet test core` | the weather's and the sea's numbers without Unity (below) | seconds |
+| `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
+| `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
+| `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`net-and-voice.md`) | 5 to 10 min together |
+| `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
+
+The rest, each in its area's file:
+
+- `film.mjs`, `tour-spread.mjs`, `tour-editor.mjs`: below.
+- `weather.mjs`, `pace.mjs`, `storm.mjs`, `tools/weather.cs`:
+  `weather-and-storms.md`.
+- `sky.mjs`, `editview.mjs`: `sky-and-light.md`.
+- `surf.mjs`, `water.mjs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
+  `surf.cs`: `sea-and-waves.md`.
+- `polar.mjs`, `fast.mjs`, `rudder.mjs`: `boats-and-sailing.md`.
+- `landing.mjs`, `washup.mjs`: `the-start.md`.
+- `flax.mjs`, `loom.mjs`: `flax-and-the-loom.md`.
+- `sound.mjs`: `sound.md`.
+- `net.mjs` and its modes: `net-and-voice.md`.
+- `shots.mjs <folder>`: screenshots aboard each boat and from the overview
+  camera; leaves Play mode stopped.
+- `python tools/sheet.py <folder>`: a contact sheet of a folder of
+  screenshots (`sheet.png`).
+- `backlog.mjs`: the backlog (`docs/backlog/README.md`).
+- `lint-install.mjs`: once a clone, has git refuse a commit that breaks the
+  rules.
+- `release.sh` (and `release.mjs`, ported but not yet run): packs the Windows
+  build and publishes a GitHub release. Builders never run it.
+
+## On the PC and the Mac (T02)
+
+`tools/*.mjs` run the same on both. `tools/lib/machine.mjs` is what differs:
+the build's place and menu (**Boat > Build Windows** into `Builds/Windows` on
+the PC, **Boat > Build Mac** into `Builds/Mac` on the Mac; not in git),
+starting and stopping it, the save folder and the build's settings.
+`tools/lib/editor.mjs` drives the Editor, always this project's by
+`--project-path`, so another open Editor is never sent a command. Still in
+shell: `release.sh`.
+
+## The graphics lock (T07)
+
+The PC has two clones with an Editor each, sharing one graphics card, one save
+folder and one settings key.
+
+- `tools/lib/lock.mjs` is a machine-wide lock: the file
+  `boatgame-graphics.lock` in the user's temp folder
+  (`%USERPROFILE%\AppData\Local\Temp` on the PC), naming its holder's folder,
+  tool, pid and start time.
+- Taken before they begin by: `bench.mjs`, `film.mjs`, `shots.mjs`,
+  `sky.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
+  pictures (`sizes`, `seas`, `horizon` with a folder) and its `net` and
+  `save`, `landing.mjs`, `net.mjs` and `tour.mjs` (its slowest frames are
+  measured through the whole run, and its load would spoil a bench beside it).
+- A tool that finds it held prints
+  `graphics lock: waiting for <folder> (<tool>, pid <n>) since <time>` and
+  waits, then `graphics lock: taken at <time>, after waiting ...`.
+- Freed when the tool exits. A holder that died is taken over at once (its pid
+  gone); one that stopped beating (every 30 s) after 20 minutes.
+- A tool started by the holder shares it (`BOAT_GRAPHICS_LOCK_TOKEN`);
+  `BOAT_GRAPHICS_LOCK` names another file (the tests).
+- A stuck lock: read the file, and delete it only if its pid is not running.
+- Compiling, the tests and an import are not locked.
+
+## The scripted run (`tools/tour.mjs`)
+
+Has it got harder to play, or worse. It plays the same test scenes every time
+and writes a line of numbers for each to the machine's own kept file, then
+shows what changed.
+
+- Kept files, chosen by `tools/lib/machine.mjs` (T03; the two machines' runs
+  differ): `tools/tour.txt` (`tools/tour-quick.txt`) on the PC,
+  `tools/tour.mac.txt` (`tools/tour-quick.mac.txt`) on the Mac. A file named
+  on the command line is used as given. Commit your machine's file.
+- The test scenes: walking the beach, one's own body in one's own view, the
+  first crossing (the first trip, `the-start.md`), leaving the starting island,
+  leaving the village by oar and by sail, the open sea, tied at the dock, over
+  the side and back aboard in fair weather and in the storm, the storm holding
+  on and not, swimming at the raft, lost 300 m from it in the open sea and
+  washed up (B11), the open sea before the wind under the raft's own sail and
+  then the woven one (B10, scene 16, the whole run only).
+- What `Play/Probe` (the measurer) gives each: how far the raft got and
+  whether in the intended direction, aground, tilt, how the sea carried it,
+  aboard, the slowest frame, the view inside something solid or one's own
+  body, the crossing's minutes, and the sound (`sound.md`).
+- **The game runs it itself in a build** (`Play/TourRunner`, `-tour <file>`):
+  the game clock is scripted from the first frame (one physics step a frame,
+  the shared clock from a fixed moment, the islands' ground made in the frame
+  it is asked for), so it runs about five times faster than real time in a
+  small window, needs no Editor between steps, and **every run on one build
+  gives the same lines** (B42: the file's last line, a hash of every line but
+  the slowest frames and the wall time, is the same).
+- The build is made first only if code, a shader or the scene changed; if that
+  build fails, it stops: build by hand.
+- `tour.mjs quick from 1200`: the world's clock begins there, the first
+  crossing in later weather (B35); its lines go to `Builds/tour-from.txt`.
+- `tour.mjs [quick] repeat <n>`: runs it n times and prints, line by line,
+  whether they agreed and the spread where not (`tools/tour-spread.mjs`; the
+  runs in `Builds/repeat/`).
+- `tour.mjs quick times <x>`: the whole game x times as fast a frame
+  (`Builds/tour-times.txt`).
+- `TOUR_ARGS` passes more to the game. `TILT` lines in `Builds/tour.log` say
+  when and how each new worst tilt came.
+- Run it after a change to the raft, the sea, the islands or the player. It is
+  the cheap check: run it before looking at any picture. Its storm scenes are
+  chaotic and prove less than the calm ones.
+- On the Mac its lines leave out how near one's own body came to the view (the
+  robot figure is not in git, `player-and-hands.md`).
+- The old scripted run driven through the Editor: `node tools/tour-editor.mjs`
+  (ten minutes).
+
+## Frame rate
+
+- **Judged on a build, not in the Editor:** `node tools/build.mjs`, then
+  `node tools/bench.mjs [width height] [out.csv] [more arguments for the game]`
+  (default 2560 1440): the table of seventeen views (`FrameMeter`,
+  `-bench <file>`). B17 added the starting island's beach, the village and the
+  dock at night, under water over the reef, the storm and the surf; B09
+  `flax`, 3.5 m from a stand of it, and `-no-flax` the same view without.
+  251 to 485 fps at 2560x1440 on an RTX 4080 Super; about five minutes; a
+  window opens. The target is 60 fps on an RTX 4070 at 1440p.
+- e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
+  run that from Bash, as PowerShell drops the `""`.
+- A run is judged as the median of three no more than 7% below the tip's (the
+  PC's own noise is 4 to 7%; `docs/backlog/README.md`).
+- **What costs the main thread:** every Update, LateUpdate, FixedUpdate and
+  OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
+  (`Scripts/Play/Cost.cs`); the benchmark writes each view's costs beside its
+  table (`<name>.costs.txt`). Give a new component's updates the same line.
+- **A flicker or a hitch:** `node tools/film.mjs <folder> [seconds, default 10]`
+  films Play mode (small pictures thirty times a second and `frames.csv`,
+  `FrameMeter.Record`) and prints where the picture jumped and came straight
+  back. Stills can't show these.
+
+## The tests
+
+`unity command test run` stalls in this project (it never returns), so
+`tools/tests.cs` runs the NUnit tests through `script eval`. It finds them
+itself (T05): every class with a `[Test]` method in the Editor's assembly
+(`Editor/Tests/`), by reflection, so a new test file needs nothing more; it
+ends with a count a class and the number of classes.
+
+## Without Unity (T08)
+
+`dotnet test core` (from the repo's root, .NET 8 or later):
+
+- builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
+  `PaceSettings.cs`, `IslandPlan.cs`, `SkyFigures.cs`, `SurfPeriods.cs` and
+  `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
+  Unity's `Vector2`, `Vector3` and `Mathf` (Unity's own formulas);
+- runs `StormTests`, `WeatherTests` and `IslandTests` and checks the Editor's
+  kept answers (`core/Tests/editor-numbers.txt`): storms, the stormy seas, the
+  home waters and the weather ahead identical; the sea's height and velocity
+  at 100 places and times within 1 cm and 3 cm/s (the Editor's Mono works a sum
+  of floats at double precision, the .NET build at single, so the sea's last
+  bits differ, at most 4.6 mm and 1.7 cm/s, while every table printed is
+  identical).
+
+What reaches into the engine stays apart in its own file of the same class:
+`Sky.cs` beside `SkyFigures.cs`, `Pace.cs` beside `PaceSettings.cs`,
+`SeaWavesForJobs.cs` (the jobs' and the surf's Unity maths),
+`WeatherAheadInPlay.cs` (`StormIn`), `Surf.cs` beside `SurfPeriods.cs`. A file
+added to the core must not touch the engine; one that does breaks
+`dotnet build core`.
+
+- `node tools/weather.mjs <the table> --core` prints a table from the .NET
+  build; `--both` asks both and says where they differ. The tables' code is
+  `WeatherTables` for both.
+- After changing the weather or the sea, `node tools/weather.mjs kept` (out of
+  Play mode) writes the Editor's answers again; commit them with the change.
+- A change there is still compiled and tested in the Editor before a merge
+  (`docs/backlog/README.md`, "Without Unity").

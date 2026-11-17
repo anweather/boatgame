@@ -5,7 +5,7 @@ Dated 2026-11-17, updated overnight (rewritten whole; the history is in git and 
 
 ## Read first
 
-1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (where things are; driving the Editor; the checks).
+1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (the map: where things are, the top gotchas; the detail in `unity/docs/`).
 2. `docs/backlog/README.md`: who does what, two builders on two machines, how a task is worked.
 3. `node tools/backlog.mjs next` (the backlog is `docs/backlog/tasks.json`; `docs/BACKLOG.md` is made from it).
 4. `.claude/skills/next-task/SKILL.md`: the curator's loop.

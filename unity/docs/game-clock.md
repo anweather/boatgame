@@ -1,0 +1,47 @@
+# The game clock
+
+`GameClock` (`Scripts/Sea/GameClock.cs`) is the one clock the whole game tells
+the time by. The decision and its "As built", with the list of what may read
+real time and why: D17, `docs/adr/0017-one-game-clock.md`.
+
+## What it tells
+
+- `Now`: for the waves.
+- `World`: for the day, the weather, the clouds and the living things. The
+  test's F5 hurries it on.
+- `Time`, `Step`, `PhysicsStep`, `Frame`: this machine's game time.
+- `Next` and `Reached`: work done every so often on whole steps of game time.
+- `FrameTookSeconds`: a frame's real length, for a measure.
+- Its source: real, the host's, or scripted (`GameClock.Source`).
+- The multiplier makes the whole game faster, physics too (Shift F5). F4 puts
+  both the hurried world and the multiplier back.
+- The weather runs on its own time made from `World` (`Pace.Weather`,
+  `weather-and-storms.md`).
+
+## The rule
+
+- Game code tells the time by `GameClock` only, and only it sets
+  `Time.timeScale` and `Time.captureDeltaTime`.
+- `node tools/lint.mjs` (rule `clock`) fails a new direct read. The
+  exceptions are its `clockFree` list: the Editor's own code, the clock
+  itself, the menu (`PauseMenu`, `Settings`), the frame meter and the cost
+  lines, the voices (`NetVoice`), the playtest notes' file names (`HelmHud`,
+  `DateTime.Now`), a test's own timeout (`Probe`'s `asked`), a test's own wall
+  time and report (`TourRunner`'s `began`, `NetSession`'s report a second
+  apart).
+- A tool that wants one moment sets `GameClock.Source` and puts it back.
+- Work done every so often, so it falls on the same physics step at any
+  multiplier:
+
+  ```cs
+  if (GameClock.Reached(next)) { next = GameClock.Next(1f); ... }
+  ```
+
+## The multiplier's limits (B42)
+
+- The way made is the same to a metre at 1 to 16 times; the time taken is not
+  the same to a second (the first crossing 5 min 50 s or 5 min 54 s): what
+  runs once a frame (the player's movement) steps differently.
+- Springs stepped each frame step at most 0.05 s (`StepAtMost`), so above 4
+  times they fall behind game time. At 8 times, before that limit, the storm
+  threw the view to infinity.

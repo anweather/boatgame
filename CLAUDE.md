@@ -25,7 +25,7 @@ answer the question first.
   fields or lines, and no `///` summaries, in C# or shader code you add or
   change. A comment goes stale, costs every later change, and can excuse
   code that does the wrong thing. Say it with names and tests; a decision
-  goes in an ADR, how to use a thing goes in `unity/CLAUDE.md`.
+  goes in an ADR, how to use a thing goes in its topic file in `unity/docs/`.
   `node tools/lint.mjs` checks it: a comment already in the code is a
   warning (they are being taken out, task C02), one on a new or changed
   line is an error and fails the task and the commit
@@ -37,3 +37,12 @@ answer the question first.
 - **Say it plainly to the user:** a task by what it does, not its number
   alone; what the player would see, not the project's coined words.
 - Line endings are LF.
+
+## Where to look
+
+- `unity/CLAUDE.md`: the Unity project's map, its rules and top gotchas, and
+  which topic file in `unity/docs/` has the detail for each part of the game.
+- `docs/backlog/README.md`: how a task is taken, built, proved and merged.
+- `docs/HANDOFF.md`: where the work stands, and what is built.
+- `docs/GLOSSARY.md` (and `docs/backlog/L01-agreed-words.md`): the words.
+- `docs/DECISIONS.md` and `docs/adr/`: why things are as they are.

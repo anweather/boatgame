@@ -29,7 +29,7 @@ that moves for that reason cannot tell a real cost from a different sky.
 - With the home waters set to 1 and to 0 (`-home-share`), and the storm
   interval at 1.5 and at 3 days: each view's median of three within the
   PC's noise (7%) of the others.
-- Three runs on the tip, the new numbers in `unity/CLAUDE.md` beside the
+- Three runs on the tip, the new numbers in `unity/docs/tools-and-checks.md` beside the
   old, and the curator's 7% rule written into `docs/backlog/README.md`
   ("One task", the checks) in place of each spec's "within 3%".
 - `node --test "tools/**/*.test.mjs"`; lint clean.

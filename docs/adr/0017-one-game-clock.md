@@ -33,7 +33,7 @@ Parent: D3 (the sea runs on a shared clock).
     threads as it goes. `Probe.Hurry` and `PolarProbe` set the multiplier in
     the Editor and put it back.
   - **What may read real time** (the only exceptions, listed in
-    `tools/lint.mjs`, `clockFree`, and in `unity/CLAUDE.md`): the clock
+    `tools/lint.mjs`, `clockFree`, and in `unity/docs/game-clock.md`): the clock
     itself, the menu (`PauseMenu`, `Settings`), the frame meter and the cost
     lines, the voices, the playtest notes' file names, a test's own timeout
     (`Probe` ends a test scene nobody has asked about in 15 s) and a test's own

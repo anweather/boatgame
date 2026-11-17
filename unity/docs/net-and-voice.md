@@ -1,0 +1,59 @@
+# Playing together and the voices
+
+Code in `Assets/Boat/Scripts/Net/`. Ported from the 5e game (D1,
+`docs/adr/0001-unity-infrastructure-from-the-5e-game.md`): Netcode for
+GameObjects, one player hosting.
+
+## What is where
+
+- `NetSession`: host or join, by address or by a Relay join code; the debug
+  panel's buttons, and command-line flags for tests.
+- `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
+  also the starting wind, the gust's moment and place and the new mast
+  (`the-start.md`), loose things (`LooseShared`, the pulls list and their RPCs)
+  and the loom (`loomSince`, `loomWoven`, `FitRpc`; `flax-and-the-loom.md`).
+- `NetBoat`: the host runs each boat; the others get a moved copy and its
+  sail, rudder, oars and water; also its spare and its cloth.
+- `NetSailor`: each machine runs its own player and tells the others where it
+  is **on its boat's deck**, not in the world; elsewhere it is a body to see
+  and, on the host, one of the boat's crew. `NetSailor.PullAboard`: a crew
+  mate pulls one aboard.
+- `NetVoice`: voices, ported from crew-build. One Vivox channel a session,
+  each voice played from its speaker's head by Unity's own 3D sound; a speaker
+  holding the horn carries several times as far; online sessions only. The
+  weather's sounds duck under a voice (`sound.md`).
+- The project is linked to Unity Cloud, with Relay and Vivox on.
+- Netcode's rigidbody holds a body kinematic until spawned (`Boat.SetUpBody`).
+
+## Two players, checked: `tools/net.mjs`
+
+`node tools/net.mjs <folder> [seconds] [local | online] [mode]` runs two
+copies of the build on this machine (build first, `node tools/build.mjs`), one
+hosting and one joining (the joiner takes the tiller), and prints whether they
+agree. It passes `-aboard`, copies the save folder and the settings aside
+before and puts them back after, and takes the graphics lock. `stopGames`
+stops only this clone's build, by its path, never another clone's.
+
+- `net.mjs <folder> 30`: the everyday check: two players and a rudder at 35
+  degrees.
+- `build` (90): the two build the raft together by script
+  (`Net/NetBuildTest`: each carries a part to the frame, one is dropped and
+  taken again, both reach for one part at the same moment, the host lays the
+  rest). Prints whether they agreed on every part, how far apart they had a
+  part lying still, how near a carried part was to its carrier, that both made
+  the raft in one place, and who won the race on each machine; the loser saves
+  a picture of the winner carrying (`watching-the-other-carry.png` in its film
+  folder).
+- `breeze` (170), `gust` (120), `washup` (140): `the-start.md`.
+- `save` (50): `saves-and-settings.md`.
+- `flax` (90), `sail` (100): `flax-and-the-loom.md`.
+- `warp` (60, `online`): both begin wrecked on the starting island, as a
+  played game does, and the host skips ahead to the village and hurries time
+  on (the joiner should come with it and keep its hour).
+- `online` alone (45): two players meeting through Relay by a join code, and the voices
+  tried (a recording played into the host's, the joiner's level heard).
+- Other modes: `pull`, `edge`, `tie`.
+- In a session started by hand: the debug panel's buttons (Esc frees the
+  mouse).
+- `tools/pace.mjs net`: two players at the host's pace
+  (`weather-and-storms.md`).
