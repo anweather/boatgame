@@ -690,3 +690,8 @@ entry is in `docs/backlog/README.md`.
   - The Editor rewrites `Sky.mat`'s `_CirrusCover` (0.3 to 0.85) whenever it opens; the stash "PC
     Sky.mat drift before B44 check" holds one such change.
 - For the user: none.
+- Merged by the curator (2026-11-17), its judgement call: the frame rate rose 4 to 23% on the PC, every
+  other check passed, and the hash's move is not a sign of changed play: B44's new ambient light alone
+  gave the same hash as the old ambient light with B44's scene, and one unused field on `Sky` moved the
+  tip's hash. The scripted run's steadiness against such changes is its own task (T04). The PC's
+  builder of the next task records the PC's new expected numbers from this tip.
