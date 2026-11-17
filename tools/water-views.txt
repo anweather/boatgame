@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov]      Close water, for judging its look (tools/water.sh).
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov]      Close water, for judging its look (tools/water.mjs).
 # Fair weather behind the cold front (clock 2400). The sun at 15.5 h is in the west.
 sunward     2400  15.5   0 2.5  0  262  -6
 downsun     2400  15.5   0 2.5  0   82  -6

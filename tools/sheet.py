@@ -1,4 +1,4 @@
-# A contact sheet of a folder of screenshots (tools/sky.sh), three across: python tools/sheet.py <folder>
+# A contact sheet of a folder of screenshots (tools/sky.mjs, tools/water.mjs), three across: python tools/sheet.py <folder>
 import sys, glob, os
 from PIL import Image, ImageDraw
 folder = sys.argv[1]

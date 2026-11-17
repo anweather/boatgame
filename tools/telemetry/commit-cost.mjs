@@ -9,7 +9,7 @@
 // It reads the token counts Claude Code already logs (~/.claude/projects/**/*.jsonl), so measuring costs
 // the agent nothing. "This commit's work" is every reply since the last commit on this VM, or since
 // boot for the first one. Ported from the 5e game (tools/workers/commit-cost.mjs, D1). Here
-// tools/telemetry/install.sh puts it in the prepare-commit-msg hook as the Host role, counting only
+// tools/telemetry/install.mjs puts it in the prepare-commit-msg hook as the Host role, counting only
 // this project's transcripts; tools/telemetry/feature-costs.mjs reports on the trailers.
 import fs from 'node:fs';
 import os from 'node:os';
