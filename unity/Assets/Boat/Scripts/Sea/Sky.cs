@@ -258,7 +258,12 @@ public partial class Sky : MonoBehaviour
         }
         nextAir = -1f;
         RenderSettings.skybox = material;
-        if (Application.isPlaying) MakeProbe();
+        if (Application.isPlaying)
+        {
+            MakeProbe();
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += FlashOutOfProbe;
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += FlashBack;
+        }
         else
         {
             MakeEditorProbe();
@@ -275,6 +280,8 @@ public partial class Sky : MonoBehaviour
     {
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= ShowAsPlayed;
         UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= PutBack;
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= FlashOutOfProbe;
+        UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= FlashBack;
         if (Instance == this) Instance = null;
         Shader.SetGlobalVector(StormsRectId, Vector4.zero);
         Shader.SetGlobalVector(ShadowRectId, Vector4.zero);
@@ -290,6 +297,25 @@ public partial class Sky : MonoBehaviour
         probeRender = -1;
         ambient?.Dispose();
         ambient = null;
+    }
+
+    static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
+    Vector4 flashOutside;
+    bool flashHidden;
+
+    void FlashOutOfProbe(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
+    {
+        if (cam.cameraType != CameraType.Reflection) return;
+        flashOutside = Shader.GetGlobalVector(FlashColorId);
+        flashHidden = true;
+        Shader.SetGlobalVector(FlashColorId, Vector4.zero);
+    }
+
+    void FlashBack(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
+    {
+        if (!flashHidden || cam.cameraType != CameraType.Reflection) return;
+        flashHidden = false;
+        Shader.SetGlobalVector(FlashColorId, flashOutside);
     }
 
     void Update()

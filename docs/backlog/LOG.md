@@ -2456,3 +2456,55 @@ entry is in `docs/backlog/README.md`.
   is no longer steered in the air.
 - For the user: should a jump from a low raft still reach the dock from deep in a trough (higher jump, or a longer
   scramble), or is falling in there right?
+
+## B74 The glass sea reflects: the clouds clearly, the stars at night, far lightning only faintly (2026-11-18, Done)
+- Did: where the water is smooth enough (glass), `Sea.shader` turns the reflected ray into a place on the screen and,
+  where the camera's picture shows open sky there, reflects that picture (`SkyOnScreen`): the clouds, the air, the
+  stars and the moons as sharp as the sky, bent by the swell; elsewhere the sky probe as before (128 texels, which blurred
+  the clouds and lost the stars). Never more than 70% reflected (`GlassMirrorMost`), so the sea's own colour shows
+  under it toward the horizon; by night what the screen's sky has brighter than the probe's blurred one (the stars) is
+  reflected at 60% at least (`StarsInGlass`), as the brightest of a few taps so a star the swell shrinks stays two or
+  three pixels and a short streak. Far lightning: the water's own light from a flash falls off from the flash
+  (`_SeaFlashAt`, 2.5 km) instead of one brightness over the whole sea; near the horizon the sky's picture in the
+  water is held no brighter than the probe's while a far flash (6 km and more) has lately lit its cloud, with a faint
+  glow toward the latest (`_SeaFarFlash`, kept as the cloud pass keeps the lit cloud); and the probe is drawn with
+  the flash's light off (`Sky.FlashOutOfProbe`), as a probe drawn in a flash held it, and the ambient light, for 2 s.
+  Two bench views, `glass` and `glass-night` (`CalmWater.held`). `tools/glass.mjs --reflect`, `tools/reflect.py`,
+  `calm.mjs --film-seconds --no-lightning` and the film's whole-sea numbers; `storm.mjs glow` sets the new sea flash.
+- Proved:
+  - Far lightning (`node tools/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`:
+    glass at night off the home island, 80 s with every flash drawn, 159 flashes from storms 15 to 60 km off;
+    the sea's mean brightness frame to frame, and the middle of 72 patches of it): before, 99 frames changed by more
+    than 2%, up to +12.4%, the middle patch up to +16.2% and every patch at once brightening (the whole sea); after,
+    3 frames, +2.2 to +2.7% (the faint glow on the water toward the flash, at the horizon), the middle patch at most
+    +1.3%; with the lightning off (an earlier state of this change), 0 frames, at most +1.6%. Pictures `7-far-flash-before.jpg` (the whole sea up),
+    `8-far-flash-after.jpg` (the cloud lit, the water not). A near flash still lights the water
+    (`glass.mjs --reflect`, its light set by hand 2 km ahead at night): the water below the horizon +135%
+    (`6-near-flash-lights-the-water.jpg`).
+  - The reflection's strength (`node tools/glass.mjs <folder> --reflect`, level with the horizon from 2.5 m, a 60 degree
+    view; the water's mean against the sky's the same angle above): by day 0.69 at 2 degrees, 0.70 at 5, 0.46 at 10,
+    0.22 at 20; at dusk toward the sun 0.32 (the sun's glare above the horizon), 0.70, 0.46, 0.16; at night 0.91, 0.70,
+    0.56, 0.31. Pictures `1-day.jpg`, `2-dusk-toward-the-sun.jpg` (sky above, water below).
+  - The stars (the same, at night, the sky held clear and the water held glass): 190 stars 2 to 25 degrees up, 205 in
+    the water 2 to 25 degrees down (1.08; a star in the water is a small peak 12 levels over the ring 3 to 4 pixels
+    round it); with the wind back (3 m/s, small waves 105 mm against 11 mm) 321 up and 1 in the water. Pictures
+    `3-night-stars-in-the-glass.jpg`, `4-night-stars-close.jpg`, `5-night-wind-back-stars-gone.jpg`.
+  - Frame rate on a build (`bench.mjs`, 2560x1440, once): glass 309.6 fps, glass-night 311.7, fair-sea 293.9 (B78's
+    302.1: 2.7% under), aboard-fair 350.4 (B65's 353.3).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 24 classes); the core tests (71 passed: a
+  change under `Scripts/Sea/`, none to the numbers); tool tests (57 passed; `calm.mjs`, `glass.mjs`, `storm.mjs`,
+  `reflect.py` changed); the quick scripted run, identical to the kept file (2e4069d35e4a) but the slowest frames
+  (`tools/tour-quick.txt`); the full run as the starting baseline (6128f5024426, only the slowest frames moved); frame
+  rate once on a build (above); the spec's own checks (above). Not build and two players: no MonoBehaviour or asset
+  added, nothing shared or saved (the reflection is looks only, worked out from each machine's own picture; the flash
+  kept for the sea follows the flashes, which follow the shared clock), and B73 ran it on the PC two merges ago.
+- Not proved: how it looks to play (the pictures). The stars in the water are fainter and smaller than in the sky (the
+  swell's curve shrinks them; `4-night-stars-close.jpg`). The star count was taken with the sky held clear and the
+  water held glass (`CalmWater.held`), as the clear sky's own weather ends the calm; the glass skip's place had cloud
+  over it at night.
+- Found on the way: a reflection probe drawn while a flash lit a cloud held that light in the water and the ambient
+  light for its 2 s (fixed here). At night the water's brightness steps by up to 7% now and then with no lightning at
+  4 times the game's speed, probably the moon's light dimming under a passing cloud (`Sky`'s light over the view
+  follows the cloud over it; not traced); at 1 times it is under 2%.
+- For the user: are the stars in the glass bright enough, or should they show larger (short streaks now)? Is 70% the
+  right most the glass reflects toward the horizon, or should it be more of a mirror?

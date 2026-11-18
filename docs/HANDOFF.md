@@ -111,6 +111,9 @@ Since the last handoff:
   glass with only the swell under it and the sky, the clouds and an island stand in it (the small waves 7 mm from
   17 to 19 cm before); the calm spreads from upwind, and the wind comes back as a band of dark ruffled water from
   upwind that reaches you as the wind does. For looks only (`CalmWater`; what floats is unchanged). `tools/calm.mjs`.
+- **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
+  as above, bent by the swell, never more than 70% reflected; at night the stars show in it; a far storm's lightning
+  is only a faint glow on the water toward it, a near one still lights the water. `tools/glass.mjs --reflect`.
 - **See past the sail** (B77, the user's playtest): aboard, the sail goes see-through in a fine screen-door pattern
   where it is within a few metres of your eyes and near the middle of your view, so the way ahead shows through
   (81% of it); its edges, its shadow and how everyone else sees it are unchanged (`SailSeeThrough`, `Boat/Sail`).

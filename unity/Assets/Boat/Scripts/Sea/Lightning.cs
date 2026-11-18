@@ -18,6 +18,7 @@ public class Lightning : MonoBehaviour
     [Tooltip("How far a flash lights the sea and the boat as brightly as half its full light (m).")]
     public float reach = 4000f;
     public const float DrawnApart = 0.5f;
+    public const float SeaFlashReach = 2500f;
 
     Light lamp;
     LineRenderer bolt;
@@ -33,6 +34,9 @@ public class Lightning : MonoBehaviour
 
     /// <summary>How brightly the flash going on now lights the view (0 none), where it is, and whether it strikes the sea.</summary>
     public float Brightness { get; private set; }
+    public const float CloudKeeps = 0.93f, FarFrom = 6000f;
+    float kept;
+    Vector3 keptAt;
     public Vector3 Place { get; private set; }
     public bool Striking { get; private set; }
 
@@ -41,7 +45,8 @@ public class Lightning : MonoBehaviour
     readonly Vector3[] path = new Vector3[18];
 
     static readonly int FlashColorId = Shader.PropertyToID("_FlashColor"), FlashPlaceId = Shader.PropertyToID("_FlashPlace"),
-        SeaFlashId = Shader.PropertyToID("_SeaFlash");
+        SeaFlashId = Shader.PropertyToID("_SeaFlash"), SeaFlashAtId = Shader.PropertyToID("_SeaFlashAt"),
+        SeaFarFlashId = Shader.PropertyToID("_SeaFarFlash");
     static readonly Color Tint = new(0.72f, 0.82f, 1f);
 
     void OnEnable()
@@ -79,6 +84,8 @@ public class Lightning : MonoBehaviour
     {
         Shader.SetGlobalVector(FlashColorId, Vector4.zero);
         Shader.SetGlobalVector(SeaFlashId, Vector4.zero);
+        Shader.SetGlobalVector(SeaFlashAtId, Vector4.zero);
+        Shader.SetGlobalVector(SeaFarFlashId, Vector4.zero);
         foreach (var o in new Object[] { lamp != null ? lamp.gameObject : null, bolt != null ? bolt.gameObject : null, boltMaterial, rumble, crack })
             if (o != null)
             {
@@ -98,7 +105,7 @@ public class Lightning : MonoBehaviour
         long spellNow = (long)System.Math.Floor(now / spell);
 
         // The brightest flash going on now, of every storm round the view.
-        float bright = 0f, flicker = 0f;
+        float bright = 0f, flicker = 0f, atFlash = 0f;
         Vector3 place = Vector3.zero;
         bool strike = false;
         int strikeKey = 0;
@@ -132,6 +139,7 @@ public class Lightning : MonoBehaviour
                 float here = f * Mathf.Lerp(0.5f, 1f, storm.storm) / (1f + distance * distance / (reach * reach));
                 if (here <= bright) continue;
                 bright = here;
+                atFlash = f * Mathf.Lerp(0.5f, 1f, storm.storm);
                 flicker = f;
                 place = where;
                 strike = toSea;
@@ -148,6 +156,11 @@ public class Lightning : MonoBehaviour
         Shader.SetGlobalVector(FlashColorId, (Vector4)(Tint * (flicker * 2.2f)));
         Shader.SetGlobalVector(FlashPlaceId, new Vector4(place.x, place.y, place.z, 0f));
         Shader.SetGlobalVector(SeaFlashId, (Vector4)(Tint * (bright * 1.5f)));
+        Shader.SetGlobalVector(SeaFlashAtId, new Vector4(place.x, place.z, bright > 0f ? atFlash * 1.5f : 0f, SeaFlashReach));
+        float far = bright > 0f ? flicker * Mathf.Clamp01((new Vector2(place.x - eye.x, place.z - eye.z).magnitude - FarFrom) / FarFrom) : 0f;
+        kept *= CloudKeeps;
+        if (far > 0f && far >= kept) { kept = far; keptAt = place; }
+        Shader.SetGlobalVector(SeaFarFlashId, new Vector4(keptAt.x, keptAt.y, keptAt.z, kept > 0.005f ? kept : 0f));
         lamp.enabled = bright > 0.01f;
         if (lamp.enabled)
         {

@@ -128,6 +128,8 @@ public class FrameMeter : MonoBehaviour
             sky.held = ownWeather ? null : (at, into) => weather.Hold(sky.seed, at, into);
         }
         if (sea != null) sea.weather = weather.Sea;
+        CalmWater.held = weather.glass > 0f ? weather.glass : -1f;
+        CalmWater.Again();
         var helm = FindFirstObjectByType<Helm>();
         if (helm != null)
         {

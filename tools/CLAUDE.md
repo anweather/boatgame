@@ -130,10 +130,12 @@ shows what changed.
 
 - **Judged on a build, not in the Editor:** `node tools/build.mjs`, then
   `node tools/bench.mjs [width height] [out.csv] [more arguments for the game]`
-  (default 2560 1440): the table of seventeen views (`FrameMeter`,
+  (default 2560 1440): the table of nineteen views (`FrameMeter`,
   `-bench <file>`). B17 added the starting island's beach, the village and the
   dock at night, under water over the reef, the storm and the surf; B09
-  `flax`, 3.5 m from a stand of it, and `-no-flax` the same view without.
+  `flax`, 3.5 m from a stand of it, and `-no-flax` the same view without;
+  B74 `glass` and `glass-night`, the water held glass (`CalmWater.held`)
+  in no wind, by day and at night.
   251 to 485 fps at 2560x1440 on an RTX 4080 Super before T06; since T06, the
   median of three runs on the PC 266 (`island`) to 528 (`looking-down`); about
   five minutes; a window opens. The target is 60 fps on an RTX 4070 at 1440p.

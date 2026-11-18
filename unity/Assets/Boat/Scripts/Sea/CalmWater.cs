@@ -12,6 +12,7 @@ public static class CalmWater
     static float keep = 1f;
     static bool on;
     static Vector2 way = Vector2.right;
+    public static float held = -1f;
 
     static readonly int ById = Shader.PropertyToID("_SeaCalmBy"), CalmId = Shader.PropertyToID("_SeaCalm"), WayId = Shader.PropertyToID("_SeaCalmWay");
 
@@ -57,6 +58,14 @@ public static class CalmWater
         on = false;
         var sky = Sky.Instance;
         var cam = Camera.main;
+        if (held >= 0f && sea != null)
+        {
+            if (sea.weather.windToward.sqrMagnitude > 1e-6f) way = sea.weather.windToward.normalized;
+            float still = SeaWaves.Table(SeaWeather.Speeds, 0f);
+            for (int k = 0; k < Samples; k++) by[k] = new Vector4(still, held, 1f - held, 0f);
+            on = held > 0f;
+            return;
+        }
         var s = sky != null ? sky.Systems : null;
         if (sky == null || cam == null || s == null || !sky.driveSea || sky.force != null || double.IsNaN(s.weatherTime)) return;
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);

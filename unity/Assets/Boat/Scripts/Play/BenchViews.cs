@@ -10,6 +10,7 @@ public struct ViewWeather
     public Vector2 windToward;
     public float swellHeight, swellLength;
     public Vector2 swellToward;
+    public float glass;
 
     public const float NoStorm = -1f;
 
@@ -51,6 +52,14 @@ public struct ViewWeather
         w.stormKm = km;
         w.stormBearing = bearing;
         w.stormSize = size;
+        return w;
+    }
+
+    public readonly ViewWeather Glassy()
+    {
+        var w = this;
+        w.wind = 0f;
+        w.glass = 1f;
         return w;
     }
 
@@ -123,6 +132,8 @@ public static class BenchViews
         new() { name = "the-storm",     clock = 660,  hour = 15.5f, place = "the-storm",     weather = ViewWeather.StormOverhead },
         new() { name = "surf",          clock = 60,   hour = 10f,   place = "surf",          weather = TheFirstMorning },
         new() { name = "flax",          clock = 2400, hour = 15.5f, place = "flax",          weather = Fair },
+        new() { name = "glass",         clock = 2400, hour = 15.5f, at = new Vector3(0f, 2.5f, 0f), yaw = 150f, pitch = 2f, weather = Fair.Glassy() },
+        new() { name = "glass-night",   clock = 2400, hour = 22f,   at = new Vector3(0f, 2.5f, 0f), yaw = 150f, pitch = 2f, weather = Fair.Glassy() },
     };
 
     public static void Place(string place, int seed, out Vector3 at, out float yaw, out float pitch)

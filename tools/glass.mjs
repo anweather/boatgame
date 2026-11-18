@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The glass sea's skip point (B73, Shift F9), in Play mode in the open Editor: pressed four times (by day, at dusk, at night, by day again), each time after a few seconds the wind, the sun's height, the calm and tools/calm.cs's small waves, and with a folder a picture from the raft; then how long the calm holds and the wind after it, the game run faster.
+// The glass sea's skip point (B73, Shift F9), in Play mode in the open Editor: pressed four times (by day, at dusk, at night, by day again), each time after a few seconds the wind, the sun's height, the calm and tools/calm.cs's small waves, and with a folder a picture from the raft; then how long the calm holds and the wind after it, the game run faster. With --reflect (B74) and a folder: three presses, each with a picture level with the horizon and the reflection's strength above and below it (tools/reflect.py), at night the sky held clear (and the water held glass, CalmWater.held, as the clear sky's own wind would end the calm) and the stars counted in the sky and in the water, a near flash's light on the water, and the stars again at night once the wind is back.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -7,13 +7,16 @@ import * as editor from './lib/editor.mjs';
 import { here, root } from './lib/machine.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/glass.mjs [folder] [--settle 8] [--times 8] [--no-after]
-  --settle: seconds of game time after each press before the numbers; --times: how much faster the game runs while waiting for the wind to come back; --no-after: stop after the presses`;
+const usage = `node tools/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--reflect]
+  --settle: seconds of game time after each press before the numbers; --times: how much faster the game runs while waiting for the wind to come back; --no-after: stop after the presses;
+  --reflect: by day, at dusk and at night only, a level picture each and the reflection measured, and the stars in the water again with the wind back (the night held)`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
 const folder = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : null;
 const settle = flag('--settle', 8), times = flag('--times', 8);
+const reflect = args.includes('--reflect') && folder;
+const fov = 60;
 const check = readFileSync(path.join(root, 'tools', 'calm.cs'), 'utf8');
 const r = async (code) => editor.text(await editor.evaluate(code));
 const meant = { day: [20, 90], dusk: [-6, 3], night: [-90, -18] };
@@ -36,6 +39,50 @@ cam.transform.SetPositionAndRotation(new UnityEngine.Vector3(at.x, Sea.Instance.
   for (let n = 0; n < 50 && !(existsSync(shot) && statSync(shot).size > 0); n++) await editor.tryEvaluate('return 1;');
 }
 
+const py = (...a) => execFileSync(here.python, [path.join(root, 'tools', 'reflect.py'), ...a.map(String)], { encoding: 'utf8' }).trim();
+
+async function levelShot(name, yawFrom, before = '') {
+  await r(`var cam = UnityEngine.Camera.main; ${yawFrom}
+float yaw = UnityEngine.Mathf.Atan2(d.x, d.y) * UnityEngine.Mathf.Rad2Deg; var at = cam.transform.position; cam.fieldOfView = ${fov}f;
+cam.transform.SetPositionAndRotation(new UnityEngine.Vector3(at.x, Sea.Instance.level + 2.5f, at.z), UnityEngine.Quaternion.Euler(0f, yaw, 0f)); return 1;`);
+  await editor.frames(30);
+  if (before) { await r(before); await editor.frames(2); await r(before); }
+  const shot = path.join(folder, `${name}.png`);
+  if (!(await editor.capture(shot))) console.log(`capture failed: ${name}`);
+  for (let n = 0; n < 50 && !(existsSync(shot) && statSync(shot).size > 0); n++) await editor.tryEvaluate('return 1;');
+  return shot;
+}
+
+const clearSky = 'var sky = Sky.Instance; sky.held = (at, into) => WeatherCells.Hold(sky.seed, at, new WeatherCells.Local { humidity = 0.15f }, into); return 1;';
+
+async function level(name, yawFrom, glassHeld = false) {
+  const night = name.includes('night');
+  if (night) { await r(`${clearSky.replace('return 1;', '')} CalmWater.held = ${glassHeld ? '1f' : '-1f'}; CalmWater.Again(); return 1;`); await editor.frames(240); }
+  const shot = await levelShot(name, yawFrom);
+  if (night) console.log(`  ${name}, the sky held clear${glassHeld ? ' and the water held glass' : ''}: ${await r(check)}`);
+  if (night) await r('Sky.Instance.held = null; CalmWater.held = -1f; CalmWater.Again(); return 1;');
+  console.log(`  ${name}: the water against the sky the same angle above it`);
+  for (const l of py('bands', shot, fov).split('\n')) console.log(`    ${l}`);
+  if (night) console.log(`    ${py('stars', shot, fov, 2, 25)}`);
+}
+
+async function nearFlash() {
+  await r('GameClock.SetMultiplier(1f); var l = UnityEngine.Object.FindFirstObjectByType<Lightning>(); if (l != null) l.enabled = false; return 1;');
+  const means = [];
+  for (const [name, on] of [['5-near-flash-dark', false], ['6-near-flash-lit', true]]) {
+    const set = `var cam = UnityEngine.Camera.main.transform; var f = cam.position + new UnityEngine.Vector3(cam.forward.x, 0f, cam.forward.z).normalized * 2000f;
+UnityEngine.Shader.SetGlobalVector("_SeaFlashAt", new UnityEngine.Vector4(f.x, f.z, ${on ? '1.5f' : '0f'}, Lightning.SeaFlashReach)); UnityEngine.Shader.SetGlobalVector("_SeaFarFlash", UnityEngine.Vector4.zero); return 1;`;
+    const shot = await levelShot(name, upwind, set);
+    means.push(Number(/mean ([\d.]+)/.exec(py('below', shot, fov))[1]));
+  }
+  console.log(`  a near flash 2 km ahead (its light on the water set by hand, the lightning off): the water below the horizon ${means[0].toFixed(5)} unlit, ${means[1].toFixed(5)} lit (+${(((means[1] - means[0]) / means[0]) * 100).toFixed(0)}%)`);
+  await r(`var l = UnityEngine.Object.FindFirstObjectByType<Lightning>(); if (l != null) l.enabled = true; GameClock.SetMultiplier(${times}f); return 1;`);
+}
+
+const awayFromMoon = 'var m = Sky.Instance.MoonDirection; var d = new UnityEngine.Vector2(-m.x, -m.z); if (d.sqrMagnitude < 0.01f) d = new UnityEngine.Vector2(0f, 1f);';
+const towardSun = 'var s = Sky.SunDirection(Sky.Instance.hour, Sky.Instance.latitude); var d = new UnityEngine.Vector2(s.x, s.z);';
+const upwind = 'var w = Sea.Instance.weather.windToward; var d = w.sqrMagnitude > 0.01f ? -w : new UnityEngine.Vector2(0f, 1f);';
+
 let failed = false;
 try {
   await take('glass.mjs');
@@ -48,7 +95,8 @@ try {
   await r(`var m = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (m != null) m.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; return 1;`);
   let goes = NaN;
-  for (const [n, name] of [[1, 'day'], [2, 'dusk'], [3, 'night'], [4, 'day']]) {
+  let nightHour = 0;
+  for (const [n, name] of (reflect ? [[1, 'day'], [2, 'dusk'], [3, 'night']] : [[1, 'day'], [2, 'dusk'], [3, 'night'], [4, 'day']])) {
     const next = await r('return Castaway.GlassNames[Castaway.Instance.GlassNext];');
     await r(`var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) helm.Aboard(true); Castaway.Instance.SkipToGlass(); return 1;`);
     const from = Number(await r('return GameClock.World.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);'));
@@ -65,13 +113,22 @@ var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) 
     console.log(`press ${n} (${next}): ${ok ? 'ok' : 'NOT AS MEANT'}; the raft at (${x.toFixed(0)}, ${z.toFixed(0)}), hour ${hour.toFixed(2)}, the sun ${sun.toFixed(1)} deg (meant ${lo} to ${hi}), the weather's wind ${wind.toFixed(2)} m/s (the sails feel ${sails.toFixed(2)}), small waves ${small.toFixed(1)} mm; the dead wind from ${(comes - world).toFixed(0)} s to ${(g - world).toFixed(0)} s from now`);
     console.log(`  ${sea}`);
     await shoot(`${n}-${name}`);
+    if (reflect) await level(`${n}-${name}-level`, name === 'dusk' ? towardSun : name === 'night' ? awayFromMoon : upwind, true);
+    nightHour = hour;
   }
   if (!args.includes('--no-after') && Number.isFinite(goes)) {
+    if (reflect) await r(`Sky.Instance.dayByClock = false; Sky.Instance.SetHour(${nightHour}f); return 1;`);
     await r(`GameClock.SetMultiplier(${times}f); return 1;`);
     for (const [name, at] of [['the dead wind\'s end', goes - 5], ['the wind back', goes + 90]]) {
       await editor.until(`return GameClock.World >= ${at.toFixed(1)};`, { seconds: 900, every: 500 });
       console.log(`${name.padEnd(20)} the weather's wind ${await r('return Sky.Instance.WindHere.magnitude.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);')} m/s; ${await r(check)}`);
+      if (reflect && name.startsWith('the dead wind')) await nearFlash();
+      if (reflect && name === 'the wind back') {
+        await r('GameClock.SetMultiplier(1f); return 1;');
+        await level('4-night-wind-back-level', awayFromMoon);
+      }
     }
+    if (reflect) await r('Sky.Instance.dayByClock = true; return 1;');
     await r('GameClock.SetMultiplier(1f); return 1;');
   }
   if (folder) {

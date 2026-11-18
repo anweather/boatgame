@@ -190,7 +190,8 @@ async function glowAt(out, tag, px, pz) {
 float d = UnityEngine.Vector3.Distance(place, cam); float w = 1f / (1f + d * d / (4000f * 4000f)); var tint = new UnityEngine.Color(0.72f, 0.82f, 1f);
 UnityEngine.Shader.SetGlobalVector("_FlashColor", ${on ? '(UnityEngine.Vector4)(tint * 2.2f)' : 'UnityEngine.Vector4.zero'});
 UnityEngine.Shader.SetGlobalVector("_FlashPlace", new UnityEngine.Vector4(place.x, place.y, place.z, w));
-UnityEngine.Shader.SetGlobalVector("_SeaFlash", ${sea ? '(UnityEngine.Vector4)(tint * (w * 1.5f))' : 'UnityEngine.Vector4.zero'}); return 1;`;
+UnityEngine.Shader.SetGlobalVector("_SeaFlash", ${sea ? '(UnityEngine.Vector4)(tint * (w * 1.5f))' : 'UnityEngine.Vector4.zero'});
+UnityEngine.Shader.SetGlobalVector("_SeaFlashAt", new UnityEngine.Vector4(place.x, place.z, ${sea ? '1.5f' : '0f'}, Lightning.SeaFlashReach)); return 1;`;
   const to = `var cam0 = UnityEngine.Camera.main.transform.position; var to = new UnityEngine.Vector3(${px}f - cam0.x, 0f, ${pz}f - cam0.z).normalized;`;
   const looks = { away: '-to * 300f + UnityEngine.Vector3.up * 40f', toward: 'to * 300f + UnityEngine.Vector3.up * 40f', up: 'to * 30f + UnityEngine.Vector3.up * 300f' };
   const lines = [];

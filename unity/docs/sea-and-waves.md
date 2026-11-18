@@ -83,10 +83,69 @@ calm (`Calm`, B59; `weather-and-storms.md`) does to the drawn water.
   and the whole sea's significant height; with a folder, pictures toward
   the island and toward the wind at four of those moments, and a sheet.
   `--film <folder> [--film-before 30]` films 20 s toward the wind from that
-  many seconds before the wind comes back, as `tools/film.mjs` does. In
-  glass, distant lightning lights the water's picture of the clouds: the
-  film counts each flash (a sudden brightening dying over a tenth of a
-  second) as a flicker; the calm's own numbers are steady through it.
+  many seconds before the wind comes back, as `tools/film.mjs` does
+  (`--film-seconds` for longer, `--times 1` to draw every flash,
+  `--no-lightning` to tell the lightning's part from the rest), then the
+  flashes seen and `tools/reflect.py flash`: the whole sea's brightness
+  from frame to frame, and in 72 patches.
+
+## The glass sea's reflection (B74)
+
+In `Sea.shader`, looks only:
+
+- **The sky on the screen.** Where the water is smooth enough
+  (`SharpSkyBelow`: the roughness the pixel cannot see, `alpha`, under
+  0.03, fading in over `SharpSkyFade`, 0.02; glass is 0.0055), the
+  reflected ray is turned into a place on the screen (`SkyOnScreen`) and,
+  where the camera's picture shows open sky there (the depth at the far
+  plane), the water reflects that picture: the clouds, the air, the stars,
+  the moon and its small moon as sharp as the sky above them. Elsewhere
+  (the ray off the screen, with a fade 1/12 of the screen wide, or behind
+  an island or a sail) it reflects the sky probe as before, which at 128
+  texels a side blurs the clouds and loses the stars. The ripples the
+  shader resolves still bend the ray, so as the small waves come back the
+  stars break up into streaks and the probe takes over.
+- **The stars.** By night (the probe's sky darker than `NightSkyBelow`,
+  0.1) what the screen's sky has brighter than 1.2 times the probe's
+  blurred picture (the stars, the moon's and the small moon's edges) is
+  reflected at `StarsInGlass` (0.6) at least, whatever the angle, where
+  the Fresnel share alone would leave a star 15 degrees down at a fifth.
+  It is read as the brightest of five taps `StarSpread` (1.5) pixels apart
+  (`BrightestNear`), so a star the swell's curve shrinks in the water stays
+  two or three pixels wide and does not crawl. Not over a reflected island
+  or boat, nor where a far flash's cloud is held.
+- **Not a full mirror.** On glass the share reflected is the water's
+  Fresnel share but never more than `GlassMirrorMost` (0.7): toward the
+  horizon the water shows its own colour under the sky's picture; looking
+  down it is about 2% as on any water.
+- **Far lightning.** The water's own light from a flash (`FlashOnWater`) is
+  the flash's light at its source (`_SeaFlashAt`, set by `Lightning`)
+  falling off as `exp(-d^2 / 2500^2)` with the distance from the flash
+  (`Lightning.SeaFlashReach`), not one brightness over the whole sea: a
+  storm 16 km off lights only the water under it, at the horizon. And
+  the sky's picture on the water near the horizon (the reflected ray under
+  `FarFlashBelow`, 0.10, about 6 degrees up, fading out by 0.16) is held no
+  brighter than 1.1 times the probe's unlit picture there while a far
+  flash (more than `Lightning.FarFrom`, 6 km, off; fully from 12 km) has
+  lately lit its cloud, with a faint glow (`FarFlashGlow`, 10% at the
+  flash's height) on the bearings within 4 to 7 km of the latest one.
+  `Lightning` keeps that for the sea (`_SeaFarFlash`), dying by
+  `CloudKeeps` (0.93) a frame, no faster than the cloud pass's kept
+  picture of a lit cloud, so the water does not light up a frame after
+  the sky. A near flash's cloud is reflected as it is, and the stars, high
+  up, are never held.
+- **The probe never keeps a flash.** While the sky probe's faces draw,
+  `Sky` sets the flash's light in the clouds (`_FlashColor`) to nothing
+  (`FlashOutOfProbe`, `FlashBack`, on the render pipeline's camera events
+  for reflection cameras): a probe drawn during a flash held the lit cloud,
+  and the ambient light from it, for its 2 s.
+- Check: `node tools/glass.mjs <folder> --reflect` (by day, at dusk toward
+  the sun and at night away from the moon, a level picture each from 2.5 m
+  with a 60 degree view, `tools/reflect.py bands`: the water against the sky
+  the same angle above, at 2, 5, 10 and 20 degrees; at night the stars 2 to
+  25 degrees up and down, `tools/reflect.py stars`; then the night again,
+  held, once the wind is back). The far lightning:
+  `node tools/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`.
 
 ## The surf (B06)
 

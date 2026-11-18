@@ -75,7 +75,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - `Autopilot` and `PolarProbe` (`../Boats/CLAUDE.md`).
 - `Probe`: the scripted run's measurer, its helmsman and its own test scenes
   (`../../../../../tools/CLAUDE.md`). `TourRunner` runs the scripted run in a build.
-- `FrameMeter` (`-bench <file>`: the seventeen views of `BenchViews`, each in the weather it names) and `Cost` (each update's main-thread cost):
+- `FrameMeter` (`-bench <file>`: the nineteen views of `BenchViews`, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
   `../../../../../tools/CLAUDE.md`, "Frame rate".
 
 ## Saves, settings and playtest notes

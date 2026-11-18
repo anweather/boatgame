@@ -106,7 +106,10 @@ Shader "Boat/Sea"
             float _SeaGusts; // how gusty the wind is, 0 to 1
             float4 _SeaSquall, _SeaSquallWay;
             float4 _SeaBreeze4[4], _SeaBreezeWay4[4];
-            float4 _SeaFlash; // lightning's light on the sea now (Lightning.cs)
+            float4 _SeaFlashAt;
+            float4 _SeaFarFlash;
+            static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.7, StarsInGlass = 0.6, NightSkyBelow = 0.1, StarSpread = 1.5, StarStreak = 4.5;
+            static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             float4 _SeaStreakA, _SeaStreakB; // two fixed ways near the wind's: its cos and sin, its share, how far the streaks have run (m)
             float4 _SeaCalmBy[64];
             float4 _SeaCalm, _SeaCalmWay;
@@ -323,6 +326,63 @@ Shader "Boat/Sea"
                 return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb, saturate(min(edge.x, edge.y) * 10.0));
             }
 
+            half3 FlashOnWater(float3 p)
+            {
+                if (_SeaFlashAt.z <= 0.0) return 0.0;
+                float2 off = p.xz - _SeaFlashAt.xy;
+                return half3(0.72, 0.82, 1.0) * (_SeaFlashAt.z * exp(-dot(off, off) / (_SeaFlashAt.w * _SeaFlashAt.w)));
+            }
+
+            float FarFlashAlong(float3 ray, out float glow)
+            {
+                glow = 0.0;
+                float kept = _SeaFarFlash.w;
+                if (kept <= 0.001) return 0.0;
+                float2 toFlash = _SeaFarFlash.xz - _WorldSpaceCameraPos.xz;
+                float away = max(length(toFlash), 1.0);
+                float across = acos(clamp(dot(normalize(ray.xz + 1e-6), toFlash / away), -1.0, 1.0));
+                float aside = 1.0 - smoothstep(FarFlashCloudInner / away, FarFlashCloudOuter / away, across);
+                glow = kept * FarFlashGlow * aside;
+                return saturate(kept * 4.0) * (1.0 - smoothstep(FarFlashBelow, FarFlashGone, ray.y));
+            }
+
+            half4 SkyOnScreen(float3 from, float3 ray, float2 screen, out float2 uv)
+            {
+                uv = 0.0;
+                float2 own = ComputeNormalizedDeviceCoordinates(from, GetWorldToHClipMatrix());
+                bool flip = abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
+                float3 far = _WorldSpaceCameraPos + ray * 50000.0;
+                if (LinearEyeDepth(far, GetWorldToViewMatrix()) < 1.0) return 0.0;
+                uv = ComputeNormalizedDeviceCoordinates(far, GetWorldToHClipMatrix());
+                if (flip) uv.y = 1.0 - uv.y;
+                float2 edge = min(uv, 1.0 - uv);
+                float inside = saturate(min(edge.x, edge.y) * 12.0);
+                if (inside <= 0.0) return 0.0;
+                float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
+            #if UNITY_REVERSED_Z
+                bool open = raw <= 1e-6;
+            #else
+                bool open = raw >= 1.0 - 1e-6;
+            #endif
+                if (!open) return 0.0;
+                return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb, inside);
+            }
+
+            half3 BrightestNear(float2 uv, half3 here)
+            {
+                float2 px = _ScreenSize.zw;
+                half3 most = here;
+                most = max(most, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv + float2(StarSpread * px.x, 0.0), 0).rgb);
+                most = max(most, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv - float2(StarSpread * px.x, 0.0), 0).rgb);
+                [unroll] for (int k = 1; k <= 3; k++)
+                {
+                    float down = StarStreak * k / 3.0 * px.y;
+                    most = max(most, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv + float2(0.0, down), 0).rgb);
+                    most = max(most, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv - float2(0.0, down), 0).rgb);
+                }
+                return most;
+            }
+
             // The foam's holes: three sizes of bubble (Sea.Lace), laid a number of times bigger.
             float Bubbles(float2 at, float bigger)
             {
@@ -472,7 +532,8 @@ Shader "Boat/Sea"
                 half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
                 half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * max(squall, ruffle));
                 // (Under a cloud's shadow less light goes down into the water at all: the sea is darker there, seen from any side.)
-                half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + _SeaFlash.rgb * 0.5);
+                half3 flash = FlashOnWater(p);
+                half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);
 
                 // What is behind the water, seen through it, bent by the ripples (not onto something that
                 // stands in front of the water). Light crosses the water down from the sun to the thing and
@@ -517,6 +578,20 @@ Shader "Boat/Sea"
                 mirrored.y = abs(mirrored.y);
                 mirrored = normalize(mirrored + float3(0.0, 1.0, 0.0) * 2.5 * alpha * (1.0 - nv));
                 half3 sky = GlossyEnvironmentReflection(mirrored, p, sqrt(alpha), 1.0, GetNormalizedScreenSpaceUV(input.positionCS));
+                float sharp = saturate((SharpSkyBelow - alpha) / SharpSkyFade);
+                half3 points = 0.0;
+                [branch] if (sharp > 0.0)
+                {
+                    float2 openAt;
+                    half4 open = SkyOnScreen(p, mirrored, screen, openAt);
+                    float glow;
+                    float lit = FarFlashAlong(mirrored, glow);
+                    half3 unlit = min(open.rgb, sky * FarFlashNoBrighter);
+                    open.rgb = lerp(open.rgb, unlit * (1.0 + glow * half3(0.72, 0.82, 1.0)), lit);
+                    float night = saturate(1.0 - dot(sky, half3(0.2126, 0.7152, 0.0722)) / NightSkyBelow);
+                    [branch] if (night * open.a > 0.0) points = max(BrightestNear(openAt, open.rgb) - sky * 1.2, 0.0) * (open.a * sharp * night * (1.0 - lit));
+                    sky = lerp(sky, open.rgb, open.a * sharp);
+                }
                 // Things in the water (an island, its palms, a boat), where the water is smooth enough to
                 // show them and looked at glancingly enough to reflect much. (By a calmer surface than the
                 // ripples': each pixel's own tilt would scatter the picture to noise.)
@@ -526,8 +601,11 @@ Shader "Boat/Sea"
                     ray.y = max(ray.y, 0.02);
                     half4 thing = Mirrored(p, normalize(ray), input.positionCS.xy, screen);
                     sky = lerp(sky, thing.rgb, thing.a * saturate(1.0 - alpha / 0.3));
+                    points *= 1.0 - thing.a;
                 }
-                color = lerp(color, sky, saturate(fresnel) * (1.0 - 0.4 * max(squall, ruffle)));
+                float mirrorShare = min(saturate(fresnel), lerp(1.0, GlassMirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
+                color = lerp(color, sky, mirrorShare);
+                color += points * max(StarsInGlass - mirrorShare, 0.0);
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
                 float d = nh * nh * (mss - 1.0) + 1.0;
@@ -640,7 +718,7 @@ Shader "Boat/Sea"
                 // The wake's foam: churned water at the bow and a trail astern, breaking up as it fades.
                 foam = max(foam, saturate(wakeFoam * (0.2 + 1.6 * lace) - (1.0 - wakeFoam) * 0.45));
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
-                color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + _SeaFlash.rgb), foam);
+                color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
                 return half4(MixFog(color, input.fogFactor), 1.0);
             }

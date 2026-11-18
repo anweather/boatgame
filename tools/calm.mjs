@@ -8,9 +8,9 @@ import { here, root } from './lib/machine.mjs';
 import { take } from './lib/lock.mjs';
 import { filmSummary } from './lib/frames.mjs';
 
-const usage = `node tools/calm.mjs [folder] [--lead 300] [--off 200] [--times 4] [--hour 15.5] [--film <folder> [--film-before 30] [--no-probe]]
+const usage = `node tools/calm.mjs [folder] [--lead 300] [--off 200] [--times 4] [--hour 15.5] [--film <folder> [--film-before 30] [--film-seconds 20] [--no-probe] [--no-lightning]]
   --lead: seconds from the asking to the calm's dead wind; --off: metres off the dock's head; --times: how much faster the game runs; --hour: the hour held all through;
-  --film: instead of the moments, films 20 s from --film-before s of game time before the wind comes back, toward the wind, and says where the picture jumped (tools/film.mjs); --no-probe stops the sky's reflection probe from refreshing while filming`;
+  --film: instead of the moments, films --film-seconds of real time from --film-before s of game time before the wind comes back, toward the wind, and says where the picture jumped (tools/film.mjs); --no-probe stops the sky's reflection probe from refreshing while filming; --no-lightning turns the lightning off while filming`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
@@ -82,9 +82,15 @@ return (ok && spells.Count > 0 ? "1" : "0") + " " + w0.ToString("0.0", inv) + " 
     await until(goes - flag('--film-before', 30));
     await look('wind');
     if (args.includes('--no-probe')) await r('Sky.noProbe = true; return 1;');
-    await r(`UnityEngine.Object.FindFirstObjectByType<FrameMeter>().Record(@"${filmAt}", 20f, 30f); return 1;`);
+    if (args.includes('--no-lightning')) await r('var l = UnityEngine.Object.FindFirstObjectByType<Lightning>(); if (l != null) l.enabled = false; return 1;');
+    const seen0 = (await r('var inv = System.Globalization.CultureInfo.InvariantCulture; int n = 0; float near = float.MaxValue, far = 0f; foreach (var kv in Lightning.Seen) { n += kv.Value.count; near = UnityEngine.Mathf.Min(near, kv.Value.distance); far = UnityEngine.Mathf.Max(far, kv.Value.distance); } return n + " " + (n > 0 ? near : 0f).ToString("0", inv) + " " + far.ToString("0", inv);')).split(' ').map(Number);
+    await r(`UnityEngine.Object.FindFirstObjectByType<FrameMeter>().Record(@"${filmAt}", ${flag('--film-seconds', 20)}f, 30f); return 1;`);
     await editor.until('return !UnityEngine.Object.FindFirstObjectByType<FrameMeter>().IsRecording;', { seconds: 600, what: 'the film finished' });
     for (const l of filmSummary(readFileSync(path.join(filmAt, 'frames.csv'), 'utf8'))) console.log(l);
+    const seen1 = (await r('var inv = System.Globalization.CultureInfo.InvariantCulture; int n = 0; float near = float.MaxValue, far = 0f; foreach (var kv in Lightning.Seen) { n += kv.Value.count; near = UnityEngine.Mathf.Min(near, kv.Value.distance); far = UnityEngine.Mathf.Max(far, kv.Value.distance); } return n + " " + (n > 0 ? near : 0f).ToString("0", inv) + " " + far.ToString("0", inv);')).split(' ').map(Number);
+    console.log(`lightning while filming: ${seen1[0] - seen0[0]} flashes (all seen so far: ${seen1[1]} to ${seen1[2]} m off)`);
+    const flipped = (await r('return UnityEngine.SystemInfo.graphicsUVStartsAtTop ? "1" : "0";')) === '1';
+    console.log(execFileSync(here.python, [path.join(root, 'tools', 'reflect.py'), 'flash', filmAt, '0.394', ...(flipped ? ['flipped'] : [])], { encoding: 'utf8' }).trim());
     moments.length = 0;
   }
   const pictures = new Set(['coming', 'middle', 'back-coming', 'back']);
