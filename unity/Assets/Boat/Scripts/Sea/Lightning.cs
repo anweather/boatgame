@@ -4,9 +4,11 @@ using UnityEngine;
 // Lightning and thunder (D11): every storm flashes, in the cloud or down to the sea, at moments fixed
 // by the seed and the shared clock (D2): the same flash for every player. A flash lights the cloud
 // round it (SkyCommon.hlsl), the sea (Sea.shader) and the boat (a light of its own), and a bolt is
-// drawn for a strike on the sea. Thunder follows by the time sound takes to come: three seconds a
-// kilometre, so the gap tells how far the storm is (a sign). The thunder is made from numbers here: a
-// rumble for any strike, a crack on top for a near one.
+// drawn for a strike on the sea. With the game hurried, no more than a few flashes are drawn a real
+// second: the first of each stretch of the clock, the same for everyone hurried alike. Thunder
+// follows by the time sound takes to come: three seconds a kilometre, so the gap tells how far the
+// storm is (a sign). The thunder is made from numbers here: a rumble for any strike, a crack on top
+// for a near one.
 public class Lightning : MonoBehaviour
 {
     public Shader boltShader;
@@ -15,6 +17,7 @@ public class Lightning : MonoBehaviour
     public float share = 0.35f;
     [Tooltip("How far a flash lights the sea and the boat as brightly as half its full light (m).")]
     public float reach = 4000f;
+    public const float DrawnApart = 0.5f;
 
     Light lamp;
     LineRenderer bolt;
@@ -101,6 +104,7 @@ public class Lightning : MonoBehaviour
         int strikeKey = 0;
         long strikeSpell = 0;
         Gather(sky, eye);
+        float window = DrawingWindow;
         foreach (var storm in storms)
             for (long n = spellNow - 1; n <= spellNow; n++)
             {
@@ -116,6 +120,9 @@ public class Lightning : MonoBehaviour
                     Seen[storm.key] = (was.count == 0 ? at : was.first, was.count + 1, distance);
                 }
                 if (since > 0.6) continue;
+                if (watchOver >= 0f && watchInStorms.Add(id)) watchFlashesInStorms++;
+                if (window > 0f && !FirstInWindow(sky, storm.key, at, window)) continue;
+                if (watchOver >= 0f && watchDrawn.Add(id)) watchDrawnAt.Add(watchReal);
                 // Two or three strokes down the same path, each dying away.
                 float s = (float)since, f = Mathf.Exp(-s / 0.04f);
                 float second = 0.08f + 0.07f * h, third = 0.2f + 0.12f * h;
@@ -139,7 +146,7 @@ public class Lightning : MonoBehaviour
 
         // The light: in the cloud round the flash, on the sea, and on the boat from where the flash is.
         Shader.SetGlobalVector(FlashColorId, (Vector4)(Tint * (flicker * 2.2f)));
-        Shader.SetGlobalVector(FlashPlaceId, new Vector4(place.x, place.y, place.z, flicker > 0f ? bright / flicker : 0f));
+        Shader.SetGlobalVector(FlashPlaceId, new Vector4(place.x, place.y, place.z, 0f));
         Shader.SetGlobalVector(SeaFlashId, (Vector4)(Tint * (bright * 1.5f)));
         lamp.enabled = bright > 0.01f;
         if (lamp.enabled)
@@ -187,10 +194,39 @@ public class Lightning : MonoBehaviour
     static int watchFlashes;
     static readonly List<float> watchStrikes = new();
     static readonly HashSet<long> watchStruck = new();
+    static readonly HashSet<long> watchInStorms = new(), watchDrawn = new();
+    static readonly List<float> watchDrawnAt = new();
+    static int watchFlashesInStorms;
+    static float watchReal;
+
+    float DrawingWindow
+    {
+        get
+        {
+            float rate = GameClock.Speed * GameClock.Multiplier;
+            return rate > 1f ? DrawnApart * rate : 0f;
+        }
+    }
+
+    bool FirstInWindow(Sky sky, int key, double at, float window)
+    {
+        double from = System.Math.Floor(at / window) * window;
+        long first = (long)System.Math.Floor(from / spell), last = (long)System.Math.Floor(at / spell);
+        foreach (var other in storms)
+            for (long n = first; n <= last; n++)
+                if (Flash(sky, other, n, out double when, out _, out _, out _) && when >= from && (when < at || when == at && other.key < key))
+                    return false;
+        return true;
+    }
 
     public static void Watch(float over)
     {
         watchOver = over;
+        watchInStorms.Clear();
+        watchDrawn.Clear();
+        watchDrawnAt.Clear();
+        watchFlashesInStorms = 0;
+        watchReal = 0f;
         watchLitFlashes.Clear();
         watchFlashes = 0;
         watchStrikes.Clear();
@@ -202,13 +238,22 @@ public class Lightning : MonoBehaviour
         watchStrikes.Sort();
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var near = watchStrikes.FindAll(d => d < 1000f).Count;
-        return string.Format(inv, "lit over {0:0.00} by {1} flashes; {2} strikes on the sea, {3} within 1 km; nearest {4}", watchOver, watchFlashes, watchStrikes.Count, near,
-            watchStrikes.Count > 0 ? string.Join(", ", watchStrikes.ConvertAll(d => d.ToString("0", inv))) + " m" : "none");
+        int most = 0;
+        for (int i = 0, j = 0; i < watchDrawnAt.Count; i++)
+        {
+            while (watchDrawnAt[i] - watchDrawnAt[j] >= 1f) j++;
+            most = Mathf.Max(most, i - j + 1);
+        }
+        return string.Format(inv, "lit over {0:0.00} by {1} flashes; {2} strikes on the sea, {3} within 1 km; nearest {4}; {5} flashes in the storms, {6} drawn in {7:0.0} real s ({8:0.00} a real second, at most {9} in one)",
+            watchOver, watchFlashes, watchStrikes.Count, near,
+            watchStrikes.Count > 0 ? string.Join(", ", watchStrikes.ConvertAll(d => d.ToString("0", inv))) + " m" : "none",
+            watchFlashesInStorms, watchDrawnAt.Count, watchReal, watchDrawnAt.Count / Mathf.Max(watchReal, 0.001f), most);
     }
 
     void Count(float bright, bool strike, int key, long n, Sky sky, Vector3 eye)
     {
         if (watchOver < 0f) return;
+        watchReal += GameClock.FrameTookSeconds;
         if (bright > watchOver && watchLitFlashes.Add(key * 1000003L + n)) watchFlashes++;
         if (strike && bright > 0f && watchStruck.Add(key * 1000003L + n))
         {

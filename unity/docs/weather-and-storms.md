@@ -264,10 +264,17 @@ Numbers only: how it looks is B66, steering by sound in it B67.
 
 - `Lightning`: from the storms, fixed by the seed and the clock
   (`Bolt.shader`). `Lightning.Seen` counts each storm's flashes seen. A flash
-  lights the whole cloud deck a little as well as round itself
-  (`_FlashPlace.w`); flashes fall nearer a storm's middle, about one every 7 s
+  lights only the cloud round it (B78, `sky-and-light.md`); flashes fall
+  nearer a storm's middle, about one every 7 s
   at its height (`Lightning.share` 0.35). Thunder plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
+- With the game hurried (F5's `GameClock.Speed` times Shift F5's
+  `Multiplier` over 1, B78), only the first flash of each stretch of the
+  clock `Lightning.DrawnApart` (0.5 s) times that rate long, among every
+  storm round the view, is drawn: at most 2 a real second on average and 3 in any one, never a
+  strobe. The rest are looks skipped; their thunder still comes and
+  `Lightning.Seen` still counts every flash by the game clock. At 1 times
+  every flash is drawn.
 - A storm's core in the clouds is tall only under its towers (the regional
   tops) and spreads only where it is overcast; its rain is heaviest under
   them.
@@ -360,6 +367,10 @@ Play mode):
 - `film <folder> [seconds]`: `FrameMeter.Record` from the deck, and a frame a
   second on a sheet.
 - `bolt <folder>`: the clock held at the next strike on the sea, looking at it.
-- `flashes [--seconds 60] [--clock 660] [--lit 0.2]`
+- `flashes [--seconds 60] [--clock 660] [--lit 0.2] [--speed 1] [--times 1] [--many]`
   (`Lightning.Watch`/`Watched`): how many flashes lit the view over the
-  threshold, and each strike's distance.
+  threshold, and each strike's distance; how many flashes the storms made
+  and how many were drawn, a real second on average and at most in any one
+  (`--speed`: F5's hurrying, `--times`: Shift F5's, `--seconds` of real time; `--many`: twenty-five
+  storms held round the open sea, F9, not the forced storm's one).
+- `glow <folder>`: how much a flash brightens the sky (`sky-and-light.md`).

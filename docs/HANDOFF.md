@@ -76,7 +76,8 @@ Since the last handoff:
   puffy clouds' bodies are greyer and their sunward edges bright. Nothing changes above 20 degrees
   (`tools/sky.mjs <folder> tools/sky-dawn-views.txt`, `tools/sky-rays-views.txt`).
 - **The storm looks more like a storm** (B07, first pass): lightning about every 7 s at a storm's height that lights
-  the whole cloud deck, bolts striking the sea, some within a kilometre; under the forced storm (F8) dark towers
+  the cloud round it and no more (B78: a far storm's flash glows on its own towers; hurried, at most 3 flashes drawn a
+  real second), bolts striking the sea, some within a kilometre; under the forced storm (F8) dark towers
   over a lower deck with lighter rents and the rain heaviest under them; spray torn off the crests and rain driven
   flat in a gale; a burst of spray when a sea comes over the deck. `tools/storm.mjs` (pictures, film, counts).
 - **The village weaves the flax into a bigger sail** (B10, the Mac): twelve bundles on the rack become a woven sail

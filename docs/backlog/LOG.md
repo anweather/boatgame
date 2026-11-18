@@ -2231,3 +2231,48 @@ entry is in `docs/backlog/README.md`.
 - For the user: in stormy waters fogs come at about a third of the set rate (a fog needs a light wind and no
   storm), as calms do; is that right for fog too? "After rain" is read as "it rained there at most an hour before
   the fog's first sign", since a game hour is 50 s and the signs take 4 minutes.
+
+## B78 Lightning lights its own cloud, not the whole sky (2026-11-17, Done)
+- Did: a flash now lights only the cloud round it, falling off as `exp(-d^2 / 1500^2)` from the flash (37% at
+  1.5 km, 2% at 3 km, nothing by 4.5 km; `SkyCommon.hlsl` `Flash`, `FlashReach`); B07's light on the whole cloud
+  deck (`_FlashPlace.w`, 0.18 of every flash everywhere) and its wide fall-off (half at 3 km, still 2% at 20 km) are
+  gone. With the game hurried (F5 times Shift F5 over 1), only the first flash of each stretch of the clock
+  `Lightning.DrawnApart` (0.5 s) times that rate long, among every storm round the view, is drawn (`FirstInWindow`,
+  from the seed and the clock, so the same for everyone hurried alike); the rest are skipped as looks, their thunder
+  and `Lightning.Seen` unchanged. `tools/storm.mjs` gains `glow` (the sky's brightness at a flash set by hand) and
+  `flashes --speed/--times/--many` (flashes made against flashes drawn a real second); `film` takes the same.
+- Proved:
+  - The sky away from the storm (`node tools/storm.mjs glow <folder>`: lightning off, the clock, the raft and the sky's
+    probe held, a full flash set by hand; the mean of the picture's top 45%, unlit then lit; "unlit twice" is the
+    noise). In the forced storm, a flash 3 km off, looking away from it: 15:00 +2.5% (noise 4.1%), 21:00 +0.6%
+    (noise 0.2%); before +140% and +798%. A storm 20 km off, a flash at its middle, looking away: +0.2% and +0.3%
+    (before +5.9% and +131%); looking up +0.0% and -0.0% (before +6.8% and +136%). Its own cloud still lights: toward
+    it, the far sky 2 to 10 degrees up +7.9% at night (in the storm, toward the flash: +97% by day, +615% at night).
+    The sky alone; the sea's flash and the boat's lamp (`_SeaFlash`, the light on spray and rain streaks) are
+    unchanged.
+  - Hurried (`node tools/storm.mjs flashes --many --seconds 30`: 25 great storms held round the open sea): at 1 times
+    107 flashes made, all drawn (3.5 a real second, 9 in one); F5 at 4 times 444 made, 61 drawn, 2.00 a real second,
+    at most 3 in one; F5 at 8 times 881 made, 61 drawn, 2.01, at most 3; Shift F5 at 4 times 451 made, 63 drawn,
+    2.03, at most 3.
+  - Film (`node tools/storm.mjs film <folder> 10 --many --speed 8 --hour 21`, then each frame's brightness: a flash
+    is a rise 3 over the median, strokes 0.35 s apart one flash): before, the sky lit 45% of the frames and 161 rises
+    in 10 s (a strobe, the sky's median 20.2); after, lit 6% of the frames, 13 flashes, 1.3 a second, at most 3 in one
+    (the sky's median 3.2). Frames: `film-8-times-before.jpg`, `film-8-times-after.jpg`.
+  - Pictures (`docs/backlog/pictures/B78/`): `in-the-storm-night.jpg`, `in-the-storm-day.jpg`,
+    `storm-20km-night.jpg`, `storm-20km-day.jpg` (each: away, toward, up; unlit, the flash before, after on the sky
+    only, after with the sea's and rain's light too).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 22 classes); the core tests (63 passed: a
+  change under `Scripts/Sea/`); the tool tests (56 passed; `storm.mjs` changed); the quick scripted run, identical to
+  the kept file (2e4069d35e4a) but the slowest frames (kept as `tools/tour-quick.txt`); frame rate once (2560x1440):
+  the-storm 447.4 fps (447.9 and 458.5 before), storm-near 397.4, fair-sea 302.1 (B77's 303.0). Not the full run
+  (lightning is a look; nothing in play reads it but thunder, unchanged) nor build and two players (B77 ran it, no
+  new asset or MonoBehaviour, nothing shared changed: the flashes drawn follow the shared clock).
+- Not proved: how it looks to play (the pictures and films). In the storm itself at night, a near flash still lights
+  much of what is in view: the sea and the rain streaks by the sea's flash and the boat's lamp, which this task left
+  alone.
+- Found on the way: a held `GameClock.Source` does not hold the sky's reflection probe: it is drawn again every 2 s,
+  and pictures taken a flash apart differed by up to 70% from the ambient it picked up (`glow` sets
+  `Sky.noProbe`). A new public field on `Lightning` took the open scene's first value and kept it after the default
+  changed (the scene serializes the component): made a const.
+- For the user: is 1.5 km the right reach for a flash's light in its cloud, or should a flash light more of its own
+  storm? Should a near flash at night still light the sea and the rain all round as much as it does?

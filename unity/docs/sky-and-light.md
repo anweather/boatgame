@@ -89,6 +89,15 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   - `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by
     the sky as it is).
 - The storm's sky and lightning: `weather-and-storms.md`.
+- A flash's light in the clouds (B78; `SkyCommon.hlsl`, `Flash`): it
+  lights only the cloud round it, falling off as `exp(-d^2 / FlashReach^2)`
+  with the distance `d` from the flash (`FlashReach` 1500 m: 37% at 1.5 km,
+  2% at 3 km, nothing by 4.5 km), in the cloud march and the rain curtains
+  alike. Nothing else of the sky brightens: a far storm's flash is a glow
+  on its own towers. (B07 lit the whole cloud deck a little at every flash,
+  `_FlashPlace.w`, and its wider fall-off reached 20 km; both are gone, and
+  `_FlashPlace.w` is 0.) The sea's flash (`_SeaFlash`) and the lightning's
+  lamp on the boat are not the sky's: `weather-and-storms.md`.
 
 ## The Editor's view out of Play mode (B58)
 
@@ -147,6 +156,13 @@ recompile (blocky clouds, the sea without its sky): run it again.
   high veil and cirrus) at 2 below, 2, 5 and 10 up. sky.mjs leaves Play
   mode running unless given `--stop`: stop it before a bench, or the bench
   is slowed.
+- `node tools/storm.mjs glow <folder> [--hours 15,21]`: how much a flash
+  brightens the sky (B78). Lightning off and the clock held, a flash set by
+  hand at full light 3 km off in the forced storm, and at the middle of a
+  storm held 20 km off over the open sea; for each, looking away from it,
+  toward it and up, the mean of the picture's top 45% (the sky) and of its
+  lowest band, 3 to 8 degrees up (the far sky), unlit, lit and unlit
+  again (the last says the noise), and the pictures.
 - `node tools/editview.mjs <folder> [--clock 600]`: opens the scene afresh
   with the clock held, takes the Game view from the scene's camera
   (`edit.png`), then the same camera, clock and hour in Play mode twice, 30

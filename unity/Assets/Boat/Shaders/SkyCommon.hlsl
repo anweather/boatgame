@@ -16,10 +16,12 @@ float _SunDim;            // how much sun gets through the veils above the camer
 float4 _FlashColor;       // lightning's light now (Lightning.cs), and where the flash is (world, m)
 float4 _FlashPlace;
 
+static const float FlashReach = 1500.0;
+
 float3 Flash(float3 p)
 {
     float3 d = p - _FlashPlace.xyz;
-    return _FlashColor.rgb * (1.0 / (1.0 + dot(d, d) / (3000.0 * 3000.0)) + 0.18 * _FlashPlace.w);
+    return _FlashColor.rgb * exp(-dot(d, d) / (FlashReach * FlashReach));
 }
 TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
