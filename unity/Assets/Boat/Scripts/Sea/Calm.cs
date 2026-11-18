@@ -59,7 +59,7 @@ public static class Calm
     {
         if (Regional(seed, place, weather, pace) == 1f) return 0f;
         WeatherCells.Now(seed, weather, pace, place, s, WeatherAhead.Near);
-        WeatherCells.Wind(seed, place, s, out float calm);
+        WeatherCells.Wind(seed, place, s, out _, out float calm);
         return calm;
     }
 

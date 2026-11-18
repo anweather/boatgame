@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// The weather's tables for tools/weather.mjs (B43, B50, B55, T08): the weather ahead at a place, the storms counted at a place over days, the home waters, the land and sea breezes (B61), and the sea's heights at places and times, and tools/weather.cs's weather at the start, as lines for the tool to print. Pure arithmetic from the seed and the pace, the same code in the open Editor and in the .NET build (core/), so the two give the same numbers.
+// The weather's tables for tools/weather.mjs (B43, B50, B55, T08): the weather ahead at a place, the storms counted at a place over days, the home waters, the land and sea breezes (B61), the calms (B59) and the fogs (B60), and the sea's heights at places and times, and tools/weather.cs's weather at the start, as lines for the tool to print. Pure arithmetic from the seed and the pace, the same code in the open Editor and in the .NET build (core/), so the two give the same numbers.
 public static class WeatherTables
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -37,6 +37,8 @@ public static class WeatherTables
                 return Kinds();
             case "calm":
                 return Calms(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
+            case "fog":
+                return Fogs(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
             case "kind":
                 return Kind(seed, At(1), At(2), Where(At(2)), Flag("--from", 0.0), double.Parse(At(3), Inv), At(4) == "1", pace, said);
         }
@@ -201,6 +203,73 @@ public static class WeatherTables
             calms.Count > 0 ? (calms[0].comes - from).ToString("0.0", Inv) : "NaN", least.ToString("0", Inv), most.ToString("0", Inv), shortest.ToString("0", Inv), longest.ToString("0", Inv), (on / span).ToString("0.000", Inv),
             windMost.ToString("0.00", Inv), strengthMost.ToString("0.00", Inv), overlapping, signed, storms.Count, bare, outOfOrder, leastLead.ToString("0", Inv),
             (acrossLeast / 1000f).ToString("0.0", Inv), (acrossMost / 1000f).ToString("0.0", Inv), each);
+    }
+
+    public static string Fogs(int seed, string name, Vector2 place, double from, double days, bool list, PaceSettings pace, string said, float latitude)
+    {
+        var kind = Fog.Weather;
+        double span = days * pace.DaySeconds, hour = pace.DaySeconds / 24.0, lead = kind.Lead(pace);
+        var fogs = WeatherKinds.Spells(kind, seed, place, from, span, pace);
+        var s = new WeatherCells.Systems();
+        double least = double.PositiveInfinity, most = 0.0, shortest = double.PositiveInfinity, longest = 0.0, leastLead = double.PositiveInfinity, on = 0.0;
+        float windMost = 0f, signWindMost = 0f, seeLeast = float.MaxValue, seeMost = 0f, set = pace[Fog.FogSee];
+        int dawns = 0, rains = 0, either = 0, bare = 0, outOfOrder = 0, thick = 0;
+        var each = new StringBuilder();
+        for (int i = 0; i < fogs.Count; i++)
+        {
+            var c = fogs[i];
+            double goes = double.IsNaN(c.goes) ? from + span : c.goes;
+            on += goes - c.comes;
+            if (!double.IsNaN(c.goes))
+            {
+                shortest = System.Math.Min(shortest, c.goes - c.comes);
+                longest = System.Math.Max(longest, c.goes - c.comes);
+            }
+            if (i > 0)
+            {
+                least = System.Math.Min(least, c.comes - fogs[i - 1].comes);
+                most = System.Math.Max(most, c.comes - fogs[i - 1].comes);
+            }
+            float h = pace.HourAt(c.comes, 0f), fromDawn = Mathf.Abs(Mathf.DeltaAngle(h * 15f, Fog.DawnHour * 15f)) / 15f;
+            bool dawn = fromDawn <= 1f, rain = false;
+            for (double t = c.comes - lead - hour; t <= c.comes + 1e-6 && !rain; t += 20.0)
+                rain = Fog.RainAtPlace(seed, place, pace.Weather(t), pace, s, out _, out _) > Fog.RainAt;
+            if (dawn) dawns++;
+            if (rain) rains++;
+            if (dawn || rain) either++;
+            float wind = 0f, signWind = 0f, thinnest = float.MaxValue;
+            for (double t = c.comes - lead; t <= goes + 1e-6; t += 20.0)
+            {
+                var m = WeatherAhead.At(seed, place, t, pace, 0f, latitude, s);
+                if (t < c.comes) signWind = Mathf.Max(signWind, m.strength);
+                else
+                {
+                    wind = Mathf.Max(wind, m.strength);
+                    thinnest = Mathf.Min(thinnest, m.see);
+                }
+            }
+            windMost = Mathf.Max(windMost, wind);
+            signWindMost = Mathf.Max(signWindMost, signWind);
+            seeLeast = Mathf.Min(seeLeast, thinnest);
+            seeMost = Mathf.Max(seeMost, thinnest);
+            if (thinnest <= 1.25f * set && thinnest >= 0.75f * set) thick++;
+            var signs = c.comes > from ? WeatherKinds.SignsBefore(kind, seed, place, c.comes, pace) : null;
+            if (signs != null)
+            {
+                if (WeatherKinds.Bare(kind, signs)) bare++;
+                if (!WeatherKinds.InOrder(kind, signs)) outOfOrder++;
+                double first = c.comes - WeatherKinds.First(signs);
+                if (!double.IsNaN(first)) leastLead = System.Math.Min(leastLead, first);
+            }
+            if (!list) continue;
+            int why = Fog.At(seed, place, pace.Weather(0.5 * (c.comes + goes)), pace).why;
+            each.Append(string.Format(Inv, "{0:0.0} {1:0.0} {2:0.00} {3} {4} {5:0.00} {6:0.0} {7}", c.comes, c.goes, h, dawn ? 1 : 0, rain ? 1 : 0, wind, thinnest, why));
+            if (signs != null) foreach (double at in signs) each.Append(string.Format(Inv, " {0:0.0}", c.comes - at));
+            each.Append(';');
+        }
+        return string.Join("|", name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), fogs.Count, (span / Fog.Period(pace)).ToString("0.0", Inv),
+            fogs.Count > 0 ? (fogs[0].comes - from).ToString("0.0", Inv) : "NaN", least.ToString("0", Inv), most.ToString("0", Inv), shortest.ToString("0", Inv), longest.ToString("0", Inv), (on / span).ToString("0.000", Inv),
+            dawns, rains, either, windMost.ToString("0.00", Inv), seeLeast.ToString("0.0", Inv), seeMost.ToString("0.0", Inv), thick, bare, outOfOrder, leastLead.ToString("0", Inv), signWindMost.ToString("0.00", Inv), each);
     }
 
     static void Across(int seed, Vector2 site, double world, PaceSettings pace, out float narrow, out float wide)

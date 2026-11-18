@@ -2182,3 +2182,49 @@ entry is in `docs/backlog/README.md`.
   the screen does.
 - For the user: is the see-through strong enough and wide enough (picture 2), or should it reach further out or
   leave out more? Should it turn off when you look up at the sail (to trim it) rather than only by distance?
+
+## B60 Fog, as weather: banks round dawn and after rain (2026-11-17, Done, the Mac)
+- Did: fog is a kind of weather (`Fog.cs`, one line in `core/World/World.csproj`; settings, panel, save and
+  host's share from W01): banks 3.6 km in radius on a 6 km lattice drifting with the light wind, one a day at
+  each site, placed after rain there, else round dawn, else at a moment from the seed, only where the wind stays
+  under 7 m/s with no storm or rain (and gated again at each place), none in the quiet start (so not on the first
+  trip). In a bank the fog forms round nuclei 600 m apart and spreads at 12 m/s; it eases the wind and the
+  breezes to 0.4 (the same stillness as a calm, `WeatherCells.Wind`'s `still`). The core gives how far you see
+  (`Fog.SeeFar`: 30 km clear, 3 km in the haze, `fogSee` 40 m at the thickest; `Sky.SeeHere`, `Sky.FogHere`) for
+  B66 to draw. Nothing is drawn yet.
+- Proved:
+  - `weather.mjs fog --core` (60 hours, seed 1): village and crossing 144
+    fogs each (0.80 of the set rate), 3.2 to 10.4 min, 94% within an hour of dawn or after rain (rain there at
+    most an hour before its first sign); across20 63 (0.35), across40 61 (0.34), across60 105 (0.58), 59%, 64%
+    and 93% at dawn or after rain. The strongest wind in any fog wind level 1.9 (in the signs before it up to 5.3,
+    a storm's tail as it leaves). `--list` gives each fog's hour and length.
+  - Signs: none bare, none out of order at any of the five places; the first at least 3.2 min ahead (village
+    3.4); the first five at the village in order (`FogTests`). At its thickest 40.0 m in every fog at home; 89 to
+    100% within 25% elsewhere (the rest at a bank's edge, 98 to 136 m).
+  - In play (`pace.mjs fog`, 4 times as fast): the fog came 4.7 s before the forecast, lifted 0.9 s after it, the
+    wind falling light 0.3 s from the forecast's first sign and 231 s before the fog, 40.0 m seen in it.
+    `pace.mjs fogsave`: fog 1.000 and 40 m before saving, gone with the default pace, back (1.000, 40 m) after
+    loading, inside the forecast's fog.
+  - Two players: `net.mjs <folder> 30` 23 moments, the raft 0.42 m apart, both see 2, rudder 35. `pace.mjs net
+    <folder> 120 --fog-in 40`: 113 moments, the fog reached 0.5 at 42.2 s on the host and 42.1 s on the joiner,
+    at most 0.024 apart (279 m of seeing) at the same moment, in the 10 s it thickens (reports half a second apart).
+  - `dotnet test core` 71 passed; `tests.mjs` all passed (22 classes, 2:51); `weather.mjs kept` rewritten (18
+    answers: the pace's sentence names fog, and fog eases the wind after the quiet start); `weather.mjs fog
+    village across60 --days 30 --both` identical; tool tests 56 passed; lint no errors.
+  - Scripted runs on this Mac, tip bcb4c6d against the branch, the same build path: full ee12c8ce5447 and quick
+    4c6aa1dafa06 on both, line for line (no fog before 1200 s of the weather, and the run ends at 1170 s), so no
+    `-fog-days 0` run was needed. The kept `tools/tour.mac.txt` was from before B56 (68fe9b05c061); it is now
+    this run.
+  - Frame rate (`bench.mjs` 2560x1440, fair-sea and island, 20 s): tip 28.5 / 27.3 fps (main 9.05 / 9.54 ms),
+    branch 28.6 / 27.2 (9.32 / 9.57); with the seed's weather and `-fog-in 5` (a fog over the first view's place)
+    tip 29.6 / 30.1, branch 29.9 / 29.1 (island 3% lower, within the 7%). Drawing-bound as before.
+- Layers: lint; compile and EditMode tests; core tests; tool tests; quick and full scripted runs; build and two
+  players (plain and a fog); a save across a fog; frame rate (two views, in and out of fog).
+- Not proved: how fog looks (B66); the haze and the wall are numbers only. No pictures: nothing is drawn, so the
+  sky, water and shot pictures (B44's check) cannot move outside fog (the scripted runs did not move).
+- Found on the way: the Mac build's log shows a NullReferenceException and a Render Graph error at startup (seen
+  in `build.mjs`'s summary; not traced, and not checked whether the tip's build shows it too). `FogTests` take about 1.5
+  min in .NET, so they run over 20 days of the pace, not the spec's 60 hours (the tool gives 60).
+- For the user: in stormy waters fogs come at about a third of the set rate (a fog needs a light wind and no
+  storm), as calms do; is that right for fog too? "After rain" is read as "it rained there at most an hour before
+  the fog's first sign", since a game hour is 50 s and the signs take 4 minutes.

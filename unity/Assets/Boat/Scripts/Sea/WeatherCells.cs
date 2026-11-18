@@ -437,9 +437,11 @@ public static class WeatherCells
     /// <summary>The wind at a place (m/s, world x z, the way it blows toward): round the lows and highs
     /// (along the lines of equal pressure, turned a little in toward the low), sharply turned in the
     /// trough at each front, and a squall at a cold front.</summary>
-    public static Vector2 Wind(int seed, Vector2 xz, Systems s) => Wind(seed, xz, s, out _);
+    public static Vector2 Wind(int seed, Vector2 xz, Systems s) => Wind(seed, xz, s, out _, out _);
 
-    public static Vector2 Wind(int seed, Vector2 xz, Systems s, out float calm)
+    public static Vector2 Wind(int seed, Vector2 xz, Systems s, out float still) => Wind(seed, xz, s, out still, out _);
+
+    public static Vector2 Wind(int seed, Vector2 xz, Systems s, out float still, out float calm)
     {
         const float e = 400f;
         float px = Pressure(xz + new Vector2(e, 0f), s) - Pressure(xz - new Vector2(e, 0f), s);
@@ -467,9 +469,10 @@ public static class WeatherCells
             wind += normalC * (9f * squall);
         }
         wind *= 1f + 0.7f * rise;
-        float still = Calm.Factor(seed, xz, s.weatherTime, s.pace, s, wind.magnitude);
-        calm = Calm.Level(still);
-        return Storms.Calmed(wind * still, xz, s);
+        float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace);
+        calm = Calm.Level(calmed);
+        still = Calm.Level(calmed * fogged);
+        return Storms.Calmed(wind * (calmed * fogged), xz, s);
     }
 
     /// <summary>The wind's speed (m/s) as the sea's strength (0 calm .. 6 hurricane; GLOSSARY: Strength).</summary>

@@ -210,6 +210,12 @@
   region's middle, and gives way to one at a place. With storms every 1.5 days that leaves room for calms at 0.98 of
   the set rate at home, 0.71 at across60 and 0.52 at across40, but 0.04 at across20, where a storm's sign shows 76% of
   the time: the user's question (`docs/backlog/LOG.md`, B59).
+- **As built (B60, fog, 2026-11-17):** fog is a kind of weather (`Fog`): banks 3.6 km in radius on a 6 km lattice,
+  each drifting with the light wind, one a period (`fogDays`, 1) at each site after rain there or round dawn, only where
+  the wind is under 7 m/s with no storm or rain. At a place 3 to 10 minutes, you see 40 m at its thickest; its signs from
+  4 minutes before: the wind falling light (it eases the wind to 0.4, through the same stillness as a calm), a haze, a
+  grey wall. Numbers only; the look is B66. At home 0.80 of the set rate, 94% at dawn or after rain; in stormy waters
+  0.34 to 0.58, as for calm.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

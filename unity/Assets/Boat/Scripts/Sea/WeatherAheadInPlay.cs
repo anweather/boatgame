@@ -1,12 +1,14 @@
 using System.Globalization;
 using UnityEngine;
 
-// The weather ahead put to use in play (B43, T08): begin the next storm (or calm, B59) here so many seconds from now, by moving the weather's start. Apart from WeatherAhead.cs because it reads the game clock and changes the pace in play.
+// The weather ahead put to use in play (B43, T08): begin the next storm (or calm, B59, or fog, B60) here so many seconds from now, by moving the weather's start. Apart from WeatherAhead.cs because it reads the game clock and changes the pace in play.
 public static partial class WeatherAhead
 {
     public static bool StormIn(int seed, Vector2 place, float seconds) => KindIn(global::Storms.Weather, "storm", seed, place, seconds);
 
     public static bool CalmIn(int seed, Vector2 place, float seconds) => KindIn(global::Calm.Weather, "calm", seed, place, seconds);
+
+    public static bool FogIn(int seed, Vector2 place, float seconds) => KindIn(global::Fog.Weather, "fog", seed, place, seconds);
 
     static bool KindIn(WeatherKind kind, string what, int seed, Vector2 place, float seconds)
     {

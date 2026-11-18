@@ -404,7 +404,7 @@ public partial class Sky : MonoBehaviour
         RenderSettings.fogDensity = keptFog;
     }
 
-    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, CalmHere), GameClock.World) : own;
+    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, StillHere), GameClock.World) : own;
 
     // The weather and the clock into the shader: how much cloud, how far it has drifted, where the sun is;
     // and the weather where the player is into the sea, the light and the haze.
@@ -442,6 +442,11 @@ public partial class Sky : MonoBehaviour
             WeatherAhead.CalmIn(seed, at, calmIn);
             now = Pace.WeatherNow;
         }
+        if (Application.isPlaying && cam != null && GameClock.Time > 2f && GameClock.SourceKind != GameClock.Kind.Host && Pace.FogInAsked(out float fogIn))
+        {
+            WeatherAhead.FogIn(seed, at, fogIn);
+            now = Pace.WeatherNow;
+        }
         // The sea remembers the wind through the weather, while the weather drives it.
         if (sea != null) sea.past = driveSea ? pastWeather ??= Past : null;
         if (bakeRow < 0 && GameClock.Reached(nextRegion))
@@ -456,9 +461,13 @@ public partial class Sky : MonoBehaviour
             StartRegion(at, unwrapped);
             Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
             BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World), Pace.Settings);
-            OwnWindHere = WeatherCells.Wind(seed, at, systems, out float calm);
+            OwnWindHere = WeatherCells.Wind(seed, at, systems, out float still, out float calm);
             CalmHere = calm;
-            windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere, calm);
+            StillHere = still;
+            windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere, still);
+            var bank = force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : Fog.At(seed, at, now, Pace.Settings);
+            FogHere = bank.fog;
+            SeeHere = Fog.SeeFar(bank, Pace.Settings);
             if (Application.isPlaying) Feel(sea);
         }
         // A bake takes a few frames in play (16 rows a frame); out of play, or the first, all at once.
@@ -582,7 +591,7 @@ public partial class Sky : MonoBehaviour
         RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        var own = Felt(sea.weather, windHere, h, CalmHere);
+        var own = Felt(sea.weather, windHere, h, StillHere);
         ownHere = own;
         sea.weather = Breeze(own, GameClock.World);
         SayBreeze(own, sea.weather, GameClock.World);
@@ -695,6 +704,12 @@ public partial class Sky : MonoBehaviour
     public Vector2 OwnWindHere { get; private set; }
 
     public float CalmHere { get; private set; }
+
+    public float StillHere { get; private set; }
+
+    public float FogHere { get; private set; }
+
+    public float SeeHere { get; private set; } = Fog.Clear;
 
     // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.
     string NearestStorm(out float km)

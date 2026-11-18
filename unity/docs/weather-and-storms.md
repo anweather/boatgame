@@ -54,9 +54,14 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | `calmLeast`, `calmMost` | 4, 8 | how long a calm's dead wind lasts, in minutes, at least and at most | `-calm-least`, `-calm-most` |
 | `calmSignMinutes` | 4 | how long the wind eases, step by step, before a calm | `-calm-sign-minutes` |
 | `calmKm` | 9 | how far apart the calms' regions' middles are, in km | `-calm-km` |
+| `fogDays` | 1 | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
+| `fogLeast`, `fogMost` | 3, 10 | how long a fog lasts at a place, in minutes, at least and at most | `-fog-least`, `-fog-most` |
+| `fogSee` | 40 | how far you can see at a fog's thickest, in metres | `-fog-see` |
+| `fogSignMinutes` | 4 | how long before a fog the wind falls light (a haze from two thirds of it) | `-fog-sign-minutes` |
+| `fogKm` | 6 | how far apart the fog banks' middles are, in km (each bank 1.2 times as wide) | `-fog-km` |
 
 - `-storm-in <s>` brings the next storm here in so many seconds; `-calm-in
-  <s>` the next calm (B59).
+  <s>` the next calm (B59), `-fog-in <s>` the next fog (B60).
 - The weather's time is the world's clock times the pace plus the start
   (`Pace.Weather`). The sea's memory of the wind stays on the game clock.
 - Read at the start from `pace.json` beside the save (not in a scripted run),
@@ -74,7 +79,7 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 A kind of weather is one class (`WeatherKind.cs`): storms (`Storms.Overhead`,
 `storms`), the stormy seas (`Storms.StormySeas`, `stormy-seas`), the home
 waters (`Storms.HomeWaters`, `home-waters`) and the breezes
-(`LandAndSeaBreeze.Breezes`, `breezes`) and calm (`Calm.Spells`, `calm`, B59). `WeatherKinds` finds every one in
+(`LandAndSeaBreeze.Breezes`, `breezes`), calm (`Calm.Spells`, `calm`, B59) and fog (`Fog.Banks`, `fog`, B60). `WeatherKinds` finds every one in
 the game's code by itself and orders them by `Order` (a new kind takes a
 higher one, so no other setting moves).
 
@@ -169,6 +174,73 @@ higher one, so no other setting moves).
   passed over the open-sea place (2600, -2600) at 90 to 450 s of the
   weather's time, and the sea remembers it from scene 5 (609 s) to 15 (971
   s). With `-calm-days 0` the run is the tip's again.
+
+## Fog (`Fog`, B60)
+
+Numbers only: how it looks is B66, steering by sound in it B67.
+
+- Banks: a lattice of fog sites `fogKm` (6 km) apart, each nudged by the
+  seed; each bank a disc 0.6 times the spacing in radius (3.6 km) round its
+  site, drifting with the wind there (at the fog's share of it, 0.4). Each
+  site has one fog a period (`fogDays`), placed at the first moment that
+  fits (`Fog.Plan`, kept per site and period, `why`): soon after rain has
+  stopped at the site, else in the hour round dawn (5 to 5.7 h, so that it
+  reaches its places round 6 h), else at a moment from the seed. It fits
+  where the site's own wind stays under 7 m/s (`WindFrom`) from its signs to
+  its end and no storm or rain is there while it lies, and not in the quiet
+  start (`quietDays`), so never on the first trip. The hour is the seed's
+  weather's (the clock of the weather, `startHour` and the day): at the
+  default pace the sky's dawn; it is fixed against the weather, so `-fog-in`
+  and `weatherStart` move a fog with the rest of the weather.
+- At a place: inside a bank the fog forms round nuclei 600 m apart (each a
+  few seconds apart) and spreads from each at 12 m/s, so it reaches the whole
+  bank within about a minute (`Arrive`); it thickens in 20 s, stays its
+  minutes (3 to 10, from the seed) and clears over a minute. A bank drifting
+  onto a place brings it at its edge. At each place a bank gives way where
+  the place's own wind is over 7 m/s (gone at 10), a storm (0.1, gone at
+  0.3) or rain stands at any of five moments of it (`Gate`, kept per 500 m
+  cell, smooth between cells). Where two banks cover a place, the later one
+  within 15 minutes of the first is left out there (`Apart`), so they do not
+  run together.
+- Its signs, at each place, from `fogSignMinutes` before it comes: the wind
+  falls light (the weather's own wind and the breezes to 0.4 of themselves,
+  through `WeatherCells.Wind`'s stillness, the `still` out of it; also 1.8
+  km out from a bank's edge), a haze from two thirds of that (you see 3 km;
+  1.2 km out), then a grey wall over the water: fog at a point within 1 km
+  (`Fog.Wall`, three rings of 16), or the fog forming round you, once the
+  haze is up. Its levels: `Fog.At` (fog, haze, ease, 0 to 1); it is "here"
+  over 0.5, where you see about a kilometre or less.
+- How far you can see (`Fog.SeeFar`, for B66): from 30 km in clear air
+  through the haze's 3 km to `fogSee` at the thickest, along a log scale of
+  the larger of the fog and the haze. `Sky.FogHere` and `Sky.SeeHere` are the
+  fog and the distance where the camera is, `Sky.StillHere` the wind's
+  stillness (a calm's or a fog's); none under the forced storm, a bench
+  view's held weather or while the starting wind blows.
+  `WeatherAhead.Moment.fog`, `.see`, `.still`; the weather ahead says "a fog:
+  the grey wall closes in", its signs, and "the fog lifts".
+- Seed 1, 60 hours (`weather.mjs fog`): the village and the crossing 144
+  fogs each, 0.80 of the set rate, 94% within an hour of dawn or after rain
+  (it rained there at most an hour before the fog's first sign), 3.2 to 10.4
+  minutes each, the wind in a fog at most level 1.9; in stormy waters fewer
+  (across20 0.35, across40 0.34, across60 0.58 of the rate), 59 to 93% at
+  dawn or after rain; none bare or out of order, the first sign at least 3.2
+  minutes ahead; at its thickest 40 m every time at home, 89 to 100% within
+  25% of the setting elsewhere (the rest at a bank's edge, cut by the
+  light-wind rule).
+- `weather.mjs fog [places] [--days 180] [--list]`: the fogs at each place
+  against the set rate, their hours and minutes, at dawn or after rain, the
+  wind in them and in their signs, how far you see at the thickest, their
+  signs; `--list` each one and its bank's reason. `pace.mjs fog [--lead
+  300]` (Play mode): a fog brought over the camera at the village by the
+  weather's start (`WeatherAhead.FogIn`): when it came and lifted in play
+  against the forecast, the wind falling light against its first sign, the
+  least seen. `pace.mjs fogsave`: a fog saved a minute in, the pace changed,
+  the save loaded: the fog back. `pace.mjs net <folder> 120 --fog-in 40`:
+  two players' fog and distance at the same moment (the report's `fog=` and
+  `see=`).
+- `FogTests` (core and Editor, over 20 days of the pace to stay short) hold the rate, the hours, the wind, the
+  signs, the thickness and the lengths at the five places, none in the quiet
+  start or with `fogDays` 0 or in held weather.
 
 ## The storms (`Storms`, B50)
 
@@ -273,8 +345,11 @@ Play mode):
   `net <folder> 120 --storm-in 60 [--storm-days 0.75]` has two players meet a
   storm (the report's `storm=`, `stormnow=` and `storms every=`);
   `net <folder> 90 --calm-in 40` a calm (the report's `calm=`: when it reached
-  0.95 on each and how far apart the two had it).
-- With pictures (`sizes`, `seas`, `horizon` with a folder) and `net`, `save`,
+  0.95 on each and how far apart the two had it); `net <folder> 120 --fog-in
+  40` a fog (the report's `fog=` and `see=`: when it reached 0.5 on each, how
+  far apart the two had it and how far each could see).
+- `fog`, `fogsave` (B60): the fog section above.
+- With pictures (`sizes`, `seas`, `horizon` with a folder) and `net`, `save`, `calmsave`, `fogsave`,
   it takes the graphics lock (`../../tools/CLAUDE.md`).
 
 `node tools/storm.mjs` (Play mode, B07):

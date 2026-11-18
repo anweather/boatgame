@@ -143,6 +143,18 @@ and the sailing word follows once in brackets.
   hangs over one of its two bars, up to 24. What it holds is seen by the
   bundles on it.
 
+**Fog**
+: Cloud lying on the sea (B60, `Fog`): you see a few dozen metres (`fogSee`,
+  40 m at its thickest). About once a day at a place in the home waters
+  (`fogDays`), for 3 to 10 minutes (`fogLeast`, `fogMost`), mostly in the hour
+  round dawn and after rain; only in a light wind, never with a storm or in
+  rain; fewer in stormy waters. It comes in **banks** a few kilometres
+  across that drift with the light wind. Its signs, from 4 minutes before
+  (`fogSignMinutes`): the wind falls light, a haze grows (the horizon
+  softens, far islands fade), then a grey wall comes over the water (or the
+  fog forms round you). Not on the first trip (none in the quiet start).
+  How it looks is B66.
+
 **Forecast strip**
 : In the paper prototypes, the fixed weather written one row per turn, of
   which only the next few turns can be seen.

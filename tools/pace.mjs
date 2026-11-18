@@ -50,10 +50,19 @@ node tools/pace.mjs calmsave [--lead 40] [--times 4]
     a save and load across a calm (B59): the crew landed at the village, a calm brought over the camera --lead seconds
     on, saved a minute into its dead wind, the pace changed so the calm is gone, the save loaded: the calm and the
     wind where the camera is before saving, after the change and after loading (the save folder is put back after)
+node tools/pace.mjs fog [--lead 300] [--times 4]
+    a fog (B60) in play: the crew landed at the village, the weather's start set so the next fog where the camera is
+    comes --lead seconds on; every moment the fog (0 to 1), how far you can see and the wind's stillness where the
+    camera is: when the fog came (0.5) and lifted in play against the weather tool's forecast for the same place and
+    settings, when its first sign (the wind falling light) began against the forecast's, and the least seen in it
+node tools/pace.mjs fogsave [--lead 40] [--times 4]
+    a save and load across a fog (B60): as calmsave, a fog brought over the camera, saved a minute into it, the pace
+    changed so it is gone, the save loaded: the fog and how far you see where the camera is before saving, after the
+    change and after loading (the save folder is put back after)
 node tools/pace.mjs save
     a pace set (with the breezes' settings), saved, changed and the save loaded: the pace after and the breeze at the
     dock's head before saving, after the change and after loading (the save folder is put back after)
-node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--calm-in <s>] [--storm-days <d>] [--home-share <x>]
+node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--calm-in <s>] [--fog-in <s>] [--storm-days <d>] [--home-share <x>]
     two copies of the build, the host at a day of 10 minutes and the weather at twice the pace: the joiner's pace, and
     how far apart the two have the hour, the wind and the storm overhead at the same moment of the shared clock;
     --storm-in has the host bring the next storm over the raft that many seconds after it starts; --storm-days gives
@@ -533,6 +542,71 @@ return (ok && spells.Count > 0 ? "1" : "0") + " " + w0.ToString("0.000", inv) + 
   }
 }
 
+const fogNow = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = Sky.Instance; return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.FogHere.ToString("0.000", inv), sky.SeeHere.ToString("0.0", inv), sky.StillHere.ToString("0.000", inv), Pace.Settings.weatherStart.ToString("0.0", inv));';
+
+const bringFog = (lead) => `var inv = System.Globalization.CultureInfo.InvariantCulture; var eye = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(eye.x, eye.z);
+bool ok = WeatherAhead.FogIn(1, at, ${lead}f); double w0 = GameClock.World; var pace = Pace.Settings;
+var spells = WeatherKinds.Spells(Fog.Weather, 1, at, w0, ${lead + 900}.0, pace);
+double comes = spells.Count > 0 ? spells[0].comes : double.NaN, goes = spells.Count > 0 ? spells[0].goes : double.NaN;
+var signs = spells.Count > 0 ? WeatherKinds.SignsBefore(Fog.Weather, 1, at, comes, pace) : new double[] { double.NaN, double.NaN, double.NaN };
+float least = float.MaxValue; for (double t = comes; t <= goes; t += 2.0) least = UnityEngine.Mathf.Min(least, Fog.SeeFar(1, at, pace.Weather(t), pace));
+return string.Join(" ", ok && spells.Count > 0 ? "1" : "0", w0.ToString("0.000", inv), comes.ToString("0.0", inv), goes.ToString("0.0", inv), signs[0].ToString("0.0", inv), signs[1].ToString("0.0", inv), signs[2].ToString("0.0", inv), least.ToString("0.0", inv), at.x.ToString("0", inv), at.y.ToString("0", inv), pace.weatherStart.ToString("0.0", inv));`;
+
+async function fog() {
+  const times = flag('--times', 4), lead = flag('--lead', 300);
+  await startPlay(times);
+  try {
+    await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
+    await wait(3000);
+    const v = editor.text(await editor.evaluate(bringFog(lead))).split(' ');
+    if (v[0] !== '1') { console.log('no fog could be brought over the camera'); return; }
+    const w0 = Number(v[1]), comes = Number(v[2]), goes = Number(v[3]), first = Number(v[4]), haze = Number(v[5]), wall = Number(v[6]);
+    console.log(`at ${f(w0)} s of the world's clock the weather's start set to ${v[10]} s for a fog over the camera at (${v[8]}, ${v[9]}); the whole game ${times} times as fast`);
+    console.log(`the weather tool's forecast there: the fog from ${f(comes)} s (${f(comes - w0)} s on) to ${f(goes)} s (${f((goes - comes) / 60, 2)} min), you see ${v[7]} m at its thickest; its signs: the wind falls light at ${f(first)} s, a haze at ${f(haze)} s, a grey wall at ${f(wall)} s`);
+    const until = (Number.isFinite(goes) ? goes : comes + 600) + 90;
+    const rows = await sample(fogNow, until, 150);
+    const came = crossed(rows, 1, 0.5, true), lifted = crossed(rows, 1, 0.5, false), stilled = crossed(rows, 3, 0.3, true);
+    const at = (t) => rows.reduce((b, r) => (Math.abs(r[0] - t) < Math.abs(b[0] - t) ? r : b));
+    console.log('  from the asking   fog    seen (m)   stillness');
+    for (let d = 0; d <= until - w0; d += 30) { const x = at(w0 + d); console.log(`  ${String(d).padStart(5)} s        ${f(x[1], 2).padStart(5)}  ${f(x[2], 0).padStart(8)}   ${f(x[3], 2)}`); }
+    if (!came.length) { console.log('the fog never came in play'); return; }
+    const inFog = rows.filter((x) => x[0] >= came[0] && (!lifted.length || x[0] <= lifted[0]));
+    console.log(`in play the fog (0.5) came at ${f(came[0])} s, ${f(came[0] - comes)} s from the forecast; it lifted at ${lifted.length ? f(lifted[0]) : '-'} s (the forecast ${f(goes)} s, ${lifted.length ? f(lifted[0] - goes) : '-'} s apart)`);
+    console.log(`the wind falling light (stillness 0.3) at ${stilled.length ? f(stilled[0]) : '-'} s, ${stilled.length ? f(stilled[0] - first) : '-'} s from the forecast's first sign and ${stilled.length ? f(came[0] - stilled[0]) : '-'} s before the fog; the least seen in it ${f(Math.min(...inFog.map((x) => x[2])), 1)} m (the forecast ${v[7]} m)`);
+  } finally { await stopPlay(); }
+}
+
+async function fogsave() {
+  const times = flag('--times', 4), lead = flag('--lead', 40);
+  const kept = setAside();
+  await startPlay(times);
+  try {
+    await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
+    await wait(3000);
+    const v = editor.text(await editor.evaluate(bringFog(lead))).split(' ');
+    if (v[0] !== '1') { console.log('no fog could be brought over the camera'); return; }
+    const comes = Number(v[2]), goes = Number(v[3]);
+    console.log(`a fog brought over the camera: the forecast's fog from ${f(comes)} to ${f(goes)} s of the world's clock (now ${v[1]})`);
+    await sample(fogNow, comes + 60, 200);
+    const row = (x) => { const [w, fg, see, still, start] = editor.text(x).split(' '); return `at ${w} s the fog ${fg}, seen ${see} m, the stillness ${still}, the weather's start ${start} s`; };
+    console.log(`before saving: ${row(await editor.evaluate(fogNow))}`);
+    await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
+    console.log(`saved; the file's pace: ${editor.text(await editor.evaluate('var saved = PauseMenu.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), out string problem); return saved.pace.weatherStart.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s weather start, fogDays " + saved.pace[Fog.FogDays].ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ", fogSee " + saved.pace[Fog.FogSee].ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);'))}`);
+    await editor.evaluate('Pace.Use(PaceSettings.Default); return 1;');
+    await wait(1500);
+    console.log(`the pace changed to the default: ${row(await editor.evaluate(fogNow))}`);
+    await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
+    await wait(3000);
+    const after = editor.text(await editor.evaluate(fogNow)).split(' ');
+    console.log(`after loading: ${row(await editor.evaluate(fogNow))}`);
+    const inside = Number(after[0]) >= comes && Number(after[0]) <= goes;
+    console.log(Number(after[1]) >= 0.5 && inside ? 'the fog is back after loading, inside the forecast\'s fog' : `NOT back after loading (the fog ${after[1]}, ${inside ? 'inside' : 'outside'} the forecast's fog)`);
+  } finally {
+    await stopPlay();
+    putBack(kept);
+  }
+}
+
 async function calm() {
   const times = flag('--times', 4), lead = flag('--lead', 420), out = flag('--out', 1500);
   await startPlay(times);
@@ -609,9 +683,10 @@ function rowsOf(text) {
     const who = /^t=[\d.]+ (host|client) .*?clients=(-?\d+)/.exec(l);
     const st = /storm=([\d.]+) stormnow=([\d.]+)/.exec(l);
     const cm = / calm=([\d.]+)/.exec(l);
+    const fg = / fog=([\d.]+) see=([\d.]+)/.exec(l);
     const ev = /storms every=([\d.]+) lasting=([\d.]+) signs=([\d.]+) quiet=([\d.]+)/.exec(l);
     const hm = /home=([\d.]+) fade=([\d.]+) homeshare=([\d.]+)/.exec(l);
-    if (c && w && p && who) rows.push({ who: who[1], clock: +c[1], world: +c[2], hour: +c[3], toward: +w[1], strength: +w[2], pace: p.slice(1, 5).join(' ') + (ev ? ` storms ${ev.slice(1, 5).join(' ')}` : '') + (hm ? ` home ${hm.slice(1, 4).join(' ')}` : ''), weather: +p[5], storm: st ? +st[1] : NaN, stormNow: st ? +st[2] : NaN, calm: cm ? +cm[1] : NaN });
+    if (c && w && p && who) rows.push({ who: who[1], clock: +c[1], world: +c[2], hour: +c[3], toward: +w[1], strength: +w[2], pace: p.slice(1, 5).join(' ') + (ev ? ` storms ${ev.slice(1, 5).join(' ')}` : '') + (hm ? ` home ${hm.slice(1, 4).join(' ')}` : ''), weather: +p[5], storm: st ? +st[1] : NaN, stormNow: st ? +st[2] : NaN, calm: cm ? +cm[1] : NaN, fog: fg ? +fg[1] : NaN, see: fg ? +fg[2] : NaN });
   }
   return rows;
 }
@@ -629,8 +704,8 @@ async function net() {
   const kept = setAside();
   const games = [];
   try {
-    const stormIn = flag('--storm-in', NaN), calmIn = flag('--calm-in', NaN), stormDays = flag('--storm-days', NaN), homeShare = flag('--home-share', NaN);
-    games.push(startGame([...common, '-host-local', '-day-minutes', '10', '-weather-pace', '2', ...(Number.isFinite(stormIn) ? ['-storm-in', String(stormIn)] : []), ...(Number.isFinite(calmIn) ? ['-calm-in', String(calmIn)] : []),
+    const stormIn = flag('--storm-in', NaN), calmIn = flag('--calm-in', NaN), fogIn = flag('--fog-in', NaN), stormDays = flag('--storm-days', NaN), homeShare = flag('--home-share', NaN);
+    games.push(startGame([...common, '-host-local', '-day-minutes', '10', '-weather-pace', '2', ...(Number.isFinite(stormIn) ? ['-storm-in', String(stormIn)] : []), ...(Number.isFinite(calmIn) ? ['-calm-in', String(calmIn)] : []), ...(Number.isFinite(fogIn) ? ['-fog-in', String(fogIn)] : []),
       ...(Number.isFinite(stormDays) ? ['-storm-days', String(stormDays)] : []), ...(Number.isFinite(homeShare) ? ['-home-share', String(homeShare)] : []), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
     await wait(6000);
     games.push(startGame([...common, '-join-address', '127.0.0.1', '-net-report', at('client.txt'), '-logFile', at('client.log')]));
@@ -644,7 +719,7 @@ async function net() {
   const host = rowsOf(read('host.txt')).filter((r) => r.who === 'host'), client = rowsOf(read('client.txt')).filter((r) => r.who === 'client');
   if (!host.length || !client.length) { console.log(`no report from ${host.length ? 'the joiner' : 'the host'} with the pace in it`); process.exit(1); }
   console.log(`the host's pace: ${host.at(-1).pace}; the joiner's own at its first report: ${client[0].pace}; at its last: ${client.at(-1).pace}`);
-  let n = 0, hour = 0, strength = 0, angle = 0, weather = 0, samePace = 0, storm = 0, stormNow = 0, mostStorm = 0, calmApart = 0, mostCalm = 0;
+  let n = 0, hour = 0, strength = 0, angle = 0, weather = 0, samePace = 0, storm = 0, stormNow = 0, mostStorm = 0, calmApart = 0, mostCalm = 0, fogApart = 0, mostFog = 0, seeApart = 0;
   for (const c of client) {
     let h = null;
     for (let i = 0; i + 1 < host.length; i++) {
@@ -653,7 +728,7 @@ async function net() {
         const t = (c.clock - a.clock) / (b.clock - a.clock);
         const turn = ((b.toward - a.toward + 540) % 360) - 180;
         h = { hour: a.hour + (((b.hour - a.hour + 36) % 24) - 12) * t, strength: a.strength + (b.strength - a.strength) * t, toward: a.toward + turn * t, weather: a.weather + (b.weather - a.weather) * t, pace: a.pace,
-          storm: a.storm + (b.storm - a.storm) * t, stormNow: a.stormNow + (b.stormNow - a.stormNow) * t, calm: a.calm + (b.calm - a.calm) * t };
+          storm: a.storm + (b.storm - a.storm) * t, stormNow: a.stormNow + (b.stormNow - a.stormNow) * t, calm: a.calm + (b.calm - a.calm) * t, fog: a.fog + (b.fog - a.fog) * t, see: a.see + (b.see - a.see) * t };
         break;
       }
     }
@@ -672,23 +747,32 @@ async function net() {
       calmApart = Math.max(calmApart, Math.abs(c.calm - h.calm));
       mostCalm = Math.max(mostCalm, c.calm, h.calm);
     }
+    if (Number.isFinite(c.fog) && Number.isFinite(h.fog)) {
+      fogApart = Math.max(fogApart, Math.abs(c.fog - h.fog));
+      seeApart = Math.max(seeApart, Math.abs(c.see - h.see));
+      mostFog = Math.max(mostFog, c.fog, h.fog);
+    }
     samePace++;
   }
   console.log(`${n} moments of the shared clock with the joiner at the host's pace: the hour at most ${f(hour * 60, 2)} minutes of the day apart, the wind at most ${f(angle, 2)} degrees and ${f(strength, 3)} of a wind level apart, the weather's time ${f(weather, 2)} s apart`);
   console.log(`the storm overhead: at most ${f(mostStorm, 2)} on either machine; the two at most ${f(stormNow, 4)} apart at the same moment (the weather at the camera then), ${f(storm, 4)} as each sky last had it (refreshed every 0.5 s of game time on each)`);
   const calmAt = (rows) => { const r = rows.find((x) => x.calm >= 0.95); return r ? f(r.clock, 1) : 'never'; };
   if (host.some((r) => Number.isFinite(r.calm))) console.log(`the calm where each camera is: at most ${f(mostCalm, 2)} on either machine; the two at most ${f(calmApart, 4)} apart at the same moment; it reached 0.95 at ${calmAt(host)} s of the shared clock on the host's reports and ${calmAt(client)} s on the joiner's`);
+  const fogAt = (rows) => { const r = rows.find((x) => x.fog >= 0.5); return r ? f(r.clock, 1) : 'never'; };
+  if (host.some((r) => Number.isFinite(r.fog))) console.log(`the fog where each camera is: at most ${f(mostFog, 2)} on either machine; the two at most ${f(fogApart, 4)} apart at the same moment, how far each sees at most ${f(seeApart, 1)} m apart; it reached 0.5 at ${fogAt(host)} s of the shared clock on the host's reports and ${fogAt(client)} s on the joiner's`);
   console.log(`the hour over the run: the host's from ${f(host[0].hour, 3)} to ${f(host.at(-1).hour, 3)} in ${f(host.at(-1).clock - host[0].clock)} s of the shared clock (a day of 10 minutes: 0.04 hours a second)`);
   writeFileSync(at('pace.txt'), `${n} ${hour} ${angle} ${strength} ${weather}\n`);
 }
 
 try {
   const pictures = ['sizes', 'seas', 'horizon'].includes(mode) && args[1] && !args[1].startsWith('--');
-  if (pictures || mode === 'net' || mode === 'save' || mode === 'calmsave') await take(`pace.mjs ${mode}`);
+  if (pictures || mode === 'net' || mode === 'save' || mode === 'calmsave' || mode === 'fogsave') await take(`pace.mjs ${mode}`);
   if (mode === 'day') await day();
   else if (mode === 'storm') await storm();
   else if (mode === 'save') await save();
   else if (mode === 'calmsave') await calmsave();
+  else if (mode === 'fogsave') await fogsave();
+  else if (mode === 'fog') await fog();
   else if (mode === 'breeze') await breeze();
   else if (mode === 'calm') await calm();
   else if (mode === 'village') await village();

@@ -114,6 +114,11 @@ Since the last handoff:
   where it is within a few metres of your eyes and near the middle of your view, so the way ahead shows through
   (81% of it); its edges, its shadow and how everyone else sees it are unchanged (`SailSeeThrough`, `Boat/Sail`).
   `tools/sail.mjs`.
+- **Fog, as weather** (B60, the Mac; numbers only, the look is B66): banks a few km across drifting with a light wind,
+  about once a day at a place in the home waters for 3 to 10 minutes, mostly round dawn and after rain, only under 7 m/s
+  with no storm or rain (fewer in stormy waters); you see 40 m at its thickest (`Fog.SeeFar`, `Sky.SeeHere`). Signs from
+  4 minutes before: the wind falls light (eased to 0.4), a haze, a grey wall over the water. Not on the first trip.
+  `weather.mjs fog`, `pace.mjs fog`, `pace.mjs fogsave`, `pace.mjs net ... --fog-in`, `-fog-in <s>`.
 - **The birds keep their daily round in a 20-minute day** (B51, the Mac): out after dawn, fishing by mid-morning,
   home by half an hour after sunset, at any day length from 10 to 60 minutes; the fishing lies nearer in a short
   day; no bird's place jumps (`BirdTests.Report()`).

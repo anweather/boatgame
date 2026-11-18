@@ -53,6 +53,15 @@ node tools/weather.mjs calm [places...] [--days 180] [--list] [the pace's flags]
        sign showing (0.4) at the place while they lasted, their signs (bare, out of order, the least time from the first)
        and how wide their regions were across (the narrowest and widest, through the region's middle); with --list each
        one; the places by default the village, the crossing and across20, across40, across60 (20 km apart)
+node tools/weather.mjs fog [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
+       the fogs (B60) at each place over so many days of the pace: how many against the set rate (the span over
+       fogDays), the first, the gaps, how long each stayed (fog over 0.5: you see about a kilometre or less), the share
+       of the time, how many came within an hour of dawn and how many after rain there (it rained there at most an hour
+       before its first sign, fogSignMinutes before it, or since), and how many either, the
+       strongest wind level in it (and in its signs before it), how far you could see at each one's thickest (the least and
+       the most of those, and how many within 25% of fogSee), and its signs (bare, out of order, the least time from the
+       first); with --list each one, its hour and its signs' leads; the places by default the village, the crossing and
+       across20, across40, across60 (20 km apart)
 node tools/weather.mjs waves [--count 100] [the pace's flags] [--core | --both]
        the sea (SeaWaves, D3) at so many places and times round the home island: the significant height from the
        sea's memory of the wind, the water's height and velocity at a point and how high the waves lift the place
@@ -86,7 +95,7 @@ const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both', '
 const taken = new Set();
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) { taken.add(i); if (!switches.has(args[i])) taken.add(i + 1); }
 const positional = args.filter((a, i) => !taken.has(i));
-const counting = positional[0] === 'storms' || positional[0] === 'home' || positional[0] === 'breeze' || positional[0] === 'kind' || positional[0] === 'calm';
+const counting = positional[0] === 'storms' || positional[0] === 'home' || positional[0] === 'breeze' || positional[0] === 'kind' || positional[0] === 'calm' || positional[0] === 'fog';
 const place = (counting ? positional[1] : positional[0]) ?? 'crossing';
 const hours = number('--hours') ?? 3;
 const source = args.includes('--both') ? 'both' : args.includes('--core') ? 'core' : 'editor';
@@ -245,6 +254,35 @@ async function calms() {
   if (short.length) console.log(`below 0.5 in stormy waters, allowed (the user, 2026-11-17): ${short.map((r) => `${r.place} ${(r.n / r.set).toFixed(2)}`).join(', ')}`);
 }
 
+async function fogs() {
+  const days = number('--days') ?? 180, list = args.includes('--list');
+  const names = positional.length > 1 ? positional.slice(1) : ['village', 'crossing', 'across20', 'across40', 'across60'];
+  const mins = (s) => (Number.isFinite(Number(s)) ? (Number(s) / 60).toFixed(1) : '-');
+  const names3 = ['the wind falls light', 'a haze', 'a grey wall'];
+  let said = false;
+  const rows = [];
+  for (const place of names) {
+    const v = (await ask(['fog', place, days, list ? 1 : 0, ...given].map(String))).split('|');
+    if (!said) { console.log(`Fogs over ${days} days of the pace (${v[4]} hours of the world's clock) from ${number('--from') ?? 0} s, seed 1 (${v[3]}):`); said = true; }
+    const n = Number(v[5]), set = Number(v[6]);
+    rows.push({ place: v[0], n, set, either: Number(v[15]), wind: Number(v[16]), thick: Number(v[19]), bare: Number(v[20]), order: Number(v[21]), lead: Number(v[22]), signWind: Number(v[23]) });
+    console.log(`  ${v[0].padEnd(10)} (${v[1]}, ${v[2]}): ${n} fogs, ${(n / set).toFixed(2)} of the set rate (${set}); ${n ? `first after ${clock(Number(v[7]))}, gaps ${n > 1 ? mins(v[8]) + ' to ' + mins(v[9]) + ' min' : '-'}, each ${mins(v[10])} to ${mins(v[11])} min, ${(100 * Number(v[12])).toFixed(1)}% of the time; ` : ''}` +
+      `${v[13]} within an hour of dawn, ${v[14]} after rain (at most an hour before its signs), ${v[15]} either (${n ? (100 * Number(v[15]) / n).toFixed(0) : '-'}%); the strongest wind in a fog wind level ${v[16]} (in its signs ${v[23]}); seen at the thickest ${v[17]} to ${v[18]} m, ${v[19]} within 25% of the setting; signs bare ${v[20]}, out of order ${v[21]}, the first at least ${mins(v[22])} min before`);
+    if (list && v[24]) {
+      for (const e of v[24].split(';').filter(Boolean)) {
+        const [comes, goes, hour, dawn, rain, wind, thinnest, why, ...before] = e.split(' ');
+        const h = Number(hour);
+        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}, ${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')} h) for ${goes === 'NaN' ? 'to the end' : mins(Number(goes) - Number(comes)) + ' min'}${dawn === '1' ? ', at dawn' : ''}${rain === '1' ? ', after rain' : ''}, wind level at most ${wind} in it, seen ${thinnest} m at its thickest, its bank's ${['own moment', 'dawn', 'after rain there'][Number(why)] ?? why}${before.length ? '; signs before it (min): ' + before.map((b, i) => `${names3[i]} ${mins(b)}`).join(', ') : ''}`);
+      }
+    }
+  }
+  const home = ['village', 'crossing'];
+  const out = rows.filter((r) => (home.includes(r.place) && r.n / r.set < 0.5) || r.n / r.set > 2 || r.either <= r.n / 2 || r.wind >= 3);
+  const few = rows.filter((r) => !home.includes(r.place) && r.n / r.set < 0.5);
+  console.log(out.length ? `outside the spec (0.5 to 2 times the set rate at home and on the crossing, at most 2 elsewhere, over half at dawn or after rain, no wind level 3 in a fog): ${out.map((r) => r.place).join(', ')}` : 'every place within the spec: 0.5 to 2 times the set rate at home and on the crossing, at most 2 elsewhere, over half at dawn or after rain, none at wind level 3 or more in a fog');
+  if (few.length) console.log(`below 0.5 in stormy waters, where a fog needs a light wind and no storm: ${few.map((r) => `${r.place} ${(r.n / r.set).toFixed(2)}`).join(', ')}`);
+}
+
 async function seaSamples() {
   const n = number('--count') ?? 100;
   const words = ['waves', n, ...given].map(String);
@@ -311,6 +349,8 @@ const keptQuestions = [
   ['home', '12km@120', '30', '120', '0'],
   ['calm', 'village', '30', '1'],
   ['calm', 'across60', '30', '1'],
+  ['fog', 'village', '30', '1'],
+  ['fog', 'across60', '30', '1'],
   ['ahead', 'crossing', '3', '--reach', '3.9', '--storm-in', '600'],
   ['ahead', 'seas', '1.5', '--weather-pace', '2', '--from', '3000'],
   ['waves', '100'],
@@ -338,6 +378,7 @@ try {
   else if (positional[0] === 'kinds') await kinds();
   else if (positional[0] === 'kind') await kind();
   else if (positional[0] === 'calm') await calms();
+  else if (positional[0] === 'fog') await fogs();
   else if (positional[0] === 'script') await script();
   else if (positional[0] === 'kept') await writeKept();
   else {
