@@ -202,6 +202,10 @@ and the sailing word follows once in brackets.
   lagoon. The **home island** is the one with the village. One of the four
   kinds of island (D13).
 
+**Hill path**
+: The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
+  winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.
+
 **Hold**
 : How much water a boat can take in before it is full of water.
 
@@ -426,6 +430,11 @@ and the sailing word follows once in brackets.
   line of numbers for each, to see whether the game has become harder to
   play or worse without looking at pictures. Its closing line gives the run's
   hash.
+
+**Shrine**
+: The small built place at the top of the home island where the **hill path** ends (B81): a low platform of
+  dry stone with a standing stone, two carved posts under a beam, shells and carved figures at its foot,
+  facing the sunrise and the open sea. A place to stand and watch the weather come; nothing to do there.
 
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small.

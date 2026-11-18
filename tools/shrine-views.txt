@@ -1,0 +1,12 @@
+# The hill path and the shrine (B81): node tools/sky.mjs <folder> tools/shrine-views.txt   (seed 1)
+# name        clock(s)  hour    x      y      z     yaw  pitch  fov
+path-below      2400    9.0    77.0    5.6  357.0   262    7    65
+path-village    2400    9.0   100.0    5.6  324.0   292    6    65
+path-turn       2400    9.5    31.0   22.0  334.0   319  -26    65
+shrine          2400   10.0    -4.0   22.6  359.5   268   -6    55
+top-day         2400   10.0   -10.2   23.1  360.8    95   -6    75
+top-sunrise     6000    5.85  -10.2   23.1  360.8    90    3    75
+# Towers of cloud building out to sea in the east, over the village and the path (clock 3000)
+top-storm       3000   15.5    -8.0   25.5  361.0    90    3    70
+# A storm 21.6 km off to the south-south-west, its rain on the horizon (tools/pace.mjs horizon: 1740 s into the seed's weather)
+top-storm-south 1740   16.0   -12.0   25.5  357.0   190    3    55

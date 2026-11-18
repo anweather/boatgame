@@ -60,6 +60,7 @@ public sealed class IslandPlan
     public float dockLength;
     /// <summary>The dock's head, where a boat comes alongside (as Land/Village builds it).</summary>
     public Vector2 DockHead => dockFrom + villageWay * (dockLength + 1.3f);
+    public HillPath path;
 
     Vector2 noiseAt;
 
@@ -73,6 +74,13 @@ public sealed class IslandPlan
         lock (homeLock)
         {
             if (home != null && home.seed == worldSeed) return home;
+            return home = MakeHome(worldSeed);
+        }
+    }
+
+    public static IslandPlan MakeHome(int worldSeed)
+    {
+        {
             var p = new IslandPlan
             {
                 kind = IslandKind.High, seed = worldSeed, centre = new Vector2(0f, 300f),
@@ -82,7 +90,8 @@ public sealed class IslandPlan
             };
             p.Finish();
             p.Settle();
-            return home = p;
+            p.path = HillPath.Find(p);
+            return p;
         }
     }
 
@@ -437,6 +446,7 @@ public sealed class IslandPlan
             float k = (xz - village).magnitude / villageRound;
             if (k < 1.7f) h = Mathf.Lerp(villageLevel, h, Mathf.SmoothStep(0f, 1f, (k - 1f) / 0.7f));
         }
+        if (path != null) h = path.Graded(xz, h);
 
         // Rocks: just under the surface, off the shore and off the reef. Where they are is the seed's.
         float nearest = radius > 0f ? radius * (1f + rough) + 22f : reefAt - 60f;

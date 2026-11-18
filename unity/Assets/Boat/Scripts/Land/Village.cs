@@ -9,7 +9,8 @@ using UnityEngine;
 // hour: a light to steer home by at night, and their light lies on the water (Sea.shader, _FireAt).
 // The torches are loose things (B83: Torches), the dock's two and four spares on a rack by the fire.
 // By day the fire is banked; day and night its smoke stands over the village and leans with the wind:
-// the sign of home from out at sea. No one lives in it yet.
+// the sign of home from out at sea. No one lives in it yet. The hill path leaves it for the shrine at the
+// island's top (B81: HillPath, Shrine).
 public class Village : MonoBehaviour
 {
     public Material thatch, wall, wood, bark, stone, earth;
@@ -42,8 +43,14 @@ public class Village : MonoBehaviour
     readonly Torch[] lighting = new Torch[4];
     static readonly int FireAtId = Shader.PropertyToID("_FireAt"), FireColorId = Shader.PropertyToID("_FireColor");
     Mesh cone, pyramid;
+    GameObject shrine;
 
     void OnEnable() => Instance = this;
+
+    void OnDestroy()
+    {
+        if (shrine != null) Destroy(shrine);
+    }
 
     void OnDisable()
     {
@@ -127,6 +134,7 @@ public class Village : MonoBehaviour
         NewMast(plan, toSea);
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
         var cast = Castaway.Instance;
+        shrine = Shrine.Make(plan.path, seed, stone, wood, bark);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), bark, cast != null && cast.cloth != null ? cast.cloth : thatch, stone, smoke, seed);
     }
 

@@ -118,6 +118,12 @@ Since the last handoff:
   boulders on the slopes, scree at the foot of steep ground, stones on the beaches; none on a cay, many on an islet.
   Solid, to walk round or climb over; one mesh an island, built with its ground (`IslandRocks`). 139 on the home
   island. `RockTests.Table(1)`.
+- **The hill path and the shrine** (B81, the user's wish): a worn earth path from the village, between two huts,
+  winding up the home island's hill in long legs and hairpin bends to a shrine at the top: a low dry-stone platform
+  with a standing stone, two carved posts under a beam, shells and carved figures at its foot, facing east (the
+  sunrise, the village and the open sea). Seed 1: 217 m of path for 121 m of straight line, a walk of about a
+  minute, nowhere steeper than 0.53 underfoot. `HillPath`, `Shrine`; `PathTests.Table(1)`; `tools/shrine.mjs`
+  walks it; `tools/shrine-views.txt` (with `sky.mjs`) takes its pictures.
 - **See past the sail** (B77, the user's playtest): aboard, the sail goes see-through in a fine screen-door pattern
   where it is within a few metres of your eyes and near the middle of your view, so the way ahead shows through
   (81% of it); its edges, its shadow and how everyone else sees it are unchanged (`SailSeeThrough`, `Boat/Sail`).

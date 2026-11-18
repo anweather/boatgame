@@ -32,6 +32,7 @@ The rest, each in its area's file:
 - `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `landing.mjs`, `washup.mjs`, `glass.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `sound.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
 - `jump.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
@@ -178,7 +179,7 @@ ends with a count a class and the number of classes.
 `dotnet test core` (from the repo's root, .NET 8 or later):
 
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
-  `PaceSettings.cs`, `IslandPlan.cs`, `SkyFigures.cs`, `SurfPeriods.cs` and
+  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `SkyFigures.cs`, `SurfPeriods.cs` and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3` and `Mathf` (Unity's own formulas);
 - runs `StormTests`, `WeatherTests` and `IslandTests` and checks the Editor's

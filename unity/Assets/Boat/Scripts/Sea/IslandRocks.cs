@@ -11,7 +11,7 @@ public static class IslandRocks
 {
     public enum Kind { Outcrop, Boulder, Scree, Stone }
 
-    public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f;
+    public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f, PathClear = 0.6f, TopClear = 1.6f, BesideEvery = 9f;
     public const int Most = 700;
 
     public static bool Hidden { get; set; }
@@ -64,12 +64,14 @@ public static class IslandRocks
                     if (!Choose(plan, local, h, slope, peak, Ground, U(plan, index, 3), out var kind)) continue;
                     if (!Clear(plan, local, clearOf)) continue;
                     var size = SizeOf(kind, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
+                    if (!OffThePath(plan, local, size.x)) continue;
                     if (!Apart(made.rocks, local, size.x)) continue;
                     var up = Vector3.Lerp(Vector3.up, normal, TiltOf(kind)).normalized;
                     var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
                     if (!Lay(plan.seed * 7919 + index, kind, local, size, turn, Ground, verts, tris, out var rock)) continue;
                     made.rocks.Add(rock);
                 }
+            if (plan.path != null) BesideThePath(plan, made, clearOf, Ground, verts, tris);
         }
         made.verts = verts.ToArray();
         made.tris = tris.ToArray();
@@ -167,10 +169,38 @@ public static class IslandRocks
             float toDock = Vector2.Dot(plan.dockFrom - plan.village, plan.villageWay) + 12f;
             if (along > 0f && along < toDock && (v - plan.villageWay * along).magnitude < 10f) return false;
         }
+        if (plan.path != null && (plan.path.From(world) < HillPath.Worn + PathClear || (world - plan.path.Top).magnitude < HillPath.Pad * TopClear)) return false;
         if (clearOf != null)
             foreach (var c in clearOf)
                 if ((c - local).sqrMagnitude < 4.5f * 4.5f) return false;
         return true;
+    }
+
+    static bool OffThePath(IslandPlan plan, Vector2 local, float wide) => plan.path == null || plan.path.From(plan.centre + local) >= HillPath.Worn + PathClear + wide * 0.55f;
+
+    static void BesideThePath(IslandPlan plan, Made made, List<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    {
+        var path = plan.path;
+        float next = 14f, along = 0f;
+        for (int i = 1; i + 1 < path.points.Count && made.rocks.Count < Most; i++)
+        {
+            along += (path.points[i] - path.points[i - 1]).magnitude;
+            if (along < next) continue;
+            int index = 900000 + i;
+            next = along + Mathf.Lerp(BesideEvery * 0.5f, BesideEvery * 1.5f, U(plan, index, 1));
+            float pick = U(plan, index, 2);
+            var kind = pick < 0.5f ? Kind.Boulder : pick < 0.8f ? Kind.Scree : Kind.Stone;
+            var size = SizeOf(kind, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
+            float side = U(plan, index, 3) < 0.5f ? -1f : 1f;
+            var p = path.points[i];
+            var world = new Vector2(p.x, p.z) + path.Side(i) * (side * (HillPath.Worn + PathClear + size.x * 0.55f + 0.3f + U(plan, index, 8) * 1.2f));
+            var local = world - plan.centre;
+            if (!Clear(plan, local, clearOf) || !OffThePath(plan, local, size.x) || !Apart(made.rocks, local, size.x)) continue;
+            var normal = NormalAt(ground, local);
+            var up = Vector3.Lerp(Vector3.up, normal, TiltOf(kind)).normalized;
+            var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
+            if (Lay(plan.seed * 7919 + index, kind, local, size, turn, ground, verts, tris, out var rock)) made.rocks.Add(rock);
+        }
     }
 
     static bool Apart(List<Rock> rocks, Vector2 local, float wide)

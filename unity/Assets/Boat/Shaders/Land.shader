@@ -1,7 +1,7 @@
 // The ground (SeaBed.cs): the sea's bed, the reef and the island, coloured by what it is. Sand at the
 // shore and under the water (darker where it is wet), grass and scrub above the beach where the ground
 // is gentle, bare rock where it is steep, and coral brown on the reef and the coral heads (the mesh's
-// colour says where: r reef, g rock). Lit by the sun and the sky, with shadows.
+// colour says where: r reef, g rock, b the hill path's worn earth). Lit by the sun and the sky, with shadows.
 Shader "Boat/Land"
 {
     Properties
@@ -10,6 +10,7 @@ Shader "Boat/Land"
         _Grass ("Grass and scrub", Color) = (0.2, 0.33, 0.12, 1)
         _Rock ("Rock", Color) = (0.3, 0.27, 0.24, 1)
         _Reef ("Reef", Color) = (0.42, 0.33, 0.24, 1)
+        _Worn ("Worn earth", Color) = (0.47, 0.39, 0.29, 1)
     }
     SubShader
     {
@@ -28,7 +29,7 @@ Shader "Boat/Land"
         TEXTURE2D(_SeaSmall1);
 
         CBUFFER_START(UnityPerMaterial)
-        half4 _Sand, _Grass, _Rock, _Reef;
+        half4 _Sand, _Grass, _Rock, _Reef, _Worn;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -111,6 +112,9 @@ Shader "Boat/Land"
                 // Rock where it is steep, and where the mesh says so (the rocks in the water).
                 float bare = max(input.color.g, (1.0 - smoothstep(0.42, 0.58, n.y + (rough - 0.5) * 0.12)) * smoothstep(0.3, 1.2, p.y));
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
+                float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
+                half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
+                color = lerp(color, trodden, worn);
                 // Coral: brown and blotched, under the water.
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);

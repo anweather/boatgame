@@ -34,6 +34,22 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `unity command eval "return RockTests.Table(1);" --result-only`;
   `RockTests` checks each one sits on the ground. `-no-rocks` leaves them out (to
   compare a bench or a run without them).
+- `HillPath` (B81; GLOSSARY: hill path): the home island's path from the village to its top, in its plan
+  (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeHome`). It leaves the clearing between
+  two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each
+  leg (20 to 38 m, longer on steep ground, `LegsApart`) and never climbing the natural ground faster than its
+  grade (0.15, else 0.12, 0.18, 0.1, 0.21: the first that winds at least 1.5 times the straight line and is
+  nowhere steeper than `Walkable`, 0.6, on the graded ground); its bends at most `Bend` (18 degrees a metre).
+  Its last `Pad` x 2 m go straight to the top. Its level is the ground smoothed along it, held to its grade
+  plus 0.04 (`Approach`, 0.35, near the top). `IslandPlan.Shape` cuts and fills the ground to it: flat for
+  `Flat` (3 m) each side, eased over `Eased` (3.5 m), where two legs come near their levels blended; the top is
+  levelled for `Pad` (5.5 m) round the shrine. `Islands` draws its worn earth as a strip on the ground (the
+  land's colour b, `Land.shader`'s `_Worn`), and a worn patch round the shrine; no palms within 4.5 m of it nor
+  near the top; `IslandRocks` keeps rocks off it (`PathClear`) and the top (`TopClear`) and lays some beside
+  it (`BesideEvery`, about 9 m). Seed 1: 217 m for 121 m of straight line, 7 hairpins, steepest 0.53 on the
+  ground as drawn. `PathTests` (it winds, steepest 0.75 at most, rocks beside it and none on it);
+  `unity command eval "return PathTests.Table(1);" --result-only`. Some seeds find none (6 of 30): no path,
+  no shrine.
 - What grows on the sea bed (`Reef`), and the birds and fish round an island:
   `../Assets/Boat/Scripts/Life/CLAUDE.md`. The surf on the shores: `sea-and-waves.md`.
 
@@ -52,6 +68,14 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   the wind, seen from about a kilometre (`Smoke.shader`); the fires show on the
   water (`Sea.shader`'s `_FireAt`);
 - solid to walk on and into; nobody lives there yet;
+- also by `Village`: the shrine at the top of the hill path (`Shrine`, B81; not under the village, its own
+  object): a dry-stone platform 3.4 by 2.4 m and 0.55 m high with a standing stone, two carved posts and a
+  beam before it, shells, small carved figures and smooth stones at its foot, facing east; solid (the
+  platform, the stone, the posts), drawn to about 700 m. `node tools/shrine.mjs` (Play mode) walks the path
+  by script from the village to it: the time by the game clock, the length against the straight line, the
+  steepest stretch underfoot, how far the feet strayed. Pictures: `node tools/sky.mjs <folder>
+  tools/shrine-views.txt` (the path from below, a bend, the shrine, the view from the top by day, at sunrise
+  and with towers of cloud and a storm out to sea);
 - also by `Village`: the flax rack by the dock's foot and the loom under the
   shelter (`../Assets/Boat/Scripts/Land/CLAUDE.md`), and the new mast by the dock's landward end
   (`Land/VillageMast`, `../Assets/Boat/Scripts/Land/CLAUDE.md`).
