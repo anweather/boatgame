@@ -14,6 +14,10 @@ same quarter, so it must be steady across a crossing, felt in the boat and seen.
 2. It shows as a clear set of long, low crests from that quarter, and the raft's roll and pitch follow it,
    so turning the boat across it changes how it moves.
 
+Since the core part merged (2026-11-18): the swell is 1.1 m and 190 m long, too gentle to feel (roll
+about 1 degree whatever the heading). The user: steeper, so heading is felt: around 100 m long and 1.2 m
+high, a clear roll abeam and pitch ahead, still gentle; together with B112 (the raft keeps its way).
+
 ## Done when
 
 - By script on a crossing: the swell's direction over 20 game minutes (drift under 10 degrees), its

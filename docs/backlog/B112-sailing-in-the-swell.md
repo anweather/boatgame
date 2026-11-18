@@ -15,6 +15,9 @@ gain over the raft's own +14% (before +47%); the first crossing 18 s slower and 
    against the water's orbital motion, the sail's apparent wind as the raft rises and falls, the
    rudder. Fix the cause so a raft sails in a swell as a real one does (a little slower at most).
 
+The user, 2026-11-18: the swell is to be steeper (about 100 m long, 1.2 m: H02); fix the way-loss for that
+swell, not only today's.
+
 ## Done when
 
 - The full run's sailing scenes back within 10% of before the swell (the table above), the first
