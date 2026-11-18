@@ -193,6 +193,9 @@ Since the last handoff:
   to the waist, and one's own arm bands are drawn from outside only: looking down you see your belly, the wrap's
   front, your toes and your arms, never down into the wrap or the legs inside it. Others' bodies are as before.
   `tools/looking-down.mjs` (with `tools/own-view.cs`, rays over the view at one's own body).
+- **Waist-deep water stays wading or swimming** (B86, the Mac): the switch goes by the water's height taken over
+  2.5 s, with 0.2 m of margin each way of 1.25 m, so a passing wave no longer flips a wader to swimming and back
+  (the speed, the float, the body's pose and the slosh). `tools/wading.mjs`.
 
 ## Decisions from the user to keep
 

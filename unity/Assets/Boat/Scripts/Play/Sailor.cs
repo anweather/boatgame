@@ -86,6 +86,8 @@ public class Sailor : MonoBehaviour, ICrew
     Vector3 fly;
     [Tooltip("Deeper than this you swim (m).")]
     public float swimDepth = 1.25f;
+    [Tooltip("Between wading and swimming: how far past swimDepth the water must go, over or under, to change one for the other (m); and over how long a time the water's height is taken, so one passing wave does not change it (s).")]
+    public float swimMargin = 0.2f, waterSettles = 2.5f;
     [Tooltip("Swimming, how far the eyes are above the water (m).")]
     public float headAbove = 0.16f;
     [Tooltip("How steady the swimmer's view is: 0 rides every wave as a cork does, 1 follows the sea's slow heave only.")]
@@ -183,6 +185,10 @@ public class Sailor : MonoBehaviour, ICrew
     }
     /// <summary>Off the boat and out of its depth.</summary>
     public bool Swimming { get; private set; }
+    public float SettledDepth { get; private set; }
+    public int SwimChanges { get; private set; }
+    public Vector3 SwitchedWhere { get; private set; }
+    float settledWater, settledAt = -100f;
     /// <summary>Off the boat, the boat it could climb aboard now (looked at, within reach).</summary>
     public Boat CouldBoard { get; private set; }
 
@@ -674,7 +680,12 @@ public class Sailor : MonoBehaviour, ICrew
         float depth = water - ground;
         bool aloft = at.y > Mathf.Max(ground + 0.03f, water + headAbove - standHeight);
         bool wasSwimming = Swimming;
-        Swimming = depth > swimDepth && (Swimming || !aloft);
+        Swimming = Deep(water, ground, depth, dt) && (Swimming || !aloft);
+        if (Swimming != wasSwimming)
+        {
+            SwimChanges++;
+            SwitchedWhere = at;
+        }
         if (Swimming && !wasSwimming && InAir)
         {
             Wake.Splash(new Vector3(at.x, water, at.z), 0.6f, 0.25f);
@@ -811,6 +822,16 @@ public class Sailor : MonoBehaviour, ICrew
             }
             else Board(CouldBoard, where);
         }
+    }
+
+    bool Deep(float water, float ground, float depth, float dt)
+    {
+        bool fresh = InAir && at.y > ground + 0.25f || GameClock.Time - settledAt > 0.25f;
+        settledWater = fresh ? water : Mathf.Lerp(settledWater, water, 1f - Mathf.Exp(-dt / waterSettles));
+        settledAt = GameClock.Time;
+        SettledDepth = settledWater - ground;
+        if (depth > standHeight + swimMargin) return true;
+        return SettledDepth > swimDepth + (Swimming ? -swimMargin : swimMargin);
     }
 
     // Whether rock stands in the way of a stroke (a face too steep to slide up: a wall, a tunnel's lintel).

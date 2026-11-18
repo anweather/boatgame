@@ -42,7 +42,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
 | B79 | Jump between the dock and the boat: a jump onto the dock from aboard, a real jump off the dock, never a dive into the dock (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B79-jump-between-dock-and-boat.md` |
 | B84 | Looking down at your own body looks right: no seeing into the wrap or the legs; first person only (the user) | S | done | builder (mac) |  |  | `docs/backlog/B84-looking-down.md` |
-| B86 | Waist-deep water does not flip between wading and swimming with each wave | S | doing | builder (mac) |  |  | `docs/backlog/B86-waist-deep.md` |
+| B86 | Waist-deep water does not flip between wading and swimming with each wave | S | done | builder (mac) |  |  | `docs/backlog/B86-waist-deep.md` |
 | B77 | See past the sail: aboard, the sail goes see-through (dithered) where it blocks the way ahead, for your own view only (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B77-see-past-the-sail.md` |
 | B78 | Lightning lights its own cloud, not the whole sky, and no strobing when the game runs faster (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B78-lightning-not-the-whole-sky.md` |
 | B80 | Wading sounds like wading: a low swish and slosh in the shallows in place of the tinkling (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B80-wading-sounds-right.md` |

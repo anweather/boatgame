@@ -2750,3 +2750,31 @@ entry is in `docs/backlog/README.md`.
   numbers and the pennant. `tools/calm.cs` still prints the small waves' wind (1.00 m/s in the calm) as "wind".
 - For the user: should the pennant droop as it does now (fully by 0.2 m/s, starting at 2 m/s), and is a raft that
   takes most of a minute to coast to a stop right?
+
+## B86 Waist-deep water does not flip between wading and swimming with each wave (2026-11-18, Done, the Mac)
+- Did: wading or swimming now goes by the water's height at the feet taken over 2.5 s of the game's clock
+  (`Sailor.waterSettles`) less the ground's (not smoothed, so a drop or a ledge counts at once), with a margin of 0.2 m
+  each way of the swimming depth (`swimMargin`): a wader swims past 1.45 m, a swimmer finds its feet under 1.05 m;
+  water 0.2 m over the eyes swims at once, and in the air (more than 0.25 m up) the height is taken as it is, so a
+  jump into the water swims on landing. The speed, the float, the body's pose and the slosh all follow
+  `Swimming`, so they no longer flicker. `tools/wading.mjs` measures it (`--old`: no margin, as before).
+- Proved (`wading.mjs`, 30 s of the game's clock each, standing and walking along the starting island's shore at 0.8,
+  1.0 and 1.2 m still depth): in a calm, before 0 to 2 switches (2 walking at 1.2 m), after 0; in the start's own
+  sea (the water at the feet 0.6 to 1.57 m), before 0, 0, 12, 12, 19, 17 (up to 37.5 a minute), after all 0; on a
+  fair day's swell (wind 2, swell 0.6 m), before 0, 0, 2, 7, 8, 12, after all 0. Walking straight out from 0.6 m
+  and back: before it swam at 1.11 to 1.31 m and found its feet at 1.04 to 1.26 m (4 switches on the fair day);
+  after (rebased over B87, the still depth where it changed, `Sailor.SwitchedWhere`) it swims at 1.48, 1.55, 1.39 m
+  and finds its feet at 1.06, 1.03, 1.07 m, two switches each trip; 0 switches in all 18 stays again.
+  Logs: `wading-old.txt`, `wading-new.txt` (the Mac's `boatgame-logs/B86/`).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 28 classes); tool tests (59 passed);
+  `jump.mjs` (as meant: dock and raft both ways, on waves, off the dock's end, the dive); the full scripted run on
+  one rebuilt scene, tip dd8a8c7 and the branch: the calm scenes identical but for 1 dB peaks and the slowest frames;
+  the storm and the scenes after it moved as they do (scene 6's raft 18 to 12 m, 12's view in the raft's logs 0 to
+  1.2%, 15 and 16 a few metres); swimming at the raft (8) identical. Kept files not committed (rebuilt scene, T04).
+  Rebased over B87 (the still sail): compile with the scene rebuilt, the tests, lint, tool tests and `wading.mjs`
+  again; the quick run against the Mac's kept file within a second or a metre or two. Build and two players skipped: nothing new is shared (`Swimming` was already sent by its owner), no new
+  MonoBehaviour, asset, save or setting, and B83 ran it on this machine.
+- Not proved: how it feels and sounds (only by playing it); the margin's 1.45 m means wading with water 0.15 m below
+  the eyes before swimming.
+- Found on the way: nothing.
+- For the user: does stepping out into deeper water now swim late enough but not too late (1.45 m)?

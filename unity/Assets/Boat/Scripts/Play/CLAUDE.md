@@ -29,6 +29,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   swimming. `node tools/jump.mjs` checks it in play: raft to dock and back, carrying,
   on waves, off the dock's end, the dive in open water; `net.mjs <folder> 70 local
   jump` with two players.
+- **Wading or swimming** (B86): by the water's height at the feet taken over
+  `waterSettles` (2.5 s, so a passing wave hardly moves it) less the ground's,
+  with a margin (`swimMargin`, 0.2 m) each way of `swimDepth` (1.25 m): a
+  wader swims past 1.45 m, a swimmer finds its feet under 1.05 m, and water
+  0.2 m over the eyes (`standHeight + swimMargin`) swims at once. The ground is not smoothed,
+  so a ledge or a drop changes it at once. `node tools/wading.mjs [--old]`
+  counts the switches standing and walking 0.8 to 1.2 m deep in a calm and
+  in waves, and the depths walking out and back (`--old`: no margin, as before).
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.
