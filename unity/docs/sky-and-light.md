@@ -47,12 +47,12 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     (`DampHaze`, 2.8 to 6 km). The shadowed share `d` darkens the sky
     behind the clouds by `RaysDarkest * (1 - exp(-depth * d /
     RaysDarkest))`: about `depth` times `d` for a faint shadow, never more
-    than `RaysDarkest` (0.75) of the sky, where `depth` is `RaysDepth` (14)
-    near 7 degrees up and above, `RaysDeepestAtHorizon` (2.5) times that at
-    the horizon and below. These are chosen to look like the user's
-    photograph (B68: bands 15 to 28% darker than the light between them),
-    not worked out from the air: a thin sheet of puffs casts a shallow
-    shadow. The shadowed air's own faint light and the multiple scattering
+    than `RaysDarkest` (0.5) of the sky, where `depth` is `RaysDepth` (10)
+    near 7 degrees up and above, `RaysDeepestAtHorizon` (1.5) times that at
+    the horizon and below. These are chosen, not worked out from the air
+    (B68 chose them deeper to look like the user's photograph; B70 took
+    them down at the user's word that they were overdone). The shadowed
+    air's own faint light and the multiple scattering
     are counted at `UnshadedScattering` (0.01) of the tables' value, so the
     rays fade out smoothly where the earth's shadow takes the air. The
     cirrus's own sunlight goes where its point is in a cloud's shadow.
@@ -68,6 +68,19 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     the clouds' alpha by it (`_CloudRaysTex`). A single march is grainy
     (the shadows of puffs smaller than its steps); kept apart, the rays are
     smooth in a still and steady in motion.
+  - Rays against the sky round them (B70): the skybox darkens each point
+    only by how much darker its rays' picture is than the mean of the
+    picture round it (`RaysAgainstAround` in `Sky.shader`: 12 taps,
+    `RaysAround` (0.05 rad, about 3 degrees) and twice that out, held to
+    the screen and above the sea; never lighter). So a band darker than
+    the sky beside it stays, and the even dimming a field of cloud casts
+    over all the air under it (the open sky above a patch went slate-grey
+    under B68) does not. A pixel whose rays' picture is 1 (noon, night)
+    skips it. A camera with no cloud pass (a reflection probe) draws no
+    rays. Measured (`tools/sky-rays-views.txt`): with one patch toward the
+    sun the shadowed share of the air is 2 to 6%, about as much as under a
+    sky full of cloud (2 to 3%), and the bands as deep, so no strength
+    makes the full sky's rays deep and the lone patch's faint.
   - The clouds in a low sun (B68): with the sun under about 15 degrees (the
     rays' span), the light scattered round inside a cloud and the light
     seeping through it are dimmed to `LowSunBody` (0.35), the light
@@ -129,7 +142,9 @@ recompile (blocky clouds, the sea without its sky): run it again.
   `tools/sky-rays-views.txt` (B68): the first of those mornings from 10 km
   west, the field between the eye and the sun, at 2 degrees below the
   horizon and 2, 5 and 10 up, the second morning, looking away, under the
-  field itself, and two at noon. sky.mjs leaves Play
+  field itself, and two at noon; and (B70) a sky full of cloud (`full-*`:
+  the damp air's cumulus all round, the field above and toward the sun, a
+  high veil and cirrus) at 2 below, 2, 5 and 10 up. sky.mjs leaves Play
   mode running unless given `--stop`: stop it before a bench, or the bench
   is slowed.
 - `node tools/editview.mjs <folder> [--clock 600]`: opens the scene afresh
