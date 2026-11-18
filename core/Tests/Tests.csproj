@@ -25,6 +25,7 @@
     <Compile Include="$(Game)../Editor/Tests/SeaAndHullTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/FootingTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/BeachPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/NightSkyTests.cs" Link="Game/%(Filename)%(Extension)" />
     <None Include="editor-numbers.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
