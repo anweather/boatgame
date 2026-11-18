@@ -289,7 +289,9 @@ now; releases only when asked). From 2026-11-16 and 17:
   trip and the raft's roll). Merge queue for the PC after B66: the storm stack, B88, H02.
   Next cloud jobs (2026-11-18 17:49 UTC): T12 plain rules into the core (`claude/T12-rules-into-the-core`,
   trig_018riUskkHSh3GU37DbBgiQu) and B109 storm ids on the storm stack (`claude/B109-storm-ids`,
-  trig_01Uz3uGv5VeTaDrmEtrLM9no). Then T11 (a raft in the core) is the curator's split.
+  trig_01Uz3uGv5VeTaDrmEtrLM9no). T11 is split (T13 to T16, the raft in the core; the user: boat decoupling first); T13 runs in
+  the cloud (`claude/T13-boat-forces-seam`, trig_01XEK9SY5ynjUetzcLdaNJc2), alongside T12; each next one
+  starts in the cloud when the last pushes, built on its branch.
 
 
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
