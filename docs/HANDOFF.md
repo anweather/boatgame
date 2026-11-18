@@ -264,6 +264,12 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## How to work here
 
+- **A cloud builder for core work (2026-11-18, the user's idea):** a Linux cloud agent with no Unity takes
+  tasks whose code the core build covers (`dotnet test core`): weather, storms, the world's numbers. It
+  pushes a `task/<id>-...` branch and never merges; a Unity machine compiles it, runs the quick scripted
+  run and merges. First: B101 (by cloud). Candidates next: B105, B108.
+
+
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
   changes `node tools/compile.mjs`. The checks: `node tools/tests.mjs --quiet`, `node tools/tour.mjs`
   (`quick`, `repeat <n>`, `from <s>`; a closing line gives the run's hash), `node tools/build.mjs`,
