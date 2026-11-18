@@ -1923,8 +1923,9 @@ entry is in `docs/backlog/README.md`.
     fps (a first run of this code 234.1, with every view 5 to 6% down, the noon ones too); aboard-fair 377.4 /
     372.3, fair-sea 304.6 / 300.8, island 272.7 / 272.7.
 - Layers: lint; compile and the EditMode tests (all passed); the full scripted run as the baseline (as kept but the
-  slowest frames); frame rate as above; `editview.mjs` (the Editor's view: the cloud pass traces there too). Not
-  the quick run (shaders and the cloud pass alone; nothing in play reads them), the core tests (nothing under the
+  slowest frames); frame rate as above; `editview.mjs` (the Editor's view: the cloud pass traces there too). After
+  rebasing over W01: compile, the EditMode tests (all passed) and the quick scripted run (as kept but the slowest
+  frames, by 1 ms). Not the core tests (nothing under the
   core), the tool tests (no tool changed; a views file added) nor two players (B61's merge on this machine ran it;
   the build started and ran the bench).
 - Not proved: how it looks against the photograph (the pictures). The strength is chosen to look like it, not
