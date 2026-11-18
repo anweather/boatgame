@@ -26,7 +26,7 @@ public class WeatherTests
     static float[] Fields(WeatherCells.Local l) =>
         new[] { l.humidity, l.storm, l.overcast, l.tops, l.high, l.mid, l.rainSheet, l.stratus, l.cirrus };
 
-    [Test]
+    [Test, Category("Long")]
     public void SameSeedAndTimeSameWeather()
     {
         for (int k = 0; k < 20; k++)
@@ -117,7 +117,7 @@ public class WeatherTests
         Assert.Less(Weather(passed + 600, at, out _, storms: false).humidity, Weather(passed - 600, at, out _, storms: false).humidity - 0.2f);
     }
 
-    [Test]
+    [Test, Category("Long")]
     public void NothingJumps()
     {
         // Over time at a few places, and across space: neither a field nor the wind leaps between near samples.
@@ -154,7 +154,7 @@ public class WeatherTests
         }
     }
 
-    [Test]
+    [Test, Category("Long")]
     public void StormsCanReachTheHomeWatersButNotInTheQuietStart()
     {
         var pace = PaceSettings.Default;

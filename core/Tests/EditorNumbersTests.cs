@@ -23,8 +23,21 @@ public class EditorNumbersTests
         if (ask != null) yield return Case(ask, answer);
     }
 
-    static TestCaseData Case(string[] ask, List<string> answer) =>
-        new TestCaseData((object)ask, string.Join("\n", answer).TrimEnd()).SetName("TheEditorsAnswerTo(" + string.Join(" ", ask) + ")");
+    static readonly HashSet<string> LongQuestions = new HashSet<string>
+    {
+        "fog village 30 1",
+        "fog across60 30 1",
+        "ahead crossing 3 --reach 3.9 --storm-in 600",
+        "waves 100",
+        "count seas 30 1 1",
+    };
+
+    static TestCaseData Case(string[] ask, List<string> answer)
+    {
+        var question = string.Join(" ", ask);
+        var data = new TestCaseData((object)ask, string.Join("\n", answer).TrimEnd()).SetName("TheEditorsAnswerTo(" + question + ")");
+        return LongQuestions.Contains(question) ? data.SetCategory("Long") : data;
+    }
 
     [TestCaseSource(nameof(Questions))]
     public void TheEditorsAnswer(string[] ask, string editors)
