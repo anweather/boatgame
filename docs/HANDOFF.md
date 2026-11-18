@@ -275,7 +275,8 @@ now; releases only when asked). From 2026-11-16 and 17:
 - **Cloud builders (2026-11-18, the user approved):** a run-once routine in Anthropic's cloud (RemoteTrigger
   create: repo anweather/boatgame, environment Full Access, model Opus, no connectors) for core-only
   tasks; it pushes `claude/<id>-...`, a Unity machine merges. Watch it with RemoteTrigger list_runs and
-  get_run_log. First: B88 (path on every seed), https://claude.ai/code/routines/trig_01WbyQh3fR4pFKDPh6SSjzgm.
+  get_run_log. First: B88 (path on every seed), https://claude.ai/code/routines/trig_01WbyQh3fR4pFKDPh6SSjzgm;
+  H02 (the swell to steer by, core part), https://claude.ai/code/routines/trig_01Nr5kSq5NSxXQ1vmbjZ2Fx6.
 
 
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
