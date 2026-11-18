@@ -221,7 +221,7 @@ public class Boat : MonoBehaviour
         Hull.planingDrag = design.planingDrag;
         Hull.slips = design.slips;
         waterlineLocal = -design.depth * 0.5f;
-        Bilge = new Bilge(design, Hull);
+        Bilge = new Bilge(design, Hull.Water);
         MastBroken = false;
 
         Sail = new Sail(design);
@@ -317,7 +317,7 @@ public class Boat : MonoBehaviour
         HardestSlam = Mathf.Max(HardestSlam, Slam);
 
         Bilge.bailers = bailing + buckets;
-        Bilge.Step(Body, transform, Hull, dt);
+        Bilge.Step(forces, Hull.Water, dt);
         Oars.Apply(forces, waterlineLocal, dt);
         Rudder.Apply(forces, Hull.WaterVelocity);
         if (islands == null) islands = FindFirstObjectByType<Islands>();
@@ -485,6 +485,7 @@ public class Boat : MonoBehaviour
         b.transform.SetParent(transform, true);
         b.transform.SetLocalPositionAndRotation(new Vector3(x, 0f, z), Quaternion.identity);
         b.Body = Body;
+        b.forces = new UnityBody(Body, b.transform);
         b.Hull.Attach(Body);
         b.LashedTo = this;
         Lashed.Add(b);
@@ -537,6 +538,7 @@ public class Boat : MonoBehaviour
         b.transform.SetParent(null, true);
         b.LashedTo = null;
         b.Body = b.gameObject.AddComponent<Rigidbody>();
+        b.forces = new UnityBody(b.Body, b.transform);
         b.SetUpBody();
         b.Body.linearVelocity = v;
         b.Body.angularVelocity = Body.angularVelocity;

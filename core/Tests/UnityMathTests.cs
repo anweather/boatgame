@@ -1,4 +1,4 @@
-// The stand-ins for Unity's maths (T08) keep Unity's own formulas where they are easy to get wrong: Lerp and Clamp01 clamp, Repeat stays in range, DeltaAngle wraps, SmoothStep is Unity's polynomial, a tiny vector normalises to zero, and == is Unity's near-equality; a colour of three numbers is opaque and its Lerp clamps; Euler turns as Unity does and ProjectOnPlane flattens.
+// The stand-ins for Unity's maths (T08) keep Unity's own formulas where they are easy to get wrong: Lerp and Clamp01 clamp, Repeat stays in range, DeltaAngle wraps, SmoothStep is Unity's polynomial, a tiny vector normalises to zero, and == is Unity's near-equality; a colour of three numbers is opaque and its Lerp clamps; Euler turns as Unity does and ProjectOnPlane flattens; a matrix from a place and a turn moves a point as the turn and the place do.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -72,5 +72,19 @@ public class UnityMathTests
         Assert.AreEqual(both.z, euler.z, 1e-6f);
         Assert.AreEqual(new Vector3(3f, 0f, 4f), Vector3.ProjectOnPlane(new Vector3(3f, 7f, 4f), Vector3.up));
         Assert.AreEqual(new Vector3(3f, 7f, 4f), Vector3.ProjectOnPlane(new Vector3(3f, 7f, 4f), Vector3.zero));
+    }
+
+    [Test]
+    public void AMatrixFromAPlaceAndATurnMovesAPointByThem()
+    {
+        var turn = Quaternion.Euler(10f, 70f, -20f);
+        var place = new Vector3(3f, -1f, 8f);
+        var p = new Vector3(0.5f, 2f, -4f);
+        var moved = Matrix4x4.TRS(place, turn, new Vector3(1f, 1f, 1f)).MultiplyPoint3x4(p);
+        var expected = place + turn * p;
+        Assert.AreEqual(expected.x, moved.x, 1e-5f);
+        Assert.AreEqual(expected.y, moved.y, 1e-5f);
+        Assert.AreEqual(expected.z, moved.z, 1e-5f);
+        Assert.AreEqual(p + place, Matrix4x4.TRS(place, Quaternion.identity, new Vector3(1f, 1f, 1f)).MultiplyPoint3x4(p));
     }
 }

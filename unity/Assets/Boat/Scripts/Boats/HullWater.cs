@@ -1,0 +1,268 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A hull in the water as plain C# (T14): the per-triangle model from Jacques Kerner's "Water interaction model for boats
+// in video games" (2015), docs/IDEAS.md. Every physics step each triangle of a simple closed hull shell is cut at the
+// sea's surface (ISeaSurface under each corner), and each piece under water gets:
+//   - hydrostatic pressure on its face (buoyancy; it also rights or tips the boat),
+//   - viscous drag along its face (skin friction, ITTC 1957 from the Reynolds number along the hull),
+//   - pressure drag against its face as it moves through the water (and suction behind it): Kerner's C_PD1, C_PD2,
+//     f_P and C_SD1, C_SD2, f_S, scaled so a face square-on feels about a flat plate's push and a fine one very little,
+//   - slamming: a face that goes under fast (a hull coming down off a crest) is stopped hard, the harder the faster
+//     its wetted area grows, up to the push that stops its share of the boat in one step, never past slamMost weights,
+//   - and along its length the wave-making drag, climbing steeply near the hull speed (a Froude number of 0.4).
+// Velocities are against the water's own orbit in the waves. It pushes an IBody whose transform is the hull's own:
+// in the game Hull (the component) hands it the hull's mesh, the sea and its Rigidbody, its own or a lashed craft's.
+public sealed class HullWater
+{
+    public const float WaterDensity = 1025f, Gravity = 9.81f, Viscosity = 1.0e-6f;
+
+    public float slips = 1f;
+    public float pressureLinear = 100f;
+    public float pressureQuadratic = 520f;
+    public float pressureFalloff = 2f;
+    public float suctionLinear = 100f;
+    public float suctionQuadratic = 200f;
+    public float suctionFalloff = 2f;
+    public float slamAt = 160f;
+    public float slamPower = 2f;
+    public float slamMost = 8f;
+    public float waterlineLength = 5f;
+    public float waveDragAtHullSpeed = 0.03f;
+    public float referenceSpeed = 1f;
+    public float dragMass;
+    public float planingDrag;
+
+    public float Submerged { get; private set; }
+    public float WettedArea { get; private set; }
+    public float Volume { get; private set; }
+    public Vector3 WaterVelocity { get; private set; }
+    public Vector3 Force { get; private set; }
+    public Vector3 Torque { get; private set; }
+    public float Slam { get; private set; }
+    public readonly Vector3[] TorqueByKind = new Vector3[4];
+
+    public bool Loaded => local != null;
+    public float DepthOf(int vertex) => depth != null && vertex < depth.Length ? depth[vertex] : -1f;
+    public Vector3 CornerOf(int vertex) => world[vertex];
+
+    public struct Piece
+    {
+        public Vector3 a, b, c;
+        public float da, db, dc;
+        public Vector3 water;
+    }
+
+    public int PieceCount => pieces.Count;
+    public Piece PieceAt(int i) => pieces[i];
+
+    Vector3[] local;
+    int[] tris;
+    Vector3[] world;
+    float[] depth;
+    Vector3[] flow;
+    float totalArea, length;
+    float[] wetNow, wetBefore;
+    Vector3[] wentBefore;
+    readonly List<Piece> pieces = new();
+
+    public void Load(Vector3[] vertices, int[] triangles, float shapeLength)
+    {
+        local = vertices;
+        tris = triangles;
+        world = new Vector3[local.Length];
+        depth = new float[local.Length];
+        flow = new Vector3[local.Length];
+        wetNow = new float[tris.Length / 3];
+        wetBefore = new float[tris.Length / 3];
+        wentBefore = new Vector3[tris.Length / 3];
+        totalArea = 0f;
+        float volume = 0f;
+        for (int i = 0; i < tris.Length; i += 3)
+        {
+            Vector3 a = local[tris[i]], b = local[tris[i + 1]], c = local[tris[i + 2]];
+            totalArea += Vector3.Cross(b - a, c - a).magnitude * 0.5f;
+            volume += Vector3.Dot(a, Vector3.Cross(b, c)) / 6f;
+        }
+        Volume = volume;
+        length = shapeLength;
+    }
+
+    public void Step(IBody body, ISeaSurface sea, bool ownBody, float dt)
+    {
+        var m = body.LocalToWorld;
+        for (int i = 0; i < local.Length; i++) world[i] = m.MultiplyPoint3x4(local[i]);
+        sea.SampleMany(world, local.Length, depth, flow);
+        for (int i = 0; i < local.Length; i++) depth[i] -= world[i].y;
+
+        Cut();
+
+        Vector3 centre = body.WorldCenterOfMass;
+        float speed = body.Velocity.magnitude;
+        float rn = Mathf.Max(speed * length / Viscosity, 1e3f);
+        float lg = Mathf.Log10(rn) - 2f;
+        float cf = 0.075f / (lg * lg);
+
+        float wet = 0f;
+        Vector3 forceSum = Vector3.zero, torqueSum = Vector3.zero;
+        for (int k = 0; k < 4; k++) TorqueByKind[k] = Vector3.zero;
+        Vector3 waterSum = Vector3.zero;
+        foreach (var p in pieces)
+        {
+            Vector3 n = Vector3.Cross(p.b - p.a, p.c - p.a);
+            float area = n.magnitude * 0.5f;
+            if (area < 1e-6f) continue;
+            n /= area * 2f;
+            Vector3 at = (p.a + p.b + p.c) / 3f;
+            float d = (p.da + p.db + p.dc) / 3f;
+            wet += area;
+            waterSum += p.water * area;
+
+            Vector3 force = -WaterDensity * Gravity * d * area * n;
+            Vector3 arm = at - centre;
+            TorqueByKind[0] += Vector3.Cross(arm, force);
+
+            Vector3 v = body.GetPointVelocity(at) - p.water;
+            float vm = v.magnitude;
+            if (vm > 1e-4f)
+            {
+                Vector3 vt = v - Vector3.Dot(v, n) * n;
+                Vector3 viscous = -0.5f * WaterDensity * cf * area * vt.magnitude * vt;
+                force += viscous;
+                TorqueByKind[1] += Vector3.Cross(arm, viscous);
+
+                float cos = Vector3.Dot(v / vm, n);
+                float r = vm / referenceSpeed;
+                if (cos > 0f)
+                {
+                    Vector3 push = -(pressureLinear * r + pressureQuadratic * r * r) * slips * area * Mathf.Pow(cos, pressureFalloff) * n;
+                    force += push;
+                    TorqueByKind[2] += Vector3.Cross(arm, push);
+                }
+                else
+                {
+                    Vector3 pull = (suctionLinear * r + suctionQuadratic * r * r) * slips * area * Mathf.Pow(-cos, suctionFalloff) * n;
+                    force += pull;
+                    TorqueByKind[3] += Vector3.Cross(arm, pull);
+                }
+            }
+
+            body.AddForceAtPosition(force, at);
+            forceSum += force;
+            torqueSum += Vector3.Cross(arm, force);
+        }
+        forceSum += Slamming(body, centre, dt);
+        WaveDrag(body, ownBody);
+        Force = forceSum;
+        Torque = torqueSum;
+        WettedArea = wet;
+        Submerged = totalArea > 0f ? wet / totalArea : 0f;
+        WaterVelocity = wet > 0f ? waterSum / wet : Vector3.zero;
+    }
+
+    Vector3 Slamming(IBody body, Vector3 centre, float dt)
+    {
+        float mass = dragMass > 0f ? dragMass : body.Mass;
+        Vector3 sum = Vector3.zero;
+        for (int t = 0; t < wetNow.Length; t++)
+        {
+            int i0 = tris[t * 3], i1 = tris[t * 3 + 1], i2 = tris[t * 3 + 2];
+            Vector3 at = (world[i0] + world[i1] + world[i2]) / 3f;
+            Vector3 v = body.GetPointVelocity(at) - (flow[i0] + flow[i1] + flow[i2]) / 3f;
+            float wet = wetNow[t], before = wetBefore[t];
+            Vector3 went = wentBefore[t];
+            wetBefore[t] = wet;
+            wentBefore[t] = v;
+            if (wet <= 1e-5f) continue;
+            Vector3 n = Vector3.Cross(world[i1] - world[i0], world[i2] - world[i0]);
+            float whole = n.magnitude * 0.5f;
+            if (whole < 1e-6f) continue;
+            n /= whole * 2f;
+            float vm = v.magnitude;
+            float cos = vm > 1e-3f ? Vector3.Dot(v / vm, n) : 0f;
+            if (cos <= 0f) continue;
+            float growing = (wet * vm - before * went.magnitude) / (whole * dt);
+            if (growing <= 0f) continue;
+            float share = Mathf.Pow(Mathf.Clamp01(growing / slamAt), slamPower);
+            Vector3 force = -n * (share * cos * mass * vm * (2f * wet / totalArea) / dt);
+            body.AddForceAtPosition(force, at);
+            sum += force;
+        }
+        float most = mass * Gravity * slamMost;
+        if (sum.magnitude > most)
+        {
+            body.AddForce(sum * (most / sum.magnitude - 1f));
+            sum *= most / sum.magnitude;
+        }
+        Slam = sum.magnitude;
+        return sum;
+    }
+
+    void WaveDrag(IBody body, bool ownBody)
+    {
+        if (waterlineLength <= 0f || Submerged <= 0f) return;
+        Vector3 fwd = body.Forward;
+        Vector3 v = body.Velocity - WaterVelocity;
+        float along = Vector3.Dot(v, fwd);
+        float fn = Mathf.Abs(along) / Mathf.Sqrt(Gravity * waterlineLength);
+        float x = fn / 0.4f;
+        float share = waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
+        if (planingDrag > 0f) share = Mathf.Min(share, planingDrag);
+        float drag = (dragMass > 0f ? dragMass : body.Mass) * Gravity * share;
+        if (ownBody) body.AddForce(-Mathf.Sign(along) * drag * fwd);
+        else body.AddForceAtPosition(-Mathf.Sign(along) * drag * fwd, body.Position);
+    }
+
+    void Cut()
+    {
+        pieces.Clear();
+        for (int t = 0; t < tris.Length; t += 3)
+        {
+            int first = pieces.Count;
+            int i0 = tris[t], i1 = tris[t + 1], i2 = tris[t + 2];
+            bool u0 = depth[i0] > 0f, u1 = depth[i1] > 0f, u2 = depth[i2] > 0f;
+            int under = (u0 ? 1 : 0) + (u1 ? 1 : 0) + (u2 ? 1 : 0);
+            if (under == 0) { wetNow[t / 3] = 0f; continue; }
+            if (under == 3)
+            {
+                Add(world[i0], world[i1], world[i2], depth[i0], depth[i1], depth[i2], (flow[i0] + flow[i1] + flow[i2]) / 3f);
+                wetNow[t / 3] = Area(first);
+                continue;
+            }
+            int a = i0, b = i1, c = i2;
+            if (under == 1)
+            {
+                if (u1) (a, b, c) = (i1, i2, i0);
+                else if (u2) (a, b, c) = (i2, i0, i1);
+                Vector3 ab = Cross(a, b), ac = Cross(a, c);
+                Add(world[a], ab, ac, depth[a], 0f, 0f, flow[a]);
+            }
+            else
+            {
+                if (!u1) (a, b, c) = (i1, i2, i0);
+                else if (!u2) (a, b, c) = (i2, i0, i1);
+                Vector3 ab = Cross(b, a), ac = Cross(c, a);
+                var w = (flow[b] + flow[c]) * 0.5f;
+                Add(ab, world[b], world[c], 0f, depth[b], depth[c], w);
+                Add(ab, world[c], ac, 0f, depth[c], 0f, w);
+            }
+            wetNow[t / 3] = Area(first);
+        }
+    }
+
+    float Area(int first)
+    {
+        float area = 0f;
+        for (int i = first; i < pieces.Count; i++) area += Vector3.Cross(pieces[i].b - pieces[i].a, pieces[i].c - pieces[i].a).magnitude * 0.5f;
+        return area;
+    }
+
+    Vector3 Cross(int under, int out_)
+    {
+        float t = depth[under] / (depth[under] - depth[out_]);
+        return Vector3.Lerp(world[under], world[out_], t);
+    }
+
+    void Add(Vector3 a, Vector3 b, Vector3 c, float da, float db, float dc, Vector3 water) =>
+        pieces.Add(new Piece { a = a, b = b, c = c, da = Mathf.Max(da, 0f), db = Mathf.Max(db, 0f), dc = Mathf.Max(dc, 0f), water = water });
+}
