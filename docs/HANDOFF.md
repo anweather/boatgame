@@ -302,7 +302,9 @@ now; releases only when asked). From 2026-11-16 and 17:
   trig_01Uz3uGv5VeTaDrmEtrLM9no). T11 is split (T13 to T16, the raft in the core; the user: boat decoupling first); T13 runs in
   the cloud (`claude/T13-boat-forces-seam`, trig_01XEK9SY5ynjUetzcLdaNJc2), alongside T12; each next one
   starts in the cloud when the last pushes, built on its branch. T14 running (`claude/T14-hull-in-the-core`,
-  trig_01D1CzYWmYvSN7GtiYDe6spZ, on T13 + T12). The PC merges B109, T12, T13 as one batch (the new rule).
+  trig_01D1CzYWmYvSN7GtiYDe6spZ, on T13 + T12). B109, T12, T13 merged as one batch (24 min against about an hour one by one). T17 (fast core tests) in
+  the cloud (`claude/T17-fast-core-tests`, trig_012rNDzZh4CWY8vjeTbGC2P5). The PC: H02's steeper swell
+  (the user: about 100 m, 1.2 m, felt) with B112 (keep way in it).
   Merged: the storm stack, B88, H02's core part (the raft loses way in the new swell: B112).
 
 
