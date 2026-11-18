@@ -283,6 +283,10 @@ now; releases only when asked). From 2026-11-16 and 17:
   tasks; it pushes `claude/<id>-...`, a Unity machine merges. Watch it with RemoteTrigger list_runs and
   get_run_log. First: B88 (path on every seed), https://claude.ai/code/routines/trig_01WbyQh3fR4pFKDPh6SSjzgm;
   H02 (the swell to steer by, core part), https://claude.ai/code/routines/trig_01Nr5kSq5NSxXQ1vmbjZ2Fx6.
+  Both worked (.NET installs in seconds; pushing `claude/...` branches works): `claude/B88-path-every-seed`
+  (all 50 seeds have a path; seed 1 unchanged) and `claude/H02-swell-to-steer-by` (a swell 0.75 to 1.15 m,
+  150 to 200 m long from one quarter, up from a fixed 0.6 m; at the merge check the glass calm, the first
+  trip and the raft's roll). Merge queue for the PC after B66: the storm stack, B88, H02.
 
 
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
