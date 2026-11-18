@@ -2086,6 +2086,10 @@ entry is in `docs/backlog/README.md`.
     it plays; a calm and its gust passed over the open-sea place (2600, -2600) at 90 to 450 s of the weather's
     time, and the sea's memory of the wind (`Sky.Past`) holds it in scenes 5, 11 and 15 (609 to 971 s).
     Inferred, not traced: 13 moved by starting from where 5 ended, 16 from what came before it.
+  - Rebased over B56 (climbing aboard in one frame): compile, `dotnet test core` 63 passed, `tests.mjs` all passed;
+    quick 0b838e993080 to 4c6aa1dafa06: the first crossing 6:10 to 6:11, tied up 1.08 to 1.12 m/s, the new mast
+    aground 2 to 5 s, the storm's slowest frame; the same lines B56 moved on the PC (6:10 to 6:11, 1.07 to 1.12, 3 to
+    5 s), so B56's, not the calm's (inferred). `tools/tour.mac.txt` is the full run from before B56 (68fe9b05c061).
 - Layers: lint; compile and EditMode tests; the core tests; tool tests; quick and full scripted runs (tip and
   branch); build and two players (plain, and a calm); a save across a calm; frame rate (two views).
 - Not proved: the clouds standing still is a sign in the numbers only; the gust's dark water is B65's.
