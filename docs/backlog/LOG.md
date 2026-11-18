@@ -2588,13 +2588,14 @@ entry is in `docs/backlog/README.md`.
   baseline (d97c2aac9f9f; the kept file had come in from B74 at 6128f5024426, moved by the Mac's B75, B76, B79) and
   twice after, the same hash both times (play unchanged), kept as `tools/tour.txt`; the quick run three times
   (84ca9ffea2f9, the kept hash; once with `-no-rocks`); build and two players (`net.mjs` 30: the raft 0.50 m apart at
-  most, 2 players each side, the rudder 35); frame rate on the four island views (above). Not the tool tests: no tool
-  changed.
+  most, 2 players each side, the rudder 35); frame rate on the four island views (above). Rebased over the Mac's B83
+  (the torch): compile, the tests (all passed, 26 classes) and the quick run again (84ca9ffea2f9, the same; kept as
+  `tools/tour-quick.txt`). Not the tool tests: no tool changed.
 - Not proved: how they look (the pictures); walking round and climbing over them by hand (the colliders are there;
   the player's own step and slope limits decide which it climbs). Rocks along the path up the hill: the path is B81,
   not built yet, so none were placed for it; B81 can lay rocks beside it with `IslandRocks`.
-- Found on the way: the slowest frame of the first crossing in the scripted run was 67 to 80 ms in three of four runs
-  with rocks against 41 to 45 ms in four without (once 42 with); the hash and every other number unchanged. Building
+- Found on the way: the slowest frame of the first crossing in the scripted run was 67 to 80 ms in three of six runs
+  with rocks (42 and 43 in the others) against 41 to 45 ms in four without; the hash and every other number unchanged. Building
   the rocks costs about 10 ms on the worker thread and 2 ms to bake, so it is not their building as measured in the
   Editor; perhaps a garbage collection moved into that frame (the lists were then made at their final size; no
   change seen). Worth a look with the profiler if a hitch shows on the crossing in play.
