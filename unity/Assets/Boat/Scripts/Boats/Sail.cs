@@ -51,12 +51,12 @@ public class Sail
         sheet = Mathf.Clamp(45f, minBoom, maxBoom);
     }
 
-    public void Apply(Rigidbody body, Transform t, Vector3 wind)
+    public void Apply(IBody body, Vector3 wind, float dt)
     {
-        Vector3 at = t.TransformPoint(new Vector3(0f, height, forward));
+        Vector3 at = body.TransformPoint(new Vector3(0f, height, forward));
         // The apparent wind, flat in the boat's deck plane.
         Vector3 apparent = wind - body.GetPointVelocity(at);
-        Vector3 local = t.InverseTransformDirection(apparent);
+        Vector3 local = body.InverseTransformDirection(apparent);
         local.y = 0f;
         ApparentWind = local;
         sheet = Mathf.Clamp(sheet, minBoom, maxBoom);
@@ -82,7 +82,7 @@ public class Sail
         if (side == 0f) side = wants;
         else if (wants != side && Mathf.Abs(free) > 12f && Mathf.Abs(free) < 168f) side = wants;
         // And it swings across in its own time, not at once.
-        float boom = Mathf.MoveTowards(Boom, side * Mathf.Clamp(Mathf.Abs(free), minBoom, sheet), 140f * GameClock.PhysicsStep);
+        float boom = Mathf.MoveTowards(Boom, side * Mathf.Clamp(Mathf.Abs(free), minBoom, sheet), 140f * dt);
         Boom = boom;
 
         // The sail's chord (mast to boom end) and the wind's angle to it.
@@ -106,7 +106,7 @@ public class Sail
         if (Vector3.Dot(normal, w) < 0f) normal = -normal; // the side the wind pushes toward
         float q = 0.5f * AirDensity * local.sqrMagnitude;
         Vector3 pushLocal = normal * (q * area * set * cn) + w * (q * area * set * 0.05f);
-        Force = t.TransformDirection(pushLocal);
+        Force = body.TransformDirection(pushLocal);
         body.AddForceAtPosition(Force, at);
     }
 }

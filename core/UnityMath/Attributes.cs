@@ -10,6 +10,14 @@ namespace UnityEngine
     }
 
     [System.AttributeUsage(System.AttributeTargets.Field, AllowMultiple = true)]
+    public sealed class HeaderAttribute : System.Attribute
+    {
+        public readonly string header;
+
+        public HeaderAttribute(string header) => this.header = header;
+    }
+
+    [System.AttributeUsage(System.AttributeTargets.Field, AllowMultiple = true)]
     public sealed class RangeAttribute : System.Attribute
     {
         public readonly float min, max;

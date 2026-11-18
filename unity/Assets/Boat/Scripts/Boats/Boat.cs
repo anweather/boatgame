@@ -188,6 +188,8 @@ public class Boat : MonoBehaviour
             painterLine.SetPosition(i, Vector3.Lerp(from, to, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.4f, 1.5f)));
         }
     }
+    UnityBody forces;
+    System.Func<Vector3, float> seaHeightAt;
     Transform anchorStone;
     Vector3 anchorRest;
     Handle sheetHandle;
@@ -196,6 +198,8 @@ public class Boat : MonoBehaviour
     void Awake()
     {
         Body = GetComponent<Rigidbody>();
+        forces = new UnityBody(Body, transform);
+        seaHeightAt = at => Sea.Instance.HeightAt(at);
         Hull = GetComponent<Hull>();
         Build();
         // Put in the water a little high, so it settles down onto its waterline rather than up to it.
@@ -314,19 +318,19 @@ public class Boat : MonoBehaviour
 
         Bilge.bailers = bailing + buckets;
         Bilge.Step(Body, transform, Hull, dt);
-        Oars.Apply(Body, transform, waterlineLocal, dt);
-        Rudder.Apply(Body, transform, Hull.WaterVelocity);
+        Oars.Apply(forces, waterlineLocal, dt);
+        Rudder.Apply(forces, Hull.WaterVelocity);
         if (islands == null) islands = FindFirstObjectByType<Islands>();
-        Anchor.Step(Body, transform, Mathf.Clamp(anchoring, -1f, 1f), xz => islands != null ? islands.HeightAt(xz) : -1000f, dt);
+        Anchor.Step(forces, Mathf.Clamp(anchoring, -1f, 1f), xz => islands != null ? islands.HeightAt(xz) : -1000f, dt);
         Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
-        Motor.Apply(Body, transform, sea, Rudder.angle);
+        Motor.Apply(forces, seaHeightAt, Rudder.angle);
         // With nobody aboard the sail spills its wind, as a sheet let fly does: it stays up and luffs, and the
         // boat does not sail away from whoever went over the side (B04). (Any of a lashed craft's hulls will do.)
         bool manned = false;
         foreach (var b in Root.Craft) manned |= b.Crew.Count > 0;
         Sail.Spilled = !manned;
-        Sail.Apply(Body, transform, sea.WindAt(transform.position)); // the wind here, gusts and all
+        Sail.Apply(forces, sea.WindAt(transform.position), dt);
 
         // The mast bends with its sail's push; past its strength it breaks.
         float bending = MastBroken ? 0f : Sail.Force.magnitude * design.MastArm;
