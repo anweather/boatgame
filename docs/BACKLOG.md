@@ -76,14 +76,14 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B94 | Wet sand where the waves reach, drying back; footprints the sea takes (the user) | S | done | builder (mac) |  |  | `docs/backlog/B94-wet-sand-and-footprints.md` |
 | B99 | Sandcastles: scoop a mound with an empty hand, stamp a castle with a mould, knock it down, the sea takes it (the user) | M | done | builder (mac) | B94 |  | `docs/backlog/B99-sandcastles.md` |
 | B100 | The path is the quick way: pace follows the ground and the climb, so the switchbacks beat cutting straight up (the user) | S | doing | builder (mac) | B81 |  | `docs/backlog/B100-the-path-is-the-quick-way.md` |
-| B101 | From home, a storm in sight only about a third of the time, not nearly always (the user) | S | doing | builder (core) | B55 |  | `docs/backlog/B101-fewer-storms-in-sight.md` |
+| B101 | From home, a storm in sight only about a third of the time, not nearly always (the user) | S | done | builder (pc) | B55 |  | `docs/backlog/B101-fewer-storms-in-sight.md` |
 | B102 | A raft tied at the village dock rides out any storm: rocks, never capsizes or breaks loose (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B102-safe-at-the-dock.md` |
 | B103 | Gusts you see coming as a dark band racing over the water; a strong one throws an empty-handed player off, holding on keeps you aboard (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B103-gusts-you-see-coming.md` |
 | B104 | Under water the world goes quiet: about 12 dB down, muffled, your own bubbles (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B104-quiet-under-water.md` |
-| B105 | Storms drift with the wind, so you watch one roll in; never over home waters (the user) | S | doing | builder (core) | B101 |  | `docs/backlog/B105-storms-drift-with-the-wind.md` |
+| B105 | Storms drift with the wind, so you watch one roll in; never over home waters (the user) | S | done | builder (pc) | B101 |  | `docs/backlog/B105-storms-drift-with-the-wind.md` |
 | B106 | A new world begins about 7:00, so the first landing is in daylight (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B106-the-world-begins-at-seven.md` |
 | B107 | Great storms have both the stronger wind and the 6 to 8 m seas (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B107-great-storms-wind-and-seas.md` |
-| B108 | Lightning varies by storm: none in a weak squall, often in a great storm (the user) | S | doing | builder (core) |  |  | `docs/backlog/B108-lightning-varies-by-storm.md` |
+| B108 | Lightning varies by storm: none in a weak squall, often in a great storm (the user) | S | done | builder (pc) |  |  | `docs/backlog/B108-lightning-varies-by-storm.md` |
 | B109 | Every storm has its own id (two sites can share one today, found by B105) | S | doing | builder (cloud) | B105 |  | `docs/backlog/B109-storm-ids-unique.md` |
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | S | ready | builder (pc) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |

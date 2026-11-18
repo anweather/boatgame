@@ -2907,3 +2907,30 @@ entry is in `docs/backlog/README.md`.
   the next time: worth a longer limit. The tower draws a little paler than its mound (its sides face the sun).
 - For the user: is holding a hand down on the sand a good way to scoop, or should each press be one scoop? Should
   castles be kept in a save? Is a wooden tub the right mould, or a coconut-shell half?
+
+## B101, B108, B105 The storm stack: fewer storms in sight from home, lightning by storm size, storms drift with the wind (2026-11-18, Done)
+- Did: built without Unity by the core builder (`task/B105-storms-drift`, three stacked commits) and merged by the
+  PC's builder: rebased onto the tip (no conflicts), compiled in the Editor, the Editor's answers written again,
+  checked and merged. One fix on the way: the three new storm tests wrote their notes with
+  `TestContext.WriteLine`, which throws outside NUnit's own runner (`tools/tests.cs` calls tests by reflection);
+  they now write to `TestContext.Out` when there is one. HANDOFF's "lightning about every 7 s" now says it
+  follows the storm's size.
+- Proved: the builders' numbers (in their commits) stand in the Editor: `weather.mjs kept` wrote every weather
+  table the same as the core's (only the sea's 100 samples differ, in the Editor's own last bits);
+  `weather.mjs storms --both` and `home --both` identical, number for number (from home a storm within 30 km
+  35.7% of the time over 180 days, the longest clear 39 min, the longest with one 12 min). StormTests 17 of 17
+  in the Editor, with the new lightning, drift and turning-aside tests.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 30 classes); the core tests (78 passed,
+  before and after the Editor's answers); the quick scripted run (0dfd7d2d0485) and the full run (8d599a918f3a),
+  both kept; frame rate (`bench.mjs`, 20 s, one run: fair-sea 285.9 fps against the tip's 283.9, storm-near 390.9
+  against 397.4, the-storm 440.7 against 447.4: `Storms.Add`'s extra work in the cloud bake costs nothing
+  measurable). Build and two players skipped here: run once on the merged tip after H02.
+- The scripted runs: the first trip and every calm scene the same to the line. Only the storm scenes' sound
+  moved, 1 dB (the quick run's storm -20 to -19 dB, the full run's loudest second -18 to -17): their storm is the
+  forced one (F8), so the storms' new places do not reach them, but its lightning, and so its thunder, now
+  follows its size. The scene still serializes `share: 0.35` on Lightning; a rebuild drops it (seen), but the
+  rebuilt scene was not committed (it renumbers every id), so it goes at the next task that rebuilds the scene.
+- Not proved: how a drifting storm looks rolling in, and the lightning's feel by size (eyes). A `pace.json` saved
+  before B101 lacks `homeSightKm` and takes the default (32 km).
+- Found on the way: `tools/tests.mjs` shows nothing of a failing test when the Editor's answer is long (the
+  three FAIL lines were missing from its output; only "3 failed"); running the one class by itself showed them.
