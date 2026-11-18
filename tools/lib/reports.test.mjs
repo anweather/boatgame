@@ -199,3 +199,13 @@ test('glass reads each press on both machines', () => {
   assert.equal(lines[0], 'glass: press 1 at 11.0, the host\'s machine at 20.0: hour 13.10, the sun 66.0 deg, calm 1.000, the sails\' wind 1.00 m/s, the raft at (-1600, -5966), the joiner on Log raft');
   assert.equal(lines[1], 'glass: press 1 at 11.0, the joiner\'s machine at 20.5: hour 13.10, the sun 66.0 deg, calm 1.000, the sails\' wind 1.00 m/s, the raft at (-1600, -5966), the joiner on Log raft');
 });
+
+test('the jump check pairs the two machines by the shared clock', () => {
+  const client = ['NET JUMP the joiner came down on the dock at 1.00,1.00,2.00, having risen 0.93 m', 'NET JUMP clock=30.0 joiner has the joiner raft at 1.00,0.20,2.00', 'NET JUMP clock=30.5 joiner has the joiner ashore at 1.50,1.00,2.00'].join('\n');
+  const host = ['NET JUMP clock=30.0 host has the joiner raft at 1.10,0.20,2.00', 'NET JUMP clock=30.5 host has the joiner raft at 1.50,1.00,2.30'].join('\n');
+  assert.deepEqual(reports.jump({ host, client }), [
+    'jump 1: the joiner came down on the dock at 1.00,1.00,2.00, having risen 0.93 m',
+    'jump: at 2 moments of the shared clock on both machines, the host had the joiner where it was (raft, ashore, water) at 1, at most 0.30 m apart flat (joiner/host: ashore/raft, raft/raft)',
+  ]);
+  assert.deepEqual(reports.jump({ host: '', client: '' }), ['jump: the joiner never jumped']);
+});

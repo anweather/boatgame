@@ -62,6 +62,10 @@ stops only this clone's build, by its path, never another clone's.
   on (the joiner should come with it and keep its hour).
 - `online` alone (45): two players meeting through Relay by a join code, and the voices
   tried (a recording played into the host's, the joiner's level heard).
+- `jump` (70): the host lays the raft alongside the dock's head and ties it;
+  the joiner jumps onto the dock and back (`Net/NetJumpTest`). Prints where the
+  joiner came down each time and how often, at the same moments of the shared
+  clock, the host had it where it was (raft, ashore, water), and how far apart.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

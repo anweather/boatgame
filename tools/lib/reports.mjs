@@ -390,3 +390,24 @@ export function flax(logs) {
   for (const name of ['host', 'client']) for (const l of linesOf(logs[name])) if (/FLAX pulled|NET FLAX (host|joiner) /.test(l)) lines.push(`${name === 'host' ? 'host' : 'joiner'}: ${l.slice(0, 200)}`);
   return lines;
 }
+
+export function jump(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET JUMP clock=([\d.]+) \w+ has the joiner (\w+) at ([-\d.]+),([-\d.]+),([-\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { on: m[2], at: [parseFloat(m[3]), parseFloat(m[4]), parseFloat(m[5])] }]));
+  const host = rowsOf(logs.host), joiner = rowsOf(logs.client);
+  const landed = linesOf(logs.client).filter((l) => /NET JUMP the joiner came down on/.test(l)).map((l) => /came down on (.*)$/.exec(l)[1]);
+  if (!landed.length) return ['jump: the joiner never jumped'];
+  let both = 0, agree = 0, apart = 0;
+  const seen = new Set();
+  for (const [clock, j] of joiner) {
+    const h = host.get(clock);
+    if (!h) continue;
+    both++;
+    if (h.on === j.on) agree++;
+    seen.add(`${j.on}/${h.on}`);
+    apart = Math.max(apart, Math.hypot(h.at[0] - j.at[0], h.at[2] - j.at[2]));
+  }
+  return [
+    ...landed.map((l, i) => `jump ${i + 1}: the joiner came down on ${l}`),
+    `jump: at ${both} moments of the shared clock on both machines, the host had the joiner where it was (raft, ashore, water) at ${agree}, at most ${f(apart, 2)} m apart flat (joiner/host: ${[...seen].sort().join(', ')})`,
+  ];
+}

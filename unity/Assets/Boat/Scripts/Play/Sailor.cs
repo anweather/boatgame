@@ -81,8 +81,9 @@ public class Sailor : MonoBehaviour, ICrew
     public bool Running { get; private set; }
     /// <summary>Off the ground on a jump or a fall.</summary>
     public bool InAir { get; private set; }
-    bool runOn, jumped;
+    bool runOn, jumped, testJump;
     float rise;
+    Vector3 fly;
     [Tooltip("Deeper than this you swim (m).")]
     public float swimDepth = 1.25f;
     [Tooltip("Swimming, how far the eyes are above the water (m).")]
@@ -148,6 +149,10 @@ public class Sailor : MonoBehaviour, ICrew
     public float pullFor = 0.7f;
     [Tooltip("A dive off a boat: how fast out and how fast up it starts (m/s).")]
     public float diveOut = 3.6f, diveUp = 3.1f;
+    [Tooltip("A jump off a boat's edge toward a dock, the shore or another boat: how fast out it goes (m/s), and how far ahead such a place is looked for (m).")]
+    public float jumpOut = 2.6f, jumpReach = 3.5f;
+    [Tooltip("A jump or a fall against a ledge (a dock, a rock): how far below its top the feet may be and still scramble up onto it (m).")]
+    public float scramble = 0.45f;
 
     /// <summary>Hanging on to a boat's side in the water (and where on it, in the boat's frame), and how far it has hauled itself up (0 to 1).</summary>
     public Boat HangingOn { get; private set; }
@@ -241,6 +246,9 @@ public class Sailor : MonoBehaviour, ICrew
         yaw = 0f;
         pitch = 15f;
         Swimming = false;
+        InAir = false;
+        rise = 0f;
+        fly = Vector3.zero;
         CouldBoard = null;
         Under = 0f;
         if (arms != null) arms.Show(robot == null);
@@ -310,19 +318,27 @@ public class Sailor : MonoBehaviour, ICrew
         Climb = 0f;
         Under = 0f;
         Swimming = false;
+        InAir = false;
+        rise = 0f;
+        fly = Vector3.zero;
         at = where;
         yaw = facing;
         pitch = 0f;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
     }
 
-    public void Leave(Vector3 way)
+    public void Leave(Vector3 way) => Leave(way, 0.9f);
+
+    void Leave(Vector3 way, float outBy)
     {
         if (boat == null) return;
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();
         float facing = Heading(boat) + yaw;
-        at = boat.transform.TransformPoint(feet + way.normalized * 0.9f);
+        at = boat.transform.TransformPoint(feet + way.normalized * outBy);
+        fly = Vector3.zero;
+        rise = 0f;
+        InAir = false;
         boat.Crew.Remove(this);
         boat = null;
         transform.SetParent(null, true);
@@ -362,7 +378,8 @@ public class Sailor : MonoBehaviour, ICrew
 
         Vector2 move = Vector2.zero, look = Vector2.zero;
         bool[] hand = new bool[2];
-        bool jump = kb != null && (kb.spaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame;
+        bool jump = kb != null && (kb.spaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame || testJump;
+        testJump = false;
         if (kb != null)
         {
             move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
@@ -479,7 +496,10 @@ public class Sailor : MonoBehaviour, ICrew
             var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
             var probe = feet + way.normalized * 0.7f;
             if ((Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f)
-                Leap(way, move.y > 0.5f);
+            {
+                if (Ahead(transform.position, boat.transform.TransformDirection(way), boat, true, out var to, out _) != Beyond.Water) JumpOff(way, to);
+                else Leap(way, move.y > 0.5f);
+            }
         }
     }
 
@@ -495,6 +515,81 @@ public class Sailor : MonoBehaviour, ICrew
         diveWet = false;
         diveSpeed = new Vector3(push.x, 0f, push.z) + out_.normalized * diveOut + Vector3.up * diveUp;
     }
+
+    enum Beyond { Water, Land, Boat }
+
+    Beyond Ahead(Vector3 from, Vector3 way, Boat self, bool land, out Vector3 place, out Boat other)
+    {
+        var sea = Sea.Instance;
+        way.y = 0f;
+        way.Normalize();
+        place = from;
+        other = null;
+        for (float d = 0.25f; d <= jumpReach + 0.01f; d += 0.25f)
+        {
+            var p = from + way * d;
+            float water = sea != null ? sea.HeightAt(p) : -1000f;
+            float ground = Ground(p);
+            if (land && ground > water + 0.2f)
+            {
+                place = new Vector3(p.x, ground, p.z) + way * 0.5f;
+                return Beyond.Land;
+            }
+            var b = BoatUnder(p + Vector3.up * 3f, 6f, out var top);
+            if (b != null && b != self)
+            {
+                place = top + way * Mathf.Min(0.7f, HullShape.HalfWidth(b.design, 0f));
+                other = b;
+                return Beyond.Boat;
+            }
+        }
+        return Beyond.Water;
+    }
+
+    static Boat BoatUnder(Vector3 from, float down, out Vector3 point)
+    {
+        int n = Physics.RaycastNonAlloc(from, Vector3.down, hits, down, ~0, QueryTriggerInteraction.Ignore);
+        Boat found = null;
+        point = from + Vector3.down * down;
+        for (int i = 0; i < n; i++)
+        {
+            if (hits[i].rigidbody == null || hits[i].point.y <= point.y) continue;
+            var b = hits[i].collider.GetComponentInParent<Boat>();
+            if (b == null || b.Stowed) continue;
+            found = b;
+            point = hits[i].point;
+        }
+        return found;
+    }
+
+    Vector3 JumpFor(Vector3 from, Vector3 to, Vector3 carriedBy)
+    {
+        float lift = to.y - from.y, g = 9.81f;
+        float under = jumpSpeed * jumpSpeed - 2f * g * lift;
+        float time = under > 0f ? (jumpSpeed + Mathf.Sqrt(under)) / g : jumpSpeed / g;
+        var flat = to - from;
+        flat.y = 0f;
+        return new Vector3(carriedBy.x, 0f, carriedBy.z) + flat / Mathf.Max(time, 0.2f);
+    }
+
+    void JumpOff(Vector3 way, Vector3 to)
+    {
+        var push = boat.Root.Body.GetPointVelocity(transform.position);
+        Leave(way, 0.1f);
+        Swimming = false;
+        InAir = true;
+        rise = jumpSpeed;
+        fly = JumpFor(at, to, push);
+        float most = jumpOut * 1.6f;
+        var own = fly - new Vector3(push.x, 0f, push.z);
+        if (own.magnitude > most) fly += own.normalized * (most - own.magnitude);
+        JumpedFrom = at;
+        JumpTop = at.y;
+    }
+
+    public void TestJump() => testJump = true;
+    public Vector3 JumpedFrom { get; private set; }
+    public float JumpTop { get; private set; }
 
     // For tests (no keys to press): over the starboard side, stepping or diving; hold of the nearest
     // boat's side from the water, with one hand or with both and hauling; eyes and a hand on a place.
@@ -577,19 +672,29 @@ public class Sailor : MonoBehaviour, ICrew
         Vector3 flow = Vector3.zero;
         if (sea != null) (water, flow) = sea.Sample(at);
         float depth = water - ground;
-        Swimming = depth > swimDepth;
+        bool aloft = at.y > Mathf.Max(ground + 0.03f, water + headAbove - standHeight);
+        bool wasSwimming = Swimming;
+        Swimming = depth > swimDepth && (Swimming || !aloft);
+        if (Swimming && !wasSwimming && InAir)
+        {
+            Wake.Splash(new Vector3(at.x, water, at.z), 0.6f, 0.25f);
+            Under = Mathf.Clamp(-rise * 0.12f, 0f, 1f);
+            floatAt = water;
+        }
+        if (Swimming) InAir = false;
 
         // (Running is for dry ground and ankle-deep water; in the water it is a harder stroke.)
         float speed = Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
             : Mathf.Lerp(landSpeed * RunsBy, wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
-        var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (speed * dt);
+        if (!InAir) fly = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * speed;
+        var step = fly * dt;
         // (Not up a wall: a step that would climb steeper than it is long is not taken.)
         var next = at + step;
         float nextGround = Ground(next, look);
         // (Nor through a wall of rock, under water: a tunnel's mouth is as wide as it is, and no wider.)
         bool walled = Under > 0.05f && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * standHeight, step);
         // (In the air on a jump, a step up no higher than your feet are is taken: onto a rock, a dock.)
-        if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f) || at.y >= nextGround - 0.02f && InAir)) at = next;
+        if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f) || at.y >= nextGround - scramble && InAir)) at = next;
         else nextGround = ground;
         stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
 
@@ -643,7 +748,15 @@ public class Sailor : MonoBehaviour, ICrew
         {
             // On the ground: up onto it at once; off it on a jump, or over a drop, falling as things fall.
             bool onGround = at.y <= nextGround + 0.03f;
-            if (onGround && jumped && depth < 0.5f) rise = jumpSpeed;
+            if (onGround && jumped && depth < 0.5f)
+            {
+                rise = jumpSpeed;
+                var facing = fly.sqrMagnitude > 0.01f ? fly : Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                if (Ahead(at, facing, null, false, out var to, out var deck) == Beyond.Boat)
+                    fly = JumpFor(at, to, deck.Root.Body.GetPointVelocity(to));
+                JumpedFrom = at;
+                JumpTop = at.y;
+            }
             if (!onGround || rise > 0f)
             {
                 rise = Mathf.Max(rise - 9.81f * dt, -14f);
@@ -655,6 +768,17 @@ public class Sailor : MonoBehaviour, ICrew
                 rise = 0f;
             }
             InAir = at.y > nextGround + 0.03f;
+            JumpTop = Mathf.Max(JumpTop, at.y);
+            if (InAir) TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s feet {1:0.00} {2:0.00} {3:0.00}, ground {4:0.00}, water {5:0.00}; ", GameClock.Time, at.x, at.y, at.z, nextGround, water));
+            if (InAir && rise <= 0f)
+            {
+                var deck = BoatUnder(at + Vector3.up * 1.2f, 1.3f, out var on);
+                if (deck != null && on.y >= at.y)
+                {
+                    Board(deck, on);
+                    return;
+                }
+            }
             floatAt = water;
             Under = 0f;
             Breath = Mathf.Clamp01(Breath + dt / 3f);
@@ -717,6 +841,17 @@ public class Sailor : MonoBehaviour, ICrew
         else diveSpeed *= Mathf.Exp(-dt * 2.6f);
         at += diveSpeed * dt;
         float ground = Ground(at, standHeight - 0.05f);
+        if (!diveWet && ground > water && at.y <= ground)
+        {
+            Diving = false;
+            Swimming = false;
+            at.y = ground;
+            rise = 0f;
+            fly = Vector3.zero;
+            InAir = false;
+            transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            return false;
+        }
         if (at.y < ground + 0.2f - standHeight + 0.9f) { at.y = ground + 1.1f - standHeight; diveSpeed.y = Mathf.Max(diveSpeed.y, 0f); }
         // The view tips over with the body: down as it goes down.
         float going = Mathf.Atan2(-diveSpeed.y, new Vector2(diveSpeed.x, diveSpeed.z).magnitude) * Mathf.Rad2Deg;
@@ -899,8 +1034,18 @@ public class Sailor : MonoBehaviour, ICrew
         if (edgePush > 0.3f)
         {
             edgePush = 0f;
-            Leap(over, Running && Carrying == 0);
-            return;
+            var from = boat.transform.TransformPoint(feet);
+            var beyond = Ahead(from, boat.transform.TransformDirection(over), boat, true, out var to, out _);
+            if (beyond == Beyond.Water)
+            {
+                Leap(over, Running && Carrying == 0);
+                return;
+            }
+            if (to.y - from.y < 0.4f)
+            {
+                Leap(over, false);
+                return;
+            }
         }
         feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
         feet.x = Mathf.Clamp(feet.x, -half, half);

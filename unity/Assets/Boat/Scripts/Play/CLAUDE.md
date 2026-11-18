@@ -16,6 +16,19 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the mast, flax: `CarriesLoose`) is `carriedRuns` (0.8) of running empty-handed
   (`RunsBy`, ashore and on a deck; B76); a log or the mast gets no hard stroke in
   the water and no running dive off a deck. `node tools/carry.mjs` measures it.
+- **Jumping** (B79): Space at a boat's edge looks `jumpReach` (3.5 m) ahead; with a
+  dock, the shore or another boat there it is a real jump (`Sailor.JumpOff`: up at
+  `jumpSpeed`, out at the speed that brings the feet down 0.5 m onto it, at most 1.6
+  times `jumpOut`, with the boat's own motion), and only open water ahead gives a
+  dive. Walking off the edge into a dock higher than 0.4 m stops at the edge. Space
+  on the ground with a boat's deck ahead (the way you move, or face) jumps for its
+  deck; a jump that comes down on any boat's deck is aboard it (`Board`). In the air
+  the way and speed are kept from the take-off (no steering), feet up to `scramble`
+  (0.45 m) below a ledge's top scramble onto it, and over deep water the fall goes on
+  until the head is at the surface (a splash, a little under), not straight to
+  swimming. `node tools/jump.mjs` checks it in play: raft to dock and back, carrying,
+  on waves, off the dock's end, the dive in open water; `net.mjs <folder> 70 local
+  jump` with two players.
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.

@@ -2419,3 +2419,40 @@ entry is in `docs/backlog/README.md`.
 - Not proved: how it feels to the user (no pictures: nothing new is drawn). Not tried in a build or with two players.
 - Found on the way: nothing.
 - For the user: is 0.8 of running the right pace with a log on the shoulder, or should the mast be slower than a log?
+
+## B79 Jump between the dock and the boat (2026-11-18, Done, the Mac)
+- Did: Space at a boat's edge now looks 3.5 m ahead (`Sailor.Ahead`): with a dock, the shore or another boat there it
+  is a real jump (`Sailor.JumpOff`: up at `jumpSpeed`, out at the speed that brings the feet down 0.5 m onto it, at
+  most 1.6 times `jumpOut`, with the boat's own motion), and only open water ahead gives a dive; walking off the
+  edge into a dock higher than 0.4 m stops at the edge, so a running dive into the dock is gone. On the ground, Space
+  with a boat's deck ahead jumps for its deck, and any fall that comes down on a deck is aboard. In the air the way
+  is kept from the take-off; over deep water the fall goes on until the head is at the surface (before, the player
+  was put in the water the moment it left the dock); feet up to `scramble` (0.45 m) below a ledge's top scramble
+  onto it. The starting wind no longer counts a player in the air over the lagoon as ashore.
+- Proved (`node tools/jump.mjs`, Play mode on this Mac; the raft, 2.40 m across, tied alongside the dock's head,
+  whose boards stand 1.00 m up): raft to dock, standing, came down on the boards (rose 0.93 m, went 1.05 m), and
+  walking at it (0.90 m); dock to raft, walking off its edge, came down on the deck (2.34 m); a standing jump along
+  the dock came down on the dock; with flax in hand raft to dock (still in hand after), with the village's new mast
+  dock to raft (aboard, the mast let go on landing, as climbing aboard does); on waves (the raft rising and falling
+  0.28 m, the deck leaving from 0.49 to 0.96 m under the boards) 5 of 5 each way; from the dock's end with no boat:
+  rose 0.92 m and met the water 3.96 m out. No jump dived, and the feet were never under the boards over the dock
+  (0.00 m in every frame of every jump). Running at the dock's side from the raft's edge: no dive, still aboard. Open
+  water: walking forward off the raft with Space still dives. Two players (`net.mjs <folder> 70 local jump`, new
+  `NetJumpTest`): the joiner came down on the dock, then the raft; at 109 of 109 moments of the shared clock the host
+  had the joiner where it was (raft or ashore), at most 1.44 m apart flat (while in the air).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 24 classes); tool tests (58 passed, with a new one
+  for the jump report); the quick scripted run on one rebuilt scene: the tip efe3321e49e7, the branch faf659cab13a
+  twice (it repeats): scene 9 the crossing 1 s longer, scene 14 (the mast fetched from the dock) the view in
+  something 1.7% to 0.2% of frames and the raft 137 to 139 m, the storm's drift 11 to 14 m; the rest the same. The
+  scene and the kept file are not committed (the new settings take their defaults; T04). Build and two players: the
+  jump mode above. Skipped: the full run (it adds storms, swimming, washing up and the woven sail; the step into the
+  water now falls to the surface first, which the quick run's lines did not show moving); frame rate (a few rays a
+  jump, nothing every frame).
+- Not proved: how it feels (no pictures: nothing new is drawn); in a played build by hand; a raft rising and falling
+  1.4 m by the dock (wind 5, a 0.6 m swell) slid the player off once in ten lays and missed the dock once from a
+  trough; the scramble covers 0.45 m. The tool was not run on the old code.
+- Found on the way: the raft laid by script 0.35 m off the dock's side sometimes tips past 20 degrees as it meets
+  the dock and the player slides off (onto the boards: a slide's step lands where it lands). A jump on flat ground
+  is no longer steered in the air.
+- For the user: should a jump from a low raft still reach the dock from deep in a trough (higher jump, or a longer
+  scramble), or is falling in there right?

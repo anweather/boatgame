@@ -40,6 +40,7 @@ using UnityEngine;
 //   -net-test-flax         (both, begun wrecked) the host jumps to the flax; the joiner pulls a bundle ashore and lays it on the raft's deck (B09: NetFlaxTest)
 //   -net-test-glass        (the host, begun wrecked) once a crew member has joined: the raft made with both aboard, then the glass sea's skip point pressed four times, 20 s apart: by day, at dusk, at night, by day (B73)
 //   -net-test-sail         (both, begun wrecked) the host jumps to the village, hangs twelve bundles, moves the clock on twelve hours and puts the woven sail aboard; the joiner fits it (B10: NetSailTest)
+//   -net-test-jump         (both) the host lays the raft alongside the dock's head and ties it; the joiner jumps from it onto the dock and back (B79: NetJumpTest)
 public class NetSession : MonoBehaviour
 {
     public const ushort Port = 7777;
@@ -101,6 +102,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-net-test-flax") >= 0) gameObject.AddComponent<NetFlaxTest>();
         if (Array.IndexOf(args, "-net-test-sail") >= 0) gameObject.AddComponent<NetSailTest>();
+        if (Array.IndexOf(args, "-net-test-jump") >= 0) gameObject.AddComponent<NetJumpTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();

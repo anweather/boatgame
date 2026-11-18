@@ -33,6 +33,7 @@ The rest, each in its area's file:
 - `landing.mjs`, `washup.mjs`, `glass.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sound.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
+- `jump.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
 - `shots.mjs <folder>`: screenshots aboard each boat and from the overview
   camera; leaves Play mode stopped.

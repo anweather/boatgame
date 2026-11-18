@@ -129,6 +129,11 @@ Since the last handoff:
 - **Running while carrying** (B76, the Mac, the user's playtest): Shift runs with a log, the mast or flax in hand, at
   0.8 of running empty-handed (`Sailor.carriedRuns`); walking with it is as before. A log or the mast still gets no
   hard stroke in the water and no running dive off a deck. `tools/carry.mjs`.
+- **Jumping between the dock and the boat** (B79, the Mac, the user's playtest): Space at a boat's edge with a dock,
+  the shore or another boat within 3.5 m ahead is a real jump that comes down on it (not a dive into it); Space on
+  the ground with a boat's deck ahead jumps for its deck; a jump off the dock's end goes up and out before it meets
+  the water. Feet up to 0.45 m below a ledge's top scramble onto it. A dive only where open water is ahead.
+  `tools/jump.mjs`, `net.mjs <folder> 70 local jump`.
 - **The birds keep their daily round in a 20-minute day** (B51, the Mac): out after dawn, fishing by mid-morning,
   home by half an hour after sunset, at any day length from 10 to 60 minutes; the fishing lies nearer in a short
   day; no bird's place jumps (`BirdTests.Report()`).

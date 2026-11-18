@@ -234,7 +234,7 @@ public class Castaway : MonoBehaviour
     {
         if (raft.TiedTo != null) return "the raft made fast to post " + raft.TiedTo.Index;
         var s = Sailor.Mine;
-        if (s != null && !s.Aboard && !s.Swimming && s.HangingOn == null && !s.Diving && AtHome(s.transform.position)) return "this machine's player stepped ashore";
+        if (s != null && !s.Aboard && !s.Swimming && !s.InAir && s.HangingOn == null && !s.Diving && AtHome(s.transform.position)) return "this machine's player stepped ashore";
         foreach (var o in NetSailor.All)
             if (o != null && !o.IsOwner && o.OnBoat == null && !o.InWater && AtHome(o.Feet)) return "player " + o.OwnerClientId + " stepped ashore";
         return null;
