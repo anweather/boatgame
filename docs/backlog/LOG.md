@@ -3141,3 +3141,47 @@ entry is in `docs/backlog/README.md`.
   is not begun until `Castaway.Begin` (as `glass.mjs` does), and `SkipToSea` does nothing before it (this task's first
   numbers were taken in the lee of the home island). Worth a task: the swell's long crests drawn so they
   read in a breeze (the wind's small waves over them; the far sea's light along the crests).
+
+## B100 The path is the quick way: the ground sets your pace (2026-11-18, Done, the Mac)
+- Did: the pace on foot ashore is now the walking (or running) pace times `Sailor.Going`, from `Footing` (plain C#,
+  built and tested in the core): flat open ground (grass, sand, a dock) 1, as before; the hill path's worn earth
+  1.08; rock underfoot (the rock mesh, or the plan's rock) 0.75; plants by density through `Footing.PlantsAt` (0.5 at
+  the densest, for B95, B96, B98; nothing sets it yet). The climb is the rise over the next 0.6 m the way you move:
+  free to 0.06, then `1 / (1 + ((g - 0.06) / 0.2)^4)` up (0.81 at 0.2, 0.33 at 0.3, 0.11 at 0.4, never under 0.06),
+  `1 / (1 + ((-g - 0.06) / 0.42)^2)` down (0.9 at -0.2, 0.6 at -0.4); a rise or drop over 1.5 (a dock's end, a
+  rock's face) is an edge, not a slope, and costs nothing. Not swimming or in the air.
+- Proved:
+  - By script on seed 1 (`FootingTests.ThePathIsTheQuickWay`, core and Editor; `FootingTests.Table(1)`): the path 222
+    m in 79 s, the straight line up 121 m in 118 s: the path 33% quicker. Flat: the path 1.08, grass 1.00 (8% apart).
+  - In play (`node tools/footing.mjs`, after the rebase): open ground in the village 0.997 walking, 1.000 running of
+    the old pace; the path's flat start 1.075 and 1.080. To the shrine, by the path against straight up (the walker
+    sidesteps twice round a boulder on the straight line): walking 80.9 s against 123.8 s (35% quicker), running
+    46.3 against 75.5 (39%), walking with a torch 80.6 against 123.6 (35%), running with a torch 57.7 against 89.5
+    (36%); the torch in hand throughout. "footing: as meant".
+  - `tools/shrine.mjs`: the path walked in 81 s (was 64 s), "as meant". `carry.mjs` speeds unchanged (log 3.18 / 5.58
+    / 3.18 / 4.48, mast and flax the same, 0.80 of running); `jump.mjs` as meant (after the edge rule: before it the
+    run-up to the dock's end slowed and the jump off it came down on the dock).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 33 classes, on the rebased branch; this
+  Mac's run needs more than tests.mjs's 600 s, raised to 1200 for my runs, not committed); the core tests (79 passed
+  before the rebase; FootingTests and PathEverySeed after); tool tests (61 passed); the quick scripted run against
+  the tip on the same rebuilt scene, before and after the rebase: the first crossing, tying up and the mast's fetch
+  the same (15 s before and after the edge rule went in; 19 s without it); the sailing and storm scenes differ in
+  distance run to run on the tip itself (away from the wreck island: 29, 44 and 47 m the way meant over three runs
+  since the steeper swell). The full scripted run before the rebase: the beach walk unchanged; the rest within the
+  run-to-run spread (the tip's own full run hit its 900 s wall before the woven sail). Kept tour files not written
+  (a rebuilt-scene run). Not build and two players: only one's own player moves by the pace, no MonoBehaviour or
+  asset added, and B94 and B99 ran it on this machine.
+- Not proved: how it feels in the legs (the user's): the crawl up a steep bank (0.06 of the pace) may feel too slow.
+- After rebasing over H02's steeper swell (fef6090): the EditMode tests all passed (33 classes); `footing.mjs
+  --walk-only` 81.6 s by the path against 129.2 s straight up (37%), as meant; the quick run against that tip, both
+  on the same rebuilt scene: the first crossing 6 min 09 s (the tip 5 min 59 s), aboard all the way, so not the
+  pace; the scripted run no longer repeats on this Mac in the swell (the same game code twice: away from the wreck
+  island 44 and 47 m the way meant), and the mast's fetch follows where the raft lay (the tip 10 m, 12 s; the branch
+  19 m, 19 s). `wading.mjs` fails on that tip as on the branch (standing 1.2 m deep: 1 switch; finds its feet at
+  0.84 m), so the steeper swell, not the pace.
+- Found on the way: `carry.mjs` fails on the tip too: "Compute shader (WetSand): Property (_SeaBed) at kernel index
+  (0) is not set" in the console (B113 may be it). `wading.mjs` in the start's own sea with the steeper swell sits at
+  its line: one run on the tip passed, two on the branch each failed one different line (walking 1.2 m deep: 2
+  switches; coming back: found its feet at 0.83 m), where the pace does not act (Going is 1 swimming, and the
+  seabed there is gentler than 0.06). Other seeds by the rule: the path 1% (seed 8) to 58% quicker over seeds 1 to 12.
+- For the user: is the steep straight line's crawl too slow, and is the path's 8% edge on flat ground enough to feel?
