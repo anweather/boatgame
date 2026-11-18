@@ -2990,3 +2990,54 @@ entry is in `docs/backlog/README.md`.
   tests all passed (32 classes); the core tests 80 passed; lint no errors; the quick scripted run the same to the
   line and in one number (5777bf6c258f), as seed 1's path did not move. Layers: those; the full run, the build and
   two players once on the merged tip after H02; frame rate skipped (the path is made once, when the home plan is).
+
+## H02 A swell to steer by: the core part merged (2026-11-18, still Doing)
+- Did: the core part, built in the cloud (`claude/H02-swell-to-steer-by`) and merged on the PC: on open water a
+  long swell runs from one quarter, from the far weather (`SeaWaves.FarSwell`), 0.75 to 1.15 m, 150 to 200 m long,
+  turning slowly, put into the sea's weather by `Sky.Felt` (before: the scene's fixed 0.6 m, 90 m). Rebased onto
+  B88 (`WeatherTables` conflicted only where the lightning and swell tables were both added: both kept). Not yet:
+  the swell seen as a clear set of crests, and the rest of the spec's "Done when"; the task stays Doing.
+- Proved: `weather.mjs swell crossing --minutes 20 --both`: identical in both builds; seed 1 from 91 degrees,
+  turning at most 0.5 degrees in 20 minutes, 1.12 to 1.15 m, 177 to 184 m long, 10.7 to 10.9 s, at least 0.72 of
+  the wind sea's height. `weather.mjs kept`: the Editor's answers unchanged. Tests: EditMode all passed (32
+  classes), core 82 passed.
+- The glass calm (Shift F9, `glass.mjs`, before and after, the same place and hours): still glass at every press
+  (calm 1.000, glass 1.000 out to 1000 m, small waves 7 mm), the swell under it 1.1 to 1.6 m as measured against
+  0.85 before. The stars in the water at night: 222 below against 195 above (before 171 against 200); with the
+  wind back 1 against 337 (before 3 against 339). Day and dusk reflections within a few hundredths of before.
+- The first trip (the quick run, 9cdc38de7e82, kept): it arrives in 6 min 22 s instead of 6 min 10 s (1.67 m/s
+  against 1.72), tips to 18 degrees instead of 23, rises and falls -0.5 to 1.2 m instead of -0.3 to 0.9; the
+  warning sign, the gust (106.8 m from the dock's head against 105.1) and the mast breaking come as before, and
+  it reaches the dock 65 s after (61). Tied up at post 0 as before; the new mast stepped as before.
+  **Worse:** leaving the starting island under sail went 59 m, only 29 m the way meant, aground 3 s (before 73 m,
+  73 m the way meant, never aground): the long swell sets the raft back or across near the shore. The storm scene
+  (chaotic) 24 m instead of 38.
+- The raft's roll against its heading to the swell (a measurer in the Editor, not committed: in the glass calm,
+  so the swell is nearly the whole sea, the heading held by locking only its turn about the vertical, 40 s each):
+  swell ahead roll 0.73 degrees rms (3.3 side to side), pitch 0.78 (3.9); abeam roll 0.85 (3.9), pitch 0.55 (2.7);
+  on the quarter roll 0.55 (2.4), pitch 0.95 (5.2); heave 0.8 to 1.4 m. The difference by heading is small,
+  about 1 degree in all: a 1.1 m swell 190 m long slopes at most about 1 degree, so the raft rises and falls
+  with it more than it rolls. Not the spec's "clear difference" yet.
+- Frame rate (`bench.mjs`, 20 s, one run, before and after on the PC): fair-sea 295.0 and 294.4 fps, aboard-fair
+  341.3 and 346.7, glass 308.2 and 311.5, glass-night 310.4 and 312.1. The bench views hold their own weather
+  (swell 0.6 m), so they do not draw the new swell; `FarSwell` is a few sums a frame.
+- The full run on the merged tip (the storm stack, B88 and H02; 00a6da0ac5d1, kept), against the tip before H02:
+  the first crossing 6 min 27 s instead of 6 min 09 s, aground 2 s, rising and falling -0.6 to 1.3 m; tied at post
+  1 as before, but now the new mast is stepped (B110's way of moving); leaving the starting island under sail 78 m,
+  all the way meant (97 m, 85 before); **leaving the village under sail 16 m, 7 m backwards** (38 m, 11 m the way
+  meant before: it was poor already); **the open sea before the wind 103 m, 63 m the way meant** (98 before);
+  over the side under sail tipped to 21 degrees (44); washed up 3606 m from where lost (3546); the woven sail +14%
+  on the raft's own (+47% before; the raft's own 0.81 m/s, the woven 0.92); the storm scenes moved as they do.
+- Layers: lint (no errors); compile and EditMode tests; the core tests; the quick scripted run; the full run;
+  frame rate; the glass calm; build and two players on the merged tip (`net.mjs` 30: 22 moments, the raft at most
+  0.49 m apart, both see 2, rudder 35 and the blade drawn 35 on both).
+- Not proved: how the swell looks and feels (pictures: `docs/backlog/pictures/H02/`, the raft in the glass calm
+  with the swell ahead, abeam and on the quarter, and the glass at night before and after). In the glass it reads
+  as broad slow undulations, not crests you would steer by.
+- Found on the way: the raft's sailing scenes lose way to the swell (the quick run's leaving the starting island,
+  the full run's leaving the village and before the wind): worth a look before the swell's look is built. A build
+  warning: `Compute shader (WetSand): Property (_SeaBed) at kernel index (0) is not set` (4 times; from B99's or
+  B94's wet sand, not the swell). The bench views draw a fixed 0.6 m swell, so no view measures the swell
+  the game now draws.
+- For the user: is the swell's feel right when it lifts the raft about a metre but rolls it only about a degree?
+  Should it be steeper (shorter or higher) so the heading shows in the roll?

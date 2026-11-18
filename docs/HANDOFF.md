@@ -296,7 +296,7 @@ now; releases only when asked). From 2026-11-16 and 17:
   Both worked (.NET installs in seconds; pushing `claude/...` branches works): `claude/B88-path-every-seed`
   (all 50 seeds have a path; seed 1 unchanged) and `claude/H02-swell-to-steer-by` (a swell 0.75 to 1.15 m,
   150 to 200 m long from one quarter, up from a fixed 0.6 m; at the merge check the glass calm, the first
-  trip and the raft's roll). Merge queue for the PC after B66: the storm stack, B88, H02.
+  trip and the raft's roll). Merged on the PC (2026-11-18): the storm stack (B101, B108, B105), B88 and H02's core part (the swell 0.75 to 1.15 m, 150 to 200 m long, from one quarter, in play; H02's look and feel still to build).
   Next cloud jobs (2026-11-18 17:49 UTC): T12 plain rules into the core (`claude/T12-rules-into-the-core`,
   trig_018riUskkHSh3GU37DbBgiQu) and B109 storm ids on the storm stack (`claude/B109-storm-ids`,
   trig_01Uz3uGv5VeTaDrmEtrLM9no). T11 is split (T13 to T16, the raft in the core; the user: boat decoupling first); T13 runs in
