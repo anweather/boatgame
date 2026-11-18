@@ -16,6 +16,9 @@ on flat ground). No words, no markers: the player feels it in their legs.
    ground slows too (footing), less.
 2. Plants added later (B95, B96, B98) slow by how dense they are, through the same rule.
 
+Split it (the user, 2026-11-18): the placing or the rule in plain C# the core builds, with its counts or
+numbers proved by `dotnet test core` (a cloud builder can do that part); the drawing in Unity after.
+
 ## Done when
 
 - By script on seed 1: from the village to the shrine by the path and by the straight line up; the

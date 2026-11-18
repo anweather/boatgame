@@ -15,6 +15,9 @@ not photoreal). Frame rate within the 7% rule. More plant variety, set by place 
    beach, and a wrack line of driftwood, weed and shells along the high-water mark. Placed by the seed,
    made from numbers, built with the island on its worker thread like the rocks (B82).
 
+Split it (the user, 2026-11-18): the placing or the rule in plain C# the core builds, with its counts or
+numbers proved by `dotnet test core` (a cloud builder can do that part); the drawing in Unity after.
+
 ## Done when
 
 - Pictures: a beach ashore and from the sea; counts by island kind for seed 1.

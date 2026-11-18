@@ -14,6 +14,9 @@ not photoreal). Frame rate within the 7% rule. "Different heights of palm trees,
 1. Palms vary in height (young ones a few metres to tall old ones), lean, crown size and coconut
    clusters, and grow in groves with gaps rather than evenly, leaning seaward on the coast.
 
+Split it (the user, 2026-11-18): the placing or the rule in plain C# the core builds, with its counts or
+numbers proved by `dotnet test core` (a cloud builder can do that part); the drawing in Unity after.
+
 ## Done when
 
 - Pictures from the sea and ashore, before and after; the heights' spread for seed 1.
