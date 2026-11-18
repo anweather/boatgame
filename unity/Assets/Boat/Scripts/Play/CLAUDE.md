@@ -12,7 +12,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **Aboard:** it slides off a deck tilted past 20 degrees on a raft, 30 on a
   hull, unless a hand is on something fixed; it steps aside from crew nearer
   than 0.45 m (`KeepRoom`).
-- **Ashore:** walking, running, a jump.
+- **Ashore:** walking, running, a jump. Running with a loose thing in hand (a log,
+  the mast, flax: `CarriesLoose`) is `carriedRuns` (0.8) of running empty-handed
+  (`RunsBy`, ashore and on a deck; B76); a log or the mast gets no hard stroke in
+  the water and no running dive off a deck. `node tools/carry.mjs` measures it.
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.

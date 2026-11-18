@@ -126,6 +126,9 @@ Since the last handoff:
   before) lays it; holding the mast with every log laid, the aim ring sits on the mast's socket on the middle logs
   and letting go steps it; with a log missing, the socket shows nothing. Rings now have a faint dark edge, to show on
   white surf. The mast is taken as a log is (one hand closing on it, the ring from as far). `tools/mast.mjs`.
+- **Running while carrying** (B76, the Mac, the user's playtest): Shift runs with a log, the mast or flax in hand, at
+  0.8 of running empty-handed (`Sailor.carriedRuns`); walking with it is as before. A log or the mast still gets no
+  hard stroke in the water and no running dive off a deck. `tools/carry.mjs`.
 - **The birds keep their daily round in a 20-minute day** (B51, the Mac): out after dawn, fishing by mid-morning,
   home by half an hour after sunset, at any day length from 10 to 60 minutes; the fishing lies nearer in a short
   day; no bird's place jumps (`BirdTests.Report()`).

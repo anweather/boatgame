@@ -74,6 +74,8 @@ public class Sailor : MonoBehaviour, ICrew
     public float landSpeed = 3.2f, wadeSpeed = 1.2f, swimSpeed = 1.2f;
     [Tooltip("Running: how many times as fast on the ground and on a deck, and swimming hard; and how fast a jump leaves the ground (m/s: 4.4 is a metre high).")]
     public float runs = 1.75f, swimsHard = 1.35f, jumpSpeed = 4.4f;
+    [Tooltip("Running with a loose thing in hand (a log, the mast, flax): how much of running empty-handed.")]
+    [Range(0.5f, 1f)] public float carriedRuns = 0.8f;
 
     /// <summary>Running now (Shift held, or the left stick pressed and still pushed).</summary>
     public bool Running { get; private set; }
@@ -296,6 +298,8 @@ public class Sailor : MonoBehaviour, ICrew
     public Vector2 Moving { get; private set; }
     /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast).</summary>
     public int Carrying { get; set; }
+    public bool CarriesLoose => Carrying != 0 || Laden[0] || Laden[1];
+    public float RunsBy => Running ? runs * (CarriesLoose ? carriedRuns : 1f) : 1f;
 
     /// <summary>Put on its own feet at a place (off whatever boat it was on), facing a way.</summary>
     public void Strand(Vector3 where, float facing)
@@ -418,7 +422,7 @@ public class Sailor : MonoBehaviour, ICrew
         // Running: Shift while it is held; the left stick's press turns it on until the stick is let go.
         if (pad != null && pad.leftStickButton.wasPressedThisFrame) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
-        Running = (runOn || testRun || kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) && move.magnitude > 0.2f && Carrying == 0;
+        Running = (runOn || testRun || kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) && move.magnitude > 0.2f;
         jumped = jump;
         yaw += look.x;
         pitch = Mathf.Clamp(pitch - look.y, -80f, 85f);
@@ -576,8 +580,8 @@ public class Sailor : MonoBehaviour, ICrew
         Swimming = depth > swimDepth;
 
         // (Running is for dry ground and ankle-deep water; in the water it is a harder stroke.)
-        float speed = Swimming ? swimSpeed * (Running ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
-            : Mathf.Lerp(landSpeed * (Running ? runs : 1f), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
+        float speed = Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
+            : Mathf.Lerp(landSpeed * RunsBy, wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
         var step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (speed * dt);
         // (Not up a wall: a step that would climb steeper than it is long is not taken.)
         var next = at + step;
@@ -861,7 +865,7 @@ public class Sailor : MonoBehaviour, ICrew
         var walked = Vector3.zero;
         if (!Bailing)
         {
-            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * (Running ? runs : 1f) * GameClock.Step);
+            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * GameClock.Step);
             feet += walked;
         }
         KeepRoom();
@@ -895,7 +899,7 @@ public class Sailor : MonoBehaviour, ICrew
         if (edgePush > 0.3f)
         {
             edgePush = 0f;
-            Leap(over, Running);
+            Leap(over, Running && Carrying == 0);
             return;
         }
         feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
@@ -1094,7 +1098,7 @@ public class Sailor : MonoBehaviour, ICrew
                 // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
                 // (Swimming too: leaning into its stroke, its shoulders would come up through the view.)
                 var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
-                robot.Pose(from, yaw, moving * (Swimming ? swimSpeed : landSpeed * (Running ? runs : 1f)), 0f, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);
+                robot.Pose(from, yaw, moving * (Swimming ? swimSpeed : landSpeed * RunsBy), 0f, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);
             }
             return;
         }

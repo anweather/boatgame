@@ -166,7 +166,10 @@ every `Loose`:
   it, and letting go steps it. Carrying either within `PlacesShownWithin`
   (25 m) of the frame with a log missing, each empty log place shows a row of
   five small faint rings (`ShowsEmptyPlaces`, drawn by `HelmHud`), and the socket shows
-  nothing. `node tools/mast.mjs [--pictures <folder>]` checks it in play;
+  nothing. `node tools/mast.mjs [--pictures <folder>]` checks it in play.
+  Carrying any loose thing, Shift runs at 0.8 of running empty-handed (B76,
+  `Sailor.carriedRuns`); `node tools/carry.mjs` measures walking and running
+  with each and checks it is still in hand and laid or let go as before;
 - bundles of flax: ids from 100, one a hand (`Sailor.Laden`, `Down`,
   `Closed`). A handle looked at more squarely than a bundle wins the hand.
 

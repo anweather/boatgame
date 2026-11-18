@@ -2389,3 +2389,33 @@ entry is in `docs/backlog/README.md`.
   miss while walking the logs' side.
 - For the user: are the faint rows of rings on the empty log places plain enough, or too much on the screen? Is
   the dark edge now under every aim ring all right?
+
+## B76 Run while carrying a log, the mast or flax (2026-11-18, Done, the Mac)
+- Did: Shift (or the pressed stick) now runs while carrying any loose thing, a log, the mast or a bundle of flax, at
+  `Sailor.carriedRuns` (0.8, a setting on the player) of running empty-handed, ashore and on a deck
+  (`Sailor.CarriesLoose`, `RunsBy`); walking with it is as before. Before, a log or the mast stopped running
+  altogether and flax ran at full speed. A log or the mast still gets no hard stroke in the water and no running
+  dive off a deck's edge, as before. `node tools/carry.mjs` measures it in play.
+- Proved (`node tools/carry.mjs`, Play mode on this Mac; m/s over the ground by the game clock, each row from one
+  place and one way; the flax on its island, 5.9 km west):
+
+  | carrying | walk empty | run empty | walk carrying | run carrying | run carrying / run empty |
+  |---|---|---|---|---|---|
+  | a log | 3.09 | 5.59 | 3.17 | 4.47 | 0.80 |
+  | the mast | 3.12 | 5.54 | 3.20 | 4.48 | 0.81 |
+  | flax | 3.17 | 5.59 | 3.20 | 4.42 | 0.79 |
+
+  (3.2 walking and 5.6 running on flat ground; the few hundredths below are the ground's slope.) Each still in hand
+  after the runs; a log run 12 m to the raft's frame showed the ring on the next log place and, let go, was laid
+  (2 logs, then 3); the mast let go lay 0.89 m from the feet; the flax let go lay free 1.37 m from them (the toss is
+  at most 1.2 m from the eyes). No errors in the console.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 24 classes); tool tests (57 passed); the
+  quick scripted run, the tip's code and the branch on one rebuilt scene: 04c8cfc959bb both, line for line but the
+  slowest frames (the tip on the scene rebuilt before it gave bd8bb76f1570: rebuilding moved scene 14's sound peak,
+  -13 to -11 dB, T04; the kept file is left as committed, and the scene is not committed: the new setting takes its
+  default without a rebuild). Skipped: the full run (none of its extra scenes carries anything, and the quick run did
+  not move); build and two players (running is not shared, nothing on the wire changed, and B60 ran it two Mac
+  merges ago); frame rate (no drawing or per-frame work added).
+- Not proved: how it feels to the user (no pictures: nothing new is drawn). Not tried in a build or with two players.
+- Found on the way: nothing.
+- For the user: is 0.8 of running the right pace with a log on the shoulder, or should the mast be slower than a log?
