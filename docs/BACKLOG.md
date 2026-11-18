@@ -88,7 +88,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B109 | Every storm has its own id (two sites can share one today, found by B105) | S | done | builder (pc) | B105 |  | `docs/backlog/B109-storm-ids-unique.md` |
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | S | ready | builder (pc) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
-| B112 | The raft keeps its way in the new swell (it loses way under sail since H02: leaving the village went backwards) | S | ready | builder (pc) |  |  | `docs/backlog/B112-sailing-in-the-swell.md` |
+| B112 | The raft keeps its way in the new swell (it loses way under sail since H02: leaving the village went backwards) | S | doing | builder (pc) |  |  | `docs/backlog/B112-sailing-in-the-swell.md` |
 | B113 | The wet sand's compute shader warning (_SeaBed not set) in the build | S | ready | builder (mac) |  |  | `docs/backlog/B113-wet-sand-warning.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
