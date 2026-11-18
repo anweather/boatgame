@@ -245,7 +245,7 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
    started by the curator one task at a time, by id; its order: B73, B74, B82 (rocks), B81 (the path and shrine) and B85 (palm trunks) done, B66
-   (fog's look), B87 (the sail hangs in a calm) done, B66 (fog's look) running, then B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
+   (fog's look), B87 (the sail hangs in a calm) done, B66 (fog's look) done, then B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
    the weather code. The Mac loops `take mac` on its own: B75, B76, B79 (the playtest's fixes), B83 (a
    torch), B84 (looking down), B86, then B45, B63, B41, B37, B57; one message when its lane is empty.
 2. **The user's playtest of 2026-11-17** is `docs/playtests/2026-11-17-the-users-first-playtest.md`;

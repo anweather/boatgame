@@ -117,7 +117,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B88 | Every world has its path and shrine (the path's planner finds none on 6 of 30 seeds, found by B81) | S | doing | builder (cloud) | B81 |  | `docs/backlog/B88-a-path-on-every-seed.md` |
 | B89 | Tall clouds are drawn in flat blocks with hard vertical streaks: make them billow like the low ones | S | ready | builder (pc) |  |  | `docs/backlog/B89-tall-clouds-blocky.md` |
 | B60 | Fog, as weather: banks round dawn and after rain, light winds only, how far you can see (numbers, in the core) | S | done | builder (mac) | W01 |  | `docs/backlog/B60-fog.md` |
-| B66 | How fog looks: the sea closes in to a few dozen metres, lights glow, things loom | M | doing | builder (pc) | B60 |  | `docs/backlog/B66-how-fog-looks.md` |
+| B66 | How fog looks: the sea closes in to a few dozen metres, lights glow, things loom | M | done | builder (pc) | B60 |  | `docs/backlog/B66-how-fog-looks.md` |
 | B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (pc) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
 | B62 | Rays at sunrise and sunset: the clouds' shadows thrown across the air and onto the high cloud, as in the user's photograph | M | done | builder (pc) |  |  | `docs/backlog/B62-rays-at-sunrise.md` |
 | B68 | Rays at sunrise, second pass, like the user's photograph: rays with the sun just above the horizon behind cloud, bright rims on the puffy clouds, and no hatching or flicker in the rays | M | done | builder (pc) | B62 |  | `docs/backlog/B68-rays-second-pass.md` |
