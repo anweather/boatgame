@@ -20,3 +20,8 @@ coasting, the swell's roll) needs a Unity scripted run.
 ## Done when
 
 - The specs in `docs/backlog/` and `tasks.json` with their needs; the first one ready.
+
+## Split (the curator, 2026-11-18)
+
+T13 the forces through a body interface; T14 the hull in the water; T15 a raft that moves in the core
+(a plain rigid body, the boat's step out of `Boat.FixedUpdate`); T16 the quick run without Unity.
