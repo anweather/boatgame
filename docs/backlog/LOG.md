@@ -1977,3 +1977,39 @@ entry is in `docs/backlog/README.md`.
 - For the user: calms can never meet a storm or its signs, and in stormy waters there is no room for them: is a lower
   rate there right (calms mostly in the home waters and between storms), or may a calm come under a storm's early signs
   (before its towers: "the calm before the storm"), or should the rate line count only the home waters?
+
+## B56 No freeze when the storm skip point puts you in the storm (2026-11-17, Done)
+- Did: the half-second frame was not the storm: it was climbing aboard. `Sailor.Board` set where the player
+  stood on the deck but left the body where it was until the next update, so the camera drew one frame from
+  the player's place in the boat's old frame, kilometres off when the boat is far from the world's middle, and
+  the islands near that place were built and dropped. Both `Board` overloads now end by putting the player on
+  the deck (`OnDeck`); `BoardingTests` climbs aboard a raft at the world's middle and 3.7 and 9 km out.
+- Proved:
+  - The scripted run's storm scenes, three full runs with the fix, identical (fbb9ff0c897e): "the storm, hands
+    empty" 6 to 7 ms (before 466 to 470), "the storm, holding on" 7 ms, "overboard in the storm" 8 ms; swimming
+    ("overboard under sail") 8 to 14 ms (before 675 to 679). Nothing else moved more than a few ms. Kept as
+    `tools/tour.txt`.
+  - A storm arriving in play at the village (the raft tied at the dock, the home waters as stormy as anywhere,
+    the first storm brought 600 s on, every frame counted at four times the clock, in the Editor): the slowest
+    frame 56.5 and 64.3 ms on two runs, both in the 1.6 s after the weather is set by the tool (not something
+    play does); after that 51 ms on both runs at the same moment (about 120 s of the clock, when the wind
+    steps from 2.67 to 2.75, some 2 minutes before the storm), and 33 to 37 ms a few times. **Not under 33 ms**;
+    no frame near the half second this task was about. The Editor's frames reach 25 to 30 ms every 1.2 s
+    throughout (mean 12.4 ms, p99 25 ms).
+  - The other skip points, the slowest frame in the 5 s after each, three rounds (Editor), before / after:
+    F6 the raft from the water beside it 17, 18, 17 / 21, 18, 21 ms; F7 the village 24, 20, 20 / 23, 22, 24 ms;
+    F9 the open sea 22, 21, 17 / 21, 17, 17 ms. All under 25 ms, the differences within the rounds' own spread.
+    (F8 itself, the first time in a session: 65 ms before, 61 ms after; 16 to 38 ms later rounds.)
+- Layers: lint; compile and the EditMode tests (all passed); the full scripted run (three times, above); the
+  quick scripted run twice (identical, 2e4069d35e4a): every scene moved slightly (each starts by climbing
+  aboard, now a frame sooner), "the storm, holding on" went 38 m against 11 m in the stormy seas, still aboard
+  100%; kept as `tools/tour-quick.txt`; build and two players (`net.mjs 30`: the raft at most 0.52 m apart,
+  both see two players, the rudder at 35). Not the core tests (nothing under the core or the weather) nor the
+  tool tests (no tool changed); frame rate on a build not run (no drawing or every-frame work changed).
+- Not proved: nothing for eyes or ears.
+- Found on the way:
+  - Before this fix every climb aboard far from the world's middle drew one frame from kilometres off and made
+    the islands build and drop.
+  - The storm arriving at the village: a 51 ms frame in the Editor where the wind steps, about 2 minutes before
+    the storm, and 57 to 64 ms when the weather is set by a tool; not looked into further.
+  - Washed up 39 to 41 ms and some calm scenes at 41 to 42 ms are still over 33 ms, as before.
