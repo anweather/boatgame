@@ -2939,7 +2939,7 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: `tools/tests.mjs` shows nothing of a failing test when the Editor's answer is long (the
   three FAIL lines were missing from its output; only "3 failed"); running the one class by itself showed them.
 
-## B88 Every world has its path and shrine (2026-11-18, Built in the cloud: needs the Editor)
+## B88 Every world has its path and shrine (2026-11-18, Done: built in the cloud, merged on the PC)
 - Did: why seeds failed (B81's planner walks with the slope toward the top, turning back each leg): on some it
   climbed a lower hill short of a saddle and went round on it, no nearer the top for 220 m (seeds 3, 31, 42, 43,
   44, 47); on others the clearing is cut into a slope (its level held at 5 m) and the way out between the huts
@@ -2985,3 +2985,8 @@ entry is in `docs/backlog/README.md`.
   under a metre apart), a doubled bench; left as it was where walkable. Finding a path by search takes up to about a
   second (seed 40, once, when the home plan is made; seed 1 is as before).
 - For the user: is a path of 4 times the straight line (seed 17) too long a walk, or should the walker's 3.2 hold?
+- Merged on the PC (2026-11-18): rebased onto the storm stack (only the log conflicted), compiled in the Editor;
+  `PathTests` (4) and `PathEverySeedTests` (2, seeds 1 to 50) pass in the Editor, in 23 s with both; the EditMode
+  tests all passed (32 classes); the core tests 80 passed; lint no errors; the quick scripted run the same to the
+  line and in one number (5777bf6c258f), as seed 1's path did not move. Layers: those; the full run, the build and
+  two players once on the merged tip after H02; frame rate skipped (the path is made once, when the home plan is).
