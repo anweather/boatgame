@@ -160,6 +160,12 @@ and the sailing word follows once in brackets.
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
 
+**Footing**
+: How quick the going is on foot (B100): a share of the walking pace from what is underfoot and the climb
+  (`Footing`). Flat open ground walks at the walking pace; the **hill path**'s worn earth is a little quicker
+  (1.08), rock slower (0.75), plants by how dense they stand; a gentle grade costs nothing and a steep one a lot,
+  steep ground down less, so on the hill the path's switchbacks beat the straight line up.
+
 **Forecast strip**
 : In the paper prototypes, the fixed weather written one row per turn, of
   which only the next few turns can be seen.

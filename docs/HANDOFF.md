@@ -128,6 +128,11 @@ Since the last handoff:
   sunrise, the village and the open sea). Seed 1: 217 m of path for 121 m of straight line, a walk of about a
   minute, nowhere steeper than 0.53 underfoot. `HillPath`, `Shrine`; `PathTests.Table(1)`; `tools/shrine.mjs`
   walks it; `tools/shrine-views.txt` (with `sky.mjs`) takes its pictures.
+- **The path is the quick way** (B100, the user's wish): the pace on foot follows the ground and the climb
+  (`Footing`). Flat open ground walks and runs as before; the hill path's worn earth is 8% quicker, rock 25% slower,
+  plants (when they come) by how dense they stand; a gentle grade costs nothing, a steep one a lot (half the pace
+  at a grade of 0.26, a tenth at 0.42), steep ground down less. Seed 1, by the rule: the path 33% quicker to the
+  shrine than the straight line up. `FootingTests.Table(1)`; `tools/footing.mjs` measures it in play.
 - **Palms drawn the right way out** (B85, the user's playtest): the trunks were built inside out (one saw the
   inside of the far side, lit backwards); now round and lit on the sun's side. Every leaflet and flax blade has a face
   each side, so their undersides are no longer lit as their tops. `PlantShapeTests`.

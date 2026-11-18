@@ -124,6 +124,24 @@ public class Islands : MonoBehaviour
         return -100f;
     }
 
+    public IslandPlan PlanAt(Vector2 xz)
+    {
+        foreach (var b in built.Values)
+        {
+            var d = xz - b.plan.centre;
+            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.plan;
+        }
+        return null;
+    }
+
+    public bool IsRock(Collider c)
+    {
+        if (c == null) return false;
+        foreach (var b in built.Values)
+            if (b.rockCollider == c) return true;
+        return false;
+    }
+
     public bool IsGround(Collider c)
     {
         if (c == null) return false;
