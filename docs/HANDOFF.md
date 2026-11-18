@@ -276,7 +276,8 @@ now; releases only when asked). From 2026-11-16 and 17:
   EditMode tests, `node tools/weather.mjs kept` in the Editor (commit it), the quick scripted run, and
   merges. Stacked, each on the last, all waiting for one Unity merge: B101 `task/B101-fewer-storms`, B108
   `task/B108-lightning-varies` (lightning by storm size; table `weather.dll lightning village 6 30`),
-  B105 `task/B105-storms-drift` (building). Merge the top branch; update line "lightning about every 7 s".
+  B105 `task/B105-storms-drift` (built; storms drift downwind 4 to 6 m/s, turn or die before home; check
+  the frame cost of `Storms.Add` in the stormy seas and rewrite the kept tour files). Merge the top branch; update line "lightning about every 7 s".
 - **Cloud builders (2026-11-18, the user approved):** a run-once routine in Anthropic's cloud (RemoteTrigger
   create: repo anweather/boatgame, environment Full Access, model Opus, no connectors) for core-only
   tasks; it pushes `claude/<id>-...`, a Unity machine merges. Watch it with RemoteTrigger list_runs and
