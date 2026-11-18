@@ -34,6 +34,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| B75 | Where the mast goes is obvious: holding the mast, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
+| B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
+| B79 | Jump between the dock and the boat: a jump onto the dock from aboard, a real jump off the dock, never a dive into the dock (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B79-jump-between-dock-and-boat.md` |
+| B77 | See past the sail: aboard, the sail goes see-through (dithered) where it blocks the way ahead, for your own view only (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B77-see-past-the-sail.md` |
+| B78 | Lightning lights its own cloud, not the whole sky, and no strobing when the game runs faster (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B78-lightning-not-the-whole-sky.md` |
+| B80 | Wading sounds like wading: a low swish and slosh in the shallows in place of the tinkling (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B80-wading-sounds-right.md` |
 | B58 | The Editor's view looks like the game when it is not playing: today the sea is milky, spikes stand in the near water and the clouds are blocky (the user, 2026-11-17) | S | done | builder (pc2) |  |  | `docs/backlog/B58-the-editor-view-looks-right.md` |
 | B64 | Voices carry by distance alone and the storm drowns them out: no turning the weather down while a crew mate speaks; get close or use the horn | S | done | builder (pc) | B05 |  | `docs/backlog/B64-voices-by-distance.md` |
 | B01 | The scripted run sails the whole first crossing and says how long it took | S | done | builder |  |  | `docs/backlog/B01-tour-the-first-crossing.md` |
@@ -55,7 +61,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B46 | Running the game faster gives the same result, not just nearly: the first trip takes 4 s longer at 2, 8 and 16 times speed, because the player's own movement and weight on deck are worked out once a frame, not once a physics step (the builder's reading, not proved) | M | later | builder | B42 | a spec; found by B42, docs/backlog/LOG.md |  |
 | B43 | Timing you can tune: how long a day is and when storms come, as a few numbers in one place | M | done | builder | B42 |  | `docs/backlog/B43-timing-you-can-tune.md` |
 | B44 | The game runs well on the Mac's graphics chip (27 to 33 frames a second today) with the same look: find where each frame goes and cut it; lower-detail settings only as a fallback | L | done | mac |  |  | `docs/backlog/B44-fast-on-the-mac.md` |
-| P01 | Andrew plays the game for twenty minutes and says what he found | S | ready | user | B36 |  |  |
+| P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | done | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
 | B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | done | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
