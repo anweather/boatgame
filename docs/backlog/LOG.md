@@ -2493,8 +2493,10 @@ entry is in `docs/backlog/README.md`.
     302.1: 2.7% under), aboard-fair 350.4 (B65's 353.3).
 - Layers: lint (no errors); compile and the EditMode tests (all passed, 24 classes); the core tests (71 passed: a
   change under `Scripts/Sea/`, none to the numbers); tool tests (57 passed; `calm.mjs`, `glass.mjs`, `storm.mjs`,
-  `reflect.py` changed); the quick scripted run, identical to the kept file (2e4069d35e4a) but the slowest frames
-  (`tools/tour-quick.txt`); the full run as the starting baseline (6128f5024426, only the slowest frames moved); frame
+  `reflect.py` changed); the quick scripted run, identical to the kept file (2e4069d35e4a) but the slowest frames;
+  rebased over the Mac's B75, B76 and B79: compile, the tests and the quick run again (84ca9ffea2f9: lines 2, 6 and 14
+  moved, the new mast's carry and the storm; inferred, not traced, from their changes to the player, as nothing here
+  reaches play; kept as `tools/tour-quick.txt`); the full run as the starting baseline (6128f5024426, only the slowest frames moved); frame
   rate once on a build (above); the spec's own checks (above). Not build and two players: no MonoBehaviour or asset
   added, nothing shared or saved (the reflection is looks only, worked out from each machine's own picture; the flash
   kept for the sea follows the flashes, which follow the shared clock), and B73 ran it on the PC two merges ago.
