@@ -331,7 +331,7 @@ public class StormTests
             else if (kind == "middling") { Assert.That(height >= 0.4f && height <= 5f, $"a middling storm of size {size}: {height} a minute"); middling++; }
             else { Assert.That(height >= 10f && height <= Storms.MostFlashesAMinute, $"a great storm of size {size}: {height} a minute"); great++; }
         }
-        TestContext.WriteLine($"{heights.Count} storms: {none} with no lightning, {rare} light ones flashing rarely, {middling} middling, {great} great");
+        TestContext.Out?.WriteLine($"{heights.Count} storms: {none} with no lightning, {rare} light ones flashing rarely, {middling} middling, {great} great");
         Assert.Greater(none, 0, "some storms never flash");
         Assert.Greater(rare, 0, "some flash rarely");
         Assert.Greater(great, 0, "some are great");
@@ -394,10 +394,10 @@ public class StormTests
                 if (!shown.Add(kind)) continue;
                 var line = new System.Text.StringBuilder($"a {kind} storm (size {size:0.00}) near ({at.x:0}, {at.y:0}): {track.Count} min with towers, {gone.magnitude / 1000f:0.0} km at {speed:0.00} m/s toward {Mathf.Atan2(gone.x, gone.y) * Mathf.Rad2Deg:0} deg;");
                 foreach (var (t, p, towers, storm) in track) line.Append($" {(t - track[0].t) / 60.0:0}: ({p.x:0}, {p.y:0}) towers {towers:0.00} storm {storm:0.00};");
-                TestContext.WriteLine(line.ToString());
+                TestContext.Out?.WriteLine(line.ToString());
             }
         }
-        TestContext.WriteLine($"{checkedStorms} storms' tracks checked");
+        TestContext.Out?.WriteLine($"{checkedStorms} storms' tracks checked");
         Assert.Greater(checkedStorms, 10);
         Assert.AreEqual(3, shown.Count, "a light, a middling and a great one shown");
     }
@@ -444,7 +444,7 @@ public class StormTests
                 atHome = Mathf.Max(atHome, l.storm);
             }
         }
-        TestContext.WriteLine($"{storms} storms within 30 km of home over 60 days: the nearest a storm's middle came {nearest / 1000f:0.0} km, a storm overhead at the nearest {overheadNearest / 1000f:0.0} km, the most storm at the village and the crossing {atHome:0.000}, {turnedKeys.Count} turned aside, the most one within 16 km came nearer than its site {turned:0} m");
+        TestContext.Out?.WriteLine($"{storms} storms within 30 km of home over 60 days: the nearest a storm's middle came {nearest / 1000f:0.0} km, a storm overhead at the nearest {overheadNearest / 1000f:0.0} km, the most storm at the village and the crossing {atHome:0.000}, {turnedKeys.Count} turned aside, the most one within 16 km came nearer than its site {turned:0} m");
         Assert.Greater(storms, 50);
         Assert.GreaterOrEqual(nearest, homeKm, "a storm's middle within the home waters");
         Assert.AreEqual(0f, atHome, "a storm at the village or on the crossing");
