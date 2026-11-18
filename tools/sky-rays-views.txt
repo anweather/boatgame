@@ -15,3 +15,11 @@ sun-5up-near 6000 6.345      0 6 -80   95 35 80 humidity=0.15
 # Noon: nothing changes.
 noon-fair   2400 15.5        0 4 0   150 18
 noon-up     6000 12          0 4 0    90 40 80
+# A sky full of cloud, as in the photograph (B70): from 2 km west of the field's edge, the damp air's
+# cumulus all round, the field above and toward the sun, a high thin veil and cirrus. The sun 2 below,
+# 2, 5 and 10 above; and 5 above from 4 km further west, lower.
+full-2below 6000 5.862      0 6 -2000  92 25 80 humidity=0.6,cirrus=1,high=0.3
+full-2up    6000 6.138      0 6 -2000  92 25 80 humidity=0.6,cirrus=1,high=0.3
+full-5up    6000 6.345      0 6 -2000  95 25 80 humidity=0.6,cirrus=1,high=0.3
+full-10up   6000 6.691      0 6 -2000  98 25 80 humidity=0.6,cirrus=1,high=0.3
+full-5up-west 6000 6.345 -4000 6 -2000  95 20 80 humidity=0.6,cirrus=1,high=0.3
