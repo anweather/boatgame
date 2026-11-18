@@ -16,6 +16,21 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
 - `Sky`: the sky and its clouds, from the seed, drifting with the wind.
   `Sky.cs` reaches into the engine; `SkyFigures.cs` beside it builds without
   Unity.
+- The sky to steer by (H03; plan only so far, `NightStars.cs` and `SkyFigures.cs`,
+  proved by `NightSkyTests` in the core): `NightStars.Plan(seed, latitude)`
+  gives the pole star (0.4 degrees off the pole, the way off from the seed:
+  it drifts 0.8 degrees over a night; 1.25 times the shine of the brightest of
+  its ten nearest stars and the pointers) and three pointer stars on one great
+  circle through it, 5, 8 and 11 degrees out (3 apart, the pole star one and
+  two thirds steps on), its bearing round the pole from the seed.
+  `NightStars.Scatter(seed)` is `Sky.shader`'s two sheets of stars worked out
+  on the CPU (`StarHash`, `StarSheet`): change one, change the other.
+  `NightStars.ToWorld` turns a star by the day as `Sky.NightSky` does.
+  `Sky.SunRiseAndSet(day, latitude, yearDays)` gives the hours and bearings of
+  sunrise and sunset (6 h at 90 degrees, 18 h at 270 while `SeasonTilt` is 0),
+  `Sky.SunBearingAt(altitude, rising, latitude)` the disc's bearing a few
+  degrees up (90.5 at 2, 91.3 at 5, 92.7 at 10). Not yet drawn: the shader
+  still puts its one pole star exactly at `_StarPole` with no pointers.
 - Shaders:
   - `Sky.shader`: the skybox (the air, cirrus, and the clouds composited).
   - `SkyCommon.hlsl`: the shared air and cloud code.

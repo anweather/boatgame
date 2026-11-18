@@ -185,14 +185,14 @@ ends with a count a class and the number of classes.
 `dotnet test core` (from the repo's root, .NET 8 or later):
 
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
-  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `SkyFigures.cs`, `SurfPeriods.cs`,
+  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Mathf` and `Color` (Unity's own formulas);
 - runs `StormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
-  `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests` and
-  `SeaAndHullTests` and checks the Editor's
+  `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
+  `NightSkyTests` and `SeaAndHullTests` and checks the Editor's
   kept answers (`core/Tests/editor-numbers.txt`): storms, the stormy seas, the
   home waters and the weather ahead identical; the sea's height and velocity
   at 100 places and times within 1 cm and 3 cm/s (the Editor's Mono works a sum

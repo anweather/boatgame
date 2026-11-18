@@ -18,6 +18,7 @@
     <Compile Include="$(Game)Sea/HillPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Footing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SkyFigures.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/NightStars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SurfPeriods.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatDesign.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/HullPlan.cs" Link="Game/%(Filename)%(Extension)" />
