@@ -69,6 +69,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B44 | The game runs well on the Mac's graphics chip (27 to 33 frames a second today) with the same look: find where each frame goes and cut it; lower-detail settings only as a fallback | L | done | mac |  |  | `docs/backlog/B44-fast-on-the-mac.md` |
 | B94 | Wet sand where the waves reach, drying back; footprints the sea takes (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B94-wet-sand-and-footprints.md` |
 | B99 | Sandcastles: scoop a mound with an empty hand, stamp a castle with a mould, knock it down, the sea takes it (the user) | M | ready | builder (mac) | B94 |  | `docs/backlog/B99-sandcastles.md` |
+| B100 | The path is the quick way: pace follows the ground and the climb, so the switchbacks beat cutting straight up (the user) | S | ready | builder (mac) | B81 |  | `docs/backlog/B100-the-path-is-the-quick-way.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | H02 | A swell to steer by: on a crossing a long swell runs steady from one quarter, felt in the boat and seen on the water (the user, H01) | S | ready | builder (pc) | H01 |  | `docs/backlog/H02-the-swell-to-steer-by.md` |
