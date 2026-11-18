@@ -221,8 +221,8 @@ now; releases only when asked). From 2026-11-16 and 17:
 ## Next steps, in order
 
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
-   started by the curator one task at a time, by id; its order: B73, B74 and B82 (rocks) done, B81 (the path to the shrine, running), B85 (palm trunks), B66
-   (fog's look), B87 (the sail hangs in a calm), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
+   started by the curator one task at a time, by id; its order: B73, B74, B82 (rocks) and B81 (the path and shrine) done, B85 (palm trunks, running), B66
+   (fog's look), B87 (the sail hangs in a calm), B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
    the weather code. The Mac loops `take mac` on its own: B75, B76, B79 (the playtest's fixes), B83 (a
    torch), B84 (looking down), B86, then B45, B63, B41, B37, B57; one message when its lane is empty.
 2. **The user's playtest of 2026-11-17** is `docs/playtests/2026-11-17-the-users-first-playtest.md`;
@@ -230,6 +230,9 @@ now; releases only when asked). From 2026-11-16 and 17:
 3. **For the morning:** the user answers the drafts `docs/backlog/H01-heading-design.md` (holding a
    heading) and `docs/backlog/D03-after-the-village.md` (what comes after the village).
 4. **Ask the user**, none blocking:
+   - The path and shrine (B81, done): a minute's walk up, 7 hairpins: right, or wind more? The path's earth too
+     strong against the grass? Should the shrine face you as you arrive rather than the sunrise? Pictures:
+     `docs/backlog/pictures/B81/`.
    - Rocks (B82, done): are the home hilltop's 57 outcrops too many? Are the beach stones (0.35 to 1.5 m) big
      enough to notice? Pictures: `docs/backlog/pictures/B82/`.
    - The glass sea (B74, done): the stars in the water come out smaller and fainter than in the sky (the swell
