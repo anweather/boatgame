@@ -257,13 +257,7 @@ public class Islands : MonoBehaviour
 
     // An island's ground and palms, as numbers (any thread): a grid of heights fine enough for its rocks,
     // the same grid at a quarter of the fineness for far off, and where the palms stand.
-    public static int GridPoints(IslandPlan plan, out float step)
-    {
-        float want = plan.half <= 330f ? 2f : plan.half <= 480f ? 3f : 4f;
-        int n = Mathf.CeilToInt(plan.half * 2f / want / 4f) * 4 + 1;
-        step = plan.half * 2f / (n - 1);
-        return n;
-    }
+    public static int GridPoints(IslandPlan plan, out float step) => plan.GridPoints(out step);
 
     public static IslandRocks.Made RocksOf(IslandPlan plan, int worldSeed, out float[] heights, out int n, out float step)
     {

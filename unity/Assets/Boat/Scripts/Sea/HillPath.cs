@@ -8,7 +8,7 @@ using UnityEngine;
 // bench a few metres wide; the top is levelled round the shrine. Pure arithmetic, like the plan it shapes.
 public sealed class HillPath
 {
-    public const float Worn = 0.85f, Flat = 3f, Eased = 3.5f, Pad = 5.5f, Step = 1f, LegsApart = 14f, Tread = 0.05f, Approach = 0.35f, Swing = 50f, Walkable = 0.6f, Bend = 18f;
+    public const float Worn = 0.85f, Flat = 3f, Eased = 3.5f, Pad = 5.5f, Step = 1f, LegsApart = 14f, Tread = 0.05f, Approach = 0.35f, Swing = 50f, Walkable = 0.6f, WalkableDrawn = 0.75f, Bend = 18f;
     public static readonly float[] Grades = { 0.15f, 0.12f, 0.18f, 0.1f, 0.21f };
 
     public readonly List<Vector3> points = new();
@@ -36,13 +36,225 @@ public sealed class HillPath
             for (int sense = 1; sense >= -1; sense -= 2)
             {
                 var p = Walk(plan, way, summit, peak, g, sense);
-                if (p != null && p.Steepest(plan, out _) > Walkable) p = null;
+                if (p != null && (p.Steepest(plan, out _) > Walkable || p.SteepestDrawn(plan) > WalkableDrawn)) p = null;
                 if (p != null && p.Winds >= 1.5f && p.Winds <= 3.2f && (best == null || Mathf.Abs(p.Winds - 2f) < Mathf.Abs(best.Winds - 2f))) best = p;
             }
             if (best != null) return best;
         }
+        return Searched(plan, way, summit, peak);
+    }
+
+    static readonly float[] Easier = { 0.15f, 0.12f, 0.18f, 0.1f, 0.21f, 0.24f, 0.27f, 0.08f, 0.3f };
+    static readonly float[] Turning = { 1.5f, 0.8f, 3f };
+    static readonly float[] Longest = { 3.2f, 4.5f, float.MaxValue };
+    static readonly float[] Apart = { 9f, 0f };
+
+    static HillPath Searched(IslandPlan plan, Vector2 wayOut, Vector2 summit, float peak)
+    {
+        var ground = new Ground(plan);
+        var found = new HillPath[2, Easier.Length, Turning.Length];
+        var tried = new bool[2, Easier.Length, Turning.Length];
+        foreach (float apart in Apart)
+            foreach (float most in Longest)
+                for (int bank = 0; bank < 2; bank++)
+                    for (int g = 0; g < Easier.Length; g++)
+                        for (int t = 0; t < Turning.Length; t++)
+                        {
+                            if (!tried[bank, g, t])
+                            {
+                                tried[bank, g, t] = true;
+                                found[bank, g, t] = Search(plan, ground, wayOut, summit, peak, Easier[g], Turning[t], bank == 1);
+                            }
+                            var p = found[bank, g, t];
+                            if (p == null) break;
+                            if (p.Winds >= 1.5f && p.Winds <= most && p.LegsAtLeast(apart) && p.Steepest(plan, out _) <= Walkable && p.SteepestDrawn(plan) <= WalkableDrawn) return p;
+                        }
         return null;
     }
+
+    bool LegsAtLeast(float apart)
+    {
+        const float along = 40f;
+        int skip = Mathf.CeilToInt(along / Step);
+        for (int i = 0; i < points.Count; i++)
+            for (int j = i + skip; j < points.Count; j++)
+            {
+                float dx = points[i].x - points[j].x, dz = points[i].z - points[j].z;
+                if (dx * dx + dz * dz < apart * apart) return false;
+            }
+        return true;
+    }
+
+    sealed class Ground
+    {
+        public const float Cell = 2f;
+        public readonly Vector2 low;
+        public readonly int n;
+        public readonly float[] h, cost;
+        public readonly int[] from;
+
+        public Ground(IslandPlan plan)
+        {
+            float reach = plan.radius * 1.5f;
+            low = plan.centre - Vector2.one * reach;
+            n = Mathf.CeilToInt(reach * 2f / Cell) + 1;
+            h = new float[n * n];
+            cost = new float[n * n * Across.Length];
+            from = new int[n * n * Across.Length];
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++)
+                    h[j * n + i] = plan.Height(At(i, j));
+        }
+
+        public Vector2 At(int i, int j) => low + new Vector2(i, j) * Cell;
+
+        public int Nearest(Vector2 p) => Mathf.Clamp(Mathf.RoundToInt((p.y - low.y) / Cell), 0, n - 1) * n + Mathf.Clamp(Mathf.RoundToInt((p.x - low.x) / Cell), 0, n - 1);
+    }
+
+    static readonly int[] Across = { 1, 2, 1, 1, 0, -1, -1, -2, -1, -2, -1, -1, 0, 1, 1, 2 };
+    static readonly int[] Down = { 0, 1, 1, 2, 1, 2, 1, 1, 0, -1, -1, -2, -1, -2, -1, -1 };
+
+    static HillPath Search(IslandPlan plan, Ground ground, Vector2 wayOut, Vector2 summit, float peak, float g, float turnCost, bool bank)
+    {
+        int n = ground.n, ways = Across.Length;
+        var line = new List<Vector2>();
+        for (float r = 6f; r < 20f; r += Step) line.Add(plan.village + wayOut * r);
+        int start = ground.Nearest(line[line.Count - 1]);
+        var cost = ground.cost;
+        var from = ground.from;
+        for (int i = 0; i < cost.Length; i++) cost[i] = float.MaxValue;
+        var heap = new List<(float key, int state)>();
+        int startWay = 0;
+        float straightest = float.MinValue;
+        for (int d = 0; d < ways; d++)
+        {
+            float along = Vector2.Dot(new Vector2(Across[d], Down[d]).normalized, wayOut);
+            if (along > straightest)
+            {
+                straightest = along;
+                startWay = d;
+            }
+        }
+        int first = start * ways + startWay;
+        cost[first] = 0f;
+        from[first] = -1;
+        Push(heap, 0f, first);
+        float padLevel = peak - 0.4f;
+        int end = -1;
+        while (heap.Count > 0)
+        {
+            var (key, state) = Pop(heap);
+            int cell = state / ways, d0 = state % ways;
+            float c0 = cost[state];
+            if (key > c0 + Remaining(ground, cell, summit, padLevel, g) + 1e-3f) continue;
+            var at = ground.At(cell % n, cell / n);
+            if ((at - summit).magnitude < Pad * 0.9f)
+            {
+                end = state;
+                break;
+            }
+            float h0 = ground.h[cell];
+            for (int d = 0; d < ways; d++)
+            {
+                int turn = Mathf.Abs(d - d0);
+                turn = Mathf.Min(turn, ways - turn);
+                if (turn > ways / 2 - 1) continue;
+                int i = cell % n + Across[d], j = cell / n + Down[d];
+                if (i < 0 || j < 0 || i >= n || j >= n) continue;
+                int next = j * n + i;
+                var to = ground.At(i, j);
+                float h1 = ground.h[next];
+                if (h1 < 2f || !Open(plan, wayOut, to, bank)) continue;
+                float run = (to - at).magnitude;
+                bool approach = (to - summit).magnitude <= Pad * 2f;
+                float mid = Mathf.Abs(Mid(ground, at, to) - (h0 + h1) * 0.5f);
+                if ((Mathf.Abs(h1 - h0) + mid * 2f) / run > (approach ? Approach : g)) continue;
+                float c = c0 + run + turn * turnCost;
+                int s = next * ways + d;
+                if (c >= cost[s]) continue;
+                cost[s] = c;
+                from[s] = state;
+                Push(heap, c + Remaining(ground, next, summit, padLevel, g), s);
+            }
+        }
+        if (end < 0) return null;
+        var cells = new List<int>();
+        for (int s = end; s >= 0; s = from[s]) cells.Add(s);
+        cells.Reverse();
+        int turns = 0;
+        for (int k = 1; k < cells.Count; k++)
+        {
+            int a = cells[k - 1] % ways, b = cells[k] % ways, t = Mathf.Abs(a - b);
+            if (Mathf.Min(t, ways - t) >= ways / 4) turns++;
+        }
+        for (int k = 1; k < cells.Count; k++)
+        {
+            var a = k == 1 ? line[line.Count - 1] : ground.At(cells[k - 1] / ways % n, cells[k - 1] / ways / n);
+            var b = ground.At(cells[k] / ways % n, cells[k] / ways / n);
+            int steps = Mathf.Max(1, Mathf.RoundToInt((b - a).magnitude / Step));
+            for (int q = 1; q <= steps; q++) line.Add(Vector2.Lerp(a, b, q / (float)steps));
+        }
+        return Made(plan, line, summit, peak, g, turns);
+    }
+
+    static float Remaining(Ground ground, int cell, Vector2 summit, float padLevel, float g)
+    {
+        var at = ground.At(cell % ground.n, cell / ground.n);
+        float far = Mathf.Max(0f, (at - summit).magnitude - Pad * 0.9f);
+        float climb = Mathf.Max(0f, padLevel - ground.h[cell] - Approach * Pad * 2f) / g;
+        return Mathf.Max(far, climb);
+    }
+
+    static float Mid(Ground ground, Vector2 a, Vector2 b)
+    {
+        float x = ((a.x + b.x) * 0.5f - ground.low.x) / Ground.Cell, z = ((a.y + b.y) * 0.5f - ground.low.y) / Ground.Cell;
+        int i = Mathf.Clamp(Mathf.FloorToInt(x), 0, ground.n - 2), j = Mathf.Clamp(Mathf.FloorToInt(z), 0, ground.n - 2);
+        float fx = x - i, fz = z - j;
+        int n = ground.n;
+        return Mathf.Lerp(Mathf.Lerp(ground.h[j * n + i], ground.h[j * n + i + 1], fx), Mathf.Lerp(ground.h[(j + 1) * n + i], ground.h[(j + 1) * n + i + 1], fx), fz);
+    }
+
+    static bool Open(IslandPlan plan, Vector2 wayOut, Vector2 at, bool bank)
+    {
+        var off = at - plan.village;
+        if (off.magnitude >= plan.villageRound * (bank ? 1.05f : 1.6f)) return true;
+        float along = Vector2.Dot(off, wayOut);
+        return along > 18f && Mathf.Abs(Vector2.Dot(off, new Vector2(-wayOut.y, wayOut.x))) < 3f;
+    }
+
+    static void Push(List<(float key, int state)> heap, float key, int state)
+    {
+        heap.Add((key, state));
+        int i = heap.Count - 1;
+        while (i > 0)
+        {
+            int up = (i - 1) / 2;
+            if (!Before(heap[i], heap[up])) break;
+            (heap[i], heap[up]) = (heap[up], heap[i]);
+            i = up;
+        }
+    }
+
+    static (float key, int state) Pop(List<(float key, int state)> heap)
+    {
+        var top = heap[0];
+        int last = heap.Count - 1;
+        heap[0] = heap[last];
+        heap.RemoveAt(last);
+        int i = 0;
+        while (true)
+        {
+            int l = i * 2 + 1, r = l + 1, m = i;
+            if (l < heap.Count && Before(heap[l], heap[m])) m = l;
+            if (r < heap.Count && Before(heap[r], heap[m])) m = r;
+            if (m == i) break;
+            (heap[i], heap[m]) = (heap[m], heap[i]);
+            i = m;
+        }
+        return top;
+    }
+
+    static bool Before((float key, int state) a, (float key, int state) b) => a.key < b.key || (a.key == b.key && a.state < b.state);
 
     static Vector2 Summit(IslandPlan plan, out float peak)
     {
@@ -352,14 +564,23 @@ public sealed class HillPath
         return strength;
     }
 
-    public float Steepest(IslandPlan plan, out Vector2 where)
+    public float Steepest(IslandPlan plan, out Vector2 where) => Steepest(plan, plan.Height, out where);
+
+    public float SteepestDrawn(IslandPlan plan)
+    {
+        int n = plan.GridPoints(out float step);
+        var heights = new Dictionary<int, float>();
+        return Steepest(plan, xz => plan.DrawnAt(xz, n, step, heights), out _);
+    }
+
+    float Steepest(IslandPlan plan, System.Func<Vector2, float> ground, out Vector2 where)
     {
         var was = plan.path;
         plan.path = this;
         float most = 0f;
         where = Start;
         var before = Start;
-        float h0 = plan.Height(before);
+        float h0 = ground(before);
         for (int i = 1; i < points.Count; i++)
         {
             var a = new Vector2(points[i - 1].x, points[i - 1].z);
@@ -367,7 +588,7 @@ public sealed class HillPath
             for (int k = 1; k <= 4; k++)
             {
                 var q = Vector2.Lerp(a, b, k / 4f);
-                float h = plan.Height(q), run = (q - before).magnitude;
+                float h = ground(q), run = (q - before).magnitude;
                 if (run > 1e-4f && Mathf.Abs(h - h0) / run > most)
                 {
                     most = Mathf.Abs(h - h0) / run;
