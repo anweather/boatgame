@@ -264,10 +264,12 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## How to work here
 
-- **A cloud builder for core work (2026-11-18, the user's idea):** a Linux cloud agent with no Unity takes
-  tasks whose code the core build covers (`dotnet test core`): weather, storms, the world's numbers. It
-  pushes a `task/<id>-...` branch and never merges; a Unity machine compiles it, runs the quick scripted
-  run and merges. First: B101 (by cloud). Candidates next: B105, B108.
+- **A core builder (2026-11-18, the user's idea):** an agent with no Unity takes tasks whose code the core
+  build covers (`dotnet test core`): weather, storms, the world's numbers. Asked for a cloud machine, it ran
+  in a git worktree on this PC instead (`.claude/worktrees/`; light, no Editor, but it shares the CPU with a
+  bench run). It pushes a `task/<id>-...` branch and never merges; the PC's builder compiles it, runs the
+  EditMode tests, `node tools/weather.mjs kept` in the Editor (commit it), the quick scripted run, and
+  merges. First: B101 on `task/B101-fewer-storms` (built, waits for the Unity merge). Next: B105, B108.
 
 
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
