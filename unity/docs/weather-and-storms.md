@@ -38,6 +38,7 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | `quietDays` | 1 | the quiet start | `-quiet-days` |
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
+| `swellStrength` | 1 | the swell dial (B119): scales the swell's height, its length kept; 0 takes it away, the sea only as the wind makes it (`sea-and-waves.md`) | `-swell-strength` |
 | `seasKm` | 40 (B101; 25 before) | the stormy seas' middle from the home island, out of sight of home (30 km) | `-seas-km` |
 | `seasWideKm` | 12 | the stormy seas across | `-seas-wide-km` |
 | `seasShare` | 0.8 | share of time a storm is overhead there; 0 takes them away | `-seas-share` |
@@ -71,7 +72,7 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
   world's storms).
 - On the debug panel (F2) for the host to change in play: below the pace's two
   rows, a row (three to a row) for each kind's settings that have a label (the
-  storms two, the stormy seas, the home waters, the breezes); changing the day or the storms in play
+  storms three, with the swell dial, the stormy seas, the home waters, the breezes); changing the day or the storms in play
   moves the storms' times. A button brings a storm in 10 minutes; `keep` writes
   `pace.json`.
 
@@ -92,7 +93,9 @@ higher one, so no other setting moves).
   panel (a row a kind, the settings with a label), the host's share (the pace is
   sent byte for byte, 48 settings at most: `WeatherDials.Count`) and the save
   (by name, `Save.weather`; version 8; an older save's flat names are read). A
-  kind a save or a host lacks stays the world's (`Given`, `FilledFrom`).
+  kind a save or a host lacks stays the world's (`Given`, `FilledFrom`); a
+  kind a save or `pace.json` names in part takes the defaults for the
+  settings it lacks (B119, so one from before `swellStrength` reads 1).
 - **Its answer:** `Here` (seed, place, world clock, pace): how much of it is
   there, 0 to 1; over `Over` (0.5) it is "here". `WeatherKinds.Spells` (each
   time it comes and goes) and `Next` (the next coming after a calm) work from

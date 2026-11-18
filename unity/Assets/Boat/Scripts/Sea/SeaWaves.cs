@@ -352,6 +352,15 @@ public sealed partial class SeaWaves
     public const float SwellTurn = 40f, SwellWander = 18f, SwellWanderHours = 10f, SwellRipple = 4f, SwellRippleHours = 2.7f;
     public const float SwellHeight = 1.2f, SwellHeightWander = 0.1f, SwellHeightHours = 6.5f, SwellLength = 100f, SwellLengthWander = 10f, SwellLengthHours = 7.3f;
 
+    public static readonly WeatherSetting SwellStrength = new("swellStrength", 1f, 0f, 2f, "scales the swell's height, its length kept (1 the swell as made, 0 none: the sea only as the wind makes it)", "swell x{0:0.##}", 0.25f);
+
+    public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather, float strength)
+    {
+        var far = FarSwell(seed, weather);
+        if (strength != 1f) far.height *= strength;
+        return far;
+    }
+
     public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather)
     {
         double hours = weather / 3600.0;
@@ -369,9 +378,9 @@ public sealed partial class SeaWaves
     static float Wander(double hours, float period, float start) =>
         (float)System.Math.Sin(2.0 * System.Math.PI * (hours / period + start));
 
-    public static SeaWeather WithFarSwell(SeaWeather w, int seed, double weather)
+    public static SeaWeather WithFarSwell(SeaWeather w, int seed, double weather, float strength)
     {
-        var (toward, height, length) = FarSwell(seed, weather);
+        var (toward, height, length) = FarSwell(seed, weather, strength);
         w.swellToward = toward;
         w.swellHeight = height;
         w.swellLength = length;

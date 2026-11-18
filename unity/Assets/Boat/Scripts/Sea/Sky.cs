@@ -709,7 +709,7 @@ public partial class Sky : MonoBehaviour
     // hurricane). The wind is gusty under a storm and in rain.
     static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm, int seed, double weather)
     {
-        w = SeaWaves.WithFarSwell(w, seed, weather);
+        w = SeaWaves.WithFarSwell(w, seed, weather, Pace.Settings[SeaWaves.SwellStrength]);
         w.windStrength = FeltStrength(wind, h, calm);
         w.still = calm;
         w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);

@@ -581,7 +581,7 @@ public static class WeatherTables
             var windWay = Vector2.zero;
             for (int i = 0; i < waves.drawn; i++) windWay += waves.waves[i].dir * (waves.waves[i].a * waves.waves[i].a);
             var m = WeatherAhead.At(seed, place, world, pace, 0f, 15f, s);
-            var (toward, height, length) = SeaWaves.FarSwell(seed, pace.Weather(world));
+            var (toward, height, length) = SeaWaves.FarSwell(seed, pace.Weather(world), pace[SeaWaves.SwellStrength]);
             float bearing = Bearing(toward);
             if (float.IsNaN(first)) first = bearing;
             float off = Mathf.DeltaAngle(first, bearing);

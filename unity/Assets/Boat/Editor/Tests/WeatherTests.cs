@@ -236,4 +236,123 @@ public class WeatherTests
         }
         Assert.Greater(higher, samples / 2, "the swell higher than the wind's waves most of the crossing");
     }
+
+    static SeaWeather Wind => new() { windStrength = 2f, gusts = 0.15f, windToward = new Vector2(0.8f, 0.6f) };
+
+    static SeaWeather ByHand(int seed, double weather)
+    {
+        var w = Wind;
+        var (toward, height, length) = SeaWaves.FarSwell(seed, weather);
+        w.swellToward = toward;
+        w.swellHeight = height;
+        w.swellLength = length;
+        return w;
+    }
+
+    static SeaWaves Built(int seed, SeaWeather w)
+    {
+        var sea = new SeaWaves();
+        sea.Build(seed, w);
+        return sea;
+    }
+
+    static void TheSameWaves(SeaWaves a, SeaWaves b, string what)
+    {
+        Assert.AreEqual(a.drawn, b.drawn, what + ": the waves drawn");
+        Assert.AreEqual(a.count, b.count, what + ": the waves floated on");
+        for (int i = 0; i < a.drawn; i++)
+        {
+            Assert.AreEqual(a.waves[i].dir, b.waves[i].dir, what + ": wave " + i + "'s way");
+            Assert.AreEqual(a.waves[i].k, b.waves[i].k, what + ": wave " + i + "'s length");
+            Assert.AreEqual(a.waves[i].a, b.waves[i].a, what + ": wave " + i + "'s height");
+            Assert.AreEqual(a.waves[i].q, b.waves[i].q, what + ": wave " + i + "'s sharpness");
+            Assert.AreEqual(a.waves[i].omega, b.waves[i].omega, what + ": wave " + i + "'s speed");
+            Assert.AreEqual(a.waves[i].phase0, b.waves[i].phase0, what + ": wave " + i + "'s phase");
+        }
+    }
+
+    [Test]
+    public void TheSwellDialAtOneIsTheSwellAsItWas()
+    {
+        Assert.AreEqual(1f, PaceSettings.Default[SeaWaves.SwellStrength]);
+        for (int seed = 1; seed <= 4; seed++)
+            for (double t = 0.0; t < 86400.0; t += 7300.0)
+            {
+                Assert.AreEqual(SeaWaves.FarSwell(seed, t), SeaWaves.FarSwell(seed, t, 1f), $"seed {seed} at {t} s");
+                TheSameWaves(Built(seed, ByHand(seed, t)), Built(seed, SeaWaves.WithFarSwell(Wind, seed, t, PaceSettings.Default[SeaWaves.SwellStrength])), $"seed {seed} at {t} s");
+            }
+        TestContext.Out?.WriteLine($"at 1: the swell {SeaWaves.FarSwell(1, 0.0).height:0.000000} m, the same to the bit");
+    }
+
+    [Test]
+    public void TheSwellDialAtNoughtLeavesTheSeaToTheWind()
+    {
+        for (int seed = 1; seed <= 4; seed++)
+            for (double t = 0.0; t < 86400.0; t += 7300.0)
+            {
+                Assert.AreEqual(0f, SeaWaves.FarSwell(seed, t, 0f).height, "no swell");
+                Assert.AreEqual(SeaWaves.FarSwell(seed, t).length, SeaWaves.FarSwell(seed, t, 0f).length, "its length kept");
+                var none = Built(seed, SeaWaves.WithFarSwell(Wind, seed, t, 0f));
+                TheSameWaves(Built(seed, Wind), none, $"seed {seed} at {t} s: the wind's sea alone");
+                for (int i = 0; i < none.drawn; i++)
+                    Assert.Less(2f * Mathf.PI / none.waves[i].k, 60f, $"seed {seed} at {t} s: no long swell among the waves");
+            }
+        var with = Built(1, SeaWaves.WithFarSwell(Wind, 1, 0.0, 1f));
+        Assert.Greater(2f * Mathf.PI / with.waves[0].k, 80f, "at 1 the swell leads the waves");
+        TestContext.Out?.WriteLine($"at 0: {Built(1, SeaWaves.WithFarSwell(Wind, 1, 0.0, 0f)).drawn} waves drawn, all the wind's; at 1: {with.drawn}");
+    }
+
+    [Test]
+    public void TheSwellDialAtAHalfHalvesItsHeight()
+    {
+        for (int seed = 1; seed <= 4; seed++)
+            for (double t = 0.0; t < 86400.0; t += 7300.0)
+            {
+                var full = SeaWaves.FarSwell(seed, t, 1f);
+                var half = SeaWaves.FarSwell(seed, t, 0.5f);
+                Assert.AreEqual(full.height * 0.5f, half.height, "half the height");
+                Assert.AreEqual(full.length, half.length, "the length kept");
+                Assert.AreEqual(full.toward, half.toward, "the way kept");
+                var a = Built(seed, SeaWaves.WithFarSwell(Wind, seed, t, 1f));
+                var b = Built(seed, SeaWaves.WithFarSwell(Wind, seed, t, 0.5f));
+                for (int i = 0; i < 3; i++)
+                {
+                    Assert.AreEqual(a.waves[i].k, b.waves[i].k, $"seed {seed} at {t} s: swell wave {i}'s length");
+                    Assert.AreEqual(a.waves[i].a * 0.5f, b.waves[i].a, 1e-6f, $"seed {seed} at {t} s: swell wave {i} half as high");
+                }
+            }
+        TestContext.Out?.WriteLine($"at 0.5: the swell {SeaWaves.FarSwell(1, 0.0, 0.5f).height:0.000} m against {SeaWaves.FarSwell(1, 0.0).height:0.000} m");
+    }
+
+    [Test]
+    public void APaceWithoutTheSwellDialReadsOne()
+    {
+        var json = PaceSettings.Default.ToJson();
+        var without = string.Join("\n", System.Array.FindAll(json.Split('\n'), l => !l.Contains("\"swellStrength\"")));
+        Assert.IsFalse(without.Contains("swellStrength"));
+        var read = PaceSettings.FromJson(without, PaceSettings.Default, out bool any);
+        Assert.IsTrue(any);
+        Assert.AreEqual(1f, read[SeaWaves.SwellStrength], "a pace.json from before the dial");
+        Assert.AreEqual(PaceSettings.Default, read);
+        var oldSave = PaceSettings.FromJson("{\"dayMinutes\":10.0,\"stormDays\":2.0,\"stormMinutes\":5.0,\"signMinutes\":8.0}", default, out _, true);
+        Assert.AreEqual(1f, oldSave[SeaWaves.SwellStrength], "an old save's pace, its storms named");
+        Assert.AreEqual(2f, oldSave[Storms.StormDays]);
+        var kept = PaceSettings.Default.Kept();
+        kept.RemoveAll(n => n.name == "swellStrength");
+        Assert.AreEqual(1f, default(PaceSettings).WithKept(kept)[SeaWaves.SwellStrength], "a save's kept weather from before the dial");
+        var off = PaceSettings.Default;
+        off[SeaWaves.SwellStrength] = 0f;
+        Assert.AreEqual(0f, PaceSettings.FromJson(off.ToJson(), PaceSettings.Default, out _)[SeaWaves.SwellStrength], "0 kept in pace.json");
+        Assert.AreEqual(0f, default(PaceSettings).WithKept(off.Kept())[SeaWaves.SwellStrength], "0 kept in a save");
+        Assert.AreEqual(0.5f, PaceSettings.FromFlags(new[] { "-swell-strength", "0.5" }, "-", PaceSettings.Default, out bool given)[SeaWaves.SwellStrength], "set from the command line");
+        Assert.IsTrue(given);
+        var was = Pace.Settings;
+        try
+        {
+            Pace.Use(off);
+            Assert.AreEqual(0f, Pace.Settings[SeaWaves.SwellStrength], "0 kept when the pace is used");
+        }
+        finally { Pace.Use(was); }
+        TestContext.Out?.WriteLine("swellStrength: missing reads 1; 0 and 0.5 kept");
+    }
 }
