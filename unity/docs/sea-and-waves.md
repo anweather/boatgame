@@ -50,6 +50,17 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   height and length, and `Sky.Felt` puts it into the sea's weather each frame
   while the weather drives the sea (not under the forced storm, a bench view
   or a sea set by hand, which keep their own).
+- **The swell dial (B119):** `swellStrength` in the pace (`PaceSettings`,
+  with the storms' settings beside `stormDial`; `pace.json`, `-swell-strength`,
+  the debug panel's storms row as `swell x1`, kept in a save) scales the
+  swell's height, its length and way kept: `SeaWaves.FarSwell(seed, weather,
+  strength)`, and `Sky.Felt` passes `Pace.Settings[SeaWaves.SwellStrength]`
+  to `WithFarSwell`. 1 (the default) is the swell exactly as before (it is
+  multiplied only when it is not 1); 0 is none at all, the far swell and with
+  it the sea's old fixed swell (the weather's sea has no other), so the sea
+  is only as the wind makes it; 0.5 is half the height. A `pace.json` or a
+  save from before it reads 1. Tests: `WeatherTests.TheSwellDial*`,
+  `APaceWithoutTheSwellDialReadsOne`.
 - Its way is the way the pressure systems drift (`WeatherCells.Steering`),
   turned by up to `SwellTurn` (40 degrees) for the seed, wandering by up to
   `SwellWander` (18 degrees) over `SwellWanderHours` (10 h of the weather's

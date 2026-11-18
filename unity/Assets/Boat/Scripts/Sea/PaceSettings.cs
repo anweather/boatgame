@@ -109,12 +109,31 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
     {
         var p = start;
         any = false;
+        var named = new HashSet<string>();
         foreach (System.Text.RegularExpressions.Match m in Pair.Matches(text ?? ""))
         {
             if (!double.TryParse(m.Groups[2].Value, NumberStyles.Float, Inv, out double v)) continue;
             var s = kindsOnly ? WeatherKinds.ByName(m.Groups[1].Value) : null;
             if (kindsOnly && s == null) continue;
-            any |= p.Set(m.Groups[1].Value, v);
+            if (p.Set(m.Groups[1].Value, v))
+            {
+                any = true;
+                named.Add(m.Groups[1].Value);
+            }
+        }
+        return p.WithDefaultsBesideNamed(named);
+    }
+
+    PaceSettings WithDefaultsBesideNamed(HashSet<string> named)
+    {
+        var p = this;
+        foreach (var kind in WeatherKinds.All)
+        {
+            bool some = false;
+            foreach (var s in kind.Settings) some |= named.Contains(s.name);
+            if (!some) continue;
+            foreach (var s in kind.Settings)
+                if (!named.Contains(s.name)) p[s] = s.byDefault;
         }
         return p;
     }
@@ -194,12 +213,15 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
     {
         var p = this;
         if (kept == null) return p;
+        var named = new HashSet<string>();
         foreach (var n in kept)
         {
             var s = WeatherKinds.ByName(n.name);
-            if (s != null) p[s] = n.value;
+            if (s == null) continue;
+            p[s] = n.value;
+            named.Add(n.name);
         }
-        return p;
+        return p.WithDefaultsBesideNamed(named);
     }
 }
 

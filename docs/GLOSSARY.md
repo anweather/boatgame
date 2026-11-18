@@ -533,7 +533,9 @@ and the sailing word follows once in brackets.
 : Long, low waves from weather far away. They can arrive before the wind
   does, as a storm's warning sign. On open water it runs from one quarter, turning
   only slowly, about 1.2 m high and 100 m long, so a crew can hold a heading by it:
-  the raft pitches with it ahead and rolls with it abeam (H02).
+  the raft pitches with it ahead and rolls with it abeam (H02). The **swell dial**
+  (`swellStrength`, B119) scales its height, its length kept: 1 as made, 0 none
+  (the sea only as the wind makes it).
 
 **Test scene**
 : One section of the scripted run: a boat, a place, a wind and what is done,
