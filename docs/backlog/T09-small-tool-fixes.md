@@ -13,6 +13,8 @@ Found on the way, `docs/backlog/LOG.md`: several small faults in the tools, foun
 3. `bench.mjs` waits while another Editor is in Play mode or drawing (T06 found it halved the numbers).
 4. `editview.mjs` works on its first run after a recompile (2 of 7 failed); `surf.mjs shots` no longer builds the removed `FrameMeter.View`; `sky.mjs` stops Play mode when it is done unless told not to.
 
+Also (found by B87): `tools/calm.cs` labels the small waves' wind "wind 1.00 m/s" in a calm beside the sail's 0.00; label it as the waves' wind.
+
 ## Done when
 
 - Each tool run once, by name, with its output in the log; `node --test "tools/**/*.test.mjs"` with a test where one fits; lint clean.

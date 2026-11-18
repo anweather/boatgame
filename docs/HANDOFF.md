@@ -232,7 +232,7 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
    started by the curator one task at a time, by id; its order: B73, B74, B82 (rocks), B81 (the path and shrine) and B85 (palm trunks) done, B66
-   (fog's look), B87 (the sail hangs in a calm, running), B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
+   (fog's look), B87 (the sail hangs in a calm) done, B66 (fog's look) running, then B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
    the weather code. The Mac loops `take mac` on its own: B75, B76, B79 (the playtest's fixes), B83 (a
    torch), B84 (looking down), B86, then B45, B63, B41, B37, B57; one message when its lane is empty.
 2. **The user's playtest of 2026-11-17** is `docs/playtests/2026-11-17-the-users-first-playtest.md`;
@@ -243,6 +243,8 @@ now; releases only when asked). From 2026-11-16 and 17:
    sea keeps 70%; its stars become streaks (B90). Pictures for the user's phone:
    https://claude.ai/artifact/X58bafJfDFoxeKhyyqiSdK (rocks, path, palms still to answer).
 4. **Ask the user**, none blocking:
+   - The sail in a calm (B87, done): the pennant starts drooping at 2 m/s and hangs by 0.2 m/s: right? A raft
+     takes most of a minute to coast to a stop in a calm: right?
    - Palm trunks (B85, done): do they look right up close; fronds' undersides darker in sun, right? Pictures
      `docs/backlog/pictures/B85/` (before left, after right). B85 also found the motor canoe's lid and the sail
      cloth wound inside out by the same check (open shapes; not looked into): a task if the user sees it.
