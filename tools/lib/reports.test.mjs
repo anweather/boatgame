@@ -190,3 +190,12 @@ test('the sail check: what each machine has of the loom and the raft\'s sail at 
   assert.equal(lines[2], 'host: LOOM a woven sail made, thing 112, rolled on the dock\'s head at 1240.0 s of the world\'s clock');
   assert.equal(lines[3], 'joiner: NET SAIL joiner takes it up');
 });
+
+test('glass reads each press on both machines', () => {
+  const row = (clock, hour, sun, calm, on) => `t=1.0 host listening=True clients=2 clock=${clock} world=${clock} hour=${hour} times=1.0 | Log raft at (-1600.00,0.30,-5966.00) water=0.00 heading=0 rudder=0 roll=0.0 blade=0.0 | wind toward 10.00 at 0.000 breeze none | pace day=20 kinds calm=${calm} fog=0.0000 see=99999.0 sun=${sun} windspeed=1.00 | player 1 at (-1600.00,1.80,-5966.00) on ${on} | voice off others=0 placed=0 heard=0.0000`;
+  const host = [row('10.00', '12.000', '60.0', '0.0000', 'Log raft'), row('20.00', '13.100', '66.0', '1.0000', 'Log raft')].join('\n');
+  const client = [row('20.50', '13.100', '66.0', '1.0000', 'Log raft')].join('\n');
+  const lines = reports.glass({ host: 'NET GLASS pressed at clock 11.00', client: '' }, { host, client });
+  assert.equal(lines[0], 'glass: press 1 at 11.0, the host\'s machine at 20.0: hour 13.10, the sun 66.0 deg, calm 1.000, the sails\' wind 1.00 m/s, the raft at (-1600, -5966), the joiner on Log raft');
+  assert.equal(lines[1], 'glass: press 1 at 11.0, the joiner\'s machine at 20.5: hour 13.10, the sun 66.0 deg, calm 1.000, the sails\' wind 1.00 m/s, the raft at (-1600, -5966), the joiner on Log raft');
+});

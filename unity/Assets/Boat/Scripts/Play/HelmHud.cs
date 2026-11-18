@@ -145,10 +145,10 @@ public class HelmHud : MonoBehaviour
         // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
         bool skips = cast != null && cast.CanSkip;
-        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 30 : 0), wide, 3f + 23f * (2 + KindRows())));
+        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 53 : 0), wide, 3f + 23f * (2 + KindRows())));
         if (skips)
         {
-            var r = new Rect(8, 8 + tall + 4, wide, 26);
+            var r = new Rect(8, 8 + tall + 4, wide, 49);
             GUI.color = new Color(0f, 0f, 0f, 0.45f);
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
@@ -158,6 +158,7 @@ public class HelmHud : MonoBehaviour
             if (GUI.Button(new Rect(r.x + 262, r.y + 3, 84, 20), "storm F8")) cast.SkipToStorm();
             if (GUI.Button(new Rect(r.x + 349, r.y + 3, 60, 20), "sea F9")) cast.SkipToSea();
             if (GUI.Button(new Rect(r.x + 412, r.y + 3, 52, 20), "flax F11")) cast.SkipToFlax();
+            if (GUI.Button(new Rect(r.x + 80, r.y + 26, 200, 20), "glass sea, " + Castaway.GlassNames[cast.GlassNext] + " (Shift F9)")) cast.SkipToGlass();
         }
     }
 

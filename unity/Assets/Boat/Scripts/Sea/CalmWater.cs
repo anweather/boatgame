@@ -38,6 +38,8 @@ public static class CalmWater
         return Vector4.Lerp(by[k], by[k + 1], i - k);
     }
 
+    public static void Again() => madeFor = long.MinValue;
+
     public static void Publish(Sea sea)
     {
         double now = GameClock.World;

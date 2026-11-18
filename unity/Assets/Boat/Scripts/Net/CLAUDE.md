@@ -54,7 +54,7 @@ stops only this clone's build, by its path, never another clone's.
   the raft in one place, and who won the race on each machine; the loser saves
   a picture of the winner carrying (`watching-the-other-carry.png` in its film
   folder).
-- `breeze` (170), `gust` (120), `washup` (140): `../Land/CLAUDE.md`.
+- `breeze` (170), `gust` (120), `washup` (140), `glass` (130): `../Land/CLAUDE.md`.
 - `save` (50): `../Play/CLAUDE.md`.
 - `flax` (90), `sail` (100): `../Land/CLAUDE.md`.
 - `warp` (60, `online`): both begin wrecked on the starting island, as a

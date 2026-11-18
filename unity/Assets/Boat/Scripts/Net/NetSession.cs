@@ -38,6 +38,7 @@ using UnityEngine;
 //   -net-test-washup       once joined and aboard, this machine's player is put in the sea 900 m off its boat, far from any shallows, until it washes up (B11)
 //   -net-test-gust         (both, begun wrecked) the host sails the raft at the dock from 150 m out until the gust breaks its mast, then ties it at the dock's head; the joiner fetches the village's new mast and steps it (B39)
 //   -net-test-flax         (both, begun wrecked) the host jumps to the flax; the joiner pulls a bundle ashore and lays it on the raft's deck (B09: NetFlaxTest)
+//   -net-test-glass        (the host, begun wrecked) once a crew member has joined: the raft made with both aboard, then the glass sea's skip point pressed four times, 20 s apart: by day, at dusk, at night, by day (B73)
 //   -net-test-sail         (both, begun wrecked) the host jumps to the village, hangs twelve bundles, moves the clock on twelve hours and puts the woven sail aboard; the joiner fits it (B10: NetSailTest)
 public class NetSession : MonoBehaviour
 {
@@ -58,7 +59,8 @@ public class NetSession : MonoBehaviour
     bool testTiller;
     string filmTo, injectWav;
     bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze, testGust;
-    bool testWashUp;
+    bool testWashUp, testGlass;
+    int glassStep;
     int gustStep;
     float gustAt;
     int breezeStep;
@@ -95,6 +97,7 @@ public class NetSession : MonoBehaviour
         testBreeze = Array.IndexOf(args, "-net-test-breeze") >= 0;
         testGust = Array.IndexOf(args, "-net-test-gust") >= 0;
         testWashUp = Array.IndexOf(args, "-net-test-washup") >= 0;
+        testGlass = Array.IndexOf(args, "-net-test-glass") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-net-test-flax") >= 0) gameObject.AddComponent<NetFlaxTest>();
         if (Array.IndexOf(args, "-net-test-sail") >= 0) gameObject.AddComponent<NetSailTest>();
@@ -333,6 +336,25 @@ public class NetSession : MonoBehaviour
                 Debug.Log("NET SAVE loaded at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
             }
         }
+        if (testGlass && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip && glassStep < 6)
+        {
+            if (glassStep == 0) { glassStep = 1; testAt = GameClock.Time + 6f; }
+            else if (GameClock.Time >= testAt)
+            {
+                glassStep++;
+                testAt = GameClock.Time + (glassStep == 2 ? 10f : 20f);
+                if (glassStep == 2)
+                {
+                    Castaway.Instance.SkipToRaft();
+                    Debug.Log("NET GLASS the raft made, both aboard, at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+                }
+                else
+                {
+                    Castaway.Instance.SkipToGlass();
+                    Debug.Log("NET GLASS pressed at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
+                }
+            }
+        }
         // (A test: once joined and aboard, this machine's player stands at its boat's starboard edge with open hands.)
         if (testWashUp && Net.IsConnectedClient && !Net.IsServer && GameClock.Time > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
         {
@@ -523,6 +545,7 @@ public class NetSession : MonoBehaviour
             sb.Append(string.Format(inv, " storm={0:0.0000} stormnow={1:0.0000}", sky.Here.storm,
                 WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.latitude, new WeatherCells.Systems()).storm));
             sb.Append(string.Format(inv, " calm={0:0.0000}", sky.CalmHere));
+            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.latitude).y) * Mathf.Rad2Deg, Sea.Instance != null ? Sea.Instance.weather.WindSpeed : -1f));
             sb.Append(string.Format(inv, " fog={0:0.0000} see={1:0.0}", sky.FogHere, sky.SeeHere));
         }
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))

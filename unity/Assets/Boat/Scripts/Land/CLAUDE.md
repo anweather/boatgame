@@ -28,6 +28,28 @@ weather as it is. F11 is the flax (`CLAUDE.md`). The skip points
 skip the gust (`SkipTheGust`: the mast whole, the spare back) and leave no
 starting wind.
 
+Shift F9 (`SkipToGlass`, debug panel "glass sea, <day|dusk|night> (Shift F9)",
+B73): the glass sea for playtests. The raft on the open sea in the middle of a
+calm, `GlassInto` (30 s) into its dead wind, by day (13 h); pressed again
+straight after, the same place at dusk (17.9 h: the sun setting), at night
+(0 h), by day again (`GlassNext`, `GlassHours`). The place (`GlassPlace`,
+`GlassAt`) is the first, ring by ring and bearing by bearing from `StormAt`'s,
+with no land within `GlassFromLand` (4 km) and a calm coming within
+`GlassLooks` (6 h of the clock): some calm sites never calm (`StormAt`'s
+among them, seed 1). The calm is brought as `-calm-in` brings one
+(`WeatherAhead.CalmIn`, moving the weather's start: nothing random), the hour
+moved on with `Sky.ShiftHour`; both are the host's and shared, and a crew
+aboard comes along. It holds for the rest of the dead wind (3.5 to 7.5 min),
+then the wind comes back as it would. `GLASS` lines in the log.
+
+- `node tools/glass.mjs [folder]` (Play mode): presses it four times; after
+  each, the hour, the sun's height, the weather's wind, the wind the sails
+  feel and `tools/calm.cs`'s small waves, and a picture from the raft; then
+  the end of the dead wind and the wind back (the game 8 times as fast).
+- `node tools/net.mjs <folder> 130 local glass`: begun wrecked, the raft made
+  with both aboard, the host presses four times 20 s apart; each machine's
+  hour, sun, calm and raft 8 s after each press, and where the joiner is.
+
 ### The starting wind (B35)
 
 - Blows from the moment you are wrecked, 1.6 straight for the village's dock

@@ -421,7 +421,9 @@ and the sailing word follows once in brackets.
 **Skip point**
 : A debug shortcut past the beginning, for playing it again: F6 the raft
   built, F7 at the village, F8 a storm at sea, F9 the open sea, F11 the
-  flax (aboard the raft off a stand of it on the first island it grows on).
+  flax (aboard the raft off a stand of it on the first island it grows on),
+  Shift F9 the glass sea (the raft on open sea in a calm; pressed again, the
+  same at dusk, at night, by day).
   In a two-player game the host skips and everyone goes along.
 
 **Slam**

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 // How the game begins (GLOSSARY: castaway): wrecked on a small sandy island with nothing but what the
@@ -597,6 +598,58 @@ public class Castaway : MonoBehaviour
         Put(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
     }
 
+    public static readonly float[] GlassHours = { 13f, 17.9f, 0f };
+    public static readonly string[] GlassNames = { "day", "dusk", "night" };
+    public const float GlassInto = 30f, GlassFromLand = 4000f, GlassRingStep = 2500f;
+    public const int GlassBearings = 12, GlassRings = 4;
+    public const double GlassLooks = 6 * 3600.0;
+    int glassLight = -1, glassJump = -1;
+    static readonly List<IslandPlan> glassNear = new();
+
+    public int GlassNext => glassJump == Jumps ? (glassLight + 1) % GlassHours.Length : 0;
+
+    public Vector2 GlassAt { get; private set; }
+
+    public static bool GlassPlace(int seed, double world, PaceSettings pace, out Vector2 at)
+    {
+        var first = new Vector2(StormAt.x, StormAt.z);
+        float from = first.magnitude, bearing = Mathf.Atan2(first.x, first.y);
+        for (int ring = 0; ring < GlassRings; ring++)
+            for (int k = 0; k < GlassBearings; k++)
+            {
+                float r = from + ring * GlassRingStep, a = bearing + k * 2f * Mathf.PI / GlassBearings;
+                at = new Vector2(Mathf.Round(r * Mathf.Sin(a)), Mathf.Round(r * Mathf.Cos(a)));
+                IslandPlan.Near(seed, at, GlassFromLand, glassNear);
+                if (glassNear.Count > 0) continue;
+                if (!double.IsNaN(WeatherKinds.Next(Calm.Weather, seed, at, world, -GlassInto, pace, GlassLooks))) return true;
+            }
+        at = first;
+        return false;
+    }
+
+    public void SkipToGlass()
+    {
+        if (!CanSkip) return;
+        int light = GlassNext;
+        bool found = GlassPlace(seed, GameClock.World, Pace.Settings, out var at);
+        GlassAt = at;
+        SkipToRaft();
+        Storm(false);
+        BreezeUntil = double.NegativeInfinity;
+        SkipTheGust();
+        var sky = Sky.Instance;
+        if (sky != null) sky.ShiftHour(Mathf.Repeat(GlassHours[light] - sky.HourAt(GameClock.World), 24f));
+        bool calm = found && WeatherAhead.CalmIn(seed, at, -GlassInto);
+        CalmWater.Again();
+        var sea = Sea.Instance;
+        var with = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
+        Put(new Vector3(at.x, StormAt.y, at.y), Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+        glassLight = light;
+        glassJump = Jumps;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GLASS the glass sea by {0} at ({1:0}, {2:0}): {3}", GlassNames[light], at.x, at.y,
+            calm ? "the calm " + GlassInto.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " s in" : "no calm found"));
+    }
+
     public Vector3 FlaxStandAt { get; private set; }
 
     public void SkipToFlax()
@@ -667,7 +720,11 @@ public class Castaway : MonoBehaviour
             if (kb != null && kb.f6Key.wasPressedThisFrame) SkipToRaft();
             if (kb != null && kb.f7Key.wasPressedThisFrame) SkipToVillage();
             if (kb != null && kb.f8Key.wasPressedThisFrame) SkipToStorm();
-            if (kb != null && kb.f9Key.wasPressedThisFrame) SkipToSea();
+            if (kb != null && kb.f9Key.wasPressedThisFrame)
+            {
+                if (kb.shiftKey.isPressed) SkipToGlass();
+                else SkipToSea();
+            }
             if (kb != null && kb.f11Key.wasPressedThisFrame) SkipToFlax();
             if (building && LogsPlaced >= Logs && MastPlaced)
             {

@@ -2310,3 +2310,35 @@ entry is in `docs/backlog/README.md`.
 - B21 (leaving the village under sail): answered by the land breeze (B61), about 600 m out at dawn.
 - B54 (the first trip crossing the breaking reef): since the calm lagoon (B53) the scripted trip no longer spins there; reopen if seen in play.
 - B52 (a tied raft in a storm every half hour): no storm comes over the home waters (B55); it matters again with the great storm (S02).
+
+## B73 A skip point to the glass sea for playtests (2026-11-18, Done)
+- Did: Shift F9 (`Castaway.SkipToGlass`, and a "glass sea, day/dusk/night (Shift F9)" button on the debug panel's
+  second row of jumps) puts the raft on the open sea 30 s into a calm's dead wind, by day (13 h); pressed again
+  straight after, the same at dusk (17.9 h, the sun setting), at night (0 h), by day again. The calm is brought as
+  `-calm-in` brings one (`WeatherAhead.CalmIn`, the weather's start moved; nothing random) and the hour moved on
+  (`Sky.ShiftHour`): both the host's and already shared, so the crew aboard comes along. It holds for the rest of the
+  dead wind, then the wind comes back as it would. The place (`Castaway.GlassPlace`) is the first, ring by ring
+  from F9's, with no land within 4 km and a calm coming within 6 hours: F9's own place (2600, -2600) never has a calm
+  (below); for seed 1 it is (-1599, -5966). `CalmWater.Again()` redoes the glass at once after the jump.
+  `tools/glass.mjs`, `net.mjs ... glass` (`-net-test-glass`, `reports.glass`), `GlassSkipTests`.
+- Proved:
+  - `node tools/glass.mjs docs/backlog/pictures/B73` (Play mode), 8 s after each press: 1 day: the sun 66.7 deg, the
+    weather's wind 0.00 m/s, small waves 7.5 mm, calm 1.000, glass 1.000; 2 dusk: the sun -1.5 deg, 0.00 m/s, 7.3 mm;
+    3 night: the sun -74.7 deg, 0.00 m/s, 7.2 mm; 4 day again: 66.7 deg, 0.00 m/s, 7.1 mm. The dead wind then lasts
+    3.7 to 5.5 min more; at its end 0.02 m/s, and 90 s after it the calm 0, the small waves 90 mm (the wind back).
+    Pictures `docs/backlog/pictures/B73/` (1-day, 2-dusk toward the sun, 3-night, 4-day, sheet).
+  - Two players (`net.mjs <folder> 130 local glass`, a build): both begun wrecked, the raft made with both aboard,
+    four presses 20 s apart; 8 s after each, both machines alike: hour 13.17 / 18.07 / 0.17 / 13.17, the sun 67.1 /
+    -1.0 / -74.8 / 67.1 deg, calm 1.000, the raft at (-1599, -5966), the joiner on the raft each time.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 24 classes, `GlassSkipTests` new); the core
+  tests (71 passed); tool tests (57 passed); the quick scripted run (2e4069d35e4a, the kept hash: only the slowest
+  frames moved); build and two players (`net.mjs` glass, above). Not the full run: no scene it adds is touched
+  (nothing in the run presses a skip point the change touches) and the quick run is identical. Not frame rate:
+  nothing drawn or done each frame changed (the place is worked out once a press).
+- Not proved: how it looks beyond the pictures; B74's stars in the glass are not built yet.
+- Found on the way: the wind the sails feel in a dead calm is 1.00 m/s, not 0: `SeaWeather.WindSpeed` reads
+  `Speeds[0]` = 1 m/s at wind level 0, so `Sea.WindAt` never falls below about 1 m/s (times the gusts) though the
+  weather's wind (`Sky.WindHere`, what B59 measured) is 0.00. And whole calm sites never calm: of eight places 4 km
+  round the home island three had none in 30 days (`weather.mjs calm 4km@45 4km@135 4km@225`), nor (2600, -2600),
+  (0, -4000), (-4000, 300), (5000, 300), with no storm there either; at the village and the crossing 14.
+- For the user: is 1 m/s of wind on the sail in a dead calm right, or should a calm's wind be truly still?

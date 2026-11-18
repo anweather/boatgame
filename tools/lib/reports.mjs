@@ -308,6 +308,28 @@ export function washup(logs, texts) {
   return lines;
 }
 
+export function glass(logs, texts, after = 8) {
+  const lines = [];
+  const presses = [];
+  for (const l of linesOf(logs.host)) { const m = /NET GLASS pressed at clock ([\d.]+)/.exec(l); if (m) presses.push(parseFloat(m[1])); }
+  if (!presses.length) return ['glass: the host never pressed the skip point'];
+  const rowsOf = (text) => linesOf(text).map((l) => {
+    const n = (re) => { const m = re.exec(l); return m ? parseFloat(m[1]) : NaN; };
+    const raft = /\| Log raft at \(([-\d.]+),[-\d.]+,([-\d.]+)\)/.exec(l);
+    const joiner = /player 1( \(me\))? at \([-\d.]+,[-\d.]+,[-\d.]+\) on ([^|]+?)\s*(\||$)/.exec(l);
+    return { clock: n(/clock=([\d.]+)/), hour: n(/hour=([-\d.]+)/), sun: n(/ sun=([-\d.]+)/), wind: n(/windspeed=([-\d.]+)/), calm: n(/ calm=([-\d.]+)/), x: raft ? parseFloat(raft[1]) : NaN, z: raft ? parseFloat(raft[2]) : NaN, on: joiner ? joiner[2] : '-' };
+  }).filter((r) => Number.isFinite(r.clock));
+  const rows = { host: rowsOf(texts.host), joiner: rowsOf(texts.client) };
+  presses.forEach((at, i) => {
+    for (const who of ['host', 'joiner']) {
+      const r = rows[who].find((x) => x.clock >= at + after);
+      if (!r) { lines.push(`glass: press ${i + 1} at ${f(at, 1)}: no report on the ${who}'s machine ${after} s after`); continue; }
+      lines.push(`glass: press ${i + 1} at ${f(at, 1)}, the ${who}'s machine at ${f(r.clock, 1)}: hour ${f(r.hour, 2)}, the sun ${f(r.sun, 1)} deg, calm ${f(r.calm, 3)}, the sails' wind ${f(r.wind, 2)} m/s, the raft at (${f(r.x, 0)}, ${f(r.z, 0)}), the joiner on ${r.on}`);
+    }
+  });
+  return lines;
+}
+
 export function events(logs, folder, sep = '/') {
   const lines = [];
   for (const name of Object.keys(logs).sort()) if (/exception/i.test(logs[name])) lines.push(`an exception in ${folder}${sep}${name}.log`);
