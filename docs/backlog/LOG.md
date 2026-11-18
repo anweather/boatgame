@@ -2097,3 +2097,4 @@ entry is in `docs/backlog/README.md`.
   first sign 1.9 min ahead, cut by a storm's signs; the "Done when" asks the signs' lead only at the village.
   `bench.mjs -bench-views` has no `village` view (it printed only fair-sea and island).
 - For the user: none.
+- Merged 2026-11-17 as the user accepted the faint version ("Faint version is fine"); what is left is B72.
