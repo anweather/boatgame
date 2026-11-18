@@ -111,7 +111,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B82 | Rocks on the islands: boulders and outcrops on slopes, beaches and by the coming path, from the 5e game's if good (the user) | M | done | builder (pc) |  |  | `docs/backlog/B82-rocks.md` |
-| B81 | A winding path up the home island's hill to a shrine at the top, to watch the storms and the sunrise from (the user) | M | ready | builder (pc) | B82 |  | `docs/backlog/B81-the-path-to-the-shrine.md` |
+| B81 | A winding path up the home island's hill to a shrine at the top, to watch the storms and the sunrise from (the user) | M | doing | builder (pc) | B82 |  | `docs/backlog/B81-the-path-to-the-shrine.md` |
 | B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | done | builder (mac) |  |  | `docs/backlog/B11-washed-up.md` |
 | B09 | Flax: something to find on another island and carry home | M | done | builder (mac) |  |  | `docs/backlog/B09-something-to-carry.md` |
 | B10 | The village weaves the flax into a bigger sail, and the raft is faster for it | L | done | builder (mac) | B09 |  | `docs/backlog/B10-the-village-makes.md` |
