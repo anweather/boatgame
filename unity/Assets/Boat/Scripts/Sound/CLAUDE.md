@@ -34,9 +34,19 @@ Nobody has listened to it yet: the levels are sane by number only.
     from the seed and the clock, none roosting or sheltering).
 - `DeedSound`:
   - this machine's player's footsteps (each 0.75 m walked, 1 m run): on a deck
-    as aboard; on sand; on boards when 0.2 m over the island's ground; in the
-    shallows when in water; a jump's landing;
-  - into and out of the water, a stroke each 1.1 m swum, a rumble under water;
+    as aboard; on sand; on boards when 0.2 m over the island's ground; a jump's
+    landing;
+  - wading (B80, the user's playtest: the old step in the shallows "tinkled"):
+    in water a step is a low swish and slosh (`Wade`, low-passed noise, no
+    tones and no clicks), its clip by the depth (ankle under 0.3 m, knee
+    under 0.7 m, waist), louder and lower the deeper (`WadeShallow` to
+    `WadeDeep`);
+  - into the water from a deck, a jump or a dive, and out of it onto a deck,
+    with their bubbles and drips. A wave lifting a wader off its feet (deeper
+    than `Sailor.swimDepth`, 1.25 m, for a moment) or a swimmer finding their
+    feet is a deep slosh instead, at most once each 1.5 s (`WadeAgain`): it
+    was "into" and "out of" the water with every wave, the tinkle;
+  - a stroke each 1.1 m swum, a rumble under water;
   - from the boat nearest the ears: its sail flapping while it is not pulling, filling,
     the rope that raises the sail as it is hauled, the oars' dip and pull each
     stroke, the anchor's splash and its line running;
@@ -62,7 +72,7 @@ On the listener (put there by `SeaSound` with the dulling under water).
 
 ## Check
 
-`node tools/sound.mjs [levels] [voice] [alone] [record <folder>] [--seconds 10]`
+`node tools/sound.mjs [levels] [voice] [alone] [wade] [record <folder>] [--seconds 10]`
 (Play mode):
 
 - the level at the ears worked out and heard at the starting island's beach
@@ -76,5 +86,11 @@ On the listener (put there by `SeaSound` with the dulling under water).
   with a crew mate speaking at 1 m (the same, but for the weather's own
   change from one stretch to the next);
 - every sound alone at one metre at its loudest (`SoundCheck.Alone`);
-- ten seconds of the beach and the storm as wav files, for a person to
-  listen to.
+- `wade`: wading along the starting island's shore ankle, knee and waist deep
+  (`SoundCheck.Wade(depth)` finds the nearest ground that deep and walks along
+  it), each voice's level, and the wading clips' level and spectrum
+  (`SoundCheck.Bands`: energy above 4 kHz against below 1 kHz, and the shares
+  above 4 kHz and from 1 to 4 kHz, where a tinkle sits);
+- ten seconds of the beach, wading knee deep and the storm as wav files, for
+  a person to listen to, each with its level and spectrum
+  (`SoundCheck.BandsOfWav`).

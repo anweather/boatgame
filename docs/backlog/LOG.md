@@ -2277,3 +2277,31 @@ entry is in `docs/backlog/README.md`.
   changed (the scene serializes the component): made a const.
 - For the user: is 1.5 km the right reach for a flash's light in its cloud, or should a flash light more of its own
   storm? Should a near flash at night still light the sea and the rain all round as much as it does?
+
+## B80 Wading sounds like wading: a low swish and slosh in place of the tinkling (2026-11-17, Done)
+- Did: the tinkle was two things. The step in the shallows was a bright hiss with tiny 1.4 kHz tone pings in
+  it (85% of its energy from 1 to 4 kHz); and waist deep, each passing wave lifted the wader past the swimming depth
+  (1.25 m) for a moment, so "into the water" and "out of the water", with their bubble and drip pings at 0.4 to
+  3 kHz, played with every wave (6 flips in 10 s at 0.95 m; the loudest voice there, -29 dB). Now a step in water is a
+  low swish and slosh made from low-passed noise, its clip by the depth (ankle, knee, waist), louder and lower the
+  deeper; a wave lifting a wader, or a swimmer finding their feet, is one deep slosh at most each 1.5 s; going in from a
+  deck, a jump or a dive, and climbing aboard, keep their old sounds. The swimming, the waves, the storm and the sound
+  under water are untouched.
+- Proved: the step's level and spectrum (`node tools/sound.mjs wade`, `SoundCheck.Bands`): before, the three shallows
+  clips -12.9 to -14.2 dB RMS, above 4 kHz +1.9 to +2.6 dB against below 1 kHz (8.7 to 10.1% of the energy above
+  4 kHz, 84 to 86% from 1 to 4 kHz); after, the nine wading clips -12.6 to -15.7 dB, above 4 kHz -20.2 to -24.0 dB
+  against below 1 kHz (0.4 to 0.9% above 4 kHz, 1.6 to 5.1% from 1 to 4 kHz): the bright part about 23 dB down. In
+  play, the steps' voice wading ankle, knee and waist deep -37, -38, -39 dB before (and the water's in-and-out -29 dB
+  waist deep), -36, -36, -34 dB after with no in-and-out; the whole mix -30, -29, -28 dB both times. Ten seconds wading
+  knee deep as heard (with the wind, the sea and the surf): before -31.3 dB, 6.0% above 4 kHz, 32.9% from 1 to 4 kHz;
+  after -30.6 dB, 4.0% and 15.9%. The recording: `docs/backlog/pictures/B80/wading.wav`.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 23 classes); tool tests (56 passed;
+  `sound.mjs` gained `wade` and the wading recording); the full scripted run (only the slowest frames moved, and the
+  beach walk's sound by 1 dB, -30 to -31; `tools/tour.txt`). Not the quick run (the full one covers it), not build
+  and two players (B77 ran it on the PC; no new MonoBehaviour or asset, nothing shared: the sound is this machine's
+  own), not frame rate (nine short clips made once at the start; the work each frame unchanged).
+- Not proved: whether it sounds like wading: only the user can say (`wading.wav`).
+- Found on the way: waist deep, a wader is a swimmer for a moment under each wave crest (`Sailor.Swimming` by the
+  wave's height over the ground, no margin), so the swimming speed and floating flicker on and off there too; only
+  its sound was changed here.
+- For the user: does the wading sound right, and is it loud enough against the wind and the surf?

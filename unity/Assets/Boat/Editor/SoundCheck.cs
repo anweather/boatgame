@@ -86,7 +86,7 @@ public static class SoundCheck
             ("Cry: frigatebird", "a frigatebird's or a hawk's cry", WorldSound.CryLevel),
             ("Step: sand", "a footstep on sand, each 0.75 m walked (1 m run); a jump's landing 1.4 times", DeedSound.StepLevel * 1.4f),
             ("Step: boards", "a footstep on boards, the dock or a deck", DeedSound.StepLevel * 1.4f),
-            ("Step: shallows", "a footstep in the shallows", DeedSound.StepLevel * DeedSound.ShallowsShare * 1.4f),
+            ("Wade", "wading, a step's swish and slosh, waist deep (a jump's landing in it 1.4 times)", DeedSound.StepLevel * DeedSound.WadeDeep * 1.4f),
             ("Into the water", "going into the water from a deck, a jump or a dive (wading in, half)", DeedSound.WaterLevel),
             ("Out of the water", "coming out of the water", DeedSound.WaterLevel * 0.7f),
             ("Stroke", "a swimming stroke, each 1.1 m swum", DeedSound.StrokeLevel),
@@ -115,8 +115,117 @@ public static class SoundCheck
             var d = Voices.Data(clip);
             float rms = Noise.Rms(d), peak = d.Max(Mathf.Abs);
             lines.AppendLine(string.Format(inv, "{0}: {1:0} dB, peak {2:0} dB ({3:0.0} s{4}) | {5}", name, Noise.Db(rms * volume * Voices.Master), Noise.Db(peak * volume * Voices.Master),
-                d.Length / (float)Noise.Rate, clip.name.StartsWith("Step") || clip.name.StartsWith("Cry") || clip.name.StartsWith("Log") || clip.name.StartsWith("Oar") || clip.name.Contains("splash") || clip.name.Contains("fill") || clip.name.Contains("water") || clip.name == "Stroke" || clip.name == "Landing" || clip.name.StartsWith("Thunder") ? ", once" : ", a loop", what));
+                d.Length / (float)Noise.Rate, clip.name.StartsWith("Step") || clip.name == "Wade" || clip.name.StartsWith("Cry") || clip.name.StartsWith("Log") || clip.name.StartsWith("Oar") || clip.name.Contains("splash") || clip.name.Contains("fill") || clip.name.Contains("water") || clip.name == "Stroke" || clip.name == "Landing" || clip.name.StartsWith("Thunder") ? ", once" : ", a loop", what));
         }
         return lines.ToString().TrimEnd();
+    }
+
+    public static string Wade(float depth)
+    {
+        var s = Sailor.Mine;
+        var sea = Sea.Instance;
+        var isles = Islands.Instance;
+        if (s == null || sea == null || isles == null) return "no sailor, sea or islands";
+        var from = s.transform.position;
+        float Ground(Vector3 p) => isles.HeightAt(new Vector2(p.x, p.z));
+        Vector3 best = from;
+        float nearest = float.MaxValue;
+        for (float r = 2f; r <= 120f; r += 2f)
+            for (int k = 0; k < 72; k++)
+            {
+                float a = k * Mathf.PI * 2f / 72f;
+                var p = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
+                float d = sea.level - Ground(p);
+                if (Mathf.Abs(d - depth) > 0.06f || Uphill(p, Ground).magnitude < 0.01f) continue;
+                if (r < nearest) { nearest = r; best = p; }
+            }
+        if (nearest == float.MaxValue) return "no ground that deep within 120 m";
+        best.y = Ground(best);
+        var up = Uphill(best, Ground).normalized;
+        var along = new Vector3(-up.z, 0f, up.x);
+        s.Strand(best, Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg);
+        s.TestLook(() =>
+        {
+            var p = s.transform.position;
+            var u = Uphill(p, Ground).normalized;
+            var t = new Vector3(-u.z, 0f, u.x);
+            if (Vector3.Dot(t, s.transform.forward) < 0f) t = -t;
+            float tooShallow = Mathf.Clamp(2f * (Ground(p) - (sea.level - depth)), -1f, 1f);
+            var way = (t - u * tooShallow).normalized;
+            return p + way * 6f + Vector3.up * 1.4f;
+        });
+        s.TestMove(new Vector2(0f, 1f));
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "wading {0:0.00} m deep, {1:0} m from where it stood", sea.level - best.y, nearest);
+    }
+
+    public static float Depth()
+    {
+        var s = Sailor.Mine;
+        if (s == null || Sea.Instance == null || Islands.Instance == null) return 0f;
+        var p = s.transform.position;
+        return Sea.Instance.HeightAt(p) - Islands.Instance.HeightAt(new Vector2(p.x, p.z));
+    }
+
+    static Vector3 Uphill(Vector3 p, System.Func<Vector3, float> ground)
+    {
+        const float h = 0.5f;
+        return new Vector3(ground(p + Vector3.right * h) - ground(p - Vector3.right * h), 0f, ground(p + Vector3.forward * h) - ground(p - Vector3.forward * h)) / (2f * h);
+    }
+
+    public static string Bands(params string[] names)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var clips = Resources.FindObjectsOfTypeAll<AudioClip>();
+        var lines = new System.Text.StringBuilder();
+        foreach (var name in names)
+            foreach (var clip in clips.Where(c => c.name == name).OrderBy(c => c.length))
+            {
+                var d = Voices.Data(clip);
+                var (low, middle, high) = Spectrum(d, clip.frequency);
+                lines.AppendLine(string.Format(inv, "{0} ({1:0.00} s): {2:0.0} dB, peak {3:0.0} dB; above 4 kHz {4:0.0} dB against below 1 kHz, {5:0.0}% of its energy above 4 kHz, {6:0.0}% from 1 to 4 kHz", name, clip.length, Noise.Db(Noise.Rms(d)), Noise.Db(d.Max(Mathf.Abs)), Over(high, low), 100f * high / Mathf.Max(low + middle + high, 1e-12f), 100f * middle / Mathf.Max(low + middle + high, 1e-12f)));
+            }
+        return lines.ToString().TrimEnd();
+    }
+
+    public static string BandsOfWav(string path)
+    {
+        var bytes = System.IO.File.ReadAllBytes(path);
+        int channels = System.BitConverter.ToInt16(bytes, 22), rate = System.BitConverter.ToInt32(bytes, 24);
+        int frames = (bytes.Length - 44) / 2 / channels;
+        var d = new float[frames];
+        for (int i = 0; i < frames; i++)
+        {
+            float sum = 0f;
+            for (int c = 0; c < channels; c++) sum += System.BitConverter.ToInt16(bytes, 44 + (i * channels + c) * 2) / 32768f;
+            d[i] = sum / channels;
+        }
+        var (low, middle, high) = Spectrum(d, rate);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}: {1:0.0} dB, peak {2:0.0} dB; above 4 kHz {3:0.0} dB against below 1 kHz, {4:0.0}% of its energy above 4 kHz, {5:0.0}% from 1 to 4 kHz", System.IO.Path.GetFileName(path), Noise.Db(Noise.Rms(d)), Noise.Db(d.Max(Mathf.Abs)), Over(high, low), 100f * high / Mathf.Max(low + middle + high, 1e-12f), 100f * middle / Mathf.Max(low + middle + high, 1e-12f));
+    }
+
+    public static float Over(float high, float low) => 10f * Mathf.Log10(Mathf.Max(high, 1e-12f) / Mathf.Max(low, 1e-12f));
+
+    public static (float low, float middle, float high) Spectrum(float[] d, int rate)
+    {
+        const int n = 512;
+        double low = 0.0, middle = 0.0, high = 0.0;
+        var re = new double[n];
+        var cos = new double[n];
+        var sin = new double[n];
+        for (int i = 0; i < n; i++) { cos[i] = System.Math.Cos(2.0 * System.Math.PI * i / n); sin[i] = System.Math.Sin(2.0 * System.Math.PI * i / n); }
+        for (int at = 0; at + n <= d.Length; at += n / 2)
+        {
+            for (int i = 0; i < n; i++) re[i] = d[at + i] * (0.5 - 0.5 * cos[i]);
+            for (int k = 1; k < n / 2; k++)
+            {
+                double c = 0.0, sn = 0.0;
+                for (int i = 0; i < n; i++) { int j = k * i & (n - 1); c += re[i] * cos[j]; sn += re[i] * sin[j]; }
+                double hz = k * rate / (double)n, e = c * c + sn * sn;
+                if (hz < 1000.0) low += e;
+                else if (hz > 4000.0) high += e;
+                else middle += e;
+            }
+        }
+        return ((float)low, (float)middle, (float)high);
     }
 }

@@ -3,14 +3,17 @@
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 
-const usage = `node tools/sound.mjs [levels] [voice] [alone] [record <folder>] [--seconds 10]
+const usage = `node tools/sound.mjs [levels] [voice] [alone] [wade] [record <folder>] [--seconds 10]
   levels          the wreck beach standing and walking, the raft at the village by day and by night, the open sea,
                   the storm, swimming under water: the level each second (worked out and heard), its peak, each voice
   voice           a still day, a fair day and a great storm, with a speaking crew mate (a voice made from numbers at
                   -18 dB, a stand-in for one through Vivox) at 1, 3, 8 and 20 m, and through the horn at 100 m too:
                   the voice, the rest, and how far over the rest it is (a table); and the rest with nobody speaking
   alone           every sound made, alone at one metre at its loudest
-  record <folder> beach.wav (the wreck beach, an ordinary day, walking) and storm.wav, ten seconds each, as heard
+  wade            wading along the starting island's shore ankle, knee and waist deep: the level and each voice, and
+                  the wading sounds' level and spectrum (above 4 kHz against below 1 kHz)
+  record <folder> beach.wav (the wreck beach, an ordinary day, walking), wading.wav (knee deep, along the shore) and
+                  storm.wav, ten seconds each, as heard, each with its level and spectrum
 With none, all but record.`;
 
 const args = process.argv.slice(2);
@@ -19,7 +22,7 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number
 const span = flag('--seconds', 10);
 const recordAt = args.indexOf('record');
 const folder = recordAt >= 0 ? path.resolve(args[recordAt + 1]) : null;
-const asked = ['levels', 'voice', 'alone'].filter((w) => args.includes(w));
+const asked = ['levels', 'voice', 'alone', 'wade'].filter((w) => args.includes(w));
 const doing = asked.length || folder ? asked : ['levels', 'voice', 'alone'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const inv = 'System.Globalization.CultureInfo.InvariantCulture';
@@ -119,6 +122,19 @@ the voice's level, and how far over the rest (dB), at the distance from the ears
 ${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${horned.map((d) => (d + ' m').padEnd(11)).join('')}`);
     for (const r of table) console.log(`${(r.name + ', rest ' + r.rest.toFixed(0)).padEnd(36)}${r.plain.map(cell).join('')}         ${r.horn.map(cell).join('')}`);
   }
+  if (doing.includes('wade')) {
+    if (doing.includes('levels') || doing.includes('voice')) {
+      await editor.evaluate(`${still} c.Begin(); return 1;`);
+      await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
+    }
+    await editor.evaluate(`${still} Sky.Instance.SetHour(10f); return 1;`);
+    for (const [name, depth] of [['ankle', 0.25], ['knee', 0.55], ['waist', 1.0]]) {
+      const said = editor.text(await editor.evaluate(`${still} return SoundCheck.Wade(${depth}f);`));
+      await measure(`wading ${name} deep (${said})`, 'var x = 1;', { settle: 2 });
+    }
+    console.log(editor.text(await editor.evaluate('return SoundCheck.Bands("Step: shallows", "Wade", "Into the water", "Out of the water");')));
+    await editor.evaluate(`${still} return 1;`);
+  }
   if (doing.includes('alone')) console.log(editor.text(await editor.evaluate('return SoundCheck.Alone();')));
   if (folder) {
     if (doing.length) {
@@ -130,13 +146,13 @@ ${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${ho
     await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
     await editor.evaluate(`${still} Sky.Instance.SetHour(10f); return 1;`);
     await gameSeconds(3);
-    for (const [name, setUp] of [['beach', `${still} ${walk}`], ['storm', `${still} c.SkipToStorm();`]]) {
+    for (const [name, setUp] of [['beach', `${still} ${walk}`], ['wading', `${still} SoundCheck.Wade(0.55f);`], ['storm', `${still} c.SkipToStorm();`]]) {
       await editor.evaluate(`${setUp} return 1;`);
       await gameSeconds(name === 'storm' ? 6 : 1);
       const file = path.join(folder, `${name}.wav`).replaceAll('\\', '/');
       await editor.evaluate(`SoundMeter.Instance.Record("${file}", ${span}f); return 1;`);
       await editor.until('return !SoundMeter.Instance.Recording;', { seconds: span * 4 + 60, every: 1000, what: `the ${name} recorded` });
-      console.log(`recorded ${file}`);
+      console.log(`recorded ${editor.text(await editor.evaluate(`return SoundCheck.BandsOfWav("${file}");`))}`);
     }
   }
 } catch (e) {

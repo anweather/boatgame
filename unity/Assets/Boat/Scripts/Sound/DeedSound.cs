@@ -1,20 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sounds of what is done (B05): this machine's player's footsteps by the way walked, on sand, on boards (the dock, a deck) and in the shallows, a heavier one landing from a jump; going into the water and coming out of it, a swimming stroke by the way swum, and a low rumble under water; and from the boat nearest the ears, placed where each comes from, its sail flapping while it luffs and a thump as it fills, the line as the sail is hauled up or let down, the oars' dip and pull each stroke, the anchor's splash and its line running out; and the raft's logs and mast thudding on sand, knocking on each other and splashing in. Each a sound made from numbers (Sound/Noise).
+// The sounds of what is done (B05): this machine's player's footsteps by the way walked, on sand, on boards (the dock, a deck), and wading in the shallows a low swish and slosh, deeper the deeper the water (B80), a heavier one landing from a jump; going into the water and coming out of it (not each time a wave lifts a wader off its feet), a swimming stroke by the way swum, and a low rumble under water; and from the boat nearest the ears, placed where each comes from, its sail flapping while it luffs and a thump as it fills, the line as the sail is hauled up or let down, the oars' dip and pull each stroke, the anchor's splash and its line running out; and the raft's logs and mast thudding on sand, knocking on each other and splashing in. Each a sound made from numbers (Sound/Noise).
 public class DeedSound : MonoBehaviour
 {
     public const float StepLevel = 0.24f, WaterLevel = 0.5f, StrokeLevel = 0.3f, UnderLevel = 0.3f, SailLevel = 0.45f, OarLevel = 0.4f, AnchorLevel = 0.55f, LogLevel = 0.6f;
-    public const float ShallowsShare = 0.5f;
+    public const float WadeShallow = 0.32f, WadeDeep = 0.6f, WadeKnee = 0.3f, WadeWaist = 0.7f, WadeAgain = 1.5f;
     public const float Stride = 0.75f, RunStride = 1f, SwimStroke = 1.1f;
 
-    AudioClip[] sand, boards, shallows;
+    AudioClip[] sand, boards;
+    AudioClip[][] wade;
     AudioClip into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash;
     Voice under, flap, halyard, line;
 
     Vector3 stepFrom;
     Boat stepOn;
-    float walked, swum;
+    float walked, swum, sloshed = -10f;
     int steps;
     bool wasSwimming, wasInAir, wasAboard, known;
 
@@ -43,15 +44,7 @@ public class DeedSound : MonoBehaviour
             float knock = Noise.Knock(m.t, 150f + 20f * m.e, 0.035f) + 0.5f * Noise.Knock(m.t, 410f, 0.015f);
             return knock + m.a * Noise.Decay(m.t, 0.01f);
         });
-        shallows = Three("Step: shallows", 321u, (ref Maker m) =>
-        {
-            m.a += (m.White() - m.a) * 0.5f;
-            m.b += (m.a - m.b) * 0.08f;
-            float shape = (1f - Noise.Decay(m.t, 0.01f)) * Noise.Decay(m.t, 0.12f);
-            if (m.Unit() < 0.004f * Noise.Decay(m.t, 0.15f)) m.c = 0.7f;
-            m.c *= 0.995f;
-            return (m.a - m.b) * shape + m.c * Mathf.Sin(m.t * 9000f);
-        });
+        wade = new[] { Wade(0.45f, 0.11f, 321u), Wade(0.6f, 0.075f, 324u), Wade(0.8f, 0.05f, 327u) };
         into = Noise.Once("Into the water", 1.2f, 331u, (ref Maker m) =>
         {
             m.a += (m.White() - m.a) * 0.4f;
@@ -148,13 +141,26 @@ public class DeedSound : MonoBehaviour
         known = false;
     }
 
-    AudioClip[] Three(string name, uint seed, Sample make)
+    AudioClip[] Wade(float seconds, float body, uint seed) => Three("Wade", seed, (ref Maker m) =>
+    {
+        float along = Mathf.Clamp01(m.t / seconds);
+        m.a += (m.White() - m.a) * body;
+        m.d += (m.a - m.d) * body;
+        m.b += (m.d - m.b) * 0.012f;
+        m.c += (m.White() - m.c) * body * 0.5f;
+        float swish = Mathf.Pow(Mathf.Sin(Mathf.Pow(along, 0.7f) * Mathf.PI), 1.5f);
+        float settle = along < 0.45f ? 0f : Mathf.Sin((along - 0.45f) / 0.55f * Mathf.PI);
+        float wobble = 0.6f + 0.4f * Mathf.Sin(m.t * Mathf.PI * 2f * (6f + m.e));
+        return (m.d - m.b) * swish + m.c * 1.2f * settle * settle * wobble;
+    }, seconds);
+
+    AudioClip[] Three(string name, uint seed, Sample make, float seconds = 0.3f)
     {
         var clips = new AudioClip[3];
         for (int i = 0; i < 3; i++)
         {
             float e = i - 1f;
-            clips[i] = Noise.Once(name, 0.3f, seed + (uint)i, (ref Maker m) =>
+            clips[i] = Noise.Once(name, seconds, seed + (uint)i, (ref Maker m) =>
             {
                 m.e = e;
                 return make(ref m);
@@ -172,7 +178,8 @@ public class DeedSound : MonoBehaviour
                 Voices.Forget(v);
             }
         var all = new List<AudioClip> { into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash };
-        foreach (var set in new[] { sand, boards, shallows }) if (set != null) all.AddRange(set);
+        foreach (var set in new[] { sand, boards }) if (set != null) all.AddRange(set);
+        if (wade != null) foreach (var set in wade) all.AddRange(set);
         foreach (var c in all) if (c != null) Destroy(c);
         parts.Clear();
     }
@@ -211,8 +218,17 @@ public class DeedSound : MonoBehaviour
             stepOn = s.boat;
             return;
         }
-        if (swimming && !wasSwimming) Voices.Play("Water", into, null, WaterLevel * (wasAboard || wasInAir || s.Diving ? 1f : 0.45f));
-        if (!swimming && wasSwimming) Voices.Play("Water", outOf, null, WaterLevel * 0.7f);
+        bool fromOwnFeet = !wasAboard && !wasInAir && !s.Diving;
+        if (swimming && !wasSwimming)
+        {
+            if (!fromOwnFeet) Voices.Play("Water", into, null, WaterLevel);
+            else Slosh(1.2f);
+        }
+        if (!swimming && wasSwimming)
+        {
+            if (aboard) Voices.Play("Water", outOf, null, WaterLevel * 0.7f);
+            else Slosh(1.2f);
+        }
 
         Vector3 here = s.boat != null ? s.boat.transform.InverseTransformPoint(feet) : feet;
         if (s.boat != stepOn) stepFrom = here;
@@ -237,20 +253,31 @@ public class DeedSound : MonoBehaviour
             float depth = sea.HeightAt(feet) - feet.y;
             var isles = Islands.Instance;
             float ground = isles != null ? isles.HeightAt(new Vector2(feet.x, feet.z)) : -100f;
-            var kind = depth > 0.05f ? shallows : aboard || feet.y > ground + 0.2f ? boards : sand;
-            float level = StepLevel * (kind == shallows ? ShallowsShare : 1f);
-            if (wasInAir) Voices.Play("Steps", kind[steps++ % 3], null, level * 1.4f, 0.8f);
+            bool wading = depth > 0.05f && !aboard;
+            var kind = wading ? WadeAt(depth) : aboard || feet.y > ground + 0.2f ? boards : sand;
+            float level = StepLevel * (wading ? Mathf.Lerp(WadeShallow, WadeDeep, Mathf.InverseLerp(0.05f, 1.1f, depth)) : 1f);
+            float pitch = wading ? 1.05f - 0.15f * Mathf.InverseLerp(0.05f, 1.1f, depth) : 1f;
+            if (wasInAir) Voices.Play("Steps", kind[steps++ % 3], null, level * 1.4f, 0.8f * pitch);
             walked += way;
             if (walked > (s.Running ? RunStride : Stride))
             {
                 walked = 0f;
-                Voices.Play("Steps", kind[steps++ % 3], null, level * (s.Running ? 1.2f : 1f), 0.95f + 0.05f * (steps % 2));
+                Voices.Play("Steps", kind[steps++ % 3], null, level * (s.Running ? 1.2f : 1f), pitch * (0.95f + 0.05f * (steps % 2)));
             }
             swum = 0f;
         }
         wasSwimming = swimming;
         wasAboard = aboard;
         wasInAir = inAir;
+    }
+
+    AudioClip[] WadeAt(float depth) => wade[depth < WadeKnee ? 0 : depth < WadeWaist ? 1 : 2];
+
+    void Slosh(float louder)
+    {
+        if (GameClock.Time - sloshed < WadeAgain) return;
+        sloshed = GameClock.Time;
+        Voices.Play("Steps", wade[2][steps++ % 3], null, StepLevel * WadeDeep * louder, 0.85f);
     }
 
     void Boats(Vector3 ear, float dt)
