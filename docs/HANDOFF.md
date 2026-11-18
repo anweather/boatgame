@@ -241,7 +241,10 @@ now; releases only when asked). From 2026-11-16 and 17:
    board with a day's line after a paper test, H04) and what comes after the village (D03: the home island
    first, then a second island 6 km off with timber, resin and the old shrine; D04 splits it). Later the
    user asked for more: a glass sea at night is a mirror with the stars clear in it (B90). Rocks: good.
-   Palms: good; sit them in the ground (B92). Pictures for the user's phone:
+   Palms: good; sit them in the ground (B92).
+   **The island's look (the user, 2026-11-18: "sticks out like a prototype asset"):** match the sky and sea,
+   not photoreal, within the 7% rule. PC: B93 ground layers, B97 palms in groves, B95 beach plants, B96
+   inland plants, B98 grass near you. Mac: B94 wet sand and footprints, then B99 sandcastles. Pictures for the user's phone:
    https://claude.ai/artifact/X58bafJfDFoxeKhyyqiSdK (rocks, path, palms still to answer).
 4. **Ask the user**, none blocking:
    - The sail in a calm (B87, done): the pennant starts drooping at 2 m/s and hangs by 0.2 m/s: right? A raft
