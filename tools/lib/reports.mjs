@@ -444,3 +444,35 @@ export function torch(logs) {
     `torch: at ${both} moments of the shared clock on both machines, every torch in the same state and place at ${agree}${differ.length ? ` (not at ${differ.join(', ')})` : ''}, flames apart by more than 0.05 ${flames} times, those not in a hand at most ${f(apart, 2)} m apart flat; the joiner saw: ${[...seen].sort().join(', ')}`,
   ];
 }
+
+export function prints(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET PRINTS clock=(\d+) \w+ has (\d+) of the joiner's prints, (\d+) being taken; laid here (\d+), taken here (\d+); at (.*)$/.exec(l)).filter(Boolean).map((m) => [m[1], { kept: Number(m[2]), taking: Number(m[3]), laid: Number(m[4]), taken: Number(m[5]), at: m[6] === '-' ? [] : m[6].split(';').map((p) => { const [x, y, z, foot] = p.split(','); return { x: parseFloat(x), y: parseFloat(y), z: parseFloat(z), foot }; }) }]));
+  const host = rowsOf(logs.host), joiner = rowsOf(logs.client);
+  const steps = linesOf(logs.client).filter((l) => /NET PRINTS the joiner /.test(l)).map((l) => /the joiner (.*)$/.exec(l)[1]);
+  if (!steps.length) return ['prints: the joiner did nothing'];
+  let both = 0, most = 0, mostHost = 0, apart = 0, sum = 0, pairs = 0, unmatched = 0, countGap = 0;
+  for (const [clock, j] of joiner) {
+    const h = host.get(clock);
+    if (!h) continue;
+    both++;
+    most = Math.max(most, j.kept);
+    mostHost = Math.max(mostHost, h.kept);
+    countGap = Math.max(countGap, Math.abs(j.kept - h.kept));
+    for (const p of j.at) {
+      const same = h.at.filter((q) => q.foot === p.foot);
+      if (!same.length) { unmatched++; continue; }
+      const d = Math.min(...same.map((q) => Math.hypot(q.x - p.x, q.z - p.z)));
+      if (d > 0.5) { unmatched++; continue; }
+      apart = Math.max(apart, d);
+      sum += d;
+      pairs++;
+    }
+  }
+  const lastJ = [...joiner.values()].at(-1), lastH = [...host.values()].at(-1);
+  return [
+    `prints: the joiner ${steps.join(', then ')}`,
+    `prints: at ${both} moments of the shared clock on both machines, the joiner had up to ${most} of its prints and the host up to ${mostHost} of them, at most ${countGap} apart in number`,
+    `prints: ${pairs} of the joiner's prints matched one of the same foot on the host's machine, ${f(pairs ? sum / pairs : 0, 2)} m apart on average and at most ${f(apart, 2)} m; ${unmatched} not within 0.5 m`,
+    `prints: at the end the joiner had laid ${lastJ ? lastJ.laid : 0} and seen the sea take ${lastJ ? lastJ.taken : 0}, keeping ${lastJ ? lastJ.kept : 0}; the host laid ${lastH ? lastH.laid : 0}, saw ${lastH ? lastH.taken : 0} taken and kept ${lastH ? lastH.kept : 0} of the joiner's`,
+  ];
+}

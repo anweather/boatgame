@@ -15,7 +15,7 @@ GameObjects, one player hosting.
 - `NetBoat`: the host runs each boat; the others get a moved copy and its
   sail, rudder, oars and water; also its spare and its cloth.
 - `NetSailor`: each machine runs its own player and tells the others where it
-  is **on its boat's deck**, not in the world; elsewhere it is a body to see
+  is **on its boat's deck**, not in the world, and each footprint it lays (B94); elsewhere it is a body to see
   and, on the host, one of the boat's crew. `NetSailor.PullAboard`: a crew
   mate pulls one aboard.
 - `NetVoice`: voices, ported from crew-build. One Vivox channel a session,
@@ -72,6 +72,12 @@ stops only this clone's build, by its path, never another clone's.
   out and moves it, and loads (`Net/NetTorchTest`). Prints what each did, the
   torches lit and put out, and how often at the same moments of the shared
   clock both machines had every torch in the same state, place and flame.
+- `prints` (80): both begin wrecked; the joiner walks along the starting
+  island's beach above the waves for 14 s, then along the wash for 8 s
+  (`Net/NetPrintsTest`). Prints, by the shared clock, how many of the
+  joiner's footprints each machine had, how far apart the host's were from
+  the joiner's own (the same foot, within 0.5 m), and how many the sea took
+  on each.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

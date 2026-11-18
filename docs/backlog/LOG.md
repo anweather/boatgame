@@ -2778,3 +2778,40 @@ entry is in `docs/backlog/README.md`.
   the eyes before swimming.
 - Found on the way: nothing.
 - For the user: does stepping out into deeper water now swim late enough but not too late (1.45 m)?
+
+## B94 Wet sand where the waves reach, drying back; footprints the sea takes (2026-11-18, Done, the Mac)
+- Did: `Sea/WetSand` (`WetSand.compute`) keeps a 154 m square round the view that remembers how long ago the
+  drawn sea last stood over each place (the sea's own vertex maths against the island's ground), and `Land.shader`
+  darkens the sand by it, shiny for the first few seconds and dry again after 75 s; dry sand higher up a little
+  warmer and paler. `Land/Footprints` lays a print a stride along every player's walk on sand, left and right in
+  turn, shares each with the others (`NetSailor.SharePrint`), lets the sea take one the moment the water reaches it
+  (smoothed over 1.2 s) and fades the rest after five minutes; one mesh multiplied into the ground
+  (`Footprint.shader`). Neither is saved.
+- Proved: `tools/beach.mjs` (the starting island, wind 2, swell 1.2 m): up a line of 23 places from 0.52 m under
+  the still water to 1.8 m over it, the wet sand agreed with the sea's own height over 40 s at 22 of 22 (the waves
+  reached 0.23 m over the still water); after the sea was calmed the band they no longer reached read 32 s, 66 s,
+  97 s since wet at 30, 60, 90 s (wetness 0.42, 0.04, 0.00); walking 12 s 1.0 m up the beach, 47 prints, all 47
+  kept 45 s on; walking 10 s along the wash, 34 prints, none kept (the sea took them). Two players
+  (`net.mjs ... 80 local prints`): the joiner laid 80, the sea took 28; the host had up to 54 of them at once (the
+  joiner 54), at most 1 apart in number at the same moments, every matched print 0.00 m from the joiner's own
+  (2495 pairs; 8 not yet arrived). Frame rate on a build, 2560x1440, the M2 Pro, tip then branch: island 26.3/26.0,
+  island-ashore 32.6/32.6, wreck-beach 30.4/30.1, surf 30.9/30.3 fps (at most 1.9% slower; `WetSand.LateUpdate`
+  0.01 ms). `FootprintTests` (stride, left and right, running, no prints across a jump, the sea's taking, ageing,
+  the most kept, drying, where the sand is).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 29 classes); tool tests (60 passed); the
+  quick scripted run on one rebuilt scene, tip 0e06371 and the branch: every line the same but for the slowest
+  frames, sound peaks 1 to 2 dB and the mooring's "let go" 0.01 against 0.00 s (kept file not committed, T04);
+  build and two players (`prints`); bench as above. Core skipped: nothing under `Sea/` that the core builds.
+- Not proved: how it looks to the user. Pictures: `docs/backlog/pictures/B94/` (`-before` is the same moment
+  with wet sand and prints not drawn, as the tip draws it): `waterline-wave-up`, `waterline-drawn-back`,
+  `drying-30s`, `prints`, `prints-in-the-wash`, `prints-in-the-wash-after-the-waves`. In this sea the waves
+  reach only 0.23 m up the sand, so most of the wet band lies under the wash itself; the darker band shows best
+  by day just after a calm (`drying-30s`) and in `prints`. Prints on the PC's graphics not seen.
+- Found on the way: on the Mac the wet band's edge and the drawn wash's edge both show steps a grid square
+  (2 m) wide: the sea's shaders read the island's ground (`_SeaBed`, an RGBAFloat texture) through a sampler, and
+  Metal seems not to blend 32-bit float textures, so the surf's numbers come in 2 m blocks (the wet sand's own
+  ground is blended by hand, its wash is the sea's). Worth a row: read `_SeaBed` by hand in `SeaWaves.hlsl` or
+  store it as half. Also, the Editor's scene view logs URP `ReflectionProbeManager.UpdateGpuData` null
+  references now and then (out of Play mode).
+- For the user: is the wet sand dark enough, and should the waves run further up the sand (0.23 m here)?
+  Are the prints too faint or too small?

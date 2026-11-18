@@ -124,6 +124,14 @@ public class Islands : MonoBehaviour
         return -100f;
     }
 
+    public bool IsGround(Collider c)
+    {
+        if (c == null) return false;
+        foreach (var b in built.Values)
+            if (b.collider == c) return true;
+        return false;
+    }
+
     public SurfBed BedAt(Vector2 xz)
     {
         foreach (var b in built.Values)

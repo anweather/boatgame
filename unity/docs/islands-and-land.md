@@ -18,6 +18,35 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (`../Assets/Boat/Scripts/Land/CLAUDE.md`).
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
+- **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**
+  `Sea/WetSand` (on the sea, `WetSand.compute`) keeps a square of 512 texels
+  of 0.3 m round the view (154 m) that remembers how long ago the drawn sea
+  last stood over each place: each frame the sea's height there as its
+  vertex stage works it out (`SeaWaves.hlsl`'s `SeaSurface`) against the
+  island's bed (`_SeaBed`, the ground's grid), only on the band from 0.6 m
+  under the still water to 2 m over it; -1 where no island's bed is known.
+  `Land.shader` reads it (`_WetSandTex`, `_WetSandRect`, `_WetSandLook`):
+  the sand darker the sooner the sea left it, dry after `dries` (75 s), and
+  shiny for the first few seconds (`shineLasts`, 5 s: the sun's glint and the
+  sky in the water's film); dry sand higher up a little warmer and paler.
+  Beyond the square, or with `WetSand.drawn` off, the sand is as before B94
+  (darker under 0.7 m by height alone). For looks only, on each machine.
+  `Land/Footprints` (its numbers in `Land/FootprintBook`): every player
+  walking on sand leaves a print a stride along its way (0.7 m walking, to 1.25 m running),
+  left and right in turn 0.1 m either side; only on an island's ground where
+  the land's shader draws sand (`LandLook.SandAt`, its numbers ported), not on
+  rocks, grass, the dock or a deck. Five times a second every print is held
+  against the sea's height (`Sea.SampleMany`): one the water reaches is
+  smoothed away over 1.2 s; one it never reaches fades after five minutes
+  (`life`, `fades`); 600 at most, the oldest first. All drawn as one mesh
+  multiplied into the ground (`Footprint.shader`: the hollow darker, its rim
+  lighter). Each machine lays its own player's prints and sends each to the
+  others (`NetSailor.SharePrint`), who lay it on their own ground at the same
+  place; one who joins later does not see those made before. Not saved. `FootprintTests`; `node tools/beach.mjs`
+  (Play mode, begun wrecked: the wet sand against the sea's own height up a
+  line of the beach, the band drying after a calm, prints kept above the
+  waves and taken in the wash; `--pictures <folder>`); two players:
+  `net.mjs <folder> 80 local prints`.
 - `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
   (a flax stand): made from numbers, drawn with Unity's lit shader with back
   faces culled (`Palm trunk`, `Palm leaf`). A trunk's faces wind outward and

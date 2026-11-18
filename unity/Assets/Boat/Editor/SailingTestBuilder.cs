@@ -63,6 +63,7 @@ public static class SailingTestBuilder
         sea.gameObject.AddComponent<SmallWaves>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SmallWaves.compute");
         // Foam that stays where crests have broken, round the view (D12).
         sea.gameObject.AddComponent<SeaFoam>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SeaFoam.compute");
+        sea.gameObject.AddComponent<WetSand>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/WetSand.compute");
         // Water in the air: spray off the crests and the bows, rain round the view (D12).
         sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
         // What it sounds like: wind, wash, water along the hull, rain, landings, the motor.
@@ -81,6 +82,7 @@ public static class SailingTestBuilder
         new GameObject("Reef").AddComponent<Reef>().shader = Shader.Find("Boat/Reef");
         // Fish (D14): schools of prey and the packs that hunt them.
         new GameObject("Fish").AddComponent<Fish>().shader = Shader.Find("Boat/Fish");
+        new GameObject("Footprints").AddComponent<Footprints>().shader = Shader.Find("Boat/Footprint");
         var bed = new GameObject("Islands").AddComponent<Islands>();
         // The ground coloured by what it is (sand, grass, rock, reef), and palms behind the beaches.
         bed.material = Mat("Land", Shader.Find("Boat/Land"), Color.white);

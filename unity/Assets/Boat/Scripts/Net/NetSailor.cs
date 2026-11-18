@@ -94,6 +94,14 @@ public class NetSailor : NetworkBehaviour, ICrew
         PutBackRpc(onto, aboard != null, at, yaw);
     }
 
+    public void SharePrint(Vector3 at, Vector3 forward, bool left) => PrintRpc(at, forward, left);
+
+    [Rpc(SendTo.NotOwner)]
+    void PrintRpc(Vector3 at, Vector3 forward, bool left)
+    {
+        if (Footprints.Instance != null) Footprints.Instance.Remote((int)OwnerClientId, at, forward, left);
+    }
+
     [Rpc(SendTo.Owner)]
     void PutBackRpc(NetworkBehaviourReference onto, bool aboard, Vector3 at, float yaw)
     {

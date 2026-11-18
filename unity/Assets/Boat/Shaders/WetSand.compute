@@ -1,0 +1,60 @@
+// Wet sand (WetSand.cs, B94): a square of ground round the view that remembers how long ago the sea last stood over each place. Each frame the drawn sea's height there (SeaWaves.hlsl's SeaSurface, as the sea's vertex stage works it out) is held against the ground's (the island's bed); where the water is over it the time is 0, elsewhere it counts up. -1 where no island's bed is known.
+#pragma kernel Step
+
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+SAMPLER(sampler_LinearClamp);
+#include "SeaWaves.hlsl"
+
+Texture2D<float> _Prev;
+RWTexture2D<float> _Next;
+
+float4 _Window;
+float4 _Moved;
+
+float GroundAt(float2 world, out bool known)
+{
+    known = false;
+    if (_SeaBedRect.w < 0.5) return -100.0;
+    float2 uv = (world - _SeaBedRect.xy) * _SeaBedRect.z;
+    if (any(uv < 0.0) || any(uv > 1.0)) return -100.0;
+    uint w, h;
+    _SeaBed.GetDimensions(w, h);
+    float2 g = uv * float2(w, h) - 0.5;
+    int2 i = clamp((int2)floor(g), int2(0, 0), int2(w, h) - 2);
+    float2 f = saturate(g - i);
+    float a = _SeaBed.Load(int3(i, 0)).x, b = _SeaBed.Load(int3(i + int2(1, 0), 0)).x;
+    float c = _SeaBed.Load(int3(i + int2(0, 1), 0)).x, d = _SeaBed.Load(int3(i + int2(1, 1), 0)).x;
+    known = true;
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
+[numthreads(8, 8, 1)]
+void Step(uint3 id : SV_DispatchThreadID)
+{
+    int n = (int)_Window.w;
+    int2 from = (int2)id.xy + (int2)_Moved.xy;
+    bool seen = from.x >= 0 && from.y >= 0 && from.x < n && from.y < n;
+    float since = seen ? _Prev[from] : _Moved.w;
+    float2 world = _Window.xy + (id.xy + 0.5) * _Window.z;
+    bool known;
+    float ground = GroundAt(world, known);
+    if (!known)
+    {
+        _Next[id.xy] = -1.0;
+        return;
+    }
+    if (since < 0.0) since = _Moved.w;
+    float wet;
+    if (ground < _SeaLevel - 0.6) wet = 1.0;
+    else if (ground > _SeaLevel + 2.0) wet = 0.0;
+    else
+    {
+        float2 local = world - _SeaOrigin.xy;
+        float3 offset, normal;
+        float jacobian;
+        float4 under;
+        float3 p = SeaSurface(local, world, SeaSpacing(local), offset, normal, jacobian, under);
+        wet = p.y > ground + 0.01 ? 1.0 : 0.0;
+    }
+    _Next[id.xy] = wet > 0.5 ? 0.0 : min(since + _Moved.z, _Moved.w);
+}

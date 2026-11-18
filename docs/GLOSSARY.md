@@ -540,6 +540,12 @@ and the sailing word follows once in brackets.
   goes out at once in water and dies down in rain, and is lit again held to
   the village's fire or to another burning torch (`Land/Torches`).
 
+**Footprints**
+: The prints a player's feet leave on a beach's sand, a stride apart, left and
+  right in turn; every player sees everyone's. The sea takes a print the
+  moment the water reaches it; one it never reaches fades after five
+  minutes (B94). For looks only, not saved.
+
 **Tide**
 : The sea's level rising and falling on a fixed schedule. A gap in a reef may
   be passable only near high water; **slack water** is the still time
@@ -564,6 +570,11 @@ and the sailing word follows once in brackets.
   dark, and comes to on the nearest point of any island's beach, a metre
   above the sea, facing inland, three hours later, holding nothing; the boat
   stays where it was.
+
+**Wet sand**
+: Sand the waves have reached: darker and a little shiny where the water has
+  just drawn back, drying back to pale over a minute or so behind the
+  water's edge (B94). For looks only.
 
 **Wave group**
 : A few big waves travelling together. A rogue wave is one placed where seas

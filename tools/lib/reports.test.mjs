@@ -221,3 +221,15 @@ test('the torch check pairs every torch on the two machines by the shared clock'
   ]);
   assert.deepEqual(reports.torch({ host: '', client: '' }), ['torch: the joiner did nothing']);
 });
+
+test('the prints check pairs the joiner\'s footprints on the two machines by the shared clock', () => {
+  const client = ['NET PRINTS the joiner walks along the beach above the waves', "NET PRINTS clock=30 joiner has 2 of the joiner's prints, 0 being taken; laid here 2, taken here 0; at 1.00,0.90,2.00,L;1.70,0.90,2.00,R", "NET PRINTS clock=31 joiner has 1 of the joiner's prints, 1 being taken; laid here 3, taken here 1; at 1.00,0.90,2.00,L"].join('\n');
+  const host = ["NET PRINTS clock=30 host has 1 of the joiner's prints, 0 being taken; laid here 1, taken here 0; at 1.10,0.90,2.10,L", "NET PRINTS clock=31 host has 1 of the joiner's prints, 0 being taken; laid here 2, taken here 1; at 1.00,0.90,2.30,L"].join('\n');
+  assert.deepEqual(reports.prints({ host, client }), [
+    'prints: the joiner walks along the beach above the waves',
+    'prints: at 2 moments of the shared clock on both machines, the joiner had up to 2 of its prints and the host up to 1 of them, at most 1 apart in number',
+    "prints: 2 of the joiner's prints matched one of the same foot on the host's machine, 0.22 m apart on average and at most 0.30 m; 1 not within 0.5 m",
+    "prints: at the end the joiner had laid 3 and seen the sea take 1, keeping 1; the host laid 2, saw 1 taken and kept 1 of the joiner's",
+  ]);
+  assert.deepEqual(reports.prints({ host: '', client: '' }), ['prints: the joiner did nothing']);
+});

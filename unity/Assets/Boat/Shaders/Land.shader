@@ -27,6 +27,20 @@ Shader "Boat/Land"
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
         TEXTURE2D(_SeaSmall1);
+        TEXTURE2D(_WetSandTex);
+        float4 _WetSandRect, _WetSandLook;
+
+        float WetSandSince(float2 xz, out float kept)
+        {
+            kept = 0.0;
+            if (_WetSandRect.w < 0.5) return -1.0;
+            float2 uv = (xz - _WetSandRect.xy) * _WetSandRect.z;
+            float edge = max(abs(uv.x - 0.5), abs(uv.y - 0.5));
+            if (edge >= 0.5) return -1.0;
+            float since = SAMPLE_TEXTURE2D_LOD(_WetSandTex, sampler_LinearClamp, uv, 0).r;
+            kept = since >= 0.0 ? smoothstep(0.5, 0.44, edge) : 0.0;
+            return since;
+        }
 
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Rock, _Reef, _Worn;
@@ -99,7 +113,13 @@ Shader "Boat/Land"
 
                 // Sand, darker where the sea wets it; a line of weed and shell where the waves leave off.
                 half3 color = _Sand.rgb * (0.86 + 0.24 * rough);
-                color *= lerp(0.72, 1.0, smoothstep(0.1, 0.7, p.y));
+                float kept;
+                float since = WetSandSince(p.xz, kept);
+                float wet = lerp(1.0 - smoothstep(0.1, 0.7, p.y), pow(saturate(1.0 - max(since, 0.0) / _WetSandLook.x), 1.5), kept);
+                float shine = kept * exp(-max(since, 0.0) / max(_WetSandLook.y, 0.01)) * smoothstep(_SeaLevel - 0.3, _SeaLevel + 0.1, p.y);
+                float wetting = step(0.5, _WetSandRect.w);
+                color *= lerp(half3(1.0, 1.0, 1.0), lerp(half3(0.72, 0.72, 0.72), half3(0.6, 0.56, 0.5), wetting), wet);
+                color *= lerp(half3(1.0, 1.0, 1.0), half3(1.07, 1.04, 0.95), smoothstep(0.8, 3.0, p.y - _SeaLevel) * (1.0 - wet) * wetting);
                 color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
                 // Grass and scrub above the beach, where the ground is gentle enough to hold soil.
                 float green = smoothstep(1.7, 3.6, p.y + (patchy - 0.5) * 2.2 + (rough - 0.5) * 0.8) * smoothstep(0.45, 0.62, n.y);
@@ -131,6 +151,10 @@ Shader "Boat/Land"
                     sunHere *= gathered * gathered * 1.2;
                 }
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n);
+                float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral);
+                float3 view = normalize(_WorldSpaceCameraPos - p);
+                float sheen = shine * sandy;
+                half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
                 // (Seen from under the water, the ground fades into the water as it looks that way: dark
                 // looking down, lighter looking up, not one colour all round.)
                 if (_SeaUnder > 0.5)
@@ -138,7 +162,7 @@ Shader "Boat/Land"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _Time.y), color * lit, ComputeFogIntensity(input.fogFactor)), 1.0);
                 }
-                return half4(MixFog(color * lit, input.fogFactor), 1.0);
+                return half4(MixFog(color * lit + glint * sheen, input.fogFactor), 1.0);
             }
             ENDHLSL
         }

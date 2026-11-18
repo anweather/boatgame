@@ -196,6 +196,11 @@ Since the last handoff:
 - **Waist-deep water stays wading or swimming** (B86, the Mac): the switch goes by the water's height taken over
   2.5 s, with 0.2 m of margin each way of 1.25 m, so a passing wave no longer flips a wader to swimming and back
   (the speed, the float, the body's pose and the slosh). `tools/wading.mjs`.
+- **Wet sand and footprints** (B94, the Mac): the sand darkens and shines where the waves reach (by the drawn sea
+  itself, `Sea/WetSand`, a square of 154 m round the view) and dries back to pale over 75 s behind the water's edge;
+  dry sand higher up a little warmer and paler. Every player walking on sand leaves prints, left and right a stride
+  apart, seen by everyone, until the sea reaches them or five minutes go by (`Land/Footprints`). `tools/beach.mjs`;
+  net.mjs `prints`.
 
 ## Decisions from the user to keep
 
