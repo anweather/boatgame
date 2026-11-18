@@ -255,7 +255,8 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
 ## The storms (`Storms`, B50)
 
 - A storm site every 8 km, each storming once every `stormDays` at a moment
-  fixed by the seed; a place has its nearest site's storm overhead.
+  fixed by the seed; a place has its nearest site's storm overhead, the storm
+  drifting downwind across it (B105, below).
 - Warning signs in order: cirrus, high veil, grey veil, towers.
 - Each storm's size from the seed (`Storms.Size`), its `Kind` light, middling
   or great; what follows from the size: the wind (`Sky.StormWind`), the dark
@@ -279,6 +280,26 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   30 km about a third of the time, in stretches of about 11 minutes. Not
   with `homeShare` 1 (B50's again). `weather.mjs home` prints the share
   within 30 km and its longest clear and stormy stretches.
+- Storms drift with the wind (B105): each storm moves the steering way (the
+  way the clouds go, `WeatherCells.Steering`), turned by up to `Veer` (25
+  degrees) by the seed, at a speed set by its kind (`Storms.Speed`: light 6
+  m/s, middling 5, great 4), over its whole life: it is over its own site in
+  the middle of its time overhead, so it is seen coming in from upwind as its
+  towers build and going on downwind as it dies (about 3 km with towers, 4 to
+  6 km from its first cirrus to its last). `Site.at` is where the storm is now
+  (its towers, its lightning, the sky's clouds), `Site.ground` its site. Its
+  rain moves with it but stays on its own ground (`Storms.Add` takes the
+  less of the site's share and its share moved with the storm), so a place
+  still meets one storm a period and the home waters' edge is where it was;
+  the veils and cirrus lie over the whole ground as before, so the signs come
+  in the same order. In the stormy seas the storms stand (the drift times one
+  less how much of the seas a site is). Near home (a site within
+  `homeKm + homeFadeKm` plus 12 km of the home island's middle) a storm that
+  would come nearer home than its own site turns aside round it at its site's
+  distance and weakens as it does, dying if it would have come 3 km
+  (`Turning`) nearer; with `homeShare` 1 none turns. From the seed and the
+  clock alone (D2). `StormTests` holds the speeds, the way, the same tracks on
+  a second run, and none nearer home than 6 km.
 - For a tool: `Storms.Strongest`, `SiteAt`.
 
 ## Lightning and the storm's look
