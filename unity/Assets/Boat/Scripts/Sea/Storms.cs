@@ -21,7 +21,8 @@ using UnityEngine;
 // fixed by the seed. Their storms are not there to be seen, so the sky over home has only the fronts' weather, and the
 // storms of the sites beyond stand on its horizon. There the fronts' own wind is eased too (Calmed): over HomeKnee it
 // rises ever more slowly toward HomeCeiling (wind level 3.7), so a squall at a cold front never blows a gale at home.
-// Its clock is the
+// Around home (Together, B101) the sites within homeSightKm take no thirds: all storm in one window a period, of one
+// size, so from home a storm stands in sight about a third of the time and the horizon is clear between. Its clock is the
 // weather's time over the weather's pace, so neither the weather's pace nor the day's length changes how long
 // a storm lasts, and the weather's start moves storms as it moves the rest. A pure function of the seed, the
 // clock, the place and the settings (D2).
@@ -41,13 +42,14 @@ public static class Storms
     public static readonly WeatherSetting QuietDays = new("quietDays", 1f, 0f, 100f, "the quiet start: days of the seed's weather before the first", "quiet {0:0.#} d", 0.5f);
     public static readonly WeatherSetting GreatShare = new("greatShare", 0.2f, 0f, 1f, "the share of storms that are great", "great {0:0.##}", 0.05f);
     public static readonly WeatherSetting StormDial = new("stormDial", 1f, 0f, 2f, "scales every storm's size (0.5 makes the great ones middling, 0 leaves only rain)", "dial x{0:0.##}", 0.25f);
-    public static readonly WeatherSetting SeasKm = new("seasKm", 25f, 0f, 500f, "how far the stormy seas' middle is from the home island's, in km");
+    public static readonly WeatherSetting SeasKm = new("seasKm", 40f, 0f, 500f, "how far the stormy seas' middle is from the home island's, in km");
     public static readonly WeatherSetting SeasWideKm = new("seasWideKm", 12f, 0f, 200f, "how wide the stormy seas are, in km");
     public static readonly WeatherSetting SeasShare = new("seasShare", 0.8f, 0f, 0.95f, "how much of the time a storm is overhead in the stormy seas (0 takes them away)", "seas {0:0.##}", 0.1f);
     public static readonly WeatherSetting SeasGreat = new("seasGreat", 0.7f, 0f, 1f, "the share of great storms in the stormy seas");
     public static readonly WeatherSetting HomeKm = new("homeKm", 6f, 0f, 200f, "how far from the home island's middle no storm comes overhead, in km", "home {0:0.#} km", 1f);
     public static readonly WeatherSetting HomeFadeKm = new("homeFadeKm", 4f, 0f, 100f, "how far past that the calm fades out, in km", "fades {0:0.#} km", 1f);
     public static readonly WeatherSetting HomeShare = new("homeShare", 0f, 0f, 1f, "how stormy the home waters are against anywhere else (1 makes them like anywhere else)", "stormy {0:0.##}", 0.25f);
+    public static readonly WeatherSetting HomeSightKm = new("homeSightKm", 32f, 0f, 200f, "how far from the home island's middle the storms come at one time together, so its horizon is clear between them, in km (0 lets each come at its own)");
 
     const float HighLead = 0.8f, MidLead = 0.55f, TowersLead = 0.35f;
 
@@ -127,10 +129,10 @@ public static class Storms
 
         public override int Order => 30;
 
-        public override WeatherSetting[] Settings => new[] { HomeKm, HomeFadeKm, HomeShare };
+        public override WeatherSetting[] Settings => new[] { HomeKm, HomeFadeKm, HomeShare, HomeSightKm };
 
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
-            "the home waters {0:0.#} km fading over {1:0.#} km, {2:0.##} as stormy", p[HomeKm], p[HomeFadeKm], p[HomeShare]);
+            "the home waters {0:0.#} km fading over {1:0.#} km, {2:0.##} as stormy, the storms within {3:0.#} km together", p[HomeKm], p[HomeFadeKm], p[HomeShare], p[HomeSightKm]);
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) =>
             Home(place, IslandPlan.Home(seed).centre, pace) * (1f - pace[HomeShare]);
@@ -148,7 +150,7 @@ public static class Storms
 
     readonly struct Numbers
     {
-        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare;
+        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare, homeSightKm;
         public readonly double period;
 
         public Numbers(PaceSettings pace)
@@ -163,6 +165,7 @@ public static class Storms
             homeKm = pace[HomeKm];
             homeFadeKm = pace[HomeFadeKm];
             homeShare = pace[HomeShare];
+            homeSightKm = pace[HomeSightKm];
             period = Period(pace);
         }
     }
@@ -204,6 +207,14 @@ public static class Storms
     public static float Kept(float home, PaceSettings pace) => Mathf.Lerp(1f, pace[HomeShare], home);
 
     static float Kept(float home, in Numbers n) => Mathf.Lerp(1f, n.homeShare, home);
+
+    const float TogetherSpread = 0.08f;
+    const long TogetherKey = 1L << 40;
+
+    public static bool Together(Vector2 site, Vector2 home, float seas, PaceSettings pace) => Together(site, home, seas, new Numbers(pace));
+
+    static bool Together(Vector2 site, Vector2 home, float seas, in Numbers n) =>
+        n.homeShare < 1f && seas <= 0f && (site - home).magnitude < n.homeSightKm * 1000f;
 
     public const float HomeKnee = 13f, HomeCeiling = 18f;
 
@@ -270,16 +281,18 @@ public static class Storms
                 float over = Mathf.Lerp(n.stormMinutes * 60f, SeasOverhead, seas);
                 double period = seas <= 0f ? n.period : Mathf.Lerp((float)n.period, (SeasOverhead + SeasEdges) / Mathf.Max(n.seasShare, 0.05f), seas);
                 float spread = seas <= 0f ? Spread(n) : Mathf.Clamp(1f - (Life(n) - n.stormMinutes * 60f + over) / (float)period, 0f, 0.6f);
-                double phase = (((i - j) % 3 + 3) % 3) / 3.0;
+                bool together = Together(site.at, homeAt, seas, n);
+                double phase = together ? 0.0 : (((i - j) % 3 + 3) % 3) / 3.0;
                 long g0 = (long)System.Math.Floor(clock / period - phase);
                 for (long g = g0 - 1; g <= g0 + 1; g++)
                 {
-                    double overheadAt = (g + phase + 0.5 + spread * (H(seed, i, j, g, 3) - 0.5)) * period;
+                    double moved = together ? spread * (H(seed, TogetherKey, TogetherKey, g, 3) - 0.5) + TogetherSpread * (H(seed, i, j, g, 3) - 0.5) : spread * (H(seed, i, j, g, 3) - 0.5);
+                    double overheadAt = (g + phase + 0.5 + moved) * period;
                     if (overheadAt - StormRamp < quiet) continue;
                     if (kept < 1f && H(seed, i, j, g, 6) >= kept) continue;
                     float u = (float)(clock - overheadAt);
                     if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
-                    float size = Size(seed, i, j, g, n, seas), lead = Lead(size, n);
+                    float size = together ? Size(seed, TogetherKey, TogetherKey, g, n, seas) : Size(seed, i, j, g, n, seas), lead = Lead(size, n);
                     if (u < -(lead + CirrusRamp)) continue;
                     float storm = S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = S(-TowersLead * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);

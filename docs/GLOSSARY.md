@@ -221,8 +221,9 @@ and the sailing word follows once in brackets.
   starting island and the whole first trip are inside), where no storm comes
   overhead and the wind never blows a gale (B55, `Storms.Home`): its weather
   is the fronts' only, their strongest wind eased. Storms still stand on its
-  horizon, beyond it, nearly all the time, to watch and learn from; past its
-  edge the calm fades out over about 4 km into the world's own weather. The
+  horizon, beyond it, now and then (within 30 km about a third of the time,
+  the storms around home coming together, B101: `homeSightKm`), to watch and
+  learn from; past its edge the calm fades out over about 4 km into the world's own weather. The
   first trip's gust is not a storm and still comes. The pace's `homeKm`,
   `homeFadeKm` and `homeShare` (how stormy, as a share of anywhere else: 0
   by default, 1 makes the home waters like anywhere else). The other way
