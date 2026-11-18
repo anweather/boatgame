@@ -592,9 +592,10 @@ float SunPastClouds(float3 from, float3 sun)
 static const float UnshadedScattering = 0.01;
 static const float ShadowedBelow = 5400.0;
 static const float DampHaze = 0.016;
-static const float RaysDepth = 14.0;
-static const float RaysDeepestAtHorizon = 2.5;
-static const float RaysDarkest = 0.75;
+static const float RaysDepth = 10.0;
+static const float RaysDeepestAtHorizon = 1.5;
+static const float RaysDarkest = 0.5;
+static const float RaysAround = 0.05;
 
 bool InSunlight(float3 at, float3 sun)
 {

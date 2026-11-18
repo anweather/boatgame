@@ -37,6 +37,23 @@ Shader "Boat/Sky"
             TEXTURE2D(_CloudRaysTex); SAMPLER(sampler_CloudRaysTex);
             float _CloudsFromPass;
 
+            float RaysAgainstAround(float3 d, float rays)
+            {
+                float3 across = normalize(cross(d, float3(0.0, 1.0, 0.0)) + float3(1e-5, 0.0, 0.0));
+                float3 along = cross(across, d);
+                float sum = 0.0;
+                [unroll] for (int k = 0; k < 12; k++)
+                {
+                    float a = k * (PI / 6.0);
+                    float3 n = normalize(d + RaysAround * (k % 2 == 0 ? 1.0 : 2.0) * (cos(a) * across + sin(a) * along));
+                    n = normalize(float3(n.x, max(n.y, 0.01), n.z));
+                    bool inside;
+                    float2 uv = saturate(ViewUV(n, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside));
+                    sum += SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r;
+                }
+                return min(1.0, rays * 12.0 / max(sum, 1e-4));
+            }
+
             // The night sky (D15, Sky.cs): the stars, the moon and its own small moon.
             float4 _Night;          // how much the stars show; their brightness; the seed
             float3 _StarTurnX, _StarTurnY, _StarTurnZ; // from the world to the stars' own sphere (it turns about the pole)
@@ -151,14 +168,13 @@ Shader "Boat/Sky"
                 if (_CloudsFromPass > 0.5 && inside)
                 {
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0); // traced at low res, kept over frames
-                    c.a *= SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r;
+                    c.a *= RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
                 }
                 else
                 {
                     // No cloud pass for this camera (a reflection probe, the Scene view): march here, fewer steps.
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
-                    c.a *= RaysShade(d, sun, jitter, air);
                 }
                 return half4(c.rgb + sky * c.a, 1.0);
             }
