@@ -2305,3 +2305,8 @@ entry is in `docs/backlog/README.md`.
   wave's height over the ground, no margin), so the swimming speed and floating flicker on and off there too; only
   its sound was changed here.
 - For the user: does the wading sound right, and is it loud enough against the wind and the surf?
+
+## Closed by the user (2026-11-17)
+- B21 (leaving the village under sail): answered by the land breeze (B61), about 600 m out at dawn.
+- B54 (the first trip crossing the breaking reef): since the calm lagoon (B53) the scripted trip no longer spins there; reopen if seen in play.
+- B52 (a tied raft in a storm every half hour): no storm comes over the home waters (B55); it matters again with the great storm (S02).

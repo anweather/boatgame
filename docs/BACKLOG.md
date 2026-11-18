@@ -19,7 +19,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T03 | Each machine keeps its own expected numbers for the scripted run (the Mac and the PC each repeat exactly but differ from each other), so a task built on the Mac is judged against the Mac | S | done | builder (mac) | T02 |  | `docs/backlog/T03-each-machines-own-numbers.md` |
 | T04 | The scripted run gives the same numbers after a change that does nothing in play: today adding one unused setting to the sky moves its hash, so it cannot tell a drawing change from a play change | M | later | builder | T03 | a spec; found by the PC check of B44, docs/backlog/LOG.md |  |
 | T07 | A second Unity Editor on the PC, so two builders work there at once: a second clone, one graphics measurement at a time, and a second PC lane | S | done | builder (pc2) |  |  | `docs/backlog/T07-a-second-editor-on-the-pc.md` |
-| T09 | Small tool fixes from the second PC Editor: tour-editor.mjs does not parse (an apostrophe in its usage text), and flax.mjs and loom.mjs save in Play mode without the lock, so two clones would mix saves; and the frame-rate check must wait while the other Editor is in Play mode or drawing (T06 found it took 67 to 75% of the graphics card outside the lock and halved the numbers); editview.mjs fails on its first run after a recompile (2 of 7); a scripted run on a heavily loaded machine once came out different (B58); surf.mjs shots still builds the removed FrameMeter.View (B53); sky.mjs leaves Play mode running without --stop, slowing a frame-rate run beside it by a third (B62) | S | later | builder (pc) | T07 | a spec; found by T07, docs/backlog/LOG.md |  |
+| T09 | Small tool fixes: tour-editor.mjs parses; flax and loom take the lock; bench waits while the other Editor draws; editview's first run, surf.mjs shots and sky.mjs's Play mode | S | ready | builder (pc) | T07 |  | `docs/backlog/T09-small-tool-fixes.md` |
 | T10 | Split the Sea folder by area (the sea, the clock, the weather, the sky, the islands), each subfolder with its own CLAUDE.md beside its code | S | ready | builder (pc) | T08, W01 |  | `docs/backlog/T10-split-the-sea-folder.md` |
 | T08 | The weather and the sea's numbers run without Unity (a .NET build of the pure code), so machines without Unity can work on them | M | done | builder (mac) |  |  | `docs/backlog/T08-the-weather-without-unity.md` |
 | T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | done | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
@@ -29,6 +29,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
 | C02 | Take the existing comments out of the code (2,371 lines in 92 files), keeping one at the top of each file and moving what is still needed into the docs and decision records | L | later | builder | L02 | a spec |  |
 | D02 | Split calm and fog into parts (the first split node): the weather's numbers, the look, steering by sound, with their shared plumbing as its own task (W01) | S | done | curator |  |  |  |
+| H01 | Design with the user: something to hold a heading by, the sun by day and the pole star by night (a draft for the user to read, then a paper prototype if it needs one) | S | doing | curator |  |  |  |
+| D03 | What comes after the village and before the great storm: another island to reach, or more to find on the home island (the user's question, 2026-11-17) | S | decide | user |  | Andrew, with the curator's draft of options |  |
 
 ## M1. The demo holds up
 
@@ -37,6 +39,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B75 | Picking up the mast and where it goes are obvious: the aim ring finds it where it lies; holding it, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | doing | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
 | B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
 | B79 | Jump between the dock and the boat: a jump onto the dock from aboard, a real jump off the dock, never a dive into the dock (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B79-jump-between-dock-and-boat.md` |
+| B84 | Looking down at your own body looks right: no seeing into the wrap or the legs; first person only (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B84-looking-down.md` |
+| B86 | Waist-deep water does not flip between wading and swimming with each wave | S | ready | builder (mac) |  |  | `docs/backlog/B86-waist-deep.md` |
 | B77 | See past the sail: aboard, the sail goes see-through (dithered) where it blocks the way ahead, for your own view only (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B77-see-past-the-sail.md` |
 | B78 | Lightning lights its own cloud, not the whole sky, and no strobing when the game runs faster (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B78-lightning-not-the-whole-sky.md` |
 | B80 | Wading sounds like wading: a low swish and slosh in the shallows in place of the tinkling (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B80-wading-sounds-right.md` |
@@ -67,10 +71,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | done | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
 | B50 | Days of 20 minutes and a storm about every day and a half (every 30 minutes of play), some by day and some by night, most of them light (rain) and now and then a great one (huge waves, lightning), with a dial for how fierce; plus the stormy seas, one region where storms are nearly constant; every number a setting | L | done | builder (pc) | B48, B43 |  | `docs/backlog/B50-a-storm-every-day-and-a-half.md` |
 | B51 | The birds keep their daily round in a 20-minute day: today their flight out and home fills the whole day | S | done | builder (mac) | B50 |  | `docs/backlog/B51-birds-in-a-short-day.md` |
-| B52 | With a storm every half hour, what happens to a raft tied at the dock and a player standing on it: today it tips 37 to 81 degrees and throws an empty-handed player off a minute before each storm | M | decide | builder | B50 | Andrew: should a tied raft ride out a storm safely, or must the crew pull it up or hold it? |  |
+| B52 | With a storm every half hour, what happens to a raft tied at the dock and a player standing on it: today it tips 37 to 81 degrees and throws an empty-handed player off a minute before each storm (closed by the user, 2026-11-17) | M | done | builder | B50 |  |  |
 | B06 | Surf that is real waves: they crest and crash coming in, and the boat feels them | L | done | builder (pc) |  |  | `docs/backlog/B06-surf-that-is-waves.md` |
 | B53 | The lagoon is calm: inside the reef the open sea's waves are as high as outside today (the reef keeps only the breaking waves down) | M | done | builder (pc) | B06 |  | `docs/backlog/B53-the-lagoon-is-calm.md` |
-| B54 | The first trip's straight line crosses the reef top where the surf now breaks: in one of three scripted runs the raft turned broadside and spun 35 m from the dock and took a minute longer | S | decide | builder | B06 | Andrew: should the first trip be able to go wrong on the reef, or should the starting wind lead through the gap? (Since the calm lagoon, B53, the quick run no longer spins there: 1 s aground, not 10.) |  |
+| B54 | The first trip's straight line crosses the reef top where the surf now breaks: in one of three scripted runs the raft turned broadside and spun 35 m from the dock and took a minute longer (closed by the user, 2026-11-17) | S | done | builder | B06 |  |  |
 | B07 | The storm looks like a storm | M | done | builder (pc) |  |  | `docs/backlog/B07-the-storm-looks-it.md` |
 | B55 | Peaceful home waters: no storm comes overhead near the home island (but for the first trip's gust), while storms stand on the horizon often enough to be watched and learned from | M | done | builder (pc) | B50 |  | `docs/backlog/B55-peaceful-home-waters.md` |
 | W01 | A kind of weather is one pattern: its settings, sharing, saving, forecast and warning signs declared once, so calm and fog are mostly their own numbers (storms, home waters, stormy seas and breezes moved onto it) | M | done | builder (mac) | T08, B61 |  | `docs/backlog/W01-a-kind-of-weather.md` |
@@ -78,31 +82,35 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B65 | The sea in a calm: glass, sharp reflections, only the swell; the wind coming back as dark water | S | done | builder (pc) | B59 |  | `docs/backlog/B65-the-sea-in-a-calm.md` |
 | B73 | A skip point to the glass sea for playtests (Shift F9): the raft in a calm, pressed again for dusk, night, day | S | doing | builder (pc) | B65 |  | `docs/backlog/B73-skip-to-the-glass-sea.md` |
 | B74 | The glass sea reflects: the clouds and sky clearly but not as a full mirror, the stars at night, and far lightning only as a faint glow toward it | M | ready | builder (pc) | B65 |  | `docs/backlog/B74-the-glass-sea-reflects.md` |
+| B85 | Palm trunks drawn right (they look as if seen from inside, the user) | S | ready | builder (pc) |  |  | `docs/backlog/B85-palm-trunks.md` |
 | B60 | Fog, as weather: banks round dawn and after rain, light winds only, how far you can see (numbers, in the core) | S | done | builder (mac) | W01 |  | `docs/backlog/B60-fog.md` |
 | B66 | How fog looks: the sea closes in to a few dozen metres, lights glow, things loom | M | ready | builder (pc) | B60 |  | `docs/backlog/B66-how-fog-looks.md` |
 | B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (pc) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
 | B62 | Rays at sunrise and sunset: the clouds' shadows thrown across the air and onto the high cloud, as in the user's photograph | M | done | builder (pc) |  |  | `docs/backlog/B62-rays-at-sunrise.md` |
 | B68 | Rays at sunrise, second pass, like the user's photograph: rays with the sun just above the horizon behind cloud, bright rims on the puffy clouds, and no hatching or flicker in the rays | M | done | builder (pc) | B62 |  | `docs/backlog/B68-rays-second-pass.md` |
-| B69 | The Editor's view out of Play mode has drifted from the game's again (sky 2.7 a pixel, the sea's colour 10 to 14, against 0.5 and 1.5 when B58 finished), and the console shows a Render Graph error and a null reference in the reflection probe round entering and leaving Play mode | S | later | builder (pc) | B58 | a spec; found by B68, docs/backlog/LOG.md |  |
+| B69 | The Editor's view out of Play mode has drifted from the game's again (sky 2.7 a pixel, the sea's colour 10 to 14, against 0.5 and 1.5 when B58 finished), and the console shows a Render Graph error and a null reference in the reflection probe round entering and leaving Play mode | S | ready | builder (pc) | B58 |  | `docs/backlog/B69-editor-view-drift.md` |
 | B70 | Rays at sunrise, subtler, tested under a sky full of clouds like the user's photograph: one cloud casts a faint shaft, the open sky above keeps its colour | S | done | builder (pc) | B68 |  | `docs/backlog/B70-rays-subtler.md` |
 | B72 | To look at later (the user, 2026-11-17, kept B70's faint rays): rays as deep as the photograph under a sky full of cloud without a lone patch casting a fan; the low-sun sky greyish-tan where the photograph's is deep blue; no view from the seed has a sky well covered in puffy cloud | M | later | builder (pc) | B70 | the user, when the sky is next looked at; B70's log entry and pictures (docs/backlog/pictures/B70/) |  |
 | B61 | Land and sea breezes: near an island the wind blows off it at dawn and onto it in the afternoon, so a raft can sail out of the village at dawn | M | done | builder (mac) | B55 |  | `docs/backlog/B61-land-and-sea-breezes.md` |
 | B56 | No 0.6-second freeze when the storm skip point puts the raft in the storm (the scripted run's slowest frame in the storm with empty hands is 611 ms) | S | done | builder (pc) |  |  | `docs/backlog/B56-no-freeze-at-the-storm.md` |
-| B71 | A 51 ms hitch about two minutes before a storm reaches the village (in the Editor; likely the wind stepping up), and 57 to 64 ms when a tool sets the weather: find and smooth it, judged in a build | S | later | builder (pc) | B56 | a spec; found by B56, docs/backlog/LOG.md |  |
+| B71 | A 51 ms hitch about two minutes before a storm reaches the village (in the Editor; likely the wind stepping up), and 57 to 64 ms when a tool sets the weather: find and smooth it, judged in a build | S | ready | builder (pc) | B56 |  | `docs/backlog/B71-hitch-before-a-storm.md` |
 | B05 | Sound: what is missing, and levels by number | M | done | builder (pc) |  | the user's ears: built and measured, nobody has listened (docs/backlog/pictures/B05/) | `docs/backlog/B05-sound.md` |
-| B63 | Small fixes found by sound: starting a new game after the storm skip point keeps the forced storm; a second MonoBehaviour (VoiceMeter) in Net/NetVoice.cs; birds fishing far from a distant island make no cry | S | later | builder (pc) | B05 | a spec; found by B05, docs/backlog/LOG.md |  |
-| B41 | Swimming at the raft, the view now goes inside something about 7% of the time (it was never, before today): find what changed and put it right | S | later | builder |  | a spec; found by B36, docs/backlog/LOG.md |  |
-| B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
-| B38 | The scripted run only marks the game as built once the build worked | S | later | builder |  | a spec; found by B35, docs/backlog/LOG.md |  |
-| B34 | Hanging on to the raft's side in the storm, the view goes inside its logs | S | later | builder |  | a spec; found by B04, docs/backlog/LOG.md |  |
+| B63 | Small fixes found by sound: a new game after the storm skip point lets the storm go; birds far from their island cry too | S | ready | builder (mac) | B05 |  | `docs/backlog/B63-small-fixes-from-sound.md` |
+| B41 | The view never goes inside the raft, swimming beside it or hanging on its side (B34 folded in) | S | ready | builder (mac) |  |  | `docs/backlog/B41-view-inside-the-raft.md` |
+| B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | ready | builder (mac) |  |  | `docs/backlog/B37-skip-raft-height.md` |
+| B38 | The scripted run only marks the game as built once the build worked | S | ready | builder (pc) |  |  | `docs/backlog/B38-built-only-if-built.md` |
+| B34 | Hanging on to the raft's side in the storm, the view goes inside its logs | S | later | builder | B41 | folded into B41; closes with it |  |
 | B33 | The raft stops dead in a light wind when old waves are still running from another direction | M | later | builder |  | a spec; found by B01, docs/backlog/LOG.md |  |
-| B21 | Leaving the village under sail (the wind that brings you pins you there) | M | decide | builder |  | Q3 in docs/ROADMAP.md |  |
+| B21 | Leaving the village under sail (the wind that brings you pins you there) (closed by the user, 2026-11-17) | M | done | builder |  |  |  |
 | B28 | Voices and the horn heard by real people | S | blocked | user |  | two people on two machines |  |
 
 ## M2. A reason to go and a reason to come back
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | ready | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
+| B82 | Rocks on the islands: boulders and outcrops on slopes, beaches and by the coming path, from the 5e game's if good (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B82-rocks.md` |
+| B81 | A winding path up the home island's hill to a shrine at the top, to watch the storms and the sunrise from (the user) | M | ready | builder (pc) | B82 |  | `docs/backlog/B81-the-path-to-the-shrine.md` |
 | B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | done | builder (mac) |  |  | `docs/backlog/B11-washed-up.md` |
 | B09 | Flax: something to find on another island and carry home | M | done | builder (mac) |  |  | `docs/backlog/B09-something-to-carry.md` |
 | B10 | The village weaves the flax into a bigger sail, and the raft is faster for it | L | done | builder (mac) | B09 |  | `docs/backlog/B10-the-village-makes.md` |
@@ -122,7 +130,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B45 | The game gets its own app ID on the Mac (it shares the Unity template's with Punchy, so their saved settings collide) | S | later | builder |  | a spec; found by T02 |  |
+| B45 | The game gets its own app ID on the Mac (it shares the Unity template's with Punchy, so their saved settings collide) | S | ready | builder (mac) |  |  | `docs/backlog/B45-own-app-id.md` |
 | B25 | A start screen; a world per save | M | later | builder | B16 |  |  |
 | B26 | The updater, so friends always have the newest build | M | later | builder |  |  |  |
 | B29 | Quality settings; frame rate on an RTX 4070 and one weak machine | M | later | builder | B17 | another machine |  |

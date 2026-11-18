@@ -1,0 +1,18 @@
+# T09. Small tool fixes
+
+**Size:** S · **Milestone:** M1
+
+## Goal
+
+Found on the way, `docs/backlog/LOG.md`: several small faults in the tools, found by T07, B58, B53 and B62.
+
+## Build
+
+1. `tools/tour-editor.mjs` parses (an apostrophe in its usage text).
+2. `flax.mjs` and `loom.mjs` take the graphics lock while they save in Play mode (two clones share the save).
+3. `bench.mjs` waits while another Editor is in Play mode or drawing (T06 found it halved the numbers).
+4. `editview.mjs` works on its first run after a recompile (2 of 7 failed); `surf.mjs shots` no longer builds the removed `FrameMeter.View`; `sky.mjs` stops Play mode when it is done unless told not to.
+
+## Done when
+
+- Each tool run once, by name, with its output in the log; `node --test "tools/**/*.test.mjs"` with a test where one fits; lint clean.
