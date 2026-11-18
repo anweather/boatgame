@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Lightning and thunder (D11): every storm flashes, in the cloud or down to the sea, at moments fixed
-// by the seed and the shared clock (D2): the same flash for every player. A flash lights the cloud
+// Lightning and thunder (D11): a storm flashes, in the cloud or down to the sea, at moments fixed
+// by the seed and the shared clock (D2): the same flash for every player. How often is its own (B108,
+// Storms.Flash): none in a weak one, rarely in a light one, every few seconds in a great one's heart. A flash lights the cloud
 // round it (SkyCommon.hlsl), the sea (Sea.shader) and the boat (a light of its own), and a bolt is
 // drawn for a strike on the sea. With the game hurried, no more than a few flashes are drawn a real
 // second: the first of each stretch of the clock, the same for everyone hurried alike. Thunder
@@ -12,9 +13,8 @@ using UnityEngine;
 public class Lightning : MonoBehaviour
 {
     public Shader boltShader;
-    [Tooltip("The clock is cut into spells this long (s); a storm at its height flashes in about this share of them.")]
+    [Tooltip("The clock is cut into spells this long (s); a storm flashes at most once a spell, as often as its kind, its strength and its life say (Storms.Flash).")]
     public float spell = 2.4f;
-    public float share = 0.35f;
     [Tooltip("How far a flash lights the sea and the boat as brightly as half its full light (m).")]
     public float reach = 4000f;
     public const float DrawnApart = 0.5f;
@@ -284,11 +284,15 @@ public class Lightning : MonoBehaviour
     struct StormAt
     {
         public Vector2 middle;
-        public float radius, storm;
+        public float radius, storm, rate;
         public int key;
     }
 
     readonly List<StormAt> storms = new();
+
+    const float CellSize = 0.75f;
+
+    float ShareOfSpells(float rate) => Mathf.Min(1f, Storms.FlashesAMinute(rate) * spell / 60f);
 
     public static readonly Dictionary<int, (double first, int count, float distance)> Seen = new();
 
@@ -300,18 +304,18 @@ public class Lightning : MonoBehaviour
         if (sky.force is { } forced)
         {
             if (forced.storm > 0.4f)
-                storms.Add(new StormAt { middle = new Vector2(Mathf.Round(eye.x / 1000f) * 1000f, Mathf.Round(eye.z / 1000f) * 1000f), radius = 5000f, storm = forced.storm, key = 9999 });
+                storms.Add(new StormAt { middle = new Vector2(Mathf.Round(eye.x / 1000f) * 1000f, Mathf.Round(eye.z / 1000f) * 1000f), radius = 5000f, storm = forced.storm, rate = Storms.Flash(forced.size > 0f ? forced.size : 1f, forced.storm, 0f), key = 9999 });
             return;
         }
         var systems = sky.Systems;
         for (int i = 0; i < systems.cellCount; i++)
             if (systems.cells[i].storm > 0.35f)
-                storms.Add(new StormAt { middle = systems.cells[i].at, radius = systems.cells[i].radius, storm = systems.cells[i].storm, key = i });
+                storms.Add(new StormAt { middle = systems.cells[i].at, radius = systems.cells[i].radius, storm = systems.cells[i].storm, rate = Storms.Flash(CellSize, systems.cells[i].storm, 0f), key = i });
         for (int i = 0; i < Storms.Count(systems); i++)
         {
             var site = systems.sites[i];
-            if (site.flash > 0.05f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
-                storms.Add(new StormAt { middle = site.at, radius = Storms.CloudRadius, storm = site.flash, key = site.key });
+            if (site.flash > 0f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+                storms.Add(new StormAt { middle = site.at, radius = Storms.CloudRadius, storm = site.size, rate = site.flash, key = site.key });
         }
     }
 
@@ -323,7 +327,7 @@ public class Lightning : MonoBehaviour
         where = Vector3.zero;
         toSea = false;
         h = 0f;
-        if (Unit(sky.seed, storm.key, n, 0) > share * storm.storm) return false;
+        if (Unit(sky.seed, storm.key, n, 0) >= ShareOfSpells(storm.rate)) return false;
         at = (n + 0.8 * Unit(sky.seed, storm.key, n, 1)) * spell;
         float turn = Unit(sky.seed, storm.key, n, 2) * Mathf.PI * 2f, outward = Mathf.Pow(Unit(sky.seed, storm.key, n, 3), 2f) * storm.radius * 0.85f;
         var spot = storm.middle + new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * outward;

@@ -39,6 +39,8 @@ public static class WeatherTables
                 return Calms(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
             case "fog":
                 return Fogs(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
+            case "lightning":
+                return Lightning(seed, At(1), Where(At(1)), Flag("--from", Storms.QuietSeconds(pace)), double.Parse(At(2), Inv), double.Parse(At(3), Inv), pace, said);
             case "kind":
                 return Kind(seed, At(1), At(2), Where(At(2)), Flag("--from", 0.0), double.Parse(At(3), Inv), At(4) == "1", pace, said);
         }
@@ -82,6 +84,85 @@ public static class WeatherTables
         pace = PaceSettings.FromFlags(flags.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries), "--", pace, out bool changed);
         if (changed) said += ", changed by the flags";
         return pace.Fit();
+    }
+
+    struct Flashing
+    {
+        public double first;
+        public float size, height, flashes, nearest, seas;
+    }
+
+    public static string Lightning(int seed, string name, Vector2 place, double from, double days, double km, PaceSettings pace, string said)
+    {
+        const double step = 10.0;
+        float within = (float)km * 1000f;
+        var s = new WeatherCells.Systems();
+        var seen = new System.Collections.Generic.Dictionary<int, Flashing>();
+        var order = new System.Collections.Generic.List<int>();
+        var seasAt = Storms.SeasMiddle(seed, pace);
+        for (double t = from; t < from + days * pace.DaySeconds; t += step)
+        {
+            Storms.Gather(seed, pace.Weather(t), pace, place, within, s);
+            for (int k = 0; k < Storms.Count(s); k++)
+            {
+                var site = s.sites[k];
+                float d = (site.at - place).magnitude;
+                if (d > within || site.towers <= 0f) continue;
+                if (!seen.TryGetValue(site.key, out var f))
+                {
+                    f = new Flashing { first = t, size = site.size, nearest = d, seas = Storms.Seas(site.at, seasAt, pace) };
+                    order.Add(site.key);
+                }
+                float rate = Storms.FlashesAMinute(site.flash);
+                f.height = Mathf.Max(f.height, rate);
+                f.flashes += rate * (float)step / 60f;
+                f.nearest = Mathf.Min(f.nearest, d);
+                seen[site.key] = f;
+            }
+        }
+        var r = new StringBuilder();
+        r.Append(string.Format(Inv, "The storms within {0:0} km of {1} over {2:0.##} days from {3:0} s, seed {4} ({5}): each storm's kind, size, flashes a minute at its height and over its life\n", km, name, days, from, seed, said));
+        var kinds = new[] { "light", "middling", "great" };
+        var count = new int[3];
+        var none = new int[3];
+        var least = new[] { float.MaxValue, float.MaxValue, float.MaxValue };
+        var most = new float[3];
+        var groups = new System.Collections.Generic.List<Flashing>();
+        var towers = new System.Collections.Generic.List<int>();
+        foreach (int key in order)
+        {
+            var f = seen[key];
+            int g = groups.FindIndex(x => x.size == f.size && System.Math.Abs(x.first - f.first) < 600.0);
+            if (g < 0)
+            {
+                groups.Add(f);
+                towers.Add(1);
+                continue;
+            }
+            var o = groups[g];
+            o.height = Mathf.Max(o.height, f.height);
+            o.flashes += f.flashes;
+            o.nearest = Mathf.Min(o.nearest, f.nearest);
+            o.seas = Mathf.Max(o.seas, f.seas);
+            groups[g] = o;
+            towers[g]++;
+        }
+        for (int i = 0; i < groups.Count; i++)
+        {
+            var f = groups[i];
+            int c = System.Array.IndexOf(kinds, Storms.Kind(f.size));
+            count[c]++;
+            if (f.height <= 0f) none[c]++;
+            least[c] = Mathf.Min(least[c], f.height);
+            most[c] = Mathf.Max(most[c], f.height);
+            r.Append(string.Format(Inv, "  {0,9:0} s {1,5:0.0} km{2} {3,-8} size {4:0.00} {5,2} tower{6} {7,5:0.0} a minute at its height ({8}), {9,4:0} flashes in all\n",
+                f.first, f.nearest / 1000f, f.seas > 0f ? " seas" : "     ", kinds[c], f.size, towers[i], towers[i] == 1 ? " " : "s", f.height,
+                f.height > 0f ? string.Format(Inv, "one every {0:0.0} s", 60f / f.height) : "none", f.flashes));
+        }
+        for (int c = 0; c < 3; c++)
+            if (count[c] > 0)
+                r.Append(string.Format(Inv, "{0}: {1} storms, {2} with no lightning, at their height {3:0.0} to {4:0.0} a minute\n", kinds[c], count[c], none[c], least[c], most[c]));
+        return r.ToString();
     }
 
     public static string Kinds()

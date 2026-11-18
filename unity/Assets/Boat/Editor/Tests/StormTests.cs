@@ -298,4 +298,43 @@ public class StormTests
         Storms.Gather(Seed, 0.0, Anywhere, at, 1000f, s);
         Assert.AreEqual(gale, Storms.Calmed(gale, at, s), "a gale at home as stormy as anywhere");
     }
+
+    [Test]
+    public void EachStormFlashesAsItsKindAndStrengthSay()
+    {
+        var pace = Anywhere;
+        var s = new WeatherCells.Systems();
+        var heights = new System.Collections.Generic.Dictionary<int, (float size, float height, double first, double last)>();
+        double from = Storms.QuietSeconds(pace), to = from + 6 * pace.DaySeconds;
+        var seas = Storms.SeasMiddle(Seed, pace);
+        foreach (var at in Places)
+            for (double t = from; t < to; t += 10.0)
+            {
+                Storms.Gather(Seed, pace.Weather(t), pace, at, 12000f, s);
+                for (int k = 0; k < Storms.Count(s); k++)
+                {
+                    var site = s.sites[k];
+                    if (site.towers <= 0f || (site.at - at).magnitude > 12000f || Storms.Seas(site.at, seas, pace) > 0f) continue;
+                    if (!heights.TryGetValue(site.key, out var was)) was.first = t;
+                    heights[site.key] = (site.size, Mathf.Max(was.height, Storms.FlashesAMinute(site.flash)), was.first, t);
+                }
+            }
+        int none = 0, rare = 0, middling = 0, great = 0;
+        foreach (var (size, height, first, last) in heights.Values)
+        {
+            string kind = Storms.Kind(size);
+            if (height <= 0f) none++;
+            if (first <= from || last >= to - 10.0) continue;
+            if (size < 0.2f) Assert.AreEqual(0f, height, $"a weak storm of size {size} flashes");
+            else if (kind == "light") { Assert.LessOrEqual(height, 1f, $"a light storm of size {size}"); rare++; }
+            else if (kind == "middling") { Assert.That(height >= 0.4f && height <= 5f, $"a middling storm of size {size}: {height} a minute"); middling++; }
+            else { Assert.That(height >= 10f && height <= Storms.MostFlashesAMinute, $"a great storm of size {size}: {height} a minute"); great++; }
+        }
+        TestContext.WriteLine($"{heights.Count} storms: {none} with no lightning, {rare} light ones flashing rarely, {middling} middling, {great} great");
+        Assert.Greater(none, 0, "some storms never flash");
+        Assert.Greater(rare, 0, "some flash rarely");
+        Assert.Greater(great, 0, "some are great");
+        Assert.Greater(Storms.Flash(0.9f, Storms.Heart(120f, 240f), 0f), 1.8f * Storms.Flash(0.9f, Storms.Heart(0f, 240f), 0f), "a storm flashes most in its heart");
+        Assert.LessOrEqual(Storms.FlashesAMinute(Storms.Flash(1f, 1f, 1f)) * 2.4f / 60f, 1f, "a spell holds the most flashes");
+    }
 }

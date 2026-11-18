@@ -286,9 +286,27 @@ Numbers only: how it looks is B66, steering by sound in it B67.
 - `Lightning`: from the storms, fixed by the seed and the clock
   (`Bolt.shader`). `Lightning.Seen` counts each storm's flashes seen. A flash
   lights only the cloud round it (B78, `sky-and-light.md`); flashes fall
-  nearer a storm's middle, about one every 7 s
-  at its height (`Lightning.share` 0.35). Thunder plays through `Voices`
+  nearer a storm's middle. Thunder plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
+- How often a storm flashes is its own (B108), a sign of its strength:
+  `Storms.Flash(size, storm, towers)` is a share of
+  `Storms.MostFlashesAMinute` (20, one every 3 s), and
+  `Storms.FlashesAMinute` turns it into flashes a minute. By its size
+  (`Storms.FlashStrength`): none under 0.2, a light storm at most 0.5 a
+  minute (a flash or two in its life), a middling one 0.5 to 5, a great one
+  10 to 20. Over its life (`Storms.Heart`): half that when it comes
+  overhead, the most in the middle of its time overhead, half again as it
+  goes; a great one's towers flash at 0.3 of it before it comes. The
+  clock is cut into `Lightning.spell`s (2.4 s) and a storm flashes in a
+  share of them fixed by the seed, at most one a spell. A front's storm cell
+  flashes as a middling-to-great one of size 0.75; the weather set by hand
+  (`Sky.force`) by its `size`, or as the greatest if it has none. The
+  brightness of a flash follows the storm's size.
+- `dotnet core/Weather/bin/Debug/net8.0/weather.dll lightning <place> <days> <km>`
+  (after `dotnet build core/Weather`; `WeatherTables.Lightning`): each storm
+  within `km` of a place over the days, its kind, size, how many towers
+  (the storms round home come together), its flashes a minute at its height
+  and in all, and each kind's range.
 - With the game hurried (F5's `GameClock.Speed` times Shift F5's
   `Multiplier` over 1, B78), only the first flash of each stretch of the
   clock `Lightning.DrawnApart` (0.5 s) times that rate long, among every
