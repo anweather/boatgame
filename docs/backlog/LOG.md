@@ -1940,3 +1940,40 @@ entry is in `docs/backlog/README.md`.
     above shades the air over the viewer.
 - For the user: are the rays now too strong at 10 degrees up, where the sky above the field goes slate-blue
   (`more-before-after.jpg`, `rays-before-after.jpg`)? And at sunset, where B62's faint rays are now deep?
+
+## B59 Calm, as weather (2026-11-17, Blocked: the rate of calms in stormy waters)
+- Did: calm is a kind of weather in one file (`Scripts/Sea/Calm.cs`, a line in `core/World/World.csproj`): a lattice of
+  calm sites 9 km apart, a place belonging to its nearest, so a calm covers a region 6.5 to 8.6 km across; each site one
+  calm a period (`calmDays` 2) at a moment from the seed, moved to the nearest stretch with no storm's sign and a light
+  fronts' wind at its middle and shortened to fit (not under `calmLeast` 4 min), and at a place giving way to a storm's
+  signs and a fresh fronts' wind. The wind eases in steps from `calmSignMinutes` (4) before, is dead 4 to 8 min, then
+  comes back in a gust half as strong again. It scales the fronts' own wind (`WeatherCells.Wind`, so the sea's memory
+  goes still too), the breezes and the felt wind's floor; none under the forced storm or a bench view's held weather.
+  `weather.mjs calm`, the forecast lists each calm and its signs, `pace.mjs calm`, `WeatherAhead.CalmIn`, `CalmTests`.
+- Proved (branch `task/B59-glassy-calm`, 60e9002, from bf778d3):
+  - `weather.mjs calm --both` over 60 hours: village 88 calms (0.98 of the set rate), crossing 88 (0.98), across40 47
+    (0.52), across60 64 (0.71), **across20 4 (0.04): fails 0.5 to 2**. None meets a storm overhead anywhere; none with a
+    storm's sign (0.4) showing. The Editor and .NET identical.
+  - In a calm's middle the wind at most 0.00 m/s at the village, 0.18 at across40. The first five at the village: signs
+    in order, none bare, the first (the wind easing) 3.7 min ahead; each calm 4.2 to 8.2 min there.
+  - In play (`pace.mjs calm`, 1.5 km off the dock, raft at 1.60 m/s before the signs): the wind died 0.1 s from the
+    forecast and came back 0.2 s from it; the raft's speed fell below 0.2 m/s 1.5 s after the wind died, slowest
+    0.006 m/s, but the swell rocked it between 0.07 and 0.45 m/s through the calm (no wind on it).
+  - `dotnet test core`: 62 passed, 1 failed (the rate test, across20); `tests.mjs`: the same one failed, all else passed
+    (20 classes); `weather.mjs kept` rewritten (16 questions, two calm ones added), all identical in .NET; tool tests 56
+    passed; lint no errors. `WeatherTests`' fronts tests now hold calms off as they hold storms off.
+  - Scripted run against this Mac's run from bf778d3: quick unchanged (0b838e993080, only slowest frames). Full
+    363b16d670c9 to 68fe9b05c061: lines 5 (106 to 105 m), 11 (1.19 to 1.18 m/s), 13 (aground 34 to 35 s), 15 (washed up,
+    raft 40 to 33 m) and 16 (own sail 26 to 38 m, woven 43 to 35 m) moved; inferred, not traced: those open-sea scenes
+    now meet a calm's signs or the gust after one. Line 16 is known not to measure the sail since B61.
+- Layers: lint; compile and EditMode tests; the core tests; tool tests; quick and full scripted runs (before and after).
+  Not run: build and two players (the pace's settings go by W01's declarations, shared byte for byte, 27 of 48 now;
+  nothing else shared changed), frame rate (nothing drawn changed; the wind gains a cached calm plan per site).
+- Not proved: the clouds standing still is a sign in the numbers only: the sky does not draw it (for the look, B65 or
+  the sky's). The gust's dark water after a calm is B65's.
+- Found on the way: a storm's sign (0.4) stands at across20 76% of the time, at across40 49%, across60 50% (storms every
+  1.5 days of 20 min with 6 min of signs); at across20 the storm-free stretches of 11 min or more number 21 in 60 hours
+  (39 counting the veils only), so no calm of 4 min with 4 min of signs can reach half the set rate there.
+- For the user: calms can never meet a storm or its signs, and in stormy waters there is no room for them: is a lower
+  rate there right (calms mostly in the home waters and between storms), or may a calm come under a storm's early signs
+  (before its towers: "the calm before the storm"), or should the rate line count only the home waters?
