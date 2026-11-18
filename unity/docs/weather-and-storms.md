@@ -38,13 +38,14 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | `quietDays` | 1 | the quiet start | `-quiet-days` |
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
-| `seasKm` | 25 | the stormy seas' middle from the home island | `-seas-km` |
+| `seasKm` | 40 (B101; 25 before) | the stormy seas' middle from the home island, out of sight of home (30 km) | `-seas-km` |
 | `seasWideKm` | 12 | the stormy seas across | `-seas-wide-km` |
 | `seasShare` | 0.8 | share of time a storm is overhead there; 0 takes them away | `-seas-share` |
 | `seasGreat` | 0.7 | share of great storms there | `-seas-great` |
 | `homeKm` | 6 | how far from the home island's middle no storm comes overhead (B55) | `-home-km` |
 | `homeFadeKm` | 4 | how far past that the calm fades out | `-home-fade-km` |
 | `homeShare` | 0 | how stormy the home waters are against anywhere else; 1 makes them like anywhere else (a story's storm could raise it later) | `-home-share` |
+| `homeSightKm` | 32 | how far from the home island's middle the storms come at one time together (B101), so from home a storm is in sight about a third of the time; 0 lets each come at its own | `-home-sight-km` |
 | `seaBreeze` | 2 | the sea breeze's strength at most, in wind levels; 0 takes it away (B61) | `-sea-breeze` |
 | `landBreeze` | 3 | the land breeze's strength at most; 0 takes it away | `-land-breeze` |
 | `breezeKm` | 3 | how far out from the shore the breezes reach: whole for the first quarter, gone at it | `-breeze-km` |
@@ -267,6 +268,17 @@ Numbers only: how it looks is B66, steering by sound in it B67.
   the fronts' wind eased there, `Storms.Calmed` (called from
   `WeatherCells.Wind`: over `HomeKnee`, 13 m/s, it rises ever more slowly
   toward `HomeCeiling`, 18 m/s, wind level 3.7).
+- The storms around home together (B101): a site within `homeSightKm` of the
+  home island's middle and outside the stormy seas (`Storms.Together`) takes
+  no third of a period from its neighbours: they all storm in one window a
+  period, the window moved each period by the seed as one site's storm would
+  be, each site within `TogetherSpread` (0.08 of a period) of it, all of one
+  size (drawn for the window, so a place between sites meets one storm of
+  that size rather than the mean of several). How often a
+  storm comes over each place is unchanged; from home a storm stands within
+  30 km about a third of the time, in stretches of about 11 minutes. Not
+  with `homeShare` 1 (B50's again). `weather.mjs home` prints the share
+  within 30 km and its longest clear and stormy stretches.
 - For a tool: `Storms.Strongest`, `SiteAt`.
 
 ## Lightning and the storm's look

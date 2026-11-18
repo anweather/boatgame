@@ -5,7 +5,8 @@ using UnityEngine;
 // one is overhead and how long its signs come before it are as set; none in the quiet start; each comes with its
 // signs in order; most are light and about one in five great, not on a beat; the dial scales them, and what a storm
 // does rises with its size. The home waters (B55) have none overhead, with storms in sight beyond them, and the
-// fronts' wind eased; as stormy as anywhere they are B50's again.
+// fronts' wind eased; as stormy as anywhere they are B50's again. From home a storm is in sight (within 30 km) about a
+// third of the time, the storms around home coming together (B101).
 public class StormTests
 {
     const int Seed = 1;
@@ -218,6 +219,68 @@ public class StormTests
             if (any) seen++;
         }
         Assert.GreaterOrEqual(seen, samples / 2, $"towers in sight {seen} of {samples} times");
+    }
+
+    static (double share, double clearMost, double stormyMost, int stretches) InSightWithin30Km(Vector2 at, double from, double span, PaceSettings pace)
+    {
+        const double step = 60.0;
+        var s = new WeatherCells.Systems();
+        int samples = 0, seen = 0, clear = 0, stormy = 0, clearMost = 0, stormyMost = 0, stretches = 0;
+        for (double t = from; t < from + span; t += step)
+        {
+            Storms.Gather(Seed, pace.Weather(t), pace, at, 30000f, s);
+            bool any = false;
+            for (int k = 0; k < Storms.Count(s) && !any; k++)
+                any = s.sites[k].towers >= WeatherAhead.TowersAt && (s.sites[k].at - at).magnitude <= 30000f;
+            samples++;
+            if (any)
+            {
+                seen++;
+                if (stormy == 0) stretches++;
+                clear = 0;
+                stormyMost = System.Math.Max(stormyMost, ++stormy);
+            }
+            else
+            {
+                stormy = 0;
+                clearMost = System.Math.Max(clearMost, ++clear);
+            }
+        }
+        return ((double)seen / samples, clearMost * step, stormyMost * step, stretches);
+    }
+
+    [Test]
+    public void FromHomeAStormIsInSightAboutAThirdOfTheTime()
+    {
+        var pace = PaceSettings.Default;
+        double quiet = Storms.QuietSeconds(pace), day = pace.DaySeconds;
+        foreach (var at in HomePlaces)
+        {
+            var (share, clearMost, stormyMost, stretches) = InSightWithin30Km(at, quiet, 3 * day, pace);
+            Assert.That(share >= 0.25 && share <= 0.4, $"from {at} a storm within 30 km {share:P1} of three days");
+            Assert.GreaterOrEqual(stretches, 2, $"from {at} the storms in sight come in {stretches} stretches");
+            Assert.Less(stormyMost, day, $"from {at} the longest stretch with one in sight {stormyMost / 60:0} min");
+            Assert.Less(clearMost, 1.5 * day, $"from {at} the longest clear stretch {clearMost / 60:0} min");
+            var (longer, _, _, _) = InSightWithin30Km(at, quiet, 60 * day, pace);
+            Assert.That(longer >= 0.25 && longer <= 0.4, $"from {at} a storm within 30 km {longer:P1} of sixty days");
+        }
+        var apart = pace;
+        apart[Storms.HomeSightKm] = 0f;
+        Assert.Greater(InSightWithin30Km(HomePlaces[0], quiet, 3 * day, apart).share, 0.9, "each storm at its own time");
+    }
+
+    [Test]
+    public void AsStormyAsAnywhereTheStormsAroundHomeKeepTheirOwnTimes()
+    {
+        var at = HomePlaces[0] + new Vector2(0f, 12000f);
+        var together = WeatherAhead.Storms(Seed, at, 0.0, 20 * Storms.Period(PaceSettings.Default), PaceSettings.Default);
+        var apart = PaceSettings.Default;
+        apart[Storms.HomeSightKm] = 0f;
+        var own = WeatherAhead.Storms(Seed, at, 0.0, 20 * Storms.Period(apart), apart);
+        Assert.That(System.Math.Abs(together.Count - own.Count) <= 2, $"{together.Count} storms 12 km off together, {own.Count} each at its own time");
+        var anywhere = Anywhere;
+        anywhere[Storms.HomeSightKm] = 0f;
+        Assert.AreEqual(WeatherAhead.Storms(Seed, at, 0.0, 20 * Storms.Period(Anywhere), Anywhere).Count, WeatherAhead.Storms(Seed, at, 0.0, 20 * Storms.Period(anywhere), anywhere).Count, "as stormy as anywhere, no storm moves");
     }
 
     [Test]

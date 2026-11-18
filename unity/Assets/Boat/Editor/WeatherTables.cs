@@ -396,7 +396,7 @@ public static class WeatherTables
         var waves = new SeaWaves();
         var energy = new float[SeaWaves.BankSize];
         var scratch = new float[SeaWaves.BankSize];
-        int samples = 0, seen = 0, seenNear = 0, run = 0, runMost = 0, k = 0;
+        int samples = 0, seen = 0, seenNear = 0, run = 0, runMost = 0, k = 0, clear = 0, clearMost = 0, stormy = 0, stormyMost = 0;
         double runMostEnds = from;
         float nearMost = 0f, nearLeast = float.MaxValue, windMost = 0f, seaMost = 0f;
         double windAt = from, seaAt = from;
@@ -415,7 +415,17 @@ public static class WeatherTables
                 near = Mathf.Min(near, d);
             }
             samples++;
-            if (near <= 30000f) seenNear++;
+            if (near <= 30000f)
+            {
+                seenNear++;
+                clear = 0;
+                stormyMost = System.Math.Max(stormyMost, ++stormy);
+            }
+            else
+            {
+                stormy = 0;
+                clearMost = System.Math.Max(clearMost, ++clear);
+            }
             if (near < float.MaxValue)
             {
                 seen++;
@@ -448,7 +458,7 @@ public static class WeatherTables
         float home = Storms.Home(place, centre, pace);
         return string.Join("|", name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), ((place - centre).magnitude / 1000f).ToString("0.0", Inv), home.ToString("0.00", Inv),
             said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), samples, seen, (runMost * step).ToString("0", Inv), runMostEnds.ToString("0", Inv), nearLeast.ToString("0", Inv), nearMost.ToString("0", Inv),
-            windMost.ToString("0.00", Inv), windAt.ToString("0", Inv), seaMost.ToString("0.00", Inv), seaAt.ToString("0", Inv), seenNear);
+            windMost.ToString("0.00", Inv), windAt.ToString("0", Inv), seaMost.ToString("0.00", Inv), seaAt.ToString("0", Inv), seenNear, (clearMost * step).ToString("0", Inv), (stormyMost * step).ToString("0", Inv));
     }
 
     public static string Waves(int seed, PaceSettings pace, int count)
