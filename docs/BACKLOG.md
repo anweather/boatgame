@@ -69,7 +69,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B55 | Peaceful home waters: no storm comes overhead near the home island (but for the first trip's gust), while storms stand on the horizon often enough to be watched and learned from | M | done | builder (pc) | B50 |  | `docs/backlog/B55-peaceful-home-waters.md` |
 | W01 | A kind of weather is one pattern: its settings, sharing, saving, forecast and warning signs declared once, so calm and fog are mostly their own numbers (storms, home waters, stormy seas and breezes moved onto it) | M | done | builder (mac) | T08, B61 |  | `docs/backlog/W01-a-kind-of-weather.md` |
 | B59 | Calm, as weather: now and then the wind dies over a region for 4 to 8 minutes, with its warning signs (numbers, in the core) | S | done | builder (mac) | W01 |  | `docs/backlog/B59-glassy-calm.md` |
-| B65 | The sea in a calm: glass, sharp reflections, only the swell; the wind coming back as dark water | S | doing | builder (pc) | B59 |  | `docs/backlog/B65-the-sea-in-a-calm.md` |
+| B65 | The sea in a calm: glass, sharp reflections, only the swell; the wind coming back as dark water | S | done | builder (pc) | B59 |  | `docs/backlog/B65-the-sea-in-a-calm.md` |
 | B60 | Fog, as weather: banks round dawn and after rain, light winds only, how far you can see (numbers, in the core) | S | doing | builder (mac) | W01 |  | `docs/backlog/B60-fog.md` |
 | B66 | How fog looks: the sea closes in to a few dozen metres, lights glow, things loom | M | ready | builder (pc) | B60 |  | `docs/backlog/B66-how-fog-looks.md` |
 | B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (pc) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
