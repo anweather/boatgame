@@ -269,7 +269,9 @@ now; releases only when asked). From 2026-11-16 and 17:
   in a git worktree on this PC instead (`.claude/worktrees/`; light, no Editor, but it shares the CPU with a
   bench run). It pushes a `task/<id>-...` branch and never merges; the PC's builder compiles it, runs the
   EditMode tests, `node tools/weather.mjs kept` in the Editor (commit it), the quick scripted run, and
-  merges. First: B101 on `task/B101-fewer-storms` (built, waits for the Unity merge). Next: B105, B108.
+  merges. Stacked, each on the last, all waiting for one Unity merge: B101 `task/B101-fewer-storms`, B108
+  `task/B108-lightning-varies` (lightning by storm size; table `weather.dll lightning village 6 30`),
+  B105 `task/B105-storms-drift` (building). Merge the top branch; update line "lightning about every 7 s".
 
 
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
