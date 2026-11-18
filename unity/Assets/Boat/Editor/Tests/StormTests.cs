@@ -6,7 +6,8 @@ using UnityEngine;
 // signs in order; most are light and about one in five great, not on a beat; the dial scales them, and what a storm
 // does rises with its size. The home waters (B55) have none overhead, with storms in sight beyond them, and the
 // fronts' wind eased; as stormy as anywhere they are B50's again. From home a storm is in sight (within 30 km) about a
-// third of the time, the storms around home coming together (B101).
+// third of the time, the storms around home coming together (B101). Each storm drifts downwind at its kind's speed, the same on
+// a second run, and near home turns aside or dies rather than come nearer than its site (B105).
 public class StormTests
 {
     const int Seed = 1;
@@ -314,7 +315,7 @@ public class StormTests
                 for (int k = 0; k < Storms.Count(s); k++)
                 {
                     var site = s.sites[k];
-                    if (site.towers <= 0f || (site.at - at).magnitude > 12000f || Storms.Seas(site.at, seas, pace) > 0f) continue;
+                    if (site.towers <= 0f || (site.ground - at).magnitude > 12000f || Storms.Seas(site.ground, seas, pace) > 0f) continue;
                     if (!heights.TryGetValue(site.key, out var was)) was.first = t;
                     heights[site.key] = (site.size, Mathf.Max(was.height, Storms.FlashesAMinute(site.flash)), was.first, t);
                 }
@@ -336,5 +337,117 @@ public class StormTests
         Assert.Greater(great, 0, "some are great");
         Assert.Greater(Storms.Flash(0.9f, Storms.Heart(120f, 240f), 0f), 1.8f * Storms.Flash(0.9f, Storms.Heart(0f, 240f), 0f), "a storm flashes most in its heart");
         Assert.LessOrEqual(Storms.FlashesAMinute(Storms.Flash(1f, 1f, 1f)) * 2.4f / 60f, 1f, "a spell holds the most flashes");
+    }
+
+    static System.Collections.Generic.List<(int key, float size, System.Collections.Generic.List<(double t, Vector2 at, float towers, float storm)> track)> Tracks(PaceSettings pace, Vector2 around, float within, double from, double span)
+    {
+        var s = new WeatherCells.Systems();
+        var byKey = new System.Collections.Generic.Dictionary<(int, Vector2), int>();
+        var all = new System.Collections.Generic.List<(int key, float size, System.Collections.Generic.List<(double t, Vector2 at, float towers, float storm)> track)>();
+        for (double t = from; t < from + span; t += 60.0)
+        {
+            Storms.Gather(Seed, pace.Weather(t), pace, around, within, s);
+            for (int k = 0; k < Storms.Count(s); k++)
+            {
+                var site = s.sites[k];
+                if (site.towers <= 0f || (site.ground - around).magnitude > within) continue;
+                if (!byKey.TryGetValue((site.key, site.ground), out int n))
+                {
+                    byKey[(site.key, site.ground)] = n = all.Count;
+                    all.Add((site.key, site.size, new System.Collections.Generic.List<(double, Vector2, float, float)>()));
+                }
+                all[n].track.Add((t, site.at, site.towers, site.storm));
+            }
+        }
+        return all;
+    }
+
+    [Test]
+    public void AStormDriftsDownwindAtItsKindsSpeed()
+    {
+        var pace = Anywhere;
+        var seas = Storms.SeasMiddle(Seed, pace);
+        var steering = WeatherCells.Steering(Seed);
+        double from = Storms.QuietSeconds(pace) + 60.0, span = 3 * pace.DaySeconds;
+        var shown = new System.Collections.Generic.HashSet<string>();
+        int checkedStorms = 0;
+        foreach (var at in Places)
+        {
+            var tracks = Tracks(pace, at, 9000f, from, span);
+            var again = Tracks(pace, at, 9000f, from, span);
+            Assert.AreEqual(tracks.Count, again.Count, $"how many storms near {at} on a second run");
+            for (int n = 0; n < tracks.Count; n++)
+            {
+                var (key, size, track) = tracks[n];
+                Assert.AreEqual(key, again[n].key);
+                for (int m = 0; m < track.Count; m++) Assert.AreEqual(track[m], again[n].track[m], $"storm {key} the same on a second run");
+                if (track.Count < 5 || track[0].t <= from || track[track.Count - 1].t >= from + span - 60.0 || Storms.Seas(track[0].at, seas, pace) > 0f) continue;
+                var gone = track[track.Count - 1].at - track[0].at;
+                double minutes = (track[track.Count - 1].t - track[0].t) / 60.0;
+                float speed = gone.magnitude / (float)(minutes * 60.0);
+                Assert.AreEqual(Storms.Speed(size), speed, 0.01f, $"storm {key} of size {size}");
+                Assert.GreaterOrEqual(Vector2.Dot(gone.normalized, steering), Mathf.Cos(Storms.Veer) - 1e-3f, $"storm {key} drifts downwind");
+                for (int m = 1; m < track.Count; m++)
+                    Assert.AreEqual(Storms.Speed(size) * 60f, (track[m].at - track[m - 1].at).magnitude, 1f, $"storm {key} at {track[m].t}");
+                checkedStorms++;
+                string kind = Storms.Kind(size);
+                if (!shown.Add(kind)) continue;
+                var line = new System.Text.StringBuilder($"a {kind} storm (size {size:0.00}) near ({at.x:0}, {at.y:0}): {track.Count} min with towers, {gone.magnitude / 1000f:0.0} km at {speed:0.00} m/s toward {Mathf.Atan2(gone.x, gone.y) * Mathf.Rad2Deg:0} deg;");
+                foreach (var (t, p, towers, storm) in track) line.Append($" {(t - track[0].t) / 60.0:0}: ({p.x:0}, {p.y:0}) towers {towers:0.00} storm {storm:0.00};");
+                TestContext.WriteLine(line.ToString());
+            }
+        }
+        TestContext.WriteLine($"{checkedStorms} storms' tracks checked");
+        Assert.Greater(checkedStorms, 10);
+        Assert.AreEqual(3, shown.Count, "a light, a middling and a great one shown");
+    }
+
+    [Test]
+    public void AStormTurnsOrDiesBeforeTheHomeWaters()
+    {
+        var pace = PaceSettings.Default;
+        var home = IslandPlan.Home(Seed).centre;
+        float homeKm = pace[Storms.HomeKm] * 1000f;
+        var s = new WeatherCells.Systems();
+        double from = Storms.QuietSeconds(pace), span = 60 * pace.DaySeconds;
+        float nearest = float.MaxValue, overheadNearest = float.MaxValue, atHome = 0f, turned = 0f;
+        int storms = 0;
+        var keys = new System.Collections.Generic.HashSet<(int, Vector2)>();
+        var turnedKeys = new System.Collections.Generic.HashSet<(int, Vector2)>();
+        for (double t = from; t < from + span; t += 60.0)
+        {
+            Storms.Gather(Seed, pace.Weather(t), pace, home, 30000f, s);
+            for (int k = 0; k < Storms.Count(s); k++)
+            {
+                var site = s.sites[k];
+                if (site.storm <= 0f && site.towers <= 0f) continue;
+                if (keys.Add((site.key, site.ground))) storms++;
+                float d = (site.at - home).magnitude, r0 = (site.ground - home).magnitude;
+                if (r0 < 16000f && site.at != site.ground && Mathf.Abs(d - r0) < 1f) turnedKeys.Add((site.key, site.ground));
+                nearest = Mathf.Min(nearest, d);
+                if ((site.ground - home).magnitude < 16000f && d < (site.ground - home).magnitude - 1f) turned = Mathf.Max(turned, (site.ground - home).magnitude - d);
+            }
+            for (int r = 0; r <= 20; r++)
+                for (int b = 0; b < 16; b++)
+                {
+                    float a = b * Mathf.PI / 8f, km = r * 500f;
+                    var l = default(WeatherCells.Local);
+                    float sized = 0f, sizes = 0f;
+                    Storms.Add(home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * km, s, ref l, ref sized, ref sizes);
+                    if (l.storm >= WeatherAhead.StormOverhead) overheadNearest = Mathf.Min(overheadNearest, km);
+                }
+            foreach (var place in HomePlaces)
+            {
+                var l = default(WeatherCells.Local);
+                float sized = 0f, sizes = 0f;
+                Storms.Add(place, s, ref l, ref sized, ref sizes);
+                atHome = Mathf.Max(atHome, l.storm);
+            }
+        }
+        TestContext.WriteLine($"{storms} storms within 30 km of home over 60 days: the nearest a storm's middle came {nearest / 1000f:0.0} km, a storm overhead at the nearest {overheadNearest / 1000f:0.0} km, the most storm at the village and the crossing {atHome:0.000}, {turnedKeys.Count} turned aside, the most one within 16 km came nearer than its site {turned:0} m");
+        Assert.Greater(storms, 50);
+        Assert.GreaterOrEqual(nearest, homeKm, "a storm's middle within the home waters");
+        Assert.AreEqual(0f, atHome, "a storm at the village or on the crossing");
+        Assert.AreEqual(0f, turned, "a storm near home came nearer than its own site");
     }
 }
