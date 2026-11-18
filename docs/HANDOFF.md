@@ -269,9 +269,6 @@ now; releases only when asked). From 2026-11-16 and 17:
    - The storms (B50), two left: the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on an
      exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
-   - Fog (B66, done): how thick, the flat grey, the sun's disc, the fire's blur, the grey wall coming: right?
-     Should the wall show from clear water further off (now only once the haze reaches you)? Pictures:
-     `docs/backlog/pictures/B66/`.
    - The study's eight questions (X01, `docs/studies/5e-effects-engine.md`).
    - To play for twenty minutes (P01): nobody has yet.
 
