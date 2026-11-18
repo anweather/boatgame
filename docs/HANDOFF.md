@@ -188,18 +188,16 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
-1. **Three builders now** (T07: a second clone, `C:\Users\Andrew\Development\boatgame-2`, its own Editor,
-   lane `pc2`; a graphics lock in `tools/lib/lock.mjs`). Start each PC builder for ONE task with "`take pc`" or
-   "`take pc2`" in its own folder, never touching the other's folder or Editor (kill an Editor only by its pid).
-   **Memory is the limit:** with both Editors open and full checks running, the PC (31 GB) ran out and Claude Code
-   killed check runs of two tasks (B58, T06, 2026-11-17). Since then the second Editor is closed and one PC
-   builder works; use the second only for light tasks, or with more memory. The PC queue: T06, B53, B59, B62, B56, B60 (fog, after
-   calm), then B63 and T09 need specs.
-2. **The Mac's first queue is done** (T03, B11, B09 done; B10 waits on the user). Sent two more at its end:
-   T05 (every test file runs), B51 (the birds' round in a 20-minute day), then B57 (half of what you carry
-   lost when you wash up); it sends one message when done.
-3. **The weather's next:** W01 (one pattern for a kind of weather; the Mac, after B61), then calm and fog's
-   numbers (B59, B60, either machine, in the core), their look (B65, B66) and steering by sound (B67) on the PC.
+1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
+   started by the curator one task at a time, by id; its order: B73 (glass-sea skip point, running), B74
+   (the glass sea reflects, the stars), B82 (rocks), B81 (the path to the shrine), B85 (palm trunks), B66
+   (fog's look), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
+   the weather code. The Mac loops `take mac` on its own: B75, B76, B79 (the playtest's fixes), B83 (a
+   torch), B84 (looking down), B86, then B45, B63, B41, B37, B57; one message when its lane is empty.
+2. **The user's playtest of 2026-11-17** is `docs/playtests/2026-11-17-the-users-first-playtest.md`;
+   B77, B78, B80 from it are done.
+3. **For the morning:** the user answers the drafts `docs/backlog/H01-heading-design.md` (holding a
+   heading) and `docs/backlog/D03-after-the-village.md` (what comes after the village).
 4. **Ask the user**, none blocking:
    - The storms (B50), six questions: the first hour has one storm (the quiet start); the first trip now ends
      near dusk, so should the world begin before 10:00; storms stand where they form, so should they drift in
