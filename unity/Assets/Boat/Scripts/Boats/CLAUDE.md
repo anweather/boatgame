@@ -17,6 +17,13 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   It lies on the bed where the line reaches it, holds best with three depths
   of line out, and drags past what it holds.
 - What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`).
+- **The forces through a seam (T13):** the sail, the oars, the rudder, the motor
+  and the anchor push an `IBody` (a point's velocity, the mass, the boat's
+  forward, local to world and back, a force at a point), never the Rigidbody.
+  In the game it is `UnityBody`, made once in `Boat.Awake` around the boat's
+  Rigidbody and Transform, forwarding each call. In the core (`dotnet test core`)
+  those five files and `BoatDesign` build with `IBody`, and
+  `core/Tests/BoatForceTests.cs` pushes a plain body (`PlainBody`) in set cases.
 
 ## What `Boat` does
 

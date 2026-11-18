@@ -57,9 +57,9 @@ public class Anchor
     }
 
     /// <summary>One physics step. work: 1 lets line out, -1 hauls in. bed: the ground's height at a place (far below where there is none).</summary>
-    public void Step(Rigidbody body, Transform t, float work, System.Func<Vector2, float> bed, float dt)
+    public void Step(IBody body, float work, System.Func<Vector2, float> bed, float dt)
     {
-        var at = t.TransformPoint(cleat);
+        var at = body.TransformPoint(cleat);
         Pull = 0f;
         Dragging = false;
         if (Out <= 0f && work <= 0.3f) return;
@@ -98,10 +98,10 @@ public class Anchor
 
         // Taut: a stiff spring along the line, damped, at the bow.
         var along = to / far;
-        float k = body.mass * 6f, c = body.mass * 3.5f;
+        float k = body.Mass * 6f, c = body.Mass * 3.5f;
         float pull = Mathf.Max(0f, k * (far - Out) - c * Vector3.Dot(body.GetPointVelocity(at), along));
         // What it holds: all of its grip with three depths of line out, a third of it on a line straight down.
-        Holds = Grip(body.mass) * Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(1.2f, 3f, Out / depth));
+        Holds = Grip(body.Mass) * Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(1.2f, 3f, Out / depth));
         var flat = new Vector3(along.x, 0f, along.z);
         float level = pull * flat.magnitude;
         if (level > Holds)

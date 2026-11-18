@@ -55,4 +55,22 @@ public class UnityMathTests
         Assert.AreEqual(90f, Vector2.SignedAngle(Vector2.right, Vector2.up), 1e-4f);
         Assert.AreEqual(new Vector3(0f, 0f, 1f), Vector3.Cross(Vector3.right, Vector3.up));
     }
+
+    [Test]
+    public void EulerTurnsAsUnityDoesAndProjectOnPlaneFlattens()
+    {
+        var right = Quaternion.Euler(0f, 90f, 0f) * Vector3.forward;
+        Assert.AreEqual(1f, right.x, 1e-6f);
+        Assert.AreEqual(0f, right.z, 1e-6f);
+        var down = Quaternion.Euler(90f, 0f, 0f) * Vector3.forward;
+        Assert.AreEqual(-1f, down.y, 1e-6f);
+        var rolled = Quaternion.Euler(0f, 0f, 90f) * Vector3.right;
+        Assert.AreEqual(1f, rolled.y, 1e-6f);
+        var both = Quaternion.Euler(0f, 90f, 0f) * (Quaternion.Euler(90f, 0f, 0f) * Vector3.up);
+        var euler = Quaternion.Euler(90f, 90f, 0f) * Vector3.up;
+        Assert.AreEqual(both.x, euler.x, 1e-6f);
+        Assert.AreEqual(both.z, euler.z, 1e-6f);
+        Assert.AreEqual(new Vector3(3f, 0f, 4f), Vector3.ProjectOnPlane(new Vector3(3f, 7f, 4f), Vector3.up));
+        Assert.AreEqual(new Vector3(3f, 7f, 4f), Vector3.ProjectOnPlane(new Vector3(3f, 7f, 4f), Vector3.zero));
+    }
 }

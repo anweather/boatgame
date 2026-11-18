@@ -22,15 +22,15 @@ public class Motor
         low = -d.depth - 0.25f;
     }
 
-    public void Apply(Rigidbody body, Transform t, Sea sea, float rudderAngle)
+    public void Apply(IBody body, System.Func<Vector3, float> seaHeightAt, float rudderAngle)
     {
         InWater = false;
         if (push <= 0f) return;
-        Vector3 at = t.TransformPoint(new Vector3(0f, low, aft));
-        InWater = sea.HeightAt(at) > at.y;
+        Vector3 at = body.TransformPoint(new Vector3(0f, low, aft));
+        InWater = seaHeightAt(at) > at.y;
         if (!InWater || Mathf.Abs(throttle) < 0.01f) return;
         // (Turning the bow to starboard: the push swings to port of the stern.)
-        Vector3 way = t.TransformDirection(Quaternion.Euler(0f, -rudderAngle * 0.7f, 0f) * Vector3.forward);
+        Vector3 way = body.TransformDirection(Quaternion.Euler(0f, -rudderAngle * 0.7f, 0f) * Vector3.forward);
         float speed = Vector3.Dot(body.GetPointVelocity(at), way) * Mathf.Sign(throttle);
         float grip = Mathf.Clamp01(1f - speed / topSpeed);
         // Astern a propeller pushes far less.

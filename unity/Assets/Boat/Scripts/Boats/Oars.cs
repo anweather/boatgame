@@ -27,7 +27,7 @@ public class Oars
         forward = 0f;
     }
 
-    public void Apply(Rigidbody body, Transform t, float waterline, float dt)
+    public void Apply(IBody body, float waterline, float dt)
     {
         if (rowers <= 0 || (Mathf.Abs(port) < 0.01f && Mathf.Abs(starboard) < 0.01f))
         {
@@ -40,15 +40,15 @@ public class Oars
         // A stroke: the drive, then the recovery. Its average is 1.
         float surge = 1f + 0.85f * Mathf.Sin(Stroke * 2f * Mathf.PI);
         float perSide = push * rowers * 0.5f * surge;
-        Side(body, t, -beam, port, perSide, waterline);
-        Side(body, t, beam, starboard, perSide, waterline);
+        Side(body, -beam, port, perSide, waterline);
+        Side(body, beam, starboard, perSide, waterline);
     }
 
-    void Side(Rigidbody body, Transform t, float x, float effort, float perSide, float waterline)
+    void Side(IBody body, float x, float effort, float perSide, float waterline)
     {
         if (Mathf.Abs(effort) < 0.01f) return;
-        Vector3 at = t.TransformPoint(new Vector3(x, waterline, forward));
-        Vector3 ahead = Vector3.ProjectOnPlane(t.forward, Vector3.up).normalized;
+        Vector3 at = body.TransformPoint(new Vector3(x, waterline, forward));
+        Vector3 ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up).normalized;
         float speed = Vector3.Dot(body.GetPointVelocity(at), ahead) * Mathf.Sign(effort);
         float grip = Mathf.Clamp01(1f - speed / strokeSpeed);
         body.AddForceAtPosition(ahead * (effort * perSide * grip), at);
@@ -73,11 +73,11 @@ public class Rudder
         low = -d.depth * 0.8f;
     }
 
-    public void Apply(Rigidbody body, Transform t, Vector3 water)
+    public void Apply(IBody body, Vector3 water)
     {
-        Vector3 at = t.TransformPoint(new Vector3(0f, low, aft));
+        Vector3 at = body.TransformPoint(new Vector3(0f, low, aft));
         Vector3 flowWorld = water - body.GetPointVelocity(at);
-        Vector3 flow = t.InverseTransformDirection(flowWorld);
+        Vector3 flow = body.InverseTransformDirection(flowWorld);
         flow.y = 0f;
         float speed = flow.magnitude;
         if (speed < 0.05f || area <= 0f) return;
@@ -90,6 +90,6 @@ public class Rudder
         float cl = 2f * Mathf.PI * Mathf.Sin(alpha) * Mathf.Clamp01(1.6f - Mathf.Abs(alpha) * Mathf.Rad2Deg / 25f);
         Vector3 lift = new Vector3(f.z, 0f, -f.x) * (0.5f * WaterDensity * speed * speed * area * cl);
         Vector3 drag = f * (0.5f * WaterDensity * speed * speed * area * (0.02f + 0.6f * Mathf.Sin(alpha) * Mathf.Sin(alpha)));
-        body.AddForceAtPosition(t.TransformDirection(lift + drag), at);
+        body.AddForceAtPosition(body.TransformDirection(lift + drag), at);
     }
 }

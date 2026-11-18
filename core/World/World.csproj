@@ -26,6 +26,11 @@
     <Compile Include="$(Game)Life/BirdKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Colony.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Shoal.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/IBody.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/Sail.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/Oars.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/Motor.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/Anchor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
