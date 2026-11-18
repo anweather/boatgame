@@ -278,6 +278,8 @@ now; releases only when asked). From 2026-11-16 and 17:
    - The storms (B50), two left: the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on an
      exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
+   - The swell (H02, B112 done): a roll of 3 to 5 degrees at most abeam, 2 ahead: the clear but gentle wanted?
+     (Curator accepted: the woven sail +10%, from its size, now the raft's own is not held back.)
    - The study's eight questions (X01, `docs/studies/5e-effects-engine.md`).
    - To play for twenty minutes (P01): nobody has yet.
 
@@ -307,8 +309,10 @@ now; releases only when asked). From 2026-11-16 and 17:
   the cloud (`claude/T13-boat-forces-seam`, trig_01XEK9SY5ynjUetzcLdaNJc2), alongside T12; each next one
   starts in the cloud when the last pushes, built on its branch. T14 running (`claude/T14-hull-in-the-core`,
   trig_01D1CzYWmYvSN7GtiYDe6spZ, on T13 + T12). B109, T12, T13 merged as one batch (24 min against about an hour one by one). T17 (fast core tests) in
-  the cloud (`claude/T17-fast-core-tests`, trig_012rNDzZh4CWY8vjeTbGC2P5). The PC: H02's steeper swell
-  (the user: about 100 m, 1.2 m, felt) with B112 (keep way in it).
+  the cloud (`claude/T17-fast-core-tests`, trig_012rNDzZh4CWY8vjeTbGC2P5). H02 and B112 done (the cause: the water's sideways
+  speed was taken from the sharpened drawn waves, 2.5 to 4 times too fast).
+- **The world's edges (the user, 2026-11-18):** wraps east to west, 40 squares around by 20 (W02), an ice
+  wall north (W03), a sand coast and sandstorm south (W04).
   Merged: the storm stack, B88, H02's core part (the raft loses way in the new swell: B112).
 
 

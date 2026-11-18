@@ -17,6 +17,9 @@ Also (found by B87): `tools/calm.cs` labels the small waves' wind "wind 1.00 m/s
 
 Also (found merging H02): `tools/tests.mjs` can lose the FAIL lines (it showed only "3 failed"; the class alone showed them); and no bench view draws the swell the game now draws (they fix it at 0.6 m): add one that does.
 
+Also (found by H02): in the Editor `Castaway.SkipToSea` does nothing until the game is begun
+(`Castaway.Begin`, as `glass.mjs` does); make every tool that skips begin first, or make the skip begin it.
+
 ## Done when
 
 - Each tool run once, by name, with its output in the log; `node --test "tools/**/*.test.mjs"` with a test where one fits; lint clean.

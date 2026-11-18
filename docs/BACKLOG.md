@@ -94,6 +94,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B115 | A storm's swell arrives before the storm, from its quarter: an early warning (the user) | S | ready | builder (pc) | H02, B105 |  | `docs/backlog/B115-a-storms-swell-comes-first.md` |
 | B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90 |  | `docs/backlog/B116-swell-under-a-calm.md` |
 | B117 | A second, weaker swell from another quarter, so steering by the swell takes learning (the user: later) | S | later | builder (pc) | H02 |  |  |
+| B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | ready | builder (pc) |  |  | `docs/backlog/B118-swell-crests-readable.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | H02 | A swell to steer by: on a crossing a long swell runs steady from one quarter, felt in the boat and seen on the water (the user, H01) | S | done | builder (pc) | H01 |  | `docs/backlog/H02-the-swell-to-steer-by.md` |
@@ -151,6 +152,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
+| W02 | The world wraps east to west: 40 squares around (240 km) by 20 north to south (the user) | S | ready | builder (pc) |  |  | `docs/backlog/W02-the-world-wraps.md` |
+| W03 | The ice wall in the north: colder sea, fog, drifting ice, a towering calving cliff (the user) | S | ready | builder (pc) | W02 |  | `docs/backlog/W03-the-ice-wall.md` |
+| W04 | The long sand coast in the south, dunes, and a sandstorm beyond that turns you back (the user) | S | ready | builder (pc) | W02 |  | `docs/backlog/W04-the-sand-coast-and-storm.md` |
 | B82 | Rocks on the islands: boulders and outcrops on slopes, beaches and by the coming path, from the 5e game's if good (the user) | M | done | builder (pc) |  |  | `docs/backlog/B82-rocks.md` |
 | B81 | A winding path up the home island's hill to a shrine at the top, to watch the storms and the sunrise from (the user) | M | done | builder (pc) | B82 |  | `docs/backlog/B81-the-path-to-the-shrine.md` |
 | B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | done | builder (mac) |  |  | `docs/backlog/B11-washed-up.md` |
