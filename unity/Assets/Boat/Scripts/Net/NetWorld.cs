@@ -80,6 +80,12 @@ public class NetWorld : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
+    public void StandRpc(int id, int slot, Vector3 at, Quaternion turn)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Stand(LooseThings.Instance.Find(id), slot, at, turn);
+    }
+
+    [Rpc(SendTo.Server)]
     public void FitRpc(int id, NetworkBehaviourReference onto)
     {
         if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.Fit(LooseThings.Instance.Find(id), net.Boat);
@@ -142,7 +148,8 @@ public class NetWorld : NetworkBehaviour
                 var now = things.Shared(things.All[i]);
                 var was = loose[i];
                 if (now.state != was.state || now.who != was.who || now.hand != was.hand || now.slot != was.slot || now.on != was.on
-                    || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f) loose[i] = now;
+                    || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f
+                    || Mathf.Abs(now.flame - was.flame) > 0.02f || (now.flame > 0f) != (was.flame > 0f)) loose[i] = now;
             }
         bool pulled = pulls.Count == Flax.Pulls.Count;
         for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Equals(Flax.Pulls[i]);

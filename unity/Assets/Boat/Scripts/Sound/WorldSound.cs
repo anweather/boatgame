@@ -99,11 +99,16 @@ public class WorldSound : MonoBehaviour
             v.source.transform.position = at;
             fires.Add(v);
         }
-        for (int i = 0; i < fires.Count && i < village.FireCount; i++)
+        for (int i = 0; i < fires.Count; i++)
         {
+            if (i >= village.FireCount)
+            {
+                fires[i].source.volume = 0f;
+                continue;
+            }
             var (at, size) = village.FireAt(i);
             fires[i].source.transform.position = at;
-            fires[i].source.volume = FireLevel * size * (village.Lit ? 1f : BankedShare);
+            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare);
         }
     }
 

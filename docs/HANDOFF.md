@@ -168,6 +168,11 @@ Since the last handoff:
   `unity/docs/` (one topic file an area). **Checks in layers** (`docs/backlog/README.md`): a builder runs the
   layers its change touches. **Short specs, big ones split first** (the next-task skill; `backlog.mjs check`
   fails a ready L task or a spec over six "Done when" lines); calm and fog split by D02, sharing W01.
+- **A torch to carry** (B83, the Mac): the dock's two torches and four spares on a rack by the village's fire are
+  loose things for one hand. A lit one lights the ground and water round it at night; it goes out at once in water,
+  dies down over a minute of steady rain and does not come back by itself; held to the village's fire (or to another
+  burning torch) it lights again. Stood in a holder, in the ground or upright on a deck. Shared and saved (version 9).
+  `tools/torch.mjs`; net.mjs `torch`; bench view `torch-night`.
 
 ## Decisions from the user to keep
 

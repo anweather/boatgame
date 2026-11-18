@@ -103,6 +103,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-flax") >= 0) gameObject.AddComponent<NetFlaxTest>();
         if (Array.IndexOf(args, "-net-test-sail") >= 0) gameObject.AddComponent<NetSailTest>();
         if (Array.IndexOf(args, "-net-test-jump") >= 0) gameObject.AddComponent<NetJumpTest>();
+        if (Array.IndexOf(args, "-net-test-torch") >= 0) gameObject.AddComponent<NetTorchTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();

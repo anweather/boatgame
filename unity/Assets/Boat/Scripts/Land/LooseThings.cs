@@ -2,15 +2,16 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-// The keeper of the loose things (GLOSSARY: loose thing): the raft's logs and mast while it is being built (Castaway registers them and lays them), and bundles of flax and rolled sails anywhere. It finds the one looked at, takes it in a hand (a part of the raft in both, a bundle or a rolled sail in one), carries it, and lets it go: a part falls, or is laid at the raft's frame; a bundle or a sail falls, or lies on the deck it is let go over and rides with that boat (Boat.Cargo, weighed where it lies); a bundle hangs on the village's rack; a sail let go at a mast is fitted to it (Boat.Fit), the sail it had left rolled on the deck. In a session the host keeps every thing and the others follow it (Net/NetWorld: LooseShared), each machine drawing a held thing in front of its holder. Castaway ticks it each frame.
+// The keeper of the loose things (GLOSSARY: loose thing): the raft's logs and mast while it is being built (Castaway registers them and lays them), and bundles of flax and rolled sails anywhere. It finds the one looked at, takes it in a hand (a part of the raft in both, a bundle or a rolled sail in one), carries it, and lets it go: a part falls, or is laid at the raft's frame; a bundle or a sail falls, or lies on the deck it is let go over and rides with that boat (Boat.Cargo, weighed where it lies); a bundle hangs on the village's rack; a sail let go at a mast is fitted to it (Boat.Fit), the sail it had left rolled on the deck; a torch stands in its place on the dock's head or the rack by the fire, or in the ground, or upright on a deck, and burns by Torches' rules (B83). In a session the host keeps every thing and the others follow it (Net/NetWorld: LooseShared), each machine drawing a held thing in front of its holder. Castaway ticks it each frame.
 public struct LooseShared : INetworkSerializeByMemcpy, System.IEquatable<LooseShared>
 {
     public int id, kind, state, who, hand, slot;
     public ulong on;
     public Vector3 at;
     public Quaternion turn;
+    public float flame;
 
-    public bool Equals(LooseShared o) => id == o.id && kind == o.kind && state == o.state && who == o.who && hand == o.hand && slot == o.slot && on == o.on && at == o.at && turn == o.turn;
+    public bool Equals(LooseShared o) => id == o.id && kind == o.kind && state == o.state && who == o.who && hand == o.hand && slot == o.slot && on == o.on && at == o.at && turn == o.turn && flame == o.flame;
 }
 
 [System.Serializable]
@@ -20,6 +21,7 @@ public class LooseSaved
     public bool moved = true;
     public Vector3 at;
     public Quaternion turn;
+    public float flame;
 }
 
 public class LooseThings : MonoBehaviour
@@ -88,7 +90,64 @@ public class LooseThings : MonoBehaviour
         return x;
     }
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : MakeSail(kind, id, at, turn);
+
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch;
+
+    public Loose MakeTorch(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Torch");
+        go.transform.SetPositionAndRotation(at, turn);
+        var solid = go.AddComponent<CapsuleCollider>();
+        solid.direction = 2;
+        solid.radius = Torches.HeadThick * 0.5f;
+        solid.height = Torches.Length;
+        var village = Village.Instance;
+        var cast = Castaway.Instance;
+        var x = Add(go.transform, LooseKind.Torch, Torches.Mass, Torches.Thick, id);
+        Torch.Make(x, village != null ? village.FlameMaterial : null, cast != null && cast.bark != null ? cast.bark : village != null ? village.bark : null, village != null ? village.thatch : null, (uint)(id * 7919 + 17));
+        x.Body.isKinematic = true;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public void MakeTorches()
+    {
+        if (!Torches.Placed) return;
+        for (int i = 0; i < Torches.Places; i++)
+        {
+            int id = Torches.FirstId + i;
+            if (Find(id) != null) continue;
+            var x = MakeTorch(id, Torches.PlaceAt(i), Torches.PlaceTurn(i));
+            Stand(x, i, Torches.PlaceAt(i), Torches.PlaceTurn(i));
+            x.Moved = false;
+        }
+        nextId = Mathf.Max(nextId, FirstBundle);
+    }
+
+    public void Stand(Loose x, int slot, Vector3 at, Quaternion turn)
+    {
+        if (x == null || !x.IsTorch || x.State == LooseState.Used) return;
+        if (slot >= Torches.Places || (slot >= 0 && TorchStandsIn(slot, x))) slot = -1;
+        if (slot >= 0)
+        {
+            at = Torches.PlaceAt(slot);
+            turn = Torches.PlaceTurn(slot);
+        }
+        OffBoat(x);
+        x.State = LooseState.Stood;
+        x.Moved = true;
+        x.Slot = slot;
+        Settle(x);
+        x.transform.SetPositionAndRotation(at, turn);
+    }
+
+    bool TorchStandsIn(int slot, Loose but)
+    {
+        foreach (var x in All)
+            if (x != null && x != but && x.IsTorch && x.State == LooseState.Stood && x.Slot == slot) return true;
+        return false;
+    }
 
     public Loose MakeSail(LooseKind kind, int id, Vector3 at, Quaternion turn)
     {
@@ -149,7 +208,7 @@ public class LooseThings : MonoBehaviour
     {
         var x = Find(id);
         if (x == null) return;
-        bool free = x.State == LooseState.Free || (x.OneHanded && (x.State == LooseState.Aboard || x.State == LooseState.Hung));
+        bool free = x.State == LooseState.Free || (x.OneHanded && (x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood));
         if (!free) return;
         OffBoat(x);
         x.State = LooseState.Held;
@@ -302,6 +361,12 @@ public class LooseThings : MonoBehaviour
             return;
         }
         float side = x.Hand == 0 ? -1f : 1f;
+        if (x.IsTorch)
+        {
+            var upright = Quaternion.Euler(0f, look.eulerAngles.y, 0f);
+            x.transform.SetPositionAndRotation(eyes + upright * new Vector3(side * 0.45f, -0.68f, 0.5f), upright * Quaternion.Euler(-55f, side * 12f, 0f));
+            return;
+        }
         x.transform.SetPositionAndRotation(eyes + look * new Vector3(side * 0.24f, -0.42f, 0.55f), look * Quaternion.Euler(-35f, side * 10f, 0f));
     }
 
@@ -347,10 +412,62 @@ public class LooseThings : MonoBehaviour
             if (holder != null) Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.OnBoat != null ? Heading(holder.OnBoat) : 0f), 0f));
             else if (keeper) DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
         }
+        if (keeper) Burn();
         if (s == null) return;
         if (building) PartHands(s, cam, keeper);
         FlaxHands(s, cam, keeper);
         for (int h = 0; h < 2; h++) s.Laden[h] = mine[h] != null && mine[h].OneHanded;
+    }
+
+    void Burn()
+    {
+        if (Torch.All.Count == 0) return;
+        var village = Village.Instance;
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        bool fireLit = village != null && village.Lit;
+        var hearth = village != null ? village.Hearth : Vector3.zero;
+        float hour = sky != null ? sky.hour : 12f;
+        for (int i = 0; i < Torch.All.Count; i++)
+        {
+            var t = Torch.All[i];
+            var x = t.Thing;
+            if (x == null || x.State == LooseState.Used) continue;
+            float was = t.Flame;
+            if (x.State == LooseState.Stood && Torches.OnAPost(x.Slot))
+            {
+                t.Flame = Torches.LitByTheVillage(hour) ? 1f : 0f;
+                continue;
+            }
+            var head = t.Head;
+            if (t.Flame > 0f && sea != null && Torches.Drowned(head.y, sea.HeightAt(head)))
+            {
+                t.Flame = 0f;
+                Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} out in the water at {1:0.0} s of the world's clock ({2})", x.Id, GameClock.World, x.State));
+                continue;
+            }
+            if (t.Flame > 0f)
+            {
+                if (sky != null && GameClock.Now >= t.RainNext)
+                {
+                    t.RainNext = GameClock.Now + Torches.RainLooks;
+                    var l = sky.WeatherAt(new Vector2(head.x, head.z));
+                    t.Rain = Mathf.Max(l.Rain, l.rainSheet);
+                }
+                t.Flame = Torches.Rained(t.Flame, t.Rain, GameClock.Step);
+                if (t.Flame <= 0f) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} died in the rain ({1:0.00}) at {2:0.0} s of the world's clock", x.Id, t.Rain, GameClock.World));
+            }
+            if (t.Flame >= 1f) continue;
+            bool lit = fireLit && Torches.Near(head, hearth, Torches.FireWithin);
+            for (int k = 0; !lit && k < Torch.All.Count; k++)
+            {
+                var other = Torch.All[k];
+                lit = other != t && other.Flame >= Torches.LightsFrom && (x.State == LooseState.Held || (other.Thing != null && other.Thing.State == LooseState.Held)) && Torches.Near(head, other.Head, Torches.TorchWithin);
+            }
+            if (!lit) continue;
+            t.Flame = 1f;
+            if (was <= 0f) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} lit at {1} at {2:0.0} s of the world's clock", x.Id, fireLit && Torches.Near(head, hearth, Torches.FireWithin) ? "the village's fire" : "another torch", GameClock.World));
+        }
     }
 
     void PartHands(Sailor s, Camera cam, bool keeper)
@@ -419,7 +536,7 @@ public class LooseThings : MonoBehaviour
         }
     }
 
-    enum Goes { Falls, Aboard, Hangs, Fits }
+    enum Goes { Falls, Aboard, Hangs, Fits, Stands }
 
     struct Put
     {
@@ -427,6 +544,7 @@ public class LooseThings : MonoBehaviour
         public Boat boat;
         public Vector3 local, at;
         public Quaternion turn;
+        public int slot;
     }
 
     Put WhereItGoes(Sailor s, Transform eye, Loose x)
@@ -435,6 +553,11 @@ public class LooseThings : MonoBehaviour
         {
             var mast = MastLooked(s, eye, x.Cloth);
             if (mast != null) return new Put { goes = Goes.Fits, boat = mast, at = mast.MastFoot };
+        }
+        if (x.IsTorch)
+        {
+            int place = TorchPlaceLooked(s, eye);
+            if (place >= 0) return new Put { goes = Goes.Stands, slot = place, at = Torches.PlaceAt(place), turn = Torches.PlaceTurn(place) };
         }
         var rack = FlaxRack.Instance;
         if (rack != null && x.Kind == LooseKind.Flax)
@@ -447,6 +570,7 @@ public class LooseThings : MonoBehaviour
         float nearest = float.MaxValue;
         Boat deck = null;
         var point = Vector3.zero;
+        var normal = Vector3.zero;
         for (int i = 0; i < n; i++)
         {
             if (hits[i].distance >= nearest || hits[i].collider.GetComponent<Loose>() != null) continue;
@@ -454,6 +578,7 @@ public class LooseThings : MonoBehaviour
             nearest = hits[i].distance;
             deck = b != null && !b.Stowed ? b : null;
             point = hits[i].point;
+            normal = hits[i].normal;
         }
         var flat = Quaternion.Euler(0f, eye.eulerAngles.y, 0f);
         var toss = eye.position + eye.forward * Mathf.Clamp(Mathf.Min(TossedTo, nearest - 0.15f), 0.3f, TossedTo);
@@ -465,11 +590,33 @@ public class LooseThings : MonoBehaviour
         if (deck != null)
         {
             var local = deck.transform.InverseTransformPoint(point);
-            local.y = Sailor.Floor(deck.design) + Flax.BundleThick * 0.45f;
+            local.y = Sailor.Floor(deck.design) + (x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : Flax.BundleThick * 0.45f);
             var turn = Quaternion.Inverse(deck.transform.rotation) * flat;
-            return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = Quaternion.Euler(0f, turn.eulerAngles.y, 0f), at = deck.transform.TransformPoint(local) };
+            float yaw = turn.eulerAngles.y;
+            return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = x.IsTorch ? Torches.Upright(yaw) : Quaternion.Euler(0f, yaw, 0f), at = deck.transform.TransformPoint(local) };
         }
+        if (x.IsTorch && nearest < float.MaxValue && normal.y > 0.6f && Sea.Instance != null && point.y > Sea.Instance.HeightAt(point) + 0.05f)
+            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * (Torches.Length * 0.5f - Torches.SunkIn), turn = Torches.Upright(eye.eulerAngles.y) };
         return new Put { goes = Goes.Falls, at = toss };
+    }
+
+    int TorchPlaceLooked(Sailor s, Transform eye)
+    {
+        if (!Torches.Placed) return -1;
+        int best = -1;
+        float angle = 25f;
+        for (int i = 0; i < Torches.Places; i++)
+        {
+            if (TorchStandsIn(i, null)) continue;
+            var to = Torches.PlaceAt(i) - eye.position;
+            float a = Vector3.Angle(eye.forward, to);
+            if (to.magnitude < s.reach + 1.5f && a < angle)
+            {
+                angle = a;
+                best = i;
+            }
+        }
+        return best;
     }
 
     static Boat MastLooked(Sailor s, Transform eye, SailCloth cloth)
@@ -580,6 +727,7 @@ public class LooseThings : MonoBehaviour
         if (keeper)
         {
             if (put.goes == Goes.Hangs) Hang(x);
+            else if (put.goes == Goes.Stands) Stand(x, put.slot, put.at, put.turn);
             else if (put.goes == Goes.Fits) Fit(x, put.boat);
             else if (put.goes == Goes.Aboard) PutAboard(x, put.boat, put.local, put.turn);
             else DropAt(x, put.at, x.transform.rotation, Vector3.zero);
@@ -589,6 +737,11 @@ public class LooseThings : MonoBehaviour
         {
             x.State = LooseState.Hung;
             NetWorld.Instance.HangRpc(x.Id);
+        }
+        else if (put.goes == Goes.Stands)
+        {
+            Stand(x, put.slot, put.at, put.turn);
+            NetWorld.Instance.StandRpc(x.Id, put.slot, put.at, put.turn);
         }
         else if (put.goes == Goes.Fits && put.boat.TryGetComponent(out NetBoat mastOn) && mastOn.IsSpawned)
         {
@@ -617,7 +770,7 @@ public class LooseThings : MonoBehaviour
         float bestOff = TakeWithin;
         foreach (var x in All)
         {
-            if (x == null || !x.OneHanded || !(x.State == LooseState.Free || x.State == LooseState.Aboard || x.State == LooseState.Hung)) continue;
+            if (x == null || !x.OneHanded || !(x.State == LooseState.Free || x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood)) continue;
             var half = x.transform.forward * (x.Length * 0.5f);
             if (Toward(eye, x.transform.position - half, x.transform.position + half, s.reach + 1f, out var point, out float off) && off < bestOff)
             {
@@ -667,6 +820,7 @@ public class LooseThings : MonoBehaviour
         {
             id = x.Id, kind = (int)x.Kind, state = (int)x.State, who = x.Who, hand = x.Hand, slot = x.Slot, on = on,
             at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
+            flame = x.TryGetComponent(out Torch t) ? t.Flame : 0f,
         };
     }
 
@@ -675,10 +829,11 @@ public class LooseThings : MonoBehaviour
         var x = Find(sh.id);
         if (x == null)
         {
-            if (sh.kind != (int)LooseKind.Flax && sh.kind != (int)LooseKind.OldSail && sh.kind != (int)LooseKind.WovenSail) return;
+            if (!Made(sh.kind)) return;
             x = MakeThing((LooseKind)sh.kind, sh.id, sh.at, sh.turn);
             x.Body.isKinematic = true;
         }
+        if (x.IsTorch && x.TryGetComponent(out Torch torch)) torch.Flame = sh.flame;
         var state = (LooseState)sh.state;
         if (x.OneHanded && x.State == LooseState.Used && state != LooseState.Used && GameClock.Time - x.Taken < 1.5f) return;
         if (x == mine[0] || x == mine[1])
@@ -725,6 +880,12 @@ public class LooseThings : MonoBehaviour
             if (rack != null && sh.slot >= 0) x.transform.SetPositionAndRotation(rack.SlotAt(sh.slot), rack.SlotTurn(sh.slot));
             return;
         }
+        if (state == LooseState.Stood)
+        {
+            Settle(x);
+            x.transform.SetPositionAndRotation(sh.at, sh.turn);
+            return;
+        }
         if (x.OneHanded && x.Solid != null) x.Solid.enabled = state == LooseState.Free;
         if (state != LooseState.Free) return;
         bool far = (sh.at - x.transform.position).sqrMagnitude > 9f;
@@ -748,30 +909,37 @@ public class LooseThings : MonoBehaviour
         {
             if (x == null || !x.OneHanded) continue;
             bool aboard = x.State == LooseState.Aboard && x.On != null && x.On == raft;
-            var state = aboard ? LooseState.Aboard : x.State == LooseState.Hung ? LooseState.Hung : LooseState.Free;
+            var state = aboard ? LooseState.Aboard : x.State == LooseState.Hung || x.State == LooseState.Stood ? x.State : LooseState.Free;
             saved.Add(new LooseSaved
             {
-                kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung ? x.Slot : -1, moved = x.Moved,
+                kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung || state == LooseState.Stood ? x.Slot : -1, moved = x.Moved,
                 at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
+                flame = x.TryGetComponent(out Torch t) ? t.Flame : 0f,
             });
         }
         return saved;
     }
 
-    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft)
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft, bool torchesSaved = true)
     {
         if (!Keeper) return;
         for (int i = All.Count - 1; i >= 0; i--)
-            if (All[i] != null && All[i].OneHanded) Remove(All[i]);
+            if (All[i] != null && All[i].OneHanded && (torchesSaved || !All[i].IsTorch)) Remove(All[i]);
         Flax.Pulls.Clear();
         if (pulls != null) Flax.Pulls.AddRange(pulls);
         if (saved == null) return;
         foreach (var s in saved)
         {
             var kind = (LooseKind)s.kind;
-            if (kind != LooseKind.Flax && kind != LooseKind.OldSail && kind != LooseKind.WovenSail) continue;
+            if (!Made(s.kind) || (kind == LooseKind.Torch && !torchesSaved)) continue;
             var x = MakeThing(kind, nextId++, s.at, s.turn);
+            if (x.TryGetComponent(out Torch torch)) torch.Flame = Mathf.Clamp01(s.flame);
             if (s.state == (int)LooseState.Aboard && raft != null) PutAboard(x, raft, s.at, s.turn);
+            else if (s.state == (int)LooseState.Stood && x.IsTorch)
+            {
+                Stand(x, s.slot, s.at, s.turn);
+                x.Moved = s.moved;
+            }
             else if (s.state == (int)LooseState.Hung && kind == LooseKind.Flax) Hang(x, s.slot);
             else if (s.state == (int)LooseState.Free && x.IsSail && !s.moved) PlaceStill(x, s.at, s.turn);
             else DropAt(x, s.at, s.turn, Vector3.zero);

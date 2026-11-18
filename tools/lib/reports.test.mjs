@@ -209,3 +209,15 @@ test('the jump check pairs the two machines by the shared clock', () => {
   ]);
   assert.deepEqual(reports.jump({ host: '', client: '' }), ['jump: the joiner never jumped']);
 });
+
+test('the torch check pairs every torch on the two machines by the shared clock', () => {
+  const client = ['NET TORCH the joiner takes it', 'NET TORCH clock=30.0 joiner 50:Held:-1:1.00:1.00,1.00,2.00 52:Stood:2:0.00:5.00,1.00,5.00', 'NET TORCH clock=30.5 joiner 50:Free:-1:0.00:1.00,0.00,2.00 52:Stood:2:0.00:5.00,1.00,5.00'].join('\n');
+  const host = ['NET TORCH the host saves', 'TORCH 50 out in the water at 30.2 s of the world\'s clock (Free)', 'NET TORCH clock=30.0 host 50:Held:-1:1.00:1.40,1.00,2.00 52:Stood:2:0.00:5.00,1.00,5.00', 'NET TORCH clock=30.5 host 50:Free:-1:0.00:1.20,0.00,2.00 52:Stood:2:0.00:5.00,1.00,5.00'].join('\n');
+  assert.deepEqual(reports.torch({ host, client }), [
+    'torch: the joiner takes it',
+    'torch: the host saves',
+    'torch: on the host\'s machine 50 out in the water',
+    'torch: at 2 moments of the shared clock on both machines, every torch in the same state and place at 2, flames apart by more than 0.05 0 times, those not in a hand at most 0.20 m apart flat; the joiner saw: Free out, Held burning, Stood out',
+  ]);
+  assert.deepEqual(reports.torch({ host: '', client: '' }), ['torch: the joiner did nothing']);
+});

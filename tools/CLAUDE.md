@@ -31,7 +31,7 @@ The rest, each in its area's file:
   `surf.cs`: `sea-and-waves.md`.
 - `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `landing.mjs`, `washup.mjs`, `glass.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sound.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
 - `jump.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.

@@ -143,12 +143,24 @@ public class FrameMeter : MonoBehaviour
             BenchViews.Place(v.place, sky != null ? sky.seed : 1, out var at, out float yaw, out float pitch);
             cam.transform.SetPositionAndRotation(at + Vector3.up * (sea != null ? sea.level : 0f), Quaternion.Euler(-pitch, yaw, 0f));
             cam.fieldOfView = 60f;
+            if (v.torch) StandATorch(cam.transform, yaw, sky != null ? sky.seed : 1);
             return;
         }
         // Above the sea, or above the home island's ground where the view stands on it.
         float level = Mathf.Max(sea != null ? sea.level : 0f, IslandPlan.Home(sky != null ? sky.seed : 1).Height(new Vector2(v.at.x, v.at.z)));
         cam.transform.SetPositionAndRotation(new Vector3(v.at.x, level + v.at.y, v.at.z), Quaternion.Euler(-v.pitch, v.yaw, 0f));
         cam.fieldOfView = 60f;
+    }
+
+    static void StandATorch(Transform eye, float yaw, int seed)
+    {
+        var things = LooseThings.Instance;
+        var x = things != null ? things.Find(Torches.FirstId + Torches.OnPosts) : null;
+        if (x == null || !x.TryGetComponent(out Torch torch)) return;
+        var at = eye.position + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0.9f, 0f, 2.4f);
+        at.y = IslandPlan.Home(seed).Height(new Vector2(at.x, at.z)) + Torches.Length * 0.5f - Torches.SunkIn;
+        things.Stand(x, -1, at, Torches.Upright(yaw));
+        torch.Flame = 1f;
     }
 
     /// <summary>Records the game's picture for some seconds into a folder: small pictures a number of times a

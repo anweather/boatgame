@@ -66,6 +66,12 @@ stops only this clone's build, by its path, never another clone's.
   the joiner jumps onto the dock and back (`Net/NetJumpTest`). Prints where the
   joiner came down each time and how often, at the same moments of the shared
   clock, the host had it where it was (raft, ashore, water), and how far apart.
+- `torch` (120): the host moves the hour on to the night; the joiner takes the
+  dock's lit torch, carries it aboard, lets it go over the side, takes a spare,
+  lights it at the fire and stands it in the ground; the host saves, puts it
+  out and moves it, and loads (`Net/NetTorchTest`). Prints what each did, the
+  torches lit and put out, and how often at the same moments of the shared
+  clock both machines had every torch in the same state, place and flame.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

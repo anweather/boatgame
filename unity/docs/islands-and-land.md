@@ -31,7 +31,8 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
 - sited by `IslandPlan.Home`, which levels its ground (`village`, `dockFrom`,
   `dockLength`);
 - the fire and the dock's torches are lit from dusk to dawn by the shared
-  hour; the fire's smoke stands some 100 m over it day and night and leans with
+  hour (the torches are loose things a hand takes, with four spares on a rack
+  by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke stands some 100 m over it day and night and leans with
   the wind, seen from about a kilometre (`Smoke.shader`); the fires show on the
   water (`Sea.shader`'s `_FireAt`);
 - solid to walk on and into; nobody lives there yet;

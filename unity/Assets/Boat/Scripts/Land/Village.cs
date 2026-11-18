@@ -7,6 +7,7 @@ using UnityEngine;
 // (IslandPlan.village: the ground is levelled for it and no palms grow on it), so it is the same every
 // time (D2). The fire and the two torches at the dock's head are lit from dusk to dawn, by the shared
 // hour: a light to steer home by at night, and their light lies on the water (Sea.shader, _FireAt).
+// The torches are loose things (B83: Torches), the dock's two and four spares on a rack by the fire.
 // By day the fire is banked; day and night its smoke stands over the village and leans with the wind:
 // the sign of home from out at sea. No one lives in it yet.
 public class Village : MonoBehaviour
@@ -25,16 +26,20 @@ public class Village : MonoBehaviour
     public Vector3 Fire { get; private set; }
     public Vector3 DockHead { get; private set; }
     public bool Lit { get; private set; }
+    public Vector3 Hearth => Fire + Vector3.up * 0.35f;
+    public Material FlameMaterial => flameMaterial;
 
     readonly List<(Light light, ParticleSystem flames, float size)> fires = new();
-    public int FireCount => fires.Count;
-    public (Vector3 at, float size) FireAt(int i) => (fires[i].light.transform.position, fires[i].size);
+    public int Hearths => fires.Count;
+    public int FireCount => fires.Count + Torch.All.Count;
+    public (Vector3 at, float size) FireAt(int i) => i < fires.Count ? (fires[i].light.transform.position, fires[i].size) : (Torch.All[i - fires.Count].Head, Torches.Size * Torch.All[i - fires.Count].Flame);
     Material flameMaterial, smokeMaterial;
     ParticleSystem smokes;
     Transform glow;
     Mesh glowMesh;
     readonly Color[] glowColors = new Color[4];
     readonly Vector4[] fireAt = new Vector4[4];
+    readonly Torch[] lighting = new Torch[4];
     static readonly int FireAtId = Shader.PropertyToID("_FireAt"), FireColorId = Shader.PropertyToID("_FireColor");
     Mesh cone, pyramid;
 
@@ -43,6 +48,7 @@ public class Village : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+        Torches.Forget();
         Shader.SetGlobalVectorArray(FireAtId, new Vector4[4]);
     }
 
@@ -107,6 +113,7 @@ public class Village : MonoBehaviour
         glow = Shape("Glow", glowMesh, flameMaterial, middle + Vector3.up * 4f, Vector3.one, Quaternion.identity);
         glow.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
+        Spares(middle, toSea, facing);
         Dock(plan, toSea, facing);
 
         // Not drawn from far off (the haze has it by then).
@@ -118,6 +125,7 @@ public class Village : MonoBehaviour
         group.SetLODs(new[] { new LOD(0.01f, near.ToArray()) });
         group.RecalculateBounds();
         NewMast(plan, toSea);
+        if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
         var cast = Castaway.Instance;
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), bark, cast != null && cast.cloth != null ? cast.cloth : thatch, stone, smoke, seed);
     }
@@ -189,7 +197,7 @@ public class Village : MonoBehaviour
             var pile = Pile(plan, dock, at, i < 2 ? 0.15f : 1.9f);
             if (i >= 2)
             {
-                AddFire(dock.TransformPoint(at + Vector3.up * 2f), 0.45f);
+                Torches.SetPlace(i - 2, dock.TransformPoint(at + new Vector3(Mathf.Sign(at.x) * 0.2f, 2.1f - Torches.Length * 0.5f, 0f)), Torches.Upright(facing));
                 // (The head's outer corners: posts a boat's painter can be made fast to. B03.)
                 TiePost(pile, dock.TransformPoint(at), 1.9f);
             }
@@ -200,6 +208,17 @@ public class Village : MonoBehaviour
             var at = new Vector3(side * (dockWidth * 0.5f + 0.15f), 0f, length * 0.72f);
             TiePost(Pile(plan, dock, at, 0.6f), dock.TransformPoint(at), 0.6f);
         }
+    }
+
+    void Spares(Vector3 middle, Vector3 toSea, float facing)
+    {
+        var side = new Vector3(toSea.z, 0f, -toSea.x);
+        var bar = middle - toSea * 4.2f;
+        Round("Torch rack", bark, bar + Vector3.up * 0.55f, 0.07f, 2.1f, Quaternion.FromToRotation(Vector3.up, side), false);
+        for (int end = -1; end <= 1; end += 2)
+            Round("Torch rack post", bark, bar + side * (end * 1.05f) + Vector3.up * 0.3f, 0.08f, 0.6f, Quaternion.identity, false);
+        for (int i = 0; i < Torches.Spares; i++)
+            Torches.SetPlace(Torches.OnPosts + i, bar + toSea * 0.08f + side * (-0.75f + i * 0.5f) + Vector3.up * (Torches.Length * 0.5f - Torches.SunkIn), Torches.Upright(facing + 180f));
     }
 
     Transform Pile(IslandPlan plan, Transform dock, Vector3 local, float above)
@@ -340,6 +359,7 @@ public class Village : MonoBehaviour
         bool lit = hour < 6.4f || hour > 17.6f;
         Lit = lit;
         float t = (float)(GameClock.Now % 1000.0);
+        var cam = Camera.main;
         for (int i = 0; i < fires.Count; i++)
         {
             var (light, flames, size) = fires[i];
@@ -359,8 +379,8 @@ public class Village : MonoBehaviour
                 fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
             }
         }
+        Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
-        var cam = Camera.main;
         if (glow != null && cam != null)
         {
             float far = (cam.transform.position - glow.position).magnitude;
@@ -376,6 +396,27 @@ public class Village : MonoBehaviour
             }
         }
         Shader.SetGlobalColor(FireColorId, new Color(1f, 0.5f, 0.17f));
+    }
+
+    void Nearest(Vector3 eye, float hour)
+    {
+        bool night = Torches.LitByTheVillage(hour);
+        for (int slot = fires.Count; slot < fireAt.Length; slot++)
+        {
+            Torch best = null;
+            float bestFar = float.MaxValue;
+            foreach (var torch in Torch.All)
+            {
+                if (torch == null || !torch.Burning || !night || System.Array.IndexOf(lighting, torch, fires.Count, slot - fires.Count) >= 0) continue;
+                float far = (torch.Head - eye).sqrMagnitude;
+                if (far >= bestFar) continue;
+                bestFar = far;
+                best = torch;
+            }
+            lighting[slot] = best;
+            var p = best != null ? best.Head : Vector3.zero;
+            fireAt[slot] = new Vector4(p.x, p.y, p.z, best != null ? Torches.Size * best.Bright : 0f);
+        }
     }
 
     float Hash(int i) => Mathf.Abs(Mathf.Sin((seed * 131 + i) * 12.9898f) * 43758.547f) % 1f;

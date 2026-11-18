@@ -97,7 +97,7 @@ public struct BenchView
     public float hour;
     public Vector3 at;
     public float yaw, pitch;
-    public bool aboard;
+    public bool aboard, torch;
     public string place;
     public ViewWeather weather;
 }
@@ -134,6 +134,7 @@ public static class BenchViews
         new() { name = "flax",          clock = 2400, hour = 15.5f, place = "flax",          weather = Fair },
         new() { name = "glass",         clock = 2400, hour = 15.5f, at = new Vector3(0f, 2.5f, 0f), yaw = 150f, pitch = 2f, weather = Fair.Glassy() },
         new() { name = "glass-night",   clock = 2400, hour = 22f,   at = new Vector3(0f, 2.5f, 0f), yaw = 150f, pitch = 2f, weather = Fair.Glassy() },
+        new() { name = "torch-night",   clock = 2400, hour = 21f,   place = "village-night", torch = true, weather = Fair },
     };
 
     public static void Place(string place, int seed, out Vector3 at, out float yaw, out float pitch)

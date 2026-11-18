@@ -141,6 +141,7 @@ public class Castaway : MonoBehaviour
         int spares = System.Array.IndexOf(args, "-gust-spares-lowered");
         GustSparesLowered = spares < 0 || spares + 1 >= args.Length || args[spares + 1] != "0";
         Flax.Hidden = System.Array.IndexOf(args, "-no-flax") >= 0;
+        Torches.ReadFlags(args);
         // (The screen's size and full screen or not are the player's settings: Play/Settings, from PauseMenu.)
     }
 

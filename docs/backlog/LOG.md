@@ -2510,3 +2510,41 @@ entry is in `docs/backlog/README.md`.
   follows the cloud over it; not traced); at 1 times it is under 2%.
 - For the user: are the stars in the glass bright enough, or should they show larger (short streaks now)? Is 70% the
   right most the glass reflects toward the horizon, or should it be more of a mirror?
+## B83 A torch to carry (2026-11-18, Done)
+- Did: the dock's two torches and four spares on a new rack by the village's fire are loose things for one hand
+  (`Land/Torch`, `Land/Torches`, `LooseThings`). A torch on a dock post burns dusk to dawn as before; anywhere else it
+  keeps its own flame: out at once with its head in the sea, shrinking in rain (out after `-torch-rain-out`, 60 s, of
+  steady rain), never back by itself, relit held to the village's lit fire or to another burning torch when either is
+  in a hand. It stands in a holder, in the ground or upright on a deck; its light is on at night and the three nearest
+  burning torches light the water. Shared (`LooseShared.flame`, `StandRpc`) and saved (version 9).
+- Proved: `node tools/torch.mjs` (Play mode, night), all as meant: the dock's two lit and the spares out; a lit torch
+  taken from the dock and carried aboard, still lit, its light on the deck 1.76 (intensity over distance squared; 0
+  from every other light); stood upright on the deck; let go over the side, out 0.41 s after; a spare lit at the
+  fire; a second lit from it; in steady rain (set to 12 s) 0.80 at 3.2 s, 0.66 at 4.9 s, 0.30 at 9.2 s, out at
+  13.2 s (rain is looked at once a second); not back 3 s after the rain; relit at the fire; stood in the ground;
+  saved and loaded, every torch's place and flame the same. Pictures: the deck's lower half 34 bright with the torch
+  burning, 19 with it out (0 to 255). Two players (`net.mjs <folder> 120 local torch`, new `NetTorchTest`): the
+  joiner took the dock's lit torch, carried it aboard, let it go over the side (out on the host), lit a spare at the
+  fire and stood it; the host saved, put it out and moved it, loaded; at 212 of 212 moments of the shared clock both
+  machines had every torch in the same state, place and flame (0.00 m apart flat), the joiner seeing it held, lit,
+  out and stood. EditMode `TorchTests` (7).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 25 classes); tool tests (59 passed, a new one
+  for the torch report); the quick scripted run on one rebuilt scene, tip f12202d4ac5a, branch 346f3842b4e4: the
+  crossing 1 s shorter, scene 14 the raft 139 to 136 m and the view in something 0.2% to 2.4% of frames (the dock's
+  head and walk, walking for the new mast), the storm's drift 14 to 38 m; the rest within a metre or a dB. the full run (the
+  quick one moved): every scene within a few metres of the Mac's kept file (from an older tip), the woven sail 36 to
+  51 m and the storms' lines as chaotic as ever, both overboard scenes taking hold and aboard as kept, 0 errors; the
+  kept files are not committed (rebuilt scene, T04). Rebased over B74 (the glass sea): compile, the tests (all passed), tool
+  tests and lint again, and the quick run (7bdcce53ed61): every line back within a metre of the tip's, scene 14 the
+  raft 139 m and the view in something 0.2%, the storm 14 m: the earlier moves were the rebuilt scene's, not the torch's. Build and two players: the torch mode above. Frame rate on
+  a build, 2560x1440, the tip / the branch: village-night 35.6 / 35.6, dock-night 30.4 / 30.2, and the new
+  torch-night (village-night with a lit torch stood in view) 35.3, 0.8% under the tip's village-night.
+- Not proved: how it looks and feels (pictures in `docs/backlog/pictures/B83/`: the raft at night with the torch
+  burning and out, in rain in hand, one stood in the ground with the fire beyond); the flame is a few large specks
+  that trail in the wind; carried under while swimming (the same water rule, not run); rain at a torch far from the
+  host's view is read from the weather near the host's view (`Sky.WeatherAt`).
+- Found on the way: a particle system moved after it was made stops simulating off its old bounds (Automatic
+  culling): the torch's flame always simulates. `startSizeMultiplier` on a two-constants size sets only its top.
+  The Game view's gizmos (sound icons) show in `editor.capture` pictures; `tools/torch.mjs` turns them off.
+- For the user: is a minute of steady rain right for a torch to die, and should a torch on the dock's posts go out
+  in rain too (now the village keeps those lit all night)?

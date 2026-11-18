@@ -291,8 +291,8 @@ and the sailing word follows once in brackets.
 
 **Loose thing**
 : Something lying about that a hand takes, carries and lets go: the raft's
-  logs and mast while it is being built (both hands), a bundle of flax or a
-  rolled sail (one hand). Let go, it falls where it is, or is laid at the
+  logs and mast while it is being built (both hands), a bundle of flax, a
+  rolled sail or a torch (one hand). Let go, it falls where it is, or is laid at the
   raft's frame, or lies on the deck it is let go over and rides with that
   boat, or hangs on the flax rack (a bundle), or is fitted to the mast it is
   let go at (a sail) (`Land/LooseThings`).
@@ -515,6 +515,14 @@ and the sailing word follows once in brackets.
 : How every new game begins (D16): the crew shipwrecked on the starting
   island, with a raft to build from what washed up and the village's smoke to
   steer for.
+
+**Torch**
+: A stick with a burning head, a loose thing for one hand (B83). Two stand
+  on the village's dock head, lit from dusk to dawn while they stand there,
+  and four spares on a rack by the village's fire. A lit one lights the
+  ground and water round it at night and its flame leans with the wind; it
+  goes out at once in water and dies down in rain, and is lit again held to
+  the village's fire or to another burning torch (`Land/Torches`).
 
 **Tide**
 : The sea's level rising and falling on a fixed schedule. A gap in a reef may

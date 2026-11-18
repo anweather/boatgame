@@ -411,3 +411,36 @@ export function jump(logs) {
     `jump: at ${both} moments of the shared clock on both machines, the host had the joiner where it was (raft, ashore, water) at ${agree}, at most ${f(apart, 2)} m apart flat (joiner/host: ${[...seen].sort().join(', ')})`,
   ];
 }
+
+export function torch(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET TORCH clock=([\d.]+) \w+ (.*)$/.exec(l)).filter(Boolean).map((m) => [m[1], new Map(m[2].split(' ').map((t) => t.split(':')).filter((t) => t.length === 5).map(([id, state, slot, flame, at]) => [id, { state, slot, flame: parseFloat(flame), at: at.split(',').map(parseFloat) }]))]));
+  const host = rowsOf(logs.host), joiner = rowsOf(logs.client);
+  const steps = linesOf(logs.client).filter((l) => /NET TORCH the joiner /.test(l)).map((l) => /the joiner (.*)$/.exec(l)[1]);
+  const hostSteps = linesOf(logs.host).filter((l) => /NET TORCH the host /.test(l)).map((l) => /the host (.*)$/.exec(l)[1]);
+  const lit = linesOf(logs.host).filter((l) => /TORCH \d+ (lit|out|died)/.test(l)).map((l) => /TORCH (\d+ .*?) at [\d.]+ s of/.exec(l)?.[1]).filter(Boolean);
+  if (!steps.length) return ['torch: the joiner did nothing'];
+  let both = 0, agree = 0, flames = 0, apart = 0;
+  const differ = [];
+  const seen = new Set();
+  for (const [clock, j] of joiner) {
+    const h = host.get(clock);
+    if (!h) continue;
+    both++;
+    let same = true;
+    for (const [id, a] of j) {
+      const b = h.get(id);
+      if (!b || b.state !== a.state || b.slot !== a.slot) { same = false; continue; }
+      if (Math.abs(a.flame - b.flame) > 0.05) flames++;
+      if (a.state !== 'Held') apart = Math.max(apart, Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]));
+      seen.add(`${a.state}${a.flame > 0 ? ' burning' : ' out'}`);
+    }
+    if (same && j.size === h.size) agree++;
+    else if (differ.length < 3) differ.push(clock);
+  }
+  return [
+    `torch: the joiner ${steps.join('; ')}`,
+    `torch: the host ${hostSteps.join('; ')}`,
+    `torch: on the host's machine ${lit.join('; ') || 'no torch lit or put out'}`,
+    `torch: at ${both} moments of the shared clock on both machines, every torch in the same state and place at ${agree}${differ.length ? ` (not at ${differ.join(', ')})` : ''}, flames apart by more than 0.05 ${flames} times, those not in a hand at most ${f(apart, 2)} m apart flat; the joiner saw: ${[...seen].sort().join(', ')}`,
+  ];
+}

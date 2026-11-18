@@ -23,7 +23,7 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    public const int SaveVersion = 8;
+    public const int SaveVersion = 9;
 
     [System.Serializable]
     public class Save : ISerializationCallbackReceiver
@@ -751,7 +751,7 @@ public class PauseMenu : MonoBehaviour
             raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
-        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null);
+        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.version >= 9);
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         yield return null;
         // You.

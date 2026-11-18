@@ -171,7 +171,9 @@ every `Loose`:
   `Sailor.carriedRuns`); `node tools/carry.mjs` measures walking and running
   with each and checks it is still in hand and laid or let go as before;
 - bundles of flax: ids from 100, one a hand (`Sailor.Laden`, `Down`,
-  `Closed`). A handle looked at more squarely than a bundle wins the hand.
+  `Closed`). A handle looked at more squarely than a bundle wins the hand;
+- torches: ids 50 to 55 as the village makes them (from 100 after a load),
+  one a hand (below).
 
 A thing is one of:
 
@@ -181,7 +183,9 @@ A thing is one of:
 - aboard a boat (a child of it, its collider off, weighed where it lies:
   `Boat.Cargo`, 8 kg a bundle; a free bundle that lands on a deck goes aboard
   too);
-- hung on the rack (a slot).
+- hung on the rack (a slot);
+- stood (a torch: in a holder on the dock's head or the rack by the fire,
+  a slot, or in the ground or upright on a deck).
 
 Let go: on the rack if looked at within reach, else on the deck looked at or
 under the hand, else it falls from where the look goes (at most `TossedTo`,
@@ -229,6 +233,47 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - Shared (`NetWorld`: `loomSince`, `loomWoven`, `FitRpc`; `NetBoat`: the
   cloth), saved (version 7: `raftCloth`, `loomSince`, `loomWoven`, a rolled
   sail's `moved`; an older save's rack begins weaving when loaded).
+
+### Torches (B83, `Torch`, `Torches`)
+
+- Made by `Village`: two in holders beside the dock head's outer posts (their
+  heads where the dock's two fires were, 2.1 m over the boards) and four on a
+  low rack 4.2 m landward of the fire (`Torches.SetPlace`, slots 0 to 5;
+  `LooseThings.MakeTorches`, ids 50 to 55 on every machine).
+- A torch on a dock post burns from dusk to dawn and is out by day, as the
+  dock's torches did. Anywhere else it keeps its own flame (`Torch.Flame`, 1
+  burning well, 0 out), decided by the keeper of the loose things each frame
+  (`LooseThings.Burn`):
+  - out at once when its head is under the sea (`Torches.Drowned`: dropped
+    over the side, or carried under);
+  - in rain (`Sky.WeatherAt` at the torch, looked at once a second) it shrinks
+    by `rain / SteadyRain` (at most 1) of its flame every `RainOutSeconds`
+    (60 s by default; `-torch-rain-out <s>`): out in 60 s of steady rain, a
+    drizzle under `Drizzle` does nothing; out of the rain it never grows back;
+  - lit again (to 1) with its head within `FireWithin` (1.6 m) of the
+    village's fire while it is lit, or within `TorchWithin` (1 m) of another
+    torch burning at least half when either of the two is in a hand.
+- Its flame (specks, a fixed seed, always simulated) shrinks with it and leans
+  with the wind; its light (`Lamp`, `PostLamp` on a post) is on at night only.
+  The village feeds the water's light (`_FireAt`) its fire and the three
+  burning torches nearest the view; each burning torch crackles
+  (`WorldSound`).
+- Carried low at the side of the hand that holds it. Let go looking at an
+  empty holder within reach it stands in it; looking at a deck, it stands
+  upright on it and rides with the boat; looking at the ground within reach,
+  it stands in it; otherwise it falls, and floats.
+- Shared (`LooseShared.flame`, `StandRpc`), saved (version 9: `flame`, the
+  state and slot; a save older than 9 leaves the village's torches as they
+  are). `TORCH` lines in the log.
+- `node tools/torch.mjs [--pictures <folder>] [--rain-out 12]` (Play mode, at
+  night): the dock's lit, the spares out; a lit torch from the dock carried
+  aboard (its light on the deck), stood on the deck, let go over the side (out
+  within a second), a spare lit at the fire and another from it, in steady
+  rain (shrinking, out within the set time, not back after), relit at the
+  fire, stood in the ground, saved and loaded.
+- `node tools/net.mjs <folder> 120 local torch` (`Net/NetTorchTest`).
+- `node tools/bench.mjs 2560 1440 "" -bench-views torch-night`: the
+  village at night with a lit torch stood in the view.
 
 ### Checks
 
