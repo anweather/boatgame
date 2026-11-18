@@ -83,7 +83,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B104 | Under water the world goes quiet: about 12 dB down, muffled, your own bubbles (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B104-quiet-under-water.md` |
 | B105 | Storms drift with the wind, so you watch one roll in; never over home waters (the user) | S | done | builder (pc) | B101 |  | `docs/backlog/B105-storms-drift-with-the-wind.md` |
 | B106 | A new world begins about 7:00, so the first landing is in daylight (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B106-the-world-begins-at-seven.md` |
-| B107 | Great storms have both the stronger wind and the 6 to 8 m seas (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B107-great-storms-wind-and-seas.md` |
+| B107 | Great storms have both the stronger wind and the 6 to 8 m seas (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/B107-great-storms-wind-and-seas.md` |
 | B108 | Lightning varies by storm: none in a weak squall, often in a great storm (the user) | S | done | builder (pc) |  |  | `docs/backlog/B108-lightning-varies-by-storm.md` |
 | B109 | Every storm has its own id (two sites can share one today, found by B105) | S | done | builder (pc) | B105 |  | `docs/backlog/B109-storm-ids-unique.md` |
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
@@ -99,12 +99,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | H02 | A swell to steer by: on a crossing a long swell runs steady from one quarter, felt in the boat and seen on the water (the user, H01) | S | done | builder (pc) | H01 |  | `docs/backlog/H02-the-swell-to-steer-by.md` |
-| H03 | The sun low down a clear disc and the pole star easy to find, to steer by (the user, H01) | S | ready | builder (pc) | H01 |  | `docs/backlog/H03-sun-and-pole-star-to-read.md` |
+| H03 | The sun low down a clear disc and the pole star easy to find, to steer by (the user, H01) | S | doing | builder (cloud) | H01 |  | `docs/backlog/H03-sun-and-pole-star-to-read.md` |
 | B90 | A glass sea at night is a mirror: the stars clear in it, near-mirror reflection on glass only (the user) | S | doing | builder (pc) | B74 |  | `docs/backlog/B90-glass-stars-streaks.md` |
 | B91 | The masthead pennant moves on every player's screen, not only the one sailing the raft (found by B87) | S | ready | builder (pc) |  |  | `docs/backlog/B91-pennant-for-the-crew.md` |
 | B92 | Palms sit in the ground: trunk foot darker into the earth, a soft dark patch round it, fronds' undersides darker, a little more shade (the user) | S | ready | builder (pc) | B85 |  | `docs/backlog/B92-palms-sit-in-the-ground.md` |
 | B93 | The island's ground has layers, not one flat green: lush hollows, dry ridges, bare earth, rock, soft patches (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B93-ground-layers.md` |
-| B95 | Plants of the beach: creeping vines, sea grass, a tide line of driftwood and shells (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B95-beach-plants.md` |
+| B95 | Plants of the beach: creeping vines, sea grass, a tide line of driftwood and shells (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/B95-beach-plants.md` |
 | B96 | Plants inland: bushes, flowering ones, screwpines on stilt roots, ferns in the valleys (the user) | S | ready | builder (pc) | B95 |  | `docs/backlog/B96-inland-plants.md` |
 | B97 | Palms of every age and height, in groves, not stamped out (the user) | S | ready | builder (pc) | B92 |  | `docs/backlog/B97-palms-varied-in-groves.md` |
 | B98 | Grass in a shader on the GPU: wind-driven bands across all the grass, a gust runs over the hill, and shell grass near you (the user) | S | ready | builder (pc) | B93 |  | `docs/backlog/B98-grass-near-you.md` |

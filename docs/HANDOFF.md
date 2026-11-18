@@ -314,6 +314,9 @@ now; releases only when asked). From 2026-11-16 and 17:
   trig_01D1CzYWmYvSN7GtiYDe6spZ, on T13 + T12). B109, T12, T13 merged as one batch (24 min against about an hour one by one). T17 (fast core tests) in
   the cloud (`claude/T17-fast-core-tests`, trig_012rNDzZh4CWY8vjeTbGC2P5). H02 and B112 done (the cause: the water's sideways
   speed was taken from the sharpened drawn waves, 2.5 to 4 times too fast).
+- **Cloud jobs running (2026-11-18 23:40 UTC):** T14 hull in the core, T17 fast core tests, B119 swell dial,
+  B95's placing (`claude/B95-beach-plants-plan`), H03's numbers (`claude/H03-sky-to-steer-by-plan`), B107
+  great storms (`claude/B107-great-storms`). B95 and H03 stay doing after merge: their drawing is Unity's.
 - **The world's edges (the user, 2026-11-18):** wraps east to west, 40 squares around by 20 (W02), an ice
   wall north (W03), a sand coast and sandstorm south (W04).
   Merged: the storm stack, B88, H02's core part (the raft loses way in the new swell: B112).
