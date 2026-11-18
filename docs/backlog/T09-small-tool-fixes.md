@@ -15,6 +15,8 @@ Found on the way, `docs/backlog/LOG.md`: several small faults in the tools, foun
 
 Also (found by B87): `tools/calm.cs` labels the small waves' wind "wind 1.00 m/s" in a calm beside the sail's 0.00; label it as the waves' wind.
 
+Also (found merging H02): `tools/tests.mjs` can lose the FAIL lines (it showed only "3 failed"; the class alone showed them); and no bench view draws the swell the game now draws (they fix it at 0.6 m): add one that does.
+
 ## Done when
 
 - Each tool run once, by name, with its output in the log; `node --test "tools/**/*.test.mjs"` with a test where one fits; lint clean.
