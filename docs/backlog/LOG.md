@@ -2145,3 +2145,40 @@ entry is in `docs/backlog/README.md`.
   The Editor hung on `build.mjs`'s menu call once (the pipeline's queue blocked), freed only by killing it.
 - For the user: is the returning wind's dark band strong enough (picture 5), or should it be darker? Should distant
   lightning flicker in the glass that much in a calm, or should a calm's sky have none in sight?
+
+## B77 See past the sail when it is in the way (2026-11-17, Done)
+- Did: aboard, the sail is drawn see-through in this player's own view where it is in the way: a fixed 4x4
+  screen-door pattern leaves out up to 80% of its pixels where it is nearer the eye than 3.5 m (none from 7 m) and
+  within 0.2 of the view's height of the middle (none past 0.55). A new shader `Boat/Sail` (URP's Lit with its colour
+  and depth passes clipped, Lit's own shadow pass) on a new `Sail` material for the boats' sails only (the `Sail
+  cloth` material of the clothes, rolled sails and the loom is still Lit); `SailSeeThrough` (a static class) turns it
+  on before each camera draws only for `Camera.main` in Play mode with this machine's player aboard. The scene's two
+  `sailMaterial` references were changed by hand to the new material rather than rebuilt (a rebuild renumbers the
+  scene's IDs); `compile.mjs build` makes the same. `tools/sail.mjs` (and `sail.cs`) measures it.
+- Proved (`node tools/sail.mjs docs/backlog/pictures/B77`, the raft turned so its sail stands 1.8 m before the eye
+  with the home island beyond, 1280x720):
+  - 1. Pictures before (`1-before-sail-whole.jpg`), after (`2-after-see-through.jpg`), with no sail
+    (`3-no-sail.jpg`), and 10 m off (`4-ten-metres-off.jpg`). Of the view's middle (65168 pixels, 55600 covered by
+    the sail) the way ahead seen through the sail is 80.7% (the sail changes a pixel by 0.169 on average, the
+    see-through leaves 0.033); the middle's contrast (the spread of brightness over its mean) 0.251 with the sail
+    whole, 0.348 seen through, 0.365 with no sail: the island and the horizon are there.
+  - 2. From 10 m off the see-through changes 54 of the sail's 27046 pixels, and drawing it twice whole changes the
+    same 54; another camera at the eye: 10 of 567180, drawing twice 10. The sail whole in the new shader against the
+    old Lit material: a mean difference of 0.00024 a pixel, 12 of the sail's pixels changed (twice: 12). Film
+    (`film.mjs`, 10 s aboard with the dithered sail in view): flickers near/far/sky 5/14/3 and 8/16/0 with it,
+    26/25/1 with it off (`SailSeeThrough.On = false`): the counts are the sea's and move run to run. Frame rate
+    (`bench.mjs`, one run each, 2560x1440): aboard-fair 353.1 fps, fair-sea 303.0 (B65's medians 353.3 and 283.5).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 22 classes); the quick scripted run twice,
+  identical to the kept file (2e4069d35e4a) but the slowest frames (the first crossing's 100 ms once, 43 ms the
+  second time; kept as `tools/tour-quick.txt`); build and two players (`net.mjs`: 22 moments, the raft at most
+  0.49 m apart, 2 players each, the rudder 35 degrees): a new asset and the scene changed; frame rate (two views,
+  once, well within 7%); film; the spec's own check (`sail.mjs`). Not the core tests or the tool tests (nothing
+  under `Scripts/Sea/`, no tool with tests changed), nor the full run (no storm, swimming, washed-up or woven-sail
+  scene's play is touched: drawing only, and the quick run's hash is unchanged).
+- Not proved: how it looks to play (the pictures; the clear middle's edge reads as a soft dotted ring). Only the
+  raft was measured; the longship's and canoe's sails use the same material.
+- Found on the way: a rebuilt scene renumbers every ID, so a builder change that only swaps a material is cheaper
+  made by hand in the scene's text. Pictures drawn by `Camera.Render` into a texture show the clouds blockier than
+  the screen does.
+- For the user: is the see-through strong enough and wide enough (picture 2), or should it reach further out or
+  leave out more? Should it turn off when you look up at the sail (to trim it) rather than only by distance?
