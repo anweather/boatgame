@@ -24,7 +24,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T12 | Plain rules into the core: life, rocks, the village's and shrine's plans; the rule for new code: plan in plain C#, draw in Unity (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/T12-life-and-rules-in-the-core.md` |
 | T11 | A raft that sails in the core, so sailing is proved without Unity: split into specs first (a split node) | S | done | curator | T12 |  | `docs/backlog/T11-a-raft-in-the-core.md` |
 | T13 | The boat's forces (sail, oars, motor, rudder, anchor) through a small body interface, not the Rigidbody, and built in the core (the user: boat first) | S | doing | builder (cloud) | T12 |  | `docs/backlog/T13-the-boats-forces-through-a-seam.md` |
-| T14 | The hull's floating, drag and the water aboard as plain classes in the core | S | ready | builder (pc) | T13 |  | `docs/backlog/T14-the-hull-in-the-water-in-the-core.md` |
+| T14 | The hull's floating, drag and the water aboard as plain classes in the core | S | doing | builder (cloud) | T13 |  | `docs/backlog/T14-the-hull-in-the-water-in-the-core.md` |
 | T15 | A raft that moves in the core: a plain rigid body and the boat's step out of Boat.FixedUpdate | S | ready | builder (pc) | T14 |  | `docs/backlog/T15-a-raft-that-moves-in-the-core.md` |
 | T16 | Sailing's quick run without Unity: the first trip, a calm, the swell, in seconds in the core | S | ready | builder (pc) | T15 |  | `docs/backlog/T16-the-quick-run-without-unity.md` |
 | T08 | The weather and the sea's numbers run without Unity (a .NET build of the pure code), so machines without Unity can work on them | M | done | builder (mac) |  |  | `docs/backlog/T08-the-weather-without-unity.md` |
