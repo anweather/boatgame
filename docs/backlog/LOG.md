@@ -2013,3 +2013,43 @@ entry is in `docs/backlog/README.md`.
   - The storm arriving at the village: a 51 ms frame in the Editor where the wind steps, about 2 minutes before
     the storm, and 57 to 64 ms when the weather is set by a tool; not looked into further.
   - Washed up 39 to 41 ms and some calm scenes at 41 to 42 ms are still over 33 ms, as before.
+
+## B70 Rays at sunrise, subtler, tested under a sky full of clouds (2026-11-17, Blocked: one patch and a full sky cast bands alike)
+- Did (branch `task/B70-rays-subtler`, 80bc2b7, not merged): the skybox now darkens each point of the sky only by how
+  much darker its rays are than the mean of the sky round it (12 taps, 3 and 6 degrees out; `RaysAgainstAround` in
+  `Sky.shader`, `RaysAround` in `SkyCommon.hlsl`), so the even dimming a field of cloud casts over all the air under it
+  is gone and the open sky above a patch keeps its colour; the rays at less depth (`RaysDepth` 14 to 10,
+  `RaysDeepestAtHorizon` 2.5 to 1.5, `RaysDarkest` 0.75 to 0.5); a reflection probe draws no rays. Five views under a
+  sky full of cloud added to `tools/sky-rays-views.txt` (`full-*`: the damp air's cumulus all round, the field of
+  puffs above and toward the sun, a high veil and cirrus; held weather).
+- Proved:
+  - Pictures beside the photograph, B68 against now, the sun at 2 below and 2, 5 and 10 up:
+    `docs/backlog/pictures/B70/one-patch-b68-now.jpg` (B68's one-patch views), `cloud-filled-b68-now.jpg` (the new
+    views), `more-b68-now.jpg` (the second morning, looking away, under the field, noon).
+  - One patch, the open sky above it against the same view drawn with no rays (mean brightness of the clear sky in a
+    box above the patch): -0.5, -0.3, -0.4, -0.2% at 2 below, 2, 5, 10 up (B68: -29, -44, -43, -41%); two runs alike.
+    Passes (within 5%).
+  - Cloud-filled, the bands by B68's method against the same view with no rays: deepest 8.6, 5.7, 6.8, 8.0% at 2
+    below, 2, 5, 10 up, and 6.5% from 4 km further west (B68's code: 21, 40, 29, 31, 41%). **Fails** (10 to 30%).
+    The method's floor (the no-rays picture against itself) is 5 to 6% in these views, so the rays add 1 to 3%.
+  - Why no strength passes both: drawn with the darkening equal to the shadowed share of the air, a lone patch
+    shades 2 to 6% of the air above it and a sky full of cloud 2 to 3% anywhere, and their bands come out as deep as
+    each other at every strength tried (8 settings, B68's 14 to 24 deep). The full sky's bands come from the field of
+    puffs, not the cumulus (with the field's shadow at 0.3 they fall to the floor). A measure of how much cloud stands
+    toward the sun from points round the eye was tried and is erratic (0 or 25%, from a single far shadow).
+  - Noon unchanged: B68 against now, the sky 0.78 a pixel (noon-fair, above the horizon) and 0.93 (noon-up); two runs of
+    now 0.65 and 0.72.
+  - No flicker: `tools/film.mjs` 10 s at 5 up with the clock five times fast, the one-patch and the cloud-filled view:
+    1509 and 1477 frames, no big change straight back.
+  - Frame rate on a build, the tip against this, three runs each interleaved, medians: sunset 245.2 / 244.6 fps,
+    fair-sea 295.6 / 298.5, aboard-fair 363.3 / 365.4.
+- Layers: lint (no errors); compile and the EditMode tests (all passed); the full scripted run as the starting
+  baseline (as kept but the slowest frames; `tools/tour.txt`); noon pictures; frame rate on the touched views; film.
+  Not the quick run (no C#), the core or tool tests (nothing there changed), nor two players (shaders only; B56 ran it).
+- Not proved: how it looks against the photograph (the pictures).
+- Found on the way: the field of puffs at clock 6000 is the only one within 20 km (about 10 by 11 km; `amount` above
+  0.9 only there), so no seeded view has a sky well covered in puffs; the cloud-filled views use the damp air's
+  cumulus round that field.
+- For the user: in this sky one patch toward the sun casts bands as deep as a sky full of cloud. Is the branch's
+  subtle version (faint everywhere; the full sky's rays faint too) what you want, or should the full sky's rays be
+  deeper (then a lone patch casts a fan of thin bands again, though the sky above it keeps its colour)?
