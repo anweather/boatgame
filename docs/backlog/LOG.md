@@ -2218,6 +2218,9 @@ entry is in `docs/backlog/README.md`.
   - Frame rate (`bench.mjs` 2560x1440, fair-sea and island, 20 s): tip 28.5 / 27.3 fps (main 9.05 / 9.54 ms),
     branch 28.6 / 27.2 (9.32 / 9.57); with the seed's weather and `-fog-in 5` (a fog over the first view's place)
     tip 29.6 / 30.1, branch 29.9 / 29.1 (island 3% lower, within the 7%). Drawing-bound as before.
+  - Rebased over B70, B65, B77 and the 0.0.6 release: compile, `tests.mjs` all passed (23 classes),
+    `weather.mjs kept` rewritten again (the fog table now samples every 20 s), `dotnet test core` 71 passed, quick
+    scripted run 4c6aa1dafa06 again (the same hash).
 - Layers: lint; compile and EditMode tests; core tests; tool tests; quick and full scripted runs; build and two
   players (plain and a fog); a save across a fog; frame rate (two views, in and out of fog).
 - Not proved: how fog looks (B66); the haze and the wall are numbers only. No pictures: nothing is drawn, so the

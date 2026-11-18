@@ -78,7 +78,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B65 | The sea in a calm: glass, sharp reflections, only the swell; the wind coming back as dark water | S | done | builder (pc) | B59 |  | `docs/backlog/B65-the-sea-in-a-calm.md` |
 | B73 | A skip point to the glass sea for playtests (Shift F9): the raft in a calm, pressed again for dusk, night, day | S | ready | builder (pc) | B65 |  | `docs/backlog/B73-skip-to-the-glass-sea.md` |
 | B74 | The glass sea reflects: the clouds and sky clearly but not as a full mirror, the stars at night, and far lightning only as a faint glow toward it | M | ready | builder (pc) | B65 |  | `docs/backlog/B74-the-glass-sea-reflects.md` |
-| B60 | Fog, as weather: banks round dawn and after rain, light winds only, how far you can see (numbers, in the core) | S | doing | builder (mac) | W01 |  | `docs/backlog/B60-fog.md` |
+| B60 | Fog, as weather: banks round dawn and after rain, light winds only, how far you can see (numbers, in the core) | S | done | builder (mac) | W01 |  | `docs/backlog/B60-fog.md` |
 | B66 | How fog looks: the sea closes in to a few dozen metres, lights glow, things loom | M | ready | builder (pc) | B60 |  | `docs/backlog/B66-how-fog-looks.md` |
 | B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (pc) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
 | B62 | Rays at sunrise and sunset: the clouds' shadows thrown across the air and onto the high cloud, as in the user's photograph | M | done | builder (pc) |  |  | `docs/backlog/B62-rays-at-sunrise.md` |
