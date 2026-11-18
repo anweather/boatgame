@@ -7,7 +7,9 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 ## The parts
 
 - `BoatDesign`: a boat's stats. `HullPlan`: its hull's shell as numbers (in the core); `HullShape`: the meshes made from it.
-- `Hull`: the water on the hull, slamming too. `Bilge`: the water in it.
+- `Hull`: the water on the hull, slamming too. `Bilge`: the water in it. The water's
+  velocity it and the rudder push against is the waves' real orbit, not the drawn
+  surface's sharpened one (B112, `../../../../docs/sea-and-waves.md`).
 - The sail, the oars and the rudder.
 - `Boat` puts them together.
 - `Motor`: the test's motor, on the motor canoe only.

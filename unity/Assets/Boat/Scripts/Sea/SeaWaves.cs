@@ -294,9 +294,8 @@ public sealed partial class SeaWaves
             ref var w = ref waves[i];
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
             float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i];
-            // d/dt of the displacement, with df/dt = -omega.
-            v.x += w.q * a * w.dir.x * w.omega * s;
-            v.z += w.q * a * w.dir.y * w.omega * s;
+            v.x += a * w.dir.x * w.omega * s;
+            v.z += a * w.dir.y * w.omega * s;
             v.y -= a * w.omega * c;
         }
         return v;
@@ -325,8 +324,8 @@ public sealed partial class SeaWaves
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
             float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i];
             height += a * s;
-            v.x += w.q * a * w.dir.x * w.omega * s;
-            v.z += w.q * a * w.dir.y * w.omega * s;
+            v.x += a * w.dir.x * w.omega * s;
+            v.z += a * w.dir.y * w.omega * s;
             v.y -= a * w.omega * c;
         }
         return (height * rough, v * rough);
@@ -351,7 +350,7 @@ public sealed partial class SeaWaves
     public float SignificantHeight => significant;
 
     public const float SwellTurn = 40f, SwellWander = 18f, SwellWanderHours = 10f, SwellRipple = 4f, SwellRippleHours = 2.7f;
-    public const float SwellHeight = 0.95f, SwellHeightWander = 0.2f, SwellHeightHours = 6.5f, SwellLength = 175f, SwellLengthWander = 25f, SwellLengthHours = 7.3f;
+    public const float SwellHeight = 1.2f, SwellHeightWander = 0.1f, SwellHeightHours = 6.5f, SwellLength = 100f, SwellLengthWander = 10f, SwellLengthHours = 7.3f;
 
     public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather)
     {

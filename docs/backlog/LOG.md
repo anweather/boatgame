@@ -3070,3 +3070,74 @@ entry is in `docs/backlog/README.md`.
 - Proved: both scripted runs' hashes unchanged (every force the same sum in the same order). Frame rate, median of
   three 20 s runs at 2560x1440: aboard-fair 353.4 fps (H02's tip 346.7), fair-sea 300.1 (294.4); Boat.FixedUpdate
   0.01 to 0.02 ms a frame, as before.
+
+## H02 A swell to steer by, steeper and felt, with B112 the raft keeps its way in it (2026-11-18, Done: the PC)
+- Did: the swell is now 1.1 to 1.3 m crest to trough (`SwellHeight` 1.2, wander 0.1) and 90 to 110 m long
+  (`SwellLength` 100, wander 10: 7.6 to 8.4 s), the user's "about 100 m, 1.2 m"; its way, drift and sets as before.
+  Its three waves together stand about 1.8 m significant (the main wave 1.1 m, the two beside it adding sets).
+  The water's velocity the hulls, the rudder, the swimmer and the spray feel (`SeaWaves.Velocity`, `Sample`,
+  `SeaSampler.Point`) now moves across by each wave's height times its angular speed, the real deep-water orbit,
+  not `q` times it. Nothing changed in `Hull.cs` (nor any boat file): for T14 there is nothing to carry over.
+  `tools/swell.mjs` (new): the roll and pitch by heading to the swell, and the raft's way in it.
+- **The cause of the way-loss (B112):** the drawn surface's crests are sharpened by Gerstner's `q` (2.45 on a fair day,
+  4 in a calm), and the water's velocity was the drawn points' velocity, `q` times the real orbit. Under the H02 swell
+  (1.1 m, 177 m) the water ran to and fro at up to 1.3 m/s, faster than the raft sails (about 1 m/s): its drag and
+  the steering oar's flow swung both ways through each swell, which costs more than it gives (the drag goes as the
+  square), and a raft unsteered was turned across the swell. The wind sea's orbit was inflated too: with no swell at
+  all the raft before the wind in a light wind made 0.96 m/s with the old orbit and 1.09 with the real one.
+  The sail's apparent wind and the rudder itself were not the cause (the sail's force forward was the same with and
+  without the swell, about 100 N; the raft lost way to the hull and the rudder's drag).
+- Proved, the way (B112), `tools/swell.mjs --woven` on the open sea (wind level 1, helm amidships, 40 s after 15 s):
+  no swell 1.09 m/s (woven 1.20); the swell astern 1.09 (1.25); on the quarter 1.01 (1.18); abeam 1.01 (1.22): at most
+  7% slower than no swell. The same with the old orbit (the control, the same steeper swell): no swell 0.96, astern
+  0.59, on the quarter 0.77, abeam 0.86.
+- Proved, the full scripted run (a39c89a8a817, twice the same, kept) against before the swell (H02's core part) and
+  against the same steeper swell with the old orbit (the control):
+  | scene | before the swell | H02's swell | steeper, old orbit | now |
+  |---|---|---|---|---|
+  | the first crossing | 6 min 09 s | 6 min 27 s | 6 min 27 s | 6 min 09 s |
+  | away from the wreck island under sail, the way meant | 85 m (97 went) | 78 m | 85 m | 83 m (84 went) |
+  | away from the village under sail, the way meant | 11 m (38 went) | -7 m (16) | -4 m (10) | 20 m (83 went) |
+  | the open sea before the wind, the way meant | 98 m (106 went) | 63 m (103) | 96 m (108) | 114 m (114 went) |
+  | before the wind, the raft's own sail | 0.56 m/s | 0.81 | 0.81 | 1.00 |
+  | before the wind, the woven sail | 0.82 m/s, +47% | 0.92, +14% | 1.11, +37% | 1.10, +10% |
+  The woven sail's gain is not back to +47%: the woven sail is as fast as ever (1.10 m/s, 0.82 before), but the
+  raft's own sail is no longer held back. In smooth water (no swell, `swell.mjs`) the woven is +10% on the raft's
+  own (1.20 against 1.09): +10% is what the two sails' areas give in that light wind (12 and 18 m2, the drive falling
+  as the raft's speed eats the wind), and the +47% before the swell was the raft's own sail held back in scene 16's
+  rougher sea then (carried -2.6 to 3.2 m) by the inflated orbit. By oar (scene 3): 74 m the way meant (85 before
+  the swell, 86 in H02's): 7% slower in the steeper swell. Open sea before the wind tipped to 33 degrees in its first
+  second (the raft put on the water by the skip, B35's kind), not under sail. Storm scenes moved as they do.
+- The quick run (907b5eb77253, kept): the first crossing 6 min 04 s (6 min 22 s with H02's swell, 6 min 10 s before
+  it), tipped to 24 degrees (18, 23); away from the wreck island under sail 74 m, 71 m the way meant (H02's 59 and 29,
+  before the swell 73 and 73).
+- Proved, the feel (H02), `swell.mjs`, the raft held at each heading (its turn locked only), the sail down, the wind's
+  waves stilled, 40 s each, roll and pitch rms (most): swell ahead roll 0.82 (2.1), pitch 1.58 (3.9); on the bow roll
+  1.56 (4.0), pitch 1.21 (2.7); abeam roll 1.70 (3.2), pitch 0.59 (1.9); on the quarter roll 1.33 (2.7), pitch 1.40
+  (3.2); astern roll 0.91 (2.5), pitch 1.63 (3.5). Roll abeam twice roll ahead; pitch ahead or astern 2.7 times
+  pitch abeam (two other runs within 0.1 to 0.4). H02's swell gave about 0.6 to 0.9 rms whatever the heading.
+- The crossing, `weather.mjs swell crossing --minutes 20 --core`: from 91.2 to 91.7 degrees (drift at most 0.5),
+  1.29 to 1.30 m, 101 to 104 m long, 8.0 to 8.1 s; the swell at least 0.82 of the wind sea's height.
+- The glass calm (`glass.mjs --reflect`): glass at every press (calm 1.000, glass 1.000 out to 1000 m, small waves
+  7 mm), the swell under it 1.6 to 1.8 m significant; the stars in the water at night 164 below against 193 above
+  (H02's swell 222 against 195, before it 171 against 200); with the wind back 3 against 335; day and dusk as before.
+- Pictures (`docs/backlog/pictures/H02/`): `swell-ahead-100m.jpg`, `swell-abeam-100m.jpg` (looking into the swell
+  with it abeam, the horizon tilted with the roll), `swell-abeam-bow-100m.jpg`, all in a light wind; and
+  `swell-in-the-glass-100m.jpg` (the calm: the swell's long crests bend the clouds' reflection in bands across the
+  view), `glass-night-stars-100m.jpg`.
+- Frame rate (`bench.mjs`, three 20 s runs at 2560x1440, median): aboard-fair 351.5 fps (the tip 353.4), fair-sea
+  301.0 (300.1), glass 316.5 (311.5), glass-night 318.7 (312.1). The bench views hold their own 0.6 m swell, so none
+  draws this one (T09's swell bench view will); the change is two fewer multiplies a wave.
+- Layers: lint (no errors); compile and EditMode tests (32 classes, all passed); `dotnet test core` (135 passed, the
+  Editor's answers written again: the velocities moved); `weather.mjs kept`; the quick and full scripted runs; the
+  glass calm; frame rate; build and two players (`net.mjs` 30: 21 moments, the raft at most 0.47 m apart, both see 2, rudder 35, blade 35 on both).
+- Tests changed: `TheSwellHoldsItsQuarterAcrossACrossing` now wants 1.05 to 1.35 m and a period of 7.5 to 8.5 s;
+  `TheSwellStandsOutFromTheWindSeaOnTheFirstCrossing` wants the swell's period over 1.5 times the wind sea's mean
+  (8.0 s against 4.6 at its nearest; it was 2 times when the swell was 190 m).
+- Not proved: seen as a clear set of long crests in a breeze. In a light wind (`swell-ahead-100m.jpg`) the wind's
+  small waves hide its slopes at a glance; it shows as the raft rising, pitching and rolling and the horizon tilting,
+  and plainly in the calm. Making its crests read in a breeze is the shader's work (a new task, below).
+- Found on the way: Editor tools that only call `Castaway.SkipToSea` measure off the village: in the Editor the game
+  is not begun until `Castaway.Begin` (as `glass.mjs` does), and `SkipToSea` does nothing before it (this task's first
+  numbers were taken in the lee of the home island). Worth a task: the swell's long crests drawn so they
+  read in a breeze (the wind's small waves over them; the far sea's light along the crests).

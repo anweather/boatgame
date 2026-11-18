@@ -56,11 +56,21 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   clock) and `SwellRipple` (4 degrees) over 2.7 h: at most about 7 degrees in
   20 minutes and 21 in an hour, so a crew keeps it on one quarter across a
   crossing. The same everywhere on the map at a moment.
-- Height 0.75 to 1.15 m crest to trough (`SwellHeight`, over 6.5 h), length
-  150 to 200 m (`SwellLength`, over 7.3 h: a period of 9.8 to 11.3 s), so in
-  the home waters' light and fresh winds it is a little higher and much
-  longer than the wind sea (2 to 5 s); in a strong wind or a storm the wind
-  sea stands over it. Still three waves (`Set`), so it comes in sets.
+- Height 1.1 to 1.3 m crest to trough (`SwellHeight`, over 6.5 h), length
+  90 to 110 m (`SwellLength`, over 7.3 h: a period of 7.6 to 8.4 s; the
+  user, 2026-11-18: steep enough that the heading is felt, a clear roll
+  with it abeam and pitch with it ahead), so in the home waters' light and
+  fresh winds it is higher and longer than the wind sea (2 to 5 s); in a
+  strong wind or a storm the wind sea stands over it. Still three waves
+  (`Set`), so it comes in sets.
+- **The water's own motion is the real orbit (B112).** The drawn surface's
+  crests are sharpened by `q` (Gerstner's Q, about 2.5 on a fair day: the
+  points crowd toward the crests), but the water's velocity that the hulls,
+  the rudder, the swimmer and the spray feel (`SeaWaves.Velocity`, `Sample`,
+  `SeaSampler.Point`) moves a wave's height times its angular speed across
+  as well as up and down, as a real deep-water orbit does, not `q` times
+  that. With `q` in it the swell's water ran to and fro at about 1.3 m/s,
+  faster than the raft sails, and turned it across the swell and stopped it.
 - Check: `node tools/weather.mjs swell [crossing] [--minutes 60] [--step 1]
   [--from <s>] --core` (or the .NET tool directly: `dotnet
   core/Weather/bin/Release/net8.0/weather.dll swell crossing 20 1`): a line a
@@ -68,6 +78,14 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   swell's way, height, length and period beside the wind sea's, and the most
   it turned. Tests: `WeatherTests.TheSwellHoldsItsQuarterAcrossACrossing`,
   `TheSwellStandsOutFromTheWindSeaOnTheFirstCrossing`.
+- Felt in the raft: `node tools/swell.mjs [folder] [--seconds 40] [--wind 1]`
+  (Play mode, about ten minutes): on the open sea in the weather's swell,
+  the sail down and the wind's waves stilled, the raft held at each heading
+  to the swell (only its turn about the vertical locked): its roll and pitch;
+  then under its own sail before the wind with the helm amidships, with no
+  swell and with the swell astern, on the quarter and abeam: what it made
+  good and where its head ended. With a folder, a picture from the raft with
+  the swell ahead and abeam.
 
 ## The sea in a calm (B65)
 

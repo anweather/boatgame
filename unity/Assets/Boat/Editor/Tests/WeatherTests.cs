@@ -204,8 +204,8 @@ public class WeatherTests
                 {
                     var (toward, height, length) = SeaWaves.FarSwell(seed, start + minute * 60.0);
                     most = Mathf.Max(most, Vector2.Angle(first, toward));
-                    Assert.That(height, Is.InRange(0.7f, 1.2f), "the swell's height");
-                    Assert.Greater(SeaWaves.Period(length), 9f, "a long swell");
+                    Assert.That(height, Is.InRange(1.05f, 1.35f), "the swell's height");
+                    Assert.That(SeaWaves.Period(length), Is.InRange(7.5f, 8.5f), "a long swell, about 100 m");
                 }
                 Assert.Less(most, 10f, $"seed {seed} from {start} s: the swell's way in 20 minutes");
                 var (later, _, _) = SeaWaves.FarSwell(seed, start + 3600.0);
@@ -232,7 +232,7 @@ public class WeatherTests
             float windSea = WeatherAhead.Sea(Seed, Vector2.Lerp(home, to, minute / 60f), world, pace, waves, energy, scratch, s);
             var (_, height, length) = SeaWaves.FarSwell(Seed, pace.Weather(world));
             if (height > windSea) higher++;
-            Assert.Greater(SeaWaves.Period(length), 2f * waves.MeanPeriod, $"minute {minute}: the swell's period against the wind sea's");
+            Assert.Greater(SeaWaves.Period(length), 1.5f * waves.MeanPeriod, $"minute {minute}: the swell's period against the wind sea's");
         }
         Assert.Greater(higher, samples / 2, "the swell higher than the wind's waves most of the crossing");
     }

@@ -114,6 +114,10 @@ Since the last handoff:
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
   as above, bent by the swell, never more than 70% reflected; at night the stars show in it; a far storm's lightning
   is only a faint glow on the water toward it, a near one still lights the water. `tools/glass.mjs --reflect`.
+- **A swell to steer by** (H02, B112): on open water a swell about 1.2 m high and 100 m long (8 s) runs from one
+  quarter, turning only slowly; the raft pitches with it ahead or astern and rolls with it abeam (about twice as
+  much each way). The water's orbit under it moves as a real one does, so a raft under sail keeps its way in it.
+  `tools/swell.mjs`, `weather.mjs swell`.
 - **Rocks on the islands** (B82): boulders and outcrops on the land, from the seed: outcrops on the high ground,
   boulders on the slopes, scree at the foot of steep ground, stones on the beaches; none on a cay, many on an islet.
   Solid, to walk round or climb over; one mesh an island, built with its ground (`IslandRocks`). 139 on the home

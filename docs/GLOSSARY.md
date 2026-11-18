@@ -526,7 +526,8 @@ and the sailing word follows once in brackets.
 **Swell**
 : Long, low waves from weather far away. They can arrive before the wind
   does, as a storm's warning sign. On open water it runs from one quarter, turning
-  only slowly, so a crew can hold a heading by it (H02).
+  only slowly, about 1.2 m high and 100 m long, so a crew can hold a heading by it:
+  the raft pitches with it ahead and rolls with it abeam (H02).
 
 **Test scene**
 : One section of the scripted run: a boat, a place, a wind and what is done,
