@@ -1,4 +1,4 @@
-// The stand-ins for Unity's maths (T08) keep Unity's own formulas where they are easy to get wrong: Lerp and Clamp01 clamp, Repeat stays in range, DeltaAngle wraps, SmoothStep is Unity's polynomial, a tiny vector normalises to zero, and == is Unity's near-equality.
+// The stand-ins for Unity's maths (T08) keep Unity's own formulas where they are easy to get wrong: Lerp and Clamp01 clamp, Repeat stays in range, DeltaAngle wraps, SmoothStep is Unity's polynomial, a tiny vector normalises to zero, and == is Unity's near-equality; a colour of three numbers is opaque and its Lerp clamps.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -26,6 +26,16 @@ public class UnityMathTests
         float t = 0.3f, s = -2f * t * t * t + 3f * t * t;
         Assert.AreEqual(5f * s + 1f * (1f - s), Mathf.SmoothStep(1f, 5f, t));
         Assert.AreEqual(5f, Mathf.SmoothStep(1f, 5f, 2f));
+    }
+
+    [Test]
+    public void AColourIsOpaqueAndItsLerpClamps()
+    {
+        Assert.AreEqual(1f, new Color(0.2f, 0.4f, 0.6f).a);
+        var c = Color.Lerp(new Color(0f, 0f, 0f, 0f), new Color(1f, 0.5f, 0.25f, 1f), 3f);
+        Assert.AreEqual(new Color(1f, 0.5f, 0.25f, 1f), c);
+        Assert.AreEqual(0.5f, Color.LerpUnclamped(Color.black, Color.white, 0.5f).g);
+        Assert.AreEqual(2f, Color.LerpUnclamped(Color.black, Color.white, 2f).r);
     }
 
     [Test]

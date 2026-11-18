@@ -60,6 +60,13 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   build, and its scene then will not load ("level0 is corrupted").
 - **Every Update, LateUpdate, FixedUpdate and OnGUI of ours** opens with
   `using var cost = Cost.Of("Class.Method");`.
+- **New code: the plan in plain C#, the Unity part thin** (T12). The numbers,
+  the placing and the rules go in a plain class that uses only what
+  `core/UnityMath/` gives (`Vector2`, `Vector3`, `Mathf`, `Color`), added to
+  `core/World/World.csproj` with its tests in `core/Tests/Tests.csproj`, so
+  `dotnet test core` proves it without an Editor; the component, the mesh,
+  the drawing and the physics only call it (`HullPlan` and `HullShape`,
+  `Colony` and `Birds`). The list: `../tools/CLAUDE.md`, ".NET build".
 - **Frame rate is judged on a build** (`tools/bench.mjs`), never in the Editor.
 - **Tools that draw or measure frames take the graphics lock**
   (`../tools/CLAUDE.md`); stop only your own clone's Editor and build.
