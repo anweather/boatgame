@@ -34,7 +34,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B75 | Picking up the mast and where it goes are obvious: the aim ring finds it where it lies; holding it, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
+| B75 | Picking up the mast and where it goes are obvious: the aim ring finds it where it lies; holding it, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | doing | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
 | B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
 | B79 | Jump between the dock and the boat: a jump onto the dock from aboard, a real jump off the dock, never a dive into the dock (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B79-jump-between-dock-and-boat.md` |
 | B77 | See past the sail: aboard, the sail goes see-through (dithered) where it blocks the way ahead, for your own view only (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B77-see-past-the-sail.md` |
