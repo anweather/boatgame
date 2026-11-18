@@ -6,7 +6,7 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 
 ## The parts
 
-- `BoatDesign`: a boat's stats. `HullShape`: its hull's shape.
+- `BoatDesign`: a boat's stats. `HullPlan`: its hull's shell as numbers (in the core); `HullShape`: the meshes made from it.
 - `Hull`: the water on the hull, slamming too. `Bilge`: the water in it.
 - The sail, the oars and the rudder.
 - `Boat` puts them together.

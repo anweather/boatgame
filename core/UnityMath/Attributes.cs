@@ -20,4 +20,12 @@ namespace UnityEngine
             this.max = max;
         }
     }
+
+    [System.AttributeUsage(System.AttributeTargets.Field | System.AttributeTargets.Property, AllowMultiple = true)]
+    public sealed class HeaderAttribute : System.Attribute
+    {
+        public readonly string header;
+
+        public HeaderAttribute(string header) => this.header = header;
+    }
 }
