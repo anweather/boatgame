@@ -244,17 +244,15 @@ now; releases only when asked). From 2026-11-16 and 17:
    Palms: good; sit them in the ground (B92).
    **The island's look (the user, 2026-11-18: "sticks out like a prototype asset"):** match the sky and sea,
    not photoreal, within the 7% rule. PC: B93 ground layers, B97 palms in groves, B95 beach plants, B96
-   inland plants, B98 grass near you. Mac: B94 wet sand and footprints, then B99 sandcastles. Pictures for the user's phone:
+   inland plants, B98 grass near you. Mac: B94 wet sand and footprints, then B99 sandcastles.
+   Also answered: the path and shrine fine, but the path should be the quick way (B100); the calm's pennant
+   and coasting fine; fewer storms in sight from home (B101); a raft at the dock safe in any storm (B102);
+   gusts come as a band you see, and throw an empty-handed player off (B103). Pictures for the user's phone:
    https://claude.ai/artifact/X58bafJfDFoxeKhyyqiSdK (rocks, path, palms still to answer).
 4. **Ask the user**, none blocking:
-   - The sail in a calm (B87, done): the pennant starts drooping at 2 m/s and hangs by 0.2 m/s: right? A raft
-     takes most of a minute to coast to a stop in a calm: right?
    - Palm trunks (B85, done): do they look right up close; fronds' undersides darker in sun, right? Pictures
      `docs/backlog/pictures/B85/` (before left, after right). B85 also found the motor canoe's lid and the sail
      cloth wound inside out by the same check (open shapes; not looked into): a task if the user sees it.
-   - The path and shrine (B81, done): a minute's walk up, 7 hairpins: right, or wind more? The path's earth too
-     strong against the grass? Should the shrine face you as you arrive rather than the sunrise? Pictures:
-     `docs/backlog/pictures/B81/`.
    - Rocks (B82, done): are the home hilltop's 57 outcrops too many? Are the beach stones (0.35 to 1.5 m) big
      enough to notice? Pictures: `docs/backlog/pictures/B82/`.
    - The storms (B50), six questions: the first hour has one storm (the quiet start); the first trip now ends
@@ -267,8 +265,7 @@ now; releases only when asked). From 2026-11-16 and 17:
      three the raft spun there)? Pictures: `docs/backlog/pictures/B06/`; the 3 m wave's face shows fine
      vertical streaks.
    - Peaceful home waters (B55, done): no storm within 6 km of home, fading over 4 km; the home wind eased to
-     at most wind level 3.7; a storm in sight on the horizon 99% of the time (within 30 km). Is 99% too many
-     for "not always storm mode"? Picture: `docs/backlog/pictures/B55/`. (The island view's frame rate fell
+     at most wind level 3.7; a storm in sight on the horizon 99% of the time (within 30 km). Answered: fewer (B101). Picture: `docs/backlog/pictures/B55/`. (The island view's frame rate fell
      7.7% only because its sky is now clear; accepted.)
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
    - Sound (B05, done, waits on ears): listen to `docs/backlog/pictures/B05/beach.wav` and `storm.wav`. Under water only
@@ -278,11 +275,6 @@ now; releases only when asked). From 2026-11-16 and 17:
      but for the flashes. Pictures: `docs/backlog/pictures/B07/`. A first pass, not "the perfect storm" yet.
    - The reef by the dock (B54) is worse on the Mac: its quick run's first trip went from 6:15 to 9:16 after
      surf came in.
-   - A raft tied at the dock now meets a storm every half hour and tips 37 to 81 degrees (B52): should it ride
-     storms out safely?
-   - Is the gust's warning sign strong enough? The pictures in `docs/backlog/pictures/B39/` show the water
-     darkening all at once, not a clear band coming.
-   - Should the gust throw an empty-handed player off the raft?
    - The lower-detail settings the Mac proposed, and the study's eight questions.
    - To play for twenty minutes (P01): nobody has yet.
 

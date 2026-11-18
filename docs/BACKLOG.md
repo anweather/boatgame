@@ -70,6 +70,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B94 | Wet sand where the waves reach, drying back; footprints the sea takes (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B94-wet-sand-and-footprints.md` |
 | B99 | Sandcastles: scoop a mound with an empty hand, stamp a castle with a mould, knock it down, the sea takes it (the user) | M | ready | builder (mac) | B94 |  | `docs/backlog/B99-sandcastles.md` |
 | B100 | The path is the quick way: pace follows the ground and the climb, so the switchbacks beat cutting straight up (the user) | S | ready | builder (mac) | B81 |  | `docs/backlog/B100-the-path-is-the-quick-way.md` |
+| B101 | From home, a storm in sight only about a third of the time, not nearly always (the user) | S | ready | builder (pc) | B55 |  | `docs/backlog/B101-fewer-storms-in-sight.md` |
+| B102 | A raft tied at the village dock rides out any storm: rocks, never capsizes or breaks loose (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B102-safe-at-the-dock.md` |
+| B103 | Gusts you see coming as a dark band racing over the water; a strong one throws an empty-handed player off, holding on keeps you aboard (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B103-gusts-you-see-coming.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | H02 | A swell to steer by: on a crossing a long swell runs steady from one quarter, felt in the boat and seen on the water (the user, H01) | S | ready | builder (pc) | H01 |  | `docs/backlog/H02-the-swell-to-steer-by.md` |
