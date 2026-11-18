@@ -300,6 +300,19 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   (`Turning`) nearer; with `homeShare` 1 none turns. From the seed and the
   clock alone (D2). `StormTests` holds the speeds, the way, the same tracks on
   a second run, and none nearer home than 6 km.
+- Each storm's id (`Site.key`, B109): its site and its period packed (the
+  site's place in the lattice modulo 512 each way, so 4096 km before two
+  sites share, and its period modulo 4096) and shuffled by a seeded
+  one-to-one mix, so no two storms within 2000 km and thousands of periods
+  share one, and the seed alone changes them all. Always 0x40000000 and up,
+  apart from the fronts' cells' small ids in `Lightning`. Before B109 the
+  id was `i*A ^ j*B ^ g*C`, the same for the sites (i, j) and (-i, -j) in
+  one period (as round (0, 0), where the storms come together at one time
+  and size). `Lightning` draws each storm's flashes from its id, so where and
+  when within its spells a storm flashes was dealt anew (how often, unchanged).
+  `StormTests.EveryStormHasItsOwnId`: over 60 days and the 25 map squares
+  (`IslandPlan.Square`) round home, no two storms share an id, and the
+  storms' times, sites, sizes and drift are B105's to the number.
 - For a tool: `Storms.Strongest`, `SiteAt`.
 
 ## Lightning and the storm's look

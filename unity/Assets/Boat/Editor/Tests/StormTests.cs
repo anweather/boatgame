@@ -7,7 +7,8 @@ using UnityEngine;
 // does rises with its size. The home waters (B55) have none overhead, with storms in sight beyond them, and the
 // fronts' wind eased; as stormy as anywhere they are B50's again. From home a storm is in sight (within 30 km) about a
 // third of the time, the storms around home coming together (B101). Each storm drifts downwind at its kind's speed, the same on
-// a second run, and near home turns aside or dies rather than come nearer than its site (B105).
+// a second run, and near home turns aside or dies rather than come nearer than its site (B105). Every storm has its own
+// id, set by its site, its period and the seed (B109).
 public class StormTests
 {
     const int Seed = 1;
@@ -449,5 +450,57 @@ public class StormTests
         Assert.GreaterOrEqual(nearest, homeKm, "a storm's middle within the home waters");
         Assert.AreEqual(0f, atHome, "a storm at the village or on the crossing");
         Assert.AreEqual(0f, turned, "a storm near home came nearer than its own site");
+    }
+
+    [Test]
+    public void EveryStormHasItsOwnId()
+    {
+        var pace = PaceSettings.Default;
+        var home = IslandPlan.Home(Seed).centre;
+        float sq = IslandPlan.Square;
+        var middle = new Vector2(Mathf.Round(home.x / sq) * sq, Mathf.Round(home.y / sq) * sq);
+        float half = 2.5f * sq;
+        var s = new WeatherCells.Systems();
+        double from = Storms.QuietSeconds(pace), span = 60 * pace.DaySeconds;
+        var storms = new System.Collections.Generic.HashSet<(Vector2 ground, double overheadAt)>();
+        var ids = new System.Collections.Generic.Dictionary<int, (Vector2 ground, double overheadAt)>();
+        var shared = new System.Collections.Generic.List<string>();
+        double whens = 0.0, sizes = 0.0, wheres = 0.0, places = 0.0;
+        int samples = 0;
+        for (double t = from; t < from + span; t += 60.0)
+        {
+            Storms.Gather(Seed, pace.Weather(t), pace, middle, half * 1.415f, s);
+            for (int k = 0; k < Storms.Count(s); k++)
+            {
+                var site = s.sites[k];
+                if (site.cirrus <= 0f && site.towers <= 0f && site.storm <= 0f) continue;
+                if (Mathf.Abs(site.ground.x - middle.x) >= half || Mathf.Abs(site.ground.y - middle.y) >= half) continue;
+                var storm = (site.ground, site.overheadAt);
+                if (!ids.TryGetValue(site.key, out var was)) ids[site.key] = storm;
+                else if (was != storm && shared.Count < 5) shared.Add($"id {site.key}: the storm over ({was.ground.x:0}, {was.ground.y:0}) at {was.overheadAt:0} s and the one over ({site.ground.x:0}, {site.ground.y:0}) at {site.overheadAt:0} s");
+                if (storms.Add(storm))
+                {
+                    whens += site.overheadAt - from;
+                    sizes += site.size;
+                    wheres += site.ground.x + site.ground.y - middle.x - middle.y;
+                }
+                places += (site.at - site.ground).magnitude;
+                samples++;
+            }
+        }
+        TestContext.WriteLine($"{storms.Count} storms over the 25 squares round home in 60 days, {samples} sightings; overhead at {whens:0} s in all, sizes {sizes:0.000}, sites {wheres:0}, drifted {places:0} m in all");
+        Assert.IsEmpty(shared, "two storms share an id");
+        Assert.AreEqual(storms.Count, ids.Count, "one id a storm");
+        Assert.AreEqual(453, storms.Count, "how many storms");
+        Assert.AreEqual(7895, samples, "how many sightings");
+        Assert.AreEqual(16789877.0, whens, 1.0, "when they come");
+        Assert.AreEqual(155.865, sizes, 1e-3, "how big they are");
+        Assert.AreEqual(513312.0, wheres, 1.0, "where their sites are");
+        Assert.AreEqual(10420131.0, places, 100.0, "where they go");
+        var one = new WeatherCells.Systems();
+        var other = new WeatherCells.Systems();
+        Storms.Hold(Seed, home, 1f, one);
+        Storms.Hold(Seed + 1, home, 1f, other);
+        Assert.AreNotEqual(one.sites[12].key, other.sites[12].key, "the seed sets the ids");
     }
 }
