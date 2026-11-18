@@ -549,6 +549,15 @@ and the sailing word follows once in brackets.
   moment the water reaches it; one it never reaches fades after five
   minutes (B94). For looks only, not saved.
 
+**Sandcastle**, **mound** and **mould**
+: Play on a beach (B99). An empty hand held on the sand scoops a **mound**
+  there, a scoop at a time, up to a low heap 0.36 m high; a **mould** (a small
+  carved wooden bucket, a loose thing for one hand: one by the village's dock,
+  one by the wreck) let go looking at a mound stamps a **sandcastle** on it,
+  and lies beside it. Walking or jumping into a castle knocks it down to its
+  mound; the sea reaching a heap knocks its castle down and wears the mound
+  away. Every player sees them; they are not saved (the moulds are).
+
 **Tide**
 : The sea's level rising and falling on a fixed schedule. A gap in a reef may
   be passable only near high water; **slack water** is the still time

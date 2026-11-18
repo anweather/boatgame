@@ -110,7 +110,10 @@ Code in `Assets/Boat/Scripts/Play/` (`PauseMenu`, `Settings`, `HelmHud`).
   - 6: loose things and pulled flax (`Save.loose`, `Save.pulls`; held things as
     lying where they are; `../Land/CLAUDE.md`);
   - 7: the woven sail (`raftCloth`, `loomSince`, `loomWoven`, a rolled sail's
-    `moved`; an older save's rack begins weaving when loaded).
+    `moved`; an older save's rack begins weaving when loaded);
+  - 9: the torches (`../Land/CLAUDE.md`);
+  - 10: the sandcastle moulds (an older save leaves them where they lie; the
+    heaps themselves are not saved, and a load clears them).
 - The starting wind is saved as `Saved.breeze`.
 - `pace.json` beside the save holds the host's pace (`keep` on the debug
   panel).

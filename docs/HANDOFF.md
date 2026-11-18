@@ -206,6 +206,11 @@ Since the last handoff:
   dry sand higher up a little warmer and paler. Every player walking on sand leaves prints, left and right a stride
   apart, seen by everyone, until the sea reaches them or five minutes go by (`Land/Footprints`). `tools/beach.mjs`;
   net.mjs `prints`.
+- **Sandcastles** (B99, the Mac): an empty hand held on a beach's sand scoops a mound; a mould (a small wooden tub,
+  one by the village's dock and one by the wreck) let go on the mound stamps a castle and lies beside it; walking
+  into a castle knocks it down to its mound, and the sea knocks it down and takes the mound. Kept by the host and
+  seen by everyone; not saved (the moulds are, save version 10). `Land/Sandcastles`; `tools/sandcastle.mjs`;
+  net.mjs `castles`.
 
 ## Decisions from the user to keep
 

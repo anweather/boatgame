@@ -78,6 +78,12 @@ stops only this clone's build, by its path, never another clone's.
   joiner's footprints each machine had, how far apart the host's were from
   the joiner's own (the same foot, within 0.5 m), and how many the sea took
   on each.
+- `castles` (70): both begin wrecked; the joiner holds a hand on the sand
+  above the waves for 4 s, takes the wreck's mould, lets it go on the mound
+  and walks into the castle (`Net/NetCastleTest`). Prints how high each
+  machine had the mound, whether each saw the castle stamped and knocked
+  down, at how many moments of the shared clock both had the same heaps, and
+  where each had the mould.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

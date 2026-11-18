@@ -38,6 +38,8 @@ public class NetWorld : NetworkBehaviour
 
     NetworkList<LooseShared> loose;
     NetworkList<FlaxPull> pulls;
+    NetworkList<HeapShared> heaps;
+    int heapsShared = -1;
     readonly System.Collections.Generic.HashSet<int> listed = new();
 
     public static NetWorld Instance { get; private set; }
@@ -47,6 +49,7 @@ public class NetWorld : NetworkBehaviour
         Instance = this;
         loose = new NetworkList<LooseShared>();
         pulls = new NetworkList<FlaxPull>();
+        heaps = new NetworkList<HeapShared>();
     }
 
     [Rpc(SendTo.Server)]
@@ -95,6 +98,27 @@ public class NetWorld : NetworkBehaviour
     public void PullRpc(long island, int stand, int hand, RpcParams from = default)
     {
         if (LooseThings.Instance != null) LooseThings.Instance.Pull(island, stand, (int)from.Receive.SenderClientId, hand);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void ScoopRpc(Vector3 at)
+    {
+        if (Sandcastles.Instance != null) Sandcastles.Instance.Scoop(at);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void StampRpc(int mould, int heap, Vector3 beside, float yaw)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Stamp(LooseThings.Instance.Find(mould), heap, beside, yaw);
+    }
+
+    void ShareHeaps()
+    {
+        var castles = Sandcastles.Instance;
+        if (castles == null || castles.Book.Version == heapsShared) return;
+        heapsShared = castles.Book.Version;
+        heaps.Clear();
+        foreach (var h in castles.Book.heaps) heaps.Add(HeapShared.Of(h));
     }
 
     [Rpc(SendTo.Server)]
@@ -194,6 +218,7 @@ public class NetWorld : NetworkBehaviour
                 if (gustPlace.Value != cast.GustPlace) gustPlace.Value = cast.GustPlace;
             }
             ShareLoose();
+            ShareHeaps();
             var loom = Loom.Instance;
             if (loom != null)
             {
@@ -232,6 +257,7 @@ public class NetWorld : NetworkBehaviour
 
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
         FollowLoose();
+        if (Sandcastles.Instance != null) Sandcastles.Instance.Follow(heaps);
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         GameClock.Speed = 1f;

@@ -233,3 +233,15 @@ test('the prints check pairs the joiner\'s footprints on the two machines by the
   ]);
   assert.deepEqual(reports.prints({ host: '', client: '' }), ['prints: the joiner did nothing']);
 });
+
+test('the castles check holds the heaps of the two machines against each other by the shared clock', () => {
+  const client = ['NET CASTLES the joiner scoops a mound', 'NET CASTLES clock=30 joiner has 1 heaps: 0,0.24,mound,1.00,2.00; the mould Free 5.00,0.90,6.00', 'NET CASTLES clock=31 joiner has 1 heaps: 0,0.36,castle,1.00,2.00; the mould Free 5.00,0.90,6.00', 'NET CASTLES clock=32 joiner has 1 heaps: 0,0.36,mound,1.00,2.00; the mould Free 1.50,0.90,2.00'].join('\n');
+  const host = ['NET CASTLES clock=30 host has 1 heaps: 0,0.18,mound,1.00,2.00; the mould Free 5.00,0.90,6.00', 'NET CASTLES clock=31 host has 1 heaps: 0,0.36,castle,1.00,2.00; the mould Free 5.00,0.90,6.00', 'NET CASTLES clock=32 host has 1 heaps: 0,0.36,mound,1.00,2.00; the mould Free 1.50,0.90,2.10'].join('\n');
+  assert.deepEqual(reports.castles({ host, client }), [
+    'castles: the joiner scoops a mound',
+    "castles: on the joiner's machine heaped to 0.36 m, a castle stamped, then knocked down; on the host's heaped to 0.36 m, a castle stamped, then knocked down",
+    'castles: at 2 of 3 moments of the shared clock both machines had the same heaps (ids, heights, castle or mound), the same heap at most 0.00 m apart',
+    "castles: at the end the joiner had 1 heaps and the host 1; the mould Free on the joiner's, Free on the host's, 0.10 m apart",
+  ]);
+  assert.deepEqual(reports.castles({ host: '', client: '' }), ['castles: the joiner did nothing']);
+});

@@ -2872,3 +2872,38 @@ entry is in `docs/backlog/README.md`.
   Editor stalls it (a reload prompt with no one to answer): kill it by pid and reopen.
 - For the user: does the fog look right (thickness, the flat grey, the sun's disc, the fire's blur, the grey wall
   coming)? Should the wall be seen from further off than the haze (now only while the haze is on you)?
+
+## B99 Sandcastles (2026-11-18, Done)
+- Did: on a beach an empty hand held down looking at the sand within reach scoops a mound there (6 cm a scoop every
+  0.45 s, to 0.36 m; a scoop within 0.6 m heaps the same mound). A mould (a small carved wooden tub, a new one-hand
+  loose thing: one by the village's dock, one by the wreck) let go looking at a mound at least 0.18 m high stamps a
+  castle on it (a tower with four merlons) and lies beside it, the aim ring on the mound's top. Any player's feet in
+  a castle knock it down to its mound; water on a heap knocks its castle down and wears the mound away (0.12 m a
+  second under water). The host keeps the heaps and shares them (`NetWorld` heaps list, `ScoopRpc`, `StampRpc`);
+  heaps are not saved (a load clears them), the moulds are (save version 10). No new button (D7).
+- Proved: `tools/sandcastle.mjs` (begun wrecked, the sea calmed while building): a hand held on the sand 0.12 m above
+  the still water made one mound 0.36 m high in 6 scoops (3.0 s), 0.01 m from where the look met the sand; the
+  wreck's mould taken and let go on it (the aim ring on the mound) stamped a castle, the mould lying 1.0 m from its
+  middle; a second castle 0.9 m above the water; walking into the low castle knocked it down 0.38 m from its middle,
+  its 0.36 m mound left; with the swell back (1.2 m, wind 2) the sea took the low mound 3 s on, and the high castle
+  stood through 40 s of waves; no errors. Two players (`net.mjs ... 70 local castles`): the joiner scooped, stamped
+  with the wreck's mould and walked into the castle; both machines saw the mound reach 0.36 m, the castle stamped and
+  knocked down; the same heaps at 54 of 56 moments of the shared clock (the other two a scoop in flight), the mould
+  0.00 m apart at the end. `SandcastleTests` (9: scooping, joining, tallest, stamping, knocking, the sea, the most
+  kept, following the host, the mesh, the mould saved). Frame rate on a build, 2560x1440, the M2 Pro, median of
+  three: `wreck-beach` 30.1 fps, the new `castles` view (the same view with six heaps, four of them castles)
+  30.0 fps (0.3% slower; B94's tip had `wreck-beach` at 30.1); `Sandcastles.LateUpdate` 0.01 ms.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 30 classes, and 31 after rebasing over B66; 6 min 44 s on the Mac, over
+  `tests.mjs`'s 600 s limit the first time, so run with a longer limit); tool tests (61 passed); the quick scripted
+  run on one rebuilt scene, tip 75329ed and the branch: every scene within the run-to-run spread seen before (the
+  first crossing 6:10 against 6:11, the new mast 50 against 51 s, leaving the wreck 73 against 75 m; the storm
+  scene's drift 38 against 14 m, the branch's matching the kept run before it), nothing worse (kept file not
+  committed, T04), and again after rebasing over B66 (fog): the same lines as the branch before it; build and two
+  players (`castles`); bench as above. Core skipped: nothing the core builds changed.
+- Not proved: how it looks and feels to the user. Pictures: `docs/backlog/pictures/B99/` (`mound`, `castle`,
+  `knocked-down`, `low-place-after-the-waves`, `high-castle-after-the-waves`). A save and load with a mould moved was
+  not run in play (the save's mould is checked in `SandcastleTests`); the PC's graphics not seen.
+- Found on the way: `tools/tests.mjs` gives the Editor 600 s, and the Mac's whole suite took 10 min once and 6 min 44 s
+  the next time: worth a longer limit. The tower draws a little paler than its mound (its sides face the sun).
+- For the user: is holding a hand down on the sand a good way to scoop, or should each press be one scoop? Should
+  castles be kept in a save? Is a wooden tub the right mould, or a coconut-shell half?

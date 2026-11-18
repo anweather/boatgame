@@ -176,6 +176,8 @@ every `Loose`:
   `Closed`). A handle looked at more squarely than a bundle wins the hand;
 - torches: ids 50 to 55 as the village makes them (from 100 after a load),
   one a hand (below).
+- sandcastle moulds: ids 60 (by the village's dock) and 61 (by the wreck),
+  from 100 after a load, one a hand (below).
 
 A thing is one of:
 
@@ -279,6 +281,46 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - `node tools/net.mjs <folder> 120 local torch` (`Net/NetTorchTest`).
 - `node tools/bench.mjs 2560 1440 "" -bench-views torch-night`: the
   village at night with a lit torch stood in the view.
+
+### Sandcastles (B99, `Sandcastles`, `SandcastleBook`, `Moulds`)
+
+- **Scooping:** on foot on a beach, an empty hand held down looking at the
+  sand within reach (and at nothing a hand could take: a handle, a loose
+  thing, a stand of flax, a boat to board) scoops a mound where the look meets
+  the sand, a scoop (`ScoopAdds`, 6 cm) every `scoopEvery` (0.45 s), to
+  `Tallest` (0.36 m); a scoop within `Joins` (0.6 m) of a mound heaps that one.
+  Not on grass or rock (`LandLook.SandAt`), not under the water, not at your
+  own feet (0.6 m off). No aim ring: the mound is the sign.
+- **Stamping:** a mould (`LooseKind.Mould`, a carved wooden tub, one hand) let
+  go looking at a mound at least `StampsFrom` (0.18 m) high within reach plus
+  1.2 m and 22 degrees of the look (the aim ring on its top) stamps a castle on
+  it (a tower with four merlons, turned the way you look), and lies beside it.
+  The moulds lie still on the sand until first taken (`Moulds`: placed by
+  `Village` and `Castaway.BuildParts`, made by `LooseThings.MakeMoulds`).
+- **Knocking down:** any player's feet within the tower's radius plus 0.25 m
+  of a castle (walking or coming down from a jump) knock it down to its
+  mound (`SandcastleBook.Inside`).
+- **The sea:** every `seaEvery` (0.2 s) the heaps are held against the sea's
+  height at their middle; water there knocks a castle down at once and wears
+  the mound away at `WashesBy` (0.12 m a second under water: about 3 s for a
+  full one), until it is gone.
+- At most `most` (40) heaps; the oldest go first. Drawn as one mesh of damp
+  sand (`Heaped sand.mat`, rebuilt only when a heap changes).
+- **Shared:** the host keeps the heaps (`NetWorld`'s `heaps` list,
+  `HeapShared`); a joiner's scoop and stamp go to it (`ScoopRpc`, `StampRpc`),
+  and the host judges knocking down by every player's feet and the sea.
+  **Not saved** (a load clears them); the moulds are loose things, saved as
+  the rest (save version 10; an older save leaves the moulds where they are).
+  `SANDCASTLE` lines in the log.
+- `node tools/sandcastle.mjs [--pictures <folder>]` (Play mode, begun
+  wrecked): with the sea calmed, a mound just above the still water and a
+  castle on it, another higher up, the low one walked into, then the swell
+  back: the sea takes the low mound, the high castle stands.
+- `node tools/net.mjs <folder> 70 local castles` (`Net/NetCastleTest`): the
+  joiner scoops, stamps with the wreck's mould and walks into it; the two
+  machines' heaps held against each other once a second.
+- `node tools/bench.mjs 2560 1440 "" -bench-views wreck-beach,castles`: the
+  wreck's beach with and without six heaps (four castles) in the view.
 
 ### Checks
 

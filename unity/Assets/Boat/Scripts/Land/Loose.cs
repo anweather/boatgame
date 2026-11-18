@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// A loose thing (GLOSSARY): something lying about that a hand takes, carries and lets go, kept by LooseThings: a log or the mast of the raft, a bundle of flax, a rolled sail, a torch.
-public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5, Torch = 6 }
+// A loose thing (GLOSSARY): something lying about that a hand takes, carries and lets go, kept by LooseThings: a log or the mast of the raft, a bundle of flax, a rolled sail, a torch, a sandcastle mould.
+public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5, Torch = 6, Mould = 7 }
 
 public enum LooseState { Free, Used, Held, Aboard, Hung, Stood }
 
@@ -20,12 +20,13 @@ public class Loose : MonoBehaviour
     public float Taken { get; set; }
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
     public bool IsSail => Kind == LooseKind.OldSail || Kind == LooseKind.WovenSail;
     public bool IsTorch => Kind == LooseKind.Torch;
+    public bool IsMould => Kind == LooseKind.Mould;
     public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
-    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : Flax.BundleLength;
+    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : Flax.BundleLength;
 
     public static LooseKind RolledSail(SailCloth cloth) => cloth == SailCloth.Woven ? LooseKind.WovenSail : LooseKind.OldSail;
 

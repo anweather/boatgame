@@ -42,6 +42,7 @@ using UnityEngine;
 //   -net-test-sail         (both, begun wrecked) the host jumps to the village, hangs twelve bundles, moves the clock on twelve hours and puts the woven sail aboard; the joiner fits it (B10: NetSailTest)
 //   -net-test-jump         (both) the host lays the raft alongside the dock's head and ties it; the joiner jumps from it onto the dock and back (B79: NetJumpTest)
 //   -net-test-prints       (both) begun wrecked, the joiner walks the beach above the waves and then along the wash; each logs the joiner's footprints it has (B94: NetPrintsTest)
+//   -net-test-castles      (both) begun wrecked, the joiner scoops a mound, stamps a castle on it with the wreck's mould and walks into it; each logs the heaps it has (B99: NetCastleTest)
 public class NetSession : MonoBehaviour
 {
     public const ushort Port = 7777;
@@ -105,6 +106,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-sail") >= 0) gameObject.AddComponent<NetSailTest>();
         if (Array.IndexOf(args, "-net-test-jump") >= 0) gameObject.AddComponent<NetJumpTest>();
         if (Array.IndexOf(args, "-net-test-prints") >= 0) gameObject.AddComponent<NetPrintsTest>();
+        if (Array.IndexOf(args, "-net-test-castles") >= 0) gameObject.AddComponent<NetCastleTest>();
         if (Array.IndexOf(args, "-net-test-torch") >= 0) gameObject.AddComponent<NetTorchTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));

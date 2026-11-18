@@ -60,6 +60,7 @@ public class Village : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         Torches.Forget();
+        Moulds.Forget();
         Shader.SetGlobalVectorArray(FireAtId, new Vector4[4]);
     }
 
@@ -141,10 +142,20 @@ public class Village : MonoBehaviour
         group.SetLODs(new[] { new LOD(0.01f, near.ToArray()) });
         group.RecalculateBounds();
         NewMast(plan, toSea);
+        PlaceMould(plan, toSea);
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
+        if (LooseThings.Instance != null) LooseThings.Instance.MakeMoulds();
         var cast = Castaway.Instance;
         shrine = Shrine.Make(plan.path, seed, stone, wood, bark);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), bark, cast != null && cast.cloth != null ? cast.cloth : thatch, stone, smoke, seed);
+    }
+
+    void PlaceMould(IslandPlan plan, Vector3 toSea)
+    {
+        var side = new Vector3(toSea.z, 0f, -toSea.x);
+        var at = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 2.2f + side * (dockWidth * 0.5f + 3.2f);
+        at.y = Mathf.Max(plan.Height(new Vector2(at.x, at.z)), 0.2f) + Moulds.Height * 0.5f + 0.05f;
+        Moulds.SetPlace(Moulds.AtTheVillage, at);
     }
 
     void NewMast(IslandPlan plan, Vector3 toSea)
