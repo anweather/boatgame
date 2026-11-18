@@ -29,8 +29,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
 | C02 | Take the existing comments out of the code (2,371 lines in 92 files), keeping one at the top of each file and moving what is still needed into the docs and decision records | L | later | builder | L02 | a spec |  |
 | D02 | Split calm and fog into parts (the first split node): the weather's numbers, the look, steering by sound, with their shared plumbing as its own task (W01) | S | done | curator |  |  |  |
-| H01 | Design with the user: something to hold a heading by, the sun by day and the pole star by night (a draft for the user to read, then a paper prototype if it needs one) | S | doing | curator |  |  |  |
-| D03 | What comes after the village and before the great storm: another island to reach, or more to find on the home island (the user's question, 2026-11-17) | S | decide | user |  | Andrew, with the curator's draft of options |  |
+| H01 | Design with the user: something to hold a heading by, the sun by day and the pole star by night (a draft for the user to read, then a paper prototype if it needs one) | S | decide | curator |  | Andrew: the four questions at the end of the draft | `docs/backlog/H01-heading-design.md` |
+| D03 | What comes after the village and before the great storm: another island to reach, or more to find on the home island (the user's question, 2026-11-17) | S | decide | user |  | Andrew: the three questions at the end of the draft | `docs/backlog/D03-after-the-village.md` |
 
 ## M1. The demo holds up
 
