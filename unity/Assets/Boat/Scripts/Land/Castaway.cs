@@ -74,6 +74,7 @@ public class Castaway : MonoBehaviour
     Boat raft;
     Transform[] laid;
     Transform parts, frame;
+    float logThick = 0.4f, logLength = 4f, mastForward = 0.3f;
 
     Loose[] items = new Loose[0];
     LooseThings things;
@@ -102,12 +103,32 @@ public class Castaway : MonoBehaviour
         Wake.Splash(Site, 0.5f, 0.2f);
     }
 
-    public bool AtFrame(Sailor s, LooseKind kind)
+    public const float LogsLaidWithin = 3.6f, MastSteppedWithin = 1.8f, LooksWithin = 30f, PlacesShownWithin = 25f;
+
+    public Vector3 LogPlace(int i) => laid != null ? laid[i].position : Site;
+    public Vector3 LogPlace(int i, float along) => LogPlace(i) + (frame != null ? frame.forward : Vector3.forward) * (along * logLength);
+    public Vector3 Socket => frame != null ? frame.TransformPoint(new Vector3(0f, logThick * 0.5f, mastForward)) : Site;
+
+    public bool LaysAt(Sailor s, Transform eye, LooseKind kind, out Vector3 at)
     {
-        var here = s.transform.position - Site;
-        here.y = 0f;
-        bool fits = kind == LooseKind.Log ? LogsPlaced < Logs : LogsPlaced >= Logs;
-        return here.magnitude < 3.6f && fits;
+        at = Site;
+        if (laid == null || eye == null) return false;
+        bool log = kind == LooseKind.Log;
+        if (log ? LogsPlaced >= Logs : LogsPlaced < Logs) return false;
+        at = log ? LogPlace(LogsPlaced) : Socket;
+        var flat = s.transform.position - (log ? Site : at);
+        flat.y = 0f;
+        var to = at - eye.position;
+        bool looked = to.magnitude < s.reach + 2.5f && Vector3.Angle(eye.forward, to) < LooksWithin;
+        return looked || flat.magnitude < (log ? LogsLaidWithin : MastSteppedWithin);
+    }
+
+    public bool ShowsEmptyPlaces(Sailor s)
+    {
+        if (!Begun || Waiting || Done || laid == null || s == null || s.Carrying == 0 || LogsPlaced >= Logs) return false;
+        var flat = s.transform.position - Site;
+        flat.y = 0f;
+        return flat.magnitude < PlacesShownWithin;
     }
 
     void Awake()
@@ -295,6 +316,9 @@ public class Castaway : MonoBehaviour
         var edge = Site;
         for (int i = 0; i < 80 && plan.Height(new Vector2(edge.x, edge.z)) < 0.5f; i++) edge -= way * 0.5f;
         float length = raft != null ? raft.design.length : 4f, thick = raft != null ? raft.design.beam / Logs : 0.4f;
+        logThick = thick;
+        logLength = length;
+        mastForward = raft != null ? raft.design.mastForward : 0.3f;
 
         // The logs: round the shore, where the sea left them (how far round from the raft's place, in
         // degrees: the first two near, the rest further, one most of the way round).

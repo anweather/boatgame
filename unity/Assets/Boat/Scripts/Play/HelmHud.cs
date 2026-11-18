@@ -301,11 +301,11 @@ public class HelmHud : MonoBehaviour
         ringShown = Mathf.MoveTowards(ringShown, can ? 1f : 0f, dt * (can ? 9f : 5f));
         ringFill = effort > ringFill ? effort : Mathf.MoveTowards(ringFill, effort, dt * 3f);
         Held(s, dt);
+        EmptyPlaces(s, cam, dt);
         if (ringShown <= 0.01f) return;
         float size = Mathf.Round(Screen.height * 0.036f) * Mathf.Lerp(1.5f, 1f, ringShown);
         var tint = new Color(1f, 0.94f, 0.78f);
-        GUI.color = new Color(tint.r, tint.g, tint.b, 0.8f * ringShown);
-        GUI.DrawTexture(new Rect(ringAt.x - size * 0.5f, ringAt.y - size * 0.5f, size, size), ring);
+        Ring(ringAt, size, 0.8f * ringShown);
         var mark = Marks.Texture(ringMark);
         if (mark != null) GUI.DrawTexture(new Rect(ringAt.x - size * 0.5f, ringAt.y - size * 0.5f, size, size), mark);
         if (ringFill > 0.01f)
@@ -315,6 +315,40 @@ public class HelmHud : MonoBehaviour
             GUI.DrawTexture(new Rect(ringAt.x - inner * 0.5f, ringAt.y - inner * 0.5f, inner, inner), disc);
         }
         GUI.color = Color.white;
+    }
+
+    float placesShown;
+
+    void EmptyPlaces(Sailor s, Camera cam, float dt)
+    {
+        var cast = Castaway.Instance;
+        bool show = cast != null && cam != null && cast.ShowsEmptyPlaces(s);
+        placesShown = Mathf.MoveTowards(placesShown, show ? 1f : 0f, dt * (show ? 4f : 6f));
+        if (placesShown <= 0.01f || cast == null || cam == null || cast.LogsPlaced >= Castaway.Logs) return;
+        float size = Mathf.Round(Screen.height * 0.036f) * 0.7f;
+        var carried = LooseThings.Instance != null ? LooseThings.Instance.HeldPart : null;
+        for (int i = cast.LogsPlaced; i < Castaway.Logs; i++)
+            for (int k = -2; k <= 2; k++)
+            {
+                var place = cast.LogPlace(i, k * 0.18f);
+                if (s.LooseAt.HasValue && (s.LooseAt.Value - place).sqrMagnitude < 0.01f) continue;
+                var seen = cam.WorldToScreenPoint(place);
+                if (seen.z <= 0f || BehindCarried(cam.transform.position, place, carried)) continue;
+                Ring(new Vector2(seen.x, Screen.height - seen.y), size, 0.65f * placesShown);
+            }
+        GUI.color = Color.white;
+    }
+
+    static bool BehindCarried(Vector3 eye, Vector3 place, Loose carried) =>
+        carried != null && carried.Solid != null && carried.Solid.enabled && carried.Solid.Raycast(new Ray(eye, place - eye), out _, (place - eye).magnitude);
+
+    void Ring(Vector2 at, float size, float alpha)
+    {
+        float under = size * 1.15f;
+        GUI.color = new Color(0f, 0f, 0f, 0.3f * alpha);
+        GUI.DrawTexture(new Rect(at.x - under * 0.5f, at.y - under * 0.5f, under, under), ring);
+        GUI.color = new Color(1f, 0.94f, 0.78f, alpha);
+        GUI.DrawTexture(new Rect(at.x - size * 0.5f, at.y - size * 0.5f, size, size), ring);
     }
 
     // What is in hand, low in the middle of the view, with small arrows on the sides the move keys work it.

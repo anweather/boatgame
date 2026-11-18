@@ -156,7 +156,17 @@ loom, woven sail.
 every `Loose`:
 
 - the raft's logs and mast while it is built: ids 0 to 4, both hands
-  (`Castaway.LayPart`, `AtFrame`; `Castaway.PartPlace` and the rest read them);
+  (`Castaway.LayPart`, `LaysAt`; `Castaway.PartPlace` and the rest read them).
+  Where each goes (B75): holding a log, the aim ring sits on the next empty
+  log place (`LogPlace(LogsPlaced)`) when looked at within `LooksWithin`
+  (30 degrees) and reach plus 2.5 m, or anywhere within `LogsLaidWithin`
+  (3.6 m) of the frame, and letting go there lays it; holding the mast with
+  every log laid, the same on the mast's socket (`Socket`, on the middle
+  logs at the raft's `mastForward`), or within `MastSteppedWithin` (1.8 m) of
+  it, and letting go steps it. Carrying either within `PlacesShownWithin`
+  (25 m) of the frame with a log missing, each empty log place shows a row of
+  five small faint rings (`ShowsEmptyPlaces`, drawn by `HelmHud`), and the socket shows
+  nothing. `node tools/mast.mjs [--pictures <folder>]` checks it in play;
 - bundles of flax: ids from 100, one a hand (`Sailor.Laden`, `Down`,
   `Closed`). A handle looked at more squarely than a bundle wins the hand.
 

@@ -2342,3 +2342,50 @@ entry is in `docs/backlog/README.md`.
   round the home island three had none in 30 days (`weather.mjs calm 4km@45 4km@135 4km@225`), nor (2600, -2600),
   (0, -4000), (-4000, 300), (5000, 300), with no storm there either; at the village and the crossing 14.
 - For the user: is 1 m/s of wind on the sail in a dead calm right, or should a calm's wind be truly still?
+
+## B75 Picking up the mast and where it goes are obvious (2026-11-17, Done, the Mac)
+- Did: found why (below), then: carrying a log or the mast within 25 m of the raft's frame, each empty log place
+  shows a row of five small faint rings along it (`Castaway.ShowsEmptyPlaces`, `HelmHud.EmptyPlaces`; hidden where
+  the carried part is in front); holding a log, the aim ring with its plus sits on the next empty log place
+  (`Castaway.LaysAt`, `LogPlace`) when looked at within 30 degrees and reach plus 2.5 m, and letting go there, or
+  anywhere within 3.6 m of the frame as before, lays it; holding the mast with every log laid, the aim ring sits on
+  the mast's socket (`Castaway.Socket`, on the middle logs at the raft's `mastForward`) the same way, and letting go
+  there or within 1.8 m of it steps it; with a log missing the socket shows nothing (the middle logs, where it
+  sits, are laid last) and the empty places show. Every ring now has a faint dark edge under it (`HelmHud.Ring`),
+  since the frame lies in white surf where the cream ring alone was all but invisible.
+- What the player saw before: the mast is taken exactly as a log is (one hand closing on it, the plain ring, the
+  same sphere cast to 3.2 m), lying in plain sight on the beach 142 degrees round the island from the frame, so
+  taking it was never the fault; the ring shows on it from as far as on a log. Holding it at the frame with a log
+  missing, there was no ring and letting go dropped it in the surf (it floated off) with no sign why; with every
+  log laid the ring sat at the frame's middle, not on any socket, and over white surf could hardly be seen. Holding
+  a log, the same ring at the frame's middle, never on a place. So "where it goes" and "logs first" were the fault.
+- Proved (`node tools/mast.mjs --pictures`, Play mode on this Mac, run four times, the last all ok):
+  - walking up to each where it lies, the ring first shows on a log 3.00 m from the eyes to its nearest side, on
+    the mast 3.34 m (taken by a hand closing, the ring's grab icon plain as on a log, carrying 2);
+  - holding a log 3 m from the frame looking at it: the ring on the next log place, plus mark; let go: 2 then 3 laid;
+  - holding the mast with 3 logs laid, 3 m off the socket looking at it: empty places shown, the ring not on the
+    socket;
+  - every log laid, 3.0 m from the socket, turning toward it: the ring first shows on the socket 32 degrees off it
+    (the yaw from the socket; 30 degrees of true angle with the look down), on it at 20 degrees; let go at 20
+    degrees: the mast stepped and the raft built.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 23 classes); tool tests (56 passed); the
+  quick scripted run, tip e091168 and the branch on the same rebuilt scene: 2f358b21c911 both, line for line but
+  the slowest frames (the kept file is left as committed: the committed scene gives 4c6aa1dafa06, as B60 found).
+  Rebased over B78, then B80, then B73 (which also changed `Castaway` and `HelmHud`): compile, the tests (all
+  passed; 24 classes after B73), lint and `mast.mjs` (all ok) again each time; the quick run, the new tip and the
+  branch on one rebuilt scene: e0618bc53c5b both (f4114b3), e3845293bea5 both (9d3a30c), bebccbf8bbf5 both
+  (392b125).
+  Skipped: the full run (none of its extra scenes is touched, and the quick run did not move); build and two
+  players (no new MonoBehaviour or asset, nothing shared or saved changed; B60, the Mac's last merge, ran it); frame
+  rate (the new drawing runs only while carrying a part near the frame, which no bench view does); the core tests
+  (nothing under `Sea/` or the weather).
+- Not proved: how it looks and feels to the user: pictures in `docs/backlog/pictures/B75/` (`mast-lying`: the
+  ring on the lying mast; `log-next-place`: holding a log, the plus ring on the next place and the faint rows on the
+  others; `mast-logs-missing`: holding the mast with logs missing, the rows on the empty places, nothing on the
+  socket; `mast-socket`: every log laid, the plus ring on the socket). Not tried in a build or with two players.
+- Found on the way: a carried part fills the lower third of the view (the mast's rolled sail, a log across it),
+  hiding the frame's near end while carrying; once, a big white disc showed for a moment just after the tool moved
+  the player into the shallows (gone 2 s later; not traced). The mast lies alone on the island's far side: easy to
+  miss while walking the logs' side.
+- For the user: are the faint rows of rings on the empty log places plain enough, or too much on the screen? Is
+  the dark edge now under every aim ring all right?

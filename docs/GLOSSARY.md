@@ -7,8 +7,9 @@ and the sailing word follows once in brackets.
 
 **Aim ring**
 : The soft circle drawn on what a hand can take hold of now; it fills while
-  an effort is under way. With its grab icon, it is the only thing the game
-  draws on the screen during play.
+  an effort is under way. With its grab icon (and the small faint rings on a
+  raft frame's empty log places), it is the only thing the game draws on the
+  screen during play.
 
 **Anchor**
 : A stone on a rope tied to the boat's bow; a hand on the rope drops it and
@@ -162,7 +163,12 @@ and the sailing word follows once in brackets.
 **Frame** (the raft's)
 : The raft's two outer logs and its cross beams, lying in the shallows of
   the starting island and pointing at the smoke. The other logs and the
-  mast are laid on it to make the raft (D16).
+  mast are laid on it to make the raft (D16). Each gap a log goes in is a
+  **log place**; carrying a log or the mast near the frame, each empty one
+  shows a small faint ring, and holding a log the aim ring sits on the next
+  one (B75). The **mast's socket** is where the mast is stepped, on the
+  middle logs, so it is there only once every log is laid; holding the mast
+  then, the aim ring sits on it (B75).
 
 **Front**
 : The edge where one mass of air meets another. A **warm front** comes

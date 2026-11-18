@@ -388,8 +388,9 @@ public class LooseThings : MonoBehaviour
         }
         else if (part != null)
         {
-            bool atRaft = cast != null && cast.AtFrame(s, part.Kind);
-            if (atRaft) s.LooseAt = cast.Site + Vector3.up * 0.25f;
+            var place = Vector3.zero;
+            bool atRaft = cast != null && cast.LaysAt(s, cam.transform, part.Kind, out place);
+            if (atRaft) s.LooseAt = place;
             if (!s.HandHeld) ReleasePart(part, atRaft, keeper);
         }
         s.Carrying = HeldPart != null ? (int)HeldPart.Kind : 0;

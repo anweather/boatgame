@@ -44,7 +44,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 ### What the screen shows
 
 - The aim ring on what a hand can take, with its grab icon (`HelmHud.Dot`,
-  `Marks`, B08): the only thing the game draws.
+  `Marks`, B08): the only thing the game draws, but for the small faint rings
+  on the raft frame's empty log places while a log or the mast is carried
+  near it (`HelmHud.EmptyPlaces`, B75; `../Land/CLAUDE.md`).
 - The debug panel (F2) and frame times (F3, `FrameMeter`) are shut until
   asked for. No words on the screen outside the menu and the debug panel.
 - The menu (`PauseMenu`, Esc or Start; mouse, keys or pad, B15): play
