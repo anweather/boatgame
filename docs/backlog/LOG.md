@@ -2601,3 +2601,48 @@ entry is in `docs/backlog/README.md`.
   change seen). Worth a look with the profiler if a hitch shows on the crossing in play.
 - For the user: are the rocks too many or too few on the home island's hilltop (57 outcrops), and are the beach
   stones big enough to notice?
+
+## B81 A winding path up the home island's hill to a shrine at the top (2026-11-18, Done)
+- Did: the home island's plan now finds a path (`HillPath`, in `IslandPlan.path`) from the village's clearing,
+  out between two huts, up to the island's highest point: it walks toward the top at a slant, 50 degrees off the
+  straight line, turning back each leg (20 to 38 m, longer on steep ground) and never climbing the natural ground
+  faster than its grade (seed 1: 0.18), its bends at most 18 degrees a metre; the last 11 m go straight to the
+  top. The ground is cut and filled to it (a 6 m bench, eased over 3.5 m each side, two legs' levels blended where
+  they come close) and levelled 5.5 m round the top. Drawn as a strip of worn earth (`Islands`, the land's colour
+  b, `Land.shader`'s `_Worn`) with a worn patch round the shrine; no palms on it or near the top; rocks kept off
+  it and the top, and some laid beside it (`IslandRocks.BesideThePath`, about every 9 m). The shrine (`Shrine`,
+  made by `Village`, its own object): a dry-stone platform 3.4 x 2.4 x 0.55 m with a standing stone, two carved
+  posts under a beam before it, 14 shells, 4 small carved figures and 5 smooth stones at its foot, facing east;
+  the platform, stone and posts solid. All from numbers and the seed.
+- Proved:
+  - Walked by script (`node tools/shrine.mjs`, Play mode: set down at the path's start, looking 3 m ahead along
+    it, the walk key held): reached the shrine's levelled ground in 64 s of the game clock (205 m walked at 3.18
+    m/s); the steepest stretch underfoot 0.38 (21 degrees; the player climbs up to 1.5 a step); never more than
+    0.8 m from the path's middle; "shrine: as meant".
+  - On the ground as drawn (`PathTests`, the island's own mesh sampled every 0.25 m): length 217 m against a
+    straight line of 121 m, 1.80 times (the walker cuts the bends: 1.72); steepest 0.53 (28 degrees), 38 m from
+    the top, where a bend crosses the 3 m ground mesh; rise 17.7 m (3.6 to 21.3 m up); 7 hairpins; 22 rocks
+    beside it, none on it or by the shrine. `unity command eval "return PathTests.Table(1);" --result-only`.
+  - Frame rate on a build (2560x1440, once, all above the tip's B82 numbers so no rerun): island 272.6 (tip
+    266.6), island-ashore 351.9 (346.9), village-night 367.4 (359.9), flax 355.9 (351.1).
+  - Pictures `docs/backlog/pictures/B81/` (`node tools/sky.mjs <folder> tools/shrine-views.txt`): 1 the path
+    leaving the village, 2 from below, 3 its bends from above, 4 the shrine, 5 the view east from the top by day
+    (the village, its smoke, the reef and the sea), 6 at sunrise, 7 towers of cloud building out to sea in the
+    east over the village (clock 3000), 8 a storm 21.6 km to the south-south-west (clock 1740, from
+    `pace.mjs horizon`), its rain on the horizon.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 27 classes, `PathTests` new); the core tests
+  (71 passed; `HillPath.cs` is built in the core too; they take about 6 minutes on this machine with or without the
+  change); the quick scripted run twice (84ca9ffea2f9, the kept hash: play unchanged; the first crossing's slowest
+  frame 73 ms the first time with the core tests running beside it, 43 ms, as before, the second), kept as
+  `tools/tour-quick.txt`; build and two players (`net.mjs` 30: the raft 0.52 m apart at most, 2 players each side,
+  the rudder 35; the village makes the shrine at startup); frame rate on the four island views (above). Not the
+  full scripted run: the quick run did not move and none of its extra scenes is on the home island's land. Not the
+  tool tests: the new tool has none and no tool with tests changed.
+- Not proved: how it looks and feels to walk (the pictures); whether the towers in picture 7 read as a storm
+  coming (the seed's home waters have no storm overhead in the first days; picture 8's storm is hazy at 21 km).
+- Found on the way: 6 of 30 seeds find no path (their village side too steep or cut off; no path, no shrine
+  there); seed 1 is the only world so far. The path arrives at the shrine from behind (west), as the top lies west
+  of the village; you walk round it to its face and the view. Finding the path takes about 60 ms when the home
+  plan is first made (once, at startup).
+- For the user: is a walk of about a minute up the hill right, or should it wind more? Is the path's earth colour
+  too strong against the grass? Should the shrine face the path as you arrive rather than the sunrise?
