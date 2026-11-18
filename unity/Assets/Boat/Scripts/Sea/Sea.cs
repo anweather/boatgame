@@ -19,7 +19,7 @@ using UnityEngine.Rendering;
 // and everything that lays itself by that place the same frame must see it moved. The small waves
 // once read it a frame late, and the whole sea flickered for one frame at every step of the mesh.)
 [DefaultExecutionOrder(-100)]
-public class Sea : MonoBehaviour
+public class Sea : MonoBehaviour, ISeaSurface
 {
     public Material material;
     [Tooltip("The world's seed: it fixes the waves' directions and phases (D2).")]

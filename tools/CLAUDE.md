@@ -187,12 +187,16 @@ ends with a count a class and the number of classes.
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
   `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `SkyFigures.cs`, `SurfPeriods.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ICrew.cs`, `CrewStub.cs`,
-  `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12) and
+  `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
+  `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs` (T13),
+  `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
-  Unity's `Vector2`, `Vector3`, `Mathf` and `Color` (Unity's own formulas);
+  Unity's `Vector2`, `Vector3`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
+  (Unity's own formulas);
 - runs `StormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
-  `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests` and
-  `SeaAndHullTests` and checks the Editor's
+  `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
+  `SeaAndHullTests`, and the core's own `BoatForceTests` and `HullWaterTests`
+  (a plain body, `PlainBody`), and checks the Editor's
   kept answers (`core/Tests/editor-numbers.txt`): storms, the stormy seas, the
   home waters and the weather ahead identical; the sea's height and velocity
   at 100 places and times within 1 cm and 3 cm/s (the Editor's Mono works a sum
@@ -204,7 +208,9 @@ What reaches into the engine stays apart in its own file of the same class:
 `Sky.cs` beside `SkyFigures.cs`, `Pace.cs` beside `PaceSettings.cs`,
 `SeaWavesForJobs.cs` (the jobs' and the surf's Unity maths),
 `WeatherAheadInPlay.cs` (`StormIn`), `Surf.cs` beside `SurfPeriods.cs`,
-`HullShape.cs` (the meshes) beside `HullPlan.cs` (the shell's numbers). A file
+`HullShape.cs` (the meshes) beside `HullPlan.cs` (the shell's numbers),
+`Hull.cs` (the mesh, the settings, the Rigidbody) beside `HullWater.cs` (the
+sums), `UnityBody.cs` beside `IBody.cs`. A file
 added to the core must not touch the engine; one that does breaks
 `dotnet build core`.
 

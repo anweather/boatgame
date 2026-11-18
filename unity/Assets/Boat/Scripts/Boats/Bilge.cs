@@ -7,7 +7,7 @@ using UnityEngine;
 // lagging the boat by its own natural period. Bailing scoops it out. Full, the boat is swamped: it
 // floats awash, held up by its wood and crew, and can't sail. A raft (awash) never holds any.
 //
-// Not a MonoBehaviour: Boat runs it each physics step with the Hull's depths from the step before.
+// Plain C# (T14, in the core): Boat runs it each physics step on its body (IBody) with the hull's depths (HullWater) from the step before.
 public class Bilge
 {
     const float WaterDensity = 1025f, Gravity = 9.81f;
@@ -67,10 +67,10 @@ public class Bilge
     /// <summary>The water's weight (kg): Boat adds it to the body, at Centre.</summary>
     public float Mass => Water * WaterDensity;
 
-    public Bilge(BoatDesign d, Hull hull)
+    public Bilge(BoatDesign d, HullWater hull)
     {
         design = d;
-        (port, starboard) = HullShape.Gunwale();
+        (port, starboard) = HullPlan.Gunwale();
         // Full, the hull's own volume holds up its weight and the water's: it floats awash.
         Hold = d.awash || d.shedsWater ? 0f : Mathf.Max(0f, hull.Volume - d.mass / WaterDensity);
         // Inside, the water lies in something like a box: not quite the beam, a share of the length
@@ -82,14 +82,14 @@ public class Bilge
         Centre = new Vector3(0f, bottom, 0f);
     }
 
-    public void Step(Rigidbody body, Transform t, Hull hull, float dt)
+    public void Step(IBody body, HullWater hull, float dt)
     {
         if (Hold <= 0f) return;
         launching -= dt;
 
         // In: over each stretch of gunwale that's under the sea, and through the seams.
         float q = (design.leak + holed) * 0.001f;
-        if (launching <= 0f && Vector3.Dot(t.up, Vector3.up) > 0f) q += OverTheSide(hull, port) + OverTheSide(hull, starboard);
+        if (launching <= 0f && Vector3.Dot(body.Up, Vector3.up) > 0f) q += OverTheSide(hull, port) + OverTheSide(hull, starboard);
         Inflow = q;
         Water = Mathf.Min(Hold, Water + q * dt);
 
@@ -109,12 +109,12 @@ public class Bilge
         else scoopClock = 0f;
 
         // Capsized: it pours out.
-        if (Vector3.Dot(t.up, Vector3.up) < -0.2f) Water = Mathf.Max(0f, Water - 0.5f * dt);
+        if (Vector3.Dot(body.Up, Vector3.up) < -0.2f) Water = Mathf.Max(0f, Water - 0.5f * dt);
 
-        Slosh(body, t, dt);
+        Slosh(body, dt);
     }
 
-    float OverTheSide(Hull hull, int[] side)
+    float OverTheSide(HullWater hull, int[] side)
     {
         float q = 0f;
         for (int i = 0; i + 1 < side.Length; i++)
@@ -136,9 +136,9 @@ public class Bilge
     // It gets there at its own sloshing rate (a pendulum as long as the depth across, a shallow tank
     // along), so it surges when the boat stops short and sloshes back when it rolls. "Down" is gravity
     // less the boat's own acceleration.
-    void Slosh(Rigidbody body, Transform t, float dt)
+    void Slosh(IBody body, float dt)
     {
-        var v = body.linearVelocity;
+        var v = body.Velocity;
         var accel = started ? (v - lastVelocity) / dt : Vector3.zero;
         lastVelocity = v;
         started = true;
@@ -149,7 +149,7 @@ public class Bilge
             return;
         }
 
-        var down = t.InverseTransformDirection(Physics.gravity - accel);
+        var down = body.InverseTransformDirection(body.Gravity - accel);
         float level = Mathf.Max(-down.y, 0.1f);
         float halfBeam = tankBeam * 0.5f, deep = design.depth;
         float h = Mathf.Max(Water / tankArea, 0.005f);

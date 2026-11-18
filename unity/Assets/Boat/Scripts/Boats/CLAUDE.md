@@ -7,9 +7,10 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 ## The parts
 
 - `BoatDesign`: a boat's stats. `HullPlan`: its hull's shell as numbers (in the core); `HullShape`: the meshes made from it.
-- `Hull`: the water on the hull, slamming too. `Bilge`: the water in it. The water's
-  velocity it and the rudder push against is the waves' real orbit, not the drawn
-  surface's sharpened one (B112, `../../../../docs/sea-and-waves.md`).
+- `Hull`: the water on the hull, slamming too; its sums are `HullWater`'s (plain, in the core).
+  `Bilge`: the water in it (plain, in the core). The water's velocity it and the rudder push
+  against is the waves' real orbit, not the drawn surface's sharpened one (B112,
+  `../../../../docs/sea-and-waves.md`).
 - The sail, the oars and the rudder.
 - `Boat` puts them together.
 - `Motor`: the test's motor, on the motor canoe only.
@@ -26,6 +27,19 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   Rigidbody and Transform, forwarding each call. In the core (`dotnet test core`)
   those five files and `BoatDesign` build with `IBody`, and
   `core/Tests/BoatForceTests.cs` pushes a plain body (`PlainBody`) in set cases.
+  When a lashed boat's body changes (`Boat.Take`, `CutLoose`) its `UnityBody` is
+  made again around the new one.
+- **The hull in the water through the seam (T14):** `HullWater` has every sum
+  of the hull in the water (cutting each triangle at the sea, buoyancy, skin
+  friction, pressure drag and suction, slamming, the wave-making drag, the
+  water's velocity under it) and pushes an `IBody` whose transform is the hull's
+  own; it asks the sea through `ISeaSurface` (`Sea` in the game, `OpenSea`, the
+  sum of `SeaWaves` on a level, in the core). `Hull` keeps the mesh, the
+  Inspector's settings (handed over each step), its Rigidbody (`Attach`) and the
+  gizmos. `Bilge` steps on the boat's `IBody` and the `HullWater`.
+  `core/Tests/HullWaterTests.cs`: each design floats at rest where its weight is
+  the water it puts aside, drag against speed, a swamped hull, water over the
+  gunwale, bailing, the water's orbit under a hull in a swell.
 
 ## What `Boat` does
 
