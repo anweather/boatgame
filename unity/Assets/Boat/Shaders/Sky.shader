@@ -32,6 +32,7 @@ Shader "Boat/Sky"
             #pragma target 3.5
 
             #include "SkyCommon.hlsl"
+            #include "StarField.hlsl"
 
             TEXTURE2D(_CloudsTex); SAMPLER(sampler_CloudsTex);
             TEXTURE2D(_CloudRaysTex); SAMPLER(sampler_CloudRaysTex);
@@ -56,32 +57,19 @@ Shader "Boat/Sky"
             }
 
             // The night sky (D15, Sky.cs): the stars, the moon and its own small moon.
-            float4 _Night;          // how much the stars show; their brightness; the seed
-            float3 _StarTurnX, _StarTurnY, _StarTurnZ; // from the world to the stars' own sphere (it turns about the pole)
-            float3 _StarPole;       // the pole the sky turns about (world): a star stands there
             float3 _NightGlow;      // the night sky's own faint light
             float3 _TrueSun;        // where the sun is, though the light may be the moon's
             float4 _MoonDir;        // the way to the moon; its radius (radians)
             float4 _MoonSmall;      // the way to its small moon; its radius; negative when it is behind the moon
             float3 _MoonLight;      // the lit moon's brightness
 
-            float3 StarHash(float2 cell, float face)
-            {
-                float3 p = float3(cell, face * 17.0 + _Night.z);
-                p = frac(p * float3(0.1031, 0.1030, 0.0973));
-                p += dot(p, p.yxz + 33.33);
-                return frac((p.xxy + p.yxx) * p.zyx);
-            }
-
             // One sheet of stars on a cube's face: a star in some of its cells, each with its own place,
             // brightness and colour, fixed by the seed.
             float3 StarSheet(float2 uv, float face, float cells, float share, float bright, float size)
             {
-                float2 g = (uv * 0.5 + 0.5) * cells;
-                float2 cell = floor(g);
-                float3 h = StarHash(cell, face);
-                if (h.z > share) return 0.0;
-                float2 off = (frac(g) - (0.2 + 0.6 * h.xy)) * 2.0 / cells;
+                float2 off;
+                float3 h;
+                if (!StarInCell(uv, face, cells, share, off, h)) return 0.0;
                 float glow = exp(-dot(off, off) / (size * size));
                 float how = h.z / share; // 0 to 1: a few bright, most faint
                 float3 tint = lerp(float3(0.75, 0.85, 1.0), float3(1.0, 0.85, 0.65), frac(h.x * 71.0));
@@ -90,16 +78,13 @@ Shader "Boat/Sky"
 
             float3 Stars(float3 d)
             {
-                float3 s = float3(dot(_StarTurnX, d), dot(_StarTurnY, d), dot(_StarTurnZ, d));
-                float3 a = abs(s);
+                float3 s = ToStars(d);
                 float2 uv;
                 float face;
-                if (a.x >= a.y && a.x >= a.z) { uv = s.yz / a.x; face = s.x > 0.0 ? 0.0 : 1.0; }
-                else if (a.y >= a.z) { uv = s.xz / a.y; face = s.y > 0.0 ? 2.0 : 3.0; }
-                else { uv = s.xy / a.z; face = s.z > 0.0 ? 4.0 : 5.0; }
+                StarFace(s, uv, face);
                 // (A star is never smaller than a pixel or two: it would flicker as the view turns.)
-                float size = max(0.0016, length(fwidth(d)) * 1.2);
-                float3 col = StarSheet(uv, face, 11.0, 0.5, 3.0, size * 1.3) + StarSheet(uv, face, 42.0, 0.55, 0.7, size);
+                float size = max(StarSmallest, length(fwidth(d)) * 1.2);
+                float3 col = StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size);
                 // The band of far stars across the sky: a faint mottled glow.
                 float band = dot(s, normalize(float3(0.45, 0.35, 0.82)));
                 col += float3(0.6, 0.7, 1.0) * 0.05 * exp(-band * band / 0.025) * (0.35 + 0.65 * Noise2(s.xz * 7.0 + s.y * 3.0, 0.37));

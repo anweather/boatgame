@@ -112,8 +112,10 @@ Since the last handoff:
   17 to 19 cm before); the calm spreads from upwind, and the wind comes back as a band of dark ruffled water from
   upwind that reaches you as the wind does. For looks only (`CalmWater`; what floats is unchanged). `tools/calm.mjs`.
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
-  as above, bent by the swell, never more than 70% reflected; at night the stars show in it; a far storm's lightning
-  is only a faint glow on the water toward it, a near one still lights the water. `tools/glass.mjs --reflect`.
+  as above, bent by the swell; a far storm's lightning is only a faint glow on the water toward it, a near one still
+  lights the water. `tools/glass.mjs --reflect`. **At night it is close to a mirror** (B90): the stars stand in the
+  glass as clear and as bright as in the sky, points that shimmer slowly with the long swell, and the water toward
+  the horizon reflects nearly all the sky; they go as the small waves come back.
 - **A swell to steer by** (H02, B112): on open water a swell about 1.2 m high and 100 m long (8 s) runs from one
   quarter, turning only slowly; the raft pitches with it ahead or astern and rolls with it abeam (about twice as
   much each way). The water's orbit under it moves as a real one does, so a raft under sail keeps its way in it.

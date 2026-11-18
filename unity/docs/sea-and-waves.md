@@ -148,20 +148,42 @@ In `Sea.shader`, looks only:
   an island or a sail) it reflects the sky probe as before, which at 128
   texels a side blurs the clouds and loses the stars. The ripples the
   shader resolves still bend the ray, so as the small waves come back the
-  stars break up into streaks and the probe takes over.
-- **The stars.** By night (the probe's sky darker than `NightSkyBelow`,
-  0.1) what the screen's sky has brighter than 1.2 times the probe's
-  blurred picture (the stars, the moon's and the small moon's edges) is
-  reflected at `StarsInGlass` (0.6) at least, whatever the angle, where
-  the Fresnel share alone would leave a star 15 degrees down at a fifth.
-  It is read as the brightest of five taps `StarSpread` (1.5) pixels apart
-  (`BrightestNear`), so a star the swell's curve shrinks in the water stays
-  two or three pixels wide and does not crawl. Not over a reflected island
-  or boat, nor where a far flash's cloud is held.
-- **Not a full mirror.** On glass the share reflected is the water's
-  Fresnel share but never more than `GlassMirrorMost` (0.7): toward the
-  horizon the water shows its own colour under the sky's picture; looking
-  down it is about 2% as on any water.
+  probe takes over.
+- **The stars (B90).** At night (the sky's own `Night`, `_Night.x`) the
+  stars are not read from the bent picture (the swell's curve shrank,
+  stretched and doubled them there): the screen's sky in the water has
+  them taken out (`WithoutStars`: a peak narrower than its two neighbours
+  2.5 star widths to each side), and each star is found again by its
+  place. `StarField.hlsl` holds the stars' places, shared with
+  `Sky.shader`: the pixel's mirrored ray, turned into the stars' sphere,
+  falls in a cell of each of the two sheets (and near the pole star);
+  where that cell has a star, the pixel's distance from it is measured in
+  the water's own pixels (`PixelsAwaySquared`, through the ray's change
+  from pixel to pixel), so in the water a star is a round point as wide
+  as in the sky whether the swell squeezes or stretches the picture there.
+  Its light is the star's own on the screen (`StarOnScreen`: the sky's
+  picture at the star's place, less its two neighbours), so a star a cloud,
+  the veil, the moon or the fog hides in the sky is hidden in the water
+  too, and it is as bright as above, added whatever the angle. Not over a
+  reflected island or boat, nor where a far flash's cloud is held; gone
+  where the ray changes by more than `StarsKeptTo` (12) to `StarsGoneAt`
+  (24) sky pixels a pixel, and with the glass (`SharpSkyBelow`).
+- **The stars ride the long swell only.** The ray for the stars is
+  mirrored by the slope of the waves 50 m and longer (`SeaLongSlope` in
+  `SeaWaves.hlsl`, worked out per vertex), at half that slope
+  (`StarSwellShare`), and less toward the horizon, where a pixel spans so
+  much water that the swell's curve would fold the picture: the share
+  falls as the view's angle squared over `StarFoldBy` (2) times the
+  swell's bend (the sum of its waves' height times wavenumber squared)
+  times the eye's height. So the stars shimmer slowly in long bands as the
+  swell runs, a few pixels, and the short waves left in a calm do not
+  break them into glitter.
+- **Close to a mirror at night.** On glass the share reflected is the
+  water's Fresnel share, at night raised to the power `NightMirrorPower`
+  (0.6: a Fresnel share of 0.6 shows as 0.74, 0.13 as 0.29, straight down
+  0.02 as 0.1), never more than `GlassMirrorMost` (0.85) by day and
+  `NightMirrorMost` (0.97) at night: toward the horizon the water shows
+  little of its own colour; looking down it is still water.
 - **Far lightning.** The water's own light from a flash (`FlashOnWater`) is
   the flash's light at its source (`_SeaFlashAt`, set by `Lightning`)
   falling off as `exp(-d^2 / 2500^2)` with the distance from the flash
@@ -188,7 +210,11 @@ In `Sea.shader`, looks only:
   with a 60 degree view, `tools/reflect.py bands`: the water against the sky
   the same angle above, at 2, 5, 10 and 20 degrees; at night the stars 2 to
   25 degrees up and down, `tools/reflect.py stars`; then the night again,
-  held, once the wind is back). The far lightning:
+  held, once the wind is back). `--moments 6` measures the night's glass
+  at six moments 3 s apart and sums the stars: the swell under the view
+  is one long slope at a time, so at one moment the stars sit higher or
+  lower in the water than at the next and the count from 2 to 25 degrees
+  moves with it (B90: 0.79 to 1.00 of the sky's from moment to moment). The far lightning:
   `node tools/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`.
 
 ## The surf (B06)

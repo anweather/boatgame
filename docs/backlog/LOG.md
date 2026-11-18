@@ -3185,3 +3185,53 @@ entry is in `docs/backlog/README.md`.
   switches; coming back: found its feet at 0.83 m), where the pace does not act (Going is 1 swimming, and the
   seabed there is gentler than 0.06). Other seeds by the rule: the path 1% (seed 8) to 58% quicker over seeds 1 to 12.
 - For the user: is the steep straight line's crawl too slow, and is the path's 8% edge on flat ground enough to feel?
+## B90 A glass sea at night is a mirror: the stars clear in it (2026-11-18, Done)
+- Did: on glass at night the stars in the water are no longer read from the swell-bent picture of the sky (which
+  shrank, stretched and doubled them): `Sea.shader` takes them out of that picture and finds each star again by its
+  place (`StarField.hlsl`, the stars' places now shared with `Sky.shader`), drawn as a round point as wide as in the
+  sky, in the water's own pixels however the swell squeezes the picture, as bright as the star is on the screen (so
+  a cloud, the moon or the fog hides it in the water too). Their ray follows only the long swell (waves 50 m and
+  longer, `SeaLongSlope`, at half its slope and less toward the horizon, where the swell's curve would fold the
+  picture), so they shimmer slowly in long bands and the short waves left in a calm do not break them into glitter.
+  At night the water reflects more: the Fresnel share raised to the power 0.6, at most 0.97 (0.85 by day, from 0.7).
+  All only where the water is glass (gone as the small waves come back) and only at night (the sky's `Night`).
+  `tools/glass.mjs --moments <n>`.
+- Proved:
+  - The stars counted (`node tools/glass.mjs <folder> --reflect --moments 6`: the night held clear, the water held
+    glass, a level picture from 2.5 m with a 60 degree view at six moments 3 s apart; `reflect.py stars`, 2 to 25
+    degrees up and down): after, 1101 in the sky and 975 in the water (0.89; 0.79 to 1.00 moment to moment, as the
+    swell's one long slope under the view moves the stars up or down the water); with the swell's bending of the
+    stars off (a check, not kept) 186 and 184 (0.99). Before, the same six moments 1114 and 1248 (1.12), but most of
+    those were glints a pixel wide: a star in the water stood 17 levels over the pixels round it (median) against
+    26 in the sky; after, 27 against 26 (as bright), and as wide (6 pixels over half its height in both). With the
+    wind back (3 m/s, small waves 106 mm): 347 up, 6 in the water (glints of the moon, none a star).
+  - The reflection's strength (water / sky the same angle above, at 2, 5, 10 and 20 degrees): at night, the same
+    moment before and after, 0.53, 0.50, 0.46, 0.24 before and 0.93, 0.85, 0.84, 0.47 after (the swell's tilt under
+    the view moves these by up to a third from one moment to the next; other runs after: 0.89 to 0.94, 0.80 to
+    0.86, 0.62 to 0.81, 0.47 to 0.54). By day 0.70, 0.63, 0.31, 0.26 (before 0.64, 0.59, 0.36, 0.22: no change past
+    the moment's tilt, the Fresnel share stays under the cap). At dusk toward the sun (the night's share half on)
+    0.32, 0.54, 0.52, 0.22 (before 0.31, 0.19, 0.46, 0.21).
+  - Pictures `docs/backlog/pictures/B90/`: `3-night-stars-in-the-glass-before.jpg` and `-after.jpg` (as B74's 3, the
+    same moment), `4-night-stars-close-before.jpg` and `-after.jpg` (as B74's 4, the middle at twice the size),
+    `5-wide-night-horizon-hard-to-find.jpg` and `6-wide-night-turned-from-the-moon.jpg` (a 90 degree view from the
+    raft, glass, clear night), `7-night-wind-back-stars-gone.jpg`, `8-day.jpg` (7 and 8 from a run before the stars' swell share was halved,
+    which neither shows).
+  - Frame rate on a build (`bench.mjs`, three 20 s runs at 2560x1440, median): glass 313.4 fps (the tip 316.5,
+    H02's), glass-night 313.9 (318.7), fair-sea 302.3 (301.0): within 1.5%.
+- Layers: lint (no errors); compile and the EditMode tests (33 classes, all passed); the shaders compile (`GetShaderMessages`,
+  none); tool tests skipped (`glass.mjs` changed, none tests it; run by hand above); the core tests not run (no change
+  under `Scripts/Sea/`; `SeaWaves.hlsl` gained a function only the drawing calls); the quick scripted run
+  (344329986897, kept): scene 14 (walking for the mast) and the storm a metre or a second off the kept file, which was
+  made before the Mac's B100 changed the pace on foot; nothing here reaches play (shaders only); frame rate (above);
+  the spec's own checks (above). Not build and two players: no MonoBehaviour, nothing shared or saved (looks only,
+  from each machine's own picture); the build was made and ran the bench; H02 ran two players on the PC last merge.
+- Not proved: how it looks to play (the pictures). The stars at the sides of a wide view are fainter in the water
+  (the water there brighter with the sky near the horizon). The star count was taken with the sky held clear and
+  the water held glass (`CalmWater.held`), as before.
+- Found on the way: near the horizon the glass shows short dark dashes, a pixel high (`4-night-stars-close-*.jpg`,
+  before and after; more seen now the water reflects more): the ripples bend the ray onto the dark band the sky draws
+  just above the horizon (`_SeaHidesBelow`); probably wants the screen's sky taken only from above that band. A
+  single picture's count of stars in the water swings by a fifth with the swell's tilt under the view, so one
+  moment proves little (`--moments`).
+- For the user: are the stars in the water clear and bright enough now? Is half the swell's bend for them the right
+  shimmer, or should they move more (or less) with it? Is the night water near enough a mirror toward the horizon?

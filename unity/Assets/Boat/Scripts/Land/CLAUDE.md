@@ -48,6 +48,8 @@ then the wind comes back as it would. `GLASS` lines in the log.
   from the raft; then the raft under full sail set going at 2 m/s, its speed,
   the wind on its sail and its pennant's droop every 10 s for a minute
   (`--no-sail` leaves it out); then the end of the dead wind and the wind back (the game 8 times as fast).
+  `--reflect` measures the glass's reflection instead (`../../../../docs/sea-and-waves.md`, B74 and B90),
+  `--moments <n>` the night's glass at n moments.
 - `node tools/net.mjs <folder> 130 local glass`: begun wrecked, the raft made
   with both aboard, the host presses four times 20 s apart; each machine's
   hour, sun, calm and raft 8 s after each press, and where the joiner is.
