@@ -124,14 +124,12 @@ public class SeaAndHullTests
     public void HullsAreClosedAndFaceOut([Values(0, 1, 2)] int which)
     {
         var design = which == 0 ? BoatDesign.Raft : which == 1 ? BoatDesign.Canoe : BoatDesign.Longship;
-        var mesh = HullShape.Build(design);
-        var v = mesh.vertices;
-        var t = mesh.triangles;
+        var (v, t) = HullPlan.Shell(design);
         // The divergence theorem: with outward faces (Hull's normal, cross(b - a, c - a)) the volume is positive,
         // and a closed shell's faces add to nothing.
         float volume = 0f;
         Vector3 areaSum = Vector3.zero;
-        for (int i = 0; i < t.Length; i += 3)
+        for (int i = 0; i < t.Count; i += 3)
         {
             Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
             var n = Vector3.Cross(b - a, c - a);
@@ -150,11 +148,9 @@ public class SeaAndHullTests
     public void StillWaterDoesNotTurnTheHull([Values(0, 1, 2)] int which)
     {
         var design = which == 0 ? BoatDesign.Raft : which == 1 ? BoatDesign.Canoe : BoatDesign.Longship;
-        var mesh = HullShape.Build(design);
-        var v = mesh.vertices;
-        var t = mesh.triangles;
+        var (v, t) = HullPlan.Shell(design);
         Vector3 force = Vector3.zero, torque = Vector3.zero;
-        for (int i = 0; i < t.Length; i += 3)
+        for (int i = 0; i < t.Count; i += 3)
         {
             Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
             var at = (a + b + c) / 3f;
@@ -174,10 +170,8 @@ public class SeaAndHullTests
     public void EachSideFacesOutward([Values(0, 1, 2)] int which)
     {
         var design = which == 0 ? BoatDesign.Raft : which == 1 ? BoatDesign.Canoe : BoatDesign.Longship;
-        var mesh = HullShape.Build(design);
-        var v = mesh.vertices;
-        var t = mesh.triangles;
-        for (int i = 0; i < t.Length; i += 3)
+        var (v, t) = HullPlan.Shell(design);
+        for (int i = 0; i < t.Count; i += 3)
         {
             Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
             var n = Vector3.Cross(b - a, c - a);
