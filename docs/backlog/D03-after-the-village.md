@@ -40,3 +40,12 @@ with timber, resin and the old shrine, reached with H01's way of holding a headi
    something else you'd rather find there?
 3. How far: the next island at 6 km (about 15 to 20 minutes under the woven sail), or nearer for the
    first time without smoke?
+
+## Decided (the user, 2026-11-18)
+
+1. **3, both in that order:** the home island first, then the second island.
+2. **The second island holds both:** tall timber and resin for a bigger canoe, and the older shrine with
+   the song's first verse carved in pictures.
+3. **6 km off,** with a middle out of sight of land, crossed by reading the sky and the swell (H01).
+
+Next: D04, the curator splits this into specs.

@@ -234,8 +234,11 @@ now; releases only when asked). From 2026-11-16 and 17:
    torch), B84 (looking down), B86, then B45, B63, B41, B37, B57; one message when its lane is empty.
 2. **The user's playtest of 2026-11-17** is `docs/playtests/2026-11-17-the-users-first-playtest.md`;
    B77, B78, B80 from it are done.
-3. **For the morning:** the user answers the drafts `docs/backlog/H01-heading-design.md` (holding a
-   heading) and `docs/backlog/D03-after-the-village.md` (what comes after the village).
+3. **Answered 2026-11-18:** holding a heading (H01: read the sky and swell first, H02 and H03; the sun
+   board with a day's line after a paper test, H04) and what comes after the village (D03: the home island
+   first, then a second island 6 km off with timber, resin and the old shrine; D04 splits it). The glass
+   sea keeps 70%; its stars become streaks (B90). Pictures for the user's phone:
+   https://claude.ai/artifact/X58bafJfDFoxeKhyyqiSdK (rocks, path, palms still to answer).
 4. **Ask the user**, none blocking:
    - Palm trunks (B85, done): do they look right up close; fronds' undersides darker in sun, right? Pictures
      `docs/backlog/pictures/B85/` (before left, after right). B85 also found the motor canoe's lid and the sail
@@ -245,9 +248,6 @@ now; releases only when asked). From 2026-11-16 and 17:
      `docs/backlog/pictures/B81/`.
    - Rocks (B82, done): are the home hilltop's 57 outcrops too many? Are the beach stones (0.35 to 1.5 m) big
      enough to notice? Pictures: `docs/backlog/pictures/B82/`.
-   - The glass sea (B74, done): the stars in the water come out smaller and fainter than in the sky (the swell
-     shrinks them): brighter, or longer streaks? Is 70% the right most the glass reflects toward the horizon,
-     or more of a mirror? Pictures: `docs/backlog/pictures/B74/` (3 and 4 are the stars).
    - The storms (B50), six questions: the first hour has one storm (the quiet start); the first trip now ends
      near dusk, so should the world begin before 10:00; storms stand where they form, so should they drift in
      from the horizon; for great storms, stronger wind (5.5 and up) or the 6 to 8 m seas (both cannot hold

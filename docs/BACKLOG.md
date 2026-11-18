@@ -29,8 +29,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | L03 | Rename things in the code to the agreed words | M | later | builder | L02 | a spec |  |
 | C02 | Take the existing comments out of the code (2,371 lines in 92 files), keeping one at the top of each file and moving what is still needed into the docs and decision records | L | later | builder | L02 | a spec |  |
 | D02 | Split calm and fog into parts (the first split node): the weather's numbers, the look, steering by sound, with their shared plumbing as its own task (W01) | S | done | curator |  |  |  |
-| H01 | Design with the user: something to hold a heading by, the sun by day and the pole star by night (a draft for the user to read, then a paper prototype if it needs one) | S | decide | curator |  | Andrew: the four questions at the end of the draft | `docs/backlog/H01-heading-design.md` |
-| D03 | What comes after the village and before the great storm: another island to reach, or more to find on the home island (the user's question, 2026-11-17) | S | decide | user |  | Andrew: the three questions at the end of the draft | `docs/backlog/D03-after-the-village.md` |
+| H01 | Design with the user: something to hold a heading by, the sun by day and the pole star by night (a draft for the user to read, then a paper prototype if it needs one) | S | done | curator |  |  | `docs/backlog/H01-heading-design.md` |
+| D03 | What comes after the village and before the great storm: another island to reach, or more to find on the home island (the user's question, 2026-11-17) | S | done | user |  |  | `docs/backlog/D03-after-the-village.md` |
+| H04 | The sun board on paper first: add it to the crossing's paper prototype, the user plays it | S | ready | curator | H01 |  | `docs/backlog/H04-sun-board-paper-test.md` |
+| D04 | The second island (6 km, timber and resin, the old shrine): split into specs | S | ready | curator | D03 |  | `docs/backlog/D04-the-second-island-specs.md` |
 
 ## M1. The demo holds up
 
@@ -67,6 +69,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B44 | The game runs well on the Mac's graphics chip (27 to 33 frames a second today) with the same look: find where each frame goes and cut it; lower-detail settings only as a fallback | L | done | mac |  |  | `docs/backlog/B44-fast-on-the-mac.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
+| H02 | A swell to steer by: on a crossing a long swell runs steady from one quarter, felt in the boat and seen on the water (the user, H01) | S | ready | builder (pc) | H01 |  | `docs/backlog/H02-the-swell-to-steer-by.md` |
+| H03 | The sun low down a clear disc and the pole star easy to find, to steer by (the user, H01) | S | ready | builder (pc) | H01 |  | `docs/backlog/H03-sun-and-pole-star-to-read.md` |
+| B90 | Stars in the glass sea as short shimmering streaks, brighter than now (the user) | S | ready | builder (pc) | B74 |  | `docs/backlog/B90-glass-stars-streaks.md` |
 | B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | done | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
 | B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | done | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
 | B50 | Days of 20 minutes and a storm about every day and a half (every 30 minutes of play), some by day and some by night, most of them light (rain) and now and then a great one (huge waves, lightning), with a dial for how fierce; plus the stormy seas, one region where storms are nearly constant; every number a setting | L | done | builder (pc) | B48, B43 |  | `docs/backlog/B50-a-storm-every-day-and-a-half.md` |

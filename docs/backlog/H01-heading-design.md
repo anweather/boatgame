@@ -54,3 +54,11 @@ players cut. C is not needed if B exists.
 4. Paper first? The project's rule says check `docs/PROTOTYPES.md`: a short table-top run of P2 (the
    crossing) with a "sun board" card and a hidden island would show whether notches are fun before a
    builder spends a day on them. The curator recommends it for B only.
+
+## Decided (the user, 2026-11-18)
+
+1. **A, then B.** Make the sky and the swell readable first (H02, H03); the sun board after (H04 first).
+2. **The day's line:** the board has a carved curve the shadow's tip is turned onto; one line while there
+   are no seasons.
+3. **The swell is felt and seen:** the boat's motion, and a clear set of long waves from one quarter.
+4. **Paper first for the sun board** (H04); the sky and swell need none.
