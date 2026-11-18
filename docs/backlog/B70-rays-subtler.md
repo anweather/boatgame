@@ -32,3 +32,8 @@ too many shadows; they should be more subtle."
   29 to 38%).
 - Noon unchanged; frame rate no worse than B68's; the check layers the
   change touches.
+
+## The user's answer (2026-11-17)
+
+"Faint version is fine. But log the finding as something to look at." The branch's faint rays are accepted as
+they are; the cloud-filled views' 10 to 30% line is waived. What is left to look at is B72.
