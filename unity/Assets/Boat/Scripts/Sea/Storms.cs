@@ -347,7 +347,7 @@ public static class Storms
                     float cirrus = fade * S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u);
                     if (storm > site.storm || (site.storm <= 0f && towers > site.towers) || (site.storm <= 0f && site.towers <= 0f && towers <= 0f && cirrus > site.cirrus))
                     {
-                        site.key = Key(i, j, g);
+                        site.key = Key(seed, i, j, g);
                         site.overheadAt = overheadAt;
                         site.size = size;
                         site.at = at;
@@ -382,7 +382,7 @@ public static class Storms
         into.sites[2 * ni + 2] = new Site
         {
             at = Where(seed, ci, cj), ground = Where(seed, ci, cj), storm = 1f, towers = 1f, cirrus = 1f, high = 1f, mid = 1f, size = size,
-            flash = Flash(size, 1f, 1f), key = Key(ci, cj, 0),
+            flash = Flash(size, 1f, 1f), key = Key(seed, ci, cj, 0),
         };
     }
 
@@ -478,9 +478,21 @@ public static class Storms
         (float)((i + j * 0.5) * Spacing) + (H(seed, i, j, 0, 1) - 0.5f) * 2f * Nudge,
         (float)(j * RowSpacing) + (H(seed, i, j, 0, 2) - 0.5f) * 2f * Nudge);
 
-    static int Key(long i, long j, long g)
+    const int SitesApart = 1 << 9, PeriodsApart = 1 << 12;
+    const uint IdMask = 0x3fffffffu;
+
+    static int Key(int seed, long i, long j, long g)
     {
-        unchecked { return (int)((i * 73856093L) ^ (j * 19349663L) ^ (g * 83492791L)) & 0x3fffffff | 0x40000000; }
+        unchecked
+        {
+            uint x = (uint)(i & (SitesApart - 1)) | (uint)(j & (SitesApart - 1)) << 9 | (uint)(g & (PeriodsApart - 1)) << 18;
+            x = (x ^ (uint)(H(seed, 0, 0, 0, 9) * 16777216f) << 6) & IdMask;
+            x = x * 0x2C1B3C6Du & IdMask;
+            x ^= x >> 15;
+            x = x * 0x297A2D39u & IdMask;
+            x ^= x >> 13;
+            return (int)(x | 0x40000000u);
+        }
     }
 
     static float H(int seed, long i, long j, long g, int salt)
