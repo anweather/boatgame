@@ -85,6 +85,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B107 | Great storms have both the stronger wind and the 6 to 8 m seas (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B107-great-storms-wind-and-seas.md` |
 | B108 | Lightning varies by storm: none in a weak squall, often in a great storm (the user) | S | doing | builder (core) |  |  | `docs/backlog/B108-lightning-varies-by-storm.md` |
 | B109 | Every storm has its own id (two sites can share one today, found by B105) | S | doing | builder (cloud) | B105 |  | `docs/backlog/B109-storm-ids-unique.md` |
+| B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | H02 | A swell to steer by: on a crossing a long swell runs steady from one quarter, felt in the boat and seen on the water (the user, H01) | S | doing | builder (cloud) | H01 |  | `docs/backlog/H02-the-swell-to-steer-by.md` |
