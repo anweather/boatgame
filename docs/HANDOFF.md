@@ -239,8 +239,9 @@ now; releases only when asked). From 2026-11-16 and 17:
    B77, B78, B80 from it are done.
 3. **Answered 2026-11-18:** holding a heading (H01: read the sky and swell first, H02 and H03; the sun
    board with a day's line after a paper test, H04) and what comes after the village (D03: the home island
-   first, then a second island 6 km off with timber, resin and the old shrine; D04 splits it). The glass
-   sea keeps 70%; its stars become streaks (B90). Pictures for the user's phone:
+   first, then a second island 6 km off with timber, resin and the old shrine; D04 splits it). Later the
+   user asked for more: a glass sea at night is a mirror with the stars clear in it (B90). Rocks: good.
+   Palms: good; sit them in the ground (B92). Pictures for the user's phone:
    https://claude.ai/artifact/X58bafJfDFoxeKhyyqiSdK (rocks, path, palms still to answer).
 4. **Ask the user**, none blocking:
    - The sail in a calm (B87, done): the pennant starts drooping at 2 m/s and hangs by 0.2 m/s: right? A raft
