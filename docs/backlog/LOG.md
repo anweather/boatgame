@@ -2014,7 +2014,7 @@ entry is in `docs/backlog/README.md`.
     the storm, and 57 to 64 ms when the weather is set by a tool; not looked into further.
   - Washed up 39 to 41 ms and some calm scenes at 41 to 42 ms are still over 33 ms, as before.
 
-## B70 Rays at sunrise, subtler, tested under a sky full of clouds (2026-11-17, Blocked: one patch and a full sky cast bands alike)
+## B70 Rays at sunrise, subtler, tested under a sky full of clouds (2026-11-17, Done: the user kept the faint version)
 - Did (branch `task/B70-rays-subtler`, 80bc2b7, not merged): the skybox now darkens each point of the sky only by how
   much darker its rays are than the mean of the sky round it (12 taps, 3 and 6 degrees out; `RaysAgainstAround` in
   `Sky.shader`, `RaysAround` in `SkyCommon.hlsl`), so the even dimming a field of cloud casts over all the air under it
@@ -2054,6 +2054,7 @@ entry is in `docs/backlog/README.md`.
   subtle version (faint everywhere; the full sky's rays faint too) what you want, or should the full sky's rays be
   deeper (then a lone patch casts a fan of thin bands again, though the sky above it keeps its colour)?
 
+- Merged 2026-11-17 as the user accepted the faint version ("Faint version is fine"); what is left is B72.
 ## B59 Calm, as weather (2026-11-17, Done)
 - The user's answer (2026-11-17): in stormy waters, calms that never meet a storm or its signs cannot come at the
   set rate. He chose to "accept a lower rate there": calms come mostly in the home waters and between storms, and
@@ -2097,4 +2098,3 @@ entry is in `docs/backlog/README.md`.
   first sign 1.9 min ahead, cut by a storm's signs; the "Done when" asks the signs' lead only at the village.
   `bench.mjs -bench-views` has no `village` view (it printed only fair-sea and island).
 - For the user: none.
-- Merged 2026-11-17 as the user accepted the faint version ("Faint version is fine"); what is left is B72.
