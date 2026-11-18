@@ -2815,3 +2815,57 @@ entry is in `docs/backlog/README.md`.
   references now and then (out of Play mode).
 - For the user: is the wet sand dark enough, and should the waves run further up the sand (0.23 m here)?
   Are the prints too faint or too small?
+## B66 How fog looks: the sea closes in, lights glow, things loom (2026-11-18, Done, the PC)
+- Did: fog is drawn from how far the weather says you see where the camera is (B60's `Sky.SeeHere`; `SkyFog.cs`, a
+  part of `Sky`): the scene's haze thickens so a dark shape's contrast falls to 5% at that distance (`Told`, 1.73
+  over it; the larger of that and the weather's own haze), its colour goes to a flat grey, the sun's light is cut by
+  the fog over it (by day the light comes flat from the grey sky), and the sky is mixed toward the fog by the same
+  depth along the view, so the sky closes over and the sun is a pale disc (`Sky.shader`). Lights glow through it: the
+  village's fire and each burning torch get a soft blur round them, `exp(-distance / (2.5 x the distance seen))`
+  strong and 0.08 of the distance across (`Sky.GlowThrough`, `Village.TorchGlows`), while the flames' specks, the
+  smoke and a fire's light on the water fade like shapes (`Flame`, `Smoke`, `Sea` shaders, `_FogLook.y`, the
+  density above the clear air's, so clear air is drawn exactly as before). Before a fog, while its haze is up, its
+  bank is drawn as a grey wall 80 m high standing on the water where the fog lies (`Boat/Fog Wall`, 32 ways round
+  searched to 1.2 km, two a frame). The haze before it now shows: it draws about 750 m of seeing and softens the
+  horizon. Three bench views in fog (`fog-sea`, `fog-island`, `fog-night`, `Sky.heldFog`) and `tools/fog.mjs`.
+- Proved:
+  - A dark shape told at the set distance: `node tools/fog.mjs tell` (a real fog brought over the raft off the
+    village, the clock held at its thickest: the weather's 40.0 m, drawn 40.0 m; a dark post 1.5 m wide stood on the
+    sea, its contrast against the fog beside it): at 6.2 h told (5%) out to 40.8 m, at 10 h 39.9 m, against the
+    setting's 40 m (2% and 0%, within 25%); at three times it (120 m) 0.00% both times.
+  - The fire as a glow: `node tools/fog.mjs glow` (the raft set 40 to 320 m out from the village's fire, lit, at
+    its thickest; the brightest 5x5 patch at the glow against the fog round it): before dawn (5.5 h) seen at every
+    distance out to 320 m (+128% there), 8 times the setting; at first light (6.2 h, a brighter fog) +65% at 40 m,
+    +14% at 240 m, 2% at 320 m: seen to 240 m, 6 times the setting (at least 4 asked).
+  - `FogLookTests` (new, 3): clear air drawn as before; at the thickest a shape is lost at the setting and gone by
+    three times it while a light's glow is over 0.2 of its strength at four times it; the haze sees between 500 m
+    and the clear air's distance, and the distance falls steadily as the fog thickens.
+  - Pictures: `docs/backlog/pictures/B66/` (`fog.mjs shots`): 1 the grey wall coming, 312 m off with the haze
+    up and no fog yet; 2 in it, the dock and palms looming 20 m off; 3 the sun a pale disc; 4 open water; 5 and 6
+    the fire and two torches glowing through it at night from 120 and 200 m.
+  - Frame rate (`bench.mjs`, 20 s a view, the build; the tip's own run beside it): fair-sea 295.8 (tip 283.9),
+    island 267.3 (258.9), village-night 357.8 (349.0), torch-night 355.0 (345.8); the new fog views fog-sea 293.7,
+    fog-island 267.6, fog-night 364.5, so the same in fog as out of it. Not within 7% of the line, so one run.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 29 classes); the core tests (73 passed; no
+  weather code changed); tool tests (59 passed); the quick scripted run (e687ca019fe5) and the full run
+  (f82d045c4642), both kept; build and two players (`net.mjs` 30: 22 moments, the raft 0.50 m apart, both see 2,
+  rudder 35; a new asset and a builder change); frame rate (above).
+- The scripted runs moved, and not because of the fog (no scene of the run has fog or haze in it): see "Found on
+  the way". Line by line: the quick run's scenes within a metre and a second of the tip's but for the storm (its
+  chaotic scene), the mast stepped. In the full run the first crossing arrives a second later (6 min 09 s, 641 m),
+  the raft is made fast to post 1 instead of post 0, and from there the new mast is carried back but "let go but
+  not stepped; the mast still broken", and the later scenes move with it.
+- Not proved: how it looks, which is the user's to judge (the pictures). The wall is a band with ragged tops, not a
+  billowing bank; it is drawn only while a haze is up where you are, so a bank seen from clear air further off is
+  not drawn. The fog's grey is the sky's horizon colour made grey, so a fog at dusk is dark grey.
+- Found on the way: **the full scripted run depends on what is in the scene, not only on play.** Adding one shader
+  reference to the sky (the wall's) moved the full run's first crossing by a second and then left the mast unstepped,
+  on three rebuilds of the scene in a row; the same scene with the wall's code switched off gave the identical hash
+  (a1d8c9b17c2a both ways), and the tip's own builder rebuilt (no new asset) stepped the mast. Rebuilding the scene
+  at the tip alone also changes the run's hash (84ca9ffea2f9 to 67ce7fa6dc0d, the storm scene), as B60 found on the
+  Mac. So something in play depends on the order things are made or loaded (instance ids, the scene's random file
+  ids), and the scripted mast scene fails when the first crossing ties at post 1: worth a task to find what (the
+  mast scene's helmsman from post 1, and what reads object order). Also: swapping the scene file under the open
+  Editor stalls it (a reload prompt with no one to answer): kill it by pid and reopen.
+- For the user: does the fog look right (thickness, the flat grey, the sun's disc, the fire's blur, the grey wall
+  coming)? Should the wall be seen from further off than the haze (now only while the haze is on you)?

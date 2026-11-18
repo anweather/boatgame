@@ -155,7 +155,10 @@ and the sailing word follows once in brackets.
   (`fogSignMinutes`): the wind falls light, a haze grows (the horizon
   softens, far islands fade), then a grey wall comes over the water (or the
   fog forms round you). Not on the first trip (none in the quiet start).
-  How it looks is B66.
+  How it looks (B66): the haze closes in until a dark shape is lost at the
+  distance the fog gives, all in a flat grey; the sun a pale disc; the
+  village's fire and torches glow through it further than shapes are seen;
+  and before it comes the **grey wall**, the bank standing on the water.
 
 **Forecast strip**
 : In the paper prototypes, the fixed weather written one row per turn, of

@@ -126,6 +126,7 @@ public class FrameMeter : MonoBehaviour
             sky.driveSea = false;
             sky.force = weather.Overhead ? weather.sky : null;
             sky.held = ownWeather ? null : (at, into) => weather.Hold(sky.seed, at, into);
+            sky.heldFog = weather.fog > 0f ? new Fog.Amounts { fog = weather.fog } : null;
         }
         if (sea != null) sea.weather = weather.Sea;
         CalmWater.held = weather.glass > 0f ? weather.glass : -1f;

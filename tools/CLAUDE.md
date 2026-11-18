@@ -26,7 +26,7 @@ The rest, each in its area's file:
 - `film.mjs`, `tour-spread.mjs`, `tour-editor.mjs`: below.
 - `weather.mjs`, `pace.mjs`, `storm.mjs`, `tools/weather.cs`:
   `weather-and-storms.md`.
-- `sky.mjs`, `editview.mjs`: `sky-and-light.md`.
+- `sky.mjs`, `editview.mjs`, `fog.mjs`: `sky-and-light.md`.
 - `surf.mjs`, `lagoon.mjs`, `water.mjs`, `calm.mjs`, `calm.cs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
   `surf.cs`: `sea-and-waves.md`.
 - `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
@@ -67,7 +67,7 @@ folder and one settings key.
   (`%USERPROFILE%\AppData\Local\Temp` on the PC), naming its holder's folder,
   tool, pid and start time.
 - Taken before they begin by: `bench.mjs`, `film.mjs`, `shots.mjs`,
-  `sky.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
+  `sky.mjs`, `fog.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
   pictures (`sizes`, `seas`, `horizon` with a folder) and its `net` and
   `save`, `landing.mjs`, `net.mjs` and `tour.mjs` (its slowest frames are
   measured through the whole run, and its load would spoil a bench beside it).
@@ -140,7 +140,8 @@ shows what changed.
   dock at night, under water over the reef, the storm and the surf; B09
   `flax`, 3.5 m from a stand of it, and `-no-flax` the same view without;
   B74 `glass` and `glass-night`, the water held glass (`CalmWater.held`)
-  in no wind, by day and at night.
+  in no wind, by day and at night; B66 `fog-sea`, `fog-island` and
+  `fog-night`: `fair-sea`, `island` and `torch-night` in a fog held at its thickest.
   251 to 485 fps at 2560x1440 on an RTX 4080 Super before T06; since T06, the
   median of three runs on the PC 266 (`island`) to 528 (`looking-down`); about
   five minutes; a window opens. The target is 60 fps on an RTX 4070 at 1440p.

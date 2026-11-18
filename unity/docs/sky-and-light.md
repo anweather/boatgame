@@ -99,6 +99,54 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   `_FlashPlace.w` is 0.) The sea's flash (`_SeaFlash`) and the lightning's
   lamp on the boat are not the sky's: `weather-and-storms.md`.
 
+## Fog as it looks (B66)
+
+`SkyFog.cs` (the sky's part), drawn from how far the weather says you see
+where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
+
+- **How thick:** the fog's share (`Sky.ShareOf`: 0 in clear air, 1 at
+  `fogSee`, on B60's log scale) is followed over half a second, and its look
+  is the share to the power 1.5 (`LookOf`; the haze's 3 km share of 0.35
+  draws 0.2). The distance drawn (`SeenAt`, `FogSeen`) goes from the clear
+  air's own (the scene's haze, 1.6 km) to `fogSee` along the same log scale,
+  and the scene's fog (exponential squared) is set so a dark shape's
+  contrast falls to 5% there (`Told`, 1.73 over the distance). The scene's
+  fog is the larger of that and the weather's own haze (rain, dark).
+- **Its colour:** the scene's fog colour goes toward a flat grey of the same
+  brightness as the look grows; the sun's light is cut by the fog over it,
+  `exp(-depth / sin(sun's height))` with `depth` `SkyDepthInFog` (3) times
+  the look cubed (`SunThroughFog`), so by day the light is flat and comes
+  from the grey sky.
+- **The sky** (`Sky.shader`) is mixed toward the fog's colour by the same
+  depth along the view (`_FogLook.z`), so the sky closes over in fog, its
+  horizon softens in the haze, and the sun shows as a pale disc. In clear air
+  the depth is 0 and nothing changes.
+- **What is lost as a shape:** the flames' specks (`Flame.shader`), the smoke
+  (`Smoke.shader`) and a fire's light on the water (`Sea.shader`) fade with
+  the fog's added density (`_FogLook.y`, `FogAdded`: the part above the clear
+  air's, so nothing changes out of fog).
+- **Lights glow** (`Village`): the fire's glow (`GlowThrough`, `GlowAt`:
+  the look times `exp(-distance / (GlowReach * FogSeen))`, `GlowReach` 2.5)
+  is drawn round it as a blur `GlowWide` (0.08) of the distance across, and
+  so is each burning torch's (half as bright, 0.6 as wide). The glow's
+  material (`_FogThrough` 1) is not faded with the shapes.
+- **The grey wall** (`FogWall`, `Boat/Fog Wall`): while a haze is up where
+  the camera is (`Sky.BankHere.haze`), 32 ways round it are each searched
+  out to 1.2 km for fog (`Fog.At`, two ways a frame), and a band 80 m high
+  stands on the water where the fog first reaches 0.5, in a grey a little
+  darker than the fog's (`WallBright`), hazed by half the scene's fog
+  (`WallHazed`), with ragged tops. It fades as the fog closes in round the
+  camera (by the look). `Sky.WallAt(way, out far)` reads it.
+- **Bench views** (`BenchViews`): `fog-sea`, `fog-island` and `fog-night`
+  hold a fog at its thickest (`Sky.heldFog`).
+- `node tools/fog.mjs tell`: a fog brought over the raft and held at its
+  thickest; a dark post on the sea at 20 to 200 m, its contrast against the
+  fog beside it, and where it is told (5%) against the setting.
+  `fog.mjs glow`: the raft set 40 to 320 m out from the village's fire, lit,
+  and how much brighter the glow is than the fog round it.
+  `fog.mjs shots <folder>`: the grey wall coming, the village and the sun in
+  it, the fire through it at night.
+
 ## The Editor's view out of Play mode (B58)
 
 It draws as the game does. Out of Play mode nothing ticks but when the scene

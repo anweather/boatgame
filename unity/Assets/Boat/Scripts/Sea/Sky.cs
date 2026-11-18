@@ -174,7 +174,7 @@ public partial class Sky : MonoBehaviour
     float bakeX0, bakeZ0;
     Vector2 bakeDrift;
     [System.NonSerialized] Color32[] px, px2; // (not kept over a reload of the scripts: they would come back empty)
-    float sunIntensity = -1f, fogDensity = -1f;
+    float sunIntensity = -1f, fogDensity = -1f, sunFelt = -1f, hazeFelt = -1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
@@ -328,6 +328,7 @@ public partial class Sky : MonoBehaviour
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
         Gust();
+        FogWall();
         if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe)
         {
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
@@ -415,8 +416,8 @@ public partial class Sky : MonoBehaviour
         var above = playedLight / Mathf.Max(playedBase, 1e-4f);
         sun.transform.rotation = Quaternion.LookRotation(-playedWay);
         sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z) * shadowWanted).gamma;
-        sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
-        RenderSettings.fogDensity = keptFog * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
+        sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * SunThroughFog;
+        RenderSettings.fogDensity = Mathf.Max(keptFog * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f)), FogDensity);
         Shader.SetGlobalFloat(ShadowHereId, shadowWanted);
     }
 
@@ -491,7 +492,8 @@ public partial class Sky : MonoBehaviour
             CalmHere = calm;
             StillHere = still;
             windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere, still);
-            var bank = force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : Fog.At(seed, at, now, Pace.Settings);
+            var bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : Fog.At(seed, at, now, Pace.Settings));
+            BankHere = bank;
             FogHere = bank.fog;
             SeeHere = Fog.SeeFar(bank, Pace.Settings);
             if (Application.isPlaying) Feel(sea);
@@ -525,6 +527,7 @@ public partial class Sky : MonoBehaviour
         float gloom = Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f));
         var fog = Horizon.gamma;
         RenderSettings.fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom);
+        ShowFog(dir);
         if (Application.isPlaying && sun != null)
         {
             // The scene's sun is the sun through the air at sea level: white at noon, gold and dim at dusk.
@@ -610,11 +613,11 @@ public partial class Sky : MonoBehaviour
         if (sun != null)
         {
             if (sunIntensity < 0f) sunIntensity = sun.intensity;
-            sun.intensity = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
+            sunFelt = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
                 * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
-        RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
+        hazeFelt = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
         var own = Felt(sea.weather, windHere, h, StillHere);

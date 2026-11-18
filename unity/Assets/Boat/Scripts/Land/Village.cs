@@ -29,15 +29,19 @@ public class Village : MonoBehaviour
     public bool Lit { get; private set; }
     public Vector3 Hearth => Fire + Vector3.up * 0.35f;
     public Material FlameMaterial => flameMaterial;
+    public Vector3 GlowPlace => glow != null ? glow.position : Fire;
 
     readonly List<(Light light, ParticleSystem flames, float size)> fires = new();
     public int Hearths => fires.Count;
     public int FireCount => fires.Count + Torch.All.Count;
     public (Vector3 at, float size) FireAt(int i) => i < fires.Count ? (fires[i].light.transform.position, fires[i].size) : (Torch.All[i - fires.Count].Head, Torches.Size * Torch.All[i - fires.Count].Flame);
-    Material flameMaterial, smokeMaterial;
+    Material flameMaterial, smokeMaterial, glowMaterial;
     ParticleSystem smokes;
     Transform glow;
-    Mesh glowMesh;
+    Mesh glowMesh, torchGlowMesh;
+    MaterialPropertyBlock glowTint;
+    public const float GlowHigh = 4f, GlowLowInFog = 1.2f, GlowRisesInFog = 0.3f, TorchGlow = 0.5f, TorchGlowWide = 0.6f;
+    static readonly int TintId = Shader.PropertyToID("_Tint");
     readonly Color[] glowColors = new Color[4];
     readonly Vector4[] fireAt = new Vector4[4];
     readonly Torch[] lighting = new Torch[4];
@@ -66,6 +70,8 @@ public class Village : MonoBehaviour
         cone = Cone(20);
         pyramid = Cone(4);
         flameMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
+        glowMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
+        glowMaterial.SetFloat("_FogThrough", 1f);
         var c = plan.village;
         float y = plan.villageLevel;
         var middle = new Vector3(c.x, y, c.y);
@@ -117,7 +123,10 @@ public class Village : MonoBehaviour
         glowMesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
         glowMesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
         glowMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 100f);
-        glow = Shape("Glow", glowMesh, flameMaterial, middle + Vector3.up * 4f, Vector3.one, Quaternion.identity);
+        torchGlowMesh = Instantiate(glowMesh);
+        torchGlowMesh.hideFlags = HideFlags.DontSave;
+        torchGlowMesh.SetColors(new[] { Color.white, Color.white, Color.white, Color.white });
+        glow = Shape("Glow", glowMesh, glowMaterial, middle + Vector3.up * GlowHigh, Vector3.one, Quaternion.identity);
         glow.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         Spares(middle, toSea, facing);
@@ -389,21 +398,46 @@ public class Village : MonoBehaviour
         }
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
+        var sky = Sky.Instance;
         if (glow != null && cam != null)
         {
-            float far = (cam.transform.position - glow.position).magnitude;
-            float shows = lit ? Mathf.Clamp01((seenFrom - far) / 400f) * Mathf.Clamp01((far - 80f) / 200f) : 0f;
+            float far = (cam.transform.position - Fire).magnitude;
+            float clear = lit ? Mathf.Clamp01((seenFrom - far) / 400f) * Mathf.Clamp01((far - 80f) / 200f) : 0f;
+            float fogged = 0f, wide = 0f;
+            if (sky != null)
+            {
+                clear *= sky.ShapeThrough(far);
+                fogged = lit ? sky.GlowThrough(far, out wide) : 0f;
+            }
+            float shows = Mathf.Max(clear, fogged);
             glow.gameObject.SetActive(shows > 0.001f);
             if (shows > 0.001f)
             {
-                glow.rotation = cam.transform.rotation;
-                glow.localScale = Vector3.one * Mathf.Max(4f, far * 0.022f);
+                float k = fogged / Mathf.Max(clear + fogged, 1e-4f);
+                glow.SetPositionAndRotation(Fire + Vector3.up * Mathf.Lerp(GlowHigh, Mathf.Max(GlowLowInFog, wide * GlowRisesInFog), k), cam.transform.rotation);
+                glow.localScale = Vector3.one * Mathf.Lerp(Mathf.Max(4f, far * 0.022f), wide, k);
                 var c = new Color(1f, 0.55f, 0.2f, shows * (0.8f + 0.2f * Mathf.Sin(t * 7.3f)));
                 for (int i = 0; i < 4; i++) glowColors[i] = c;
                 glowMesh.SetColors(glowColors);
             }
         }
+        if (cam != null && sky != null) TorchGlows(cam.transform, sky);
         Shader.SetGlobalColor(FireColorId, new Color(1f, 0.5f, 0.17f));
+    }
+
+    void TorchGlows(Transform eye, Sky sky)
+    {
+        if (sky.FogLook <= 0f || torchGlowMesh == null) return;
+        glowTint ??= new MaterialPropertyBlock();
+        foreach (var torch in Torch.All)
+        {
+            if (torch == null || !torch.Burning) continue;
+            var head = torch.Head;
+            float shows = sky.GlowThrough((eye.position - head).magnitude, out float wide) * torch.Bright * TorchGlow;
+            if (shows < 0.001f) continue;
+            glowTint.SetColor(TintId, new Color(1f, 0.55f, 0.2f, shows));
+            Graphics.DrawMesh(torchGlowMesh, Matrix4x4.TRS(head, eye.rotation, Vector3.one * (wide * TorchGlowWide)), glowMaterial, 0, null, 0, glowTint, false, false);
+        }
     }
 
     void Nearest(Vector3 eye, float hour)

@@ -260,6 +260,9 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   The village feeds the water's light (`_FireAt`) its fire and the three
   burning torches nearest the view; each burning torch crackles
   (`WorldSound`).
+- In fog (B66) the fire and every burning torch glow through it as blurs,
+  seen further than shapes (`Village.TorchGlows`, `Sky.GlowThrough`;
+  `../../../../docs/sky-and-light.md`, "Fog as it looks").
 - Carried low at the side of the hand that holds it. Let go looking at an
   empty holder within reach it stands in it; looking at a deck, it stands
   upright on it and rides with the boat; looking at the ground within reach,

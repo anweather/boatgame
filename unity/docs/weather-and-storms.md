@@ -186,7 +186,7 @@ higher one, so no other setting moves).
 
 ## Fog (`Fog`, B60)
 
-Numbers only: how it looks is B66, steering by sound in it B67.
+Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; steering by sound in it is B67.
 
 - Banks: a lattice of fog sites `fogKm` (6 km) apart, each nudged by the
   seed; each bank a disc 0.6 times the spacing in radius (3.6 km) round its

@@ -139,6 +139,11 @@ Since the last handoff:
   with no storm or rain (fewer in stormy waters); you see 40 m at its thickest (`Fog.SeeFar`, `Sky.SeeHere`). Signs from
   4 minutes before: the wind falls light (eased to 0.4), a haze, a grey wall over the water. Not on the first trip.
   `weather.mjs fog`, `pace.mjs fog`, `pace.mjs fogsave`, `pace.mjs net ... --fog-in`, `-fog-in <s>`.
+- **How fog looks** (B66): from how far the weather says you see, the haze thickens until a dark shape is lost at that
+  distance (40 m at a fog's thickest, gone at three times it), in a flat grey; the sun's light fades and the sky
+  closes over so the sun is a pale disc; the village's fire and burning torches glow through it as blurs (seen 5 to 8
+  times as far as a shape); in the haze before it the grey wall stands on the water where the bank lies.
+  `Sky` (`SkyFog.cs`), `Boat/Fog Wall`, `tools/fog.mjs`; bench views `fog-sea`, `fog-island`, `fog-night`.
 - **Where the raft's parts go is plain** (B75, the Mac, the user's playtest): carrying a log or the mast near the
   raft's frame, each empty log place shows a row of small faint rings; holding a log, the aim ring (its plus) sits on
   the next empty place when you look within 30 degrees of it, and letting go there (or anywhere by the frame, as

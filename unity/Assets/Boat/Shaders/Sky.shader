@@ -144,6 +144,8 @@ Shader "Boat/Sky"
                 float3 direction : TEXCOORD0;
             };
 
+            float4 _FogLook;
+
             Varyings Vert(Attributes v)
             {
                 Varyings o;
@@ -177,7 +179,13 @@ Shader "Boat/Sky"
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
                 }
-                return half4(c.rgb + sky * c.a, 1.0);
+                float3 seen = c.rgb + sky * c.a;
+                if (_FogLook.z > 0.0)
+                {
+                    float through = exp(-_FogLook.z / max(d.y, 0.02));
+                    seen = lerp(unity_FogColor.rgb, seen, through);
+                }
+                return half4(seen, 1.0);
             }
             ENDHLSL
         }

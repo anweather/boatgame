@@ -79,6 +79,7 @@ Shader "Boat/Sea"
 
             // Fires near the water (Land/Village): where each is (xyz) and how bright (w; 0: none), and their colour.
             float4 _FireAt[4];
+            float4 _FogLook;
             half4 _FireColor;
 
             // The small waves (Sea.cs): rg a slope (x, z), b a height (0..1); it tiles.
@@ -637,7 +638,8 @@ Shader "Boat/Sea"
                     float spread = fmss / (PI * fd * fd);
                     float both = 0.5 / max(fnl * (nv * (1.0 - alpha) + alpha) + nv * (fnl * (1.0 - alpha) + alpha), 1e-3);
                     float shine = min(spread * both * (0.02 + 0.98 * pow(1.0 - flh, 5.0)) * fnl, 40.0);
-                    color += _FireColor.rgb * (_FireAt[f].w * shine * 260.0 / (away * away + 120.0));
+                    float fogged = _FogLook.y * away;
+                    color += _FireColor.rgb * (_FireAt[f].w * shine * 260.0 / (away * away + 120.0) * exp(-fogged * fogged));
                 }
 
                 // Foam: where the crest folds over, torn up by the small waves' heights, and a thinner lace
