@@ -83,6 +83,21 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `unity command eval "return RockTests.Table(1);" --result-only`;
   `RockTests` checks each one sits on the ground. `-no-rocks` leaves them out (to
   compare a bench or a run without them).
+- `BeachPlants` (B95, the plan only; not drawn yet): the plants of the beach, as numbers from the island's
+  ground as drawn (its heights grid, `BeachPlants.Heights` or the one `Islands` makes) and its seed, cheap
+  enough for the island's worker thread (about 0.1 to 0.2 s for a big island in the core). On a 1.5 m grid:
+  creeping vines rooted where the land's shader begins its grass (`LandLook.GreenAt` 0.3 to 0.85) and reaching
+  1.5 to 5 m down the slope onto the sand (`SandAt` 0.5 or more at the tip); tufts of sea grass on the dry upper
+  beach (green 0.2 at most, sand 0.6 or more, 0.4 m over the high-water line); the wrack line, driftwood, weed
+  and shells lying along the shore within 0.08 m of the drawn line of weed and shell (`LandLook.HighWaterAt`,
+  `Land.shader`'s line at 0.75 to 1 m). Each `Piece`: its kind, place (on the drawn ground, the island's own
+  frame), turn (degrees about up: a vine's way down, the wrack's along the shore), size (across, high, along)
+  and a shape number 0 to 3. None where the ground is 0.3 m or less, in the village or on its way to the dock,
+  on the hill path or by its top, within 1.5 m of a stem it is given (`clearOf`: the palms and flax stands),
+  across the line where a swimmer washes up (as `IslandRocks`), nor within 0.6 m of where `WashUp` brings one
+  to on each of 360 bearings (`WashUpSpots`, the same search). `BeachPlantTests` (in the core too): the same
+  every run, none in the water, on the path or village, each on its own ground;
+  `BeachPlantTests.Table(1)` prints the counts by island kind.
 - `HillPath` (B81; GLOSSARY: hill path): the home island's path from the village to its top, in its plan
   (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeHome`). It leaves the clearing between
   two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each
