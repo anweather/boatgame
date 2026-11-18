@@ -11,7 +11,8 @@ using UnityEngine;
 // stormMinutes overhead, then it fades. None is overhead in the quiet start (quietDays). Each storm has a size
 // from the seed, 0 to 1 (Size): one in greatShare is great (0.8 and up, never on a beat), the rest mostly light,
 // all scaled by stormDial; what it does follows the size (Sky.FeltStrength, Local.Dark, the rain, its lightning,
-// Flash), and its signs say it: a great one's towers stand taller and wider, it flashes from its towers before it
+// Flash: none under 0.2, rare in a light one, a few a minute in a middling one, from 10 to 20 a minute in a great
+// one, rising to its most in the middle of its time overhead, B108), and its signs say it: a great one's towers stand taller and wider, it flashes from its towers before it
 // comes, and its signs begin earlier (up to half as long again). The stormy seas (Seas): one region, its middle
 // seasKm from the home island's the way the seed says, seasWideKm across, where a site's storms come so close
 // together and stay so long that a storm is overhead seasShare of the time, most of them great (seasGreat); a site
@@ -243,10 +244,22 @@ public static class Storms
 
     static float Lead(float size, in Numbers n) => n.signMinutes * 60f * Mathf.Lerp(1f, EarlierAtMost, size);
 
-    public static float Flash(float size, float storm, float towers) =>
-        S(1f / 3f, 0.75f, size) * Mathf.Max(storm, towers * S(0.55f, 1f, size));
+    public const float MostFlashesAMinute = 20f;
+    const float MiddlingFrom = 1f / 3f, GreatFrom = 0.75f, FlashesFrom = 0.2f, LightMost = 0.025f, MiddlingMost = 0.25f, GreatLeast = 0.5f, TowersFlash = 0.3f;
 
-    public static string Kind(float size) => size < 1f / 3f ? "light" : size < 0.75f ? "middling" : "great";
+    public static float Flash(float size, float storm, float towers) =>
+        FlashStrength(size) * Mathf.Max(storm, TowersFlash * towers * S(0.55f, 1f, size));
+
+    public static float FlashStrength(float size) =>
+        size < MiddlingFrom ? LightMost * Mathf.InverseLerp(FlashesFrom, MiddlingFrom, size)
+        : size < GreatFrom ? Mathf.Lerp(LightMost, MiddlingMost, Mathf.InverseLerp(MiddlingFrom, GreatFrom, size))
+        : Mathf.Lerp(GreatLeast, 1f, Mathf.InverseLerp(GreatFrom, 1f, size));
+
+    public static float Heart(float u, float over) => Mathf.Lerp(0.5f, 1f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(u / Mathf.Max(over, 1f))));
+
+    public static float FlashesAMinute(float flash) => flash * MostFlashesAMinute;
+
+    public static string Kind(float size) => size < MiddlingFrom ? "light" : size < GreatFrom ? "middling" : "great";
 
     public static float Spread(PaceSettings pace) => Spread(new Numbers(pace));
 
@@ -302,7 +315,7 @@ public static class Storms
                         site.overheadAt = overheadAt;
                         site.size = size;
                     }
-                    site.flash = Mathf.Max(site.flash, Flash(size, storm, towers));
+                    site.flash = Mathf.Max(site.flash, Flash(size, storm * Heart(u, over), towers));
                     site.storm = Mathf.Max(site.storm, storm);
                     site.towers = Mathf.Max(site.towers, towers);
                     site.cirrus = Mathf.Max(site.cirrus, S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u));
