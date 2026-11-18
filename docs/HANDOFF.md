@@ -247,34 +247,16 @@ now; releases only when asked). From 2026-11-16 and 17:
    inland plants, B98 grass near you. Mac: B94 wet sand and footprints, then B99 sandcastles.
    Also answered: the path and shrine fine, but the path should be the quick way (B100); the calm's pennant
    and coasting fine; fewer storms in sight from home (B101); a raft at the dock safe in any storm (B102);
-   gusts come as a band you see, and throw an empty-handed player off (B103). Pictures for the user's phone:
+   gusts come as a band you see, and throw an empty-handed player off (B103); the reef by the dock stays a
+   lesson; the lee surf a third is right; under water much quieter (B104); storms drift with the wind
+   (B105); a world begins about 7:00 (B106); great storms get both wind and seas (B107). Pictures for the user's phone:
    https://claude.ai/artifact/X58bafJfDFoxeKhyyqiSdK (rocks, path, palms still to answer).
 4. **Ask the user**, none blocking:
-   - Palm trunks (B85, done): do they look right up close; fronds' undersides darker in sun, right? Pictures
-     `docs/backlog/pictures/B85/` (before left, after right). B85 also found the motor canoe's lid and the sail
-     cloth wound inside out by the same check (open shapes; not looked into): a task if the user sees it.
-   - Rocks (B82, done): are the home hilltop's 57 outcrops too many? Are the beach stones (0.35 to 1.5 m) big
-     enough to notice? Pictures: `docs/backlog/pictures/B82/`.
-   - The storms (B50), six questions: the first hour has one storm (the quiet start); the first trip now ends
-     near dusk, so should the world begin before 10:00; storms stand where they form, so should they drift in
-     from the horizon; for great storms, stronger wind (5.5 and up) or the 6 to 8 m seas (both cannot hold
-     today; the builder kept the seas); the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on
-     an exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
-   - Surf (B06): is surf a third the size on an island's sheltered side too small? Should the first trip be
-     able to go wrong on the reef by the dock (B54: the straight line crosses the breaking reef top; one run in
-     three the raft spun there)? Pictures: `docs/backlog/pictures/B06/`; the 3 m wave's face shows fine
-     vertical streaks.
-   - Peaceful home waters (B55, done): no storm within 6 km of home, fading over 4 km; the home wind eased to
-     at most wind level 3.7; a storm in sight on the horizon 99% of the time (within 30 km). Answered: fewer (B101). Picture: `docs/backlog/pictures/B55/`. (The island view's frame rate fell
-     7.7% only because its sky is now clear; accepted.)
+   - The storms (B50), two left: the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on an
+     exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
-   - Sound (B05, done, waits on ears): listen to `docs/backlog/pictures/B05/beach.wav` and `storm.wav`. Under water only
-     3 dB quieter (and muffled): quieter?
-   - Land and sea breezes (B61): answered (a stronger, longer land breeze); the Mac finishes it after T08.
    - The storm's look (B07): lightning about every 7 s at a storm's height, every storm; a storm at dusk black
      but for the flashes. Pictures: `docs/backlog/pictures/B07/`. A first pass, not "the perfect storm" yet.
-   - The reef by the dock (B54) is worse on the Mac: its quick run's first trip went from 6:15 to 9:16 after
-     surf came in.
    - The lower-detail settings the Mac proposed, and the study's eight questions.
    - To play for twenty minutes (P01): nobody has yet.
 
