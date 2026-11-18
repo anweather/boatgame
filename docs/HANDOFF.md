@@ -287,6 +287,9 @@ now; releases only when asked). From 2026-11-16 and 17:
   (all 50 seeds have a path; seed 1 unchanged) and `claude/H02-swell-to-steer-by` (a swell 0.75 to 1.15 m,
   150 to 200 m long from one quarter, up from a fixed 0.6 m; at the merge check the glass calm, the first
   trip and the raft's roll). Merge queue for the PC after B66: the storm stack, B88, H02.
+  Next cloud jobs (2026-11-18 17:49 UTC): T12 plain rules into the core (`claude/T12-rules-into-the-core`,
+  trig_018riUskkHSh3GU37DbBgiQu) and B109 storm ids on the storm stack (`claude/B109-storm-ids`,
+  trig_01Uz3uGv5VeTaDrmEtrLM9no). Then T11 (a raft in the core) is the curator's split.
 
 
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
