@@ -191,4 +191,49 @@ public class WeatherTests
                 }
         Assert.Greater(most, 0, "some storms at all");
     }
+
+    [Test]
+    public void TheSwellHoldsItsQuarterAcrossACrossing()
+    {
+        for (int seed = 1; seed <= 6; seed++)
+            for (double start = 0.0; start < 3.0 * 86400.0; start += 5300.0)
+            {
+                var (first, _, _) = SeaWaves.FarSwell(seed, start);
+                float most = 0f;
+                for (int minute = 1; minute <= 20; minute++)
+                {
+                    var (toward, height, length) = SeaWaves.FarSwell(seed, start + minute * 60.0);
+                    most = Mathf.Max(most, Vector2.Angle(first, toward));
+                    Assert.That(height, Is.InRange(0.7f, 1.2f), "the swell's height");
+                    Assert.Greater(SeaWaves.Period(length), 9f, "a long swell");
+                }
+                Assert.Less(most, 10f, $"seed {seed} from {start} s: the swell's way in 20 minutes");
+                var (later, _, _) = SeaWaves.FarSwell(seed, start + 3600.0);
+                Assert.Less(Vector2.Angle(first, later), 30f, $"seed {seed} from {start} s: the swell's way in an hour");
+            }
+        Assert.AreEqual(SeaWaves.FarSwell(1, 1234.5), SeaWaves.FarSwell(1, 1234.5), "the same seed and time, the same swell");
+        Assert.AreNotEqual(SeaWaves.FarSwell(1, 1234.5).toward, SeaWaves.FarSwell(2, 1234.5).toward, "each seed its own swell");
+    }
+
+    [Test]
+    public void TheSwellStandsOutFromTheWindSeaOnTheFirstCrossing()
+    {
+        var pace = PaceSettings.Default;
+        var home = IslandPlan.Home(Seed).DockHead;
+        var to = WeatherTables.Neighbour(Seed);
+        var waves = new SeaWaves();
+        var energy = new float[SeaWaves.BankSize];
+        var scratch = new float[SeaWaves.BankSize];
+        var s = new WeatherCells.Systems();
+        int higher = 0, samples = 0;
+        for (int minute = 0; minute <= 60; minute += 2, samples++)
+        {
+            double world = minute * 60.0;
+            float windSea = WeatherAhead.Sea(Seed, Vector2.Lerp(home, to, minute / 60f), world, pace, waves, energy, scratch, s);
+            var (_, height, length) = SeaWaves.FarSwell(Seed, pace.Weather(world));
+            if (height > windSea) higher++;
+            Assert.Greater(SeaWaves.Period(length), 2f * waves.MeanPeriod, $"minute {minute}: the swell's period against the wind sea's");
+        }
+        Assert.Greater(higher, samples / 2, "the swell higher than the wind's waves most of the crossing");
+    }
 }

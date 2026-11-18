@@ -1,7 +1,7 @@
 // The weather's tables without the Editor (T08): what tools/weather.mjs asks the open Editor for, worked out by the same code (WeatherTables) in the .NET build, at the default pace and the scene's sky, for `weather.mjs ... --core`.
 public static class Program
 {
-    const string Usage = "weather ahead <place> <hours> | count <place> <days> <list 0|1> <waves 0|1> | home <place> <days> <step> <sea 0|1> | calm <place> <days> <list 0|1> | fog <place> <days> <list 0|1> | waves <count> | script\n"
+    const string Usage = "weather ahead <place> <hours> | count <place> <days> <list 0|1> <waves 0|1> | home <place> <days> <step> <sea 0|1> | calm <place> <days> <list 0|1> | fog <place> <days> <list 0|1> | waves <count> | swell <crossing|place> <minutes> <step minutes> | script\n"
         + "and the pace's flags as tools/weather.mjs takes them, --from <s>, --reach <wind level>, --storm-in <s>";
 
     public static int Main(string[] args)

@@ -430,7 +430,7 @@ public partial class Sky : MonoBehaviour
         RenderSettings.fogDensity = keptFog;
     }
 
-    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, StillHere), GameClock.World) : own;
+    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, StillHere, seed, Pace.WeatherNow), GameClock.World) : own;
 
     // The weather and the clock into the shader: how much cloud, how far it has drifted, where the sun is;
     // and the weather where the player is into the sea, the light and the haze.
@@ -617,7 +617,7 @@ public partial class Sky : MonoBehaviour
         RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        var own = Felt(sea.weather, windHere, h, StillHere);
+        var own = Felt(sea.weather, windHere, h, StillHere, seed, Pace.WeatherNow);
         ownHere = own;
         sea.weather = Breeze(own, GameClock.World);
         SayBreeze(own, sea.weather, GameClock.World);
@@ -704,8 +704,9 @@ public partial class Sky : MonoBehaviour
     // The sea's weather for a wind: the strength from the pressure systems' wind, and a storm's own wind
     // on top of it (a storm in a fresh breeze blows a gale and more; on a cold front's squall, a
     // hurricane). The wind is gusty under a storm and in rain.
-    static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm)
+    static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm, int seed, double weather)
     {
+        w = SeaWaves.WithFarSwell(w, seed, weather);
         w.windStrength = FeltStrength(wind, h, calm);
         w.still = calm;
         w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
@@ -723,7 +724,7 @@ public partial class Sky : MonoBehaviour
         if (force != null) pastSystems.weatherTime = double.NaN;
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
         var wind = WeatherCells.Wind(seed, placeHere, pastSystems, out float calm);
-        return Breeze(Felt(sea != null ? sea.weather : default, wind, h, calm), time, false);
+        return Breeze(Felt(sea != null ? sea.weather : default, wind, h, calm, seed, weather), time, false);
     }
 
     public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, hourShift) : hour;

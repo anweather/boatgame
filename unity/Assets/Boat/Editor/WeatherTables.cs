@@ -39,6 +39,8 @@ public static class WeatherTables
                 return Calms(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
             case "fog":
                 return Fogs(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
+            case "swell":
+                return Swell(seed, At(1), Flag("--from", 0.0), double.Parse(At(2), Inv), double.Parse(At(3), Inv), pace, said);
             case "kind":
                 return Kind(seed, At(1), At(2), Where(At(2)), Flag("--from", 0.0), double.Parse(At(3), Inv), At(4) == "1", pace, said);
         }
@@ -449,6 +451,62 @@ public static class WeatherTables
         return string.Join("|", name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), ((place - centre).magnitude / 1000f).ToString("0.0", Inv), home.ToString("0.00", Inv),
             said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), samples, seen, (runMost * step).ToString("0", Inv), runMostEnds.ToString("0", Inv), nearLeast.ToString("0", Inv), nearMost.ToString("0", Inv),
             windMost.ToString("0.00", Inv), windAt.ToString("0", Inv), seaMost.ToString("0.00", Inv), seaAt.ToString("0", Inv), seenNear);
+    }
+
+    public static Vector2 Neighbour(int seed)
+    {
+        var home = IslandPlan.Home(seed);
+        var near = new System.Collections.Generic.List<IslandPlan>();
+        IslandPlan.Near(seed, home.centre, 12000f, near);
+        IslandPlan best = null;
+        foreach (var p in near)
+            if ((p.centre - home.centre).sqrMagnitude > 1f && (best == null || (p.centre - home.centre).sqrMagnitude < (best.centre - home.centre).sqrMagnitude)) best = p;
+        return best != null ? best.centre : IslandPlan.Wreck(seed).centre;
+    }
+
+    public static float Bearing(Vector2 toward) => Mathf.Repeat(Mathf.Atan2(toward.x, toward.y) * Mathf.Rad2Deg + 180f, 360f);
+
+    public static string Swell(int seed, string name, double from, double minutes, double step, PaceSettings pace, string said)
+    {
+        var home = IslandPlan.Home(seed);
+        var to = name == "crossing" ? Neighbour(seed) : Place(seed, pace, name);
+        var waves = new SeaWaves();
+        var energy = new float[SeaWaves.BankSize];
+        var scratch = new float[SeaWaves.BankSize];
+        var s = new WeatherCells.Systems();
+        var r = new StringBuilder();
+        r.Append(said).Append("; swell on the way from ").Append(home.DockHead.x.ToString("0", Inv)).Append(',').Append(home.DockHead.y.ToString("0", Inv))
+            .Append(" to ").Append(to.x.ToString("0", Inv)).Append(',').Append(to.y.ToString("0", Inv)).Append(", seed ").Append(seed.ToString(Inv)).Append('\n');
+        r.Append("minute|from deg|swell m|swell length m|swell period s|wind from deg|wind sea m|wind sea period s|wind level\n");
+        int samples = (int)System.Math.Floor(minutes / step + 1e-6);
+        float first = float.NaN, most = 0f, turned = 0f, least = float.MaxValue, highest = 0f, lowestRatio = float.MaxValue;
+        for (int n = 0; n <= samples; n++)
+        {
+            double world = from + n * step * 60.0;
+            float k = samples > 0 ? (float)n / samples : 0f;
+            var place = Vector2.Lerp(home.DockHead, to, k);
+            float windHs = WeatherAhead.Sea(seed, place, world, pace, waves, energy, scratch, s);
+            float windPeriod = waves.MeanPeriod;
+            var windWay = Vector2.zero;
+            for (int i = 0; i < waves.drawn; i++) windWay += waves.waves[i].dir * (waves.waves[i].a * waves.waves[i].a);
+            var m = WeatherAhead.At(seed, place, world, pace, 0f, 15f, s);
+            var (toward, height, length) = SeaWaves.FarSwell(seed, pace.Weather(world));
+            float bearing = Bearing(toward);
+            if (float.IsNaN(first)) first = bearing;
+            float off = Mathf.DeltaAngle(first, bearing);
+            most = Mathf.Max(most, Mathf.Abs(off));
+            turned = off;
+            least = Mathf.Min(least, height);
+            highest = Mathf.Max(highest, height);
+            if (windHs > 0.01f) lowestRatio = Mathf.Min(lowestRatio, height / windHs);
+            r.Append((n * step).ToString("0", Inv)).Append('|').Append(bearing.ToString("0.0", Inv)).Append('|').Append(height.ToString("0.00", Inv)).Append('|')
+                .Append(length.ToString("0", Inv)).Append('|').Append(SeaWaves.Period(length).ToString("0.0", Inv)).Append('|').Append(Bearing(windWay).ToString("0.0", Inv)).Append('|')
+                .Append(windHs.ToString("0.00", Inv)).Append('|').Append(windPeriod.ToString("0.0", Inv)).Append('|').Append(m.strength.ToString("0.00", Inv)).Append('\n');
+        }
+        r.Append("drift most ").Append(most.ToString("0.0", Inv)).Append(" deg, at the end ").Append(turned.ToString("0.0", Inv)).Append(" deg; swell ")
+            .Append(least.ToString("0.00", Inv)).Append(" to ").Append(highest.ToString("0.00", Inv)).Append(" m; swell over wind sea at least ")
+            .Append(lowestRatio.ToString("0.00", Inv)).Append('\n');
+        return r.ToString();
     }
 
     public static string Waves(int seed, PaceSettings pace, int count)
