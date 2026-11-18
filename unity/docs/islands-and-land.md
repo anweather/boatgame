@@ -18,6 +18,14 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (`../Assets/Boat/Scripts/Land/CLAUDE.md`).
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
+- `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
+  (a flax stand): made from numbers, drawn with Unity's lit shader with back
+  faces culled (`Palm trunk`, `Palm leaf`). A trunk's faces wind outward and
+  its normals point out from its spine; every leaflet and flax blade is built
+  twice, a face each side with its own normal, so each side is lit as itself
+  (B85: the trunks were wound inside out, so one saw the inside of the far
+  side, and the leaves' undersides were lit as their tops). Checked by
+  `PlantShapeTests`; a new generated shape can be checked the same way.
 - `IslandRocks` (B82): the rocks on the land, built with the ground on the
   same thread. Outcrops on the high ground, boulders on steep slopes (and a
   few lone ones on the grass), scree at the foot of steep ground, stones on

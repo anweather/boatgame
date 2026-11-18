@@ -122,6 +122,9 @@ public static class Flax
             verts.Add(Vector3.Lerp(foot, tip, 0.55f) - across * 0.02f);
             verts.Add(tip);
             tris.AddRange(new[] { b, b + 3, b + 1, b + 1, b + 3, b + 2, b + 3, b + 4, b + 2 });
+            for (int k = 0; k < 5; k++) verts.Add(verts[b + k]);
+            int back = b + 5;
+            tris.AddRange(new[] { back, back + 1, back + 3, back + 1, back + 2, back + 3, back + 3, back + 2, back + 4 });
         }
         shape = new Mesh { name = "Flax stand", hideFlags = HideFlags.DontSave };
         shape.SetVertices(verts);

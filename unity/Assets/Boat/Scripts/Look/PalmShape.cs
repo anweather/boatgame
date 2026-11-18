@@ -3,8 +3,9 @@ using UnityEngine;
 
 // A coconut palm, grown from numbers (D2: the same palm for the same number): a leaning, tapering trunk
 // that curves up, and a crown of feather fronds, the young ones standing and the old ones hanging.
-// Submesh 0 is the trunk, 1 the fronds (drawn from both sides). The same palm can be built in full or
-// simply (a few faces, for far off).
+// Submesh 0 is the trunk, its faces outward and its normals round from its spine; 1 the fronds, each
+// leaflet built twice, one face a side, so each side is lit as itself. The same palm can be built in full
+// or simply (a few faces, for far off).
 public static class PalmShape
 {
     public static Mesh Build(int seed, float height, bool full = true)
@@ -13,6 +14,7 @@ public static class PalmShape
         var uvs = new List<Vector2>();
         var trunk = new List<int>();
         var fronds = new List<int>();
+        var round = new List<Vector3>();
 
         // The trunk: it leans one way from the root and straightens toward the top.
         int rings = full ? 9 : 3, sides = full ? 7 : 4;
@@ -30,7 +32,9 @@ public static class PalmShape
             for (int j = 0; j <= sides; j++)
             {
                 float a = j / (float)sides * Mathf.PI * 2f;
-                verts.Add(at + (side * Mathf.Cos(a) + other * Mathf.Sin(a)) * radius);
+                var outward = side * Mathf.Cos(a) + other * Mathf.Sin(a);
+                verts.Add(at + outward * radius);
+                round.Add(outward);
                 uvs.Add(new Vector2(j / (float)sides, t * height * 0.5f));
             }
         }
@@ -38,8 +42,8 @@ public static class PalmShape
             for (int j = 0; j < sides; j++)
             {
                 int a = i * (sides + 1) + j, b = a + 1, c = a + sides + 1, d = c + 1;
-                trunk.Add(a); trunk.Add(c); trunk.Add(b);
-                trunk.Add(b); trunk.Add(c); trunk.Add(d);
+                trunk.Add(a); trunk.Add(b); trunk.Add(c);
+                trunk.Add(b); trunk.Add(d); trunk.Add(c);
             }
 
         // The crown: fronds all round, each a spine that bends under its own weight with a row of
@@ -74,6 +78,7 @@ public static class PalmShape
                     uvs.Add(new Vector2(0.1f, t));
                     uvs.Add(new Vector2(1f, t));
                     fronds.Add(v); fronds.Add(v + 1); fronds.Add(v + 2);
+                    BackFace(verts, uvs, fronds, v);
                 }
                 at += dir * step;
                 // The weight of the frond bends it down, more toward its tip.
@@ -87,8 +92,22 @@ public static class PalmShape
         mesh.SetTriangles(trunk, 0);
         mesh.SetTriangles(fronds, 1);
         mesh.RecalculateNormals();
+        var normals = mesh.normals;
+        for (int i = 0; i < round.Count; i++) normals[i] = round[i];
+        mesh.normals = normals;
         mesh.RecalculateBounds();
         return mesh;
+    }
+
+    public static void BackFace(List<Vector3> verts, List<Vector2> uvs, List<int> tris, int first)
+    {
+        int v = verts.Count;
+        for (int i = 0; i < 3; i++)
+        {
+            verts.Add(verts[first + i]);
+            if (uvs != null) uvs.Add(uvs[first + i]);
+        }
+        tris.Add(v); tris.Add(v + 2); tris.Add(v + 1);
     }
 
     // A fixed number in [0, 1) from the seed and an index.

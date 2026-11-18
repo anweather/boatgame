@@ -2646,3 +2646,32 @@ entry is in `docs/backlog/README.md`.
   plan is first made (once, at startup).
 - For the user: is a walk of about a minute up the hill right, or should it wind more? Is the path's earth colour
   too strong against the grass? Should the shrine face the path as you arrive rather than the sunrise?
+
+## B85 Palm trunks drawn right (2026-11-18, Done)
+- Did: the cause: the palm trunk was wound inside out. `PalmShape` laid each trunk quad's triangles clockwise as seen
+  from inside, so with back faces culled one saw the inside of the trunk's far side, and its normals (from
+  `RecalculateNormals`, following the winding) pointed in, so it was lit from the side away from the sun. Now the
+  triangles wind outward and each ring's normals are set straight out from the spine (round, not faceted). The fronds
+  and flax were drawn with culling off and one normal a face, so a leaf's underside was lit as its top; now every
+  leaflet and flax blade is built twice, a face each side with its own normal, and the leaf material culls back faces
+  (`Palm leaf`, `_Cull` 2). The rest of the generated shapes were surveyed by signed volume in Play mode: the
+  village's primitives, the rocks, the shrine and the ground are the right way out; no other change.
+- Proved: in Play mode, the signed volume share of every palm trunk mesh near and far was -0.28 to -0.58 (inside out)
+  and is +0.28 to +0.58 after. `PlantShapeTests` (new, 3 tests): every trunk face and normal of 12 palms, full and
+  simple, points away from its spine; every frond leaflet and flax blade has a back face and each face is lit from its
+  own side. Pictures `docs/backlog/pictures/B85/`, before on the left, after on the right (`node tools/sky.mjs`
+  views, seed 1): 1 and 2 palms near by day, 3 near looking into the dawn sun, 4 near lit by the dawn sun from
+  behind, 5 the home island from 230 m off by day, 6 into the sunset, 7 lit by the low dawn sun.
+- Layers: lint (no errors); compile with the scene rebuilt and the EditMode tests (all passed, 28 classes,
+  `PlantShapeTests` new); the quick scripted run (84ca9ffea2f9, the kept hash: play unchanged), kept as
+  `tools/tour-quick.txt`; build and two players (`net.mjs` 30: the raft 0.50 m apart at most, 2 players each side,
+  the rudder 35); frame rate on the four island views, median of three (the first within 5% of B81's): island 267.0
+  (B81 272.6), island-ashore 346.3 (351.9), village-night 363.4 (367.4), flax 350.6 (355.9). Not the core tests or
+  the full scripted run: nothing under `Scripts/Sea/` or in the weather changed, and the quick run did not move. Not
+  the tool tests: no tool changed.
+- Not proved: how it looks to the user (the pictures). Far off the palms are small and the change hard to see.
+- Found on the way: reverting the rebuilt scene file (its ids only) under the open Editor left it stuck, as the
+  gotcha says; killed by pid and reopened. The motor canoe's lid and the sail cloth read as inside out by signed
+  volume, but they are open shapes or drawn from both sides, so not looked into.
+- For the user: do the trunks now look right near, and are the fronds' undersides, now darker than their tops in
+  sunlight, right?

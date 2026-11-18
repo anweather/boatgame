@@ -124,6 +124,9 @@ Since the last handoff:
   sunrise, the village and the open sea). Seed 1: 217 m of path for 121 m of straight line, a walk of about a
   minute, nowhere steeper than 0.53 underfoot. `HillPath`, `Shrine`; `PathTests.Table(1)`; `tools/shrine.mjs`
   walks it; `tools/shrine-views.txt` (with `sky.mjs`) takes its pictures.
+- **Palms drawn the right way out** (B85, the user's playtest): the trunks were built inside out (one saw the
+  inside of the far side, lit backwards); now round and lit on the sun's side. Every leaflet and flax blade has a face
+  each side, so their undersides are no longer lit as their tops. `PlantShapeTests`.
 - **See past the sail** (B77, the user's playtest): aboard, the sail goes see-through in a fine screen-door pattern
   where it is within a few metres of your eyes and near the middle of your view, so the way ahead shows through
   (81% of it); its edges, its shadow and how everyone else sees it are unchanged (`SailSeeThrough`, `Boat/Sail`).

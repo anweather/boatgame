@@ -86,7 +86,7 @@ public static class SailingTestBuilder
         bed.material = Mat("Land", Shader.Find("Boat/Land"), Color.white);
         bed.palmTrunk = Mat("Palm trunk", Lit(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
         bed.palmLeaf = Mat("Palm leaf", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
-        bed.palmLeaf.SetFloat("_Cull", 0f); // both sides
+        bed.palmLeaf.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
         bed.palmTrunk.enableInstancing = true;
         bed.palmLeaf.enableInstancing = true;
 
