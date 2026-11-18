@@ -2266,7 +2266,8 @@ entry is in `docs/backlog/README.md`.
   the kept file (2e4069d35e4a) but the slowest frames (kept as `tools/tour-quick.txt`); frame rate once (2560x1440):
   the-storm 447.4 fps (447.9 and 458.5 before), storm-near 397.4, fair-sea 302.1 (B77's 303.0). Not the full run
   (lightning is a look; nothing in play reads it but thunder, unchanged) nor build and two players (B77 ran it, no
-  new asset or MonoBehaviour, nothing shared changed: the flashes drawn follow the shared clock).
+  new asset or MonoBehaviour, nothing shared changed: the flashes drawn follow the shared clock). Rebased over B60 (fog): compile,
+  the tests and the quick run again, the same (2e4069d35e4a).
 - Not proved: how it looks to play (the pictures and films). In the storm itself at night, a near flash still lights
   much of what is in view: the sea and the rain streaks by the sea's flash and the boat's lamp, which this task left
   alone.
