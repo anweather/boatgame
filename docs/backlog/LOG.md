@@ -2675,3 +2675,38 @@ entry is in `docs/backlog/README.md`.
   volume, but they are open shapes or drawn from both sides, so not looked into.
 - For the user: do the trunks now look right near, and are the fronds' undersides, now darker than their tops in
   sunlight, right?
+
+## B84 Looking down at your own body looks right (2026-11-18, Done)
+- Did: one's own wrap is closed at its top by a fold of the same dyed cloth that rises to the waist (`RobotBody`,
+  `Waist`, on one's own body only), and one's own arm bands are drawn from outside only (`Tube(..., inside: false)`).
+  Chosen over moving the eye or the body as the view tilts (B19 set the body 0.26 m back to keep the chest out of the
+  view; moving it again would bring the chest or the neck back in) and over hiding the wrap (you would see your own
+  bare hips and legs, and the wrap's shadow would go): looking down you see your belly, the front of the wrap and
+  your toes, as a person in a knee-length wrap would. Others see the body as before (no fold, bands drawn both sides).
+- Proved: new `tools/looking-down.mjs` (with `tools/own-view.cs`: 64 x 36 rays over the view from the near plane to
+  one's own body and held things, counting the share that goes down the wrap's open top or meets its inner face or
+  anything inside it, and the share that meets an inside face of a limb, an arm band or a held thing), three frames
+  a pose, looking straight down (85 degrees; the tip's numbers with the tip's `RobotBody.cs` put back for the run). Tip / branch, into the wrap: standing 5.56% / 0.00%, walking 3.69 / 0,
+  running 0.35 / 0, carrying a log 5.51 / 0, the mast 5.47 / 0, a torch 5.51 / 0, flax 5.56 / 0, wading 5.56 / 0,
+  aboard 1.22 / 0, steering 0.95 / 0; inside an arm band swimming 0.17% / 0, running 0.04% / 0; every other share 0
+  on both; steering and looking back over each shoulder 0 on both. One's own body still in view looking down
+  (standing 12.1%, walking 15.7%, running 23.4%, aboard 9.4% of the view). The measure works: hiding the fold sees
+  5.56% into the wrap again. Another player's body (made beside the view) whole: its head, hat, wrap and both bands
+  drawn, no fold. "View in something" (a collider within 0.12 m of the eyes, as the scripted run's) none in any
+  pose, every frame; the scripted run's scene 10 has 1.2% (Log), on tip and branch alike (B19's log carried).
+- Layers: lint (no errors); compile and the EditMode tests (all passed); tool tests (59 passed); the full scripted
+  run on one rebuilt scene, tip and branch: every line identical but the slowest frames, one number c5411386026e on
+  both (the body's bones are not moved, only cloth added). Kept files not committed (rebuilt scene, T04). Build and
+  two players skipped: no playing together, saves, settings or startup touched, no new MonoBehaviour or asset, and
+  B83 ran it on this machine. Frame rate skipped: no bench view draws one's own body (the views are free cameras),
+  and the change is one 32-triangle mesh on one's own body.
+- Not proved: whether the fold reads as natural to the user (pictures, before beside after, in
+  `docs/backlog/pictures/B84/`: standing, walking, running, wading, swimming, carrying a log, the mast, a torch and
+  flax, aboard, steering, looking back over each shoulder, and another player); two machines (the fold is made on
+  each machine for its own body only, so nothing is shared).
+- Found on the way: the Mac's clone had no robot figure, so its scripted runs left out the body lines; copied in
+  (models and motions only: the pack's editor scripts need Cinemachine and stop the Editor compiling), so the Mac's
+  next kept files gain the body fields and their one number moves once with no play changed. The carried torch is not
+  in view looking straight down (held low at the side). Swimming looking down, the body is 0.65 m off (B19's set-back).
+- For the user: is the fold (the wrap rising to the waist) the look you want, or would you rather see your legs and
+  feet more when looking down?

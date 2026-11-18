@@ -129,12 +129,13 @@ public class RobotBody : MonoBehaviour
         var dye = Dyes[Mathf.Abs(which) % Dyes.Length];
         var up = transform.up;
         // The wrap: from the waist to above the knee, wider at its hem.
-        Wear("Wrap", Tube(0.2f, 0.25f, 0.44f), kit.cloth, dye, hips, hips.position + up * 0.1f, transform.rotation);
+        Wear("Wrap", Tube(WrapTop, 0.25f, 0.44f), kit.cloth, dye, hips, hips.position + up * 0.1f, transform.rotation);
+        if (own) Wear("Waist", Tube(WaistTop, WrapTop + 0.012f, WaistHigh), kit.cloth, dye, hips, hips.position + up * (0.1f + WaistHigh), transform.rotation);
         for (int i = 0; i < 2; i++)
             if (upperArm[i] != null && lowerArm[i] != null)
             {
                 var along = (lowerArm[i].position - upperArm[i].position).normalized;
-                Wear("Arm band", Tube(0.062f, 0.062f, 0.05f), kit.cloth, dye, upperArm[i], upperArm[i].position + along * 0.12f, Quaternion.FromToRotation(Vector3.down, along));
+                Wear("Arm band", Tube(0.062f, 0.062f, 0.05f, !own), kit.cloth, dye, upperArm[i], upperArm[i].position + along * 0.12f, Quaternion.FromToRotation(Vector3.down, along));
             }
         // The hat sits on the crown. One's own would be in one's eyes (and one's own head is shrunk away):
         // it rides on the chest's bone where the head would be, and is only its shadow.
@@ -165,6 +166,8 @@ public class RobotBody : MonoBehaviour
     /// <summary>How far over the head's bone the hat's point is (m): the crown is some 0.19 over it.</summary>
     public const float HatOver = 0.215f;
 
+    public const float WrapTop = 0.2f, WaistTop = 0.1f, WaistHigh = 0.1f;
+
     MeshRenderer Wear(string name, Mesh mesh, Material material, Color tint, Transform on, Vector3 at, Quaternion turn)
     {
         var go = new GameObject(name);
@@ -178,13 +181,14 @@ public class RobotBody : MonoBehaviour
     }
 
     // A tube that hangs down from its top: its radius at the top and at the foot, its height. Seen from inside too.
-    static Mesh Tube(float top, float foot, float high)
+    static Mesh Tube(float top, float foot, float high, bool inside = true)
     {
         const int sides = 16;
         var verts = new Vector3[(sides + 1) * 2];
         var normals = new Vector3[verts.Length];
         var uvs = new Vector2[verts.Length];
-        var tris = new int[sides * 12];
+        int each = inside ? 12 : 6;
+        var tris = new int[sides * each];
         for (int i = 0; i <= sides; i++)
         {
             float a = i / (float)sides * Mathf.PI * 2f;
@@ -197,8 +201,9 @@ public class RobotBody : MonoBehaviour
         }
         for (int i = 0; i < sides; i++)
         {
-            int v = i * 2, t = i * 12;
+            int v = i * 2, t = i * each;
             tris[t] = v; tris[t + 1] = v + 2; tris[t + 2] = v + 1; tris[t + 3] = v + 1; tris[t + 4] = v + 2; tris[t + 5] = v + 3;
+            if (!inside) continue;
             tris[t + 6] = v; tris[t + 7] = v + 1; tris[t + 8] = v + 2; tris[t + 9] = v + 1; tris[t + 10] = v + 3; tris[t + 11] = v + 2;
         }
         var mesh = new Mesh { name = "Tube", hideFlags = HideFlags.DontSave, vertices = verts, normals = normals, uv = uvs, triangles = tris };

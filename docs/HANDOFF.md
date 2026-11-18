@@ -186,6 +186,10 @@ Since the last handoff:
   dies down over a minute of steady rain and does not come back by itself; held to the village's fire (or to another
   burning torch) it lights again. Stood in a holder, in the ground or upright on a deck. Shared and saved (version 9).
   `tools/torch.mjs`; net.mjs `torch`; bench view `torch-night`.
+- **Looking down at your own body** (B84, the Mac): one's own wrap is closed at the top by a fold of its cloth up
+  to the waist, and one's own arm bands are drawn from outside only: looking down you see your belly, the wrap's
+  front, your toes and your arms, never down into the wrap or the legs inside it. Others' bodies are as before.
+  `tools/looking-down.mjs` (with `tools/own-view.cs`, rays over the view at one's own body).
 
 ## Decisions from the user to keep
 

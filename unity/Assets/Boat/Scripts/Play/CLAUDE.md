@@ -55,7 +55,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   bands in each player's own colour, a straw hat on the others).
 - `RobotKit` in the scene holds the figure and its three motions. (It was once
   lost from a build by sharing a file: one MonoBehaviour a file.)
-- Its body seen looking down: `Arms` or the dressed robot.
+- Its body seen looking down: `Arms` or the dressed robot. One's own wrap is
+  closed at its top by a fold of the same cloth up to the waist (`Waist`, B84;
+  not on another player's body, who is never seen from above): looking down you
+  see your belly, the wrap's front and your toes, never down into the wrap or
+  the legs inside it. `node tools/looking-down.mjs [--pictures <folder>]`
+  checks it in play: standing, walking, running, wading, swimming, carrying a log,
+  the mast, a torch and flax, aboard and steering, each looking straight down;
+  `tools/own-view.cs` casts rays over the view at one's own body and says the
+  share that goes down into the wrap or meets an inside face (0% in every pose),
+  and hiding the fold makes it see into the wrap again (the measure works).
 
 ### What the screen shows
 

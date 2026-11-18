@@ -34,7 +34,7 @@ The rest, each in its area's file:
 - `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `sound.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
-- `jump.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
+- `jump.mjs`, `looking-down.mjs` (and `own-view.cs`): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
 - `shots.mjs <folder>`: screenshots aboard each boat and from the overview
   camera; leaves Play mode stopped.
@@ -122,8 +122,11 @@ shows what changed.
 - Run it after a change to the raft, the sea, the islands or the player. It is
   the cheap check: run it before looking at any picture. Its storm scenes are
   chaotic and prove less than the calm ones.
-- On the Mac its lines leave out how near one's own body came to the view (the
-  robot figure is not in git, `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`).
+- A clone without the robot figure (it is not in git,
+  `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`) leaves out of its lines how
+  near one's own body came to the view. The Mac's clone has had it since B84
+  (2026-11-18: its models and motions only, no scripts: the pack's editor
+  scripts need Cinemachine and stop the Editor compiling).
 - The old scripted run driven through the Editor: `node tools/tour-editor.mjs`
   (ten minutes).
 
