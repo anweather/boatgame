@@ -97,6 +97,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | ready | builder (pc) |  |  | `docs/backlog/B118-swell-crests-readable.md` |
 | B119 | A dial for the swell: 1 as now, 0 off, with the weather settings (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/B119-a-dial-for-the-swell.md` |
 | B120 | Sit anywhere and lie down: one rest key (crouch moving, sit still, on an edge legs over; again to lie back) (the user) | M | ready | builder (mac) |  |  | `docs/backlog/B120-sit-and-lie-down.md` |
+| B121 | No dark dashes on the glass near the horizon; stars as bright at the sides of a wide view (found by B90) | S | ready | builder (pc) |  |  | `docs/backlog/B121-glass-horizon-dashes.md` |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | H02 | A swell to steer by: on a crossing a long swell runs steady from one quarter, felt in the boat and seen on the water (the user, H01) | S | done | builder (pc) | H01 |  | `docs/backlog/H02-the-swell-to-steer-by.md` |
