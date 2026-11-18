@@ -51,7 +51,7 @@ public class PathEverySeedTests
         return w;
     }
 
-    [Test]
+    [Test, Category("Long")]
     public void EveryWorldHasItsPathAndShrine()
     {
         var failed = new List<string>();

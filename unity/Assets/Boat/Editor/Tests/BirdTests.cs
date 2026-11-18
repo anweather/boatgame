@@ -277,7 +277,7 @@ public class BirdTests
         });
     }
 
-    [Test]
+    [Test, Category("Long")]
     public void NothingJumpsThroughAWholeDay([Values(20f, 48f)] float dayMinutes)
     {
         InADayOf(dayMinutes, () =>

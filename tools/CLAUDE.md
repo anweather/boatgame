@@ -12,10 +12,10 @@ from there.
 
 | Tool | What it proves | Takes |
 |---|---|---|
-| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`); ends "no errors" | seconds |
+| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test; ends "no errors" | seconds |
 | `compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
 | `tests.mjs [--quiet]` | the EditMode tests (`tools/tests.cs`): a line a test, then "all passed"; exits 1 on a failure | |
-| `dotnet test core` | the weather's and the sea's numbers without Unity (below) | seconds |
+| `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
@@ -203,6 +203,12 @@ ends with a count a class and the number of classes.
   of floats at double precision, the .NET build at single, so the sea's last
   bits differ, at most 4.6 mm and 1.7 cm/s, while every table printed is
   identical).
+
+The long ones (T17): tests marked `[Category("Long")]` (`FogTests`, `CalmTests`, and single tests
+over about 5 s) and the slow questions in `EditorNumbersTests`' `LongQuestions` are left out by
+`core/Tests/default.runsettings` (`Tests.csproj`'s `RunSettingsFilePath`), so the plain command takes
+under a minute; `dotnet test core --settings core/Tests/long.runsettings` runs only them. The Editor's
+runner (`tools/tests.cs`) does not read categories and runs every test.
 
 What reaches into the engine stays apart in its own file of the same class:
 `Sky.cs` beside `SkyFigures.cs`, `Pace.cs` beside `PaceSettings.cs`,

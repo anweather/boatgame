@@ -146,7 +146,7 @@ public class StormTests
         Assert.Greater(Storms.Lead(0.9f, PaceSettings.Default), Storms.Lead(0.1f, PaceSettings.Default), "a great storm's signs begin earlier");
     }
 
-    [Test]
+    [Test, Category("Long")]
     public void TheStormySeasAreFarFromHome()
     {
         var pace = PaceSettings.Default;

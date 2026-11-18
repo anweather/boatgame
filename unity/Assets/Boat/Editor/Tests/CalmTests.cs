@@ -2,6 +2,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 // Calm (B59): over 60 hours at the village, the first crossing's middle and three places 20 km apart (across20, across40, across60) none meets a storm overhead or a storm's sign, and calms come at 0.5 to 2 times the set rate in the home waters and on the crossing, at most 2 times in the stormy places (the user, 2026-11-17: a lower rate there); in a calm's middle the wind is under 0.5 m/s and the sail feels under 0.2 m/s, though the waves still take wind level 0's speed (B87), and outside a calm the sail feels the wind level's own speed; the first five calms at the village show their signs in order, the first at least 3 minutes ahead; a calm lasts its settings' minutes and covers a region 6 to 12 km across; calmDays 0 takes them away; and a forced storm's or a bench view's held weather has none.
+[Category("Long")]
 public class CalmTests
 {
     const int Seed = 1;
