@@ -38,7 +38,7 @@ public static class IslandRocks
         int i = Mathf.Clamp(Mathf.FloorToInt(fx), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt(fz), 0, n - 2);
         float u = Mathf.Clamp01(fx - i), v = Mathf.Clamp01(fz - j);
         float a = heights[j * n + i], b = heights[j * n + i + 1], c = heights[(j + 1) * n + i], d = heights[(j + 1) * n + i + 1];
-        return u + v <= 1f ? a + u * (b - a) + v * (c - a) : d + (1f - u) * (c - d) + (1f - v) * (b - d);
+        return IslandPlan.Between(a, b, c, d, u, v);
     }
 
     public static Made Build(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)

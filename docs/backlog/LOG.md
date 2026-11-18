@@ -2778,3 +2778,50 @@ entry is in `docs/backlog/README.md`.
   the eyes before swimming.
 - Found on the way: nothing.
 - For the user: does stepping out into deeper water now swim late enough but not too late (1.45 m)?
+
+## B88 Every world has its path and shrine (2026-11-18, Built in the cloud: needs the Editor)
+- Did: why seeds failed (B81's planner walks with the slope toward the top, turning back each leg): on some it
+  climbed a lower hill short of a saddle and went round on it, no nearer the top for 220 m (seeds 3, 31, 42, 43,
+  44, 47); on others the clearing is cut into a slope (its level held at 5 m) and the way out between the huts
+  climbs the bank at about 1 in 1 (7, 9, 40, 41), or what it found wound under 1.5 or over 3.2 times, or was too
+  steep once graded (10, 28). And four seeds it did find (17, 21, 48, 49) were steeper than 0.75 on the ground as
+  drawn, which only seed 1 was checked on (1.41, 1.08, 0.78, 1.22). Now: the walker runs as before, and also needs
+  its path walkable on the ground as drawn (`HillPath.SteepestDrawn`, `WalkableDrawn` 0.75, the plan's heights on
+  the island's own grid: `IslandPlan.GridPoints` and `DrawnAt`, which `Islands.GridPoints` and
+  `IslandRocks.GroundAt` now call). When it finds none, `HillPath.Searched` looks on a 2 m grid (A* over 16
+  headings): never climbing nor falling faster than the grade, off the shore, out of the clearing but for the way
+  out between the huts, a cost on each change of heading so it lays long legs and hairpins. It eases a step at a
+  time and takes the first that holds: the grade (0.15, 0.12, 0.18, 0.1, 0.21, then 0.24, 0.27, 0.08, 0.3); the
+  bank round the clearing opened to it; up to 4.5 times the straight line, then any; and last its legs nearer
+  than 9 m where 40 m apart along it. Nothing random (D2).
+- Proved (core only, no Editor here): `PathEverySeedTests` (new, beside `PathTests`, in the core): seeds 1 to 50
+  each have a path leaving the village, the top levelled for the shrine within 1 m of the island's top, at least
+  1.5 times the straight line, steepest at most 0.75 on the ground as drawn and 0.6 as planned; seed 1's path is
+  B81's (219 points, grade 0.18, every 20th point within 0.02 m). By a probe, seed 1's points and those of every
+  other seed whose path stood are the same to the bit (34 seeds); 16 have new ones:
+
+  | seed | before | after: times the straight line | steepest as drawn | grade |
+  |---|---|---|---|---|
+  | 3 | none: stuck on the way | 1.71 | 0.42 | 0.21 |
+  | 7 | none: the bank out of the clearing | 3.00 | 0.37 | 0.21 |
+  | 9 | none: the bank | 3.07 | 0.44 | 0.18 |
+  | 10 | none: wound over 3.2 or too steep | 2.23 | 0.52 | 0.15 |
+  | 17 | 3.08, steepest 1.41 as drawn | 4.12 | 0.41 | 0.18 |
+  | 21 | 1.96, steepest 1.08 as drawn | 1.66 | 0.55 | 0.18 |
+  | 28 | none: wound 1.48 at best | 2.15 | 0.49 | 0.15 |
+  | 31 | none: stuck | 1.71 | 0.47 | 0.21 |
+  | 40 | none: the bank | 3.13 | 0.46 | 0.24 |
+  | 41 | none: the bank | 2.47 | 0.40 | 0.15 |
+  | 42 | none: stuck | 1.66 | 0.34 | 0.15 |
+  | 43 | none: stuck | 1.70 | 0.73 | 0.21 |
+  | 44 | none: stuck on a lower hill | 1.55 | 0.61 | 0.21 |
+  | 47 | none: stuck | 2.06 | 0.56 | 0.15 |
+  | 48 | 2.42, steepest 0.78 as drawn | 2.67 | 0.50 | 0.15 |
+  | 49 | 3.10, steepest 1.22 as drawn | 3.53 | 0.53 | 0.30 |
+- Layers: lint (no errors); the core tests (below). Not the Editor's compile, the EditMode tests (`PathTests`,
+  `RockTests`), the scripted run, pictures: no Unity here. Seed 1's path did not move, so its pictures stand.
+- Not proved: that it compiles in Unity, and how the new paths look.
+- Found on the way: the walker's own paths on some seeds run back over themselves (seeds 6, 12, 16, 48 before: legs
+  under a metre apart), a doubled bench; left as it was where walkable. Finding a path by search takes up to about a
+  second (seed 40, once, when the home plan is made; seed 1 is as before).
+- For the user: is a path of 4 times the straight line (seed 17) too long a walk, or should the walker's 3.2 hold?

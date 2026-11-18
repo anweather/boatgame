@@ -299,6 +299,32 @@ public sealed class IslandPlan
     /// <summary>The ground's height (world y) at a point: below 0 is under the sea's level.</summary>
     public float Height(Vector2 xz) => Shape(xz, out _, out _, out _);
 
+    public int GridPoints(out float step)
+    {
+        float want = half <= 330f ? 2f : half <= 480f ? 3f : 4f;
+        int n = Mathf.CeilToInt(half * 2f / want / 4f) * 4 + 1;
+        step = half * 2f / (n - 1);
+        return n;
+    }
+
+    public static float Between(float a, float b, float c, float d, float u, float v) => u + v <= 1f ? a + u * (b - a) + v * (c - a) : d + (1f - u) * (c - d) + (1f - v) * (b - d);
+
+    public float DrawnAt(Vector2 xz, int n, float step, Dictionary<int, float> heights)
+    {
+        var local = xz - centre;
+        float fx = (local.x + half) / step, fz = (local.y + half) / step;
+        int i = Mathf.Clamp(Mathf.FloorToInt(fx), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt(fz), 0, n - 2);
+        float u = Mathf.Clamp01(fx - i), v = Mathf.Clamp01(fz - j);
+        return Between(Node(i, j, n, step, heights), Node(i + 1, j, n, step, heights), Node(i, j + 1, n, step, heights), Node(i + 1, j + 1, n, step, heights), u, v);
+    }
+
+    float Node(int i, int j, int n, float step, Dictionary<int, float> heights)
+    {
+        int key = j * n + i;
+        if (!heights.TryGetValue(key, out float h)) heights[key] = h = Height(centre + new Vector2(-half + i * step, -half + j * step));
+        return h;
+    }
+
     /// <summary>How many tunnels run under the reef (one to three where there is a reef): ways through for a
     /// swimmer, from the lagoon to the open sea. In the ground they are channels cut through the reef down to
     /// the lagoon's floor; the reef's own rock is laid over them as a roof (Life/Reef), at the height

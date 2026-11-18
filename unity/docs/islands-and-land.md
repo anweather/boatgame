@@ -47,7 +47,9 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each
   leg (20 to 38 m, longer on steep ground, `LegsApart`) and never climbing the natural ground faster than its
   grade (0.15, else 0.12, 0.18, 0.1, 0.21: the first that winds at least 1.5 times the straight line and is
-  nowhere steeper than `Walkable`, 0.6, on the graded ground); its bends at most `Bend` (18 degrees a metre).
+  nowhere steeper than `Walkable`, 0.6, on the graded ground, nor `WalkableDrawn`, 0.75, on the ground as drawn,
+  `SteepestDrawn`: the plan's heights on the island's own grid, `IslandPlan.GridPoints`, `DrawnAt`); its bends
+  at most `Bend` (18 degrees a metre).
   Its last `Pad` x 2 m go straight to the top. Its level is the ground smoothed along it, held to its grade
   plus 0.04 (`Approach`, 0.35, near the top). `IslandPlan.Shape` cuts and fills the ground to it: flat for
   `Flat` (3 m) each side, eased over `Eased` (3.5 m), where two legs come near their levels blended; the top is
@@ -56,8 +58,21 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   near the top; `IslandRocks` keeps rocks off it (`PathClear`) and the top (`TopClear`) and lays some beside
   it (`BesideEvery`, about 9 m). Seed 1: 217 m for 121 m of straight line, 7 hairpins, steepest 0.53 on the
   ground as drawn. `PathTests` (it winds, steepest 0.75 at most, rocks beside it and none on it);
-  `unity command eval "return PathTests.Table(1);" --result-only`. Some seeds find none (6 of 30): no path,
-  no shrine.
+  `unity command eval "return PathTests.Table(1);" --result-only`.
+- When that walker finds no way (B88: 16 of the first 50 seeds; it gets stuck on a lower hill short of a saddle,
+  the clearing is cut into a slope too steep to climb straight out of, or what it finds winds too much, too
+  little, or is too steep as drawn), `HillPath.Searched` looks for one on a 2 m grid of the ground (`Ground`,
+  A* over 16 headings): never climbing nor falling faster than the grade (`Approach` near the top), never
+  below 2 m (the shore), keeping out of the clearing and its bank but for the way out between the huts, each
+  change of heading costing (`Turning`), so it lays long legs and hairpins. It eases its limits a step at a
+  time and takes the first that holds: the grade (`Easier`: 0.15, 0.12, 0.18, 0.1, 0.21, 0.24, 0.27, 0.08,
+  0.3), then the bank round the clearing opened to it, then up to 4.5 times the straight line, then any
+  length, and last legs more than 40 m apart along it allowed nearer than 9 m (`Apart`). Every seed's path
+  the walker found and that is walkable as drawn is as it was (seed 1 among them). `PathEverySeedTests`
+  (in the core too): seeds 1 to 50 each have a path and the shrine, at least 1.5 times the straight line,
+  steepest 0.75 on the ground as drawn, and seed 1's path unchanged;
+  `PathEverySeedTests.Table(1, 50)` prints each. Finding it by search takes up to about a second (seed 40,
+  once, when the home plan is made).
 - What grows on the sea bed (`Reef`), and the birds and fish round an island:
   `../Assets/Boat/Scripts/Life/CLAUDE.md`. The surf on the shores: `sea-and-waves.md`.
 
