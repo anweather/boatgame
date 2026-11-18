@@ -90,6 +90,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | S | ready | builder (pc) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
 | B112 | The raft keeps its way in the new swell (it loses way under sail since H02: leaving the village went backwards) | S | doing | builder (pc) |  |  | `docs/backlog/B112-sailing-in-the-swell.md` |
 | B113 | The wet sand's compute shader warning (_SeaBed not set) in the build | S | ready | builder (mac) |  |  | `docs/backlog/B113-wet-sand-warning.md` |
+| B114 | Islands bend the swell: a lee behind, crossing seas beside, so land is felt before it is seen (the user) | M | ready | builder (pc) | H02 |  | `docs/backlog/B114-islands-bend-the-swell.md` |
+| B115 | A storm's swell arrives before the storm, from its quarter: an early warning (the user) | S | ready | builder (pc) | H02, B105 |  | `docs/backlog/B115-a-storms-swell-comes-first.md` |
+| B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90 |  | `docs/backlog/B116-swell-under-a-calm.md` |
+| B117 | A second, weaker swell from another quarter, so steering by the swell takes learning (the user: later) | S | later | builder (pc) | H02 |  |  |
 | P01 | Andrew plays the game for twenty minutes and says what he found | S | done | user | B36 |  |  |
 | D01 | Decided: a new game makes sure the first thing you do is reach the village by the starting wind blowing until you land, and a gust that snaps the mast near the dock so you row in for repairs (built by B39) | S | done | user |  |  |  |
 | H02 | A swell to steer by: on a crossing a long swell runs steady from one quarter, felt in the boat and seen on the water (the user, H01) | S | doing | builder (pc) | H01 |  | `docs/backlog/H02-the-swell-to-steer-by.md` |
