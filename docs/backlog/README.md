@@ -108,7 +108,10 @@ in, resolving conflicts), then run the checks **once** on the whole: compile, Ed
 test core`, lint, the quick scripted run (and the full run and two players when any of them touches
 play). If all pass, push the lot. If something fails, **bisect**: drop half the branches, check again,
 and so on until the one at fault is found; merge the rest and hand that one back to the curator. A batch
-waits for no new branch once its checks have started.
+waits for no new branch once its checks have started. A failure the merger can fix in a line or two (a
+test that fails only in the Editor's runner, a csproj listing) is fixed in its own commit, not bisected.
+Core tests print with `TestContext.Out?.WriteLine`, never `TestContext.WriteLine` (it throws in the
+Editor's runner, `tools/tests.cs`, but passes in `dotnet test`).
 
 ## Before you start
 
