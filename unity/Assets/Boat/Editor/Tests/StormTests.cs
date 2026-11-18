@@ -488,7 +488,7 @@ public class StormTests
                 samples++;
             }
         }
-        TestContext.WriteLine($"{storms.Count} storms over the 25 squares round home in 60 days, {samples} sightings; overhead at {whens:0} s in all, sizes {sizes:0.000}, sites {wheres:0}, drifted {places:0} m in all");
+        TestContext.Out?.WriteLine($"{storms.Count} storms over the 25 squares round home in 60 days, {samples} sightings; overhead at {whens:0} s in all, sizes {sizes:0.000}, sites {wheres:0}, drifted {places:0} m in all");
         Assert.IsEmpty(shared, "two storms share an id");
         Assert.AreEqual(storms.Count, ids.Count, "one id a storm");
         Assert.AreEqual(453, storms.Count, "how many storms");
