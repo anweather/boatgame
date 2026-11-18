@@ -43,6 +43,32 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   `Village`) and the first trip's gust as a dark ruffled band (`Squall`, from
   `_SeaSquall`; `../Assets/Boat/Scripts/Land/CLAUDE.md`).
 
+## The swell to steer by (H02)
+
+- On open water a long swell runs under the wind's waves from one quarter,
+  from weather far off: `SeaWaves.FarSwell(seed, weather time)` gives its way,
+  height and length, and `Sky.Felt` puts it into the sea's weather each frame
+  while the weather drives the sea (not under the forced storm, a bench view
+  or a sea set by hand, which keep their own).
+- Its way is the way the pressure systems drift (`WeatherCells.Steering`),
+  turned by up to `SwellTurn` (40 degrees) for the seed, wandering by up to
+  `SwellWander` (18 degrees) over `SwellWanderHours` (10 h of the weather's
+  clock) and `SwellRipple` (4 degrees) over 2.7 h: at most about 7 degrees in
+  20 minutes and 21 in an hour, so a crew keeps it on one quarter across a
+  crossing. The same everywhere on the map at a moment.
+- Height 0.75 to 1.15 m crest to trough (`SwellHeight`, over 6.5 h), length
+  150 to 200 m (`SwellLength`, over 7.3 h: a period of 9.8 to 11.3 s), so in
+  the home waters' light and fresh winds it is a little higher and much
+  longer than the wind sea (2 to 5 s); in a strong wind or a storm the wind
+  sea stands over it. Still three waves (`Set`), so it comes in sets.
+- Check: `node tools/weather.mjs swell [crossing] [--minutes 60] [--step 1]
+  [--from <s>] --core` (or the .NET tool directly: `dotnet
+  core/Weather/bin/Release/net8.0/weather.dll swell crossing 20 1`): a line a
+  minute on the way from the village's dock to the nearest island, the
+  swell's way, height, length and period beside the wind sea's, and the most
+  it turned. Tests: `WeatherTests.TheSwellHoldsItsQuarterAcrossACrossing`,
+  `TheSwellStandsOutFromTheWindSeaOnTheFirstCrossing`.
+
 ## The sea in a calm (B65)
 
 `CalmWater` (a static class, run from `Sea.Publish`), for looks only: what a

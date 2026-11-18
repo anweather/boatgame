@@ -525,7 +525,8 @@ and the sailing word follows once in brackets.
 
 **Swell**
 : Long, low waves from weather far away. They can arrive before the wind
-  does, as a storm's warning sign.
+  does, as a storm's warning sign. On open water it runs from one quarter, turning
+  only slowly, so a crew can hold a heading by it (H02).
 
 **Test scene**
 : One section of the scripted run: a boat, a place, a wind and what is done,

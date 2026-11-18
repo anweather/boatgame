@@ -65,6 +65,9 @@ node tools/weather.mjs fog [places...] [--days 180] [--list] [the pace's flags] 
 node tools/weather.mjs waves [--count 100] [the pace's flags] [--core | --both]
        the sea (SeaWaves, D3) at so many places and times round the home island: the significant height from the
        sea's memory of the wind, the water's height and velocity at a point and how high the waves lift the place
+node tools/weather.mjs swell [crossing or a place] [--minutes 60] [--step 1] [--from <s>] [the pace's flags] [--core | --both]
+       the swell (H02) a minute at a time on the way from the village's dock to the nearest island (crossing) or to a
+       place: the way it comes from, its height, length and period, beside the wind sea's way, height and period
 node tools/weather.mjs script [--core | --both]
        tools/weather.cs (the weather at one place over time, the map's sky, the cost of a bake)
 node tools/weather.mjs kept
@@ -379,6 +382,7 @@ try {
   else if (positional[0] === 'kind') await kind();
   else if (positional[0] === 'calm') await calms();
   else if (positional[0] === 'fog') await fogs();
+  else if (positional[0] === 'swell') console.log((await ask(['swell', positional[1] ?? 'crossing', number('--minutes') ?? 60, number('--step') ?? 1, ...given].map(String))).trimEnd());
   else if (positional[0] === 'script') await script();
   else if (positional[0] === 'kept') await writeKept();
   else {

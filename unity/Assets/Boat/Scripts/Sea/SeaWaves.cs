@@ -350,6 +350,37 @@ public sealed partial class SeaWaves
     /// <summary>The significant height (m) of the sea as drawn: about the average of the highest third of the waves.</summary>
     public float SignificantHeight => significant;
 
+    public const float SwellTurn = 40f, SwellWander = 18f, SwellWanderHours = 10f, SwellRipple = 4f, SwellRippleHours = 2.7f;
+    public const float SwellHeight = 0.95f, SwellHeightWander = 0.2f, SwellHeightHours = 6.5f, SwellLength = 175f, SwellLengthWander = 25f, SwellLengthHours = 7.3f;
+
+    public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather)
+    {
+        double hours = weather / 3600.0;
+        var steering = WeatherCells.Steering(seed);
+        float angle = Mathf.Atan2(steering.y, steering.x) * Mathf.Rad2Deg
+            + Mathf.Lerp(-SwellTurn, SwellTurn, Hash(seed, 5000))
+            + SwellWander * Wander(hours, SwellWanderHours, Hash(seed, 5001))
+            + SwellRipple * Wander(hours, SwellRippleHours, Hash(seed, 5002));
+        float r = angle * Mathf.Deg2Rad;
+        float height = SwellHeight + SwellHeightWander * Wander(hours, SwellHeightHours, Hash(seed, 5003));
+        float length = SwellLength + SwellLengthWander * Wander(hours, SwellLengthHours, Hash(seed, 5004));
+        return (new Vector2(Mathf.Cos(r), Mathf.Sin(r)), height, length);
+    }
+
+    static float Wander(double hours, float period, float start) =>
+        (float)System.Math.Sin(2.0 * System.Math.PI * (hours / period + start));
+
+    public static SeaWeather WithFarSwell(SeaWeather w, int seed, double weather)
+    {
+        var (toward, height, length) = FarSwell(seed, weather);
+        w.swellToward = toward;
+        w.swellHeight = height;
+        w.swellLength = length;
+        return w;
+    }
+
+    public static float Period(float wavelength) => Mathf.Sqrt(2f * Mathf.PI * Mathf.Max(wavelength, 1f) / Gravity);
+
     // A fixed number in [0, 1) from the seed and an index (no randomness, D2).
     static float Hash(int seed, int i)
     {
