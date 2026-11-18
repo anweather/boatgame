@@ -88,7 +88,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B73 | A skip point to the glass sea for playtests (Shift F9): the raft in a calm, pressed again for dusk, night, day | S | done | builder (pc) | B65 |  | `docs/backlog/B73-skip-to-the-glass-sea.md` |
 | B74 | The glass sea reflects: the clouds and sky clearly but not as a full mirror, the stars at night, and far lightning only as a faint glow toward it | M | done | builder (pc) | B65 |  | `docs/backlog/B74-the-glass-sea-reflects.md` |
 | B85 | Palm trunks drawn right (they look as if seen from inside, the user) | S | done | builder (pc) |  |  | `docs/backlog/B85-palm-trunks.md` |
-| B87 | In a calm the sail hangs: no wind on it (today about 1 m/s from the sea's wind table, found by B73) | S | doing | builder (pc) | B59 |  | `docs/backlog/B87-still-sail-in-a-calm.md` |
+| B87 | In a calm the sail hangs: no wind on it (today about 1 m/s from the sea's wind table, found by B73) | S | done | builder (pc) | B59 |  | `docs/backlog/B87-still-sail-in-a-calm.md` |
 | B88 | Every world has its path and shrine (the path's planner finds none on 6 of 30 seeds, found by B81) | S | ready | builder (pc) | B81 |  | `docs/backlog/B88-a-path-on-every-seed.md` |
 | B89 | Tall clouds are drawn in flat blocks with hard vertical streaks: make them billow like the low ones | S | ready | builder (pc) |  |  | `docs/backlog/B89-tall-clouds-blocky.md` |
 | B60 | Fog, as weather: banks round dawn and after rain, light winds only, how far you can see (numbers, in the core) | S | done | builder (mac) | W01 |  | `docs/backlog/B60-fog.md` |
