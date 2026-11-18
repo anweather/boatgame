@@ -193,7 +193,7 @@ ends with a count a class and the number of classes.
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);
-- runs `StormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
+- runs `StormTests`, `GreatStormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
   `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
   `BeachPlantTests`, `NightSkyTests`, `SeaAndHullTests`, and the core's own `BoatForceTests` and `HullWaterTests`
   (a plain body, `PlainBody`), and checks the Editor's

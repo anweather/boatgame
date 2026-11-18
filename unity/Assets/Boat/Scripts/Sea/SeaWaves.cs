@@ -116,7 +116,7 @@ public sealed partial class SeaWaves
     /// 40 degrees of the wind; shorter waves spread wider.</summary>
     public void WindSea(SeaWeather weather, float[] energy)
     {
-        var (hs, lp) = ForStrength(weather.windStrength);
+        var (hs, lp) = ForStrength(weather.SeaStrength);
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
         float sum = 0f;
         for (int i = 0; i < BankSize; i++)
@@ -428,12 +428,15 @@ public struct SeaWeather
     [Tooltip("The way the swell runs toward (x, z).")]
     public Vector2 swellToward;
     [System.NonSerialized] public float still;
+    [System.NonSerialized] public float seaBelow;
 
     /// <summary>The wind's speed (m/s) at its strength.</summary>
     public float WindSpeed
     {
         get => SeaWaves.Table(Speeds, windStrength);
     }
+
+    public float SeaStrength => Mathf.Max(0f, windStrength - seaBelow);
 
     public float FeltSpeed => windStrength >= 1f ? WindSpeed : Mathf.Lerp(Speeds[0] * (1f - Mathf.Clamp01(still)), Speeds[1], Mathf.Max(0f, windStrength));
 

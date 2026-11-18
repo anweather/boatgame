@@ -3303,3 +3303,38 @@ entry is in `docs/backlog/README.md`.
   (`palmFrond`). Restoring that file under the open Editor left it stuck (the gotcha); killed by its pid and reopened.
 - For the user: is the darker foot and ground patch enough weight, or too much like a stain? Are the undersides now
   dark enough?
+
+## B107 Great storms have both the wind and the seas (2026-11-18, built in the cloud: waits on a Unity machine)
+- Why the two could not hold: the waves follow the wind level alone (`SeaWaves.WindSea`, through the table of a
+  sea for each level and the sea's memory of the last minutes' wind), so a great storm blowing 5.5 and up raised 9
+  to 12 m, and B50 trimmed the wind (5.05 to 5.35) to keep the waves.
+- Did: a great storm's heart blows harder than the sea it raises. `Sky.StormWind` (the wind felt) is the same up to
+  size 0.75, then 5.5 at 0.8 to 5.9 at 1; `Sky.StormSeaWind` (the wind the waves follow) the same up to 0.75, then
+  5.05 to 5.08, so a great storm's grown sea stays under 8 m also in the stormy seas' long storms (before 8.1 to 9.4).
+  `Sky.SeaStrength` beside `FeltStrength`; the difference rides on the sea's weather as `SeaWeather.seaBelow`
+  (`SeaStrength`, what `WindSea` raises), set in `Sky.Felt`, faded with the first breeze, copied by the gust, zeroed
+  when the sea is set by hand; `WeatherAhead.Moment.seaStrength` for the forecast's and the tables' seas. One line in
+  `SeaWaves.cs` (`WindSea`) and the field beside `still`; the swell's parts untouched.
+- Proved in the core (`GreatStormTests`, seed 1), at a great storm's heart (the sea at its highest while overhead):
+  - across60, size 0.82, 5.5 min overhead: before wind 5.13, seas 7.04 m; now wind 5.53, seas 6.69 m.
+  - seasout, size 0.95: before 5.28, 7.70 m; now 5.79, 6.76 m.
+  - the stormy seas' middle, size 0.96, 17.5 min overhead: before 5.30, 9.16 m; now 5.82, 7.90 m.
+  - had the waves followed the new wind: 8.84, 9.99 and 12.01 m.
+  - Light and middling storms: 142 at three places, 4375 moments, the wind and the sea's wind bit for bit as before
+    but 35 moments where a great storm's edge mixes in (0.09 of a level at most).
+  - `weather.mjs storms crossing across40 across60 seasout --waves --list --core`: every line but the great storms'
+    identical before and after. Great storms at full strength in the open 6.94 to 7.96 m before, 6.67 to 6.81 now; at
+    across40 (whose storms come to 0.78 at most) 6.19 to 7.08 before, 5.88 to 6.39 now. The stormy seas (`seas`):
+    great 8.12 to 9.39 before, 7.77 to 7.96 now; the light storms straight after a great one start on its lower sea
+    (6.48 to 5.58 m).
+  - `core/Tests/editor-numbers.txt`: 61 lines rewritten from the .NET build, only where the new code's answer differs
+    from the old code's (the great storms' seas and highest winds, the stormy seas' forecast, 4 of the 100 sea
+    samples); every other line is still the Editor's.
+- Layers: lint (no errors); `dotnet test core` (below). Not run (no Unity here): the Editor's compile and tests,
+  `weather.mjs kept` (the Unity machine must write the Editor's answers again and see them match), the scripted run,
+  the frame rate on the storm views, a look.
+- Found on the way: `tools/lib/machine.mjs` throws on Linux at import, so `weather.mjs --core` cannot run in the
+  cloud without pretending to be a Mac.
+- For the user: a great storm's sea now barely grows with its size (6.7 to 6.8 m in the open, 7.8 to 8 in the stormy
+  seas) while its wind runs 5.5 to 5.9: is a narrow band of seas right, or should the biggest storms reach 8 m in the
+  open too (the stormy seas' long storms would then pass 8)?

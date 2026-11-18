@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The sky's figures that need no engine (T08): the weather map's size, the sky's own settings as the scene is built with them, the way to the sun at an hour (on an equinox the sun rises due east at 6 and sets due west at 18; x east, z north), where the sun rises and sets on a day (its hours and its bearings from north, for the sky and the tools; with no seasons yet, H01, the sun keeps one path: up at 6 due east, down at 18 due west), and the wind a place feels under the weather and a storm of a size. Pure arithmetic, so the .NET build (core/) works the weather out as the game does.
+// The sky's figures that need no engine (T08): the weather map's size, the sky's own settings as the scene is built with them, the way to the sun at an hour (on an equinox the sun rises due east at 6 and sets due west at 18; x east, z north), where the sun rises and sets on a day (its hours and its bearings from north, for the sky and the tools; with no seasons yet, H01, the sun keeps one path: up at 6 due east, down at 18 due west), the wind a place feels under the weather and a storm of a size, and the wind its sea follows (the same, but at a great storm's heart, which blows harder than the sea it raises, B107). Pure arithmetic, so the .NET build (core/) works the weather out as the game does.
 public partial class Sky
 {
     public const float MapSize = 120000f;
@@ -46,19 +46,28 @@ public partial class Sky
         return Mathf.Repeat(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360f);
     }
 
-    public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f)
+    public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormWind(h.size));
+
+    public static float SeaStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormSeaWind(h.size));
+
+    static float Strength(Vector2 wind, WeatherCells.Local h, float calm, float storm)
     {
         float own = WeatherCells.Strength(wind.magnitude);
-        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, StormWind(h.size)), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f * (1f - calm), SeaWeather.MaxStrength);
+        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, storm), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f * (1f - calm), SeaWeather.MaxStrength);
     }
 
-    static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.35f };
+    static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 0.8f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.5f, 5.9f },
+        StormSeaWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.05f, 5.08f };
 
-    public static float StormWind(float size)
+    public static float StormWind(float size) => BySize(StormWinds, size);
+
+    public static float StormSeaWind(float size) => BySize(StormSeaWinds, size);
+
+    static float BySize(float[] winds, float size)
     {
         size = Mathf.Clamp01(size);
         for (int i = 1; i < StormSizes.Length; i++)
-            if (size <= StormSizes[i]) return Mathf.Lerp(StormWinds[i - 1], StormWinds[i], (size - StormSizes[i - 1]) / (StormSizes[i] - StormSizes[i - 1]));
-        return StormWinds[StormWinds.Length - 1];
+            if (size <= StormSizes[i]) return Mathf.Lerp(winds[i - 1], winds[i], (size - StormSizes[i - 1]) / (StormSizes[i] - StormSizes[i - 1]));
+        return winds[winds.Length - 1];
     }
 }
