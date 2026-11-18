@@ -68,7 +68,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B43 | Timing you can tune: how long a day is and when storms come, as a few numbers in one place | M | done | builder | B42 |  | `docs/backlog/B43-timing-you-can-tune.md` |
 | B44 | The game runs well on the Mac's graphics chip (27 to 33 frames a second today) with the same look: find where each frame goes and cut it; lower-detail settings only as a fallback | L | done | mac |  |  | `docs/backlog/B44-fast-on-the-mac.md` |
 | B94 | Wet sand where the waves reach, drying back; footprints the sea takes (the user) | S | done | builder (mac) |  |  | `docs/backlog/B94-wet-sand-and-footprints.md` |
-| B99 | Sandcastles: scoop a mound with an empty hand, stamp a castle with a mould, knock it down, the sea takes it (the user) | M | ready | builder (mac) | B94 |  | `docs/backlog/B99-sandcastles.md` |
+| B99 | Sandcastles: scoop a mound with an empty hand, stamp a castle with a mould, knock it down, the sea takes it (the user) | M | doing | builder (mac) | B94 |  | `docs/backlog/B99-sandcastles.md` |
 | B100 | The path is the quick way: pace follows the ground and the climb, so the switchbacks beat cutting straight up (the user) | S | ready | builder (mac) | B81 |  | `docs/backlog/B100-the-path-is-the-quick-way.md` |
 | B101 | From home, a storm in sight only about a third of the time, not nearly always (the user) | S | doing | builder (core) | B55 |  | `docs/backlog/B101-fewer-storms-in-sight.md` |
 | B102 | A raft tied at the village dock rides out any storm: rocks, never capsizes or breaks loose (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B102-safe-at-the-dock.md` |
