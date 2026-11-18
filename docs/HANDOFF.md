@@ -106,6 +106,10 @@ Since the last handoff:
   Never with a storm overhead or a storm's sign showing, so in stormy waters far fewer (the user's answer: a lower
   rate there is right). The first trip's starting wind wins. A raft under sail stops within seconds; the swell still
   rocks it. `weather.mjs calm`, `pace.mjs calm`, `pace.mjs calmsave`, `pace.mjs net ... --calm-in`, `-calm-in <s>`.
+- **The sea in a calm** (B65): the small waves and the foam die away, smooth in oily patches first, until the sea is
+  glass with only the swell under it and the sky, the clouds and an island stand in it (the small waves 7 mm from
+  17 to 19 cm before); the calm spreads from upwind, and the wind comes back as a band of dark ruffled water from
+  upwind that reaches you as the wind does. For looks only (`CalmWater`; what floats is unchanged). `tools/calm.mjs`.
 - **The birds keep their daily round in a 20-minute day** (B51, the Mac): out after dawn, fishing by mid-morning,
   home by half an hour after sunset, at any day length from 10 to 60 minutes; the fishing lies nearer in a short
   day; no bird's place jumps (`BirdTests.Report()`).

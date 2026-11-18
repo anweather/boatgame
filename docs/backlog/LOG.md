@@ -2099,3 +2099,49 @@ entry is in `docs/backlog/README.md`.
   first sign 1.9 min ahead, cut by a storm's signs; the "Done when" asks the signs' lead only at the village.
   `bench.mjs -bench-views` has no `village` view (it printed only fair-sea and island).
 - For the user: none.
+
+## B65 The sea in a calm: glass, sharp reflections, only the swell; the wind coming back as dark water (2026-11-17, Done)
+- Did: `CalmWater` (a static class run from `Sea.Publish`) works out every 10 s the calm where the view is over the
+  320 s before and the 310 s after (the felt wind's speed and how glassy, 64 moments on a grid fixed to the clock),
+  and `Sea.shader` lays it along the wind, water upwind being where the view will be 5 m/s later: the calm spreads
+  from upwind through oily patches, in glass the small waves' slopes fall to 1% of a 1 m/s wind's, the reflection's
+  roughness floor from 0.0004 to 0.00003 and the wind's foam goes, and the wind comes back as a band of dark ruffled
+  water from upwind (the water's colour and sky darkened as a gust's patches are) that reaches the view as the felt
+  wind does. Looks only: the wave bank and what floats are unchanged (D3, D12). `SeaFoam` takes the same slopes.
+  `tools/calm.mjs` (and `tools/calm.cs`), `CalmWaterTests`.
+- Proved (`node tools/calm.mjs`, the view 200 m off the dock's head, a calm brought over it, the game 4 times as
+  fast; two runs at 350 m alike):
+  - In the calm's middle (520.7 s): the small waves' significant height 7.2 mm (170 mm before the signs, 179 mm
+    after; under 2 cm from the dead wind's first seconds: 7.5 mm at +11 s); foam round the view 0.00% (0.50% before,
+    0.64% after); the swell 0.850 m, as before (0.850 m: within 10%); the whole sea 0.854 m (0.898 before: the wind
+    sea dying as it remembers the wind).
+  - The calm comes from upwind: before the signs the glass 0.30 500 m upwind and 0.75 at 1000 m with none at the
+    view; 4 min into the signs 0.75 at the view. The wind comes back from upwind: 12 s before it does at the view,
+    the glass 0 from 500 m upwind on, 1.0 at the view; 15 s after, the view's glass 0.40 and the felt wind 5.1 m/s,
+    8.2 m/s two minutes on.
+  - Pictures for the user, `docs/backlog/pictures/B65/`: 1-2 the calm coming (toward the island, upwind),
+    3 glass with the island and clouds reflected, 4 glass upwind, 5 the wind coming back upwind (the dark band from
+    the horizon toward the view), 6 the island side still glass then, 7 the wind back.
+  - Frame rate on a build (`bench.mjs`, three runs, the views hold their own weather so no calm is drawn): fair-sea
+    287.8, 283.5, 281.2 fps (median 283.5), aboard-fair 353.3, 353.8, 351.2 (353.3); B70's tip today 295.6 and 363.3:
+    4.1 and 2.8% below, within 7%. Working the profile: 0.14 ms each 10 s (2.8 ms the first time into a new calm
+    period).
+  - Film (`calm.mjs --film`, 20 s, 4 times as fast): across the wind's return 1 flicker; before the calm 1; in the
+    glass's middle 8 to 10, each a sudden brightening dying over a tenth of a second at the same moments of the clock
+    run to run, also with the reflection probe held and the birds off; lightning from storms 16 to 60 km off flashed
+    then (`Lightning.Seen`: 20 storms, 149 flashes in 80 s), and the glass shows their light on the clouds. The calm's
+    own numbers are steady through it.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 22 classes, `CalmWaterTests` new); the core
+  tests (63 passed: nothing there changed); tool tests (56 passed); the quick scripted run twice, identical to the
+  kept file but the slowest frames (2e4069d35e4a); the full run (346a022dfad9, against the kept fbb9ff0c897e from
+  before B59: lines 5, 6, 7, 12, 13, 15 and 16 moved; B59's calms in the weather moved lines 5, 13, 15, 16 on the
+  Mac; inferred, not traced: nothing here reaches the raft, as the quick run's identical hash shows; kept as
+  `tools/tour.txt`); frame rate (two sea views, three runs); film. Not build and two players: no MonoBehaviour, no
+  asset, nothing shared or saved, and B56 ran it on the PC within the last three merges.
+- Not proved: how it looks (the pictures). The starting baseline: the full run at the tip did not run (the build
+  hung in the Editor, which was killed and reopened); the full run above was made with this change.
+- Found on the way: in a glassy calm the lightning of storms 16 km and more away shows in the water as the whole
+  sea brightening for a tenth of a second, several times a minute, while calms come only with no storm's sign near.
+  The Editor hung on `build.mjs`'s menu call once (the pipeline's queue blocked), freed only by killing it.
+- For the user: is the returning wind's dark band strong enough (picture 5), or should it be darker? Should distant
+  lightning flicker in the glass that much in a calm, or should a calm's sky have none in sight?

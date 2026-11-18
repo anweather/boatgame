@@ -390,6 +390,7 @@ public class Sea : MonoBehaviour
         if (detailKept != null) Shader.SetGlobalFloatArray(DetailKeptId, detailKept);
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
         SetRough();
+        CalmWater.Publish(this);
         Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
         Shader.SetGlobalVector(DriftBId, new Vector4(drifted[2].x, drifted[2].y, drifted[3].x, drifted[3].y));
         Shader.SetGlobalVector(DriftCId, new Vector4(drifted[4].x, drifted[4].y, 0f, 0f));

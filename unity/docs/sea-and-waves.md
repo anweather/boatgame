@@ -43,6 +43,51 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   `Village`) and the first trip's gust as a dark ruffled band (`Squall`, from
   `_SeaSquall`; `../Assets/Boat/Scripts/Land/CLAUDE.md`).
 
+## The sea in a calm (B65)
+
+`CalmWater` (a static class, run from `Sea.Publish`), for looks only: what a
+calm (`Calm`, B59; `weather-and-storms.md`) does to the drawn water.
+
+- Every 10 s of the world's clock it works out the calm where the view is
+  at 64 moments 10 s apart, from 320 s before to 310 s after, on a grid fixed
+  to the clock (so nothing jumps when it is worked out again): the wind's
+  speed as the sea feels it then (the weather's own wind there without the
+  calm, times the calm, as `Sky` makes the felt wind) and how glassy the
+  water is (the calm, 0 to 1). The calm's share is scaled as `Sky.CalmHere`
+  has it (a storm near or a strong wind keeps a calm off); none under the
+  forced storm, a bench view's held weather or the starting wind (B35).
+- `Sea.shader` (`CalmAt`) lays that along the wind: water upwind is where the
+  view will be `FrontSpeed` (5 m/s) later, water downwind where it was. So a
+  calm spreads across the water from upwind, and the wind comes back as a
+  band of dark ruffled water from upwind (the small waves as steep as that
+  wind makes them, the water's colour and its sky darkened by up to 30 and
+  40% as the gust's patches are), reaching the view as the felt wind does.
+- How glassy a place is: the calm there through oily patches (`Oily`: two
+  slow lumps of the old ripple picture, 170 and 430 m tiles), so as a calm
+  comes or goes the water is smooth in patches first; full glass everywhere
+  in its middle.
+- In glass the small waves' slopes (`CalmWater.SlopeVariance`, the shader's
+  `whole`, and `SeaFoam`'s squeeze) fall to `Stillest` (1%) of a 1 m/s
+  wind's, the roughness floor the sky is reflected through from 0.0004 to
+  0.00003 (sharp reflections of the sky, the clouds and an island), and the
+  foam the wind makes (folds, whitecaps, streaks, the foam that stays and
+  the far sea's white) goes; the surf's and the wake's stay.
+- The wave bank is unchanged: its wind sea dies as it remembers the wind
+  (D12) and the swell stays, so what floats is unchanged (D3).
+- Check: `node tools/calm.mjs [folder]` (Play mode, the view 200 m off the
+  dock's head, a calm brought over it, the game four times as fast) prints
+  `tools/calm.cs` before the signs, as the calm comes, in its middle, as the
+  wind comes back and after: the calm, the glass there and 500 and 1000 m
+  upwind, the wind, the small waves' significant height (from `SmallWaves`'
+  squares at the shader's steepness), the foam round the view, the swell's
+  and the whole sea's significant height; with a folder, pictures toward
+  the island and toward the wind at four of those moments, and a sheet.
+  `--film <folder> [--film-before 30]` films 20 s toward the wind from that
+  many seconds before the wind comes back, as `tools/film.mjs` does. In
+  glass, distant lightning lights the water's picture of the clouds: the
+  film counts each flash (a sudden brightening dying over a tenth of a
+  second) as a flicker; the calm's own numbers are steady through it.
+
 ## The surf (B06)
 
 `Surf` and `ShoreField`. Each island's grid also holds, worked out on its

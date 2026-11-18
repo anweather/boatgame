@@ -108,6 +108,8 @@ Shader "Boat/Sea"
             float4 _SeaBreeze4[4], _SeaBreezeWay4[4];
             float4 _SeaFlash; // lightning's light on the sea now (Lightning.cs)
             float4 _SeaStreakA, _SeaStreakB; // two fixed ways near the wind's: its cos and sin, its share, how far the streaks have run (m)
+            float4 _SeaCalmBy[64];
+            float4 _SeaCalm, _SeaCalmWay;
 
             // The weather by region (Sky.cs): humidity, tops, storm, overcast; and the high veil, the grey
             // veil, the rain sheet, stratus. A kilometre a texel, round the camera.
@@ -208,6 +210,37 @@ Shader "Boat/Sea"
                     most = max(most, way.w * max(0.22 * behind, 0.5 * edge));
                 }
                 return most;
+            }
+
+            float2 CalmSample(float since)
+            {
+                float i = clamp(since * _SeaCalm.y, 0.0, 62.999);
+                int k = (int)i;
+                return lerp(_SeaCalmBy[k].xy, _SeaCalmBy[k + 1].xy, i - k);
+            }
+
+            float CalmAt(float2 xz, out float ratio)
+            {
+                ratio = 1.0;
+                if (_SeaCalm.w < 0.5) return 0.0;
+                float along = dot(xz - _WorldSpaceCameraPos.xz, _SeaCalmWay.xy);
+                float2 here = CalmSample(_SeaCalm.x);
+                float2 there = CalmSample(_SeaCalm.x - along * _SeaCalm.z);
+                ratio = there.x / max(here.x, 0.1);
+                return there.y;
+            }
+
+            float Oily(float2 xz, float level, float2 dx, float2 dy)
+            {
+                float a = SAMPLE_TEXTURE2D_GRAD(_SeaDetail, sampler_SeaDetail, xz / 170.0 + float2(0.31, 0.77), dx / 170.0, dy / 170.0).b;
+                float b = SAMPLE_TEXTURE2D_GRAD(_SeaDetail, sampler_SeaDetail, float2(xz.y, -xz.x) / 430.0 + float2(0.12, 0.45), float2(dx.y, -dx.x) / 430.0, float2(dy.y, -dy.x) / 430.0).b;
+                float slick = smoothstep(0.3, 0.7, a * 0.6 + b * 0.4);
+                return saturate(level * 1.6 - 0.6 * (1.0 - slick));
+            }
+
+            float CalmRough(float glass)
+            {
+                return max((1.0 - glass) * (1.0 - glass), 0.01);
             }
 
             // Foam streaks along one way: long thin lines of the small waves' texture, stretched.
@@ -343,6 +376,13 @@ Shader "Boat/Sea"
                 float squall = max(Squall(p.xz), BreezeWater(p.xz));
                 float gust = Gust(p.xz) + 1.6 * squall;
                 float wind = _SeaWind.w * gust;
+                float calmRatio;
+                float calmLevel = CalmAt(p.xz, calmRatio);
+                float2 calmDx = ddx(p.xz), calmDy = ddy(p.xz);
+                float glass = 0.0;
+                [branch] if (calmLevel > 0.0) glass = Oily(p.xz, calmLevel, calmDx, calmDy);
+                float ruffle = saturate((calmRatio - 1.0) / 3.0);
+                wind *= calmRatio;
 
                 // The weather over this water against the weather over the eye (the sun's light is already
                 // dimmed for there): darker under a storm, brighter where the sun gets through; its rain;
@@ -372,7 +412,7 @@ Shader "Boat/Sea"
                 // slopes; rain pocks it steeper). What a pixel can't see of them (far off, or at a glancing
                 // angle, it reads a blurred copy that has lost the shortest) is lit as roughness instead, so
                 // the far sea is never a mirror; so are the waves smaller than the smallest here.
-                float whole = _Ripple * _Ripple * (0.003 + 0.00512 * wind) * (1.0 + 0.8 * rain);
+                float whole = _Ripple * _Ripple * (0.003 + 0.00512 * wind) * (1.0 + 0.8 * rain) * CalmRough(glass);
                 float2 slope = 0.0;
                 float seen = 0.0, squeeze = 0.0;
                 if (_SeaSmallSize.w > 0.5)
@@ -389,7 +429,7 @@ Shader "Boat/Sea"
                     slope = (s0.xy + s1.xy + s2.xy) * steep;
                     squeeze = (s0.w + s1.w + s2.w) * steep;
                 }
-                float mss = max(whole * (1.0 - 0.85 * seen), 0.0004);
+                float mss = max(whole * (1.0 - 0.85 * seen), lerp(0.0004, 0.00003, glass));
 
                 // And the wake: bow waves, rings, the trail astern.
                 float wakeFoam;
@@ -430,7 +470,7 @@ Shader "Boat/Sea"
                 float murk = max(_SeaMurk - 1.0, 0.0);
                 half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk + half3(0.0, 0.01, 0.04) * murk;
                 half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
-                half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * squall);
+                half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * max(squall, ruffle));
                 // (Under a cloud's shadow less light goes down into the water at all: the sea is darker there, seen from any side.)
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + _SeaFlash.rgb * 0.5);
 
@@ -487,7 +527,7 @@ Shader "Boat/Sea"
                     half4 thing = Mirrored(p, normalize(ray), input.positionCS.xy, screen);
                     sky = lerp(sky, thing.rgb, thing.a * saturate(1.0 - alpha / 0.3));
                 }
-                color = lerp(color, sky, saturate(fresnel) * (1.0 - 0.4 * squall));
+                color = lerp(color, sky, saturate(fresnel) * (1.0 - 0.4 * max(squall, ruffle)));
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
                 float d = nh * nh * (mss - 1.0) + 1.0;
@@ -583,6 +623,7 @@ Shader "Boat/Sea"
                 // kilometres off is a pale, streaked band under its dark cloud.
                 float cover = saturate(3.84e-6 * pow(max(wind, 0.0), 3.41) * 2.5);
                 foam = max(foam, cover * (0.4 + 1.2 * a1.z) * saturate((input.surf.z - 350.0) / 700.0));
+                foam *= 1.0 - glass;
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
                 float crest = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1) + 0.6);

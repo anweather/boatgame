@@ -59,7 +59,11 @@ and the sailing word follows once in brackets.
   or so apart) and the clouds standing still; after it the wind comes back
   as a gust, half as strong again for a moment. Not the **home waters'**
   calm (no storms there), nor wind level 0. The starting wind still wins on
-  the first trip.
+  the first trip. On the water (B65): the small waves and the foam die away,
+  smooth in oily patches first, until the sea is glass with only the swell
+  moving under it, the sky, the clouds and an island standing in it; the
+  calm spreads from upwind, and the wind comes back as a band of dark
+  ruffled water from upwind that reaches you as the wind does.
 
 **Cay**
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water

@@ -101,7 +101,7 @@ public class SeaFoam : MonoBehaviour
         var smallWaves = GetComponent<SmallWaves>();
         var square = smallWaves != null && smallWaves.isActiveAndEnabled ? smallWaves.Square(0) : null;
         float side = SmallWaves.Sizes[0];
-        float steep = square != null ? small * Mathf.Sqrt(0.85f * (0.003f + 0.00512f * sea.weather.WindSpeed)) : 0f;
+        float steep = square != null ? small * Mathf.Sqrt(0.85f * CalmWater.SlopeVariance(sea.weather.WindSpeed, 0f, CalmWater.GlassHere)) : 0f;
         compute.SetVector(SmallAtId, new Vector4(1f / side, (float)(Mod(origin.x, side) / side), (float)(Mod(origin.z, side) / side), steep));
         compute.SetTexture(step, SmallId, square != null ? square : Texture2D.blackTexture);
         compute.SetTexture(step, PrevId, now);
