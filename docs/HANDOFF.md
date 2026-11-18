@@ -272,6 +272,10 @@ now; releases only when asked). From 2026-11-16 and 17:
   merges. Stacked, each on the last, all waiting for one Unity merge: B101 `task/B101-fewer-storms`, B108
   `task/B108-lightning-varies` (lightning by storm size; table `weather.dll lightning village 6 30`),
   B105 `task/B105-storms-drift` (building). Merge the top branch; update line "lightning about every 7 s".
+- **Cloud builders (2026-11-18, the user approved):** a run-once routine in Anthropic's cloud (RemoteTrigger
+  create: repo anweather/boatgame, environment Full Access, model Opus, no connectors) for core-only
+  tasks; it pushes `claude/<id>-...`, a Unity machine merges. Watch it with RemoteTrigger list_runs and
+  get_run_log. First: B88 (path on every seed), https://claude.ai/code/routines/trig_01WbyQh3fR4pFKDPh6SSjzgm.
 
 
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code
