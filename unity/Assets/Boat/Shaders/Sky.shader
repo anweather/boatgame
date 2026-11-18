@@ -39,6 +39,7 @@ Shader "Boat/Sky"
 
             float RaysAgainstAround(float3 d, float rays)
             {
+                if (rays >= 0.999) return 1.0;
                 float3 across = normalize(cross(d, float3(0.0, 1.0, 0.0)) + float3(1e-5, 0.0, 0.0));
                 float3 along = cross(across, d);
                 float sum = 0.0;
