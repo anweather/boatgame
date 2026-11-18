@@ -404,7 +404,7 @@ public partial class Sky : MonoBehaviour
         RenderSettings.fogDensity = keptFog;
     }
 
-    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here), GameClock.World) : own;
+    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, CalmHere), GameClock.World) : own;
 
     // The weather and the clock into the shader: how much cloud, how far it has drifted, where the sun is;
     // and the weather where the player is into the sea, the light and the haze.
@@ -447,11 +447,13 @@ public partial class Sky : MonoBehaviour
             driftNow = unwrapped;
             if (held != null) held(at, systems);
             else WeatherCells.Now(seed, now, at, systems);
+            if (force != null) systems.weatherTime = double.NaN;
             StartRegion(at, unwrapped);
             Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
             BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World), Pace.Settings);
-            OwnWindHere = WeatherCells.Wind(seed, at, systems);
-            windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere);
+            OwnWindHere = WeatherCells.Wind(seed, at, systems, out float calm);
+            CalmHere = calm;
+            windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere, calm);
             if (Application.isPlaying) Feel(sea);
         }
         // A bake takes a few frames in play (16 rows a frame); out of play, or the first, all at once.
@@ -575,7 +577,7 @@ public partial class Sky : MonoBehaviour
         RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        var own = Felt(sea.weather, windHere, h);
+        var own = Felt(sea.weather, windHere, h, CalmHere);
         ownHere = own;
         sea.weather = Breeze(own, GameClock.World);
         SayBreeze(own, sea.weather, GameClock.World);
@@ -660,9 +662,9 @@ public partial class Sky : MonoBehaviour
     // The sea's weather for a wind: the strength from the pressure systems' wind, and a storm's own wind
     // on top of it (a storm in a fresh breeze blows a gale and more; on a cold front's squall, a
     // hurricane). The wind is gusty under a storm and in rain.
-    static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h)
+    static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm)
     {
-        w.windStrength = FeltStrength(wind, h);
+        w.windStrength = FeltStrength(wind, h, calm);
         w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
         return w;
@@ -675,8 +677,10 @@ public partial class Sky : MonoBehaviour
         double weather = Pace.Weather(time);
         if (held != null) held(placeHere, pastSystems);
         else WeatherCells.Now(seed, weather, placeHere, pastSystems);
+        if (force != null) pastSystems.weatherTime = double.NaN;
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
-        return Breeze(Felt(sea != null ? sea.weather : default, WeatherCells.Wind(seed, placeHere, pastSystems), h), time, false);
+        var wind = WeatherCells.Wind(seed, placeHere, pastSystems, out float calm);
+        return Breeze(Felt(sea != null ? sea.weather : default, wind, h, calm), time, false);
     }
 
     public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, hourShift) : hour;
@@ -684,6 +688,8 @@ public partial class Sky : MonoBehaviour
     public LandAndSeaBreeze.Here BreezeHere { get; private set; }
 
     public Vector2 OwnWindHere { get; private set; }
+
+    public float CalmHere { get; private set; }
 
     // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.
     string NearestStorm(out float km)

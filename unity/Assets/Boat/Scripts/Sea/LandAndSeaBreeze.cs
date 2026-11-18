@@ -161,9 +161,9 @@ public static class LandAndSeaBreeze
         return share * S(0f, 0.5f * ShoreRadius(plan), r) * (land - sea) * (off / r);
     }
 
-    public static Vector2 Blow(Vector2 weather, float storm, Here here)
+    public static Vector2 Blow(Vector2 weather, float storm, Here here, float calm = 0f)
     {
-        float k = Yields(WeatherCells.Strength(weather.magnitude)) * Stilled(storm);
+        float k = Yields(WeatherCells.Strength(weather.magnitude)) * Stilled(storm) * (1f - calm);
         if (k <= 0f || here.share <= 0f) return weather;
         float shift = Mathf.Max(here.sea, here.land);
         return weather * (1f - TakesHalf * here.share * shift * k) + here.breeze * k;

@@ -13,10 +13,10 @@ public partial class Sky
         return new Vector3(-Mathf.Sin(h), Mathf.Cos(phi) * Mathf.Cos(h), -Mathf.Sin(phi) * Mathf.Cos(h)).normalized;
     }
 
-    public static float FeltStrength(Vector2 wind, WeatherCells.Local h)
+    public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f)
     {
         float own = WeatherCells.Strength(wind.magnitude);
-        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, StormWind(h.size)), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f, SeaWeather.MaxStrength);
+        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, StormWind(h.size)), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f * (1f - calm), SeaWeather.MaxStrength);
     }
 
     static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.35f };

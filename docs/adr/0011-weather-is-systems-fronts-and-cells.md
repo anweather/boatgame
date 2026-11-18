@@ -203,6 +203,13 @@
   veil, the grey veil, the towers, from 1, 0.8, 0.55 and 0.35 of the lead) and `WeatherKinds.SignsBefore` reads them for
   any kind (`weather.mjs kind <name>`: how many bare, how many out of order). Nothing they do changed: the core's kept
   answers, the tables and the scripted run are the same.
+- **As built (B59, calm, branch only, 2026-11-17):** calm is a kind of weather (`Calm`): about once every two days at
+  a place the wind dies for 4 to 8 minutes over a region 6.5 to 8.6 km across, with its signs from 4 minutes before
+  (the wind easing in steps), the wind back after it in a gust. It scales the fronts' own wind, so the sea's memory
+  goes still. It never meets a storm: each calm is placed in a stretch of its period with no storm's sign at its
+  region's middle, and gives way to one at a place. With storms every 1.5 days that leaves room for calms at 0.98 of
+  the set rate at home, 0.71 at across60 and 0.52 at across40, but 0.04 at across20, where a storm's sign shows 76% of
+  the time: the user's question (`docs/backlog/LOG.md`, B59).
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

@@ -35,6 +35,8 @@ public static class WeatherTables
                 return AtTheStart();
             case "kinds":
                 return Kinds();
+            case "calm":
+                return Calms(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
             case "kind":
                 return Kind(seed, At(1), At(2), Where(At(2)), Flag("--from", 0.0), double.Parse(At(3), Inv), At(4) == "1", pace, said);
         }
@@ -139,6 +141,86 @@ public static class WeatherTables
         return string.Join("|", kind.Name, name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), now.ToString("0.000", Inv),
             spells.Count, spells.Count > 0 ? (spells[0].comes - from).ToString("0.0", Inv) : "NaN", least.ToString("0", Inv), most.ToString("0", Inv), shortest.ToString("0", Inv), longest.ToString("0", Inv),
             (on / span).ToString("0.000", Inv), signed ? bare.ToString(Inv) : "-", signed ? outOfOrder.ToString(Inv) : "-", leastLead.ToString("0", Inv), signNames, each);
+    }
+
+    public static string Calms(int seed, string name, Vector2 place, double from, double days, bool list, PaceSettings pace, string said, float latitude)
+    {
+        var kind = Calm.Weather;
+        double span = days * pace.DaySeconds;
+        var calms = WeatherKinds.Spells(kind, seed, place, from, span, pace);
+        var storms = WeatherAhead.Storms(seed, place, from - 3600.0, span + 7200.0, pace);
+        var s = new WeatherCells.Systems();
+        double least = double.PositiveInfinity, most = 0.0, shortest = double.PositiveInfinity, longest = 0.0, leastLead = double.PositiveInfinity, on = 0.0;
+        float windMost = 0f, strengthMost = 0f, acrossLeast = float.MaxValue, acrossMost = 0f;
+        int overlapping = 0, signed = 0, bare = 0, outOfOrder = 0;
+        var each = new StringBuilder();
+        for (int i = 0; i < calms.Count; i++)
+        {
+            var c = calms[i];
+            double goes = double.IsNaN(c.goes) ? from + span : c.goes, middle = 0.5 * (c.comes + goes);
+            on += goes - c.comes;
+            if (!double.IsNaN(c.goes))
+            {
+                shortest = System.Math.Min(shortest, c.goes - c.comes);
+                longest = System.Math.Max(longest, c.goes - c.comes);
+            }
+            if (i > 0)
+            {
+                least = System.Math.Min(least, c.comes - calms[i - 1].comes);
+                most = System.Math.Max(most, c.comes - calms[i - 1].comes);
+            }
+            var m = WeatherAhead.At(seed, place, middle, pace, 0f, latitude, s);
+            windMost = Mathf.Max(windMost, m.wind.magnitude);
+            strengthMost = Mathf.Max(strengthMost, m.strength);
+            bool meets = false;
+            foreach (var st in storms)
+                if (st.arrives <= goes && (double.IsNaN(st.leaves) || st.leaves >= c.comes)) meets = true;
+            if (meets) overlapping++;
+            float sign = 0f;
+            for (double t = c.comes; t <= goes; t += 10.0) sign = Mathf.Max(sign, Calm.StormNear(seed, place, pace.Weather(t), pace, null));
+            if (sign >= WeatherAhead.SignAt) signed++;
+            var signs = c.comes > from ? WeatherKinds.SignsBefore(kind, seed, place, c.comes, pace) : null;
+            double lead = double.NaN;
+            if (signs != null)
+            {
+                if (WeatherKinds.Bare(kind, signs)) bare++;
+                if (!WeatherKinds.InOrder(kind, signs)) outOfOrder++;
+                lead = c.comes - WeatherKinds.First(signs);
+                if (!double.IsNaN(lead)) leastLead = System.Math.Min(leastLead, lead);
+            }
+            Across(seed, Calm.SiteOf(seed, place, pace), middle, pace, out float narrow, out float wide);
+            acrossLeast = Mathf.Min(acrossLeast, narrow);
+            acrossMost = Mathf.Max(acrossMost, wide);
+            if (!list) continue;
+            each.Append(string.Format(Inv, "{0:0.0} {1:0.0} {2:0.00} {3:0.00} {4} {5:0.0} {6:0.0}", c.comes, c.goes, m.wind.magnitude, m.strength, meets ? 1 : sign >= WeatherAhead.SignAt ? 2 : 0, narrow / 1000f, wide / 1000f));
+            if (signs != null) foreach (double at in signs) each.Append(string.Format(Inv, " {0:0.0}", c.comes - at));
+            each.Append(';');
+        }
+        double set = span / Calm.Period(pace);
+        return string.Join("|", name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), calms.Count, set.ToString("0.0", Inv),
+            calms.Count > 0 ? (calms[0].comes - from).ToString("0.0", Inv) : "NaN", least.ToString("0", Inv), most.ToString("0", Inv), shortest.ToString("0", Inv), longest.ToString("0", Inv), (on / span).ToString("0.000", Inv),
+            windMost.ToString("0.00", Inv), strengthMost.ToString("0.00", Inv), overlapping, signed, storms.Count, bare, outOfOrder, leastLead.ToString("0", Inv),
+            (acrossLeast / 1000f).ToString("0.0", Inv), (acrossMost / 1000f).ToString("0.0", Inv), each);
+    }
+
+    static void Across(int seed, Vector2 site, double world, PaceSettings pace, out float narrow, out float wide)
+    {
+        narrow = float.MaxValue;
+        wide = 0f;
+        double weather = pace.Weather(world);
+        for (int b = 0; b < 8; b++)
+        {
+            float a = b * Mathf.PI / 8f, chord = 0f;
+            var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            foreach (float side in new[] { 1f, -1f })
+            {
+                float r = 0f;
+                while (r < 20000f && Calm.Level(Calm.Regional(seed, site + way * (side * (r + 100f)), weather, pace)) >= Calm.StillAt) r += 100f;
+                chord += r;
+            }
+            narrow = Mathf.Min(narrow, chord);
+            wide = Mathf.Max(wide, chord);
+        }
     }
 
     public static string Breeze(int seed, Vector2 place, int day, bool strong, PaceSettings pace, string said, float latitude)

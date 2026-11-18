@@ -112,6 +112,7 @@ public static class WeatherCells
         public PaceSettings pace;
         public Vector2 homeAt;
         public Local? background;
+        public double weatherTime = double.NaN;
     }
 
     /// <summary>The way the systems and the clouds drift (unit, world x z): fixed by the seed, so the
@@ -132,6 +133,7 @@ public static class WeatherCells
         double quiet = Storms.QuietSeconds(pace) * pace.weatherPace;
         into.lowCount = into.highCount = into.cellCount = 0;
         into.background = null;
+        into.weatherTime = time;
         into.around = around;
         into.radius = radius;
         var ahead = Steering(seed);
@@ -288,6 +290,7 @@ public static class WeatherCells
         into.ahead = Steering(seed);
         into.right = new Vector2(into.ahead.y, -into.ahead.x);
         into.siteNi = into.siteNj = 0;
+        into.weatherTime = double.NaN;
         var pace = PaceSettings.Default;
         pace[Storms.HomeShare] = 1f;
         into.pace = pace;
@@ -434,7 +437,9 @@ public static class WeatherCells
     /// <summary>The wind at a place (m/s, world x z, the way it blows toward): round the lows and highs
     /// (along the lines of equal pressure, turned a little in toward the low), sharply turned in the
     /// trough at each front, and a squall at a cold front.</summary>
-    public static Vector2 Wind(int seed, Vector2 xz, Systems s)
+    public static Vector2 Wind(int seed, Vector2 xz, Systems s) => Wind(seed, xz, s, out _);
+
+    public static Vector2 Wind(int seed, Vector2 xz, Systems s, out float calm)
     {
         const float e = 400f;
         float px = Pressure(xz + new Vector2(e, 0f), s) - Pressure(xz - new Vector2(e, 0f), s);
@@ -461,7 +466,10 @@ public static class WeatherCells
             var normalC = s.ahead * Mathf.Sin(c) - s.right * Mathf.Cos(c);
             wind += normalC * (9f * squall);
         }
-        return Storms.Calmed(wind * (1f + 0.7f * rise), xz, s);
+        wind *= 1f + 0.7f * rise;
+        float still = Calm.Factor(seed, xz, s.weatherTime, s.pace, s, wind.magnitude);
+        calm = Calm.Level(still);
+        return Storms.Calmed(wind * still, xz, s);
     }
 
     /// <summary>The wind's speed (m/s) as the sea's strength (0 calm .. 6 hurricane; GLOSSARY: Strength).</summary>

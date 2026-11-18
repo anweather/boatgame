@@ -40,6 +40,12 @@ node tools/pace.mjs breeze [--day 3] [--times 4] [--minutes 6] [--out 800] [--da
     the same at 14 h; then at 14 h the raft laid --out m off on that way, sail up, steered for the dock's head: when it
     is within 15 m of it; the breeze's settings (--sea-breeze, --land-breeze, --breeze-km, --sea-breeze-from, -most, -to,
     --land-breeze-from, -most, -to) change the pace for the run; --dawn runs only the first
+node tools/pace.mjs calm [--lead 420] [--out 1500] [--times 4]
+    a calm (B59) in play: the crew landed at the village, the raft laid --out m off the dock's head on the way out,
+    its sail up, nobody rowing, steered before the weather's wind, and the weather's start set so the next calm there
+    comes --lead seconds on; every 10 s the raft's speed, the wind there (m/s and wind level) and the calm (0 to 1):
+    when the wind dies in play against the weather tool's forecast for the same place and settings, how fast the raft
+    went before the signs and how long after the wind died it took to slow below 0.2 m/s, and when the wind came back
 node tools/pace.mjs save
     a pace set (with the breezes' settings), saved, changed and the save loaded: the pace after and the breeze at the
     dock's head before saving, after the change and after loading (the save folder is put back after)
@@ -487,6 +493,44 @@ async function breeze() {
   } finally { await stopPlay(); }
 }
 
+async function calm() {
+  const times = flag('--times', 4), lead = flag('--lead', 420), out = flag('--out', 1500);
+  await startPlay(times);
+  try {
+    await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
+    await wait(3000);
+    const placed = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
+var home = IslandPlan.Home(1); var outward = (home.DockHead - home.centre).normalized;
+var at2 = home.DockHead + outward * ${out}f; var at = new UnityEngine.Vector3(at2.x, raft.transform.position.y, at2.y);
+var toward = Sea.Instance.weather.windToward; var way = new UnityEngine.Vector3(toward.x, 0f, toward.y).normalized; var turned = UnityEngine.Quaternion.LookRotation(way, UnityEngine.Vector3.up);
+raft.Anchor.Stow(); raft.Body.position = at; raft.Body.rotation = turned; raft.transform.SetPositionAndRotation(at, turned);
+if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turned);
+raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
+raft.Sail.set = 1f; raft.row = 0f;
+var probe = Probe.Instance; probe.Begin("calm", way); probe.SteerTo(at + way * 5000f); probe.ArriveWithin = 0f; probe.Hurry(${times}f, ${lead + 900}f);
+bool ok = WeatherAhead.CalmIn(1, at2, ${lead}f); double w0 = GameClock.World;
+var spells = WeatherKinds.Spells(Calm.Weather, 1, at2, w0, ${lead + 900}.0, Pace.Settings);
+double comes = spells.Count > 0 ? spells[0].comes : double.NaN, goes = spells.Count > 0 ? spells[0].goes : double.NaN;
+return (ok ? "1" : "0") + " " + w0.ToString("0.000", inv) + " " + comes.ToString("0.0", inv) + " " + goes.ToString("0.0", inv) + " " + at2.x.ToString("0", inv) + " " + at2.y.ToString("0", inv) + " " + Pace.Settings.weatherStart.ToString("0.0", inv);`)).split(' ');
+    if (placed[0] !== '1') { console.log(`no calm comes over (${placed[4]}, ${placed[5]}) in the next 48 hours of the weather`); return; }
+    const w0 = Number(placed[1]), comes = Number(placed[2]), goes = Number(placed[3]);
+    console.log(`the raft laid ${out} m off the dock's head at (${placed[4]}, ${placed[5]}), sail up, steered before the wind; at ${f(w0)} s of the world's clock the weather's start set to ${placed[6]} s; the whole game ${times} times as fast`);
+    console.log(`the weather tool's forecast there: the wind dead from ${f(comes)} s (${f(comes - w0)} s on) to ${f(goes)} s (${f((goes - comes) / 60, 2)} min)`);
+    const until = (Number.isFinite(goes) ? goes : comes + 480) + 180;
+    const rows = await sample(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = Sky.Instance; var v = raft.Body.linearVelocity;
+return string.Join(" ", GameClock.World.ToString("0.000", inv), new UnityEngine.Vector2(v.x, v.z).magnitude.ToString("0.000", inv), sky.WindHere.magnitude.ToString("0.000", inv), Sea.Instance.weather.windStrength.ToString("0.000", inv), sky.CalmHere.ToString("0.000", inv), Sailor.Mine != null && Sailor.Mine.boat == raft ? "1" : "0");`, until, 200);
+    const dies = crossed(rows, 4, 0.95, true), back = crossed(rows, 4, 0.95, false), still = crossed(rows, 2, 0.5, false);
+    const at = (t) => rows.reduce((b, r) => (Math.abs(r[0] - t) < Math.abs(b[0] - t) ? r : b));
+    console.log('  from the asking   speed (m/s)   wind (m/s)   wind level   calm');
+    for (let d = 0; d <= until - w0; d += 30) { const x = at(w0 + d); console.log(`  ${String(d).padStart(5)} s        ${f(x[1], 2).padStart(6)}       ${f(x[2], 2).padStart(6)}       ${f(x[3], 2).padStart(5)}     ${f(x[4], 2)}${x[5] ? '' : '  (the player not aboard)'}`); }
+    if (!dies.length) { console.log('the calm never came in play'); return; }
+    const before = rows.filter((x) => x[0] >= comes - 300 && x[0] <= comes - 250);
+    const slow = rows.find((x) => x[0] >= dies[0] && x[1] < 0.2);
+    console.log(`in play the calm (0.95) came at ${f(dies[0])} s, ${f(dies[0] - comes)} s from the forecast; the wind under 0.5 m/s from ${still.length ? f(still[0]) : '-'} s; it went at ${back.length ? f(back[0]) : '-'} s (the forecast ${f(goes)} s, ${back.length ? f(back[0] - goes) : '-'} s apart)`);
+    console.log(`the raft before the signs ${before.length ? f(before.reduce((a, x) => a + x[1], 0) / before.length, 2) : '-'} m/s; below 0.2 m/s ${slow ? `${f(slow[0] - dies[0])} s after the wind died` : 'never while the calm lasted'}; the slowest in the calm ${f(Math.min(...rows.filter((x) => x[0] >= dies[0] && (!back.length || x[0] <= back[0])).map((x) => x[1])), 3)} m/s`);
+  } finally { await stopPlay(); }
+}
+
 const breezeAtDock = `var inv = System.Globalization.CultureInfo.InvariantCulture; var home = IslandPlan.Home(1); var h = Sky.Instance.hour;
 var bz = LandAndSeaBreeze.At(1, home.DockHead, h, Pace.Settings);
 return "at the dock's head at " + h.ToString("0.00", inv) + " h, wind level " + WeatherCells.Strength(bz.breeze.magnitude).ToString("0.00", inv) + " (land breeze " + bz.land.ToString("0.00", inv) + ", sea breeze " + bz.sea.ToString("0.00", inv) + ")";`;
@@ -598,6 +642,7 @@ try {
   else if (mode === 'storm') await storm();
   else if (mode === 'save') await save();
   else if (mode === 'breeze') await breeze();
+  else if (mode === 'calm') await calm();
   else if (mode === 'village') await village();
   else if (mode === 'sizes') await sizes();
   else if (mode === 'seas') await seas();

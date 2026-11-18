@@ -48,6 +48,19 @@ and the sailing word follows once in brackets.
   water runs in and up the sand (B06). In a lagoon they are a fifth as high
   as outside, as the reef breaks the open sea's waves (B53).
 
+**Calm** (glassy calm)
+: Now and then the wind dies away over a region about 6 to 9 km across and
+  the sea goes still: the sail hangs and a crew rows or waits (B59, `Calm`).
+  About once every two days at a place (`calmDays`), for 4 to 8 minutes
+  (`calmLeast`, `calmMost`), as often in the home waters as anywhere; never
+  with a storm overhead or a storm's signs showing, nor where the fronts'
+  own wind is fresh (over wind level 2). Its signs, from 4 minutes before
+  (`calmSignMinutes`): the wind easing step by step (three steps a minute
+  or so apart) and the clouds standing still; after it the wind comes back
+  as a gust, half as strong again for a moment. Not the **home waters'**
+  calm (no storms there), nor wind level 0. The starting wind still wins on
+  the first trip.
+
 **Cay**
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water
   a long way out. One of the four kinds of island (D13).

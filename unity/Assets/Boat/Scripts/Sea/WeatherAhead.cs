@@ -13,7 +13,7 @@ public static partial class WeatherAhead
     public struct Moment
     {
         public double world, weather;
-        public float hour, sunHeight, strength, storm, ownStrength;
+        public float hour, sunHeight, strength, storm, ownStrength, calm;
         public Vector2 wind, own;
         public LandAndSeaBreeze.Here breeze;
     }
@@ -26,14 +26,14 @@ public static partial class WeatherAhead
         WeatherCells.Now(seed, weather, pace, place, s, Near);
         var drifted = WeatherCells.Steering(seed) * 8f;
         var l = WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
-        var own = WeatherCells.Wind(seed, place, s);
+        var own = WeatherCells.Wind(seed, place, s, out float calm);
         float hour = pace.HourAt(world, hourShift);
         var breeze = LandAndSeaBreeze.At(seed, place, hour, pace);
-        var wind = LandAndSeaBreeze.Blow(own, l.storm, breeze);
+        var wind = LandAndSeaBreeze.Blow(own, l.storm, breeze, calm);
         return new Moment
         {
             world = world, weather = weather, hour = hour, sunHeight = Sky.SunDirection(hour, latitude).y,
-            strength = Sky.FeltStrength(wind, l), storm = l.storm, wind = wind, own = own, ownStrength = Sky.FeltStrength(own, l), breeze = breeze,
+            strength = Sky.FeltStrength(wind, l, calm), storm = l.storm, wind = wind, own = own, ownStrength = Sky.FeltStrength(own, l, calm), breeze = breeze, calm = calm,
         };
     }
 
@@ -217,6 +217,16 @@ public static partial class WeatherAhead
                 if (!double.IsNaN(signs.towers)) said.Add((signs.towers, "its towers building"));
             }
             if (prev.storm >= StormOverhead && m.storm < StormOverhead) said.Add((Cross(prev.storm, m.storm, StormOverhead), "the storm leaves"));
+            if (prev.calm < global::Calm.StillAt && m.calm >= global::Calm.StillAt)
+            {
+                double still = Cross(prev.calm, m.calm, global::Calm.StillAt);
+                said.Add((still, "a calm: the wind dies"));
+                var kind = global::Calm.Weather;
+                var signs = WeatherKinds.SignsBefore(kind, seed, place, still, pace);
+                for (int k = 0; k < signs.Length; k++)
+                    if (!double.IsNaN(signs[k])) said.Add((signs[k], "its sign: " + kind.Signs[k].name));
+            }
+            if (prev.calm >= global::Calm.StillAt && m.calm < global::Calm.StillAt) said.Add((Cross(prev.calm, m.calm, global::Calm.StillAt), "the calm ends: the wind comes back in a gust"));
             if (prev.sunHeight >= 0f && m.sunHeight < 0f) said.Add((Cross(prev.sunHeight, m.sunHeight, 0f), "the sun sets"));
             if (prev.sunHeight >= -0.2f && m.sunHeight < -0.2f) said.Add((Cross(prev.sunHeight, m.sunHeight, -0.2f), "night: the stars all out"));
             if (prev.sunHeight < 0f && m.sunHeight >= 0f) said.Add((Cross(prev.sunHeight, m.sunHeight, 0f), "the sun rises"));

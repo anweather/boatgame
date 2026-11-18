@@ -46,6 +46,13 @@ node tools/weather.mjs kind <name> [places...] [--days 180] [--list] [the pace's
        threshold, 0.5 for most), the first, the gaps, how long each stayed, the share of the time it was here, and its
        warning signs: how many came bare (a sign it must have missing), how many out of order, and the least time from
        the first sign; with --list each one; the places by default the six of B50 (as storms)
+node tools/weather.mjs calm [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
+       the calms (B59) at each place over so many days of the pace: how many against the set rate (the span over
+       calmDays), the first, the gaps, how long each stayed (its wind under a twentieth), the share of the time, the
+       wind in each one's middle at most (m/s and wind level), how many met a storm overhead and how many had a storm's
+       sign showing (0.4) at the place while they lasted, their signs (bare, out of order, the least time from the first)
+       and how wide their regions were across (the narrowest and widest, through the region's middle); with --list each
+       one; the places by default the village, the crossing and across20, across40, across60 (20 km apart)
 node tools/weather.mjs waves [--count 100] [the pace's flags] [--core | --both]
        the sea (SeaWaves, D3) at so many places and times round the home island: the significant height from the
        sea's memory of the wind, the water's height and velocity at a point and how high the waves lift the place
@@ -79,7 +86,7 @@ const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both', '
 const taken = new Set();
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) { taken.add(i); if (!switches.has(args[i])) taken.add(i + 1); }
 const positional = args.filter((a, i) => !taken.has(i));
-const counting = positional[0] === 'storms' || positional[0] === 'home' || positional[0] === 'breeze' || positional[0] === 'kind';
+const counting = positional[0] === 'storms' || positional[0] === 'home' || positional[0] === 'breeze' || positional[0] === 'kind' || positional[0] === 'calm';
 const place = (counting ? positional[1] : positional[0]) ?? 'crossing';
 const hours = number('--hours') ?? 3;
 const source = args.includes('--both') ? 'both' : args.includes('--core') ? 'core' : 'editor';
@@ -211,6 +218,30 @@ async function kind() {
   }
 }
 
+async function calms() {
+  const days = number('--days') ?? 180, list = args.includes('--list');
+  const names = positional.length > 1 ? positional.slice(1) : ['village', 'crossing', 'across20', 'across40', 'across60'];
+  const mins = (s) => (Number.isFinite(Number(s)) ? (Number(s) / 60).toFixed(1) : '-');
+  let said = false;
+  const rows = [];
+  for (const place of names) {
+    const v = (await ask(['calm', place, days, list ? 1 : 0, ...given].map(String))).split('|');
+    if (!said) { console.log(`Calms over ${days} days of the pace (${v[4]} hours of the world's clock) from ${number('--from') ?? 0} s, seed 1 (${v[3]}):`); said = true; }
+    const n = Number(v[5]), set = Number(v[6]);
+    rows.push({ place: v[0], n, set });
+    console.log(`  ${v[0].padEnd(10)} (${v[1]}, ${v[2]}): ${n} calms, ${(n / set).toFixed(2)} of the set rate (${set}); ${n ? `first after ${clock(Number(v[7]))}, gaps ${n > 1 ? mins(v[8]) + ' to ' + mins(v[9]) + ' min' : '-'}, each ${mins(v[10])} to ${mins(v[11])} min, ${(100 * Number(v[12])).toFixed(1)}% of the time; ` : ''}` +
+      `the wind in a calm's middle at most ${v[13]} m/s (wind level ${v[14]}); meeting a storm overhead ${v[15]} (of ${v[17]} storms there), with a storm's sign showing ${v[16]}; signs bare ${v[18]}, out of order ${v[19]}, the first at least ${mins(v[20])} min before; ${n ? `the region ${v[21]} to ${v[22]} km across` : ''}`);
+    if (list && v[23]) {
+      for (const e of v[23].split(';').filter(Boolean)) {
+        const [comes, goes, wind, level, storm, narrow, wide, ...before] = e.split(' ');
+        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}) for ${goes === 'NaN' ? 'to the end' : mins(Number(goes) - Number(comes)) + ' min'}, the wind in its middle ${wind} m/s (level ${level})${storm === '1' ? ', MEETS A STORM' : storm === '2' ? ', a storm\'s sign showing' : ''}, ${narrow} to ${wide} km across${before.length ? '; signs before it (min): ' + before.map((b, i) => `${['the wind eases', 'the clouds stand still', 'the wind eases again'][i]} ${mins(b)}`).join(', ') : ''}`);
+      }
+    }
+  }
+  const out = rows.filter((r) => r.n / r.set < 0.5 || r.n / r.set > 2);
+  console.log(out.length ? `outside 0.5 to 2 times the set rate: ${out.map((r) => `${r.place} ${(r.n / r.set).toFixed(2)}`).join(', ')}` : 'every place within 0.5 to 2 times the set rate');
+}
+
 async function seaSamples() {
   const n = number('--count') ?? 100;
   const words = ['waves', n, ...given].map(String);
@@ -275,6 +306,8 @@ const keptQuestions = [
   ['count', 'village', '30', '1', '1', '--home-share', '1'],
   ['home', 'village', '30', '120', '1'],
   ['home', '12km@120', '30', '120', '0'],
+  ['calm', 'village', '30', '1'],
+  ['calm', 'across60', '30', '1'],
   ['ahead', 'crossing', '3', '--reach', '3.9', '--storm-in', '600'],
   ['ahead', 'seas', '1.5', '--weather-pace', '2', '--from', '3000'],
   ['waves', '100'],
@@ -301,6 +334,7 @@ try {
   else if (positional[0] === 'waves') await seaSamples();
   else if (positional[0] === 'kinds') await kinds();
   else if (positional[0] === 'kind') await kind();
+  else if (positional[0] === 'calm') await calms();
   else if (positional[0] === 'script') await script();
   else if (positional[0] === 'kept') await writeKept();
   else {

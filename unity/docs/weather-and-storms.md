@@ -50,6 +50,10 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | `breezeKm` | 3 | how far out from the shore the breezes reach: whole for the first quarter, gone at it | `-breeze-km` |
 | `seaBreezeFrom`, `seaBreezeMost`, `seaBreezeTo` | 11, 15, 20 | the hours the sea breeze begins, is strongest and ends | `-sea-breeze-from`, `-most`, `-to` |
 | `landBreezeFrom`, `landBreezeMost`, `landBreezeTo` | 21, 5.5, 11 | the hours the land breeze begins, is strongest and ends | `-land-breeze-from`, `-most`, `-to` |
+| `calmDays` | 2 | days between calms over a place; 0 takes them away (B59) | `-calm-days` |
+| `calmLeast`, `calmMost` | 4, 8 | how long a calm's dead wind lasts, in minutes, at least and at most | `-calm-least`, `-calm-most` |
+| `calmSignMinutes` | 4 | how long the wind eases, step by step, before a calm | `-calm-sign-minutes` |
+| `calmKm` | 9 | how far apart the calms' regions' middles are, in km | `-calm-km` |
 
 - `-storm-in <s>` brings the next storm here in so many seconds.
 - The weather's time is the world's clock times the pace plus the start
@@ -69,7 +73,7 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 A kind of weather is one class (`WeatherKind.cs`): storms (`Storms.Overhead`,
 `storms`), the stormy seas (`Storms.StormySeas`, `stormy-seas`), the home
 waters (`Storms.HomeWaters`, `home-waters`) and the breezes
-(`LandAndSeaBreeze.Breezes`, `breezes`). `WeatherKinds` finds every one in
+(`LandAndSeaBreeze.Breezes`, `breezes`) and calm (`Calm.Spells`, `calm`, B59). `WeatherKinds` finds every one in
 the game's code by itself and orders them by `Order` (a new kind takes a
 higher one, so no other setting moves).
 
@@ -116,6 +120,39 @@ higher one, so no other setting moves).
   <n>]` (Play mode): the raft leaving the dock at dawn and at 14 h untied, sail
   up, nobody rowing, and sailing in at 14 h, minute by minute. `pace.mjs
   save` checks the breezes' settings and the breeze at the dock through a save.
+
+## Calm (`Calm`, B59)
+
+- A lattice of calm sites `calmKm` (9 km) apart, each nudged by the seed; a
+  place belongs to its nearest, so a calm covers that site's own ground
+  (6.5 to 8.6 km across at the five places) and fades over 2 km past it.
+  Each site has one calm a period (`calmDays`) at a moment from the seed,
+  moved to the nearest stretch of the period with no storm sign (0.1) and
+  the fronts' wind under 8 m/s at its middle, shortened to fit (not under
+  `calmLeast`), and none if no stretch fits (`Calm.Plan`, kept per site and
+  period). At a place the calm also gives way to a storm's signs there and
+  to a fronts' wind over 10 m/s (gone at 16).
+- Its shape in time (`Calm.Shape`): the wind eases in four steps from
+  `calmSignMinutes` before (to 0.7, 0.45, 0.2, then nothing at the start),
+  dead for its minutes, then back in 50 s to half as strong again, easing to
+  the weather's own over 2 minutes. A calm is "here" at 0.95 (the wind at a
+  twentieth). Its signs: the wind eases (0.2), the clouds stand still
+  (0.45), the wind eases again (0.7); the clouds' standing still is a
+  number only: the sky does not draw it yet.
+- It scales the weather's own wind in `WeatherCells.Wind` (so the sea's
+  memory of the wind goes still too), the land and sea breezes
+  (`LandAndSeaBreeze.Blow`) and the floor of the wind felt (`FeltStrength`,
+  0.5 otherwise); `Sky.CalmHere` is the calm where the camera is. None under
+  the forced storm or a bench view's held weather (`Systems.weatherTime`
+  NaN); the starting wind (B35) still wins until the crew lands.
+- `weather.mjs calm [places] [--days 180] [--list]`: the calms at each place
+  against the set rate, their minutes, the wind in their middles, any met a
+  storm, their signs, the regions' width; `weather.mjs <place>` lists each
+  calm and its signs with the rest of the weather ahead.
+  `pace.mjs calm [--lead 420] [--out 1500]` (Play mode): the raft under sail
+  1.5 km off the dock and a calm brought there by the weather's start
+  (`WeatherAhead.CalmIn`): its speed and the wind every 30 s, when the wind
+  died against the forecast.
 
 ## The storms (`Storms`, B50)
 

@@ -3,7 +3,7 @@ using UnityEngine;
 
 // The weather (D11): a pure function of the seed, the clock and the place; every field in 0..1; a warm
 // front's signs come in order, about ten minutes from the first overhead to the rain; the wind turns at
-// a cold front (these with the storms of their own held off by a long quiet start); nothing jumps; never more than two
+// a cold front (these with the storms of their own held off by a long quiet start, and no calms, B59); nothing jumps; never more than two
 // storms near one place on the fronts; and storms reach the home waters, but not in the quiet start (B48).
 public class WeatherTests
 {
@@ -13,7 +13,11 @@ public class WeatherTests
     {
         var s = new WeatherCells.Systems();
         var pace = PaceSettings.Default;
-        if (!storms) pace[Storms.QuietDays] = 100f;
+        if (!storms)
+        {
+            pace[Storms.QuietDays] = 100f;
+            pace[Calm.CalmDays] = 0f;
+        }
         WeatherCells.Now(seed, t, pace, at, s);
         wind = WeatherCells.Wind(seed, at, s);
         return WeatherCells.At(seed, at, WeatherCells.Steering(seed) * (float)(8.0 * t), s);
