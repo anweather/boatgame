@@ -388,12 +388,15 @@ public struct SeaWeather
     public float swellLength;
     [Tooltip("The way the swell runs toward (x, z).")]
     public Vector2 swellToward;
+    [System.NonSerialized] public float still;
 
     /// <summary>The wind's speed (m/s) at its strength.</summary>
     public float WindSpeed
     {
         get => SeaWaves.Table(Speeds, windStrength);
     }
+
+    public float FeltSpeed => windStrength >= 1f ? WindSpeed : Mathf.Lerp(Speeds[0] * (1f - Mathf.Clamp01(still)), Speeds[1], Mathf.Max(0f, windStrength));
 
     /// <summary>The strength's name.</summary>
     public string Name => Names[Mathf.Clamp(Mathf.RoundToInt(windStrength), 0, Names.Length - 1)];
@@ -404,7 +407,7 @@ public struct SeaWeather
         get
         {
             var d = windToward.sqrMagnitude > 1e-6f ? windToward.normalized : Vector2.right;
-            return new Vector3(d.x, 0f, d.y) * WindSpeed;
+            return new Vector3(d.x, 0f, d.y) * FeltSpeed;
         }
     }
 }

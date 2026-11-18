@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The glass sea's skip point (B73, Shift F9), in Play mode in the open Editor: pressed four times (by day, at dusk, at night, by day again), each time after a few seconds the wind, the sun's height, the calm and tools/calm.cs's small waves, and with a folder a picture from the raft; then how long the calm holds and the wind after it, the game run faster. With --reflect (B74) and a folder: three presses, each with a picture level with the horizon and the reflection's strength above and below it (tools/reflect.py), at night the sky held clear (and the water held glass, CalmWater.held, as the clear sky's own wind would end the calm) and the stars counted in the sky and in the water, a near flash's light on the water, and the stars again at night once the wind is back.
+// The glass sea's skip point (B73, Shift F9), in Play mode in the open Editor: pressed four times (by day, at dusk, at night, by day again), each time after a few seconds the wind, the sun's height, the calm and tools/calm.cs's small waves, and with a folder a picture from the raft; then the raft under full sail set going at 2 m/s in the dead wind, its speed (and what it made good over each 10 s, the swell's to and fro left out), the wind on its sail and how far its pennant hangs below level every 10 s for a minute (B87; --no-sail leaves it out); then how long the calm holds and the wind after it, the game run faster. With --reflect (B74) and a folder: three presses, each with a picture level with the horizon and the reflection's strength above and below it (tools/reflect.py), at night the sky held clear (and the water held glass, CalmWater.held, as the clear sky's own wind would end the calm) and the stars counted in the sky and in the water, a near flash's light on the water, and the stars again at night once the wind is back.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -7,8 +7,8 @@ import * as editor from './lib/editor.mjs';
 import { here, root } from './lib/machine.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--reflect]
-  --settle: seconds of game time after each press before the numbers; --times: how much faster the game runs while waiting for the wind to come back; --no-after: stop after the presses;
+const usage = `node tools/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--no-sail] [--reflect]
+  --settle: seconds of game time after each press before the numbers; --times: how much faster the game runs while waiting for the wind to come back; --no-after: stop after the presses; --no-sail: leave out the raft under sail in the dead wind;
   --reflect: by day, at dusk and at night only, a level picture each and the reflection measured, and the stars in the water again with the wind back (the night held)`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -83,6 +83,34 @@ const awayFromMoon = 'var m = Sky.Instance.MoonDirection; var d = new UnityEngin
 const towardSun = 'var s = Sky.SunDirection(Sky.Instance.hour, Sky.Instance.latitude); var d = new UnityEngine.Vector2(s.x, s.z);';
 const upwind = 'var w = Sea.Instance.weather.windToward; var d = w.sqrMagnitude > 0.01f ? -w : new UnityEngine.Vector2(0f, 1f);';
 
+const sailing = `var inv = System.Globalization.CultureInfo.InvariantCulture; var eye = UnityEngine.Camera.main.transform.position; Boat raft = null;
+foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (!b.Stowed && (raft == null || (b.transform.position - eye).sqrMagnitude < (raft.transform.position - eye).sqrMagnitude)) raft = b;
+UnityEngine.Transform pennant = null; foreach (var t in raft.GetComponentsInChildren<UnityEngine.Transform>()) if (t.name == "Pennant") pennant = t;
+var v = raft.Body.linearVelocity; v.y = 0f; var f = pennant.forward;
+return string.Format(inv, "{0:0.000} {1:0.000} {2:0.000} {3:0.0} {4:0.00} {5:0.000} {6:0.000}", v.magnitude, Sea.Instance.WindAt(raft.transform.position).magnitude, raft.Sail.ApparentWind.magnitude, UnityEngine.Mathf.Asin(-f.y) * UnityEngine.Mathf.Rad2Deg, raft.Sail.Spilled ? 0f : raft.Sail.set, raft.transform.position.x, raft.transform.position.z);`;
+
+async function underSail() {
+  await r('var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) helm.Aboard(true); return 1;');
+  await r(`var eye = UnityEngine.Camera.main.transform.position; Boat raft = null;
+foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (!b.Stowed && (raft == null || (b.transform.position - eye).sqrMagnitude < (raft.transform.position - eye).sqrMagnitude)) raft = b;
+raft.Sail.set = 1f; var fwd = raft.transform.forward; fwd.y = 0f; raft.Body.linearVelocity = fwd.normalized * 2f; return 1;`);
+  const from = Number(await r('return GameClock.World.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);'));
+  let speed = NaN, felt = 0, hang = 90, was = null;
+  console.log('the raft under full sail, set going at 2 m/s in the dead wind:');
+  for (let t = 0; t <= 60; t += 10) {
+    if (t > 0) await editor.until(`return GameClock.World >= ${(from + t).toFixed(1)};`, { seconds: 60, every: 250 });
+    const [v, wind, apparent, droop, set, x, z] = (await r(sailing)).split(' ').map(Number);
+    const made = was ? Math.hypot(x - was[0], z - was[1]) / 10 : NaN;
+    was = [x, z];
+    speed = made; felt = Math.max(felt, wind); if (t >= 30) hang = Math.min(hang, droop);
+    console.log(`  +${String(t).padStart(2)} s: speed ${v.toFixed(3)} m/s (the swell's to and fro in it), ${t > 0 ? `made good over the last 10 s ${made.toFixed(3)} m/s` : 'set going'}, the wind on the sail ${wind.toFixed(3)} m/s (apparent ${apparent.toFixed(3)}), the pennant ${droop.toFixed(1)} deg below level, the sail set ${set.toFixed(2)}${set > 0.99 ? '' : ' (spilled or reefed)'}`);
+  }
+  const ok = speed < 0.2 && felt < 0.2 && hang > 60;
+  if (!ok) failed = true;
+  await r('var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) helm.Aboard(false); return 1;');
+  console.log(`  ${ok ? 'ok' : 'NOT AS MEANT'}: made good over the minute's last 10 s ${speed.toFixed(3)} m/s (meant under 0.2); the most wind on the sail ${felt.toFixed(3)} m/s (meant under 0.2); the pennant hangs at least ${hang.toFixed(1)} deg from 30 s (meant over 60)`);
+}
+
 let failed = false;
 try {
   await take('glass.mjs');
@@ -107,7 +135,7 @@ var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) 
     const sea = await r(check);
     const small = Number(/small waves ([\d.]+) mm/.exec(sea)?.[1]);
     const [lo, hi] = meant[name];
-    const ok = next === name && wind < 0.5 && small < 20 && sun >= lo && sun <= hi;
+    const ok = next === name && wind < 0.5 && sails < 0.2 && small < 20 && sun >= lo && sun <= hi;
     if (!ok) failed = true;
     goes = g;
     console.log(`press ${n} (${next}): ${ok ? 'ok' : 'NOT AS MEANT'}; the raft at (${x.toFixed(0)}, ${z.toFixed(0)}), hour ${hour.toFixed(2)}, the sun ${sun.toFixed(1)} deg (meant ${lo} to ${hi}), the weather's wind ${wind.toFixed(2)} m/s (the sails feel ${sails.toFixed(2)}), small waves ${small.toFixed(1)} mm; the dead wind from ${(comes - world).toFixed(0)} s to ${(g - world).toFixed(0)} s from now`);
@@ -116,6 +144,7 @@ var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) 
     if (reflect) await level(`${n}-${name}-level`, name === 'dusk' ? towardSun : name === 'night' ? awayFromMoon : upwind, true);
     nightHour = hour;
   }
+  if (!reflect && !args.includes('--no-sail')) await underSail();
   if (!args.includes('--no-after') && Number.isFinite(goes)) {
     if (reflect) await r(`Sky.Instance.dayByClock = false; Sky.Instance.SetHour(${nightHour}f); return 1;`);
     await r(`GameClock.SetMultiplier(${times}f); return 1;`);

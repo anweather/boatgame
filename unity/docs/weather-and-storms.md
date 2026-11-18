@@ -148,7 +148,16 @@ higher one, so no other setting moves).
 - It scales the weather's own wind in `WeatherCells.Wind` (so the sea's
   memory of the wind goes still too), the land and sea breezes
   (`LandAndSeaBreeze.Blow`) and the floor of the wind felt (`FeltStrength`,
-  0.5 otherwise); `Sky.CalmHere` is the calm where the camera is. None under
+  0.5 otherwise); `Sky.CalmHere` is the calm where the camera is.
+- The wind on the sails (B87): the sea's weather carries the calm's
+  stillness here (`SeaWeather.still`, the same as the floor's, a fog's too),
+  and the wind everything feels (`SeaWeather.Wind`, `Sea.WindAt`: the sails,
+  the pennant, smoke, a torch's flame, spray, the wind's lines and sound)
+  takes level 0's 1 m/s away with it (`FeltSpeed`: below level 1 it runs
+  from `Speeds[0]` times one less the stillness up to level 1's 4 m/s), so in
+  the dead wind the sail feels none. The waves and the small waves still take
+  the wind level's own speed (`WindSpeed`), unchanged; outside a calm the two
+  are the same. None under
   the forced storm or a bench view's held weather (`Systems.weatherTime`
   NaN); the starting wind (B35) still wins until the crew lands.
 - How often: about the set rate in the home waters and on the crossing

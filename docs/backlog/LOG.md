@@ -2715,3 +2715,38 @@ entry is in `docs/backlog/README.md`.
   in view looking straight down (held low at the side). Swimming looking down, the body is 0.65 m off (B19's set-back).
 - For the user: is the fold (the wrap rising to the waist) the look you want, or would you rather see your legs and
   feet more when looking down?
+
+## B87 In a calm the sail hangs: no wind on it (2026-11-18, Done)
+- Did: the cause: the wind everything feels (`Sea.WindAt`: the sails, smoke, a torch, spray, the wind's lines and its
+  sound) was the wind level's speed from the sea's table, and the table's bottom, level 0, is 1 m/s (`Speeds[0]`),
+  so in a dead calm (the weather's wind 0.00) the sail still felt 1 m/s. Now the sea's weather carries the calm's
+  stillness where you are (`SeaWeather.still`, set by `Sky.Felt` from the same value that lowers the floor of the wind
+  felt; a fog's stillness counts too; the starting wind takes it away while it blows), and the felt wind
+  (`SeaWeather.Wind`, `FeltSpeed`) takes level 0's 1 m/s away with it: below level 1 it runs from 1 m/s times one
+  less the stillness up to level 1's 4 m/s. The waves and small waves still take `WindSpeed`, the level's own speed,
+  so they are made as before; outside a calm the two are equal. The pennant now droops toward hanging (80 degrees
+  below level) as the apparent wind falls from 2 to 0.2 m/s; before, it kept its last way when the wind failed.
+- Proved: `node tools/glass.mjs` (Play mode; new: the raft under full sail, manned, set going at 2 m/s in the dead
+  wind, sampled every 10 s for a minute). All four presses: the weather's wind 0.00 m/s, the sails feel 0.00 m/s
+  (the tip, by the same run with the stillness left out: 0.98 to 1.08). Under sail: the wind on the sail 0.000 m/s
+  all minute (the tip's: 0.91 to 1.17); what the raft made good over each 10 s 1.04, 0.61, 0.39, 0.28, 0.22, 0.16
+  m/s, so under 0.2 within the minute (its instant speed swings 0.14 to 0.28 with the swell's to and fro); the
+  pennant 69 deg below level at 10 s, 76 to 81 deg from 30 s on. `CalmTests`: two new tests, in every calm's middle
+  at the five places over 60 hours the sail feels under 0.2 m/s while the waves' speed stays at least level 0's,
+  and with no stillness the felt wind equals the level's speed at every quarter level from 0 to 6.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 28 classes); the core tests (CalmTests 7
+  passed; the whole core run's one failure was the first draft of the new test, since fixed); tool tests (59
+  passed); the quick scripted run (84ca9ffea2f9, the kept hash: only the slowest frames moved) and the full run
+  (d97c2aac9f9f, the kept hash: only the slowest frames moved): no scene of the run plays in a calm, so play there is
+  unchanged, as meant; both kept. Not build and two players: nothing shared or saved changed (the stillness is worked
+  out on each machine from the shared weather), no new MonoBehaviour or asset, and B85 ran it on the PC. Rebased over
+  B84 (the body): compile, the EditMode tests (all passed) and the quick run again (84ca9ffea2f9). Not frame
+  rate: a few multiplications a frame.
+- Not proved: how the hanging pennant looks (no picture; it is a small flag at the masthead).
+- Found on the way: on a crew member's machine (a boat's copy) the pennant never moved at all, before or now: its sail
+  is not run there, so it has no apparent wind; left as it was. With no wind, the raft set going at 2 m/s takes most
+  of a minute to slow under 0.2 m/s (the hull's drag at low speed is small); with the tip's 1 m/s of calm wind it
+  slowed almost the same (0.18 m/s after a minute, sailing before it), so the felt 1 m/s was mostly a matter of the
+  numbers and the pennant. `tools/calm.cs` still prints the small waves' wind (1.00 m/s in the calm) as "wind".
+- For the user: should the pennant droop as it does now (fully by 0.2 m/s, starting at 2 m/s), and is a raft that
+  takes most of a minute to coast to a stop right?

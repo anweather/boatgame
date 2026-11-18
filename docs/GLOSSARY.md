@@ -51,7 +51,8 @@ and the sailing word follows once in brackets.
 
 **Calm** (glassy calm)
 : Now and then the wind dies away over a region about 6 to 9 km across and
-  the sea goes still: the sail hangs and a crew rows or waits (B59, `Calm`).
+  the sea goes still: the sail hangs, with no wind on it at all, and the
+  pennant droops; a crew rows or waits (B59, B87, `Calm`).
   About once every two days at a place (`calmDays`), for 4 to 8 minutes
   (`calmLeast`, `calmMost`), as often in the home waters as anywhere; never
   with a storm overhead or a storm's signs showing, nor where the fronts'

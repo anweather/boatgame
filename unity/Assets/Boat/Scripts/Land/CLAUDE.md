@@ -44,8 +44,10 @@ then the wind comes back as it would. `GLASS` lines in the log.
 
 - `node tools/glass.mjs [folder]` (Play mode): presses it four times; after
   each, the hour, the sun's height, the weather's wind, the wind the sails
-  feel and `tools/calm.cs`'s small waves, and a picture from the raft; then
-  the end of the dead wind and the wind back (the game 8 times as fast).
+  feel (under 0.2 m/s, B87) and `tools/calm.cs`'s small waves, and a picture
+  from the raft; then the raft under full sail set going at 2 m/s, its speed,
+  the wind on its sail and its pennant's droop every 10 s for a minute
+  (`--no-sail` leaves it out); then the end of the dead wind and the wind back (the game 8 times as fast).
 - `node tools/net.mjs <folder> 130 local glass`: begun wrecked, the raft made
   with both aboard, the host presses four times 20 s apart; each machine's
   hour, sun, calm and raft 8 s after each press, and where the joiner is.

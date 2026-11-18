@@ -640,6 +640,7 @@ public partial class Sky : MonoBehaviour
         w.windStrength = felt.windStrength;
         w.windToward = felt.windToward;
         w.gusts = felt.gusts;
+        w.still = felt.still;
         sea.weather = w;
     }
 
@@ -696,6 +697,7 @@ public partial class Sky : MonoBehaviour
         w.windToward = new Vector2(steady.x * Mathf.Cos(turn) - steady.y * Mathf.Sin(turn), steady.x * Mathf.Sin(turn) + steady.y * Mathf.Cos(turn));
         w.windStrength = Mathf.Lerp(BreezeNow(time, felt), w.windStrength, k);
         w.gusts = Mathf.Lerp(0.15f, w.gusts, k);
+        w.still *= k;
         return w;
     }
 
@@ -705,6 +707,7 @@ public partial class Sky : MonoBehaviour
     static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm)
     {
         w.windStrength = FeltStrength(wind, h, calm);
+        w.still = calm;
         w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
         return w;

@@ -121,6 +121,8 @@ public class Boat : MonoBehaviour
     float yardAhead = 1f;
     float sailFill, sailShiver; // how full the wind has it (signed: + to starboard), and how much it is shivering
     Transform sailVisual, boomVisual, pennant, bilgeVisual, tillerVisual, rig;
+    Vector3 pennantWay = Vector3.back;
+    public const float PennantHangs = 80f, PennantLimpBelow = 0.2f, PennantStreamsFrom = 2f;
     float mastLoad;
     Vector3 dryCentre, dryInertia;
     Quaternion dryInertiaRotation;
@@ -700,9 +702,11 @@ public class Boat : MonoBehaviour
         float flutter = Sail.Luffing ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
         boomVisual.localRotation = Quaternion.Euler(0f, -(Sail.Boom + flutter), 0f);
         ShapeSail(GameClock.Step);
-        // The pennant at the masthead streams with the apparent wind.
-        var w = Sail.ApparentWind;
-        if (w.sqrMagnitude > 0.01f) pennant.localRotation = Quaternion.LookRotation(new Vector3(w.x, 0f, w.z), Vector3.up);
+        var w = new Vector3(Sail.ApparentWind.x, 0f, Sail.ApparentWind.z);
+        if (remote) return;
+        if (w.sqrMagnitude > 0.01f) pennantWay = w.normalized;
+        float droop = PennantHangs * Mathf.Deg2Rad * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PennantLimpBelow, PennantStreamsFrom, w.magnitude)));
+        pennant.localRotation = Quaternion.LookRotation(pennantWay * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);
     }
 
     // The water in the hull: a level surface as high as it's filled, run to the low side. A crew can

@@ -33,6 +33,11 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   a yard across the mast with no boom and a sheet (the rope that sets the
   sail's angle) at each lower corner, and the yard is hauled up and let down.
   Another sail is fitted with `Boat.Fit` (`../Land/CLAUDE.md`).
+- **The pennant (B87):** at the masthead it streams with the apparent wind,
+  and droops toward hanging (80 degrees below level) as that falls from 2 m/s
+  to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):
+  in a calm with the raft still, it hangs. Only on the machine running the
+  boat; a copy's pennant stays as it was built.
 - **Spares and stowing:** `Boat.Spare`, `HasSpare` (the raft starts with no
   spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.
 - **Netcode** holds a body kinematic until spawned: anything measured from a
