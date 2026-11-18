@@ -2698,7 +2698,11 @@ entry is in `docs/backlog/README.md`.
   run on one rebuilt scene, tip and branch: every line identical but the slowest frames, one number c5411386026e on
   both (the body's bones are not moved, only cloth added). Kept files not committed (rebuilt scene, T04). Build and
   two players skipped: no playing together, saves, settings or startup touched, no new MonoBehaviour or asset, and
-  B83 ran it on this machine. Frame rate skipped: no bench view draws one's own body (the views are free cameras),
+  B83 ran it on this machine. Rebased over B82 (rocks) and B81 (the path): compile, the tests (all passed), tool tests,
+  lint and `looking-down.mjs` (as meant, every pose 0%) again; the quick run (a12a561644e5) against the Mac's kept
+  quick file: the crossing and the tie-up identical, scene 14 139 m (137), scene 2 75 m (73), the storm 14 m (38, as
+  B83 found it from the rebuilt scene). Rebased again over B85 (palm trunks): compile, the tests, tool tests, lint
+  and the quick run again, its one number the same (a12a561644e5). Frame rate skipped: no bench view draws one's own body (the views are free cameras),
   and the change is one 32-triangle mesh on one's own body.
 - Not proved: whether the fold reads as natural to the user (pictures, before beside after, in
   `docs/backlog/pictures/B84/`: standing, walking, running, wading, swimming, carrying a log, the mast, a torch and
@@ -2706,7 +2710,8 @@ entry is in `docs/backlog/README.md`.
   each machine for its own body only, so nothing is shared).
 - Found on the way: the Mac's clone had no robot figure, so its scripted runs left out the body lines; copied in
   (models and motions only: the pack's editor scripts need Cinemachine and stop the Editor compiling), so the Mac's
-  next kept files gain the body fields and their one number moves once with no play changed. The carried torch is not
+  next kept files gain the body fields and their one number moves once with no play changed. Rebuilding the scene
+  since B81 writes `_Worn` into `Materials/Land.mat` (not committed by B81; reverted here, not mine to commit). The carried torch is not
   in view looking straight down (held low at the side). Swimming looking down, the body is 0.65 m off (B19's set-back).
 - For the user: is the fold (the wrap rising to the waist) the look you want, or would you rather see your legs and
   feet more when looking down?
