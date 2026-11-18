@@ -249,15 +249,14 @@ now; releases only when asked). From 2026-11-16 and 17:
    and coasting fine; fewer storms in sight from home (B101); a raft at the dock safe in any storm (B102);
    gusts come as a band you see, and throw an empty-handed player off (B103); the reef by the dock stays a
    lesson; the lee surf a third is right; under water much quieter (B104); storms drift with the wind
-   (B105); a world begins about 7:00 (B106); great storms get both wind and seas (B107). Pictures for the user's phone:
+   (B105); a world begins about 7:00 (B106); great storms get both wind and seas (B107);
+   lightning varies by storm (B108). Pictures for the user's phone:
    https://claude.ai/artifact/X58bafJfDFoxeKhyyqiSdK (rocks, path, palms still to answer).
 4. **Ask the user**, none blocking:
    - The storms (B50), two left: the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on an
      exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
-   - The storm's look (B07): lightning about every 7 s at a storm's height, every storm; a storm at dusk black
-     but for the flashes. Pictures: `docs/backlog/pictures/B07/`. A first pass, not "the perfect storm" yet.
-   - The lower-detail settings the Mac proposed, and the study's eight questions.
+   - The study's eight questions (X01, `docs/studies/5e-effects-engine.md`).
    - To play for twenty minutes (P01): nobody has yet.
 
 ## How to work here
