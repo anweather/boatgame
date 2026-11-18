@@ -21,9 +21,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T07 | A second Unity Editor on the PC, so two builders work there at once: a second clone, one graphics measurement at a time, and a second PC lane | S | done | builder (pc2) |  |  | `docs/backlog/T07-a-second-editor-on-the-pc.md` |
 | T09 | Small tool fixes: tour-editor.mjs parses; flax and loom take the lock; bench waits while the other Editor draws; editview's first run, surf.mjs shots and sky.mjs's Play mode | S | ready | builder (pc) | T07 |  | `docs/backlog/T09-small-tool-fixes.md` |
 | T10 | Split the Sea folder by area (the sea, the clock, the weather, the sky, the islands), each subfolder with its own CLAUDE.md beside its code | S | ready | builder (pc) | T08, W01 |  | `docs/backlog/T10-split-the-sea-folder.md` |
-| T12 | Plain rules into the core: life, rocks, the village's and shrine's plans; the rule for new code: plan in plain C#, draw in Unity (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/T12-life-and-rules-in-the-core.md` |
+| T12 | Plain rules into the core: life, rocks, the village's and shrine's plans; the rule for new code: plan in plain C#, draw in Unity (the user) | S | done | builder (pc) |  |  | `docs/backlog/T12-life-and-rules-in-the-core.md` |
 | T11 | A raft that sails in the core, so sailing is proved without Unity: split into specs first (a split node) | S | done | curator | T12 |  | `docs/backlog/T11-a-raft-in-the-core.md` |
-| T13 | The boat's forces (sail, oars, motor, rudder, anchor) through a small body interface, not the Rigidbody, and built in the core (the user: boat first) | S | doing | builder (cloud) | T12 |  | `docs/backlog/T13-the-boats-forces-through-a-seam.md` |
+| T13 | The boat's forces (sail, oars, motor, rudder, anchor) through a small body interface, not the Rigidbody, and built in the core (the user: boat first) | S | done | builder (pc) | T12 |  | `docs/backlog/T13-the-boats-forces-through-a-seam.md` |
 | T14 | The hull's floating, drag and the water aboard as plain classes in the core | S | doing | builder (cloud) | T13 |  | `docs/backlog/T14-the-hull-in-the-water-in-the-core.md` |
 | T15 | A raft that moves in the core: a plain rigid body and the boat's step out of Boat.FixedUpdate | S | ready | builder (pc) | T14 |  | `docs/backlog/T15-a-raft-that-moves-in-the-core.md` |
 | T16 | Sailing's quick run without Unity: the first trip, a calm, the swell, in seconds in the core | S | ready | builder (pc) | T15 |  | `docs/backlog/T16-the-quick-run-without-unity.md` |
@@ -84,7 +84,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B106 | A new world begins about 7:00, so the first landing is in daylight (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B106-the-world-begins-at-seven.md` |
 | B107 | Great storms have both the stronger wind and the 6 to 8 m seas (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B107-great-storms-wind-and-seas.md` |
 | B108 | Lightning varies by storm: none in a weak squall, often in a great storm (the user) | S | done | builder (pc) |  |  | `docs/backlog/B108-lightning-varies-by-storm.md` |
-| B109 | Every storm has its own id (two sites can share one today, found by B105) | S | doing | builder (cloud) | B105 |  | `docs/backlog/B109-storm-ids-unique.md` |
+| B109 | Every storm has its own id (two sites can share one today, found by B105) | S | done | builder (pc) | B105 |  | `docs/backlog/B109-storm-ids-unique.md` |
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | S | ready | builder (pc) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
 | B112 | The raft keeps its way in the new swell (it loses way under sail since H02: leaving the village went backwards) | S | ready | builder (pc) |  |  | `docs/backlog/B112-sailing-in-the-swell.md` |

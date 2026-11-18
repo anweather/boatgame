@@ -3041,3 +3041,32 @@ entry is in `docs/backlog/README.md`.
   the game now draws.
 - For the user: is the swell's feel right when it lifts the raft about a metre but rolls it only about a degree?
   Should it be steeper (shorter or higher) so the heading shows in the roll?
+
+## The batch B109, T12, T13: three branches built in the cloud, merged on the PC together (2026-11-18)
+- Did: put B109 (its own commit only, the storm stack under it being merged already), T12 and T13 onto the tip at
+  once and checked the whole once. T12 and T13 both added BoatDesign to the core's project and Unity's Header
+  attribute to the shim: each is now listed once (the Header kept is T13's, for fields and properties). Took 24 min
+  from fetch to the last check; one branch at a time would have run compile, the tests and the quick run three times
+  and the full run, build and two players at least twice: about an hour.
+- Layers (once, on the three together): compile; EditMode tests (32 classes; one failure, below, fixed); `dotnet test
+  core` (135 passed, 7 min); lint (no errors); the quick run (9cdc38de7e82, the tip's kept); the full run
+  (00a6da0ac5d1, the tip's kept: nothing moved, not even the storm scenes' sound, only the slowest frames); build and
+  two players (`net.mjs` 30: 22 moments, the raft at most 0.43 m apart, both see 2, rudder 35, blade 35 on both);
+  frame rate (below).
+- Found on the way: B109's new test wrote its line with `TestContext.WriteLine`, which throws in the Editor's runner
+  (`tools/tests.cs` has no NUnit context): changed to `TestContext.Out?.WriteLine` as the other storm tests, then
+  StormTests 18 of 18 in the Editor, the same storm counts and sums as the core's. A cloud builder cannot see this;
+  `dotnet test core` passes either way.
+
+## B109 Every storm has its own id (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved: StormTests.EveryStormHasItsOwnId in the core and in the Editor (453 storms, 7895 sightings, no id shared).
+  Both scripted runs' hashes unchanged: the storm scenes' lightning did not move in what they measure.
+
+## T12 Plain rules into the core: birds, fish, boat designs, the hull's shell (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved: the core builds and runs BirdTests, FishTests, SeaAndHullTests; the Editor's SeaAndHullTests 15 of 15;
+  both scripted runs unchanged (the hulls' meshes made from HullPlan the same).
+
+## T13 The boat's forces through a plain body (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved: both scripted runs' hashes unchanged (every force the same sum in the same order). Frame rate, median of
+  three 20 s runs at 2560x1440: aboard-fair 353.4 fps (H02's tip 346.7), fair-sea 300.1 (294.4); Boat.FixedUpdate
+  0.01 to 0.02 ms a frame, as before.
