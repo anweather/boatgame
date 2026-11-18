@@ -2855,6 +2855,9 @@ entry is in `docs/backlog/README.md`.
   chaotic scene), the mast stepped. In the full run the first crossing arrives a second later (6 min 09 s, 641 m),
   the raft is made fast to post 1 instead of post 0, and from there the new mast is carried back but "let go but
   not stepped; the mast still broken", and the later scenes move with it.
+  Rebased over B86 (waist-deep water) and B94 (wet sand), the scene rebuilt: compile, the EditMode tests (all
+  passed, 30 classes), the quick run (8d5203d01f0b) and the full run (e81c0bd535ed), both kept: the mast is
+  stepped in both, which is again what the scene's make-up decides, not the fog.
 - Not proved: how it looks, which is the user's to judge (the pictures). The wall is a band with ragged tops, not a
   billowing bank; it is drawn only while a haze is up where you are, so a bank seen from clear air further off is
   not drawn. The fog's grey is the sky's horizon colour made grey, so a fog at dusk is dark grey.
