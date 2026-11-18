@@ -13,7 +13,7 @@ public static partial class WeatherAhead
     public struct Moment
     {
         public double world, weather;
-        public float hour, sunHeight, strength, storm, ownStrength, calm, still, fog, see;
+        public float hour, sunHeight, strength, seaStrength, storm, ownStrength, calm, still, fog, see;
         public Vector2 wind, own;
         public LandAndSeaBreeze.Here breeze;
     }
@@ -34,7 +34,7 @@ public static partial class WeatherAhead
         return new Moment
         {
             world = world, weather = weather, hour = hour, sunHeight = Sky.SunDirection(hour, latitude).y,
-            strength = Sky.FeltStrength(wind, l, still), storm = l.storm, wind = wind, own = own, ownStrength = Sky.FeltStrength(own, l, still), breeze = breeze, calm = calm,
+            strength = Sky.FeltStrength(wind, l, still), seaStrength = Sky.SeaStrength(wind, l, still), storm = l.storm, wind = wind, own = own, ownStrength = Sky.FeltStrength(own, l, still), breeze = breeze, calm = calm,
             still = still, fog = fog.fog, see = global::Fog.SeeFar(fog, pace),
         };
     }
@@ -122,7 +122,7 @@ public static partial class WeatherAhead
         for (int j = 0; j < SeaWaves.Lags.Length; j++)
         {
             var m = At(seed, place, world - SeaWaves.Lags[j], pace, 0f, 15f, s);
-            var felt = new SeaWeather { windStrength = m.strength, windToward = m.wind.sqrMagnitude > 0.01f ? m.wind.normalized : Vector2.right };
+            var felt = new SeaWeather { windStrength = m.strength, seaBelow = m.strength - m.seaStrength, windToward = m.wind.sqrMagnitude > 0.01f ? m.wind.normalized : Vector2.right };
             if (j == 0) weather = felt;
             waves.WindSea(felt, scratch);
             for (int i = 0; i < energy.Length; i++) energy[i] += memory[SeaWaves.Band(i), j] * scratch[i];

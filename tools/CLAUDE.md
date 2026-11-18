@@ -190,7 +190,7 @@ ends with a count a class and the number of classes.
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Mathf` and `Color` (Unity's own formulas);
-- runs `StormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
+- runs `StormTests`, `GreatStormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
   `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests` and
   `SeaAndHullTests` and checks the Editor's
   kept answers (`core/Tests/editor-numbers.txt`): storms, the stormy seas, the

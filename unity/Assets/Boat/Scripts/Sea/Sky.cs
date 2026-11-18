@@ -618,6 +618,12 @@ public partial class Sky : MonoBehaviour
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
         hazeFelt = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
+        if (sea != null && !driveSea && sea.weather.seaBelow != 0f)
+        {
+            var byHand = sea.weather;
+            byHand.seaBelow = 0f;
+            sea.weather = byHand;
+        }
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
         var own = Felt(sea.weather, windHere, h, StillHere, seed, Pace.WeatherNow);
@@ -644,6 +650,7 @@ public partial class Sky : MonoBehaviour
         w.windToward = felt.windToward;
         w.gusts = felt.gusts;
         w.still = felt.still;
+        w.seaBelow = felt.seaBelow;
         sea.weather = w;
     }
 
@@ -701,6 +708,7 @@ public partial class Sky : MonoBehaviour
         w.windStrength = Mathf.Lerp(BreezeNow(time, felt), w.windStrength, k);
         w.gusts = Mathf.Lerp(0.15f, w.gusts, k);
         w.still *= k;
+        w.seaBelow *= k;
         return w;
     }
 
@@ -711,6 +719,7 @@ public partial class Sky : MonoBehaviour
     {
         w = SeaWaves.WithFarSwell(w, seed, weather);
         w.windStrength = FeltStrength(wind, h, calm);
+        w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
         w.still = calm;
         w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;

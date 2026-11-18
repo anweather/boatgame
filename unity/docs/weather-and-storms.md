@@ -262,6 +262,22 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   or great; what follows from the size: the wind (`Sky.StormWind`), the dark
   (`Local.Dark`), the rain (`Local.Rain`), the lightning (`Storms.Flash`), how
   early the signs begin (`Storms.Lead`).
+- A great storm's heart blows harder than the sea it raises (B107): the
+  wind felt (sails, foam, spray, sound, gusts) is `Sky.StormWind` (light 2.6
+  to 3, middling to 5.05 at 0.75, great 5.5 at 0.8 to 5.9 at 1), the waves
+  follow `Sky.StormSeaWind` (the same up to 0.75; great 5.05 to 5.08), carried
+  to the sea as `SeaWeather.seaBelow` (the felt wind less the sea's;
+  `SeaStrength` is what `SeaWaves.WindSea` raises). Had the waves followed the
+  felt wind they would stand 9 to 12 m. Light and middling storms blow and
+  raise their seas as before, to the last bit, but where a great storm's edge
+  mixes in (and in the stormy seas a light one straight after a great one
+  starts on its lower sea). Seed 1 (`GreatStormTests`): at across60 (size
+  0.82) wind 5.13 and seas 7.04 m before, 5.53 and 6.69 m now; at seasout
+  (0.95) 5.28 and 7.70 m, now 5.79 and 6.76 m; at the stormy seas' middle
+  (0.96, 17.5 min overhead) 5.30 and 9.16 m, now 5.82 and 7.90 m. Every great
+  storm at full strength over 60 hours of the world: 6.67 to 6.81 m in the open,
+  7.77 to 7.96 m in the stormy seas (before 6.94 to 7.96 and 8.12 to 9.39).
+  Set a sea by hand (`driveSea` off) and `seaBelow` goes to 0.
 - The stormy seas: `Storms.SeasMiddle`, `SeasRadius`, `Seas` (how much of
   them a place is).
 - The home waters (B55): `Storms.Home` (how much of them a place is), `Kept`
