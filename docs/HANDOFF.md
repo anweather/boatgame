@@ -114,6 +114,10 @@ Since the last handoff:
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
   as above, bent by the swell, never more than 70% reflected; at night the stars show in it; a far storm's lightning
   is only a faint glow on the water toward it, a near one still lights the water. `tools/glass.mjs --reflect`.
+- **Rocks on the islands** (B82): boulders and outcrops on the land, from the seed: outcrops on the high ground,
+  boulders on the slopes, scree at the foot of steep ground, stones on the beaches; none on a cay, many on an islet.
+  Solid, to walk round or climb over; one mesh an island, built with its ground (`IslandRocks`). 139 on the home
+  island. `RockTests.Table(1)`.
 - **See past the sail** (B77, the user's playtest): aboard, the sail goes see-through in a fine screen-door pattern
   where it is within a few metres of your eyes and near the middle of your view, so the way ahead shows through
   (81% of it); its edges, its shadow and how everyone else sees it are unchanged (`SailSeeThrough`, `Boat/Sail`).

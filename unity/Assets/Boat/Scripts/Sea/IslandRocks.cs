@@ -1,0 +1,356 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The rocks on an island's land (B82): outcrops on the high ground, boulders on the steep slopes and a few
+// lone ones on the grass, scree at the foot of steep ground and stones on the beaches; none on a cay. Where
+// each lies, its size and its shape are the island's seed's (D2). Each is a jagged faceted lump made from
+// numbers (the 5e game's RockSpire, reworked), set on the island's own ground as drawn, every point of its
+// foot just under it. All of an island's rocks are one mesh, worked out with its ground on another thread;
+// far off only the big ones are drawn.
+public static class IslandRocks
+{
+    public enum Kind { Outcrop, Boulder, Scree, Stone }
+
+    public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f;
+    public const int Most = 700;
+
+    public static bool Hidden { get; set; }
+
+    public struct Rock
+    {
+        public Kind kind;
+        public Vector3 at, size;
+        public Quaternion turn;
+        public int first, count;
+    }
+
+    public sealed class Made
+    {
+        public readonly List<Rock> rocks = new();
+        public Vector3[] verts, normals, farVerts, farNormals;
+        public Color[] colors, farColors;
+        public int[] tris, farTris;
+    }
+
+    public static float GroundAt(float[] heights, int n, float step, float half, Vector2 local)
+    {
+        float fx = (local.x + half) / step, fz = (local.y + half) / step;
+        int i = Mathf.Clamp(Mathf.FloorToInt(fx), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt(fz), 0, n - 2);
+        float u = Mathf.Clamp01(fx - i), v = Mathf.Clamp01(fz - j);
+        float a = heights[j * n + i], b = heights[j * n + i + 1], c = heights[(j + 1) * n + i], d = heights[(j + 1) * n + i + 1];
+        return u + v <= 1f ? a + u * (b - a) + v * (c - a) : d + (1f - u) * (c - d) + (1f - v) * (b - d);
+    }
+
+    public static Made Build(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
+    {
+        var made = new Made();
+        bool any = plan.kind != IslandKind.Cay && !Hidden;
+        var verts = new List<Vector3>(any ? 32768 : 0);
+        var tris = new List<int>(any ? 32768 : 0);
+        if (any)
+        {
+            float half = plan.half, peak = 0f;
+            foreach (float h in heights) peak = Mathf.Max(peak, h);
+            float Ground(Vector2 l) => GroundAt(heights, n, step, half, l);
+            int cells = Mathf.FloorToInt(half * 2f / Cell), index = 0;
+            for (int cz = 0; cz < cells; cz++)
+                for (int cx = 0; cx < cells && made.rocks.Count < Most; cx++, index++)
+                {
+                    var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
+                    float h = Ground(local);
+                    if (h < 0.35f) continue;
+                    var normal = NormalAt(Ground, local);
+                    float slope = Mathf.Sqrt(1f / (normal.y * normal.y) - 1f);
+                    if (!Choose(plan, local, h, slope, peak, Ground, U(plan, index, 3), out var kind)) continue;
+                    if (!Clear(plan, local, clearOf)) continue;
+                    var size = SizeOf(kind, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
+                    if (!Apart(made.rocks, local, size.x)) continue;
+                    var up = Vector3.Lerp(Vector3.up, normal, TiltOf(kind)).normalized;
+                    var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
+                    if (!Lay(plan.seed * 7919 + index, kind, local, size, turn, Ground, verts, tris, out var rock)) continue;
+                    made.rocks.Add(rock);
+                }
+        }
+        made.verts = verts.ToArray();
+        made.tris = tris.ToArray();
+        made.normals = FlatNormals(made.verts);
+        made.colors = Colours(made.rocks, made.verts.Length);
+        int far = 0;
+        foreach (var r in made.rocks)
+            if (r.size.x >= FarFrom) far += r.count;
+        made.farVerts = new Vector3[far];
+        made.farNormals = new Vector3[far];
+        made.farColors = new Color[far];
+        made.farTris = new int[far];
+        int at = 0;
+        foreach (var r in made.rocks)
+        {
+            if (r.size.x < FarFrom) continue;
+            System.Array.Copy(made.verts, r.first, made.farVerts, at, r.count);
+            System.Array.Copy(made.normals, r.first, made.farNormals, at, r.count);
+            System.Array.Copy(made.colors, r.first, made.farColors, at, r.count);
+            at += r.count;
+        }
+        for (int k = 0; k < far; k++) made.farTris[k] = k;
+        return made;
+    }
+
+    static float U(IslandPlan plan, int index, int salt) => Islands.Unit(plan.seed * 31 + salt * 1013, 700000 + index);
+
+    static Vector3 NormalAt(System.Func<Vector2, float> ground, Vector2 local)
+    {
+        const float d = 2f;
+        float dx = (ground(local + new Vector2(d, 0f)) - ground(local - new Vector2(d, 0f))) / (2f * d);
+        float dz = (ground(local + new Vector2(0f, d)) - ground(local - new Vector2(0f, d))) / (2f * d);
+        return new Vector3(-dx, 1f, -dz).normalized;
+    }
+
+    static bool Choose(IslandPlan plan, Vector2 local, float h, float slope, float peak, System.Func<Vector2, float> ground, float roll, out Kind kind)
+    {
+        kind = Kind.Stone;
+        var world = plan.centre + local;
+        float clump = Mathf.Clamp01(IslandPlan.Noise(world * 0.035f + new Vector2(311f, 97f)) * 1.6f + 0.5f);
+        clump *= clump;
+        if (h < BeachTop)
+        {
+            if (slope > 0.25f) return false;
+            kind = Kind.Stone;
+            float beach = plan.kind == IslandKind.Atoll ? 0.12f : plan.kind == IslandKind.Islet ? 0.5f : 0.45f;
+            return roll < beach * clump;
+        }
+        if (h < 1.6f || plan.kind == IslandKind.Atoll) return false;
+        float rise = peak > 0f ? h / peak : 0f;
+        bool crag = plan.kind == IslandKind.Islet;
+        float chance;
+        if (rise > 0.55f && slope < (crag ? 1.3f : 0.75f))
+        {
+            kind = Kind.Outcrop;
+            chance = (crag ? 0.4f : 0.25f) * (0.4f + clump);
+        }
+        else if (slope > 0.45f)
+        {
+            kind = Kind.Boulder;
+            chance = (crag ? 0.6f : 0.4f) * (0.3f + clump);
+        }
+        else if (Foot(ground, local, h))
+        {
+            kind = Kind.Scree;
+            chance = 0.5f * (0.3f + clump);
+        }
+        else
+        {
+            kind = Kind.Boulder;
+            chance = 0.04f * clump;
+        }
+        return roll < chance;
+    }
+
+    static bool Foot(System.Func<Vector2, float> ground, Vector2 local, float h)
+    {
+        for (int k = 0; k < 8; k++)
+        {
+            float a = k * Mathf.PI / 4f;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            if (ground(local + way * 9f) - h > 4.5f && ground(local + way * 4.5f) - h > 1.6f) return true;
+        }
+        return false;
+    }
+
+    static bool Clear(IslandPlan plan, Vector2 local, List<Vector2> clearOf)
+    {
+        var world = plan.centre + local;
+        if (plan.villageRound > 0f)
+        {
+            var v = world - plan.village;
+            if (v.magnitude < plan.villageRound * 1.6f) return false;
+            float along = Vector2.Dot(v, plan.villageWay);
+            float toDock = Vector2.Dot(plan.dockFrom - plan.village, plan.villageWay) + 12f;
+            if (along > 0f && along < toDock && (v - plan.villageWay * along).magnitude < 10f) return false;
+        }
+        if (clearOf != null)
+            foreach (var c in clearOf)
+                if ((c - local).sqrMagnitude < 4.5f * 4.5f) return false;
+        return true;
+    }
+
+    static bool Apart(List<Rock> rocks, Vector2 local, float wide)
+    {
+        foreach (var r in rocks)
+        {
+            float d = (new Vector2(r.at.x, r.at.z) - local).magnitude;
+            if (d < (r.size.x + wide) * 0.42f) return false;
+        }
+        return true;
+    }
+
+    static Vector3 SizeOf(Kind kind, float a, float b, float c)
+    {
+        switch (kind)
+        {
+            case Kind.Outcrop:
+                {
+                    float wide = Mathf.Lerp(3f, 7f, a * a);
+                    return new Vector3(wide, wide * Mathf.Lerp(0.6f, 1.1f, b), wide * Mathf.Lerp(0.6f, 0.9f, c));
+                }
+            case Kind.Boulder:
+                {
+                    float wide = Mathf.Lerp(1f, 2.6f, a);
+                    return new Vector3(wide, wide * Mathf.Lerp(0.5f, 0.8f, b), wide * Mathf.Lerp(0.7f, 1f, c));
+                }
+            case Kind.Scree:
+                {
+                    float wide = Mathf.Lerp(0.5f, 1.4f, a);
+                    return new Vector3(wide, wide * Mathf.Lerp(0.45f, 0.7f, b), wide * Mathf.Lerp(0.7f, 1f, c));
+                }
+            default:
+                {
+                    float wide = Mathf.Lerp(0.35f, 1.5f, a * a);
+                    return new Vector3(wide, wide * Mathf.Lerp(0.4f, 0.6f, b), wide * Mathf.Lerp(0.7f, 1f, c));
+                }
+        }
+    }
+
+    static float TiltOf(Kind kind) => kind == Kind.Outcrop ? 0.35f : kind == Kind.Boulder ? 0.5f : 0.7f;
+
+    readonly struct Form
+    {
+        public readonly int sides, rings;
+        public readonly float rough, lean, swell, narrow, bump;
+
+        public Form(int sides, int rings, float rough, float lean, float swell, float narrow, float bump)
+        {
+            this.sides = sides;
+            this.rings = rings;
+            this.rough = rough;
+            this.lean = lean;
+            this.swell = swell;
+            this.narrow = narrow;
+            this.bump = bump;
+        }
+
+        public float Radius(float up) => 0.5f * (0.88f + swell * Mathf.Sin(Mathf.PI * up)) * (1f - narrow * up * up);
+    }
+
+    static Form FormOf(Kind kind) => kind switch
+    {
+        Kind.Outcrop => new Form(7, 4, 0.42f, 0.16f, 0.1f, 0.55f, 0.5f),
+        Kind.Boulder => new Form(8, 3, 0.26f, 0.06f, 0.25f, 0.5f, 0.35f),
+        _ => new Form(6, 2, 0.3f, 0.04f, 0.2f, 0.5f, 0.3f),
+    };
+
+    static bool Lay(int seed, Kind kind, Vector2 local, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris, out Rock rock)
+    {
+        rock = default;
+        var rng = new System.Random(seed);
+        float R() => (float)rng.NextDouble();
+        var form = FormOf(kind);
+        var leanWay = new Vector2(R() - 0.5f, R() - 0.5f).normalized * form.lean;
+        float spin = R() * Mathf.PI * 2f, twist = (R() - 0.5f) * 0.6f;
+        var rows = new Vector3[form.rings + 1][];
+        for (int k = 0; k <= form.rings; k++)
+        {
+            float up = k / (float)form.rings;
+            var middle = new Vector3(leanWay.x * up * up, up, leanWay.y * up * up);
+            float bump = k == 0 ? 0f : form.bump / form.rings;
+            var ring = new Vector3[form.sides];
+            for (int i = 0; i < form.sides; i++)
+            {
+                float a = spin + twist * up + (i + (R() - 0.5f) * 0.5f) * Mathf.PI * 2f / form.sides;
+                float r = form.Radius(up) * (1f - form.rough * 0.5f + form.rough * R());
+                ring[i] = middle + new Vector3(Mathf.Cos(a) * r, k == form.rings ? (R() - 0.5f) * bump * 0.5f : (R() - 0.5f) * bump, Mathf.Sin(a) * r);
+            }
+            rows[k] = ring;
+        }
+        var top = Mean(rows[form.rings]) + new Vector3(0f, 0.04f + R() * 0.06f, 0f);
+        var bottom = Mean(rows[0]);
+        Vector3 Placed(Vector3 p) => turn * Vector3.Scale(p, size);
+
+        float lift = float.MinValue;
+        foreach (var p in rows[0])
+        {
+            var q = Placed(p);
+            lift = Mathf.Max(lift, q.y - ground(local + new Vector2(q.x, q.z)));
+        }
+        var centre = Placed(bottom);
+        lift = Mathf.Max(lift, centre.y - ground(local + new Vector2(centre.x, centre.z)));
+        float y = -lift - Mathf.Min(Sunk, size.y * 0.15f);
+        var at = new Vector3(local.x, y, local.y);
+        foreach (var p in rows[0])
+        {
+            var q = Placed(p);
+            if (ground(local + new Vector2(q.x, q.z)) < (kind == Kind.Stone ? 0.2f : FootAbove)) return false;
+        }
+        if (kind == Kind.Stone)
+        {
+            float highest = float.MinValue, low = float.MaxValue;
+            foreach (var p in rows[0])
+            {
+                var q = Placed(p);
+                float g = ground(local + new Vector2(q.x, q.z));
+                highest = Mathf.Max(highest, g);
+                low = Mathf.Min(low, g);
+            }
+            if (highest > WashUp.AboveSea - 0.05f && low < WashUp.AboveSea + WashedUpClear) return false;
+        }
+        if (at.y + Placed(top).y - ground(local) < size.y * 0.45f) return false;
+        var lowest = Vector3.positiveInfinity;
+        foreach (var ring in rows)
+            foreach (var p in ring)
+            {
+                var q = Placed(p);
+                if (q.y < lowest.y) lowest = q;
+            }
+        if (Placed(bottom).y < lowest.y) lowest = Placed(bottom);
+        if (Mathf.Abs(at.y + lowest.y - ground(local + new Vector2(lowest.x, lowest.z))) > Lowest) return false;
+
+        int first = verts.Count;
+        void Face(Vector3 p0, Vector3 p1, Vector3 p2)
+        {
+            tris.Add(verts.Count); verts.Add(at + Placed(p0));
+            tris.Add(verts.Count); verts.Add(at + Placed(p1));
+            tris.Add(verts.Count); verts.Add(at + Placed(p2));
+        }
+        int sides = form.sides;
+        for (int k = 0; k < form.rings; k++)
+            for (int i = 0; i < sides; i++)
+            {
+                int j = (i + 1) % sides;
+                Face(rows[k][i], rows[k + 1][i], rows[k][j]);
+                Face(rows[k][j], rows[k + 1][i], rows[k + 1][j]);
+            }
+        var crown = rows[form.rings];
+        for (int i = 0; i < sides; i++) Face(crown[i], top, crown[(i + 1) % sides]);
+        for (int i = 0; i < sides; i++) Face(rows[0][(i + 1) % sides], bottom, rows[0][i]);
+        rock = new Rock { kind = kind, at = at, size = size, turn = turn, first = first, count = verts.Count - first };
+        return true;
+    }
+
+    static Vector3 Mean(Vector3[] ring)
+    {
+        var sum = Vector3.zero;
+        foreach (var p in ring) sum += p;
+        return sum / ring.Length;
+    }
+
+    static Vector3[] FlatNormals(Vector3[] verts)
+    {
+        var normals = new Vector3[verts.Length];
+        for (int k = 0; k + 2 < verts.Length; k += 3)
+        {
+            var nrm = Vector3.Cross(verts[k + 1] - verts[k], verts[k + 2] - verts[k]).normalized;
+            normals[k] = normals[k + 1] = normals[k + 2] = nrm;
+        }
+        return normals;
+    }
+
+    static Color[] Colours(List<Rock> rocks, int count)
+    {
+        var colors = new Color[count];
+        foreach (var r in rocks)
+        {
+            float bare = r.kind == Kind.Outcrop ? 0.88f : r.kind == Kind.Boulder ? 0.8f : r.kind == Kind.Scree ? 0.92f : 0.82f;
+            for (int k = 0; k < r.count; k++) colors[r.first + k] = new Color(0f, bare, 0f, 1f);
+        }
+        return colors;
+    }
+}

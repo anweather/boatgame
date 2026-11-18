@@ -389,6 +389,12 @@ and the sailing word follows once in brackets.
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
 
+**Rocks** (on the land)
+: The boulders and outcrops on an island's land (B82): outcrops on the high
+  ground, boulders on the slopes, scree at the foot of steep ground, stones
+  on the beaches; solid, to walk round or climb over. Not the **rocks off
+  the shore**, which lie just under the water as a danger to a hull.
+
 **Roost**
 : Where a bird spends the night on its island, in trees or on open ground by
   its kind. Flying to it at dusk, a bird shows the way to land (D14).

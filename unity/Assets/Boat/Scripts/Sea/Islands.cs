@@ -51,6 +51,7 @@ public class Islands : MonoBehaviour
         public Unity.Mathematics.float4[] shoreWays;
         public List<PalmAt> palms;
         public List<Vector3> flax;
+        public IslandRocks.Made rocks;
     }
 
     sealed class Built
@@ -59,11 +60,11 @@ public class Islands : MonoBehaviour
         public Task<Ground> making;
         public Task baking;
         public GameObject root;
-        public Mesh mesh, far;
+        public Mesh mesh, far, rocks, rocksFar;
         public Texture2D map, ways;
         public Vector4 mapRect;
         public SurfBed bed;
-        public MeshCollider collider;
+        public MeshCollider collider, rockCollider;
     }
 
     readonly Dictionary<long, Built> built = new();
@@ -147,7 +148,7 @@ public class Islands : MonoBehaviour
         get
         {
             foreach (var b in built.Values)
-                if (b.root == null || b.collider == null) return false;
+                if (b.root == null || b.collider == null || (b.rocks != null && b.rockCollider == null)) return false;
             return true;
         }
     }
@@ -190,6 +191,7 @@ public class Islands : MonoBehaviour
             {
                 b.collider = b.root.transform.GetChild(0).gameObject.AddComponent<MeshCollider>();
                 b.collider.sharedMesh = b.mesh;
+                if (b.rocks != null) b.rockCollider = RockCollider(b);
             }
         }
         foreach (long key in gone)
@@ -244,11 +246,26 @@ public class Islands : MonoBehaviour
 
     // An island's ground and palms, as numbers (any thread): a grid of heights fine enough for its rocks,
     // the same grid at a quarter of the fineness for far off, and where the palms stand.
-    static Ground Make(IslandPlan plan, int worldSeed)
+    public static int GridPoints(IslandPlan plan, out float step)
     {
         float want = plan.half <= 330f ? 2f : plan.half <= 480f ? 3f : 4f;
         int n = Mathf.CeilToInt(plan.half * 2f / want / 4f) * 4 + 1;
-        float step = plan.half * 2f / (n - 1);
+        step = plan.half * 2f / (n - 1);
+        return n;
+    }
+
+    public static IslandRocks.Made RocksOf(IslandPlan plan, int worldSeed, out float[] heights, out int n, out float step)
+    {
+        var g = Make(plan, worldSeed);
+        heights = g.heights;
+        n = g.n;
+        step = g.step;
+        return g.rocks;
+    }
+
+    static Ground Make(IslandPlan plan, int worldSeed)
+    {
+        int n = GridPoints(plan, out float step);
         var g = new Ground { n = n, step = step, heights = new float[n * n], verts = new Vector3[n * n], normals = new Vector3[n * n], colors = new Color[n * n] };
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
@@ -320,6 +337,10 @@ public class Islands : MonoBehaviour
                 }
         }
         g.flax = Flax.Stands(plan);
+        var clearOf = new List<Vector2>();
+        foreach (var p in g.palms) clearOf.Add(new Vector2(p.at.x, p.at.z));
+        foreach (var f in g.flax) clearOf.Add(new Vector2(f.x, f.z) - plan.centre);
+        g.rocks = IslandRocks.Build(plan, g.heights, n, step, clearOf);
         return g;
     }
 
@@ -350,10 +371,22 @@ public class Islands : MonoBehaviour
         b.far = MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris);
         var ground = Part(b.root.transform, "Ground", b.mesh, material);
         var farGround = Part(b.root.transform, "Ground, far", b.far, material);
+        var nearParts = new List<Renderer> { ground };
+        var farParts = new List<Renderer> { farGround };
+        if (g.rocks.rocks.Count > 0)
+        {
+            b.rocks = MakeMesh("Rocks", g.rocks.verts, g.rocks.normals, g.rocks.colors, g.rocks.tris);
+            nearParts.Add(Part(b.root.transform, "Rocks", b.rocks, material));
+            if (g.rocks.farVerts.Length > 0)
+            {
+                b.rocksFar = MakeMesh("Rocks, far", g.rocks.farVerts, g.rocks.farNormals, g.rocks.farColors, g.rocks.farTris);
+                farParts.Add(Part(b.root.transform, "Rocks, far", b.rocksFar, material));
+            }
+        }
         var lod = b.root.AddComponent<LODGroup>();
-        lod.SetLODs(new[] { new LOD(1f, new Renderer[] { ground }), new LOD(0.5f, new Renderer[] { farGround }) });
+        lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
         lod.RecalculateBounds();
-        lod.SetLODs(new[] { new LOD(Share(lod.size, groundNear), new Renderer[] { ground }), new LOD(Share(lod.size, drawnTo), new Renderer[] { farGround }) });
+        lod.SetLODs(new[] { new LOD(Share(lod.size, groundNear), nearParts.ToArray()), new LOD(Share(lod.size, drawnTo), farParts.ToArray()) });
 
         // The depths, a texel a point of the grid.
         b.map = new Texture2D(g.n, g.n, TextureFormat.RGBAFloat, false, true)
@@ -419,12 +452,26 @@ public class Islands : MonoBehaviour
         {
             b.collider = ground.gameObject.AddComponent<MeshCollider>();
             b.collider.sharedMesh = b.mesh;
+            if (b.rocks != null) b.rockCollider = RockCollider(b);
         }
         else
         {
             var id = b.mesh.GetEntityId();
-            b.baking = Task.Run(() => Physics.BakeMesh(id, false));
+            var rocksId = b.rocks != null ? b.rocks.GetEntityId() : default;
+            bool anyRocks = b.rocks != null;
+            b.baking = Task.Run(() =>
+            {
+                Physics.BakeMesh(id, false);
+                if (anyRocks) Physics.BakeMesh(rocksId, false);
+            });
         }
+    }
+
+    static MeshCollider RockCollider(Built b)
+    {
+        var collider = b.root.transform.Find("Rocks").gameObject.AddComponent<MeshCollider>();
+        collider.sharedMesh = b.rocks;
+        return collider;
     }
 
     // How tall a thing of a size stands on the screen (as a share of it) at a distance: a LOD's threshold.
@@ -453,7 +500,7 @@ public class Islands : MonoBehaviour
 
     static void Drop(Built b)
     {
-        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.map, b.ways })
+        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.rocks, b.rocksFar, b.map, b.ways })
             if (o != null)
             {
                 if (Application.isPlaying) Destroy(o);

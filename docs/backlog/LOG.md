@@ -2548,3 +2548,55 @@ entry is in `docs/backlog/README.md`.
   The Game view's gizmos (sound icons) show in `editor.capture` pictures; `tools/torch.mjs` turns them off.
 - For the user: is a minute of steady rain right for a torch to die, and should a torch on the dock's posts go out
   in rain too (now the village keeps those lit all night)?
+
+
+## B82 Rocks on the islands (2026-11-18, Done)
+- Did: boulders and outcrops on the islands' land, from the seed (`Sea/IslandRocks`, built in `Islands.Make` on
+  the island's worker thread with its ground): outcrops on the high ground, boulders on steep slopes and a few lone
+  ones on the grass, scree at the foot of steep ground, stones on the beaches; none on a cay (the starting island
+  among them), stones only on an atoll's islets, many boulders on an islet's crag; kept clear of the village, its way
+  to the dock, the palms, the flax stands and the line a swimmer washes up on (`WashUp.AboveSea`). Each is its own
+  jagged faceted lump: the shape-making of the 5e game's `RockSpire.Column` (rings of jittered points round a crooked
+  middle, flat-shaded) copied and reworked to three rock profiles; its `LandRocks` was not taken (it places a
+  bought asset pack's models on a cell grid, and has no colliders), nor `TerrainRock.shader` (a Unity Terrain shader;
+  our ground is a mesh, and `Land.shader` already colours rock: the rocks are drawn with the land's own material,
+  vertex colour g saying rock, a little less on their tops so grass or sand shows). An island's rocks are one mesh
+  and one mesh collider (baked off the main thread beside the ground's), in the ground's LOD group: near, all; far,
+  only those 2 m across or more. `-no-rocks` leaves them out.
+- Proved: counts for seed 1, the islands of the 25 squares round home and the starting island
+  (`unity command eval "return RockTests.Table(1);" --result-only`):
+
+  | Island kind | Islands | Rocks | Outcrops | Boulders | Scree | Stones | Fewest-most on one | Far off | Lowest point from the ground, worst (m) |
+  |---|---|---|---|---|---|---|---|---|---|
+  | High (home) | 1 | 139 | 57 | 45 | 9 | 28 | 139 | 74 | 0.27 |
+  | High | 3 | 349 | 83 | 181 | 32 | 53 | 17-171 | 158 | 0.27 |
+  | Islet | 2 | 86 | 12 | 60 | 10 | 4 | 36-50 | 39 | 0.24 |
+  | Atoll | 4 | 14 | 0 | 0 | 0 | 14 | 1-8 | 0 | 0.12 |
+  | Cay | 4 | 0 | | | | | 0 | 0 | |
+  | Cay (starting island) | 1 | 0 | | | | | 0 | 0 | |
+
+  None floating or buried: every rock's lowest point is within 0.28 m of the ground under it, as drawn (the ground
+  mesh's own triangles, `IslandRocks.GroundAt`), and its top stands at least 45% of its height clear of the ground at
+  its middle (`RockTests.EachSitsOnTheGround`, every island above). Solid: in Play mode a ray down onto two outcrops on
+  the home island's hill hits `Rocks` 2 to 6 m above the ground. The same every time, none in the village
+  (`RockTests`, 4 tests). Pictures `docs/backlog/pictures/B82/`: 1 and 2 the home island's slopes, 3 and 4 its west
+  beach, 5 from the sea 300 m off. Frame rate on a build, 2560x1440, median of three, before and after: island 261.6
+  and 266.6, island-ashore 338.3 and 346.9, village-night 351.3 and 359.9, flax 342.1 and 351.1 (all within noise,
+  none slower). Building an island's rocks takes about 10 ms of the worker's 500 ms; the rocks' collider bakes in 2 ms.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 25 classes, `RockTests` new); the core tests
+  (71 passed; nothing under them changed, but a file under `Scripts/Sea/` did); the full scripted run as the starting
+  baseline (d97c2aac9f9f; the kept file had come in from B74 at 6128f5024426, moved by the Mac's B75, B76, B79) and
+  twice after, the same hash both times (play unchanged), kept as `tools/tour.txt`; the quick run three times
+  (84ca9ffea2f9, the kept hash; once with `-no-rocks`); build and two players (`net.mjs` 30: the raft 0.50 m apart at
+  most, 2 players each side, the rudder 35); frame rate on the four island views (above). Not the tool tests: no tool
+  changed.
+- Not proved: how they look (the pictures); walking round and climbing over them by hand (the colliders are there;
+  the player's own step and slope limits decide which it climbs). Rocks along the path up the hill: the path is B81,
+  not built yet, so none were placed for it; B81 can lay rocks beside it with `IslandRocks`.
+- Found on the way: the slowest frame of the first crossing in the scripted run was 67 to 80 ms in three of four runs
+  with rocks against 41 to 45 ms in four without (once 42 with); the hash and every other number unchanged. Building
+  the rocks costs about 10 ms on the worker thread and 2 ms to bake, so it is not their building as measured in the
+  Editor; perhaps a garbage collection moved into that frame (the lists were then made at their final size; no
+  change seen). Worth a look with the profiler if a hitch shows on the crossing in play.
+- For the user: are the rocks too many or too few on the home island's hilltop (57 outcrops), and are the beach
+  stones big enough to notice?
