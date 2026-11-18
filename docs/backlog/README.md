@@ -100,6 +100,16 @@ machine with .NET 8 or later and git but no Unity can work on them.
   where the two differ. Anything that needs the engine (the sea as it is in
   play, the hulls, the sky's look, the scripted run) needs a Unity machine.
 
+### Merging branches built without Unity, in a batch (the user, 2026-11-18)
+
+Cloud and core builders push `claude/<id>-...` or `task/<id>-...` branches and never merge. A Unity
+machine merges them **as a batch**: put every waiting branch onto the tip together (rebase or merge each
+in, resolving conflicts), then run the checks **once** on the whole: compile, EditMode tests, `dotnet
+test core`, lint, the quick scripted run (and the full run and two players when any of them touches
+play). If all pass, push the lot. If something fails, **bisect**: drop half the branches, check again,
+and so on until the one at fault is found; merge the rest and hand that one back to the curator. A batch
+waits for no new branch once its checks have started.
+
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is
