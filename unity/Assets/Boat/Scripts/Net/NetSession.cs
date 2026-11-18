@@ -519,8 +519,11 @@ public class NetSession : MonoBehaviour
         var sky = Sky.Instance;
         var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
         if (sky != null)
+        {
             sb.Append(string.Format(inv, " storm={0:0.0000} stormnow={1:0.0000}", sky.Here.storm,
                 WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.latitude, new WeatherCells.Systems()).storm));
+            sb.Append(string.Format(inv, " calm={0:0.0000}", sky.CalmHere));
+        }
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             if (b.TiedTo != null)
                 sb.Append(string.Format(inv, " | {0} tied to post {1} on {2:0.0} m, {3:0.0} m from it", b.design.name, b.TiedTo.Index, b.TieLength,

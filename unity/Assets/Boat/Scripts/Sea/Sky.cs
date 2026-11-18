@@ -437,6 +437,11 @@ public partial class Sky : MonoBehaviour
             WeatherAhead.StormIn(seed, at, stormIn);
             now = Pace.WeatherNow;
         }
+        if (Application.isPlaying && cam != null && GameClock.Time > 2f && GameClock.SourceKind != GameClock.Kind.Host && Pace.CalmInAsked(out float calmIn))
+        {
+            WeatherAhead.CalmIn(seed, at, calmIn);
+            now = Pace.WeatherNow;
+        }
         // The sea remembers the wind through the weather, while the weather drives it.
         if (sea != null) sea.past = driveSea ? pastWeather ??= Past : null;
         if (bakeRow < 0 && GameClock.Reached(nextRegion))

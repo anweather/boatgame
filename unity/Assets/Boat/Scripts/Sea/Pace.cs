@@ -2,7 +2,7 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// The world's pace (B43, GLOSSARY: pace): how long a day is, the hour the world begins at, how fast the weather runs against the game clock and how far into the seed's weather the world begins, and each kind of weather's settings (W01: declared by the kind, WeatherKind; storms, the stormy seas, the home waters, the land and sea breezes). Read at the start from pace.json beside the save (not in a scripted run), then from the command line (-day-minutes, -start-hour, -weather-pace, -weather-start, -storm-in, and each setting by its name, -storm-days for stormDays); the host's is everyone's (Net/NetWorld), a save keeps it (a kind a save or a host lacks stays the world's), and the debug panel changes it in play. Two numbers stay fixed in the code: TrackSpread, how far across its slot a low's track may lie each time the slot's low is born again (B48), and StormShare, the share of a cold front's towers that become storms (none since B50: the storms are Storms').
+// The world's pace (B43, GLOSSARY: pace): how long a day is, the hour the world begins at, how fast the weather runs against the game clock and how far into the seed's weather the world begins, and each kind of weather's settings (W01: declared by the kind, WeatherKind; storms, the stormy seas, the home waters, the land and sea breezes). Read at the start from pace.json beside the save (not in a scripted run), then from the command line (-day-minutes, -start-hour, -weather-pace, -weather-start, -storm-in, -calm-in, and each setting by its name, -storm-days for stormDays); the host's is everyone's (Net/NetWorld), a save keeps it (a kind a save or a host lacks stays the world's), and the debug panel changes it in play. Two numbers stay fixed in the code: TrackSpread, how far across its slot a low's track may lie each time the slot's low is born again (B48), and StormShare, the share of a cold front's towers that become storms (none since B50: the storms are Storms').
 public static partial class Pace
 {
     public static string ReadFrom { get; private set; } = "the defaults";
@@ -11,12 +11,19 @@ public static partial class Pace
 
     public static double WeatherNow => Settings.Weather(GameClock.World);
 
-    static float stormInAtStart = float.NaN;
+    static float stormInAtStart = float.NaN, calmInAtStart = float.NaN;
 
     public static bool StormInAsked(out float seconds)
     {
         seconds = stormInAtStart;
         stormInAtStart = float.NaN;
+        return !float.IsNaN(seconds);
+    }
+
+    public static bool CalmInAsked(out float seconds)
+    {
+        seconds = calmInAtStart;
+        calmInAtStart = float.NaN;
         return !float.IsNaN(seconds);
     }
 
@@ -66,15 +73,19 @@ public static partial class Pace
         var p = PaceSettings.Default;
         ReadFrom = "the defaults";
         stormInAtStart = float.NaN;
+        calmInAtStart = float.NaN;
         if (System.Array.IndexOf(args, "-tour") < 0 && InFile(out var kept))
         {
             p = kept;
             ReadFrom = FilePath;
         }
         for (int i = 0; i + 1 < args.Length; i++)
+        {
             if (args[i] == "-storm-in" && double.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out double v)) stormInAtStart = (float)v;
+            if (args[i] == "-calm-in" && double.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out double c)) calmInAtStart = (float)c;
+        }
         p = PaceSettings.FromFlags(args, "-", p, out bool given);
-        if ((given || !float.IsNaN(stormInAtStart)) && ReadFrom == "the defaults") ReadFrom = "the command line";
+        if ((given || !float.IsNaN(stormInAtStart) || !float.IsNaN(calmInAtStart)) && ReadFrom == "the defaults") ReadFrom = "the command line";
         Mine = p.Given ? p.Fit() : PaceSettings.Default;
         Settings = Mine;
         if (ReadFrom != "the defaults") Debug.Log("PACE " + Settings + ", from " + ReadFrom);

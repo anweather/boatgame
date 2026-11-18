@@ -55,7 +55,8 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | `calmSignMinutes` | 4 | how long the wind eases, step by step, before a calm | `-calm-sign-minutes` |
 | `calmKm` | 9 | how far apart the calms' regions' middles are, in km | `-calm-km` |
 
-- `-storm-in <s>` brings the next storm here in so many seconds.
+- `-storm-in <s>` brings the next storm here in so many seconds; `-calm-in
+  <s>` the next calm (B59).
 - The weather's time is the world's clock times the pace plus the start
   (`Pace.Weather`). The sea's memory of the wind stays on the game clock.
 - Read at the start from `pace.json` beside the save (not in a scripted run),
@@ -158,7 +159,16 @@ higher one, so no other setting moves).
   `pace.mjs calm [--lead 420] [--out 1500]` (Play mode): the raft under sail
   1.5 km off the dock and a calm brought there by the weather's start
   (`WeatherAhead.CalmIn`): its speed and the wind every 30 s, when the wind
-  died against the forecast.
+  died against the forecast. `pace.mjs calmsave [--lead 40]` (Play mode): a
+  calm brought over the camera, saved a minute into it, the pace changed so it
+  is gone, the save loaded: the calm back after loading.
+- The sea's memory of the wind (`Sky.Past`, the last minutes at the camera's
+  place) holds a calm's eased wind and its gust after it has passed: the
+  scripted run's open-sea scenes 5, 11 and 15 moved with calms for this,
+  though no calm or sign is over them while they play: a calm and its gust
+  passed over the open-sea place (2600, -2600) at 90 to 450 s of the
+  weather's time, and the sea remembers it from scene 5 (609 s) to 15 (971
+  s). With `-calm-days 0` the run is the tip's again.
 
 ## The storms (`Storms`, B50)
 
@@ -261,7 +271,9 @@ Play mode):
 - `save`; `net <folder>` (two copies of the build, the host at a day of 10
   minutes and the weather at 2; `--home-share <x>`);
   `net <folder> 120 --storm-in 60 [--storm-days 0.75]` has two players meet a
-  storm (the report's `storm=`, `stormnow=` and `storms every=`).
+  storm (the report's `storm=`, `stormnow=` and `storms every=`);
+  `net <folder> 90 --calm-in 40` a calm (the report's `calm=`: when it reached
+  0.95 on each and how far apart the two had it).
 - With pictures (`sizes`, `seas`, `horizon` with a folder) and `net`, `save`,
   it takes the graphics lock (`../../tools/CLAUDE.md`).
 

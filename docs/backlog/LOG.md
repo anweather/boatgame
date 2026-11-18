@@ -2053,3 +2053,43 @@ entry is in `docs/backlog/README.md`.
 - For the user: in this sky one patch toward the sun casts bands as deep as a sky full of cloud. Is the branch's
   subtle version (faint everywhere; the full sky's rays faint too) what you want, or should the full sky's rays be
   deeper (then a lone patch casts a fan of thin bands again, though the sky above it keeps its colour)?
+
+## B59 Calm, as weather (2026-11-17, Done)
+- The user's answer (2026-11-17): in stormy waters, calms that never meet a storm or its signs cannot come at the
+  set rate. He chose to "accept a lower rate there": calms come mostly in the home waters and between storms, and
+  the rate check counts every place but allows stormy waters to fall short. Passed over: a calm under a storm's
+  early signs ("the calm before the storm"), and counting only the home waters. The spec's rate line now reads so.
+- Did: rebased the blocked branch onto the tip (over B68, B70); the rate test (`CalmTests`, the Editor and .NET
+  both) now holds the village and the crossing to 0.5 to 2 times the set rate and every place to at most 2, and
+  checks every 10 s of each calm for a storm's sign (0.4) beside the storm overhead it checked before;
+  `weather.mjs calm` says the same. Added `-calm-in <s>` (as `-storm-in`), `calm=` in the two-player report,
+  `pace.mjs net ... --calm-in <s>` and `pace.mjs calmsave` to check what had not been run.
+- Proved:
+  - `weather.mjs calm --both`, 60 hours: village 88 calms (0.98 of the set rate), crossing 88 (0.98), across20 4
+    (0.04, allowed), across40 47 (0.52), across60 64 (0.71); none meets a storm overhead (121 storms at each
+    stormy place) or has a storm's sign showing; .NET and the Editor identical. Everything else as in the blocked
+    entry above (the wind dead in a calm's middle, the first five at the village in order 3.7 min ahead, the raft
+    below 0.2 m/s 1.5 s after the wind died, the forecast 0.1 s from play).
+  - `dotnet test core` 63 passed; `tests.mjs` all passed (20 classes); `weather.mjs kept` unchanged (16 answers);
+    tool tests 56 passed; lint no errors.
+  - Two players (`net.mjs <folder> 30`): 21 moments, the raft at most 0.43 m apart, both see 2 players, the rudder
+    35 degrees. A calm on both (`pace.mjs net <folder> 90 --calm-in 40`): 83 moments, the calm at most 0.0011
+    apart, reaching 0.95 at 42.3 s of the shared clock on the host and 42.2 s on the joiner (reports about a
+    second apart), the wind 0.001 of a wind level apart.
+  - Save and load across a calm (`pace.mjs calmsave`): saved 63 s into the dead wind (calm 1.000, wind 0.000
+    m/s), the pace changed (calm 0, wind 4.1 m/s), loaded: calm 1.000, wind 0.000, inside the forecast's calm.
+  - Frame rate (`bench.mjs`, fair-sea and island, 20 s, the seed's own weather, so the calm's plan is worked):
+    29.6 and 30.1 fps with calms, 29.6 and 29.9 with `-calm-days 0` (the Mac is drawing-bound at 2560x1440).
+  - Scripted runs on the same scene file, tip ff742c9 against the branch: quick 0b838e993080 both; full
+    363b16d670c9 to 68fe9b05c061 (lines 5, 11, 13, 15, 16), and 363b16d670c9 again with `-calm-days 0`.
+    Traced (a log in `WeatherCells.Wind` and per scene, not kept): no calm, sign or gust is over any scene while
+    it plays; a calm and its gust passed over the open-sea place (2600, -2600) at 90 to 450 s of the weather's
+    time, and the sea's memory of the wind (`Sky.Past`) holds it in scenes 5, 11 and 15 (609 to 971 s).
+    Inferred, not traced: 13 moved by starting from where 5 ended, 16 from what came before it.
+- Layers: lint; compile and EditMode tests; the core tests; tool tests; quick and full scripted runs (tip and
+  branch); build and two players (plain, and a calm); a save across a calm; frame rate (two views).
+- Not proved: the clouds standing still is a sign in the numbers only; the gust's dark water is B65's.
+- Found on the way: at across20 the calms that do come are short (0.1 to 1.6 min, under `calmLeast`) and their
+  first sign 1.9 min ahead, cut by a storm's signs; the "Done when" asks the signs' lead only at the village.
+  `bench.mjs -bench-views` has no `village` view (it printed only fair-sea and island).
+- For the user: none.

@@ -100,6 +100,12 @@ Since the last handoff:
   moment (when it comes and goes follows from that, `WeatherKinds.Spells`), and lists its warning signs in order with
   their lead times (`WeatherKinds.SignsBefore`). Nothing they do changed. Calm (B59) and fog (B60) are now each one
   file (and a line in `core/World/World.csproj`). `weather.mjs kinds`, `weather.mjs kind <name>`.
+- **Calm, as weather** (B59, the Mac; numbers only, the look is B65): now and then the wind dies over a region about
+  7 to 8 km across for 4 to 8 minutes, about once every two days at a place in the home waters and on the crossing;
+  from 4 minutes before the wind eases step by step, after it the wind comes back in a gust half as strong again.
+  Never with a storm overhead or a storm's sign showing, so in stormy waters far fewer (the user's answer: a lower
+  rate there is right). The first trip's starting wind wins. A raft under sail stops within seconds; the swell still
+  rocks it. `weather.mjs calm`, `pace.mjs calm`, `pace.mjs calmsave`, `pace.mjs net ... --calm-in`, `-calm-in <s>`.
 - **The birds keep their daily round in a 20-minute day** (B51, the Mac): out after dawn, fishing by mid-morning,
   home by half an hour after sunset, at any day length from 10 to 60 minutes; the fishing lies nearer in a short
   day; no bird's place jumps (`BirdTests.Report()`).
