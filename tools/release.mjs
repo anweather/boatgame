@@ -34,15 +34,14 @@ console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).si
 const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**New in 0.0.5**
-- **Days of 20 minutes, and weather to read.** Out at sea a storm comes over about every half hour, by day and by night, most of them rain and a fresh wind, now and then a great one with huge seas and lightning. Each gives its warning signs in order, from about seven minutes before: thin high streaks, a veil over the sun, a grey veil, then the towers. A great storm's towers stand taller and it flashes before it comes.
-- **Peace near home.** No storm comes over the home island's waters; you watch them on the horizon instead. Far out there is one stormy region where they hardly stop.
-- **Surf.** Along every shore the waves rise, crest and break, further out the bigger the sea, and a raft or a swimmer in them is lifted and carried.
-- **Sound.** The village's fires, the surf, birds, footsteps, splashes and swimming, the sail filling and flapping, oars, the anchor, the logs knocking. A crew mate's voice is louder the nearer they are; in a storm you have to get close, or use the horn.
-- **The first trip** ends in a squall near the dock that breaks a raised mast (lower the sail when the water darkens); row in, and a new mast waits on the dock.
-- **Lost at sea**, you wake on the nearest beach hours later; the raft stays where you left it.
-- **Flax** grows behind the beaches of the high islands. Carry bundles home to the rack by the dock; the village weaves twelve into a bigger sail for the raft.
-- Faster drawing, and the storm looks like a storm.
+**New in 0.0.6**
+- **A calm lagoon.** Behind a reef the open sea is a fifth of its height outside: the raft at the dock barely rocks, and the first trip no longer gets turned about on the reef.
+- **Calms.** Now and then the wind dies away for a few minutes, mostly near home and between storms: the sail hangs, and you row or wait. The wind eases first, so you can see it coming.
+- **Rays at sunrise and sunset**: faint shafts of light and shadow from the clouds, toward the sun.
+- **No freeze climbing aboard** far from home, or on skipping to the storm (F8).
+- **Land and sea breezes** (new in 0.0.5 too): near an island the wind blows off it at dawn and onto it in the afternoon, so you can sail out of the village in the morning.
+
+**New in 0.0.5**: days of 20 minutes with storms and their warning signs, peace near home, surf, sound, the first trip's squall, washing up when lost, flax and the woven sail.
 
 **The beginning**
 - It opens on the whole screen (Alt+Enter makes it a window). Nothing is on the screen but the aim ring on things a hand can take; **F2 opens the debug panel**, which lists every key and has the buttons for playing together.

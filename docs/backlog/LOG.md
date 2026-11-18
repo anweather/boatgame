@@ -2055,6 +2055,7 @@ entry is in `docs/backlog/README.md`.
   deeper (then a lone patch casts a fan of thin bands again, though the sky above it keeps its colour)?
 
 - Merged 2026-11-17 as the user accepted the faint version ("Faint version is fine"); what is left is B72.
+
 ## B59 Calm, as weather (2026-11-17, Done)
 - The user's answer (2026-11-17): in stormy waters, calms that never meet a storm or its signs cannot come at the
   set rate. He chose to "accept a lower rate there": calms come mostly in the home waters and between storms, and
