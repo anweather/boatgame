@@ -238,8 +238,11 @@ async function calms() {
       }
     }
   }
-  const out = rows.filter((r) => r.n / r.set < 0.5 || r.n / r.set > 2);
-  console.log(out.length ? `outside 0.5 to 2 times the set rate: ${out.map((r) => `${r.place} ${(r.n / r.set).toFixed(2)}`).join(', ')}` : 'every place within 0.5 to 2 times the set rate');
+  const home = ['village', 'crossing'];
+  const out = rows.filter((r) => (home.includes(r.place) && r.n / r.set < 0.5) || r.n / r.set > 2);
+  const short = rows.filter((r) => !home.includes(r.place) && r.n / r.set < 0.5);
+  console.log(out.length ? `outside the rate (0.5 to 2 times in the home waters and on the crossing, at most 2 elsewhere): ${out.map((r) => `${r.place} ${(r.n / r.set).toFixed(2)}`).join(', ')}` : 'every place within the rate (0.5 to 2 times in the home waters and on the crossing, at most 2 elsewhere)');
+  if (short.length) console.log(`below 0.5 in stormy waters, allowed (the user, 2026-11-17): ${short.map((r) => `${r.place} ${(r.n / r.set).toFixed(2)}`).join(', ')}`);
 }
 
 async function seaSamples() {

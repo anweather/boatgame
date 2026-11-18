@@ -145,6 +145,12 @@ higher one, so no other setting moves).
   0.5 otherwise); `Sky.CalmHere` is the calm where the camera is. None under
   the forced storm or a bench view's held weather (`Systems.weatherTime`
   NaN); the starting wind (B35) still wins until the crew lands.
+- How often: about the set rate in the home waters and on the crossing
+  (0.98 of it); fewer in stormy waters, where a storm or its signs stand most
+  of the time (across20 0.04, across40 0.52, across60 0.71). The user's
+  answer (2026-11-17): a lower rate there is right; a calm never meets a
+  storm or its signs. `CalmTests` holds the home waters and the crossing to
+  0.5 to 2 times, every place to at most 2 and to no storm or sign.
 - `weather.mjs calm [places] [--days 180] [--list]`: the calms at each place
   against the set rate, their minutes, the wind in their middles, any met a
   storm, their signs, the regions' width; `weather.mjs <place>` lists each

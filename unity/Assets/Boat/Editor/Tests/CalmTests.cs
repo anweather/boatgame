@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Calm (B59): over 60 hours at the village, the first crossing's middle and three places 20 km apart (across20, across40, across60) calms come at 0.5 to 2 times the set rate and none meets a storm overhead; in a calm's middle the wind is under 0.5 m/s; the first five calms at the village show their signs in order, the first at least 3 minutes ahead; a calm lasts its settings' minutes and covers a region 6 to 12 km across; calmDays 0 takes them away; and a forced storm's or a bench view's held weather has none.
+// Calm (B59): over 60 hours at the village, the first crossing's middle and three places 20 km apart (across20, across40, across60) none meets a storm overhead or a storm's sign, and calms come at 0.5 to 2 times the set rate in the home waters and on the crossing, at most 2 times in the stormy places (the user, 2026-11-17: a lower rate there); in a calm's middle the wind is under 0.5 m/s; the first five calms at the village show their signs in order, the first at least 3 minutes ahead; a calm lasts its settings' minutes and covers a region 6 to 12 km across; calmDays 0 takes them away; and a forced storm's or a bench view's held weather has none.
 public class CalmTests
 {
     const int Seed = 1;
@@ -9,10 +9,12 @@ public class CalmTests
 
     static readonly string[] Places = { "village", "crossing", "across20", "across40", "across60" };
 
+    static readonly string[] Home = { "village", "crossing" };
+
     static Vector2 Place(string name) => WeatherTables.Place(Seed, PaceSettings.Default, name);
 
     [Test]
-    public void CalmsComeAtTheSetRateAndNeverWithAStorm()
+    public void CalmsComeAtTheSetRateNearHomeAndNeverWithAStormOrItsSigns()
     {
         var pace = PaceSettings.Default;
         double span = Hours * 3600.0, set = span / Calm.Period(pace);
@@ -25,11 +27,16 @@ public class CalmTests
             var storms = WeatherAhead.Storms(Seed, at, 0.0, span, pace);
             double rate = calms.Count / set;
             said.Append($"{name}: {calms.Count} calms, {rate:0.00} of the set rate; ");
-            if (rate < 0.5 || rate > 2.0) rateOk = false;
+            if ((System.Array.IndexOf(Home, name) >= 0 && rate < 0.5) || rate > 2.0) rateOk = false;
             foreach (var c in calms)
+            {
+                double goes = double.IsNaN(c.goes) ? span : c.goes;
                 foreach (var st in storms)
-                    Assert.IsFalse(st.arrives <= (double.IsNaN(c.goes) ? span : c.goes) && (double.IsNaN(st.leaves) || st.leaves >= c.comes),
+                    Assert.IsFalse(st.arrives <= goes && (double.IsNaN(st.leaves) || st.leaves >= c.comes),
                         $"{name}: the calm from {c.comes:0} s meets the storm from {st.arrives:0} s");
+                for (double t = c.comes; t <= goes; t += 10.0)
+                    Assert.Less(Calm.StormNear(Seed, at, pace.Weather(t), pace, null), WeatherAhead.SignAt, $"{name}: a storm's sign in the calm from {c.comes:0} s, at {t:0} s");
+            }
         }
         Assert.IsTrue(rateOk, said.ToString());
     }
