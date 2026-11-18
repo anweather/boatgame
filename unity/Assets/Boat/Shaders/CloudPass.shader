@@ -6,6 +6,7 @@
 //   1 Resolve: blend the new trace into what was kept, found where it was last frame by the camera's
 //     turning alone (the sky is at infinity), clamped to the new frame's neighbourhood so moving clouds
 //     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
+//     The rays at sunrise and sunset go to a second picture, blurred and kept over more frames.
 Shader "Hidden/Boat/Cloud Pass"
 {
     SubShader
@@ -48,18 +49,29 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Trace
 
-            float4 Trace(Varyings i) : SV_Target
+            struct Traced
             {
+                float4 clouds : SV_Target0;
+                float rays : SV_Target1;
+            };
+
+            Traced Trace(Varyings i)
+            {
+                Traced o;
                 // The pixel of the kept picture this one is traced for: this frame's one of its block.
                 float2 whole = floor(i.uv * TracedSize()) * _CloudSparse.z + _CloudSparse.xy;
                 float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
-                if (d.y < _SeaHidesBelow - 0.02) return float4(0.0, 0.0, 0.0, 1.0);
+                o.clouds = float4(0.0, 0.0, 0.0, 1.0);
+                o.rays = 1.0;
+                if (d.y < _SeaHidesBelow - 0.02) return o;
                 float3 sun = normalize(_SunDirection);
                 // Jimenez's interleaved gradient noise, moved on each frame.
                 float2 pixel = whole + 0.5 + _CloudFrame * 5.588238;
                 float jitter = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
                 float3 air = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun);
-                return CloudsAndRain(d, sun, whole + 0.5, jitter, air);
+                o.clouds = CloudsAndRain(d, sun, whole + 0.5, jitter, air);
+                o.rays = RaysShade(d, sun, jitter, air);
+                return o;
             }
             ENDHLSL
         }
@@ -73,20 +85,50 @@ Shader "Hidden/Boat/Cloud Pass"
 
             TEXTURE2D(_CloudTraced); SAMPLER(sampler_CloudTraced);
             TEXTURE2D(_CloudHistory); SAMPLER(sampler_CloudHistory);
+            TEXTURE2D(_CloudRaysTraced); SAMPLER(sampler_CloudRaysTraced);
+            TEXTURE2D(_CloudRaysHistory); SAMPLER(sampler_CloudRaysHistory);
             float _CloudBlend;    // how much of the new frame goes in
+            float _CloudRaysBlend;
             float _CloudHistoryValid;
 
-            float4 Resolve(Varyings i) : SV_Target
+            struct Resolved
             {
+                float4 clouds : SV_Target0;
+                float rays : SV_Target1;
+            };
+
+            float RaysNow(float2 at, float2 size)
+            {
+                float sum = 0.0, weight = 0.0;
+                [unroll] for (int y = -1; y <= 1; y++)
+                [unroll] for (int x = -1; x <= 1; x++)
+                {
+                    float w = (2.0 - abs(x)) * (2.0 - abs(y));
+                    sum += w * SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, (at + float2(x, y)) / size, 0).r;
+                    weight += w;
+                }
+                return sum / weight;
+            }
+
+            Resolved Resolve(Varyings i)
+            {
+                Resolved o;
                 // This pixel's block in the traced picture, and whether this frame traced this very pixel.
                 float2 size = TracedSize();
                 float2 pixel = floor(i.uv * _CloudTexel.zw);
                 float2 block = floor(pixel / _CloudSparse.z);
                 bool traced = all(abs(pixel - block * _CloudSparse.z - _CloudSparse.xy) < 0.5);
+                float2 smooth = (pixel - _CloudSparse.xy) / _CloudSparse.z + 0.5;
                 float4 now = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5) / size, 0);
                 // (Where there is nothing kept to go by: the traced picture, smoothed up to size.)
-                float4 rough = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, ((pixel - _CloudSparse.xy) / _CloudSparse.z + 0.5) / size, 0);
-                if (_CloudHistoryValid < 0.5) return rough;
+                float4 rough = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, smooth / size, 0);
+                float rays = RaysNow(smooth, size);
+                o.clouds = rough;
+                o.rays = rays;
+                if (_CloudHistoryValid < 0.5) return o;
+                bool inside;
+                float2 before = ViewUV(ViewDirection(i.uv), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
+                if (!inside) return o;
                 // The new frame's neighbourhood: the kept value may not leave it.
                 float4 lo = now, hi = now;
                 [unroll] for (int y = -1; y <= 1; y++)
@@ -96,12 +138,12 @@ Shader "Hidden/Boat/Cloud Pass"
                     lo = min(lo, n);
                     hi = max(hi, n);
                 }
-                bool inside;
-                float2 before = ViewUV(ViewDirection(i.uv), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
-                if (!inside) return rough;
                 float4 kept = clamp(SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), lo, hi);
+                float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
                 // Traced anew this frame: some of the new goes in. Not its turn: it keeps what it had.
-                return traced ? lerp(kept, now, _CloudBlend) : kept;
+                o.clouds = traced ? lerp(kept, now, _CloudBlend) : kept;
+                o.rays = traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
+                return o;
             }
             ENDHLSL
         }

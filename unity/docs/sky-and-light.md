@@ -28,29 +28,51 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     keeps a picture from above of how much sun gets through, traced by
     `CloudPass.shader`'s third pass, and dims the scene's sun by the cloud
     over the view.
-  - Rays at sunrise and sunset (B62, `SkyCommon.hlsl`, `RaysShade`): the
-    clouds' shadows in the air and on the cirrus, from the sun 6 degrees
-    below the horizon to 15 up (gone by 20; none by moonlight). The cloud
-    pass (and the skybox's own march) marches the view ray through the
-    sunlit air below 12 km (16 steps, jittered like the clouds, over the
-    stretch beyond the earth's shadow) and asks at each step how much sun
-    gets past the clouds toward it (`SunPastClouds`: where the sun's ray,
-    on the curved earth, crosses four heights: the cumulus at 300 and 1000
-    m above the cloud base, the altocumulus at 5175 m and the towers' middle
-    at 3000 m above the base; each crossing one density read times the
-    path through that layer, so a far cloud casts as sharp a shadow as a
-    near one). The share of the air's sunlit scattering that is shadowed
-    darkens the sky behind the clouds (the cloud pass's alpha is multiplied
-    by it); the shadowed air's own faint light and the multiple scattering
+  - Rays at sunrise and sunset (B62, B68; `SkyCommon.hlsl`, `RaysShade`):
+    the clouds' shadows in the air and on the cirrus, from the sun 6
+    degrees below the horizon to 15 up (gone by 20; none by moonlight).
+    The cloud pass (and the skybox's own march) marches the view ray
+    through the sunlit air below 12 km, beyond the earth's shadow, and asks
+    at each step how much sun gets past the clouds toward it
+    (`SunPastClouds`: where the sun's ray, on the curved earth, crosses four
+    heights: the cumulus at 300 and 1000 m above the cloud base, the
+    altocumulus at 5175 m (read alone, `MidLayerAt`, cheaper than the whole
+    density) and the towers' middle at 3000 m above the base; each crossing
+    one density read times the path through that layer, so a far cloud
+    casts as sharp a shadow as a near one). With the sun up no point above
+    5.4 km (`ShadowedBelow`) can be in a cloud's shadow, so the 24 shadow
+    steps cover the air below it and 4 cheap steps the air above. The
+    weights are the air's sunlit scattering (strongest toward the sun, by
+    the haze's phase) with a damp haze round the clouds' heights
+    (`DampHaze`, 2.8 to 6 km). The shadowed share `d` darkens the sky
+    behind the clouds by `RaysDarkest * (1 - exp(-depth * d /
+    RaysDarkest))`: about `depth` times `d` for a faint shadow, never more
+    than `RaysDarkest` (0.75) of the sky, where `depth` is `RaysDepth` (14)
+    near 7 degrees up and above, `RaysDeepestAtHorizon` (2.5) times that at
+    the horizon and below. These are chosen to look like the user's
+    photograph (B68: bands 15 to 28% darker than the light between them),
+    not worked out from the air: a thin sheet of puffs casts a shallow
+    shadow. The shadowed air's own faint light and the multiple scattering
     are counted at `UnshadedScattering` (0.01) of the tables' value, so the
     rays fade out smoothly where the earth's shadow takes the air. The
     cirrus's own sunlight goes where its point is in a cloud's shadow.
-    The geometry is real: the rays meet at the sun below the horizon and
-    again at the point opposite (anticrepuscular rays). With the clouds at
-    5 km, they show from about 2 to 4 degrees below the horizon (the
-    altocumulus is in the earth's shadow itself by then); at 2 degrees
-    below they are faint, and with the sun up they lie close under the
-    clouds. Nothing above 20 degrees: noon draws as before.
+    The geometry is real: the rays fan from the sun and meet again at the
+    point opposite (anticrepuscular rays). From a field of altocumulus near
+    the sun (10 km and more toward it) they fan up from behind it; from
+    under the field they lie close under it.
+  - The rays have their own picture in the cloud pass (B68): the trace
+    writes the rays' darkening to a second target, and the resolve blurs it
+    over 3x3 traced pixels and keeps it over more frames
+    (`CloudFeature.raysBlend`, 0.03, against the clouds' 0.15), without the
+    clouds' clamp to the new frame's neighbourhood; the skybox multiplies
+    the clouds' alpha by it (`_CloudRaysTex`). A single march is grainy
+    (the shadows of puffs smaller than its steps); kept apart, the rays are
+    smooth in a still and steady in motion.
+  - The clouds in a low sun (B68): with the sun under about 15 degrees (the
+    rays' span), the light scattered round inside a cloud and the light
+    seeping through it are dimmed to `LowSunBody` (0.35), the light
+    straight from the sun not: bodies greyer, the edges toward the sun
+    bright. Noon draws as before.
   - `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by
     the sky as it is).
 - The storm's sky and lightning: `weather-and-storms.md`.
@@ -103,7 +125,11 @@ recompile (blocky clouds, the sea without its sky): run it again.
   captures the Game view. Compare its sheet before and after a change.
   `tools/sky-dawn-views.txt` holds the rays' views (B62): three mornings at
   sunrise and sunset with an altocumulus field, one looking away from the
-  sun, the start's cirrus at sunset, and three at noon. sky.mjs leaves Play
+  sun, the start's cirrus at sunset, and three at noon.
+  `tools/sky-rays-views.txt` (B68): the first of those mornings from 10 km
+  west, the field between the eye and the sun, at 2 degrees below the
+  horizon and 2, 5 and 10 up, the second morning, looking away, under the
+  field itself, and two at noon. sky.mjs leaves Play
   mode running unless given `--stop`: stop it before a bench, or the bench
   is slowed.
 - `node tools/editview.mjs <folder> [--clock 600]`: opens the scene afresh

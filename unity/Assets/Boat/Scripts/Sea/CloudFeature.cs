@@ -19,6 +19,8 @@ public class CloudFeature : ScriptableRendererFeature
     [Range(0.25f, 1f)] public float scale = 0.5f;
     [Tooltip("How much of each new frame goes into the kept clouds; the rest is the history. Lower is smoother but slower to follow.")]
     [Range(0.02f, 1f)] public float blend = 0.15f;
+    [Tooltip("The same for the rays at sunrise and sunset: they're smooth, so they're kept longer.")]
+    [Range(0.02f, 1f)] public float raysBlend = 0.03f;
     [Tooltip("Trace only one pixel in four of the clouds' picture each frame (each is traced anew every fourth frame, and kept from the history between): a quarter of the tracing. Off: every pixel every frame.")]
     public bool quarter = true;
     /// <summary>The player's detail is high (Play/Settings): every pixel every frame, whatever quarter says.</summary>
@@ -46,6 +48,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.blend = blend;
+            pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
             renderer.EnqueuePass(pass);
@@ -68,7 +71,9 @@ public class CloudFeature : ScriptableRendererFeature
         ForwardId = Shader.PropertyToID("_CloudViewForward"), TanId = Shader.PropertyToID("_CloudViewTan"),
         PrevRightId = Shader.PropertyToID("_PrevViewRight"), PrevUpId = Shader.PropertyToID("_PrevViewUp"),
         PrevForwardId = Shader.PropertyToID("_PrevViewForward"), PrevTanId = Shader.PropertyToID("_PrevViewTan"),
-        StepScaleId = Shader.PropertyToID("_CloudStepScale"), SeaHidesId = Shader.PropertyToID("_SeaHidesBelow");
+        StepScaleId = Shader.PropertyToID("_CloudStepScale"), SeaHidesId = Shader.PropertyToID("_SeaHidesBelow"),
+        RaysId = Shader.PropertyToID("_CloudRaysTex"), RaysTracedId = Shader.PropertyToID("_CloudRaysTraced"),
+        RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend");
 
     public static float SeaHidesBelow(Camera c)
     {
@@ -98,13 +103,13 @@ public class CloudFeature : ScriptableRendererFeature
     class CloudPass : ScriptableRenderPass
     {
         public Material material;
-        public float scale, blend;
+        public float scale, blend, raysBlend;
         public bool quarter;
         public int traces = 1;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
 
-        readonly RTHandle[] history = new RTHandle[2];
+        readonly RTHandle[] history = new RTHandle[2], raysHistory = new RTHandle[2];
         int write;
         bool valid;
         View before;
@@ -121,9 +126,9 @@ public class CloudFeature : ScriptableRendererFeature
         class ResolveData
         {
             public Material material;
-            public TextureHandle traced, kept;
+            public TextureHandle traced, kept, raysTraced, raysKept;
             public Vector4 texel;
-            public float blend, valid;
+            public float blend, raysBlend, valid;
         }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -132,8 +137,12 @@ public class CloudFeature : ScriptableRendererFeature
             var target = cameraData.cameraTargetDescriptor;
             int w = Mathf.Max(16, Mathf.RoundToInt(target.width * scale)), h = Mathf.Max(16, Mathf.RoundToInt(target.height * scale));
             var desc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16B16A16_SFloat, GraphicsFormat.None);
+            var raysDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16_SFloat, GraphicsFormat.None);
             for (int i = 0; i < 2; i++)
+            {
                 RenderingUtils.ReAllocateHandleIfNeeded(ref history[i], desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: $"Clouds kept {i}");
+                RenderingUtils.ReAllocateHandleIfNeeded(ref raysHistory[i], raysDesc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: $"Rays kept {i}");
+            }
             if (w != width || h != height) valid = false;
             width = w;
             height = h;
@@ -145,6 +154,9 @@ public class CloudFeature : ScriptableRendererFeature
             var tracedDesc = desc;
             tracedDesc.width = (w + step - 1) / step;
             tracedDesc.height = (h + step - 1) / step;
+            var raysTracedDesc = raysDesc;
+            raysTracedDesc.width = tracedDesc.width;
+            raysTracedDesc.height = tracedDesc.height;
             for (int t = 0; t < traces; t++)
             {
                 var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
@@ -152,6 +164,9 @@ public class CloudFeature : ScriptableRendererFeature
                 var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
                 var kept = renderGraph.ImportTexture(history[1 - write]);
                 var next = renderGraph.ImportTexture(history[write]);
+                var raysTraced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, raysTracedDesc, "Rays traced", false, FilterMode.Bilinear);
+                var raysKept = renderGraph.ImportTexture(raysHistory[1 - write]);
+                var raysNext = renderGraph.ImportTexture(raysHistory[write]);
 
                 using (var builder = renderGraph.AddRasterRenderPass<TraceData>("Clouds: trace", out var data))
                 {
@@ -163,6 +178,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.seaHides = SeaHidesBelow(cameraData.camera);
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
+                    builder.SetRenderAttachment(raysTraced, 1, AccessFlags.Write);
                     builder.AllowGlobalStateModification(true);
                     builder.SetRenderFunc((TraceData d, RasterGraphContext ctx) =>
                     {
@@ -188,21 +204,31 @@ public class CloudFeature : ScriptableRendererFeature
                     data.material = material;
                     data.traced = traced;
                     data.kept = kept;
+                    data.raysTraced = raysTraced;
+                    data.raysKept = raysKept;
+                    data.raysBlend = quarter ? Mathf.Min(1f, raysBlend * 2.5f) : raysBlend;
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     data.blend = quarter ? Mathf.Min(1f, blend * 2.5f) : blend;
                     data.valid = valid ? 1f : 0f;
                     builder.UseTexture(traced, AccessFlags.Read);
                     builder.UseTexture(kept, AccessFlags.Read);
+                    builder.UseTexture(raysTraced, AccessFlags.Read);
+                    builder.UseTexture(raysKept, AccessFlags.Read);
                     builder.SetRenderAttachment(next, 0, AccessFlags.Write);
+                    builder.SetRenderAttachment(raysNext, 1, AccessFlags.Write);
                     builder.AllowGlobalStateModification(true);
                     builder.AllowPassCulling(false);
                     builder.SetGlobalTextureAfterPass(next, CloudsId);
+                    builder.SetGlobalTextureAfterPass(raysNext, RaysId);
                     builder.SetRenderFunc((ResolveData d, RasterGraphContext ctx) =>
                     {
                         d.material.SetTexture(TracedId, (Texture)(RTHandle)d.traced);
                         d.material.SetTexture(HistoryId, (Texture)(RTHandle)d.kept);
                         d.material.SetVector(TexelId, d.texel);
+                        d.material.SetTexture(RaysTracedId, (Texture)(RTHandle)d.raysTraced);
+                        d.material.SetTexture(RaysHistoryId, (Texture)(RTHandle)d.raysKept);
                         d.material.SetFloat(BlendId, d.blend);
+                        d.material.SetFloat(RaysBlendId, d.raysBlend);
                         d.material.SetFloat(ValidId, d.valid);
                         ctx.cmd.SetGlobalFloat(FromPassId, 1f);
                         ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3);
@@ -221,6 +247,8 @@ public class CloudFeature : ScriptableRendererFeature
             {
                 history[i]?.Release();
                 history[i] = null;
+                raysHistory[i]?.Release();
+                raysHistory[i] = null;
             }
             valid = false;
         }

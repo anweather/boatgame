@@ -34,6 +34,7 @@ Shader "Boat/Sky"
             #include "SkyCommon.hlsl"
 
             TEXTURE2D(_CloudsTex); SAMPLER(sampler_CloudsTex);
+            TEXTURE2D(_CloudRaysTex); SAMPLER(sampler_CloudRaysTex);
             float _CloudsFromPass;
 
             // The night sky (D15, Sky.cs): the stars, the moon and its own small moon.
@@ -148,12 +149,16 @@ Shader "Boat/Sky"
                 bool inside;
                 float2 uv = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
                 if (_CloudsFromPass > 0.5 && inside)
+                {
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0); // traced at low res, kept over frames
+                    c.a *= SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r;
+                }
                 else
                 {
                     // No cloud pass for this camera (a reflection probe, the Scene view): march here, fewer steps.
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
+                    c.a *= RaysShade(d, sun, jitter, air);
                 }
                 return half4(c.rgb + sky * c.a, 1.0);
             }

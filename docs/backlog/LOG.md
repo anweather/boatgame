@@ -1894,3 +1894,48 @@ entry is in `docs/backlog/README.md`.
     Sea folder could make that a folder.
   - A save is version 8 now; an older build refuses it as newer.
 - For the user: nothing.
+
+## B68 Rays at sunrise, second pass: like the photograph (2026-11-17, Done)
+- Did: the clouds' shadows now fan across the sky with the sun above the horizon too (to about 15 degrees up),
+  from behind a field of puffy clouds between the eye and the sun, deepest near the horizon, as in the user's
+  photograph; at sunrise and sunset below the horizon they are deeper too. The rays have their own picture in the
+  cloud pass, blurred and kept over more frames, so the hatching is gone; in a low sun the puffy clouds' bodies are
+  greyer and their sunward edges bright. All in `SkyCommon.hlsl`, `CloudPass.shader`, `Sky.shader` and
+  `CloudFeature.cs`; the views in `tools/sky-rays-views.txt`.
+- Proved:
+  - Pictures beside the photograph at the sun 2 degrees below the horizon and 2, 5 and 10 up, the field 10 km and
+    more toward the sun, before and after: `docs/backlog/pictures/B68/rays-before-after.jpg`; the second
+    morning, looking away, under the field and B62's own sunrise, sunset and noon views:
+    `more-before-after.jpg`; the puffs up close: `clouds-up-close.jpg`.
+  - The bands: lines across each view every 20 pixels (rows 40 to 600 of 720), after against a smoothed before,
+    only where the before is clear sky, a band's floor against the light either side of it: the deepest 15.7% and
+    16.6% (two runs) at 2 degrees below, 16.8% and 17.9% at 2 up, 19.4% and 20.1% at 5 up, 27.8% at 10 up; the
+    photograph's own, measured the same way, 29 to 38%. Before this task (B62's code) the same views showed no
+    bands with the sun up.
+  - No flicker: `tools/film.mjs` 10 s at 5 degrees up with the clock running five times fast (the clouds
+    drifting): 1356 frames, no big changes, none straight back. Two runs of each dawn view differ 0.19 to 0.71 a
+    pixel (B62's code 0.29 to 0.74); two of noon 0.80 to 0.87. The grain in clear sky (mean difference from a
+    3-pixel blur) 0.085 and 0.12 at 5 and 2 up, B62's 0.52 and 0.41; at B62's sunset view 0.36, B62's 0.75.
+  - Noon unchanged: before against after 0.63 to 0.93 a pixel (noon-up, noon-fair's sky above the boat's sail),
+    the tool run twice 0.30 to 0.87; B62's noon-west 0.79. At noon the code adds nothing (`RaysShown` 0: the
+    clouds' light as before, the rays' picture 1).
+  - Frame rate on a build, B62's code against this, the same session: sunset (1.5 degrees below) 249.6 / 252.1
+    fps (a first run of this code 234.1, with every view 5 to 6% down, the noon ones too); aboard-fair 377.4 /
+    372.3, fair-sea 304.6 / 300.8, island 272.7 / 272.7.
+- Layers: lint; compile and the EditMode tests (all passed); the full scripted run as the baseline (as kept but the
+  slowest frames); frame rate as above; `editview.mjs` (the Editor's view: the cloud pass traces there too). Not
+  the quick run (shaders and the cloud pass alone; nothing in play reads them), the core tests (nothing under the
+  core), the tool tests (no tool changed; a views file added) nor two players (B61's merge on this machine ran it;
+  the build started and ran the bench).
+- Not proved: how it looks against the photograph (the pictures). The strength is chosen to look like it, not
+  worked out from the air (a thin sheet of puffs casts a shallow shadow): `RaysDepth`, `RaysDeepestAtHorizon`,
+  `RaysDarkest`, `DampHaze`, `LowSunBody` in `SkyCommon.hlsl`.
+- Found on the way:
+  - `tools/editview.mjs`: the Editor's view out of Play mode is further from play's than when B58 was done (the
+    sky 2.5 to 2.8 a pixel, the sea's colour 10 to 14, against 0.5 and 1.5 then), on B62's code as on this.
+  - The Editor's console holds "Render Graph Execution error" and a `NullReferenceException` in URP's
+    `ReflectionProbeManager.UpdateGpuData`, around starting and stopping Play mode; on B62's code as on this.
+  - With the sun up and the field overhead, much of the sky is evenly dimmed rather than banded: a field of puffs
+    above shades the air over the viewer.
+- For the user: are the rays now too strong at 10 degrees up, where the sky above the field goes slate-blue
+  (`more-before-after.jpg`, `rays-before-after.jpg`)? And at sunset, where B62's faint rays are now deep?
