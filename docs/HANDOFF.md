@@ -283,8 +283,6 @@ now; releases only when asked). From 2026-11-16 and 17:
    - The storms (B50), two left: the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on an
      exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
-   - The swell (H02, B112 done): a roll of 3 to 5 degrees at most abeam, 2 ahead: the clear but gentle wanted?
-     (Curator accepted: the woven sail +10%, from its size, now the raft's own is not held back.)
    - The study's eight questions (X01, `docs/studies/5e-effects-engine.md`).
    - To play for twenty minutes (P01): nobody has yet.
 
