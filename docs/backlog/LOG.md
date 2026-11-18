@@ -2922,7 +2922,7 @@ entry is in `docs/backlog/README.md`.
   in the Editor, with the new lightning, drift and turning-aside tests.
 - Layers: lint (no errors); compile and the EditMode tests (all passed, 30 classes); the core tests (78 passed,
   before and after the Editor's answers); the quick scripted run (0dfd7d2d0485) and the full run (8d599a918f3a),
-  both kept; frame rate (`bench.mjs`, 20 s, one run: fair-sea 285.9 fps against the tip's 283.9, storm-near 390.9
+  both kept (then again after the rebase, below); frame rate (`bench.mjs`, 20 s, one run: fair-sea 285.9 fps against the tip's 283.9, storm-near 390.9
   against 397.4, the-storm 440.7 against 447.4: `Storms.Add`'s extra work in the cloud bake costs nothing
   measurable). Build and two players skipped here: run once on the merged tip after H02.
 - The scripted runs: the first trip and every calm scene the same to the line. Only the storm scenes' sound
@@ -2930,6 +2930,10 @@ entry is in `docs/backlog/README.md`.
   forced one (F8), so the storms' new places do not reach them, but its lightning, and so its thunder, now
   follows its size. The scene still serializes `share: 0.35` on Lightning; a rebuild drops it (seen), but the
   rebuilt scene was not committed (it renumbers every id), so it goes at the next task that rebuilds the scene.
+  Rebased again over the Mac's sandcastles (B99: new objects in the scene, game code): compile and the tests again
+  (all passed, 31 classes); the quick run (5777bf6c258f) within a metre and a second of the stack's but the storm
+  scene (chaotic: 38 m instead of 10), the full run (8cb0ba57654e) in the known mast-at-post-1 way (B110): the first
+  trip ties at post 1, the mast is let go but not stepped, the later scenes move with it. Both kept.
 - Not proved: how a drifting storm looks rolling in, and the lightning's feel by size (eyes). A `pace.json` saved
   before B101 lacks `homeSightKm` and takes the default (32 km).
 - Found on the way: `tools/tests.mjs` shows nothing of a failing test when the Editor's answer is long (the
