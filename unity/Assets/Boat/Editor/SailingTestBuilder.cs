@@ -110,6 +110,8 @@ public static class SailingTestBuilder
         var bark = Mat("Bark", Lit(), new Color(0.5f, 0.4f, 0.3f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
         var cloth = Mat("Sail cloth", Lit(), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
         cloth.SetFloat("_Cull", 0f); // both sides
+        var sail = Mat("Sail", Shader.Find("Boat/Sail"), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: cloth.GetTexture("_BaseMap") as Texture2D);
+        sail.SetFloat("_Cull", 0f);
         var bilge = Mat("Bilge water", Lit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f);
         var mask = Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white);
         // The raft alone for now (the user, 2026-11-14): the water, the weather and the effects are got
@@ -117,22 +119,22 @@ public static class SailingTestBuilder
         // (And the motor canoe beside it, Tab: the test's own, to feel the sea at speed.)
         var boats = RaftOnly ? new[]
         {
-            MakeBoat(BoatDesign.Raft, new Vector3(0f, 0f, 0f), bark, cloth, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.MotorCanoe, new Vector3(7f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Raft, new Vector3(0f, 0f, 0f), bark, sail, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.MotorCanoe, new Vector3(7f, 0f, 0f), wood, sail, darkWood, bilge, mask),
         } : new[]
         {
-            MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), bark, cloth, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.Longship, new Vector3(28f, 0f, -8f), planking, cloth, wood, bilge, mask),
+            MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, sail, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), bark, sail, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Longship, new Vector3(28f, 0f, -8f), planking, sail, wood, bilge, mask),
             // A second canoe alongside the first, to lash into a catamaran with a spar (D9).
-            MakeBoat(BoatDesign.Canoe, new Vector3(3.2f, 0f, 0f), wood, cloth, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Canoe, new Vector3(3.2f, 0f, 0f), wood, sail, darkWood, bilge, mask),
             // An outrigger canoe: a canoe with a float lashed out to port on two booms (D9).
-            MakeBoat(Named(BoatDesign.Canoe, "Outrigger canoe"), new Vector3(-10f, 0f, 6f), wood, cloth, darkWood, bilge, mask),
+            MakeBoat(Named(BoatDesign.Canoe, "Outrigger canoe"), new Vector3(-10f, 0f, 6f), wood, sail, darkWood, bilge, mask),
         };
         if (!RaftOnly)
         {
             boats[3].name = "Second canoe";
-            var outrigger = MakeBoat(BoatDesign.Float, new Vector3(-12.1f, 0f, 6.2f), wood, cloth, darkWood, bilge, mask);
+            var outrigger = MakeBoat(BoatDesign.Float, new Vector3(-12.1f, 0f, 6.2f), wood, sail, darkWood, bilge, mask);
             var lash = outrigger.gameObject.AddComponent<LashedAtStart>();
             lash.to = boats[4];
             lash.beams = 2;

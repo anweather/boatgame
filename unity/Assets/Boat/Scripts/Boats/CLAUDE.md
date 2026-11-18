@@ -38,6 +38,29 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
 
+## Seeing past the sail (B77)
+
+Aboard, the sail is drawn see-through in this player's own view where it is in
+the way: a fixed screen-door pattern (a 4x4 dither, nothing random) leaves out
+up to 80% of its pixels where it is nearer the eye than 3.5 m (none from 7 m)
+and within 0.2 of the view's height of the view's middle (none past 0.55). Its
+edges and the far parts still read as a sail; its shadow is the whole sail.
+
+- `Boat/Sail` (`Shaders/Sail.shader`, the `Sail` material): URP's Lit with its
+  colour and depth passes clipped by `Shaders/SailSeeThrough.hlsl`; the shadow
+  pass is Lit's own. Only the boats' sails and pennants use it; the
+  `Sail cloth` material (the clothes, a rolled sail, the loom) is still Lit.
+- `SailSeeThrough` (a static class, no MonoBehaviour): before each camera
+  draws, it sets the shader's global on only for `Camera.main` in Play mode
+  with `Sailor.Mine` aboard; every other camera (the Scene view, reflection
+  probes, a tool's own camera) and every other player's machine see the sail
+  whole. `SailSeeThrough.On = false` turns it off (the tools' "before").
+- Check: `node tools/sail.mjs [folder]` (Play mode, about a minute): the raft
+  turned so its sail stands between the eye and the home island; how much of
+  the way ahead shows through the sail, the middle's contrast whole, seen
+  through and with no sail, and the pixels the see-through changes from 10 m
+  off and from another camera at the eye (none beyond drawing it twice).
+
 ## The rudder seen (B36)
 
 On the tiller's pivot, so it turns with `Rudder.angle` about the same stock
