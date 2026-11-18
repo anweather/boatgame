@@ -16,6 +16,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.
+- **Climbing aboard** (`Sailor.Board`, both overloads; B56): the player is
+  put on the deck in the same frame (`OnDeck`), so the camera never draws a
+  frame from where the player was in the boat's old frame (kilometres off,
+  far from the world's middle, which made the islands build and drop: a
+  0.47 s frame). `BoardingTests` checks it at the middle and 3.7 and 9 km
+  out.
 - Carrying loose things (`Sailor.Laden`, `Down`, `Closed`):
   `../Land/CLAUDE.md`. Tiring and going under when lost (`Sailor.Weary`,
   `Sinking`): `../Land/CLAUDE.md`.

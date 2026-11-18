@@ -242,6 +242,7 @@ public class Sailor : MonoBehaviour, ICrew
         CouldBoard = null;
         Under = 0f;
         if (arms != null) arms.Show(robot == null);
+        OnDeck();
     }
 
     /// <summary>Climb aboard a boat at a place on it (world), keeping the way you face.</summary>
@@ -252,7 +253,10 @@ public class Sailor : MonoBehaviour, ICrew
         feet = Within(b.design, b.transform.InverseTransformPoint(where));
         yaw = Mathf.DeltaAngle(Heading(b), facing);
         pitch = look;
+        OnDeck();
     }
+
+    void OnDeck() => transform.SetLocalPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
 
     /// <summary>Over the side, a step out from where you stand the way given (in the boat's frame).</summary>
     /// <summary>A hand closed this frame; and a hand is closed.</summary>
