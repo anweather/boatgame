@@ -3260,6 +3260,8 @@ entry is in `docs/backlog/README.md`.
   35, blade 35 on both; `net.mjs 70 local jump`: the joiner on the dock and back aboard the tied raft, 112 of 112
   moments agreed, at most 0.24 m apart; its "raft 22 m apart" pairs moments across the host's skip, as before).
   Not the full scripted run: its storm scenes are at sea, untied; not frame rate: one torque a physics step.
+- After rebasing over B90 (the stars in a glass sea): compile, EditMode tests all passed (33 classes), the quick
+  run 3c7b0b0c2f03 again, the same as before the rebase.
 - Not proved: how the held roll looks and feels in a storm at the dock (the user's eyes).
 - Found on the way: laid untied at the dock in the forced storm the raft drifts only about 1 m in 6 minutes and
   tips 12.6 deg: it seems held by the shallows there, not by any line (not looked into).
