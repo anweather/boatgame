@@ -314,7 +314,11 @@ now; releases only when asked). From 2026-11-16 and 17:
    wired); B115 running on B114. Next PC batch after B122: T15, T16, B96, B97, B114 (+B115 if landed);
    then a PC task wires B114 and B115 into SeaWaves and the shader. Merged 2026-11-19 01:25: T15, T16,
    B96, B97, B114 (sums). B115 landed 08:45 (`claude/B115-storm-swell-first`, not merged). W02 (the plain
-   part) running in the cloud on B115 + tip (`claude/W02-world-wraps`). **Mac** loops its lane: B106 (running), B120 (sit and lie),
+   part) built; its batch merge (with B115) HELD on B134's start-aboard upright check (19 degrees with
+   W02, limit 15: W02 moved the pressure systems, the dock's start wind 2.1 against 1.1 to 1.4): kept on
+   `claude/W02-batch-merge-held`; the cloud is restoring the home waters' wind on `claude/W02-home-wind`
+   (trig_01WZWmpD6KwfPwRUzprASET6); merge that when it lands. Note: the held merge's run deleted the
+   untracked generated `unity/Assets/Resources/` on the PC; B124's builder regenerates it first. **Mac** loops its lane: B106 (running), B120 (sit and lie),
    B113, B57, B41, B37, B63, B45.
 
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
