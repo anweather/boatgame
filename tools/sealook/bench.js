@@ -42,9 +42,12 @@ const presets = {
   'Grey gale': { sea: { ...core.knobs, wind: 4.3, spread: 2 }, look: { sunHeight: 20, sun: 0.3, sky: 0.7, sss: 0.8, saturation: 0.5, fog: 0.0009, contrast: 1.05 } },
 };
 
+const qualities = { low: { mesh: 280, pixels: 0.75 }, medium: { mesh: 480, pixels: 1 }, high: { mesh: 720, pixels: 1.5 } };
+const askedQuality = new URLSearchParams(location.search).get('quality');
+let quality = qualities[askedQuality] ? askedQuality : window.matchMedia('(max-width: 760px)').matches ? 'low' : 'high';
 const view = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, qualities[quality].pixels));
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 view.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -221,7 +224,7 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`,
 });
-const seaMesh = new THREE.Mesh(seaGeometry(720), seaMaterial);
+const seaMesh = new THREE.Mesh(seaGeometry(qualities[quality].mesh), seaMaterial);
 seaMesh.frustumCulled = false;
 scene.add(seaMesh);
 
@@ -450,12 +453,31 @@ document.getElementById('auto').onclick = (e) => {
   autoFlash = !autoFlash;
   e.target.textContent = `Auto: ${autoFlash ? 'on' : 'off'}`;
 };
-document.getElementById('copy').onclick = () => navigator.clipboard.writeText(document.getElementById('cli').value);
+document.getElementById('copy').onclick = async (e) => {
+  const cli = document.getElementById('cli');
+  try {
+    await navigator.clipboard.writeText(cli.value);
+    e.target.textContent = 'Copied';
+  } catch {
+    cli.select();
+    e.target.textContent = 'Selected: copy it';
+  }
+  setTimeout(() => { e.target.textContent = 'Copy'; }, 1800);
+};
+const snap = document.getElementById('snap');
 document.getElementById('shot').onclick = () => {
-  const a = document.createElement('a');
-  a.href = renderer.domElement.toDataURL('image/png');
-  a.download = `sealook-${viewName}-wind${sea.wind}.png`;
-  a.click();
+  snap.querySelector('img').src = renderer.domElement.toDataURL('image/png');
+  snap.hidden = false;
+};
+snap.onclick = () => { snap.hidden = true; };
+const qualityBox = document.getElementById('quality');
+qualityBox.value = quality;
+qualityBox.onchange = () => {
+  quality = qualityBox.value;
+  seaMesh.geometry.dispose();
+  seaMesh.geometry = seaGeometry(qualities[quality].mesh);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, qualities[quality].pixels));
+  resize();
 };
 
 const stage = document.getElementById('stage'), refBox = document.getElementById('ref'), thumbs = document.getElementById('thumbs');
@@ -504,6 +526,7 @@ function resize() {
   post.uniforms.uAspect.value = w / h;
 }
 window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(view);
 
 const asked = new URLSearchParams(location.search);
 const preset = presets[asked.get('preset')];
@@ -523,8 +546,7 @@ if (asked.has('flash')) setTimeout(flashNow, +asked.get('flash') * 1000);
 const held = asked.has('lit') ? +asked.get('lit') : null;
 if (held !== null) flashNow();
 if (asked.has('bare')) {
-  document.getElementById('panel').style.display = 'none';
-  stage.style.right = '0';
+  document.body.classList.add('bare');
 }
 resize();
 
