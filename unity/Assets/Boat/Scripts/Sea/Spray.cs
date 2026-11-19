@@ -17,13 +17,18 @@ public class Spray : MonoBehaviour
     [Tooltip("Rain: drops a second in the heaviest rain.")]
     public float rainDrops = 3000f;
 
+    [Tooltip("Rain's streaks: as long as a drop falls in this many seconds, and none this near the eye (m).")]
+    public float rainStreak = 0.05f, rainClear = 1f;
+    [Tooltip("Rain sheets' veils: as long as they are carried in this many seconds, and none this near the eye (m), all of them this much further on.")]
+    public float sheetStreak = 0.45f, sheetClear = 6f, sheetFull = 8f;
+
     [Tooltip("Spindrift, the spray a gale tears off its crests: none this near the eye (m), all of it this much further on.")]
     public float spindriftClear = 4f, spindriftFull = 12f;
     [Tooltip("Any other spray: none this near the eye (m), all of it this much further on.")]
     public float sprayClear = 0.5f, sprayFull = 3f;
 
     ParticleSystem spray, rain, sheets, drift;
-    Material material, driftMaterial;
+    Material material, driftMaterial, rainMaterial, sheetMaterial;
     Hull[] hulls = new Hull[0];
     readonly Dictionary<Hull, Rigidbody> bodies = new();
     readonly Dictionary<Hull, bool> under = new();
@@ -42,17 +47,41 @@ public class Spray : MonoBehaviour
         driftMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
         material.SetVector(NearFadeId, new Vector4(sprayClear, sprayFull, 0f, 0f));
         driftMaterial.SetVector(NearFadeId, new Vector4(spindriftClear, spindriftFull, 0f, 0f));
+        rainMaterial = Falling(rainClear, 1f);
+        sheetMaterial = Falling(sheetClear, sheetFull);
         spray = Make("Spray", 5000, false);
-        rain = Make("Rain", 8000, true);
+        rain = Make("Rain", 8000, true, rainMaterial);
+        Parallel(rain);
         drift = Make("Spindrift", 6000, true, driftMaterial);
         drift.GetComponent<ParticleSystemRenderer>().velocityScale = 0.09f;
         var driftMain = drift.main;
         driftMain.gravityModifier = 0.6f;
         Fades(drift);
         // Sheets of rain: tall soft veils that sweep by on the gusts.
-        sheets = Make("Rain sheets", 600, true);
-        var veil = sheets.GetComponent<ParticleSystemRenderer>();
-        veil.velocityScale = 0.45f;
+        sheets = Make("Rain sheets", 600, true, sheetMaterial);
+        Parallel(sheets);
+    }
+
+    static readonly int FallId = Shader.PropertyToID("_Fall");
+    static readonly List<ParticleSystemVertexStream> FallingStreams = new()
+    {
+        ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
+        ParticleSystemVertexStream.Center, ParticleSystemVertexStream.SizeX,
+    };
+
+    Material Falling(float clear, float full)
+    {
+        var m = new Material(shader) { hideFlags = HideFlags.DontSave };
+        m.EnableKeyword("_FALLING");
+        m.SetVector(NearFadeId, new Vector4(clear, full, 0f, 0f));
+        return m;
+    }
+
+    static void Parallel(ParticleSystem ps)
+    {
+        var draw = ps.GetComponent<ParticleSystemRenderer>();
+        draw.renderMode = ParticleSystemRenderMode.Billboard;
+        draw.SetActiveVertexStreams(FallingStreams);
     }
 
     void OnDisable()
@@ -61,6 +90,8 @@ public class Spray : MonoBehaviour
             if (ps != null) Destroy(ps.gameObject);
         if (material != null) Destroy(material);
         if (driftMaterial != null) Destroy(driftMaterial);
+        if (rainMaterial != null) Destroy(rainMaterial);
+        if (sheetMaterial != null) Destroy(sheetMaterial);
         spray = rain = sheets = drift = null;
     }
 
@@ -285,6 +316,8 @@ public class Spray : MonoBehaviour
         int drops = Mathf.Min((int)rainOwed, 400);
         rainOwed -= drops;
         var fall = Vector3.down * 11f + wind * Mathf.Lerp(0.55f, 1f, spindrift);
+        rainMaterial.SetVector(FallId, new Vector4(fall.x, fall.y, fall.z, rainStreak));
+        sheetMaterial.SetVector(FallId, new Vector4(fall.x, fall.y, fall.z, sheetStreak * 0.9f));
         for (int i = 0; i < drops; i++)
         {
             var at = eye + new Vector3((Next() - 0.5f) * 44f, 4f + Next() * 12f, (Next() - 0.5f) * 44f) - fall * 0.4f;

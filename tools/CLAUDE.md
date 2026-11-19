@@ -24,7 +24,7 @@ from there.
 
 The rest, each in its area's file:
 
-- `film.mjs`, `tour-spread.mjs`, `tour-editor.mjs`: below.
+- `film.mjs`, `film-weather.mjs`, `tour-spread.mjs`, `tour-editor.mjs`: below.
 - `weather.mjs`, `pace.mjs`, `storm.mjs`, `tools/weather.cs`:
   `weather-and-storms.md`.
 - `sky.mjs`, `editview.mjs`, `fog.mjs`: `sky-and-light.md`.
@@ -68,7 +68,7 @@ folder and one settings key.
   `boatgame-graphics.lock` in the user's temp folder
   (`%USERPROFILE%\AppData\Local\Temp` on the PC), naming its holder's folder,
   tool, pid and start time.
-- Taken before they begin by: `bench.mjs`, `film.mjs`, `shots.mjs`,
+- Taken before they begin by: `bench.mjs`, `film.mjs`, `film-weather.mjs`, `shots.mjs`,
   `sky.mjs`, `fog.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
   pictures (`sizes`, `seas`, `horizon` with a folder) and its `net` and
   `save`, `landing.mjs`, `net.mjs` and `tour.mjs` (its slowest frames are
@@ -179,6 +179,16 @@ shows what changed.
   films Play mode (small pictures thirty times a second and `frames.csv`,
   `FrameMeter.Record`) and prints where the picture jumped and came straight
   back. Stills can't show these.
+- **A storm's look in motion:** `node tools/film-weather.mjs <out.mp4> [options]` (B125) holds a
+  weather (`--wind` level, `--toward`, the sky's `--storm`, `--sheet` and `--size`, `--hour`, `--clock`),
+  films from the raft (`--raft x,z`: the camera that follows it, the raft moved that far first, default
+  700 m off the village) or a still place (`--at x,y,z`, `--yaw`, `--pitch`), the view turning `--turn`
+  degrees a second, `--seconds` (12) at `--fps` (30) frames a second of the game's own time however
+  long each takes to draw, after `--settle` seconds of play (45 from the raft: a raft set down in a gale
+  is knocked over and rights itself, B136); then makes the MP4 with ffmpeg (`--crf`, 26: 12 s at the
+  Game view's 1280x720 is 3 to 6 MB) and keeps the frames beside it. Takes the graphics lock and
+  leaves Play mode stopped. E.g. rain ashore:
+  `node tools/film-weather.mjs out/rain.mp4 --storm 0.8 --size 0.5 --at 0,6,300 --yaw 200 --turn 15`.
 
 ## The tests
 

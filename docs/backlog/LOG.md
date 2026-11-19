@@ -4072,3 +4072,40 @@ entry is in `docs/backlog/README.md`.
   "view in something" is measured in Update with the view of the frame before, against the hull after this frame's
   physics.
 - For the user: B34's row is left for the curator to close with this one.
+## B125 Rain falls, not a jump to light speed (2026-11-19, Done, the PC)
+- Did: the rain's streaks were drawn by Unity's stretched particles, each along its own drop's flight in the world;
+  in a gale the rain blows nearly flat (11 m/s down, 22 to 28 m/s along), so every streak pointed at the spot on
+  the horizon the wind blows from or to and they fanned out from it. Now rain and its sheets are drawn by
+  `Spray.shader` itself (`_FALLING`): each streak lies in the view's own plane along the rain's fall as it shows
+  on the screen, so all are parallel, slanted as the wind slants the rain, whatever way the view looks or turns;
+  a streak is as long as a drop falls in 0.05 s (`rainStreak`), a sheet's veil as long as before (0.45 s), none
+  within 1 m of the eye (a sheet 6 m). How much rain falls, and its gusts and sheets, are as before.
+  A new tool films a held weather at the game's own step and makes an MP4: `tools/film-weather.mjs`
+  (with its tests).
+- Proved: `docs/backlog/pictures/B125/raft-before-after.jpg` (the tip left, the branch right, the same held gale
+  with heavy rain, from the raft's camera turning 15 degrees a second: before, long streaks across the frame
+  in every direction; after, short parallel ones) and `ashore-before-after.jpg` (the same, on the home island's
+  hill); `great-storm-rain-after.jpg` (a great storm's rain from the hill, after: parallel slanting streaks).
+  The films: the curator's scratchpad, `clips/rain-b125.mp4` (after, from the raft; the before films are beside
+  the frames in the builder's scratchpad `b125/`).
+- Frame rate (build, 2560x1440, 20 s a view, once): storm-near 376.7, hurricane 355.7, the-storm 380.3; B136's
+  tip numbers 378.5, 349.6 and 376.4. Within the 7% rule.
+- Layers: lint (no errors); compile and the EditMode tests (50 classes, all passed); `dotnet test core` (251
+  passed; nothing of the core changed); tool tests (76 passed, the new tool's 3 among them); the quick scripted
+  run (hash 5362e66f1975, the kept one's: nothing played moved); frame rate (above); the build (succeeded, for
+  the run and the bench). Skipped: the long core tests and sailing.mjs (no core, boat or wave change), the full
+  run and two players (looks only).
+- Not proved: how it reads to the eye. The "fan from a point" in the user's frame of the light-speed rain was
+  also partly the sky's own rays at a low sun (`cloud-rays-no-rain.jpg`: the same view with no rain drawn at
+  all still shows pale rays fanning from the horizon toward the sun at 15:30 under a storm): those are the
+  sunset rays (`SkyCommon.hlsl`, `RaysShade`) and not rain; left as they are.
+- Found on the way:
+  - Rebuilding the scene from the tip (`compile.mjs build`) with no change to the builder moved the quick scripted
+    run (hash a375e6183ae5, the first crossing 6 min 07 s against 6 min 06 s, the storm scene 32 m against 25 m):
+    the rebuild gives every object new file ids and so a new order, and the physics follows the order. The
+    committed scene was kept (the new fields take their defaults from the code).
+  - The scene file changed on disk under the open Editor during a build left it "ready" but answering nothing
+    (the known gotcha); killed by its pid and reopened.
+  - Under a storm at 15:30 the sky shows the low sun's rays (meant for sunrise and sunset) fanning up from
+    the horizon: worth a look whether they belong under a storm deck.
+- For the user: does the rain now fall right (the film)? Should the sun's rays show under a storm's deck?

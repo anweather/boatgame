@@ -62,8 +62,18 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   a half, none within `spindriftClear` (4 m) of the eye and all of them from
   `spindriftFull` (12 m) further on; the crests' own spray shrinks to 0.4 of
   its size as the spindrift comes in, and no spray is drawn within
-  `sprayClear` (0.5 m) of the eye (`_NearFade`). The rain is driven flatter;
-  a burst of spray when a sea comes over a deck (`Spray.Awash`). (B136:
+  `sprayClear` (0.5 m) of the eye (`_NearFade`). The rain is driven flatter
+  down the wind the harder it blows. Rain and its sheets are drawn as streaks
+  laid in the view's own plane along the rain's fall (`Spray.shader`'s
+  `_FALLING`, the fall in `_Fall`): every streak on the screen is parallel,
+  slanted as the wind slants the rain, as long as a drop falls in
+  `rainStreak` (0.05 s; a sheet `sheetStreak`, 0.45 s, as long as before), whatever way the view
+  looks or turns; none within `rainClear` (1 m) of the eye, no sheet within
+  `sheetClear` (6 m). (B125: before, each streak lay along its drop's flight
+  in the world, and in a gale, the rain nearly flat, they all ran to the
+  point on the horizon the wind blew from or to, like a jump to light speed.)
+  Film it with `node tools/film-weather.mjs` (`../../tools/CLAUDE.md`).
+  A burst of spray when a sea comes over a deck (`Spray.Awash`). (B136:
   before, the torn spray was soft round specks 1.6 to 4.6 m across, which
   filled a gale with soft white blobs and sheets.)
 - Under water: `Underwater` runs `Underwater.shader` and `Underwater.hlsl`
