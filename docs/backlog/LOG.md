@@ -3728,6 +3728,6 @@ entry is in `docs/backlog/README.md`.
   seen with this branch, nothing here touches it (not checked on the tip). The tools that begin wrecked do not
   meet it; `NetRestTest` and `rest.mjs` lay the raft upright first. Also the wet sand's compute shader error above
   (`WetSand`: `_SeaBed` not set) showed in carry.mjs (twice) and looking-down.mjs, both of which skip to the flax
-  island; rest.mjs, which does not, had none. Nothing here touches the sea bed or the wet sand; not checked on the tip.
+  island; rest.mjs, which does not, had none. Nothing here touches the sea bed or the wet sand; not checked on the tip (B113 is that warning).
 - For the user: is C (and the pad's east button) right for rest? Should lying back turn the view to the sky, as
   it does?
