@@ -34,8 +34,16 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
     metres long, along the two ways near the wind's (`_SeaStreakA/B`); foam
     on a line lasts `streakLasts` (15) times as long and off one fades
     `offStreakFades` (3) times as fast, and all foam drifts down the wind at
-    `drift` (3%) of the wind's speed. Thin foam on a line is drawn as a white
-    streak within about 100 m of the eye. The far sea's white (Monahan's
+    `drift` (3%) of the wind's speed. Foam on a line is drawn as a streak
+    within about 100 m of the eye, as thin as the foam there and broken by the
+    bubbles, none within 4 m of the eye (B136: before, any thin foam on a line
+    was drawn 0.9 white across the line's whole width, broad soft smears near
+    the eye and flat pale bands further off).
+  - **Far foam (B136):** from 20 m off to 80 m the kept foam, the foam
+    beyond the square and the wake's foam turn from the near look (bubbles cut
+    by a hard edge) into soft coverage: as much as the foam there, broken by
+    the lumps, at most 0.9 (`farOff`, `broken` in `Sea.shader`), so a far
+    breaking crest is a soft broken patch, not a flat floe with a hard rim. The far sea's white (Monahan's
     cover) is held to `FarWhiteMost` (0.35) in `Sea.shader`. Check: the share
     of the foam square that is white at wind 4, 5 and 6 (`tools/foam.cs`
     after a minute in that wind): about 10%, 13% and 20% "thin or more"
@@ -48,9 +56,16 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`).
 - `Spray`: spray off crests and bows, rain and its sheets round the view
-  (`Spray.shader`). From wind level 4 more spray is torn off the crests and
-  blown low down the wind and the rain is driven flatter; a burst of spray
-  when a sea comes over a deck (`Spray.Awash`).
+  (`Spray.shader`). From wind level 4 spindrift is torn off the crests: fine
+  streaks 0.1 to 0.3 m wide drawn along their flight (`Spindrift`, its own
+  particle system), blown low down the wind for half a second to a second and
+  a half, none within `spindriftClear` (4 m) of the eye and all of them from
+  `spindriftFull` (12 m) further on; the crests' own spray shrinks to 0.4 of
+  its size as the spindrift comes in, and no spray is drawn within
+  `sprayClear` (0.5 m) of the eye (`_NearFade`). The rain is driven flatter;
+  a burst of spray when a sea comes over a deck (`Spray.Awash`). (B136:
+  before, the torn spray was soft round specks 1.6 to 4.6 m across, which
+  filled a gale with soft white blobs and sheets.)
 - Under water: `Underwater` runs `Underwater.shader` and `Underwater.hlsl`
   (the water's colour by the way you look and how deep, and the sun's shafts),
   with bubbles and specks.

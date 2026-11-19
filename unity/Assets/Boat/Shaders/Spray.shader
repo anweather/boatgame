@@ -21,6 +21,7 @@ Shader "Boat/Spray"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             float4 _SeaFlash; // lightning's light now (Lightning.cs)
+            float4 _NearFade;
 
             struct Attributes
             {
@@ -35,12 +36,15 @@ Shader "Boat/Spray"
                 half4 color : COLOR;
                 float2 uv : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
+                half nearby : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                float3 world = TransformObjectToWorld(input.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(world);
+                o.nearby = _NearFade.y > 0.0 ? saturate((distance(world, _WorldSpaceCameraPos) - _NearFade.x) / _NearFade.y) : 1.0;
                 // Water in the air takes the light there is: the sun's and the sky's.
                 half3 lit = GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 1.5 + _SeaFlash.rgb * 0.5;
                 o.color = half4(input.color.rgb * lit, input.color.a);
@@ -53,7 +57,7 @@ Shader "Boat/Spray"
             {
                 float2 d = input.uv - 0.5;
                 half soft = saturate(1.0 - dot(d, d) * 4.0);
-                return half4(MixFog(input.color.rgb, input.fogFactor), input.color.a * soft * soft);
+                return half4(MixFog(input.color.rgb, input.fogFactor), input.color.a * soft * soft * input.nearby);
             }
             ENDHLSL
         }

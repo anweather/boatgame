@@ -3990,3 +3990,49 @@ entry is in `docs/backlog/README.md`.
 - For the user: "the moment" in the spec is taken as where and with what you are lost, not the clock, so the same
   loss always gives the same beach; and the raft's parts and the new mast are never lost, so the start can always
   be finished. Say if either should be otherwise.
+
+## B136 The broad white smears and ice-like patches in a gale (2026-11-19, Done, the PC)
+- Did: found the smears by pausing B124's gale view (wind level 5, 700 m off the village) and switching each effect
+  off on the same paused frame: the broad soft smears across the lower frame were B124's foam streaks, which drew any
+  thin foam lying on a streak line 0.9 white across the line's whole 1.6 to 4 m width with soft edges; the spray torn
+  off crests added a haze of soft blobs 1.6 to 4.6 m across (and the crests' own spray blobs up to 2.6 m); wind lines
+  and rain changed nothing. Now a streak is as thin as the foam on it, narrowed, torn by the bubbles and none within
+  4 m of the eye; the torn spray is spindrift, its own particle system of fine streaks 0.1 to 0.3 m wide drawn along
+  their flight, low (0.3 to 1.2 m/s up), half a second to 1.3 s, none within 4 m of the eye and all from 16 m; the
+  crests' own spray shrinks to 0.4 of its size as the spindrift comes in; a sea over the deck throws specks 0.2 to
+  0.8 m (was 0.5 to 1.9); no spray within 0.5 m of the eye. The far pale patches ("ice floes") were kept foam, the
+  foam beyond the square and the wake's foam cut by a hard threshold on smooth lumps (flat fill, hard rim): from 20 m
+  to 80 m off they now turn into soft coverage as much as the foam there, broken by the lumps, at most 0.9. The
+  wake's own foam near was a soft blur and is now torn by the same bubbles as kept foam.
+- Proved: `docs/backlog/pictures/B136/which-effect.jpg` (the tip, one paused frame: as it was; spray off; streaks off;
+  both off: the smears go with the streaks, the haze with the spray); `gale-before-after.jpg` (the tip left, the branch
+  right: the same place, view, weather and game clock, frames 1380, 1410 and 1440 of a scripted clock from 2400 s;
+  the raft's own drift differs a little between runs); `far-foam-before-after.jpg` (one paused frame, only the
+  shader changed: the flat far patches and stripes become soft broken foam); `wake-before-after.jpg` (one paused
+  frame: as it was, and the new wake foam with spray off); `gale-film-after.jpg` (six frames of the new 15 s film, B124's
+  setup, normal speed; the film is in the curator's scratchpad, `clips/gale-b136.mp4`, not committed).
+- The raft's heel (the spec's third point): working as meant, not a fault. In B124's film setup the raft is put down
+  in a level-5 wind (28 m/s) with its 12 m² sail set: it is knocked over within half a second (to 145 to 170 degrees),
+  its mast breaks (`MastStrain` reaches 1) and it comes upright again in about 5 s; from then on it rides at 1 to 16
+  degrees. What looks like "heeled right over, its sail nearly on the water" in the user's frame is the broken mast
+  lying over the side to leeward with the sail on it (`Boat.BreakMast`, the rig turned 70 degrees), the raft itself
+  near level. Too much sail for a gale breaks the mast, as the first crossing's gust does in the scripted run.
+- Frame rate (build, 2560x1440, 20 s a view, the tip then the branch; three each where the first was near the 7%
+  line): hurricane median 361.6 -> 349.6 (-3.3%; the main thread 2.2 -> 2.5 ms, the spindrift's particles),
+  fair-sea 346.1 -> 347.6, storm-near 375.4 -> 378.5, the-storm 375.7 -> 376.4 (one each). Within the 7% rule.
+- Layers: lint (no errors); compile and the EditMode tests (50 classes, all passed); `dotnet test core` (251 passed;
+  nothing of the core changed); the quick scripted run (hash 5362e66f1975, the kept one's; only the slowest frames
+  moved by 1 ms), kept; frame rate (above); the build (succeeded). Skipped: the long core tests, tool tests and
+  sailing.mjs (no core, tool, boat or wave change), the full run and two players (looks only: nothing played, saved
+  or shared changed).
+- Not proved: whether it reads right to the eye now; the crests' own spray still shows as small soft specks
+  (0.3 to 1 m) in a gale, and the wake's foam round a raft that has been slamming covers a wide patch (now lacy).
+- Found on the way:
+  - In B124's gale setup (the raft moved 700 m off and set down in a level-5 wind at once) the raft capsizes in under
+    a second and in two of three runs stayed upside down for the whole minute after its mast broke (a log raft
+    floats as well either way up). Play builds the wind over minutes, so it may never happen in play; the full
+    scripted run's storm scenes are the place to watch for it.
+  - The torn-off spray fills the same pool as the bow's and the deck's bursts; more spindrift in a hurricane costs
+    about 0.3 ms of the main thread.
+- For the user: does the gale read right now (the film, `gale-before-after.jpg`)? Should the crests' spray in a gale
+  be finer still?

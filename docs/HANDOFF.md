@@ -130,6 +130,10 @@ Since the last handoff:
 - **Storm seas not white as snow** (B124): in a gale the foam is on the breaking crests and in patches behind them,
   drawn out into streaks along the wind that drift down it, with dark water between; the far sea's white is held to
   about a third. `tools/foam.cs`: about 10%, 13% and 20% of the sea white at wind 4, 5 and 6 (was 27%, 63%, 90%).
+- **No white smears in a gale** (B136): the broad soft white smears near the eye were B124's foam streaks drawn
+  flat white wherever thin foam lay on a line; now a streak is as thin as its foam and torn by bubbles. The spray
+  torn off crests is fine streaks low over the water, none at the eye; far foam and the wake's foam are soft and
+  broken, not flat pale floes.
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
   as above, bent by the swell; a far storm's lightning is only a faint glow on the water toward it, a near one still
   lights the water. `tools/glass.mjs --reflect`. **At night it is close to a mirror** (B90): the stars stand in the

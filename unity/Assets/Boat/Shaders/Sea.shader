@@ -761,6 +761,8 @@ Shader "Boat/Sea"
                 float lumps = saturate(0.5 + (a0.z - 0.5) * 2.4 + (b0.z - 0.5) * 1.8 + (pull.z - 0.5) * 1.2);
                 holes = lerp(holes, lumps, saturate((input.surf.z - 20.0) / 60.0));
                 float gain = lerp(2.2, 1.4, saturate(input.surf.z / 220.0));
+                float farOff = saturate((input.surf.z - 20.0) / 60.0);
+                float broken = 0.3 + 0.7 * saturate(1.3 - holes * 1.5);
                 if (_SeaFoamRect.w > 0.5)
                 {
                     float2 fuv = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z;
@@ -770,11 +772,14 @@ Shader "Boat/Sea"
                     // (Thick foam far off is never one flat white: the bubbles still show in it.)
                     kept = min(kept, lerp(1.5, 0.72, saturate((input.surf.z - 15.0) / 70.0)));
                     float stays = saturate((kept * 1.5 - holes * 0.85) * gain) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
-                    stays = max(stays, _SeaFoamFold.z * smoothstep(0.03, 0.2, kept) * FoamStreaks(still, _SeaStreakA, _SeaStreakB) * (0.9 - 0.4 * holes) * saturate(2.0 - input.surf.z / 60.0));
+                    stays = lerp(stays, smoothstep(0.02, 1.0, kept) * broken * 0.9, farOff);
+                    float streak = FoamStreaks(still, _SeaStreakA, _SeaStreakB);
+                    stays = max(stays, _SeaFoamFold.z * saturate(kept * 3.0) * streak * streak * saturate(1.0 - holes * 1.2) * 0.8 * saturate((input.surf.z - 4.0) / 12.0) * saturate(2.0 - input.surf.z / 60.0));
                     // Beyond the square: where the surface is folding now, a little wider (for the patches
                     // that would be left), torn by the same pattern.
                     float folding = saturate((foldsAt + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
                     float beyond = saturate((folding * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
+                    beyond = lerp(beyond, folding * broken * 0.9, farOff);
                     foam = lerp(beyond, stays, within);
                 }
                 // Too far off to see a crest break (the mesh there is too coarse to fold): the sea is as white
@@ -798,7 +803,8 @@ Shader "Boat/Sea"
                 foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));
                 foam *= 1.0 - far * 0.5;
                 // The wake's foam: churned water at the bow and a trail astern, breaking up as it fades.
-                foam = max(foam, saturate(wakeFoam * (0.2 + 1.6 * lace) - (1.0 - wakeFoam) * 0.45));
+                float churned = saturate((wakeFoam * 1.1 - holes * 0.85) * gain) * saturate(wakeFoam * 5.0) * (1.0 - 0.3 * holes);
+                foam = max(foam, lerp(churned, wakeFoam * broken * 0.9, farOff));
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 

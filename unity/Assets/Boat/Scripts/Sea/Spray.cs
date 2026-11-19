@@ -17,8 +17,13 @@ public class Spray : MonoBehaviour
     [Tooltip("Rain: drops a second in the heaviest rain.")]
     public float rainDrops = 3000f;
 
-    ParticleSystem spray, rain, sheets;
-    Material material;
+    [Tooltip("Spindrift, the spray a gale tears off its crests: none this near the eye (m), all of it this much further on.")]
+    public float spindriftClear = 4f, spindriftFull = 12f;
+    [Tooltip("Any other spray: none this near the eye (m), all of it this much further on.")]
+    public float sprayClear = 0.5f, sprayFull = 3f;
+
+    ParticleSystem spray, rain, sheets, drift;
+    Material material, driftMaterial;
     Hull[] hulls = new Hull[0];
     readonly Dictionary<Hull, Rigidbody> bodies = new();
     readonly Dictionary<Hull, bool> under = new();
@@ -34,8 +39,16 @@ public class Spray : MonoBehaviour
     {
         if (shader == null) return;
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
+        driftMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
+        material.SetVector(NearFadeId, new Vector4(sprayClear, sprayFull, 0f, 0f));
+        driftMaterial.SetVector(NearFadeId, new Vector4(spindriftClear, spindriftFull, 0f, 0f));
         spray = Make("Spray", 5000, false);
         rain = Make("Rain", 8000, true);
+        drift = Make("Spindrift", 6000, true, driftMaterial);
+        drift.GetComponent<ParticleSystemRenderer>().velocityScale = 0.09f;
+        var driftMain = drift.main;
+        driftMain.gravityModifier = 0.6f;
+        Fades(drift);
         // Sheets of rain: tall soft veils that sweep by on the gusts.
         sheets = Make("Rain sheets", 600, true);
         var veil = sheets.GetComponent<ParticleSystemRenderer>();
@@ -44,13 +57,26 @@ public class Spray : MonoBehaviour
 
     void OnDisable()
     {
-        foreach (var ps in new[] { spray, rain, sheets })
+        foreach (var ps in new[] { spray, rain, sheets, drift })
             if (ps != null) Destroy(ps.gameObject);
         if (material != null) Destroy(material);
-        spray = rain = sheets = null;
+        if (driftMaterial != null) Destroy(driftMaterial);
+        spray = rain = sheets = drift = null;
     }
 
-    ParticleSystem Make(string name, int most, bool streaks)
+    static readonly int NearFadeId = Shader.PropertyToID("_NearFade");
+
+    static void Fades(ParticleSystem ps)
+    {
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+    }
+
+    ParticleSystem Make(string name, int most, bool streaks, Material drawWith = null)
     {
         var go = new GameObject(name) { hideFlags = HideFlags.DontSave };
         go.transform.SetParent(transform, false);
@@ -68,7 +94,7 @@ public class Spray : MonoBehaviour
         var shape = ps.shape;
         shape.enabled = false;
         var draw = go.GetComponent<ParticleSystemRenderer>();
-        draw.sharedMaterial = material;
+        draw.sharedMaterial = drawWith != null ? drawWith : material;
         draw.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         draw.receiveShadows = false;
         if (streaks)
@@ -81,12 +107,7 @@ public class Spray : MonoBehaviour
         else
         {
             // Spray spreads and thins as it flies.
-            var fade = ps.colorOverLifetime;
-            fade.enabled = true;
-            var gradient = new Gradient();
-            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) });
-            fade.color = gradient;
+            Fades(ps);
             var grow = ps.sizeOverLifetime;
             grow.enabled = true;
             grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.45f, 1f, 1f));
@@ -159,12 +180,12 @@ public class Spray : MonoBehaviour
             for (int k = 0; k < specks; k++)
                 Speck(spray, at + new Vector3(Next() - 0.5f, Next() * 0.3f, Next() - 0.5f) * 1.5f,
                     water * 0.5f + wind * (0.3f + 0.35f * Next()) + Vector3.up * (0.8f + 2.2f * Next()),
-                    0.9f + 1.1f * Next(), 0.8f + 1.8f * Next(), 0.4f + 0.3f * Next());
-            int torn = Mathf.RoundToInt(spindrift * (1f + 3f * Next()));
+                    0.9f + 1.1f * Next(), (0.8f + 1.8f * Next()) * (1f - 0.6f * spindrift), 0.4f + 0.3f * Next());
+            int torn = Mathf.RoundToInt(spindrift * (2f + 5f * Next()));
             for (int k = 0; k < torn; k++)
-                Speck(spray, at + new Vector3(Next() - 0.5f, Next() * 0.4f, Next() - 0.5f) * 3f,
-                    water * 0.3f + wind * (0.6f + 0.4f * Next()) + Vector3.up * (0.6f + 1.4f * Next()),
-                    1.2f + 1.6f * Next(), 1.6f + 3f * Next(), 0.2f + 0.25f * Next());
+                Speck(drift, at + new Vector3((Next() - 0.5f) * 2.5f, Next() * 0.25f, (Next() - 0.5f) * 2.5f),
+                    water * 0.3f + wind * (0.7f + 0.3f * Next()) + Vector3.up * (0.3f + 0.9f * Next()),
+                    0.5f + 0.8f * Next(), 0.1f + 0.18f * Next(), 0.3f + 0.3f * Next());
         }
 
         // The bows: a burst where one comes down into the water or meets a wave fast, and a steady
@@ -296,7 +317,7 @@ public class Spray : MonoBehaviour
             var at = deck + across * ((Next() - 0.5f) * wide) + along * ((Next() - 0.5f) * longer);
             at.y = h + 0.1f;
             Speck(spray, at, water * 0.8f + wind * (0.3f + 0.4f * Next()) + Vector3.up * (1.5f + 4f * Next()) + across * ((Next() - 0.5f) * 4f),
-                0.8f + 1f * Next(), 0.5f + 1.4f * Next(), 0.55f + 0.3f * Next());
+                0.8f + 1f * Next(), 0.2f + 0.6f * Next(), 0.55f + 0.3f * Next());
         }
         Wake.Splash(new Vector3(deck.x, h, deck.z), 0.6f + wide, 0.35f);
     }
