@@ -41,6 +41,27 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   the water it puts aside, drag against speed, a swamped hull, water over the
   gunwale, bailing, the water's orbit under a hull in a swell.
 
+- **The boat's step in plain C# (T15):** `BoatStep` has what `Boat.FixedUpdate`
+  did each physics step: the crew's hands (the tiller, the oars, the buckets, the
+  anchor's line), then the bilge, the oars, the rudder, the anchor, the mooring
+  line, the motor and the sail pushing the body in that order, the flight and
+  the slam, the mast's strain (it says when the mast breaks; `Boat.BreakMast`
+  shows it). `BoatWeight` has `Boat.Weigh`'s sums (each hull and the water in
+  it, the crew, the loose things, the beams: the mass, its middle, the inertia).
+  `Boat` keeps the Rigidbody, the transforms (it weighs each part where it is in
+  the root's frame and hands it over), finding the sea and the islands (the sea's
+  height, the bed and the wind as delegates made once in `Awake`), the beams'
+  strain and snapping, the ground's touch and the look; `Boat.Sail`, `Oars`,
+  `Rudder`, `Motor`, `Anchor`, `Bilge` and the flight and strain numbers are the
+  step's. In the core `core/World/CoreBody.cs` is a plain rigid body (Unity's
+  mass, centre of mass and principal inertia, gravity, PhysX's damping, stepped
+  by semi-implicit Euler at the project's 0.0125 s, no collisions; the dry
+  inertia from the collider's shell, `HullPlan.Shell(d, 8, 3)`, about the
+  design's centre of mass) and `CoreBoat.cs` runs a design on it as the game
+  does; `core/Tests/RaftTests.cs`: the raft settles at its waterline, sails
+  before wind levels 1 and 2 as the scripted run's helm sails it, and turns with
+  the tiller held over.
+
 ## What `Boat` does
 
 - **Tied up (B03):** its mooring rope at the bow ties it to a dock post

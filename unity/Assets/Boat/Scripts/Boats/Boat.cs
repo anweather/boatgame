@@ -27,10 +27,11 @@ public class Boat : MonoBehaviour
     [Tooltip("How many of the crew are bailing.")]
     public int bailing;
 
-    public Sail Sail { get; private set; }
-    public Oars Oars { get; private set; }
-    public Motor Motor { get; private set; }
-    public Anchor Anchor { get; private set; }
+    public BoatStep Step { get; private set; }
+    public Sail Sail => Step?.Sail;
+    public Oars Oars => Step?.Oars;
+    public Motor Motor => Step?.Motor;
+    public Anchor Anchor => Step?.Anchor;
 
     /// <summary>Put by: not in the world (unseen, untouched, held still) until it is wanted, as a raft not yet built is.</summary>
     public bool Stowed { get; private set; }
@@ -61,14 +62,14 @@ public class Boat : MonoBehaviour
     }
 
     /// <summary>How long the hull has been wholly out of the water now (s; 0 afloat), the longest such flight, and all of them together.</summary>
-    public float Flying { get; private set; }
-    public float LongestFlight { get; private set; }
-    public float TimeFlying { get; private set; }
+    public float Flying => Step != null ? Step.Flying : 0f;
+    public float LongestFlight => Step != null ? Step.LongestFlight : 0f;
+    public float TimeFlying => Step != null ? Step.TimeFlying : 0f;
     /// <summary>How hard the water is stopping the craft now, in its own weights (a landing off a crest: 1 and up is felt), and the hardest yet.</summary>
-    public float Slam { get; private set; }
-    public float HardestSlam { get; private set; }
-    public Rudder Rudder { get; private set; }
-    public Bilge Bilge { get; private set; }
+    public float Slam => Step != null ? Step.Slam : 0f;
+    public float HardestSlam => Step != null ? Step.HardestSlam : 0f;
+    public Rudder Rudder => Step?.Rudder;
+    public Bilge Bilge => Step?.Bilge;
     public Hull Hull { get; private set; }
     public Rigidbody Body { get; private set; }
 
@@ -94,12 +95,12 @@ public class Boat : MonoBehaviour
         }
     }
 
-    public bool MastBroken { get; private set; }
+    public bool MastBroken => Step != null && Step.MastBroken;
     public const float WovenSailShare = 1.5f;
     public SailCloth Cloth { get; private set; }
     public float ClothArea => Cloth == SailCloth.Woven ? design.sailArea * WovenSailShare : design.sailArea;
     /// <summary>How hard the mast is working: its sail's bending over its strength (1 breaks it).</summary>
-    public float MastStrain { get; private set; }
+    public float MastStrain => Step != null ? Step.MastStrain : 0f;
 
     /// <summary>Something that just happened to the boat (a beam snapped), and when, for the crew.</summary>
     public string News { get; private set; }
@@ -123,7 +124,6 @@ public class Boat : MonoBehaviour
     Transform sailVisual, boomVisual, pennant, bilgeVisual, tillerVisual, rig;
     Vector3 pennantWay = Vector3.back;
     public const float PennantHangs = 80f, PennantLimpBelow = 0.2f, PennantStreamsFrom = 2f;
-    float mastLoad;
     Vector3 dryCentre, dryInertia;
     Quaternion dryInertiaRotation;
     readonly Dictionary<Boat, Vector3> lastPointVelocity = new();
@@ -158,20 +158,6 @@ public class Boat : MonoBehaviour
         TieLength = post != null ? Mathf.Clamp(length, 1f, PainterReach) : 0f;
     }
 
-    // Tied: the painter pulls the bow toward its post when it is taut, as a short anchor line that never drags.
-    void Moor()
-    {
-        if (TiedTo == null) return;
-        var at = transform.TransformPoint(painterCleat);
-        var to = TiedTo.Top - at;
-        float far = to.magnitude;
-        if (far <= TieLength || far < 1e-3f) return;
-        var along = to / far;
-        float k = Body.mass * 6f, c = Body.mass * 3.5f;
-        float pull = Mathf.Max(0f, k * (far - TieLength) - c * Vector3.Dot(Body.GetPointVelocity(at), along));
-        Body.AddForceAtPosition(along * pull, at);
-    }
-
     // The painter's line from the bow to its post; its coil at the bow (or in a hand).
     void ShowPainter()
     {
@@ -190,16 +176,20 @@ public class Boat : MonoBehaviour
     }
     UnityBody forces;
     System.Func<Vector3, float> seaHeightAt;
+    System.Func<Vector2, float> bedAt;
+    System.Func<Vector3, Vector3> windAt;
+    readonly BoatWeight weight = new();
     Transform anchorStone;
     Vector3 anchorRest;
     Handle sheetHandle;
-    float waterlineLocal;
 
     void Awake()
     {
         Body = GetComponent<Rigidbody>();
         forces = new UnityBody(Body, transform);
         seaHeightAt = at => Sea.Instance.HeightAt(at);
+        bedAt = xz => islands != null ? islands.HeightAt(xz) : -1000f;
+        windAt = at => Sea.Instance.WindAt(at);
         Hull = GetComponent<Hull>();
         Build();
         // Put in the water a little high, so it settles down onto its waterline rather than up to it.
@@ -220,16 +210,7 @@ public class Boat : MonoBehaviour
         Hull.dragMass = design.mass;
         Hull.planingDrag = design.planingDrag;
         Hull.slips = design.slips;
-        waterlineLocal = -design.depth * 0.5f;
-        Bilge = new Bilge(design, Hull.Water);
-        MastBroken = false;
-
-        Sail = new Sail(design);
-        Sail.area = ClothArea;
-        Oars = new Oars(design);
-        Motor = new Motor(design);
-        Anchor = new Anchor();
-        Rudder = new Rudder(design);
+        Step = new BoatStep(design, ClothArea, Hull.Water, Crew, forces, seaHeightAt, bedAt, windAt);
         BuildLook(shape);
     }
 
@@ -271,73 +252,26 @@ public class Boat : MonoBehaviour
             Strain(dt);
         }
 
-        // Steering: the rudder follows the helm (a tiller swings back to the middle when let go), and
-        // when rowing, one side pulls harder than the other.
-        // The crew's hands: whoever holds the tiller steers; each hand on an oar is one rower of that
-        // side's; each bucket is a bailer.
-        float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
-        int buckets = 0;
-        float anchoring = 0f;
-        foreach (var s in Crew)
-        {
-            anchoring += s.Anchoring;
-            if (s.HasTiller) { tiller = s.Steer; lever = s.Throttle; }
-            portHands += s.OarPort;
-            starboardHands += s.OarStarboard;
-            if (s.Bailing) buckets++;
-        }
-        float perSide = Mathf.Max(1f, design.rowers * 0.5f);
-
-        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(steer + tiller, -1f, 1f) * 35f, 90f * dt);
-        Oars.port = Mathf.Clamp(row + steer * 0.6f + portHands / perSide, -1f, 1f);
-        Oars.starboard = Mathf.Clamp(row - steer * 0.6f + starboardHands / perSide, -1f, 1f);
-        if (Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && Body.linearVelocity.magnitude < 0.6f)
-        {
-            // Dead in the water: turn by paddling one side forward and the other back.
-            Oars.port = steer * 0.7f;
-            Oars.starboard = -steer * 0.7f;
-        }
-
-        // (The speed it had before it touched the ground, for Touch.)
         if (GameClock.Time - touchedAt > 0.1f)
         {
             var free = Body.linearVelocity;
             free.y = 0f;
             freeSpeed = free.magnitude;
         }
-        // Thrown clear of the water (off a crest, at speed): how long for.
         bool clear = true;
         foreach (var b in Craft) clear &= b.Hull.Submerged <= 0.0005f;
-        Flying = clear ? Flying + dt : 0f;
-        if (clear) TimeFlying += dt;
-        LongestFlight = Mathf.Max(LongestFlight, Flying);
         float slam = 0f;
         foreach (var b in Craft) slam += b.Hull.Slam;
-        Slam = slam / (Body.mass * 9.81f);
-        HardestSlam = Mathf.Max(HardestSlam, Slam);
-
-        Bilge.bailers = bailing + buckets;
-        Bilge.Step(forces, Hull.Water, dt);
-        Oars.Apply(forces, waterlineLocal, dt);
-        Rudder.Apply(forces, Hull.WaterVelocity);
+        Step.Fly(clear, slam, dt);
         if (islands == null) islands = FindFirstObjectByType<Islands>();
-        Anchor.Step(forces, Mathf.Clamp(anchoring, -1f, 1f), xz => islands != null ? islands.HeightAt(xz) : -1000f, dt);
-        Moor();
-        if (TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
-        Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
-        Motor.Apply(forces, seaHeightAt, Rudder.angle);
-        // With nobody aboard the sail spills its wind, as a sheet let fly does: it stays up and luffs, and the
-        // boat does not sail away from whoever went over the side (B04). (Any of a lashed craft's hulls will do.)
         bool manned = false;
         foreach (var b in Root.Craft) manned |= b.Crew.Count > 0;
-        Sail.Spilled = !manned;
-        Sail.Apply(forces, sea.WindAt(transform.position), dt);
-
-        // The mast bends with its sail's push; past its strength it breaks.
-        float bending = MastBroken ? 0f : Sail.Force.magnitude * design.MastArm;
-        mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
-        MastStrain = design.MastStrength > 0f ? mastLoad / design.MastStrength : 0f;
-        if (!MastBroken && MastStrain >= 1f) BreakMast();
+        Step.tied = TiedTo != null;
+        if (Step.tied) Step.post = TiedTo.Top;
+        Step.tieLength = TieLength;
+        Step.painterCleat = painterCleat;
+        if (Step.Step(design, row, throttle, steer, bailing, manned, dt)) BreakMast();
+        if (TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
     }
 
     // The craft's weight and balance: every hull's own, the water in each, the beams. A lone boat's
@@ -345,65 +279,28 @@ public class Boat : MonoBehaviour
     /// <summary>A crew member's weight (kg), and how high its middle is over the deck (m): B27. Aboard, the crew
     /// crouch and kneel (their eyes a metre over the deck: Sailor.eyeHeight), so their middle is about half that,
     /// not a standing person's 0.9 (with that, a crewed dugout canoe went over in a moderate breeze).</summary>
-    public const float CrewMass = 75f, CrewHigh = 0.55f;
+    public const float CrewMass = BoatWeight.CrewMass, CrewHigh = BoatWeight.CrewHigh;
 
-    // The hull's own weight: its design's mass counts one of its crew in, as a lump at the middle; that one
-    // is taken out and every crew member aboard weighed where it stands (B27), so an empty boat is lighter
-    // and one with one aboard is what it was. (A float with no oars, sail or motor carries no crew.)
-    float HullMass => design.rowers > 0 || design.sailArea > 0f || design.motorPush > 0f ? Mathf.Max(design.mass - CrewMass, design.mass * 0.5f) : design.mass;
+    float HullMass => BoatWeight.HullMass(design);
 
     void Weigh()
     {
-        float dry = 0f, wet = 0f;
-        Vector3 dryMoment = Vector3.zero, wetMoment = Vector3.zero;
-        bool crewed = false;
+        weight.Clear();
         foreach (var b in Craft)
         {
-            float hull = b.HullMass;
-            dry += hull;
-            dryMoment += Local(b, b.dryCentre) * hull;
-            wet += b.Bilge.Mass;
-            wetMoment += Local(b, b.Bilge.Centre) * b.Bilge.Mass;
-            foreach (var c in b.Crew)
-            {
-                dry += CrewMass;
-                dryMoment += Local(b, c.Place + Vector3.up * CrewHigh) * CrewMass;
-                crewed = true;
-            }
-            foreach (var load in b.Cargo)
-            {
-                dry += load.Mass;
-                dryMoment += Local(b, load.transform.localPosition) * load.Mass;
-                crewed = true;
-            }
+            weight.Hull(b.HullMass, Local(b, b.dryCentre), b.Bilge.Mass, Local(b, b.Bilge.Centre), b.dryInertia, b.design.mass);
+            foreach (var c in b.Crew) weight.Load(CrewMass, Local(b, BoatWeight.CrewAt(c.Place)));
+            foreach (var load in b.Cargo) weight.Load(load.Mass, Local(b, load.transform.localPosition));
         }
-        foreach (var beam in Beams)
-        {
-            dry += Beam.Mass;
-            dryMoment += beam.look.localPosition * Beam.Mass;
-        }
-        var dryAt = dryMoment / dry;
-        var inertia = dryInertia * (HullMass / design.mass);
-        if (Lashed.Count > 0 || crewed)
-        {
-            inertia = Vector3.zero;
-            foreach (var b in Craft)
-            {
-                inertia += b.dryInertia * (b.HullMass / b.design.mass) + Parallel(b.HullMass, Local(b, b.dryCentre) - dryAt);
-                foreach (var c in b.Crew) inertia += Parallel(CrewMass, Local(b, c.Place + Vector3.up * CrewHigh) - dryAt);
-                foreach (var load in b.Cargo) inertia += Parallel(load.Mass, Local(b, load.transform.localPosition) - dryAt);
-            }
-            foreach (var beam in Beams) inertia += Parallel(Beam.Mass, beam.look.localPosition - dryAt);
-        }
-        Body.mass = dry + wet;
-        Body.centerOfMass = (dryMoment + wetMoment) / (dry + wet);
-        Body.inertiaTensorRotation = Lashed.Count > 0 || crewed ? Quaternion.identity : dryInertiaRotation;
-        Body.inertiaTensor = inertia * (1f + 0.5f * wet / dry);
+        foreach (var beam in Beams) weight.Beam(Beam.Mass, beam.look.localPosition);
+        weight.Sum();
+        Body.mass = weight.Mass;
+        Body.centerOfMass = weight.Centre;
+        Body.inertiaTensorRotation = weight.Spread ? Quaternion.identity : dryInertiaRotation;
+        Body.inertiaTensor = weight.Inertia;
     }
 
     Vector3 Local(Boat b, Vector3 local) => b == this ? local : transform.InverseTransformPoint(b.transform.TransformPoint(local));
-
-    static Vector3 Parallel(float m, Vector3 d) => m * new Vector3(d.y * d.y + d.z * d.z, d.x * d.x + d.z * d.z, d.x * d.x + d.y * d.y);
 
     // The beams' load. What the lashed hull needs to move with the craft, less what pushes it (the
     // water, its sail, its weight), is what the beams give it; up and down across the gap, that bends
@@ -487,6 +384,7 @@ public class Boat : MonoBehaviour
         b.transform.SetLocalPositionAndRotation(new Vector3(x, 0f, z), Quaternion.identity);
         b.Body = Body;
         b.forces = new UnityBody(Body, b.transform);
+        b.Step.body = b.forces;
         b.Hull.Attach(Body);
         b.LashedTo = this;
         Lashed.Add(b);
@@ -540,6 +438,7 @@ public class Boat : MonoBehaviour
         b.LashedTo = null;
         b.Body = b.gameObject.AddComponent<Rigidbody>();
         b.forces = new UnityBody(b.Body, b.transform);
+        b.Step.body = b.forces;
         b.SetUpBody();
         b.Body.linearVelocity = v;
         b.Body.angularVelocity = Body.angularVelocity;
@@ -645,9 +544,7 @@ public class Boat : MonoBehaviour
     // The mast goes over the side, to leeward, and the sail with it.
     public void BreakMast()
     {
-        MastBroken = true;
-        Sail.area = 0f;
-        mastLoad = 0f;
+        Step.BreakMast();
         brokenLee = Vector3.Dot(Sail.Force, transform.right) >= 0f ? 1f : -1f;
         if (rig != null) rig.localRotation = Quaternion.Euler(0f, 0f, -brokenLee * 70f);
         Tell("The mast broke! Step a spare spar in its place.");
@@ -656,10 +553,7 @@ public class Boat : MonoBehaviour
     /// <summary>A spar stepped in place of a broken mast: the sail goes back on it, furled.</summary>
     public void StepMast()
     {
-        MastBroken = false;
-        Sail.area = ClothArea;
-        Sail.set = 0f;
-        mastLoad = 0f;
+        Step.StepMast(ClothArea);
         if (rig != null) rig.localRotation = Quaternion.identity;
         Tell("A new mast. Raise the sail on the halyard.");
     }
