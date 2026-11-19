@@ -51,7 +51,7 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
   throw new Error(`no builds for ${platform}: the game is built for Windows and the Mac`);
 }
 
-export const here = machine();
+export const here = (() => { try { return machine(); } catch (e) { return new Proxy({}, { get() { throw e; } }); } })();
 
 export function startGame(args, { game = here.game } = {}) {
   if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/build.mjs first`);

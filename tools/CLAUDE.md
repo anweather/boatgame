@@ -17,6 +17,7 @@ from there.
 | `tests.mjs [--quiet]` | the EditMode tests (`tools/tests.cs`): a line a test, then "all passed"; exits 1 on a failure | |
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
+| `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity") | about 1.5 min on 4 cores |
 | `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
 | `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
@@ -191,9 +192,9 @@ ends with a count a class and the number of classes.
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
-  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15) and
+  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
-  Unity's `Vector2`, `Vector3`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
+  Unity's `Vector2`, `Vector3`, `Vector4`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);
 - runs `StormTests`, `GreatStormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
   `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
@@ -229,6 +230,36 @@ added to the core must not touch the engine; one that does breaks
 - `node tools/weather.mjs <the table> --core` prints a table from the .NET
   build; `--both` asks both and says where they differ. The tables' code is
   `WeatherTables` for both.
+- **Sailing's quick run without Unity (T16):** `node tools/sailing.mjs [trip] [calm] [swell] [way]`
+  (all four with none named; `--raw` the core's lines only; `--unity <file>` another kept run) builds
+  `core/Sailing` and runs `core/World/QuickRun.cs`: the game's own boat and sea code (`BoatStep`,
+  `HullWater`, `SeaWaves`, the gusts `Sea/WindGusts.cs`, the starting wind and the first trip's gust
+  `Sea/StartingWind.cs`) on the core's raft (`CoreBoat`, `CoreBody`) and open sea, seed 1, from the
+  scripted run's clock. `trip`: the first crossing from the wreck's raft site to the village's dock head
+  in the starting wind (1.6 toward the village, gusts 0.15) over the seed's far swell, the gust's warning
+  at 120 m and the gust at 5 for 4 s (the mast breaks by its own load), steered as `Probe` steers (by the
+  way it goes, the sheet trimmed by `Sail.BestSheet`), rowing once the mast is broken, arrived within
+  10 m; its line as the scripted run's scene 9. `calm`: the raft under full sail, manned, set going at
+  2 m/s in a dead calm, made good each 10 s for a minute (`glass.mjs`, B87). `swell`: the raft held at
+  five headings to the swell, its turn locked, sail down, no wind, roll and pitch rms over 40 s
+  (`swell.mjs`, H02). `way`: before a level 1 wind with the helm amidships, no swell and the swell
+  astern, on the quarter and abeam, 40 s after 15 s (`swell.mjs`, B112). The scenes run side by side,
+  then a table sets each number beside the Unity run's: the first crossing from the machine's kept
+  quick run (`tools/tour-quick.txt`), the others from the Editor tools' last measured numbers
+  (`tools/lib/sailing.mjs`, `unityKept`; written again when those tools are run again), each with how
+  far apart and, for times and speeds, whether within 15%. On 2026-11-19: the first crossing 6 min 04 s
+  in both, 1.75 m/s against 1.76, the gust 103.8 m from the dock's head against 103.2, the mast broken
+  102.6 m against 101.3, rowed in 59 s against 60; before the wind 1.05 to 1.19 m/s against 1.01 to
+  1.09; the swell's shape as Unity's (roll abeam over roll ahead, pitch ahead and astern over pitch
+  abeam) but each rms 10 to 35% apart; the calm's first 10 s +18%, its tail +20 to 38% (Unity's numbers
+  are from before H02's swell and B112's orbit: with H02's first swell, 1.1 m and 177 m, the core's
+  tail is 0.43, 0.30, 0.22, 0.17 against 0.39, 0.28, 0.22, 0.16). What differs and why: no land, dock
+  or ground (the Unity raft starts at the wreck's beach and is aground 2 s; its worst tip, 24 degrees
+  against the core's 16, is not judged: `TILT` in `Builds/tour.log` says when it came), no players' feet (the core's crew is a weight at the tiller),
+  the core's raft floats on the sea's physics surface (`SeaWaves.Sample`) with no surf or shoaling near
+  the islands, the sea built at once from the wind (`SeaWaves.Build`) rather than remembered, and the
+  swell held at the scripted run's start. `QuickRunTests` (long) hold it within 15% of the Unity run's.
+  It does not replace the Unity scripted run: it comes before it.
 - After changing the weather or the sea, `node tools/weather.mjs kept` (out of
   Play mode) writes the Editor's answers again; commit them with the change.
 - A change there is still compiled and tested in the Editor before a merge

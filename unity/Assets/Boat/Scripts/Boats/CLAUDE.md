@@ -62,6 +62,12 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   before wind levels 1 and 2 as the scripted run's helm sails it, and turns with
   the tiller held over.
 
+- **Sailing without Unity (T16):** `node tools/sailing.mjs` sails the core's raft (`CoreBoat`) on the
+  core's sea: the first crossing as the scripted run steers it (`Probe`'s helm; the sheet by
+  `Sail.BestSheet`, which `Helm.BestSheet` now calls), a calm's coasting, the swell's roll and pitch by
+  heading and the raft's way in it, each beside the Unity run's (`../../../../../tools/CLAUDE.md`,
+  "Without Unity"). Run it after a change here, before the Editor's checks.
+
 ## What `Boat` does
 
 - **Tied up (B03):** its mooring rope at the bow ties it to a dock post

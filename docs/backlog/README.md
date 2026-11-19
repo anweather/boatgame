@@ -101,6 +101,9 @@ machine with .NET 8 or later and git but no Unity can work on them.
   in a test file (it throws in the Editor's runner).
 - `node tools/weather.mjs ... --core` prints the weather's tables (`storms`,
   `home`, `waves`, `script`, the weather ahead) from the .NET build.
+- `node tools/sailing.mjs` (T16) sails the core's raft on the core's sea: the first crossing as the
+  scripted run sails it, a calm's coasting (B87), the swell's feel and way (H02, B112), each set beside
+  the Unity run's (`tools/CLAUDE.md`).
 - **It is still checked in the Editor before a merge.** A change to that
   code is compiled and tested in the Editor and, if it changes the numbers,
   the kept answers are written again from the Editor (`node
@@ -178,6 +181,7 @@ change touches; the table says which. Say in the log which layers you ran
 | Compile and EditMode tests (`compile.mjs`, `tests.mjs --quiet`) | 1 to 2 min | broken code, broken rules of the world | any C# or shader change |
 | The core tests (`dotnet test core`) | under a minute; the long ones (`--settings core/Tests/long.runsettings`) about 7 min | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge |
 | Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |
+| Sailing's quick run without Unity (`node tools/sailing.mjs`, T16) | about 1.5 min on 4 cores, no Unity | sailing that got worse before an Editor is opened: the first crossing's time, speed and gust, a calm's coasting, the swell's roll and pitch by heading and the raft's way in it, each beside the Unity run's | any change to the boats, the hulls, the sea's waves or the starting wind; on a cloud builder it stands where the quick scripted run cannot; within 15% of the Unity run's times and speeds is the mark. Not a stand-in for the Unity run: no land, dock or players' feet |
 | The quick scripted run (`tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04) |
 | The full scripted run (`tour.mjs`) | about 3 min | the scenes the quick run leaves out (storms, swimming, washed up, the woven sail) | the change touches one of those scenes, or the quick run moved; and as every task's starting baseline, which catches what the task before it let through |
 | Build and two players (`build.mjs`, `net.mjs <folder> 30`) | 5 to 10 min | a build that will not start, two machines that disagree, saves | the change touches playing together, saves, settings, startup, the scene's builder, or adds a MonoBehaviour or an asset; and when no merge on your machine has run it in the last three merged tasks (the log's "Layers:" lines say) |

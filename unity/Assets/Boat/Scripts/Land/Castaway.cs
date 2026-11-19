@@ -56,7 +56,7 @@ public class Castaway : MonoBehaviour
     /// to decide; a crew member's machine follows (Net/NetWorld).</summary>
     public double BreezeUntil { get; private set; } = double.NegativeInfinity;
     public bool Breezing => double.IsPositiveInfinity(BreezeUntil);
-    public const float GustAt = 120f, GustStrength = 5f, GustLeaves = 0.5f;
+    public const float GustAt = StartingWind.GustAt, GustStrength = StartingWind.GustStrength, GustLeaves = StartingWind.GustLeaves;
     public static bool GustSparesLowered = true;
     public bool GustDue { get; private set; }
     public double GustStrikes { get; private set; } = double.NaN;

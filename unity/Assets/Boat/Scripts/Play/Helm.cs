@@ -120,13 +120,7 @@ public class Helm : MonoBehaviour
     }
 
     // What a good crew would trim to: the sail about 20 degrees off the apparent wind.
-    public static float BestSheet(Sail sail)
-    {
-        var w = sail.ApparentWind;
-        if (w.sqrMagnitude < 0.01f) return sail.sheet;
-        float free = Mathf.Abs(Mathf.Atan2(w.x, -w.z) * Mathf.Rad2Deg);
-        return Mathf.Clamp(free - 20f, sail.minBoom, sail.maxBoom);
-    }
+    public static float BestSheet(Sail sail) => sail.BestSheet();
 
     void Weather(Keyboard kb)
     {
