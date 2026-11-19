@@ -66,7 +66,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B125 | Rain falls along the wind, not fanning out like a jump to light speed (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B125-rain-falls-not-a-jump-to-light-speed.md` |
 | B126 | Lightning lights its cloud softly (no hard oval), and is bright and frequent at a great storm's heart (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B126-lightning-s-glow-in-the-cloud-and-bright-at-the-heart.md` |
 | B127 | No hard bright band where the sea meets the sky (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B127-no-hard-bright-band-at-the-horizon.md` |
-| B89 | Tall clouds are drawn in flat blocks with hard vertical streaks: make them billow like the low ones | S | ready | builder (pc) |  |  | `docs/backlog/B89-tall-clouds-blocky.md` |
+| B89 | Tall clouds are drawn in flat blocks with hard vertical streaks: make them billow like the low ones | S | doing | builder (pc) |  |  | `docs/backlog/B89-tall-clouds-blocky.md` |
 | B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | S | ready | builder (pc) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
 | B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | ready | builder (pc) |  |  | `docs/backlog/B118-swell-crests-readable.md` |
