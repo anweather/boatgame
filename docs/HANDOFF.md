@@ -1,7 +1,7 @@
 # Handoff
 
 Dated 2026-11-17, updated overnight (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
-`u1-sailing-test`, pushed. **Alpha 0.0.6 is released** (2026-11-17, at 3c93054: https://github.com/anweather/boatgame/releases/tag/v0.0.6-alpha; 0.0.5 at f988e4e); the next is 0.0.7, when the user asks. A release: set the version in `WindowsBuild.cs` and the notes in `tools/release.mjs`, then build, test and `node tools/release.mjs alpha` from a clean, pushed tree (about 40 minutes).
+`u1-sailing-test`, pushed. **Alpha 0.0.7 is released** (2026-11-18, at 8700b70: https://github.com/anweather/boatgame/releases/tag/v0.0.7-alpha; 0.0.6 at 3c93054, 0.0.5 at f988e4e); the next is 0.0.8, when the user asks. A release: set the version in `WindowsBuild.cs` and the notes in `tools/release.mjs`, then build, test and `node tools/release.mjs alpha` from a clean, pushed tree (about 40 minutes).
 
 ## Read first
 
@@ -266,10 +266,7 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
-0. **Release 0.0.7 (the user said yes, 2026-11-18):** when the PC's B92 (palms in the ground) merges, cut it
-   from that tip before anything else (`Version` in `unity/Assets/Boat/Editor/WindowsBuild.cs`, notes in
-   `tools/release.mjs`, build and test, then `node tools/release.mjs alpha` from a clean pushed tree). Then
-   the PC batch-merges the six cloud branches (T14, T17, B119, B95's and H03's plain parts, B107).
+0. **The PC's next:** batch-merge the six cloud branches (T14, T17, B119, B95's and H03's plain parts, B107).
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
    started by the curator one task at a time, by id; its order: B73, B74, B82 (rocks), B81 (the path and shrine) and B85 (palm trunks) done, B66
    (fog's look), B87 (the sail hangs in a calm) done, B66 (fog's look) done, then B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
