@@ -161,6 +161,19 @@ test('washing up in a session: the joiner from swimming to ashore on each machin
   assert.equal(lines[3], 'joiner: WASHUP came to at (540.0, 640.0, 1.05) facing 210 degrees, 628 m from where lost; the hour not moved');
 });
 
+test('washing up with things: each machine\'s bundles at the end, held against each other', () => {
+  const host = 'NET THINGS at clock 140.0: bundles 2 | 901 Free (540.2, 1.35, 652.0) | 902 Aboard (12.0, 0.30, 4.0)';
+  const client = 'NET THINGS at clock 140.0: bundles 2 | 901 Free (540.2, 1.36, 652.1) | 902 Aboard (12.0, 0.30, 4.0)';
+  const lines = reports.washedThings({ host, client });
+  assert.equal(lines[0], 'washup things: the host has 2 bundles at clock 140.0, the joiner 2 at 140.0');
+  assert.equal(lines[1], 'washup things: bundle 901 Free at (540.2, 1.35, 652.0) on the host; Free 0.10 m from there on the joiner');
+  assert.equal(lines[2], 'washup things: bundle 902 Aboard at (12.0, 0.30, 4.0) on the host; Aboard 0.00 m from there on the joiner');
+  const moved = reports.washedThings({ host, client: client.replace('bundles 2', 'bundles 3').replace('(540.2, 1.36, 652.1)', '(530.0, 1.36, 652.1)') + ' | 903 Free (1.0, 1.00, 1.0)' });
+  assert.match(moved[0], /NOT the same/);
+  assert.match(moved[1], /NOT the same/);
+  assert.equal(moved[3], 'washup things: bundle 903 on the joiner, NOT on the host');
+});
+
 test('the flax check: what each machine has on the raft at the end, and when the joiner first held a bundle', () => {
   const host = [
     'NET FLAX clock=40.00 host doing=at_the_flax | left=4 aboard=0 | bundles',

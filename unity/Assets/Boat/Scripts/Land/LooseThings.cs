@@ -33,7 +33,7 @@ public class LooseThings : MonoBehaviour
     public static LooseThings Instance { get; private set; }
 
     public static bool Keeper => NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || NetWorld.Instance.IsServer;
-    static int Me => NetWorld.Instance != null && NetWorld.Instance.IsSpawned ? (int)NetWorld.Instance.NetworkManager.LocalClientId : 0;
+    public static int Me => NetWorld.Instance != null && NetWorld.Instance.IsSpawned ? (int)NetWorld.Instance.NetworkManager.LocalClientId : 0;
 
     public readonly List<Loose> All = new();
     readonly Loose[] mine = new Loose[2];
@@ -326,6 +326,92 @@ public class LooseThings : MonoBehaviour
         x.Body.isKinematic = true;
     }
 
+    public void LetGoOfAll()
+    {
+        mine[0] = mine[1] = null;
+    }
+
+    public const int TheNewMast = -1;
+
+    public void WashAshore(int who, Vector3 cameTo)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var held = new List<Loose>();
+        foreach (var x in All)
+            if (x != null && x.State == LooseState.Held && x.Who == who) held.Add(x);
+        held.Sort((a, b) => a.Id.CompareTo(b.Id));
+        var mast = VillageMast.Instance;
+        bool mastHeld = mast != null && mast.State == 2 + who;
+        if (who == Me)
+        {
+            LetGoOfAll();
+            if (mastHeld) mast.Release();
+        }
+        var list = new List<Strewn.Held>();
+        foreach (var x in held) list.Add(new Strewn.Held { id = x.Id, needed = x.Part });
+        if (mastHeld) list.Add(new Strewn.Held { id = TheNewMast, needed = true });
+        var xz = new Vector2(cameTo.x, cameTo.z);
+        int seed = WashUp.Seed;
+        var plan = Strewn.On(seed, xz);
+        if (list.Count == 0 || plan == null)
+        {
+            Debug.Log(string.Format(inv, "WASHUP player {0} held {1} things; none strewn", who, list.Count));
+            return;
+        }
+        var lost = Strewn.Lost(seed, xz, list);
+        var kept = new List<int>();
+        foreach (var h in list) if (!lost.Contains(h.id)) kept.Add(h.id);
+        var lying = new List<Vector2>();
+        foreach (var x in All)
+            if (x != null && x.State != LooseState.Held && x.State != LooseState.Used && !kept.Contains(x.Id) && (x.transform.position - cameTo).sqrMagnitude < 60f * 60f) lying.Add(new Vector2(x.transform.position.x, x.transform.position.z));
+        if (mast != null && !mastHeld && mast.State == 0 && (mast.transform.position - cameTo).sqrMagnitude < 60f * 60f) lying.Add(new Vector2(mast.transform.position.x, mast.transform.position.z));
+        var places = Strewn.Places(plan, xz, seed, kept.Count, lying);
+        var sea = Sea.Instance;
+        Debug.Log(string.Format(inv, "WASHUP player {0} held {1} things, {2} lost, {3} strewn", who, list.Count, lost.Count, kept.Count));
+        foreach (int id in lost)
+        {
+            var x = Find(id);
+            Debug.Log(string.Format(inv, "WASHUP lost thing {0} ({1})", id, x != null ? x.Kind.ToString() : "?"));
+            Remove(x);
+        }
+        for (int i = 0; i < kept.Count; i++)
+        {
+            var place = places[i];
+            var yaw = Quaternion.Euler(0f, place.yaw, 0f);
+            string kind;
+            Vector3 at;
+            if (kept[i] == TheNewMast)
+            {
+                kind = "the new mast";
+                at = place.at + Vector3.up * (VillageMast.Thick + 0.03f);
+                mast.LieAt(at, yaw);
+            }
+            else
+            {
+                var x = Find(kept[i]);
+                kind = x.Kind.ToString();
+                at = place.at + Vector3.up * (Lies(x) + 0.03f);
+                OffBoat(x);
+                if (x.Solid != null) x.Solid.enabled = true;
+                x.Body.interpolation = RigidbodyInterpolation.Interpolate;
+                PlaceStill(x, at, x.Kind == LooseKind.Log ? yaw * Quaternion.Euler(90f, 0f, 0f) : yaw);
+                x.Slot = -1;
+            }
+            Debug.Log(string.Format(inv, "WASHUP strewn thing {0} ({1}) at ({2:0.0}, {3:0.0}, {4:0.00}), {5:0.0} m from where come to, {6:0.00} m above the sea, {7}",
+                kept[i], kind, at.x, at.z, at.y, place.fromCameTo, at.y - (sea != null ? sea.HeightAt(at) : 0f), place.onSand ? string.Format(inv, "on sand ({0:0.00})", place.sand) : "beside where come to (no sand near)"));
+        }
+    }
+
+    static float Lies(Loose x) => x.Kind switch
+    {
+        LooseKind.Log => x.transform.lossyScale.x * 0.5f,
+        LooseKind.Mast => 0.13f,
+        LooseKind.Flax => Flax.BundleThick * 0.4f,
+        LooseKind.Torch => Torches.HeadThick * 0.5f,
+        LooseKind.Mould => Moulds.Height * 0.5f,
+        _ => RolledSailThick * 0.5f,
+    };
+
     void OffBoat(Loose x)
     {
         if (x.On == null) return;
@@ -383,6 +469,15 @@ public class LooseThings : MonoBehaviour
         else mine[hand] = x;
     }
 
+    public void TakeInHand(Loose x, int hand)
+    {
+        OffBoat(x);
+        if (x.Solid != null) x.Solid.enabled = false;
+        x.Slot = -1;
+        TakeLocally(x, hand);
+        if (!Keeper) NetWorld.Instance.TakeRpc(x.Id, hand);
+    }
+
     static void Carry(Loose x, Vector3 eyes, Quaternion look)
     {
         var flat = Quaternion.Euler(0f, look.eulerAngles.y, 0f) * Vector3.forward;
@@ -427,7 +522,7 @@ public class LooseThings : MonoBehaviour
             }
             if (x.State == LooseState.Free)
             {
-                bool still = !keeper || ((x.Part || x.IsSail || x.IsMould) && !x.Moved);
+                bool still = !keeper || !x.Moved;
                 if (x.Body.isKinematic != still) x.Body.isKinematic = still;
                 continue;
             }
@@ -734,14 +829,7 @@ public class LooseThings : MonoBehaviour
         for (int h = 0; h < 2; h++)
         {
             if (!s.Closed(h) || mine[h] != null || s.Holding[h] != null) continue;
-            if (target != null)
-            {
-                OffBoat(target);
-                if (target.Solid != null) target.Solid.enabled = false;
-                target.Slot = -1;
-                TakeLocally(target, h);
-                if (!keeper) NetWorld.Instance.TakeRpc(target.Id, h);
-            }
+            if (target != null) TakeInHand(target, h);
             else if (keeper)
             {
                 var x = Pull(stand.Island, stand.Index, Me, h);
@@ -991,7 +1079,7 @@ public class LooseThings : MonoBehaviour
                 x.Moved = s.moved;
             }
             else if (s.state == (int)LooseState.Hung && kind == LooseKind.Flax) Hang(x, s.slot);
-            else if (s.state == (int)LooseState.Free && (x.IsSail || x.IsMould) && !s.moved) PlaceStill(x, s.at, s.turn);
+            else if (s.state == (int)LooseState.Free && !s.moved) PlaceStill(x, s.at, s.turn);
             else DropAt(x, s.at, s.turn, Vector3.zero);
         }
     }

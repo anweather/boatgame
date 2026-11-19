@@ -122,6 +122,12 @@ public class NetWorld : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
+    public void WashedUpRpc(Vector3 cameTo, RpcParams from = default)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.WashAshore((int)from.Receive.SenderClientId, cameTo);
+    }
+
+    [Rpc(SendTo.Server)]
     public void TakeMastRpc(RpcParams from = default)
     {
         if (VillageMast.Instance != null) VillageMast.Instance.TakeBy((int)from.Receive.SenderClientId);

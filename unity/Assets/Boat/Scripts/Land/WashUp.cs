@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Washing up (GLOSSARY: lost, wash up; B11): this machine's player, swimming with no boat near and no shallows near, is lost after LostAfter seconds of it; the view darkens at its edges and the strokes slow from SignFrom; then the screen goes dark, the player goes under, and comes to on the nearest island's beach with nothing, some hours later. The boat stays where it was.
+// Washing up (GLOSSARY: lost, wash up; B11): this machine's player, swimming with no boat near and no shallows near, is lost after LostAfter seconds of it; the view darkens at its edges and the strokes slow from SignFrom; then the screen goes dark, the player goes under, and comes to on the nearest island's beach, some hours later, with half of what they held strewn along it (Strewn) and empty hands. The boat stays where it was.
 public class WashUp : MonoBehaviour
 {
     public const float LostAfter = 90f, SignFrom = 45f, BoatWithin = 60f, ShallowWithin = 150f, ShallowDepth = 1.5f;
@@ -100,7 +100,7 @@ public class WashUp : MonoBehaviour
             {
                 float a = k * 2f * Mathf.PI / bearings;
                 var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-                if (!BeachOn(plan, way, out var at)) continue;
+                if (!Strewn.Edge(plan, way, AboveSea, out var at)) continue;
                 float away = (at - from).magnitude;
                 best = Mathf.Min(best, away);
                 found.Add(new Shore { at = new Vector3(at.x, plan.Height(at), at.y), facing = Mathf.Atan2(-way.x, -way.y) * Mathf.Rad2Deg, away = away, plan = plan });
@@ -108,23 +108,6 @@ public class WashUp : MonoBehaviour
         }
         found.Sort((a, b) => a.away.CompareTo(b.away));
         return found;
-    }
-
-    static bool BeachOn(IslandPlan plan, Vector2 way, out Vector2 at)
-    {
-        at = default;
-        float r = plan.half * 1.42f;
-        bool Land(float d) => plan.Height(plan.centre + way * d) >= AboveSea;
-        while (r > 0f && !(Land(r) && Land(r - 6f) && Land(r - 12f))) r -= 4f;
-        if (r <= 0f) return false;
-        float sea = r + 4f;
-        for (int i = 0; i < 10; i++)
-        {
-            float mid = (r + sea) * 0.5f;
-            if (Land(mid)) r = mid; else sea = mid;
-        }
-        at = plan.centre + way * r;
-        return true;
     }
 
     void Update()
@@ -193,6 +176,7 @@ public class WashUp : MonoBehaviour
         CameOn = came.plan;
         CameFrom = came.away;
         CameToTime = GameClock.Time;
+        Ashore(CameTo);
         HourMoved = MovesTheHour();
         if (HourMoved && Sky.Instance != null) Sky.Instance.ShiftHour(HoursOn);
         Times++;
@@ -207,6 +191,20 @@ public class WashUp : MonoBehaviour
         }
         Dark = 0f;
         Washing = false;
+    }
+
+    static void Ashore(Vector3 cameTo)
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        if (LooseThings.Keeper)
+        {
+            things.WashAshore(LooseThings.Me, cameTo);
+            return;
+        }
+        things.LetGoOfAll();
+        if (VillageMast.Instance != null) VillageMast.Instance.Release();
+        NetWorld.Instance.WashedUpRpc(cameTo);
     }
 
     static bool Clear(Vector3 feet) => !Physics.CheckCapsule(feet + Vector3.up * 0.45f, feet + Vector3.up * 1.6f, 0.3f, ~0, QueryTriggerInteraction.Ignore);

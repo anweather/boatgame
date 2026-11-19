@@ -553,6 +553,13 @@ and the sailing word follows once in brackets.
 : How hard a part is working: its load over what it can take. At 100% it
   breaks (D9), and a creaking mast or beam is the warning.
 
+**Strewn**
+: What a player held when lost at sea, lying on the beach where they come
+  to (B57): on dry sand above the high water, 5 to 40 m from them and 3 m
+  apart, to be picked up again. Which are lost and where the rest lie come
+  from the seed, the place and the things (no chance); a part of the raft or
+  the village's new mast is never lost.
+
 **Swell**
 : Long, low waves from weather far away. They can arrive before the wind
   does, as a storm's warning sign. On open water it runs from one quarter, turning
@@ -622,7 +629,8 @@ and the sailing word follows once in brackets.
   As built (B11): a player who is **lost** goes under as the screen goes
   dark, and comes to on the nearest point of any island's beach, a metre
   above the sea, facing inland, three hours later, holding nothing; the boat
-  stays where it was.
+  stays where it was. Since B57, half of the things they held (rounded down)
+  are lost to the sea, and the rest lie **strewn** along that beach.
 
 **Wet sand**
 : Sand the waves have reached: darker and a little shiny where the water has

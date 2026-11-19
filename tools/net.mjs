@@ -27,7 +27,7 @@ const flags = {
   tie: { joiner: ['-net-test-tie'], hoster: ['-net-test-tie'], aboard: true },
   breeze: { joiner: ['-net-test-still'], hoster: ['-net-test-breeze'], aboard: false },
   gust: { joiner: ['-net-test-gust'], hoster: ['-net-test-gust'], aboard: false },
-  washup: { joiner: ['-net-test-washup'], hoster: ['-net-test-still'], aboard: true },
+  washup: { joiner: ['-net-test-washup'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
   flax: { joiner: ['-net-test-flax'], hoster: ['-net-test-flax'], aboard: false },
   sail: { joiner: ['-net-test-sail'], hoster: ['-net-test-sail'], aboard: false },
   glass: { joiner: ['-net-test-still'], hoster: ['-net-test-glass', '-net-test-still'], aboard: false },
