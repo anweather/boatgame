@@ -194,6 +194,9 @@ Since the last handoff:
   halyard, the oars, the anchor, the raft's logs; all made from numbers (`Scripts/Sound/`). A meter on the listener;
   the scripted run prints each stretch's sound level. A crew mate is heard by distance alone, louder the nearer, the horn further; nothing turns the weather down for a voice (B64).
   `tools/sound.mjs`; two recordings in `docs/backlog/pictures/B05/` wait on the user's ears.
+  Under water (B104) everything heard goes about 12 dB down and muffled (a two-pole low-pass at 450 Hz), with a
+  low hum and one's own breath bubbling out on the clock, and back within half a second of coming up (`UnderEar`,
+  `Muffle`; `tools/sound.mjs under`).
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|pc2|mac>`, `set`,

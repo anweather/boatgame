@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak; each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the ears' meter (SoundMeter) and the dulling under water on the listener.
+// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak; each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) and, after it, the ears' meter (SoundMeter) on the listener.
 public class SeaSound : MonoBehaviour
 {
     [Range(0f, 1f)] public float volume = 0.7f;
@@ -12,7 +12,7 @@ public class SeaSound : MonoBehaviour
     Vector3 eyeBefore;
     bool had;
     float lastLanding, lastStruck, moving;
-    AudioLowPassFilter muffle;
+    UnderEar ear;
     Boat[] boats = new Boat[0];
     float nextLook;
 
@@ -100,21 +100,15 @@ public class SeaSound : MonoBehaviour
         if (sea == null || cam == null || wind == null) return;
         float dt = Mathf.Max(GameClock.Step, 1e-4f);
         var eye = cam.transform.position;
-        bool under = Sailor.Mine != null && Sailor.Mine.Under > 0.05f;
-        if (muffle == null)
+        if (ear == null)
         {
-            var ear = FindFirstObjectByType<AudioListener>();
-            if (ear != null)
+            var listener = FindFirstObjectByType<AudioListener>();
+            if (listener != null)
             {
-                muffle = ear.GetComponent<AudioLowPassFilter>();
-                if (muffle == null) muffle = ear.gameObject.AddComponent<AudioLowPassFilter>();
-                if (ear.GetComponent<SoundMeter>() == null) ear.gameObject.AddComponent<SoundMeter>();
+                ear = listener.GetComponent<UnderEar>();
+                if (ear == null) ear = listener.gameObject.AddComponent<UnderEar>();
+                if (listener.GetComponent<SoundMeter>() == null) listener.gameObject.AddComponent<SoundMeter>();
             }
-        }
-        if (muffle != null)
-        {
-            muffle.enabled = under;
-            muffle.cutoffFrequency = 500f;
         }
         var went = had ? (eye - eyeBefore) / dt : Vector3.zero;
         eyeBefore = eye;

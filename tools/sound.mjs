@@ -3,7 +3,7 @@
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 
-const usage = `node tools/sound.mjs [levels] [voice] [alone] [wade] [record <folder>] [--seconds 10]
+const usage = `node tools/sound.mjs [levels] [voice] [alone] [wade] [under] [record <folder>] [--seconds 10]
   levels          the wreck beach standing and walking, the raft at the village by day and by night, the open sea,
                   the storm, swimming under water: the level each second (worked out and heard), its peak, each voice
   voice           a still day, a fair day and a great storm, with a speaking crew mate (a voice made from numbers at
@@ -12,6 +12,12 @@ const usage = `node tools/sound.mjs [levels] [voice] [alone] [wade] [record <fol
   alone           every sound made, alone at one metre at its loudest
   wade            wading along the starting island's shore ankle, knee and waist deep: the level and each voice, and
                   the wading sounds' level and spectrum (above 4 kHz against below 1 kHz)
+  under           under water (B104): off the wreck beach (4 m of water) and beside the raft in the storm, swimming at
+                  the surface and then under water in the same place: the level of all and of the world (all but one's
+                  own sounds under water), worked out and heard, and each recorded (beach-above.wav, beach-under.wav,
+                  storm-above.wav, storm-under.wav, surfacing.wav: into record's folder, or Builds/under) with its
+                  spectrum; how quickly the dulling comes and goes, the largest jump between two samples as it does
+                  (a click), and how often it turned swimming at the surface in the storm and diving off the raft
   record <folder> beach.wav (the wreck beach, an ordinary day, walking), wading.wav (knee deep, along the shore) and
                   storm.wav, ten seconds each, as heard, each with its level and spectrum
 With none, all but record.`;
@@ -22,7 +28,7 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number
 const span = flag('--seconds', 10);
 const recordAt = args.indexOf('record');
 const folder = recordAt >= 0 ? path.resolve(args[recordAt + 1]) : null;
-const asked = ['levels', 'voice', 'alone', 'wade'].filter((w) => args.includes(w));
+const asked = ['levels', 'voice', 'alone', 'wade', 'under'].filter((w) => args.includes(w));
 const doing = asked.length || folder ? asked : ['levels', 'voice', 'alone'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const inv = 'System.Globalization.CultureInfo.InvariantCulture';
@@ -61,6 +67,14 @@ async function measure(name, setUp, { keep = '', settle = 3 } = {}) {
   const heardPeak = Math.max(...heard.map((h) => h.peak));
   const voices = [...groups].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(', ');
   console.log(`${name}: ${line}\n    heard ${heardMean.toFixed(1)} dB, peak ${heardPeak.toFixed(1)} dB; voices at their loudest second: ${voices}`);
+  const [all, world, own] = editor.text(await editor.evaluate(`${s} return string.Format(${inv}, "{0:0.0}|{1:0.0}|{2:0.0}", m.StretchMeanDb, m.StretchRestDb("Under"), m.StretchGroupDb("Under"));`)).split('|').map(Number);
+  return { all, world, own, heard: heardMean };
+}
+
+async function record(file, seconds) {
+  await editor.evaluate(`SoundMeter.Instance.Record("${file}", ${seconds}f); return 1;`);
+  await editor.until('return !SoundMeter.Instance.Recording;', { seconds: seconds * 4 + 60, every: 1000, what: `${path.basename(file)} recorded` });
+  return editor.text(await editor.evaluate(`return SoundCheck.BandsOfWav("${file}");`));
 }
 
 let ok = true;
@@ -133,6 +147,54 @@ ${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${ho
       await measure(`wading ${name} deep (${said})`, 'var x = 1;', { settle: 2 });
     }
     console.log(editor.text(await editor.evaluate('return SoundCheck.Bands("Step: shallows", "Wade", "Into the water", "Out of the water");')));
+    await editor.evaluate(`${still} return 1;`);
+  }
+  if (doing.includes('under')) {
+    const into = (folder ?? path.resolve('unity/Builds/under')).replaceAll('\\', '/');
+    if (doing.includes('levels') || doing.includes('voice') || doing.includes('wade')) {
+      await editor.evaluate(`${still} Sky.Instance.driveSea = true; c.Begin(); return 1;`);
+      await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
+    }
+    await editor.evaluate(`${still} Sky.Instance.SetHour(10f); return 1;`);
+    const down = 's.TestLook(() => s.transform.position - UnityEngine.Vector3.up * 5f + s.transform.forward); s.TestMove(new UnityEngine.Vector2(0f, 0.6f));';
+    const rows = [];
+    for (const [place, setUp] of [
+      ['beach', `${still} var said = SoundCheck.SwimAt(4f); if (said.StartsWith("no")) throw new System.Exception(said);`],
+      ['storm', `${still} c.SkipToStorm(); Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) raft = b; s.Strand(raft.transform.position + raft.transform.right * 6f, s.Yaw);`],
+    ]) {
+      await editor.evaluate(`${setUp} return 1;`);
+      await gameSeconds(place === 'storm' ? 6 : 2);
+      await editor.evaluate('SoundCheck.Watch(); return 1;');
+      const above = await measure(`${place}, swimming at the surface`, 'var x = 1;', { settle: 1 });
+      const turned = editor.text(await editor.evaluate('return SoundCheck.Watched();'));
+      console.log(`    at the surface: ${turned}`);
+      const aboveWav = await record(`${into}/${place}-above.wav`, span);
+      const under = await measure(`${place}, under water`, `${still} ${down}`, { keep: down, settle: 3 });
+      const underWav = await record(`${into}/${place}-under.wav`, span);
+      console.log(`    recorded ${aboveWav}\n    recorded ${underWav}`);
+      rows.push({ place, above, under });
+      if (place === 'beach') {
+        await editor.evaluate(`${still} SoundCheck.SwimAt(4f); return 1;`);
+        await gameSeconds(2);
+        await editor.evaluate(`SoundMeter.Instance.Record("${into}/surfacing.wav", 9f); SoundCheck.Watch(); return 1;`);
+        await gameSeconds(1);
+        await editor.evaluate(`${still} ${down} return 1;`);
+        await gameSeconds(2.5);
+        await editor.evaluate(`${still} s.TestLook(() => s.transform.position + UnityEngine.Vector3.up * 5f + s.transform.forward); s.TestMove(new UnityEngine.Vector2(0f, 1f)); return 1;`);
+        await editor.until('return !SoundMeter.Instance.Recording;', { seconds: 90, every: 1000, what: 'surfacing.wav recorded' });
+        console.log(`diving 2.5 s off the beach and coming up: ${editor.text(await editor.evaluate('return SoundCheck.Watched();'))}`);
+        console.log(`    recorded ${editor.text(await editor.evaluate(`return SoundCheck.BandsOfWav("${into}/surfacing.wav") + "; " + SoundCheck.Jumps("${into}/surfacing.wav");`))}`);
+        await editor.evaluate(`${still} return 1;`);
+      }
+    }
+    await editor.evaluate(`${still} Sky.Instance.SetHour(11f); c.SkipToSea(); return 1;`);
+    await gameSeconds(4);
+    await editor.evaluate(`${still} SoundCheck.Watch(); SoundMeter.Instance.Record("${into}/dive.wav", 6f); s.TestLeap(true); return 1;`);
+    await editor.until('return !SoundMeter.Instance.Recording;', { seconds: 90, every: 1000, what: 'dive.wav recorded' });
+    console.log(`diving off the raft at sea, fair weather: ${editor.text(await editor.evaluate('return SoundCheck.Watched();'))}; ${editor.text(await editor.evaluate(`return SoundCheck.Jumps("${into}/dive.wav");`))}`);
+    console.log('\nunder water against at the surface, the same place (dB): all worked out, the world worked out (all but one\'s own sounds under water), heard');
+    for (const r of rows)
+      console.log(`${r.place.padEnd(6)} at the surface ${r.above.all.toFixed(1)} / ${r.above.world.toFixed(1)} / ${r.above.heard.toFixed(1)}, under ${r.under.all.toFixed(1)} / ${r.under.world.toFixed(1)} / ${r.under.heard.toFixed(1)}: the world ${(r.under.world - r.above.world).toFixed(1)}, all ${(r.under.all - r.above.all).toFixed(1)}, heard ${(r.under.heard - r.above.heard).toFixed(1)}; one's own under water ${r.under.own.toFixed(1)}`);
     await editor.evaluate(`${still} return 1;`);
   }
   if (doing.includes('alone')) console.log(editor.text(await editor.evaluate('return SoundCheck.Alone();')));

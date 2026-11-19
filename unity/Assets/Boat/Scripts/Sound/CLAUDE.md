@@ -22,8 +22,8 @@ Nobody has listened to it yet: the levels are sane by number only.
 
 - `SeaSound`: wind, wash, water along the hull, rain, landings, the motor,
   each a loop of noise made from numbers; the mast's creak (at a mast strained
-  past 55%, and in the first trip's gust, `../Land/CLAUDE.md`); the dulling under
-  water.
+  past 55%, and in the first trip's gust, `../Land/CLAUDE.md`). It puts the dulling
+  under water (`UnderEar`) and the meter on the listener.
 - `WorldSound`:
   - each village fire (a crackle and a roar by its size, a third by day);
   - the surf at the shore nearest the ears, placed there, crashing and running
@@ -46,13 +46,32 @@ Nobody has listened to it yet: the levels are sane by number only.
     than `Sailor.swimDepth`, 1.25 m, for a moment) or a swimmer finding their
     feet is a deep slosh instead, at most once each 1.5 s (`WadeAgain`): it
     was "into" and "out of" the water with every wave, the tinkle;
-  - a stroke each 1.1 m swum, a rumble under water;
+  - a stroke each 1.1 m swum (under water quieter);
+  - under water a low rumble and hum (70 Hz and 140 Hz) and one's own breath going out in bubbles
+    (`Bubbles`), the first 1.4 s after going under, then each 2.8 to 4.2 s by a fixed list on the game
+    clock (`Muffle.BreathAfter`). All three are in the voice group `Under`, so the meter can tell them from
+    the world;
   - from the boat nearest the ears: its sail flapping while it is not pulling, filling,
     the rope that raises the sail as it is hauled, the oars' dip and pull each
     stroke, the anchor's splash and its line running;
   - the raft's free logs and mast thudding on sand, knocking on each other,
     splashing in.
 - Voices of players: `NetVoice` (`../Net/CLAUDE.md`).
+
+## Under water (B104, the user: "a dull, distant hum")
+
+`UnderEar`, on the listener before the meter, takes all that reaches the ears (the world, a crew mate's
+voice, one's own sounds) about 12 dB down and through a two-pole low-pass at 450 Hz while the head is
+under (`Muffle`, a plain class with its tests in `Editor/Tests/MuffleTests`, also run by `dotnet test core`):
+
+- under when `Sailor.Under` passes 0.25 m, back up only when it drops under 0.05 m, and held 0.35 s after
+  each turn, so a swimmer at the surface (`Under` 0), a wave at the eyes or a diver held near the surface by
+  the shallows never flicks it; 90% dulled within about 0.15 s going under, clear (under 5%) within about
+  0.4 s coming up;
+- the filter runs in `OnAudioFilterRead` on the audio thread, the gain and the cutoff moved sample by
+  sample from one block to the next (no click), and above water it leaves the samples untouched;
+- the meter's own mix dulls each voice group with the same filter (`Dulling`) at its own rate, so its
+  numbers follow what is heard; one's own sounds under water are made louder to be heard through it.
 
 ## The meter (`SoundMeter`)
 
@@ -91,6 +110,12 @@ On the listener (put there by `SeaSound` with the dulling under water).
   it), each voice's level, and the wading clips' level and spectrum
   (`SoundCheck.Bands`: energy above 4 kHz against below 1 kHz, and the shares
   above 4 kHz and from 1 to 4 kHz, where a tinkle sits);
+- `under`: off the wreck beach (4 m of water, `SoundCheck.SwimAt`) and beside the raft in the storm,
+  swimming at the surface and then under water: the level of all and of the world (all but the `Under`
+  group), each recorded (`beach-above.wav`, `beach-under.wav`, `storm-above.wav`, `storm-under.wav`) with
+  its spectrum; coming up (`surfacing.wav`, how soon the dulling clears, the largest jump between two
+  samples, `SoundCheck.Jumps`); how often the dulling turned at the surface in the storm and diving off
+  the raft (`SoundCheck.Watch`, `Watched`);
 - ten seconds of the beach, wading knee deep and the storm as wav files, for
   a person to listen to, each with its level and spectrum
   (`SoundCheck.BandsOfWav`).
