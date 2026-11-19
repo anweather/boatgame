@@ -208,6 +208,14 @@ and the sailing word follows once in brackets.
   worn, rock where steeper, in large soft patches from the island's seed.
   The grass that grows on it takes its colour from them.
 
+**Grass in the wind**
+: How the grass moves (B98): soft bands of lighter and darker green, where
+  the blades bend over to show their pale side, running down the wind over
+  all the grass at the wind's own speed, stronger where a gust is; and near
+  you, a short sward of blade tips (**shell grass**: a few thin copies of the
+  ground stacked just above it, cut into blades) leaning and swaying with the
+  same wind. From the game's clock, so every player sees the same.
+
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in
   patches a hundred metres across that drift with the clouds. A gust shows

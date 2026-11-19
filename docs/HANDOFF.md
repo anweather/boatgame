@@ -149,6 +149,11 @@ Since the last handoff:
   ridges, the heights and the slopes facing the weather, bare earth where it is steep or worn, in large soft patches
   from the island's seed. `GroundLayers` (core) makes the map with the ground; `GroundLayers.hlsl` colours it (B98's
   grass will share it). `GroundLayersTests`; pictures `tools/ground-views.txt`.
+- **The grass moves with the wind** (B98, the user): bands of the blades' pale side run down the wind over all the
+  grass at the wind's speed, stronger in a gust and in the first trip's gust; near you, eight thin shells of the
+  ground cut into blade tips lean and sway with the same wind, none in the village, on the path or on sand and rock.
+  `GrassPlan` (core), `GrassWind.hlsl`, `Grass.shader`, `GrassShells`; `GrassPlanTests`; pictures
+  `tools/grass-views.txt`; `-no-grass` leaves the shells out.
 - **In a calm the sail hangs** (B87, found by B73): in a dead calm no wind at all reaches the sail, the pennant,
   smoke or a torch's flame (it was 1 m/s from the bottom of the sea's wind table); the pennant droops as the wind on
   it fails. The waves are made as before. `SeaWeather.still`, `FeltSpeed`; `tools/glass.mjs` sails the raft into it.

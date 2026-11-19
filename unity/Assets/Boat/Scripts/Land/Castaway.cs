@@ -143,6 +143,7 @@ public class Castaway : MonoBehaviour
         Flax.Hidden = System.Array.IndexOf(args, "-no-flax") >= 0;
         Torches.ReadFlags(args);
         IslandRocks.Hidden = System.Array.IndexOf(args, "-no-rocks") >= 0;
+        GrassShells.Hidden = System.Array.IndexOf(args, "-no-grass") >= 0;
         // (The screen's size and full screen or not are the player's settings: Play/Settings, from PauseMenu.)
     }
 

@@ -28,10 +28,32 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `Shaders/GroundLayers.hlsl` turns it into the grass's weights (`GroundLayersAt`: lush, dry, earth, patch, tone;
   the palms' crown shade adds lush, noise of 12 m, 5 m and 2 m breaks the patches up, earth where the ground is
   steeper than about 0.6, `n.y` 0.86 to 0.68) and colour (`GroundTurf`: `_Grass`, `_Lush`, `_Dry`, `_Earth`, set
-  by the builder); the grass that grows from it (B98) includes the same file. Where the grass, sand and rock
+  by the builder); the shell grass (B98) includes the same file. Where the grass, sand and rock
   begin is as before (`LandLook` unchanged). `GroundLayersTests` (core). Pictures: `node tools/sky.mjs <folder>
   tools/ground-views.txt` (the home island from 300 m, 1 km and from the west, a slope ashore, a slope from above,
   the hilltop two ways).
+- **The grass in the wind (B98; GLOSSARY: grass in the wind).** All in shaders, nothing per blade on the CPU.
+  `Shaders/GrassWind.hlsl` (included by `Land.shader` and `Grass.shader`): how far the blades are laid over at a place
+  (`GrassWindAt(...).bend`, 0 to 1) from the sea's wind (`_SeaWind`: the wind the sail feels, with its gusts
+  `_SeaGust`/`_SeaGusts` as `Sea.Gust` has them, and the first trip's gust band `_SeaSquall` as `Sea.shader`'s
+  `Squall`), times bands of value noise 9 m along the wind and 45 m across it that run downwind. The bands' phases
+  are `_GrassBands`, four layers moving at 1.5, 3, 6 and 12 m/s (`GrassPlan.BandSpeeds`), worked out from
+  `GameClock.Now` in double precision and wrapped every 256 cells (the noise wraps with them, so nothing jumps);
+  the shader blends the two layers either side of the wind's speed. `GrassBent` lightens and pales the grass's
+  colour by it. The land's shader works it out per vertex of the ground (`bend`), so it costs next to nothing
+  per pixel; it shows from the sea as the moving lighter and darker green.
+  **Shell grass:** `Look/GrassShells` (made by `Islands` with each island, drawn from `Islands.Update` with
+  `Graphics.RenderMesh`) takes the cells of the ground's grid within `GrassPlan.Reach` + `MovedBy` (30 m) of the
+  view (`GrassPlan.Near`, plain C#, rebuilt when the view has moved `MovedBy`, 6 m) and draws them
+  `GrassPlan.Shells` (8) times with `Grass.shader` (the `Grass` material, made by the builder), each shell
+  `_GrassShell` of `Tall` (0.18 m) up the ground's normal, the higher ones leaning down the wind and swaying
+  (`_GrassSway`: a flutter phase from the clock, the height, and the fade from `FadeFrom` 12 m to `Reach` 24 m).
+  Each shell is cut into blades by noise (19 cells a metre, each a thin tilted blade of its own height, tapering),
+  coloured by the ground's layers (`GroundTurf`) and the wind, darker at the foot. None where the land's shader has
+  no grass (`GroundGreen`, `GroundBare`, the layers' bare earth, the reef), and none where `GrassPlan.Clear` says
+  (the patch's vertex colour a): the village (1.25 times its round), the way to the dock, the hill path and round the
+  shrine, under 0.9 m. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
+  without them). `GrassPlanTests` (core). Pictures: `node tools/sky.mjs <folder> tools/grass-views.txt`.
 - **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**
   `Sea/WetSand` (on the sea, `WetSand.compute`) keeps a square of 512 texels
   of 0.3 m round the view (154 m) that remembers how long ago the drawn sea

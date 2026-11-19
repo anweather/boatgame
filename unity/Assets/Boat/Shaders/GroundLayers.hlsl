@@ -20,6 +20,21 @@ float GroundNoise(float2 p)
     return lerp(lerp(GroundHash(i), GroundHash(i + float2(1, 0)), u.x), lerp(GroundHash(i + float2(0, 1)), GroundHash(i + float2(1, 1)), u.x), u.y);
 }
 
+float GroundRough(float2 local)
+{
+    return GroundNoise(local * 0.35) * 0.6 + GroundNoise(local * 1.7) * 0.4;
+}
+
+float GroundGreen(float height, float upright, float rough, float patchy)
+{
+    return smoothstep(1.7, 3.6, height + (patchy - 0.5) * 2.2 + (rough - 0.5) * 0.8) * smoothstep(0.45, 0.62, upright);
+}
+
+float GroundBare(float rockMark, float upright, float rough, float height)
+{
+    return max(rockMark, (1.0 - smoothstep(0.42, 0.58, upright + (rough - 0.5) * 0.12)) * smoothstep(0.3, 1.2, height));
+}
+
 struct GroundLayer
 {
     float lush, dry, earth, patch, tone;

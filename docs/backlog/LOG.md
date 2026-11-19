@@ -3472,3 +3472,43 @@ entry is in `docs/backlog/README.md`.
 - For the user: listen to the five recordings in `docs/backlog/pictures/B104/`: is under water dull and distant
   enough, are the hum and bubbles right, and is 12 dB down right (the world falls 14 dB at the beach and 17 in a
   storm once the muffling is counted)?
+
+## B98 Grass in a shader, moving with the wind (2026-11-18, Done)
+- Did: the grass now moves with the wind, all on the graphics card. Everywhere, the land's shader lays soft bands of
+  lighter, paler green (the blades bent over) and darker green over the grass, 9 m along the wind and 45 m across,
+  running downwind at the wind's speed, from the wind the sail feels (the sea's wind and its gusts) and the first
+  trip's gust band, worked out per vertex of the ground (`GrassWind.hlsl`; the bands' phases from `GameClock` in
+  double precision, `GrassPlan.Bands`, so every player sees the same). Near you, shell grass: the ground's grid within
+  30 m of the view drawn 8 more times just above itself (`GrassShells`, `Grass.shader`, the patch picked by
+  `GrassPlan.Near`, plain C# in the core), each shell cut by noise into thin tilted blade tips up to 0.18 m, coloured
+  from the ground's layers (B93), leaning and swaying down the wind, thinning out from 12 to 24 m; none on sand, rock,
+  bare earth, the reef, in the village, on the way to the dock, on the hill path or round the shrine.
+- Proved: pictures `docs/backlog/pictures/B98/` (seed 1, by day): 1 a slope ashore, 2 the grass's edge on the beach,
+  3 from the hilltop, 4 from the sea 300 m off the hill, 5 the first trip's gust running over the hill (four moments,
+  4 s apart: the pale band comes down the wind over the hill and passes), 6 and 7 the same slope in a breeze 3 s
+  apart (the bands have moved). A film of the three (breeze ashore, a gust coming over the hill, from the sea),
+  25 s at 24 fps, made frame by frame on the game clock, was given to the curator (not committed).
+  `GrassPlanTests` (core, 3: the bands follow the clock alone and run on smoothly at each layer's speed; no grass in
+  the village, on the way to the dock, on 219 points of the path or at the shrine, grass on 429 of 441 places of a
+  20 m grid; the patch keeps within the reach of the view and is the same every time).
+  Frame rate, median of three against the tip's median of three on this machine (2560x1440): island 273.3 (274.1,
+  -0.3%), island-ashore 350.0 (355.8, -1.6%), village-night 373.7 (376.6, -0.8%), flax 340.3 (358.3, -5.0%), all
+  within 7%. 12 shells cost flax 11%; 8 is what the rule allows.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 39 classes); the core tests (164 passed);
+  the quick scripted run (every play line and the run's hash the same, only the slowest frames moved), kept as
+  `tools/tour-quick.txt`; build and two players (`net.mjs` 30: the raft 0.47 m apart at most, 2 players each side,
+  the rudder 35; the builder, a material and the scene changed); frame rate on four island views. Not the full
+  scripted run: no storm, swim or wash-up scene's play is touched and the quick run did not move. Not the long core
+  tests: nothing they test changed. Not the tool tests: no tool's code changed (a views file was added).
+- Not proved: how it looks and moves to the user (pictures and the film). From the sea at 300 m the bands are faint:
+  the hill's grass is a thin strip behind the palms and the beach (picture 4); they show from the hill and ashore.
+- Found on the way: the scene as the builder rebuilds it now (every object's id renumbered, 1987 lines) drew the
+  island views about 5% slower on this machine than the committed scene with the same code (three runs each: ashore
+  336 against 350, flax 338 against 358 without the grass); the committed scene here has only the new field added
+  by hand (`grass`), as the builder writes it. Worth a task: find what the rebuilt scene's order changes (draw order
+  of the islands' parts?) and whether B93's committed rebuilt scene already cost the same.
+  `Graphics.RenderMesh` with `RenderParams.camera = Camera.main` drew nothing in Play mode here, so the shells are
+  drawn for every camera (the sky's reflection probe culls every layer, so it does not draw them).
+- For the user: is the grass tall enough (0.18 m) and the bands strong enough, or too pale in a fresh wind? On the
+  grass a gust shows pale (the blades bend to show their pale side) where on the water it shows dark: is that the
+  right warning sign, or should it darken the grass too?

@@ -17,6 +17,7 @@ using UnityEngine.Rendering;
 public class Islands : MonoBehaviour
 {
     public Material material;
+    public Material grass;
     [Tooltip("The palms' trunk and fronds, and the flax's leaves.")]
     public Material palmTrunk, palmLeaf, palmFrond;
     [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
@@ -31,6 +32,7 @@ public class Islands : MonoBehaviour
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
+    static readonly int GrassBandsId = Shader.PropertyToID("_GrassBands"), GrassSwayId = Shader.PropertyToID("_GrassSway");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     struct PalmAt
@@ -72,6 +74,7 @@ public class Islands : MonoBehaviour
         public Vector4 mapRect;
         public SurfBed bed;
         public MeshCollider collider, rockCollider;
+        public GrassShells grass;
     }
 
     readonly Dictionary<long, Built> built = new();
@@ -115,6 +118,19 @@ public class Islands : MonoBehaviour
             built.Clear();
         }
         Look(!Application.isPlaying || GameClock.Scripted);
+        Grass();
+    }
+
+    void Grass()
+    {
+        double now = GameClock.Now;
+        var (b0, b1, b2, b3) = GrassPlan.Bands(now);
+        Shader.SetGlobalVector(GrassBandsId, new Vector4(b0, b1, b2, b3));
+        Shader.SetGlobalVector(GrassSwayId, new Vector4(GrassPlan.Flutter(now), GrassPlan.Tall, GrassPlan.FadeFrom, GrassPlan.Reach));
+        var eye = Camera.main;
+        if (grass == null || eye == null) return;
+        foreach (var b in built.Values)
+            if (b.root != null && b.grass != null) b.grass.Draw(grass, eye, b.root.transform.localToWorldMatrix);
     }
 
     /// <summary>The ground's height (world y) at a point, of whichever island's ground it is on; the deep sea elsewhere.</summary>
@@ -524,6 +540,17 @@ public class Islands : MonoBehaviour
             shading.SetVector(PalmShadeRectId, new Vector4(g.shade.corner.x, g.shade.corner.y, g.shade.Per.x, g.shade.Per.y));
         }
         foreach (var part in nearParts) part.SetPropertyBlock(shading);
+        var layersMap = b.layers;
+        var layersRect = new Vector4(g.layers.corner.x, g.layers.corner.y, g.layers.Per.x, g.layers.Per.y);
+        var shadeMap = b.shade;
+        var shadeRect = g.shade != null ? new Vector4(g.shade.corner.x, g.shade.corner.y, g.shade.Per.x, g.shade.Per.y) : Vector4.zero;
+        b.grass = new GrassShells(plan, g.verts, g.normals, g.colors, g.n, g.step, block =>
+        {
+            block.SetTexture(LayersId, layersMap);
+            block.SetVector(LayersRectId, layersRect);
+            if (shadeMap != null) block.SetTexture(PalmShadeId, shadeMap);
+            block.SetVector(PalmShadeRectId, shadeRect);
+        });
         foreach (var part in farParts) part.SetPropertyBlock(shading);
         var lod = b.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
@@ -648,6 +675,8 @@ public class Islands : MonoBehaviour
                 else DestroyImmediate(o);
             }
         b.root = null;
+        b.grass?.Release();
+        b.grass = null;
         if (b.bed.cells.IsCreated) b.bed.cells.Dispose();
         if (b.bed.ways.IsCreated) b.bed.ways.Dispose();
         b.bed = default;
