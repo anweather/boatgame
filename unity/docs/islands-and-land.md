@@ -143,6 +143,22 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   to on each of 360 bearings (`WashUpSpots`, the same search). `BeachPlantTests` (in the core too): the same
   every run, none in the water, on the path or village, each on its own ground;
   `BeachPlantTests.Table(1)` prints the counts by island kind.
+- `InlandPlants` (B96, the plan only; not drawn yet): the plants behind the beach and inland, as numbers from the
+  island's ground as drawn, its ground's layers (`GroundLayers.Map`, lush hollows and dry ridges), the palms standing
+  (`PalmPlan.Standing`, optional), its beach plants and its seed; on a 2.5 m grid, cheap enough for the worker thread
+  (under 0.1 s for a big island in the core). Behind the beach (up to 3 m over the high-water line, on the shader's
+  grass, `GreenAt` 0.45 or more, or on an atoll's or cay's crest 0.7 m over it): low bushes, some flowering (by a
+  noise patch), and screwpines on stilt roots (up to 2.2 m over it). Inland (on full grass, 0.85): ferns in the
+  hollows (`lush` 0.3 or more) and under a palm's crown, thickets in the deepest (`lush` 0.6, `dry` 0.3 at most).
+  Open grass, none: the dry ridges (`dry` over 0.55), the worn spots (`worn` over 0.25) and a high island's top (over
+  0.78 of its peak). Each `Piece`: kind, place (the island's own frame), turn, size (across, high, along), a shape
+  number 0 to 3 and `dense` (bush 0.45, screwpine 0.2, fern 0.3, thicket 0.85). None where the ground is 0.3 m or
+  less, in the village or its way to the dock, within 0.8 m of the hill path or by its top (the shrine), within 0.4 m
+  of a beach plant, of a `Round` it is given (rocks, flax: place and reach) or of a palm's foot, across the wash-up
+  line or by where a swimmer comes to (`BeachPlants.WashUpSpots`). `InlandPlants.Stand` keeps an island's pieces
+  for asking how dense they stand at a place; `InlandPlants.Keep(stand)` and `Drop(plan)` (for `Islands`, when it
+  builds and drops an island) make `Footing.Underfoot` slow by it (`Footing.PlantsAt`, if set, still takes its
+  place). `InlandPlantTests` (in the core too); `InlandPlantTests.Table(1)` prints the counts by island kind.
 - `HillPath` (B81; GLOSSARY: hill path): the home island's path from the village to its top, in its plan
   (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeHome`). It leaves the clearing between
   two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each

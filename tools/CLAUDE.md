@@ -187,7 +187,7 @@ ends with a count a class and the number of classes.
 `dotnet test core` (from the repo's root, .NET 8 or later):
 
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
-  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
+  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `InlandPlants.cs`, `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),

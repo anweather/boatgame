@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// How quick the going is on foot (B100): a share of the walking pace set by what is underfoot and by the climb. Flat open ground (grass, sand, a dock) walks at the walking pace as before; the hill path's worn earth is a little quicker, rock slower, and plants slow by how dense they stand (PlantsAt, for the plants that come later); a gentle grade costs nothing, a steep one a lot, so on a hill the path's switchbacks beat the straight line up, and steep ground down slows too, less. A rise or drop steeper than Ledge is an edge (a dock's end, a rock's face), not ground to walk: the step and the fall decide it. Pure arithmetic on the island's plan, built and tested in the core.
+// How quick the going is on foot (B100): a share of the walking pace set by what is underfoot and by the climb. Flat open ground (grass, sand, a dock) walks at the walking pace as before; the hill path's worn earth is a little quicker, rock slower, and plants slow by how dense they stand (InlandPlants' kept stands, or PlantsAt in their place); a gentle grade costs nothing, a steep one a lot, so on a hill the path's switchbacks beat the straight line up, and steep ground down slows too, less. A rise or drop steeper than Ledge is an edge (a dock's end, a rock's face), not ground to walk: the step and the fall decide it. Pure arithmetic on the island's plan, built and tested in the core.
 public static class Footing
 {
     public const float Worn = 1.08f, Open = 1f, Rock = 0.75f, Thicket = 0.5f, Up = 0.2f, Down = 0.42f, Gentle = 0.06f, Slowest = 0.06f, Ahead = 0.6f, WornFades = 0.5f, Ledge = 1.5f;
@@ -37,7 +37,7 @@ public static class Footing
             plan.Shape(xz, out _, out float bare, out _);
             rock = Mathf.Max(rock, bare);
         }
-        float plants = PlantsAt != null ? PlantsAt(xz) : 0f;
+        float plants = PlantsAt != null ? PlantsAt(xz) : InlandPlants.DenseAt(xz);
         return Ground(WornAt(plan, xz), rock, plants);
     }
 
