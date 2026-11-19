@@ -3304,7 +3304,7 @@ entry is in `docs/backlog/README.md`.
 - For the user: is the darker foot and ground patch enough weight, or too much like a stain? Are the undersides now
   dark enough?
 
-## B107 Great storms have both the wind and the seas (2026-11-18, built in the cloud: waits on a Unity machine)
+## B107 Great storms have both the wind and the seas (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
 - Why the two could not hold: the waves follow the wind level alone (`SeaWaves.WindSea`, through the table of a
   sea for each level and the sea's memory of the last minutes' wind), so a great storm blowing 5.5 and up raised 9
   to 12 m, and B50 trimmed the wind (5.05 to 5.35) to keep the waves.
@@ -3338,3 +3338,57 @@ entry is in `docs/backlog/README.md`.
 - For the user: a great storm's sea now barely grows with its size (6.7 to 6.8 m in the open, 7.8 to 8 in the stormy
   seas) while its wind runs 5.5 to 5.9: is a narrow band of seas right, or should the biggest storms reach 8 m in the
   open too (the stormy seas' long storms would then pass 8)?
+- Merged on the PC (batch of 2026-11-18 evening, with T14, T17, B119, B95, H03): the Editor compiles it,
+  GreatStormTests pass in the Editor's runner, `weather.mjs kept` wrote the Editor's answers again (4 of the 100 sea
+  samples moved in their last bits, under 1 mm; every table as the cloud wrote it). `weather.mjs storms crossing
+  across40 across60 seasout --waves --both`: the Editor and the core identical; the great storms' highest sea 6.39 m
+  (across40), 6.81 (across60), 6.80 (seasout); `storms seas`: great 7.96 m. Both scripted runs unchanged against the
+  tip (the full run's hash b63bbc2835a7 on the tip's build and the batch's, the quick 344329986897): no scripted
+  scene meets a great storm's heart. Frame rate on the storm views: within 3% of the tip (the batch's entry below).
+
+## T14 The hull's floating, drag and the water aboard as plain classes in the core (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Did (the cloud): `HullWater` holds the hull's sums (buoyancy, friction, drag, slamming, the water under it) and
+  `Bilge` the water aboard, both plain, pushing an `IBody` and asking the sea through `ISeaSurface` (`OpenSea` in the
+  core); `HullWaterTests` in the core. Only T14's own commit taken (its branch carried T12 and T13 again).
+- Merged on the PC: three conflicts (the core's file list, the Boats `CLAUDE.md` beside B112's line, a test file's
+  header). Its tests printed with `TestContext.WriteLine`, which T17's lint now refuses: changed to
+  `TestContext.Out?.WriteLine` in its own commit. Both scripted runs' hashes unchanged against the tip (the full
+  run b63bbc2835a7 on both builds, the quick 344329986897): the same sums in the same order. Frame rate within 1% on
+  the aboard view.
+
+## T17 The core tests fast again, and safe in both runners (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved on the PC: `dotnet test core` 157 passed in 59 s (the batch's whole core); the long ones (`--settings
+  core/Tests/long.runsettings`) 26 passed in 7 min. The Editor's runner still runs every test (37 classes, FogTests
+  and CalmTests among them). Lint refuses `TestContext.WriteLine(` on any line: it caught T14's prints at once.
+
+## B119 A dial for the swell (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved on the PC: the Editor compiles it and its WeatherTests pass in the Editor's runner; at 1 both scripted runs'
+  hashes are the tip's (b63bbc2835a7, 344329986897). Not looked at in play at 0 or 0.5 (the core's tests only).
+
+## B95 Plants of the beach (2026-11-18, still doing: only the plain placing merged)
+- Merged on the PC in the batch: `BeachPlants`, the placing of vines, sea grass and the wrack line as plain numbers,
+  and `BeachPlantTests` (core and Editor, both pass). Nothing draws them yet, so play and pictures are unchanged
+  (scripted runs as the tip). The drawing is still to build.
+
+## H03 The sun low and the pole star, to steer by (2026-11-18, still doing: only the plain plan merged)
+- Merged on the PC in the batch: `NightStars` (the shader's stars worked out on the CPU, the pole star and its three
+  pointers placed) and the sun's rising and setting hours and bearings in `SkyFigures`; nothing calls them in the
+  drawing yet, no shader changed, so the night sky as drawn is unchanged (no pictures taken). `NightSkyTests` failed
+  in the Editor's runner only: the pole star counted as its own neighbour (the angle between a star and itself came
+  out 0.02 deg there, over the 0.001 cut); fixed in its own commit by leaving it out by its place. The drawing is
+  still to build.
+
+## The batch of 2026-11-18 evening: T14, T17, B119, B95, H03, B107 (the PC)
+- All six onto the tip by cherry-pick (T14 only its own commit), two fixes of a line or two each (T14's prints, H03's
+  neighbour test). No bisecting needed.
+- Layers: lint no errors; tool tests 65 pass; compile; EditMode tests 37 classes, all passed (after the H03 fix);
+  `dotnet test core` 157 passed, long 26 passed; `weather.mjs kept` (above); the quick run 344329986897 and the full
+  b63bbc2835a7, both the tip's own (the full run's kept file was last written at H02, so it moves in the commit by
+  what B90, B92, B100 and B102 did since; the tip's build gave the same lines as the batch's); build; two players
+  (`net.mjs`, 30 s): the raft at most 0.49 m apart, both see two players, the rudder 35 deg on both.
+- Frame rate (`bench.mjs`, three 20 s runs at 2560x1440, median, the Editor closed): aboard-fair 351.5 fps (tip
+  354.6), fair-sea 301.5 (309.3), storm-near 392.8 (404.5), hurricane 391.8 (390.4), the-storm 438.3 (435.4): within
+  3%. Three runs with the Editor open beside the bench gave fair-sea 284.7 (8% under), its GPU time up 0.3 ms: an
+  open, idle Editor still costs the graphics card.
+- Found on the way: the full scripted run's kept file (`tools/tour.txt`) had not been written since H02, so a full
+  run's diff showed other merges' changes as if new; merges that run only the quick one leave it stale.
