@@ -4252,3 +4252,42 @@ entry is in `docs/backlog/README.md`.
     before and after: that deck is the grey veil and rain sheet, not the low deck this task varies.
 - For the user: in `user-view-1530-after.jpg` and `raft-light-up-after.jpg`, does the storm's deck read as a storm's
   base now (heavy masses, lighter lumpy stretches), or too smooth or too blotchy?
+
+## B139 No false reflection at the horizon (2026-11-19, the PC)
+- Did: the sea's last 0.7 degrees no longer copy the sky drawn over the horizon; they blend to the haze along
+  that line of sight. Just under the horizon line, hidden behind the sea, the skybox now draws only the air there
+  (`Sky.shader`, `UnderSeaHorizon`, `AirToSeaHorizon`): the sky as it is 0.004 rad up with its deck grey, fog,
+  murk and the low sun's rays, plus the rain between the eye and the sea's horizon, but no cloud, no rain beyond
+  the horizon, no sun's disc, moon or stars; the sea reads it there (`Sea.shader`, `IntoHorizonHaze`,
+  `HorizonHazeBelow`). Far rain melts into the haze: from 12 to 50 km it thins to nothing and takes the air's
+  colour (`SkyCommon.hlsl`, `RainWithin`, `RainHazeFrom`, `RainHazeTo`), so a far shaft is no grey rectangle.
+- Proved:
+  - B127's horizon views (`tools/sky-horizon-views.txt`), before (the tip, 1f001e7) and after, 16:9, with
+    horizon crops, `docs/backlog/pictures/B139/`: fair noon from the raft (the user's frame, `noon-sea-*`), sunset
+    from the raft, a storm 15 km off and under the storm's deck from the hill. At noon the dark block is gone in
+    the sky and the sea: the columns under the far shaft went from 105 to 115 (0 to 255; the haze beside them
+    210 to 230) to 183 to 217, the sea's strip there from 110 to 214; the step from the sky 3 px over the
+    horizon to the sea 3 px under it, across the picture (1%, median, 99%): -12, -4, 11 before, -12, -4, 3 after.
+  - B127's storm numbers kept (the brightest row within 3 degrees of the horizon, before -> after): under the
+    deck 104 -> 104, the great storm 49 -> 50, looking away 92 -> 92 (87 to 92 run to run), the deck at dusk 99
+    -> 99. Fair hill views unchanged (noon 236, sunset 223, rays 237). Changed: noon from the raft 204 -> 223 and
+    sunset from the raft 152 -> 174 (the horizon no longer dimmed by far rain), storm 15 km off 237 -> 238.
+  - A storm 15 km off from the hill (nearer than the sea's 17 km horizon) still greys the sea's strip under it,
+    as before (the rain to the horizon is counted). Night and dawn from the raft: the horizon as before.
+- Frame rate (build, 2560x1440, 20 s a view, the tip -> the branch; the branch's median of three, the tip's two
+  runs, its third stopped by the machine running low on memory): fair-sea 343.9/345.2 -> 340.7, deck
+  363.5/368.9 -> 364.6, sunset 277.7/279.4 -> 277.3, island 298.4/298.6 -> 294.4, the-storm 345.9/345.5 ->
+  346.5. Within 2%. A first version cost 10% (the air marched twice per sky pixel by a `?:`); fixed.
+- Layers: lint (no errors); compile and the EditMode tests (51 classes, all passed); frame rate (above); the build; the spec's pictures.
+  Skipped: `dotnet test core`, sailing.mjs, the scripted runs and two players (shaders only: no C#, weather
+  numbers, play, save, net or scene change).
+- Not proved: in motion (stills only). The rain's fade (12 to 50 km) is chosen to match the far clouds' haze (12
+  to 58 km), not worked out; a storm's shaft 30 km off is now about half as strong as before.
+- Found on the way:
+  - At noon from the raft a paler grey sector with fairly hard sides still stands at the horizon to the right
+    (about 10 degrees wide, before and after, in the sky and the strip alike): not a reflection, not land or the
+    fog's wall (none drawn); most likely B127's grey under a far patch of deck along those bearings (`DeckAlong`).
+    At sunset from the raft the same: the horizon goes from orange to dull grey-pink at one bearing.
+  - The cloud pass's shader warns of a possibly uninitialised variable near `DeckTowardSun` (not checked whether the tip does too).
+- For the user: is the sea's far edge at noon (`noon-sea-horizon-after.jpg`) right now, and does the grey sector
+  at the right of it bother you?

@@ -180,7 +180,10 @@ shaft under it, bright-topped, fair sky round it, darker as it nears
   they stand (`HazeLessHigh`, 0.6 less from 2.5 to 9 km up), so a far tower's
   top stays crisp.
 - **The rain shaft** (`Rain`): heaviest under the tower (`RainShaft`, 2.5
-  times), a darker grey there (`RainShaftGrey`).
+  times), a darker grey there (`RainShaftGrey`). Far rain melts into the haze (B139): from `RainHazeFrom`
+  (12 km) to `RainHazeTo` (50 km, where the rain's march ends) it thins to nothing and takes the colour of
+  the air behind it, so a far shaft at the horizon is no grey rectangle with hard sides (before, at 40 km it
+  was still half its own dark grey, and it stopped at 50 km with a hard far end).
 - **The march** strides over empty air (2.5 steps at a time after 4 empty
   samples, stepping back on meeting cloud). Before B122 a view 15 degrees up
   had spent about 207 of its 220 steps by 30 km out, so a far tower's upper
@@ -306,10 +309,16 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   Under a deck over the sun's way there are none; a field of fair cumulus (no gloom) still casts them
   (B68). A gap in the deck toward the sun (B138) would let them through.
 - **The sea's far edge** (`Sea.shader`, `IntoHorizonHaze`): the sea within about `HorizonHaze` (0.012
-  rad, 0.7 degrees) of the horizon line (the dip for the eye's height counted) is mixed toward the sky
-  drawn just over the horizon on the same bearing (`HorizonSkyAbove` 0.004 rad up, read from the camera's
-  picture; the fog's colour where that is off the screen or behind land), so the sea meets the sky
-  without a step.
+  rad, 0.7 degrees) of the horizon line (the dip for the eye's height counted) is mixed toward the haze
+  along that line of sight, so the sea meets the sky without a step. The haze is read from the camera's
+  picture `HorizonHazeBelow` (0.004 rad) under the horizon line on the same bearing (the fog's colour where
+  that is off the screen or behind land): there, hidden behind the sea, the skybox draws only the air
+  (B139, `Sky.shader`, `UnderSeaHorizon`, from 0.0005 to 0.008 rad under the line, for the game's camera):
+  the sky as it is 0.004 rad over the horizon, its deck grey, fog and murk, the low sun's rays, and the
+  rain between the eye and the sea's horizon (`AirToSeaHorizon`, 12 steps out to `sqrt(2 h R)`), but no
+  cloud, no rain beyond the horizon, no sun's disc, moon or stars. Before B139 it was the sky drawn over the
+  horizon, so a far rain shaft standing there was copied into the water as a dark block with hard sides (the
+  user's noon frame from the raft, `docs/backlog/pictures/B139/`).
 - `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus

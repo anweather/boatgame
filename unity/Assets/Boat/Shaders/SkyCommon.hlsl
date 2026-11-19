@@ -194,12 +194,17 @@ float3 AirSky(float3 view, float3 sun, out float3 through)
     return L;
 }
 
-float3 Atmosphere(float3 d, float3 sun)
+float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
     float3 col = AirSky(d, sun, through) * _SkyExposure * _SunColor;
-    col += _SunColor * through * smoothstep(0.99955, 0.9998, dot(d, sun)) * 20.0 * _SunDisc; // the disc (not when the light is the moon's)
+    col += _SunColor * through * smoothstep(0.99955, 0.9998, dot(d, sun)) * 20.0 * disc;
     return col;
+}
+
+float3 Atmosphere(float3 d, float3 sun)
+{
+    return Atmosphere(d, sun, _SunDisc);
 }
 
 // The sun reaching a height above the sea (m): through the air above it.
@@ -703,6 +708,8 @@ static const float MurkSkyLight = 0.3;
 static const float StormShadeDepth = 0.75;
 static const float RainShaft = 2.5;
 static const float RainShaftGrey = 0.35;
+static const float RainHazeFrom = 12000.0;
+static const float RainHazeTo = 50000.0;
 static const float HazeHighFrom = 2500.0;
 static const float HazeHighTo = 9000.0;
 
@@ -798,11 +805,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 }
 
 // Rain under a storm: grey curtains from the cloud base to the sea, streaking down.
-float4 Rain(float3 d, float jitter)
+float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 {
     float3 camera = _WorldSpaceCameraPos;
-    float upto = d.y > 0.001 ? min((_CloudBase - camera.y) / d.y, 50000.0) : 50000.0;
-    const int steps = 24;
     float ds = upto / steps;
     float t = ds * jitter;
     float transmit = 1.0;
@@ -823,16 +828,22 @@ float4 Rain(float3 d, float jitter)
         {
             float3 q = float3(p.x + _CloudWind.x, p.y + _CloudWind.w * 8.0, p.z + _CloudWind.z);
             float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / float3(1200.0, 3000.0, 1200.0), 0).r;
-            float sigma = rain * (0.4 + 0.6 * streak) * 0.0003;
+            float hazed = smoothstep(RainHazeFrom, RainHazeTo, t);
+            float sigma = rain * (0.4 + 0.6 * streak) * 0.0003 * (1.0 - hazed);
             float tr = exp(-sigma * ds);
             float3 haze = lerp(_HorizonColor, DeckGrey(_HorizonColor), DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0)));
             float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), haze * 0.8,smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + FlashGlow(p) * RainFlash;
-            light += transmit * col * (1.0 - tr);
+            light += transmit * lerp(col, air, hazed) * (1.0 - tr);
             transmit *= tr;
         }
         t += ds;
     }
     return float4(light, transmit);
+}
+
+float4 Rain(float3 d, float jitter, float3 air)
+{
+    return RainWithin(d, jitter, d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, 24, air);
 }
 
 // Cirrus: a thin sheet high up, streaked along the wind.
@@ -1038,7 +1049,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
 float4 CloudsAndRain(float3 d, float3 sun, float2 pixel, float jitter, float3 air)
 {
     float4 c = Clouds(d, sun, pixel, jitter, air);
-    float4 rain = Rain(d, jitter);
+    float4 rain = Rain(d, jitter, air);
     return float4(rain.rgb + rain.a * c.rgb, rain.a * c.a);
 }
 

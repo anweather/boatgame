@@ -496,11 +496,12 @@ In `Sea.shader`, looks only:
   lower in the water than at the next and the count from 2 to 25 degrees
   moves with it (B90: 0.79 to 1.00 of the sky's from moment to moment). The far lightning:
   `node tools/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`.
-- **The far edge meets the sky (B127).** The last of the water before the horizon (within about 0.7
-  degrees of it, `HorizonHaze`, after the dip for the eye's height) is mixed toward the sky drawn just
-  over the horizon on the same bearing (`IntoHorizonHaze`, read from the camera's picture as the sky in
-  the water is; the fog's colour where that is off the screen or behind land), so there is no step
-  between the sea and the sky. The scene's fog does not reach the drawn sea (B127 drew the sea's fog share as a colour: nothing,
+- **The far edge meets the sky (B127, B139).** The last of the water before the horizon (within about 0.7
+  degrees of it, `HorizonHaze`, after the dip for the eye's height) is mixed toward the haze along that
+  line of sight (`IntoHorizonHaze`, read from the camera's picture just under the horizon line on the same
+  bearing, where the skybox draws only the air and the rain nearer than the horizon, never a cloud or a far
+  rain shaft; the fog's colour where that is off the screen or behind land), so there is no step
+  between the sea and the sky and nothing is mirrored into it. The scene's fog does not reach the drawn sea (B127 drew the sea's fog share as a colour: nothing,
   at every distance; why is not known), so before this the far edge stayed the water's own colour. More: `sky-and-light.md`, "The horizon under a deck".
 
 ## The surf (B06)
