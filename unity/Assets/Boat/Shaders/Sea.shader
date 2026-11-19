@@ -125,6 +125,8 @@ Shader "Boat/Sea"
             TEXTURE2D(_CloudRegion);
             TEXTURE2D(_CloudRegion2);
             float4 _CloudRegionRect; // x0, z0, 1 / size
+            float _CloudBase, _StormMurk;
+            static const float SunWayAbove = 700.0, SunWayFarthest = 60000.0, SunWayHighFrom = 0.3, SunWayHighTo = 0.4, SunWayMurkGone = 0.6;
 
             // The wake round the view (Wake.cs): r the ripples' height (m), b foam.
             TEXTURE2D(_WakeTex);
@@ -182,6 +184,15 @@ Shader "Boat/Sea"
                 float4 b = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_LinearClamp, uv, 0);
                 float light = lerp(1.0, 0.3, a.b) * lerp(1.0, 0.7, a.a) * lerp(1.0, 0.85, b.r) * lerp(1.0, 0.35, b.g) * lerp(1.0, 0.5, b.b) * lerp(1.0, 0.4, b.a);
                 return float3(light, a.b, max(saturate((a.b - 0.35) * 2.5), b.b));
+            }
+
+            float SunWayLight(float2 xz, float here, float3 toSun)
+            {
+                float level = length(toSun.xz);
+                float low = (1.0 - smoothstep(SunWayHighFrom, SunWayHighTo, toSun.y)) * (1.0 - saturate(_StormMurk / SunWayMurkGone));
+                if (low <= 0.0 || level < 1e-3) return here;
+                float reach = min((_CloudBase + SunWayAbove) / max(toSun.y / level, 0.02), SunWayFarthest);
+                return max(here, lerp(here, Weather(xz + toSun.xz / level * reach).x, low));
             }
 
             // How much more or less than its steady speed the wind blows here now (Sea.Gust, the same maths).
@@ -610,7 +621,8 @@ Shader "Boat/Sea"
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 // (And each cloud's own shadow, where the weather's broad shade doesn't already speak for a storm.)
                 float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0));
-                half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * shade * cloud;
+                float sunOver = SunWayLight(p.xz, over.x, light.direction);
+                half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;
 
                 // The water's own colour: the light that goes down into it and is scattered back up. Water
                 // absorbs red first, then green, then blue, and scatters blue the most, so deep clear water
@@ -717,7 +729,7 @@ Shader "Boat/Sea"
                 float facets = mss / (PI * d * d);
                 float seenBoth = 0.5 / max(nl * (nv * (1.0 - alpha) + alpha) + nv * (nl * (1.0 - alpha) + alpha), 1e-3);
                 // (No glint where the cloud has the sun: only the dimmed light of the sky is left.)
-                float direct = saturate(over.x * 2.0 - 0.5);
+                float direct = saturate(sunOver * 2.0 - 0.5);
                 // (The sun is far brighter against the sky than the scene's light is: its glitter is scaled up to match.)
                 // On a rough sea the glitter is a wide field of glints too small to see one by one, each
                 // far brighter than the picture can hold: together they read as silver (white, and brighter

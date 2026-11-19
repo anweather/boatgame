@@ -101,6 +101,10 @@ Since the last handoff:
   stretches, lumps of different sizes in clumps (small ones in some places, broad ones in others), wandering so no
   even grid shows from overhead to the horizon, and ragged scud under it in places; a great storm's heart stays
   closed and dark. An island builds no day cloud of its own under a storm. `tools/sky-deck-views.txt`.
+- **The setting sun breaks through under a storm** (B138): under a deck whose edge is short of a low sun, the sky
+  toward the sun opens under the edge (the sunset and the sun's disc), the deck near its edge is lit warm from
+  below, and the sea under it catches the path of light; none where cloud covers the sun's way or at a great
+  storm's heart. `tools/sky-break-views.txt`.
 - **The village weaves the flax into a bigger sail** (B10, the Mac): twelve bundles on the rack become a woven sail
   in twelve hours of the day (a loom under the shelter, a small fire smoking while it works), rolled on the dock's
   head; let go at the raft's mast it is fitted (12 to 18 m2), the old one left on the deck. Shared and saved
