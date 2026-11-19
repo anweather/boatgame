@@ -63,6 +63,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B127 | No hard bright band where the sea meets the sky (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B127-no-hard-bright-band-at-the-horizon.md` |
 | B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | doing | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
+| B130 | Taller grass, about knee height, without the layers showing (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
 | B58 | The Editor's view looks like the game when it is not playing: today the sea is milky, spikes stand in the near water and the clouds are blocky (the user, 2026-11-17) | S | done | builder (pc2) |  |  | `docs/backlog/B58-the-editor-view-looks-right.md` |
 | B64 | Voices carry by distance alone and the storm drowns them out: no turning the weather down while a crew mate speaks; get close or use the horn | S | done | builder (pc) | B05 |  | `docs/backlog/B64-voices-by-distance.md` |
 | B01 | The scripted run sails the whole first crossing and says how long it took | S | done | builder |  |  | `docs/backlog/B01-tour-the-first-crossing.md` |
