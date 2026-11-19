@@ -226,8 +226,11 @@ public class RobotBody : MonoBehaviour
     /// it crouches (m, aboard); swimming (lying along the way it looks, by so many degrees of pitch); and
     /// where each hand is, if it holds something.</summary>
     /// <summary>... and, in the air on a dive, the way it is going: it flies head first along that, arms ahead.</summary>
-    public void Pose(Vector3 eyes, float yaw, float speed, float crouch, bool swimming, float pitch, Vector3? left, Vector3? right, Vector3? headFirst = null)
+    public void Pose(Vector3 eyes, float yaw, float speed, float crouch, bool swimming, float pitch, Vector3? left, Vector3? right, Vector3? headFirst = null, Rest.Pose rest = Rest.Pose.Up, bool edge = false)
     {
+        resting = swimming || headFirst.HasValue ? Rest.Pose.Up : rest;
+        onEdge = edge;
+        if (Rest.Seated(resting)) speed = 0f;
         float dt = GameClock.Step;
         pace = Mathf.Lerp(pace, speed, 1f - Mathf.Exp(-dt / 0.15f));
         // Standing to walking by 2 m/s, to running by 5; swimming, it only stands (the stroke is laid over that).
@@ -257,13 +260,22 @@ public class RobotBody : MonoBehaviour
         // (Under the water, looking down, it leans further: head first into a dive.)
         tilt = swimming ? Mathf.Clamp(pitch, 0f, 70f) * 0.55f : 0f;
         stride = crouch;
+        if (resting == Rest.Pose.Lying)
+        {
+            var along = facing * Vector3.forward;
+            transform.SetPositionAndRotation(eyes + along * (EyeHeight - LieHead) - Vector3.up * (Rest.LieEyes - Rest.Lies), Quaternion.LookRotation(Vector3.up, -along));
+            stride = 0f;
+        }
         hands[0] = left;
         hands[1] = right;
         laid = false;
     }
 
     readonly Vector3?[] hands = new Vector3?[2];
-    bool laid = true;
+    bool laid = true, onEdge;
+    Rest.Pose resting;
+
+    public const float LieHead = 0.29f, ShinDown = 0.4f, ThighOut = 0.42f;
 
     // After the figure's own motion each frame: the crouch and the hands, over it.
     void LateUpdate()
@@ -286,7 +298,16 @@ public class RobotBody : MonoBehaviour
             }
             return;
         }
-        if (stride > 0.01f)
+        if (resting == Rest.Pose.Sitting)
+        {
+            hips.position += Vector3.down * stride;
+            Sit();
+        }
+        else if (resting == Rest.Pose.Lying)
+        {
+            if (onEdge) Sit();
+        }
+        else if (stride > 0.01f)
         {
             // Crouched: the hips come down and back, the feet stay where they stood.
             var stood = new Vector3[2];
@@ -295,8 +316,27 @@ public class RobotBody : MonoBehaviour
             for (int i = 0; i < 2; i++) Reach(upperLeg[i], lowerLeg[i], foot[i], stood[i], transform.forward + transform.right * (i == 0 ? -0.2f : 0.2f));
         }
         for (int i = 0; i < 2; i++)
-            if (hands[i].HasValue)
-                Reach(upperArm[i], lowerArm[i], hand[i], hands[i].Value, -transform.up + transform.right * (i == 0 ? -0.6f : 0.6f) - transform.forward * 0.3f);
+        {
+            var to = hands[i] ?? (resting == Rest.Pose.Sitting && lowerLeg[i] != null ? lowerLeg[i].position + Vector3.up * 0.1f + transform.right * (i == 0 ? -0.04f : 0.04f) : (Vector3?)null);
+            if (to.HasValue) Reach(upperArm[i], lowerArm[i], hand[i], to.Value, -transform.up + transform.right * (i == 0 ? -0.6f : 0.6f) - transform.forward * 0.3f);
+        }
+    }
+
+    void Sit()
+    {
+        var ahead = resting == Rest.Pose.Lying ? -transform.up : transform.forward;
+        ahead.y = 0f;
+        ahead.Normalize();
+        var right = Vector3.Cross(Vector3.up, ahead);
+        float seat = hips.position.y - transform.position.y;
+        for (int i = 0; i < 2; i++)
+        {
+            if (upperLeg[i] == null) continue;
+            float sign = i == 0 ? -1f : 1f;
+            var hip = upperLeg[i].position;
+            if (onEdge) Reach(upperLeg[i], lowerLeg[i], foot[i], hip + ahead * ThighOut + Vector3.down * ShinDown + right * (sign * 0.03f), ahead + Vector3.up * 0.5f);
+            else Reach(upperLeg[i], lowerLeg[i], foot[i], hips.position + ahead * 0.3f - right * (sign * 0.1f) + Vector3.down * Mathf.Max(0f, seat - 0.05f), right * sign + Vector3.up * 0.8f + ahead * 0.2f);
+        }
     }
 
     // Breaststroke while moving (reach forward, sweep out, pull in under the chin, back out); sculling

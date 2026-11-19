@@ -1,6 +1,6 @@
 # D7. Two hands, few actions (2026-11-14)
 
-**Status:** Proposed (built: move, look, jump and two hands; running (Shift, or the stick pressed) and the jump on the ground are new inputs, not new jobs; the aim ring's grab icon shows what a hand would take, B08. Test in U4)
+**Status:** Proposed (built: move, look, jump, rest (B120) and two hands; running (Shift, or the stick pressed) and the jump on the ground are new inputs, not new jobs; the aim ring's grab icon shows what a hand would take, B08. Test in U4)
 
 - **Decision:** a player has **move, look, jump, a left hand and a right
   hand** (the triggers on a pad, the mouse buttons on PC), and perhaps one
@@ -27,3 +27,10 @@
   players have bodies on the deck.
 - **Reopen if:** a job needs more than a hand can give, or playtests find
   grabbing fiddly on a moving deck.
+- **Amended (2026-11-18, B120): one more key, rest** (C, or the pad's east
+  button), the curator's call because the user asked for a way to sit: "I
+  should be able to sit anywhere ... sit on the edge of a boat and not just be
+  standing the entire time." It is not a new job: moving it crouches, still it
+  sits (on an edge, legs over it), again it lies back; moving stands you up.
+  The hands keep working sitting. So the actions are move, look, jump, rest
+  and two hands.

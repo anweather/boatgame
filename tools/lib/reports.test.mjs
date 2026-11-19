@@ -245,3 +245,15 @@ test('the castles check holds the heaps of the two machines against each other b
   ]);
   assert.deepEqual(reports.castles({ host: '', client: '' }), ['castles: the joiner did nothing']);
 });
+
+test('the rest check holds each player\'s pose on the two machines against each other by the shared clock', () => {
+  const client = ['NET REST the joiner is sitting,edge,0.78 aboard', 'NET REST clock=30.0 joiner has the joiner sitting,edge,0.78 and the host up,ground,1.00', 'NET REST clock=30.5 joiner has the joiner lying,edge,0.24 and the host up,ground,1.00', 'NET REST a picture: joiner-sees-the-host-lying-on-the-edge'].join('\n');
+  const host = ['NET REST clock=30.0 host has the joiner sitting,edge,0.80 and the host up,ground,1.00', 'NET REST clock=30.5 host has the joiner sitting,edge,0.78 and the host up,ground,1.00'].join('\n');
+  assert.deepEqual(reports.rest({ host, client }), [
+    'rest: the joiner is sitting,edge,0.78 aboard',
+    "rest: the joiner's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 1, the eyes' height over the feet at most 0.02 m apart where they agreed (it was sitting on the edge, lying on the edge)",
+    "rest: the host's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 2, the eyes' height over the feet at most 0.00 m apart where they agreed (it was up)",
+    'rest: pictures joiner-sees-the-host-lying-on-the-edge',
+  ]);
+  assert.deepEqual(reports.rest({ host: '', client: '' }), ['rest: nobody rested']);
+});

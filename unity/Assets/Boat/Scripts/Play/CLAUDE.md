@@ -47,6 +47,20 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   so a ledge or a drop changes it at once. `node tools/wading.mjs [--old]`
   counts the switches standing and walking 0.8 to 1.2 m deep in a calm and
   in waves, and the depths walking out and back (`--old`: no margin, as before).
+- **Resting** (B120, `Rest`, pure C# built in the core; D7's amendment): the rest key (C, the pad's east button)
+  while moving crouches (eyes 1.1 m ashore, 0.9 aboard; half the pace); still it sits (eyes 0.78 m), on an edge
+  if one is ahead within 0.8 m (`Rest.EdgeAt`: ground or water 0.4 m or more below, the ground flat to it; aboard
+  only a raft's side or end), the seat moved to 0.12 m in from it and the legs over it, facing out (the view turns
+  only 120 degrees from it); again it lies back (the eyes 0.4 m up and 0.36 m back, over one's own chest so the view never looks
+  into one's own neck; the view turned up to the sky; not where the ground or the deck does not reach the head,
+  0.7 m back); again it sits up. Moving the feet (not steering or
+  rowing: the hands still work seated), running, a jump (seated it only stands you up), wading over 0.3 m,
+  swimming or the air stand you up; both hands carrying sits no one. A deck tipping past `slipSeated` (30
+  degrees) tips you up. The crew's middle over the deck (`ICrew.High`) is 0.55 m kneeling, 0.36 sitting, 0.14
+  lying. Shared (`NetSailor`'s `rest`: the pose, the edge and the body's way). `RestTests` (also in the core)
+  and `node tools/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
+  sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
+  looking down in each); `net.mjs <folder> 90 local rest` with two players.
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.

@@ -72,6 +72,10 @@ stops only this clone's build, by its path, never another clone's.
   out and moves it, and loads (`Net/NetTorchTest`). Prints what each did, the
   torches lit and put out, and how often at the same moments of the shared
   clock both machines had every torch in the same state, place and flame.
+- `rest` (90): both aboard the raft at sea; the joiner, then the host, sits on its side's edge, lies back,
+  sits up and walks in (`Net/NetRestTest`). Prints, by the shared clock, how often both machines had each
+  player in the same pose and edge and how far apart its eyes' height was; each saves a picture of the other
+  sitting and lying in its film folder (`host-sees-the-joiner-*.png`, `joiner-sees-the-host-*.png`).
 - `prints` (80): both begin wrecked; the joiner walks along the starting
   island's beach above the waves for 14 s, then along the wash for 8 s
   (`Net/NetPrintsTest`). Prints, by the shared clock, how many of the

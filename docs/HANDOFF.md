@@ -252,6 +252,11 @@ Since the last handoff:
   into a castle knocks it down to its mound, and the sea knocks it down and takes the mound. Kept by the host and
   seen by everyone; not saved (the moulds are, save version 10). `Land/Sandcastles`; `tools/sandcastle.mjs`;
   net.mjs `castles`.
+- **Sit anywhere, and lie down** (B120, the Mac; D7 amended): one rest key (C, the pad's east button). Moving it
+  crouches (lower, half the pace); still it sits, cross-legged, or on an edge with the legs over it facing out (the
+  dock's end, a raft's side, a ledge); again it lies back looking at the sky; again it sits up; moving stands you
+  up. The hands still work seated (the tiller steers). Seen by every player; a crew sitting or lying lowers the
+  raft's middle of weight. `Play/Rest`; `tools/rest.mjs`; net.mjs `rest`.
 
 ## Decisions from the user to keep
 

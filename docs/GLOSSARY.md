@@ -419,6 +419,15 @@ and the sailing word follows once in brackets.
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
 
+**Rest** (crouch, sit, lie back)
+: The rest key (C, the pad's east button; B120, D7's amendment). Moving, you
+  **crouch**: lower and at half the pace. Still, you **sit**: cross-legged on
+  the ground or a deck, or **on an edge** (a dock's end, a raft's side, a
+  ledge's lip 0.4 m or more over what is below) with the legs over it, facing
+  out. Again, you **lie back**, and again you sit up. Walking, running, a
+  jump, the water or the air stand you up. Seen by every player; a crew
+  sitting or lying low steadies a raft a little.
+
 **Rocks** (on the land)
 : The boulders and outcrops on an island's land (B82): outcrops on the high
   ground, boulders on the slopes, scree at the foot of steep ground, stones

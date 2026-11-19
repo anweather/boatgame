@@ -3686,3 +3686,48 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: in the full run, leaving the village under sail now runs aground for 45 s and makes -31 m the way
   meant (on the tip too, before this batch; the kept run before B106 made 84 m). The long core tests now take
   11 min, not 7 (T16's `QuickRunTests` among them).
+
+## B120 Sit anywhere, and lie down (2026-11-19, Done, the Mac)
+- Did: one rest key (C, the pad's east button; D7 amended in its ADR, the glossary's **Rest**). Moving it crouches
+  (eyes 1.1 m, half the pace); still it sits, cross-legged, or on an edge with the legs over it facing out (an edge
+  is ground or water 0.4 m or more below within 0.8 m ahead, flat ground to it; aboard a raft's side or end); again
+  it lies back (eyes 0.4 m up over one's own chest, the view turned to the sky); again it sits up; moving, running,
+  a jump, the water or the air stand you up. The hands still work seated. The pose, the edge and the body's way are
+  shared (`NetSailor`), and the crew's middle over the deck (`ICrew.High`) is 0.55 m kneeling, 0.36 sitting, 0.14
+  lying. The rules and numbers are `Play/Rest` (pure, in the core, `RestTests`); the body's seated, edge and lying
+  poses are in `RobotBody`.
+- Proved (`node tools/rest.mjs`, rest: as meant; `/Users/anweather/boatgame-logs/B120/rest-4.txt` on the Mac):
+  - Ground: standing eyes 1.62 m, walking 3.20 m/s; the key walking: crouched, eyes 1.12, 1.60 m/s; stopped, still
+    crouched; the key: sitting, eyes 0.80; again lying, eyes 0.42 m up and 0.36 back; again sitting; walking: up,
+    1.62. A jump while sitting only stands you up. Wading 0.7 m deep and swimming, the key does nothing.
+  - The raft 70 m off the village's dock: the raft's middle of weight over its deck -0.130 m with the crew kneeling,
+    -0.147 sitting, -0.167 lying. Roll rms over 15 s windows 3.2 to 5.0 deg kneeling, 3.5 to 3.9 sitting, 3.2 lying:
+    the sea differs window to window more than the pose changes it, so "steadies a little" is real in the weights
+    but too small to see in the roll. On the starboard edge: seated 1.11 m out of 1.20, 20 s as it rocked to 8.5 deg,
+    still aboard and moved 0.000 m; lay back, sat up, walked in and stood (eyes 1.00). Sitting at the tiller it
+    still steers (rudder 35 deg).
+  - The dock's end (top 1.00 m): sat on the edge 0.07 m in from it, eyes 0.79; lay back; walked back and stood.
+  - One's own view looking down (tools/own-view.cs) crouched, sitting, lying, on the raft's edge and the dock's end
+    sitting and lying: into the wrap 0.00%, inside 0.00%, the eyes in nothing, every pose.
+  - Two players (`net.mjs <folder> 95 local rest`, new, `Net/NetRestTest`): the joiner then the host sat on the
+    raft's edge, lay back, sat up, stood. Each player's pose and edge the same on both machines at 162 of 162
+    moments; the eyes' height over the feet at most 0.10 m apart. Pictures of each seen by the other.
+- Layers: lint no errors; compile; EditMode tests all passed; `dotnet test core` 186 passed; tool tests 66 pass;
+  the quick scripted run on the branch the same as the tip's to the hash (386f4cbfaaf6, two runs each on one
+  rebuilt scene); build and two players (`rest`). jump, wading, footing as meant; carry and looking-down as meant
+  but for one console error from the wet sand's compute shader (`_SeaBed` not set, `WetSand`), see below. Not
+  run: the full scripted run (nothing changes unless the key is pressed, and the quick run is the same to the
+  hash), frame rate (no drawing added but a few bone moves when seated).
+- Not proved: how sitting and lying look to a person (the poses are made by moving the figure's bones, not a
+  motion of its own; the cross-legged hands rest on the knees with the fists up). A hull with sides (the
+  canoes) gives no edge seat, only sitting in it. Pictures: `docs/backlog/pictures/B120/` (first person; another
+  player sitting and lying on the raft's edge; `sit-front` and `edge-side` are one's own body from outside, its
+  head shrunk away as always).
+- Found on the way: in the Editor, Play mode's starting raft off the village (and in a build with `-aboard`)
+  capsizes in its first second (lifted 0.8 m by the sea at 0.26 s, upside down by 1.2 s), throwing the player in;
+  seen with this branch, nothing here touches it (not checked on the tip). The tools that begin wrecked do not
+  meet it; `NetRestTest` and `rest.mjs` lay the raft upright first. Also the wet sand's compute shader error above
+  (`WetSand`: `_SeaBed` not set) showed in carry.mjs (twice) and looking-down.mjs, both of which skip to the flax
+  island; rest.mjs, which does not, had none. Nothing here touches the sea bed or the wet sand; not checked on the tip.
+- For the user: is C (and the pad's east button) right for rest? Should lying back turn the view to the sky, as
+  it does?

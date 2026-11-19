@@ -511,3 +511,31 @@ export function prints(logs) {
     `prints: at the end the joiner had laid ${lastJ ? lastJ.laid : 0} and seen the sea take ${lastJ ? lastJ.taken : 0}, keeping ${lastJ ? lastJ.kept : 0}; the host laid ${lastH ? lastH.laid : 0}, saw ${lastH ? lastH.taken : 0} taken and kept ${lastH ? lastH.kept : 0} of the joiner's`,
   ];
 }
+
+export function rest(logs) {
+  const pose = (t) => { const [p, edge, eyes] = t.split(','); return { p, edge, eyes: parseFloat(eyes) }; };
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET REST clock=([\d.]+) \w+ has the joiner (\S+) and the host (\S+)/.exec(l)).filter(Boolean).map((m) => [m[1], { joiner: pose(m[2]), host: pose(m[3]) }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  const said = [...linesOf(logs.client), ...linesOf(logs.host)].filter((l) => /NET REST the (joiner|host) is /.test(l)).map((l) => /NET REST (the \w+ is .*)$/.exec(l)[1]);
+  const pictures = [...linesOf(logs.client), ...linesOf(logs.host)].filter((l) => /NET REST a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
+  if (!said.length) return ['rest: nobody rested'];
+  const lines = [`rest: ${said.join('; ')}`];
+  for (const who of ['joiner', 'host']) {
+    let both = 0, agree = 0, apart = 0;
+    const poses = new Set();
+    for (const [clock, j] of onJoiner) {
+      const h = onHost.get(clock);
+      if (!h) continue;
+      both++;
+      const a = j[who], b = h[who];
+      poses.add(`${a.p}${a.edge === 'edge' ? ' on the edge' : ''}`);
+      if (a.p === b.p && a.edge === b.edge) {
+        agree++;
+        apart = Math.max(apart, Math.abs(a.eyes - b.eyes));
+      }
+    }
+    lines.push(`rest: the ${who}'s pose, at ${both} moments of the shared clock on both machines: the same pose and edge at ${agree}, the eyes' height over the feet at most ${f(apart, 2)} m apart where they agreed (it was ${[...poses].join(', ')})`);
+  }
+  lines.push(`rest: pictures ${pictures.join(', ') || 'none'}`);
+  return lines;
+}

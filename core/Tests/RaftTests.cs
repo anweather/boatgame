@@ -16,6 +16,7 @@ public class RaftTests
         public float OarStarboard => 0f;
         public bool Bailing => false;
         public float Anchoring => 0f;
+        public float High => BoatWeight.CrewHigh;
     }
 
     static OpenSea Sea(float level, Vector2 toward, out SeaWeather weather)

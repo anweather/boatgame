@@ -26,6 +26,8 @@ public sealed class BoatWeight
 
     public static Vector3 CrewAt(Vector3 place) => place + Vector3.up * CrewHigh;
 
+    public static Vector3 CrewAt(Vector3 place, float high) => place + Vector3.up * high;
+
     public void Clear()
     {
         parts.Clear();

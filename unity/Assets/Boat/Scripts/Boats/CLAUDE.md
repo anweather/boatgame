@@ -83,7 +83,8 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   its greatest tilt and roll, the bow's distance from the post, whether it
   capsized or the line let go, and whether the player stayed aboard.
 - **Its crew's weight (B27):** 75 kg each, weighed where they stand, their
-  middle 0.55 m over the deck as they kneel (`ICrew.Place`); the hull's own
+  middle 0.55 m over the deck as they kneel, 0.36 sitting and 0.14 lying (`ICrew.Place`, `ICrew.High`,
+  B120); the hull's own
   weight is its stats' less one crew member. `CrewStub` is a test's crew
   member. Loose things aboard are weighed where they lie (`Boat.Cargo`,
   `../Land/CLAUDE.md`).

@@ -81,6 +81,15 @@ public class Sailor : MonoBehaviour, ICrew
     public bool Running { get; private set; }
     /// <summary>Off the ground on a jump or a fall.</summary>
     public bool InAir { get; private set; }
+    public Rest.Pose Pose { get; private set; }
+    public bool OnEdge { get; private set; }
+    public float BodyYaw { get; private set; }
+    public float High => Rest.High(Pose);
+    public float Body => Pose == Rest.Pose.Lying || OnEdge ? BodyYaw : yaw;
+    public float Lowered => lowered;
+    public void TestRest() => testRest = true;
+    float lowered, backBy;
+    bool restPressed, testRest;
     bool runOn, jumped, testJump;
     float rise;
     Vector3 fly;
@@ -246,6 +255,7 @@ public class Sailor : MonoBehaviour, ICrew
         if (boat != null) boat.Crew.Remove(this);
         boat = b;
         boat.Crew.Add(this);
+        StandUp();
         transform.SetParent(boat.transform, false);
         var d = boat.design;
         feet = new Vector3(0f, Floor(d), -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f));
@@ -326,6 +336,7 @@ public class Sailor : MonoBehaviour, ICrew
         Under = 0f;
         Swimming = false;
         InAir = false;
+        StandUp();
         rise = 0f;
         fly = Vector3.zero;
         at = where;
@@ -341,6 +352,7 @@ public class Sailor : MonoBehaviour, ICrew
         if (boat == null) return;
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();
+        StandUp();
         float facing = Heading(boat) + yaw;
         at = boat.transform.TransformPoint(feet + way.normalized * outBy);
         fly = Vector3.zero;
@@ -387,6 +399,8 @@ public class Sailor : MonoBehaviour, ICrew
         bool[] hand = new bool[2];
         bool jump = kb != null && (kb.spaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame || testJump;
         testJump = false;
+        bool rest = kb != null && kb.cKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame || testRest;
+        testRest = false;
         if (kb != null)
         {
             move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
@@ -439,7 +453,7 @@ public class Sailor : MonoBehaviour, ICrew
         if (PauseMenu.Open)
         {
             move = look = Vector2.zero;
-            hand[0] = hand[1] = jump = false;
+            hand[0] = hand[1] = jump = rest = false;
         }
         move = Vector2.ClampMagnitude(move, 1f);
         Moving = move;
@@ -447,9 +461,17 @@ public class Sailor : MonoBehaviour, ICrew
         if (pad != null && pad.leftStickButton.wasPressedThisFrame) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
         Running = (runOn || testRun || kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) && move.magnitude > 0.2f;
+        if (jump && Pose != Rest.Pose.Up)
+        {
+            if (Rest.Seated(Pose)) jump = false;
+            StandUp();
+        }
         jumped = jump;
+        restPressed = rest;
         yaw += look.x;
-        pitch = Mathf.Clamp(pitch - look.y, -80f, 85f);
+        if (Pose == Rest.Pose.Lying || OnEdge) yaw = Rest.Facing(yaw, BodyYaw);
+        else BodyYaw = yaw;
+        pitch = Mathf.Clamp(pitch - look.y, -80f, Pose == Rest.Pose.Lying ? Rest.LieLowest : 85f);
 
         bool took = hand[0] && !held[0] || hand[1] && !held[1]; // a hand closed this frame
         closedNow[0] = hand[0] && !held[0];
@@ -471,6 +493,9 @@ public class Sailor : MonoBehaviour, ICrew
             else if (!hand[i] && Holding[i] != null) LetGo(i);
         }
 
+        bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Sheet or Grip.Halyard or Grip.Anchor);
+        bool bails = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Bucket) && Mathf.Abs(move.y) > 0.3f;
+        Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, SitAboard, LieAboard);
         Work(move);
         transform.localPosition = feet;
         transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
@@ -694,12 +719,13 @@ public class Sailor : MonoBehaviour, ICrew
             floatAt = water;
         }
         if (Swimming) InAir = false;
+        Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, () => SitAshore(ground), () => LieAshore(ground));
 
         // (Running is for dry ground and ankle-deep water; in the water it is a harder stroke.)
         var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         float speed = Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
-            : Mathf.Lerp(landSpeed * RunsBy * Going, wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
+            : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
         if (!InAir) fly = heading * speed;
         var step = fly * dt;
         // (Not up a wall: a step that would climb steeper than it is long is not taken.)
@@ -825,6 +851,78 @@ public class Sailor : MonoBehaviour, ICrew
             }
             else Board(CouldBoard, where);
         }
+    }
+
+    void StandUp()
+    {
+        Pose = Rest.Pose.Up;
+        OnEdge = false;
+    }
+
+    void Settle(bool pressed, bool walking, bool free, System.Func<bool> sitHere, System.Func<bool> lieHere)
+    {
+        bool canLie = Pose == Rest.Pose.Lying || pressed && Pose == Rest.Pose.Sitting && lieHere();
+        var next = Rest.Next(Pose, pressed, walking, Running, free, Carrying == 0, canLie);
+        if (next == Pose) return;
+        if (next == Rest.Pose.Sitting && !Rest.Seated(Pose))
+        {
+            BodyYaw = yaw;
+            OnEdge = sitHere();
+        }
+        if (next == Rest.Pose.Lying) pitch = Mathf.Min(pitch, Rest.LieLooks);
+        Pose = next;
+        if (!Rest.Seated(Pose)) OnEdge = false;
+    }
+
+    Vector3 Way => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+    Vector3 HeadBack => Quaternion.Euler(0f, BodyYaw, 0f) * Vector3.back * Rest.HeadAt;
+
+    bool SitAshore(float ground)
+    {
+        var from = at;
+        var way = Way;
+        var sea = Sea.Instance;
+        float Height(float d)
+        {
+            var p = from + way * d;
+            float g = Ground(p);
+            return sea != null ? Mathf.Max(g, sea.HeightAt(p)) : g;
+        }
+        if (!Rest.EdgeAt(ground, Height, out float seat)) return false;
+        at = from + way * seat;
+        at.y = Mathf.Max(Ground(at), ground - Rest.Level);
+        return true;
+    }
+
+    bool LieAshore(float ground)
+    {
+        var head = at + HeadBack;
+        float g = Ground(head), water = Sea.Instance != null ? Sea.Instance.HeightAt(head) : -1000f;
+        return Rest.CanLie(ground, g) && water - g < Rest.Wet;
+    }
+
+    static bool OnBoard(BoatDesign d, Vector3 local) => Mathf.Abs(local.z) <= d.length * 0.5f && Mathf.Abs(local.x) <= HullShape.HalfWidth(d, local.z);
+
+    bool SitAboard()
+    {
+        var d = boat.design;
+        if (!d.awash) return false;
+        var way = Way;
+        for (float s = Rest.EdgeStep; s <= Rest.EdgeReach + 1e-4f; s += Rest.EdgeStep)
+        {
+            if (OnBoard(d, feet + way * s)) continue;
+            feet += way * Mathf.Max(0f, s - Rest.EdgeIn);
+            feet.y = Floor(d);
+            return true;
+        }
+        return false;
+    }
+
+    bool LieAboard()
+    {
+        var d = boat.design;
+        var head = feet + HeadBack;
+        return OnBoard(d, head) && Mathf.Abs(head.x) <= HullShape.HalfWidth(d, head.z) * (d.awash ? 0.95f : 0.8f);
     }
 
     float GoingAt(Vector3 heading, float ground, float look, Collider underfoot)
@@ -1039,10 +1137,20 @@ public class Sailor : MonoBehaviour, ICrew
         Sliding = false;
         if (anchored) return;
         var d = boat.design;
+        if (Rest.Seated(Pose))
+        {
+            var tipped = boat.transform.InverseTransformDirection(Vector3.down);
+            if (surefooted || new Vector2(tipped.x, tipped.z).magnitude <= slipSeated)
+            {
+                feet.y = Floor(d);
+                return;
+            }
+            StandUp();
+        }
         var walked = Vector3.zero;
         if (!Bailing)
         {
-            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * GameClock.Step);
+            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
             feet += walked;
         }
         KeepRoom();
@@ -1099,6 +1207,8 @@ public class Sailor : MonoBehaviour, ICrew
     [Header("Keeping your feet")]
     [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]
     public float slipRaft = 0.34f, slipHull = 0.5f;
+    [Tooltip("Sitting or lying on a deck: how far it must tip before it tips you up onto your feet (the sine of the angle).")]
+    public float slipSeated = 0.5f;
     [Tooltip("Never slides or falls (for a test's pictures in a gale).")]
     public bool surefooted;
     /// <summary>Sliding down a tipped deck now; and when it last went over the side that way.</summary>
@@ -1216,12 +1326,16 @@ public class Sailor : MonoBehaviour, ICrew
     {
         using var cost = Cost.Of("Sailor.LateUpdate");
         if (view == null) return;
+        float up = boat != null ? eyeHeight : standHeight, settles = 1f - Mathf.Exp(-GameClock.StepAtMost(0.05f) / 0.3f);
+        lowered = Mathf.Lerp(lowered, up - Rest.Eyes(Pose, boat != null, up), settles);
+        backBy = Mathf.Lerp(backBy, Rest.Back(Pose), settles);
+        var headBack = Quaternion.Euler(0f, BodyYaw, 0f) * Vector3.back * backBy;
         if (boat == null)
         {
             // On its own feet: the eyes over them, level; a little sway with each stride or stroke.
             bool dived = Under > 0.05f;
             float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
-            var head = transform.position + Vector3.up * (standHeight + sway);
+            var head = transform.position + Vector3.up * (standHeight - lowered + sway) + headBack;
             var facing = Quaternion.Euler(pitch, yaw, Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
             view.transform.SetPositionAndRotation(head, facing);
             if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-GameClock.Step / 0.6f));
@@ -1285,7 +1399,7 @@ public class Sailor : MonoBehaviour, ICrew
                 // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
                 // (Swimming too: leaning into its stroke, its shoulders would come up through the view.)
                 var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
-                robot.Pose(from, yaw, moving * (Swimming ? swimSpeed : landSpeed * RunsBy), 0f, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null);
+                robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
             }
             return;
         }
@@ -1307,7 +1421,7 @@ public class Sailor : MonoBehaviour, ICrew
         float dt = GameClock.StepAtMost(0.05f);
         dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
         dip += dipSpeed * dt;
-        var eyes = transform.position + Vector3.up * (eyeHeight + Mathf.Clamp(dip, -0.35f, 0.1f));
+        var eyes = transform.position + Vector3.up * (eyeHeight - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack);
         // The view takes a share of the boat's heel and pitch (all of it would turn the stomach; none
         // and the boat seems to roll under a head that floats), and opens a little with speed.
         var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), rideShare);
@@ -1345,7 +1459,7 @@ public class Sailor : MonoBehaviour, ICrew
         {
             // (A hand pulling a crew mate out of the water reaches down to them.)
             Vector3? Hand(int i) => Holding[i] != null ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : (Vector3?)null;
-            robot.Pose(eyes, heading + yaw, 0f, RobotBody.EyeHeight - eyeHeight, false, pitch, Hand(0), Hand(1));
+            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
         }
     }
 }

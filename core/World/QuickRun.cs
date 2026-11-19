@@ -20,6 +20,7 @@ public static class QuickRun
         public float OarStarboard => 0f;
         public bool Bailing => false;
         public float Anchoring => 0f;
+        public float High => BoatWeight.CrewHigh;
     }
 
     public sealed class Trip

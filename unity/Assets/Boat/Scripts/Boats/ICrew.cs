@@ -15,4 +15,5 @@ public interface ICrew
     float Anchoring { get; }
     /// <summary>Where it stands on the boat's deck, in the boat's own frame (B27: its weight is there).</summary>
     Vector3 Place { get; }
+    float High { get; }
 }
