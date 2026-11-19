@@ -14,6 +14,7 @@ public sealed class CoreBody : IBody
     public Quaternion inertiaTensorRotation = Quaternion.identity;
     public float linearDamping = 0.01f, angularDamping = 0.05f, maxAngularVelocity = 7f;
     public Vector3 gravity = new Vector3(0f, -9.81f, 0f);
+    public bool freezeYaw;
 
     Vector3 force, torque;
 
@@ -51,6 +52,7 @@ public sealed class CoreBody : IBody
         angularVelocity += axes * turn * dt;
         velocity *= Mathf.Max(0f, 1f - linearDamping * dt);
         angularVelocity *= Mathf.Max(0f, 1f - angularDamping * dt);
+        if (freezeYaw) angularVelocity.y = 0f;
         if (angularVelocity.magnitude > maxAngularVelocity) angularVelocity = angularVelocity.normalized * maxAngularVelocity;
 
         var centre = WorldCenterOfMass + velocity * dt;

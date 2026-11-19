@@ -164,36 +164,13 @@ public class Sea : MonoBehaviour, ISeaSurface
     // drift the way the clouds do (the steering way), so they are seen coming over the water before
     // they are felt. A few long waves of "more wind, less wind" fixed by the seed, on the shared clock:
     // the same gust for every player, and the same in the shader (dark ruffled patches).
-    const int GustWaves = 5;
-    static readonly float[] GustLength = { 310f, 190f, 125f, 80f, 52f }, GustShare = { 0.3f, 0.25f, 0.2f, 0.14f, 0.11f };
-    readonly Vector4[] gust = new Vector4[GustWaves];
-    int gustSeed = int.MinValue;
-    Vector2[] gustWay;
-    float[] gustPhase0;
+    readonly WindGusts windGusts = new WindGusts();
+    Vector4[] gust => windGusts.waves;
     double gustsAt = double.NaN;
 
-    // The gusts' waves now: (k x, k z, phase, share) each, the phase from the clock in double precision.
     void Gusts(double now)
     {
-        if (gustSeed != seed || gustWay == null)
-        {
-            gustWay = new Vector2[GustWaves];
-            gustPhase0 = new float[GustWaves];
-            for (int i = 0; i < GustWaves; i++)
-            {
-                float a = Unit(seed, 500 + i) * Mathf.PI * 2f;
-                gustWay[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (2f * Mathf.PI / GustLength[i]);
-                gustPhase0[i] = Unit(seed, 520 + i) * Mathf.PI * 2f;
-            }
-            gustSeed = seed;
-        }
-        var drift = WeatherCells.Steering(seed) * 11f;
-        for (int i = 0; i < GustWaves; i++)
-        {
-            double p = gustPhase0[i] - (gustWay[i].x * (double)drift.x + gustWay[i].y * (double)drift.y) * now;
-            p -= System.Math.Floor(p / (2.0 * System.Math.PI)) * (2.0 * System.Math.PI);
-            gust[i] = new Vector4(gustWay[i].x, gustWay[i].y, (float)p, GustShare[i]);
-        }
+        windGusts.Set(seed, now);
         gustsAt = now;
     }
 
@@ -202,9 +179,7 @@ public class Sea : MonoBehaviour, ISeaSurface
     {
         double now = GameClock.Now;
         if (now != gustsAt) Gusts(now);
-        float n = 0f;
-        for (int i = 0; i < GustWaves; i++) n += gust[i].w * Mathf.Sin(gust[i].x * at.x + gust[i].y * at.z + gust[i].z);
-        return Mathf.Max(0.35f, 1f + weather.gusts * Mathf.Clamp(n * 2.4f, -1f, 1.4f));
+        return windGusts.At(at, weather.gusts);
     }
 
     /// <summary>The wind at a place now (m/s, world space): the steady wind and its gusts.</summary>

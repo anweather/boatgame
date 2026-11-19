@@ -51,6 +51,14 @@ public class Sail
         sheet = Mathf.Clamp(45f, minBoom, maxBoom);
     }
 
+    public float BestSheet()
+    {
+        var w = ApparentWind;
+        if (w.sqrMagnitude < 0.01f) return sheet;
+        float free = Mathf.Abs(Mathf.Atan2(w.x, -w.z) * Mathf.Rad2Deg);
+        return Mathf.Clamp(free - 20f, minBoom, maxBoom);
+    }
+
     public void Apply(IBody body, Vector3 wind, float dt)
     {
         Vector3 at = body.TransformPoint(new Vector3(0f, height, forward));

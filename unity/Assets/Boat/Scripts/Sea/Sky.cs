@@ -38,7 +38,7 @@ public partial class Sky : MonoBehaviour
     public double gustStrikes = double.NaN;
     public Vector2 gustPlace;
     public float gustStrength, gustLeaves = 1f;
-    public const float GustWarns = 8f, GustHolds = 4f, GustRises = 0.5f, GustRuns = 14f, GustWide = 70f;
+    public const float GustWarns = StartingWind.Warns, GustHolds = StartingWind.Holds, GustRises = StartingWind.Rises, GustRuns = 14f, GustWide = 70f;
 
     public float GustComing
     {
@@ -671,12 +671,7 @@ public partial class Sky : MonoBehaviour
 
     float BreezeNow(double time, bool felt)
     {
-        if (double.IsNaN(gustStrikes) || time < gustStrikes) return breezeStrength;
-        float after = (float)(time - gustStrikes), calmer = breezeStrength * gustLeaves;
-        if (!felt) return after < GustHolds + GustRises ? breezeStrength : calmer;
-        if (after < GustRises) return Mathf.Lerp(breezeStrength, gustStrength, after / GustRises);
-        if (after < GustHolds) return gustStrength;
-        return Mathf.Lerp(gustStrength, calmer, (after - GustHolds) / GustRises);
+        return StartingWind.Strength(time, gustStrikes, breezeStrength, gustStrength, gustLeaves, felt);
     }
 
     // The first breeze in the log (B35's proofs): a line a minute while it blows, and once let go, at 0, 30, 60, 90
