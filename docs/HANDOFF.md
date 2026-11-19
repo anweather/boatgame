@@ -314,6 +314,17 @@ now; releases only when asked). From 2026-11-16 and 17:
   a voice is louder the nearer the speaker, and the horn carries it further (B64).
 - **Run overnight with two builders:** the Mac starts pulling tasks off the backlog too.
 
+- **Answers of 2026-11-19 afternoon** (review page https://claude.ai/artifact/31HMq11q9LvThS3e2PKaM9, newest on
+  top; each merged task with something to see goes there): rain (B125) right; the gale (B136) right but fix its
+  soft specks and the slamming raft's wide wake (B140); a far flash's glow (B126) right, a near flash at the heart
+  nearly as bright as day is right; the darker horizon in a great storm (B127) right; the storm sky's even grid of
+  bumps too regular (B137); under a great storm no sun, but where the horizon is clear the setting sun breaks
+  through under the deck (B138); a false reflection on the horizon after B127 (B139). The biggest great storms:
+  10 m significant height, in the open too (B141); the stormy seas' 25 km, 12 km, 80% fine; storms at uneven
+  times, from the seed (B142); greener water between a gale's crests (B144); towers on the horizon right; palm
+  leaves need a palm frond's structure and variety (B143). Not yet looked at: the palms' dark foot, the ground's
+  gold-green.
+
 ## Next steps, in order
 
 0. **Overnight 2026-11-18 to 19 (the user approved the order).** The curator launches by id, one PC builder at a

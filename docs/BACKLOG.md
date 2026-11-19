@@ -71,6 +71,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B137 | A storm's cloud deck varies: no even grid of the same bumps from overhead to the horizon (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B137-a-storm-deck-that-varies.md` |
 | B139 | No false reflection at the horizon: the sea's far strip takes the haze, not a copy of the sky (the user, after B127) | S | ready | builder (pc) | B127 |  | `docs/backlog/B139-no-false-reflection-at-the-horizon.md` |
 | B138 | The setting sun breaks through under a storm: where the horizon is clear, its light floods in under the deck (the user) | S | ready | builder (pc) | B127, B139 |  | `docs/backlog/B138-the-sun-breaks-through-under-a-storm.md` |
+| B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | ready | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
+| B141 | The biggest great storms raise 10 m seas, in the open sea too (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B141-great-storms-reach-10-m.md` |
+| B142 | Storms come at uneven times, not on an exact beat, always from the seed (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B142-storms-at-uneven-times.md` |
+| B144 | Green light through a storm sea's waves: the gale's water greener between the crests (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B144-green-in-storm-water.md` |
+| B143 | Palm leaves that look like palm leaves: structure from above and variety (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B143-palm-leaves-with-structure.md` |
 | B89 | Tall clouds are drawn in flat blocks with hard vertical streaks: make them billow like the low ones | S | done | builder (pc) |  |  | `docs/backlog/B89-tall-clouds-blocky.md` |
 | B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | S | ready | builder (pc) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
