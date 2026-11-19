@@ -88,6 +88,8 @@ public sealed partial class SeaWaves
     /// <summary>The band a wave of the bank is in.</summary>
     public static int Band(int i) => i / Ways;
 
+    public Wave BankWave(int i) => bank[i];
+
     /// <summary>The bank for a seed: the waves there will ever be, all flat until given energy.</summary>
     public void Bank(int seed)
     {
@@ -101,14 +103,23 @@ public sealed partial class SeaWaves
                 // Nudged off the even grid of lengths and ways, so the sea has no regular beat.
                 float length = FirstLength * Mathf.Pow(BandRatio, b + (Hash(seed, 2000 + i) - 0.5f) * 0.7f);
                 float angle = (w + turn + (Hash(seed, 3000 + i) - 0.5f) * 0.7f) * (360f / Ways);
-                float k = 2f * Mathf.PI / length, r = angle * Mathf.Deg2Rad;
-                bankLength[i] = length;
-                bankAngle[i] = angle;
-                bank[i] = new Wave { dir = new Vector2(Mathf.Cos(r), Mathf.Sin(r)), k = k, omega = Mathf.Sqrt(Gravity * k), phase0 = Hash(seed, 4000 + i) * 6.2831853f };
+                var (dir, k) = AroundTheWorld(length, angle);
+                bankLength[i] = 2f * Mathf.PI / k;
+                bankAngle[i] = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                bank[i] = new Wave { dir = dir, k = k, omega = Mathf.Sqrt(Gravity * k), phase0 = Hash(seed, 4000 + i) * 6.2831853f };
             }
         }
         bankSeed = seed;
         hasBank = true;
+    }
+
+    public static (Vector2 dir, float k) AroundTheWorld(float length, float angle)
+    {
+        double k = 2.0 * System.Math.PI / length, r = angle * System.Math.PI / 180.0;
+        double cycle = 2.0 * System.Math.PI / World.Around;
+        double kx = System.Math.Round(k * System.Math.Cos(r) / cycle) * cycle, kz = k * System.Math.Sin(r);
+        double whole = System.Math.Sqrt(kx * kx + kz * kz);
+        return (new Vector2((float)(kx / whole), (float)(kz / whole)), (float)whole);
     }
 
     /// <summary>The wind sea a steady wind raises: each bank wave's energy (its height squared), adding up to

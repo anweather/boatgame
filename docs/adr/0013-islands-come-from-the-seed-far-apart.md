@@ -84,6 +84,14 @@
     roof, so from above the reef is whole. About 6 m wide and 2 m high.
     They are slots more than caves: the ground is a height map, and a real
     cave needs ground that isn't.
+  - **The world's size and edges** (W02, 2026-11-19; `World`): the map is 40
+    squares around (240 km) east to west and wraps: a square past the seam is
+    the square 40 along, the same island moved by 240 km, so sailing on east
+    brings you back from the west. The seam is a squares' edge 117 km east of
+    the home island's square (123 km west), so home is near the middle. North
+    to south it is 20 squares (120 km, from 63 km south of home to 57 km north
+    of it), the ice wall (W03) and the sand coast (W04) at its edges, not built
+    yet. About 480 squares, so about 300 islands.
 - **Not yet:** mending a holed hull (the test's Backspace puts a boat back
   whole); surf that throws a boat onto the reef; the other warning signs of an
   island a crew can't see (floating weed, the green of a lagoon on a

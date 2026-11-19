@@ -192,7 +192,7 @@ ends with a count a class and the number of classes.
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
-  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16) and
+  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `Sea/World.cs` (W02) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Vector4`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);

@@ -93,6 +93,7 @@ public static class Fog
     {
         public double arrives;
         public bool inside;
+        public float hides;
         public Amounts a;
     }
 
@@ -103,6 +104,7 @@ public static class Fog
     {
         var none = default(Amounts);
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return none;
+        xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
         float fj = xz.y / row;
@@ -112,14 +114,14 @@ public static class Fog
         int count = 0;
         for (int k = 0; k < 9; k++)
         {
-            long i = ci - 1 + k % 3, j = cj - 1 + k / 3;
-            var site = Where(seed, i, j, spacing);
+            long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
+            var site = Where(seed, ci - 1 + k % 3, j, spacing);
             if ((site - xz).sqrMagnitude > (reach + 6000f) * (reach + 6000f)) continue;
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
             {
-                var plan = Plan(seed, i, j, g, site, pace);
+                var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace);
                 if (double.IsNaN(plan.start)) continue;
                 float u = (float)(clock - plan.start);
                 if (u < -lead - Eases || u > ArriveMost + Clears + Eases + Apart + longest) continue;
@@ -130,7 +132,7 @@ public static class Fog
                 if (e >= EaseOut && !was) continue;
                 float gate = Gate(seed, i, j, g, plan, xz, pace);
                 if (gate <= 0f) continue;
-                var b = new Bank { arrives = plan.start + Arrive(seed, i, j, g, then), inside = was && gate >= 0.5f };
+                var b = new Bank { arrives = plan.start + Arrive(seed, i, j, g, then), inside = was && gate >= 0.5f, hides = S(reach, reach - SignRim, then.magnitude) * S(0.2f, 0.8f, gate) };
                 if (e < EaseOut)
                 {
                     float tau = u - Arrive(seed, i, j, g, rel), gone = 1f - S(plan.lasts, plan.lasts + Clears, tau);
@@ -146,13 +148,19 @@ public static class Fog
         for (int k = 0; k < count; k++)
         {
             bool after = false;
-            for (int o = 0; o < count && !after; o++)
-                after = o != k && banks[o].inside && (banks[o].arrives < banks[k].arrives || banks[o].arrives == banks[k].arrives && o < k) && banks[k].arrives - banks[o].arrives < Apart;
+            float hidden = 0f;
+            for (int o = 0; o < count; o++)
+            {
+                if (o == k) continue;
+                after |= banks[o].inside && (banks[o].arrives < banks[k].arrives || banks[o].arrives == banks[k].arrives && o < k) && banks[k].arrives - banks[o].arrives < Apart;
+                float later = (float)(banks[k].arrives - banks[o].arrives);
+                if (later > 0f && later < Apart) hidden = Mathf.Max(hidden, banks[o].hides * S(0f, Look, later) * S(Apart, Apart - Look, later));
+            }
+            found.ease = Mathf.Max(found.ease, banks[k].a.ease * (1f - hidden));
             if (after) continue;
             if (banks[k].a.fog > found.fog) found.why = banks[k].a.why;
             found.fog = Mathf.Max(found.fog, banks[k].a.fog);
             found.haze = Mathf.Max(found.haze, banks[k].a.haze);
-            found.ease = Mathf.Max(found.ease, banks[k].a.ease);
         }
         return found;
     }
@@ -233,6 +241,12 @@ public static class Fog
 
     public static Vector2 SiteOf(int seed, Vector2 xz, PaceSettings pace)
     {
+        var wrapped = World.Wrap(xz);
+        return SiteNear(seed, wrapped, pace) + new Vector2(xz.x - wrapped.x, 0f);
+    }
+
+    static Vector2 SiteNear(int seed, Vector2 xz, PaceSettings pace)
+    {
         float spacing = Spacing(pace), fj = xz.y / (spacing * 0.8660254f);
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
         var best = Vector2.zero;
@@ -251,7 +265,9 @@ public static class Fog
 
     public static double Period(PaceSettings pace) => pace[FogDays] * pace.DaySeconds;
 
-    public static float Spacing(PaceSettings pace) => Mathf.Max(pace[FogKm], 0.5f) * 1000f;
+    public static float Spacing(PaceSettings pace) => World.Fit(Mathf.Max(pace[FogKm], 0.5f) * 1000f);
+
+    static long Column(long i, long j, float spacing) => World.Column(i, j * 0.5, spacing, World.CellsAround(spacing));
 
     public static float HourOf(double clock, PaceSettings pace) => (float)(((clock / pace.DaySeconds + pace.startHour / 24.0) % 1.0 + 1.0) % 1.0 * 24.0);
 
@@ -377,9 +393,11 @@ public static class Fog
         return none;
     }
 
-    static Vector2 Where(int seed, long i, long j, float spacing) => new(
-        (float)((i + j * 0.5) * spacing) + (H(seed, i, j, 0, 0, 1) - 0.5f) * 0.3f * spacing,
-        (float)(j * spacing * 0.8660254) + (H(seed, i, j, 0, 0, 2) - 0.5f) * 0.3f * spacing);
+    static Vector2 Where(int seed, long i, long j, float spacing)
+    {
+        long c = Column(i, j, spacing);
+        return new((float)((i + j * 0.5) * spacing) + (H(seed, c, j, 0, 0, 1) - 0.5f) * 0.3f * spacing, (float)(j * spacing * 0.8660254) + (H(seed, c, j, 0, 0, 2) - 0.5f) * 0.3f * spacing);
+    }
 
     static float H(int seed, long i, long j, long g, long n, int salt)
     {

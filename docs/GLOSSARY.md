@@ -659,3 +659,12 @@ and the sailing word follows once in brackets.
   yard. It lies rolled on the dock's head; carried aboard and let go at the
   mast it is fitted, and the sail the raft had is left rolled on the deck,
   to be put back the same way. A bigger sail strains the mast more.
+
+**World's wrap** and **the seam**
+: The world is 240 km around (40 of the islands' squares), east to west: sail
+  east past the seam and you come back from the west, the same sea, islands,
+  weather and storms, with nothing to see or feel there (W02, `World`). The
+  seam runs north and south along a squares' edge, 117 km east of the home
+  island and 123 km west of it. North to south the world is 120 km (20
+  squares), an ice wall at its northern edge and a sand coast at its southern
+  (W03, W04, not built yet).

@@ -22,7 +22,9 @@ using UnityEngine;
 //
 // Sizes and speeds are the game's (D11, "quick, not hyper-real"): a warm front's veil is overhead about
 // ten minutes before its rain. The background damp still drifts with the clouds and wraps at MapSize as
-// the cloud map does; the systems don't wrap (they're bigger than the map) and are smooth everywhere.
+// the cloud map does. The world wraps east to west (World, W02): the systems' slots lie on a grid square to the
+// map, GridEast by GridNorth, that drifts the steering way, SlotsAround slots to a row around the world, so the
+// systems, fronts and cells repeat every World.Around and nothing jumps at the seam.
 public static class WeatherCells
 {
     public const float MapSize = Sky.MapSize;
@@ -30,15 +32,14 @@ public static class WeatherCells
     /// <summary>How fast the pressure systems drift the steering way (m/s).</summary>
     public const float SystemSpeed = 20f;
     /// <summary>The grid of low slots, along and across the steering way (m). Highs sit between them.</summary>
-    public const float GridAlong = 100000f, GridAcross = 120000f;
+    public const float GridEast = World.Around / SlotsAround, GridNorth = 100000f;
+    public const int SlotsAround = 2;
     /// <summary>How long a low slot lives before it's born again (s, about; each slot differs).</summary>
     public const float LowLife = 9000f;
     /// <summary>How far a front reaches from its low (m).</summary>
     public const float FrontLength = 70000f;
     // The fronts' angles from the steering way toward the right (deg): the warm sector lies between.
     const float WarmAngle = 55f, ColdAngle = 125f;
-    // How far from its slot's middle a low may stand (share of the grid), so a 3x3 search finds all that reach.
-    const float Jitter = 0.12f;
     // Beyond this from a low (m) none of its weather reaches.
     const float Reach = 95000f;
     // The start's low and tower live only in the clock's first hour.
@@ -140,28 +141,25 @@ public static class WeatherCells
         var right = new Vector2(ahead.y, -ahead.x);
         into.ahead = ahead;
         into.right = right;
-        // The grid's frame moves with the systems; the place in it, in double precision (the clock is long).
         double moved = time * SystemSpeed;
-        double qa = around.x * (double)ahead.x + around.y * (double)ahead.y - moved;
-        double qc = around.x * (double)right.x + around.y * (double)right.y;
+        double mx = around.x - ahead.x * moved, mz = around.y - ahead.y * moved;
         float span = radius + Reach;
-        long j0 = (long)System.Math.Floor((qc - span) / GridAcross), j1 = (long)System.Math.Floor((qc + span) / GridAcross);
+        long j0 = (long)System.Math.Floor((mz - span) / GridNorth), j1 = (long)System.Math.Floor((mz + span) / GridNorth);
         for (long j = j0; j <= j1; j++)
         {
             double shift = (j & 1) == 0 ? 0.0 : 0.5;
-            long i0 = (long)System.Math.Floor((qa - span) / GridAlong - shift), i1 = (long)System.Math.Floor((qa + span) / GridAlong - shift);
+            long i0 = (long)System.Math.Floor((mx - span) / GridEast - shift), i1 = (long)System.Math.Floor((mx + span) / GridEast - shift);
             for (long i = i0; i <= i1; i++)
             {
-                int slot = Slot(i, j);
-                // A low in the slot's middle, nudged; its life out of step with its neighbours'.
+                int slot = Slot(World.Column(i, SlotsAround), j);
                 float period = LowLife * Mathf.Lerp(0.85f, 1.15f, H(seed, slot, 0, 1));
                 double t = time + H(seed, slot, 0, 2) * period;
                 long generation = (long)System.Math.Floor(t / period);
                 float life = (float)(t - generation * period) / period;
                 int g = (int)(generation & 0x7fffffff);
-                double la = (i + shift + 0.5 + (H(seed, slot, g, 3) - 0.5) * 2f * Jitter) * GridAlong + moved;
-                double lc = (j + 0.5 + (H(seed, slot, g, 4) - 0.5) * 2f * Pace.TrackSpread) * GridAcross;
-                var at = ahead * (float)(la - (qa + moved)) + right * (float)(lc - qc) + around;
+                double lx = (i + shift + 0.5 + (H(seed, slot, g, 3) - 0.5) * 2f * Pace.TrackSpread) * GridEast;
+                double lz = (j + 0.5 + (H(seed, slot, g, 4) - 0.5) * 2f * Pace.TrackSpread) * GridNorth;
+                var at = new Vector2((float)(lx - mx), (float)(lz - mz)) + around;
                 // One slot in five is empty this generation: a spell of fair weather.
                 if (H(seed, slot, g, 5) >= 0.2f && into.lowCount < into.lows.Length)
                 {
@@ -179,11 +177,11 @@ public static class WeatherCells
                 long hg = (long)System.Math.Floor(ht / hp);
                 float hl = (float)(ht - hg * hp) / hp;
                 int hgi = (int)(hg & 0x7fffffff);
-                double ha = (i + shift + 0.25 + (H(seed, slot, hgi, 22) - 0.5) * 0.3) * GridAlong + moved;
-                double hc = (j + 1.0 + (H(seed, slot, hgi, 23) - 0.5) * 0.3) * GridAcross;
+                double hx = (i + shift + 0.25 + (H(seed, slot, hgi, 22) - 0.5) * 0.3) * GridEast;
+                double hz = (j + 1.0 + (H(seed, slot, hgi, 23) - 0.5) * 0.3) * GridNorth;
                 var high = new High
                 {
-                    at = ahead * (float)(ha - (qa + moved)) + right * (float)(hc - qc) + around,
+                    at = new Vector2((float)(hx - mx), (float)(hz - mz)) + around,
                     strength = Mathf.Sin(hl * Mathf.PI) * Mathf.Lerp(0.6f, 1f, H(seed, slot, hgi, 24)),
                     radius = Mathf.Lerp(50000f, 70000f, H(seed, slot, hgi, 25)),
                 };
@@ -201,7 +199,7 @@ public static class WeatherCells
             float s = 27000f, d = 12800f, w = WarmAngle * Mathf.Deg2Rad;
             var alongW = ahead * Mathf.Cos(w) + right * Mathf.Sin(w);
             var normalW = ahead * Mathf.Sin(w) - right * Mathf.Cos(w);
-            var at = -(alongW * s + normalW * d) + ahead * (float)((time - 60.0) * SystemSpeed);
+            var at = World.Near(-(alongW * s + normalW * d) + ahead * (float)((time - 60.0) * SystemSpeed), around);
             float depth = 1f - Mathf.SmoothStep(0f, 1f, (float)(time - 2400.0) / 1200f);
             AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }

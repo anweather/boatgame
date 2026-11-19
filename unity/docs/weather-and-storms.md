@@ -14,6 +14,14 @@ This file says where things are and how to set and check them.
 - Since B50 the storms are `Storms`' (below): a cold front's towers shower and
   never storm (`Pace.StormShare` 0). The fronts' tracks still move each time
   a slot's low is born again (`Pace.TrackSpread`, B48).
+- **The world wraps** (W02, `World`): everything here repeats every `World.Around` (240 km) east to west.
+  The systems' slots lie on a grid square to the map (`GridEast` 120 km, two to a row around the world, by
+  `GridNorth` 100 km) drifting the steering way; the storms' sites (8 km, `Storms.SitesAround` 30 a row),
+  the calms' and the fog banks' are wrapped by their column (`World.Column`), calm's and fog's spacing fitted
+  to go whole times round (`World.Fit`: calm's 9 km is 8.89 km); distances to home and to the stormy seas go
+  the short way across the seam (`World.Distance`). The sea's bank waves and the gusts go a whole number of
+  crests round (`SeaWaves.AroundTheWorld`); the far swell, whose length and way wander, cannot (see W02's
+  Unity part). `WorldWrapTests` (core).
 - Taking the wind over by hand, in play: `[` `]` `,` `.`; `\` gives it back.
 - The starting wind and the first trip's gust replace the weather's wind for a
   while: `../Assets/Boat/Scripts/Land/CLAUDE.md`.
@@ -133,7 +141,7 @@ higher one, so no other setting moves).
 
 ## Calm (`Calm`, B59)
 
-- A lattice of calm sites `calmKm` (9 km) apart, each nudged by the seed; a
+- A lattice of calm sites `calmKm` (9 km; fitted to 27 around the world, 8.89 km) apart, each nudged by the seed; a
   place belongs to its nearest, so a calm covers that site's own ground
   (6.5 to 8.6 km across at the five places) and fades over 2 km past it.
   Each site has one calm a period (`calmDays`) at a moment from the seed,
@@ -214,7 +222,10 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   0.3) or rain stands at any of five moments of it (`Gate`, kept per 500 m
   cell, smooth between cells). Where two banks cover a place, the later one
   within 15 minutes of the first is left out there (`Apart`), so they do not
-  run together.
+  run together. Its first sign, the wind falling light, is left out by degrees
+  (W02): over the first bank's sign rim (`SignRim`, 600 m) inside its edge, its
+  gate from 0.2 to 0.8, and the first and last `Look` (30 s) of those 15
+  minutes, so the wind never jumps at a line there; its fog and haze as before.
 - Its signs, at each place, from `fogSignMinutes` before it comes: the wind
   falls light (the weather's own wind and the breezes to 0.4 of themselves,
   through `WeatherCells.Wind`'s stillness, the `still` out of it; also 1.8

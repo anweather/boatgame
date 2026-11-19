@@ -25,6 +25,13 @@ public sealed class HillPath
     public Vector2 Start => new Vector2(points[0].x, points[0].z);
     public float Winds => straight > 0f ? length / straight : 0f;
 
+    public HillPath Moved(float east)
+    {
+        var p = new HillPath { top = top + new Vector3(east, 0f, 0f), grade = grade, length = length, straight = straight, turns = turns, low = low + new Vector2(east, 0f), high = high + new Vector2(east, 0f), across = across, down = down, buckets = buckets };
+        foreach (var point in points) p.points.Add(point + new Vector3(east, 0f, 0f));
+        return p;
+    }
+
     public static HillPath Find(IslandPlan plan)
     {
         if (plan.kind != IslandKind.High || plan.villageRound <= 0f || plan.hills == 0) return null;
