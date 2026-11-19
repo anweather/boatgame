@@ -13,6 +13,7 @@ TEXTURE2D(_CloudRegion); SAMPLER(sampler_CloudRegion);
 TEXTURE2D(_CloudFoot); SAMPLER(sampler_CloudFoot);
 TEXTURE2D(_CloudRegion2); SAMPLER(sampler_CloudRegion2);
 float _SunDim;            // how much sun gets through the veils above the camera, for the clouds below them
+float _StormMurk;
 float4 _FlashColor;       // lightning's light now (Lightning.cs), and where the flash is (world, m)
 float4 _FlashPlace;
 
@@ -521,6 +522,8 @@ float TowardSun(float3 p, float3 sun, int samples)
 }
 
 static const float HazeLessHigh = 0.6;
+static const float MurkSun = 0.9;
+static const float MurkSkyLight = 0.3;
 static const float StormShadeDepth = 0.75;
 static const float RainShaft = 2.5;
 static const float RainShaftGrey = 0.35;
@@ -598,8 +601,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
             // The sky's light gets less far into thick cloud too: grey bodies, dark bases.
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
-                * (0.45 + 0.55 * exp(-0.04 * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0);
-            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y)) + ambient + Flash(p);
+                * (0.45 + 0.55 * exp(-0.04 * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
+            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y)) * (1.0 - MurkSun * _StormMurk) + ambient + Flash(p);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);

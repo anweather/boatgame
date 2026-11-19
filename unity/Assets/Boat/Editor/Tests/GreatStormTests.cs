@@ -158,4 +158,21 @@ public class GreatStormTests
         Assert.Less(nearGreat, moments / 20, "few moments near a great storm");
         Assert.Greater(storms, 20);
     }
+
+    [Test]
+    public void TheSkyClosesOnlyUnderAGreatStormsRain()
+    {
+        static WeatherCells.Local Storm(float storm, float size) => new() { humidity = 1f, overcast = 0.7f, storm = storm, size = size };
+        Assert.AreEqual(0f, Sky.Murk(new WeatherCells.Local { humidity = 0.4f }), "fair weather");
+        Assert.AreEqual(0f, Sky.Murk(Storm(1f, 0.3f)), "a light storm's heart");
+        Assert.AreEqual(0f, Sky.Murk(Storm(0.3f, 0.96f)), "a great storm's edge, before its rain");
+        Assert.Less(Sky.Murk(Storm(1f, 0.6f)), 0.2f, "a middling storm's heart");
+        Assert.Greater(Sky.Murk(Storm(1f, 0.85f)), 0.9f, "a great storm's heart");
+        var s = new WeatherCells.Systems();
+        var seas = new Vector2(37310f, -14820f);
+        WeatherCells.Now(Seed, 2000.0, seas, s);
+        var here = WeatherCells.At(Seed, seas, Vector2.zero, s);
+        TestContext.Out?.WriteLine($"the stormy seas at clock 2000: storm {here.storm:0.00}, size {here.size:0.00}, murk {Sky.Murk(here):0.00}");
+        Assert.Greater(Sky.Murk(here), 0.9f, "the great storm over the stormy seas at clock 2000");
+    }
 }

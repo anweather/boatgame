@@ -372,6 +372,8 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   regional tops), its summit and width by its size, an anvil spreading
   downwind from its top, a low dark deck over its ground, its rain heaviest in
   a shaft under the tower.
+- Under a great storm's rain the sky closes all round (B123, `Sky.Murk`; `sky-and-light.md`, "A great
+  storm's heart"): grey shield for blue, dull grey clouds, rain to the horizon, the far sea darker.
 - The forced storm (the storm skip point, F8, a great storm): the sky is
   shaped by `Sky.ForcedAt`, towers on a 9 km lattice from the seed
   (`ForcedHeart`) over a lower deck with lighter rents. Only the bake's

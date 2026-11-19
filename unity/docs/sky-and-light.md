@@ -220,6 +220,29 @@ island's day cloud) is shaped from one field, `towers` in `Density`:
   light one at 20 km, toward the sun, B81's shrine view, the towers east of
   the hilltop, tall clouds at noon from the hilltop, and a tower close up.
 
+## A great storm's heart (B123)
+
+Under a great storm's rain the whole sky closes (`Sky.Murk`, `SkyFigures.cs`; `_StormMurk`): the rain where
+the camera is (`Local.Rain`) times how great the storm is (none under size `MurkFromSize`, 0.55, all from
+`MurkFullSize`, 0.8, so a light storm's heart is as before and a middling one's barely changes), followed
+with the rest of the weather where the camera is (`HereFollows`). A storm's ground is about 8 km across,
+so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond showed under it. Now:
+
+- **No blue:** the clear air behind the clouds goes to the fog's colour (full by murk 0.6,
+  `MurkShieldFull` in `Sky.shader`): the storm's high shield over all, so gaps in the deck show grey and the
+  sun's disc is hidden.
+- **No fair clouds:** the sun on every cloud is cut by `MurkSun` (0.9) and the sky's light on them by
+  `MurkSkyLight` (0.3) (`SkyCommon.hlsl`, `Clouds`): far cumulus and the towers' sides are dull grey, not
+  white. A flash still lights the cloud round it.
+- **Rain to the horizon:** the sky is mixed toward the fog's colour by `exp(-(MurkDepth * murk / up)^2)`
+  (`MurkDepth` 0.4; `up` the view's height, at least 0.02): about 9% shows through at 15 degrees up, 60%
+  at 35, 85% overhead, so the deck overhead keeps its shape and the horizon is rain.
+- **Darker:** the scene's fog colour (the far sea and the murk) is taken down to `MurkDarkest` (0.5) of
+  its brightness.
+- `tools/sky-heart-views.txt`: the stormy seas at clock 2000 (a great storm, 0.96) looking north, east,
+  south, west and up, a great storm held over the eye looking west and east, and 6 and 12 km out looking
+  back (the open sky there as before).
+
 ## Fog as it looks (B66)
 
 `SkyFog.cs` (the sky's part), drawn from how far the weather says you see

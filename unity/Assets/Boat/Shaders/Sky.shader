@@ -130,6 +130,8 @@ Shader "Boat/Sky"
             };
 
             float4 _FogLook;
+            static const float MurkDepth = 0.4;
+            static const float MurkShieldFull = 0.6;
 
             Varyings Vert(Attributes v)
             {
@@ -164,11 +166,17 @@ Shader "Boat/Sky"
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
                 }
+                sky = lerp(sky, unity_FogColor.rgb, smoothstep(0.0, MurkShieldFull, _StormMurk));
                 float3 seen = c.rgb + sky * c.a;
                 if (_FogLook.z > 0.0)
                 {
                     float through = exp(-_FogLook.z / max(d.y, 0.02));
                     seen = lerp(unity_FogColor.rgb, seen, through);
+                }
+                if (_StormMurk > 0.0)
+                {
+                    float far = MurkDepth * _StormMurk / max(d.y, 0.02);
+                    seen = lerp(unity_FogColor.rgb, seen, exp(-far * far));
                 }
                 return half4(seen, 1.0);
             }

@@ -46,6 +46,10 @@ public partial class Sky
         return Mathf.Repeat(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360f);
     }
 
+    public const float MurkFromSize = 0.55f, MurkFullSize = 0.8f, MurkDarkest = 0.5f;
+
+    public static float Murk(WeatherCells.Local h) => h.Rain * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MurkFromSize, MurkFullSize, h.size));
+
     public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormWind(h.size));
 
     public static float SeaStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormSeaWind(h.size));

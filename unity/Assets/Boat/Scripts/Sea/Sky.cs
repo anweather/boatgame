@@ -166,7 +166,7 @@ public partial class Sky : MonoBehaviour
     bool bakeSmooth, hereLookKnown;
     WeatherCells.Local? bakeForce;
     System.Action<Vector2, WeatherCells.Systems> bakeHeld;
-    Vector3 hereLook;
+    Vector4 hereLook;
     const int RegionTexels = 128;
     readonly WeatherCells.Systems systems = new();
     Vector2 windHere, placeHere, driftNow;
@@ -238,7 +238,7 @@ public partial class Sky : MonoBehaviour
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
         WindId = Shader.PropertyToID("_CloudWind"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
-        CirrusId = Shader.PropertyToID("_CirrusCover"), DensityId = Shader.PropertyToID("_CloudDensity"),
+        CirrusId = Shader.PropertyToID("_CirrusCover"), StormMurkId = Shader.PropertyToID("_StormMurk"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
@@ -510,11 +510,12 @@ public partial class Sky : MonoBehaviour
         // A bake takes a few frames in play (16 rows a frame); out of play, or the first, all at once.
         if (bakeRow >= 0) Region(Application.isPlaying && region != null ? 16 : RegionTexels);
         ShowWeatherMaps();
-        var hereWanted = new Vector3(force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus), Veiled(Here),
-            Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f)));
-        hereLook = hereLookKnown && bakeSmooth ? Vector3.Lerp(hereLook, hereWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : hereWanted;
+        var hereWanted = new Vector4(force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus), Veiled(Here),
+            Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f)), Murk(Here));
+        hereLook = hereLookKnown && bakeSmooth ? Vector4.Lerp(hereLook, hereWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : hereWanted;
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
+        SetF(StormMurkId, hereLook.w);
 
         // The sun: where the time of day puts it, its light as it is above the air (the sky shader
         // takes the air's colour off it for each cloud's height).
@@ -541,7 +542,7 @@ public partial class Sky : MonoBehaviour
 
         float gloom = hereLook.z;
         var fog = Horizon.gamma;
-        RenderSettings.fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom);
+        RenderSettings.fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom) * Mathf.Lerp(1f, MurkDarkest, hereLook.w);
         ShowFog(dir);
         if (Application.isPlaying && sun != null)
         {
