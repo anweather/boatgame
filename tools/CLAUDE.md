@@ -105,6 +105,12 @@ shows what changed.
   aboard, the slowest frame, the view inside something solid or one's own
   body, the crossing's minutes (and for the first crossing the hour it set
   out and landed and the sun's height then, B106), and the sound (`../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`).
+- **The start aboard (B134), line 0 of both runs:** before the run the game is
+  started once more with `-aboard -tour-start`, as the Editor starts (aboard the
+  raft off the village, the raft as the scene lays it, never set upright), and
+  the raft is watched 30 s (`TourRunner.StartAboard`): how far it tipped, and by
+  3 s, and whether you stayed aboard. Tipped to 15 degrees or thrown off, the
+  line ends "NOT upright" and `tour.mjs` exits 1. Not with `from`.
 - **The game runs it itself in a build** (`Play/TourRunner`, `-tour <file>`):
   the game clock is scripted from the first frame (one physics step a frame,
   the shared clock from a fixed moment, the islands' ground made in the frame

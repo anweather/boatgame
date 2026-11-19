@@ -1,4 +1,4 @@
-// A raft that moves in the core (T15): on the plain body it settles at its design's waterline in still water, sails before a steady wind at wind levels 1 and 2 as the scripted run's helm sails it (Probe: steering for a mark by the way it goes, the sheet trimmed as Helm.BestSheet), and turns with its tiller held over; the body is stepped at the project's physics step.
+// A raft that moves in the core (T15): on the plain body it settles at its design's waterline in still water, and laid on the sea at the start it floats there rather than being thrown out of it (B134), sails before a steady wind at wind levels 1 and 2 as the scripted run's helm sails it (Probe: steering for a mark by the way it goes, the sheet trimmed as Helm.BestSheet), and turns with its tiller held over; the body is stepped at the project's physics step.
 using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -154,6 +154,46 @@ public class RaftTests
         Assert.Less(heel, 0.5f);
         Assert.Less(waterline, 0f);
         Assert.Greater(waterline, -BoatDesign.Raft.depth);
+    }
+
+    [Test]
+    public void TheHullsOwnSumOfWhereItFloatsIsWhereItsWeightIsTheWaterItPutsAside()
+    {
+        var boat = new CoreBoat(BoatDesign.Raft, Sea(0f, Vector2.up, out _), Vector3.zero);
+        boat.crew.Add(new Hand { Place = Vector3.zero });
+        boat.Weigh();
+        float probed = Afloat(boat), summed = boat.water.Afloat(boat.body.mass);
+        TestContext.Out?.WriteLine($"{BoatDesign.Raft.name}, {boat.body.mass:0} kg: afloat with its middle {summed:0.0000} m over still water by the hull's sum, {probed:0.0000} m by the water's push");
+        Assert.AreEqual(probed, summed, 0.002f);
+    }
+
+    static (float most, float heel, float driest) StartedUnderTheWater(bool laid)
+    {
+        var boat = new CoreBoat(BoatDesign.Raft, new OpenSea(new SeaWaves(), 0.4f), Vector3.zero);
+        boat.crew.Add(new Hand { Place = Vector3.zero });
+        if (laid) boat.LayOnSea();
+        float most = float.MinValue, heel = 0f, driest = 1f;
+        for (int i = 0; i < 80 * 10; i++)
+        {
+            boat.Tick();
+            most = Mathf.Max(most, boat.body.position.y);
+            heel = Mathf.Max(heel, boat.Heel);
+            driest = Mathf.Min(driest, boat.water.Submerged);
+        }
+        return (most - 0.4f - boat.water.Afloat(boat.body.mass), heel, driest);
+    }
+
+    [Test]
+    public void ARaftPutUnderTheSeaAtTheStartIsThrownOutOfItAndOneLaidOnItStaysAfloat()
+    {
+        var (thrown, _, dry) = StartedUnderTheWater(false);
+        var (rose, heel, wet) = StartedUnderTheWater(true);
+        TestContext.Out?.WriteLine($"put where the sea is 0.4 m over its old start: up to {thrown:0.00} m over where it floats, at the least {dry:0.00} of its hull wet; laid on the sea: up to {rose:0.000} m over, at the least {wet:0.00} wet, heeled at most {heel:0.00} deg");
+        Assert.Greater(thrown, 0.5f, "the start as it was: thrown out of the water (B134)");
+        Assert.AreEqual(0f, dry, 1e-6f);
+        Assert.Less(rose, 0.01f);
+        Assert.Greater(wet, 0.1f);
+        Assert.Less(heel, 1f);
     }
 
     static (float speed, float atMinute, float heel, float sideways) BeforeTheWind(float level)

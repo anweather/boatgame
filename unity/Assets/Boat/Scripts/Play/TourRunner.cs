@@ -40,7 +40,29 @@ public class TourRunner : MonoBehaviour
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
         Application.logMessageReceived += (text, stack, type) => { if (type == LogType.Error || type == LogType.Exception) errors++; };
-        StartCoroutine(Run());
+        StartCoroutine(System.Array.IndexOf(args, "-tour-start") >= 0 ? StartAboard() : Run());
+    }
+
+    public const float StartAboardSeconds = 30f, StartAboardMostTipped = 15f;
+
+    IEnumerator StartAboard()
+    {
+        while (Sailor.Mine == null || Probe.Instance == null) yield return null;
+        var p = Probe.Instance;
+        p.Begin("0 the start aboard, the raft as it lies", Vector3.zero);
+        p.Hurry(1f, StartAboardSeconds);
+        float atThree = -1f;
+        while (!p.Finished)
+        {
+            if (atThree < 0f && GameClock.Time >= 3f) atThree = p.Tipped;
+            yield return null;
+        }
+        bool upright = p.Tipped < StartAboardMostTipped && p.AboardShare > 0.999f;
+        Line(p.Report() + string.Format(System.Globalization.CultureInfo.InvariantCulture, " | tipped to {0:0} deg by 3 s | errors in the log {1} | {2}",
+            atThree, errors, upright ? "upright" : "NOT upright"));
+        Active = false;
+        GameClock.UseReal();
+        Application.Quit();
     }
 
     static IEnumerator Seconds(float s) { yield return new WaitForSeconds(s); }

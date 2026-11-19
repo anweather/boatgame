@@ -15,6 +15,8 @@ const usage = `node tools/tour.mjs [quick] [repeat <n>] [from <seconds>] [times 
   from <s>     the world's clock begins there, not at 30 s (B35); its lines go to unity/Builds/tour-from.txt
   times <x>    the game clock's multiplier (the whole game x times as fast a frame, physics too); its lines go to
                unity/Builds/tour-times.txt
+Line 0 of both is the start aboard, a game of its own begun as the Editor begins (-aboard -tour-start, B134): the
+raft watched 30 s as it lies; tipped to 15 degrees or the player thrown off, the line ends "NOT upright" and this exits 1.
 The file's last line sums the run up in one number (a hash of every line but the commit, the slowest frames and the
 wall time): two runs that agree have the same one. TOUR_ARGS in the environment are passed to the game as well.
 The old tour, driven step by step through the Editor, is tools/tour-editor.mjs.`;
@@ -50,14 +52,22 @@ if (!existsSync(here.game) || builtAt < 0 || changedSince(path.join(root, 'unity
 const commit = () => execFileSync('git', ['-C', root, 'log', '--oneline', '-1'], { encoding: 'utf8' }).trim().slice(0, 70);
 const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 
+const small = ['-screen-width', '640', '-screen-height', '360', '-screen-fullscreen', '0', '-detail', '0'];
+
 async function once(file, log) {
-  const run = file + '.run';
+  const run = file + '.run', begun = file + '.start';
   rmSync(run, { force: true });
+  rmSync(begun, { force: true });
   rmSync(file + '.new', { force: true });
-  await runGame(['-tour', run, ...gameArgs, '-screen-width', '640', '-screen-height', '360', '-screen-fullscreen', '0', '-detail', '0', '-logFile', log], { timeoutSeconds: 900 });
-  writeFileSync(file + '.new', tourFile(commit(), read(run)));
+  if (!from) await runGame(['-aboard', '-tour', begun, '-tour-start', ...(times ? ['-tour-times', times[0]] : []), ...small, '-logFile', log.replace(/(\.log)?$/, '-start.log')], { timeoutSeconds: 300 });
+  await runGame(['-tour', run, ...gameArgs, ...small, '-logFile', log], { timeoutSeconds: 900 });
+  const start = from ? '' : read(begun) || '0 the start aboard: no line (the game did not write one)\n';
+  writeFileSync(file + '.new', tourFile(commit(), start + read(run)));
   rmSync(run, { force: true });
+  rmSync(begun, { force: true });
 }
+
+const startUpright = (f) => { const l = read(f).split('\n').find((x) => x.startsWith('0 the start aboard')); return !l || /\| upright$/.test(l); };
 
 const seconds = (start) => Math.floor((Date.now() - start) / 1000);
 const lastLine = (f) => read(f).trimEnd().split('\n').pop();
@@ -90,3 +100,7 @@ if (existsSync(out)) {
   for (const l of difference(out, out + '.new')) console.log(l);
 }
 renameSync(out + '.new', out);
+if (!startUpright(out)) {
+  console.log('the start aboard: the raft did NOT stay upright (line 0)');
+  process.exit(1);
+}

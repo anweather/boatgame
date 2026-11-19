@@ -3822,3 +3822,45 @@ entry is in `docs/backlog/README.md`.
   8 km site), much smaller than a real storm's; the murk hides that from inside, but from 6 km out (`3-`) the storm is
   a small dark cloud with open sky all round. Whether a great storm's deck should spread wider is the curator's.
 - For the user: in the film and `1-`, does the heart of a great storm feel closed in and dark enough?
+
+## B134 The starting raft capsizes within a second (2026-11-19, Done, the Mac)
+- Did: the scene puts each boat at a fixed height (y 0, then 0.4 of its depth higher in `Boat.Awake`) whatever the
+  sea is doing there, and at the start the swell's crest stands 0.40 m over the starting raft's spot, so the raft
+  began wholly under the water (its top 0.24 m under): 38 kN of lift threw it up at 5 m/s to 2 m over the sea, and
+  in the air the wind on its full sail turned it over. Now each lone boat that is not stowed is laid where it floats
+  on the sea under it at its first physics step (`Boat.LayOnSea`: the sea's height plus `HullWater.Afloat`, the
+  height over still water at which its weight is the water it puts aside, found by halving with the hull's own
+  pressure sums), still. `CoreBoat.LayOnSea` does the same in the core. The scripted run (quick and whole) begins
+  with line 0, the start aboard: a game of its own started `-aboard -tour-start` as the Editor starts, the raft
+  watched 30 s as the scene lays it (never set upright); tipped to 15 deg or thrown off, the line ends "NOT upright"
+  and `tour.mjs` exits 1.
+- The commit at fault: 37e5af3 (B106, a new world begins at 7:00). Bisected on the Mac in a worktree, "start
+  aboard, tilt at 3 s": v0.0.7-alpha 3 deg, ecfe48f (just before B106) 5, 37e5af3 161, e7f9730^ (before T15) 170,
+  the tip 171. The throw out of the water was there before (at v0.0.7 and ecfe48f too: lifted to 2 m, 17 deg at
+  1.9 s, in a 10 m/s wind); B106 moved the start's weather three hours earlier, to a 14.5 m/s wind, and that wind
+  on the sail turns the flying raft over. T15, B120's crew heights and the B102 berth hold play no part (the
+  berth acts only when tied).
+- Proved: Play mode in the Editor, begun aboard: the tip tipped 132 deg at 1.9 s, 171 at 3.6 s, the player thrown
+  off; the branch laid at 0.71 m (the sea 0.40 + 0.31), never out of the water, the greatest tilt over 60 s 13.6
+  deg (roll and pitch of the swell, roll alone up to about 9), aboard throughout. A build started aboard
+  (`-aboard -tour-start`): tipped to 11 deg in 30 s, 11 by 3 s, aboard 100%, "upright"; the same with
+  `LayOnSea` taken out (the tip's start): tipped to 180 by 3 s, aboard 3%, "NOT upright". Core: `RaftTests`'
+  `HullWater.Afloat` 0.3100 m against the water's own push 0.3100; a raft put 0.4 m under still water is thrown
+  1.06 m over where it floats and wholly out of the water, laid on it, 0.000 m over and heeled 0.00 deg.
+- Layers: lint (no errors); compile and EditMode tests (all passed, 46 classes); `dotnet test core` (227 passed);
+  tool tests (72 pass); `dock.mjs` (tip: CAPSIZED at 0 s, no player aboard, the tool starts aboard too; branch:
+  never capsized, tipped 20.1 at most, 0.1 s past 20, the player aboard throughout); `rest.mjs`, `jump.mjs`,
+  `carry.mjs` as meant; two players (`net.mjs <folder> 30`: the joiner's rudder 35 deg on both); the quick and
+  whole scripted runs, tip (in a worktree) and branch on one rebuilt scene: every line but line 0 the same in every
+  number of the raft and player; only the sound's peak moves by 1 to 2 dB either way (two quick runs on the
+  branch agreed to the hash, 4ad6f546b63d; the tip's quick hash a31c0f96b934 is B113's). Skipped: sailing.mjs
+  (`CoreBoat` is built as before; `LayOnSea` is only called by the new test), frame rate (nothing drawn).
+  The kept tour files are not written again (the runs were on a rebuilt scene).
+- Not proved: a full 60 s in a build (line 0 watches 30 s; 60 s was in the Editor). `rest.mjs` and `NetRestTest`
+  still lay the raft 70 m off the dock and turned: that is where and how their checks want it, not a cure for
+  this (rest.mjs begins wrecked and never met it); left as they are.
+- Found on the way: `Castaway.Put` (the skip points) and rest.mjs/NetRestTest also put the raft at a fixed height
+  (0.2 m) whatever the sea; under a crest the same throw could follow, with the sail down it is milder. The
+  scripted run's own `Afloat` (B35) puts it 0.15 m over the sea, 0.16 lower than it floats. `HullWater`'s first
+  step after a lay reads a slam (1 kN) as its wet area had no "before".
+- For the user: none.
