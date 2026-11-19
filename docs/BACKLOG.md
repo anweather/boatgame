@@ -68,8 +68,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B125 | Rain falls along the wind, not fanning out like a jump to light speed (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B125-rain-falls-not-a-jump-to-light-speed.md` |
 | B126 | Lightning lights its cloud softly (no hard oval), and is bright and frequent at a great storm's heart (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B126-lightning-s-glow-in-the-cloud-and-bright-at-the-heart.md` |
 | B127 | No hard bright band where the sea meets the sky (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B127-no-hard-bright-band-at-the-horizon.md` |
-| B137 | A storm's cloud deck varies: no even grid of the same bumps from overhead to the horizon (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B137-a-storm-deck-that-varies.md` |
-| B139 | No false reflection at the horizon: the sea's far strip takes the haze, not a copy of the sky (the user, after B127) | S | ready | builder (pc) | B127 |  | `docs/backlog/B139-no-false-reflection-at-the-horizon.md` |
+| B137 | A storm's cloud deck varies: no even grid of the same bumps from overhead to the horizon (the user) | S | done | builder (pc) |  |  | `docs/backlog/B137-a-storm-deck-that-varies.md` |
+| B139 | No false reflection at the horizon: the sea's far strip takes the haze, not a copy of the sky (the user, after B127) | S | doing | builder (pc) | B127 |  | `docs/backlog/B139-no-false-reflection-at-the-horizon.md` |
 | B138 | The setting sun breaks through under a storm: where the horizon is clear, its light floods in under the deck (the user) | S | ready | builder (pc) | B127, B139 |  | `docs/backlog/B138-the-sun-breaks-through-under-a-storm.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | ready | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
 | B141 | The biggest great storms raise 10 m seas, in the open sea too (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B141-great-storms-reach-10-m.md` |
