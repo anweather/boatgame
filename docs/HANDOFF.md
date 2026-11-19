@@ -322,8 +322,10 @@ now; releases only when asked). From 2026-11-16 and 17:
    part) built; its batch merge (with B115) HELD on B134's start-aboard upright check (19 degrees with
    W02, limit 15: W02 moved the pressure systems, the dock's start wind 2.1 against 1.1 to 1.4): kept on
    `claude/W02-batch-merge-held`; the cloud is restoring the home waters' wind on `claude/W02-home-wind`
-   (trig_01WZWmpD6KwfPwRUzprASET6); merge that when it lands. Note: the held merge's run deleted the
-   untracked generated `unity/Assets/Resources/` on the PC; B124's builder regenerates it first. **Mac** loops its lane: B106 (running), B120 (sit and lie),
+   (trig_01WZWmpD6KwfPwRUzprASET6); merged 2026-11-19 (c06d2a5): the raft upright at the start (11 degrees). W02, B114, B115
+   stay doing (their Unity parts). Watch: the full run's storm scenes (empty hands aboard 61%, was 100;
+   holding on 40 degrees, was 33). `unity/Assets/Resources/` is the performance-testing package's
+   scratch, made and removed by builds: its absence is normal. **Mac** loops its lane: B106 (running), B120 (sit and lie),
    B113, B57, B41, B37, B63, B45.
 
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
