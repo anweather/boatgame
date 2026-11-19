@@ -64,6 +64,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B123 | At a great storm's heart the sky closes all round: no blue or fair clouds beyond, no blocky white bits (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B123-the-sky-at-a-great-storm-s-heart.md` |
 | B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | S | ready | builder (pc) |  |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
 | B124 | Storm seas not white as snow: foam in streaks and on crests, dark water between (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B124-storm-seas-not-white-as-snow.md` |
+| B136 | The broad white smears and ice-like far patches in the gale film (the user): find the effect, make it fine spray and broken foam | S | ready | builder (pc) |  |  | `docs/backlog/B136-the-gale-film-smears.md` |
 | B125 | Rain falls along the wind, not fanning out like a jump to light speed (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B125-rain-falls-not-a-jump-to-light-speed.md` |
 | B126 | Lightning lights its cloud softly (no hard oval), and is bright and frequent at a great storm's heart (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B126-lightning-s-glow-in-the-cloud-and-bright-at-the-heart.md` |
 | B127 | No hard bright band where the sea meets the sky (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B127-no-hard-bright-band-at-the-horizon.md` |
@@ -79,7 +80,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B120 | Sit anywhere and lie down: one rest key (crouch moving, sit still, on an edge legs over; again to lie back) (the user) | M | done | builder (mac) |  |  | `docs/backlog/B120-sit-and-lie-down.md` |
 | B113 | The wet sand's compute shader warning (_SeaBed not set) in the build | S | done | builder (mac) |  |  | `docs/backlog/B113-wet-sand-warning.md` |
 | B134 | The starting raft capsizes within a second when you start aboard (found by the Mac): bisect, fix, and a check that catches it | S | done | builder (mac) |  |  | `docs/backlog/B134-the-starting-raft-capsizes.md` |
-| B41 | The view never goes inside the raft, swimming beside it or hanging on its side (B34 folded in) | S | ready | builder (mac) |  |  | `docs/backlog/B41-view-inside-the-raft.md` |
+| B41 | The view never goes inside the raft, swimming beside it or hanging on its side (B34 folded in) | S | doing | builder (mac) |  |  | `docs/backlog/B41-view-inside-the-raft.md` |
 | B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | ready | builder (mac) |  |  | `docs/backlog/B37-skip-raft-height.md` |
 | B63 | Small fixes found by sound: a new game after the storm skip point lets the storm go; birds far from their island cry too | S | ready | builder (mac) | B05 |  | `docs/backlog/B63-small-fixes-from-sound.md` |
 | B58 | The Editor's view looks like the game when it is not playing: today the sea is milky, spikes stand in the near water and the clouds are blocky (the user, 2026-11-17) | S | done | builder (pc2) |  |  | `docs/backlog/B58-the-editor-view-looks-right.md` |
@@ -171,7 +172,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
-| B57 | Washed up, you keep half of what you carried, strewn along the shore where you come to | S | doing | builder (mac) | B11, B09 |  | `docs/backlog/B57-washed-up-things.md` |
+| B57 | Washed up, you keep half of what you carried, strewn along the shore where you come to | S | done | builder (mac) | B11, B09 |  | `docs/backlog/B57-washed-up-things.md` |
 | W02 | The world wraps east to west: 40 squares around (240 km) by 20 north to south (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/W02-the-world-wraps.md` |
 | W03 | The ice wall in the north: colder sea, fog, drifting ice, a towering calving cliff (the user) | S | ready | builder (pc) | W02 |  | `docs/backlog/W03-the-ice-wall.md` |
 | W04 | The long sand coast in the south, dunes, and a sandstorm beyond that turns you back (the user) | S | ready | builder (pc) | W02 |  | `docs/backlog/W04-the-sand-coast-and-storm.md` |

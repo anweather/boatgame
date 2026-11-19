@@ -47,6 +47,7 @@
     <Compile Include="$(Game)Boats/ICrew.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/CrewStub.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/FootprintBook.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Strewn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/BirdKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Colony.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Shoal.cs" Link="Game/%(Filename)%(Extension)" />

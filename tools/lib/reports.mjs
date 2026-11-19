@@ -305,6 +305,29 @@ export function washup(logs, texts) {
     lines.push(`washup: the host was on ${ons.join(', ')} throughout; its hour went from ${f(host[0].hour, 2)} to ${f(host.at(-1).hour, 2)}, at most ${f(jump, 2)} h between reports`);
   }
   for (const name of ['host', 'client']) for (const l of linesOf(logs[name])) if (/WASHUP/.test(l)) lines.push(`${name === 'host' ? 'host' : 'joiner'}: ${l.slice(0, 200)}`);
+  return lines.concat(washedThings(logs));
+}
+
+export function washedThings(logs) {
+  const last = {};
+  for (const name of ['host', 'client']) {
+    const ls = linesOf(logs[name]).filter((l) => /NET THINGS at clock/.test(l));
+    if (ls.length) last[name] = ls.at(-1);
+  }
+  if (!last.host || !last.client) return last.host || last.client ? ['washup things: only one machine logged its bundles'] : [];
+  const read = (l) => {
+    const m = /NET THINGS at clock ([\d.]+): bundles (\d+)(.*)$/.exec(l);
+    const each = [...(m?.[3] ?? '').matchAll(/\| (\d+) (\w+) \(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/g)].map((b) => ({ id: b[1], state: b[2], x: +b[3], y: +b[4], z: +b[5] }));
+    return { clock: m ? +m[1] : NaN, count: m ? +m[2] : NaN, each };
+  };
+  const host = read(last.host), joiner = read(last.client);
+  const lines = [`washup things: the host has ${host.count} bundles at clock ${f(host.clock, 1)}, the joiner ${joiner.count} at ${f(joiner.clock, 1)}${host.count === joiner.count ? '' : ': NOT the same'}`];
+  for (const h of host.each) {
+    const j = joiner.each.find((b) => b.id === h.id);
+    const apart = j ? Math.hypot(h.x - j.x, h.y - j.y, h.z - j.z) : NaN;
+    lines.push(`washup things: bundle ${h.id} ${h.state} at (${f(h.x, 1)}, ${f(h.y, 2)}, ${f(h.z, 1)}) on the host; ${j ? `${j.state} ${f(apart, 2)} m from there on the joiner${j.state === h.state && apart < 0.3 ? '' : ': NOT the same'}` : 'NOT on the joiner'}`);
+  }
+  for (const j of joiner.each) if (!host.each.some((h) => h.id === j.id)) lines.push(`washup things: bundle ${j.id} on the joiner, NOT on the host`);
   return lines;
 }
 

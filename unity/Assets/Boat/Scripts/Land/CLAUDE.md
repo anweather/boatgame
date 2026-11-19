@@ -136,10 +136,30 @@ then the wind comes back as it would. `GLASS` lines in the log.
 - The hour moves on 3 (`Sky.ShiftHour`) only on the host's machine (alone, or
   the host) and only when no other player is aboard a boat; a joiner washing up
   never moves it.
-- Nothing new is shared or saved: a player's place already is. The boat is
-  left where it was. What a player holds is not let go (a bundle of flax comes
-  ashore with them).
-- `WASHUP` lines in the log.
+- The boat is left where it was, with its load (a bundle on its deck stays
+  there).
+- **What they held (B57, `Strewn`, `LooseThings.WashAshore`):** half of it,
+  rounded down (`Strewn.LostOf`: two held, one lost; three, one), is lost to
+  the sea: gone from the world (`LooseThings.Remove`). The rest lie strewn
+  along the beach where they come to, still (no physics until taken, so they
+  lie the same on a host far off whose island is not built), on dry sand: 5
+  to 40 m from the player (`Nearest`, `Furthest`), `Apart` (3 m) from each
+  other and from what already lies there, above the high water by
+  `AboveHighWater` (0.4 m), off the rocks, on ground upright to `Upright`
+  (0.85), not by the village or its dock (`Strewn.DrySand`, by the island's
+  plan, not its colliders). A beach with no such room within 40 m lays the
+  rest beside the player. They come to with empty hands.
+- Which are lost and where the rest lie come from the world's seed, the place
+  come to (to the metre) and the things' ids (D2): the same loss gives the
+  same beach. A part of the raft (it takes both hands, so it is always held
+  alone) and the village's new mast are never lost: without them there is no
+  going on.
+- In a session the host decides: a joiner coming to lets go of its things and
+  tells the host where (`NetWorld.WashedUpRpc`); the host strews them, and the
+  joiner follows its list as for any loose thing. Saved as loose things are
+  (a strewn thing is saved unmoved, and loads lying still).
+- `WASHUP` lines in the log: what was held, what lost, and each strewn thing's
+  place, its distance from where come to and its height above the sea.
 
 Checks:
 
@@ -147,9 +167,21 @@ Checks:
   swimmer 20 m from the raft for five minutes, one hanging on, one in the
   village's shallows and one in its lagoon (none lost), and one 300 m off
   (lost at 90 s, and where it came to).
+- `node tools/washup.mjs things [--pictures <folder>]` (B57, Play mode, 8
+  times as fast): lost off the starting island holding a log, then the mast,
+  then 300 m off the open sea's raft holding nothing, one and two bundles (one
+  more on the raft's deck), torches, moulds, rolled sails, a bundle and a
+  torch, the new mast, and three (two bundles and the new mast), that last
+  twice: how many were lost, and for each kept thing its distance from where
+  the player came to, its height above the sea, the collider under it
+  (ground, not rock), the sand there, anything it is inside; then saved,
+  moved and loaded. `StrewnTests` (core and Editor) holds the rules on every
+  island of seed 1.
 - `node tools/net.mjs <folder> 140 local washup`: the joiner 900 m off the
-  raft; prints its place going from the sea to the beach on both machines and
-  the host's hour.
+  raft, holding two bundles the host laid on its deck (`Net/NetWashUpTest`,
+  a third stays aboard); prints its place going from the sea to the beach on
+  both machines, the host's hour, and each machine's bundles at the end, held
+  against each other.
 - The scripted run's `15 washed up`.
 
 ## Loose things, flax, the loom and the woven sail

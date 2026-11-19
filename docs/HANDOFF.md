@@ -59,6 +59,8 @@ Since the last handoff:
 - **Washed up when lost at sea** (B11, the Mac): swimming 90 s with no boat within 60 m and no shallows within
   150 m (the view darkening at its edges from 45 s), the player goes under and comes to on the nearest island's
   beach three hours later, the boat left where it was (`Land/WashUp`; `tools/washup.mjs`; net.mjs `washup`).
+  Since B57 (the Mac) half of what they held is lost and the rest lies strewn along that beach, 5 to 40 m off,
+  on dry sand (`Land/Strewn`, `LooseThings.WashAshore`; `tools/washup.mjs things`).
 - **Flax to find and carry home** (B09, the Mac): stands of flax behind the beaches of every high island but the
   home one, from the seed (the first, 5.9 km west); a hand pulls a bundle (four a stand, each back after a day), one
   in each hand; let go on a deck it rides with the boat (8 kg each, weighed where it lies), over the side it floats;

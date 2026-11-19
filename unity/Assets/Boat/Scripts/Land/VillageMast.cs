@@ -92,6 +92,23 @@ public class VillageMast : MonoBehaviour
         body.angularVelocity = Vector3.zero;
     }
 
+    public void LieAt(Vector3 at, Quaternion turn)
+    {
+        if (State == 1) return;
+        Release();
+        State = 0;
+        moved = true;
+        if (body != null)
+        {
+            body.isKinematic = true;
+            body.interpolation = RigidbodyInterpolation.None;
+            body.position = at;
+            body.rotation = turn;
+        }
+        Settle();
+        transform.SetPositionAndRotation(at, turn);
+    }
+
     void Loosen()
     {
         if (body != null) return;
@@ -138,13 +155,21 @@ public class VillageMast : MonoBehaviour
         Release();
         if (used) { State = 1; return; }
         State = 0;
-        if (wasMoved) DropAt(at, turn);
+        if (wasMoved && Ashore(at)) LieAt(at, turn);
+        else if (wasMoved) DropAt(at, turn);
         else
         {
             moved = false;
             Settle();
             transform.SetPositionAndRotation(Stands, StandsTurned);
         }
+    }
+
+    static bool Ashore(Vector3 at)
+    {
+        var xz = new Vector2(at.x, at.z);
+        var plan = Strewn.On(WashUp.Seed, xz);
+        return plan != null && plan.Height(xz) >= Strewn.AboveSea;
     }
 
     static Boat BrokenNear(Vector3 at, float within)
@@ -160,7 +185,7 @@ public class VillageMast : MonoBehaviour
         return best;
     }
 
-    void Release()
+    public void Release()
     {
         if (!mine) return;
         mine = false;
@@ -235,12 +260,17 @@ public class VillageMast : MonoBehaviour
         if (State != 0 || !afoot || s.Carrying != 0 || !LookedAt(cam.transform, s.reach + 1.2f, out var at)) return;
         s.LooseAt = at;
         pointed = true;
-        if (!s.HandClosed) return;
+        if (s.HandClosed) Take();
+    }
+
+    public void Take()
+    {
+        if (State != 0) return;
         mine = true;
         taken = GameClock.Time;
         State = 2 + Me;
         moved = true;
-        if (!keeper) NetWorld.Instance.TakeMastRpc();
+        if (!Keeper) NetWorld.Instance.TakeMastRpc();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "MAST the village's new mast taken up at {0:0.00} s of the world's clock", GameClock.World));
     }
 

@@ -3950,3 +3950,43 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: in the full run "the storm, hands empty" had you aboard 61% (the tip 100%), the storm holding on
   tipped to 40 degrees (33): storm scenes are chaotic, but both moved the same way in the first W02 batch.
   `tools/tests.mjs`'s 600 s timeout is near: the Editor's runner runs the long tests too and took 7 min 21 s alone.
+
+## B57 Washed up, you keep half of what you carried, strewn along the shore (2026-11-19, Done, the Mac)
+- Did: a player lost at sea loses half of what they held (rounded down) to the sea and comes to with empty hands;
+  the rest lie still on dry sand 5 to 40 m from where they come to, 3 m apart from each other and from what lies
+  there already (`Land/Strewn`, plain C# in the core; `LooseThings.WashAshore`; `VillageMast.LieAt`). Which are
+  lost and where the rest lie come from the seed, the place come to (to the metre) and the things' ids, not the
+  clock, so the same loss gives the same beach; a part of the raft and the village's new mast are never lost. In a
+  session the joiner lets go and tells the host where it came to (`NetWorld.WashedUpRpc`); the host strews.
+- Proved: `node tools/washup.mjs things` (17 lines ok): a log and the mast (held alone, kept), nothing, one and two
+  bundles (one more on the raft's deck stays aboard), torches, moulds, rolled sails, a bundle and a torch, the new
+  mast, and three (two bundles and the new mast: one bundle lost) twice, the same thing lost and the rest in the
+  same places both times; 16 kept things 5.1 to 38.7 m from where come to, 1.15 to 1.57 m above the sea, every
+  one on the island's ground (none on rock, none inside anything), sand 0.88 to 1.00 under it; hands empty after.
+  Saved after washing up, moved and loaded: every strewn thing where it lay. `StrewnTests` (core and Editor): half
+  lost rounded down for 0 to 6, needed things never lost, the same loss the same choice and places, and on 97
+  beaches round every island of seed 1 the places on dry sand above high water, 5 to 40 m off, 3 m apart (a beach
+  with no room lays the rest beside the player: 162 of 194 beaches at 16 bearings had room for three).
+  Two players (`net.mjs washup`): the joiner held bundles 900 and 901, the host lost 901 and strewed 900 at
+  (138.6, 315.0) 29.1 m from where the joiner came to; both machines end with 2 bundles, 900 Free 0.00 m apart
+  and 902 still aboard 0.00 m apart. Picture: `docs/backlog/pictures/B57/`.
+- Layers: lint (no errors); compile and EditMode tests (all passed, 47 classes); `dotnet test core` (234 passed;
+  the long ones skipped: nothing they test changed); tool tests (73 pass); `washup.mjs` (the old cases as meant)
+  and `washup.mjs things`; build and two players (`net.mjs 30`: rudder 35 on both; `net.mjs washup` above); the
+  quick and whole scripted runs, tip (a9fa345) and branch on one rebuilt scene: quick, tip 9ec2d95a961a (twice the
+  same) and branch 7de1440cd6be, line 0 (upright, 11 deg) and every calm scene the same in every number of the raft
+  and player; the storm 0.93 against 0.92 m/s, carried -6.3 against -6.2 m; sound peaks 1 dB either way. Whole,
+  d0b59030e561 and 47dd6fcd021f: the same up to the storms, small differences from there on (the washed up scene
+  held nothing: came to 3636 against 3651 m from where lost; the woven sail +17% against +13%). After rebasing over
+  B124: compile, EditMode tests (all passed) and the quick run again (b649c0de65ce: line 0 upright, the storm
+  moved by B124 alone: 0.92 to 0.89 m/s against the run before rebasing). Skipped: frame rate (nothing drawn
+  each frame), sailing.mjs (no boat or sea change). The kept tour files are not written again (rebuilt scene).
+- Not proved: why the storm scenes moved a little: none of the new code runs there (nothing is held, nobody washes
+  up before them); the branch's build has one more MonoBehaviour (`NetWashUpTest`), which may change the order
+  things are found in, and the storms are chaotic. How it looks to the user (two pictures).
+- Found on the way: the new mast can be taken up while both hands hold bundles (`VillageMast` checks only
+  `Carrying`), so three things can be held. A loaded save renumbers the one-handed things (ids from 100), and a lost
+  village torch or mould is gone for good (`MakeTorches` only fills missing ids 50 to 55 when the village is built).
+- For the user: "the moment" in the spec is taken as where and with what you are lost, not the clock, so the same
+  loss always gives the same beach; and the raft's parts and the new mast are never lost, so the start can always
+  be finished. Say if either should be otherwise.
