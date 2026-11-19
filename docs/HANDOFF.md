@@ -308,6 +308,8 @@ now; releases only when asked). From 2026-11-16 and 17:
    - Great storms (B107, done): the seas now barely grow with a storm's size, 6.7 to 6.8 m in the open (8 m in the
      stormy seas): should the biggest reach 8 m in the open too?
    - Palms (B92, done): the dark foot and patch: weight or a stain? Frond undersides dark enough?
+   - Grass (B98, done): 18 cm tall enough, bands strong enough? A gust shows pale on grass (dark on water): right?
+   - Ground layers (B93, done): the dry gold-green too yellow? Weather-facing slopes drier still?
    - The study's eight questions (X01, `docs/studies/5e-effects-engine.md`).
    - To play for twenty minutes (P01): nobody has yet.
 
