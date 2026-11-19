@@ -53,9 +53,9 @@ public class PaceTests
         one[Storms.HomeShare] = 1f;
         var two = one;
         two.weatherPace = 2f;
-        double atOne = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.7f, one, 4 * 3600.0, 2.0);
-        double atTwo = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.7f, two, 2 * 3600.0, 2.0);
-        Assert.IsFalse(double.IsNaN(atOne), "the wind reaches 3.7 in the first hours");
+        double atOne = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.9f, one, 4 * 3600.0, 2.0);
+        double atTwo = WeatherAhead.FirstReaches(Seed, Crossing(), 0.0, 3.9f, two, 2 * 3600.0, 2.0);
+        Assert.IsFalse(double.IsNaN(atOne), "the wind reaches 3.9 in the first hours");
         Assert.AreEqual(atOne / 2.0, atTwo, 2.0);
     }
 
