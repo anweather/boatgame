@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CirrusCover: 0.3
+    - _CirrusCover: 0.85
     - _CloudBase: 1500
     - _CloudCoverage: 0.9
     - _CloudDensity: 0.03

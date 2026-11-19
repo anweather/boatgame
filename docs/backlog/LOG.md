@@ -3392,3 +3392,33 @@ entry is in `docs/backlog/README.md`.
   open, idle Editor still costs the graphics card.
 - Found on the way: the full scripted run's kept file (`tools/tour.txt`) had not been written since H02, so a full
   run's diff showed other merges' changes as if new; merges that run only the quick one leave it stale.
+
+## B93 The island's ground has layers, not one flat green (2026-11-18, Done)
+- Did: each island now makes a map of its ground's layers with its ground on its thread (`Look/GroundLayers`, plain
+  C# in the core, a texel a point of the ground's grid): how lush (hollows: ground lying below its surroundings over
+  24 m), how dry (ridges, the slopes facing the side the weather comes from, against `WeatherCells.Steering`, and the
+  top of the island), large soft patches from the island's seed, and worn spots on dry ground. `Land.shader` reads it
+  through `Shaders/GroundLayers.hlsl` (kept apart so B98's grass can take the same colours): deep green in hollows
+  and under the palms' crowns, gold-green on ridges and the weather side, bare earth where it is steep (`n.y` 0.86 to
+  0.68) or worn, rock where steeper as before, broken up by noise at 12, 5 and 2 m. Three new colours on the land's
+  material (`_Lush`, `_Dry`, `_Earth`, set by the builder). Where grass, sand and rock begin is unchanged (`LandLook`).
+- Proved: pictures `docs/backlog/pictures/B93/`, before on the left, after on the right (seed 1, by day,
+  `tools/ground-views.txt`): 1 the home island from 300 m, 2 from 1 km, 3 from the west, 4 a slope ashore, 5 a slope
+  from above, 6 the hilltop looking west, 7 the hilltop looking east over the path. `GroundLayersTests` (core, 4: lush
+  in a hollow and dry on a ridge; the weather side drier than the lee, 0.42 to 0.20, and turned with the weather;
+  soft patches from the seed that differ between seeds with no sharp steps; worn only on dry ground, the same map
+  every time). Frame rate, one run against the tip's on this machine (all within 1%, so one run): island 270.6
+  (273.1), island-ashore 350.6 (351.7), village-night 370.1 (371.1), flax 352.3 (354.7).
+- Layers: lint (no errors); compile with the scene rebuilt and the EditMode tests (all passed, 38 classes); the core
+  tests (161 passed); the quick scripted run (every play line the same, the run's hash unchanged; only the slowest
+  frames moved, the first crossing's 40 to 64 ms, one frame), kept as `tools/tour-quick.txt`; build and two players
+  (`net.mjs` 30: the raft 0.47 m apart at most, 2 players each side, the rudder 35; the builder and a material
+  changed); frame rate on the four island views. Not the full scripted run: no storm, swim or wash-up scene's play is
+  touched and the quick run did not move. Not the tool tests: no tool's code changed (a views file was added).
+- Not proved: how it looks to the user. From 300 m and 1 km the change is small (pictures 1 to 3: the island is
+  mostly palms and sand from the sea, and at 1 km it is in the haze); it shows ashore and from the hill (4 to 7).
+- Found on the way: the slope-ashore view's foreground (picture 4) is the beach's blurry grass edge, much as before:
+  the grass's edge on the sand is `LandLook`'s and was left alone. The scripted run's build writes the version into
+  `ProjectSettings.asset` (0.0.5 to 0.0.7) and the Editor rewrote `Sky.mat`; both put back, not committed.
+- For the user: is the dry gold-green on the ridges and the heights the right amount, or too yellow? Should the
+  weather side be drier still?
