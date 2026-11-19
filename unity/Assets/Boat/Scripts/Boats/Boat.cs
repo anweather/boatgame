@@ -323,6 +323,7 @@ public class Boat : MonoBehaviour
         if (islands == null) islands = FindFirstObjectByType<Islands>();
         Anchor.Step(forces, Mathf.Clamp(anchoring, -1f, 1f), xz => islands != null ? islands.HeightAt(xz) : -1000f, dt);
         Moor();
+        if (TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
         Motor.Apply(forces, seaHeightAt, Rudder.angle);
         // With nobody aboard the sail spills its wind, as a sheet let fly does: it stays up and luffs, and the

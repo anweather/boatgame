@@ -32,6 +32,15 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 - **Tied up (B03):** its mooring rope at the bow ties it to a dock post
   (`Boat.MakeFast`), held at the bow as by a short anchor line that never
   drags.
+- **Safe at the dock (B102):** while tied, `Berth.Upright` holds it upright: it
+  rocks freely to 8 degrees, is pushed back harder past that, and never tips
+  past 18 (its spin further over is taken away), so it never capsizes and a
+  player standing on it stays aboard (a raft's deck slides you off past about
+  20). Only the host runs it (copies feel no water). Untied it is as before.
+  `node tools/dock.mjs [minutes] [--untied]` forces the storm skip point's
+  storm over the village with the raft tied (or laid untied) at the dock:
+  its greatest tilt and roll, the bow's distance from the post, whether it
+  capsized or the line let go, and whether the player stayed aboard.
 - **Its crew's weight (B27):** 75 kg each, weighed where they stand, their
   middle 0.55 m over the deck as they kneel (`ICrew.Place`); the hull's own
   weight is its stats' less one crew member. `CrewStub` is a test's crew

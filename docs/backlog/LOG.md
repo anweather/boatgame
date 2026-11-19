@@ -3235,3 +3235,33 @@ entry is in `docs/backlog/README.md`.
   moment proves little (`--moments`).
 - For the user: are the stars in the water clear and bright enough now? Is half the swell's bend for them the right
   shimmer, or should they move more (or less) with it? Is the night water near enough a mirror toward the horizon?
+
+## B102 A raft tied at the dock rides out any storm (2026-11-18, Done)
+- Did: while a boat is made fast to a dock post, `Berth.Upright` (a plain class, in the core) changes its spin each
+  physics step: free to rock to 8 deg, pushed back harder past it (its tipping spin damped), and never past 18 deg
+  (its spin further over is taken away). Only the host runs it (copies feel no water); untied nothing changes. A
+  raft's deck slides a player off past about 20 deg (`slipRaft` 0.34), so a player standing on it now stays aboard.
+  New measurer `tools/dock.mjs [minutes] [--untied]`: the storm skip point's storm (F8's hurricane sea) forced over
+  the village, the raft tied on 3 m of line (or laid untied), frame by frame. `Quaternion.AngleAxis` added to the
+  core's stand-in for the tests.
+- Proved (`dock.mjs 6`, 6 min of game time, wind level 5.4, the open sea's waves 12.9 m):
+  - Tied, before: tipped to 40.8 deg (7.4 s past 20), rolled to 40.0, bow up to 3.61 m from the post, the player
+    thrown off at 1 s. After: tipped to 18.2 deg (0 s past 20), rolled to 18.2, bow up to 3.55 m, the line held,
+    never capsized, the player aboard throughout.
+  - Untied (`--untied`), before 12.6 deg, drifted 1.02 m; after 12.6 deg, 0.63 m (the hold does not act).
+  - The village's own first three storms (`pace.mjs village --storms 3`, after only): wind level 2.6 to 2.9, waves
+    2.3 to 2.6 m: tipped 5.8 to 6.0 deg, bow at most 3.48 m from the post, the player aboard throughout.
+  - `BerthTests` (core): a steady heel that capsizes it free is held under 20 deg tied; a sudden throw caught under
+    20; free below 8 deg; turning about the vertical left alone.
+- Layers: lint no errors; compile; EditMode tests all passed (33 classes); `dotnet test core` 145 passed; tool tests
+  61 pass; `jump.mjs` as meant (raft alongside the dock, waves 2 to 5); the quick scripted run, the tip's code and
+  the branch's on one rebuilt scene: both 3c7b0b0c2f03, only the slowest frames differ (kept file not written, a
+  rebuilt-scene run); build and two players (`net.mjs 30`: 22 moments, raft at most 0.42 m apart, both see 2, rudder
+  35, blade 35 on both; `net.mjs 70 local jump`: the joiner on the dock and back aboard the tied raft, 112 of 112
+  moments agreed, at most 0.24 m apart; its "raft 22 m apart" pairs moments across the host's skip, as before).
+  Not the full scripted run: its storm scenes are at sea, untied; not frame rate: one torque a physics step.
+- Not proved: how the held roll looks and feels in a storm at the dock (the user's eyes).
+- Found on the way: laid untied at the dock in the forced storm the raft drifts only about 1 m in 6 minutes and
+  tips 12.6 deg: it seems held by the shallows there, not by any line (not looked into).
+- For the user: is 18 deg the right most for "a modest roll"? It is under the 20 at which a raft's deck slides a
+  player off.
