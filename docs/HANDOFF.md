@@ -262,6 +262,10 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
+0. **Release 0.0.7 (the user said yes, 2026-11-18):** when the PC's B92 (palms in the ground) merges, cut it
+   from that tip before anything else (`Version` in `unity/Assets/Boat/Editor/WindowsBuild.cs`, notes in
+   `tools/release.mjs`, build and test, then `node tools/release.mjs alpha` from a clean pushed tree). Then
+   the PC batch-merges the six cloud branches (T14, T17, B119, B95's and H03's plain parts, B107).
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
    started by the curator one task at a time, by id; its order: B73, B74, B82 (rocks), B81 (the path and shrine) and B85 (palm trunks) done, B66
    (fog's look), B87 (the sail hangs in a calm) done, B66 (fog's look) done, then B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
