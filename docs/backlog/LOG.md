@@ -4036,3 +4036,39 @@ entry is in `docs/backlog/README.md`.
     about 0.3 ms of the main thread.
 - For the user: does the gale read right now (the film, `gale-before-after.jpg`)? Should the crests' spray in a gale
   be finer still?
+
+## B41 The view never goes inside the raft, swimming beside it or hanging on its side, B34 folded in (2026-11-19, Done)
+- Did: off a deck the eyes are moved out to 0.17 m from every boat's hull (`Sailor.ClearOfHulls`, the arithmetic in
+  `Play/ViewClear`, built and tested in the core), checked against the hull as drawn (the body is interpolated), as
+  the physics has it and where it will be a frame on (its speed there, at most 0.25 s); eyes already inside go out
+  through the nearest side of its box. Only the view and the body drawn under it move; where the player is and what
+  it reaches are as before. New tool `tools/view-clear.mjs`: 23 cases in play, fair and storm.
+- Proved: `view-clear.mjs` before (tip code) and after, each case's share of frames with the view in something (as
+  the scripted run measures it), the eyes within 0.12 m of a hull as drawn, and the near plane inside a hull. Before:
+  swimming at each side and end, hanging on each side and climbing aboard each side, fair and storm, all 0.0%
+  already; under the deck's edge 1.0, 1.1 and 0.9% in something (0.8 to 1.0% near plane inside), all 0.16% over
+  17,907 frames. After: every case 0.0 / 0.0 / 0.0% over 30,538 frames, the nearest the eyes came 0.15 m (storm,
+  at the bow). The scripted run's swimming and hanging scenes (7, 8, 11, 12) read 0.0% on the tip already on this
+  Mac (the kept `tour.mac.txt`, from bcb4c6d, had 7.7% and 4.1%: later tasks fixed those), and the branch's runs are
+  the tip's exactly: full 9b64d13e10d7 and quick 9b3244b46ad2, the same hash both, line 0 upright (11 deg).
+- Layers: lint (no errors); compile and EditMode tests (all passed, 48 classes; the time limit raised for the run,
+  not committed); `dotnet test core` (238 passed); tool tests (73 pass); `looking-down.mjs`, `rest.mjs`,
+  `jump.mjs` as meant; `wading.mjs` NOT as meant on one line (the start's own sea, 1.2 m standing: 1 switch), the
+  same on the tip's code (below); the quick and full scripted runs, tip and branch on one rebuilt scene (above).
+  After rebasing over W02 and B115: compile, EditMode tests (all passed, 51 classes) and the quick run, the
+  branch and the new tip's code on one rebuilt scene the same: b7f1ad87f298, line 0 upright (11 deg).
+  Again over B136 (game code): compile, EditMode tests (all passed) and the quick run, branch and the new tip's
+  code the same again, 2dd2f9a73dd5 (B136 alone moved the crossing, 6 min 17 s to 7 min 23 s, tipped to 54 deg).
+  Skipped: build and two players (no MonoBehaviour, asset, save or net change; B57's merge ran it); frame rate (one
+  1.2 m overlap test a frame, off a deck only).
+- Not proved: how it looks; two pictures in `docs/backlog/pictures/B41/` (in the storm under the deck's edge, by
+  then swept clear of it, and hanging on to the port side). The B34 case (over the side 3 m off the beam in the
+  storm) swam and hung for 14 s in the before run; in the after runs, and in a run of the tip's code alone, the
+  player was aboard in 0 to 1 s without swimming, so that case tested little after (its hanging is covered by the
+  storm hanging-on and climbing cases).
+- Found on the way: `wading.mjs` fails "the start's own sea, 1.2 m standing" with 1 switch on the tip's code too.
+  The scripted run's scene 8 (swimming at and under the raft) reads aboard 100%: the swimmer is aboard at once, so
+  it no longer swims under the raft; `view-clear.mjs`'s copy of it in the Editor never got aboard in 30 s. Probe's
+  "view in something" is measured in Update with the view of the frame before, against the hull after this frame's
+  physics.
+- For the user: B34's row is left for the curator to close with this one.

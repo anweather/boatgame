@@ -1049,6 +1049,43 @@ public class Sailor : MonoBehaviour, ICrew
 
     static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _);
 
+    static Vector3 ClearOfHulls(Vector3 eye)
+    {
+        int n = Physics.OverlapSphereNonAlloc(eye, ViewClear.Search, overlaps, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var hull = overlaps[i];
+            var body = hull.attachedRigidbody;
+            if (body == null || (hull is MeshCollider mesh && !mesh.convex) || hull.GetComponentInParent<Boat>() == null) continue;
+            var drawn = body.transform;
+            var asDrawn = Matrix4x4.TRS(body.position, body.rotation, Vector3.one) * Matrix4x4.TRS(drawn.position, drawn.rotation, Vector3.one).inverse;
+            var held = asDrawn * hull.transform.localToWorldMatrix;
+            eye = OutOf(hull, held, eye, asDrawn);
+            eye = OutOf(hull, held, eye, Matrix4x4.identity);
+            eye = OutOf(hull, held, eye, Matrix4x4.Translate(ViewClear.Coming(body.GetPointVelocity(eye), GameClock.Step)));
+        }
+        return eye;
+    }
+
+    static Vector3 OutOf(Collider hull, Matrix4x4 held, Vector3 eye, Matrix4x4 into)
+    {
+        var at = into.MultiplyPoint3x4(eye);
+        var nearest = hull.ClosestPoint(at);
+        var outward = Vector3.up;
+        float depth = 0f;
+        if ((at - nearest).sqrMagnitude < 1e-8f)
+        {
+            if (hull is MeshCollider mesh && mesh.sharedMesh != null)
+            {
+                var box = mesh.sharedMesh.bounds;
+                outward = held.MultiplyVector(ViewClear.OutOfBox(held.inverse.MultiplyPoint3x4(at), box.min, box.max, out depth));
+            }
+            else outward = ViewClear.OutOfBox(at, hull.bounds.min, hull.bounds.max, out depth);
+        }
+        var moved = ViewClear.Out(at, nearest, outward, depth, ViewClear.Clear);
+        return eye + into.inverse.MultiplyVector(moved - at);
+    }
+
     static float Ground(Vector3 p, float from, out Collider on)
     {
         int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + from, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
@@ -1335,7 +1372,7 @@ public class Sailor : MonoBehaviour, ICrew
             // On its own feet: the eyes over them, level; a little sway with each stride or stroke.
             bool dived = Under > 0.05f;
             float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
-            var head = transform.position + Vector3.up * (standHeight - lowered + sway) + headBack;
+            var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
             var facing = Quaternion.Euler(pitch, yaw, Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
             view.transform.SetPositionAndRotation(head, facing);
             if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-GameClock.Step / 0.6f));

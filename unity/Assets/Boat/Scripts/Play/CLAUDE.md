@@ -64,6 +64,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.
+- **The view kept out of the hulls** (B41, B34; `ViewClear`, pure C# built in the core): off a deck (swimming,
+  under a deck's edge, hanging on, climbing aboard, wading or ashore beside a boat) the eyes are moved out to
+  `ViewClear.Clear` (0.17 m) from every boat's hull (`Sailor.ClearOfHulls`), measured against the hull as drawn
+  (interpolated), as the physics has it, and where it will be a frame on (its point's speed, at most 0.25 s
+  ahead); eyes already inside go out through the nearest side of its box. Only the view and the body drawn under
+  it move: where the player is, and what it can reach, are as before. `ViewClearTests` (also in the core) and
+  `node tools/view-clear.mjs [--pictures <folder>]` (in play, fair and storm: swimming at each side and end,
+  under the deck's edge, hanging on each side, climbing aboard, over the side 3 m off the beam, the scripted
+  run's scenes 7 and 8: the scripted run's "view in something", the eyes against a hull as drawn and the near
+  plane inside a hull, each 0%).
 - **Climbing aboard** (`Sailor.Board`, both overloads; B56): the player is
   put on the deck in the same frame (`OnDeck`), so the camera never draws a
   frame from where the player was in the boat's old frame (kilometres off,
