@@ -1,0 +1,17 @@
+# Tall clouds (B89): towers and building heads must billow and round off, not stand as flat blocks with vertical
+# streaks.   node tools/sky.mjs <folder> tools/sky-tall-views.txt   (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]
+# A great storm's tower from the home island's hilltop at 30, 15 and 5 km (B122's), a light storm at 20 km.
+hill-30km     2400  15  -15 23  357  175  12  60  humidity=0.3,storm=30@175:0.9
+hill-15km     2400  15  -15 23  357  175  20  60  humidity=0.3,storm=15@175:0.9
+hill-5km      2400  15  -15 23  357  175  38  80  humidity=0.3,storm=5@175:0.9
+hill-20km-light 2400 15 -15 23  357  175  12  60  humidity=0.3,storm=20@175:0.2
+hill-15km-sun 2400  16  -15 23  357  250  15  60  humidity=0.3,storm=15@250:0.9
+# B81's picture 4 (the shrine), and the towers building out to sea east of the hilltop.
+shrine        2400  10.0  -4.0 22.6 359.5 268  -6  55
+top-storm     3000  15.5  -8.0 25.5 361.0  90   3  70
+# Tall clouds near the horizon at noon from the hilltop (B129's flat pale blocks).
+noon-east     2400  12   -15 23  357  110   5  70
+noon-south    2400  12   -15 23  357  150   5  70
+# One tower close up: a middling storm 8 km off, looking up its side.
+close-tower   2400  15  -15 23  357  175  28  70  humidity=0.3,storm=8@175:0.5

@@ -150,12 +150,13 @@ shaft under it, bright-topped, fair sky round it, darker as it nears
   walls (the "grey ceiling"), and the low deck's footprint now stops at the
   deck's own top inside a storm.
 - **Which tops are a storm's:** the regional map is also read blurred over 4 km
-  (`RegionWide`: the shown map has mipmaps, read at mip 2). Where that says a
-  storm is near, the tops are read a second time with the clouds' large wobble
-  (up to 4.5 km, from the billowy noise, which has creases) cut to
-  `StormWobble` (900 m): through the full wobble a narrow tower is folded into
-  slivers (thin pillars) and stands up to 4.5 km off where the storm and its
-  lightning are. A storm's rain and darkness stay on its own ground while it
+  (`RegionWide`: the shown map has mipmaps, read at mip 2). The tops a tower
+  stands by are read through `StormWobble` (900 m), not the clouds' large
+  wobble (up to 4.5 km, from the billowy noise, which has creases): through
+  the full wobble a narrow tower is folded into slivers (thin pillars) and
+  stands up to 4.5 km off where the storm and its lightning are. Since B89
+  that is every tall cloud's field (`towers`, below), and it also tints the
+  storm's darkness round a tower. A storm's rain and darkness stay on its own ground while it
   drifts (B105), so the tower is judged a storm's by the blurred map, which
   reaches it; the old building cell's terms (`tower`, `mass`) give way there.
 - **The anvil** (`Anvil`): a sheet at the storm's summit, 0.1 of the layer
@@ -177,6 +178,47 @@ shaft under it, bright-topped, fair sky round it, darker as it nears
 - `tools/sky-storm-views.txt`: from the home island's hilltop, a great storm
   held exactly 30, 15 and 5 km off, a light and a middling one at 20 km, the
   great one at 40 km, toward the sun, at 11 h and among more cumulus.
+
+## Tall clouds billow (B89)
+
+Every tall cloud (a storm's tower, a building weather cell's heads, an
+island's day cloud) is shaped from one field, `towers` in `Density`:
+
+- **Read without folding.** The weather map's tops are read through the
+  storms' small wobble (`StormWobble`, 900 m), not the clouds' large one
+  (9 km). The large wobble's noise has creases, and 9 km of it folds the
+  map over on itself: a tower 3 km across was pressed into a sliver with
+  straight sides, which drew as the flat pale blocks with vertical streaks
+  near the horizon and the thin pillars (most of those were light storms'
+  towers far off). The low clouds still read the map through the large
+  wobble, as before.
+- **Broad.** The map is read at its mip 1 (2 km) and made 1.6 times stronger
+  (`TowersBroad`), so a tower stands about twice as wide as the weather's
+  spot, a mountain rather than a chimney. `Sky.Ceilings` allows for the
+  1.6 (the march's roof must stay over every top).
+- **Billowing sides.** Above 4% of the cloud layer (`TallBulgeFrom`, full by
+  15%) the place the field is read at is pushed sideways by up to about
+  800 m by 3D noise 3 km across (`TallBulge`, `TallBulgeSize`), the way it
+  pushes turning with height (`TallBulgeTurns`): the side bulges in and out
+  up the height of the tower, as heaped billows, instead of standing as a
+  wall pulled straight up from a flat outline. It is one noise read, paid
+  only near towers (the blurred map says tops or a storm's tower, or an
+  island's day cloud is within the push); the tops' second read only where
+  the blurred map says tops or a storm are near. Two reads (a push each way)
+  cost storm-near 8% of its frame rate.
+- **Rounded tops.** A tall cloud narrows toward its top (`TallTaper`, by the
+  square of how far up it is), so its tops are domes.
+- **A softer base.** The base of a tall cloud and of a storm's low deck
+  curls up toward its edges (`BaseCurl`, about 500 m) and comes in over
+  `BaseSoft`; the deck's outline is broken by the 3 km cells
+  (`DeckRagged`), so the deck is lumps under the tower, not a slab with a
+  straight front.
+- **A feathered anvil:** the anvil's edge is carved by 1.5 km and 600 m
+  noise as well as its 8 km (`AnvilFeather`, `AnvilCarve`) and comes in over
+  a wider edge (`AnvilEdge`).
+- `tools/sky-tall-views.txt`: B122's great storm at 30, 15 and 5 km and the
+  light one at 20 km, toward the sun, B81's shrine view, the towers east of
+  the hilltop, tall clouds at noon from the hilltop, and a tower close up.
 
 ## Fog as it looks (B66)
 

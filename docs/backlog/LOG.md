@@ -3758,3 +3758,32 @@ entry is in `docs/backlog/README.md`.
   this branch too: tilt 0.4 deg at 0.1 s, 5 at 0.34, 31 at 0.6, 75 at 0.93 (the player thrown off), past 90 by
   1.1 s and 150 to 176 deg (upside down) from 1.5 to 3.5 s. Nothing here touches it. The Editor's console also
   held two `ArgumentOutOfRangeException: Index was out of range` before the build (source not looked for).
+
+## B89 Tall clouds billow, not blocks and streaks (2026-11-19, Done)
+- Did: found the cause: every tall cloud (storm towers, building heads) took its height from the weather map read
+  through the clouds' large 9 km wobble, whose noise has creases; it folded the map over on itself and pressed a
+  tower 3 km across into a sliver with straight sides, drawn as flat pale blocks with vertical streaks (B122 cut it to
+  900 m only where a storm is near). Now one field (`towers`, `SkyCommon.hlsl`) shapes every tall cloud: the map read
+  through the small wobble, a mip broader and 1.6 times stronger (towers about twice as wide), its place pushed
+  sideways up to 800 m by 3D noise turning with height (sides bulge in and out), the top tapered to a dome, the base
+  curled up at its edge and softer, the storm's low deck broken into lumps, the anvil's edge feathered. `Sky.Ceilings`
+  allows for the wider towers. The second read of the tops near storms (four reads) is gone; the field tints the
+  storm's darkness instead.
+- Proved: before and after from `tools/sky-tall-views.txt` (new): B81's shrine view, the towers east of the hilltop,
+  tall clouds at noon from the hilltop, B122's storm at 30, 15 and 5 km, a light one at 20 km, toward the sun, and one
+  tower close up (`docs/backlog/pictures/B89/`, 1 to 5). No hard vertical edges or flat block sides in any of them.
+  Thirteen other sky views (`sky-views.txt`'s towers, storms, deck and fair sky, and a great storm's heart four ways)
+  as before except the tall clouds. Frame rate (2560x1440, median of three, the tip's build -> this, Editor closed):
+  fair-sea 369.6 -> 357.9 (-3.2%), island 324.3 -> 313.7 (-3.3%), deck 408.8 -> 400.9 (-1.9%), storm-far 387.6 ->
+  374.9 (-3.3%), storm-near 404.5 -> 379.7 (-6.1%), hurricane 377.5 -> 371.2 (-1.7%); within 7%. The first version
+  cost storm-near 9%: the push's two noise reads were most of it (one read now, only near towers).
+- Layers: lint; compile and the EditMode tests (all passed); `dotnet test core` (217 passed; `Sky.cs` is not in the
+  core); the quick scripted run (hash d5f04e335bf9 as the tip's; slowest frames 71 and 56 ms in two scenes against
+  41 and 18, one-off hitches, not in the bench), kept; bench on the six sky and island views. Not the full run, the
+  long core tests or two players: a shader and the march's roof only, no play, weather numbers, save or scene change.
+- Not proved: how it looks to the user. The towers are wider than before (a mountain, not a chimney): whether too wide
+  is the user's. The anvil's edge is now ragged with small holes (`5-`), which may read as torn rather than soft.
+  The push is not taken out of the march toward the sun (skipping it left the pushed-out billows unshadowed, white
+  blotches), so it is paid there too.
+- Found on the way: none.
+- For the user: do the towers at 15 km (`3-`) and close up (`5-`) read as billowing clouds now?

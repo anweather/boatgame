@@ -957,6 +957,7 @@ public partial class Sky : MonoBehaviour
 
     public const float MidLayerTop = 5350f;
     const int CeilingCells = 32, CeilingReach = 3;
+    const float TowersBroad = 1.6f;
     Texture2D ceilings;
     [System.NonSerialized] float[] ceilingShare, ceilingPx;
     static readonly int CeilingsId = Shader.PropertyToID("_CloudCeilings");
@@ -979,7 +980,7 @@ public partial class Sky : MonoBehaviour
                         storm = (byte)Mathf.Max(storm, px[k].b, (was >> 16) & 255u);
                         rain = (byte)Mathf.Max(rain, px2[k].b, (wasSheets >> 16) & 255u);
                     }
-                float share = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(tops / 255f / 0.8f), 0.85f * Rise((storm / 255f - 0.03f) / 0.75f)));
+                float share = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(Mathf.Min(1f, tops / 255f * TowersBroad) / 0.8f), 0.85f * Rise((storm / 255f - 0.03f) / 0.75f)));
                 if (rain > 0) share = Mathf.Max(share, 0.5f);
                 if (storm / 255f > 0.02f) share = 1f;
                 ceilingShare[cj * CeilingCells + ci] = share;
