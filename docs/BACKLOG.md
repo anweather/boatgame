@@ -66,7 +66,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B124 | Storm seas not white as snow: foam in streaks and on crests, dark water between (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B124-storm-seas-not-white-as-snow.md` |
 | B136 | The broad white smears and ice-like far patches in the gale film (the user): find the effect, make it fine spray and broken foam | S | done | builder (pc) |  |  | `docs/backlog/B136-the-gale-film-smears.md` |
 | B125 | Rain falls along the wind, not fanning out like a jump to light speed (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B125-rain-falls-not-a-jump-to-light-speed.md` |
-| B126 | Lightning lights its cloud softly (no hard oval), and is bright and frequent at a great storm's heart (found filming) | S | doing | builder (pc) |  |  | `docs/backlog/B126-lightning-s-glow-in-the-cloud-and-bright-at-the-heart.md` |
+| B126 | Lightning lights its cloud softly (no hard oval), and is bright and frequent at a great storm's heart (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B126-lightning-s-glow-in-the-cloud-and-bright-at-the-heart.md` |
 | B127 | No hard bright band where the sea meets the sky (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B127-no-hard-bright-band-at-the-horizon.md` |
 | B137 | A storm's cloud deck varies: no even grid of the same bumps from overhead to the horizon (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B137-a-storm-deck-that-varies.md` |
 | B138 | The setting sun breaks through under a storm: where the horizon is clear, its light floods in under the deck (the user) | S | ready | builder (pc) | B127 |  | `docs/backlog/B138-the-sun-breaks-through-under-a-storm.md` |
