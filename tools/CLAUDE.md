@@ -190,7 +190,7 @@ ends with a count a class and the number of classes.
   `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
-  `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs` (T13),
+  `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
   `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
@@ -222,8 +222,8 @@ What reaches into the engine stays apart in its own file of the same class:
 `HullShape.cs` (the meshes) beside `HullPlan.cs` (the shell's numbers),
 `Hull.cs` (the mesh, the settings, the Rigidbody) beside `HullWater.cs` (the
 sums), `UnityBody.cs` beside `IBody.cs`, `Boat.cs` (the Rigidbody, the
-transforms, the sea and islands found, the look) beside `BoatStep.cs` and
-`BoatWeight.cs`. A file
+transforms, the sea and islands found, the berth's hold at the dock, the look)
+beside `BoatStep.cs` and `BoatWeight.cs`. A file
 added to the core must not touch the engine; one that does breaks
 `dotnet build core`.
 
