@@ -3267,3 +3267,37 @@ entry is in `docs/backlog/README.md`.
   tips 12.6 deg: it seems held by the shallows there, not by any line (not looked into).
 - For the user: is 18 deg the right most for "a modest roll"? It is under the 20 at which a raft's deck slides a
   player off.
+
+## B92 Palms sit in the ground and shade it (2026-11-18, Done)
+- Did: a palm's numbers are now plain C# in the core (`Look/PalmPlan`: its lean, where its crown stands, how dark
+  its foot and its fronds' undersides are, and the island's shade map). The trunk's bark (`Palm bark.png`, painted
+  up the whole trunk, clamped) darkens to 0.42 at the foot over the lowest 1.6 m. The fronds have their own material
+  (`Palm frond`; the flax and its bundles keep `Palm leaf`) whose texture is white on a leaflet's top and 0.5 on its
+  underside (each leaflet's two faces sample one or the other). Each island's palms lay a shade map, made with the
+  ground on its thread (0.5 m texels, RG8): `Land.shader` darkens the earth round each foot (to 0.5 at the trunk,
+  gone by 2.1 m times the palm's size) and keeps a share of the sky's light (0.28 under one crown, up to 0.35 under
+  several) off the ground under each crown, centred where its trunk leans to. Not shadows: the sun's own shadow is as
+  it was.
+- Proved: pictures `docs/backlog/pictures/B92/`, before on the left, after on the right, B85's views (seed 1): 1 and
+  2 near by day, 3 near into the dawn sun, 4 near lit by the dawn sun, 5 from 230 m by day, 6 into the sunset, 7 lit
+  by the low dawn sun, 8 a close crop of 1's trunk feet. `PalmPlanTests` (core, 4: the trunk darker toward its foot,
+  the crown placed where the trunk leans and turned with the palm, the shade deepest at the foot and under the crown
+  and gone past their reach, the map holding each palm where it stands, the same for the same palms, nothing between
+  groves); `PlantShapeTests` (2 new: the shade's crown within 1 cm under the built trunk's top, every leaflet a top
+  and an underside, tops facing up). Frame rate, median of three against the tip's on this machine: island 270.5
+  (271.4), island-ashore 350.2 (352.8), village-night 368.1 (368.8), flax 352.4 (354.8), all within 1%.
+- Layers: lint (no errors); compile with the scene rebuilt and the EditMode tests (all passed, 34 classes); the core
+  tests (`dotnet test core`, all passed once a slip in the new test was fixed); the quick scripted run (every line
+  the same but the slowest frames: play unchanged), kept as `tools/tour-quick.txt`; build and two players (`net.mjs`
+  30: the raft 0.47 m apart at most, 2 players each side, the rudder 35; a new material, two textures and the
+  builder changed); frame rate on the four island views. Not the full scripted run: no storm, swim or wash-up
+  scene's play is touched and the quick run did not move. Not the tool tests: no tool changed.
+- Not proved: how it looks to the user (the pictures); whether the shade reads as weight and not as dirt. From 230 m
+  the change is hard to see (pictures 5 to 7).
+- Found on the way: the near views in a low sun (3 and 4) do not repeat: the same view comes out sun-lit or under
+  cloud depending on what was drawn before it in the run, and between Editor sessions (B85's own pair and this
+  task's first "before" differ), so each was taken alone at the start of a run, before and after, to match their
+  light. Rebuilding the scene renumbers its ids, as before; the scene file is the tip's with the one new line
+  (`palmFrond`). Restoring that file under the open Editor left it stuck (the gotcha); killed by its pid and reopened.
+- For the user: is the darker foot and ground patch enough weight, or too much like a stain? Are the undersides now
+  dark enough?

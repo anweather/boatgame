@@ -2,6 +2,8 @@
 // shore and under the water (darker where it is wet), grass and scrub above the beach where the ground
 // is gentle, bare rock where it is steep, and coral brown on the reef and the coral heads (the mesh's
 // colour says where: r reef, g rock, b the hill path's worn earth). Lit by the sun and the sky, with shadows.
+// Palms shade it (B92, PalmPlan): the island's palm shade map darkens the earth round each trunk's foot (r)
+// and keeps the sky's light off the ground under each crown (g).
 Shader "Boat/Land"
 {
     Properties
@@ -11,6 +13,8 @@ Shader "Boat/Land"
         _Rock ("Rock", Color) = (0.3, 0.27, 0.24, 1)
         _Reef ("Reef", Color) = (0.42, 0.33, 0.24, 1)
         _Worn ("Worn earth", Color) = (0.47, 0.39, 0.29, 1)
+        _PalmShade ("Palm shade", 2D) = "black" {}
+        _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -28,6 +32,7 @@ Shader "Boat/Land"
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
         TEXTURE2D(_SeaSmall1);
         TEXTURE2D(_WetSandTex);
+        TEXTURE2D(_PalmShade);
         float4 _WetSandRect, _WetSandLook;
 
         float WetSandSince(float2 xz, out float kept)
@@ -44,6 +49,7 @@ Shader "Boat/Land"
 
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Rock, _Reef, _Worn;
+        float4 _PalmShadeRect;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -139,6 +145,9 @@ Shader "Boat/Land"
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
+                half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
+                color *= 1.0 - palmShade.r;
+
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 // The sun, through the clouds over this ground; and under water (seen from under it, on a
                 // dive) gathered by the waves into bright moving lines on a shallow bed.
@@ -150,7 +159,7 @@ Shader "Boat/Land"
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
                     sunHere *= gathered * gathered * 1.2;
                 }
-                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n);
+                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * (1.0 - palmShade.g);
                 float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral);
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = shine * sandy;

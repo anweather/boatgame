@@ -141,6 +141,10 @@ Since the last handoff:
 - **Palms drawn the right way out** (B85, the user's playtest): the trunks were built inside out (one saw the
   inside of the far side, lit backwards); now round and lit on the sun's side. Every leaflet and flax blade has a face
   each side, so their undersides are no longer lit as their tops. `PlantShapeTests`.
+- **Palms sit in the ground** (B92, the user): a trunk darkens over its lowest metre and a half into a dark patch of
+  earth round its foot, the fronds' undersides are half as bright as their tops, and the sky's light is a little kept
+  off the ground under each crown, so a grove's floor is a shade deeper. Not real shadows, only weight.
+  `PalmPlan` (core), `PalmPlanTests`, `PlantShapeTests`.
 - **In a calm the sail hangs** (B87, found by B73): in a dead calm no wind at all reaches the sail, the pennant,
   smoke or a torch's flame (it was 1 m/s from the bottom of the sea's wind table); the pennant droops as the wind on
   it fails. The waves are made as before. `SeaWeather.still`, `FeltSpeed`; `tools/glass.mjs` sails the raft into it.

@@ -88,11 +88,14 @@ public static class SailingTestBuilder
         var bed = new GameObject("Islands").AddComponent<Islands>();
         // The ground coloured by what it is (sand, grass, rock, reef), and palms behind the beaches.
         bed.material = Mat("Land", Shader.Find("Boat/Land"), Color.white);
-        bed.palmTrunk = Mat("Palm trunk", Lit(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
+        bed.palmTrunk = Mat("Palm trunk", Lit(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(Paint.PalmBark(), clampUp: true));
         bed.palmLeaf = Mat("Palm leaf", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
         bed.palmLeaf.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
+        bed.palmFrond = Mat("Palm frond", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f, texture: Tex(Paint.Frond()));
+        bed.palmFrond.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
         bed.palmTrunk.enableInstancing = true;
         bed.palmLeaf.enableInstancing = true;
+        bed.palmFrond.enableInstancing = true;
 
         // The home village (D6): huts, a fire and a dock on the home island's shore.
         var village = new GameObject("Village").AddComponent<Village>();
@@ -328,7 +331,7 @@ public static class SailingTestBuilder
     }
 
     // A painted texture saved as a PNG in the boat's folder, repeating, and loaded back as the asset.
-    static Texture2D Tex(Texture2D painted)
+    static Texture2D Tex(Texture2D painted, bool clampUp = false)
     {
         string path = $"{Folder}/Textures/{painted.name}.png";
         System.IO.File.WriteAllBytes(path, painted.EncodeToPNG());
@@ -336,6 +339,7 @@ public static class SailingTestBuilder
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
         importer.wrapMode = TextureWrapMode.Repeat;
+        if (clampUp) importer.wrapModeV = TextureWrapMode.Clamp;
         importer.anisoLevel = 4;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);

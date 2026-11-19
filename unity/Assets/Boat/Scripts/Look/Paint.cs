@@ -33,7 +33,18 @@ public static class Paint
 
     /// <summary>Bark round a log, laid out for Unity's cylinder: u round it, v along it. Ridges along the
     /// trunk, broken here and there, a little moss.</summary>
-    public static Texture2D Bark() => Make("Bark", (u, v) =>
+    public static Texture2D Bark() => Make("Bark", BarkAt);
+
+    public static Texture2D PalmBark() => Make("Palm bark", Size, Size * 5, (u, v) =>
+    {
+        float shade = PalmPlan.TrunkShade(v * PalmPlan.BarkLength);
+        var c = BarkAt(u, v * 5f);
+        return new Color(c.r * shade, c.g * shade, c.b * shade);
+    });
+
+    public static Texture2D Frond() => Make("Frond", (u, v) => u < 0.5f ? Color.white : new Color(PalmPlan.Underside, PalmPlan.Underside, PalmPlan.Underside));
+
+    static Color BarkAt(float u, float v)
     {
         float ridges = Mathf.PerlinNoise(u * 40f, v * 3f);
         float cracks = Mathf.PerlinNoise(u * 70f, v * 14f);
@@ -41,7 +52,7 @@ public static class Paint
         float moss = Mathf.SmoothStep(0.6f, 0.8f, Mathf.PerlinNoise(u * 5f + 9f, v * 4f));
         var c = new Color(shade, shade * 0.93f, shade * 0.86f);
         return Color.Lerp(c, new Color(shade * 0.75f, shade * 0.9f, shade * 0.55f), moss * 0.5f);
-    });
+    }
 
     /// <summary>Sail cloth: a fine weave, panels sewn across it, a tape round the edge.</summary>
     public static Texture2D Cloth(int panels = 5) => Make("Cloth", (u, v) =>
@@ -64,13 +75,15 @@ public static class Paint
         return Mathf.Clamp01(1f - Mathf.Sqrt(du * du + dv * dv) / 0.12f);
     }
 
-    static Texture2D Make(string name, System.Func<float, float, Color> paint)
+    static Texture2D Make(string name, System.Func<float, float, Color> paint) => Make(name, Size, Size, paint);
+
+    static Texture2D Make(string name, int width, int height, System.Func<float, float, Color> paint)
     {
-        var texture = new Texture2D(Size, Size, TextureFormat.RGB24, true) { name = name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 };
-        var pixels = new Color[Size * Size];
-        for (int y = 0; y < Size; y++)
-            for (int x = 0; x < Size; x++)
-                pixels[y * Size + x] = paint(x / (float)Size, y / (float)Size);
+        var texture = new Texture2D(width, height, TextureFormat.RGB24, true) { name = name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 };
+        var pixels = new Color[width * height];
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                pixels[y * width + x] = paint(x / (float)width, y / (float)height);
         texture.SetPixels(pixels);
         texture.Apply(true);
         return texture;

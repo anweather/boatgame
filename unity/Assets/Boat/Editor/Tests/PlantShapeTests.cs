@@ -44,6 +44,49 @@ public class PlantShapeTests
     }
 
     [Test]
+    public void PalmFrondsDarkerBeneath()
+    {
+        foreach (bool full in new[] { true, false })
+            for (int seed = 0; seed < 6; seed++)
+            {
+                var mesh = PalmShape.Build(seed, 6f + seed % 4, full);
+                var v = mesh.vertices;
+                var uv = mesh.uv;
+                var t = mesh.GetTriangles(1);
+                float up = 0f, down = 0f;
+                for (int i = 0; i < t.Length; i += 6)
+                {
+                    float u = uv[t[i]].x, back = uv[t[i + 3]].x;
+                    Assert.IsTrue((u == PalmPlan.TopU && back == PalmPlan.UndersideU) || (u == PalmPlan.UndersideU && back == PalmPlan.TopU), $"seed {seed} full {full}: leaflet {i / 6} has a top and an underside");
+                    var face = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]).normalized;
+                    if (u == PalmPlan.TopU) up += face.y; else up -= face.y;
+                    down += 1f;
+                }
+                Assert.Greater(up / down, 0.3f, $"seed {seed} full {full}: the tops face up");
+                Object.DestroyImmediate(mesh);
+            }
+    }
+
+    [Test]
+    public void PalmCrownStandsOverItsTop()
+    {
+        for (int shape = 0; shape < PalmPlan.Shapes; shape++)
+        {
+            var mesh = PalmShape.Build(PalmPlan.Seed(1, shape), PalmPlan.Height(shape), true);
+            var v = mesh.vertices;
+            int ring = 8, top = 9 * ring;
+            var centre = Vector3.zero;
+            for (int k = 0; k < ring - 1; k++) centre += v[top + k];
+            centre /= ring - 1;
+            var foot = new Vector2(3f, -2f);
+            var placed = Quaternion.Euler(0f, 130f, 0f) * (centre * 1.1f);
+            var palm = PalmPlan.Stands(1, shape, foot, 130f, 1.1f);
+            Assert.AreEqual(0f, (palm.crown - (foot + new Vector2(placed.x, placed.z))).magnitude, 0.01f, $"shape {shape}: the crown's shade under the trunk's top");
+            Object.DestroyImmediate(mesh);
+        }
+    }
+
+    [Test]
     public void FlaxBladesHaveAFaceEachSide() => EachTriangleHasItsBack(Flax.Shape(), 0, "flax");
 
     static Vector3 Centre(Vector3[] v, int index, int ring)

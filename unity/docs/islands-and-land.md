@@ -55,6 +55,18 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (B85: the trunks were wound inside out, so one saw the inside of the far
   side, and the leaves' undersides were lit as their tops). Checked by
   `PlantShapeTests`; a new generated shape can be checked the same way.
+- Palms sit in the ground (B92, `Look/PalmPlan`, plain C# in the core): not real shadows, only weight. The
+  trunk's bark (`Paint.PalmBark`, `Palm bark.png`, a tenth of its height a metre, clamped up the trunk) darkens to
+  `FootDark` (0.42) at the foot over `FootRise` (1.6 m). The fronds (`Palm frond`, its own material so the flax
+  and its bundles keep `Palm leaf`) sample `Frond.png` at u 0.25 on a leaflet's top and 0.75 on its underside,
+  which is `Underside` (0.5) as bright. Each island's palms lay a shade map (`PalmPlan.Map`, made with the
+  ground on its thread; texels of 0.5 m over the palms, at most 1024 a side; RG8): r darkens the earth round
+  each foot (`FootDeep` 0.5 at the trunk, gone by `FootReach` 2.1 m times the palm's size), g keeps the sky's
+  light off the ground under each crown (`CrownDeep` 0.28, over the crown's reach, centred where the trunk
+  leans to); palms together add up to 1.25 times one. `Land.shader` reads it (`_PalmShade`,
+  `_PalmShadeRect`, given to the island's ground, rocks and path by a property block; without it, nothing).
+  `PalmPlanTests` (core), `PlantShapeTests` (the crown over the trunk's top, each leaflet a top and an
+  underside).
 - `IslandRocks` (B82): the rocks on the land, built with the ground on the
   same thread. Outcrops on the high ground, boulders on steep slopes (and a
   few lone ones on the grass), scree at the foot of steep ground, stones on

@@ -17,8 +17,8 @@ using UnityEngine.Rendering;
 public class Islands : MonoBehaviour
 {
     public Material material;
-    [Tooltip("The palms' trunk and fronds.")]
-    public Material palmTrunk, palmLeaf;
+    [Tooltip("The palms' trunk and fronds, and the flax's leaves.")]
+    public Material palmTrunk, palmLeaf, palmFrond;
     [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
     public int seed = 1;
     [Tooltip("An island is built when its ground comes this near the view (m), and dropped past the second distance.")]
@@ -29,6 +29,7 @@ public class Islands : MonoBehaviour
     /// <summary>The islands in the scene, if there are any.</summary>
     public static Islands Instance { get; private set; }
 
+    static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     struct PalmAt
@@ -50,6 +51,7 @@ public class Islands : MonoBehaviour
         public Unity.Mathematics.float4[] shore;
         public Unity.Mathematics.float4[] shoreWays;
         public List<PalmAt> palms;
+        public PalmPlan.ShadeMap shade;
         public List<Vector3> flax;
         public IslandRocks.Made rocks;
         public Vector3[] pathVerts, pathNormals;
@@ -64,7 +66,7 @@ public class Islands : MonoBehaviour
         public Task baking;
         public GameObject root;
         public Mesh mesh, far, rocks, rocksFar, path;
-        public Texture2D map, ways;
+        public Texture2D map, ways, shade;
         public Vector4 mapRect;
         public SurfBed bed;
         public MeshCollider collider, rockCollider;
@@ -362,7 +364,13 @@ public class Islands : MonoBehaviour
         }
         g.flax = Flax.Stands(plan);
         var clearOf = new List<Vector2>();
-        foreach (var p in g.palms) clearOf.Add(new Vector2(p.at.x, p.at.z));
+        var standing = new List<PalmPlan.Standing>();
+        foreach (var p in g.palms)
+        {
+            clearOf.Add(new Vector2(p.at.x, p.at.z));
+            standing.Add(PalmPlan.Stands(worldSeed, p.shape, new Vector2(p.at.x, p.at.z), p.turn, p.size));
+        }
+        g.shade = PalmPlan.Map(standing);
         foreach (var f in g.flax) clearOf.Add(new Vector2(f.x, f.z) - plan.centre);
         g.rocks = IslandRocks.Build(plan, g.heights, n, step, clearOf);
         if (plan.path != null) Worn(plan, g);
@@ -492,6 +500,20 @@ public class Islands : MonoBehaviour
             worn.shadowCastingMode = ShadowCastingMode.Off;
             nearParts.Add(worn);
         }
+        if (g.shade != null)
+        {
+            b.shade = new Texture2D(g.shade.width, g.shade.height, TextureFormat.RG16, false, true)
+            {
+                name = "Palm shade", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
+            };
+            b.shade.SetPixelData(g.shade.rg, 0);
+            b.shade.Apply(false, true);
+            var shading = new MaterialPropertyBlock();
+            shading.SetTexture(PalmShadeId, b.shade);
+            shading.SetVector(PalmShadeRectId, new Vector4(g.shade.corner.x, g.shade.corner.y, g.shade.Per.x, g.shade.Per.y));
+            foreach (var part in nearParts) part.SetPropertyBlock(shading);
+            foreach (var part in farParts) part.SetPropertyBlock(shading);
+        }
         var lod = b.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
         lod.RecalculateBounds();
@@ -526,12 +548,11 @@ public class Islands : MonoBehaviour
                 palmFarShapes = new Mesh[5];
                 for (int i = 0; i < 5; i++)
                 {
-                    float height = Mathf.Lerp(5.5f, 9.5f, i / 4f);
-                    palmShapes[i] = PalmShape.Build(seed * 31 + i, height, true);
-                    palmFarShapes[i] = PalmShape.Build(seed * 31 + i, height, false);
+                    palmShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), true);
+                    palmFarShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), false);
                 }
             }
-            var materials = new[] { palmTrunk, palmLeaf };
+            var materials = new[] { palmTrunk, palmFrond != null ? palmFrond : palmLeaf };
             foreach (var p in g.palms)
             {
                 var palm = new GameObject("Palm") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
@@ -609,7 +630,7 @@ public class Islands : MonoBehaviour
 
     static void Drop(Built b)
     {
-        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.rocks, b.rocksFar, b.path, b.map, b.ways })
+        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.rocks, b.rocksFar, b.path, b.map, b.ways, b.shade })
             if (o != null)
             {
                 if (Application.isPlaying) Destroy(o);
