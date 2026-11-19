@@ -70,6 +70,12 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   vertex stage works it out (`SeaWaves.hlsl`'s `SeaSurface`) against the
   island's bed (`_SeaBed`, the ground's grid), only on the band from 0.6 m
   under the still water to 2 m over it; -1 where no island's bed is known.
+  Each frame it hands the kernel the sea's textures itself (`_SeaBed`,
+  `_SeaShoreWay`, `_SeaStorms`, `WetSand.BindSeaTextures`), a black one for
+  any not there: an island's bed is dropped when the island goes out of
+  reach (a skip to the flax island) and is not made yet at the start, and
+  a kernel run without it says "Property (_SeaBed) ... is not set" (B113,
+  `WetSandBindingTests`).
   `Land.shader` reads it (`_WetSandTex`, `_WetSandRect`, `_WetSandLook`):
   the sand darker the sooner the sea left it, dry after `dries` (75 s), and
   shiny for the first few seconds (`shineLasts`, 5 s: the sun's glint and the

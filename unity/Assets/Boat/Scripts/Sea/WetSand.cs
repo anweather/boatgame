@@ -25,6 +25,7 @@ public class WetSand : MonoBehaviour
 
     static readonly int PrevId = Shader.PropertyToID("_Prev"), NextId = Shader.PropertyToID("_Next"), WindowId = Shader.PropertyToID("_Window"), MovedId = Shader.PropertyToID("_Moved"),
         TexId = Shader.PropertyToID("_WetSandTex"), RectId = Shader.PropertyToID("_WetSandRect"), LookId = Shader.PropertyToID("_WetSandLook");
+    static readonly int[] SeaTextureIds = { Shader.PropertyToID("_SeaBed"), Shader.PropertyToID("_SeaShoreWay"), Shader.PropertyToID("_SeaStorms") };
 
     public static WetSand Instance { get; private set; }
 
@@ -79,12 +80,22 @@ public class WetSand : MonoBehaviour
         compute.SetVector(MovedId, new Vector4(movedX, movedZ, dt, longest));
         compute.SetTexture(step, PrevId, now);
         compute.SetTexture(step, NextId, next);
+        BindSeaTextures(compute, step);
         compute.Dispatch(step, size / 8, size / 8, 1);
         (now, next) = (next, now);
         rect = new Vector4(corner.x, corner.y, 1f / (size * texel), 1f);
         Shader.SetGlobalTexture(TexId, now);
         Shader.SetGlobalVector(RectId, drawn ? rect : Vector4.zero);
         Shader.SetGlobalVector(LookId, new Vector4(dries, shineLasts, longest, 0f));
+    }
+
+    public static void BindSeaTextures(ComputeShader compute, int kernel)
+    {
+        foreach (int id in SeaTextureIds)
+        {
+            var t = Shader.GetGlobalTexture(id);
+            compute.SetTexture(kernel, id, t != null ? t : Texture2D.blackTexture);
+        }
     }
 
     public static float Wetness(float since, float dries) => since < 0f ? 0f : Mathf.Pow(Mathf.Clamp01(1f - since / dries), 1.5f);

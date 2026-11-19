@@ -3733,3 +3733,28 @@ entry is in `docs/backlog/README.md`.
   island; rest.mjs, which does not, had none. Nothing here touches the sea bed or the wet sand; not checked on the tip (B113 is that warning).
 - For the user: is C (and the pad's east button) right for rest? Should lying back turn the view to the sky, as
   it does?
+
+## B113 The wet sand's compute shader warning (2026-11-19, Done, the Mac)
+- Did: the wet sand's kernel read the island's bed (`_SeaBed`) from a global texture that was not there at the
+  start and was destroyed when its island went out of reach (a skip to the flax island drops the starting
+  island), so the kernel ran without it and Unity said "Property (_SeaBed) at kernel index (0) is not set". Now
+  `WetSand` hands the kernel each sea texture it reads (`_SeaBed`, `_SeaShoreWay`, `_SeaStorms`) every frame,
+  a black one for any not there (`WetSand.BindSeaTextures`); with no bed known the kernel already marks the
+  square unknown (-1), so nothing drawn changes.
+- Proved: `WetSandBindingTests` (a fresh copy of the kernel, the bed's texture destroyed, no bed rect) passes, and
+  fails with the bind taken out (the same "_SeaBed ... is not set" error). Before the fix `carry.mjs` said
+  "errors in the console: 1 (Compute shader (WetSand): Property (_SeaBed) ... is not set)"; after, `carry.mjs` and
+  `looking-down.mjs` both "as meant", 0 errors. `beach.mjs` as meant (22 of 22 places wet where the sea reached,
+  drying 0.46 at 30 s, dry at 91 s, prints kept and taken as before), 0 errors. A build (`build.mjs`) run through
+  the bench's `fair-sea`, `island` and `flax` views (the skip to the flax island) and a plain wrecked start of 45 s:
+  no `_SeaBed` line in either player log. Logs: `/Users/anweather/boatgame-logs/B113/` on the Mac.
+- Layers: lint; compile and the EditMode tests (all passed); tool tests (72 pass, nothing under tools/ changed);
+  the quick scripted run, tip and branch on one rebuilt scene: the same hash, a31c0f96b934; a build and its log.
+  Skipped: the core tests (WetSand is not in the core), two players (nothing shared or saved changed), frame rate
+  (one more SetTexture call a frame), the full scripted run (the quick one did not move).
+- Not proved: the wet sand's pictures were not taken again; the beach's numbers are unchanged and with a bed
+  bound the kernel is given the same textures as before.
+- Found on the way: the starting raft in Play mode in the Editor (begun aboard) capsizes in its first second on
+  this branch too: tilt 0.4 deg at 0.1 s, 5 at 0.34, 31 at 0.6, 75 at 0.93 (the player thrown off), past 90 by
+  1.1 s and 150 to 176 deg (upside down) from 1.5 to 3.5 s. Nothing here touches it. The Editor's console also
+  held two `ArgumentOutOfRangeException: Index was out of range` before the build (source not looked for).
