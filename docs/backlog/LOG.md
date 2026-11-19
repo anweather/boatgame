@@ -4206,3 +4206,49 @@ entry is in `docs/backlog/README.md`.
     the same numbers are two different places on the hill.
 - For the user: under a storm the horizon is now a dim grey haze; is it dim enough, or too dark, at the heart of a
   great storm (`storm-great-*`)?
+
+## B137 A storm's cloud deck that varies (2026-11-19, the PC)
+- Did: the even grid in the user's frame was one 1.5 km noise carving the deck's base everywhere, and that noise
+  repeats every 1.5 km, so from overhead to the horizon the same three lumps tiled the sky. A deck (all of a storm's
+  low deck) is now varied from beneath by slow noise, not by the weather map, so it varies even where the weather is
+  the same everywhere: darker heavy masses and lighter thin stretches (`DeckHeavyAt`), small 1 km lumps in some
+  places and broad 2.4 km ones in others, all read pushed about by up to 5 km so the tiles never line up, carved
+  smooth in places and rough in others, and ragged scud under a lifted base in places (`ScudAt`). A great storm's
+  heart goes to heavy and keeps its plain carving, so it stays closed and dark (B123). `SkyCommon.hlsl`, `Density`.
+  The dark smooth oval with a hard outline under the deck in the user's frame (B126's "hard flat outline from
+  beneath" there) was not the deck: it was the west island's own day cloud. An island now builds no day cloud under
+  a storm where the camera is, as its sea breeze is already stilled (`Sky.LandClouds`, `LandAndSeaBreeze.Stilled`).
+- Proved:
+  - Pictures, before (the tip, 25caa7b) and after, 16:9, `docs/backlog/pictures/B137/`: the user's 15:30 hill view
+    (`user-view-1530-*`, B125's `cloud-rays-no-rain.jpg` view: `film-weather.mjs --at -15,23,357 --yaw 240`,
+    held weather), and from `tools/sky-deck-views.txt` (new) the hilltop and the raft under the light storm (B125's
+    weather, darkness 0.6) looking along and up (`hill-light-1530-*`, `hill-light-up-*`, `raft-light-*`,
+    `raft-light-up-*`) and under a great storm (darkness 1, size 0.96: `hill-great-*`, `raft-great-up-*`);
+    `user-view-1530-before-after.jpg` stacks the user's view. No grid in any after picture; the user's view's
+    oval is gone.
+  - The deck stays as dark: the mean of the top 40% of each picture (0 to 255) before -> after: user's view 71 ->
+    76, hill 76 -> 79, raft 76 -> 79, looking up 79 -> 79 and 83 -> 81, great storm 58 -> 59 and 60 -> 60, the
+    heart of the stormy seas looking up 88 -> 87.
+  - Unchanged where it should be (tip against branch, 18 views): `sky-views.txt`'s fair sky, towers, real storms and
+    decks, cold front, front; `sky-heart-views.txt`'s heart looking north and west, held over the eye and 6 km out
+    (closed and dark as before); B127's storm 15 km off, the deck at dusk, the fair low sun's rays.
+- Frame rate (build, 2560x1440, 20 s a view, median of three, the tip -> the branch, built and run back to back):
+  fair-sea 341.7 -> 345.8, deck 388.4 -> 367.6 (-5.4%), storm-near 371.4 -> 373.9, hurricane 346.2 -> 342.8
+  (-1.0%), the-storm 371.1 -> 351.4 (-5.3%). Within 7%. A first version cost the-storm 6 to 9%; the deck's extra
+  reads now come after the early returns and reuse the noise already read.
+- Layers: lint (no errors); compile and the EditMode tests (51 classes, all passed); `dotnet test core` (255 passed; nothing of the
+  core changed, `LandAndSeaBreeze` only called); frame rate (above); the build (succeeded); the spec's pictures.
+  The quick scripted run (hash 5362e66f1975, the kept one's: only the slowest frames differ, kept). Skipped: the long core tests, sailing.mjs, the full run and two players (looks only: a shader and the
+  islands' clouds under a storm, no weather numbers, play, save, net or scene change).
+- Not proved: how it looks to the user in motion (stills only). The scud is faint: a few ragged darker shreds under
+  the deck in places, not a clear lower layer; the numbers (`DeckLift`, `ScudCover`) and the deck's heavy and thin
+  densities are chosen to look right in these views, not worked out. B138 (the sun under the deck's edge) is not
+  touched: the deck's gaps and edges come from the weather as before.
+- Found on the way:
+  - `sky.mjs`'s weather (`Sky.force`) breaks the held weather into patches (`ForcedAt`) and turns the islands'
+    clouds off, so its storm views never showed the grid or the oval; `film-weather.mjs` (and the bench views) hold
+    the weather the same everywhere and keep the islands' clouds. The user's frame came from the second.
+  - The deck views from the seed's own weather (`sky-views.txt`, `deck-up`) are a flat featureless grey from beneath,
+    before and after: that deck is the grey veil and rain sheet, not the low deck this task varies.
+- For the user: in `user-view-1530-after.jpg` and `raft-light-up-after.jpg`, does the storm's deck read as a storm's
+  base now (heavy masses, lighter lumpy stretches), or too smooth or too blotchy?
