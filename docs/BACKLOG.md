@@ -71,6 +71,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B137 | A storm's cloud deck varies: no even grid of the same bumps from overhead to the horizon (the user) | S | done | builder (pc) |  |  | `docs/backlog/B137-a-storm-deck-that-varies.md` |
 | B139 | No false reflection at the horizon: the sea's far strip takes the haze, not a copy of the sky (the user, after B127) | S | doing | builder (pc) | B127 |  | `docs/backlog/B139-no-false-reflection-at-the-horizon.md` |
 | B138 | The setting sun breaks through under a storm: where the horizon is clear, its light floods in under the deck (the user) | S | ready | builder (pc) | B127, B139 |  | `docs/backlog/B138-the-sun-breaks-through-under-a-storm.md` |
+| B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
+| X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | ready | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
 | B141 | The biggest great storms raise 10 m seas, in the open sea too (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B141-great-storms-reach-10-m.md` |
 | B142 | Storms come at uneven times, not on an exact beat, always from the seed (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B142-storms-at-uneven-times.md` |
