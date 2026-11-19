@@ -46,10 +46,19 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `Graphics.RenderMesh`) takes the cells of the ground's grid within `GrassPlan.Reach` + `MovedBy` (30 m) of the
   view (`GrassPlan.Near`, plain C#, rebuilt when the view has moved `MovedBy`, 6 m) and draws them
   `GrassPlan.Shells` (8) times with `Grass.shader` (the `Grass` material, made by the builder), each shell
-  `_GrassShell` of `Tall` (0.18 m) up the ground's normal, the higher ones leaning down the wind and swaying
+  `_GrassShell` of the grass's height up the ground's normal, the higher ones leaning down the wind and swaying
   (`_GrassSway`: a flutter phase from the clock, the height, and the fade from `FadeFrom` 12 m to `Reach` 24 m).
-  Each shell is cut into blades by noise (19 cells a metre, each a thin tilted blade of its own height, tapering),
-  coloured by the ground's layers (`GroundTurf`) and the wind, darker at the foot. None where the land's shader has
+  **How tall (B130):** about knee height: `Tall` (0.45 m) in the lush hollows, two thirds of it (0.30 m) on the dry
+  ground, down to a third by paths and bare earth (the same cover that thins it), and a soft clumping noise (at
+  about 4 and 9 m) makes stands taller and shorter; taller grass is laid over further by the wind. **No gaps
+  between the shells:** each shell is drawn as a slab `Slab` (an eighth) of the height deep: the blade is tested
+  along the view's ray from the shell down to the one below (`_GrassSlab`, at most 9 cm of ground), so from a
+  low angle the shells join into solid blades. **Not in a grid:** the blades come from three lattices of unrelated
+  size and turn (17, 13.3 and 21.7 cells a metre, turned 0, 35 and 105 degrees), each blade jittered in its cell,
+  with its own height, turn and lean from the cell's hash (nothing random), in tufts and thin patches from a noise
+  at about 0.7 m. The test for green ground is made at the vertices (cheaper; the grass's edge on the sand is
+  as soft as the ground's grid). Each blade tapers, coloured by the ground's layers (`GroundTurf`) and the wind,
+  darker at the foot. None where the land's shader has
   no grass (`GroundGreen`, `GroundBare`, the layers' bare earth, the reef), and none where `GrassPlan.Clear` says
   (the patch's vertex colour a): the village (1.25 times its round), the way to the dock, the hill path and round the
   shrine, under 0.9 m. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench

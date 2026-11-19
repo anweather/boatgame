@@ -3597,3 +3597,31 @@ entry is in `docs/backlog/README.md`.
   67%), in its own commit. The long fog tests now take about 3.5 min.
 - For the user: a 7:00 start lands the scripted first trip at 15:00, not before 14:00. Is 7:00 right, or should
   it be 6:00 (landing about 14:00, but starting at sunrise)? It is one number, `PaceSettings.NewWorldHour`.
+
+## B130 Taller grass, and not in a grid (2026-11-18, Done)
+- Did: the shell grass is now about knee height: up to 45 cm in the lush hollows, about 30 on dry ground, down to a
+  third by paths and bare earth, with soft stands of taller and shorter grass (noise at about 4 and 9 m); taller grass
+  is laid over further by the wind. The gaps between the eight shells that tall grass would show from a low angle are
+  closed by drawing each shell as a slab: each blade is tested along the view's line from its shell down to the one
+  below, so the layers join into solid blades from any angle (no more shells, no more draws). The blades no longer
+  sit on one grid: they come from three lattices of unrelated size and turn (17, 13.3 and 21.7 a metre, turned 0, 35
+  and 105 degrees), each blade jittered in its cell with its own height, turn and lean from its hash (nothing random),
+  in tufts and thin patches. `Grass.shader` (`_GrassSlab`), `GrassPlan.Tall`, `Slab`, `GrassShells`.
+- Proved: pictures `docs/backlog/pictures/B130/` (seed 1, by day, `tools/grass-views.txt` with three new views):
+  1 to 3 B98's slope ashore, hilltop and slope going down, before (left) and after; 4 low across a slope, 5 at standing
+  eye height on the hill's shoulder, 6 looking down at 55 degrees there (no rows or repeat in any); 7 the first trip's
+  gust running over the hill (four moments 2 s apart). A film, 18 s at 24 fps frame by frame on the game clock (low
+  across a slope in a 6 m/s wind, walking on the shoulder, the gust from the hilltop), given to the curator (not
+  committed). Frame rate, median of three against the tip's median of three on this machine (2560x1440): island
+  270.4 (270.3, 0.0%), island-ashore 332.6 (341.7, -2.7%), village-night 366.6 (366.9, -0.1%), flax 323.4 (333.2,
+  -2.9%), all within 7%. A first try with eight more shells close to the view cost flax 26% (247.7) and was dropped
+  for the slab.
+- Layers: lint (no errors); compile and the EditMode tests (all passed); the core tests (178 passed); the quick
+  scripted run (every play line and the run's hash the same, 344329986897; only the slowest frames moved), kept as
+  `tools/tour-quick.txt`; frame rate on four island views. Not the full scripted run: no storm, swim or wash-up play
+  changed and the quick run did not move. Not build and two players: no sharing, save, builder or new MonoBehaviour
+  (the shader and two plain classes only); B98 ran it two merges ago. Not the tool tests: no tool's code changed.
+- Not proved: how it looks and moves to the user. The grass's edge on the sand is now as soft as the ground's grid
+  (the test for green ground moved to the vertices to pay for the slab).
+- Found on the way: none.
+- For the user: is knee height right, and do the tufts and thin patches read as grass, not a grid?

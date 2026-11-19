@@ -155,6 +155,9 @@ Since the last handoff:
   ground cut into blade tips lean and sway with the same wind, none in the village, on the path or on sand and rock.
   `GrassPlan` (core), `GrassWind.hlsl`, `Grass.shader`, `GrassShells`; `GrassPlanTests`; pictures
   `tools/grass-views.txt`; `-no-grass` leaves the shells out.
+- **The grass is knee high and scattered** (B130, the user): up to 45 cm in the lush hollows, 30 on dry ground,
+  shorter by paths and bare earth, in tufts and thin patches, bending further as it is taller; each shell is drawn
+  as a slab so no gaps show from a low angle, and the blades come from three unrelated lattices, so no rows or grid.
 - **The clouds move smoothly, never jump** (B129, the user): each new bake of the weather the clouds read (every
   0.5 s of game time) comes in over the next 0.5 s instead of at once, and the cirrus, the veils' dimming and the fog's
   grey follow the weather over 0.25 s. `WeatherMapBlend` (core), `Sky`; `WeatherMapBlendTests`.

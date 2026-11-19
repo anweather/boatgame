@@ -7,7 +7,8 @@ using UnityEngine;
 public static class GrassPlan
 {
     public const int Shells = 8;
-    public const float Tall = 0.18f, FadeFrom = 12f, Reach = 24f, MovedBy = 6f, BandLength = 9f, Period = 256f;
+    public const float Tall = 0.45f, FadeFrom = 12f, Reach = 24f, MovedBy = 6f, BandLength = 9f, Period = 256f;
+    public const float Slab = 1f / Shells;
     public const float FlutterEvery = 1.9f, Lowest = 0.9f, VillageOut = 1.25f, VillageFade = 0.18f, DockAlong = 60f, DockWide = 5f;
     public const float PathFade = 1.2f, TopOut = 1.6f, HighestEye = 120f;
     public static readonly float[] BandSpeeds = { 1.5f, 3f, 6f, 12f };

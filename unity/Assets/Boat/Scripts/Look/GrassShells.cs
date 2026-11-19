@@ -7,7 +7,7 @@ public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
 
-    static readonly int ShellId = Shader.PropertyToID("_GrassShell");
+    static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab");
 
     readonly IslandPlan plan;
     readonly Vector3[] verts, normals;
@@ -33,6 +33,7 @@ public sealed class GrassShells
             shells[s] = new MaterialPropertyBlock();
             shade(shells[s]);
             shells[s].SetFloat(ShellId, (s + 1f) / shells.Length);
+            shells[s].SetFloat(SlabId, GrassPlan.Slab);
         }
     }
 

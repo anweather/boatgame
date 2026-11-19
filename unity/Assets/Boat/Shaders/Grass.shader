@@ -1,6 +1,7 @@
-// The shells of grass near the view (B98, GrassPlan.cs, drawn by Islands): thin copies of a patch of the ground
-// stacked just above it, each cut into blade tips by noise, coloured from the ground's layers, leaning and swaying
-// with the wind over the grass (GrassWind.hlsl), thinning out with distance and none where the land has no grass.
+// The shells of grass near the view (B98, B130, GrassPlan.cs, drawn by Islands): thin copies of a patch of the ground
+// stacked just above it, each cut into blade tips scattered on three unrelated lattices, in tufts and thin patches,
+// coloured from the ground's layers, leaning and swaying with the wind over the grass (GrassWind.hlsl), thinning out
+// with distance and none where the land has no grass.
 Shader "Boat/Grass"
 {
     Properties
@@ -14,6 +15,7 @@ Shader "Boat/Grass"
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
         _GrassShell ("Shell's height", Float) = 0.5
+        _GrassSlab ("Shell's depth", Float) = 0.125
     }
     SubShader
     {
@@ -42,7 +44,7 @@ Shader "Boat/Grass"
             CBUFFER_START(UnityPerMaterial)
             half4 _Grass, _Lush, _Dry, _Earth;
             float4 _PalmShadeRect, _GroundLayersRect;
-            float _GrassShell;
+            float _GrassShell, _GrassSlab;
             CBUFFER_END
 
             struct Attributes
@@ -61,7 +63,8 @@ Shader "Boat/Grass"
                 half3 ambient : TEXCOORD3;
                 float4 grow : TEXCOORD4;
                 half fogFactor : TEXCOORD5;
-                float2 ground : TEXCOORD6;
+                float slab : TEXCOORD6;
+                float3 normalWS : TEXCOORD7;
             };
 
             Varyings Vert(Attributes input)
@@ -74,15 +77,17 @@ Shader "Boat/Grass"
                 float bare = GroundBare(input.color.g, n.y, rough, input.positionOS.y);
                 half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
                 GroundLayer layer = GroundLayersAt(q, _GroundLayersRect, n.y, palmShade.g);
+                float clump = GroundNoise(q * 0.27 + 5.3) * 0.6 + GroundNoise(q * 0.113 + 17.9) * 0.4;
                 float cover = (1.0 - bare) * (1.0 - layer.earth) * (1.0 - input.color.r) * input.color.a;
                 float far = distance(ground, _WorldSpaceCameraPos);
                 float fade = 1.0 - smoothstep(_GrassSway.z, _GrassSway.w, far);
                 GrassWindHere wind = GrassWindAt(q, ground.xz);
                 float h = _GrassShell;
-                float tall = _GrassSway.y * (0.55 + 0.45 * layer.lush) * (1.0 - 0.35 * layer.dry);
+                float grown = (0.75 + 0.25 * layer.lush) * (1.0 - 0.33 * layer.dry) * lerp(0.3, 1.0, smoothstep(0.15, 0.85, cover)) * saturate(0.62 + 0.55 * clump);
+                float tall = _GrassSway.y * grown;
                 float sway = sin(_GrassSway.x + dot(ground.xz, wind.way) * 0.9 + rough * 6.0) * (0.15 + 0.35 * saturate(wind.speed / 8.0));
-                float lay = (0.12 + 1.1 * wind.bend + 0.25 * sway) * tall * h * h;
-                float3 p = ground + n * (tall * h * (1.0 - 0.4 * wind.bend)) + float3(wind.way.x, 0.0, wind.way.y) * lay;
+                float lay = (0.12 + 1.1 * wind.bend + 0.25 * sway) * tall * (0.5 + 0.9 * grown) * h * h;
+                float3 p = ground + n * (tall * h * (1.0 - (0.25 + 0.3 * grown) * wind.bend)) + float3(wind.way.x, 0.0, wind.way.y) * lay;
                 o.positionWS = p;
                 o.positionCS = TransformWorldToHClip(p);
                 o.local = q;
@@ -90,31 +95,71 @@ Shader "Boat/Grass"
                 o.turf = GrassBent(turf, wind.bend * h) * (1.0 - palmShade.r);
                 Light light = GetMainLight();
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
-                o.grow = float4(cover * fade, h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), 0.0);
+                float green = GroundGreen(input.positionOS.y, n.y, rough, GroundNoise(q * 0.06)) - 0.25;
+                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
-                o.ground = float2(input.positionOS.y, n.y);
+                o.normalWS = n;
+                o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);
                 return o;
+            }
+
+            struct GrassTip
+            {
+                float inside, s, top;
+            };
+
+            void GrassTipIn(float2 q, float2 down, float2 across, float scale, float salt, float h, float slab, float grow, float tuft, inout GrassTip best)
+            {
+                float2x2 toCell = float2x2(across.x, across.y, -across.y, across.x) * scale;
+                float2 cell = mul(toCell, q) + salt;
+                float2 reach = mul(toCell, down);
+                float2 id = floor(cell + 0.5 * reach) + salt;
+                float s = GroundHash(id + 71.3);
+                float r = GroundHash(id);
+                float top = (0.3 + 0.7 * r) * tuft;
+                if (s > grow || h - slab > top) return;
+                float f = min(h, top) / top;
+                float2 jitter = float2(GroundHash(id + 13.1), GroundHash(id + 29.7)) - 0.5;
+                float2 lean = float2(GroundHash(id + 43.9), GroundHash(id + 57.3)) - 0.5;
+                float turn = GroundHash(id + 5.7) * 6.2832;
+                float c = cos(turn), sn = sin(turn);
+                float2 a = cell - (id - salt) - 0.5 - jitter * 0.3 - lean * 0.6 * f;
+                a = float2(a.x * c + a.y * sn, (a.y * c - a.x * sn) * 2.6);
+                float2 b = float2(reach.x * c + reach.y * sn, (reach.y * c - reach.x * sn) * 2.6);
+                float along = saturate(-dot(a, b) / max(dot(b, b), 1e-6));
+                float inside = 0.32 * (1.0 - f) + 0.035 - length(a + b * along);
+                if (inside > best.inside)
+                {
+                    best.inside = inside;
+                    best.s = s;
+                    best.top = top;
+                }
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
-                float2 cell = input.local * 19.0;
-                float2 id = floor(cell);
-                float r = GroundHash(id);
-                float s = GroundHash(id + 71.3);
-                float h = input.grow.y;
-                float top = 0.3 + 0.7 * r;
-                clip(top - h);
-                clip(input.grow.x - s);
-                float turn = GroundHash(id + 5.7) * 6.2832;
-                float2 at = frac(cell) - 0.5 - (float2(GroundHash(id + 13.1), GroundHash(id + 29.7)) - 0.5) * 0.45;
-                at = float2(at.x * cos(turn) + at.y * sin(turn), (at.y * cos(turn) - at.x * sin(turn)) * 2.6);
-                clip(0.48 * (1.0 - h / top) + 0.03 - length(at));
                 float2 q = input.local;
-                clip(GroundGreen(input.ground.x, input.ground.y, GroundRough(q), GroundNoise(q * 0.06)) - 0.25 - s * 0.75);
+                float h = input.grow.y;
+                float3 view = input.positionWS - _WorldSpaceCameraPos;
+                float drop = input.slab;
+                float into = -dot(view, normalize(input.normalWS));
+                float2 down = into > 1e-4 ? view.xz * (drop / into) : float2(0.0, 0.0);
+                float downLength = length(down);
+                down *= min(1.0, 0.09 / max(downLength, 1e-5));
+                float slab = _GrassSlab;
+                float tuft = 0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1));
+                float grow = min(input.grow.x * (0.62 + 0.38 * tuft), input.grow.w * 1.333);
+                GrassTip best;
+                best.inside = -1.0;
+                best.s = 0.0;
+                best.top = 1.0;
+                GrassTipIn(q, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, grow, tuft, best);
+                GrassTipIn(q, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, best);
+                GrassTipIn(q, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, best);
+                clip(best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 c = input.turf * (0.85 + 0.3 * s) * lerp(0.68, 1.12, h / top);
+                half3 c = input.turf * (0.85 + 0.3 * best.s) * lerp(0.62, 1.12, saturate(h / best.top));
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation) + input.ambient;
                 return half4(MixFog(c * lit, input.fogFactor), 1.0);
             }
