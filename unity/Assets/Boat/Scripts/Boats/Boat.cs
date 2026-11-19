@@ -242,6 +242,7 @@ public class Boat : MonoBehaviour
         float dt = GameClock.PhysicsStep;
         if (Stowed)
         {
+            laid = true;
             if (!Body.isKinematic) Body.isKinematic = true;
             return;
         }
@@ -249,6 +250,7 @@ public class Boat : MonoBehaviour
         if (LashedTo == null)
         {
             Weigh();
+            if (!laid) LayOnSea(sea);
             Strain(dt);
         }
 
@@ -298,6 +300,20 @@ public class Boat : MonoBehaviour
         Body.centerOfMass = weight.Centre;
         Body.inertiaTensorRotation = weight.Spread ? Quaternion.identity : dryInertiaRotation;
         Body.inertiaTensor = weight.Inertia;
+    }
+
+    bool laid;
+
+    void LayOnSea(Sea sea)
+    {
+        laid = true;
+        if (Lashed.Count > 0 || !Hull.Water.Loaded) return;
+        var at = Body.position;
+        at.y = sea.HeightAt(at) + Hull.Water.Afloat(Body.mass);
+        Body.position = at;
+        transform.position = at;
+        Body.linearVelocity = Vector3.zero;
+        Body.angularVelocity = Vector3.zero;
     }
 
     Vector3 Local(Boat b, Vector3 local) => b == this ? local : transform.InverseTransformPoint(b.transform.TransformPoint(local));

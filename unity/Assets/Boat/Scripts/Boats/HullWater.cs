@@ -88,6 +88,45 @@ public sealed class HullWater
         length = shapeLength;
     }
 
+    public float Afloat(float mass)
+    {
+        float low = float.MaxValue, high = float.MinValue;
+        foreach (var v in local)
+        {
+            low = Mathf.Min(low, v.y);
+            high = Mathf.Max(high, v.y);
+        }
+        float under = -high, over = -low;
+        for (int i = 0; i < 40; i++)
+        {
+            float mid = (under + over) * 0.5f;
+            if (StillBuoyancy(mid) > mass * Gravity) under = mid;
+            else over = mid;
+        }
+        return (under + over) * 0.5f;
+    }
+
+    float StillBuoyancy(float height)
+    {
+        for (int i = 0; i < local.Length; i++)
+        {
+            world[i] = local[i] + Vector3.up * height;
+            depth[i] = -world[i].y;
+            flow[i] = Vector3.zero;
+        }
+        Cut();
+        float lift = 0f;
+        foreach (var p in pieces)
+        {
+            Vector3 n = Vector3.Cross(p.b - p.a, p.c - p.a);
+            float area = n.magnitude * 0.5f;
+            if (area < 1e-6f) continue;
+            lift -= WaterDensity * Gravity * (p.da + p.db + p.dc) / 3f * n.y * 0.5f;
+        }
+        pieces.Clear();
+        return lift;
+    }
+
     public void Step(IBody body, ISeaSurface sea, bool ownBody, float dt)
     {
         var m = body.LocalToWorld;

@@ -100,6 +100,13 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   boat; a copy's pennant stays as it was built.
 - **Spares and stowing:** `Boat.Spare`, `HasSpare` (the raft starts with no
   spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.
+- **Laid on the sea at the start (B134):** at its first physics step a lone boat
+  that is not stowed is set where it floats on the sea there (`Boat.LayOnSea`:
+  the sea's height under it plus `HullWater.Afloat`, the height over still water
+  at which its weight is the water it puts aside), still. The scene puts boats
+  at a fixed height, and under a swell's crest the starting raft was put wholly
+  under the water, thrown 1.5 m out of it and turned over by the wind on its
+  sail. `CoreBoat.LayOnSea` is the same in the core (`RaftTests`).
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
 

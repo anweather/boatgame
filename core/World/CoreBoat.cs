@@ -64,6 +64,14 @@ public sealed class CoreBoat
         body.inertiaTensor = weight.Inertia;
     }
 
+    public void LayOnSea()
+    {
+        Weigh();
+        body.position.y = HeightAt(body.position) + water.Afloat(body.mass);
+        body.velocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+    }
+
     public void Tick(float dt = CoreBody.PhysicsStep)
     {
         sea.waves.Advance(time);

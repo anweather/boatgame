@@ -47,6 +47,9 @@ public class Probe : MonoBehaviour
 
     void Awake() => Instance = this;
 
+    public float Tipped => tilt;
+    public float AboardShare => time > 0f ? aboard / time : 0f;
+
     /// <summary>Start a stretch: its name, and the way the raft is meant to go (flat; zero: nowhere in particular).</summary>
     public void Begin(string name, Vector3 way)
     {

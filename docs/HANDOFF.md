@@ -263,6 +263,9 @@ Since the last handoff:
   dock's end, a raft's side, a ledge); again it lies back looking at the sky; again it sits up; moving stands you
   up. The hands still work seated (the tiller steers). Seen by every player; a crew sitting or lying lowers the
   raft's middle of weight. `Play/Rest`; `tools/rest.mjs`; net.mjs `rest`.
+- **The starting raft stays upright** (B134, the Mac): each boat is laid where it floats on the sea at its first
+  physics step (`Boat.LayOnSea`, `HullWater.Afloat`), so a start under a swell's crest no longer throws the raft out
+  of the water and over. The scripted run's line 0 starts a build aboard and fails the run if the raft tips to 15.
 
 ## Decisions from the user to keep
 
