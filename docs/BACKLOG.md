@@ -217,8 +217,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 ## Ideas with no task yet
 
-Food and water on a crossing Â· tiring in the water Â· tides over a reef Â· seasons Â· fog Â· the rogue wave Â· the song's verses and the special island Â· the myth islands Â· villagers with jobs Â· research Â· better boats Â· the longship and a crew to row it Â· charts as items Â· whales, weed lines Â· bushes, rocks, paths and fresh water on islands Â· real caves Â· ropes that are ropes.
+Food and water on a crossing · tiring in the water · tides over a reef · seasons · fog · the rogue wave · the song's verses and the special island · the myth islands · villagers with jobs · research · better boats · the longship and a crew to row it · charts as items · whales, weed lines · bushes, rocks, paths and fresh water on islands · real caves · ropes that are ropes.
 
 ## Before this list
 
-Built before this list began: the sea, the weather, the sky, day and night, islands, birds, fish, reef and tunnels Â· three hulls and a raft on one physics, breaking a mast, lashing boats Â· first-person hands, going ashore, swimming, diving Â· multiplayer, voices, the horn Â· the anchor Â· the village's look, its fire, smoke and dock Â· the wrecked beginning and the raft built from parts Â· hanging on, hauling aboard, pulling a crew mate up Â· four jump-ahead points Â· the menu, save and load Â· the scripted run and playtest notes Â· Alpha 0.0.1 to 0.0.4 released.
+Built before this list began: the sea, the weather, the sky, day and night, islands, birds, fish, reef and tunnels · three hulls and a raft on one physics, breaking a mast, lashing boats · first-person hands, going ashore, swimming, diving · multiplayer, voices, the horn · the anchor · the village's look, its fire, smoke and dock · the wrecked beginning and the raft built from parts · hanging on, hauling aboard, pulling a crew mate up · four jump-ahead points · the menu, save and load · the scripted run and playtest notes · Alpha 0.0.1 to 0.0.4 released.
