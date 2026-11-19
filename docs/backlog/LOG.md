@@ -4291,3 +4291,56 @@ entry is in `docs/backlog/README.md`.
   - The cloud pass's shader warns of a possibly uninitialised variable near `DeckTowardSun` (not checked whether the tip does too).
 - For the user: is the sea's far edge at noon (`noon-sea-horizon-after.jpg`) right now, and does the grey sector
   at the right of it bother you?
+
+## B138 The setting sun breaks through under a storm (2026-11-19, the PC)
+- Did: with a storm's deck overhead and the sun's way clear (the deck ends short of it), a low sun now breaks
+  through: toward the sun the sky under the deck's edge is no longer greyed and dimmed, so the sunset sky and the
+  sun's disc show in the slot; B68's rays come through it (B127 already let them where the sun's line is clear);
+  the deck near its edge takes the low sun and its underside a warm light from beneath; the sea under the deck
+  catches the path of light (its sun and glitter take the weather where the sun's line from the water crosses the
+  cloud, never darker than overhead). It follows the deck's edge and the sun's height (on from 3 degrees below
+  the horizon to about 17 up, gone by 24) and is off where cloud covers the sun's way, under a great storm's
+  murk, and with no deck overhead (fair skies untouched). `SkyCommon.hlsl` (`SunBreaksThrough`,
+  `TowardSunLobe`), `Sky.shader`, `CloudPass.shader`, `Sea.shader` (`SunWayLight`). Also fixed: B127's deck
+  grey stepped where each of `DeckAlong`'s samples crossed the cloud base (about 3.5, 7, 14 and 27 degrees up)
+  and at 24 degrees, which drew hard grey arcs across the sky under a patchy deck; they now fade.
+- Proved:
+  - Pictures, before (the tip, a5325cc) and after, 16:9, `docs/backlog/pictures/B138/`, from
+    `tools/sky-break-views.txt` (new: a middling storm, size 0.5, held over the eye in damp air with
+    `storm=0@0:0.5,humidity=0.6`, its edge a few km west, short of the sun): from the raft and the hill at
+    sunset (17.8 h, sun 3 degrees up: `raft-sunset-*`, `hill-sunset-*`) and an hour before (16.8 h, 17 up:
+    `*-hour-before-sunset-*`), looking up (`raft-sunset-looking-up-*`) and away (`raft-sunset-looking-away-*`);
+    none of it under the deck everywhere (`great-storm-sunset-*`, B127's storm-great weather) or at a great
+    storm's heart held over the eye (`great-storm-heart-sunset-*`). Before: the sun a dim disc in a grey band,
+    grey arcs across the sky, a dark sea; after: a bright slot and the sun, a path on the sea.
+  - Numbers (mean of the picture's top 40% and lowest 30%, 0 to 255, before -> after): raft at sunset sky 67 ->
+    78, sea 30 -> 62; an hour before 98 -> 112, 43 -> 62; hill at sunset 62 -> 73, 22 -> 33; looking away 54 ->
+    55, 15 -> 16; the deck everywhere 49.5 -> 48.4 and its sea 20 -> 20 (rendered alone; see Found); the heart
+    53.4 -> 53.4, 19 -> 19.
+  - Unchanged elsewhere (the same, tip against branch, 28 views of `sky-horizon-views.txt`,
+    `sky-deck-views.txt`, `sky-heart-views.txt`): the sky's top 40% within 0.7 of a level in every view but
+    storm-great (+1.3), held-6km (+2.0; both the arcs' fade) and the fair ones exactly (noon, sunset, rays-clear
+    139.0 -> 139.1). The sea's numbers there move 5 to 20 levels either way run to run (Found).
+  - A film of the sun sinking through the gap from the raft (17.3 to 18.1 h over 12 s, the same storm):
+    `docs/backlog/pictures/B138/sun-sinks-through.mp4` (720p, 3.2 MB; the clock run on so the clouds drift; made
+    by a scratch script that sets the hour each frame, as `sky.mjs` holds the storm). Stills only judged by eye:
+    no hard edges, bands or copies seen in the after pictures or four of the film's frames.
+- Frame rate (build, 2560x1440, 20 s a view, median of three, the tip -> the branch, the branch built and run
+  first): fair-sea 346.7 -> 334.2 (-3.6%), deck 371.7 -> 359.5 (-3.3%), storm-near 377.3 -> 357.5 (-5.2%),
+  sunset 273.3 -> 263.0 (-3.8%), the-storm 344.7 -> 334.6 (-2.9%). Within 7%. At 15.5 h (the storm views) the
+  new code returns early; the rest is the arcs' fade in `DeckAlong`. No bench view holds a storm at sunset.
+- Layers: lint (no errors); compile and the EditMode tests (51 classes, all passed); the build (succeeded,
+  twice); frame rate (above); the spec's pictures. Skipped: `dotnet test core`, sailing.mjs, the scripted runs
+  and two players (shaders only: no C#, weather numbers, play, save, net or scene change).
+- Not proved: how it looks to the user in motion beyond the one film. The rays are B68's, not strengthened: in
+  these views they are faint. The strengths (`BreakUnderGlow` 1, `BreakHazeInFront` 0.6, `BreakLobe` 3) are
+  chosen to look right here, not worked out. The scene's own sun (the boat, the land) is still dimmed by the
+  storm overhead (`Sky.Feel`), so the raft is not lit gold under the deck; only the sky, clouds and sea are.
+- Found on the way:
+  - `sky.mjs`: the sea's picture of the sky (the reflection probe) lags a view: a view after an open sunset
+    shows a brown-orange sea under a closed sky (the deck everywhere: sea 53 before, 20 after, 22 rendered
+    alone). The views file puts the closed views first. A sea shader just reimported can draw cyan (still
+    compiling) in the first view that needs a new variant (`seas-n` once).
+  - B139's warning (`DeckTowardSun`, a possibly uninitialised variable) is on the tip too; not touched.
+- For the user: in `raft-sunset-after.jpg` and the film, is the break-through right: the slot bright enough, the
+  deck's underside warm enough, and should the rays be stronger here?

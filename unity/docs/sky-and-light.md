@@ -307,7 +307,13 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
 - **The low sun's rays** (`RaysShade`) are multiplied by `1 - DeckTowardSun`: the deck where the sun's line
   from the eye crosses the cloud base and 1 and 2 km over it (no lower than 0.02 rad, at most 60 km off).
   Under a deck over the sun's way there are none; a field of fair cumulus (no gloom) still casts them
-  (B68). A gap in the deck toward the sun (B138) would let them through.
+  (B68). A gap in the deck toward the sun lets them through (B138, below).
+- **No steps in the grey** (B138): each of `DeckAlong`'s six samples fades out over the last `DeckBaseFade`
+  (400 m) under the cloud base instead of dropping out at it, the share under the deck is taken over at
+  least `DeckBelowLeast` (0.15) of the view's weight, and the whole fades out from `DeckAlongFadeFrom` (0.25)
+  to `DeckAlongTop` (0.4, about 24 degrees up). Before, where a sample crossed the base (about 3.5, 7, 14
+  and 27 degrees up) and at 0.4 the sky stepped from the deck's grey to the clear air: hard grey arcs across
+  the sky under a patchy deck (`tools/sky-break-views.txt`'s pictures before B138).
 - **The sea's far edge** (`Sea.shader`, `IntoHorizonHaze`): the sea within about `HorizonHaze` (0.012
   rad, 0.7 degrees) of the horizon line (the dip for the eye's height counted) is mixed toward the haze
   along that line of sight, so the sea meets the sky without a step. The haze is read from the camera's
@@ -323,6 +329,36 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
   (rays).
+
+## The setting sun under a storm's edge (B138)
+
+When a deck is overhead but the sun's way is clear, the low sun shines in under the deck's edge
+(`SkyCommon.hlsl`, `SunBreaksThrough`): the deck where the camera is (`DeckAt`), times the sun's way clear
+(`1 - DeckTowardSun`, B127's three crossings), times a low sun (from 3.4 degrees below the horizon,
+`BreakSetFrom`, to 17 up, gone by 24, `BreakHighFrom`, `BreakHighTo`), times no great storm's murk
+(`1 - murk / MurkShieldFull`: at a great storm's heart none of it, B123). Fair skies are untouched (no deck
+overhead). Where it is on:
+
+- **The slot** (`Sky.shader`): toward the sun (`TowardSunLobe`, `((1 + cos)/2)^3` of the bearing off the sun's:
+  0.42 at 45 degrees, 0.13 at 90) and where the deck does not go on far along the view (`beyond`, the
+  deck's share in `DeckAlong`'s samples from 6 km out), the sky is not greyed or dimmed under the deck
+  (B127's `DeckGrey`, the haze in front, the gloom's dimming): the clear sunset sky and the sun's disc
+  show under the deck's edge. The cloud pass's air behind the clouds (`UnderDeck`) opens the same way.
+- **The rays**: B127's cut by `DeckTowardSun` lets B68's rays through; nothing new.
+- **The deck lit from below** (`Clouds`): the storm's shading from above (`StormShadeDepth`) is lifted by the
+  break, so the deck near its edge takes the low sun; and its lower third takes a warm light from beneath
+  (`BreakUnderGlow`, 1 times the sun at sea level, fading into the cloud by `exp(-BreakGlowThrough * od)`,
+  0.15, with the cloud toward the sun, by half the clouds' phase).
+- **The haze in front** (`Sky.shader`): over cloud near the sun, the sun's light scattered by the air in
+  front (`BreakHazeInFront` 0.6, a phase of 0.8 scaled to 1 at the sun), times the rays' bands.
+- **The sea** (`Sea.shader`, `SunWayLight`): the sun's light on the water and its glitter take the weather
+  where the sun's line from the water crosses 700 m over the cloud base (`SunWayAbove`, at most 60 km off),
+  with a sun under about 17 degrees and no murk; it only ever brightens (never darker than the weather
+  overhead). So the water under the deck catches the path of light from the gap.
+- `tools/sky-break-views.txt`: a middling storm (0.5) held over the eye in damp air, its edge a few km off,
+  from the raft and the hill at sunset and an hour before, looking up, looking away (B127's grey stays);
+  under a full great storm (the deck everywhere) and a great storm held over the eye (its heart), none.
+  The sea's picture of the sky lags a view in `sky.mjs`, so the closed views come first.
 
 ## Fog as it looks (B66)
 

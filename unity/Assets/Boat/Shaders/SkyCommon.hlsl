@@ -333,6 +333,16 @@ static const float DeckHazeDepth = 0.04;
 static const int DeckNearSamples = 3;
 static const float3 DeckGreyTint = float3(0.94, 1.0, 1.08);
 static const float3 Luminance709 = float3(0.2126, 0.7152, 0.0722);
+static const float DeckAlongTop = 0.4;
+static const float DeckAlongFadeFrom = 0.25;
+static const float DeckBaseFade = 400.0;
+static const float DeckBelowLeast = 0.15;
+static const float MurkShieldFull = 0.6;
+static const float BreakSetFrom = -0.06, BreakSetTo = -0.02;
+static const float BreakHighFrom = 0.3, BreakHighTo = 0.4;
+static const float BreakLobe = 3.0;
+static const float BreakUnderGlow = 1.0;
+static const float BreakGlowThrough = 0.15;
 
 float DeckOf(float4 here, float4 sheets)
 {
@@ -344,15 +354,16 @@ float DeckAt(float2 xz)
     return DeckOf(RegionAt(xz, 1.0), Region2(xz));
 }
 
-float DeckAlong(float3 d, out float under, out float near)
+float DeckAlong(float3 d, out float under, out float near, out float beyond)
 {
     under = 0.0;
     near = 0.0;
+    beyond = 0.0;
     float level = length(d.xz);
-    if (level < 1e-3 || d.y > 0.4) return 0.0;
+    if (level < 1e-3 || d.y > DeckAlongTop) return 0.0;
     float2 way = d.xz / level;
     float rise = max(d.y, 0.0) / level;
-    float shaded = 0.0, all = 0.0, below = 0.0, last = 0.0;
+    float shaded = 0.0, all = 0.0, below = 0.0, last = 0.0, farShaded = 0.0, farBelow = 0.0;
     [unroll] for (int k = 0; k < 6; k++)
     {
         float t = 1500.0 * exp2(k);
@@ -360,14 +371,23 @@ float DeckAlong(float3 d, out float under, out float near)
         last = t;
         all += w;
         float height = _WorldSpaceCameraPos.y + rise * t + t * t / (2.0 * Earth);
-        if (height >= _CloudBase) continue;
-        below += w;
+        float inside = saturate((_CloudBase - height) / DeckBaseFade);
+        if (inside <= 0.0) continue;
+        below += w * inside;
         float here = DeckAt(_WorldSpaceCameraPos.xz + way * t);
-        shaded += w * here;
-        if (k < DeckNearSamples) near += here / DeckNearSamples;
+        shaded += w * inside * here;
+        if (k < DeckNearSamples) near += here * inside / DeckNearSamples;
+        else
+        {
+            farShaded += w * inside * here;
+            farBelow += w * inside;
+        }
     }
-    under = below > 0.0 ? shaded / below : 0.0;
-    return shaded / all;
+    float fade = 1.0 - smoothstep(DeckAlongFadeFrom, DeckAlongTop, d.y);
+    under = shaded / max(below, DeckBelowLeast * all) * fade;
+    near *= fade;
+    beyond = farShaded / max(farBelow, 1e-4);
+    return shaded / all * fade;
 }
 
 float DeckTowardSun(float3 sun)
@@ -383,6 +403,21 @@ float DeckTowardSun(float3 sun)
         deck += DeckAt(_WorldSpaceCameraPos.xz + way * t);
     }
     return deck / 3.0;
+}
+
+float SunBreaksThrough(float3 sun)
+{
+    float low = smoothstep(BreakSetFrom, BreakSetTo, sun.y) * (1.0 - smoothstep(BreakHighFrom, BreakHighTo, sun.y));
+    if (low <= 0.0 || _SunDisc < 0.5) return 0.0;
+    float overhead = DeckAt(_WorldSpaceCameraPos.xz);
+    if (overhead <= 0.0) return 0.0;
+    return low * overhead * (1.0 - DeckTowardSun(sun)) * (1.0 - saturate(_StormMurk / MurkShieldFull));
+}
+
+float TowardSunLobe(float3 d, float3 sun)
+{
+    float2 a = d.xz / max(length(d.xz), 1e-4), b = sun.xz / max(length(sun.xz), 1e-4);
+    return pow(saturate(0.5 + 0.5 * dot(a, b)), BreakLobe);
 }
 
 float3 DeckGrey(float3 air)
@@ -403,11 +438,11 @@ float3 HazeUnderDeck(float3 seen, float3 d, float3 atmos, float near)
     return lerp(DeckGrey(atmos), seen, exp(-far * far));
 }
 
-float3 UnderDeck(float3 d, float3 air)
+float3 UnderDeck(float3 d, float3 air, float3 sun)
 {
-    float under, near;
-    DeckAlong(d, under, near);
-    return ShadedByDeck(air, under);
+    float under, near, beyond;
+    DeckAlong(d, under, near, beyond);
+    return ShadedByDeck(air, under * (1.0 - SunBreaksThrough(sun) * TowardSunLobe(d, sun) * (1.0 - beyond)));
 }
 
 float LandAt(float2 xz)
@@ -741,6 +776,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
     float body = lerp(1.0, LowSunBody, RaysShown(sun));
+    float breaks = SunBreaksThrough(sun);
+    float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
     float transmit = 1.0;
     float3 light = 0.0;
     float weighted = 0.0, weight = 0.0, high = 0.0;
@@ -785,7 +822,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             // The sky's light gets less far into thick cloud too: grey bodies, dark bases.
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
                 * (0.45 + 0.55 * exp(-0.04 * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
-            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p);
+            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
+                + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);
