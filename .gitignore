@@ -24,3 +24,7 @@ unity/ProjectSettings/Packages/com.unity.pipeline/EditorPipelineConfig.json
 # copied in by hand, as the 5e game does; without it a plain body is drawn)
 unity/Assets/Starter Assets/
 unity/Assets/Starter Assets.meta
+
+# the look bench's generated wave bank and local reference pictures
+tools/sealook/data.js
+tools/sealook/refs/

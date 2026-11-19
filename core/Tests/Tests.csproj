@@ -44,5 +44,6 @@
   <ItemGroup>
     <ProjectReference Include="../World/World.csproj" />
     <ProjectReference Include="../Weather/Weather.csproj" />
+    <ProjectReference Include="../SeaLook/SeaLook.csproj" />
   </ItemGroup>
 </Project>

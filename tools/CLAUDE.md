@@ -18,6 +18,7 @@ from there.
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity") | about 1.5 min on 4 cores |
+| `sealook.mjs stats\|compare\|bench` | the storm sea's look without Unity: its steepness, folding, crest length and sets in numbers, and a browser bench to tune it by eye (below, "The storm sea's look") | seconds; the bench stays up |
 | `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
 | `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
@@ -48,6 +49,34 @@ The rest, each in its area's file:
   rules.
 - `release.sh` (and `release.mjs`, ported but not yet run): packs the Windows
   build and publishes a GitHub release. Builders never run it.
+
+## The storm sea's look (`tools/sealook.mjs`)
+
+For trying how the storm sea looks before the Editor is opened. Two halves over the game's own sea code:
+
+- **The numbers** (`core/SeaLook`, plain .NET): `StormSea` is `SeaWaves.WindSea` and `Set` with the look's
+  knobs on them (at the defaults it is the game's sea to the bit, `SeaLookTests`); `Measure` reads the drawn
+  surface at a moment and four buoys over half an hour.
+  - `node tools/sealook.mjs stats [knobs]`: the height, steepness and Q; the share of the surface steeper than
+    20 and 30 degrees and its 99th percentile; the share folding (the foam's Jacobian, 0.46); how far crests run
+    across the waves' way, in wavelengths; the buoys' highest third, highest wave, steepest wave and how many
+    high waves come in a row (sets). `compare [knobs]`: the game against the knobs at wind 3 to 6.
+  - Knobs: `--wind` (5.05 a great storm's sea), `--spread` (the ways' spread narrower above 1), `--width` (the
+    spectrum's peak, 0.09), `--hs`, `--length`, `--q` (times the crests' sharpness), `--q-max` (its cap, 4),
+    `--swell`, `--swell-length`, `--swell-turn`, `--seed`, and `--size`, `--step`, `--time`, `--minutes`.
+  - On 2026-11-19, a great storm (seed 1): crests run 0.8 wavelengths (a real storm sea's run 2 to 3), 1.1% of
+    the surface over 30 degrees, 2.2% folding, high waves 1.5 in a row (no sets). `--spread 3` runs them 1.4
+    wavelengths; `--q 1.6` folds 12%. `--width` hardly moves the sets: the bank's bands are 1.55 times apart,
+    too few near the peak to beat into groups.
+- **The bench** (`tools/sealook/`, three.js): `node tools/sealook.mjs bench [knobs]` writes the bank
+  (`data.js`) and serves the page on http://127.0.0.1:8137/ (`serve` serves it again without building).
+  `spectrum.js` is the sea's sums again in JavaScript, so the knobs move it live; the panel says whether it
+  matches the core's (`spectrum.test.mjs`). The water's light (light through thin crests, lightning, foam where
+  the surface folds, spray off breaking crests, the grade) is the bench's own, not `Sea.shader`'s: a guide to
+  port, not the game's picture. Views, presets, a flash button, "Copy" for the `stats` line of the knobs on
+  screen, "Save picture". The URL takes `preset`, `view`, any knob by name, `lit` (a held flash), `time` and
+  `bare` (no panel), for headless pictures. `node tools/sealook.mjs refs <images...>` puts reference pictures
+  beside the sea (both `data.js` and `refs/` stay out of git).
 
 ## On the PC and the Mac (T02)
 

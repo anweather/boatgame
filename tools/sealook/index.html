@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- The look bench: the game's storm sea (its wave bank from core/SeaLook) drawn in the browser with the look's knobs, beside reference pictures. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sea look bench</title>
+<style>
+  :root { --panel: #11161c; --ink: #d7dee6; --dim: #7d8a97; --line: #26303a; --accent: #5fb3b3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05080b; color: var(--ink); font: 12px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #stage { position: absolute; inset: 0 320px 0 0; display: flex; }
+  #view { position: relative; flex: 1; min-width: 0; }
+  #view canvas { display: block; width: 100%; height: 100%; }
+  #ref { flex: 1; display: none; background: #000 center / contain no-repeat; border-left: 1px solid var(--line); }
+  #stage.split #ref { display: block; }
+  #panel { position: absolute; top: 0; right: 0; bottom: 0; width: 320px; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); padding: 10px 12px 40px; }
+  h1 { font-size: 14px; margin: 0 0 4px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 14px 0 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .row { display: grid; grid-template-columns: 96px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .row input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--dim); }
+  button, select { background: #1b232c; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+  #status { color: var(--dim); white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+  #status .ok { color: #7fd17f; } #status .bad { color: #e08070; }
+  #cli { width: 100%; font: 11px ui-monospace, monospace; background: #0b0f13; color: var(--ink); border: 1px solid var(--line); padding: 4px; resize: vertical; }
+  #thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  #thumbs img { width: 100%; aspect-ratio: 16/10; object-fit: cover; cursor: pointer; border: 1px solid var(--line); }
+  #thumbs img.on { border-color: var(--accent); }
+  #missing { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--ink); }
+  #fps { position: absolute; left: 8px; top: 6px; color: #9ab; font: 11px ui-monospace, monospace; text-shadow: 0 0 3px #000; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="view"><div id="fps"></div></div><div id="ref"></div></div>
+<div id="missing">No wave bank yet.<br>Run <code>node tools/sealook.mjs bench</code> from the repo, then reload.</div>
+<div id="panel">
+  <h1>Sea look bench</h1>
+  <div id="status"></div>
+  <h2>View</h2>
+  <div class="buttons" id="views"></div>
+  <h2>Presets</h2>
+  <div class="buttons" id="presets"></div>
+  <div id="knobs"></div>
+  <h2>Lightning</h2>
+  <div class="buttons"><button id="flash">Flash</button><button id="auto">Auto: off</button></div>
+  <h2>Measure in the core</h2>
+  <textarea id="cli" rows="3" readonly></textarea>
+  <div class="buttons"><button id="copy">Copy</button><button id="shot">Save picture</button></div>
+  <h2>References</h2>
+  <div id="thumbs"></div>
+  <div id="norefs" style="color:var(--dim)">None yet: <code>node tools/sealook.mjs refs &lt;images&gt;</code></div>
+</div>
+<script src="data.js" onerror="window.SEA_CORE = null"></script>
+<script src="refs/list.js" onerror="window.SEA_REFS = []"></script>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module" src="bench.js"></script>
+</body>
+</html>
