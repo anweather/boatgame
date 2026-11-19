@@ -3876,7 +3876,8 @@ entry is in `docs/backlog/README.md`.
 - Proved (`tools/foam.cs`, the share of the 512 m foam square round the view, held weather, `w` the wind level;
   before after 40 s in the wind, after after 60 s): "thin or more" w4 26.7% -> 11.1%, w5 62.7% -> 15.9%, w6
   90.0% -> 20.2% (under half at 6); "thick" 2.5/12.1/32.5% -> 1.2/2.8/3.9%. Pictures from 3 m and from 9 m up at
-  each level, before beside after: `docs/backlog/pictures/B124/mast-before-after.jpg`, `raft-before-after.jpg`.
+  each level, before beside after: `docs/backlog/pictures/B124/mast-before-after.jpg` (9 m up), `raft-before-after.jpg`
+  (3 m up, levels 4 and 5: at 6 the eye was under the sea), `gale-film-after.jpg` (four frames of the film).
   A 15 s film at normal speed from behind the raft in a level-5 gale (the curator's scratchpad,
   `clips/storm-foam.mp4`, not committed).
 - Frame rate (build, 2560x1440, median of three, tip then branch): fair-sea 352.5 -> 350.5 (-0.6%), storm-near
@@ -3896,6 +3897,5 @@ entry is in `docs/backlog/README.md`.
     value from when the field first appeared until the scene is reopened from disk.
   - `tools/water.mjs` calls `FrameMeter.Set(new FrameMeter.View { ... wind = ... })`, a type that no longer
     exists (it is `BenchView` with a `ViewWeather` now): the tool cannot run.
-  - From 3 m up in a 13 m sea (wind 6) the camera is often under the water; the raft-height pictures at 6 look up
-    at the sea's underside.
+  - From 3 m up in a 13 m sea (wind 6) a held camera is often under the water.
 - For the user: does the gale's sea read right (the film, the pictures)? Should the water between be greener?
