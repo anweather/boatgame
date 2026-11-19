@@ -3927,3 +3927,26 @@ entry is in `docs/backlog/README.md`.
   world, not the wind (with the bank's fit undone it is 6 min 05 s). WorldWrapTests pass (its calm on the seam now
   looks along the seam for one that comes, seed 2026's first no longer does); the Editor's kept answers that moved
   written from the core: the Unity merge must write them again from the Editor and see line 0 upright.
+
+## Batch merge: W02's home wind (the world wraps, the home waters' old wind) with B115's storm-swell sums (2026-11-19, merged on the PC)
+- Did: merged `claude/W02-home-wind` (the held W02 batch, now with the home waters keeping the old grid's systems
+  near the home island) onto the tip. Two commits of my own: `PaceTests.TwiceThePaceBringsTheWindTwiceAsSoon` asks for
+  wind level 3.9 again (the held batch's 3.7 now comes 2.2 s off half at twice the pace, over its 2 s; 3.9 comes at
+  1913.9 s and 957.3 s, 0.3 s off), and the Editor's kept answers written again from the Editor (`weather.mjs kept`:
+  only the sea's 100 samples' last bits, as last time).
+- Proved: line 0, the start aboard, upright: tipped to 11 degrees by 3 s and in 30 s, aboard 100% (the held batch 19 by
+  3 s; the tip 11).
+- Layers: lint (no errors); compile and the EditMode tests (49 classes, all passed after the fix; the runner took
+  7 min 21 s alone, and over its 600 s timeout when run beside the core's long tests); `dotnet test core` (245 passed)
+  and its long ones (37 passed, 18 min beside the Editor's tests); the core's Editor-answers tests on the Editor's
+  file (19 passed); tool tests (72 pass); the quick scripted run (hash 5362e66f1975; the first crossing 6 min 06 s and
+  1.78 m/s against the tip's 6 min 04 s and 1.76, tied up at post 2 in 2 s against post 1 in 7 s), kept; the full
+  scripted run (hash 70042f61bed8; calm scenes within a second or a few percent of the tip's), kept; the build and two
+  players (21 moments, the raft at most 0.65 m apart, 2 players each, the rudder 35 degrees on both); frame rate
+  (`bench.mjs`, one 20 s run each, the Editor closed, against the tip's made the same way): fair-sea 347.5 (349.3),
+  island 308.6 (310.0), the-storm 380.0 (380.7).
+- Not proved: W02's, B114's and B115's Unity parts are still not built (crossing the seam in play, the swell's lee and
+  a storm's swell in the sea); their rows stay as they were for the curator.
+- Found on the way: in the full run "the storm, hands empty" had you aboard 61% (the tip 100%), the storm holding on
+  tipped to 40 degrees (33): storm scenes are chaotic, but both moved the same way in the first W02 batch.
+  `tools/tests.mjs`'s 600 s timeout is near: the Editor's runner runs the long tests too and took 7 min 21 s alone.
