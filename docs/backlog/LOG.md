@@ -4152,3 +4152,57 @@ entry is in `docs/backlog/README.md`.
   - A still camera 4 m over the sea in wind 6 is swamped by the waves for much of a film.
 - For the user: in the films and `1-`, does a far flash glow right in its cloud now? At the heart (`4-`, `5-`), is the
   whole sky lighting up with a near flash too much, or right?
+
+## B127 No hard bright band at the horizon (2026-11-19, the PC)
+- Did: under a deck of cloud the low air is now lit only by the deck: the sky behind the clouds, the haze the far
+  clouds melt into, and the picture near the horizon go to one dim grey (the horizon's light times 0.12) by how
+  much deck the weather map shows along each view's bearing under the cloud base (`SkyCommon.hlsl`, `DeckAlong`,
+  `DeckGrey`, `HazeUnderDeck`), and the fog's colour (the far sea) is dimmed the same way by the gloom where the
+  camera is (`SkyFigures.FogDimmed`, never on top of B123's heart darkening). The low sun's rays are cut by the
+  deck where the sun's line from the eye crosses the cloud layer (`DeckTowardSun`), not by "a storm is near", so a
+  clear gap toward the sun (B138) still lets them through; fair cumulus still casts them. The sea's last 0.7
+  degrees before the horizon are mixed toward the sky drawn just over the horizon on the same bearing
+  (`Sea.shader`, `IntoHorizonHaze`), so the sea meets the sky without a step, by day, at sunset and in a storm.
+- Proved:
+  - Pictures, before (the tip, f72b885) and after, 16:9, `docs/backlog/pictures/B127/`: the user's hill view at
+    15:30 under a storm's deck (`user-view-1530-*`, filmed with `film-weather.mjs --at -15,23,357 --yaw 240`, B125's
+    weather) and the same from `sky.mjs` (`storm-1530-*`); the deck with the sun 7 degrees up (`storm-dusk-*`);
+    a great storm's heart (`storm-great-*`); noon and sunset from the raft (`noon-sea-*`, `sunset-sea-*`) and
+    sunset from the hill (`sunset-hill-*`); four of them side by side in `horizon-before-after.jpg`. Views:
+    `tools/sky-horizon-views.txt` (new).
+  - The brightest row within 3 degrees of the horizon (mean of the row, 0 to 255): under the deck at 15:30 243
+    before, 104 after (the deck overhead 81 to 87, unchanged); the deck with the sun 7 up 231 -> 98; looking away
+    224 -> 91; sunset from the raft 203 -> 152 (the sun's disc still shows); noon from the raft 233 at the horizon
+    before, after the brightest row is the clouds' (221); across the horizon, rows 4 pixels apart (x 400 to 600),
+    before 240, 174, 152 (a step of 88 in 8 pixels), after 213, 206, 175, 142, 124 (a ramp over 16). Fair views with no deck are unchanged (the hill
+    at noon and sunset, the storm 15 km off in fair sky, the fair low sun: the same brightest row to 0 to 11).
+  - The rays: at the sun 7 degrees up the fair cumulus still fans them (`rays-clear`, unchanged); under the deck
+    none (`storm-dusk`). At 15:30 the sun is 36 degrees up and the rays code is off (`RaysShown` 0), so the fan in
+    the user's frame was not the rays: it was the far deck's lumps melting into the bright clear-air haze in
+    perspective; with the haze grey under the deck they are now faint.
+- Frame rate (build, 2560x1440, 20 s a view, median of three, the tip -> the branch): fair-sea 347.8 -> 342.5
+  (-1.5%), deck 392.0 -> 388.3 (-0.9%), sunset 282.0 -> 276.5 (-2.0%), island 304.1 -> 300.5 (-1.2%), the-storm
+  375.6 -> 370.9 (-1.3%). Within 7%.
+- Layers: lint (no errors); compile and the EditMode tests (51 classes, all passed); `dotnet test core` (255
+  passed; `SkyFigures` changed); the build (succeeded, three times: the bench, the tip's bench, the run); frame rate
+  (above); the quick scripted run (hash 5362e66f1975, the kept one's: only the slowest frames differ, kept); the
+  spec's pictures. Skipped: the long core tests, sailing.mjs, the full run and two players (looks only: shaders and
+  the fog's colour, no weather numbers, play, save, net or scene change).
+- Not proved: how it looks to the user in play and in motion (no film beyond the half-second frames). A great
+  storm's heart is darker at the horizon than B123 left it (the heart's own darkening is kept, not doubled, but
+  the low sky now goes to the deck's grey too); whether "you shouldn't see much" is now too much is the user's.
+  The deck's grey (0.12 of the horizon's light) and how fast the haze closes (`DeckHazeDepth`) are chosen to look
+  right in these views, not worked out.
+- Found on the way:
+  - The scene's fog never reaches the drawn sea: drawn as a colour, the sea's fog share was nothing at every
+    distance, so the far sea kept its own colour against a sky the fog's colour; why is not known (the fog is on,
+    exponential squared, 0.0011).
+  - At noon from the raft some far rain shafts at the horizon draw as grey rectangles (in the sky before and
+    after); the sea's edge now takes the sky over it, so they show faintly in the water's last strip too.
+  - The far clouds' haze went to the clear air's colour whatever the weather, and nothing was drawn past 60 km:
+    under a deck that was the band (the air under the deck lit as clear sky), its hard top edge where the clouds
+    stop, and the fan in the user's frame.
+  - `sky.mjs` puts the eye at a fixed height above the sea, `film-weather.mjs --at` that height above the ground:
+    the same numbers are two different places on the hill.
+- For the user: under a storm the horizon is now a dim grey haze; is it dim enough, or too dark, at the heart of a
+  great storm (`storm-great-*`)?

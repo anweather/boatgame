@@ -103,7 +103,8 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     only by how much darker its rays' picture is than the mean of the
     picture round it (`RaysAgainstAround` in `Sky.shader`: 12 taps,
     `RaysAround` (0.05 rad, about 3 degrees) and twice that out, held to
-    the screen and above the sea; never lighter). So a band darker than
+    the screen and above the sea; never lighter). Under a deck over the
+    sun's way none show at all (B127, below). So a band darker than
     the sky beside it stays, and the even dimming a field of cloud casts
     over all the air under it (the open sky above a patch went slate-grey
     under B68) does not. A pixel whose rays' picture is 1 (noon, night)
@@ -251,6 +252,41 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
 - `tools/sky-heart-views.txt`: the stormy seas at clock 2000 (a great storm, 0.96) looking north, east,
   south, west and up, a great storm held over the eye looking west and east, and 6 and 12 km out looking
   back (the open sky there as before).
+
+## The horizon under a deck (B127)
+
+Under a deck of cloud the low air is lit only by the deck, so the horizon is the dimmest grey of the haze,
+not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `Sky.shader`):
+
+- **The deck along a view** (`DeckAlong`): the weather map read at 1.5, 3, 6, 12, 24 and 48 km along the
+  view's bearing (`DeckAt`: the same "gloom" as the sky's own, the storm's darkness, the grey sheet, the
+  rain sheet and the stratus, full at `DeckFull` 0.3), each weighted by `exp(-t / DeckReach)` (25 km) and
+  counted only where the view is still under the cloud base there. It gives the deck over the whole view
+  (the sky behind the clouds goes to the grey by it), the deck over the air under the base alone (the haze
+  the far clouds melt into, in the cloud pass and the skybox's own march), and the deck over the first
+  6 km (`near`).
+- **The grey** (`DeckGrey`): the horizon's light (`_HorizonColor`) as a grey times `UnderDeckLight` (0.12),
+  never brighter than the air it replaces (so night is untouched).
+- **The haze in front** (`HazeUnderDeck`): when the eye is under the deck (`near`), the picture is mixed
+  toward the grey by `exp(-(DeckHazeDepth * near / up)^2)` (`DeckHazeDepth` 0.04): all grey at the
+  horizon, 37% of the picture left at 2.3 degrees up, 90% at 7 degrees, so the deck overhead keeps its
+  shape. A storm seen from fair air (`near` 0) keeps its rain shaft against the lit horizon.
+- **The fog's colour** (the far sea, `Sky.cs`) is dimmed the same way by the gloom where the camera is
+  (`SkyFigures.FogDimmed`: `UnderDeck(gloom)` in linear light, or B123's `MurkDarkest` at a great storm's
+  heart, whichever is darker; never both).
+- **The low sun's rays** (`RaysShade`) are multiplied by `1 - DeckTowardSun`: the deck where the sun's line
+  from the eye crosses the cloud base and 1 and 2 km over it (no lower than 0.02 rad, at most 60 km off).
+  Under a deck over the sun's way there are none; a field of fair cumulus (no gloom) still casts them
+  (B68). A gap in the deck toward the sun (B138) would let them through.
+- **The sea's far edge** (`Sea.shader`, `IntoHorizonHaze`): the sea within about `HorizonHaze` (0.012
+  rad, 0.7 degrees) of the horizon line (the dip for the eye's height counted) is mixed toward the sky
+  drawn just over the horizon on the same bearing (`HorizonSkyAbove` 0.004 rad up, read from the camera's
+  picture; the fog's colour where that is off the screen or behind land), so the sea meets the sky
+  without a step.
+- `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
+  under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
+  storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
+  (rays).
 
 ## Fog as it looks (B66)
 

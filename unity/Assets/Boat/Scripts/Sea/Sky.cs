@@ -542,7 +542,7 @@ public partial class Sky : MonoBehaviour
 
         float gloom = hereLook.z;
         var fog = Horizon.gamma;
-        var fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom) * Mathf.Lerp(1f, MurkDarkest, hereLook.w);
+        var fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom) * FogDimmed(gloom, hereLook.w);
         var flash = Shader.GetGlobalVector(SeaFlashId);
         if (hereLook.w > 0f && flash.x > 0f)
             fogColor = (fogColor.linear + new Color(flash.x, flash.y, flash.z) * (MurkFlash * hereLook.w)).gamma;

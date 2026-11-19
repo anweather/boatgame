@@ -290,6 +290,90 @@ float4 RegionWide(float2 xz)
     return RegionAt(xz, 2.0);
 }
 
+static const float DeckFull = 0.3;
+static const float UnderDeckLight = 0.12;
+static const float DeckReach = 25000.0;
+static const float DeckHazeDepth = 0.04;
+static const int DeckNearSamples = 3;
+static const float3 DeckGreyTint = float3(0.94, 1.0, 1.08);
+static const float3 Luminance709 = float3(0.2126, 0.7152, 0.0722);
+
+float DeckOf(float4 here, float4 sheets)
+{
+    return saturate(max(max(here.b, here.a * 0.6), max(sheets.b * 0.8, sheets.a * 0.7)) / DeckFull);
+}
+
+float DeckAt(float2 xz)
+{
+    return DeckOf(RegionAt(xz, 1.0), Region2(xz));
+}
+
+float DeckAlong(float3 d, out float under, out float near)
+{
+    under = 0.0;
+    near = 0.0;
+    float level = length(d.xz);
+    if (level < 1e-3 || d.y > 0.4) return 0.0;
+    float2 way = d.xz / level;
+    float rise = max(d.y, 0.0) / level;
+    float shaded = 0.0, all = 0.0, below = 0.0, last = 0.0;
+    [unroll] for (int k = 0; k < 6; k++)
+    {
+        float t = 1500.0 * exp2(k);
+        float w = exp(-t / DeckReach) * (t - last);
+        last = t;
+        all += w;
+        float height = _WorldSpaceCameraPos.y + rise * t + t * t / (2.0 * Earth);
+        if (height >= _CloudBase) continue;
+        below += w;
+        float here = DeckAt(_WorldSpaceCameraPos.xz + way * t);
+        shaded += w * here;
+        if (k < DeckNearSamples) near += here / DeckNearSamples;
+    }
+    under = below > 0.0 ? shaded / below : 0.0;
+    return shaded / all;
+}
+
+float DeckTowardSun(float3 sun)
+{
+    float level = length(sun.xz);
+    if (level < 1e-3) return DeckAt(_WorldSpaceCameraPos.xz);
+    float2 way = sun.xz / level;
+    float rise = max(sun.y / level, 0.02);
+    float deck = 0.0;
+    [unroll] for (int k = 0; k < 3; k++)
+    {
+        float t = clamp((_CloudBase + 1000.0 * k - _WorldSpaceCameraPos.y) / rise, 0.0, MaxDistance);
+        deck += DeckAt(_WorldSpaceCameraPos.xz + way * t);
+    }
+    return deck / 3.0;
+}
+
+float3 DeckGrey(float3 air)
+{
+    float3 grey = dot(_HorizonColor, Luminance709) * UnderDeckLight * DeckGreyTint;
+    return grey * min(1.0, dot(air, Luminance709) / max(dot(grey, Luminance709), 1e-6));
+}
+
+float3 ShadedByDeck(float3 c, float deck)
+{
+    return deck > 0.0 ? lerp(c, DeckGrey(c), deck) : c;
+}
+
+float3 HazeUnderDeck(float3 seen, float3 d, float3 atmos, float near)
+{
+    if (near <= 0.0) return seen;
+    float far = DeckHazeDepth * near / max(d.y, 0.005);
+    return lerp(DeckGrey(atmos), seen, exp(-far * far));
+}
+
+float3 UnderDeck(float3 d, float3 air)
+{
+    float under, near;
+    DeckAlong(d, under, near);
+    return ShadedByDeck(air, under);
+}
+
 float LandAt(float2 xz)
 {
     float land = 0.0;
@@ -678,7 +762,8 @@ float4 Rain(float3 d, float jitter)
             float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / float3(1200.0, 3000.0, 1200.0), 0).r;
             float sigma = rain * (0.4 + 0.6 * streak) * 0.0003;
             float tr = exp(-sigma * ds);
-            float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), _HorizonColor * 0.8, smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + FlashGlow(p) * RainFlash;
+            float3 haze = lerp(_HorizonColor, DeckGrey(_HorizonColor), DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0)));
+            float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), haze * 0.8,smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + FlashGlow(p) * RainFlash;
             light += transmit * col * (1.0 - tr);
             transmit *= tr;
         }
@@ -826,6 +911,8 @@ float RaysShade(float3 d, float3 sun, float jitter, float3 air)
 {
     float shown = RaysShown(sun);
     if (shown <= 0.0 || d.y <= 0.0) return 1.0;
+    shown *= 1.0 - DeckTowardSun(sun);
+    if (shown <= 0.0) return 1.0;
     float depth = RaysDepth * lerp(RaysDeepestAtHorizon, 1.0, smoothstep(0.0, 0.12, sun.y));
     float airShade = 1.0 - shown * RaysDarkest * (1.0 - exp(-depth / RaysDarkest * (1.0 - AirSunlitShare(d, sun, jitter))));
     float cover = CirrusCover(d);

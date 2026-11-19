@@ -150,8 +150,11 @@ Shader "Boat/Sky"
                 float4 here = Region(_WorldSpaceCameraPos.xz);
                 float4 sheets = Region2(_WorldSpaceCameraPos.xz);
                 float gloom = max(max(here.b, here.a * 0.6), max(sheets.b * 0.8, sheets.a * 0.7));
-                float3 air = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun);
-                float3 sky = Veils(d, sun, Cirrus(d, sun, Night(d, air))) * lerp(1.0, 0.55, gloom);
+                float under, near;
+                float deck = DeckAlong(d, under, near);
+                float3 atmos = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun);
+                float3 air = ShadedByDeck(atmos, under);
+                float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, Night(d, air))) * lerp(1.0, 0.55, gloom), DeckGrey(atmos), deck);
                 float4 c;
                 bool inside;
                 float2 uv = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
@@ -167,7 +170,7 @@ Shader "Boat/Sky"
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
                 }
                 sky = lerp(sky, unity_FogColor.rgb, smoothstep(0.0, MurkShieldFull, _StormMurk));
-                float3 seen = c.rgb + sky * c.a;
+                float3 seen = HazeUnderDeck(c.rgb + sky * c.a, d, atmos, near);
                 if (_FogLook.z > 0.0)
                 {
                     float through = exp(-_FogLook.z / max(d.y, 0.02));

@@ -115,6 +115,7 @@ Shader "Boat/Sea"
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             static const float FarWhiteMost = 0.35;
+            static const float HorizonHaze = 0.012, HorizonSkyAbove = 0.004, HorizonEarth = 6371000.0;
             float4 _SeaStreakA, _SeaStreakB;
             float4 _SeaCalmBy[64];
             float4 _SeaCalm, _SeaCalmWay;
@@ -377,6 +378,30 @@ Shader "Boat/Sea"
             #endif
                 if (!open) return 0.0;
                 return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb, inside);
+            }
+
+            half3 IntoHorizonHaze(half3 color, float3 p, float2 screen)
+            {
+                float3 view = normalize(p - _WorldSpaceCameraPos);
+                float dip = sqrt(2.0 * max(_WorldSpaceCameraPos.y - _SeaLevel, 0.5) / HorizonEarth);
+                float below = max(-view.y - dip, 0.0) / HorizonHaze;
+                float share = exp(-below * below);
+                if (share < 0.01) return color;
+                float level = max(length(view.xz), 1e-4);
+                float3 above = float3(view.x / level, HorizonSkyAbove, view.z / level);
+                float3 far = _WorldSpaceCameraPos + normalize(above) * 50000.0;
+                if (LinearEyeDepth(far, GetWorldToViewMatrix()) < 1.0) return color;
+                float2 uv = ComputeNormalizedDeviceCoordinates(far, GetWorldToHClipMatrix());
+                if (ScreenFlipped(p, screen)) uv.y = 1.0 - uv.y;
+                if (any(uv < 0.0) || any(uv > 1.0)) return lerp(color, unity_FogColor.rgb, share);
+                float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
+            #if UNITY_REVERSED_Z
+                bool open = raw <= 1e-6;
+            #else
+                bool open = raw >= 1.0 - 1e-6;
+            #endif
+                half3 sky = open ? SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb : unity_FogColor.rgb;
+                return lerp(color, sky, share);
             }
 
             half3 WithoutStars(float2 uv, half3 here, float aside)
@@ -808,7 +833,7 @@ Shader "Boat/Sea"
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
-                return half4(MixFog(color, input.fogFactor), 1.0);
+                return half4(IntoHorizonHaze(MixFog(color, input.fogFactor), p, screen), 1.0);
             }
             ENDHLSL
         }
