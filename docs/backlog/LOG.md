@@ -4013,7 +4013,7 @@ entry is in `docs/backlog/README.md`.
   setup, normal speed; the film is in the curator's scratchpad, `clips/gale-b136.mp4`, not committed).
 - The raft's heel (the spec's third point): working as meant, not a fault. In B124's film setup the raft is put down
   in a level-5 wind (28 m/s) with its 12 m² sail set: it is knocked over within half a second (to 145 to 170 degrees),
-  its mast breaks (`MastStrain` reaches 1) and it comes upright again in about 5 s; from then on it rides at 1 to 16
+  its mast breaks (`MastStrain` 0.7 to 0.9 just before) and it comes upright again in about 5 s; from then on it rides at 1 to 16
   degrees. What looks like "heeled right over, its sail nearly on the water" in the user's frame is the broken mast
   lying over the side to leeward with the sail on it (`Boat.BreakMast`, the rig turned 70 degrees), the raft itself
   near level. Too much sail for a gale breaks the mast, as the first crossing's gust does in the scripted run.
