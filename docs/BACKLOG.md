@@ -113,7 +113,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B90 | A glass sea at night is a mirror: the stars clear in it, near-mirror reflection on glass only (the user) | S | done | builder (pc) | B74 |  | `docs/backlog/B90-glass-stars-streaks.md` |
 | B91 | The masthead pennant moves on every player's screen, not only the one sailing the raft (found by B87) | S | ready | builder (pc) |  |  | `docs/backlog/B91-pennant-for-the-crew.md` |
 | B92 | Palms sit in the ground: trunk foot darker into the earth, a soft dark patch round it, fronds' undersides darker, a little more shade (the user) | S | done | builder (pc) | B85 |  | `docs/backlog/B92-palms-sit-in-the-ground.md` |
-| B93 | The island's ground has layers, not one flat green: lush hollows, dry ridges, bare earth, rock, soft patches (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B93-ground-layers.md` |
+| B93 | The island's ground has layers, not one flat green: lush hollows, dry ridges, bare earth, rock, soft patches (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B93-ground-layers.md` |
 | B95 | Plants of the beach: creeping vines, sea grass, a tide line of driftwood and shells (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B95-beach-plants.md` |
 | B96 | Plants inland: bushes, flowering ones, screwpines on stilt roots, ferns in the valleys (the user) | S | ready | builder (pc) | B95 |  | `docs/backlog/B96-inland-plants.md` |
 | B97 | Palms of every age and height, in groves, not stamped out (the user) | S | ready | builder (pc) | B92 |  | `docs/backlog/B97-palms-varied-in-groves.md` |
