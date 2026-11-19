@@ -3779,11 +3779,14 @@ entry is in `docs/backlog/README.md`.
   cost storm-near 9%: the push's two noise reads were most of it (one read now, only near towers).
 - Layers: lint; compile and the EditMode tests (all passed); `dotnet test core` (217 passed; `Sky.cs` is not in the
   core); the quick scripted run (hash d5f04e335bf9 as the tip's; slowest frames 71 and 56 ms in two scenes against
-  41 and 18, one-off hitches, not in the bench), kept; bench on the six sky and island views. Not the full run, the
+  41 and 18 once, 40 and 17 on the run after rebasing: one-off hitches), kept; bench on the six sky and island views.
+  Rebased over the Mac's B120 and B113: compile, the EditMode tests (all passed) and the quick run again. Not the full run, the
   long core tests or two players: a shader and the march's roof only, no play, weather numbers, save or scene change.
 - Not proved: how it looks to the user. The towers are wider than before (a mountain, not a chimney): whether too wide
   is the user's. The anvil's edge is now ragged with small holes (`5-`), which may read as torn rather than soft.
   The push is not taken out of the march toward the sun (skipping it left the pushed-out billows unshadowed, white
   blotches), so it is paid there too.
-- Found on the way: none.
+- Found on the way: after rebasing over the Mac's work, rebuilding the scene on the PC (`compile.mjs build`) changes
+  `SailingTest.unity` (1277 lines) and adds `_GrassSlab: 0.125` to `Grass.mat`: the committed scene and material are
+  not what the builder makes now. Not taken into this task.
 - For the user: do the towers at 15 km (`3-`) and close up (`5-`) read as billowing clouds now?
