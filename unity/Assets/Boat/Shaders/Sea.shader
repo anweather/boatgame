@@ -70,6 +70,7 @@ Shader "Boat/Sea"
             #include "CloudShadow.hlsl"
             #include "Underwater.hlsl"
             #include "StarField.hlsl"
+            #include "FoamStreaks.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
@@ -113,7 +114,8 @@ Shader "Boat/Sea"
             static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.85, NightMirrorMost = 0.97, NightMirrorPower = 0.6;
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
-            float4 _SeaStreakA, _SeaStreakB; // two fixed ways near the wind's: its cos and sin, its share, how far the streaks have run (m)
+            static const float FarWhiteMost = 0.35;
+            float4 _SeaStreakA, _SeaStreakB;
             float4 _SeaCalmBy[64];
             float4 _SeaCalm, _SeaCalmWay;
 
@@ -768,6 +770,7 @@ Shader "Boat/Sea"
                     // (Thick foam far off is never one flat white: the bubbles still show in it.)
                     kept = min(kept, lerp(1.5, 0.72, saturate((input.surf.z - 15.0) / 70.0)));
                     float stays = saturate((kept * 1.5 - holes * 0.85) * gain) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
+                    stays = max(stays, _SeaFoamFold.z * smoothstep(0.03, 0.2, kept) * FoamStreaks(still, _SeaStreakA, _SeaStreakB) * (0.9 - 0.4 * holes) * saturate(2.0 - input.surf.z / 60.0));
                     // Beyond the square: where the surface is folding now, a little wider (for the patches
                     // that would be left), torn by the same pattern.
                     float folding = saturate((foldsAt + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
@@ -778,7 +781,7 @@ Shader "Boat/Sea"
                 // as a sea in that wind is (Monahan's whitecap cover, and more of it seen at a glancing
                 // look), in the lumps of the old ripple picture. So the water under a storm some
                 // kilometres off is a pale, streaked band under its dark cloud.
-                float cover = saturate(3.84e-6 * pow(max(wind, 0.0), 3.41) * 2.5);
+                float cover = min(3.84e-6 * pow(max(wind, 0.0), 3.41) * 2.5, FarWhiteMost);
                 foam = max(foam, cover * (0.4 + 1.2 * a1.z) * saturate((input.surf.z - 350.0) / 700.0));
                 foam *= 1.0 - glass;
                 float breakDepth = max(_SeaHs * 0.9, 0.35);

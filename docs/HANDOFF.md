@@ -125,6 +125,9 @@ Since the last handoff:
   glass with only the swell under it and the sky, the clouds and an island stand in it (the small waves 7 mm from
   17 to 19 cm before); the calm spreads from upwind, and the wind comes back as a band of dark ruffled water from
   upwind that reaches you as the wind does. For looks only (`CalmWater`; what floats is unchanged). `tools/calm.mjs`.
+- **Storm seas not white as snow** (B124): in a gale the foam is on the breaking crests and in patches behind them,
+  drawn out into streaks along the wind that drift down it, with dark water between; the far sea's white is held to
+  about a third. `tools/foam.cs`: about 10%, 13% and 20% of the sea white at wind 4, 5 and 6 (was 27%, 63%, 90%).
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
   as above, bent by the swell; a far storm's lightning is only a faint glow on the water toward it, a near one still
   lights the water. `tools/glass.mjs --reflect`. **At night it is close to a mirror** (B90): the stars stand in the

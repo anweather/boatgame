@@ -4,8 +4,11 @@
 // there fades. So a whitecap leaves a patch that thins into lace behind the crest that made it.
 //
 // The square is in the water's resting places, not where the waves have carried it: foam rides the
-// surface back and forth as the waves pass, as real foam does, and needs no carrying here.
+// surface back and forth as the waves pass, as real foam does, and is carried only by its slow drift down the wind.
+// In a gale old foam is drawn out into streaks along the wind (FoamStreaks.hlsl).
 #pragma kernel Step
+
+#include "FoamStreaks.hlsl"
 
 #define SEA_MAX_WAVES 64
 float4 _SeaWaveSetA[SEA_MAX_WAVES]; // (dir.x, dir.z, k, a), as SeaWaves.hlsl
@@ -16,11 +19,17 @@ Texture2D<float> _Prev;
 RWTexture2D<float> _Next;
 Texture2D<float4> _Small;      // the small waves' biggest square (a: the squeeze)
 SamplerState sampler_LinearRepeat;
+SamplerState sampler_LinearClamp;
 
 float4 _Window;  // the square's corner from the sea mesh's place (x, z); a texel (m); texels a side
 float4 _Moved;   // how many texels the square has moved since _Prev (x, z)
 float4 _Foaming; // foam starts where the Jacobian is under x, full by x - y; z: how much a full fold lays this step; w: what is left of old foam
 float4 _SmallAt; // 1 / the small square's side; where the mesh is in its repeat (x, z); how steep the small waves are
+float4 _SeaOrigin;
+float4 _SeaStreakA;
+float4 _SeaStreakB;
+float4 _Streaking;
+float4 _Drift;
 
 [numthreads(8, 8, 1)]
 void Step(uint3 id : SV_DispatchThreadID)
@@ -41,11 +50,14 @@ void Step(uint3 id : SV_DispatchThreadID)
     jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w;
     float fold = saturate((_Foaming.x - jacobian) / _Foaming.y);
 
-    // What was here: the same water, wherever the square has moved to; spread a little, so a patch softens.
+    float2 world = x0 + _SeaOrigin.xy;
+    float onLine = FoamStreaks(world, _SeaStreakA, _SeaStreakB);
+    float spread = 0.04 * lerp(1.0, 0.25, _Streaking.x * onLine);
     int2 from = (int2)id.xy + (int2)_Moved.xy;
     int n = (int)_Window.w;
     float old = 0.0;
     if (from.x >= 1 && from.y >= 1 && from.x < n - 1 && from.y < n - 1)
-        old = _Prev[from] * 0.84 + 0.04 * (_Prev[from + int2(1, 0)] + _Prev[from - int2(1, 0)] + _Prev[from + int2(0, 1)] + _Prev[from - int2(0, 1)]);
-    _Next[id.xy] = min(old * _Foaming.w + fold * _Foaming.z, 1.5);
+        old = _Prev.SampleLevel(sampler_LinearClamp, (from + 0.5 - _Drift.xy) / n, 0) * (1.0 - 4.0 * spread) + spread * (_Prev[from + int2(1, 0)] + _Prev[from - int2(1, 0)] + _Prev[from + int2(0, 1)] + _Prev[from - int2(0, 1)]);
+    float lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, onLine), _Streaking.x);
+    _Next[id.xy] = min(old * pow(abs(_Foaming.w), lasts) + fold * _Foaming.z, 1.5);
 }

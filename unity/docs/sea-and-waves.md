@@ -25,6 +25,23 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 - `SeaFoam`: foam that stays where crests have broken; a square round the view
   that lays foam where the surface folds and lets it fade to lace
   (`SeaFoam.compute`). `tools/foam.cs` prints how much of the sea is white.
+  - **Foam in a gale (B124):** a crest breaks where the surface's Jacobian is
+    under `breaksUnder` (by wind level 0 to 6; 0.46, 0.45 and 0.46 at 4 to 6,
+    so a storm's foam is on its breaking crests, not over whole faces). From
+    `streaksFrom` (3) to `streaksFull` (5) old foam is drawn into streaks
+    along the wind: `FoamStreaks.hlsl` (shared by the compute and
+    `Sea.shader`) lays fixed lines in the water, about 1.6 m wide and tens of
+    metres long, along the two ways near the wind's (`_SeaStreakA/B`); foam
+    on a line lasts `streakLasts` (15) times as long and off one fades
+    `offStreakFades` (3) times as fast, and all foam drifts down the wind at
+    `drift` (3%) of the wind's speed. Thin foam on a line is drawn as a white
+    streak within about 100 m of the eye. The far sea's white (Monahan's
+    cover) is held to `FarWhiteMost` (0.35) in `Sea.shader`. Check: the share
+    of the foam square that is white at wind 4, 5 and 6 (`tools/foam.cs`
+    after a minute in that wind): about 10%, 13% and 20% "thin or more"
+    (before B124: 27%, 63% and 90%).
+  - The scene keeps a serialized copy of these numbers; a new default needs
+    the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
   and `Wake.Splash`, and a white track behind a fast hull; for looks only
   (`Wake.shader`: the ripples' step, and bodies and splashes drawn from above).

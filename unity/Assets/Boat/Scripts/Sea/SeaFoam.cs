@@ -19,11 +19,17 @@ public class SeaFoam : MonoBehaviour
     [Tooltip("How fast a fold lays foam (a full fold fills a texel in 1 / this seconds).")]
     public float rate = 5f;
     [Tooltip("Foam starts where the surface's Jacobian is under this, for each wind strength (0 to 6): set so that as much of the sea is white as in a real one (tools/foam.cs).")]
-    public float[] foldAt = { 0.15f, 0.34f, 0.54f, 0.47f, 0.5f, 0.55f, 0.62f };
+    public float[] breaksUnder = { 0.15f, 0.34f, 0.54f, 0.47f, 0.46f, 0.45f, 0.46f };
     [Tooltip("How far under that is a full fold.")]
     public float foldWidth = 0.3f;
     [Tooltip("How much the small waves' squeeze sharpens a fold.")]
     public float small = 0.8f;
+    [Tooltip("From this wind strength to the next number, old foam is drawn out into streaks along the wind.")]
+    public float streaksFrom = 3f, streaksFull = 5f;
+    [Tooltip("Old foam on a streak lasts this many times as long; off one, it fades this many times as fast.")]
+    public float streakLasts = 15f, offStreakFades = 3f;
+    [Tooltip("How fast foam drifts down the wind, as a share of the wind's speed.")]
+    public float drift = 0.03f;
 
     RenderTexture now, next;
     int step;
@@ -32,7 +38,8 @@ public class SeaFoam : MonoBehaviour
 
     static readonly int PrevId = Shader.PropertyToID("_Prev"), NextId = Shader.PropertyToID("_Next"), SmallId = Shader.PropertyToID("_Small"),
         WindowId = Shader.PropertyToID("_Window"), MovedId = Shader.PropertyToID("_Moved"), FoamingId = Shader.PropertyToID("_Foaming"),
-        SmallAtId = Shader.PropertyToID("_SmallAt"), TexId = Shader.PropertyToID("_SeaFoamTex"), FoldId = Shader.PropertyToID("_SeaFoamFold"), RectId = Shader.PropertyToID("_SeaFoamRect");
+        SmallAtId = Shader.PropertyToID("_SmallAt"), StreakingId = Shader.PropertyToID("_Streaking"), DriftId = Shader.PropertyToID("_Drift"),
+        StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB"), TexId = Shader.PropertyToID("_SeaFoamTex"), FoldId = Shader.PropertyToID("_SeaFoamFold"), RectId = Shader.PropertyToID("_SeaFoamRect");
 
     public static SeaFoam Instance { get; private set; }
 
@@ -42,9 +49,11 @@ public class SeaFoam : MonoBehaviour
     /// <summary>Where a crest starts to break (the Jacobian it folds under) at a wind strength.</summary>
     public float FoldAt(float strength)
     {
-        float at = Mathf.Clamp(strength, 0f, foldAt.Length - 1.001f);
-        return Mathf.Lerp(foldAt[(int)at], foldAt[(int)at + 1], at - (int)at);
+        float at = Mathf.Clamp(strength, 0f, breaksUnder.Length - 1.001f);
+        return Mathf.Lerp(breaksUnder[(int)at], breaksUnder[(int)at + 1], at - (int)at);
     }
+
+    public float Streaking(float strength) => Mathf.Clamp01((strength - streaksFrom) / (streaksFull - streaksFrom)) * (1f - CalmWater.GlassHere);
 
     void OnEnable()
     {
@@ -98,6 +107,11 @@ public class SeaFoam : MonoBehaviour
         compute.SetVector(WindowId, new Vector4(corner.x, corner.y, texel, size));
         compute.SetVector(MovedId, new Vector4(movedX, movedZ, 0f, 0f));
         compute.SetVector(FoamingId, new Vector4(FoldAt(strength), foldWidth, rate * dt, Mathf.Pow(1f / 3f, dt / life)));
+        compute.SetVector(StreakingId, new Vector4(Streaking(strength), 1f / streakLasts, offStreakFades, 0f));
+        var downwind = sea.weather.windToward.normalized * (drift * sea.weather.WindSpeed * dt / texel);
+        compute.SetVector(DriftId, new Vector4(downwind.x, downwind.y, 0f, 0f));
+        compute.SetVector(StreakAId, Shader.GetGlobalVector(StreakAId));
+        compute.SetVector(StreakBId, Shader.GetGlobalVector(StreakBId));
         var smallWaves = GetComponent<SmallWaves>();
         var square = smallWaves != null && smallWaves.isActiveAndEnabled ? smallWaves.Square(0) : null;
         float side = SmallWaves.Sizes[0];
@@ -109,7 +123,7 @@ public class SeaFoam : MonoBehaviour
         compute.Dispatch(step, size / 8, size / 8, 1);
         (now, next) = (next, now);
 
-        Shader.SetGlobalVector(FoldId, new Vector4(FoldAt(strength), foldWidth, 0f, 0f));
+        Shader.SetGlobalVector(FoldId, new Vector4(FoldAt(strength), foldWidth, Streaking(strength), 0f));
         Shader.SetGlobalTexture(TexId, now);
         Shader.SetGlobalVector(RectId, new Vector4(corner.x, corner.y, 1f / (size * texel), 1f));
     }
