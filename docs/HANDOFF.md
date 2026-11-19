@@ -355,6 +355,9 @@ now; releases only when asked). From 2026-11-16 and 17:
    - Palms (B92, done): the dark foot and patch: weight or a stain? Frond undersides dark enough?
    - Grass (B98, done): 18 cm tall enough, bands strong enough? A gust shows pale on grass (dark on water): right?
    - Ground layers (B93, done): the dry gold-green too yellow? Weather-facing slopes drier still?
+   - Storm foam (B124, done): does the gale read right? Greener water between the crests?
+   - Great storm's heart (B123, done): the grey below the deck, rain or fog? Dark and closed in enough?
+   - Towers (B89, B122): too wide? Anvil edge torn? Read as a storm you'd watch roll in?
    - The study's eight questions (X01, `docs/studies/5e-effects-engine.md`).
    - To play for twenty minutes (P01): nobody has yet.
 

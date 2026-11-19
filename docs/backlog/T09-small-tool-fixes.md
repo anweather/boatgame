@@ -24,6 +24,8 @@ Also (found by the second batch merge, 2026-11-18): an idle open Editor beside t
 
 Also (found by B129): the under-water look follows the player, not the camera being drawn, so a filming camera on the hilltop showed all under water while the player swam off the village; key it to the drawn camera.
 
+Also (found by B124): `tools/water.mjs` cannot run (it uses `FrameMeter.View`, now `BenchView` with `ViewWeather`); a changed component default does not take effect in the open Editor's scene until the scene is reopened from disk (make the tools reopen it, or say so).
+
 ## Done when
 
 - Each tool run once, by name, with its output in the log; `node --test "tools/**/*.test.mjs"` with a test where one fits; lint clean.
