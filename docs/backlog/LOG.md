@@ -3881,3 +3881,15 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: in the full run, with the new wind, "the storm, hands empty" tipped to 61 degrees (27 before) with
   the player knocked afoot, and "swimming at and under the raft" had the view inside the raft 6.1% of frames (0
   before) and was aboard 80% (100). Storm scenes are chaotic, but the view inside the raft is worth a look.
+- Held (2026-11-19, the PC): on B134's start-aboard upright check (line 0 of the scripted run), the raft tipped to 19
+  degrees by 3 s (limit 15) with W02, 11 without: W02's square grid had moved the pressure systems, so the dock's wind
+  at the start was wind level 2.1 from 21 degrees against 1.1 from 31. Kept on `claude/W02-batch-merge-held`.
+  Restored on `claude/W02-home-wind` (the cloud): the home waters keep the old grid along the steering way (within
+  `HomeKeep` 100 km east or west of the home island), handing over to the wrapping grid by `HomeFade` (120 km, the far
+  side), each system's depth or strength by its share, so the world still repeats. In the core: the dock's and the
+  wreck's wind every minute of the first hour the tip's to 0.002 of a level and 0.1 degree (`HomeWindTests`), `weather.mjs
+  home` and `calm village` the tip's line for line, the storms' counts unchanged; the core quick run's first trip is
+  still 6 min 08 s (the tip's 6 min 04 s): that comes from W02's sea waves and gusts fitted to whole crests round the
+  world, not the wind (with the bank's fit undone it is 6 min 05 s). WorldWrapTests pass (its calm on the seam now
+  looks along the seam for one that comes, seed 2026's first no longer does); the Editor's kept answers that moved
+  written from the core: the Unity merge must write them again from the Editor and see line 0 upright.

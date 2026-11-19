@@ -16,7 +16,11 @@ This file says where things are and how to set and check them.
   a slot's low is born again (`Pace.TrackSpread`, B48).
 - **The world wraps** (W02, `World`): everything here repeats every `World.Around` (240 km) east to west.
   The systems' slots lie on a grid square to the map (`GridEast` 120 km, two to a row around the world, by
-  `GridNorth` 100 km) drifting the steering way; the storms' sites (8 km, `Storms.SitesAround` 30 a row),
+  `GridNorth` 100 km) drifting the steering way; but the home waters keep the old grid (along and across the
+  steering way, `HomeAlong` 100 by `HomeAcross` 120 km, `HomeJitter`): a system within `HomeKeep` (100 km) east
+  or west of the home island is the old grid's, from there to `HomeFade` (120 km, the far side) the old grid's
+  fades out and the wrapping grid's in (each low's depth and high's strength by its share), so the home
+  waters' wind is as before W02 (`HomeWindTests`, the first hour at the dock and the wreck); the storms' sites (8 km, `Storms.SitesAround` 30 a row),
   the calms' and the fog banks' are wrapped by their column (`World.Column`), calm's and fog's spacing fitted
   to go whole times round (`World.Fit`: calm's 9 km is 8.89 km); distances to home and to the stormy seas go
   the short way across the seam (`World.Distance`). The sea's bank waves and the gusts go a whole number of

@@ -380,16 +380,19 @@ public class WorldWrapTests
         var pace = PaceSettings.Default;
         foreach (int seed in Seeds)
         {
-            var calmAt = Calm.SiteOf(seed, new Vector2(World.East, 3000f), pace);
             var fogAt = Fog.SiteOf(seed, new Vector2(World.East, 3000f), pace);
+            var calmAt = fogAt;
             double calm = double.NaN, fog = double.NaN;
-            for (double t = Storms.QuietSeconds(pace); t < Storms.QuietSeconds(pace) + 6.0 * pace.DaySeconds && (double.IsNaN(calm) || double.IsNaN(fog)); t += 20.0)
+            for (float z = 3000f; z < 60000f && double.IsNaN(calm); z += 4500f)
             {
-                double w = pace.Weather(t);
-                if (double.IsNaN(calm) && Calm.Regional(seed, calmAt, w, pace) < 0.05f) calm = t;
-                if (double.IsNaN(fog) && Fog.At(seed, fogAt, w, pace).fog > 0.9f) fog = t;
+                calmAt = Calm.SiteOf(seed, new Vector2(World.East, z), pace);
+                if (Mathf.Abs(calmAt.x - World.East) > 2500f) continue;
+                for (double t = Storms.QuietSeconds(pace); t < Storms.QuietSeconds(pace) + 6.0 * pace.DaySeconds && double.IsNaN(calm); t += 20.0)
+                    if (Calm.Regional(seed, calmAt, pace.Weather(t), pace) < 0.05f) calm = t;
             }
-            TestContext.Out?.WriteLine($"seed {seed}: the calm whose site is nearest the seam ({calmAt.x:0}, {calmAt.y:0}) first at {calm:0} s, the fog bank's ({fogAt.x:0}, {fogAt.y:0}) at {fog:0} s");
+            for (double t = Storms.QuietSeconds(pace); t < Storms.QuietSeconds(pace) + 6.0 * pace.DaySeconds && double.IsNaN(fog); t += 20.0)
+                if (Fog.At(seed, fogAt, pace.Weather(t), pace).fog > 0.9f) fog = t;
+            TestContext.Out?.WriteLine($"seed {seed}: the calm whose site is on the seam ({calmAt.x:0}, {calmAt.y:0}) first at {calm:0} s, the fog bank's ({fogAt.x:0}, {fogAt.y:0}) at {fog:0} s");
             Assert.IsFalse(double.IsNaN(calm), "a calm comes over the seam");
             Assert.IsFalse(double.IsNaN(fog), "a fog lies over the seam");
             float calmStep = 0f, fogStep = 0f;

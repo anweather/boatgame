@@ -46,7 +46,13 @@ sailing to circle it) by 20 north to south (120 km), about 480 islands. Today th
   along and across the steering way (100 by 120 km), which can never repeat every 240 km east to west, so
   **the lows and highs, and so the fronts, the cells, the fronts' wind and its levels, are not where they
   were** (the start's low of the first hour is: it is the one nearest the place asked). The background damp
-  (`MapSize` 120 km, two to the world) already repeated.
+  (`MapSize` 120 km, two to the world) already repeated. **Since `claude/W02-home-wind` the home waters keep
+  the old grid:** a low or high within `HomeKeep` (100 km) east or west of the home island is the old grid's
+  (along and across the steering way, `HomeAlong` 100 by `HomeAcross` 120 km, `HomeJitter` 0.12, the same
+  slots and searched as before), and between `HomeKeep` and `HomeFade` (120 km, the far side of the world)
+  the old grid's are faded out and the wrapping grid's in, each low's depth and each high's strength by its
+  share (the old grid's copies are seen the short way round, so it still repeats every 240 km). Only the far
+  weather, toward the seam, is the wrapping grid's.
 - **The storms** (`Storms`): the sites' lattice is 8 km, 30 sites a row around the world; a site past the
   seam takes its column's numbers (`Storms.Column`, `SitesAround`), so its storms, sizes, times, drift and
   ids repeat; distances to the home island and to the stormy seas (and the turn round home, `Track`) go the
@@ -93,6 +99,10 @@ sailing to circle it) by 20 north to south (120 km), about 480 islands. Today th
   there in its first six minutes") and `WreckBearing` (35) no longer match the world's wind there as well as
   they did: when the starting wind gives way after landing it now gives way to a fresher wind from a little
   further north.
+  **Restored by `claude/W02-home-wind`** (the batch merge was held on B134's start-aboard upright check, 19
+  degrees against 11): the wind at the dock and the wreck over the first hour is the tip's to 0.002 of a wind
+  level and 0.1 degree (`HomeWindTests`), so `BreezeStrength` and `WreckBearing` match again; `weather.mjs
+  home` and `calm village` are the tip's line for line.
 - **Proved** (`Editor/Tests/WorldWrapTests.cs`, in the core): for seeds 1, 7 and 2026, islands, their ground,
   the weather (every amount, the wind, the fronts, the lows', highs' and cells' places), the storms (ids,
   sizes, times, places, tracks, the storms raising swell), calm, fog, the swell's lee and the storms' swells

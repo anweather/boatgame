@@ -24,7 +24,9 @@ using UnityEngine;
 // ten minutes before its rain. The background damp still drifts with the clouds and wraps at MapSize as
 // the cloud map does. The world wraps east to west (World, W02): the systems' slots lie on a grid square to the
 // map, GridEast by GridNorth, that drifts the steering way, SlotsAround slots to a row around the world, so the
-// systems, fronts and cells repeat every World.Around and nothing jumps at the seam.
+// systems, fronts and cells repeat every World.Around and nothing jumps at the seam. Near home the old grid along the
+// steering way (HomeAlong by HomeAcross) stands instead, handing over to the wrapping one from HomeKeep to HomeFade east
+// or west of the home island, so the home waters' weather is as it was before the world wrapped.
 public static class WeatherCells
 {
     public const float MapSize = Sky.MapSize;
@@ -34,6 +36,7 @@ public static class WeatherCells
     /// <summary>The grid of low slots, along and across the steering way (m). Highs sit between them.</summary>
     public const float GridEast = World.Around / SlotsAround, GridNorth = 100000f;
     public const int SlotsAround = 2;
+    public const float HomeAlong = 100000f, HomeAcross = 120000f, HomeJitter = 0.12f, HomeKeep = 100000f, HomeFade = World.Half;
     /// <summary>How long a low slot lives before it's born again (s, about; each slot differs).</summary>
     public const float LowLife = 9000f;
     /// <summary>How far a front reaches from its low (m).</summary>
@@ -144,50 +147,33 @@ public static class WeatherCells
         double moved = time * SystemSpeed;
         double mx = around.x - ahead.x * moved, mz = around.y - ahead.y * moved;
         float span = radius + Reach;
+        float homeX = IslandPlan.Home(seed).centre.x;
+        var east = new Vector2(1f, 0f);
+        var north = new Vector2(0f, 1f);
         long j0 = (long)System.Math.Floor((mz - span) / GridNorth), j1 = (long)System.Math.Floor((mz + span) / GridNorth);
         for (long j = j0; j <= j1; j++)
         {
             double shift = (j & 1) == 0 ? 0.0 : 0.5;
             long i0 = (long)System.Math.Floor((mx - span) / GridEast - shift), i1 = (long)System.Math.Floor((mx + span) / GridEast - shift);
             for (long i = i0; i <= i1; i++)
+                AddSlot(seed, into, time, quiet, Slot(World.Column(i, SlotsAround), j), i + shift, j, GridEast, GridNorth, Pace.TrackSpread,
+                    mx, mz, east, north, around, false, homeX, Vector2.zero);
+        }
+
+        var near = new Vector2(World.Near(around.x, homeX), around.y);
+        for (int n = -1; n <= 1; n++)
+        {
+            var q = near - new Vector2(n * World.Around, 0f);
+            var image = new Vector2(around.x - q.x, 0f);
+            double qa = q.x * (double)ahead.x + q.y * (double)ahead.y - moved;
+            double qc = q.x * (double)right.x + q.y * (double)right.y;
+            long hj0 = (long)System.Math.Floor((qc - span) / HomeAcross), hj1 = (long)System.Math.Floor((qc + span) / HomeAcross);
+            for (long j = hj0; j <= hj1; j++)
             {
-                int slot = Slot(World.Column(i, SlotsAround), j);
-                float period = LowLife * Mathf.Lerp(0.85f, 1.15f, H(seed, slot, 0, 1));
-                double t = time + H(seed, slot, 0, 2) * period;
-                long generation = (long)System.Math.Floor(t / period);
-                float life = (float)(t - generation * period) / period;
-                int g = (int)(generation & 0x7fffffff);
-                double lx = (i + shift + 0.5 + (H(seed, slot, g, 3) - 0.5) * 2f * Pace.TrackSpread) * GridEast;
-                double lz = (j + 0.5 + (H(seed, slot, g, 4) - 0.5) * 2f * Pace.TrackSpread) * GridNorth;
-                var at = new Vector2((float)(lx - mx), (float)(lz - mz)) + around;
-                // One slot in five is empty this generation: a spell of fair weather.
-                if (H(seed, slot, g, 5) >= 0.2f && into.lowCount < into.lows.Length)
-                {
-                    float depth = Mathf.SmoothStep(0f, 1f, life / 0.25f) * (1f - Mathf.SmoothStep(0f, 1f, (life - 0.75f) / 0.25f))
-                        * Mathf.Lerp(0.65f, 1f, H(seed, slot, g, 6));
-                    AddLow(seed, into, new Low
-                    {
-                        at = at, depth = depth, wobbleWarm = H(seed, slot, g, 9) * 100f, wobbleCold = H(seed, slot, g, 10) * 100f,
-                        bendWarm = Mathf.Lerp(2000f, 9000f, H(seed, slot, g, 7)), bendCold = Mathf.Lerp(2000f, 9000f, H(seed, slot, g, 8)),
-                    }, time, slot, g, quiet);
-                }
-                // A high between this low and the next across, on its own longer life.
-                float hp = LowLife * Mathf.Lerp(1.2f, 1.6f, H(seed, slot, 0, 20));
-                double ht = time + H(seed, slot, 0, 21) * hp;
-                long hg = (long)System.Math.Floor(ht / hp);
-                float hl = (float)(ht - hg * hp) / hp;
-                int hgi = (int)(hg & 0x7fffffff);
-                double hx = (i + shift + 0.25 + (H(seed, slot, hgi, 22) - 0.5) * 0.3) * GridEast;
-                double hz = (j + 1.0 + (H(seed, slot, hgi, 23) - 0.5) * 0.3) * GridNorth;
-                var high = new High
-                {
-                    at = new Vector2((float)(hx - mx), (float)(hz - mz)) + around,
-                    strength = Mathf.Sin(hl * Mathf.PI) * Mathf.Lerp(0.6f, 1f, H(seed, slot, hgi, 24)),
-                    radius = Mathf.Lerp(50000f, 70000f, H(seed, slot, hgi, 25)),
-                };
-                // Its pressure reaches about twice its radius (the wind), its cloud its radius.
-                if (into.highCount < into.highs.Length && (high.at - around).sqrMagnitude < Sq(radius + 2f * high.radius))
-                    into.highs[into.highCount++] = high;
+                double shift = (j & 1) == 0 ? 0.0 : 0.5;
+                long i0 = (long)System.Math.Floor((qa - span) / HomeAlong - shift), i1 = (long)System.Math.Floor((qa + span) / HomeAlong - shift);
+                for (long i = i0; i <= i1; i++)
+                    AddSlot(seed, into, time, quiet, Slot(i, j), i + shift, j, HomeAlong, HomeAcross, HomeJitter, qa, qc, ahead, right, q, true, homeX, image);
             }
         }
 
@@ -204,6 +190,51 @@ public static class WeatherCells
             AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }
         Storms.Gather(seed, time, pace, around, radius, into);
+    }
+
+    static float Kept(float x, float homeX, bool home) =>
+        home ? Kept(Mathf.Abs(x - homeX)) : 1f - Kept(Mathf.Abs(World.Toward(homeX, x)));
+
+    static float Kept(float apart) => 1f - Mathf.SmoothStep(0f, 1f, (apart - HomeKeep) / (HomeFade - HomeKeep));
+
+    static void AddSlot(int seed, Systems into, double time, double quiet, int slot, double a, double c, double sizeA, double sizeC, double jitterA,
+        double qa, double qc, Vector2 u, Vector2 v, Vector2 anchor, bool home, float homeX, Vector2 image)
+    {
+        float period = LowLife * Mathf.Lerp(0.85f, 1.15f, H(seed, slot, 0, 1));
+        double t = time + H(seed, slot, 0, 2) * period;
+        long generation = (long)System.Math.Floor(t / period);
+        float life = (float)(t - generation * period) / period;
+        int g = (int)(generation & 0x7fffffff);
+        double la = (a + 0.5 + (H(seed, slot, g, 3) - 0.5) * 2f * jitterA) * sizeA;
+        double lc = (c + 0.5 + (H(seed, slot, g, 4) - 0.5) * 2f * Pace.TrackSpread) * sizeC;
+        var at = u * (float)(la - qa) + v * (float)(lc - qc) + anchor;
+        float kept = Kept(at.x, homeX, home);
+        if (kept > 0f && H(seed, slot, g, 5) >= 0.2f)
+        {
+            float depth = Mathf.SmoothStep(0f, 1f, life / 0.25f) * (1f - Mathf.SmoothStep(0f, 1f, (life - 0.75f) / 0.25f))
+                * Mathf.Lerp(0.65f, 1f, H(seed, slot, g, 6)) * kept;
+            if (into.lowCount < into.lows.Length)
+                AddLow(seed, into, new Low
+                {
+                    at = at + image, depth = depth, wobbleWarm = H(seed, slot, g, 9) * 100f, wobbleCold = H(seed, slot, g, 10) * 100f,
+                    bendWarm = Mathf.Lerp(2000f, 9000f, H(seed, slot, g, 7)), bendCold = Mathf.Lerp(2000f, 9000f, H(seed, slot, g, 8)),
+                }, time, slot, g, quiet);
+        }
+        float hp = LowLife * Mathf.Lerp(1.2f, 1.6f, H(seed, slot, 0, 20));
+        double ht = time + H(seed, slot, 0, 21) * hp;
+        long hg = (long)System.Math.Floor(ht / hp);
+        float hl = (float)(ht - hg * hp) / hp;
+        int hgi = (int)(hg & 0x7fffffff);
+        double ha = (a + 0.25 + (H(seed, slot, hgi, 22) - 0.5) * 0.3) * sizeA;
+        double hc = (c + 1.0 + (H(seed, slot, hgi, 23) - 0.5) * 0.3) * sizeC;
+        var highAt = u * (float)(ha - qa) + v * (float)(hc - qc) + anchor;
+        float highKept = Kept(highAt.x, homeX, home);
+        if (highKept <= 0f) return;
+        float strength = Mathf.Sin(hl * Mathf.PI) * Mathf.Lerp(0.6f, 1f, H(seed, slot, hgi, 24)) * highKept;
+        float radius = Mathf.Lerp(50000f, 70000f, H(seed, slot, hgi, 25));
+        var high = new High { at = highAt + image, strength = strength, radius = radius };
+        if (into.highCount < into.highs.Length && (high.at - into.around).sqrMagnitude < Sq(into.radius + 2f * high.radius))
+            into.highs[into.highCount++] = high;
     }
 
     // A low and its cells: two on its cold front, out of step, and one in the warm sector.
