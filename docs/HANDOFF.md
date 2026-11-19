@@ -154,6 +154,9 @@ Since the last handoff:
   ground cut into blade tips lean and sway with the same wind, none in the village, on the path or on sand and rock.
   `GrassPlan` (core), `GrassWind.hlsl`, `Grass.shader`, `GrassShells`; `GrassPlanTests`; pictures
   `tools/grass-views.txt`; `-no-grass` leaves the shells out.
+- **The clouds move smoothly, never jump** (B129, the user): each new bake of the weather the clouds read (every
+  0.5 s of game time) comes in over the next 0.5 s instead of at once, and the cirrus, the veils' dimming and the fog's
+  grey follow the weather over 0.25 s. `WeatherMapBlend` (core), `Sky`; `WeatherMapBlendTests`.
 - **In a calm the sail hangs** (B87, found by B73): in a dead calm no wind at all reaches the sail, the pennant,
   smoke or a torch's flame (it was 1 m/s from the bottom of the sea's wind table); the pennant droops as the wind on
   it fails. The waves are made as before. `SeaWeather.still`, `FeltSpeed`; `tools/glass.mjs` sails the raft into it.

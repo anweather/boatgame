@@ -9,6 +9,22 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
 - `Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables,
   the sky marched per pixel, the sun coloured by the air, the view adjusting
   at dusk.
+- The weather the clouds read (`Sky.StartRegion`, `Region`): 128 by 128
+  texels a kilometre across round the camera, baked every 0.5 s of game time
+  (16 rows a frame). A bake is never shown at once (B129, `WeatherMapBlend`,
+  plain C#, `WeatherMapBlendTests`): the maps the clouds, the cloud shadows
+  and the sea's colour read (`_CloudRegion`, `_CloudRegion2`) go from what
+  was shown to the new bake over the next 0.5 s (`BakesBlendOver`), the old
+  one moved with the map when the camera crosses a texel; the roof the march
+  stops under (`Ceilings`) is the higher of the two. The cirrus, the veils'
+  dimming of the sun and the fog's grey follow the weather where the camera is
+  over 0.25 s (`HereFollows`). The first bake, a bake out of Play mode, a jump
+  of the weather's clock of more than 300 s (`WeatherJumpSnaps`, a tool
+  setting the clock) and a change of `force` or `held` show at once. The
+  sea's own storm map (`_SeaStorms`, `StormAt`) still takes each bake as it
+  comes, so the waves and the boats are as before. Before B129 each bake
+  stepped the clouds: at the clock hurried ten times a 0.5 s jump of up to
+  20 grey levels in a patch of sky, every bake.
 - The day and the night (D15, in `Sky`): the hour from the shared clock, as
   long a day as the pace says (20 minutes by default, `weather-and-storms.md`);
   the moon, its small moon and the stars. `9` and `0` move the day on or back.
@@ -219,6 +235,12 @@ recompile (blocky clouds, the sea without its sky): run it again.
   high veil and cirrus) at 2 below, 2, 5 and 10 up. sky.mjs leaves Play
   mode running unless given `--stop`: stop it before a bench, or the bench
   is slowed.
+- Clouds that jump (B129): film a still view with the clock stepped one
+  physics step a frame, every frame, and measure the change from frame to
+  frame over the sky, the worst 24-pixel patch of a 480 by 270 picture
+  against its median; a step every 0.5 s of game time means the bakes. A
+  bird or the village smoke in the view makes peaks of its own; lightning
+  makes the biggest (keep it off: `Lightning` disabled, `_FlashColor` 0).
 - `node tools/storm.mjs glow <folder> [--hours 15,21]`: how much a flash
   brightens the sky (B78). Lightning off and the clock held, a flash set by
   hand at full light 3 km off in the forced storm, and at the middle of a
