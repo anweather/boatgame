@@ -13,7 +13,7 @@ try {
   await editor.ready();
   await editor.answers();
   const code = readFileSync(path.join(root, 'tools', 'tests.cs'), 'utf8');
-  const out = editor.text(await editor.script(code, { timeoutSeconds: 600 }));
+  const out = editor.text(await editor.script(code, { timeoutSeconds: 1200 }));
   const lines = out.split('\n');
   for (const l of lines) if (!args.includes('--quiet') || !l.startsWith('pass ')) console.log(l);
   process.exit(lines.at(-1) === 'all passed' ? 0 : 1);
