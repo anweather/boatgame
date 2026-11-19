@@ -187,6 +187,144 @@ out at the same point (the wave's resting point x0, in the world: x0 +
    and island views (the 7% rule): the shader's extra is about 30 flops a
    vertex for 3 islands, and 6 more waves out of the 64.
 
+## A storm's swell comes first (B115)
+
+Real storms send their long waves out faster than they move, so a new, longer
+swell from a new quarter is a warning of a storm coming from there (D2), before
+its clouds show. The sums are plain C#, `StormSwell`
+(`Scripts/Sea/StormSwell.cs`, in the core) over `Storms.Raising` and
+`Storms.Along` (`weather-and-storms.md`); **the Unity part is not built yet**
+(below).
+
+- **Each storm raises a swell** from `RaisedBefore` (2 h of the weather's clock)
+  before its time overhead, while it is still far upwind and out of sight, along
+  its drift (B105: `Storms.Along` is its track, the same one its clouds follow,
+  turned aside round home as they are), until `DiesAfter` (5 min) after its
+  time overhead. It grows over its first `RisesOver` (10 min).
+- **Two bands a storm,** each one wave of fixed period: 16 s (400 m, group
+  speed 12.5 m/s) and 12 s (225 m, 9.4 m/s), against the storms' 4 to 6 m/s.
+  A band reaches a place `|place - where the storm was born| / group speed`
+  after the storm's birth, building over `Builds` (5 min): the 16 s band
+  first, the 12 s later.
+- **How high:** from where the storm was when it raised the waves arriving now
+  (the retarded place, solved by six steps of `tau = now - distance(tau) /
+  group speed`): `Lerp(LightHeight 0.7, GreatHeight 1.5, size)` crest to
+  trough, 0.7 of that a band, times `sqrt(NearAt / distance)` (NearAt the
+  storm's cloud radius, 5.2 km; spreading, gone from 55 to 70 km), times
+  `Lerp(Behind 0.15, 1, facing^2)` (facing: 1 straight ahead of its drift, 0.5
+  beside, 0 behind: a storm passing aside or gone by sends less), times the
+  swell dial (B119; 0 is none), and nothing within `Under` x NearAt of it (under
+  the storm its own sea rules).
+- **Its way:** each band's crests are rings about where the storm was `Lag`
+  (30 min) before now, its **centre** (`BandAt.from`): as the storm comes the
+  way at the view turns toward it (4 to 22 degrees off the storm's bearing when
+  it is first felt in the table below). The phase is a pure function of the
+  view and the clock: `Wave(i, band)`'s `phase0 = hash(storm id, band) + k
+  (toward . centre)`, so the drawn crest at the view runs on without a step
+  (under 0.02 rad from one 0.1 s frame to the next, 300 m off the view too),
+  only up to about 30% fast or slow against the wave's own speed, as the centre
+  moves at the storm's own speed. A true running phase would be state per
+  machine and break D3 (the host floats on what the client draws).
+- **Which storms:** `Find(seed, weather, pace, view)` keeps the `MostSwells`
+  (3) highest at the view, biggest first; the first one left out fades the
+  others' drawn height (`Swell.keep`: smoothstep over a `Margin` of 0.5 of
+  their own), so a swell never comes or goes at a step (at most 3.3 cm in a
+  2 s step over two hours at sea). It gathers the storms that can reach the
+  view (`Storms.Raising`, a capsule upwind along the steering way) only every
+  `Refresh` (300 s of the weather's clock) or `Moves` (5 km), and stops at the
+  first storm whose most possible swell is under the fourth's. `Follow(weather,
+  pace, view)` works the kept ones' bands out again at a moment and a view
+  (heights, ways, centres) without searching. Each kept swell has its own
+  `SwellBend` (`lees[i]`, found for its own way): B114's lees take the storm
+  swell too (a kilometre behind the home island 0.29 of it).
+- **Per wave:** tags after B114's: `StormSwell.Tag(i, band)` = 8 + 2i + band
+  (`IsStormWave`: 8 and up); `Share(tag, world)` = that swell's lee there.
+  `Pack` gives 3 x 24 numbers, each kept swell's `SwellBend.Pack` (its islands'
+  centre, half-width, lee, reach, kept, and the swell's own way).
+- **Cost** (core, Release): `Find` 0.36 ms (the 2 s pick), 5.3 ms when it
+  gathers again (Debug 7.5); `Follow` 6 bands x 9 track points, a few
+  microseconds.
+- Tests (`StormSwellTests`, core): the table below; the sea at three places
+  over six hours (kept, storms in reach, their heights); one passing 0, 10,
+  20, 40 km off its track and ahead or behind it; the dial at 0 and 0.5; the
+  waves packed, their tags and the lee behind the home island; no swell comes
+  or goes at a step; the crests never jump; the cost.
+
+Seed 1, the first three storms whose towers come in sight within 30 km
+(minutes of the game clock from when the storm, its clouds up, is nearest; an
+hour of the game's day is 50 s; felt from 0.15 m; the village and the first
+crossing are in the home waters, where no storm comes overhead, so all three
+there are light ones passing 15 to 23 km off; across20 is 20 km out):
+
+| place | storm | nearest km | first long waves | felt (game h) | clouds in sight | felt: deg off, s, m | in sight: off, m | nearest: s, m | most m |
+|---|---|---|---|---|---|---|---|---|---|
+| village | light 0.06 | 22.9 | -34.2 | -21.0 (-25) | -10.3 | 4, 16.0, 0.15 | 5, 0.17 | 14.8, 0.22 | 0.22 |
+| village | light 0.06 | 21.1 | -40.9 | -33.2 (-40) | -10.0 | 4, 16.0, 0.15 | 8, 0.23 | 14.3, 0.26 | 0.26 |
+| village | light 0.06 | 15.4 | -75.0 | -72.7 (-87) | -4.0 | 13, 16.0, 0.16 | 49, 0.00 | -, 0.00 | 0.34 |
+| crossing | light 0.06 | 23.0 | -34.2 | -20.7 (-25) | -10.3 | 4, 16.0, 0.15 | 5, 0.17 | 14.8, 0.21 | 0.22 |
+| crossing | light 0.06 | 21.0 | -40.9 | -33.2 (-40) | -10.0 | 4, 16.0, 0.15 | 7, 0.23 | 14.3, 0.26 | 0.26 |
+| crossing | light 0.06 | 15.6 | -75.0 | -72.5 (-87) | -4.0 | 13, 16.0, 0.16 | 48, 0.00 | -, 0.00 | 0.34 |
+| across20 | light 0.02 | 26.6 | -31.1 | -12.1 (-14) | -7.3 | 8, 16.0, 0.15 | 9, 0.15 | 15.8, 0.16 | 0.17 |
+| across20 | light 0.17 | 26.6 | -93.9 | -91.9 (-110) | 0.0 | 22, 16.0, 0.17 | 10, 0.07 | 13.9, 0.07 | 0.45 |
+| across20 | light 0.07 | 17.7 | -56.4 | -53.6 (-64) | 0.0 | 12, 16.0, 0.15 | 31, 0.25 | 13.8, 0.25 | 0.26 |
+
+The third storm from the village turns aside round home and dies as its towers
+show, so its swell is gone by then (felt earlier, from a storm never seen).
+Over six hours the storm swells kept together are 0.27 m on the mean (0.95 at
+most) at the village and 0.49 (1.34) at across20, under the far swell's 1.29.
+
+### The Unity part (to build: the rest of B115, on a Unity machine, with B114's)
+
+1. **Who asks:** `Sea` (or `Sky.Felt`, beside `WithFarSwell`) holds one
+   `StormSwell`, only while the weather drives the sea (not under the forced
+   storm, a bench view or a sea set by hand, as the far swell). Every 2 s of
+   game clock (`GameClock.Reached(next)`, `next = GameClock.Next(2f)`):
+   `Find(seed, Pace.Weather(GameClock.World), Pace.Settings, view)`; every
+   frame `Follow(weather, pace, view)` with the same view. Its gathering (5 ms
+   every 300 s) belongs on a worker: a second `StormSwell` finds on a thread
+   (it is pure and holds its own lists) and is swapped in at a frame, or the
+   pick waits a frame for it. In play together each machine may follow at its
+   own view: at a boat halfway between two views a kilometre apart the storm
+   swell's crests differ by at most 0.035 rad (300 m apart: 0.001; seed 1, out
+   at sea, six hours), but which three are kept can differ near a swap (the
+   fade keeps that to a few centimetres); pick at the host's view if that shows.
+2. **`SeaWaves`:** after the far swell's 3 waves and B114's bent ones, up to 6
+   storm waves, in slots that never move (so the bank's sort does not move
+   them): for each kept swell i and band b, `(toward, length, a, phase) =
+   Wave(i, b)`: `dir = toward`, `k = 2 pi / length`, `omega = sqrt(g k)`, `a`,
+   `phase0 = phase` (radians, already: not times 2 pi as `AddSwell`), the tag
+   `StormSwell.Tag(i, b)`; empty slots a = 0. Written every frame after
+   `Follow` (dir, a and phase0 change each frame; k and omega never), before
+   `Advance`. The bank's room is 6 less (`room`, `floatRoom`). The storm waves
+   count in `SignificantHeight`, `MeanPeriod` (the surf's periods: a storm
+   swell lengthens the surf, as it should) and `meanToward`.
+3. **The share:** each wave's a times `Share(tag, x0 + origin)`:
+   `StormSwell.IsStormWave(tag) ? storm.Share(tag, world) : bend.Share(tag,
+   world)` (a storm swell's lee is its own `SwellBend`, found along its own
+   way; the far swell's tags 1 and B114's 2 to 7 as before). Worked out once a
+   place and a pass: the 3 storm lees once each.
+4. **`SeaSampler.Point`** (Burst): the same, with `Pack`'s 72 numbers (a
+   `NativeArray<float>` beside B114's 24).
+5. **`Sea.Publish`:** the storm waves in `_SeaWaveSetA/B` with `B.w` = the tag;
+   `_SeaStormLee` (float4[18]) = `Pack`'s numbers, 6 a swell (3 islands, each
+   (centre x, z, half-width, lee), (reach, kept 1/0, the swell's way x, z));
+   the lees found again with each `Find`.
+6. **`SeaWaves.hlsl`:** B114's `SwellLee` over a set of 3 islands given its
+   start in an array (`SwellLeeOf(float4 islands[6], float2 world)`, the way
+   taken from each island's own pair); `SwellShare(tag, world)`: tag 8 and up
+   is `SwellLeeOf` of storm swell `(tag - 8) / 2`. Work the 3 storm lees out
+   once before the loop in `SeaDisplace` and `SeaLongSlope`; `SeaFoam.compute`
+   the same.
+7. **`tools/float.cs`:** its own sum takes the share for the storm tags too,
+   and a line out at sea where a storm swell is kept.
+8. **A tool:** `weather.mjs swell` could print the kept storm swells (way,
+   height, period, storm distance) beside the far swell, a column each; and
+   `tools/swell.mjs` with a moment when one is high, to feel it in the raft.
+9. **Look and cost:** pictures from the raft with a storm swell coming (long,
+   low crests crossing the far swell from another quarter); the frame rate on
+   the sea view (the 7% rule): 6 more waves of the 64, 3 more lees (9 islands,
+   about 90 flops a vertex), `Follow` per frame on the CPU.
+
 ## The sea in a calm (B65)
 
 `CalmWater` (a static class, run from `Sea.Publish`), for looks only: what a

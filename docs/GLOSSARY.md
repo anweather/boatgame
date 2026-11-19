@@ -540,6 +540,14 @@ and the sailing word follows once in brackets.
   under its fronts now and then. Since B50 the storms are the storm sites';
   a cold front's towers shower and do not storm.
 
+**Storm swell**
+: A storm's own swell, longer than the steady one (16 and 12 s, 400 and 225 m),
+  that runs out ahead of the storm faster than it drifts: the long waves come
+  first, from the storm's quarter, half an hour to an hour and more before it is
+  nearest and before its clouds are in sight, growing as it nears; one that
+  passes far off or beside sends less (B115, `StormSwell`). The swell dial scales
+  it too. Not the **swell** that runs from one quarter all the time.
+
 **Strain**
 : How hard a part is working: its load over what it can take. At 100% it
   breaks (D9), and a creaking mast or beam is the warning.
