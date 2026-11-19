@@ -333,6 +333,12 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   (`IslandPlan.Square`) round home, no two storms share an id, and the
   storms' times, sites, sizes and drift are B105's to the number.
 - For a tool: `Storms.Strongest`, `SiteAt`.
+- For a storm's swell (B115, `sea-and-waves.md`): `Storms.Raising` lists the storms whose
+  time overhead falls in a window round now within a reach (and a capsule along a way), each
+  with its id, site, time, size, speed and way (`Storms.Raised`); `Storms.Along` is where one
+  is at any moment of the weather's clock, before its clouds show as after (the same track
+  `Gather` puts it on, turned aside round home as there). `Gather` and `Raising` share the
+  sites' and periods' sums, so the storms are B105's to the number.
 
 ## Lightning and the storm's look
 
