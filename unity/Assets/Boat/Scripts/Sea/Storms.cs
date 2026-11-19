@@ -364,7 +364,7 @@ public static class Storms
             }
     }
 
-    public static void Hold(int seed, Vector2 near, float size, WeatherCells.Systems into)
+    public static void Hold(int seed, Vector2 near, float size, WeatherCells.Systems into, bool there = false)
     {
         float fj = near.y / RowSpacing;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(near.x / Spacing - fj * 0.5f);
@@ -374,15 +374,16 @@ public static class Storms
         into.siteJ0 = cj - 2;
         into.siteNi = ni;
         into.siteNj = nj;
+        var moved = there ? near - Where(seed, ci, cj) : Vector2.zero;
         for (int b = 0; b < nj; b++)
             for (int a = 0; a < ni; a++)
             {
-                var ground = Where(seed, into.siteI0 + a, into.siteJ0 + b);
+                var ground = Where(seed, into.siteI0 + a, into.siteJ0 + b) + moved;
                 into.sites[b * ni + a] = new Site { at = ground, ground = ground };
             }
         into.sites[2 * ni + 2] = new Site
         {
-            at = Where(seed, ci, cj), ground = Where(seed, ci, cj), storm = 1f, towers = 1f, cirrus = 1f, high = 1f, mid = 1f, size = size,
+            at = Where(seed, ci, cj) + moved, ground = Where(seed, ci, cj) + moved, storm = 1f, towers = 1f, cirrus = 1f, high = 1f, mid = 1f, size = size,
             flash = Flash(size, 1f, 1f), key = Key(seed, ci, cj, 0),
         };
     }

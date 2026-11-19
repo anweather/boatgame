@@ -44,6 +44,8 @@ float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 static const float Earth = 6371000.0;
 static const float LowSunBody = 0.35;
 static const float MaxDistance = 60000.0;
+static const int EmptyBeforeStriding = 4;
+static const float EmptyStride = 2.5;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 
@@ -231,13 +233,45 @@ float MidLayerAt(float2 xz)
     return MidLayer(float3(xz.x, 5175.0, xz.y), q);
 }
 
-// A storm's anvil: where the tower meets the top of the weather it spreads out flat and wide, one sheet
-// over the whole storm, thick in the middle, its rim lumpy (big slow noise taken off it, as for the
-// clouds below).
-float Anvil(float3 q, float layer, float storm)
+static const float StormDeck = 0.1;
+static const float StormBaseShade = 0.9;
+static const float StormFoot = 0.08;
+static const float StormFull = 0.3;
+static const float StormSkin = 0.5;
+static const float StormLumps = 0.55;
+static const float StormCarveLight = 0.4;
+static const float StormHeartWhole = 0.7;
+static const float AnvilDownwind = 2500.0;
+static const float StormWobble = 900.0;
+
+float StormSize(float dark)
 {
-    float band = saturate((layer - 0.78) / 0.04) * saturate((0.95 - layer) / 0.08);
-    float amount = smoothstep(0.02, 0.3, storm) * band;
+    return saturate((dark - 0.45) / 0.5);
+}
+
+float StormSummit(float dark)
+{
+    return lerp(0.62, 0.92, StormSize(dark));
+}
+
+float4 RegionWide(float2 xz)
+{
+    return SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth((xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 32.0), 2.0);
+}
+
+float NearStormTower(float4 wide)
+{
+    return smoothstep(0.02, 0.22, wide.g) * smoothstep(0.05, 0.3, wide.b);
+}
+
+float Anvil(float3 q, float layer, float2 at)
+{
+    if (layer < 0.5) return 0.0;
+    float4 wide = RegionWide(at - _CloudWindDir * AnvilDownwind);
+    float summit = StormSummit(wide.b);
+    float band = saturate((layer - summit + 0.1) / 0.04) * saturate((summit + 0.03 - layer) / 0.07);
+    if (band <= 0.0) return 0.0;
+    float amount = NearStormTower(wide) * band;
     if (amount < 0.05) return 0.0;
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / float3(8000.0, 4000.0, 8000.0) + 0.4, 0).r;
     return saturate((amount - 0.6 * (1.0 - n) - 0.03) * 4.0);
@@ -272,7 +306,11 @@ float Density(float3 p, float dist, out float local, out float storm)
     // The weather looked up a few kilometres off, by large slow noise: storms and towers aren't
     // circles. (24 km divides the clouds' 120 km.)
     float2 warp = float2(Noise2(q.xz / 24000.0, 0.21), Noise2(q.xz / 24000.0, 0.71)) - 0.5;
+    float4 wide = RegionWide(p.xz - lean);
     float4 rg = Region(p.xz - lean + warp * 9000.0);
+    float settled = smoothstep(0.005, 0.06, wide.b);
+    if (settled > 0.0)
+        rg.g = lerp(rg.g, Region(p.xz - lean + warp * StormWobble).g, settled);
     // A cloud standing over land (Sky.LandClouds): over each island near, by day, the air is damp
     // and builds as a weather cell's does, where the island is (it doesn't drift with the rest).
     float land = 0.0;
@@ -295,7 +333,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
     storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(rg.g * 1.4, rg.a - 0.5))), rg.a * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
     // (The patches of middle puffs stand above the grey veil: where the veil is thick they're hidden by it.)
-    float sheets = max(MidLayer(p, q) * saturate(1.0 - front.g * 1.6), Anvil(q, layer, rg.b));
+    float sheets = max(MidLayer(p, q) * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble));
     float boost = 1.0 + 1.5 * storm;
 
     // How damp the air is: the regional humidity; where the weather is overcast, damp enough to sheet over.
@@ -319,6 +357,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     float heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
     float mass = saturate(rg.g * 2.0) * (0.6 + 0.4 * heads);
     float core = saturate((rg.b - 0.03) / 0.75) * smoothstep(0.2, 0.6, rg.a);
+    storm = max(storm, StormBaseShade * core);
     // Heights of the tops, as shares of the sky's cloud layer (1.5 to 11 km): a deck 300 to 850 m thick (thick and
     // thin over several km: dark masses and bright patches from below),
     // cumulus up to 1.5 km (wider than it's tall) and taller the bigger its footprint; a building cell's heads up to 6 km; a
@@ -328,7 +367,10 @@ float Density(float3 p, float dist, out float local, out float storm)
     // metres and more: shards.)
     float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), 0.16, type) * lerp(1.0, 0.015 + 0.985 * pow(heap, 1.35), type);
     float tower = smoothstep(0.0, 0.8, rg.g) * 0.6 * (0.5 + 0.5 * heads);
-    float top = max(low, max(tower, smoothstep(0.0, 1.0, core) * lerp(0.3, 0.85, smoothstep(0.0, 0.4, rg.g)) * (0.75 + 0.25 * heads)));
+    float dark = max(rg.b, wide.b);
+    float stormy = smoothstep(0.0, 0.2, max(core, saturate((wide.b - 0.03) / 0.75)));
+    float stormTower = stormy * lerp(StormFoot, StormSummit(dark) * (0.94 + 0.06 * heads), sqrt(smoothstep(0.0, StormFull, rg.g)));
+    float top = max(low, max(tower * (1.0 - stormy), max(smoothstep(0.0, 1.0, core) * StormDeck, stormTower)));
     // The sheet's own top, base (lumpy underneath: hanging shreds a few hundred metres deep) and rim.
     // Where its base is above the low clouds' tops it is a layer of its own over them (a deck under a
     // lowering veil); where it has come down into them, they are one cloud from the cloud base up.
@@ -338,7 +380,9 @@ float Density(float3 p, float dist, out float local, out float storm)
     // The thinnest outskirts of a cumulus's footprint hold no cloud: nothing narrower than the march can
     // see is drawn, and the smallest footprints are gone altogether.
     float solid = foot * lerp(1.0, smoothstep(0.05, 0.24, foot), type);
-    float rim = max(solid, max(mass, saturate(core * 2.0)));
+    float deckRim = saturate(core * 2.0) * (1.0 - smoothstep(StormDeck, StormDeck * 1.6, layer));
+    float towerRim = stormy * saturate(rg.g / (StormSkin * lerp(0.45, 1.0, StormSize(dark)))) * 0.45;
+    float rim = max(solid * (1.0 - stormy * smoothstep(low, low + 0.04, layer)), max(mass * (1.0 - stormy), max(deckRim, towerRim)));
     float bottom = 0.0;
     if (sheetRim >= 0.02 && sheetTop > top && layer < sheetTop)
     {
@@ -371,14 +415,15 @@ float Density(float3 p, float dist, out float local, out float storm)
     float envelope = saturate(rim * lerp(2.2, 1.3, type)) * roof * saturate((layer - bottom) / lerp(0.012, 0.02, tall));
     // How deep the noise carves: decks least, cumulus nearly through; tall clouds less, in bigger
     // billows (or their tops break into shreds).
-    float carve = lerp(lerp(0.5, 0.8, type), 0.7, tall);
+    float towerCarved = towerRim > 0.0 ? stormy : 0.0;
+    float carve = lerp(lerp(lerp(0.5, 0.8, type), 0.7, tall), lerp(StormCarveLight, 0.7, StormSize(dark)), towerCarved);
     if (envelope < 0.03) return sheets * boost;
     // Big lumps (4 km) and smaller ones (1.5 km), taken off the envelope; tall clouds mostly the big,
     // decks mostly the small.
-    float big = lerp(lerp(0.25, 0.5, type), 0.8, tall);
+    float big = lerp(lerp(lerp(0.25, 0.5, type), 0.8, tall), lerp(0.8, StormLumps, StormSize(dark)), towerCarved);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * big
             + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * (1.0 - big);
-    float v = envelope - carve * (1.0 - n) - 0.03;
+    float v = envelope - carve * (1.0 - n) * (1.0 - StormHeartWhole * towerCarved * envelope) - 0.03;
     float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist);
     if (detail > 0.0 && v > -0.15)
     {
@@ -433,6 +478,18 @@ float TowardSun(float3 p, float3 sun, int samples)
     return depth * _CloudDensity;
 }
 
+static const float HazeLessHigh = 0.6;
+static const float StormShadeDepth = 0.75;
+static const float RainShaft = 2.5;
+static const float RainShaftGrey = 0.35;
+static const float HazeHighFrom = 2500.0;
+static const float HazeHighTo = 9000.0;
+
+float StormShadeBelow(float y)
+{
+    return 1.0 - smoothstep(_CloudBase + 2000.0, _CloudBase + 6000.0, y);
+}
+
 float RaysShown(float3 sun)
 {
     if (_SunDisc < 0.5) return 0.0;
@@ -458,21 +515,36 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float body = lerp(1.0, LowSunBody, RaysShown(sun));
     float transmit = 1.0;
     float3 light = 0.0;
-    float weighted = 0.0, weight = 0.0;
+    float weighted = 0.0, weight = 0.0, high = 0.0;
+    int empty = 0;
     for (int i = 0; i < 220; i++)
     {
         if (t > end || transmit < 0.01) break;
         ds = clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
+        float stride = empty >= EmptyBeforeStriding ? ds * EmptyStride : ds;
         float3 pc = o + d * t;
         float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
         if (AboveEveryCloud(p))
         {
-            t += ds;
+            t += stride;
+            empty++;
             continue;
         }
         float local, storm;
         float dens = Density(p, t, local, storm);
-        if (dens > 0.001)
+        if (dens > 0.001 && stride > ds)
+        {
+            t -= stride - ds;
+            empty = 0;
+            continue;
+        }
+        if (dens <= 0.001)
+        {
+            t += stride;
+            empty++;
+            continue;
+        }
+        empty = 0;
         {
             float od = TowardSun(p, sun, t < 20000.0 ? 6 : 3);
             // Sunlight through the cloud, the light scattered round inside it (the slower
@@ -483,13 +555,14 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             // is grey. It comes from all round, so the phase doesn't apply.
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
             // The sky's light gets less far into thick cloud too: grey bodies, dark bases.
-            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.3, storm)
+            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
                 * (0.45 + 0.55 * exp(-0.04 * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0);
-            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) + ambient + Flash(p);
+            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y)) + ambient + Flash(p);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);
             weighted += transmit * (1.0 - tr) * t;
+            high += transmit * (1.0 - tr) * p.y;
             weight += transmit * (1.0 - tr);
             transmit *= tr;
         }
@@ -497,7 +570,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     }
     // Near clouds stay crisp; the far ones low on the horizon melt into the haze.
     float far = weight > 0.0 ? weighted / weight : start;
-    float haze = smoothstep(12000.0, 58000.0, far) * 0.92;
+    float height = weight > 0.0 ? high / weight : _CloudBase;
+    float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
     light = lerp(light, behind * (1.0 - transmit), haze);
     return float4(light, transmit);
 }
@@ -522,14 +596,15 @@ float4 Rain(float3 d, float jitter)
                 + (float2(Noise2(where / 6000.0, 0.37), Noise2(where / 6000.0, 0.91)) - 0.5) * 3000.0;
             float4 rainAbove = Region(p.xz + stray);
             float sheetAbove = Region2(p.xz + stray).b;
-            float rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, 1.0, saturate(rainAbove.g * 1.5)), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+            float shaft = saturate(rainAbove.g * 2.5);
+            float rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
         if (rain > 0.0)
         {
             float3 q = float3(p.x + _CloudWind.x, p.y + _CloudWind.w * 8.0, p.z + _CloudWind.z);
             float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / float3(1200.0, 3000.0, 1200.0), 0).r;
             float sigma = rain * (0.4 + 0.6 * streak) * 0.0003;
             float tr = exp(-sigma * ds);
-            float3 col = lerp(_AmbientBottom * 0.55, _HorizonColor * 0.8, smoothstep(5000.0, 45000.0, t) * 0.6) + Flash(p) * 0.25;
+            float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), _HorizonColor * 0.8, smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + Flash(p) * 0.25;
             light += transmit * col * (1.0 - tr);
             transmit *= tr;
         }

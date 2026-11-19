@@ -4,13 +4,15 @@ import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { root } from './lib/machine.mjs';
-import { readViews, forced } from './lib/views.mjs';
+import { readViews, forced, held } from './lib/views.mjs';
 import { take } from './lib/lock.mjs';
 
 const usage = `node tools/sky.mjs <folder> [views file] [--stop]
   views file (default tools/sky-views.txt), one view a line:
     name  clock(s)  hour  x  y  z  yaw(deg, 0 north, 90 east)  pitch(deg up)  [fov  [weather]]
-  weather sets the same weather everywhere by hand (Sky.force): the fields of WeatherCells.Local, e.g. high=0.8,humidity=0.2
+  weather sets the same weather everywhere by hand (Sky.force): the fields of WeatherCells.Local, e.g. high=0.8,humidity=0.2;
+    with storm=<km>@<bearing>:<size> a storm at its height held exactly that far off that way from the camera over that
+    sky (the storm sites moved with it, so its ground is whole round it; fair cumulus when no field is given)
   --stop leaves Play mode stopped (default: left running, for more shots).`;
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
@@ -37,7 +39,7 @@ Sky.Instance.driveSea = false; return 1;`);
   for (const v of readViews(file, ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'fov', 'weather'])) {
     const fov = v.fov || '60';
     const weather = v.weather;
-    await r(`GameClock.Source = () => (double)${v.clock}; Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)};
+    await r(`GameClock.Source = () => (double)${v.clock}; Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)}; Sky.Instance.held = ${held(weather, v)};
 var c = UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f);
 c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0f); c.fieldOfView = ${fov}f; return 1;`);
     await editor.frames(30);
@@ -47,5 +49,5 @@ c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0
     for (let n = 0; n < 50 && !(existsSync(shot) && statSync(shot).size > 0); n++) await editor.tryEvaluate('return 1;');
     console.log(shot);
   }
-  if (stop === '--stop') { await r('GameClock.Source = null; return 1;'); await editor.stopPlay(); }
+  if (stop === '--stop') { await r('GameClock.Source = null; Sky.Instance.held = null; return 1;'); await editor.stopPlay(); }
 } catch (e) { editor.fail(e); }

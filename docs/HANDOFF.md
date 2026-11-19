@@ -84,6 +84,10 @@ Since the last handoff:
   real second), bolts striking the sea, some within a kilometre; under the forced storm (F8) dark towers
   over a lower deck with lighter rents and the rain heaviest under them; spray torn off the crests and rain driven
   flat in a gale; a burst of spray when a sea comes over the deck. `tools/storm.mjs` (pictures, film, counts).
+- **A storm on the horizon is a tower** (B122): by day each storm stands as one tall tower round where it is now,
+  7 to 10 km high by its size, bright-topped, its anvil streaming downwind, a dark base and a rain shaft under it, fair
+  sky round it, darker as it nears; seen to 40 km (the cloud march no longer runs out of steps before a far tower's
+  top). `tools/sky-storm-views.txt` (a storm held so far off from the hilltop).
 - **The village weaves the flax into a bigger sail** (B10, the Mac): twelve bundles on the rack become a woven sail
   in twelve hours of the day (a loom under the shelter, a small fire smoking while it works), rolled on the dock's
   head; let go at the raft's mast it is fitted (12 to 18 m2), the old one left on the deck. Shared and saved

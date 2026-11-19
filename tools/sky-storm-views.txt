@@ -1,0 +1,16 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# A storm on the horizon by day (B122), from the home island's hilltop (-15, 357, the ground 21 m up), the storm
+# held at its height exactly that far off (size 0.9, great) over fair cumulus, the sun behind and to the right of
+# the eye (15 h), the view clear of the islands' own day clouds (an island 6.9 km east builds one).
+# It must stand as a tall anvilled tower with rain under it, bright-topped, fair sky round it, darker as it nears.
+hill-30km     2400  15  -15 23  357  175  12  60  humidity=0.3,storm=30@175:0.9
+hill-15km     2400  15  -15 23  357  175  20  60  humidity=0.3,storm=15@175:0.9
+hill-5km      2400  15  -15 23  357  175  38  80  humidity=0.3,storm=5@175:0.9
+# A light storm (0.2) at 20 km, a middling one (0.6) at 20 km, and the great one at 40 km, near the edge of what is drawn.
+hill-20km-light 2400 15 -15 23  357  175  12  60  humidity=0.3,storm=20@175:0.2
+hill-20km-mid 2400  15  -15 23  357  175  12  60  humidity=0.3,storm=20@175:0.6
+hill-40km     2400  15  -15 23  357  175   8  60  humidity=0.3,storm=40@175:0.9
+# Toward the sun (the storm against the light), at 11 h (the sun high), and in a sky of more cumulus.
+hill-15km-sun 2400  16  -15 23  357  250  15  60  humidity=0.3,storm=15@250:0.9
+hill-15km-11  2400  11  -15 23  357  175  20  60  humidity=0.3,storm=15@175:0.9
+hill-30km-cumulus 2400 15 -15 23 357  175  12  60  humidity=0.5,storm=30@175:0.9

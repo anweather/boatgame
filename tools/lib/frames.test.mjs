@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { columns, filmSummary, median } from './frames.mjs';
-import { views, forced } from './views.mjs';
+import { views, forced, held } from './views.mjs';
 
 test('a median of an even count is the mean of the middle two', () => {
   assert.equal(median([3, 1, 2]), 2);
@@ -48,4 +48,11 @@ test('a real five-second film from the Mac gives the lines the old Python gave',
     "far: usual change 0.32; 6 big changes, 0 of them straight back again (a flicker); at the mesh's steps 0.29",
     "sky: usual change 0.37; 5 big changes, 0 of them straight back again (a flicker); at the mesh's steps 0.25",
   ]);
+});
+
+test('a storm held at a distance: no forced weather, the rest is the fair sky round it', () => {
+  assert.equal(forced('storm=30@120:0.9,humidity=0.3'), 'null');
+  assert.equal(held('humidity=0.3,storm=30@120:0.9', { x: -15, z: 357 }), '(UnityEngine.Vector2 at, WeatherCells.Systems into) => { WeatherCells.Hold(Sky.Instance.seed, new UnityEngine.Vector2(-15f, 357f), ViewWeather.Under(2f, new WeatherCells.Local { humidity=0.3f }).WithStorm(30f, 120f, 0.9f).sky, into); Storms.Hold(Sky.Instance.seed, ViewWeather.Under(2f, new WeatherCells.Local { humidity=0.3f }).WithStorm(30f, 120f, 0.9f).StormFrom(new UnityEngine.Vector2(-15f, 357f)), 0.9f, into, true); }');
+  assert.match(held('storm=5@90:1', { x: 0, z: 0 }), /humidity = 0.4f/);
+  assert.equal(held('high=0.8', { x: 0, z: 0 }), 'null');
 });

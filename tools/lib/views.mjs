@@ -14,4 +14,21 @@ export function views(text, names) {
 
 export const readViews = (file, names) => views(readFileSync(file, 'utf8'), names);
 
-export const forced = (weather) => (weather ? `new WeatherCells.Local { ${weather.replace(/,/g, 'f, ')}f }` : 'null');
+const stormPart = /(^|,)storm=([\d.]+)@([\d.]+):([\d.]+)/;
+
+const fields = (weather) => (weather ?? '').replace(stormPart, '').replace(/^,/, '');
+
+export const forced = (weather) => {
+  if (weather && stormPart.test(weather)) return 'null';
+  const f = fields(weather);
+  return f ? `new WeatherCells.Local { ${f.replace(/,/g, 'f, ')}f }` : 'null';
+};
+
+export function held(weather, eye) {
+  const m = (weather ?? '').match(stormPart);
+  if (!m) return 'null';
+  const f = fields(weather);
+  const sky = f ? `new WeatherCells.Local { ${f.replace(/,/g, 'f, ')}f }` : 'new WeatherCells.Local { humidity = 0.4f }';
+  const w = `ViewWeather.Under(2f, ${sky}).WithStorm(${m[2]}f, ${m[3]}f, ${m[4]}f)`, e = `new UnityEngine.Vector2(${eye.x}f, ${eye.z}f)`;
+  return `(UnityEngine.Vector2 at, WeatherCells.Systems into) => { WeatherCells.Hold(Sky.Instance.seed, ${e}, ${w}.sky, into); Storms.Hold(Sky.Instance.seed, ${w}.StormFrom(${e}), ${m[4]}f, into, true); }`;
+}

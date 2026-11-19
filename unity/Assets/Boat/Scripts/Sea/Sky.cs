@@ -1092,7 +1092,7 @@ public partial class Sky : MonoBehaviour
     {
         if (tex == null)
         {
-            tex = new Texture2D(RegionTexels, RegionTexels, TextureFormat.RGBA32, false, true)
+            tex = new Texture2D(RegionTexels, RegionTexels, TextureFormat.RGBA32, true, true)
             {
                 name = name,
                 wrapMode = TextureWrapMode.Clamp,
@@ -1101,7 +1101,7 @@ public partial class Sky : MonoBehaviour
             };
         }
         tex.SetPixelData(data, 0);
-        tex.Apply(false, false);
+        tex.Apply(true, false);
         return tex;
     }
 

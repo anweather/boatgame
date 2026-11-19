@@ -130,6 +130,54 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   `_FlashPlace.w` is 0.) The sea's flash (`_SeaFlash`) and the lightning's
   lamp on the boat are not the sky's: `weather-and-storms.md`.
 
+## A storm's tower (B122)
+
+A storm on the horizon by day stands as a tall anvilled tower with a rain
+shaft under it, bright-topped, fair sky round it, darker as it nears
+(`SkyCommon.hlsl`, `Density`, `Anvil`, `Clouds`, `Rain`):
+
+- **The tower** follows the regional tops round where the storm is now
+  (`Site.at`, a bump about 2.5 km across): its top rises steeply from the
+  storm's foot (`StormFoot`, 0.08 of the cloud layer) to its summit
+  (`StormSummit`: 0.62 of the layer, about 7.4 km, for a light storm to 0.92,
+  about 10.2 km, for a great one, read from the storm's darkness, which
+  carries its size). Its sides are a skin (`StormSkin`, narrower for a
+  smaller storm) the noise carves into lumps, more of the 1.5 km lumps on a
+  great one (`StormLumps`), less deep on a light one (`StormCarveLight`), and
+  never through its heart (`StormHeartWhole`). Over the rest of the storm's
+  ground only a low dark deck (`StormDeck`, about 2.5 km); before B122 the
+  whole ground was one flat-topped mass up to 6 km and more with vertical
+  walls (the "grey ceiling"), and the low deck's footprint now stops at the
+  deck's own top inside a storm.
+- **Which tops are a storm's:** the regional map is also read blurred over 4 km
+  (`RegionWide`: the shown map has mipmaps, read at mip 2). Where that says a
+  storm is near, the tops are read a second time with the clouds' large wobble
+  (up to 4.5 km, from the billowy noise, which has creases) cut to
+  `StormWobble` (900 m): through the full wobble a narrow tower is folded into
+  slivers (thin pillars) and stands up to 4.5 km off where the storm and its
+  lightning are. A storm's rain and darkness stay on its own ground while it
+  drifts (B105), so the tower is judged a storm's by the blurred map, which
+  reaches it; the old building cell's terms (`tower`, `mass`) give way there.
+- **The anvil** (`Anvil`): a sheet at the storm's summit, 0.1 of the layer
+  under it to 0.03 over, where the blurred tops and darkness 2.5 km upwind
+  (`AnvilDownwind`) say a tower stands, so it spreads downwind of the tower.
+- **The light:** under a storm the low cloud is shaded by the cloud over it
+  (`StormShadeDepth`, 0.75 of the sun, fading out from 2 to 6 km above the
+  base, `StormShadeBelow`; the storm's darkness counts in full there,
+  `StormBaseShade`), and the sky's light on it dims the same way, so the base
+  is dark and the top bright. Far clouds melt into the haze less the higher
+  they stand (`HazeLessHigh`, 0.6 less from 2.5 to 9 km up), so a far tower's
+  top stays crisp.
+- **The rain shaft** (`Rain`): heaviest under the tower (`RainShaft`, 2.5
+  times), a darker grey there (`RainShaftGrey`).
+- **The march** strides over empty air (2.5 steps at a time after 4 empty
+  samples, stepping back on meeting cloud). Before B122 a view 15 degrees up
+  had spent about 207 of its 220 steps by 30 km out, so a far tower's upper
+  half was never reached ("far ones only low ragged cloud").
+- `tools/sky-storm-views.txt`: from the home island's hilltop, a great storm
+  held exactly 30, 15 and 5 km off, a light and a middling one at 20 km, the
+  great one at 40 km, toward the sun, at 11 h and among more cumulus.
+
 ## Fog as it looks (B66)
 
 `SkyFog.cs` (the sky's part), drawn from how far the weather says you see
@@ -224,6 +272,10 @@ recompile (blocky clouds, the sea without its sky): run it again.
   mode, fixes `GameClock.Source` and `Sky.hour` for each view of
   `tools/sky-views.txt`, waits 90 frames for the kept clouds to settle and
   captures the Game view. Compare its sheet before and after a change.
+  A view's weather can be a storm held exactly so far off on a bearing from
+  the camera, at its height (`storm=<km>@<bearing>:<size>` among the fields,
+  `Storms.Hold(..., there: true)`, the storm sites moved with it):
+  `tools/sky-storm-views.txt` (B122).
   `tools/sky-dawn-views.txt` holds the rays' views (B62): three mornings at
   sunrise and sunset with an altocumulus field, one looking away from the
   sun, the start's cirrus at sunset, and three at noon.
