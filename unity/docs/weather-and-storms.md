@@ -359,8 +359,11 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
 
 - `Lightning`: from the storms, fixed by the seed and the clock
   (`Bolt.shader`). `Lightning.Seen` counts each storm's flashes seen. A flash
-  lights only the cloud round it (B78, `sky-and-light.md`); flashes fall
-  nearer a storm's middle. Thunder plays through `Voices`
+  lights the cloud round it softly through the cloud, and under a great
+  storm's rain the whole closed sky round the eye (B78, B126,
+  `sky-and-light.md`); flashes fall nearer a storm's middle.
+  `Lightning.Held` (a place, a strike, a strength) holds one flash in place
+  of the clock's, for pictures (`tools/sky.mjs`'s `flash=`). Thunder plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - How often a storm flashes is its own (B108), a sign of its strength:
   `Storms.Flash(size, storm, towers)` is a share of

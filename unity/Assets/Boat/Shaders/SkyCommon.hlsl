@@ -18,11 +18,22 @@ float4 _FlashColor;       // lightning's light now (Lightning.cs), and where the
 float4 _FlashPlace;
 
 static const float FlashReach = 1500.0;
+static const float FlashBelow = 300.0;
+static const float FlashAbove = 3000.0;
+static const float FlashGain = 3.0;
+static const float FlashThrough = 0.05;
+static const float FlashFarthest = 5500.0;
+static const float RainFlash = 0.35;
 
-float3 Flash(float3 p)
+float3 FlashSource(float3 p)
 {
-    float3 d = p - _FlashPlace.xyz;
-    return _FlashColor.rgb * exp(-dot(d, d) / (FlashReach * FlashReach));
+    return float3(_FlashPlace.x, clamp(p.y, _FlashPlace.y - FlashBelow, _FlashPlace.y + FlashAbove), _FlashPlace.z);
+}
+
+float3 FlashGlow(float3 p)
+{
+    if (_FlashColor.r <= 0.0) return 0.0;
+    return _FlashColor.rgb * exp(-length(p - FlashSource(p)) / FlashReach);
 }
 TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
@@ -521,6 +532,24 @@ float TowardSun(float3 p, float3 sun, int samples)
     return depth * _CloudDensity;
 }
 
+float3 FlashInCloud(float3 p)
+{
+    if (_FlashColor.r <= 0.0) return 0.0;
+    float3 source = FlashSource(p);
+    float3 toward = source - p;
+    float away = length(toward);
+    if (away > FlashFarthest) return 0.0;
+    float depth = 0.0;
+    [unroll] for (int j = 0; j < 3; j++)
+    {
+        float3 q = p + toward * ((j + 0.5) / 3.0);
+        float l, s;
+        if (!AboveEveryCloud(q)) depth += Density(q, -1.0, l, s);
+    }
+    float od = depth * away / 3.0 * _CloudDensity;
+    return _FlashColor.rgb * FlashGain * exp(-away / FlashReach) / (1.0 + FlashThrough * od);
+}
+
 static const float HazeLessHigh = 0.6;
 static const float MurkSun = 0.9;
 static const float MurkSkyLight = 0.3;
@@ -602,7 +631,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             // The sky's light gets less far into thick cloud too: grey bodies, dark bases.
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
                 * (0.45 + 0.55 * exp(-0.04 * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
-            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y)) * (1.0 - MurkSun * _StormMurk) + ambient + Flash(p);
+            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);
@@ -649,7 +678,7 @@ float4 Rain(float3 d, float jitter)
             float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / float3(1200.0, 3000.0, 1200.0), 0).r;
             float sigma = rain * (0.4 + 0.6 * streak) * 0.0003;
             float tr = exp(-sigma * ds);
-            float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), _HorizonColor * 0.8, smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + Flash(p) * 0.25;
+            float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), _HorizonColor * 0.8, smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + FlashGlow(p) * RainFlash;
             light += transmit * col * (1.0 - tr);
             transmit *= tr;
         }

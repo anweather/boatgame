@@ -16,7 +16,18 @@ export const readViews = (file, names) => views(readFileSync(file, 'utf8'), name
 
 const stormPart = /(^|,)storm=([\d.]+)@([\d.]+):([\d.]+)/;
 
-const fields = (weather) => (weather ?? '').replace(stormPart, '').replace(/^,/, '');
+const flashPart = /(^|,)(flash|bolt)=(?:([\d.]+)@([\d.]+)|(off))/;
+
+const fields = (weather) => (weather ?? '').replace(stormPart, '').replace(flashPart, '').replace(/^,/, '');
+
+export function flash(weather, eye) {
+  const m = (weather ?? '').match(flashPart);
+  if (!m) return 'null';
+  if (m[5]) return '(UnityEngine.Vector3.zero, false, 0f)';
+  const b = (Number(m[4]) * Math.PI) / 180, d = Number(m[3]) * 1000;
+  const x = Number(eye.x) + Math.sin(b) * d, z = Number(eye.z) + Math.cos(b) * d;
+  return `(new UnityEngine.Vector3(${x.toFixed(1)}f, Sky.Instance.cloudBase + 600f, ${z.toFixed(1)}f), ${m[2] === 'bolt'}, 1f)`;
+}
 
 export const forced = (weather) => {
   if (weather && stormPart.test(weather)) return 'null';

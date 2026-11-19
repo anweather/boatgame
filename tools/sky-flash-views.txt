@@ -1,0 +1,20 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# Lightning's light in its cloud (B126). From the home island's hilltop, a great storm (0.9) held 8 km off to the south
+# over fair cumulus, a flash held at its middle (600 m over the cloud base): it must light the cloud round it softly,
+# following the cloud's shape, not a flat hard-edged oval. Night, dusk and day; unlit beside each.
+hill-8km-night        2400  21    -15 23  357  175  14  60  humidity=0.3,storm=8@175:0.9,flash=8@175
+hill-8km-night-unlit  2400  21    -15 23  357  175  14  60  humidity=0.3,storm=8@175:0.9,flash=off
+hill-8km-dusk-bolt    2400  19.2  -15 23  357  175  14  60  humidity=0.3,storm=8@175:0.9,bolt=8@175
+hill-8km-day          2400  15    -15 23  357  175  14  60  humidity=0.3,storm=8@175:0.9,flash=8@175
+hill-8km-day-unlit    2400  15    -15 23  357  175  14  60  humidity=0.3,storm=8@175:0.9,flash=off
+# Under a great storm's heart (0.9, held over the eye, as B123's held-w): a flash 2.5 km off the way the view looks, at
+# night and by day, looking a little up and well up; a bolt 2.5 km off by day. Flashes here must be bright.
+heart-night           2400  21    -15 4  -2000  270  12  70  humidity=0.3,storm=0@0:0.9,flash=2.5@270
+heart-night-up        2400  21    -15 4  -2000  270  40  70  humidity=0.3,storm=0@0:0.9,flash=2.5@270
+heart-night-unlit     2400  21    -15 4  -2000  270  12  70  humidity=0.3,storm=0@0:0.9,flash=off
+heart-day             2400  15.5  -15 4  -2000  270  12  70  humidity=0.3,storm=0@0:0.9,flash=2.5@270
+heart-day-up          2400  15.5  -15 4  -2000  270  40  70  humidity=0.3,storm=0@0:0.9,flash=2.5@270
+heart-day-bolt        2400  15.5  -15 4  -2000  270  12  70  humidity=0.3,storm=0@0:0.9,bolt=2.5@270
+heart-day-unlit       2400  15.5  -15 4  -2000  270  12  70  humidity=0.3,storm=0@0:0.9,flash=off
+# Looking away from a flash 2.5 km behind, under the heart, by day: the rain round the eye lights too.
+heart-day-away        2400  15.5  -15 4  -2000   90  12  70  humidity=0.3,storm=0@0:0.9,flash=2.5@270

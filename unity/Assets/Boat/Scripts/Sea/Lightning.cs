@@ -39,6 +39,7 @@ public class Lightning : MonoBehaviour
     Vector3 keptAt;
     public Vector3 Place { get; private set; }
     public bool Striking { get; private set; }
+    public static (Vector3 place, bool strike, float strength)? Held;
 
     readonly List<Thunder> coming = new();
     readonly HashSet<long> seen = new();
@@ -146,6 +147,18 @@ public class Lightning : MonoBehaviour
                 strikeKey = storm.key;
                 strikeSpell = n;
             }
+
+        if (Held is { } held)
+        {
+            float d = Vector3.Distance(held.place, eye);
+            bright = held.strength / (1f + d * d / (reach * reach));
+            atFlash = held.strength;
+            flicker = held.strength;
+            place = held.place;
+            strike = held.strike;
+            strikeKey = 0;
+            strikeSpell = 0;
+        }
 
         Brightness = bright;
         Place = place;

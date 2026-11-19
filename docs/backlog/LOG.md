@@ -4109,3 +4109,46 @@ entry is in `docs/backlog/README.md`.
   - Under a storm at 15:30 the sky shows the low sun's rays (meant for sunrise and sunset) fanning up from
     the horizon: worth a look whether they belong under a storm deck.
 - For the user: does the rain now fall right (the film)? Should the sun's rays show under a storm's deck?
+
+## B126 Lightning's glow in the cloud, and bright at the heart (2026-11-19, the PC)
+- Did: a flash's light in the clouds now comes from an upright channel (300 m under the flash to 3 km over it), falls
+  off softly with distance (`exp(-d / 1500)`, was `exp(-d^2 / 1500^2)` from one point) and is dimmed by the cloud
+  between each point and the channel, so it glows through the cloud and follows its lumps and its tower, not a flat
+  hard-edged oval (`SkyCommon.hlsl`, `FlashInCloud`, three density samples, only while a flash is on). Under a great
+  storm's rain a near flash now lights the fog's colour too, so the rain round you, the closed sky and the far sea
+  whiten with it (`Sky.MurkFlash` 0.2, `Sky.cs`); before, the murk hid nearly every flash at the heart. How often
+  storms flash is B108's, unchanged. Pictures can hold a flash: `tools/sky.mjs`'s `flash=<km>@<bearing>`, `bolt=`,
+  `flash=off` (`Lightning.Held`), the views in `tools/sky-flash-views.txt`.
+- Proved:
+  - A flash from 8 km (the hilltop, a great storm held 8 km south, a flash held at its middle), before and after:
+    `docs/backlog/pictures/B126/1-` (night), `2-` (dusk, a bolt), `3-` (day). Before: a bright patch with hard
+    top and bottom edges low in the tower; after: the whole tower glows softly, brightest at its base over the flash,
+    shaded by its lumps. The tower's brightness at night, 58.8 before, 63.6 after (the middle of the view, 0 to 255).
+  - Under a great storm (held over the eye, a flash 2.5 km off): `4-` (night), `5-` (day), `6-` (a bolt), `7-`
+    (looking away). The view's brightness by day 130 before, 172 after; at night 96 and 151.
+  - Flashes counted in a minute at the heart (the stormy seas' great storm, size 0.96, the eye at its middle 30 m up,
+    clock 2000 on, 15:30, filmed at 30 frames a second; a flash is a rise in the upper half's brightness over the
+    film's median): the storms made 119 and 114 flashes (the heart's storm about 18 a minute, B108's 18.4), 22 and 20
+    lit the view (`Lightning.Watched`), 5 and 4 strikes within 1 km. Seen rising more than 25 (of 255): 6 before, 16
+    after; more than 10: 13 and 18; the brightest frame 99 before, 124 after, the flashes' mean peak 90 and 105 (the
+    median 58.5). Brightest frames: `8-` (before), `9-` (after, a bolt from beneath among them). The films: the
+    builder's scratchpad, `hb-heart-minute.mp4` and `ha-heart-minute.mp4`.
+  - A far storm still lights nothing away from it (`storm.mjs glow`, 20 km off: looking away +0.1% day and night).
+- Frame rate (2560x1440, 20 s a view, median of three, the tip's build -> the branch's, Editor open and idle):
+  fair-sea 348.3 -> 347.3, storm-near 378.0 -> 378.8, hurricane 346.8 -> 345.1, the-storm 374.8 -> 374.0; all within 1%.
+- Layers: lint (no errors); compile and the EditMode tests (51 classes, all passed); `dotnet test core` (255 passed;
+  `SkyFigures` gained a const); tool tests (78 passed, `views.test.mjs` new); the quick scripted run (hash 5362e66f1975, the kept one's: every line the same but the slowest frames, kept); frame
+  rate (above); the build (succeeded). Skipped: the long core tests and sailing.mjs (no weather numbers, waves or
+  boats changed), the full run and two players (looks only: a shader, the fog's colour during a flash, a tool hook).
+- Not proved: how it looks to the user in play (the pictures and the two films). Under the heart a near flash at
+  night now lights the rain all round nearly as bright as day for a moment (`4-`); whether that is too much is the
+  user's. The near deck's own hard outline against the lit base (B89's flat-faced cloud) still shows from beneath.
+- Found on the way:
+  - `storm.mjs glow` in the forced storm at 21:00, a flash 3 km off, looking away: the sky +203% (B78 had +0.6%):
+    the softer, wider light reaches the deck overhead within its own storm. Far storms are unchanged.
+  - `tools/film-weather.mjs` holds its weather by `Sky.held` with no storm site or cell, so no lightning flashes in
+    its films at all (a 60 s film at storm 1, size 0.96 had none); filming lightning needs a storm site (here, the
+    stormy seas at clock 2000).
+  - A still camera 4 m over the sea in wind 6 is swamped by the waves for much of a film.
+- For the user: in the films and `1-`, does a far flash glow right in its cloud now? At the heart (`4-`, `5-`), is the
+  whole sky lighting up with a near flash too much, or right?
