@@ -98,6 +98,95 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   good and where its head ended. With a folder, a picture from the raft with
   the swell ahead and abeam.
 
+## Islands bend the swell (B114)
+
+Real swell wraps round an island: downswell a **swell's lee** where it is much
+lower, and to either side the **bent swell**, turned in toward the lee, crossing
+the open swell in a lumpy pattern (and in the far lee, each other), fading with
+distance. A crew feels land before seeing it (D16). The sums are plain C#,
+`SwellBend` (`Scripts/Sea/SwellBend.cs`, in the core); **the Unity part is not
+built yet** (below).
+
+- **An island's size across the swell:** `SwellBend.HalfWidth(plan, toward)`,
+  the half-width of its reef (or its shore, if it has none) across the swell's
+  way, its length and turn counted. The lee's length is `LeePerWidth` (16)
+  times it, kept between 400 m and 6 km (`LeeLength`); the island is felt
+  (both its lee and its bent swell) within `ReachPerLee` (1.3) times that, and
+  beyond it the sea is the open sea to the bit.
+- **The lee** (`Lee(island, toward, place)`, 0.15 to 1): the far swell's waves
+  that many times as high. 1 upswell and beside; just behind the island
+  1 - `LeeDepth` (0.15), back up as (1 - u squared) along the lee (u the share
+  of its length), the shadow narrowing to half the island's width at its end,
+  its edges softening with distance. Exactly 1 past the lee's end.
+- **The bent swell** (`Bent(island, toward, place, side)`, 0 to `BentShare`
+  0.5 of the swell's height): two waves an island, one each side, at the main
+  swell's length, turned `BentTurn` (30 degrees) in toward the lee
+  (`BentToward`), each with its own phase from the island's seed
+  (`BentPhase`). Full from 40 to 110 degrees off downswell on its side
+  (beside the island, a little upswell), 0.3 of that straight downswell where
+  the two cross, none past 150; falling as 1 / (1 + (r - w) / 4w) and gone by
+  0.6 of the lee's length beside, 1.3 downswell. Its strength is what the
+  crossing pattern is: beside the island, crest heights vary along a crest
+  every ~200 m (two swells 30 degrees apart).
+- **Which islands:** `Find(seed, view, swellToward)` (from `IslandPlan.Near`,
+  about 0.02 ms) keeps at most `MostIslands` (3): those felt at the view first,
+  then nearest for their reach. On seed 1, at most 2 islands are felt at any
+  one place, and every island felt is among those kept (a 60 km square tested).
+  Run it again when the view has moved a few hundred metres or the swell's way
+  has turned a degree: an island joins at a reach plus 1 km off, where it is
+  not yet felt within a kilometre of the view.
+- **Per wave:** each drawn wave carries a tag (`_SeaWaveSetB.w`, today always
+  0): `OrdinaryWave` 0 (the wind's waves, untouched), `FarSwellWave` 1 (the
+  three far-swell waves: times the lee), `BentWave(j, side)` 2 + 2j (left,
+  side +1) or 3 + 2j (right). `Share(tag, world place)` is each wave's height
+  share at a place; about 300 ns for a place's lee and both bent waves.
+- **The dial:** the bent swell's height is a share of the far swell's, so the
+  swell dial at 0 leaves no swell and no bent swell anywhere.
+- Tests (`SwellBendTests`, core): the four lines out from the home island to
+  8 km (seed 1), the lee's length against the island's width, the open sea
+  unchanged beyond, the dial at 0, the swell's surface in the lee, beside it
+  and in the open, and the same seed the same numbers.
+
+### The Unity part (to build: the rest of B114, on a Unity machine)
+
+The drawn and the floated sea must agree (`tools/float.cs`), so the CPU and
+every shader that sums the waves take the same share for each wave, worked
+out at the same point (the wave's resting point x0, in the world: x0 +
+`_SeaOrigin`, as `SeaRough`):
+
+1. **`SeaWaves`:** after the three far-swell waves, add 2 a kept island (the
+   main swell's k and omega, `BentToward(toward, side)`, `phase0` =
+   `BentPhase`, a = the main swell's whole a, 0.5 x `swellHeight`; the share
+   scales it), taken from the bank's room (`room` and `floatRoom` less 2 an
+   island). Give each wave its tag (a new `tag` in `Wave`, or a parallel
+   array). `Displacement`, `Velocity` and `Sample` multiply each wave's a by
+   `Share(tag, x0 + origin)` (worked out once a place and a pass, not once a
+   wave: the lee once, each bent wave once). `FloatedHeight` and
+   `SignificantHeight` stay the open sea's (the view's share can scale them).
+2. **`SeaSampler.Point`** (Burst): the same: the kept islands' 8 numbers each
+   (`Pack`) in a `NativeArray<float>` or a small struct, the lee and the bent
+   shares worked out with `math` (or `Mathf` as Burst allows) at x0 + origin
+   each pass, times each wave's a by its tag.
+3. **`Sea.Publish`:** `_SeaWaveSetB[i].w` = the wave's tag; `_SeaSwellBend`
+   (float4[6]) = `Pack`'s numbers as 3 pairs ((centre x, z, half-width, lee),
+   (reach, kept 1/0, toward x, z)); `Find` again when the view has moved
+   500 m or the swell turned 1 degree.
+4. **`SeaWaves.hlsl`:** `SwellLee(float2 world)` and `SwellBent(int island,
+   float side, float2 world)`, line for line as `SwellBend.Lee` and `Bent`
+   (smoothstep is the same as `Mathf.SmoothStep` on 0..1 with the
+   `InverseLerp` in front); `SwellShare(float tag, float2 world)` as `Share`.
+   In `SeaDisplace` and `SeaLongSlope`, `a *= SwellShare(B.w, x0 +
+   _SeaOrigin.xy)` per wave (work the lee and the 6 bent shares out once
+   before the loop). `SeaFoam.compute` (its own copy of the wave sums) the
+   same, or its foam will show the open swell's folds in the lee.
+5. **`tools/float.cs`:** its own sum of the drawn waves must take the share
+   too (`wave.a * sea.Bend.Share(tag, x0 + surface xz)`), and add a line in the
+   lee and beside an island, or it still passes only in the open.
+6. **Look and cost:** pictures from the raft in the lee, in the crossing seas
+   and in the open (`tools/swell.mjs` with a place); the frame rate on the sea
+   and island views (the 7% rule): the shader's extra is about 30 flops a
+   vertex for 3 islands, and 6 more waves out of the 64.
+
 ## The sea in a calm (B65)
 
 `CalmWater` (a static class, run from `Sea.Publish`), for looks only: what a
