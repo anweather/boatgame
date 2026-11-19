@@ -3549,3 +3549,51 @@ entry is in `docs/backlog/README.md`.
   the player, not the camera drawing. Some tall clouds near the horizon draw as flat pale blocks with straight sides
   (seen from the hilltop at noon; B123's "blocky white bits").
 - For the user: none.
+
+## B106 A new world begins in the morning (2026-11-18, Done, the Mac)
+- Did: the default pace's start hour is 7 (`PaceSettings.NewWorldHour`), not 10. A save keeps the start hour it
+  was made with. The scripted run's first-crossing line now ends "set out at, landed at, the sun's height".
+- Proved:
+  - The quick scripted run: set out 07:37, landed 14:49, the sun 46 deg up (after the rebase, a crossing of 5 min
+    59 s; before it, 6 min 09 s and 15:00). From 10:00 the same trip would land at about 18:00, at sunset. The full run: set out 08:32, landed 15:51, the sun 31 deg up (at 10:00: 18:51, -12).
+  - **The spec's "before 14:00" is not met.** The scripted run starts its clock at 30 s and the crossing takes
+    about 6 min, which is 7.3 h of a 20-minute day, so a 7:00 start lands at about 14:50 to 15:00. Landing before 14:00
+    needs a start of 6:00 or earlier. The user said "about 7:00", so 7 is what is built.
+  - The first trip does not change. The full run at 7 and at 10 on the same build (`TOUR_ARGS="-start-hour 10"`)
+    give the same numbers for the first crossing, the tie-up and the new mast (6 min 05 s, 644 m, the gust 105.5 m,
+    the mast broke 103.8 m). The starting wind and the gust are set by distance, not the hour. The quiet start
+    (`quietDays`) counts the weather's own days from the world's start, so it does not depend on the hour.
+  - Play mode (Editor, the save folder set aside): at the start the hour is 7.08, the sun 16 deg up, 0 of 6
+    torches burning, the village fires out (they go out at 6:24). A save made in a 10:00 world 500 s in (20:00)
+    and loaded into a fresh 7:00 world comes back at 20:10 (start hour 10), not at 17:10 as it would in a 7:00 world.
+    `PaceTests.ASaveFromBeforeTheMorningStartKeepsItsHour` checks the same. A save from before the pace existed
+    (version 4 or older) has no start hour and takes the world's own, as it did before.
+  - Two players (`net.mjs 30`): both at hour 7.582 at clock 29.1. 23 moments compared, the raft at most 0.66 m
+    apart, both see 2, rudder 35, blade 35.0 on both.
+- Moves explained:
+  - Quick run: only the first-crossing line changes (it now has the hour). The other lines move by no more than
+    a repeat on this Mac moves them, so the storm is the only one worth a note (tipped 23 then 39 deg, carried
+    -3.3..4.0 then -6.2..8.7 m; the B60-era kept file had 34 deg, -6.3..8.1).
+  - Full run, 7:00 against 10:00 on one build: from scene 2 on every scene runs 3 hours earlier in the day, so
+    the land and sea breezes differ. Leaving the village under sail now runs at about 18 h, with the sea breeze
+    blowing onshore (it lasts to 20 h); before, it ran at about 21 h in the land breeze. Now it goes -31 m the
+    way meant and is aground for 45 s; before it went 20 m and was not aground. Tied at the dock it is aground
+    81 s against 19 s. Under each sail on the open sea it goes 105 and 126 m against 67 and 77 m. The storm
+    scenes differ by chaos.
+  - The Editor's kept weather answers (`core/Tests/editor-numbers.txt`) were written again with
+    `weather.mjs kept`, because they were meant to move: every hour in them is 3 h earlier, the waves' tables
+    moved with the breezes, and the storm, calm and fog tables moved with the hours.
+- Layers: lint no errors. Compile. EditMode tests: one failed before the fix below, then all passed. `dotnet test
+  core`: 178 passed after the rebase. `weather.mjs --both`: identical, number for number. The long core tests: the fog test failed, then passed after the fix below.
+  Tool tests: 65 pass. The quick run and the full run (also at -start-hour 10 on the same build). Build and two
+  players. Not run: frame rate, since nothing is drawn differently. Kept tour files not written, since these
+  were rebuilt-scene runs.
+- Not proved: whether 15:00 leaves enough daylight to look round the village (about 2.5 minutes of play before
+  sunset). In a played build the raft is built first, so the real first landing comes later still. Pictures:
+  `docs/backlog/pictures/B106/` (just off the village at 18:00, the old landing hour, and at 15:00, the new one).
+- Found on the way: `FogTests.FogsComeAboutOnceADayAtHomeMostlyAtDawnOrAfterRain` read only 20 days, so across40
+  (in the stormy seas) had 8 fogs. At 7:00, 4 of the 8 came at dawn or after rain, exactly half, and the test asks
+  for more than half. Over 180 days it is 47 of 75 (63%; at 10:00, 71%). The test now reads 40 days (12 of 18,
+  67%), in its own commit. The long fog tests now take about 3.5 min.
+- For the user: a 7:00 start lands the scripted first trip at 15:00, not before 14:00. Is 7:00 right, or should
+  it be 6:00 (landing about 14:00, but starting at sunrise)? It is one number, `PaceSettings.NewWorldHour`.

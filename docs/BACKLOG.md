@@ -105,7 +105,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B102 | A raft tied at the village dock rides out any storm: rocks, never capsizes or breaks loose (the user) | S | done | builder (mac) |  |  | `docs/backlog/B102-safe-at-the-dock.md` |
 | B104 | Under water the world goes quiet: about 12 dB down, muffled, your own bubbles (the user) | S | done | builder (mac) |  |  | `docs/backlog/B104-quiet-under-water.md` |
 | B105 | Storms drift with the wind, so you watch one roll in; never over home waters (the user) | S | done | builder (pc) | B101 |  | `docs/backlog/B105-storms-drift-with-the-wind.md` |
-| B106 | A new world begins about 7:00, so the first landing is in daylight (the user) | S | doing | builder (mac) |  |  | `docs/backlog/B106-the-world-begins-at-seven.md` |
+| B106 | A new world begins about 7:00, so the first landing is in daylight (the user) | S | done | builder (mac) |  |  | `docs/backlog/B106-the-world-begins-at-seven.md` |
 | B107 | Great storms have both the stronger wind and the 6 to 8 m seas (the user) | S | done | builder (pc) |  |  | `docs/backlog/B107-great-storms-wind-and-seas.md` |
 | B108 | Lightning varies by storm: none in a weak squall, often in a great storm (the user) | S | done | builder (pc) |  |  | `docs/backlog/B108-lightning-varies-by-storm.md` |
 | B109 | Every storm has its own id (two sites can share one today, found by B105) | S | done | builder (pc) | B105 |  | `docs/backlog/B109-storm-ids-unique.md` |
