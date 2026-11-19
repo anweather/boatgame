@@ -84,7 +84,7 @@ public class HullWaterTests
 
         Lift(w, d, height);
         float displaced = VolumeUnder(w);
-        TestContext.WriteLine($"{d.name}: {d.mass} kg, waterline {waterline:0.000} m (bottom {-d.depth}), draws {d.depth + waterline:0.000} m, puts aside {displaced:0.0000} m3 of {w.Volume:0.000}, {w.Submerged:P0} of its skin wet");
+        TestContext.Out?.WriteLine($"{d.name}: {d.mass} kg, waterline {waterline:0.000} m (bottom {-d.depth}), draws {d.depth + waterline:0.000} m, puts aside {displaced:0.0000} m3 of {w.Volume:0.000}, {w.Submerged:P0} of its skin wet");
         Assert.AreEqual(d.mass / HullWater.WaterDensity, displaced, d.mass / HullWater.WaterDensity * 1e-3f);
         Assert.Greater(waterline, -d.depth);
         Assert.Less(waterline, 0f);
@@ -97,7 +97,7 @@ public class HullWaterTests
             body.velocity.y += (body.Force.y / d.mass - HullWater.Gravity) * Step;
             body.position.y += body.velocity.y * Step;
         }
-        TestContext.WriteLine($"  dropped 0.1 m above it, after 120 s: {-body.position.y:0.0000} m, heaving {body.velocity.y:0.00000} m/s");
+        TestContext.Out?.WriteLine($"  dropped 0.1 m above it, after 120 s: {-body.position.y:0.0000} m, heaving {body.velocity.y:0.00000} m/s");
         Assert.AreEqual(height, body.position.y, 1e-3f);
         Assert.AreEqual(0f, body.velocity.y, 1e-3f);
         Assert.AreEqual(0f, w.Torque.x, d.mass * 0.05f);
@@ -125,13 +125,13 @@ public class HullWaterTests
         foreach (var s in speeds)
         {
             float drag = Drag(new Vector3(0f, 0f, s));
-            TestContext.WriteLine($"{s} m/s ahead: {drag:0.0} N");
+            TestContext.Out?.WriteLine($"{s} m/s ahead: {drag:0.0} N");
             Assert.Greater(drag, before);
             before = drag;
         }
         Assert.Greater(Drag(new Vector3(0f, 0f, 2f)), 2f * Drag(new Vector3(0f, 0f, 1f)));
         float aside = Drag(new Vector3(1f, 0f, 0f)), ahead = Drag(new Vector3(0f, 0f, 1f));
-        TestContext.WriteLine($"1 m/s sideways: {aside:0.0} N, ahead {ahead:0.0} N");
+        TestContext.Out?.WriteLine($"1 m/s sideways: {aside:0.0} N, ahead {ahead:0.0} N");
         Assert.Greater(aside, 5f * ahead);
         Assert.AreEqual(Vector3.zero, w.WaterVelocity);
     }
@@ -149,7 +149,7 @@ public class HullWaterTests
         Assert.AreEqual(1f, bilge.Fill);
 
         float height = Afloat(w, d, (d.mass + bilge.Mass) * HullWater.Gravity);
-        TestContext.WriteLine($"swamped: {bilge.Water:0.000} m3 aboard ({bilge.Mass:0} kg), {bilge.Depth:0.000} m deep in it, the sea {-height:0.000} m over the gunwale's middle");
+        TestContext.Out?.WriteLine($"swamped: {bilge.Water:0.000} m3 aboard ({bilge.Mass:0} kg), {bilge.Depth:0.000} m deep in it, the sea {-height:0.000} m over the gunwale's middle");
         Assert.GreaterOrEqual(-height, -1e-3f);
         Assert.AreEqual(1f, w.Submerged, 0.02f);
 
@@ -157,7 +157,7 @@ public class HullWaterTests
         w.Step(body, Still, true, Step);
         for (int i = 0; i < 500; i++) bilge.Step(body, w, Step);
         var (level, width, length) = bilge.Surface;
-        TestContext.WriteLine($"its water's surface {level:0.000} m (gunwale 0, bottom {-d.depth}), {width:0.00} m by {length:0.00} m, its middle {bilge.Centre}");
+        TestContext.Out?.WriteLine($"its water's surface {level:0.000} m (gunwale 0, bottom {-d.depth}), {width:0.00} m by {length:0.00} m, its middle {bilge.Centre}");
         Assert.AreEqual(bilge.Hold, bilge.Water);
         Assert.AreEqual(0f, bilge.Centre.x, 1e-4f);
         Assert.Greater(level, -d.depth);
@@ -176,7 +176,7 @@ public class HullWaterTests
         for (int i = 0; i < 150; i++) bilge.Step(body, w, Step);
         Assert.AreEqual(0f, bilge.Water, "a boat just put in the water ships none");
         bilge.Step(body, w, Step);
-        TestContext.WriteLine($"gunwale's middle 5 cm under: {bilge.Inflow * 1000f:0.0} L/s in");
+        TestContext.Out?.WriteLine($"gunwale's middle 5 cm under: {bilge.Inflow * 1000f:0.0} L/s in");
         Assert.Greater(bilge.Inflow, 0.01f);
         Assert.AreEqual(bilge.Inflow * Step, bilge.Water, 1e-6f);
 
@@ -209,7 +209,7 @@ public class HullWaterTests
                 Assert.AreEqual(bilge.scoop / Step, bilge.Outflow, 1e-3f);
             }
         }
-        TestContext.WriteLine($"two bailers, 12.8 s: {scoops} scoops, {bilge.Water:0.000} m3 left");
+        TestContext.Out?.WriteLine($"two bailers, 12.8 s: {scoops} scoops, {bilge.Water:0.000} m3 left");
         Assert.AreEqual(19, scoops);
         Assert.AreEqual(0.3f - 19 * bilge.scoop, bilge.Water, 1e-5f);
     }
@@ -242,7 +242,7 @@ public class HullWaterTests
         var body = Body(d, height + waves.Sample(Vector2.zero).height);
         w.Step(body, sea, true, Step);
         var (_, under) = waves.Sample(Vector2.zero);
-        TestContext.WriteLine($"swell 1.5 m: the water under the hull {w.WaterVelocity}, at its middle's surface {under}");
+        TestContext.Out?.WriteLine($"swell 1.5 m: the water under the hull {w.WaterVelocity}, at its middle's surface {under}");
         Assert.Greater(w.WaterVelocity.magnitude, 0.05f);
         Assert.AreEqual(under.x, w.WaterVelocity.x, 0.25f * under.magnitude + 0.02f);
         Assert.Greater(w.Submerged, 0f);
