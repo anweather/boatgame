@@ -74,6 +74,7 @@ public static class Calm
     public static float Regional(int seed, Vector2 xz, double weather, PaceSettings pace)
     {
         if (double.IsNaN(weather) || pace[CalmDays] <= 0f || pace.weatherPace <= 0f) return 1f;
+        xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f;
         float fj = xz.y / row;
@@ -99,10 +100,10 @@ public static class Calm
         {
             float w = k == own ? S(-Edge, Edge, d2 - d1) : S(-Edge, Edge, d1 - d[k]);
             if (w <= 0f) continue;
-            long i = ci - 1 + k % 3, j = cj - 1 + k / 3;
+            long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
-            var when = Plan(seed, i, j, g0, at[k], pace);
+            var when = Plan(seed, i, j, g0, Where(seed, i, j, spacing), pace);
             if (double.IsNaN(when.start)) continue;
             float site = Shape((float)(clock - when.start), when.lasts, pace[CalmSignMinutes] * 60f);
             if (site != 1f) f *= 1f - w * (1f - site);
@@ -111,6 +112,12 @@ public static class Calm
     }
 
     public static Vector2 SiteOf(int seed, Vector2 xz, PaceSettings pace)
+    {
+        var wrapped = World.Wrap(xz);
+        return SiteNear(seed, wrapped, pace) + new Vector2(xz.x - wrapped.x, 0f);
+    }
+
+    static Vector2 SiteNear(int seed, Vector2 xz, PaceSettings pace)
     {
         float spacing = Spacing(pace), fj = xz.y / (spacing * 0.8660254f);
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
@@ -140,7 +147,9 @@ public static class Calm
 
     public static double Period(PaceSettings pace) => pace[CalmDays] * pace.DaySeconds;
 
-    public static float Spacing(PaceSettings pace) => Mathf.Max(pace[CalmKm], 0.5f) * 1000f;
+    public static float Spacing(PaceSettings pace) => World.Fit(Mathf.Max(pace[CalmKm], 0.5f) * 1000f);
+
+    static long Column(long i, long j, float spacing) => World.Column(i, j * 0.5, spacing, World.CellsAround(spacing));
 
     public struct Planned
     {
@@ -254,9 +263,11 @@ public static class Calm
         return Signs(xz, storms);
     }
 
-    static Vector2 Where(int seed, long i, long j, float spacing) => new(
-        (float)((i + j * 0.5) * spacing) + (H(seed, i, j, 0, 1) - 0.5f) * 0.3f * spacing,
-        (float)(j * spacing * 0.8660254) + (H(seed, i, j, 0, 2) - 0.5f) * 0.3f * spacing);
+    static Vector2 Where(int seed, long i, long j, float spacing)
+    {
+        long c = Column(i, j, spacing);
+        return new((float)((i + j * 0.5) * spacing) + (H(seed, c, j, 0, 1) - 0.5f) * 0.3f * spacing, (float)(j * spacing * 0.8660254) + (H(seed, c, j, 0, 2) - 0.5f) * 0.3f * spacing);
+    }
 
     static float H(int seed, long i, long j, long g, int salt)
     {

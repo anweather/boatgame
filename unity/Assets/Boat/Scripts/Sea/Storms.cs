@@ -197,7 +197,7 @@ public static class Storms
     {
         if (n.seasShare <= 0f || n.seasWideKm <= 0f) return 0f;
         float r = n.seasWideKm * 500f;
-        return S(r + SeasThin, r, (at - middle).magnitude);
+        return S(r + SeasThin, r, World.Distance(at, middle));
     }
 
     public static float Home(Vector2 at, Vector2 middle, PaceSettings pace) => Home(at, middle, new Numbers(pace));
@@ -206,7 +206,7 @@ public static class Storms
     {
         if (n.homeShare >= 1f) return 0f;
         float r = n.homeKm * 1000f;
-        return S(r + Mathf.Max(n.homeFadeKm * 1000f, 1f), r, (at - middle).magnitude);
+        return S(r + Mathf.Max(n.homeFadeKm * 1000f, 1f), r, World.Distance(at, middle));
     }
 
     public static float Kept(float home, PaceSettings pace) => Mathf.Lerp(1f, pace[HomeShare], home);
@@ -219,7 +219,7 @@ public static class Storms
     public static bool Together(Vector2 site, Vector2 home, float seas, PaceSettings pace) => Together(site, home, seas, new Numbers(pace));
 
     static bool Together(Vector2 site, Vector2 home, float seas, in Numbers n) =>
-        n.homeShare < 1f && seas <= 0f && (site - home).magnitude < n.homeSightKm * 1000f;
+        n.homeShare < 1f && seas <= 0f && World.Distance(site, home) < n.homeSightKm * 1000f;
 
     public const float HomeKnee = 13f, HomeCeiling = 18f;
 
@@ -281,13 +281,20 @@ public static class Storms
 
     static float Guard(in Numbers n) => (n.homeKm + n.homeFadeKm) * 1000f + 1.5f * Spacing;
 
-    static Vector2 Track(int seed, long i, long j, long g, Vector2 ground, Vector2 steering, float gone, Vector2 home, float guard, in Numbers n, out float fade)
+    static Vector2 Track(int seed, long i, long j, long g, Vector2 ground, Vector2 steering, float gone, Vector2 home, float guard, float homeShare, out float fade)
     {
         fade = 1f;
         if (gone == 0f) return ground;
-        var way = Way(seed, i, j, g, steering);
+        return Track(Way(seed, i, j, g, steering), ground, gone, home, guard, homeShare, out fade);
+    }
+
+    static Vector2 Track(Vector2 way, Vector2 ground, float gone, Vector2 home, float guard, float homeShare, out float fade)
+    {
+        fade = 1f;
+        if (gone == 0f) return ground;
         var at = ground + way * gone;
-        if (n.homeShare >= 1f) return at;
+        if (homeShare >= 1f) return at;
+        home = World.Near(home, ground);
         float r0 = (ground - home).magnitude;
         if (r0 >= guard) return at;
         var off = at - home;
@@ -321,34 +328,26 @@ public static class Storms
         for (int b = 0; b < nj; b++)
             for (int a = 0; a < ni; a++)
             {
-                long i = i0 + a, j = j0 + b;
-                var ground = Where(seed, i, j);
+                long i = i0 + a, j = j0 + b, c = Column(i, j);
+                var t = TimesOf(seed, c, j, n, seasAt, homeAt);
+                var ground = c == i ? t.ground : Where(seed, i, j);
                 var site = new Site { at = ground, ground = ground };
-                float seas = Seas(site.at, seasAt, n);
-                float kept = Kept(Home(site.at, homeAt, n), n);
-                float over = Mathf.Lerp(n.stormMinutes * 60f, SeasOverhead, seas);
-                double period = seas <= 0f ? n.period : Mathf.Lerp((float)n.period, (SeasOverhead + SeasEdges) / Mathf.Max(n.seasShare, 0.05f), seas);
-                float spread = seas <= 0f ? Spread(n) : Mathf.Clamp(1f - (Life(n) - n.stormMinutes * 60f + over) / (float)period, 0f, 0.6f);
-                bool together = Together(site.at, homeAt, seas, n);
-                double phase = together ? 0.0 : (((i - j) % 3 + 3) % 3) / 3.0;
-                long g0 = (long)System.Math.Floor(clock / period - phase);
+                float over = t.over;
+                long g0 = (long)System.Math.Floor(clock / t.period - t.phase);
                 for (long g = g0 - 1; g <= g0 + 1; g++)
                 {
-                    double moved = together ? spread * (H(seed, TogetherKey, TogetherKey, g, 3) - 0.5) + TogetherSpread * (H(seed, i, j, g, 3) - 0.5) : spread * (H(seed, i, j, g, 3) - 0.5);
-                    double overheadAt = (g + phase + 0.5 + moved) * period;
-                    if (overheadAt - StormRamp < quiet) continue;
-                    if (kept < 1f && H(seed, i, j, g, 6) >= kept) continue;
+                    if (!Comes(seed, c, j, g, t, quiet, out double overheadAt)) continue;
                     float u = (float)(clock - overheadAt);
                     if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
-                    float size = together ? Size(seed, TogetherKey, TogetherKey, g, n, seas) : Size(seed, i, j, g, n, seas), lead = Lead(size, n);
+                    float size = SizeOf(seed, c, j, g, t, n), lead = Lead(size, n);
                     if (u < -(lead + CirrusRamp)) continue;
-                    var at = Track(seed, together ? TogetherKey : i, together ? TogetherKey : j, g, ground, steering, Speed(size) * (1f - seas) * (u - 0.5f * over), homeAt, guard, n, out float fade);
+                    var at = Track(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, ground, steering, Speed(size) * (1f - t.seas) * (u - 0.5f * over), homeAt, guard, n.homeShare, out float fade);
                     float storm = fade * S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = fade * S(-TowersLead * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
                     float cirrus = fade * S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u);
                     if (storm > site.storm || (site.storm <= 0f && towers > site.towers) || (site.storm <= 0f && site.towers <= 0f && towers <= 0f && cirrus > site.cirrus))
                     {
-                        site.key = Key(seed, i, j, g);
+                        site.key = Key(seed, c, j, g);
                         site.overheadAt = overheadAt;
                         site.size = size;
                         site.at = at;
@@ -361,6 +360,93 @@ public static class Storms
                     site.mid = Mathf.Max(site.mid, fade * S(-MidLead * lead - VeilRamp, -MidLead * lead, u) * S(over + VeilsStay, over, u));
                 }
                 into.sites[b * ni + a] = site;
+            }
+    }
+
+    struct Times
+    {
+        public Vector2 ground;
+        public float seas, kept, over, spread;
+        public double period, phase;
+        public bool together;
+    }
+
+    static Times TimesOf(int seed, long i, long j, in Numbers n, Vector2 seasAt, Vector2 homeAt)
+    {
+        var ground = Where(seed, i, j);
+        float seas = Seas(ground, seasAt, n);
+        float over = Mathf.Lerp(n.stormMinutes * 60f, SeasOverhead, seas);
+        double period = seas <= 0f ? n.period : Mathf.Lerp((float)n.period, (SeasOverhead + SeasEdges) / Mathf.Max(n.seasShare, 0.05f), seas);
+        bool together = Together(ground, homeAt, seas, n);
+        return new Times
+        {
+            ground = ground, seas = seas, kept = Kept(Home(ground, homeAt, n), n), over = over, period = period, together = together,
+            spread = seas <= 0f ? Spread(n) : Mathf.Clamp(1f - (Life(n) - n.stormMinutes * 60f + over) / (float)period, 0f, 0.6f),
+            phase = together ? 0.0 : (((i - j) % 3 + 3) % 3) / 3.0,
+        };
+    }
+
+    static bool Comes(int seed, long i, long j, long g, in Times t, double quiet, out double overheadAt)
+    {
+        double moved = t.together ? t.spread * (H(seed, TogetherKey, TogetherKey, g, 3) - 0.5) + TogetherSpread * (H(seed, i, j, g, 3) - 0.5) : t.spread * (H(seed, i, j, g, 3) - 0.5);
+        overheadAt = (g + t.phase + 0.5 + moved) * t.period;
+        if (overheadAt - StormRamp < quiet) return false;
+        return t.kept >= 1f || H(seed, i, j, g, 6) < t.kept;
+    }
+
+    static float SizeOf(int seed, long i, long j, long g, in Times t, in Numbers n) =>
+        t.together ? Size(seed, TogetherKey, TogetherKey, g, n, t.seas) : Size(seed, i, j, g, n, t.seas);
+
+    public struct Raised
+    {
+        public int key;
+        public Vector2 ground, way, home;
+        public double overheadAt;
+        public float size, over, speed, guard, homeShare;
+    }
+
+    public static Vector2 Along(in Raised r, double clock, out float fade) =>
+        Track(r.way, r.ground, r.speed * ((float)(clock - r.overheadAt) - 0.5f * r.over), r.home, r.guard, r.homeShare, out fade);
+
+    public static void Raising(int seed, double weather, PaceSettings pace, Vector2 around, float radius, double before, double after, System.Collections.Generic.List<Raised> into) =>
+        Raising(seed, weather, pace, around, Vector2.zero, radius, before, after, into);
+
+    public static void Raising(int seed, double weather, PaceSettings pace, Vector2 around, Vector2 downwind, float radius, double before, double after, System.Collections.Generic.List<Raised> into)
+    {
+        into.Clear();
+        double clock = Clock(weather, pace), quiet = QuietSeconds(pace);
+        var n = new Numbers(pace);
+        var seasAt = SeasMiddle(seed, pace);
+        var homeAt = IslandPlan.Home(seed).centre;
+        var steering = WeatherCells.Steering(seed);
+        float guard = Guard(n);
+        var end = around + downwind;
+        float lowX = Mathf.Min(around.x, end.x) - radius, highX = Mathf.Max(around.x, end.x) + radius, lowY = Mathf.Min(around.y, end.y) - radius, highY = Mathf.Max(around.y, end.y) + radius;
+        long j0 = (long)System.Math.Floor(lowY / RowSpacing), j1 = (long)System.Math.Floor(highY / RowSpacing) + 1;
+        long i0 = (long)System.Math.Floor(lowX / Spacing - j1 * 0.5), i1 = (long)System.Math.Floor(highX / Spacing - j0 * 0.5) + 1;
+        float reach2 = downwind.sqrMagnitude;
+        for (long j = j0; j <= j1; j++)
+            for (long i = i0; i <= i1; i++)
+            {
+                var near = Where(seed, i, j) - around;
+                float along = reach2 > 0f ? Mathf.Clamp01(Vector2.Dot(near, downwind) / reach2) : 0f;
+                if ((near - downwind * along).sqrMagnitude > radius * radius) continue;
+                long c = Column(i, j);
+                var t = TimesOf(seed, c, j, n, seasAt, homeAt);
+                var ground = c == i ? t.ground : Where(seed, i, j);
+                long g0 = (long)System.Math.Floor((clock - after) / t.period - t.phase) - 1, g1 = (long)System.Math.Floor((clock + before) / t.period - t.phase) + 1;
+                for (long g = g0; g <= g1; g++)
+                {
+                    if (!Comes(seed, c, j, g, t, quiet, out double overheadAt)) continue;
+                    if (overheadAt < clock - after || overheadAt > clock + before) continue;
+                    float size = SizeOf(seed, c, j, g, t, n);
+                    into.Add(new Raised
+                    {
+                        key = Key(seed, c, j, g),
+                        ground = ground, way = Way(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, steering), home = homeAt, overheadAt = overheadAt, size = size, over = t.over,
+                        speed = Speed(size) * (1f - t.seas), guard = guard, homeShare = n.homeShare,
+                    });
+                }
             }
     }
 
@@ -384,7 +470,7 @@ public static class Storms
         into.sites[2 * ni + 2] = new Site
         {
             at = Where(seed, ci, cj) + moved, ground = Where(seed, ci, cj) + moved, storm = 1f, towers = 1f, cirrus = 1f, high = 1f, mid = 1f, size = size,
-            flash = Flash(size, 1f, 1f), key = Key(seed, ci, cj, 0),
+            flash = Flash(size, 1f, 1f), key = Key(seed, Column(ci, cj), cj, 0),
         };
     }
 
@@ -476,9 +562,15 @@ public static class Storms
 
     public static int Count(WeatherCells.Systems s) => s.siteNi * s.siteNj;
 
-    static Vector2 Where(int seed, long i, long j) => new(
-        (float)((i + j * 0.5) * Spacing) + (H(seed, i, j, 0, 1) - 0.5f) * 2f * Nudge,
-        (float)(j * RowSpacing) + (H(seed, i, j, 0, 2) - 0.5f) * 2f * Nudge);
+    public const int SitesAround = (int)(World.Around / Spacing);
+
+    public static long Column(long i, long j) => World.Column(i, j * 0.5, Spacing, SitesAround);
+
+    static Vector2 Where(int seed, long i, long j)
+    {
+        long c = Column(i, j);
+        return new((float)((i + j * 0.5) * Spacing) + (H(seed, c, j, 0, 1) - 0.5f) * 2f * Nudge, (float)(j * RowSpacing) + (H(seed, c, j, 0, 2) - 0.5f) * 2f * Nudge);
+    }
 
     const int SitesApart = 1 << 9, PeriodsApart = 1 << 12;
     const uint IdMask = 0x3fffffffu;

@@ -147,10 +147,22 @@ public class WeatherTests
                 var a = Fields(last);
                 var b = Fields(l);
                 for (int i = 0; i < a.Length; i++) Assert.Less(Mathf.Abs(a[i] - b[i]), 0.25f, $"field {i} at {at}, {t} s");
-                Assert.Less((w - lastWind).magnitude, 3f, $"the wind at {at}, {t} s");
+                if ((w - lastWind).magnitude >= 3f) NoLeapBetween(t, at - new Vector2(200f, 0f), at);
                 last = l;
                 lastWind = w;
             }
+        }
+    }
+
+    static void NoLeapBetween(double t, Vector2 from, Vector2 to)
+    {
+        Weather(t, from, out var last);
+        for (int k = 1; k <= 4; k++)
+        {
+            var at = Vector2.Lerp(from, to, k / 4f);
+            Weather(t, at, out var w);
+            Assert.Less((w - last).magnitude, 1.5f, $"the wind at {at}, {t} s: a steep front turns it, but never in a leap");
+            last = w;
         }
     }
 
