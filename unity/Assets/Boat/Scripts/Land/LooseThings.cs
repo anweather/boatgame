@@ -324,6 +324,8 @@ public class LooseThings : MonoBehaviour
         x.Moved = false;
         x.transform.SetPositionAndRotation(at, turn);
         x.Body.isKinematic = true;
+        x.Body.position = at;
+        x.Body.rotation = turn;
     }
 
     public void LetGoOfAll()
@@ -393,7 +395,7 @@ public class LooseThings : MonoBehaviour
                 at = place.at + Vector3.up * (Lies(x) + 0.03f);
                 OffBoat(x);
                 if (x.Solid != null) x.Solid.enabled = true;
-                x.Body.interpolation = RigidbodyInterpolation.Interpolate;
+                x.Body.interpolation = RigidbodyInterpolation.None;
                 PlaceStill(x, at, x.Kind == LooseKind.Log ? yaw * Quaternion.Euler(90f, 0f, 0f) : yaw);
                 x.Slot = -1;
             }
