@@ -16,6 +16,8 @@ stale `share: 0.35`).
    builder writes differently, lighting data) and make a rebuild draw as fast; make the builder's ids
    stable so a rebuild changes only what changed (with B110's object-order fix if the same cause).
 
+Also (found by B89, 2026-11-19): after the Mac's merges, rebuilding the scene on the PC changes about 1277 lines of `SailingTest.unity` and adds `_GrassSlab: 0.125` to `Grass.mat`: the committed scene and grass material no longer match what the builder makes; bring them back in step.
+
 ## Done when
 
 - Bench of the committed scene and a fresh rebuild, three runs each, within 1%; a rebuild with no code
