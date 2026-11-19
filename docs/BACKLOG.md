@@ -26,7 +26,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T13 | The boat's forces (sail, oars, motor, rudder, anchor) through a small body interface, not the Rigidbody, and built in the core (the user: boat first) | S | done | builder (pc) | T12 |  | `docs/backlog/T13-the-boats-forces-through-a-seam.md` |
 | T14 | The hull's floating, drag and the water aboard as plain classes in the core | S | done | builder (pc) | T13 |  | `docs/backlog/T14-the-hull-in-the-water-in-the-core.md` |
 | T15 | A raft that moves in the core: a plain rigid body and the boat's step out of Boat.FixedUpdate | S | doing | builder (cloud) | T14 |  | `docs/backlog/T15-a-raft-that-moves-in-the-core.md` |
-| T16 | Sailing's quick run without Unity: the first trip, a calm, the swell, in seconds in the core | S | ready | builder (pc) | T15 |  | `docs/backlog/T16-the-quick-run-without-unity.md` |
+| T16 | Sailing's quick run without Unity: the first trip, a calm, the swell, in seconds in the core | S | doing | builder (cloud) | T15 |  | `docs/backlog/T16-the-quick-run-without-unity.md` |
 | T17 | The core tests fast again (7 min now; slow ones behind a filter) and lint catches TestContext.WriteLine (found by the batch merge) | S | done | builder (pc) |  |  | `docs/backlog/T17-core-tests-fast-and-safe.md` |
 | T18 | Low-sun views come out the same every time, whatever was drawn before (found by B92) | S | ready | builder (pc) |  |  | `docs/backlog/T18-low-sun-views-repeat.md` |
 | T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | ready | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |

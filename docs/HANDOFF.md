@@ -287,7 +287,7 @@ now; releases only when asked). From 2026-11-16 and 17:
    B103 (gusts), the drawing halves of B95 and H03, then B96 and B97 (after their cloud placing), B121,
    B91, B67, B71; then T19, T18, B110, T09, T10. Between PC tasks, batch-merge whatever cloud branches have
    landed (the batch rule in docs/backlog/README.md). **Cloud:** wave 1 now: B96's and B97's placing,
-   B114's sums (islands bend the swell); wave 2: T16 when T15 pushes (on its branch), B115 on B114's
+   B114's sums (islands bend the swell); wave 2: T16 started 05:30 UTC on T15's branch (T15 pushed, waits for the next batch merge), B115 on B114's
    branch; W02 (the world wraps) last, alone. **Mac** loops its lane: B106 (running), B120 (sit and lie),
    B113, B57, B41, B37, B63, B45.
 
