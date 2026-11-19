@@ -25,8 +25,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T11 | A raft that sails in the core, so sailing is proved without Unity: split into specs first (a split node) | S | done | curator | T12 |  | `docs/backlog/T11-a-raft-in-the-core.md` |
 | T13 | The boat's forces (sail, oars, motor, rudder, anchor) through a small body interface, not the Rigidbody, and built in the core (the user: boat first) | S | done | builder (pc) | T12 |  | `docs/backlog/T13-the-boats-forces-through-a-seam.md` |
 | T14 | The hull's floating, drag and the water aboard as plain classes in the core | S | done | builder (pc) | T13 |  | `docs/backlog/T14-the-hull-in-the-water-in-the-core.md` |
-| T15 | A raft that moves in the core: a plain rigid body and the boat's step out of Boat.FixedUpdate | S | doing | builder (cloud) | T14 |  | `docs/backlog/T15-a-raft-that-moves-in-the-core.md` |
-| T16 | Sailing's quick run without Unity: the first trip, a calm, the swell, in seconds in the core | S | doing | builder (cloud) | T15 |  | `docs/backlog/T16-the-quick-run-without-unity.md` |
+| T15 | A raft that moves in the core: a plain rigid body and the boat's step out of Boat.FixedUpdate | S | done | builder (pc) | T14 |  | `docs/backlog/T15-a-raft-that-moves-in-the-core.md` |
+| T16 | Sailing's quick run without Unity: the first trip, a calm, the swell, in seconds in the core | S | done | builder (pc) | T15 |  | `docs/backlog/T16-the-quick-run-without-unity.md` |
 | T17 | The core tests fast again (7 min now; slow ones behind a filter) and lint catches TestContext.WriteLine (found by the batch merge) | S | done | builder (pc) |  |  | `docs/backlog/T17-core-tests-fast-and-safe.md` |
 | T18 | Low-sun views come out the same every time, whatever was drawn before (found by B92) | S | ready | builder (pc) |  |  | `docs/backlog/T18-low-sun-views-repeat.md` |
 | T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | ready | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
@@ -113,7 +113,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B109 | Every storm has its own id (two sites can share one today, found by B105) | S | done | builder (pc) | B105 |  | `docs/backlog/B109-storm-ids-unique.md` |
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
 | B112 | The raft keeps its way in the new swell (it loses way under sail since H02: leaving the village went backwards) | S | done | builder (pc) |  |  | `docs/backlog/B112-sailing-in-the-swell.md` |
-| B114 | Islands bend the swell: a lee behind, crossing seas beside, so land is felt before it is seen (the user) | M | doing | builder (cloud) | H02 |  | `docs/backlog/B114-islands-bend-the-swell.md` |
+| B114 | Islands bend the swell: a lee behind, crossing seas beside, so land is felt before it is seen (the user) | M | doing | builder (pc) | H02 |  | `docs/backlog/B114-islands-bend-the-swell.md` |
 | B115 | A storm's swell arrives before the storm, from its quarter: an early warning (the user) | S | doing | builder (cloud) | H02, B105 |  | `docs/backlog/B115-a-storms-swell-comes-first.md` |
 | B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90 |  | `docs/backlog/B116-swell-under-a-calm.md` |
 | B117 | A second, weaker swell from another quarter, so steering by the swell takes learning (the user: later) | S | later | builder (pc) | H02 |  |  |
@@ -126,8 +126,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B92 | Palms sit in the ground: trunk foot darker into the earth, a soft dark patch round it, fronds' undersides darker, a little more shade (the user) | S | done | builder (pc) | B85 |  | `docs/backlog/B92-palms-sit-in-the-ground.md` |
 | B93 | The island's ground has layers, not one flat green: lush hollows, dry ridges, bare earth, rock, soft patches (the user) | S | done | builder (pc) |  |  | `docs/backlog/B93-ground-layers.md` |
 | B95 | Plants of the beach: creeping vines, sea grass, a tide line of driftwood and shells (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B95-beach-plants.md` |
-| B96 | Plants inland: bushes, flowering ones, screwpines on stilt roots, ferns in the valleys (the user) | S | doing | builder (cloud) | B95 |  | `docs/backlog/B96-inland-plants.md` |
-| B97 | Palms of every age and height, in groves, not stamped out (the user) | S | doing | builder (cloud) | B92 |  | `docs/backlog/B97-palms-varied-in-groves.md` |
+| B96 | Plants inland: bushes, flowering ones, screwpines on stilt roots, ferns in the valleys (the user) | S | doing | builder (pc) | B95 |  | `docs/backlog/B96-inland-plants.md` |
+| B97 | Palms of every age and height, in groves, not stamped out (the user) | S | doing | builder (pc) | B92 |  | `docs/backlog/B97-palms-varied-in-groves.md` |
 | B98 | Grass in a shader on the GPU: wind-driven bands across all the grass, a gust runs over the hill, and shell grass near you (the user) | S | done | builder (pc) | B93 |  | `docs/backlog/B98-grass-near-you.md` |
 | B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | done | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
 | B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | done | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |

@@ -3636,3 +3636,53 @@ entry is in `docs/backlog/README.md`.
 - Not proved: how it looks to the user. The light storm still shows some narrow chimneys; the great tower's sides are flat-faced from some angles (B89's blocks and streaks, its own task); seen from under a great storm's heart the sky is as before (B123, `5-` and `6-`).
 - Found on the way: from home, 50 to 90 storms' towers stand within 60 km at most moments (`homeSightKm` brings them together), mostly light (0.04 to 0.3); the horizon is crowded with small storms rather than one clear tower now and then. Whether that is the intended pace is the curator's (B101's numbers count towers over 0.3 "in sight about a third of the time", which the hilltop does not bear out).
 - For the user: does the tower at 15 and 30 km read as a storm you would watch roll in?
+
+## T15 A raft that moves in the core (2026-11-19, Done: built in the cloud, merged on the PC in a batch)
+- Did (the cloud): `BoatStep` holds what `Boat.FixedUpdate` did each step (the crew's hands, then the bilge, oars,
+  rudder, anchor, mooring line, motor and sail on the `IBody`, the flight, the slam, the mast's strain) and
+  `BoatWeight` what `Boat.Weigh` did; `CoreBody` is a plain rigid body in the core and `CoreBoat` runs a design on it.
+  `RaftTests` in the core. Only T15's own commit taken (its branch carried T12 to T14 again).
+- Merged on the PC: `Boat.cs` and the core's file list taken as T16's branch had already merged them over the dock's
+  berth (B102); the rest as it came. Both scripted runs' hashes the same as the tip's (the quick d5f04e335bf9, the
+  full f72b3e35781d): the same sums in the same order. `Boat.FixedUpdate` costs 0.01 ms a frame on the aboard view,
+  as before (the hull's own step 0.14 to 0.15 ms, as before). Frame rate below.
+
+## T16 Sailing's quick run without Unity (2026-11-19, Done: built in the cloud, merged on the PC in a batch)
+- Did (the cloud): `node tools/sailing.mjs` builds `core/Sailing` and sails the first trip, a calm's coasting, the
+  swell's roll and pitch by heading and the way before the wind in the swell on the core's raft and sea, then sets each
+  number beside the Unity run's. `WindGusts` and `StartingWind` out of `Sea` and `Sky` into plain files; the check
+  layer in `docs/backlog/README.md`. Its merge of the tip kept in its own commit (the raft's speed test against B112's
+  1.09 m/s, `Berth.cs` in the core's list).
+- Proved on the PC (33.9 s to sail, 2.3 s to build): the first crossing arrives in 6 min 04 s against Unity's 6 min
+  04 s, 640 m at 1.75 m/s against 1.76, the gust 103.8 m from the dock against 103.2, the mast broke at 102.6 m and
+  5 min 06 s against 101.3 m and 5 min 04 s, rowed in 59 s against 60; tipped to 16 deg against 24 (no feet, no
+  collisions). Before the wind: 1.19, 1.05, 1.14 and 1.10 m/s against 1.09, 1.09, 1.01 and 1.01. Over 15%: the calm's
+  coasting from 20 s on (0.45 to 0.22 m/s against 0.39 to 0.16, +15% to +38%; the Unity numbers are from before H02
+  and B112), and the first 10 s (+18%). The swell's roll abeam is 1.37 times roll ahead against Unity's 2.07. 12 of
+  17 times and speeds within 15%.
+- Not proved: why the calm coasts longer in the core (the Unity numbers may be stale, measured before H02 and B112).
+
+## B96, B97, B114 Their plain parts merged from the cloud (2026-11-19, still doing)
+- B96 (inland plants as numbers, not drawn): `InlandPlants`; `Footing` now asks `InlandPlants.DenseAt` when no
+  `PlantsAt` is set, but nothing in play keeps a stand yet, so it answers 0: the walking pace is unchanged (both
+  scripted runs the same).
+- B97 (palms in groves): `PalmGroves` places the palms and `Islands` draws them from it with the nearest of the five
+  shapes, scaled and turned (the lean, crown reach and coconuts are not drawn yet, so it stays doing). Palms have no
+  colliders; the rocks are placed clear of the palms' feet, so some rocks moved too (one now stands on the home
+  island's slope behind the beach), and they do have colliders. Neither scripted run moved. Pictures, before (left)
+  and after (right), `docs/backlog/pictures/B97/` (`views.txt`, by `tools/sky.mjs`): the home island from the sea
+  at 300 m and from the west, and ashore on the slope and looking down it. The groves now show gaps from the sea.
+- B114 (islands bend the swell): `SwellBend`'s sums and `SwellBendTests` only, not wired into `SeaWaves` or the
+  shader: play unchanged.
+
+## The batch: T15, T16, B96, B97, B114 (2026-11-19, merged on the PC)
+- Layers on the whole: lint (no errors); compile and the EditMode tests (44 classes, all passed); `dotnet test core`
+  217 passed in 2 min, the long ones 33 passed in 11 min 17 s (was 7); the quick scripted run (every line and the
+  hash d5f04e335bf9 as the tip's); the full run against the tip's own run on this machine (every line and the hash
+  f72b3e35781d the same); kept as `tools/tour.txt`, whose last kept run (b63bbc2835a7) was before B106's 7:00 start
+  and B112, which moved it, not this batch; the build and two players (2 and 2, the rudder 35 degrees on both).
+- Frame rate (2560x1440, median of three, the tip's fresh build -> the batch, Editor closed): aboard-fair 426.3 ->
+  428.4, fair-sea 371.7 -> 372.9, island 318.8 -> 321.9; all within 1%.
+- Found on the way: in the full run, leaving the village under sail now runs aground for 45 s and makes -31 m the way
+  meant (on the tip too, before this batch; the kept run before B106 made 84 m). The long core tests now take
+  11 min, not 7 (T16's `QuickRunTests` among them).
