@@ -3512,3 +3512,40 @@ entry is in `docs/backlog/README.md`.
 - For the user: is the grass tall enough (0.18 m) and the bands strong enough, or too pale in a fresh wind? On the
   grass a gust shows pale (the blades bend to show their pale side) where on the water it shows dark: is that the
   right warning sign, or should it darken the grass too?
+
+## B129 Clouds move smoothly, never jump (2026-11-18, Done)
+- Did: found the jump by measurement: the weather maps the clouds read are baked every 0.5 s of game time and were
+  swapped in at once, so with the clock hurried the clouds stepped at every bake. Each new bake now comes in over the
+  next 0.5 s from what was shown (`WeatherMapBlend`, core; moved with the map when the camera crosses a texel; the
+  march's roof the higher of the two); the cirrus, the veils' dimming and the fog's grey follow the weather over
+  0.25 s. The first bake, out of Play mode, a jump of the weather's clock over 300 s and a forced weather show at once;
+  the sea's storm map (the waves, the boats) is unchanged.
+- Proved: still views filmed with the clock stepped one physics step a frame (every frame, 400 frames), the change
+  from frame to frame over the sky measured as the worst 24-pixel patch of a 480x270 picture (grey levels), with
+  which frames a bake landed on. Clock hurried 10x, from the hilltop: before, median 1.06, largest 17.5, at the bakes
+  10.9 on average against 1.1 between (every one of the bakes is a peak, every 0.5 s; the user's own 10x clip shows
+  the same, peaks every 20 frames at one phase); after, median 1.09, largest 4.1, at the bakes 0.9 against 1.2
+  between. At 1x by day: before median 0.61, largest 1.3 at the bakes (0.77 at bakes, 0.75 between: at 1x a bake moves
+  too little to see); after median 0.64, largest 2.0. The storm at 1x (lightning off): before and after median 0.33,
+  largest 0.4 to 1.0, no step. In the user's 1x storm clip every big change is a lightning flash (a flash lights,
+  goes, lights again: B126's ground); away from the flashes the clouds change smoothly (largest 4.9 against 0.32).
+  In real Play mode in the Editor (about 75 fps, 480x270 at 30 a second): 10x before, largest 57 against a median of
+  4.0, twelve peaks 15 shots (0.5 s) apart; after, largest 14 against 4.3, four peaks not at the bakes (birds). 1x
+  before and after: largest 7.7 against 3.0, no peaks. `WeatherMapBlendTests` (core, 6). Films (not committed):
+  the curator's scratchpad `clips/clouds-before.mp4`, `clouds-after.mp4` (10x, 12 s) and `-1x` (5 s).
+  Frame rate, a run each against the tip's run on this machine (2560x1440): fair-sea 313.5 (284.8), sunset 260.5
+  (227.4), storm-far 372.6 (374.5, -0.5%), storm-near 396.1 (387.0); `Sky.Update` costs 0.14 ms a frame against 0.04
+  (the blend of two 128x128 maps on the CPU and their upload).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 41 classes); the core tests (178 passed); the
+  quick scripted run twice (every play line and the run's hash the same; the slowest frame 95 ms once in one scene,
+  then 90 ms in another: a one-off hitch, not the change), kept as `tools/tour-quick.txt`; frame rate on the four sky
+  views. Not the full scripted run, the long core tests, the tool tests or two players: no play, weather numbers,
+  tool code, startup or MonoBehaviour changed.
+- Not proved: how it looks to the user (the films).
+- Found on the way: the village smoke's whole column changes brightness in one frame now and then (a jump of 20 to 30
+  grey levels in its patch while the clouds beside it do not move; seen at 1x by day); worth a look with B128. After
+  Play mode was stopped and begun again for the films the player was once under water off the village and the
+  camera, set on the hilltop, drew the under-water look (B104's) over the whole picture: the under-water look follows
+  the player, not the camera drawing. Some tall clouds near the horizon draw as flat pale blocks with straight sides
+  (seen from the hilltop at noon; B123's "blocky white bits").
+- For the user: none.
