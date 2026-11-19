@@ -187,14 +187,17 @@ ends with a count a class and the number of classes.
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs` (T13),
-  `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14) and
+  `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
+  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);
 - runs `StormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
   `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
   `SeaAndHullTests`, and the core's own `BoatForceTests` and `HullWaterTests`
-  (a plain body, `PlainBody`), and checks the Editor's
+  (a plain body, `PlainBody`) and `RaftTests` (a raft that floats, sails and
+  turns on the core's own rigid body, `core/World/CoreBody.cs`, run as the game
+  runs it by `CoreBoat.cs`), and checks the Editor's
   kept answers (`core/Tests/editor-numbers.txt`): storms, the stormy seas, the
   home waters and the weather ahead identical; the sea's height and velocity
   at 100 places and times within 1 cm and 3 cm/s (the Editor's Mono works a sum
@@ -208,7 +211,9 @@ What reaches into the engine stays apart in its own file of the same class:
 `WeatherAheadInPlay.cs` (`StormIn`), `Surf.cs` beside `SurfPeriods.cs`,
 `HullShape.cs` (the meshes) beside `HullPlan.cs` (the shell's numbers),
 `Hull.cs` (the mesh, the settings, the Rigidbody) beside `HullWater.cs` (the
-sums), `UnityBody.cs` beside `IBody.cs`. A file
+sums), `UnityBody.cs` beside `IBody.cs`, `Boat.cs` (the Rigidbody, the
+transforms, the sea and islands found, the look) beside `BoatStep.cs` and
+`BoatWeight.cs`. A file
 added to the core must not touch the engine; one that does breaks
 `dotnet build core`.
 

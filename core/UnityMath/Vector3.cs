@@ -101,6 +101,14 @@ namespace UnityEngine
             return (float)System.Math.Acos(dot) * Mathf.Rad2Deg;
         }
 
+        public static float SignedAngle(Vector3 from, Vector3 to, Vector3 axis)
+        {
+            float unsigned = Angle(from, to);
+            var c = Cross(from, to);
+            float sign = Mathf.Sign(axis.x * c.x + axis.y * c.y + axis.z * c.z);
+            return unsigned * sign;
+        }
+
         public static Vector3 ClampMagnitude(Vector3 vector, float maxLength)
         {
             float sqrmag = vector.sqrMagnitude;
