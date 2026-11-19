@@ -34,12 +34,18 @@ console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).si
 const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**New in 0.0.6**
-- **A calm lagoon.** Behind a reef the open sea is a fifth of its height outside: the raft at the dock barely rocks, and the first trip no longer gets turned about on the reef.
-- **Calms.** Now and then the wind dies away for a few minutes, mostly near home and between storms: the sail hangs, and you row or wait. The wind eases first, so you can see it coming.
-- **Rays at sunrise and sunset**: faint shafts of light and shadow from the clouds, toward the sun.
-- **No freeze climbing aboard** far from home, or on skipping to the storm (F8).
-- **Land and sea breezes** (new in 0.0.5 too): near an island the wind blows off it at dawn and onto it in the afternoon, so you can sail out of the village in the morning.
+**New in 0.0.7**
+- **The sea in a calm turns to glass.** The small waves and the foam die away through oily patches until only the long swell is left, and the sky, the clouds and the islands stand in the water. At night it is close to a mirror, with the stars in it as bright as above. In a dead calm the sail, the pennant, the smoke and a torch's flame hang still. **Shift+F9** takes you straight to a glass sea; press it again for dusk, then night.
+- **Fog.** Now and then a fog bank drifts through the home waters, mostly round dawn and after rain: the sea closes in to 40 m at its thickest, the sun is a pale disc, and the village's fire glows through it.
+- **Storms.** From home a storm is in sight about a third of the time, not all the time. Storms drift with the wind and turn aside or die before they reach home. A weak storm has no lightning and a great one flashes every few seconds, and a flash lights only its own cloud, so the rest of the sky no longer flickers.
+- **A swell to steer by.** Out at sea a long swell runs from one quarter and turns only slowly, steep enough to feel under the raft, and the raft keeps its way through it.
+- **The island.** Rocks, boulders and stones on the hills and beaches. A path winds up the hill from the village to a shrine at the top, and it is the quick way up: you walk faster on it than straight up the slope. Palms are drawn right and sit in the ground, darker at the foot with shade under their crowns. The sand is wet and shining where the waves reach, and takes your footprints until the sea washes them out.
+- **Sandcastles.** Hold an empty hand on the sand to scoop a mound; let a mould (a small wooden tub by the dock and by the wreck) go on it to stamp a castle; walk through it to knock it down. The sea wears them away.
+- **A torch to carry.** The dock's torches and the spares on the rack by the fire can be carried. They go out in water, die in the rain, and light again at the fire.
+- **A raft tied at the dock rides out any storm.**
+- **From the first playtest:** it is plain where the logs and the mast go on the raft's frame; you can run while carrying; Space jumps between the dock, the shore and a boat; aboard, the sail turns see-through near your eyes so you can see past it; wading sounds like wading, and waist-deep water no longer flips between wading and swimming; looking down, your own body looks right.
+
+**New in 0.0.6**: a calm lagoon behind the reef, calms when the wind dies away, rays of light at sunrise and sunset, no freeze climbing aboard far from home, land and sea breezes.
 
 **New in 0.0.5**: days of 20 minutes with storms and their warning signs, peace near home, surf, sound, the first trip's squall, washing up when lost, flax and the woven sail.
 
@@ -50,7 +56,7 @@ writeFileSync(notes, `You begin wrecked on a small island. Build a raft from wha
 - Take hold of the raft to climb aboard. What you hold decides what WASD does: the rope at the mast raises the sail (W), the tiller steers (A/D), an oar rows, the post at the bow lets the anchor go (W) and hauls it in (S).
 - If the deck tips far enough with no hand on anything fixed, you slide off into the sea. Hold on.
 - Steer for the smoke by day, the fire's light by night. The village has a dock.
-- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea (hold on to something), F9 the open sea in fair weather** (or the buttons under the debug panel, F2). In a session they are the host's.
+- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea (hold on to something), F9 the open sea in fair weather, Shift F9 a glass calm** (or the buttons under the debug panel, F2). In a session they are the host's.
 
 **In the water**
 - Space at the boat's edge steps over the side; going forward, it is a dive.
