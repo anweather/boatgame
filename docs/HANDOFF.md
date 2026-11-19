@@ -281,7 +281,16 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
-0. **The PC's next:** batch-merge the six cloud branches (T14, T17, B119, B95's and H03's plain parts, B107).
+0. **Overnight 2026-11-18 to 19 (the user approved the order).** The curator launches by id, one PC builder at a
+   time: B130 (taller grass, running), then the storm's look from the user's clips: B122 (towers on the
+   horizon by day), B123, B124, B125, B126, B127, B89, B128; then B111 (fog bank), B118 (swell crests),
+   B103 (gusts), the drawing halves of B95 and H03, then B96 and B97 (after their cloud placing), B121,
+   B91, B67, B71; then T19, T18, B110, T09, T10. Between PC tasks, batch-merge whatever cloud branches have
+   landed (the batch rule in docs/backlog/README.md). **Cloud:** wave 1 now: B96's and B97's placing,
+   B114's sums (islands bend the swell); wave 2: T16 when T15 pushes (on its branch), B115 on B114's
+   branch; W02 (the world wraps) last, alone. **Mac** loops its lane: B106 (running), B120 (sit and lie),
+   B113, B57, B41, B37, B63, B45.
+
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
    started by the curator one task at a time, by id; its order: B73, B74, B82 (rocks), B81 (the path and shrine) and B85 (palm trunks) done, B66
    (fog's look), B87 (the sail hangs in a calm) done, B66 (fog's look) done, then B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
