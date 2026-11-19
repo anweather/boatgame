@@ -115,7 +115,7 @@ Shader "Boat/Sea"
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             static const float FarWhiteMost = 0.35;
-            static const float HorizonHaze = 0.012, HorizonSkyAbove = 0.004, HorizonEarth = 6371000.0;
+            static const float HorizonHaze = 0.012, HorizonHazeBelow = 0.004, HorizonEarth = 6371000.0;
             float4 _SeaStreakA, _SeaStreakB;
             float4 _SeaCalmBy[64];
             float4 _SeaCalm, _SeaCalmWay;
@@ -388,8 +388,8 @@ Shader "Boat/Sea"
                 float share = exp(-below * below);
                 if (share < 0.01) return color;
                 float level = max(length(view.xz), 1e-4);
-                float3 above = float3(view.x / level, HorizonSkyAbove, view.z / level);
-                float3 far = _WorldSpaceCameraPos + normalize(above) * 50000.0;
+                float3 haze = float3(view.x / level, -dip - HorizonHazeBelow, view.z / level);
+                float3 far = _WorldSpaceCameraPos + normalize(haze) * 50000.0;
                 if (LinearEyeDepth(far, GetWorldToViewMatrix()) < 1.0) return color;
                 float2 uv = ComputeNormalizedDeviceCoordinates(far, GetWorldToHClipMatrix());
                 if (ScreenFlipped(p, screen)) uv.y = 1.0 - uv.y;

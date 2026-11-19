@@ -108,7 +108,7 @@ Shader "Boat/Sky"
                 return float4(lit * tone + 0.012, lit * tone + 0.012, lit * tone + 0.012, saturate((1.0 - sqrt(rr)) * 14.0));
             }
 
-            float3 Night(float3 d, float3 sky)
+            float3 Night(float3 d, float3 sky, float bodiesShown)
             {
                 float above = smoothstep(-0.01, 0.03, d.y);
                 float4 moon = Body(d, _MoonDir.xyz, _MoonDir.w, _TrueSun, 0.0);
@@ -116,8 +116,10 @@ Shader "Boat/Sky"
                 if (_MoonSmall.w < 0.0) small.a *= 1.0 - moon.a; // behind the moon
                 else moon.a *= 1.0 - small.a;
                 float bodies = saturate(moon.a + small.a);
+                moon.a *= bodiesShown;
+                small.a *= bodiesShown;
                 float3 col = sky;
-                if (_Night.x > 0.001) col += (Stars(d) * _Night.y * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) + _NightGlow * (1.0 - 0.5 * saturate(d.y))) * _Night.x * above;
+                if (_Night.x > 0.001) col += (Stars(d) * bodiesShown * _Night.y * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) + _NightGlow * (1.0 - 0.5 * saturate(d.y))) * _Night.x * above;
                 col += (moon.rgb * moon.a + small.rgb * float3(1.0, 0.85, 0.75) * small.a) * _MoonLight * above;
                 return col;
             }
@@ -130,7 +132,25 @@ Shader "Boat/Sky"
             };
 
             float4 _FogLook;
+            float _SeaLevel;
             static const float MurkDepth = 0.4;
+            static const float UnderSeaFrom = 0.0005, UnderSeaTo = 0.008, HazeSeenAt = 0.004;
+            static const int RainToHorizonSteps = 12;
+
+            float SeaHeight() { return max(_WorldSpaceCameraPos.y - _SeaLevel, 0.5); }
+
+            bool UnderSeaHorizon(float3 d)
+            {
+                float dip = sqrt(2.0 * SeaHeight() / Earth);
+                return _CloudsFromPass > 0.5 && d.y < -dip - UnderSeaFrom && d.y > -dip - UnderSeaTo;
+            }
+
+            float4 AirToSeaHorizon(float3 d, float2 uv, bool inside, float3 air)
+            {
+                float4 rain = RainWithin(d, 0.5, sqrt(2.0 * SeaHeight() * Earth), RainToHorizonSteps, air);
+                if (inside) rain.a *= RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
+                return rain;
+            }
             static const float MurkShieldFull = 0.6;
 
             Varyings Vert(Attributes v)
@@ -145,6 +165,8 @@ Shader "Boat/Sky"
             {
                 float3 d = normalize(i.direction);
                 if (_CloudsFromPass > 0.5 && d.y < _SeaHidesBelow) return half4(0.0, 0.0, 0.0, 1.0);
+                bool hazeOnly = UnderSeaHorizon(d);
+                if (hazeOnly) d = normalize(float3(normalize(d.xz + float2(1e-6, 0.0)), HazeSeenAt).xzy);
                 float3 sun = normalize(_SunDirection);
                 // Under a storm or a grey sheet the whole sky is duller.
                 float4 here = Region(_WorldSpaceCameraPos.xz);
@@ -152,13 +174,14 @@ Shader "Boat/Sky"
                 float gloom = max(max(here.b, here.a * 0.6), max(sheets.b * 0.8, sheets.a * 0.7));
                 float under, near;
                 float deck = DeckAlong(d, under, near);
-                float3 atmos = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun);
+                float3 atmos = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun, hazeOnly ? 0.0 : _SunDisc);
                 float3 air = ShadedByDeck(atmos, under);
-                float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, Night(d, air))) * lerp(1.0, 0.55, gloom), DeckGrey(atmos), deck);
+                float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, Night(d, air, hazeOnly ? 0.0 : 1.0))) * lerp(1.0, 0.55, gloom), DeckGrey(atmos), deck);
                 float4 c;
                 bool inside;
                 float2 uv = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
-                if (_CloudsFromPass > 0.5 && inside)
+                [branch] if (hazeOnly) c = AirToSeaHorizon(d, uv, inside, air);
+                else if (_CloudsFromPass > 0.5 && inside)
                 {
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0); // traced at low res, kept over frames
                     c.a *= RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
