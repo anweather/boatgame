@@ -14,6 +14,9 @@ grey of the haze, not the brightest thing in view.
 ## Build
 
 1. The sea's far edge blends into the sky's haze, no bright band, by day, at sunset and in a storm.
+2. The low sun's rays (`RaysShade`) and its glow on the horizon show only where the sun is not hidden by cloud.
+   In a great storm's grey heart neither shows (the user, 2026-11-19: "in the middle of the storm you
+   shouldn't see much"). The sun breaking through a gap under the deck is B138, after this.
 
 ## Done when
 
