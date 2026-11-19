@@ -3422,3 +3422,53 @@ entry is in `docs/backlog/README.md`.
   `ProjectSettings.asset` (0.0.5 to 0.0.7) and the Editor rewrote `Sky.mat`; both put back, not committed.
 - For the user: is the dry gold-green on the ridges and the heights the right amount, or too yellow? Should the
   weather side be drier still?
+## B104 Under water the world goes quiet (2026-11-18, Done: built and measured, waits on the user's ears)
+- Did: with the head under water everything that reaches the ears (the world, a crew mate's voice, one's own
+  sounds) goes 12 dB down and through a two-pole low-pass at 450 Hz (it was a one-pole at 500 Hz and no quieter),
+  done on the listener before the meter (`UnderEar`, `Muffle` with `MuffleTests`, also in `dotnet test core`); under
+  water a low hum (70 and 140 Hz over the old rumble) and one's own breath going out in bubbles, the first 1.4 s
+  after going under and then each 2.8 to 4.2 s from a fixed list on the game clock. The meter's own mix dulls each
+  voice group with the same filter, so its numbers follow what is heard. `tools/sound.mjs under` measures and records it.
+- Proved (`sound.mjs under`, Play mode, the same place at the surface and then under water, ten seconds each):
+  - Off the wreck beach (4 m of water): at the surface -28.0 dB worked out (-28.2 heard), under water the world
+    -42.5 (-14.4 dB), all with the hum and bubbles -40.0 (-12.0), heard -39.6 (-11.4). Beside the raft in the
+    storm: -18.3 (-18.8 heard), under the world -35.6 (-17.3), all -34.9 (-16.6), heard -34.4 (-15.6). The world
+    drops more than 12 dB because the low-pass takes the wind's and the rain's hiss as well.
+  - Muffled: the share of energy above 4 kHz in the recordings, beach 3.2% at the surface against 0.0% under
+    (above 4 kHz -14 dB against below 1 kHz at the surface, -58 under); storm 17.7% against 0.0% (-5 against -46).
+  - One's own under water (hum, bubbles, strokes) -43.7 dB, about the world's level at the beach and 8 dB under it in
+    the storm; bubbles and the hum only under water (the `Under` group is silent at the surface).
+  - Coming up: clear (dulling under 5%) 0.31 to 0.36 s after the head comes up, in four dives; going under 90%
+    dulled in 0.12 to 0.13 s. No click: the largest jump between two samples in a dive off the raft and up again
+    (`dive.wav`) 0.062 at 0.8 s, while the player was still in the air (the splash), against 0.031 for the largest
+    in a thousand: the largest is not at a turn (under 1.1 s in, up 5.6 s in); the filter's ramp is tested (`MuffleTests`: a 100 Hz tone through under and up never jumps more than
+    1.5 times its own steepest step).
+  - No flicker: swimming at the surface at the beach and in the storm, 14 s each, the dulling turned 0 times (the
+    eyes are 0 m down when swimming at the surface whatever the waves do); diving off the raft at sea it turned
+    twice (under and up); diving toward the shore from 1.6, 2 and 3 m of water once or twice. One Editor run turned
+    it 7 times coming up near the beach (not repeated since): the margin is now 0.25 m in, 0.05 m out and each turn is
+    held 0.35 s (`EyesFlickingAtTheSurfaceTurnItSeldom`).
+  - Recordings, 5 s mono at 24 kHz, 1.2 MB in all: `docs/backlog/pictures/B104/beach-above.wav`, `beach-under.wav`,
+    `storm-above.wav`, `storm-under.wav`, `dive.wav` (off the raft, under and up again).
+- Layers: lint no errors; compile; EditMode tests all passed (39 classes, `MuffleTests` 8); `dotnet test core`
+  169 passed; tool tests 65 pass; the quick and the full scripted run, the tip's code (fc299af) and the branch's on
+  one rebuilt scene, play numbers the same line by line in both. The quick run's only move: the new mast from the
+  village, peak -11 to -13 dB (the head dips under for a moment there, "view in something: Under the head"). The full
+  run's sound moves: the body in the view (it swims down under the water) -28 to -30 dB, quietest second -32 to -41;
+  washed up quietest second -34 to -41 (under water as the player is lost); swimming at and under the raft peak -4
+  to -6; overboard under sail peak -7 to -8; the beach walk's loudest second -29 to -28 (the meter no longer drops a
+  long frame's samples, below). Kept files not written (a rebuilt-scene run). Build and two players (`net.mjs 30`:
+  22 moments, the raft at most 0.45 m apart, both see 2, rudder 35, blade 35.0 on both): `UnderEar` is a new
+  MonoBehaviour, added at run time. Not frame rate: the filter runs on the audio thread, and only under water.
+- Not proved: how it sounds (nobody has listened); a real crew mate's voice through Vivox under water (it goes
+  through the same listener, so it should be dulled the same; only the stand-in was not tried under water).
+- Found on the way:
+  - `SoundMeter.Mix` read past a voice group's samples when a frame was longer than its buffer (2048 samples, 93 ms
+    of game time) and the group had not played that frame: an IndexOutOfRange each such frame, losing that frame's
+    mix (the throw at line 229 seen in Play mode). Fixed here: every group's buffer grows with the frame.
+  - Before rebasing onto B107 and B119, a full run on this branch moved the play numbers from the first crossing on
+    (6 min 09 s against 6 min 05 s) while the tip's full run repeated exactly twice; after the rebase the tip's and
+    the branch's full runs agree on every play number. Not looked into further.
+- For the user: listen to the five recordings in `docs/backlog/pictures/B104/`: is under water dull and distant
+  enough, are the hum and bubbles right, and is 12 dB down right (the world falls 14 dB at the beach and 17 in a
+  storm once the muffling is counted)?
