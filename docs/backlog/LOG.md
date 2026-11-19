@@ -3618,8 +3618,11 @@ entry is in `docs/backlog/README.md`.
   for the slab.
 - Layers: lint (no errors); compile and the EditMode tests (all passed); the core tests (178 passed); the quick
   scripted run (every play line and the run's hash the same, 344329986897; only the slowest frames moved), kept as
-  `tools/tour-quick.txt`; frame rate on four island views. Not the full scripted run: no storm, swim or wash-up play
-  changed and the quick run did not move. Not build and two players: no sharing, save, builder or new MonoBehaviour
+  `tools/tour-quick.txt`; frame rate on four island views. After rebasing over B106 (a new world begins at 7:00):
+  compile, the EditMode tests and the core tests again (all passed), and the quick run again (hash d5f04e335bf9): the
+  first crossing, the tie-up and the new mast are the same; leaving the wreck island 74 m against 73 and the storm
+  36 m and 28 deg against 29 m and 22 move by the new start hour (B106's log: the storm moves with it), not by the
+  grass, which moved no line before the rebase. Not the full scripted run: no storm, swim or wash-up play changed. Not build and two players: no sharing, save, builder or new MonoBehaviour
   (the shader and two plain classes only); B98 ran it two merges ago. Not the tool tests: no tool's code changed.
 - Not proved: how it looks and moves to the user. The grass's edge on the sand is now as soft as the ground's grid
   (the test for green ground moved to the vertices to pay for the slab).
