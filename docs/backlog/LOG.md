@@ -3822,3 +3822,20 @@ entry is in `docs/backlog/README.md`.
   8 km site), much smaller than a real storm's; the murk hides that from inside, but from 6 km out (`3-`) the storm is
   a small dark cloud with open sky all round. Whether a great storm's deck should spread wider is the curator's.
 - For the user: in the film and `1-`, does the heart of a great storm feel closed in and dark enough?
+
+## Batch merge: W02 (the world wraps, core) with B114 and B115 (the swell's sums, core) (2026-11-19, merged)
+- Did: merged `claude/W02-world-wraps` (W02's core, which carries B114's and B115's core commits) onto the tip. One
+  fix in its own commit: `PaceTests.TwiceThePaceBringsTheWindTwiceAsSoon` asked for wind level 3.9 at the crossing in
+  the first hours, which W02's new lows never reach there (not in 8 hours); it now asks for 3.7 (1909 s at the
+  game's pace, 955.7 s at twice it). The Editor's kept answers written again from the Editor (`weather.mjs kept`):
+  only the sea's 100 samples' last bits changed, every table as the core wrote it.
+- Layers: lint (no errors); compile and the EditMode tests (48 classes, all passed after the fix); `dotnet test core`
+  (242 passed) and its long ones (36 passed); tool tests (72 pass); the quick scripted run (hash 764a0ed2aecc, every
+  line moved a little with the new wind: the first crossing 6 min 06 s against 6 min 04 s, 1.78 m/s against 1.76),
+  kept; the full scripted run (0570d9c0241d against B114's f72b3e35781d), kept; the build and two players (21
+  moments, the raft at most 0.80 m apart, 2 players each, the rudder 35 degrees on both).
+- Not proved: W02's, B114's and B115's Unity parts are not built (crossing the seam in play, the swell's lee and a
+  storm's swell in the sea and its shader); their rows stay as they were for the curator.
+- Found on the way: in the full run, with the new wind, "the storm, hands empty" tipped to 61 degrees (27 before) with
+  the player knocked afoot, and "swimming at and under the raft" had the view inside the raft 6.1% of frames (0
+  before) and was aboard 80% (100). Storm scenes are chaotic, but the view inside the raft is worth a look.
