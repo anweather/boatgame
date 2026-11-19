@@ -1,0 +1,59 @@
+// The ground's layers (B93, GroundLayers.cs): how lush, dry and bare the grass is at a place, from the island's
+// layer map (r lush, g dry, b its soft patches, a its worn spots), the palms' shade, how steep it is and finer
+// noise; and the grass's colour from them. For the land's shader and the grass that grows from it.
+#ifndef BOAT_GROUND_LAYERS
+#define BOAT_GROUND_LAYERS
+
+TEXTURE2D(_GroundLayers);
+
+float GroundHash(float2 p)
+{
+    p = frac(p * float2(0.1031, 0.1030));
+    p += dot(p, p.yx + 33.33);
+    return frac((p.x + p.y) * p.y);
+}
+
+float GroundNoise(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(GroundHash(i), GroundHash(i + float2(1, 0)), u.x), lerp(GroundHash(i + float2(0, 1)), GroundHash(i + float2(1, 1)), u.x), u.y);
+}
+
+struct GroundLayer
+{
+    float lush, dry, earth, patch, tone;
+};
+
+float4 GroundLayerMap(float2 local, float4 mapRect)
+{
+    if (mapRect.z <= 0.0) return float4(0.0, 0.0, 0.5, 0.0);
+    return SAMPLE_TEXTURE2D_LOD(_GroundLayers, sampler_LinearClamp, (local - mapRect.xy) * mapRect.zw, 0);
+}
+
+GroundLayer GroundLayersAt(float2 local, float4 mapRect, float upright, float crownShade)
+{
+    float4 m = GroundLayerMap(local, mapRect);
+    float mid = GroundNoise(local * 0.085);
+    float near = GroundNoise(local * 0.21);
+    float fine = GroundNoise(local * 0.43);
+    GroundLayer l;
+    l.patch = m.b;
+    l.lush = saturate(m.r * 0.9 + crownShade * 2.6 + (m.b - 0.5) * 0.6 + (mid - 0.5) * 0.4 + (near - 0.5) * 0.35);
+    l.dry = 0.9 * smoothstep(0.3, 0.9, m.g * 0.9 + (0.5 - m.b) * 0.5 + (mid - 0.5) * 0.7 + (near - 0.5) * 0.35 - l.lush * 0.6);
+    l.tone = mid * 0.5 + near * 0.3 + fine * 0.2;
+    float steep = smoothstep(0.86, 0.68, upright + (fine - 0.5) * 0.08 + (mid - 0.5) * 0.06);
+    float worn = m.a * smoothstep(0.3, 0.55, fine * 0.4 + near * 0.6);
+    l.earth = saturate(max(steep * 0.85, worn));
+    return l;
+}
+
+half3 GroundTurf(GroundLayer l, half3 grass, half3 lush, half3 dry, half3 earth, float rough)
+{
+    half3 c = lerp(grass, lush, l.lush);
+    c = lerp(c, dry, l.dry);
+    c *= (0.78 + 0.44 * l.tone) * (0.9 + 0.2 * rough);
+    return lerp(c, earth * (0.85 + 0.3 * rough), l.earth);
+}
+
+#endif

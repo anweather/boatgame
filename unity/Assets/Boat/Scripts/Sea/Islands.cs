@@ -30,6 +30,7 @@ public class Islands : MonoBehaviour
     public static Islands Instance { get; private set; }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
+    static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     struct PalmAt
@@ -52,6 +53,7 @@ public class Islands : MonoBehaviour
         public Unity.Mathematics.float4[] shoreWays;
         public List<PalmAt> palms;
         public PalmPlan.ShadeMap shade;
+        public GroundLayers.Map layers;
         public List<Vector3> flax;
         public IslandRocks.Made rocks;
         public Vector3[] pathVerts, pathNormals;
@@ -66,7 +68,7 @@ public class Islands : MonoBehaviour
         public Task baking;
         public GameObject root;
         public Mesh mesh, far, rocks, rocksFar, path;
-        public Texture2D map, ways, shade;
+        public Texture2D map, ways, shade, layers;
         public Vector4 mapRect;
         public SurfBed bed;
         public MeshCollider collider, rockCollider;
@@ -310,6 +312,7 @@ public class Islands : MonoBehaviour
             }
         (g.shore, g.shoreWays) = ShoreField.Make(g.heights, n, step, plan.reefAt > 0f);
         g.tris = Grid(n);
+        g.layers = GroundLayers.Make(g.heights, n, step, plan.half, GroundLayers.WeatherFrom(worldSeed), plan.seed);
         // The far copy: every fourth point.
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
@@ -500,6 +503,15 @@ public class Islands : MonoBehaviour
             worn.shadowCastingMode = ShadowCastingMode.Off;
             nearParts.Add(worn);
         }
+        var shading = new MaterialPropertyBlock();
+        b.layers = new Texture2D(g.layers.width, g.layers.height, TextureFormat.RGBA32, false, true)
+        {
+            name = "Ground's layers", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
+        };
+        b.layers.SetPixelData(g.layers.rgba, 0);
+        b.layers.Apply(false, true);
+        shading.SetTexture(LayersId, b.layers);
+        shading.SetVector(LayersRectId, new Vector4(g.layers.corner.x, g.layers.corner.y, g.layers.Per.x, g.layers.Per.y));
         if (g.shade != null)
         {
             b.shade = new Texture2D(g.shade.width, g.shade.height, TextureFormat.RG16, false, true)
@@ -508,12 +520,11 @@ public class Islands : MonoBehaviour
             };
             b.shade.SetPixelData(g.shade.rg, 0);
             b.shade.Apply(false, true);
-            var shading = new MaterialPropertyBlock();
             shading.SetTexture(PalmShadeId, b.shade);
             shading.SetVector(PalmShadeRectId, new Vector4(g.shade.corner.x, g.shade.corner.y, g.shade.Per.x, g.shade.Per.y));
-            foreach (var part in nearParts) part.SetPropertyBlock(shading);
-            foreach (var part in farParts) part.SetPropertyBlock(shading);
         }
+        foreach (var part in nearParts) part.SetPropertyBlock(shading);
+        foreach (var part in farParts) part.SetPropertyBlock(shading);
         var lod = b.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
         lod.RecalculateBounds();
@@ -630,7 +641,7 @@ public class Islands : MonoBehaviour
 
     static void Drop(Built b)
     {
-        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.rocks, b.rocksFar, b.path, b.map, b.ways, b.shade })
+        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.rocks, b.rocksFar, b.path, b.map, b.ways, b.shade, b.layers })
             if (o != null)
             {
                 if (Application.isPlaying) Destroy(o);

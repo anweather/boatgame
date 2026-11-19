@@ -18,6 +18,20 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (`../Assets/Boat/Scripts/Land/CLAUDE.md`).
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
+- **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
+  island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
+  ground lies below its surroundings, blurred over `HollowReach`, 24 m: full at `HollowDeep`, 2.5 m), g dry (ridges
+  standing up to `RidgeHigh` above their surroundings, slopes facing the side the weather comes from,
+  `GroundLayers.WeatherFrom`: against `WeatherCells.Steering`, and the top share of the island's height), b large soft
+  patches from the island's seed (110 m and 38 m), a bare worn spots on dry ground. `Islands` hands it to the ground,
+  its rocks and the hill path (`_GroundLayers`, `_GroundLayersRect`, the same property block as the palm shade).
+  `Shaders/GroundLayers.hlsl` turns it into the grass's weights (`GroundLayersAt`: lush, dry, earth, patch, tone;
+  the palms' crown shade adds lush, noise of 12 m, 5 m and 2 m breaks the patches up, earth where the ground is
+  steeper than about 0.6, `n.y` 0.86 to 0.68) and colour (`GroundTurf`: `_Grass`, `_Lush`, `_Dry`, `_Earth`, set
+  by the builder); the grass that grows from it (B98) includes the same file. Where the grass, sand and rock
+  begin is as before (`LandLook` unchanged). `GroundLayersTests` (core). Pictures: `node tools/sky.mjs <folder>
+  tools/ground-views.txt` (the home island from 300 m, 1 km and from the west, a slope ashore, a slope from above,
+  the hilltop two ways).
 - **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**
   `Sea/WetSand` (on the sea, `WetSand.compute`) keeps a square of 512 texels
   of 0.3 m round the view (154 m) that remembers how long ago the drawn sea

@@ -88,6 +88,9 @@ public static class SailingTestBuilder
         var bed = new GameObject("Islands").AddComponent<Islands>();
         // The ground coloured by what it is (sand, grass, rock, reef), and palms behind the beaches.
         bed.material = Mat("Land", Shader.Find("Boat/Land"), Color.white);
+        bed.material.SetColor("_Lush", new Color(0.09f, 0.22f, 0.07f));
+        bed.material.SetColor("_Dry", new Color(0.52f, 0.5f, 0.27f));
+        bed.material.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
         bed.palmTrunk = Mat("Palm trunk", Lit(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(Paint.PalmBark(), clampUp: true));
         bed.palmLeaf = Mat("Palm leaf", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
         bed.palmLeaf.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);

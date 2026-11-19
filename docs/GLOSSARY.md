@@ -201,6 +201,13 @@ and the sailing word follows once in brackets.
   of: a lever for the tiller, arrows for the sail ropes, an anchor, an open
   hand for a crew mate in the water (B08). No words.
 
+**Ground's layers**
+: What an island's grass is like from place to place (B93): lush and deep
+  green in hollows and under the palms, dry and gold-green on ridges, the
+  heights and the slopes facing the weather, bare earth where it is steep or
+  worn, rock where steeper, in large soft patches from the island's seed.
+  The grass that grows on it takes its colour from them.
+
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in
   patches a hundred metres across that drift with the clouds. A gust shows
