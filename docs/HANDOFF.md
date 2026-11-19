@@ -91,6 +91,9 @@ Since the last handoff:
 - **Tall clouds billow** (B89): storm towers, building heads and the islands' day clouds bulge in and out up their
   sides, round off at the top and curl up at the base, about twice as wide as before; no more flat-sided blocks with
   vertical streaks near the horizon. `tools/sky-tall-views.txt`.
+- **Under a great storm the sky closes** (B123): in a great storm's rain no blue and no sunlit fair clouds show; the
+  clouds are dull grey under the storm's shield, the rain hides the horizon all round and the far sea darkens. A light
+  storm's heart is as before. `tools/sky-heart-views.txt`.
 - **The village weaves the flax into a bigger sail** (B10, the Mac): twelve bundles on the rack become a woven sail
   in twelve hours of the day (a loom under the shelter, a small fire smoking while it works), rolled on the dock's
   head; let go at the raft's mast it is fitted (12 to 18 m2), the old one left on the deck. Shared and saved

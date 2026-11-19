@@ -3790,3 +3790,35 @@ entry is in `docs/backlog/README.md`.
   `SailingTest.unity` (1277 lines) and adds `_GrassSlab: 0.125` to `Grass.mat`: the committed scene and material are
   not what the builder makes now. Not taken into this task.
 - For the user: do the towers at 15 km (`3-`) and close up (`5-`) read as billowing clouds now?
+
+## B123 The sky at a great storm's heart (2026-11-19, Done)
+- Did: under a great storm's rain the whole sky now closes (`Sky.Murk`: the rain where the camera is times how great
+  the storm is, none under size 0.55, all from 0.8, followed over 0.25 s like the rest of the weather overhead). The
+  clear air behind the clouds goes to the storm's grey (no blue, the sun's disc hidden); the sun on every cloud is cut
+  to a tenth and the sky's light on them by 0.3 (far cumulus and the towers' sides are dull grey, not white; a flash
+  still lights its cloud); the sky is mixed toward the fog's colour by `exp(-(0.4 murk / up)^2)`, so the rain hides
+  the horizon all round (9% shows through at 15 degrees up, 85% overhead, so the deck overhead keeps its shape); the
+  fog's colour, so the far sea too, is taken down to half. The cause: a storm's ground is about 8 km across, so from
+  its heart the low deck ends 15 to 20 degrees up and the fair sky 10 to 60 km off showed under it.
+- Proved: `tools/sky-heart-views.txt` (new), before and after (`docs/backlog/pictures/B123/`): the stormy seas at
+  clock 2000 (storm 1.00, size 0.96, murk 0.98) looking north, east, south and west and straight up (`1-`, `2-`), a
+  great storm held over the eye looking west and east (`2-`), and 6 and 12 km out looking back, as before (`3-`).
+  The forced storm (F8, `storm.mjs shots`) closes the same way. A 20 s film from the raft in the heart of the stormy
+  seas at normal speed, the look turning once round (seas 8.1 m, the raft upright without being held): not
+  committed. `GreatStormTests.TheSkyClosesOnlyUnderAGreatStormsRain`: none in fair weather, a light storm's heart or a
+  great storm's edge before its rain, under 0.2 at a middling storm's heart, over 0.9 at a great one's and at the
+  stormy seas at clock 2000. Frame rate (2560x1440, the tip's build -> this, Editor closed, once each): fair-sea 368.4
+  -> 356.8 (-3.1%), island 323.2 -> 313.3 (-3.1%), deck 414.7 -> 399.6 (-3.6%), storm-far 379.5 -> 371.6 (-2.1%),
+  storm-near 389.9 -> 379.9 (-2.6%), hurricane 368.5 -> 370.8; within 7%. (No bench view stands under a great storm;
+  the murk adds no march steps.)
+- Layers: lint; compile and the EditMode tests (46 classes, all passed); `dotnet test core` (226 passed); the quick
+  scripted run (hash d5f04e335bf9, as the tip's), kept; bench on the six sky and island views. Not the full run, the
+  long core tests or two players: the sky's look only (a shader, the fog's colour under a great storm), no play,
+  weather numbers, save, net or scene change.
+- Not proved: how it looks to the user. The lower sky is now a fairly even grey (rain) under the dark deck; whether
+  that reads as rain or as fog is the user's. Gaps in the deck overhead show a lighter flat grey (the storm's shield),
+  not structure.
+- Found on the way: from a great storm's heart its own low deck reaches only 3 to 6 km (the storm's ground is one
+  8 km site), much smaller than a real storm's; the murk hides that from inside, but from 6 km out (`3-`) the storm is
+  a small dark cloud with open sky all round. Whether a great storm's deck should spread wider is the curator's.
+- For the user: in the film and `1-`, does the heart of a great storm feel closed in and dark enough?
