@@ -22,6 +22,8 @@ Also (found by H02): in the Editor `Castaway.SkipToSea` does nothing until the g
 
 Also (found by the second batch merge, 2026-11-18): an idle open Editor beside the bench costs the sea views about 8% (graphics card), so the bench must close the Editor or say it is open; the full run's kept file goes stale when a merge runs only the quick run (rewrite it whenever the full run is run); `tools/lib/machine.mjs` throws on Linux when loaded, so `weather.mjs --core` cannot run in the cloud.
 
+Also (found by B129): the under-water look follows the player, not the camera being drawn, so a filming camera on the hilltop showed all under water while the player swam off the village; key it to the drawn camera.
+
 ## Done when
 
 - Each tool run once, by name, with its output in the log; `node --test "tools/**/*.test.mjs"` with a test where one fits; lint clean.

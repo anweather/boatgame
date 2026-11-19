@@ -11,6 +11,8 @@ Found filming for the user (2026-11-18; clips in the curator's scratchpad, still
 
 1. The fire's smoke rises, thins and bends with the wind and is gone within a few dozen metres of height; cloud edges smooth (no dotted pattern).
 
+Also (found by B129): the smoke column sometimes jumps 20 to 30 grey levels in brightness in one frame while the clouds beside it stay still.
+
 ## Done when
 
 - Pictures from the hilltop and from the sea, before and after.
