@@ -72,7 +72,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B91 | The masthead pennant moves on every player's screen, not only the one sailing the raft (found by B87) | S | ready | builder (pc) |  |  | `docs/backlog/B91-pennant-for-the-crew.md` |
 | B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (pc) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
 | B71 | A 51 ms hitch about two minutes before a storm reaches the village (in the Editor; likely the wind stepping up), and 57 to 64 ms when a tool sets the weather: find and smooth it, judged in a build | S | ready | builder (pc) | B56 |  | `docs/backlog/B71-hitch-before-a-storm.md` |
-| B120 | Sit anywhere and lie down: one rest key (crouch moving, sit still, on an edge legs over; again to lie back) (the user) | M | ready | builder (mac) |  |  | `docs/backlog/B120-sit-and-lie-down.md` |
+| B120 | Sit anywhere and lie down: one rest key (crouch moving, sit still, on an edge legs over; again to lie back) (the user) | M | doing | builder (mac) |  |  | `docs/backlog/B120-sit-and-lie-down.md` |
 | B113 | The wet sand's compute shader warning (_SeaBed not set) in the build | S | ready | builder (mac) |  |  | `docs/backlog/B113-wet-sand-warning.md` |
 | B41 | The view never goes inside the raft, swimming beside it or hanging on its side (B34 folded in) | S | ready | builder (mac) |  |  | `docs/backlog/B41-view-inside-the-raft.md` |
 | B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | ready | builder (mac) |  |  | `docs/backlog/B37-skip-raft-height.md` |
