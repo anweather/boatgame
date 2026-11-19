@@ -83,7 +83,7 @@ public static class NightStars
     {
         var near = new List<Star>();
         foreach (var s in stars)
-            if (leaveOut == null || Apart(s.place, leaveOut.Value) > 1e-3f) near.Add(s);
+            if (leaveOut == null || s.place != leaveOut.Value) near.Add(s);
         near.Sort((a, b) => Vector3.Dot(b.place, to).CompareTo(Vector3.Dot(a.place, to)));
         if (near.Count > count) near.RemoveRange(count, near.Count - count);
         return near;

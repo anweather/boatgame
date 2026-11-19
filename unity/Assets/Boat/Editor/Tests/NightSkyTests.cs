@@ -74,7 +74,7 @@ public class NightSkyTests
             }
             float within20 = 0f;
             foreach (var s in all)
-                if (NightStars.Apart(s.place, pole.place) > 1e-3f && NightStars.Apart(s.place, pole.place) < 20f) within20 = Mathf.Max(within20, s.Shine);
+                if (s.place != pole.place && NightStars.Apart(s.place, pole.place) < 20f) within20 = Mathf.Max(within20, s.Shine);
             Say($"seed {seed}: pole star shine {pole.Shine:F2}, its ten nearest (out to {farthest:F1} deg) at most {brightest:F2} ({pole.Shine / brightest:F2} times), every star within 20 deg at most {within20:F2} ({pole.Shine / within20:F2} times), {all.Count} stars in all");
             Assert.GreaterOrEqual(pole.Shine / brightest, 1.2f);
             Assert.Greater(pole.Shine, within20);
