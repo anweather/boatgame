@@ -74,6 +74,8 @@ Parent: D3 (the sea runs on a shared clock).
   game clock:** the sea asks the weather about the world's clock up to 520 s back and the sky turns each
   moment into the weather's time, so at twice the pace the fronts come twice as often but each band of
   waves takes as many game seconds to build and to die as before.
+- **As built (B106):** a new world begins at 7:00, not 10:00 (`PaceSettings.NewWorldHour`), so the first
+  trip lands in daylight; a save keeps the start hour it was made with.
 - **Reopen if:** a played game needs real time for its behaviour (a clock
   on the wall of the world that follows the player's own day), or physics
   has to run at a different step from the frame in a scripted run.

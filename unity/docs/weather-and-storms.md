@@ -29,7 +29,7 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | Setting | Default | What | Flag |
 |---|---|---|---|
 | day's length | 20 (B50) | minutes in a day | `-day-minutes` |
-| start hour | | the hour the world begins at | `-start-hour` |
+| start hour | 7 (B106) | the hour a new world begins at (a save keeps its own) | `-start-hour` |
 | weather's pace | | the weather against the game clock | `-weather-pace` |
 | weather's start | | how far into the seed's weather the world begins | `-weather-start` |
 | `stormDays` | 1.5 | days between storms over a place | `-storm-days` |

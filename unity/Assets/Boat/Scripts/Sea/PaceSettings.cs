@@ -7,6 +7,8 @@ using UnityEngine;
 [System.Serializable]
 public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEquatable<PaceSettings>
 {
+    public const float NewWorldHour = 7f;
+
     public float dayMinutes, startHour, weatherPace;
     public double weatherStart;
     [System.NonSerialized] public WeatherDials dials;
@@ -21,7 +23,7 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
     {
         get
         {
-            var p = new PaceSettings { dayMinutes = 20f, startHour = 10f, weatherPace = 1f, weatherStart = 0.0 };
+            var p = new PaceSettings { dayMinutes = 20f, startHour = NewWorldHour, weatherPace = 1f, weatherStart = 0.0 };
             foreach (var s in WeatherKinds.Settings) p[s] = s.byDefault;
             return p;
         }

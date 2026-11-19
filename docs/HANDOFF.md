@@ -42,6 +42,7 @@ Since the last handoff:
   runs the whole game 1 to 8 times as fast; faster runs differ by 4 s (B46).
 - **The world's pace as settings** (B43): day length, start hour, the weather's pace and start, in
   `pace.json`, on the command line and on the debug panel; `node tools/weather.mjs` forecasts.
+  A new world begins at 7:00 (B106, was 10:00), so the first trip lands in the afternoon; a save keeps its own start.
 - **The first landing** (B39): the starting wind holds until you land; 120 m from the dock a warning sign,
   then a gust that breaks a raised mast; you row in; a new mast waits on the dock.
 - **Storms can reach the islands** (B48), but far too rarely: see B50.

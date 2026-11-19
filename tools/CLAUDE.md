@@ -102,7 +102,8 @@ shows what changed.
 - What `Play/Probe` (the measurer) gives each: how far the raft got and
   whether in the intended direction, aground, tilt, how the sea carried it,
   aboard, the slowest frame, the view inside something solid or one's own
-  body, the crossing's minutes, and the sound (`../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`).
+  body, the crossing's minutes (and for the first crossing the hour it set
+  out and landed and the sun's height then, B106), and the sound (`../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - **The game runs it itself in a build** (`Play/TourRunner`, `-tour <file>`):
   the game clock is scripted from the first frame (one physics step a frame,
   the shared clock from a fixed moment, the islands' ground made in the frame

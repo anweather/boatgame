@@ -30,7 +30,7 @@ public class PaceTests
         {
             Assert.AreEqual(world, p.Weather(world), "the weather's time is the world's");
             foreach (float shift in new[] { 0f, 1.5f, -3.25f })
-                Assert.AreEqual(world / (50f * 24f) + (10f + shift) / 24.0, p.Days(world, shift), "the day as long as set");
+                Assert.AreEqual(world / (50f * 24f) + (7f + shift) / 24.0, p.Days(world, shift), "the day as long as set");
         }
     }
 
@@ -41,8 +41,8 @@ public class PaceTests
         p.dayMinutes = 10f;
         for (double world = 0.0; world < 5000.0; world += 97.0)
             Assert.AreEqual(p.HourAt(world, 0f), p.HourAt(world + 600.0, 0f), 1e-3f);
-        Assert.AreEqual(10f, p.HourAt(0.0, 0f), 1e-4f);
-        Assert.AreEqual(16f, p.HourAt(150.0, 0f), 1e-4f, "a quarter of the day in a quarter of 600 s");
+        Assert.AreEqual(7f, p.HourAt(0.0, 0f), 1e-4f, "a new world begins at 7:00 (B106)");
+        Assert.AreEqual(13f, p.HourAt(150.0, 0f), 1e-4f, "a quarter of the day in a quarter of 600 s");
     }
 
     [Test]
@@ -85,6 +85,23 @@ public class PaceTests
         var old = PauseMenu.Parse("{\"version\":3,\"world\":500.0}", out problem);
         Assert.IsNull(problem);
         Assert.IsFalse(old.pace.Given, "a save from before there was a pace has none, and the world's own is kept");
+    }
+
+    [Test]
+    public void ASaveFromBeforeTheMorningStartKeepsItsHour()
+    {
+        var old = PauseMenu.Parse("{\"version\":10,\"world\":500.0,\"pace\":{\"dayMinutes\":20.0,\"startHour\":10.0,\"weatherPace\":1.0,\"weatherStart\":0.0}}", out string problem);
+        Assert.IsNull(problem);
+        var was = Pace.Settings;
+        try
+        {
+            Pace.Use(PaceSettings.Default);
+            Assert.AreEqual(PaceSettings.NewWorldHour, Pace.Settings.HourAt(0.0, 0f), 1e-4f, "a new world begins at 7:00 (B106)");
+            Pace.Use(old.pace);
+            Assert.AreEqual(10f, Pace.Settings.startHour, "the save's own start");
+            Assert.AreEqual(20f, Pace.Settings.HourAt(old.world, 0f), 1e-3f, "500 s into a 10:00 world is 20:00, as when it was saved");
+        }
+        finally { Pace.Use(was); }
     }
 
     [Test]

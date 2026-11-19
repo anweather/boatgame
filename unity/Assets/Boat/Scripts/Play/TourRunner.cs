@@ -62,6 +62,21 @@ public class TourRunner : MonoBehaviour
             c.MastBrokeFrom, (int)into / 60, (int)into % 60, arrived - c.MastBrokeAt);
     }
 
+    static string Landed(double from, double arrived)
+    {
+        var sky = Sky.Instance;
+        if (sky == null) return "";
+        float landed = sky.HourAt(arrived), sunUp = Mathf.Asin(Sky.SunDirection(landed, sky.latitude).y) * Mathf.Rad2Deg;
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, " | set out at {0}, landed at {1}, the sun {2:0} deg up",
+            Clock(sky.HourAt(from)), Clock(landed), sunUp);
+    }
+
+    static string Clock(float hour)
+    {
+        int minutes = Mathf.RoundToInt(hour * 60f) % (24 * 60);
+        return $"{minutes / 60:00}:{minutes % 60:00}";
+    }
+
     IEnumerator BeforeTheWindUnderEachSail(Probe p, Castaway c, Sailor s, Boat raft)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -197,7 +212,7 @@ public class TourRunner : MonoBehaviour
         double arrivedAt = GameClock.World;
         p.SteerTo(null);
         p.ArriveWithin = 30f;
-        Line(p.Report() + FirstTrip(c, tripFrom, arrivedAt));
+        Line(p.Report() + FirstTrip(c, tripFrom, arrivedAt) + Landed(tripFrom, arrivedAt));
         Clear();
         p.TieUp();
         yield return Leg(p);

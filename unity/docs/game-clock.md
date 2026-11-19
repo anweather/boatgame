@@ -9,6 +9,8 @@ real time and why: D17, `docs/adr/0017-one-game-clock.md`.
 - `Now`: for the waves.
 - `World`: for the day, the weather, the clouds and the living things. The
   test's F5 hurries it on.
+- A new world's day begins at 7:00 (`PaceSettings.NewWorldHour`, B106); a save
+  keeps the start hour it was made with (`Pace`).
 - `Time`, `Step`, `PhysicsStep`, `Frame`: this machine's game time.
 - `Next` and `Reached`: work done every so often on whole steps of game time.
 - `FrameTookSeconds`: a frame's real length, for a measure.
