@@ -3212,7 +3212,7 @@ entry is in `docs/backlog/README.md`.
   - `core/Tests/editor-numbers.txt`: 61 lines rewritten from the .NET build, only where the new code's answer differs
     from the old code's (the great storms' seas and highest winds, the stormy seas' forecast, 4 of the 100 sea
     samples); every other line is still the Editor's.
-- Layers: lint (no errors); `dotnet test core` (below). Not run (no Unity here): the Editor's compile and tests,
+- Layers: lint (no errors); `dotnet test core` 143 passed, 0 failed (7 min 23 s). Not run (no Unity here): the Editor's compile and tests,
   `weather.mjs kept` (the Unity machine must write the Editor's answers again and see them match), the scripted run,
   the frame rate on the storm views, a look.
 - Found on the way: `tools/lib/machine.mjs` throws on Linux at import, so `weather.mjs --core` cannot run in the
