@@ -552,6 +552,12 @@ and the sailing word follows once in brackets.
   (`swellStrength`, B119) scales its height, its length kept: 1 as made, 0 none
   (the sea only as the wind makes it).
 
+**Swell's lee** and **bent swell**
+: Downswell of an island the swell is much lower (its lee, a few kilometres long,
+  longer the wider the island); to either side the swell bends round the island
+  and crosses the open swell, a lumpy pattern fading with distance (B114,
+  `SwellBend`). Felt before the island is seen. Not the **lee** of the wind.
+
 **Test scene**
 : One section of the scripted run: a boat, a place, a wind and what is done,
   with its own line of numbers.
