@@ -3291,7 +3291,9 @@ entry is in `docs/backlog/README.md`.
   the same but the slowest frames: play unchanged), kept as `tools/tour-quick.txt`; build and two players (`net.mjs`
   30: the raft 0.47 m apart at most, 2 players each side, the rudder 35; a new material, two textures and the
   builder changed); frame rate on the four island views. Not the full scripted run: no storm, swim or wash-up
-  scene's play is touched and the quick run did not move. Not the tool tests: no tool changed.
+  scene's play is touched and the quick run did not move. Not the tool tests: no tool changed. Rebased over B102 (a
+  raft held at the dock): compile, the EditMode tests, the core tests (149 passed) and the quick run again, its play
+  lines the same.
 - Not proved: how it looks to the user (the pictures); whether the shade reads as weight and not as dirt. From 230 m
   the change is hard to see (pictures 5 to 7).
 - Found on the way: the near views in a low sun (3 and 4) do not repeat: the same view comes out sun-lit or under
