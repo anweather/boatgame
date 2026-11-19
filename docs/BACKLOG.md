@@ -171,7 +171,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
-| B57 | Washed up, you keep half of what you carried, strewn along the shore where you come to | S | ready | builder (mac) | B11, B09 |  | `docs/backlog/B57-washed-up-things.md` |
+| B57 | Washed up, you keep half of what you carried, strewn along the shore where you come to | S | doing | builder (mac) | B11, B09 |  | `docs/backlog/B57-washed-up-things.md` |
 | W02 | The world wraps east to west: 40 squares around (240 km) by 20 north to south (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/W02-the-world-wraps.md` |
 | W03 | The ice wall in the north: colder sea, fog, drifting ice, a towering calving cliff (the user) | S | ready | builder (pc) | W02 |  | `docs/backlog/W03-the-ice-wall.md` |
 | W04 | The long sand coast in the south, dunes, and a sandstorm beyond that turns you back (the user) | S | ready | builder (pc) | W02 |  | `docs/backlog/W04-the-sand-coast-and-storm.md` |
