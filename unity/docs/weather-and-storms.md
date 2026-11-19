@@ -38,13 +38,15 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | `quietDays` | 1 | the quiet start | `-quiet-days` |
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
-| `seasKm` | 25 | the stormy seas' middle from the home island | `-seas-km` |
+| `swellStrength` | 1 | the swell dial (B119): scales the swell's height, its length kept; 0 takes it away, the sea only as the wind makes it (`sea-and-waves.md`) | `-swell-strength` |
+| `seasKm` | 40 (B101; 25 before) | the stormy seas' middle from the home island, out of sight of home (30 km) | `-seas-km` |
 | `seasWideKm` | 12 | the stormy seas across | `-seas-wide-km` |
 | `seasShare` | 0.8 | share of time a storm is overhead there; 0 takes them away | `-seas-share` |
 | `seasGreat` | 0.7 | share of great storms there | `-seas-great` |
 | `homeKm` | 6 | how far from the home island's middle no storm comes overhead (B55) | `-home-km` |
 | `homeFadeKm` | 4 | how far past that the calm fades out | `-home-fade-km` |
 | `homeShare` | 0 | how stormy the home waters are against anywhere else; 1 makes them like anywhere else (a story's storm could raise it later) | `-home-share` |
+| `homeSightKm` | 32 | how far from the home island's middle the storms come at one time together (B101), so from home a storm is in sight about a third of the time; 0 lets each come at its own | `-home-sight-km` |
 | `seaBreeze` | 2 | the sea breeze's strength at most, in wind levels; 0 takes it away (B61) | `-sea-breeze` |
 | `landBreeze` | 3 | the land breeze's strength at most; 0 takes it away | `-land-breeze` |
 | `breezeKm` | 3 | how far out from the shore the breezes reach: whole for the first quarter, gone at it | `-breeze-km` |
@@ -70,7 +72,7 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
   world's storms).
 - On the debug panel (F2) for the host to change in play: below the pace's two
   rows, a row (three to a row) for each kind's settings that have a label (the
-  storms two, the stormy seas, the home waters, the breezes); changing the day or the storms in play
+  storms three, with the swell dial, the stormy seas, the home waters, the breezes); changing the day or the storms in play
   moves the storms' times. A button brings a storm in 10 minutes; `keep` writes
   `pace.json`.
 
@@ -91,7 +93,9 @@ higher one, so no other setting moves).
   panel (a row a kind, the settings with a label), the host's share (the pace is
   sent byte for byte, 48 settings at most: `WeatherDials.Count`) and the save
   (by name, `Save.weather`; version 8; an older save's flat names are read). A
-  kind a save or a host lacks stays the world's (`Given`, `FilledFrom`).
+  kind a save or a host lacks stays the world's (`Given`, `FilledFrom`); a
+  kind a save or `pace.json` names in part takes the defaults for the
+  settings it lacks (B119, so one from before `swellStrength` reads 1).
 - **Its answer:** `Here` (seed, place, world clock, pace): how much of it is
   there, 0 to 1; over `Over` (0.5) it is "here". `WeatherKinds.Spells` (each
   time it comes and goes) and `Next` (the next coming after a calm) work from
@@ -186,7 +190,7 @@ higher one, so no other setting moves).
 
 ## Fog (`Fog`, B60)
 
-Numbers only: how it looks is B66, steering by sound in it B67.
+Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; steering by sound in it is B67.
 
 - Banks: a lattice of fog sites `fogKm` (6 km) apart, each nudged by the
   seed; each bank a disc 0.6 times the spacing in radius (3.6 km) round its
@@ -254,12 +258,29 @@ Numbers only: how it looks is B66, steering by sound in it B67.
 ## The storms (`Storms`, B50)
 
 - A storm site every 8 km, each storming once every `stormDays` at a moment
-  fixed by the seed; a place has its nearest site's storm overhead.
+  fixed by the seed; a place has its nearest site's storm overhead, the storm
+  drifting downwind across it (B105, below).
 - Warning signs in order: cirrus, high veil, grey veil, towers.
 - Each storm's size from the seed (`Storms.Size`), its `Kind` light, middling
   or great; what follows from the size: the wind (`Sky.StormWind`), the dark
   (`Local.Dark`), the rain (`Local.Rain`), the lightning (`Storms.Flash`), how
   early the signs begin (`Storms.Lead`).
+- A great storm's heart blows harder than the sea it raises (B107): the
+  wind felt (sails, foam, spray, sound, gusts) is `Sky.StormWind` (light 2.6
+  to 3, middling to 5.05 at 0.75, great 5.5 at 0.8 to 5.9 at 1), the waves
+  follow `Sky.StormSeaWind` (the same up to 0.75; great 5.05 to 5.08), carried
+  to the sea as `SeaWeather.seaBelow` (the felt wind less the sea's;
+  `SeaStrength` is what `SeaWaves.WindSea` raises). Had the waves followed the
+  felt wind they would stand 9 to 12 m. Light and middling storms blow and
+  raise their seas as before, to the last bit, but where a great storm's edge
+  mixes in (and in the stormy seas a light one straight after a great one
+  starts on its lower sea). Seed 1 (`GreatStormTests`): at across60 (size
+  0.82) wind 5.13 and seas 7.04 m before, 5.53 and 6.69 m now; at seasout
+  (0.95) 5.28 and 7.70 m, now 5.79 and 6.76 m; at the stormy seas' middle
+  (0.96, 17.5 min overhead) 5.30 and 9.16 m, now 5.82 and 7.90 m. Every great
+  storm at full strength over 60 hours of the world: 6.67 to 6.81 m in the open,
+  7.77 to 7.96 m in the stormy seas (before 6.94 to 7.96 and 8.12 to 9.39).
+  Set a sea by hand (`driveSea` off) and `seaBelow` goes to 0.
 - The stormy seas: `Storms.SeasMiddle`, `SeasRadius`, `Seas` (how much of
   them a place is).
 - The home waters (B55): `Storms.Home` (how much of them a place is), `Kept`
@@ -267,6 +288,50 @@ Numbers only: how it looks is B66, steering by sound in it B67.
   the fronts' wind eased there, `Storms.Calmed` (called from
   `WeatherCells.Wind`: over `HomeKnee`, 13 m/s, it rises ever more slowly
   toward `HomeCeiling`, 18 m/s, wind level 3.7).
+- The storms around home together (B101): a site within `homeSightKm` of the
+  home island's middle and outside the stormy seas (`Storms.Together`) takes
+  no third of a period from its neighbours: they all storm in one window a
+  period, the window moved each period by the seed as one site's storm would
+  be, each site within `TogetherSpread` (0.08 of a period) of it, all of one
+  size (drawn for the window, so a place between sites meets one storm of
+  that size rather than the mean of several). How often a
+  storm comes over each place is unchanged; from home a storm stands within
+  30 km about a third of the time, in stretches of about 11 minutes. Not
+  with `homeShare` 1 (B50's again). `weather.mjs home` prints the share
+  within 30 km and its longest clear and stormy stretches.
+- Storms drift with the wind (B105): each storm moves the steering way (the
+  way the clouds go, `WeatherCells.Steering`), turned by up to `Veer` (25
+  degrees) by the seed, at a speed set by its kind (`Storms.Speed`: light 6
+  m/s, middling 5, great 4), over its whole life: it is over its own site in
+  the middle of its time overhead, so it is seen coming in from upwind as its
+  towers build and going on downwind as it dies (about 3 km with towers, 4 to
+  6 km from its first cirrus to its last). `Site.at` is where the storm is now
+  (its towers, its lightning, the sky's clouds), `Site.ground` its site. Its
+  rain moves with it but stays on its own ground (`Storms.Add` takes the
+  less of the site's share and its share moved with the storm), so a place
+  still meets one storm a period and the home waters' edge is where it was;
+  the veils and cirrus lie over the whole ground as before, so the signs come
+  in the same order. In the stormy seas the storms stand (the drift times one
+  less how much of the seas a site is). Near home (a site within
+  `homeKm + homeFadeKm` plus 12 km of the home island's middle) a storm that
+  would come nearer home than its own site turns aside round it at its site's
+  distance and weakens as it does, dying if it would have come 3 km
+  (`Turning`) nearer; with `homeShare` 1 none turns. From the seed and the
+  clock alone (D2). `StormTests` holds the speeds, the way, the same tracks on
+  a second run, and none nearer home than 6 km.
+- Each storm's id (`Site.key`, B109): its site and its period packed (the
+  site's place in the lattice modulo 512 each way, so 4096 km before two
+  sites share, and its period modulo 4096) and shuffled by a seeded
+  one-to-one mix, so no two storms within 2000 km and thousands of periods
+  share one, and the seed alone changes them all. Always 0x40000000 and up,
+  apart from the fronts' cells' small ids in `Lightning`. Before B109 the
+  id was `i*A ^ j*B ^ g*C`, the same for the sites (i, j) and (-i, -j) in
+  one period (as round (0, 0), where the storms come together at one time
+  and size). `Lightning` draws each storm's flashes from its id, so where and
+  when within its spells a storm flashes was dealt anew (how often, unchanged).
+  `StormTests.EveryStormHasItsOwnId`: over 60 days and the 25 map squares
+  (`IslandPlan.Square`) round home, no two storms share an id, and the
+  storms' times, sites, sizes and drift are B105's to the number.
 - For a tool: `Storms.Strongest`, `SiteAt`.
 
 ## Lightning and the storm's look
@@ -274,9 +339,27 @@ Numbers only: how it looks is B66, steering by sound in it B67.
 - `Lightning`: from the storms, fixed by the seed and the clock
   (`Bolt.shader`). `Lightning.Seen` counts each storm's flashes seen. A flash
   lights only the cloud round it (B78, `sky-and-light.md`); flashes fall
-  nearer a storm's middle, about one every 7 s
-  at its height (`Lightning.share` 0.35). Thunder plays through `Voices`
+  nearer a storm's middle. Thunder plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
+- How often a storm flashes is its own (B108), a sign of its strength:
+  `Storms.Flash(size, storm, towers)` is a share of
+  `Storms.MostFlashesAMinute` (20, one every 3 s), and
+  `Storms.FlashesAMinute` turns it into flashes a minute. By its size
+  (`Storms.FlashStrength`): none under 0.2, a light storm at most 0.5 a
+  minute (a flash or two in its life), a middling one 0.5 to 5, a great one
+  10 to 20. Over its life (`Storms.Heart`): half that when it comes
+  overhead, the most in the middle of its time overhead, half again as it
+  goes; a great one's towers flash at 0.3 of it before it comes. The
+  clock is cut into `Lightning.spell`s (2.4 s) and a storm flashes in a
+  share of them fixed by the seed, at most one a spell. A front's storm cell
+  flashes as a middling-to-great one of size 0.75; the weather set by hand
+  (`Sky.force`) by its `size`, or as the greatest if it has none. The
+  brightness of a flash follows the storm's size.
+- `dotnet core/Weather/bin/Debug/net8.0/weather.dll lightning <place> <days> <km>`
+  (after `dotnet build core/Weather`; `WeatherTables.Lightning`): each storm
+  within `km` of a place over the days, its kind, size, how many towers
+  (the storms round home come together), its flashes a minute at its height
+  and in all, and each kind's range.
 - With the game hurried (F5's `GameClock.Speed` times Shift F5's
   `Multiplier` over 1, B78), only the first flash of each stretch of the
   clock `Lightning.DrawnApart` (0.5 s) times that rate long, among every

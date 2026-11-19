@@ -1,7 +1,7 @@
 # Handoff
 
 Dated 2026-11-17, updated overnight (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
-`u1-sailing-test`, pushed. **Alpha 0.0.6 is released** (2026-11-17, at 3c93054: https://github.com/anweather/boatgame/releases/tag/v0.0.6-alpha; 0.0.5 at f988e4e); the next is 0.0.7, when the user asks. A release: set the version in `WindowsBuild.cs` and the notes in `tools/release.mjs`, then build, test and `node tools/release.mjs alpha` from a clean, pushed tree (about 40 minutes).
+`u1-sailing-test`, pushed. **Alpha 0.0.7 is released** (2026-11-18, at 8700b70: https://github.com/anweather/boatgame/releases/tag/v0.0.7-alpha; 0.0.6 at 3c93054, 0.0.5 at f988e4e); the next is 0.0.8, when the user asks. A release: set the version in `WindowsBuild.cs` and the notes in `tools/release.mjs`, then build, test and `node tools/release.mjs alpha` from a clean, pushed tree (about 40 minutes).
 
 ## Read first
 
@@ -70,12 +70,15 @@ Since the last handoff:
 - **The lagoon is calm** (B53): behind a reef the open sea's waves are a fifth as high as outside, the breaking
   waves on the lagoon's beaches too; through the gap they come in more and fade within some tens of metres. A
   raft tied at the dock in a 3 m sea outside tips 16 degrees at most, not 40 (`tools/lagoon.mjs`).
+- **Safe at the dock** (B102): a raft tied at the village's dock rides out any storm: it rocks and tugs at its
+  line but is held under 18 degrees, never capsizes or breaks loose, and a player standing on it stays aboard
+  (`tools/dock.mjs`).
 - **Rays at sunrise and sunset** (B62, B68): from a little below the horizon to about 15 degrees up, the clouds'
   shadows fan across the sky from the sun (deepest near the horizon, strongest looking toward the sun, smooth and
   steady) and meet again opposite it; the cirrus goes dark where a cloud's shadow falls on it; in a low sun the
   puffy clouds' bodies are greyer and their sunward edges bright. Nothing changes above 20 degrees
   (`tools/sky.mjs <folder> tools/sky-dawn-views.txt`, `tools/sky-rays-views.txt`).
-- **The storm looks more like a storm** (B07, first pass): lightning about every 7 s at a storm's height that lights
+- **The storm looks more like a storm** (B07, first pass): lightning by the storm's size (B108: none in a weak one, a flash or two in a light one, 10 to 20 a minute in a great one's heart) that lights
   the cloud round it and no more (B78: a far storm's flash glows on its own towers; hurried, at most 3 flashes drawn a
   real second), bolts striking the sea, some within a kilometre; under the forced storm (F8) dark towers
   over a lower deck with lighter rents and the rain heaviest under them; spray torn off the crests and rain driven
@@ -112,8 +115,14 @@ Since the last handoff:
   17 to 19 cm before); the calm spreads from upwind, and the wind comes back as a band of dark ruffled water from
   upwind that reaches you as the wind does. For looks only (`CalmWater`; what floats is unchanged). `tools/calm.mjs`.
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
-  as above, bent by the swell, never more than 70% reflected; at night the stars show in it; a far storm's lightning
-  is only a faint glow on the water toward it, a near one still lights the water. `tools/glass.mjs --reflect`.
+  as above, bent by the swell; a far storm's lightning is only a faint glow on the water toward it, a near one still
+  lights the water. `tools/glass.mjs --reflect`. **At night it is close to a mirror** (B90): the stars stand in the
+  glass as clear and as bright as in the sky, points that shimmer slowly with the long swell, and the water toward
+  the horizon reflects nearly all the sky; they go as the small waves come back.
+- **A swell to steer by** (H02, B112): on open water a swell about 1.2 m high and 100 m long (8 s) runs from one
+  quarter, turning only slowly; the raft pitches with it ahead or astern and rolls with it abeam (about twice as
+  much each way). The water's orbit under it moves as a real one does, so a raft under sail keeps its way in it.
+  `tools/swell.mjs`, `weather.mjs swell`.
 - **Rocks on the islands** (B82): boulders and outcrops on the land, from the seed: outcrops on the high ground,
   boulders on the slopes, scree at the foot of steep ground, stones on the beaches; none on a cay, many on an islet.
   Solid, to walk round or climb over; one mesh an island, built with its ground (`IslandRocks`). 139 on the home
@@ -124,9 +133,30 @@ Since the last handoff:
   sunrise, the village and the open sea). Seed 1: 217 m of path for 121 m of straight line, a walk of about a
   minute, nowhere steeper than 0.53 underfoot. `HillPath`, `Shrine`; `PathTests.Table(1)`; `tools/shrine.mjs`
   walks it; `tools/shrine-views.txt` (with `sky.mjs`) takes its pictures.
+- **The path is the quick way** (B100, the user's wish): the pace on foot follows the ground and the climb
+  (`Footing`). Flat open ground walks and runs as before; the hill path's worn earth is 8% quicker, rock 25% slower,
+  plants (when they come) by how dense they stand; a gentle grade costs nothing, a steep one a lot (half the pace
+  at a grade of 0.26, a tenth at 0.42), steep ground down less. Seed 1, by the rule: the path 33% quicker to the
+  shrine than the straight line up. `FootingTests.Table(1)`; `tools/footing.mjs` measures it in play.
 - **Palms drawn the right way out** (B85, the user's playtest): the trunks were built inside out (one saw the
   inside of the far side, lit backwards); now round and lit on the sun's side. Every leaflet and flax blade has a face
   each side, so their undersides are no longer lit as their tops. `PlantShapeTests`.
+- **Palms sit in the ground** (B92, the user): a trunk darkens over its lowest metre and a half into a dark patch of
+  earth round its foot, the fronds' undersides are half as bright as their tops, and the sky's light is a little kept
+  off the ground under each crown, so a grove's floor is a shade deeper. Not real shadows, only weight.
+  `PalmPlan` (core), `PalmPlanTests`, `PlantShapeTests`.
+- **The island's grass has layers** (B93, the user): deep green in hollows and under the palms, dry gold-green on
+  ridges, the heights and the slopes facing the weather, bare earth where it is steep or worn, in large soft patches
+  from the island's seed. `GroundLayers` (core) makes the map with the ground; `GroundLayers.hlsl` colours it (B98's
+  grass will share it). `GroundLayersTests`; pictures `tools/ground-views.txt`.
+- **The grass moves with the wind** (B98, the user): bands of the blades' pale side run down the wind over all the
+  grass at the wind's speed, stronger in a gust and in the first trip's gust; near you, eight thin shells of the
+  ground cut into blade tips lean and sway with the same wind, none in the village, on the path or on sand and rock.
+  `GrassPlan` (core), `GrassWind.hlsl`, `Grass.shader`, `GrassShells`; `GrassPlanTests`; pictures
+  `tools/grass-views.txt`; `-no-grass` leaves the shells out.
+- **The clouds move smoothly, never jump** (B129, the user): each new bake of the weather the clouds read (every
+  0.5 s of game time) comes in over the next 0.5 s instead of at once, and the cirrus, the veils' dimming and the fog's
+  grey follow the weather over 0.25 s. `WeatherMapBlend` (core), `Sky`; `WeatherMapBlendTests`.
 - **In a calm the sail hangs** (B87, found by B73): in a dead calm no wind at all reaches the sail, the pennant,
   smoke or a torch's flame (it was 1 m/s from the bottom of the sea's wind table); the pennant droops as the wind on
   it fails. The waves are made as before. `SeaWeather.still`, `FeltSpeed`; `tools/glass.mjs` sails the raft into it.
@@ -139,6 +169,11 @@ Since the last handoff:
   with no storm or rain (fewer in stormy waters); you see 40 m at its thickest (`Fog.SeeFar`, `Sky.SeeHere`). Signs from
   4 minutes before: the wind falls light (eased to 0.4), a haze, a grey wall over the water. Not on the first trip.
   `weather.mjs fog`, `pace.mjs fog`, `pace.mjs fogsave`, `pace.mjs net ... --fog-in`, `-fog-in <s>`.
+- **How fog looks** (B66): from how far the weather says you see, the haze thickens until a dark shape is lost at that
+  distance (40 m at a fog's thickest, gone at three times it), in a flat grey; the sun's light fades and the sky
+  closes over so the sun is a pale disc; the village's fire and burning torches glow through it as blurs (seen 5 to 8
+  times as far as a shape); in the haze before it the grey wall stands on the water where the bank lies.
+  `Sky` (`SkyFog.cs`), `Boat/Fog Wall`, `tools/fog.mjs`; bench views `fog-sea`, `fog-island`, `fog-night`.
 - **Where the raft's parts go is plain** (B75, the Mac, the user's playtest): carrying a log or the mast near the
   raft's frame, each empty log place shows a row of small faint rings; holding a log, the aim ring (its plus) sits on
   the next empty place when you look within 30 degrees of it, and letting go there (or anywhere by the frame, as
@@ -167,6 +202,9 @@ Since the last handoff:
   halyard, the oars, the anchor, the raft's logs; all made from numbers (`Scripts/Sound/`). A meter on the listener;
   the scripted run prints each stretch's sound level. A crew mate is heard by distance alone, louder the nearer, the horn further; nothing turns the weather down for a voice (B64).
   `tools/sound.mjs`; two recordings in `docs/backlog/pictures/B05/` wait on the user's ears.
+  Under water (B104) everything heard goes about 12 dB down and muffled (a two-pole low-pass at 450 Hz), with a
+  low hum and one's own breath bubbling out on the clock, and back within half a second of coming up (`UnderEar`,
+  `Muffle`; `tools/sound.mjs under`).
 - **The checks in Node on both machines** (T02: `tools/*.mjs`). Only `release.sh` is left in shell; its Node
   copy has never been run.
 - The backlog as a file with dependencies and lanes (`tools/backlog.mjs`: `next`, `take <pc|pc2|mac>`, `set`,
@@ -201,6 +239,11 @@ Since the last handoff:
   dry sand higher up a little warmer and paler. Every player walking on sand leaves prints, left and right a stride
   apart, seen by everyone, until the sea reaches them or five minutes go by (`Land/Footprints`). `tools/beach.mjs`;
   net.mjs `prints`.
+- **Sandcastles** (B99, the Mac): an empty hand held on a beach's sand scoops a mound; a mould (a small wooden tub,
+  one by the village's dock and one by the wreck) let go on the mound stamps a castle and lies beside it; walking
+  into a castle knocks it down to its mound, and the sea knocks it down and takes the mound. Kept by the host and
+  seen by everyone; not saved (the moulds are, save version 10). `Land/Sandcastles`; `tools/sandcastle.mjs`;
+  net.mjs `castles`.
 
 ## Decisions from the user to keep
 
@@ -238,9 +281,19 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
+0. **Overnight 2026-11-18 to 19 (the user approved the order).** The curator launches by id, one PC builder at a
+   time: B130 (taller grass, running), then the storm's look from the user's clips: B122 (towers on the
+   horizon by day), B123, B124, B125, B126, B127, B89, B128; then B111 (fog bank), B118 (swell crests),
+   B103 (gusts), the drawing halves of B95 and H03, then B96 and B97 (after their cloud placing), B121,
+   B91, B67, B71; then T19, T18, B110, T09, T10. Between PC tasks, batch-merge whatever cloud branches have
+   landed (the batch rule in docs/backlog/README.md). **Cloud:** wave 1 now: B96's and B97's placing,
+   B114's sums (islands bend the swell); wave 2: T16 started 05:30 UTC on T15's branch (T15 pushed, waits for the next batch merge), B115 on B114's
+   branch; W02 (the world wraps) last, alone. **Mac** loops its lane: B106 (running), B120 (sit and lie),
+   B113, B57, B41, B37, B63, B45.
+
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is
    started by the curator one task at a time, by id; its order: B73, B74, B82 (rocks), B81 (the path and shrine) and B85 (palm trunks) done, B66
-   (fog's look), B87 (the sail hangs in a calm) done, B66 (fog's look) running, then B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
+   (fog's look), B87 (the sail hangs in a calm) done, B66 (fog's look) done, then B89 (tall clouds drawn in blocks), B88 (a path on every seed), then paper cuts B69, B71, T09, B38, and T10 (split the Sea folder) when the Mac is out of
    the weather code. The Mac loops `take mac` on its own: B75, B76, B79 (the playtest's fixes), B83 (a
    torch), B84 (looking down), B86, then B45, B63, B41, B37, B57; one message when its lane is empty.
 2. **The user's playtest of 2026-11-17** is `docs/playtests/2026-11-17-the-users-first-playtest.md`;
@@ -264,6 +317,11 @@ now; releases only when asked). From 2026-11-16 and 17:
    - The storms (B50), two left: the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on an
      exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
+   - Great storms (B107, done): the seas now barely grow with a storm's size, 6.7 to 6.8 m in the open (8 m in the
+     stormy seas): should the biggest reach 8 m in the open too?
+   - Palms (B92, done): the dark foot and patch: weight or a stain? Frond undersides dark enough?
+   - Grass (B98, done): 18 cm tall enough, bands strong enough? A gust shows pale on grass (dark on water): right?
+   - Ground layers (B93, done): the dry gold-green too yellow? Weather-facing slopes drier still?
    - The study's eight questions (X01, `docs/studies/5e-effects-engine.md`).
    - To play for twenty minutes (P01): nobody has yet.
 
@@ -286,12 +344,21 @@ now; releases only when asked). From 2026-11-16 and 17:
   Both worked (.NET installs in seconds; pushing `claude/...` branches works): `claude/B88-path-every-seed`
   (all 50 seeds have a path; seed 1 unchanged) and `claude/H02-swell-to-steer-by` (a swell 0.75 to 1.15 m,
   150 to 200 m long from one quarter, up from a fixed 0.6 m; at the merge check the glass calm, the first
-  trip and the raft's roll). Merge queue for the PC after B66: the storm stack, B88, H02.
+  trip and the raft's roll). Merged on the PC (2026-11-18): the storm stack (B101, B108, B105), B88 and H02's core part (the swell 0.75 to 1.15 m, 150 to 200 m long, from one quarter, in play; H02's look and feel still to build).
   Next cloud jobs (2026-11-18 17:49 UTC): T12 plain rules into the core (`claude/T12-rules-into-the-core`,
   trig_018riUskkHSh3GU37DbBgiQu) and B109 storm ids on the storm stack (`claude/B109-storm-ids`,
   trig_01Uz3uGv5VeTaDrmEtrLM9no). T11 is split (T13 to T16, the raft in the core; the user: boat decoupling first); T13 runs in
   the cloud (`claude/T13-boat-forces-seam`, trig_01XEK9SY5ynjUetzcLdaNJc2), alongside T12; each next one
-  starts in the cloud when the last pushes, built on its branch.
+  starts in the cloud when the last pushes, built on its branch. T14 running (`claude/T14-hull-in-the-core`,
+  trig_01D1CzYWmYvSN7GtiYDe6spZ, on T13 + T12). B109, T12, T13 merged as one batch (24 min against about an hour one by one). T17 (fast core tests) in
+  the cloud (`claude/T17-fast-core-tests`, trig_012rNDzZh4CWY8vjeTbGC2P5). H02 and B112 done (the cause: the water's sideways
+  speed was taken from the sharpened drawn waves, 2.5 to 4 times too fast).
+- **Cloud jobs running (2026-11-18 23:40 UTC):** T14 hull in the core, T17 fast core tests, B119 swell dial,
+  B95's placing (`claude/B95-beach-plants-plan`), H03's numbers (`claude/H03-sky-to-steer-by-plan`), B107
+  great storms (`claude/B107-great-storms`). B95 and H03 stay doing after merge: their drawing is Unity's.
+- **The world's edges (the user, 2026-11-18):** wraps east to west, 40 squares around by 20 (W02), an ice
+  wall north (W03), a sand coast and sandstorm south (W04).
+  Merged: the storm stack, B88, H02's core part (the raft loses way in the new swell: B112).
 
 
 - The Editor open on `unity/` on each machine; everything through the `unity` command line. After code

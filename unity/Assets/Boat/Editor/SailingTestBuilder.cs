@@ -40,6 +40,7 @@ public static class SailingTestBuilder
         var sky = new GameObject("Sky").AddComponent<Sky>();
         sky.material = skyMat;
         sky.ambientCompute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SkyAmbient.compute");
+        sky.fogWall = Shader.Find("Boat/Fog Wall");
         // Lightning and thunder from the storms (D11).
         sky.gameObject.AddComponent<Lightning>().boltShader = Shader.Find("Boat/Bolt");
         sky.sun = sun;
@@ -83,14 +84,25 @@ public static class SailingTestBuilder
         // Fish (D14): schools of prey and the packs that hunt them.
         new GameObject("Fish").AddComponent<Fish>().shader = Shader.Find("Boat/Fish");
         new GameObject("Footprints").AddComponent<Footprints>().shader = Shader.Find("Boat/Footprint");
+        new GameObject("Sandcastles").AddComponent<Sandcastles>().material = Mat("Heaped sand", Lit(), new Color(0.7f, 0.62f, 0.46f), smoothness: 0.08f);
         var bed = new GameObject("Islands").AddComponent<Islands>();
         // The ground coloured by what it is (sand, grass, rock, reef), and palms behind the beaches.
         bed.material = Mat("Land", Shader.Find("Boat/Land"), Color.white);
-        bed.palmTrunk = Mat("Palm trunk", Lit(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
+        bed.material.SetColor("_Lush", new Color(0.09f, 0.22f, 0.07f));
+        bed.material.SetColor("_Dry", new Color(0.52f, 0.5f, 0.27f));
+        bed.material.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
+        bed.grass = Mat("Grass", Shader.Find("Boat/Grass"), Color.white);
+        bed.grass.SetColor("_Lush", new Color(0.09f, 0.22f, 0.07f));
+        bed.grass.SetColor("_Dry", new Color(0.52f, 0.5f, 0.27f));
+        bed.grass.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
+        bed.palmTrunk = Mat("Palm trunk", Lit(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(Paint.PalmBark(), clampUp: true));
         bed.palmLeaf = Mat("Palm leaf", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
         bed.palmLeaf.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
+        bed.palmFrond = Mat("Palm frond", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f, texture: Tex(Paint.Frond()));
+        bed.palmFrond.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
         bed.palmTrunk.enableInstancing = true;
         bed.palmLeaf.enableInstancing = true;
+        bed.palmFrond.enableInstancing = true;
 
         // The home village (D6): huts, a fire and a dock on the home island's shore.
         var village = new GameObject("Village").AddComponent<Village>();
@@ -326,7 +338,7 @@ public static class SailingTestBuilder
     }
 
     // A painted texture saved as a PNG in the boat's folder, repeating, and loaded back as the asset.
-    static Texture2D Tex(Texture2D painted)
+    static Texture2D Tex(Texture2D painted, bool clampUp = false)
     {
         string path = $"{Folder}/Textures/{painted.name}.png";
         System.IO.File.WriteAllBytes(path, painted.EncodeToPNG());
@@ -334,6 +346,7 @@ public static class SailingTestBuilder
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
         importer.wrapMode = TextureWrapMode.Repeat;
+        if (clampUp) importer.wrapModeV = TextureWrapMode.Clamp;
         importer.anisoLevel = 4;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);

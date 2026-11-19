@@ -116,7 +116,7 @@ public sealed partial class SeaWaves
     /// 40 degrees of the wind; shorter waves spread wider.</summary>
     public void WindSea(SeaWeather weather, float[] energy)
     {
-        var (hs, lp) = ForStrength(weather.windStrength);
+        var (hs, lp) = ForStrength(weather.SeaStrength);
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
         float sum = 0f;
         for (int i = 0; i < BankSize; i++)
@@ -294,9 +294,8 @@ public sealed partial class SeaWaves
             ref var w = ref waves[i];
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
             float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i];
-            // d/dt of the displacement, with df/dt = -omega.
-            v.x += w.q * a * w.dir.x * w.omega * s;
-            v.z += w.q * a * w.dir.y * w.omega * s;
+            v.x += a * w.dir.x * w.omega * s;
+            v.z += a * w.dir.y * w.omega * s;
             v.y -= a * w.omega * c;
         }
         return v;
@@ -325,8 +324,8 @@ public sealed partial class SeaWaves
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
             float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i];
             height += a * s;
-            v.x += w.q * a * w.dir.x * w.omega * s;
-            v.z += w.q * a * w.dir.y * w.omega * s;
+            v.x += a * w.dir.x * w.omega * s;
+            v.z += a * w.dir.y * w.omega * s;
             v.y -= a * w.omega * c;
         }
         return (height * rough, v * rough);
@@ -349,6 +348,46 @@ public sealed partial class SeaWaves
 
     /// <summary>The significant height (m) of the sea as drawn: about the average of the highest third of the waves.</summary>
     public float SignificantHeight => significant;
+
+    public const float SwellTurn = 40f, SwellWander = 18f, SwellWanderHours = 10f, SwellRipple = 4f, SwellRippleHours = 2.7f;
+    public const float SwellHeight = 1.2f, SwellHeightWander = 0.1f, SwellHeightHours = 6.5f, SwellLength = 100f, SwellLengthWander = 10f, SwellLengthHours = 7.3f;
+
+    public static readonly WeatherSetting SwellStrength = new("swellStrength", 1f, 0f, 2f, "scales the swell's height, its length kept (1 the swell as made, 0 none: the sea only as the wind makes it)", "swell x{0:0.##}", 0.25f);
+
+    public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather, float strength)
+    {
+        var far = FarSwell(seed, weather);
+        if (strength != 1f) far.height *= strength;
+        return far;
+    }
+
+    public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather)
+    {
+        double hours = weather / 3600.0;
+        var steering = WeatherCells.Steering(seed);
+        float angle = Mathf.Atan2(steering.y, steering.x) * Mathf.Rad2Deg
+            + Mathf.Lerp(-SwellTurn, SwellTurn, Hash(seed, 5000))
+            + SwellWander * Wander(hours, SwellWanderHours, Hash(seed, 5001))
+            + SwellRipple * Wander(hours, SwellRippleHours, Hash(seed, 5002));
+        float r = angle * Mathf.Deg2Rad;
+        float height = SwellHeight + SwellHeightWander * Wander(hours, SwellHeightHours, Hash(seed, 5003));
+        float length = SwellLength + SwellLengthWander * Wander(hours, SwellLengthHours, Hash(seed, 5004));
+        return (new Vector2(Mathf.Cos(r), Mathf.Sin(r)), height, length);
+    }
+
+    static float Wander(double hours, float period, float start) =>
+        (float)System.Math.Sin(2.0 * System.Math.PI * (hours / period + start));
+
+    public static SeaWeather WithFarSwell(SeaWeather w, int seed, double weather, float strength)
+    {
+        var (toward, height, length) = FarSwell(seed, weather, strength);
+        w.swellToward = toward;
+        w.swellHeight = height;
+        w.swellLength = length;
+        return w;
+    }
+
+    public static float Period(float wavelength) => Mathf.Sqrt(2f * Mathf.PI * Mathf.Max(wavelength, 1f) / Gravity);
 
     // A fixed number in [0, 1) from the seed and an index (no randomness, D2).
     static float Hash(int seed, int i)
@@ -389,12 +428,15 @@ public struct SeaWeather
     [Tooltip("The way the swell runs toward (x, z).")]
     public Vector2 swellToward;
     [System.NonSerialized] public float still;
+    [System.NonSerialized] public float seaBelow;
 
     /// <summary>The wind's speed (m/s) at its strength.</summary>
     public float WindSpeed
     {
         get => SeaWaves.Table(Speeds, windStrength);
     }
+
+    public float SeaStrength => Mathf.Max(0f, windStrength - seaBelow);
 
     public float FeltSpeed => windStrength >= 1f ? WindSpeed : Mathf.Lerp(Speeds[0] * (1f - Mathf.Clamp01(still)), Speeds[1], Mathf.Max(0f, windStrength));
 

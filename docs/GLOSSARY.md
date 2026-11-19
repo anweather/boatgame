@@ -155,7 +155,16 @@ and the sailing word follows once in brackets.
   (`fogSignMinutes`): the wind falls light, a haze grows (the horizon
   softens, far islands fade), then a grey wall comes over the water (or the
   fog forms round you). Not on the first trip (none in the quiet start).
-  How it looks is B66.
+  How it looks (B66): the haze closes in until a dark shape is lost at the
+  distance the fog gives, all in a flat grey; the sun a pale disc; the
+  village's fire and torches glow through it further than shapes are seen;
+  and before it comes the **grey wall**, the bank standing on the water.
+
+**Footing**
+: How quick the going is on foot (B100): a share of the walking pace from what is underfoot and the climb
+  (`Footing`). Flat open ground walks at the walking pace; the **hill path**'s worn earth is a little quicker
+  (1.08), rock slower (0.75), plants by how dense they stand; a gentle grade costs nothing and a steep one a lot,
+  steep ground down less, so on the hill the path's switchbacks beat the straight line up.
 
 **Forecast strip**
 : In the paper prototypes, the fixed weather written one row per turn, of
@@ -192,6 +201,21 @@ and the sailing word follows once in brackets.
   of: a lever for the tiller, arrows for the sail ropes, an anchor, an open
   hand for a crew mate in the water (B08). No words.
 
+**Ground's layers**
+: What an island's grass is like from place to place (B93): lush and deep
+  green in hollows and under the palms, dry and gold-green on ridges, the
+  heights and the slopes facing the weather, bare earth where it is steep or
+  worn, rock where steeper, in large soft patches from the island's seed.
+  The grass that grows on it takes its colour from them.
+
+**Grass in the wind**
+: How the grass moves (B98): soft bands of lighter and darker green, where
+  the blades bend over to show their pale side, running down the wind over
+  all the grass at the wind's own speed, stronger where a gust is; and near
+  you, a short sward of blade tips (**shell grass**: a few thin copies of the
+  ground stacked just above it, cut into blades) leaning and swaying with the
+  same wind. From the game's clock, so every player sees the same.
+
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in
   patches a hundred metres across that drift with the clouds. A gust shows
@@ -218,8 +242,9 @@ and the sailing word follows once in brackets.
   starting island and the whole first trip are inside), where no storm comes
   overhead and the wind never blows a gale (B55, `Storms.Home`): its weather
   is the fronts' only, their strongest wind eased. Storms still stand on its
-  horizon, beyond it, nearly all the time, to watch and learn from; past its
-  edge the calm fades out over about 4 km into the world's own weather. The
+  horizon, beyond it, now and then (within 30 km about a third of the time,
+  the storms around home coming together, B101: `homeSightKm`), to watch and
+  learn from; past its edge the calm fades out over about 4 km into the world's own weather. The
   first trip's gust is not a storm and still comes. The pace's `homeKm`,
   `homeFadeKm` and `homeShare` (how stormy, as a share of anywhere else: 0
   by default, 1 makes the home waters like anywhere else). The other way
@@ -521,7 +546,11 @@ and the sailing word follows once in brackets.
 
 **Swell**
 : Long, low waves from weather far away. They can arrive before the wind
-  does, as a storm's warning sign.
+  does, as a storm's warning sign. On open water it runs from one quarter, turning
+  only slowly, about 1.2 m high and 100 m long, so a crew can hold a heading by it:
+  the raft pitches with it ahead and rolls with it abeam (H02). The **swell dial**
+  (`swellStrength`, B119) scales its height, its length kept: 1 as made, 0 none
+  (the sea only as the wind makes it).
 
 **Test scene**
 : One section of the scripted run: a boat, a place, a wind and what is done,
@@ -545,6 +574,15 @@ and the sailing word follows once in brackets.
   right in turn; every player sees everyone's. The sea takes a print the
   moment the water reaches it; one it never reaches fades after five
   minutes (B94). For looks only, not saved.
+
+**Sandcastle**, **mound** and **mould**
+: Play on a beach (B99). An empty hand held on the sand scoops a **mound**
+  there, a scoop at a time, up to a low heap 0.36 m high; a **mould** (a small
+  carved wooden bucket, a loose thing for one hand: one by the village's dock,
+  one by the wreck) let go looking at a mound stamps a **sandcastle** on it,
+  and lies beside it. Walking or jumping into a castle knocks it down to its
+  mound; the sea reaching a heap knocks its castle down and wears the mound
+  away. Every player sees them; they are not saved (the moulds are).
 
 **Tide**
 : The sea's level rising and falling on a fixed schedule. A gap in a reef may

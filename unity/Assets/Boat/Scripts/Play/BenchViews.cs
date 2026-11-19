@@ -11,6 +11,7 @@ public struct ViewWeather
     public float swellHeight, swellLength;
     public Vector2 swellToward;
     public float glass;
+    public float fog;
 
     public const float NoStorm = -1f;
 
@@ -63,6 +64,13 @@ public struct ViewWeather
         return w;
     }
 
+    public readonly ViewWeather InFog()
+    {
+        var w = this;
+        w.fog = 1f;
+        return w;
+    }
+
     public readonly bool Overhead => stormKm == 0f;
 
     public readonly bool InSight => stormKm > 0f;
@@ -97,7 +105,7 @@ public struct BenchView
     public float hour;
     public Vector3 at;
     public float yaw, pitch;
-    public bool aboard, torch;
+    public bool aboard, torch, castles;
     public string place;
     public ViewWeather weather;
 }
@@ -135,6 +143,10 @@ public static class BenchViews
         new() { name = "glass",         clock = 2400, hour = 15.5f, at = new Vector3(0f, 2.5f, 0f), yaw = 150f, pitch = 2f, weather = Fair.Glassy() },
         new() { name = "glass-night",   clock = 2400, hour = 22f,   at = new Vector3(0f, 2.5f, 0f), yaw = 150f, pitch = 2f, weather = Fair.Glassy() },
         new() { name = "torch-night",   clock = 2400, hour = 21f,   place = "village-night", torch = true, weather = Fair },
+        new() { name = "fog-sea",       clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.InFog() },
+        new() { name = "fog-island",    clock = 2400, hour = 15.5f, at = new Vector3(0f, 3f, 0f), yaw = 0f, pitch = 2f, weather = Fair.WithStorm(20f, 20f, 0.5f).InFog() },
+        new() { name = "fog-night",     clock = 2400, hour = 21f,   place = "village-night", torch = true, weather = Fair.InFog() },
+        new() { name = "castles",       clock = 60,   hour = 10f,   place = "wreck-beach",   castles = true, weather = TheFirstMorning },
     };
 
     public static void Place(string place, int seed, out Vector3 at, out float yaw, out float pitch)
@@ -198,7 +210,8 @@ public static class BenchViews
         var h = sky.Here;
         string here = string.Format(inv, "cloud {0:0.00} deck {1:0.00} tops {2:0.00} veils {3:0.00}/{4:0.00} stratus {5:0.00} cirrus {6:0.00} rain {7:0.00} storm overhead {8:0.00}",
             h.humidity, h.overcast, h.tops, h.high, h.mid, h.stratus, h.cirrus, Mathf.Max(h.Rain, h.rainSheet), h.storm);
-        return $"{wind}; {here}; {NearestStorm(sky, new Vector2(eye.x, eye.z))}";
+        string fog = sky.FogLook > 0f ? string.Format(inv, "; fog {0:0.00}, seen {1:0} m", sky.FogLook, sky.FogSeen) : "";
+        return $"{wind}; {here}; {NearestStorm(sky, new Vector2(eye.x, eye.z))}{fog}";
     }
 
     static string NearestStorm(Sky sky, Vector2 at)

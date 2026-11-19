@@ -17,8 +17,9 @@ using UnityEngine.Rendering;
 public class Islands : MonoBehaviour
 {
     public Material material;
-    [Tooltip("The palms' trunk and fronds.")]
-    public Material palmTrunk, palmLeaf;
+    public Material grass;
+    [Tooltip("The palms' trunk and fronds, and the flax's leaves.")]
+    public Material palmTrunk, palmLeaf, palmFrond;
     [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
     public int seed = 1;
     [Tooltip("An island is built when its ground comes this near the view (m), and dropped past the second distance.")]
@@ -29,6 +30,9 @@ public class Islands : MonoBehaviour
     /// <summary>The islands in the scene, if there are any.</summary>
     public static Islands Instance { get; private set; }
 
+    static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
+    static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
+    static readonly int GrassBandsId = Shader.PropertyToID("_GrassBands"), GrassSwayId = Shader.PropertyToID("_GrassSway");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     struct PalmAt
@@ -50,6 +54,8 @@ public class Islands : MonoBehaviour
         public Unity.Mathematics.float4[] shore;
         public Unity.Mathematics.float4[] shoreWays;
         public List<PalmAt> palms;
+        public PalmPlan.ShadeMap shade;
+        public GroundLayers.Map layers;
         public List<Vector3> flax;
         public IslandRocks.Made rocks;
         public Vector3[] pathVerts, pathNormals;
@@ -64,10 +70,11 @@ public class Islands : MonoBehaviour
         public Task baking;
         public GameObject root;
         public Mesh mesh, far, rocks, rocksFar, path;
-        public Texture2D map, ways;
+        public Texture2D map, ways, shade, layers;
         public Vector4 mapRect;
         public SurfBed bed;
         public MeshCollider collider, rockCollider;
+        public GrassShells grass;
     }
 
     readonly Dictionary<long, Built> built = new();
@@ -111,6 +118,19 @@ public class Islands : MonoBehaviour
             built.Clear();
         }
         Look(!Application.isPlaying || GameClock.Scripted);
+        Grass();
+    }
+
+    void Grass()
+    {
+        double now = GameClock.Now;
+        var (b0, b1, b2, b3) = GrassPlan.Bands(now);
+        Shader.SetGlobalVector(GrassBandsId, new Vector4(b0, b1, b2, b3));
+        Shader.SetGlobalVector(GrassSwayId, new Vector4(GrassPlan.Flutter(now), GrassPlan.Tall, GrassPlan.FadeFrom, GrassPlan.Reach));
+        var eye = Camera.main;
+        if (grass == null || eye == null) return;
+        foreach (var b in built.Values)
+            if (b.root != null && b.grass != null) b.grass.Draw(grass, eye, b.root.transform.localToWorldMatrix);
     }
 
     /// <summary>The ground's height (world y) at a point, of whichever island's ground it is on; the deep sea elsewhere.</summary>
@@ -122,6 +142,24 @@ public class Islands : MonoBehaviour
             if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.plan.Height(xz);
         }
         return -100f;
+    }
+
+    public IslandPlan PlanAt(Vector2 xz)
+    {
+        foreach (var b in built.Values)
+        {
+            var d = xz - b.plan.centre;
+            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.plan;
+        }
+        return null;
+    }
+
+    public bool IsRock(Collider c)
+    {
+        if (c == null) return false;
+        foreach (var b in built.Values)
+            if (b.rockCollider == c) return true;
+        return false;
     }
 
     public bool IsGround(Collider c)
@@ -257,13 +295,7 @@ public class Islands : MonoBehaviour
 
     // An island's ground and palms, as numbers (any thread): a grid of heights fine enough for its rocks,
     // the same grid at a quarter of the fineness for far off, and where the palms stand.
-    public static int GridPoints(IslandPlan plan, out float step)
-    {
-        float want = plan.half <= 330f ? 2f : plan.half <= 480f ? 3f : 4f;
-        int n = Mathf.CeilToInt(plan.half * 2f / want / 4f) * 4 + 1;
-        step = plan.half * 2f / (n - 1);
-        return n;
-    }
+    public static int GridPoints(IslandPlan plan, out float step) => plan.GridPoints(out step);
 
     public static IslandRocks.Made RocksOf(IslandPlan plan, int worldSeed, out float[] heights, out int n, out float step)
     {
@@ -296,6 +328,7 @@ public class Islands : MonoBehaviour
             }
         (g.shore, g.shoreWays) = ShoreField.Make(g.heights, n, step, plan.reefAt > 0f);
         g.tris = Grid(n);
+        g.layers = GroundLayers.Make(g.heights, n, step, plan.half, GroundLayers.WeatherFrom(worldSeed), plan.seed);
         // The far copy: every fourth point.
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
@@ -350,7 +383,13 @@ public class Islands : MonoBehaviour
         }
         g.flax = Flax.Stands(plan);
         var clearOf = new List<Vector2>();
-        foreach (var p in g.palms) clearOf.Add(new Vector2(p.at.x, p.at.z));
+        var standing = new List<PalmPlan.Standing>();
+        foreach (var p in g.palms)
+        {
+            clearOf.Add(new Vector2(p.at.x, p.at.z));
+            standing.Add(PalmPlan.Stands(worldSeed, p.shape, new Vector2(p.at.x, p.at.z), p.turn, p.size));
+        }
+        g.shade = PalmPlan.Map(standing);
         foreach (var f in g.flax) clearOf.Add(new Vector2(f.x, f.z) - plan.centre);
         g.rocks = IslandRocks.Build(plan, g.heights, n, step, clearOf);
         if (plan.path != null) Worn(plan, g);
@@ -480,6 +519,39 @@ public class Islands : MonoBehaviour
             worn.shadowCastingMode = ShadowCastingMode.Off;
             nearParts.Add(worn);
         }
+        var shading = new MaterialPropertyBlock();
+        b.layers = new Texture2D(g.layers.width, g.layers.height, TextureFormat.RGBA32, false, true)
+        {
+            name = "Ground's layers", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
+        };
+        b.layers.SetPixelData(g.layers.rgba, 0);
+        b.layers.Apply(false, true);
+        shading.SetTexture(LayersId, b.layers);
+        shading.SetVector(LayersRectId, new Vector4(g.layers.corner.x, g.layers.corner.y, g.layers.Per.x, g.layers.Per.y));
+        if (g.shade != null)
+        {
+            b.shade = new Texture2D(g.shade.width, g.shade.height, TextureFormat.RG16, false, true)
+            {
+                name = "Palm shade", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
+            };
+            b.shade.SetPixelData(g.shade.rg, 0);
+            b.shade.Apply(false, true);
+            shading.SetTexture(PalmShadeId, b.shade);
+            shading.SetVector(PalmShadeRectId, new Vector4(g.shade.corner.x, g.shade.corner.y, g.shade.Per.x, g.shade.Per.y));
+        }
+        foreach (var part in nearParts) part.SetPropertyBlock(shading);
+        var layersMap = b.layers;
+        var layersRect = new Vector4(g.layers.corner.x, g.layers.corner.y, g.layers.Per.x, g.layers.Per.y);
+        var shadeMap = b.shade;
+        var shadeRect = g.shade != null ? new Vector4(g.shade.corner.x, g.shade.corner.y, g.shade.Per.x, g.shade.Per.y) : Vector4.zero;
+        b.grass = new GrassShells(plan, g.verts, g.normals, g.colors, g.n, g.step, block =>
+        {
+            block.SetTexture(LayersId, layersMap);
+            block.SetVector(LayersRectId, layersRect);
+            if (shadeMap != null) block.SetTexture(PalmShadeId, shadeMap);
+            block.SetVector(PalmShadeRectId, shadeRect);
+        });
+        foreach (var part in farParts) part.SetPropertyBlock(shading);
         var lod = b.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
         lod.RecalculateBounds();
@@ -514,12 +586,11 @@ public class Islands : MonoBehaviour
                 palmFarShapes = new Mesh[5];
                 for (int i = 0; i < 5; i++)
                 {
-                    float height = Mathf.Lerp(5.5f, 9.5f, i / 4f);
-                    palmShapes[i] = PalmShape.Build(seed * 31 + i, height, true);
-                    palmFarShapes[i] = PalmShape.Build(seed * 31 + i, height, false);
+                    palmShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), true);
+                    palmFarShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), false);
                 }
             }
-            var materials = new[] { palmTrunk, palmLeaf };
+            var materials = new[] { palmTrunk, palmFrond != null ? palmFrond : palmLeaf };
             foreach (var p in g.palms)
             {
                 var palm = new GameObject("Palm") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
@@ -597,13 +668,15 @@ public class Islands : MonoBehaviour
 
     static void Drop(Built b)
     {
-        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.rocks, b.rocksFar, b.path, b.map, b.ways })
+        foreach (var o in new Object[] { b.root, b.mesh, b.far, b.rocks, b.rocksFar, b.path, b.map, b.ways, b.shade, b.layers })
             if (o != null)
             {
                 if (Application.isPlaying) Destroy(o);
                 else DestroyImmediate(o);
             }
         b.root = null;
+        b.grass?.Release();
+        b.grass = null;
         if (b.bed.cells.IsCreated) b.bed.cells.Dispose();
         if (b.bed.ways.IsCreated) b.bed.ways.Dispose();
         b.bed = default;

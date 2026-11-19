@@ -310,7 +310,7 @@ public class Sea : MonoBehaviour, ISeaSurface
     }
 
     static bool Same(in SeaWeather a, in SeaWeather b) =>
-        a.windStrength == b.windStrength && a.gusts == b.gusts && a.windToward == b.windToward && a.swellHeight == b.swellHeight
+        a.windStrength == b.windStrength && a.seaBelow == b.seaBelow && a.gusts == b.gusts && a.windToward == b.windToward && a.swellHeight == b.swellHeight
         && a.swellLength == b.swellLength && a.swellToward == b.swellToward;
 
     void Update()

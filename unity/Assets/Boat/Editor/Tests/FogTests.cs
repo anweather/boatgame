@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 // Fog (B60): over 20 days of the pace (6.7 hours, to keep the Editor's tests short; weather.mjs fog gives the spec's 60 hours) at the village, the first crossing's middle and three places 20 km apart (across20, across40, across60) fogs come at 0.5 to 2 times the set rate in the home waters and on the crossing and at most 2 times elsewhere (fewer in stormy waters, where a fog needs a light wind and no storm), more than half of them within an hour of dawn or after rain (it rained there at most an hour before the fog's first sign), none in a wind of level 3 or more; the first five at the village show their signs in order, the first at least 3 minutes ahead; at a fog's thickest you see the set distance within 25% (every one at home, at least three in four elsewhere, the rest at a bank's edge where the light-wind rule cuts it); fogs last their settings' minutes; none in the quiet start, none with fogDays 0, none in a forced storm's or a bench view's held weather.
+[Category("Long")]
 public class FogTests
 {
     const int Seed = 1;

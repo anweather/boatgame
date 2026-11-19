@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// The ears' meter (B05), on the listener: how loud what reaches the ears is. Heard: the mix as it leaves for the speakers, RMS and peak over the last second of real time, and a recording of it to a wav file. Worked out: while Measuring, the same voices mixed again here on the game clock (each loop and one-shot from its own samples, by its volume and its fall-off with distance, at the settings' own sound level, dulled under water), so a scripted run running faster than real time gives the same numbers every time; its level and peak over each second of game time, each voice's own, and for a stretch of play the line the scripted run prints.
+// The ears' meter (B05), on the listener: how loud what reaches the ears is. Heard: the mix as it leaves for the speakers, RMS and peak over the last second of real time, and a recording of it to a wav file. Worked out: while Measuring, the same voices mixed again here on the game clock (each loop and one-shot from its own samples, by its volume and its fall-off with distance, at the settings' own sound level, each voice dulled under water as the ears are, UnderEar), so a scripted run running faster than real time gives the same numbers every time; its level and peak over each second of game time, each voice's own, and for a stretch of play the line the scripted run prints.
 public class SoundMeter : MonoBehaviour
 {
     public static SoundMeter Instance { get; private set; }
@@ -35,10 +35,12 @@ public class SoundMeter : MonoBehaviour
 
     readonly Dictionary<string, double> groupSum = new();
     double sum, carry;
-    float peak, windowFor, low;
+    float peak, windowFor;
     int count;
     float[] mix = new float[2048];
     readonly Dictionary<string, float[]> groupMix = new();
+    readonly Dictionary<string, Dulling> groupDull = new();
+    readonly List<string> groupNames = new();
 
     readonly List<float> seconds = new();
     readonly List<string> overGroups = new();
@@ -170,7 +172,7 @@ public class SoundMeter : MonoBehaviour
         if (n <= 0) return;
         if (mix.Length < n) mix = new float[n * 2];
         System.Array.Clear(mix, 0, n);
-        foreach (var g in groupMix.Values) if (g.Length >= n) System.Array.Clear(g, 0, n);
+        foreach (var name in groupNames) System.Array.Clear(Group(name, n), 0, n);
         var ear = transform.position;
         float master = Voices.Master * Voices.Pan;
 
@@ -218,28 +220,22 @@ public class SoundMeter : MonoBehaviour
             }
         }
 
-        bool under = Sailor.Mine != null && Sailor.Mine.Under > 0.05f;
-        const float Dull = 0.133f;
-        foreach (var kv in groupMix)
+        float dulled = UnderEar.Now.Amount;
+        foreach (var name in groupNames)
         {
-            var into = kv.Value;
+            var into = groupMix[name];
+            groupDull[name].Run(into, 0, 1, n, dulled, Noise.Rate);
             double e = 0.0;
             for (int i = 0; i < n; i++)
             {
                 mix[i] += into[i];
                 e += into[i] * (double)into[i];
             }
-            if (under) e *= 0.25;
-            groupSum[kv.Key] = (groupSum.TryGetValue(kv.Key, out var had) ? had : 0.0) + e;
+            groupSum[name] = (groupSum.TryGetValue(name, out var had) ? had : 0.0) + e;
         }
         for (int i = 0; i < n; i++)
         {
             float v = mix[i];
-            if (under)
-            {
-                low += (v - low) * Dull;
-                v = low;
-            }
             sum += v * (double)v;
             if (Mathf.Abs(v) > peak) peak = Mathf.Abs(v);
         }
@@ -250,7 +246,12 @@ public class SoundMeter : MonoBehaviour
 
     float[] Group(string name, int n)
     {
-        if (!groupMix.TryGetValue(name, out var into) || into.Length < n)
+        if (!groupMix.TryGetValue(name, out var into))
+        {
+            groupNames.Add(name);
+            groupDull[name] = new Dulling();
+        }
+        if (into == null || into.Length < n)
         {
             var bigger = new float[Mathf.Max(n * 2, 2048)];
             groupMix[name] = into = bigger;

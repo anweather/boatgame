@@ -43,6 +43,61 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   `Village`) and the first trip's gust as a dark ruffled band (`Squall`, from
   `_SeaSquall`; `../Assets/Boat/Scripts/Land/CLAUDE.md`).
 
+## The swell to steer by (H02)
+
+- On open water a long swell runs under the wind's waves from one quarter,
+  from weather far off: `SeaWaves.FarSwell(seed, weather time)` gives its way,
+  height and length, and `Sky.Felt` puts it into the sea's weather each frame
+  while the weather drives the sea (not under the forced storm, a bench view
+  or a sea set by hand, which keep their own).
+- **The swell dial (B119):** `swellStrength` in the pace (`PaceSettings`,
+  with the storms' settings beside `stormDial`; `pace.json`, `-swell-strength`,
+  the debug panel's storms row as `swell x1`, kept in a save) scales the
+  swell's height, its length and way kept: `SeaWaves.FarSwell(seed, weather,
+  strength)`, and `Sky.Felt` passes `Pace.Settings[SeaWaves.SwellStrength]`
+  to `WithFarSwell`. 1 (the default) is the swell exactly as before (it is
+  multiplied only when it is not 1); 0 is none at all, the far swell and with
+  it the sea's old fixed swell (the weather's sea has no other), so the sea
+  is only as the wind makes it; 0.5 is half the height. A `pace.json` or a
+  save from before it reads 1. Tests: `WeatherTests.TheSwellDial*`,
+  `APaceWithoutTheSwellDialReadsOne`.
+- Its way is the way the pressure systems drift (`WeatherCells.Steering`),
+  turned by up to `SwellTurn` (40 degrees) for the seed, wandering by up to
+  `SwellWander` (18 degrees) over `SwellWanderHours` (10 h of the weather's
+  clock) and `SwellRipple` (4 degrees) over 2.7 h: at most about 7 degrees in
+  20 minutes and 21 in an hour, so a crew keeps it on one quarter across a
+  crossing. The same everywhere on the map at a moment.
+- Height 1.1 to 1.3 m crest to trough (`SwellHeight`, over 6.5 h), length
+  90 to 110 m (`SwellLength`, over 7.3 h: a period of 7.6 to 8.4 s; the
+  user, 2026-11-18: steep enough that the heading is felt, a clear roll
+  with it abeam and pitch with it ahead), so in the home waters' light and
+  fresh winds it is higher and longer than the wind sea (2 to 5 s); in a
+  strong wind or a storm the wind sea stands over it. Still three waves
+  (`Set`), so it comes in sets.
+- **The water's own motion is the real orbit (B112).** The drawn surface's
+  crests are sharpened by `q` (Gerstner's Q, about 2.5 on a fair day: the
+  points crowd toward the crests), but the water's velocity that the hulls,
+  the rudder, the swimmer and the spray feel (`SeaWaves.Velocity`, `Sample`,
+  `SeaSampler.Point`) moves a wave's height times its angular speed across
+  as well as up and down, as a real deep-water orbit does, not `q` times
+  that. With `q` in it the swell's water ran to and fro at about 1.3 m/s,
+  faster than the raft sails, and turned it across the swell and stopped it.
+- Check: `node tools/weather.mjs swell [crossing] [--minutes 60] [--step 1]
+  [--from <s>] --core` (or the .NET tool directly: `dotnet
+  core/Weather/bin/Release/net8.0/weather.dll swell crossing 20 1`): a line a
+  minute on the way from the village's dock to the nearest island, the
+  swell's way, height, length and period beside the wind sea's, and the most
+  it turned. Tests: `WeatherTests.TheSwellHoldsItsQuarterAcrossACrossing`,
+  `TheSwellStandsOutFromTheWindSeaOnTheFirstCrossing`.
+- Felt in the raft: `node tools/swell.mjs [folder] [--seconds 40] [--wind 1]`
+  (Play mode, about ten minutes): on the open sea in the weather's swell,
+  the sail down and the wind's waves stilled, the raft held at each heading
+  to the swell (only its turn about the vertical locked): its roll and pitch;
+  then under its own sail before the wind with the helm amidships, with no
+  swell and with the swell astern, on the quarter and abeam: what it made
+  good and where its head ended. With a folder, a picture from the raft with
+  the swell ahead and abeam.
+
 ## The sea in a calm (B65)
 
 `CalmWater` (a static class, run from `Sea.Publish`), for looks only: what a
@@ -104,20 +159,42 @@ In `Sea.shader`, looks only:
   an island or a sail) it reflects the sky probe as before, which at 128
   texels a side blurs the clouds and loses the stars. The ripples the
   shader resolves still bend the ray, so as the small waves come back the
-  stars break up into streaks and the probe takes over.
-- **The stars.** By night (the probe's sky darker than `NightSkyBelow`,
-  0.1) what the screen's sky has brighter than 1.2 times the probe's
-  blurred picture (the stars, the moon's and the small moon's edges) is
-  reflected at `StarsInGlass` (0.6) at least, whatever the angle, where
-  the Fresnel share alone would leave a star 15 degrees down at a fifth.
-  It is read as the brightest of five taps `StarSpread` (1.5) pixels apart
-  (`BrightestNear`), so a star the swell's curve shrinks in the water stays
-  two or three pixels wide and does not crawl. Not over a reflected island
-  or boat, nor where a far flash's cloud is held.
-- **Not a full mirror.** On glass the share reflected is the water's
-  Fresnel share but never more than `GlassMirrorMost` (0.7): toward the
-  horizon the water shows its own colour under the sky's picture; looking
-  down it is about 2% as on any water.
+  probe takes over.
+- **The stars (B90).** At night (the sky's own `Night`, `_Night.x`) the
+  stars are not read from the bent picture (the swell's curve shrank,
+  stretched and doubled them there): the screen's sky in the water has
+  them taken out (`WithoutStars`: a peak narrower than its two neighbours
+  2.5 star widths to each side), and each star is found again by its
+  place. `StarField.hlsl` holds the stars' places, shared with
+  `Sky.shader`: the pixel's mirrored ray, turned into the stars' sphere,
+  falls in a cell of each of the two sheets (and near the pole star);
+  where that cell has a star, the pixel's distance from it is measured in
+  the water's own pixels (`PixelsAwaySquared`, through the ray's change
+  from pixel to pixel), so in the water a star is a round point as wide
+  as in the sky whether the swell squeezes or stretches the picture there.
+  Its light is the star's own on the screen (`StarOnScreen`: the sky's
+  picture at the star's place, less its two neighbours), so a star a cloud,
+  the veil, the moon or the fog hides in the sky is hidden in the water
+  too, and it is as bright as above, added whatever the angle. Not over a
+  reflected island or boat, nor where a far flash's cloud is held; gone
+  where the ray changes by more than `StarsKeptTo` (12) to `StarsGoneAt`
+  (24) sky pixels a pixel, and with the glass (`SharpSkyBelow`).
+- **The stars ride the long swell only.** The ray for the stars is
+  mirrored by the slope of the waves 50 m and longer (`SeaLongSlope` in
+  `SeaWaves.hlsl`, worked out per vertex), at half that slope
+  (`StarSwellShare`), and less toward the horizon, where a pixel spans so
+  much water that the swell's curve would fold the picture: the share
+  falls as the view's angle squared over `StarFoldBy` (2) times the
+  swell's bend (the sum of its waves' height times wavenumber squared)
+  times the eye's height. So the stars shimmer slowly in long bands as the
+  swell runs, a few pixels, and the short waves left in a calm do not
+  break them into glitter.
+- **Close to a mirror at night.** On glass the share reflected is the
+  water's Fresnel share, at night raised to the power `NightMirrorPower`
+  (0.6: a Fresnel share of 0.6 shows as 0.74, 0.13 as 0.29, straight down
+  0.02 as 0.1), never more than `GlassMirrorMost` (0.85) by day and
+  `NightMirrorMost` (0.97) at night: toward the horizon the water shows
+  little of its own colour; looking down it is still water.
 - **Far lightning.** The water's own light from a flash (`FlashOnWater`) is
   the flash's light at its source (`_SeaFlashAt`, set by `Lightning`)
   falling off as `exp(-d^2 / 2500^2)` with the distance from the flash
@@ -144,7 +221,11 @@ In `Sea.shader`, looks only:
   with a 60 degree view, `tools/reflect.py bands`: the water against the sky
   the same angle above, at 2, 5, 10 and 20 degrees; at night the stars 2 to
   25 degrees up and down, `tools/reflect.py stars`; then the night again,
-  held, once the wind is back). The far lightning:
+  held, once the wind is back). `--moments 6` measures the night's glass
+  at six moments 3 s apart and sums the stars: the swell under the view
+  is one long slope at a time, so at one moment the stars sit higher or
+  lower in the water than at the next and the count from 2 to 25 degrees
+  moves with it (B90: 0.79 to 1.00 of the sky's from moment to moment). The far lightning:
   `node tools/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`.
 
 ## The surf (B06)

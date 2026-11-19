@@ -126,6 +126,7 @@ public class FrameMeter : MonoBehaviour
             sky.driveSea = false;
             sky.force = weather.Overhead ? weather.sky : null;
             sky.held = ownWeather ? null : (at, into) => weather.Hold(sky.seed, at, into);
+            sky.heldFog = weather.fog > 0f ? new Fog.Amounts { fog = weather.fog } : null;
         }
         if (sea != null) sea.weather = weather.Sea;
         CalmWater.held = weather.glass > 0f ? weather.glass : -1f;
@@ -144,12 +145,35 @@ public class FrameMeter : MonoBehaviour
             cam.transform.SetPositionAndRotation(at + Vector3.up * (sea != null ? sea.level : 0f), Quaternion.Euler(-pitch, yaw, 0f));
             cam.fieldOfView = 60f;
             if (v.torch) StandATorch(cam.transform, yaw, sky != null ? sky.seed : 1);
+            if (v.castles) BuildCastles(cam.transform, yaw, sky != null ? sky.seed : 1, sea != null ? sea.level : 0f);
             return;
         }
         // Above the sea, or above the home island's ground where the view stands on it.
         float level = Mathf.Max(sea != null ? sea.level : 0f, IslandPlan.Home(sky != null ? sky.seed : 1).Height(new Vector2(v.at.x, v.at.z)));
         cam.transform.SetPositionAndRotation(new Vector3(v.at.x, level + v.at.y, v.at.z), Quaternion.Euler(-v.pitch, v.yaw, 0f));
         cam.fieldOfView = 60f;
+    }
+
+    static void BuildCastles(Transform eye, float yaw, int seed, float level)
+    {
+        var castles = Sandcastles.Instance;
+        if (castles == null) return;
+        castles.Clear();
+        var wreck = IslandPlan.Wreck(seed);
+        var turn = Quaternion.Euler(0f, yaw, 0f);
+        int made = 0;
+        for (float ahead = 3f; ahead < 14f && made < 6; ahead += 0.5f)
+            for (float side = -3f; side <= 3f && made < 6; side += 1.5f)
+            {
+                var at = eye.position + turn * new Vector3(side, 0f, ahead);
+                at.y = wreck.Height(new Vector2(at.x, at.z));
+                if (at.y < level + 0.3f || at.y > level + 2.5f) continue;
+                bool near = false;
+                foreach (var h in castles.Book.heaps) near |= SandcastleBook.Flat(h.at, at) < 1.4f;
+                if (near) continue;
+                castles.Make(at, made % 3 != 2, yaw + made * 20f);
+                made++;
+            }
     }
 
     static void StandATorch(Transform eye, float yaw, int seed)

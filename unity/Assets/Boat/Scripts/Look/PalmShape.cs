@@ -5,7 +5,9 @@ using UnityEngine;
 // that curves up, and a crown of feather fronds, the young ones standing and the old ones hanging.
 // Submesh 0 is the trunk, its faces outward and its normals round from its spine; 1 the fronds, each
 // leaflet built twice, one face a side, so each side is lit as itself. The same palm can be built in full
-// or simply (a few faces, for far off).
+// or simply (a few faces, for far off). Its numbers are PalmPlan's (B92): the bark's u runs round the
+// trunk and v up it, a metre a tenth, so the trunk darkens toward its foot; a leaflet's top samples the
+// frond's texture at u 0.25 and its underside at 0.75, so the underside is darker.
 public static class PalmShape
 {
     public static Mesh Build(int seed, float height, bool full = true)
@@ -18,9 +20,8 @@ public static class PalmShape
 
         // The trunk: it leans one way from the root and straightens toward the top.
         int rings = full ? 9 : 3, sides = full ? 7 : 4;
-        float leanWay = Unit(seed, 0) * Mathf.PI * 2f, lean = height * Mathf.Lerp(0.08f, 0.38f, Unit(seed, 1));
-        var leanDir = new Vector3(Mathf.Cos(leanWay), 0f, Mathf.Sin(leanWay));
-        Vector3 Spine(float t) => leanDir * (lean * (1f - (1f - t) * (1f - t))) + Vector3.up * (height * t);
+        var leanDir = PalmPlan.LeanWay(seed);
+        Vector3 Spine(float t) => PalmPlan.Spine(seed, height, t);
         for (int i = 0; i <= rings; i++)
         {
             float t = i / (float)rings;
@@ -35,7 +36,7 @@ public static class PalmShape
                 var outward = side * Mathf.Cos(a) + other * Mathf.Sin(a);
                 verts.Add(at + outward * radius);
                 round.Add(outward);
-                uvs.Add(new Vector2(j / (float)sides, t * height * 0.5f));
+                uvs.Add(new Vector2(j / (float)sides, t * height / PalmPlan.BarkLength));
             }
         }
         for (int i = 0; i < rings; i++)
@@ -49,13 +50,13 @@ public static class PalmShape
         // The crown: fronds all round, each a spine that bends under its own weight with a row of
         // pointed leaflets down either side.
         var top = Spine(1f);
-        int count = 9 + Mathf.FloorToInt(Unit(seed, 2) * 4f);
+        int count = 9 + Mathf.FloorToInt(PalmPlan.Unit(seed, 2) * 4f);
         for (int f = 0; f < count; f++)
         {
-            float way = (f + Unit(seed, 10 + f) * 0.6f) / count * Mathf.PI * 2f;
+            float way = (f + PalmPlan.Unit(seed, 10 + f) * 0.6f) / count * Mathf.PI * 2f;
             // Young fronds stand up, old ones hang: spread through the crown.
-            float rise = Mathf.Lerp(-0.25f, 1.1f, Unit(seed, 30 + f));
-            float length = height * Mathf.Lerp(0.36f, 0.5f, Unit(seed, 50 + f)) + 0.6f;
+            float rise = Mathf.Lerp(-0.25f, 1.1f, PalmPlan.Unit(seed, 30 + f));
+            float length = height * Mathf.Lerp(0.36f, 0.5f, PalmPlan.Unit(seed, 50 + f)) + 0.6f;
             var dir = new Vector3(Mathf.Cos(way) * Mathf.Cos(rise), Mathf.Sin(rise), Mathf.Sin(way) * Mathf.Cos(rise));
             int segments = full ? 13 : 5;
             float step = length / segments;
@@ -74,11 +75,15 @@ public static class PalmShape
                     verts.Add(at - dir * (step * 0.32f));
                     verts.Add(at + dir * (step * 0.32f));
                     verts.Add(tip);
-                    uvs.Add(new Vector2(0f, t));
-                    uvs.Add(new Vector2(0.1f, t));
-                    uvs.Add(new Vector2(1f, t));
+                    bool facesUp = Vector3.Dot(Vector3.Cross(verts[v + 1] - verts[v], verts[v + 2] - verts[v]), under) > 0f;
+                    var face = new Vector2(facesUp ? PalmPlan.TopU : PalmPlan.UndersideU, t);
+                    uvs.Add(face);
+                    uvs.Add(face);
+                    uvs.Add(face);
                     fronds.Add(v); fronds.Add(v + 1); fronds.Add(v + 2);
                     BackFace(verts, uvs, fronds, v);
+                    var back = new Vector2(facesUp ? PalmPlan.UndersideU : PalmPlan.TopU, t);
+                    for (int k = uvs.Count - 3; k < uvs.Count; k++) uvs[k] = back;
                 }
                 at += dir * step;
                 // The weight of the frond bends it down, more toward its tip.
@@ -108,20 +113,5 @@ public static class PalmShape
             if (uvs != null) uvs.Add(uvs[first + i]);
         }
         tris.Add(v); tris.Add(v + 2); tris.Add(v + 1);
-    }
-
-    // A fixed number in [0, 1) from the seed and an index.
-    static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
     }
 }

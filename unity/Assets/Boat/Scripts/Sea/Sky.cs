@@ -159,7 +159,14 @@ public partial class Sky : MonoBehaviour
     float nextProbe, nextRegion;
     int probeRender = -1;
     SkyAmbient ambient;
-    Texture2D region, region2;
+    Texture2D region, regionShown, sheetsShown;
+    WeatherMapBlend mapBlend;
+    const float BakesBlendOver = 0.5f, HereFollows = 0.25f, WeatherJumpSnaps = 300f;
+    double bakeWeather = double.NaN;
+    bool bakeSmooth, hereLookKnown;
+    WeatherCells.Local? bakeForce;
+    System.Action<Vector2, WeatherCells.Systems> bakeHeld;
+    Vector3 hereLook;
     const int RegionTexels = 128;
     readonly WeatherCells.Systems systems = new();
     Vector2 windHere, placeHere, driftNow;
@@ -174,7 +181,7 @@ public partial class Sky : MonoBehaviour
     float bakeX0, bakeZ0;
     Vector2 bakeDrift;
     [System.NonSerialized] Color32[] px, px2; // (not kept over a reload of the scripts: they would come back empty)
-    float sunIntensity = -1f, fogDensity = -1f;
+    float sunIntensity = -1f, fogDensity = -1f, sunFelt = -1f, hazeFelt = -1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
@@ -328,6 +335,7 @@ public partial class Sky : MonoBehaviour
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
         Gust();
+        FogWall();
         if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe)
         {
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
@@ -415,8 +423,8 @@ public partial class Sky : MonoBehaviour
         var above = playedLight / Mathf.Max(playedBase, 1e-4f);
         sun.transform.rotation = Quaternion.LookRotation(-playedWay);
         sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z) * shadowWanted).gamma;
-        sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
-        RenderSettings.fogDensity = keptFog * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
+        sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * SunThroughFog;
+        RenderSettings.fogDensity = Mathf.Max(keptFog * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f)), FogDensity);
         Shader.SetGlobalFloat(ShadowHereId, shadowWanted);
     }
 
@@ -430,7 +438,7 @@ public partial class Sky : MonoBehaviour
         RenderSettings.fogDensity = keptFog;
     }
 
-    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, StillHere), GameClock.World) : own;
+    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, StillHere, seed, Pace.WeatherNow), GameClock.World) : own;
 
     // The weather and the clock into the shader: how much cloud, how far it has drifted, where the sun is;
     // and the weather where the player is into the sea, the light and the haze.
@@ -444,8 +452,6 @@ public partial class Sky : MonoBehaviour
         GameClock.Run();
         double now = Pace.WeatherNow;
         SetF(CoverageId, 0.9f);
-        // Cirrus everywhere, thicker as a warm front comes (the first sign).
-        SetF(CirrusId, force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus));
         SetF(DensityId, 0.03f);
         SetF(LightId, 1f); // sunlight on clouds, at full
         SetF(BaseId, cloudBase);
@@ -479,6 +485,10 @@ public partial class Sky : MonoBehaviour
         {
             // The regional weather round the camera, a kilometre a texel: it changes over minutes.
             nextRegion = GameClock.Next(0.5f);
+            bakeSmooth = Application.isPlaying && Mathf.Abs((float)(now - bakeWeather)) <= WeatherJumpSnaps && object.Equals(force, bakeForce) && held == bakeHeld;
+            bakeWeather = now;
+            bakeForce = force;
+            bakeHeld = held;
             var unwrapped = new Vector2((float)(toward.x * drift * now), (float)(toward.y * drift * now));
             driftNow = unwrapped;
             if (held != null) held(at, systems);
@@ -491,13 +501,20 @@ public partial class Sky : MonoBehaviour
             CalmHere = calm;
             StillHere = still;
             windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere, still);
-            var bank = force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : Fog.At(seed, at, now, Pace.Settings);
+            var bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : Fog.At(seed, at, now, Pace.Settings));
+            BankHere = bank;
             FogHere = bank.fog;
             SeeHere = Fog.SeeFar(bank, Pace.Settings);
             if (Application.isPlaying) Feel(sea);
         }
         // A bake takes a few frames in play (16 rows a frame); out of play, or the first, all at once.
         if (bakeRow >= 0) Region(Application.isPlaying && region != null ? 16 : RegionTexels);
+        ShowWeatherMaps();
+        var hereWanted = new Vector3(force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus), Veiled(Here),
+            Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f)));
+        hereLook = hereLookKnown && bakeSmooth ? Vector3.Lerp(hereLook, hereWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : hereWanted;
+        hereLookKnown = true;
+        SetF(CirrusId, hereLook.x);
 
         // The sun: where the time of day puts it, its light as it is above the air (the sky shader
         // takes the air's colour off it for each cloud's height).
@@ -513,7 +530,7 @@ public partial class Sky : MonoBehaviour
         if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
         var sunLight = lightNow * adapt;
         // Under a veil the sun reaching the lower clouds is dimmer.
-        SetF(SunDimId, Veiled(Here));
+        SetF(SunDimId, hereLook.y);
         BreezeWater(at);
         SetV(SunDirId, dir);
         SetV(SunColorId, sunLight);
@@ -522,9 +539,10 @@ public partial class Sky : MonoBehaviour
         SetV(AmbientTopId, ambientTopLight);
         SetV(AmbientBottomId, ambientBottomLight);
 
-        float gloom = Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f));
+        float gloom = hereLook.z;
         var fog = Horizon.gamma;
         RenderSettings.fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom);
+        ShowFog(dir);
         if (Application.isPlaying && sun != null)
         {
             // The scene's sun is the sun through the air at sea level: white at noon, gold and dim at dusk.
@@ -610,14 +628,20 @@ public partial class Sky : MonoBehaviour
         if (sun != null)
         {
             if (sunIntensity < 0f) sunIntensity = sun.intensity;
-            sun.intensity = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
+            sunFelt = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
                 * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
         }
         if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
-        RenderSettings.fogDensity = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
+        hazeFelt = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
+        if (sea != null && !driveSea && sea.weather.seaBelow != 0f)
+        {
+            var byHand = sea.weather;
+            byHand.seaBelow = 0f;
+            sea.weather = byHand;
+        }
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        var own = Felt(sea.weather, windHere, h, StillHere);
+        var own = Felt(sea.weather, windHere, h, StillHere, seed, Pace.WeatherNow);
         ownHere = own;
         sea.weather = Breeze(own, GameClock.World);
         SayBreeze(own, sea.weather, GameClock.World);
@@ -641,6 +665,7 @@ public partial class Sky : MonoBehaviour
         w.windToward = felt.windToward;
         w.gusts = felt.gusts;
         w.still = felt.still;
+        w.seaBelow = felt.seaBelow;
         sea.weather = w;
     }
 
@@ -698,15 +723,18 @@ public partial class Sky : MonoBehaviour
         w.windStrength = Mathf.Lerp(BreezeNow(time, felt), w.windStrength, k);
         w.gusts = Mathf.Lerp(0.15f, w.gusts, k);
         w.still *= k;
+        w.seaBelow *= k;
         return w;
     }
 
     // The sea's weather for a wind: the strength from the pressure systems' wind, and a storm's own wind
     // on top of it (a storm in a fresh breeze blows a gale and more; on a cold front's squall, a
     // hurricane). The wind is gusty under a storm and in rain.
-    static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm)
+    static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm, int seed, double weather)
     {
+        w = SeaWaves.WithFarSwell(w, seed, weather, Pace.Settings[SeaWaves.SwellStrength]);
         w.windStrength = FeltStrength(wind, h, calm);
+        w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
         w.still = calm;
         w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
@@ -723,7 +751,7 @@ public partial class Sky : MonoBehaviour
         if (force != null) pastSystems.weatherTime = double.NaN;
         var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
         var wind = WeatherCells.Wind(seed, placeHere, pastSystems, out float calm);
-        return Breeze(Felt(sea != null ? sea.weather : default, wind, h, calm), time, false);
+        return Breeze(Felt(sea != null ? sea.weather : default, wind, h, calm, seed, weather), time, false);
     }
 
     public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, hourShift) : hour;
@@ -951,9 +979,10 @@ public partial class Sky : MonoBehaviour
                     for (int i = ci * per; i < (ci + 1) * per; i++)
                     {
                         int k = j * RegionTexels + i;
-                        tops = (byte)Mathf.Max(tops, px[k].g);
-                        storm = (byte)Mathf.Max(storm, px[k].b);
-                        rain = (byte)Mathf.Max(rain, px2[k].b);
+                        uint was = mapBlend != null ? mapBlend.FromWeather[k] : 0u, wasSheets = mapBlend != null ? mapBlend.FromSheets[k] : 0u;
+                        tops = (byte)Mathf.Max(tops, px[k].g, (was >> 8) & 255u);
+                        storm = (byte)Mathf.Max(storm, px[k].b, (was >> 16) & 255u);
+                        rain = (byte)Mathf.Max(rain, px2[k].b, (wasSheets >> 16) & 255u);
                     }
                 float share = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(tops / 255f / 0.8f), 0.85f * Rise((storm / 255f - 0.03f) / 0.75f)));
                 if (rain > 0) share = Mathf.Max(share, 0.5f);
@@ -1017,16 +1046,6 @@ public partial class Sky : MonoBehaviour
                 hideFlags = HideFlags.DontSave,
             };
         }
-        if (region2 == null)
-        {
-            region2 = new Texture2D(RegionTexels, RegionTexels, TextureFormat.RGBA32, false, true)
-            {
-                name = "Cloud region sheets",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear,
-                hideFlags = HideFlags.DontSave,
-            };
-        }
         px ??= new Color32[RegionTexels * RegionTexels];
         px2 ??= new Color32[RegionTexels * RegionTexels];
         float texel = MapSize / RegionTexels;
@@ -1045,10 +1064,10 @@ public partial class Sky : MonoBehaviour
         bakeRow = -1;
         region.SetPixels32(px);
         region.Apply(false, false);
-        SetT(RegionId, region);
-        region2.SetPixels32(px2);
-        region2.Apply(false, false);
-        SetT(Region2Id, region2);
+        mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
+        mapBlend.Begin(System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, uint>(px), System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, uint>(px2),
+            Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
+        ShowWeatherMaps();
         Ceilings();
         SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
         // The storms again for the sea (Sea.Rough): the same picture, and its numbers kept here for the boats.
@@ -1058,6 +1077,32 @@ public partial class Sky : MonoBehaviour
         stormsZ0 = bakeZ0;
         Shader.SetGlobalTexture(StormsId, region);
         Shader.SetGlobalVector(StormsRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
+    }
+
+    void ShowWeatherMaps()
+    {
+        if (mapBlend == null || !mapBlend.Show(GameClock.Time)) return;
+        regionShown = Shown(regionShown, "Cloud region shown", mapBlend.Weather);
+        sheetsShown = Shown(sheetsShown, "Cloud region sheets shown", mapBlend.Sheets);
+        SetT(RegionId, regionShown);
+        SetT(Region2Id, sheetsShown);
+    }
+
+    static Texture2D Shown(Texture2D tex, string name, uint[] data)
+    {
+        if (tex == null)
+        {
+            tex = new Texture2D(RegionTexels, RegionTexels, TextureFormat.RGBA32, false, true)
+            {
+                name = name,
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.DontSave,
+            };
+        }
+        tex.SetPixelData(data, 0);
+        tex.Apply(false, false);
+        return tex;
     }
 
     static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);

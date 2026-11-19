@@ -53,8 +53,8 @@ public static class SeaSampler
             float f = wa.z * math.dot(wa.xy, x0) - wb.y;
             math.sincos(f, out float s, out float c);
             height += wa.w * s;
-            v.x += wb.x * wa.w * wa.x * wb.z * s;
-            v.z += wb.x * wa.w * wa.y * wb.z * s;
+            v.x += wa.w * wa.x * wb.z * s;
+            v.z += wa.w * wa.y * wb.z * s;
             v.y -= wa.w * wb.z * c;
         }
         height *= scale;

@@ -1,22 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sounds of what is done (B05): this machine's player's footsteps by the way walked, on sand, on boards (the dock, a deck), and wading in the shallows a low swish and slosh, deeper the deeper the water (B80), a heavier one landing from a jump; going into the water and coming out of it (not each time a wave lifts a wader off its feet), a swimming stroke by the way swum, and a low rumble under water; and from the boat nearest the ears, placed where each comes from, its sail flapping while it luffs and a thump as it fills, the line as the sail is hauled up or let down, the oars' dip and pull each stroke, the anchor's splash and its line running out; and the raft's logs and mast thudding on sand, knocking on each other and splashing in. Each a sound made from numbers (Sound/Noise).
+// The sounds of what is done (B05): this machine's player's footsteps by the way walked, on sand, on boards (the dock, a deck), and wading in the shallows a low swish and slosh, deeper the deeper the water (B80), a heavier one landing from a jump; going into the water and coming out of it (not each time a wave lifts a wader off its feet), a swimming stroke by the way swum, and under water a low hum and one's own breath going out in bubbles, on the clock (B104); and from the boat nearest the ears, placed where each comes from, its sail flapping while it luffs and a thump as it fills, the line as the sail is hauled up or let down, the oars' dip and pull each stroke, the anchor's splash and its line running out; and the raft's logs and mast thudding on sand, knocking on each other and splashing in. Each a sound made from numbers (Sound/Noise).
 public class DeedSound : MonoBehaviour
 {
-    public const float StepLevel = 0.24f, WaterLevel = 0.5f, StrokeLevel = 0.3f, UnderLevel = 0.3f, SailLevel = 0.45f, OarLevel = 0.4f, AnchorLevel = 0.55f, LogLevel = 0.6f;
+    public const float StepLevel = 0.24f, WaterLevel = 0.5f, StrokeLevel = 0.3f, UnderLevel = 0.2f, BubbleLevel = 0.4f, SailLevel = 0.45f, OarLevel = 0.4f, AnchorLevel = 0.55f, LogLevel = 0.6f;
     public const float WadeShallow = 0.32f, WadeDeep = 0.6f, WadeKnee = 0.3f, WadeWaist = 0.7f, WadeAgain = 1.5f;
+    public const float HumShare = 0.03f;
     public const float Stride = 0.75f, RunStride = 1f, SwimStroke = 1.1f;
 
     AudioClip[] sand, boards;
     AudioClip[][] wade;
+    AudioClip[] bubbles;
     AudioClip into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash;
     Voice under, flap, halyard, line;
 
     Vector3 stepFrom;
     Boat stepOn;
-    float walked, swum, sloshed = -10f;
-    int steps;
+    float walked, swum, sloshed = -10f, nextBreath;
+    int steps, breaths;
     bool wasSwimming, wasInAir, wasAboard, known;
 
     Boat boat;
@@ -113,8 +115,23 @@ public class DeedSound : MonoBehaviour
         {
             m.a += (m.White() - m.a) * 0.01f;
             m.b += (m.a - m.b) * 0.01f;
-            return m.b * (0.8f + 0.2f * Mathf.Sin(m.t * 1.3f));
+            float hum = Mathf.Sin(m.t * Mathf.PI * 2f * 70f) + 0.35f * Mathf.Sin(m.t * Mathf.PI * 2f * 140f + 0.6f);
+            return m.b * (0.8f + 0.2f * Mathf.Sin(m.t * 1.3f)) + HumShare * hum * (0.85f + 0.15f * Mathf.Sin(m.t * Mathf.PI * 2f / 3f));
         }), transform, false);
+        bubbles = Three("Bubbles", 471u, (ref Maker m) =>
+        {
+            if (m.t >= m.c)
+            {
+                m.d = m.t;
+                m.b = (240f + 380f * m.Unit()) * (1f + 0.08f * m.e);
+                m.c = m.t + 0.025f + 0.1f * m.Unit() * m.Unit();
+            }
+            float age = m.t - m.d;
+            m.a += m.b * (1f + 2.2f * age) / Noise.Rate;
+            if (m.a >= 1f) m.a -= 1f;
+            float trail = Mathf.Clamp01(1.15f - m.t / 0.8f);
+            return Mathf.Sin(m.a * Mathf.PI * 2f) * (1f - Noise.Decay(age, 0.002f)) * Noise.Decay(age, 0.03f) * trail;
+        }, 0.9f);
         flap = Voices.Loop("Sail", Noise.Loop("Sail: flap", 3f, 441u, (ref Maker m) =>
         {
             m.c += (5.5f + 1.5f * Mathf.Sin(m.t * 2.1f)) / Noise.Rate;
@@ -178,7 +195,7 @@ public class DeedSound : MonoBehaviour
                 Voices.Forget(v);
             }
         var all = new List<AudioClip> { into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash };
-        foreach (var set in new[] { sand, boards }) if (set != null) all.AddRange(set);
+        foreach (var set in new[] { sand, boards, bubbles }) if (set != null) all.AddRange(set);
         if (wade != null) foreach (var set in wade) all.AddRange(set);
         foreach (var c in all) if (c != null) Destroy(c);
         parts.Clear();
@@ -207,7 +224,9 @@ public class DeedSound : MonoBehaviour
         }
         var feet = s.transform.position;
         bool swimming = s.Swimming && !s.Aboard, aboard = s.Aboard, inAir = s.InAir;
-        Fade(under, s.Under > 0.05f ? UnderLevel : 0f, dt);
+        var ears = UnderEar.Now;
+        Fade(under, UnderLevel * ears.Amount, dt);
+        Breathe(ears);
         if (!known)
         {
             known = true;
@@ -244,7 +263,7 @@ public class DeedSound : MonoBehaviour
             if (swum > SwimStroke)
             {
                 swum = 0f;
-                Voices.Play("Water", stroke, null, StrokeLevel * (s.Under > 0.05f ? 0.6f : 1f), 0.9f + 0.1f * (steps++ % 3));
+                Voices.Play(ears.Under ? "Under" : "Water", stroke, null, StrokeLevel * (ears.Under ? 0.6f : 1f), 0.9f + 0.1f * (steps++ % 3));
             }
             walked = 0f;
         }
@@ -269,6 +288,19 @@ public class DeedSound : MonoBehaviour
         wasSwimming = swimming;
         wasAboard = aboard;
         wasInAir = inAir;
+    }
+
+    void Breathe(Muffle ears)
+    {
+        if (!ears.Under)
+        {
+            nextBreath = GameClock.Time + Muffle.FirstBreath;
+            return;
+        }
+        if (GameClock.Time < nextBreath) return;
+        nextBreath = GameClock.Time + Muffle.BreathAfter(breaths);
+        Voices.Play("Under", bubbles[breaths % 3], null, BubbleLevel, 0.92f + 0.08f * (breaths % 4));
+        breaths++;
     }
 
     AudioClip[] WadeAt(float depth) => wade[depth < WadeKnee ? 0 : depth < WadeWaist ? 1 : 2];

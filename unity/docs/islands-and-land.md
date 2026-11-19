@@ -18,6 +18,42 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (`../Assets/Boat/Scripts/Land/CLAUDE.md`).
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
+- **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
+  island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
+  ground lies below its surroundings, blurred over `HollowReach`, 24 m: full at `HollowDeep`, 2.5 m), g dry (ridges
+  standing up to `RidgeHigh` above their surroundings, slopes facing the side the weather comes from,
+  `GroundLayers.WeatherFrom`: against `WeatherCells.Steering`, and the top share of the island's height), b large soft
+  patches from the island's seed (110 m and 38 m), a bare worn spots on dry ground. `Islands` hands it to the ground,
+  its rocks and the hill path (`_GroundLayers`, `_GroundLayersRect`, the same property block as the palm shade).
+  `Shaders/GroundLayers.hlsl` turns it into the grass's weights (`GroundLayersAt`: lush, dry, earth, patch, tone;
+  the palms' crown shade adds lush, noise of 12 m, 5 m and 2 m breaks the patches up, earth where the ground is
+  steeper than about 0.6, `n.y` 0.86 to 0.68) and colour (`GroundTurf`: `_Grass`, `_Lush`, `_Dry`, `_Earth`, set
+  by the builder); the shell grass (B98) includes the same file. Where the grass, sand and rock
+  begin is as before (`LandLook` unchanged). `GroundLayersTests` (core). Pictures: `node tools/sky.mjs <folder>
+  tools/ground-views.txt` (the home island from 300 m, 1 km and from the west, a slope ashore, a slope from above,
+  the hilltop two ways).
+- **The grass in the wind (B98; GLOSSARY: grass in the wind).** All in shaders, nothing per blade on the CPU.
+  `Shaders/GrassWind.hlsl` (included by `Land.shader` and `Grass.shader`): how far the blades are laid over at a place
+  (`GrassWindAt(...).bend`, 0 to 1) from the sea's wind (`_SeaWind`: the wind the sail feels, with its gusts
+  `_SeaGust`/`_SeaGusts` as `Sea.Gust` has them, and the first trip's gust band `_SeaSquall` as `Sea.shader`'s
+  `Squall`), times bands of value noise 9 m along the wind and 45 m across it that run downwind. The bands' phases
+  are `_GrassBands`, four layers moving at 1.5, 3, 6 and 12 m/s (`GrassPlan.BandSpeeds`), worked out from
+  `GameClock.Now` in double precision and wrapped every 256 cells (the noise wraps with them, so nothing jumps);
+  the shader blends the two layers either side of the wind's speed. `GrassBent` lightens and pales the grass's
+  colour by it. The land's shader works it out per vertex of the ground (`bend`), so it costs next to nothing
+  per pixel; it shows from the sea as the moving lighter and darker green.
+  **Shell grass:** `Look/GrassShells` (made by `Islands` with each island, drawn from `Islands.Update` with
+  `Graphics.RenderMesh`) takes the cells of the ground's grid within `GrassPlan.Reach` + `MovedBy` (30 m) of the
+  view (`GrassPlan.Near`, plain C#, rebuilt when the view has moved `MovedBy`, 6 m) and draws them
+  `GrassPlan.Shells` (8) times with `Grass.shader` (the `Grass` material, made by the builder), each shell
+  `_GrassShell` of `Tall` (0.18 m) up the ground's normal, the higher ones leaning down the wind and swaying
+  (`_GrassSway`: a flutter phase from the clock, the height, and the fade from `FadeFrom` 12 m to `Reach` 24 m).
+  Each shell is cut into blades by noise (19 cells a metre, each a thin tilted blade of its own height, tapering),
+  coloured by the ground's layers (`GroundTurf`) and the wind, darker at the foot. None where the land's shader has
+  no grass (`GroundGreen`, `GroundBare`, the layers' bare earth, the reef), and none where `GrassPlan.Clear` says
+  (the patch's vertex colour a): the village (1.25 times its round), the way to the dock, the hill path and round the
+  shrine, under 0.9 m. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
+  without them). `GrassPlanTests` (core). Pictures: `node tools/sky.mjs <folder> tools/grass-views.txt`.
 - **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**
   `Sea/WetSand` (on the sea, `WetSand.compute`) keeps a square of 512 texels
   of 0.3 m round the view (154 m) that remembers how long ago the drawn sea
@@ -55,6 +91,18 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (B85: the trunks were wound inside out, so one saw the inside of the far
   side, and the leaves' undersides were lit as their tops). Checked by
   `PlantShapeTests`; a new generated shape can be checked the same way.
+- Palms sit in the ground (B92, `Look/PalmPlan`, plain C# in the core): not real shadows, only weight. The
+  trunk's bark (`Paint.PalmBark`, `Palm bark.png`, a tenth of its height a metre, clamped up the trunk) darkens to
+  `FootDark` (0.42) at the foot over `FootRise` (1.6 m). The fronds (`Palm frond`, its own material so the flax
+  and its bundles keep `Palm leaf`) sample `Frond.png` at u 0.25 on a leaflet's top and 0.75 on its underside,
+  which is `Underside` (0.5) as bright. Each island's palms lay a shade map (`PalmPlan.Map`, made with the
+  ground on its thread; texels of 0.5 m over the palms, at most 1024 a side; RG8): r darkens the earth round
+  each foot (`FootDeep` 0.5 at the trunk, gone by `FootReach` 2.1 m times the palm's size), g keeps the sky's
+  light off the ground under each crown (`CrownDeep` 0.28, over the crown's reach, centred where the trunk
+  leans to); palms together add up to 1.25 times one. `Land.shader` reads it (`_PalmShade`,
+  `_PalmShadeRect`, given to the island's ground, rocks and path by a property block; without it, nothing).
+  `PalmPlanTests` (core), `PlantShapeTests` (the crown over the trunk's top, each leaflet a top and an
+  underside).
 - `IslandRocks` (B82): the rocks on the land, built with the ground on the
   same thread. Outcrops on the high ground, boulders on steep slopes (and a
   few lone ones on the grass), scree at the foot of steep ground, stones on
@@ -71,12 +119,29 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `unity command eval "return RockTests.Table(1);" --result-only`;
   `RockTests` checks each one sits on the ground. `-no-rocks` leaves them out (to
   compare a bench or a run without them).
+- `BeachPlants` (B95, the plan only; not drawn yet): the plants of the beach, as numbers from the island's
+  ground as drawn (its heights grid, `BeachPlants.Heights` or the one `Islands` makes) and its seed, cheap
+  enough for the island's worker thread (about 0.1 to 0.2 s for a big island in the core). On a 1.5 m grid:
+  creeping vines rooted where the land's shader begins its grass (`LandLook.GreenAt` 0.3 to 0.85) and reaching
+  1.5 to 5 m down the slope onto the sand (`SandAt` 0.5 or more at the tip); tufts of sea grass on the dry upper
+  beach (green 0.2 at most, sand 0.6 or more, 0.4 m over the high-water line); the wrack line, driftwood, weed
+  and shells lying along the shore within 0.08 m of the drawn line of weed and shell (`LandLook.HighWaterAt`,
+  `Land.shader`'s line at 0.75 to 1 m). Each `Piece`: its kind, place (on the drawn ground, the island's own
+  frame), turn (degrees about up: a vine's way down, the wrack's along the shore), size (across, high, along)
+  and a shape number 0 to 3. None where the ground is 0.3 m or less, in the village or on its way to the dock,
+  on the hill path or by its top, within 1.5 m of a stem it is given (`clearOf`: the palms and flax stands),
+  across the line where a swimmer washes up (as `IslandRocks`), nor within 0.6 m of where `WashUp` brings one
+  to on each of 360 bearings (`WashUpSpots`, the same search). `BeachPlantTests` (in the core too): the same
+  every run, none in the water, on the path or village, each on its own ground;
+  `BeachPlantTests.Table(1)` prints the counts by island kind.
 - `HillPath` (B81; GLOSSARY: hill path): the home island's path from the village to its top, in its plan
   (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeHome`). It leaves the clearing between
   two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each
   leg (20 to 38 m, longer on steep ground, `LegsApart`) and never climbing the natural ground faster than its
   grade (0.15, else 0.12, 0.18, 0.1, 0.21: the first that winds at least 1.5 times the straight line and is
-  nowhere steeper than `Walkable`, 0.6, on the graded ground); its bends at most `Bend` (18 degrees a metre).
+  nowhere steeper than `Walkable`, 0.6, on the graded ground, nor `WalkableDrawn`, 0.75, on the ground as drawn,
+  `SteepestDrawn`: the plan's heights on the island's own grid, `IslandPlan.GridPoints`, `DrawnAt`); its bends
+  at most `Bend` (18 degrees a metre).
   Its last `Pad` x 2 m go straight to the top. Its level is the ground smoothed along it, held to its grade
   plus 0.04 (`Approach`, 0.35, near the top). `IslandPlan.Shape` cuts and fills the ground to it: flat for
   `Flat` (3 m) each side, eased over `Eased` (3.5 m), where two legs come near their levels blended; the top is
@@ -85,8 +150,21 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   near the top; `IslandRocks` keeps rocks off it (`PathClear`) and the top (`TopClear`) and lays some beside
   it (`BesideEvery`, about 9 m). Seed 1: 217 m for 121 m of straight line, 7 hairpins, steepest 0.53 on the
   ground as drawn. `PathTests` (it winds, steepest 0.75 at most, rocks beside it and none on it);
-  `unity command eval "return PathTests.Table(1);" --result-only`. Some seeds find none (6 of 30): no path,
-  no shrine.
+  `unity command eval "return PathTests.Table(1);" --result-only`.
+- When that walker finds no way (B88: 16 of the first 50 seeds; it gets stuck on a lower hill short of a saddle,
+  the clearing is cut into a slope too steep to climb straight out of, or what it finds winds too much, too
+  little, or is too steep as drawn), `HillPath.Searched` looks for one on a 2 m grid of the ground (`Ground`,
+  A* over 16 headings): never climbing nor falling faster than the grade (`Approach` near the top), never
+  below 2 m (the shore), keeping out of the clearing and its bank but for the way out between the huts, each
+  change of heading costing (`Turning`), so it lays long legs and hairpins. It eases its limits a step at a
+  time and takes the first that holds: the grade (`Easier`: 0.15, 0.12, 0.18, 0.1, 0.21, 0.24, 0.27, 0.08,
+  0.3), then the bank round the clearing opened to it, then up to 4.5 times the straight line, then any
+  length, and last legs more than 40 m apart along it allowed nearer than 9 m (`Apart`). Every seed's path
+  the walker found and that is walkable as drawn is as it was (seed 1 among them). `PathEverySeedTests`
+  (in the core too): seeds 1 to 50 each have a path and the shrine, at least 1.5 times the straight line,
+  steepest 0.75 on the ground as drawn, and seed 1's path unchanged;
+  `PathEverySeedTests.Table(1, 50)` prints each. Finding it by search takes up to about a second (seed 40,
+  once, when the home plan is made).
 - What grows on the sea bed (`Reef`), and the birds and fish round an island:
   `../Assets/Boat/Scripts/Life/CLAUDE.md`. The surf on the shores: `sea-and-waves.md`.
 

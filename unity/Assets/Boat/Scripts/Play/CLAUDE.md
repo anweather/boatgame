@@ -16,6 +16,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the mast, flax: `CarriesLoose`) is `carriedRuns` (0.8) of running empty-handed
   (`RunsBy`, ashore and on a deck; B76); a log or the mast gets no hard stroke in
   the water and no running dive off a deck. `node tools/carry.mjs` measures it.
+- **The pace on foot** (B100, `Footing`, pure C# built in the core): ashore the walking or running pace is
+  multiplied by `Sailor.Going`, from what is underfoot and the climb. Flat open ground (grass, sand, a dock) is
+  1, as before; the hill path's worn earth 1.08 (`Footing.Worn`), rock (the rock mesh underfoot, or the plan's
+  rock) 0.75, plants by their density through `Footing.PlantsAt` (0.5 at the densest; nothing sets it yet: B95,
+  B96, B98 will). The climb is the ground's rise over the next 0.6 m the way you move: no cost to a grade of
+  0.06, then `1 / (1 + ((grade - 0.06) / 0.2)^4)` up (half the pace at 0.26, a tenth at 0.42, never under 0.06)
+  and `1 / (1 + ((-grade - 0.06) / 0.42)^2)` down; a rise or drop steeper than 1.5 (a dock's end, a rock's face) is an edge, not a slope, and costs nothing (the step and the fall decide it). Not in the water (swimming) or in the air. Only one's own
+  player moves by it, so two machines need nothing new. `FootingTests` (also in the core) and `node
+  tools/footing.mjs` (in play: flat speeds, and the climbs to the shrine by the path and straight up, walking and
+  running, empty-handed and with a torch).
 - **Jumping** (B79): Space at a boat's edge looks `jumpReach` (3.5 m) ahead; with a
   dock, the shore or another boat there it is a real jump (`Sailor.JumpOff`: up at
   `jumpSpeed`, out at the speed that brings the feet down 0.5 m onto it, at most 1.6
@@ -110,7 +120,10 @@ Code in `Assets/Boat/Scripts/Play/` (`PauseMenu`, `Settings`, `HelmHud`).
   - 6: loose things and pulled flax (`Save.loose`, `Save.pulls`; held things as
     lying where they are; `../Land/CLAUDE.md`);
   - 7: the woven sail (`raftCloth`, `loomSince`, `loomWoven`, a rolled sail's
-    `moved`; an older save's rack begins weaving when loaded).
+    `moved`; an older save's rack begins weaving when loaded);
+  - 9: the torches (`../Land/CLAUDE.md`);
+  - 10: the sandcastle moulds (an older save leaves them where they lie; the
+    heaps themselves are not saved, and a load clears them).
 - The starting wind is saved as `Saved.breeze`.
 - `pace.json` beside the save holds the host's pace (`keep` on the debug
   panel).

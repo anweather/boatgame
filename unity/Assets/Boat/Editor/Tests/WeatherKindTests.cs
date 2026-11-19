@@ -131,7 +131,7 @@ public class WeatherKindTests
             var d = PaceSettings.Default;
             Assert.AreEqual(1.5f, d[Storms.StormDays]);
             Assert.AreEqual(0.2f, d[Storms.GreatShare]);
-            Assert.AreEqual(25f, d[Storms.SeasKm]);
+            Assert.AreEqual(40f, d[Storms.SeasKm]);
             Assert.AreEqual(6f, d[Storms.HomeKm]);
             Assert.AreEqual(0f, d[Storms.HomeShare]);
             Assert.AreEqual(3f, d[LandAndSeaBreeze.LandBreeze]);
@@ -145,7 +145,7 @@ public class WeatherKindTests
     }
 
 #if !UNITY_EDITOR
-    [Test]
+    [Test, Category("Long")]
     public void NoStormComesBareAtTheSixPlaces()
     {
         foreach (var place in new[] { "village", "wreck", "crossing", "across20", "across40", "across60" })

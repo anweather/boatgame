@@ -313,6 +313,7 @@ public class Sailor : MonoBehaviour, ICrew
     /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast).</summary>
     public int Carrying { get; set; }
     public bool CarriesLoose => Carrying != 0 || Laden[0] || Laden[1];
+    public float Going { get; private set; } = 1f;
     public float RunsBy => Running ? runs * (CarriesLoose ? carriedRuns : 1f) : 1f;
 
     /// <summary>Put on its own feet at a place (off whatever boat it was on), facing a way.</summary>
@@ -674,7 +675,7 @@ public class Sailor : MonoBehaviour, ICrew
         if (Diving && Dive(sea, dt)) return;
         if (HangingOn != null && Hang(sea, move, dt)) return;
         float look = Under > 0.05f ? standHeight - 0.05f : 3f;
-        float ground = Ground(at, look), water = -1000f;
+        float ground = Ground(at, look, out var underfoot), water = -1000f;
         Vector3 flow = Vector3.zero;
         if (sea != null) (water, flow) = sea.Sample(at);
         float depth = water - ground;
@@ -695,9 +696,11 @@ public class Sailor : MonoBehaviour, ICrew
         if (Swimming) InAir = false;
 
         // (Running is for dry ground and ankle-deep water; in the water it is a harder stroke.)
+        var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
+        Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         float speed = Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
-            : Mathf.Lerp(landSpeed * RunsBy, wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
-        if (!InAir) fly = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * speed;
+            : Mathf.Lerp(landSpeed * RunsBy * Going, wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
+        if (!InAir) fly = heading * speed;
         var step = fly * dt;
         // (Not up a wall: a step that would climb steeper than it is long is not taken.)
         var next = at + step;
@@ -824,6 +827,17 @@ public class Sailor : MonoBehaviour, ICrew
         }
     }
 
+    float GoingAt(Vector3 heading, float ground, float look, Collider underfoot)
+    {
+        if (heading.sqrMagnitude < 1e-6f) return 1f;
+        var way = heading.normalized;
+        float grade = (Ground(at + way * Footing.Ahead, look) - ground) / Footing.Ahead;
+        var xz = new Vector2(at.x, at.z);
+        var islands = Islands.Instance;
+        if (islands == null) return Footing.Climb(grade);
+        return Footing.Underfoot(islands.PlanAt(xz), xz, islands.IsRock(underfoot) ? 1f : 0f) * Footing.Climb(grade);
+    }
+
     bool Deep(float water, float ground, float depth, float dt)
     {
         bool fresh = InAir && at.y > ground + 0.25f || GameClock.Time - settledAt > 0.25f;
@@ -935,12 +949,19 @@ public class Sailor : MonoBehaviour, ICrew
     const float HullClear = 0.42f;
     static readonly Collider[] overlaps = new Collider[16];
 
-    static float Ground(Vector3 p, float from = 3f)
+    static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _);
+
+    static float Ground(Vector3 p, float from, out Collider on)
     {
         int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + from, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
         float best = -1000f;
+        on = null;
         for (int i = 0; i < n; i++)
-            if (hits[i].rigidbody == null && hits[i].point.y > best) best = hits[i].point.y;
+            if (hits[i].rigidbody == null && hits[i].point.y > best)
+            {
+                best = hits[i].point.y;
+                on = hits[i].collider;
+            }
         return best;
     }
 

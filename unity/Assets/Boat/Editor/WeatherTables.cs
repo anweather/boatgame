@@ -39,6 +39,10 @@ public static class WeatherTables
                 return Calms(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
             case "fog":
                 return Fogs(seed, At(1), Where(At(1)), Flag("--from", 0.0), double.Parse(At(2), Inv), At(3) == "1", pace, said, latitude);
+            case "lightning":
+                return Lightning(seed, At(1), Where(At(1)), Flag("--from", Storms.QuietSeconds(pace)), double.Parse(At(2), Inv), double.Parse(At(3), Inv), pace, said);
+            case "swell":
+                return Swell(seed, At(1), Flag("--from", 0.0), double.Parse(At(2), Inv), double.Parse(At(3), Inv), pace, said);
             case "kind":
                 return Kind(seed, At(1), At(2), Where(At(2)), Flag("--from", 0.0), double.Parse(At(3), Inv), At(4) == "1", pace, said);
         }
@@ -82,6 +86,85 @@ public static class WeatherTables
         pace = PaceSettings.FromFlags(flags.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries), "--", pace, out bool changed);
         if (changed) said += ", changed by the flags";
         return pace.Fit();
+    }
+
+    struct Flashing
+    {
+        public double first;
+        public float size, height, flashes, nearest, seas;
+    }
+
+    public static string Lightning(int seed, string name, Vector2 place, double from, double days, double km, PaceSettings pace, string said)
+    {
+        const double step = 10.0;
+        float within = (float)km * 1000f;
+        var s = new WeatherCells.Systems();
+        var seen = new System.Collections.Generic.Dictionary<int, Flashing>();
+        var order = new System.Collections.Generic.List<int>();
+        var seasAt = Storms.SeasMiddle(seed, pace);
+        for (double t = from; t < from + days * pace.DaySeconds; t += step)
+        {
+            Storms.Gather(seed, pace.Weather(t), pace, place, within, s);
+            for (int k = 0; k < Storms.Count(s); k++)
+            {
+                var site = s.sites[k];
+                float d = (site.at - place).magnitude;
+                if (d > within || site.towers <= 0f) continue;
+                if (!seen.TryGetValue(site.key, out var f))
+                {
+                    f = new Flashing { first = t, size = site.size, nearest = d, seas = Storms.Seas(site.at, seasAt, pace) };
+                    order.Add(site.key);
+                }
+                float rate = Storms.FlashesAMinute(site.flash);
+                f.height = Mathf.Max(f.height, rate);
+                f.flashes += rate * (float)step / 60f;
+                f.nearest = Mathf.Min(f.nearest, d);
+                seen[site.key] = f;
+            }
+        }
+        var r = new StringBuilder();
+        r.Append(string.Format(Inv, "The storms within {0:0} km of {1} over {2:0.##} days from {3:0} s, seed {4} ({5}): each storm's kind, size, flashes a minute at its height and over its life\n", km, name, days, from, seed, said));
+        var kinds = new[] { "light", "middling", "great" };
+        var count = new int[3];
+        var none = new int[3];
+        var least = new[] { float.MaxValue, float.MaxValue, float.MaxValue };
+        var most = new float[3];
+        var groups = new System.Collections.Generic.List<Flashing>();
+        var towers = new System.Collections.Generic.List<int>();
+        foreach (int key in order)
+        {
+            var f = seen[key];
+            int g = groups.FindIndex(x => x.size == f.size && System.Math.Abs(x.first - f.first) < 600.0);
+            if (g < 0)
+            {
+                groups.Add(f);
+                towers.Add(1);
+                continue;
+            }
+            var o = groups[g];
+            o.height = Mathf.Max(o.height, f.height);
+            o.flashes += f.flashes;
+            o.nearest = Mathf.Min(o.nearest, f.nearest);
+            o.seas = Mathf.Max(o.seas, f.seas);
+            groups[g] = o;
+            towers[g]++;
+        }
+        for (int i = 0; i < groups.Count; i++)
+        {
+            var f = groups[i];
+            int c = System.Array.IndexOf(kinds, Storms.Kind(f.size));
+            count[c]++;
+            if (f.height <= 0f) none[c]++;
+            least[c] = Mathf.Min(least[c], f.height);
+            most[c] = Mathf.Max(most[c], f.height);
+            r.Append(string.Format(Inv, "  {0,9:0} s {1,5:0.0} km{2} {3,-8} size {4:0.00} {5,2} tower{6} {7,5:0.0} a minute at its height ({8}), {9,4:0} flashes in all\n",
+                f.first, f.nearest / 1000f, f.seas > 0f ? " seas" : "     ", kinds[c], f.size, towers[i], towers[i] == 1 ? " " : "s", f.height,
+                f.height > 0f ? string.Format(Inv, "one every {0:0.0} s", 60f / f.height) : "none", f.flashes));
+        }
+        for (int c = 0; c < 3; c++)
+            if (count[c] > 0)
+                r.Append(string.Format(Inv, "{0}: {1} storms, {2} with no lightning, at their height {3:0.0} to {4:0.0} a minute\n", kinds[c], count[c], none[c], least[c], most[c]));
+        return r.ToString();
     }
 
     public static string Kinds()
@@ -396,7 +479,7 @@ public static class WeatherTables
         var waves = new SeaWaves();
         var energy = new float[SeaWaves.BankSize];
         var scratch = new float[SeaWaves.BankSize];
-        int samples = 0, seen = 0, seenNear = 0, run = 0, runMost = 0, k = 0;
+        int samples = 0, seen = 0, seenNear = 0, run = 0, runMost = 0, k = 0, clear = 0, clearMost = 0, stormy = 0, stormyMost = 0;
         double runMostEnds = from;
         float nearMost = 0f, nearLeast = float.MaxValue, windMost = 0f, seaMost = 0f;
         double windAt = from, seaAt = from;
@@ -415,7 +498,17 @@ public static class WeatherTables
                 near = Mathf.Min(near, d);
             }
             samples++;
-            if (near <= 30000f) seenNear++;
+            if (near <= 30000f)
+            {
+                seenNear++;
+                clear = 0;
+                stormyMost = System.Math.Max(stormyMost, ++stormy);
+            }
+            else
+            {
+                stormy = 0;
+                clearMost = System.Math.Max(clearMost, ++clear);
+            }
             if (near < float.MaxValue)
             {
                 seen++;
@@ -448,7 +541,63 @@ public static class WeatherTables
         float home = Storms.Home(place, centre, pace);
         return string.Join("|", name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), ((place - centre).magnitude / 1000f).ToString("0.0", Inv), home.ToString("0.00", Inv),
             said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), samples, seen, (runMost * step).ToString("0", Inv), runMostEnds.ToString("0", Inv), nearLeast.ToString("0", Inv), nearMost.ToString("0", Inv),
-            windMost.ToString("0.00", Inv), windAt.ToString("0", Inv), seaMost.ToString("0.00", Inv), seaAt.ToString("0", Inv), seenNear);
+            windMost.ToString("0.00", Inv), windAt.ToString("0", Inv), seaMost.ToString("0.00", Inv), seaAt.ToString("0", Inv), seenNear, (clearMost * step).ToString("0", Inv), (stormyMost * step).ToString("0", Inv));
+    }
+
+    public static Vector2 Neighbour(int seed)
+    {
+        var home = IslandPlan.Home(seed);
+        var near = new System.Collections.Generic.List<IslandPlan>();
+        IslandPlan.Near(seed, home.centre, 12000f, near);
+        IslandPlan best = null;
+        foreach (var p in near)
+            if ((p.centre - home.centre).sqrMagnitude > 1f && (best == null || (p.centre - home.centre).sqrMagnitude < (best.centre - home.centre).sqrMagnitude)) best = p;
+        return best != null ? best.centre : IslandPlan.Wreck(seed).centre;
+    }
+
+    public static float Bearing(Vector2 toward) => Mathf.Repeat(Mathf.Atan2(toward.x, toward.y) * Mathf.Rad2Deg + 180f, 360f);
+
+    public static string Swell(int seed, string name, double from, double minutes, double step, PaceSettings pace, string said)
+    {
+        var home = IslandPlan.Home(seed);
+        var to = name == "crossing" ? Neighbour(seed) : Place(seed, pace, name);
+        var waves = new SeaWaves();
+        var energy = new float[SeaWaves.BankSize];
+        var scratch = new float[SeaWaves.BankSize];
+        var s = new WeatherCells.Systems();
+        var r = new StringBuilder();
+        r.Append(said).Append("; swell on the way from ").Append(home.DockHead.x.ToString("0", Inv)).Append(',').Append(home.DockHead.y.ToString("0", Inv))
+            .Append(" to ").Append(to.x.ToString("0", Inv)).Append(',').Append(to.y.ToString("0", Inv)).Append(", seed ").Append(seed.ToString(Inv)).Append('\n');
+        r.Append("minute|from deg|swell m|swell length m|swell period s|wind from deg|wind sea m|wind sea period s|wind level\n");
+        int samples = (int)System.Math.Floor(minutes / step + 1e-6);
+        float first = float.NaN, most = 0f, turned = 0f, least = float.MaxValue, highest = 0f, lowestRatio = float.MaxValue;
+        for (int n = 0; n <= samples; n++)
+        {
+            double world = from + n * step * 60.0;
+            float k = samples > 0 ? (float)n / samples : 0f;
+            var place = Vector2.Lerp(home.DockHead, to, k);
+            float windHs = WeatherAhead.Sea(seed, place, world, pace, waves, energy, scratch, s);
+            float windPeriod = waves.MeanPeriod;
+            var windWay = Vector2.zero;
+            for (int i = 0; i < waves.drawn; i++) windWay += waves.waves[i].dir * (waves.waves[i].a * waves.waves[i].a);
+            var m = WeatherAhead.At(seed, place, world, pace, 0f, 15f, s);
+            var (toward, height, length) = SeaWaves.FarSwell(seed, pace.Weather(world), pace[SeaWaves.SwellStrength]);
+            float bearing = Bearing(toward);
+            if (float.IsNaN(first)) first = bearing;
+            float off = Mathf.DeltaAngle(first, bearing);
+            most = Mathf.Max(most, Mathf.Abs(off));
+            turned = off;
+            least = Mathf.Min(least, height);
+            highest = Mathf.Max(highest, height);
+            if (windHs > 0.01f) lowestRatio = Mathf.Min(lowestRatio, height / windHs);
+            r.Append((n * step).ToString("0", Inv)).Append('|').Append(bearing.ToString("0.0", Inv)).Append('|').Append(height.ToString("0.00", Inv)).Append('|')
+                .Append(length.ToString("0", Inv)).Append('|').Append(SeaWaves.Period(length).ToString("0.0", Inv)).Append('|').Append(Bearing(windWay).ToString("0.0", Inv)).Append('|')
+                .Append(windHs.ToString("0.00", Inv)).Append('|').Append(windPeriod.ToString("0.0", Inv)).Append('|').Append(m.strength.ToString("0.00", Inv)).Append('\n');
+        }
+        r.Append("drift most ").Append(most.ToString("0.0", Inv)).Append(" deg, at the end ").Append(turned.ToString("0.0", Inv)).Append(" deg; swell ")
+            .Append(least.ToString("0.00", Inv)).Append(" to ").Append(highest.ToString("0.00", Inv)).Append(" m; swell over wind sea at least ")
+            .Append(lowestRatio.ToString("0.00", Inv)).Append('\n');
+        return r.ToString();
     }
 
     public static string Waves(int seed, PaceSettings pace, int count)

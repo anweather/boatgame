@@ -2815,3 +2815,737 @@ entry is in `docs/backlog/README.md`.
   references now and then (out of Play mode).
 - For the user: is the wet sand dark enough, and should the waves run further up the sand (0.23 m here)?
   Are the prints too faint or too small?
+## B66 How fog looks: the sea closes in, lights glow, things loom (2026-11-18, Done, the PC)
+- Did: fog is drawn from how far the weather says you see where the camera is (B60's `Sky.SeeHere`; `SkyFog.cs`, a
+  part of `Sky`): the scene's haze thickens so a dark shape's contrast falls to 5% at that distance (`Told`, 1.73
+  over it; the larger of that and the weather's own haze), its colour goes to a flat grey, the sun's light is cut by
+  the fog over it (by day the light comes flat from the grey sky), and the sky is mixed toward the fog by the same
+  depth along the view, so the sky closes over and the sun is a pale disc (`Sky.shader`). Lights glow through it: the
+  village's fire and each burning torch get a soft blur round them, `exp(-distance / (2.5 x the distance seen))`
+  strong and 0.08 of the distance across (`Sky.GlowThrough`, `Village.TorchGlows`), while the flames' specks, the
+  smoke and a fire's light on the water fade like shapes (`Flame`, `Smoke`, `Sea` shaders, `_FogLook.y`, the
+  density above the clear air's, so clear air is drawn exactly as before). Before a fog, while its haze is up, its
+  bank is drawn as a grey wall 80 m high standing on the water where the fog lies (`Boat/Fog Wall`, 32 ways round
+  searched to 1.2 km, two a frame). The haze before it now shows: it draws about 750 m of seeing and softens the
+  horizon. Three bench views in fog (`fog-sea`, `fog-island`, `fog-night`, `Sky.heldFog`) and `tools/fog.mjs`.
+- Proved:
+  - A dark shape told at the set distance: `node tools/fog.mjs tell` (a real fog brought over the raft off the
+    village, the clock held at its thickest: the weather's 40.0 m, drawn 40.0 m; a dark post 1.5 m wide stood on the
+    sea, its contrast against the fog beside it): at 6.2 h told (5%) out to 40.8 m, at 10 h 39.9 m, against the
+    setting's 40 m (2% and 0%, within 25%); at three times it (120 m) 0.00% both times.
+  - The fire as a glow: `node tools/fog.mjs glow` (the raft set 40 to 320 m out from the village's fire, lit, at
+    its thickest; the brightest 5x5 patch at the glow against the fog round it): before dawn (5.5 h) seen at every
+    distance out to 320 m (+128% there), 8 times the setting; at first light (6.2 h, a brighter fog) +65% at 40 m,
+    +14% at 240 m, 2% at 320 m: seen to 240 m, 6 times the setting (at least 4 asked).
+  - `FogLookTests` (new, 3): clear air drawn as before; at the thickest a shape is lost at the setting and gone by
+    three times it while a light's glow is over 0.2 of its strength at four times it; the haze sees between 500 m
+    and the clear air's distance, and the distance falls steadily as the fog thickens.
+  - Pictures: `docs/backlog/pictures/B66/` (`fog.mjs shots`): 1 the grey wall coming, 312 m off with the haze
+    up and no fog yet; 2 in it, the dock and palms looming 20 m off; 3 the sun a pale disc; 4 open water; 5 and 6
+    the fire and two torches glowing through it at night from 120 and 200 m.
+  - Frame rate (`bench.mjs`, 20 s a view, the build; the tip's own run beside it): fair-sea 295.8 (tip 283.9),
+    island 267.3 (258.9), village-night 357.8 (349.0), torch-night 355.0 (345.8); the new fog views fog-sea 293.7,
+    fog-island 267.6, fog-night 364.5, so the same in fog as out of it. Not within 7% of the line, so one run.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 29 classes); the core tests (73 passed; no
+  weather code changed); tool tests (59 passed); the quick scripted run (e687ca019fe5) and the full run
+  (f82d045c4642), both kept; build and two players (`net.mjs` 30: 22 moments, the raft 0.50 m apart, both see 2,
+  rudder 35; a new asset and a builder change); frame rate (above).
+- The scripted runs moved, and not because of the fog (no scene of the run has fog or haze in it): see "Found on
+  the way". Line by line: the quick run's scenes within a metre and a second of the tip's but for the storm (its
+  chaotic scene), the mast stepped. In the full run the first crossing arrives a second later (6 min 09 s, 641 m),
+  the raft is made fast to post 1 instead of post 0, and from there the new mast is carried back but "let go but
+  not stepped; the mast still broken", and the later scenes move with it.
+  Rebased over B86 (waist-deep water) and B94 (wet sand), the scene rebuilt: compile, the EditMode tests (all
+  passed, 30 classes), the quick run (8d5203d01f0b) and the full run (e81c0bd535ed), both kept: the mast is
+  stepped in both, which is again what the scene's make-up decides, not the fog.
+- Not proved: how it looks, which is the user's to judge (the pictures). The wall is a band with ragged tops, not a
+  billowing bank; it is drawn only while a haze is up where you are, so a bank seen from clear air further off is
+  not drawn. The fog's grey is the sky's horizon colour made grey, so a fog at dusk is dark grey.
+- Found on the way: **the full scripted run depends on what is in the scene, not only on play.** Adding one shader
+  reference to the sky (the wall's) moved the full run's first crossing by a second and then left the mast unstepped,
+  on three rebuilds of the scene in a row; the same scene with the wall's code switched off gave the identical hash
+  (a1d8c9b17c2a both ways), and the tip's own builder rebuilt (no new asset) stepped the mast. Rebuilding the scene
+  at the tip alone also changes the run's hash (84ca9ffea2f9 to 67ce7fa6dc0d, the storm scene), as B60 found on the
+  Mac. So something in play depends on the order things are made or loaded (instance ids, the scene's random file
+  ids), and the scripted mast scene fails when the first crossing ties at post 1: worth a task to find what (the
+  mast scene's helmsman from post 1, and what reads object order). Also: swapping the scene file under the open
+  Editor stalls it (a reload prompt with no one to answer): kill it by pid and reopen.
+- For the user: does the fog look right (thickness, the flat grey, the sun's disc, the fire's blur, the grey wall
+  coming)? Should the wall be seen from further off than the haze (now only while the haze is on you)?
+
+## B99 Sandcastles (2026-11-18, Done)
+- Did: on a beach an empty hand held down looking at the sand within reach scoops a mound there (6 cm a scoop every
+  0.45 s, to 0.36 m; a scoop within 0.6 m heaps the same mound). A mould (a small carved wooden tub, a new one-hand
+  loose thing: one by the village's dock, one by the wreck) let go looking at a mound at least 0.18 m high stamps a
+  castle on it (a tower with four merlons) and lies beside it, the aim ring on the mound's top. Any player's feet in
+  a castle knock it down to its mound; water on a heap knocks its castle down and wears the mound away (0.12 m a
+  second under water). The host keeps the heaps and shares them (`NetWorld` heaps list, `ScoopRpc`, `StampRpc`);
+  heaps are not saved (a load clears them), the moulds are (save version 10). No new button (D7).
+- Proved: `tools/sandcastle.mjs` (begun wrecked, the sea calmed while building): a hand held on the sand 0.12 m above
+  the still water made one mound 0.36 m high in 6 scoops (3.0 s), 0.01 m from where the look met the sand; the
+  wreck's mould taken and let go on it (the aim ring on the mound) stamped a castle, the mould lying 1.0 m from its
+  middle; a second castle 0.9 m above the water; walking into the low castle knocked it down 0.38 m from its middle,
+  its 0.36 m mound left; with the swell back (1.2 m, wind 2) the sea took the low mound 3 s on, and the high castle
+  stood through 40 s of waves; no errors. Two players (`net.mjs ... 70 local castles`): the joiner scooped, stamped
+  with the wreck's mould and walked into the castle; both machines saw the mound reach 0.36 m, the castle stamped and
+  knocked down; the same heaps at 54 of 56 moments of the shared clock (the other two a scoop in flight), the mould
+  0.00 m apart at the end. `SandcastleTests` (9: scooping, joining, tallest, stamping, knocking, the sea, the most
+  kept, following the host, the mesh, the mould saved). Frame rate on a build, 2560x1440, the M2 Pro, median of
+  three: `wreck-beach` 30.1 fps, the new `castles` view (the same view with six heaps, four of them castles)
+  30.0 fps (0.3% slower; B94's tip had `wreck-beach` at 30.1); `Sandcastles.LateUpdate` 0.01 ms.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 30 classes, and 31 after rebasing over B66; 6 min 44 s on the Mac, over
+  `tests.mjs`'s 600 s limit the first time, so run with a longer limit); tool tests (61 passed); the quick scripted
+  run on one rebuilt scene, tip 75329ed and the branch: every scene within the run-to-run spread seen before (the
+  first crossing 6:10 against 6:11, the new mast 50 against 51 s, leaving the wreck 73 against 75 m; the storm
+  scene's drift 38 against 14 m, the branch's matching the kept run before it), nothing worse (kept file not
+  committed, T04), and again after rebasing over B66 (fog): the same lines as the branch before it; build and two
+  players (`castles`); bench as above. Core skipped: nothing the core builds changed.
+- Not proved: how it looks and feels to the user. Pictures: `docs/backlog/pictures/B99/` (`mound`, `castle`,
+  `knocked-down`, `low-place-after-the-waves`, `high-castle-after-the-waves`). A save and load with a mould moved was
+  not run in play (the save's mould is checked in `SandcastleTests`); the PC's graphics not seen.
+- Found on the way: `tools/tests.mjs` gives the Editor 600 s, and the Mac's whole suite took 10 min once and 6 min 44 s
+  the next time: worth a longer limit. The tower draws a little paler than its mound (its sides face the sun).
+- For the user: is holding a hand down on the sand a good way to scoop, or should each press be one scoop? Should
+  castles be kept in a save? Is a wooden tub the right mould, or a coconut-shell half?
+
+## B101, B108, B105 The storm stack: fewer storms in sight from home, lightning by storm size, storms drift with the wind (2026-11-18, Done)
+- Did: built without Unity by the core builder (`task/B105-storms-drift`, three stacked commits) and merged by the
+  PC's builder: rebased onto the tip (no conflicts), compiled in the Editor, the Editor's answers written again,
+  checked and merged. One fix on the way: the three new storm tests wrote their notes with
+  `TestContext.WriteLine`, which throws outside NUnit's own runner (`tools/tests.cs` calls tests by reflection);
+  they now write to `TestContext.Out` when there is one. HANDOFF's "lightning about every 7 s" now says it
+  follows the storm's size.
+- Proved: the builders' numbers (in their commits) stand in the Editor: `weather.mjs kept` wrote every weather
+  table the same as the core's (only the sea's 100 samples differ, in the Editor's own last bits);
+  `weather.mjs storms --both` and `home --both` identical, number for number (from home a storm within 30 km
+  35.7% of the time over 180 days, the longest clear 39 min, the longest with one 12 min). StormTests 17 of 17
+  in the Editor, with the new lightning, drift and turning-aside tests.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 30 classes); the core tests (78 passed,
+  before and after the Editor's answers); the quick scripted run (0dfd7d2d0485) and the full run (8d599a918f3a),
+  both kept (then again after the rebase, below); frame rate (`bench.mjs`, 20 s, one run: fair-sea 285.9 fps against the tip's 283.9, storm-near 390.9
+  against 397.4, the-storm 440.7 against 447.4: `Storms.Add`'s extra work in the cloud bake costs nothing
+  measurable). Build and two players skipped here: run once on the merged tip after H02.
+- The scripted runs: the first trip and every calm scene the same to the line. Only the storm scenes' sound
+  moved, 1 dB (the quick run's storm -20 to -19 dB, the full run's loudest second -18 to -17): their storm is the
+  forced one (F8), so the storms' new places do not reach them, but its lightning, and so its thunder, now
+  follows its size. The scene still serializes `share: 0.35` on Lightning; a rebuild drops it (seen), but the
+  rebuilt scene was not committed (it renumbers every id), so it goes at the next task that rebuilds the scene.
+  Rebased again over the Mac's sandcastles (B99: new objects in the scene, game code): compile and the tests again
+  (all passed, 31 classes); the quick run (5777bf6c258f) within a metre and a second of the stack's but the storm
+  scene (chaotic: 38 m instead of 10), the full run (8cb0ba57654e) in the known mast-at-post-1 way (B110): the first
+  trip ties at post 1, the mast is let go but not stepped, the later scenes move with it. Both kept.
+- Not proved: how a drifting storm looks rolling in, and the lightning's feel by size (eyes). A `pace.json` saved
+  before B101 lacks `homeSightKm` and takes the default (32 km).
+- Found on the way: `tools/tests.mjs` shows nothing of a failing test when the Editor's answer is long (the
+  three FAIL lines were missing from its output; only "3 failed"); running the one class by itself showed them.
+
+## B88 Every world has its path and shrine (2026-11-18, Done: built in the cloud, merged on the PC)
+- Did: why seeds failed (B81's planner walks with the slope toward the top, turning back each leg): on some it
+  climbed a lower hill short of a saddle and went round on it, no nearer the top for 220 m (seeds 3, 31, 42, 43,
+  44, 47); on others the clearing is cut into a slope (its level held at 5 m) and the way out between the huts
+  climbs the bank at about 1 in 1 (7, 9, 40, 41), or what it found wound under 1.5 or over 3.2 times, or was too
+  steep once graded (10, 28). And four seeds it did find (17, 21, 48, 49) were steeper than 0.75 on the ground as
+  drawn, which only seed 1 was checked on (1.41, 1.08, 0.78, 1.22). Now: the walker runs as before, and also needs
+  its path walkable on the ground as drawn (`HillPath.SteepestDrawn`, `WalkableDrawn` 0.75, the plan's heights on
+  the island's own grid: `IslandPlan.GridPoints` and `DrawnAt`, which `Islands.GridPoints` and
+  `IslandRocks.GroundAt` now call). When it finds none, `HillPath.Searched` looks on a 2 m grid (A* over 16
+  headings): never climbing nor falling faster than the grade, off the shore, out of the clearing but for the way
+  out between the huts, a cost on each change of heading so it lays long legs and hairpins. It eases a step at a
+  time and takes the first that holds: the grade (0.15, 0.12, 0.18, 0.1, 0.21, then 0.24, 0.27, 0.08, 0.3); the
+  bank round the clearing opened to it; up to 4.5 times the straight line, then any; and last its legs nearer
+  than 9 m where 40 m apart along it. Nothing random (D2).
+- Proved (core only, no Editor here): `PathEverySeedTests` (new, beside `PathTests`, in the core): seeds 1 to 50
+  each have a path leaving the village, the top levelled for the shrine within 1 m of the island's top, at least
+  1.5 times the straight line, steepest at most 0.75 on the ground as drawn and 0.6 as planned; seed 1's path is
+  B81's (219 points, grade 0.18, every 20th point within 0.02 m). By a probe, seed 1's points and those of every
+  other seed whose path stood are the same to the bit (34 seeds); 16 have new ones:
+
+  | seed | before | after: times the straight line | steepest as drawn | grade |
+  |---|---|---|---|---|
+  | 3 | none: stuck on the way | 1.71 | 0.42 | 0.21 |
+  | 7 | none: the bank out of the clearing | 3.00 | 0.37 | 0.21 |
+  | 9 | none: the bank | 3.07 | 0.44 | 0.18 |
+  | 10 | none: wound over 3.2 or too steep | 2.23 | 0.52 | 0.15 |
+  | 17 | 3.08, steepest 1.41 as drawn | 4.12 | 0.41 | 0.18 |
+  | 21 | 1.96, steepest 1.08 as drawn | 1.66 | 0.55 | 0.18 |
+  | 28 | none: wound 1.48 at best | 2.15 | 0.49 | 0.15 |
+  | 31 | none: stuck | 1.71 | 0.47 | 0.21 |
+  | 40 | none: the bank | 3.13 | 0.46 | 0.24 |
+  | 41 | none: the bank | 2.47 | 0.40 | 0.15 |
+  | 42 | none: stuck | 1.66 | 0.34 | 0.15 |
+  | 43 | none: stuck | 1.70 | 0.73 | 0.21 |
+  | 44 | none: stuck on a lower hill | 1.55 | 0.61 | 0.21 |
+  | 47 | none: stuck | 2.06 | 0.56 | 0.15 |
+  | 48 | 2.42, steepest 0.78 as drawn | 2.67 | 0.50 | 0.15 |
+  | 49 | 3.10, steepest 1.22 as drawn | 3.53 | 0.53 | 0.30 |
+- Layers: lint (no errors); the core tests (below). Not the Editor's compile, the EditMode tests (`PathTests`,
+  `RockTests`), the scripted run, pictures: no Unity here. Seed 1's path did not move, so its pictures stand.
+- Not proved: that it compiles in Unity, and how the new paths look.
+- Found on the way: the walker's own paths on some seeds run back over themselves (seeds 6, 12, 16, 48 before: legs
+  under a metre apart), a doubled bench; left as it was where walkable. Finding a path by search takes up to about a
+  second (seed 40, once, when the home plan is made; seed 1 is as before).
+- For the user: is a path of 4 times the straight line (seed 17) too long a walk, or should the walker's 3.2 hold?
+- Merged on the PC (2026-11-18): rebased onto the storm stack (only the log conflicted), compiled in the Editor;
+  `PathTests` (4) and `PathEverySeedTests` (2, seeds 1 to 50) pass in the Editor, in 23 s with both; the EditMode
+  tests all passed (32 classes); the core tests 80 passed; lint no errors; the quick scripted run the same to the
+  line and in one number (5777bf6c258f), as seed 1's path did not move. Layers: those; the full run, the build and
+  two players once on the merged tip after H02; frame rate skipped (the path is made once, when the home plan is).
+
+## H02 A swell to steer by: the core part merged (2026-11-18, still Doing)
+- Did: the core part, built in the cloud (`claude/H02-swell-to-steer-by`) and merged on the PC: on open water a
+  long swell runs from one quarter, from the far weather (`SeaWaves.FarSwell`), 0.75 to 1.15 m, 150 to 200 m long,
+  turning slowly, put into the sea's weather by `Sky.Felt` (before: the scene's fixed 0.6 m, 90 m). Rebased onto
+  B88 (`WeatherTables` conflicted only where the lightning and swell tables were both added: both kept). Not yet:
+  the swell seen as a clear set of crests, and the rest of the spec's "Done when"; the task stays Doing.
+- Proved: `weather.mjs swell crossing --minutes 20 --both`: identical in both builds; seed 1 from 91 degrees,
+  turning at most 0.5 degrees in 20 minutes, 1.12 to 1.15 m, 177 to 184 m long, 10.7 to 10.9 s, at least 0.72 of
+  the wind sea's height. `weather.mjs kept`: the Editor's answers unchanged. Tests: EditMode all passed (32
+  classes), core 82 passed.
+- The glass calm (Shift F9, `glass.mjs`, before and after, the same place and hours): still glass at every press
+  (calm 1.000, glass 1.000 out to 1000 m, small waves 7 mm), the swell under it 1.1 to 1.6 m as measured against
+  0.85 before. The stars in the water at night: 222 below against 195 above (before 171 against 200); with the
+  wind back 1 against 337 (before 3 against 339). Day and dusk reflections within a few hundredths of before.
+- The first trip (the quick run, 9cdc38de7e82, kept): it arrives in 6 min 22 s instead of 6 min 10 s (1.67 m/s
+  against 1.72), tips to 18 degrees instead of 23, rises and falls -0.5 to 1.2 m instead of -0.3 to 0.9; the
+  warning sign, the gust (106.8 m from the dock's head against 105.1) and the mast breaking come as before, and
+  it reaches the dock 65 s after (61). Tied up at post 0 as before; the new mast stepped as before.
+  **Worse:** leaving the starting island under sail went 59 m, only 29 m the way meant, aground 3 s (before 73 m,
+  73 m the way meant, never aground): the long swell sets the raft back or across near the shore. The storm scene
+  (chaotic) 24 m instead of 38.
+- The raft's roll against its heading to the swell (a measurer in the Editor, not committed: in the glass calm,
+  so the swell is nearly the whole sea, the heading held by locking only its turn about the vertical, 40 s each):
+  swell ahead roll 0.73 degrees rms (3.3 side to side), pitch 0.78 (3.9); abeam roll 0.85 (3.9), pitch 0.55 (2.7);
+  on the quarter roll 0.55 (2.4), pitch 0.95 (5.2); heave 0.8 to 1.4 m. The difference by heading is small,
+  about 1 degree in all: a 1.1 m swell 190 m long slopes at most about 1 degree, so the raft rises and falls
+  with it more than it rolls. Not the spec's "clear difference" yet.
+- Frame rate (`bench.mjs`, 20 s, one run, before and after on the PC): fair-sea 295.0 and 294.4 fps, aboard-fair
+  341.3 and 346.7, glass 308.2 and 311.5, glass-night 310.4 and 312.1. The bench views hold their own weather
+  (swell 0.6 m), so they do not draw the new swell; `FarSwell` is a few sums a frame.
+- The full run on the merged tip (the storm stack, B88 and H02; 00a6da0ac5d1, kept), against the tip before H02:
+  the first crossing 6 min 27 s instead of 6 min 09 s, aground 2 s, rising and falling -0.6 to 1.3 m; tied at post
+  1 as before, but now the new mast is stepped (B110's way of moving); leaving the starting island under sail 78 m,
+  all the way meant (97 m, 85 before); **leaving the village under sail 16 m, 7 m backwards** (38 m, 11 m the way
+  meant before: it was poor already); **the open sea before the wind 103 m, 63 m the way meant** (98 before);
+  over the side under sail tipped to 21 degrees (44); washed up 3606 m from where lost (3546); the woven sail +14%
+  on the raft's own (+47% before; the raft's own 0.81 m/s, the woven 0.92); the storm scenes moved as they do.
+- Layers: lint (no errors); compile and EditMode tests; the core tests; the quick scripted run; the full run;
+  frame rate; the glass calm; build and two players on the merged tip (`net.mjs` 30: 22 moments, the raft at most
+  0.49 m apart, both see 2, rudder 35 and the blade drawn 35 on both).
+- Not proved: how the swell looks and feels (pictures: `docs/backlog/pictures/H02/`, the raft in the glass calm
+  with the swell ahead, abeam and on the quarter, and the glass at night before and after). In the glass it reads
+  as broad slow undulations, not crests you would steer by.
+- Found on the way: the raft's sailing scenes lose way to the swell (the quick run's leaving the starting island,
+  the full run's leaving the village and before the wind): worth a look before the swell's look is built. A build
+  warning: `Compute shader (WetSand): Property (_SeaBed) at kernel index (0) is not set` (4 times; from B99's or
+  B94's wet sand, not the swell). The bench views draw a fixed 0.6 m swell, so no view measures the swell
+  the game now draws.
+- For the user: is the swell's feel right when it lifts the raft about a metre but rolls it only about a degree?
+  Should it be steeper (shorter or higher) so the heading shows in the roll?
+
+## The batch B109, T12, T13: three branches built in the cloud, merged on the PC together (2026-11-18)
+- Did: put B109 (its own commit only, the storm stack under it being merged already), T12 and T13 onto the tip at
+  once and checked the whole once. T12 and T13 both added BoatDesign to the core's project and Unity's Header
+  attribute to the shim: each is now listed once (the Header kept is T13's, for fields and properties). Took 24 min
+  from fetch to the last check; one branch at a time would have run compile, the tests and the quick run three times
+  and the full run, build and two players at least twice: about an hour.
+- Layers (once, on the three together): compile; EditMode tests (32 classes; one failure, below, fixed); `dotnet test
+  core` (135 passed, 7 min); lint (no errors); the quick run (9cdc38de7e82, the tip's kept); the full run
+  (00a6da0ac5d1, the tip's kept: nothing moved, not even the storm scenes' sound, only the slowest frames); build and
+  two players (`net.mjs` 30: 22 moments, the raft at most 0.43 m apart, both see 2, rudder 35, blade 35 on both);
+  frame rate (below).
+- Found on the way: B109's new test wrote its line with `TestContext.WriteLine`, which throws in the Editor's runner
+  (`tools/tests.cs` has no NUnit context): changed to `TestContext.Out?.WriteLine` as the other storm tests, then
+  StormTests 18 of 18 in the Editor, the same storm counts and sums as the core's. A cloud builder cannot see this;
+  `dotnet test core` passes either way.
+
+## B109 Every storm has its own id (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved: StormTests.EveryStormHasItsOwnId in the core and in the Editor (453 storms, 7895 sightings, no id shared).
+  Both scripted runs' hashes unchanged: the storm scenes' lightning did not move in what they measure.
+
+## T12 Plain rules into the core: birds, fish, boat designs, the hull's shell (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved: the core builds and runs BirdTests, FishTests, SeaAndHullTests; the Editor's SeaAndHullTests 15 of 15;
+  both scripted runs unchanged (the hulls' meshes made from HullPlan the same).
+
+## T13 The boat's forces through a plain body (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved: both scripted runs' hashes unchanged (every force the same sum in the same order). Frame rate, median of
+  three 20 s runs at 2560x1440: aboard-fair 353.4 fps (H02's tip 346.7), fair-sea 300.1 (294.4); Boat.FixedUpdate
+  0.01 to 0.02 ms a frame, as before.
+
+## H02 A swell to steer by, steeper and felt, with B112 the raft keeps its way in it (2026-11-18, Done: the PC)
+- Did: the swell is now 1.1 to 1.3 m crest to trough (`SwellHeight` 1.2, wander 0.1) and 90 to 110 m long
+  (`SwellLength` 100, wander 10: 7.6 to 8.4 s), the user's "about 100 m, 1.2 m"; its way, drift and sets as before.
+  Its three waves together stand about 1.8 m significant (the main wave 1.1 m, the two beside it adding sets).
+  The water's velocity the hulls, the rudder, the swimmer and the spray feel (`SeaWaves.Velocity`, `Sample`,
+  `SeaSampler.Point`) now moves across by each wave's height times its angular speed, the real deep-water orbit,
+  not `q` times it. Nothing changed in `Hull.cs` (nor any boat file): for T14 there is nothing to carry over.
+  `tools/swell.mjs` (new): the roll and pitch by heading to the swell, and the raft's way in it.
+- **The cause of the way-loss (B112):** the drawn surface's crests are sharpened by Gerstner's `q` (2.45 on a fair day,
+  4 in a calm), and the water's velocity was the drawn points' velocity, `q` times the real orbit. Under the H02 swell
+  (1.1 m, 177 m) the water ran to and fro at up to 1.3 m/s, faster than the raft sails (about 1 m/s): its drag and
+  the steering oar's flow swung both ways through each swell, which costs more than it gives (the drag goes as the
+  square), and a raft unsteered was turned across the swell. The wind sea's orbit was inflated too: with no swell at
+  all the raft before the wind in a light wind made 0.96 m/s with the old orbit and 1.09 with the real one.
+  The sail's apparent wind and the rudder itself were not the cause (the sail's force forward was the same with and
+  without the swell, about 100 N; the raft lost way to the hull and the rudder's drag).
+- Proved, the way (B112), `tools/swell.mjs --woven` on the open sea (wind level 1, helm amidships, 40 s after 15 s):
+  no swell 1.09 m/s (woven 1.20); the swell astern 1.09 (1.25); on the quarter 1.01 (1.18); abeam 1.01 (1.22): at most
+  7% slower than no swell. The same with the old orbit (the control, the same steeper swell): no swell 0.96, astern
+  0.59, on the quarter 0.77, abeam 0.86.
+- Proved, the full scripted run (a39c89a8a817, twice the same, kept) against before the swell (H02's core part) and
+  against the same steeper swell with the old orbit (the control):
+  | scene | before the swell | H02's swell | steeper, old orbit | now |
+  |---|---|---|---|---|
+  | the first crossing | 6 min 09 s | 6 min 27 s | 6 min 27 s | 6 min 09 s |
+  | away from the wreck island under sail, the way meant | 85 m (97 went) | 78 m | 85 m | 83 m (84 went) |
+  | away from the village under sail, the way meant | 11 m (38 went) | -7 m (16) | -4 m (10) | 20 m (83 went) |
+  | the open sea before the wind, the way meant | 98 m (106 went) | 63 m (103) | 96 m (108) | 114 m (114 went) |
+  | before the wind, the raft's own sail | 0.56 m/s | 0.81 | 0.81 | 1.00 |
+  | before the wind, the woven sail | 0.82 m/s, +47% | 0.92, +14% | 1.11, +37% | 1.10, +10% |
+  The woven sail's gain is not back to +47%: the woven sail is as fast as ever (1.10 m/s, 0.82 before), but the
+  raft's own sail is no longer held back. In smooth water (no swell, `swell.mjs`) the woven is +10% on the raft's
+  own (1.20 against 1.09): +10% is what the two sails' areas give in that light wind (12 and 18 m2, the drive falling
+  as the raft's speed eats the wind), and the +47% before the swell was the raft's own sail held back in scene 16's
+  rougher sea then (carried -2.6 to 3.2 m) by the inflated orbit. By oar (scene 3): 74 m the way meant (85 before
+  the swell, 86 in H02's): 7% slower in the steeper swell. Open sea before the wind tipped to 33 degrees in its first
+  second (the raft put on the water by the skip, B35's kind), not under sail. Storm scenes moved as they do.
+- The quick run (907b5eb77253, kept): the first crossing 6 min 04 s (6 min 22 s with H02's swell, 6 min 10 s before
+  it), tipped to 24 degrees (18, 23); away from the wreck island under sail 74 m, 71 m the way meant (H02's 59 and 29,
+  before the swell 73 and 73).
+- Proved, the feel (H02), `swell.mjs`, the raft held at each heading (its turn locked only), the sail down, the wind's
+  waves stilled, 40 s each, roll and pitch rms (most): swell ahead roll 0.82 (2.1), pitch 1.58 (3.9); on the bow roll
+  1.56 (4.0), pitch 1.21 (2.7); abeam roll 1.70 (3.2), pitch 0.59 (1.9); on the quarter roll 1.33 (2.7), pitch 1.40
+  (3.2); astern roll 0.91 (2.5), pitch 1.63 (3.5). Roll abeam twice roll ahead; pitch ahead or astern 2.7 times
+  pitch abeam (two other runs within 0.1 to 0.4). H02's swell gave about 0.6 to 0.9 rms whatever the heading.
+- The crossing, `weather.mjs swell crossing --minutes 20 --core`: from 91.2 to 91.7 degrees (drift at most 0.5),
+  1.29 to 1.30 m, 101 to 104 m long, 8.0 to 8.1 s; the swell at least 0.82 of the wind sea's height.
+- The glass calm (`glass.mjs --reflect`): glass at every press (calm 1.000, glass 1.000 out to 1000 m, small waves
+  7 mm), the swell under it 1.6 to 1.8 m significant; the stars in the water at night 164 below against 193 above
+  (H02's swell 222 against 195, before it 171 against 200); with the wind back 3 against 335; day and dusk as before.
+- Pictures (`docs/backlog/pictures/H02/`): `swell-ahead-100m.jpg`, `swell-abeam-100m.jpg` (looking into the swell
+  with it abeam, the horizon tilted with the roll), `swell-abeam-bow-100m.jpg`, all in a light wind; and
+  `swell-in-the-glass-100m.jpg` (the calm: the swell's long crests bend the clouds' reflection in bands across the
+  view), `glass-night-stars-100m.jpg`.
+- Frame rate (`bench.mjs`, three 20 s runs at 2560x1440, median): aboard-fair 351.5 fps (the tip 353.4), fair-sea
+  301.0 (300.1), glass 316.5 (311.5), glass-night 318.7 (312.1). The bench views hold their own 0.6 m swell, so none
+  draws this one (T09's swell bench view will); the change is two fewer multiplies a wave.
+- Layers: lint (no errors); compile and EditMode tests (32 classes, all passed); `dotnet test core` (135 passed, the
+  Editor's answers written again: the velocities moved); `weather.mjs kept`; the quick and full scripted runs; the
+  glass calm; frame rate; build and two players (`net.mjs` 30: 21 moments, the raft at most 0.47 m apart, both see 2, rudder 35, blade 35 on both).
+- Tests changed: `TheSwellHoldsItsQuarterAcrossACrossing` now wants 1.05 to 1.35 m and a period of 7.5 to 8.5 s;
+  `TheSwellStandsOutFromTheWindSeaOnTheFirstCrossing` wants the swell's period over 1.5 times the wind sea's mean
+  (8.0 s against 4.6 at its nearest; it was 2 times when the swell was 190 m).
+- Not proved: seen as a clear set of long crests in a breeze. In a light wind (`swell-ahead-100m.jpg`) the wind's
+  small waves hide its slopes at a glance; it shows as the raft rising, pitching and rolling and the horizon tilting,
+  and plainly in the calm. Making its crests read in a breeze is the shader's work (a new task, below).
+- Found on the way: Editor tools that only call `Castaway.SkipToSea` measure off the village: in the Editor the game
+  is not begun until `Castaway.Begin` (as `glass.mjs` does), and `SkipToSea` does nothing before it (this task's first
+  numbers were taken in the lee of the home island). Worth a task: the swell's long crests drawn so they
+  read in a breeze (the wind's small waves over them; the far sea's light along the crests).
+
+## B100 The path is the quick way: the ground sets your pace (2026-11-18, Done, the Mac)
+- Did: the pace on foot ashore is now the walking (or running) pace times `Sailor.Going`, from `Footing` (plain C#,
+  built and tested in the core): flat open ground (grass, sand, a dock) 1, as before; the hill path's worn earth
+  1.08; rock underfoot (the rock mesh, or the plan's rock) 0.75; plants by density through `Footing.PlantsAt` (0.5 at
+  the densest, for B95, B96, B98; nothing sets it yet). The climb is the rise over the next 0.6 m the way you move:
+  free to 0.06, then `1 / (1 + ((g - 0.06) / 0.2)^4)` up (0.81 at 0.2, 0.33 at 0.3, 0.11 at 0.4, never under 0.06),
+  `1 / (1 + ((-g - 0.06) / 0.42)^2)` down (0.9 at -0.2, 0.6 at -0.4); a rise or drop over 1.5 (a dock's end, a
+  rock's face) is an edge, not a slope, and costs nothing. Not swimming or in the air.
+- Proved:
+  - By script on seed 1 (`FootingTests.ThePathIsTheQuickWay`, core and Editor; `FootingTests.Table(1)`): the path 222
+    m in 79 s, the straight line up 121 m in 118 s: the path 33% quicker. Flat: the path 1.08, grass 1.00 (8% apart).
+  - In play (`node tools/footing.mjs`, after the rebase): open ground in the village 0.997 walking, 1.000 running of
+    the old pace; the path's flat start 1.075 and 1.080. To the shrine, by the path against straight up (the walker
+    sidesteps twice round a boulder on the straight line): walking 80.9 s against 123.8 s (35% quicker), running
+    46.3 against 75.5 (39%), walking with a torch 80.6 against 123.6 (35%), running with a torch 57.7 against 89.5
+    (36%); the torch in hand throughout. "footing: as meant".
+  - `tools/shrine.mjs`: the path walked in 81 s (was 64 s), "as meant". `carry.mjs` speeds unchanged (log 3.18 / 5.58
+    / 3.18 / 4.48, mast and flax the same, 0.80 of running); `jump.mjs` as meant (after the edge rule: before it the
+    run-up to the dock's end slowed and the jump off it came down on the dock).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 33 classes, on the rebased branch; this
+  Mac's run needs more than tests.mjs's 600 s, raised to 1200 for my runs, not committed); the core tests (79 passed
+  before the rebase; FootingTests and PathEverySeed after); tool tests (61 passed); the quick scripted run against
+  the tip on the same rebuilt scene, before and after the rebase: the first crossing, tying up and the mast's fetch
+  the same (15 s before and after the edge rule went in; 19 s without it); the sailing and storm scenes differ in
+  distance run to run on the tip itself (away from the wreck island: 29, 44 and 47 m the way meant over three runs
+  since the steeper swell). The full scripted run before the rebase: the beach walk unchanged; the rest within the
+  run-to-run spread (the tip's own full run hit its 900 s wall before the woven sail). Kept tour files not written
+  (a rebuilt-scene run). Not build and two players: only one's own player moves by the pace, no MonoBehaviour or
+  asset added, and B94 and B99 ran it on this machine.
+- Not proved: how it feels in the legs (the user's): the crawl up a steep bank (0.06 of the pace) may feel too slow.
+- After rebasing over H02's steeper swell (fef6090): the EditMode tests all passed (33 classes); `footing.mjs
+  --walk-only` 81.6 s by the path against 129.2 s straight up (37%), as meant; the quick run against that tip, both
+  on the same rebuilt scene: the first crossing 6 min 09 s (the tip 5 min 59 s), aboard all the way, so not the
+  pace; the scripted run no longer repeats on this Mac in the swell (the same game code twice: away from the wreck
+  island 44 and 47 m the way meant), and the mast's fetch follows where the raft lay (the tip 10 m, 12 s; the branch
+  19 m, 19 s). `wading.mjs` fails on that tip as on the branch (standing 1.2 m deep: 1 switch; finds its feet at
+  0.84 m), so the steeper swell, not the pace.
+- Found on the way: `carry.mjs` fails on the tip too: "Compute shader (WetSand): Property (_SeaBed) at kernel index
+  (0) is not set" in the console (B113 may be it). `wading.mjs` in the start's own sea with the steeper swell sits at
+  its line: one run on the tip passed, two on the branch each failed one different line (walking 1.2 m deep: 2
+  switches; coming back: found its feet at 0.83 m), where the pace does not act (Going is 1 swimming, and the
+  seabed there is gentler than 0.06). Other seeds by the rule: the path 1% (seed 8) to 58% quicker over seeds 1 to 12.
+- For the user: is the steep straight line's crawl too slow, and is the path's 8% edge on flat ground enough to feel?
+## B90 A glass sea at night is a mirror: the stars clear in it (2026-11-18, Done)
+- Did: on glass at night the stars in the water are no longer read from the swell-bent picture of the sky (which
+  shrank, stretched and doubled them): `Sea.shader` takes them out of that picture and finds each star again by its
+  place (`StarField.hlsl`, the stars' places now shared with `Sky.shader`), drawn as a round point as wide as in the
+  sky, in the water's own pixels however the swell squeezes the picture, as bright as the star is on the screen (so
+  a cloud, the moon or the fog hides it in the water too). Their ray follows only the long swell (waves 50 m and
+  longer, `SeaLongSlope`, at half its slope and less toward the horizon, where the swell's curve would fold the
+  picture), so they shimmer slowly in long bands and the short waves left in a calm do not break them into glitter.
+  At night the water reflects more: the Fresnel share raised to the power 0.6, at most 0.97 (0.85 by day, from 0.7).
+  All only where the water is glass (gone as the small waves come back) and only at night (the sky's `Night`).
+  `tools/glass.mjs --moments <n>`.
+- Proved:
+  - The stars counted (`node tools/glass.mjs <folder> --reflect --moments 6`: the night held clear, the water held
+    glass, a level picture from 2.5 m with a 60 degree view at six moments 3 s apart; `reflect.py stars`, 2 to 25
+    degrees up and down): after, 1101 in the sky and 975 in the water (0.89; 0.79 to 1.00 moment to moment, as the
+    swell's one long slope under the view moves the stars up or down the water); with the swell's bending of the
+    stars off (a check, not kept) 186 and 184 (0.99). Before, the same six moments 1114 and 1248 (1.12), but most of
+    those were glints a pixel wide: a star in the water stood 17 levels over the pixels round it (median) against
+    26 in the sky; after, 27 against 26 (as bright), and as wide (6 pixels over half its height in both). With the
+    wind back (3 m/s, small waves 106 mm): 347 up, 6 in the water (glints of the moon, none a star).
+  - The reflection's strength (water / sky the same angle above, at 2, 5, 10 and 20 degrees): at night, the same
+    moment before and after, 0.53, 0.50, 0.46, 0.24 before and 0.93, 0.85, 0.84, 0.47 after (the swell's tilt under
+    the view moves these by up to a third from one moment to the next; other runs after: 0.89 to 0.94, 0.80 to
+    0.86, 0.62 to 0.81, 0.47 to 0.54). By day 0.70, 0.63, 0.31, 0.26 (before 0.64, 0.59, 0.36, 0.22: no change past
+    the moment's tilt, the Fresnel share stays under the cap). At dusk toward the sun (the night's share half on)
+    0.32, 0.54, 0.52, 0.22 (before 0.31, 0.19, 0.46, 0.21).
+  - Pictures `docs/backlog/pictures/B90/`: `3-night-stars-in-the-glass-before.jpg` and `-after.jpg` (as B74's 3, the
+    same moment), `4-night-stars-close-before.jpg` and `-after.jpg` (as B74's 4, the middle at twice the size),
+    `5-wide-night-horizon-hard-to-find.jpg` and `6-wide-night-turned-from-the-moon.jpg` (a 90 degree view from the
+    raft, glass, clear night), `7-night-wind-back-stars-gone.jpg`, `8-day.jpg` (7 and 8 from a run before the stars' swell share was halved,
+    which neither shows).
+  - Frame rate on a build (`bench.mjs`, three 20 s runs at 2560x1440, median): glass 313.4 fps (the tip 316.5,
+    H02's), glass-night 313.9 (318.7), fair-sea 302.3 (301.0): within 1.5%.
+- Layers: lint (no errors); compile and the EditMode tests (33 classes, all passed); the shaders compile (`GetShaderMessages`,
+  none); tool tests skipped (`glass.mjs` changed, none tests it; run by hand above); the core tests not run (no change
+  under `Scripts/Sea/`; `SeaWaves.hlsl` gained a function only the drawing calls); the quick scripted run
+  (344329986897, kept): scene 14 (walking for the mast) and the storm a metre or a second off the kept file, which was
+  made before the Mac's B100 changed the pace on foot; nothing here reaches play (shaders only); frame rate (above);
+  the spec's own checks (above). Not build and two players: no MonoBehaviour, nothing shared or saved (looks only,
+  from each machine's own picture); the build was made and ran the bench; H02 ran two players on the PC last merge.
+- Not proved: how it looks to play (the pictures). The stars at the sides of a wide view are fainter in the water
+  (the water there brighter with the sky near the horizon). The star count was taken with the sky held clear and
+  the water held glass (`CalmWater.held`), as before.
+- Found on the way: near the horizon the glass shows short dark dashes, a pixel high (`4-night-stars-close-*.jpg`,
+  before and after; more seen now the water reflects more): the ripples bend the ray onto the dark band the sky draws
+  just above the horizon (`_SeaHidesBelow`); probably wants the screen's sky taken only from above that band. A
+  single picture's count of stars in the water swings by a fifth with the swell's tilt under the view, so one
+  moment proves little (`--moments`).
+- For the user: are the stars in the water clear and bright enough now? Is half the swell's bend for them the right
+  shimmer, or should they move more (or less) with it? Is the night water near enough a mirror toward the horizon?
+
+## B102 A raft tied at the dock rides out any storm (2026-11-18, Done)
+- Did: while a boat is made fast to a dock post, `Berth.Upright` (a plain class, in the core) changes its spin each
+  physics step: free to rock to 8 deg, pushed back harder past it (its tipping spin damped), and never past 18 deg
+  (its spin further over is taken away). Only the host runs it (copies feel no water); untied nothing changes. A
+  raft's deck slides a player off past about 20 deg (`slipRaft` 0.34), so a player standing on it now stays aboard.
+  New measurer `tools/dock.mjs [minutes] [--untied]`: the storm skip point's storm (F8's hurricane sea) forced over
+  the village, the raft tied on 3 m of line (or laid untied), frame by frame. `Quaternion.AngleAxis` added to the
+  core's stand-in for the tests.
+- Proved (`dock.mjs 6`, 6 min of game time, wind level 5.4, the open sea's waves 12.9 m):
+  - Tied, before: tipped to 40.8 deg (7.4 s past 20), rolled to 40.0, bow up to 3.61 m from the post, the player
+    thrown off at 1 s. After: tipped to 18.2 deg (0 s past 20), rolled to 18.2, bow up to 3.55 m, the line held,
+    never capsized, the player aboard throughout.
+  - Untied (`--untied`), before 12.6 deg, drifted 1.02 m; after 12.6 deg, 0.63 m (the hold does not act).
+  - The village's own first three storms (`pace.mjs village --storms 3`, after only): wind level 2.6 to 2.9, waves
+    2.3 to 2.6 m: tipped 5.8 to 6.0 deg, bow at most 3.48 m from the post, the player aboard throughout.
+  - `BerthTests` (core): a steady heel that capsizes it free is held under 20 deg tied; a sudden throw caught under
+    20; free below 8 deg; turning about the vertical left alone.
+- Layers: lint no errors; compile; EditMode tests all passed (33 classes); `dotnet test core` 145 passed; tool tests
+  61 pass; `jump.mjs` as meant (raft alongside the dock, waves 2 to 5); the quick scripted run, the tip's code and
+  the branch's on one rebuilt scene: both 3c7b0b0c2f03, only the slowest frames differ (kept file not written, a
+  rebuilt-scene run); build and two players (`net.mjs 30`: 22 moments, raft at most 0.42 m apart, both see 2, rudder
+  35, blade 35 on both; `net.mjs 70 local jump`: the joiner on the dock and back aboard the tied raft, 112 of 112
+  moments agreed, at most 0.24 m apart; its "raft 22 m apart" pairs moments across the host's skip, as before).
+  Not the full scripted run: its storm scenes are at sea, untied; not frame rate: one torque a physics step.
+- After rebasing over B90 (the stars in a glass sea): compile, EditMode tests all passed (33 classes), the quick
+  run 3c7b0b0c2f03 again, the same as before the rebase.
+- Not proved: how the held roll looks and feels in a storm at the dock (the user's eyes).
+- Found on the way: laid untied at the dock in the forced storm the raft drifts only about 1 m in 6 minutes and
+  tips 12.6 deg: it seems held by the shallows there, not by any line (not looked into).
+- For the user: is 18 deg the right most for "a modest roll"? It is under the 20 at which a raft's deck slides a
+  player off.
+
+## B92 Palms sit in the ground and shade it (2026-11-18, Done)
+- Did: a palm's numbers are now plain C# in the core (`Look/PalmPlan`: its lean, where its crown stands, how dark
+  its foot and its fronds' undersides are, and the island's shade map). The trunk's bark (`Palm bark.png`, painted
+  up the whole trunk, clamped) darkens to 0.42 at the foot over the lowest 1.6 m. The fronds have their own material
+  (`Palm frond`; the flax and its bundles keep `Palm leaf`) whose texture is white on a leaflet's top and 0.5 on its
+  underside (each leaflet's two faces sample one or the other). Each island's palms lay a shade map, made with the
+  ground on its thread (0.5 m texels, RG8): `Land.shader` darkens the earth round each foot (to 0.5 at the trunk,
+  gone by 2.1 m times the palm's size) and keeps a share of the sky's light (0.28 under one crown, up to 0.35 under
+  several) off the ground under each crown, centred where its trunk leans to. Not shadows: the sun's own shadow is as
+  it was.
+- Proved: pictures `docs/backlog/pictures/B92/`, before on the left, after on the right, B85's views (seed 1): 1 and
+  2 near by day, 3 near into the dawn sun, 4 near lit by the dawn sun, 5 from 230 m by day, 6 into the sunset, 7 lit
+  by the low dawn sun, 8 a close crop of 1's trunk feet. `PalmPlanTests` (core, 4: the trunk darker toward its foot,
+  the crown placed where the trunk leans and turned with the palm, the shade deepest at the foot and under the crown
+  and gone past their reach, the map holding each palm where it stands, the same for the same palms, nothing between
+  groves); `PlantShapeTests` (2 new: the shade's crown within 1 cm under the built trunk's top, every leaflet a top
+  and an underside, tops facing up). Frame rate, median of three against the tip's on this machine: island 270.5
+  (271.4), island-ashore 350.2 (352.8), village-night 368.1 (368.8), flax 352.4 (354.8), all within 1%.
+- Layers: lint (no errors); compile with the scene rebuilt and the EditMode tests (all passed, 34 classes); the core
+  tests (`dotnet test core`, all passed once a slip in the new test was fixed); the quick scripted run (every line
+  the same but the slowest frames: play unchanged), kept as `tools/tour-quick.txt`; build and two players (`net.mjs`
+  30: the raft 0.47 m apart at most, 2 players each side, the rudder 35; a new material, two textures and the
+  builder changed); frame rate on the four island views. Not the full scripted run: no storm, swim or wash-up
+  scene's play is touched and the quick run did not move. Not the tool tests: no tool changed. Rebased over B102 (a
+  raft held at the dock): compile, the EditMode tests, the core tests (149 passed) and the quick run again, its play
+  lines the same.
+- Not proved: how it looks to the user (the pictures); whether the shade reads as weight and not as dirt. From 230 m
+  the change is hard to see (pictures 5 to 7).
+- Found on the way: the near views in a low sun (3 and 4) do not repeat: the same view comes out sun-lit or under
+  cloud depending on what was drawn before it in the run, and between Editor sessions (B85's own pair and this
+  task's first "before" differ), so each was taken alone at the start of a run, before and after, to match their
+  light. Rebuilding the scene renumbers its ids, as before; the scene file is the tip's with the one new line
+  (`palmFrond`). Restoring that file under the open Editor left it stuck (the gotcha); killed by its pid and reopened.
+- For the user: is the darker foot and ground patch enough weight, or too much like a stain? Are the undersides now
+  dark enough?
+
+## B107 Great storms have both the wind and the seas (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Why the two could not hold: the waves follow the wind level alone (`SeaWaves.WindSea`, through the table of a
+  sea for each level and the sea's memory of the last minutes' wind), so a great storm blowing 5.5 and up raised 9
+  to 12 m, and B50 trimmed the wind (5.05 to 5.35) to keep the waves.
+- Did: a great storm's heart blows harder than the sea it raises. `Sky.StormWind` (the wind felt) is the same up to
+  size 0.75, then 5.5 at 0.8 to 5.9 at 1; `Sky.StormSeaWind` (the wind the waves follow) the same up to 0.75, then
+  5.05 to 5.08, so a great storm's grown sea stays under 8 m also in the stormy seas' long storms (before 8.1 to 9.4).
+  `Sky.SeaStrength` beside `FeltStrength`; the difference rides on the sea's weather as `SeaWeather.seaBelow`
+  (`SeaStrength`, what `WindSea` raises), set in `Sky.Felt`, faded with the first breeze, copied by the gust, zeroed
+  when the sea is set by hand; `WeatherAhead.Moment.seaStrength` for the forecast's and the tables' seas. One line in
+  `SeaWaves.cs` (`WindSea`) and the field beside `still`; the swell's parts untouched.
+- Proved in the core (`GreatStormTests`, seed 1), at a great storm's heart (the sea at its highest while overhead):
+  - across60, size 0.82, 5.5 min overhead: before wind 5.13, seas 7.04 m; now wind 5.53, seas 6.69 m.
+  - seasout, size 0.95: before 5.28, 7.70 m; now 5.79, 6.76 m.
+  - the stormy seas' middle, size 0.96, 17.5 min overhead: before 5.30, 9.16 m; now 5.82, 7.90 m.
+  - had the waves followed the new wind: 8.84, 9.99 and 12.01 m.
+  - Light and middling storms: 142 at three places, 4375 moments, the wind and the sea's wind bit for bit as before
+    but 35 moments where a great storm's edge mixes in (0.09 of a level at most).
+  - `weather.mjs storms crossing across40 across60 seasout --waves --list --core`: every line but the great storms'
+    identical before and after. Great storms at full strength in the open 6.94 to 7.96 m before, 6.67 to 6.81 now; at
+    across40 (whose storms come to 0.78 at most) 6.19 to 7.08 before, 5.88 to 6.39 now. The stormy seas (`seas`):
+    great 8.12 to 9.39 before, 7.77 to 7.96 now; the light storms straight after a great one start on its lower sea
+    (6.48 to 5.58 m).
+  - `core/Tests/editor-numbers.txt`: 61 lines rewritten from the .NET build, only where the new code's answer differs
+    from the old code's (the great storms' seas and highest winds, the stormy seas' forecast, 4 of the 100 sea
+    samples); every other line is still the Editor's.
+- Layers: lint (no errors); `dotnet test core` 143 passed, 0 failed (7 min 23 s). Not run (no Unity here): the Editor's compile and tests,
+  `weather.mjs kept` (the Unity machine must write the Editor's answers again and see them match), the scripted run,
+  the frame rate on the storm views, a look.
+- Found on the way: `tools/lib/machine.mjs` throws on Linux at import, so `weather.mjs --core` cannot run in the
+  cloud without pretending to be a Mac.
+- For the user: a great storm's sea now barely grows with its size (6.7 to 6.8 m in the open, 7.8 to 8 in the stormy
+  seas) while its wind runs 5.5 to 5.9: is a narrow band of seas right, or should the biggest storms reach 8 m in the
+  open too (the stormy seas' long storms would then pass 8)?
+- Merged on the PC (batch of 2026-11-18 evening, with T14, T17, B119, B95, H03): the Editor compiles it,
+  GreatStormTests pass in the Editor's runner, `weather.mjs kept` wrote the Editor's answers again (4 of the 100 sea
+  samples moved in their last bits, under 1 mm; every table as the cloud wrote it). `weather.mjs storms crossing
+  across40 across60 seasout --waves --both`: the Editor and the core identical; the great storms' highest sea 6.39 m
+  (across40), 6.81 (across60), 6.80 (seasout); `storms seas`: great 7.96 m. Both scripted runs unchanged against the
+  tip (the full run's hash b63bbc2835a7 on the tip's build and the batch's, the quick 344329986897): no scripted
+  scene meets a great storm's heart. Frame rate on the storm views: within 3% of the tip (the batch's entry below).
+
+## T14 The hull's floating, drag and the water aboard as plain classes in the core (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Did (the cloud): `HullWater` holds the hull's sums (buoyancy, friction, drag, slamming, the water under it) and
+  `Bilge` the water aboard, both plain, pushing an `IBody` and asking the sea through `ISeaSurface` (`OpenSea` in the
+  core); `HullWaterTests` in the core. Only T14's own commit taken (its branch carried T12 and T13 again).
+- Merged on the PC: three conflicts (the core's file list, the Boats `CLAUDE.md` beside B112's line, a test file's
+  header). Its tests printed with `TestContext.WriteLine`, which T17's lint now refuses: changed to
+  `TestContext.Out?.WriteLine` in its own commit. Both scripted runs' hashes unchanged against the tip (the full
+  run b63bbc2835a7 on both builds, the quick 344329986897): the same sums in the same order. Frame rate within 1% on
+  the aboard view.
+
+## T17 The core tests fast again, and safe in both runners (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved on the PC: `dotnet test core` 157 passed in 59 s (the batch's whole core); the long ones (`--settings
+  core/Tests/long.runsettings`) 26 passed in 7 min. The Editor's runner still runs every test (37 classes, FogTests
+  and CalmTests among them). Lint refuses `TestContext.WriteLine(` on any line: it caught T14's prints at once.
+
+## B119 A dial for the swell (2026-11-18, Done: built in the cloud, merged on the PC in a batch)
+- Proved on the PC: the Editor compiles it and its WeatherTests pass in the Editor's runner; at 1 both scripted runs'
+  hashes are the tip's (b63bbc2835a7, 344329986897). Not looked at in play at 0 or 0.5 (the core's tests only).
+
+## B95 Plants of the beach (2026-11-18, still doing: only the plain placing merged)
+- Merged on the PC in the batch: `BeachPlants`, the placing of vines, sea grass and the wrack line as plain numbers,
+  and `BeachPlantTests` (core and Editor, both pass). Nothing draws them yet, so play and pictures are unchanged
+  (scripted runs as the tip). The drawing is still to build.
+
+## H03 The sun low and the pole star, to steer by (2026-11-18, still doing: only the plain plan merged)
+- Merged on the PC in the batch: `NightStars` (the shader's stars worked out on the CPU, the pole star and its three
+  pointers placed) and the sun's rising and setting hours and bearings in `SkyFigures`; nothing calls them in the
+  drawing yet, no shader changed, so the night sky as drawn is unchanged (no pictures taken). `NightSkyTests` failed
+  in the Editor's runner only: the pole star counted as its own neighbour (the angle between a star and itself came
+  out 0.02 deg there, over the 0.001 cut); fixed in its own commit by leaving it out by its place. The drawing is
+  still to build.
+
+## The batch of 2026-11-18 evening: T14, T17, B119, B95, H03, B107 (the PC)
+- All six onto the tip by cherry-pick (T14 only its own commit), two fixes of a line or two each (T14's prints, H03's
+  neighbour test). No bisecting needed.
+- Layers: lint no errors; tool tests 65 pass; compile; EditMode tests 37 classes, all passed (after the H03 fix);
+  `dotnet test core` 157 passed, long 26 passed; `weather.mjs kept` (above); the quick run 344329986897 and the full
+  b63bbc2835a7, both the tip's own (the full run's kept file was last written at H02, so it moves in the commit by
+  what B90, B92, B100 and B102 did since; the tip's build gave the same lines as the batch's); build; two players
+  (`net.mjs`, 30 s): the raft at most 0.49 m apart, both see two players, the rudder 35 deg on both.
+- Frame rate (`bench.mjs`, three 20 s runs at 2560x1440, median, the Editor closed): aboard-fair 351.5 fps (tip
+  354.6), fair-sea 301.5 (309.3), storm-near 392.8 (404.5), hurricane 391.8 (390.4), the-storm 438.3 (435.4): within
+  3%. Three runs with the Editor open beside the bench gave fair-sea 284.7 (8% under), its GPU time up 0.3 ms: an
+  open, idle Editor still costs the graphics card.
+- Found on the way: the full scripted run's kept file (`tools/tour.txt`) had not been written since H02, so a full
+  run's diff showed other merges' changes as if new; merges that run only the quick one leave it stale.
+
+## B93 The island's ground has layers, not one flat green (2026-11-18, Done)
+- Did: each island now makes a map of its ground's layers with its ground on its thread (`Look/GroundLayers`, plain
+  C# in the core, a texel a point of the ground's grid): how lush (hollows: ground lying below its surroundings over
+  24 m), how dry (ridges, the slopes facing the side the weather comes from, against `WeatherCells.Steering`, and the
+  top of the island), large soft patches from the island's seed, and worn spots on dry ground. `Land.shader` reads it
+  through `Shaders/GroundLayers.hlsl` (kept apart so B98's grass can take the same colours): deep green in hollows
+  and under the palms' crowns, gold-green on ridges and the weather side, bare earth where it is steep (`n.y` 0.86 to
+  0.68) or worn, rock where steeper as before, broken up by noise at 12, 5 and 2 m. Three new colours on the land's
+  material (`_Lush`, `_Dry`, `_Earth`, set by the builder). Where grass, sand and rock begin is unchanged (`LandLook`).
+- Proved: pictures `docs/backlog/pictures/B93/`, before on the left, after on the right (seed 1, by day,
+  `tools/ground-views.txt`): 1 the home island from 300 m, 2 from 1 km, 3 from the west, 4 a slope ashore, 5 a slope
+  from above, 6 the hilltop looking west, 7 the hilltop looking east over the path. `GroundLayersTests` (core, 4: lush
+  in a hollow and dry on a ridge; the weather side drier than the lee, 0.42 to 0.20, and turned with the weather;
+  soft patches from the seed that differ between seeds with no sharp steps; worn only on dry ground, the same map
+  every time). Frame rate, one run against the tip's on this machine (all within 1%, so one run): island 270.6
+  (273.1), island-ashore 350.6 (351.7), village-night 370.1 (371.1), flax 352.3 (354.7).
+- Layers: lint (no errors); compile with the scene rebuilt and the EditMode tests (all passed, 38 classes); the core
+  tests (161 passed); the quick scripted run (every play line the same, the run's hash unchanged; only the slowest
+  frames moved, the first crossing's 40 to 64 ms, one frame), kept as `tools/tour-quick.txt`; build and two players
+  (`net.mjs` 30: the raft 0.47 m apart at most, 2 players each side, the rudder 35; the builder and a material
+  changed); frame rate on the four island views. Not the full scripted run: no storm, swim or wash-up scene's play is
+  touched and the quick run did not move. Not the tool tests: no tool's code changed (a views file was added).
+- Not proved: how it looks to the user. From 300 m and 1 km the change is small (pictures 1 to 3: the island is
+  mostly palms and sand from the sea, and at 1 km it is in the haze); it shows ashore and from the hill (4 to 7).
+- Found on the way: the slope-ashore view's foreground (picture 4) is the beach's blurry grass edge, much as before:
+  the grass's edge on the sand is `LandLook`'s and was left alone. The scripted run's build writes the version into
+  `ProjectSettings.asset` (0.0.5 to 0.0.7) and the Editor rewrote `Sky.mat`; both put back, not committed.
+- For the user: is the dry gold-green on the ridges and the heights the right amount, or too yellow? Should the
+  weather side be drier still?
+## B104 Under water the world goes quiet (2026-11-18, Done: built and measured, waits on the user's ears)
+- Did: with the head under water everything that reaches the ears (the world, a crew mate's voice, one's own
+  sounds) goes 12 dB down and through a two-pole low-pass at 450 Hz (it was a one-pole at 500 Hz and no quieter),
+  done on the listener before the meter (`UnderEar`, `Muffle` with `MuffleTests`, also in `dotnet test core`); under
+  water a low hum (70 and 140 Hz over the old rumble) and one's own breath going out in bubbles, the first 1.4 s
+  after going under and then each 2.8 to 4.2 s from a fixed list on the game clock. The meter's own mix dulls each
+  voice group with the same filter, so its numbers follow what is heard. `tools/sound.mjs under` measures and records it.
+- Proved (`sound.mjs under`, Play mode, the same place at the surface and then under water, ten seconds each):
+  - Off the wreck beach (4 m of water): at the surface -28.0 dB worked out (-28.2 heard), under water the world
+    -42.5 (-14.4 dB), all with the hum and bubbles -40.0 (-12.0), heard -39.6 (-11.4). Beside the raft in the
+    storm: -18.3 (-18.8 heard), under the world -35.6 (-17.3), all -34.9 (-16.6), heard -34.4 (-15.6). The world
+    drops more than 12 dB because the low-pass takes the wind's and the rain's hiss as well.
+  - Muffled: the share of energy above 4 kHz in the recordings, beach 3.2% at the surface against 0.0% under
+    (above 4 kHz -14 dB against below 1 kHz at the surface, -58 under); storm 17.7% against 0.0% (-5 against -46).
+  - One's own under water (hum, bubbles, strokes) -43.7 dB, about the world's level at the beach and 8 dB under it in
+    the storm; bubbles and the hum only under water (the `Under` group is silent at the surface).
+  - Coming up: clear (dulling under 5%) 0.31 to 0.36 s after the head comes up, in four dives; going under 90%
+    dulled in 0.12 to 0.13 s. No click: the largest jump between two samples in a dive off the raft and up again
+    (`dive.wav`) 0.062 at 0.8 s, while the player was still in the air (the splash), against 0.031 for the largest
+    in a thousand: the largest is not at a turn (under 1.1 s in, up 5.6 s in); the filter's ramp is tested (`MuffleTests`: a 100 Hz tone through under and up never jumps more than
+    1.5 times its own steepest step).
+  - No flicker: swimming at the surface at the beach and in the storm, 14 s each, the dulling turned 0 times (the
+    eyes are 0 m down when swimming at the surface whatever the waves do); diving off the raft at sea it turned
+    twice (under and up); diving toward the shore from 1.6, 2 and 3 m of water once or twice. One Editor run turned
+    it 7 times coming up near the beach (not repeated since): the margin is now 0.25 m in, 0.05 m out and each turn is
+    held 0.35 s (`EyesFlickingAtTheSurfaceTurnItSeldom`).
+  - Recordings, 5 s mono at 24 kHz, 1.2 MB in all: `docs/backlog/pictures/B104/beach-above.wav`, `beach-under.wav`,
+    `storm-above.wav`, `storm-under.wav`, `dive.wav` (off the raft, under and up again).
+- Layers: lint no errors; compile; EditMode tests all passed (39 classes, `MuffleTests` 8); `dotnet test core`
+  169 passed; tool tests 65 pass; the quick and the full scripted run, the tip's code (fc299af) and the branch's on
+  one rebuilt scene, play numbers the same line by line in both. The quick run's only move: the new mast from the
+  village, peak -11 to -13 dB (the head dips under for a moment there, "view in something: Under the head"). The full
+  run's sound moves: the body in the view (it swims down under the water) -28 to -30 dB, quietest second -32 to -41;
+  washed up quietest second -34 to -41 (under water as the player is lost); swimming at and under the raft peak -4
+  to -6; overboard under sail peak -7 to -8; the beach walk's loudest second -29 to -28 (the meter no longer drops a
+  long frame's samples, below). Kept files not written (a rebuilt-scene run). Build and two players (`net.mjs 30`:
+  22 moments, the raft at most 0.45 m apart, both see 2, rudder 35, blade 35.0 on both): `UnderEar` is a new
+  MonoBehaviour, added at run time. Not frame rate: the filter runs on the audio thread, and only under water.
+- Not proved: how it sounds (nobody has listened); a real crew mate's voice through Vivox under water (it goes
+  through the same listener, so it should be dulled the same; only the stand-in was not tried under water).
+- Found on the way:
+  - `SoundMeter.Mix` read past a voice group's samples when a frame was longer than its buffer (2048 samples, 93 ms
+    of game time) and the group had not played that frame: an IndexOutOfRange each such frame, losing that frame's
+    mix (the throw at line 229 seen in Play mode). Fixed here: every group's buffer grows with the frame.
+  - Before rebasing onto B107 and B119, a full run on this branch moved the play numbers from the first crossing on
+    (6 min 09 s against 6 min 05 s) while the tip's full run repeated exactly twice; after the rebase the tip's and
+    the branch's full runs agree on every play number. Not looked into further.
+- For the user: listen to the five recordings in `docs/backlog/pictures/B104/`: is under water dull and distant
+  enough, are the hum and bubbles right, and is 12 dB down right (the world falls 14 dB at the beach and 17 in a
+  storm once the muffling is counted)?
+
+## B98 Grass in a shader, moving with the wind (2026-11-18, Done)
+- Did: the grass now moves with the wind, all on the graphics card. Everywhere, the land's shader lays soft bands of
+  lighter, paler green (the blades bent over) and darker green over the grass, 9 m along the wind and 45 m across,
+  running downwind at the wind's speed, from the wind the sail feels (the sea's wind and its gusts) and the first
+  trip's gust band, worked out per vertex of the ground (`GrassWind.hlsl`; the bands' phases from `GameClock` in
+  double precision, `GrassPlan.Bands`, so every player sees the same). Near you, shell grass: the ground's grid within
+  30 m of the view drawn 8 more times just above itself (`GrassShells`, `Grass.shader`, the patch picked by
+  `GrassPlan.Near`, plain C# in the core), each shell cut by noise into thin tilted blade tips up to 0.18 m, coloured
+  from the ground's layers (B93), leaning and swaying down the wind, thinning out from 12 to 24 m; none on sand, rock,
+  bare earth, the reef, in the village, on the way to the dock, on the hill path or round the shrine.
+- Proved: pictures `docs/backlog/pictures/B98/` (seed 1, by day): 1 a slope ashore, 2 the grass's edge on the beach,
+  3 from the hilltop, 4 from the sea 300 m off the hill, 5 the first trip's gust running over the hill (four moments,
+  4 s apart: the pale band comes down the wind over the hill and passes), 6 and 7 the same slope in a breeze 3 s
+  apart (the bands have moved). A film of the three (breeze ashore, a gust coming over the hill, from the sea),
+  25 s at 24 fps, made frame by frame on the game clock, was given to the curator (not committed).
+  `GrassPlanTests` (core, 3: the bands follow the clock alone and run on smoothly at each layer's speed; no grass in
+  the village, on the way to the dock, on 219 points of the path or at the shrine, grass on 429 of 441 places of a
+  20 m grid; the patch keeps within the reach of the view and is the same every time).
+  Frame rate, median of three against the tip's median of three on this machine (2560x1440): island 273.3 (274.1,
+  -0.3%), island-ashore 350.0 (355.8, -1.6%), village-night 373.7 (376.6, -0.8%), flax 340.3 (358.3, -5.0%), all
+  within 7%. 12 shells cost flax 11%; 8 is what the rule allows.
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 39 classes); the core tests (164 passed);
+  the quick scripted run (every play line and the run's hash the same, only the slowest frames moved), kept as
+  `tools/tour-quick.txt`; build and two players (`net.mjs` 30: the raft 0.47 m apart at most, 2 players each side,
+  the rudder 35; the builder, a material and the scene changed); frame rate on four island views. Not the full
+  scripted run: no storm, swim or wash-up scene's play is touched and the quick run did not move. Not the long core
+  tests: nothing they test changed. Not the tool tests: no tool's code changed (a views file was added).
+- Not proved: how it looks and moves to the user (pictures and the film). From the sea at 300 m the bands are faint:
+  the hill's grass is a thin strip behind the palms and the beach (picture 4); they show from the hill and ashore.
+- Found on the way: the scene as the builder rebuilds it now (every object's id renumbered, 1987 lines) drew the
+  island views about 5% slower on this machine than the committed scene with the same code (three runs each: ashore
+  336 against 350, flax 338 against 358 without the grass); the committed scene here has only the new field added
+  by hand (`grass`), as the builder writes it. Worth a task: find what the rebuilt scene's order changes (draw order
+  of the islands' parts?) and whether B93's committed rebuilt scene already cost the same.
+  `Graphics.RenderMesh` with `RenderParams.camera = Camera.main` drew nothing in Play mode here, so the shells are
+  drawn for every camera (the sky's reflection probe culls every layer, so it does not draw them).
+- For the user: is the grass tall enough (0.18 m) and the bands strong enough, or too pale in a fresh wind? On the
+  grass a gust shows pale (the blades bend to show their pale side) where on the water it shows dark: is that the
+  right warning sign, or should it darken the grass too?
+
+## B129 Clouds move smoothly, never jump (2026-11-18, Done)
+- Did: found the jump by measurement: the weather maps the clouds read are baked every 0.5 s of game time and were
+  swapped in at once, so with the clock hurried the clouds stepped at every bake. Each new bake now comes in over the
+  next 0.5 s from what was shown (`WeatherMapBlend`, core; moved with the map when the camera crosses a texel; the
+  march's roof the higher of the two); the cirrus, the veils' dimming and the fog's grey follow the weather over
+  0.25 s. The first bake, out of Play mode, a jump of the weather's clock over 300 s and a forced weather show at once;
+  the sea's storm map (the waves, the boats) is unchanged.
+- Proved: still views filmed with the clock stepped one physics step a frame (every frame, 400 frames), the change
+  from frame to frame over the sky measured as the worst 24-pixel patch of a 480x270 picture (grey levels), with
+  which frames a bake landed on. Clock hurried 10x, from the hilltop: before, median 1.06, largest 17.5, at the bakes
+  10.9 on average against 1.1 between (every one of the bakes is a peak, every 0.5 s; the user's own 10x clip shows
+  the same, peaks every 20 frames at one phase); after, median 1.09, largest 4.1, at the bakes 0.9 against 1.2
+  between. At 1x by day: before median 0.61, largest 1.3 at the bakes (0.77 at bakes, 0.75 between: at 1x a bake moves
+  too little to see); after median 0.64, largest 2.0. The storm at 1x (lightning off): before and after median 0.33,
+  largest 0.4 to 1.0, no step. In the user's 1x storm clip every big change is a lightning flash (a flash lights,
+  goes, lights again: B126's ground); away from the flashes the clouds change smoothly (largest 4.9 against 0.32).
+  In real Play mode in the Editor (about 75 fps, 480x270 at 30 a second): 10x before, largest 57 against a median of
+  4.0, twelve peaks 15 shots (0.5 s) apart; after, largest 14 against 4.3, four peaks not at the bakes (birds). 1x
+  before and after: largest 7.7 against 3.0, no peaks. `WeatherMapBlendTests` (core, 6). Films (not committed):
+  the curator's scratchpad `clips/clouds-before.mp4`, `clouds-after.mp4` (10x, 12 s) and `-1x` (5 s).
+  Frame rate, a run each against the tip's run on this machine (2560x1440): fair-sea 313.5 (284.8), sunset 260.5
+  (227.4), storm-far 372.6 (374.5, -0.5%), storm-near 396.1 (387.0); `Sky.Update` costs 0.14 ms a frame against 0.04
+  (the blend of two 128x128 maps on the CPU and their upload).
+- Layers: lint (no errors); compile and the EditMode tests (all passed, 41 classes); the core tests (178 passed); the
+  quick scripted run twice (every play line and the run's hash the same; the slowest frame 95 ms once in one scene,
+  then 90 ms in another: a one-off hitch, not the change), kept as `tools/tour-quick.txt`; frame rate on the four sky
+  views. Not the full scripted run, the long core tests, the tool tests or two players: no play, weather numbers,
+  tool code, startup or MonoBehaviour changed.
+- Not proved: how it looks to the user (the films).
+- Found on the way: the village smoke's whole column changes brightness in one frame now and then (a jump of 20 to 30
+  grey levels in its patch while the clouds beside it do not move; seen at 1x by day); worth a look with B128. After
+  Play mode was stopped and begun again for the films the player was once under water off the village and the
+  camera, set on the hilltop, drew the under-water look (B104's) over the whole picture: the under-water look follows
+  the player, not the camera drawing. Some tall clouds near the horizon draw as flat pale blocks with straight sides
+  (seen from the hilltop at noon; B123's "blocky white bits").
+- For the user: none.

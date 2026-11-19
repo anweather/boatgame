@@ -13,6 +13,8 @@ like a wall, not a billowing cloud. The low clouds beside them look right.
 1. Find the cause (likely too few steps through a tall cloud in `CloudPass.shader`, or its noise
    stretched upward) and make tall clouds billow and soften like the low ones.
 
+Also (found by B129, and B123's "blocky white bits"): tall clouds near the horizon at noon from the hilltop draw as flat pale blocks with straight sides.
+
 ## Done when
 
 - The same view as B81's picture 4 (`tools/sky.mjs`, `tools/shrine-views.txt`), before and after, and

@@ -7,14 +7,14 @@ import * as editor from './lib/editor.mjs';
 import { here, root } from './lib/machine.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--no-sail] [--reflect]
+const usage = `node tools/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--no-sail] [--reflect] [--moments 1]
   --settle: seconds of game time after each press before the numbers; --times: how much faster the game runs while waiting for the wind to come back; --no-after: stop after the presses; --no-sail: leave out the raft under sail in the dead wind;
-  --reflect: by day, at dusk and at night only, a level picture each and the reflection measured, and the stars in the water again with the wind back (the night held)`;
+  --reflect: by day, at dusk and at night only, a level picture each and the reflection measured, and the stars in the water again with the wind back (the night held); --moments: with --reflect, the night's glass measured at that many moments 3 s apart and summed, as the swell's tilt under the view moves the stars up or down the water`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
 const folder = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : null;
-const settle = flag('--settle', 8), times = flag('--times', 8);
+const settle = flag('--settle', 8), times = flag('--times', 8), moments = Math.max(1, flag('--moments', 1));
 const reflect = args.includes('--reflect') && folder;
 const fov = 60;
 const check = readFileSync(path.join(root, 'tools', 'calm.cs'), 'utf8');
@@ -59,11 +59,26 @@ async function level(name, yawFrom, glassHeld = false) {
   const night = name.includes('night');
   if (night) { await r(`${clearSky.replace('return 1;', '')} CalmWater.held = ${glassHeld ? '1f' : '-1f'}; CalmWater.Again(); return 1;`); await editor.frames(240); }
   const shot = await levelShot(name, yawFrom);
+  const shots = [shot];
+  if (night && glassHeld) for (let m = 1; m < moments; m++) {
+    const at = Number(await r('return GameClock.World.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);'));
+    await editor.until(`return GameClock.World >= ${(at + 3).toFixed(2)};`, { seconds: 60, every: 100 });
+    shots.push(await levelShot(`${name}-${m + 1}`, yawFrom));
+  }
   if (night) console.log(`  ${name}, the sky held clear${glassHeld ? ' and the water held glass' : ''}: ${await r(check)}`);
   if (night) await r('Sky.Instance.held = null; CalmWater.held = -1f; CalmWater.Again(); return 1;');
-  console.log(`  ${name}: the water against the sky the same angle above it`);
-  for (const l of py('bands', shot, fov).split('\n')) console.log(`    ${l}`);
-  if (night) console.log(`    ${py('stars', shot, fov, 2, 25)}`);
+  let up = 0, down = 0;
+  for (const [i, s] of shots.entries()) {
+    const at = shots.length > 1 ? `, moment ${i + 1}` : '';
+    console.log(`  ${name}${at}: the water against the sky the same angle above it`);
+    for (const l of py('bands', s, fov).split('\n')) console.log(`    ${l}`);
+    if (!night) continue;
+    const line = py('stars', s, fov, 2, 25);
+    const m = /up: (\d+); in the water .* down: (\d+);/.exec(line);
+    up += Number(m[1]); down += Number(m[2]);
+    console.log(`    ${line}`);
+  }
+  if (shots.length > 1) console.log(`  ${name}, the ${shots.length} moments together: stars 2 to 25 deg up ${up}, in the water ${down}; water / sky ${(down / Math.max(up, 1)).toFixed(2)}`);
 }
 
 async function nearFlash() {

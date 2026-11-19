@@ -21,11 +21,16 @@ Shader "Boat/Smoke"
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; };
 
+            float4 _FogLook;
+
             Varyings Vert(Attributes v)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                float3 world = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(world);
+                float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
                 o.color = v.color;
+                o.color.a *= exp(-far * far);
                 o.uv = float3(v.uv, ComputeFogFactor(o.positionCS.z));
                 return o;
             }

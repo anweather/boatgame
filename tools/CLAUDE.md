@@ -12,10 +12,10 @@ from there.
 
 | Tool | What it proves | Takes |
 |---|---|---|
-| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`); ends "no errors" | seconds |
+| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test; ends "no errors" | seconds |
 | `compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
 | `tests.mjs [--quiet]` | the EditMode tests (`tools/tests.cs`): a line a test, then "all passed"; exits 1 on a failure | |
-| `dotnet test core` | the weather's and the sea's numbers without Unity (below) | seconds |
+| `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
@@ -26,16 +26,17 @@ The rest, each in its area's file:
 - `film.mjs`, `tour-spread.mjs`, `tour-editor.mjs`: below.
 - `weather.mjs`, `pace.mjs`, `storm.mjs`, `tools/weather.cs`:
   `weather-and-storms.md`.
-- `sky.mjs`, `editview.mjs`: `sky-and-light.md`.
-- `surf.mjs`, `lagoon.mjs`, `water.mjs`, `calm.mjs`, `calm.cs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
+- `sky.mjs`, `editview.mjs`, `fog.mjs`: `sky-and-light.md`.
+- `surf.mjs`, `lagoon.mjs`, `water.mjs`, `calm.mjs`, `swell.mjs`, `calm.cs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
   `surf.cs`: `sea-and-waves.md`.
-- `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
+- `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`), `dock.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `landing.mjs`, `washup.mjs`, `glass.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
+- `sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sound.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
-- `jump.mjs`, `looking-down.mjs` (and `own-view.cs`), `wading.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
+- `jump.mjs`, `looking-down.mjs` (and `own-view.cs`), `wading.mjs`, `footing.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
 - `shots.mjs <folder>`: screenshots aboard each boat and from the overview
   camera; leaves Play mode stopped.
@@ -67,7 +68,7 @@ folder and one settings key.
   (`%USERPROFILE%\AppData\Local\Temp` on the PC), naming its holder's folder,
   tool, pid and start time.
 - Taken before they begin by: `bench.mjs`, `film.mjs`, `shots.mjs`,
-  `sky.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
+  `sky.mjs`, `fog.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
   pictures (`sizes`, `seas`, `horizon` with a folder) and its `net` and
   `save`, `landing.mjs`, `net.mjs` and `tour.mjs` (its slowest frames are
   measured through the whole run, and its load would spoil a bench beside it).
@@ -140,7 +141,8 @@ shows what changed.
   dock at night, under water over the reef, the storm and the surf; B09
   `flax`, 3.5 m from a stand of it, and `-no-flax` the same view without;
   B74 `glass` and `glass-night`, the water held glass (`CalmWater.held`)
-  in no wind, by day and at night.
+  in no wind, by day and at night; B66 `fog-sea`, `fog-island` and
+  `fog-night`: `fair-sea`, `island` and `torch-night` in a fog held at its thickest.
   251 to 485 fps at 2560x1440 on an RTX 4080 Super before T06; since T06, the
   median of three runs on the PC 266 (`island`) to 528 (`looking-down`); about
   five minutes; a window opens. The target is 60 fps on an RTX 4070 at 1440p.
@@ -183,18 +185,18 @@ ends with a count a class and the number of classes.
 `dotnet test core` (from the repo's root, .NET 8 or later):
 
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
-  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `SkyFigures.cs`, `SurfPeriods.cs`,
+  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
-  `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs` (T13),
+  `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
   `Boats/BoatWeight.cs`, `BoatStep.cs` (T15) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);
-- runs `StormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
+- runs `StormTests`, `GreatStormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
   `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
-  `SeaAndHullTests`, and the core's own `BoatForceTests` and `HullWaterTests`
+  `BeachPlantTests`, `NightSkyTests`, `WeatherMapBlendTests`, `SeaAndHullTests`, and the core's own `BoatForceTests` and `HullWaterTests`
   (a plain body, `PlainBody`) and `RaftTests` (a raft that floats, sails and
   turns on the core's own rigid body, `core/World/CoreBody.cs`, run as the game
   runs it by `CoreBoat.cs`), and checks the Editor's
@@ -205,6 +207,12 @@ ends with a count a class and the number of classes.
   bits differ, at most 4.6 mm and 1.7 cm/s, while every table printed is
   identical).
 
+The long ones (T17): tests marked `[Category("Long")]` (`FogTests`, `CalmTests`, and single tests
+over about 5 s) and the slow questions in `EditorNumbersTests`' `LongQuestions` are left out by
+`core/Tests/default.runsettings` (`Tests.csproj`'s `RunSettingsFilePath`), so the plain command takes
+under a minute; `dotnet test core --settings core/Tests/long.runsettings` runs only them. The Editor's
+runner (`tools/tests.cs`) does not read categories and runs every test.
+
 What reaches into the engine stays apart in its own file of the same class:
 `Sky.cs` beside `SkyFigures.cs`, `Pace.cs` beside `PaceSettings.cs`,
 `SeaWavesForJobs.cs` (the jobs' and the surf's Unity maths),
@@ -212,8 +220,8 @@ What reaches into the engine stays apart in its own file of the same class:
 `HullShape.cs` (the meshes) beside `HullPlan.cs` (the shell's numbers),
 `Hull.cs` (the mesh, the settings, the Rigidbody) beside `HullWater.cs` (the
 sums), `UnityBody.cs` beside `IBody.cs`, `Boat.cs` (the Rigidbody, the
-transforms, the sea and islands found, the look) beside `BoatStep.cs` and
-`BoatWeight.cs`. A file
+transforms, the sea and islands found, the berth's hold at the dock, the look)
+beside `BoatStep.cs` and `BoatWeight.cs`. A file
 added to the core must not touch the engine; one that does breaks
 `dotnet build core`.
 

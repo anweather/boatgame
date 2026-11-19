@@ -69,6 +69,7 @@ Shader "Boat/Sea"
             #include "SeaWaves.hlsl"
             #include "CloudShadow.hlsl"
             #include "Underwater.hlsl"
+            #include "StarField.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
@@ -79,6 +80,7 @@ Shader "Boat/Sea"
 
             // Fires near the water (Land/Village): where each is (xyz) and how bright (w; 0: none), and their colour.
             float4 _FireAt[4];
+            float4 _FogLook;
             half4 _FireColor;
 
             // The small waves (Sea.cs): rg a slope (x, z), b a height (0..1); it tiles.
@@ -108,7 +110,8 @@ Shader "Boat/Sea"
             float4 _SeaBreeze4[4], _SeaBreezeWay4[4];
             float4 _SeaFlashAt;
             float4 _SeaFarFlash;
-            static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.7, StarsInGlass = 0.6, NightSkyBelow = 0.1, StarSpread = 1.5, StarStreak = 4.5;
+            static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.85, NightMirrorMost = 0.97, NightMirrorPower = 0.6;
+            static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             float4 _SeaStreakA, _SeaStreakB; // two fixed ways near the wind's: its cos and sin, its share, how far the streaks have run (m)
             float4 _SeaCalmBy[64];
@@ -138,6 +141,7 @@ Shader "Boat/Sea"
                 float4 surf : TEXCOORD2; // Jacobian, the crest's lift (m), distance from the view (m), depth (m)
                 half fogFactor : TEXCOORD3;
                 float4 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's; zw: where this water rests
+                float3 swell : TEXCOORD5;
             };
 
             // The ripples' slope (dy/dx, dy/dz) and the wake's foam at a place.
@@ -346,11 +350,16 @@ Shader "Boat/Sea"
                 return saturate(kept * 4.0) * (1.0 - smoothstep(FarFlashBelow, FarFlashGone, ray.y));
             }
 
+            bool ScreenFlipped(float3 from, float2 screen)
+            {
+                float2 own = ComputeNormalizedDeviceCoordinates(from, GetWorldToHClipMatrix());
+                return abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
+            }
+
             half4 SkyOnScreen(float3 from, float3 ray, float2 screen, out float2 uv)
             {
                 uv = 0.0;
-                float2 own = ComputeNormalizedDeviceCoordinates(from, GetWorldToHClipMatrix());
-                bool flip = abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
+                bool flip = ScreenFlipped(from, screen);
                 float3 far = _WorldSpaceCameraPos + ray * 50000.0;
                 if (LinearEyeDepth(far, GetWorldToViewMatrix()) < 1.0) return 0.0;
                 uv = ComputeNormalizedDeviceCoordinates(far, GetWorldToHClipMatrix());
@@ -368,19 +377,75 @@ Shader "Boat/Sea"
                 return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb, inside);
             }
 
-            half3 BrightestNear(float2 uv, half3 here)
+            half3 WithoutStars(float2 uv, half3 here, float aside)
             {
-                float2 px = _ScreenSize.zw;
-                half3 most = here;
-                most = max(most, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv + float2(StarSpread * px.x, 0.0), 0).rgb);
-                most = max(most, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv - float2(StarSpread * px.x, 0.0), 0).rgb);
-                [unroll] for (int k = 1; k <= 3; k++)
+                float2 step = float2(aside * _ScreenSize.z, 0.0);
+                half3 round = max(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv + step, 0).rgb, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv - step, 0).rgb);
+                return min(here, round);
+            }
+
+            half3 StarOnScreen(float3 way, bool flip, float aside)
+            {
+                float3 far = _WorldSpaceCameraPos + way * 50000.0;
+                if (LinearEyeDepth(far, GetWorldToViewMatrix()) < 1.0) return 0.0;
+                float2 uv = ComputeNormalizedDeviceCoordinates(far, GetWorldToHClipMatrix());
+                if (flip) uv.y = 1.0 - uv.y;
+                if (any(uv < 0.0) || any(uv > 1.0)) return 0.0;
+                float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
+            #if UNITY_REVERSED_Z
+                if (raw > 1e-6) return 0.0;
+            #else
+                if (raw < 1.0 - 1e-6) return 0.0;
+            #endif
+                half3 peak = SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb;
+                return max(peak - WithoutStars(uv, peak, aside), 0.0);
+            }
+
+            float PixelsAwaySquared(float3 off, float3 sx, float3 sy, float pixel)
+            {
+                float ease = StarEase * pixel * pixel;
+                float xx = dot(sx, sx) + ease, yy = dot(sy, sy) + ease, xy = dot(sx, sy);
+                float rx = dot(sx, off), ry = dot(sy, off);
+                float det = xx * yy - xy * xy;
+                float a = (yy * rx - xy * ry) / det, b = (xx * ry - xy * rx) / det;
+                float3 left = off - a * sx - b * sy;
+                return a * a + b * b + dot(left, left) / (pixel * pixel);
+            }
+
+            half3 StarSpot(float3 star, float3 s, float3 sx, float3 sy, float pixel, float radius, bool flip)
+            {
+                float glow = exp(-PixelsAwaySquared(star - s, sx, sy, pixel) / (radius * radius));
+                if (glow < 0.01) return 0.0;
+                return StarOnScreen(FromStars(star), flip, StarAside * radius) * glow;
+            }
+
+            half3 StarsInWater(float3 ray, float3 rayDx, float3 rayDy, bool flip, float pixel)
+            {
+                float3 s = ToStars(ray), sx = ToStars(rayDx), sy = ToStars(rayDy);
+                float spread = sqrt(max(dot(sx, sx), dot(sy, sy))) / pixel;
+                float kept = 1.0 - smoothstep(StarsKeptTo, StarsGoneAt, spread);
+                if (kept <= 0.0) return 0.0;
+                float2 uv;
+                float face;
+                StarFace(s, uv, face);
+                float size = max(StarSmallest, StarSkyWidth * pixel) / pixel;
+                half3 seen = 0.0;
+                float2 off;
+                float3 h;
+                if (StarInCell(uv, face, StarCellsCoarse, StarShareCoarse, off, h))
                 {
-                    float down = StarStreak * k / 3.0 * px.y;
-                    most = max(most, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv + float2(0.0, down), 0).rgb);
-                    most = max(most, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv - float2(0.0, down), 0).rgb);
+                    float3 star = StarOffFace(uv - off, face);
+                    float3 a = abs(star);
+                    seen += StarSpot(star, s, sx, sy, pixel, size * StarCoarseLarger * max(a.x, max(a.y, a.z)), flip);
                 }
-                return most;
+                if (StarInCell(uv, face, StarCellsFine, StarShareFine, off, h))
+                {
+                    float3 star = StarOffFace(uv - off, face);
+                    float3 a = abs(star);
+                    seen += StarSpot(star, s, sx, sy, pixel, size * max(a.x, max(a.y, a.z)), flip);
+                }
+                seen += StarSpot(ToStars(_StarPole), s, sx, sy, pixel, size * 1.41421356, flip);
+                return seen * kept;
             }
 
             // The foam's holes: three sizes of bubble (Sea.Lace), laid a number of times bigger.
@@ -405,6 +470,7 @@ Shader "Boat/Sea"
                 o.positionWS = p;
                 o.positionCS = TransformWorldToHClip(p);
                 o.normalWS = n;
+                o.swell = SeaLongSlope(input.positionOS.xz, StarSwellShortest);
                 o.surf = float4(jacobian, offset.y, seenFrom, bedUnder);
                 o.local = float4(input.positionOS.xz + offset.xz, input.positionOS.xz);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
@@ -577,8 +643,13 @@ Shader "Boat/Sea"
                 float3 mirrored = reflect(-v, n);
                 mirrored.y = abs(mirrored.y);
                 mirrored = normalize(mirrored + float3(0.0, 1.0, 0.0) * 2.5 * alpha * (1.0 - nv));
+                float2 starSwell = input.swell.xy * StarSwellShare * saturate(v.y * v.y / (StarFoldBy * input.swell.z * max(_WorldSpaceCameraPos.y - p.y, 0.5) + 1e-6));
+                float3 starRay = reflect(-v, normalize(float3(-starSwell.x, 1.0, -starSwell.y)));
+                starRay.y = abs(starRay.y);
+                float3 starRayDx = ddx(starRay), starRayDy = ddy(starRay);
                 half3 sky = GlossyEnvironmentReflection(mirrored, p, sqrt(alpha), 1.0, GetNormalizedScreenSpaceUV(input.positionCS));
                 float sharp = saturate((SharpSkyBelow - alpha) / SharpSkyFade);
+                float night = saturate(_Night.x);
                 half3 points = 0.0;
                 [branch] if (sharp > 0.0)
                 {
@@ -588,8 +659,13 @@ Shader "Boat/Sea"
                     float lit = FarFlashAlong(mirrored, glow);
                     half3 unlit = min(open.rgb, sky * FarFlashNoBrighter);
                     open.rgb = lerp(open.rgb, unlit * (1.0 + glow * half3(0.72, 0.82, 1.0)), lit);
-                    float night = saturate(1.0 - dot(sky, half3(0.2126, 0.7152, 0.0722)) / NightSkyBelow);
-                    [branch] if (night * open.a > 0.0) points = max(BrightestNear(openAt, open.rgb) - sky * 1.2, 0.0) * (open.a * sharp * night * (1.0 - lit));
+                    [branch] if (night > 0.001)
+                    {
+                        float pixel = 2.0 / (abs(UNITY_MATRIX_P._m11) * _ScreenSize.y);
+                        float aside = StarAside * StarCoarseLarger * max(StarSmallest, StarSkyWidth * pixel) / pixel;
+                        if (open.a > 0.0) open.rgb = lerp(open.rgb, WithoutStars(openAt, open.rgb, aside), night);
+                        points = StarsInWater(starRay, starRayDx, starRayDy, ScreenFlipped(p, screen), pixel) * (sharp * night * (1.0 - lit));
+                    }
                     sky = lerp(sky, open.rgb, open.a * sharp);
                 }
                 // Things in the water (an island, its palms, a boat), where the water is smooth enough to
@@ -603,9 +679,11 @@ Shader "Boat/Sea"
                     sky = lerp(sky, thing.rgb, thing.a * saturate(1.0 - alpha / 0.3));
                     points *= 1.0 - thing.a;
                 }
-                float mirrorShare = min(saturate(fresnel), lerp(1.0, GlassMirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
+                float mirrorMost = lerp(GlassMirrorMost, NightMirrorMost, night);
+                float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
+                float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 color = lerp(color, sky, mirrorShare);
-                color += points * max(StarsInGlass - mirrorShare, 0.0);
+                color += points;
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
                 float d = nh * nh * (mss - 1.0) + 1.0;
@@ -637,7 +715,8 @@ Shader "Boat/Sea"
                     float spread = fmss / (PI * fd * fd);
                     float both = 0.5 / max(fnl * (nv * (1.0 - alpha) + alpha) + nv * (fnl * (1.0 - alpha) + alpha), 1e-3);
                     float shine = min(spread * both * (0.02 + 0.98 * pow(1.0 - flh, 5.0)) * fnl, 40.0);
-                    color += _FireColor.rgb * (_FireAt[f].w * shine * 260.0 / (away * away + 120.0));
+                    float fogged = _FogLook.y * away;
+                    color += _FireColor.rgb * (_FireAt[f].w * shine * 260.0 / (away * away + 120.0) * exp(-fogged * fogged));
                 }
 
                 // Foam: where the crest folds over, torn up by the small waves' heights, and a thinner lace

@@ -143,6 +143,7 @@ public class Castaway : MonoBehaviour
         Flax.Hidden = System.Array.IndexOf(args, "-no-flax") >= 0;
         Torches.ReadFlags(args);
         IslandRocks.Hidden = System.Array.IndexOf(args, "-no-rocks") >= 0;
+        GrassShells.Hidden = System.Array.IndexOf(args, "-no-grass") >= 0;
         // (The screen's size and full screen or not are the player's settings: Play/Settings, from PauseMenu.)
     }
 
@@ -367,6 +368,10 @@ public class Castaway : MonoBehaviour
         solid.radius = 0.13f;
         solid.height = 4f;
         items[items.Length - 1] = things.Add(mast, LooseKind.Mast, 30f, 0.13f, items.Length - 1);
+        var mouldAt = edge + side * 7.2f - way * 2.6f;
+        mouldAt.y = plan.Height(new Vector2(mouldAt.x, mouldAt.z)) + Moulds.Height * 0.5f + 0.05f;
+        Moulds.SetPlace(Moulds.ByTheWreck, mouldAt);
+        things.MakeMoulds();
         // The wreck: what is left of it, in the sand.
         for (int i = 0; i < 5; i++)
         {

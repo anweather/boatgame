@@ -9,6 +9,22 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
 - `Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables,
   the sky marched per pixel, the sun coloured by the air, the view adjusting
   at dusk.
+- The weather the clouds read (`Sky.StartRegion`, `Region`): 128 by 128
+  texels a kilometre across round the camera, baked every 0.5 s of game time
+  (16 rows a frame). A bake is never shown at once (B129, `WeatherMapBlend`,
+  plain C#, `WeatherMapBlendTests`): the maps the clouds, the cloud shadows
+  and the sea's colour read (`_CloudRegion`, `_CloudRegion2`) go from what
+  was shown to the new bake over the next 0.5 s (`BakesBlendOver`), the old
+  one moved with the map when the camera crosses a texel; the roof the march
+  stops under (`Ceilings`) is the higher of the two. The cirrus, the veils'
+  dimming of the sun and the fog's grey follow the weather where the camera is
+  over 0.25 s (`HereFollows`). The first bake, a bake out of Play mode, a jump
+  of the weather's clock of more than 300 s (`WeatherJumpSnaps`, a tool
+  setting the clock) and a change of `force` or `held` show at once. The
+  sea's own storm map (`_SeaStorms`, `StormAt`) still takes each bake as it
+  comes, so the waves and the boats are as before. Before B129 each bake
+  stepped the clouds: at the clock hurried ten times a 0.5 s jump of up to
+  20 grey levels in a patch of sky, every bake.
 - The day and the night (D15, in `Sky`): the hour from the shared clock, as
   long a day as the pace says (20 minutes by default, `weather-and-storms.md`);
   the moon, its small moon and the stars. `9` and `0` move the day on or back.
@@ -16,6 +32,21 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
 - `Sky`: the sky and its clouds, from the seed, drifting with the wind.
   `Sky.cs` reaches into the engine; `SkyFigures.cs` beside it builds without
   Unity.
+- The sky to steer by (H03; plan only so far, `NightStars.cs` and `SkyFigures.cs`,
+  proved by `NightSkyTests` in the core): `NightStars.Plan(seed, latitude)`
+  gives the pole star (0.4 degrees off the pole, the way off from the seed:
+  it drifts 0.8 degrees over a night; 1.25 times the shine of the brightest of
+  its ten nearest stars and the pointers) and three pointer stars on one great
+  circle through it, 5, 8 and 11 degrees out (3 apart, the pole star one and
+  two thirds steps on), its bearing round the pole from the seed.
+  `NightStars.Scatter(seed)` is `Sky.shader`'s two sheets of stars worked out
+  on the CPU (`StarHash`, `StarSheet`): change one, change the other.
+  `NightStars.ToWorld` turns a star by the day as `Sky.NightSky` does.
+  `Sky.SunRiseAndSet(day, latitude, yearDays)` gives the hours and bearings of
+  sunrise and sunset (6 h at 90 degrees, 18 h at 270 while `SeasonTilt` is 0),
+  `Sky.SunBearingAt(altitude, rising, latitude)` the disc's bearing a few
+  degrees up (90.5 at 2, 91.3 at 5, 92.7 at 10). Not yet drawn: the shader
+  still puts its one pole star exactly at `_StarPole` with no pointers.
 - Shaders:
   - `Sky.shader`: the skybox (the air, cirrus, and the clouds composited).
   - `SkyCommon.hlsl`: the shared air and cloud code.
@@ -99,6 +130,54 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   `_FlashPlace.w` is 0.) The sea's flash (`_SeaFlash`) and the lightning's
   lamp on the boat are not the sky's: `weather-and-storms.md`.
 
+## Fog as it looks (B66)
+
+`SkyFog.cs` (the sky's part), drawn from how far the weather says you see
+where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
+
+- **How thick:** the fog's share (`Sky.ShareOf`: 0 in clear air, 1 at
+  `fogSee`, on B60's log scale) is followed over half a second, and its look
+  is the share to the power 1.5 (`LookOf`; the haze's 3 km share of 0.35
+  draws 0.2). The distance drawn (`SeenAt`, `FogSeen`) goes from the clear
+  air's own (the scene's haze, 1.6 km) to `fogSee` along the same log scale,
+  and the scene's fog (exponential squared) is set so a dark shape's
+  contrast falls to 5% there (`Told`, 1.73 over the distance). The scene's
+  fog is the larger of that and the weather's own haze (rain, dark).
+- **Its colour:** the scene's fog colour goes toward a flat grey of the same
+  brightness as the look grows; the sun's light is cut by the fog over it,
+  `exp(-depth / sin(sun's height))` with `depth` `SkyDepthInFog` (3) times
+  the look cubed (`SunThroughFog`), so by day the light is flat and comes
+  from the grey sky.
+- **The sky** (`Sky.shader`) is mixed toward the fog's colour by the same
+  depth along the view (`_FogLook.z`), so the sky closes over in fog, its
+  horizon softens in the haze, and the sun shows as a pale disc. In clear air
+  the depth is 0 and nothing changes.
+- **What is lost as a shape:** the flames' specks (`Flame.shader`), the smoke
+  (`Smoke.shader`) and a fire's light on the water (`Sea.shader`) fade with
+  the fog's added density (`_FogLook.y`, `FogAdded`: the part above the clear
+  air's, so nothing changes out of fog).
+- **Lights glow** (`Village`): the fire's glow (`GlowThrough`, `GlowAt`:
+  the look times `exp(-distance / (GlowReach * FogSeen))`, `GlowReach` 2.5)
+  is drawn round it as a blur `GlowWide` (0.08) of the distance across, and
+  so is each burning torch's (half as bright, 0.6 as wide). The glow's
+  material (`_FogThrough` 1) is not faded with the shapes.
+- **The grey wall** (`FogWall`, `Boat/Fog Wall`): while a haze is up where
+  the camera is (`Sky.BankHere.haze`), 32 ways round it are each searched
+  out to 1.2 km for fog (`Fog.At`, two ways a frame), and a band 80 m high
+  stands on the water where the fog first reaches 0.5, in a grey a little
+  darker than the fog's (`WallBright`), hazed by half the scene's fog
+  (`WallHazed`), with ragged tops. It fades as the fog closes in round the
+  camera (by the look). `Sky.WallAt(way, out far)` reads it.
+- **Bench views** (`BenchViews`): `fog-sea`, `fog-island` and `fog-night`
+  hold a fog at its thickest (`Sky.heldFog`).
+- `node tools/fog.mjs tell`: a fog brought over the raft and held at its
+  thickest; a dark post on the sea at 20 to 200 m, its contrast against the
+  fog beside it, and where it is told (5%) against the setting.
+  `fog.mjs glow`: the raft set 40 to 320 m out from the village's fire, lit,
+  and how much brighter the glow is than the fog round it.
+  `fog.mjs shots <folder>`: the grey wall coming, the village and the sun in
+  it, the fire through it at night.
+
 ## The Editor's view out of Play mode (B58)
 
 It draws as the game does. Out of Play mode nothing ticks but when the scene
@@ -156,6 +235,12 @@ recompile (blocky clouds, the sea without its sky): run it again.
   high veil and cirrus) at 2 below, 2, 5 and 10 up. sky.mjs leaves Play
   mode running unless given `--stop`: stop it before a bench, or the bench
   is slowed.
+- Clouds that jump (B129): film a still view with the clock stepped one
+  physics step a frame, every frame, and measure the change from frame to
+  frame over the sky, the worst 24-pixel patch of a 480 by 270 picture
+  against its median; a step every 0.5 s of game time means the bakes. A
+  bird or the village smoke in the view makes peaks of its own; lightning
+  makes the biggest (keep it off: `Lightning` disabled, `_FlashColor` 0).
 - `node tools/storm.mjs glow <folder> [--hours 15,21]`: how much a flash
   brightens the sky (B78). Lightning off and the clock held, a flash set by
   hand at full light 3 km off in the forced storm, and at the middle of a

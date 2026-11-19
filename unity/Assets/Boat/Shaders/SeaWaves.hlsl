@@ -200,6 +200,19 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     normal = normalize(cross(dz, dx));
 }
 
+float3 SeaLongSlope(float2 x0, float shortest)
+{
+    float3 slopeAndBend = 0;
+    for (int i = 0; i < _SeaWaveCount; i++)
+    {
+        float4 A = _SeaWaveSetA[i];
+        if (A.z > 6.2831853 / shortest) continue;
+        slopeAndBend.xy += A.xy * A.w * A.z * cos(A.z * dot(A.xy, x0) - _SeaWaveSetB[i].y);
+        slopeAndBend.z += A.w * A.z * A.z;
+    }
+    return slopeAndBend * SeaRough(x0 + _SeaOrigin.xy);
+}
+
 float3 SeaSurface(float2 local, float2 restWorld, float spacing, out float3 offset, out float3 normal, out float jacobian, out float4 bed)
 {
     SeaDisplace(local, spacing, offset, normal, jacobian);

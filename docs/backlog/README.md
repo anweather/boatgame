@@ -91,6 +91,14 @@ machine with .NET 8 or later and git but no Unity can work on them.
   (linked, not copied) with stand-ins for Unity's maths (`core/UnityMath/`),
   and runs the Editor's pure tests (storms, weather, islands) and checks the
   Editor's own answers (`core/Tests/editor-numbers.txt`).
+- **The long ones (T17):** a test or class marked `[Category("Long")]` (and the slow questions in
+  `EditorNumbersTests`' `LongQuestions`) is skipped by the plain `dotnet test core`
+  (`core/Tests/default.runsettings`, under a minute), and run alone by
+  `dotnet test core --settings core/Tests/long.runsettings` (about 7 minutes). Mark a new core test
+  long when it takes over about 5 s, or when its class's shared tables do; never weaken one to make
+  it fast. The Editor's runner (`tools/tests.cs`) ignores the category and runs every test.
+- Tests print with `TestContext.Out?.WriteLine`; `node tools/lint.mjs` fails `TestContext.WriteLine(`
+  in a test file (it throws in the Editor's runner).
 - `node tools/weather.mjs ... --core` prints the weather's tables (`storms`,
   `home`, `waves`, `script`, the weather ahead) from the .NET build.
 - **It is still checked in the Editor before a merge.** A change to that
@@ -99,6 +107,19 @@ machine with .NET 8 or later and git but no Unity can work on them.
   tools/weather.mjs kept`) and committed; `weather.mjs ... --both` says
   where the two differ. Anything that needs the engine (the sea as it is in
   play, the hulls, the sky's look, the scripted run) needs a Unity machine.
+
+### Merging branches built without Unity, in a batch (the user, 2026-11-18)
+
+Cloud and core builders push `claude/<id>-...` or `task/<id>-...` branches and never merge. A Unity
+machine merges them **as a batch**: put every waiting branch onto the tip together (rebase or merge each
+in, resolving conflicts), then run the checks **once** on the whole: compile, EditMode tests, `dotnet
+test core` and its long ones (`dotnet test core --settings core/Tests/long.runsettings`), lint, the quick scripted run (and the full run and two players when any of them touches
+play). If all pass, push the lot. If something fails, **bisect**: drop half the branches, check again,
+and so on until the one at fault is found; merge the rest and hand that one back to the curator. A batch
+waits for no new branch once its checks have started. A failure the merger can fix in a line or two (a
+test that fails only in the Editor's runner, a csproj listing) is fixed in its own commit, not bisected.
+Core tests print with `TestContext.Out?.WriteLine`, never `TestContext.WriteLine` (it throws in the
+Editor's runner, `tools/tests.cs`, but passes in `dotnet test`; `node tools/lint.mjs` fails it).
 
 ## Before you start
 
@@ -153,9 +174,9 @@ change touches; the table says which. Say in the log which layers you ran
 
 | Layer | Takes | Catches | Run it when |
 |---|---|---|---|
-| Lint (`node tools/lint.mjs`) | seconds | comments in code, reads of Unity's time | always (the commit hook runs it) |
+| Lint (`node tools/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test | always (the commit hook runs it) |
 | Compile and EditMode tests (`compile.mjs`, `tests.mjs --quiet`) | 1 to 2 min | broken code, broken rules of the world | any C# or shader change |
-| The core tests (`dotnet test core`) | seconds | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast |
+| The core tests (`dotnet test core`) | under a minute; the long ones (`--settings core/Tests/long.runsettings`) about 7 min | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge |
 | Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |
 | The quick scripted run (`tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04) |
 | The full scripted run (`tour.mjs`) | about 3 min | the scenes the quick run leaves out (storms, swimming, washed up, the woven sail) | the change touches one of those scenes, or the quick run moved; and as every task's starting baseline, which catches what the task before it let through |

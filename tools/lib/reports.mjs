@@ -445,6 +445,41 @@ export function torch(logs) {
   ];
 }
 
+export function castles(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CASTLES clock=(\d+) \w+ has (\d+) heaps: (.*); the mould (\w+) (\S+)$/.exec(l)).filter(Boolean).map((m) => [m[1], { heaps: m[3] === '-' ? [] : m[3].split(';').map((t) => { const [id, height, kind, x, z] = t.split(','); return { id, height: parseFloat(height), castle: kind === 'castle', x: parseFloat(x), z: parseFloat(z) }; }), mould: m[4], mouldAt: m[5].split(',').map(Number) }]));
+  const host = rowsOf(logs.host), joiner = rowsOf(logs.client);
+  const steps = linesOf(logs.client).filter((l) => /NET CASTLES the joiner /.test(l)).map((l) => /the joiner (.*)$/.exec(l)[1]);
+  if (!steps.length) return ['castles: the joiner did nothing'];
+  const story = (rows) => {
+    let tallest = 0, castle = false, knocked = false;
+    for (const r of rows.values()) for (const h of r.heaps) {
+      tallest = Math.max(tallest, h.height);
+      if (h.castle) castle = true;
+      else if (castle) knocked = true;
+    }
+    return { tallest, castle, knocked };
+  };
+  let both = 0, same = 0, apart = 0;
+  for (const [clock, j] of joiner) {
+    const h = host.get(clock);
+    if (!h) continue;
+    both++;
+    const agree = j.heaps.length === h.heaps.length && j.heaps.every((p, i) => p.id === h.heaps[i].id && p.castle === h.heaps[i].castle && Math.abs(p.height - h.heaps[i].height) < 0.005);
+    if (agree) same++;
+    for (const p of j.heaps) for (const q of h.heaps) if (q.id === p.id) apart = Math.max(apart, Math.hypot(q.x - p.x, q.z - p.z));
+  }
+  const sj = story(joiner), sh = story(host);
+  const lastJ = [...joiner.values()].at(-1), lastH = [...host.values()].at(-1);
+  const say = (st) => `heaped to ${f(st.tallest, 2)} m, ${st.castle ? 'a castle stamped' : 'no castle'}, ${st.knocked ? 'then knocked down' : 'never knocked down'}`;
+  const mouldGap = lastJ && lastH ? Math.hypot(lastJ.mouldAt[0] - lastH.mouldAt[0], lastJ.mouldAt[2] - lastH.mouldAt[2]) : NaN;
+  return [
+    `castles: the joiner ${steps.join(', then ')}`,
+    `castles: on the joiner's machine ${say(sj)}; on the host's ${say(sh)}`,
+    `castles: at ${same} of ${both} moments of the shared clock both machines had the same heaps (ids, heights, castle or mound), the same heap at most ${f(apart, 2)} m apart`,
+    `castles: at the end the joiner had ${lastJ ? lastJ.heaps.length : 0} heaps and the host ${lastH ? lastH.heaps.length : 0}; the mould ${lastJ ? lastJ.mould : '-'} on the joiner's, ${lastH ? lastH.mould : '-'} on the host's, ${f(mouldGap, 2)} m apart`,
+  ];
+}
+
 export function prints(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET PRINTS clock=(\d+) \w+ has (\d+) of the joiner's prints, (\d+) being taken; laid here (\d+), taken here (\d+); at (.*)$/.exec(l)).filter(Boolean).map((m) => [m[1], { kept: Number(m[2]), taking: Number(m[3]), laid: Number(m[4]), taken: Number(m[5]), at: m[6] === '-' ? [] : m[6].split(';').map((p) => { const [x, y, z, foot] = p.split(','); return { x: parseFloat(x), y: parseFloat(y), z: parseFloat(z), foot }; }) }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);

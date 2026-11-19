@@ -271,6 +271,7 @@ public class Boat : MonoBehaviour
         Step.tieLength = TieLength;
         Step.painterCleat = painterCleat;
         if (Step.Step(design, row, throttle, steer, bailing, manned, dt)) BreakMast();
+        if (TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
     }
 
     // The craft's weight and balance: every hull's own, the water in each, the beams. A lone boat's

@@ -1,7 +1,8 @@
 using System.Linq;
+using UnityEditor;
 using UnityEngine;
 
-// The sound's checks for tools/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played at a distance in front of the ears as a voice through Vivox is (NetVoice.Configure, VoiceMeter), plain or through the horn, and every sound the game makes alone at one metre at its loudest.
+// The sound's checks for tools/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played at a distance in front of the ears as a voice through Vivox is (NetVoice.Configure, VoiceMeter), plain or through the horn, and every sound the game makes alone at one metre at its loudest; under water (B104), a place to swim over water of a depth, a watch on the dulling as it comes and goes, and a recording's largest jump between two samples (a click).
 public static class SoundCheck
 {
     public const float SpeechDb = -18f;
@@ -90,7 +91,8 @@ public static class SoundCheck
             ("Into the water", "going into the water from a deck, a jump or a dive (wading in, half)", DeedSound.WaterLevel),
             ("Out of the water", "coming out of the water", DeedSound.WaterLevel * 0.7f),
             ("Stroke", "a swimming stroke, each 1.1 m swum", DeedSound.StrokeLevel),
-            ("Under", "the rumble under water", DeedSound.UnderLevel),
+            ("Under", "the rumble and hum under water, before the ears' dulling (12 dB down)", DeedSound.UnderLevel),
+            ("Bubbles", "one's own breath going out under water, each 2.8 to 4.2 s, before the ears' dulling", DeedSound.BubbleLevel),
             ("Sail: flap", "the sail flapping while it luffs, by the wind on it", DeedSound.SailLevel),
             ("Sail: fill", "the sail filling after a luff", DeedSound.SailLevel),
             ("Sail: halyard", "the line as the sail is hauled up or let down", DeedSound.SailLevel * 0.7f),
@@ -115,7 +117,7 @@ public static class SoundCheck
             var d = Voices.Data(clip);
             float rms = Noise.Rms(d), peak = d.Max(Mathf.Abs);
             lines.AppendLine(string.Format(inv, "{0}: {1:0} dB, peak {2:0} dB ({3:0.0} s{4}) | {5}", name, Noise.Db(rms * volume * Voices.Master), Noise.Db(peak * volume * Voices.Master),
-                d.Length / (float)Noise.Rate, clip.name.StartsWith("Step") || clip.name == "Wade" || clip.name.StartsWith("Cry") || clip.name.StartsWith("Log") || clip.name.StartsWith("Oar") || clip.name.Contains("splash") || clip.name.Contains("fill") || clip.name.Contains("water") || clip.name == "Stroke" || clip.name == "Landing" || clip.name.StartsWith("Thunder") ? ", once" : ", a loop", what));
+                d.Length / (float)Noise.Rate, clip.name.StartsWith("Step") || clip.name == "Wade" || clip.name.StartsWith("Cry") || clip.name.StartsWith("Log") || clip.name.StartsWith("Oar") || clip.name.Contains("splash") || clip.name.Contains("fill") || clip.name.Contains("water") || clip.name == "Stroke" || clip.name == "Landing" || clip.name.StartsWith("Thunder") || clip.name == "Bubbles" ? ", once" : ", a loop", what));
         }
         return lines.ToString().TrimEnd();
     }
@@ -156,6 +158,104 @@ public static class SoundCheck
         });
         s.TestMove(new Vector2(0f, 1f));
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, "wading {0:0.00} m deep, {1:0} m from where it stood", sea.level - best.y, nearest);
+    }
+
+    public static string SwimAt(float depth)
+    {
+        var s = Sailor.Mine;
+        var sea = Sea.Instance;
+        var isles = Islands.Instance;
+        if (s == null || sea == null || isles == null) return "no sailor, sea or islands";
+        var from = s.transform.position;
+        float Ground(Vector3 p) => isles.HeightAt(new Vector2(p.x, p.z));
+        Vector3 best = from;
+        float nearest = float.MaxValue;
+        for (float r = 4f; r <= 300f; r += 4f)
+            for (int k = 0; k < 72; k++)
+            {
+                float a = k * Mathf.PI * 2f / 72f;
+                var p = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
+                if (Mathf.Abs(sea.level - Ground(p) - depth) > 0.15f || sea.level - Ground(p + (p - from).normalized * 12f) < depth) continue;
+                if (r < nearest) { nearest = r; best = p; }
+            }
+        if (nearest == float.MaxValue) return "no water that deep within 300 m";
+        var away = best - from;
+        best.y = sea.HeightAt(best) + s.headAbove - s.standHeight - 0.05f;
+        s.Strand(best, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg);
+        s.TestLook(() => null);
+        s.TestMove(Vector2.zero);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "swimming over {0:0.0} m of water, {1:0} m from where it stood", sea.level - Ground(best), nearest);
+    }
+
+    static readonly System.Collections.Generic.List<(float t, float eyes, bool under, float amount)> watched = new();
+    static int turnsBefore;
+
+    public static void Watch()
+    {
+        EditorApplication.update -= Look;
+        watched.Clear();
+        turnsBefore = UnderEar.Now.Turns;
+        EditorApplication.update += Look;
+    }
+
+    static void Look()
+    {
+        var s = Sailor.Mine;
+        if (!Application.isPlaying || s == null)
+        {
+            EditorApplication.update -= Look;
+            return;
+        }
+        float t = GameClock.Time;
+        if (watched.Count > 0 && watched[watched.Count - 1].t >= t) return;
+        watched.Add((t, s.Under, UnderEar.Now.Under, UnderEar.Now.Amount));
+    }
+
+    public static string Watched()
+    {
+        EditorApplication.update -= Look;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (watched.Count < 2) return "nothing watched";
+        float from = watched[0].t, to = watched[watched.Count - 1].t, underFor = 0f;
+        float fully = -1f, wentUp = -1f, clear = -1f, wentDown = -1f;
+        for (int i = 1; i < watched.Count; i++)
+        {
+            var (t, _, under, amount) = watched[i];
+            if (under) underFor += t - watched[i - 1].t;
+            if (under && !watched[i - 1].under && wentDown < 0f) wentDown = t;
+            if (wentDown >= 0f && fully < 0f && amount > 0.9f) fully = t;
+            if (!under && watched[i - 1].under) { wentUp = t; clear = -1f; }
+            if (wentUp >= 0f && clear < 0f && amount < 0.05f) clear = t;
+        }
+        string said = string.Format(inv, "over {0:0.0} s of game time the dulling turned {1} times, under for {2:0.0} s, the eyes {3:0.00} to {4:0.00} m down",
+            to - from, UnderEar.Now.Turns - turnsBefore, underFor, watched.Min(w => w.eyes), watched.Max(w => w.eyes));
+        if (wentDown >= 0f) said += fully >= 0f ? string.Format(inv, "; went under {0:0.0} s in, 90% dulled {1:0.00} s after", wentDown - from, fully - wentDown) : string.Format(inv, "; went under {0:0.0} s in", wentDown - from);
+        if (wentUp >= 0f) said += clear >= 0f ? string.Format(inv, "; came up {0:0.0} s in, clear (under 5%) {1:0.00} s after", wentUp - from, clear - wentUp) : string.Format(inv, "; came up {0:0.0} s in, still dulled at the end", wentUp - from);
+        return said;
+    }
+
+    public static string Jumps(string path)
+    {
+        var bytes = System.IO.File.ReadAllBytes(path);
+        int channels = System.BitConverter.ToInt16(bytes, 22), rate = System.BitConverter.ToInt32(bytes, 24);
+        int frames = (bytes.Length - 44) / 2 / channels;
+        var steps = new float[System.Math.Max(frames - 1, 1)];
+        float most = 0f, before = 0f;
+        int at = 0;
+        for (int i = 0; i < frames; i++)
+        {
+            float v = System.BitConverter.ToInt16(bytes, 44 + i * channels * 2) / 32768f;
+            if (i > 0)
+            {
+                steps[i - 1] = Mathf.Abs(v - before);
+                if (steps[i - 1] > most) { most = steps[i - 1]; at = i; }
+            }
+            before = v;
+        }
+        var sorted = (float[])steps.Clone();
+        System.Array.Sort(sorted);
+        float usual = sorted[(int)(sorted.Length * 0.999f)];
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "the largest jump between two samples {0:0.000} at {1:0.00} s, against {2:0.000} for the largest in a thousand (a click would stand far over it)", most, at / (float)rate, usual);
     }
 
     public static float Depth()
