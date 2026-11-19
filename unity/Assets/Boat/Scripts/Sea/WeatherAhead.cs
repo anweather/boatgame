@@ -66,7 +66,7 @@ public static partial class WeatherAhead
         {
             var m = At(seed, place, DayBegins(day, pace) + h * hour, pace, 0f, latitude, s);
             var island = m.breeze.island ?? IslandPlan.Home(seed);
-            var outward = place - island.centre;
+            var outward = World.Offset(island.centre, place);
             float off = Vector2.Angle(m.wind, outward);
             float adds = m.own.sqrMagnitude > 1e-6f ? (m.wind - m.own).magnitude / m.own.magnitude : 0f;
             r.Append(string.Format(inv, "{0:0.0} {1:0.000} {2:0.0} {3:0.000} {4:0.0} {5:0.000} {6:0.0} {7:0.000} {8:0.0} {9:0.0000} {10:0};",

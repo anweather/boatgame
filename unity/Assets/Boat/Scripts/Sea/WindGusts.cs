@@ -19,8 +19,8 @@ public sealed class WindGusts
             phase0 = new float[Count];
             for (int i = 0; i < Count; i++)
             {
-                float a = Unit(seed, 500 + i) * Mathf.PI * 2f;
-                way[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (2f * Mathf.PI / Length[i]);
+                var (dir, k) = SeaWaves.AroundTheWorld(Length[i], Unit(seed, 500 + i) * 360f);
+                way[i] = dir * k;
                 phase0[i] = Unit(seed, 520 + i) * Mathf.PI * 2f;
             }
             seedOf = seed;

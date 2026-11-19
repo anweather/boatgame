@@ -3899,3 +3899,31 @@ entry is in `docs/backlog/README.md`.
     exists (it is `BenchView` with a `ViewWeather` now): the tool cannot run.
   - From 3 m up in a 13 m sea (wind 6) a held camera is often under the water.
 - For the user: does the gale's sea read right (the film, the pictures)? Should the water between be greener?
+## Batch merge: W02 (the world wraps, core) with B114 and B115 (the swell's sums, core) (2026-11-19, merged)
+- Did: merged `claude/W02-world-wraps` (W02's core, which carries B114's and B115's core commits) onto the tip. One
+  fix in its own commit: `PaceTests.TwiceThePaceBringsTheWindTwiceAsSoon` asked for wind level 3.9 at the crossing in
+  the first hours, which W02's new lows never reach there (not in 8 hours); it now asks for 3.7 (1909 s at the
+  game's pace, 955.7 s at twice it). The Editor's kept answers written again from the Editor (`weather.mjs kept`):
+  only the sea's 100 samples' last bits changed, every table as the core wrote it.
+- Layers: lint (no errors); compile and the EditMode tests (48 classes, all passed after the fix); `dotnet test core`
+  (242 passed) and its long ones (36 passed); tool tests (72 pass); the quick scripted run (hash 764a0ed2aecc, every
+  line moved a little with the new wind: the first crossing 6 min 06 s against 6 min 04 s, 1.78 m/s against 1.76),
+  kept; the full scripted run (0570d9c0241d against B114's f72b3e35781d), kept; the build and two players (21
+  moments, the raft at most 0.80 m apart, 2 players each, the rudder 35 degrees on both).
+- Not proved: W02's, B114's and B115's Unity parts are not built (crossing the seam in play, the swell's lee and a
+  storm's swell in the sea and its shader); their rows stay as they were for the curator.
+- Found on the way: in the full run, with the new wind, "the storm, hands empty" tipped to 61 degrees (27 before) with
+  the player knocked afoot, and "swimming at and under the raft" had the view inside the raft 6.1% of frames (0
+  before) and was aboard 80% (100). Storm scenes are chaotic, but the view inside the raft is worth a look.
+- Held (2026-11-19, the PC): on B134's start-aboard upright check (line 0 of the scripted run), the raft tipped to 19
+  degrees by 3 s (limit 15) with W02, 11 without: W02's square grid had moved the pressure systems, so the dock's wind
+  at the start was wind level 2.1 from 21 degrees against 1.1 from 31. Kept on `claude/W02-batch-merge-held`.
+  Restored on `claude/W02-home-wind` (the cloud): the home waters keep the old grid along the steering way (within
+  `HomeKeep` 100 km east or west of the home island), handing over to the wrapping grid by `HomeFade` (120 km, the far
+  side), each system's depth or strength by its share, so the world still repeats. In the core: the dock's and the
+  wreck's wind every minute of the first hour the tip's to 0.002 of a level and 0.1 degree (`HomeWindTests`), `weather.mjs
+  home` and `calm village` the tip's line for line, the storms' counts unchanged; the core quick run's first trip is
+  still 6 min 08 s (the tip's 6 min 04 s): that comes from W02's sea waves and gusts fitted to whole crests round the
+  world, not the wind (with the bank's fit undone it is 6 min 05 s). WorldWrapTests pass (its calm on the seam now
+  looks along the seam for one that comes, seed 2026's first no longer does); the Editor's kept answers that moved
+  written from the core: the Unity merge must write them again from the Editor and see line 0 upright.

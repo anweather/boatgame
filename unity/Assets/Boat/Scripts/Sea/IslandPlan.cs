@@ -63,6 +63,25 @@ public sealed class IslandPlan
     public HillPath path;
 
     Vector2 noiseAt;
+    IslandPlan of;
+    float east;
+
+    public float MovedBy => east;
+
+    public IslandPlan Original => of ?? this;
+
+    public IslandPlan Moved(float by)
+    {
+        if (by == 0f) return this;
+        var p = (IslandPlan)MemberwiseClone();
+        p.of = of ?? this;
+        p.east = east + by;
+        p.centre.x += by;
+        p.village.x += by;
+        p.dockFrom.x += by;
+        p.path = path?.Moved(by);
+        return p;
+    }
 
     static IslandPlan home;
     static readonly object homeLock = new();
@@ -193,6 +212,8 @@ public sealed class IslandPlan
     /// <summary>The island of a square of the map, or null if it holds none.</summary>
     public static IslandPlan For(int worldSeed, int i, int j)
     {
+        long round = World.Rounds(i, 0.0, Square, World.SquaresAround);
+        if (round != 0) return For(worldSeed, (int)(i - round * World.SquaresAround), j)?.Moved(round * World.Around);
         if (i == 0 && j == 0) return Home(worldSeed);
         if (Unit(worldSeed, i, j, 0) > 0.62f) return null;
         float U(int k) => Unit(worldSeed, i, j, k);
@@ -285,6 +306,7 @@ public sealed class IslandPlan
                 if (p != null && (p.centre - xz).magnitude - p.half <= range) into.Add(p);
             }
         var w = Wreck(worldSeed);
+        w = w.Moved(World.Near(w.centre.x, xz.x) - w.centre.x);
         if ((w.centre - xz).magnitude - w.half <= range) into.Add(w);
     }
 
@@ -335,6 +357,7 @@ public sealed class IslandPlan
     /// how far inside a shore the point is (m; negative out in the water).</summary>
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
     {
+        if (of != null) return of.Shape(new Vector2(xz.x - east, xz.y), out coral, out rock, out ashore, tunnels);
         // The island's own frame: turned, and squeezed along its length so a long island is round here.
         var d = xz - centre;
         float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);

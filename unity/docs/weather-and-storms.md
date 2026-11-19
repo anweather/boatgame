@@ -14,6 +14,18 @@ This file says where things are and how to set and check them.
 - Since B50 the storms are `Storms`' (below): a cold front's towers shower and
   never storm (`Pace.StormShare` 0). The fronts' tracks still move each time
   a slot's low is born again (`Pace.TrackSpread`, B48).
+- **The world wraps** (W02, `World`): everything here repeats every `World.Around` (240 km) east to west.
+  The systems' slots lie on a grid square to the map (`GridEast` 120 km, two to a row around the world, by
+  `GridNorth` 100 km) drifting the steering way; but the home waters keep the old grid (along and across the
+  steering way, `HomeAlong` 100 by `HomeAcross` 120 km, `HomeJitter`): a system within `HomeKeep` (100 km) east
+  or west of the home island is the old grid's, from there to `HomeFade` (120 km, the far side) the old grid's
+  fades out and the wrapping grid's in (each low's depth and high's strength by its share), so the home
+  waters' wind is as before W02 (`HomeWindTests`, the first hour at the dock and the wreck); the storms' sites (8 km, `Storms.SitesAround` 30 a row),
+  the calms' and the fog banks' are wrapped by their column (`World.Column`), calm's and fog's spacing fitted
+  to go whole times round (`World.Fit`: calm's 9 km is 8.89 km); distances to home and to the stormy seas go
+  the short way across the seam (`World.Distance`). The sea's bank waves and the gusts go a whole number of
+  crests round (`SeaWaves.AroundTheWorld`); the far swell, whose length and way wander, cannot (see W02's
+  Unity part). `WorldWrapTests` (core).
 - Taking the wind over by hand, in play: `[` `]` `,` `.`; `\` gives it back.
 - The starting wind and the first trip's gust replace the weather's wind for a
   while: `../Assets/Boat/Scripts/Land/CLAUDE.md`.
@@ -133,7 +145,7 @@ higher one, so no other setting moves).
 
 ## Calm (`Calm`, B59)
 
-- A lattice of calm sites `calmKm` (9 km) apart, each nudged by the seed; a
+- A lattice of calm sites `calmKm` (9 km; fitted to 27 around the world, 8.89 km) apart, each nudged by the seed; a
   place belongs to its nearest, so a calm covers that site's own ground
   (6.5 to 8.6 km across at the five places) and fades over 2 km past it.
   Each site has one calm a period (`calmDays`) at a moment from the seed,
@@ -214,7 +226,10 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   0.3) or rain stands at any of five moments of it (`Gate`, kept per 500 m
   cell, smooth between cells). Where two banks cover a place, the later one
   within 15 minutes of the first is left out there (`Apart`), so they do not
-  run together.
+  run together. Its first sign, the wind falling light, is left out by degrees
+  (W02): over the first bank's sign rim (`SignRim`, 600 m) inside its edge, its
+  gate from 0.2 to 0.8, and the first and last `Look` (30 s) of those 15
+  minutes, so the wind never jumps at a line there; its fog and haze as before.
 - Its signs, at each place, from `fogSignMinutes` before it comes: the wind
   falls light (the weather's own wind and the breezes to 0.4 of themselves,
   through `WeatherCells.Wind`'s stillness, the `still` out of it; also 1.8
@@ -333,6 +348,12 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   (`IslandPlan.Square`) round home, no two storms share an id, and the
   storms' times, sites, sizes and drift are B105's to the number.
 - For a tool: `Storms.Strongest`, `SiteAt`.
+- For a storm's swell (B115, `sea-and-waves.md`): `Storms.Raising` lists the storms whose
+  time overhead falls in a window round now within a reach (and a capsule along a way), each
+  with its id, site, time, size, speed and way (`Storms.Raised`); `Storms.Along` is where one
+  is at any moment of the weather's clock, before its clouds show as after (the same track
+  `Gather` puts it on, turned aside round home as there). `Gather` and `Raising` share the
+  sites' and periods' sums, so the storms are B105's to the number.
 
 ## Lightning and the storm's look
 
