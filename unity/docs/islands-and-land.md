@@ -100,6 +100,20 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (B85: the trunks were wound inside out, so one saw the inside of the far
   side, and the leaves' undersides were lit as their tops). Checked by
   `PlantShapeTests`; a new generated shape can be checked the same way.
+- Where the palms stand and each one's numbers (B97, `Look/PalmGroves`, plain C# in the core; `Islands` calls
+  `PalmGroves.Place` on the island's thread). Groves from a 30 m grid (`GroveCell`), each 6 to 15 m across, more
+  and fuller low behind the beach, with lone palms and pairs between and gaps elsewhere; at most `Most` (240) an
+  island, whole groves in the seed's order. In a grove the old stand tall in the middle and the young round its
+  edge: heights `Shortest` 2.2 to `Tallest` 13 m, trunks `Apart` (1.6 m plus a quarter of their mean height).
+  Within `CoastTo` (34 m) of the shore they lean to the sea (`Seaward`, within 35 degrees) and further (about a
+  fifth of their height; inland a tenth, any way). Each has its crown's reach (`crown`, m) and 0 to 4 clusters of
+  coconuts (none under `BearsFrom`, 5 m). `CanStand`: dry (1.25 m up), 4 m behind the shore, not on rock or ground
+  steeper than 0.55, not in the village, its way to the dock, on the hill path or by the shrine
+  (`InTheWay`), and 2 m from where a swimmer washes up (`ByALanding`, `WashUp`'s way of finding it). Until the
+  palm's mesh takes these numbers, each is drawn by the nearest of `PalmPlan`'s five shapes, scaled to its
+  height and turned to lean its way (`shape`, `size`, `turn`); its shade (`PalmGroves.Shade`) follows its own
+  numbers. No colliders on palms. `PalmGroveTests` (core); `PalmGroveTests.Table(1)` prints the table by island
+  kind (heights, grove sizes, nearest neighbours and Clark and Evans' ratio before and after).
 - Palms sit in the ground (B92, `Look/PalmPlan`, plain C# in the core): not real shadows, only weight. The
   trunk's bark (`Paint.PalmBark`, `Palm bark.png`, a tenth of its height a metre, clamped up the trunk) darkens to
   `FootDark` (0.42) at the foot over `FootRise` (1.6 m). The fronds (`Palm frond`, its own material so the flax

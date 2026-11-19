@@ -35,13 +35,6 @@ public class Islands : MonoBehaviour
     static readonly int GrassBandsId = Shader.PropertyToID("_GrassBands"), GrassSwayId = Shader.PropertyToID("_GrassSway");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
-    struct PalmAt
-    {
-        public Vector3 at;
-        public float turn, size;
-        public int shape;
-    }
-
     // An island's ground as plain numbers: made on any thread.
     sealed class Ground
     {
@@ -53,7 +46,7 @@ public class Islands : MonoBehaviour
         public float[] heights;
         public Unity.Mathematics.float4[] shore;
         public Unity.Mathematics.float4[] shoreWays;
-        public List<PalmAt> palms;
+        public List<PalmGroves.Palm> palms;
         public PalmPlan.ShadeMap shade;
         public GroundLayers.Map layers;
         public List<Vector3> flax;
@@ -344,52 +337,11 @@ public class Islands : MonoBehaviour
             }
         g.farTris = Grid(m);
 
-        // Palms: thick behind the beaches, thinner up the slopes, none where it's steep or the sea
-        // reaches. Where each stands, how tall it is and which way it faces are the seed's.
-        g.palms = new List<PalmAt>();
-        if (plan.palms > 0f)
-        {
-            const float cell = 6.5f;
-            float reach = plan.half - 60f;
-            int index = 0;
-            for (float z = -reach; z < reach && g.palms.Count < 240; z += cell)
-                for (float x = -reach; x < reach && g.palms.Count < 240; x += cell, index++)
-                {
-                    var xz = plan.centre + new Vector2(x + (Unit(plan.seed, 1000 + index) - 0.5f) * cell, z + (Unit(plan.seed, 50000 + index) - 0.5f) * cell);
-                    float h = plan.Shape(xz, out _, out float rock, out float ashore);
-                    if (h < 1.25f || ashore < 4f || rock > 0.3f) continue;
-                    // (None in the village, nor on its way down to the dock.)
-                    if (plan.villageRound > 0f)
-                    {
-                        var v = xz - plan.village;
-                        float alongWay = Vector2.Dot(v, plan.villageWay);
-                        if (v.magnitude < plan.villageRound * 1.25f || (alongWay > 0f && alongWay < 60f && (v - plan.villageWay * alongWay).magnitude < 5f)) continue;
-                    }
-                    if (plan.path != null && (plan.path.From(xz) < HillPath.Flat + 1.5f || (xz - plan.path.Top).magnitude < HillPath.Pad * 3f)) continue;
-                    float dx = plan.Height(xz + new Vector2(1.5f, 0f)) - plan.Height(xz - new Vector2(1.5f, 0f));
-                    float dz = plan.Height(xz + new Vector2(0f, 1.5f)) - plan.Height(xz - new Vector2(0f, 1.5f));
-                    if (Mathf.Sqrt(dx * dx + dz * dz) / 3f > 0.55f) continue; // gentle ground only
-                    // Most stand just behind the beach; fewer the higher the ground. In groves, not evenly.
-                    float grove = IslandPlan.Noise(xz * 0.045f + new Vector2(201f, 88f)) + 0.5f;
-                    float chance = Mathf.Lerp(0.8f, 0.14f, Mathf.Clamp01((h - 2f) / 9f)) * Mathf.Lerp(0.25f, 1.3f, grove) * plan.palms;
-                    if (Unit(plan.seed, 90000 + index) > chance) continue;
-                    g.palms.Add(new PalmAt
-                    {
-                        at = new Vector3(xz.x - plan.centre.x, h - 0.15f, xz.y - plan.centre.y),
-                        turn = Unit(plan.seed, 130000 + index) * 360f, size = Mathf.Lerp(0.85f, 1.2f, Unit(plan.seed, 170000 + index)),
-                        shape = Mathf.Min((int)(Unit(plan.seed, 210000 + index) * 5f), 4),
-                    });
-                }
-        }
+        g.palms = PalmGroves.Place(plan, worldSeed);
         g.flax = Flax.Stands(plan);
         var clearOf = new List<Vector2>();
-        var standing = new List<PalmPlan.Standing>();
-        foreach (var p in g.palms)
-        {
-            clearOf.Add(new Vector2(p.at.x, p.at.z));
-            standing.Add(PalmPlan.Stands(worldSeed, p.shape, new Vector2(p.at.x, p.at.z), p.turn, p.size));
-        }
-        g.shade = PalmPlan.Map(standing);
+        foreach (var p in g.palms) clearOf.Add(p.Foot);
+        g.shade = PalmPlan.Map(PalmGroves.Shade(g.palms));
         foreach (var f in g.flax) clearOf.Add(new Vector2(f.x, f.z) - plan.centre);
         g.rocks = IslandRocks.Build(plan, g.heights, n, step, clearOf);
         if (plan.path != null) Worn(plan, g);
@@ -582,9 +534,9 @@ public class Islands : MonoBehaviour
         {
             if (palmShapes == null)
             {
-                palmShapes = new Mesh[5];
-                palmFarShapes = new Mesh[5];
-                for (int i = 0; i < 5; i++)
+                palmShapes = new Mesh[PalmPlan.Shapes];
+                palmFarShapes = new Mesh[PalmPlan.Shapes];
+                for (int i = 0; i < PalmPlan.Shapes; i++)
                 {
                     palmShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), true);
                     palmFarShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), false);
