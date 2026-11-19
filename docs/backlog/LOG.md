@@ -3714,7 +3714,9 @@ entry is in `docs/backlog/README.md`.
     moments; the eyes' height over the feet at most 0.10 m apart. Pictures of each seen by the other.
 - Layers: lint no errors; compile; EditMode tests all passed; `dotnet test core` 186 passed; tool tests 66 pass;
   the quick scripted run on the branch the same as the tip's to the hash (386f4cbfaaf6, two runs each on one
-  rebuilt scene); build and two players (`rest`). jump, wading, footing as meant; carry and looking-down as meant
+  rebuilt scene); build and two players (`rest`). Rebased twice over the batch (T15's `BoatWeight`: the crew's
+  middle now goes in as `BoatWeight.CrewAt(place, ICrew.High)`, also in `CoreBoat`): compile, EditMode all passed,
+  `dotnet test core` 225 passed, rest.mjs as meant, the quick run's lines the same as the first tip's. jump, wading, footing as meant; carry and looking-down as meant
   but for one console error from the wet sand's compute shader (`_SeaBed` not set, `WetSand`), see below. Not
   run: the full scripted run (nothing changes unless the key is pressed, and the quick run is the same to the
   hash), frame rate (no drawing added but a few bone moves when seated).
