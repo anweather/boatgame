@@ -145,6 +145,10 @@ Since the last handoff:
   earth round its foot, the fronds' undersides are half as bright as their tops, and the sky's light is a little kept
   off the ground under each crown, so a grove's floor is a shade deeper. Not real shadows, only weight.
   `PalmPlan` (core), `PalmPlanTests`, `PlantShapeTests`.
+- **The island's grass has layers** (B93, the user): deep green in hollows and under the palms, dry gold-green on
+  ridges, the heights and the slopes facing the weather, bare earth where it is steep or worn, in large soft patches
+  from the island's seed. `GroundLayers` (core) makes the map with the ground; `GroundLayers.hlsl` colours it (B98's
+  grass will share it). `GroundLayersTests`; pictures `tools/ground-views.txt`.
 - **In a calm the sail hangs** (B87, found by B73): in a dead calm no wind at all reaches the sail, the pennant,
   smoke or a torch's flame (it was 1 m/s from the bottom of the sea's wind table); the pennant droops as the wind on
   it fails. The waves are made as before. `SeaWeather.still`, `FeltSpeed`; `tools/glass.mjs` sails the raft into it.
