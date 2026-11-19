@@ -63,7 +63,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B133 | Leaving the village under sail works again (it runs aground and goes backwards since the 7:00 start or the swell) | S | ready | builder (pc) |  |  | `docs/backlog/B133-leaving-the-village-under-sail.md` |
 | B123 | At a great storm's heart the sky closes all round: no blue or fair clouds beyond, no blocky white bits (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B123-the-sky-at-a-great-storm-s-heart.md` |
 | B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | S | ready | builder (pc) |  |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
-| B124 | Storm seas not white as snow: foam in streaks and on crests, dark water between (found filming) | S | doing | builder (pc) |  |  | `docs/backlog/B124-storm-seas-not-white-as-snow.md` |
+| B124 | Storm seas not white as snow: foam in streaks and on crests, dark water between (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B124-storm-seas-not-white-as-snow.md` |
 | B125 | Rain falls along the wind, not fanning out like a jump to light speed (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B125-rain-falls-not-a-jump-to-light-speed.md` |
 | B126 | Lightning lights its cloud softly (no hard oval), and is bright and frequent at a great storm's heart (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B126-lightning-s-glow-in-the-cloud-and-bright-at-the-heart.md` |
 | B127 | No hard bright band where the sea meets the sky (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B127-no-hard-bright-band-at-the-horizon.md` |
