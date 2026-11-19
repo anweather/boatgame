@@ -292,7 +292,9 @@ now; releases only when asked). From 2026-11-16 and 17:
    B91, B67, B71; then T19, T18, B110, T09, T10. Between PC tasks, batch-merge whatever cloud branches have
    landed (the batch rule in docs/backlog/README.md). **Cloud:** wave 1 now: B96's and B97's placing,
    B114's sums (islands bend the swell); wave 2: T16 started 05:30 UTC on T15's branch (T15 pushed, waits for the next batch merge), B115 on B114's
-   branch; W02 (the world wraps) last, alone. **Mac** loops its lane: B106 (running), B120 (sit and lie),
+   branch; W02 (the world wraps) last, alone. Landed by 07:00 UTC: T15, T16, B96, B97 placing, B114 sums (not
+   wired); B115 running on B114. Next PC batch after B122: T15, T16, B96, B97, B114 (+B115 if landed);
+   then a PC task wires B114 and B115 into SeaWaves and the shader. **Mac** loops its lane: B106 (running), B120 (sit and lie),
    B113, B57, B41, B37, B63, B45.
 
 1. **Overnight 2026-11-17 to 18 (the user's wish), both machines on the backlog.** The PC's builder is

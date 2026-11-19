@@ -113,7 +113,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
 | B112 | The raft keeps its way in the new swell (it loses way under sail since H02: leaving the village went backwards) | S | done | builder (pc) |  |  | `docs/backlog/B112-sailing-in-the-swell.md` |
 | B114 | Islands bend the swell: a lee behind, crossing seas beside, so land is felt before it is seen (the user) | M | doing | builder (cloud) | H02 |  | `docs/backlog/B114-islands-bend-the-swell.md` |
-| B115 | A storm's swell arrives before the storm, from its quarter: an early warning (the user) | S | ready | builder (pc) | H02, B105 |  | `docs/backlog/B115-a-storms-swell-comes-first.md` |
+| B115 | A storm's swell arrives before the storm, from its quarter: an early warning (the user) | S | doing | builder (cloud) | H02, B105 |  | `docs/backlog/B115-a-storms-swell-comes-first.md` |
 | B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90 |  | `docs/backlog/B116-swell-under-a-calm.md` |
 | B117 | A second, weaker swell from another quarter, so steering by the swell takes learning (the user: later) | S | later | builder (pc) | H02 |  |  |
 | B119 | A dial for the swell: 1 as now, 0 off, with the weather settings (the user) | S | done | builder (pc) |  |  | `docs/backlog/B119-a-dial-for-the-swell.md` |
