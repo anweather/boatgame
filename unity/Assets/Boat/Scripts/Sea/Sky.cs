@@ -238,7 +238,7 @@ public partial class Sky : MonoBehaviour
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
         WindId = Shader.PropertyToID("_CloudWind"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
-        CirrusId = Shader.PropertyToID("_CirrusCover"), StormMurkId = Shader.PropertyToID("_StormMurk"), DensityId = Shader.PropertyToID("_CloudDensity"),
+        CirrusId = Shader.PropertyToID("_CirrusCover"), StormMurkId = Shader.PropertyToID("_StormMurk"), SeaFlashId = Shader.PropertyToID("_SeaFlash"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
@@ -542,7 +542,11 @@ public partial class Sky : MonoBehaviour
 
         float gloom = hereLook.z;
         var fog = Horizon.gamma;
-        RenderSettings.fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom) * Mathf.Lerp(1f, MurkDarkest, hereLook.w);
+        var fogColor = Color.Lerp(new Color(Mathf.Clamp01(fog.r), Mathf.Clamp01(fog.g), Mathf.Clamp01(fog.b)), new Color(0.45f, 0.48f, 0.52f) * fog.maxColorComponent, gloom) * Mathf.Lerp(1f, MurkDarkest, hereLook.w);
+        var flash = Shader.GetGlobalVector(SeaFlashId);
+        if (hereLook.w > 0f && flash.x > 0f)
+            fogColor = (fogColor.linear + new Color(flash.x, flash.y, flash.z) * (MurkFlash * hereLook.w)).gamma;
+        RenderSettings.fogColor = fogColor;
         ShowFog(dir);
         if (Application.isPlaying && sun != null)
         {

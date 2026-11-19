@@ -120,15 +120,24 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   - `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by
     the sky as it is).
 - The storm's sky and lightning: `weather-and-storms.md`.
-- A flash's light in the clouds (B78; `SkyCommon.hlsl`, `Flash`): it
-  lights only the cloud round it, falling off as `exp(-d^2 / FlashReach^2)`
-  with the distance `d` from the flash (`FlashReach` 1500 m: 37% at 1.5 km,
-  2% at 3 km, nothing by 4.5 km), in the cloud march and the rain curtains
-  alike. Nothing else of the sky brightens: a far storm's flash is a glow
-  on its own towers. (B07 lit the whole cloud deck a little at every flash,
-  `_FlashPlace.w`, and its wider fall-off reached 20 km; both are gone, and
-  `_FlashPlace.w` is 0.) The sea's flash (`_SeaFlash`) and the lightning's
-  lamp on the boat are not the sky's: `weather-and-storms.md`.
+- A flash's light in the clouds (B126, after B78; `SkyCommon.hlsl`, `FlashInCloud`): the light comes from
+  a vertical channel from 300 m under the flash's place to 3 km over it (`FlashBelow`, `FlashAbove`, so a
+  tower's body lights, not only the deck), falls off as `exp(-d / FlashReach)` with the distance `d` from
+  the channel (`FlashReach` 1500 m: 37% at 1.5 km, 14% at 3 km, under 3% at 5.5 km, `FlashFarthest`, past
+  which nothing), and is dimmed by the cloud between the point and the channel as light that scatters
+  through it, `1 / (1 + FlashThrough * depth)` (`FlashThrough` 0.05, three density samples on the way;
+  only while a flash is on), times `FlashGain` (3). So a flash glows softly through its cloud, brighter
+  where there is less cloud in the way, following the cloud's lumps, never a flat hard-edged oval (B78's
+  `exp(-d^2 / 1500^2)` from one point made one). The rain curtains take `FlashGlow` (no cloud in the way)
+  times `RainFlash` (0.35). Under a great storm's rain (`Sky.Murk`) the fog's colour, so the rain round the
+  eye, the closed sky and the far sea, brightens with a near flash: the sea's flash (`_SeaFlash`) times
+  `Sky.MurkFlash` (0.2) times the murk, added in linear light (`Sky.cs`). A far storm's flash still lights
+  nothing of the sky away from it (`storm.mjs glow`: 20 km off, +0.1% looking away). The sea's flash
+  (`_SeaFlash`) and the lightning's lamp on the boat are not the sky's: `weather-and-storms.md`.
+- `tools/sky-flash-views.txt` (B126): a great storm 8 km off from the hilltop with a flash held at its
+  middle (night, dusk with a bolt, day; unlit beside each), and under a great storm's heart a flash 2.5 km
+  off (night, day, looking up, a bolt, looking away; unlit). A view's weather holds a flash with
+  `flash=<km>@<bearing>` (`bolt=` strikes the sea; `flash=off` holds none), `Lightning.Held`.
 
 ## A storm's tower (B122)
 
@@ -340,7 +349,8 @@ recompile (blocky clouds, the sea without its sky): run it again.
   A view's weather can be a storm held exactly so far off on a bearing from
   the camera, at its height (`storm=<km>@<bearing>:<size>` among the fields,
   `Storms.Hold(..., there: true)`, the storm sites moved with it):
-  `tools/sky-storm-views.txt` (B122).
+  `tools/sky-storm-views.txt` (B122). A flash can be held too
+  (`flash=<km>@<bearing>`, `bolt=`, `flash=off`; `tools/sky-flash-views.txt`, B126).
   `tools/sky-dawn-views.txt` holds the rays' views (B62): three mornings at
   sunrise and sunset with an altocumulus field, one looking away from the
   sun, the start's cirrus at sunset, and three at noon.

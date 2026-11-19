@@ -82,7 +82,8 @@ Since the last handoff:
   puffy clouds' bodies are greyer and their sunward edges bright. Nothing changes above 20 degrees
   (`tools/sky.mjs <folder> tools/sky-dawn-views.txt`, `tools/sky-rays-views.txt`).
 - **The storm looks more like a storm** (B07, first pass): lightning by the storm's size (B108: none in a weak one, a flash or two in a light one, 10 to 20 a minute in a great one's heart) that lights
-  the cloud round it and no more (B78: a far storm's flash glows on its own towers; hurried, at most 3 flashes drawn a
+  the cloud round it and no more (B78: a far storm's flash glows on its own towers, softly through the cloud, B126; under a
+  great storm's rain a near flash lights the whole closed sky round you, B126; hurried, at most 3 flashes drawn a
   real second), bolts striking the sea, some within a kilometre; under the forced storm (F8) dark towers
   over a lower deck with lighter rents and the rain heaviest under them; spray torn off the crests and rain driven
   flat in a gale; a burst of spray when a sea comes over the deck. `tools/storm.mjs` (pictures, film, counts).
