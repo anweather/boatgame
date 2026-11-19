@@ -1,0 +1,17 @@
+# A storm's deck from beneath (B137): node tools/sky.mjs <folder> tools/sky-deck-views.txt --stop
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# The deck's underside must vary: darker heavy masses and lighter thin stretches, bumps of different sizes in
+# clumps and gaps, ragged scud under it in places; no even grid of one bump from overhead to the horizon.
+# From the home island's hilltop (-15, 357, the ground 21 m up) and from the raft's height off the start, under
+# B125's film's weather (a light storm: darkness 0.6, size 0) and under a great storm (darkness 1, size 0.96).
+# hill-light-1530 is the user's frame (15:30, toward the sun).
+hill-light-1530  2400  15.5 -15 44  357  240   8  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=0.6
+hill-light-up    2400  15.5 -15 44  357  150  35  70  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=0.6
+raft-light       2400  15.5   0  4    0  240   8  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=0.6
+raft-light-up    2400  15.5   0  4    0   60  35  70  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=0.6
+hill-great       2400  15.5 -15 44  357  240   8  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=1,size=0.96
+raft-great       2400  15.5   0  4    0  240   8  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=1,size=0.96
+raft-great-up    2400  15.5   0  4    0   60  35  70  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=1,size=0.96
+# The deck at noon looking away from the sun, and a great storm's heart overhead (B123: closed and dark).
+raft-light-noon  2400  12     0  4    0   20  12  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=0.6
+seas-up          2000  15.5  37310 4 -14820    0  80  70

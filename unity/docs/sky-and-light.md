@@ -253,6 +253,33 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
   south, west and up, a great storm held over the eye looking west and east, and 6 and 12 km out looking
   back (the open sky there as before).
 
+## A storm's deck that varies (B137)
+
+A deck (where the low clouds are stratus, `type` under 0.625; all of a storm's low deck) is varied from beneath by
+slow noise, not by the weather map, so it varies even when the weather is held the same everywhere (a bench view,
+`film-weather.mjs`) (`SkyCommon.hlsl`, `Density`, `DeckHeavyAt`, `ScudAt`):
+
+- **Heavy and thin** (`DeckHeavyAt`: noise 15 km across and the 3 km noise that pushes the deck's cells): the deck's density goes from `DeckThin` (0.8) in
+  the thin stretches to `DeckDense` (1.2) in the heavy masses, and the lumps are carved less deep where it is
+  smooth (`DeckSmooth` 0.75) and deeper where it is rough (`DeckRough` 1.35, by the heavy masses and the broad lumps).
+- **Lumps of different sizes in clumps**: the deck's smaller lumps are the 1 km or the 2.4 km noise, chosen by the 24 km
+  noise (`coarse`; both only where it changes from one to the other), in place of the one 1.5 km noise every cloud has, and every lump of a deck is read pushed
+  about by up to 5 km (`DeckWander`, the 24 km noise) and 500 m (`DeckPush`, the 3 km noise), so the noise's tiles
+  (it repeats every 1.5 km) never line up into a grid. Before, the deck's base was one 1.5 km noise everywhere: an
+  even grid of the same rounded bumps from overhead to the horizon.
+- **Scud**: where the 24 km and 3 km noises say so (`ScudFrom`, `ScudFull`; no reads of their own), the deck's base is lifted up to `DeckLift`
+  (0.02 of the layer, about 190 m, never more than 0.4 of the deck) and the gap holds ragged fragments
+  (`ScudAt`: 1.5 km and 600 m noise, `ScudCover` 0.55 at most), gone past 30 km. The lifted deck is made denser by
+  as much as it is thinner, so it is not paler there.
+- **A great storm's heart stays whole:** by the storm's size where its core is (`whole`), the deck goes to heavy
+  (`DeckHeartWhole` 0.7) and its carving to the plain depth, so no holes open in it (B123).
+- **No island's day cloud under a storm** (`Sky.LandClouds`): an island's own cloud is stilled by the storm where the
+  camera is, as the sea breeze is (`LandAndSeaBreeze.Stilled`). Before, it hung under the deck as a smooth dark lens
+  with a hard outline (the dark oval in the user's 15:30 frame).
+- `tools/sky-deck-views.txt`: from the hilltop and the raft under a light storm (B125's film's weather, the user's
+  15:30 view among them) and a great one, looking along and up, the deck at noon, and a great storm's heart overhead.
+  The user's own frame is `film-weather.mjs --at -15,23,357 --yaw 240` (held weather, the islands' clouds on).
+
 ## The horizon under a deck (B127)
 
 Under a deck of cloud the low air is lit only by the deck, so the horizon is the dimmest grey of the haze,

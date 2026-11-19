@@ -269,6 +269,22 @@ static const float TallSoftSide = 0.6;
 static const float BaseCurl = 0.05;
 static const float BaseSoft = 0.05;
 static const float TowersBroad = 1.6;
+static const float DeckHeavyFrom = 0.3;
+static const float DeckHeavySharp = 2.4;
+static const float DeckHeartWhole = 0.7;
+static const float DeckThin = 0.8;
+static const float DeckDense = 1.2;
+static const float DeckSmooth = 0.75;
+static const float DeckRough = 1.35;
+static const float DeckLift = 0.02;
+static const float DeckLiftShare = 0.4;
+static const float DeckPush = 500.0;
+static const float DeckWander = 5000.0;
+static const float ScudFrom = 0.35;
+static const float ScudFull = 0.8;
+static const float ScudCover = 0.55;
+static const float ScudDense = 1.2;
+static const float ScudFarthest = 30000.0;
 
 float StormSize(float dark)
 {
@@ -288,6 +304,21 @@ float4 RegionAt(float2 xz, float mip)
 float4 RegionWide(float2 xz)
 {
     return RegionAt(xz, 2.0);
+}
+
+float DeckHeavyAt(float2 xz, float2 push)
+{
+    return saturate((Noise2(xz / 15000.0, 0.53) * 0.65 + (push.x + 0.5) * 0.35 - DeckHeavyFrom) * DeckHeavySharp);
+}
+
+float ScudAt(float3 q, float h, float amount, float dist)
+{
+    if (amount < 0.02 || dist >= ScudFarthest) return 0.0;
+    float profile = saturate(h / 0.3) * saturate((1.0 - h) / 0.3);
+    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / float3(1500.0, 600.0, 1500.0) + 0.23, 0).r * 0.6
+            + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 600.0 + 0.61, 0).r * 0.4;
+    float fade = dist < 0.0 ? 1.0 : 1.0 - smoothstep(ScudFarthest * 0.5, ScudFarthest, dist);
+    return saturate((n * profile - (1.0 - amount * ScudCover)) * 5.0) * ScudDense * fade;
 }
 
 static const float DeckFull = 0.3;
@@ -536,6 +567,20 @@ float Density(float3 p, float dist, out float local, out float storm)
         local = 1.0;
         return sheets * boost;
     }
+    float deck = saturate(1.0 - type * 1.6) * (1.0 - saturate((top - 0.25) * 3.0));
+    float lift = 0.0, scud = 0.0;
+    if (deck > 0.0)
+    {
+        scud = deck * smoothstep(ScudFrom, ScudFull, (warp.y + 0.5) * 0.6 + (push.y + 0.5) * 0.4);
+        lift = min(DeckLift * scud, (top - bottom) * DeckLiftShare);
+    }
+    if (layer < bottom + lift)
+    {
+        local = 0.25;
+        return max(ScudAt(q, (layer - bottom) / lift, scud, dist), sheets) * boost;
+    }
+    float thick = top - bottom;
+    bottom += lift;
     local = (layer - bottom) / (top - bottom);
     // The envelope: how far inside the cloud the point is, 0 at its rim, its top and its base, 1 in its
     // heart. For low clouds it rises all the way across the cloud and all the way down from its top (a
@@ -559,14 +604,31 @@ float Density(float3 p, float dist, out float local, out float storm)
     // Big lumps (4 km) and smaller ones (1.5 km), taken off the envelope; tall clouds mostly the big,
     // decks mostly the small.
     float big = lerp(lerp(lerp(0.25, 0.5, type), 0.8, tall), lerp(0.8, StormLumps, StormSize(dark)), towerCarved);
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * big
-            + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * (1.0 - big);
+    float3 qd = q + float3(push.x * DeckPush + warp.x * DeckWander, 0.0, push.y * DeckPush + warp.y * DeckWander) * deck;
+    float lumps = 0.0;
+    if (deck < 1.0)
+        lumps = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 1500.0 + 0.31, 0).r * (1.0 - deck);
+    float heavy = 1.0;
+    if (deck > 0.0)
+    {
+        float whole = StormSize(dark) * saturate(core * 2.0);
+        heavy = lerp(DeckHeavyAt(q.xz, push), 1.0, DeckHeartWhole * whole);
+        float coarse = warp.x + 0.5;
+        float broad = smoothstep(0.35, 0.65, coarse), mixed = 0.0;
+        if (broad < 1.0)
+            mixed = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 1000.0 + 0.17, 0).r * (1.0 - broad);
+        if (broad > 0.0)
+            mixed += SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 2400.0 + 0.53, 0).r * broad;
+        lumps += mixed * deck;
+        carve *= lerp(1.0, lerp(DeckSmooth, DeckRough, saturate(coarse * 0.6 + heavy * 0.6)), deck * (1.0 - whole));
+    }
+    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 4000.0, 0).r * big + lumps * (1.0 - big);
     float v = envelope - carve * (1.0 - n) * (1.0 - StormHeartWhole * towerCarved * envelope) - 0.03;
     float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist);
     if (detail > 0.0 && v > -0.15)
     {
         // Edges: wispy underneath, billowing on top. Near, a finer octave (150 m) on top of the 600 m one.
-        float3 dq = q + float3(0, _CloudWind.y, 0);
+        float3 dq = qd + float3(0, _CloudWind.y, 0);
         float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, 0).r;
         float fine = 1.0 - smoothstep(3000.0, 12000.0, dist);
         if (fine > 0.0)
@@ -576,7 +638,8 @@ float Density(float3 p, float dist, out float local, out float storm)
         v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail;
     }
     // A deck is thinner stuff than a cumulus: the sun seeps through it, more where it's thin.
-    return max(saturate(v * 4.0) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)), sheets) * boost;
+    float body = lerp(1.0, lerp(DeckThin, DeckDense, heavy), deck) * thick / (top - bottom);
+    return max(saturate(v * 4.0) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body, sheets) * boost;
 }
 
 float LandTops(float3 p)
