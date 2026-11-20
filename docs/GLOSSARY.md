@@ -422,6 +422,9 @@ and the sailing word follows once in brackets.
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
 
+**Resin tree**
+: On the forest island (B150, `ForestTrees`): fewer and thicker than the timber trees, gnarled, 14 to 22 m, their bark scored with amber resin; they stand by the stream and at the forest's edge. The resin seals the canoe (B152, B153).
+
 **Rest** (crouch, sit, lie back)
 : The rest key (C, the pad's east button; B120, D7's amendment). Moving, you
   **crouch**: lower and at half the pace. Still, you **sit**: cross-legged on
@@ -594,6 +597,9 @@ and the sailing word follows once in brackets.
   island, with a raft to build from what washed up and the village's smoke to
   steer for.
 
+**Timber tree**
+: The forest island's tall straight trees (B150, `ForestTrees`): grey trunks 25 to 35 m with buttress roots and a high dark canopy, close on the slopes and closest in the valley; a hull's trunk for the canoe. A fallen one is a **windfall**.
+
 **Torch**
 : A stick with a burning head, a loose thing for one hand (B83). Two stand
   on the village's dock head, lit from dusk to dawn while they stand there,
@@ -672,6 +678,9 @@ and the sailing word follows once in brackets.
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house
   (7.5 m), a hurricane's as high as a mast (13 m).
+
+**Windfall**
+: A timber tree lying fallen on the forest island's logs' slope above the cove (B150, `ForestTrees`; 3 to 5 from the seed): the logs carried home for the canoe (B152).
 
 **Woven sail**
 : The sail the village's loom makes from twelve bundles of flax (B10): half

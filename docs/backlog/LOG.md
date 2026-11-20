@@ -4623,3 +4623,22 @@ entry is in `docs/backlog/README.md`.
   `compile.mjs build` were put back under it (the rebuild only renumbered the scene and wrote shader defaults,
   `_ThroughBright` and `_GrassSlab`, into Sea.mat and Grass.mat); killed by its pid and reopened. The build writes
   `bundleVersion: 0.0.7` into ProjectSettings (0.0.5 in git): not committed.
+
+## B150 The tall forest: timber trees, resin trees and windfalls, the plan (2026-11-20, the cloud, core only)
+
+- Built: `ForestTrees.Place(plan)` (`Scripts/Sea/ForestTrees.cs`, plain C#, in the core): the forest island's trees
+  from its plan and seed, each `Tree` its kind, foot and tip (a windfall's two ends), turn, height, girth and lean.
+  Not drawn: the Unity machine draws them. On branch `claude/B150-forest-trees-plan`, from B147's branch.
+- Numbers (`ForestTreeTests`, seed 1): 2,852 timber (25.1 / 31.1 / 35.0 m, girth 2.2 / 3.2 / 4.2 m, lean at most
+  3.2 degrees, nearest trunk 4.1 / 6.9 m), 36 resin (14.4 / 18.1 / 21.9 m, girth 3.5 / 4.9 / 6.0 m; 9 by the stream,
+  27 at the edge), 5 windfalls (12.4 to 20.8 m) on 34.6 ha of land, 84 standing a hectare; timber 121 a hectare of
+  standable ground in the valley against 99 elsewhere, 1,597 on slopes over 0.3. Seeds 1 to 5: 2,834 to 3,006
+  standing, none in the water, on rock, the beach, the landing, the way, the stream, the chute or the ledge; 3 to 5
+  logs each, within 3.9 m of the chute's line, lying on the ground, reached on foot from the landing. The same every
+  run. Placed in about 170 ms (core, seed 1).
+- Left for the Unity machine: drawing (instanced, coarser far off, the canopy dark from the sea), colliders, the
+  pictures under the canopy, at the edge and from the sea, the frame rate (7% rule), the scripted run.
+- Found on the way: the forest island has no drawn path, so the way kept clear is `ForestTrees.Way` (landing,
+  stream's mouth, beside the stream to the falls' foot, the ledge); a real path would replace it. "More windfalls
+  after a great storm" is not built. The stream is short (180 m on seed 1), so the valley holds about 90 trees.
+- Tests: `dotnet test core` 274 passed (267 + the 7 of `ForestTreeTests`), 4 m 19 s; the long ones not run; lint no errors.

@@ -59,6 +59,37 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   drawn grid), the stream running down over the step, 2 km clear, found by `Near`, the curve of the world over the
   crossing, the cost. **By the curve of the world** (the Earth's radius, as the shaders draw the horizon) both islands
   stand over a raft's horizon from the whole crossing: the peak sinks only 48.6 km off, the home hill 20.9 km.
+- **The tall forest (B150, the plan only; not drawn yet; GLOSSARY: timber tree, resin tree, windfall).**
+  `ForestTrees.Place(plan)` (plain C#, in the core) gives the forest island's trees from its plan (`plan.tall`) and
+  its seed, nothing for any other island; cheap enough for the island's worker thread (seed 1: about 170 ms in the
+  core for 2,890 trees), so `Islands` can call it beside the palms. Each `Tree`: its `kind` (`Timber`, `Resin`,
+  `Windfall`), `foot` and `tip` (the island's own frame, as the palms: x, z from `plan.centre`, y world height; a
+  standing tree's foot `Sink` 0.3 m under the ground as drawn, `IslandPlan.DrawnAt` on its grid, its tip up its
+  trunk; a windfall's two ends lying on the drawn ground, its radius up, end to end for B152's loose logs), `turn`
+  (degrees about up, for the drawing's variety; a log's way along), `height` (a log's length), `girth` (round the
+  trunk, m; `Across` its thickness) and `lean` (degrees off upright, toward `leanTurn`, mostly downhill; 90 for a
+  log). **Timber:** on a jittered `Cell` (7 m) grid, 25 to 35 m (taller where sheltered, lower down), girth 0.085
+  to 0.12 of the height, lean under about 3 degrees; trunks at least `Apart` (5.5 m) apart, `ValleyApart` (4 m)
+  within `ValleyReach` (40 m) of the stream, where nearly every cell has one; fewer on the weather side and the
+  high ground (from 0.6 of the peak's height, down to half). **Resin:** placed first, `ResinApart` (9 m) from any
+  tree: 4 to 14 m either side of the stream (`StreamShare` of every 8 m) and at the forest's edge on the lee
+  (`ShoreClear` to `EdgeTo`, 6 to 24 m inside the shore, a share `EdgeShare` of a 14 m grid); 14 to 22 m, girth
+  3.5 to 6 m, lean 3 to 10 degrees. **Where none stand** (`CanStand`, `InTheWay`): under `Dry` (4 m) or within 6 m
+  of the shore (so none in the water nor on the beach), on rock (`MostRock` 0.3: the cliffs and the falls' face) or
+  ground steeper than `Steepest` (1.2), within `LandingClear` (18 m) of the landing, `WayClear` (3.5 m) of the way
+  (`Way`: the landing, the stream's mouth, up beside the stream to the waterfall's foot and on to the shrine's
+  ledge; the forest island has no drawn path yet), `StreamClear` (3 m) of the stream, `FallsClear` (10 m) of the
+  falls, `LedgeClear` of the shrine's ledge, or `ChuteClear` (12 m) of the logs' chute (left open for B152's
+  logs to come down). **Windfalls:** `FewestLogs` to `MostLogs` (3 to 5) from the seed, 12 to 22 m long, lying
+  within `LogAcross` (10 degrees) of straight down the logs' slope and `LogAside` (3.5 m) of its line, none through
+  another; more after a great storm is not built. `ForestTreeTests` (core): the table by kind
+  (`ForestTreeTests.Table(1)`), timber closer in the valley than elsewhere and on the slopes, the resin trees only
+  by the stream and at the edge, none in the water, on the cliffs, the beach, the way, the landing, the stream, the
+  chute or the ledge (seeds 1 to 5), the windfalls on the slope, lying on the ground and reached on foot from the
+  landing, the same every run, the cost. Seed 1: 2,852 timber, 36 resin, 5 windfalls on 34.6 ha of land (84
+  standing a hectare); timber heights 25.1 / 31.1 / 35.0 m, 121 a hectare in the valley against 99 elsewhere.
+  For the Unity machine: drawing them (instanced as the palms, coarser far off, the canopy a dark mass from the
+  sea), their colliders, the pictures and the frame rate (B150's "Done when").
 - **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
   island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
   ground lies below its surroundings, blurred over `HollowReach`, 24 m: full at `HollowDeep`, 2.5 m), g dry (ridges
