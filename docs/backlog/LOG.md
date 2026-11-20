@@ -4603,3 +4603,23 @@ entry is in `docs/backlog/README.md`.
 - For the Unity machine: compile, EditMode tests (`ForestIslandTests` new), `weather.mjs kept`, the quick and full
   scripted runs (sky clouds, birds and sound near home may move by the new island), frame rate with the island in
   view (IslandRocks on its cliffs is not in the core), pictures of it from the sea and ashore (B148-B150 draw it).
+
+## Batch merge on the PC: B147 (the forest island's plan) and the storm sea's look study and bench (2026-11-20, Done)
+
+- Did: merged `claude/B147-forest-island-plan` and `claude/storm-sea-bench` (a321db0, tools and core only, merged
+  not rebased; nothing under `tools/sealook/refs/`) onto the tip after B156, and ran the checks once on the whole.
+  The user kept the forest island tall and placed as built (D04), so B147's "out of sight by the curve of the world"
+  question is answered: weather hides the crossing, not distance.
+- Layers: lint (no errors); `dotnet test core` 277 passed; the long ones 40 of 40 passed, `TheEditorsAnswerTo(waves
+  100)` among them (it failed by 0.008 cm on the cloud, against Editor answers written on another machine); tool tests
+  80 passed (the sealook spectrum tests skip until `core/SeaLook` is built in Release); compile and the EditMode tests
+  (52 classes, all passed, `ForestIslandTests` new); `weather.mjs kept` (the Editor's 18 answers unchanged); the build;
+  the quick run (hash 5362e66f1975) and the full run (hash 70042f61bed8), both as kept, only the slowest frames moved;
+  two players (`net.mjs`, 2 and 2, rudder 35, the raft at most 0.58 m apart); frame rate, one run (2560x1440, 20 s a
+  view) against B156's medians today: fair-sea 337.5 -> 334.2 (-1.0%), storm-near 359.9 -> 357.3 (-0.7%), hurricane
+  332.7 -> 336.9, the-storm 341.7 -> 343.8, island 294.7 (none near the 7% line). The forest island, 6 km off, is past
+  the 4.2 km the islands are drawn to, so no bench view or scripted scene has it in sight yet.
+- Found on the way: the Editor stuck ("ready", answering nothing) after the scene and two materials rebuilt by
+  `compile.mjs build` were put back under it (the rebuild only renumbered the scene and wrote shader defaults,
+  `_ThroughBright` and `_GrassSlab`, into Sea.mat and Grass.mat); killed by its pid and reopened. The build writes
+  `bundleVersion: 0.0.7` into ProjectSettings (0.0.5 in git): not committed.
