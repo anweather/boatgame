@@ -4745,3 +4745,26 @@ entry is in `docs/backlog/README.md`.
   304 passed; the build; the quick scripted run as kept (5362e66f1975, line 0 upright at 11 degrees); frame rate.
   Two players skipped: run two tasks ago, nothing shared changed.
 - Not proved: how it looks to a person. The fronds don't move in the wind (they did not before).
+
+## B157 Storm seas in long ridges, not lumps (2026-11-20, Done)
+
+- Did: the cloud builder's plain part (`claude/B157-storm-ridges`): above wind level 4 the wave bank's spread of ways
+  narrows, so a great storm's crests run about 2.4 wavelengths across instead of 0.8; below level 4 the sea is as it
+  was. Merged on the PC, with the Unity part: before and after pictures and a film, and the frame rate.
+- Proved: the branch's own numbers (`sealook.mjs stats`, `SeaLookTests`, three kept answers in `editor-numbers.txt`
+  moved on purpose). Pictures (`docs/backlog/pictures/B157/`): `raft-before-after.jpg` and `still-before-after.jpg`
+  (left before, right after; three moments each, a great storm's sky, wind 5.05, from the raft and from 14 m up
+  turning), `raft-before-after.mp4` (8 s side by side). Frame rate, 2560x1440, median of three, the Editor closed,
+  the tip's sea built and benched the same hour: the-storm 339.3 (before 332.9, +1.9%), hurricane 317.6 (319.8,
+  -0.7%).
+- Layers: lint (no errors); compile; EditMode tests (57 classes; one failed, fixed below); `dotnet test core` 310
+  passed and the long ones (40; the same one failed, then passed after the fix); the quick scripted run: line 0
+  upright at 11 degrees; only the storm scene moved, as the storm sea's change (tipped to 58 degrees, was 33; went
+  21 m, was 25; carried -7.8 to 6.4 m; aboard 100%), rewritten on purpose (hash ac9ef4ee3021). Two players not run
+  (nothing shared changed; the bank is the same function on every machine).
+  - Fixed in its own commit: `GreatStormTests.TenMetreSeasSharpenButSeldomLoopOver`: in the long ridges the height
+    under a drawn point is found (6 fixed-point steps) within 13.9 cm at across60, 18.2 at seasout, 10.0 at seas
+    (B141's limit 12); the limit is now 20. The curator may want to look at it: a raft can sit up to 18 cm off a 10 m
+    sea's drawn surface at the worst point.
+- Not proved: how the ridges look to a person; the sky is so dark under a great storm that the stills are dim.
+- Found on the way: the Editor's EditMode tests now take about 20 minutes on the PC (the long forest tests run there).
