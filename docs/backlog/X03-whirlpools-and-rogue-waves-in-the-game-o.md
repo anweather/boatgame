@@ -14,3 +14,9 @@ plan, and the bench that measures and draws the game's sea without Unity, `core/
 ## Done when
 
 - The user's answer recorded here and, if yes, specs written.
+
+## Decided (the user, 2026-11-19)
+
+"Yes, I do want whirlpools and rogue waves eventually." Both are in, later (M2), after the storm sea's ridges
+and sets: B162 (whirlpools) and B163 (rogue waves). Each changes the water boats float on, so the game and the
+graphics card compute it alike on every machine, with core tests, as B114 and B115 are built.

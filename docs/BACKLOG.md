@@ -78,7 +78,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B159 | A storm's own light: a cold colour grade and the near crests clear (the storm sea study) | S | ready | builder (pc) |  |  | `docs/backlog/B159-a-storm-s-own-light-a-cold-colour-grade.md` |
 | B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
 | B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
-| X03 | Whirlpools and rogue waves: in the game or not? (the storm sea study) | S | decide | user (pc) |  |  | `docs/backlog/X03-whirlpools-and-rogue-waves-in-the-game-o.md` |
+| X03 | Whirlpools and rogue waves: in the game or not? (the storm sea study) | S | done | user (pc) |  |  | `docs/backlog/X03-whirlpools-and-rogue-waves-in-the-game-o.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
@@ -200,6 +200,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B153 | The village builds the canoe from what is brought (the second island) | M | ready | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
 | B155 | The crossing to the forest island can be made and is worth making (the second island) | S | ready | builder (pc) | B147, B148 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
+| B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | ready | builder (pc) | B157 |  | `docs/backlog/B162-whirlpools.md` |
+| B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (pc) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
 | B57 | Washed up, you keep half of what you carried, strewn along the shore where you come to | S | done | builder (mac) | B11, B09 |  | `docs/backlog/B57-washed-up-things.md` |
 | W02 | The world wraps east to west: 40 squares around (240 km) by 20 north to south (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/W02-the-world-wraps.md` |
 | W03 | The ice wall in the north: colder sea, fog, drifting ice, a towering calving cliff (the user) | S | ready | builder (pc) | W02 |  | `docs/backlog/W03-the-ice-wall.md` |
