@@ -213,15 +213,5 @@ public static class Shrine
         return draw;
     }
 
-    static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x85EBCA77u ^ (uint)(i + 3) * 0xC2B2AE3Du;
-            h ^= h >> 16;
-            h *= 0x7FEB352Du;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
+    static float Unit(int seed, int i) => Seeded.Shrine(seed, i);
 }

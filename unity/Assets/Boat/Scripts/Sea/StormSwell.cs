@@ -230,17 +230,7 @@ public sealed class StormSwell
         return (b.toward, length, 0.5f * b.height, (float)p);
     }
 
-    public static float Phase(int key, int band)
-    {
-        unchecked
-        {
-            uint h = (uint)key * 0x9E3779B1u ^ (uint)(band + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            return (h & 0xFFFFFF) / 16777216f * 6.2831853f;
-        }
-    }
+    public static float Phase(int key, int band) => Seeded.Short(key, band) * 6.2831853f;
 
     public void Pack(float[] into)
     {

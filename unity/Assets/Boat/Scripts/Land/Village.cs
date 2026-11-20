@@ -472,7 +472,7 @@ public class Village : MonoBehaviour
         }
     }
 
-    float Hash(int i) => Mathf.Abs(Mathf.Sin((seed * 131 + i) * 12.9898f) * 43758.547f) % 1f;
+    float Hash(int i) => Seeded.Sine(seed * 131 + i);
 
     Transform Round(string name, Material m, Vector3 at, float thickness, float length, Quaternion turn, bool solid)
     {

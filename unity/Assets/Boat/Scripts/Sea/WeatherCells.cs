@@ -123,7 +123,7 @@ public static class WeatherCells
     /// clouds never jump when the wind turns.</summary>
     public static Vector2 Steering(int seed)
     {
-        float a = H(seed, 0, 0, 900) * Mathf.PI * 2f;
+        float a = Seeded.Cell(seed, 0, 0, 900) * Mathf.PI * 2f;
         return new Vector2(Mathf.Cos(a), Mathf.Sin(a));
     }
 
@@ -200,38 +200,38 @@ public static class WeatherCells
     static void AddSlot(int seed, Systems into, double time, double quiet, int slot, double a, double c, double sizeA, double sizeC, double jitterA,
         double qa, double qc, Vector2 u, Vector2 v, Vector2 anchor, bool home, float homeX, Vector2 image)
     {
-        float period = LowLife * Mathf.Lerp(0.85f, 1.15f, H(seed, slot, 0, 1));
-        double t = time + H(seed, slot, 0, 2) * period;
+        float period = LowLife * Mathf.Lerp(0.85f, 1.15f, Seeded.Cell(seed, slot, 0, 1));
+        double t = time + Seeded.Cell(seed, slot, 0, 2) * period;
         long generation = (long)System.Math.Floor(t / period);
         float life = (float)(t - generation * period) / period;
         int g = (int)(generation & 0x7fffffff);
-        double la = (a + 0.5 + (H(seed, slot, g, 3) - 0.5) * 2f * jitterA) * sizeA;
-        double lc = (c + 0.5 + (H(seed, slot, g, 4) - 0.5) * 2f * Pace.TrackSpread) * sizeC;
+        double la = (a + 0.5 + (Seeded.Cell(seed, slot, g, 3) - 0.5) * 2f * jitterA) * sizeA;
+        double lc = (c + 0.5 + (Seeded.Cell(seed, slot, g, 4) - 0.5) * 2f * Pace.TrackSpread) * sizeC;
         var at = u * (float)(la - qa) + v * (float)(lc - qc) + anchor;
         float kept = Kept(at.x, homeX, home);
-        if (kept > 0f && H(seed, slot, g, 5) >= 0.2f)
+        if (kept > 0f && Seeded.Cell(seed, slot, g, 5) >= 0.2f)
         {
             float depth = Mathf.SmoothStep(0f, 1f, life / 0.25f) * (1f - Mathf.SmoothStep(0f, 1f, (life - 0.75f) / 0.25f))
-                * Mathf.Lerp(0.65f, 1f, H(seed, slot, g, 6)) * kept;
+                * Mathf.Lerp(0.65f, 1f, Seeded.Cell(seed, slot, g, 6)) * kept;
             if (into.lowCount < into.lows.Length)
                 AddLow(seed, into, new Low
                 {
-                    at = at + image, depth = depth, wobbleWarm = H(seed, slot, g, 9) * 100f, wobbleCold = H(seed, slot, g, 10) * 100f,
-                    bendWarm = Mathf.Lerp(2000f, 9000f, H(seed, slot, g, 7)), bendCold = Mathf.Lerp(2000f, 9000f, H(seed, slot, g, 8)),
+                    at = at + image, depth = depth, wobbleWarm = Seeded.Cell(seed, slot, g, 9) * 100f, wobbleCold = Seeded.Cell(seed, slot, g, 10) * 100f,
+                    bendWarm = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 7)), bendCold = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 8)),
                 }, time, slot, g, quiet);
         }
-        float hp = LowLife * Mathf.Lerp(1.2f, 1.6f, H(seed, slot, 0, 20));
-        double ht = time + H(seed, slot, 0, 21) * hp;
+        float hp = LowLife * Mathf.Lerp(1.2f, 1.6f, Seeded.Cell(seed, slot, 0, 20));
+        double ht = time + Seeded.Cell(seed, slot, 0, 21) * hp;
         long hg = (long)System.Math.Floor(ht / hp);
         float hl = (float)(ht - hg * hp) / hp;
         int hgi = (int)(hg & 0x7fffffff);
-        double ha = (a + 0.25 + (H(seed, slot, hgi, 22) - 0.5) * 0.3) * sizeA;
-        double hc = (c + 1.0 + (H(seed, slot, hgi, 23) - 0.5) * 0.3) * sizeC;
+        double ha = (a + 0.25 + (Seeded.Cell(seed, slot, hgi, 22) - 0.5) * 0.3) * sizeA;
+        double hc = (c + 1.0 + (Seeded.Cell(seed, slot, hgi, 23) - 0.5) * 0.3) * sizeC;
         var highAt = u * (float)(ha - qa) + v * (float)(hc - qc) + anchor;
         float highKept = Kept(highAt.x, homeX, home);
         if (highKept <= 0f) return;
-        float strength = Mathf.Sin(hl * Mathf.PI) * Mathf.Lerp(0.6f, 1f, H(seed, slot, hgi, 24)) * highKept;
-        float radius = Mathf.Lerp(50000f, 70000f, H(seed, slot, hgi, 25));
+        float strength = Mathf.Sin(hl * Mathf.PI) * Mathf.Lerp(0.6f, 1f, Seeded.Cell(seed, slot, hgi, 24)) * highKept;
+        float radius = Mathf.Lerp(50000f, 70000f, Seeded.Cell(seed, slot, hgi, 25));
         var high = new High { at = highAt + image, strength = strength, radius = radius };
         if (into.highCount < into.highs.Length && (high.at - into.around).sqrMagnitude < Sq(into.radius + 2f * high.radius))
             into.highs[into.highCount++] = high;
@@ -250,9 +250,9 @@ public static class WeatherCells
         for (int k = 0; k < 3; k++)
         {
             int cs = slot * 3 + k + 1000;
-            float period = Mathf.Lerp(1800f, 2400f, H(seed, k < 2 ? slot * 3 + 1000 : cs, 0, 30));
+            float period = Mathf.Lerp(1800f, 2400f, Seeded.Cell(seed, k < 2 ? slot * 3 + 1000 : cs, 0, 30));
             // The two on the cold front are half a life apart, so one storms while the other builds or fades.
-            float offset = k == 1 ? H(seed, slot * 3 + 1000, 0, 31) + 0.5f : H(seed, cs, 0, 31);
+            float offset = k == 1 ? Seeded.Cell(seed, slot * 3 + 1000, 0, 31) + 0.5f : Seeded.Cell(seed, cs, 0, 31);
             double t = time + offset * period;
             long cg = (long)System.Math.Floor(t / period);
             float life = (float)(t - cg * period) / period;
@@ -262,19 +262,19 @@ public static class WeatherCells
             if (k < 2)
             {
                 // On the cold front, a little ahead of it, in the warm air it lifts.
-                float s = (k == 0 ? 0.3f : 0.62f) + (H(seed, cs, cgi, 32) - 0.5f) * 0.16f;
+                float s = (k == 0 ? 0.3f : 0.62f) + (Seeded.Cell(seed, cs, cgi, 32) - 0.5f) * 0.16f;
                 at = low.at + alongC * (s * FrontLength) + normalC * 2500f;
                 at -= normalC * (low.bendCold * s * s);
                 double bornAt = time - (t - cg * period);
                 bool quiet = slot >= 0 && bornAt < quietStart && bornAt + period > 0.0;
-                fate = !quiet && H(seed, cs, cgi, 33) < Pace.StormShare;
+                fate = !quiet && Seeded.Cell(seed, cs, cgi, 33) < Pace.StormShare;
             }
             else
             {
                 // In the warm sector, warm damp air: a tower that showers (never a storm, so a low has one
                 // storm at a time; the start's low is the exception).
-                float a = Mathf.Lerp(WarmAngle + 15f, ColdAngle - 15f, H(seed, cs, cgi, 32)) * Mathf.Deg2Rad;
-                float r = Mathf.Lerp(0.35f, 0.6f, H(seed, cs, cgi, 34)) * FrontLength;
+                float a = Mathf.Lerp(WarmAngle + 15f, ColdAngle - 15f, Seeded.Cell(seed, cs, cgi, 32)) * Mathf.Deg2Rad;
+                float r = Mathf.Lerp(0.35f, 0.6f, Seeded.Cell(seed, cs, cgi, 34)) * FrontLength;
                 fate = false;
                 at = low.at + (ahead * Mathf.Cos(a) + right * Mathf.Sin(a)) * r;
                 if (slot < 0)
@@ -292,7 +292,7 @@ public static class WeatherCells
             }
             if (into.cellCount < into.cells.Length)
             {
-                var cell = Life(at, Mathf.Lerp(8000f, 12000f, H(seed, cs, cgi, 35)), life, fate, Mathf.Lerp(0.45f, 0.65f, H(seed, cs, cgi, 36)));
+                var cell = Life(at, Mathf.Lerp(8000f, 12000f, Seeded.Cell(seed, cs, cgi, 35)), life, fate, Mathf.Lerp(0.45f, 0.65f, Seeded.Cell(seed, cs, cgi, 36)));
                 cell.intensity *= low.depth;
                 cell.storm *= Mathf.Clamp01(low.depth * 1.5f);
                 into.cells[into.cellCount++] = cell;
@@ -603,20 +603,6 @@ public static class WeatherCells
         unchecked { return (int)(i * 73856093L ^ j * 19349663L) & 0x3fffffff; }
     }
 
-    public static float H(int seed, int slot, int generation, int salt)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x27D4EB2Fu ^ (uint)(slot + 1) * 0x165667B1u ^ (uint)(generation + 7) * 0x9E3779B1u ^ (uint)(salt + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x85EBCA77u;
-            h ^= h >> 13;
-            h *= 0xC2B2AE3Du;
-            h ^= h >> 16;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
-
     // A front's wobble along its length (m), none at the low, up to about 2 km out along it.
     static float Wobble(float u, float phase) =>
         phase == 0f ? 0f : Mathf.Min(u * 4f, 1f) * (1400f * Mathf.Sin(u * 17f + phase) + 800f * Mathf.Sin(u * 41f + phase * 1.7f));
@@ -629,7 +615,7 @@ public static class WeatherCells
         float fx = x - x0, fy = y - y0;
         fx = fx * fx * (3f - 2f * fx);
         fy = fy * fy * (3f - 2f * fy);
-        float V(int a, int b) => H(seed, ((a % n) + n) % n, ((b % n) + n) % n, 40 + n);
+        float V(int a, int b) => Seeded.Cell(seed, ((a % n) + n) % n, ((b % n) + n) % n, 40 + n);
         return Mathf.Lerp(Mathf.Lerp(V(x0, y0), V(x0 + 1, y0), fx), Mathf.Lerp(V(x0, y0 + 1), V(x0 + 1, y0 + 1), fx), fy);
     }
 }

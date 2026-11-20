@@ -433,7 +433,7 @@ public class Castaway : MonoBehaviour
         return mast;
     }
 
-    float Hash(int i) => Mathf.Abs(Mathf.Sin((seed * 977 + i) * 12.9898f) * 43758.547f) % 1f;
+    float Hash(int i) => Seeded.Sine(seed * 977 + i);
 
     // A place on the raft for a crew member brought aboard it: to one side of the middle, where the host stands.
     Vector3 Beside() => raft.transform.TransformPoint(new Vector3(0.75f, 0f, 0.7f));

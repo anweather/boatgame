@@ -1119,8 +1119,8 @@ public partial class Sky : MonoBehaviour
             for (int a = ci - 1; a <= ci + 1; a++)
             {
                 int cell = a * 7919 + b * 104729;
-                var heart = new Vector2((a + 0.2f + 0.6f * WeatherCells.H(seed, cell, 0, 951)) * ForcedHearts, (b + 0.2f + 0.6f * WeatherCells.H(seed, cell, 0, 952)) * ForcedHearts);
-                float wide = Mathf.Lerp(2600f, 4200f, WeatherCells.H(seed, cell, 0, 953));
+                var heart = new Vector2((a + 0.2f + 0.6f * Seeded.Cell(seed, cell, 0, 951)) * ForcedHearts, (b + 0.2f + 0.6f * Seeded.Cell(seed, cell, 0, 952)) * ForcedHearts);
+                float wide = Mathf.Lerp(2600f, 4200f, Seeded.Cell(seed, cell, 0, 953));
                 float r = Mathf.Clamp01((xz - heart).magnitude / wide);
                 most = Mathf.Max(most, (1f - r * r) * (1f - r * r));
             }
@@ -1160,19 +1160,7 @@ public partial class Sky : MonoBehaviour
         nextProbe = 0f;
     }
 
-    static float H(int seed, int k, int salt)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x27D4EB2Fu ^ (uint)(k + 1) * 0x165667B1u ^ (uint)(salt + 1) * 0x9E3779B1u;
-            h ^= h >> 15;
-            h *= 0x85EBCA77u;
-            h ^= h >> 13;
-            h *= 0xC2B2AE3Du;
-            h ^= h >> 16;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
+    static float H(int seed, int k, int salt) => Seeded.Sky(seed, k, salt);
 
     // ---- Tiling 3D noise: billows (Worley, inverted) and soft lumps (value noise) ----
 

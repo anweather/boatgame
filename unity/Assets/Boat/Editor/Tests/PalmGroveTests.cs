@@ -62,11 +62,11 @@ public class PalmGroveTests
         for (float z = -reach; z < reach && feet.Count < 240; z += cell)
             for (float x = -reach; x < reach && feet.Count < 240; x += cell, index++)
             {
-                var xz = plan.centre + new Vector2(x + (PalmPlan.Unit(plan.seed, 1000 + index) - 0.5f) * cell, z + (PalmPlan.Unit(plan.seed, 50000 + index) - 0.5f) * cell);
+                var xz = plan.centre + new Vector2(x + (global::Seeded.Unit(plan.seed, 1000 + index) - 0.5f) * cell, z + (global::Seeded.Unit(plan.seed, 50000 + index) - 0.5f) * cell);
                 if (!PalmGroves.CanStand(plan, xz, out float h, out _)) continue;
                 float grove = IslandPlan.Noise(xz * 0.045f + new Vector2(201f, 88f)) + 0.5f;
                 float chance = Mathf.Lerp(0.8f, 0.14f, Mathf.Clamp01((h - 2f) / 9f)) * Mathf.Lerp(0.25f, 1.3f, grove) * plan.palms;
-                if (PalmPlan.Unit(plan.seed, 90000 + index) > chance) continue;
+                if (global::Seeded.Unit(plan.seed, 90000 + index) > chance) continue;
                 feet.Add(xz - plan.centre);
             }
         return feet;

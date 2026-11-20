@@ -41,17 +41,5 @@ public sealed class WindGusts
         return Mathf.Max(0.35f, 1f + gusts * Mathf.Clamp(n * 2.4f, -1f, 1.4f));
     }
 
-    static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 7919) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
+    static float Unit(int seed, int i) => Seeded.Unit(seed, unchecked(i + 7918));
 }

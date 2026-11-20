@@ -235,5 +235,5 @@ public static class ForestTrees
         return best;
     }
 
-    static float U(IslandPlan plan, int index, int salt) => PalmPlan.Unit(plan.seed * 47 + salt * 15485863, 7300000 + index);
+    static float U(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 47 + salt * 15485863, 7300000 + index);
 }

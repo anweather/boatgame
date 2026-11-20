@@ -227,7 +227,7 @@ public static class PalmGroves
         return standing;
     }
 
-    static float U(IslandPlan plan, int index, int salt) => PalmPlan.Unit(plan.seed * 41 + salt * 7919, 2600000 + index);
+    static float U(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 41 + salt * 7919, 2600000 + index);
 
-    static float V(IslandPlan plan, int index, int salt) => PalmPlan.Unit(plan.seed * 43 + salt * 104729, 3100000 + index);
+    static float V(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 43 + salt * 104729, 3100000 + index);
 }

@@ -424,17 +424,5 @@ public class Lightning : MonoBehaviour
     }
 
     // A fixed number in [0, 1) from the seed, a storm, a spell of the clock and an index (no randomness, D2).
-    static float Unit(int seed, int key, long spell, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(key + 1) * 0x85EBCA77u ^ (uint)spell * 0xC2B2AE3Du ^ (uint)(i + 1) * 0x27D4EB2Fu;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
+    static float Unit(int seed, int key, long spell, int i) => Seeded.Unit(seed, unchecked(key + 1), (int)spell, i);
 }

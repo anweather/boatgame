@@ -204,10 +204,10 @@ public static class Calm
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0;
         double lo = (g + phase) * period, hi = lo + period;
         float least = Mathf.Min(pace[CalmLeast], pace[CalmMost]), most = Mathf.Max(pace[CalmLeast], pace[CalmMost]);
-        float lasts = Mathf.Lerp(least, most, H(seed, i, j, g, 11)) * 60f, eases = pace[CalmSignMinutes] * 60f;
+        float lasts = Mathf.Lerp(least, most, Seeded.Calm(seed, i, j, g, 11)) * 60f, eases = pace[CalmSignMinutes] * 60f;
         double first = lo + eases, last = hi - lasts - Returns;
         if (last <= first) return none;
-        double want = first + H(seed, i, j, g, 12) * (last - first);
+        double want = first + Seeded.Calm(seed, i, j, g, 12) * (last - first);
         float shortest = least * 60f;
         int n = (int)System.Math.Ceiling(period / Look) + 3;
         if (busy == null || busy.Length < n) busy = new bool[n];
@@ -266,21 +266,7 @@ public static class Calm
     static Vector2 Where(int seed, long i, long j, float spacing)
     {
         long c = Column(i, j, spacing);
-        return new((float)((i + j * 0.5) * spacing) + (H(seed, c, j, 0, 1) - 0.5f) * 0.3f * spacing, (float)(j * spacing * 0.8660254) + (H(seed, c, j, 0, 2) - 0.5f) * 0.3f * spacing);
-    }
-
-    static float H(int seed, long i, long j, long g, int salt)
-    {
-        unchecked
-        {
-            ulong h = (ulong)seed * 0xA0761D6478BD642FUL ^ (ulong)i * 0xE7037ED1A0B428DBUL ^ (ulong)j * 0x8EBC6AF09C88C6E3UL ^ (ulong)g * 0x589965CC75374CC3UL ^ (ulong)(salt + 1) * 0x1D8E4E27C47D124FUL;
-            h ^= h >> 33;
-            h *= 0xFF51AFD7ED558CCDUL;
-            h ^= h >> 33;
-            h *= 0xC4CEB9FE1A85EC53UL;
-            h ^= h >> 33;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
+        return new((float)((i + j * 0.5) * spacing) + (Seeded.Calm(seed, c, j, 0, 1) - 0.5f) * 0.3f * spacing, (float)(j * spacing * 0.8660254) + (Seeded.Calm(seed, c, j, 0, 2) - 0.5f) * 0.3f * spacing);
     }
 
     static float S(float a, float b, float x)

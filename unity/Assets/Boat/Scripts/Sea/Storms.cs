@@ -186,7 +186,7 @@ public static class Storms
 
     public static Vector2 SeasMiddle(int seed, PaceSettings pace)
     {
-        float a = H(seed, 0, 0, 0, 77) * Mathf.PI * 2f;
+        float a = Seeded.Storm(seed, 0, 0, 0, 77) * Mathf.PI * 2f;
         return IslandPlan.Home(seed).centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (pace[SeasKm] * 1000f);
     }
 
@@ -241,7 +241,7 @@ public static class Storms
     static float Size(int seed, long i, long j, long g, in Numbers n, float seas)
     {
         float great = Mathf.Lerp(n.greatShare, n.seasGreat, seas);
-        float raw = H(seed, i, j, g, 4) < great ? 0.8f + 0.2f * H(seed, i, j, g, 5) : 0.65f * H(seed, i, j, g, 5) * H(seed, i, j, g, 5);
+        float raw = Seeded.Storm(seed, i, j, g, 4) < great ? 0.8f + 0.2f * Seeded.Storm(seed, i, j, g, 5) : 0.65f * Seeded.Storm(seed, i, j, g, 5) * Seeded.Storm(seed, i, j, g, 5);
         return Mathf.Clamp01(raw * n.stormDial);
     }
 
@@ -283,7 +283,7 @@ public static class Storms
 
     public static Vector2 Way(int seed, long i, long j, long g, Vector2 steering)
     {
-        float a = (H(seed, i, j, g, 8) - 0.5f) * 2f * Veer, c = Mathf.Cos(a), s = Mathf.Sin(a);
+        float a = (Seeded.Storm(seed, i, j, g, 8) - 0.5f) * 2f * Veer, c = Mathf.Cos(a), s = Mathf.Sin(a);
         return new Vector2(steering.x * c - steering.y * s, steering.x * s + steering.y * c);
     }
 
@@ -406,7 +406,7 @@ public static class Storms
         double sum = 0.0;
         for (int m = 0; m <= Beat; m++)
         {
-            sum += -System.Math.Log(1.0 - H(seed, ki, kj, b * (Beat + 1) + m, 3));
+            sum += -System.Math.Log(1.0 - Seeded.Storm(seed, ki, kj, b * (Beat + 1) + m, 3));
             into[m] = sum;
         }
         for (int m = 0; m <= Beat; m++) into[m] = sum > 0.0 ? into[m] / sum : (m + 1.0) / (Beat + 1.0);
@@ -416,10 +416,10 @@ public static class Storms
     {
         long b = FloorDiv(g, Beat);
         int k = (int)(g - b * Beat);
-        double free = System.Math.Max(Beat * (t.period - t.gap), 0.0), moved = t.together ? TogetherSpread * (H(seed, i, j, g, 3) - 0.5) * t.period : 0.0;
+        double free = System.Math.Max(Beat * (t.period - t.gap), 0.0), moved = t.together ? TogetherSpread * (Seeded.Storm(seed, i, j, g, 3) - 0.5) * t.period : 0.0;
         overheadAt = (b * Beat + t.phase) * t.period + k * t.gap + free * spacings[k] + moved;
         if (overheadAt - StormRamp < quiet) return false;
-        return t.kept >= 1f || H(seed, i, j, g, 6) < t.kept;
+        return t.kept >= 1f || Seeded.Storm(seed, i, j, g, 6) < t.kept;
     }
 
     static float SizeOf(int seed, long i, long j, long g, in Times t, in Numbers n) =>
@@ -599,7 +599,7 @@ public static class Storms
     static Vector2 Where(int seed, long i, long j)
     {
         long c = Column(i, j);
-        return new((float)((i + j * 0.5) * Spacing) + (H(seed, c, j, 0, 1) - 0.5f) * 2f * Nudge, (float)(j * RowSpacing) + (H(seed, c, j, 0, 2) - 0.5f) * 2f * Nudge);
+        return new((float)((i + j * 0.5) * Spacing) + (Seeded.Storm(seed, c, j, 0, 1) - 0.5f) * 2f * Nudge, (float)(j * RowSpacing) + (Seeded.Storm(seed, c, j, 0, 2) - 0.5f) * 2f * Nudge);
     }
 
     const int SitesApart = 1 << 9, PeriodsApart = 1 << 12;
@@ -610,26 +610,12 @@ public static class Storms
         unchecked
         {
             uint x = (uint)(i & (SitesApart - 1)) | (uint)(j & (SitesApart - 1)) << 9 | (uint)(g & (PeriodsApart - 1)) << 18;
-            x = (x ^ (uint)(H(seed, 0, 0, 0, 9) * 16777216f) << 6) & IdMask;
+            x = (x ^ (uint)(Seeded.Storm(seed, 0, 0, 0, 9) * 16777216f) << 6) & IdMask;
             x = x * 0x2C1B3C6Du & IdMask;
             x ^= x >> 15;
             x = x * 0x297A2D39u & IdMask;
             x ^= x >> 13;
             return (int)(x | 0x40000000u);
-        }
-    }
-
-    static float H(int seed, long i, long j, long g, int salt)
-    {
-        unchecked
-        {
-            ulong h = (ulong)seed * 0x9E3779B97F4A7C15UL ^ (ulong)i * 0xC2B2AE3D27D4EB4FUL ^ (ulong)j * 0x165667B19E3779F9UL ^ (ulong)g * 0xD6E8FEB86659FD93UL ^ (ulong)(salt + 1) * 0x27D4EB2F165667C5UL;
-            h ^= h >> 33;
-            h *= 0xFF51AFD7ED558CCDUL;
-            h ^= h >> 33;
-            h *= 0xC4CEB9FE1A85EC53UL;
-            h ^= h >> 33;
-            return (h & 0xFFFFFF) / 16777216f;
         }
     }
 
