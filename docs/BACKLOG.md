@@ -200,7 +200,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B153 | The village builds the canoe from what is brought (the second island) | M | ready | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
 | B155 | The crossing to the forest island can be made and is worth making (the second island) | S | ready | builder (pc) | B147, B148 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
-| B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | ready | builder (pc) | B157 |  | `docs/backlog/B162-whirlpools.md` |
+| B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | doing | builder (cloud) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (pc) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
 | B164 | Every island seen far off through its own haze, not lost in the fog at 2 km (found by B148) | S | ready | builder (pc) | B148 |  | `docs/backlog/B164-every-island-seen-through-its-own-haze.md` |
 | B165 | The forest's crowns and the palms' fronds move in the wind (found by B150, B143) | S | ready | builder (pc) | B143, B150 |  | `docs/backlog/B165-trees-and-palms-move-in-the-wind.md` |
