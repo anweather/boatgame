@@ -22,6 +22,7 @@ Shader "Boat/Land"
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
+        _FarAirOn ("Hazed by the far air", Float) = 0
     }
     SubShader
     {
@@ -34,6 +35,7 @@ Shader "Boat/Land"
         #include "Underwater.hlsl"
         #include "GroundLayers.hlsl"
         #include "GrassWind.hlsl"
+        #include "FarAir.hlsl"
 
         // The sea over the ground (Sea.cs, SmallWaves.cs): its level, whether the view is under it, and
         // the small waves' squares (a: how they gather the light).
@@ -59,6 +61,7 @@ Shader "Boat/Land"
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn;
         float4 _PalmShadeRect, _GroundLayersRect;
+        float _FarAirOn;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -181,6 +184,7 @@ Shader "Boat/Land"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _Time.y), color * lit, ComputeFogIntensity(input.fogFactor)), 1.0);
                 }
+                if (_FarAirOn > 0.5) return half4(FarHazed(color * lit + glint * sheen, length(p - _WorldSpaceCameraPos)), 1.0);
                 return half4(MixFog(color * lit + glint * sheen, input.fogFactor), 1.0);
             }
             ENDHLSL
@@ -275,4 +279,5 @@ Shader "Boat/Land"
             ENDHLSL
         }
     }
+    Fallback "Boat/Far Island"
 }

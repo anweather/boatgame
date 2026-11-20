@@ -1,0 +1,24 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# The forest island seen from far off (B148): its middle is 6 km from the village's dock head on 25 degrees
+# (2695, 5763; the peak 153 m at 2780, 5815). From the dock's head, the crossing's middle (3 km out), 1.4 km off its
+# middle (about 1 km off its shore) and 20 km off, looking at it, by day (11 h) and at dusk (18.3 h), in dry air
+# (humidity 0.25) and damp (0.75).
+dock-day-dry      2400  11    159  3  325   25  2.5  30  humidity=0.25
+dock-day-damp     2400  11    159  3  325   25  2.5  30  humidity=0.75
+dock-dusk-dry     2400  18.3  159  3  325   25  2.5  30  humidity=0.25
+dock-dusk-damp    2400  18.3  159  3  325   25  2.5  30  humidity=0.75
+middle-day-dry    2400  11   1427  3 3044   25  3    40  humidity=0.25
+middle-day-damp   2400  11   1427  3 3044   25  3    40  humidity=0.75
+middle-dusk-dry   2400  18.3 1427  3 3044   25  3    40  humidity=0.25
+middle-dusk-damp  2400  18.3 1427  3 3044   25  3    40  humidity=0.75
+near-day-dry      2400  11   2103  3 4494   25  5    60  humidity=0.25
+near-day-damp     2400  11   2103  3 4494   25  5    60  humidity=0.75
+near-dusk-dry     2400  18.3 2103  3 4494   25  5    60  humidity=0.25
+near-dusk-damp    2400  18.3 2103  3 4494   25  5    60  humidity=0.75
+far20-day-dry     2400  11  -5757  3 -12363 25  1    20  humidity=0.25
+far20-day-damp    2400  11  -5757  3 -12363 25  1    20  humidity=0.75
+# Its weather side, 2 km off to the east-south-east (the side the weather comes from), where the rain hangs under the
+# cap in damp air; and 400 m off the boobies' roost on the weather cliffs (2937, 45, 5735) at dusk, when they come home.
+weather-day-damp  2400  11   4535  3 4963  293.5 4    50  humidity=0.75
+weather-day-dry   2400  11   4535  3 4963  293.5 4    50  humidity=0.25
+cliffs-dusk-dry   2400  18.4 3305  3 5575  293.5 6    50  humidity=0.25

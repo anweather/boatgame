@@ -33,6 +33,7 @@ public class Islands : MonoBehaviour
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
     static readonly int GrassBandsId = Shader.PropertyToID("_GrassBands"), GrassSwayId = Shader.PropertyToID("_GrassSway");
+    static readonly int FarAirOnId = Shader.PropertyToID("_FarAirOn");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     // An island's ground as plain numbers: made on any thread.
@@ -68,7 +69,11 @@ public class Islands : MonoBehaviour
         public SurfBed bed;
         public MeshCollider collider, rockCollider;
         public GrassShells grass;
+        public Renderer[] parts;
+        public bool shown = true;
     }
+
+    public bool TallShown { get; private set; }
 
     readonly Dictionary<long, Built> built = new();
     readonly List<IslandPlan> near = new();
@@ -80,6 +85,7 @@ public class Islands : MonoBehaviour
     void OnEnable()
     {
         Instance = this;
+        if (GetComponent<ForestBeacon>() == null) gameObject.AddComponent<ForestBeacon>().hideFlags = HideFlags.DontSave;
         Look(true);
         if (!Application.isPlaying) RenderPipelineManager.beginCameraRendering += DrawnFor;
     }
@@ -111,7 +117,25 @@ public class Islands : MonoBehaviour
             built.Clear();
         }
         Look(!Application.isPlaying || GameClock.Scripted);
+        ShowTall();
         Grass();
+    }
+
+    void ShowTall()
+    {
+        bool any = false;
+        var beacon = ForestBeacon.Instance;
+        foreach (var b in built.Values)
+        {
+            if (b.plan.tall == null || b.root == null || b.parts == null) continue;
+            bool show = beacon == null || !beacon.isActiveAndEnabled || (b.plan.centre - eyes[0]).magnitude < beacon.nearWithin;
+            any |= show;
+            if (show == b.shown) continue;
+            b.shown = show;
+            foreach (var part in b.parts)
+                if (part != null) part.forceRenderingOff = !show;
+        }
+        TallShown = any;
     }
 
     void Grass()
@@ -472,6 +496,7 @@ public class Islands : MonoBehaviour
             nearParts.Add(worn);
         }
         var shading = new MaterialPropertyBlock();
+        if (plan.tall != null) shading.SetFloat(FarAirOnId, 1f);
         b.layers = new Texture2D(g.layers.width, g.layers.height, TextureFormat.RGBA32, false, true)
         {
             name = "Ground's layers", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
@@ -507,7 +532,8 @@ public class Islands : MonoBehaviour
         var lod = b.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
         lod.RecalculateBounds();
-        lod.SetLODs(new[] { new LOD(Share(lod.size, groundNear), nearParts.ToArray()), new LOD(Share(lod.size, drawnTo), farParts.ToArray()) });
+        lod.SetLODs(new[] { new LOD(Share(lod.size, groundNear), nearParts.ToArray()), new LOD(plan.tall != null ? Share(lod.size, float.MaxValue) : Share(lod.size, drawnTo), farParts.ToArray()) });
+        if (plan.tall != null) b.parts = b.root.GetComponentsInChildren<Renderer>();
 
         // The depths, a texel a point of the grid.
         b.map = new Texture2D(g.n, g.n, TextureFormat.RGBAFloat, false, true)

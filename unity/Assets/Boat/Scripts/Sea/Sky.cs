@@ -1031,6 +1031,7 @@ public partial class Sky : MonoBehaviour
         bakeDrift = drift;
         bakeRow = 0;
         LandClouds(at);
+        ForestCapNear(at);
         BreezingNear(at);
     }
 

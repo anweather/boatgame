@@ -146,6 +146,7 @@ Since the last handoff:
   flat white wherever thin foam lay on a line; now a streak is as thin as its foam and torn by bubbles. The spray
   torn off crests is fine streaks low over the water, none at the eye; far foam and the wake's foam are soft and
   broken, not flat pale floes.
+- **The forest island seen from far off** (B148): drawn from wherever it stands over the horizon as a dark peak with grey cliffs (`ForestBeacon`, `ForestFar`), in its own far haze (in sight across the crossing in clear air, less in damp, hidden by rain and fog), under its cloud cap in damp air (`ForestCap`), rain on its weather side when the cap is thick, its boobies roosting on its weather cliffs.
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
   as above, bent by the swell; a far storm's lightning is only a faint glow on the water toward it, a near one still
   lights the water. `tools/glass.mjs --reflect`. **At night it is close to a mirror** (B90): the stars stand in the

@@ -78,6 +78,7 @@ public sealed class Colony
                 IslandKind.High => kind != BirdKind.Booby,
                 IslandKind.Atoll => !kind.hunter,
                 IslandKind.Cay => kind == BirdKind.Booby || (kind == BirdKind.Tern && island.palms > 0f),
+                IslandKind.Tall => !kind.hunter,
                 _ => kind == BirdKind.Booby,
             };
             if (!lives) continue;
@@ -85,6 +86,7 @@ public sealed class Colony
             var c = new Colony { kind = kind, island = island, seed = island.seed * 31 + k * 977 + 5 };
             c.count = kind.fewest + Mathf.FloorToInt(Unit(c.seed, 0, 0) * (kind.most - kind.fewest + 0.99f));
             if (island.kind == IslandKind.Cay || island.kind == IslandKind.Islet) c.count = Mathf.Max(kind.fewest, c.count * 2 / 3);
+            if (island.kind == IslandKind.Tall) c.count *= CliffColony;
             if (c.FindRoost()) into.Add(c);
         }
         // Who hunts whom on this island: the hunter knows where its quarry roosts, and the quarry knows
@@ -161,7 +163,8 @@ public sealed class Colony
                 }
                 continue;
             }
-            bool good = kind.trees ? h > 1.6f && h < 14f && ashore > 6f && rock < 0.3f : h > (island.kind == IslandKind.Islet ? 3f : 1.2f);
+            bool good = island.kind == IslandKind.Tall && !kind.trees ? rock > 0.5f && h > CliffLow && h < CliffHigh
+                : kind.trees ? h > 1.6f && h < 14f && ashore > 6f && rock < 0.3f : h > (island.kind == IslandKind.Islet ? 3f : 1.2f);
             if (!good) continue;
             roost = new Vector3(xz.x, h, xz.y);
             return true;
@@ -169,7 +172,8 @@ public sealed class Colony
         return found;
     }
 
-    public const float FlightHours = 2.5f, Slack = 1.1f;
+    public const float FlightHours = 2.5f, Slack = 1.1f, CliffLow = 15f, CliffHigh = 70f;
+    public const int CliffColony = 3;
 
     public static float Furthest(BirdKind kind) => Mathf.Min(kind.range * 0.92f, kind.speed * FlightHours * Hour / Slack - kind.wheel * 1.5f);
 

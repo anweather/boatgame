@@ -90,6 +90,40 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   standing a hectare); timber heights 25.1 / 31.1 / 35.0 m, 121 a hectare in the valley against 99 elsewhere.
   For the Unity machine: drawing them (instanced as the palms, coarser far off, the canopy a dark mass from the
   sea), their colliders, the pictures and the frame rate (B150's "Done when").
+- **The forest island from far off (B148; GLOSSARY: forest island, cloud cap).** The one island tall enough to be a
+  beacon across the crossing (D04), so it is drawn from wherever it stands over the horizon, not only within the 4.2 km
+  the other islands are drawn to. `ForestFar.Make(plan, trees)` (plain C#, in the core) makes its far shape on a
+  worker thread: an 8 m grid of its ground with each tree's crown laid over it as high as its top (`ForestTrees`), so
+  the forest is one dark mass (`Forest`, `ForestLit`, mottled), the cliffs and the falls' face grey wet rock (`Rock`,
+  `RockPale`, paler the steeper), the cove's sand black; nothing under the sea (seed 1: 22,801 points, 11,418
+  triangles, highest 184 m). `ForestBeacon` (added to the Islands object when it starts, not in the scene; it makes its
+  materials from the shaders by name, which reach a build as `Land.shader`'s fallbacks: Land, Far Island, Far Cap, Far
+  Rain) draws it with `Shaders/FarIsland.shader` while the camera is more than `nearWithin` (1.2 km)
+  from the island's middle; nearer, `Islands` shows the island itself (`Islands.TallShown`: the forest island's far
+  LOD is never culled, its renderers are turned off past `nearWithin`). **The far air** (`Shaders/FarAir.hlsl`,
+  `_FarAir`, set by `ForestBeacon` each frame): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
+  `clearReach` (30 km) in dry air down to `dampReach` (9 km) in damp air (the humidity where the camera is), times the
+  weather's own thicker haze over the clear air's (`Sky.HazeFelt` against `Sky.ClearHaze`: rain, a fog bank), instead of
+  the scene's fog, which hides anything past about 2 km; the island's own ground takes the same (`Land.shader`
+  `_FarAirOn`, set for the tall island), so the hand-over at 1.2 km does not change its haze. Each point is sunk by the
+  curve of the world (`d^2 / 2R`) and, past `drawnAt` (7 km), drawn nearer and smaller toward the eye so the camera's
+  8 km reach never clips it; it is drawn to `seenTo` (60 km). **The cloud cap** (`ForestCap`, plain C#, in the core):
+  from the weather over the peak (`Sky.WeatherAt`, forced or held too; `Sky.Cap`, worked out with the region's bake,
+  `SkyForestCap.cs`), `amount` = how damp (`DampFrom` 0.4 to `DampFull` 0.8 of humidity) x how much the wind lifts the
+  air over the ridge (`StillLift` 0.35 in no wind to 1 at `LiftWind` 7 m/s) x none under a storm's own cloud
+  (`StormFrom` 0.3 to `StormGone` 0.6); it streams downwind `StreamShortest` (500 m) + `StreamPerWind` (160 m) a m/s of
+  wind; `rain` from `RainFrom` (0.7) to `RainFull` (0.95) of the amount. Drawn by `ForestBeacon` as `capHeaps` (10)
+  lumpy heaps (`Shaders/FarCap.shader`: soft, ragged at the rims, white lit on the sunward side, grey beneath) lying on
+  the summit and streaming off downwind along the cap's length, thinner downstream; not in the sky's cloud layer, whose
+  base stands at 1.5 km. The rain hangs on the weather side (`Shaders/FarRain.shader`): a streaked grey curtain round
+  the peak's upwind flank from the sea to the cap. Seed 1 over the world's first 8 days (`ForestCapTests.Table`): a cap
+  15.9 hours of 24 (none on the two dry days, 2 and 3), rain on its weather side 5.4 hours of 24 (most of the first
+  two, damp, days). **Its seabirds** (`Colony`): the forest island (`IslandKind.Tall`) keeps terns, boobies and
+  frigatebirds, no hawk; its boobies roost on its weather cliffs (rock over 0.5, `CliffLow` 15 to `CliffHigh` 70 m up)
+  in a colony `CliffColony` (3) times the usual (seed 1: 45 at 2937, 45, 5735), and fly home there at dusk as every
+  colony does. `ForestCapTests`, `ForestFarTests` (core). Pictures: `node tools/sky.mjs <folder>
+  tools/forest-far-views.txt` (from the dock, the crossing's middle, 1.4 km off, 20 km off, its weather side and its
+  cliffs; by day and dusk, damp and dry air).
 - **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
   island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
   ground lies below its surroundings, blurred over `HollowReach`, 24 m: full at `HollowDeep`, 2.5 m), g dry (ridges

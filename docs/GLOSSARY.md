@@ -88,6 +88,9 @@ and the sailing word follows once in brackets.
   At a low sun the clouds' shadows in the air show as **rays** (crepuscular
   rays), fanning from the sun and meeting again at the point opposite it.
 
+**Cloud cap**
+: The cloud that lies over the forest island's peak and streams off downwind (B148, `ForestCap`, drawn by `ForestBeacon`): damp air carried over its ridge rises and heaps there while other clouds drift by, so it marks the island when the island itself is lost in haze or under the horizon. None in dry air, none under a storm's own cloud; when it is thick, rain hangs on the island's weather side under it.
+
 **Colony**
 : The birds of one kind that spend the night on one island. They leave after
   dawn, fish by day and are home by dusk (D14).

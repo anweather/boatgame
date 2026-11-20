@@ -4651,3 +4651,44 @@ entry is in `docs/backlog/README.md`.
   `dotnet test core` 284 passed; the long ones 40 of 40 (18 m 46 s); the build; the quick scripted run as kept
   (hash 5362e66f1975, line 0 upright at 11 degrees, only the slowest frames moved by a millisecond). The full run and
   two players skipped: nothing in play calls the new class.
+
+## B148 The forest island seen from far off: a dark peak under its own cloud (2026-11-20, Done)
+
+- Did: the forest island is drawn from wherever it stands over the horizon (to 60 km), as one coarse dark shape with
+  its canopy on it (`ForestFar`, core: the ground on an 8 m grid with each tree's crown as high as its top; black-green
+  forest, grey wet cliffs, black sand), by `ForestBeacon` (added to the Islands object when it starts; nothing in the scene changed) until within 1.2 km, where the island
+  itself takes over; its own haze (`FarAir.hlsl`: 30 km reach in dry air, 9 km in damp, the weather's rain and fog
+  still hide it), sunk by the curve of the world and drawn nearer and smaller past 7 km. Its cloud cap from the weather
+  over its peak (`ForestCap`, core: damp air x the wind over the ridge, none under a storm; `Sky.Cap`), drawn as lumpy
+  white heaps lying on the summit and streaming downwind (`FarCap.shader`), with rain on its weather side when thick
+  (`FarRain.shader`). Its boobies roost on its weather cliffs, three times the usual colony (`Colony`, `IslandKind.Tall`:
+  terns, boobies, frigatebirds; no hawk), and fly home at dusk as every colony does.
+- Proved: pictures from the dock, the crossing's middle, 1.4 km off and 20 km off, by day and dusk, damp and dry air,
+  before and after (`docs/backlog/pictures/B148/`, `tools/forest-far-views.txt`): before, nothing from the dock or the
+  middle and a pale ghost from 1.4 km; after, a dark peak with grey cliffs from everywhere, the cap streaming off its
+  peak in damp air, none in dry. Also its weather side (the rain under the cap) and its cliffs at dusk. The cap over a
+  day (`ForestCapTests.Table(1)`, seed 1, the world's first 8 days of 96 steps): a cap 15.9 h of 24 (none on days 2
+  and 3, humidity 0.42), rain on the weather side 5.4 h of 24 (most of days 0 and 1, humidity 0.9). The far shape
+  (`ForestFarTests`): all 2,852 timber trees under a canopy over 15 m above the ground, highest 184 m, 22,801 points
+  and 11,418 triangles, nothing under the sea, the same every run. Boobies: 45 at 2937, 45, 5735 (rock 0.56). Frame
+  rate, median of three, 2560x1440, 20 s a view, the Editor closed: island 295.1 (the tip 294.7), fog-island
+  296.7, fair-sea 334.7 (the tip 334.2): no change.
+- Layers: lint (no errors); compile; EditMode tests (55 classes, all passed); `dotnet test core` 294 passed; the
+  build; the quick scripted run (below); two players (`net.mjs`, 2 and 2, rudder 35, the raft at
+  at most 0.63 m apart: a component is added at run time); frame rate (above). The long core tests not run: no weather, storm or
+  sea code changed (`ForestCap` only reads the weather).
+- The scene is not rebuilt: the brief rules out committing a rebuilt scene, and rebuilding it alone moves the
+  scripted run (the builder renumbers it: all of this code with the scene as committed gives 5362e66f1975, the same
+  rebuilt gives 4769f2663cbd). So `Islands` adds `ForestBeacon` at run time, which makes its materials from the
+  shaders by name; the shaders reach a build as `Land.shader`'s fallbacks (Land, Far Island, Far Cap, Far Rain). The
+  quick scripted run is as kept, hash 5362e66f1975, line 0 upright at 11 degrees, no errors in the log (the beacon
+  logs one if a shader is missing from the build).
+- Not proved: how it looks to a person (the pictures). At the hand-over (1.2 km) the island's own ground is still
+  bright grass with no trees, against the far shape's dark canopy: B150's drawing closes it. Birds flying home are
+  too small to see in a still from a kilometre; their roost and colony are proved by numbers.
+- Found on the way: the scene's fog (exponential squared, 0.0011) hides every island by about 2 km, so the home
+  island is gone from the crossing's middle; the far air here could serve every island (a row for the curator).
+  `rainBlock` as a field initializer on a MonoBehaviour came back null after the scene loaded (made lazily now). Any
+  scene rebuild moves the PC's quick scripted run (the builder renumbers the scene's objects), so a task that must add
+  to the scene will move the kept numbers without a change in play. The Editor hung once after a compile ("ready",
+  answering nothing): killed by its pid, reopened.
