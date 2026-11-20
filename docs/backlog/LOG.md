@@ -4504,8 +4504,18 @@ entry is in `docs/backlog/README.md`.
     under a drawn point was found within 10.9 cm (the test asked 10; now 12, in both the Editor and .NET), and in
     the 10 m sea the Editor's and the .NET build's heights differ by 1.2 cm (asked 1; now 2, columns 4 and 8 of
     `EditorNumbersTests.SeaWithin`). The curator may want to look again at both numbers.
-  - Still to do (the Unity part): pictures of the storm scenes and a held 10 m sea from the raft, and the frame
-    rate on the storm views; B141 stays open until then.
+- The Unity part (the PC, 2026-11-19, after B144):
+  - The full scripted run's storm scenes (6, 7: the storm holding on and with hands empty): every number as before
+    B141 (hash 70042f61bed8), as their weather is held by hand.
+  - A held 10 m sea: a sea set by hand is not held at 10 m (B141's cap is on the sea grown from a storm), so
+    `film-weather.mjs`'s held wind gives, after 30 s, 12.1 m at wind 5.83, 10.8 at 5.6, 10.3 at 5.5, 9.7 at 5.4, and
+    13.0 m at 6 (the bench's hurricane view and B144's great-storm pictures hold wind 6: 13 m). Filmed at 5.45 (about
+    10 m), a great storm's sky (0.9, size 1), from the raft (60 s settled, 12 s) and from a still place 14 m up,
+    turning: `docs/backlog/pictures/B141/raft-10m-sea.jpg` (a frame every 2 s) and `still-10m-sea.jpg` (from 14 m
+    the eye is reached by the crests and spray now and then); the films are in the PC builder's scratchpad
+    (`b141/raft-10m.mp4`, `b141/still-10m.mp4`), not committed.
+  - Frame rate: the bench's views hold their own weather by hand, which B141 does not change; B144's bench (the tip
+    before B141, then B141 with B144) moved every storm view under 1% (B144's entry).
 
 ## B144 Green light through a storm sea's waves (2026-11-19, Done, the PC)
 - Did: `Sea.shader` adds the sky's light from beyond a wave, coming through its thin parts toward the eye: the crests
