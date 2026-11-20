@@ -356,6 +356,15 @@ folder is on `u1-sailing-test`; `Sky.mat` and `ProjectSettings.asset` show Edito
 Gotcha: PowerShell's Get-Content/Set-Content rewrote `tasks.json`'s dots as ANSI once (mended in 4608a1e): edit
 repo files with Node or the Write tool.
 
+**The storm sea's look (the user, 2026-11-19: "point the other session at it").** The user's six reference
+pictures (lightning on storm crests, a wave on a cliff, whirlpools, a wall of water), a four-phase plan to come
+close (ridges and sets, spray clouds and cliff plumes, a faked breaking curl, then whirlpools and rogue waves),
+and a bench to try it without Unity (`core/SeaLook` measures the game's own sea with knobs; `tools/sealook/`
+draws it in the browser beside the references). All on the local, unpushed branch `claude/storm-sea-bench`,
+worktree `C:\Users\Andrew\Development\boatgame-seabench`: start with its `docs/studies/storm-sea-look.md`. The
+references are git-ignored in that worktree's `tools/sealook/refs/`. Phone copy of the bench:
+https://claude.ai/artifact/MEr98LF7EDpRLRqvt2bWYd. Merging the branch is the curator's call.
+
 0. **Overnight 2026-11-18 to 19 (the user approved the order).** The curator launches by id, one PC builder at a
    time: B130 (taller grass, running), then the storm's look from the user's clips: B122 (towers on the
    horizon by day), B123, B124, B125, B126, B127, B89, B128; then B111 (fog bank), B118 (swell crests),
