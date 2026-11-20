@@ -8,7 +8,8 @@ using UnityEngine;
 // fronts' wind eased; as stormy as anywhere they are B50's again. From home a storm is in sight (within 30 km) about a
 // third of the time, the storms around home coming together (B101). Each storm drifts downwind at its kind's speed, the same on
 // a second run, and near home turns aside or dies rather than come nearer than its site (B105). Every storm has its own
-// id, set by its site, its period and the seed (B109).
+// id, set by its site, its period and the seed (B109). The gaps between storms over a place vary from the seed, two close
+// together or a long lull, at the same rate (B142).
 public class StormTests
 {
     const int Seed = 1;
@@ -47,8 +48,42 @@ public class StormTests
         {
             var storms = WeatherAhead.Storms(Seed, at, 0.0, span + Storms.QuietSeconds(pace), pace);
             Assert.That(storms.Count >= 32 && storms.Count <= 48, $"{storms.Count} storms over {at} in 40 intervals");
+            double least = double.MaxValue, most = 0.0;
             for (int i = 1; i < storms.Count; i++)
-                Assert.Less(storms[i].arrives - storms[i - 1].arrives, 2.0 * Storms.Period(pace), $"a gap over {at} at {storms[i].arrives}");
+            {
+                double gap = storms[i].arrives - storms[i - 1].arrives;
+                least = System.Math.Min(least, gap);
+                most = System.Math.Max(most, gap);
+            }
+            TestContext.Out?.WriteLine($"{storms.Count} storms over {at}: the gaps {least / 60.0:0.0} to {most / 60.0:0.0} min, a period {Storms.Period(pace) / 60.0:0} min");
+            Assert.GreaterOrEqual(least, Storms.Gap(pace) - 60.0, $"two storms too close over {at}");
+            Assert.Less(least, 0.75 * Storms.Period(pace), $"no two storms close together over {at}");
+            Assert.Greater(most, 1.5 * Storms.Period(pace), $"no long lull over {at}");
+            Assert.Less(most, 4.0 * Storms.Period(pace), $"a lull too long over {at}");
+        }
+    }
+
+    [Test]
+    public void TheGapsVaryAtTheSameRate()
+    {
+        var pace = Anywhere;
+        double period = Storms.Period(pace), seasPeriod = 1300.0, span = 30 * pace.DaySeconds;
+        var places = new[] { ("village", IslandPlan.Home(Seed).DockHead, period), ("across20", Places[1], period), ("across60", new Vector2(23959f, 55403f), period), ("seas", Storms.SeasMiddle(Seed, pace), seasPeriod) };
+        foreach (var (name, at, expected) in places)
+        {
+            var storms = WeatherAhead.Storms(Seed, at, 0.0, span, pace);
+            var gaps = new System.Collections.Generic.List<double>();
+            for (int i = 1; i < storms.Count; i++) gaps.Add(storms[i].arrives - storms[i - 1].arrives);
+            double mean = 0.0, spread = 0.0;
+            foreach (var g in gaps) mean += g;
+            mean /= gaps.Count;
+            foreach (var g in gaps) spread += (g - mean) * (g - mean);
+            spread = System.Math.Sqrt(spread / gaps.Count);
+            var bins = new int[8];
+            foreach (var g in gaps) bins[System.Math.Min((int)(g / (0.25 * expected)), 7)]++;
+            TestContext.Out?.WriteLine($"{name}: {storms.Count} storms in 30 days, the mean gap {mean / 60.0:0.0} min (set {expected / 60.0:0.0}), spread {spread / 60.0:0.0} min, the gaps by quarters of it {string.Join(" ", bins)}");
+            Assert.AreEqual(1.0, mean / expected, 0.1, $"{name}: the mean gap");
+            Assert.Greater(spread, 0.05 * expected, $"{name}: the gaps all alike");
         }
     }
 
@@ -492,11 +527,11 @@ public class StormTests
         Assert.IsEmpty(shared, "two storms share an id");
         Assert.AreEqual(storms.Count, ids.Count, "one id a storm");
         Assert.AreEqual(453, storms.Count, "how many storms");
-        Assert.AreEqual(7895, samples, "how many sightings");
-        Assert.AreEqual(16789877.0, whens, 1.0, "when they come");
+        Assert.AreEqual(7760, samples, "how many sightings");
+        Assert.AreEqual(16609184.0, whens, 1.0, "when they come");
         Assert.AreEqual(155.865, sizes, 1e-3, "how big they are");
         Assert.AreEqual(513312.0, wheres, 1.0, "where their sites are");
-        Assert.AreEqual(10420131.0, places, 100.0, "where they go");
+        Assert.AreEqual(10076276.0, places, 100.0, "where they go");
         var one = new WeatherCells.Systems();
         var other = new WeatherCells.Systems();
         Storms.Hold(Seed, home, 1f, one);

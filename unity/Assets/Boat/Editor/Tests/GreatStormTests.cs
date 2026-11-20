@@ -170,9 +170,16 @@ public class GreatStormTests
         Assert.Greater(Sky.Murk(Storm(1f, 0.85f)), 0.9f, "a great storm's heart");
         var s = new WeatherCells.Systems();
         var seas = new Vector2(37310f, -14820f);
-        WeatherCells.Now(Seed, 2000.0, seas, s);
-        var here = WeatherCells.At(Seed, seas, Vector2.zero, s);
-        TestContext.Out?.WriteLine($"the stormy seas at clock 2000: storm {here.storm:0.00}, size {here.size:0.00}, murk {Sky.Murk(here):0.00}");
-        Assert.Greater(Sky.Murk(here), 0.9f, "the great storm over the stormy seas at clock 2000");
+        var here = default(WeatherCells.Local);
+        double clock = Storms.QuietSeconds(PaceSettings.Default);
+        for (; clock < 6 * 3600.0; clock += 10.0)
+        {
+            WeatherCells.Now(Seed, clock, seas, s);
+            here = WeatherCells.At(Seed, seas, Vector2.zero, s);
+            if (here.storm >= 0.99f && here.size >= 0.8f) break;
+        }
+        TestContext.Out?.WriteLine($"the stormy seas' first great storm's heart at clock {clock:0}: storm {here.storm:0.00}, size {here.size:0.00}, murk {Sky.Murk(here):0.00}");
+        Assert.Less(clock, 6 * 3600.0, "a great storm over the stormy seas");
+        Assert.Greater(Sky.Murk(here), 0.9f, $"the great storm over the stormy seas at clock {clock:0}");
     }
 }

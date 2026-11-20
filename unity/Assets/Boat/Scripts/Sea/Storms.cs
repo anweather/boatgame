@@ -2,8 +2,9 @@ using UnityEngine;
 
 // Storms of their own (B50, D11's "As built"): the storms a place meets about every so many days (the pace's
 // stormDays), whatever the fronts are doing. Each storm stands over a site of a triangular lattice fixed in the
-// world (Spacing apart, each site nudged by the seed), and each site storms once in each of its periods, at a
-// moment in the period fixed by the seed; neighbouring sites take their turns a third of a period apart. A place
+// world (Spacing apart, each site nudged by the seed), and each site storms Beat times in each Beat of its periods, at
+// uneven moments the seed's spacings set (B142), never nearer than Gap; neighbouring sites' blocks start a third of a
+// period apart. A place
 // belongs most to its nearest site: a site's storm is over it wholly well inside the site's own ground (the places
 // nearer it than any other), half at that ground's edge, and fades out over Edge beyond it, so every place has
 // one storm overhead (over half) a period, from its own site, and its neighbours' storms only come near. Each storm keeps its shape in time whatever the period: its
@@ -22,7 +23,7 @@ using UnityEngine;
 // fixed by the seed. Their storms are not there to be seen, so the sky over home has only the fronts' weather, and the
 // storms of the sites beyond stand on its horizon. There the fronts' own wind is eased too (Calmed): over HomeKnee it
 // rises ever more slowly toward HomeCeiling (wind level 3.7), so a squall at a cold front never blows a gale at home.
-// Around home (Together, B101) the sites within homeSightKm take no thirds: all storm in one window a period, of one
+// Around home (Together, B101) the sites within homeSightKm take no thirds: all storm in one window, on one block's spacings, of one
 // size, so from home a storm stands in sight about a third of the time and the horizon is clear between. Each storm drifts
 // downwind (Track, B105): the steering way turned a little by the seed, at its kind's speed (Speed), over its site in the
 // middle of its time overhead, its rain moving with it but kept on its site's ground; in the stormy seas they stand, and
@@ -265,9 +266,16 @@ public static class Storms
 
     public static string Kind(float size) => size < MiddlingFrom ? "light" : size < GreatFrom ? "middling" : "great";
 
-    public static float Spread(PaceSettings pace) => Spread(new Numbers(pace));
+    public const int Beat = 4;
+    const double ClearAtLeast = 0.45;
 
-    static float Spread(in Numbers n) => Mathf.Clamp(1f - Life(n) / (float)n.period, 0f, 0.6f);
+    public static double Gap(float over, double period, float signMinutes)
+    {
+        double apart = over + 2f * StormRamp;
+        return System.Math.Min(System.Math.Max(apart, System.Math.Min(apart + signMinutes * 60.0, ClearAtLeast * period)), period);
+    }
+
+    public static double Gap(PaceSettings pace) => Gap(pace[StormMinutes] * 60f, Period(pace), pace[SignMinutes]);
 
     public const float LightSpeed = 6f, MiddlingSpeed = 5f, GreatSpeed = 4f, Veer = 25f * Mathf.Deg2Rad, Turning = 3000f;
 
@@ -325,6 +333,7 @@ public static class Storms
         into.homeAt = homeAt;
         var steering = WeatherCells.Steering(seed);
         float guard = Guard(n);
+        System.Span<double> spacings = stackalloc double[Beat + 1];
         for (int b = 0; b < nj; b++)
             for (int a = 0; a < ni; a++)
             {
@@ -333,10 +342,11 @@ public static class Storms
                 var ground = c == i ? t.ground : Where(seed, i, j);
                 var site = new Site { at = ground, ground = ground };
                 float over = t.over;
-                long g0 = (long)System.Math.Floor(clock / t.period - t.phase);
-                for (long g = g0 - 1; g <= g0 + 1; g++)
+                long b0 = BlockOf(clock - over - CirrusStays - TogetherSpread * t.period, t), b1 = BlockOf(clock + earliest + CirrusRamp + TogetherSpread * t.period, t);
+                for (long g = b0 * Beat; g < (b1 + 1) * Beat; g++)
                 {
-                    if (!Comes(seed, c, j, g, t, quiet, out double overheadAt)) continue;
+                    if (g % Beat == 0) Spacings(seed, c, j, FloorDiv(g, Beat), t, spacings);
+                    if (!Comes(seed, c, j, g, t, spacings, quiet, out double overheadAt)) continue;
                     float u = (float)(clock - overheadAt);
                     if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
                     float size = SizeOf(seed, c, j, g, t, n), lead = Lead(size, n);
@@ -366,8 +376,8 @@ public static class Storms
     struct Times
     {
         public Vector2 ground;
-        public float seas, kept, over, spread;
-        public double period, phase;
+        public float seas, kept, over;
+        public double period, phase, gap;
         public bool together;
     }
 
@@ -381,15 +391,33 @@ public static class Storms
         return new Times
         {
             ground = ground, seas = seas, kept = Kept(Home(ground, homeAt, n), n), over = over, period = period, together = together,
-            spread = seas <= 0f ? Spread(n) : Mathf.Clamp(1f - (Life(n) - n.stormMinutes * 60f + over) / (float)period, 0f, 0.6f),
+            gap = Gap(over, period, n.signMinutes),
             phase = together ? 0.0 : (((i - j) % 3 + 3) % 3) / 3.0,
         };
     }
 
-    static bool Comes(int seed, long i, long j, long g, in Times t, double quiet, out double overheadAt)
+    static long FloorDiv(long a, long b) => a >= 0 ? a / b : -((-a + b - 1) / b);
+
+    static long BlockOf(double clock, in Times t) => (long)System.Math.Floor(clock / (Beat * t.period) - t.phase / Beat);
+
+    static void Spacings(int seed, long i, long j, long b, in Times t, System.Span<double> into)
     {
-        double moved = t.together ? t.spread * (H(seed, TogetherKey, TogetherKey, g, 3) - 0.5) + TogetherSpread * (H(seed, i, j, g, 3) - 0.5) : t.spread * (H(seed, i, j, g, 3) - 0.5);
-        overheadAt = (g + t.phase + 0.5 + moved) * t.period;
+        long ki = t.together ? TogetherKey : i, kj = t.together ? TogetherKey : j;
+        double sum = 0.0;
+        for (int m = 0; m <= Beat; m++)
+        {
+            sum += -System.Math.Log(1.0 - H(seed, ki, kj, b * (Beat + 1) + m, 3));
+            into[m] = sum;
+        }
+        for (int m = 0; m <= Beat; m++) into[m] = sum > 0.0 ? into[m] / sum : (m + 1.0) / (Beat + 1.0);
+    }
+
+    static bool Comes(int seed, long i, long j, long g, in Times t, System.Span<double> spacings, double quiet, out double overheadAt)
+    {
+        long b = FloorDiv(g, Beat);
+        int k = (int)(g - b * Beat);
+        double free = System.Math.Max(Beat * (t.period - t.gap), 0.0), moved = t.together ? TogetherSpread * (H(seed, i, j, g, 3) - 0.5) * t.period : 0.0;
+        overheadAt = (b * Beat + t.phase) * t.period + k * t.gap + free * spacings[k] + moved;
         if (overheadAt - StormRamp < quiet) return false;
         return t.kept >= 1f || H(seed, i, j, g, 6) < t.kept;
     }
@@ -420,6 +448,7 @@ public static class Storms
         var homeAt = IslandPlan.Home(seed).centre;
         var steering = WeatherCells.Steering(seed);
         float guard = Guard(n);
+        System.Span<double> spacings = stackalloc double[Beat + 1];
         var end = around + downwind;
         float lowX = Mathf.Min(around.x, end.x) - radius, highX = Mathf.Max(around.x, end.x) + radius, lowY = Mathf.Min(around.y, end.y) - radius, highY = Mathf.Max(around.y, end.y) + radius;
         long j0 = (long)System.Math.Floor(lowY / RowSpacing), j1 = (long)System.Math.Floor(highY / RowSpacing) + 1;
@@ -434,10 +463,11 @@ public static class Storms
                 long c = Column(i, j);
                 var t = TimesOf(seed, c, j, n, seasAt, homeAt);
                 var ground = c == i ? t.ground : Where(seed, i, j);
-                long g0 = (long)System.Math.Floor((clock - after) / t.period - t.phase) - 1, g1 = (long)System.Math.Floor((clock + before) / t.period - t.phase) + 1;
-                for (long g = g0; g <= g1; g++)
+                long b0 = BlockOf(clock - after - TogetherSpread * t.period, t), b1 = BlockOf(clock + before + TogetherSpread * t.period, t);
+                for (long g = b0 * Beat; g < (b1 + 1) * Beat; g++)
                 {
-                    if (!Comes(seed, c, j, g, t, quiet, out double overheadAt)) continue;
+                    if (g % Beat == 0) Spacings(seed, c, j, FloorDiv(g, Beat), t, spacings);
+                    if (!Comes(seed, c, j, g, t, spacings, quiet, out double overheadAt)) continue;
                     if (overheadAt < clock - after || overheadAt > clock + before) continue;
                     float size = SizeOf(seed, c, j, g, t, n);
                     into.Add(new Raised

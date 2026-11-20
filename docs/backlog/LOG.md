@@ -4425,3 +4425,23 @@ entry is in `docs/backlog/README.md`.
   speeds), so the before and after frames are not the same moments.
 - For the user: in a gale, does the spray now read as torn water (the film)? Is a faint trail behind the raft right,
   or should a slow raft leave none?
+
+## B142 Storms come at uneven times (2026-11-20, the cloud, core only)
+
+- Built: a site's storms come in blocks of 4 periods, 4 storms a block, spaced by the seed (the spacings of 4
+  points dropped at even chances along the block, from hashes of the seed, the site and the block), each at least
+  `Storms.Gap` after the last (13 min at the default, 19 in the stormy seas). The storms around home share one
+  block's spacings (B101). `Gather` and `Raising` (the storm swell) walk the blocks, so the weather ahead, the swell,
+  `-storm-in` and the pace's tools all read the new times. The quiet start is as before.
+- Seed 1, 180 days of the pace (weather.mjs storms --list --core), the mean gap before -> after: village (as stormy
+  as anywhere) 30.1 -> 30.0 min, across20 30.0 -> 30.1, across40 30.0 -> 30.1, across60 30.0 -> 29.7, seas 21.7 ->
+  21.7; spread (sd) 4 -> 12 to 14 min (seas 0 -> 1.9), range 20-39 -> 13-92 min (seas 21.7 exactly -> 19.0-27.0).
+  The seas overhead 79.9% -> 80.2%. From home within 30 km: 34.0% -> 34.0% (30 days), 35.7% -> 35.5% (180).
+- Tests: `dotnet test core` 256 passed, the long ones 37 passed; lint no errors. Changed: StormTests'
+  EveryPlaceMeetsOneAboutEveryInterval (gaps now from Gap to under 4 periods, some under 0.75 and some over 1.5),
+  EveryStormHasItsOwnId's fingerprint (453 storms still; sightings, times and drift written again),
+  GreatStormTests' murk at the seas finds the first great storm's heart rather than clock 2000, StormSwellTests'
+  "from its way as it comes in sight" only for storms passing beyond 10.4 km (a storm 6.7 km off sweeps across
+  the sky). New: StormTests.TheGapsVaryAtTheSameRate. editor-numbers.txt written from the core where it moved.
+- For the Unity machine: compile, the EditMode tests, `weather.mjs kept` (the Editor's answers again), the
+  quick and full scripted runs (the storm scenes and pace.mjs storm/village find their storms by asking).

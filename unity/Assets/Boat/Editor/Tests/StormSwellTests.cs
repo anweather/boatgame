@@ -130,7 +130,7 @@ public class StormSwellTests
             Assert.GreaterOrEqual(l.nearest - l.arrives, 12.0 * gameHour, $"{name}: storm {s.key:x}'s swell felt 12 hours of the game's day before it is nearest");
             Assert.GreaterOrEqual(s.sight - l.arrives, 120.0, $"{name}: storm {s.key:x}'s swell felt before its clouds are in sight");
             Assert.Less(l.offAtArrival, 25f, $"{name}: storm {s.key:x}'s swell comes from its way");
-            if (l.heightAtSight >= 0.05f) Assert.Less(l.offAtSight, 40f, $"{name}: and from its way as it comes in sight");
+            if (l.heightAtSight >= 0.05f && l.nearestKm > 2f * Storms.CloudRadius / 1000f) Assert.Less(l.offAtSight, 40f, $"{name}: and from its way as it comes in sight");
             Assert.Greater(l.periodAtArrival, 14f, $"{name}: storm {s.key:x}'s longest waves first");
             Assert.Greater(l.most, l.heightAtArrival + 0.01f, $"{name}: storm {s.key:x}'s swell grows as it nears");
         }
