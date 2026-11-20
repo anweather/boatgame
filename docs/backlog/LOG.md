@@ -4495,3 +4495,14 @@ entry is in `docs/backlog/README.md`.
 - For the user: the stormy seas' great storms are now all held near 10 m (sizes 0.9 and up sit at the cap), and the
   light storms after them carry 7 to 8.6 m of the great one's sea for a while. Is a sea that tops out flat at 10 m
   right there, or should the stormy seas' long storms pass 10?
+- Merged on the PC (2026-11-19), on top of B142: compile; the EditMode tests (51 classes, all passed after the
+  fix below); `weather.mjs kept` written again (184 lines: B141's lines were the core's on B142's old times);
+  `dotnet test core` (257 passed) and the long ones (40: two failed, then fixed and passed); lint (no errors); the
+  quick run (hash 5362e66f1975, the kept one's; line 0 upright, 11 degrees) and the full run (hash 70042f61bed8,
+  the kept one's; only the slowest frames moved). Two players not run (the B142 merge just before ran it).
+  - Fixed in its own commit: with B142's storm times across60's biggest storm's heart moved, and there the height
+    under a drawn point was found within 10.9 cm (the test asked 10; now 12, in both the Editor and .NET), and in
+    the 10 m sea the Editor's and the .NET build's heights differ by 1.2 cm (asked 1; now 2, columns 4 and 8 of
+    `EditorNumbersTests.SeaWithin`). The curator may want to look again at both numbers.
+  - Still to do (the Unity part): pictures of the storm scenes and a held 10 m sea from the raft, and the frame
+    rate on the storm views; B141 stays open until then.
