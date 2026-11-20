@@ -5028,3 +5028,17 @@ entry is in `docs/backlog/README.md`.
   Not the build and two players (only one's own view moves; nothing shared) nor the bench (at most four rounds of the same
   check, only off a deck near a hull).
 - Not proved: the old 0.9% itself could not be seen again at this tip, so the fix is proved on view-clear's storm case.
+
+## B172 The weather's rules out of the sky into the core (2026-11-20, Done)
+- Did: merged the cloud builder's branch (`origin/claude/B172-weather-out-of-sky`, bf71f18) onto the tip as it was, no
+  conflicts: `WeatherHere` (the felt wind, the first breeze and gust, the weather the waves remember, the readout's words,
+  the storm set by hand) and `CloudNoise` (the clouds' noise tables as arrays) are plain C# built in the core; `Sky` calls
+  them and keeps the drawing and the probes.
+- Proved: compiled in the Editor; EditMode tests all passed; `dotnet test core` 361 passed, and the long ones; the quick
+  scripted run's hash unchanged (09eec38fa196) and the full run's unchanged (8d507030ab55), both kept at this tip; two
+  players (net.mjs, 30 s): 20 moments compared, the raft at most 0.62 m apart, both see 2 players, the joiner's rudder
+  as the host's.
+- Layers: lint; compile; EditMode tests; core tests and their long ones (a batch merge); the quick and full scripted runs;
+  build and two players. Not the bench: Sky's per-frame path does the same sums, only now through `WeatherHere` with the
+  first breeze passed as a small struct (no allocation).
+- Not proved: nothing a person needs to judge (nothing drawn changed).
