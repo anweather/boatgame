@@ -4547,3 +4547,25 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: a new shader property's default in the shader does not reach the open Editor's material (its
   in-memory value stays); set it on the material for a picture and do not commit the material.
 - For the user: in `gale-before-after.jpg`, is the green right in strength and in where it shows?
+
+## B156 The storm sea's green only in thin crests (2026-11-20, Done, the PC)
+
+- Did: the green light through a storm sea's waves (B144) now shows only on the upper face of a steep wave, just
+  under its crest, turned toward you and looking across the water against the brighter sky; a darker, greyer bottle
+  green, never on the broad slopes, in the troughs or on the near water round the raft; the whitecap stays white
+  (`Sea.shader`, `unity/docs/sea-and-waves.md`).
+- Proved: B144's views again, before and after, the share of the sea's half of the frame that is green (hue 90-185,
+  saturation over 0.2) and in its nearest third: gale toward the light 11.1% -> 2.1% (nearest third 0.0 -> 0.0),
+  gale away 1.7 -> 0.0, great storm by day 16.3 -> 0.7 (0.5 -> 0.0), gale at dusk 14.1 -> 1.6; its saturation 0.47-0.54
+  -> 0.36-0.38 (greyer). From the raft in the gale, three frames: 4.2/9.9/4.1% -> 0.3/0.1/1.2%, the nearest third
+  7.9/0.8/0.0% -> 0.0/0.0/0.0% (no green pool round the raft); the great storm from the raft 0.0/1.4/25.3% -> 0/0/0.
+  Frame rate (build, 2560x1440, 20 s a view, median of three, the Editor closed), against B144's tip numbers (the
+  same code but this shader): fair-sea 339.7 -> 337.5 (-0.6%), storm-near 359.6 -> 359.9 (+0.1%), hurricane 334.7 ->
+  332.7 (-0.6%), the-storm 341.9 -> 341.7 (-0.1%).
+- Layers: lint (no errors); compile and the EditMode tests (all passed); the build; the quick scripted run (hash
+  5362e66f1975, the kept one's; line 0 upright, 11 degrees), kept; frame rate (above). Skipped: the core tests (no core
+  code), the full run and two players (a shader's look only).
+- Not proved: the look is the user's to judge (approved as it now looks, 2026-11-20). Pictures:
+  `docs/backlog/pictures/B156/gale-before-after.jpg`, `gale-raft-three-frames.jpg`, `great-storm-before-after.jpg`.
+- Found on the way: the PC ran low on memory with the Editor (5 GB) and two import workers open (4.6 GB free of 31);
+  closing the Editor gave 12 GB back.

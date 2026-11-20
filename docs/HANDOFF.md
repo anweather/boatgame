@@ -294,7 +294,7 @@ Since the last handoff:
   seed, at the same rate as before. **The biggest great storms raise 10 m seas** (B141, the cloud; its pictures and
   frame rate on the PC still to do). **Green light through a storm sea's waves** (B144): in a gale and a great
   storm the sky's light shows green through the steep faces and crests turned toward you, never in the troughs;
-  a fair sea as before (`Sea.shader`, `unity/docs/sea-and-waves.md`).
+  since B156 only a thin, greyer band just under steep crests, none round the raft; a fair sea as before (`Sea.shader`, `unity/docs/sea-and-waves.md`).
 
 ## Decisions from the user to keep
 
