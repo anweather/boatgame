@@ -304,12 +304,28 @@ public class Boat : MonoBehaviour
 
     bool laid;
 
+    public void LayOnSeaAgain() => laid = false;
+
+    public Vector3 Floating(Sea sea, Vector3 at)
+    {
+        if (sea != null && Lashed.Count == 0 && Hull.Water.Loaded) at.y = sea.HeightAt(at) + Hull.Water.Afloat(Body.mass);
+        return at;
+    }
+
+    public Quaternion Level(Sea sea, Vector3 at, Quaternion turned)
+    {
+        if (sea == null) return turned;
+        Vector3 ahead = turned * Vector3.forward * design.length, beside = turned * Vector3.right * design.beam;
+        var along = ahead + Vector3.up * (sea.HeightAt(at + ahead * 0.5f) - sea.HeightAt(at - ahead * 0.5f));
+        var across = beside + Vector3.up * (sea.HeightAt(at + beside * 0.5f) - sea.HeightAt(at - beside * 0.5f));
+        return Quaternion.LookRotation(along, Vector3.Cross(along, across));
+    }
+
     void LayOnSea(Sea sea)
     {
         laid = true;
         if (Lashed.Count > 0 || !Hull.Water.Loaded) return;
-        var at = Body.position;
-        at.y = sea.HeightAt(at) + Hull.Water.Afloat(Body.mass);
+        var at = Floating(sea, Body.position);
         Body.position = at;
         transform.position = at;
         Body.linearVelocity = Vector3.zero;

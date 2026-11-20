@@ -109,7 +109,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B113 | The wet sand's compute shader warning (_SeaBed not set) in the build | S | done | builder (mac) |  |  | `docs/backlog/B113-wet-sand-warning.md` |
 | B134 | The starting raft capsizes within a second when you start aboard (found by the Mac): bisect, fix, and a check that catches it | S | done | builder (mac) |  |  | `docs/backlog/B134-the-starting-raft-capsizes.md` |
 | B41 | The view never goes inside the raft, swimming beside it or hanging on its side (B34 folded in) | S | done | builder (mac) |  |  | `docs/backlog/B41-view-inside-the-raft.md` |
-| B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | doing | builder (mac) |  |  | `docs/backlog/B37-skip-raft-height.md` |
+| B37 | Using a skip point puts the raft on the water where it is, not at a fixed height (it can be thrown out of a high sea) | S | done | builder (mac) |  |  | `docs/backlog/B37-skip-raft-height.md` |
 | B63 | Small fixes found by sound: a new game after the storm skip point lets the storm go; birds far from their island cry too | S | ready | builder (mac) | B05 |  | `docs/backlog/B63-small-fixes-from-sound.md` |
 | B58 | The Editor's view looks like the game when it is not playing: today the sea is milky, spikes stand in the near water and the clouds are blocky (the user, 2026-11-17) | S | done | builder (pc2) |  |  | `docs/backlog/B58-the-editor-view-looks-right.md` |
 | B64 | Voices carry by distance alone and the storm drowns them out: no turning the weather down while a crew mate speaks; get close or use the horn | S | done | builder (pc) | B05 |  | `docs/backlog/B64-voices-by-distance.md` |

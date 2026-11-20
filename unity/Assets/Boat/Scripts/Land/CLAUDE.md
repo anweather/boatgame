@@ -26,7 +26,14 @@ F6, F7, F8, F9 (or `SkipToRaft`, `SkipToVillage`, `SkipToStorm`,
 and a hurricane's sea by hand, 4 km from land), and the open sea in the
 weather as it is. F11 is the flax (`CLAUDE.md`). The skip points
 skip the gust (`SkipTheGust`: the mast whole, the spare back) and leave no
-starting wind.
+starting wind. Each puts the raft where it floats on the sea there, still and
+level with the water under it (`PutOnSea`: `Boat.Floating` and `Boat.Level`, then laid again at its next physics step
+by `Boat.LayOnSea`, B37), never at a fixed height that a high sea's crest or
+trough would throw it out of; F6 lays the raft it has just built. A load and
+the tools' `Place` still put it where they say. `node tools/skip.mjs` (Play
+mode) checks it in a 4 m swell and the storm's sea: F6, then F9 and F8 three
+times each, the raft within 0.2 m of its floating height at the skip, under
+0.5 m off it and under 30 deg of tilt over the next 5 s.
 
 Shift F9 (`SkipToGlass`, debug panel "glass sea, <day|dusk|night> (Shift F9)",
 B73): the glass sea for playtests. The raft on the open sea in the middle of a

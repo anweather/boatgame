@@ -292,6 +292,8 @@ Since the last handoff:
 - **The starting raft stays upright** (B134, the Mac): each boat is laid where it floats on the sea at its first
   physics step (`Boat.LayOnSea`, `HullWater.Afloat`), so a start under a swell's crest no longer throws the raft out
   of the water and over. The scripted run's line 0 starts a build aboard and fails the run if the raft tips to 15.
+- **A skip point puts the raft on the water where it is** (B37, the Mac): F6 to F11 lay it where it floats on the
+  sea at that place and moment (`Castaway.PutOnSea`, `Boat.Floating`), not at a fixed 0.2 or 0.3 m.
 - **The view never goes inside a hull** (B41 with B34, the Mac): swimming beside a boat, under its deck's edge,
   hanging on or climbing aboard, the view is kept 0.17 m clear of every hull, as drawn and where it will be a frame
   on; only the view moves, not the player. `Play/ViewClear`; `tools/view-clear.mjs`.

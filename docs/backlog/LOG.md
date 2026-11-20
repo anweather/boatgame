@@ -4870,3 +4870,29 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint, compile and EditMode tests, core and its long ones, quick scripted run, build and two players. Not the
   full run (the quick run did not move).
 - Not proved: nothing of the whirlpools is drawn yet, so nothing to see.
+
+## B37 A skip point puts the raft on the water where it is (2026-11-20, Done, the Mac)
+
+- Did: F6, F7, F8, F9, Shift F9 and F11 put the raft at its floating height on the sea at that place and moment
+  (`Castaway.PutOnSea`: `Boat.Floating`, the sea's height plus `HullWater.Afloat`), level with the water under it
+  (`Boat.Level`), still, and have `Boat.LayOnSea` lay it again at its next physics step (`LayOnSeaAgain`), so a high
+  sea's crest or trough no longer throws it out of the water. F6 lays the raft it has just built the same way. A
+  load and the tools' `Place` still put it where they say.
+- Proved: `node tools/skip.mjs` (new; Play mode in the open Editor, a 4 m swell held by hand and the storm's own sea):
+  F6, then F9 and F8 three times each. With the change every skip is 0.00 m off its floating height at the skip
+  (raft heights from -2.19 to 1.36 m with the sea), and over the next 5 s at most 0.21 m off it and 22.5 deg of tilt:
+  "skip: as meant". The same tool on the tip's `Castaway.cs` and `Boat.cs`: F6 0.46 m off, F9 2.13 and -1.07 m off,
+  F8 2.53, -0.74 and 2.47 m off (the raft at 0.30 m whatever the sea), up to 1.46 m off over the next 5 s and 26 deg
+  of tilt: "skip: NOT as meant" (6 of 7 skips fail).
+- Layers: lint (no errors); compile; EditMode tests (58 classes, all passed); the quick scripted run, the tip's
+  baseline run first on this machine (hash 1dbb42f035b4) and then with the change (1855f72e081c, kept in
+  `tools/tour-quick.mac.txt`): every scene uses a skip point so every line moved a little: the start aboard the
+  same (upright, 11 deg); the first crossing 6 min 02 s (6 min 17 s), aground 2 s (8); the new mast 53 s (48),
+  aground 12 s (2), 136 m (148); the storm 21 m (26), tipped to 30 deg (30); 0 errors. Skipped: `dotnet test core`
+  (nothing under `Sea/` or the core changed), the build and two players (no shared or saved state, no new
+  MonoBehaviour: `NetBoat.Jump` still carries the place to the crew), the frame rate (nothing drawn or done each
+  frame).
+- Not proved: two players after a skip in a high sea (the crew's machines take the place `Put` sends, as before).
+- Found on the way: a rebuild of the scene on the Mac rewrites `Grass.mat`, `Land.mat`, `Sea.mat` (new shader
+  properties) and `Sky.mat`, and a build writes `bundleVersion` 0.0.7 into `ProjectSettings.asset`; left uncommitted.
+  The new mast scene's "aground" moves with small changes in where the raft starts (2 to 12 s here; B133).

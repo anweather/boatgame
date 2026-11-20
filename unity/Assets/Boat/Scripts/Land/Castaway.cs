@@ -585,6 +585,10 @@ public class Castaway : MonoBehaviour
             LogsPlaced = Logs;
             MastPlaced = true;
             Finish(s);
+            var sea = Sea.Instance;
+            var at = raft.Floating(sea, raft.transform.position);
+            raft.transform.SetPositionAndRotation(at, raft.Level(sea, at, raft.transform.rotation));
+            raft.LayOnSeaAgain();
         }
         if (s.boat != raft) s.Board(raft, raft.transform.position);
     }
@@ -599,7 +603,7 @@ public class Castaway : MonoBehaviour
         SkipTheGust();
         var home = IslandPlan.Home(seed);
         var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
-        Put(new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + 12f), Quaternion.LookRotation(-way, Vector3.up));
+        PutOnSea(new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + 12f), Quaternion.LookRotation(-way, Vector3.up));
     }
 
     /// <summary>A storm at sea: aboard the raft far from any land, a hurricane's sea running, the storm overhead.</summary>
@@ -613,7 +617,7 @@ public class Castaway : MonoBehaviour
         // (Bow to the seas, as a raft lying to them would be.)
         var sea = Sea.Instance;
         var from = sea != null ? -new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
-        Put(StormAt, Quaternion.LookRotation(from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward, Vector3.up));
+        PutOnSea(StormAt, Quaternion.LookRotation(from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward, Vector3.up));
     }
 
     /// <summary>Out at sea in the weather as it is: aboard the raft four kilometres from any land, nothing in sight.</summary>
@@ -626,7 +630,7 @@ public class Castaway : MonoBehaviour
         SkipTheGust();
         var sea = Sea.Instance;
         var with = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
-        Put(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+        PutOnSea(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
     }
 
     public static readonly float[] GlassHours = { 13f, 17.9f, 0f };
@@ -674,7 +678,7 @@ public class Castaway : MonoBehaviour
         CalmWater.Again();
         var sea = Sea.Instance;
         var with = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
-        Put(new Vector3(at.x, StormAt.y, at.y), Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+        PutOnSea(new Vector3(at.x, StormAt.y, at.y), Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
         glassLight = light;
         glassJump = Jumps;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GLASS the glass sea by {0} at ({1:0}, {2:0}): {3}", GlassNames[light], at.x, at.y,
@@ -694,7 +698,7 @@ public class Castaway : MonoBehaviour
         SkipTheGust();
         FlaxStandAt = stand;
         var toShore = new Vector3(stand.x - water.x, 0f, stand.z - water.z);
-        Put(water, Quaternion.LookRotation(toShore.sqrMagnitude > 0.01f ? toShore.normalized : Vector3.forward, Vector3.up));
+        PutOnSea(water, Quaternion.LookRotation(toShore.sqrMagnitude > 0.01f ? toShore.normalized : Vector3.forward, Vector3.up));
     }
 
     /// <summary>The storm's weather, forced or let go (on a crew member's machine too: Net/NetWorld).</summary>
@@ -737,6 +741,14 @@ public class Castaway : MonoBehaviour
         raft.Body.angularVelocity = Vector3.zero;
         if (raft.Sail != null) raft.Sail.set = 0f;
         Jumps++;
+    }
+
+    void PutOnSea(Vector3 at, Quaternion turned)
+    {
+        var sea = Sea.Instance;
+        var floating = raft.Floating(sea, at);
+        Put(floating, raft.Level(sea, floating, turned));
+        raft.LayOnSeaAgain();
     }
 
     void Update()
