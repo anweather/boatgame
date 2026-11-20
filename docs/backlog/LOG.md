@@ -4445,3 +4445,9 @@ entry is in `docs/backlog/README.md`.
   the sky). New: StormTests.TheGapsVaryAtTheSameRate. editor-numbers.txt written from the core where it moved.
 - For the Unity machine: compile, the EditMode tests, `weather.mjs kept` (the Editor's answers again), the
   quick and full scripted runs (the storm scenes and pace.mjs storm/village find their storms by asking).
+- Merged on the PC (2026-11-19): compile; the EditMode tests (51 classes, all passed); `dotnet test core` (256
+  passed) and its long ones (37 passed); lint (no errors); `weather.mjs kept` (only the sea's 100 heights' last bits
+  moved, Mono against .NET, as expected; committed); the quick run (hash 5362e66f1975, the kept one's; line 0
+  upright, tipped 11 degrees) and the full run (hash 70042f61bed8; only the slowest frames moved), both kept; two
+  players (21 moments, the raft at most 0.62 m apart, 2 players each, the rudder 35 degrees). Frame rate not run:
+  nothing drawn changed.
