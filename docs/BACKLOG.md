@@ -85,7 +85,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B141 | The biggest great storms raise 10 m seas, in the open sea too (the user) | S | done | builder (cloud) |  |  | `docs/backlog/B141-great-storms-reach-10-m.md` |
 | B142 | Storms come at uneven times, not on an exact beat, always from the seed (the user) | S | done | builder (cloud) |  |  | `docs/backlog/B142-storms-at-uneven-times.md` |
 | B144 | Green light through a storm sea's waves: the gale's water greener between the crests (the user) | S | done | builder (pc) |  |  | `docs/backlog/B144-green-in-storm-water.md` |
-| B143 | Palm leaves that look like palm leaves: structure from above and variety (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B143-palm-leaves-with-structure.md` |
+| B143 | Palm leaves that look like palm leaves: structure from above and variety (the user) | S | done | builder (pc) |  |  | `docs/backlog/B143-palm-leaves-with-structure.md` |
 | B89 | Tall clouds are drawn in flat blocks with hard vertical streaks: make them billow like the low ones | S | done | builder (pc) |  |  | `docs/backlog/B89-tall-clouds-blocky.md` |
 | B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | S | ready | builder (pc) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
