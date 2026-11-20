@@ -250,13 +250,13 @@ ends with a count a class and the number of classes.
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
-  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `Sea/World.cs` (W02), `Sea/Seeded.cs` (the one seeded hash, B169), `Sea/Air.cs` (the one air, B166) and
+  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `Sea/World.cs` (W02), `Sea/Seeded.cs` (the one seeded hash, B169), `Sea/Air.cs` (the one air, B166), `Sea/WeatherHere.cs` and `Sea/CloudNoise.cs` (the weather a sailor feels and the clouds' noise tables, out of `Sky`, B172) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Vector4`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);
 - runs `StormTests`, `GreatStormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
   `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
-  `BeachPlantTests`, `NightSkyTests`, `WeatherMapBlendTests`, `SeaAndHullTests`, `ForestIslandTests`, `ForestTreeTests`, `ForestCapTests`, `ForestFarTests`, `ForestShapeTests`, `FrondPlanTests`, `AirTests`, and the core's own `SeededTests` (each old private hash against its `Seeded` call, bit for bit), `BoatForceTests` and `HullWaterTests`
+  `BeachPlantTests`, `NightSkyTests`, `WeatherMapBlendTests`, `SeaAndHullTests`, `ForestIslandTests`, `ForestTreeTests`, `ForestCapTests`, `ForestFarTests`, `ForestShapeTests`, `FrondPlanTests`, `AirTests`, and the core's own `SeededTests` (each old private hash against its `Seeded` call, bit for bit), `WeatherHereTests` and `CloudNoiseTests` (each against `Sky`'s code before B172, kept word for word, bit for bit; and the first breeze against `QuickRun`'s own wind), `BoatForceTests` and `HullWaterTests`
   (a plain body, `PlainBody`) and `RaftTests` (a raft that floats, sails and
   turns on the core's own rigid body, `core/World/CoreBody.cs`, run as the game
   runs it by `CoreBoat.cs`), `StormSeaRaftTests` (the raft on the biggest
@@ -275,7 +275,7 @@ under a minute; `dotnet test core --settings core/Tests/long.runsettings` runs o
 runner (`tools/tests.cs`) does not read categories and runs every test.
 
 What reaches into the engine stays apart in its own file of the same class:
-`Sky.cs` beside `SkyFigures.cs`, `Pace.cs` beside `PaceSettings.cs`,
+`Sky.cs` beside `SkyFigures.cs`, `WeatherHere.cs` and `CloudNoise.cs`, `Pace.cs` beside `PaceSettings.cs`,
 `SeaWavesForJobs.cs` (the jobs' and the surf's Unity maths),
 `WeatherAheadInPlay.cs` (`StormIn`), `Surf.cs` beside `SurfPeriods.cs`,
 `HullShape.cs` (the meshes) beside `HullPlan.cs` (the shell's numbers),

@@ -34,7 +34,7 @@ public partial class Sky : MonoBehaviour
     public float breezeStrength;
     public double breezeUntil = double.NegativeInfinity;
     /// <summary>How long the first breeze takes to give way to the weather's own wind (s).</summary>
-    public const float BreezeFades = 90f;
+    public const float BreezeFades = WeatherHere.BreezeFades;
     public double gustStrikes = double.NaN;
     public Vector2 gustPlace;
     public float gustStrength, gustLeaves = 1f;
@@ -211,25 +211,9 @@ public partial class Sky : MonoBehaviour
     {
         get
         {
-            var h = Here;
-            string near = NearestStorm(out float km);
-            float warm = float.NaN, cold = float.NaN;
             var cam = Camera.main;
-            if (force == null && cam != null) WeatherCells.Fronts(new Vector2(cam.transform.position.x, cam.transform.position.z), systems, out warm, out cold);
-            if (h.storm > 0.5f) return "<color=#ff6655><b>storm</b></color>: rain, a gale";
-            if (h.storm > 0.15f) return "<color=#ffcc55>a storm close by</color>";
-            if (cold > -1500f && cold < 4000f) return "<color=#ffcc55>a cold front: a squall, the wind turning</color>";
-            if (cold > 0f && cold < 15000f) return "a line of towers: a cold front coming";
-            if (h.rainSheet > 0.4f) return "steady rain, the wind rising: a warm front";
-            if (h.stratus > 0.8f) return "fog";
-            if (h.stratus > 0.4f) return "low grey cloud, damp: behind a warm front";
-            if (h.mid > 0.4f) return "a grey veil, the sun dim: rain soon";
-            if (h.high > 0.4f) return "a milky veil, a halo round the sun: a front coming";
-            if (h.cirrus > 0.4f) return "cirrus thickening: a front coming";
-            if (cold < 0f && cold > -25000f && h.humidity < 0.6f) return "clear air behind a cold front";
-            if (h.overcast > 0.4f) return "overcast";
-            string sky = h.humidity < 0.25f ? "clear" : h.humidity >= 0.8f ? "a deck of cloud" : h.tops > 0.45f ? "towers building" : "fair-weather cumulus";
-            return near != null ? $"{sky}; {near} {km:0} km off" : sky;
+            Vector2? at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : (Vector2?)null;
+            return WeatherHere.Summary(Here, at, systems, force != null);
         }
     }
 
@@ -250,8 +234,8 @@ public partial class Sky : MonoBehaviour
     {
         Instance = this;
         if (material == null) return;
-        if (shape == null) shape = Noise3D("Cloud shape", 64, Shape);
-        if (detail == null) detail = Noise3D("Cloud detail", 32, Detail);
+        if (shape == null) shape = Noise3D("Cloud shape", CloudNoise.ShapeSize, CloudNoise.Shape);
+        if (detail == null) detail = Noise3D("Cloud detail", CloudNoise.DetailSize, CloudNoise.Detail);
         SetT(ShapeId, shape);
         SetT(DetailId, detail);
         if (footprints == null) footprints = Footprints();
@@ -435,7 +419,12 @@ public partial class Sky : MonoBehaviour
         sun.intensity = keptIntensity;
     }
 
-    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, StillHere, seed, Pace.WeatherNow), GameClock.World) : own;
+    public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? WeatherHere.Breeze(WeatherHere.Felt(own, windHere, Here, StillHere, seed, Pace.WeatherNow, Pace.Settings), GameClock.World, FirstBreezeNow) : own;
+
+    public WeatherHere.FirstBreeze FirstBreezeNow => new WeatherHere.FirstBreeze
+    {
+        toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves,
+    };
 
     // The weather and the clock into the shader: how much cloud, how far it has drifted, where the sun is;
     // and the weather where the player is into the sea, the light and the haze.
@@ -639,9 +628,9 @@ public partial class Sky : MonoBehaviour
         }
         if (!driveSea || sea == null) return;
         // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        var own = Felt(sea.weather, windHere, h, StillHere, seed, Pace.WeatherNow);
+        var own = WeatherHere.Felt(sea.weather, windHere, h, StillHere, seed, Pace.WeatherNow, Pace.Settings);
         ownHere = own;
-        sea.weather = Breeze(own, GameClock.World);
+        sea.weather = WeatherHere.Breeze(own, GameClock.World, FirstBreezeNow);
         SayBreeze(own, sea.weather, GameClock.World);
     }
 
@@ -658,18 +647,13 @@ public partial class Sky : MonoBehaviour
         var sea = Sea.Instance;
         if (!Application.isPlaying || !driveSea || sea == null || t < -0.1 || t > GustHolds + GustRises + 1.0) return;
         var w = sea.weather;
-        var felt = Breeze(ownHere, GameClock.World);
+        var felt = WeatherHere.Breeze(ownHere, GameClock.World, FirstBreezeNow);
         w.windStrength = felt.windStrength;
         w.windToward = felt.windToward;
         w.gusts = felt.gusts;
         w.still = felt.still;
         w.seaBelow = felt.seaBelow;
         sea.weather = w;
-    }
-
-    float BreezeNow(double time, bool felt)
-    {
-        return StartingWind.Strength(time, gustStrikes, breezeStrength, gustStrength, gustLeaves, felt);
     }
 
     // The first breeze in the log (B35's proofs): a line a minute while it blows, and once let go, at 0, 30, 60, 90
@@ -695,56 +679,13 @@ public partial class Sky : MonoBehaviour
             if (breezeSaid >= BreezeSayAt.Length || now - breezeUntil < BreezeSayAt[breezeSaid]) return;
             what = string.Format(System.Globalization.CultureInfo.InvariantCulture, "+{0:0} s after let go", BreezeSayAt[breezeSaid++]);
         }
-        static float Bearing(Vector2 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg, 360f);
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
-            "BREEZE {0} at {1:0} s of the world's clock: the wind toward {2:0.0} deg at {3:0.000}; the weather's own toward {4:0.0} deg at {5:0.000}: {6:0.0} deg and {7:0.000} apart",
-            what, now, Bearing(felt.windToward), felt.windStrength, Bearing(own.windToward), own.windStrength,
-            Vector2.Angle(felt.windToward, own.windToward), Mathf.Abs(felt.windStrength - own.windStrength)));
-    }
-
-    // The first breeze in place of the weather's wind at a time of the world's clock (B35): all of it before
-    // breezeUntil, none of it BreezeFades seconds after, turning and changing strength evenly between.
-    SeaWeather Breeze(SeaWeather w, double time, bool felt = true)
-    {
-        if (breezeStrength <= 0f || breezeToward.sqrMagnitude < 0.01f) return w;
-        double since = time - breezeUntil;
-        if (since >= BreezeFades) return w;
-        float k = since <= 0.0 ? 0f : Mathf.SmoothStep(0f, 1f, (float)(since / BreezeFades));
-        var steady = breezeToward.normalized;
-        float turn = Vector2.SignedAngle(steady, w.windToward) * k * Mathf.Deg2Rad;
-        w.windToward = new Vector2(steady.x * Mathf.Cos(turn) - steady.y * Mathf.Sin(turn), steady.x * Mathf.Sin(turn) + steady.y * Mathf.Cos(turn));
-        w.windStrength = Mathf.Lerp(BreezeNow(time, felt), w.windStrength, k);
-        w.gusts = Mathf.Lerp(0.15f, w.gusts, k);
-        w.still *= k;
-        w.seaBelow *= k;
-        return w;
-    }
-
-    // The sea's weather for a wind: the strength from the pressure systems' wind, and a storm's own wind
-    // on top of it (a storm in a fresh breeze blows a gale and more; on a cold front's squall, a
-    // hurricane). The wind is gusty under a storm and in rain.
-    static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm, int seed, double weather)
-    {
-        w = SeaWaves.WithFarSwell(w, seed, weather, Pace.Settings[SeaWaves.SwellStrength]);
-        w.windStrength = FeltStrength(wind, h, calm);
-        w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
-        w.still = calm;
-        w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
-        if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
-        return w;
+        Debug.Log(WeatherHere.BreezeLine(what, now, own, felt));
     }
 
     SeaWeather Past(double time)
     {
         var sea = Sea.Instance;
-        var drifted = WeatherCells.Steering(seed) * 8f * drift;
-        double weather = Pace.Weather(time);
-        if (held != null) held(placeHere, pastSystems);
-        else WeatherCells.Now(seed, weather, placeHere, pastSystems);
-        if (force != null) pastSystems.weatherTime = double.NaN;
-        var h = force ?? WeatherCells.At(seed, placeHere, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), pastSystems);
-        var wind = WeatherCells.Wind(seed, placeHere, pastSystems, out float calm);
-        return Breeze(Felt(sea != null ? sea.weather : default, wind, h, calm, seed, weather), time, false);
+        return WeatherHere.Past(sea != null ? sea.weather : default, time, seed, placeHere, drift, force, held, pastSystems, Pace.Settings, FirstBreezeNow);
     }
 
     public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, hourShift) : hour;
@@ -760,44 +701,6 @@ public partial class Sky : MonoBehaviour
     public float FogHere { get; private set; }
 
     public float SeeHere { get; private set; } = Fog.Clear;
-
-    // The nearest cell that is or will be a storm, as a direction and a distance, for the readout.
-    string NearestStorm(out float km)
-    {
-        km = 0f;
-        var cam = Camera.main;
-        if (cam == null) return null;
-        var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
-        float best = float.MaxValue;
-        Vector2 way = Vector2.zero;
-        for (int i = 0; i < systems.cellCount; i++)
-        {
-            var c = systems.cells[i];
-            if (!c.fate || c.intensity < 0.3f) continue;
-            var d = c.at - at;
-            if (d.magnitude < best)
-            {
-                best = d.magnitude;
-                way = d;
-            }
-        }
-        for (int i = 0; i < Storms.Count(systems); i++)
-        {
-            var site = systems.sites[i];
-            if (site.towers < 0.3f) continue;
-            var d = site.at - at;
-            if (d.magnitude < best)
-            {
-                best = d.magnitude;
-                way = d;
-            }
-        }
-        if (best > 60000f) return null;
-        km = best / 1000f;
-        string[] names = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };
-        float bearing = Mathf.Repeat(Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 360f);
-        return $"storm clouds {names[Mathf.RoundToInt(bearing / 45f) % 8]}";
-    }
 
     // A cloud standing over land (D13: a sign of an island past the haze). By day the sun warms an
     // island more than the sea round it, the air over it rises, and a cloud heaps up there and stays
@@ -1102,36 +1005,8 @@ public partial class Sky : MonoBehaviour
 
     static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);
 
-    public const float ForcedHearts = 9000f;
-
-    public static float ForcedHeart(Vector2 xz, int seed)
-    {
-        int ci = Mathf.FloorToInt(xz.x / ForcedHearts), cj = Mathf.FloorToInt(xz.y / ForcedHearts);
-        float most = 0f;
-        for (int b = cj - 1; b <= cj + 1; b++)
-            for (int a = ci - 1; a <= ci + 1; a++)
-            {
-                int cell = a * 7919 + b * 104729;
-                var heart = new Vector2((a + 0.2f + 0.6f * Seeded.Cell(seed, cell, 0, 951)) * ForcedHearts, (b + 0.2f + 0.6f * Seeded.Cell(seed, cell, 0, 952)) * ForcedHearts);
-                float wide = Mathf.Lerp(2600f, 4200f, Seeded.Cell(seed, cell, 0, 953));
-                float r = Mathf.Clamp01((xz - heart).magnitude / wide);
-                most = Mathf.Max(most, (1f - r * r) * (1f - r * r));
-            }
-        return most;
-    }
-
-    public static WeatherCells.Local ForcedAt(WeatherCells.Local f, Vector2 xz, int seed)
-    {
-        float heart = ForcedHeart(xz, seed);
-        float rent = Mathf.PerlinNoise(xz.x / 5200f + seed * 0.37f, xz.y / 5200f + 11.3f);
-        f.tops *= heart;
-        f.rainSheet *= Mathf.Lerp(0.25f, 1f, Mathf.Max(heart, Mathf.SmoothStep(0.35f, 0.75f, rent)));
-        float thick = Mathf.Max(heart, Mathf.SmoothStep(0.3f, 0.7f, rent));
-        f.overcast *= Mathf.Lerp(0.1f, 1f, thick);
-        f.humidity *= Mathf.Lerp(0.55f, 1f, thick);
-        f.stratus *= Mathf.Lerp(0.2f, 1f, rent);
-        return f;
-    }
+    public static WeatherCells.Local ForcedAt(WeatherCells.Local f, Vector2 xz, int seed) =>
+        WeatherHere.ForcedAt(f, xz, seed, Mathf.PerlinNoise(WeatherHere.ForcedRentX(xz, seed), WeatherHere.ForcedRentY(xz)));
 
     void MakeProbe()
     {
@@ -1153,26 +1028,9 @@ public partial class Sky : MonoBehaviour
         nextProbe = 0f;
     }
 
-    static float H(int seed, int k, int salt) => Seeded.Sky(seed, k, salt);
-
-    // ---- Tiling 3D noise: billows (Worley, inverted) and soft lumps (value noise) ----
-
-    // Perlin-Worley (Nubis): smooth lumps, dilated by inverted cellular noise so they keep their joins
-    // but billow; mixed with a little of the cellular noise itself.
-    static float Shape(Vector3 p)
-    {
-        float worley = Worley(p, 3, 0.625f, 0.25f, 0.125f);
-        float lumps = Value(p, 4);
-        float pw = Mathf.Clamp01((lumps - (1f - worley)) / Mathf.Max(worley, 1e-3f));
-        return Mathf.Clamp01(0.7f * pw + 0.3f * worley);
-    }
-
-    // Where clouds stand (SkyCommon.hlsl, Density), tiling: r round cells, 1 at each one's middle and
-    // falling steadily to 0 at its rim (cut low, they join into a deck with cracks; cut high, they're
-    // separate heaps); g broad smooth lumps, for clouds gathering in groups.
     static Texture2D Footprints()
     {
-        const int n = 256;
+        const int n = CloudNoise.FootprintSize;
         var tex = new Texture2D(n, n, TextureFormat.RGBA32, false, true)
         {
             name = "Cloud footprints",
@@ -1180,52 +1038,13 @@ public partial class Sky : MonoBehaviour
             filterMode = FilterMode.Bilinear,
             hideFlags = HideFlags.DontSave,
         };
-        var r = new float[n * n];
-        var g = new float[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                var p = new Vector2(x, y) / n;
-                r[y * n + x] = 0.8f * Cells2(p, 8) + 0.2f * Cells2(p, 16);
-                g[y * n + x] = Value(new Vector3(p.x, p.y, 0.4f), 3);
-            }
-        Stretch(r);
-        Stretch(g);
+        CloudNoise.Footprints(n, out var r, out var g);
         var px = new Color32[n * n];
-        for (int i = 0; i < px.Length; i++) px[i] = new Color32((byte)(r[i] * 255f), (byte)(g[i] * 255f), 0, 255);
+        for (int i = 0; i < px.Length; i++) px[i] = new Color32(r[i], g[i], 0, 255);
         tex.SetPixels32(px);
         tex.Apply(false);
         return tex;
     }
-
-    // Stretched to fill 0..1, from the 1st to the 99th percentile.
-    static void Stretch(float[] v)
-    {
-        var sorted = (float[])v.Clone();
-        System.Array.Sort(sorted);
-        float lo = sorted[sorted.Length / 100], hi = sorted[sorted.Length * 99 / 100];
-        for (int i = 0; i < v.Length; i++) v[i] = Mathf.Clamp01((v[i] - lo) / Mathf.Max(hi - lo, 1e-4f));
-    }
-
-    // Flat cellular noise, one minus the distance to the nearest point, tiling over [0,1)^2.
-    static float Cells2(Vector2 p, int n)
-    {
-        var q = p * n;
-        int cx = Mathf.FloorToInt(q.x), cy = Mathf.FloorToInt(q.y);
-        float best = 9f;
-        for (int y = -1; y <= 1; y++)
-            for (int x = -1; x <= 1; x++)
-            {
-                int ix = cx + x, iy = cy + y;
-                int k = (((iy % n) + n) % n) * n + ((ix % n) + n) % n;
-                var point = new Vector2(ix + H(n, k, 31), iy + H(n, k, 32));
-                float d = (point - q).sqrMagnitude;
-                if (d < best) best = d;
-            }
-        return 1f - Mathf.Clamp01(Mathf.Sqrt(best));
-    }
-
-    static float Detail(Vector3 p) => Worley(p, 4, 0.6f, 0.3f, 0.1f);
 
     static Texture3D Noise3D(string name, int size, System.Func<Vector3, float> f)
     {
@@ -1236,59 +1055,8 @@ public partial class Sky : MonoBehaviour
             filterMode = FilterMode.Bilinear,
             hideFlags = HideFlags.DontSave,
         };
-        var values = new float[size * size * size];
-        for (int z = 0; z < size; z++)
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                    values[(z * size + y) * size + x] = f(new Vector3(x, y, z) / size);
-        // Stretched to fill 0..1 (from its 2nd to its 98th percentile), so a coverage of one half means
-        // half the noise gets through, whatever the mix of octaves did to its spread.
-        var sorted = (float[])values.Clone();
-        System.Array.Sort(sorted);
-        float lo = sorted[sorted.Length * 2 / 100], hi = sorted[sorted.Length * 98 / 100];
-        var px = new byte[values.Length];
-        for (int i = 0; i < values.Length; i++) px[i] = (byte)(Mathf.Clamp01((values[i] - lo) / Mathf.Max(hi - lo, 1e-4f)) * 255f);
-        tex.SetPixelData(px, 0);
+        tex.SetPixelData(CloudNoise.Volume(size, f), 0);
         tex.Apply(false);
         return tex;
     }
-
-    // Three octaves of cellular noise, one minus the distance to the nearest point, tiling over [0,1)^3.
-    static float Worley(Vector3 p, int cells, float a, float b, float c) =>
-        a * Cells(p, cells) + b * Cells(p, cells * 2) + c * Cells(p, cells * 4);
-
-    static float Cells(Vector3 p, int n)
-    {
-        var q = p * n;
-        int cx = Mathf.FloorToInt(q.x), cy = Mathf.FloorToInt(q.y), cz = Mathf.FloorToInt(q.z);
-        float best = 9f;
-        for (int z = -1; z <= 1; z++)
-            for (int y = -1; y <= 1; y++)
-                for (int x = -1; x <= 1; x++)
-                {
-                    int ix = cx + x, iy = cy + y, iz = cz + z;
-                    int wx = ((ix % n) + n) % n, wy = ((iy % n) + n) % n, wz = ((iz % n) + n) % n;
-                    int k = (wz * n + wy) * n + wx;
-                    var point = new Vector3(ix + H(n, k, 11), iy + H(n, k, 12), iz + H(n, k, 13));
-                    float d = (point - q).sqrMagnitude;
-                    if (d < best) best = d;
-                }
-        return 1f - Mathf.Clamp01(Mathf.Sqrt(best));
-    }
-
-    // Two octaves of smooth value noise tiling over [0,1)^3.
-    static float Value(Vector3 p, int n) => 0.65f * Lattice(p, n) + 0.35f * Lattice(p, n * 2);
-
-    static float Lattice(Vector3 p, int n)
-    {
-        var q = p * n;
-        int x0 = Mathf.FloorToInt(q.x), y0 = Mathf.FloorToInt(q.y), z0 = Mathf.FloorToInt(q.z);
-        float fx = Smooth(q.x - x0), fy = Smooth(q.y - y0), fz = Smooth(q.z - z0);
-        float V(int x, int y, int z) => H(n, ((((z % n) + n) % n * n + ((y % n) + n) % n) * n + ((x % n) + n) % n), 21);
-        float a = Mathf.Lerp(Mathf.Lerp(V(x0, y0, z0), V(x0 + 1, y0, z0), fx), Mathf.Lerp(V(x0, y0 + 1, z0), V(x0 + 1, y0 + 1, z0), fx), fy);
-        float b = Mathf.Lerp(Mathf.Lerp(V(x0, y0, z0 + 1), V(x0 + 1, y0, z0 + 1), fx), Mathf.Lerp(V(x0, y0 + 1, z0 + 1), V(x0 + 1, y0 + 1, z0 + 1), fx), fy);
-        return Mathf.Lerp(a, b, fz);
-    }
-
-    static float Smooth(float t) => t * t * (3f - 2f * t);
 }
