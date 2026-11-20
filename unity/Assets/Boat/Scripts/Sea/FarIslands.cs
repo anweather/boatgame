@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home island and the wreck island seen from far off (B164), as the forest island is (ForestBeacon): each drawn past NearWithin of its middle as one coarse shape with its palms' crowns on it (IslandFar), in the far air ForestBeacon sets (FarAir.hlsl), sunk by the curve of the world and drawn nearer and smaller past the camera's reach, out to SeenTo; nearer, Islands shows the island itself.
+// The home island and the wreck island seen from far off (B164), as the forest island is (ForestBeacon): each drawn past NearWithin of its middle as one coarse shape with its palms' crowns on it (IslandFar), in the air (Air.hlsl, written by AirInPlay), sunk by the curve of the world and drawn nearer and smaller past the camera's reach, out to SeenTo; nearer, Islands shows the island itself.
 [ExecuteAlways]
 public class FarIslands : MonoBehaviour
 {

@@ -1,4 +1,4 @@
-// The rain on the forest island's weather side (B148, ForestBeacon, ForestCap): a grey curtain from under its cloud cap down to the sea, thickest in its middle, streaked and ragged at its edges and foot, drifting with the wind, and thinned by the far air (FarAir.hlsl) as the island itself is.
+// The rain on the forest island's weather side (B148, ForestBeacon, ForestCap): a grey curtain from under its cloud cap down to the sea, thickest in its middle, streaked and ragged at its edges and foot, drifting with the wind, and thinned by the air (Air.hlsl) as the island itself is.
 Shader "Boat/Far Rain"
 {
     Properties
@@ -21,7 +21,7 @@ Shader "Boat/Far Rain"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "FarAir.hlsl"
+            #include "Air.hlsl"
 
             float4 _FarRain;
 
@@ -57,7 +57,7 @@ Shader "Boat/Far Rain"
                 Varyings o;
                 float3 w = TransformObjectToWorld(input.positionOS.xyz);
                 o.trueWS = w;
-                o.positionCS = TransformWorldToHClip(FarBent(w));
+                o.positionCS = TransformWorldToHClip(EarthBent(w));
                 o.uv = input.uv;
                 return o;
             }
@@ -73,7 +73,7 @@ Shader "Boat/Far Rain"
                 float body = saturate(sides * ragged * (0.55 + 0.6 * bands) * (0.75 + 0.25 * streaks));
                 float dist = length(input.trueWS - _WorldSpaceCameraPos);
                 half3 grey = lerp(unity_FogColor.rgb, SampleSH(float3(0, 1, 0)) * 0.55, 0.6);
-                return half4(grey, saturate(body * _FarRain.x * FarSeen(dist)));
+                return half4(grey, saturate(body * _FarRain.x * AirSeen(dist)));
             }
             ENDHLSL
         }

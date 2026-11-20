@@ -18,9 +18,9 @@ Shader "Boat/Reef"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Air.hlsl"
             #include "CloudShadow.hlsl"
             #include "Underwater.hlsl"
 
@@ -42,7 +42,6 @@ Shader "Boat/Reef"
                 float3 normalWS : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
                 half4 color : COLOR;
-                half fogFactor : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -59,7 +58,6 @@ Shader "Boat/Reef"
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.color = input.color;
-                o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
 
@@ -82,8 +80,8 @@ Shader "Boat/Reef"
                 lit *= lerp(0.16, 1.0, smoothstep(-0.7, 0.25, n.y));
                 half3 color = input.color.rgb * lit;
                 if (_SeaUnder > 0.5)
-                    return half4(lerp(UnderWater(normalize(p - _WorldSpaceCameraPos), _Time.y), color, ComputeFogIntensity(input.fogFactor)), 1.0);
-                return half4(MixFog(color, input.fogFactor), 1.0);
+                    return half4(lerp(UnderWater(normalize(p - _WorldSpaceCameraPos), _Time.y), color, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                return half4(Aired(color, p), 1.0);
             }
             ENDHLSL
         }

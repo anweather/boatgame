@@ -76,6 +76,7 @@ public class Islands : MonoBehaviour
         public GrassShells grass;
         public ForestStand stand;
         public Renderer[] parts;
+        public HashSet<Renderer> ground;
         public bool shown = true;
     }
 
@@ -145,8 +146,13 @@ public class Islands : MonoBehaviour
         {
             if (b.root == null || b.parts == null) continue;
             bool tall = b.plan.tall != null;
+            if (!tall && !FarIslands.Holds(b.plan, seed))
+            {
+                ShowNearOnly(b);
+                continue;
+            }
             bool show = tall ? beacon == null || !beacon.isActiveAndEnabled || (b.plan.centre - eyes[0]).magnitude < beacon.nearWithin
-                : !FarIslands.Holds(b.plan, seed) || (b.plan.centre - eyes[0]).magnitude < FarIslands.NearWithin;
+                : (b.plan.centre - eyes[0]).magnitude < FarIslands.NearWithin;
             if (tall) any |= show;
             if (show == b.shown) continue;
             b.shown = show;
@@ -154,6 +160,24 @@ public class Islands : MonoBehaviour
                 if (part != null) part.forceRenderingOff = !show;
         }
         TallShown = any;
+    }
+
+    void ShowNearOnly(Built b)
+    {
+        float away = (b.plan.centre - eyes[0]).magnitude, fadeFrom = Air.NearDrawnTo * 0.9f;
+        bool whole = away + b.plan.half < fadeFrom, gone = away - b.plan.half > Air.NearDrawnTo;
+        if ((whole || gone) && b.shown == whole && b.ground != null) return;
+        b.shown = !gone;
+        var eye = new Vector3(eyes[0].x, 0f, eyes[0].y);
+        for (int i = 0; i < b.parts.Length; i++)
+        {
+            var part = b.parts[i];
+            if (part == null) continue;
+            var at = part.bounds.center;
+            at.y = 0f;
+            bool show = whole || !gone && (b.ground != null && b.ground.Contains(part) || (at - eye).magnitude < Mathf.Lerp(fadeFrom, Air.NearDrawnTo, Unit(17, i)));
+            part.forceRenderingOff = !show;
+        }
     }
 
     void Grass()
@@ -575,6 +599,8 @@ public class Islands : MonoBehaviour
             if (palette != null) Colour(block, palette, false);
         });
         foreach (var part in farParts) part.SetPropertyBlock(shading);
+        b.ground = new HashSet<Renderer>(nearParts);
+        b.ground.UnionWith(farParts);
         var lod = b.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
         lod.RecalculateBounds();
@@ -643,7 +669,7 @@ public class Islands : MonoBehaviour
             for (int i = 0; i < g.flax.Count; i++) FlaxStand.Make(b.root.transform, key, i, g.flax[i], palmLeaf);
         }
 
-        if (seenFar) b.parts = b.root.GetComponentsInChildren<Renderer>();
+        b.parts = b.root.GetComponentsInChildren<Renderer>();
 
         // The collider: baked on another thread, so a quarter of a million triangles don't stop the game.
         if (atOnce)

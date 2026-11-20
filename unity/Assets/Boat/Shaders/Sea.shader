@@ -56,7 +56,6 @@ Shader "Boat/Sea"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             // Forward+ finds reflection probes per pixel: without these the sea reads a stale default sky
             // instead of the sky probe (Sky.cs), and never shows the sunset.
@@ -72,7 +71,7 @@ Shader "Boat/Sea"
             #include "Underwater.hlsl"
             #include "StarField.hlsl"
             #include "FoamStreaks.hlsl"
-            #include "FarAir.hlsl"
+            #include "Air.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
@@ -119,7 +118,7 @@ Shader "Boat/Sea"
             static const float FarWhiteMost = 0.35;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35, ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4, ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
             static const float3 ThroughGreenAbsorbs = float3(0.05, 0.0, 0.2);
-            static const float HorizonHaze = 0.012, HorizonHazeBelow = 0.004, HorizonEarth = 6371000.0, HorizonLandFrom = 1500.0, HorizonMirrorOver = 0.0003, SeaEdgeHazedFrom = 4000.0, SeaEdgeHazedTo = 5800.0;
+            static const float HorizonHazeBelow = 0.004, HorizonLandFrom = 1500.0, HorizonMirrorOver = 0.0003, SeaEdgeHazedFrom = 4000.0, SeaEdgeHazedTo = 5800.0;
             float4 _SeaStreakA, _SeaStreakB;
             float4 _SeaCalmBy[64];
             float4 _SeaCalm, _SeaCalmWay;
@@ -149,7 +148,7 @@ Shader "Boat/Sea"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 float4 surf : TEXCOORD2; // Jacobian, the crest's lift (m), distance from the view (m), depth (m)
-                half fogFactor : TEXCOORD3;
+                float airDist : TEXCOORD3;
                 float4 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's; zw: where this water rests
                 float3 swell : TEXCOORD5;
             };
@@ -396,12 +395,6 @@ Shader "Boat/Sea"
                 return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb, inside);
             }
 
-            half3 HazedByTheAir(half3 color, float3 p, half fogFactor)
-            {
-                if (_FarAir.x <= 0.0) return MixFog(color, fogFactor);
-                return FarHazed(color, length(p - _WorldSpaceCameraPos));
-            }
-
             float2 HorizonUV(float3 dir, float3 p, float2 screen, out bool onScreen)
             {
                 float3 far = _WorldSpaceCameraPos + normalize(dir) * 50000.0;
@@ -415,10 +408,11 @@ Shader "Boat/Sea"
             half3 IntoHorizonHaze(half3 color, float3 p, float2 screen)
             {
                 float3 view = normalize(p - _WorldSpaceCameraPos);
-                float dip = sqrt(2.0 * max(_WorldSpaceCameraPos.y - _SeaLevel, 0.5) / HorizonEarth);
+                float height = max(_WorldSpaceCameraPos.y - _SeaLevel, 0.5);
+                float dip = sqrt(2.0 * height / EarthRadius);
                 float under = max(-view.y - dip, 0.0);
-                float below = under / HorizonHaze;
-                float share = max(exp(-below * below), smoothstep(SeaEdgeHazedFrom, SeaEdgeHazedTo, length(p.xz - _WorldSpaceCameraPos.xz)));
+                float met = SeaMetBy(-view.y, height);
+                float share = max(met > 0.0 ? 1.0 - AirSeen(met) : 1.0, smoothstep(SeaEdgeHazedFrom, SeaEdgeHazedTo, length(p.xz - _WorldSpaceCameraPos.xz)));
                 if (share < 0.01) return color;
                 float level = max(length(view.xz), 1e-4);
                 bool onScreen;
@@ -538,7 +532,7 @@ Shader "Boat/Sea"
                 o.swell = SeaLongSlope(input.positionOS.xz, StarSwellShortest);
                 o.surf = float4(jacobian, offset.y, seenFrom, bedUnder);
                 o.local = float4(input.positionOS.xz + offset.xz, input.positionOS.xz);
-                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                o.airDist = o.positionCS.w;
                 return o;
             }
 
@@ -560,7 +554,7 @@ Shader "Boat/Sea"
                     half3 from = lerp(mirror, above * half3(0.55, 0.9, 0.95) * exp(-_UnderColor.a / 14.0), window);
                     // (And the sun's shafts between the eye and the surface.)
                     // Far off it is lost in the water, as the water looks that way (with its shafts).
-                    return half4(lerp(UnderWater(-toEye, _Time.y), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _Time.y) * 0.8, ComputeFogIntensity(input.fogFactor)), 1.0);
+                    return half4(lerp(UnderWater(-toEye, _Time.y), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _Time.y) * 0.8, AirSeen(input.airDist)), 1.0);
                 }
                 float far = saturate(input.surf.z / 400.0);
                 // A gust is seen on the water before it is felt: its patch is ruffled and dark, a lull's smooth.
@@ -884,7 +878,7 @@ Shader "Boat/Sea"
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
-                return half4(IntoHorizonHaze(HazedByTheAir(color, p, input.fogFactor), p, screen), 1.0);
+                return half4(IntoHorizonHaze(Aired(color, p), p, screen), 1.0);
             }
             ENDHLSL
         }

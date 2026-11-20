@@ -16,10 +16,10 @@ Shader "Boat/Spray"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #pragma multi_compile_local _ _FALLING
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Air.hlsl"
 
             float4 _SeaFlash; // lightning's light now (Lightning.cs)
             float4 _NearFade;
@@ -38,7 +38,7 @@ Shader "Boat/Spray"
                 float4 positionCS : SV_POSITION;
                 half4 color : COLOR;
                 float2 uv : TEXCOORD0;
-                half fogFactor : TEXCOORD1;
+                float airDist : TEXCOORD1;
                 half nearby : TEXCOORD2;
             };
 
@@ -62,7 +62,7 @@ Shader "Boat/Spray"
                 half3 lit = GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 1.5 + _SeaFlash.rgb * 0.5;
                 o.color = half4(input.color.rgb * lit, input.color.a);
                 o.uv = input.uv.xy;
-                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;
             }
 
@@ -70,7 +70,7 @@ Shader "Boat/Spray"
             {
                 float2 d = input.uv - 0.5;
                 half soft = saturate(1.0 - dot(d, d) * 4.0);
-                return half4(MixFog(input.color.rgb, input.fogFactor), input.color.a * soft * soft * input.nearby);
+                return half4(AiredBy(input.color.rgb, input.airDist), input.color.a * soft * soft * input.nearby);
             }
             ENDHLSL
         }

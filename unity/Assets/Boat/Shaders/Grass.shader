@@ -32,11 +32,11 @@ Shader "Boat/Grass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Air.hlsl"
             #include "CloudShadow.hlsl"
             #include "GroundLayers.hlsl"
             #include "GrassWind.hlsl"
@@ -65,7 +65,6 @@ Shader "Boat/Grass"
                 half3 turf : TEXCOORD2;
                 half3 ambient : TEXCOORD3;
                 float4 grow : TEXCOORD4;
-                half fogFactor : TEXCOORD5;
                 float slab : TEXCOORD6;
                 float3 normalWS : TEXCOORD7;
             };
@@ -100,7 +99,6 @@ Shader "Boat/Grass"
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
                 float green = GroundGreen(input.positionOS.y, n.y, rough, GroundNoise(q * 0.06)) - 0.25;
                 o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
-                o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 o.normalWS = n;
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);
                 return o;
@@ -164,7 +162,7 @@ Shader "Boat/Grass"
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 c = input.turf * (0.85 + 0.3 * best.s) * lerp(0.62, 1.12, saturate(h / best.top));
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation) + input.ambient;
-                return half4(MixFog(c * lit, input.fogFactor), 1.0);
+                return half4(Aired(c * lit, input.positionWS), 1.0);
             }
             ENDHLSL
         }

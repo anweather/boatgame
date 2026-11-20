@@ -17,8 +17,8 @@ Shader "Boat/Footprint"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Air.hlsl"
 
             struct Attributes
             {
@@ -32,7 +32,7 @@ Shader "Boat/Footprint"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
-                half fogFactor : TEXCOORD1;
+                float airDist : TEXCOORD1;
             };
 
             Varyings Vert(Attributes input)
@@ -42,7 +42,7 @@ Shader "Boat/Footprint"
                 o.positionCS = TransformWorldToHClip(p);
                 o.uv = input.uv;
                 o.color = input.color;
-                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                o.airDist = length(p - _WorldSpaceCameraPos);
                 return o;
             }
 
@@ -66,7 +66,7 @@ Shader "Boat/Footprint"
                 float deep = smoothstep(0.0, -0.6, sole) * 0.5 + 0.5;
                 half shade = 1.0 - hollow * 0.36 * deep + rim * 0.07;
                 shade = lerp(1.0, shade, input.color.a);
-                shade = lerp(1.0, shade, ComputeFogIntensity(input.fogFactor));
+                shade = lerp(1.0, shade, AirSeen(input.airDist));
                 return half4(shade, shade, shade, 1.0);
             }
             ENDHLSL

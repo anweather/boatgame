@@ -1,4 +1,4 @@
-// The forest island's cloud cap (B148, ForestBeacon, ForestCap): soft white heaps lying over the peak and streaming off downwind, thinner toward their rims and in ragged holes that drift with the wind, lit by the sun on their sunward side and by the sky, and thinned by the far air (FarAir.hlsl) as the island is.
+// The forest island's cloud cap (B148, ForestBeacon, ForestCap): soft white heaps lying over the peak and streaming off downwind, thinner toward their rims and in ragged holes that drift with the wind, lit by the sun on their sunward side and by the sky, and thinned by the air (Air.hlsl) as the island is.
 Shader "Boat/Far Cap"
 {
     Properties
@@ -21,7 +21,7 @@ Shader "Boat/Far Cap"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "FarAir.hlsl"
+            #include "Air.hlsl"
 
             float4 _FarCap;
             static const float CapNear = 700.0;
@@ -61,7 +61,7 @@ Shader "Boat/Far Cap"
                 float3 w = TransformObjectToWorld(input.positionOS.xyz);
                 o.trueWS = w;
                 o.local = input.positionOS.xyz;
-                o.positionCS = TransformWorldToHClip(FarBent(w));
+                o.positionCS = TransformWorldToHClip(EarthBent(w));
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return o;
             }
@@ -78,8 +78,8 @@ Shader "Boat/Far Cap"
                 Light light = GetMainLight();
                 half3 lit = (light.color * (0.4 + 0.6 * saturate(dot(n, light.direction) * 0.5 + 0.5)) + SampleSH(float3(0.0, 1.0, 0.0)) * 1.3) * lerp(0.6, 1.0, underside);
                 float dist = length(input.trueWS - _WorldSpaceCameraPos);
-                half3 color = FarHazed(lit * 0.9, dist);
-                return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * FarSeen(dist)) * smoothstep(CapNear, CapNear * 2.5, dist)));
+                half3 color = AiredBy(lit * 0.9, dist);
+                return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * AirSeen(dist)) * smoothstep(CapNear, CapNear * 2.5, dist)));
             }
             ENDHLSL
         }

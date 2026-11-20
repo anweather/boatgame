@@ -22,10 +22,10 @@ Shader "Boat/Bird"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Air.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Top, _Under;
@@ -49,7 +49,7 @@ Shader "Boat/Bird"
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
-                half fogFactor : TEXCOORD1;
+                float airDist : TEXCOORD1;
             };
 
             Varyings Vert(Attributes input)
@@ -69,7 +69,7 @@ Shader "Boat/Bird"
                 float3 world = TransformObjectToWorld(p);
                 o.positionCS = TransformWorldToHClip(world);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;
             }
 
@@ -79,7 +79,7 @@ Shader "Boat/Bird"
                 half3 color = n.y > 0.0 ? _Top.rgb : _Under.rgb;
                 Light light = GetMainLight();
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * 0.8 + 0.1) + SampleSH(n);
-                return half4(MixFog(color * lit, input.fogFactor), 1.0);
+                return half4(AiredBy(color * lit, input.airDist), 1.0);
             }
             ENDHLSL
         }

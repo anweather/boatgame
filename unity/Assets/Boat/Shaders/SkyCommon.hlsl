@@ -53,7 +53,8 @@ float3 _SunDirection, _SunColor;
 float _SunDisc;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
-static const float Earth = 6371000.0;
+#include "Air.hlsl"
+static const float Earth = EarthRadius;
 static const float LowSunBody = 0.35;
 static const float MaxDistance = 60000.0;
 static const int EmptyBeforeStriding = 4;

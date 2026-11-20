@@ -322,9 +322,10 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   to `DeckAlongTop` (0.4, about 24 degrees up). Before, where a sample crossed the base (about 3.5, 7, 14
   and 27 degrees up) and at 0.4 the sky stepped from the deck's grey to the clear air: hard grey arcs across
   the sky under a patchy deck (`tools/sky-break-views.txt`'s pictures before B138).
-- **The sea's far edge** (`Sea.shader`, `IntoHorizonHaze`): the sea within about `HorizonHaze` (0.012
-  rad, 0.7 degrees) of the horizon line (the dip for the eye's height counted) is mixed toward the haze
-  along that line of sight, so the sea meets the sky without a step. The haze is read from the camera's
+- **The sea's far edge** (`Sea.shader`, `IntoHorizonHaze`): the sea near the horizon line is mixed toward the
+  haze along that line of sight by what the air hides where the line meets the curved sea (B167, "The air"; before,
+  everything within 0.7 degrees of the line), so the sea meets the sky without a step in thick air and with a sharp
+  line in clear air. The haze is read from the camera's
   picture `HorizonHazeBelow` (0.004 rad) under the horizon line on the same bearing (the fog's colour where
   that is off the screen or behind land): there, hidden behind the sea, the skybox draws only the air
   (B139, `Sky.shader`, `UnderSeaHorizon`, from 0.0005 to 0.008 rad under the line, for the game's camera):
@@ -378,13 +379,29 @@ dark and in rain), a fog bank's look and density (`SkyFog`, below), the storm's 
 water's own colour and density stand in for it (`Air.Under`, from `Underwater.Showing`, `Level`, `Density`).
 
 `AirInPlay` (added to the sky's object at run time, `[DefaultExecutionOrder(1000)]`, late in each frame, in and out of
-Play mode) is the only thing that writes it into the drawing: `RenderSettings.fogDensity` and `fogColor` (URP's fog,
-`MixFog`, the sail's Lit), `_FarAir` (`FarAir.hlsl`), `_FogLook` and `_StormMurk` (the global and the skybox's). Nothing
+Play mode) is the only thing that writes it into the drawing: `_Air` (`Air.hlsl`, below), `RenderSettings.fogColor` (the
+colour every shader greys toward) and `fogDensity` (URP's own fog, for the Lit things only), `_FogLook` and `_StormMurk` (the
+global and the skybox's). Nothing
 else sets them: before B166 three components wrote the fog's density each frame (the sky twice, the fog, the water,
 each keeping and putting back the others' value) and the forest island's far drawer set the far air for the whole game.
 Out of Play mode the Editor's view now takes the same air as play (the thickened haze too), not only while a camera
 draws. `node tools/sky.mjs <folder> <views> --air` writes `air.txt`, the air each view was drawn in to the last bit, to
 compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera (`Sky.heldFog`).
+
+**One model in every shader (B167).** `Shaders/Air.hlsl` (was `FarAir.hlsl`): what is left of a shape at a distance is
+`AirSeen(d) = exp(-d / reach) * exp(-(extra * d)^2)` (`_Air` = 1/reach, extra, where far shapes are drawn nearer, where
+a shape with no far one stops being drawn); under the water it is the water's own `exp(-(density * d)^2)`. `Aired` and
+`AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `AiredNear` also fades out a shape that has no far
+one between 90% and all of `Air.NearDrawnTo` (2.5 km); `EarthBent` sinks a far shape by the curve of the earth (one
+radius, `EarthRadius`, also `SkyCommon`'s `Earth`). Every shader of ours draws by it in place of URP's `MixFog`: bird,
+fish, grass, the ground, reef, spray, footprints, smoke, the fog wall, the sea, the far island, its cap, its rain and the
+forest's trees. URP's Lit things (the boats, the players, the palms, the village) still take URP's fog, its density
+matched to the air at `Air.LitMatchedAt` (1.5 km: `sqrt(1/(reach * 1500) + extra^2)`, within 0.05 of the air to 2 km;
+`AirTests`), so the palms between 1 and 2 km of the home island are no longer paler than its ground. Rain and fog hide a
+shape as the scene's fog did (within 0.04 of it, `AirTests`); the sky's own murk and fog (`Sky.shader`) are as they were.
+`Air.Seen(d)` is the same model in C#. An island with no far shape (`Islands.ShowNearOnly`) fades out between 2.25 and
+2.5 km of the eye, its palms and other parts dropping out one by one in that band (each at its own fixed point), and
+nothing of it is drawn once its nearest shore is past 2.5 km.
 
 ## Fog as it looks (B66)
 

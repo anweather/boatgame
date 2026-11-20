@@ -40,7 +40,7 @@ Shader "Boat/Land"
         #include "Underwater.hlsl"
         #include "GroundLayers.hlsl"
         #include "GrassWind.hlsl"
-        #include "FarAir.hlsl"
+        #include "Air.hlsl"
 
         // The sea over the ground (Sea.cs, SmallWaves.cs): its level, whether the view is under it, and
         // the small waves' squares (a: how they gather the light).
@@ -93,7 +93,6 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
 
@@ -110,7 +109,6 @@ Shader "Boat/Land"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 half4 color : COLOR;
-                half fogFactor : TEXCOORD2;
                 float bend : TEXCOORD4;
                 float2 local : TEXCOORD3; // the place on the island (from its middle): the ground's patterns are read here, so they keep their precision far out at sea
             };
@@ -124,7 +122,6 @@ Shader "Boat/Land"
                 o.color = input.color;
                 o.local = input.positionOS.xz;
                 o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
-                o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
 
@@ -198,10 +195,10 @@ Shader "Boat/Land"
                 if (_SeaUnder > 0.5)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
-                    return half4(lerp(UnderWater(toward, _Time.y), color * lit, ComputeFogIntensity(input.fogFactor)), 1.0);
+                    return half4(lerp(UnderWater(toward, _Time.y), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
-                if (_FarAirOn > 0.5) return half4(FarHazed(color * lit + glint * sheen, length(p - _WorldSpaceCameraPos)), 1.0);
-                return half4(MixFog(color * lit + glint * sheen, input.fogFactor), 1.0);
+                if (_FarAirOn > 0.5) return half4(Aired(color * lit + glint * sheen, p), 1.0);
+                return half4(AiredNear(color * lit + glint * sheen, p), 1.0);
             }
             ENDHLSL
         }

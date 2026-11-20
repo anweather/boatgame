@@ -1,4 +1,4 @@
-// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the far air (FarAir.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres.
+// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres.
 Shader "Boat/Far Island"
 {
     Properties
@@ -12,7 +12,7 @@ Shader "Boat/Far Island"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "CloudShadow.hlsl"
-        #include "FarAir.hlsl"
+        #include "Air.hlsl"
         ENDHLSL
 
         Pass
@@ -44,7 +44,7 @@ Shader "Boat/Far Island"
                 Varyings o;
                 float3 w = TransformObjectToWorld(input.positionOS.xyz);
                 o.trueWS = w;
-                o.positionCS = TransformWorldToHClip(FarBent(w));
+                o.positionCS = TransformWorldToHClip(EarthBent(w));
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.color = input.color;
                 return o;
@@ -56,7 +56,7 @@ Shader "Boat/Far Island"
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * sunHere) + SampleSH(n);
-                return half4(FarHazed(input.color.rgb * lit, length(input.trueWS - _WorldSpaceCameraPos)), 1.0);
+                return half4(AiredBy(input.color.rgb * lit, length(input.trueWS - _WorldSpaceCameraPos)), 1.0);
             }
             ENDHLSL
         }
@@ -74,7 +74,7 @@ Shader "Boat/Far Island"
 
             float4 Vert(float4 positionOS : POSITION) : SV_POSITION
             {
-                return TransformWorldToHClip(FarBent(TransformObjectToWorld(positionOS.xyz)));
+                return TransformWorldToHClip(EarthBent(TransformObjectToWorld(positionOS.xyz)));
             }
 
             half4 Frag() : SV_Target
@@ -103,7 +103,7 @@ Shader "Boat/Far Island"
             Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
             {
                 Varyings o;
-                o.positionCS = TransformWorldToHClip(FarBent(TransformObjectToWorld(positionOS.xyz)));
+                o.positionCS = TransformWorldToHClip(EarthBent(TransformObjectToWorld(positionOS.xyz)));
                 o.normalWS = TransformObjectToWorldNormal(normalOS);
                 return o;
             }

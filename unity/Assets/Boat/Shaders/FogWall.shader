@@ -13,8 +13,8 @@ Shader "Boat/Fog Wall"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Air.hlsl"
 
             float4 _FogWallColor;
             float _FogWallHazed;
@@ -25,9 +25,10 @@ Shader "Boat/Fog Wall"
             Varyings Vert(Attributes v)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                float3 world = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(world);
                 o.color = v.color;
-                o.uvFog = float3(v.uv, ComputeFogFactor(o.positionCS.z));
+                o.uvFog = float3(v.uv, length(world - _WorldSpaceCameraPos));
                 return o;
             }
 
@@ -40,7 +41,7 @@ Shader "Boat/Fog Wall"
             {
                 float y = i.uvFog.y, top = 0.75 + 0.25 * Ragged(i.uvFog.x);
                 float a = saturate(i.color.a * 1.5) * (1.0 - smoothstep(top * 0.8, top, y));
-                return half4(MixFog(_FogWallColor.rgb, i.uvFog.z * _FogWallHazed), a);
+                return half4(AiredBy(_FogWallColor.rgb, i.uvFog.z * _FogWallHazed), a);
             }
             ENDHLSL
         }

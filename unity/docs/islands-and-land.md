@@ -117,7 +117,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   materials from the shaders by name, which reach a build as `Land.shader`'s fallbacks: Land, Far Island, Far Cap, Far
   Rain) draws it with `Shaders/FarIsland.shader` while the camera is more than `nearWithin` (1.2 km)
   from the island's middle; nearer, `Islands` shows the island itself (`Islands.TallShown`: the forest island's far
-  LOD is never culled, its renderers are turned off past `nearWithin`). **The far air** (`Shaders/FarAir.hlsl`,
+  LOD is never culled, its renderers are turned off past `nearWithin`). **The far air** (`Shaders/Air.hlsl`,
   `_FarAir`, from `Air`, written by `AirInPlay` each frame, `sky-and-light.md` "The air"): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
   `Air.ClearReach` (30 km) in dry air down to `Air.DampReach` (9 km) in damp air (the humidity where the camera is), times the
   weather's own thicker haze over the clear air's (`Air.Extra`: rain, a fog bank), instead of

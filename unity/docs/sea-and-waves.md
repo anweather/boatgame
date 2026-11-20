@@ -547,15 +547,17 @@ In `Sea.shader`, looks only:
   lower in the water than at the next and the count from 2 to 25 degrees
   moves with it (B90: 0.79 to 1.00 of the sky's from moment to moment). The far lightning:
   `node tools/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`.
-- **The far edge meets the sky (B127, B139).** The last of the water before the horizon (within about 0.7
-  degrees of it, `HorizonHaze`, after the dip for the eye's height) is mixed toward the haze along that
+- **The far edge meets the sky (B127, B139, B167).** The water near the horizon is mixed toward the haze along that line
+  of sight by as much as the air hides at the distance where that line meets the curved sea (`SeaMetBy`, `sqrt(2 h R)`
+  at the horizon, `1 - AirSeen`; B167: before, by the angle under the horizon, 0.7 degrees, whatever the air), so in
+  clear air the horizon is a sharp line and in damp air, rain and fog a soft one; the haze is
   line of sight (`IntoHorizonHaze`, read from the camera's picture just under the horizon line on the same
   bearing, where the skybox draws only the air and the rain nearer than the horizon, never a cloud or a far
   rain shaft; the fog's colour where that is off the screen or behind land), so there is no step
   between the sea and the sky and nothing is mirrored into it. The scene's fog does not reach the drawn sea (B127 drew the sea's fog share as a colour: nothing,
   at every distance; why is not known), so before this the far edge stayed the water's own colour. More: `sky-and-light.md`, "The horizon under a deck".
 - **One air for the water and the land (B164).** Where the far air is set (`_FarAir`, from `Air` by `AirInPlay`) the sea is
-  hazed by it (`HazedByTheAir`, `FarHazed` from `FarAir.hlsl`), as the islands' ground and far shapes are, so water and
+  hazed by it (`Aired` from `Air.hlsl`), as the islands' ground and far shapes are, so water and
   land at the same distance in the same air take the same haze. **Far land in the water:** within the horizon haze, the
   water reflects what stands over the horizon on its bearing (sampled `HorizonMirrorOver` above the mirrored angle): if
   that is land farther than `HorizonLandFrom` (1.5 km), the water there takes the land's drawn colour rather than the

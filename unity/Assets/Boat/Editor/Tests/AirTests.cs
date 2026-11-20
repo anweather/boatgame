@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The one air (B166) against the formulas it took over from Sky, SkyFog, ForestBeacon and Underwater, kept here word for word: the scene's fog density (the clear haze up to four times in dark and rain, or the fog's), the fog's added haze, the far air's reach and extra haze, the fog colour greyed by the fog's look, and the water's own under the surface; bit for bit over a grid of weathers.
+// The one air (B166, B167) against the formulas it took over from Sky, SkyFog, ForestBeacon and Underwater, kept here word for word: the weather's haze (the clear haze up to four times in dark and rain, or the fog's), the fog's added haze, the far air every shader now draws by, the fog colour greyed by the fog's look, bit for bit over a grid of weathers; URP's fog for the Lit things matched to it; rain and fog hiding a shape as the scene's fog did; and the water's own haze under the surface, as before.
 public class AirTests
 {
     static class Old
@@ -31,7 +31,7 @@ public class AirTests
     static readonly float[] Shares = { 0f, 0.1f, 0.25f, 0.4f, 0.5f, 0.63f, 0.7f, 0.85f, 0.9f, 1f };
 
     [Test]
-    public void TheSceneFogIsAsBefore()
+    public void TheWeathersHazeIsAsBefore()
     {
         int n = 0;
         foreach (float dark in Shares)
@@ -41,16 +41,16 @@ public class AirTests
                     float fog = look * look * 0.0144f;
                     var air = Air.Of(Air.Clear, dark, rain, 0.5f, fog, look, 0f, 0f, Color.white);
                     float felt = Old.HazeFelt(Air.Clear, dark, rain);
-                    Assert.AreEqual(Old.SceneDensity(felt, fog), air.Density, $"dark {dark}, rain {rain}, look {look}");
+                    Assert.AreEqual(Old.SceneDensity(felt, fog), air.Felt, $"dark {dark}, rain {rain}, look {look}");
                     Assert.AreEqual(Old.FogAdded(fog, Air.Clear), air.Added, $"dark {dark}, rain {rain}, look {look}");
                     Assert.AreEqual(air.Added, air.FogLook.y);
                     n++;
                 }
-        TestContext.Out?.WriteLine($"{n} weathers, the scene's fog and the fog's added haze bit for bit");
+        TestContext.Out?.WriteLine($"{n} weathers, the weather's haze and the fog's added haze bit for bit");
     }
 
     [Test]
-    public void TheFarAirIsAsBefore()
+    public void EveryShaderDrawsByTheFarAir()
     {
         int n = 0;
         foreach (float humidity in Shares)
@@ -60,7 +60,7 @@ public class AirTests
                     float fog = look * look * 0.0144f;
                     var air = Air.Of(Air.Clear, dark, dark * 0.5f, humidity, fog, look, 0f, 0f, Color.white);
                     var old = Old.FarAir(humidity, Air.Clear, Old.HazeFelt(Air.Clear, dark, dark * 0.5f), fog);
-                    Assert.AreEqual(old, air.FarAir, $"humidity {humidity}, dark {dark}, look {look}");
+                    Assert.AreEqual(new Vector4(old.x, old.y, Air.DrawnAt, Air.NearDrawnTo), air.Shaders, $"humidity {humidity}, dark {dark}, look {look}");
                     n++;
                 }
         var dry = Air.Of(Air.Clear, 0f, 0f, 0.25f, 0f, 0f, 0f, 0f, Color.white);
@@ -71,12 +71,47 @@ public class AirTests
     }
 
     [Test]
+    public void TheLitThingsAreMatchedToTheAir()
+    {
+        foreach (float humidity in new[] { 0.25f, 0.5f, 0.75f })
+            foreach (float dark in new[] { 0f, 0.5f, 1f })
+            {
+                var air = Air.Of(Air.Clear, dark, 0f, humidity, 0f, 0f, 0f, 0f, Color.white);
+                float at = Air.LitMatchedAt, lit = Mathf.Exp(-(air.Density * at) * (air.Density * at));
+                Assert.AreEqual(air.Seen(at), lit, 1e-5f, $"humidity {humidity}, dark {dark}");
+                float worst = 0f;
+                for (float d = 100f; d <= 2000f; d += 100f)
+                    worst = Mathf.Max(worst, Mathf.Abs(air.Seen(d) - Mathf.Exp(-(air.Density * d) * (air.Density * d))));
+                TestContext.Out?.WriteLine($"humidity {humidity}, dark {dark}: a Lit shape left {lit:0.000} at {at:0} m, as the air; at most {worst:0.000} apart to 2 km");
+                Assert.Less(worst, 0.06f, $"humidity {humidity}, dark {dark}");
+            }
+    }
+
+    [Test]
+    public void RainAndFogHideAShapeAsTheSceneFogDid()
+    {
+        var weathers = new[] { (0f, 0.8f, 0f, "rain"), (1f, 0.8f, 0f, "a storm's dark"), (0f, 0f, 0.0144f, "fog"), (0f, 0f, 0.0432f, "thick fog") };
+        foreach (var (dark, rain, fog, what) in weathers)
+        {
+            var air = Air.Of(Air.Clear, dark, rain, 0.9f, fog, fog > 0f ? 1f : 0f, 0f, 0f, Color.white);
+            float worst = 0f, at = 0f;
+            for (float d = 10f; d <= 3000f; d += 10f)
+            {
+                float before = Mathf.Exp(-(air.Felt * d) * (air.Felt * d)), now = air.Seen(d);
+                if (Mathf.Abs(now - before) > worst) { worst = Mathf.Abs(now - before); at = d; }
+            }
+            TestContext.Out?.WriteLine($"{what}: at most {worst:0.000} more of a shape left than in the scene's fog, at {at:0} m");
+            Assert.Less(worst, 0.05f, what);
+        }
+    }
+
+    [Test]
     public void TheFogColourGreysAsBefore()
     {
         var colours = new[] { new Color(0.66f, 0.77f, 0.88f), new Color(0.9f, 0.6f, 0.3f), new Color(0.05f, 0.06f, 0.1f), new Color(1.2f, 1.1f, 0.9f) };
         foreach (var c in colours)
             foreach (float look in Shares)
-                Assert.AreEqual(Old.FogColor(c, look), Air.Of(Air.Clear, 0f, 0f, 0.5f, 0f, look, 0f, 0f, c).Seen, $"{c} at {look}");
+                Assert.AreEqual(Old.FogColor(c, look), Air.Of(Air.Clear, 0f, 0f, 0.5f, 0f, look, 0f, 0f, c).Haze, $"{c} at {look}");
     }
 
     [Test]
@@ -86,8 +121,9 @@ public class AirTests
         var water = new Color(0.03f, 0.2f, 0.24f);
         var under = air.Under(water, 1.2f / 22f);
         Assert.AreEqual(1.2f / 22f, under.Density);
-        Assert.AreEqual(water, under.Seen);
-        Assert.AreEqual(air.FarAir, under.FarAir);
+        Assert.AreEqual(water, under.Haze);
+        Assert.AreEqual(new Vector4(0f, 1.2f / 22f, Air.DrawnAt, Air.NearDrawnTo), under.Shaders);
+        Assert.AreEqual(Mathf.Exp(-(under.Density * 15f) * (under.Density * 15f)), under.Seen(15f), 1e-6f);
         Assert.AreEqual(air.FogLook, under.FogLook);
         Assert.AreEqual(air.murk, under.murk);
     }

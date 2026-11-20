@@ -14,9 +14,9 @@ Shader "Boat/Smoke"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; };
@@ -31,7 +31,7 @@ Shader "Boat/Smoke"
                 float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
                 o.color = v.color;
                 o.color.a *= exp(-far * far);
-                o.uv = float3(v.uv, ComputeFogFactor(o.positionCS.z));
+                o.uv = float3(v.uv, length(world - _WorldSpaceCameraPos));
                 return o;
             }
 
@@ -43,7 +43,7 @@ Shader "Boat/Smoke"
                 half3 lit = i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45);
                 // (Hazed only half as much as the land under it: a column of smoke stands up out of the haze
                 // that lies on the sea, which is how it is seen from further off than its island.)
-                return half4(lerp(lit, MixFog(lit, i.uv.z), 0.5), i.color.a * puff);
+                return half4(lerp(lit, AiredBy(lit, i.uv.z), 0.5), i.color.a * puff);
             }
             ENDHLSL
         }

@@ -4923,3 +4923,33 @@ entry is in `docs/backlog/README.md`.
   EditMode tests again (all passed); the quick run moved (09eec38fa196: the first crossing 6 min 11 s, was 6 min 06; the
   storm tips the raft to 38 degrees, was 26, carried -6.5 to 9.8 m), as B37 moved the Mac's own kept run; B166 draws only
   and left the full run's hash unchanged before the rebase. The PC's kept quick run is written again at this tip.
+
+## B167 One model of the air in every shader (2026-11-20, Done)
+- Did: `Shaders/Air.hlsl` (was `FarAir.hlsl`): `AirSeen(d) = exp(-d/reach) * exp(-(extra*d)^2)` from `_Air`, `Aired`,
+  `AiredBy`, `AiredNear`, `EarthBent`, `SeaMetBy` and one `EarthRadius` (`SkyCommon`'s `Earth` is it). Bird, Fish, Grass,
+  Land, Reef, Spray, Footprint, Smoke, FogWall and Sea draw by it in place of URP's `MixFog` (their fog keywords gone);
+  FarIsland, FarCap, FarRain and ForestTree by the renamed calls. The sea's horizon haze is the air's at the distance its
+  line of sight meets the curved sea, not a fixed 0.7 degrees. Under the water `_Air` carries the water's own density,
+  so it is as before. URP's density, for the Lit things only, is matched to the air at 1.5 km (`Air.Density`), which
+  fixes the pale palms, huts and dock between 1 and 2 km of the home island (the "Also"). `Air.Seen(d)` is the model in
+  C#. Islands with no far shape (`Islands.ShowNearOnly`): the ground fades out between 2.25 and 2.5 km, each palm and
+  part drops out at its own fixed point in that band, nothing is drawn once the nearest shore is past 2.5 km (before,
+  the scene's thick clear-air fog hid them by 2 km; without it their palms floated over a faded island and they would
+  have popped in at the 3.2 km build).
+- Proved: `AirTests` (6, core and Editor): the weather's haze, the fog's added haze, the far air and the fog colour bit
+  for bit against the old formulas; Lit matched to the air (at 1.5 km to 1e-5, within 0.047 to 2 km in damp air);
+  rain hides a shape within 0.040 of the scene's fog, a storm's dark 0.015, fog 0.002; under water as before. Pictures
+  before and after on 13 far-island, 17 forest-far (day, dusk), 9 storm-tower, 9 storm-heart, 7 open-sea and 4 fog views
+  (`docs/backlog/pictures/B167/`). Quick scripted run's hash unchanged (09eec38fa196). Bench, median of three, tip and
+  after: fair-sea 331.7 and 330.5, island 288.4 and 288.3, the-storm 308.8 and 308.4, fog-sea 336.2 and 333.6.
+- Layers: lint, compile and EditMode tests (60 classes), every shader compiles (`ShaderUtil` messages), core (342) and
+  tool tests, quick scripted run, bench. Not two players (drawing only; the batch merge ran it).
+- Not proved: under water was not pictured (the numbers say it is as before). The first far-island view after the
+  shaders were imported drew the sea cyan (the Editor still compiling the new shader); later views were whole; not
+  looked at in a build.
+- Found on the way: the sky's own murk and fog (`Sky.shader`) are left as they were, to keep the storm looks the user
+  approved; the sky does not yet use `AirSeen` along the ray. Every island having a far shape (B168's distance policy)
+  would let the near-only fade go.
+- For the user: (1) in clear air the horizon is now a sharp line and at dusk the sea under the glow is darker (before,
+  the last 0.7 degrees of sea took the sky's colour whatever the air): keep it, or keep some of the old soft band?
+  (2) an island with no far shape now fades out at 2.25 to 2.5 km: is that too near?

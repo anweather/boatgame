@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The forest island seen from far off (B148): the one island tall enough to be a beacon across the crossing (D04), drawn from wherever it stands over the horizon (to SeenTo) as one coarse dark shape with its canopy (ForestFar), until the island itself is built and near (Islands, within NearWithin of its middle), with the rain that hangs on its weather side under its cloud cap (ForestCap, from Sky). It is drawn in the far air (Air, FarAir.hlsl, written by AirInPlay) the forest island's ground and trees are hazed by: clear air keeps it in sight for tens of kilometres, damp air less, the weather's own haze (rain, fog) hides it as it hides the rest.
+// The forest island seen from far off (B148): the one island tall enough to be a beacon across the crossing (D04), drawn from wherever it stands over the horizon (to SeenTo) as one coarse dark shape with its canopy (ForestFar), until the island itself is built and near (Islands, within NearWithin of its middle), with the rain that hangs on its weather side under its cloud cap (ForestCap, from Sky). It is drawn in the air (Air, Air.hlsl, written by AirInPlay) the forest island's ground and trees are hazed by: clear air keeps it in sight for tens of kilometres, damp air less, the weather's own haze (rain, fog) hides it as it hides the rest.
 [ExecuteAlways]
 public class ForestBeacon : MonoBehaviour
 {

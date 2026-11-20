@@ -1,4 +1,4 @@
-// The forest island's trees (B150, ForestShapes, ForestStand): drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, darker near the ground), each tree a little lighter or darker from its place, and thinned by the far air (FarAir.hlsl) as the island's ground is.
+// The forest island's trees (B150, ForestShapes, ForestStand): drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, darker near the ground), each tree a little lighter or darker from its place, and thinned by the air (Air.hlsl) as the island's ground is.
 Shader "Boat/Forest Tree"
 {
     Properties
@@ -13,7 +13,7 @@ Shader "Boat/Forest Tree"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "CloudShadow.hlsl"
-        #include "FarAir.hlsl"
+        #include "Air.hlsl"
 
         StructuredBuffer<float4x4> _Trees;
 
@@ -78,7 +78,7 @@ Shader "Boat/Forest Tree"
                 half3 sun = light.color * light.shadowAttenuation * sunHere;
                 half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * lerp(0.35, 1.0, input.under);
                 half3 glint = sun * pow(saturate(dot(n, normalize(light.direction + view))), 40.0) * input.color.a * 1.5;
-                return half4(FarHazed(input.color.rgb * lit + glint, length(p - _WorldSpaceCameraPos)), 1.0);
+                return half4(AiredBy(input.color.rgb * lit + glint, length(p - _WorldSpaceCameraPos)), 1.0);
             }
             ENDHLSL
         }
