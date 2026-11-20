@@ -4506,3 +4506,34 @@ entry is in `docs/backlog/README.md`.
     `EditorNumbersTests.SeaWithin`). The curator may want to look again at both numbers.
   - Still to do (the Unity part): pictures of the storm scenes and a held 10 m sea from the raft, and the frame
     rate on the storm views; B141 stays open until then.
+
+## B144 Green light through a storm sea's waves (2026-11-19, Done, the PC)
+- Did: `Sea.shader` adds the sky's light from beyond a wave, coming through its thin parts toward the eye: the crests
+  and the faces of steep waves turned toward the eye (the steeper, the more: from a slope of 0.06, full at 0.31),
+  held down near the troughs (by the height over the sea's mean), coloured green by the water it crosses (its own
+  absorption plus more of red and blue, more the murkier the storm), lit by the sky's ambient light looking past the
+  wave (so brighter by day, warm and dim at dusk, none at night) and by a near flash. Only where the sea is a storm's:
+  it comes in from 1.5 m significant height to full at 3.5 m, so a fair sea is unchanged. `_ThroughBright` (1) on
+  the material. `film-weather.mjs` gained `--flash <km>@<bearing>` (a held near flash, `Lightning.Held`; a test).
+- Proved: one frame each from a still place 700 m off the village (and from the raft, B124's and B136's setup),
+  the light off (`_ThroughBright` 0) then on, the same clock and weather; "green" is the share of the lower half of
+  the frame (the sea) with a hue of 90 to 185 degrees, saturation over 0.2 and some light (`green.py`, scratchpad).
+  Off, every view 0.0% (the raft's 0.5 to 0.8%). On: gale (wind 5) by day looking toward the light 8.9%, away from it
+  2.3%; gale at dusk (17.5 h) 9.7%; great storm (wind 6, size 1) by day 7.7%; great storm with a near flash 1.5 km
+  off by day 11.7%, at night 11.0%; the gale from the raft 3.1, 28.9 and 14.8% (three seconds); the great storm from
+  the raft 0.0, 0.0, 4.5% (that view is mostly foam under a dark sky); a fair sea (wind 2) 0.0% both. Pictures,
+  off left and on right: `docs/backlog/pictures/B144/gale-before-after.jpg` (gale toward the light, away, dusk,
+  from the raft, a fair sea), `great-storm-before-after.jpg` (great storm by day, with a near flash by day and at
+  night, from the raft).
+- Frame rate (build, 2560x1440, 20 s a view, median of three, the Editor closed; the tip before B141 then this
+  branch, which has B141 too): fair-sea 339.7 -> 337.9 (-0.5%), storm-near 359.6 -> 357.7 (-0.5%), hurricane
+  334.7 -> 333.7 (-0.3%), the-storm 341.9 -> 340.6 (-0.4%).
+- Layers: lint (no errors); compile and the EditMode tests (51 classes, all passed); tool tests (film-weather's,
+  5 passed); the quick run (hash 5362e66f1975, the kept one's; line 0 upright, 11 degrees), kept; frame rate
+  (above). Skipped: the core tests (no core code changed), the full run and two players (looks only).
+- Not proved: how it reads to the eye. On the broad faces of a gale's swell it is a soft wide glow, not only the
+  thin tops; from the raft in a great storm almost none shows (dark sky, foam). Whether it should be stronger, more
+  on the crests' tops, or show a little in fair weather too is for the user.
+- Found on the way: a new shader property's default in the shader does not reach the open Editor's material (its
+  in-memory value stays); set it on the material for a picture and do not commit the material.
+- For the user: in `gale-before-after.jpg`, is the green right in strength and in where it shows?

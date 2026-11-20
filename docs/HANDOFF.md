@@ -290,6 +290,11 @@ Since the last handoff:
 - **The view never goes inside a hull** (B41 with B34, the Mac): swimming beside a boat, under its deck's edge,
   hanging on or climbing aboard, the view is kept 0.17 m clear of every hull, as drawn and where it will be a frame
   on; only the view moves, not the player. `Play/ViewClear`; `tools/view-clear.mjs`.
+- **Storms at uneven times** (B142, the cloud): a place's storms come 13 minutes to an hour and a half apart, by the
+  seed, at the same rate as before. **The biggest great storms raise 10 m seas** (B141, the cloud; its pictures and
+  frame rate on the PC still to do). **Green light through a storm sea's waves** (B144): in a gale and a great
+  storm the sky's light shows green through the steep faces and crests turned toward you, never in the troughs;
+  a fair sea as before (`Sea.shader`, `unity/docs/sea-and-waves.md`).
 
 ## Decisions from the user to keep
 
