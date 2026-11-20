@@ -75,7 +75,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
-| B141 | The biggest great storms raise 10 m seas, in the open sea too (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B141-great-storms-reach-10-m.md` |
+| B141 | The biggest great storms raise 10 m seas, in the open sea too (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/B141-great-storms-reach-10-m.md` |
 | B142 | Storms come at uneven times, not on an exact beat, always from the seed (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/B142-storms-at-uneven-times.md` |
 | B144 | Green light through a storm sea's waves: the gale's water greener between the crests (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B144-green-in-storm-water.md` |
 | B143 | Palm leaves that look like palm leaves: structure from above and variety (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B143-palm-leaves-with-structure.md` |
@@ -184,7 +184,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
-| B147 | The forest island: its place and its shape (the second island) | M | ready | builder (pc) |  |  | `docs/backlog/B147-the-forest-island-its-place-and-its-shape.md` |
+| B147 | The forest island: its place and its shape (the second island) | M | doing | builder (cloud) |  |  | `docs/backlog/B147-the-forest-island-its-place-and-its-shape.md` |
 | B148 | The forest island seen from far off: a dark peak under its own cloud (the second island) | S | ready | builder (pc) | B147 |  | `docs/backlog/B148-the-forest-island-seen-from-far-off-a-dark-peak.md` |
 | B149 | The forest island's ground: black sand, dark rock, moss and fern (the second island) | S | ready | builder (pc) | B147 |  | `docs/backlog/B149-the-forest-island-s-ground-black-sand-dark-rock.md` |
 | B150 | The tall forest: straight timber trees and the resin trees (the second island) | M | ready | builder (pc) | B147 |  | `docs/backlog/B150-the-tall-forest-straight-timber-trees-and-the-re.md` |
