@@ -83,7 +83,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B167 | One model of the air in every shader (far islands no longer float) (the architecture review) | M | done | builder (pc) | B166 |  | `docs/backlog/B167-one-model-of-the-air-in-every-shader-far-isl.md` |
 | B168 | One distance policy and one far-shape drawer (the architecture review) | M | done | builder (pc) | B166 |  | `docs/backlog/B168-one-distance-policy-and-one-far-shape-drawer.md` |
 | B169 | One seeded hash for the whole game, the same numbers (the architecture review) | S | done | builder (cloud) |  |  | `docs/backlog/B169-one-seeded-hash-for-the-whole-game-the-same.md` |
-| B170 | The player's intent as data, then the player's file split (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B170-the-player-s-intent-as-data-then-the-player.md` |
+| B170 | The player's intent as data, then the player's file split (the architecture review) | M | doing | builder (pc) |  |  | `docs/backlog/B170-the-player-s-intent-as-data-then-the-player.md` |
 | B171 | A network port and one list of boats (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
 | B172 | The weather's rules out of the sky into the core (the architecture review) | M | done | builder (cloud) |  |  | `docs/backlog/B172-the-weather-s-rules-out-of-the-sky-into-the.md` |
 | B173 | The save as a plain snapshot the core can test (the architecture review) | M | doing | builder (cloud) |  |  | `docs/backlog/B173-the-save-as-a-plain-snapshot-the-core-can-te.md` |
