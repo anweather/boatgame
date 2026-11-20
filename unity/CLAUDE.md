@@ -14,7 +14,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 
 | Folder | What lives there | Detail |
 |---|---|---|
-| `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray | `docs/sea-and-waves.md` |
+| `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray, whirlpools | `docs/sea-and-waves.md` |
 | | the game clock | `docs/game-clock.md` |
 | | the weather, the storms, the pace, the weather ahead, lightning | `docs/weather-and-storms.md` |
 | | the sky, the clouds, the day and the night | `docs/sky-and-light.md` |
@@ -92,7 +92,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   bench, the graphics lock, the tests, the .NET build).
 - `docs/editor-driving.md`: a `unity` command hangs or misbehaves.
 - `docs/game-clock.md`: anything timed.
-- `docs/sea-and-waves.md`: the waves, surf, foam, wake, spray.
+- `docs/sea-and-waves.md`: the waves, surf, foam, wake, spray, whirlpools.
 - `docs/weather-and-storms.md`: wind, storms, the pace's settings and flags.
 - `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.
 - `docs/islands-and-land.md`: the islands and the village.

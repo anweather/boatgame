@@ -617,6 +617,79 @@ unchanged.
 `Surf.cs` stands beside `SurfPeriods.cs` (the part that builds without Unity).
 The surf's sound: `../Assets/Boat/Scripts/Sound/CLAUDE.md`.
 
+## Whirlpools (B162)
+
+A danger between islands, read by its foam (the user, 2026-11-19): escaped,
+never fought (D5), and fixed by the seed (D2). The plain part is
+`Scripts/Sea/Whirlpools.cs` (`Whirlpool`, `Whirlpools`, `WhirlpoolWaters`),
+built and proved in the core (`core/Tests/WhirlpoolTests.cs`).
+
+**Where they are.** Each square of the map with an island may own a
+whirlpool in the narrows to each of four neighbours (east, north,
+north-east, north-west; each six times in ten, `NarrowsShare`) when the
+open water between the two islands' edges (`Whirlpools.Edge`: the reef's
+outer drop, or the shore's) is between twice a whirlpool's reach and 4.5 km
+(`NarrowsWidest`: the islands stand 3 to 7 km apart, so these are the
+closest pairs); it sits on the line between them, 35 to 65 % across the
+gap. An island with a reef may also have one just outside its reef
+(`ReefShare`, three times in ten), on a bearing the seed fixes, as close in
+as the rules allow. None is kept that is within 1.8 km plus its reach of the
+village's dock head (which keeps the village's waters, the dock, the
+starting island and the first crossing clear), within 700 m plus its reach
+of the straight line from the dock head to the forest island's middle, or
+where the ground under its middle or 56 m round it is shallower than 8 m.
+The east-west seam is handled as the islands' is (a square a round away is
+the same square). `Whirlpools.Near(seed, place, range, list)` finds them.
+
+**When.** Each turns all the time, more and less on the world's clock
+(`GameClock.World`; there is no tide yet): its strength goes from 0.12
+(slack) to 1 and back over 30 minutes, sharply peaked, strongest at fixed
+times the seed's phase sets (`NextPeak`). Its warning: the foam's spiral
+(`FoamReach`, 65 to 260 m) follows the strength four minutes early, so the
+foam spreading wide says the pull is coming, and the foam drawing in says
+it is easing.
+
+**The water.** Round the middle the water turns (one way or the other, by
+the seed) and draws in: the turning speed is 2.6 m/s times the strength at
+28 m from the middle (`Core`), less inside, falling as one over the square
+root of the distance outside, eased to nothing from 143 m to the edge at
+260 m (`Reach`), and nothing at all beyond; it draws in at 0.55 of the
+turning speed, sinks at up to 0.12 m/s in the middle, and the surface dips
+up to 0.5 m there (`Dip`, its own term: the wave bank is untouched). The
+boats feel it as the water's velocity under the hull (`SeaSampler` adds
+`WhirlpoolWaters.Flow` and `Dip` to every place it samples, as `OpenSea`
+does in the core), so drift, drag and the rudder all read it, the same on
+every machine. `Sea.whirlpools` gathers those within 4 km and gathers again
+after 1 km of moving.
+
+**What a raft does** (the core's numbers, `WhirlpoolTests`, from a minute
+before the strongest):
+
+| | adrift, no sail, 5 min | sailing past before a wind level 1, 8 min |
+|---|---|---|
+| 50 m | drawn in: 5 m from the middle, four turns round | carried round half a turn and flung out (178 m with the turning, 76 m against it), never clear |
+| 150 m | carried round 136 degrees, drawn in to 84 m | with the turning: clear (410 m out); against it: held, carried 102 degrees round, 197 m out |
+| 300 m | untouched | clear either way, never nearer than 299 m |
+
+So: keep 300 m off the foam's edge and it does nothing; cross the edge
+with the turning and the sail carries you through; go near the middle, or
+against the turning, and you are carried round. The same run gives the
+same end to the micrometre. For seeds 1 to 5 the nearest whirlpool to the
+dock is 5.7, 5.7, 5.4, 12.2 and 21.9 km away and the nearest to the
+crossing's line 5.7, 5.7, 4.6, 12.2 and 21.9 km; within 25 km of the dock
+lie 20, 18, 13, 7 and 3.
+
+### The Unity part (to build: the rest of B162, on a Unity machine)
+
+- The foam drawn into a spiral out to `FoamReach`, turning as the water
+  does, and the dip in the drawn surface (`SeaWaves.hlsl`: the same
+  `Dip` sum, or hulls float below the drawn water by up to 0.5 m at the
+  middle).
+- A sound (`Scripts/Sound/`), and birds over it (`Scripts/Life/`).
+- Pictures and a film from the raft; two players see the same whirlpool;
+  the frame rate (the 7% rule), and the gathering's hitch (once a km, on
+  the main thread).
+
 ## Checks
 
 - `node tools/surf.mjs` (Play mode): the game begun wrecked on the starting
