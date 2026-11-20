@@ -130,6 +130,7 @@ Shader "Boat/Sea"
 
             // The wake round the view (Wake.cs): r the ripples' height (m), b foam.
             TEXTURE2D(_WakeTex);
+            TEXTURE2D(_WakeBurst);
             float4 _WakeRect; // the square's corner x, z; 1 / its side; 1 when there is one
             float4 _WakeTexel; // a texel in uv, and in metres
 
@@ -161,7 +162,7 @@ Shader "Boat/Sea"
                 float t = _WakeTexel.x;
                 float dx = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(t, 0)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(t, 0)).r;
                 float dz = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(0, t)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(0, t)).r;
-                foam = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv).b * edge;
+                foam = saturate(SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv).b + SAMPLE_TEXTURE2D(_WakeBurst, sampler_LinearClamp, uv).r) * edge;
                 return float2(dx, dz) / (2.0 * _WakeTexel.y) * edge;
             }
 

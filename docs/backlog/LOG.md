@@ -4386,3 +4386,42 @@ entry is in `docs/backlog/README.md`.
   the weather map, read by `Rain`'s `Region`, not the deck grey); left as it is.
 - For the user: in `horizon-before-after.jpg`, does the horizon at noon and sunset from the raft now read as one
   even haze, with no paler or greyer sectors?
+
+## B140 In a gale no soft round spray specks, and a slamming raft's wake a narrow trail (2026-11-19, Done, the PC)
+- Did: from wind level 3.6 to 4.6 (`Spray.tearsFrom`, `tearsAll`) the spray thrown up by crests, bows, a slam and a
+  sea over the deck tears into fine streaks drawn along their flight (`Torn spray`, a particle system of its own,
+  0.06 to 0.22 m wide, as near the eye as other spray) instead of round soft specks; B136's spindrift is unchanged.
+  The wake's foam is now two kinds: the lasting kind (7 s) is only a hull's trail, as wide as the hull where it sits
+  in the water and faint (`Wake.trailWhite` 0.4 from 0.3 to 1.8 m/s, white at a motor's speed as before), and what
+  oars and a swimmer churn; the foam of a hull heaving or slamming, of splashes and of steep ripples is a burst that
+  lasts 1.2 s (`burstLife`, its own texture `_WakeBurst`, added in `Sea.shader`). A slam's splash is narrower (0.4 m
+  plus a third of the beam across, was 0.6 m plus 0.8 of it).
+- Proved: `film-weather.mjs` gained `--measure` (once a second: round specks within 90 m of the eye, the streaks,
+  the raft's wake foam within 40 m). B136's gale (B124's setup: level 5, the raft 700 m off the village, 45 s
+  settled, 15 s at normal speed), the tip then the branch: round specks 1346 on average within 90 m, 1253 of them
+  over 0.3 m, the largest 1.48 m -> none at all (every second of the 15); streaks 1826 -> 4402. The wake's foam
+  (foam over 0.15) 61.4 m2 round the raft, reaching 7.0 m from it and 8.9 m wide (area over reach: a round patch)
+  -> 65.9 m2 reaching 15.2 m, 4.8 m wide (a trail behind; the raft ran faster in the branch's run, up to 6 m/s, as
+  a raft in a gale does run differently each time). Pictures in `docs/backlog/pictures/B140/`:
+  `gale-before-after.jpg` (frames 60 and 180 of each film, the tip left: soft round blobs flying off the raft and
+  the lacy patch round it; the branch right), `which-part.jpg` (the branch, four moments, each as drawn, without the
+  wake's bursts, and without the wake at all: the broad white patches left are breaking crests' own foam, not the
+  wake), `gale-film-after.jpg` (six frames of the film; the film is the curator's scratchpad,
+  `clips/gale-b140.mp4`, not committed).
+- Frame rate (build, 2560x1440, 20 s a view, once each, the tip then the branch, the Editor closed): fair-sea 342.3
+  -> 340.7, storm-near 362.0 -> 360.1, hurricane 336.5 -> 335.1, the-storm 343.4 -> 340.7; all within 1%.
+- Layers: lint (no errors); compile and the EditMode tests (51 classes, all passed); `dotnet test core` (255
+  passed; nothing of the core changed); tool tests (79 passed, one new for `--measure`); the quick scripted run
+  (hash 5362e66f1975, the kept one's; only the slowest frames moved), kept; frame rate (above); the build
+  (succeeded); two players (`net.mjs <folder> 30`, as none of the last merges on the PC had run it: 21
+  moments, the raft at most 0.63 m apart, 2 players each, the rudder 35 degrees on both). Skipped: the long core
+  tests and sailing.mjs (no core, boat or wave change), the full run (looks only: nothing played changed).
+- Not proved: how it reads to the eye. Close to the raft the torn spray of a sea over the deck shows as short white
+  streaks across the logs; whether that reads as torn water or as scratches is for the user (the film).
+  An oar's or a swimmer's churn is lasting foam as before, but where they leave the water their foam is now a burst.
+- Found on the way: in the gale the broad white patches round the raft are mostly the breaking crests' own kept
+  foam (`SeaFoam`), not the wake: with the wake switched off they stay (`which-part.jpg`). If the user still sees a
+  "wide patch" round the raft, it is those. The film setup's run differs each time (the raft's capsizes and
+  speeds), so the before and after frames are not the same moments.
+- For the user: in a gale, does the spray now read as torn water (the film)? Is a faint trail behind the raft right,
+  or should a slow raft leave none?

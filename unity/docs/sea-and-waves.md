@@ -53,6 +53,15 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
   and `Wake.Splash`, and a white track behind a fast hull; for looks only
   (`Wake.shader`: the ripples' step, and bodies and splashes drawn from above).
+  Two kinds of foam (B140): the lasting kind (`foamLife`, 7 s) is a hull's
+  trail, as wide as the hull where it sits in the water, faint (`trailWhite`,
+  0.4) from `trailFrom` (0.3 m/s) and white at a motor's speed, and what oar
+  blades and a swimmer churn; the burst kind (`burstLife`, 1.2 s, its own
+  texture `_WakeBurst`) is a hull heaving or slamming, a splash and steep
+  ripples. A slam's splash is 0.4 m plus a third of the hull's beam across.
+  (B140: before, all of it lasted 7 s, and a raft slamming in a gale left a
+  lacy white patch about 9 m across round it; now a trail about 5 m wide
+  behind it.)
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`).
 - `Spray`: spray off crests and bows, rain and its sheets round the view
@@ -73,7 +82,13 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   in the world, and in a gale, the rain nearly flat, they all ran to the
   point on the horizon the wind blew from or to, like a jump to light speed.)
   Film it with `node tools/film-weather.mjs` (`../../tools/CLAUDE.md`).
-  A burst of spray when a sea comes over a deck (`Spray.Awash`). (B136:
+  A burst of spray when a sea comes over a deck (`Spray.Awash`). From
+  wind level `tearsFrom` (3.6) to one level more (`tearsAll`) the spray
+  thrown up by crests, bows, slams and seas over a deck tears into fine
+  streaks drawn along their flight (`Torn spray`, its own particle system,
+  0.06 to 0.22 m wide, none within `sprayClear` of the eye) instead of
+  round specks: in a gale no soft round blobs are left (B140: before, 1300 to
+  2000 round specks 0.3 to 1.5 m across within 90 m of the eye). (B136:
   before, the torn spray was soft round specks 1.6 to 4.6 m across, which
   filled a gale with soft white blobs and sheets.)
 - Under water: `Underwater` runs `Underwater.shader` and `Underwater.hlsl`

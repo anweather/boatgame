@@ -41,6 +41,8 @@ Shader "Hidden/Boat/Wake"
 
             TEXTURE2D(_WakePrev);
             TEXTURE2D(_WakeBodies);
+            TEXTURE2D(_WakeBurstPrev);
+            float4 _WakeStep3;
             float4 _WakeStep; // how far the square moved (uv); (speed dt / texel)^2; damping a step
             float4 _WakeStep2; // a texel (uv); a body's push (m); how much foam is kept a step; 1 on a frame's first step
 
@@ -63,12 +65,19 @@ Shader "Hidden/Boat/Wake"
                 return SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, uv, 0).r;
             }
 
-            float4 Frag(Varyings input) : SV_Target
+            struct Stepped
+            {
+                float4 wake : SV_Target0;
+                float burst : SV_Target1;
+            };
+
+            Stepped Frag(Varyings input)
             {
                 // Where this water was in the texture before the square moved.
                 float2 pu = input.uv + _WakeStep.xy;
                 bool had = all(pu > 0.0) && all(pu < 1.0);
                 float4 p = had ? SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, pu, 0) : 0.0;
+                float burstWas = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu, 0).r : 0.0;
                 float t = _WakeStep2.x;
                 float around = had ? Height(pu + float2(t, 0)) + Height(pu - float2(t, 0)) + Height(pu + float2(0, t)) + Height(pu - float2(0, t)) : 0.0;
                 // The wave equation: the height carries on as it was going, pulled toward its neighbours'.
@@ -86,10 +95,14 @@ Shader "Hidden/Boat/Wake"
                 // Foam where a body churns the water and where the ripples are steep; it fades.
                 // (The height is kept within a hand's breadth or two: a thin deep body would else throw up a wall.)
                 h = clamp(h, -0.2, 0.2);
-                float foam = p.b * _WakeStep2.z + saturate((abs(change) - 0.1) * 0.15) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
-                // A hull going fast leaves the water it has passed over white: a track astern.
+                float churnedIn = saturate((abs(change) - 0.1) * 0.15);
+                float foam = p.b * _WakeStep2.z + churnedIn * body.a;
                 foam = max(foam, body.b);
-                return float4(h, p.r, saturate(foam), body.r);
+                float burst = burstWas * _WakeStep3.x + churnedIn * (1.0 - body.a) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
+                Stepped o;
+                o.wake = float4(h, p.r, saturate(foam), body.r);
+                o.burst = saturate(burst);
+                return o;
             }
             ENDHLSL
         }
@@ -100,13 +113,14 @@ Shader "Hidden/Boat/Wake"
             Name "Body"
             BlendOp Max
             Blend One One
-            ColorMask RB
+            ColorMask RBA
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
 
             float _WakeChurn; // how white a hull leaves the water it passes over (by its speed)
             float _WakeBody; // how much of the water this body counts for (a hull 1, a thin blade less)
+            float _WakeLasts;
 
             struct Varyings
             {
@@ -130,7 +144,7 @@ Shader "Hidden/Boat/Wake"
             float4 Frag(Varyings input) : SV_Target
             {
                 float under = saturate(input.below * 6.0);
-                return float4(under * _WakeBody, 0, under * _WakeChurn, 0);
+                return float4(under * _WakeBody, 0, under * _WakeChurn, under * _WakeLasts);
             }
             ENDHLSL
         }

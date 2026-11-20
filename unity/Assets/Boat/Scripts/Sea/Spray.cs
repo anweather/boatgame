@@ -24,11 +24,14 @@ public class Spray : MonoBehaviour
 
     [Tooltip("Spindrift, the spray a gale tears off its crests: none this near the eye (m), all of it this much further on.")]
     public float spindriftClear = 4f, spindriftFull = 12f;
+    [Tooltip("The wind strength at which spray thrown up by crests, bows and seas over a deck starts to tear into fine streaks, and how much stronger it blows when all of it is torn.")]
+    public float tearsFrom = 3.6f, tearsAll = 1f;
     [Tooltip("Any other spray: none this near the eye (m), all of it this much further on.")]
     public float sprayClear = 0.5f, sprayFull = 3f;
 
-    ParticleSystem spray, rain, sheets, drift;
-    Material material, driftMaterial, rainMaterial, sheetMaterial;
+    ParticleSystem spray, rain, sheets, drift, torn;
+    Material material, driftMaterial, rainMaterial, sheetMaterial, tornMaterial;
+    float tornShare;
     Hull[] hulls = new Hull[0];
     readonly Dictionary<Hull, Rigidbody> bodies = new();
     readonly Dictionary<Hull, bool> under = new();
@@ -47,6 +50,8 @@ public class Spray : MonoBehaviour
         driftMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
         material.SetVector(NearFadeId, new Vector4(sprayClear, sprayFull, 0f, 0f));
         driftMaterial.SetVector(NearFadeId, new Vector4(spindriftClear, spindriftFull, 0f, 0f));
+        tornMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
+        tornMaterial.SetVector(NearFadeId, new Vector4(sprayClear, sprayFull, 0f, 0f));
         rainMaterial = Falling(rainClear, 1f);
         sheetMaterial = Falling(sheetClear, sheetFull);
         spray = Make("Spray", 5000, false);
@@ -57,6 +62,11 @@ public class Spray : MonoBehaviour
         var driftMain = drift.main;
         driftMain.gravityModifier = 0.6f;
         Fades(drift);
+        torn = Make("Torn spray", 8000, true, tornMaterial);
+        torn.GetComponent<ParticleSystemRenderer>().velocityScale = 0.09f;
+        var tornMain = torn.main;
+        tornMain.gravityModifier = 0.7f;
+        Fades(torn);
         // Sheets of rain: tall soft veils that sweep by on the gusts.
         sheets = Make("Rain sheets", 600, true, sheetMaterial);
         Parallel(sheets);
@@ -86,13 +96,14 @@ public class Spray : MonoBehaviour
 
     void OnDisable()
     {
-        foreach (var ps in new[] { spray, rain, sheets, drift })
+        foreach (var ps in new[] { spray, rain, sheets, drift, torn })
             if (ps != null) Destroy(ps.gameObject);
         if (material != null) Destroy(material);
         if (driftMaterial != null) Destroy(driftMaterial);
         if (rainMaterial != null) Destroy(rainMaterial);
         if (sheetMaterial != null) Destroy(sheetMaterial);
-        spray = rain = sheets = drift = null;
+        if (tornMaterial != null) Destroy(tornMaterial);
+        spray = rain = sheets = drift = torn = null;
     }
 
     static readonly int NearFadeId = Shader.PropertyToID("_NearFade");
@@ -165,6 +176,12 @@ public class Spray : MonoBehaviour
         }, 1);
     }
 
+    void Thrown(Vector3 at, Vector3 velocity, float life, float size, float alpha)
+    {
+        if (tornShare > 0f && Next() < tornShare) Speck(torn, at, velocity, life * 0.7f, Mathf.Clamp(size * 0.2f, 0.06f, 0.22f), alpha);
+        else Speck(spray, at, velocity, life, size, alpha);
+    }
+
     void Update()
     {
         using var cost = Cost.Of("Spray.Update");
@@ -186,6 +203,7 @@ public class Spray : MonoBehaviour
         // with the water's own motion and is carried off down the wind.
         float tearing = Mathf.Clamp01((strength * sea.Gust(cam.transform.position) - crestsFrom) / (4f - crestsFrom));
         float spindrift = Mathf.Clamp01((strength - 4f) / 1.4f);
+        tornShare = Mathf.Clamp01((strength - tearsFrom) / tearsAll);
         int looks = Mathf.RoundToInt(crestsLooked * tearing * (1f + 2f * spindrift) * dt * 60f);
         // (The sea at every place looked at, all at once: SeaSampler.)
         if (lookAt == null || lookAt.Length < looks)
@@ -209,7 +227,7 @@ public class Spray : MonoBehaviour
             at.y = h + 0.1f;
             int specks = 1 + Mathf.RoundToInt(tearing * 2f * Next());
             for (int k = 0; k < specks; k++)
-                Speck(spray, at + new Vector3(Next() - 0.5f, Next() * 0.3f, Next() - 0.5f) * 1.5f,
+                Thrown(at + new Vector3(Next() - 0.5f, Next() * 0.3f, Next() - 0.5f) * 1.5f,
                     water * 0.5f + wind * (0.3f + 0.35f * Next()) + Vector3.up * (0.8f + 2.2f * Next()),
                     0.9f + 1.1f * Next(), (0.8f + 1.8f * Next()) * (1f - 0.6f * spindrift), 0.4f + 0.3f * Next());
             int torn = Mathf.RoundToInt(spindrift * (2f + 5f * Next()));
@@ -247,11 +265,11 @@ public class Spray : MonoBehaviour
                     for (int k = 0; k < thrown; k++)
                     {
                         float way = (k & 1) == 0 ? -1f : 1f;
-                        Speck(spray, mid + along * ((Next() - 0.35f) * b.size.z * 0.6f) + across * (way * b.size.x * 0.5f),
+                        Thrown(mid + along * ((Next() - 0.35f) * b.size.z * 0.6f) + across * (way * b.size.x * 0.5f),
                             going * 0.6f + across * (way * (1.5f + (2f + slam) * Next())) + Vector3.up * (1f + (1.5f + 0.8f * slam) * Next()) + wind * 0.2f,
                             0.5f + 0.7f * Next(), (0.2f + 0.5f * Next()) * Mathf.Sqrt(Mathf.Max(b.size.x, 0.6f)), 0.45f + 0.35f * Next());
                     }
-                    Wake.Splash(mid, 0.6f + b.size.x * 0.8f, Mathf.Min(0.12f + 0.05f * slam, 0.4f));
+                    Wake.Splash(mid, 0.4f + b.size.x * 0.35f, Mathf.Min(0.12f + 0.05f * slam, 0.4f));
                 }
                 var motor = boat.Motor;
                 if (motor != null && motor.InWater && Mathf.Abs(motor.throttle) > 0.2f && bowOwed >= 0.03f)
@@ -261,7 +279,7 @@ public class Spray : MonoBehaviour
                     float pushing = Mathf.Abs(motor.throttle), astern = Mathf.Sign(motor.throttle);
                     int thrown = Mathf.Clamp(Mathf.RoundToInt(pushing * 4f), 1, 4);
                     for (int k = 0; k < thrown; k++)
-                        Speck(spray, stern + hull.transform.right * ((Next() - 0.5f) * 0.3f),
+                        Thrown(stern + hull.transform.right * ((Next() - 0.5f) * 0.3f),
                             body.linearVelocity * 0.5f - hull.transform.forward * (astern * (1f + 2f * Next()) * pushing) + hull.transform.right * (Next() - 0.5f) + Vector3.up * ((1.2f + 2.2f * Next()) * pushing),
                             0.4f + 0.5f * Next(), 0.25f + 0.45f * Next(), 0.4f + 0.3f * Next());
                 }
@@ -286,7 +304,7 @@ public class Spray : MonoBehaviour
                 for (int k = 0; k < specks; k++)
                 {
                     float way = Next() < 0.5f ? -1f : 1f;
-                    Speck(spray, surface + side * (way * beam * 0.3f * Next()),
+                    Thrown(surface + side * (way * beam * 0.3f * Next()),
                         ahead * (into * 0.4f + Next()) + side * (way * (1f + 3f * Next())) + Vector3.up * (1.5f + (2f + plunge) * Next()) + wind * 0.25f,
                         0.7f + 0.9f * Next(), (0.4f + 1f * Next()) * Mathf.Sqrt(beam), 0.5f + 0.35f * Next());
                 }
@@ -298,7 +316,7 @@ public class Spray : MonoBehaviour
                 for (int k = 0; k < specks; k++)
                 {
                     float way = Next() < 0.5f ? -1f : 1f;
-                    Speck(spray, surface + side * (way * beam * 0.25f),
+                    Thrown(surface + side * (way * beam * 0.25f),
                         ahead * (into * 0.3f) + side * (way * (0.8f + 1.6f * Next())) + Vector3.up * (0.8f + 1.4f * Next()) + wind * 0.15f,
                         0.5f + 0.5f * Next(), 0.3f + 0.5f * Next(), 0.4f + 0.3f * Next());
                 }
@@ -349,7 +367,7 @@ public class Spray : MonoBehaviour
         {
             var at = deck + across * ((Next() - 0.5f) * wide) + along * ((Next() - 0.5f) * longer);
             at.y = h + 0.1f;
-            Speck(spray, at, water * 0.8f + wind * (0.3f + 0.4f * Next()) + Vector3.up * (1.5f + 4f * Next()) + across * ((Next() - 0.5f) * 4f),
+            Thrown(at, water * 0.8f + wind * (0.3f + 0.4f * Next()) + Vector3.up * (1.5f + 4f * Next()) + across * ((Next() - 0.5f) * 4f),
                 0.8f + 1f * Next(), 0.2f + 0.6f * Next(), 0.55f + 0.3f * Next());
         }
         Wake.Splash(new Vector3(deck.x, h, deck.z), 0.6f + wide, 0.35f);

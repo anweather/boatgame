@@ -1,7 +1,7 @@
 // Tests of film-weather.mjs's command line and the C# it sends.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, holdWeather, film, ffmpegArgs } from './lib/film-weather.mjs';
+import { parse, holdWeather, film, ffmpegArgs, summary } from './lib/film-weather.mjs';
 
 test('the defaults film the raft in a gale for 12 s at 30 frames a second', () => {
   const o = parse(['a.mp4']);
@@ -31,4 +31,15 @@ test('a bad option is refused', () => {
   assert.throws(() => parse(['c.mp4', '--at', '1,2']), /3 numbers/);
   assert.throws(() => parse(['c.mp4', '--colour', 'red']), /no such option/);
   assert.throws(() => parse([]), /name the film/);
+});
+
+test('--measure counts the spray and the wake once a second and sums them up', () => {
+  const o = parse(['d.mp4', '--measure', '--seconds', '2']);
+  assert.equal(o.measure, true);
+  assert.match(film(o, 'x'), /_WakeTex/);
+  assert.match(film(o, 'x'), /if \(i % 30 == 0\) measure\(i\);/);
+  assert.doesNotMatch(film(parse(['e.mp4']), 'x'), /_WakeTex/);
+  const lines = 'frame 0 specks 10 over0.3m 4 largest 0.90 streaks 100 wake 20.0 m2 reach 5.0 m wide 6.0 m ahead 10% speed 1.0\n'
+    + 'frame 30 specks 30 over0.3m 2 largest 1.10 streaks 300 wake 40.0 m2 reach 7.0 m wide 8.0 m ahead 30% speed 1.2\n';
+  assert.equal(summary(lines), "over 2 seconds: round specks 20 (over 0.3 m 3, the largest 1.10 m), streaks 200; the wake's foam 30.0 m2, reaching 6.0 m, 7.0 m wide (its area over its reach), 20% ahead of the raft");
 });

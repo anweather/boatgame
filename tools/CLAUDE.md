@@ -186,7 +186,10 @@ shows what changed.
   degrees a second, `--seconds` (12) at `--fps` (30) frames a second of the game's own time however
   long each takes to draw, after `--settle` seconds of play (45 from the raft: a raft set down in a gale
   is knocked over and rights itself, B136); then makes the MP4 with ffmpeg (`--crf`, 26: 12 s at the
-  Game view's 1280x720 is 3 to 6 MB) and keeps the frames beside it. Takes the graphics lock and
+  Game view's 1280x720 is 3 to 6 MB) and keeps the frames beside it. `--measure` (B140) counts once a
+  second the round spray specks within 90 m of the eye (and those over 0.3 m), the streaks, and the raft's wake
+  foam within 40 m (its area, how far from the raft it reaches, and its area over that reach as its width) into
+  `measure.txt` with the frames, and prints them and their means. Takes the graphics lock and
   leaves Play mode stopped. E.g. rain ashore:
   `node tools/film-weather.mjs out/rain.mp4 --storm 0.8 --size 0.5 --at 0,6,300 --yaw 200 --turn 15`.
 

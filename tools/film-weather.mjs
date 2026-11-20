@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Films Play mode in the open Editor in a held weather (a gale, rain) from the raft or a still place, at the game's own step, with the view turning if asked, and makes an MP4 of it; for judging how a storm looks and moves.
-import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { take } from './lib/lock.mjs';
-import { usage, parse, holdWeather, film, lastFrame, ffmpegArgs } from './lib/film-weather.mjs';
+import { usage, parse, holdWeather, film, lastFrame, ffmpegArgs, summary } from './lib/film-weather.mjs';
 
 const argv = process.argv.slice(2);
 if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') { console.log(usage); process.exit(argv.length ? 0 : 1); }
@@ -30,7 +30,9 @@ try {
   await editor.evaluate(film(o, dir));
   await editor.until(`return System.IO.File.Exists("${lastFrame(o, dir)}");`, { seconds: o.count * 10 + 300, every: 2000, what: 'the film' });
   await editor.until('return UnityEngine.Time.captureFramerate == 0;', { seconds: 60, what: 'the step given back' });
-  console.log(`${readdirSync(framesDir).length} frames in ${framesDir} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  const measured = path.join(framesDir, 'measure.txt');
+  if (o.measure && existsSync(measured)) { const lines = readFileSync(measured, 'utf8'); process.stdout.write(lines); console.log(summary(lines)); }
+  console.log(`${readdirSync(framesDir).filter((f) => f.endsWith('.jpg')).length} frames in ${framesDir} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   await editor.stopPlay();
 } catch (e) { editor.fail(e); }
 

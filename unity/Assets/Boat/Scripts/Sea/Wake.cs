@@ -27,6 +27,10 @@ public class Wake : MonoBehaviour
     public float push = 0.035f;
     [Tooltip("How long foam lasts (s).")]
     public float foamLife = 7f;
+    [Tooltip("How long the foam of a slam, a splash or a hull heaving in place lasts (s): a burst, not a trail.")]
+    public float burstLife = 1.2f;
+    [Tooltip("A hull leaves a faint lasting trail as wide as itself from this speed (m/s), as white as trailWhite this much faster.")]
+    public float trailFrom = 0.3f, trailFull = 1.5f, trailWhite = 0.4f;
 
     const float StepTime = 1f / 60f;
 
@@ -42,7 +46,8 @@ public class Wake : MonoBehaviour
     public static void Splash(Vector3 at, float radius, float depth) =>
         splashes.Add(new Splashed { at = at, radius = radius, depth = depth });
 
-    RenderTexture now, next, bodies;
+    RenderTexture now, next, bodies, burstNow, burstNext;
+    readonly RenderTargetIdentifier[] stepTargets = new RenderTargetIdentifier[2];
     Material material;
     CommandBuffer cmd;
     MaterialPropertyBlock block, whole, thin;
@@ -54,7 +59,8 @@ public class Wake : MonoBehaviour
     Sailor[] sailors = new Sailor[0];
     readonly List<Transform> blades = new();
     readonly Dictionary<Hull, (MaterialPropertyBlock block, Rigidbody body)> churns = new();
-    static readonly int ChurnId = Shader.PropertyToID("_WakeChurn");
+    static readonly int ChurnId = Shader.PropertyToID("_WakeChurn"), LastsId = Shader.PropertyToID("_WakeLasts"),
+        BurstId = Shader.PropertyToID("_WakeBurst"), BurstPrevId = Shader.PropertyToID("_WakeBurstPrev"), Step3Id = Shader.PropertyToID("_WakeStep3");
 
     static readonly int RectId = Shader.PropertyToID("_WakeRect"), TexId = Shader.PropertyToID("_WakeTex"),
         TexelId = Shader.PropertyToID("_WakeTexel"), PrevId = Shader.PropertyToID("_WakePrev"),
@@ -68,6 +74,8 @@ public class Wake : MonoBehaviour
         now = Target("Wake");
         next = Target("Wake");
         bodies = Target("Wake bodies");
+        burstNow = Target("Wake bursts", RenderTextureFormat.RHalf);
+        burstNext = Target("Wake bursts", RenderTextureFormat.RHalf);
         cmd = new CommandBuffer { name = "Wake" };
         block = new MaterialPropertyBlock();
         whole = new MaterialPropertyBlock();
@@ -81,9 +89,9 @@ public class Wake : MonoBehaviour
         placed = false;
     }
 
-    RenderTexture Target(string name)
+    RenderTexture Target(string name, RenderTextureFormat format = RenderTextureFormat.ARGBHalf)
     {
-        var t = new RenderTexture(size, size, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
+        var t = new RenderTexture(size, size, 0, format, RenderTextureReadWrite.Linear)
         {
             name = name, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave,
         };
@@ -94,7 +102,7 @@ public class Wake : MonoBehaviour
     void OnDisable()
     {
         Shader.SetGlobalVector(RectId, Vector4.zero);
-        foreach (var t in new[] { now, next, bodies })
+        foreach (var t in new[] { now, next, bodies, burstNow, burstNext })
             if (t != null)
             {
                 t.Release();
@@ -103,7 +111,7 @@ public class Wake : MonoBehaviour
         if (material != null) Destroy(material);
         if (quad != null) Destroy(quad);
         cmd?.Release();
-        now = next = bodies = null;
+        now = next = bodies = burstNow = burstNext = null;
     }
 
     // After the boats have moved.
@@ -128,6 +136,8 @@ public class Wake : MonoBehaviour
         {
             cmd.SetRenderTarget(now);
             cmd.ClearRenderTarget(false, true, Color.clear);
+            cmd.SetRenderTarget(burstNow);
+            cmd.ClearRenderTarget(false, true, Color.clear);
             moved = Vector2.zero;
         }
         corner = to;
@@ -141,6 +151,8 @@ public class Wake : MonoBehaviour
         whole.SetFloat(BodyId, 1f);
         thin.SetFloat(BodyId, 0.3f);
         thin.SetFloat(ChurnId, 0f);
+        whole.SetFloat(LastsId, 1f);
+        thin.SetFloat(LastsId, 1f);
         foreach (var hull in hulls)
             if (hull != null && hull.isActiveAndEnabled && hull.hullMesh != null)
             {
@@ -152,7 +164,8 @@ public class Wake : MonoBehaviour
                 }
                 var v = mine.body != null ? mine.body.linearVelocity : Vector3.zero;
                 v.y = 0f;
-                mine.block.SetFloat(ChurnId, Mathf.Clamp01((v.magnitude - 2.5f) / 5f) * 0.9f);
+                mine.block.SetFloat(ChurnId, Mathf.Max(Mathf.Clamp01((v.magnitude - 2.5f) / 5f) * 0.9f, Mathf.Clamp01((v.magnitude - trailFrom) / trailFull) * trailWhite));
+                mine.block.SetFloat(LastsId, 0f);
                 cmd.DrawMesh(hull.hullMesh, hull.transform.localToWorldMatrix, material, 0, 1, mine.block);
             }
         whole.SetFloat(ChurnId, 0f);
@@ -174,16 +187,22 @@ public class Wake : MonoBehaviour
         for (int i = 0; i < steps; i++)
         {
             cmd.SetGlobalTexture(PrevId, now);
+            cmd.SetGlobalTexture(BurstPrevId, burstNow);
             cmd.SetGlobalVector(StepId, new Vector4(i == 0 ? moved.x : 0f, i == 0 ? moved.y : 0f, run * run, damping * StepTime));
             cmd.SetGlobalVector(Step2Id, new Vector4(1f / size, push, Mathf.Exp(-StepTime / foamLife), i == 0 ? 1f : 0f));
-            cmd.SetRenderTarget(next);
+            cmd.SetGlobalVector(Step3Id, new Vector4(Mathf.Exp(-StepTime / burstLife), 0f, 0f, 0f));
+            stepTargets[0] = next;
+            stepTargets[1] = burstNext;
+            cmd.SetRenderTarget(stepTargets, next);
             cmd.DrawProcedural(Matrix4x4.identity, material, 0, MeshTopology.Triangles, 3);
             (now, next) = (next, now);
+            (burstNow, burstNext) = (burstNext, burstNow);
         }
         Graphics.ExecuteCommandBuffer(cmd);
 
         // To the sea's shader.
         Shader.SetGlobalTexture(TexId, now);
+        Shader.SetGlobalTexture(BurstId, burstNow);
         Shader.SetGlobalVector(RectId, rect);
         Shader.SetGlobalVector(TexelId, new Vector4(1f / size, texel, 0f, 0f));
     }
