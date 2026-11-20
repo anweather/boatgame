@@ -82,7 +82,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B166 | One owner of the air (fog and haze set in one place, the look unchanged) (the architecture review) | M | ready | builder (pc) | B164 |  | `docs/backlog/B166-one-owner-of-the-air-fog-and-haze-set-in-one.md` |
 | B167 | One model of the air in every shader (far islands no longer float) (the architecture review) | M | ready | builder (pc) | B166 |  | `docs/backlog/B167-one-model-of-the-air-in-every-shader-far-isl.md` |
 | B168 | One distance policy and one far-shape drawer (the architecture review) | M | ready | builder (pc) | B166 |  | `docs/backlog/B168-one-distance-policy-and-one-far-shape-drawer.md` |
-| B169 | One seeded hash for the whole game, the same numbers (the architecture review) | S | doing | builder (cloud) |  |  | `docs/backlog/B169-one-seeded-hash-for-the-whole-game-the-same.md` |
+| B169 | One seeded hash for the whole game, the same numbers (the architecture review) | S | done | builder (cloud) |  |  | `docs/backlog/B169-one-seeded-hash-for-the-whole-game-the-same.md` |
 | B170 | The player's intent as data, then the player's file split (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B170-the-player-s-intent-as-data-then-the-player.md` |
 | B171 | A network port and one list of boats (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
 | B172 | The weather's rules out of the sky into the core (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B172-the-weather-s-rules-out-of-the-sky-into-the.md` |

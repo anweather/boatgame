@@ -4857,3 +4857,16 @@ entry is in `docs/backlog/README.md`.
   the storms' looks the user approved: the user's call. (2) In damp air a faint second outline of the forest island's
   peak shows beside it, before and after (`waterline-before-after.jpg`, last row). (3) Soft white specks of sea spray
   near the eye look large in the narrow crops; they are within 90 m, not at the islands.
+
+## Batch merge: B162 whirlpools (plain part) and B169 one seeded hash (2026-11-20, merged; B169 Done, B162 still doing by cloud)
+- Did: merged `claude/B162-whirlpools` (whirlpools at fixed narrows from the seed, the current that turns and draws a
+  boat in, its core tests; the drawing comes later) and `claude/B169-one-seeded-hash` (one `Seeded` class for the
+  world's hashes, every caller's bits kept) onto the tip together; no conflicts.
+- Proved: lint no errors; compiled in the Editor (B169's files the core doesn't build, Castaway, Flax, Shrine, Strewn,
+  Village, Colony, Shoal and the rest, compile); EditMode tests all passed (59 classes); `dotnet test core` 336 passed,
+  its long ones 40 passed; `editor-numbers.txt` unchanged; the quick scripted run's hash unchanged (eef7b71652a3; only
+  the slowest frames and wall time moved), so no whirlpool sits on its route; two players (`net.mjs`, 2 and 2, the raft
+  at most 0.62 m apart, rudder 35).
+- Layers: lint, compile and EditMode tests, core and its long ones, quick scripted run, build and two players. Not the
+  full run (the quick run did not move).
+- Not proved: nothing of the whirlpools is drawn yet, so nothing to see.
