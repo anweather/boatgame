@@ -42,7 +42,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | H01 | Design with the user: something to hold a heading by, the sun by day and the pole star by night (a draft for the user to read, then a paper prototype if it needs one) | S | done | curator |  |  | `docs/backlog/H01-heading-design.md` |
 | D03 | What comes after the village and before the great storm: another island to reach, or more to find on the home island (the user's question, 2026-11-17) | S | done | user |  |  | `docs/backlog/D03-after-the-village.md` |
 | H04 | The sun board on paper first: add it to the crossing's paper prototype, the user plays it | S | ready | curator | H01 |  | `docs/backlog/H04-sun-board-paper-test.md` |
-| D04 | The second island (6 km, timber and resin, the old shrine): split into specs | S | ready | curator | D03 |  | `docs/backlog/D04-the-second-island-specs.md` |
+| D04 | The second island (6 km, timber and resin, the old shrine): split into specs | S | done | curator | D03 |  | `docs/backlog/D04-the-second-island-specs.md` |
 
 ## M1. The demo holds up
 
@@ -184,6 +184,15 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
+| B147 | The forest island: its place and its shape (the second island) | M | ready | builder (pc) |  |  | `docs/backlog/B147-the-forest-island-its-place-and-its-shape.md` |
+| B148 | The forest island seen from far off: a dark peak under its own cloud (the second island) | S | ready | builder (pc) | B147 |  | `docs/backlog/B148-the-forest-island-seen-from-far-off-a-dark-peak.md` |
+| B149 | The forest island's ground: black sand, dark rock, moss and fern (the second island) | S | ready | builder (pc) | B147 |  | `docs/backlog/B149-the-forest-island-s-ground-black-sand-dark-rock.md` |
+| B150 | The tall forest: straight timber trees and the resin trees (the second island) | M | ready | builder (pc) | B147 |  | `docs/backlog/B150-the-tall-forest-straight-timber-trees-and-the-re.md` |
+| B151 | The waterfall and the stream (the second island) | S | ready | builder (pc) | B147 |  | `docs/backlog/B151-the-waterfall-and-the-stream.md` |
+| B152 | Timber and resin to gather and bring home (the second island) | M | ready | builder (mac) | B150 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |
+| B153 | The village builds the canoe from what is brought (the second island) | M | ready | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
+| B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
+| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | ready | builder (pc) | B147, B148 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
 | B57 | Washed up, you keep half of what you carried, strewn along the shore where you come to | S | done | builder (mac) | B11, B09 |  | `docs/backlog/B57-washed-up-things.md` |
 | W02 | The world wraps east to west: 40 squares around (240 km) by 20 north to south (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/W02-the-world-wraps.md` |
 | W03 | The ice wall in the north: colder sea, fog, drifting ice, a towering calving cliff (the user) | S | ready | builder (pc) | W02 |  | `docs/backlog/W03-the-ice-wall.md` |
