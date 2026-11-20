@@ -5184,3 +5184,10 @@ entry is in `docs/backlog/README.md`.
   own-view check before it), so the view spun and the walk wandered: at the tip it passed only by luck (the feet came
   within 0.6 m of the middle once; with B170 twice in a row they did not). It now looks to starboard again before
   walking in, as the step means; then as meant.
+
+## B45 on Windows (2026-11-20, checked on the PC)
+- A Windows build at the tip (after B170), started with `LocalLow/anweather/Boat` set aside: its Player.log says
+  "SAVES carried over from ...\LocalLow\DefaultCompany\Boat to .../LocalLow/anweather/Boat"; the save there the same
+  bytes as the old one (md5 0615c476...), with `save.bak` and the old logs; `DefaultCompany/Boat/save.json` untouched;
+  the settings in `HKCU\Software\anweather\Boat`. The folder set aside was put back afterwards. (A first run had
+  already found `anweather/Boat` made with the save in it, by an earlier start; hence the second run.)
