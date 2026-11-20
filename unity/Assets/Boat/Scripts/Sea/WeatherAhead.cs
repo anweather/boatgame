@@ -34,7 +34,7 @@ public static partial class WeatherAhead
         return new Moment
         {
             world = world, weather = weather, hour = hour, sunHeight = Sky.SunDirection(hour, latitude).y,
-            strength = Sky.FeltStrength(wind, l, still), seaStrength = Sky.SeaStrength(wind, l, still), storm = l.storm, wind = wind, own = own, ownStrength = Sky.FeltStrength(own, l, still), breeze = breeze, calm = calm,
+            strength = WeatherHere.FeltStrength(wind, l, still), seaStrength = WeatherHere.SeaStrength(wind, l, still), storm = l.storm, wind = wind, own = own, ownStrength = WeatherHere.FeltStrength(own, l, still), breeze = breeze, calm = calm,
             still = still, fog = fog.fog, see = global::Fog.SeeFar(fog, pace),
         };
     }

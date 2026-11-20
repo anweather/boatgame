@@ -56,28 +56,11 @@ public partial class Sky
 
     public static float Murk(WeatherCells.Local h) => h.Rain * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MurkFromSize, MurkFullSize, h.size));
 
-    public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormWind(h.size));
+    public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => WeatherHere.FeltStrength(wind, h, calm);
 
-    public static float SeaStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormSeaWind(h.size));
+    public static float SeaStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => WeatherHere.SeaStrength(wind, h, calm);
 
-    static float Strength(Vector2 wind, WeatherCells.Local h, float calm, float storm)
-    {
-        float own = WeatherCells.Strength(wind.magnitude);
-        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, storm), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f * (1f - calm), SeaWeather.MaxStrength);
-    }
+    public static float StormWind(float size) => WeatherHere.StormWind(size);
 
-    static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 0.8f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.5f, 5.9f },
-        StormSeaWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.05f, 5.83f };
-
-    public static float StormWind(float size) => BySize(StormWinds, size);
-
-    public static float StormSeaWind(float size) => BySize(StormSeaWinds, size);
-
-    static float BySize(float[] winds, float size)
-    {
-        size = Mathf.Clamp01(size);
-        for (int i = 1; i < StormSizes.Length; i++)
-            if (size <= StormSizes[i]) return Mathf.Lerp(winds[i - 1], winds[i], (size - StormSizes[i - 1]) / (StormSizes[i] - StormSizes[i - 1]));
-        return winds[winds.Length - 1];
-    }
+    public static float StormSeaWind(float size) => WeatherHere.StormSeaWind(size);
 }

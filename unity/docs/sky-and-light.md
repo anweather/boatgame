@@ -31,7 +31,14 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   A tool that wants one hour calls `Sky.SetHour`; `Sky.ShiftHour` moves it on.
 - `Sky`: the sky and its clouds, from the seed, drifting with the wind.
   `Sky.cs` reaches into the engine; `SkyFigures.cs` beside it builds without
-  Unity.
+  Unity. The weather a sailor feels is `WeatherHere` (B172, plain, core-built):
+  the felt and sea strengths (`Sky.FeltStrength` and the rest forward to it),
+  `Felt` (the sea's weather for a wind), `Breeze` (the first breeze and the
+  gust, from `Sky.FirstBreezeNow`), `Past` (what the waves remember),
+  `Summary` (the readout's words), `ForcedAt` (the weather set by hand; `Sky`
+  reads Unity's Perlin noise and passes it in) and the breeze's log line.
+  The clouds' noise tables are `CloudNoise` (plain arrays; `Sky` only puts
+  them in the textures). Change either in the core, with its tests.
 - The sky to steer by (H03; plan only so far, `NightStars.cs` and `SkyFigures.cs`,
   proved by `NightSkyTests` in the core): `NightStars.Plan(seed, latitude)`
   gives the pole star (0.4 degrees off the pole, the way off from the seed:

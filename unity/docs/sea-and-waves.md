@@ -140,14 +140,14 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 
 - On open water a long swell runs under the wind's waves from one quarter,
   from weather far off: `SeaWaves.FarSwell(seed, weather time)` gives its way,
-  height and length, and `Sky.Felt` puts it into the sea's weather each frame
+  height and length, and `WeatherHere.Felt` puts it into the sea's weather each frame
   while the weather drives the sea (not under the forced storm, a bench view
   or a sea set by hand, which keep their own).
 - **The swell dial (B119):** `swellStrength` in the pace (`PaceSettings`,
   with the storms' settings beside `stormDial`; `pace.json`, `-swell-strength`,
   the debug panel's storms row as `swell x1`, kept in a save) scales the
   swell's height, its length and way kept: `SeaWaves.FarSwell(seed, weather,
-  strength)`, and `Sky.Felt` passes `Pace.Settings[SeaWaves.SwellStrength]`
+  strength)`, and `WeatherHere.Felt` passes the pace's `SeaWaves.SwellStrength` (`Sky` hands it `Pace.Settings`)
   to `WithFarSwell`. 1 (the default) is the swell exactly as before (it is
   multiplied only when it is not 1); 0 is none at all, the far swell and with
   it the sea's old fixed swell (the weather's sea has no other), so the sea
@@ -368,7 +368,7 @@ most) at the village and 0.49 (1.34) at across20, under the far swell's 1.29.
 
 ### The Unity part (to build: the rest of B115, on a Unity machine, with B114's)
 
-1. **Who asks:** `Sea` (or `Sky.Felt`, beside `WithFarSwell`) holds one
+1. **Who asks:** `Sea` (or `WeatherHere.Felt`, beside `WithFarSwell`) holds one
    `StormSwell`, only while the weather drives the sea (not under the forced
    storm, a bench view or a sea set by hand, as the far swell). Every 2 s of
    game clock (`GameClock.Reached(next)`, `next = GameClock.Next(2f)`):
