@@ -127,6 +127,7 @@ public static partial class WeatherAhead
             waves.WindSea(felt, scratch);
             for (int i = 0; i < energy.Length; i++) energy[i] += memory[SeaWaves.Band(i), j] * scratch[i];
         }
+        SeaWaves.Grown(energy);
         waves.Set(energy, weather);
         return waves.SignificantHeight;
     }

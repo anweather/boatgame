@@ -67,7 +67,7 @@ public partial class Sky
     }
 
     static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 0.8f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.5f, 5.9f },
-        StormSeaWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.05f, 5.08f };
+        StormSeaWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.05f, 5.83f };
 
     public static float StormWind(float size) => BySize(StormWinds, size);
 

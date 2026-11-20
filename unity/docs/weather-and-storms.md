@@ -296,6 +296,29 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   storm at full strength over 60 hours of the world: 6.67 to 6.81 m in the open,
   7.77 to 7.96 m in the stormy seas (before 6.94 to 7.96 and 8.12 to 9.39).
   Set a sea by hand (`driveSea` off) and `seaBelow` goes to 0.
+- The biggest great storms raise 10 m seas, in the open too (B141): the sea's
+  wind (`Sky.StormSeaWind`) rises with a great storm's size from 5.05 at 0.8
+  (B107's sea there, 6.7 m in the open) to 5.83 at 1, and the sea grown from
+  the wind's memory (`Sea.Remember`, `WeatherAhead.Sea`) stands at most
+  `SeaWaves.MostGrown` (10 m significant height; `SeaWaves.Grown` scales a
+  sea over it down, any under it untouched; a sea set by hand is not held).
+  Light and middling storms blow and raise their seas as before, but in the
+  stormy seas the light and middling storms straight after a great one start
+  on its higher sea (5.4 to 5.6 m before, up to 8.6 now). Seed 1, the biggest
+  great storm in 60 hours (`GreatStormTests`): at across60 (size 0.99) seas
+  6.79 m under B107, 9.99 now; seasout (0.99) 6.80, 9.99; the stormy seas'
+  middle (1.00) 7.84, 9.99 (held). Every great storm at full strength over 60
+  hours: 6.69 to 9.99 m in the open, 7.81 to 10.00 in the stormy seas
+  (B107: 6.67 to 6.81 and 7.77 to 7.96); at across40, whose storms come to
+  0.78 of their strength at most, the highest 8.57 (6.39). The tables give the wind's sea only:
+  in play the storms' swell (`StormSwell`, scaled by the swell dial) comes on
+  top of the held sea, the stormy seas' 10 m with a great storm's swell
+  (1.5 m) 10.2 m at the dial's 1, 10.9 m at its 2. A 10 m sea is drawable and
+  floatable: the steepest drawn wave a k 0.05 (H/L 0.017), 8.1 to 8.5% of the
+  surface sharp (Jacobian under 0.62) and 0.002% at most looped over (B107's
+  seas 7.6 to 8.1% and 0.002%), and the raft with one aboard rides it
+  (`StormSeaRaftTests`, core only: heaving 13 to 15 m, heeled to 41 deg,
+  never more than 0.6 m off the sea).
 - The stormy seas: `Storms.SeasMiddle`, `SeasRadius`, `Seas` (how much of
   them a place is).
 - The home waters (B55): `Storms.Home` (how much of them a place is), `Kept`
