@@ -73,6 +73,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B138 | The setting sun breaks through under a storm: where the horizon is clear, its light floods in under the deck (the user) | S | done | builder (pc) | B127, B139 |  | `docs/backlog/B138-the-sun-breaks-through-under-a-storm.md` |
 | B146 | No hard-sided sectors along the horizon: the haze's colour changes smoothly with bearing (found checking B139) | S | done | builder (pc) |  |  | `docs/backlog/B146-no-hard-sectors-on-the-horizon.md` |
 | B156 | The storm sea's green only in thin backlit crests, not wide emerald patches (found on B144's pictures) | S | doing | builder (pc) | B144 |  | `docs/backlog/B156-storm-green-only-in-thin-crests.md` |
+| B157 | Storm seas in long ridges, not lumps (the storm sea study) | S | ready | builder (pc) | B141 |  | `docs/backlog/B157-storm-seas-in-long-ridges-not-lumps.md` |
+| B158 | Storm waves come in sets (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B158-storm-waves-come-in-sets.md` |
+| B159 | A storm's own light: a cold colour grade and the near crests clear (the storm sea study) | S | ready | builder (pc) |  |  | `docs/backlog/B159-a-storm-s-own-light-a-cold-colour-grade.md` |
+| B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
+| B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
+| X03 | Whirlpools and rogue waves: in the game or not? (the storm sea study) | S | decide | user (pc) |  |  | `docs/backlog/X03-whirlpools-and-rogue-waves-in-the-game-o.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
