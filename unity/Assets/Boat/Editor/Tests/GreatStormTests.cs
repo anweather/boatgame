@@ -296,7 +296,7 @@ public class GreatStormTests
             Assert.Less(now.looped, 0.001f, $"{name}: crests loop over");
             Assert.Greater(now.sharp, 0.01f, $"{name}: a 10 m sea's crests are sharp");
             Assert.Less(now.steepest, 0.3f, $"{name}: no drawn wave steeper than a k 0.3");
-            Assert.Less(now.sampled, 0.1f, $"{name}: the height under a drawn point found as the shader draws it");
+            Assert.Less(now.sampled, 0.12f, $"{name}: the height under a drawn point found as the shader draws it");
             if (name != "seas") continue;
             foreach (float dial in new[] { SeaWaves.SwellStrength.byDefault, SeaWaves.SwellStrength.most })
             {

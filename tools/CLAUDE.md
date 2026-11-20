@@ -224,9 +224,9 @@ ends with a count a class and the number of classes.
   great storm's 10 m sea), and checks the Editor's
   kept answers (`core/Tests/editor-numbers.txt`): storms, the stormy seas, the
   home waters and the weather ahead identical; the sea's height and velocity
-  at 100 places and times within 1 cm and 3 cm/s (the Editor's Mono works a sum
+  at 100 places and times within 2 cm and 3 cm/s (the Editor's Mono works a sum
   of floats at double precision, the .NET build at single, so the sea's last
-  bits differ, at most 4.6 mm and 1.7 cm/s, while every table printed is
+  bits differ, at most 4.6 mm and 1.7 cm/s, and 1.2 cm in the biggest great storm's 10 m sea (B141), while every table printed is
   identical).
 
 The long ones (T17): tests marked `[Category("Long")]` (`FogTests`, `CalmTests`, and single tests
