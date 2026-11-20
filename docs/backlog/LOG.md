@@ -4919,3 +4919,7 @@ entry is in `docs/backlog/README.md`.
 - Not proved: out of Play mode the Editor's view now takes the thickened haze all the time (before, only while a game
   or scene camera drew), and the Editor's own reflection probe takes it too; not looked at.
 - Found on the way: `sky.mjs` views can now hold a fog bank (`fog=<0 to 1>`).
+- After rebasing over the Mac's B37 (a skip point lays the raft on the sea, game code in `Boat` and `Castaway`): compile and
+  EditMode tests again (all passed); the quick run moved (09eec38fa196: the first crossing 6 min 11 s, was 6 min 06; the
+  storm tips the raft to 38 degrees, was 26, carried -6.5 to 9.8 m), as B37 moved the Mac's own kept run; B166 draws only
+  and left the full run's hash unchanged before the rebase. The PC's kept quick run is written again at this tip.
