@@ -25,6 +25,7 @@ Shader "Boat/Sea"
         _Deep ("Deep (not used)", Color) = (0.015, 0.09, 0.14, 1)
         _WaterBright ("How bright the water's own colour is", Range(0, 3)) = 1.1
         _CrestBright ("How bright the light through the crests is", Range(0, 3)) = 1
+        _ThroughBright ("How bright the sky's green light through steep waves is", Range(0, 3)) = 1
         _Sand ("The bed's colour (sand)", Color) = (0.8, 0.74, 0.56, 1)
         _Foam ("Foam", Color) = (0.93, 0.96, 0.96, 1)
         _FoamFold ("Foam starts where the Jacobian is under", Range(0, 1.2)) = 0.62
@@ -74,7 +75,7 @@ Shader "Boat/Sea"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
-            float _WaterBright, _CrestBright;
+            float _WaterBright, _CrestBright, _ThroughBright;
             float _FoamFold, _Ripple, _Streaks;
             float _SeaUnder; // 1 when the view is under the water
             CBUFFER_END
@@ -115,6 +116,8 @@ Shader "Boat/Sea"
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             static const float FarWhiteMost = 0.35;
+            static const float ThroughSteepFrom = 0.06, ThroughSteepSpan = 0.25, ThroughLiftedFrom = 0.35, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.0, ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
+            static const float3 ThroughGreenAbsorbs = float3(0.05, 0.0, 0.2);
             static const float HorizonHaze = 0.012, HorizonHazeBelow = 0.004, HorizonEarth = 6371000.0;
             float4 _SeaStreakA, _SeaStreakB;
             float4 _SeaCalmBy[64];
@@ -671,6 +674,15 @@ Shader "Boat/Sea"
                 float toward = pow(saturate(dot(v, -light.direction) * 0.5 + 0.5), 4.0);
                 half3 crossed = exp(-absorbed * lerp(7.0, 1.2, tip)) * (scattered / (scattered + 0.004));
                 color += _CrestBright * crossed * sun * toward * tip * (1.0 - 0.6 * far) * 3.0;
+                float faceSteep = length(input.normalWS.xz);
+                float facing = saturate(dot(input.normalWS.xz, v.xz) / max(faceSteep * length(v.xz), 1e-4));
+                float lifted = saturate(input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.5, 0.25) + ThroughLiftedFrom);
+                float stormSea = saturate((_SeaHs * SeaRough(p.xz) - ThroughSeaFrom) / ThroughSeaSpan);
+                float thin = max(tip, saturate((faceSteep - ThroughSteepFrom) / ThroughSteepSpan) * facing * lifted) * stormSea;
+                float3 pastWave = normalize(float3(-v.x, max(-v.y, 0.0) + ThroughBeyondUp, -v.z));
+                half3 beyondLight = SampleSH(pastWave) * sqrt(shade) + flash * ThroughFlash;
+                half3 green = exp(-(absorbed + ThroughGreenAbsorbs * (1.0 + murk)) * lerp(ThroughPathThick, ThroughPathThin, thin));
+                color += _ThroughBright * green * beyondLight * thin * lerp(1.0, ThroughFarKept, far) * ThroughGain;
 
                 // The sky in the water and the sun's glitter, both by how rough the water is (GGX, with the
                 // roughness from the slopes the pixel can't see). A rough sea reflects less at a glancing

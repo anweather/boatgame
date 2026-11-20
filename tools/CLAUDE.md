@@ -189,7 +189,8 @@ shows what changed.
   Game view's 1280x720 is 3 to 6 MB) and keeps the frames beside it. `--measure` (B140) counts once a
   second the round spray specks within 90 m of the eye (and those over 0.3 m), the streaks, and the raft's wake
   foam within 40 m (its area, how far from the raft it reaches, and its area over that reach as its width) into
-  `measure.txt` with the frames, and prints them and their means. Takes the graphics lock and
+  `measure.txt` with the frames, and prints them and their means. `--flash <km>@<bearing>` (B144) holds a
+  lightning flash at full strength that far off the eye the whole film (`Lightning.Held`). Takes the graphics lock and
   leaves Play mode stopped. E.g. rain ashore:
   `node tools/film-weather.mjs out/rain.mp4 --storm 0.8 --size 0.5 --at 0,6,300 --yaw 200 --turn 15`.
 

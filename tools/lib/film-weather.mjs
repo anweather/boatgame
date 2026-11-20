@@ -19,6 +19,8 @@ export const usage = `node tools/film-weather.mjs <out.mp4> [options]
   --settle 45         seconds of play before the film (the raft finds its feet)
   --crf 26            ffmpeg's quality (higher: smaller)
   --frames <folder>   where the frames go (default: beside the film, <name>-frames)
+  --flash 1@0         a lightning flash held at full strength the whole film, this many km off the eye that way
+                      (bearing in degrees, 0 north), 600 m over the cloud base (Lightning.Held)
   --measure           once a second, the round spray specks, the streaks and the raft's wake foam (measure.txt beside the frames)`;
 
 const numbers = (s, n, name) => {
@@ -30,7 +32,7 @@ const numbers = (s, n, name) => {
 export function parse(argv) {
   const o = {
     out: null, seconds: 12, fps: 30, wind: 5, toward: [0.8, 0.6], storm: 0.6, sheet: 0.3, size: 0,
-    hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false,
+    hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false, flash: null,
   };
   const single = { seconds: 1, fps: 1, wind: 1, storm: 1, sheet: 1, size: 1, hour: 1, clock: 1, yaw: 1, pitch: 1, turn: 1, settle: 1, crf: 1 };
   for (let i = 0; i < argv.length; i++) {
@@ -44,6 +46,7 @@ export function parse(argv) {
     else if (key === 'raft') { o.raft = numbers(v, 2, a); o.at = null; }
     else if (key === 'at') { o.at = numbers(v, 3, a); o.raft = null; }
     else if (key === 'frames') o.frames = v;
+    else if (key === 'flash') { const m = v.match(/^([\d.]+)@([\d.]+)$/); if (!m) throw new Error(`${a} wants <km>@<bearing>, got "${v}"`); o.flash = [Number(m[1]), Number(m[2])]; }
     else throw new Error(`no such option ${a}`);
   }
   if (!o.out) throw new Error('name the film');
@@ -143,6 +146,13 @@ System.Action<int> measure = frame =>
 };
 `;
 
+const holdFlash = (o) => {
+  if (!o.flash) return '';
+  const b = (o.flash[1] * Math.PI) / 180, d = o.flash[0] * 1000;
+  return `var eye = UnityEngine.Camera.main.transform.position;
+Lightning.Held = (new UnityEngine.Vector3(eye.x + ${f(Math.sin(b) * d)}, Sky.Instance.cloudBase + 600f, eye.z + ${f(Math.cos(b) * d)}), false, 1f);`;
+};
+
 export function film(o, dir) {
   const turn = o.raft
     ? `var follow = UnityEngine.Object.FindFirstObjectByType<BoatCamera>();
@@ -153,6 +163,7 @@ System.Action<float> turn = d => cam.transform.rotation = UnityEngine.Quaternion
   return `var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>();
 ${turn}
 ${o.measure ? measureCode(dir) : 'System.Action<int> measure = frame => { };'}
+${holdFlash(o)}
 System.Collections.IEnumerator Run()
 {
     UnityEngine.Time.captureFramerate = ${o.fps};
@@ -166,7 +177,7 @@ System.Collections.IEnumerator Run()
         turn(${f(o.turn / o.fps)});
     }
     UnityEngine.Time.captureFramerate = 0;
-}
+${o.flash ? '    Lightning.Held = null;\n' : ''}}
 fm.StartCoroutine(Run()); return 1;`;
 }
 

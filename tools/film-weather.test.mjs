@@ -43,3 +43,13 @@ test('--measure counts the spray and the wake once a second and sums them up', (
     + 'frame 30 specks 30 over0.3m 2 largest 1.10 streaks 300 wake 40.0 m2 reach 7.0 m wide 8.0 m ahead 30% speed 1.2\n';
   assert.equal(summary(lines), "over 2 seconds: round specks 20 (over 0.3 m 3, the largest 1.10 m), streaks 200; the wake's foam 30.0 m2, reaching 6.0 m, 7.0 m wide (its area over its reach), 20% ahead of the raft");
 });
+
+test('--flash holds a flash that far off the eye that way for the whole film, then lets it go', () => {
+  const o = parse(['e.mp4', '--at', '0,4,0', '--flash', '1.5@90']);
+  assert.deepEqual(o.flash, [1.5, 90]);
+  const code = film(o, 'x');
+  assert.match(code, /Lightning\.Held = \(new UnityEngine\.Vector3\(eye\.x \+ 1500f, Sky\.Instance\.cloudBase \+ 600f, eye\.z \+ [0-9.e-]+f\), false, 1f\);/);
+  assert.match(code, /Lightning\.Held = null;/);
+  assert.doesNotMatch(film(parse(['f.mp4']), 'x'), /Lightning\.Held/);
+  assert.throws(() => parse(['g.mp4', '--flash', 'near']), /km>@<bearing/);
+});

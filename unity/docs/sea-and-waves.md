@@ -94,6 +94,18 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 - Under water: `Underwater` runs `Underwater.shader` and `Underwater.hlsl`
   (the water's colour by the way you look and how deep, and the sun's shafts),
   with bubbles and specks.
+- **Green light through steep waves (B144):** `Sea.shader` lets the sky's light from beyond a wave
+  through its thin parts toward the eye, coloured green by the water it crosses: the crests (as the
+  sun's light through them already was) and the faces of steep waves turned toward the eye, the steeper
+  the more (`ThroughSteepFrom` 0.06 to `+ ThroughSteepSpan` 0.25 of the drawn surface's slope), never
+  in the troughs (`ThroughLiftedFrom`: by the height over the sea's mean). The light is the sky's
+  ambient light looking past the wave (`SampleSH` a little over the eye's ray, `ThroughBeyondUp`), so
+  it follows the sky behind (brighter by day, warm at dusk, nothing at night), plus a near flash's
+  (`ThroughFlash`); the green from the water's own absorption plus `ThroughGreenAbsorbs` (more of
+  red and blue, more the murkier a storm makes the water). `_ThroughBright` (1) on the material;
+  `ThroughFarKept` keeps 0.3 of it far off. A fair sea's faces are too gentle to show much.
+  Pictures: `tools/film-weather.mjs` from a still place in a held gale (`--flash km@bearing` holds a
+  near flash, B144); `docs/backlog/pictures/B144/`.
 - `HullMask.shader` keeps the sea out of open hulls (a stencil).
 - `Sea.shader` and `SeaWaves.hlsl` do the same maths as `SeaWaves.cs`.
   `Sea.shader` also shows the village's fires on the water (`_FireAt`, set by
