@@ -192,7 +192,7 @@ try {
   await ownView('raft-edge-lying');
   const satUp = await press(1200);
   check(satUp.pose === 'Sitting' && satUp.edge, `again: ${say(satUp)}`);
-  await ev('s.TestMove(new UnityEngine.Vector2(0f, -0.3f)); return 1;');
+  await ev(`${starboard} s.TestMove(new UnityEngine.Vector2(0f, -0.3f)); return 1;`);
   await editor.until(`${pre} if (!s.Aboard || UnityEngine.Mathf.Abs(s.Feet.x) < 0.6f) { s.TestMove(UnityEngine.Vector2.zero); return true; } return false;`, { seconds: 10, every: 50, what: 'walking in' });
   await wait(900);
   const stood = await state();

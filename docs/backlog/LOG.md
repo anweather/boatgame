@@ -1182,7 +1182,6 @@ entry is in `docs/backlog/README.md`.
     most the dial times one, and none great at the dial 0.5. The game code is unchanged.
 - For the user: none.
 
-
 ## B55 Peaceful home waters, with storms seen on the horizon (2026-11-17, Done)
 - Did: the home waters are the stormy seas the other way (`Storms.Home`, `Kept`): a storm site within `homeKm` (6) of
   the home island's middle storms only `homeShare` (0) as often as anywhere, fading back to the world's rate over
@@ -2548,7 +2547,6 @@ entry is in `docs/backlog/README.md`.
   The Game view's gizmos (sound icons) show in `editor.capture` pictures; `tools/torch.mjs` turns them off.
 - For the user: is a minute of steady rain right for a torch to die, and should a torch on the dock's posts go out
   in rain too (now the village keeps those lit all night)?
-
 
 ## B82 Rocks on the islands (2026-11-18, Done)
 - Did: boulders and outcrops on the islands' land, from the seed (`Sea/IslandRocks`, built in `Islands.Make` on
@@ -5159,3 +5157,30 @@ entry is in `docs/backlog/README.md`.
   settings to the new registry key; the PC's builder or the user should start one once.
 - For the user: the old Mac settings (sound, mouse and the rest) are not carried over: they were in the place
   Punchy shares. Installed copies keep their old folder as it was.
+
+## B170 The player's intent as data, then the player's file split (2026-11-20, Done)
+- Did: each frame `Sailor.Update` reads one `SailorIntent` (move, look, each hand, jump, rest, running held or its
+  toggle, and from a test a thing to take and a place to look at) instead of reading the devices and twelve `test*`
+  fields in among its steps. `DeviceIntent` (an `IIntentSource`) reads the keyboard, mouse and gamepad with the
+  settings and invert-Y; `ScriptedIntent` holds what the `Test*` hooks set and lays it over the devices' in the same
+  two steps and order as before (the thing to take, which Sailor takes, then the hands and the look); `MenuGate`
+  stills hands and feet while the menu is open. `SailorIntent`, `ScriptedIntent`, `MenuGate` and `Grip` (moved out of
+  `Handle.cs` to its own file) are plain C# built in the core. Then `Sailor.cs` (1,506 lines) is split, as one
+  partial class, into `Sailor.cs` (732: state, the frame's order, boarding, the view and camera), `SailorFeet.cs`
+  (jumping and leaving a deck, afoot, resting), `SailorInWater.cs` (the dive, hanging on) and `SailorHands.cs` (keeping
+  room, working what is held, taking hold and letting go); the moved code line for line the same but for its
+  comments (taken out, as the lint asks of moved lines). `tools/tour-editor.mjs` set the old private fields by
+  reflection: it now sets `Sailor.Scripted`.
+- Proved: the quick and full scripted runs' hashes unchanged against the kept runs at this tip (b73840736f9f,
+  0640dfe896f4); `SailorIntentTests` (8, core and Editor): nothing scripted leaves the devices alone, taking hold
+  pushes the keys and clears a left-over look, looking with open hands stills the rest, look-and-hold closes the right
+  hand only once the left holds, the hands as asked, hauling, a jump and the rest key taken once, the menu. `jump.mjs`
+  as meant; `footing.mjs` as meant; `rest.mjs` as meant (after the fix below); `landing.mjs save` as before (the mast
+  broken and the starting wind blowing after the load); two players (net.mjs, 30 s): 20 moments compared, the raft at
+  most 0.64 m apart, both see 2 players, the joiner's rudder as the host's.
+- Layers: lint; compile; EditMode tests; `dotnet test core`; the quick and full scripted runs; jump, rest, footing,
+  landing; build and two players. Not the bench: the same work a frame (one small struct passed along).
+- Found on the way: `rest.mjs`'s "walking in stands you up" walked with the look left pointing straight down (from the
+  own-view check before it), so the view spun and the walk wandered: at the tip it passed only by luck (the feet came
+  within 0.6 m of the middle once; with B170 twice in a row they did not). It now looks to starboard again before
+  walking in, as the step means; then as meant.

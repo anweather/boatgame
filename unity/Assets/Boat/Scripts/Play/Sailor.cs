@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // A player aboard a boat with two hands (D7): move, look, a left hand and a right hand. A hand takes
 // hold of what you're looking at (Handle) while its button is down, and what it holds decides what the
@@ -26,7 +25,7 @@ using UnityEngine.InputSystem;
 // Space or X jump (on the ground a jump; at a boat's edge, over the side). Shift held, or the left stick
 // pressed (it stays on until you stop), runs. Gamepad: left stick, right stick, left / right trigger, the
 // south button.
-public class Sailor : MonoBehaviour, ICrew
+public partial class Sailor : MonoBehaviour, ICrew
 {
     public Boat boat;
     public Camera view;
@@ -87,10 +86,10 @@ public class Sailor : MonoBehaviour, ICrew
     public float High => Rest.High(Pose);
     public float Body => Pose == Rest.Pose.Lying || OnEdge ? BodyYaw : yaw;
     public float Lowered => lowered;
-    public void TestRest() => testRest = true;
+    public void TestRest() => scripted.rest = true;
     float lowered, backBy;
-    bool restPressed, testRest;
-    bool runOn, jumped, testJump;
+    bool restPressed;
+    bool runOn, jumped;
     float rise;
     Vector3 fly;
     [Tooltip("Deeper than this you swim (m).")]
@@ -129,23 +128,11 @@ public class Sailor : MonoBehaviour, ICrew
     public float Yaw => yaw;
     public float Pitch => pitch;
 
-    Grip? testGrip;
-    Vector2 testMove;
+    readonly ScriptedIntent scripted = new();
+    public ScriptedIntent Scripted => scripted;
+    IIntentSource devices;
 
-    /// <summary>For a test: take hold of a thing on the boat with the left hand and push the move keys one way (null: let it be).</summary>
-    public void TestTake(Grip? grip, Vector2 move)
-    {
-        testGrip = grip;
-        testMove = move;
-        // (And no other test's hands or look left over: a look with open hands, TestLook, left set opened the
-        // hand every frame and the grip let go every other frame, so a test's hold on the anchor's post in the
-        // storm held only half the time. B19.)
-        if (grip.HasValue)
-        {
-            testHold = 0;
-            testLook = null;
-        }
-    }
+    public void TestTake(Grip? grip, Vector2 move) => scripted.TakeHold(grip, move);
 
     /// <summary>With the speaking horn in hand: its voice carries (Net/NetVoice).</summary>
     public bool Horn => System.Array.Exists(Holding, h => h != null && h.grip == Grip.Horn);
@@ -391,76 +378,30 @@ public class Sailor : MonoBehaviour, ICrew
     {
         using var cost = Cost.Of("Sailor.Update");
         if (view == null) return;
-        var kb = Keyboard.current;
-        var mouse = Mouse.current;
-        var pad = Gamepad.current;
-
-        Vector2 move = Vector2.zero, look = Vector2.zero;
-        bool[] hand = new bool[2];
-        bool jump = kb != null && (kb.spaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame || testJump;
-        testJump = false;
-        bool rest = kb != null && kb.cKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame || testRest;
-        testRest = false;
-        if (kb != null)
+        devices ??= new DeviceIntent(this);
+        var intent = scripted.Take(devices.Read());
+        if (intent.take.HasValue && Holding[0] == null && boat != null)
         {
-            move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
-            // (Esc is the menu's: Play/PauseMenu frees the mouse and takes it back.)
+            var want = boat.Handles.Find(h => h.grip == intent.take.Value && h.HeldBy == null);
+            if (want != null) Grab(0, want);
         }
-        if (mouse != null)
+        intent = scripted.Hands(intent, Holding[0] != null);
+        if (intent.lookAtSet)
         {
-            if (Cursor.lockState == CursorLockMode.Locked) look += mouse.delta.ReadValue() * MouseTurn;
-            else if (mouse.leftButton.wasPressedThisFrame && !PauseMenu.Open) Cursor.lockState = CursorLockMode.Locked;
-            hand[0] |= mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
-            hand[1] |= mouse.rightButton.isPressed;
+            var d = intent.lookAt - view.transform.position;
+            float heading = boat != null ? Heading(boat) : 0f;
+            yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - heading;
+            pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
         }
-        if (pad != null)
-        {
-            move += pad.leftStick.ReadValue();
-            look += pad.rightStick.ReadValue() * (padLook * Settings.Pad) * GameClock.Step * new Vector2(1f, 1f);
-            hand[0] |= pad.leftTrigger.ReadValue() > 0.4f;
-            hand[1] |= pad.rightTrigger.ReadValue() > 0.4f;
-        }
-        if (Settings.InvertY) look.y = -look.y;
-        // (A test's hand: it takes hold of one thing and pushes the move keys one way.)
-        if (testGrip.HasValue)
-        {
-            move = testMove;
-            hand[0] = true;
-            if (Holding[0] == null && boat != null)
-            {
-                var want = boat.Handles.Find(h => h.grip == testGrip.Value && h.HeldBy == null);
-                if (want != null) Grab(0, want);
-            }
-        }
-        if (testHold != 0)
-        {
-            // (Below zero: only looking, with open hands and no other input.)
-            hand[0] = testHold > 0 && testHold != 3;
-            hand[1] = testHold == 2 || testHold == 3 || (testHold == 1 && testLook != null && Holding[0] != null);
-            look = Vector2.zero;
-            if (testHold < 0) move = Vector2.zero;
-            if (!testGrip.HasValue) move = testMove;
-            var to = testLook?.Invoke();
-            if (to.HasValue)
-            {
-                var d = to.Value - view.transform.position;
-                float heading = boat != null ? Heading(boat) : 0f;
-                yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - heading;
-                pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
-            }
-        }
-        // (The menu is open: hands and feet are still.)
-        if (PauseMenu.Open)
-        {
-            move = look = Vector2.zero;
-            hand[0] = hand[1] = jump = rest = false;
-        }
-        move = Vector2.ClampMagnitude(move, 1f);
+        intent = MenuGate.Gate(intent, PauseMenu.Open);
+        var move = Vector2.ClampMagnitude(intent.move, 1f);
+        var look = intent.look;
+        bool[] hand = { intent.left, intent.right };
+        bool jump = intent.jump, rest = intent.rest;
         Moving = move;
-        // Running: Shift while it is held; the left stick's press turns it on until the stick is let go.
-        if (pad != null && pad.leftStickButton.wasPressedThisFrame) runOn = !runOn;
+        if (intent.runToggled) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
-        Running = (runOn || testRun || kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) && move.magnitude > 0.2f;
+        Running = (runOn || intent.runHeld) && move.magnitude > 0.2f;
         if (jump && Pose != Rest.Pose.Up)
         {
             if (Rest.Seated(Pose)) jump = false;
@@ -535,91 +476,7 @@ public class Sailor : MonoBehaviour, ICrew
         }
     }
 
-    // Off the boat's edge. Going forward: a dive, out and up and over, head first. Standing: a step over the side.
-    void Leap(Vector3 way, bool dive)
-    {
-        var push = dive ? boat.Root.Body.GetPointVelocity(transform.position) : Vector3.zero;
-        var out_ = boat.transform.TransformDirection(way.normalized);
-        out_.y = 0f;
-        Leave(way);
-        if (!dive) return;
-        Diving = true;
-        diveWet = false;
-        diveSpeed = new Vector3(push.x, 0f, push.z) + out_.normalized * diveOut + Vector3.up * diveUp;
-    }
-
-    enum Beyond { Water, Land, Boat }
-
-    Beyond Ahead(Vector3 from, Vector3 way, Boat self, bool land, out Vector3 place, out Boat other)
-    {
-        var sea = Sea.Instance;
-        way.y = 0f;
-        way.Normalize();
-        place = from;
-        other = null;
-        for (float d = 0.25f; d <= jumpReach + 0.01f; d += 0.25f)
-        {
-            var p = from + way * d;
-            float water = sea != null ? sea.HeightAt(p) : -1000f;
-            float ground = Ground(p);
-            if (land && ground > water + 0.2f)
-            {
-                place = new Vector3(p.x, ground, p.z) + way * 0.5f;
-                return Beyond.Land;
-            }
-            var b = BoatUnder(p + Vector3.up * 3f, 6f, out var top);
-            if (b != null && b != self)
-            {
-                place = top + way * Mathf.Min(0.7f, HullShape.HalfWidth(b.design, 0f));
-                other = b;
-                return Beyond.Boat;
-            }
-        }
-        return Beyond.Water;
-    }
-
-    static Boat BoatUnder(Vector3 from, float down, out Vector3 point)
-    {
-        int n = Physics.RaycastNonAlloc(from, Vector3.down, hits, down, ~0, QueryTriggerInteraction.Ignore);
-        Boat found = null;
-        point = from + Vector3.down * down;
-        for (int i = 0; i < n; i++)
-        {
-            if (hits[i].rigidbody == null || hits[i].point.y <= point.y) continue;
-            var b = hits[i].collider.GetComponentInParent<Boat>();
-            if (b == null || b.Stowed) continue;
-            found = b;
-            point = hits[i].point;
-        }
-        return found;
-    }
-
-    Vector3 JumpFor(Vector3 from, Vector3 to, Vector3 carriedBy)
-    {
-        float lift = to.y - from.y, g = 9.81f;
-        float under = jumpSpeed * jumpSpeed - 2f * g * lift;
-        float time = under > 0f ? (jumpSpeed + Mathf.Sqrt(under)) / g : jumpSpeed / g;
-        var flat = to - from;
-        flat.y = 0f;
-        return new Vector3(carriedBy.x, 0f, carriedBy.z) + flat / Mathf.Max(time, 0.2f);
-    }
-
-    void JumpOff(Vector3 way, Vector3 to)
-    {
-        var push = boat.Root.Body.GetPointVelocity(transform.position);
-        Leave(way, 0.1f);
-        Swimming = false;
-        InAir = true;
-        rise = jumpSpeed;
-        fly = JumpFor(at, to, push);
-        float most = jumpOut * 1.6f;
-        var own = fly - new Vector3(push.x, 0f, push.z);
-        if (own.magnitude > most) fly += own.normalized * (most - own.magnitude);
-        JumpedFrom = at;
-        JumpTop = at.y;
-    }
-
-    public void TestJump() => testJump = true;
+    public void TestJump() => scripted.jump = true;
     public Vector3 JumpedFrom { get; private set; }
     public float JumpTop { get; private set; }
 
@@ -650,395 +507,24 @@ public class Sailor : MonoBehaviour, ICrew
         Climb = 0f;
         Under = 0f;
         Diving = false;
-        testHold = haul ? 2 : 1;
-        testMove = haul ? new Vector2(0f, 1f) : Vector2.zero;
+        scripted.Haul(haul);
     }
 
-    public void TestLookAndHold(System.Func<Vector3?> where)
-    {
-        testLook = where;
-        testHold = 1;
-    }
+    public void TestLookAndHold(System.Func<Vector3?> where) => scripted.LookAt(where, true);
 
-    /// <summary>For tests: look at a place with open hands (then TestClose closes one on it).</summary>
-    public void TestLook(System.Func<Vector3?> where)
-    {
-        testLook = where;
-        testHold = -1;
-    }
+    public void TestLook(System.Func<Vector3?> where) => scripted.LookAt(where, false);
 
-    public void TestClose(bool closed) => testHold = closed ? 1 : -1;
+    public void TestClose(bool closed) => scripted.Close(closed);
 
-    public void TestHands(bool left, bool right) => testHold = left && right ? 2 : left ? 1 : right ? 3 : -1;
+    public void TestHands(bool left, bool right) => scripted.HandsClosed(left, right);
 
-    /// <summary>For tests, with TestLook or TestClose: push the move keys one way (zero to stand).</summary>
-    public void TestMove(Vector2 move) => testMove = move;
+    public void TestMove(Vector2 move) => scripted.move = move;
 
-    /// <summary>For tests: run (as Shift held), while it moves.</summary>
-    public void TestRun(bool on) => testRun = on;
+    public void TestRun(bool on) => scripted.run = on;
 
-    /// <summary>For tests: both hands closed and pushing forward (hanging on to a boat's side, that hauls you up).</summary>
-    public void TestHaul()
-    {
-        testHold = 2;
-        testMove = new Vector2(0f, 1f);
-    }
-    bool testRun;
+    public void TestHaul() => scripted.Haul(true);
 
-    /// <summary>For tests: when set, a dive writes each frame of itself here.</summary>
     public System.Text.StringBuilder TestTrail;
-    int testHold;
-    System.Func<Vector3?> testLook;
-
-    // On its own feet: walking, wading, swimming; and climbing aboard a boat taken hold of.
-    void Afoot(Vector2 move, bool took)
-    {
-        LookingAt = null;
-        CouldHelp = Pulling = null;
-        float dt = GameClock.StepAtMost(0.05f);
-        var sea = Sea.Instance;
-        if (Diving && Dive(sea, dt)) return;
-        if (HangingOn != null && Hang(sea, move, dt)) return;
-        float look = Under > 0.05f ? standHeight - 0.05f : 3f;
-        float ground = Ground(at, look, out var underfoot), water = -1000f;
-        Vector3 flow = Vector3.zero;
-        if (sea != null) (water, flow) = sea.Sample(at);
-        float depth = water - ground;
-        bool aloft = at.y > Mathf.Max(ground + 0.03f, water + headAbove - standHeight);
-        bool wasSwimming = Swimming;
-        Swimming = Deep(water, ground, depth, dt) && (Swimming || !aloft);
-        if (Swimming != wasSwimming)
-        {
-            SwimChanges++;
-            SwitchedWhere = at;
-        }
-        if (Swimming && !wasSwimming && InAir)
-        {
-            Wake.Splash(new Vector3(at.x, water, at.z), 0.6f, 0.25f);
-            Under = Mathf.Clamp(-rise * 0.12f, 0f, 1f);
-            floatAt = water;
-        }
-        if (Swimming) InAir = false;
-        Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, () => SitAshore(ground), () => LieAshore(ground));
-
-        // (Running is for dry ground and ankle-deep water; in the water it is a harder stroke.)
-        var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
-        Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
-        float speed = Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
-            : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
-        if (!InAir) fly = heading * speed;
-        var step = fly * dt;
-        // (Not up a wall: a step that would climb steeper than it is long is not taken.)
-        var next = at + step;
-        float nextGround = Ground(next, look);
-        // (Nor through a wall of rock, under water: a tunnel's mouth is as wide as it is, and no wider.)
-        bool walled = Under > 0.05f && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * standHeight, step);
-        // (In the air on a jump, a step up no higher than your feet are is taken: onto a rock, a dock.)
-        if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f) || at.y >= nextGround - scramble && InAir)) at = next;
-        else nextGround = ground;
-        stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
-
-        moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
-        if (Swimming)
-        {
-            // Carried a little by the waves' own motion, and floating: the body follows the surface a
-            // moment behind (the steadier, the longer), but at the surface the head is never let under.
-            at += new Vector3(flow.x, 0f, flow.z) * (carried * dt * Mathf.Exp(-Under / 3f));
-            // A boat's hull is solid to a swimmer's head: beside it you are kept off it, under it kept
-            // under it (so the view never goes through its planks or its logs).
-            var skull = at + Vector3.up * standHeight;
-            int near = Physics.OverlapSphereNonAlloc(skull, HullClear, overlaps, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < near; i++)
-            {
-                var hull = overlaps[i];
-                if (hull.attachedRigidbody == null || hull.GetComponentInParent<Boat>() == null) continue;
-                var off = skull - hull.ClosestPoint(skull);
-                float gap = off.magnitude;
-                if (gap >= HullClear) continue;
-                if (gap < 0.02f) { Under += 2.5f * dt; continue; } // (inside it: down and out)
-                var push = off / gap * (HullClear - gap);
-                at += new Vector3(push.x, 0f, push.z);
-                if (push.y < 0f) Under += -push.y;
-            }
-            floatAt = Mathf.Lerp(floatAt, water, 1f - Mathf.Exp(-dt / Mathf.Lerp(0.1f, 1.1f, swimCalm)));
-            floatAt = Mathf.Max(floatAt, water - headAbove + 0.05f);
-            // Diving: swim forward looking down and you go under, the way you look; looking up, you
-            // come up. Let be, the body rises by itself. Out of breath, it comes up whatever you do.
-            float down = Mathf.Sin(pitch * Mathf.Deg2Rad) * move.y * swimSpeed;
-            if (Under <= 0f && pitch < 25f) down = 0f;      // at the surface: only a real look down dives
-            if (Breath <= 0f) down = -1.6f;
-            else if (Under > 0f) down -= 0.3f;              // the body floats up
-            if (Sinking) down = 1.2f;
-            Under = Mathf.Clamp(Under + down * dt, 0f, Mathf.Min(deepest, Mathf.Max(0f, depth - 0.7f)));
-            // Under a roof of rock (a tunnel): no higher than it lets you.
-            if (Under > 0.05f)
-            {
-                float eyeNow = floatAt + headAbove - Under;
-                int over = Physics.RaycastNonAlloc(new Vector3(at.x, eyeNow, at.z), Vector3.up, hits, 3f, ~0, QueryTriggerInteraction.Ignore);
-                for (int i = 0; i < over; i++)
-                    if (hits[i].rigidbody == null && hits[i].distance < 0.4f) Under += 0.4f - hits[i].distance;
-            }
-            Breath = Mathf.Clamp01(Breath + (Under > 0.05f ? -dt / breathFor : dt / 3f));
-            // (Under water the stroke that went along the view's slope doesn't also go its whole length along the flat.)
-            if (Under > 0f) at -= step * (1f - Mathf.Cos(pitch * Mathf.Deg2Rad)) * Mathf.Clamp01(move.y);
-            at.y = floatAt + headAbove - Under - standHeight;
-            stroke += (Under > 0f ? 0.5f : 0.35f) * (1f - moving) * dt; // still: treading water, or drifting
-        }
-        else
-        {
-            // On the ground: up onto it at once; off it on a jump, or over a drop, falling as things fall.
-            bool onGround = at.y <= nextGround + 0.03f;
-            if (onGround && jumped && depth < 0.5f)
-            {
-                rise = jumpSpeed;
-                var facing = fly.sqrMagnitude > 0.01f ? fly : Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                if (Ahead(at, facing, null, false, out var to, out var deck) == Beyond.Boat)
-                    fly = JumpFor(at, to, deck.Root.Body.GetPointVelocity(to));
-                JumpedFrom = at;
-                JumpTop = at.y;
-            }
-            if (!onGround || rise > 0f)
-            {
-                rise = Mathf.Max(rise - 9.81f * dt, -14f);
-                at.y += rise * dt;
-            }
-            if (at.y <= nextGround)
-            {
-                at.y = nextGround;
-                rise = 0f;
-            }
-            InAir = at.y > nextGround + 0.03f;
-            JumpTop = Mathf.Max(JumpTop, at.y);
-            if (InAir) TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s feet {1:0.00} {2:0.00} {3:0.00}, ground {4:0.00}, water {5:0.00}; ", GameClock.Time, at.x, at.y, at.z, nextGround, water));
-            if (InAir && rise <= 0f)
-            {
-                var deck = BoatUnder(at + Vector3.up * 1.2f, 1.3f, out var on);
-                if (deck != null && on.y >= at.y)
-                {
-                    Board(deck, on);
-                    return;
-                }
-            }
-            floatAt = water;
-            Under = 0f;
-            Breath = Mathf.Clamp01(Breath + dt / 3f);
-        }
-        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-
-        // A boat looked at, within reach: take hold with either hand and you climb aboard there.
-        CouldBoard = null;
-        var eye = view.transform;
-        int n = Physics.SphereCastNonAlloc(eye.position, 0.25f, eye.forward, hits, reach + 0.8f, ~0, QueryTriggerInteraction.Ignore);
-        float nearest = float.MaxValue;
-        Vector3 where = default;
-        for (int i = 0; i < n; i++)
-        {
-            var b = hits[i].collider.GetComponentInParent<Boat>();
-            if (b == null || b.Stowed || hits[i].distance >= nearest) continue;
-            nearest = hits[i].distance;
-            CouldBoard = b;
-            where = hits[i].distance > 0f ? hits[i].point : b.transform.position;
-        }
-        if (CouldBoard != null && took && Carrying == 0 && !Reaching)
-        {
-            if (Swimming)
-            {
-                // From the water: hold of its side, not aboard yet.
-                HangingOn = CouldBoard;
-                HangAt = CouldBoard.transform.InverseTransformPoint(where);
-                Climb = 0f;
-                Under = 0f;
-            }
-            else Board(CouldBoard, where);
-        }
-    }
-
-    void StandUp()
-    {
-        Pose = Rest.Pose.Up;
-        OnEdge = false;
-    }
-
-    void Settle(bool pressed, bool walking, bool free, System.Func<bool> sitHere, System.Func<bool> lieHere)
-    {
-        bool canLie = Pose == Rest.Pose.Lying || pressed && Pose == Rest.Pose.Sitting && lieHere();
-        var next = Rest.Next(Pose, pressed, walking, Running, free, Carrying == 0, canLie);
-        if (next == Pose) return;
-        if (next == Rest.Pose.Sitting && !Rest.Seated(Pose))
-        {
-            BodyYaw = yaw;
-            OnEdge = sitHere();
-        }
-        if (next == Rest.Pose.Lying) pitch = Mathf.Min(pitch, Rest.LieLooks);
-        Pose = next;
-        if (!Rest.Seated(Pose)) OnEdge = false;
-    }
-
-    Vector3 Way => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-    Vector3 HeadBack => Quaternion.Euler(0f, BodyYaw, 0f) * Vector3.back * Rest.HeadAt;
-
-    bool SitAshore(float ground)
-    {
-        var from = at;
-        var way = Way;
-        var sea = Sea.Instance;
-        float Height(float d)
-        {
-            var p = from + way * d;
-            float g = Ground(p);
-            return sea != null ? Mathf.Max(g, sea.HeightAt(p)) : g;
-        }
-        if (!Rest.EdgeAt(ground, Height, out float seat)) return false;
-        at = from + way * seat;
-        at.y = Mathf.Max(Ground(at), ground - Rest.Level);
-        return true;
-    }
-
-    bool LieAshore(float ground)
-    {
-        var head = at + HeadBack;
-        float g = Ground(head), water = Sea.Instance != null ? Sea.Instance.HeightAt(head) : -1000f;
-        return Rest.CanLie(ground, g) && water - g < Rest.Wet;
-    }
-
-    static bool OnBoard(BoatDesign d, Vector3 local) => Mathf.Abs(local.z) <= d.length * 0.5f && Mathf.Abs(local.x) <= HullShape.HalfWidth(d, local.z);
-
-    bool SitAboard()
-    {
-        var d = boat.design;
-        if (!d.awash) return false;
-        var way = Way;
-        for (float s = Rest.EdgeStep; s <= Rest.EdgeReach + 1e-4f; s += Rest.EdgeStep)
-        {
-            if (OnBoard(d, feet + way * s)) continue;
-            feet += way * Mathf.Max(0f, s - Rest.EdgeIn);
-            feet.y = Floor(d);
-            return true;
-        }
-        return false;
-    }
-
-    bool LieAboard()
-    {
-        var d = boat.design;
-        var head = feet + HeadBack;
-        return OnBoard(d, head) && Mathf.Abs(head.x) <= HullShape.HalfWidth(d, head.z) * (d.awash ? 0.95f : 0.8f);
-    }
-
-    float GoingAt(Vector3 heading, float ground, float look, Collider underfoot)
-    {
-        if (heading.sqrMagnitude < 1e-6f) return 1f;
-        var way = heading.normalized;
-        float grade = (Ground(at + way * Footing.Ahead, look) - ground) / Footing.Ahead;
-        var xz = new Vector2(at.x, at.z);
-        var islands = Islands.Instance;
-        if (islands == null) return Footing.Climb(grade);
-        return Footing.Underfoot(islands.PlanAt(xz), xz, islands.IsRock(underfoot) ? 1f : 0f) * Footing.Climb(grade);
-    }
-
-    bool Deep(float water, float ground, float depth, float dt)
-    {
-        bool fresh = InAir && at.y > ground + 0.25f || GameClock.Time - settledAt > 0.25f;
-        settledWater = fresh ? water : Mathf.Lerp(settledWater, water, 1f - Mathf.Exp(-dt / waterSettles));
-        settledAt = GameClock.Time;
-        SettledDepth = settledWater - ground;
-        if (depth > standHeight + swimMargin) return true;
-        return SettledDepth > swimDepth + (Swimming ? -swimMargin : swimMargin);
-    }
-
-    // Whether rock stands in the way of a stroke (a face too steep to slide up: a wall, a tunnel's lintel).
-    static bool Walled(Vector3 eye, Vector3 step)
-    {
-        int n = Physics.SphereCastNonAlloc(eye, 0.2f, step.normalized, hits, step.magnitude + 0.3f, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < n; i++)
-            if (hits[i].rigidbody == null && hits[i].distance > 0f && Mathf.Abs(hits[i].normal.y) < 0.45f) return true;
-        return false;
-    }
-
-    // A dive: through the air as a thrown thing goes, head first; into the water with a splash and on
-    // down under its own way, which the water takes off it; then it is a swimmer under water. The view
-    // looks the way it goes. (False when the dive is over.)
-    bool Dive(Sea sea, float dt)
-    {
-        float water = sea != null ? sea.HeightAt(at) : -1000f;
-        float eye = at.y + standHeight;
-        if (!diveWet)
-        {
-            diveSpeed += Vector3.down * (9.81f * dt);
-            if (eye <= water)
-            {
-                diveWet = true;
-                Wake.Splash(new Vector3(at.x, water, at.z), 0.7f, 0.3f);
-            }
-        }
-        else diveSpeed *= Mathf.Exp(-dt * 2.6f);
-        at += diveSpeed * dt;
-        float ground = Ground(at, standHeight - 0.05f);
-        if (!diveWet && ground > water && at.y <= ground)
-        {
-            Diving = false;
-            Swimming = false;
-            at.y = ground;
-            rise = 0f;
-            fly = Vector3.zero;
-            InAir = false;
-            transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-            return false;
-        }
-        if (at.y < ground + 0.2f - standHeight + 0.9f) { at.y = ground + 1.1f - standHeight; diveSpeed.y = Mathf.Max(diveSpeed.y, 0f); }
-        // The view tips over with the body: down as it goes down.
-        float going = Mathf.Atan2(-diveSpeed.y, new Vector2(diveSpeed.x, diveSpeed.z).magnitude) * Mathf.Rad2Deg;
-        pitch = Mathf.MoveTowards(pitch, Mathf.Clamp(going, -30f, 80f), 160f * dt);
-        Swimming = true;
-        floatAt = water;
-        Under = Mathf.Max(0f, water + headAbove - (at.y + standHeight));
-        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-        TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s eye {1:0.00} over the water, {2:0.0} m/s, looking {3:0} down{4}; ", GameClock.Time, at.y + standHeight - water, diveSpeed.magnitude, pitch, diveWet ? ", wet" : ""));
-        if (diveWet && diveSpeed.magnitude < 0.9f)
-        {
-            Diving = false;
-            return false;
-        }
-        return true;
-    }
-
-    // Hanging on to a boat's side: carried with it, head out of the water. Both hands on it and a push
-    // forward hauls you up, slowly; one hand let go and you slip back; both, and you are swimming again.
-    // (False when it has let go or is aboard.)
-    bool Hang(Sea sea, Vector2 move, float dt)
-    {
-        var on = HangingOn;
-        if (on == null || (!held[0] && !held[1]))
-        {
-            HangingOn = null;
-            Climb = 0f;
-            return false;
-        }
-        var grip = on.transform.TransformPoint(HangAt);
-        float water = sea != null ? sea.HeightAt(grip) : grip.y;
-        float need = (on.design.awash ? climbRaft : climbHull) * (1f + 0.25f * (sea != null ? sea.weather.windStrength : 0f));
-        bool hauling = held[0] && held[1] && move.y > 0.3f;
-        Climb = hauling ? Climb + dt / need : Mathf.Max(0f, Climb - dt * 0.6f);
-        if (Climb >= 1f)
-        {
-            HangingOn = null;
-            Climb = 0f;
-            Board(on, grip);
-            return true;
-        }
-        var outward = grip - on.transform.position;
-        outward.y = 0f;
-        outward = outward.sqrMagnitude > 1e-4f ? outward.normalized : Vector3.forward;
-        float eye = Mathf.Max(water + headAbove, grip.y - 0.25f) + Climb * 0.75f;
-        at = new Vector3(grip.x, eye - standHeight, grip.z) + outward * Mathf.Lerp(0.4f, 0.1f, Climb);
-        Swimming = true;
-        Under = 0f;
-        floatAt = water;
-        CouldBoard = on;
-        moving = Mathf.Lerp(moving, hauling ? 1f : 0f, 1f - Mathf.Exp(-dt / 0.25f));
-        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-        return true;
-    }
 
     // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
     // (Looked for from a height above the feet: from over the head as a rule, so a step up is found;
@@ -1102,265 +588,6 @@ public class Sailor : MonoBehaviour, ICrew
                 on = hits[i].collider;
             }
         return best;
-    }
-
-    // What the held things do with the move keys; with nothing fixed in hand, walk.
-    /// <summary>How near another of the crew may stand (m, flat on the deck), and how fast one steps aside (m/s): B27.</summary>
-    public const float Room = 0.45f, SteppingAside = 1f;
-
-    // Nobody stands in anybody: with another of the crew nearer than Room on the same boat, this player
-    // steps aside along the line between them, no faster than SteppingAside. Only this player moves (the
-    // other's own machine moves the other), and a walk is quicker than the step, so it never blocks a way
-    // past. Not with a hand on something fixed (that returns before here).
-    void KeepRoom()
-    {
-        var away = Vector3.zero;
-        void From(Vector3 other)
-        {
-            var d = feet - other;
-            d.y = 0f;
-            float m = d.magnitude;
-            if (m >= Room) return;
-            // (Exactly on the spot: aside to whichever side this one's yaw points least, the same way every time.)
-            var dir = m > 1e-3f ? d / m : Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward;
-            away += dir * (Room - m);
-        }
-        foreach (var c in boat.Crew)
-            if (!ReferenceEquals(c, this) && !(c is NetSailor)) From(c.Place);
-        foreach (var o in NetSailor.All)
-            if (o != null && !o.IsOwner && !o.InWater && o.OnBoat == boat) From(o.Place);
-        if (away.sqrMagnitude > 1e-8f) feet += Vector3.ClampMagnitude(away, SteppingAside * GameClock.Step);
-    }
-
-    void Work(Vector2 move)
-    {
-        Clear();
-        bool anchored = false, portOar = false, starboardOar = false;
-        var sail = boat.Sail;
-        foreach (var h in Holding)
-        {
-            if (h == null) continue;
-            switch (h.grip)
-            {
-                case Grip.Tiller:
-                    HasTiller = true;
-                    Steer = move.x;
-                    Throttle = h.motor ? move.y : 0f;
-                    anchored = true;
-                    break;
-                case Grip.Oar:
-                    if (h.side < 0) portOar = true; else starboardOar = true;
-                    anchored = true;
-                    break;
-                case Grip.Sheet:
-                    sail.sheet = Mathf.Clamp(sail.sheet + move.y * 30f * GameClock.Step, sail.minBoom, sail.maxBoom);
-                    anchored = true;
-                    break;
-                case Grip.Halyard:
-                    sail.set = Mathf.Clamp01(sail.set + move.y * 0.35f * GameClock.Step);
-                    anchored = true;
-                    break;
-                case Grip.Bucket:
-                    Bailing = Mathf.Abs(move.y) > 0.3f;
-                    break;
-                case Grip.Anchor:
-                    Anchoring = move.y;
-                    anchored = true;
-                    break;
-            }
-        }
-        // Oars: forward rows ahead; with one in each hand, the turn keys pull one side harder.
-        float turn = portOar && starboardOar ? move.x : 0f;
-        if (portOar) OarPort = Mathf.Clamp(move.y + turn, -1f, 1f);
-        if (starboardOar) OarStarboard = Mathf.Clamp(move.y - turn, -1f, 1f);
-
-        // With a hand on something fixed you are held on. (The bucket, the horn and a spar are not fixed.)
-        Sliding = false;
-        if (anchored) return;
-        var d = boat.design;
-        if (Rest.Seated(Pose))
-        {
-            var tipped = boat.transform.InverseTransformDirection(Vector3.down);
-            if (surefooted || new Vector2(tipped.x, tipped.z).magnitude <= slipSeated)
-            {
-                feet.y = Floor(d);
-                return;
-            }
-            StandUp();
-        }
-        var walked = Vector3.zero;
-        if (!Bailing)
-        {
-            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
-            feet += walked;
-        }
-        KeepRoom();
-        // A deck that tips far enough slides you down it, the faster the steeper; and at its edge, over
-        // the side (D2: the sign is the heel itself, and the slide before the fall). A hull's sides keep
-        // you in until it is steeper still; a raft has none.
-        var down = boat.transform.InverseTransformDirection(Vector3.down);
-        var slope = new Vector3(down.x, 0f, down.z);
-        float steep = slope.magnitude, slipAt = d.awash ? slipRaft : slipHull;
-        float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
-        if (!surefooted && steep > slipAt)
-        {
-            Sliding = true;
-            feet += slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * GameClock.Step);
-            bool past = Mathf.Abs(feet.x) > half || Mathf.Abs(feet.z) > d.length * 0.42f;
-            if (past && steep > slipAt + (d.awash ? 0f : 0.14f))
-            {
-                Sliding = false;
-                Overboard = GameClock.Time;
-                Leave(slope);
-                return;
-            }
-        }
-        // Walking on against the boat's edge for a moment takes you over it: a step into the water, or
-        // running, a dive. (A moment, so that a brush against the side doesn't.)
-        // (At the edge, and still walking outward.)
-        float end = d.length * 0.42f;
-        var over = new Vector3(Mathf.Abs(feet.x) >= half - 0.005f && walked.x * feet.x > 0f ? Mathf.Sign(feet.x) : 0f, 0f,
-            Mathf.Abs(feet.z) >= end - 0.005f && walked.z * feet.z > 0f ? Mathf.Sign(feet.z) : 0f);
-        edgePush = over != Vector3.zero && move.magnitude > 0.5f ? edgePush + GameClock.Step : 0f;
-        if (edgePush > 0.3f)
-        {
-            edgePush = 0f;
-            var from = boat.transform.TransformPoint(feet);
-            var beyond = Ahead(from, boat.transform.TransformDirection(over), boat, true, out var to, out _);
-            if (beyond == Beyond.Water)
-            {
-                Leap(over, Running && Carrying == 0);
-                return;
-            }
-            if (to.y - from.y < 0.4f)
-            {
-                Leap(over, false);
-                return;
-            }
-        }
-        feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
-        feet.x = Mathf.Clamp(feet.x, -half, half);
-        feet.y = Floor(d);
-    }
-
-    float edgePush;
-
-    [Header("Keeping your feet")]
-    [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]
-    public float slipRaft = 0.34f, slipHull = 0.5f;
-    [Tooltip("Sitting or lying on a deck: how far it must tip before it tips you up onto your feet (the sine of the angle).")]
-    public float slipSeated = 0.5f;
-    [Tooltip("Never slides or falls (for a test's pictures in a gale).")]
-    public bool surefooted;
-    /// <summary>Sliding down a tipped deck now; and when it last went over the side that way.</summary>
-    public bool Sliding { get; private set; }
-    public float Overboard { get; private set; } = -100f;
-
-    void Clear()
-    {
-        HasTiller = Bailing = false;
-        Steer = Throttle = OarPort = OarStarboard = Anchoring = 0f;
-    }
-
-    void FindLookingAt()
-    {
-        LookingAt = null;
-        float best = 14f;
-        var eye = view.transform;
-        foreach (var b in boat.Root.Craft)
-        foreach (var h in b.Handles)
-        {
-            if (!h.isActiveAndEnabled) continue;
-            if (h.HeldBy != null && h.HeldBy != this) continue;
-            if (System.Array.IndexOf(Holding, h) >= 0) continue;
-            var to = h.transform.position - eye.position;
-            if (to.magnitude > reach) continue;
-            float angle = Vector3.Angle(eye.forward, to);
-            if (angle < best)
-            {
-                best = angle;
-                LookingAt = h;
-            }
-        }
-    }
-
-    void Grab(int i, Handle h)
-    {
-        Holding[i] = h;
-        h.HeldBy = this;
-        // (The painter taken up from its coil: a boat made fast is cast off.)
-        if (h.grip == Grip.Painter && boat != null && boat.TiedTo != null) boat.MakeFast(null, 0f);
-    }
-
-    void LetGo(int i)
-    {
-        var h = Holding[i];
-        if (h == null) return;
-        Holding[i] = null;
-        h.HeldBy = null;
-        if (h.grip == Grip.Spar && boat != null && PutSpar(h)) return;
-        // The painter let go looking at a post within its reach: the boat is made fast there, on a line as long
-        // as from the bow to the post now; anywhere else it goes back to its coil at the bow.
-        if (h.grip == Grip.Painter && boat != null)
-        {
-            if (tieTo != null) boat.MakeFast(tieTo, (tieTo.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude);
-            h.transform.localPosition = h.Rest;
-            TieAt = null;
-            tieTo = null;
-            return;
-        }
-        // A bucket or a spar is put down where you are.
-        if (h.carried && boat != null)
-        {
-            h.Rest = feet + new Vector3(0.25f, 0.05f, 0.2f);
-            h.transform.localPosition = h.Rest;
-        }
-    }
-
-    // A spar let go where it's needed: on a broken mast's step it's a new mast; across to a boat
-    // alongside (where you look) it's a beam lashing the two together. Used, it's gone from the bottom
-    // of the boat. Anywhere else it's put down.
-    bool PutSpar(Handle spar)
-    {
-        var eye = view.transform;
-        foreach (var b in boat.Root.Craft)
-        {
-            if (!b.MastBroken) continue;
-            var foot = b.MastFoot;
-            var to = foot - eye.position;
-            if (to.magnitude < reach + 1.5f && Vector3.Angle(eye.forward, to) < 25f) // a spar reaches further than a hand
-            {
-                b.StepMast();
-                Use(spar, "You step the spar: a new mast. Raise the sail on the halyard.");
-                return true;
-            }
-        }
-        // The first boat the eye meets past this one.
-        var hits = Physics.RaycastAll(eye.position, eye.forward, 8f);
-        System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
-        foreach (var hit in hits)
-        {
-            var other = hit.collider.GetComponentInParent<Boat>();
-            if (other == null || other == boat) continue;
-            var (done, said) = Boat.Lash(boat, other);
-            if (done) Use(spar, said);
-            else Say(said);
-            return done;
-        }
-        return false;
-    }
-
-    void Use(Handle spar, string said)
-    {
-        spar.GetComponentInParent<Boat>()?.Handles.Remove(spar);
-        spar.gameObject.SetActive(false);
-        Say(said);
-    }
-
-    void Say(string said)
-    {
-        Said = said;
-        SaidAt = GameClock.Time;
     }
 
     void LateUpdate()

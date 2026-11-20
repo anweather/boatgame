@@ -9,6 +9,18 @@ actions: D7, `docs/adr/0007-two-hands-few-actions.md`.
 
 In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 
+- **Its files** (B170): `Sailor.cs` keeps the state, the order of each frame's steps (`Update`), boarding, the view
+  kept out of the hulls and the camera (`LateUpdate`); `SailorFeet.cs` stepping, diving or jumping off an edge,
+  walking, wading, swimming, climbing aboard, resting; `SailorInWater.cs` the dive and hanging on to a boat's side;
+  `SailorHands.cs` keeping room, what the held things do, taking hold and letting go. One class (`partial`).
+- **What the player means, as data** (B170): each frame `Sailor.Update` reads one `SailorIntent` (move, look, each
+  hand, jump, rest, running held or toggled, and from a test a thing to take and a place to look at). The keyboard,
+  mouse and gamepad give it (`DeviceIntent`, an `IIntentSource`, with the settings and invert-Y); a test's or the
+  scripted run's hooks (`TestTake`, `TestLook`, `TestLookAndHold`, `TestClose`, `TestHands`, `TestMove`, `TestRun`,
+  `TestHaul`, `TestHang`, `TestJump`, `TestRest`) set a `ScriptedIntent` laid over it in two steps, as before (the
+  thing to take, which Sailor takes, then the hands and the look, which need to know if the left hand holds); then
+  `MenuGate` stills hands and feet while the menu is open. `SailorIntent`, `ScriptedIntent`, `MenuGate` and `Grip`
+  are plain C# in the core (`SailorIntentTests`).
 - **Aboard:** it slides off a deck tilted past 20 degrees on a raft, 30 on a
   hull, unless a hand is on something fixed; it steps aside from crew nearer
   than 0.45 m (`KeepRoom`).

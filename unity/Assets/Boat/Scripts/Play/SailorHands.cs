@@ -1,0 +1,240 @@
+using UnityEngine;
+
+// The player's hands (B170, split from Sailor.cs): keeping room among the crew, what the held things do with the move keys (the tiller, the oars, the lines, the bucket, the anchor), taking hold and letting go, a spar put where it is needed.
+public partial class Sailor
+{
+    public const float Room = 0.45f, SteppingAside = 1f;
+
+    void KeepRoom()
+    {
+        var away = Vector3.zero;
+        void From(Vector3 other)
+        {
+            var d = feet - other;
+            d.y = 0f;
+            float m = d.magnitude;
+            if (m >= Room) return;
+            var dir = m > 1e-3f ? d / m : Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward;
+            away += dir * (Room - m);
+        }
+        foreach (var c in boat.Crew)
+            if (!ReferenceEquals(c, this) && !(c is NetSailor)) From(c.Place);
+        foreach (var o in NetSailor.All)
+            if (o != null && !o.IsOwner && !o.InWater && o.OnBoat == boat) From(o.Place);
+        if (away.sqrMagnitude > 1e-8f) feet += Vector3.ClampMagnitude(away, SteppingAside * GameClock.Step);
+    }
+
+    void Work(Vector2 move)
+    {
+        Clear();
+        bool anchored = false, portOar = false, starboardOar = false;
+        var sail = boat.Sail;
+        foreach (var h in Holding)
+        {
+            if (h == null) continue;
+            switch (h.grip)
+            {
+                case Grip.Tiller:
+                    HasTiller = true;
+                    Steer = move.x;
+                    Throttle = h.motor ? move.y : 0f;
+                    anchored = true;
+                    break;
+                case Grip.Oar:
+                    if (h.side < 0) portOar = true; else starboardOar = true;
+                    anchored = true;
+                    break;
+                case Grip.Sheet:
+                    sail.sheet = Mathf.Clamp(sail.sheet + move.y * 30f * GameClock.Step, sail.minBoom, sail.maxBoom);
+                    anchored = true;
+                    break;
+                case Grip.Halyard:
+                    sail.set = Mathf.Clamp01(sail.set + move.y * 0.35f * GameClock.Step);
+                    anchored = true;
+                    break;
+                case Grip.Bucket:
+                    Bailing = Mathf.Abs(move.y) > 0.3f;
+                    break;
+                case Grip.Anchor:
+                    Anchoring = move.y;
+                    anchored = true;
+                    break;
+            }
+        }
+        float turn = portOar && starboardOar ? move.x : 0f;
+        if (portOar) OarPort = Mathf.Clamp(move.y + turn, -1f, 1f);
+        if (starboardOar) OarStarboard = Mathf.Clamp(move.y - turn, -1f, 1f);
+
+        Sliding = false;
+        if (anchored) return;
+        var d = boat.design;
+        if (Rest.Seated(Pose))
+        {
+            var tipped = boat.transform.InverseTransformDirection(Vector3.down);
+            if (surefooted || new Vector2(tipped.x, tipped.z).magnitude <= slipSeated)
+            {
+                feet.y = Floor(d);
+                return;
+            }
+            StandUp();
+        }
+        var walked = Vector3.zero;
+        if (!Bailing)
+        {
+            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
+            feet += walked;
+        }
+        KeepRoom();
+        var down = boat.transform.InverseTransformDirection(Vector3.down);
+        var slope = new Vector3(down.x, 0f, down.z);
+        float steep = slope.magnitude, slipAt = d.awash ? slipRaft : slipHull;
+        float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
+        if (!surefooted && steep > slipAt)
+        {
+            Sliding = true;
+            feet += slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * GameClock.Step);
+            bool past = Mathf.Abs(feet.x) > half || Mathf.Abs(feet.z) > d.length * 0.42f;
+            if (past && steep > slipAt + (d.awash ? 0f : 0.14f))
+            {
+                Sliding = false;
+                Overboard = GameClock.Time;
+                Leave(slope);
+                return;
+            }
+        }
+        float end = d.length * 0.42f;
+        var over = new Vector3(Mathf.Abs(feet.x) >= half - 0.005f && walked.x * feet.x > 0f ? Mathf.Sign(feet.x) : 0f, 0f,
+            Mathf.Abs(feet.z) >= end - 0.005f && walked.z * feet.z > 0f ? Mathf.Sign(feet.z) : 0f);
+        edgePush = over != Vector3.zero && move.magnitude > 0.5f ? edgePush + GameClock.Step : 0f;
+        if (edgePush > 0.3f)
+        {
+            edgePush = 0f;
+            var from = boat.transform.TransformPoint(feet);
+            var beyond = Ahead(from, boat.transform.TransformDirection(over), boat, true, out var to, out _);
+            if (beyond == Beyond.Water)
+            {
+                Leap(over, Running && Carrying == 0);
+                return;
+            }
+            if (to.y - from.y < 0.4f)
+            {
+                Leap(over, false);
+                return;
+            }
+        }
+        feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
+        feet.x = Mathf.Clamp(feet.x, -half, half);
+        feet.y = Floor(d);
+    }
+
+    float edgePush;
+
+    [Header("Keeping your feet")]
+    [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]
+    public float slipRaft = 0.34f, slipHull = 0.5f;
+    [Tooltip("Sitting or lying on a deck: how far it must tip before it tips you up onto your feet (the sine of the angle).")]
+    public float slipSeated = 0.5f;
+    [Tooltip("Never slides or falls (for a test's pictures in a gale).")]
+    public bool surefooted;
+    public bool Sliding { get; private set; }
+    public float Overboard { get; private set; } = -100f;
+
+    void Clear()
+    {
+        HasTiller = Bailing = false;
+        Steer = Throttle = OarPort = OarStarboard = Anchoring = 0f;
+    }
+
+    void FindLookingAt()
+    {
+        LookingAt = null;
+        float best = 14f;
+        var eye = view.transform;
+        foreach (var b in boat.Root.Craft)
+        foreach (var h in b.Handles)
+        {
+            if (!h.isActiveAndEnabled) continue;
+            if (h.HeldBy != null && h.HeldBy != this) continue;
+            if (System.Array.IndexOf(Holding, h) >= 0) continue;
+            var to = h.transform.position - eye.position;
+            if (to.magnitude > reach) continue;
+            float angle = Vector3.Angle(eye.forward, to);
+            if (angle < best)
+            {
+                best = angle;
+                LookingAt = h;
+            }
+        }
+    }
+
+    void Grab(int i, Handle h)
+    {
+        Holding[i] = h;
+        h.HeldBy = this;
+        if (h.grip == Grip.Painter && boat != null && boat.TiedTo != null) boat.MakeFast(null, 0f);
+    }
+
+    void LetGo(int i)
+    {
+        var h = Holding[i];
+        if (h == null) return;
+        Holding[i] = null;
+        h.HeldBy = null;
+        if (h.grip == Grip.Spar && boat != null && PutSpar(h)) return;
+        if (h.grip == Grip.Painter && boat != null)
+        {
+            if (tieTo != null) boat.MakeFast(tieTo, (tieTo.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude);
+            h.transform.localPosition = h.Rest;
+            TieAt = null;
+            tieTo = null;
+            return;
+        }
+        if (h.carried && boat != null)
+        {
+            h.Rest = feet + new Vector3(0.25f, 0.05f, 0.2f);
+            h.transform.localPosition = h.Rest;
+        }
+    }
+
+    bool PutSpar(Handle spar)
+    {
+        var eye = view.transform;
+        foreach (var b in boat.Root.Craft)
+        {
+            if (!b.MastBroken) continue;
+            var foot = b.MastFoot;
+            var to = foot - eye.position;
+            if (to.magnitude < reach + 1.5f && Vector3.Angle(eye.forward, to) < 25f)
+            {
+                b.StepMast();
+                Use(spar, "You step the spar: a new mast. Raise the sail on the halyard.");
+                return true;
+            }
+        }
+        var hits = Physics.RaycastAll(eye.position, eye.forward, 8f);
+        System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+        foreach (var hit in hits)
+        {
+            var other = hit.collider.GetComponentInParent<Boat>();
+            if (other == null || other == boat) continue;
+            var (done, said) = Boat.Lash(boat, other);
+            if (done) Use(spar, said);
+            else Say(said);
+            return done;
+        }
+        return false;
+    }
+
+    void Use(Handle spar, string said)
+    {
+        spar.GetComponentInParent<Boat>()?.Handles.Remove(spar);
+        spar.gameObject.SetActive(false);
+        Say(said);
+    }
+
+    void Say(string said)
+    {
+        Said = said;
+        SaidAt = GameClock.Time;
+    }
+}

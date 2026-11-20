@@ -39,7 +39,7 @@ async function begin() {
   await editor.command('editor.playmode start', ['--run-in-background', 'true']);
   await ready();
 }
-const RAFT = 'var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>(); var s = Sailor.Mine; var c = Castaway.Instance; var home = IslandPlan.Home(1); var wreck = IslandPlan.Wreck(1); var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField("testGrip", B).SetValue(s, null); raft.row = 0f; raft.steer = 0f;';
+const RAFT = 'var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>(); var s = Sailor.Mine; var c = Castaway.Instance; var home = IslandPlan.Home(1); var wreck = IslandPlan.Wreck(1); s.Scripted.grip = null; raft.row = 0f; raft.steer = 0f;';
 const fromVillage = 'var q = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); raft.Body.rotation = q; raft.transform.rotation = q;';
 
 try {
@@ -49,9 +49,9 @@ try {
   await begin();
   say(execFileSync('git', ['-C', root, 'log', '--oneline', '-1'], { encoding: 'utf8' }).trim().slice(0, 70));
 
-  await r('var s = Sailor.Mine; var c = Castaway.Instance; s.TestLook(() => c.Site + UnityEngine.Vector3.up); var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField("testMove", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField("testHold", B).SetValue(s, 2); Probe.Instance.Begin("1 walk down the beach to the frame", UnityEngine.Vector3.zero); return 1;');
+  await r('var s = Sailor.Mine; var c = Castaway.Instance; s.TestLook(() => c.Site + UnityEngine.Vector3.up); s.Scripted.move = new UnityEngine.Vector2(0f, 1f); s.Scripted.hold = 2; Probe.Instance.Begin("1 walk down the beach to the frame", UnityEngine.Vector3.zero); return 1;');
   await leg(8);
-  await r('var s = Sailor.Mine; var B = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Sailor).GetField("testMove", B).SetValue(s, UnityEngine.Vector2.zero); s.TestLook(() => null); return 1;');
+  await r('var s = Sailor.Mine; s.Scripted.move = UnityEngine.Vector2.zero; s.TestLook(() => null); return 1;');
 
   await r('Probe.Instance.BodyTour(); return 1;');
   await finished(40, 3);
@@ -75,7 +75,7 @@ try {
   await hleg();
   await r('Probe.Instance.Overboard(true, true, 8f); return 1;');
   await hleg();
-  await r(`${RAFT} c.SkipToSea(); s.Strand(raft.transform.position + raft.transform.right * 3f - UnityEngine.Vector3.up * 1.5f, 0f); s.TestLook(() => raft.transform.position - UnityEngine.Vector3.up * 0.6f); typeof(Sailor).GetField("testMove", B).SetValue(s, new UnityEngine.Vector2(0f, 1f)); typeof(Sailor).GetField("testHold", B).SetValue(s, 2); Probe.Instance.Begin("8 swimming at and under the raft", UnityEngine.Vector3.zero); Probe.Instance.Hurry(4f, 20f); return 1;`);
+  await r(`${RAFT} c.SkipToSea(); s.Strand(raft.transform.position + raft.transform.right * 3f - UnityEngine.Vector3.up * 1.5f, 0f); s.TestLook(() => raft.transform.position - UnityEngine.Vector3.up * 0.6f); s.Scripted.move = new UnityEngine.Vector2(0f, 1f); s.Scripted.hold = 2; Probe.Instance.Begin("8 swimming at and under the raft", UnityEngine.Vector3.zero); Probe.Instance.Hurry(4f, 20f); return 1;`);
   await hleg();
 
   const before = (await editor.errors()).length;

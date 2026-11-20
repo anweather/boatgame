@@ -1,0 +1,41 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// The player's intent from the keyboard, the mouse and the gamepad (B170): WASD or the left stick to move, the mouse or the right stick to look (by the player's settings, upside down if asked), the mouse's buttons or the triggers for the hands, Space, X or the south button to jump, C or the east button to rest, Shift held or the left stick pressed to run. A click takes the mouse back when the menu is shut (Esc is the menu's).
+public sealed class DeviceIntent : IIntentSource
+{
+    readonly Sailor sailor;
+
+    public DeviceIntent(Sailor sailor) => this.sailor = sailor;
+
+    public SailorIntent Read()
+    {
+        var kb = Keyboard.current;
+        var mouse = Mouse.current;
+        var pad = Gamepad.current;
+        var i = new SailorIntent
+        {
+            jump = kb != null && (kb.spaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame,
+            rest = kb != null && kb.cKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame,
+        };
+        if (kb != null) i.move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
+        if (mouse != null)
+        {
+            if (Cursor.lockState == CursorLockMode.Locked) i.look += mouse.delta.ReadValue() * sailor.MouseTurn;
+            else if (mouse.leftButton.wasPressedThisFrame && !PauseMenu.Open) Cursor.lockState = CursorLockMode.Locked;
+            i.left |= mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
+            i.right |= mouse.rightButton.isPressed;
+        }
+        if (pad != null)
+        {
+            i.move += pad.leftStick.ReadValue();
+            i.look += pad.rightStick.ReadValue() * (sailor.padLook * Settings.Pad) * GameClock.Step * new Vector2(1f, 1f);
+            i.left |= pad.leftTrigger.ReadValue() > 0.4f;
+            i.right |= pad.rightTrigger.ReadValue() > 0.4f;
+            i.runToggled = pad.leftStickButton.wasPressedThisFrame;
+        }
+        i.runHeld = kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
+        if (Settings.InvertY) i.look.y = -i.look.y;
+        return i;
+    }
+}
