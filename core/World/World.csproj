@@ -22,6 +22,7 @@
     <Compile Include="$(Game)Look/PalmGroves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GroundLayers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GrassPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/GroundPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/BeachPlants.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/InlandPlants.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/ForestTrees.cs" Link="Game/%(Filename)%(Extension)" />

@@ -207,6 +207,12 @@ and the sailing word follows once in brackets.
   of: a lever for the tiller, arrows for the sail ropes, an anchor, an open
   hand for a crew mate in the water (B08). No words.
 
+**Ground's colours**
+: The colours an island's ground is drawn in (B149, `GroundPalette`): the home island's pale sand, green grass and
+  brown rock, and the forest island's own: black volcanic sand, deep moss and fern, dark earth and dark wet basalt,
+  its cliffs jointed into columns; wet under its trees (darker, glossy rock, puddles in the hollows), its grass short
+  and sparse.
+
 **Ground's layers**
 : What an island's grass is like from place to place (B93): lush and deep
   green in hollows and under the palms, dry and gold-green on ridges, the

@@ -6,6 +6,9 @@
 // and keeps the sky's light off the ground under each crown (g).
 // The grass in layers (B93, GroundLayers.hlsl): lush, dry and bare earth from the island's layer map.
 // The grass's colour moves with the wind (B98, GrassWind.hlsl): bands of the blades' pale side running downwind.
+// Each island its own colours (B149, GroundPalette): the forest island's black sand, moss, fern and dark basalt come
+// in a property block, with how wet it is (_Wet): darker damp ground, glossy rock and puddles in the flat hollows;
+// its cliffs jointed into basalt columns (_Columns).
 Shader "Boat/Land"
 {
     Properties
@@ -23,6 +26,8 @@ Shader "Boat/Land"
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
         _FarAirOn ("Hazed by the far air", Float) = 0
+        _Wet ("How wet the ground is", Float) = 0
+        _Columns ("Basalt columns in the cliffs", Float) = 0
     }
     SubShader
     {
@@ -61,7 +66,7 @@ Shader "Boat/Land"
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn;
         float4 _PalmShadeRect, _GroundLayersRect;
-        float _FarAirOn;
+        float _FarAirOn, _Wet, _Columns;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -152,6 +157,11 @@ Shader "Boat/Land"
                 // Rock where it is steep, and where the mesh says so (the rocks in the water).
                 float bare = GroundBare(input.color.g, n.y, rough, p.y);
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
+                float2 jointed = q * 0.55 + float2(0.5 * fmod(floor(q.y * 0.55), 2.0), 0.0);
+                float2 inCell = frac(jointed);
+                float joint = smoothstep(0.09, 0.0, min(min(inCell.x, 1.0 - inCell.x), min(inCell.y, 1.0 - inCell.y)));
+                float face = _Columns * bare * (1.0 - smoothstep(0.3, 0.6, n.y));
+                color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                 color = lerp(color, trodden, worn);
@@ -160,6 +170,12 @@ Shader "Boat/Land"
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
                 color *= 1.0 - palmShade.r;
+                float hollow = GroundLayerMap(q, _GroundLayersRect).r;
+                float flat = smoothstep(0.93, 0.985, n.y);
+                float puddle = _Wet * flat * smoothstep(0.62, 0.8, hollow + (Noise(q * 0.35) - 0.5) * 0.35) * smoothstep(1.2, 2.0, p.y) * (1.0 - worn);
+                float damp = _Wet * saturate(green + bare + palmShade.g * 2.0);
+                color *= lerp(1.0, 0.72, damp);
+                color = lerp(color, color * 0.35, puddle);
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 // The sun, through the clouds over this ground; and under water (seen from under it, on a
@@ -175,7 +191,7 @@ Shader "Boat/Land"
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * (1.0 - palmShade.g);
                 float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral);
                 float3 view = normalize(_WorldSpaceCameraPos - p);
-                float sheen = shine * sandy;
+                float sheen = max(shine * sandy, max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
                 // (Seen from under the water, the ground fades into the water as it looks that way: dark
                 // looking down, lighter looking up, not one colour all round.)

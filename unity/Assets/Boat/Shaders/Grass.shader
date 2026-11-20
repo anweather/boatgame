@@ -2,6 +2,7 @@
 // stacked just above it, each cut into blade tips scattered on three unrelated lattices, in tufts and thin patches,
 // coloured from the ground's layers, leaning and swaying with the wind over the grass (GrassWind.hlsl), thinning out
 // with distance and none where the land has no grass.
+// On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 Shader "Boat/Grass"
 {
     Properties
@@ -16,6 +17,7 @@ Shader "Boat/Grass"
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
         _GrassShell ("Shell's height", Float) = 0.5
         _GrassSlab ("Shell's depth", Float) = 0.125
+        _GrassLook ("How tall and thick, by island", Vector) = (1, 1, 0, 0)
     }
     SubShader
     {
@@ -45,6 +47,7 @@ Shader "Boat/Grass"
             half4 _Grass, _Lush, _Dry, _Earth;
             float4 _PalmShadeRect, _GroundLayersRect;
             float _GrassShell, _GrassSlab;
+            float4 _GrassLook;
             CBUFFER_END
 
             struct Attributes
@@ -84,7 +87,7 @@ Shader "Boat/Grass"
                 GrassWindHere wind = GrassWindAt(q, ground.xz);
                 float h = _GrassShell;
                 float grown = (0.75 + 0.25 * layer.lush) * (1.0 - 0.33 * layer.dry) * lerp(0.3, 1.0, smoothstep(0.15, 0.85, cover)) * saturate(0.62 + 0.55 * clump);
-                float tall = _GrassSway.y * grown;
+                float tall = _GrassSway.y * grown * _GrassLook.x;
                 float sway = sin(_GrassSway.x + dot(ground.xz, wind.way) * 0.9 + rough * 6.0) * (0.15 + 0.35 * saturate(wind.speed / 8.0));
                 float lay = (0.12 + 1.1 * wind.bend + 0.25 * sway) * tall * (0.5 + 0.9 * grown) * h * h;
                 float3 p = ground + n * (tall * h * (1.0 - (0.25 + 0.3 * grown) * wind.bend)) + float3(wind.way.x, 0.0, wind.way.y) * lay;
@@ -96,7 +99,7 @@ Shader "Boat/Grass"
                 Light light = GetMainLight();
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
                 float green = GroundGreen(input.positionOS.y, n.y, rough, GroundNoise(q * 0.06)) - 0.25;
-                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
+                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 o.normalWS = n;
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);

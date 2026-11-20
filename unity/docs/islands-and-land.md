@@ -141,6 +141,22 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   colony does. `ForestCapTests`, `ForestFarTests` (core). Pictures: `node tools/sky.mjs <folder>
   tools/forest-far-views.txt` (from the dock, the crossing's middle, 1.4 km off, 20 km off, its weather side and its
   cliffs; by day and dusk, damp and dry air).
+- **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an
+  island's colours by its kind: `Home` is the land material's own (every island but the forest island draws as before),
+  `Forest` (`IslandKind.Tall`) black sand, moss (`_Grass`, `_Lush`), fern-green (`_Dry`), dark humus (`_Earth`), dark
+  basalt (`_Rock`), how wet (`_Wet` 1), the shell grass's height and cover (`_GrassLook` 0.35, 0.35) and basalt
+  joints (`_Columns` 1). `Islands` sets them in the ground's and the grass's property blocks. `Land.shader` with
+  `_Wet`: the ground under grass, rock and the trees' shade 0.72 as bright and glossy (rock most), puddles where the
+  layer map's hollow is deep on flat ground (dark, mirroring the sky); with `_Columns` steep rock is cut into 1.8 m
+  cells along the ground's plan, each its own tone with dark joints, so a cliff shows columns. `Grass.shader`'s
+  `_GrassLook` (1, 1 by default: unchanged elsewhere). **Its rocks** (`IslandRocks`, `Kind.Column`, `Kind.Block`): on
+  the forest island no round boulders or outcrops: at the waterline under a cliff (`WaterlineFrom` -4 to
+  `WaterlineTo` 4 m, the top at least `AboveTheSea` out of the water) and at the foot of steep ground, hexagonal
+  columns (1 to 2 m across, 2 to 4.5 times as tall, in clumps of two to four) and tumbled blocks; blocks on the
+  steep slopes and the high ground; pebbles on the beach as elsewhere (seed 1: 1,016 rocks, 450 columns, 534 blocks,
+  25 at the waterline, `MostTall` 1,600). `GroundPaletteTests` (core), `RockTests.TheForestIslandHas...`. Pictures:
+  `node tools/sky.mjs <folder> tools/forest-ground-views.txt` (the forest island's cove, floor and cliff's foot
+  beside the home island's beach, slope and shore). Not built: mist in the valley (B149's item 2), ferns as plants.
 - **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
   island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
   ground lies below its surroundings, blurred over `HollowReach`, 24 m: full at `HollowDeep`, 2.5 m), g dry (ridges

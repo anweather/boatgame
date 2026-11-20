@@ -193,7 +193,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B147 | The forest island: its place and its shape (the second island) | M | done | builder (cloud) |  |  | `docs/backlog/B147-the-forest-island-its-place-and-its-shape.md` |
 | B148 | The forest island seen from far off: a dark peak under its own cloud (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B148-the-forest-island-seen-from-far-off-a-dark-peak.md` |
-| B149 | The forest island's ground: black sand, dark rock, moss and fern (the second island) | S | doing | builder (pc) | B147 |  | `docs/backlog/B149-the-forest-island-s-ground-black-sand-dark-rock.md` |
+| B149 | The forest island's ground: black sand, dark rock, moss and fern (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B149-the-forest-island-s-ground-black-sand-dark-rock.md` |
 | B150 | The tall forest: straight timber trees and the resin trees (the second island) | M | done | builder (pc) | B147 |  | `docs/backlog/B150-the-tall-forest-straight-timber-trees-and-the-re.md` |
 | B151 | The waterfall and the stream (the second island) | S | ready | builder (pc) | B147 |  | `docs/backlog/B151-the-waterfall-and-the-stream.md` |
 | B152 | Timber and resin to gather and bring home (the second island) | M | ready | builder (mac) | B150 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |

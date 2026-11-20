@@ -46,6 +46,7 @@
     <Compile Include="$(Game)../Editor/Tests/ForestFarTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/ForestShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/FrondPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/GroundPaletteTests.cs" Link="Game/%(Filename)%(Extension)" />
     <None Include="editor-numbers.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

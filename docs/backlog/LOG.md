@@ -4768,3 +4768,30 @@ entry is in `docs/backlog/README.md`.
     sea's drawn surface at the worst point.
 - Not proved: how the ridges look to a person; the sky is so dark under a great storm that the stills are dim.
 - Found on the way: the Editor's EditMode tests now take about 20 minutes on the PC (the long forest tests run there).
+
+## B149 The forest island's ground: black sand, dark rock, moss and fern (2026-11-20, Done)
+
+- Did: each island its own ground colours (`Look/GroundPalette`, core): every island but the forest island draws as
+  before; the forest island's are black sand, deep moss and fern-green, dark humus and dark basalt, set in the ground's
+  and the grass's property blocks by `Islands`. `Land.shader` gained `_Wet` (the ground under grass, rock and the
+  trees' shade darker and glossy, rock most; puddles in the flat hollows of the layer map, dark and mirroring the sky)
+  and `_Columns` (steep rock cut into 1.8 m cells, each its own tone with dark joints, so the cliffs read as columnar
+  basalt); `Grass.shader` `_GrassLook` (the forest's shell grass 0.35 as tall and as thick). `IslandRocks` on the
+  forest island: no round boulders or outcrops; hexagonal columns in clumps and tumbled blocks at the waterline under
+  the cliffs and at the foot of steep ground, blocks on the slopes; pebbles on the beach as elsewhere.
+- Proved: pictures beside the same views on the home island (`docs/backlog/pictures/B149/`, `tools/forest-ground-views.txt`):
+  `beach-forest-vs-home.jpg` (the cove's black sand; the home island's beach), `floor-forest-vs-home.jpg` (the forest
+  floor at 11 h; the home island's slope), `shore-forest-vs-home.jpg` (the lee cliff's foot from the water; the home
+  island from the sea), `forest-floor-afternoon.jpg`, `forest-cove-blocks.jpg`. Rocks, seed 1 (`RockTests.Table(1)`):
+  the forest island 1,016 (450 columns, 534 blocks, 32 pebbles, none round), 25 at the cliffs' waterline; every other
+  island's rocks as before. Frame rate, 2560x1440, median of three, the Editor closed, against the tip's build benched
+  the same hour: island 289.0 (tip 288.3, +0.2%), forest-under 333.6 (322.5, +3.4%), forest-sea 289.2 (290.4, -0.4%).
+- Layers: lint (no errors); compile; EditMode tests (58 classes, all passed; `GroundPaletteTests`,
+  `RockTests.TheForestIslandHasDarkColumnsAndTumbledBlocksAtTheCliffsFoot` new); `dotnet test core` 313 passed; the
+  quick scripted run (hash ac9ef4ee3021, as kept; line 0 upright; only the slowest frames moved, not kept); frame
+  rate (above). Two players skipped: nothing shared or saved changed, no new MonoBehaviour.
+- Not proved: how it looks to a person. Not built: mist in the valley (Build item 2's last part) and ferns as plants
+  (fern-green is a colour of the ground and the shell grass); few columns stand at the sea cliffs' foot (25), as the
+  lee cliffs fall straight into 6 m of water: the columns show mostly as the joints in the cliff faces. The black sand
+  under the shore's wetting reads dark grey-brown.
+- Found on the way: none.

@@ -9,10 +9,11 @@ using UnityEngine;
 // far off only the big ones are drawn.
 public static class IslandRocks
 {
-    public enum Kind { Outcrop, Boulder, Scree, Stone }
+    public enum Kind { Outcrop, Boulder, Scree, Stone, Column, Block }
 
     public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f, PathClear = 0.6f, TopClear = 1.6f, BesideEvery = 9f;
-    public const int Most = 700;
+    public const int Most = 700, MostTall = 1600;
+    public const float WaterlineFrom = -4f, WaterlineTo = 4f, AboveTheSea = 0.6f;
 
     public static bool Hidden { get; set; }
 
@@ -54,11 +55,11 @@ public static class IslandRocks
             float Ground(Vector2 l) => GroundAt(heights, n, step, half, l);
             int cells = Mathf.FloorToInt(half * 2f / Cell), index = 0;
             for (int cz = 0; cz < cells; cz++)
-                for (int cx = 0; cx < cells && made.rocks.Count < Most; cx++, index++)
+                for (int cx = 0; cx < cells && made.rocks.Count < MostOf(plan); cx++, index++)
                 {
                     var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
                     float h = Ground(local);
-                    if (h < 0.35f) continue;
+                    if (h < (plan.kind == IslandKind.Tall ? WaterlineFrom : 0.35f)) continue;
                     var normal = NormalAt(Ground, local);
                     float slope = Mathf.Sqrt(1f / (normal.y * normal.y) - 1f);
                     if (!Choose(plan, local, h, slope, peak, Ground, U(plan, index, 3), out var kind)) continue;
@@ -70,6 +71,7 @@ public static class IslandRocks
                     var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
                     if (!Lay(plan.seed * 7919 + index, kind, local, size, turn, Ground, verts, tris, out var rock)) continue;
                     made.rocks.Add(rock);
+                    if (kind == Kind.Column) Beside(plan, index, rock, made, clearOf, Ground, verts, tris);
                 }
             if (plan.path != null) BesideThePath(plan, made, clearOf, Ground, verts, tris);
         }
@@ -97,6 +99,26 @@ public static class IslandRocks
         return made;
     }
 
+    static int MostOf(IslandPlan plan) => plan.kind == IslandKind.Tall ? MostTall : Most;
+
+    static void Beside(IslandPlan plan, int index, Rock first, Made made, List<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    {
+        int more = 1 + Mathf.FloorToInt(U(plan, index, 9) * 3f);
+        float start = U(plan, index, 10) * 360f;
+        for (int k = 0; k < more && made.rocks.Count < MostOf(plan); k++)
+        {
+            int sub = index * 8 + k + 1;
+            float a = (start + k * 60f + (U(plan, sub, 11) - 0.5f) * 20f) * Mathf.Deg2Rad;
+            var size = new Vector3(first.size.x * Mathf.Lerp(0.8f, 1.15f, U(plan, sub, 12)), 0f, 0f);
+            size.y = first.size.y * Mathf.Lerp(0.45f, 1.1f, U(plan, sub, 13));
+            size.z = size.x;
+            var local = new Vector2(first.at.x, first.at.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (first.size.x + size.x) * 0.47f;
+            if (!Clear(plan, local, clearOf) || !OffThePath(plan, local, size.x)) continue;
+            var turn = Quaternion.Euler(0f, U(plan, sub, 14) * 60f, 0f);
+            if (Lay(plan.seed * 7919 + 500000 + sub, Kind.Column, local, size, turn, ground, verts, tris, out var rock)) made.rocks.Add(rock);
+        }
+    }
+
     static float U(IslandPlan plan, int index, int salt) => Islands.Unit(plan.seed * 31 + salt * 1013, 700000 + index);
 
     static Vector3 NormalAt(System.Func<Vector2, float> ground, Vector2 local)
@@ -113,6 +135,7 @@ public static class IslandRocks
         var world = plan.centre + local;
         float clump = Mathf.Clamp01(IslandPlan.Noise(world * 0.035f + new Vector2(311f, 97f)) * 1.6f + 0.5f);
         clump *= clump;
+        if (plan.kind == IslandKind.Tall && TallKind(ground, local, h, slope, peak, roll, clump, out kind, out bool any)) return any;
         if (h < BeachTop)
         {
             if (slope > 0.25f) return false;
@@ -145,6 +168,35 @@ public static class IslandRocks
             chance = 0.04f * clump;
         }
         return roll < chance;
+    }
+
+    static bool TallKind(System.Func<Vector2, float> ground, Vector2 local, float h, float slope, float peak, float roll, float clump, out Kind kind, out bool any)
+    {
+        kind = Kind.Block;
+        any = false;
+        bool waterline = h >= WaterlineFrom && h <= WaterlineTo;
+        if (waterline && Foot(ground, local, Mathf.Max(h, 0f)))
+        {
+            kind = roll < 0.5f * clump + 0.1f ? Kind.Column : Kind.Block;
+            any = roll < 0.95f;
+            return true;
+        }
+        if (h < BeachTop) return h < 0.35f;
+        float rise = peak > 0f ? h / peak : 0f;
+        if (Foot(ground, local, h))
+        {
+            kind = roll < 0.25f * (0.3f + clump) ? Kind.Column : Kind.Block;
+            any = roll < 0.55f * (0.3f + clump);
+            return true;
+        }
+        if (slope > 0.45f || rise > 0.55f)
+        {
+            kind = Kind.Block;
+            any = roll < 0.3f * (0.3f + clump);
+            return true;
+        }
+        any = roll < 0.04f * clump;
+        return true;
     }
 
     static bool Foot(System.Func<Vector2, float> ground, Vector2 local, float h)
@@ -232,6 +284,16 @@ public static class IslandRocks
                     float wide = Mathf.Lerp(0.5f, 1.4f, a);
                     return new Vector3(wide, wide * Mathf.Lerp(0.45f, 0.7f, b), wide * Mathf.Lerp(0.7f, 1f, c));
                 }
+            case Kind.Column:
+                {
+                    float wide = Mathf.Lerp(0.9f, 2f, a);
+                    return new Vector3(wide, wide * Mathf.Lerp(1.8f, 4.5f, b), wide);
+                }
+            case Kind.Block:
+                {
+                    float wide = Mathf.Lerp(1f, 3.4f, a * a);
+                    return new Vector3(wide, wide * Mathf.Lerp(0.45f, 0.85f, b), wide * Mathf.Lerp(0.55f, 0.95f, c));
+                }
             default:
                 {
                     float wide = Mathf.Lerp(0.35f, 1.5f, a * a);
@@ -240,7 +302,7 @@ public static class IslandRocks
         }
     }
 
-    static float TiltOf(Kind kind) => kind == Kind.Outcrop ? 0.35f : kind == Kind.Boulder ? 0.5f : 0.7f;
+    static float TiltOf(Kind kind) => kind == Kind.Column ? 0.1f : kind == Kind.Outcrop ? 0.35f : kind == Kind.Boulder ? 0.5f : kind == Kind.Block ? 0.9f : 0.7f;
 
     readonly struct Form
     {
@@ -265,6 +327,8 @@ public static class IslandRocks
     {
         Kind.Outcrop => new Form(7, 4, 0.42f, 0.16f, 0.1f, 0.55f, 0.5f),
         Kind.Boulder => new Form(8, 3, 0.26f, 0.06f, 0.25f, 0.5f, 0.35f),
+        Kind.Column => new Form(6, 2, 0.06f, 0.04f, 0f, 0.04f, 0.12f),
+        Kind.Block => new Form(5, 1, 0.32f, 0.1f, 0f, 0.18f, 0.45f),
         _ => new Form(6, 2, 0.3f, 0.04f, 0.2f, 0.5f, 0.3f),
     };
 
@@ -308,7 +372,7 @@ public static class IslandRocks
         foreach (var p in rows[0])
         {
             var q = Placed(p);
-            if (ground(local + new Vector2(q.x, q.z)) < (kind == Kind.Stone ? 0.2f : FootAbove)) return false;
+            if (ground(local + new Vector2(q.x, q.z)) < (kind == Kind.Stone ? 0.2f : kind == Kind.Column || kind == Kind.Block ? WaterlineFrom - 0.5f : FootAbove)) return false;
         }
         if (kind == Kind.Stone)
         {
@@ -323,6 +387,7 @@ public static class IslandRocks
             if (highest > WashUp.AboveSea - 0.05f && low < WashUp.AboveSea + WashedUpClear) return false;
         }
         if (at.y + Placed(top).y - ground(local) < size.y * 0.45f) return false;
+        if ((kind == Kind.Column || kind == Kind.Block) && at.y + Placed(top).y < AboveTheSea) return false;
         var lowest = Vector3.positiveInfinity;
         foreach (var ring in rows)
             foreach (var p in ring)
@@ -378,7 +443,7 @@ public static class IslandRocks
         var colors = new Color[count];
         foreach (var r in rocks)
         {
-            float bare = r.kind == Kind.Outcrop ? 0.88f : r.kind == Kind.Boulder ? 0.8f : r.kind == Kind.Scree ? 0.92f : 0.82f;
+            float bare = r.kind == Kind.Column || r.kind == Kind.Block ? 0.97f : r.kind == Kind.Outcrop ? 0.88f : r.kind == Kind.Boulder ? 0.8f : r.kind == Kind.Scree ? 0.92f : 0.82f;
             for (int k = 0; k < r.count; k++) colors[r.first + k] = new Color(0f, bare, 0f, 1f);
         }
         return colors;

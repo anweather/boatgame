@@ -54,6 +54,36 @@ public class RockTests
     }
 
     [Test]
+    public void TheForestIslandHasDarkColumnsAndTumbledBlocksAtTheCliffsFoot()
+    {
+        var forest = IslandPlan.Forest(1);
+        var made = Islands.RocksOf(forest, 1, out var heights, out int n, out float step);
+        int columns = 0, blocks = 0, round = 0, atTheFoot = 0, footColumns = 0;
+        foreach (var r in made.rocks)
+        {
+            if (r.kind == IslandRocks.Kind.Column) columns++;
+            else if (r.kind == IslandRocks.Kind.Block) blocks++;
+            else if (r.kind != IslandRocks.Kind.Stone) round++;
+            float h = IslandRocks.GroundAt(heights, n, step, forest.half, new Vector2(r.at.x, r.at.z));
+            if (h <= IslandRocks.WaterlineTo && r.kind != IslandRocks.Kind.Stone)
+            {
+                atTheFoot++;
+                if (r.kind == IslandRocks.Kind.Column) footColumns++;
+            }
+            var fit = FitOf(made, r, heights, n, step, forest.half);
+            Assert.LessOrEqual(fit.worst, Within, $"a {r.kind} at {r.at}, its lowest point {fit.gap:0.00} m from the ground");
+            if (r.kind == IslandRocks.Kind.Column) Assert.Greater(r.size.y, r.size.x * 0.8f, "a column stands taller than it is wide");
+        }
+        TestContext.Out?.WriteLine($"the forest island (seed 1): {made.rocks.Count} rocks, {columns} columns, {blocks} blocks, {round} round ones; {atTheFoot} at the waterline under the cliffs, {footColumns} of them columns");
+        Assert.AreEqual(0, round, "no round boulders or outcrops on the forest island");
+        Assert.Greater(columns, 40, "columns of basalt");
+        Assert.Greater(blocks, 40, "tumbled blocks");
+        Assert.Greater(atTheFoot, 20, "rocks at the cliffs' foot");
+        var again = Islands.RocksOf(IslandPlan.Forest(1), 1, out _, out _, out _);
+        Assert.AreEqual(made.verts.Length, again.verts.Length, "the same every time");
+    }
+
+    [Test]
     public void NoneOnACay()
     {
         Assert.AreEqual(0, Islands.RocksOf(IslandPlan.Wreck(1), 1, out _, out _, out _).rocks.Count, "the starting island");
@@ -91,10 +121,11 @@ public class RockTests
     public static string Table(int seed)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("| Island kind | Islands | Rocks | Outcrops | Boulders | Scree | Stones | Fewest-most on one | Far off | Lowest point from the ground, worst (m) |");
-        sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
+        sb.AppendLine("| Island kind | Islands | Rocks | Outcrops | Boulders | Scree | Stones | Columns | Blocks | Fewest-most on one | Far off | Lowest point from the ground, worst (m) |");
+        sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
         var plans = Seeded(seed);
         plans.Insert(0, IslandPlan.Home(seed));
+        plans.Add(IslandPlan.Forest(seed));
         var rows = new SortedDictionary<string, (int islands, int rocks, int[] kinds, int fewest, int most, int far, float worst)>();
         var seen = new HashSet<Vector2>();
         foreach (var p in plans)
@@ -102,7 +133,7 @@ public class RockTests
             if (!seen.Add(p.centre)) continue;
             string name = p.villageRound > 0f ? "High (home)" : p == IslandPlan.Wreck(seed) ? "Cay (starting island)" : p.kind.ToString();
             var made = Islands.RocksOf(p, seed, out var heights, out int n, out float step);
-            if (!rows.TryGetValue(name, out var row)) row = (0, 0, new int[4], int.MaxValue, 0, 0, 0f);
+            if (!rows.TryGetValue(name, out var row)) row = (0, 0, new int[6], int.MaxValue, 0, 0, 0f);
             row.islands++;
             row.rocks += made.rocks.Count;
             row.fewest = Mathf.Min(row.fewest, made.rocks.Count);
@@ -118,7 +149,7 @@ public class RockTests
         foreach (var kv in rows)
         {
             var r = kv.Value;
-            sb.AppendLine($"| {kv.Key} | {r.islands} | {r.rocks} | {r.kinds[0]} | {r.kinds[1]} | {r.kinds[2]} | {r.kinds[3]} | {r.fewest}-{r.most} | {r.far} | {r.worst:0.00} |");
+            sb.AppendLine($"| {kv.Key} | {r.islands} | {r.rocks} | {r.kinds[0]} | {r.kinds[1]} | {r.kinds[2]} | {r.kinds[3]} | {r.kinds[4]} | {r.kinds[5]} | {r.fewest}-{r.most} | {r.far} | {r.worst:0.00} |");
         }
         return sb.ToString();
     }

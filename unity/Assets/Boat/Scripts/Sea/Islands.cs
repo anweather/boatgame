@@ -35,6 +35,8 @@ public class Islands : MonoBehaviour
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
     static readonly int GrassBandsId = Shader.PropertyToID("_GrassBands"), GrassSwayId = Shader.PropertyToID("_GrassSway");
+    static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
+    static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook");
     static readonly int FarAirOnId = Shader.PropertyToID("_FarAirOn");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
@@ -482,6 +484,24 @@ public class Islands : MonoBehaviour
         return tris;
     }
 
+    static void Colour(MaterialPropertyBlock block, GroundPalette palette, bool ground)
+    {
+        block.SetColor(GrassId, palette.grass);
+        block.SetColor(LushId, palette.lush);
+        block.SetColor(DryId, palette.dry);
+        block.SetColor(EarthId, palette.earth);
+        if (!ground)
+        {
+            block.SetVector(GrassLookId, new Vector4(palette.grassTall, palette.grassCover, 0f, 0f));
+            return;
+        }
+        block.SetColor(SandId, palette.sand);
+        block.SetColor(RockId, palette.rock);
+        block.SetColor(WornId, palette.worn);
+        block.SetFloat(WetId, palette.wet);
+        block.SetFloat(ColumnsId, palette.columns);
+    }
+
     // The island into the scene: its ground near and far, its palms, its depth map; its collider when baked.
     void Raise(Built b, bool atOnce)
     {
@@ -516,6 +536,8 @@ public class Islands : MonoBehaviour
         }
         var shading = new MaterialPropertyBlock();
         if (plan.tall != null) shading.SetFloat(FarAirOnId, 1f);
+        var palette = GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
+        if (palette != null) Colour(shading, palette, true);
         b.layers = new Texture2D(g.layers.width, g.layers.height, TextureFormat.RGBA32, false, true)
         {
             name = "Ground's layers", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
@@ -546,6 +568,7 @@ public class Islands : MonoBehaviour
             block.SetVector(LayersRectId, layersRect);
             if (shadeMap != null) block.SetTexture(PalmShadeId, shadeMap);
             block.SetVector(PalmShadeRectId, shadeRect);
+            if (palette != null) Colour(block, palette, false);
         });
         foreach (var part in farParts) part.SetPropertyBlock(shading);
         var lod = b.root.AddComponent<LODGroup>();
