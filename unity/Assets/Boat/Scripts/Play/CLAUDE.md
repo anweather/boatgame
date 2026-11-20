@@ -68,7 +68,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   under a deck's edge, hanging on, climbing aboard, wading or ashore beside a boat) the eyes are moved out to
   `ViewClear.Clear` (0.17 m) from every boat's hull (`Sailor.ClearOfHulls`), measured against the hull as drawn
   (interpolated), as the physics has it, and where it will be a frame on (its point's speed, at most 0.25 s
-  ahead); eyes already inside go out through the nearest side of its box. Only the view and the body drawn under
+  ahead); eyes already inside go out through the nearest side of its box. The three are taken again, every hull, until
+  none moves the eyes (`ViewClear.Settled`, at most `Rounds` 4; B174): moving out of one log, or out of where a heaving
+  raft will be, could move them into another or into where it is drawn now. Only the view and the body drawn under
   it move: where the player is, and what it can reach, are as before. `ViewClearTests` (also in the core) and
   `node tools/view-clear.mjs [--pictures <folder>]` (in play, fair and storm: swimming at each side and end,
   under the deck's edge, hanging on each side, climbing aboard, over the side 3 m off the beam, the scripted

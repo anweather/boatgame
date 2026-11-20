@@ -5007,3 +5007,24 @@ entry is in `docs/backlog/README.md`.
   not called by the drawing); B95 the vines, sea grass and wrack line drawn on the beaches (`BeachPlants`); B96 the bushes,
   screwpines, ferns and thickets drawn inland, and `Footing` given the stands (`InlandPlants`); B97 the palms' lean,
   crown reach and coconuts drawn (`PalmGroves` already places and `Islands` draws the palms).
+
+## B174 The view stays out of the raft when swimming after a storm (2026-11-20, Done)
+- Did: found why first: at this tip the full scripted run's swim (scene 8, right after the storm scenes) already reads
+  view in something 0.0% and aboard 100% (hash 8d507030ab55, before any change here). The Mac's B37 lays the raft still
+  and level on the sea at every skip point (`Castaway.PutOnSea`), so the raft no longer carries the storm's motion into the
+  swim, which was the cause the spec guessed (B158's sets left it heaving, faster than the clearance followed). For the
+  rule itself (B41's clearance holding for a moving, heaving hull), `tools/view-clear.mjs` at this tip still failed in the
+  storm: under the deck's edge the eyes came 0.11 m from the hull as drawn on 2 frames of 5,266. The three clearances
+  (the hull as drawn, as the physics has it, where it will be) were taken one after the other, once, so moving out of one
+  log or one pose could move the eyes into another. Now `Sailor.ClearOfHulls` takes them all again until none moves the
+  eyes (`ViewClear.Settled`, at most 4 rounds; pure C#, in the core).
+- Proved: the full scripted run's swim: view in something 0.0%, aboard 100%, before and after (the run's hash unchanged,
+  8d507030ab55, kept in `tools/tour.txt`; it moved from the last kept, 66f45d6af8c1, with B37's skips: scene 12 took hold
+  in 19 s, was 7). The quick run as kept (09eec38fa196). `view-clear.mjs`: before, "NOT as meant" (storm, under the deck's
+  edge, nearest 0.11 m); after, "as meant", every case 0.0% and the nearest 0.17 m (the clearance) over 94,752 frames.
+  `ViewClearTests` (core and Editor): the new `OutOfOneHullAndNotIntoTheNext` (between two overlapping logs one round
+  leaves the eyes 0.17 m inside the first; settled, 0.17 m clear of both) and B41's as before.
+- Layers: lint; compile; EditMode tests; `dotnet test core` (ViewClear); the quick and full scripted runs; view-clear.mjs.
+  Not the build and two players (only one's own view moves; nothing shared) nor the bench (at most four rounds of the same
+  check, only off a deck near a hull).
+- Not proved: the old 0.9% itself could not be seen again at this tip, so the fix is proved on view-clear's storm case.

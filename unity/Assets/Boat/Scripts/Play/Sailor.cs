@@ -1049,7 +1049,11 @@ public class Sailor : MonoBehaviour, ICrew
 
     static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _);
 
-    static Vector3 ClearOfHulls(Vector3 eye)
+    static readonly System.Func<Vector3, Vector3> clearOnce = ClearOfHullsOnce;
+
+    static Vector3 ClearOfHulls(Vector3 eye) => ViewClear.Settled(eye, clearOnce);
+
+    static Vector3 ClearOfHullsOnce(Vector3 eye)
     {
         int n = Physics.OverlapSphereNonAlloc(eye, ViewClear.Search, overlaps, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
