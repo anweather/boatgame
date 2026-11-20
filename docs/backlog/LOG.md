@@ -4463,7 +4463,9 @@ entry is in `docs/backlog/README.md`.
   - `core/Tests/editor-numbers.txt`: 7 lines rewritten from the .NET build, only where the new code's answer differs
     from the old code's (the stormy seas', seasout's and the stormy village's great storms' seas, 4 of the 100 sea
     samples, taken in great storms); every other line still the Editor's.
-- Layers: lint (no errors); `dotnet test core` (see the commit). Not run (no Unity here): the Editor's compile and
+- Layers: lint (no errors); `dotnet test core` 259 passed, 0 failed (5 min 1 s, before the 10 m sea's
+  steepness test and the raft's two were marked Long); the long ones (`--settings core/Tests/long.runsettings`) 40
+  passed, 0 failed (19 min, with those three). Not run (no Unity here): the Editor's compile and
   tests, `weather.mjs kept` (the Unity machine must write the Editor's answers again and see them match), the
   scripted runs, a held 10 m sea from the raft (pictures and a short film), the frame rate on the storm views.
 - For the user: the stormy seas' great storms are now all held near 10 m (sizes 0.9 and up sit at the cap), and the
