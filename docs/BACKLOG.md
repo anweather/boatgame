@@ -74,7 +74,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B146 | No hard-sided sectors along the horizon: the haze's colour changes smoothly with bearing (found checking B139) | S | done | builder (pc) |  |  | `docs/backlog/B146-no-hard-sectors-on-the-horizon.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
-| B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | doing | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
+| B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
 | B141 | The biggest great storms raise 10 m seas, in the open sea too (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B141-great-storms-reach-10-m.md` |
 | B142 | Storms come at uneven times, not on an exact beat, always from the seed (the user) | S | doing | builder (cloud) |  |  | `docs/backlog/B142-storms-at-uneven-times.md` |
 | B144 | Green light through a storm sea's waves: the gale's water greener between the crests (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B144-green-in-storm-water.md` |
