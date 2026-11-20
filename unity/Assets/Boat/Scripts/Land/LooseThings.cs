@@ -14,16 +14,6 @@ public struct LooseShared : INetworkSerializeByMemcpy, System.IEquatable<LooseSh
     public bool Equals(LooseShared o) => id == o.id && kind == o.kind && state == o.state && who == o.who && hand == o.hand && slot == o.slot && on == o.on && at == o.at && turn == o.turn && flame == o.flame;
 }
 
-[System.Serializable]
-public class LooseSaved
-{
-    public int kind, state, slot = -1;
-    public bool moved = true;
-    public Vector3 at;
-    public Quaternion turn;
-    public float flame;
-}
-
 public class LooseThings : MonoBehaviour
 {
     public const int FirstBundle = 100;

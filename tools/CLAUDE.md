@@ -250,13 +250,13 @@ ends with a count a class and the number of classes.
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
-  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `Sea/World.cs` (W02), `Sea/Seeded.cs` (the one seeded hash, B169), `Sea/Air.cs` (the one air, B166) and
+  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `Sea/World.cs` (W02), `Sea/Seeded.cs` (the one seeded hash, B169), `Sea/Air.cs` (the one air, B166), `Save/SaveGame.cs`, `ISaveStore.cs`, `ISaveFormat.cs`, `FileSaveStore.cs`, `MemorySaveStore.cs`, `SaveJson.cs`, `Land/LooseSaved.cs`, `FlaxPull.cs` (the save, B173) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Vector4`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);
 - runs `StormTests`, `GreatStormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
   `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
-  `BeachPlantTests`, `NightSkyTests`, `WeatherMapBlendTests`, `SeaAndHullTests`, `ForestIslandTests`, `ForestTreeTests`, `ForestCapTests`, `ForestFarTests`, `ForestShapeTests`, `FrondPlanTests`, `AirTests`, and the core's own `SeededTests` (each old private hash against its `Seeded` call, bit for bit), `BoatForceTests` and `HullWaterTests`
+  `BeachPlantTests`, `NightSkyTests`, `WeatherMapBlendTests`, `SeaAndHullTests`, `ForestIslandTests`, `ForestTreeTests`, `ForestCapTests`, `ForestFarTests`, `ForestShapeTests`, `FrondPlanTests`, `AirTests`, and the core's own `SeededTests` (each old private hash against its `Seeded` call, bit for bit), `BoatForceTests` and `HullWaterTests`, `SaveGameTests` (every save version loads to the same snapshot, the stores, the file byte for byte)
   (a plain body, `PlainBody`) and `RaftTests` (a raft that floats, sails and
   turns on the core's own rigid body, `core/World/CoreBody.cs`, run as the game
   runs it by `CoreBoat.cs`), `StormSeaRaftTests` (the raft on the biggest

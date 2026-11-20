@@ -11,120 +11,18 @@ using UnityEngine.InputSystem;
 // goes back. A friend's join code is put in on a wheel of its letters (a code has only twenty: the
 // stick points at one, the south button takes it; the mouse points and clicks; a keyboard just types).
 //
-// A save is one file: the world's clock and hour, where the raft is and how it is rigged, its anchor, how
-// far the raft's building has got and where each loose part lies, the storm if it was called up, where you
-// are, and in a session where each of the crew is. It is the host's to save and load. It knows its version
-// (a newer one is refused), it is written whole or not at all (to a new file, then put in place) with the
-// last good one kept beside it (save.bak, loaded if the save will not read), and it is written on leaving
-// once a save has been made or loaded (B16).
+// The save (B16) is a SaveGame (Save/): the menu makes it from the world and puts the world back from it,
+// kept with FileSaveStore beside the game's data in Unity's JSON. It is the host's to save and load, and it
+// is written on leaving once a save has been made or loaded.
 public class PauseMenu : MonoBehaviour
 {
     /// <summary>The menu is open (a player's hands and feet are still while it is).</summary>
     public static bool Open { get; private set; }
 
-    public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    public const int SaveVersion = 10;
-
-    [System.Serializable]
-    public class Save : ISerializationCallbackReceiver
-    {
-        public int version = SaveVersion;
-        public string when;
-        public double world;
-        public float hourShift;
-        public bool raftThere;
-        public Vector3 raftAt;
-        public Quaternion raftTurn;
-        public float sailSet, sheet;
-        public bool aboard;
-        public Vector3 feet, standing;
-        public float yaw;
-        public Castaway.Saved castaway;
-        // (2) The anchor: line out (0 aboard), where the stone is, on the bed or not; and a session's crew.
-        public float anchorOut;
-        public Vector3 anchorStone;
-        public bool anchorOnBed;
-        public List<CrewPlace> crew = new();
-        // (3) The post on the dock the raft's painter is on (-1: none), and the line's length.
-        public int tiedTo = -1;
-        public float tieLength;
-        public PaceSettings pace;
-        public List<PaceSettings.Named> weather = new();
-        public bool mastBroken, spareGone;
-        public bool newMastUsed, newMastMoved;
-        public Vector3 newMastAt;
-        public Quaternion newMastTurn;
-        public List<LooseSaved> loose = new();
-        public List<FlaxPull> pulls = new();
-        public int raftCloth;
-        public double loomSince;
-        public int loomWoven;
-
-        public void OnBeforeSerialize() => weather = pace.Kept();
-
-        public void OnAfterDeserialize() => pace = pace.WithKept(weather);
-    }
-
-    /// <summary>Where one of a session's crew was (by their sign-in id, else "client N"): aboard the raft at a
-    /// place on its deck, or off it at a place in the world; and the way they faced.</summary>
-    [System.Serializable]
-    public class CrewPlace
-    {
-        public string id;
-        public bool aboard;
-        public Vector3 feet, standing;
-        public float yaw;
-    }
-
-    public const string Newer = "Saved by a newer version";
-
-    /// <summary>A save's text read: the save, or null and why not (it will not read; or it is from a newer
-    /// version). An older one is taken, what it lacks left at its defaults.</summary>
-    public static Save Parse(string json, out string problem)
-    {
-        problem = null;
-        Save save;
-        try { save = string.IsNullOrWhiteSpace(json) ? null : JsonUtility.FromJson<Save>(json); }
-        catch (System.Exception) { save = null; }
-        if (save == null || save.version <= 0) { problem = "The save will not read"; return null; }
-        if (save.version > SaveVersion) { problem = Newer; return null; }
-        save.crew ??= new List<CrewPlace>();
-        save.loose ??= new List<LooseSaved>();
-        save.pulls ??= new List<FlaxPull>();
-        if (save.version < 7) save.loomSince = save.world;
-        if (save.version < 8) save.pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), save.pace, out _, true);
-        return save;
-    }
-
-    /// <summary>The last good save, kept beside it.</summary>
-    public static string BackupOf(string path) => Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + ".bak");
-
-    /// <summary>Writes a save whole or not at all: to a new file, then in place of the old, which (if it read) is kept as the backup.</summary>
-    public static void Write(string path, Save save)
-    {
-        string tmp = path + ".tmp";
-        File.WriteAllText(tmp, JsonUtility.ToJson(save, true));
-        if (File.Exists(path))
-        {
-            if (Parse(File.ReadAllText(path), out _) != null) File.Copy(path, BackupOf(path), true);
-            File.Delete(path);
-        }
-        File.Move(tmp, path);
-    }
-
-    /// <summary>The save at a path; if it will not read, the backup, and a word to say so. Null when neither will
-    /// (or the save is from a newer version: then its backup is not used either).</summary>
-    public static Save Read(string path, out string said)
-    {
-        said = null;
-        var save = File.Exists(path) ? Parse(File.ReadAllText(path), out said) : null;
-        if (save != null || said == Newer) return save;
-        string bak = BackupOf(path);
-        var before = File.Exists(bak) ? Parse(File.ReadAllText(bak), out _) : null;
-        if (before != null) { said = "The save was broken: loaded the one before it"; return before; }
-        said ??= "Nothing saved";
-        return null;
-    }
+    public const string SaveName = "save.json";
+    public static string SaveFile => Path.Combine(Application.persistentDataPath, SaveName);
+    public static ISaveStore Store => new FileSaveStore(Application.persistentDataPath);
+    public static readonly ISaveFormat Format = new UnitySaveJson();
 
     enum Page { Main, Together, Keys, Code, Settings }
 
@@ -506,7 +404,7 @@ public class PauseMenu : MonoBehaviour
             items.Add(("Resume", () => Show(false)));
             items.Add(("Play together", () => { page = Page.Together; chosen = 0; }));
             if (!crew) items.Add(("Save", SaveNow));
-            if (!crew && (File.Exists(SaveFile) || File.Exists(BackupOf(SaveFile)))) items.Add((Time.unscaledTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
+            if (!crew && SaveGame.Saved(Store, SaveName)) items.Add((Time.unscaledTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
             items.Add(("Settings", () => { page = Page.Settings; chosen = 0; }));
             items.Add(("Keys", () => { page = Page.Keys; chosen = 0; }));
             items.Add(("Quit", QuitNow));
@@ -610,11 +508,11 @@ public class PauseMenu : MonoBehaviour
             var cast = Castaway.Instance;
             var sky = Sky.Instance;
             var raft = Raft();
-            var save = new Save
+            var save = new SaveGame
             {
                 when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings,
                 raftThere = raft != null && !raft.Stowed,
-                castaway = cast != null ? cast.Save() : null,
+                castaway = cast != null ? SavedBeginnings.Of(cast.Save()) : null,
             };
             if (raft != null)
             {
@@ -668,9 +566,9 @@ public class PauseMenu : MonoBehaviour
                 {
                     if (o == null || o.IsOwner) continue;
                     bool aboard = raft != null && o.OnBoat == raft && !o.InWater;
-                    save.crew.Add(new CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw });
+                    save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw });
                 }
-            Write(SaveFile, save);
+            SaveGame.Write(Store, SaveName, save, Format);
             keeping = true;
             Say("Saved");
             Debug.Log("SAVE written, " + save.crew.Count + " of the crew");
@@ -697,7 +595,7 @@ public class PauseMenu : MonoBehaviour
     public void LoadNow()
     {
         if (loading) return;
-        var save = Read(SaveFile, out string said);
+        var save = SaveGame.Read(Store, SaveName, Format, out string said);
         if (save == null) { Say(said ?? "Nothing saved"); return; }
         Show(false);
         if (said != null) Say(said);
@@ -713,7 +611,7 @@ public class PauseMenu : MonoBehaviour
         return null;
     }
 
-    IEnumerator Loading(Save save)
+    IEnumerator Loading(SaveGame save)
     {
         loading = true;
         var cast = Castaway.Instance;
@@ -730,7 +628,7 @@ public class PauseMenu : MonoBehaviour
         GameClock.Ahead += save.world - GameClock.World;
         if (Sky.Instance != null) Sky.Instance.HourShift = save.hourShift;
         // The raft's building, its parts and the storm; then the raft itself where it was.
-        if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(save.castaway);
+        if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(SavedBeginnings.ForCastaway(save.castaway));
         var raft = Raft();
         if (raft != null && save.raftThere && !raft.Stowed && !raft.remote)
         {
@@ -751,7 +649,7 @@ public class PauseMenu : MonoBehaviour
             raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
-        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.version >= 9, save.version >= 10);
+        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved);
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         yield return null;

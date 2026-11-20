@@ -7,18 +7,18 @@ using UnityEngine;
 // broken one gives way to the last good one kept beside it.
 public class SaveTests
 {
-    static PauseMenu.Save Full() => new()
+    static SaveGame Full() => new()
     {
         when = "2026-11-16T03:00:00", world = 1234.5, hourShift = 1.25f, raftThere = true,
         raftAt = new Vector3(1f, 2f, 3f), raftTurn = Quaternion.Euler(0f, 40f, 0f), sailSet = 0.5f, sheet = 60f,
         aboard = true, feet = new Vector3(0.3f, 0.02f, -0.4f), standing = new Vector3(5f, 1f, 6f), yaw = 33f,
-        castaway = new Castaway.Saved
+        castaway = new SaveGame.Beginning
         {
             begun = true, done = false, storm = true, mast = true, logs = 4, breeze = true,
             partAt = new[] { new Vector3(7f, 0.5f, 8f) }, partTurn = new[] { Quaternion.Euler(10f, 20f, 30f) }, partLaid = new[] { true },
         },
         anchorOut = 12.5f, anchorStone = new Vector3(9f, -3f, 10f), anchorOnBed = true,
-        crew = new List<PauseMenu.CrewPlace> { new() { id = "abc", aboard = false, standing = new Vector3(11f, 1f, 12f), yaw = 90f } },
+        crew = new List<SaveGame.CrewPlace> { new() { id = "abc", aboard = false, standing = new Vector3(11f, 1f, 12f), yaw = 90f } },
     };
 
     static string Folder()
@@ -33,10 +33,10 @@ public class SaveTests
     {
         var a = Full();
         string json = JsonUtility.ToJson(a, true);
-        var b = PauseMenu.Parse(json, out string problem);
+        var b = SaveGame.Parse(json, PauseMenu.Format, out string problem);
         Assert.IsNull(problem);
         Assert.AreEqual(json, JsonUtility.ToJson(b, true), "read back, it writes the same");
-        Assert.AreEqual(PauseMenu.SaveVersion, b.version);
+        Assert.AreEqual(SaveGame.Version, b.version);
         Assert.AreEqual(12.5f, b.anchorOut);
         Assert.AreEqual("abc", b.crew[0].id);
         Assert.AreEqual(4, b.castaway.logs);
@@ -48,19 +48,19 @@ public class SaveTests
     public void TheFirstBreezeLoadsAsItWasSaved()
     {
         var blowing = Full();
-        var read = PauseMenu.Parse(JsonUtility.ToJson(blowing), out string problem);
+        var read = SaveGame.Parse(JsonUtility.ToJson(blowing), PauseMenu.Format, out string problem);
         Assert.IsNull(problem);
         Assert.IsTrue(read.castaway.breeze);
-        Assert.IsTrue(double.IsPositiveInfinity(Castaway.BreezeLoaded(read.castaway)), "saved while it blew, it blows");
+        Assert.IsTrue(double.IsPositiveInfinity(Castaway.BreezeLoaded(SavedBeginnings.ForCastaway(read.castaway))), "saved while it blew, it blows");
         var arrived = Full();
         arrived.castaway.done = true;
         arrived.castaway.breeze = false;
-        read = PauseMenu.Parse(JsonUtility.ToJson(arrived), out problem);
+        read = SaveGame.Parse(JsonUtility.ToJson(arrived), PauseMenu.Format, out problem);
         Assert.IsFalse(read.castaway.breeze);
-        Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(read.castaway)), "saved after arriving, none");
-        var older = PauseMenu.Parse("{\"version\":1,\"world\":5.0,\"castaway\":{\"begun\":true,\"done\":true,\"logs\":6}}", out problem);
+        Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(SavedBeginnings.ForCastaway(read.castaway))), "saved after arriving, none");
+        var older = SaveGame.Parse("{\"version\":1,\"world\":5.0,\"castaway\":{\"begun\":true,\"done\":true,\"logs\":6}}", PauseMenu.Format, out problem);
         Assert.IsNotNull(older);
-        Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(older.castaway)), "a save from before the breeze has none");
+        Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(SavedBeginnings.ForCastaway(older.castaway))), "a save from before the breeze has none");
         Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(null)));
     }
 
@@ -68,11 +68,11 @@ public class SaveTests
     public void ASaveFromANewerVersionIsRefused()
     {
         var a = Full();
-        a.version = PauseMenu.SaveVersion + 1;
-        Assert.IsNull(PauseMenu.Parse(JsonUtility.ToJson(a), out string problem));
-        Assert.AreEqual(PauseMenu.Newer, problem);
+        a.version = SaveGame.Version + 1;
+        Assert.IsNull(SaveGame.Parse(JsonUtility.ToJson(a), PauseMenu.Format, out string problem));
+        Assert.AreEqual(SaveGame.Newer, problem);
         // (And an older one is taken, what it lacks at its defaults.)
-        var old = PauseMenu.Parse("{\"version\":1,\"world\":5.0,\"raftThere\":true}", out problem);
+        var old = SaveGame.Parse("{\"version\":1,\"world\":5.0,\"raftThere\":true}", PauseMenu.Format, out problem);
         Assert.IsNotNull(old);
         Assert.AreEqual(0f, old.anchorOut);
         Assert.IsNotNull(old.crew);
@@ -84,24 +84,57 @@ public class SaveTests
         string dir = Folder();
         try
         {
-            string path = Path.Combine(dir, "save.json");
+            var store = new FileSaveStore(dir);
+            string path = store.PathOf("save.json");
             var first = Full();
             first.world = 100.0;
-            PauseMenu.Write(path, first);
+            SaveGame.Write(store, "save.json", first, PauseMenu.Format);
             var second = Full();
             second.world = 200.0;
-            PauseMenu.Write(path, second);
-            Assert.IsTrue(File.Exists(PauseMenu.BackupOf(path)), "the last good one is kept");
+            SaveGame.Write(store, "save.json", second, PauseMenu.Format);
+            Assert.IsTrue(File.Exists(store.PathOf(SaveGame.BackupOf("save.json"))), "the last good one is kept");
             Assert.IsFalse(File.Exists(path + ".tmp"), "nothing left half written");
-            Assert.AreEqual(200.0, PauseMenu.Read(path, out _).world);
-            // Cut short, as a write stopped half way would leave it.
+            Assert.AreEqual(200.0, SaveGame.Read(store, "save.json", PauseMenu.Format, out _).world);
             string whole = File.ReadAllText(path);
             File.WriteAllText(path, whole.Substring(0, whole.Length / 2));
-            var read = PauseMenu.Read(path, out string said);
+            var read = SaveGame.Read(store, "save.json", PauseMenu.Format, out string said);
             Assert.IsNotNull(read, "the one before is loaded");
             Assert.AreEqual(100.0, read.world);
             StringAssert.Contains("broken", said);
         }
         finally { Directory.Delete(dir, true); }
+    }
+
+    static SaveGame Busy()
+    {
+        var a = Full();
+        a.hourShift = 0.1f;
+        a.raftTurn = Quaternion.Euler(3f, 41.7f, -2f);
+        a.sheet = 1e-7f;
+        a.yaw = -123.456f;
+        a.castaway.gustHad = true;
+        a.castaway.gustAt = 1e21;
+        a.castaway.gustPlace = new Vector2(-0.000012f, 3.3f);
+        a.when = "a \"quoted\" \\ line\n";
+        a.loose.Add(new LooseSaved { kind = 4, state = 2, slot = 7, moved = false, at = new Vector3(1.5f, -2.25f, 1e9f), turn = Quaternion.identity, flame = 0.333f });
+        a.pulls.Add(new FlaxPull { island = (123456789L << 32) ^ 987654321u, stand = 3, at = 98765.4321 });
+        a.raftCloth = 1;
+        a.loomSince = 42.5;
+        a.loomWoven = 12;
+        a.pace = PaceSettings.Default;
+        return a;
+    }
+
+    [Test]
+    public void TheCoresTextIsUnitysText()
+    {
+        var formats = new ISaveFormat[] { new UnitySaveJson(), new SaveJson() };
+        foreach (var a in new[] { new SaveGame(), Full(), Busy() })
+        {
+            string unity = formats[0].Write(a), core = formats[1].Write(a);
+            Assert.AreEqual(unity, core, "the core writes a save as Unity does");
+            Assert.AreEqual(unity, formats[0].Write(formats[1].Read(unity)), "the core reads what Unity wrote whole");
+            Assert.AreEqual(unity, formats[1].Write(formats[0].Read(core)), "and Unity what the core wrote");
+        }
     }
 }
