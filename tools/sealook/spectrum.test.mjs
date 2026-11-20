@@ -20,7 +20,7 @@ function exported(flags) {
   return window.SEA_CORE;
 }
 
-const cases = [[], ['--wind', '3'], ['--wind', '6', '--spread', '3', '--width', '0.03', '--q', '1.6'], ['--swell', '0', '--q-max', '6', '--q', '2']];
+const cases = [[], ['--wind', '3'], ['--wind', '6', '--spread', '3', '--width', '0.03', '--q', '1.6'], ['--swell', '0', '--q-max', '6', '--q', '2'], ['--wind', '5.5', '--sets', '0'], ['--wind', '4.5', '--sets', '0.5']];
 
 for (const flags of cases)
   test(`the bench's sea is the core's: ${flags.join(' ') || 'the game'}`, { skip: !existsSync(dll) && 'core/SeaLook not built' }, () => {

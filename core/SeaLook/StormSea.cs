@@ -1,12 +1,12 @@
 using UnityEngine;
 
 // The game's wind sea (SeaWaves.WindSea and Set) with the look's knobs on it: how much narrower the spread of ways than the game's, how peaked the
-// spectrum, how high and long, how sharp the crests. At the default knobs it is the game's sea to the bit (SeaLookTests).
+// spectrum, how high and long, how sharp the crests, how much of the storm's sea is gathered into sets. At the default knobs it is the game's sea to the bit (SeaLookTests).
 public struct SeaKnobs
 {
     public int seed;
     public float wind, swellHeight, swellLength, swellTurn;
-    public float spread, width, hsScale, lengthScale, qScale, qMax;
+    public float spread, width, hsScale, lengthScale, qScale, qMax, sets;
 
     public static SeaKnobs Default => new SeaKnobs
     {
@@ -21,9 +21,10 @@ public struct SeaKnobs
         lengthScale = 1f,
         qScale = 1f,
         qMax = 4f,
+        sets = 1f,
     };
 
-    public bool IsGame => spread == 1f && width == 0.09f && hsScale == 1f && lengthScale == 1f && qScale == 1f && qMax == 4f;
+    public bool IsGame => spread == 1f && width == 0.09f && hsScale == 1f && lengthScale == 1f && qScale == 1f && qMax == 4f && sets == 1f;
 
     public SeaWeather Weather
     {
@@ -42,7 +43,7 @@ public struct SeaKnobs
     }
 
     public string Line =>
-        $"wind {wind:0.##}  swell {swellHeight:0.##} m x {swellLength:0} m  spread x{spread:0.##}  width {width:0.###}  hs x{hsScale:0.##}  length x{lengthScale:0.##}  q x{qScale:0.##} (most {qMax:0.##})  seed {seed}";
+        $"wind {wind:0.##}  swell {swellHeight:0.##} m x {swellLength:0} m  spread x{spread:0.##}  width {width:0.###}  hs x{hsScale:0.##}  length x{lengthScale:0.##}  q x{qScale:0.##} (most {qMax:0.##})  sets x{sets:0.##}  seed {seed}";
 }
 
 public static class StormSea
@@ -67,7 +68,7 @@ public static class StormSea
         float hs = SeaWaves.Table(SeaHs, weather.SeaStrength) * knobs.hsScale;
         float lp = SeaWaves.Table(SeaLength, weather.SeaStrength) * knobs.lengthScale;
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
-        float narrow = SeaWaves.WaysNarrowing(weather.SeaStrength) * knobs.spread;
+        float narrow = SeaWaves.WaysNarrowing(weather.SeaStrength) * knobs.spread, sets = Mathf.Clamp01(SeaWaves.SetsShare(weather.SeaStrength) * knobs.sets);
         var wide = new float[SeaWaves.Bands];
         var thin = new float[SeaWaves.Bands];
         for (int i = 0; i < SeaWaves.BankSize; i++)
@@ -79,9 +80,13 @@ public static class StormSea
             wide[SeaWaves.Band(i)] += Mathf.Pow(c, n);
             thin[SeaWaves.Band(i)] += Mathf.Pow(c, n * narrow);
         }
-        float sum = 0f;
         for (int i = 0; i < SeaWaves.BankSize; i++)
         {
+            if (sets <= 0f && i >= SeaWaves.OpenWaves)
+            {
+                energy[i] = 0f;
+                continue;
+            }
             var w = sea.BankWave(i);
             float length = 2f * Mathf.PI / w.k;
             float angle = Mathf.Atan2(w.dir.y, w.dir.x) * Mathf.Rad2Deg;
@@ -91,8 +96,10 @@ public static class StormSea
             float e = off < 90f ? shape * Mathf.Pow(Mathf.Cos(off * Mathf.Deg2Rad), Mathf.Lerp(2f, 6f, Mathf.Clamp01(x)) * narrow) : 0f;
             if (narrow != 1f && thin[SeaWaves.Band(i)] > 0f) e *= wide[SeaWaves.Band(i)] / thin[SeaWaves.Band(i)];
             energy[i] = e;
-            sum += e;
         }
+        if (sets > 0f) sea.GatherSets(energy, lp, sets);
+        float sum = 0f;
+        for (int i = 0; i < SeaWaves.BankSize; i++) sum += energy[i];
         float scale = sum > 1e-9f ? hs * hs / (8f * sum) : 0f;
         for (int i = 0; i < SeaWaves.BankSize; i++) energy[i] *= scale;
     }

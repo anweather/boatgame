@@ -9,7 +9,8 @@ using UnityEngine;
 // length and phase. The weather never changes which waves there are, only how high each one is (its
 // energy), so the sea grows, turns and dies down without a jump. Sea.cs mixes the energy from the
 // wind's last minutes (short waves follow the wind in seconds, long ones in minutes); the swell is a
-// few waves of its own.
+// few waves of its own. Above a gale the long waves of the storm's sea are gathered into set bands close
+// in length round its peak, so neighbouring waves beat into sets with lulls between (B158).
 //
 // Each wave i moves a point that rests at x0 (on the flat sea) to
 //   x0 + Q a d cos f,   height a sin f,   where f = k (d . x0) - phase.
@@ -19,15 +20,15 @@ using UnityEngine;
 // Nothing here is random (D2): ways, lengths and phase offsets come from a hash of the seed.
 public sealed partial class SeaWaves
 {
-    /// <summary>The bank: wavelength bands (each 1.55 times the last, from 1.6 m to about 300 m, a
-    /// hurricane's waves) by ways round the compass.</summary>
-    public const int Bands = 13, Ways = 16, BankSize = Bands * Ways;
+    public const int Bands = OpenBands + SetBands, Ways = 16, BankSize = OpenWaves + SetBands * SetWays;
+    public const int OpenBands = 13, SetBands = 11, SetWays = 32, OpenWaves = OpenBands * Ways;
     /// <summary>The most waves the shader draws, and the most the CPU floats boats on (the highest of them).
     /// The same: a boat must float on the water that's drawn (D3). Floating on fewer left the hull tens of
     /// centimetres off the surface.</summary>
     public const int MaxDrawn = 64, MaxWaves = 64;
     const int SwellWaves = 3;
     const float Gravity = 9.81f, FirstLength = 1.6f, BandRatio = 1.55f;
+    public const float SetFirstLength = 80f, SetRatio = 1.13f, SetsFrom = 0.3f, SetsTaper = 0.12f, SetsWidth = 0.08f;
 
     /// <summary>A wave: its way (unit, xz), wavenumber k (2 pi / wavelength), height a (half the crest-to-trough), sharpness Q, angular speed.</summary>
     public struct Wave
@@ -73,7 +74,7 @@ public sealed partial class SeaWaves
             var m = new float[Bands, Lags.Length];
             for (int b = 0; b < Bands; b++)
             {
-                float tau = Mathf.Clamp(3f * FirstLength * Mathf.Pow(BandRatio, b), 20f, 300f);
+                float tau = Mathf.Clamp(b < OpenBands ? 3f * FirstLength * Mathf.Pow(BandRatio, b) : 3f * BandLength(b), 20f, 300f);
                 for (int j = 0; j < Lags.Length; j++)
                 {
                     float from = j == 0 ? 0f : 0.5f * (Lags[j - 1] + Lags[j]);
@@ -86,7 +87,21 @@ public sealed partial class SeaWaves
     }
 
     /// <summary>The band a wave of the bank is in.</summary>
-    public static int Band(int i) => i / Ways;
+    public static int Band(int i) => i < OpenWaves ? i / Ways : OpenBands + (i - OpenWaves) / SetWays;
+
+    public static int BandWays(int b) => b < OpenBands ? Ways : SetWays;
+
+    public static int BandStart(int b) => b < OpenBands ? b * Ways : OpenWaves + (b - OpenBands) * SetWays;
+
+    public static float BandLength(float b) => b < OpenBands - 0.5f ? FirstLength * Mathf.Pow(BandRatio, b) : SetFirstLength * Mathf.Pow(SetRatio, b - OpenBands);
+
+    public static float SetsShare(float strength) => Mathf.Clamp01(strength - 4f);
+
+    public static float SetsGather(float x) => Mathf.SmoothStep(0f, 1f, (x - SetsFrom) / SetsTaper);
+
+    public static float SetsSpike(float x) => Mathf.Exp(-0.5f * Sq(Mathf.Log(x) / SetsWidth));
+
+    static float Sq(float v) => v * v;
 
     public Wave BankWave(int i) => bank[i];
 
@@ -97,12 +112,13 @@ public sealed partial class SeaWaves
         for (int b = 0; b < Bands; b++)
         {
             float turn = Hash(seed, 1000 + b);
-            for (int w = 0; w < Ways; w++)
+            int ways = BandWays(b);
+            for (int w = 0; w < ways; w++)
             {
-                int i = b * Ways + w;
+                int i = BandStart(b) + w;
                 // Nudged off the even grid of lengths and ways, so the sea has no regular beat.
-                float length = FirstLength * Mathf.Pow(BandRatio, b + (Hash(seed, 2000 + i) - 0.5f) * 0.7f);
-                float angle = (w + turn + (Hash(seed, 3000 + i) - 0.5f) * 0.7f) * (360f / Ways);
+                float length = BandLength(b + (Hash(seed, 2000 + i) - 0.5f) * 0.7f);
+                float angle = (w + turn + (Hash(seed, 3000 + i) - 0.5f) * 0.7f) * (360f / ways);
                 var (dir, k) = AroundTheWorld(length, angle);
                 bankLength[i] = 2f * Mathf.PI / k;
                 bankAngle[i] = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
@@ -129,19 +145,25 @@ public sealed partial class SeaWaves
     {
         var (hs, lp) = ForStrength(weather.SeaStrength);
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
-        float narrow = WaysNarrowing(weather.SeaStrength);
+        float narrow = WaysNarrowing(weather.SeaStrength), sets = SetsShare(weather.SeaStrength);
         if (narrow != 1f) BandSpreads(windAngle, lp, narrow);
         float sum = 0f;
         for (int i = 0; i < BankSize; i++)
         {
+            if (sets <= 0f && i >= OpenWaves)
+            {
+                energy[i] = 0f;
+                continue;
+            }
             float x = bankLength[i] / lp;
             float shape = x <= 1f ? Mathf.Pow(x, 2.2f) : Mathf.Exp(-(x - 1f) * (x - 1f) / 0.09f);
             float off = Mathf.Abs(Mathf.DeltaAngle(windAngle, bankAngle[i]));
             float e = off < 90f ? shape * Mathf.Pow(Mathf.Cos(off * Mathf.Deg2Rad), Mathf.Lerp(2f, 6f, Mathf.Clamp01(x)) * narrow) : 0f;
             if (narrow != 1f && bandNarrow[Band(i)] > 0f) e *= bandWide[Band(i)] / bandNarrow[Band(i)];
             energy[i] = e;
-            sum += e;
         }
+        if (sets > 0f) GatherSets(energy, lp, sets);
+        for (int i = 0; i < BankSize; i++) sum += energy[i];
         // Significant height Hs = 4 sqrt(sum a^2 / 2): scale the energies (a^2) to it.
         float scale = sum > 1e-9f ? hs * hs / (8f * sum) : 0f;
         for (int i = 0; i < BankSize; i++) energy[i] *= scale;
@@ -153,6 +175,25 @@ public sealed partial class SeaWaves
         Mathf.Lerp(1f, StormNarrowing, Mathf.Clamp01(strength - 4f)) + (HurricaneNarrowing - StormNarrowing) * Mathf.Clamp01(strength - 5f);
 
     public static float CrestSharpness(float strength) => Mathf.Lerp(1f, StormSharpness, Mathf.Clamp01(strength - 4f));
+
+    public void GatherSets(float[] energy, float lp, float sets)
+    {
+        int open = OpenWaves;
+        float gathered = 0f, spike = 0f;
+        for (int i = 0; i < open; i++)
+        {
+            float take = energy[i] * sets * SetsGather(bankLength[i] / lp);
+            energy[i] -= take;
+            gathered += take;
+        }
+        for (int i = open; i < BankSize; i++)
+        {
+            energy[i] *= SetsSpike(bankLength[i] / lp);
+            spike += energy[i];
+        }
+        float into = spike > 1e-12f ? gathered / spike : 0f;
+        for (int i = open; i < BankSize; i++) energy[i] *= into;
+    }
 
     readonly float[] bandWide = new float[Bands], bandNarrow = new float[Bands];
 

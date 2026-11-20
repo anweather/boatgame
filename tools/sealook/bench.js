@@ -21,7 +21,7 @@ const knobs = [
     ['wind', 'wind', 0, 6, 0.05], ['spread', 'spread x', 0.5, 6, 0.1], ['width', 'peak width', 0.01, 0.2, 0.005],
     ['hsScale', 'height x', 0.25, 3, 0.05], ['lengthScale', 'length x', 0.5, 2, 0.05], ['qScale', 'sharpness x', 0, 3, 0.05],
     ['qMax', 'most Q', 1, 8, 0.1], ['swellHeight', 'swell m', 0, 6, 0.1], ['swellLength', 'swell length', 40, 400, 5],
-    ['swellTurn', 'swell turn', -180, 180, 5],
+    ['swellTurn', 'swell turn', -180, 180, 5], ['sets', 'sets x', 0, 1, 0.05],
   ]],
   ['Light', look, [
     ['sunHeight', 'sun height', -10, 60, 1], ['sunTurn', 'sun turn', 0, 360, 5], ['sun', 'sun', 0, 3, 0.05],
@@ -511,7 +511,7 @@ function updateStatus() {
 }
 function updateCli() {
   const d = core.knobs;
-  const flags = [['wind', 'wind'], ['spread', 'spread'], ['width', 'width'], ['hsScale', 'hs'], ['lengthScale', 'length'], ['qScale', 'q'], ['qMax', 'q-max'], ['swellHeight', 'swell'], ['swellLength', 'swell-length'], ['swellTurn', 'swell-turn']]
+  const flags = [['wind', 'wind'], ['spread', 'spread'], ['width', 'width'], ['hsScale', 'hs'], ['lengthScale', 'length'], ['qScale', 'q'], ['qMax', 'q-max'], ['swellHeight', 'swell'], ['swellLength', 'swell-length'], ['swellTurn', 'swell-turn'], ['sets', 'sets']]
     .filter(([k]) => sea[k] !== d[k] || k === 'wind').map(([k, f]) => `--${f} ${+(+sea[k]).toFixed(4)}`);
   document.getElementById('cli').value = `node tools/sealook.mjs stats ${flags.join(' ')}`;
 }

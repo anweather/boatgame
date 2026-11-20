@@ -18,6 +18,21 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
     wavelengths across (0.8 before) and fold as much. Below level 4 the sea is
     as it was to the bit. Check: `core/Tests/SeaLookTests.cs`,
     `node tools/sealook.mjs stats --wind 5.05`.
+  - **A storm's waves come in sets (B158):** the bank is 13 open bands of 16
+    ways (1.6 m to about 300 m, each 1.55 times the last) and 11 set bands of
+    32 ways (80 m to 270 m, each 1.13 times the last), 560 waves in all; 64 are
+    still drawn. Up to a gale the set bands have no energy and the sea is as it
+    was to the bit. Above level 4 (`SetsShare`, 0 at a gale to 1 at a storm)
+    the open bands' energy longer than 0.3 of the peak length (`SetsGather`)
+    is taken out and given to the set bands in a narrow peak round the peak
+    length (`SetsSpike`, 0.08 wide in log length): neighbouring waves near the
+    peak beat into sets with lulls, the short chop is left as it was. At wind
+    5.05 a buoy counts 5.4 waves a set (2.6 before) and lulls of 5.9 waves, 49 s
+    (2.8 waves, 22 s, before); crests still run 2.7 wavelengths. The set bands
+    remember the wind as long waves do (300 s), so a storm's sea after it has
+    passed differs a little from before. Check: `core/Tests/SeaLookTests.cs`
+    (`AStormsWavesComeInSets`), `node tools/sealook.mjs stats --wind 5.05`
+    (`--sets 0` is the sea without them).
 - `Sea`: the surface. It mixes the wave set's energy; its mesh's place is the
   origin waves are measured from.
   - `Sea.Sample` asks about one place. `Sea.SampleMany` asks about many places

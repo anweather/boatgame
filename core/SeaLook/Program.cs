@@ -7,7 +7,7 @@ public static class SeaLookTool
 {
     const string Usage = "sealook stats [knobs] [--buoy 0|1] | compare [knobs] | export <file.js> [knobs]\n"
         + "knobs: --wind <0-6, 5.05 a great storm> --swell <m> --swell-length <m> --swell-turn <deg> --seed <n>\n"
-        + "       --spread <x, ways narrower over 1> --width <peak width, 0.09> --hs <x> --length <x> --q <x> --q-max <most Q, 4>\n"
+        + "       --spread <x, ways narrower over 1> --width <peak width, 0.09> --hs <x> --length <x> --q <x> --q-max <most Q, 4> --sets <x, 0 none>\n"
         + "       --size <m> --step <m> --time <s> --minutes <buoy minutes>";
 
     public static int Main(string[] args)
@@ -80,6 +80,7 @@ public static class SeaLookTool
                 case "--length": o.knobs.lengthScale = f; break;
                 case "--q": o.knobs.qScale = f; break;
                 case "--q-max": o.knobs.qMax = f; break;
+                case "--sets": o.knobs.sets = f; break;
                 case "--size": o.size = f; break;
                 case "--step": o.step = f; break;
                 case "--time": o.time = f; break;
@@ -108,6 +109,7 @@ public static class SeaLookTool
             var b = Measure.Buoy(sea, o.time, o.minutes);
             sb.AppendLine($"buoys (4 places, {o.minutes:0} min each): {b.waves} waves, highest third {b.third:0.0} m, highest {b.most:0.0} m ({b.mostOverThird:0.00} x), mean period {b.period:0.0} s");
             sb.AppendLine($"  steepest wave H/L {b.steepest:0.000} (breaks near 0.14), over 1.5 x the third {b.bigShare:P1}, high waves come {b.setRun:0.00} in a row");
+            sb.AppendLine($"  sets (waves counted past ripples under {Measure.RippleShare:P0} of the height, over their mean {b.mean:0.0} m): {b.setWaves:0.0} waves a set, lulls {b.lullWaves:0.0} waves ({b.lullSeconds:0} s), a set and its lull {b.groupWaves:0.0} waves");
         }
         return sb.ToString();
     }
@@ -140,8 +142,8 @@ public static class SeaLookTool
         var sb = new StringBuilder();
         sb.Append("window.SEA_CORE = {\n");
         sb.Append($"  seed: {knobs.seed},\n");
-        sb.Append($"  knobs: {{ wind: {F(knobs.wind)}, swellHeight: {F(knobs.swellHeight)}, swellLength: {F(knobs.swellLength)}, swellTurn: {F(knobs.swellTurn)}, spread: {F(knobs.spread)}, width: {F(knobs.width)}, hsScale: {F(knobs.hsScale)}, lengthScale: {F(knobs.lengthScale)}, qScale: {F(knobs.qScale)}, qMax: {F(knobs.qMax)} }},\n");
-        sb.Append($"  tables: {{ hs: [{Join(StormSea.SeaHs)}], length: [{Join(StormSea.SeaLength)}], chop: [{Join(StormSea.SeaChop)}], narrowing: {F(SeaWaves.StormNarrowing)}, hurricaneNarrowing: {F(SeaWaves.HurricaneNarrowing)}, sharpness: {F(SeaWaves.StormSharpness)} }},\n");
+        sb.Append($"  knobs: {{ wind: {F(knobs.wind)}, swellHeight: {F(knobs.swellHeight)}, swellLength: {F(knobs.swellLength)}, swellTurn: {F(knobs.swellTurn)}, spread: {F(knobs.spread)}, width: {F(knobs.width)}, hsScale: {F(knobs.hsScale)}, lengthScale: {F(knobs.lengthScale)}, qScale: {F(knobs.qScale)}, qMax: {F(knobs.qMax)}, sets: {F(knobs.sets)} }},\n");
+        sb.Append($"  tables: {{ hs: [{Join(StormSea.SeaHs)}], length: [{Join(StormSea.SeaLength)}], chop: [{Join(StormSea.SeaChop)}], narrowing: {F(SeaWaves.StormNarrowing)}, hurricaneNarrowing: {F(SeaWaves.HurricaneNarrowing)}, sharpness: {F(SeaWaves.StormSharpness)}, ways: {SeaWaves.Ways}, openBands: {SeaWaves.OpenBands}, setWays: {SeaWaves.SetWays}, setsFrom: {F(SeaWaves.SetsFrom)}, setsTaper: {F(SeaWaves.SetsTaper)}, setsWidth: {F(SeaWaves.SetsWidth)} }},\n");
         sb.Append("  bank: [\n");
         for (int i = 0; i < SeaWaves.BankSize; i++)
         {
