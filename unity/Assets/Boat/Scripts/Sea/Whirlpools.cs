@@ -6,7 +6,7 @@ public sealed class Whirlpool
 {
     public enum Where { Narrows, Reef }
 
-    public const float Reach = 260f, Core = 28f, Swirl = 2.6f, Inflow = 0.32f, Sink = 0.12f, DipMost = 0.5f;
+    public const float Reach = 260f, Core = 28f, Swirl = 2.6f, Inflow = 0.55f, Sink = 0.12f, DipMost = 0.5f;
     public const float Period = 1800f, Least = 0.12f, FoamLead = 240f, FoamLeast = 0.25f;
 
     public Where where;
@@ -65,7 +65,7 @@ public sealed class Whirlpool
 
 public static class Whirlpools
 {
-    public const float NarrowsWidest = 2600f, NarrowsShare = 0.55f, ReefShare = 0.18f;
+    public const float NarrowsWidest = 4500f, NarrowsShare = 0.6f, ReefShare = 0.3f;
     public const float VillageClear = 1800f, CrossingClear = 700f, LandClear = 120f, DeepEnough = -8f;
 
     public static float Edge(IslandPlan p) => (p.reefAt > 0f ? p.reefAt * 1.25f + 68f : p.radius * (1f + p.rough * 1.45f) + 75f) * Mathf.Max(1f, p.stretch);
@@ -111,6 +111,8 @@ public static class Whirlpools
         if (here == null) return;
         Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i + 1, j), 1, into);
         Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i, j + 1), 2, into);
+        Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i + 1, j + 1), 5, into);
+        Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i - 1, j + 1), 6, into);
         if (here.reefAt > 0f && Unit(worldSeed, i, j, 3) < ReefShare)
         {
             float bearing = Unit(worldSeed, i, j, 4) * 360f;

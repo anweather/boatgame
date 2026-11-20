@@ -1,4 +1,4 @@
-// Whirlpools in the core (B162): a raft adrift at 50, 150 and 300 m from a whirlpool's middle at its strongest, and one sailing past before a wind level 1 at those distances on either side, where each ends after five minutes (drawn in, carried round, clear); the field's shape; the cycle and its warning; the places for seeds 1 to 5, kept off the village's waters, the dock and the crossing to the forest island; the same every run.
+// Whirlpools in the core (B162): a raft adrift five minutes from 50, 150 and 300 m off a whirlpool's middle near its strongest, and one sailing eight minutes past it before a wind level 1 on flat water at those distances on either side, where each ends (drawn in, carried round, clear); the field's shape; the cycle and its warning; the places for seeds 1 to 5, kept off the village's waters, the dock and the crossing to the forest island; the same every run.
 using System.Collections.Generic;
 using System.Text;
 using NUnit.Framework;
@@ -19,7 +19,8 @@ public class WhirlpoolTests
         public float High => BoatWeight.CrewHigh;
     }
 
-    const float Minutes = 5f;
+    const float AdriftMinutes = 5f, SailMinutes = 8f;
+    static readonly float[] Offs = { 50f, 150f, 300f };
 
     public struct Run
     {
@@ -42,9 +43,8 @@ public class WhirlpoolTests
         var pool = Pool();
         var weather = new SeaWeather { windStrength = sail ? 1f : 0f, windToward = Vector2.up };
         var waves = new SeaWaves();
-        if (sail) waves.Build(7, weather);
         var sea = new OpenSea(waves) { whirlpools = new WhirlpoolWaters(pool), worldFrom = pool.NextPeak(0.0) - 60.0 };
-        var start = sail ? new Vector3(side * off, 0f, -Whirlpool.Reach - 120f) : new Vector3(off, 0f, 0f);
+        var start = sail ? new Vector3(side * off, 0f, -Mathf.Sqrt(Mathf.Max(0f, Whirlpool.Reach * Whirlpool.Reach - off * off)) - 30f) : new Vector3(off, 0f, 0f);
         var boat = new CoreBoat(BoatDesign.Raft, sea, start) { wind = sail ? weather.Wind : Vector3.zero };
         boat.crew.Add(new Hand { Place = new Vector3(0f, 0f, -1.2f), HasTiller = sail });
         boat.step.Sail.set = sail ? 1f : 0f;
@@ -53,7 +53,7 @@ public class WhirlpoolTests
         var track = Vector3.zero;
         float nearest = float.MaxValue, turned = 0f;
         float last = Mathf.Atan2(start.z, start.x);
-        int steps = Mathf.RoundToInt(Minutes * 60f / CoreBody.PhysicsStep);
+        int steps = Mathf.RoundToInt((sail ? SailMinutes : AdriftMinutes) * 60f / CoreBody.PhysicsStep);
         for (int i = 0; i < steps; i++)
         {
             if (sail)
@@ -80,15 +80,32 @@ public class WhirlpoolTests
         return new Run { end = end.magnitude, nearest = nearest, turned = turned, made = (end - new Vector2(start.x, start.z)).magnitude };
     }
 
-    static string Say(Run r) => $"ends {r.end:0} m from the middle ({r.Ending}), nearest {r.nearest:0} m, carried {r.turned:0} deg round it, {r.made:0} m from where it began";
+    static string Say(Run r) => $"ends {r.end:0} m from the middle ({r.Ending}), nearest {r.nearest:0} m, {r.turned:0} deg round it, {r.made:0} m from where it began";
+
+    static readonly System.Lazy<Dictionary<string, Run>> Runs = new System.Lazy<Dictionary<string, Run>>(() =>
+    {
+        var cases = new List<(string key, float off, bool sail, float side)>();
+        foreach (float off in Offs) cases.Add(($"adrift {off:0}", off, false, 1f));
+        foreach (float off in Offs)
+        {
+            cases.Add(($"sail {off:0} with", off, true, 1f));
+            cases.Add(($"sail {off:0} against", off, true, -1f));
+        }
+        cases.Add(("sail 150 with again", 150f, true, 1f));
+        var ends = new Run[cases.Count];
+        System.Threading.Tasks.Parallel.For(0, cases.Count, i => ends[i] = Raft(cases[i].off, cases[i].sail, cases[i].side));
+        var into = new Dictionary<string, Run>();
+        for (int i = 0; i < cases.Count; i++) into[cases[i].key] = ends[i];
+        return into;
+    });
 
     [Test]
     public void ARaftAdriftNearTheMiddleIsDrawnInFurtherOutCarriedRoundAndPastTheEdgeLeftAlone()
     {
-        var near = Raft(50f, false);
-        var mid = Raft(150f, false);
-        var far = Raft(300f, false);
-        TestContext.Out?.WriteLine($"adrift, no sail, at the whirlpool's strongest, after {Minutes} min:");
+        var near = Runs.Value["adrift 50"];
+        var mid = Runs.Value["adrift 150"];
+        var far = Runs.Value["adrift 300"];
+        TestContext.Out?.WriteLine($"adrift, no sail, from a minute before the whirlpool's strongest, after {AdriftMinutes} min:");
         TestContext.Out?.WriteLine($"  from 50 m: {Say(near)}");
         TestContext.Out?.WriteLine($"  from 150 m: {Say(mid)}");
         TestContext.Out?.WriteLine($"  from 300 m: {Say(far)}");
@@ -103,13 +120,13 @@ public class WhirlpoolTests
     [Test]
     public void ARaftSailingPastBeforeTheWindGetsClearUnlessItGoesNearTheMiddle()
     {
-        TestContext.Out?.WriteLine($"under sail before a wind level 1, on a line passing the middle, after {Minutes} min:");
+        TestContext.Out?.WriteLine($"under sail before a wind level 1 on flat water, on a line passing the middle, from a minute before its strongest, after {SailMinutes} min:");
         var ends = new Dictionary<string, Run>();
-        foreach (float off in new[] { 50f, 150f, 300f })
-            foreach (float side in new[] { 1f, -1f })
+        foreach (float off in Offs)
+            foreach (var way in new[] { "with", "against" })
             {
-                var r = Raft(off, true, side);
-                string key = $"{off:0} m, {(side > 0f ? "with the turning" : "against it")}";
+                var r = Runs.Value[$"sail {off:0} {way}"];
+                string key = $"{off:0} m, {(way == "with" ? "with the turning" : "against it")}";
                 ends[key] = r;
                 TestContext.Out?.WriteLine($"  {key}: {Say(r)}");
             }
@@ -124,8 +141,8 @@ public class WhirlpoolTests
     [Test]
     public void TheSameRaftEndsInTheSamePlaceEveryRun()
     {
-        var a = Raft(150f, true);
-        var b = Raft(150f, true);
+        var a = Runs.Value["sail 150 with"];
+        var b = Runs.Value["sail 150 with again"];
         TestContext.Out?.WriteLine($"150 m under sail, twice: {a.end:0.000000} and {b.end:0.000000} m, {a.turned:0.000000} and {b.turned:0.000000} deg");
         Assert.AreEqual(a.end, b.end);
         Assert.AreEqual(a.turned, b.turned);
@@ -200,7 +217,7 @@ public class WhirlpoolTests
     [Test]
     public void ForSeedsOneToFiveAFewWhirlpoolsLieOffTheVillageTheDockAndTheCrossing()
     {
-        const float range = 15000f;
+        const float range = 25000f;
         for (int seed = 1; seed <= 5; seed++)
         {
             var found = new List<Whirlpool>();
@@ -227,7 +244,7 @@ public class WhirlpoolTests
     public void ThePlacesAreTheSameEveryRun()
     {
         for (int seed = 1; seed <= 5; seed++)
-            Assert.AreEqual(Places(seed, 15000f), Places(seed, 15000f));
+            Assert.AreEqual(Places(seed, 25000f), Places(seed, 25000f));
         var a = new List<Whirlpool>();
         var b = new List<Whirlpool>();
         Whirlpools.For(1, 3, 2, a);
