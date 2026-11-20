@@ -1,4 +1,4 @@
-// The air between the eye and what it sees (B167, Air.cs, written by AirInPlay into _Air and the scene's fog colour): one model for every shader. Clear air thins a shape over tens of kilometres (less in damp air), the weather's thicker haze (rain, a fog bank) hides it as a gaussian, and under the water the water's own haze does; a shape is drawn toward the air's colour by what is left of it. The world is bent by one radius of the earth; a shape with no far one fades out where it stops being drawn.
+// The air between the eye and what it sees (B167, Air.cs, written by AirInPlay into _Air and the scene's fog colour): one model for every shader. Clear air thins a shape over tens of kilometres (less in damp air), the weather's thicker haze (rain, a fog bank) hides it as a gaussian, and under the water the water's own haze does; a shape is drawn toward the air's colour by what is left of it. The world is bent by one radius of the earth (Reach.EarthRadius), and past Reach.DrawnAt (_Air.z) a shape is drawn nearer and smaller.
 #ifndef BOAT_AIR
 #define BOAT_AIR
 
@@ -20,13 +20,6 @@ half3 AiredBy(half3 color, float dist)
 half3 Aired(half3 color, float3 positionWS)
 {
     return AiredBy(color, length(positionWS - _WorldSpaceCameraPos));
-}
-
-half3 AiredNear(half3 color, float3 positionWS)
-{
-    float dist = length(positionWS - _WorldSpaceCameraPos);
-    float left = _Air.w > 0.0 ? 1.0 - smoothstep(_Air.w * 0.9, _Air.w, dist) : 1.0;
-    return lerp(unity_FogColor.rgb, color, AirSeen(dist) * left);
 }
 
 float3 EarthBent(float3 positionWS)

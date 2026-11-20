@@ -1,0 +1,53 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// How far things are drawn (B168, unity/docs/islands-and-land.md "How far things are drawn"): the one place for the world's distances. Each island is drawn as itself within its hand-over (NearWithin) and as its far shape past it; a far shape is drawn while its top stands over the curve of the world from the eye and the air (Air.Seen) has left more than one step of colour of it; past DrawnAt every far shape is drawn nearer and smaller (Air.hlsl's EarthBent); the islands are built and dropped, their ground and palms drawn in full and coarse, at fixed distances, each turned into a share of the screen for the camera's own field of view.
+public static class Reach
+{
+    public const float EarthRadius = 6371000f, SeaReach = 6000f, DrawnAt = 7000f, BoundsShrunkFrom = 6500f;
+    public const float TallNear = 1200f, LowNear = 2000f, BuildWithin = 3200f, DropBeyond = 4600f;
+    public const float GroundNear = 800f, PalmNear = 140f, NearDrawnTo = 4200f, PalmsSimpleTo = NearDrawnTo * 0.6f;
+    public const float Faintest = 1f / 255f, TallSeenTo = 60000f, LowSeenTo = 40000f, PalmsTallest = 16f, LowTallest = 96f, LooksFrom = 25f;
+
+    public static float NearWithin(IslandPlan plan) => plan.tall != null ? TallNear : LowNear;
+
+    public static bool ShownNear(IslandPlan plan, float away) => away < NearWithin(plan);
+
+    public static float Share(float size, float distance, float fieldOfView) => Mathf.Clamp(size / (distance * 2f * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad)), 0.0005f, 0.99f);
+
+    public static float Horizon(float height) => Mathf.Sqrt(2f * EarthRadius * Mathf.Max(0f, height));
+
+    public static float OverHorizon(float eye, float top) => Horizon(eye) + Horizon(top);
+
+    public static float AirSeenTo(Air air)
+    {
+        if (!air.under && air.reach <= 0f) return float.MaxValue;
+        float a = air.Linear, g = air.Gaussian, most = -Mathf.Log(Faintest);
+        if (g <= 0f) return a > 0f ? most / a : float.MaxValue;
+        return (-a + Mathf.Sqrt(a * a + 4f * g * g * most)) / (2f * g * g);
+    }
+
+    public static float MostSeen(IslandPlan plan) => plan.tall != null ? TallSeenTo : LowSeenTo;
+
+    public static float SeenTo(IslandPlan plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air));
+
+    public static float Tallest(IslandPlan plan) => plan.tall != null ? plan.tall.highest + 40f : Mathf.Max(plan.peak, 4f) + PalmsTallest;
+
+    public static float LooksTo(IslandPlan plan, float eye) => Mathf.Min(MostSeen(plan), OverHorizon(eye + LooksFrom, Tallest(plan)));
+
+    public static void Wanted(int worldSeed, Vector2 eye, float eyeHeight, List<IslandPlan> near, List<IslandPlan> into)
+    {
+        into.Clear();
+        IslandPlan.Near(worldSeed, eye, Mathf.Min(LowSeenTo, OverHorizon(eyeHeight + LooksFrom, LowTallest)), near);
+        bool forest = false;
+        foreach (var p in near)
+        {
+            forest |= p.tall != null;
+            if ((p.centre - eye).magnitude - p.half <= LooksTo(p, eyeHeight)) into.Add(p);
+        }
+        var f = IslandPlan.Forest(worldSeed);
+        f = f.Moved(World.Near(f.centre.x, eye.x) - f.centre.x);
+        if (!forest && (f.centre - eye).magnitude - f.half <= LooksTo(f, eyeHeight)) into.Add(f);
+        into.Sort((a, b) => (a.centre - eye).sqrMagnitude.CompareTo((b.centre - eye).sqrMagnitude));
+    }
+}

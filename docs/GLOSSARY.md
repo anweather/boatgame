@@ -132,6 +132,9 @@ and the sailing word follows once in brackets.
 **Far air**
 : The haze between the eye and anything far off (B148, B164, B167, `Air.hlsl`): clear dry air keeps an island in sight for tens of kilometres, damp air less, rain and a fog bank hide it. The islands' ground, their far shapes and the sea all take it, so land and water at the same distance look equally hazed.
 
+**Far shape**
+: An island as it is drawn from far off (B148, B164, B168, `FarShapes`): one coarse shape of its ground with its palms' or trees' tops on it, in the far air, sunk by the curve of the world. Every island has one, seen until its top goes under the horizon or the air hides it; nearer than its **hand-over** the island itself is drawn.
+
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes
   within 120 m of the village's dock with the starting wind still blowing, a
@@ -241,6 +244,9 @@ and the sailing word follows once in brackets.
   patches a hundred metres across that drift with the clouds. A gust shows
   as dark ruffled water before it is felt, and they are strongest under a
   storm (D12).
+
+**Hand-over** (an island's)
+: How near an island's middle the island itself is drawn instead of its far shape (B168, `Reach.NearWithin`): 1.2 km for the forest island, 2 km for every other.
 
 **High island**
 : An island with hills along a ridge, beaches, and usually a reef round a

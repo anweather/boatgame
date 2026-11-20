@@ -4953,3 +4953,57 @@ entry is in `docs/backlog/README.md`.
 - For the user: (1) in clear air the horizon is now a sharp line and at dusk the sea under the glow is darker (before,
   the last 0.7 degrees of sea took the sky's colour whatever the air): keep it, or keep some of the old soft band?
   (2) an island with no far shape now fades out at 2.25 to 2.5 km: is that too near?
+
+## B168 One distance policy and one far-shape drawer (2026-11-20, Done)
+- Did: `Reach` (core): the one place for the world's distances: the earth's radius, the sea's reach (6 km), where far
+  shapes are drawn nearer (7 km) and their bounds shrunk (6.5 km), each island's hand-over (`NearWithin`: 1.2 km the
+  forest island, 2 km every other), building and dropping (3.2, 4.6 km), the near ground and palms' detail (800 m, 140 m,
+  2.52 km, 4.2 km) as screen shares from the camera's real field of view (`Share`, in place of `1.1547`; `Islands` sets
+  them again when the view's width changes by a degree), and how far a far shape is seen (`SeenTo`: its top over the curve
+  of the world, `OverHorizon`; the air leaving more than 1/255 of it, `AirSeenTo` against `Air.Seen`; 40 km, the forest
+  island 60). `FarShapes` is the one drawer: every island has a far shape now (`IslandFar.For`), the islands wanted round
+  the eye nearest first (`Reach.Wanted`; seed 1 from the dock, 97), made two at a time on workers and packed to the points
+  their triangles use (`ForestFar.Shape.Packed`, about a twentieth of the grid). `FarIslands` is gone and `ForestBeacon`
+  keeps only the cloud cap and rain; the island itself stays shown past its hand-over until its far shape is made
+  (`FarShapes.Has`), so there is no gap. B167's fade-out of islands with no far shape (2.25 to 2.5 km; `AiredNear`,
+  `_FarAirOn`, `Air.NearDrawnTo`) is gone; `Air.DrawnAt`, `Air.EarthRadius`, `Sea.reach` and the `Islands` distance fields
+  moved into `Reach`. For the player: every island, not only home, the wreck island and the forest island, is now in
+  sight from far off in clear air (a small cay to about 18 km from the raft, a high island to about 30), hazed by the air
+  and sinking under the horizon; in damp air, rain and fog less.
+- Proved: `ReachTests` (core and Editor): the hand-over picked for each of the 58 islands within 30 km of the dock (1 tall
+  at 1.2 km, 57 low at 2 km), each inside where it is built; `AirSeenTo` against `Air.Seen` over 61 airs (to 1e-3 of 1/255;
+  from 29 m in thick fog under water to 166 km in clear dry air); the top going under the horizon at `OverHorizon` (2 m up:
+  a 14 m top at 18.4 km, a 50 m one at 30.3 km); the islands wanted nearest first, home, the wreck and forest islands
+  among them, none left out within its reach; the shares from the real view (at 60 degrees as before to 1e-4).
+  `IslandFarTests`: the eight nearest islands' far shapes all have dry land and pack without loss. `ForestFarTests` as
+  before. Pictures, `docs/backlog/pictures/B168/`: `small-island-1.5-to-6-km.jpg` (a sand cay 8 km south-east of home at
+  1.5, 1.9, 2.1, 2.5, 4 and 6 km, and 4 km in damp air: before this it was gone past 2.5 km), `hand-overs-home-and-
+  forest.jpg` (either side of home's and the forest island's hand-overs), `crossing-middle-looking-home.jpg`. The quick
+  scripted run's hash unchanged (09eec38fa196; only the slowest frames moved). Frame rate, 2560x1440, median of three, the
+  Editor closed, the tip's build benched in turn with this one: fair-sea 333.3 and 332.7, island 290.5 and 291.5,
+  the-storm 304.9 and 305.5, fog-sea 338.3 and 338.9 (within 1%); `FarShapes.Update` 0.04 ms a frame.
+- Layers: lint (no errors); compile; EditMode tests (61 classes, all passed); `dotnet test core` 350 passed; tool tests 81;
+  the quick scripted run; bench. Not the long core tests (nothing they test changed), the full run (no storm, swim or
+  woven-sail scene touched) or two players (drawing only; a new component added at run time, as `FarIslands` was).
+- Not proved: the look over a whole crossing in motion (a far shape's top popping in or out at the horizon as the eye
+  bobs should be under a pixel; not filmed).
+- Found on the way: (1) the hand-over at 2 km is visible on a small island: near, its palms are separate dark specks over
+  a thin line of sand; past it, the far shape's crowns merge into one green mound on a paler base
+  (`small-island-1.5-to-6-km.jpg`, rows 2 and 3); home's is milder. The far shapes' palms could be drawn sparser to match.
+  (2) The PC's quality level has an LOD bias of 2, so the near ground and palms' detail goes to twice the distances
+  `Reach` names; kept as it was. (3) `IslandPlan`'s top comment still says the haze hides an island past about 2 km.
+  (4) Far shapes past about 10 km are drawn with 4 m triangles, below a pixel; a coarser grid for far islands would save
+  making time (97 shapes, about 25 s of worker time after a start) if it is ever needed.
+- For the user: every island now shows from far off in clear air, so islands can be sighted from the next one instead of
+  only found by sailing close: is that what you want for finding islands?
+
+## H03, B95, B96, B97 The four waiting plan branches (2026-11-20, nothing to merge)
+- `origin/claude/H03-sky-to-steer-by-plan`, `B95-beach-plants-plan`, `B96-inland-plants-plan` and `B97-palm-groves-plan`
+  were already in `u1-sailing-test`: their code is the same, file for file, as the commits merged in the batches of
+  2026-11-18 (H03 4995a2d, B95 586088f) and 2026-11-19 (B96 5985a5c, B97 549aeed; B97 the same patch); they differ only in
+  `docs` and the `csproj` lists, where the tip has moved on (B169's `Seeded` since). Merging them again would undo later
+  work, so nothing was merged and no checks were needed. The branches can be deleted. All four stay doing; the drawing left:
+  H03 the low sun's disc and the pole star and its pointers drawn so they can be steered by (`NightStars`, `SkyFigures`
+  not called by the drawing); B95 the vines, sea grass and wrack line drawn on the beaches (`BeachPlants`); B96 the bushes,
+  screwpines, ferns and thickets drawn inland, and `Footing` given the stands (`InlandPlants`); B97 the palms' lean,
+  crown reach and coconuts drawn (`PalmGroves` already places and `Islands` draws the palms).

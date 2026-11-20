@@ -43,8 +43,8 @@ public class Sea : MonoBehaviour, ISeaSurface
     [Header("Mesh")]
     [Tooltip("Spacing near the view (m), and how far each way it holds.")]
     public float fineStep = 0.5f, fineHalf = 48f;
-    [Tooltip("How far out the sea reaches each way (m), and how fast the spacing grows past the fine part.")]
-    public float reach = 6000f, growth = 1.07f;
+    [Tooltip("How fast the spacing grows past the fine part (the sea reaches Reach.SeaReach each way).")]
+    public float growth = 1.07f;
 
     public readonly WhirlpoolWaters whirlpools = new WhirlpoolWaters();
 
@@ -550,7 +550,7 @@ public class Sea : MonoBehaviour, ISeaSurface
     {
         if (material == null) return;
         if (surface != null) return;
-        var stops = Stops(fineStep, fineHalf, reach, growth);
+        var stops = Stops(fineStep, fineHalf, Reach.SeaReach, growth);
         int n = stops.Count;
         var positions = new Vector3[n * n];
         for (int j = 0; j < n; j++)
@@ -576,7 +576,7 @@ public class Sea : MonoBehaviour, ISeaSurface
         mesh.normals = normals;
         mesh.triangles = triangles;
         // The waves lift and push the surface: keep it from being culled at the view's edges.
-        mesh.bounds = new Bounds(Vector3.zero, new Vector3(reach * 2f, 40f, reach * 2f));
+        mesh.bounds = new Bounds(Vector3.zero, new Vector3(Reach.SeaReach * 2f, 40f, Reach.SeaReach * 2f));
 
         surface = new GameObject("Sea surface") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         surface.transform.SetParent(transform, false);

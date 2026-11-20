@@ -25,7 +25,6 @@ Shader "Boat/Land"
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
-        _FarAirOn ("Hazed by the far air", Float) = 0
         _Wet ("How wet the ground is", Float) = 0
         _Columns ("Basalt columns in the cliffs", Float) = 0
     }
@@ -66,7 +65,7 @@ Shader "Boat/Land"
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn;
         float4 _PalmShadeRect, _GroundLayersRect;
-        float _FarAirOn, _Wet, _Columns;
+        float _Wet, _Columns;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -197,8 +196,7 @@ Shader "Boat/Land"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _Time.y), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
-                if (_FarAirOn > 0.5) return half4(Aired(color * lit + glint * sheen, p), 1.0);
-                return half4(AiredNear(color * lit + glint * sheen, p), 1.0);
+                return half4(Aired(color * lit + glint * sheen, p), 1.0);
             }
             ENDHLSL
         }

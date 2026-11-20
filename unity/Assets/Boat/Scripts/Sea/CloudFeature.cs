@@ -82,7 +82,7 @@ public class CloudFeature : ScriptableRendererFeature
         var at = c.transform.position;
         if (at.y < sea.HeightAt(at) + 0.5f) return -2f;
         float deepest = sea.level - (4f * sea.Waves.SignificantHeight + 1f);
-        float within = Mathf.Min(sea.reach * 0.4f, c.farClipPlane * 0.5f);
+        float within = Mathf.Min(Reach.SeaReach * 0.4f, c.farClipPlane * 0.5f);
         return -(at.y - deepest) / within;
     }
 

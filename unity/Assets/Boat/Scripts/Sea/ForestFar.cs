@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The forest island as it is seen from far off (B148), as numbers from its plan and its trees (ForestTrees): a coarse grid of its ground with the canopy laid over it (each tree's crown as high as its top), coloured by what it is: the forest nearly black-green, mottled; the cliffs and the falls' face grey wet rock; the cove's sand black. Nothing under the sea. Plain arithmetic for a worker thread; ForestBeacon draws it.
+// The forest island as it is seen from far off (B148), as numbers from its plan and its trees (ForestTrees): a coarse grid of its ground with the canopy laid over it (each tree's crown as high as its top), coloured by what it is: the forest nearly black-green, mottled; the cliffs and the falls' face grey wet rock; the cove's sand black. Nothing under the sea. Plain arithmetic for a worker thread; FarShapes draws it, packed to the points its triangles use.
 public static class ForestFar
 {
     public const float Step = 8f, CrownTimber = 5.5f, CrownResin = 7.5f, CrownDip = 4f, Canopied = 3f, Under = -1.5f;
@@ -15,6 +15,32 @@ public static class ForestFar
         public Color[] colors;
         public int[] tris;
         public float highest;
+
+        public Shape Packed()
+        {
+            var at = new int[verts.Length];
+            for (int k = 0; k < at.Length; k++) at[k] = -1;
+            var kept = new List<int>();
+            var t = new int[tris.Length];
+            for (int k = 0; k < tris.Length; k++)
+            {
+                int v = tris[k];
+                if (at[v] < 0)
+                {
+                    at[v] = kept.Count;
+                    kept.Add(v);
+                }
+                t[k] = at[v];
+            }
+            var s = new Shape { n = n, step = step, highest = highest, tris = t, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
+            for (int k = 0; k < kept.Count; k++)
+            {
+                s.verts[k] = verts[kept[k]];
+                s.normals[k] = normals[kept[k]];
+                s.colors[k] = colors[kept[k]];
+            }
+            return s;
+        }
     }
 
     public struct Top

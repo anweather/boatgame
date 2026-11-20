@@ -24,10 +24,6 @@ public class Islands : MonoBehaviour
     public const string ForestTreeShader = "Boat/Forest Tree";
     [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
     public int seed = 1;
-    [Tooltip("An island is built when its ground comes this near the view (m), and dropped past the second distance.")]
-    public float buildWithin = 3200f, dropBeyond = 4600f;
-    [Tooltip("How far off the ground and the palms are drawn in full, and how far off at all (m).")]
-    public float groundNear = 800f, palmNear = 140f, drawnTo = 4200f;
 
     /// <summary>The islands in the scene, if there are any.</summary>
     public static Islands Instance { get; private set; }
@@ -37,7 +33,6 @@ public class Islands : MonoBehaviour
     static readonly int GrassBandsId = Shader.PropertyToID("_GrassBands"), GrassSwayId = Shader.PropertyToID("_GrassSway");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook");
-    static readonly int FarAirOnId = Shader.PropertyToID("_FarAirOn");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     // An island's ground as plain numbers: made on any thread.
@@ -76,11 +71,21 @@ public class Islands : MonoBehaviour
         public GrassShells grass;
         public ForestStand stand;
         public Renderer[] parts;
-        public HashSet<Renderer> ground;
+        public List<Lods> lods;
         public bool shown = true;
     }
 
-    public bool TallShown { get; private set; }
+    sealed class Lods
+    {
+        public LODGroup group;
+        public Renderer[] near, far;
+        public float size, nearTo, farTo;
+
+        public void Set(float fieldOfView) => group.SetLODs(new[] { new LOD(Reach.Share(size, nearTo, fieldOfView), near), new LOD(Reach.Share(size, farTo, fieldOfView), far) });
+    }
+
+    public const float LodsFollowWithin = 1f;
+    float lodsFor = 60f;
 
     readonly Dictionary<long, Built> built = new();
     readonly List<IslandPlan> near = new();
@@ -93,7 +98,7 @@ public class Islands : MonoBehaviour
     {
         Instance = this;
         if (GetComponent<ForestBeacon>() == null) gameObject.AddComponent<ForestBeacon>().hideFlags = HideFlags.DontSave;
-        if (GetComponent<FarIslands>() == null) gameObject.AddComponent<FarIslands>().hideFlags = HideFlags.DontSave;
+        if (GetComponent<FarShapes>() == null) gameObject.AddComponent<FarShapes>().hideFlags = HideFlags.DontSave;
         if (forestTree == null && Shader.Find(ForestTreeShader) is { } trees) forestTree = new Material(trees) { name = ForestTreeShader, hideFlags = HideFlags.DontSave };
         Look(true);
         if (!Application.isPlaying) RenderPipelineManager.beginCameraRendering += DrawnFor;
@@ -127,6 +132,7 @@ public class Islands : MonoBehaviour
         }
         Look(!Application.isPlaying || GameClock.Scripted);
         ShowNearOrFar();
+        LodsFollowTheView();
         Grass();
         Trees();
     }
@@ -140,44 +146,28 @@ public class Islands : MonoBehaviour
 
     void ShowNearOrFar()
     {
-        bool any = false;
-        var beacon = ForestBeacon.Instance;
         foreach (var b in built.Values)
         {
             if (b.root == null || b.parts == null) continue;
-            bool tall = b.plan.tall != null;
-            if (!tall && !FarIslands.Holds(b.plan, seed))
-            {
-                ShowNearOnly(b);
-                continue;
-            }
-            bool show = tall ? beacon == null || !beacon.isActiveAndEnabled || (b.plan.centre - eyes[0]).magnitude < beacon.nearWithin
-                : (b.plan.centre - eyes[0]).magnitude < FarIslands.NearWithin;
-            if (tall) any |= show;
+            bool show = !FarShapes.Has(b.plan) || Reach.ShownNear(b.plan, (b.plan.centre - eyes[0]).magnitude);
             if (show == b.shown) continue;
             b.shown = show;
             foreach (var part in b.parts)
                 if (part != null) part.forceRenderingOff = !show;
         }
-        TallShown = any;
     }
 
-    void ShowNearOnly(Built b)
+    public bool ShowsNear(IslandPlan plan) => built.TryGetValue(Key(plan), out var b) && b.root != null && b.parts != null && b.shown;
+
+    void LodsFollowTheView()
     {
-        float away = (b.plan.centre - eyes[0]).magnitude, fadeFrom = Air.NearDrawnTo * 0.9f;
-        bool whole = away + b.plan.half < fadeFrom, gone = away - b.plan.half > Air.NearDrawnTo;
-        if ((whole || gone) && b.shown == whole && b.ground != null) return;
-        b.shown = !gone;
-        var eye = new Vector3(eyes[0].x, 0f, eyes[0].y);
-        for (int i = 0; i < b.parts.Length; i++)
-        {
-            var part = b.parts[i];
-            if (part == null) continue;
-            var at = part.bounds.center;
-            at.y = 0f;
-            bool show = whole || !gone && (b.ground != null && b.ground.Contains(part) || (at - eye).magnitude < Mathf.Lerp(fadeFrom, Air.NearDrawnTo, Unit(17, i)));
-            part.forceRenderingOff = !show;
-        }
+        var cam = Camera.main;
+        if (cam == null || Mathf.Abs(cam.fieldOfView - lodsFor) < LodsFollowWithin) return;
+        lodsFor = cam.fieldOfView;
+        foreach (var b in built.Values)
+            if (b.lods != null)
+                foreach (var l in b.lods)
+                    if (l.group != null) l.Set(lodsFor);
     }
 
     void Grass()
@@ -268,7 +258,7 @@ public class Islands : MonoBehaviour
         Eyes(eyes);
         foreach (var at in eyes)
         {
-            IslandPlan.Near(seed, at, buildWithin, near);
+            IslandPlan.Near(seed, at, Reach.BuildWithin, near);
             foreach (var plan in near)
             {
                 long key = Key(plan);
@@ -284,7 +274,7 @@ public class Islands : MonoBehaviour
             var b = pair.Value;
             float away = float.MaxValue;
             foreach (var at in eyes) away = Mathf.Min(away, (b.plan.centre - at).magnitude - b.plan.half);
-            if (away > dropBeyond)
+            if (away > Reach.DropBeyond)
             {
                 gone.Add(pair.Key);
                 continue;
@@ -562,8 +552,6 @@ public class Islands : MonoBehaviour
             nearParts.Add(worn);
         }
         var shading = new MaterialPropertyBlock();
-        bool seenFar = plan.tall != null || FarIslands.Holds(plan, seed);
-        if (seenFar) shading.SetFloat(FarAirOnId, 1f);
         var palette = GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
         if (palette != null) Colour(shading, palette, true);
         b.layers = new Texture2D(g.layers.width, g.layers.height, TextureFormat.RGBA32, false, true)
@@ -599,12 +587,11 @@ public class Islands : MonoBehaviour
             if (palette != null) Colour(block, palette, false);
         });
         foreach (var part in farParts) part.SetPropertyBlock(shading);
-        b.ground = new HashSet<Renderer>(nearParts);
-        b.ground.UnionWith(farParts);
+        b.lods = new List<Lods>();
         var lod = b.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
         lod.RecalculateBounds();
-        lod.SetLODs(new[] { new LOD(Share(lod.size, groundNear), nearParts.ToArray()), new LOD(plan.tall != null ? Share(lod.size, float.MaxValue) : Share(lod.size, drawnTo), farParts.ToArray()) });
+        Keep(b, new Lods { group = lod, near = nearParts.ToArray(), far = farParts.ToArray(), size = lod.size, nearTo = Reach.GroundNear, farTo = plan.tall != null ? float.MaxValue : Reach.NearDrawnTo });
         if (g.trees != null)
         {
             b.stand = new ForestStand(plan, g.trees, forestTree);
@@ -659,7 +646,7 @@ public class Islands : MonoBehaviour
                 var group = palm.AddComponent<LODGroup>();
                 group.SetLODs(new[] { new LOD(1f, new Renderer[] { full }), new LOD(0.5f, new Renderer[] { simple }) });
                 group.RecalculateBounds();
-                group.SetLODs(new[] { new LOD(Share(group.size * p.size, palmNear), new Renderer[] { full }), new LOD(Share(group.size * p.size, drawnTo * 0.6f), new Renderer[] { simple }) });
+                Keep(b, new Lods { group = group, near = new Renderer[] { full }, far = new Renderer[] { simple }, size = group.size * p.size, nearTo = Reach.PalmNear, farTo = Reach.PalmsSimpleTo });
             }
         }
 
@@ -698,8 +685,11 @@ public class Islands : MonoBehaviour
         return collider;
     }
 
-    // How tall a thing of a size stands on the screen (as a share of it) at a distance: a LOD's threshold.
-    static float Share(float size, float distance) => Mathf.Clamp(size / (distance * 1.1547f), 0.0005f, 0.99f);
+    void Keep(Built b, Lods l)
+    {
+        b.lods.Add(l);
+        l.Set(lodsFor);
+    }
 
     static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris)
     {

@@ -20,6 +20,7 @@
     <Compile Include="$(Game)../Editor/Tests/CalmTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/FogTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/AirTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ReachTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/PathEverySeedTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/BirdTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/FishTests.cs" Link="Game/%(Filename)%(Extension)" />

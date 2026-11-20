@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// The home island and the wreck island from far off (B164, IslandFar) in the core and the Editor: each far shape stands as high as its palms' tops over the groves and as its ground elsewhere, nothing of it under the sea, pale sand at the shore, green ground and dark palms, cheap to draw, the same every run (D2).
+// The islands from far off (B164, B168, IslandFar) in the core and the Editor: the home island and the wreck island each far shape stands as high as its palms' tops over the groves and as its ground elsewhere, nothing of it under the sea, pale sand at the shore, green ground and dark palms, cheap to draw, the same every run (D2); and every other island near has one too, packed to the points its triangles use.
 public class IslandFarTests
 {
     const int Seed = 1;
@@ -69,10 +69,30 @@ public class IslandFarTests
     }
 
     [Test]
-    public void OnlyTheHomeAndWreckIslands()
+    public void EveryIslandNearHasOnePackedToWhatItDraws()
     {
-        Assert.That(IslandFar.IsSeen(IslandPlan.Home(Seed), Seed), Is.True);
-        Assert.That(IslandFar.IsSeen(IslandPlan.Wreck(Seed), Seed), Is.True);
-        Assert.That(IslandFar.IsSeen(IslandPlan.Forest(Seed), Seed), Is.False);
+        var near = new List<IslandPlan>();
+        var wanted = new List<IslandPlan>();
+        Reach.Wanted(Seed, IslandPlan.Home(Seed).DockHead, 2f, near, wanted);
+        int made = 0;
+        foreach (var p in wanted)
+        {
+            if (p.tall != null || made >= 8) continue;
+            var whole = IslandFar.For(p, Seed);
+            var packed = whole.Packed();
+            Assert.That(packed.tris.Length, Is.EqualTo(whole.tris.Length), $"{p.kind} at {p.centre}");
+            Assert.That(packed.tris.Length, Is.GreaterThan(0), $"{p.kind} at {p.centre}: no dry land");
+            var used = new bool[packed.verts.Length];
+            foreach (int v in packed.tris) used[v] = true;
+            foreach (bool u in used) Assert.That(u, Is.True);
+            for (int k = 0; k < whole.tris.Length; k += 7)
+            {
+                Assert.That(packed.verts[packed.tris[k]], Is.EqualTo(whole.verts[whole.tris[k]]));
+                Assert.That(packed.colors[packed.tris[k]], Is.EqualTo(whole.colors[whole.tris[k]]));
+            }
+            TestContext.Out?.WriteLine($"{p.kind} {(p.centre - IslandPlan.Home(Seed).DockHead).magnitude / 1000f:0.0} km off: {packed.tris.Length / 3} triangles, {packed.verts.Length} of {whole.verts.Length} points kept, {packed.highest:0.0} m high");
+            made++;
+        }
+        Assert.That(made, Is.EqualTo(8));
     }
 }

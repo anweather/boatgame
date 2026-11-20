@@ -1,21 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A low island as it is seen from far off (B164): the home island and the wreck island as numbers from their plans and their palms (PalmGroves), on ForestFar's grid: the ground with each palm's crown laid over it as high as its top, coloured as the island is from afar: pale sand at the shore, green and dry gold-green grass, grey rock, the palms' crowns dark green. Nothing under the sea. Plain arithmetic for a worker thread; FarIslands draws it.
+// An island as it is seen from far off (B164, B168): every low island (the home island, the wreck island and every other) as numbers from its plan and its palms (PalmGroves); the forest island by ForestFar (For), on ForestFar's grid: the ground with each palm's crown laid over it as high as its top, coloured as the island is from afar: pale sand at the shore, green and dry gold-green grass, grey rock, the palms' crowns dark green. Nothing under the sea. Plain arithmetic for a worker thread; FarShapes draws it.
 public static class IslandFar
 {
     public const float Step = 4f, CrownDip = 2.5f, Canopied = 2f, LowestCrown = 2.5f, DryFrom = 0.1f;
     public static readonly Color Sand = new(0.62f, 0.56f, 0.42f), Grass = new(0.16f, 0.26f, 0.09f), Dry = new(0.36f, 0.35f, 0.18f), Rock = new(0.3f, 0.29f, 0.26f), Palms = new(0.06f, 0.12f, 0.035f), PalmsLit = new(0.1f, 0.18f, 0.05f);
 
-    public static List<IslandPlan> Seen(int worldSeed) => new() { IslandPlan.Home(worldSeed), IslandPlan.Wreck(worldSeed) };
-
-    public static bool IsSeen(IslandPlan plan, int worldSeed)
-    {
-        if (plan.tall != null) return false;
-        foreach (var p in Seen(worldSeed))
-            if (p.centre == plan.centre) return true;
-        return false;
-    }
+    public static ForestFar.Shape For(IslandPlan plan, int worldSeed) => plan.tall != null ? ForestFar.Make(plan, ForestTrees.Place(plan)) : Make(plan, PalmGroves.Place(plan, worldSeed));
 
     public static List<ForestFar.Top> Crowns(List<PalmGroves.Palm> palms)
     {

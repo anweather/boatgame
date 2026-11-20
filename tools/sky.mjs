@@ -51,6 +51,7 @@ Sky.Instance.driveSea = false; return 1;`);
 var c = UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f);
 c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0f); c.fieldOfView = ${fov}f; return 1;`);
     await editor.frames(30);
+    await editor.until('FarShapes.Instance == null || FarShapes.Instance.Ready', { seconds: 60, every: 500, what: 'the far shapes made' }).catch(() => console.log(`far shapes not all made: ${v.name}`));
     await editor.frames(60);
     const shot = path.join(out, `${v.name}.png`);
     if (!(await editor.capture(shot))) console.log(`capture failed: ${v.name}`);

@@ -14,6 +14,18 @@ wreck-line-dry       2400  11  1427  2 3044  202  0.1   6  humidity=0.25
 wreck-line-damp      2400  11  1427  2 3044  202  0.1   6  humidity=0.75
 forest-line-dry      2400  11  1427  2 3044   26  0.3   6  humidity=0.25
 forest-line-damp     2400  11  1427  2 3044   26  0.3   6  humidity=0.75
-# Either side of the hand-over to the island itself (FarIslands.NearWithin, 2 km from home's middle).
+# Either side of the hand-over to the island itself (Reach.LowNear, 2 km from home's middle).
 handover-far-dry     2400  11   970  2 2163  207.5  0.5  30  humidity=0.25
 handover-near-dry    2400  11   878  2 1985  207.5  0.5  30  humidity=0.25
+# A small island (a sand cay 8 km south-east of home, at 5239, -5614) from 1.5 to 6 km, toward it from home's side, and
+# either side of its hand-over (Reach.LowNear, B168): every island has a far shape now.
+cay-1.5km-dry         2400  11  4244  2 -4491  138.5  0.3  30  humidity=0.25
+cay-1.9km-dry         2400  11  3979  2 -4192  138.5  0.3  30  humidity=0.25
+cay-2.1km-dry         2400  11  3846  2 -4042  138.5  0.3  30  humidity=0.25
+cay-2.5km-dry         2400  11  3581  2 -3743  138.5  0.3  30  humidity=0.25
+cay-4.0km-dry         2400  11  2586  2 -2620  138.5  0.3  30  humidity=0.25
+cay-6.0km-dry         2400  11  1260  2 -1123  138.5  0.3  30  humidity=0.25
+cay-4.0km-damp        2400  11  2586  2 -2620  138.5  0.3  30  humidity=0.75
+# Either side of the forest island's hand-over (Reach.TallNear, 1.2 km from its middle), from home's side.
+forest-1.1km-dry      2400  11  2208  2 4777  26.3  2  50  humidity=0.25
+forest-1.3km-dry      2400  11  2120  2 4597  26.3  2  50  humidity=0.25

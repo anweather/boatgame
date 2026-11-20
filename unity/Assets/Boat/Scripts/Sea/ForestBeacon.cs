@@ -1,14 +1,9 @@
-using System.Threading.Tasks;
 using UnityEngine;
 
-// The forest island seen from far off (B148): the one island tall enough to be a beacon across the crossing (D04), drawn from wherever it stands over the horizon (to SeenTo) as one coarse dark shape with its canopy (ForestFar), until the island itself is built and near (Islands, within NearWithin of its middle), with the rain that hangs on its weather side under its cloud cap (ForestCap, from Sky). It is drawn in the air (Air, Air.hlsl, written by AirInPlay) the forest island's ground and trees are hazed by: clear air keeps it in sight for tens of kilometres, damp air less, the weather's own haze (rain, fog) hides it as it hides the rest.
+// The forest island's weather seen from far off (B148): the one island tall enough to be a beacon across the crossing (D04) keeps a cloud cap over its peak (ForestCap, from Sky) and, when the cap is thick, rain hanging on its weather side; both drawn here, as high as its far shape stands (FarShapes, which draws the island itself from afar, B168), in the air (Air.hlsl) the rest is hazed by.
 [ExecuteAlways]
 public class ForestBeacon : MonoBehaviour
 {
-    [Tooltip("Within this of the island's middle (m) the island itself is drawn (Islands), past it this far shape.")]
-    public float nearWithin = 1200f;
-    [Tooltip("How far off it is drawn at all (m), and from how far it is drawn nearer and smaller to stay within the camera's reach.")]
-    public float seenTo = 60000f, drawnAt = Air.DrawnAt;
     [Tooltip("The rain under the cap: how far upwind of the peak (m), how far round, how wide each way (degrees) and how thick at most.")]
     public float rainUpwind = 60f, rainRound = 320f, rainArc = 70f, rainThick = 0.75f;
     [Tooltip("The cap: how many heaps along its streak, how high its base stands over the peak (m), and how wide, high and long the first heap is and the last (m).")]
@@ -16,27 +11,23 @@ public class ForestBeacon : MonoBehaviour
     public float capOver = 20f, capAside = 0.3f;
     public Vector3 capFirst = new(150f, 55f, 170f), capLast = new(260f, 70f, 300f);
 
-    public const string IslandShader = "Boat/Far Island", RainShader = "Boat/Far Rain", CapShader = "Boat/Far Cap";
+    public const string RainShader = "Boat/Far Rain", CapShader = "Boat/Far Cap";
+    public const float CanopyOver = 30f;
 
     public static ForestBeacon Instance { get; private set; }
 
     public static readonly int FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap");
 
-    Task<ForestFar.Shape> making;
     int madeFor = int.MinValue;
-    IslandPlan plan;
-    [System.NonSerialized] Mesh mesh, curtain, heap;
-    [System.NonSerialized] Material island, rain, cap;
+    [System.NonSerialized] Mesh curtain, heap;
+    [System.NonSerialized] Material rain, cap;
     [System.NonSerialized] MaterialPropertyBlock rainBlock;
     [System.NonSerialized] MaterialPropertyBlock[] heapBlocks;
     float highest;
 
-    public bool Drawn { get; private set; }
-
     void OnEnable()
     {
         Instance = this;
-        island = Made(IslandShader);
         rain = Made(RainShader);
         cap = Made(CapShader);
     }
@@ -55,18 +46,16 @@ public class ForestBeacon : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
-        Free(ref mesh);
         Free(ref curtain);
         Free(ref heap);
-        foreach (var m in new[] { island, rain, cap })
+        foreach (var m in new[] { rain, cap })
             if (m != null)
             {
                 if (Application.isPlaying) Destroy(m);
                 else DestroyImmediate(m);
             }
-        island = rain = cap = null;
+        rain = cap = null;
         madeFor = int.MinValue;
-        making = null;
     }
 
     static void Free(ref Mesh m)
@@ -81,35 +70,12 @@ public class ForestBeacon : MonoBehaviour
     {
         using var cost = Cost.Of("ForestBeacon.Update");
         var islands = Islands.Instance;
-        int seed = islands != null ? islands.seed : 1;
-        if (madeFor != seed)
-        {
-            madeFor = seed;
-            Free(ref mesh);
-            plan = IslandPlan.Forest(seed);
-            var p = plan;
-            making = Task.Run(() => ForestFar.Make(p, ForestTrees.Place(p)));
-        }
-        if (mesh == null && making != null && (making.IsCompleted || !Application.isPlaying))
-        {
-            if (making.IsFaulted) Debug.LogException(making.Exception);
-            else Raise(making.Result);
-            making = null;
-        }
-        Drawn = false;
+        madeFor = islands != null ? islands.seed : 1;
         var cam = Camera.main;
-        if (cam == null || mesh == null || island == null) return;
-        var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
-        var centre = Nearest(plan.centre, eye);
-        float away = (centre - eye).magnitude;
-        if (away > seenTo) return;
-        Drawn = islands == null || !islands.TallShown;
-        if (Drawn)
-        {
-            var at = new Vector3(centre.x, 0f, centre.y);
-            var rp = new RenderParams(island) { worldBounds = Bounds(cam.transform.position, at, plan.half, highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
-            Graphics.RenderMesh(rp, mesh, 0, Matrix4x4.Translate(at));
-        }
+        if (cam == null) return;
+        var plan = IslandPlan.Forest(madeFor);
+        plan = plan.Moved(World.Near(plan.centre.x, cam.transform.position.x) - plan.centre.x);
+        highest = FarShapes.Top(plan, out float top) ? top : plan.tall.highest + CanopyOver;
         var sky = Sky.Instance;
         if (sky == null) return;
         float drift = (float)(GameClock.Now % 4000.0);
@@ -128,7 +94,7 @@ public class ForestBeacon : MonoBehaviour
         var turn = Quaternion.LookRotation(new Vector3(upwind.x, 0f, upwind.y));
         rainBlock ??= new MaterialPropertyBlock();
         rainBlock.SetVector(FarRainId, new Vector4(c.rain * rainThick, drift, 0f, 0f));
-        var rp = new RenderParams(rain) { worldBounds = Bounds(cam.transform.position, at, rainRound * 1.5f, top), matProps = rainBlock, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+        var rp = new RenderParams(rain) { worldBounds = FarShapes.Bounds(cam.transform.position, at, rainRound * 1.5f, top), matProps = rainBlock, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
         Graphics.RenderMesh(rp, curtain, 0, Matrix4x4.TRS(at - new Vector3(upwind.x, 0f, upwind.y) * rainRound, turn, new Vector3(rainRound, top, rainRound)));
     }
 
@@ -152,31 +118,9 @@ public class ForestBeacon : MonoBehaviour
             var aside = new Vector3(-way.z, 0f, way.x) * ((Islands.Unit(madeFor, i) - 0.5f) * 2f * capAside * size.x);
             var at = new Vector3(c.over.x, highest + capOver + size.y * (0.1f + 0.3f * Islands.Unit(madeFor, i + 50)) - 30f * k, c.over.y) + way * along + aside;
             heapBlocks[i].SetVector(FarCapId, new Vector4(c.amount * (1f - 0.75f * k), drift * 0.004f + i * 3.7f, 0f, 0f));
-            var rp = new RenderParams(cap) { worldBounds = Bounds(cam.transform.position, at - Vector3.up * size.y, Mathf.Max(size.x, size.z), size.y * 2f), matProps = heapBlocks[i], shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+            var rp = new RenderParams(cap) { worldBounds = FarShapes.Bounds(cam.transform.position, at - Vector3.up * size.y, Mathf.Max(size.x, size.z), size.y * 2f), matProps = heapBlocks[i], shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(rp, heap, 0, Matrix4x4.TRS(at, turn, size));
         }
-    }
-
-    void Raise(ForestFar.Shape s)
-    {
-        mesh = new Mesh { name = "Forest island, far", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-        mesh.vertices = s.verts;
-        mesh.normals = s.normals;
-        mesh.colors = s.colors;
-        mesh.triangles = s.tris;
-        mesh.RecalculateBounds();
-        highest = s.highest;
-    }
-
-    static Vector2 Nearest(Vector2 centre, Vector2 eye) => new Vector2(centre.x + Mathf.Round((eye.x - centre.x) / World.Around) * World.Around, centre.y);
-
-    public static Bounds Bounds(Vector3 eye, Vector3 at, float half, float high)
-    {
-        var b = new Bounds(at + Vector3.up * high * 0.5f, new Vector3(half * 2f, high + 10f, half * 2f));
-        float far = (at - eye).magnitude;
-        if (far < 6500f) return b;
-        float k = 6500f / far;
-        return new Bounds(eye + (b.center - eye) * k, b.size * k + Vector3.one);
     }
 
     static Mesh Ball(int round, int up)

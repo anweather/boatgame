@@ -60,7 +60,7 @@ public class AirTests
                     float fog = look * look * 0.0144f;
                     var air = Air.Of(Air.Clear, dark, dark * 0.5f, humidity, fog, look, 0f, 0f, Color.white);
                     var old = Old.FarAir(humidity, Air.Clear, Old.HazeFelt(Air.Clear, dark, dark * 0.5f), fog);
-                    Assert.AreEqual(new Vector4(old.x, old.y, Air.DrawnAt, Air.NearDrawnTo), air.Shaders, $"humidity {humidity}, dark {dark}, look {look}");
+                    Assert.AreEqual(new Vector4(old.x, old.y, Reach.DrawnAt, 0f), air.Shaders, $"humidity {humidity}, dark {dark}, look {look}");
                     n++;
                 }
         var dry = Air.Of(Air.Clear, 0f, 0f, 0.25f, 0f, 0f, 0f, 0f, Color.white);
@@ -122,7 +122,7 @@ public class AirTests
         var under = air.Under(water, 1.2f / 22f);
         Assert.AreEqual(1.2f / 22f, under.Density);
         Assert.AreEqual(water, under.Haze);
-        Assert.AreEqual(new Vector4(0f, 1.2f / 22f, Air.DrawnAt, Air.NearDrawnTo), under.Shaders);
+        Assert.AreEqual(new Vector4(0f, 1.2f / 22f, Reach.DrawnAt, 0f), under.Shaders);
         Assert.AreEqual(Mathf.Exp(-(under.Density * 15f) * (under.Density * 15f)), under.Seen(15f), 1e-6f);
         Assert.AreEqual(air.FogLook, under.FogLook);
         Assert.AreEqual(air.murk, under.murk);

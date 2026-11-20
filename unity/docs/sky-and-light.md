@@ -389,19 +389,17 @@ draws. `node tools/sky.mjs <folder> <views> --air` writes `air.txt`, the air eac
 compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera (`Sky.heldFog`).
 
 **One model in every shader (B167).** `Shaders/Air.hlsl` (was `FarAir.hlsl`): what is left of a shape at a distance is
-`AirSeen(d) = exp(-d / reach) * exp(-(extra * d)^2)` (`_Air` = 1/reach, extra, where far shapes are drawn nearer, where
-a shape with no far one stops being drawn); under the water it is the water's own `exp(-(density * d)^2)`. `Aired` and
-`AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `AiredNear` also fades out a shape that has no far
-one between 90% and all of `Air.NearDrawnTo` (2.5 km); `EarthBent` sinks a far shape by the curve of the earth (one
-radius, `EarthRadius`, also `SkyCommon`'s `Earth`). Every shader of ours draws by it in place of URP's `MixFog`: bird,
+`AirSeen(d) = exp(-d / reach) * exp(-(extra * d)^2)` (`_Air` = 1/reach, extra, where far shapes are drawn nearer, `Reach.DrawnAt`); under the water it is the water's own `exp(-(density * d)^2)`. `Aired` and
+`AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `EarthBent` sinks a far shape by the curve of the
+earth (one radius, `EarthRadius`, `Reach.EarthRadius` in C#, also `SkyCommon`'s `Earth`). Every shader of ours draws by it in place of URP's `MixFog`: bird,
 fish, grass, the ground, reef, spray, footprints, smoke, the fog wall, the sea, the far island, its cap, its rain and the
 forest's trees. URP's Lit things (the boats, the players, the palms, the village) still take URP's fog, its density
 matched to the air at `Air.LitMatchedAt` (1.5 km: `sqrt(1/(reach * 1500) + extra^2)`, within 0.05 of the air to 2 km;
 `AirTests`), so the palms between 1 and 2 km of the home island are no longer paler than its ground. Rain and fog hide a
 shape as the scene's fog did (within 0.04 of it, `AirTests`); the sky's own murk and fog (`Sky.shader`) are as they were.
-`Air.Seen(d)` is the same model in C#. An island with no far shape (`Islands.ShowNearOnly`) fades out between 2.25 and
-2.5 km of the eye, its palms and other parts dropping out one by one in that band (each at its own fixed point), and
-nothing of it is drawn once its nearest shore is past 2.5 km.
+`Air.Seen(d)` is the same model in C#. Since B168 every island has a far shape (`FarShapes`, `islands-and-land.md` "How
+far things are drawn"), drawn until the air leaves less than 1/255 of it (`Reach.AirSeenTo`); B167's fade-out of the
+islands with none is gone.
 
 ## Fog as it looks (B66)
 

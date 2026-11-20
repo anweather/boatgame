@@ -52,7 +52,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `logTop`. **Kept clear:** `IslandPlan.For` gives no island to a square whose island's ground would come within
   `ForestClear` (2 km) of its ground (`ForestHalf`); seed 3's flax island (square 0, 1) was one, so its flax island
   is now the next nearest. `Near` finds it as it finds the wreck island (over the seam too), so `Islands` builds it
-  within `buildWithin` (3.2 km) of the view like any other: its grid 301 points a side at 4 m. In the core (seed 1)
+  within `Reach.BuildWithin` (3.2 km) of the view like any other: its grid 301 points a side at 4 m. In the core (seed 1)
   its ground, layers and palms take about 80 ms against the home island's 400 (its palms). `ForestIslandTests`
   (core): place and bearing for seeds 1 to 5, the bearing's rule, size and peak, the weather cliffs and the water 20 m
   out, the one beach, the named places on land and reached on foot from the landing (`HillPath.WalkableDrawn` on the
@@ -113,18 +113,18 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   worker thread: an 8 m grid of its ground with each tree's crown laid over it as high as its top (`ForestTrees`), so
   the forest is one dark mass (`Forest`, `ForestLit`, mottled), the cliffs and the falls' face grey wet rock (`Rock`,
   `RockPale`, paler the steeper), the cove's sand black; nothing under the sea (seed 1: 22,801 points, 11,418
-  triangles, highest 184 m). `ForestBeacon` (added to the Islands object when it starts, not in the scene; it makes its
-  materials from the shaders by name, which reach a build as `Land.shader`'s fallbacks: Land, Far Island, Far Cap, Far
-  Rain) draws it with `Shaders/FarIsland.shader` while the camera is more than `nearWithin` (1.2 km)
-  from the island's middle; nearer, `Islands` shows the island itself (`Islands.TallShown`: the forest island's far
-  LOD is never culled, its renderers are turned off past `nearWithin`). **The far air** (`Shaders/Air.hlsl`,
+  triangles, highest 184 m). `FarShapes` (B168, below) draws it with `Shaders/FarIsland.shader` past `Reach.TallNear`
+  (1.2 km) from the island's middle; nearer, `Islands` shows the island itself (the forest island's far LOD is never
+  culled, its renderers are turned off past the hand-over). `ForestBeacon` (added to the Islands object when it starts,
+  not in the scene; it makes its materials from the shaders by name, which reach a build as `Land.shader`'s fallbacks:
+  Land, Far Island, Far Cap, Far Rain) draws its cloud cap and rain. **The far air** (`Shaders/Air.hlsl`,
   `_FarAir`, from `Air`, written by `AirInPlay` each frame, `sky-and-light.md` "The air"): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
   `Air.ClearReach` (30 km) in dry air down to `Air.DampReach` (9 km) in damp air (the humidity where the camera is), times the
   weather's own thicker haze over the clear air's (`Air.Extra`: rain, a fog bank), instead of
-  the scene's fog, which hides anything past about 2 km; the island's own ground takes the same (`Land.shader`
-  `_FarAirOn`, set for the tall island), so the hand-over at 1.2 km does not change its haze. Each point is sunk by the
-  curve of the world (`d^2 / 2R`) and, past `drawnAt` (7 km), drawn nearer and smaller toward the eye so the camera's
-  8 km reach never clips it; it is drawn to `seenTo` (60 km). **The cloud cap** (`ForestCap`, plain C#, in the core):
+  the scene's fog, which hides anything past about 2 km; every island's own ground takes the same (`Land.shader`), so
+  the hand-over does not change its haze. Each point is sunk by the
+  curve of the world (`d^2 / 2R`) and, past `Reach.DrawnAt` (7 km), drawn nearer and smaller toward the eye so the camera's
+  8 km reach never clips it; it is drawn to `Reach.TallSeenTo` (60 km) at most. **The cloud cap** (`ForestCap`, plain C#, in the core):
   from the weather over the peak (`Sky.WeatherAt`, forced or held too; `Sky.Cap`, worked out with the region's bake,
   `SkyForestCap.cs`), `amount` = how damp (`DampFrom` 0.4 to `DampFull` 0.8 of humidity) x how much the wind lifts the
   air over the ridge (`StillLift` 0.35 in no wind to 1 at `LiftWind` 7 m/s) x none under a storm's own cloud
@@ -142,19 +142,35 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   tools/forest-far-views.txt` (from the dock, the crossing's middle, 1.4 km off, 20 km off, its weather side and its
   cliffs; by day and dusk, damp and dry air).
 - **The home island and the wreck island from far off (B164).** Drawn as the forest island is, past
-  `FarIslands.NearWithin` (2 km) of each one's middle and out to `SeenTo` (40 km), so they no longer vanish in the scene's
-  fog at 2 km. `IslandFar.Make(plan, palms)` (plain C#, in the core) makes each far shape on a worker thread on
-  `ForestFar.Lay`'s grid (shared with the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) laid
-  over it as high as its top, coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark
-  green; only dry land is drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990
-  triangles (240 palms), the wreck island 726 (10 palms). `FarIslands` (added to the Islands object when it starts, like
-  `ForestBeacon`) draws them with `Shaders/FarIsland.shader`, in the far air, sunk by the curve of the world and drawn
-  nearer and smaller past 7 km; `IslandFar.Seen` lists which islands, `IslandFar.IsSeen` asks. Nearer than `NearWithin`,
-  `Islands` shows the island itself (`ShowNearOrFar`), its ground in the same far air (`_FarAirOn`). The palms, the
-  huts and the dock are URP Lit and still take the scene's thicker fog, so between about 1 and 2 km off they show paler
-  than the ground under them. `IslandFarTests` (core). Pictures: `node tools/sky.mjs <folder>
-  tools/far-islands-views.txt` (from the raft's eye, 2 m up: the crossing's middle and further out, looking home and at
-  the forest island, dry, damp and rain; narrow crops at the waterline; either side of the hand-over).
+  `Reach.LowNear` (2 km) of each one's middle, so they no longer vanish in the scene's fog at 2 km.
+  `IslandFar.Make(plan, palms)` (plain C#, in the core) makes each far shape on `ForestFar.Lay`'s grid (shared with
+  the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) laid over it as high as its top,
+  coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark green; only dry land is
+  drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990 triangles (240 palms),
+  the wreck island 726 (10 palms). The palms, the huts and the dock are URP Lit, matched to the air (B167).
+  `IslandFarTests` (core). Pictures: `node tools/sky.mjs <folder> tools/far-islands-views.txt` (from the raft's eye, 2
+  m up: the crossing's middle and further out, looking home and at the forest island, dry, damp and rain; narrow crops
+  at the waterline; either side of the hand-over; a small cay from 1.5 to 6 km; either side of the forest island's).
+- **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`
+  (plain C#, in the core): the earth's radius, the sea's reach (`SeaReach`, 6 km, the sea mesh), where far shapes are
+  drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to
+  its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's),
+  building and dropping (`BuildWithin` 3.2 km, `DropBeyond` 4.6 km), and the near ground and palms' detail
+  (`GroundNear` 800 m, `PalmNear` 140 m, the coarse palms to `PalmsSimpleTo` 2.52 km, the coarse ground to
+  `NearDrawnTo` 4.2 km) as shares of the screen worked out for the camera's own field of view (`Share`; `Islands`
+  sets them again when the view widens or narrows by a degree, so a wider view no longer brings the coarse ground
+  nearer). The quality level's LOD bias (2 on the PC's) still stretches those last ones. **Every island has a far
+  shape** (`IslandFar.For`: the forest island's by `ForestFar`, every other's by `IslandFar`), drawn by one drawer,
+  `FarShapes` (added to the Islands object when it starts): which islands want one is `Reach.Wanted`, every island
+  whose top (`Tallest`: its peak and its palms) could stand over the curve of the world from 25 m above the eye
+  (`LooksTo`; seed 1, from the dock: 97), nearest first; each is made on a worker (two at once in play, all at once
+  out of it) and packed to the points its triangles use (`ForestFar.Shape.Packed`, about a twentieth of the grid);
+  it is drawn where `Islands` does not show the island itself (`Islands.ShowsNear`: within its hand-over and built;
+  and the island itself stays shown past its hand-over until its far shape is made, `FarShapes.Has`), out to
+  `Reach.SeenTo`: the nearest of its top going under the curve of the world (`OverHorizon`), the air leaving less than
+  1/255 of it (`AirSeenTo`, against `Air.Seen`) and `LowSeenTo` (40 km; the forest island's 60). A shape is dropped
+  past 1.2 times how far it is looked for. The near-only fade at 2.25 to 2.5 km (B167) is gone. `FarShapes.Ready`:
+  every wanted shape made (`tools/sky.mjs` waits for it). `ReachTests`, `IslandFarTests` (core).
 - **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an
   island's colours by its kind: `Home` is the land material's own (every island but the forest island draws as before),
   `Forest` (`IslandKind.Tall`) black sand, moss (`_Grass`, `_Lush`), fern-green (`_Dry`), dark humus (`_Earth`), dark
