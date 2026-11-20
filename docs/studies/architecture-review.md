@@ -1,6 +1,6 @@
 # Boat game: architecture review (read-only)
 
-Tree: `C:\Users\Andrew\Development\boatgame`. Note: the checkout is on `task/B164-islands-seen-far`
+Read on 2026-11-20. Note: the checkout is on `task/B164-islands-seen-far`
 (not `u1-sailing-test`), with another builder's uncommitted B164 work in it (`FarIslands.cs`,
 `IslandFar.cs`, edits to `Islands.cs`, `ForestBeacon.cs`, `ForestFar.cs`, `Sea.shader`). The numbers
 below include that work as it stood when I read it. Nothing was edited or run in Unity.
