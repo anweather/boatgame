@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The game's wind sea (SeaWaves.WindSea and Set) with the look's knobs on it: how narrow the spread of ways, how peaked the
+// The game's wind sea (SeaWaves.WindSea and Set) with the look's knobs on it: how much narrower the spread of ways than the game's, how peaked the
 // spectrum, how high and long, how sharp the crests. At the default knobs it is the game's sea to the bit (SeaLookTests).
 public struct SeaKnobs
 {
@@ -67,6 +67,18 @@ public static class StormSea
         float hs = SeaWaves.Table(SeaHs, weather.SeaStrength) * knobs.hsScale;
         float lp = SeaWaves.Table(SeaLength, weather.SeaStrength) * knobs.lengthScale;
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
+        float narrow = SeaWaves.WaysNarrowing(weather.SeaStrength) * knobs.spread;
+        var wide = new float[SeaWaves.Bands];
+        var thin = new float[SeaWaves.Bands];
+        for (int i = 0; i < SeaWaves.BankSize; i++)
+        {
+            var w = sea.BankWave(i);
+            float off = Mathf.Abs(Mathf.DeltaAngle(windAngle, Mathf.Atan2(w.dir.y, w.dir.x) * Mathf.Rad2Deg));
+            if (off >= 90f) continue;
+            float c = Mathf.Cos(off * Mathf.Deg2Rad), n = Mathf.Lerp(2f, 6f, Mathf.Clamp01(2f * Mathf.PI / w.k / lp));
+            wide[SeaWaves.Band(i)] += Mathf.Pow(c, n);
+            thin[SeaWaves.Band(i)] += Mathf.Pow(c, n * narrow);
+        }
         float sum = 0f;
         for (int i = 0; i < SeaWaves.BankSize; i++)
         {
@@ -76,7 +88,8 @@ public static class StormSea
             float x = length / lp;
             float shape = x <= 1f ? Mathf.Pow(x, 2.2f) : Mathf.Exp(-(x - 1f) * (x - 1f) / knobs.width);
             float off = Mathf.Abs(Mathf.DeltaAngle(windAngle, angle));
-            float e = off < 90f ? shape * Mathf.Pow(Mathf.Cos(off * Mathf.Deg2Rad), Mathf.Lerp(2f, 6f, Mathf.Clamp01(x)) * knobs.spread) : 0f;
+            float e = off < 90f ? shape * Mathf.Pow(Mathf.Cos(off * Mathf.Deg2Rad), Mathf.Lerp(2f, 6f, Mathf.Clamp01(x)) * narrow) : 0f;
+            if (narrow != 1f && thin[SeaWaves.Band(i)] > 0f) e *= wide[SeaWaves.Band(i)] / thin[SeaWaves.Band(i)];
             energy[i] = e;
             sum += e;
         }
@@ -93,7 +106,7 @@ public static class StormSea
             steep += ak * ak;
         }
         float usual = Mathf.Sqrt(steep * 0.5f);
-        float q = usual > 1e-6f ? Mathf.Min(knobs.qScale * Chop(sea.SignificantHeight) / (3f * usual), knobs.qMax) : 0f;
+        float q = usual > 1e-6f ? Mathf.Min(knobs.qScale * SeaWaves.CrestSharpness(knobs.Weather.SeaStrength) * Chop(sea.SignificantHeight) / (3f * usual), knobs.qMax) : 0f;
         for (int i = 0; i < sea.drawn; i++) sea.waves[i].q = q;
     }
 

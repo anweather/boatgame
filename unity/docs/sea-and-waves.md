@@ -11,6 +11,13 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   the wind's last minutes. Told by `GameClock.Now` (see `game-clock.md`).
   The sea's memory of the wind stays on the game clock, not the weather's
   pace. Check: `tools/sea.cs`.
+  - **A storm's long ridges (B157):** above wind level 4 the wind sea's
+    spread of ways narrows (`WaysNarrowing`: 1 up to a gale, 7 at a storm, 9
+    at a hurricane), each band keeping its energy, and the crests' Q is 0.95
+    of the usual (`CrestSharpness`), so a great storm's crests run 2.4
+    wavelengths across (0.8 before) and fold as much. Below level 4 the sea is
+    as it was to the bit. Check: `core/Tests/SeaLookTests.cs`,
+    `node tools/sealook.mjs stats --wind 5.05`.
 - `Sea`: the surface. It mixes the wave set's energy; its mesh's place is the
   origin waves are measured from.
   - `Sea.Sample` asks about one place. `Sea.SampleMany` asks about many places

@@ -141,7 +141,7 @@ public static class SeaLookTool
         sb.Append("window.SEA_CORE = {\n");
         sb.Append($"  seed: {knobs.seed},\n");
         sb.Append($"  knobs: {{ wind: {F(knobs.wind)}, swellHeight: {F(knobs.swellHeight)}, swellLength: {F(knobs.swellLength)}, swellTurn: {F(knobs.swellTurn)}, spread: {F(knobs.spread)}, width: {F(knobs.width)}, hsScale: {F(knobs.hsScale)}, lengthScale: {F(knobs.lengthScale)}, qScale: {F(knobs.qScale)}, qMax: {F(knobs.qMax)} }},\n");
-        sb.Append($"  tables: {{ hs: [{Join(StormSea.SeaHs)}], length: [{Join(StormSea.SeaLength)}], chop: [{Join(StormSea.SeaChop)}] }},\n");
+        sb.Append($"  tables: {{ hs: [{Join(StormSea.SeaHs)}], length: [{Join(StormSea.SeaLength)}], chop: [{Join(StormSea.SeaChop)}], narrowing: {F(SeaWaves.StormNarrowing)}, hurricaneNarrowing: {F(SeaWaves.HurricaneNarrowing)}, sharpness: {F(SeaWaves.StormSharpness)} }},\n");
         sb.Append("  bank: [\n");
         for (int i = 0; i < SeaWaves.BankSize; i++)
         {

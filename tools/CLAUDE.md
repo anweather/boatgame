@@ -61,13 +61,16 @@ For trying how the storm sea looks before the Editor is opened. Two halves over 
     20 and 30 degrees and its 99th percentile; the share folding (the foam's Jacobian, 0.46); how far crests run
     across the waves' way, in wavelengths; the buoys' highest third, highest wave, steepest wave and how many
     high waves come in a row (sets). `compare [knobs]`: the game against the knobs at wind 3 to 6.
-  - Knobs: `--wind` (5.05 a great storm's sea), `--spread` (the ways' spread narrower above 1), `--width` (the
+  - Knobs: `--wind` (5.05 a great storm's sea), `--spread` (the ways' spread narrower above 1, times the game's own narrowing above wind level 4, B157), `--width` (the
     spectrum's peak, 0.09), `--hs`, `--length`, `--q` (times the crests' sharpness), `--q-max` (its cap, 4),
     `--swell`, `--swell-length`, `--swell-turn`, `--seed`, and `--size`, `--step`, `--time`, `--minutes`.
   - On 2026-11-19, a great storm (seed 1): crests run 0.8 wavelengths (a real storm sea's run 2 to 3), 1.1% of
     the surface over 30 degrees, 2.2% folding, high waves 1.5 in a row (no sets). `--spread 3` runs them 1.4
     wavelengths; `--q 1.6` folds 12%. `--width` hardly moves the sets: the bank's bands are 1.55 times apart,
     too few near the peak to beat into groups.
+  - On 2026-11-20 (B157), the game's own storm sea narrowed (`SeaWaves.WaysNarrowing`): a great storm's crests run
+    2.4 wavelengths, folding 2.1%, 3.1% of the surface over 30 degrees (the slope's 99th percentile 37 degrees, 30
+    before); wind 4 and below unchanged.
 - **The bench** (`tools/sealook/`, three.js): `node tools/sealook.mjs bench [knobs]` writes the bank
   (`data.js`) and serves the page on http://127.0.0.1:8137/ (`serve` serves it again without building).
   `spectrum.js` is the sea's sums again in JavaScript, so the knobs move it live; the panel says whether it
