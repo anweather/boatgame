@@ -105,6 +105,9 @@ Since the last handoff:
   toward the sun opens under the edge (the sunset and the sun's disc), the deck near its edge is lit warm from
   below, and the sea under it catches the path of light; none where cloud covers the sun's way or at a great
   storm's heart. `tools/sky-break-views.txt`.
+- **No hard-sided sectors along the horizon** (B146): the grey of a far deck or rain sheet along each bearing is
+  read from a coarser weather map the farther out it is, so the horizon's haze changes over several degrees of
+  bearing, not in flat sectors with hard vertical sides. `tools/sky-horizon-views.txt`.
 - **The village weaves the flax into a bigger sail** (B10, the Mac): twelve bundles on the rack become a woven sail
   in twelve hours of the day (a loom under the shelter, a small fire smoking while it works), rolled on the dock's
   head; let go at the raft's mast it is fitted (12 to 18 m2), the old one left on the deck. Shared and saved

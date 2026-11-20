@@ -4344,3 +4344,45 @@ entry is in `docs/backlog/README.md`.
   - B139's warning (`DeckTowardSun`, a possibly uninitialised variable) is on the tip too; not touched.
 - For the user: in `raft-sunset-after.jpg` and the film, is the break-through right: the slot bright enough, the
   deck's underside warm enough, and should the rays be stronger here?
+
+## B146 No hard-sided sectors along the horizon (2026-11-19, the PC)
+- Did: found the steps: B127's deck grey along each bearing (`DeckAlong`) read the weather map at 1.5 to 48 km
+  out through `Smooth` (flat over each 2 km texel, then a quick ramp) and `DeckOf`'s gain (`/ DeckFull`), so a
+  far patch of stratus or rain sheet turned grey on and off within under a degree of bearing at 24 and 48 km:
+  flat sectors with hard sides in the sky's haze, copied into the sea's far strip by B139. Proved by switching
+  `DeckAlong` off: at noon the sectors went entirely (the horizon flat 233 to 235 across). Now the samples are
+  read plainly bilinear from the map's mipmaps, coarser the farther out (`DeckAcross`: mip 1 to 12 km, 2 at 24,
+  3 at 48), so a texel spans about 9 degrees of bearing and the grey changes smoothly. `SkyCommon.hlsl` only.
+- Proved:
+  - B139's four horizon views and B127's storm views (`tools/sky-horizon-views.txt`), before (the tip, 14214fc)
+    and after, `docs/backlog/pictures/B146/` (`horizon-before-after.jpg` stacks the horizon of seven views;
+    `*-horizon-*` crops, four full frames). The largest colour step along the horizon, a 13-row band just over it
+    and an 11-row band just under it, medians per column, 0 to 255, greatest channel, between neighbouring
+    columns / across 8 columns (the boat and the hill masked):
+    noon from the raft sky 6/31 -> 5/17, sea 7/16 -> 8/8; sunset from the raft sky 9/65 -> 8/26, sea 28/51 ->
+    28/31 (the sun's glitter); storm on the hill sky 0/0 -> 0/0, sea 6/6 -> 1/1; great storm sky 19/26 -> 2/2,
+    sea 10/14 -> 0/0; looking away sky 2/2 -> 1/1, sea 8/8 -> 3/3; storm 15 km off sky 9/42 -> 11/38 (the
+    storm's own rain shaft's sides, unchanged); noon and sunset from the hill, the deck at dusk, the fair rays:
+    the same to 1. The noon notch's sides (the paler sector at the right) and sunset's grey-pink sectors are gone.
+    Also from the raft at noon looking south 3 km east and west (scratch views): 8-column step 25 -> 15 and 21
+    -> 7 just over the horizon.
+  - B127's dim storm horizon kept (the brightest row within 3 degrees of the horizon, before -> after): under the
+    deck 104.0 -> 103.6, the great storm 50.0 -> 49.0, looking away 91.7 -> 89.6, the deck at dusk 99.6 -> 99.8;
+    fair views exactly the same (noon hill 236.4, sunset hill 223.3, rays 237.1). B139's clean far strip kept:
+    no block or copy of cloud in the sea's strip in any after picture; noon from the raft 215.6 -> 205.8 (the
+    far patch now greys a wide stretch faintly instead of a narrow one hard).
+  - B138's break views (`tools/sky-break-views.txt`): the sky's top 40% within 0.6 of a level in all ten; the
+    slot and the sun as before by eye (raft and hill at sunset).
+- Frame rate (build, 2560x1440, 20 s a view, the branch's median of three): fair-sea 341.4, deck 360.7,
+  storm-near 359.5, sunset 276.3, the-storm 338.5, against B138's merged numbers on the same tip's code (334.2,
+  359.5, 357.5, 263.0, 334.6): none slower. The tip was not benched again today: the change only moves the same
+  number of texture reads to coarser mips.
+- Layers: lint (no errors); compile and the EditMode tests (all passed); the build (succeeded); frame rate (above); the
+  spec's pictures. Skipped: `dotnet test core`, sailing.mjs, the scripted runs and two players (one shader
+  function: no C#, weather numbers, play, save, net or scene change).
+- Not proved: in motion (stills only); a far patch now shades the horizon more broadly (about 9 degrees at 48 km)
+  and a little less deeply, which is chosen to look smooth, not worked out.
+- Found on the way: the storm 15 km off's rain shaft still has fairly hard sides at the horizon (its own edge in
+  the weather map, read by `Rain`'s `Region`, not the deck grey); left as it is.
+- For the user: in `horizon-before-after.jpg`, does the horizon at noon and sunset from the raft now read as one
+  even haze, with no paler or greyer sectors?

@@ -295,6 +295,14 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   (the sky behind the clouds goes to the grey by it), the deck over the air under the base alone (the haze
   the far clouds melt into, in the cloud pass and the skybox's own march), and the deck over the first
   6 km (`near`).
+- **No sectors along the horizon** (B146): the samples are read from the weather map's mipmaps, coarser the
+  farther out (`DeckAcross`: mip 1 out to 12 km, then 2 at 24 km and 3 at 48 km, so a texel is about a sixth
+  of the distance, about 9 degrees of bearing), plainly bilinear. Before, every sample read mip 1 through
+  `Smooth` (flat over each 2 km texel, then a quick ramp), and `DeckOf`'s gain (`/ DeckFull`) sharpened a
+  front in the map into a few hundred metres: at 24 and 48 km that is under a degree, so the horizon's haze
+  stood in flat sectors with hard vertical sides, greyer where a far sample fell in a patch of stratus or a
+  rain sheet (at noon from the raft a paler sector 10 degrees wide, at sunset grey-pink sectors across the
+  orange; `docs/backlog/pictures/B146/`). Now the deck's grey changes over several degrees.
 - **The grey** (`DeckGrey`): the horizon's light (`_HorizonColor`) as a grey times `UnderDeckLight` (0.12),
   never brighter than the air it replaces (so night is untouched).
 - **The haze in front** (`HazeUnderDeck`): when the eye is under the deck (`near`), the picture is mixed

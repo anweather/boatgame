@@ -331,6 +331,7 @@ static const float UnderDeckLight = 0.12;
 static const float DeckReach = 25000.0;
 static const float DeckHazeDepth = 0.04;
 static const int DeckNearSamples = 3;
+static const int DeckFineSamples = 3;
 static const float3 DeckGreyTint = float3(0.94, 1.0, 1.08);
 static const float3 Luminance709 = float3(0.2126, 0.7152, 0.0722);
 static const float DeckAlongTop = 0.4;
@@ -354,6 +355,12 @@ float DeckAt(float2 xz)
     return DeckOf(RegionAt(xz, 1.0), Region2(xz));
 }
 
+float DeckAcross(float2 xz, float mip)
+{
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return DeckOf(SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, mip), SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, mip));
+}
+
 float DeckAlong(float3 d, out float under, out float near, out float beyond)
 {
     under = 0.0;
@@ -374,7 +381,7 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
         float inside = saturate((_CloudBase - height) / DeckBaseFade);
         if (inside <= 0.0) continue;
         below += w * inside;
-        float here = DeckAt(_WorldSpaceCameraPos.xz + way * t);
+        float here = DeckAcross(_WorldSpaceCameraPos.xz + way * t, max(k - DeckFineSamples + 1, 1));
         shaded += w * inside * here;
         if (k < DeckNearSamples) near += here * inside / DeckNearSamples;
         else
