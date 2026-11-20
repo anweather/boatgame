@@ -335,6 +335,19 @@ now; releases only when asked). From 2026-11-16 and 17:
 
 ## Next steps, in order
 
+**Handed back 2026-11-19 16:50** by an Opus session that curated from 11:15 while this account was out (one Opus
+builder at a time, the same way). Merged and pushed, each with a LOG entry: B125 (rain), B126 (lightning glow),
+B127 (the horizon band), B137 (the storm deck varies), B139 (no false reflection at the horizon), B138 (the sun
+breaks through under a storm). Each is on the user's review page (link above), newest on top, with its open
+questions; keep adding to it (`review.json`'s list, newest first; read the artifact before publishing to it
+from a new session). The PC's next, in order: **B146** (hard-sided sectors along the horizon, ready, not
+started), B140, B141, B142, B144, B143, then B145 (two players far apart, one in a great storm) and X02 (every
+machine computes the waves or a wave master an area: the user's to decide after B145). Watch the frame rate in
+storm views: B137 and B138 each cost 3 to 5%. The Editor was restarted at 15:55 (3 GB free then). The project
+folder is on `u1-sailing-test`; `Sky.mat` and `ProjectSettings.asset` show Editor drift, never committed.
+Gotcha: PowerShell's Get-Content/Set-Content rewrote `tasks.json`'s dots as ANSI once (mended in 4608a1e): edit
+repo files with Node or the Write tool.
+
 0. **Overnight 2026-11-18 to 19 (the user approved the order).** The curator launches by id, one PC builder at a
    time: B130 (taller grass, running), then the storm's look from the user's clips: B122 (towers on the
    horizon by day), B123, B124, B125, B126, B127, B89, B128; then B111 (fog bank), B118 (swell crests),
