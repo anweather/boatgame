@@ -6,7 +6,7 @@ using UnityEngine;
 
 // The sea's height and motion at many places at once (a hull's corners, every physics step): the same
 // sums as SeaWaves.Sample, compiled by Burst and spread over the worker threads, with the surf along a
-// shore (Surf); Sea.Sample asks it about one place on the main thread.
+// shore (Surf) and the whirlpools' water (B162, Whirlpools); Sea.Sample asks it about one place on the main thread.
 public static class SeaSampler
 {
     [BurstCompile]
@@ -122,7 +122,9 @@ public static class SeaSampler
         waves.Pack(a, b);
         var (ox, oz) = sea.Origin;
         float4 r = Point(a, b, waves.count, 4, new float2((float)(place.x - ox), (float)(place.z - oz)), sea.Rough(place), new float2((float)ox, (float)oz), BedAt(place), waves.SurfNow(sea.level));
-        return (sea.level + r.w, new Vector3(r.x, r.y, r.z));
+        double world = GameClock.World;
+        sea.whirlpools.Around(sea.seed, new Vector2(place.x, place.z));
+        return (sea.level + r.w + sea.whirlpools.Dip(place, world), new Vector3(r.x, r.y, r.z) + sea.whirlpools.Flow(place, world));
     }
 
     /// <summary>The surface's height (world y) and the water's velocity at each of the first n places.</summary>
@@ -141,11 +143,14 @@ public static class SeaSampler
             bed = BedAt(places[0]), surf = waves.SurfNow(sea.level), origin = new float2((float)ox, (float)oz),
         }.Schedule(n, 32).Complete();
         float level = sea.level;
+        double world = GameClock.World;
+        var pools = sea.whirlpools;
+        pools.Around(sea.seed, new Vector2(places[0].x, places[0].z));
         for (int i = 0; i < n; i++)
         {
             float4 r = result[i];
-            height[i] = level + r.w;
-            velocity[i] = new Vector3(r.x, r.y, r.z);
+            height[i] = level + r.w + pools.Dip(places[i], world);
+            velocity[i] = new Vector3(r.x, r.y, r.z) + pools.Flow(places[i], world);
         }
     }
 }

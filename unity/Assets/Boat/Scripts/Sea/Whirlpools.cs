@@ -1,0 +1,220 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Whirlpools (B162, docs/sea-and-waves.md "Whirlpools"): where they are, fixed by the world's seed (D2), how strong each is on the world's clock, and the water they move round their middles, for the boats to drift in and a drawing to show; escaped, never fought (D5).
+public sealed class Whirlpool
+{
+    public enum Where { Narrows, Reef }
+
+    public const float Reach = 260f, Core = 28f, Swirl = 2.6f, Inflow = 0.32f, Sink = 0.12f, DipMost = 0.5f;
+    public const float Period = 1800f, Least = 0.12f, FoamLead = 240f, FoamLeast = 0.25f;
+
+    public Where where;
+    public Vector2 centre;
+    public float turning = 1f;
+    public float phase;
+    public int seed;
+
+    public float Strength(double world)
+    {
+        double cycle = world / Period + phase;
+        float u = (float)(cycle - System.Math.Floor(cycle));
+        float swell = 0.5f - 0.5f * Mathf.Cos(u * 2f * Mathf.PI);
+        return Least + (1f - Least) * swell * swell * swell;
+    }
+
+    public double NextPeak(double world)
+    {
+        double cycle = world / Period + phase;
+        double peak = System.Math.Floor(cycle) + 0.5;
+        if (peak < cycle) peak += 1.0;
+        return (peak - phase) * Period;
+    }
+
+    public float FoamReach(double world) => Reach * Mathf.Lerp(FoamLeast, 1f, (Strength(world + FoamLead) - Least) / (1f - Least));
+
+    public static float Pull(float r)
+    {
+        if (r >= Reach) return 0f;
+        float inner = r < Core ? r / Core : Mathf.Sqrt(Core / r);
+        float edge = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((r - 0.55f * Reach) / (0.45f * Reach)));
+        return inner * edge;
+    }
+
+    public Vector3 Flow(Vector2 xz, double world)
+    {
+        var off = World.Offset(centre, xz);
+        float r = off.magnitude;
+        if (r >= Reach || r < 1e-3f) return Vector3.zero;
+        var outward = off / r;
+        var round = new Vector2(-outward.y, outward.x) * turning;
+        float s = Strength(world), pull = Pull(r) * Swirl * s;
+        var flat = round * pull - outward * (pull * Inflow);
+        float down = Sink * s * Mathf.Exp(-(r * r) / (Core * Core));
+        return new Vector3(flat.x, -down, flat.y);
+    }
+
+    public float Dip(Vector2 xz, double world)
+    {
+        var off = World.Offset(centre, xz);
+        float q = off.sqrMagnitude / (Core * Core);
+        if (q > 25f) return 0f;
+        return -DipMost * Strength(world) * Mathf.Exp(-q);
+    }
+}
+
+public static class Whirlpools
+{
+    public const float NarrowsWidest = 2600f, NarrowsShare = 0.55f, ReefShare = 0.18f;
+    public const float VillageClear = 1800f, CrossingClear = 700f, LandClear = 120f, DeepEnough = -8f;
+
+    public static float Edge(IslandPlan p) => (p.reefAt > 0f ? p.reefAt * 1.25f + 68f : p.radius * (1f + p.rough * 1.45f) + 75f) * Mathf.Max(1f, p.stretch);
+
+    public static float CrossingOffset(int worldSeed, Vector2 at)
+    {
+        var from = IslandPlan.Home(worldSeed).DockHead;
+        var to = IslandPlan.ForestCentre(worldSeed);
+        var near = World.Near(at, from);
+        var line = to - from;
+        float t = Mathf.Clamp01(Vector2.Dot(near - from, line) / line.sqrMagnitude);
+        return (near - (from + line * t)).magnitude;
+    }
+
+    public static float DockOffset(int worldSeed, Vector2 at) => World.Distance(IslandPlan.Home(worldSeed).DockHead, at);
+
+    public static bool Allowed(int worldSeed, Vector2 at)
+    {
+        if (DockOffset(worldSeed, at) < VillageClear + Whirlpool.Reach) return false;
+        if (CrossingOffset(worldSeed, at) < CrossingClear + Whirlpool.Reach) return false;
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(worldSeed, at, Whirlpool.Reach + LandClear, near);
+        foreach (var p in near)
+            for (int k = 0; k < 8; k++)
+            {
+                var probe = at + IslandPlan.Compass(k * 45f) * (k == 0 ? 0f : Whirlpool.Core * 2f);
+                if (p.Height(World.Near(probe, p.centre)) > DeepEnough) return false;
+            }
+        return true;
+    }
+
+    public static void For(int worldSeed, int i, int j, List<Whirlpool> into)
+    {
+        long round = World.Rounds(i, 0.0, IslandPlan.Square, World.SquaresAround);
+        if (round != 0)
+        {
+            int start = into.Count;
+            For(worldSeed, (int)(i - round * World.SquaresAround), j, into);
+            for (int k = start; k < into.Count; k++) into[k].centre.x += round * World.Around;
+            return;
+        }
+        var here = IslandPlan.For(worldSeed, i, j);
+        if (here == null) return;
+        Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i + 1, j), 1, into);
+        Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i, j + 1), 2, into);
+        if (here.reefAt > 0f && Unit(worldSeed, i, j, 3) < ReefShare)
+        {
+            float bearing = Unit(worldSeed, i, j, 4) * 360f;
+            var way = IslandPlan.Compass(bearing);
+            for (float out_ = Edge(here) + Whirlpool.Core * 3f; out_ < Edge(here) + Whirlpool.Reach; out_ += 20f)
+            {
+                var at = here.centre + way * out_;
+                if (!Allowed(worldSeed, at)) continue;
+                into.Add(Made(worldSeed, i, j, 3, Whirlpool.Where.Reef, at));
+                break;
+            }
+        }
+    }
+
+    static void Narrows(int worldSeed, int i, int j, IslandPlan a, IslandPlan b, int k, List<Whirlpool> into)
+    {
+        if (b == null || Unit(worldSeed, i, j, k) >= NarrowsShare) return;
+        var line = World.Offset(a.centre, b.centre);
+        float apart = line.magnitude, ea = Edge(a), eb = Edge(b), gap = apart - ea - eb;
+        if (gap > NarrowsWidest || gap < 2f * Whirlpool.Reach) return;
+        var way = line / apart;
+        float along = ea + gap * Mathf.Lerp(0.35f, 0.65f, Unit(worldSeed, i, j, 10 + k));
+        var at = a.centre + way * along;
+        if (!Allowed(worldSeed, at)) return;
+        into.Add(Made(worldSeed, i, j, k, Whirlpool.Where.Narrows, at));
+    }
+
+    static Whirlpool Made(int worldSeed, int i, int j, int k, Whirlpool.Where where, Vector2 at) => new Whirlpool
+    {
+        where = where, centre = at, seed = (int)(Unit(worldSeed, i, j, 20 + k) * 1e9f),
+        turning = Unit(worldSeed, i, j, 30 + k) < 0.5f ? 1f : -1f, phase = Unit(worldSeed, i, j, 40 + k),
+    };
+
+    public static void Near(int worldSeed, Vector2 xz, float range, List<Whirlpool> into)
+    {
+        into.Clear();
+        var found = new List<Whirlpool>();
+        float reach = range + IslandPlan.Square * 1.5f;
+        int i0 = Mathf.FloorToInt((xz.x - reach) / IslandPlan.Square + 0.5f), i1 = Mathf.FloorToInt((xz.x + reach) / IslandPlan.Square + 0.5f);
+        int j0 = Mathf.FloorToInt((xz.y - reach) / IslandPlan.Square + 0.5f), j1 = Mathf.FloorToInt((xz.y + reach) / IslandPlan.Square + 0.5f);
+        for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++)
+            {
+                found.Clear();
+                For(worldSeed, i, j, found);
+                foreach (var w in found)
+                    if (World.Distance(w.centre, xz) - Whirlpool.Reach <= range) into.Add(w);
+            }
+    }
+
+    static float Unit(int seed, int i, int j, int k)
+    {
+        unchecked
+        {
+            uint h = (uint)seed * 0x2545F491u ^ (uint)i * 0x9E3779B1u ^ (uint)j * 0x85EBCA77u ^ (uint)(k + 1) * 0xC2B2AE3Du ^ 0x51ED270Bu;
+            h ^= h >> 16;
+            h *= 0x7FEB352Du;
+            h ^= h >> 15;
+            h *= 0x846CA68Bu;
+            h ^= h >> 16;
+            return (h & 0xFFFFFF) / 16777216f;
+        }
+    }
+}
+
+public sealed class WhirlpoolWaters
+{
+    public const float Gather = 4000f, MoveBy = 1000f;
+
+    public readonly List<Whirlpool> pools = new List<Whirlpool>();
+    int seed = int.MinValue;
+    Vector2 gathered;
+    readonly bool fixedSet;
+
+    public WhirlpoolWaters() { }
+
+    public WhirlpoolWaters(params Whirlpool[] set)
+    {
+        pools.AddRange(set);
+        fixedSet = true;
+    }
+
+    public void Around(int worldSeed, Vector2 xz)
+    {
+        if (fixedSet) return;
+        if (seed == worldSeed && World.Distance(gathered, xz) < MoveBy) return;
+        Whirlpools.Near(worldSeed, xz, Gather, pools);
+        seed = worldSeed;
+        gathered = xz;
+    }
+
+    public Vector3 Flow(Vector3 at, double world)
+    {
+        var sum = Vector3.zero;
+        var xz = new Vector2(at.x, at.z);
+        for (int i = 0; i < pools.Count; i++) sum += pools[i].Flow(xz, world);
+        return sum;
+    }
+
+    public float Dip(Vector3 at, double world)
+    {
+        float sum = 0f;
+        var xz = new Vector2(at.x, at.z);
+        for (int i = 0; i < pools.Count; i++) sum += pools[i].Dip(xz, world);
+        return sum;
+    }
+}

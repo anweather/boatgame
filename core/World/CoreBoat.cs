@@ -50,7 +50,7 @@ public sealed class CoreBoat
         step = new BoatStep(d, d.sailArea, water, crew, body, HeightAt, xz => -1000f, p => windAt != null ? windAt(p) : wind);
     }
 
-    float HeightAt(Vector3 at) => sea.level + sea.waves.Sample(new Vector2(at.x, at.z)).height;
+    float HeightAt(Vector3 at) => sea.HeightAt(at);
 
     public void Weigh()
     {
@@ -75,6 +75,7 @@ public sealed class CoreBoat
     public void Tick(float dt = CoreBody.PhysicsStep)
     {
         sea.waves.Advance(time);
+        sea.now = time;
         Weigh();
         water.Step(body, sea, true, dt);
         step.Fly(water.Submerged <= 0.0005f, water.Slam, dt);

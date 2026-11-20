@@ -46,6 +46,8 @@ public class Sea : MonoBehaviour, ISeaSurface
     [Tooltip("How far out the sea reaches each way (m), and how fast the spacing grows past the fine part.")]
     public float reach = 6000f, growth = 1.07f;
 
+    public readonly WhirlpoolWaters whirlpools = new WhirlpoolWaters();
+
     /// <summary>The sea in the scene, if there is one.</summary>
     public static Sea Instance { get; private set; }
 
