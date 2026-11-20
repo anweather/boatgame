@@ -272,9 +272,26 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
 
 ## The storms (`Storms`, B50)
 
-- A storm site every 8 km, each storming once every `stormDays` at a moment
-  fixed by the seed; a place has its nearest site's storm overhead, the storm
-  drifting downwind across it (B105, below).
+- A storm site every 8 km, each storming on average once every `stormDays`
+  at moments fixed by the seed; a place has its nearest site's storm overhead,
+  the storm drifting downwind across it (B105, below).
+- Uneven times (B142): a site's storms come in blocks of `Storms.Beat` (4)
+  periods holding 4 storms each, placed in the block as the seed's spacings
+  say (the spacings of 4 points dropped at even chances along the block,
+  made from the seed, never rolled), each at least `Storms.Gap` after the one
+  before: its time overhead and both ramps, plus `signMinutes` of clear where
+  the period leaves room (at most 0.45 of a period; 13 min at the default,
+  19 min in the stormy seas, where only the edges of a storm are left to
+  move). So two storms sometimes come 13 minutes apart and sometimes an hour
+  or more passes with none, at the same rate: seed 1 over 180 days of the
+  pace, the mean gap 30.0 min at the village (as stormy as anywhere) and
+  across20 to 60 (30.0 before), spread 12 to 14 min (4 before), from 13 to 92
+  min (20 to 39 before); in the stormy seas 21.7 min (21.7, on an exact beat
+  before), from 19.0 to 27.0, a storm overhead 80.2% of the time (79.9%).
+  From home a storm within 30 km 35.5% of the time (35.7%). The storms
+  around home (below) share one block's spacings. Everything that asks when
+  the next storm comes (`WeatherAhead`, the swell's `Storms.Raising`, the
+  pace's tools, `-storm-in`) reads the same times. `StormTests.TheGapsVaryAtTheSameRate`.
 - Warning signs in order: cirrus, high veil, grey veil, towers.
 - Each storm's size from the seed (`Storms.Size`), its `Kind` light, middling
   or great; what follows from the size: the wind (`Sky.StormWind`), the dark
@@ -306,8 +323,8 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
 - The storms around home together (B101): a site within `homeSightKm` of the
   home island's middle and outside the stormy seas (`Storms.Together`) takes
   no third of a period from its neighbours: they all storm in one window a
-  period, the window moved each period by the seed as one site's storm would
-  be, each site within `TogetherSpread` (0.08 of a period) of it, all of one
+  period on average, the windows placed by the seed as one site's storms would
+  be (B142's uneven times), each site within `TogetherSpread` (0.08 of a period) of it, all of one
   size (drawn for the window, so a place between sites meets one storm of
   that size rather than the mean of several). How often a
   storm comes over each place is unchanged; from home a storm stands within
