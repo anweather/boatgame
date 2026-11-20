@@ -288,6 +288,15 @@ and the sailing word follows once in brackets.
 : How far the hull reaches below the water. A boat cannot cross water
   shallower than that.
 
+**Hurrying** (a passage)
+: When every player in the session is aboard the one boat and sitting (B131, `Hurry`, `Hurrying`), the whole
+  game eases up over about 4 s to 4 times as fast (the sea, the weather, the sky and the boat's physics together,
+  the host's clock that every machine follows); the crew is agreeing to let time pass. Anyone standing or leaving
+  the boat drops it back to once over a second, and so does a reason the crew must act: the gust's band or a
+  weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull
+  touching, tipping past 20 degrees, water coming aboard, dawn or dusk. A reason holds it at once until the crew
+  stands and sits again.
+
 **Hull speed**
 : The speed at which a hull starts climbing its own bow wave and the drag
   soars. A longer hull has a higher one.

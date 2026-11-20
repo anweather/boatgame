@@ -29,6 +29,7 @@ Material:
     - _FoamFold: 0.62
     - _Ripple: 1.6
     - _Streaks: 0
+    - _ThroughBright: 1
     - _WaterBright: 1.1
     m_Colors:
     - _Body: {r: 0.03, g: 0.19999996, b: 0.25999996, a: 1}

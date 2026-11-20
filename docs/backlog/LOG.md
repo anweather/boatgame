@@ -5042,3 +5042,49 @@ entry is in `docs/backlog/README.md`.
   build and two players. Not the bench: Sky's per-frame path does the same sums, only now through `WeatherHere` with the
   first breeze passed as a small struct (no allocation).
 - Not proved: nothing a person needs to judge (nothing drawn changed).
+
+
+## B131 Sit down together to hurry a long passage (2026-11-20, Done, the Mac)
+
+- Did: when every player in the session is aboard the host's boat and sitting, the whole game's multiplier eases up
+  to 4 times over 4 s of real time (`Play/Hurry`, plain C# in the core with `HurryTests`; `Play/Hurrying` on the
+  Helm object, run by the host or a lone player; the crew's machines follow the host's clock as they already did
+  for Shift F5). It drops back to once over a second when anyone stands or leaves, or for a reason: the gust's
+  band (`Sky.GustComing`), a weather kind arriving within its lead (`WeatherKinds.Next`, every 10 s of game time),
+  land, a reef or surf within 150 m plus 60 s at the boat's speed along its way (`IslandPlan.Height` over -2 m),
+  the hull touching or striking, a tilt over 20 deg, the bilge 0.02 m3 up, or 6:00 or 18:00 passing. A reason holds
+  it until the crew stands and sits again. Steering and the hands work as before (the physics steps are the same
+  length, only more of them). D7's ADR, the glossary ("Hurrying"), `Play/CLAUDE.md` and `Net/CLAUDE.md` say so.
+- Proved: `node tools/hurry.mjs` (new; Play mode in the open Editor): on the open sea standing, 1 times; sitting,
+  4 times 3.3 s later and still 3 s on; the gust called up 30 s ahead: stopped, Warning, at (2598, -2614) at 63.7 s
+  of the world's clock (5.5 s before the gust), and held at once while still sitting; stood, sat 600 m off the
+  village's dock facing it: 4 times again in 3.2 s; jumped to 140 m off: stopped, Land, at (298, 346), once 1.0 s
+  on; on the open sea again, standing up: stopped, Standing, once 1.9 s after the jump key; "hurry: as meant".
+  `HurryTests` (6): the rise to the top, nobody aboard or one standing never hurries, standing and leaving drop it
+  within a second, a reason holds it until the crew stands and sits, land ahead within the safe distance, tipping
+  and dawn and dusk. Two players (`net.mjs ... 90 local hurry`, `Net/NetHurryTest`): both sit, the host's log has
+  "HURRY at the top" at 39.8 s and "HURRY stopped: Standing" at 142.7 s; at 309 moments of the shared clock both
+  machines had the same multiplier at 297 (the rest in the ease, a report apart) and the raft at most 0.39 m
+  apart; the joiner ends at 1 times. (The base report's "42.70 m apart" is its interpolation across the host
+  laying the raft 600 m out at 12.8 s, before anyone sat; at matching moments the raft is never over 1 m apart.)
+  The quick scripted run with nobody sitting: the same hash as with `Hurrying` doing nothing (f4aacd5b1f13, after
+  rebasing over B166, which moved it from 90d6e117f3cf as it did on the PC); rebased again over B167, B168 and B174,
+  73c0306ec3c9, its lines back to B37's (the first crossing 6 min 02 s, the storm 22 m); and over B172, 90d6e117f3cf,
+  B37's own. The Mac's quick run takes one of a few values from one tip to the next (the PC's hashes held).
+  After that last rebase: compile, lint, `dotnet test core` (367 passed), the Editor's HurryTests, RestTests and
+  WeatherKindTests (the full Editor run, 42 min here now, was on the tip before B172), `hurry.mjs` as meant.
+- Layers: lint (no errors); compile; EditMode tests (60 classes, all passed before the rebase; after it, 61 classes,
+  all passed but `ForestTreeTests.CheapOnTheWorkerThread`, 418 ms against its 400: the Editor had become about ten
+  times slower, the whole run 30 min against 3 before, see "Found on the way"; after the last rebase 62 classes, all
+  passed, in 42 min); `dotnet test core` (342 passed); the tools' tests
+  (81, with `reports.hurry`); the quick scripted run (unchanged); build and two players (above; the scene rebuilt
+  with `Hurrying` on the Helm object). Skipped: the full scripted run and the frame rate (nothing runs differently
+  unless everyone sits; when hurrying there are 4 times as many physics steps a frame, as with Shift F5).
+- Not proved: whether 4 times feels right, or the ease; a real crew's passage of many minutes. Not built (Build item
+  3): the wake and the wind lines stretching and the sound's pitch rising; the sky and the sea move faster with
+  the clock but nothing else says it is hurried.
+- Found on the way: after about two hours of tools in Play mode the Mac's Editor ran the EditMode tests in 30 min,
+  not 3 (`WorldWrapTests` 515 s, `HomeWindTests` 322 s, `CalmTests` 250 s), so `tests.mjs`'s 20 min timeout ran out
+  and the timed `CheapOnTheWorkerThread` failed; Release code, not in Play mode, nothing else busy. Restarting the
+  Editor is likely the cure (this session was not allowed to close it). Also: a hurried game stands at once for the gust's band only 8 s of game time (2 s real) ahead; a
+  gust band seen coming from further off (B103) will want its own lead.

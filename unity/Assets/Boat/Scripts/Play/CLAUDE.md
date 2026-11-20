@@ -88,6 +88,19 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - Tests that need stillness use `Sailor.TestLook` (it zeroes other input): a
   gamepad left plugged in drifts and moves the player in the Editor.
 
+- **Hurrying a passage** (B131, `Hurry`, pure C# built in the core, `HurryTests`; `Hurrying` on the Helm object, on
+  the host or alone): every player in the session aboard the host's boat and sitting (`Rest.Seated`) eases the
+  game's multiplier (`GameClock.SetMultiplier`, which every crew machine follows through `NetWorld`'s host clock) up
+  to `Hurry.Top` (4) over `Hurry.Rises` (4 s of real time); it drops back over `Hurry.Falls` (1 s) when anyone
+  stands or leaves, or for a reason: `Sky.GustComing` (the gust's band), a weather kind arriving within its lead
+  (`WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees,
+  the bilge 0.02 m3 up on its least since sitting, land or a reef (`IslandPlan.Height` over -2 m) within
+  `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, or 6:00 or 18:00 passing. A reason
+  holds it until the crew stands and sits again. It leaves the multiplier alone when nobody sits, so Shift F5 and
+  the tools' own multipliers work as before. `HURRY at the top` and `HURRY stopped: <why> at (x, z)` lines in the
+  log. Not built: the wake and wind lines stretching and the sound's pitch rising (the sky and the sea already
+  move faster with the clock). `node tools/hurry.mjs` (Play mode) and `node tools/net.mjs <folder> 90 local hurry`.
+
 ### The body (`Look/`)
 
 - `RobotBody`: the players' body, the 5e game's robot (Unity's Starter Assets

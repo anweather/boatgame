@@ -198,6 +198,7 @@ public static class SailingTestBuilder
         helmGo.AddComponent<Probe>();
         // The menu (Esc): play together, save, load, leave.
         helmGo.AddComponent<PauseMenu>();
+        helmGo.AddComponent<Hurrying>();
         PlayerSettings.enableFrameTimingStats = true;
 
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };

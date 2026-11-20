@@ -270,3 +270,13 @@ test('the rest check holds each player\'s pose on the two machines against each 
   ]);
   assert.deepEqual(reports.rest({ host: '', client: '' }), ['rest: nobody rested']);
 });
+
+test('the hurry check holds the multiplier and the raft on the two machines against each other by the shared clock', () => {
+  const host = 'NET HURRY clock=20.0 host times=1.00 raft=(1.00,0.10,2.00) sitting\nHURRY at the top, the whole game 4 times as fast at (1, 2)\nNET HURRY clock=20.5 host times=4.00 raft=(1.00,0.10,2.00) sitting\nHURRY stopped: Standing at (1, 2)\n';
+  const client = 'NET HURRY clock=20.0 joiner times=1.00 raft=(1.30,0.10,2.40) sitting\nNET HURRY clock=20.5 joiner times=4.00 raft=(1.00,0.10,2.00) sitting\nNET HURRY clock=21.0 joiner times=1.00 raft=(1.00,0.10,2.00) up\n';
+  assert.deepEqual(reports.hurry({ host, client }), [
+    'hurry: the host HURRY at the top, the whole game 4 times as fast at (1, 2); HURRY stopped: Standing at (1, 2)',
+    'hurry: at 2 moments of the shared clock on both machines: the same multiplier at 2, the most 4.00 times; the raft at most 0.50 m apart',
+    'hurry: at the end the joiner has the game at 1.00 times',
+  ]);
+});

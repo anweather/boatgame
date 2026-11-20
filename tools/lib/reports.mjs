@@ -562,3 +562,25 @@ export function rest(logs) {
   lines.push(`rest: pictures ${pictures.join(', ') || 'none'}`);
   return lines;
 }
+
+export function hurry(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HURRY clock=([\d.]+) \w+ times=([\d.]+) raft=\(([-\d.]+),([-\d.]+),([-\d.]+)\) (\w+)/.exec(l)).filter(Boolean).map((m) => [m[1], { times: parseFloat(m[2]), raft: [3, 4, 5].map((i) => parseFloat(m[i])), pose: m[6] }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['hurry: no NET HURRY lines'];
+  const said = linesOf(logs.host).filter((l) => /HURRY (at the top|stopped)/.test(l)).map((l) => /(HURRY .*)$/.exec(l)[1]);
+  let both = 0, agree = 0, apart = 0, top = 1;
+  for (const [clock, j] of onJoiner) {
+    const h = onHost.get(clock);
+    if (!h) continue;
+    both++;
+    if (Math.abs(h.times - j.times) < 0.01) agree++;
+    top = Math.max(top, h.times, j.times);
+    apart = Math.max(apart, Math.hypot(...h.raft.map((x, i) => x - j.raft[i])));
+  }
+  const last = [...onJoiner.values()].pop();
+  return [
+    `hurry: the host ${said.join('; ') || 'never hurried'}`,
+    `hurry: at ${both} moments of the shared clock on both machines: the same multiplier at ${agree}, the most ${f(top, 2)} times; the raft at most ${f(apart, 2)} m apart`,
+    `hurry: at the end the joiner has the game at ${f(last.times, 2)} times`,
+  ];
+}

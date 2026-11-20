@@ -34,3 +34,8 @@
   sits (on an edge, legs over it), again it lies back; moving stands you up.
   The hands keep working sitting. So the actions are move, look, jump, rest
   and two hands.
+- **Amended (2026-11-20, B131): sitting together hurries a passage.** Not a
+  key either: when every player is aboard and sitting, the whole game eases
+  up to 4 times as fast; standing, leaving or anything the crew must act on
+  drops it back (`docs/GLOSSARY.md`, "Hurrying"). The hands still steer and
+  trim while it is fast.

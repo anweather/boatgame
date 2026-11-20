@@ -76,6 +76,9 @@ stops only this clone's build, by its path, never another clone's.
   sits up and walks in (`Net/NetRestTest`). Prints, by the shared clock, how often both machines had each
   player in the same pose and edge and how far apart its eyes' height was; each saves a picture of the other
   sitting and lying in its film folder (`host-sees-the-joiner-*.png`, `joiner-sees-the-host-*.png`).
+- `hurry` (90): both aboard the raft, laid 600 m off the village's dock facing away; both sit and the game
+  hurries (B131, `Net/NetHurryTest`), then the host stands. Prints the host's `HURRY` lines and, by the shared
+  clock, how often both machines had the same multiplier and how far apart they had the raft.
 - `prints` (80): both begin wrecked; the joiner walks along the starting
   island's beach above the waves for 14 s, then along the wash for 8 s
   (`Net/NetPrintsTest`). Prints, by the shared clock, how many of the

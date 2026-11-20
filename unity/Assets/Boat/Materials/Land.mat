@@ -32,7 +32,10 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _Columns: 0
+    - _FarAirOn: 0
+    - _Wet: 0
     m_Colors:
     - _Dry: {r: 0.52, g: 0.5, b: 0.27, a: 1}
     - _Earth: {r: 0.43, g: 0.34, b: 0.23, a: 1}
