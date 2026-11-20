@@ -18,3 +18,7 @@ From the architecture review (`docs/studies/architecture-review.md`, §6, step 2
 - **Proof**: shots before and after on every haze view (fair sea, far islands, forest far, fog bank,
   storm, dusk, underwater); the frame meter on the sea and island views (this removes one screen
   read a sea pixel at most); the tour hash unchanged, since drawing doesn't touch play.
+
+## Also (found by B164)
+
+Between 1 and 2 km off the home island its palms, huts and dock still take the scene's thicker fog while the ground under them takes the far air, so they look paler than the ground. One air for the whole scene fixes it; the rain and storm looks the user approved must look the same after (pictures side by side), or any change is shown to the user.
