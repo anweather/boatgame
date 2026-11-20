@@ -152,6 +152,13 @@ Code in `Assets/Boat/Scripts/Play/` (`PauseMenu`, `Settings`, `HelmHud`).
 
 - `save.json`, from the menu's save and load; written on quitting; a backup
   kept. It holds the anchor and the crew's places among the rest.
+- Where (B45): the game is anweather's (`companyName`, and `com.anweather.boat` as the Mac's bundle identifier,
+  in place of the Unity template's, which Punchy shares): the saves, the pace and the notes in
+  `~/Library/Application Support/anweather/Boat` on the Mac and `%USERPROFILE%/AppData/LocalLow/anweather/Boat` on
+  the PC; the settings in `~/Library/Preferences/com.anweather.boat.plist` and `HKCU\Software\anweather\Boat`.
+  A build's first start (`OldSaves`, before the first scene) copies a save, the pace and the notes from the old
+  `DefaultCompany/Boat` folder when the new one has no save (a `SAVES carried over` line in the log); the settings
+  start afresh. `tools/lib/machine.mjs` reads the company and the identifier from `ProjectSettings.asset`.
 - Versioned. What each version added:
   - 4: the pace (`weather-and-storms.md`);
   - 5: the broken mast, the spare, the gust and the new mast (B39,
@@ -180,8 +187,8 @@ meter mixes at it, `../Sound/CLAUDE.md`).
 
 In a build, F10 saves a picture of the view and a line of where it was and
 what was going on (`HelmHud.Note`): `notes.txt` and a png each, in
-`%USERPROFILE%/AppData/LocalLow/DefaultCompany/Boat/notes` on the PC and
-`~/Library/Application Support/DefaultCompany/Boat/notes` on the Mac. Read the
+`%USERPROFILE%/AppData/LocalLow/anweather/Boat/notes` on the PC and
+`~/Library/Application Support/anweather/Boat/notes` on the Mac. Read the
 lines first; open a picture only where a line doesn't say enough.
 
 ### Checks

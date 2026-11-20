@@ -297,6 +297,9 @@ Since the last handoff:
 - **The starting raft stays upright** (B134, the Mac): each boat is laid where it floats on the sea at its first
   physics step (`Boat.LayOnSea`, `HullWater.Afloat`), so a start under a swell's crest no longer throws the raft out
   of the water and over. The scripted run's line 0 starts a build aboard and fails the run if the raft tips to 15.
+- **The game is anweather's** (B45, the Mac): its own company and Mac bundle identifier (`com.anweather.boat`), so
+  its settings no longer share the Unity template's place with Punchy; saves now in `anweather/Boat`, an old
+  `DefaultCompany/Boat` save carried over on a build's first start (`Play/OldSaves`).
 - **Sitting together hurries a passage** (B131, the Mac): every player aboard and sitting eases the whole game up
   to 4 times as fast; standing, leaving, the gust's band or a weather's signs, land ahead, touching, tipping, water
   aboard, dawn or dusk drop it back (`Play/Hurry`, `Play/Hurrying`; `tools/hurry.mjs`, `net.mjs ... hurry`).

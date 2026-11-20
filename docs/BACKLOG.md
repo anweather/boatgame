@@ -238,7 +238,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B45 | The game gets its own app ID on the Mac (it shares the Unity template's with Punchy, so their saved settings collide) | S | doing | builder (mac) |  |  | `docs/backlog/B45-own-app-id.md` |
+| B45 | The game gets its own app ID on the Mac (it shares the Unity template's with Punchy, so their saved settings collide) | S | done | builder (mac) |  |  | `docs/backlog/B45-own-app-id.md` |
 | B25 | A start screen; a world per save | M | later | builder | B16 |  |  |
 | B26 | The updater, so friends always have the newest build | M | later | builder |  |  |  |
 | B29 | Quality settings; frame rate on an RTX 4070 and one weak machine | M | later | builder | B17 | another machine |  |

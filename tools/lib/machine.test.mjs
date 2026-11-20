@@ -7,21 +7,23 @@ test('on Windows the build is Boat.exe under Builds/Windows and the saves under 
   const m = machine('win32', 'C:\\Users\\a', 'C:\\work\\boatgame');
   assert.equal(m.menu, 'Boat/Build Windows');
   assert.equal(m.game, 'C:\\work\\boatgame\\unity\\Builds\\Windows\\Boat.exe');
-  assert.equal(m.saves, 'C:\\Users\\a\\AppData\\LocalLow\\DefaultCompany\\Boat');
-  assert.deepEqual(m.settings, { kind: 'registry', key: 'HKCU\\Software\\DefaultCompany\\Boat' });
+  assert.equal(m.saves, 'C:\\Users\\a\\AppData\\LocalLow\\anweather\\Boat');
+  assert.deepEqual(m.settings, { kind: 'registry', key: 'HKCU\\Software\\anweather\\Boat' });
   assert.equal(m.processName, 'Boat.exe');
 });
 
 test('on the Mac the build is the app under Builds/Mac and the saves under Application Support', () => {
-  const m = machine('darwin', '/Users/a', '/work/boatgame', 'applicationIdentifier:\n    Android: com.a.b\n    Standalone: com.Some.boat\n    iPhone: com.c.d\n');
+  const m = machine('darwin', '/Users/a', '/work/boatgame', 'PlayerSettings:\n  companyName: Someone\n  productName: Boat\n  applicationIdentifier:\n    Android: com.a.b\n    Standalone: com.Some.boat\n    iPhone: com.c.d\n');
   assert.equal(m.menu, 'Boat/Build Mac');
   assert.equal(m.game, '/work/boatgame/unity/Builds/Mac/Boat.app/Contents/MacOS/Boat');
-  assert.equal(m.saves, '/Users/a/Library/Application Support/DefaultCompany/Boat');
+  assert.equal(m.saves, '/Users/a/Library/Application Support/Someone/Boat');
   assert.deepEqual(m.settings, { kind: 'defaults', domain: 'com.Some.boat' });
 });
 
-test('the Mac build keeps its settings under the project\'s bundle identifier', () => {
-  assert.equal(machine('darwin', '/Users/a').settings.domain, 'com.Unity-Technologies.com.unity.template.urp-blank');
+test('the game has its own company and bundle identifier, not the Unity template\'s (B45)', () => {
+  const m = machine('darwin', '/Users/a');
+  assert.equal(m.settings.domain, 'com.anweather.boat');
+  assert.equal(m.saves, '/Users/a/Library/Application Support/anweather/Boat');
 });
 
 test('the tour keeps its lines in the PC\'s files on Windows and in the Mac\'s own on the Mac', () => {

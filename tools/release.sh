@@ -49,7 +49,7 @@ You begin wrecked on a small island. Build a raft from what washed up, and sail 
 - Voices carry as far as a voice does (online sessions only). M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 
 **The test's own keys**
-- **F10 takes a note**: when something looks or plays wrong, press it. It saves a picture and a line about where you were and what was happening, in `%USERPROFILE%\\AppData\\LocalLow\\DefaultCompany\\Boat\\notes`.
+- **F10 takes a note**: when something looks or plays wrong, press it. It saves a picture and a line about where you were and what was happening, in `%USERPROFILE%\\AppData\\LocalLow\\anweather\\Boat\\notes`.
 - F2 the debug panel (it lists the rest), F3 frame times, F5 time faster, F4 time at normal speed, 9 0 the time of day.
 
 Everything here is a first pass, and most of it has not been played by a person yet. The first crossing is long: F5 hurries time, F7 skips it.

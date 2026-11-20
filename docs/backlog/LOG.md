@@ -5135,3 +5135,27 @@ entry is in `docs/backlog/README.md`.
   furthest is 1.65 km).
 - Found on the way: the spec's second fix was overtaken by the birds' bounded reach (B51 or after); the curator may
   want to close that part or say what reach the birds should have.
+
+## B45 The game has its own app ID (2026-11-20, Done on the Mac; Windows not run)
+
+- Did: the project's company is `anweather` (was the template's `DefaultCompany`) and the Mac's bundle identifier
+  `com.anweather.boat` (was `com.Unity-Technologies.com.unity.template.urp-blank`, which Punchy has too), set
+  through the Editor's `PlayerSettings`. Saves, the pace and the notes now go to
+  `~/Library/Application Support/anweather/Boat` (Mac) and `%USERPROFILE%/AppData/LocalLow/anweather/Boat` (PC);
+  the settings to `~/Library/Preferences/com.anweather.boat.plist` and `HKCU\Software\anweather\Boat`.
+  `Play/OldSaves` (before the first scene, in a build) copies a save, the pace and the notes from the old
+  `DefaultCompany/Boat` folder into a new folder that has no save; the old folder is left; the settings start
+  afresh (the old ones were in Punchy's shared place on the Mac). `tools/lib/machine.mjs` reads the company and the
+  identifier from `ProjectSettings.asset`, so the tools set aside and put back the new folders.
+- Proved: a Mac build started once with no `anweather/Boat`: its log "SAVES carried over from
+  .../DefaultCompany/Boat to .../anweather/Boat", the save there, `com.anweather.boat.plist` made; the template's
+  plist (Punchy's) the same bytes before and after (md5 a77ef845...), `DefaultCompany/Punchy` untouched.
+  `OldSavesTests` (3, Editor): the old folder beside the new, a save with its pace and notes carried into an empty
+  folder, never over a save. The tools' tests (82) with the new places (`machine.test.mjs`).
+- Layers: lint; compile; the Editor's `OldSavesTests` and `SaveTests` (the full suite is 40 min on this Mac's slowed
+  Editor and nothing else reads these); tool tests; build and two players (`net.mjs`, 27 moments, the raft at most
+  0.69 m apart, rudder 35); the quick scripted run (90d6e117f3cf, unchanged).
+- Not proved: a Windows build (none can be made and run on the Mac): its saves should move the same way and its
+  settings to the new registry key; the PC's builder or the user should start one once.
+- For the user: the old Mac settings (sound, mouse and the rest) are not carried over: they were in the place
+  Punchy shares. Installed copies keep their old folder as it was.

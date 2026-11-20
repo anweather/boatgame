@@ -8,18 +8,23 @@ import { fileURLToPath } from 'node:url';
 export const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const unityDir = path.join(root, 'unity');
 
-const company = 'DefaultCompany';
 const product = 'Boat';
+
+export function companyOf(settings) {
+  const m = /\n\s*companyName: (.+)\n/.exec(settings ?? '');
+  return m ? m[1].trim() : 'anweather';
+}
 
 export function bundleId(settings) {
   const m = /applicationIdentifier:[\s\S]*?\n\s+Standalone: (\S+)/.exec(settings ?? '');
-  return m ? m[1] : `unity.${company}.${product}`;
+  return m ? m[1] : `unity.${companyOf(settings)}.${product}`;
 }
 
 const projectSettings = (repo) => { try { return readFileSync(path.join(repo, 'unity', 'ProjectSettings', 'ProjectSettings.asset'), 'utf8'); } catch { return ''; } };
 
 export function machine(platform = process.platform, home = homedir(), repo = root, settings = projectSettings(repo)) {
   const p = platform === 'win32' ? path.win32 : path.posix;
+  const company = companyOf(settings);
   const builds = p.join(repo, 'unity', 'Builds');
   const tours = (mark) => ({ tour: p.join(repo, 'tools', `tour${mark}.txt`), tourQuick: p.join(repo, 'tools', `tour-quick${mark}.txt`) });
   if (platform === 'win32') {
