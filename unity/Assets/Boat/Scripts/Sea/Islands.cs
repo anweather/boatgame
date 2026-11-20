@@ -31,6 +31,7 @@ public class Islands : MonoBehaviour
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
     static readonly int GrassBandsId = Shader.PropertyToID("_GrassBands"), GrassSwayId = Shader.PropertyToID("_GrassSway");
+    static readonly int SwayBendId = Shader.PropertyToID("_SwayBend"), SwayFlapId = Shader.PropertyToID("_SwayFlap"), SwayPhaseId = Shader.PropertyToID("_SwayPhase");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook");
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
@@ -176,6 +177,10 @@ public class Islands : MonoBehaviour
         var (b0, b1, b2, b3) = GrassPlan.Bands(now);
         Shader.SetGlobalVector(GrassBandsId, new Vector4(b0, b1, b2, b3));
         Shader.SetGlobalVector(GrassSwayId, new Vector4(GrassPlan.Flutter(now), GrassPlan.Tall, GrassPlan.FadeFrom, GrassPlan.Reach));
+        var sway = SwayPlan.At(now, Sea.Instance != null ? Sea.Instance.weather.WindSpeed : 0f);
+        Shader.SetGlobalVector(SwayBendId, sway.Bend);
+        Shader.SetGlobalVector(SwayFlapId, sway.Flap);
+        Shader.SetGlobalVector(SwayPhaseId, sway.Phases);
         var eye = Camera.main;
         if (grass == null || eye == null) return;
         foreach (var b in built.Values)

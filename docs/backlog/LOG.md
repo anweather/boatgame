@@ -5043,7 +5043,6 @@ entry is in `docs/backlog/README.md`.
   first breeze passed as a small struct (no allocation).
 - Not proved: nothing a person needs to judge (nothing drawn changed).
 
-
 ## B131 Sit down together to hurry a long passage (2026-11-20, Done, the Mac)
 
 - Did: when every player in the session is aboard the host's boat and sitting, the whole game's multiplier eases up
@@ -5088,3 +5087,30 @@ entry is in `docs/backlog/README.md`.
   and the timed `CheapOnTheWorkerThread` failed; Release code, not in Play mode, nothing else busy. Restarting the
   Editor is likely the cure (this session was not allowed to close it). Also: a hurried game stands at once for the gust's band only 8 s of game time (2 s real) ahead; a
   gust band seen coming from further off (B103) will want its own lead.
+
+## B165 The forest's crowns and the palms' fronds move in the wind (2026-11-20, Done)
+- Did: the palms and the forest's trees now move in the wind on the graphics card. The plan is plain C# in the core
+  (`SwayPlan`: from the wind's speed and the game clock alone, how far the tops lean downwind, how much they rock, how
+  far the fronds stream out and how fast and wide they flap, a slow flap giving way to a fast one as the wind rises;
+  each vertex's share). `PalmShape` and `ForestShapes` give each vertex its share in uv3; `Islands` sets three globals
+  a frame; `Sway.hlsl` moves the vertex, each tree in its own phase and in the gust where it stands (the grass's
+  gust, now `SeaGust.hlsl`, shared). The palms' trunk and frond materials are on a new `Boat/Palm` shader: URP's Lit
+  forward, shadow and depth passes as they are, the vertex moved first (no lightmaps; nothing else in the look
+  changes). `ForestTree.shader` sways in all its passes, so the shadows move too.
+- Proved: films before and after, the home island's hilltop grove and the forest's edge from the cove, in a light
+  wind (level 2) and a gale (level 5), `docs/backlog/pictures/B165/` (before: nothing moves; after: fronds flutter in
+  the light wind, stream out and thrash in the gale, the trunks lean and rock; stills `before-palms-gale.jpg`,
+  `after-palms-gale-a.jpg`, `-b.jpg`, two thirds of a second apart). `SwayPlanTests` (core and Editor): still in a
+  calm, more with more wind (a 4 m frond's tip at most 0.22 m in 4 m/s, 0.70 in 10, 1.76 in 18, 2.84 in 26; a 10 m
+  palm's top 0.5 to 2 m in a storm), the same for the same clock and wind, smooth through the phases' wrap, the foot
+  never moves, the gust moves it more. Frame rate on the island views, one run each (2560x1440, fps, before / after):
+  island 279.2 / 279.3, island-ashore 354.7 / 356.1, wreck-beach 284.0 / 284.7, forest-under 306.2 / 301.2 (-1.6%),
+  forest-sea 272.6 / 272.0; all within 2%, so one run was enough.
+- Layers: lint; compile and shader messages (none); EditMode tests; `dotnet test core`; the quick scripted run;
+  the build; the bench. Not the full run or two players: drawing only, nothing in play or shared changes (the
+  sway is from the shared clock and wind, so both players see the same).
+- Not proved: how it looks and feels in motion is the user's to judge (the films). The buttress roots' depth (the
+  spec's "if cheap") was not done: they are already two faces 0.44 m apart with edges, and it is a separate look.
+- Found on the way: the first build after the new shader left the Editor answering nothing (idle, "ready", every eval
+  timing out) for 20 minutes; killed by its pid and reopened, the build then took 51 s. A bench started after the
+  hung build ran on the old player (discarded).

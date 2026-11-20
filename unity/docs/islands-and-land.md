@@ -275,6 +275,19 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (B85: the trunks were wound inside out, so one saw the inside of the far
   side, and the leaves' undersides were lit as their tops). Checked by
   `PlantShapeTests`; a new generated shape can be checked the same way.
+- **The trees in the wind (B165; GLOSSARY: trees in the wind).** The palms (their trunk and frond materials on
+  `Shaders/Palm.shader`, URP's Lit passes with each vertex moved first, no lightmaps) and the forest's trees
+  (`ForestTree.shader`) move on the graphics card by `Shaders/Sway.hlsl`: each vertex carries its share in uv3
+  (`SwayPlan.Vertex`, set by `PalmShape` and `ForestShapes`: x how far the trunk's bend reaches it, the top's height
+  times its height's share squared, the forest's stiffer by `ForestStiff`; y how far out along its frond, z its
+  frond's phase, w the frond's length; a forest crown's leaves flutter as a 0.35 m frond). `Islands` sets
+  `_SwayBend`, `_SwayFlap` and `_SwayPhase` each frame from `SwayPlan.At(the game clock, the sea's wind speed)`:
+  the lean downwind and the rocking about it, the fronds streaming out and flapping (a slow and a fast flap, the
+  fast one taking over as the wind rises); nothing moves below 0.5 m/s; a 4 m frond's tip moves at most 0.2 m in
+  4 m/s, 0.7 m in 10 m/s, 1.8 m in 18 m/s, 2.8 m in 26 m/s; a 30 m timber tree's top about 1.4 m in a storm. Each
+  tree takes its own phase from where it stands and the gust there (`SeaGust.hlsl`, the grass's). Shadows sway
+  with them. `SwayPlanTests` (core). Film: `film-weather.mjs` from `--at -10,7,345 --yaw 148` (the home island's
+  hilltop grove) and `--at 2623,1.7,5968 --yaw 116` (the forest's edge from the cove).
 - Where the palms stand and each one's numbers (B97, `Look/PalmGroves`, plain C# in the core; `Islands` calls
   `PalmGroves.Place` on the island's thread). Groves from a 30 m grid (`GroveCell`), each 6 to 15 m across, more
   and fuller low behind the beach, with lone palms and pairs between and gaps elsewhere; at most `Most` (240) an

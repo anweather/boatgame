@@ -107,6 +107,7 @@ public sealed class ForestStand
         m.SetVertices(s.verts);
         m.SetNormals(s.normals);
         m.SetColors(s.colors);
+        m.SetUVs(3, s.sway);
         m.SetTriangles(s.tris, 0);
         m.RecalculateBounds();
         return m;

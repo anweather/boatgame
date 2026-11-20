@@ -4,18 +4,10 @@
 #ifndef BOAT_GRASS_WIND
 #define BOAT_GRASS_WIND
 
-float4 _SeaWind;
-float4 _SeaGust[5];
-float _SeaGusts;
+#include "SeaGust.hlsl"
+
 float4 _SeaSquall, _SeaSquallWay;
 float4 _GrassBands, _GrassSway;
-
-float GrassGust(float2 xz)
-{
-    float n = 0.0;
-    for (int i = 0; i < 5; i++) n += _SeaGust[i].w * sin(_SeaGust[i].x * xz.x + _SeaGust[i].y * xz.y + _SeaGust[i].z);
-    return max(0.35, 1.0 + _SeaGusts * clamp(n * 2.4, -1.0, 1.4));
-}
 
 float GrassSquall(float2 xz)
 {

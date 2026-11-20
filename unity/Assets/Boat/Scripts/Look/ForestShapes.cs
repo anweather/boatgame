@@ -14,6 +14,7 @@ public static class ForestShapes
         public readonly List<Vector3> verts = new(), normals = new();
         public readonly List<Color> colors = new();
         public readonly List<int> tris = new();
+        public readonly List<Vector4> sway = new();
 
         public int Tris => tris.Count / 3;
 
@@ -36,8 +37,10 @@ public static class ForestShapes
         Trunk(s, sides, rings, y => r * (1f - 0.4f * y / TimberHeight) * (y < 2.5f ? 1f + 0.5f * (1f - y / 2.5f) * (1f - y / 2.5f) : 1f), y => Vector2.zero, (y, a) => TrunkColour(y, a, 11), 3);
         if (whole)
             for (int f = 0; f < 5; f++) Buttress(s, f * 72f + 17f, r, Mathf.Lerp(1.9f, 2.8f, Seeded.Short(11, f)), Mathf.Lerp(2.4f, 3.6f, Seeded.Short(12, f)));
+        int leaves = s.verts.Count;
         Crown(s, 21, crown, TimberHeight, whole ? 8 : 4, whole ? 5.6f : 6.8f, 4.4f, whole ? 8 : 5, whole ? 5 : 3);
         Fit(s, TimberHeight);
+        Sways(s, leaves, TimberHeight);
         return s;
     }
 
@@ -50,8 +53,10 @@ public static class ForestShapes
         int steps = whole ? 9 : 3;
         for (int i = 0; i <= steps; i++) rings.Add((crown + 2f) * i / steps);
         Trunk(s, sides, rings.ToArray(), y => r * (1f - 0.25f * y / ResinHeight) * (1f + 0.25f * Mathf.Sin(y * 1.3f)), y => new Vector2(0.7f * Mathf.Sin(y * 0.33f), 0.5f * Mathf.Sin(y * 0.27f + 1f)), (y, a) => ResinColour(y, a), whole ? 2 : 1);
+        int leaves = s.verts.Count;
         Crown(s, 37, crown, ResinHeight, whole ? 7 : 4, whole ? 5.4f : 6.6f, 6f, whole ? 8 : 5, whole ? 5 : 3);
         Fit(s, ResinHeight);
+        Sways(s, leaves, ResinHeight);
         return s;
     }
 
@@ -76,6 +81,7 @@ public static class ForestShapes
             s.Quad(Vector3.zero, p0, p1, Vector3.zero, Vector3.back, Earth);
             s.Quad(Vector3.forward, new Vector3(p1.x, p1.y, 0f) / RootPlate + Vector3.forward, new Vector3(p0.x, p0.y, 0f) / RootPlate + Vector3.forward, Vector3.forward, Vector3.forward, ResinBark);
         }
+        for (int i = 0; i < s.verts.Count; i++) s.sway.Add(Vector4.zero);
         return s;
     }
 
@@ -94,6 +100,13 @@ public static class ForestShapes
         float up = t.height / reference, wide = Mathf.Lerp(1f, t.girth / girth, 0.5f) * Mathf.Sqrt(up);
         turn = Quaternion.FromToRotation(Vector3.up, along.normalized) * Quaternion.Euler(0f, t.turn, 0f);
         size = new Vector3(wide, up, wide);
+    }
+
+    static void Sways(Shape s, int leaves, float top)
+    {
+        s.sway.Clear();
+        for (int i = 0; i < s.verts.Count; i++)
+            s.sway.Add(i < leaves ? SwayPlan.Vertex(s.verts[i].y, top, 0f, 0f, 0f, SwayPlan.ForestStiff) : SwayPlan.Leaves(s.verts[i].y, top, s.verts[i]));
     }
 
     static void Fit(Shape s, float height)

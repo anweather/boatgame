@@ -20,6 +20,7 @@ public static class PalmShape
         var trunk = new List<int>();
         var fronds = new List<int>();
         var round = new List<Vector3>();
+        var sway = new List<Vector4>();
 
         int rings = full ? 9 : 3, sides = full ? 7 : 4;
         var leanDir = PalmPlan.LeanWay(seed);
@@ -38,6 +39,7 @@ public static class PalmShape
                 var outward = side * Mathf.Cos(a) + other * Mathf.Sin(a);
                 verts.Add(at + outward * radius);
                 round.Add(outward);
+                sway.Add(SwayPlan.Vertex(t * height, height, 0f, 0f, 0f));
                 uvs.Add(new Vector2(j / (float)sides, t * height / PalmPlan.BarkLength));
             }
         }
@@ -57,6 +59,7 @@ public static class PalmShape
         for (int f = 0; f < count; f++)
         {
             var frond = FrondPlan.Of(seed, height, f);
+            int frondFrom = verts.Count;
             var dir = new Vector3(Mathf.Cos(frond.way) * Mathf.Cos(frond.rise), Mathf.Sin(frond.rise), Mathf.Sin(frond.way) * Mathf.Cos(frond.rise));
             float step = frond.length / segments;
             rib[0] = top;
@@ -105,12 +108,16 @@ public static class PalmShape
                     Face(verts, uvs, fronds, basePoint, r, tip, up, leaflet.age, 0.02f, 0.5f, 1f);
                     Face(verts, uvs, fronds, basePoint, tip, l, up, leaflet.age, 0.02f, 1f, 0.5f);
                 }
+            float phase = SwayPlan.FrondPhase(f, frond.way);
+            for (int v = frondFrom; v < verts.Count; v++)
+                sway.Add(SwayPlan.Vertex(height, height, (verts[v] - top).magnitude / frond.length, phase, frond.length));
         }
 
         var mesh = new Mesh { name = "Palm", hideFlags = HideFlags.DontSave, subMeshCount = 2 };
         if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(verts);
         mesh.SetUVs(0, uvs);
+        mesh.SetUVs(3, sway);
         mesh.SetTriangles(trunk, 0);
         mesh.SetTriangles(fronds, 1);
         mesh.RecalculateNormals();

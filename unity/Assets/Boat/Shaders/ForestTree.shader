@@ -1,4 +1,4 @@
-// The forest island's trees (B150, ForestShapes, ForestStand): drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, darker near the ground), each tree a little lighter or darker from its place, and thinned by the air (Air.hlsl) as the island's ground is.
+// The forest island's trees (B150, ForestShapes, ForestStand): moved in the wind (B165, Sway.hlsl), drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, darker near the ground), each tree a little lighter or darker from its place, and thinned by the air (Air.hlsl) as the island's ground is.
 Shader "Boat/Forest Tree"
 {
     Properties
@@ -14,12 +14,22 @@ Shader "Boat/Forest Tree"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "CloudShadow.hlsl"
         #include "Air.hlsl"
+        #include "Sway.hlsl"
 
         StructuredBuffer<float4x4> _Trees;
 
         float3 TreePoint(float3 p, uint id)
         {
             return mul(_Trees[id], float4(p, 1.0)).xyz;
+        }
+
+        float3 SwayedTreePoint(float3 p, float4 sway, uint id)
+        {
+            float3 foot = TreePoint(float3(0, 0, 0), id);
+            float tall = length(float3(_Trees[id]._m01, _Trees[id]._m11, _Trees[id]._m21));
+            float2 way = SwayWay();
+            float3 moved = SwayMoved(float3(0, 0, 0), float4(sway.x * tall, sway.yzw), float3(way.x, 0, way.y), float3(0, 1, 0), GrassGust(foot.xz), SwayTreePhase(foot.xz));
+            return TreePoint(p, id) + moved;
         }
 
         float3 TreeNormal(float3 n, uint id)
@@ -44,6 +54,7 @@ Shader "Boat/Forest Tree"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float4 sway : TEXCOORD3;
             };
 
             struct Varyings
@@ -58,7 +69,7 @@ Shader "Boat/Forest Tree"
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
             {
                 Varyings o;
-                o.positionWS = TreePoint(input.positionOS.xyz, id);
+                o.positionWS = SwayedTreePoint(input.positionOS.xyz, input.sway, id);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TreeNormal(input.normalOS, id);
                 float3 root = TreePoint(float3(0, 0, 0), id);
@@ -101,11 +112,12 @@ Shader "Boat/Forest Tree"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float4 sway : TEXCOORD3;
             };
 
             float4 Vert(Attributes input, uint id : SV_InstanceID) : SV_POSITION
             {
-                float3 positionWS = TreePoint(input.positionOS.xyz, id);
+                float3 positionWS = SwayedTreePoint(input.positionOS.xyz, input.sway, id);
                 float3 normalWS = TreeNormal(input.normalOS, id);
                 float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
                 #if UNITY_REVERSED_Z
@@ -137,11 +149,12 @@ Shader "Boat/Forest Tree"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 sway : TEXCOORD3;
             };
 
             float4 Vert(Attributes input, uint id : SV_InstanceID) : SV_POSITION
             {
-                return TransformWorldToHClip(TreePoint(input.positionOS.xyz, id));
+                return TransformWorldToHClip(SwayedTreePoint(input.positionOS.xyz, input.sway, id));
             }
 
             half4 Frag() : SV_Target
@@ -165,6 +178,7 @@ Shader "Boat/Forest Tree"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float4 sway : TEXCOORD3;
             };
 
             struct Varyings
@@ -176,7 +190,7 @@ Shader "Boat/Forest Tree"
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
             {
                 Varyings o;
-                o.positionCS = TransformWorldToHClip(TreePoint(input.positionOS.xyz, id));
+                o.positionCS = TransformWorldToHClip(SwayedTreePoint(input.positionOS.xyz, input.sway, id));
                 o.normalWS = TreeNormal(input.normalOS, id);
                 return o;
             }
