@@ -1,7 +1,6 @@
-// The game's wind sea for the look bench: StormSea.Energies and SeaWaves.Set (core/SeaLook, the game's Sea/SeaWaves.cs)
+// The game's wind sea for the look bench: StormSea.Energies (the storm's sets gathered too) and SeaWaves.Set (core/SeaLook, the game's Sea/SeaWaves.cs)
 // in JavaScript over the bank the core wrote, so a knob can move the sea live; the bench checks it against the core's own.
 export const MaxDrawn = 64;
-const Ways = 16;
 const Gravity = 9.81;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -25,6 +24,34 @@ export function chop(hs, t) {
   return t.chop[t.hs.length - 1];
 }
 
+const smoothStep = (t) => {
+  const c = clamp01(t);
+  return -2 * c * c * c + 3 * c * c;
+};
+
+export function band(t, i) {
+  const open = t.openBands * t.ways;
+  return i < open ? Math.floor(i / t.ways) : t.openBands + Math.floor((i - open) / t.setWays);
+}
+
+function gatherSets(core, energy, lp, sets) {
+  const t = core.tables, open = t.openBands * t.ways;
+  let gathered = 0, spike = 0;
+  core.bank.forEach(([, , k], i) => {
+    const x = (2 * Math.PI) / k / lp;
+    if (i < open) {
+      const take = energy[i] * sets * smoothStep((x - t.setsFrom) / t.setsTaper);
+      energy[i] -= take;
+      gathered += take;
+    } else {
+      energy[i] *= Math.exp(-0.5 * Math.pow(Math.log(x) / t.setsWidth, 2));
+      spike += energy[i];
+    }
+  });
+  const into = spike > 1e-12 ? gathered / spike : 0;
+  for (let i = open; i < energy.length; i++) energy[i] *= into;
+}
+
 const edge = (a, cut) => (cut <= 0 ? 1 : clamp01((a - cut) / cut));
 
 export function build(core, knobs) {
@@ -33,26 +60,34 @@ export function build(core, knobs) {
   const lp = table(t.length, knobs.wind) * knobs.lengthScale;
   const storm = clamp01(knobs.wind - 4);
   const narrow = (lerp(1, t.narrowing, storm) + (t.hurricaneNarrowing - t.narrowing) * clamp01(knobs.wind - 5)) * knobs.spread;
+  const sets = clamp01(storm * (knobs.sets ?? 1));
+  const open = t.openBands * t.ways;
   const energy = new Float64Array(core.bank.length);
-  const wide = new Float64Array(core.bank.length / Ways), thin = new Float64Array(core.bank.length / Ways);
+  const bands = band(t, core.bank.length - 1) + 1;
+  const wide = new Float64Array(bands), thin = new Float64Array(bands);
   core.bank.forEach(([dx, dz, k], i) => {
     const off = Math.abs(deltaAngle(0, (Math.atan2(dz, dx) * 180) / Math.PI));
     if (off >= 90) return;
     const c = Math.cos((off * Math.PI) / 180), n = lerp(2, 6, clamp01((2 * Math.PI) / k / lp));
-    wide[Math.floor(i / Ways)] += Math.pow(c, n);
-    thin[Math.floor(i / Ways)] += Math.pow(c, n * narrow);
+    wide[band(t, i)] += Math.pow(c, n);
+    thin[band(t, i)] += Math.pow(c, n * narrow);
   });
-  let sum = 0;
   core.bank.forEach(([dx, dz, k], i) => {
+    if (sets <= 0 && i >= open) {
+      energy[i] = 0;
+      return;
+    }
     const x = (2 * Math.PI) / k / lp;
     const angle = (Math.atan2(dz, dx) * 180) / Math.PI;
     const shape = x <= 1 ? Math.pow(x, 2.2) : Math.exp(-((x - 1) * (x - 1)) / knobs.width);
     const off = Math.abs(deltaAngle(0, angle));
     const e = off < 90 ? shape * Math.pow(Math.cos((off * Math.PI) / 180), lerp(2, 6, clamp01(x)) * narrow) : 0;
-    const b = Math.floor(i / Ways);
+    const b = band(t, i);
     energy[i] = narrow !== 1 && thin[b] > 0 ? (e * wide[b]) / thin[b] : e;
-    sum += energy[i];
   });
+  if (sets > 0) gatherSets(core, energy, lp, sets);
+  let sum = 0;
+  for (let i = 0; i < energy.length; i++) sum += energy[i];
   const scale = sum > 1e-9 ? (hs * hs) / (8 * sum) : 0;
   for (let i = 0; i < energy.length; i++) energy[i] *= scale;
 

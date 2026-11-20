@@ -11,7 +11,7 @@ public struct FieldLook
 public struct BuoyLook
 {
     public int waves;
-    public float third, most, mostOverThird, period, steepest, bigShare, setRun;
+    public float third, most, mostOverThird, period, steepest, bigShare, setRun, mean, setWaves, lullWaves, lullSeconds, groupWaves;
 }
 
 public static class Measure
@@ -164,6 +164,10 @@ public static class Measure
         var heights = new List<float>();
         var periods = new List<float>();
         var order = new List<List<float>>();
+        var counted = new List<List<float>>();
+        var countedTimes = new List<List<float>>();
+        float countedSum = 0f;
+        int countedWaves = 0;
         int steps = (int)(minutes * 60f / dt);
         foreach (var place in places)
         {
@@ -173,27 +177,15 @@ public static class Measure
                 sea.Advance(from + t * (double)dt);
                 series[t] = sea.Sample(place).height;
             }
-            var run = new List<float>();
-            int last = -1;
-            float high = float.MinValue, low = float.MaxValue;
-            for (int t = 1; t < steps; t++)
-            {
-                high = Mathf.Max(high, series[t]);
-                low = Mathf.Min(low, series[t]);
-                if (series[t - 1] < 0f && series[t] >= 0f)
-                {
-                    if (last >= 0)
-                    {
-                        heights.Add(high - low);
-                        periods.Add((t - last) * dt);
-                        run.Add(high - low);
-                    }
-                    last = t;
-                    high = float.MinValue;
-                    low = float.MaxValue;
-                }
-            }
+            var (run, spans) = Count(series, dt, 0f);
+            heights.AddRange(run);
+            periods.AddRange(spans);
             order.Add(run);
+            var (whole, wholeSpans) = Count(series, dt, RippleShare * sea.SignificantHeight);
+            counted.Add(whole);
+            countedTimes.Add(wholeSpans);
+            foreach (var h in whole) countedSum += h;
+            countedWaves += whole.Count;
         }
         if (heights.Count < 3) return new BuoyLook();
         var sorted = new List<float>(heights);
@@ -231,6 +223,8 @@ public static class Measure
                 inRuns += length;
             }
         }
+        float mean = countedWaves > 0 ? countedSum / countedWaves : 0f;
+        var sets = Runs(counted, countedTimes, mean);
         return new BuoyLook
         {
             waves = heights.Count,
@@ -241,6 +235,80 @@ public static class Measure
             steepest = steepest,
             bigShare = big / (float)heights.Count,
             setRun = runs > 0 ? inRuns / (float)runs : 0f,
+            mean = mean,
+            setWaves = sets.setWaves,
+            lullWaves = sets.lullWaves,
+            lullSeconds = sets.lullSeconds,
+            groupWaves = sets.setWaves + sets.lullWaves,
         };
+    }
+
+    public const float RippleShare = 0.1f;
+
+    public static (List<float> heights, List<float> periods) Count(float[] series, float dt, float ripple)
+    {
+        var heights = new List<float>();
+        var periods = new List<float>();
+        int last = -1;
+        bool below = series.Length > 0 && series[0] < -0.5f * ripple;
+        float high = float.MinValue, low = float.MaxValue;
+        for (int t = 1; t < series.Length; t++)
+        {
+            high = Mathf.Max(high, series[t]);
+            low = Mathf.Min(low, series[t]);
+            if (series[t] < -0.5f * ripple) below = true;
+            if (below && series[t - 1] < 0.5f * ripple && series[t] >= 0.5f * ripple)
+            {
+                if (last >= 0)
+                {
+                    heights.Add(high - low);
+                    periods.Add((t - last) * dt);
+                }
+                last = t;
+                below = false;
+                high = float.MinValue;
+                low = float.MaxValue;
+            }
+        }
+        return (heights, periods);
+    }
+
+    public static (float setWaves, float lullWaves, float lullSeconds) Runs(List<List<float>> order, List<List<float>> times, float over)
+    {
+        int sets = 0, inSets = 0, lulls = 0, inLulls = 0;
+        float lullTime = 0f;
+        for (int b = 0; b < order.Count; b++)
+        {
+            var run = order[b];
+            int start = 0;
+            while (start < run.Count && run[start] > over) start++;
+            while (start < run.Count && run[start] <= over) start++;
+            int i = start;
+            while (i < run.Count)
+            {
+                bool high = run[i] > over;
+                int j = i;
+                float span = 0f;
+                while (j < run.Count && (run[j] > over) == high)
+                {
+                    span += times[b][j];
+                    j++;
+                }
+                if (j >= run.Count) break;
+                if (high)
+                {
+                    sets++;
+                    inSets += j - i;
+                }
+                else
+                {
+                    lulls++;
+                    inLulls += j - i;
+                    lullTime += span;
+                }
+                i = j;
+            }
+        }
+        return (sets > 0 ? inSets / (float)sets : 0f, lulls > 0 ? inLulls / (float)lulls : 0f, lulls > 0 ? lullTime / lulls : 0f);
     }
 }

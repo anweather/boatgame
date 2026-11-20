@@ -60,10 +60,12 @@ For trying how the storm sea looks before the Editor is opened. Two halves over 
   - `node tools/sealook.mjs stats [knobs]`: the height, steepness and Q; the share of the surface steeper than
     20 and 30 degrees and its 99th percentile; the share folding (the foam's Jacobian, 0.46); how far crests run
     across the waves' way, in wavelengths; the buoys' highest third, highest wave, steepest wave and how many
-    high waves come in a row (sets). `compare [knobs]`: the game against the knobs at wind 3 to 6.
+    high waves come in a row; and the sets as one on deck counts them (ripples under a tenth of the sea's height not counted as waves):
+    waves a set over their mean height, the lulls' waves and seconds. `compare [knobs]`: the game against the knobs at wind 3 to 6.
   - Knobs: `--wind` (5.05 a great storm's sea), `--spread` (the ways' spread narrower above 1, times the game's own narrowing above wind level 4, B157), `--width` (the
     spectrum's peak, 0.09), `--hs`, `--length`, `--q` (times the crests' sharpness), `--q-max` (its cap, 4),
-    `--swell`, `--swell-length`, `--swell-turn`, `--seed`, and `--size`, `--step`, `--time`, `--minutes`.
+    `--swell`, `--swell-length`, `--swell-turn`, `--sets` (times the storm's sets, B158; 0 none, the sea as it was), `--seed`, and
+    `--size`, `--step`, `--time`, `--minutes`.
   - On 2026-11-19, a great storm (seed 1): crests run 0.8 wavelengths (a real storm sea's run 2 to 3), 1.1% of
     the surface over 30 degrees, 2.2% folding, high waves 1.5 in a row (no sets). `--spread 3` runs them 1.4
     wavelengths; `--q 1.6` folds 12%. `--width` hardly moves the sets: the bank's bands are 1.55 times apart,
@@ -71,6 +73,10 @@ For trying how the storm sea looks before the Editor is opened. Two halves over 
   - On 2026-11-20 (B157), the game's own storm sea narrowed (`SeaWaves.WaysNarrowing`): a great storm's crests run
     2.4 wavelengths, folding 2.1%, 3.1% of the surface over 30 degrees (the slope's 99th percentile 37 degrees, 30
     before); wind 4 and below unchanged.
+  - On 2026-11-20 (B158), the storm's waves gathered into sets (`SeaWaves` set bands): at wind 5.05 a buoy counts 5.4 waves a set
+    (2.6 before), lulls of 5.9 waves, 49 s (2.8, 22 s), high waves 2.95 in a row over the highest third (1.46); crests run 2.7
+    wavelengths (2.4), folding 1.7% (2.1%), 1.6% of the surface over 30 degrees (3.1%; slope 99th percentile 32.5 degrees, 37.3
+    before), the steepest drawn wave's a k 0.080 (0.091), the buoys' steepest single wave H/L 0.214 (0.195). `--sets 0` gives the sea before.
 - **The bench** (`tools/sealook/`, three.js): `node tools/sealook.mjs bench [knobs]` writes the bank
   (`data.js`) and serves the page on http://127.0.0.1:8137/ (`serve` serves it again without building).
   `spectrum.js` is the sea's sums again in JavaScript, so the knobs move it live; the panel says whether it
