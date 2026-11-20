@@ -94,18 +94,20 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 - Under water: `Underwater` runs `Underwater.shader` and `Underwater.hlsl`
   (the water's colour by the way you look and how deep, and the sun's shafts),
   with bubbles and specks.
-- **Green light through steep waves (B144):** `Sea.shader` lets the sky's light from beyond a wave
-  through its thin parts toward the eye, coloured green by the water it crosses: the crests (as the
-  sun's light through them already was) and the faces of steep waves turned toward the eye, the steeper
-  the more (`ThroughSteepFrom` 0.06 to `+ ThroughSteepSpan` 0.25 of the drawn surface's slope), never
-  in the troughs (`ThroughLiftedFrom`: by the height over the sea's mean). The light is the sky's
-  ambient light looking past the wave (`SampleSH` a little over the eye's ray, `ThroughBeyondUp`), so
-  it follows the sky behind (brighter by day, warm at dusk, nothing at night), plus a near flash's
-  (`ThroughFlash`); the green from the water's own absorption plus `ThroughGreenAbsorbs` (more of
-  red and blue, more the murkier a storm makes the water). `_ThroughBright` (1) on the material;
-  `ThroughFarKept` keeps 0.3 of it far off. A fair sea's faces are too gentle to show much.
+- **Green light through steep waves (B144, narrowed by B156):** `Sea.shader` lets the sky's light from
+  beyond a wave through its thin top toward the eye, a greyish bottle green: only just under a crest
+  (`ThroughCrestFrom` 0.25 to `ThroughCrestFull` 0.75 of half the sea's height there), only on a steep
+  face (`ThroughSteepFrom` 0.08 to `ThroughSteepFull` 0.25 of the drawn surface's slope) turned toward
+  the eye, and only looking across the water, not down into it (`ThroughGlancingFrom` 0.35 to
+  `ThroughGlancingFull` 0.12 of the eye's ray's rise), so the near water round a boat and the broad
+  slopes and troughs show none. The light is the sky's ambient light looking past the wave (`SampleSH`
+  a little over the eye's ray, `ThroughBeyondUp`), so it follows the sky behind (brighter by day, warm
+  at dusk, nothing at night), plus a near flash's (`ThroughFlash`); the green from the water's own
+  absorption plus `ThroughGreenAbsorbs`, then `ThroughGrey` (0.4) of it taken to grey, times
+  `ThroughGain` (1.4). Only in a storm's sea (`ThroughSeaFrom` 1.5 m to full 2 m more). `_ThroughBright`
+  (1) on the material; `ThroughFarKept` keeps 0.3 of it far off.
   Pictures: `tools/film-weather.mjs` from a still place in a held gale (`--flash km@bearing` holds a
-  near flash, B144); `docs/backlog/pictures/B144/`.
+  near flash, B144); `docs/backlog/pictures/B144/`, `docs/backlog/pictures/B156/`.
 - `HullMask.shader` keeps the sea out of open hulls (a stencil).
 - `Sea.shader` and `SeaWaves.hlsl` do the same maths as `SeaWaves.cs`.
   `Sea.shader` also shows the village's fires on the water (`_FireAt`, set by
