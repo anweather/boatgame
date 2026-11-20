@@ -4503,3 +4503,4 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the forest island has no drawn path, so the way kept clear is `ForestTrees.Way` (landing,
   stream's mouth, beside the stream to the falls' foot, the ledge); a real path would replace it. "More windfalls
   after a great storm" is not built. The stream is short (180 m on seed 1), so the valley holds about 90 trees.
+- Tests: `dotnet test core` 274 passed (267 + the 7 of `ForestTreeTests`), 4 m 19 s; the long ones not run; lint no errors.
