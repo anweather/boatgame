@@ -4476,7 +4476,9 @@ entry is in `docs/backlog/README.md`.
   Earth's radius (as `Sea.shader` draws the horizon) a raft's horizon is 4.4 km off, a 150 m peak sinks only 48.6 km
   off and the home island's 21 m hill 20.9 km off: no part of a 6 km crossing is out of sight of either.
   `TheCrossingByTheCurveOfTheWorld` prints it and holds what is true (0 m hidden). For the curator to decide.
-- Tests: `dotnet test core` 267 passed, the long ones (see below); lint no errors.
+- Tests: `dotnet test core` 267 passed; the long ones 36 of 37: `TheEditorsAnswerTo(waves 100)` fails (sample 61, column 8,
+  the Editor's -1.416893 against the .NET build's -1.4269755, 1.008 cm over a 1 cm limit), and fails the same on the
+  untouched tip of u1-sailing-test, so it is not this task's (the sea's heights, Mono against .NET); lint no errors.
 - Found on the way: seed 3's flax island (square 0,1) was within 2 km and is cleared, so its flax island moves to
   the next nearest. `LandAndSeaBreeze.Share` gives the new kind no breeze; `Colony` gives it boobies only; the
   plants' shares their defaults. Sky's land clouds (the 4 islands within 16 km) now count it near home.
