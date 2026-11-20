@@ -310,7 +310,7 @@ Since the last handoff:
 
 All the earlier ones hold (first person only; no words on screen; begins wrecked; parts are real things;
 voice is core; the first trip about six minutes; smoke means a village; flax first; the village empty for
-now; releases only when asked). From 2026-11-16 and 17:
+now; releases only when asked). 2026-11-20: in clear air the horizon stays a sharp line (the one air model, B167); only haze, rain and fog soften it. From 2026-11-16 and 17:
 - A new game's first act is always "build the raft, reach the village": the starting wind until landed, and
   the gust that takes the mast near the dock (built, B39). The starting wind blowing everywhere until then
   is fine.
