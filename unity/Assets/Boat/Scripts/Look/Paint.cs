@@ -42,7 +42,7 @@ public static class Paint
         return new Color(c.r * shade, c.g * shade, c.b * shade);
     });
 
-    public static Texture2D Frond() => Make("Frond", (u, v) => u < 0.5f ? Color.white : new Color(PalmPlan.Underside, PalmPlan.Underside, PalmPlan.Underside));
+    public static Texture2D Frond() => Make("Frond", FrondPlan.Painted);
 
     static Color BarkAt(float u, float v)
     {

@@ -4723,3 +4723,25 @@ entry is in `docs/backlog/README.md`.
   the ground under the forest is still the home island's bright grass and brown rock (B149, its ground, will make it
   black sand, dark rock, moss and fern); the cliffs are brown near and grey far until B149. No crowns sway in the wind.
 - Found on the way: none beyond B148's.
+
+## B143 Palm leaves that look like palm leaves (2026-11-20, Done)
+
+- Did: took the earlier builder's untested drafts (`FrondPlan`, `PalmShape`, `FrondPlanTests`), proved and merged
+  them. Each palm's fronds from its seed (`Look/FrondPlan`, core): 9 to 12, the young standing and the old hanging,
+  a few dead brown ones hanging lowest; each its own length, droop, age (fresh green, ripe, yellowing, dead) and
+  tears. Each frond a midrib bending under its weight with two rows of narrow folded leaflets (26 a side whole, 7
+  plain), longest toward its middle, drooping to their tips, some torn short or away in runs. `Frond.png` is painted
+  from `FrondPlan.Painted` (u: top or underside and the age; v: from the midrib to the tip, darker by the midrib),
+  so the `Palm frond` material is white now: the texture and the material were written as the builder would,
+  without rebuilding the scene (the builder's line changed to match).
+- Proved: pictures of the grove below the home hilltop from above, up close at the crowns' height and from under
+  them, before and after (`docs/backlog/pictures/B143/`, `tools/palm-views.txt`; `-close` crops of the after). From
+  20 palms (`FrondPlanTests`): 167 fresh fronds, 28 yellowing, 11 dead, 10 palms with a dead frond; 11,024 leaflets,
+  1,500 torn short, 1,019 torn away. Frame rate, median of three, 2560x1440, 20 s a view, the Editor closed, against
+  the tip's build benched the same hour: island 287.8 (tip 293.5, -1.9%), island-ashore 370.5 (374.0, -0.9%),
+  wreck-beach 299.7 (300.6, -0.3%).
+- Layers: lint (no errors); compile; EditMode tests (57 classes, all passed, after `PlantShapeTests` was taught the
+  texture's new layout: a leaflet's top and underside are the two halves of u at the same age); `dotnet test core`
+  304 passed; the build; the quick scripted run as kept (5362e66f1975, line 0 upright at 11 degrees); frame rate.
+  Two players skipped: run two tasks ago, nothing shared changed.
+- Not proved: how it looks to a person. The fronds don't move in the wind (they did not before).

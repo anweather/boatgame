@@ -48,6 +48,7 @@ and the rock roofs of the tunnels under the reef (`IslandPlan.Tunnels`).
 ## Other shapes from numbers (`Look/`)
 
 - `PalmShape`: a palm grown from numbers; `PalmPlan` (core, B92) its numbers: the lean, where the crown
-  stands, the trunk's darker foot, the fronds' darker undersides, and the island's palm shade map.
+  stands, the trunk's darker foot, the fronds' darker undersides, and the island's palm shade map; `FrondPlan`
+  (core, B143) its fronds: midrib and leaflets, length, droop, age and tears, and the fronds' paint.
 - `Paint`: textures painted from numbers (planks, grain, bark, sail cloth);
   the builder saves them to `Textures/`.

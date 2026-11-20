@@ -57,9 +57,9 @@ public class PlantShapeTests
                 for (int i = 0; i < t.Length; i += 6)
                 {
                     float u = uv[t[i]].x, back = uv[t[i + 3]].x;
-                    Assert.IsTrue((u == PalmPlan.TopU && back == PalmPlan.UndersideU) || (u == PalmPlan.UndersideU && back == PalmPlan.TopU), $"seed {seed} full {full}: leaflet {i / 6} has a top and an underside");
+                    Assert.IsTrue(FrondPlan.IsTop(u) != FrondPlan.IsTop(back) && Mathf.Abs(FrondPlan.AgeOf(u) - FrondPlan.AgeOf(back)) < 1e-4f, $"seed {seed} full {full}: leaflet {i / 6} has a top and an underside");
                     var face = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]).normalized;
-                    if (u == PalmPlan.TopU) up += face.y; else up -= face.y;
+                    if (FrondPlan.IsTop(u)) up += face.y; else up -= face.y;
                     down += 1f;
                 }
                 Assert.Greater(up / down, 0.3f, $"seed {seed} full {full}: the tops face up");
