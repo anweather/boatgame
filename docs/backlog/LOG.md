@@ -4451,3 +4451,35 @@ entry is in `docs/backlog/README.md`.
   upright, tipped 11 degrees) and the full run (hash 70042f61bed8; only the slowest frames moved), both kept; two
   players (21 moments, the raft at most 0.62 m apart, 2 players each, the rudder 35 degrees). Frame rate not run:
   nothing drawn changed.
+
+## B147 The forest island: its place and its shape (2026-11-20, the cloud, core only)
+
+- Built: `IslandPlan.Forest(seed)`, a new kind `IslandKind.Tall` whose ground `TallLand` makes (in `IslandPlan.cs`).
+  Its middle 6 km from the dock head on `ForestBearing` 25 (the same every seed), its length across the weather
+  (`-WeatherCells.Steering`): a 900 by 500 m oval, a ridge and a peak of about 150 m toward the weather, sheer 40 to
+  80 m cliffs there into 30 m of water at their foot and 60 m beyond, low lee cliffs, one cove on the lee with the only
+  beach, a valley from the cove to under the peak with an 18 m step for the waterfall, the shrine's ledge beside it,
+  a log slope down to the cove. Named places: top, cove, landing, landingWater, streamMouth, spring, stream,
+  waterfallFoot, waterfallTop, shrineLedge, logFoot, logTop. `For` gives no island to a square within 2 km of it;
+  `Near` finds it as it finds the wreck island (over the seam too), so `Islands` builds it unchanged.
+- The bearing's rule (seed 1, as WreckBearing): over the world's first 12 hours at the dock, of bearings 5 degrees
+  apart off the home island's land and with the swell never within 30 degrees of dead ahead or astern, the most
+  wind 45-135 degrees off: 25, the wind across it 0.67 of the time, the swell never nearer than 30 degrees.
+- Numbers (`ForestIslandTests`, seeds 1 to 5): 6000.0 m, 25.0 degrees; 878-933 m long, 498-511 wide, peak 146.7-153.0;
+  weather cliffs' lowest top 43.0-45.8 m, 20 m out at most -32.4 m; gentle shore only within 128 m of the cove, the
+  beach 37-40 m from the water to 2.5 m up, steepest 0.15-0.18; all six named places on land and walked to from the
+  landing (0.99 of the land walkable, `HillPath.WalkableDrawn` on the drawn grid); stream from 117-126 m at the spring
+  to 0.6 m, never rising, falls 30.7 over 11.6 m, the gorge 12.6-15.7 m deep at its foot; log slope 0.42-0.49; the
+  nearest other island's ground 2520-5108 m off (wreck island 4508). Built as Islands does, seed 1: 301x301 points
+  with layers and palms in about 80 ms (the home island 257x257 in about 400, its palms).
+- Not proved, the spec can't hold: "the crossing's middle out of sight of land by the curve of the world". On the
+  Earth's radius (as `Sea.shader` draws the horizon) a raft's horizon is 4.4 km off, a 150 m peak sinks only 48.6 km
+  off and the home island's 21 m hill 20.9 km off: no part of a 6 km crossing is out of sight of either.
+  `TheCrossingByTheCurveOfTheWorld` prints it and holds what is true (0 m hidden). For the curator to decide.
+- Tests: `dotnet test core` 267 passed, the long ones (see below); lint no errors.
+- Found on the way: seed 3's flax island (square 0,1) was within 2 km and is cleared, so its flax island moves to
+  the next nearest. `LandAndSeaBreeze.Share` gives the new kind no breeze; `Colony` gives it boobies only; the
+  plants' shares their defaults. Sky's land clouds (the 4 islands within 16 km) now count it near home.
+- For the Unity machine: compile, EditMode tests (`ForestIslandTests` new), `weather.mjs kept`, the quick and full
+  scripted runs (sky clouds, birds and sound near home may move by the new island), frame rate with the island in
+  view (IslandRocks on its cliffs is not in the core), pictures of it from the sea and ashore (B148-B150 draw it).
