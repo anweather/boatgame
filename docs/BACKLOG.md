@@ -79,6 +79,14 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
 | B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
 | X03 | Whirlpools and rogue waves: in the game or not? (the storm sea study) | S | done | user (pc) |  |  | `docs/backlog/X03-whirlpools-and-rogue-waves-in-the-game-o.md` |
+| B166 | One owner of the air (fog and haze set in one place, the look unchanged) (the architecture review) | M | ready | builder (pc) | B164 |  | `docs/backlog/B166-one-owner-of-the-air-fog-and-haze-set-in-one.md` |
+| B167 | One model of the air in every shader (far islands no longer float) (the architecture review) | M | ready | builder (pc) | B166 |  | `docs/backlog/B167-one-model-of-the-air-in-every-shader-far-isl.md` |
+| B168 | One distance policy and one far-shape drawer (the architecture review) | M | ready | builder (pc) | B166 |  | `docs/backlog/B168-one-distance-policy-and-one-far-shape-drawer.md` |
+| B169 | One seeded hash for the whole game, the same numbers (the architecture review) | S | doing | builder (cloud) |  |  | `docs/backlog/B169-one-seeded-hash-for-the-whole-game-the-same.md` |
+| B170 | The player's intent as data, then the player's file split (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B170-the-player-s-intent-as-data-then-the-player.md` |
+| B171 | A network port and one list of boats (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
+| B172 | The weather's rules out of the sky into the core (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B172-the-weather-s-rules-out-of-the-sky-into-the.md` |
+| B173 | The save as a plain snapshot the core can test (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B173-the-save-as-a-plain-snapshot-the-core-can-te.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
