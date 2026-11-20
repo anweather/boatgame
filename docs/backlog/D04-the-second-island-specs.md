@@ -46,3 +46,11 @@ The second is **the forest island**, their opposite in every way you see from th
 
 Shared parts: carrying (B152 uses the loose things and the lashing there are); the village's jobs
 (B153 is the village working while you sail, D6).
+
+## Decided (the user, 2026-11-19): keep it tall
+
+By the curve of the world a 150 m peak stays above the horizon to about 48 km, so a 6 km crossing is never out
+of sight of land in clear air (found by B147). The user: "Keep it tall." In clear air the island is a beacon all
+the way; the middle goes out of sight by weather: haze, rain squalls, a fog bank rolling in (B111), night. Then the
+cloud cap and the swell are what a crew steers by. This replaces D03's "a middle out of sight of land" as a
+matter of distance.

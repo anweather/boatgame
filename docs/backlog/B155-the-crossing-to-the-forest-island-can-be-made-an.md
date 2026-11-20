@@ -9,7 +9,7 @@ The home island is a low green hill (118 m across the round, 27 m high) with pal
 island a bank of sand. The second is **the forest island**: big, tall and dark, a different place to stand on.
 Its design is in `docs/backlog/D04-the-second-island-specs.md`.
 
-The 6 km out of sight of land must work on the boats there are, by the sky and the swell (H01).
+The 6 km crossing must work (in sight in clear air; hidden by haze, squalls, fog or night, D04) on the boats there are, by the sky and the swell (H01).
 
 ## Build
 
