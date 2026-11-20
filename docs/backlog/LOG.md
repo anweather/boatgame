@@ -4451,3 +4451,47 @@ entry is in `docs/backlog/README.md`.
   upright, tipped 11 degrees) and the full run (hash 70042f61bed8; only the slowest frames moved), both kept; two
   players (21 moments, the raft at most 0.62 m apart, 2 players each, the rudder 35 degrees). Frame rate not run:
   nothing drawn changed.
+
+## B141 The biggest great storms raise 10 m seas, in the open too (2026-11-20, the plain part built in the cloud, not merged)
+- Why: B107 left the biggest great storm's sea at 6.7 to 6.8 m in the open and 8 m in the stormy seas; the user chose
+  10 m significant height (2026-11-19).
+- Did: `Sky.StormSeaWind` (`SkyFigures.cs`) rises with a great storm's size from 5.05 at 0.8 (B107's) to 5.83 at 1
+  (was 5.08), and the sea grown from the wind's memory stands at most `SeaWaves.MostGrown`, 10 m (`SeaWaves.Grown`,
+  called after the memory's sum in `Sea.Remember` and `WeatherAhead.Sea`; a sea under it is untouched, a sea set by
+  hand is not held). The open sea's storms (5.5 min overhead) reach 10 m by the size alone; the stormy seas' long
+  ones (17.5 min) would have grown to 11.8 m and are held at 10. `SeaHs` is untouched: its top end is the
+  strength 5 to 6 span a middling storm (5.05) also reads, so raising it would have moved middling seas.
+  `Storms.cs` (and B142's timing) untouched.
+- Proved in the core (seed 1; `GreatStormTests`, `StormSeaRaftTests`):
+  - The biggest great storm in 60 hours, at its heart (the sea at its highest): across60 (size 0.993) B107 the
+    sea's wind 5.08, seas 6.79 m, now 5.80 and 9.99 m; seasout (0.992) 6.80 to 9.99 m; the stormy seas' middle
+    (0.996) 7.84 to 9.99 m (held). The storm's wind at most 5.88 to 5.89 at all three, as B107's.
+  - `weather.mjs storms crossing across40 across60 seasout seas --waves --list --core`, before and after: every line
+    of a light or middling storm in the open identical; great storms at full strength in the open 6.67 to 6.81 m
+    before, 6.69 to 9.99 now (the smallest, size 0.80, as before); across40 highest 6.39 to 8.57 m; the stormy
+    seas' great 7.77 to 7.96 before, 7.81 to 10.00 now. In the stormy seas the light and middling storms straight
+    after a great one start on its higher sea (5.4 to 5.6 m before, 5.7 to 8.6 now): their own wind is unchanged.
+  - Light and middling storms: 142 at three places, 4375 moments, the wind and the sea's wind bit for bit as before
+    but the 35 moments where a great storm's edge mixes in (as B107's); `StormSeaWind` equal to B107's for every
+    size up to 0.8.
+  - The swell dial: the tables are the wind's sea and do not read it. In play the storms' swell comes on top of the
+    held sea: the stormy seas' 10 m sea with a great storm's swell (`StormSwell.GreatHeight`, 1.5 m, 400 m long)
+    10.2 m at the dial's 1, 10.9 m at its 2.
+  - Drawable (the Jacobian of the drawn Gerstner set, as `SeaAndHullTests` works it, 128000 points over 5 times):
+    a gale (wind 4) 6.65% sharp, 0% looped, the sum of q a k 2.54; B107's seas at the three hearts 7.55 to 8.13%
+    sharp, 0 to 0.002% looped, the least Jacobian -0.073 to 0.046; now (9.99 m) 8.14 to 8.50% sharp, 0 to 0.002%
+    looped, the least -0.051 to 0.069, q 1.61 to 1.72, the sum of q a k 2.71 to 2.78, the steepest drawn wave a k
+    0.051 to 0.053 (H/L 0.016 to 0.017, far under breaking's 0.14); with the swell at the dial's 2, 10.86 m, 8.73%
+    sharp, 0% looped. The height under a drawn point found within 2.3 to 5.4 cm (the CPU's floating).
+  - Floatable: the raft, one aboard, laid on the sea at the heart and ridden 2 min: stormy seas B107 (7.84 m)
+    heaving 12.9 m, heeled 42 deg at most, 0.34 m over and 0.11 m under where it floats; now (9.99 m) 14.9 m, 41
+    deg, 0.57 and 0.11 m; seasout B107 (6.80 m) 10.1 m, 42 deg, 0.83 and 0.12 m; now 13.4 m, 35 deg, 0.34 and 0.14.
+  - `core/Tests/editor-numbers.txt`: 7 lines rewritten from the .NET build, only where the new code's answer differs
+    from the old code's (the stormy seas', seasout's and the stormy village's great storms' seas, 4 of the 100 sea
+    samples, taken in great storms); every other line still the Editor's.
+- Layers: lint (no errors); `dotnet test core` (see the commit). Not run (no Unity here): the Editor's compile and
+  tests, `weather.mjs kept` (the Unity machine must write the Editor's answers again and see them match), the
+  scripted runs, a held 10 m sea from the raft (pictures and a short film), the frame rate on the storm views.
+- For the user: the stormy seas' great storms are now all held near 10 m (sizes 0.9 and up sit at the cap), and the
+  light storms after them carry 7 to 8.6 m of the great one's sea for a while. Is a sea that tops out flat at 10 m
+  right there, or should the stormy seas' long storms pass 10?

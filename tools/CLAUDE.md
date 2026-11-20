@@ -220,7 +220,8 @@ ends with a count a class and the number of classes.
   `BeachPlantTests`, `NightSkyTests`, `WeatherMapBlendTests`, `SeaAndHullTests`, and the core's own `BoatForceTests` and `HullWaterTests`
   (a plain body, `PlainBody`) and `RaftTests` (a raft that floats, sails and
   turns on the core's own rigid body, `core/World/CoreBody.cs`, run as the game
-  runs it by `CoreBoat.cs`), and checks the Editor's
+  runs it by `CoreBoat.cs`), `StormSeaRaftTests` (the raft on the biggest
+  great storm's 10 m sea), and checks the Editor's
   kept answers (`core/Tests/editor-numbers.txt`): storms, the stormy seas, the
   home waters and the weather ahead identical; the sea's height and velocity
   at 100 places and times within 1 cm and 3 cm/s (the Editor's Mono works a sum

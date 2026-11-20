@@ -241,6 +241,18 @@ public sealed partial class SeaWaves
 
     static (float hs, float length) ForStrength(float strength) => (Table(SeaHs, strength), Table(SeaLength, strength));
 
+    public const float MostGrown = 10f;
+
+    public static void Grown(float[] energy)
+    {
+        float sum = 0f;
+        for (int i = 0; i < energy.Length; i++) sum += energy[i];
+        float most = MostGrown * MostGrown / 8f;
+        if (sum <= most) return;
+        float k = most / sum;
+        for (int i = 0; i < energy.Length; i++) energy[i] *= k;
+    }
+
     /// <summary>A table's value at a wind strength (0 calm .. 6 hurricane), between its whole strengths.</summary>
     public static float Table(float[] table, float strength)
     {

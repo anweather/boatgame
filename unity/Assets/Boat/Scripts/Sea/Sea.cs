@@ -282,6 +282,7 @@ public class Sea : MonoBehaviour, ISeaSurface
             waves.WindSea(past(System.Math.Max(0.0, tick * Tick - SeaWaves.Lags[j])), scratch);
             for (int i = 0; i < into.Length; i++) into[i] += memory[SeaWaves.Band(i), j] * scratch[i];
         }
+        SeaWaves.Grown(into);
     }
 
     static bool Same(in SeaWeather a, in SeaWeather b) =>

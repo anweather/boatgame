@@ -5,29 +5,29 @@ wreck|532|857|0|the default pace; a day of 20 min, the world begins at 7 h, the 
 > count crossing 30 0 0
 crossing|346|591|0|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|NaN|Infinity|0|Infinity|0|0|0|0|Infinity|0|0|Infinity|0|0.00|0.00|0.00|0.00|0.000|
 > count across20 30 0 0
-across20|8093|18685|19|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|1970.6|1042|3648|127|132|5|0|0|518|11|3|3565|10995|0.00|0.00|0.00|0.00|0.069|
+across20|8093|18685|19|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|2618.2|1397|2213|127|132|6|0|0|518|11|3|3869|10736|0.00|0.00|0.00|0.00|0.069|
 > count across40 30 0 0
-across40|16026|37044|19|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|1536.0|909|3270|226|268|8|0|0|396|14|1|Infinity|0|0.00|0.00|0.00|0.00|0.125|
+across40|16026|37044|19|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|2865.5|1326|2120|226|268|9|0|0|396|14|1|Infinity|0|0.00|0.00|0.00|0.00|0.125|
 > count across60 30 0 0
-across60|23959|55403|20|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|1713.6|798|3469|330|330|12|0|0|400|9|6|862|4669|0.00|0.00|0.00|0.00|0.183|
+across60|23959|55403|19|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|2787.2|1279|2249|330|330|11|0|0|400|8|6|1750|3678|0.00|0.00|0.00|0.00|0.174|
 > count seas 30 1 1
-seas|37230|-14327|27|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|2200.8|1153|1608|1050|1050|12|0|0|418|5|19|1155|3690|7.94|6.20|7.18|7.94|0.759|2200.8 1050.0 1.00 13.52 0 430.0 322.0 226.0 104.0 0.17 1.70;3486.9 1050.0 1.00 15.24 0 1716.0 1608.0 1512.0 124.0 0.64 5.12;4776.6 1050.0 1.00 17.03 0 1800.0 1800.0 1800.0 138.0 0.98 7.92;6199.4 1050.0 1.00 21.49 1 1800.0 1800.0 298.0 134.0 0.91 7.87;7414.9 1050.0 1.00 21.80 1 1800.0 1800.0 1514.0 1350.0 0.99 7.93;8638.9 1050.0 1.00 22.28 1 1800.0 1800.0 1800.0 100.0 0.04 6.20;10029.1 1050.0 1.00 2.08 1 1800.0 1800.0 1800.0 134.0 0.92 7.88;11278.3 1050.0 1.00 3.07 1 1800.0 1800.0 1800.0 1384.0 0.92 7.87;12431.3 1050.0 1.00 2.13 1 1800.0 1800.0 1800.0 1800.0 0.39 7.18;13715.1 1050.0 1.00 3.80 1 1800.0 1800.0 1800.0 100.0 0.04 3.01;14968.7 1050.0 1.00 4.87 1 1800.0 1800.0 1800.0 1354.0 0.92 7.87;16494.1 1050.0 1.00 11.38 0 1800.0 416.0 288.0 130.0 0.81 7.78;17741.5 1050.0 1.00 12.33 0 1800.0 1662.0 1536.0 1378.0 0.81 7.78;18999.3 1050.0 1.00 13.49 0 1800.0 1800.0 1800.0 1800.0 0.98 7.92;20262.9 1050.0 1.00 14.76 0 1800.0 1800.0 1800.0 104.0 0.13 5.56;21640.5 1050.0 1.00 18.31 1 1800.0 1800.0 1800.0 136.0 0.95 7.90;23066.9 1050.0 1.00 22.84 1 1800.0 1800.0 304.0 136.0 0.96 7.90;24230.7 1050.0 1.00 22.11 1 1800.0 1800.0 1468.0 1300.0 0.95 7.94;25625.3 1050.0 1.00 2.01 1 1800.0 1800.0 1800.0 136.0 0.97 7.92;27233.0 1050.0 1.00 10.16 0 418.0 312.0 218.0 102.0 0.10 3.45;28468.9 1050.0 1.00 10.88 0 1654.0 1548.0 1454.0 1338.0 0.80 7.78;29676.6 1050.0 1.00 11.03 0 1800.0 1800.0 1800.0 1800.0 0.93 7.89;30861.0 1050.0 1.00 10.72 0 1800.0 1800.0 1800.0 1800.0 0.82 7.79;32325.9 1050.0 1.00 16.02 0 1800.0 1800.0 264.0 120.0 0.57 5.24;33487.8 1050.0 1.00 15.26 0 1800.0 1800.0 1426.0 1282.0 0.94 7.89;34642.6 1050.0 1.00 14.35 0 1800.0 1800.0 1800.0 1800.0 0.84 7.81;35972.9 NaN 0.90 6.46 0 1800.0 1800.0 1800.0 130.0 0.80 7.76;
+seas|37230|-14327|27|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|1471.7|1300|1300|1050|1050|14|0|0|574|5|19|1300|3900|10.00|8.51|7.39|10.00|0.779|1471.7 1050.0 1.00 22.93 1 573.7 437.7 303.7 135.7 0.96 10.00;2771.7 1050.0 1.00 0.93 1 1800.0 1736.0 1604.0 104.0 0.17 8.01;4071.7 1050.0 1.00 2.93 1 1800.0 1800.0 1800.0 124.0 0.64 5.12;5371.7 1050.0 1.00 4.93 1 1800.0 1800.0 1800.0 138.0 0.98 10.00;6671.7 1050.0 1.00 6.93 0 1800.0 1800.0 1800.0 134.0 0.91 9.99;7971.7 1050.0 1.00 8.93 0 1800.0 1800.0 1800.0 138.0 0.99 10.00;9271.7 1050.0 1.00 10.93 0 1800.0 1800.0 1800.0 100.0 0.04 8.51;10571.7 1050.0 1.00 12.93 0 1800.0 1800.0 1800.0 134.0 0.92 10.00;11871.7 1050.0 1.00 14.93 0 1800.0 1800.0 1800.0 134.0 0.92 10.00;13171.7 1050.0 1.00 16.93 0 1800.0 1800.0 1800.0 114.0 0.39 7.39;14471.7 1050.0 1.00 18.93 1 1800.0 1800.0 1800.0 100.0 0.04 1.55;15771.7 1050.0 1.00 20.93 1 1800.0 1800.0 1800.0 134.0 0.92 10.00;17071.7 1050.0 1.00 22.93 1 1800.0 1800.0 1800.0 130.0 0.81 7.97;18371.7 1050.0 1.00 0.93 1 1800.0 1800.0 1800.0 130.0 0.81 7.97;19671.7 1050.0 1.00 2.93 1 1800.0 1800.0 1800.0 138.0 0.98 10.00;20971.7 1050.0 1.00 4.93 1 1800.0 1800.0 1800.0 104.0 0.13 8.28;22271.7 1050.0 1.00 6.93 0 1800.0 1800.0 1800.0 136.0 0.95 10.00;23571.7 1050.0 1.00 8.93 0 1800.0 1800.0 1800.0 136.0 0.96 9.99;24871.7 1050.0 1.00 10.93 0 1800.0 1800.0 1800.0 136.0 0.95 9.99;26171.7 1050.0 1.00 12.93 0 1800.0 1800.0 1800.0 136.0 0.97 10.00;27471.7 1050.0 1.00 14.93 0 1800.0 1800.0 1800.0 102.0 0.10 8.21;28771.7 1050.0 1.00 16.93 0 1800.0 1800.0 1800.0 130.0 0.80 7.83;30071.7 1050.0 1.00 18.93 1 1800.0 1800.0 1800.0 136.0 0.93 10.00;31371.7 1050.0 1.00 20.93 1 1800.0 1800.0 1800.0 130.0 0.82 8.20;32671.7 1050.0 1.00 22.93 1 1800.0 1800.0 1800.0 120.0 0.57 5.72;33971.7 1050.0 1.00 0.93 1 1800.0 1800.0 1800.0 136.0 0.94 10.00;35271.7 NaN 1.00 16.43 0 1800.0 1800.0 1800.0 132.0 0.84 8.64;
 > count seasout 30 0 1
-seasout|52122|-20178|20|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|1896.5|941|3662|330|330|7|0|0|400|12|2|7625|7625|6.81|1.83|4.47|6.81|0.177|
+seasout|52122|-20178|19|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|2114.2|1354|2320|330|330|12|0|0|400|12|2|6899|6899|9.99|1.84|3.49|9.99|0.174|
 > count village 30 1 1 --home-share 1
-village|159|325|19|the default pace, changed by the flags; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 1 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|1730.8|844|3236|330|330|9|0|0|400|14|1|Infinity|0|6.74|2.59|3.50|6.74|0.174|1730.8 330.0 1.00 20.92 1 442.8 332.8 230.8 106.8 0.23 2.59;4966.6 330.0 1.00 13.63 0 428.0 320.0 224.0 104.0 0.15 1.66;5993.1 330.0 1.00 10.16 0 404.0 302.0 210.0 98.0 0.02 1.69;7674.6 330.0 1.00 19.79 1 414.0 310.0 216.0 100.0 0.07 1.56;9634.7 330.0 1.00 10.99 0 400.0 298.0 208.0 98.0 0.00 1.68;11475.5 330.0 1.00 23.81 1 402.0 300.0 210.0 98.0 0.01 1.66;12319.0 330.0 1.00 16.68 0 1246.0 338.0 236.0 108.0 0.27 1.78;14715.5 330.0 1.00 16.61 0 484.0 366.0 254.0 116.0 0.46 2.57;16415.3 330.0 1.00 2.61 1 416.0 312.0 218.0 102.0 0.09 1.57;18966.1 330.0 1.00 5.62 1 410.0 306.0 214.0 100.0 0.05 1.54;20244.8 330.0 1.00 7.20 0 476.0 358.0 250.0 114.0 0.42 2.32;22860.8 330.0 1.00 11.52 0 446.0 334.0 234.0 108.0 0.25 1.77;24437.7 330.0 1.00 19.05 1 484.0 366.0 254.0 116.0 0.46 2.57;26228.6 330.0 1.00 6.87 0 506.0 384.0 268.0 122.0 0.59 3.50;27277.3 330.0 1.00 3.85 1 402.0 300.0 210.0 98.0 0.01 1.47;29941.4 330.0 1.00 9.13 0 448.0 336.0 234.0 108.0 0.26 1.78;30858.3 330.0 1.00 3.47 1 406.0 304.0 212.0 100.0 0.03 1.52;33189.7 330.0 1.00 2.09 1 432.0 324.0 226.0 106.0 0.18 1.67;35165.2 330.0 1.00 17.60 0 560.0 426.0 296.0 134.0 0.89 6.74;
+village|159|325|19|the default pace, changed by the flags; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 1 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|2524.9|1409|2229|330|330|9|0|0|400|14|1|Infinity|0|8.25|1.77|3.49|8.25|0.174|2524.9 330.0 1.00 12.80 0 442.0 332.0 232.0 108.0 0.23 1.76;4612.2 330.0 1.00 6.54 0 428.0 320.0 224.0 104.0 0.15 1.64;6021.7 330.0 1.00 10.73 0 404.0 302.0 210.0 98.0 0.02 1.72;7862.0 330.0 1.00 23.54 1 414.0 310.0 216.0 100.0 0.07 1.59;9813.7 330.0 1.00 14.57 0 400.0 298.0 208.0 98.0 0.00 1.49;11797.3 330.0 1.00 6.25 0 402.0 300.0 210.0 98.0 0.01 1.49;13573.2 330.0 1.00 17.76 0 450.0 338.0 236.0 108.0 0.27 1.77;14982.4 330.0 1.00 21.95 1 484.0 366.0 254.0 116.0 0.46 2.57;17211.1 330.0 1.00 18.52 1 416.0 312.0 218.0 102.0 0.09 1.58;18740.8 330.0 1.00 1.12 1 410.0 306.0 214.0 100.0 0.05 1.53;20733.4 330.0 1.00 16.97 0 476.0 358.0 250.0 114.0 0.42 2.31;22674.4 330.0 1.00 7.79 0 446.0 334.0 234.0 108.0 0.25 1.76;24199.5 330.0 1.00 14.29 0 484.0 366.0 254.0 116.0 0.46 2.58;26011.8 330.0 1.00 2.54 1 506.0 384.0 268.0 122.0 0.59 3.49;28048.1 330.0 1.00 19.26 1 402.0 300.0 210.0 98.0 0.01 1.50;29738.7 330.0 1.00 5.07 1 448.0 336.0 234.0 108.0 0.26 1.77;31593.3 330.0 1.00 18.17 1 406.0 304.0 212.0 100.0 0.03 1.52;33120.7 330.0 1.00 0.71 1 432.0 324.0 226.0 106.0 0.18 1.67;35108.0 330.0 1.00 16.46 0 560.0 426.0 296.0 134.0 0.89 8.25;
 > home village 30 120 1
-village|159|325|0.2|1.00|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|300|290|1200|1080|6727|37042|3.58|1920|2.28|1920|102|2880|720
+village|159|325|0.2|1.00|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|300|290|1200|1080|6721|44202|3.58|1920|2.28|1920|102|2400|720
 > home 12km@120 30 120 0
-12km@120|10392|-5700|12.0|0.00|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|300|290|1200|1080|2621|28289|5.86|22080|0.00|0|290|1200|34800
+12km@120|10392|-5700|12.0|0.00|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|300|290|1200|1080|2615|37173|5.86|22680|0.00|0|287|1560|34440
 > calm village 30 1
 village|159|325|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|14|15.0|3945.8|1002|3829|254|489|0.153|0.00|0.00|0|0|0|0|0|220|6.6|8.1|3945.8 4371.7 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;6099.2 6568.4 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;8877.2 9293.7 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;10654.3 11078.3 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;12483.8 12757.3 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;14864.3 15264.0 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;17051.4 17462.5 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;20880.3 21299.1 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;21882.6 22239.5 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;24501.7 24780.4 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;26932.7 27187.2 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;29647.7 30074.3 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;32364.0 32835.2 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;35376.7 35866.0 0.00 0.00 0 6.6 8.1 220.0 142.0 62.0;
 > calm across60 30 1
-across60|23959|55403|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|11|15.0|2491.8|2151|6787|252|474|0.100|0.00|0.00|0|0|22|0|0|220|6.4|8.2|2491.8 2935.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;6283.3 6535.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;8434.2 8686.3 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;10681.2 11119.4 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;14082.6 14335.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;16755.7 17035.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;19408.9 19705.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;21595.4 21895.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;25489.6 25765.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;32276.2 32750.4 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;35667.7 NaN 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;
+across60|23959|55403|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|9|15.0|1441.8|1903|8702|267|452|0.079|0.00|0.00|0|0|21|0|0|220|6.4|8.2|1441.8 1894.0 0.00 0.00 0 6.4 8.2 219.8 141.8 61.8;4981.6 5276.8 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;7003.3 7415.2 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;10681.2 11119.4 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;16035.7 16315.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;17938.9 18205.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;23573.8 23845.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;32276.2 32665.5 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;35967.7 NaN 0.00 0.00 0 6.4 8.2 220.0 142.0 62.0;
 > fog village 30 1
-village|159|325|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|25|30.0|3553.3|919|3506|223|602|0.269|22|2|24|1.41|40.0|40.0|25|0|0|206|2.46|3553.3 4012.9 6.07 1 0 1.17 40.0 1 230.0 82.0 6.0;4754.4 5207.9 6.09 1 0 1.25 40.0 1 392.0 86.0 16.0;5949.6 6212.9 5.99 1 0 0.84 40.0 1 236.0 84.0 14.0;7166.6 7453.8 6.33 1 0 1.19 40.0 1 224.0 90.0 18.0;8730.9 9045.0 13.62 0 1 0.41 40.0 2 218.0 94.0 18.0;10738.6 11032.5 5.77 1 0 0.00 40.0 1 222.0 86.0 18.0;11976.0 12431.2 6.52 1 0 1.19 40.0 1 230.0 90.0 26.0;13139.3 13525.2 5.79 1 0 1.17 40.0 1 212.0 86.0 14.0;14360.2 14759.3 6.20 1 0 1.15 40.0 1 222.0 88.0 30.0;15567.0 16165.9 6.34 1 0 1.17 40.0 1 248.0 104.0 24.0;16757.5 17313.2 6.15 1 0 1.13 40.0 1 230.0 92.0 16.0;17966.5 18444.4 6.33 1 0 1.09 40.0 1 216.0 82.0 20.0;19154.0 19578.2 6.08 1 0 1.38 40.0 1 230.0 80.0 36.0;20356.7 20958.8 6.13 1 0 1.19 40.0 1 218.0 82.0 10.0;21538.4 21760.9 5.77 1 0 1.16 40.0 1 206.0 84.0 16.0;22769.9 23086.3 6.40 1 0 1.13 40.0 1 226.0 82.0 24.0;23949.1 24463.9 5.98 1 0 1.18 40.0 1 244.0 100.0 20.0;25139.7 25402.0 5.79 1 0 1.29 40.0 1 226.0 90.0 24.0;26380.4 26956.7 6.61 1 0 1.41 40.0 1 238.0 96.0 24.0;27944.8 28362.1 13.90 0 1 1.02 40.0 2 222.0 80.0 12.0;28864.0 29140.2 8.28 0 0 1.20 40.0 0 218.0 84.0 24.0;32369.7 32643.7 6.39 1 0 0.00 40.0 1 240.0 86.0 24.0;33568.6 34115.7 6.37 1 0 1.21 40.0 1 230.0 92.0 22.0;34777.9 35012.7 6.56 1 0 1.11 40.0 1 252.0 82.0 22.0;35944.2 NaN 5.88 1 0 1.40 40.0 1 220.0 92.0 20.0;
+village|159|325|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|25|30.0|3553.3|919|3506|223|602|0.269|22|2|24|1.41|40.0|40.0|25|0|0|206|2.46|3553.3 4012.9 6.07 1 0 1.17 40.0 1 230.0 82.0 6.0;4754.4 5207.9 6.09 1 0 1.25 40.0 1 232.0 86.0 16.0;5949.6 6212.9 5.99 1 0 0.84 40.0 1 236.0 84.0 14.0;7166.6 7453.8 6.33 1 0 1.19 40.0 1 224.0 90.0 18.0;8730.9 9045.0 13.62 0 1 0.41 40.0 2 218.0 94.0 18.0;10738.6 11032.5 5.77 1 0 0.00 40.0 1 222.0 86.0 18.0;11976.0 12431.2 6.52 1 0 1.19 40.0 1 230.0 90.0 26.0;13139.3 13525.2 5.79 1 0 1.17 40.0 1 212.0 86.0 14.0;14360.2 14759.3 6.20 1 0 1.15 40.0 1 222.0 88.0 30.0;15567.0 16165.9 6.34 1 0 1.17 40.0 1 248.0 104.0 24.0;16757.5 17313.2 6.15 1 0 1.13 40.0 1 230.0 92.0 16.0;17966.5 18444.4 6.33 1 0 1.09 40.0 1 216.0 82.0 20.0;19154.0 19578.2 6.08 1 0 1.38 40.0 1 230.0 80.0 36.0;20356.7 20958.8 6.13 1 0 1.19 40.0 1 218.0 82.0 10.0;21538.4 21760.9 5.77 1 0 1.16 40.0 1 206.0 84.0 16.0;22769.9 23086.3 6.40 1 0 1.13 40.0 1 226.0 82.0 24.0;23949.1 24463.9 5.98 1 0 1.18 40.0 1 244.0 100.0 20.0;25139.7 25402.0 5.79 1 0 1.29 40.0 1 226.0 90.0 24.0;26380.4 26956.7 6.61 1 0 1.41 40.0 1 262.0 96.0 24.0;27944.8 28362.1 13.90 0 1 1.02 40.0 2 222.0 80.0 12.0;28864.0 29140.2 8.28 0 0 1.20 40.0 0 218.0 84.0 24.0;32369.7 32643.7 6.39 1 0 0.00 40.0 1 240.0 86.0 24.0;33568.6 34115.7 6.37 1 0 1.21 40.0 1 230.0 92.0 22.0;34777.9 35012.7 6.56 1 0 1.11 40.0 1 252.0 82.0 22.0;35944.2 NaN 5.88 1 0 1.40 40.0 1 220.0 92.0 20.0;
 > fog across60 30 1
-across60|23959|55403|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|16|30.0|2132.1|1017|5973|213|572|0.183|2|13|15|1.12|40.0|40.0|16|0|0|200|5.69|2132.1 2675.3 1.64 0 1 0.58 40.0 2 206.0 84.0 12.0;5656.3 6228.2 0.13 0 1 0.20 40.0 2 216.0 88.0 8.0;7658.0 8069.3 16.16 0 1 1.04 40.0 2 230.0 76.0 16.0;9711.4 10143.9 9.23 0 1 0.30 40.0 2 226.0 92.0 32.0;10736.8 11115.8 5.74 1 0 0.00 40.0 1 218.0 86.0 14.0;12331.6 12817.4 13.63 0 1 1.12 40.0 2 222.0 78.0 12.0;13582.2 14005.6 14.64 0 1 0.37 40.0 2 214.0 78.0 10.0;15459.3 15672.4 4.19 0 1 0.44 40.0 2 226.0 92.0 20.0;16674.9 17187.6 4.50 0 0 0.29 40.0 2 212.0 88.0 18.0;18176.2 18437.1 10.52 0 1 0.34 40.0 2 232.0 98.0 16.0;22915.4 23485.6 9.31 0 1 0.64 40.0 2 208.0 82.0 4.0;24296.1 24556.8 12.92 0 1 0.35 40.0 2 216.0 82.0 14.0;30269.3 30743.9 12.39 0 1 0.67 40.0 2 224.0 80.0 18.0;31324.3 31703.4 9.49 0 1 0.63 40.0 2 220.0 92.0 20.0;32341.6 32661.5 5.83 1 0 0.00 40.0 1 218.0 90.0 16.0;33764.9 34129.7 10.30 0 1 0.53 40.0 2 200.0 82.0 4.0;
+across60|23959|55403|the default pace; a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart|10.0|16|30.0|1490.6|1297|5277|213|593|0.178|0|15|15|1.02|40.0|40.0|16|0|0|200|5.81|1490.6 1741.5 12.81 0 0 0.00 40.0 0 216.6 84.6 18.6;3189.5 3651.6 22.79 0 1 0.77 40.0 2 216.0 90.0 10.0;4623.2 5004.6 3.46 0 1 0.54 40.0 2 214.0 86.0 18.0;6404.8 6997.7 15.10 0 1 0.48 40.0 2 230.0 84.0 26.0;8627.6 8967.3 11.55 0 1 0.35 40.0 2 226.0 102.0 24.0;12292.4 12778.3 12.85 0 1 1.02 40.0 2 222.0 78.0 12.0;14153.1 14525.2 2.06 0 1 0.75 40.0 2 210.0 82.0 24.0;15690.3 15903.7 8.81 0 1 0.21 40.0 2 222.0 90.0 18.0;17438.4 17694.8 19.77 0 1 0.61 40.0 2 226.0 96.0 16.0;19336.2 19585.6 9.72 0 1 0.54 40.0 2 222.0 90.0 8.0;21323.5 21854.4 1.47 0 1 0.81 40.0 2 214.0 80.0 12.0;22620.2 23192.0 3.40 0 1 0.86 40.0 2 208.0 82.0 10.0;24851.4 25334.1 0.03 0 1 0.64 40.0 2 232.0 84.0 12.0;30128.9 30604.6 9.58 0 1 0.88 40.0 0 226.0 80.0 18.0;31564.9 31943.0 14.30 0 1 0.53 40.0 2 220.0 92.0 20.0;33653.0 34018.3 8.06 0 1 0.83 40.0 2 200.0 82.0 4.0;
 > ahead crossing 3 --reach 3.9 --storm-in 600
 (the default pace)
 The weather over (346, 591), seed 1, from 0 s of the world's clock for 3 hours, a day of 20 min, the world begins at 7 h, the weather at 1 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart:
@@ -72,8 +72,10 @@ The weather over (346, 591), seed 1, from 0 s of the world's clock for 3 hours, 
    +68:55    4135.0 s of the world's clock, 17:42: the village's fires are lit (wind level 0.0 from the S, storm 0.00)
    +69:09    4150.0 s of the world's clock, 18:00: the sun sets (wind level 0.0 from the S, storm 0.00)
    +69:49    4189.8 s of the world's clock, 18:47: night: the stars all out (wind level 0.0 from the S, storm 0.00)
-   +72:33    4353.4 s of the world's clock, 22:04: its sign: the wind falls light (wind level 0.0 from the S, storm 0.00)
    +72:51    4371.3 s of the world's clock, 22:25: the calm ends: the wind comes back in a gust (wind level 0.0 from the SSW, storm 0.00)
+   +73:12    4392.9 s of the world's clock, 22:51: the wind rises to wind level 1 (wind level 1.0 from the SSW, storm 0.00)
+   +75:31    4531.4 s of the world's clock, 01:37: its sign: the wind falls light (wind level 1.1 from the SW, storm 0.00)
+   +75:36    4536.7 s of the world's clock, 01:43: the wind falls below wind level 1 (wind level 1.0 from the SW, storm 0.00)
    +77:35    4655.4 s of the world's clock, 04:06: its sign: a haze: the horizon softens, far islands fade (wind level 0.7 from the SW, storm 0.00)
    +78:55    4735.4 s of the world's clock, 05:42: its sign: a grey wall over the water, or the fog forming round you (wind level 0.7 from the SW, storm 0.00)
    +79:10    4750.0 s of the world's clock, 06:00: the sun rises (wind level 0.7 from the SW, storm 0.00)
@@ -134,10 +136,10 @@ The weather over (346, 591), seed 1, from 0 s of the world's clock for 3 hours, 
   +155:11    9311.3 s of the world's clock, 01:13: the wind rises to wind level 1 (wind level 1.0 from the SW, storm 0.00)
   +159:10    9550.0 s of the world's clock, 06:00: the sun rises (wind level 1.7 from the SW, storm 0.00)
   +159:30    9570.0 s of the world's clock, 06:24: the village's fires are put out (wind level 1.7 from the SW, storm 0.00)
-  +161:37    9697.8 s of the world's clock, 08:57: the wind falls below wind level 1 (wind level 1.0 from the SW, storm 0.00)
-  +168:55   10135.0 s of the world's clock, 17:42: the village's fires are lit (wind level 0.3 from the ESE, storm 0.00)
+  +162:32    9752.1 s of the world's clock, 10:02: the wind falls below wind level 1 (wind level 1.0 from the SW, storm 0.00)
+  +168:55   10135.0 s of the world's clock, 17:42: the village's fires are lit (wind level 0.2 from the ESE, storm 0.00)
   +169:09   10150.0 s of the world's clock, 18:00: the sun sets (wind level 0.3 from the ESE, storm 0.00)
-  +169:49   10189.8 s of the world's clock, 18:47: night: the stars all out (wind level 0.4 from the ESE, storm 0.00)
+  +169:49   10189.8 s of the world's clock, 18:47: night: the stars all out (wind level 0.3 from the ESE, storm 0.00)
   +172:24   10345.0 s of the world's clock, 21:53: the wind rises to wind level 1 (wind level 1.0 from the SSW, storm 0.00)
   +173:54   10434.4 s of the world's clock, 23:41: its sign: the wind eases (wind level 1.1 from the SW, storm 0.00)
   +173:57   10437.6 s of the world's clock, 23:45: the wind falls below wind level 1 (wind level 1.0 from the SW, storm 0.00)
@@ -170,7 +172,7 @@ Every ten minutes (the time from now, the world's clock, the weather's own time,
   +140:00     8400 s     8400 s  07:00  wind level  1.2 from WSW  4.9 m/s  storm 0.00
   +150:00     9000 s     9000 s  19:00  wind level  0.0 from S    0.0 m/s  storm 0.00
   +160:00     9600 s     9600 s  07:00  wind level  1.7 from SW   6.7 m/s  storm 0.00
-  +170:00    10200 s    10200 s  19:00  wind level  0.5 from ESE  2.4 m/s  storm 0.00
+  +170:00    10200 s    10200 s  19:00  wind level  0.3 from ESE  1.7 m/s  storm 0.00
   +180:00    10800 s    10800 s  07:00  wind level  0.0 from S    0.0 m/s  storm 0.00
 The wind does not reach wind level 3.9 in 48 hours
 No storm comes overhead here in the next 48 hours of the weather
@@ -178,196 +180,194 @@ No storm comes overhead here in the next 48 hours of the weather
 (the default pace, changed by the flags)
 The weather over (37230, -14327), seed 1, from 3000 s of the world's clock for 1.5 hours, a day of 20 min, the world begins at 7 h, the weather at 2 times from 0 s into the seed's weather, a storm every 1.5 days 4 min overhead with 6 min of signs, none in the first 1 days, 0.2 of them great, the dial at 1, the stormy seas 40 km off 12 km wide, a storm overhead 0.8 of the time there, 0.7 of them great, the home waters 6 km fading over 4 km, 0 as stormy, the storms within 32 km together, the sea breeze to wind level 2 from 11 h, strongest at 15 h, to 20 h, the land breeze to 3 from 21 h, strongest at 5.5 h, to 11 h, 3 km out, a calm every 2 days for 4 to 8 min with 4 min of signs, 9 km across, a fog every 1 days for 3 to 10 min, 40 m seen at its thickest, with 4 min of signs, banks 6 km apart:
   now: 19:00, wind level 2.8 from the NNE (4.0 m/s), a storm overhead
-  +-21:-30    1770.9 s of the world's clock, 18:25: its first sign: cirrus thickening (wind level 0.2 from the SSE, storm 0.00)
-  +-19:-42    1878.9 s of the world's clock, 20:34: its high veil (wind level 0.2 from the S, storm 0.00)
-  +-18:-06    1974.9 s of the world's clock, 22:29: its grey veil (wind level 0.4 from the S, storm 0.00)
-  +-1:-24    2976.6 s of the world's clock, 18:31: its high veil (wind level 2.8 from the NNE, storm 1.00)
-  +-1:-24    2976.6 s of the world's clock, 18:31: its grey veil (wind level 2.8 from the NNE, storm 1.00)
-  +-1:-24    2976.6 s of the world's clock, 18:31: its first sign: cirrus thickening (wind level 2.8 from the NNE, storm 1.00)
-    +4:10    3250.8 s of the world's clock, 00:00: the storm leaves (wind level 2.6 from the NE, storm 0.50)
-    +5:21    3321.9 s of the world's clock, 01:26: the wind falls below wind level 2 (wind level 2.0 from the NE, storm 0.00)
-    +5:56    3356.4 s of the world's clock, 02:07: the wind falls below wind level 1 (wind level 1.0 from the ESE, storm 0.00)
-    +6:02    3362.9 s of the world's clock, 02:15: its towers building (wind level 0.8 from the ESE, storm 0.00)
-    +7:31    3451.2 s of the world's clock, 04:01: the wind rises to wind level 1 (wind level 1.0 from the E, storm 0.03)
-    +7:50    3471.0 s of the world's clock, 04:25: the wind rises to wind level 2 (wind level 2.0 from the E, storm 0.25)
-    +8:00    3480.1 s of the world's clock, 04:36: the wind rises to wind level 3 (wind level 3.0 from the E, storm 0.39)
-    +8:06    3486.9 s of the world's clock, 04:44: a middling storm arrives overhead (its size 0.64) (wind level 3.7 from the ESE, storm 0.50)
-    +8:11    3491.5 s of the world's clock, 04:49: the wind rises to wind level 4 (wind level 4.0 from the E, storm 0.58)
-    +9:10    3550.0 s of the world's clock, 06:00: the sun rises (wind level 4.4 from the E, storm 1.00)
-    +9:30    3570.0 s of the world's clock, 06:24: the village's fires are put out (wind level 4.4 from the E, storm 1.00)
+  +-13:-09    2271.7 s of the world's clock, 04:26: its grey veil (wind level 5.8 from the SSE, storm 1.00)
+  +-13:-09    2271.7 s of the world's clock, 04:26: its high veil (wind level 5.8 from the SSE, storm 1.00)
+  +-13:-09    2271.7 s of the world's clock, 04:26: its first sign: cirrus thickening (wind level 5.8 from the SSE, storm 1.00)
+    +9:10    3550.0 s of the world's clock, 06:00: the sun rises (wind level 2.8 from the E, storm 1.00)
+    +9:30    3570.0 s of the world's clock, 06:24: the village's fires are put out (wind level 2.8 from the E, storm 1.00)
+    +9:31    3571.7 s of the world's clock, 06:26: its first sign: cirrus thickening (wind level 2.8 from the E, storm 1.00)
+    +9:31    3571.7 s of the world's clock, 06:26: its grey veil (wind level 2.8 from the E, storm 1.00)
+    +9:31    3571.7 s of the world's clock, 06:26: its high veil (wind level 2.8 from the E, storm 1.00)
+   +13:41    3821.7 s of the world's clock, 11:26: the storm leaves (wind level 2.5 from the ESE, storm 0.50)
+   +13:54    3834.8 s of the world's clock, 11:41: the wind falls below wind level 2 (wind level 2.0 from the ESE, storm 0.29)
+   +15:47    3947.7 s of the world's clock, 13:57: its towers building (wind level 1.9 from the ESE, storm 0.00)
+   +16:01    3961.9 s of the world's clock, 14:14: the wind rises to wind level 2 (wind level 2.0 from the ESE, storm 0.00)
+   +17:39    4059.3 s of the world's clock, 16:11: the wind rises to wind level 3 (wind level 3.0 from the ESE, storm 0.30)
+   +17:51    4071.7 s of the world's clock, 16:26: a middling storm arrives overhead (its size 0.64) (wind level 3.8 from the ESE, storm 0.50)
+   +17:54    4074.6 s of the world's clock, 16:29: the wind rises to wind level 4 (wind level 4.0 from the ESE, storm 0.55)
    +18:55    4135.0 s of the world's clock, 17:42: the village's fires are lit (wind level 4.4 from the ESE, storm 1.00)
    +19:09    4150.0 s of the world's clock, 18:00: the sun sets (wind level 4.4 from the ESE, storm 1.00)
    +19:49    4189.8 s of the world's clock, 18:47: night: the stars all out (wind level 4.4 from the SE, storm 1.00)
-   +23:19    4399.4 s of the world's clock, 22:59: its high veil (wind level 4.4 from the S, storm 1.00)
-   +23:19    4399.4 s of the world's clock, 22:59: its first sign: cirrus thickening (wind level 4.4 from the S, storm 1.00)
-   +25:30    4530.7 s of the world's clock, 01:36: the wind falls below wind level 4 (wind level 4.0 from the S, storm 0.60)
-   +25:36    4536.9 s of the world's clock, 01:44: the storm leaves (wind level 3.4 from the S, storm 0.50)
-   +25:40    4540.1 s of the world's clock, 01:48: the wind falls below wind level 3 (wind level 3.0 from the S, storm 0.45)
-   +25:47    4547.2 s of the world's clock, 01:56: the wind falls below wind level 2 (wind level 2.0 from the S, storm 0.33)
-   +25:54    4554.5 s of the world's clock, 02:05: the wind falls below wind level 1 (wind level 1.0 from the SSW, storm 0.22)
-   +27:18    4638.6 s of the world's clock, 03:46: its towers building (wind level 0.5 from the W, storm 0.00)
-   +29:10    4750.0 s of the world's clock, 06:00: the sun rises (wind level 0.5 from the WNW, storm 0.11)
-   +29:17    4757.0 s of the world's clock, 06:08: the wind rises to wind level 1 (wind level 1.0 from the W, storm 0.19)
-   +29:23    4763.9 s of the world's clock, 06:16: the wind rises to wind level 2 (wind level 2.0 from the SW, storm 0.29)
-   +29:29    4769.3 s of the world's clock, 06:23: the wind rises to wind level 3 (wind level 3.0 from the S, storm 0.38)
-   +29:30    4770.0 s of the world's clock, 06:24: the village's fires are put out (wind level 3.1 from the S, storm 0.39)
-   +29:34    4774.5 s of the world's clock, 06:29: the wind rises to wind level 4 (wind level 4.0 from the SSE, storm 0.46)
-   +29:36    4776.6 s of the world's clock, 06:31: a great storm arrives overhead (its size 0.98) (wind level 4.4 from the SSE, storm 0.50)
-   +29:40    4780.7 s of the world's clock, 06:36: the wind rises to wind level 5 (wind level 5.0 from the SSE, storm 0.57)
-   +38:55    5335.0 s of the world's clock, 17:42: the village's fires are lit (wind level 5.9 from the ESE, storm 1.00)
-   +39:09    5350.0 s of the world's clock, 18:00: the sun sets (wind level 5.9 from the ESE, storm 1.00)
-   +39:49    5389.8 s of the world's clock, 18:47: night: the stars all out (wind level 5.9 from the ESE, storm 1.00)
-   +43:34    5614.9 s of the world's clock, 23:17: its high veil (wind level 5.9 from the ESE, storm 1.00)
-   +43:34    5614.9 s of the world's clock, 23:17: its first sign: cirrus thickening (wind level 5.9 from the ESE, storm 1.00)
-   +47:02    5822.5 s of the world's clock, 03:26: the wind falls below wind level 5 (wind level 5.0 from the SE, storm 0.57)
-   +47:06    5826.6 s of the world's clock, 03:31: the storm leaves (wind level 4.4 from the SE, storm 0.50)
-   +47:08    5828.8 s of the world's clock, 03:34: the wind falls below wind level 4 (wind level 4.0 from the SE, storm 0.46)
-   +47:13    5833.9 s of the world's clock, 03:40: the wind falls below wind level 3 (wind level 3.0 from the ESE, storm 0.38)
-   +47:19    5839.3 s of the world's clock, 03:47: the wind falls below wind level 2 (wind level 2.0 from the E, storm 0.29)
-   +47:26    5846.2 s of the world's clock, 03:55: the wind falls below wind level 1 (wind level 1.0 from the N, storm 0.19)
-   +48:20    5900.9 s of the world's clock, 05:01: its grey veil (wind level 0.5 from the N, storm 0.00)
-   +48:21    5901.4 s of the world's clock, 05:01: its grey veil (wind level 0.5 from the N, storm 0.00)
-   +49:10    5950.0 s of the world's clock, 06:00: the sun rises (wind level 0.5 from the N, storm 0.00)
-   +49:30    5970.0 s of the world's clock, 06:24: the village's fires are put out (wind level 0.5 from the N, storm 0.00)
-   +51:04    6064.9 s of the world's clock, 08:17: its towers building (wind level 0.5 from the NE, storm 0.00)
-   +51:05    6065.4 s of the world's clock, 08:18: its towers building (wind level 0.5 from the NE, storm 0.00)
-   +52:59    6179.1 s of the world's clock, 10:34: the wind rises to wind level 1 (wind level 1.0 from the SE, storm 0.18)
-   +53:05    6186.0 s of the world's clock, 10:43: the wind rises to wind level 2 (wind level 2.0 from the SE, storm 0.28)
-   +53:11    6191.7 s of the world's clock, 10:50: the wind rises to wind level 3 (wind level 3.0 from the SE, storm 0.37)
-   +53:17    6197.4 s of the world's clock, 10:56: the wind rises to wind level 4 (wind level 4.0 from the SE, storm 0.47)
-   +53:19    6199.4 s of the world's clock, 10:59: a great storm arrives overhead (its size 0.91) (wind level 4.3 from the SE, storm 0.50)
-   +53:24    6204.2 s of the world's clock, 11:05: the wind rises to wind level 5 (wind level 5.0 from the SE, storm 0.58)
-   +58:55    6535.0 s of the world's clock, 17:42: the village's fires are lit (wind level 5.7 from the SE, storm 1.00)
-   +59:09    6550.0 s of the world's clock, 18:00: the sun sets (wind level 5.7 from the SE, storm 1.00)
-   +59:49    6589.8 s of the world's clock, 18:47: night: the stars all out (wind level 5.7 from the SE, storm 1.00)
+   +29:10    4750.0 s of the world's clock, 06:00: the sun rises (wind level 4.4 from the SSE, storm 1.00)
+   +29:30    4770.0 s of the world's clock, 06:24: the village's fires are put out (wind level 4.4 from the SSE, storm 1.00)
+   +31:11    4871.7 s of the world's clock, 08:26: its grey veil (wind level 4.4 from the SSE, storm 1.00)
+   +31:11    4871.7 s of the world's clock, 08:26: its first sign: cirrus thickening (wind level 4.4 from the SSE, storm 1.00)
+   +31:11    4871.7 s of the world's clock, 08:26: its high veil (wind level 4.4 from the SSE, storm 1.00)
+   +35:14    5114.9 s of the world's clock, 13:17: the wind falls below wind level 4 (wind level 4.0 from the SE, storm 0.61)
+   +35:21    5121.7 s of the world's clock, 13:26: the storm leaves (wind level 3.3 from the SE, storm 0.50)
+   +35:23    5123.5 s of the world's clock, 13:28: the wind falls below wind level 3 (wind level 3.0 from the SE, storm 0.47)
+   +35:30    5130.7 s of the world's clock, 13:36: the wind falls below wind level 2 (wind level 2.0 from the SE, storm 0.35)
+   +35:40    5140.3 s of the world's clock, 13:48: the wind falls below wind level 1 (wind level 1.0 from the SE, storm 0.21)
+   +37:13    5233.7 s of the world's clock, 15:40: its towers building (wind level 0.5 from the SE, storm 0.00)
+   +38:55    5335.0 s of the world's clock, 17:42: the village's fires are lit (wind level 0.5 from the SE, storm 0.02)
+   +39:09    5350.0 s of the world's clock, 18:00: the sun sets (wind level 0.9 from the SE, storm 0.17)
+   +39:10    5350.5 s of the world's clock, 18:00: the wind rises to wind level 1 (wind level 1.0 from the SE, storm 0.17)
+   +39:18    5358.5 s of the world's clock, 18:10: the wind rises to wind level 2 (wind level 2.0 from the SE, storm 0.29)
+   +39:24    5364.4 s of the world's clock, 18:17: the wind rises to wind level 3 (wind level 3.0 from the ESE, storm 0.38)
+   +39:29    5369.8 s of the world's clock, 18:23: the wind rises to wind level 4 (wind level 4.0 from the ESE, storm 0.47)
+   +39:31    5371.7 s of the world's clock, 18:26: a great storm arrives overhead (its size 0.98) (wind level 4.3 from the ESE, storm 0.50)
+   +39:35    5376.0 s of the world's clock, 18:31: the wind rises to wind level 5 (wind level 5.0 from the ESE, storm 0.57)
+   +39:49    5389.8 s of the world's clock, 18:47: night: the stars all out (wind level 5.9 from the ESE, storm 0.79)
+   +49:10    5950.0 s of the world's clock, 06:00: the sun rises (wind level 5.9 from the SE, storm 1.00)
+   +49:30    5970.0 s of the world's clock, 06:24: the village's fires are put out (wind level 5.9 from the SE, storm 1.00)
+   +52:51    6171.7 s of the world's clock, 10:26: its grey veil (wind level 5.9 from the SE, storm 1.00)
+   +52:51    6171.7 s of the world's clock, 10:26: its high veil (wind level 5.9 from the SE, storm 1.00)
+   +52:51    6171.7 s of the world's clock, 10:26: its first sign: cirrus thickening (wind level 5.9 from the SE, storm 1.00)
+   +56:57    6417.8 s of the world's clock, 15:21: the wind falls below wind level 5 (wind level 5.0 from the SE, storm 0.56)
+   +57:01    6421.7 s of the world's clock, 15:26: the storm leaves (wind level 4.5 from the SE, storm 0.50)
+   +57:04    6424.5 s of the world's clock, 15:29: the wind falls below wind level 4 (wind level 4.0 from the SE, storm 0.45)
+   +57:10    6430.6 s of the world's clock, 15:36: the wind falls below wind level 3 (wind level 3.0 from the SE, storm 0.35)
+   +57:18    6438.1 s of the world's clock, 15:45: the wind falls below wind level 2 (wind level 2.0 from the SE, storm 0.24)
+   +57:32    6452.2 s of the world's clock, 16:02: the wind falls below wind level 1 (wind level 1.0 from the SE, storm 0.07)
+   +58:55    6535.0 s of the world's clock, 17:42: the village's fires are lit (wind level 0.8 from the SE, storm 0.00)
+   +58:57    6537.7 s of the world's clock, 17:45: its towers building (wind level 0.8 from the SE, storm 0.00)
+   +59:09    6550.0 s of the world's clock, 18:00: the sun sets (wind level 0.8 from the SE, storm 0.00)
+   +59:49    6589.8 s of the world's clock, 18:47: night: the stars all out (wind level 0.8 from the SE, storm 0.00)
+   +60:46    6646.1 s of the world's clock, 19:55: the wind rises to wind level 1 (wind level 1.0 from the SE, storm 0.12)
+   +60:56    6656.5 s of the world's clock, 20:07: the wind rises to wind level 2 (wind level 2.0 from the SE, storm 0.26)
+   +61:03    6663.1 s of the world's clock, 20:15: the wind rises to wind level 3 (wind level 3.0 from the SE, storm 0.36)
+   +61:09    6669.2 s of the world's clock, 20:23: the wind rises to wind level 4 (wind level 4.0 from the SE, storm 0.46)
+   +61:11    6671.7 s of the world's clock, 20:26: a great storm arrives overhead (its size 0.91) (wind level 4.4 from the SE, storm 0.50)
+   +61:16    6676.2 s of the world's clock, 20:31: the wind rises to wind level 5 (wind level 5.0 from the SE, storm 0.58)
    +69:10    7150.0 s of the world's clock, 06:00: the sun rises (wind level 5.7 from the SSE, storm 1.00)
    +69:30    7170.0 s of the world's clock, 06:24: the village's fires are put out (wind level 5.7 from the SSE, storm 1.00)
-   +70:45    7245.0 s of the world's clock, 07:54: the wind falls below wind level 5 (wind level 5.0 from the SSE, storm 0.57)
-   +70:49    7249.4 s of the world's clock, 07:59: the storm leaves (wind level 4.4 from the SSE, storm 0.50)
-   +70:51    7251.8 s of the world's clock, 08:02: the wind falls below wind level 4 (wind level 4.0 from the SSE, storm 0.46)
-   +70:57    7257.4 s of the world's clock, 08:08: the wind falls below wind level 3 (wind level 3.0 from the SSE, storm 0.37)
-   +71:02    7262.8 s of the world's clock, 08:15: the wind falls below wind level 2 (wind level 2.0 from the SSE, storm 0.28)
-   +71:09    7269.0 s of the world's clock, 08:22: the wind falls below wind level 1 (wind level 1.0 from the SSE, storm 0.19)
-   +73:11    7391.8 s of the world's clock, 10:50: the wind rises to wind level 1 (wind level 1.0 from the SSE, storm 0.15)
-   +73:19    7399.5 s of the world's clock, 10:59: the wind rises to wind level 2 (wind level 2.0 from the SSE, storm 0.25)
-   +73:25    7405.8 s of the world's clock, 11:06: the wind rises to wind level 3 (wind level 3.0 from the SSE, storm 0.35)
-   +73:31    7411.8 s of the world's clock, 11:14: the wind rises to wind level 4 (wind level 4.0 from the SSE, storm 0.45)
-   +73:34    7414.9 s of the world's clock, 11:17: a great storm arrives overhead (its size 0.99) (wind level 4.5 from the SSE, storm 0.50)
-   +73:38    7418.4 s of the world's clock, 11:22: the wind rises to wind level 5 (wind level 5.0 from the SSE, storm 0.56)
-   +78:55    7735.0 s of the world's clock, 17:42: the village's fires are lit (wind level 5.9 from the SE, storm 1.00)
-   +79:09    7750.0 s of the world's clock, 18:00: the sun sets (wind level 5.9 from the SE, storm 1.00)
-   +79:49    7789.8 s of the world's clock, 18:47: night: the stars all out (wind level 5.9 from the SE, storm 1.00)
+   +78:37    7717.0 s of the world's clock, 17:20: the wind falls below wind level 5 (wind level 5.0 from the SE, storm 0.58)
+   +78:41    7721.7 s of the world's clock, 17:26: the storm leaves (wind level 4.4 from the SE, storm 0.50)
+   +78:44    7724.1 s of the world's clock, 17:28: the wind falls below wind level 4 (wind level 4.0 from the SE, storm 0.46)
+   +78:50    7730.4 s of the world's clock, 17:36: the wind falls below wind level 3 (wind level 3.0 from the SE, storm 0.36)
+   +78:55    7735.0 s of the world's clock, 17:42: the village's fires are lit (wind level 2.3 from the SE, storm 0.28)
+   +78:57    7737.9 s of the world's clock, 17:45: the wind falls below wind level 2 (wind level 2.0 from the SE, storm 0.24)
+   +79:09    7750.0 s of the world's clock, 18:00: the sun sets (wind level 1.0 from the SE, storm 0.09)
+   +79:11    7751.6 s of the world's clock, 18:01: the wind falls below wind level 1 (wind level 1.0 from the SE, storm 0.07)
+   +79:49    7789.8 s of the world's clock, 18:47: night: the stars all out (wind level 0.8 from the SE, storm 0.00)
+   +80:33    7833.7 s of the world's clock, 19:40: its towers building (wind level 0.7 from the SE, storm 0.00)
+   +82:30    7950.3 s of the world's clock, 22:00: the wind rises to wind level 1 (wind level 1.0 from the SE, storm 0.17)
+   +82:37    7957.4 s of the world's clock, 22:08: the wind rises to wind level 2 (wind level 2.0 from the SE, storm 0.27)
+   +82:43    7963.1 s of the world's clock, 22:15: the wind rises to wind level 3 (wind level 3.0 from the SE, storm 0.36)
+   +82:48    7968.7 s of the world's clock, 22:22: the wind rises to wind level 4 (wind level 4.0 from the SE, storm 0.45)
+   +82:51    7971.7 s of the world's clock, 22:26: a great storm arrives overhead (its size 0.99) (wind level 4.5 from the SE, storm 0.50)
+   +82:55    7975.0 s of the world's clock, 22:30: the wind rises to wind level 5 (wind level 5.0 from the SE, storm 0.56)
    +89:10    8350.0 s of the world's clock, 06:00: the sun rises (wind level 5.9 from the SE, storm 1.00)
    +89:30    8370.0 s of the world's clock, 06:24: the village's fires are put out (wind level 5.9 from the SE, storm 1.00)
 Every ten minutes (the time from now, the world's clock, the weather's own time, the hour):
     +0:00     3000 s     6000 s  19:00  wind level  2.8 from NNE  4.0 m/s  storm 1.00
-   +10:00     3600 s     7200 s  07:00  wind level  4.4 from ESE  7.6 m/s  storm 1.00
+   +10:00     3600 s     7200 s  07:00  wind level  2.8 from ESE  7.6 m/s  storm 1.00
    +20:00     4200 s     8400 s  19:00  wind level  4.4 from SE   9.3 m/s  storm 1.00
-   +30:00     4800 s     9600 s  07:00  wind level  5.9 from SSE  1.4 m/s  storm 0.85
-   +40:00     5400 s    10800 s  19:00  wind level  5.9 from ESE  0.9 m/s  storm 1.00
-   +50:00     6000 s    12000 s  07:00  wind level  0.5 from N    0.6 m/s  storm 0.00
-   +60:00     6600 s    13200 s  19:00  wind level  5.7 from SE   2.7 m/s  storm 1.00
+   +30:00     4800 s     9600 s  07:00  wind level  4.4 from SSE  1.4 m/s  storm 1.00
+   +40:00     5400 s    10800 s  19:00  wind level  5.9 from ESE  0.9 m/s  storm 0.91
+   +50:00     6000 s    12000 s  07:00  wind level  5.9 from SE   1.9 m/s  storm 1.00
+   +60:00     6600 s    13200 s  19:00  wind level  0.8 from SE   3.3 m/s  storm 0.00
    +70:00     7200 s    14400 s  07:00  wind level  5.7 from SSE  2.8 m/s  storm 1.00
-   +80:00     7800 s    15600 s  19:00  wind level  5.9 from SE   2.7 m/s  storm 1.00
+   +80:00     7800 s    15600 s  19:00  wind level  0.8 from SE   3.3 m/s  storm 0.00
    +90:00     8400 s    16800 s  07:00  wind level  5.9 from SE   3.2 m/s  storm 1.00
 > waves 100
 0 00000000 450fc000 3f669c02 3e3b1f72 be670a1d 3deaae18 be5ed093 3e2c2e4e 3f669c02 4082c00000000000 64 64
-1 465da52e c66d42fe 3e85c48e 3d1fed23 bac4e368 3cbf8f98 3d0ef9bc 3e1dc12c 3e85c48e 40a592999999999a 63 63
-2 c71ba6d7 456d5099 3e73eee7 bd55f5de bd824ae0 bdd498ce 3da98cbf 3daea619 3e73eee7 40b33a999999999a 50 50
-3 45df3345 45b47f95 3e5ad484 3bb6cbe1 bc512ec7 3e6d17b3 3d88c79c bd14a844 3e5ad484 40bbabe666666667 50 50
-4 c59868d9 c6d50ff3 3ebe9ed0 bdd3116b 3e8d0c2b be857051 be38016b 3d839074 3ebe9ed0 40c20e999999999a 52 52
-5 c6c51465 471c1483 3fbf876d 3ee54406 3efaae95 bf2ac17a 3f6fcb74 3f092dd2 3fbf876d 40c6474000000000 64 64
-6 46716dc1 c570dadc 3f874725 bc943cab 3d403118 3f613145 bd90d8ed be9cfcf7 3f874725 40ca7fe666666667 63 63
-7 c6f2a96a c6775ee5 3f454d56 bd125a9d 3e784953 3f4c9a83 3e57195a bea09be9 3f454d56 40ceb88cccccccce 63 63
+1 465da52e c66d42fe 3fe1b005 3f6fef6b be367f8d beb83e53 3f8934ea 3fa3f50b 3fe1b005 40a592999999999a 64 64
+2 c71ba6d7 456d5099 3e73d468 bd564714 bd826857 bdd4b76f 3da9c684 3dae735c 3e73d468 40b33a999999999a 50 50
+3 45df3345 45b47f95 3e4ec057 3ba1a511 bc443a2d 3e6429c6 3d88ee48 bcec2ea0 3e4ec057 40bbabe666666667 46 46
+4 c59868d9 c6d50ff3 3e78ff3c bd9d7455 3e4876fc be3a987c be0df79a 3ccd7094 3e78ff3c 40c20e999999999a 46 46
+5 c6c51465 471c1483 3ecbe784 3e60aa31 3e9d7f68 be06c3b2 3ed3a4c5 3e26ff68 3ecbe784 40c6474000000000 54 54
+6 46716dc1 c570dadc 3faa9543 bc4dc158 3dceb9fa 3f807118 bd99865d beaabb36 3faa9543 40ca7fe666666667 63 63
+7 c6f2a96a c6775ee5 3f3b8998 bca60bf6 3e7003be 3f3af07e 3e5a296e be957f64 3f3b8998 40ceb88cccccccce 64 64
 8 44ab850b 457d948b 3dfc2010 3a9108c7 3c416c23 3d473da3 3befabc3 3d00e788 3dfc2010 40d178999999999a 43 43
-9 46091f1c c6a3bfe9 3f698086 bddc50cc 3dbbaebc 3f13eb59 bb24606f be44608b 3f698086 40d394eccccccccd 63 63
-10 c71498d2 468d6b25 3e598300 3d5d7633 bccfb31e be21304e 3e1d526c 3bfd7b02 3e598300 40d5b14000000000 52 52
-11 4623ff3d 456081c5 3e99ecf8 3c698c09 3cba8410 bdda0960 bd43b567 3d5ffce0 3e99ecf8 40d7cd9333333334 54 54
-12 c66b090a c6c870a3 3ef35ace bd73ce57 3e88bbee bcff089d 3d7c16e1 3e26a0f1 3ef35ace 40d9e9e666666667 60 60
-13 c62464c0 473c1d21 40114896 be913bad be899c5f 3eb8729c be8d44ec bef55831 40114896 40dc06399999999a 64 64
-14 4666146f c61d1168 3fdb4f3c be36c290 3edbac5a bcd4e7fe bdb26551 be09e2ef 3fdb4f3c 40de228cccccccce 64 64
-15 c70f5535 c58b36b5 3fb34dde be91432e 3ea6fa8a bf0922a8 bf439db1 3ed6c509 3fb34dde 40e01f7000000000 64 64
-16 4571ab08 4598bf1a 3ed60313 3c634165 bdd5031f bea7518b 3cc53527 3d31712f 3ed60313 40e12d999999999a 62 62
-17 44811cda c6c0cd4e 4087d7b8 bfb6b0ff 3f8bead3 3f66b19b 3ec5e75e bfd912ea 4087d7b8 40e23bc333333334 64 64
-18 c6f27951 46f6011b 3e5bbfd7 bccd1b0a 3da19b42 bdc35d1c 3d7d6eb4 3dc963af 3e5bbfd7 40e349eccccccccd 54 54
-19 464ae87e c39641d8 3e0fabba bcacbfe3 bcc3da83 3d91fc30 bd862f68 3d9a37d9 3e0fabba 40e4581666666667 44 44
-20 c6bff23e c69dd549 3ee2c879 3d688b7f bd6db2e5 3ca35727 3e46c57d be3c5c06 3ee2c879 40e5664000000000 62 62
-21 45d48674 47469c86 3dff8dc9 3cc35432 3dd396fa 3cfaa11b bd7f195c bc8ed58a 3dff8dc9 40e674699999999a 57 57
-22 46327a66 c67bd4c6 3eb50e87 3d8b4bea be9e1562 bdbd73fb bd54a42a bdd26b10 3eb50e87 40e7829333333334 59 59
-23 c714a108 460a6f75 3e09361f 3c3ea7a1 ba212ae3 bda1ef44 3da26eb9 bbe36aa3 3e09361f 40e890bccccccccd 41 41
-24 45d8e97b 4585ab70 3e092e30 bc037f1d 3d3ad5fb bca1c621 3b512c4f 3cf03089 3e092e30 40e99ee666666667 44 44
-25 c600393f c6c69d5e 3fd71809 bf61ec86 3fb03d26 3f03f9f5 be591fc0 bf579a1f 3fd71809 40eaad1000000001 64 64
-26 c696baa6 47244a72 3e83c320 bd87066b 3e4f84ee beada204 be0c5ed2 3d141efc 3e83c320 40ebbb399999999a 51 51
-27 46583454 c5ab97a4 3efb8464 3e8c5c88 3eaf9efa bce63648 bef003a8 3c82de36 3efb8464 40ecc96333333334 62 62
-28 c6f9f2f3 c62f1d23 3fde8396 3f2ca55a 3f41a86a bf09c985 3f1274fd 3f3beab5 3fde8396 40edd78cccccccce 64 64
+9 46091f1c c6a3bfe9 3e9185e6 3d222d6d bd362446 3e0b18cf 3e0330a4 bd6c6eb6 3e9185e6 40d394eccccccccd 59 59
+10 c71498d2 468d6b25 3f94c440 3e81c3b3 bf1c2a0f bf2ab44a 3e8aec70 3cec9386 3f94c440 40d5b14000000000 64 64
+11 4623ff3d 456081c5 3feb814a bea90cf2 3e8e28a0 bec74560 bedb3099 be49aa55 3feb814a 40d7cd9333333334 64 64
+12 c66b090a c6c870a3 3f001ed9 bd77d220 3e8b9596 bd45aa33 3d8c1707 3e33b386 3f001ed9 40d9e9e666666667 63 63
+13 c62464c0 473c1d21 401dea50 beca61b6 be83baa8 3ec6cf31 be17c47e bf0d8efb 401dea50 40dc06399999999a 64 64
+14 4666146f c61d1168 3fc78e79 be295bc5 3ec1d318 bc8a4667 bdcc4a0f be0182fa 3fc78e79 40de228cccccccce 64 64
+15 c70f5535 c58b36b5 3e08f491 bc71247e 3c083c22 be427df4 bdf08099 3c8708ca 3e08f491 40e01f7000000000 53 53
+16 4571ab08 4598bf1a 3fc49cdd 3e236247 beb62037 bf8a92b9 bdf127ed 3eb22817 3fc49cdd 40e12d999999999a 64 64
+17 44811cda c6c0cd4e 3eeafdc3 bd94fbd5 3e2c12a6 bdb1d8f9 bdaa090f be4d607e 3eeafdc3 40e23bc333333334 64 64
+18 c6f27951 46f6011b 3e62c3a0 bcbd2cd9 3d965e11 bd96b3bd 3d89af58 3da8e267 3e62c3a0 40e349eccccccccd 55 55
+19 464ae87e c39641d8 3e8b7783 bd170b10 bcff0063 3d74b16b bdcb7ad6 3dcc9960 3e8b7783 40e4581666666667 51 51
+20 c6bff23e c69dd549 3ef0d396 3d3b07b0 bd58e381 3c2ee0e6 3e3e0cea be428fae 3ef0d396 40e5664000000000 58 58
+21 45d48674 47469c86 3e3b1cf7 3b9713f4 3d9f36fa bb809d19 bd3c015f bc54fac6 3e3b1cf7 40e674699999999a 44 44
+22 46327a66 c67bd4c6 3ec35ba1 3d64ec1c bdfeab86 bda01947 bccef75e 3c9b9ffd 3ec35ba1 40e7829333333334 62 62
+23 c714a108 460a6f75 3ecfb7c8 3e45cf59 bdba1994 bc008bde 3e7509a6 3e06e85b 3ecfb7c8 40e890bccccccccd 63 63
+24 45d8e97b 4585ab70 3e5c87c1 bc97da25 3db261d5 bd04f806 3b9cee61 3d62c718 3e5c87c1 40e99ee666666667 48 48
+25 c600393f c6c69d5e 3fdee563 bf671868 3faf2f34 3f06b032 be7b35eb bf5f0670 3fdee563 40eaad1000000001 64 64
+26 c696baa6 47244a72 3e0041e7 bc9831d2 3df9d977 be813864 bd2180d4 3cbd3009 3e0041e7 40ebbb399999999a 49 49
+27 46583454 c5ab97a4 3fa7199f 3f5d1218 bec6dc73 bd7efca5 bf84a30d 3ee17dbd 3fa7199f 40ecc96333333334 64 64
+28 c6f9f2f3 c62f1d23 3f90ef57 be4539d4 3ea425fa bea08eac be496a54 3e1aacec 3f90ef57 40edd78cccccccce 64 64
 29 44ae7669 4538b907 3f6c88e3 be4de514 3e7b5811 3ee89c7e bd02244d bea344fb 3f6c88e3 40eee5b666666667 63 63
 30 45af3c25 c6a3dab7 3f71e6f1 bea491d9 3eaed820 3d99b6f9 be92ff55 bdb72548 3f71e6f1 40eff3e000000001 63 63
-31 c706b622 46af94eb 3f17911a 3dcec1ba 3d4b5e48 be5c5f60 3e8c6d7b 3da34546 3f17911a 40f08104cccccccd 63 63
-32 4619fe15 44f93754 3dbaabe8 bcf8a087 3e08d0b3 3d1bb36f bd0896aa 3d220eb9 3dbaabe8 40f108199999999a 60 60
-33 c68ab9bc c6b0c806 400b0fe9 3db1de1e 3e696933 bf5262f6 3d5dfd75 3f1fc77c 400b0fe9 40f18f2e66666667 64 64
-34 c577af49 473c0820 3f9c29f6 3e220216 3e8ec57a beed8386 3db96767 be2c21c5 3f9c29f6 40f2164333333334 63 63
-35 4642fc3e c62fb194 40234c5f bf0eff87 bc14240d 3f43f16a bf2c0753 bf187765 40234c5f 40f29d5800000000 64 64
-36 c70c9f92 43ede054 3ef8f835 be192770 be25b86a 3c10e3aa be8b169e bd2db091 3ef8f835 40f3246ccccccccd 61 61
+31 c706b622 46af94eb 3f6da0d7 3e6a18f6 bdba73ce bee6ecfc 3ef3e90f 3deb1625 3f6da0d7 40f08104cccccccd 64 64
+32 4619fe15 44f93754 3dad4ed2 3cc61e85 3da9c498 be467456 bc851ce7 bc988742 3dad4ed2 40f108199999999a 57 57
+33 c68ab9bc c6b0c806 4013d699 3daa00eb 3e66b969 bf70dd79 3da21267 3f2a14e1 4013d699 40f18f2e66666667 64 64
+34 c577af49 473c0820 3eddf5c5 3cbc9bea 3dcbf95f 3d97af8e bdd20ae9 bdacd491 3eddf5c5 40f2164333333334 64 64
+35 4642fc3e c62fb194 3f002d8c bd6c3f81 3cf384f1 be2704d7 bdab6a67 3bd8dd65 3f002d8c 40f29d5800000000 64 64
+36 c70c9f92 43ede054 3e221b14 bda74106 bdba3078 bd1907c0 be3901e4 bd90b0bf 3e221b14 40f3246ccccccccd 60 60
 37 456774a2 4564b696 3e093a45 3b3ed1b9 3d8c7cab bcda0aba 3bbee56e bcf064ac 3e093a45 40f3ab819999999a 45 45
-38 c50a6eac c6b85b27 3f32ba0f beb09d8e 3f15dd68 be61b9ba 3d255380 be42b619 3f32ba0f 40f4329666666667 62 62
-39 c6cb17e7 4706f829 3f0dc6b6 be0fab73 bdeb8ddb 3e07e3e4 be18a829 be1ef2a5 3f0dc6b6 40f4b9ab33333334 64 64
-40 463878dd c4e6fb44 3fdffb95 3d2e3f76 3e6c5b3a 3f903463 3eb22a3e bf008ac3 3fdffb95 40f540c000000000 64 64
-41 c6ccfaae c67d4aa6 3f5129fe bc1a0070 bc6fe799 3cc15c6d bdaae603 3de6f48e 3f5129fe 40f5c7d4cccccccd 64 64
-42 464e7f4a 473d89cd 3f109ac4 3d856df3 bd8a6cbb bdc538f3 3c953fe1 3d8faa31 3f109ac4 40f64ee99999999a 63 63
-43 46078b32 c681b828 3e7a04d0 3c932f5b 3a7d8289 be042170 3d2310d5 bc225660 3e7a04d0 40f6d5fe66666667 60 60
-44 c70b2e22 46531668 3f55bd8e 3db4977f 3e401be4 bf1b4c90 3ebcc6fe 3dcbe1f8 3f55bd8e 40f75d1333333334 64 64
-45 45ca9b12 4537b44b 3f142cee 3dd06c47 be610ed6 bc9dbec1 bd6fcde7 bdbab5a3 3f142cee 40f7e42800000001 63 63
-46 c62dfb6d c6b53600 3da3d700 bb94a46f bd260954 bb95d56b bcd93c47 3b7aa713 3da3d700 40f86b3ccccccccd 37 37
-47 c64f27c6 472926a4 3eca7354 3e12e950 3d8d242b 3e69f3b3 3e7d9852 3e336414 3eca7354 40f8f2519999999a 55 55
-48 463cba22 c5d3d62f 3faf1ca2 bec0418d bf0bbc8f 3fb63f9d 3ec16e38 3cddea83 3faf1ca2 40f9796666666667 63 63
-49 c6fc1109 c5cf221d 3f879de8 bdcc368b bd9794c3 3d85f713 bdaf49e5 bee7db2a 3f879de8 40fa007b33333334 64 64
+38 c50a6eac c6b85b27 3eaec82e 3c522857 3bc80d84 bde23649 3dd03086 bd5a1b2d 3eaec82e 40f4329666666667 63 63
+39 c6cb17e7 4706f829 3f902869 be9c13a7 be611e10 3e80446f bee0f673 beabbdc2 3f902869 40f4b9ab33333334 64 64
+40 463878dd c4e6fb44 3fdf7702 3d2c562b 3e6c488c 3f8f8b70 3eb12c33 bf001989 3fdf7702 40f540c000000000 64 64
+41 c6ccfaae c67d4aa6 3f981fdf 3e2e41e5 3e6c3839 3dd2e811 bec05cb0 3e808110 3f981fdf 40f5c7d4cccccccd 64 64
+42 464e7f4a 473d89cd 3e982d15 3b81ec97 bd159097 bd94b9d3 bd7efc98 3c8876fa 3e982d15 40f64ee99999999a 63 63
+43 46078b32 c681b828 3f71687f 3e886303 be9f75f9 bdb65c25 3dafdeb5 3e355f74 3f71687f 40f6d5fe66666667 64 64
+44 c70b2e22 46531668 3f52e0f5 3dc30215 3e46e08d bf132c26 3ec17522 3dd38c86 3f52e0f5 40f75d1333333334 64 64
+45 45ca9b12 4537b44b 3f1404c8 3dd02f83 be60dc3d bc9cd8b4 bd701f3b bdbafb05 3f1404c8 40f7e42800000001 63 63
+46 c62dfb6d c6b53600 3fbd15b1 3cb3a5b1 3ee6d586 3eb42adc 3d9bec79 3e99ae6d 3fbd15b1 40f86b3ccccccccd 64 64
+47 c64f27c6 472926a4 3eca16b2 3e12a627 3d8cc3b1 3e6999ca 3e7d155f 3e331449 3eca16b2 40f8f2519999999a 55 55
+48 463cba22 c5d3d62f 3da3df4b 3c3de142 3d462305 3c97816c bd2cfbd7 bc22c6fa 3da3df4b 40f9796666666667 39 39
+49 c6fc1109 c5cf221d 3e935843 bd7bc396 3e7ef7a3 be96599c bdb5202e 3bb1b8dc 3e935843 40fa007b33333334 52 52
 50 4490c786 44f14f9e 3f25ec93 3dfea14a 3c5382d4 3c907517 be5e72ca 3d9026be 3f25ec93 40fa879000000001 64 64
-51 45224fcd c6a0759a 400c75ff be14f30b be646593 3f6d832b be811d9e beaa29f3 400c75ff 40fb0ea4cccccccd 64 64
-52 c6edf769 46cce5e3 3f84f8b2 3d2a66b0 3e16784d 3f896bef 3dfa9549 be733c2e 3f84f8b2 40fb95b99999999a 63 63
-53 460c8818 441cfc21 3da3d747 3c618ef1 3d62be0d be1dd082 bcbc6010 3c5cecd6 3da3d747 40fc1cce66666667 38 38
+51 45224fcd c6a0759a 4018f13e bd81d436 be72f940 3f84227e be3b692f be6daa0f 4018f13e 40fb0ea4cccccccd 64 64
+52 c6edf769 46cce5e3 3da433c4 3c775db3 3d5dbf07 be046554 3d009ff0 3cb9b7a6 3da433c4 40fb95b99999999a 37 37
+53 460c8818 441cfc21 3da3d700 3c62d4a9 3d6203e0 be1db33b bcbb61d0 3c5b6b7c 3da3d700 40fc1cce66666667 37 37
 54 c69bcee5 c69732f1 3ff3d8c3 bcae03c1 3db70043 becd6191 3e1dafb1 3cf5c9e7 3ff3d8c3 40fca3e333333334 62 62
-55 45160464 473886ab 3ed34556 be6a39e3 3df4902a be05de78 be89c87d bde4f75c 3ed34556 40fd2af800000001 62 62
-56 461f3ce7 c63c09d8 3fba0b9f 3ebc6155 bf52df54 bfd36dae 3d63ba47 3f480e0c 3fba0b9f 40fdb20cccccccce 64 64
-57 c7076838 45a08413 3f8ab75b bb879251 3da660b1 3f3e316f 3d877cc9 be4ad39f 3f8ab75b 40fe39219999999a 64 64
+55 45160464 473886ab 3fbb21f0 bf3c2c38 3ea19bc1 be3e0701 bf57f828 beef8aa2 3fbb21f0 40fd2af800000001 63 63
+56 461f3ce7 c63c09d8 3fd47633 3ea8d137 bf363a93 bff52bbe bd84f9ea 3f6908d7 3fd47633 40fdb20cccccccce 64 64
+57 c7076838 45a08413 3f4295dd 3cb6f592 3cb755ee 3f059e32 3d0274ec be04c5a3 3f4295dd 40fe39219999999a 64 64
 58 454de8d7 45208768 3db84720 bcbb88d6 3da3b4bc bdf03599 bd408083 3c981650 3db84720 40fec03666666667 49 49
-59 c5a12ce8 c6acc485 40afb0f9 bfa65d23 3f3ce15a 3b03109b bf24bd94 bfb1909f 40afb0f9 40ff474b33333334 64 64
-60 c6a1beb3 470feabb 3e811ed2 3cae243d 3cdad273 bdfd88b3 3c652a0c bc8ae559 3e811ed2 40ffce6000000001 60 60
-61 46237ca9 c54166f1 4096061f bfb6f0ff 3f56ae2e 3f24ec5b 3e9bb495 bfb55cc0 4096061f 41002aba66666667 64 64
-62 c6d53dbe c63dd5fd 3fcf5774 3f55d8db bf7c963f 3f1e5111 3eda6ceb 3f1516b5 3fcf5774 41006e44cccccccd 64 64
-63 46958322 4731603e 3db6f076 bbd49c59 be28291f bc924e72 3c8205f2 bcc515ce 3db6f076 4100b1cf33333334 62 62
-64 45bbcaa2 c6823686 3f5d91f8 3d96d6bd bdacc4fd bf072735 bda36d52 3cb3032e 3f5d91f8 4100f5599999999a 64 64
-65 c6ff370f 468a12a8 3f97299e bd9c52eb bc9f7964 3d8fd597 bddec393 3e005a59 3f97299e 410138e400000000 63 63
+59 c5a12ce8 c6acc485 3ecdbddc bc8e7faa 3cc38cb2 3ed7d63f 3b81eb7f be10d0c3 3ecdbddc 40ff474b33333334 54 54
+60 c6a1beb3 470feabb 3f11bc97 bd802865 bcabbd86 3d05614e bd9ee00f be09532b 3f11bc97 40ffce6000000001 63 63
+61 46237ca9 c54166f1 4004d47a bee2bb6f 3f11a6ed 3f0a582c 3e7de8e3 beb3c76e 4004d47a 41002aba66666667 64 64
+62 c6d53dbe c63dd5fd 3f56571e 3eec36a8 bf17429b 3e8a1233 3e80b06b 3e8dceca 3f56571e 41006e44cccccccd 63 63
+63 46958322 4731603e 3fef11c7 3e3af832 beadb356 bfa7d8ad be09bfe0 3ec9813c 3fef11c7 4100b1cf33333334 63 63
+64 45bbcaa2 c6823686 3ec618b9 bd29ed1f bdb57de1 be46d8c0 3cce40e7 3ca6645c 3ec618b9 4100f5599999999a 55 55
+65 c6ff370f 468a12a8 40034256 bd9346d7 3dada0d9 3f01182a 3cb9da04 3e948a4e 40034256 410138e400000000 64 64
 66 45b589c6 44e11f5e 3e0a2464 3d1449f9 3de8b2df bda801da bd61eb36 bcc8285b 3e0a2464 41017c6e66666667 47 47
-67 c654de0a c6a16bbd 3ef2749b 3d3226c8 3c0db008 bf0002cf 3ca1e0b0 3e857d55 3ef2749b 4101bff8cccccccd 63 63
-68 c5e244e9 472ab428 3e49cde3 bcbb2171 3d8eb535 bdb30741 bd376100 3d1a6f48 3e49cde3 4102038333333334 46 46
-69 461ffc5d c5f0f076 3fc27fbe 3d4124bd 3e28ea6b 3f15e2d6 3cf0ca6f 3e5ee412 3fc27fbe 4102470d9999999a 64 64
-70 c6f93e8a c508a3f6 3f6e3557 be2e9c70 3eb526d2 3f1928a4 3da24902 be031a92 3f6e3557 41028a9800000000 64 64
-71 4707ff8a 4712bfa8 3fd79431 3eced039 3e249ecc bf92590c 3ecf056c 3f45f750 3fd79431 4102ce2266666667 63 63
-72 c343473e c699e618 3e4b497a bd4b58dd 3e060b37 be0b83d1 be03373f 3dc27a5c 3e4b497a 410311accccccccd 55 55
-73 c6cb9c28 46e5027b 3e9dd6f9 3c989c00 ba28ee89 3e8a62e8 bd6c8abd 3c1edae4 3e9dd6f9 4103553733333334 49 49
-74 45f8d146 c3ee97da 3e0ff591 3d97a645 3e626041 3c754146 bd6ddcba bcabd112 3e0ff591 410398c19999999a 62 62
-75 c6a8a535 c678b762 3f846341 3e4d2bd1 bdb970c2 3d3ee078 3d9d48fd 3eb2451b 3f846341 4103dc4c00000000 63 63
-76 46041920 4731cc6d 3fba325a bedd386b 3dafb5f4 3f271af7 beeec4c1 bf22dc99 3fba325a 41041fd666666667 64 64
-77 45f7b7a4 c642495b 3df7cae6 3cd1735e bd92d71f 3e1a22b3 3def9b64 bcb9d241 3df7cae6 41046360cccccccd 51 51
-78 c6ffd51f 46139af3 3e5d02ee bcdbcaf9 bc3debdc be467bd5 bd443e79 3c36d6b2 3e5d02ee 4104a6eb33333334 49 49
-79 45273b86 44cf1511 3efda29b be1dbf17 3db29926 3ba17a2f bef21311 3d144551 3efda29b 4104ea759999999a 61 61
-80 c5f2223c c69e84c8 400e1395 bf61d342 3f19745b bf7975f8 beaba94d bde12bd1 400e1395 41052e0000000000 64 64
-81 c66ea3fd 4715cd1f 3e343497 bdb21752 3dc03eac 3e5571e8 bde43602 bd8146c5 3e343497 4105718a66666667 60 60
-82 460cde17 c57bab3e 3f670a05 3dd1fe8c bdc90da6 bcc82aa3 3bf85a74 3df7a3df 3f670a05 4105b514cccccccd 64 64
-83 c6d8d463 c5fd64e4 3dabfc3e 3c3607af 3b8c10dc bd07671e 3b74023f 3c0c1046 3dabfc3e 4105f89f33333334 47 47
-84 46bf2fee 47227922 3fcb1622 be989748 3f193837 3ecbae66 3d033e9e be4da405 3fcb1622 41063c299999999a 64 64
-85 4559feb3 c67f495e 3ebdc64c bd57275c 3d5dc9fa 3d3d315e bcba4721 3dbd9b79 3ebdc64c 41067fb400000001 59 59
-86 c6e47d4f 46a65688 3de725e9 bcd356c4 3cd6c27e 3c8eabc5 bdda1c86 3d2b3e6a 3de725e9 4106c33e66666667 49 49
+67 c654de0a c6a16bbd 3fd3c196 3e79c41d bc9f2a39 bf564e42 3d66dec8 3f330fd7 3fd3c196 4101bff8cccccccd 63 63
+68 c5e244e9 472ab428 3e941aae bcf3df5c 3d974f68 be4c7dc5 bd6421e3 3d85645d 3e941aae 4102038333333334 49 49
+69 461ffc5d c5f0f076 3fc1c6f8 3d4350e9 3e2da5e6 3f1afd38 3ce08078 3e569a06 3fc1c6f8 4102470d9999999a 64 64
+70 c6f93e8a c508a3f6 40f48290 bfe0d77e 3fa99b49 3e868c5b 3e96d3c3 bfe1634a 40f48290 41028a9800000000 64 64
+71 4707ff8a 4712bfa8 4003b0b2 3ee0b3b4 3e4338b8 bf898f1e 3ed143a5 3f7851af 4003b0b2 4102ce2266666667 64 64
+72 c343473e c699e618 3f49d9c1 be00f8ad 3e1052e3 bda06da1 be3626b3 bd24581e 3f49d9c1 410311accccccccd 62 62
+73 c6cb9c28 46e5027b 3f04a515 be6925ba 3e2031e6 3e9ebc50 bea21be8 be777045 3f04a515 4103553733333334 64 64
+74 45f8d146 c3ee97da 3e1c1607 3dad1083 3e758434 3c9e81c6 bd838465 bcd1d1f9 3e1c1607 410398c19999999a 60 60
+75 c6a8a535 c678b762 3f3a609e 3db2d6ba 3d688b20 3d3d2efd 3a77edb1 3e7146e3 3f3a609e 4103dc4c00000000 62 62
+76 46041920 4731cc6d 3f93d20a be8207f9 3d6b56d1 3f04e9c1 be88e2cf bee9c9ef 3f93d20a 41041fd666666667 63 63
+77 45f7b7a4 c642495b 3ea43456 3cf25caa bd440bff 3e995b86 3db02556 bc591b34 3ea43456 41046360cccccccd 63 63
+78 c6ffd51f 46139af3 3e095ef5 389fe920 bc2bd5c7 be044116 3b93fbf5 3c4f1050 3e095ef5 4104a6eb33333334 43 43
+79 45273b86 44cf1511 3f15dfd5 be40643c 3ddbcd1e 3ccd9c9a bf107713 3cd36a97 3f15dfd5 4104ea759999999a 61 61
+80 c5f2223c c69e84c8 3f223d22 bccbd0c1 3c8bc01c be151f7c be3f68ce 3dc05ed5 3f223d22 41052e0000000000 63 63
+81 c66ea3fd 4715cd1f 3e5a691c bb3f6d81 3d4ffcb2 3e9d804b bc918755 3b6c0d48 3e5a691c 4105718a66666667 45 45
+82 460cde17 c57bab3e 3f36a1c5 3dc96f85 bdc2c12f 3cea8220 3d032f9f 3dab74ba 3f36a1c5 4105b514cccccccd 64 64
+83 c6d8d463 c5fd64e4 3f6538b3 bd2eef1f 3dba3446 3ea2d8ae 3caf7634 bdcfce52 3f6538b3 4105f89f33333334 64 64
+84 46bf2fee 47227922 3eb9ea65 bd7ebe6a 3e108ef3 3ec5a34a bd43c3eb bdbc2a12 3eb9ea65 41063c299999999a 52 52
+85 4559feb3 c67f495e 3ebed2e9 bd550401 3d5d8ce8 3d51cb08 bcb64d83 3dbac045 3ebed2e9 41067fb400000001 59 59
+86 c6e47d4f 46a65688 3e7d17e2 bd5930d6 3d780611 3d2b2203 be384318 3d80f249 3e7d17e2 4106c33e66666667 50 50
 87 459b24a2 445f866c 3ea0f2d6 bd945c5d 3bb3cd72 3f07ad1d 3e58a093 be0bd661 3ea0f2d6 410706c8cccccccd 64 64
-88 c67474d1 c68bd752 3ffa4591 3dcd6b8d 3e98b22f bf2a8d82 3e80d0a1 3e90e8fb 3ffa4591 41074a5333333334 64 64
+88 c67474d1 c68bd752 406febe7 3f3a56b8 3eaa6a55 3dc59d96 3dbbba82 3f8c359c 406febe7 41074a5333333334 64 64
 89 c4a9a084 47290e95 3f17cc93 3e85014d 3deea06f 3e8faf9d 3eda08b9 3e051ba4 3f17cc93 41078ddd9999999a 63 63
-90 4602f45a c60180d7 3f02832d bd2d06d8 3d0593a7 be21a2cb bdab6f66 bd91b700 3f02832d 4107d16800000001 62 62
-91 c6f1cee6 44fe4926 3e082fa1 3c5fdeaf bd79aab8 3e64a918 3d28c7e5 bd004653 3e082fa1 410814f266666667 42 42
-92 47172c36 46f9ae0b 3fd04548 3ecf5ec1 be82c128 bed7e82f beb1b4fd 3f1f5a48 3fd04548 4108587ccccccccd 63 63
-93 c529d5ee c690915b 3e5be9ef 3d4cf4f5 3def06fd 3e80428c 3e04135d 3b41b3cb 3e5be9ef 41089c0733333334 45 45
+90 4602f45a c60180d7 3e0928bd bd0dc8ae 3cd50f0d bd0eb642 bde0b28a bcf3001e 3e0928bd 4107d16800000001 43 43
+91 c6f1cee6 44fe4926 3e08cc7c 3c627c14 bd7acb65 3e65d294 3d2a53d1 bd01c71a 3e08cc7c 410814f266666667 42 42
+92 47172c36 46f9ae0b 3dbed379 3ab5b19b 3d83a10c be4f429f bd4ac2da 3ac280a9 3dbed379 4108587ccccccccd 38 38
+93 c529d5ee c690915b 3e58d737 3d532d43 3df32b4d 3e7edddf 3e06fb3f 3b985936 3e58d737 41089c0733333334 45 45
 94 c6a72aaf 46f7ae2c 402d6389 bf86d712 bf903a68 bfb4edc3 3eef99fc bf904181 402d6389 4108df919999999a 64 64
-95 45d4efe4 c4a2dfcb 3e3a0181 bdddfa11 3e14e2f8 3d6454d4 be0312e1 bcfc9cf1 3e3a0181 4109231c00000001 62 62
-96 c6b137fc c641d712 3e8c3856 bda20d14 3e7e3b21 bc8a9e7a 3967216e 3c1a7c21 3e8c3856 410966a666666667 50 50
-97 465c3c7f 47281b8e 3dc8267b bd9130c5 3e58f1e0 bdaa2f46 bcd01efe 3cb02fdf 3dc8267b 4109aa30cccccccd 39 39
-98 45b39c16 c642c746 3e9933ad bbec350b 3d1f35e8 3d82bf22 bd8f77a5 bcc13757 3e9933ad 4109edbb33333334 62 62
-99 c6ecd779 465062e4 3f16f4b8 bd665114 3d46bff0 3e14aad8 be5a8115 bc1bd12e 3f16f4b8 410a31459999999a 63 63
+95 45d4efe4 c4a2dfcb 3e3a02c9 bdddf923 3e14e146 3d6455b3 be031451 bcfc9a5f 3e3a02c9 4109231c00000001 62 62
+96 c6b137fc c641d712 3fbcdab7 bd7dc9be 3e80821a 3ec1b913 bd9986d7 be31401e 3fbcdab7 410966a666666667 64 64
+97 465c3c7f 47281b8e 3e63a0e5 be11c5c3 3ecfcd02 be034a5b bd4c4bc6 3d9002bb 3e63a0e5 4109aa30cccccccd 46 46
+98 45b39c16 c642c746 3e85cf36 3d95f71a 3db49489 3d3f8361 be104a92 bc803f64 3e85cf36 4109edbb33333334 53 53
+99 c6ecd779 465062e4 3e5a5b92 bc27d657 3c974655 3e2960ce bda566de 3ca4abbc 3e5a5b92 410a31459999999a 44 44
