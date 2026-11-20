@@ -85,7 +85,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B169 | One seeded hash for the whole game, the same numbers (the architecture review) | S | done | builder (cloud) |  |  | `docs/backlog/B169-one-seeded-hash-for-the-whole-game-the-same.md` |
 | B170 | The player's intent as data, then the player's file split (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B170-the-player-s-intent-as-data-then-the-player.md` |
 | B171 | A network port and one list of boats (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
-| B172 | The weather's rules out of the sky into the core (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B172-the-weather-s-rules-out-of-the-sky-into-the.md` |
+| B172 | The weather's rules out of the sky into the core (the architecture review) | M | doing | builder (cloud) |  |  | `docs/backlog/B172-the-weather-s-rules-out-of-the-sky-into-the.md` |
 | B173 | The save as a plain snapshot the core can test (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B173-the-save-as-a-plain-snapshot-the-core-can-te.md` |
 | B174 | The view stays out of the raft when swimming beside her after a storm (found by B158) | S | ready | builder (pc) | B158 |  | `docs/backlog/B174-the-view-stays-out-of-the-raft-after-a-storm.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
