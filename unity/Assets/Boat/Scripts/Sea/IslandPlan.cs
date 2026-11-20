@@ -106,7 +106,7 @@ public sealed class IslandPlan
             var p = new IslandPlan
             {
                 kind = IslandKind.High, seed = worldSeed, centre = new Vector2(0f, 300f),
-                radius = 118f, rough = 0.3f, hills = 3, peak = 27f, ridge = Unit(worldSeed, 0, 0, 40) * Mathf.PI,
+                radius = 118f, rough = 0.3f, hills = 3, peak = 27f, ridge = Seeded.Unit(worldSeed, 0, 0, 40) * Mathf.PI,
                 // (The gap is on the north-east: the way the wreck island lies, and the village's dock faces.)
                 reefAt = 190f, gapBearing = 131f,
             };
@@ -254,8 +254,8 @@ public sealed class IslandPlan
         long round = World.Rounds(i, 0.0, Square, World.SquaresAround);
         if (round != 0) return For(worldSeed, (int)(i - round * World.SquaresAround), j)?.Moved(round * World.Around);
         if (i == 0 && j == 0) return Home(worldSeed);
-        if (Unit(worldSeed, i, j, 0) > 0.62f) return null;
-        float U(int k) => Unit(worldSeed, i, j, k);
+        if (Seeded.Unit(worldSeed, i, j, 0) > 0.62f) return null;
+        float U(int k) => Seeded.Unit(worldSeed, i, j, k);
         var p = new IslandPlan
         {
             seed = (int)(U(1) * 1e9f),
@@ -358,7 +358,7 @@ public sealed class IslandPlan
     {
         float outer = reefAt > 0f ? reefAt * 1.25f + 68f : radius * (1f + rough * 1.45f) + 75f;
         half = Mathf.Ceil((outer * stretch + 46f + 10f + 16f) / 8f) * 8f;
-        noiseAt = new Vector2(Hash(seed, 900) * 4000f, Hash(seed, 901) * 4000f);
+        noiseAt = new Vector2(Seeded.Plan(seed, 900) * 4000f, Seeded.Plan(seed, 901) * 4000f);
     }
 
     /// <summary>The ground's height (world y) at a point: below 0 is under the sea's level.</summary>
@@ -394,7 +394,7 @@ public sealed class IslandPlan
     /// swimmer, from the lagoon to the open sea. In the ground they are channels cut through the reef down to
     /// the lagoon's floor; the reef's own rock is laid over them as a roof (Life/Reef), at the height
     /// <see cref="Shape"/> gives with its tunnels left out.</summary>
-    public int Tunnels => reefAt > 0f ? 1 + (int)(Hash(seed, 229) * 2.99f) : 0;
+    public int Tunnels => reefAt > 0f ? 1 + (int)(Seeded.Plan(seed, 229) * 2.99f) : 0;
 
     /// <summary>The ground's height at a point, how much it is reef or coral there (0..1), how much rock, and
     /// how far inside a shore the point is (m; negative out in the water).</summary>
@@ -438,8 +438,8 @@ public sealed class IslandPlan
             float openDepth = gapDepth;
             for (int i = 0; i <= breaks; i++)
             {
-                float at = i == 0 ? gapBearing : gapBearing + 60f + Hash(seed, 200 + i) * 240f;
-                float width = i == 0 ? gapWidth : Mathf.Lerp(11f, 17f, Hash(seed, 210 + i));
+                float at = i == 0 ? gapBearing : gapBearing + 60f + Seeded.Plan(seed, 200 + i) * 240f;
+                float width = i == 0 ? gapWidth : Mathf.Lerp(11f, 17f, Seeded.Plan(seed, 210 + i));
                 float o = Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(bearing, at)) * Mathf.Deg2Rad * reefR / width * 2f - 0.6f);
                 if (o < open)
                 {
@@ -453,7 +453,7 @@ public sealed class IslandPlan
             if (tunnels)
                 for (int i = 0; i < Tunnels; i++)
                 {
-                    float at = gapBearing + 130f + i * 47f + Hash(seed, 230 + i) * 110f;
+                    float at = gapBearing + 130f + i * 47f + Seeded.Plan(seed, 230 + i) * 110f;
                     float o = Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(bearing, at)) * Mathf.Deg2Rad * reefR / 6f * 2f - 0.55f);
                     if (o < open)
                     {
@@ -511,11 +511,11 @@ public sealed class IslandPlan
             var across = new Vector2(-along.y, along.x);
             for (int i = 0; i < hills; i++)
             {
-                float place = hills > 1 ? Mathf.Lerp(-0.55f, 0.55f, (i + Hash(seed, 300 + i) * 0.6f + 0.2f) / hills) : (Hash(seed, 300) - 0.5f) * 0.3f;
-                var top = centre + (along * place + across * ((Hash(seed, 310 + i) - 0.5f) * 0.35f)) * radius;
+                float place = hills > 1 ? Mathf.Lerp(-0.55f, 0.55f, (i + Seeded.Plan(seed, 300 + i) * 0.6f + 0.2f) / hills) : (Seeded.Plan(seed, 300) - 0.5f) * 0.3f;
+                var top = centre + (along * place + across * ((Seeded.Plan(seed, 310 + i) - 0.5f) * 0.35f)) * radius;
                 // The middle hills are the highest; each has its own breadth.
-                float share = Mathf.Lerp(0.5f, 1f, Hash(seed, 320 + i)) * (1f - 0.5f * Mathf.Abs(place));
-                float wide = radius * Mathf.Lerp(0.28f, 0.44f, Hash(seed, 330 + i)) * (hills == 1 ? 1.5f : 1f);
+                float share = Mathf.Lerp(0.5f, 1f, Seeded.Plan(seed, 320 + i)) * (1f - 0.5f * Mathf.Abs(place));
+                float wide = radius * Mathf.Lerp(0.28f, 0.44f, Seeded.Plan(seed, 330 + i)) * (hills == 1 ? 1.5f : 1f);
                 float k = (xz - top).magnitude / wide;
                 high = Mathf.Max(high, peak * share * Mathf.Exp(-k * k)) + 0.35f * Mathf.Min(high, peak * share * Mathf.Exp(-k * k));
             }
@@ -546,49 +546,22 @@ public sealed class IslandPlan
         float furthest = reefAt > 0f ? reefAt + 30f : radius * (1f + rough) + 80f;
         for (int i = 0; i < rocks; i++)
         {
-            float a = Hash(seed, i) * 360f, rr = Mathf.Lerp(nearest, furthest, Hash(seed, i + 40));
+            float a = Seeded.Plan(seed, i) * 360f, rr = Mathf.Lerp(nearest, furthest, Seeded.Plan(seed, i + 40));
             if (reefAt > 0f && Mathf.Abs(Mathf.DeltaAngle(a, gapBearing)) < 14f) continue; // the gap stays clear
             var from = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), -Mathf.Cos(a * Mathf.Deg2Rad)) * rr;
             // In the island's frame, so the rocks lie round a long island's length too.
             var at = centre + new Vector2(from.x * stretch * ct - from.y * st, from.x * stretch * st + from.y * ct);
-            float across = Mathf.Lerp(3f, 7f, Hash(seed, i + 80));
+            float across = Mathf.Lerp(3f, 7f, Seeded.Plan(seed, i + 80));
             float k = (xz - at).magnitude / across;
             if (k < 1.6f)
             {
                 float t = Mathf.SmoothStep(0f, 1f, k / 1.6f);
-                float top = kind == IslandKind.Islet && Hash(seed, i + 160) < 0.5f ? 1.5f + Hash(seed, i + 120) * 3f : -0.25f - Hash(seed, i + 120) * 0.4f;
+                float top = kind == IslandKind.Islet && Seeded.Plan(seed, i + 160) < 0.5f ? 1.5f + Seeded.Plan(seed, i + 120) * 3f : -0.25f - Seeded.Plan(seed, i + 120) * 0.4f;
                 h = Mathf.Max(h, Mathf.Lerp(top, floor, t));
                 rock = Mathf.Max(rock, 1f - t);
             }
         }
         return h;
-    }
-
-    internal static float Hash(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x27D4EB2Fu ^ (uint)(i + 1) * 0x165667B1u;
-            h ^= h >> 15;
-            h *= 0x85EBCA77u;
-            h ^= h >> 13;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
-
-    // A fixed number in [0, 1) from the world's seed, a square of the map and an index.
-    static float Unit(int seed, int i, int j, int k)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)i * 0x85EBCA77u ^ (uint)j * 0xC2B2AE3Du ^ (uint)(k + 1) * 0x27D4EB2Fu;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
     }
 
     /// <summary>Smooth value noise in about [-0.5, 0.5], fixed by position.</summary>
@@ -601,7 +574,7 @@ public sealed class IslandPlan
         return Mathf.Lerp(Mathf.Lerp(Corner(x, y), Corner(x + 1, y), fx), Mathf.Lerp(Corner(x, y + 1), Corner(x + 1, y + 1), fx), fy) - 0.5f;
     }
 
-    static float Corner(int cx, int cy) => Hash(cx * 73856093 ^ cy * 19349663, 7);
+    static float Corner(int cx, int cy) => Seeded.Plan(cx * 73856093 ^ cy * 19349663, 7);
 }
 
 public sealed class TallLand
@@ -642,10 +615,10 @@ public sealed class TallLand
         weather = weatherFrom.normalized;
         along = new Vector2(weather.y, -weather.x);
         int s = plan.seed;
-        noiseAt = new Vector2(IslandPlan.Hash(s, 900) * 4000f, IslandPlan.Hash(s, 901) * 4000f);
-        peakU = (IslandPlan.Hash(s, 600) - 0.5f) * 180f;
+        noiseAt = new Vector2(Seeded.Plan(s, 900) * 4000f, Seeded.Plan(s, 901) * 4000f);
+        peakU = (Seeded.Plan(s, 600) - 0.5f) * 180f;
         peakV = RidgeOff * HalfWide;
-        float coveU = Mathf.Clamp(peakU + (IslandPlan.Hash(s, 601) < 0.5f ? -1f : 1f) * Mathf.Lerp(60f, 180f, IslandPlan.Hash(s, 602)), -230f, 230f);
+        float coveU = Mathf.Clamp(peakU + (Seeded.Plan(s, 601) < 0.5f ? -1f : 1f) * Mathf.Lerp(60f, 180f, Seeded.Plan(s, 602)), -230f, 230f);
         coveAt = new Vector2(coveU, -HalfWide * Mathf.Sqrt(1f - Sq(coveU / HalfLong)) + CoveBite - CoveRound);
         var peakAt = new Vector2(peakU, peakV);
         var inward = (peakAt - coveAt).normalized;
@@ -655,7 +628,7 @@ public sealed class TallLand
         valleyWay = (springAt - mouth) / valleyLength;
         valleyAcross = new Vector2(-valleyWay.y, valleyWay.x);
         fallsAt = Mathf.Clamp(FallsShare * valleyLength, 90f, 140f);
-        side = IslandPlan.Hash(s, 603) < 0.5f ? -1 : 1;
+        side = Seeded.Plan(s, 603) < 0.5f ? -1 : 1;
         springHigh = Base(World(springAt), out _, out _, out _) - SpringBelow;
         fallsLow = Lower(fallsAt);
         fallsHigh = fallsLow + StepHigh;

@@ -53,8 +53,8 @@ public static class NightStars
     public static Figure Plan(int seed, float latitude)
     {
         var pole = Pole(latitude);
-        var poleStar = Away(pole, Hash(seed, 1) * 360f, PoleStarOff);
-        float line = Hash(seed, 2) * 360f;
+        var poleStar = Away(pole, Seeded.Stars(seed, 1) * 360f, PoleStarOff);
+        float line = Seeded.Stars(seed, 2) * 360f;
         var pointers = new Star[PointerAway.Length];
         float lead = 0f;
         for (int i = 0; i < pointers.Length; i++)
@@ -137,17 +137,5 @@ public static class NightStars
         var toward = east * Mathf.Cos(round * Mathf.Deg2Rad) + up * Mathf.Sin(round * Mathf.Deg2Rad);
         float a = degrees * Mathf.Deg2Rad;
         return (from * Mathf.Cos(a) + toward * Mathf.Sin(a)).normalized;
-    }
-
-    static float Hash(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x2C1B3C6Du ^ (uint)(i + 1) * 0x297A2D39u;
-            h ^= h >> 15;
-            h *= 0x85EBCA77u;
-            h ^= h >> 13;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
     }
 }

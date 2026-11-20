@@ -98,21 +98,7 @@ public static class InlandPlants
         return pieces;
     }
 
-    static float U(IslandPlan plan, int index, int salt) => Unit(plan.seed * 41 + salt * 1559, 1900000 + index);
-
-    static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
+    static float U(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 41 + salt * 1559, 1900000 + index);
 
     static float Share(IslandKind island, Kind kind)
     {

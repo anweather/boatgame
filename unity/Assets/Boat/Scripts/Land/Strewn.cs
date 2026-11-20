@@ -146,17 +146,5 @@ public static class Strewn
         return found;
     }
 
-    static float Unit(int seed, int i, int j, int k)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)i * 0x85EBCA77u ^ (uint)j * 0xC2B2AE3Du ^ (uint)(k + 7) * 0x27D4EB2Fu;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
+    static float Unit(int seed, int i, int j, int k) => Seeded.Unit(seed, i, j, unchecked(k + 6));
 }

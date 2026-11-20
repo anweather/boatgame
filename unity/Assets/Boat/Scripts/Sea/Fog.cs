@@ -233,8 +233,8 @@ public static class Fog
             for (long b = b0 - 1; b <= b0 + 1; b++)
             {
                 long n = a * 7919L + b * 104729L;
-                var at = new Vector2((a + 0.5f + (H(seed, i, j, g, n, 21) - 0.5f) * 0.6f) * Nuclei, (b + 0.5f + (H(seed, i, j, g, n, 22) - 0.5f) * 0.6f) * Nuclei);
-                best = Mathf.Min(best, H(seed, i, j, g, n, 23) * Stagger + (rel - at).magnitude / Grows);
+                var at = new Vector2((a + 0.5f + (Seeded.Fog(seed, i, j, g, n, 21) - 0.5f) * 0.6f) * Nuclei, (b + 0.5f + (Seeded.Fog(seed, i, j, g, n, 22) - 0.5f) * 0.6f) * Nuclei);
+                best = Mathf.Min(best, Seeded.Fog(seed, i, j, g, n, 23) * Stagger + (rel - at).magnitude / Grows);
             }
         return best;
     }
@@ -335,7 +335,7 @@ public static class Fog
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0, hour = pace.DaySeconds / 24.0;
         double lo = (g + phase) * period, hi = lo + period;
         float least = Mathf.Min(pace[FogLeast], pace[FogMost]), most = Mathf.Max(pace[FogLeast], pace[FogMost]);
-        float lasts = Mathf.Lerp(least, most, H(seed, i, j, g, 0, 11)) * 60f, lead = pace[FogSignMinutes] * 60f;
+        float lasts = Mathf.Lerp(least, most, Seeded.Fog(seed, i, j, g, 0, 11)) * 60f, lead = pace[FogSignMinutes] * 60f;
         float need = ArriveMost + lasts + Clears;
         double quiet = Storms.QuietSeconds(pace);
         double from = lo - hour - lead - Look;
@@ -369,13 +369,13 @@ public static class Fog
         for (int k = 1; k < n; k++)
         {
             if (!wet[k - 1] || wet[k]) continue;
-            double start = from + k * Look + H(seed, i, j, g, k, 13) * AfterRain * hour;
+            double start = from + k * Look + Seeded.Fog(seed, i, j, g, k, 13) * AfterRain * hour;
             if (Fits(start)) return Made(start, AfterRainStops);
         }
         double dawn = (System.Math.Ceiling((lo / pace.DaySeconds + pace.startHour / 24.0 - DawnHour / 24.0 - DawnFrom / 24.0)) + DawnHour / 24.0 - pace.startHour / 24.0) * pace.DaySeconds;
         for (; dawn + DawnFrom * hour < hi; dawn += pace.DaySeconds)
         {
-            double start = dawn + (DawnFrom + DawnSpan * H(seed, i, j, g, (long)System.Math.Round(dawn), 14)) * hour;
+            double start = dawn + (DawnFrom + DawnSpan * Seeded.Fog(seed, i, j, g, (long)System.Math.Round(dawn), 14)) * hour;
             for (int m = 0; m <= 4; m++)
                 foreach (int side in new[] { 1, -1 })
                 {
@@ -383,7 +383,7 @@ public static class Fog
                     if ((m > 0 || side > 0) && at >= dawn + DawnFrom * hour && at <= dawn + (DawnFrom + DawnSpan) * hour && Fits(at)) return Made(at, AtDawn);
                 }
         }
-        double want = lo + H(seed, i, j, g, 0, 12) * (hi - lo);
+        double want = lo + Seeded.Fog(seed, i, j, g, 0, 12) * (hi - lo);
         int steps = (int)System.Math.Ceiling((hi - lo) / Look) + 1;
         for (int m = 0; m <= steps; m++)
         {
@@ -396,22 +396,7 @@ public static class Fog
     static Vector2 Where(int seed, long i, long j, float spacing)
     {
         long c = Column(i, j, spacing);
-        return new((float)((i + j * 0.5) * spacing) + (H(seed, c, j, 0, 0, 1) - 0.5f) * 0.3f * spacing, (float)(j * spacing * 0.8660254) + (H(seed, c, j, 0, 0, 2) - 0.5f) * 0.3f * spacing);
-    }
-
-    static float H(int seed, long i, long j, long g, long n, int salt)
-    {
-        unchecked
-        {
-            ulong h = (ulong)seed * 0x9E3779B97F4A7C15UL ^ (ulong)i * 0xC2B2AE3D27D4EB4FUL ^ (ulong)j * 0x165667B19E3779F9UL ^ (ulong)g * 0x27D4EB2F165667C5UL
-                ^ (ulong)n * 0xD6E8FEB86659FD93UL ^ (ulong)(salt + 1) * 0xFF51AFD7ED558CCDUL;
-            h ^= h >> 33;
-            h *= 0xFF51AFD7ED558CCDUL;
-            h ^= h >> 33;
-            h *= 0xC4CEB9FE1A85EC53UL;
-            h ^= h >> 33;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
+        return new((float)((i + j * 0.5) * spacing) + (Seeded.Fog(seed, c, j, 0, 0, 1) - 0.5f) * 0.3f * spacing, (float)(j * spacing * 0.8660254) + (Seeded.Fog(seed, c, j, 0, 0, 2) - 0.5f) * 0.3f * spacing);
     }
 
     static float S(float a, float b, float x)

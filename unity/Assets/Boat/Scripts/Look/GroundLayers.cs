@@ -47,9 +47,9 @@ public static class GroundLayers
         int reach = Mathf.Max(1, Mathf.RoundToInt(HollowReach * 0.5f / step));
         var around = Blur(Blur(ground, n, reach), n, reach);
         var from = weatherFrom.normalized;
-        var wide = new Vector2(Unit(seed, 1) * 1000f, Unit(seed, 2) * 1000f);
-        var near = new Vector2(Unit(seed, 3) * 1000f, Unit(seed, 4) * 1000f);
-        var bare = new Vector2(Unit(seed, 5) * 1000f, Unit(seed, 6) * 1000f);
+        var wide = new Vector2(Seeded.Unit(seed, 1) * 1000f, Seeded.Unit(seed, 2) * 1000f);
+        var near = new Vector2(Seeded.Unit(seed, 3) * 1000f, Seeded.Unit(seed, 4) * 1000f);
+        var bare = new Vector2(Seeded.Unit(seed, 5) * 1000f, Seeded.Unit(seed, 6) * 1000f);
         var map = new Map { corner = new Vector2(-half - step * 0.5f, -half - step * 0.5f), texel = step, width = n, height = n, rgba = new byte[n * n * 4] };
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
@@ -106,19 +106,5 @@ public static class GroundLayers
     {
         float t = Mathf.Clamp01((x - a) / (b - a));
         return t * t * (3f - 2f * t);
-    }
-
-    static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
     }
 }

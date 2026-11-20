@@ -131,17 +131,7 @@ public sealed class SwellBend
         return toward * c - across * (side * s);
     }
 
-    public static float BentPhase(in Island island, float side)
-    {
-        unchecked
-        {
-            uint h = (uint)island.seed * 0x9E3779B1u ^ (side > 0f ? 0x85EBCA77u : 0xC2B2AE3Du);
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            return (h & 0xFFFFFF) / 16777216f * 6.2831853f;
-        }
-    }
+    public static float BentPhase(in Island island, float side) => Seeded.Side(island.seed, side > 0f) * 6.2831853f;
 
     public const float OrdinaryWave = 0f, FarSwellWave = 1f;
 

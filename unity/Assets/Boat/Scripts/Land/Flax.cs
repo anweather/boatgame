@@ -36,14 +36,14 @@ public static class Flax
         for (float z = -reach; z < reach; z += cell)
             for (float x = -reach; x < reach; x += cell, index++)
             {
-                var xz = plan.centre + new Vector2(x + (Islands.Unit(plan.seed, 310000 + index) - 0.5f) * cell, z + (Islands.Unit(plan.seed, 350000 + index) - 0.5f) * cell);
+                var xz = plan.centre + new Vector2(x + (Seeded.Unit(plan.seed, 310000 + index) - 0.5f) * cell, z + (Seeded.Unit(plan.seed, 350000 + index) - 0.5f) * cell);
                 if ((xz - plan.centre).magnitude > landTo) continue;
                 float h = plan.Shape(xz, out _, out float rock, out float ashore);
                 if (h < 0.8f || h > 4f || ashore < 6f || ashore > 45f || rock > 0.2f) continue;
                 float dx = plan.Height(xz + new Vector2(1.5f, 0f)) - plan.Height(xz - new Vector2(1.5f, 0f));
                 float dz = plan.Height(xz + new Vector2(0f, 1.5f)) - plan.Height(xz - new Vector2(0f, 1.5f));
                 if (Mathf.Sqrt(dx * dx + dz * dz) / 3f > 0.35f) continue;
-                found.Add((Islands.Unit(plan.seed, 390000 + index), new Vector3(xz.x, h, xz.y)));
+                found.Add((Seeded.Unit(plan.seed, 390000 + index), new Vector3(xz.x, h, xz.y)));
             }
         found.Sort((a, b) => a.order.CompareTo(b.order));
         foreach (var (_, at) in found)
@@ -110,10 +110,10 @@ public static class Flax
         var tris = new List<int>();
         for (int i = 0; i < blades; i++)
         {
-            float a = i * 2.39996f, lean = Mathf.Lerp(0.18f, 0.55f, Islands.Unit(7, i)), tall = Mathf.Lerp(1.4f, 2.1f, Islands.Unit(11, i));
+            float a = i * 2.39996f, lean = Mathf.Lerp(0.18f, 0.55f, Seeded.Unit(7, i)), tall = Mathf.Lerp(1.4f, 2.1f, Seeded.Unit(11, i));
             var out_ = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
             var across = Vector3.Cross(Vector3.up, out_);
-            var foot = out_ * Mathf.Lerp(0.05f, 0.22f, Islands.Unit(13, i));
+            var foot = out_ * Mathf.Lerp(0.05f, 0.22f, Seeded.Unit(13, i));
             var tip = foot + out_ * lean + Vector3.up * tall;
             int b = verts.Count;
             verts.Add(foot - across * 0.035f);

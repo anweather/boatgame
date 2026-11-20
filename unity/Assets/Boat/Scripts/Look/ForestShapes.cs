@@ -35,7 +35,7 @@ public static class ForestShapes
         float[] rings = whole ? new[] { 0f, 0.8f, 2.5f, 6f, 11f, 16f, crown, crown + 3f } : new[] { 0f, 8f, crown + 3f };
         Trunk(s, sides, rings, y => r * (1f - 0.4f * y / TimberHeight) * (y < 2.5f ? 1f + 0.5f * (1f - y / 2.5f) * (1f - y / 2.5f) : 1f), y => Vector2.zero, (y, a) => TrunkColour(y, a, 11), 3);
         if (whole)
-            for (int f = 0; f < 5; f++) Buttress(s, f * 72f + 17f, r, Mathf.Lerp(1.9f, 2.8f, Unit(11, f)), Mathf.Lerp(2.4f, 3.6f, Unit(12, f)));
+            for (int f = 0; f < 5; f++) Buttress(s, f * 72f + 17f, r, Mathf.Lerp(1.9f, 2.8f, Seeded.Short(11, f)), Mathf.Lerp(2.4f, 3.6f, Seeded.Short(12, f)));
         Crown(s, 21, crown, TimberHeight, whole ? 8 : 4, whole ? 5.6f : 6.8f, 4.4f, whole ? 8 : 5, whole ? 5 : 3);
         Fit(s, TimberHeight);
         return s;
@@ -114,7 +114,7 @@ public static class ForestShapes
             for (int i = 0; i <= sides; i++)
             {
                 float a = 2f * Mathf.PI * i / sides;
-                float bump = 1f + 0.08f * (Unit(seed * 97 + j, i % sides) - 0.5f);
+                float bump = 1f + 0.08f * (Seeded.Short(seed * 97 + j, i % sides) - 0.5f);
                 var n = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 s.verts.Add(new Vector3(o.x, y, o.y) + n * r * bump);
                 s.normals.Add(n);
@@ -159,9 +159,9 @@ public static class ForestShapes
             }
             else
             {
-                float a = 2f * Mathf.PI * (h + Unit(seed, h) * 0.6f) / (heaps - 1);
-                at = new Vector3(Mathf.Cos(a) * spread, Mathf.Lerp(from + size * 0.4f, to - size * 0.5f, Unit(seed + 1, h)), Mathf.Sin(a) * spread);
-                r = size * Mathf.Lerp(0.7f, 1f, Unit(seed + 2, h));
+                float a = 2f * Mathf.PI * (h + Seeded.Short(seed, h) * 0.6f) / (heaps - 1);
+                at = new Vector3(Mathf.Cos(a) * spread, Mathf.Lerp(from + size * 0.4f, to - size * 0.5f, Seeded.Short(seed + 1, h)), Mathf.Sin(a) * spread);
+                r = size * Mathf.Lerp(0.7f, 1f, Seeded.Short(seed + 2, h));
             }
             Heap(s, at, r, round, up, seed * 13 + h);
         }
@@ -175,11 +175,11 @@ public static class ForestShapes
             {
                 float a = 2f * Mathf.PI * i / round, b = Mathf.PI * ((float)j / up - 0.5f);
                 var n = new Vector3(Mathf.Cos(b) * Mathf.Cos(a), Mathf.Sin(b), Mathf.Cos(b) * Mathf.Sin(a));
-                float lump = 1f + 0.22f * (Unit(seed, j * (round + 1) + i % round) - 0.5f);
+                float lump = 1f + 0.22f * (Seeded.Short(seed, j * (round + 1) + i % round) - 0.5f);
                 var p = at + new Vector3(n.x * r, n.y * r * 0.62f, n.z * r) * lump;
                 s.verts.Add(p);
                 s.normals.Add(n);
-                var col = Color.Lerp(Leaves, LeavesLit, Mathf.Clamp01(n.y * 0.6f + 0.4f * Unit(seed + 5, i)));
+                var col = Color.Lerp(Leaves, LeavesLit, Mathf.Clamp01(n.y * 0.6f + 0.4f * Seeded.Short(seed + 5, i)));
                 s.colors.Add(col);
             }
         for (int j = 0; j < up; j++)
@@ -194,7 +194,7 @@ public static class ForestShapes
     static Color TrunkColour(float y, float a, int seed)
     {
         var bark = Color.Lerp(BarkFoot, Bark, Mathf.Clamp01(y / 4f));
-        float patch = Unit(seed, Mathf.FloorToInt(y / 3f) * 17 + Mathf.FloorToInt(a * 2f));
+        float patch = Seeded.Short(seed, Mathf.FloorToInt(y / 3f) * 17 + Mathf.FloorToInt(a * 2f));
         return patch > 0.7f ? Color.Lerp(bark, Lichen, 0.6f) : bark;
     }
 
@@ -203,17 +203,5 @@ public static class ForestShapes
         int band = Mathf.FloorToInt(a / (2f * Mathf.PI) * 9f + 0.5f) % 9;
         bool weeps = (band == 2 || band == 6) && y > 0.8f && y < 8f;
         return weeps ? Amber : Color.Lerp(BarkFoot, ResinBark, Mathf.Clamp01(y / 3f));
-    }
-
-    static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
     }
 }

@@ -67,6 +67,9 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   `dotnet test core` proves it without an Editor; the component, the mesh,
   the drawing and the physics only call it (`HullPlan` and `HullShape`,
   `Colony` and `Birds`). The list: `../tools/CLAUDE.md`, ".NET build".
+- **A number from the seed comes from `Seeded`** (`Scripts/Sea/Seeded.cs`,
+  B169), never a new private hash; a new variant goes there, with its old
+  copy beside it in `core/Tests/SeededTests.cs` if it replaces one.
 - **Frame rate is judged on a build** (`tools/bench.mjs`), never in the Editor.
 - **Tools that draw or measure frames take the graphics lock**
   (`../tools/CLAUDE.md`); stop only your own clone's Editor and build.

@@ -20,7 +20,7 @@ public class FlaxStand : MonoBehaviour
         var go = new GameObject("Flax stand") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         go.transform.SetParent(island, false);
         go.transform.position = at - Vector3.up * 0.05f;
-        go.transform.rotation = Quaternion.Euler(0f, Islands.Unit((int)key, index) * 360f, 0f);
+        go.transform.rotation = Quaternion.Euler(0f, Seeded.Unit((int)key, index) * 360f, 0f);
         go.AddComponent<MeshFilter>().sharedMesh = Flax.Shape();
         var stand = go.AddComponent<FlaxStand>();
         stand.drawn = go.AddComponent<MeshRenderer>();

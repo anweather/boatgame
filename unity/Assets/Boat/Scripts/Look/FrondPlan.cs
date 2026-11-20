@@ -22,37 +22,37 @@ public static class FrondPlan
         public bool torn;
     }
 
-    public static int Count(int seed) => 9 + Mathf.FloorToInt(PalmPlan.Unit(seed, 2) * 4f);
+    public static int Count(int seed) => 9 + Mathf.FloorToInt(Seeded.Unit(seed, 2) * 4f);
 
-    public static int DeadCount(int seed) => Mathf.FloorToInt(PalmPlan.Unit(seed, 3) * 2.6f);
+    public static int DeadCount(int seed) => Mathf.FloorToInt(Seeded.Unit(seed, 3) * 2.6f);
 
     public static Frond Of(int seed, float height, int f)
     {
         int count = Count(seed);
         bool dead = f >= count - DeadCount(seed);
-        float way = (f + PalmPlan.Unit(seed, 10 + f) * 0.6f) / count * Mathf.PI * 2f;
-        float stand = PalmPlan.Unit(seed, 30 + f);
-        float tear = PalmPlan.Unit(seed, 110 + f);
+        float way = (f + Seeded.Unit(seed, 10 + f) * 0.6f) / count * Mathf.PI * 2f;
+        float stand = Seeded.Unit(seed, 30 + f);
+        float tear = Seeded.Unit(seed, 110 + f);
         if (dead)
             return new Frond
             {
                 way = way,
                 rise = Mathf.Lerp(-1.3f, -1.0f, stand),
-                length = height * Mathf.Lerp(0.3f, 0.42f, PalmPlan.Unit(seed, 50 + f)) + 0.5f,
-                droop = Mathf.Lerp(1.3f, 1.8f, PalmPlan.Unit(seed, 90 + f)),
-                age = DeadAge + 0.05f * PalmPlan.Unit(seed, 70 + f),
+                length = height * Mathf.Lerp(0.3f, 0.42f, Seeded.Unit(seed, 50 + f)) + 0.5f,
+                droop = Mathf.Lerp(1.3f, 1.8f, Seeded.Unit(seed, 90 + f)),
+                age = DeadAge + 0.05f * Seeded.Unit(seed, 70 + f),
                 damage = Mathf.Lerp(0.3f, 0.6f, tear),
                 dead = true,
             };
         float rise = Mathf.Lerp(-0.25f, 1.1f, stand);
-        bool old = stand < 0.22f && PalmPlan.Unit(seed, 130 + f) < 0.65f;
+        bool old = stand < 0.22f && Seeded.Unit(seed, 130 + f) < 0.65f;
         return new Frond
         {
             way = way,
             rise = rise,
-            length = height * Mathf.Lerp(0.36f, 0.5f, PalmPlan.Unit(seed, 50 + f)) + 0.6f,
-            droop = Mathf.Lerp(0.75f, 1.35f, PalmPlan.Unit(seed, 90 + f)) + (1f - stand) * 0.25f,
-            age = old ? Mathf.Lerp(0.55f, 0.8f, PalmPlan.Unit(seed, 70 + f)) : Mathf.Lerp(0.02f, 0.38f, (1f - stand) * 0.6f + PalmPlan.Unit(seed, 70 + f) * 0.4f),
+            length = height * Mathf.Lerp(0.36f, 0.5f, Seeded.Unit(seed, 50 + f)) + 0.6f,
+            droop = Mathf.Lerp(0.75f, 1.35f, Seeded.Unit(seed, 90 + f)) + (1f - stand) * 0.25f,
+            age = old ? Mathf.Lerp(0.55f, 0.8f, Seeded.Unit(seed, 70 + f)) : Mathf.Lerp(0.02f, 0.38f, (1f - stand) * 0.6f + Seeded.Unit(seed, 70 + f) * 0.4f),
             damage = tear * tear * 0.45f + (old ? 0.1f : 0f),
             dead = false,
         };
@@ -61,14 +61,14 @@ public static class FrondPlan
     public static Leaflet LeafletOf(int seed, int f, int side, int k, int n, Frond frond)
     {
         int key = 1000 + f * 997 + (side > 0 ? 499 : 0);
-        float along = (k + 0.5f + (PalmPlan.Unit(seed, key + k) - 0.5f) * 0.5f) / n;
+        float along = (k + 0.5f + (Seeded.Unit(seed, key + k) - 0.5f) * 0.5f) / n;
         float profile = Mathf.Pow(Mathf.Sin(Mathf.PI * (0.06f + 0.9f * along)), 0.8f);
-        float length = frond.length * 0.24f * profile * Mathf.Lerp(0.82f, 1.08f, PalmPlan.Unit(seed, key + 200 + k));
+        float length = frond.length * 0.24f * profile * Mathf.Lerp(0.82f, 1.08f, Seeded.Unit(seed, key + 200 + k));
         int run = k / 3;
-        bool gone = PalmPlan.Unit(seed, key + 400 + run) < frond.damage * 0.55f;
-        bool torn = !gone && PalmPlan.Unit(seed, key + 300 + k) < frond.damage;
+        bool gone = Seeded.Unit(seed, key + 400 + run) < frond.damage * 0.55f;
+        bool torn = !gone && Seeded.Unit(seed, key + 300 + k) < frond.damage;
         if (torn) length *= 0.5f;
-        float age = Mathf.Clamp01(frond.age + (PalmPlan.Unit(seed, key + 100 + k) - 0.5f) * 0.1f);
+        float age = Mathf.Clamp01(frond.age + (Seeded.Unit(seed, key + 100 + k) - 0.5f) * 0.1f);
         return new Leaflet { along = along, length = gone ? 0f : length, age = age, torn = torn };
     }
 

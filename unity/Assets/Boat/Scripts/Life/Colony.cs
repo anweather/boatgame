@@ -84,7 +84,7 @@ public sealed class Colony
             if (!lives) continue;
             int k = System.Array.IndexOf(BirdKind.All, kind);
             var c = new Colony { kind = kind, island = island, seed = island.seed * 31 + k * 977 + 5 };
-            c.count = kind.fewest + Mathf.FloorToInt(Unit(c.seed, 0, 0) * (kind.most - kind.fewest + 0.99f));
+            c.count = kind.fewest + Mathf.FloorToInt(Seeded.Unit(c.seed, 0, 0) * (kind.most - kind.fewest + 0.99f));
             if (island.kind == IslandKind.Cay || island.kind == IslandKind.Islet) c.count = Mathf.Max(kind.fewest, c.count * 2 / 3);
             if (island.kind == IslandKind.Tall) c.count *= CliffColony;
             if (c.FindRoost()) into.Add(c);
@@ -198,8 +198,8 @@ public sealed class Colony
 
     void GroundOn(long day, out float way, out float far)
     {
-        float nearest = island.half + 220f, furthest = Far, u = Unit(seed, (int)day, 2);
-        way = Unit(seed, (int)day, 1) * Mathf.PI * 2f;
+        float nearest = island.half + 220f, furthest = Far, u = Seeded.Unit(seed, (int)day, 2);
+        way = Seeded.Unit(seed, (int)day, 1) * Mathf.PI * 2f;
         far = kind.pirate ? Mathf.Lerp(nearest, Mathf.Min(nearest + kind.range * 0.12f, furthest), u) : Mathf.Lerp(Mathf.Min(Mathf.Max(nearest, kind.range * 0.4f), furthest), furthest, u);
     }
 
@@ -210,9 +210,9 @@ public sealed class Colony
         float alarm = hunter.Alarm(hour, clock, storm);
         alarm *= Mathf.SmoothStep(0f, 1f, (260f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 220f);
         if (alarm <= 0.01f) return now;
-        float wide = Mathf.Lerp(10f, 38f, Unit(seed, bird + 1, 16));
-        float turn = (float)(clock * (kind.speed * 1.2f / wide) % (Mathf.PI * 2.0)) * (Unit(seed, bird + 1, 19) < 0.5f ? 1f : -1f) + Unit(seed, bird + 1, 17) * Mathf.PI * 2f;
-        var up = new Vector3(roost.x + Mathf.Cos(turn) * wide, roost.y + Mathf.Lerp(8f, 30f, Unit(seed, bird + 1, 18)), roost.z + Mathf.Sin(turn) * wide);
+        float wide = Mathf.Lerp(10f, 38f, Seeded.Unit(seed, bird + 1, 16));
+        float turn = (float)(clock * (kind.speed * 1.2f / wide) % (Mathf.PI * 2.0)) * (Seeded.Unit(seed, bird + 1, 19) < 0.5f ? 1f : -1f) + Seeded.Unit(seed, bird + 1, 17) * Mathf.PI * 2f;
+        var up = new Vector3(roost.x + Mathf.Cos(turn) * wide, roost.y + Mathf.Lerp(8f, 30f, Seeded.Unit(seed, bird + 1, 18)), roost.z + Mathf.Sin(turn) * wide);
         now.at = Vector3.Lerp(now.at, up, alarm);
         now.doing = BirdDoing.Alarmed;
         now.perched = false;
@@ -220,7 +220,7 @@ public sealed class Colony
         return now;
     }
 
-    public float Hunt => 75f + 45f * Unit(seed, 0, 5);
+    public float Hunt => 75f + 45f * Seeded.Unit(seed, 0, 5);
 
     public float Alarm(float hour, double clock, float storm)
     {
@@ -245,7 +245,7 @@ public sealed class Colony
         return began >= leave + StreamHours && began <= Depart(bird) - 9f / Hour;
     }
 
-    float U(int bird, int k) => Unit(seed, bird + 1, k);
+    float U(int bird, int k) => Seeded.Unit(seed, bird + 1, k);
 
     float Leave(int bird) => kind.leave + U(bird, 2) * 0.9f;
 
@@ -394,20 +394,5 @@ public sealed class Colony
         if (phase < fish + flight) return new BirdAt { at = Way(bird, spot, ground, 1f - (phase - fish) / flight), doing = BirdDoing.Carrying };
         if (phase < fish + flight + nest) return Sitting(spot, BirdDoing.AtNest);
         return new BirdAt { at = Way(bird, spot, ground, (phase - fish - flight - nest) / flight), doing = BirdDoing.Outbound };
-    }
-
-    // A fixed number in [0, 1) from a seed and two indices (no randomness, D2).
-    static float Unit(int seed, int i, int k)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u ^ (uint)(k + 1) * 0xC2B2AE3Du;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
     }
 }

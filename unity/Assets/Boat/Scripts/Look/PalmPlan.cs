@@ -43,11 +43,11 @@ public static class PalmPlan
 
     public static Vector3 LeanWay(int seed)
     {
-        float way = Unit(seed, 0) * Mathf.PI * 2f;
+        float way = Seeded.Unit(seed, 0) * Mathf.PI * 2f;
         return new Vector3(Mathf.Cos(way), 0f, Mathf.Sin(way));
     }
 
-    public static float Lean(int seed, float height) => height * Mathf.Lerp(0.08f, 0.38f, Unit(seed, 1));
+    public static float Lean(int seed, float height) => height * Mathf.Lerp(0.08f, 0.38f, Seeded.Unit(seed, 1));
 
     public static Vector3 Spine(int seed, float height, float t) => LeanWay(seed) * (Lean(seed, height) * (1f - (1f - t) * (1f - t))) + Vector3.up * (height * t);
 
@@ -112,20 +112,6 @@ public static class PalmPlan
             map.rg[k * 2 + 1] = (byte)Mathf.RoundToInt(Mathf.Min(crown[k], CrownDeep * Most) * 255f);
         }
         return map;
-    }
-
-    public static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
     }
 
     static float Fade(float x) => x >= 1f ? 0f : (1f - x * x) * (1f - x * x);

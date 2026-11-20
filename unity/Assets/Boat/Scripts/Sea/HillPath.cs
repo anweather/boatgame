@@ -341,7 +341,7 @@ public sealed class HillPath
             var aim = toTop * Mathf.Cos(swing) + new Vector2(-toTop.y, toTop.x) * Mathf.Sin(swing);
             var way = aim;
             float rise = Vector2.Dot(grad, aim);
-            float longest = Mathf.Lerp(20f, 38f, Unit(plan.seed, turns));
+            float longest = Mathf.Lerp(20f, 38f, Seeded.Path(plan.seed, turns));
             if (Mathf.Abs(rise) > g && !approach)
             {
                 way = Traverse(grad, aim, g * Mathf.Sign(rise), s);
@@ -384,18 +384,6 @@ public sealed class HillPath
             else if ((sinceNearer += Step) > 220f) return null;
         }
         return null;
-    }
-
-    static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x2C1B3C6Du ^ (uint)(i + 7) * 0x9E3779B1u;
-            h ^= h >> 15;
-            h *= 0x297A2D39u;
-            h ^= h >> 13;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
     }
 
     static Vector2 Traverse(Vector2 grad, Vector2 toward, float grade, int side)

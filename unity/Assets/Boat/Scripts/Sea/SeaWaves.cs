@@ -111,18 +111,18 @@ public sealed partial class SeaWaves
         if (hasBank && bankSeed == seed) return;
         for (int b = 0; b < Bands; b++)
         {
-            float turn = Hash(seed, 1000 + b);
+            float turn = Seeded.Unit(seed, 1000 + b);
             int ways = BandWays(b);
             for (int w = 0; w < ways; w++)
             {
                 int i = BandStart(b) + w;
                 // Nudged off the even grid of lengths and ways, so the sea has no regular beat.
-                float length = BandLength(b + (Hash(seed, 2000 + i) - 0.5f) * 0.7f);
-                float angle = (w + turn + (Hash(seed, 3000 + i) - 0.5f) * 0.7f) * (360f / ways);
+                float length = BandLength(b + (Seeded.Unit(seed, 2000 + i) - 0.5f) * 0.7f);
+                float angle = (w + turn + (Seeded.Unit(seed, 3000 + i) - 0.5f) * 0.7f) * (360f / ways);
                 var (dir, k) = AroundTheWorld(length, angle);
                 bankLength[i] = 2f * Mathf.PI / k;
                 bankAngle[i] = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-                bank[i] = new Wave { dir = dir, k = k, omega = Mathf.Sqrt(Gravity * k), phase0 = Hash(seed, 4000 + i) * 6.2831853f };
+                bank[i] = new Wave { dir = dir, k = k, omega = Mathf.Sqrt(Gravity * k), phase0 = Seeded.Unit(seed, 4000 + i) * 6.2831853f };
             }
         }
         bankSeed = seed;
@@ -221,9 +221,9 @@ public sealed partial class SeaWaves
         {
             float a = weather.swellHeight * 0.5f;
             float angle = weather.swellToward.sqrMagnitude > 1e-6f ? Mathf.Atan2(weather.swellToward.y, weather.swellToward.x) * Mathf.Rad2Deg : 0f;
-            AddSwell(angle, weather.swellLength, a * 0.84f, Hash(bankSeed, 99));
-            AddSwell(angle + 6f, weather.swellLength * 1.12f, a * 0.42f, Hash(bankSeed, 98));
-            AddSwell(angle - 5f, weather.swellLength * 0.9f, a * 0.35f, Hash(bankSeed, 97));
+            AddSwell(angle, weather.swellLength, a * 0.84f, Seeded.Unit(bankSeed, 99));
+            AddSwell(angle + 6f, weather.swellLength * 1.12f, a * 0.42f, Seeded.Unit(bankSeed, 98));
+            AddSwell(angle - 5f, weather.swellLength * 0.9f, a * 0.35f, Seeded.Unit(bankSeed, 97));
         }
 
         // The bank's waves, highest first.
@@ -456,12 +456,12 @@ public sealed partial class SeaWaves
         double hours = weather / 3600.0;
         var steering = WeatherCells.Steering(seed);
         float angle = Mathf.Atan2(steering.y, steering.x) * Mathf.Rad2Deg
-            + Mathf.Lerp(-SwellTurn, SwellTurn, Hash(seed, 5000))
-            + SwellWander * Wander(hours, SwellWanderHours, Hash(seed, 5001))
-            + SwellRipple * Wander(hours, SwellRippleHours, Hash(seed, 5002));
+            + Mathf.Lerp(-SwellTurn, SwellTurn, Seeded.Unit(seed, 5000))
+            + SwellWander * Wander(hours, SwellWanderHours, Seeded.Unit(seed, 5001))
+            + SwellRipple * Wander(hours, SwellRippleHours, Seeded.Unit(seed, 5002));
         float r = angle * Mathf.Deg2Rad;
-        float height = SwellHeight + SwellHeightWander * Wander(hours, SwellHeightHours, Hash(seed, 5003));
-        float length = SwellLength + SwellLengthWander * Wander(hours, SwellLengthHours, Hash(seed, 5004));
+        float height = SwellHeight + SwellHeightWander * Wander(hours, SwellHeightHours, Seeded.Unit(seed, 5003));
+        float length = SwellLength + SwellLengthWander * Wander(hours, SwellLengthHours, Seeded.Unit(seed, 5004));
         return (new Vector2(Mathf.Cos(r), Mathf.Sin(r)), height, length);
     }
 
@@ -478,21 +478,6 @@ public sealed partial class SeaWaves
     }
 
     public static float Period(float wavelength) => Mathf.Sqrt(2f * Mathf.PI * Mathf.Max(wavelength, 1f) / Gravity);
-
-    // A fixed number in [0, 1) from the seed and an index (no randomness, D2).
-    static float Hash(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
 }
 
 /// <summary>The weather the sea is built from: the wind here and the swell from far away.</summary>
