@@ -279,5 +279,5 @@ Shader "Boat/Land"
             ENDHLSL
         }
     }
-    Fallback "Boat/Far Island"
+    Fallback "Boat/Forest Tree"
 }

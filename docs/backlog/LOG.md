@@ -4692,3 +4692,34 @@ entry is in `docs/backlog/README.md`.
   scene rebuild moves the PC's quick scripted run (the builder renumbers the scene's objects), so a task that must add
   to the scene will move the kept numbers without a change in play. The Editor hung once after a compile ("ready",
   answering nothing): killed by its pid, reopened.
+
+## B150 The tall forest drawn: timber trees, resin trees and windfalls (2026-11-20, Done)
+
+- Did: drew B150's plan (merged earlier today). `ForestShapes` (core) makes the shapes from numbers: a timber tree
+  (straight grey trunk, five buttress roots at its foot, a high dark crown of heaped lumps from 0.6 of its height;
+  740 triangles whole, 110 plain), a resin tree (thick gnarled trunk weeping two bands of glossy amber resin, a wide
+  low crown; 642 and 120), a windfall (mossy on top, its root plate; 48 and 30), and where each tree stands.
+  `ForestStand` draws them from a buffer of their places (`ForestTree.shader`, `RenderMeshPrimitives`: a build strips
+  instancing variants no material asks for), in 64 m squares, whole and shadow-casting within 240 m, plain to the
+  1.2 km where the far shape (B148) takes over; the ground under them shaded by their crowns (the palms' shade map);
+  trunks and logs solid (a capsule each). No scene change: the material is made at run time (`Land.shader`'s fallback
+  chain carries the shader into the build). Two bench views added, `forest-under` and `forest-sea`. The core's
+  Quaternion stand-in gained `FromToRotation` and `LookRotation`. The cloud cap fades out within about 1 km (seen
+  close, its heaps showed as smooth sheets).
+- Proved: counts and places for seed 1 were the plan's (its log entry: 2,852 timber, 36 resin, 5 windfalls, none in
+  the water, on the way or the landing, the same every run). Pictures under the canopy (up the valley, up into the
+  crowns, in the afternoon sun), at the forest's edge from the landing, from the sea 450 m and 1 km off, before and
+  after (`docs/backlog/pictures/B150/`, `tools/forest-trees-views.txt`): before, bare grass hills; after, tall grey
+  trunks with buttresses under a closed dark canopy, dim under it with the sun's patches on the floor, and from the
+  sea a dark forest over a band of trunks at the shore; the hand-over at 1.2 km now matches the far shape in outline
+  and darkness. `ForestShapeTests` (core, 5): cheap enough, timber as tall as its plan with buttresses three times its
+  trunk's width, resin weeping amber that shines, each windfall as long as its log, the same every run. Frame rate,
+  median of three, 2560x1440, 20 s a view, the Editor closed: island 296.8 (the tip 294.7), forest-under 327.1,
+  forest-sea 293.0 (new views; about the island view's).
+- Layers: lint (no errors); compile; EditMode tests (all passed); `dotnet test core` 299 passed; the build; the quick
+  scripted run as kept (5362e66f1975, line 0 upright at 11 degrees, no errors in the log); frame rate (above). Two
+  players skipped: run on B148 an hour before, and nothing shared changed.
+- Not proved: how it looks to a person. Close to, the buttresses are flat blades and the near trunk a big plain cone;
+  the ground under the forest is still the home island's bright grass and brown rock (B149, its ground, will make it
+  black sand, dark rock, moss and fern); the cliffs are brown near and grey far until B149. No crowns sway in the wind.
+- Found on the way: none beyond B148's.

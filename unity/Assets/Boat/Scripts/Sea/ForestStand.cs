@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The forest island's trees in the scene (B150): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (and casting the canopy's shadows), plain past it, none in a square out of the view unless it is near enough to shade it. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
+public sealed class ForestStand
+{
+    public const float Whole = 240f, Square = 64f, ShadeNear = 120f, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f;
+    const int Kinds = 3;
+    static readonly int TreesId = Shader.PropertyToID("_Trees");
+
+    sealed class Patch
+    {
+        public Bounds bounds;
+        public readonly List<Matrix4x4>[] kinds = { new(), new(), new() };
+    }
+
+    static Mesh[] whole, plain;
+    readonly List<Patch> patches = new();
+    readonly Material material;
+    readonly List<Matrix4x4>[] near = { new(), new(), new() }, far = { new(), new(), new() };
+    readonly Plane[] planes = new Plane[6];
+    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * 2];
+    readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * 2];
+    Bounds extent;
+
+    public int Count { get; }
+
+    public ForestStand(IslandPlan plan, List<ForestTrees.Tree> trees, Material material)
+    {
+        this.material = material;
+        Shapes();
+        extent = new Bounds(new Vector3(plan.centre.x, 0f, plan.centre.y), Vector3.one);
+        var bySquare = new Dictionary<long, Patch>();
+        foreach (var t in trees)
+        {
+            ForestShapes.Stand(t, plan.centre, out var at, out var turn, out var size);
+            long key = ((long)Mathf.FloorToInt(at.x / Square) << 32) ^ (uint)Mathf.FloorToInt(at.z / Square);
+            if (!bySquare.TryGetValue(key, out var p))
+            {
+                p = new Patch { bounds = new Bounds(at, Vector3.zero) };
+                bySquare[key] = p;
+                patches.Add(p);
+            }
+            float reach = t.kind == ForestTrees.Kind.Windfall ? t.height : t.height * 0.45f;
+            p.bounds.Encapsulate(new Bounds((at + new Vector3(t.tip.x - t.foot.x, t.tip.y - t.foot.y, t.tip.z - t.foot.z) * 0.5f), Vector3.one * (reach * 2f + 4f)));
+            p.kinds[(int)t.kind].Add(Matrix4x4.TRS(at, turn, size));
+            extent.Encapsulate(p.bounds);
+            Count++;
+        }
+    }
+
+    public static List<PalmPlan.Standing> Shade(List<ForestTrees.Tree> trees)
+    {
+        var shade = new List<PalmPlan.Standing>();
+        foreach (var t in trees)
+        {
+            if (t.kind == ForestTrees.Kind.Windfall) continue;
+            shade.Add(new PalmPlan.Standing
+            {
+                foot = new Vector2(t.foot.x, t.foot.z),
+                crown = new Vector2(t.tip.x, t.tip.z),
+                footReach = t.Across * FootShade,
+                crownReach = t.kind == ForestTrees.Kind.Resin ? ResinShade : TimberShade,
+            });
+        }
+        return shade;
+    }
+
+    public static void Trunks(Transform parent, IslandPlan plan, List<ForestTrees.Tree> trees)
+    {
+        var root = new GameObject("Trunks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+        root.transform.SetParent(parent, false);
+        foreach (var t in trees)
+        {
+            ForestShapes.Stand(t, plan.centre, out var at, out var turn, out _);
+            var go = new GameObject("Trunk") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+            go.transform.SetParent(root.transform, false);
+            go.transform.SetPositionAndRotation(at, turn);
+            var c = go.AddComponent<CapsuleCollider>();
+            float radius = t.Across * 0.5f;
+            c.radius = radius;
+            if (t.kind == ForestTrees.Kind.Windfall)
+            {
+                c.direction = 2;
+                c.height = t.height;
+                c.center = new Vector3(0f, 0f, t.height * 0.5f);
+            }
+            else
+            {
+                float tall = t.height * (t.kind == ForestTrees.Kind.Resin ? ForestShapes.ResinCrownFrom : ForestShapes.CrownFrom);
+                c.height = tall;
+                c.center = new Vector3(0f, tall * 0.5f, 0f);
+            }
+        }
+    }
+
+    static void Shapes()
+    {
+        if (whole != null && whole[0] != null) return;
+        whole = new[] { Make(ForestShapes.Timber(true), "Timber tree"), Make(ForestShapes.Resin(true), "Resin tree"), Make(ForestShapes.Log(true), "Windfall") };
+        plain = new[] { Make(ForestShapes.Timber(false), "Timber tree, far"), Make(ForestShapes.Resin(false), "Resin tree, far"), Make(ForestShapes.Log(false), "Windfall, far") };
+    }
+
+    static Mesh Make(ForestShapes.Shape s, string name)
+    {
+        var m = new Mesh { name = name, hideFlags = HideFlags.DontSave };
+        m.SetVertices(s.verts);
+        m.SetNormals(s.normals);
+        m.SetColors(s.colors);
+        m.SetTriangles(s.tris, 0);
+        m.RecalculateBounds();
+        return m;
+    }
+
+    public void Draw(Camera cam)
+    {
+        if (material == null || cam == null) return;
+        Shapes();
+        GeometryUtility.CalculateFrustumPlanes(cam, planes);
+        var eye = cam.transform.position;
+        for (int k = 0; k < Kinds; k++)
+        {
+            near[k].Clear();
+            far[k].Clear();
+        }
+        foreach (var p in patches)
+        {
+            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
+            if (away > ShadeNear && !GeometryUtility.TestPlanesAABB(planes, p.bounds)) continue;
+            var into = away < Whole ? near : far;
+            for (int k = 0; k < Kinds; k++) into[k].AddRange(p.kinds[k]);
+        }
+        for (int k = 0; k < Kinds; k++)
+        {
+            Drawn(k, whole[k], near[k], UnityEngine.Rendering.ShadowCastingMode.On);
+            Drawn(Kinds + k, plain[k], far[k], UnityEngine.Rendering.ShadowCastingMode.Off);
+        }
+    }
+
+    void Drawn(int slot, Mesh mesh, List<Matrix4x4> list, UnityEngine.Rendering.ShadowCastingMode shadows)
+    {
+        if (list.Count == 0) return;
+        var buffer = buffers[slot];
+        if (buffer == null || buffer.count < list.Count)
+        {
+            buffer?.Release();
+            buffer = buffers[slot] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(list.Count), 64);
+        }
+        buffer.SetData(list);
+        var block = blocks[slot] ??= new MaterialPropertyBlock();
+        block.SetBuffer(TreesId, buffer);
+        var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+    }
+
+    public void Release()
+    {
+        for (int i = 0; i < buffers.Length; i++)
+        {
+            buffers[i]?.Release();
+            buffers[i] = null;
+        }
+    }
+}

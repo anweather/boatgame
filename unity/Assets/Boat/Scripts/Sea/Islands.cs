@@ -20,6 +20,8 @@ public class Islands : MonoBehaviour
     public Material grass;
     [Tooltip("The palms' trunk and fronds, and the flax's leaves.")]
     public Material palmTrunk, palmLeaf, palmFrond;
+    [System.NonSerialized] Material forestTree;
+    public const string ForestTreeShader = "Boat/Forest Tree";
     [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
     public int seed = 1;
     [Tooltip("An island is built when its ground comes this near the view (m), and dropped past the second distance.")]
@@ -48,6 +50,7 @@ public class Islands : MonoBehaviour
         public Unity.Mathematics.float4[] shore;
         public Unity.Mathematics.float4[] shoreWays;
         public List<PalmGroves.Palm> palms;
+        public List<ForestTrees.Tree> trees;
         public PalmPlan.ShadeMap shade;
         public GroundLayers.Map layers;
         public List<Vector3> flax;
@@ -69,6 +72,7 @@ public class Islands : MonoBehaviour
         public SurfBed bed;
         public MeshCollider collider, rockCollider;
         public GrassShells grass;
+        public ForestStand stand;
         public Renderer[] parts;
         public bool shown = true;
     }
@@ -86,6 +90,7 @@ public class Islands : MonoBehaviour
     {
         Instance = this;
         if (GetComponent<ForestBeacon>() == null) gameObject.AddComponent<ForestBeacon>().hideFlags = HideFlags.DontSave;
+        if (forestTree == null && Shader.Find(ForestTreeShader) is { } trees) forestTree = new Material(trees) { name = ForestTreeShader, hideFlags = HideFlags.DontSave };
         Look(true);
         if (!Application.isPlaying) RenderPipelineManager.beginCameraRendering += DrawnFor;
     }
@@ -119,6 +124,14 @@ public class Islands : MonoBehaviour
         Look(!Application.isPlaying || GameClock.Scripted);
         ShowTall();
         Grass();
+        Trees();
+    }
+
+    void Trees()
+    {
+        var cam = Camera.main;
+        foreach (var b in built.Values)
+            if (b.stand != null && b.root != null && b.shown) b.stand.Draw(cam);
     }
 
     void ShowTall()
@@ -366,6 +379,12 @@ public class Islands : MonoBehaviour
         var clearOf = new List<Vector2>();
         foreach (var p in g.palms) clearOf.Add(p.Foot);
         g.shade = PalmPlan.Map(PalmGroves.Shade(g.palms));
+        if (plan.tall != null)
+        {
+            g.trees = ForestTrees.Place(plan);
+            g.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
+            foreach (var tree in g.trees) clearOf.Add(new Vector2(tree.foot.x, tree.foot.z));
+        }
         foreach (var f in g.flax) clearOf.Add(new Vector2(f.x, f.z) - plan.centre);
         g.rocks = IslandRocks.Build(plan, g.heights, n, step, clearOf);
         if (plan.path != null) Worn(plan, g);
@@ -533,6 +552,11 @@ public class Islands : MonoBehaviour
         lod.SetLODs(new[] { new LOD(1f, nearParts.ToArray()), new LOD(0.5f, farParts.ToArray()) });
         lod.RecalculateBounds();
         lod.SetLODs(new[] { new LOD(Share(lod.size, groundNear), nearParts.ToArray()), new LOD(plan.tall != null ? Share(lod.size, float.MaxValue) : Share(lod.size, drawnTo), farParts.ToArray()) });
+        if (g.trees != null)
+        {
+            b.stand = new ForestStand(plan, g.trees, forestTree);
+            ForestStand.Trunks(b.root.transform, plan, g.trees);
+        }
         if (plan.tall != null) b.parts = b.root.GetComponentsInChildren<Renderer>();
 
         // The depths, a texel a point of the grid.
@@ -654,6 +678,8 @@ public class Islands : MonoBehaviour
             }
         b.root = null;
         b.grass?.Release();
+        b.stand?.Release();
+        b.stand = null;
         b.grass = null;
         if (b.bed.cells.IsCreated) b.bed.cells.Dispose();
         if (b.bed.ways.IsCreated) b.bed.ways.Dispose();

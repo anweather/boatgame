@@ -88,8 +88,25 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   chute or the ledge (seeds 1 to 5), the windfalls on the slope, lying on the ground and reached on foot from the
   landing, the same every run, the cost. Seed 1: 2,852 timber, 36 resin, 5 windfalls on 34.6 ha of land (84
   standing a hectare); timber heights 25.1 / 31.1 / 35.0 m, 121 a hectare in the valley against 99 elsewhere.
-  For the Unity machine: drawing them (instanced as the palms, coarser far off, the canopy a dark mass from the
-  sea), their colliders, the pictures and the frame rate (B150's "Done when").
+  **Drawn (B150):** `ForestShapes` (plain C#, in the core, `Scripts/Look/`) makes the shapes from numbers, colours in
+  the vertices (alpha: how glossy): a timber tree (a 30 m reference: a straight grey trunk, five buttress roots
+  flaring 1.9 to 2.8 m at its foot, a crown of eight heaped lumps from 0.6 of its height, 740 triangles; plain, 110),
+  a resin tree (18 m: a thick gnarled trunk with two bands of glossy amber resin weeping down its lower 8 m, a wide low
+  crown; 642 and 120), a windfall (a trunk mossy on top with its root plate; 48 and 30); `ForestShapes.Stand` turns
+  each of `ForestTrees`' trees into a place, a turn (up its trunk, about it by its `turn`) and a size (its height over
+  the reference; a log its length and girth). `ForestStand` (made by `Islands` with the forest island, its trees
+  placed on the island's worker thread with its ground) keeps them in 64 m squares and each frame draws the squares in
+  view (and any within 120 m, for their shadows) with `Shaders/ForestTree.shader` from a buffer of their places
+  (`Graphics.RenderMeshPrimitives`, `_Trees`; no instancing variants, which a build strips when no material asks
+  for them): whole within 240 m (casting the canopy's shadows, so it is dim under it with the sun's patches through
+  the gaps), plain past it; drawn only while the island itself is shown (within 1.2 km, `Islands.TallShown`), past
+  that `ForestBeacon's` far shape carries the canopy. The shader: lit by the sun through the shadows and the clouds'
+  shadows and by the sky (less low on the trunk), each tree a little lighter or darker from its place, the amber
+  glinting, hazed by the far air. The material is made at run time from the shader by name (`Islands.ForestTreeShader`;
+  `Land.shader`'s fallback chain carries it into a build). The ground under the forest is shaded by the trees
+  (`ForestStand.Shade`: the palms' shade map, `PalmPlan.Map`, from each trunk's foot and crown). Trunks and logs
+  are solid (`ForestStand.Trunks`: a capsule each, up to the crown). `ForestShapeTests` (core). Pictures:
+  `node tools/sky.mjs <folder> tools/forest-trees-views.txt`; bench views `forest-under` and `forest-sea`.
 - **The forest island from far off (B148; GLOSSARY: forest island, cloud cap).** The one island tall enough to be a
   beacon across the crossing (D04), so it is drawn from wherever it stands over the horizon, not only within the 4.2 km
   the other islands are drawn to. `ForestFar.Make(plan, trees)` (plain C#, in the core) makes its far shape on a

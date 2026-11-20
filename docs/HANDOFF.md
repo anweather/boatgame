@@ -147,6 +147,7 @@ Since the last handoff:
   torn off crests is fine streaks low over the water, none at the eye; far foam and the wake's foam are soft and
   broken, not flat pale floes.
 - **The forest island seen from far off** (B148): drawn from wherever it stands over the horizon as a dark peak with grey cliffs (`ForestBeacon`, `ForestFar`), in its own far haze (in sight across the crossing in clear air, less in damp, hidden by rain and fog), under its cloud cap in damp air (`ForestCap`), rain on its weather side when the cap is thick, its boobies roosting on its weather cliffs.
+- **The forest island's tall forest** (B150): 2,852 straight grey timber trees 25 to 35 m with buttress roots under a dark canopy, 36 gnarled resin trees weeping amber by the stream and the forest's edge, 5 windfalls on the logs' slope (`ForestTrees`, `ForestShapes`, `ForestStand`); dim under the canopy with the sun's patches, a dark mass from the sea; trunks solid.
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
   as above, bent by the swell; a far storm's lightning is only a faint glow on the water toward it, a near one still
   lights the water. `tools/glass.mjs --reflect`. **At night it is close to a mirror** (B90): the stars stand in the

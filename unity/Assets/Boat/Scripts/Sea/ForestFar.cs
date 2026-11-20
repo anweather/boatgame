@@ -5,7 +5,7 @@ using UnityEngine;
 public static class ForestFar
 {
     public const float Step = 8f, CrownTimber = 5.5f, CrownResin = 7.5f, CrownDip = 4f, Canopied = 3f, Under = -1.5f;
-    public static readonly Color Forest = new(0.007f, 0.014f, 0.006f), ForestLit = new(0.014f, 0.025f, 0.01f), Rock = new(0.045f, 0.045f, 0.043f), RockPale = new(0.085f, 0.085f, 0.08f), Sand = new(0.02f, 0.019f, 0.018f), Ground = new(0.025f, 0.03f, 0.018f);
+    public static readonly Color Forest = new(0.011f, 0.022f, 0.009f), ForestLit = new(0.02f, 0.038f, 0.014f), Rock = new(0.045f, 0.045f, 0.043f), RockPale = new(0.085f, 0.085f, 0.08f), Sand = new(0.02f, 0.019f, 0.018f), Ground = new(0.025f, 0.03f, 0.018f);
 
     public sealed class Shape
     {

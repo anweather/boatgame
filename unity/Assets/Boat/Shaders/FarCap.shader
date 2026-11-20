@@ -24,6 +24,7 @@ Shader "Boat/Far Cap"
             #include "FarAir.hlsl"
 
             float4 _FarCap;
+            static const float CapNear = 700.0;
 
             struct Attributes
             {
@@ -78,7 +79,7 @@ Shader "Boat/Far Cap"
                 half3 lit = (light.color * (0.4 + 0.6 * saturate(dot(n, light.direction) * 0.5 + 0.5)) + SampleSH(float3(0.0, 1.0, 0.0)) * 1.3) * lerp(0.6, 1.0, underside);
                 float dist = length(input.trueWS - _WorldSpaceCameraPos);
                 half3 color = FarHazed(lit * 0.9, dist);
-                return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * FarSeen(dist))));
+                return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * FarSeen(dist)) * smoothstep(CapNear, CapNear * 2.5, dist)));
             }
             ENDHLSL
         }
