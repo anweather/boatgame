@@ -79,7 +79,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
 | B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
 | X03 | Whirlpools and rogue waves: in the game or not? (the storm sea study) | S | done | user (pc) |  |  | `docs/backlog/X03-whirlpools-and-rogue-waves-in-the-game-o.md` |
-| B166 | One owner of the air (fog and haze set in one place, the look unchanged) (the architecture review) | M | ready | builder (pc) | B164 |  | `docs/backlog/B166-one-owner-of-the-air-fog-and-haze-set-in-one.md` |
+| B166 | One owner of the air (fog and haze set in one place, the look unchanged) (the architecture review) | M | doing | builder (pc) | B164 |  | `docs/backlog/B166-one-owner-of-the-air-fog-and-haze-set-in-one.md` |
 | B167 | One model of the air in every shader (far islands no longer float) (the architecture review) | M | ready | builder (pc) | B166 |  | `docs/backlog/B167-one-model-of-the-air-in-every-shader-far-isl.md` |
 | B168 | One distance policy and one far-shape drawer (the architecture review) | M | ready | builder (pc) | B166 |  | `docs/backlog/B168-one-distance-policy-and-one-far-shape-drawer.md` |
 | B169 | One seeded hash for the whole game, the same numbers (the architecture review) | S | done | builder (cloud) |  |  | `docs/backlog/B169-one-seeded-hash-for-the-whole-game-the-same.md` |
