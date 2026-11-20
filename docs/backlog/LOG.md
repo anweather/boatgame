@@ -4795,3 +4795,27 @@ entry is in `docs/backlog/README.md`.
   lee cliffs fall straight into 6 m of water: the columns show mostly as the joints in the cliff faces. The black sand
   under the shore's wetting reads dark grey-brown.
 - Found on the way: none.
+
+## B158 Storm waves come in sets (2026-11-20, Done)
+
+- Did: the cloud builder's plain part (`claude/B158-storm-sets`): above a gale the wave bank's long waves are moved
+  into 11 closely spaced bands round the storm sea's peak length, so neighbouring waves beat into sets with lulls
+  between; up to a gale the sea is as it was to the bit, and 64 waves are still drawn. Merged on the PC, with the Unity
+  part: a film before and after, the frame rate, the full scripted run and two players.
+- Proved: the sets measure (`sealook.mjs stats --wind 5.05`, the branch's own): 5.4 waves a set (2.6 before), lulls
+  of 5.9 waves, 49 s (2.8, 22 s); high waves 2.95 in a row (1.46). `SeaLookTests` (`UpToAGaleThereAreNoSets`,
+  `AStormsWavesComeInSets`, `TheDrawnWavesAreNoSteeperAndAsMany`) and the kept answers in `editor-numbers.txt`
+  rewritten on purpose. Film (`docs/backlog/pictures/B158/`): `raft-before-after.mp4` (60 s from the raft in a great
+  storm at wind 5.05, left before, right after) and `raft-before-after.jpg` (a frame every 5 s). Frame rate,
+  2560x1440, median of three, the Editor closed, the tip benched the same hour: fair-sea 333.1 (before 344.5, -3.3%),
+  the-storm 336.3 (342.4, -1.8%), hurricane 327.2 (323.4, +1.2%).
+- Layers: lint (no errors); compile; EditMode tests (58 classes, all passed); `dotnet test core` 322 passed and the
+  long ones 40 passed; the quick scripted run: only the storm scene moved (tipped to 26 degrees, was 58; carried -5.6
+  to 5.0 m, was -7.8 to 6.4; aboard 100%), line 0 upright at 11 degrees (hash eef7b71652a3); the full scripted run
+  (kept from before B157, so both storm changes show): the storm scenes moved, aboard 100% holding on, 100% hands
+  empty (61% before); the calm scenes within a metre (hash 66f45d6af8c1); two players (`net.mjs`, 2 and 2, the raft
+  at most 0.63 m apart, rudder 35).
+- Not proved: whether the sets read as sets to a person from the raft; the film is dark under a great storm's sky.
+- Found on the way: in the full run, "swimming at and under the raft" (after the storm scenes) now has the view inside
+  the raft 0.9% of frames (0% before) and aboard 79% at the end (100%), the sea there still carrying -1.2 to 3.4 m.
+  It may be the storm sea still dying down when the scene starts; worth a row to look at the view near a heaving raft.
