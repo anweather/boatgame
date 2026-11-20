@@ -4642,3 +4642,12 @@ entry is in `docs/backlog/README.md`.
   stream's mouth, beside the stream to the falls' foot, the ledge); a real path would replace it. "More windfalls
   after a great storm" is not built. The stream is short (180 m on seed 1), so the valley holds about 90 trees.
 - Tests: `dotnet test core` 274 passed (267 + the 7 of `ForestTreeTests`), 4 m 19 s; the long ones not run; lint no errors.
+
+## Batch merge on the PC: B150's plan (the forest island's trees as numbers) (2026-11-20, merged; B150 stays doing)
+
+- Did: merged `claude/B150-forest-trees-plan` (75b81a9, built on B147) onto the tip, the log's two entries kept, and
+  ran the checks once. It draws nothing yet: B150 stays `doing` for its drawing, which comes after B148.
+- Layers: lint (no errors); compile; the EditMode tests (53 classes, all passed, `ForestTreeTests` new);
+  `dotnet test core` 284 passed; the long ones 40 of 40 (18 m 46 s); the build; the quick scripted run as kept
+  (hash 5362e66f1975, line 0 upright at 11 degrees, only the slowest frames moved by a millisecond). The full run and
+  two players skipped: nothing in play calls the new class.
