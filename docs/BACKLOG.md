@@ -89,6 +89,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B173 | The save as a plain snapshot the core can test (the architecture review) | M | doing | builder (cloud) |  |  | `docs/backlog/B173-the-save-as-a-plain-snapshot-the-core-can-te.md` |
 | B174 | The view stays out of the raft when swimming beside her after a storm (found by B158) | S | done | builder (pc) | B158 |  | `docs/backlog/B174-the-view-stays-out-of-the-raft-after-a-storm.md` |
 | B175 | The world's radius as one dial, behind one world-shape port: low islands found by sailing, high ones seen from far off (the user) | M | ready | builder (pc) | B168 |  | `docs/backlog/B175-low-islands-are-found-by-sailing.md` |
+| B176 | Hurrying a passage shows in the world: the wake and wind lines stretch, the sound lifts (B131's part 3) | S | ready | builder (mac) | B131 |  | `docs/backlog/B176-hurrying-shows-in-the-world.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
