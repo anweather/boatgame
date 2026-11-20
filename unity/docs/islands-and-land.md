@@ -8,7 +8,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
 - `IslandPlan`: one island as numbers, its kind, place and shape from the
   seed, 6 km apart. It builds without Unity (`../../tools/CLAUDE.md`). Named
   places on it: `IslandPlan.Home` (the home island's village, below),
-  `IslandPlan.Wreck` (the starting island), `IslandPlan.Tunnels` (the tunnels
+  `IslandPlan.Wreck` (the starting island), `IslandPlan.Forest` (the forest island, below), `IslandPlan.Tunnels` (the tunnels
   under the reef), `IslandPlan.BreezeStrength` (the starting wind,
   `../Assets/Boat/Scripts/Land/CLAUDE.md`).
 - **The world wraps** (W02, `World`): 40 squares (240 km) around east to west. `IslandPlan.For` gives a square
@@ -24,6 +24,41 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (`../Assets/Boat/Scripts/Land/CLAUDE.md`).
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
+- **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
+  `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
+  (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
+  0). **Its place, fixed by rule:** its middle `ForestAway` (6 km) from the village's dock head on `ForestBearing` (25,
+  north-north-east, so the crossing passes the wreck island 650 m out), the same for every seed. The bearing is the
+  rule's answer for seed 1 (as `WreckBearing` was): of the bearings 5 degrees apart whose first kilometre from the dock
+  stays off the home island's land, those whose swell (`SeaWaves.FarSwell`) never comes within 30 degrees of dead ahead
+  or astern over the world's first 12 hours, the one with the most of the dock's wind (by strength, `WeatherAhead`)
+  45 to 135 degrees off: a reach both ways, 0.67 of those hours, the swell never nearer than 30 degrees.
+  **Its shape:** in its own frame, `along` its length and `weather` (toward `-WeatherCells.Steering`, as
+  `GroundLayers.WeatherFrom`) across it, an oval 900 by 500 m (`TallLand.Long`, `Wide`, a shore ragged by noise); a
+  ridge `RidgeOff` toward the weather with a peak `Peak` (150 m) on it, gullied; on the weather side the shore is a
+  cliff `WeatherCliff` (about 55 m) that falls in `CliffFall` (2.5 m) to `WeatherFoot` (30 m) and on to `Deep` (60 m);
+  the lee shore lower cliffs (`LeeCliff` 10 m) into 6 m of water; on the lee one cove (`CoveRound` 70 m round, biting
+  `CoveBite` 90 m in) with the island's only beach, `BeachRise` (0.07) up from the water for `BeachRun` (22 m) on a
+  shelving sandy floor (5 m deep 50 m out). A valley runs from the cove's head (the stream's mouth) to under the peak
+  (the spring, `SpringShare` of the way, `SpringBelow` 12 m under the ground there), its floor rising `ValleyRise`
+  (0.16), its sides `ValleySides` times the distance squared; at `FallsShare` of it (90 to 140 m up from the mouth)
+  the floor steps up `StepHigh` (18 m) sheer for `FallsWide` (12 m) each side of the stream, eased into a walkable
+  ramp beyond (`FallsRamp`): the waterfall's step (B151). Beside the falls, `LedgeAside` (30 m) on the seed's side,
+  the shrine's ledge levelled at `LedgeShare` of the step (B154); on the cove's other side the logs' slope (B152), a
+  straight chute from the beach up whichever of `LogAngles` climbs `LogRise` (30 m) soonest. `rock` is the cliffs and
+  the shore but the cove, and the falls' face. **Named places** (world x, z; `tall.Moved` with the plan over the seam):
+  `top`, `cove`, `landing` (dry sand 1 m up) and `landingWater` (1 m deep, a boat's place), `streamMouth`, `spring`,
+  `stream` (spring to mouth, 4 m apart), `waterfallFoot`, `waterfallTop`, `shrineLedge` (`shrineLevel`), `logFoot`,
+  `logTop`. **Kept clear:** `IslandPlan.For` gives no island to a square whose island's ground would come within
+  `ForestClear` (2 km) of its ground (`ForestHalf`); seed 3's flax island (square 0, 1) was one, so its flax island
+  is now the next nearest. `Near` finds it as it finds the wreck island (over the seam too), so `Islands` builds it
+  within `buildWithin` (3.2 km) of the view like any other: its grid 301 points a side at 4 m. In the core (seed 1)
+  its ground, layers and palms take about 80 ms against the home island's 400 (its palms). `ForestIslandTests`
+  (core): place and bearing for seeds 1 to 5, the bearing's rule, size and peak, the weather cliffs and the water 20 m
+  out, the one beach, the named places on land and reached on foot from the landing (`HillPath.WalkableDrawn` on the
+  drawn grid), the stream running down over the step, 2 km clear, found by `Near`, the curve of the world over the
+  crossing, the cost. **By the curve of the world** (the Earth's radius, as the shaders draw the horizon) both islands
+  stand over a raft's horizon from the whole crossing: the peak sinks only 48.6 km off, the home hill 20.9 km.
 - **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
   island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
   ground lies below its surroundings, blurred over `HollowReach`, 24 m: full at `HollowDeep`, 2.5 m), g dry (ridges

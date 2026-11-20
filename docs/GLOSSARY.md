@@ -167,7 +167,7 @@ and the sailing word follows once in brackets.
   steep ground down less, so on the hill the path's switchbacks beat the straight line up.
 
 **Forest island**
-: The second island (D04, B147): 6 km from the village, big and tall (a 150 m peak), dark with tall forest, sheer cliffs on its weather side and one cove of black sand on the lee; nobody lives there. Its timber and resin build the canoe (B153), and the old shrine by its waterfall carries the song's first verse (B154). Seen from afar by its **cloud cap**, the cloud that stands over its peak.
+: The second island (D04, B147; `IslandPlan.Forest`, of its own kind `IslandKind.Tall`): 6 km from the village, big and tall (a 150 m peak), dark with tall forest, sheer cliffs on its weather side and one cove of black sand on the lee; nobody lives there. Its timber and resin build the canoe (B153), and the old shrine by its waterfall carries the song's first verse (B154). Seen from afar by its **cloud cap**, the cloud that stands over its peak.
 
 **Forecast strip**
 : In the paper prototypes, the fixed weather written one row per turn, of

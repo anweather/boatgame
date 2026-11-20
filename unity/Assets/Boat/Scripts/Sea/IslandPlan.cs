@@ -12,6 +12,7 @@ public enum IslandKind
     Cay,
     /// <summary>A steep rock standing out of deep water: no beach, no reef.</summary>
     Islet,
+    Tall,
 }
 
 // One island, as numbers (D13): what kind it is, where, how big, and everything else that shapes its
@@ -61,6 +62,7 @@ public sealed class IslandPlan
     /// <summary>The dock's head, where a boat comes alongside (as Land/Village builds it).</summary>
     public Vector2 DockHead => dockFrom + villageWay * (dockLength + 1.3f);
     public HillPath path;
+    public TallLand tall;
 
     Vector2 noiseAt;
     IslandPlan of;
@@ -80,6 +82,7 @@ public sealed class IslandPlan
         p.village.x += by;
         p.dockFrom.x += by;
         p.path = path?.Moved(by);
+        p.tall = tall?.Moved(by);
         return p;
     }
 
@@ -162,6 +165,42 @@ public sealed class IslandPlan
             return wreck = p;
         }
     }
+
+    public const float ForestAway = 6000f, ForestBearing = 25f, ForestClear = 2000f, ForestHalf = 600f;
+
+    static IslandPlan forest;
+    static int forestFor = int.MinValue;
+
+    public static Vector2 Compass(float bearing) => new Vector2(Mathf.Sin(bearing * Mathf.Deg2Rad), Mathf.Cos(bearing * Mathf.Deg2Rad));
+
+    public static float BearingOf(Vector2 way) => Mathf.Repeat(Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 360f);
+
+    public static Vector2 ForestCentre(int worldSeed) => Home(worldSeed).DockHead + Compass(ForestBearing) * ForestAway;
+
+    public static IslandPlan Forest(int worldSeed)
+    {
+        lock (homeLock)
+        {
+            if (forest != null && forestFor == worldSeed) return forest;
+            var weather = -WeatherCells.Steering(worldSeed);
+            var along = new Vector2(weather.y, -weather.x);
+            float turn = Mathf.Atan2(along.y, along.x);
+            var p = new IslandPlan
+            {
+                kind = IslandKind.Tall, seed = worldSeed * 53 + 29, centre = ForestCentre(worldSeed),
+                radius = TallLand.Wide * 0.5f, stretch = TallLand.Long / TallLand.Wide, turn = turn, rough = 0.06f,
+                hills = 1, peak = TallLand.Peak, ridge = turn, reefAt = 0f, lagoon = 4f, deep = TallLand.Deep,
+                breaks = 0, beachMin = 0f, beachMax = TallLand.BeachRun, palms = 0f, rocks = 0,
+            };
+            p.Finish();
+            p.half = ForestHalf;
+            p.tall = new TallLand(p, weather);
+            forestFor = worldSeed;
+            return forest = p;
+        }
+    }
+
+    static bool CrowdsTheForest(int worldSeed, IslandPlan p) => (p.centre - ForestCentre(worldSeed)).magnitude - p.half - ForestHalf < ForestClear;
 
     // Where the village stands: on the shore near the gap, 40 m in from the water, on the most level
     // ground there is there; and its dock, straight out from it to water 1.8 m deep.
@@ -289,6 +328,7 @@ public sealed class IslandPlan
             p.rocks = 10 + Mathf.FloorToInt(U(13) * 10f);
         }
         p.Finish();
+        if (CrowdsTheForest(worldSeed, p)) return null;
         return p;
     }
 
@@ -308,6 +348,9 @@ public sealed class IslandPlan
         var w = Wreck(worldSeed);
         w = w.Moved(World.Near(w.centre.x, xz.x) - w.centre.x);
         if ((w.centre - xz).magnitude - w.half <= range) into.Add(w);
+        var f = Forest(worldSeed);
+        f = f.Moved(World.Near(f.centre.x, xz.x) - f.centre.x);
+        if ((f.centre - xz).magnitude - f.half <= range) into.Add(f);
     }
 
     // How far the island's ground reaches, and where its noise is read (each island its own).
@@ -358,6 +401,7 @@ public sealed class IslandPlan
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
     {
         if (of != null) return of.Shape(new Vector2(xz.x - east, xz.y), out coral, out rock, out ashore, tunnels);
+        if (tall != null) return tall.Shape(xz, out coral, out rock, out ashore);
         // The island's own frame: turned, and squeezed along its length so a long island is round here.
         var d = xz - centre;
         float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
@@ -520,7 +564,7 @@ public sealed class IslandPlan
         return h;
     }
 
-    static float Hash(int seed, int i)
+    internal static float Hash(int seed, int i)
     {
         unchecked
         {
@@ -558,4 +602,222 @@ public sealed class IslandPlan
     }
 
     static float Corner(int cx, int cy) => Hash(cx * 73856093 ^ cy * 19349663, 7);
+}
+
+public sealed class TallLand
+{
+    public const float Long = 900f, Wide = 500f, Peak = 150f, Deep = 60f;
+    public const float RidgeOff = 0.3f, PeakLong = 220f, PeakWide = 160f, RidgeWide = 150f, RidgeShare = 0.6f, GullyShare = 0.2f;
+    public const float LeeCliff = 10f, WeatherCliff = 55f, LeeFoot = 6f, WeatherFoot = 30f, CliffFall = 2.5f, FloorFall = 70f, LeeReach = 140f, WeatherReach = 70f;
+    public const float CoveRound = 70f, CoveBite = 90f, CoveReach = 100f, BeachRise = 0.07f, BeachRun = 22f, CoveShelf = 50f, CoveFloor = 5f;
+    public const float ValleyRise = 0.16f, ValleySides = 0.012f, SpringShare = 0.78f, SpringBelow = 12f, SpringCurve = 1.8f;
+    public const float StepHigh = 18f, FallsWide = 12f, FallsRamp = 2.5f, FallsShare = 0.42f;
+    public const float LedgeAside = 30f, LedgeShare = 0.45f, LedgeFlat = 6f, LedgeEased = 16f;
+    public const float LogShortest = 60f, LogLongest = 200f, LogRise = 30f, LogHalf = 5f, LogEased = 12f, LandingAngle = 28f;
+
+    public static readonly float[] LogAngles = { 25f, 40f, 55f };
+
+    public Vector2 centre, along, weather;
+    public Vector2 top, cove, landing, landingWater, streamMouth, spring, waterfallFoot, waterfallTop, shrineLedge, logFoot, logTop;
+    public float highest, fallsLow, fallsHigh, shrineLevel;
+    public List<Vector2> stream = new();
+
+    float east, peakU, peakV, valleyLength, fallsAt, springHigh, logLow, logHigh, logRun;
+    int side;
+    Vector2 noiseAt, coveAt, mouth, springAt, valleyWay, valleyAcross, ledgeAt, logFrom, logWay;
+
+    static float HalfLong => Long * 0.5f;
+    static float HalfWide => Wide * 0.5f;
+    static float Sq(float x) => x * x;
+    static float Smooth01(float x) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(x));
+    static Vector2 Turned(Vector2 v, float degrees)
+    {
+        float r = degrees * Mathf.Deg2Rad, c = Mathf.Cos(r), s = Mathf.Sin(r);
+        return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+    }
+
+    public TallLand(IslandPlan plan, Vector2 weatherFrom)
+    {
+        centre = plan.centre;
+        weather = weatherFrom.normalized;
+        along = new Vector2(weather.y, -weather.x);
+        int s = plan.seed;
+        noiseAt = new Vector2(IslandPlan.Hash(s, 900) * 4000f, IslandPlan.Hash(s, 901) * 4000f);
+        peakU = (IslandPlan.Hash(s, 600) - 0.5f) * 180f;
+        peakV = RidgeOff * HalfWide;
+        float coveU = Mathf.Clamp(peakU + (IslandPlan.Hash(s, 601) < 0.5f ? -1f : 1f) * Mathf.Lerp(60f, 180f, IslandPlan.Hash(s, 602)), -230f, 230f);
+        coveAt = new Vector2(coveU, -HalfWide * Mathf.Sqrt(1f - Sq(coveU / HalfLong)) + CoveBite - CoveRound);
+        var peakAt = new Vector2(peakU, peakV);
+        var inward = (peakAt - coveAt).normalized;
+        mouth = coveAt + inward * CoveRound;
+        springAt = mouth + (peakAt - mouth) * SpringShare;
+        valleyLength = (springAt - mouth).magnitude;
+        valleyWay = (springAt - mouth) / valleyLength;
+        valleyAcross = new Vector2(-valleyWay.y, valleyWay.x);
+        fallsAt = Mathf.Clamp(FallsShare * valleyLength, 90f, 140f);
+        side = IslandPlan.Hash(s, 603) < 0.5f ? -1 : 1;
+        springHigh = Base(World(springAt), out _, out _, out _) - SpringBelow;
+        fallsLow = Lower(fallsAt);
+        fallsHigh = fallsLow + StepHigh;
+        ledgeAt = mouth + valleyWay * (fallsAt - 3f) + valleyAcross * (side * LedgeAside);
+        shrineLevel = fallsLow + StepHigh * LedgeShare;
+        logRun = float.MaxValue;
+        foreach (float angle in LogAngles)
+        {
+            var slope = Turned(inward, -side * angle);
+            var from = coveAt + slope * (CoveRound + 14f);
+            float low = Base(World(from), out _, out _, out _), run = LogShortest;
+            while (run < LogLongest && Base(World(from + slope * run), out _, out _, out _) < low + LogRise) run += 2f;
+            if (run >= logRun) continue;
+            logRun = run;
+            logWay = slope;
+            logFrom = from;
+            logLow = low;
+        }
+        logHigh = Base(World(logFrom + logWay * logRun), out _, out _, out _);
+
+        cove = World(coveAt);
+        streamMouth = World(mouth + valleyWay * 8f);
+        spring = World(springAt);
+        waterfallFoot = World(mouth + valleyWay * (fallsAt - 5f));
+        waterfallTop = World(mouth + valleyWay * (fallsAt + 4f));
+        shrineLedge = World(ledgeAt);
+        logFoot = World(logFrom);
+        logTop = World(logFrom + logWay * logRun);
+        for (float x = valleyLength; x > 8f; x -= 4f) stream.Add(World(mouth + valleyWay * x));
+        stream.Add(streamMouth);
+
+        highest = float.MinValue;
+        for (int j = -12; j <= 12; j++)
+            for (int i = -12; i <= 12; i++)
+            {
+                var at = World(peakAt + new Vector2(i, j) * 6f);
+                float h = Shape(at, out _, out _, out _);
+                if (h > highest)
+                {
+                    highest = h;
+                    top = at;
+                }
+            }
+
+        var way = Turned(inward, side * LandingAngle);
+        float t = 0f;
+        while (t < CoveRound * 2f && Shape(World(coveAt + way * t), out _, out _, out _) < -1f) t += 0.5f;
+        landingWater = World(coveAt + way * t);
+        while (t < CoveRound * 2f && Shape(World(coveAt + way * t), out _, out _, out _) < 1f) t += 0.5f;
+        landing = World(coveAt + way * t);
+    }
+
+    public TallLand Moved(float by)
+    {
+        if (by == 0f) return this;
+        var p = (TallLand)MemberwiseClone();
+        var x = new Vector2(by, 0f);
+        p.east = east + by;
+        p.centre += x;
+        p.top += x;
+        p.cove += x;
+        p.landing += x;
+        p.landingWater += x;
+        p.streamMouth += x;
+        p.spring += x;
+        p.waterfallFoot += x;
+        p.waterfallTop += x;
+        p.shrineLedge += x;
+        p.logFoot += x;
+        p.logTop += x;
+        p.stream = new List<Vector2>(stream.Count);
+        foreach (var at in stream) p.stream.Add(at + x);
+        return p;
+    }
+
+    public Vector2 World(Vector2 local) => centre + along * local.x + weather * local.y;
+
+    public Vector2 Local(Vector2 xz)
+    {
+        var d = xz - centre;
+        return new Vector2(Vector2.Dot(d, along), Vector2.Dot(d, weather));
+    }
+
+    public bool OnTheWeatherSide(Vector2 xz) => Local(xz).y > 0f;
+
+    float Lower(float x) => x < BeachRun ? Mathf.Max(x, 0f) * BeachRise : BeachRun * BeachRise + (x - BeachRun) * ValleyRise;
+
+    float Floor(float x, float q)
+    {
+        float start = Lower(fallsAt) + StepHigh;
+        float upper = start + Mathf.Max(springHigh - start, 0f) * Mathf.Pow(Mathf.Clamp01((x - fallsAt) / (valleyLength - fallsAt)), SpringCurve);
+        float ramp = 1.5f + Mathf.Max(0f, Mathf.Abs(q) - FallsWide) * FallsRamp;
+        float f = Mathf.Lerp(Lower(x), Mathf.Max(upper, Lower(x)), Smooth01((x - fallsAt + ramp * 0.5f) / ramp));
+        if (x > valleyLength) f += (x - valleyLength) * 1.2f;
+        return f;
+    }
+
+    float Mountain(Vector2 local, Vector2 np)
+    {
+        float pk = Peak * Mathf.Exp(-Sq((local.x - peakU) / PeakLong) - Sq((local.y - peakV) / PeakWide));
+        float ridge = RidgeShare * Peak * Mathf.Exp(-Sq((local.y - peakV) / RidgeWide)) * Mathf.Max(0f, 1f - Sq(local.x / HalfLong));
+        float m = Mathf.Max(pk, ridge);
+        float gully = Mathf.Abs(IslandPlan.Noise(np * 0.022f + new Vector2(31f, 77f))) * 2f;
+        m *= 1f - GullyShare * gully * (1f - pk / Peak);
+        return m + (IslandPlan.Noise(np * 0.018f + new Vector2(5f, 9f)) * 14f + IslandPlan.Noise(np * 0.06f) * 4f) * Mathf.Clamp01(m / 30f);
+    }
+
+    float Base(Vector2 xz, out float inside, out float inCove, out float weatherSide)
+    {
+        var local = Local(xz);
+        var np = new Vector2(xz.x - east, xz.y) + noiseAt;
+        float rough = 1f + 0.12f * IslandPlan.Noise(np * 0.006f) + 0.05f * IslandPlan.Noise(np * 0.021f + new Vector2(17f, 3f));
+        float hl = HalfLong * rough, hw = HalfWide * rough;
+        float a = local.x / hl, b = local.y / hw, s = Mathf.Sqrt(a * a + b * b);
+        float slope = Mathf.Sqrt(Sq(a / hl) + Sq(b / hw)) / Mathf.Max(s, 1e-4f);
+        float shore = Mathf.Min((1f - s) / Mathf.Max(slope, 1e-6f), hw);
+        float toCove = (local - coveAt).magnitude;
+        inside = Mathf.Min(shore, toCove - CoveRound);
+        inCove = 1f - Smooth01((toCove - CoveRound - 30f) / (CoveReach - 30f));
+        weatherSide = Smooth01((local.y / HalfWide + 0.4f) / 0.9f) * (1f - inCove);
+        float cliff = Mathf.Lerp(LeeCliff, WeatherCliff, weatherSide) * (1f + 0.5f * IslandPlan.Noise(np * 0.013f + new Vector2(3f, 41f)));
+        if (inside >= 0f)
+        {
+            float m = Mountain(local, np);
+            float rocky = cliff + Mathf.Max(m - cliff, 0f) * Smooth01(inside / Mathf.Lerp(LeeReach, WeatherReach, weatherSide));
+            float sandy = Mathf.Min(inside, BeachRun) * BeachRise + Mathf.Max(m, 0f) * Smooth01((inside - BeachRun) / 150f);
+            return Mathf.Lerp(rocky, sandy, inCove);
+        }
+        float off = -inside, foot = Mathf.Lerp(LeeFoot, WeatherFoot, weatherSide);
+        float rockSea = off < CliffFall ? Mathf.Lerp(cliff, -foot, off / CliffFall) : Mathf.Lerp(-foot, -Deep, Smooth01((off - CliffFall) / FloorFall));
+        float coveSea = off < CoveShelf ? -off * CoveFloor / CoveShelf : Mathf.Lerp(-CoveFloor, -Deep, Smooth01((off - CoveShelf) / 120f));
+        return Mathf.Lerp(rockSea, coveSea, inCove);
+    }
+
+    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore)
+    {
+        float h = Base(xz, out float inside, out float inCove, out float weatherSide);
+        coral = 0f;
+        ashore = inside;
+        rock = inside < 0f ? 1f - inCove : (1f - inCove) * Mathf.Clamp01(1f - inside / Mathf.Lerp(8f, 30f, weatherSide));
+        if (inside < -5f) return h;
+        var local = Local(xz);
+        var rel = local - mouth;
+        float x = Vector2.Dot(rel, valleyWay), q = Vector2.Dot(rel, valleyAcross);
+        if (x > 0f && x < valleyLength + 80f && Mathf.Abs(q) < 90f)
+        {
+            float valley = Floor(x, q) + ValleySides * q * q;
+            if (valley < h)
+            {
+                h = valley;
+                if (Mathf.Abs(x - fallsAt) < 4f && Mathf.Abs(q) < FallsWide + 4f) rock = 1f;
+            }
+        }
+        float toLedge = (local - ledgeAt).magnitude;
+        if (toLedge < LedgeEased) h = Mathf.Lerp(shrineLevel, h, Smooth01((toLedge - LedgeFlat) / (LedgeEased - LedgeFlat)));
+        var log = local - logFrom;
+        float lx = Vector2.Dot(log, logWay) / logRun, lq = Mathf.Abs(log.x * logWay.y - log.y * logWay.x);
+        if (lx > -0.1f && lx < 1.1f && lq < LogEased)
+        {
+            float w = (1f - Smooth01((lq - LogHalf) / (LogEased - LogHalf))) * Smooth01((lx + 0.1f) / 0.1f) * (1f - Smooth01((lx - 1f) / 0.1f));
+            h = Mathf.Lerp(h, Mathf.Lerp(logLow, logHigh, Mathf.Clamp01(lx)), w);
+        }
+        return h;
+    }
 }
