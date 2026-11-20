@@ -160,6 +160,7 @@ public class Castaway : MonoBehaviour
     /// <summary>Begin wrecked on the island (a played build does at its start; a test may call it).</summary>
     public void Begin()
     {
+        Storm(false);
         if (Begun) return;
         Begun = Waiting = true;
         LogsPlaced = AtStart;

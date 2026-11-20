@@ -18,6 +18,9 @@ mast, skip point, wash up, lost.
   `tools/net.mjs` passes it).
 - To try the beginning in the Editor: in Play mode,
   `unity command eval "Castaway.Instance.Begin(); return 1;"`.
+  `Begin` lets a forced storm go first (`Storm(false)`, B63), as the other skip
+  points do, so a game begun after F8 has no storm overhead (`tools/skip.mjs`'s
+  last line).
 
 ### The skip points
 

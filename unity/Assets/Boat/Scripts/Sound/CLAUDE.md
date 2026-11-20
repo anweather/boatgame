@@ -31,7 +31,10 @@ Nobody has listened to it yet: the levels are sane by number only.
     louder with the breakers' height, `Surf.Lee`; behind a reef the breakers
     are a fifth as high (`SurfBed.ShelterAt`, B53);
   - birds' cries from colonies within 260 m (`Colony.At`, each bird at moments
-    from the seed and the clock, none roosting or sheltering).
+    from the seed and the clock, none roosting or sheltering); the colonies are
+    those of the islands within 2.5 km of the ears (`WorldSound.ColoniesWithin`),
+    which holds every bird: none flies over 1.65 km from its roost (`Colony.Far`;
+    `CryTests`, B63).
 - `DeedSound`:
   - this machine's player's footsteps (each 0.75 m walked, 1 m run): on a deck
     as aboard; on sand; on boards when 0.2 m over the island's ground; a jump's

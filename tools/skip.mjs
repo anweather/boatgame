@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The skip points in a high sea, checked in play (B37): Play mode in the open Editor, begun wrecked, the sea held high by hand (a hurricane's for F8). F6, then F9 and F8 several times each: the raft's height over the floating height on the sea under it at the moment of the skip (within 0.2 m), then over the next 5 s the most it stands off that height (under 0.5 m: not thrown), its fastest rise and its most tilt (upright: under 30 deg).
+// The skip points in a high sea, checked in play (B37): Play mode in the open Editor, begun wrecked, the sea held high by hand (a hurricane's for F8). F6, then F9 and F8 several times each: the raft's height over the floating height on the sea under it at the moment of the skip (within 0.2 m), then over the next 5 s the most it stands off that height (under 0.5 m: not thrown), its fastest rise and its most tilt (upright: under 30 deg). Then a new game begun (B63): no storm overhead, no rain.
 import * as editor from './lib/editor.mjs';
 
 const usage = `node tools/skip.mjs [--times <each, 3>] [--swell <m, 4>] [--verbose]
@@ -62,6 +62,10 @@ try {
     await skip(`F8, the storm (${k + 1})`, 'SkipToStorm');
     await wait(1700);
   }
+  await ev('Castaway.Instance.Begin(); return 1;');
+  await wait(4000);
+  const after = (await ev('var h = Sky.Instance.Here; return string.Format(inv, "{0} {1:0.00} {2}", Castaway.Instance.Storming, UnityEngine.Mathf.Max(h.Rain, h.rainSheet), Sky.Instance.force.HasValue);')).split(' ');
+  check(after[0] === 'False' && Number(after[1]) === 0 && after[2] === 'False', `a new game begun after F8: the storm let go (storming ${after[0]}, rain ${after[1]}, the sky forced ${after[2]})`);
   const errs = (await editor.errors()).filter((m) => !/Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(m));
   check(errs.length === 0, `errors in the console: ${errs.length}${errs.length ? ` (${String(errs[0]).slice(0, 160)})` : ''}`);
 } catch (e) {

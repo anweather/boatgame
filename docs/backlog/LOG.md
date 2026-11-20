@@ -5114,3 +5114,24 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the first build after the new shader left the Editor answering nothing (idle, "ready", every eval
   timing out) for 20 minutes; killed by its pid and reopened, the build then took 51 s. A bench started after the
   hung build ran on the old player (discarded).
+
+## B63 Small fixes found by sound (2026-11-20, Done, the Mac)
+
+- Did: `Castaway.Begin` lets a forced storm go first (`Storm(false)`), as the other skip points do, so a new game
+  begun after F8 has no storm overhead. Birds far from their island crying: nothing to change. Since B05 the birds'
+  reach was bounded (`Colony.Far`, `FlightHours`): no bird of any kind flies over 1.65 km from its roost, inside the
+  2.5 km the cries look for islands within, so every bird is already heard wherever it flies. `CryTests` holds that.
+- Proved: `node tools/skip.mjs` (B37's tool, with a last line for this): after F8, `Begin()` and 4 s: "storming
+  False, rain 0.00, the sky forced False"; the same with the one line taken out of `Begin`: "storming True, rain
+  1.00, the sky forced True" ("skip: NOT as meant"). `CryTests.EveryBirdIsHeardWhereverItFlies` (core and Editor):
+  for every colony on the islands within 6 km of the home island, its furthest bird by day over 36 hours of the
+  clock (1649 m from its roost at most, a booby) has its island within the 2.5 km the cries search. It passes before
+  and after (nothing in the cries changed); it would fail if a kind's reach grew past the search again.
+- Layers: lint (no errors); compile; the tools' tests (82); `dotnet test core` (368 passed); the quick scripted run
+  (90d6e117f3cf, unchanged); EditMode tests (63 classes, all passed but `ForestTreeTests.CheapOnTheWorkerThread`,
+  timed: this Mac's Editor runs the suite ten times slower than this morning, B131's log). Skipped: the build and two players (a joiner's storm is the host's, set every frame by `NetWorld`; nothing
+  shared or saved changed), the frame rate (nothing drawn or done each frame).
+- Not proved: listening to a far bird; the spec's "a bird fishing 6 km from its island" cannot be set up today (the
+  furthest is 1.65 km).
+- Found on the way: the spec's second fix was overtaken by the birds' bounded reach (B51 or after); the curator may
+  want to close that part or say what reach the birds should have.
