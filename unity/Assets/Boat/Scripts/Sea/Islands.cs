@@ -92,6 +92,7 @@ public class Islands : MonoBehaviour
     {
         Instance = this;
         if (GetComponent<ForestBeacon>() == null) gameObject.AddComponent<ForestBeacon>().hideFlags = HideFlags.DontSave;
+        if (GetComponent<FarIslands>() == null) gameObject.AddComponent<FarIslands>().hideFlags = HideFlags.DontSave;
         if (forestTree == null && Shader.Find(ForestTreeShader) is { } trees) forestTree = new Material(trees) { name = ForestTreeShader, hideFlags = HideFlags.DontSave };
         Look(true);
         if (!Application.isPlaying) RenderPipelineManager.beginCameraRendering += DrawnFor;
@@ -124,7 +125,7 @@ public class Islands : MonoBehaviour
             built.Clear();
         }
         Look(!Application.isPlaying || GameClock.Scripted);
-        ShowTall();
+        ShowNearOrFar();
         Grass();
         Trees();
     }
@@ -136,15 +137,17 @@ public class Islands : MonoBehaviour
             if (b.stand != null && b.root != null && b.shown) b.stand.Draw(cam);
     }
 
-    void ShowTall()
+    void ShowNearOrFar()
     {
         bool any = false;
         var beacon = ForestBeacon.Instance;
         foreach (var b in built.Values)
         {
-            if (b.plan.tall == null || b.root == null || b.parts == null) continue;
-            bool show = beacon == null || !beacon.isActiveAndEnabled || (b.plan.centre - eyes[0]).magnitude < beacon.nearWithin;
-            any |= show;
+            if (b.root == null || b.parts == null) continue;
+            bool tall = b.plan.tall != null;
+            bool show = tall ? beacon == null || !beacon.isActiveAndEnabled || (b.plan.centre - eyes[0]).magnitude < beacon.nearWithin
+                : !FarIslands.Holds(b.plan, seed) || (b.plan.centre - eyes[0]).magnitude < FarIslands.NearWithin;
+            if (tall) any |= show;
             if (show == b.shown) continue;
             b.shown = show;
             foreach (var part in b.parts)
@@ -535,7 +538,8 @@ public class Islands : MonoBehaviour
             nearParts.Add(worn);
         }
         var shading = new MaterialPropertyBlock();
-        if (plan.tall != null) shading.SetFloat(FarAirOnId, 1f);
+        bool seenFar = plan.tall != null || FarIslands.Holds(plan, seed);
+        if (seenFar) shading.SetFloat(FarAirOnId, 1f);
         var palette = GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
         if (palette != null) Colour(shading, palette, true);
         b.layers = new Texture2D(g.layers.width, g.layers.height, TextureFormat.RGBA32, false, true)
@@ -580,7 +584,6 @@ public class Islands : MonoBehaviour
             b.stand = new ForestStand(plan, g.trees, forestTree);
             ForestStand.Trunks(b.root.transform, plan, g.trees);
         }
-        if (plan.tall != null) b.parts = b.root.GetComponentsInChildren<Renderer>();
 
         // The depths, a texel a point of the grid.
         b.map = new Texture2D(g.n, g.n, TextureFormat.RGBAFloat, false, true)
@@ -639,6 +642,8 @@ public class Islands : MonoBehaviour
             long key = Flax.Island(plan);
             for (int i = 0; i < g.flax.Count; i++) FlaxStand.Make(b.root.transform, key, i, g.flax[i], palmLeaf);
         }
+
+        if (seenFar) b.parts = b.root.GetComponentsInChildren<Renderer>();
 
         // The collider: baked on another thread, so a quarter of a million triangles don't stop the game.
         if (atOnce)

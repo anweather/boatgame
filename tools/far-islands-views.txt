@@ -1,0 +1,19 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# The islands seen far off from the raft's eye (B164, 2 m up). The crossing's middle (1427, 3044): home's middle 3.1 km
+# off on 207.5, the wreck island's 2.3 km on 202, the forest island's peak 3.1 km on 26. Out toward the forest
+# (2103, 4494): home 4.7 km on 206.6, the wreck island 3.9 km on 203. In dry air (humidity 0.25), damp (0.75) and rain.
+# The -line views are narrow crops at the waterline.
+middle-home-dry      2400  11  1427  2 3044  205  0.3  40  humidity=0.25
+middle-home-damp     2400  11  1427  2 3044  205  0.3  40  humidity=0.75
+middle-home-rain     2400  11  1427  2 3044  205  0.3  40  humidity=0.9,rainSheet=0.8
+middle-forest-dry    2400  11  1427  2 3044   26  0.5  40  humidity=0.25
+middle-forest-damp   2400  11  1427  2 3044   26  0.5  40  humidity=0.75
+out-home-dry         2400  11  2103  2 4494  205  0.3  40  humidity=0.25
+out-home-damp        2400  11  2103  2 4494  205  0.3  40  humidity=0.75
+wreck-line-dry       2400  11  1427  2 3044  202  0.1   6  humidity=0.25
+wreck-line-damp      2400  11  1427  2 3044  202  0.1   6  humidity=0.75
+forest-line-dry      2400  11  1427  2 3044   26  0.3   6  humidity=0.25
+forest-line-damp     2400  11  1427  2 3044   26  0.3   6  humidity=0.75
+# Either side of the hand-over to the island itself (FarIslands.NearWithin, 2 km from home's middle).
+handover-far-dry     2400  11   970  2 2163  207.5  0.5  30  humidity=0.25
+handover-near-dry    2400  11   878  2 1985  207.5  0.5  30  humidity=0.25

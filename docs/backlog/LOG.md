@@ -4819,3 +4819,41 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: in the full run, "swimming at and under the raft" (after the storm scenes) now has the view inside
   the raft 0.9% of frames (0% before) and aboard 79% at the end (100%), the sea there still carrying -1.2 to 3.4 m.
   It may be the storm sea still dying down when the scene starts; worth a row to look at the view near a heaving raft.
+
+## B164 Every island seen far off through its own haze (2026-11-20, Done)
+
+- Did: the home island and the wreck island are drawn past 2 km as coarse far shapes with their palms' crowns
+  (`IslandFar`, core, on `ForestFar.Lay`'s grid now shared with the forest island; `FarIslands` draws them), in the
+  forest island's far air, so they stay in sight across the crossing instead of vanishing in the scene's fog at 2 km;
+  their own ground near takes the same air. With the coordinator's addition (the user saw far islands floating on a
+  pale band): the sea now takes the same far air as the land (`Sea.shader` `HazedByTheAir`), and in the grazing water
+  just under the horizon it reflects far land on its bearing (land past 1.5 km) instead of a pale haze, so an island
+  meets a darker reflection of itself with no pale gap; the island's base sinks under the curve of the world behind
+  the sea's edge as before. Only dry land is drawn in the low islands' far shapes (no shallow-flat streak). The sea
+  goes into the horizon haze from 4 to 5.8 km off, so from high ground the sea mesh's edge does not show.
+- Proved: pictures from the raft's eye, 2 m up (`docs/backlog/pictures/B164/`, `tools/far-islands-views.txt`), left
+  before and right after: `crossing-before-after.jpg` (from the crossing's middle looking home in dry, damp air and
+  rain, at the forest island, and from further out): before, home and the wreck island not there at all, only the
+  smoke; after, both in sight in dry and damp air, dim dark shapes in rain. `waterline-before-after.jpg` (narrow crops,
+  6 degrees, at the wreck island and home, and at the forest island's foot, dry and damp): before, the forest island's
+  cliffs cut off in a hard line over a white band; after, the cliffs run into the water with their reflection under
+  them, and home and the wreck island sit on their reflections. `sea-from-over-the-forest-after.jpg` (230 m up: no
+  sea edge). `hand-over-2.1-and-1.9-km.jpg` (top far shape at 2.1 km, bottom the island itself at 1.9 km).
+  `IslandFarTests` (core and Editor): every palm's crown stands on its far shape (home 240 of 240, the wreck island 10
+  of 10), sand at the shore and green inland, nothing under the sea, home 5,990 triangles and the wreck island 726,
+  the same every run. Frame rate, 2560x1440, median of three, the Editor closed, the tip benched the same hour:
+  fair-sea 340.7 (tip 333.1), fog-sea 350.9 (341.5), glass 356.0 (351.8), island 298.1 (288.4), the-storm 351.5
+  (336.3): none slower.
+- Layers: lint (no errors); compile; EditMode tests (59 classes, all passed); `dotnet test core` 328 passed; the quick
+  scripted run as kept to the hash (only the slowest frames and wall time moved); build and two players (`net.mjs`, 2
+  and 2, the raft at most 0.62 m apart, rudder 35; a new component, added when the game starts). Not the long core tests
+  (nothing they test changed) nor the full run (no storm, swim or woven-sail scene touched).
+- Not proved: how it looks to a person, above all the sea's new look from high ground (it now runs deep blue to a thin
+  haze at the horizon where before the hill's view hazed it pale; the scene's fog had never reached the drawn sea,
+  B127).
+- Found on the way: (1) the palms, huts and dock are URP Lit and still take the scene's thicker fog (gone by 2 km), so
+  between about 1 and 2 km off the home island they show paler than the ground under them (the hand-over picture's
+  bottom row); one air for everything means thinning the scene's clear-air fog, which would also change the rain's and
+  the storms' looks the user approved: the user's call. (2) In damp air a faint second outline of the forest island's
+  peak shows beside it, before and after (`waterline-before-after.jpg`, last row). (3) Soft white specks of sea spray
+  near the eye look large in the narrow crops; they are within 90 m, not at the islands.

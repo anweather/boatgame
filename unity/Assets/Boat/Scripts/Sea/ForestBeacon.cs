@@ -185,7 +185,7 @@ public class ForestBeacon : MonoBehaviour
 
     static Vector2 Nearest(Vector2 centre, Vector2 eye) => new Vector2(centre.x + Mathf.Round((eye.x - centre.x) / World.Around) * World.Around, centre.y);
 
-    static Bounds Bounds(Vector3 eye, Vector3 at, float half, float high)
+    public static Bounds Bounds(Vector3 eye, Vector3 at, float half, float high)
     {
         var b = new Bounds(at + Vector3.up * high * 0.5f, new Vector3(half * 2f, high + 10f, half * 2f));
         float far = (at - eye).magnitude;

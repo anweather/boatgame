@@ -141,6 +141,20 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   colony does. `ForestCapTests`, `ForestFarTests` (core). Pictures: `node tools/sky.mjs <folder>
   tools/forest-far-views.txt` (from the dock, the crossing's middle, 1.4 km off, 20 km off, its weather side and its
   cliffs; by day and dusk, damp and dry air).
+- **The home island and the wreck island from far off (B164).** Drawn as the forest island is, past
+  `FarIslands.NearWithin` (2 km) of each one's middle and out to `SeenTo` (40 km), so they no longer vanish in the scene's
+  fog at 2 km. `IslandFar.Make(plan, palms)` (plain C#, in the core) makes each far shape on a worker thread on
+  `ForestFar.Lay`'s grid (shared with the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) laid
+  over it as high as its top, coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark
+  green; only dry land is drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990
+  triangles (240 palms), the wreck island 726 (10 palms). `FarIslands` (added to the Islands object when it starts, like
+  `ForestBeacon`) draws them with `Shaders/FarIsland.shader`, in the far air, sunk by the curve of the world and drawn
+  nearer and smaller past 7 km; `IslandFar.Seen` lists which islands, `IslandFar.IsSeen` asks. Nearer than `NearWithin`,
+  `Islands` shows the island itself (`ShowNearOrFar`), its ground in the same far air (`_FarAirOn`). The palms, the
+  huts and the dock are URP Lit and still take the scene's thicker fog, so between about 1 and 2 km off they show paler
+  than the ground under them. `IslandFarTests` (core). Pictures: `node tools/sky.mjs <folder>
+  tools/far-islands-views.txt` (from the raft's eye, 2 m up: the crossing's middle and further out, looking home and at
+  the forest island, dry, damp and rain; narrow crops at the waterline; either side of the hand-over).
 - **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an
   island's colours by its kind: `Home` is the land material's own (every island but the forest island draws as before),
   `Forest` (`IslandKind.Tall`) black sand, moss (`_Grass`, `_Lush`), fern-green (`_Dry`), dark humus (`_Earth`), dark

@@ -17,10 +17,29 @@ public static class ForestFar
         public float highest;
     }
 
+    public struct Top
+    {
+        public Vector3 tip;
+        public float crown, dip;
+    }
+
+    public delegate Color Colouring(IslandPlan plan, Vector3 local, float ground, float top, float rock, float ashore, float up);
+
     public static Shape Make(IslandPlan plan, List<ForestTrees.Tree> trees)
     {
+        var tops = new List<Top>(trees.Count);
+        foreach (var t in trees)
+        {
+            if (t.kind == ForestTrees.Kind.Windfall) continue;
+            tops.Add(new Top { tip = t.tip, crown = t.kind == ForestTrees.Kind.Resin ? CrownResin : CrownTimber, dip = CrownDip });
+        }
+        return Lay(plan, Step, tops, ColourAt);
+    }
+
+    public static Shape Lay(IslandPlan plan, float want, List<Top> tops, Colouring colour, float dryFrom = Under)
+    {
         float half = plan.half;
-        int n = Mathf.CeilToInt(half * 2f / Step) + 1;
+        int n = Mathf.CeilToInt(half * 2f / want) + 1;
         float step = half * 2f / (n - 1);
         var ground = new float[n * n];
         var rock = new float[n * n];
@@ -34,10 +53,9 @@ public static class ForestFar
                 ground[k] = plan.Shape(xz, out _, out rock[k], out ashore[k]);
                 top[k] = float.MinValue;
             }
-        foreach (var t in trees)
+        foreach (var t in tops)
         {
-            if (t.kind == ForestTrees.Kind.Windfall) continue;
-            float crown = t.kind == ForestTrees.Kind.Resin ? CrownResin : CrownTimber;
+            float crown = t.crown;
             float x = t.tip.x + half, z = t.tip.z + half;
             int i0 = Mathf.Max(0, Mathf.FloorToInt((x - crown) / step)), i1 = Mathf.Min(n - 1, Mathf.CeilToInt((x + crown) / step));
             int j0 = Mathf.Max(0, Mathf.FloorToInt((z - crown) / step)), j1 = Mathf.Min(n - 1, Mathf.CeilToInt((z + crown) / step));
@@ -47,7 +65,7 @@ public static class ForestFar
                     float dx = i * step - x, dz = j * step - z;
                     float d = Mathf.Sqrt(dx * dx + dz * dz) / (crown + step * 0.75f);
                     if (d >= 1f) continue;
-                    float h = t.tip.y - CrownDip * d * d;
+                    float h = t.tip.y - t.dip * d * d;
                     int k = j * n + i;
                     if (h > top[k]) top[k] = h;
                 }
@@ -66,7 +84,7 @@ public static class ForestFar
                 int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
                 float dx = (heights[j * n + r] - heights[j * n + l]) / ((r - l) * step), dz = (heights[u * n + i] - heights[d * n + i]) / ((u - d) * step);
                 s.normals[k] = new Vector3(-dx, 1f, -dz).normalized;
-                s.colors[k] = ColourAt(plan, s.verts[k], ground[k], top[k], rock[k], ashore[k], s.normals[k].y);
+                s.colors[k] = colour(plan, s.verts[k], ground[k], top[k], rock[k], ashore[k], s.normals[k].y);
             }
 
         var tris = new List<int>();
@@ -74,7 +92,7 @@ public static class ForestFar
             for (int i = 0; i < n - 1; i++)
             {
                 int a = j * n + i, b = a + 1, c = a + n, e = c + 1;
-                if (heights[a] <= Under && heights[b] <= Under && heights[c] <= Under && heights[e] <= Under) continue;
+                if (heights[a] <= dryFrom && heights[b] <= dryFrom && heights[c] <= dryFrom && heights[e] <= dryFrom) continue;
                 tris.Add(a); tris.Add(c); tris.Add(b);
                 tris.Add(b); tris.Add(c); tris.Add(e);
             }
@@ -91,7 +109,7 @@ public static class ForestFar
         return Color.Lerp(Ground, Forest, 0.5f + 0.5f * mottle);
     }
 
-    static float Mottle(int seed, float x, float z)
+    public static float Mottle(int seed, float x, float z)
     {
         float a = Smooth(seed, x / 23f, z / 23f), b = Smooth(seed + 7, x / 9f, z / 9f);
         return Mathf.Clamp01(a * 0.65f + b * 0.35f);

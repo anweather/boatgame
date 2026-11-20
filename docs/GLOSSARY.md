@@ -124,6 +124,9 @@ and the sailing word follows once in brackets.
 : A post on the dock that a boat's mooring rope is tied to: one at each
   outer corner of the dock's end and two along the walkway (B03).
 
+**Far air**
+: The haze between the eye and anything far off (B148, B164, `FarAir.hlsl`): clear dry air keeps an island in sight for tens of kilometres, damp air less, rain and a fog bank hide it. The islands' ground, their far shapes and the sea all take it, so land and water at the same distance look equally hazed.
+
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes
   within 120 m of the village's dock with the starting wind still blowing, a
