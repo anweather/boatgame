@@ -5191,3 +5191,30 @@ entry is in `docs/backlog/README.md`.
   bytes as the old one (md5 0615c476...), with `save.bak` and the old logs; `DefaultCompany/Boat/save.json` untouched;
   the settings in `HKCU\Software\anweather\Boat`. The folder set aside was put back afterwards. (A first run had
   already found `anweather/Boat` made with the save in it, by an earlier start; hence the second run.)
+
+## B173 The save as a plain snapshot the core can test (2026-11-20, Done; built by a cloud builder, merged on the PC)
+- Did: the cloud builder's branch (`claude/B173-save-snapshot`): `SaveGame` (Save/) holds what is saved, its
+  version and the upgrades from every older version, written whole to an `ISaveStore` (`FileSaveStore`,
+  `MemorySaveStore`) in an `ISaveFormat` (`UnitySaveJson`, what the game writes, and `SaveJson`, the core's twin);
+  `PauseMenu` keeps the menu. On the PC: `Castaway` now keeps `SaveGame.Beginning` itself (`Castaway.Saved` and the
+  copying `SavedBeginnings` gone, the step the branch left for later), and `SaveJson` writes numbers as Unity does.
+- Proved: `SaveGameTests` (core, 7): saves of v1 to v10 load to the same snapshot as the old code loaded them, the
+  stores, the file byte for byte. `SaveTests` (Editor): `TheCoresTextIsUnitysText` and the new
+  `TheCoresNumbersAreUnitys` (40,000 floats and doubles through `JsonUtility` and `SaveJson.Number`, none apart).
+  A save written by the tip's code (before B173) loaded by the merged code: the same state (the mast broken, the
+  gust past at 37.8 s, the starting wind blowing, 6 logs, the raft built, 8 loose things), and saved again the same
+  fields and shape, line for line (435 lines; only where the raft drifted in the 4 s of real time). `landing.mjs
+  save`: the mast broken and the starting wind blowing after the load, as before.
+- Layers: lint; compile; the EditMode tests (66 classes, all passed); `dotnet test core` (388 passed); the save and
+  load in the Editor. The scripted runs, the long core set and two players run once for the batch (B173, T21, B175).
+- Found on the way: the branch's `TheCoresTextIsUnitysText` failed in the Editor: Unity's `JsonUtility` does not
+  write a double's shortest round-trip digits. It is RapidJSON 1.1's Grisu2, whose last rounding step reads past
+  its table of ten powers of ten, so the last digit is often left one or two high (0.3f widened: Unity
+  `0.30000001192092898`, .NET `...896`; the float max `...887e38`, which the branch's own test had as `...886e38`).
+  `Save/Grisu.cs` is that Grisu2 (its powers of ten worked out with big integers, the first, the 45th and the last
+  checked against RapidJSON's table); what Unity reads past the table at the eleventh place was found from Unity's
+  own text: on 299,348 floats and doubles any word from `0xD4D73CDA` to `0xD4E699DF` gives Unity's text, every one
+  the same, and no word outside that range does; past the eleventh any 32-bit word gives the same as none. The
+  Editor's Mono `"R"` does not always read back to the same double (two of 29,944 were 1 ulp off): compare numbers
+  by their bits. The first `landing.mjs save` ran out of time: the gust struck 108 m from the dock (36 s) and the
+  mast held; the second broke it at the same place. The Editor's physics runs in real time.

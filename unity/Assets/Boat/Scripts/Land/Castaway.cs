@@ -493,29 +493,11 @@ public class Castaway : MonoBehaviour
         raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
     }
 
-    /// <summary>What a save keeps of the beginning (Play/PauseMenu).</summary>
-    [System.Serializable]
-    public class Saved
-    {
-        public bool begun, done, storm, mast;
-        /// <summary>The first breeze still blows (B35). A save from before there was one has none.</summary>
-        public bool breeze;
-        public bool gusted, gustHad;
-        public double gustAt;
-        public Vector2 gustPlace;
-        public int logs;
-        public Vector3[] partAt;
-        public Quaternion[] partTurn;
-        public bool[] partLaid;
-    }
+    public static double BreezeLoaded(SaveGame.Beginning saved) => saved != null && saved.breeze ? double.PositiveInfinity : double.NegativeInfinity;
 
-    /// <summary>The first breeze as a save brings it back: blowing if it blew when the save was made; none if it had
-    /// been let go (the raft had arrived), or the save is from before there was one.</summary>
-    public static double BreezeLoaded(Saved saved) => saved != null && saved.breeze ? double.PositiveInfinity : double.NegativeInfinity;
-
-    public Saved Save()
+    public SaveGame.Beginning Save()
     {
-        var saved = new Saved { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced, breeze = Breezing, gusted = !GustDue, gustHad = !double.IsNaN(GustStrikes), gustAt = double.IsNaN(GustStrikes) ? 0.0 : GustStrikes, gustPlace = GustPlace };
+        var saved = new SaveGame.Beginning { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced, breeze = Breezing, gusted = !GustDue, gustHad = !double.IsNaN(GustStrikes), gustAt = double.IsNaN(GustStrikes) ? 0.0 : GustStrikes, gustPlace = GustPlace };
         saved.partAt = new Vector3[items.Length];
         saved.partTurn = new Quaternion[items.Length];
         saved.partLaid = new bool[items.Length];
@@ -528,9 +510,7 @@ public class Castaway : MonoBehaviour
         return saved;
     }
 
-    /// <summary>(The keeper's.) The beginning as it was saved: how far the raft's building had got, where each loose
-    /// part lay, whether the raft was made, and the storm.</summary>
-    public void Load(Saved saved)
+    public void Load(SaveGame.Beginning saved)
     {
         if (!Begun || Waiting || parts == null || saved == null || !Keeper) return;
         var s = Sailor.Mine;

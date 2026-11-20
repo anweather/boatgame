@@ -158,10 +158,10 @@ public class SandcastleTests
     public void AMouldIsALooseThingASaveKeeps()
     {
         Assert.IsTrue(LooseThings.Made((int)LooseKind.Mould));
-        var a = new PauseMenu.Save { world = 100.0, loose = new List<LooseSaved> { new() { kind = (int)LooseKind.Mould, state = (int)LooseState.Free, moved = true, at = new Vector3(3f, 0.9f, 4f), turn = Quaternion.identity } } };
-        var b = PauseMenu.Parse(JsonUtility.ToJson(a, true), out string problem);
+        var a = new SaveGame { world = 100.0, loose = new List<LooseSaved> { new() { kind = (int)LooseKind.Mould, state = (int)LooseState.Free, moved = true, at = new Vector3(3f, 0.9f, 4f), turn = Quaternion.identity } } };
+        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), PauseMenu.Format, out string problem);
         Assert.IsNull(problem);
-        Assert.AreEqual(10, PauseMenu.SaveVersion);
+        Assert.AreEqual(10, SaveGame.Version);
         Assert.AreEqual((int)LooseKind.Mould, b.loose[0].kind);
         Assert.AreEqual(new Vector3(3f, 0.9f, 4f), b.loose[0].at);
     }

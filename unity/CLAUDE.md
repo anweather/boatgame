@@ -25,6 +25,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/Play/` | the player and its hands, the menu, the aim ring | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | | saves, settings, playtest notes | `Assets/Boat/Scripts/Play/CLAUDE.md` |
+| `Scripts/Save/` | the save as a plain snapshot, its stores and its text | `Assets/Boat/Scripts/Save/CLAUDE.md` |
 | | the measurers and the frame meter | `../tools/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth | `Assets/Boat/Scripts/Life/CLAUDE.md` |
 | `Scripts/Look/` | shapes and textures from numbers, the players' body | `Assets/Boat/Scripts/Life/CLAUDE.md`, `Assets/Boat/Scripts/Play/CLAUDE.md` |
@@ -104,6 +105,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - `Assets/Boat/Scripts/Boats/CLAUDE.md`: hulls, sails, rudder, anchor.
 - `Assets/Boat/Scripts/Play/CLAUDE.md`: moving, hands, the body, the
   screen; saves, settings, playtest notes.
+- `Assets/Boat/Scripts/Save/CLAUDE.md`: what a save holds, its versions, its stores.
 - `Assets/Boat/Scripts/Life/CLAUDE.md`: birds, fish, the reef.
 - `Assets/Boat/Scripts/Sound/CLAUDE.md`: any sound, and measuring it.
 - `Assets/Boat/Scripts/Net/CLAUDE.md`: two players, the voices.

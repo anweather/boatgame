@@ -76,7 +76,7 @@ public class LoomTests
     [Test]
     public void ASaveKeepsTheLoomAndTheSail()
     {
-        var a = new PauseMenu.Save
+        var a = new SaveGame
         {
             world = 900.0, raftCloth = (int)SailCloth.Woven, loomSince = 812.5, loomWoven = 7,
             loose = new List<LooseSaved>
@@ -85,14 +85,14 @@ public class LoomTests
                 new() { kind = (int)LooseKind.WovenSail, state = (int)LooseState.Free, moved = false, at = new Vector3(4f, 1.1f, 5f), turn = Quaternion.identity },
             },
         };
-        var b = PauseMenu.Parse(JsonUtility.ToJson(a, true), out string problem);
+        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), PauseMenu.Format, out string problem);
         Assert.IsNull(problem);
         Assert.AreEqual((int)SailCloth.Woven, b.raftCloth);
         Assert.AreEqual(812.5, b.loomSince);
         Assert.AreEqual(7, b.loomWoven);
         Assert.AreEqual((int)LooseKind.OldSail, b.loose[0].kind);
         Assert.IsFalse(b.loose[1].moved, "the sail still lying where the loom left it");
-        var older = PauseMenu.Parse("{\"version\":6,\"world\":640.0}", out _);
+        var older = SaveGame.Parse("{\"version\":6,\"world\":640.0}", PauseMenu.Format, out _);
         Assert.AreEqual(640.0, older.loomSince, "an older save's rack begins weaving when it is loaded");
         Assert.AreEqual((int)SailCloth.Own, older.raftCloth, "and the raft has its own sail");
     }

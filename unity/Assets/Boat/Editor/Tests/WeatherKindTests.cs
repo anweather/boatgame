@@ -165,13 +165,13 @@ public class WeatherKindTests
         {
             var p = PaceSettings.Default;
             p[Squalls.Every] = 6f;
-            var save = new PauseMenu.Save { world = 500.0, pace = p };
+            var save = new SaveGame { world = 500.0, pace = p };
             string json = JsonUtility.ToJson(save);
             StringAssert.Contains("testSquallDays", json);
-            var read = PauseMenu.Parse(json, out string problem);
+            var read = SaveGame.Parse(json, PauseMenu.Format, out string problem);
             Assert.IsNull(problem);
             Assert.AreEqual(p, read.pace);
-            var older = PauseMenu.Parse("{\"version\":7,\"world\":500.0,\"pace\":{\"dayMinutes\":10.0,\"startHour\":7.0,\"weatherPace\":2.0,\"weatherStart\":1234.5,\"stormDays\":2.5,\"stormMinutes\":5.0,\"signMinutes\":8.0,\"quietDays\":0.5}}", out problem);
+            var older = SaveGame.Parse("{\"version\":7,\"world\":500.0,\"pace\":{\"dayMinutes\":10.0,\"startHour\":7.0,\"weatherPace\":2.0,\"weatherStart\":1234.5,\"stormDays\":2.5,\"stormMinutes\":5.0,\"signMinutes\":8.0,\"quietDays\":0.5}}", PauseMenu.Format, out problem);
             Assert.IsNull(problem);
             Assert.AreEqual(2.5f, older.pace[Storms.StormDays], "a save from before kept its storms by their names");
             Assert.AreEqual(10f, older.pace.dayMinutes);

@@ -159,6 +159,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 ## Saves, settings and playtest notes
 
 Code in `Assets/Boat/Scripts/Play/` (`PauseMenu`, `Settings`, `HelmHud`).
+The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` makes it and loads it.
 
 ### Saves (B16)
 
@@ -175,14 +176,14 @@ Code in `Assets/Boat/Scripts/Play/` (`PauseMenu`, `Settings`, `HelmHud`).
   - 4: the pace (`weather-and-storms.md`);
   - 5: the broken mast, the spare, the gust and the new mast (B39,
     `../Land/CLAUDE.md`);
-  - 6: loose things and pulled flax (`Save.loose`, `Save.pulls`; held things as
+  - 6: loose things and pulled flax (`SaveGame.loose`, `SaveGame.pulls`; held things as
     lying where they are; `../Land/CLAUDE.md`);
   - 7: the woven sail (`raftCloth`, `loomSince`, `loomWoven`, a rolled sail's
     `moved`; an older save's rack begins weaving when loaded);
   - 9: the torches (`../Land/CLAUDE.md`);
   - 10: the sandcastle moulds (an older save leaves them where they lie; the
     heaps themselves are not saved, and a load clears them).
-- The starting wind is saved as `Saved.breeze`.
+- The starting wind is saved as `SaveGame.Beginning.breeze`.
 - `pace.json` beside the save holds the host's pace (`keep` on the debug
   panel).
 - The save folder and the build's settings are per machine

@@ -77,7 +77,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
   wind now and the wind the sea remembers, giving way over `Sky.BreezeFades`
   (90 s). `BREEZE` lines in the log, a minute apart while it blows and at 0 to
   100 s after it is let go.
-- Shared by `NetWorld`, saved as `Saved.breeze`; none after a skip point.
+- Shared by `NetWorld`, saved as `SaveGame.Beginning.breeze`; none after a skip point.
 
 ### The first trip's gust (B39)
 
@@ -244,7 +244,7 @@ under the hand, else it falls from where the look goes (at most `TossedTo`,
 
 Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 `DropRpc`, `LayRpc`, `PutAboardRpc`, `HangRpc`, `PullRpc`). Saved (version 6:
-`Save.loose`, `Save.pulls`; held things as lying where they are).
+`SaveGame.loose`, `SaveGame.pulls`; held things as lying where they are).
 
 ### Flax (`Flax`)
 
