@@ -4896,3 +4896,26 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: a rebuild of the scene on the Mac rewrites `Grass.mat`, `Land.mat`, `Sea.mat` (new shader
   properties) and `Sky.mat`, and a build writes `bundleVersion` 0.0.7 into `ProjectSettings.asset`; left uncommitted.
   The new mast scene's "aground" moves with small changes in where the raft starts (2 to 12 s here; B133).
+## B166 One owner of the air (2026-11-20, Done)
+- Did: a plain `Air` value (`Scripts/Sea/Air.cs`, in the core) holds the air where the camera is: the clear haze, the
+  weather's thickening in dark and rain, a fog bank, the storm's murk, the far air's reach, the colour it greys toward,
+  and the water's own under the surface. The sky makes it once a frame (`Sky.AirHere`, end of `ShowFog`); one component,
+  `AirInPlay` (added to the sky's object at run time, late in the frame), writes `RenderSettings.fogDensity` and
+  `fogColor`, `_FarAir`, `_FogLook` and `_StormMurk`. Gone: `ForestBeacon.Air` and its `clearReach`/`dampReach`, Sky's
+  `fogDensity`/`hazeFelt`/`keptFog` and its fog writes in `ShowAsPlayed`/`PutBack`/`Feel`/`OnDisable`, `SkyFog`'s
+  density, colour and `_FogLook` writes, `SkyForestCap.ClearHaze`/`HazeFelt`, `Underwater`'s fog save and restore
+  (`Underwater` now says `Showing`, `Level`, `Density`).
+- Proved: `AirTests` (core and Editor): the scene's density, the fog's added haze, the far air vector and the greyed
+  colour bit for bit against the old formulas kept in the test over 1000 weathers each, and under water the water's
+  density and colour. The pictures do not repeat pixel for pixel from one run to the next even with nothing changed
+  (the sea and spray move: 0 of 13 far-island pictures identical between two runs on one commit), so the proof is the
+  air every shader was given at each view, read back to the last bit (`sky.mjs --air`, new): identical before and after
+  on all 13 far-island, 17 forest-far, 9 storm-tower and 9 storm-heart views and on 4 fog views held until settled (a
+  fog view read before the fog settles differs from run to run on one commit, so each is held six times and the last
+  compared). The full scripted run's hash unchanged (66f45d6af8c1). Bench, median of three at 2560x1440, before and
+  after: fair-sea 329.1 and 331.7, island 287.3 and 288.4, fog-sea 335.2 and 336.2, the-storm 303.6 and 308.8.
+- Layers: lint, compile and EditMode tests (60 classes), core (340) and tool tests (81), full scripted run, bench. Not
+  two players (nothing shared or saved changed; the merge before this ran it).
+- Not proved: out of Play mode the Editor's view now takes the thickened haze all the time (before, only while a game
+  or scene camera drew), and the Editor's own reflection probe takes it too; not looked at.
+- Found on the way: `sky.mjs` views can now hold a fog bank (`fog=<0 to 1>`).

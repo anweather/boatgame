@@ -21,14 +21,23 @@ public class Underwater : MonoBehaviour
     Material material, speckMaterial;
     GameObject ball;
     ParticleSystem bubbles, drift;
-    float airFog = -1f, breathIn, was;
+    float breathIn, was;
     uint scatter = 3141592653u;
 
     static readonly int UnderId = Shader.PropertyToID("_SeaUnder"), ColorId = Shader.PropertyToID("_UnderColor"), SunId = Shader.PropertyToID("_UnderSun");
 
+    public static Underwater Instance { get; private set; }
+
+    public bool Showing { get; private set; }
+
+    public Color Level { get; private set; }
+
+    public float Density => 1.2f / Mathf.Max(seeFor, 1f);
+
     void OnEnable()
     {
         if (shader == null) { enabled = false; return; }
+        Instance = this;
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
         ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         ball.name = "Under water";
@@ -51,6 +60,7 @@ public class Underwater : MonoBehaviour
     void OnDisable()
     {
         Above();
+        if (Instance == this) Instance = null;
         if (ball != null) Destroy(ball);
         foreach (var ps in new[] { bubbles, drift })
             if (ps != null) Destroy(ps.gameObject);
@@ -116,9 +126,8 @@ public class Underwater : MonoBehaviour
         float day = Mathf.Clamp(light.maxColorComponent * 2.2f, 0.06f, 1f), dim = Mathf.Exp(-under / lightFalls);
         var level = water * (day * dim);
         // The haze is the water; the sky is the ball.
-        if (airFog < 0f) airFog = RenderSettings.fogDensity;
-        RenderSettings.fogColor = level;
-        RenderSettings.fogDensity = 1.2f / Mathf.Max(seeFor, 1f);
+        Showing = true;
+        Level = level;
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = level;
         ball.SetActive(true);
@@ -158,10 +167,9 @@ public class Underwater : MonoBehaviour
     {
         Shader.SetGlobalFloat(UnderId, 0f);
         if (ball != null && ball.activeSelf) ball.SetActive(false);
-        if (airFog >= 0f)
+        if (Showing)
         {
-            RenderSettings.fogDensity = airFog;
-            airFog = -1f;
+            Showing = false;
             var cam = Camera.main;
             if (cam != null) cam.clearFlags = CameraClearFlags.Skybox;
             if (bubbles != null) bubbles.Clear();

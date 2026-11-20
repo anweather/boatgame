@@ -1,0 +1,60 @@
+using UnityEngine;
+
+// The air between the eye and what it sees (B166, unity/docs/sky-and-light.md "The air"): one value made once a frame by the sky from the weather where the camera is (the clear haze, the weather's thickening in dark and rain, a fog bank's look, the storm's murk, the colour it all greys toward, the far air's reach in dry and damp air) and, under the water, the water's own; AirInPlay alone writes it into the drawing.
+public struct Air
+{
+    public const float Clear = 0.0011f, Thickest = 4f, RainThickens = 0.7f, ClearReach = 30000f, DampReach = 9000f, DrawnAt = 7000f;
+
+    public float clear, weather, fog, look, depth, reach, murk;
+    public Color colour;
+    public bool under;
+    public Color underColour;
+    public float underDensity;
+
+    public static float Thickened(float clear, float dark, float rainSheet) => clear * Mathf.Lerp(1f, Thickest, Mathf.Max(dark, rainSheet * RainThickens));
+
+    public static float ReachIn(float humidity) => Mathf.Lerp(ClearReach, DampReach, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.9f, humidity)));
+
+    public static float Beyond(float thick, float clear) => Mathf.Sqrt(Mathf.Max(0f, thick * thick - clear * clear));
+
+    public static Color Grey(Color c)
+    {
+        float l = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+        return new Color(l * 0.98f, l, l * 1.02f);
+    }
+
+    public static Air Of(float clear, float dark, float rainSheet, float humidity, float fog, float look, float depth, float murk, Color colour) => new()
+    {
+        clear = clear,
+        weather = Thickened(clear, dark, rainSheet),
+        fog = fog,
+        look = look,
+        depth = depth,
+        reach = ReachIn(humidity),
+        murk = murk,
+        colour = Color.Lerp(colour, Grey(colour), look),
+    };
+
+    public float Felt => Mathf.Max(weather, fog);
+
+    public float Added => Beyond(fog, clear);
+
+    public float Extra => Beyond(Felt, clear);
+
+    public float Density => under ? underDensity : Felt;
+
+    public Color Seen => under ? underColour : colour;
+
+    public Vector4 FarAir => new(1f / reach, Extra, DrawnAt, 0f);
+
+    public Vector4 FogLook => new(look, Added, depth, 0f);
+
+    public Air Under(Color water, float density)
+    {
+        var a = this;
+        a.under = true;
+        a.underColour = water;
+        a.underDensity = density;
+        return a;
+    }
+}

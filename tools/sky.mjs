@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Screenshots of the sky at fixed moments, for judging clouds: each view fixes the shared clock and the hour, puts the camera somewhere and looks a way; the sky shaders are reimported first and their errors printed.
-import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { root } from './lib/machine.mjs';
-import { readViews, forced, held, flash } from './lib/views.mjs';
+import { readViews, forced, held, flash, fog } from './lib/views.mjs';
 import { take } from './lib/lock.mjs';
 
 const usage = `node tools/sky.mjs <folder> [views file] [--stop]
@@ -15,14 +15,20 @@ const usage = `node tools/sky.mjs <folder> [views file] [--stop]
     sky (the storm sites moved with it, so its ground is whole round it; fair cumulus when no field is given);
     with flash=<km>@<bearing> (or bolt=, a strike on the sea) a lightning flash held at full strength that far off that way,
     600 m over the cloud base (Lightning.Held); flash=off: none; the clock's own flashes are not drawn while either is given
-  --stop leaves Play mode stopped (default: left running, for more shots).`;
-const args = process.argv.slice(2);
+    with fog=<0 to 1> a fog bank held over the camera at that amount (Sky.heldFog)
+  --stop leaves Play mode stopped (default: left running, for more shots).
+  --air also writes air.txt in the folder: the air each view was drawn in, as the shaders get it (the scene's fog
+    density and colour, _FarAir, _FogLook, _StormMurk), to the last bit, to compare two runs (B166).`;
+const all = process.argv.slice(2);
+const air = all.includes('--air');
+const args = all.filter((a) => a !== '--air');
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
 let file = args[1], stop = args[2];
 if (file === '--stop') { stop = '--stop'; file = undefined; }
 file = path.resolve(file ?? path.join(root, 'tools', 'sky-views.txt'));
 mkdirSync(out, { recursive: true });
+if (air) rmSync(path.join(out, 'air.txt'), { force: true });
 
 const r = async (code) => editor.text(await editor.evaluate(code));
 
@@ -41,7 +47,7 @@ Sky.Instance.driveSea = false; return 1;`);
   for (const v of readViews(file, ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'fov', 'weather'])) {
     const fov = v.fov || '60';
     const weather = v.weather;
-    await r(`GameClock.Source = () => (double)${v.clock}; Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)}; Sky.Instance.held = ${held(weather, v)}; Lightning.Held = ${flash(weather, v)};
+    await r(`GameClock.Source = () => (double)${v.clock}; Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)}; Sky.Instance.held = ${held(weather, v)}; Lightning.Held = ${flash(weather, v)}; Sky.Instance.heldFog = ${fog(weather)};
 var c = UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f);
 c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0f); c.fieldOfView = ${fov}f; return 1;`);
     await editor.frames(30);
@@ -50,6 +56,10 @@ c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0
     if (!(await editor.capture(shot))) console.log(`capture failed: ${v.name}`);
     for (let n = 0; n < 50 && !(existsSync(shot) && statSync(shot).size > 0); n++) await editor.tryEvaluate('return 1;');
     console.log(shot);
+    if (air) appendFileSync(path.join(out, 'air.txt'), `${v.name} ${await r(`var i = System.Globalization.CultureInfo.InvariantCulture; System.Func<float, string> f = x => x.ToString("R", i); System.Func<UnityEngine.Vector4, string> w = x => f(x.x) + "," + f(x.y) + "," + f(x.z) + "," + f(x.w);
+var c = UnityEngine.RenderSettings.fogColor; var sky = UnityEngine.RenderSettings.skybox;
+return "density " + f(UnityEngine.RenderSettings.fogDensity) + " colour " + w(new UnityEngine.Vector4(c.r, c.g, c.b, c.a)) + " farAir " + w(UnityEngine.Shader.GetGlobalVector("_FarAir")) + " fogLook " + w(UnityEngine.Shader.GetGlobalVector("_FogLook")) + " murk " + f(UnityEngine.Shader.GetGlobalFloat("_StormMurk")) + " skyMurk " + f(sky != null ? sky.GetFloat("_StormMurk") : -1f);`)}
+`);
   }
-  if (stop === '--stop') { await r('GameClock.Source = null; Sky.Instance.held = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
+  if (stop === '--stop') { await r('GameClock.Source = null; Sky.Instance.held = null; Sky.Instance.heldFog = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
 } catch (e) { editor.fail(e); }

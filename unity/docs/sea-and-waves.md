@@ -554,7 +554,7 @@ In `Sea.shader`, looks only:
   rain shaft; the fog's colour where that is off the screen or behind land), so there is no step
   between the sea and the sky and nothing is mirrored into it. The scene's fog does not reach the drawn sea (B127 drew the sea's fog share as a colour: nothing,
   at every distance; why is not known), so before this the far edge stayed the water's own colour. More: `sky-and-light.md`, "The horizon under a deck".
-- **One air for the water and the land (B164).** Where the far air is set (`_FarAir`, by `ForestBeacon`) the sea is
+- **One air for the water and the land (B164).** Where the far air is set (`_FarAir`, from `Air` by `AirInPlay`) the sea is
   hazed by it (`HazedByTheAir`, `FarHazed` from `FarAir.hlsl`), as the islands' ground and far shapes are, so water and
   land at the same distance in the same air take the same haze. **Far land in the water:** within the horizon haze, the
   water reflects what stands over the horizon on its bearing (sampled `HorizonMirrorOver` above the mirrored angle): if

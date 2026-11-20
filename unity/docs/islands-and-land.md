@@ -118,9 +118,9 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   Rain) draws it with `Shaders/FarIsland.shader` while the camera is more than `nearWithin` (1.2 km)
   from the island's middle; nearer, `Islands` shows the island itself (`Islands.TallShown`: the forest island's far
   LOD is never culled, its renderers are turned off past `nearWithin`). **The far air** (`Shaders/FarAir.hlsl`,
-  `_FarAir`, set by `ForestBeacon` each frame): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
-  `clearReach` (30 km) in dry air down to `dampReach` (9 km) in damp air (the humidity where the camera is), times the
-  weather's own thicker haze over the clear air's (`Sky.HazeFelt` against `Sky.ClearHaze`: rain, a fog bank), instead of
+  `_FarAir`, from `Air`, written by `AirInPlay` each frame, `sky-and-light.md` "The air"): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
+  `Air.ClearReach` (30 km) in dry air down to `Air.DampReach` (9 km) in damp air (the humidity where the camera is), times the
+  weather's own thicker haze over the clear air's (`Air.Extra`: rain, a fog bank), instead of
   the scene's fog, which hides anything past about 2 km; the island's own ground takes the same (`Land.shader`
   `_FarAirOn`, set for the tall island), so the hand-over at 1.2 km does not change its haze. Each point is sunk by the
   curve of the world (`d^2 / 2R`) and, past `drawnAt` (7 km), drawn nearer and smaller toward the eye so the camera's

@@ -24,8 +24,10 @@ public partial class Sky
 
     public Color FogGrey { get; private set; }
 
+    public global::Air AirHere { get; private set; }
+
     float fogShare;
-    static readonly int FogLookId = Shader.PropertyToID("_FogLook"), FogWallColorId = Shader.PropertyToID("_FogWallColor"), FogWallHazedId = Shader.PropertyToID("_FogWallHazed");
+    static readonly int FogWallColorId = Shader.PropertyToID("_FogWallColor"), FogWallHazedId = Shader.PropertyToID("_FogWallHazed");
 
     public static float ShareOf(float see, PaceSettings pace)
     {
@@ -41,31 +43,27 @@ public partial class Sky
 
     public static float GlowAt(float far, float look, float seen) => look > 0f ? look * Mathf.Exp(-far / (GlowReach * seen)) : 0f;
 
-    void ShowFog(Vector3 toSun)
+    void ShowFog(Vector3 toSun, Color seen)
     {
         var pace = Pace.Settings;
         float target = ShareOf(SeeHere, pace);
         fogShare = Application.isPlaying ? Mathf.Lerp(fogShare, target, Mathf.Clamp01(GameClock.StepAtMost(0.25f) / CatchUp)) : target;
         if (Mathf.Abs(fogShare - target) < 1e-4f) fogShare = target;
-        float clear = fogDensity > 0f ? fogDensity : RenderSettings.fogDensity;
+        float clear = global::Air.Clear;
         float clearSee = Told / Mathf.Max(clear, 1e-6f), thick = Mathf.Min(Mathf.Clamp(pace[Fog.FogSee], 1f, Fog.Clear), clearSee);
         FogLook = LookOf(fogShare);
         FogSeen = SeenAt(FogLook, clearSee, thick);
         FogDensity = FogLook > 0f ? Told / FogSeen : 0f;
-        FogAdded = Mathf.Sqrt(Mathf.Max(0f, FogDensity * FogDensity - clear * clear));
-        var c = RenderSettings.fogColor;
-        float l = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
-        FogGrey = new Color(l * 0.98f, l, l * 1.02f);
-        RenderSettings.fogColor = Color.Lerp(c, FogGrey, FogLook);
+        FogAdded = global::Air.Beyond(FogDensity, clear);
+        FogGrey = global::Air.Grey(seen);
         var wall = FogGrey * WallBright;
         Shader.SetGlobalFloat(FogWallHazedId, WallHazed);
         Shader.SetGlobalColor(FogWallColorId, new Color(Mathf.Clamp01(wall.r), Mathf.Clamp01(wall.g), Mathf.Clamp01(wall.b)).linear);
         float depth = SkyDepthInFog * FogLook * FogLook * FogLook;
         SunThroughFog = Mathf.Exp(-depth / Mathf.Max(toSun.y, SunLowest));
-        Shader.SetGlobalVector(FogLookId, new Vector4(FogLook, FogAdded, depth, 0f));
+        AirHere = global::Air.Of(clear, Here.Dark, Here.rainSheet, Here.humidity, FogDensity, FogLook, depth, hereLook.w, seen);
         if (!Application.isPlaying) return;
         if (sun != null && sunFelt >= 0f) sun.intensity = sunFelt * SunThroughFog;
-        if (hazeFelt >= 0f) RenderSettings.fogDensity = Mathf.Max(hazeFelt, FogDensity);
     }
 
     public float GlowThrough(float far, out float size)

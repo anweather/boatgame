@@ -368,6 +368,24 @@ overhead). Where it is on:
   under a full great storm (the deck everywhere) and a great storm held over the eye (its heart), none.
   The sea's picture of the sky lags a view in `sky.mjs`, so the closed views come first.
 
+## The air (B166)
+
+One owner of the haze: `Air` (`Scripts/Sea/Air.cs`, plain C#, in the core; `AirTests`) is the air between the eye and
+what it sees, made once a frame by the sky (`Sky.AirHere`, at the end of `ShowFog`) from the weather where the camera
+is: the clear haze (`Air.Clear`, 0.0011, the scene's own), the weather's thickening (`Thickened`: up to 4 times in the
+dark and in rain), a fog bank's look and density (`SkyFog`, below), the storm's murk, the far air's reach (`ReachIn`:
+30 km in dry air to 9 km in damp) and the colour the haze greys toward (`Grey`, by the fog's look). Under the water the
+water's own colour and density stand in for it (`Air.Under`, from `Underwater.Showing`, `Level`, `Density`).
+
+`AirInPlay` (added to the sky's object at run time, `[DefaultExecutionOrder(1000)]`, late in each frame, in and out of
+Play mode) is the only thing that writes it into the drawing: `RenderSettings.fogDensity` and `fogColor` (URP's fog,
+`MixFog`, the sail's Lit), `_FarAir` (`FarAir.hlsl`), `_FogLook` and `_StormMurk` (the global and the skybox's). Nothing
+else sets them: before B166 three components wrote the fog's density each frame (the sky twice, the fog, the water,
+each keeping and putting back the others' value) and the forest island's far drawer set the far air for the whole game.
+Out of Play mode the Editor's view now takes the same air as play (the thickened haze too), not only while a camera
+draws. `node tools/sky.mjs <folder> <views> --air` writes `air.txt`, the air each view was drawn in to the last bit, to
+compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera (`Sky.heldFog`).
+
 ## Fog as it looks (B66)
 
 `SkyFog.cs` (the sky's part), drawn from how far the weather says you see

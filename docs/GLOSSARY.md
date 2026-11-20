@@ -11,6 +11,11 @@ and the sailing word follows once in brackets.
   raft frame's empty log places), it is the only thing the game draws on the
   screen during play.
 
+**Air** (the air)
+: Everything between the eye and what it sees, as one thing (B166, `Air`, `AirInPlay`): the clear haze, the weather's
+  thicker haze in dark and rain, a fog bank, a storm's murk, the far air's reach, and under the water the water itself.
+  Made once a frame where the camera is, and the one source every haze is drawn from.
+
 **Anchor**
 : A stone on a rope tied to the boat's bow; a hand on the rope drops it and
   hauls it in. It holds best with three times the water's depth of rope out,

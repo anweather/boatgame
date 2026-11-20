@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { views, forced, held, flash } from './views.mjs';
+import { views, forced, held, flash, fog } from './views.mjs';
 
 const names = ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'fov', 'weather'];
 
@@ -16,4 +16,11 @@ test('a bolt strikes, flash=off holds none, and no flash leaves the clock its ow
   assert.equal(flash('humidity=0.3,flash=off', { x: 0, z: 0 }), '(UnityEngine.Vector3.zero, false, 0f)');
   assert.equal(forced('humidity=0.3,flash=off'), 'new WeatherCells.Local { humidity=0.3f }');
   assert.equal(flash('humidity=0.3', { x: 0, z: 0 }), 'null');
+});
+
+test('a fog part holds a fog and leaves the weather fields alone', () => {
+  assert.equal(fog('fog=0.8,humidity=0.9'), 'new Fog.Amounts { fog = 0.8f }');
+  assert.equal(fog('humidity=0.9'), 'null');
+  assert.equal(forced('humidity=0.9,fog=0.8'), 'new WeatherCells.Local { humidity=0.9f }');
+  assert.equal(forced('fog=1'), 'null');
 });

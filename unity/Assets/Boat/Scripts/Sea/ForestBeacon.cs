@@ -1,16 +1,14 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The forest island seen from far off (B148): the one island tall enough to be a beacon across the crossing (D04), drawn from wherever it stands over the horizon (to SeenTo) as one coarse dark shape with its canopy (ForestFar), until the island itself is built and near (Islands, within NearWithin of its middle), with the rain that hangs on its weather side under its cloud cap (ForestCap, from Sky). It sets the far air (FarAir.hlsl) the forest island's ground and trees are hazed by: clear air keeps it in sight for tens of kilometres, damp air less, the weather's own haze (rain, fog) hides it as it hides the rest.
+// The forest island seen from far off (B148): the one island tall enough to be a beacon across the crossing (D04), drawn from wherever it stands over the horizon (to SeenTo) as one coarse dark shape with its canopy (ForestFar), until the island itself is built and near (Islands, within NearWithin of its middle), with the rain that hangs on its weather side under its cloud cap (ForestCap, from Sky). It is drawn in the far air (Air, FarAir.hlsl, written by AirInPlay) the forest island's ground and trees are hazed by: clear air keeps it in sight for tens of kilometres, damp air less, the weather's own haze (rain, fog) hides it as it hides the rest.
 [ExecuteAlways]
 public class ForestBeacon : MonoBehaviour
 {
     [Tooltip("Within this of the island's middle (m) the island itself is drawn (Islands), past it this far shape.")]
     public float nearWithin = 1200f;
     [Tooltip("How far off it is drawn at all (m), and from how far it is drawn nearer and smaller to stay within the camera's reach.")]
-    public float seenTo = 60000f, drawnAt = 7000f;
-    [Tooltip("How far a dark shape stays half seen in clear dry air and in damp air (m).")]
-    public float clearReach = 30000f, dampReach = 9000f;
+    public float seenTo = 60000f, drawnAt = Air.DrawnAt;
     [Tooltip("The rain under the cap: how far upwind of the peak (m), how far round, how wide each way (degrees) and how thick at most.")]
     public float rainUpwind = 60f, rainRound = 320f, rainArc = 70f, rainThick = 0.75f;
     [Tooltip("The cap: how many heaps along its streak, how high its base stands over the peak (m), and how wide, high and long the first heap is and the last (m).")]
@@ -22,7 +20,7 @@ public class ForestBeacon : MonoBehaviour
 
     public static ForestBeacon Instance { get; private set; }
 
-    public static readonly int FarAirId = Shader.PropertyToID("_FarAir"), FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap");
+    public static readonly int FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap");
 
     Task<ForestFar.Shape> making;
     int madeFor = int.MinValue;
@@ -57,7 +55,6 @@ public class ForestBeacon : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
-        Shader.SetGlobalVector(FarAirId, Vector4.zero);
         Free(ref mesh);
         Free(ref curtain);
         Free(ref heap);
@@ -99,7 +96,6 @@ public class ForestBeacon : MonoBehaviour
             else Raise(making.Result);
             making = null;
         }
-        Air();
         Drawn = false;
         var cam = Camera.main;
         if (cam == null || mesh == null || island == null) return;
@@ -159,17 +155,6 @@ public class ForestBeacon : MonoBehaviour
             var rp = new RenderParams(cap) { worldBounds = Bounds(cam.transform.position, at - Vector3.up * size.y, Mathf.Max(size.x, size.z), size.y * 2f), matProps = heapBlocks[i], shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(rp, heap, 0, Matrix4x4.TRS(at, turn, size));
         }
-    }
-
-    void Air()
-    {
-        var sky = Sky.Instance;
-        float humidity = sky != null ? sky.Here.humidity : 0.4f;
-        float reach = Mathf.Lerp(clearReach, dampReach, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.9f, humidity)));
-        float clear = sky != null ? sky.ClearHaze : RenderSettings.fogDensity;
-        float felt = sky != null ? sky.HazeFelt : RenderSettings.fogDensity;
-        float extra = Mathf.Sqrt(Mathf.Max(0f, felt * felt - clear * clear));
-        Shader.SetGlobalVector(FarAirId, new Vector4(1f / reach, extra, drawnAt, 0f));
     }
 
     void Raise(ForestFar.Shape s)

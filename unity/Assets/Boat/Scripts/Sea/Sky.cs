@@ -181,7 +181,7 @@ public partial class Sky : MonoBehaviour
     float bakeX0, bakeZ0;
     Vector2 bakeDrift;
     [System.NonSerialized] Color32[] px, px2; // (not kept over a reload of the scripts: they would come back empty)
-    float sunIntensity = -1f, fogDensity = -1f, sunFelt = -1f, hazeFelt = -1f;
+    float sunIntensity = -1f, sunFelt = -1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
@@ -238,7 +238,7 @@ public partial class Sky : MonoBehaviour
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
         WindId = Shader.PropertyToID("_CloudWind"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
-        CirrusId = Shader.PropertyToID("_CirrusCover"), StormMurkId = Shader.PropertyToID("_StormMurk"), SeaFlashId = Shader.PropertyToID("_SeaFlash"), DensityId = Shader.PropertyToID("_CloudDensity"),
+        CirrusId = Shader.PropertyToID("_CirrusCover"), SeaFlashId = Shader.PropertyToID("_SeaFlash"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
@@ -265,6 +265,7 @@ public partial class Sky : MonoBehaviour
         }
         nextAir = -1f;
         RenderSettings.skybox = material;
+        if (GetComponent<AirInPlay>() == null) gameObject.AddComponent<AirInPlay>().hideFlags = HideFlags.DontSave;
         if (Application.isPlaying)
         {
             MakeProbe();
@@ -297,7 +298,6 @@ public partial class Sky : MonoBehaviour
         storms = null;
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
         if (sun != null && sunBaseKept && Application.isPlaying) sun.color = sunBase;
-        if (fogDensity >= 0f) RenderSettings.fogDensity = fogDensity;
         if (probe != null && Application.isPlaying) Destroy(probe.gameObject);
         else if (probe != null) DestroyImmediate(probe.gameObject);
         probe = null;
@@ -407,7 +407,7 @@ public partial class Sky : MonoBehaviour
     bool showing;
     Quaternion keptTurn;
     Color keptColor;
-    float keptIntensity, keptFog;
+    float keptIntensity;
 
     void ShowAsPlayed(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
     {
@@ -417,14 +417,12 @@ public partial class Sky : MonoBehaviour
         keptTurn = sun.transform.rotation;
         keptColor = sun.color;
         keptIntensity = sun.intensity;
-        keptFog = RenderSettings.fogDensity;
         var h = Here;
         var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, playedWay.y);
         var above = playedLight / Mathf.Max(playedBase, 1e-4f);
         sun.transform.rotation = Quaternion.LookRotation(-playedWay);
         sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z) * shadowWanted).gamma;
         sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * SunThroughFog;
-        RenderSettings.fogDensity = Mathf.Max(keptFog * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f)), FogDensity);
         Shader.SetGlobalFloat(ShadowHereId, shadowWanted);
     }
 
@@ -435,7 +433,6 @@ public partial class Sky : MonoBehaviour
         sun.transform.rotation = keptTurn;
         sun.color = keptColor;
         sun.intensity = keptIntensity;
-        RenderSettings.fogDensity = keptFog;
     }
 
     public SeaWeather WeatherAsPlayed(SeaWeather own) => driveSea ? Breeze(Felt(own, windHere, Here, StillHere, seed, Pace.WeatherNow), GameClock.World) : own;
@@ -515,7 +512,6 @@ public partial class Sky : MonoBehaviour
         hereLook = hereLookKnown && bakeSmooth ? Vector4.Lerp(hereLook, hereWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : hereWanted;
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
-        SetF(StormMurkId, hereLook.w);
 
         // The sun: where the time of day puts it, its light as it is above the air (the sky shader
         // takes the air's colour off it for each cloud's height).
@@ -546,8 +542,7 @@ public partial class Sky : MonoBehaviour
         var flash = Shader.GetGlobalVector(SeaFlashId);
         if (hereLook.w > 0f && flash.x > 0f)
             fogColor = (fogColor.linear + new Color(flash.x, flash.y, flash.z) * (MurkFlash * hereLook.w)).gamma;
-        RenderSettings.fogColor = fogColor;
-        ShowFog(dir);
+        ShowFog(dir, fogColor);
         if (Application.isPlaying && sun != null)
         {
             // The scene's sun is the sun through the air at sea level: white at noon, gold and dim at dusk.
@@ -636,8 +631,6 @@ public partial class Sky : MonoBehaviour
             sunFelt = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
                 * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
         }
-        if (fogDensity < 0f) fogDensity = RenderSettings.fogDensity;
-        hazeFelt = fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(h.Dark, h.rainSheet * 0.7f));
         if (sea != null && !driveSea && sea.weather.seaBelow != 0f)
         {
             var byHand = sea.weather;

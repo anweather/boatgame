@@ -18,7 +18,14 @@ const stormPart = /(^|,)storm=([\d.]+)@([\d.]+):([\d.]+)/;
 
 const flashPart = /(^|,)(flash|bolt)=(?:([\d.]+)@([\d.]+)|(off))/;
 
-const fields = (weather) => (weather ?? '').replace(stormPart, '').replace(flashPart, '').replace(/^,/, '');
+const fogPart = /(^|,)fog=([\d.]+)/;
+
+const fields = (weather) => (weather ?? '').replace(stormPart, '').replace(flashPart, '').replace(fogPart, '').replace(/^,+/, '').replace(/,,+/g, ',');
+
+export function fog(weather) {
+  const m = (weather ?? '').match(fogPart);
+  return m ? `new Fog.Amounts { fog = ${m[2]}f }` : 'null';
+}
 
 export function flash(weather, eye) {
   const m = (weather ?? '').match(flashPart);

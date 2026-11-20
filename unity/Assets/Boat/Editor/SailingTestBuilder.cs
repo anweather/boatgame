@@ -48,7 +48,7 @@ public static class SailingTestBuilder
         RenderSettings.ambientMode = AmbientMode.Skybox;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogDensity = 0.0011f;
+        RenderSettings.fogDensity = Air.Clear;
         RenderSettings.fogColor = new Color(0.66f, 0.77f, 0.88f); // Sky sets it from the air as the sun moves
 
         // The sea and the ground under it.
