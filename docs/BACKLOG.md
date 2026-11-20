@@ -90,6 +90,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B174 | The view stays out of the raft when swimming beside her after a storm (found by B158) | S | done | builder (pc) | B158 |  | `docs/backlog/B174-the-view-stays-out-of-the-raft-after-a-storm.md` |
 | B175 | The world's radius as one dial, behind one world-shape port: low islands found by sailing, high ones seen from far off (the user) | M | ready | builder (pc) | B168 |  | `docs/backlog/B175-low-islands-are-found-by-sailing.md` |
 | B176 | Hurrying a passage shows in the world: the wake and wind lines stretch, the sound lifts (B131's part 3) | S | ready | builder (mac) | B131 |  | `docs/backlog/B176-hurrying-shows-in-the-world.md` |
+| B177 | The trees answer the wind's strength: a breeze a little, a gale the trunks bent and the fronds all swept to one side (the user) | S | ready | builder (pc) | B165 |  | `docs/backlog/B177-the-trees-answer-the-wind-s-strength.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
@@ -250,6 +251,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| X04 | Storms that break trees and strip an island, perhaps the reason the village must leave (the user, later) | L | later | user |  |  | `docs/backlog/X04-storms-break-trees.md` |
 | B40 | On the longship the person steering cannot see over the stern, so cannot see the rudder: should they stand or sit higher? | S | decide | builder | B36 | Andrew's answer; the longship is not in the played game yet |  |
 | S02 | Story idea (the user, 2026-11-16): a great storm rolls through and destroys the village, and you must build a bigger boat to take the villagers to a new island | L | later | builder | B48, B32 | the design: the storm must come from the world's weather with its warning signs, not by chance; needs villagers and a bigger boat to build |  |
 | S01 | A written study of the 5e game's engine for effects on materials (cells that get damp, wet, burn, and spread) | M | done | mac |  |  | `docs/studies/5e-effects-engine.md` |
