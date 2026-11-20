@@ -129,19 +129,45 @@ public sealed partial class SeaWaves
     {
         var (hs, lp) = ForStrength(weather.SeaStrength);
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
+        float narrow = WaysNarrowing(weather.SeaStrength);
+        if (narrow != 1f) BandSpreads(windAngle, lp, narrow);
         float sum = 0f;
         for (int i = 0; i < BankSize; i++)
         {
             float x = bankLength[i] / lp;
             float shape = x <= 1f ? Mathf.Pow(x, 2.2f) : Mathf.Exp(-(x - 1f) * (x - 1f) / 0.09f);
             float off = Mathf.Abs(Mathf.DeltaAngle(windAngle, bankAngle[i]));
-            float e = off < 90f ? shape * Mathf.Pow(Mathf.Cos(off * Mathf.Deg2Rad), Mathf.Lerp(2f, 6f, Mathf.Clamp01(x))) : 0f;
+            float e = off < 90f ? shape * Mathf.Pow(Mathf.Cos(off * Mathf.Deg2Rad), Mathf.Lerp(2f, 6f, Mathf.Clamp01(x)) * narrow) : 0f;
+            if (narrow != 1f && bandNarrow[Band(i)] > 0f) e *= bandWide[Band(i)] / bandNarrow[Band(i)];
             energy[i] = e;
             sum += e;
         }
         // Significant height Hs = 4 sqrt(sum a^2 / 2): scale the energies (a^2) to it.
         float scale = sum > 1e-9f ? hs * hs / (8f * sum) : 0f;
         for (int i = 0; i < BankSize; i++) energy[i] *= scale;
+    }
+
+    public const float StormNarrowing = 7f, HurricaneNarrowing = 9f, StormSharpness = 0.95f;
+
+    public static float WaysNarrowing(float strength) =>
+        Mathf.Lerp(1f, StormNarrowing, Mathf.Clamp01(strength - 4f)) + (HurricaneNarrowing - StormNarrowing) * Mathf.Clamp01(strength - 5f);
+
+    public static float CrestSharpness(float strength) => Mathf.Lerp(1f, StormSharpness, Mathf.Clamp01(strength - 4f));
+
+    readonly float[] bandWide = new float[Bands], bandNarrow = new float[Bands];
+
+    void BandSpreads(float windAngle, float lp, float narrow)
+    {
+        System.Array.Clear(bandWide, 0, Bands);
+        System.Array.Clear(bandNarrow, 0, Bands);
+        for (int i = 0; i < BankSize; i++)
+        {
+            float off = Mathf.Abs(Mathf.DeltaAngle(windAngle, bankAngle[i]));
+            if (off >= 90f) continue;
+            float c = Mathf.Cos(off * Mathf.Deg2Rad), n = Mathf.Lerp(2f, 6f, Mathf.Clamp01(bankLength[i] / lp));
+            bandWide[Band(i)] += Mathf.Pow(c, n);
+            bandNarrow[Band(i)] += Mathf.Pow(c, n * narrow);
+        }
     }
 
     /// <summary>The sea as it is for the bank's energies and a swell: the highest waves, to draw and to float on.</summary>
@@ -210,7 +236,7 @@ public sealed partial class SeaWaves
         // over so many waves is seldom far from nothing: Q makes three times its usual size the chop, so
         // the highest crests are sharp and fold a little (foam), and almost none loop right over.
         float usual = Mathf.Sqrt(steep * 0.5f);
-        float q = usual > 1e-6f ? Mathf.Min(Chop(significant) / (3f * usual), 4f) : 0f;
+        float q = usual > 1e-6f ? Mathf.Min(CrestSharpness(weather.SeaStrength) * Chop(significant) / (3f * usual), 4f) : 0f;
         for (int i = 0; i < drawn; i++) waves[i].q = q;
     }
 
