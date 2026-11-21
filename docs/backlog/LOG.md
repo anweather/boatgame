@@ -6816,3 +6816,20 @@ entry is in `docs/backlog/README.md`.
   basalt on black sand (40 m off they read as a few dark lumps), the cliffs' scree is small at 350 m, and the
   headland boulders are few and low. The stones in the stream show plainly.
 - For the user: should the forest island's boulders be paler or bigger, so they read from the sea?
+
+## B218 A rough sea shows it: whitecaps grow with the wind (2026-11-21, Done, the Mac)
+
+- Did: `SeaFoam.breaksUnder` (where a crest folds enough to break) set again by wind level so the share of the sea
+  in whitecaps rises steeply with the wind: 0.15, 0.5, 0.63, 0.6, 0.61, 0.74, 0.7 for levels 0 to 6 (was 0.15,
+  0.34, 0.54, 0.47, 0.46, 0.45, 0.46, which fell from level 2 to 3 and kept the share flat). Streaks of foam down the
+  wind now from level 4 to full at 5.5 (were 3 to 5). The scene rebuilt (only those numbers changed in it).
+- Proved (held fair weather, 400 m off the village's dock at sea, 45 s in the wind, `tools/foam.cs`, "thin or
+  more" and "thick"): before 0.0, 0.2, 0.5, 1.6, 2.3, 2.2% (thick 0.0 to 0.3%) at levels 1 to 6; after 0.0, 2.8,
+  6.0, 14.8, 20.4, 22.8% (thick 0.0, 0.1, 0.9, 5.5, 10.4, 9.1%). Level 6 is held under a quarter, as B124 wanted
+  storms not white as snow. Pictures from the village beach at levels 2, 3 and 4, before above after:
+  `docs/backlog/pictures/B218/beach-levels-2-3-4.jpg` (after: a few whitecaps at 2, many at 3, the sea white-streaked
+  at 4; the shallows by the beach fold more than the open sea).
+- Frame rate (builds, 2560x1440, 20 s a view, before and after): fair-sea 31.7 and 31.6 fps, storm-near 36.6 and
+  36.7, the-storm 47.4 and 47.6: unchanged. Layers: lint, compile, the Editor's set, the frame rate; not the core (`SeaFoam` is drawing
+  only), not the scripted runs or two players (foam is for looks: nothing played or shared changed).
+- For the user: is level 4 from the beach too white? (It reads "do not paddle out", which is the point.)

@@ -47,10 +47,11 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 - `SeaFoam`: foam that stays where crests have broken; a square round the view
   that lays foam where the surface folds and lets it fade to lace
   (`SeaFoam.compute`). `tools/foam.cs` prints how much of the sea is white.
-  - **Foam in a gale (B124):** a crest breaks where the surface's Jacobian is
-    under `breaksUnder` (by wind level 0 to 6; 0.46, 0.45 and 0.46 at 4 to 6,
-    so a storm's foam is on its breaking crests, not over whole faces). From
-    `streaksFrom` (3) to `streaksFull` (5) old foam is drawn into streaks
+  - **Foam in a gale (B124), whitecaps by the wind (B218):** a crest breaks where the surface's Jacobian is
+    under `breaksUnder` (by wind level 0 to 6: 0.15, 0.5, 0.63, 0.6, 0.61, 0.74, 0.7), set so the share of the
+    sea in whitecaps rises steeply with the wind (held weather at sea, `tools/foam.cs` "thin or more" after 45 s:
+    0, 2.8, 6.0, 14.8, 20.4 and about 23% at levels 1 to 6), so a rough sea shows from the beach under a clear sky. From
+    `streaksFrom` (4) to `streaksFull` (5.5) old foam is drawn into streaks
     along the wind: `FoamStreaks.hlsl` (shared by the compute and
     `Sea.shader`) lays fixed lines in the water, about 1.6 m wide and tens of
     metres long, along the two ways near the wind's (`_SeaStreakA/B`); foam
