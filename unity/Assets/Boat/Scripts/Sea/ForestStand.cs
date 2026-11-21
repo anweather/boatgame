@@ -70,8 +70,10 @@ public sealed class ForestStand
     {
         var root = new GameObject("Trunks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         root.transform.SetParent(parent, false);
-        foreach (var t in trees)
+        long island = Flax.Island(plan);
+        for (int index = 0; index < trees.Count; index++)
         {
+            var t = trees[index];
             ForestShapes.Stand(t, plan.centre, out var at, out var turn, out _);
             var go = new GameObject("Trunk") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
             go.transform.SetParent(root.transform, false);
@@ -91,6 +93,11 @@ public sealed class ForestStand
                 c.height = tall;
                 c.center = new Vector3(0f, tall * 0.5f, 0f);
             }
+            if (t.kind != ForestTrees.Kind.Resin) continue;
+            var resin = go.AddComponent<ResinTree>();
+            resin.Island = island;
+            resin.Index = index;
+            resin.Radius = radius;
         }
     }
 

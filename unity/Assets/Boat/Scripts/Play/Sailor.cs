@@ -323,6 +323,7 @@ public class Sailor : MonoBehaviour, ICrew
     /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast).</summary>
     public int Carrying { get; set; }
     public bool CarriesLoose => Carrying != 0 || Laden[0] || Laden[1];
+    public float Hauls { get; set; } = 1f;
     public float Going { get; private set; } = 1f;
     public float RunsBy => Running ? runs * (CarriesLoose ? carriedRuns : 1f) : 1f;
 
@@ -724,8 +725,8 @@ public class Sailor : MonoBehaviour, ICrew
         // (Running is for dry ground and ankle-deep water; in the water it is a harder stroke.)
         var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
-        float speed = Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
-            : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
+        float speed = Hauls * (Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
+            : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth)));
         if (!InAir) fly = heading * speed;
         var step = fly * dt;
         // (Not up a wall: a step that would climb steeper than it is long is not taken.)

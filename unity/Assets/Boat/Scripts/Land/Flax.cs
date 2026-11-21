@@ -59,7 +59,7 @@ public static class Flax
 
     public static int Left(long island, int stand)
     {
-        int left = Bundles;
+        int left = Haul.Lumps(stand, Bundles);
         foreach (var p in Pulls)
             if (p.island == island && p.stand == stand && GameClock.World - p.at < Pace.DaySeconds) left--;
         return Mathf.Max(left, 0);

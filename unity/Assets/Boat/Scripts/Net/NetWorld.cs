@@ -101,6 +101,28 @@ public class NetWorld : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
+    public void ResinRpc(long island, int tree, int hand, Vector3 at, RpcParams from = default)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Gather(island, tree, at, (int)from.Receive.SenderClientId, hand);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void HaulRpc(int id, bool take, Vector3 at, RpcParams from = default)
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        int who = (int)from.Receive.SenderClientId;
+        if (take) things.TakeTimberBy(things.Find(id), who, at);
+        else things.ReleaseTimberBy(things.Find(id), who);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void TowRpc(int id, NetworkBehaviourReference onto)
+    {
+        if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.TowBy(LooseThings.Instance.Find(id), net.Boat);
+    }
+
+    [Rpc(SendTo.Server)]
     public void ScoopRpc(Vector3 at)
     {
         if (Sandcastles.Instance != null) Sandcastles.Instance.Scoop(at);
