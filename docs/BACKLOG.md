@@ -30,7 +30,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T17 | The core tests fast again (7 min now; slow ones behind a filter) and lint catches TestContext.WriteLine (found by the batch merge) | S | done | builder (pc) |  |  | `docs/backlog/T17-core-tests-fast-and-safe.md` |
 | T18 | Low-sun views come out the same every time, whatever was drawn before (found by B92) | S | ready | builder (pc) |  |  | `docs/backlog/T18-low-sun-views-repeat.md` |
 | T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | ready | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
-| T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | ready | builder (pc) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
+| T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | ready | builder (mac) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
 | T21 | Faster checks: Unity runs only the tests that need Unity, the long ones once in the core (the user) | S | done | builder (pc) |  |  | `docs/backlog/T21-faster-checks.md` |
 | T22 | The crossing tool's fixes: a whole mast each leg, the film at a clear hour past the mast (found by B155) | S | done | builder (mac) |  |  | `docs/backlog/T22-crossing-tool-fixes.md` |
 | T23 | The batch bisect closes the Editor before each step, so its answer is right (found by B182) | S | done | builder (pc) | T21 |  | `docs/backlog/T23-stack-closes-the-editor.md` |
@@ -86,7 +86,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B206 | The open-sea skip goes where storms come | S | ready | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
 | T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | ready | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
-| B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
+| B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | ready | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
 | B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | ready | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
@@ -94,7 +94,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B132 | One storm worth watching, not a crowd: light storms draw as showers, at most one or two towers in sight from home (found by B122) | S | ready | builder (pc) |  |  | `docs/backlog/B132-one-storm-on-the-horizon.md` |
 | B133 | Leaving the village under sail works again (it runs aground and goes backwards since the 7:00 start or the swell) | S | done | builder (mac) |  |  | `docs/backlog/B133-leaving-the-village-under-sail.md` |
 | B123 | At a great storm's heart the sky closes all round: no blue or fair clouds beyond, no blocky white bits (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B123-the-sky-at-a-great-storm-s-heart.md` |
-| B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | S | ready | builder (pc) |  |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
+| B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | S | ready | builder (mac) |  |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
 | B124 | Storm seas not white as snow: foam in streaks and on crests, dark water between (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B124-storm-seas-not-white-as-snow.md` |
 | B136 | The broad white smears and ice-like far patches in the gale film (the user): find the effect, make it fine spray and broken foam | S | done | builder (pc) |  |  | `docs/backlog/B136-the-gale-film-smears.md` |
 | B125 | Rain falls along the wind, not fanning out like a jump to light speed (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B125-rain-falls-not-a-jump-to-light-speed.md` |
@@ -248,7 +248,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B148 | The forest island seen from far off: a dark peak under its own cloud (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B148-the-forest-island-seen-from-far-off-a-dark-peak.md` |
 | B149 | The forest island's ground: black sand, dark rock, moss and fern (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B149-the-forest-island-s-ground-black-sand-dark-rock.md` |
 | B150 | The tall forest: straight timber trees and the resin trees (the second island) | M | done | builder (pc) | B147 |  | `docs/backlog/B150-the-tall-forest-straight-timber-trees-and-the-re.md` |
-| B151 | The waterfall and the stream (the second island) | S | ready | builder (pc) | B147 |  | `docs/backlog/B151-the-waterfall-and-the-stream.md` |
+| B151 | The waterfall and the stream (the second island) | S | ready | builder (mac) | B147 |  | `docs/backlog/B151-the-waterfall-and-the-stream.md` |
 | B152 | Timber and resin to gather and bring home (the second island) | M | done | builder (mac) | B150, B180 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |
 | B153 | The village builds the canoe from what is brought (the second island) | M | done | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
