@@ -93,6 +93,10 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   a yard across the mast with no boom and a sheet (the rope that sets the
   sail's angle) at each lower corner, and the yard is hauled up and let down.
   Another sail is fitted with `Boat.Fit` (`../Land/CLAUDE.md`).
+- **The sail goes over only when the wind crosses its yard (B186):** `Sail` changes side when the wind has come round
+  past the line of the yard or boom (`180 - |Boom|` from dead astern; within `Sail.TackBy`, 12 degrees, of dead ahead
+  it stays), not 12 degrees off dead astern as before, so running before the wind the sail no longer flips side to side
+  as the raft yaws. `core/Tests/SailSideTests.cs` (long): steered at 90 to 180 degrees off the wind it never crosses.
 - **The pennant (B87):** at the masthead it streams with the apparent wind,
   and droops toward hanging (80 degrees below level) as that falls from 2 m/s
   to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):

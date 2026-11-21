@@ -10,12 +10,17 @@ using UnityEngine;
 // The boom's angle is measured from the stern: 0 is along the centreline, 90 degrees square across.
 // A square sail can't be braced as close to the centreline as a fore-and-aft one (minBoom), so it
 // can't point as high into the wind.
+//
+// The sail goes over to the other side only when the wind has crossed the line of its yard or boom, as a real
+// sail is backed (B186): before the wind with the yard well out it holds its side through a raft's yawing, and a
+// raft running with the sheet out does not flip its sail from side to side.
 public class Sail
 {
     const float AirDensity = 1.225f;
 
     public float area, height, forward;
     public float minBoom, maxBoom, normalCoefficient;
+    public const float TackBy = 12f;
 
     /// <summary>How far the sheet lets the boom out (degrees from the centreline).</summary>
     public float sheet = 40f;
@@ -88,7 +93,7 @@ public class Sail
         // running before the wind it crossed every frame: the sail flickered from side to side.)
         float wants = Mathf.Sign(free == 0f ? 1f : free);
         if (side == 0f) side = wants;
-        else if (wants != side && Mathf.Abs(free) > 12f && Mathf.Abs(free) < 168f) side = wants;
+        else if (wants != side && Mathf.Abs(free) > TackBy && Mathf.Abs(free) < 180f - Mathf.Max(TackBy, Mathf.Abs(Boom))) side = wants;
         // And it swings across in its own time, not at once.
         float boom = Mathf.MoveTowards(Boom, side * Mathf.Clamp(Mathf.Abs(free), minBoom, sheet), 140f * dt);
         Boom = boom;
