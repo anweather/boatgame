@@ -137,6 +137,7 @@ Shader "Boat/Sky"
             static const float UnderSeaFrom = 0.0005, UnderSeaTo = 0.008, HazeSeenAt = 0.004;
             static const int RainToHorizonSteps = 12;
             static const float SeaHiddenShade = 0.55;
+            static const float DryDeckHaze = 0.12, WetDeckHazeFull = 0.3;
 
             float SeaHeight() { return max(_WorldSpaceCameraPos.y - _SeaLevel, 0.5); }
 
@@ -199,7 +200,8 @@ Shader "Boat/Sky"
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
                 }
                 sky = lerp(sky, unity_FogColor.rgb, smoothstep(0.0, MurkShieldFull, _StormMurk));
-                float3 seen = HazeUnderDeck(c.rgb + sky * c.a, d, atmos, near * shut);
+                float wet = saturate(max(here.b, sheets.b) / WetDeckHazeFull);
+                float3 seen = HazeUnderDeck(c.rgb + sky * c.a, d, atmos, near * shut * lerp(DryDeckHaze, 1.0, wet));
                 [branch] if (breaks > 0.0 && !hazeOnly)
                     seen += SunAt(0.0, sun) * (BreakHazeInFront * breaks * saturate(1.0 - c.a) * bands * Phase(dot(d, sun), BreakHazePhase) / Phase(1.0, BreakHazePhase));
                 if (_FogLook.z > 0.0)

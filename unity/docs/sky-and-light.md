@@ -316,6 +316,9 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   toward the grey by `exp(-(DeckHazeDepth * near / up)^2)` (`DeckHazeDepth` 0.04): all grey at the
   horizon, 37% of the picture left at 2.3 degrees up, 90% at 7 degrees, so the deck overhead keeps its
   shape. A storm seen from fair air (`near` 0) keeps its rain shaft against the lit horizon.
+  Since B185 only under rain or a storm (`wet`: the region's storm or the rain sheet over the camera, full at 0.3,
+  `WetDeckHazeFull`); under a dry grey sheet the haze in front is `DryDeckHaze` (0.12) of that, so by day the clouds
+  carry down toward the horizon instead of ending on an even grey band (`docs/backlog/pictures/B185/`).
 - **The fog's colour** (the far sea, `Sky.cs`) is dimmed the same way by the gloom where the camera is
   (`SkyFigures.FogDimmed`: `UnderDeck(gloom)` in linear light, or B123's `MurkDarkest` at a great storm's
   heart, whichever is darker; never both).
