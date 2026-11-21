@@ -97,4 +97,44 @@ public class HurryTests
         Assert.That(Hurry.Lift(Hurry.Top), Is.GreaterThan(1.05f).And.LessThan(1.2f));
         Assert.LessOrEqual(Hurry.Lift(100f), Hurry.MostLift);
     }
+
+    [Test]
+    public void FramesThatCarryTooMuchOfTheWorldEaseTheTopDownUntilTheCrewStands()
+    {
+        var h = new Hurry();
+        Run(h, 2, 2, Hurry.Why.None, 6f);
+        Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
+        h.Step(2, 2, 2, Hurry.Why.None, 0.3f);
+        h.Step(2, 2, 2, Hurry.Why.None, 0.3f);
+        Assert.AreEqual(Hurry.Top - Hurry.EasesBy, h.Most, 1e-4f);
+        Run(h, 2, 2, Hurry.Why.None, 10f);
+        Assert.AreEqual(h.Most, h.Times, 1e-4f);
+        Assert.IsTrue(h.Hurrying);
+        Assert.AreEqual(Hurry.Why.None, h.Stopped);
+        Run(h, 2, 1, Hurry.Why.None, 2f);
+        Run(h, 2, 2, Hurry.Why.None, 6f);
+        Assert.AreEqual(Hurry.Top, h.Most, 1e-4f);
+        Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
+    }
+
+    [Test]
+    public void OneHitchDoesNotEaseIt()
+    {
+        var h = new Hurry();
+        Run(h, 2, 2, Hurry.Why.None, 6f);
+        h.Step(2, 2, 2, Hurry.Why.None, 0.4f);
+        Run(h, 2, 2, Hurry.Why.None, 2f);
+        Assert.AreEqual(Hurry.Top, h.Most, 1e-4f);
+        Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
+    }
+
+    [Test]
+    public void SlowFramesNeverEaseItUnderTheLeast()
+    {
+        var h = new Hurry();
+        Run(h, 2, 2, Hurry.Why.None, 6f);
+        for (int i = 0; i < 200; i++) h.Step(2, 2, 2, Hurry.Why.None, 0.3f);
+        Assert.AreEqual(Hurry.Least, h.Most, 1e-4f);
+        Assert.AreEqual(Hurry.Least, h.Times, 1e-4f);
+    }
 }

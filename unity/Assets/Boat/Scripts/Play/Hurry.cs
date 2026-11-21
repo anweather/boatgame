@@ -1,12 +1,13 @@
 using System;
 using UnityEngine;
 
-// Hurrying a passage (B131): when every player aboard is sitting, the whole game eases up to Top times as fast; anyone standing or leaving, or a reason the crew must act (a warning sign, land ahead, the hull touching, tipping, water coming aboard, dawn or dusk), drops it back to once over a second, and a reason holds it there until the crew stands and sits again. How it shows (B176): from the game's multiplier alone, the wake and the wind lines stretch and every sound lifts a little in pitch. Pure arithmetic, built and tested in the core; Hurrying finds the reasons in play.
+// Hurrying a passage (B131): when every player aboard is sitting, the whole game eases up to Top times as fast; anyone standing or leaving, or a reason the crew must act (a warning sign, land ahead, the hull touching, tipping, water coming aboard, dawn or dusk), drops it back to once over a second, and a reason holds it there until the crew stands and sits again. Frames that each carry more than a quarter second of the world for half a second of real time (a machine that cannot keep up, so the waves would jump) ease the top down by half a step, to twice as fast at the least, until the crew stands (B195). How it shows (B176): from the game's multiplier alone, the wake and the wind lines stretch and every sound lifts a little in pitch. Pure arithmetic, built and tested in the core; Hurrying finds the reasons in play.
 public sealed class Hurry
 {
     public enum Why { None, Standing, Left, Warning, Land, Touched, Tipped, Water, Light }
 
     public const float Top = 4f, Rises = 4f, Falls = 1f;
+    public const float FrameCarries = 0.25f, SlowFor = 0.5f, EasesBy = 0.5f, Least = 2f;
     public const float TipsAt = 20f, WaterAt = 0.02f, Shallow = -2f, AheadLeast = 150f, AheadFor = 60f, AheadStep = 10f;
     public const float Dawn = 6f, Dusk = 18f;
     public const float StretchBy = 0.5f, LiftBy = 0.04f, MostLift = 1.25f;
@@ -14,7 +15,10 @@ public sealed class Hurry
     public float Times { get; private set; } = 1f;
     public Why Stopped { get; private set; }
     public bool Held { get; private set; }
+    public float Most { get; private set; } = Top;
     public bool Hurrying => Times > 1f;
+
+    float slow;
 
     public bool Step(int players, int aboard, int seated, Why reason, float realSeconds)
     {
@@ -25,16 +29,35 @@ public sealed class Hurry
         {
             if (Times > 1f) Stopped = aboard < players ? Why.Left : Why.Standing;
             Held = false;
+            Most = Top;
+            slow = 0f;
         }
         else if (reason != Why.None)
         {
             if (Times > 1f && !Held) Stopped = reason;
             Held = true;
         }
-        else if (!Held) to = Top;
+        else if (!Held)
+        {
+            EaseForTheFrame(realSeconds);
+            to = Most;
+        }
         float by = (Top - 1f) * realSeconds / (to > Times ? Rises : Falls);
         Times = to > Times ? Mathf.Min(to, Times + by) : Mathf.Max(to, Times - by);
         return was > 1f && Times <= 1f;
+    }
+
+    void EaseForTheFrame(float realSeconds)
+    {
+        if (Times <= 1f || realSeconds * Times <= FrameCarries)
+        {
+            slow = 0f;
+            return;
+        }
+        slow += realSeconds;
+        if (slow < SlowFor) return;
+        Most = Mathf.Max(Least, Mathf.Min(Most, Times) - EasesBy);
+        slow = 0f;
     }
 
     public static float Ahead(float speed) => AheadLeast + speed * AheadFor;

@@ -68,7 +68,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   0.7 m back); again it sits up. Moving the feet (not steering or
   rowing: the hands still work seated), running, a jump (seated it only stands you up), wading over 0.3 m,
   swimming or the air stand you up; both hands carrying sits no one. A deck tipping past `slipSeated` (30
-  degrees) tips you up. The crew's middle over the deck (`ICrew.High`) is 0.55 m kneeling, 0.36 sitting, 0.14
+  degrees) tips you up. Seated aboard the head is steadied a little (B195, `Rest.Steady`, `Rest.TiltShare`): the eyes
+  follow the deck's rise and fall 0.15 s behind in real time, never over 0.06 m from it, and the view takes the hull's
+  tilt divided by the game's multiplier (hurried, it no longer races with the waves); kneeling is as before. The crew's middle over the deck (`ICrew.High`) is 0.55 m kneeling, 0.36 sitting, 0.14
   lying. Shared (`NetSailor`'s `rest`: the pose, the edge and the body's way). `RestTests` (also in the core)
   and `node tools/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
@@ -110,14 +112,17 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees,
   the bilge 0.02 m3 up on its least since sitting, land or a reef (`IslandPlan.Height` over -2 m) within
   `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, or 6:00 or 18:00 passing. A reason
-  holds it until the crew stands and sits again. It leaves the multiplier alone when nobody sits, so Shift F5 and
+  holds it until the crew stands and sits again. A machine that cannot keep up eases the top down (B195): frames
+  each carrying over `Hurry.FrameCarries` (0.25 s) of the world for `SlowFor` (0.5 s of real time) lower `Hurry.Most`
+  by half a step, to `Hurry.Least` (2) at the least, until the crew stands (`HURRY eased to` in the log); before it,
+  the Mac's Editor at 4 times fell to 3.6 frames a second, each frame jumping the waves 1.3 s. It leaves the multiplier alone when nobody sits, so Shift F5 and
   the tools' own multipliers work as before. `HURRY at the top` and `HURRY stopped: <why> at (x, z)` lines in the
   log. How it shows (B176), on every machine from `GameClock.Multiplier` alone (so Shift F5 shows it too): the
   wake's foam lives `Hurry.Stretch` times as long (`Wake`) and the wind lines' trails are as many times longer
   (`WindLines`): 1 + 0.5 a step over once, 2.5 at 4 times; every sound's pitch is `Hurry.Lift` times its own
   (1 + 0.04 a step, 1.12 at 4 times, at most 1.25), set by `Hurrying.LateUpdate` through `Voices.Lifted` (a
   loop's own pitch kept as its owner last set it) and on every one-shot in `Voices.Play`. The sky and the sea
-  already move faster with the clock. `node tools/hurry.mjs` (Play mode) and `node tools/net.mjs <folder> 90 local hurry`.
+  already move faster with the clock. `node tools/hurry.mjs` (Play mode), `node tools/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/net.mjs <folder> 90 local hurry`.
 
 ### The body (`Look/`)
 

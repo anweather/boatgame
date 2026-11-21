@@ -88,4 +88,35 @@ public class RestTests
         Assert.AreEqual(10f + Rest.Turns, Rest.Facing(10f + 170f, 10f), 1e-3f);
         Assert.AreEqual(40f, Rest.Facing(40f, 10f), 1e-3f);
     }
+
+    [Test]
+    public void SeatedTheEyesFollowTheDeckAMomentBehindAndNeverFarFromIt()
+    {
+        float eyes = 0f;
+        eyes = Rest.Steady(eyes, 0.02f, 1f / 60f);
+        Assert.That(eyes, Is.GreaterThan(0f).And.LessThan(0.02f));
+        eyes = Rest.Steady(eyes, 1f, 1f / 60f);
+        Assert.AreEqual(1f - Rest.SteadyGive, eyes, 1e-5f);
+        for (int i = 0; i < 120; i++) eyes = Rest.Steady(eyes, 1f, 1f / 60f);
+        Assert.AreEqual(1f, eyes, 1e-3f);
+        float most = 0f, deckMost = 0f, was = 1f, deckWas = 1f;
+        for (int i = 1; i < 600; i++)
+        {
+            float t = i / 60f, deck = 1f + 0.7f * Mathf.Sin(t * 4f);
+            eyes = Rest.Steady(eyes, deck, 1f / 60f);
+            most = Mathf.Max(most, Mathf.Abs(eyes - was) * 60f);
+            deckMost = Mathf.Max(deckMost, Mathf.Abs(deck - deckWas) * 60f);
+            was = eyes;
+            deckWas = deck;
+        }
+        Assert.LessOrEqual(most, deckMost);
+    }
+
+    [Test]
+    public void TheHurriedViewTakesLessOfTheHullsTilt()
+    {
+        Assert.AreEqual(0.3f, Rest.TiltShare(0.3f, 1f), 1e-6f);
+        Assert.AreEqual(0.075f, Rest.TiltShare(0.3f, 4f), 1e-6f);
+        Assert.AreEqual(0.3f, Rest.TiltShare(0.3f, 0.5f), 1e-6f);
+    }
 }

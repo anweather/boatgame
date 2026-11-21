@@ -3,7 +3,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act (the gust's band or a weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull touching, tipping, water coming aboard, dawn or dusk), steps Hurry and sets the whole game's multiplier from it; the crew's machines follow the host's clock (NetWorld). HURRY lines in the log say when it is at its top and when and where it stopped, and why.
+// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act (the gust's band or a weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull touching, tipping, water coming aboard, dawn or dusk), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). HURRY lines in the log say when it is at its top and when and where it stopped, and why.
 public class Hurrying : MonoBehaviour
 {
     public static Hurrying Instance { get; private set; }
@@ -16,7 +16,7 @@ public class Hurrying : MonoBehaviour
     public const float LooksEvery = 10f, LooksStep = 60f, LooksFurthest = 1800f;
 
     bool owns, atTop, signsNear;
-    float hourWas = -1f, bilgeLeast = float.PositiveInfinity, nextLook;
+    float hourWas = -1f, bilgeLeast = float.PositiveInfinity, nextLook, mostWas = Hurry.Top;
     static readonly List<IslandPlan> near = new();
 
     void OnEnable() => Instance = this;
@@ -59,12 +59,14 @@ public class Hurrying : MonoBehaviour
             if (GameClock.Multiplier != times) GameClock.SetMultiplier(times);
             owns = hurry.Hurrying;
         }
-        if (!atTop && hurry.Times >= Hurry.Top)
+        if (hurry.Most < mostWas) Debug.Log(Said("HURRY eased to " + hurry.Most.ToString("0.0", CultureInfo.InvariantCulture) + " times: each frame carried over " + Hurry.FrameCarries.ToString("0.00", CultureInfo.InvariantCulture) + " s of the world", boat));
+        mostWas = hurry.Most;
+        if (!atTop && hurry.Times >= hurry.Most)
         {
             atTop = true;
-            Debug.Log(Said("HURRY at the top, the whole game " + Hurry.Top.ToString("0", CultureInfo.InvariantCulture) + " times as fast", boat));
+            Debug.Log(Said("HURRY at the top, the whole game " + hurry.Most.ToString("0.#", CultureInfo.InvariantCulture) + " times as fast", boat));
         }
-        if (hurry.Times < Hurry.Top) atTop = false;
+        if (hurry.Times < hurry.Most) atTop = false;
         if (stopped)
         {
             Reason = hurry.Stopped;

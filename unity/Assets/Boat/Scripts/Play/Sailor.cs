@@ -194,7 +194,7 @@ public partial class Sailor : MonoBehaviour, ICrew
     readonly bool[] held = new bool[2];
     static readonly RaycastHit[] hits = new RaycastHit[16];
 
-    float dip, dipSpeed, joltedAt, struckSeen;
+    float dip, dipSpeed, joltedAt, struckSeen, steadyEyes;
     static float restFov => Settings.Fov; // (the view's width at rest: the player's setting)
     Vector3 feet; // on the boat (local)
     float yaw, pitch; // yaw from the boat's heading
@@ -691,9 +691,12 @@ public partial class Sailor : MonoBehaviour, ICrew
         dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
         dip += dipSpeed * dt;
         var eyes = transform.position + Vector3.up * (eyeHeight - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack);
+        bool seated = Rest.Seated(Pose);
+        steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
+        eyes.y = steadyEyes;
         // The view takes a share of the boat's heel and pitch (all of it would turn the stomach; none
         // and the boat seems to roll under a head that floats), and opens a little with speed.
-        var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), rideShare);
+        var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), seated ? Rest.TiltShare(rideShare, GameClock.Multiplier) : rideShare);
         var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
         view.transform.SetPositionAndRotation(eyes, turn);
         var going = root.Body.linearVelocity; going.y = 0f;

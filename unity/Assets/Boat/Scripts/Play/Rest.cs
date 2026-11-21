@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Resting (B120): the rest key's poses and what each gives. Moving, the key crouches (lower, slower); still, it sits, cross-legged on the ground or on an edge with the legs over it, facing out; pressed again sitting you lie back, and again you sit up. Walking off, running, a jump, the water or the air stands you up. How high the eyes are in each, how far back the head goes lying, how fast a crouch goes, and how high a crew member's middle is over the deck (its weight there: a crew sitting low steadies a raft a little). Pure arithmetic, built and tested in the core.
+// Resting (B120): the rest key's poses and what each gives. Moving, the key crouches (lower, slower); still, it sits, cross-legged on the ground or on an edge with the legs over it, facing out; pressed again sitting you lie back, and again you sit up. Walking off, running, a jump, the water or the air stands you up. How high the eyes are in each, how far back the head goes lying, how fast a crouch goes, and how high a crew member's middle is over the deck (its weight there: a crew sitting low steadies a raft a little). Seated aboard, the head is steadied a little (B195): the eyes follow the deck's rise and fall a moment behind in real time, never more than a few centimetres from it, and the view takes less of the hull's tilt the faster the hurried world runs. Pure arithmetic, built and tested in the core.
 public static class Rest
 {
     public enum Pose { Up, Crouched, Sitting, Lying }
@@ -9,6 +9,7 @@ public static class Rest
     public const float KneelHigh = 0.55f, SitHigh = 0.36f, LieHigh = 0.14f;
     public const float EdgeDrop = 0.4f, EdgeReach = 0.8f, EdgeStep = 0.05f, EdgeIn = 0.12f, Level = 0.15f, Wet = 0.3f, LieLevel = 0.35f;
     public const float Turns = 120f, LieLooks = -40f, LieLowest = 40f;
+    public const float SteadyTakes = 0.15f, SteadyGive = 0.06f;
 
     public static Pose Next(Pose now, bool pressed, bool walking, bool running, bool free, bool canSit, bool canLie)
     {
@@ -49,6 +50,14 @@ public static class Rest
 
     public static Vector3 EyesOver(Pose p, bool aboard, float up, float bodyYaw) =>
         Vector3.up * Eyes(p, aboard, up) + Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.back * Back(p);
+
+    public static float Steady(float was, float deck, float realSeconds)
+    {
+        float y = Mathf.Lerp(was, deck, 1f - Mathf.Exp(-Mathf.Max(0f, realSeconds) / SteadyTakes));
+        return Mathf.Clamp(y, deck - SteadyGive, deck + SteadyGive);
+    }
+
+    public static float TiltShare(float share, float times) => share / Mathf.Max(1f, times);
 
     public static bool EdgeAt(float here, System.Func<float, float> heightAt, out float seat)
     {
