@@ -212,8 +212,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B149 | The forest island's ground: black sand, dark rock, moss and fern (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B149-the-forest-island-s-ground-black-sand-dark-rock.md` |
 | B150 | The tall forest: straight timber trees and the resin trees (the second island) | M | done | builder (pc) | B147 |  | `docs/backlog/B150-the-tall-forest-straight-timber-trees-and-the-re.md` |
 | B151 | The waterfall and the stream (the second island) | S | ready | builder (pc) | B147 |  | `docs/backlog/B151-the-waterfall-and-the-stream.md` |
-| B152 | Timber and resin to gather and bring home (the second island) | M | blocked | builder (mac) | B150, B180 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |
-| B153 | The village builds the canoe from what is brought (the second island) | M | ready | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
+| B152 | Timber and resin to gather and bring home (the second island) | M | doing | builder (mac) | B150, B180 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |
+| B153 | The village builds the canoe from what is brought (the second island) | M | doing | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
 | B155 | The crossing to the forest island can be made and is worth making (the second island) | S | ready | builder (pc) | B147, B148 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | doing | builder (cloud) | B157 |  | `docs/backlog/B162-whirlpools.md` |
