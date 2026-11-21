@@ -5220,3 +5220,28 @@ entry is in `docs/backlog/README.md`.
 - Merged alone: B152 (built with it in one stack) is not merged, see its entry.
 - Not proved: whether the lift and the stretch are the right amount (the user's to hear and see; one number each,
   `Hurry.LiftBy`, `Hurry.StretchBy`).
+
+## B152 Timber and resin to gather and bring home (2026-11-20, Blocked, the Mac; branch `task/B176-hurry-shows`)
+
+- Built and pushed, not merged: the commits `feat: timber logs and resin ... (B152)` and `fix: two lifting a log
+  keep together (B152)` on `task/B176-hurry-shows` (B176's commit sits between them; B176 itself is merged from
+  its own branch). That branch's LOG.md carries the full B152 entry.
+- Proved (Editor, one player, `node tools/haul.mjs`: as meant): a log beside each windfall; dragged alone at 0.44
+  m/s against 1.38 walking; floats; tied astern from the raft; towed 522 m at 1.46 m/s, line 5.2 m, 543 N on
+  average; taken along when the raft jumps; cast off, dragged ashore and landed at the village; a resin tree's
+  three lumps; saved and loaded. `polar.mjs Raft --tow`: about a third slower towing (4.1 to 5.2 kn against 5.6 to
+  7.7). `HaulTests` (7), core 389 and its long set 40, the full EditMode suite on the stack (all passed after one
+  fix), lint.
+- Two players (`net.mjs <folder> 420 local haul`, the Done when's first line), not proved whole: in one run the
+  two lifted the log together (68 moments, the two machines' log within 0.23 m), carried it into the cove, let it
+  go, and the host tied it astern (every moment the same state and holders on both, the log within 0.81 m), but the
+  raft then made no way on its autopilot (its sail found lowered; the test now holds it up). In the next run the
+  host's raft read NaN from the first logged moment (clock 30 s, mast broken, wind 0) before any timber touched it,
+  and the joiner's copy of the log went NaN after the host let go; cause not found. So the 500 m tow and the
+  landing at the village with two players are not shown.
+- For the next builder: run `net.mjs <folder> 420 local haul` on the branch and look first at the host's raft going
+  NaN (`NET HAUL clock=... raft=(NaN,NaN)`), then at the joiner's log going NaN after `TIMBER .. let go by player 0;
+  player 1 drags it`. B153 waits on this.
+- Found on the way: the Mac's Editor restart helped some classes (CalmTests 258 s to 81 s); the full EditMode suite
+  took about 41 min before the restart's effect settled and 14 min on the later run, so `tests.mjs`'s 20 min wait
+  can run out on this Mac.
