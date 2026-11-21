@@ -263,6 +263,8 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   a kernel run without it says "Property (_SeaBed) ... is not set" (B113,
   `WetSandBindingTests`).
   `Land.shader` reads it (`_WetSandTex`, `_WetSandRect`, `_WetSandLook`):
+  read smoothly (a cubic B-spline of four filtered reads, `WetSandSmooth`, B179: read as stored, its edge was a
+  staircase of 0.3 m texels along the beach) and raggedly (`sea-and-waves.md`, "The wash up the sand"),
   the sand darker the sooner the sea left it, dry after `dries` (75 s), and
   shiny for the first few seconds (`shineLasts`, 5 s: the sun's glint and the
   sky in the water's film); dry sand higher up a little warmer and paler.

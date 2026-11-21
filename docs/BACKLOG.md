@@ -94,7 +94,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B176 | Hurrying a passage shows in the world: the wake and wind lines stretch, the sound lifts (B131's part 3) | S | done | builder (mac) | B131 |  | `docs/backlog/B176-hurrying-shows-in-the-world.md` |
 | B178 | Black shapes on the horizon: find what changed and mend it (the user's playtest, a regression) | S | done | builder (pc) |  |  | `docs/backlog/B178-black-shapes-on-the-horizon.md` |
 | B177 | The trees answer the wind's strength: a breeze a little, a gale the trunks bent and the fronds all swept to one side (the user) | S | done | builder (pc) | B165 |  | `docs/backlog/B177-the-trees-answer-the-wind-s-strength.md` |
-| B179 | Water running up the beach in an uneven sheet, not a straight cut line (the user's playtest) | S | doing | builder (pc) |  |  | `docs/backlog/B179-water-running-up-the-beach.md` |
+| B179 | Water running up the beach in an uneven sheet, not a straight cut line (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B179-water-running-up-the-beach.md` |
 | B181 | A new world is 600 km round, so low islands are found by sailing (the user) | S | ready | builder (pc) | B175 |  | `docs/backlog/B181-a-world-of-600-km.md` |
 | B182 | A raft of your own in a two-player game, from the debug panel, so players can sail apart (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B182-a-boat-of-your-own-in-two-players.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |

@@ -79,7 +79,7 @@ public class Sea : MonoBehaviour, ISeaSurface
     static readonly int WaveAId = Shader.PropertyToID("_SeaWaveSetA"), WaveBId = Shader.PropertyToID("_SeaWaveSetB"),
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs"),
-        SurfId = Shader.PropertyToID("_SeaSurf"), SurfPhaseId = Shader.PropertyToID("_SeaSurfPhase");
+        SurfId = Shader.PropertyToID("_SeaSurf"), SurfPhaseId = Shader.PropertyToID("_SeaSurfPhase"), SurfWashId = Shader.PropertyToID("_SeaSurfWash");
     static float[] detailKept;
     static readonly int LaceId = Shader.PropertyToID("_SeaLace");
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
@@ -340,6 +340,7 @@ public class Sea : MonoBehaviour, ISeaSurface
         var surf = w.SurfNow(level);
         Shader.SetGlobalVector(SurfId, new Vector4(surf.periodA, surf.periodB, surf.blend, surf.on ? 1f : 0f));
         Shader.SetGlobalVector(SurfPhaseId, new Vector4(surf.phaseA, surf.phaseB, surf.toward.x, surf.toward.y));
+        Shader.SetGlobalVector(SurfWashId, new Vector4(surf.washA, surf.washB, 0f, 0f));
 
         Gusts(GameClock.Now);
         Shader.SetGlobalVectorArray(GustId, gust);

@@ -866,8 +866,16 @@ Shader "Boat/Sea"
                 float trailB = behindB < 0.0 ? exp(-behindB * behindB / 0.004) : exp(-behindB / 0.2);
                 float breaker = surfBroken * surfPresence * saturate(surfHigh / 0.05) * lerp(trailA, trailB, _SeaSurf.z);
                 breaker *= 0.75 + 0.5 * a1.z;
-                float film = p.y - bedHere.x;
-                float surf = max(max(breaking * crest * 0.4, breaker), max(saturate((0.12 - film) / 0.12) * 0.9, saturate((0.3 - film) / 0.3) * 0.5));
+                float washWobble = SurfWobble(p.xz);
+                float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6);
+                float sheetDeep = along * saturate(v.y);
+                float fringe = saturate(WashFringe(p.xz) * 0.75 + 0.5);
+                float edgeAt = shoreNear * (0.003 + 0.065 * fringe * fringe);
+                float wetShown = lerp(1.0, smoothstep(edgeAt, edgeAt + 0.012, sheetDeep), shoreNear);
+                float rising = WashRising(washWobble);
+                float frontLine = exp(-max(sheetDeep - edgeAt, 0.0) / lerp(0.01, 0.028, rising)) * lerp(0.4, 0.85, rising) * (0.45 + 0.55 * (1.0 - fringe));
+                float washFoam = shoreNear * max(frontLine, saturate((0.12 - sheetDeep) / 0.12) * 0.4 * rising);
+                float surf = max(max(breaking * crest * 0.4, breaker), washFoam);
                 float frontA = behindA < 0.0 ? -0.5 : 0.35, frontB = behindB < 0.0 ? -0.5 : 0.35;
                 color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
                 foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));
@@ -878,7 +886,8 @@ Shader "Boat/Sea"
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
-                return half4(IntoHorizonHaze(Aired(color, p), p, screen), 1.0);
+                half3 drawn = IntoHorizonHaze(Aired(color, p), p, screen);
+                return half4(lerp(SampleSceneColor(screen), drawn, wetShown), 1.0);
             }
             ENDHLSL
         }

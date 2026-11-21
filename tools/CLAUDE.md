@@ -218,7 +218,7 @@ shows what changed.
   `FrameMeter.Record`) and prints where the picture jumped and came straight
   back. Stills can't show these.
 - **A storm's look in motion:** `node tools/film-weather.mjs <out.mp4> [options]` (B125) holds a
-  weather (`--wind` level, `--toward`, the sky's `--storm`, `--sheet` and `--size`, `--hour`, `--clock`),
+  weather (`--wind` level, `--toward`, the sky's `--storm`, `--sheet` and `--size`, or a fair sky, `--fair` (B179), `--hour`, `--clock`),
   films from the raft (`--raft x,z`: the camera that follows it, the raft moved that far first, default
   700 m off the village) or a still place (`--at x,y,z`, `--yaw`, `--pitch`), the view turning `--turn`
   degrees a second, `--seconds` (12) at `--fps` (30) frames a second of the game's own time however

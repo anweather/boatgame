@@ -5500,3 +5500,33 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: ffmpeg's drawtext crashes on this PC, so the films carry no caption; the film tool's
   `--storm 0 --sheet 0` still gives a grey sky at clock 2400.
 - For the user: do the gale and the great storm read right (trunks bent over, every frond blown to one side)?
+
+## B179 Water running up the beach, not a straight cut line (2026-11-20, Done, the PC)
+- Did: the drawn wash up the sand (`SeaWaves.hlsl`'s `SurfSheet`, where the ground stands over the still water) runs
+  up 0.1 to about 2 times as far by a noise of lobes 3.5 m across with two finer octaves, seeded by the wash's own
+  number (`Surf.WashCount`, `_SeaSurfWash`: whole surf periods on the shared clock), so each wash tongues differently.
+  `Sea.shader` measures the water's depth at each pixel from the depth behind it and, near a shore, shows the sand
+  where the water is under a ragged threshold (0.3 to 6.8 cm, three octaves from 0.7 m down to 9 cm, drifting with the
+  clock): fingers and notches that change through each wash, and water that thins to a film and is gone. A foam line
+  rides the front (thicker running up, fainter drawing back); the old even white strip under 0.12 and 0.3 m of water is
+  gone. The wet sand: its edge was a staircase of 0.3 m texels (its texture read as stored), now read as a cubic
+  B-spline and through a three-octave warp, its drying time 0.55 to 1.35 times and its darkness 0.7 to 1 along the
+  beach. After the user's first look ("Looks better. But ... more noise in the shape of the water"), the finer octaves
+  and the wet band's raggedness were added.
+- Proved: pictures before and after (`tools/surf.mjs shots`, `tools/surf-views.txt` with seven new views: the wash
+  close and from a raft off the starting island's beach, and the home island's lagoon beach standing, close, from a
+  raft and at sunset), in C:\Users\Andrew\AppData\Local\Temp\claude\e5b83e4534fed594\575cdf78-8d41-4f48-9562-406c2c4926d3\scratchpad\b179\before, before2 and after; stills `docs/backlog/pictures/B179/wash-before-left-after-right.jpg`.
+  Films of washes, before left and after right, 16 s each under a fair sky: the home lagoon beach
+  (C:\Users\Andrew\AppData\Local\Temp\claude\e5b83e4534fed594\575cdf78-8d41-4f48-9562-406c2c4926d3\scratchpad\b179\home-beach-washes-before-left-after-right.mp4) and the starting island's beach close
+  (C:\Users\Andrew\AppData\Local\Temp\claude\e5b83e4534fed594\575cdf78-8d41-4f48-9562-406c2c4926d3\scratchpad\b179\start-beach-close-washes-before-left-after-right.mp4); each before and after film beside them. The drawn and
+  the floated-on surf still agree (`tools/surf.mjs`: 0.8 cm at worst in 1 m waves, 3.3 cm in 3 m, under 5 cm).
+  Frame rate against the tip (median of three, 2560x1440): island-ashore 322.1 (335.2), wreck-beach 264.4 (274.6), surf
+  291.6 (301.4), castles 264.6 (273.0): 3 to 4% slower, within the 7% rule (the land's four wet-sand reads and its
+  noises, the sea's edge noises).
+- Layers: lint, compile, the Editor's default suite, `dotnet test core` (414, with the new `SurfWashTests`), the
+  tools' tests (`film-weather.test.mjs`), shaders compile, `surf.mjs`, frame rate, pictures and films. The quick run,
+  the long core set and two players once for the batch with B181 and B182.
+- Found on the way: `tools/surf.mjs shots` and `tools/water.mjs` were broken since T06 renamed `FrameMeter.View` to
+  `BenchView` (mended); `tools/film-weather.mjs` always drew a grey veiled sky (now `--fair`); the home lagoon's wash
+  is small (a fifth of the open sea's waves reach it), so its raggedness shows mostly in the fringe and the wet band.
+- For the user: is the wash's edge noisy enough now, and are the lobes on the starting island's beach too big?

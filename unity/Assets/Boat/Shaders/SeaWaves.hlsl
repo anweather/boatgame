@@ -42,6 +42,7 @@ float SeaRough(float2 world)
 
 float4 _SeaSurf;
 float4 _SeaSurfPhase;
+float4 _SeaSurfWash;
 TEXTURE2D(_SeaShoreWay);
 
 float4 SeaBedAt(float2 world)
@@ -147,13 +148,71 @@ float SurfRoller(float4 bed, float2 world, float h0)
     return high * lerp(a, b, _SeaSurf.z);
 }
 
+#define WashLobeSpan 3.5
+#define WashLobes 1.1
+#define WashFringeSpan 0.7
+#define WashFringeDrift 0.9
+
+float WashHash(float2 cell, float wash)
+{
+    float3 q = frac(float3(cell, wash) * float3(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yzx + 33.33);
+    return frac((q.x + q.y) * q.z);
+}
+
+float WashNoise(float2 at, float wash)
+{
+    float2 i = floor(at), f = frac(at);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    float a = WashHash(i, wash), b = WashHash(i + float2(1.0, 0.0), wash);
+    float c = WashHash(i + float2(0.0, 1.0), wash), d = WashHash(i + 1.0, wash);
+    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y) * 2.0 - 1.0;
+}
+
+float WashNumber(float count, float phase, float wobble)
+{
+    return count + floor(phase + wobble - 0.25);
+}
+
+float WashTongues(float2 world, float wash)
+{
+    float2 at = (world - _SeaBedRect.xy) / WashLobeSpan;
+    return 0.6 * WashNoise(at, wash) + 0.25 * WashNoise(at * 2.3 + 17.0, wash + 101.0) + 0.15 * WashNoise(at * 5.1 + 3.0, wash + 211.0);
+}
+
+float WashReach(float2 world, float wobble)
+{
+    float a = WashTongues(world, WashNumber(_SeaSurfWash.x, _SeaSurfPhase.x, wobble));
+    float b = WashTongues(world, WashNumber(_SeaSurfWash.y, _SeaSurfPhase.y, wobble) + 2048.0);
+    float n = lerp(a, b, _SeaSurf.z);
+    return max(1.0 + WashLobes * sign(n) * sqrt(abs(n)), 0.1);
+}
+
+float WashFringe(float2 world)
+{
+    float washes = lerp(_SeaSurfWash.x + _SeaSurfPhase.x, _SeaSurfWash.y + _SeaSurfPhase.y, step(0.5, _SeaSurf.z));
+    float2 at = (world - _SeaBedRect.xy) / WashFringeSpan;
+    float2 drift = float2(0.83, 0.56) * washes * WashFringeDrift;
+    return 0.35 * WashNoise(at + drift, 7.0) + 0.3 * WashNoise(at * 2.7 + 5.0 - drift.yx * 2.1, 13.0)
+        + 0.35 * WashNoise(at * 7.9 + 11.0 + drift * 5.3, 19.0);
+}
+
+float WashRising(float wobble)
+{
+    float a = frac(_SeaSurfPhase.x + wobble - 0.25), b = frac(_SeaSurfPhase.y + wobble - 0.25);
+    float risingA = smoothstep(0.42, 0.2, a), risingB = smoothstep(0.42, 0.2, b);
+    return lerp(risingA, risingB, _SeaSurf.z);
+}
+
 float SurfSheet(float4 bed, float2 world, float h0)
 {
     float incoming = clamp(bed.z / 1.69, 0.0, h0);
     float runUp = min(0.4 * incoming, 1.2);
     float wobble = SurfWobble(world);
     float rush = lerp(SurfRush(_SeaSurfPhase.x, wobble), SurfRush(_SeaSurfPhase.y, wobble), _SeaSurf.z);
-    return runUp * rush - 4.0 * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
+    float ashore = saturate((bed.x - _SeaLevel + 0.15) / 0.3);
+    float reach = lerp(1.0, WashReach(world, wobble), ashore);
+    return runUp * rush * reach - 4.0 * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
 }
 
 // Moves a point resting at x0 (xz on the flat sea, from the sea mesh's place) by the waves: its offset, the surface's slope

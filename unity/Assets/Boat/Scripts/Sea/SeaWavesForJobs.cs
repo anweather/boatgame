@@ -4,7 +4,7 @@ public sealed partial class SeaWaves
     public SurfSea SurfNow(float level) => new SurfSea
     {
         hs = significant, level = level, periodA = surfPeriodA, periodB = surfPeriodB, blend = surfBlend,
-        phaseA = (float)surfPhaseA, phaseB = (float)surfPhaseB, on = drawn > 0, toward = new Unity.Mathematics.float2(meanToward.x, meanToward.y),
+        phaseA = (float)surfPhaseA, phaseB = (float)surfPhaseB, washA = (float)surfWashA, washB = (float)surfWashB, on = drawn > 0, toward = new Unity.Mathematics.float2(meanToward.x, meanToward.y),
     };
 
     public void Pack(Unity.Collections.NativeArray<Unity.Mathematics.float4> a, Unity.Collections.NativeArray<Unity.Mathematics.float4> b)

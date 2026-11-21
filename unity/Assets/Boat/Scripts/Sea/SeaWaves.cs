@@ -57,7 +57,7 @@ public sealed partial class SeaWaves
     readonly int[] sortIndex = new int[BankSize];
     float significant, meanPeriod = Surf.FirstPeriod;
     Vector2 meanToward;
-    double surfPhaseA, surfPhaseB;
+    double surfPhaseA, surfPhaseB, surfWashA, surfWashB;
     float surfPeriodA = Surf.FirstPeriod, surfPeriodB = Surf.FirstPeriod * Surf.PeriodRatio, surfBlend;
 
     /// <summary>How long ago (s) the wind is asked about, for the sea's memory of it.</summary>
@@ -355,6 +355,8 @@ public sealed partial class SeaWaves
         surfBlend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((rung - low - 0.25f) / 0.5f));
         surfPhaseA = time / surfPeriodA - System.Math.Floor(time / surfPeriodA);
         surfPhaseB = time / surfPeriodB - System.Math.Floor(time / surfPeriodB);
+        surfWashA = Surf.WashCount(time, surfPeriodA);
+        surfWashB = Surf.WashCount(time, surfPeriodB);
     }
 
     public float MeanPeriod => meanPeriod;

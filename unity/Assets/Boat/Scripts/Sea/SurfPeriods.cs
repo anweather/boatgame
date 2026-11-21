@@ -2,4 +2,11 @@
 public static partial class Surf
 {
     public const float FirstPeriod = 2.5f, PeriodRatio = 1.25f;
+    public const int WashesKept = 4096;
+
+    public static double WashCount(double time, double period)
+    {
+        double whole = System.Math.Floor(time / period);
+        return whole - System.Math.Floor(whole / WashesKept) * WashesKept;
+    }
 }

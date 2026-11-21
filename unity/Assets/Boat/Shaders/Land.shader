@@ -50,6 +50,29 @@ Shader "Boat/Land"
         TEXTURE2D(_PalmShade);
         float4 _WetSandRect, _WetSandLook;
 
+        float WetSandAt(float2 texelAt, float2 size)
+        {
+            return SAMPLE_TEXTURE2D_LOD(_WetSandTex, sampler_LinearClamp, texelAt / size, 0).r;
+        }
+
+        float WetSandSmooth(float2 uv)
+        {
+            float w, h;
+            _WetSandTex.GetDimensions(w, h);
+            float2 size = float2(w, h);
+            float2 st = uv * size - 0.5;
+            float2 i = floor(st), f = st - i;
+            float2 f2 = f * f, f3 = f2 * f;
+            float2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0;
+            float2 w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;
+            float2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0;
+            float2 w3 = f3 / 6.0;
+            float2 g0 = w0 + w1, g1 = w2 + w3;
+            float2 h0 = i - 0.5 + w1 / g0, h1 = i + 1.5 + w3 / g1;
+            return g0.y * (g0.x * WetSandAt(h0, size) + g1.x * WetSandAt(float2(h1.x, h0.y), size))
+                + g1.y * (g0.x * WetSandAt(float2(h0.x, h1.y), size) + g1.x * WetSandAt(h1, size));
+        }
+
         float WetSandSince(float2 xz, out float kept)
         {
             kept = 0.0;
@@ -59,7 +82,7 @@ Shader "Boat/Land"
             if (edge >= 0.5) return -1.0;
             float since = SAMPLE_TEXTURE2D_LOD(_WetSandTex, sampler_LinearClamp, uv, 0).r;
             kept = since >= 0.0 ? smoothstep(0.5, 0.44, edge) : 0.0;
-            return since;
+            return since >= 0.0 ? max(WetSandSmooth(uv), 0.0) : since;
         }
 
         CBUFFER_START(UnityPerMaterial)
@@ -135,8 +158,13 @@ Shader "Boat/Land"
                 // Sand, darker where the sea wets it; a line of weed and shell where the waves leave off.
                 half3 color = _Sand.rgb * (0.86 + 0.24 * rough);
                 float kept;
-                float since = WetSandSince(p.xz, kept);
-                float wet = lerp(1.0 - smoothstep(0.1, 0.7, p.y), pow(saturate(1.0 - max(since, 0.0) / _WetSandLook.x), 1.5), kept);
+                float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
+                    + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
+                    + float2(Noise(q * 11.0 + 3.0) - 0.5, Noise(q * 11.0 + 29.0) - 0.5) * 0.08;
+                float since = WetSandSince(p.xz + wetWarp, kept);
+                float driesBy = _WetSandLook.x * lerp(0.55, 1.35, Noise(q * 0.21 + 13.0));
+                float wetDark = lerp(0.7, 1.0, Noise(q * 0.35 + 57.0));
+                float wet = lerp(1.0 - smoothstep(0.1, 0.7, p.y), pow(saturate(1.0 - max(since, 0.0) / driesBy), 1.5) * wetDark, kept);
                 float shine = kept * exp(-max(since, 0.0) / max(_WetSandLook.y, 0.01)) * smoothstep(_SeaLevel - 0.3, _SeaLevel + 0.1, p.y);
                 float wetting = step(0.5, _WetSandRect.w);
                 color *= lerp(half3(1.0, 1.0, 1.0), lerp(half3(0.72, 0.72, 0.72), half3(0.6, 0.56, 0.5), wetting), wet);

@@ -53,3 +53,10 @@ test('--flash holds a flash that far off the eye that way for the whole film, th
   assert.doesNotMatch(film(parse(['f.mp4']), 'x'), /Lightning\.Held/);
   assert.throws(() => parse(['g.mp4', '--flash', 'near']), /km>@<bearing/);
 });
+
+test('--fair films under a fair sky in place of the grey veil', () => {
+  const o = parse(['out.mp4', '--fair', '--wind', '3']);
+  assert.equal(o.fair, true);
+  assert.match(holdWeather(o), /ViewWeather\.Fair\(3f, 0\.4f\)/);
+  assert.doesNotMatch(holdWeather(parse(['out.mp4'])), /ViewWeather\.Fair/);
+});

@@ -590,6 +590,35 @@ From those, the breaking waves:
 - the open sea's own waves a fifth as high in the surf;
 - the broken waves carry things toward the shore.
 
+### The wash up the sand (B179)
+
+The user, playtesting: the water met the sand in a clean cut line. Now, for looks only (the floated-on sea,
+`Surf.Sheet` and `Sea.Sample`, is unchanged; the drawn wash differs from it only where the ground stands over
+the still water):
+
+- **Tongues.** There (`ashore`, from 0.15 m under the still water) the drawn wash (`SeaWaves.hlsl`'s
+  `SurfSheet`) runs up `WashReach` times as far: 1 plus `WashLobes` (1.1) times a noise of lobes
+  `WashLobeSpan` (3.5 m) across and two finer octaves (1.5 and 0.7 m), at least 0.1, so it tongues further up in
+  some places and is held back in others. Each wash draws its own lobes: the noise is seeded by the wash's number
+  (`_SeaSurfWash`, `Surf.WashCount`: whole surf periods on the shared clock, kept under 4,096 so a float holds
+  it; `SurfWashTests`), which changes as one wash ends and the next begins, when the sheet is down. The noises
+  are measured from the island's bed corner (`_SeaBedRect`), so they stay fine far from the world's middle. The
+  wet sand (`WetSand.compute` reads the same `SeaSurface`) follows the tongues.
+- **Thinning, fingers and notches.** `Sea.shader` measures the water's depth at each pixel from the depth behind
+  it (`sheetDeep`) and, near a shore, shows the sand alone (the scene behind) where the water is under a ragged
+  threshold (0.3 to 6.8 cm, `edgeAt`) from `WashFringe`: three octaves from `WashFringeSpan` (0.7 m) down to
+  9 cm, drifting with the shared clock (`WashFringeDrift`), so the edge's fingers and notches change through
+  each wash. The water thins to a film and is gone, never a clipped edge.
+- **The front's foam.** A line of foam rides the wash's front (`frontLine`, thicker as it runs up, thinner and
+  fainter as it draws back, broken by the fringe noise and the foam's holes); the old even white strip where the
+  water was under 0.12 m and 0.3 m deep is gone.
+- **The wet band** (`Land.shader`, B94's look): its edge is read through a warp of three octaves (0.6, 0.3 and
+  0.08 m), how long it takes to dry varies 0.55 to 1.35 times along the beach (about 5 m across) and its
+  darkness 0.7 to 1 (about 3 m), so it is never one even stripe.
+- Pictures: `node tools/surf.mjs shots <folder>` (its `wash-*` and `home-*` views); a film of washes on the
+  home island's lagoon beach: `node tools/film-weather.mjs <out.mp4> --fair --wind 3 --toward -0.87,0.5 --hour
+  10.5 --at 122.5,1.7,229.5 --yaw 120 --pitch -14 --seconds 16 --settle 10` (`--fair`: a fair sky).
+
 ## The reef's shelter (B53)
 
 Behind a reef the open sea's waves are cut down. `ShoreField` works out, on

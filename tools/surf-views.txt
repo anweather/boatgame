@@ -12,3 +12,11 @@ reef-outside    2400  10.5   212.0  3.0  334.0  261   -5   2.1  -0.99 -0.16
 # A steep rock islet out of deep water, 11 km west of home, at 1 m and 3 m.
 islet-1m        2400  10.5 -11272.0 3.0  836.0  275   -8   2.1  -1.0   0.0
 islet-3m        2400  10.5 -11272.0 3.0  836.0  275   -8   3.6  -1.0   0.0
+# The wash up the sand (B179): close, looking down at it from the starting island's beach, and from a raft just off it, at 1 m.
+wash-close-1m   2400  10.5   535.5  2.4  862.0  215  -38   2.1   0.57  0.82
+wash-raft-1m    2400  10.5   524.0  1.2  845.5   35   -6   2.1   0.57  0.82
+# The home island's lagoon beach south of the dock (125, 228): standing on it, close, from a raft off it, and at sunset.
+home-beach      2400  10.5   122.5  1.7  229.5  120  -14   3.0  -0.87  0.5
+home-close      2400  10.5   123.5  1.7  229.0  120  -40   3.0  -0.87  0.5
+home-raft       2400  10.5   140.0  1.2  220.0  300   -6   3.0  -0.87  0.5
+home-sunset     2400  18.3   122.5  1.7  229.5  120  -14   3.0  -0.87  0.5

@@ -31,7 +31,7 @@ return sb.Length == 0 ? "shader ok" : sb.ToString();`));
   await r(`var m = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (m != null) m.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; return 1;`);
   for (const v of readViews(file, ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'rest'])) {
-    await r(`FrameMeter.Set(new FrameMeter.View { name = "${v.name}", clock = ${v.clock}, hour = ${v.hour}f, at = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f), yaw = ${v.yaw}f, pitch = ${v.pitch}f, wind = ${wind}f }); return 1;`);
+    await r(`FrameMeter.Set(new BenchView { name = "${v.name}", clock = ${v.clock}, hour = ${v.hour}f, at = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f), yaw = ${v.yaw}f, pitch = ${v.pitch}f, weather = ViewWeather.Fair(${wind}f, 0.4f) }); return 1;`);
     const from = await editor.evaluate('return (int)UnityEngine.Time.time;');
     await editor.until(`return (int)UnityEngine.Time.time >= ${from + run};`, { seconds: run * 20 + 60, every: 300 });
     const shot = path.join(out, `${v.name}.png`);

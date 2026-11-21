@@ -21,6 +21,7 @@ export const usage = `node tools/film-weather.mjs <out.mp4> [options]
   --frames <folder>   where the frames go (default: beside the film, <name>-frames)
   --flash 1@0         a lightning flash held at full strength the whole film, this many km off the eye that way
                       (bearing in degrees, 0 north), 600 m over the cloud base (Lightning.Held)
+  --fair              a fair sky (a few clouds, the sun) in place of the grey veil and its storm
   --measure           once a second, the round spray specks, the streaks and the raft's wake foam (measure.txt beside the frames)`;
 
 const numbers = (s, n, name) => {
@@ -32,12 +33,13 @@ const numbers = (s, n, name) => {
 export function parse(argv) {
   const o = {
     out: null, seconds: 12, fps: 30, wind: 5, toward: [0.8, 0.6], storm: 0.6, sheet: 0.3, size: 0,
-    hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false, flash: null,
+    hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false, fair: false, flash: null,
   };
   const single = { seconds: 1, fps: 1, wind: 1, storm: 1, sheet: 1, size: 1, hour: 1, clock: 1, yaw: 1, pitch: 1, turn: 1, settle: 1, crf: 1 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--measure') { o.measure = true; continue; }
+    if (a === '--fair') { o.fair = true; continue; }
     if (!a.startsWith('--')) { if (o.out) throw new Error(`one film at a time: "${a}"`); o.out = a; continue; }
     const key = a.slice(2), v = argv[++i];
     if (v === undefined) throw new Error(`${a} wants a value`);
@@ -68,7 +70,7 @@ foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObj
   return `var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
 var sky = new WeatherCells.Local { humidity = 0.94f, overcast = 0.6f, high = 1f, mid = 1f, cirrus = 0.8f, rainSheet = ${f(o.sheet)}, storm = ${f(o.storm)}, size = ${f(o.size)} };
-var w = ViewWeather.Under(${f(o.wind)}, sky); w.windToward = new UnityEngine.Vector2(${f(o.toward[0])}, ${f(o.toward[1])});
+var w = ${o.fair ? `ViewWeather.Fair(${f(o.wind)}, 0.4f)` : `ViewWeather.Under(${f(o.wind)}, sky)`}; w.windToward = new UnityEngine.Vector2(${f(o.toward[0])}, ${f(o.toward[1])});
 FrameMeter.Set(new BenchView { name = "film-weather", clock = ${Number(o.clock)}, hour = ${f(o.hour)}, ${view}, weather = w });
 ${raft}
 return 1;`;

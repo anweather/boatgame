@@ -52,7 +52,7 @@ public struct SurfBed
 
 public struct SurfSea
 {
-    public float hs, level, periodA, periodB, blend, phaseA, phaseB;
+    public float hs, level, periodA, periodB, blend, phaseA, phaseB, washA, washB;
     public float2 toward;
     public bool on;
 }

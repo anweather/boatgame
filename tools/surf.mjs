@@ -28,7 +28,7 @@ async function shots(folder, run, file) {
   await editor.evaluate(`var m = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (m != null) m.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; return 1;`);
   for (const v of readViews(file, ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'strength', 'tx', 'tz', 'rest'])) {
-    await editor.evaluate(`FrameMeter.Set(new FrameMeter.View { name = "${v.name}", clock = ${v.clock}, hour = ${v.hour}f, at = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f), yaw = ${v.yaw}f, pitch = ${v.pitch}f, wind = ${v.strength}f });
+    await editor.evaluate(`FrameMeter.Set(new BenchView { name = "${v.name}", clock = ${v.clock}, hour = ${v.hour}f, at = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f), yaw = ${v.yaw}f, pitch = ${v.pitch}f, weather = ViewWeather.Fair(${v.strength}f, 0.4f) });
 var sea = Sea.Instance; var w = sea.weather; w.windToward = new UnityEngine.Vector2(${v.tx}f, ${v.tz}f); w.swellHeight = 0f; sea.weather = w; return 1;`);
     await editor.until(`var p = new UnityEngine.Vector2(${v.x}f, ${v.z}f); foreach (var plan in Islands.Instance.Plans) if ((plan.centre - p).magnitude < plan.half + 50f) return Islands.Instance.Ready; return true;`, { seconds: 120, what: `the island by ${v.name} built` });
     const from = await editor.evaluate('return (int)UnityEngine.Time.time;');

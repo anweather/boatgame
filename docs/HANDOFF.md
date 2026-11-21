@@ -288,6 +288,12 @@ Since the last handoff:
   dry sand higher up a little warmer and paler. Every player walking on sand leaves prints, left and right a stride
   apart, seen by everyone, until the sea reaches them or five minutes go by (`Land/Footprints`). `tools/beach.mjs`;
   net.mjs `prints`.
+- **The wash up the beach** (B179, the PC): each wash runs up the sand as a thin sheet with a ragged, lobed front
+  (further up in some places, held back in others, new each wash), fingers and notches down to a few centimetres
+  that change through the wash, a line of foam riding its front, and the water thinning to nothing over the sand
+  rather than ending in an even white strip; the wet sand's edge is ragged too, and its width and darkness vary
+  along the beach (it was a staircase of 0.3 m steps). Looks only: the floated-on sea is unchanged.
+  `unity/docs/sea-and-waves.md`, "The wash up the sand".
 - **Sandcastles** (B99, the Mac): an empty hand held on a beach's sand scoops a mound; a mould (a small wooden tub,
   one by the village's dock and one by the wreck) let go on the mound stamps a castle and lies beside it; walking
   into a castle knocks it down to its mound, and the sea knocks it down and takes the mound. Kept by the host and
