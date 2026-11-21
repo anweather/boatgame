@@ -17,6 +17,7 @@ export const usage = `node tools/film-weather.mjs <out.mp4> [options]
   --yaw 0 --pitch 8   the still camera's way (degrees; the raft's camera keeps its own)
   --turn 0            the view turns this many degrees a second
   --settle 45         seconds of play before the film (the raft finds its feet)
+  --deck              with --raft, from the player's own eyes standing on the raft (not the camera that follows it)
   --crf 26            ffmpeg's quality (higher: smaller)
   --frames <folder>   where the frames go (default: beside the film, <name>-frames)
   --flash 1@0         a lightning flash held at full strength the whole film, this many km off the eye that way
@@ -33,13 +34,14 @@ const numbers = (s, n, name) => {
 export function parse(argv) {
   const o = {
     out: null, seconds: 12, fps: 30, wind: 5, toward: [0.8, 0.6], storm: 0.6, sheet: 0.3, size: 0,
-    hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false, fair: false, flash: null,
+    hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false, fair: false, flash: null, deck: false,
   };
   const single = { seconds: 1, fps: 1, wind: 1, storm: 1, sheet: 1, size: 1, hour: 1, clock: 1, yaw: 1, pitch: 1, turn: 1, settle: 1, crf: 1 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--measure') { o.measure = true; continue; }
     if (a === '--fair') { o.fair = true; continue; }
+    if (a === '--deck') { o.deck = true; continue; }
     if (!a.startsWith('--')) { if (o.out) throw new Error(`one film at a time: "${a}"`); o.out = a; continue; }
     const key = a.slice(2), v = argv[++i];
     if (v === undefined) throw new Error(`${a} wants a value`);
@@ -64,7 +66,7 @@ export function holdWeather(o) {
     ? 'aboard = true'
     : `at = new UnityEngine.Vector3(${f(o.at[0])}, ${f(o.at[1])}, ${f(o.at[2])}), yaw = ${f(o.yaw)}, pitch = ${f(o.pitch)}`;
   const raft = o.raft
-    ? `var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false);
+    ? `var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(${o.deck});
 foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "Log raft") { var rb = b.GetComponent<UnityEngine.Rigidbody>(); rb.position = rb.position + new UnityEngine.Vector3(${f(o.raft[0])}, 0f, ${f(o.raft[1])}); rb.linearVelocity = UnityEngine.Vector3.zero; rb.angularVelocity = UnityEngine.Vector3.zero; }`
     : '';
   return `var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;

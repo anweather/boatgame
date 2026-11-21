@@ -136,6 +136,7 @@ Shader "Boat/Sky"
             static const float MurkDepth = 0.4;
             static const float UnderSeaFrom = 0.0005, UnderSeaTo = 0.008, HazeSeenAt = 0.004;
             static const int RainToHorizonSteps = 12;
+            static const float SeaHiddenShade = 0.55;
 
             float SeaHeight() { return max(_WorldSpaceCameraPos.y - _SeaLevel, 0.5); }
 
@@ -165,7 +166,7 @@ Shader "Boat/Sky"
             {
                 float3 d = normalize(i.direction);
                 bool hazeOnly = UnderSeaHorizon(d);
-                if (_CloudsFromPass > 0.5 && d.y < _SeaHidesBelow && !hazeOnly) return half4(0.0, 0.0, 0.0, 1.0);
+                if (_CloudsFromPass > 0.5 && d.y < _SeaHidesBelow && !hazeOnly) return half4(unity_FogColor.rgb * SeaHiddenShade, 1.0);
                 if (hazeOnly) d = normalize(float3(normalize(d.xz + float2(1e-6, 0.0)), HazeSeenAt).xzy);
                 float3 sun = normalize(_SunDirection);
                 // Under a storm or a grey sheet the whole sky is duller.

@@ -341,7 +341,9 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   cloud, no rain beyond the horizon, no sun's disc, moon or stars. That band is drawn even where the sky leaves
   black what the sea will cover (`_SeaHidesBelow`, `CloudFeature.SeaHidesBelow`): before B178 the black came first,
   and with the camera low against the waves the band fell inside it, so the sea's far edge took black from it and a
-  dark broken line ran along the horizon, most while the view moved (`docs/backlog/pictures/B178/`). Before B139 it was the sky drawn over the
+  dark broken line ran along the horizon, most while the view moved (`docs/backlog/pictures/B178/`). Since B192 the sky there is
+  not black but the haze dimmed (`SeaHiddenShade`, 0.55 of `unity_FogColor`), so any gap in the sea (a fold, a seam, a
+  frame the sea lags) shows a dark grey-blue, not a black hole in the waves (`docs/backlog/pictures/B192/`). Before B139 it was the sky drawn over the
   horizon, so a far rain shaft standing there was copied into the water as a dark block with hard sides (the
   user's noon frame from the raft, `docs/backlog/pictures/B139/`).
 - `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
