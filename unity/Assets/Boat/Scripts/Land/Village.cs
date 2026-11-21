@@ -40,7 +40,7 @@ public class Village : MonoBehaviour
     Transform glow;
     Mesh glowMesh, torchGlowMesh;
     MaterialPropertyBlock glowTint;
-    public const float GlowHigh = 4f, GlowLowInFog = 1.2f, GlowRisesInFog = 0.3f, TorchGlow = 0.5f, TorchGlowWide = 0.6f;
+    public const float GlowHigh = 4f, ClearGlowHigh = 1f, ClearGlowLeast = 1.2f, ClearGlowWide = 0.0025f, GlowLowInFog = 1.2f, GlowRisesInFog = 0.3f, TorchGlow = 0.5f, TorchGlowWide = 0.6f;
     static readonly int TintId = Shader.PropertyToID("_Tint");
     readonly Color[] glowColors = new Color[4];
     readonly Vector4[] fireAt = new Vector4[4];
@@ -416,19 +416,21 @@ public class Village : MonoBehaviour
         {
             float far = (cam.transform.position - Fire).magnitude;
             float clear = lit ? Mathf.Clamp01((seenFrom - far) / 400f) * Mathf.Clamp01((far - 80f) / 200f) : 0f;
-            float fogged = 0f, wide = 0f;
+            float fogged = 0f, wide = 0f, held = 0f;
             if (sky != null)
             {
                 clear *= sky.ShapeThrough(far);
                 fogged = lit ? sky.GlowThrough(far, out wide) : 0f;
+                held = sky.AirHere.HoldsGlow;
             }
             float shows = Mathf.Max(clear, fogged);
             glow.gameObject.SetActive(shows > 0.001f);
             if (shows > 0.001f)
             {
                 float k = fogged / Mathf.Max(clear + fogged, 1e-4f);
-                glow.SetPositionAndRotation(Fire + Vector3.up * Mathf.Lerp(GlowHigh, Mathf.Max(GlowLowInFog, wide * GlowRisesInFog), k), cam.transform.rotation);
-                glow.localScale = Vector3.one * Mathf.Lerp(Mathf.Max(4f, far * 0.022f), wide, k);
+                float high = Mathf.Lerp(ClearGlowHigh, GlowHigh, held), across = Mathf.Lerp(Mathf.Max(ClearGlowLeast, far * ClearGlowWide), Mathf.Max(4f, far * 0.022f), held);
+                glow.SetPositionAndRotation(Fire + Vector3.up * Mathf.Lerp(high, Mathf.Max(GlowLowInFog, wide * GlowRisesInFog), k), cam.transform.rotation);
+                glow.localScale = Vector3.one * Mathf.Lerp(across, wide, k);
                 var c = new Color(1f, 0.55f, 0.2f, shows * (0.8f + 0.2f * Mathf.Sin(t * 7.3f)));
                 for (int i = 0; i < 4; i++) glowColors[i] = c;
                 glowMesh.SetColors(glowColors);

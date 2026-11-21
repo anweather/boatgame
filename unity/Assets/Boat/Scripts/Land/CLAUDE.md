@@ -326,6 +326,9 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   The village feeds the water's light (`_FireAt`) its fire and the three
   burning torches nearest the view; each burning torch crackles
   (`WorldSound`).
+- The village's fire seen from 80 m to `seenFrom` at night (B196): in clear air a small light where its flames
+  are (1 m up, 1.2 m or a quarter of a degree across), a halo 4 m up only as much as the air holds a glow
+  (`Air.HoldsGlow`: damp haze, the air thickened by dark cloud or rain, a fog's look; 0 in dry clear air).
 - In fog (B66) the fire and every burning torch glow through it as blurs,
   seen further than shapes (`Village.TorchGlows`, `Sky.GlowThrough`;
   `../../../../docs/sky-and-light.md`, "Fog as it looks").

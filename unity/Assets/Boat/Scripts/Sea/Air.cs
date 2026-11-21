@@ -37,6 +37,16 @@ public struct Air
 
     public float Felt => Mathf.Max(weather, fog);
 
+    public float HoldsGlow
+    {
+        get
+        {
+            float thickened = Mathf.Clamp01((weather / Mathf.Max(clear, 1e-6f) - 1f) / (Thickest - 1f));
+            float damp = Mathf.InverseLerp(ClearReach, DampReach, reach);
+            return Mathf.Max(Mathf.Max(thickened, damp * damp), look);
+        }
+    }
+
     public float Added => Beyond(fog, clear);
 
     public float Extra => Beyond(Felt, clear);

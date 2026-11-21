@@ -127,4 +127,16 @@ public class AirTests
         Assert.AreEqual(air.FogLook, under.FogLook);
         Assert.AreEqual(air.murk, under.murk);
     }
+
+    [Test]
+    public void ClearAirHoldsNoGlowAndHazeRainAndFogDo()
+    {
+        var c = Color.grey;
+        Assert.That(Air.Of(Air.Clear, 0f, 0f, 0.2f, 0f, 0f, 0f, 0f, c).HoldsGlow, Is.EqualTo(0f));
+        Assert.That(Air.Of(Air.Clear, 0f, 0f, 0.9f, 0f, 0f, 0f, 0f, c).HoldsGlow, Is.EqualTo(1f).Within(1e-5f));
+        Assert.That(Air.Of(Air.Clear, 0f, 1f, 0.2f, 0f, 0f, 0f, 0f, c).HoldsGlow, Is.EqualTo(Air.RainThickens).Within(1e-4f));
+        Assert.That(Air.Of(Air.Clear, 0f, 0f, 0.2f, 0.01f, 0.6f, 0f, 0f, c).HoldsGlow, Is.EqualTo(0.6f).Within(1e-5f));
+        float half = Air.Of(Air.Clear, 0f, 0f, 0.55f, 0f, 0f, 0f, 0f, c).HoldsGlow;
+        Assert.That(half, Is.GreaterThan(0.1f).And.LessThan(0.5f));
+    }
 }

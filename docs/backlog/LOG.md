@@ -5899,3 +5899,21 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint; the batch's; frame rate (the far march takes more steps in empty air).
 - For the user: are the far clouds still streaked to your eye? The pictures are at a 60 degree view;
   the "detail" setting (full) draws them sharper.
+
+## B196 The fire's glow is a sphere only in haze (2026-11-21, Done, the PC)
+- Did: the village fire's far glow (the sprite drawn from 80 m out at night) was a soft ball 4 m over the fire,
+  4 m or 2.2% of the distance across, in any air. Now its size and height go by how much the air holds a glow
+  (`Air.HoldsGlow`: the damp haze squared, the air thickened by dark cloud or rain, the fog's look; 0 in dry clear
+  air): in clear air it is a small light where the flames are (1 m up, 1.2 m or 0.25% of the distance across, a
+  few pixels at 2 km), in haze the ball as before; in fog the fog's own glow as before.
+- Proved: `AirTests.ClearAirHoldsNoGlowAndHazeRainAndFogDo` (clear 0, damp 1, rain 0.7, fog's look 0.6, humidity
+  0.55 between). Pictures at 21 h from 340 m off on the sea and 150 m off on the beach, clear (humidity 0.2), haze
+  (0.9) and fog (0.6), before on top: `docs/backlog/pictures/B196/`. In clear air the ball is gone and the flames
+  show; haze and fog as before.
+- Not proved: the fire's own smoke does not hold a glow (the column over it would, a little); the torches' glows
+  are fog-only already and unchanged. In the haze picture from the beach the whole view is darker after than
+  before; nothing here changed the village's light, so it is taken as the held weather's sky differing between
+  the runs (not checked).
+- Layers: lint; compile; `tests.mjs --only AirTests`; the batch's.
+- For the user: how damp must the air be before the fire wears a halo? Now it starts in humid air (humidity over
+  about 0.5) and is full at 0.9.
