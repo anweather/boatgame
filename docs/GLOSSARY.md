@@ -37,6 +37,13 @@ and the sailing word follows once in brackets.
 : The bottom of a hull, and the water that collects there. **Bailing**
   scoops it out.
 
+**Building kit**
+: The one set of looks and parts every built thing is put together from (B223, D18, `BuildingKit`): worn and fresh
+  plank, a log with its bark, a pole without, coir rope, thatch, a woven mat, stone, cloth; a post, a beam, a
+  lashing, a plank, a decking of planks with gaps, a thatched pitch, a wall panel, a stone footing. Each island's
+  people have a **theme**, a tint over the same looks (the home village's pale weathered wood and coral stone; the
+  forest island's dark wood and basalt). A new structure is a recipe of parts, not new art.
+
 **Boat speed table** (polar)
 : How fast a boat goes at each angle to the wind, with how far it tilts and
   drifts sideways. `tools/polar.mjs` measures it.

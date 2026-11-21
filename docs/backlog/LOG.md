@@ -7102,3 +7102,29 @@ entry is in `docs/backlog/README.md`.
   when saved loads untied where it was. A row for a save version that keeps it.
 - For the user: is the side away from the canoe's yard the right one, and should a raft someone has taken and brought
   back be moored again for the next player (now it stays theirs)?
+
+## B223 The building kit: the village's materials and parts, reused by every structure (2026-11-21, Done, the PC)
+- Did: one kit every built thing is put together from (`BuildingKit`, the scene's "Building kit"; `KitPalette`, plain
+  in the core). Looks: worn plank (a new painted texture, `Paint.DockPlanks`: 16 planks, each its own tone and grain,
+  worn pale down the middle and green at the ends), fresh plank, log, pole, coir rope, thatch, woven mat, stone, cloth,
+  sealed wood and a doorway's dark, one material each, made by the builder; a theme tints them (the home village's as
+  painted; the forest island's darker wood, basalt and bark) and the tide line darkens them, each made once
+  (`BuildingKit.For`, `Made`). Parts: post (wet sleeve below the tide line), beam or bearer, lashing, plank, decking
+  (`DockDeck`), thatched pitch, wall panel, stone footing. Moved onto it: the village's own materials (filled from
+  the kit when it builds, so the huts, the shelter, the fire's logs and seats, the shrine, the loom and the flax rack
+  draw with its looks), the shelter (posts lashed at the top, its thatch), each hut's thatch, the canoe yard's
+  trestles (a slab each before: now a bar on two pairs of splayed legs, lashed) and its sealed hull. New from the kit
+  only: a bench by the fire (two posts in stone footings, lashed, a plank seat; solid). Written down:
+  `unity/docs/building-kit.md`, its line in `unity/CLAUDE.md`, D18
+  (`docs/adr/0018-built-things-come-from-the-building-kit.md`), the glossary's **Building kit**.
+- Proved: `node tools/kit.mjs` (the check that every structure's materials come from the kit): 94 renderers of the
+  village and the canoe yard drawn with the kit's 11 materials, none other but the clearing's earth and the fire's
+  glow (not built); with B222 on top, 124 with 12. `KitTests` (core: the home theme is each look as painted, the
+  forest's darker, wet darker), `DockDeckTests` (core: planks with gaps, every face wound to face out, many tones, the
+  same every run). Pictures, before above after: `docs/backlog/pictures/B223/canoe-yard-before-above-after.jpg`,
+  `bench-before-above-after.jpg` (the bench is new). The scene rebuilt (the kit's object and materials added).
+- Layers: lint, compile and the scene rebuilt, the core's tests above, `kit.mjs`; the batch's (below).
+- Not proved: the forest theme is used by nothing yet (no structure on the forest island); the wall panel part by
+  nothing yet (the huts' round walls stay one cylinder of the kit's mat). The raft's and the boats' own materials are
+  not the kit's (they are boats, not structures).
+- For the user: is the forest island's palette (darker wood, grey-blue basalt) the right start for its people?

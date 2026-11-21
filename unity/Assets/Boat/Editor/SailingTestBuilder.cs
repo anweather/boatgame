@@ -107,11 +107,19 @@ public static class SailingTestBuilder
 
         // The home village (D6): huts, a fire and a dock on the home island's shore.
         var village = new GameObject("Village").AddComponent<Village>();
-        village.thatch = Mat("Thatch", Lit(), new Color(0.74f, 0.62f, 0.36f), smoothness: 0.02f, texture: Tex(Paint.Bark()));
-        village.wall = Mat("Reed wall", Lit(), new Color(0.6f, 0.5f, 0.33f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
-        village.wood = Mat("Dock boards", Lit(), new Color(0.5f, 0.42f, 0.32f), smoothness: 0.1f, texture: Tex(Paint.Planks()));
-        village.bark = Mat("Village bark", Lit(), new Color(0.42f, 0.33f, 0.24f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
-        village.stone = Mat("Hearth stone", Lit(), new Color(0.38f, 0.37f, 0.35f), smoothness: 0.1f);
+        var building = new GameObject("Building kit").AddComponent<BuildingKit>();
+        building.looks = new Material[KitPalette.Looks];
+        building.looks[(int)KitLook.WornPlank] = Mat("Dock planks", Lit(), new Color(0.56f, 0.49f, 0.4f), smoothness: 0.08f, texture: Tex(Paint.DockPlanks()));
+        building.looks[(int)KitLook.FreshPlank] = Mat("Dock boards", Lit(), new Color(0.5f, 0.42f, 0.32f), smoothness: 0.1f, texture: Tex(Paint.Planks()));
+        building.looks[(int)KitLook.Log] = Mat("Village bark", Lit(), new Color(0.42f, 0.33f, 0.24f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
+        building.looks[(int)KitLook.Pole] = Mat("Kit pole", Lit(), new Color(0.55f, 0.44f, 0.32f), smoothness: 0.1f, texture: Tex(Paint.Grain()));
+        building.looks[(int)KitLook.Rope] = Mat("Coir rope", Lit(), new Color(0.5f, 0.38f, 0.24f), smoothness: 0.02f, texture: Tex(Paint.Bark()));
+        building.looks[(int)KitLook.Thatch] = Mat("Thatch", Lit(), new Color(0.74f, 0.62f, 0.36f), smoothness: 0.02f, texture: Tex(Paint.Bark()));
+        building.looks[(int)KitLook.Mat] = Mat("Reed wall", Lit(), new Color(0.6f, 0.5f, 0.33f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
+        building.looks[(int)KitLook.Stone] = Mat("Hearth stone", Lit(), new Color(0.38f, 0.37f, 0.35f), smoothness: 0.1f);
+        building.looks[(int)KitLook.Cloth] = Mat("Kit cloth", Lit(), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
+        building.looks[(int)KitLook.Sealed] = Mat("Sealed wood", Lit(), new Color(0.32f, 0.17f, 0.06f), smoothness: 0.35f, texture: Tex(Paint.Bark()));
+        building.looks[(int)KitLook.Opening] = Mat("Doorway", Lit(), new Color(0.07f, 0.055f, 0.04f), smoothness: 0f);
         village.earth = Mat("Trodden earth", Lit(), new Color(0.6f, 0.5f, 0.36f), smoothness: 0.02f);
         village.flame = Shader.Find("Boat/Flame");
         village.smoke = Shader.Find("Boat/Smoke");
@@ -205,7 +213,7 @@ public static class SailingTestBuilder
         kit.walk = Clip(figure + "/Animations/Locomotion--Walk_N.anim.fbx");
         kit.run = Clip(figure + "/Animations/Locomotion--Run_N.anim.fbx");
         kit.cloth = cloth;
-        kit.straw = village.thatch;
+        kit.straw = building.looks[(int)KitLook.Thatch];
         if (!kit.Whole) Debug.LogWarning("No robot figure in " + figure + ": players get the plain body.");
 
         var helmGo = new GameObject("Helm");

@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // Textures painted from numbers, so the prototype needs no art (the idea is crew-build's Palette): planks
-// with their grain and seams, bark, sail cloth. Each is near white, so a material's colour tints it.
+// with their grain and seams, a village dock's weathered planks (each strip of DockPlanks its own plank, DockDeck, worn pale
+// down its middle where feet go and green at its ends), bark, sail cloth. Each is near white, so a material's colour tints it.
 // The scene builders save them as textures in Assets/Boat/Textures; nothing here is random (D2).
 public static class Paint
 {
@@ -29,6 +30,29 @@ public static class Paint
     });
 
     /// <summary>One piece of wood, no seams: a dugout, an oar, a spar.</summary>
+    public static Texture2D DockPlanks() => Make("Dock planks", Size, Size * 2, (u, v) =>
+    {
+        float across = v * DockDeck.Strips;
+        int plank = Mathf.FloorToInt(across);
+        float inPlank = across - plank;
+        float shift = plank * 0.37f;
+        float wobble = Mathf.PerlinNoise(u * 3f + shift * 7f, plank * 1.7f);
+        float grain = 0.5f + 0.5f * Mathf.Sin((inPlank + wobble * 0.4f) * 31f + shift * 11f);
+        float speckle = Mathf.PerlinNoise(u * 60f + shift * 13f, inPlank * 12f + plank * 5f);
+        float tone = 1f + (Mathf.PerlinNoise(plank * 3.1f, 0.5f) - 0.5f) * 0.35f;
+        float shade = Mathf.Lerp(1.05f, 0.82f, grain * 0.35f + speckle * 0.25f) * tone;
+        float worn = Mathf.PerlinNoise(plank * 2.3f, 7.1f);
+        float middle = Mathf.Clamp01(1f - Mathf.Abs(u - 0.5f) * 2.6f);
+        float ends = Mathf.SmoothStep(0.22f, 0f, Mathf.Min(u, 1f - u));
+        var c = new Color(shade, shade * 0.97f, shade * 0.92f);
+        c = Color.Lerp(c, new Color(1.2f, 1.17f, 1.1f) * shade, middle * Mathf.Lerp(0.25f, 0.6f, worn));
+        c = Color.Lerp(c, new Color(0.55f, 0.62f, 0.45f) * shade, ends * Mathf.Lerp(0.3f, 0.7f, 1f - worn));
+        float edge = Mathf.SmoothStep(0f, 1f, Mathf.Min(inPlank, 1f - inPlank) / 0.06f);
+        c *= Mathf.Lerp(0.78f, 1f, edge);
+        float knot = Knot(u, inPlank, (plank * 0.618f + 0.2f) % 1f, 0.5f);
+        return c * (1f - knot * 0.4f);
+    });
+
     public static Texture2D Grain() => Planks(3, seams: false);
 
     /// <summary>Bark round a log, laid out for Unity's cylinder: u round it, v along it. Ridges along the

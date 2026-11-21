@@ -46,7 +46,6 @@ public class Village : MonoBehaviour
     readonly Vector4[] fireAt = new Vector4[4];
     readonly Torch[] lighting = new Torch[4];
     static readonly int FireAtId = Shader.PropertyToID("_FireAt"), FireColorId = Shader.PropertyToID("_FireColor");
-    Mesh cone, pyramid;
     GameObject shrine;
 
     void OnEnable() => Instance = this;
@@ -68,8 +67,15 @@ public class Village : MonoBehaviour
     {
         var plan = IslandPlan.Home(seed);
         if (plan.villageRound <= 0f) return;
-        cone = Cone(20);
-        pyramid = Cone(4);
+        var kit = BuildingKit.Instance;
+        if (kit != null)
+        {
+            thatch = kit.For(KitLook.Thatch);
+            wall = kit.For(KitLook.Mat);
+            wood = kit.For(KitLook.FreshPlank);
+            bark = kit.For(KitLook.Log);
+            stone = kit.For(KitLook.Stone);
+        }
         flameMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
         glowMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
         glowMaterial.SetFloat("_FogThrough", 1f);
@@ -99,8 +105,15 @@ public class Village : MonoBehaviour
         shelter.SetParent(transform, false);
         shelter.SetPositionAndRotation(back, Quaternion.Euler(0f, facing, 0f));
         for (int i = 0; i < 4; i++)
-            Round("Post", bark, back + Quaternion.Euler(0f, facing, 0f) * new Vector3(i % 2 == 0 ? -2.2f : 2.2f, 1.1f, i < 2 ? -1.3f : 1.3f), 0.16f, 2.2f, Quaternion.identity, true).SetParent(shelter, true);
-        Shape("Roof", pyramid, thatch, back + Vector3.up * 2.1f, new Vector3(3.6f, 1.5f, 2.5f), Quaternion.Euler(0f, facing + 45f, 0f)).SetParent(shelter, true);
+        {
+            var foot = back + Quaternion.Euler(0f, facing, 0f) * new Vector3(i % 2 == 0 ? -2.2f : 2.2f, 0f, i < 2 ? -1.3f : 1.3f);
+            var post = BuildingKit.Post(shelter, foot, foot + Vector3.up * 2.2f, 0.16f);
+            var solid = post.gameObject.AddComponent<CapsuleCollider>();
+            solid.height = 2f;
+            BuildingKit.Lashing(shelter, foot + Vector3.up * 2.05f, Vector3.up, 0.16f);
+        }
+        BuildingKit.Pitch(shelter, back + Vector3.up * 2.1f, new Vector3(3.6f, 1.5f, 2.5f), Quaternion.Euler(0f, facing + 45f, 0f), false);
+        Bench(middle + new Vector3(toSea.z, 0f, -toSea.x) * 5.2f, facing + 90f);
 
         // The fire: a ring of stones, crossed logs; and logs to sit on round it.
         Fire = middle;
@@ -186,7 +199,7 @@ public class Village : MonoBehaviour
         var solid = hut.gameObject.AddComponent<CapsuleCollider>();
         solid.radius = r;
         solid.height = high * 2f + r * 2f;
-        Shape("Thatch", cone, thatch, at + Vector3.up * (high - 0.25f), new Vector3(r + 0.8f, r * 1.25f, r + 0.8f), Quaternion.Euler(0f, i * 37f, 0f)).SetParent(hut, true);
+        BuildingKit.Pitch(hut, at + Vector3.up * (high - 0.25f), new Vector3(r + 0.8f, r * 1.25f, r + 0.8f), Quaternion.Euler(0f, i * 37f, 0f), true);
         var door = Quaternion.Euler(0f, doorTo, 0f);
         var way = GameObject.CreatePrimitive(PrimitiveType.Cube);
         way.name = "Doorway";
@@ -195,8 +208,7 @@ public class Village : MonoBehaviour
         way.transform.SetPositionAndRotation(at + door * Vector3.forward * (r - 0.04f) + Vector3.up * 0.75f, door);
         way.transform.localScale = new Vector3(0.9f, 1.5f, 0.12f);
         var m = way.GetComponent<MeshRenderer>();
-        m.sharedMaterial = wall;
-        m.material.color = new Color(0.07f, 0.055f, 0.04f);
+        m.sharedMaterial = BuildingKit.Of(KitLook.Opening) ?? wall;
     }
 
     // The dock: planks on posts from the beach out to water a boat floats in, and a head across its end
@@ -259,6 +271,25 @@ public class Village : MonoBehaviour
         var pile = Round("Pile", bark, new Vector3(top.x, bed + high * 0.5f, top.z), 0.22f, high, Quaternion.identity, false);
         pile.SetParent(dock, true);
         return pile;
+    }
+
+    void Bench(Vector3 at, float facing)
+    {
+        var bench = new GameObject("Bench").transform;
+        bench.SetParent(transform, false);
+        var turn = Quaternion.Euler(0f, facing, 0f);
+        bench.SetPositionAndRotation(at, turn);
+        for (int end = -1; end <= 1; end += 2)
+        {
+            var foot = at + turn * new Vector3(end * 0.75f, 0f, 0f);
+            BuildingKit.Footing(bench, foot + Vector3.up * 0.04f, 0.18f, 3, seed * 7 + end);
+            BuildingKit.Post(bench, foot, foot + Vector3.up * 0.42f, 0.14f);
+            BuildingKit.Lashing(bench, foot + Vector3.up * 0.36f, Vector3.up, 0.14f);
+        }
+        BuildingKit.Plank(bench, at + Vector3.up * 0.42f, turn, 2.1f, 0.34f, 0.06f, DockDeck.StripOf(seed, 900));
+        var seat = bench.gameObject.AddComponent<BoxCollider>();
+        seat.center = new Vector3(0f, 0.24f, 0f);
+        seat.size = new Vector3(2.1f, 0.48f, 0.34f);
     }
 
     // A post a painter is made fast to: the pile, its head this far above the boards.
@@ -532,39 +563,4 @@ public class Village : MonoBehaviour
         return go.transform;
     }
 
-    // A roof: a cone a unit wide at its foot and a unit high, its sides sagging a little as thatch does;
-    // seen from under too.
-    static Mesh Cone(int sides)
-    {
-        const int rings = 5;
-        var verts = new List<Vector3>();
-        var normals = new List<Vector3>();
-        var uvs = new List<Vector2>();
-        var tris = new List<int>();
-        for (int ring = 0; ring <= rings; ring++)
-        {
-            float f = ring / (float)rings;
-            float r = 1f - f, y = f - 0.12f * Mathf.Sin(f * Mathf.PI);
-            for (int i = 0; i <= sides; i++)
-            {
-                float a = i / (float)sides * Mathf.PI * 2f;
-                verts.Add(new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r));
-                normals.Add(new Vector3(Mathf.Cos(a), 0.8f, Mathf.Sin(a)).normalized);
-                uvs.Add(new Vector2(i / (float)sides * 6f, f * 2f));
-            }
-        }
-        for (int ring = 0; ring < rings; ring++)
-            for (int i = 0; i < sides; i++)
-            {
-                int a = ring * (sides + 1) + i, b = a + sides + 1;
-                tris.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1, a, a + 1, b, a + 1, b + 1, b });
-            }
-        var mesh = new Mesh { name = "Roof", hideFlags = HideFlags.DontSave };
-        mesh.SetVertices(verts);
-        mesh.SetNormals(normals);
-        mesh.SetUVs(0, uvs);
-        mesh.SetTriangles(tris, 0);
-        mesh.RecalculateBounds();
-        return mesh;
-    }
 }

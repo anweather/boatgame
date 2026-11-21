@@ -49,16 +49,17 @@ public class CanoeYard : MonoBehaviour
     void Build(Material bark)
     {
         wood = bark;
-        sealedWood = bark != null ? new Material(bark) { name = "Sealed wood", color = new Color(0.32f, 0.17f, 0.06f) } : null;
+        sealedWood = BuildingKit.Of(KitLook.Sealed) ?? bark;
         for (int i = -1; i <= 1; i += 2)
         {
-            var t = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            t.name = "Trestle";
-            Destroy(t.GetComponent<Collider>());
-            t.transform.SetParent(transform, false);
-            t.transform.localPosition = new Vector3(0f, TrestleHigh * 0.5f, i * HullLength * 0.3f);
-            t.transform.localScale = new Vector3(1.4f, TrestleHigh, 0.16f);
-            if (bark != null) t.GetComponent<MeshRenderer>().sharedMaterial = bark;
+            float z = i * HullLength * 0.3f, bar = TrestleHigh - 0.07f;
+            BuildingKit.Beam(transform, transform.TransformPoint(new Vector3(-0.75f, bar, z)), transform.TransformPoint(new Vector3(0.75f, bar, z)), 0.14f, name: "Trestle bar");
+            for (int leg = -1; leg <= 1; leg += 2)
+            {
+                for (int splay = -1; splay <= 1; splay += 2)
+                    BuildingKit.Post(transform, transform.TransformPoint(new Vector3(leg * 0.62f, 0f, z + splay * 0.3f)), transform.TransformPoint(new Vector3(leg * 0.55f, bar + 0.06f, z)), 0.1f);
+                BuildingKit.Lashing(transform, transform.TransformPoint(new Vector3(leg * 0.55f, bar, z)), transform.TransformDirection(Vector3.right), 0.14f);
+            }
         }
         logs = new Transform[CanoeBuild.Logs];
         for (int i = 0; i < logs.Length; i++)
