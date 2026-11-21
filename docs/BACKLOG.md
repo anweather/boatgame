@@ -88,6 +88,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
 | B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | done | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
 | B218 | A rough sea shows it: whitecaps grow with the wind | S | doing | builder (mac) |  |  | `docs/backlog/B218-a-rough-sea-shows-its-whitecaps.md` |
+| B220 | Bodies do not race when the passage is hurried (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B220-no-hurried-bodies.md` |
 | B216 | Hands in the sand: kneel, move each hand with a stick, close it to take a handful (the user) | M | ready | builder (mac) | B208, B209 |  | `docs/backlog/B216-hands-in-the-sand.md` |
 | B217 | Hands ashore on what they work: the loom, the canoe yard, the log places, the mast lashings | S | ready | builder (mac) |  |  | `docs/backlog/B217-hands-ashore-on-what-they-work.md` |
 | T32 | sailing.mjs cross runs its legs side by side | S | doing | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
@@ -255,6 +256,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B214 | Rocks on the forest island: boulders, outcrops, scree, stones in the stream (the user) | S | done | builder (mac) |  |  | `docs/backlog/B214-rocks-on-the-forest-island.md` |
+| B219 | No white streaks down the forest island cliffs (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B219-white-streaks-down-the-forest-cliffs.md` |
 | B213 | The forest island own trees: pines, spruces, aspens and the growth under them (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B213-the-forest-island-s-own-trees.md` |
 | B147 | The forest island: its place and its shape (the second island) | M | done | builder (cloud) |  |  | `docs/backlog/B147-the-forest-island-its-place-and-its-shape.md` |
 | B148 | The forest island seen from far off: a dark peak under its own cloud (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B148-the-forest-island-seen-from-far-off-a-dark-peak.md` |
