@@ -541,6 +541,12 @@ public class Castaway : MonoBehaviour
         Put(at, turned);
     }
 
+    public void Place(Boat b, Vector3 at, Quaternion turned)
+    {
+        if (b == null || b.remote || b.Stowed) return;
+        Put(b, at, turned);
+    }
+
     /// <summary>Whether the ways past the beginning can be taken here (begun, the island under you, and the raft this machine's to move).</summary>
     public bool CanSkip => Begun && !Waiting && parts != null && raft != null && !raft.remote && Sailor.Mine != null;
     /// <summary>How many times the raft has been jumped somewhere (the crew of a session follows it each time).</summary>
@@ -594,6 +600,14 @@ public class Castaway : MonoBehaviour
         return new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + CrossingOff);
     }
 
+    public static Vector3 ForestOff(int seed)
+    {
+        var at = ForestLanding(seed);
+        var home = CrossingFrom(seed) - at;
+        home.y = 0f;
+        return at + home.normalized * CrossingOff;
+    }
+
     public static Vector3 ForestLanding(int seed)
     {
         var t = IslandPlan.Forest(seed).tall;
@@ -610,7 +624,7 @@ public class Castaway : MonoBehaviour
         var t = IslandPlan.Forest(seed).tall;
         var at = ForestLanding(seed);
         var to = new Vector3(t.landing.x - at.x, 0f, t.landing.y - at.z);
-        PutOnSea(at, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward, Vector3.up));
+        PutAboard(TheCrossingsBoat(raft), at, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward, Vector3.up));
     }
 
     public void SkipToCrossing()
@@ -624,7 +638,7 @@ public class Castaway : MonoBehaviour
         var to = ForestLanding(seed);
         var way = to - from;
         way.y = 0f;
-        PutOnSea(Vector3.Lerp(from, to, 0.5f), Quaternion.LookRotation(way.normalized, Vector3.up));
+        PutAboard(TheCrossingsBoat(raft), Vector3.Lerp(from, to, 0.5f), Quaternion.LookRotation(way.normalized, Vector3.up));
     }
 
     /// <summary>A storm at sea: aboard the raft far from any land, a hurricane's sea running, the storm overhead.</summary>
@@ -759,26 +773,43 @@ public class Castaway : MonoBehaviour
     }
 
     // The raft somewhere else at once, still, its sail down and its anchor aboard; the crew's machines jump it too.
-    void Put(Vector3 at, Quaternion turned)
+    void Put(Vector3 at, Quaternion turned) => Put(raft, at, turned);
+
+    void Put(Boat b, Vector3 at, Quaternion turned)
     {
-        raft.Anchor.Stow();
-        raft.ShowTie(null, 0f);
-        raft.Body.position = at;
-        raft.Body.rotation = turned;
-        raft.transform.SetPositionAndRotation(at, turned);
-        if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turned);
-        raft.Body.linearVelocity = Vector3.zero;
-        raft.Body.angularVelocity = Vector3.zero;
-        if (raft.Sail != null) raft.Sail.set = 0f;
+        b.Anchor.Stow();
+        b.ShowTie(null, 0f);
+        b.Body.position = at;
+        b.Body.rotation = turned;
+        b.transform.SetPositionAndRotation(at, turned);
+        if (b.TryGetComponent(out NetBoat shared)) shared.Jump(at, turned);
+        b.Body.linearVelocity = Vector3.zero;
+        b.Body.angularVelocity = Vector3.zero;
+        if (b.Sail != null) b.Sail.set = 0f;
         Jumps++;
     }
 
-    void PutOnSea(Vector3 at, Quaternion turned)
+    void PutOnSea(Vector3 at, Quaternion turned) => PutOnSea(raft, at, turned);
+
+    void PutOnSea(Boat b, Vector3 at, Quaternion turned)
     {
         var sea = Sea.Instance;
-        var floating = raft.Floating(sea, at);
-        Put(floating, raft.Level(sea, floating, turned));
-        raft.LayOnSeaAgain();
+        var floating = b.Floating(sea, at);
+        Put(b, floating, b.Level(sea, floating, turned));
+        b.LayOnSeaAgain();
+    }
+
+    public static Boat TheCrossingsBoat(Boat raft)
+    {
+        var canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() : null;
+        return canoe != null ? canoe : raft;
+    }
+
+    void PutAboard(Boat b, Vector3 at, Quaternion turned)
+    {
+        PutOnSea(b, at, turned);
+        var s = Sailor.Mine;
+        if (s != null && s.boat != b) s.Board(b, b.transform.position);
     }
 
     void Update()

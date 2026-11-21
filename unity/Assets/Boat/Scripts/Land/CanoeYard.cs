@@ -120,6 +120,21 @@ public class CanoeYard : MonoBehaviour
 
     static double HourSeconds => Pace.Settings.DaySeconds / 24.0;
 
+    public Boat LaunchNow()
+    {
+        if (canoe == null) canoe = FindCanoe();
+        if (canoe == null) return null;
+        if (Step != CanoeBuild.Step.Launched)
+        {
+            double built = GameClock.World - (CanoeBuild.HollowHours + CanoeBuild.ShapeHours + CanoeBuild.SealHours) * HourSeconds - 1.0;
+            Follow(CanoeBuild.Logs, CanoeBuild.Lumps, built, built);
+            Step = CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out float share);
+            Share = share;
+            Launch();
+        }
+        return canoe.Stowed ? null : canoe;
+    }
+
     void Update()
     {
         using var cost = Cost.Of("CanoeYard.Update");

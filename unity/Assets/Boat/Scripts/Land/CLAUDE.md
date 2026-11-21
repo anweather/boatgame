@@ -38,16 +38,21 @@ mode) checks it in a 4 m swell and the storm's sea: F6, then F9 and F8 three
 times each, the raft within 0.2 m of its floating height at the skip, under
 0.5 m off it and under 30 deg of tilt over the next 5 s.
 
-Shift F7 (`SkipToForest`, debug panel "forest island (Shift F7)", B155): aboard the raft in the forest
+Shift F7 (`SkipToForest`, debug panel "forest island (Shift F7)", B155): aboard the village canoe (launched by
+the skip if the village has not built it yet, `CanoeYard.LaunchNow`; the raft if there is no canoe) in the forest
 island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
-(Shift F8)"): halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the forest
-island. Both as the other skip points: the storm and the starting wind gone, the raft laid on the sea.
-`node tools/crossing.mjs [--film <folder>]` (Play mode) sails the crossing both ways under the woven sail, each
-leg from a whole mast (T22); its film moves the world's clock on to the first clear hour of the next two days
+(Shift F8)"): the same, halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the
+forest island. Both as the other skip points: the storm and the starting wind gone, the boat laid on the sea.
+The canoe is the way across (D05): a raft makes no way against the wind of the first hours.
+`node tools/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
+village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
+the dock, home from 60 m off the landing, `Castaway.ForestOff`), or the raft under the woven sail, each leg from
+a whole mast (T22); its film moves the world's clock on to the first clear hour of the next two days
 (by day, no storm or fog, the air clear to 1.5 times the island's distance, `WeatherAhead.At`) and looks from
 the bow, past the mast. The film's frames come out upside down on the Mac (`FrameMeter`'s capture on Metal):
 turn them over (`sips -f vertical`) for pictures;
-`node tools/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`).
+`node tools/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`): the canoe paddled and
+sailed, paddled, and the raft under the woven sail.
 
 Shift F9 (`SkipToGlass`, debug panel "glass sea, <day|dusk|night> (Shift F9)",
 B73): the glass sea for playtests. The raft on the open sea in the middle of a

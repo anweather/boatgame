@@ -26,13 +26,15 @@ foreach (var a in asked)
             jobs.Add(() => QuickRun.SwellSaid(out _) + "\n" + string.Join("\n", QuickRun.Feels().Select(QuickRun.Said)));
             break;
         case "cross":
-            for (int seed = 1; seed <= 3; seed++)
-                foreach (bool outbound in new[] { true, false })
-                {
-                    int sd = seed;
-                    bool o = outbound;
-                    jobs.Add(() => QuickRun.Cross(sd, o).line);
-                }
+            foreach (var craft in new[] { QuickRun.Craft.CanoePaddledAndSailed, QuickRun.Craft.CanoePaddled, QuickRun.Craft.RaftWoven })
+                for (int seed = 1; seed <= 3; seed++)
+                    foreach (bool outbound in new[] { true, false })
+                    {
+                        int sd = seed;
+                        bool o = outbound;
+                        var c = craft;
+                        jobs.Add(() => QuickRun.Cross(sd, o, c).line);
+                    }
             break;
         case "way":
             for (int i = 0; i < QuickRun.Ways.Length; i++)
