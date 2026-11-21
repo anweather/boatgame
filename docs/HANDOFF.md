@@ -1,7 +1,7 @@
 # Handoff
 
 Dated 2026-11-17, updated through 2026-11-20 (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
-`u1-sailing-test`, pushed. **Alpha 0.0.7 is released** (2026-11-18, at 8700b70: https://github.com/anweather/boatgame/releases/tag/v0.0.7-alpha; 0.0.6 at 3c93054, 0.0.5 at f988e4e); the next is 0.0.8, when the user asks. A release: set the version in `WindowsBuild.cs` and the notes in `tools/release.mjs`, then build, test and `node tools/release.mjs alpha` from a clean, pushed tree (about 40 minutes).
+`u1-sailing-test`, pushed. **Alpha 0.0.8 is released** (2026-11-21, at b1d34a8: https://github.com/anweather/boatgame/releases/tag/v0.0.8-alpha; 0.0.7 at 8700b70; 0.0.6 at 3c93054, 0.0.5 at f988e4e); the next is 0.0.9, when the user asks. A release: set the version in `WindowsBuild.cs` and the notes in `tools/release.mjs`, then build, test and `node tools/release.mjs alpha` from a clean, pushed tree (about 40 minutes).
 
 ## Read first
 

@@ -33,6 +33,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | ready | builder (pc) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
 | T21 | Faster checks: Unity runs only the tests that need Unity, the long ones once in the core (the user) | S | done | builder (pc) |  |  | `docs/backlog/T21-faster-checks.md` |
 | T22 | The crossing tool's fixes: a whole mast each leg, the film at a clear hour past the mast (found by B155) | S | ready | builder (mac) |  |  | `docs/backlog/T22-crossing-tool-fixes.md` |
+| T23 | The batch bisect closes the Editor before each step, so its answer is right (found by B182) | S | ready | builder (pc) | T21 |  | `docs/backlog/T23-stack-closes-the-editor.md` |
 | T08 | The weather and the sea's numbers run without Unity (a .NET build of the pure code), so machines without Unity can work on them | M | done | builder (mac) |  |  | `docs/backlog/T08-the-weather-without-unity.md` |
 | T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | done | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
 | T06 | The frame-rate check's views fix their own weather, so a change to when storms come does not change what they draw (B55's island view lost 7.7% only because its sky cleared) | S | done | builder (pc) |  |  | `docs/backlog/T06-bench-views-hold-the-weather.md` |
@@ -99,6 +100,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B179 | Water running up the beach in an uneven sheet, not a straight cut line (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B179-water-running-up-the-beach.md` |
 | B181 | A new world is 600 km round, so low islands are found by sailing (the user) | S | done | builder (pc) | B175 |  | `docs/backlog/B181-a-world-of-600-km.md` |
 | B182 | A raft of your own in a two-player game, from the debug panel, so players can sail apart (the user) | S | done | builder (pc) |  |  | `docs/backlog/B182-a-boat-of-your-own-in-two-players.md` |
+| B184 | Saved aboard your own raft, loaded aboard it (found by B182) | S | ready | builder (pc) | B182 |  | `docs/backlog/B184-saved-aboard-your-own-raft.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
