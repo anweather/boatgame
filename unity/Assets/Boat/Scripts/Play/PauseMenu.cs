@@ -565,6 +565,7 @@ public class PauseMenu : MonoBehaviour
             if (s != null)
             {
                 save.aboard = s.Aboard && s.boat == raft;
+                save.aboardOwn = OwnRafts.Aboard(s.boat);
                 save.feet = s.Feet;
                 save.standing = s.transform.position;
                 save.yaw = s.Yaw;
@@ -575,8 +576,9 @@ public class PauseMenu : MonoBehaviour
                 foreach (var o in NetSailor.All)
                 {
                     if (o == null || o.IsOwner) continue;
-                    bool aboard = raft != null && o.OnBoat == raft && !o.InWater;
-                    save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw });
+                    int own = o.InWater ? -1 : OwnRafts.Aboard(o.OnBoat);
+                    bool aboard = (raft != null && o.OnBoat == raft || own >= 0) && !o.InWater;
+                    save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw, ownRaft = own });
                 }
             SaveGame.Write(Store, SaveName, save, Format);
             keeping = true;
@@ -671,7 +673,9 @@ public class PauseMenu : MonoBehaviour
         var s = Sailor.Mine;
         if (s != null)
         {
-            if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet)); }
+            var own = OwnRafts.Instance != null ? OwnRafts.Instance.Laid(save.aboardOwn) : null;
+            if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet)); }
+            else if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet)); }
             else s.Strand(save.standing, save.yaw);
         }
         // The crew, each told where to be (after their machines have followed the raft's jump, which would
@@ -684,7 +688,9 @@ public class PauseMenu : MonoBehaviour
             {
                 if (o == null || o.IsOwner) continue;
                 var at = save.crew.Find(c => c.id == CrewId(o));
-                if (at != null) o.PutBack(at.aboard ? raft : null, at.aboard ? at.feet : at.standing, at.yaw);
+                if (at == null) continue;
+                var on = at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : raft;
+                o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
             }
         }
         loading = false;

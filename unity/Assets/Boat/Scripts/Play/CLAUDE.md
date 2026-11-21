@@ -194,9 +194,11 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   - 9: the torches (`../Land/CLAUDE.md`);
   - 10: the sandcastle moulds (an older save leaves them where they lie; the
     heaps themselves are not saved, and a load clears them);
-  - 13: each player's own raft (B182, `SaveGame.ownRafts`: its owner, which spare, where; a player aboard
-    their own raft is put back where they stood, not aboard: only the main raft's crew is);
-  - 14: the raft's rudder where its tiller was left (B191, `SaveGame.rudder`).
+  - 13: each player's own raft (B182, `SaveGame.ownRafts`: its owner, which spare, where);
+  - 14: the raft's rudder where its tiller was left (B191, `SaveGame.rudder`);
+  - 15: which own raft you are aboard (B184, `SaveGame.aboardOwn`, and each of the crew's
+    `CrewPlace.ownRaft`; -1 none): a load puts you back aboard it where you stood on its deck, as on the
+    main raft (`node tools/landing.mjs own`).
 - The starting wind is saved as `SaveGame.Beginning.breeze`.
 - `pace.json` beside the save holds the host's pace (`keep` on the debug
   panel).

@@ -115,8 +115,11 @@ public class SaveGameTests
             .Add("raftAt", V3(RaftAt)).Add("raftTurn", Q(RaftTurn)).Add("sailSet", 0.5f).Add("sheet", 60f).Add("aboard", true)
             .Add("feet", V3(Feet)).Add("standing", V3(Standing)).Add("yaw", 33.5f).Add("castaway", castaway);
         if (version >= 2)
-            n.Add("anchorOut", 12.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true)
-                .Add("crew", new object[] { new Node().Add("id", "abc").Add("aboard", false).Add("feet", V3(Vector3.zero)).Add("standing", V3(CrewStanding)).Add("yaw", 90f) });
+        {
+            var mate = new Node().Add("id", "abc").Add("aboard", false).Add("feet", V3(Vector3.zero)).Add("standing", V3(CrewStanding)).Add("yaw", 90f);
+            if (version >= 15) mate.Add("ownRaft", 2);
+            n.Add("anchorOut", 12.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true).Add("crew", new object[] { mate });
+        }
         if (version >= 3) n.Add("tiedTo", 2).Add("tieLength", 3.5f);
         if (version >= 4) n.Add("pace", OldPace(version));
         if (version >= 8)
@@ -145,6 +148,7 @@ public class SaveGameTests
         if (version >= 12) n.Add("canoeLogs", 2).Add("canoeLumps", 3).Add("canoeLogsAt", CanoeLogsAt).Add("canoeLumpsAt", -1.0);
         if (version >= 13) n.Add("ownRafts", new object[] { new Node().Add("owner", "client 1").Add("raft", 1).Add("at", V3(OwnRaftAt)).Add("turn", Q(PartTurn[0])) });
         if (version >= 14) n.Add("rudder", 12.5f);
+        if (version >= 15) n.Add("aboardOwn", 1);
         return Text(n);
     }
 
@@ -168,7 +172,7 @@ public class SaveGameTests
             e.anchorOut = 12.5f;
             e.anchorStone = AnchorStone;
             e.anchorOnBed = true;
-            e.crew.Add(new SaveGame.CrewPlace { id = "abc", standing = CrewStanding, yaw = 90f });
+            e.crew.Add(new SaveGame.CrewPlace { id = "abc", standing = CrewStanding, yaw = 90f, ownRaft = version >= 15 ? 2 : -1 });
         }
         if (version >= 3)
         {
@@ -211,6 +215,7 @@ public class SaveGameTests
         }
         if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0] });
         if (version >= 14) e.rudder = 12.5f;
+        if (version >= 15) e.aboardOwn = 1;
         e.loomSince = version >= 7 ? LoomSince : World;
         return e;
     }

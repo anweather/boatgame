@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), and which own raft you and each of the crew are aboard (B184, version 15). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame : ISerializationCallbackReceiver
 {
-    public const int Version = 14;
+    public const int Version = 15;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -44,6 +44,7 @@ public class SaveGame : ISerializationCallbackReceiver
     public double canoeLogsAt = -1.0, canoeLumpsAt = -1.0;
     public List<OwnRaft> ownRafts = new();
     public float rudder;
+    public int aboardOwn = -1;
 
     public void OnBeforeSerialize() => weather = pace.Kept();
 
@@ -79,6 +80,7 @@ public class SaveGame : ISerializationCallbackReceiver
         public bool aboard;
         public Vector3 feet, standing;
         public float yaw;
+        public int ownRaft = -1;
     }
 
     public bool TorchesSaved => version >= 9;

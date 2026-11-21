@@ -46,6 +46,10 @@ public class OwnRafts : MonoBehaviour
 
     public int IndexOf(Boat raft) => System.Array.IndexOf(rafts, raft);
 
+    public Boat Laid(int i) => i >= 0 && i < rafts.Length && rafts[i] != null && !rafts[i].Stowed ? rafts[i] : null;
+
+    public static int Aboard(Boat b) => b != null && b.ownRaft && Instance != null ? Instance.IndexOf(b) : -1;
+
     public void Ask()
     {
         var s = Sailor.Mine;

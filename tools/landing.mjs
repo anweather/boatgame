@@ -10,6 +10,10 @@ const usage = `node tools/landing.mjs save [--from 150]
     the raft laid so many metres from the dock's head on the first crossing's line and sailed at it until the gust
     breaks its mast; saved; jumped to the open sea (the mast whole, no starting wind); the save loaded: whether the
     mast is broken, the gust due again, the starting wind blowing (the save folder is put back after)
+node tools/landing.mjs own
+    aboard one's own raft (B184): the debug panel's "a raft of my own" asked off the village, sailed 20 s, saved; the
+    raft laid 100 m away and the player put ashore; the save loaded: whether the player is aboard their own raft,
+    where, and how far it is from where it was saved (the save folder is put back after)
 node tools/landing.mjs sign <folder> [--from 135] [--every 1]
     the same sail at the dock, the view looking astern from the raft: a picture every so many seconds of game time
     from the warning sign's start until the gust has passed (the folder gets them, and sheet.png if python is there)`;
@@ -70,6 +74,41 @@ raft.MastBroken ? "broken" : "whole", c.GustDue ? "still due" : "not due", c.Gus
   }
 }
 
+async function own() {
+  const kept = setAside();
+  const state = `var s = Sailor.Mine; var b = s.boat; var inv = System.Globalization.CultureInfo.InvariantCulture;
+var r = OwnRafts.Instance.rafts[0];
+return string.Format(inv, "aboard {0}, own raft 1 at ({1:0.00}, {2:0.00}){3}, the player at ({4:0.00}, {5:0.00}), feet on its deck ({6:0.00}, {7:0.00}, {8:0.00})",
+b == null ? "nothing" : b.name, r.transform.position.x, r.transform.position.z, r.Stowed ? " stowed" : "", s.transform.position.x, s.transform.position.z,
+b != null ? s.Feet.x : 0f, b != null ? s.Feet.y : 0f, b != null ? s.Feet.z : 0f);`;
+  const where = 'var r = OwnRafts.Instance.rafts[0]; return r.transform.position.x + "," + r.transform.position.z;';
+  try {
+    await editor.ready();
+    if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
+    await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null' });
+    await editor.evaluate('OwnRafts.Instance.Ask(); return 1;');
+    await editor.until('return Sailor.Mine.boat != null && Sailor.Mine.boat.ownRaft;', { seconds: 30, what: 'aboard their own raft' });
+    await editor.seconds(20);
+    console.log(`before the save: ${editor.text(await editor.evaluate(state))}`);
+    const saved = editor.text(await editor.evaluate(where)).split(',').map(Number);
+    await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
+    await editor.evaluate(`var r = OwnRafts.Instance.rafts[0]; OwnRafts.Instance.Lay(r, r.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), r.transform.rotation);
+Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f); return 1;`);
+    await wait(1500);
+    console.log(`moved away: ${editor.text(await editor.evaluate(state))}`);
+    await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
+    await wait(4000);
+    console.log(`the save loaded: ${editor.text(await editor.evaluate(state))}`);
+    const back = editor.text(await editor.evaluate(where)).split(',').map(Number);
+    console.log(`own raft 1 is ${Math.hypot(back[0] - saved[0], back[1] - saved[1]).toFixed(2)} m from where it was saved`);
+    await editor.seconds(10);
+    console.log(`10 s later: ${editor.text(await editor.evaluate(state))}`);
+  } finally {
+    await stop();
+    putBack(kept);
+  }
+}
+
 async function sign(folder) {
   const out = path.resolve(folder);
   mkdirSync(out, { recursive: true });
@@ -95,6 +134,7 @@ async function sign(folder) {
 try {
   await take(`landing.mjs ${mode}`);
   if (mode === 'save') await save();
+  else if (mode === 'own') await own();
   else if (mode === 'sign') await sign(args[1] ?? 'sign');
   else { console.log(usage); process.exit(1); }
 } catch (e) {
