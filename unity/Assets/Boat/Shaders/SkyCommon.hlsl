@@ -59,6 +59,7 @@ static const float LowSunBody = 0.35;
 static const float MaxDistance = 60000.0;
 static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 2.5;
+static const float EmptyStrideMost = 250.0;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 
@@ -794,7 +795,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     {
         if (t > end || transmit < 0.01) break;
         ds = clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
-        float stride = empty >= EmptyBeforeStriding ? ds * EmptyStride : ds;
+        float stride = empty >= EmptyBeforeStriding ? max(ds, min(ds * EmptyStride, EmptyStrideMost)) : ds;
         float3 pc = o + d * t;
         float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
         if (AboveEveryCloud(p))

@@ -5879,3 +5879,23 @@ entry is in `docs/backlog/README.md`.
   and the camera is often in the water; `film-weather.mjs --deck` is a poor view for the far sea.
 - For the user: is far foam better? Is the "mist" you meant the round grey spray specks over the crests further off?
   If so, that is their look (round soft specks), a task of its own.
+
+## B194 The far clouds are not streaked (2026-11-21, Done, the PC)
+- Did: the cloud march's stride over empty air is at most 250 m or one step, whichever is longer
+  (`EmptyStrideMost`, `SkyCommon.hlsl`). Before it was always 2.5 steps, so far off, where a step is 400 m, it
+  jumped 1 km at a time: a small far puff was met or missed by where each pixel's march began, and the kept
+  picture held that as horizontal streaks. Near, where steps are 25 to 100 m, the stride is as before.
+- How it was found: at full detail (the cloud picture at the screen's size, every pixel each frame) the streaks
+  were sharp lines; shorter steps far off (120 m at most) and no stride took them away, and no stride alone took
+  away nearly all of them. Not the cause: the sun's shadow march (6 steps far off smoothed the light, not the
+  lines) and the march's start pattern (a golden-ratio start each frame left the lines as they were).
+- Proved: `docs/backlog/pictures/B194/`, before on top (or left), the seed's sky at clock 2400 from 3 m over the
+  sea 900 m off the village: east at 11 h, 60 degree view, cropped and doubled; south, west and north through a
+  15 degree view; and at full detail four times enlarged, before and with no stride. The ragged horizontal lines
+  on the far towers and puffs are mostly gone.
+- Not proved: the far clouds are still blocky in the game's own setting (half the screen's size), and a fine
+  grain of the 400 m step stays at cloud edges; flat dark lenses low on the horizon stay (perspective of a far
+  deck, not changed). A shorter far step (250 m) would take more of the grain, at a cost not measured.
+- Layers: lint; the batch's; frame rate (the far march takes more steps in empty air).
+- For the user: are the far clouds still streaked to your eye? The pictures are at a 60 degree view;
+  the "detail" setting (full) draws them sharper.

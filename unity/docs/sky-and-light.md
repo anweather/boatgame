@@ -195,6 +195,9 @@ shaft under it, bright-topped, fair sky round it, darker as it nears
   samples, stepping back on meeting cloud). Before B122 a view 15 degrees up
   had spent about 207 of its 220 steps by 30 km out, so a far tower's upper
   half was never reached ("far ones only low ragged cloud").
+  A stride is at most `EmptyStrideMost` (250 m) or one step, whichever is longer (B194): far off, where a
+  step is 400 m, a 1 km stride stepped over small far puffs or into them by where each march began, and the
+  kept picture held that as horizontal streaks across the far clouds (`docs/backlog/pictures/B194/`).
 - `tools/sky-storm-views.txt`: from the home island's hilltop, a great storm
   held exactly 30, 15 and 5 km off, a light and a middling one at 20 km, the
   great one at 40 km, toward the sun, at 11 h and among more cumulus.
