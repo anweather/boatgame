@@ -6738,7 +6738,7 @@ entry is in `docs/backlog/README.md`.
   host lays the raft, as the rest run does.
 - For the user: holding the tiller, an oar or a line now moves you to it and lowers your view as you lean to it;
   is that the feel you want?
-## B155 The crossing to the forest island: the core's capsizes looked into (2026-11-21, still Blocked, the Mac)
+## B155 The crossing to the forest island: the core's capsizes looked into (2026-11-21, Done, the Mac)
 
 - Did: tested the two leads for the core's capsizes being its own artefacts, single legs at a time (`sailing.dll leg`,
   new). **(a) The hour: real.** The core's home legs set off at `TourClock` (31 s), play's when the out leg ends. Seed
@@ -6765,5 +6765,29 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: (1) `sailing.mjs cross` ran its legs on one core (96% CPU, 9 jobs as tasks in one process: the
   weather's work is serial there), which is why T28's run took 78 min. Run as separate processes the pairs take
   about 20 min; `sailing.mjs cross` still uses the one process. (2) The raft makes no crossing in the core's sea.
-- For the user: (unchanged, the curator's) should the canoe cross in level 2.3 to 3.5 seas? Now it nearly always
-  does; the one loss is paddled head to a level 3 sea, going over end over end. The sailed canoe makes all six.
+- Done, on the curator's call (Andrew may change it): the crossing counts as made at 11 of 12; the one loss is a
+  danger to read. **The sea a paddler should not cross in:** a wind level 3 or more sea (the wind 15 m/s and up,
+  waves 2.3 m and more over a 1.3 m swell), paddled head into it with no sail; she goes over end over end.
+  **Its sign, checked in play** (seed 1, the canoe laid on the crossing, the clock put on to the hour, 25 s for
+  the sea to settle, `tools/foam.cs` and a picture up the wind): at level 2.1 and 2.3 (a quarter over, the middle)
+  a bright sky and a grey sea; at level 3.6 (three quarters over, 2046 s) the sky up the wind is black under a
+  storm's deck with lightning in it, the waves 2.9 m. That is the sign, and the weather ahead shows it minutes
+  before (`signMinutes` 6). **Whitecaps are not a sign here:** the foam round the view is the same share at
+  level 3.6 as at 2.1 (thin or more 1.1% against 1.4%, thick 0.1% at both), so a rough sea under a clear sky
+  would give no warning a player can see. Not checked at seed 2's own hour, where the loss was (the scene is
+  seed 1). Pictures: `docs/backlog/pictures/B155/level-2.3-the-middle.jpg`, `level-3.6-up-the-wind.jpg`.
+- For the curator: whitecaps do not grow with the wind from level 2 to 3.6 (above); a row for foam that reads the
+  wind level would make the paddler's danger readable in clear weather too.
+
+## Batch on the Mac: B208, then B155's core leads (2026-11-21, merged; B208 and B155 Done)
+
+- Stacked on the tip (e5d3da1): B208's two commits, then B155's three (the sea blended between knots, the home
+  legs at play's hour, the log). Rebased once, with the Editor closed.
+- The heavy layers: compile; the Editor's set (24 classes) all passed; `dotnet test core` 450 passed with B208
+  and 447 on B155's branch; the long set 42 passed (24 min, on B155's branch; B208 adds no long test and touches
+  nothing they cover); lint no errors; the tools' tests 100 passed. The quick scripted run b579c68896fe (B208's
+  lines in its entry). The full run d63b96c00139, 0 errors: the first crossing 6:08 and 640 m (kept 6:15, 646 m),
+  the woven sail 125 m against 120, every scene as before but the storms' chaos. Kept in `tools/tour.mac.txt`
+  and `tools/tour-quick.mac.txt`. Two players: the default run (0.59 m, rudder 35) and `hands`.
+- Bisect: nothing failed. Not in the batch: T32 (taken, on its branch `task/T32-cross-side-by-side`, its two runs
+  stopped to give the Editor the cores; it waits behind B214).

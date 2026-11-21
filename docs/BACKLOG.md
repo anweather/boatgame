@@ -86,7 +86,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B206 | The open-sea skip goes where storms come | S | done | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
 | T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | done | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
-| B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | doing | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
+| B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | done | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
 | T32 | sailing.mjs cross runs its legs side by side | S | doing | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
 | B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | doing | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
@@ -262,7 +262,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B153 | The village builds the canoe from what is brought (the second island) | M | done | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
 | D05 | Decided: the village canoe, paddled, is how the crew gets to the forest island against the wind: the canoe, oars, the dawn breeze, or the island moved off the wind (found by B155) | S | done | user |  |  |  |
-| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | ready | builder (mac) | B147, B148, D05, B183, B153, B200, B201, B202 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
+| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | done | builder (mac) | B147, B148, D05, B183, B153, B200, B201, B202 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | doing | builder (cloud) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (pc) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
 | B164 | Every island seen far off through its own haze, not lost in the fog at 2 km (found by B148) | S | done | builder (pc) | B148 |  | `docs/backlog/B164-every-island-seen-through-its-own-haze.md` |
