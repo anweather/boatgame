@@ -150,6 +150,10 @@ public static class SailingTestBuilder
         {
             boats[2].name = CanoeYard.CanoeName;
             boats[2].stowedAtStart = true;
+            var floatAt = boats[2].transform.position + LashPlan.OutriggerAt(BoatDesign.Canoe);
+            var lashing = MakeBoat(BoatDesign.Float, floatAt, wood, sail, darkWood, bilge, mask).gameObject.AddComponent<LashedAtStart>();
+            lashing.to = boats[2];
+            lashing.beams = LashPlan.OutriggerBooms;
         }
         if (!RaftOnly)
         {

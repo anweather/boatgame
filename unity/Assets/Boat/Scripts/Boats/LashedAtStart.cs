@@ -1,8 +1,10 @@
 using UnityEngine;
 
 // A boat that starts lashed to another (D9): an outrigger's float on its canoe, set up by a scene
-// builder. It's the same lashing a crew makes with spars at sea (Boat.Lash), done once at the start.
+// builder. It's the same lashing a crew makes with spars at sea (Boat.Lash), done once at the start, before the boats' own
+// Start (a canoe stowed at the start stows its float with it).
 [RequireComponent(typeof(Boat))]
+[DefaultExecutionOrder(-10)]
 public class LashedAtStart : MonoBehaviour
 {
     public Boat to;

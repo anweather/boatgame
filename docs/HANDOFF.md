@@ -320,6 +320,8 @@ Since the last handoff:
 - **The village builds the canoe** (B153, the Mac): two timber logs and five lumps of resin brought to the village's
   shore are taken by its canoe yard beside the dock; over game hours the logs are hollowed, shaped, sealed and the
   village canoe launched, the crew's to sail (`Land/CanoeBuild`, `Land/CanoeYard`; `tools/canoe.mjs`, `net.mjs ... canoe`).
+- **The village canoe has an outrigger** (B200, the Mac): a float lashed 2 m out to port on two booms, the same in
+  play and in the core (`Boats/LashPlan`, `CoreBoat.Outrigger`), so it cannot roll over.
 - **A raft no longer goes NaN when one of the crew steps ashore** (B180, the Mac): the host musters a crew mate as
   its boat and place arrive, and weighs a place off the deck at its edge (`NetSailor.Muster`, `BoatWeight.OnDeck`).
 - **Timber and resin from the forest island** (B152, the Mac): a 6 m timber log lies beside each windfall; one

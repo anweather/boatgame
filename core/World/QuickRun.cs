@@ -346,8 +346,8 @@ public static class QuickRun
     {
         public int seed;
         public Craft craft;
-        public bool outbound, arrived, capsized;
-        public float time, closest, start, wind, tilt;
+        public bool outbound, arrived, capsized, snapped;
+        public float time, closest, start, wind, tilt, strain;
         public Vector3 end;
         public string line;
     }
@@ -376,6 +376,7 @@ public static class QuickRun
         }
         var d = BoatDesign.Canoe;
         var canoe = new CoreBoat(d, sea, at, yaw);
+        canoe.Outrigger();
         canoe.crew.Add(new Hand { Place = new Vector3(0f, 0f, -d.length * 0.25f), HasTiller = true, High = Rest.SitHigh });
         canoe.row = 1f;
         canoe.step.Sail.set = craft == Craft.CanoePaddledAndSailed ? 1f : 0f;
@@ -421,6 +422,11 @@ public static class QuickRun
                 r.capsized = true;
                 break;
             }
+            if (boat.BeamSnapped)
+            {
+                r.snapped = true;
+                break;
+            }
             float left = Flat(boat.body.position, to);
             r.closest = Mathf.Min(r.closest, left);
             if (left <= Arrives)
@@ -432,11 +438,12 @@ public static class QuickRun
         r.time = time;
         r.end = boat.body.position;
         r.wind = winds > 0 ? windSum / winds : 0f;
+        r.strain = boat.mostStrain;
         int t = (int)time;
-        r.line = string.Format(Inv, "B155 seed {0} {1}, {2}: {3} | {4:0} m to go at the start, {5:0} m at the closest, the wind level {6:0.0} on average, tilted {7:0} deg at most | ended at ({8:0}, {9:0})",
+        r.line = string.Format(Inv, "B155 seed {0} {1}, {2}: {3} | {4:0} m to go at the start, {5:0} m at the closest, the wind level {6:0.0} on average, tilted {7:0} deg at most{10} | ended at ({8:0}, {9:0})",
             seed, outbound ? "out to the forest island" : "home to the village", Name(craft),
-            r.capsized ? string.Format(Inv, "capsized after {0:0} min", time / 60f) : r.arrived ? string.Format(Inv, "arrived in {0:0} min {1:00} s ({2:0.00} m/s made good)", t / 60, t % 60, (r.start - Arrives) / Mathf.Max(time, 1f)) : string.Format(Inv, "not arrived in {0:0} min", time / 60f),
-            r.start, r.closest, r.wind, r.tilt, r.end.x, r.end.z);
+            r.capsized ? string.Format(Inv, "capsized after {0:0} min", time / 60f) : r.snapped ? string.Format(Inv, "a boom snapped after {0:0} min", time / 60f) : r.arrived ? string.Format(Inv, "arrived in {0:0} min {1:00} s ({2:0.00} m/s made good)", t / 60, t % 60, (r.start - Arrives) / Mathf.Max(time, 1f)) : string.Format(Inv, "not arrived in {0:0} min", time / 60f),
+            r.start, r.closest, r.wind, r.tilt, r.end.x, r.end.z, boat.lashed.Count > 0 ? string.Format(Inv, ", the outrigger's booms at most {0:0.00} of their strength", r.strain) : "");
         return r;
     }
 }

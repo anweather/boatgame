@@ -15,7 +15,13 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 - `Boat` puts them together.
 - `Motor`: the test's motor, on the motor canoe only.
 - `Beam`, `Boat.Lash`: boats lashed into one craft with beams;
-  `LashedAtStart` for the outrigger canoe (D9).
+  `LashedAtStart` for the outrigger canoe (D9). Where a lashed hull and its beams sit is `LashPlan` (plain, in the
+  core): the core's canoe carries the same outrigger (`CoreBoat.Lash`, `Outrigger()`: a second `HullWater` pushing
+  the one body at the float's place through `LashedBody`, its weight and the booms' in `BoatWeight`, the booms'
+  load as `Boat.Strain` has it). **The village canoe has an outrigger** (B200): `BoatDesign.Float` 2 m out to port
+  on two booms (`LashPlan.OutriggerAt`, `OutriggerBooms`), lashed at the start before the canoe stows
+  (`LashedAtStart` runs first); a lashed hull is stowed with its craft (`Boat.Stowed`). In still water it comes
+  back from 60 degrees of heel either way, where the bare dugout goes over at 70 (`OutriggerTests`, core).
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
   of line out, and drags past what it holds.

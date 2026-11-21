@@ -8,7 +8,7 @@ using UnityEngine;
 public class Beam
 {
     /// <summary>A spar's weight (kg).</summary>
-    public const float Mass = 18f;
+    public const float Mass = LashPlan.BeamMass;
 
     /// <summary>The two boats it joins: the one the rest are lashed to, and one lashed to it.</summary>
     public readonly Boat root, other;

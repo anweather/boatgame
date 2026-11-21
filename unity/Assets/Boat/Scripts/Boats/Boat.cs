@@ -61,14 +61,15 @@ public class Boat : MonoBehaviour
     public Anchor Anchor => Step?.Anchor;
 
     /// <summary>Put by: not in the world (unseen, untouched, held still) until it is wanted, as a raft not yet built is.</summary>
-    public bool Stowed { get; private set; }
+    bool stowed;
+    public bool Stowed => LashedTo != null ? LashedTo.Stowed : stowed;
     readonly List<Renderer> hidden = new();
     readonly List<Collider> unsolid = new();
 
     public void Stow(bool stow)
     {
-        if (stow == Stowed) return;
-        Stowed = stow;
+        if (stow == stowed) return;
+        stowed = stow;
         if (stow)
         {
             hidden.Clear();
@@ -344,7 +345,7 @@ public class Boat : MonoBehaviour
 
     public Vector3 Floating(Sea sea, Vector3 at)
     {
-        if (sea != null && Lashed.Count == 0 && Hull.Water.Loaded) at.y = sea.HeightAt(at) + Hull.Water.Afloat(Body.mass);
+        if (sea != null && LashedTo == null && Hull.Water.Loaded) at.y = sea.HeightAt(at) + Hull.Water.Afloat(Body.mass);
         return at;
     }
 
@@ -360,7 +361,7 @@ public class Boat : MonoBehaviour
     void LayOnSea(Sea sea)
     {
         laid = true;
-        if (Lashed.Count > 0 || !Hull.Water.Loaded) return;
+        if (LashedTo != null || !Hull.Water.Loaded) return;
         var at = Floating(sea, Body.position);
         Body.position = at;
         transform.position = at;
@@ -417,7 +418,7 @@ public class Boat : MonoBehaviour
             if (other == null) return (false, "Lash each hull to the middle one.");
             int n = 0;
             foreach (var beam in root.Beams) if (beam.other == other) n++;
-            if (n >= 4) return (false, "No room for another beam.");
+            if (n >= LashPlan.MostBeams) return (false, "No room for another beam.");
             root.AddBeam(other);
             return (true, $"Another beam: {n + 1} hold them now.");
         }
@@ -431,25 +432,23 @@ public class Boat : MonoBehaviour
         }
         var p = keep.transform.InverseTransformPoint(join.transform.position);
         float apart = Mathf.Abs(p.x);
-        float reach = keep.design.beam * 0.5f + join.design.beam * 0.5f + 3.5f;
-        if (apart > reach || Mathf.Abs(p.z) > keep.design.length * 0.6f) return (false, "Too far apart: bring them alongside.");
+        if (apart > LashPlan.Farthest(keep.design, join.design) || Mathf.Abs(p.z) > keep.design.length * 0.6f) return (false, "Too far apart: bring them alongside.");
         if (Vector3.Angle(Flat(keep.transform.forward), Flat(join.transform.forward)) > 35f) return (false, "Bring them alongside, pointing the same way.");
-        float side = p.x < 0f ? -1f : 1f;
+        var placed = LashPlan.Placed(keep.design, join.design, p);
         foreach (var l in keep.Lashed)
-            if (Mathf.Sign(l.transform.localPosition.x) == side) return (false, "A hull is lashed on that side already.");
-        float gap = keep.design.beam * 0.5f + join.design.beam * 0.5f + 0.4f;
-        keep.Take(join, side * Mathf.Max(apart, gap), Mathf.Clamp(p.z, -keep.design.length * 0.3f, keep.design.length * 0.3f));
+            if (Mathf.Sign(l.transform.localPosition.x) == Mathf.Sign(placed.x)) return (false, "A hull is lashed on that side already.");
+        keep.Take(join, placed);
         return (true, $"Lashed: the {keep.design.name} and the {join.design.name} move as one. One beam is weak: lash another.");
     }
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
 
     // Take a boat alongside: it gives up its own body and pushes this one's, set square and level.
-    void Take(Boat b, float x, float z)
+    void Take(Boat b, Vector3 placed)
     {
         DestroyImmediate(b.Body);
         b.transform.SetParent(transform, true);
-        b.transform.SetLocalPositionAndRotation(new Vector3(x, 0f, z), Quaternion.identity);
+        b.transform.SetLocalPositionAndRotation(placed, Quaternion.identity);
         b.Body = Body;
         b.forces = new UnityBody(Body, b.transform);
         b.Step.body = b.forces;
@@ -463,23 +462,10 @@ public class Boat : MonoBehaviour
     {
         int n = 0;
         foreach (var beam in Beams) if (beam.other == b) n++;
-        // Spread along the shorter hull: forward, aft, then between.
-        float half = Mathf.Min(design.length, b.design.length) * 0.5f, bz = b.transform.localPosition.z;
-        float[] places = { 0.6f, -0.6f, 0.2f, -0.2f };
-        float z = bz + places[Mathf.Min(n, 3)] * half;
-        var made = new Beam(this, b, z, beamStrength);
-        float x = b.transform.localPosition.x;
-        // It rests on the higher of the two gunwales where it crosses them (the sheer rises toward the ends).
-        float top = Mathf.Max(Gunwale(design, z), Gunwale(b.design, z - bz)) + 0.06f;
-        made.look = Round(transform, "Beam", trimMaterial, new Vector3(x * 0.5f, top, z), 0.12f, Mathf.Abs(x) + 0.6f, Quaternion.Euler(0f, 0f, 90f));
+        var at = LashPlan.BeamAt(design, b.design, b.transform.localPosition, n);
+        var made = new Beam(this, b, at.z, beamStrength);
+        made.look = Round(transform, "Beam", trimMaterial, at, 0.12f, Mathf.Abs(b.transform.localPosition.x) + 0.6f, Quaternion.Euler(0f, 0f, 90f));
         Beams.Add(made);
-    }
-
-    // The gunwale's height at a place along a hull (local y): the sheer, rising toward the ends.
-    static float Gunwale(BoatDesign d, float z)
-    {
-        float u = Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f);
-        return d.sheer * u * u;
     }
 
     // A beam gives and falls into the sea. With none left between them, the lashed boat is free again.

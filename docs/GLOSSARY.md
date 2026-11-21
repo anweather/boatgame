@@ -413,7 +413,8 @@ and the sailing word follows once in brackets.
 **Outrigger**
 : A small log hull (**float**) lashed out to one side of a canoe on two poles
   (**booms**). Pushed under, it holds the canoe up; lifted, its weight holds
-  it down, so the canoe cannot roll over (D9).
+  it down, so the canoe cannot roll over (D9). The village canoe has one, to
+  port (B200).
 
 **Own raft** (a raft of one's own)
 : A debug shortcut for playtests of two players apart (B182, `OwnRafts`): the debug panel's "a raft of my own"

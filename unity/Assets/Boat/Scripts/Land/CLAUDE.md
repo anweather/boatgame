@@ -406,7 +406,8 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   logs that are in on the trestles), hollowing for 6 hours from the second log (a log, its hollow growing), shaping
   for 4 (the canoe's hull, widening), waiting shaped and empty for the resin if it is not in, sealing for 2 from
   the later of the two (the hull dark), then launched: gone from the trestles and the **village canoe** (a
-  `BoatDesign.Canoe` in the scene, `CanoeYard.CanoeName`, stowed until then; the wrecked start leaves it alone)
+  `BoatDesign.Canoe` in the scene, `CanoeYard.CanoeName`, stowed until then, with its outrigger's float lashed to
+  port, B200; the wrecked start leaves both alone)
   laid afloat 4 m out past the yard's water, facing the sea, the crew's to sail. The village works while you
   sail (D6): nothing needs anyone there.
 - Shared (`NetWorld`: what is in and when; the canoe's stowing and place as any boat's), saved (version 12:
