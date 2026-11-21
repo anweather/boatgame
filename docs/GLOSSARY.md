@@ -604,6 +604,9 @@ and the sailing word follows once in brackets.
   every storm's size (0.5 makes the great ones middling, 0 leaves only rain).
   A great storm's signs say so: they begin earlier, its towers stand taller,
   and it flashes from its towers before it comes.
+  A storm under 0.3 is a **shower** (B132): a grey patch of rain under a
+  modest cloud, no tower. Round home one storm a window raises a tower, the
+  **watched storm**; the rest are showers.
 
 **Storm track**
 : The line a low follows across the map. Each time a low forms again its

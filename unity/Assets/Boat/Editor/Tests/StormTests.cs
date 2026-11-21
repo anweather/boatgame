@@ -527,11 +527,11 @@ public class StormTests
         Assert.IsEmpty(shared, "two storms share an id");
         Assert.AreEqual(storms.Count, ids.Count, "one id a storm");
         Assert.AreEqual(453, storms.Count, "how many storms");
-        Assert.AreEqual(7760, samples, "how many sightings");
+        Assert.AreEqual(7521, samples, "how many sightings");
         Assert.AreEqual(16609184.0, whens, 1.0, "when they come");
-        Assert.AreEqual(155.865, sizes, 1e-3, "how big they are");
+        Assert.AreEqual(78.084, sizes, 1e-3, "how big they are");
         Assert.AreEqual(513312.0, wheres, 1.0, "where their sites are");
-        Assert.AreEqual(10076276.0, places, 100.0, "where they go");
+        Assert.AreEqual(10748533.0, places, 100.0, "where they go");
         var one = new WeatherCells.Systems();
         var other = new WeatherCells.Systems();
         Storms.Hold(Seed, home, 1f, one);

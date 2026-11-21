@@ -6641,3 +6641,43 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: changing the scene file under the open Editor (a `git checkout` of it) hung `compile.mjs`
   on a dialog, as `unity/CLAUDE.md` warns: close the Editor first (`reopen.mjs close`).
 - For the user: none.
+
+## B132 One storm worth watching, not a crowd of small ones (2026-11-21, Done, the PC)
+- Did: a storm under 0.3 (`Storms.ShowerBelow`) draws as a shower anywhere: its cloud a bump a third of a
+  tower's height (`ShowerTops`), its rain and grey as before. Round home every storm within `homeSightKm`, now 44
+  km (32 before, so every storm whose tower could stand within 40 km comes in the window), still comes in one
+  window, but in each window only one site is the watched storm (`Storms.WatchedAt`: a bearing and distance from
+  the home island's middle fixed by the seed, between 18 and 36 km, the site nearest it), at least middling
+  (`WatchedLeast` 0.4, else the window's own size), and raises a tower; every other site in the window has its
+  own size but at most `ShowerMost` (0.27): a shower. How often storms come is unchanged. `StormSightTests`
+  (core) counts it; `tools/sky-home-day-views.txt` the pictures; the weather topic file and the glossary
+  (**shower**, **watched storm**).
+- Proved: the core table, over three game days every 10 s from the end of the quiet start, towers (built over 0.3,
+  middling or great) within 40 km:
+  | place | none | one | two or more | most at once | towers on average | showers on average |
+  |---|---|---|---|---|---|---|
+  | seed 1 village, before | 0% | 3.6% | 96.4% | 63 | 23.75 | (none drawn so) |
+  | seed 1 village | 71.7% | 28.3% | 0% | 1 | 0.28 | 21.6 |
+  | seed 1 hilltop | 71.7% | 28.3% | 0% | 1 | 0.28 | 21.6 |
+  | seed 2 village | 70.8% | 29.2% | 0% | 1 | 0.29 | 22.7 |
+  | seed 3 village | 71.7% | 28.3% | 0% | 1 | 0.28 | 22.8 |
+  That is with the stormy seas' own towers left out (their middle 40 km off, a storm overhead 80% of the time,
+  mostly great: they stand within 40 km too). Counting them: seed 1 none 14.7%, one 35.3%, two or three 50%;
+  seed 2 none 19.2%, two or three 33.1%; seed 3 none 9.4%, two or three 45.8%. Hilltop pictures over a game day,
+  every 150 s of the world's clock at 13 h, three ways round, before and after: `docs/backlog/pictures/B132/`.
+- The Editor's answers written again (`weather.mjs kept`: the storm counts, the home table, the calms near home and
+  the stormy seas' weather ahead moved with the storms' sizes). Two kept checks moved and were written again with
+  the reason: `EveryStormHasItsOwnId`'s fingerprint (the same 453 storms at the same times and sites; their sizes
+  summed 78.1 against 155.9, sightings 7521 against 7760, drifted 10.7 against 10.1 thousand km, since smaller
+  storms show for less and move faster); `TheWavesArePackedForTheSea` looked behind the home island at the first
+  storm swell met, now one running along the island's length (toward -0.97, 0.23), whose lee 1 km behind keeps
+  0.72 to 0.79 of it: the test now takes the first swell across the island's breadth (`EndOn`, within 60 degrees
+  of square to its long axis), whose lee keeps 0.34.
+- Layers: lint; `dotnet test core` and its long set; compile, the Editor's tests; the batch's scripted runs, build
+  and two players; frame rate (the batch's).
+- Not proved: whether one tower now and then and a horizon of showers reads as the user wants (the pictures; most
+  of the seed's day is under its fronts' own grey veil, so little of the horizon shows either way).
+- For the user: storms within 44 km of home are now showers but the one watched storm each window, so the open
+  sea's skip (B206, 12 km out) mostly meets showers there; a great storm is met past 44 km, in the stormy seas or
+  under the watched one. Is that right? And should the stormy seas (40 km off, two or three towers in sight from
+  home half the time) move out past 44 km (`seasKm` 56) so home's horizon has only the watched storm?

@@ -23,8 +23,9 @@ using UnityEngine;
 // fixed by the seed. Their storms are not there to be seen, so the sky over home has only the fronts' weather, and the
 // storms of the sites beyond stand on its horizon. There the fronts' own wind is eased too (Calmed): over HomeKnee it
 // rises ever more slowly toward HomeCeiling (wind level 3.7), so a squall at a cold front never blows a gale at home.
-// Around home (Together, B101) the sites within homeSightKm take no thirds: all storm in one window, on one block's spacings, of one
-// size, so from home a storm stands in sight about a third of the time and the horizon is clear between. Each storm drifts
+// Around home (Together, B101) the sites within homeSightKm take no thirds: all storm in one window, on one block's spacings, so from
+// home a storm stands in sight about a third of the time and the horizon is clear between; in each window one site, placed by the
+// seed, is the watched storm (B132), at least middling, and the rest are showers (under 0.3, drawn with no tower, as any light storm). Each storm drifts
 // downwind (Track, B105): the steering way turned a little by the seed, at its kind's speed (Speed), over its site in the
 // middle of its time overhead, its rain moving with it but kept on its site's ground; in the stormy seas they stand, and
 // near home one that would come nearer than its site turns aside round home and weakens or dies. Its clock is the
@@ -54,7 +55,7 @@ public static class Storms
     public static readonly WeatherSetting HomeKm = new("homeKm", 6f, 0f, 200f, "how far from the home island's middle no storm comes overhead, in km", "home {0:0.#} km", 1f);
     public static readonly WeatherSetting HomeFadeKm = new("homeFadeKm", 4f, 0f, 100f, "how far past that the calm fades out, in km", "fades {0:0.#} km", 1f);
     public static readonly WeatherSetting HomeShare = new("homeShare", 0f, 0f, 1f, "how stormy the home waters are against anywhere else (1 makes them like anywhere else)", "stormy {0:0.##}", 0.25f);
-    public static readonly WeatherSetting HomeSightKm = new("homeSightKm", 32f, 0f, 200f, "how far from the home island's middle the storms come at one time together, so its horizon is clear between them, in km (0 lets each come at its own)");
+    public static readonly WeatherSetting HomeSightKm = new("homeSightKm", 44f, 0f, 200f, "how far from the home island's middle the storms come at one time together, so its horizon is clear between them, in km (0 lets each come at its own)");
 
     const float HighLead = 0.8f, MidLead = 0.55f, TowersLead = 0.35f;
 
@@ -246,6 +247,10 @@ public static class Storms
         return Mathf.Clamp01(raw * n.stormDial);
     }
 
+    public const float ShowerBelow = 0.3f, ShowerTops = 0.3f;
+
+    public static bool Tower(float size) => size >= ShowerBelow;
+
     public static float Lead(float size, PaceSettings pace) => Lead(size, new Numbers(pace));
 
     static float Lead(float size, in Numbers n) => n.signMinutes * 60f * Mathf.Lerp(1f, EarlierAtMost, size);
@@ -350,7 +355,7 @@ public static class Storms
                     if (!Comes(seed, c, j, g, t, spacings, quiet, out double overheadAt)) continue;
                     float u = (float)(clock - overheadAt);
                     if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
-                    float size = SizeOf(seed, c, j, g, t, n), lead = Lead(size, n);
+                    float size = SizeOf(seed, c, j, g, t, n, homeAt), lead = Lead(size, n);
                     if (u < -(lead + CirrusRamp)) continue;
                     var at = Track(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, ground, steering, Speed(size) * (1f - t.seas) * (u - 0.5f * over), homeAt, guard, n.homeShare, out float fade);
                     float storm = fade * S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
@@ -423,8 +428,32 @@ public static class Storms
         return t.kept >= 1f || Seeded.Storm(seed, i, j, g, 6) < t.kept;
     }
 
-    static float SizeOf(int seed, long i, long j, long g, in Times t, in Numbers n) =>
-        t.together ? Size(seed, TogetherKey, TogetherKey, g, n, t.seas) : Size(seed, i, j, g, n, t.seas);
+    static float SizeOf(int seed, long i, long j, long g, in Times t, in Numbers n, Vector2 homeAt)
+    {
+        if (!t.together) return Size(seed, i, j, g, n, t.seas);
+        if (Watched(seed, i, j, g, homeAt, n)) return Mathf.Max(Size(seed, TogetherKey, TogetherKey, g, n, t.seas), WatchedLeast);
+        return Mathf.Min(Size(seed, i, j, g, n, t.seas), ShowerMost);
+    }
+
+    public const float WatchedLeast = 0.4f, ShowerMost = 0.27f;
+    const int WatchedBearing = 10, WatchedDistance = 11;
+
+    public static Vector2 WatchedAt(int seed, long g, Vector2 homeAt, PaceSettings pace) => WatchedAt(seed, g, homeAt, new Numbers(pace));
+
+    static Vector2 WatchedAt(int seed, long g, Vector2 homeAt, in Numbers n)
+    {
+        float a = 2f * Mathf.PI * Seeded.Storm(seed, TogetherKey, TogetherKey, g, WatchedBearing);
+        float least = (n.homeKm + n.homeFadeKm) * 1000f + Spacing, most = Mathf.Max(least, n.homeSightKm * 1000f - Spacing);
+        float r = Mathf.Lerp(least, most, Seeded.Storm(seed, TogetherKey, TogetherKey, g, WatchedDistance));
+        return homeAt + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r;
+    }
+
+    static bool Watched(int seed, long c, long j, long g, Vector2 homeAt, in Numbers n)
+    {
+        var p = WatchedAt(seed, g, homeAt, n);
+        long wj = (long)System.Math.Round(p.y / RowSpacing), wi = (long)System.Math.Round(p.x / Spacing - wj * 0.5);
+        return wj == j && Column(wi, wj) == c;
+    }
 
     public struct Raised
     {
@@ -470,7 +499,7 @@ public static class Storms
                     if (g % Beat == 0) Spacings(seed, c, j, FloorDiv(g, Beat), t, spacings);
                     if (!Comes(seed, c, j, g, t, spacings, quiet, out double overheadAt)) continue;
                     if (overheadAt < clock - after || overheadAt > clock + before) continue;
-                    float size = SizeOf(seed, c, j, g, t, n);
+                    float size = SizeOf(seed, c, j, g, t, n, homeAt);
                     into.Add(new Raised
                     {
                         key = Key(seed, c, j, g),
@@ -529,7 +558,7 @@ public static class Storms
                 if (site.towers <= 0f) continue;
                 float r = d / (CloudRadius * Mathf.Lerp(0.85f, 1.15f, site.size));
                 l.humidity = Mathf.Max(l.humidity, Mathf.Clamp01(l.humidity + site.towers * Bump(r)));
-                l.tops = Mathf.Max(l.tops, site.towers * Mathf.Lerp(0.6f, 1f, site.size) * Bump(r / 0.45f));
+                l.tops = Mathf.Max(l.tops, site.towers * Mathf.Lerp(0.6f, 1f, site.size) * Mathf.Lerp(ShowerTops, 1f, S(ShowerMost, ShowerBelow, site.size)) * Bump(r / 0.45f));
             }
     }
 

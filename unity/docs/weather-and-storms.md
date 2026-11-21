@@ -58,7 +58,7 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | `homeKm` | 6 | how far from the home island's middle no storm comes overhead (B55) | `-home-km` |
 | `homeFadeKm` | 4 | how far past that the calm fades out | `-home-fade-km` |
 | `homeShare` | 0 | how stormy the home waters are against anywhere else; 1 makes them like anywhere else (a story's storm could raise it later) | `-home-share` |
-| `homeSightKm` | 32 | how far from the home island's middle the storms come at one time together (B101), so from home a storm is in sight about a third of the time; 0 lets each come at its own | `-home-sight-km` |
+| `homeSightKm` | 44 | how far from the home island's middle the storms come at one time together (B101), so from home a storm is in sight about a third of the time, and only one of them a tower (B132; 32 before); 0 lets each come at its own | `-home-sight-km` |
 | `seaBreeze` | 2 | the sea breeze's strength at most, in wind levels; 0 takes it away (B61) | `-sea-breeze` |
 | `landBreeze` | 3 | the land breeze's strength at most; 0 takes it away | `-land-breeze` |
 | `breezeKm` | 3 | how far out from the shore the breezes reach: whole for the first quarter, gone at it | `-breeze-km` |
@@ -354,6 +354,17 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   30 km about a third of the time, in stretches of about 11 minutes. Not
   with `homeShare` 1 (B50's again). `weather.mjs home` prints the share
   within 30 km and its longest clear and stormy stretches.
+- One storm worth watching (B132): `homeSightKm` is 44 km (32 before), so every storm whose tower could
+  stand within 40 km of home comes in the window. In each window one site is the watched storm
+  (`Storms.WatchedAt`: a bearing and a distance from the home island's middle, from the seed, between
+  `homeKm` plus `homeFadeKm` plus a site's spacing and `homeSightKm` less one, the site nearest it): it takes
+  the window's size but at least `WatchedLeast` (0.4, middling), and raises a tower. Every other site in the
+  window keeps its own size but at most `ShowerMost` (0.27): a shower. Any storm under `ShowerBelow` (0.3),
+  anywhere, draws as a shower: its cloud a bump of `ShowerTops` (0.3) of a tower's height (`Storms.Add`,
+  `tops`), its rain and grey under it as before. From the village and the hilltop over three game days (seed 1;
+  `StormSightTests`, core): a tower in sight (within 40 km) 28% of the time, never two, none 72% (before: one
+  or more 100% of the time, 23 on average, up to 63); about 22 showers in sight on average. The stormy seas
+  (40 km off) are their own and stand within 40 km too: with them, two or three towers 33 to 50% of the time.
 - Storms drift with the wind (B105): each storm moves the steering way (the
   way the clouds go, `WeatherCells.Steering`), turned by up to `Veer` (25
   degrees) by the seed, at a speed set by its kind (`Storms.Speed`: light 6

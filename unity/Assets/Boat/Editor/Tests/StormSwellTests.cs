@@ -221,6 +221,8 @@ public class StormSwellTests
         }
     }
 
+    const float EndOn = 0.5f;
+
     [Test]
     public void TheWavesArePackedForTheSea()
     {
@@ -262,7 +264,7 @@ public class StormSwellTests
                 lee.Find(Seed, pace.Weather(c), pace, behind);
                 for (int k = 0; k < lee.count; k++)
                 {
-                    if (Vector2.Dot(lee.swells[k].toward, (behind - home.centre).normalized) < 0.95f) continue;
+                    if (Vector2.Dot(lee.swells[k].toward, (behind - home.centre).normalized) < 0.95f || Mathf.Abs(Vector2.Dot(lee.swells[k].toward, new Vector2(Mathf.Cos(home.turn), Mathf.Sin(home.turn)))) > EndOn) continue;
                     float share = lee.Share(StormSwell.Tag(k, 0), behind);
                     TestContext.Out?.WriteLine($"a kilometre behind the home island from storm swell {k} ({lee.swells[k].drawn:0.00} m): its share {share:0.00}");
                     Assert.Less(share, 0.5f, "the home island's lee takes the storm swell too");
