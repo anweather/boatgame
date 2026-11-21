@@ -6096,3 +6096,103 @@ entry is in `docs/backlog/README.md`.
 - Not proved: the PC (its Editor path, `C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe`, and a
   detached start on Windows): the PC's builder runs `node tools/reopen.mjs restart` once with a backup left.
 - For the user: none.
+
+## B197 Win back the frame rate lost since B181 (2026-11-21, Done, the PC)
+- Did: a stowed boat costs nothing a frame. B182's three spare rafts, stowed until someone asks for one, still had
+  their hulls worked in the water every physics step (`Hull.FixedUpdate`), their sails shaped every frame
+  (`Boat.LateUpdate`) and their hulls drawn into the near ripples (`Wake`) and looked at by the spray. Now
+  `Boat.Stow` turns the hull off until the boat is laid on the sea (so the ripples and spray skip it too),
+  `Boat.LateUpdate` does nothing for a stowed boat, and the sea's sound never takes one for the nearest boat.
+- The bisect: between B181 (e5b932b) and the drop the only game-code commits are B182 (e9d9dcc) and the 0.0.8
+  version bump, so it is B182 (named by the history, not by a build of each). The costs agree: aboard-fair at B181
+  `Hull.FixedUpdate` 0.35 ms, `Boat.LateUpdate` 0.13, `Spray.Update` 0.17; at the tip before 0.81, 0.30, 0.27; after
+  0.22, 0.06, 0.11.
+- Proved: frame rate on a build, 2560x1440, median of three 20 s runs, the tip before (5c641c2's build) and after:
+  aboard-fair 270.8 -> 340.9 (B181 329.5), fair-sea 264.1 -> 319.8 (316.5), sunset 234.7 -> 269.2 (271.8), island
+  223.7 -> 266.1 (266.9). All four within 7% of B181 (sunset 1.0% under, island 0.3% under, the other two over). Our
+  main-thread work aboard-fair 2.74 -> 1.72 ms a frame (B181 2.03). The scripted run's whole time also fell (the full
+  run 588 s of the clock to 396 s, the start's slowest frame 160 ms to 31 ms).
+- Layers: lint, compile, frame rate; the batch's (below).
+- Not proved: a build of B182's own commit was not benched (the history names it, the costs show it).
+- Found on the way: none.
+
+## B184 Saved aboard your own raft, loaded aboard it (2026-11-21, Done, the PC)
+- Did: the save keeps which own raft you are aboard (`SaveGame.aboardOwn`) and which each of the crew is
+  (`CrewPlace.ownRaft`; -1 none), version 15; a load puts each back on that raft's deck where they stood, as on the
+  main raft (`OwnRafts.Laid`, `OwnRafts.Aboard`). `landing.mjs own`: the check.
+- Proved: `node tools/landing.mjs own`: asked for a raft off the village, sailed 20 s, saved (aboard Own raft 1 at
+  (3.55, -9.65), feet on its deck (0.00, 0.02, -1.20)); the raft laid 100 m off and the player put on the dock; loaded:
+  aboard Own raft 1, feet (0.00, 0.02, -1.20), the raft 1.56 m from where it was saved after 4 s adrift, and still
+  aboard 10 s later. `SaveGameTests` (core, version 15 with a crew mate on raft 2 and you on raft 1) and `SaveTests`
+  (the Editor: the core's text is Unity's) pass.
+- Layers: lint, compile, the save tests, the Editor's save and load in play; two players in the batch.
+- Not proved: a crew mate (a joiner) saved aboard their own raft and put back by the host's load: built the same way
+  as the main raft's crew, not run.
+
+## T23 The batch bisect closes the Editor before each step (2026-11-21, Done, the PC)
+- Did: `stack.mjs --unity` named the project "unity" from inside `unity/`, so the close and the open went to a
+  folder that is not there and the Editor stayed open under each checkout. Now it closes this clone's Editor by its
+  full path, waits until `unity status` no longer shows it (killing it by its pid if it will not go, and stopping the
+  bisect if even that fails), checks out, sets a stale scene backup aside (the Mac's T26, merged with it), opens the
+  Editor, waits for it to answer and compiles.
+- Proved: three throwaway commits on the tip (a class whose number is 1, then 2, then 2 with another line), the
+  check "the Editor reads 1": `the first that fails: 999bca9 probe 2: bad`, each step a new Editor pid reading that
+  commit's number (`docs/backlog/pictures/T23/bisect.log`); the branch deleted after.
+- Layers: lint, the tools' tests.
+- Not proved: the T26 merge (setting the backup aside inside `stack.mjs`) was not run through a bisect again; the
+  PC's `reopen.mjs close` and `open` were used for this batch's rebase and checks (pid gone, answering in 17 to 18 s),
+  with no stale backup left to set aside.
+
+## B198 The open canoe does not hide the sea beyond it (2026-11-21, Done, the PC)
+- Did: the canoe's lid (the mask that keeps the sea out of its hull) marked its pixels from either side, so with your
+  eye below the far gunwale the sea seen out over the far side through the lid from beneath was not drawn and the sky
+  showed in its place. Now only its upper face marks (`HullMask.shader`, `Cull Back`; the lid's faces all point up).
+  `film-weather.mjs --boat <name>` films from another boat (the village canoe launched first, the player sat in it).
+- Proved: lying in the village canoe at wind level 2, looking across it, 60 frames 0.2 s apart before and after:
+  before, a pale band of sky where the near sea beyond should be, after, the sea drawn
+  (`docs/backlog/pictures/B198/across-the-canoe-before-above-after-below.jpg` and the two films).
+- Layers: lint, compile, pictures; the batch's.
+- Not proved: whether this was the black (now dim haze) the user saw (B192); a "fresh sea" of wind level 3 throws
+  a seated player out of the canoe within 5 s, so the films are at level 2. From above the lid still keeps the sea
+  out of the hull (the sitting film shows a dry hull); an eye under the lid looking down into the hull was not changed.
+- Found on the way: at wind level 3 the village canoe throws a sitting player overboard in 3 to 5 s (the Mac's
+  outrigger work may answer it).
+
+## B199 No thin even grey strip above the sea under overcast (2026-11-21, Done, the PC)
+- Did: the strip was the far sea past the sea's mesh, which the sky draws as the haze just over the horizon (the
+  `hazeOnly` band, the sky at `HazeSeenAt`): it took the sky's colour there but not the clouds, so under a grey sheet
+  it was the deck's flat grey under the clouds' lighter haze. Now it takes the clouds traced at that height too, and
+  the few directions just below level that see over the sea's horizon are drawn as the sky just over it
+  (`OverSeaSeenAt`).
+- Proved: zoomed on the horizon (8 degrees) looking south under overcast at 600 km: the strip's 16 rows read
+  95,99,101 under 115,120,125; now 115,122,128. Found by painting it: the strip is the `hazeOnly` band, not the
+  sea, the sea-hidden colour or the fog wall. Pictures, before above after: overcast north and south (zoomed and
+  whole), clear, fair, sunrise, night, a storm overhead and one 15 km off
+  (`docs/backlog/pictures/B199/horizon-before-above-after-below.jpg`).
+- Layers: lint, compile, pictures, frame rate in the batch.
+- Not proved: the other skies "unchanged" is by construction (only that band and the directions just below level
+  are drawn otherwise); the pictures differ all over from run to run (two runs of the same code differ as much as
+  before and after), so a picture diff cannot show it. At the earth's 6,371 km (an old save) the clouds end 60 km off
+  (`MaxDistance`), about a degree over the horizon, and the even band under them stays: B185's pictures were taken
+  there (`sky.mjs` draws the earth's radius unless `world=` is given).
+- Found on the way: `sky.mjs` and its views files draw the earth's radius by default, not the game's 600 km.
+- For the user: is the grey day's horizon right now?
+
+### The PC's batch of B197, B184, T23, B198 and B199 (2026-11-21)
+- Stacked one commit a task on the Mac's B195 and B190 (8a206af; one conflict, `tools/stack.mjs` with the Mac's T26,
+  both kept: T23's close and wait, T26's backup set aside). The Editor closed and opened round the rebase with
+  `reopen.mjs` (the PC's first use: the pid gone, answering in 17 s).
+- Layers, once: lint; compile; the Editor's default suite (23 classes, all passed); `dotnet test core` (434) and its
+  long set (42, 24 min); the tools' tests (95); the quick and full scripted runs; build and two players (`net.mjs 30`:
+  the raft within 0.56 m on both machines, the joiner's rudder hard over on both; `save`: the joiner put back where
+  saved, 0.0 m; `own` 1000 s: both rafts within 1.01 and 1.06 m on the two machines over 3,121 moments, 1,008 m
+  apart and back to 66 m, each player on their own raft); frame rate.
+- The kept runs moved (quick 1589e35ee20e to 9a18c9338a16, full 991b1c0da266 to 3fa77cd55517): understood, not a
+  regression. The Mac's tip on this machine gives e36fe84e9f98 with the kept lines; B197's commit alone on it gives
+  9a18c9338a16, the batch's: the stowed spares no longer push the ripples by the village. Line by line in the kept
+  runs' commit. No bisect needed.
+- Frame rate, one run each, the batch's build against B197's medians (the tip before the batch in brackets):
+  aboard-fair 334.9 (270.8), fair-sea 317.6 (264.1), sunset 266.0 (234.7), island 262.4 (223.7): within 2% of B197
+  alone, so B198's and B199's drawing cost nothing to see.
+- For the user: B197 and B184 touch the spare rafts and saves: try "a raft of my own" with a friend, save aboard it
+  and load.

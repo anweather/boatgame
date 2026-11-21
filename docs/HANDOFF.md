@@ -290,7 +290,9 @@ Since the last handoff:
   net.mjs `prints`.
 - **A raft of one's own** (B182, the PC; a debug shortcut): the debug panel's "a raft of my own" lays a rigged
   raft beside the player (or at the nearest water off the shore they stand on) and puts them aboard; pressed
-  again it brings it back. Three spares, one a player, seen and sailed on every machine, kept in a save.
+  again it brings it back. Three spares, one a player, seen and sailed on every machine, kept in a save, and
+  you (and each of the crew) loaded back aboard your own (B184, save version 15). A spare not yet asked for costs
+  nothing a frame (B197: the frame rate back to B181's).
   `unity/Assets/Boat/Scripts/Boats/CLAUDE.md`; `net.mjs <folder> 1000 local own`.
 - **From the playtest of 0.0.8** (B187, B192, B185, B186, B191, the PC): a raft run aground is rowed off (the oars
   bear on the bed in shallow water) or shoved off by walking into it from the water; a gap in the sea shows dark haze,
