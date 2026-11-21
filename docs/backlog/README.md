@@ -191,7 +191,7 @@ change touches; the table says which. Say in the log which layers you ran
 | Layer | Takes | Catches | Run it when |
 |---|---|---|---|
 | Lint (`node tools/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test | always (the commit hook runs it) |
-| Compile and EditMode tests (`compile.mjs`, `tests.mjs --quiet`) | 1 to 2 min | broken code, broken rules of the world | any C# or shader change |
+| Compile and EditMode tests (`compile.mjs`, `tests.mjs --quiet`) | compile 1 to 2 min; the tests TIMES | broken code, broken rules of the world | any C# or shader change: while working `tests.mjs --only` the classes touched; before a merge (or once for a batch) `tests.mjs`, the classes only Unity can run (T21) |
 | The core tests (`dotnet test core`) | under a minute; the long ones (`--settings core/Tests/long.runsettings`) about 7 min | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge |
 | Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |
 | Sailing's quick run without Unity (`node tools/sailing.mjs`, T16) | about 1.5 min on 4 cores, no Unity | sailing that got worse before an Editor is opened: the first crossing's time, speed and gust, a calm's coasting, the swell's roll and pitch by heading and the raft's way in it, each beside the Unity run's | any change to the boats, the hulls, the sea's waves or the starting wind; on a cloud builder it stands where the quick scripted run cannot; within 15% of the Unity run's times and speeds is the mark. Not a stand-in for the Unity run: no land, dock or players' feet |
@@ -201,6 +201,14 @@ change touches; the table says which. Say in the log which layers you ran
 | Frame rate (`bench.mjs`) | 1 to 2 min a view | a slower frame | the change touches drawing or work done every frame: the views it touches, once; three times only if the first is within 7% of the line (the median of three may not be more than 7% below the tip's) |
 | The spec's own "Done when" | varies | whether the task does what was asked | always |
 | Eyes and ears (pictures, recordings) | the user | how it looks and sounds | when the spec asks; never a reason to skip the numbers |
+
+**What runs where (T21):** `tests.mjs` runs by default only the Editor's test classes the core does not build
+(`core/Tests/Tests.csproj` names those, so a file moved into the core leaves the Editor's run by itself), and no
+`[Category("Long")]` test; `dotnet test core` runs the rest, and its long set (`--settings
+core/Tests/long.runsettings`) runs the long ones, once before a merge (not again after a rebase that brought
+nothing they cover). `tests.mjs --all` runs every class and long test in the Editor, as before T21: for a change to
+the Editor's own maths (`core/UnityMath/` against Unity's), or when in doubt. `tests.mjs --only A,B` runs the
+classes named. A batch's regression is found with `node tools/stack.mjs bisect <base> [--unity] -- <the check>`.
 
 After rebasing over another builder's merge: compile and the tests again,
 and the quick scripted run if game code came in.
