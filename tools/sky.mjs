@@ -4,7 +4,7 @@ import { appendFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { root } from './lib/machine.mjs';
-import { readViews, forced, held, flash, fog } from './lib/views.mjs';
+import { readViews, forced, held, flash, fog, worldKm } from './lib/views.mjs';
 import { take } from './lib/lock.mjs';
 
 const usage = `node tools/sky.mjs <folder> [views file] [--stop]
@@ -16,6 +16,7 @@ const usage = `node tools/sky.mjs <folder> [views file] [--stop]
     with flash=<km>@<bearing> (or bolt=, a strike on the sea) a lightning flash held at full strength that far off that way,
     600 m over the cloud base (Lightning.Held); flash=off: none; the clock's own flashes are not drawn while either is given
     with fog=<0 to 1> a fog bank held over the camera at that amount (Sky.heldFog)
+    with world=<km> (or world=flat) the world's radius in the drawing (B175, WorldShapes.RadiusKm; the earth's when not given)
   --stop leaves Play mode stopped (default: left running, for more shots).
   --air also writes air.txt in the folder: the air each view was drawn in, as the shaders get it (the scene's fog
     density and colour, _FarAir, _FogLook, _StormMurk), to the last bit, to compare two runs (B166).`;
@@ -48,7 +49,8 @@ Sky.Instance.driveSea = false; return 1;`);
     const fov = v.fov || '60';
     const weather = v.weather;
     await r(`GameClock.Source = () => (double)${v.clock}; Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)}; Sky.Instance.held = ${held(weather, v)}; Lightning.Held = ${flash(weather, v)}; Sky.Instance.heldFog = ${fog(weather)};
-var c = UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f);
+var wp = Pace.Settings; wp[WorldShapes.RadiusKm] = ${worldKm(weather)}; Pace.Change(wp);
+var c =UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f);
 c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0f); c.fieldOfView = ${fov}f; return 1;`);
     await editor.frames(30);
     await editor.until('FarShapes.Instance == null || FarShapes.Instance.Ready', { seconds: 60, every: 500, what: 'the far shapes made' }).catch(() => console.log(`far shapes not all made: ${v.name}`));

@@ -20,7 +20,14 @@ const flashPart = /(^|,)(flash|bolt)=(?:([\d.]+)@([\d.]+)|(off))/;
 
 const fogPart = /(^|,)fog=([\d.]+)/;
 
-const fields = (weather) => (weather ?? '').replace(stormPart, '').replace(flashPart, '').replace(fogPart, '').replace(/^,+/, '').replace(/,,+/g, ',');
+const worldPart = /(^|,)world=([\d.]+|flat)/;
+
+const fields = (weather) => (weather ?? '').replace(stormPart, '').replace(flashPart, '').replace(fogPart, '').replace(worldPart, '').replace(/^,+/, '').replace(/,,+/g, ',');
+
+export function worldKm(weather) {
+  const m = (weather ?? '').match(worldPart);
+  return m ? (m[2] === 'flat' ? '0f' : `${m[2]}f`) : 'WorldShapes.EarthKm';
+}
 
 export function fog(weather) {
   const m = (weather ?? '').match(fogPart);

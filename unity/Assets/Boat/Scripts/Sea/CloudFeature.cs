@@ -83,7 +83,7 @@ public class CloudFeature : ScriptableRendererFeature
         if (at.y < sea.HeightAt(at) + 0.5f) return -2f;
         float deepest = sea.level - (4f * sea.Waves.SignificantHeight + 1f);
         float within = Mathf.Min(Reach.SeaReach * 0.4f, c.farClipPlane * 0.5f);
-        return -(at.y - deepest) / within;
+        return -(at.y - deepest + WorldShapes.Now.Drop(within, 0f)) / within;
     }
 
     // The camera's axes and half-field-of-view tangents: how a direction maps into the pass's texture.

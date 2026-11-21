@@ -1,10 +1,21 @@
-// The air between the eye and what it sees (B167, Air.cs, written by AirInPlay into _Air and the scene's fog colour): one model for every shader. Clear air thins a shape over tens of kilometres (less in damp air), the weather's thicker haze (rain, a fog bank) hides it as a gaussian, and under the water the water's own haze does; a shape is drawn toward the air's colour by what is left of it. The world is bent by one radius of the earth (Reach.EarthRadius), and past Reach.DrawnAt (_Air.z) a shape is drawn nearer and smaller.
+// The air between the eye and what it sees (B167, Air.cs, written by AirInPlay into _Air and the scene's fog colour): one model for every shader. Clear air thins a shape over tens of kilometres (less in damp air), the weather's thicker haze (rain, a fog bank) hides it as a gaussian, and under the water the water's own haze does; a shape is drawn toward the air's colour by what is left of it. The world is bent by the one radius the pace's dial gives (B175, _WorldShape from WorldShapes.Now: 1/R, the clouds' shell, 1 once written; the earth's until then), and past Reach.DrawnAt (_Air.z) a shape is drawn nearer and smaller.
 #ifndef BOAT_AIR
 #define BOAT_AIR
 
 float4 _Air;
+float4 _WorldShape;
 
-static const float EarthRadius = 6371000.0;
+static const float EarthUnwritten = 6371000.0;
+
+float WorldBend()
+{
+    return _WorldShape.z > 0.5 ? _WorldShape.x : 1.0 / EarthUnwritten;
+}
+
+float WorldShell()
+{
+    return _WorldShape.z > 0.5 ? _WorldShape.y : EarthUnwritten;
+}
 
 half AirSeen(float dist)
 {
@@ -25,7 +36,7 @@ half3 Aired(half3 color, float3 positionWS)
 float3 EarthBent(float3 positionWS)
 {
     float2 flat = positionWS.xz - _WorldSpaceCameraPos.xz;
-    positionWS.y -= dot(flat, flat) / (2.0 * EarthRadius);
+    positionWS.y -= dot(flat, flat) * 0.5 * WorldBend();
     float3 rel = positionWS - _WorldSpaceCameraPos;
     float far = length(rel);
     float drawn = _Air.z > 0.0 ? _Air.z : 7000.0;
@@ -34,9 +45,11 @@ float3 EarthBent(float3 positionWS)
 
 float SeaMetBy(float below, float height)
 {
-    float dip2 = 2.0 * height / EarthRadius;
+    float bend = WorldBend();
+    if (bend <= 0.0) return below > 0.0 ? height / below : -1.0;
+    float dip2 = 2.0 * height * bend;
     float k = below * below - dip2;
-    return k > 0.0 ? EarthRadius * (below - sqrt(k)) : -1.0;
+    return k > 0.0 ? WorldShell() * (below - sqrt(k)) : -1.0;
 }
 
 #endif

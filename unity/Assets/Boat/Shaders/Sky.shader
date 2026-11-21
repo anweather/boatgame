@@ -141,7 +141,7 @@ Shader "Boat/Sky"
 
             bool UnderSeaHorizon(float3 d)
             {
-                float dip = sqrt(2.0 * SeaHeight() / Earth);
+                float dip = sqrt(2.0 * SeaHeight() * WorldBend());
                 return _CloudsFromPass > 0.5 && d.y < -dip - UnderSeaFrom && d.y > -dip - UnderSeaTo;
             }
 

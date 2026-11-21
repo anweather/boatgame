@@ -722,6 +722,9 @@ and the sailing word follows once in brackets.
 **Windfall**
 : A timber tree lying fallen on the forest island's logs' slope above the cove (B150, `ForestTrees`; 3 to 5 from the seed): the logs carried home for the canoe (B152).
 
+**World's radius**
+: How round the world is drawn (B175, `WorldShapes`, the pace's `worldRadiusKm`): the one dial that says how fast the sea falls away from the eye and so how far off an island sinks under the horizon. The earth's 6,371 km by default; smaller hides low islands sooner; 0 draws the world flat. Only the drawing bends: the sea the boats sail on stays flat.
+
 **Woven sail**
 : The sail the village's loom makes from twelve bundles of flax (B10): half
   again the raft's own sail (18 m2 to 12), as tall and wider, on a longer

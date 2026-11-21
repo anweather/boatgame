@@ -1,11 +1,11 @@
 using UnityEngine;
 
-// The one writer of the air into the drawing (B166, unity/docs/sky-and-light.md "The air"): late in each frame, after the sky has made the air where the camera is (Sky.AirHere) and the water has said whether the eye is under it (Underwater), the air goes into the scene's fog (the colour every shader greys toward, and URP's density for the Lit things, matched to the air), the air every shader draws by (_Air, Air.hlsl), the fog's look (_FogLook) and the storm's murk (_StormMurk, the skybox's and the shaders'). Sky adds it to its own object.
+// The one writer of the air into the drawing (B166, unity/docs/sky-and-light.md "The air"): late in each frame, after the sky has made the air where the camera is (Sky.AirHere) and the water has said whether the eye is under it (Underwater), the air goes into the scene's fog (the colour every shader greys toward, and URP's density for the Lit things, matched to the air), the air every shader draws by (_Air, Air.hlsl), the world's shape (_WorldShape, the pace's radius dial, B175), the fog's look (_FogLook) and the storm's murk (_StormMurk, the skybox's and the shaders'). Sky adds it to its own object.
 [ExecuteAlways]
 [DefaultExecutionOrder(1000)]
 public class AirInPlay : MonoBehaviour
 {
-    public static readonly int AirId = Shader.PropertyToID("_Air"), FogLookId = Shader.PropertyToID("_FogLook"), StormMurkId = Shader.PropertyToID("_StormMurk");
+    public static readonly int AirId = Shader.PropertyToID("_Air"), FogLookId = Shader.PropertyToID("_FogLook"), StormMurkId = Shader.PropertyToID("_StormMurk"), WorldShapeId = Shader.PropertyToID("_WorldShape");
 
     public static Air Written { get; private set; }
 
@@ -34,6 +34,7 @@ public class AirInPlay : MonoBehaviour
         Shader.SetGlobalVector(AirId, air.Shaders);
         Shader.SetGlobalVector(FogLookId, air.FogLook);
         Shader.SetGlobalFloat(StormMurkId, air.murk);
+        Shader.SetGlobalVector(WorldShapeId, WorldShapes.Now.ForShaders);
         if (skybox != null) skybox.SetFloat(StormMurkId, air.murk);
     }
 }

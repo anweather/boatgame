@@ -54,7 +54,7 @@ float _SunDisc;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
 #include "Air.hlsl"
-static const float Earth = EarthRadius;
+#define Earth WorldShell()
 static const float LowSunBody = 0.35;
 static const float MaxDistance = 60000.0;
 static const int EmptyBeforeStriding = 4;
@@ -378,7 +378,7 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
         float w = exp(-t / DeckReach) * (t - last);
         last = t;
         all += w;
-        float height = _WorldSpaceCameraPos.y + rise * t + t * t / (2.0 * Earth);
+        float height = _WorldSpaceCameraPos.y + rise * t + t * t * 0.5 * WorldBend();
         float inside = saturate((_CloudBase - height) / DeckBaseFade);
         if (inside <= 0.0) continue;
         below += w * inside;

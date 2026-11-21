@@ -398,7 +398,7 @@ compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera
 **One model in every shader (B167).** `Shaders/Air.hlsl` (was `FarAir.hlsl`): what is left of a shape at a distance is
 `AirSeen(d) = exp(-d / reach) * exp(-(extra * d)^2)` (`_Air` = 1/reach, extra, where far shapes are drawn nearer, `Reach.DrawnAt`); under the water it is the water's own `exp(-(density * d)^2)`. `Aired` and
 `AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `EarthBent` sinks a far shape by the curve of the
-earth (one radius, `EarthRadius`, `Reach.EarthRadius` in C#, also `SkyCommon`'s `Earth`). Every shader of ours draws by it in place of URP's `MixFog`: bird,
+world (one radius, the pace's dial, B175: `_WorldShape` from `WorldShapes.Now`, read by `WorldBend` and `WorldShell`, also `SkyCommon`'s `Earth`; `islands-and-land.md`, "The world's radius"). Every shader of ours draws by it in place of URP's `MixFog`: bird,
 fish, grass, the ground, reef, spray, footprints, smoke, the fog wall, the sea, the far island, its cap, its rain and the
 forest's trees. URP's Lit things (the boats, the players, the palms, the village) still take URP's fog, its density
 matched to the air at `Air.LitMatchedAt` (1.5 km: `sqrt(1/(reach * 1500) + extra^2)`, within 0.05 of the air to 2 km;

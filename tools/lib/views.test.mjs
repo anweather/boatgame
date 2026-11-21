@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { views, forced, held, flash, fog } from './views.mjs';
+import { views, forced, held, flash, fog, worldKm } from './views.mjs';
 
 const names = ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'fov', 'weather'];
 
@@ -23,4 +23,13 @@ test('a fog part holds a fog and leaves the weather fields alone', () => {
   assert.equal(fog('humidity=0.9'), 'null');
   assert.equal(forced('humidity=0.9,fog=0.8'), 'new WeatherCells.Local { humidity=0.9f }');
   assert.equal(forced('fog=1'), 'null');
+});
+
+test('a world part sets the radius in km, flat is 0, none the earth, and leaves the weather fields alone', () => {
+  assert.equal(worldKm('humidity=0.25,world=600'), '600f');
+  assert.equal(worldKm('world=0.5,humidity=0.25'), '0.5f');
+  assert.equal(worldKm('humidity=0.25,world=flat'), '0f');
+  assert.equal(worldKm('humidity=0.25'), 'WorldShapes.EarthKm');
+  assert.equal(forced('humidity=0.25,world=38'), 'new WeatherCells.Local { humidity=0.25f }');
+  assert.equal(forced('world=flat'), 'null');
 });

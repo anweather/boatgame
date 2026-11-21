@@ -472,7 +472,7 @@ public static class WeatherTables
 
     public static string Home(int seed, string name, Vector2 place, double from, double days, double step, bool sea, PaceSettings pace, string said, float latitude, float cloudBase, float cloudTop)
     {
-        const float earth = 6371000f, eye = 3f, range = 60000f;
+        const float earth = WorldShapes.EarthRadius, eye = 3f, range = 60000f;
         double span = days * pace.DaySeconds;
         var all = new WeatherCells.Systems();
         var s = new WeatherCells.Systems();

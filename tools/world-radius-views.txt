@@ -1,0 +1,20 @@
+# The world's radius (B175, WorldShapes.RadiusKm) in the drawing: the same four views at 6,371 km (the earth's, the default),
+# 600 km, 38 km (the map's own sphere) and flat, in dry air. From the raft's eye (2 m up): a low island, the sand cay 4 km
+# off (5239, -5614) on 138.5, and the forest island's peak 3.1 km off on 26 from the crossing's middle. From the home
+# hill (29 m up, by its top): the cay 7.9 km off on 138.6 and the forest island 6.2 km off on 27.
+raft-low-6371      2400  11  2586   2 -2620  138.5  0.3  30  humidity=0.25,world=6371
+raft-low-600       2400  11  2586   2 -2620  138.5  0.3  30  humidity=0.25,world=600
+raft-low-38        2400  11  2586   2 -2620  138.5  0.3  30  humidity=0.25,world=38
+raft-low-flat      2400  11  2586   2 -2620  138.5  0.3  30  humidity=0.25,world=flat
+raft-high-6371     2400  11  1427   2  3044   26    0.5  40  humidity=0.25,world=6371
+raft-high-600      2400  11  1427   2  3044   26    0.5  40  humidity=0.25,world=600
+raft-high-38       2400  11  1427   2  3044   26    0.5  40  humidity=0.25,world=38
+raft-high-flat     2400  11  1427   2  3044   26    0.5  40  humidity=0.25,world=flat
+hill-low-6371      2400  11   -10  29   345  138.6 -0.5  30  humidity=0.25,world=6371
+hill-low-600       2400  11   -10  29   345  138.6 -0.5  30  humidity=0.25,world=600
+hill-low-38        2400  11   -10  29   345  138.6 -0.5  30  humidity=0.25,world=38
+hill-low-flat      2400  11   -10  29   345  138.6 -0.5  30  humidity=0.25,world=flat
+hill-high-6371     2400  11   -10  29   345  27     0.5  40  humidity=0.25,world=6371
+hill-high-600      2400  11   -10  29   345  27     0.5  40  humidity=0.25,world=600
+hill-high-38       2400  11   -10  29   345  27     0.5  40  humidity=0.25,world=38
+hill-high-flat     2400  11   -10  29   345  27     0.5  40  humidity=0.25,world=flat

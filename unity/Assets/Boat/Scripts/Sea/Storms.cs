@@ -80,7 +80,7 @@ public static class Storms
 
         public override int Order => 10;
 
-        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SeaWaves.SwellStrength };
+        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SeaWaves.SwellStrength, WorldShapes.RadiusKm };
 
         public override WeatherSign[] Signs => signs;
 
@@ -91,7 +91,8 @@ public static class Storms
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "a storm every {0:0.###} days {1:0.##} min overhead with {2:0.##} min of signs, none in the first {3:0.##} days, {4:0.##} of them great, the dial at {5:0.##}",
             p[StormDays], p[StormMinutes], p[SignMinutes], p[QuietDays], p[GreatShare], p[StormDial])
-            + (p[SeaWaves.SwellStrength] != 1f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", the swell at {0:0.##}", p[SeaWaves.SwellStrength]) : "");
+            + (p[SeaWaves.SwellStrength] != 1f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", the swell at {0:0.##}", p[SeaWaves.SwellStrength]) : "")
+            + (p[WorldShapes.RadiusKm] != WorldShapes.EarthKm ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", the world's radius {0:0.#} km", p[WorldShapes.RadiusKm]) : "");
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)
         {

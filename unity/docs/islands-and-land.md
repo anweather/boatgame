@@ -171,6 +171,23 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   1/255 of it (`AirSeenTo`, against `Air.Seen`) and `LowSeenTo` (40 km; the forest island's 60). A shape is dropped
   past 1.2 times how far it is looked for. The near-only fade at 2.25 to 2.5 km (B167) is gone. `FarShapes.Ready`:
   every wanted shape made (`tools/sky.mjs` waits for it). `ReachTests`, `IslandFarTests` (core).
+- **The world's radius (B175; one dial).** The world's shape as the drawing sees it is one port, `IWorldShape`
+  (plain C#, in the core): how far a point is drawn below where a flat world would put it (`Drop`), the horizon from a
+  height (`Horizon`), the map's wrap (`World`), and the value the shaders get (`ForShaders`). `SphereWorld` is a ball
+  of any radius (d^2 / 2R, sqrt(2 R h)), `FlatWorld` none (no drop, no horizon but the air's). `WorldShapes.Now` is
+  the one the pace's dial asks for, `worldRadiusKm` (the storms' settings, beside `swellStrength`): the earth's
+  6,371 km by default, so nothing changes until it is turned; 0 is flat; 0.5 to 20,000 km, stepped 0.5, 1, 2, 5, 10,
+  20, 38 (the map's own sphere, 240 km round), 60, 100, 200, 300, 600, 1,000, 2,000, 4,000, 6,371, 20,000. Set in
+  `pace.json`, by `-world-radius-km <km>`, live on the debug panel's storms row (`world 6,371 km`, `world flat`), and
+  kept in a save; a pace or a save from before reads the earth's. `Reach.Horizon` and so every reach that follows
+  from it (`OverHorizon`, `SeenTo`, `LooksTo`, `Wanted`: the far shapes' reach, B168) read it; `AirInPlay` writes
+  `_WorldShape` (1/R, the clouds' shell, set) each frame and `Air.hlsl` (`WorldBend`, `WorldShell`, `EarthBent`,
+  `SeaMetBy`), `Sea.shader`'s horizon haze and `SkyCommon.hlsl`'s clouds read it in place of their own constant
+  (the earth's, while nothing has written it). The boats, the waves and the physics stay flat: the bend is in the
+  drawing only. The sky's own air (`Atmosphere`) stays the earth's. Pictures:
+  `node tools/sky.mjs <folder> tools/world-radius-views.txt` (the weather field `world=<km>` or `world=flat`).
+  `WorldShapeTests` (core) prints the reach of a 3, 10, 30 and 100 m island from the raft and the home hill in clear,
+  damp and foggy air at 6,371, 600 and 38 km and flat.
 - **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an
   island's colours by its kind: `Home` is the land material's own (every island but the forest island draws as before),
   `Forest` (`IslandKind.Tall`) black sand, moss (`_Grass`, `_Lush`), fern-green (`_Dry`), dark humus (`_Earth`), dark
