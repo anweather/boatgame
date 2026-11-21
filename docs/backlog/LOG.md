@@ -6068,4 +6068,8 @@ entry is in `docs/backlog/README.md`.
   Standing at 140.8 s; at 261 moments the same multiplier at 250 (the rest in the ease), the most 3.20; the raft
   at most 0.59 m apart; the joiner ends at 1 times; the lift and stretch the same at 252. (The base line's "542 m
   apart" is its interpolation across the host laying the raft 600 m out, as in B131's log.)
+- Rebased once after the checks, over the PC's batch of B193, B194, B196, B188 and B189 (the Editor closed for it;
+  relaunched, it waited on "Recovering Scene Backups": the backup set aside in the scratchpad, not deleted): compile
+  and the scene rebuilt (ids only), the Editor's set all passed, the quick scripted run 5437d5df2d2c with every play
+  number as before the rebase (frame times only).
 - Bisect: nothing failed.
