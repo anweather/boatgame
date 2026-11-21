@@ -86,7 +86,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B206 | The open-sea skip goes where storms come | S | ready | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
 | T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | ready | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
-| B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | ready | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
+| B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | doing | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
 | B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | ready | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
