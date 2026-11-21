@@ -24,17 +24,50 @@ const commits = (base) => git('rev-list', '--reverse', '--first-parent', `${base
 const title = (c) => git('log', '-1', '--format=%h %s', c).slice(0, 110);
 
 function unity(...a) {
-  return spawnSync('unity', a, { cwd: unityDir, env: { ...process.env, UNITY_PROJECT_PATH: unityDir }, encoding: 'utf8', shell: process.platform === 'win32' });
+  return spawnSync('unity', a, { cwd: root, env: { ...process.env, UNITY_PROJECT_PATH: unityDir }, encoding: 'utf8', shell: process.platform === 'win32' });
+}
+
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+function editorPid() {
+  const r = unity('status', '--json', '--project-path', unityDir);
+  try {
+    const found = (JSON.parse(r.stdout).data?.instances ?? []).find((e) => path.resolve(e.projectPath ?? e.project ?? '') === path.resolve(unityDir));
+    return found?.pid ?? null;
+  } catch { return null; }
+}
+
+function kill(pid) {
+  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(pid), '/F'], { stdio: 'ignore' });
+  else spawnSync('kill', ['-9', String(pid)], { stdio: 'ignore' });
+}
+
+function closeEditor() {
+  const pid = editorPid();
+  if (pid == null) return;
+  unity('close', unityDir, '--timeout', '120', '--force');
+  for (let i = 0; i < 60 && editorPid() != null; i++) pause(2000);
+  const left = editorPid();
+  if (left != null) { console.log(`the Editor (pid ${left}) did not close: killed`); kill(left); pause(5000); }
+  if (editorPid() != null) throw new Error('the Editor will not close: stopped before a checkout under it');
+  console.log(`the Editor (pid ${pid}) closed`);
+}
+
+function openEditor() {
+  const backup = staleBackup(unityDir, false);
+  if (backup) setAside(backup, asideDir());
+  unity('open', unityDir);
+  const r = unity('status', '--until-ready', '--timeout', '900', '--project-path', unityDir);
+  const pid = editorPid();
+  if (r.status !== 0 || pid == null) throw new Error('the Editor did not open ready after the checkout');
+  console.log(`the Editor (pid ${pid}) open and ready at ${git('rev-parse', '--short', 'HEAD')}`);
 }
 
 function checkout(commit, withUnity) {
-  if (withUnity) unity('close', 'unity');
+  if (withUnity) closeEditor();
   git('checkout', '-q', commit);
   if (withUnity) {
-    const backup = staleBackup(unityDir, false);
-    if (backup) setAside(backup, asideDir());
-    unity('open', 'unity');
-    unity('status', '--until-ready', '--timeout', '900');
+    openEditor();
     const c = spawnSync('node', [path.join(root, 'tools', 'compile.mjs')], { cwd: root, stdio: 'inherit' });
     if (c.status !== 0) return false;
   }
