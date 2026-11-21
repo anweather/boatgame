@@ -19,7 +19,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T03 | Each machine keeps its own expected numbers for the scripted run (the Mac and the PC each repeat exactly but differ from each other), so a task built on the Mac is judged against the Mac | S | done | builder (mac) | T02 |  | `docs/backlog/T03-each-machines-own-numbers.md` |
 | T04 | The scripted run gives the same numbers after a change that does nothing in play: today adding one unused setting to the sky moves its hash, so it cannot tell a drawing change from a play change | M | later | builder | T03 | a spec; found by the PC check of B44, docs/backlog/LOG.md |  |
 | T07 | A second Unity Editor on the PC, so two builders work there at once: a second clone, one graphics measurement at a time, and a second PC lane | S | done | builder (pc2) |  |  | `docs/backlog/T07-a-second-editor-on-the-pc.md` |
-| T09 | Small tool fixes: tour-editor.mjs parses; flax and loom take the lock; bench waits while the other Editor draws; editview's first run, surf.mjs shots and sky.mjs's Play mode | S | ready | builder (pc) | T07 |  | `docs/backlog/T09-small-tool-fixes.md` |
+| T09 | Small tool fixes: tour-editor.mjs parses; flax and loom take the lock; bench waits while the other Editor draws; editview's first run, surf.mjs shots and sky.mjs's Play mode | S | done | builder (pc) | T07 |  | `docs/backlog/T09-small-tool-fixes.md` |
 | T10 | Split the Sea folder by area (the sea, the clock, the weather, the sky, the islands), each subfolder with its own CLAUDE.md beside its code | S | ready | builder (pc) | T08, W01 |  | `docs/backlog/T10-split-the-sea-folder.md` |
 | T12 | Plain rules into the core: life, rocks, the village's and shrine's plans; the rule for new code: plan in plain C#, draw in Unity (the user) | S | done | builder (pc) |  |  | `docs/backlog/T12-life-and-rules-in-the-core.md` |
 | T11 | A raft that sails in the core, so sailing is proved without Unity: split into specs first (a split node) | S | done | curator | T12 |  | `docs/backlog/T11-a-raft-in-the-core.md` |
@@ -72,10 +72,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B197 | Win back the frame rate lost since B181 (about 15%, likely the spare rafts) | S | done | builder (pc) |  |  | `docs/backlog/B197-the-frame-rate-lost-since-b181.md` |
 | B198 | The open canoe does not hide the sea beyond it | S | done | builder (pc) |  |  | `docs/backlog/B198-the-canoe-hides-the-sea-beyond-it.md` |
 | B199 | No thin even grey strip above the sea under overcast | S | done | builder (pc) |  |  | `docs/backlog/B199-a-thin-grey-strip-under-overcast.md` |
-| B203 | No Render Graph errors in a Play run | S | ready | builder (pc) |  |  | `docs/backlog/B203-render-graph-errors-in-every-play-run.md` |
-| B204 | Far spray reads as mist, not grey balls | S | ready | builder (pc) |  |  | `docs/backlog/B204-far-spray-reads-as-mist.md` |
-| T25 | A storm brought to you at sea, and a film of the far sea from the deck | S | ready | builder (pc) |  |  | `docs/backlog/T25-a-storm-brought-to-you-at-sea.md` |
-| T27 | The picture tools draw the world players get, and a build or an Editor opening leaves the tree clean | S | ready | builder (pc) |  |  | `docs/backlog/T27-picture-tools-draw-the-world-players-get.md` |
+| B203 | No Render Graph errors in a Play run | S | done | builder (pc) |  |  | `docs/backlog/B203-render-graph-errors-in-every-play-run.md` |
+| B204 | Far spray reads as mist, not grey balls | S | done | builder (pc) |  |  | `docs/backlog/B204-far-spray-reads-as-mist.md` |
+| T25 | A storm brought to you at sea, and a film of the far sea from the deck | S | done | builder (pc) |  |  | `docs/backlog/T25-a-storm-brought-to-you-at-sea.md` |
+| T27 | The picture tools draw the world players get, and a build or an Editor opening leaves the tree clean | S | done | builder (pc) |  |  | `docs/backlog/T27-picture-tools-draw-the-world-players-get.md` |
 | B195 | Sitting does not race with the waves (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B195-sitting-does-not-race-with-the-waves.md` |
 | B190 | Better sounds aboard: rowing a splash, the sail, footsteps on wood (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B190-better-sounds-aboard.md` |
 | T26 | A relaunched Editor does not hang on Recovering Scene Backups | S | done | builder (mac) |  |  | `docs/backlog/T26-the-editor-hangs-recovering-backups.md` |

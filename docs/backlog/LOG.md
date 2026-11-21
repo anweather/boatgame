@@ -6445,3 +6445,22 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: `loom.mjs`'s woven sail is no longer fitted when let go at the mast (worth a row: check at the tip
   and on the Mac). `editview.mjs`: the sea's mean colour edit against play is now 20 off (10 to 14 at B62).
 - For the user: none.
+
+### The PC's batch of T27, B203, B204, T25 and T09 (2026-11-21)
+- Stacked one commit a task (T27 has two: the tools, then the `Sky.mat` keeper found under B204), rebased over the
+  Mac's B155, B200 to B202, T24 and B205 notes (2c5f2ab; `LOG.md` kept both sides; the scene rebuilt by the builder
+  to settle its conflict). The Editor closed and opened round each checkout with `reopen.mjs`.
+- Layers, once: lint; compile; the Editor's default suite (23 classes, all passed); `dotnet test core` (434 before
+  the rebase, 438 after with the Mac's) and its long set (42, 24 min, before the rebase: the Mac's changes came in on the
+  canoe, which the long set does not cover); the tools' tests (100); the quick and full scripted runs (no errors);
+  frame rate. Two players not run: no task touches playing together, saves or settings, and the last PC batch ran
+  them.
+- The kept runs moved (quick 9a18c9338a16 to 32bad13255ad, full 3fa77cd55517 to 460d504790bd): understood. On the PC
+  the Mac's tip gives d6d9c7ee5a2f, and so does the commit before B204; B204's commit gives the batch's. B204 rebuilt
+  the scene (its new spray setting), which renumbers the scene's objects and the order physics takes them (T19); its
+  code draws only. Line by line in the kept runs' commit. Bisected by hand, three quick runs.
+- Frame rate, one run each of 20 s, the batch's build with this clone's Editor idle beside it (the bench now says
+  so), against the last batch's numbers (the tip before this batch was not run): aboard-fair 334.8 (334.9), fair-sea
+  319.3 (317.6), island 267.2 (262.4); new or not run before: swell-sea 318.0, hurricane 303.9, the-storm 313.9.
+  None near the 7% line.
+- For the user: B204's far spray and T25's storm film want eyes (`docs/backlog/pictures/B204/`, `T25/`).
