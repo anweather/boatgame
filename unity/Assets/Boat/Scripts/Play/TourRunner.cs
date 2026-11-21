@@ -286,8 +286,7 @@ public class TourRunner : MonoBehaviour
             c.SkipToSea();
             raft.Sail.set = 1f;
             s.TestTake(Grip.Tiller, Vector2.zero);
-            var w = Sea.Instance.weather.windToward;
-            p.Begin("5 the open sea before the wind", new Vector3(w.x, 0f, w.y));
+            p.Begin("5 the open sea before the wind", c.WindToward(Castaway.StormAt));
             p.Hurry(1f, 45f);
             yield return Leg(p);
             // 13. Tied at the dock.

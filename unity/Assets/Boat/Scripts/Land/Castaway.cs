@@ -609,9 +609,18 @@ public class Castaway : MonoBehaviour
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
-        var sea = Sea.Instance;
-        var with = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
+        var with = WindToward(StormAt);
         PutOnSea(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+    }
+
+    public Vector3 WindToward(Vector3 at)
+    {
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        var felt = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
+        if (sky == null || !sky.driveSea) return felt;
+        var m = WeatherAhead.At(seed, new Vector2(at.x, at.z), GameClock.World, Pace.Settings, sky.HourShift, sky.latitude, new WeatherCells.Systems());
+        return m.wind.sqrMagnitude > 0.01f ? new Vector3(m.wind.x, 0f, m.wind.y).normalized : felt;
     }
 
     public static readonly float[] GlassHours = { 13f, 17.9f, 0f };
