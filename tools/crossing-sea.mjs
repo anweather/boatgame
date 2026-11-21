@@ -56,11 +56,7 @@ try {
     const [world, x, z, wind, toward, seaLevel, waves, swell, hour] = line.split(' ').map(Number);
     play.push({ name, world, x, z, wind, toward, seaLevel, waves, swell, hour });
   }
-  const logged = await editor.command('console get', ['--level', 'error']);
-  const all = (JSON.parse(logged.out).entries ?? []).filter((e) => !/Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(e.message ?? ''));
-  const ofRenderGraph = (e) => /Render Graph Execution error|ZBinningJob/.test(e.message ?? '') || /ReflectionProbeManager/.test(e.stackTrace ?? '');
-  const renderGraph = all.filter(ofRenderGraph).length;
-  const errs = all.filter((e) => !ofRenderGraph(e)).map((e) => e.message ?? '');
+  const { ours: errs, renderGraph } = await editor.gameErrors();
   await editor.stopPlay();
   core.build(core.sailingProject);
   const asked = ['sea', seed, shift, ...play.flatMap((p) => [String(p.world), String(p.x), String(p.z)])];
