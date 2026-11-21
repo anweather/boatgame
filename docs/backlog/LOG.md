@@ -6318,9 +6318,11 @@ entry is in `docs/backlog/README.md`.
   fewer than the same view taken twice (30,389, the clouds' frame-to-frame noise); against `world=6371` (what the
   tools drew before) 120,700 differ. `Pace.Settings[RadiusKm]` in the Editor, as a new game starts, 600.
   `git status` clean after `build.mjs` (it had been `ProjectSettings.asset`'s version alone) and after two Editor
-  openings. `Sky.mat`'s `_CirrusCover` drift is gone already: the property left the sky shader's list (b5054a8,
-  2026-11-14), so a value set on the material and saved (`SetFloat(0.5)`, `SaveAssets`) leaves the file at 0.85; the
-  gotcha is out of `unity/CLAUDE.md`, `editor-driving.md` and `sky-and-light.md`.
+  openings. `Sky.mat`'s `_CirrusCover` drift was not gone, as first written: a value set by hand and saved left the
+  file at 0.85, but a scene rebuild (`compile.mjs build`) saved the sky's own cirrus of the moment (0.3). Now
+  `Editor/SkyMaterialKept.cs` puts the file's value back before `Sky.mat` is saved: a rebuild without it wrote 0.3,
+  with it the file is unchanged (both run back to back). The gotcha is out of `unity/CLAUDE.md`, `editor-driving.md`
+  and `sky-and-light.md`.
 - The Mac's `reopen.mjs` (T26) proved on the PC: the Editor closed by `reopen.mjs close`, a stale
   `unity/Temp/__Backupscenes` (a file two hours old) put in place, `reopen.mjs open`: "a stale scene backup set aside:
   ...\boatgame-scene-backups\__Backupscenes-20261121T144342Z", the Editor answering in 15 s. A plain `restart` with

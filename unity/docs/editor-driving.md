@@ -50,8 +50,8 @@ field's new default does nothing until the scene is rebuilt. A conflict in
 - **The Editor grows over a long day** (16 GB once): restart it when free
   memory is under 6 GB (with two Editors on the PC: under 3 GB, and restart
   only your own).
-- **`Sky.mat` no longer drifts** (T27): `_CirrusCover` left the sky shader's properties (b5054a8), so
-  the stale value in the file is never written; set on the material and saved, the file keeps 0.85.
+- **`Sky.mat` no longer drifts** (T27): the sky sets `_CirrusCover` on it every frame, and a scene rebuild saved
+  that (0.3 in place of 0.85); `Editor/SkyMaterialKept.cs` puts the file's own value back before it is saved.
 - **PowerShell drops an empty `""` argument** (`bench.mjs 2560 1440 ""` then
   misreads the rest): run such commands from Bash.
 - **Long shell heredocs mangle C#** (`\n` in strings, apostrophes): write the
