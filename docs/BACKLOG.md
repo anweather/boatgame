@@ -73,7 +73,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B139 | No false reflection at the horizon: the sea's far strip takes the haze, not a copy of the sky (the user, after B127) | S | done | builder (pc) | B127 |  | `docs/backlog/B139-no-false-reflection-at-the-horizon.md` |
 | B138 | The setting sun breaks through under a storm: where the horizon is clear, its light floods in under the deck (the user) | S | done | builder (pc) | B127, B139 |  | `docs/backlog/B138-the-sun-breaks-through-under-a-storm.md` |
 | B146 | No hard-sided sectors along the horizon: the haze's colour changes smoothly with bearing (found checking B139) | S | done | builder (pc) |  |  | `docs/backlog/B146-no-hard-sectors-on-the-horizon.md` |
-| B180 | A raft's position goes NaN in a two-player game: find why and mend it (found by B152) | S | ready | builder (mac) |  |  | `docs/backlog/B180-a-raft-reads-nan-in-two-players.md` |
+| B180 | A raft's position goes NaN in a two-player game: find why and mend it (found by B152) | S | doing | builder (mac) |  |  | `docs/backlog/B180-a-raft-reads-nan-in-two-players.md` |
 | B156 | The storm sea's green only in thin backlit crests, not wide emerald patches (found on B144's pictures) | S | done | builder (pc) | B144 |  | `docs/backlog/B156-storm-green-only-in-thin-crests.md` |
 | B157 | Storm seas in long ridges, not lumps (the storm sea study) | S | done | builder (cloud) | B141 |  | `docs/backlog/B157-storm-seas-in-long-ridges-not-lumps.md` |
 | B158 | Storm waves come in sets (the storm sea study) | M | done | builder (cloud) | B157 |  | `docs/backlog/B158-storm-waves-come-in-sets.md` |
