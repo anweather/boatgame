@@ -131,7 +131,7 @@ public class AirTests
     [Test]
     public void ClearAirHoldsNoGlowAndHazeRainAndFogDo()
     {
-        var c = Color.grey;
+        var c = new Color(0.5f, 0.5f, 0.5f);
         Assert.That(Air.Of(Air.Clear, 0f, 0f, 0.2f, 0f, 0f, 0f, 0f, c).HoldsGlow, Is.EqualTo(0f));
         Assert.That(Air.Of(Air.Clear, 0f, 0f, 0.9f, 0f, 0f, 0f, 0f, c).HoldsGlow, Is.EqualTo(1f).Within(1e-5f));
         Assert.That(Air.Of(Air.Clear, 0f, 1f, 0.2f, 0f, 0f, 0f, 0f, c).HoldsGlow, Is.EqualTo(Air.RainThickens).Within(1e-4f));
