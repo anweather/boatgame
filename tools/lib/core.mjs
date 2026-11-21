@@ -1,5 +1,6 @@
 // Runs the .NET build of the game's pure code (core/, T08), for machines with no Unity: the weather's tables, asked as tools/weather.mjs asks the Editor, and sailing's quick run (T16, tools/sailing.mjs); each project built once a run.
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
@@ -46,4 +47,31 @@ export function sail(args) {
   } catch (e) {
     throw new CoreError(`the .NET build's quick run did not answer: ${(e.stderr ?? e.message).toString().trim()}`);
   }
+}
+
+export const crossPairs = () => ['sailed', 'paddled', 'raft'].flatMap((craft) => [1, 2, 3].map((seed) => ['leg', String(seed), 'home', craft]));
+
+export function sailOne(args) {
+  build(sailingProject);
+  return new Promise((resolve, reject) => {
+    const p = spawn(dotnet(), [sailingDll, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '', err = '';
+    p.stdout.on('data', (d) => { out += d; });
+    p.stderr.on('data', (d) => { err += d; });
+    p.on('error', reject);
+    p.on('close', (code) => (code === 0 ? resolve(out) : reject(new CoreError(`the .NET build's quick run did not answer (${args.join(' ')}): ${err.trim()}`))));
+  });
+}
+
+export async function sailSideBySide(jobs, most = availableParallelism(), run = sailOne) {
+  const out = new Array(jobs.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < jobs.length) {
+      const i = next++;
+      out[i] = await run(jobs[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(most, jobs.length)) }, worker));
+  return out.map((t) => t.trimEnd()).join('\n') + '\n';
 }

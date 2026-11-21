@@ -7,8 +7,9 @@ import * as core from './lib/core.mjs';
 import { root, here } from './lib/machine.mjs';
 import * as sailing from './lib/sailing.mjs';
 
-const usage = `node tools/sailing.mjs [trip] [calm] [swell] [way] [cross] [roll] [--unity <kept file>] [--raw]
-  the scenes (all four with none named): trip, the first crossing (the scripted run's scene 9); calm, coasting in a dead calm (B87); swell, roll and pitch by heading (H02); way, before the wind in the swell (B112); cross (only when named), the crossing to the forest island and back on seeds 1 to 3 in the village canoe paddled and sailed, paddled, and on the raft under the woven sail (B155: each home leg sets off when its out leg ends, as in play; about 25 minutes); roll (only when named), the village canoe seated and held at each heading to the swell, the wind's waves stilled and at level 2.5, beside canoe-roll.mjs in play (B202)
+const usage = `node tools/sailing.mjs [trip] [calm] [swell] [way] [cross] [roll] [--unity <kept file>] [--raw] [--one-process]
+  the scenes (all four with none named): trip, the first crossing (the scripted run's scene 9); calm, coasting in a dead calm (B87); swell, roll and pitch by heading (H02); way, before the wind in the swell (B112); cross (only when named), the crossing to the forest island and back on seeds 1 to 3 in the village canoe paddled and sailed, paddled, and on the raft under the woven sail (B155: each home leg sets off when its out leg ends, as in play; the nine pairs side by side, a process each up to the machine's cores, about 20 minutes on 12, T32); roll (only when named), the village canoe seated and held at each heading to the swell, the wind's waves stilled and at level 2.5, beside canoe-roll.mjs in play (B202)
+  --one-process: cross's pairs in the one process, one after another, as before T32 (about 78 minutes)
   --unity: the scripted run's kept lines to set beside (default this machine's tools/tour-quick*.txt); --raw: the core's lines only`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -21,7 +22,8 @@ try {
   const began = performance.now();
   core.build(core.sailingProject);
   const built = performance.now();
-  const text = core.sail(scenes);
+  const rest = scenes.filter((x) => x !== 'cross' || args.includes('--one-process'));
+  const text = (rest.length || !scenes.length ? core.sail(rest) : '') + (scenes.includes('cross') && !args.includes('--one-process') ? await core.sailSideBySide(core.crossPairs()) : '');
   const took = (performance.now() - built) / 1000;
   console.log(text.trimEnd());
   console.log(`(the quick run without Unity took ${took.toFixed(1)} s on ${availableParallelism()} cores, and ${((built - began) / 1000).toFixed(1)} s to build)`);
