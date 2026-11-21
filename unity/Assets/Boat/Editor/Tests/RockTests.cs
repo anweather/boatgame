@@ -57,30 +57,74 @@ public class RockTests
     public void TheForestIslandHasDarkColumnsAndTumbledBlocksAtTheCliffsFoot()
     {
         var forest = IslandPlan.Forest(1);
+        var t = forest.tall;
         var made = Islands.RocksOf(forest, 1, out var heights, out int n, out float step);
-        int columns = 0, blocks = 0, round = 0, atTheFoot = 0, footColumns = 0;
+        int columns = 0, blocks = 0, outcrops = 0, scree = 0, atTheFoot = 0, footColumns = 0, onTheCove = 0, inTheStream = 0, inThePool = 0, roundAway = 0;
         foreach (var r in made.rocks)
         {
+            var at = forest.centre + new Vector2(r.at.x, r.at.z);
             if (r.kind == IslandRocks.Kind.Column) columns++;
             else if (r.kind == IslandRocks.Kind.Block) blocks++;
-            else if (r.kind != IslandRocks.Kind.Stone) round++;
+            else if (r.kind == IslandRocks.Kind.Outcrop) outcrops++;
+            else if (r.kind == IslandRocks.Kind.Scree) scree++;
             float h = IslandRocks.GroundAt(heights, n, step, forest.half, new Vector2(r.at.x, r.at.z));
+            bool cove = (at - t.cove).magnitude < TallLand.CoveRound + IslandRocks.CoveOut && h < IslandRocks.BeachTop + 1.5f;
+            if (r.kind == IslandRocks.Kind.Boulder && cove) onTheCove++;
+            float stream = float.MaxValue;
+            for (int i = 1; i < t.stream.Count; i++) stream = Mathf.Min(stream, DistanceTo(t.stream[i - 1], t.stream[i], at));
+            if (r.kind == IslandRocks.Kind.Stone && stream < IslandRocks.StreamBed + 0.5f) inTheStream++;
+            if (r.kind == IslandRocks.Kind.Stone && (at - t.waterfallFoot).magnitude < IslandRocks.PoolClear - 2f) inThePool++;
             if (h <= IslandRocks.WaterlineTo && r.kind != IslandRocks.Kind.Stone)
             {
                 atTheFoot++;
                 if (r.kind == IslandRocks.Kind.Column) footColumns++;
             }
+            if (r.kind == IslandRocks.Kind.Boulder) Assert.Greater((at - t.landing).magnitude, IslandRocks.LandingClear - 1f, "no boulder on the landing");
             var fit = FitOf(made, r, heights, n, step, forest.half);
             Assert.LessOrEqual(fit.worst, Within, $"a {r.kind} at {r.at}, its lowest point {fit.gap:0.00} m from the ground");
             if (r.kind == IslandRocks.Kind.Column) Assert.Greater(r.size.y, r.size.x * 0.8f, "a column stands taller than it is wide");
         }
-        TestContext.Out?.WriteLine($"the forest island (seed 1): {made.rocks.Count} rocks, {columns} columns, {blocks} blocks, {round} round ones; {atTheFoot} at the waterline under the cliffs, {footColumns} of them columns");
-        Assert.AreEqual(0, round, "no round boulders or outcrops on the forest island");
+        TestContext.Out?.WriteLine($"the forest island (seed 1): {made.rocks.Count} rocks, {columns} columns, {blocks} blocks, {outcrops} outcrops, {scree} scree; {onTheCove} boulders on the cove, {inTheStream} stones in the stream; {atTheFoot} at the waterline under the cliffs, {footColumns} of them columns");
         Assert.Greater(columns, 40, "columns of basalt");
         Assert.Greater(blocks, 40, "tumbled blocks");
+        Assert.Greater(outcrops, 40, "outcrops on the ridges and the steep slopes");
+        Assert.Greater(scree, 40, "scree under the cliffs");
+        Assert.Greater(onTheCove, 5, "boulders along the cove's sand");
+        Assert.Greater(inTheStream, 30, "stones in the stream's bed");
+        Assert.AreEqual(0, inThePool, "the waterfall's pool is left for B151");
         Assert.Greater(atTheFoot, 20, "rocks at the cliffs' foot");
         var again = Islands.RocksOf(IslandPlan.Forest(1), 1, out _, out _, out _);
         Assert.AreEqual(made.verts.Length, again.verts.Length, "the same every time");
+    }
+
+    static float DistanceTo(Vector2 a, Vector2 b, Vector2 p)
+    {
+        var ab = b - a;
+        float l = ab.sqrMagnitude;
+        float u = l < 1e-8f ? 0f : Mathf.Clamp01(Vector2.Dot(p - a, ab) / l);
+        return (a + ab * u - p).magnitude;
+    }
+
+    [Test]
+    public void TheHomeIslandHasAFewRocksOnItsHeadlands()
+    {
+        var home = IslandPlan.Home(1);
+        var made = Islands.RocksOf(home, 1, out var heights, out int n, out float step);
+        int headland = 0;
+        foreach (var r in made.rocks)
+        {
+            if (r.kind != IslandRocks.Kind.Boulder) continue;
+            int sea = 0;
+            for (int k = 0; k < 12; k++)
+            {
+                float a = k * Mathf.PI / 6f;
+                if (IslandRocks.GroundAt(heights, n, step, home.half, new Vector2(r.at.x, r.at.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * IslandRocks.HeadlandSea) < -0.5f) sea++;
+            }
+            if (sea >= 7) headland++;
+        }
+        TestContext.Out?.WriteLine($"the home island (seed 1): {made.rocks.Count} rocks, {headland} boulders on its headlands");
+        Assert.GreaterOrEqual(headland, 3, "a few rocks at the headlands");
+        Assert.LessOrEqual(headland, IslandRocks.MostHeadland + 10, "a few, not a field");
     }
 
     [Test]

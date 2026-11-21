@@ -252,7 +252,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
-| B214 | Rocks on the forest island: boulders, outcrops, scree, stones in the stream (the user) | S | doing | builder (mac) |  |  | `docs/backlog/B214-rocks-on-the-forest-island.md` |
+| B214 | Rocks on the forest island: boulders, outcrops, scree, stones in the stream (the user) | S | done | builder (mac) |  |  | `docs/backlog/B214-rocks-on-the-forest-island.md` |
 | B213 | The forest island own trees: pines, spruces, aspens and the growth under them (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B213-the-forest-island-s-own-trees.md` |
 | B147 | The forest island: its place and its shape (the second island) | M | done | builder (cloud) |  |  | `docs/backlog/B147-the-forest-island-its-place-and-its-shape.md` |
 | B148 | The forest island seen from far off: a dark peak under its own cloud (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B148-the-forest-island-seen-from-far-off-a-dark-peak.md` |

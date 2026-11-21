@@ -6791,3 +6791,28 @@ entry is in `docs/backlog/README.md`.
   and `tools/tour-quick.mac.txt`. Two players: the default run (0.59 m, rudder 35) and `hands`.
 - Bisect: nothing failed. Not in the batch: T32 (taken, on its branch `task/T32-cross-side-by-side`, its two runs
   stopped to give the Editor the cores; it waits behind B214).
+
+## B214 Rocks on the forest island: boulders, outcrops, scree, stones in the stream (2026-11-21, Done, the Mac)
+
+- Did: `IslandRocks` now lays on the forest island dark basalt outcrops on ground too steep for trees (slope over
+  1.2) and on its high ground; scree and fallen boulders among the columns and blocks at the foot of its cliffs;
+  rounded boulders along the cove's black sand (off the landing, its water and the stream's mouth); stones in the
+  stream's bed every 1.5 m (none round the waterfall's pool: B151's). On the home island a few boulders of its own
+  rock on its headlands (sea 30 m off in 7 of 12 ways), never in the village. All by the island's seed (D2), in the
+  one rock mesh with its collider. My call: B149's rule "no round boulders on the forest island" gives way to the
+  spec's boulders (at the cliffs' foot and on the cove: sea-worn ones are round); its columns and blocks stay.
+- Proved: `RockTests` (the forest island's test rewritten: columns, blocks, outcrops over 40 and scree over 40, over
+  5 boulders on the cove, over 30 stones in the stream, none in the pool, none on the landing; a new home island
+  test: 3 or more on its headlands). Seed 1: the forest island 1,152 rocks (306 blocks, 276 columns, 80 outcrops,
+  229 scree, 214 boulders, 47 stones; 20 boulders on the cove), the home island 173 (10 boulders on its shore).
+  Frame rate on builds, before and after (2560x1440, 20 s a view): island 26.2 and 26.3 fps, island-ashore 34.1
+  and 34.2, forest-under 41.8 and 41.9, forest-sea 28.8 and 28.8: unchanged. Pictures before and after:
+  `docs/backlog/pictures/B214/` (`tools/rock-views.txt`: the weather cliffs from 350 m, the ridge, the cove's east
+  shore, the stream, the home island's west headland).
+- Layers: lint; compile; the Editor's set (24 classes, all passed); `RockTests`; the bench; the quick scripted run
+  e54f8308e35e, every line as the last but the slowest frames (no rock in the scripted run's way). Not the core
+  (`IslandRocks` is not in it), not two players (no shared state; the last batch ran them).
+- Not proved: how they look is the user's. From the sea the new rocks hardly show: the cove's boulders are dark
+  basalt on black sand (40 m off they read as a few dark lumps), the cliffs' scree is small at 350 m, and the
+  headland boulders are few and low. The stones in the stream show plainly.
+- For the user: should the forest island's boulders be paler or bigger, so they read from the sea?

@@ -212,7 +212,18 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `WaterlineTo` 4 m, the top at least `AboveTheSea` out of the water) and at the foot of steep ground, hexagonal
   columns (1 to 2 m across, 2 to 4.5 times as tall, in clumps of two to four) and tumbled blocks; blocks on the
   steep slopes and the high ground; pebbles on the beach as elsewhere (seed 1: 1,016 rocks, 450 columns, 534 blocks,
-  25 at the waterline, `MostTall` 1,600). `GroundPaletteTests` (core), `RockTests.TheForestIslandHas...`. Pictures:
+  25 at the waterline, `MostTall` 1,600). **More rocks (B214):** dark basalt outcrops (`Kind.Outcrop`) on ground
+  steeper than `OutcropSteep` (1.2, too steep for trees) and on the high ground; at the cliffs' foot, scree and
+  fallen boulders among the columns and blocks (a share each by the roll); rounded boulders along the cove's black
+  sand (`OnTheCove`: within the cove's round plus `CoveOut` 25 m, up to 1.5 m over the beach's top, `LandingClear`
+  14 m off the landing and its water, `MouthClear` 8 m off the stream's mouth); stones in the stream's bed every
+  `StreamEvery` (1.5 m) along it, up to `StreamBed` (0.6 m) aside (`InTheStream`; none within `PoolClear` 16 m of
+  the waterfall's foot, its pool is B151's). On the home island a few boulders of its own pale rock on its
+  headlands (`OnTheHeadlands`: ground 0.5 to 6 m up with sea 30 m off in 7 of 12 ways, at most `MostHeadland` 40,
+  never in the village by `Clear`). `MostTall` is 2,600 (seed 1: 1,152 rocks, 306 blocks, 276 columns, 80 outcrops,
+  229 scree, 214 boulders, 47 stones; the home island 173). Pictures: `node tools/sky.mjs <folder>
+  tools/rock-views.txt` (the weather cliffs, the ridge, the cove, the stream, the home island's west headland).
+  `GroundPaletteTests` (core), `RockTests.TheForestIslandHas...`, `RockTests.TheHomeIslandHasAFewRocksOnItsHeadlands`. Pictures:
   `node tools/sky.mjs <folder> tools/forest-ground-views.txt` (the forest island's cove, floor and cliff's foot
   beside the home island's beach, slope and shore). Not built: mist in the valley (B149's item 2), ferns as plants.
 - **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each

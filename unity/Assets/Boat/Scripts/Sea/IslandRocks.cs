@@ -12,7 +12,8 @@ public static class IslandRocks
     public enum Kind { Outcrop, Boulder, Scree, Stone, Column, Block }
 
     public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f, PathClear = 0.6f, TopClear = 1.6f, BesideEvery = 9f;
-    public const int Most = 700, MostTall = 1600;
+    public const int Most = 700, MostTall = 2600, MostHeadland = 40, MostInStream = 260;
+    public const float CoveOut = 25f, LandingClear = 14f, MouthClear = 8f, PoolClear = 16f, StreamEvery = 1.5f, StreamBed = 0.6f, HeadlandSea = 30f, HeadlandTop = 6f, OutcropSteep = 1.2f, HeadlandShare = 0.7f;
     public const float WaterlineFrom = -4f, WaterlineTo = 4f, AboveTheSea = 0.6f;
 
     public static bool Hidden { get; set; }
@@ -74,6 +75,8 @@ public static class IslandRocks
                     if (kind == Kind.Column) Beside(plan, index, rock, made, clearOf, Ground, verts, tris);
                 }
             if (plan.path != null) BesideThePath(plan, made, clearOf, Ground, verts, tris);
+            if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, clearOf, Ground, verts, tris);
+            if (plan.villageRound > 0f) OnTheHeadlands(plan, made, clearOf, Ground, verts, tris);
         }
         made.verts = verts.ToArray();
         made.tris = tris.ToArray();
@@ -135,7 +138,7 @@ public static class IslandRocks
         var world = plan.centre + local;
         float clump = Mathf.Clamp01(IslandPlan.Noise(world * 0.035f + new Vector2(311f, 97f)) * 1.6f + 0.5f);
         clump *= clump;
-        if (plan.kind == IslandKind.Tall && TallKind(ground, local, h, slope, peak, roll, clump, out kind, out bool any)) return any;
+        if (plan.kind == IslandKind.Tall && TallKind(plan, ground, local, h, slope, peak, roll, clump, out kind, out bool any)) return any;
         if (h < BeachTop)
         {
             if (slope > 0.25f) return false;
@@ -170,10 +173,16 @@ public static class IslandRocks
         return roll < chance;
     }
 
-    static bool TallKind(System.Func<Vector2, float> ground, Vector2 local, float h, float slope, float peak, float roll, float clump, out Kind kind, out bool any)
+    static bool TallKind(IslandPlan plan, System.Func<Vector2, float> ground, Vector2 local, float h, float slope, float peak, float roll, float clump, out Kind kind, out bool any)
     {
         kind = Kind.Block;
         any = false;
+        if (OnTheCove(plan, local, h))
+        {
+            kind = Kind.Boulder;
+            any = roll < 0.5f * (0.3f + clump);
+            return true;
+        }
         bool waterline = h >= WaterlineFrom && h <= WaterlineTo;
         if (waterline && Foot(ground, local, Mathf.Max(h, 0f)))
         {
@@ -185,8 +194,15 @@ public static class IslandRocks
         float rise = peak > 0f ? h / peak : 0f;
         if (Foot(ground, local, h))
         {
-            kind = roll < 0.25f * (0.3f + clump) ? Kind.Column : Kind.Block;
-            any = roll < 0.55f * (0.3f + clump);
+            float chance = 0.75f * (0.3f + clump), share = roll / Mathf.Max(chance, 1e-4f);
+            kind = share < 0.2f ? Kind.Column : share < 0.45f ? Kind.Boulder : share < 0.75f ? Kind.Scree : Kind.Block;
+            any = roll < chance;
+            return true;
+        }
+        if (slope > OutcropSteep || rise > 0.55f && slope < 0.75f)
+        {
+            kind = Kind.Outcrop;
+            any = roll < 0.35f * (0.3f + clump);
             return true;
         }
         if (slope > 0.45f || rise > 0.55f)
@@ -197,6 +213,79 @@ public static class IslandRocks
         }
         any = roll < 0.04f * clump;
         return true;
+    }
+
+    static bool OnTheCove(IslandPlan plan, Vector2 local, float h)
+    {
+        var t = plan.tall;
+        if (t == null || h < 0.35f || h > BeachTop + 1.5f) return false;
+        var world = plan.centre + local;
+        return (world - t.cove).magnitude < TallLand.CoveRound + CoveOut && (world - t.landing).magnitude > LandingClear
+            && (world - t.landingWater).magnitude > LandingClear && (world - t.streamMouth).magnitude > MouthClear;
+    }
+
+    static void InTheStream(IslandPlan plan, Made made, List<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    {
+        var t = plan.tall;
+        float next = 0f, along = 0f;
+        int placed = 0;
+        for (int i = 1; i < t.stream.Count && placed < MostInStream; i++)
+        {
+            var a = t.stream[i - 1];
+            var b = t.stream[i];
+            float length = (b - a).magnitude;
+            while (next <= along + length && placed < MostInStream)
+            {
+                int index = 950000 + placed * 4 + i;
+                var world = Vector2.Lerp(a, b, length > 1e-4f ? (next - along) / length : 0f);
+                next += Mathf.Lerp(StreamEvery * 0.5f, StreamEvery * 1.5f, U(plan, index, 1));
+                if ((world - t.waterfallFoot).magnitude < PoolClear || (world - t.streamMouth).magnitude < MouthClear) continue;
+                var across = new Vector2(b.y - a.y, a.x - b.x).normalized;
+                var local = world - plan.centre + across * ((U(plan, index, 2) - 0.5f) * 2f * StreamBed);
+                var size = SizeOf(Kind.Stone, U(plan, index, 3), U(plan, index, 4), U(plan, index, 5));
+                if (!Apart(made.rocks, local, size.x)) continue;
+                var turn = Quaternion.Euler(0f, U(plan, index, 6) * 360f, 0f);
+                if (Lay(plan.seed * 7919 + index, Kind.Stone, local, size, turn, ground, verts, tris, out var rock))
+                {
+                    made.rocks.Add(rock);
+                    placed++;
+                }
+            }
+            along += length;
+        }
+    }
+
+    static void OnTheHeadlands(IslandPlan plan, Made made, List<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    {
+        int placed = 0, cells = Mathf.FloorToInt(plan.half * 2f / Cell);
+        for (int cz = 0; cz < cells && placed < MostHeadland; cz++)
+            for (int cx = 0; cx < cells && placed < MostHeadland; cx++)
+            {
+                int index = 980000 + cz * cells + cx;
+                var local = new Vector2(-plan.half + (cx + U(plan, index, 1)) * Cell, -plan.half + (cz + U(plan, index, 2)) * Cell);
+                float h = ground(local);
+                if (h < 0.5f || h > HeadlandTop || !Headland(ground, local)) continue;
+                if (U(plan, index, 3) > HeadlandShare || !Clear(plan, local, clearOf)) continue;
+                var size = SizeOf(Kind.Boulder, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
+                if (!OffThePath(plan, local, size.x) || !Apart(made.rocks, local, size.x)) continue;
+                var turn = Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
+                if (Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock))
+                {
+                    made.rocks.Add(rock);
+                    placed++;
+                }
+            }
+    }
+
+    static bool Headland(System.Func<Vector2, float> ground, Vector2 local)
+    {
+        int sea = 0;
+        for (int k = 0; k < 12; k++)
+        {
+            float a = k * Mathf.PI / 6f;
+            if (ground(local + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * HeadlandSea) < -0.5f) sea++;
+        }
+        return sea >= 7;
     }
 
     static bool Foot(System.Func<Vector2, float> ground, Vector2 local, float h)

@@ -1,0 +1,9 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# Rocks (B214): the forest island's weather cliffs from the sea 350 m off, the ridge below its peak, the cove's
+# black sand from the water, the stream below the waterfall looking up it; the home island's west headland from
+# the sea. By day in dry air.
+weather-cliffs   2400  11   3243  4      5517  293  6    60  humidity=0.25
+ridge            2400  11   2740  112.5  5723  24   4    70  humidity=0.25
+cove             2400  11   2655  2.5    6052  80   -3   65  humidity=0.25
+stream           2400  11   2668  4.8    5972  139  -10  70  humidity=0.25
+home-headland    2400  11   -181  2.5    265   79   -3   60  humidity=0.25
