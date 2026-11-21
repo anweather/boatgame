@@ -6464,3 +6464,103 @@ entry is in `docs/backlog/README.md`.
   319.3 (317.6), island 267.2 (262.4); new or not run before: swell-sea 318.0, hurricane 303.9, the-storm 313.9.
   None near the 7% line.
 - For the user: B204's far spray and T25's storm film want eyes (`docs/backlog/pictures/B204/`, `T25/`).
+
+## B205 No error from the islands when the Scene view has no camera (2026-11-21, Done, the Mac)
+
+- Did: `Islands.Eyes` looks from the Scene view only when it has a camera. `IslandEyesTests` (Editor only) makes a
+  Scene view with no camera the last active one and asks for the eyes. A tools commit of the batch has
+  `crossing.mjs` and `crossing-sea.mjs` read each console error's stack (`editor.gameErrors`), so the Editor's own
+  search indexing is left out, and they count the Render Graph's errors (B203's) apart. On the rebased tip,
+  `crossing.mjs` both legs: 0 errors in the console.
+- Proved: `IslandEyesTests` fails without the fix (the same NullReferenceException at `Islands.cs:345`) and passes
+  with it. `crossing.mjs`, both legs in Play mode: no `Islands.Eyes` errors (T24 counted 12 a run before). The
+  other errors were 2 "Render Graph Execution error" lines, 1 ReflectionProbeManager NullReferenceException, 1
+  ZBinningJob (all B203's, before the rebase over it) and 1 from `UnityEditor.Search`'s indexing.
+- Layers: the batch's (below).
+- For the user: none.
+
+## T28 The crossing's weather in play matches the core's at the same hour (2026-11-21, Done, the Mac)
+
+- Did: the core's crossing (`QuickRun.Cross`) now sails in `CrossingSea` (`core/World`). Every 10 s, at the boat's
+  place, it takes the wind as play's sky feels it there (`WeatherAhead.At`, then `WeatherHere.Felt`; `Moment` now
+  carries the local weather) and the waves the last minutes' wind there raised (`SeaWaves.Remembered` on
+  `WeatherHere.Past`, which play's `Sea.Remember` now calls too), on the crossing's own seed. Before, it built its
+  sea once from the swell alone, with no wind sea, and always on seed 1's wave bank. The hour shift (0) and the
+  latitude (15) are the scene's. Play's crossing starts at world 20 to 40 s, the core's at `TourClock` (31 s), so
+  no change there. `node tools/crossing-sea.mjs` sets play and the core side by side.
+- Proved (`crossing-sea.mjs`, seed 1, the canoe laid at five points along the crossing, the clock put on as a
+  45-minute leg passes them): before, the wind matched (0.00 to 0.01 levels apart) but the core's waves stayed at
+  1.82 to 1.84 m against play's 1.87, 2.24, 2.21, 2.75 and 2.32 m (up to 33% apart). After, the wind is 0.00 to
+  0.01 levels apart and the waves 0% apart (1.87, 2.25, 2.21, 2.75 and 2.33 m in both). `CrossingSeaTests` hold
+  the core to play's numbers at those five points, and hold the wind's waves above the swell alone (2.75 against
+  1.84 m). `sailing.mjs cross` with the batch (B155's way round too): below, under B155.
+- Layers: the batch's (below); `crossing-sea.mjs` before and after.
+- Found on the way: in the core's own sea the village canoe now capsizes on 6 of 12 legs (B155, below). The core
+  crossing takes about 78 min on this Mac (12 cores; 37 before): each 10 s rebuild asks the past weather ten times.
+- For the user: none.
+
+## B155 The crossing to the forest island (2026-11-21, Blocked, the Mac)
+
+- Did: **my call, to review: I fixed it through the landing's line, not the cove's shelter.** The cause was not the
+  surf. The straight line from the village to the cove's landing crosses the forest island on every seed (seed 1:
+  over ground 15 m high; seed 3: 141 m), because the cove is on the lee side, away from the village. Play's canoe
+  was steered straight into the island's shore surf. `TallLand.Approach` gives the way round: marks on an ellipse
+  1.2 times the island's size plus 200 m, every 30 degrees from where the line from the village touches it, then
+  `TallLand.Mouth` (250 m out along the cove) and the landing's water. The way keeps 60 m of water under it until
+  the mouth (`ForestIslandTests`, seeds 1 to 5). `Castaway.CrossingWay` and `QuickRun.CrossingWay` give it both
+  ways. `Probe.SteerBy` steers by the marks, turning within 80 m of each. `Castaway.ForestOff` (the home leg's
+  start) now lies 60 m out along the cove rather than toward the village, which was on the shore. The cove's
+  shelter was left alone: the surf has no lee yet, and B114 is the PC's.
+- Proved, in play (`crossing.mjs`, seed 1, paddled and sailed, before the rebase): out **arrived in 46 min 58 s**,
+  ended 56 m from the landing's water inside the cove, heel at most 25 deg, aboard all the way, the float lashed;
+  home **arrived in 52 min 28 s**, ended 53 m off the village's mark, heel at most 12 deg, aboard, the float
+  lashed. Again on the rebased tip: out 46 min 46 s (heel 25 deg), home 52 min 23 s (17 deg), aboard, the float
+  lashed, no errors in the console. The film from the last mark round the island, paddling toward the cove's mouth, the landing 361 m off at
+  a clear 7.2 h: `docs/backlog/pictures/B155/cove-from-the-round-f0000.jpg`, `-f0290.jpg`.
+- **Not proved, why Blocked:** the core (`sailing.mjs cross`, now in play's sea, T28) makes 6 of 12 canoe legs.
+  Paddled and sailed: seed 1 out 47:38 (29 deg), home capsized after 45 min; seed 2 out capsized after 13 min, home
+  37:01; seed 3 out 45:20, home capsized after 25 min. Paddled: seed 1 out 53:56, home capsized after 45 min; seed 2
+  out capsized after 10 min, home 47:39; seed 3 out 52:54, home capsized after 25 min. The booms held (at most
+  0.58). The raft under the woven sail: 1 of 6 (seed 3 out, 40:16). Before T28 all 12 canoe legs arrived, but in a
+  sea with no wind waves. Seed 1 out agrees with play (47:38 and 29 deg against 46:58 and 25 deg). The core's home
+  legs start at `TourClock`, but play's start after the out leg, so seed 1 home is not the same hour in both.
+  Capsizing in 2 to 3.5 m wind seas is the question now. It might be a heavier float, the crew leaning out, a
+  helm that keeps off the beam sea, or waiting for a gentler hour. Each is a design call, not a fix.
+- Layers: the batch's (below); `ForestIslandTests`; `crossing.mjs` twice (both legs), once with the film.
+- Found on the way: (1) the old straight line ended its home leg on the island's shore (`ForestOff` was on land on
+  seed 1). (2) The core's crossing rebuilds its sea every 10 s in steps, where play blends ticks of 1 s. Small
+  steps in the waves may jolt the canoe in the core; this is not chased.
+- For the user: the canoe capsizes in the core's wind sea of the first hours on seeds 2 and 3 and on seed 1's home
+  leg: is the outrigger canoe meant to cross in 2.3 to 3.5 wind level seas, or should crossings wait for gentler
+  weather?
+
+## Batch on the Mac: B205, T28 and B155 (2026-11-21, merged; B205 and T28 Done, B155 Blocked)
+
+- Stacked on the tip, a commit or two per task: B205's fix, T28's feature, a tools commit (the console's errors
+  read by their stacks, B203's counted apart), T28's docs, then B155's way round. I rebased once, before the heavy
+  layers, over the PC's batch of T27, B203, B204, T25 and T09. I closed the Editor with `reopen.mjs close` and
+  set aside two local edits in stashes: the old bundleVersion edit, now the same as T27's 0.0.8, and the
+  Editor's `Sky.mat` cirrus rewrite. Then I opened the Editor again with `reopen.mjs open`.
+- The heavy layers, after the rebase: compile; the Editor's set (T21), 24 classes in 0.6 min, all passed;
+  `dotnet test core` 445 passed; the long set 42 passed (24 min); lint no errors; the tools' tests 100 passed.
+- The quick scripted run: b2d3bc914986 against 227e2e9580b5 (kept at the last Mac batch), 0 errors. Every scene
+  is the same but the storm holding on, 28 m and 32 deg against 29 m and 34: the PC saw the same spread from
+  B204's rebuilt scene. Kept in `tools/tour-quick.mac.txt`.
+- The full scripted run: e305d546a938, 0 errors. Every calm scene is as kept (the first crossing 6 min 15 s, 646 m),
+  the woven sail 120 m against 124. The storm scenes are chaotic, as the PC's batch found (holding on 91 m against
+  1, overboard in the storm aboard in 9 s against 24). Kept in `tools/tour.mac.txt`.
+- Two players: not run. No merge touched playing together, saves or the scene's builder, and the last Mac batch
+  ran it.
+- The Render Graph's errors (B203, merged by the PC as 425bb7b), for the curator: `crossing.mjs` both legs on the
+  rebased tip wrote **0** "Render Graph Execution error" lines to the Editor's log. Before the rebase, this
+  batch's Play runs had 4 to 5 each (`crossing-sea.mjs` 3 and 5, `crossing.mjs` 4 and 5 with their
+  ReflectionProbeManager and ZBinningJob companions).
+- Bisect: nothing failed.
+- Calls I made, for Andrew to review: (1) B155 is fixed through the landing's line (the way round the island to
+  the cove's mouth), not the cove's shelter: the straight line crossed the island itself. (2) B155 is Blocked, not
+  Done. Play makes both legs on seed 1, but the core, now in play's wind sea (T28), capsizes the canoe on 6 of 12
+  legs. Whether the canoe should cross such seas is a design question. (3) T28 is Done even though it made B155's
+  core numbers worse: the core is meant to show what play would. (4) The core's crossing rebuilds its sea every
+  10 s, not blended every second as play does, to keep the core run near an hour (now about 78 min). (5) B155's
+  way round is merged although B155 is Blocked: it is proven in play, works where the old straight line ran the
+  canoe onto the island, and passed every layer. What blocks it is a new design question, not broken code.

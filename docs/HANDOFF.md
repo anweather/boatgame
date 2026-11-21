@@ -322,6 +322,12 @@ Since the last handoff:
   village canoe launched, the crew's to sail (`Land/CanoeBuild`, `Land/CanoeYard`; `tools/canoe.mjs`, `net.mjs ... canoe`).
 - **The village canoe has an outrigger** (B200, the Mac): a float lashed 2 m out to port on two booms, the same in
   play and in the core (`Boats/LashPlan`, `CoreBoat.Outrigger`), so it cannot roll over.
+- **The core's crossing sails in play's wind and sea** (T28, the Mac): `CrossingSea` rebuilds the core's waves
+  every 10 s from the wind where the boat is, as play's sky and sea do (`tools/crossing-sea.mjs`: the same within
+  0.01 of a wind level and 1% of the waves' height along the crossing).
+- **The crossing to the forest island goes round it** (B155, the Mac, blocked on the core's capsizes): the cove
+  is on the island's far side, so the way rounds the island 200 m off and comes in from the cove's mouth
+  (`TallLand.Approach`, `Castaway.CrossingWay`, `Probe.SteerBy`); in play the canoe makes both legs on seed 1.
 - **A raft no longer goes NaN when one of the crew steps ashore** (B180, the Mac): the host musters a crew mate as
   its boat and place arrive, and weighs a place off the deck at its edge (`NetSailor.Muster`, `BoatWeight.OnDeck`).
 - **Timber and resin from the forest island** (B152, the Mac): a 6 m timber log lies beside each windfall; one
