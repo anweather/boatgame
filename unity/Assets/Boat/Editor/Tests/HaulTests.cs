@@ -110,4 +110,13 @@ public class HaulTests
         Assert.IsFalse(Haul.AtTheVillage(new Vector3(140f, 0.1f, 50f), hearth, 0f), "afloat");
         Assert.IsFalse(Haul.AtTheVillage(new Vector3(100f + Haul.VillageShore + 1f, 1f, 50f), hearth, 0f), "too far");
     }
+
+    [Test]
+    public void TheOneAheadWaitsForTheOneBehind()
+    {
+        Assert.AreEqual(1f, Haul.Waits(Haul.TimberLength + 2f, false));
+        Assert.AreEqual(1f, Haul.Waits(Haul.TimberLength - 1f, true));
+        Assert.Less(Haul.Waits(Haul.TimberLength + 1.5f, true), 1f);
+        Assert.AreEqual(0.2f, Haul.Waits(Haul.TimberLength + Haul.ApartMost, true), 1e-4f);
+    }
 }

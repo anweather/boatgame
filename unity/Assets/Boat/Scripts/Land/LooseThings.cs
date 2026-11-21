@@ -448,7 +448,7 @@ public class LooseThings : MonoBehaviour
         bool hauls = hauling != null;
         if (hauls) s.Carrying = (int)LooseKind.Timber;
         else if (s.Carrying == (int)LooseKind.Timber) s.Carrying = 0;
-        s.Hauls = hauls ? Haul.Pace(hauling.Slot >= 0 ? 2 : 1, s.Swimming) : 1f;
+        s.Hauls = hauls ? Haul.Pace(hauling.Slot >= 0 ? 2 : 1, s.Swimming) * Waiting(hauling, cam) : 1f;
     }
 
     void Rests(Loose x)
@@ -469,6 +469,15 @@ public class LooseThings : MonoBehaviour
         stillSince.Remove(x.Id);
         x.Moved = false;
         x.Body.isKinematic = true;
+    }
+
+    float Waiting(Loose x, Camera cam)
+    {
+        if (x.Slot < 0 || cam == null) return 1f;
+        int other = x.Who == Me ? x.Slot : x.Who;
+        if (!HolderAt(Me, cam, out var mine) || !HolderAt(other, cam, out var theirs)) return 1f;
+        var ahead = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+        return Haul.Waits((mine - theirs).magnitude, Vector3.Dot(theirs - mine, ahead) < 0f);
     }
 
     void LandedTimber(Loose x)
