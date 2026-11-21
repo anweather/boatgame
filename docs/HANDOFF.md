@@ -580,8 +580,23 @@ https://claude.ai/artifact/MEr98LF7EDpRLRqvt2bWYd. Merging the branch is the cur
 
 ## Loose ends
 
-- Overnight 2026-11-21: the PC merged B187, B192, B185, B186, B191 (a637afb; kept runs quick 12e4607a9c11, full f5335ff65be0) and is on B193, B194, B196, B188, B189; next PC batch B197, B198, B199, B184, T23. Questions for the user from it: should the tiller spring back to the middle while held, or only stay set when let go (B191)? Is a 700 N shove right, and should two players together get a raft off dry sand (B187)? Raft or canoe when the black showed in the waves, and does it still (B192)? Is the grey day better; a thin strip above the sea remains (B185, now B199)?
-- The Mac merged B183 and T22 (d1148b8; kept runs quick bbcadba9edd4, full 61e99ac24d49). B155 was blocked on the canoe rolling: the curator chose an outrigger (B200) over a wider dugout, with B201 (a seated paddler holds to 50 degrees) and B202 (the core canoe rolls as in play) before B155. Question for the user: the woven sail mast holds to wind level 5 and breaks at 6, outlasting the raft (which capsizes off the wind at 4 to 5); should it break lower, about 4.5 (B183)?
+- Overnight 2026-11-21 (the user: "hands off the wheel"), what merged and its open questions for the user:
+  - PC: B187, B192, B185, B186, B191; B193, B194, B196, B188, B189; B197, B184, T23, B198, B199; T27, B203, B204,
+    T25, T09; B206, T29, T18, T19, B132 (bb23922; kept runs quick 493a6cbbcb74, full 46368016fe96).
+  - Mac: B183, T22, B195, B190, T26, B200 (the outrigger, the curator's call over a wider dugout), B201, B202, T24,
+    B205, T28. B155: 11 of 12 core legs after two core fixes; the loss (paddled, wind level 3.1, 2.3 m waves,
+    pitchpoled) taken by the curator as a danger read; to finish after B208.
+  - Now: the PC on B210, B207, B209, B211, T30; the Mac on B208, B155, T32, T20, B135, B151.
+  - When the PC batch (B210 to T30) and the Mac's B208 and B155 are merged: cut 0.0.9 and tell the user, who will
+    playtest again (the user, 2026-11-21).
+  - Questions for the user: the tiller springing back while held (B191); the 700 N shove and two players off dry
+    sand (B187); raft or canoe when the black showed (B192); the woven mast breaking lower, about level 4.5 (B183);
+    far foam and spray as mist (B193, B204); far clouds still streaked (B194); how damp before the fire's halo
+    (B196, now from humidity 0.5, full at 0.9); the old swell crossing a storm's sea, and the sky rain slanting 67
+    to 71 degrees in a gale (B189); F9 12 km out (B206); storms near home showers but the one watched, the stormy
+    seas moved to 56 km (B132, B211); the sand plan (B209: a GPU live patch 32 m round you, a coarse lasting map
+    behind); the canoe lost in a rough paddled sea a danger to read (B155); Hurry.Top if 4x is simply too fast
+    (B195); the new sounds (B190).
 
 - The PC's stash "PC Sky.mat drift before B44 check": the Editor rewrites `_CirrusCover` in `Sky.mat` each
   time it opens. Never commit it; the stash can be dropped.
