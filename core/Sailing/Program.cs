@@ -1,4 +1,4 @@
-// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way]` prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
+// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +20,28 @@ if (args.Length > 0 && args[0] == "sea")
         var place = new UnityEngine.Vector3(float.Parse(args[i + 1], inv), 0f, float.Parse(args[i + 2], inv));
         Console.WriteLine(QuickRun.SeaSaid(crossing, place, world));
     }
+    return 0;
+}
+if (args.Length > 0 && args[0] == "leg")
+{
+    if (args.Length < 4)
+    {
+        Console.Error.WriteLine("leg <seed> <out|home> <sailed|paddled|raft> [<world>]: one leg; home sails the core's out leg first and sets off when it ends, unless a world time is given");
+        return 2;
+    }
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    int legSeed = int.Parse(args[1], inv);
+    var legCraft = args[3] switch { "sailed" => QuickRun.Craft.CanoePaddledAndSailed, "paddled" => QuickRun.Craft.CanoePaddled, _ => QuickRun.Craft.RaftWoven };
+    bool legOut = args[2] == "out";
+    double legWorld = QuickRun.TourClock;
+    if (args.Length > 4) legWorld = double.Parse(args[4], inv);
+    else if (!legOut)
+    {
+        var there = QuickRun.Cross(legSeed, true, legCraft);
+        Console.WriteLine(there.line);
+        legWorld = QuickRun.HomeFrom(there);
+    }
+    Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
 var known = new[] { "trip", "calm", "swell", "way", "cross", "roll" };
@@ -46,13 +68,15 @@ foreach (var a in asked)
         case "cross":
             foreach (var craft in new[] { QuickRun.Craft.CanoePaddledAndSailed, QuickRun.Craft.CanoePaddled, QuickRun.Craft.RaftWoven })
                 for (int seed = 1; seed <= 3; seed++)
-                    foreach (bool outbound in new[] { true, false })
+                {
+                    int sd = seed;
+                    var c = craft;
+                    jobs.Add(() =>
                     {
-                        int sd = seed;
-                        bool o = outbound;
-                        var c = craft;
-                        jobs.Add(() => QuickRun.Cross(sd, o, c).line);
-                    }
+                        var (o, h) = QuickRun.Both(sd, c);
+                        return o.line + "\n" + h.line;
+                    });
+                }
             break;
         case "roll":
             foreach (bool outrigger in new[] { true, false })

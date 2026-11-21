@@ -1,4 +1,4 @@
-// The crossing's wind and sea in the core are play's (T28): at seed 1, the points and hours tools/crossing-sea.mjs laid the village canoe at in play (the village, a quarter over, the middle, three quarters over, off the forest landing, the clock put on as a 45-minute leg passes them), the wind level and the waves' height as play read them there; and between the knots a crossing reads them at, the sea blends with no step (B155).
+// The crossing's wind and sea in the core are play's (T28): at seed 1, the points and hours tools/crossing-sea.mjs laid the village canoe at in play (the village, a quarter over, the middle, three quarters over, off the forest landing, the clock put on as a 45-minute leg passes them), the wind level and the waves' height as play read them there; and between the knots a crossing reads them at, the sea blends with no step; and the home leg sets off when the out leg ends, as in play (B155).
 using NUnit.Framework;
 using UnityEngine;
 
@@ -49,5 +49,15 @@ public class CrossingSeaTests
         TestContext.Out?.WriteLine($"the waves {from:0.000} to {last:0.000} m over a knot, at most {most:0.0000} m a tick");
         Assert.Greater(knot, 0.005f);
         Assert.Less(most, knot * 0.01f + 1e-4f);
+    }
+
+    [Test]
+    public void TheHomeLegSetsOffAtTheHourTheOutLegEnds()
+    {
+        var (there, home) = QuickRun.Both(1, QuickRun.Craft.CanoePaddled, QuickRun.TourClock, 5f);
+        TestContext.Out?.WriteLine(there.line + "\n" + home.line);
+        Assert.AreEqual(QuickRun.TourClock, there.from, 1e-9);
+        Assert.AreEqual(5f, there.time, 0.05f);
+        Assert.AreEqual(there.from + there.time, home.from, 1e-6);
     }
 }

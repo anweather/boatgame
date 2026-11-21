@@ -17,7 +17,7 @@ from there.
 | `tests.mjs [--quiet] [--all] [--only A,B]` | the EditMode tests (`tools/tests.cs`) only Unity can run (below, T21): a line a test, then "all passed"; exits 1 on a failure | under a minute on the PC; `--all` about 13 min |
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
-| `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity") | about 1.5 min on 4 cores |
+| `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity"); `cross` the forest island's crossings, each home leg setting off when its out leg ends, the sea blended between 10 s knots as play blends it (B155, about 25 min on the Mac); one leg alone: `dotnet core/Sailing/bin/Release/net8.0/sailing.dll leg <seed> <out\|home> <sailed\|paddled\|raft> [<world s>]` | about 1.5 min on 4 cores |
 | `crossing-sea.mjs [--leg 2700]` | the crossing's wind and waves in play and in the core side by side (T28; below) | about 2 min |
 | `sealook.mjs stats\|compare\|bench` | the storm sea's look without Unity: its steepness, folding, crest length and sets in numbers, and a browser bench to tune it by eye (below, "The storm sea's look") | seconds; the bench stays up |
 | `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
