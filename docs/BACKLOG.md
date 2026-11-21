@@ -100,10 +100,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | done | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
 | B211 | The stormy seas lie beyond the home horizon | S | done | builder (pc) |  |  | `docs/backlog/B211-the-stormy-seas-beyond-home-s-horizon.md` |
 | T30 | The film camera keeps the raft in view | S | done | builder (pc) |  |  | `docs/backlog/T30-the-film-camera-keeps-the-raft.md` |
-| B215 | Rafts moored at the village dock, for a second player to take (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B215-rafts-moored-at-the-village-dock.md` |
-| B223 | The building kit: the village materials and parts, reused by every structure (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B223-the-village-s-building-kit.md` |
-| B222 | The village dock is made of planks (the user) | S | ready | builder (pc) | B223 |  | `docs/backlog/B222-the-dock-made-of-planks.md` |
-| B212 | The home island plants drawn: ferns under the palms, fallen palms, bushes, the beach plants (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B212-the-home-island-s-plants-drawn.md` |
+| B215 | Rafts moored at the village dock, for a second player to take (the user) | S | done | builder (pc) |  |  | `docs/backlog/B215-rafts-moored-at-the-village-dock.md` |
+| B223 | The building kit: the village materials and parts, reused by every structure (the user) | M | done | builder (pc) |  |  | `docs/backlog/B223-the-village-s-building-kit.md` |
+| B222 | The village dock is made of planks (the user) | S | done | builder (pc) | B223 |  | `docs/backlog/B222-the-dock-made-of-planks.md` |
+| B212 | The home island plants drawn: ferns under the palms, fallen palms, bushes, the beach plants (the user) | M | done | builder (pc) |  |  | `docs/backlog/B212-the-home-island-s-plants-drawn.md` |
 | T31 | A rebuilt scene draws the beach view as fast as the old one | S | ready | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
 | T33 | Lint: nothing that touches Unity in a field initializer | S | ready | builder (pc) |  |  | `docs/backlog/T33-lint-unity-in-field-initializers.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
@@ -218,9 +218,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B90 | A glass sea at night is a mirror: the stars clear in it, near-mirror reflection on glass only (the user) | S | done | builder (pc) | B74 |  | `docs/backlog/B90-glass-stars-streaks.md` |
 | B92 | Palms sit in the ground: trunk foot darker into the earth, a soft dark patch round it, fronds' undersides darker, a little more shade (the user) | S | done | builder (pc) | B85 |  | `docs/backlog/B92-palms-sit-in-the-ground.md` |
 | B93 | The island's ground has layers, not one flat green: lush hollows, dry ridges, bare earth, rock, soft patches (the user) | S | done | builder (pc) |  |  | `docs/backlog/B93-ground-layers.md` |
-| B95 | Plants of the beach: creeping vines, sea grass, a tide line of driftwood and shells (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B95-beach-plants.md` |
-| B96 | Plants inland: bushes, flowering ones, screwpines on stilt roots, ferns in the valleys (the user) | S | doing | builder (pc) | B95 |  | `docs/backlog/B96-inland-plants.md` |
-| B97 | Palms of every age and height, in groves, not stamped out (the user) | S | doing | builder (pc) | B92 |  | `docs/backlog/B97-palms-varied-in-groves.md` |
+| B95 | Plants of the beach: creeping vines, sea grass, a tide line of driftwood and shells (the user) | S | done | builder (pc) |  |  | `docs/backlog/B95-beach-plants.md` |
+| B96 | Plants inland: bushes, flowering ones, screwpines on stilt roots, ferns in the valleys (the user) | S | done | builder (pc) | B95 |  | `docs/backlog/B96-inland-plants.md` |
+| B97 | Palms of every age and height, in groves, not stamped out (the user) | S | done | builder (pc) | B92 |  | `docs/backlog/B97-palms-varied-in-groves.md` |
 | B98 | Grass in a shader on the GPU: wind-driven bands across all the grass, a gust runs over the hill, and shell grass near you (the user) | S | done | builder (pc) | B93 |  | `docs/backlog/B98-grass-near-you.md` |
 | B39 | The first trip always ends at the village: the gentle starting wind holds until you have landed, and close to the dock a huge gust (with a warning sign, the same every game) snaps the mast so you row in, where a new mast is waiting | M | done | builder | B35, B43 |  | `docs/backlog/B39-the-first-landing.md` |
 | B48 | Storms can reach the islands (today none ever passes over the village or the starting island, because the weather systems keep to fixed tracks that miss home) | M | done | builder | B43 |  | `docs/backlog/B48-storms-reach-the-islands.md` |
@@ -262,8 +262,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B214 | Rocks on the forest island: boulders, outcrops, scree, stones in the stream (the user) | S | done | builder (mac) |  |  | `docs/backlog/B214-rocks-on-the-forest-island.md` |
-| B219 | No white streaks down the forest island cliffs (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B219-white-streaks-down-the-forest-cliffs.md` |
-| B213 | The forest island own trees: pines, spruces, aspens and the growth under them (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B213-the-forest-island-s-own-trees.md` |
+| B219 | No white streaks down the forest island cliffs (the user) | S | done | builder (pc) |  |  | `docs/backlog/B219-white-streaks-down-the-forest-cliffs.md` |
+| B213 | The forest island own trees: pines, spruces, aspens and the growth under them (the user) | M | done | builder (pc) |  |  | `docs/backlog/B213-the-forest-island-s-own-trees.md` |
 | B147 | The forest island: its place and its shape (the second island) | M | done | builder (cloud) |  |  | `docs/backlog/B147-the-forest-island-its-place-and-its-shape.md` |
 | B148 | The forest island seen from far off: a dark peak under its own cloud (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B148-the-forest-island-seen-from-far-off-a-dark-peak.md` |
 | B149 | The forest island's ground: black sand, dark rock, moss and fern (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B149-the-forest-island-s-ground-black-sand-dark-rock.md` |

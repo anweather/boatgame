@@ -7227,3 +7227,37 @@ entry is in `docs/backlog/README.md`.
   the scene (no change to how they look).
 - For the user: the new roofs read a little paler and smoother than the old textured cone from afar; darker, or
   coarser streaks?
+
+### The PC's batch of B215, B223, B222, B219, B212 and B213 (2026-11-21)
+- Stacked one commit a task (with B213's rocks follow-up and B223's huts follow-up in their own commits), rebased
+  over the curator's two notes (docs only).
+- Layers, once: lint (no errors); compile and the scene rebuilt (only the kit's two newest materials' legacy colour
+  written again); the Editor's default suite (24 classes: RockTests failed at first, the forest's outcrops
+  crowded out by B213's undergrowth, mended in its own commit, then all passed); `dotnet test core` (477 passed)
+  and its long set (42 passed); tool tests (101 passed); the quick and full scripted runs; two players (below).
+  Frame rate: a build of the tip before the batch (0724bfc) and of the batch's head benched in turn, 2560x1440,
+  20 s a view, the median of three each: aboard-fair 314.4 to 304.1 (-3.3%), fair-sea 303.0 to 295.0 (-2.6%), sunset
+  261.3 to 255.9 (-2.1%), island 253.3 to 247.0 (-2.5%), island-ashore 305.7 to 295.6 (-3.3%), wreck-beach 255.4 to
+  247.8 (-3.0%), dock-night 288.7 to 276.8 (-4.1%), forest-under 283.3 to 271.8 (-4.1%), forest-sea 254.9 to 253.2
+  (-0.7%): all within 7%, so not benched a task at a time.
+- The kept runs moved (quick d06b318831aa to d9e5a4bc76c3, full 9adaafc1ff9d to cf25bf5c31bb), understood by
+  reading, line by line: the first crossing is the same to the metre; the first change is `9 tied up at the village`
+  (quick: the raft went 4 m not 7, made fast to post 2 in 5 s as before; full: 2 m not 5, to post 0), where B215's
+  moored rafts now lie tied to those same posts beside the raft's berth. That scene then ends a moment apart, every
+  later scene starts at a slightly different moment of the world's clock and meets a slightly different sea: the
+  open sea, storm and swimming lines shift (the storm's holding on 24 to 13 m, chaotic as ever; under the raft's own
+  sail 2.05 to 1.93 m/s). Not proved by a run of B215's commit alone (inferred: no other task touches the dock's
+  colliders or the sea). The slowest frames at the start rose (30 to 70 ms, the first crossing 47 to 76 ms): one
+  frame each, the plants', the forest's new kinds' and the thatch's shapes made once on the main thread when first
+  drawn.
+- Two players on the batch's head: `net.mjs <folder> 30`: 2 and 2 players, the raft at most 0.52 m apart on the two
+  machines, the rudder 35 with the joiner at the tiller. `net.mjs <folder> 700 local moored` (B215, its check mended in
+  its own commit): the joiner walks onto the dock, boards Own raft 2 and casts it off ("cast off from the dock by client
+  1: theirs"), Own raft 3 stays moored at post 0; both sail 441 m apart on beam reaches; the autopilot does not bring
+  them back (800 m and opening), so the host lays the joiner's raft 40 m beside the raft; the host saves (the raft 1
+  aboard, Own raft 2 1, its owner client 1) and loads: Own raft 2 still the joiner's with the joiner aboard, Own raft 3
+  moored again; but the host came out of the load off the main raft (`on=none`). A load with one player aboard the
+  raft puts them back aboard (checked in the Editor, the tip's way); in a session the host's own place after a load was
+  not put back here: not B215's code by reading (it does not touch the main raft), a row to find it.
+- Found on the way: those shapes could be made on the worker thread with the island to take the one-frame hitch
+  away (a row); an own raft's tie is not saved (B215); the host off the raft after a load in a session (above).

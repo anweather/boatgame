@@ -365,6 +365,15 @@ Since the last handoff:
   frame rate on the PC still to do). **Green light through a storm sea's waves** (B144): in a gale and a great
   storm the sky's light shows green through the steep faces and crests turned toward you, never in the troughs;
   since B156 only a thin, greyer band just under steep crests, none round the raft; a fair sea as before (`Sea.shader`, `unity/docs/sea-and-waves.md`).
+- **A second raft at the village dock** (B215): two rafts moored there, one for each extra player; board one, untie it,
+  it is yours, shared and saved; moored and empty it rests cheaply on the water.
+- **The building kit** (B223, D18): one set of looks and parts every built thing is made from, island themes as
+  tints; the dock of separate weathered planks on bearers and lashed posts (B222), the huts' layered frayed thatch,
+  the canoe yard's trestles and a bench by the fire from it. `unity/docs/building-kit.md`, `tools/kit.mjs`.
+- **No pale streaks down the forest island's cliffs** (B219): steep ground lit by its own face.
+- **Plants on the home island** (B212, with B95 and B96's placing): beach vines, sea grass, driftwood and shells;
+  bushes, screwpines, thickets; ferns under every palm; fallen palms. **The forest island's own trees** (B213):
+  pines, spruces, aspens and bushes, ferns and young spruces under them.
 
 ## Decisions from the user to keep
 
