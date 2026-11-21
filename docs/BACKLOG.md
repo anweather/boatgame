@@ -29,7 +29,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T16 | Sailing's quick run without Unity: the first trip, a calm, the swell, in seconds in the core | S | done | builder (pc) | T15 |  | `docs/backlog/T16-the-quick-run-without-unity.md` |
 | T17 | The core tests fast again (7 min now; slow ones behind a filter) and lint catches TestContext.WriteLine (found by the batch merge) | S | done | builder (pc) |  |  | `docs/backlog/T17-core-tests-fast-and-safe.md` |
 | T18 | Low-sun views come out the same every time, whatever was drawn before (found by B92) | S | done | builder (pc) |  |  | `docs/backlog/T18-low-sun-views-repeat.md` |
-| T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | blocked | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
+| T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | done | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
 | T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | ready | builder (mac) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
 | T21 | Faster checks: Unity runs only the tests that need Unity, the long ones once in the core (the user) | S | done | builder (pc) |  |  | `docs/backlog/T21-faster-checks.md` |
 | T22 | The crossing tool's fixes: a whole mast each leg, the film at a clear hour past the mast (found by B155) | S | done | builder (mac) |  |  | `docs/backlog/T22-crossing-tool-fixes.md` |
@@ -87,8 +87,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | done | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
 | B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | doing | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
+| B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | ready | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
 | B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | ready | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
+| B211 | The stormy seas lie beyond the home horizon | S | ready | builder (pc) |  |  | `docs/backlog/B211-the-stormy-seas-beyond-home-s-horizon.md` |
+| T30 | The film camera keeps the raft in view | S | ready | builder (pc) |  |  | `docs/backlog/T30-the-film-camera-keeps-the-raft.md` |
+| T31 | A rebuilt scene draws the beach view as fast as the old one | S | ready | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
 | B122 | A storm on the horizon reads as tall towers by day, not a grey ceiling or low veils (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B122-a-storm-on-the-horizon-reads-as-towers-by-day.md` |
 | B132 | One storm worth watching, not a crowd: light storms draw as showers, at most one or two towers in sight from home (found by B122) | S | done | builder (pc) |  |  | `docs/backlog/B132-one-storm-on-the-horizon.md` |
