@@ -6196,3 +6196,100 @@ entry is in `docs/backlog/README.md`.
   alone, so B198's and B199's drawing cost nothing to see.
 - For the user: B197 and B184 touch the spare rafts and saves: try "a raft of my own" with a friend, save aboard it
   and load.
+
+## B200 The village canoe gets its outrigger, so it cannot roll over (2026-11-21, Done, the Mac)
+
+- Did: the village canoe has an outrigger: `BoatDesign.Float` lashed 2 m out to port on two booms, at the start (the
+  scene's builder makes it beside the canoe, `LashedAtStart`, which now runs before the boats' own Start so the float
+  stows with its canoe; a lashed hull is `Stowed` with its craft). Where a lashed hull and its beams sit is one plain
+  plan, `Boats/LashPlan` (in the core), used by `Boat.Lash` and by the core: `CoreBoat.Lash`/`Outrigger()` gives the
+  core's canoe the same float as a second `HullWater` pushing the one body at its place (`core/World/LashedBody`),
+  its weight and the booms' in `BoatWeight`, and the booms' load as `Boat.Strain` has it (a crossing stops if one would
+  snap). The core's crossing canoe (`QuickRun.Cross`) carries it. This batch also brings B155's canoe work
+  (446a073: the skips into the canoe, paddles, `crossing.mjs`, `sailing.mjs cross`), which the core crossing needs;
+  B155 itself stays to be done.
+- Fixed on the way (its own commit): the float is `awash` like the raft, so `IsTheRaft` and about twenty tools that
+  found "the raft" by `design.awash` took the float for the raft; the skips jumped it 3 km off its canoe and the
+  booms tore. `IsTheRaft` now wants a sail, and the tools ask `IsTheRaft`. A jump (`Boat.Jumped`, from
+  `LayOnSeaAgain` and `Castaway`'s placing) and a body held kinematic put no load on the beams; a snapped beam logs
+  `BEAM`; `crossing.mjs` checks the float is still lashed at each leg's end.
+- Proved, the core (`sailing.mjs cross`, seeds 1 to 3, both ways, 2 h at most): **all 12 canoe legs arrive, none
+  capsizes**. Paddled and sailed: out 42:12, 44:07, 39:04; home 43:52, 36:05, 50:18; the worst heel 8 to 11 deg; the
+  booms at most 0.25 to 0.57 of their strength. Paddled: out 47:33, 45:32, 47:30; home 48:16, 46:23, 47:41; the worst
+  heel 9 to 11 deg; the booms at most 0.24 to 0.28. (Before, B155: paddled and sailed capsized on every seed and way.)
+  `OutriggerTests` (core): the float 2 m to port on two booms across both gunwales, its weight and the booms' added;
+  let go at 45 and 60 deg either way in still water the canoe comes back upright (it rests 4 deg toward the float),
+  where the bare dugout let go at 70 goes over.
+- Proved, in play (seed 1, `crossing.mjs` with a sampler beside it, paddled and sailed): the out leg across the open
+  water, 5.6 km in 42 min of the game in wind level 2.3 to 3.1 and seas of 1.9 to 2.7 m (rougher than the core's), the
+  worst heel 23 deg, the paddler seated aboard all the way, the float on. **But 160 m off the forest landing, where
+  the bed comes up to 4 m, a breaker fills it (823 kg of water) and rolls it over**; the paddler is in the water and
+  the leg is not made (twice, the same place). That is the landing through the surf, B155's (the core has no surf).
+  The film: the canoe at the crossing's middle, paddled and sailed, the view from aft over the float, 20 s at wind
+  level 1.1 and 1.9 m seas: the worst heel while filming 13.9 deg, aboard and lashed at the end.
+  `docs/backlog/pictures/B200/crossing-middle-f0000.jpg`, `-f0100.jpg` (turned the right way up).
+- Layers: the batch's (below); `OutriggerTests`; `sailing.mjs cross` (37 min); `crossing.mjs` twice (one leg each).
+- Not proved: how the float and booms look to a person (the pictures); the home leg in play (it starts 60 m off the
+  forest landing, in that surf).
+- Found on the way: (1) the canoe swamps and rolls over in the surf off the forest landing in 2.6 m seas: for B155.
+  (2) `tools/tour-editor.mjs` does not parse (an apostrophe in its usage string, `this machine's`), before this batch.
+  (3) In play the crossing's weather at the hour the tool sails it is rougher than the core's at `TourClock`.
+- For the user: none.
+
+## B201 A seated paddler holds on to about 50 degrees of heel (2026-11-21, Done, the Mac)
+
+- Did: seated (or lying) in a hull with sides you hold on until the deck tips 50 degrees; past it you are tipped up
+  and go over the side; on a raft still 30 (`Rest.HoldsOn`, `Rest.Hold`, in the core; `SailorHands` asks it, its
+  `slipSeated` setting gone).
+- Proved: `RestTests.SeatedInTheCanoeRolledSlowlyTo45DegreesYouHoldOnAndTo55YouDoNot` (rolled in half degrees: the
+  canoe kept to 45, lost by 55; the raft kept to 25, lost by 35). In play, the village canoe (its float lashed) held
+  and rolled at 4 deg/s, the player sitting aft, then held there 3 s: to 45, still seated aboard; to 55, tipped up at
+  50.1 deg and over the side.
+- Layers: the batch's.
+- For the user: none.
+
+## B202 The core's canoe rolls as the one in play does (2026-11-21, Done, the Mac)
+
+- Did: `node tools/canoe-roll.mjs` (play) and `node tools/sailing.mjs roll` (core): the village canoe, the player
+  (in the core a crew of one at sitting height) aft, its sail down, not paddled, held at each heading to the swell
+  (its turn about the vertical locked) for 40 s, in the same sea (the scripted run's hour on the open sea: the swell
+  1.29 m, 101 m long, from 91 deg), the wind's waves stilled and at level 2.5 from the south.
+- Proved (roll rms, the worst in brackets; play, then the core), with the outrigger, the canoe as it now is.
+  Stilled: ahead 3.29 (6.1), 3.40 (6.2); on the bow 3.30 (5.8), 3.48 (6.3); abeam 3.47 (5.7), 3.44 (5.8); on the
+  quarter 3.29 (7.1), 3.53 (7.0); astern 3.34 (6.3), 3.36 (5.7). Wind level 2.5: ahead 6.93 (18.3), 6.72 (20.7); on the
+  bow 5.31 (15.9), 4.77 (12.1); abeam 4.33 (11.8), 4.09 (8.7); on the quarter 6.40 (19.8), 5.64 (15.4); astern 7.72
+  (23.2), 7.28 (21.5). Typical within 0.8 deg, the worst within 4.4. Before (the bare dugout B155 sailed, play's from
+  a run where the float had been torn off): stilled, play 2.6 to 6.9 rms (6.5 to 15.0) against the core's 1.0 to 1.5
+  (3.6 to 4.0); at wind level 2.5 play 6.2 to 13.1 rms (17 to 37), the core capsizes it. No change to the core's sums:
+  the outrigger is what brought them together.
+- Not proved: why the bare dugout differs so much (not chased: it is no longer sailed).
+- Layers: the batch's.
+- For the user: my call, to review: B202 done on the outrigger canoe's numbers; the bare dugout still differs.
+
+## Batch on the Mac: T26, then B200, B201 and B202 (2026-11-21, merged; T26, B200, B201, B202 Done)
+
+- T26 went alone first (tools only; its own entry above). Then stacked on the tip, a commit or two a task: B155's
+  canoe work (446a073, cherry-picked, its conflict in `Handle.cs` resolved to both: the tiller that stays where it is
+  left, B191, and the paddle's words), B200 (`feat: the village canoe has an outrigger`), B201, B200's fix (`fix: the
+  outrigger float is never the raft`), B202, then T24's change (`tools: no gizmos in any tool's films`; T24 stays
+  `doing`: its films from each tool are the next batch's), then the kept runs and the scene rebuilt (ids only).
+  Rebased once, before the heavy layers, over the PC's batch of B197, B184, T23, B198 and B199 (the Editor closed for
+  it with `reopen.mjs close`, opened with `reopen.mjs open`).
+- The heavy layers, once, after the rebase: `compile.mjs build`; the Editor's set (T21), 23 classes in 0.6 min, all
+  passed; `dotnet test core` 438 passed (before and after the rebase); the long set 42 passed (23.6 min, before the
+  rebase); lint no errors; the tools' tests 95 passed.
+- The quick scripted run: 227e2e9580b5 against 5437d5df2d2c (kept at B195 and B190), 0 errors; the first crossing
+  5 min 59 s (6 min 03 s), 644 m (640), tied up in 6 s (5), the new mast 137 m (139), the storm 29 m (22): within the
+  spread the PC's batch brought (B197's stowed rafts no longer stir the near water). Kept in `tools/tour-quick.mac.txt`.
+- The full scripted run (857 s): 0f78f90f3591, 0 errors, every scene as before within that spread (the woven sail
+  124 m, the raft's own 108 m). Kept in `tools/tour.mac.txt`.
+- Two players (`build.mjs`, `net.mjs <folder> 30`): the raft at most 0.58 m apart, the joiner's rudder 35 deg on
+  both. `net.mjs <folder> 110 local canoe`: the canoe built and launched on both at 190 moments, afloat at most 0.14 m
+  apart (it now carries its float).
+- Bisect: nothing failed.
+- Calls I made, for Andrew to review: (1) B155's canoe commit came in with this batch, because the core crossing B200
+  is proved by lives there; B155 stays to be done. (2) B200 Done on the crossing itself: in play the canoe crosses the
+  open water with its paddler and float, and is swamped in the surf 160 m off the forest landing; that landing is
+  left to B155. (3) B202 Done on the outrigger canoe's numbers; the bare dugout still differs between the core and
+  play, not chased. (4) This session's commit hook rejects the commit trailers (and subjects over 50 characters):
+  from B200 on, the commits carry no Co-Authored-By or Claude-Session lines and have short subjects with a body.
