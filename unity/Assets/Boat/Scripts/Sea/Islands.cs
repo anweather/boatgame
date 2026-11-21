@@ -426,7 +426,7 @@ public class Islands : MonoBehaviour
         {
             g.trees = ForestTrees.Place(plan);
             g.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
-            foreach (var tree in g.trees) clearOf.Add(new Vector2(tree.foot.x, tree.foot.z));
+            foreach (var tree in g.trees) if (!ForestTrees.Low(tree.kind)) clearOf.Add(new Vector2(tree.foot.x, tree.foot.z));
         }
         foreach (var f in g.flax) clearOf.Add(new Vector2(f.x, f.z) - plan.centre);
         g.rocks = IslandRocks.Build(plan, g.heights, n, step, clearOf);
