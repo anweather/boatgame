@@ -16,7 +16,9 @@ GameObjects, one player hosting.
   sail, rudder, oars and water; also its spare and its cloth.
 - `NetSailor`: each machine runs its own player and tells the others where it
   is **on its boat's deck**, not in the world, and each footprint it lays (B94); elsewhere it is a body to see
-  and, on the host, one of the boat's crew. `NetSailor.PullAboard`: a crew
+  and, on the host, one of the boat's crew, joined or left the moment its boat, place or hold arrives from the
+  network (`NetSailor.Muster`, B180: in the Update after, a boat's FixedUpdate could weigh a crew mate who had
+  stepped ashore at its world place taken as on the deck, and the raft went NaN). `NetSailor.PullAboard`: a crew
   mate pulls one aboard.
 - `NetVoice`: voices, ported from crew-build. One Vivox channel a session,
   each voice played from its speaker's head by Unity's own 3D sound; a speaker

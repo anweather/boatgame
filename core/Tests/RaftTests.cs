@@ -277,4 +277,30 @@ public class RaftTests
         Assert.AreEqual(side * 35f, boat.step.Rudder.angle, 1e-3f);
         Assert.Greater(turned * side, 10f);
     }
+
+    [Test]
+    public void ACrewPlaceOffTheDeckForAStepDoesNotThrowTheRaft()
+    {
+        var boat = new CoreBoat(BoatDesign.Raft, Sea(0f, Vector2.up, out _), Vector3.zero);
+        var hand = new Hand { Place = new Vector3(0f, 0.02f, 0.5f) };
+        boat.crew.Add(hand);
+        boat.LayOnSea();
+        for (int i = 0; i < 100; i++) boat.Tick();
+        hand.Place = new Vector3(2700.98f, 10.58f, 6006.53f);
+        boat.Tick();
+        var centre = boat.body.centerOfMass;
+        TestContext.Out?.WriteLine($"the raft's middle that step: {centre}");
+        Assert.Less(new Vector2(centre.x, centre.z).magnitude, BoatDesign.Raft.length * 0.5f, "weighed on its own deck");
+        hand.Place = new Vector3(0f, 0.02f, 0.5f);
+        for (int i = 0; i < 100; i++) boat.Tick();
+        TestContext.Out?.WriteLine($"after a step with its crew weighed at a world place: at {boat.body.position}, {boat.body.velocity.magnitude:0.00} m/s");
+        Assert.IsFalse(float.IsNaN(boat.body.position.x));
+        Assert.Less(boat.body.velocity.magnitude, 0.2f);
+        Assert.Less(new Vector2(boat.body.position.x, boat.body.position.z).magnitude, 5f);
+        var d = BoatDesign.Raft;
+        var on = BoatWeight.OnDeck(d, new Vector3(2700.98f, 10.58f, 6006.53f));
+        Assert.LessOrEqual(Mathf.Abs(on.x), d.beam * 0.5f);
+        Assert.LessOrEqual(Mathf.Abs(on.z), d.length * 0.5f);
+        Assert.AreEqual(new Vector3(0.2f, 0.1f, -0.4f), BoatWeight.OnDeck(d, new Vector3(0.2f, 0.1f, -0.4f)));
+    }
 }

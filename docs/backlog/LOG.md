@@ -5245,3 +5245,25 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the Mac's Editor restart helped some classes (CalmTests 258 s to 81 s); the full EditMode suite
   took about 41 min before the restart's effect settled and 14 min on the later run, so `tests.mjs`'s 20 min wait
   can run out on this Mac.
+
+## B180 A raft reads NaN in two players (2026-11-20, the Mac; checks in the batch)
+
+- Cause: on the host a crew mate's place and boat arrive from the network early in the frame (`NetSailor`'s
+  `place` and `aboard`), but the host only took it off its boat's crew in `NetSailor.Update`, after the physics
+  step. So for one FixedUpdate after the joiner stepped ashore, `Boat.Weigh` still weighed it as crew, its new
+  place a world position (2700.98, 10.58, 6006.53) taken as a place on the deck: the raft's middle came out at
+  (247.0, 0.8, 549.4), and three steps later its speed was 9e15 m/s and its place NaN (the NaN watch's log,
+  `boatgame-logs/b180-dbg-16`). It needs a crew mate to leave the raft far off within a step of the physics, which
+  B152's two-player run does (the joiner strands at a log 77 m away); about one run in eight. The line: `Boat.Weigh`'s
+  `weight.Load(CrewMass, Local(b, BoatWeight.CrewAt(c.Place, c.High)))` with `NetSailor.Update`'s crew list; brought
+  by 00ddf35 (B27, crew weighed where they stand, 2026-11-16) on top of a61fd44 (the host's crew list in Update).
+  Not B170.
+- Mend: the host musters a crew mate the moment its boat, place or hold arrives (`NetSailor.Muster`, on
+  `OnValueChanged`), and a place off the deck is weighed at its nearest edge (`BoatWeight.OnDeck`, in `Boat.Weigh`
+  and the core's `CoreBoat.Weigh`).
+- Proved: `RaftTests.ACrewPlaceOffTheDeckForAStepDoesNotThrowTheRaft` (core): a raft with one crew whose place is
+  that world position for one step; it fails without `OnDeck` (the raft's middle off its deck) and passes with it
+  (the middle at (0.11, 0.00, 0.18), the raft still, 0.01 m/s). Two players at the tip with the mend, 5 runs
+  (`net.mjs` default 60 s three times, `hurry` 90 s twice): no NaN in either machine's report or log. B152's
+  two-player haul on top of it: see B152's entry.
+- Layers: lint; compile; `dotnet test core` for the new test; build and two players. The rest in the batch.
