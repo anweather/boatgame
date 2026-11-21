@@ -93,6 +93,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | doing | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
 | B211 | The stormy seas lie beyond the home horizon | S | doing | builder (pc) |  |  | `docs/backlog/B211-the-stormy-seas-beyond-home-s-horizon.md` |
 | T30 | The film camera keeps the raft in view | S | doing | builder (pc) |  |  | `docs/backlog/T30-the-film-camera-keeps-the-raft.md` |
+| B215 | Rafts moored at the village dock, for a second player to take (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B215-rafts-moored-at-the-village-dock.md` |
 | B212 | The home island plants drawn: ferns under the palms, fallen palms, bushes, the beach plants (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B212-the-home-island-s-plants-drawn.md` |
 | T31 | A rebuilt scene draws the beach view as fast as the old one | S | ready | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |

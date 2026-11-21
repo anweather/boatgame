@@ -587,7 +587,7 @@ https://claude.ai/artifact/MEr98LF7EDpRLRqvt2bWYd. Merging the branch is the cur
     B205, T28. B155: 11 of 12 core legs after two core fixes; the loss (paddled, wind level 3.1, 2.3 m waves,
     pitchpoled) taken by the curator as a danger read; to finish after B208.
   - Now: the PC on B210, B207, B209, B211, T30; the Mac on B208, B155, T32, T20, B135, B151.
-  - When the PC batch (B210 to T30) and the Mac's B208 and B155 are merged, and then the plants (the PC: B212, B213; the Mac: B214; the user held the release for them, to play tonight): cut 0.0.9 and tell the user, who will
+  - When the PC batch (B210 to T30) and the Mac's B208 and B155 are merged, and then the plants (the PC: B215 the rafts at the dock, B212, B213; the Mac: B214; the user held the release for them, to play tonight): cut 0.0.9 and tell the user, who will
     playtest again (the user, 2026-11-21).
   - Questions for the user: the tiller springing back while held (B191); the 700 N shove and two players off dry
     sand (B187); raft or canoe when the black showed (B192); the woven mast breaking lower, about level 4.5 (B183);
