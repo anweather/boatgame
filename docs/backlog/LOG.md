@@ -6943,3 +6943,20 @@ entry is in `docs/backlog/README.md`.
   heap, the hands reaching round it by turns), and each scoop shows the moat's ring.
 - For the user: is digging a moat round the mound right (the sand has to come from somewhere), and the prints deep
   enough at 1.8 cm? Should an empty hand on the sand also just dig (no mound) when not looking at a heap?
+
+### The PC's batch of B210, B207, T30, B211 and B209 (2026-11-21)
+- Stacked one commit a task (B210 a log entry only: nothing to mend), rebased over the Mac's B208, B155, T32 notes
+  and B214's taking (game code came in: `Sailor`, `SailorHands`, the core's crossing); `LOG.md` kept both sides.
+  The Editor closed and opened round each checkout.
+- Layers, once: lint (no errors); compile with the scene rebuilt (no change: B209's one object stays put); the
+  Editor's default suite (24 classes, all passed); `dotnet test core` (460 passed) and its long set (42 passed, on
+  the batch's head); tool tests (101 passed); `backlog.mjs check`; the quick and full scripted runs; build and two
+  players (`net.mjs` 30: 2 and 2 players, the raft at most 0.51 m apart, the rudder 35; `castles`: 54 of 54 moments
+  the same heaps on both machines; `prints`: 2265 prints matched, 0.00 m apart). Frame rate per task, each build
+  against the tip's build benched in turn (B210, B207, B209 above).
+- The kept runs moved (quick 493a6cbbcb74 to d06b318831aa, full 46368016fe96 to 9adaafc1ff9d): understood, not this
+  batch. The Mac's tip before the batch (2336b9a) gives the same two hashes on the PC, quick and full: its B208
+  (hands on what they hold, the body's arms drawn on other things) changed play everywhere a little (the first
+  crossing 640 to 644 m, the raft tied to post 2 not 0 in the quick run, the storm scenes' tipping) and added a
+  scene to the full run (`10 the body in the view`). Written again from the batch's head.
+- For the user: B207's and B209's pictures and film want eyes (`docs/backlog/pictures/B207/`, `B209/`).

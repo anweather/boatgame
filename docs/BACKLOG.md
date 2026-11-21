@@ -93,11 +93,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B216 | Hands in the sand: kneel, move each hand with a stick, close it to take a handful (the user) | M | ready | builder (mac) | B208, B209 |  | `docs/backlog/B216-hands-in-the-sand.md` |
 | B217 | Hands ashore on what they work: the loom, the canoe yard, the log places, the mast lashings | S | ready | builder (mac) |  |  | `docs/backlog/B217-hands-ashore-on-what-they-work.md` |
 | T32 | sailing.mjs cross runs its legs side by side | S | doing | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
-| B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | doing | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
-| B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
-| B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | doing | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
-| B211 | The stormy seas lie beyond the home horizon | S | doing | builder (pc) |  |  | `docs/backlog/B211-the-stormy-seas-beyond-home-s-horizon.md` |
-| T30 | The film camera keeps the raft in view | S | doing | builder (pc) |  |  | `docs/backlog/T30-the-film-camera-keeps-the-raft.md` |
+| B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | done | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
+| B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | done | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
+| B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | done | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
+| B211 | The stormy seas lie beyond the home horizon | S | done | builder (pc) |  |  | `docs/backlog/B211-the-stormy-seas-beyond-home-s-horizon.md` |
+| T30 | The film camera keeps the raft in view | S | done | builder (pc) |  |  | `docs/backlog/T30-the-film-camera-keeps-the-raft.md` |
 | B215 | Rafts moored at the village dock, for a second player to take (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B215-rafts-moored-at-the-village-dock.md` |
 | B212 | The home island plants drawn: ferns under the palms, fallen palms, bushes, the beach plants (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B212-the-home-island-s-plants-drawn.md` |
 | T31 | A rebuilt scene draws the beach view as fast as the old one | S | ready | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
