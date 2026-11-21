@@ -43,7 +43,7 @@ public class TourRunner : MonoBehaviour
         StartCoroutine(System.Array.IndexOf(args, "-tour-start") >= 0 ? StartAboard() : Run());
     }
 
-    public const float StartAboardSeconds = 30f, StartAboardMostTipped = 15f;
+    public const float StartAboardSeconds = 30f, StartAboardMostTipped = 15f, LandBreezeAfter = 0.5f;
 
     IEnumerator StartAboard()
     {
@@ -270,8 +270,9 @@ public class TourRunner : MonoBehaviour
             p.Begin("3 away from the village by oar", homeWay);
             p.Hurry(1f, 60f);
             yield return Leg(p);
-            // 4. Away from the village under sail.
             Clear();
+            float dawn = Mathf.Repeat(Pace.Settings[LandAndSeaBreeze.LandBreezeMost] + LandBreezeAfter - Sky.Instance.hour, 24f);
+            Sky.Instance.ShiftHour(dawn);
             c.SkipToVillage();
             raft.Sail.set = 1f;
             s.TestTake(Grip.Tiller, Vector2.zero);
@@ -279,6 +280,7 @@ public class TourRunner : MonoBehaviour
             p.Begin("4 away from the village under sail", homeWay);
             p.Hurry(1f, 60f);
             yield return Leg(p);
+            Sky.Instance.ShiftHour(-dawn);
             // 5. The open sea before the wind.
             Clear();
             c.SkipToSea();
