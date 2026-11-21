@@ -14,7 +14,7 @@ from there.
 |---|---|---|
 | `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test; ends "no errors" | seconds |
 | `compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
-| `tests.mjs [--quiet]` | the EditMode tests (`tools/tests.cs`): a line a test, then "all passed"; exits 1 on a failure | |
+| `tests.mjs [--quiet] [--all] [--only A,B]` | the EditMode tests (`tools/tests.cs`) only Unity can run (below, T21): a line a test, then "all passed"; exits 1 on a failure | TIMES |
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity") | about 1.5 min on 4 cores |
@@ -240,6 +240,17 @@ itself (T05): every class with a `[Test]` method in the Editor's assembly
 (`Editor/Tests/`), by reflection, so a new test file needs nothing more; it
 ends with a count a class and the number of classes.
 
+- **Only what needs Unity (T21):** `tests.mjs` runs by default only the classes `dotnet test core` does not build
+  (the Editor test files `core/Tests/Tests.csproj` names, a class a file: `tools/lib/testset.mjs`), and leaves out
+  every `[Category("Long")]` test (on its class or its method; the count line says how many). `--all` runs every
+  class and every long test; `--only A,B` the classes named, long ones too. Each class is its own `script eval`, given
+  10 quiet minutes: past them the class is called hung, with how to kill the Editor by its pid. The run warns when
+  the Editor has been up over 3 hours (it slows over hours of driving): restart it first. Times on the PC: TIMES2.
+- **A batch** (`docs/backlog/README.md`, "Unity tasks in a batch too"): `node tools/stack.mjs list <base>` lists the
+  stacked commits; `node tools/stack.mjs bisect <base> [--unity] -- <check>` runs the check at the head, and on a
+  failure halves back to the first commit where it fails (`--unity` closes and opens this clone's Editor around each
+  checkout and compiles). `tools/lib/stack.mjs`, `stack.test.mjs`.
+
 ## Without Unity (T08)
 
 `dotnet test core` (from the repo's root, .NET 8 or later):
@@ -272,7 +283,7 @@ The long ones (T17): tests marked `[Category("Long")]` (`FogTests`, `CalmTests`,
 over about 5 s) and the slow questions in `EditorNumbersTests`' `LongQuestions` are left out by
 `core/Tests/default.runsettings` (`Tests.csproj`'s `RunSettingsFilePath`), so the plain command takes
 under a minute; `dotnet test core --settings core/Tests/long.runsettings` runs only them. The Editor's
-runner (`tools/tests.cs`) does not read categories and runs every test.
+runner (`tools/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21).
 
 What reaches into the engine stays apart in its own file of the same class:
 `Sky.cs` beside `SkyFigures.cs`, `WeatherHere.cs` and `CloudNoise.cs`, `Pace.cs` beside `PaceSettings.cs`,
