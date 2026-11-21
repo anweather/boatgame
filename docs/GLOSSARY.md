@@ -422,6 +422,11 @@ and the sailing word follows once in brackets.
   Three spares in the scene, one a player; each floated and sailed as any raft; kept in a save with its owner.
   Not yet a way to play: who owns what is the story's, later.
 
+**Paddle**
+: The village canoe's oar (B155): held in a hand over the side, it drives the canoe as an oar does a raft (W/S;
+  one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
+  crossing to the forest island against the wind of the first hours, where the raft cannot.
+
 **Pace** (the world's)
 : The numbers that set how fast the world goes (B43, `Pace`): how long a day
   is (20 minutes unless set, B50), the hour the world begins at, how fast the

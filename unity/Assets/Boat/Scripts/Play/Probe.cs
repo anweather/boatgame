@@ -51,12 +51,15 @@ public class Probe : MonoBehaviour
     public float AboardShare => time > 0f ? aboard / time : 0f;
 
     /// <summary>Start a stretch: its name, and the way the raft is meant to go (flat; zero: nowhere in particular).</summary>
-    public void Begin(string name, Vector3 way)
+    public void Begin(string name, Vector3 way) => Begin(name, way, null);
+
+    public void Begin(string name, Vector3 way, Boat on)
     {
         label = name;
-        raft = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.IsTheRaft && !b.Stowed) raft = b;
+        raft = on;
+        if (raft == null)
+            foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+                if (b.IsTheRaft && !b.Stowed) raft = b;
         from = last = raft != null ? raft.transform.position : Vector3.zero;
         way.y = 0f;
         toward = way.sqrMagnitude > 1e-4f ? way.normalized : Vector3.zero;

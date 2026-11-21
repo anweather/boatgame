@@ -19,7 +19,8 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
   of line out, and drags past what it holds.
-- What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`).
+- What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`). A carved boat's oars are paddles (`Handle.paddle`, B155):
+  the same push, named so in the debug panel.
 - **The forces through a seam (T13):** the sail, the oars, the rudder, the motor
   and the anchor push an `IBody` (a point's velocity, the mass, the boat's
   forward, local to world and back, a force at a point), never the Rigidbody.

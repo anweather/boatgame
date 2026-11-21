@@ -8,7 +8,7 @@ import { root, here } from './lib/machine.mjs';
 import * as sailing from './lib/sailing.mjs';
 
 const usage = `node tools/sailing.mjs [trip] [calm] [swell] [way] [cross] [--unity <kept file>] [--raw]
-  the scenes (all four with none named): trip, the first crossing (the scripted run's scene 9); calm, coasting in a dead calm (B87); swell, roll and pitch by heading (H02); way, before the wind in the swell (B112); cross (only when named), the crossing to the forest island and back on seeds 1 to 3 under the woven sail (B155, a few minutes)
+  the scenes (all four with none named): trip, the first crossing (the scripted run's scene 9); calm, coasting in a dead calm (B87); swell, roll and pitch by heading (H02); way, before the wind in the swell (B112); cross (only when named), the crossing to the forest island and back on seeds 1 to 3 in the village canoe paddled and sailed, paddled, and on the raft under the woven sail (B155, half an hour)
   --unity: the scripted run's kept lines to set beside (default this machine's tools/tour-quick*.txt); --raw: the core's lines only`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

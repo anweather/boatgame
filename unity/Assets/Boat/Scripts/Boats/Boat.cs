@@ -930,7 +930,7 @@ public class Boat : MonoBehaviour
             float length = Mathf.Clamp(design.beam * 1.4f, 2f, 4.2f);
             Round(oar, "Shaft", trimMaterial, new Vector3(side * length * 0.3f, -0.25f, 0f), 0.05f, length, Quaternion.Euler(0f, 0f, side * -18f + 90f));
             Part(oar, "Blade", trimMaterial, new Vector3(side * length * 0.78f, -0.42f - length * 0.12f, 0f), new Vector3(0.5f, 0.04f, 0.16f));
-            AddHandle(oar, Grip.Oar, side, new Vector3(-side * 0.35f, 0.12f, 0f));
+            AddHandle(oar, Grip.Oar, side, new Vector3(-side * 0.35f, 0.12f, 0f)).paddle = design.carved;
         }
 
         if (design.sailArea > 0f)
