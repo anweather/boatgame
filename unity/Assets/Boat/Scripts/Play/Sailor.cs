@@ -87,7 +87,7 @@ public partial class Sailor : MonoBehaviour, ICrew
     public float Body => Pose == Rest.Pose.Lying || OnEdge ? BodyYaw : yaw;
     public float Lowered => lowered;
     public void TestRest() => scripted.rest = true;
-    float lowered, backBy;
+    float lowered, backBy, restLowered, lean;
     bool restPressed;
     bool runOn, jumped;
     float rise;
@@ -596,7 +596,8 @@ public partial class Sailor : MonoBehaviour, ICrew
         using var cost = Cost.Of("Sailor.LateUpdate");
         if (view == null) return;
         float up = boat != null ? eyeHeight : standHeight, settles = 1f - Mathf.Exp(-GameClock.StepAtMost(0.05f) / 0.3f);
-        lowered = Mathf.Lerp(lowered, up - Rest.Eyes(Pose, boat != null, up), settles);
+        restLowered = up - Rest.Eyes(Pose, boat != null, up);
+        lowered = Mathf.Lerp(lowered, restLowered + (boat != null ? lean : 0f), settles);
         backBy = Mathf.Lerp(backBy, Rest.Back(Pose), settles);
         var headBack = Quaternion.Euler(0f, BodyYaw, 0f) * Vector3.back * backBy;
         if (boat == null)
@@ -690,7 +691,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         float dt = GameClock.StepAtMost(0.05f);
         dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
         dip += dipSpeed * dt;
-        var eyes = transform.position + Vector3.up * (eyeHeight - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack);
+        var eyes = transform.position + Vector3.up * (eyeHeight - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack) + Swayed();
         bool seated = Rest.Seated(Pose);
         steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
         eyes.y = steadyEyes;
@@ -705,22 +706,22 @@ public partial class Sailor : MonoBehaviour, ICrew
         // The hands: on what they hold, or resting in front; a carried thing goes low in front, dipping
         // into the bilge as you bail. The arms follow them.
         var at = new Vector3[2];
+        var body = Quaternion.Euler(0f, heading + yaw, 0f);
         for (int i = 0; i < 2; i++)
         {
             var h = Holding[i];
             if (h != null && h.carried)
             {
-                float dip = Bailing ? Mathf.Abs(Mathf.Sin(GameClock.Time * Mathf.PI / boat.Bilge.scoopPeriod)) * 0.4f : 0f;
-                var carry = eyes + turn * new Vector3(i == 0 ? -0.15f : 0.15f, -0.55f - dip, 0.5f);
+                float dip = Bailing ? Mathf.Abs(Mathf.Sin(GameClock.Time * Mathf.PI / boat.Bilge.scoopPeriod)) * Grips.BailDip : 0f;
+                var carry = ShoulderOf(eyes, body, i) + body * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - dip - Grips.CarryOver, Grips.CarryAhead);
                 h.transform.position = carry;
-                at[i] = carry + Vector3.up * 0.12f;
+                at[i] = carry + Vector3.up * Grips.CarryOver;
             }
-            else if (h != null) at[i] = h.transform.position;
+            else if (h != null) at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i));
             else at[i] = eyes + turn * new Vector3(i == 0 ? -0.24f : 0.24f, -0.24f, 0.5f); // low in view, ready
         }
         if (arms != null)
         {
-            var body = Quaternion.Euler(0f, heading + yaw, 0f);
             arms.Pose(eyes, body, at[0], at[1], turn);
             // Kneeling on the deck: the hips over the heels, the knees forward on the boards.
             var deck = transform.position;

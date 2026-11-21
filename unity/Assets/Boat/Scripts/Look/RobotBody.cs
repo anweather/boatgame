@@ -268,10 +268,31 @@ public class RobotBody : MonoBehaviour
         }
         hands[0] = left;
         hands[1] = right;
+        posedEyes = eyes;
+        posedFacing = Quaternion.Euler(0f, yaw, 0f);
         laid = false;
     }
 
     readonly Vector3?[] hands = new Vector3?[2];
+
+    readonly Vector3[] shoulderFromEyes = { new(-0.18f, -0.2f, -0.26f), new(0.18f, -0.2f, -0.26f) };
+    Vector3 posedEyes;
+    Quaternion posedFacing = Quaternion.identity;
+
+    public Vector3 Shoulder(int i, Vector3 eyes, Quaternion facing) => eyes + facing * shoulderFromEyes[i];
+
+    void KeepShoulders()
+    {
+        var back = Quaternion.Inverse(posedFacing);
+        for (int i = 0; i < 2; i++)
+            if (upperArm[i] != null) shoulderFromEyes[i] = back * (upperArm[i].position - posedEyes);
+    }
+
+    public float ArmLength(int i) => upperArm[i] != null && lowerArm[i] != null && hand[i] != null
+        ? (lowerArm[i].position - upperArm[i].position).magnitude + (hand[i].position - lowerArm[i].position).magnitude
+        : Arms.UpperArm + Arms.Forearm;
+
+    public Vector3 HandAt(int i) => hand[i] != null ? hand[i].position : transform.position;
     bool laid = true, onEdge;
     Rest.Pose resting;
 
@@ -296,6 +317,7 @@ public class RobotBody : MonoBehaviour
                 else SwimArm(i, sign);
                 SwimLeg(i, sign);
             }
+            KeepShoulders();
             return;
         }
         if (resting == Rest.Pose.Sitting)
@@ -320,6 +342,7 @@ public class RobotBody : MonoBehaviour
             var to = hands[i] ?? (resting == Rest.Pose.Sitting && lowerLeg[i] != null ? lowerLeg[i].position + Vector3.up * 0.1f + transform.right * (i == 0 ? -0.04f : 0.04f) : (Vector3?)null);
             if (to.HasValue) Reach(upperArm[i], lowerArm[i], hand[i], to.Value, -transform.up + transform.right * (i == 0 ? -0.6f : 0.6f) - transform.forward * 0.3f);
         }
+        KeepShoulders();
     }
 
     void Sit()

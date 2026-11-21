@@ -146,6 +146,23 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `tools/own-view.cs` casts rays over the view at one's own body and says the
   share that goes down into the wrap or meets an inside face (0% in every pose),
   and hiding the fold makes it see into the wrap again (the measure works).
+- **Hands on what they hold (B208, `Boats/Grips`, plain C# built in the core):** each grip is a bar (the tiller,
+  an oar's loom, a paddle's shaft), a line (the sheet, the halyard, the anchor's line) or a carried thing
+  (`Grips.Of`; a new `Grip` with no place for the hand fails `GripsTests`). `Boat.GripLine` gives the bar or the
+  line where it is now; `Handle.HandAt` puts the hand at its nearest point to the shoulder, and on a line slides
+  it hand over hand as the thing is worked (`Grips.Hauled`: a 0.45 m stroke by the sail's set, the sheet, the
+  anchor's line out), never past the arm's reach. Holding a fixed thing, the feet step toward it until the
+  shoulder is within the arm's reach (`StepToGrips`, at walking pace, along the deck), the body leans down to a
+  grip low under the shoulder (`Grips.Lean`, at most 0.45 m: `lowered` takes it, the view too) and swings fore
+  and aft with an oar's stroke (`Handle.Sway`). A carried thing (the bucket, the horn, the spar, the painter)
+  is held in front within reach of the shoulder, the hand on its top. The robot's shoulders are where they were
+  last laid, from the eyes (`RobotBody.Shoulder`: read before the figure is laid each frame, its bones are in
+  its motion's pose, half a metre higher than crouched aboard). Another player's body does the same from its
+  shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/hands.mjs [--film <folder>]`
+  measures each hand's wrist against its grip (within 0.08 m, a hand's length) on the raft and seated in the
+  canoe, and films each hold from one's own eyes and from beside; `net.mjs <folder> 120 local hands` with two
+  players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
+  the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
 
 ### What the screen shows
 

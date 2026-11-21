@@ -66,7 +66,11 @@ public partial class Sailor
         if (starboardOar) OarStarboard = Mathf.Clamp(move.y - turn, -1f, 1f);
 
         Sliding = false;
-        if (anchored) return;
+        if (anchored)
+        {
+            StepToGrips();
+            return;
+        }
         var d = boat.design;
         if (Rest.Seated(Pose))
         {
@@ -129,6 +133,51 @@ public partial class Sailor
 
     float edgePush;
 
+    public static Vector3 Shoulder(Vector3 eyes, Quaternion body, int i) => eyes + body * new Vector3(i == 0 ? -0.2f : 0.2f, -0.24f, -0.04f);
+
+    Vector3 ShoulderOf(Vector3 eyes, Quaternion body, int i) => robot != null ? robot.Shoulder(i, eyes, Quaternion.Euler(0f, body.eulerAngles.y + Body - yaw, 0f)) : Shoulder(eyes, body, i);
+
+    float ArmReach(int i) => robot != null ? robot.ArmLength(i) * 0.95f : Grips.Reach;
+
+    Vector3 Swayed()
+    {
+        var sway = Vector3.zero;
+        int n = 0;
+        foreach (var h in Holding)
+        {
+            if (h == null || h.grip != Grip.Oar) continue;
+            sway += h.Sway();
+            n++;
+        }
+        return n > 0 ? sway / n : Vector3.zero;
+    }
+
+    void StepToGrips()
+    {
+        var d = boat.design;
+        var eyes = boat.transform.TransformPoint(feet) + Vector3.up * (eyeHeight - lowered);
+        var body = Quaternion.Euler(0f, Heading(boat) + yaw, 0f);
+        var step = Vector3.zero;
+        float leans = 0f;
+        for (int i = 0; i < 2; i++)
+        {
+            var h = Holding[i];
+            if (h == null || h.carried) continue;
+            var shoulder = ShoulderOf(eyes, body, i);
+            var hand = h.HandAt(shoulder, ArmReach(i), true);
+            leans = Mathf.Max(leans, Grips.Lean(shoulder.y + (lowered - restLowered), hand.y, ArmReach(i)));
+            step += Grips.Step(shoulder, hand, ArmReach(i));
+        }
+        lean = leans;
+        if (step.sqrMagnitude < 1e-8f) return;
+        var local = boat.transform.InverseTransformVector(step);
+        local.y = 0f;
+        feet += Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step);
+        float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
+        feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
+        feet.x = Mathf.Clamp(feet.x, -half, half);
+    }
+
     [Header("Keeping your feet")]
     [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]
     public float slipRaft = 0.34f, slipHull = 0.5f;
@@ -139,6 +188,7 @@ public partial class Sailor
 
     void Clear()
     {
+        lean = 0f;
         HasTiller = Bailing = false;
         Steer = Throttle = OarPort = OarStarboard = Anchoring = 0f;
     }
@@ -163,6 +213,23 @@ public partial class Sailor
                 LookingAt = h;
             }
         }
+    }
+
+    public bool TestGrab(int i, Grip grip)
+    {
+        if (boat == null || Holding[i] != null) return false;
+        var h = boat.Handles.Find(x => x.grip == grip && x.HeldBy == null && System.Array.IndexOf(Holding, x) < 0);
+        if (h == null) return false;
+        Grab(i, h);
+        scripted.TakeHold(null, scripted.move);
+        scripted.HandsClosed(Holding[0] != null, Holding[1] != null);
+        return true;
+    }
+
+    public void TestLetGo()
+    {
+        for (int i = 0; i < 2; i++) LetGo(i);
+        scripted.HandsClosed(false, false);
     }
 
     void Grab(int i, Handle h)

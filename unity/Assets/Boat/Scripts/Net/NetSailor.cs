@@ -89,6 +89,14 @@ public class NetSailor : NetworkBehaviour, ICrew
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
     /// <summary>The boat it is on, or hanging on to the side of (null ashore or swimming).</summary>
     public Boat OnBoat => On;
+
+    public RobotBody Robot => robot;
+
+    public Handle HandleIn(int i)
+    {
+        int index = (hands.Value >> (i * 8) & 0xFF) - 1;
+        return On != null && index >= 0 && index < On.Handles.Count ? On.Handles[index] : null;
+    }
     /// <summary>(ICrew) where it stands on its boat's deck, as its own machine has it.</summary>
     public Vector3 Place => place.Value;
     /// <summary>Where its feet are in the world (off a boat its place is that already).</summary>
@@ -309,11 +317,30 @@ public class NetSailor : NetworkBehaviour, ICrew
         var pose = swims || state == 3 ? Rest.Pose.Up : Pose;
         bool edge = OnEdge && pose != Rest.Pose.Up;
         float up = on != null ? 1.0f : 1.6f, bodyYaw = pose == Rest.Pose.Lying || edge ? rest.Value.y + (yaw - shownYaw) : yaw;
-        shownLow = Mathf.Lerp(shownLow, up - Rest.Eyes(pose, on != null, up), k);
+        float leans = 0f;
+        if (robot != null && on != null)
+            for (int i = 0; i < 2; i++)
+            {
+                int index = (hands.Value >> (i * 8) & 0xFF) - 1;
+                var h = index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
+                if (h == null || h.carried) continue;
+                var shoulder = robot.Shoulder(i, Eyes, Quaternion.Euler(0f, bodyYaw, 0f));
+                float restLow = up - Rest.Eyes(pose, true, up);
+                leans = Mathf.Max(leans, Grips.Lean(shoulder.y + (shownLow - restLow), h.HandAt(shoulder, robot.ArmLength(i) * 0.95f, true).y, robot.ArmLength(i) * 0.95f));
+            }
+        shownLow = Mathf.Lerp(shownLow, up - Rest.Eyes(pose, on != null, up) + leans, k);
         shownBack = Mathf.Lerp(shownBack, Rest.Back(pose), k);
         var behind = Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.back * shownBack;
         if (on != null) behind = on.transform.TransformVector(Quaternion.Euler(0f, bodyYaw - yaw + shownYaw, 0f) * Vector3.back * shownBack);
-        var eyes = feet + Vector3.up * (up - shownLow) + behind;
+        var sway = Vector3.zero;
+        int oars = 0;
+        for (int i = 0; i < 2 && on != null; i++)
+            if (HandleIn(i) is Handle held && held.grip == Grip.Oar)
+            {
+                sway += held.Sway();
+                oars++;
+            }
+        var eyes = feet + Vector3.up * (up - shownLow) + behind + (oars > 0 ? sway / oars : Vector3.zero);
         Vector3 grip = feet;
         if (hangs)
         {
@@ -339,7 +366,14 @@ public class NetSailor : NetworkBehaviour, ICrew
             {
                 int index = (hands.Value >> (i * 8) & 0xFF) - 1;
                 var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
-                if (h != null && !h.carried) return h.transform.position;
+                if (h != null && !h.carried) return h.HandAt(robot.Shoulder(i, eyes, Quaternion.Euler(0f, bodyYaw, 0f)), robot.ArmLength(i) * 0.95f);
+                if (h != null && h.HeldBy == null)
+                {
+                    var bodyTurn = Quaternion.Euler(0f, bodyYaw, 0f);
+                    var carry = robot.Shoulder(i, eyes, bodyTurn) + bodyTurn * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - Grips.CarryOver, Grips.CarryAhead);
+                    h.transform.position = carry;
+                    return carry + Vector3.up * Grips.CarryOver;
+                }
                 // Carrying a part of the raft: both hands under it, as its owner's own body has them (Sailor).
                 if (Carrying != 0 && on == null && !swims) return eyes + turned * new Vector3(i == 0 ? -0.32f : 0.32f, -0.8f, 0.7f);
                 return null;

@@ -39,6 +39,7 @@
     <Compile Include="$(Game)Look/ForestShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/SwayPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Grip.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/Grips.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/OwnRaftPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorIntent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ScriptedIntent.cs" Link="Game/%(Filename)%(Extension)" />

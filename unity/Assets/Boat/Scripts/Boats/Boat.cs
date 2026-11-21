@@ -703,6 +703,47 @@ public class Boat : MonoBehaviour
         bilgeVisual.localScale = new Vector3(width * level * 0.9f, length * 0.9f, 1f);
     }
 
+    public (Vector3 a, Vector3 b, float worked) GripLine(Handle h, bool atRest = false)
+    {
+        var at = h.transform.position;
+        switch (h.grip)
+        {
+            case Grip.Tiller:
+                return (tillerVisual != null ? tillerVisual.TransformPoint(new Vector3(0f, 0f, 0.4f * HandleSize)) : at, at, 0f);
+            case Grip.Oar:
+            {
+                var oar = h.transform.parent;
+                var inboard = new Vector3(-h.side, 0f, 0f);
+                if (atRest) return (oar.parent.TransformPoint(oar.localPosition + h.Rest + inboard * (h.paddle ? PaddleLoom : OarLoom)), oar.parent.TransformPoint(oar.localPosition + h.Rest - inboard * 0.2f), 0f);
+                return (oar.TransformPoint(h.Rest + inboard * (h.paddle ? PaddleLoom : OarLoom)), oar.TransformPoint(h.Rest - inboard * 0.2f), 0f);
+            }
+            case Grip.Sheet:
+            {
+                var clew = sheetLine != null ? sheetLine.GetPosition(1) : at;
+                return (at, Vector3.Lerp(at, clew, 0.6f), Sail != null ? Sail.sheet * 0.02f : 0f);
+            }
+            case Grip.Halyard:
+            {
+                var look = h.transform.parent;
+                return (look.TransformPoint(h.Rest - new Vector3(0f, 0.45f, 0f)), look.TransformPoint(h.Rest + new Vector3(0f, 1.1f, 0f)), Sail != null ? Sail.set * SailHeight : 0f);
+            }
+            case Grip.Anchor:
+            {
+                var anchor = Anchor;
+                if (anchor == null || anchor.Out <= 0f) return (at, at, 0f);
+                var toStone = anchor.Stone - at;
+                return (at, at + (toStone.sqrMagnitude > 1e-4f ? toStone.normalized : transform.forward) * 0.9f, anchor.Out);
+            }
+            default:
+                var held = at + Vector3.up * Grips.CarryOver;
+                return (held, held, 0f);
+        }
+    }
+
+    const float OarLoom = 0.45f, PaddleLoom = 0.15f;
+
+    float HandleSize => Mathf.Clamp(design.length / 6f, 0.7f, 1.6f);
+
     // The tiller swings with the rudder; an oar sweeps with the stroke while it's pulled; the sheet runs
     // from its hand to the boom's end.
     void ShowHandles()
@@ -935,7 +976,7 @@ public class Boat : MonoBehaviour
         if (design.rowers <= 0 && design.sailArea <= 0f) return; // a float: nothing to hold
         float half = design.length * 0.5f, floor = design.awash ? 0.05f : -design.depth * 0.6f;
         float beamHalf = HullShape.HalfWidth(design, 0f);
-        float size = Mathf.Clamp(design.length / 6f, 0.7f, 1.6f);
+        float size = HandleSize;
 
         // The tiller: a bar forward from the sternpost, turning with the rudder; held at its end.
         var pivot = new GameObject("Tiller").transform;
@@ -1139,6 +1180,7 @@ public class Boat : MonoBehaviour
         h.grip = grip;
         h.side = side;
         h.Rest = at;
+        h.Boat = this;
         Handles.Add(h);
         return h;
     }

@@ -21,6 +21,25 @@ public class Handle : MonoBehaviour
     /// <summary>Where it rests on the boat (local), for a carried thing put down.</summary>
     public Vector3 Rest { get; set; }
 
+    public Boat Boat { get; set; }
+
+    public Vector3 Sway()
+    {
+        if (Boat == null || grip != Grip.Oar) return Vector3.zero;
+        var (a, _, _) = Boat.GripLine(this);
+        var (ra, _, _) = Boat.GripLine(this, true);
+        var d = a - ra;
+        d.y = 0f;
+        return d * Grips.Sway;
+    }
+
+    public Vector3 HandAt(Vector3 shoulder, float reach = Grips.Reach, bool atRest = false)
+    {
+        if (Boat == null) return transform.position;
+        var (a, b, worked) = Boat.GripLine(this, atRest);
+        return Grips.Hand(Grips.Of(grip), a, b, shoulder, worked, reach);
+    }
+
     public string Label => grip switch
     {
         Grip.Oar => (side < 0 ? "port " : "starboard ") + (paddle ? "paddle" : "oar"),
