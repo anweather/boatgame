@@ -5273,3 +5273,61 @@ entry is in `docs/backlog/README.md`.
   Editor's Mono `"R"` does not always read back to the same double (two of 29,944 were 1 ulp off): compare numbers
   by their bits. The first `landing.mjs save` ran out of time: the gust struck 108 m from the dock (36 s) and the
   mast held; the second broke it at the same place. The Editor's physics runs in real time.
+
+## B173 The save as a plain snapshot: the batch's checks (2026-11-20, Done, the PC, with T21 and B175)
+- Did: the batch's slow checks on the save, and one fix in its own commit: `SaveTests.TheCoresNumbersAreUnitys`
+  failed after the PC restarted (342 of 39,907 numbers written otherwise by Unity than by the core, 14 beyond the last
+  digit). Unity's last digit comes from memory read past RapidJSON's table of powers of ten, and that memory differs
+  from one Editor run to the next, so no constant can match it always. The test is now
+  `TheCoresNumbersReadBackAsUnitys`: each number the core writes reads back (by `JsonUtility`) within 2 steps of the
+  last bit of what Unity's own text reads back to. It passes; `Save/CLAUDE.md` says why.
+- Proved: the Editor's suite (all 67 classes with `--all`, 12.6 min, and the 23 Unity-only classes), `dotnet test core`
+  396 and its long set 40, both scripted runs' hashes unchanged, two players (21 moments, the raft at most 0.64 m apart).
+- Layers: lint, compile, Editor suite (`--all` and default), core and its long set, quick and full scripted runs, build
+  and two players (saves). `landing.mjs save` not run again (B173's own run passed; nothing in the save changed since).
+- Not proved: that a save is byte for byte the same text from the core and from Unity in every Editor run; it is not.
+- Found on the way: `JsonUtility` itself does not keep a double whole: Unity's own text read back to a different double
+  for 143 of the 342 (at most 2 steps of the last bit). A saved world clock can come back a hair off.
+- For the user: B173 promised "numbers written exactly as JsonUtility does"; that holds only within one Editor run.
+  Is "reads back within 2 steps of the last bit" enough, or should the save write numbers itself (the core's text
+  in the game too, so the file is the same everywhere)?
+
+## T21 Faster checks (2026-11-20, Done, the PC, with B173 and B175)
+- Did: ran the half-built runner in the Editor and timed it; filled the docs' times; tried the core's long tests side
+  by side and kept them one at a time.
+- Proved: the Editor's default run before (one call, 66 classes and every long test) 12.2 min with a fresh Editor;
+  after, 23 of 67 classes in 0.6 min (0.5 again after the rebase), `--all` all 67 in 12.6 min, all passing.
+  `dotnet test core` long set before 19.0 min (40 tests passed). Side by side (NUnit `Parallelizable` by fixture, the
+  pace- and kind-changing fixtures alone) it was slower, past 31 min with one core busy, and was stopped: the weather's
+  caches are `[ThreadStatic]`, so each worker builds them again. So the long set's "after" is the same as before, and
+  every table the same by being the same code. The docs say the new rule (`docs/backlog/README.md`, `tools/CLAUDE.md`).
+- Layers: lint, tool tests (87), the Editor suite both ways, the core and its long set.
+- Not proved: `tools/stack.mjs bisect` on a real regression (no bisect was needed in this batch).
+- Found on the way: on the PC the plain `dotnet test core` now takes 4.4 min (the docs say under a minute) and the long
+  set 19 min (the docs say about 7): worth a look at what grew.
+- For the user: nothing.
+
+## B175 The world's radius as one dial (2026-11-20, Done, the PC, with B173 and T21)
+- Did: the drafts moved into the code: `IWorldShape` with `SphereWorld` and `FlatWorld`, `WorldShapes` and its dial
+  `worldRadiusKm` (the storms' row beside the swell, 0 flat, 0.5 to 20,000 km, the earth's by default; `pace.json`,
+  `-world-radius-km`, the debug panel, a save). `Reach.Horizon` and so the far shapes' reach read it; the shaders read
+  one value, `_WorldShape` (`Air.hlsl`'s `WorldBend` and `WorldShell`, `Sea.shader`, `Sky.shader`, `SkyCommon.hlsl`'s
+  clouds), written by `AirInPlay`. The sky's black below the sea (`CloudFeature.SeaHidesBelow`) now allows for the drop,
+  or a small world showed a black band at its horizon. `tools/sky.mjs` takes `world=<km>` or `world=flat` in a view.
+- Proved: `WorldShapeTests` (core, 7): the earth's sphere bends and finds horizons as before to the bit, flat none, a
+  pace or a save without the dial reads the earth's; the reach table (from the raft, 2 m, clear air): at 6,371 km a 3 m
+  island 11.2 km, 10 m 16.3, 30 m 24.6, 100 m 40 (the cap); at 600 km 3.4, 5.0, 7.5, 12.5; at 38 km 0.9, 1.3, 1.9, 3.1;
+  flat 40 for all; from the home hill (28.7 m) at 600 km 7.8 to 16.8 km. The quick run's hash unchanged at the default
+  (b73840736f9f), the full run's too (0640dfe896f4). Frame rate on the sea views against the tip, one run each:
+  fair-sea 341.5 against 341.2, aboard-fair 361.3 against 367.8, sunset 266.2 against 269.7, storm-far 339.6 against
+  341.3 (all within 2%). Pictures: `docs/backlog/pictures/B175/` (the sheet: raft and home hill, a low and a high island,
+  at 6,371, 600, 38 km and flat; `tools/world-radius-views.txt`).
+- Layers: lint, compile, the Editor suite, core and long set, quick and full runs, build and two players, frame rate.
+- Not proved: how it looks in play when the dial is moved live; the islands' building distances were not made to follow
+  the horizon (no pop seen in the pictures; not looked for at 0.5 to 1 km).
+- Found on the way: damp air hides nothing sooner than clear air in `Reach.AirSeenTo` (both reach the 40 km cap):
+  only rain or fog shorten the reach. On a small world the clouds' shell is small too and the clouds bunch overhead
+  (the 38 km pictures); the sky's own air (`Atmosphere`) stays the earth's. From the home hill at 38 km the cay's far
+  shape shows a pale box round it.
+- For the user: which radius? The pictures show 6,371 (as now), 600 (the "low ones hidden": a 10 m island from the raft
+  at 5 km) and 38 km (the map's own sphere: hull-down within a kilometre).
