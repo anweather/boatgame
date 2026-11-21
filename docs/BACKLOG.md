@@ -32,6 +32,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | ready | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
 | T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | ready | builder (pc) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
 | T21 | Faster checks: Unity runs only the tests that need Unity, the long ones once in the core (the user) | S | done | builder (pc) |  |  | `docs/backlog/T21-faster-checks.md` |
+| T22 | The crossing tool's fixes: a whole mast each leg, the film at a clear hour past the mast (found by B155) | S | ready | builder (mac) |  |  | `docs/backlog/T22-crossing-tool-fixes.md` |
 | T08 | The weather and the sea's numbers run without Unity (a .NET build of the pure code), so machines without Unity can work on them | M | done | builder (mac) |  |  | `docs/backlog/T08-the-weather-without-unity.md` |
 | T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | done | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
 | T06 | The frame-rate check's views fix their own weather, so a change to when storms come does not change what they draw (B55's island view lost 7.7% only because its sky cleared) | S | done | builder (pc) |  |  | `docs/backlog/T06-bench-views-hold-the-weather.md` |
@@ -74,6 +75,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B138 | The setting sun breaks through under a storm: where the horizon is clear, its light floods in under the deck (the user) | S | done | builder (pc) | B127, B139 |  | `docs/backlog/B138-the-sun-breaks-through-under-a-storm.md` |
 | B146 | No hard-sided sectors along the horizon: the haze's colour changes smoothly with bearing (found checking B139) | S | done | builder (pc) |  |  | `docs/backlog/B146-no-hard-sectors-on-the-horizon.md` |
 | B180 | A raft's position goes NaN in a two-player game: find why and mend it (found by B152) | S | done | builder (mac) |  |  | `docs/backlog/B180-a-raft-reads-nan-in-two-players.md` |
+| B183 | The woven sail breaks the raft's mast in a moderate breeze: it should hold to a strong wind, with a warning first (found by B155) | S | ready | builder (mac) |  |  | `docs/backlog/B183-the-woven-sail-breaks-the-mast-too-soon.md` |
 | B156 | The storm sea's green only in thin backlit crests, not wide emerald patches (found on B144's pictures) | S | done | builder (pc) | B144 |  | `docs/backlog/B156-storm-green-only-in-thin-crests.md` |
 | B157 | Storm seas in long ridges, not lumps (the storm sea study) | S | done | builder (cloud) | B141 |  | `docs/backlog/B157-storm-seas-in-long-ridges-not-lumps.md` |
 | B158 | Storm waves come in sets (the storm sea study) | M | done | builder (cloud) | B157 |  | `docs/backlog/B158-storm-waves-come-in-sets.md` |
@@ -217,7 +219,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B152 | Timber and resin to gather and bring home (the second island) | M | done | builder (mac) | B150, B180 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |
 | B153 | The village builds the canoe from what is brought (the second island) | M | done | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
-| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | blocked | builder (mac) | B147, B148 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
+| D05 | How the crew gets to the forest island against the wind: the canoe, oars, the dawn breeze, or the island moved off the wind (found by B155) | S | decide | user |  |  |  |
+| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | blocked | builder (mac) | B147, B148, D05, B183 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | doing | builder (cloud) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (pc) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
 | B164 | Every island seen far off through its own haze, not lost in the fog at 2 km (found by B148) | S | done | builder (pc) | B148 |  | `docs/backlog/B164-every-island-seen-through-its-own-haze.md` |
