@@ -5476,3 +5476,27 @@ entry is in `docs/backlog/README.md`.
   stopped by `tour.mjs`'s 900 s limit for the run before 15 (washed up) and 16 (the two sails); the Mac's kept full
   run (`tools/tour.mac.txt`) is from B60, so there is no recent line to hold them against. Left as it was.
 - Bisect: nothing failed but the save tests, mended in their own commit.
+
+## B177 The trees answer the wind's strength (2026-11-20, Done, the PC)
+- Did: `SwayPlan` became a ladder by the wind's level (`SeaWeather.Speeds`, calm to hurricane, eased between): the
+  trunks' lean and swing, how far round to leeward the fronds are swept, and the flutter on top. A frond's vertex now
+  carries its crown and the way it grew (uv4, `SwayPlan.Crown`), so the whole frond turns to the lee side and flattens
+  there (`Swept`, the same in `Sway.hlsl`); the forest's crowns take the same lean and flutter. A first try turned each
+  vertex by its own angle and tore fronds lying upwind in two (bare-looking palms in a gale); fixed before the films,
+  with a test that two leaflets either side of such a frond stay 10 cm apart.
+- Proved: `SwayPlanTests` (core and Editor, 9) prints a level a line: a 10 m palm's top leans 0, 0.03, 0.12, 0.30,
+  0.65, 1.0, 1.3 m (calm, light, fresh, strong, gale, storm, hurricane) and swings 0, 0.03, 0.08, 0.16, 0.30, 0.45,
+  0.55 m either side; a frond swept 0, 7, 27, 76, 140, 162, 171 degrees round to leeward; in a gale, a storm and a
+  hurricane every frond, whichever way it grew, ends on the lee side of its crown. Films (calm, light breeze, fresh
+  breeze, gale, great storm, 4 s each in that order; each piece named by its level), before and after, the home grove
+  (`--at -10,7,345 --yaw 148`) and the forest's edge from the cove (`--at 2623,1.7,5968 --yaw 116`): in the PC's
+  scratch folder (named in the report); stills, `docs/backlog/pictures/B177/grove-before-after.jpg`. Frame rate
+  against the tip (a29e621): island 270.0 (273.0), island-ashore 343.7 (348.9), forest-under 292.9 (297.8),
+  forest-sea 264.4 (264.1), within 2%.
+- Layers: lint, compile, the Editor's default suite, core SwayPlanTests, the shaders compile, the quick run (its hash
+  moved with the Mac's canoe, re-recorded in its own commit; B177 changes only drawing), frame rate, films.
+- Not proved: how it looks to the user; the forest's edge film is dark (the cove at 11 h in a grey sky) and its crowns'
+  motion is hard to see there.
+- Found on the way: ffmpeg's drawtext crashes on this PC, so the films carry no caption; the film tool's
+  `--storm 0 --sheet 0` still gives a grey sky at clock 2400.
+- For the user: do the gale and the great storm read right (trunks bent over, every frond blown to one side)?
