@@ -48,7 +48,9 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   two thirds steps on), its bearing round the pole from the seed.
   `NightStars.Scatter(seed)` is `Sky.shader`'s two sheets of stars worked out
   on the CPU (`StarHash`, `StarSheet`): change one, change the other.
-  `NightStars.ToWorld` turns a star by the day as `Sky.NightSky` does.
+  `NightStars.ToWorld` turns a star by the day as `Sky.NightSky` does: the same way as the sun, rising in the
+  east and setting in the west (B188; before, the sky turned backward, the stars rising in the west).
+  `NightSkyTests.TheStarsTurnTheSameWayAsTheSun` holds a star set on the sun to it through a day.
   `Sky.SunRiseAndSet(day, latitude, yearDays)` gives the hours and bearings of
   sunrise and sunset (6 h at 90 degrees, 18 h at 270 while `SeasonTilt` is 0),
   `Sky.SunBearingAt(altitude, rising, latitude)` the disc's bearing a few

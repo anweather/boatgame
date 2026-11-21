@@ -168,4 +168,34 @@ public class NightSkyTests
         for (float hour = 0f; hour < 24f; hour += 1.5f)
             Assert.Less(Vector3.Distance(Sky.SunDirection(hour, Latitude), Sky.SunDirection(hour, Latitude, 0f)), 1e-5f);
     }
+
+    [Test]
+    public void TheStarsTurnTheSameWayAsTheSun()
+    {
+        for (int k = 0; k < 24; k++)
+        {
+            float hour = k + 0.5f;
+            const double day = 3.0;
+            var sunNow = Sky.SunDirection(hour, Latitude);
+            var sunLater = Sky.SunDirection(hour + 0.25f, Latitude);
+            var star = NightStars.Turn(sunNow, NightStars.Pole(Latitude), -NightStars.Turned(day + hour / 24.0, YearDays));
+            var starNow = NightStars.ToWorld(star, day + hour / 24.0, Latitude, YearDays);
+            var starLater = NightStars.ToWorld(star, day + (hour + 0.25f) / 24.0, Latitude, YearDays);
+            Assert.Less(NightStars.Apart(starNow, sunNow), 0.01f);
+            Assert.Less(NightStars.Apart(starLater, sunLater), 0.1f, $"at {hour} h the star beside the sun parts from it");
+        }
+        var east = NightStars.Turn(new Vector3(1f, 0f, 0f), NightStars.Pole(Latitude), -NightStars.Turned(0.0, YearDays));
+        Assert.Greater(NightStars.Altitude(NightStars.ToWorld(east, 0.02, Latitude, YearDays)), 1f, "a star on the east horizon rises");
+    }
+
+    [Test]
+    public void TheDrawnStarsTurnAsThePlanSays()
+    {
+        float turned = NightStars.Turned(5.3, YearDays);
+        var pole = NightStars.Pole(Latitude);
+        var toStars = Quaternion.AngleAxis(-turned, pole);
+        var star = new Vector3(0.3f, 0.5f, -0.81f).normalized;
+        var world = NightStars.ToWorld(star, 5.3, Latitude, YearDays);
+        Assert.Less(NightStars.Apart(toStars * world, star), 0.01f);
+    }
 }

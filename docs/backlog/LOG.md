@@ -5917,3 +5917,20 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint; compile; `tests.mjs --only AirTests`; the batch's.
 - For the user: how damp must the air be before the fire wears a halo? Now it starts in humid air (humidity over
   about 0.5) and is full at 0.9.
+
+## B188 The stars turn the same way as the sun (2026-11-21, Done, the PC)
+- Did: the stars' sphere turned backward about the pole: a star on the eastern horizon sank and one in the west
+  rose. The turn's sign is mended in both places it is made (`Sky.NightSky`, the matrix the shader turns the stars
+  by, and `NightStars.ToWorld`, the plan's copy), so the stars rise in the east and set in the west as the sun
+  does, a little faster than it (once more a year, as before).
+- Proved: `NightSkyTests.TheStarsTurnTheSameWayAsTheSun` (a star set where the sun is stays within 0.1 degree of
+  it 15 minutes on, at every hour; a star on the east horizon is over 1 degree up half an hour later) and
+  `TheDrawnStarsTurnAsThePlanSays`; both fail on the code before. The pole star's tests (still within a degree all
+  night) pass unchanged. Films, a night from 18 h to 6 h a frame every 15 minutes, 8 frames a second:
+  `docs/backlog/pictures/B188/` (east, before on top: the stars now climb out of the east; after, west on top and
+  north below).
+- Not proved: the second test checks a copy of `Sky.NightSky`'s matrix, not the method itself (it needs the
+  engine's `Matrix4x4.Rotate`); the films show it drawn. The pole star cannot be told apart by eye in the north
+  film (the shader draws one pole star with no pointers yet, as before).
+- Layers: lint; compile; `dotnet test core` NightSkyTests; the batch's.
+- For the user: none.

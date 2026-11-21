@@ -128,7 +128,7 @@ public partial class Sky : MonoBehaviour
         // The stars' sphere: turned about the pole once a day and once more a year.
         var pole = new Vector3(0f, Mathf.Sin(latitude * Mathf.Deg2Rad), Mathf.Cos(latitude * Mathf.Deg2Rad));
         float turned = (float)((days * (1.0 + 1.0 / yearDays)) % 1.0) * 360f;
-        var toStars = Matrix4x4.Rotate(Quaternion.AngleAxis(turned, pole));
+        var toStars = Matrix4x4.Rotate(Quaternion.AngleAxis(-turned, pole));
         SetV(StarXId, toStars.GetRow(0));
         SetV(StarYId, toStars.GetRow(1));
         SetV(StarZId, toStars.GetRow(2));

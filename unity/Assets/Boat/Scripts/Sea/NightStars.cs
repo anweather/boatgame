@@ -36,7 +36,7 @@ public static class NightStars
 
     public static float Turned(double days, float yearDays) => (float)((days * (1.0 + 1.0 / yearDays)) % 1.0) * 360f;
 
-    public static Vector3 ToWorld(Vector3 star, double days, float latitude, float yearDays) => Turn(star, Pole(latitude), -Turned(days, yearDays));
+    public static Vector3 ToWorld(Vector3 star, double days, float latitude, float yearDays) => Turn(star, Pole(latitude), Turned(days, yearDays));
 
     public static Vector3 Turn(Vector3 v, Vector3 axis, float degrees)
     {
