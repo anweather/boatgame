@@ -26,7 +26,7 @@ const fields = (weather) => (weather ?? '').replace(stormPart, '').replace(flash
 
 export function worldKm(weather) {
   const m = (weather ?? '').match(worldPart);
-  return m ? (m[2] === 'flat' ? '0f' : `${m[2]}f`) : 'WorldShapes.EarthKm';
+  return m ? (m[2] === 'flat' ? '0f' : `${m[2]}f`) : 'WorldShapes.NewGameKm';
 }
 
 export function fog(weather) {

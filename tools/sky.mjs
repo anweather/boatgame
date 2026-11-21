@@ -16,7 +16,7 @@ const usage = `node tools/sky.mjs <folder> [views file] [--stop]
     with flash=<km>@<bearing> (or bolt=, a strike on the sea) a lightning flash held at full strength that far off that way,
     600 m over the cloud base (Lightning.Held); flash=off: none; the clock's own flashes are not drawn while either is given
     with fog=<0 to 1> a fog bank held over the camera at that amount (Sky.heldFog)
-    with world=<km> (or world=flat) the world's radius in the drawing (B175, WorldShapes.RadiusKm; the earth's when not given)
+    with world=<km> (or world=flat) the world's radius in the drawing (B175, WorldShapes.RadiusKm; a new game's 600 km when not given, T27)
   --stop leaves Play mode stopped (default: left running, for more shots).
   --air also writes air.txt in the folder: the air each view was drawn in, as the shaders get it (the scene's fog
     density and colour, _FarAir, _FogLook, _StormMurk), to the last bit, to compare two runs (B166).`;
@@ -42,6 +42,7 @@ var sb = new System.Text.StringBuilder();
 foreach (var n in new[]{"Boat/Sky","Hidden/Boat/Cloud Pass"}) foreach (var m in UnityEditor.ShaderUtil.GetShaderMessages(UnityEngine.Shader.Find(n))) if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) sb.Append(n + ": " + m.message + " (" + m.line + "); ");
 return sb.Length == 0 ? "shaders ok" : sb.ToString();`));
   await editor.play({ when: 'UnityEngine.Application.isPlaying && UnityEngine.Time.time > 2' });
+  const worldBefore = await r('return Pace.Settings[WorldShapes.RadiusKm].ToString(System.Globalization.CultureInfo.InvariantCulture);');
   await r(`var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false); h.overview.enabled = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
 Sky.Instance.driveSea = false; return 1;`);
@@ -64,5 +65,6 @@ var c = UnityEngine.RenderSettings.fogColor; var sky = UnityEngine.RenderSetting
 return "density " + f(UnityEngine.RenderSettings.fogDensity) + " colour " + w(new UnityEngine.Vector4(c.r, c.g, c.b, c.a)) + " farAir " + w(UnityEngine.Shader.GetGlobalVector("_FarAir")) + " fogLook " + w(UnityEngine.Shader.GetGlobalVector("_FogLook")) + " murk " + f(UnityEngine.Shader.GetGlobalFloat("_StormMurk")) + " skyMurk " + f(sky != null ? sky.GetFloat("_StormMurk") : -1f);`)}
 `);
   }
+  await r(`var wp = Pace.Settings; wp[WorldShapes.RadiusKm] = ${worldBefore.replace(/"/g, '')}f; Pace.Change(wp); return 1;`);
   if (stop === '--stop') { await r('GameClock.Source = null; Sky.Instance.held = null; Sky.Instance.heldFog = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
 } catch (e) { editor.fail(e); }

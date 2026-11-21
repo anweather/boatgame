@@ -6308,4 +6308,26 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint; the tools' tests (95); the seven films. No game code.
 - Found on the way: `Islands.Eyes` throws a NullReferenceException in edit mode when the Scene view has no camera
   (`Islands.cs:345`, `scene.camera`), 12 in the console after Play mode stops; `crossing.mjs` counts them as errors.
+## T27 The picture tools draw the world players get, and leave the tree clean (2026-11-21, Done, the PC)
+- Did: a view with no `world=` is drawn at the 600 km a new game gets (`WorldShapes.NewGameKm`, `tools/lib/views.mjs`),
+  not the earth's 6,371 km, and `sky.mjs` puts the world dial back as it found it when done. The other picture and film
+  tools never set the dial and draw the pace's own, 600 km (no `pace.json` in the Editor's save folder). The build's
+  version (`WindowsBuild.Version`, 0.0.8) is now the one `ProjectSettings.asset` keeps (it said 0.0.5, so every build
+  rewrote it), and `tools/build-version.test.mjs` holds the two together.
+- Proved: the hill's view at noon by `sky.mjs` on the defaults against `world=600`: 12,985 of 921,600 pixels differ,
+  fewer than the same view taken twice (30,389, the clouds' frame-to-frame noise); against `world=6371` (what the
+  tools drew before) 120,700 differ. `Pace.Settings[RadiusKm]` in the Editor, as a new game starts, 600.
+  `git status` clean after `build.mjs` (it had been `ProjectSettings.asset`'s version alone) and after two Editor
+  openings. `Sky.mat`'s `_CirrusCover` drift is gone already: the property left the sky shader's list (b5054a8,
+  2026-11-14), so a value set on the material and saved (`SetFloat(0.5)`, `SaveAssets`) leaves the file at 0.85; the
+  gotcha is out of `unity/CLAUDE.md`, `editor-driving.md` and `sky-and-light.md`.
+- The Mac's `reopen.mjs` (T26) proved on the PC: the Editor closed by `reopen.mjs close`, a stale
+  `unity/Temp/__Backupscenes` (a file two hours old) put in place, `reopen.mjs open`: "a stale scene backup set aside:
+  ...\boatgame-scene-backups\__Backupscenes-20261121T144342Z", the Editor answering in 15 s. A plain `restart` with
+  the backup planted before the close: the Editor's own clean quit removes the folder, so nothing to set aside (18 s).
+- Layers: lint, the tools' tests (96), compile; pictures; the rest in the batch.
+- Not proved: the Mac's build (it may set more player settings for the Mac; `git status` after a Mac build will say).
+  Pictures: `docs/backlog/pictures/T27/` (the hill's view, before at 6,371 km and after at 600).
+- Found on the way: views files tuned at the earth's radius (B185's horizon views among them) now draw at 600 km;
+  any that need the earth say `world=6371`.
 - For the user: none.

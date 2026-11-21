@@ -509,8 +509,8 @@ recompile (blocky clouds, the sea without its sky): run it again.
 
 ## Gotchas
 
-- **`Sky.mat` drifts:** the Editor rewrites `_CirrusCover` in `Sky.mat` each
-  time it opens. Never commit that change.
+- **`Sky.mat` no longer drifts** (T27): `_CirrusCover` left the sky shader's properties (b5054a8), so
+  the stale value in the file is never written; set on the material and saved, the file keeps 0.85.
 - **A shader array keeps its first size:** Unity fixes a global array's
   length the first time it is set, until the Editor restarts (a warning in the
   console, "exceeds previous array size"). After growing one, rename it.

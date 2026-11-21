@@ -84,8 +84,9 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   (`taskkill //PID <pid> //F`), never by name; then `node tools/reopen.mjs open`
   (it sets a stale `unity/Temp/__Backupscenes` aside, which else hangs the next
   Editor on "Recovering Scene Backups"). `reopen.mjs restart` does both.
-- **The Editor rewrites `_CirrusCover` in `Sky.mat`** each time it opens:
-  never commit that change.
+- **A build or an Editor opening leaves the tree clean** (T27): a changed file after
+  either is a fault. A new `WindowsBuild.Version` goes in with `bundleVersion` in
+  `ProjectSettings.asset` (`tools/build-version.test.mjs`).
 - **PowerShell drops an empty `""` argument:** run such commands from Bash.
 - **`unity command test run` never returns** here: use `tools/tests.mjs`.
 - **A build starts wrecked on the starting island; the Editor and the tools

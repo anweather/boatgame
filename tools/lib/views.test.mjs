@@ -25,11 +25,11 @@ test('a fog part holds a fog and leaves the weather fields alone', () => {
   assert.equal(forced('fog=1'), 'null');
 });
 
-test('a world part sets the radius in km, flat is 0, none the earth, and leaves the weather fields alone', () => {
+test('a world part sets the radius in km, flat is 0, none the 600 km a new game gets (T27), and leaves the weather fields alone', () => {
   assert.equal(worldKm('humidity=0.25,world=600'), '600f');
   assert.equal(worldKm('world=0.5,humidity=0.25'), '0.5f');
   assert.equal(worldKm('humidity=0.25,world=flat'), '0f');
-  assert.equal(worldKm('humidity=0.25'), 'WorldShapes.EarthKm');
+  assert.equal(worldKm('humidity=0.25'), 'WorldShapes.NewGameKm');
   assert.equal(forced('humidity=0.25,world=38'), 'new WeatherCells.Local { humidity=0.25f }');
   assert.equal(forced('world=flat'), 'null');
 });
