@@ -5738,3 +5738,125 @@ entry is in `docs/backlog/README.md`.
   The kept runs are in their own commit.
 - For the user: before, the tiller sprang back to the middle as soon as you let go of A or D; now it stays where
   you leave it. Is that right while you hold it too, or should it spring back while held and stay only when let go?
+
+## B183 The woven sail's mast holds to a strong wind (2026-11-21, Done, the Mac; in the batch with T22 and B155)
+
+- Cause: the raft's mast is sized to its own 12 m2 sail (`BoatDesign.MastStrength`: the sail stalled square across
+  a wind of 19.4 m/s), and B10 left it so under the woven sail (18 m2, half again the push). The woven sail's most
+  bending reached the limit at 15.8 m/s of apparent wind: short of wind level 4 steady, about 3.3 in its gusts, and
+  less held still (aground or tied, the wind's full push) or rolling in a sea, which is how it broke at 2.7 in B155.
+- Mend: the village steps the woven sail on a mast sized for it (`BoatDesign.MastStrengthUnder(SailCloth.Woven)`,
+  `WovenMastHoldsWind` 36 m/s; `BoatStep.MastStrength`, set by `Boat.Fit` and `CoreBoat.Fit`): 34506 N m against
+  6665. The mast creaks from 0.55 of its limit (`SeaSound`, as before; the debug panel's strain turns yellow at 0.6
+  and red at 0.8): the warning sign. The old sail and its mast are as they were, so the first trip's gust (forced by
+  `Castaway`, B39) is untouched.
+- Proved: `core/Tests/MastTests.cs`. The table (the sail's most bending, stalled square across the wind at the
+  level's speed and the usual gusts at their strongest, 1.21; levels 7 and 8 are the wind table's top, 37 m/s):
+
+  | level | wind m/s (gusts) | own sail: load N m, limit | woven before: load, limit | woven after: load, limit |
+  |---|---|---|---|---|
+  | 1 | 4 (4.8) | 416, 6665 holds | 624, 6665 holds | 624, 34506 holds |
+  | 2 | 8 (9.7) | 1665 holds | 2497 holds | 2497 holds |
+  | 3 | 13 (15.7) | 4396 holds | 6594 holds (99%) | 6594 holds |
+  | 4 | 20 (24.2) | 10405 breaks | 15608 breaks | 15608 holds |
+  | 5 | 28 (33.9) | 20394 breaks | 30591 breaks | 30591 holds (89%) |
+  | 6 to 8 | 37 (44.8) | 35611 breaks | 53417 breaks | 53417 breaks |
+
+  The raft in the core's sea and gusts under the woven sail: sailing across a wind level 2.7 for 2 min, the mast's
+  strain at most 0.13 (no creak); held by the bow at wind level 5, 0.63: it creaks and holds; the old sail held so
+  breaks at 2.9 s, as before. Without the mend three of the four tests fail (the table's level 5, the held raft at
+  level 5 broken, the creak at 2.7). In the Editor, `polar.mjs Raft --woven`: wind level 2.7 the mast's strain at
+  most 9% (47% before, by the limit's ratio), level 4 26%, level 5 35% (the raft itself capsizes at level 4 and 5
+  across and off the wind: the sail, not the mast, is then the danger). The Editor's PartsTests and LoomTests pass.
+- Layers: lint; compile; the Editor's PartsTests, LoomTests; `dotnet test core` (MastTests); polar.mjs. The quick
+  scripted run (the first trip's gust breaks the mast) and the rest once for the batch.
+- Not proved: whether the creak reads as a warning to a player (ears).
+- For the user: the woven sail's mast now holds to wind level 5, where the raft itself is already capsizing under a
+  full sail; is that the strong wind you meant, or should it break lower (level 4.5)?
+
+## T22 The crossing tool's fixes (2026-11-21, Done, the Mac; in the batch with B183 and B155)
+
+- Did: `tools/crossing.mjs` steps a new mast before each leg if the last one broke (`Boat.StepMast`) and says so
+  in a line per leg; before its film it moves the world's clock on to the first clear hour of the next two days at
+  the crossing's middle by the weather ahead (`WeatherAhead.At`, the call `weather.mjs` makes: the sun over 0.3, no
+  storm or fog, the air clear to 1.5 times the island's distance) and films from the bow looking at the forest
+  island, so the mast is behind the eye.
+- Proved (on B183, the raft under the woven sail, `--most 900`): "ok out: the leg starts with the mast whole True,
+  the sail 18 m2 set 1.00" and "ok home: the leg starts with the mast whole True" (the raft did not reach the island
+  either way, as B155 found: 15 min each, the out leg capsized at wind level 3.5). The film (`--only film`): "the
+  film's hour ... 13.2 h, 300 s on; the air clear to 30000 m against the island 3073 m off, storm 0.00, the sun
+  0.92 up"; "the view from the bow, past the mast: the mast 133 deg off the view's middle (the view 60 deg high),
+  the forest island's landing 0 deg off it". First frame, turned the right way up:
+  `docs/backlog/pictures/T22/film-first-frame.jpg` (the forest island on the horizon in the middle, no mast).
+- Layers: lint; the tools' tests (89); compile (the tool's C#); the tool run twice. The rest once for the batch.
+- Not proved: whether the film's island reads as "coming into sight" to a person (eyes); B155's film is from the canoe.
+- Found on the way: (1) the film's frames come out upside down on the Mac (`FrameMeter`'s
+  `CaptureScreenshotIntoRenderTexture` on Metal; its own comment says so); turned over with `sips -f vertical` for
+  pictures, noted in `Land/CLAUDE.md`. (2) "Render Graph Execution error" in the console around starting and
+  stopping Play mode (6 to 8 a run), as found before (LOG line about B62): the tool's error check fails on them.
+  (3) Stopping the Editor with SIGTERM left `Temp/__Backupscenes` from the night before, and the relaunched Editor
+  waited on "Recovering Scene Backups" without a word in its log; set aside, it opened.
+
+## B155 The crossing to the forest island, in the village canoe (2026-11-21, Blocked, the Mac; branch `task/B155-canoe-crossing`)
+
+- Built (on B183 and T22, not merged): the skips to the forest island (Shift F7) and the crossing's middle (Shift
+  F8) now put the crew in the village canoe, launched by the skip if the village has not built it
+  (`CanoeYard.LaunchNow`; the raft if there is no canoe); a carved boat's oars are paddles (`Handle.paddle`, the
+  debug panel says "port paddle", "W/S paddle"; no new button, D7); `Castaway.Place(Boat, ...)`, `ForestOff`;
+  `Probe.Begin(name, way, boat)` steers any boat. `crossing.mjs --boat canoe|raft --sail 0|1` (default the canoe,
+  paddled and sailed: the player boarded and sitting, the crew's stroke as `Boat.row`, the probe's helm) and
+  `sailing.mjs cross` (the canoe paddled and sailed, paddled, and the raft, seeds 1 to 3 both ways, a seated paddler
+  in the core, `Rest.SitHigh`). The skip points, the raft's crossing in the core and the tool itself came in with
+  this batch (the earlier commit `feat: skips to the forest island`, needed by T22).
+- The core (`sailing.mjs cross`, 2 h of the game at most each): **paddled, the canoe crosses both ways on every
+  seed**: out 44 min 50 s, 42 min 52 s, 45 min 17 s; home 45 min 26 s, 43 min 40 s, 44 min 50 s (2.23 to 2.27 m/s
+  made good, the wind level 2.0 to 2.8 on average, tilted at most 29 deg), landing within 60 m of the cove's water.
+  Paddled and sailed it capsizes on every seed and way, after 6 to 36 min (its 2 m2 sail heels it over in the
+  swell; with the sail and no paddle it heels to 116 to 145 deg in 2 min at wind level 1.5). The raft under the
+  woven sail: 1 of 6 (seed 3 out, 39 min), as B155 found.
+- In play (seed 1, `crossing.mjs`): **the canoe gets there but the crew does not stay in it.** Paddled and sailed:
+  out arrived in 55 min 31 s (1.80 m/s), the player aboard 13% of the way; home 60 min 54 s, aboard 6%; tipped to 180
+  deg both ways. Paddled, the sail furled: out 50 min 48 s, aboard 9%, tipped to 180 deg (home not run). The player
+  sits (`TestRest`) and is thrown out when the canoe heels past 30 deg (`SailorHands.slipSeated` 0.5: a seated
+  sailor stands, slides and goes over the side of a 0.8 m beam, `slipHull`), and the canoe capsizes in the
+  crossing's sea; in the core the same canoe paddled never passes 29 deg, so the Unity canoe rolls more than the
+  core's (not found why: the core has no player's body, its crew weighs as a point).
+- The film (`crossing.mjs --only film`, the canoe from the crossing's middle at 7.2 h, the first hour of the next two
+  days with no rain and overcast under 0.4, in play: rain 0, overcast 0.27): the forest island on the horizon from
+  the canoe's bow, the mast behind the eye; `docs/backlog/pictures/B155/canoe-crossing-middle-f0000.jpg` and
+  `-f0300.jpg` (turned the right way up; the Game view's gizmos draw speaker icons over it).
+- Why blocked: the spec's "Done when" (the crossing both ways in Unity) fails: the canoe capsizes and the paddler
+  is in the water most of the way. The time box (40 min) was passed.
+- For the curator, rows to make (my calls, for Andrew to review): (1) **the village canoe is an outrigger canoe**
+  (D9's float lashed to port, `LashedAtStart`, `Boat.Lash`): the Pacific answer to a dugout that capsizes, and what
+  I recommend; or a wider, heavier dugout. (2) A seated paddler in a hull (not a raft) holds on past 30 deg, to about
+  50 (`slipSeated` by the boat), as one sitting in the bottom of a dugout would. (3) The core's canoe rolls less
+  than the game's: set the core's crew as the game's body before trusting it for the canoe. (4) The canoe's sail
+  capsizes it in the core: reefed, or no sail on the crossing.
+- Layers: lint; compile; the tools' tests; `sailing.mjs cross` (36 min); `crossing.mjs` three times (about 2 h).
+  Not run: the batch's heavy layers (not merged).
+
+## Batch on the Mac: B183 and T22 (and B155 handed back) (2026-11-21, merged; B183 and T22 Done, B155 Blocked)
+
+- Stacked on the tip, one commit a task: B183 (`fix: the woven sail's mast holds to wind level 5, creaking first`),
+  B155's earlier commit (`feat: skips to the forest island`: the skip points Shift F7 and F8, `sailing.mjs cross`,
+  `crossing.mjs`; T22 is a fix to that tool, so it comes in with it, though B155 stays Blocked), T22, then the kept
+  runs and the scene rebuilt (ids only, T19). Rebased once, before the checks, over the PC's batch of B185 to B192
+  (the Editor closed for it). B155's canoe work is on `task/B155-canoe-crossing`, not merged.
+- The heavy layers, once, after the rebase: the Editor restarted (quit by its pid, waited on with `kill -0`,
+  relaunched with its command line), then `compile.mjs build`; the Editor's set (T21), 23 classes in 2.7 min, all
+  passed; `dotnet test core` 426 passed; the long set 42 passed (24 min); lint no errors; the tools' tests 89 passed.
+- The quick scripted run moved from f4aacd5b1f13 (kept at B133) to bbcadba9edd4: the first crossing 6 min 03 s (6
+  min 05), 640 m (642), the first trip's gust still breaks the mast (102.5 m from the dock's head; B183's "Done
+  when"); the start 70 m (81), the new mast 139 m (134), the storm 22 m (12). The PC's kept quick run moved in the
+  same scenes with B182 and the batch of B185 to B192 (its log: the spare rafts in the scene, the hull sliding on
+  sand off the wreck beach, B187; the sail holding its side before the wind, B186), all merged since the Mac's kept
+  run; nothing in this batch touches those scenes (B183 changes only a mast under the woven sail). Kept in
+  `tools/tour-quick.mac.txt`.
+- The full scripted run, whole (802 s): 61e99ac24d49 against 3fa0f2165ea6 (B133); 0 errors; the woven sail's scene
+  120 m (124), the raft's own sail 109 m (115), both a few metres short as the other scenes moved by the PC's batch;
+  no mast broke but the first trip's. Kept in `tools/tour.mac.txt`.
+- Two players skipped: nothing shared, saved or networked changed (a mast's limit set where the sail is fitted, on
+  every machine as before; skip points and a tool); the Mac's batch of B180 to B153 ran it two merges ago.
+- Bisect: nothing failed.
+- The commit hook took the Co-Authored-By and Claude-Session trailers.
