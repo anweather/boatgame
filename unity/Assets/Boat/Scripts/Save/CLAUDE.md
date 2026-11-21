@@ -19,14 +19,14 @@ puts the world back from it.
 - **`ISaveFormat`** (the port for the text): `UnitySaveJson` (Unity's `JsonUtility`, set out on
   lines: what the game writes, as every save before) and `SaveJson` (the core's twin: the same
   text from the fields in order, and reading by name). `SaveTests.TheCoresTextIsUnitysText` in
-  the Editor holds the two to each other, and `TheCoresNumbersAreUnitys` 40,000 numbers.
+  the Editor holds the two to each other, and `TheCoresNumbersReadBackAsUnitys` 40,000 numbers: each the core writes reads back (by `JsonUtility`) within 2 steps of the last bit of what Unity's own text reads back to (the digits themselves are not held: below).
 - **`Grisu`** (a double's digits): `JsonUtility` writes numbers by RapidJSON 1.1's Grisu2, not the
   shortest round trip .NET gives ("R"): its last rounding step reads past its table of ten powers of ten,
   so the last digit is often left one or two high (0.3f widened: `0.30000001192092898`, not `...896`; the
   float max: `3.4028234663852887e38`). `Grisu` is that Grisu2. What the read gives at the eleventh place
   (`PastTheTable`, 3,571,379,036) was found from Unity's own text: on 299,348 floats and doubles every
   word from `0xD4D73CDA` to `0xD4E699DF` gave Unity's text and no other did; past the eleventh any 32-bit
-  word gives the same digits as none. The Editor's Mono `"R"` does not always read back to the same double:
+  word gives the same digits as none. **That word is not fixed:** it is whatever lies in memory past the table, and it changes from one Editor run to the next. After a restart of the PC (2026-11-20) 342 of 39,907 numbers were written otherwise by Unity than by the core (14 beyond the last digit), and Unity's own text read back to a different double for 143 of them (at most 2 steps of the last bit): JsonUtility itself does not keep a double whole. The Editor's Mono `"R"` does not always read back to the same double:
   pass a number's bits, not its text, when comparing.
 - `LooseSaved` (`Land/LooseSaved.cs`) and `FlaxPull` (`Land/FlaxPull.cs`) are in the core too.
 
