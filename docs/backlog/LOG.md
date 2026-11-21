@@ -5267,3 +5267,37 @@ entry is in `docs/backlog/README.md`.
   (`net.mjs` default 60 s three times, `hurry` 90 s twice): no NaN in either machine's report or log. B152's
   two-player haul on top of it: see B152's entry.
 - Layers: lint; compile; `dotnet test core` for the new test; build and two players. The rest in the batch.
+## B152 Timber and resin to gather and bring home (2026-11-20, the Mac; checks in the batch with B176)
+
+- Did: a 6 m timber log (240 kg, a loose thing for both hands) lies beside each windfall on the forest island's
+  logs' slope (`Haul.Timber`, from `ForestTrees.Windfalls`; ids 70 to 74 on every machine, lying still until
+  taken). Alone you drag it, one end at your side and the other trailing on the ground or the water, at 0.3 of your
+  pace; a second player taking it lifts the other end and both go at 0.75; swimming with it 0.6 (`Sailor.Hauls`).
+  It floats; from aboard, an empty hand on it ties it astern on a 5 m line (`Tow`: pulls log and stern together when
+  taut, takes the log along when the boat is jumped); taken from the water or land it is cast off. A log brought
+  ashore within 90 m of the village's fire is landed (`LooseThings.Landed`, for B153). An empty hand at a resin
+  tree's bark gathers a lump of resin (one hand), three a tree, back in a day, counted on the flax's pulls
+  (`ResinTree` on each resin trunk). Shared (`HaulRpc`, `TowRpc`, `ResinRpc`, a towed log's boat in the loose
+  list), saved (version 11). A log let go ashore lies still again once at rest, so it stays put while its island
+  is not built (found by the save check: it fell through the unbuilt village ground).
+- Proved: `node tools/haul.mjs` (new, Play mode, one player): "haul: as meant" — 5 logs lying; log 70's middle
+  0.30 m over the drawn ground; taken by its lower end (pace 0.30); dragged alone down the slope at 0.44 m/s
+  against 1.38 m/s walking empty-handed; let go in the cove it floats (-0.07 m); tied astern from the raft; towed
+  522 m on the autopilot in 358 s of the game, 1.46 m/s, the line 5.2 m on average (5 m of line), pulling 543 N
+  on average, 873 at most; the raft jumped off the village with the log along astern (5.0 m); cast off swimming,
+  dragged ashore at the village and landed 49 m from the fire; a resin tree gathered bare (2, 1, 0 left, then
+  nothing); saved and loaded with every log and lump where it was; 0 errors. The raft's speed towing a log
+  against without (`node tools/polar.mjs Raft --seconds 90 [--tow]`, wind 15 m/s, sea 2.9 m): 40 deg 7.4 / 4.1
+  kn, 55 deg 6.7 / 4.6, 70 deg 7.7 / 5.2, 90 deg 6.3 / 4.4, 115 deg 7.2 / 4.8, 140 deg 7.2 / 4.8, 165 deg 6.3 /
+  4.9, 180 deg 5.6 / 4.1: about a third slower. `HaulTests` (core and Editor, 6): a log beside every windfall on
+  seeds 1 to 5, resting on the drawn ground and clear of every trunk, the same every run; the paces; the trail; the
+  line only pulls taut; a resin tree's own lumps; the village's shore.
+- Layers: lint (no errors); compile; the Editor's HaulTests, SaveTests, FlaxTests, StrewnTests; `dotnet test core`
+  (380 passed); the tools' tests (82 passed). Two players (`net.mjs <folder> 300 local haul`, `Net/NetHaulTest`),
+  the full EditMode suite, the long core set and the scripted runs are run once for the batch (README, "Unity
+  tasks in a batch too"): see the batch's entry.
+- Not proved: how dragging and lifting look and feel (the log at the holders' side, no arms on it); a real crew
+  carrying a log through the forest (the test strands players at its ends).
+- Found on the way: the Mac's Editor restart (step 0 of this session) helped some classes (CalmTests 258 s before,
+  81 s after) but the full EditMode suite still took about 41 min (past `tests.mjs`'s 20 min wait); the PC's log
+  says its suite takes about 20 min since the forest tests, so most of it is the suite's own growth.

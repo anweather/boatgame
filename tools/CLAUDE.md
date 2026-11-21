@@ -33,7 +33,7 @@ The rest, each in its area's file:
   `surf.cs`: `sea-and-waves.md`.
 - `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`), `dock.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `landing.mjs`, `washup.mjs`, `glass.mjs`, `skip.mjs` (the skip points in a high sea, B37): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`, `haul.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
 - `sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.

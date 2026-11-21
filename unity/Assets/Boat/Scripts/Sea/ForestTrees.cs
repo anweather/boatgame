@@ -83,6 +83,15 @@ public static class ForestTrees
         return trees;
     }
 
+    public static List<Tree> Windfalls(IslandPlan plan)
+    {
+        var trees = new List<Tree>();
+        if (plan == null || plan.tall == null) return trees;
+        int n = plan.GridPoints(out float step);
+        AddWindfalls(plan, plan.tall, trees, n, step, new Dictionary<int, float>());
+        return trees;
+    }
+
     public static bool CanStand(IslandPlan plan, TallLand t, Vector2 xz, List<Vector2> way, out float h, out float slope)
     {
         slope = 0f;
