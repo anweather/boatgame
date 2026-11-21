@@ -6700,3 +6700,41 @@ entry is in `docs/backlog/README.md`.
   scene from before T19 gives fair-sea 295.8, 295.3, 295.1 and island 255.3, 255.6, 254.5: the scene's new order
   is not it, and the bench's views hold their own weather, so B132 is not either; inferred the Mac's code or the
   machine (not bisected: inside the rule).
+
+## B208 Hands on everything they hold: the oars, the lines, the tiller, the paddle (2026-11-21, Done, the Mac)
+
+- Did: the hands were never on what they worked: Sailor sent each hand to the handle's point, but the robot's
+  arms (0.53 m) reached from shoulders 0.3 to 2.7 m away (measured: the tiller 0.31 m off, the oars 1.25 to 1.58,
+  the halyard 1.4, the anchor 2.7), and the robot's shoulders were read in its motion's standing pose, half a metre
+  above where they are laid crouched aboard. Now (`Boats/Grips`, plain C# in the core, `Boat.GripLine`,
+  `Handle.HandAt`): each grip is a bar (the tiller; an oar's loom, longer inboard; a paddle's shaft), a line (the
+  sheet near its cleat, the halyard up the mast, the anchor's line toward the stone) or a carried thing. A hand
+  takes the bar or the line at its nearest point to the shoulder, slides along a line hand over hand as it is
+  worked (a 0.45 m stroke, never past the arm's reach). Holding a fixed thing the feet step toward it at walking
+  pace until within reach, the body leans down to a grip low under the shoulder (up to 0.45 m, the view too) and
+  swings fore and aft with an oar's stroke. Carried things (the bucket, the horn, the spar, the painter) are held
+  in front within reach, the hand on their top. The robot keeps its shoulders where it last laid them, from the
+  eyes (`RobotBody.Shoulder`). Another player's body does all of it from the shared hold and carries a carried
+  thing in its hands (before, the other player's carried thing stayed on the deck).
+- Proved: `node tools/hands.mjs` on the tip, the wrist against the grip, worked back and forth: the raft's tiller
+  0.000 m (the hand moved 0.55 m with it), both oars 0.026 (0.79 m through the stroke), the sheet 0.000 (0.54),
+  the halyard 0.000 (0.18), the anchor's line 0.000, the horn 0.000; seated in the canoe both paddles 0.060 m
+  (0.43 m through the stroke): "hands: as meant" (within 0.08 m, a hand's length from the wrist). Two players,
+  `net.mjs <folder> 110 local hands` (new, `NetHandsTest`): the joiner takes and works each hold; from a second
+  after taking hold the joiner's body as the host sees it is at most 0.02 m from the tiller and the oars, 0.04
+  from the halyard and the anchor's line, 0.10 m from the sheet; its own body 0.00 on all (on taking hold, while
+  it steps there, up to 1.1 m). `GripsTests` (core): every `Grip` has a place for the hand (a new one with none
+  fails), a bar's nearest point, a line slid along within reach, a step only when out of reach, a lean.
+- Layers: lint; compile; the Editor's set (24 classes) all passed; `dotnet test core`; the tools' tests 100;
+  `hands.mjs`; the quick scripted run b579c68896fe: the first crossing 6:09 against 5:59 and 654 m against 644,
+  tied up made fast in 2 s against 5 (the helm now steps aft to the tiller and leans to it), the storm the same
+  but its chaos; the slowest frames were run beside 10 core processes. Build and two players: the default 30 s run
+  (the raft at most 0.59 m apart, the rudder 35 on both) and the hands run.
+- Not proved: how it looks in motion is the user's: films from one's own eyes and from beside, and the host's
+  pictures of the joiner, in `docs/backlog/pictures/B208/`. Not built: the hands ashore on the loom, the canoe
+  yard, a raft frame's log places and the mast's lashings (the spec's list; they are not boat handles).
+- Found on the way: the joiner's body as another player sees it holds the sheet 0.08 to 0.11 m off (the boom's
+  shared angle lags a little); the hands run's first line ("the raft at most 195 m apart") counts the moment the
+  host lays the raft, as the rest run does.
+- For the user: holding the tiller, an oar or a line now moves you to it and lowers your view as you lean to it;
+  is that the feel you want?

@@ -720,7 +720,7 @@ public class Boat : MonoBehaviour
             case Grip.Sheet:
             {
                 var clew = sheetLine != null ? sheetLine.GetPosition(1) : at;
-                return (at, Vector3.Lerp(at, clew, 0.6f), Sail != null ? Sail.sheet * 0.02f : 0f);
+                return (at, Vector3.Lerp(at, clew, SheetHeld), Sail != null ? Sail.sheet * 0.02f : 0f);
             }
             case Grip.Halyard:
             {
@@ -740,7 +740,7 @@ public class Boat : MonoBehaviour
         }
     }
 
-    const float OarLoom = 0.45f, PaddleLoom = 0.15f;
+    const float OarLoom = 0.45f, PaddleLoom = 0.15f, SheetHeld = 0.3f;
 
     float HandleSize => Mathf.Clamp(design.length / 6f, 0.7f, 1.6f);
 
