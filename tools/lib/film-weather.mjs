@@ -18,6 +18,7 @@ export const usage = `node tools/film-weather.mjs <out.mp4> [options]
   --turn 0            the view turns this many degrees a second
   --settle 45         seconds of play before the film (the raft finds its feet)
   --deck              with --raft, from the player's own eyes standing on the raft (not the camera that follows it)
+  --boat "Log raft"   with --raft, that boat by its name instead (e.g. "Village canoe", B198): laid on the sea, moved, boarded
   --crf 26            ffmpeg's quality (higher: smaller)
   --frames <folder>   where the frames go (default: beside the film, <name>-frames)
   --flash 1@0         a lightning flash held at full strength the whole film, this many km off the eye that way
@@ -34,7 +35,7 @@ const numbers = (s, n, name) => {
 export function parse(argv) {
   const o = {
     out: null, seconds: 12, fps: 30, wind: 5, toward: [0.8, 0.6], storm: 0.6, sheet: 0.3, size: 0,
-    hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false, fair: false, flash: null, deck: false,
+    hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false, fair: false, flash: null, deck: false, boat: 'Log raft',
   };
   const single = { seconds: 1, fps: 1, wind: 1, storm: 1, sheet: 1, size: 1, hour: 1, clock: 1, yaw: 1, pitch: 1, turn: 1, settle: 1, crf: 1 };
   for (let i = 0; i < argv.length; i++) {
@@ -50,6 +51,7 @@ export function parse(argv) {
     else if (key === 'raft') { o.raft = numbers(v, 2, a); o.at = null; }
     else if (key === 'at') { o.at = numbers(v, 3, a); o.raft = null; }
     else if (key === 'frames') o.frames = v;
+    else if (key === 'boat') o.boat = v;
     else if (key === 'flash') { const m = v.match(/^([\d.]+)@([\d.]+)$/); if (!m) throw new Error(`${a} wants <km>@<bearing>, got "${v}"`); o.flash = [Number(m[1]), Number(m[2])]; }
     else throw new Error(`no such option ${a}`);
   }
@@ -67,7 +69,7 @@ export function holdWeather(o) {
     : `at = new UnityEngine.Vector3(${f(o.at[0])}, ${f(o.at[1])}, ${f(o.at[2])}), yaw = ${f(o.yaw)}, pitch = ${f(o.pitch)}`;
   const raft = o.raft
     ? `var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(${o.deck});
-foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "Log raft") { var rb = b.GetComponent<UnityEngine.Rigidbody>(); rb.position = rb.position + new UnityEngine.Vector3(${f(o.raft[0])}, 0f, ${f(o.raft[1])}); rb.linearVelocity = UnityEngine.Vector3.zero; rb.angularVelocity = UnityEngine.Vector3.zero; }`
+foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "${o.boat}") { b.Stow(false); var rb = b.GetComponent<UnityEngine.Rigidbody>(); rb.position = rb.position + new UnityEngine.Vector3(${f(o.raft[0])}, 0f, ${f(o.raft[1])}); rb.linearVelocity = UnityEngine.Vector3.zero; rb.angularVelocity = UnityEngine.Vector3.zero;${o.deck && o.boat !== 'Log raft' ? ' b.transform.position = rb.position; Sailor.Mine.Board(b); Sailor.Mine.TestRest();' : ''} }`
     : '';
   return `var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
@@ -78,12 +80,12 @@ ${raft}
 return 1;`;
 }
 
-export const measureCode = (dir) => `var sprayHolder = UnityEngine.Object.FindFirstObjectByType<Spray>();
+export const measureCode = (dir, boat = 'Log raft') => `var sprayHolder = UnityEngine.Object.FindFirstObjectByType<Spray>();
 var round = sprayHolder != null ? sprayHolder.transform.Find("Spray")?.GetComponent<UnityEngine.ParticleSystem>() : null;
 var torn = sprayHolder != null ? sprayHolder.transform.Find("Spindrift")?.GetComponent<UnityEngine.ParticleSystem>() : null;
 var tornSpray = sprayHolder != null ? sprayHolder.transform.Find("Torn spray")?.GetComponent<UnityEngine.ParticleSystem>() : null;
 UnityEngine.Rigidbody raftBody = null;
-foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "Log raft") raftBody = b.GetComponent<UnityEngine.Rigidbody>();
+foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "${boat}") raftBody = b.GetComponent<UnityEngine.Rigidbody>();
 var parts = new UnityEngine.ParticleSystem.Particle[8000];
 System.IO.File.WriteAllText("${dir}/measure.txt", "");
 System.Action<int> measure = frame =>
@@ -166,7 +168,7 @@ System.Action<float> turn = d => { if (follow != null) yawField.SetValue(follow,
 System.Action<float> turn = d => cam.transform.rotation = UnityEngine.Quaternion.Euler(0f, d, 0f) * cam.transform.rotation;`;
   return `var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>();
 ${turn}
-${o.measure ? measureCode(dir) : 'System.Action<int> measure = frame => { };'}
+${o.measure ? measureCode(dir, o.boat) : 'System.Action<int> measure = frame => { };'}
 ${holdFlash(o)}
 System.Collections.IEnumerator Run()
 {

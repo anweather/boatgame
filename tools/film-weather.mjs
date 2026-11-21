@@ -23,6 +23,10 @@ try {
   await take('film-weather.mjs');
   await editor.ready();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && Sea.Instance != null && UnityEngine.Time.time > 4f' });
+  if (o.boat === 'Village canoe') {
+    await editor.evaluate('CanoeYard.Instance.Load(2, 5, GameClock.World - 1e7, GameClock.World - 1e7); return 1;');
+    await editor.until('foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "Village canoe") return !b.Stowed; return false;', { seconds: 30, what: 'the village canoe launched' });
+  }
   await editor.evaluate(holdWeather(o));
   const from = Number(await editor.evaluate('return UnityEngine.Time.time;'));
   await editor.until(`return UnityEngine.Time.time >= ${from + o.settle}f;`, { seconds: o.settle * 20 + 120, every: 500, what: 'the view settled' });

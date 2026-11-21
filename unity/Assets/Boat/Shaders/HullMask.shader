@@ -1,7 +1,8 @@
 // An open hull's lid, never drawn: it marks the pixels where you look down into a boat, so the sea
 // (Sea.shader, drawn after it) leaves them alone. Without it the sea's surface shows inside any hull
 // that sits below the waterline. It's tested against the depth already drawn, so a hull's own side in
-// front of it still hides it.
+// front of it still hides it. Only its upper face marks (B198): an eye below the gunwale looks out
+// through the lid from beneath, and the sea beyond the far side is drawn.
 Shader "Boat/Hull Mask"
 {
     SubShader
@@ -15,7 +16,7 @@ Shader "Boat/Hull Mask"
             ColorMask 0
             ZWrite Off
             ZTest LEqual
-            Cull Off
+            Cull Back
             Stencil
             {
                 Ref 8
