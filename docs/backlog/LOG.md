@@ -6870,3 +6870,18 @@ entry is in `docs/backlog/README.md`.
   (`home-close-low`); the black sand's lines may be too plain (`cove-stand`). The far view from the hill shows
   little (fine marks fade with distance, as meant).
 - For the user: are the ridges subtle enough, and the ripple marks the right size (about 9 cm apart)?
+
+## T30 The film camera keeps the raft in view (2026-11-21, Done, the PC)
+- Did: `film-weather.mjs --met` turned the follow camera off after putting the player off the helm (`h.overview.enabled
+  = false`), so the camera stood where it was and the raft drifted away from it. It now keeps the follow camera on
+  (off only with `--deck` or `--far`, which have their own eye) and points the helm at the filmed boat by its name
+  (`Helm.current`), both before the settle and again after the storm is brought and the boat moved
+  (`followTheBoat`).
+- Proved: `--met 420 --seconds 480 --every 30` (seed 1, the raft 12.0 km out at (-8947, -7722), the storm 420 s
+  on): the raft framed from the first frame to the last, its mast in the middle, through the signs and the rain
+  (`docs/backlog/pictures/T30/`: a sheet at 0, 60, 120, 240, 300, 360, 420 and 479 s, and the time-lapse). Tool
+  tests: `film-weather.test.mjs` 9 (one new: the camera kept on the named boat, before and after the move; off
+  with `--deck`).
+- Layers: tool tests, lint; the film itself.
+- Not proved: `--met` with `--boat "Village canoe"` filmed (only its code checked by the test).
+- For the user: none.

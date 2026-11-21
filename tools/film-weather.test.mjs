@@ -74,6 +74,17 @@ test('--met holds no weather and brings the seed\'s next storm over the raft aft
   assert.throws(() => parse(['n.mp4', '--every', '0']), /whole number/);
 });
 
+test('--met keeps the follow camera on the filmed boat, before the storm is brought and after the boat is moved', () => {
+  const o = parse(['m.mp4', '--met', '420']);
+  for (const code of [holdWeather(o), bringStorm(o)]) {
+    assert.match(code, /h\.boats\[i\]\.name == "Log raft"\) h\.current = i;/);
+    assert.match(code, /h\.overview\.enabled = true;/);
+  }
+  assert.doesNotMatch(holdWeather(o), /overview\.enabled = false/);
+  assert.match(holdWeather(parse(['m.mp4', '--met', '420', '--deck'])), /h\.overview\.enabled = false;/);
+  assert.match(bringStorm(parse(['m.mp4', '--met', '420', '--boat', 'Village canoe'])), /"Village canoe"\) h\.current = i;/);
+});
+
 test('--far stands the eye at the bow, held level and above the water, looking off the heading', () => {
   const o = parse(['f.mp4', '--far', '--yaw', '30', '--pitch', '2', '--turn', '6']);
   const code = film(o, 'x');

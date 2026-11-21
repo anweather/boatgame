@@ -169,9 +169,13 @@ function metWeather(o) {
   return `var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
 Sky.Instance.SetHour(${f(o.hour)});
-var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(${o.deck}); if (h.overview != null) h.overview.enabled = false;
+var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(${o.deck});
+${followTheBoat(o)}
 return 1;`;
 }
+
+const followTheBoat = (o) => `for (int i = 0; i < h.boats.Length; i++) if (h.boats[i] != null && h.boats[i].name == "${o.boat}") h.current = i;
+if (h.overview != null) h.overview.enabled = ${!o.deck && !o.far};`;
 
 export const bringStorm = (o) => `UnityEngine.Rigidbody body = null;
 foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "${o.boat}") body = b.GetComponent<UnityEngine.Rigidbody>();
@@ -191,6 +195,8 @@ if (coming)
     var to = new UnityEngine.Vector3(at.x, body.position.y, at.y);
     body.position = to; body.transform.position = to; body.linearVelocity = UnityEngine.Vector3.zero; body.angularVelocity = UnityEngine.Vector3.zero;
     var s = Sailor.Mine; if (s != null) s.Board(body.GetComponent<Boat>());
+    var h = UnityEngine.Object.FindFirstObjectByType<Helm>();
+    ${followTheBoat(o)}
 }
 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1:0} {2:0} {3:0.0} {4:0.0} {5:0.0}", coming, at.x, at.y, GameClock.World, p[Storms.SignMinutes], (at - home).magnitude / 1000f);`;
 
