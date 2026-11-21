@@ -5530,3 +5530,26 @@ entry is in `docs/backlog/README.md`.
   `BenchView` (mended); `tools/film-weather.mjs` always drew a grey veiled sky (now `--fair`); the home lagoon's wash
   is small (a fifth of the open sea's waves reach it), so its raggedness shows mostly in the fringe and the wet band.
 - For the user: is the wash's edge noisy enough now, and are the lobes on the starting island's beach too big?
+
+## B133 Leaving the village under sail works again (2026-11-20, Done, the Mac; in the batch with the tour limit and B155)
+
+- Cause: since the world began at 7:00 (B106) the full scripted run's scene 4 falls at 17:06 of the day (the
+  world's clock 505 s, an hour 50 s), in the afternoon's sea breeze (B61): at the village's dock the wind blows
+  toward 249 deg, level 2.35, 168 deg off the way out to sea (81 deg); the weather's own wind there is toward 220
+  deg, 139 deg off. A raft makes no way to windward, so under sail it was blown back onto the beach (aground 45 s,
+  -31 m). Before B106 the scene fell three hours later, near the end of the sea breeze. Found by the numbers
+  (`WeatherAhead.At` at the dock over the scene's clock), not by a bisect of B106, B112, B102: each full run is 18
+  min on the Mac and the wind alone explains it.
+- Mend, as a sailor would: the scene now waits for the land breeze, the day moved on to 6:00 (`TourRunner`,
+  `LandBreezeMost` plus `LandBreezeAfter` 0.5 h) and back after it: the land breeze then blows toward 96 to 102 deg,
+  level 2.5, 15 to 20 deg off the way out. That showed a second fault, a skip point's: `SkipToSea` faced the raft
+  by the wind felt where it was, not where it lands, so after the village at dawn scene 5 set off across the open
+  sea's wind (26 m the way meant). `Castaway.WindToward` (the weather's wind at the place, `WeatherAhead.At`) now
+  faces it, and scene 5 measures by it.
+- Proved (the full scripted run, the check that fails without the mend; the Mac's kept full run before it,
+  d79666df2dd5, then 3fa0f2165ea6): scene 4 "away from the village under sail" went from 34 m, -31 m the way
+  meant, aground 45 s to 142 m (2.37 m/s), 128 m the way meant, aground 0 s, tipped to 17 deg. Scenes 0 to 3 the
+  same; scene 5, the open sea before the wind, 99 m the way meant (100). The scenes after (13, 11, 6, 7, 12, 8, 15,
+  16) moved as each starts from where the last left the raft and the sea (the overboard under sail 19 s against
+  33; the storm, holding on, 34 m against 5; the sails' scenes 114 and 124 m against 101 and 122); 0 errors.
+- Layers: lint; compile; the full scripted run (above). The rest once for the batch.
