@@ -5553,3 +5553,16 @@ entry is in `docs/backlog/README.md`.
   16) moved as each starts from where the last left the raft and the sea (the overboard under sail 19 s against
   33; the storm, holding on, 34 m against 5; the sails' scenes 114 and 124 m against 101 and 122); 0 errors.
 - Layers: lint; compile; the full scripted run (above). The rest once for the batch.
+
+## Batch on the Mac: the full run's limit, B133 (and B155 handed back) (2026-11-20, merged; B133 Done, B155 Blocked)
+
+- Stacked on the tip: `fix: the full scripted run may take 25 minutes` (`tour.mjs`'s limit for the full run 900 s
+  to 1500 s) with the Mac's full run kept again (the first whole one since B60: d79666df2dd5, 1067 s of the clock),
+  then B133's two commits and its log. Rebased once over the PC's B177, B179 and docs.
+- The heavy layers once, after the rebase: the Editor restarted by its pid, then its suite (T21's set: 23 classes in
+  0.7 min, all passed); `dotnet test core` 414 passed and its long set 40 passed; lint no errors; the tools' tests 88;
+  the quick scripted run f4aacd5b1f13 (the same as kept); the full scripted run 3fa0f2165ea6 (the same as on B133
+  before the rebase; every line but the slowest frames the same), 18 min. Two players skipped: nothing shared,
+  saved or networked changed (the scripted run's scene and a skip point's facing).
+- B155 was built, measured and handed back (its entry above; branch `task/B155-crossing`): a raft cannot sail out
+  to the forest island in the usual wind. Not in this merge.
