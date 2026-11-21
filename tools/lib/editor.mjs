@@ -1,4 +1,4 @@
-// Drives the open Unity Editor on this project through the `unity` command line: always this project's Editor, waits with a deadline, and a clear error when it does not answer.
+// Drives the open Unity Editor on this project through the `unity` command line: always this project's Editor, waits with a deadline, and a clear error when it does not answer. Play mode is always begun with the Game view's gizmos off (T24), so no tool's film or picture shows the speakers' icons.
 import { execFile } from 'node:child_process';
 import { unityDir } from './machine.mjs';
 
@@ -109,8 +109,13 @@ export async function openScene() {
   if (open === '') await evaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${scene}"); return 1;`);
 }
 
+export const gizmos = (on) => evaluate(`var t = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView"); foreach (var w in UnityEngine.Resources.FindObjectsOfTypeAll(t)) t.GetProperty("drawGizmos", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic).SetValue(w, ${on}); return 1;`);
+
+export const gizmosShown = async () => yes(await tryEvaluate('var t = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView"); foreach (var w in UnityEngine.Resources.FindObjectsOfTypeAll(t)) if ((bool)t.GetProperty("drawGizmos", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic).GetValue(w)) return true; return false;'));
+
 export async function play({ when = 'UnityEngine.Application.isPlaying && UnityEngine.Time.time > 2f', seconds = 240 } = {}) {
   await autoTick(true);
+  await gizmos(false);
   if (!(await playing())) {
     await openScene();
     await command('editor.playmode start', ['--run-in-background', 'true']);

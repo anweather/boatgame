@@ -26,6 +26,8 @@ from there.
 The rest, each in its area's file:
 
 - `film.mjs`, `film-weather.mjs`, `tour-spread.mjs`, `tour-editor.mjs`: below.
+- **No gizmos in films or pictures (T24):** `editor.play()` (`lib/editor.mjs`) turns the Game view's gizmos off
+  (the speakers' icons) every time a tool begins Play mode, and leaves them off; `editor.gizmos(on)` sets them.
 - `weather.mjs`, `pace.mjs`, `storm.mjs`, `tools/weather.cs`:
   `weather-and-storms.md`.
 - `sky.mjs`, `editview.mjs`, `fog.mjs`: `sky-and-light.md`.

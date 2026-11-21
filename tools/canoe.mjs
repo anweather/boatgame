@@ -25,7 +25,7 @@ const ev = async (code) => {
   return said;
 };
 const state = () => ev('return string.Format(inv, "{0} {1:0.00} timber {2} resin {3} canoe {4}", y.Step, y.Share, y.LogsIn, y.LumpsIn, Canoe() == null ? "none" : Canoe().Stowed ? "stowed" : "afloat");');
-const gizmos = (on) => editor.evaluate(`var t = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView"); foreach (var w in UnityEngine.Resources.FindObjectsOfTypeAll(t)) t.GetProperty("drawGizmos", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic).SetValue(w, ${on}); return 1;`);
+const gizmos = editor.gizmos;
 const hours = (h) => ev(`GameClock.Ahead += ${h} * Hour(); return 1;`);
 
 let ok = true;
