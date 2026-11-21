@@ -60,7 +60,8 @@ Nobody has listened to it yet: the levels are sane by number only.
     the rope that raises the sail as it is hauled (B190: rope sliding through hands, hand over hand once a
     second with a soft grab, over the cloth's rustle; `HalyardShare` 0.5; it was a rasp, half its energy over
     4 kHz), the oars' dip and pull each stroke (B190, the user: "just a hit sound": the dip a soft splash
-    with a 12 ms attack and a few drops, the pull a wash; `OarLevel` 0.28, was 0.4), the anchor's splash and its line running;
+    with a 12 ms attack and a few drops, the pull a wash; `OarLevel` 0.28, was 0.4; from the stroke as drawn,
+    `Boat.ShownStroke`, so a hurried passage splashes at the plain pace, B225), the anchor's splash and its line running;
   - the raft's free logs and mast thudding on sand, knocking on each other,
     splashing in.
 - Voices of players: `NetVoice` (`../Net/CLAUDE.md`).

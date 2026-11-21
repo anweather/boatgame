@@ -718,7 +718,7 @@ public partial class Sailor : MonoBehaviour, ICrew
             var h = Holding[i];
             if (h != null && h.carried)
             {
-                float dip = Bailing ? Mathf.Abs(Mathf.Sin(GameClock.Time * Mathf.PI / boat.Bilge.scoopPeriod)) * Grips.BailDip : 0f;
+                float dip = Bailing ? Mathf.Abs(Mathf.Sin(boat.ShownBailClock * Mathf.PI / boat.Bilge.scoopPeriod)) * Grips.BailDip : 0f;
                 var carry = ShoulderOf(eyes, body, i) + body * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - dip - Grips.CarryOver, Grips.CarryAhead);
                 h.transform.position = carry;
                 at[i] = carry + Vector3.up * Grips.CarryOver;

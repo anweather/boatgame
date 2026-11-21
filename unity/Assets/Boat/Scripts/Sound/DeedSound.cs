@@ -357,7 +357,7 @@ public class DeedSound : MonoBehaviour
             {
                 wasLuffing = boat.Sail != null && boat.Sail.Luffing;
                 setBefore = boat.Sail != null ? boat.Sail.set : 0f;
-                strokeBefore = boat.Oars != null ? boat.Oars.Stroke : 0f;
+                strokeBefore = boat.ShownStroke;
                 outBefore = boat.Anchor != null ? boat.Anchor.Out : 0f;
                 stoneBefore = boat.Anchor != null ? boat.Anchor.Stone.y : 0f;
             }
@@ -398,7 +398,7 @@ public class DeedSound : MonoBehaviour
         var oars = boat.Oars;
         if (oars != null && oars.rowers > 0)
         {
-            float now = oars.Stroke;
+            float now = boat.ShownStroke;
             bool rowing = Mathf.Abs(oars.port) > 0.01f || Mathf.Abs(oars.starboard) > 0.01f;
             if (rowing)
             {

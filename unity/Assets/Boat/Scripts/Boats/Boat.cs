@@ -828,10 +828,12 @@ public class Boat : MonoBehaviour
 
     // The tiller swings with the rudder; an oar sweeps with the stroke while it's pulled; the sheet runs
     // from its hand to the boom's end.
-    float strokeBehind, sheetBehind, setBehind, outBehind, strokeWas, sheetWas, setWas, outWas;
+    float strokeBehind, sheetBehind, setBehind, outBehind, bailBehind, strokeWas, sheetWas, setWas, outWas, clockWas;
     bool paced;
 
     public float ShownStroke => Oars != null ? Mathf.Repeat(Oars.Stroke - strokeBehind, 1f) : 0f;
+
+    public float ShownBailClock => GameClock.Time - bailBehind;
 
     public bool CrewSeated
     {
@@ -854,12 +856,14 @@ public class Boat : MonoBehaviour
             sheetBehind = Hurry.Behind(sheetBehind, sheet - sheetWas, Grips.Stroke, times, real);
             setBehind = Hurry.Behind(setBehind, set - setWas, Grips.Stroke, times, real);
             outBehind = Hurry.Behind(outBehind, line - outWas, Grips.Stroke, times, real);
+            bailBehind = Hurry.Behind(bailBehind, GameClock.Time - clockWas, Bilge != null ? Bilge.scoopPeriod : 0f, times, real);
         }
         paced = true;
         strokeWas = stroke;
         sheetWas = sheet;
         setWas = set;
         outWas = line;
+        clockWas = GameClock.Time;
     }
 
     void ShowHandles()
