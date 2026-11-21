@@ -146,7 +146,11 @@ public static class SailingTestBuilder
             // An outrigger canoe: a canoe with a float lashed out to port on two booms (D9).
             MakeBoat(Named(BoatDesign.Canoe, "Outrigger canoe"), new Vector3(-10f, 0f, 6f), wood, sail, darkWood, bilge, mask),
         };
-        if (RaftOnly) boats[2].name = CanoeYard.CanoeName;
+        if (RaftOnly)
+        {
+            boats[2].name = CanoeYard.CanoeName;
+            boats[2].stowedAtStart = true;
+        }
         if (!RaftOnly)
         {
             boats[3].name = "Second canoe";

@@ -16,6 +16,7 @@ public class Boat : MonoBehaviour
 {
     public BoatDesign design = BoatDesign.Canoe;
     public Material hullMaterial, sailMaterial, trimMaterial, waterMaterial, maskMaterial;
+    public bool stowedAtStart;
 
     [Header("At the helm")]
     [Tooltip("Rowing: -1 back water .. 1 full ahead.")]
@@ -194,6 +195,11 @@ public class Boat : MonoBehaviour
         Build();
         // Put in the water a little high, so it settles down onto its waterline rather than up to it.
         transform.position += Vector3.up * design.depth * 0.4f;
+    }
+
+    void Start()
+    {
+        if (stowedAtStart) Stow(true);
     }
 
     /// <summary>Everything from the design again: hull, weight, oars, rudder, sail and their look.</summary>
