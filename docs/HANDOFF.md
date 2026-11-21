@@ -308,7 +308,8 @@ Since the last handoff:
   `DefaultCompany/Boat` save carried over on a build's first start (`Play/OldSaves`).
 - **Sitting together hurries a passage** (B131, the Mac): every player aboard and sitting eases the whole game up
   to 4 times as fast; standing, leaving, the gust's band or a weather's signs, land ahead, touching, tipping, water
-  aboard, dawn or dusk drop it back (`Play/Hurry`, `Play/Hurrying`; `tools/hurry.mjs`, `net.mjs ... hurry`).
+  aboard, dawn or dusk drop it back (`Play/Hurry`, `Play/Hurrying`; `tools/hurry.mjs`, `net.mjs ... hurry`). It shows (B176): the
+  wake and the wind lines stretch (2.5 times at 4 times) and every sound lifts in pitch (1.12 times).
 - **A skip point puts the raft on the water where it is** (B37, the Mac): F6 to F11 lay it where it floats on the
   sea at that place and moment (`Castaway.PutOnSea`, `Boat.Floating`), not at a fixed 0.2 or 0.3 m.
 - **The view never goes inside a hull** (B41 with B34, the Mac): swimming beside a boat, under its deck's edge,

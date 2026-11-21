@@ -110,8 +110,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, or 6:00 or 18:00 passing. A reason
   holds it until the crew stands and sits again. It leaves the multiplier alone when nobody sits, so Shift F5 and
   the tools' own multipliers work as before. `HURRY at the top` and `HURRY stopped: <why> at (x, z)` lines in the
-  log. Not built: the wake and wind lines stretching and the sound's pitch rising (the sky and the sea already
-  move faster with the clock). `node tools/hurry.mjs` (Play mode) and `node tools/net.mjs <folder> 90 local hurry`.
+  log. How it shows (B176), on every machine from `GameClock.Multiplier` alone (so Shift F5 shows it too): the
+  wake's foam lives `Hurry.Stretch` times as long (`Wake`) and the wind lines' trails are as many times longer
+  (`WindLines`): 1 + 0.5 a step over once, 2.5 at 4 times; every sound's pitch is `Hurry.Lift` times its own
+  (1 + 0.04 a step, 1.12 at 4 times, at most 1.25), set by `Hurrying.LateUpdate` through `Voices.Lifted` (a
+  loop's own pitch kept as its owner last set it) and on every one-shot in `Voices.Play`. The sky and the sea
+  already move faster with the clock. `node tools/hurry.mjs` (Play mode) and `node tools/net.mjs <folder> 90 local hurry`.
 
 ### The body (`Look/`)
 

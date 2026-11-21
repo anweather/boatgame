@@ -39,3 +39,8 @@
   up to 4 times as fast; standing, leaving or anything the crew must act on
   drops it back (`docs/GLOSSARY.md`, "Hurrying"). The hands still steer and
   trim while it is fast.
+- **Amended (2026-11-20, B176): the hurry is seen and heard, not written.**
+  While the game runs faster the wake and the wind lines stretch (2.5 times as
+  long at 4 times) and every sound lifts a little in pitch (1.12 times at 4
+  times), from the shared multiplier alone, so every machine shows the same;
+  the sky and the sea already move with the clock. No words on the screen.

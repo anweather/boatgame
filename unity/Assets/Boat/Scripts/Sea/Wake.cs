@@ -189,7 +189,7 @@ public class Wake : MonoBehaviour
             cmd.SetGlobalTexture(PrevId, now);
             cmd.SetGlobalTexture(BurstPrevId, burstNow);
             cmd.SetGlobalVector(StepId, new Vector4(i == 0 ? moved.x : 0f, i == 0 ? moved.y : 0f, run * run, damping * StepTime));
-            cmd.SetGlobalVector(Step2Id, new Vector4(1f / size, push, Mathf.Exp(-StepTime / foamLife), i == 0 ? 1f : 0f));
+            cmd.SetGlobalVector(Step2Id, new Vector4(1f / size, push, Mathf.Exp(-StepTime / (foamLife * Hurry.Stretch(GameClock.Multiplier))), i == 0 ? 1f : 0f));
             cmd.SetGlobalVector(Step3Id, new Vector4(Mathf.Exp(-StepTime / burstLife), 0f, 0f, 0f));
             stepTargets[0] = next;
             stepTargets[1] = burstNext;

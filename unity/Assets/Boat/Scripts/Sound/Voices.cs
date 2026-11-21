@@ -7,7 +7,7 @@ public sealed class Voice
     public string group;
     public AudioSource source;
     public bool weather, placed;
-    public float near, far, position, loud = 1f;
+    public float near, far, position, loud = 1f, ownPitch = 1f, written = -1f;
     public System.Func<float, float> fall;
 }
 
@@ -27,6 +27,7 @@ public static class Voices
     public static readonly List<Voice> Loops = new();
     public static readonly List<Shot> Shots = new();
     public static bool Tracking { get; set; }
+    public static float Lift { get; private set; } = 1f;
 
     static readonly Dictionary<AudioClip, float[]> data = new();
     static readonly Dictionary<long, AnimationCurve> curves = new();
@@ -91,10 +92,23 @@ public static class Voices
         if (placed) s.transform.position = at.Value;
         s.clip = clip;
         s.volume = Mathf.Clamp01(volume);
-        s.pitch = Mathf.Clamp(pitch, 0.3f, 2.5f);
+        s.pitch = Mathf.Clamp(pitch * Lift, 0.3f, 2.5f);
         s.Play();
         if (Tracking)
             Shots.Add(new Shot { group = group, clip = clip, start = GameClock.Time, volume = s.volume, pitch = s.pitch, near = near, far = far, at = placed ? at.Value : Vector3.zero, placed = placed });
+    }
+
+    public static void Lifted(float lift)
+    {
+        Lift = lift;
+        foreach (var v in Loops)
+        {
+            if (v.source == null) continue;
+            if (v.written < 0f || !Mathf.Approximately(v.source.pitch, v.written)) v.ownPitch = v.source.pitch;
+            float pitch = v.ownPitch * lift;
+            if (!Mathf.Approximately(v.source.pitch, pitch)) v.source.pitch = pitch;
+            v.written = v.source.pitch;
+        }
     }
 
     public static float Fall(float near, float far, float distance, float steep = 1f)

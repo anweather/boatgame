@@ -5225,3 +5225,25 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the Mac's Editor restart (step 0 of this session) helped some classes (CalmTests 258 s before,
   81 s after) but the full EditMode suite still took about 41 min (past `tests.mjs`'s 20 min wait); the PC's log
   says its suite takes about 20 min since the forest tests, so most of it is the suite's own growth.
+
+## B176 Hurrying a passage shows in the world (2026-11-20, the Mac; checks in the batch with B152)
+
+- Did: from the game's multiplier alone (`GameClock.Multiplier`, the host's, which every machine follows), the
+  wake's foam lives `Hurry.Stretch` times as long and the wind lines' trails are as many times longer (1 + 0.5 a
+  step over once: 2.5 at 4 times), and every sound's pitch is `Hurry.Lift` times its own (1 + 0.04 a step: 1.12 at
+  4 times, at most 1.25): one-shots in `Voices.Play`, the loops in `Voices.Lifted` (run each frame by
+  `Hurrying.LateUpdate` on every machine, keeping each loop's own pitch as its owner last set it). The sky and the
+  sea already move with the clock. D7's ADR amended; `Play/CLAUDE.md`.
+- Proved: `node tools/hurry.mjs` (B131's, two checks added): "hurry: as meant"; at the top every sound's pitch
+  1.120 times its own (18 of 18 loops) and the wake and the wind lines 2.50 times as long; stood, 1.000 (18 of
+  18) and 1.00. `HurryTests.TheHurryShowsInTheWakeTheWindLinesAndThePitch` (core and Editor). A film from the
+  raft looking astern at the wake (`node tools/hurry-film.mjs <folder> 30 20`, new): sitting at 2 s, the game
+  1.95 / 3.00 / 4.00 times at 3 / 5 / 7 s with the pitch 1.038 / 1.080 / 1.120 and the stretch 1.48 / 2.00 / 2.50;
+  standing at 20 s, back to once by 22 s; six frames in `docs/backlog/pictures/B176/sheet.jpg` (the foam trail
+  astern is longer at 4 times). The Editor's frames come out upside down and with the sound sources' gizmo icons
+  over them (flipped for the sheet; the icons left).
+- Layers: lint (no errors); compile; the Editor's HurryTests; core HurryTests; the tools' tests (82). Two players
+  (`net.mjs ... hurry` now logs and compares each machine's lift and stretch, `reports.hurry`) and the frame rate
+  run once for the batch: see the batch's entry.
+- Not proved: whether the lift and the stretch are the right amount (the user's to hear and see; one number each,
+  `Hurry.LiftBy`, `Hurry.StretchBy`).

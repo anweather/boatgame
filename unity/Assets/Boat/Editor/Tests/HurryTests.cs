@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk.
+// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk; how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone.
 public class HurryTests
 {
     static void Run(Hurry h, int aboard, int seated, Hurry.Why why, float seconds)
@@ -82,5 +82,19 @@ public class HurryTests
         Assert.IsFalse(Hurry.LightTurns(12f, 12.5f));
         Assert.IsFalse(Hurry.LightTurns(23.9f, 0.1f));
         Assert.IsFalse(Hurry.LightTurns(-1f, 6.5f));
+    }
+
+    [Test]
+    public void TheHurryShowsInTheWakeTheWindLinesAndThePitch()
+    {
+        Assert.AreEqual(1f, Hurry.Stretch(1f));
+        Assert.AreEqual(1f, Hurry.Lift(1f));
+        Assert.AreEqual(1f, Hurry.Stretch(0.5f));
+        Assert.AreEqual(1f, Hurry.Lift(0.5f));
+        Assert.Greater(Hurry.Stretch(2f), 1f);
+        Assert.Less(Hurry.Stretch(2f), Hurry.Stretch(Hurry.Top));
+        Assert.AreEqual(2.5f, Hurry.Stretch(Hurry.Top), 1e-4f);
+        Assert.That(Hurry.Lift(Hurry.Top), Is.GreaterThan(1.05f).And.LessThan(1.2f));
+        Assert.LessOrEqual(Hurry.Lift(100f), Hurry.MostLift);
     }
 }
