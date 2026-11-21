@@ -100,9 +100,9 @@ public class Boat : MonoBehaviour
     }
 
     public bool MastBroken => Step != null && Step.MastBroken;
-    public const float WovenSailShare = 1.5f;
+    public const float WovenSailShare = BoatDesign.WovenSailShare;
     public SailCloth Cloth { get; private set; }
-    public float ClothArea => Cloth == SailCloth.Woven ? design.sailArea * WovenSailShare : design.sailArea;
+    public float ClothArea => design.SailAreaOf(Cloth);
     /// <summary>How hard the mast is working: its sail's bending over its strength (1 breaks it).</summary>
     public float MastStrain => Step != null ? Step.MastStrain : 0f;
 
@@ -605,6 +605,7 @@ public class Boat : MonoBehaviour
     {
         if (cloth == Cloth || design.sailArea <= 0f) return;
         Cloth = cloth;
+        Step.MastStrength = design.MastStrengthUnder(cloth);
         if (!MastBroken) Sail.area = ClothArea;
         var look = transform.Find("Look");
         if (look == null) return;

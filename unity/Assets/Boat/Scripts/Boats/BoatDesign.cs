@@ -82,6 +82,12 @@ public class BoatDesign
     public float MastArm => sailHeight + depth * 0.5f;
     public float MastStrength => mastStrength > 0f ? mastStrength : sailArea * MastArm * (squareSail ? 1.15f : 1.3f) * 230f;
 
+    public const float WovenSailShare = 1.5f, WovenMastHoldsWind = 36f;
+    public float SailAreaOf(SailCloth cloth) => cloth == SailCloth.Woven ? sailArea * WovenSailShare : sailArea;
+    public float MastStrengthUnder(SailCloth cloth) => cloth == SailCloth.Woven
+        ? SailAreaOf(cloth) * MastArm * (squareSail ? 1.15f : 1.3f) * 0.5f * 1.225f * WovenMastHoldsWind * WovenMastHoldsWind
+        : MastStrength;
+
     // A raft of logs: square, flat, heavy, can't sink, slides sideways, a small square sail. Draws little.
     public static BoatDesign Raft => new()
     {

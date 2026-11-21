@@ -279,8 +279,14 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   there; `LooseThings.Fit`, `Fits`, `FitWithin`), it is fitted:
   `Boat.Fit(SailCloth)` (`Boat.Cloth`, `ClothArea`). The woven sail is
   `WovenSailShare`, half again: 18 m2 on the raft, as tall and wider, the yard
-  longer; the rig is rebuilt (`BuildRig`); the mast's strength stays its own
-  sail's. The sail it had is left rolled on the deck. `SAIL` lines in the log.
+  longer; the rig is rebuilt (`BuildRig`). The village steps it on a mast sized
+  for it (B183, `BoatDesign.MastStrengthUnder`, `WovenMastHoldsWind`): it holds
+  the woven sail stalled square across a wind of 36 m/s, so to wind level 5 in
+  its gusts, where the raft's own mast broke under it short of level 4 (and at
+  2.7 in play, B155); it creaks from 0.55 of that (`SeaSound`), the warning
+  sign. The old sail keeps its mast as it was. `core/Tests/MastTests.cs` has the
+  table by wind level. The sail it had is left rolled on the deck. `SAIL` lines
+  in the log.
 - Shared (`NetWorld`: `loomSince`, `loomWoven`, `FitRpc`; `NetBoat`: the
   cloth), saved (version 7: `raftCloth`, `loomSince`, `loomWoven`, a rolled
   sail's `moved`; an older save's rack begins weaving when loaded).
