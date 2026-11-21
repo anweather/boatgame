@@ -46,13 +46,17 @@ forest island. Both as the other skip points: the storm and the starting wind go
 The canoe is the way across (D05): a raft makes no way against the wind of the first hours.
 `node tools/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
 village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
-the dock, home from 60 m off the landing, `Castaway.ForestOff`), or the raft under the woven sail, each leg from
+the dock, home from 60 m off the landing out along the cove, `Castaway.ForestOff`), or the raft under the woven sail,
+steered by the way round (`Castaway.CrossingWay`, `TallLand.Approach`, B155: the straight line to the cove crosses
+the island on every seed, so the way rounds it 200 m off its widest shore, turning at each mark within 80 m,
+`Probe.SteerBy`, and comes in from the cove's mouth, `TallLand.Mouth`, 250 m out along the cove), each leg from
 a whole mast (T22); its film moves the world's clock on to the first clear hour of the next two days
 (by day, no storm or fog, the air clear to 1.5 times the island's distance, `WeatherAhead.At`) and looks from
 the bow, past the mast. The film's frames come out upside down on the Mac (`FrameMeter`'s capture on Metal):
 turn them over (`sips -f vertical`) for pictures;
-`node tools/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`): the canoe paddled and
-sailed, paddled, and the raft under the woven sail.
+`node tools/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`, by the same way round,
+`QuickRun.CrossingWay`, in play's wind and sea, `CrossingSea`, T28): the canoe paddled and sailed, paddled, and the
+raft under the woven sail.
 
 Shift F9 (`SkipToGlass`, debug panel "glass sea, <day|dusk|night> (Shift F9)",
 B73): the glass sea for playtests. The raft on the open sea in the middle of a

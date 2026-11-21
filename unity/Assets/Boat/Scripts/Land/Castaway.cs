@@ -602,10 +602,23 @@ public class Castaway : MonoBehaviour
 
     public static Vector3 ForestOff(int seed)
     {
-        var at = ForestLanding(seed);
-        var home = CrossingFrom(seed) - at;
-        home.y = 0f;
-        return at + home.normalized * CrossingOff;
+        var t = IslandPlan.Forest(seed).tall;
+        var off = t.landingWater - (t.landing - t.landingWater).normalized * CrossingOff;
+        return new Vector3(off.x, 0.2f, off.y);
+    }
+
+    public static List<Vector3> CrossingWay(int seed, bool outbound)
+    {
+        var t = IslandPlan.Forest(seed).tall;
+        var home = CrossingFrom(seed);
+        var marks = t.Approach(new Vector2(home.x, home.z));
+        var way = new List<Vector3>(marks.Count + 1);
+        foreach (var m in marks) way.Add(new Vector3(m.x, 0.2f, m.y));
+        if (outbound) return way;
+        way.Reverse();
+        way.RemoveAt(0);
+        way.Add(home);
+        return way;
     }
 
     public static Vector3 ForestLanding(int seed)

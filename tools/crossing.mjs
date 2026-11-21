@@ -6,7 +6,7 @@ import * as editor from './lib/editor.mjs';
 import { take } from './lib/lock.mjs';
 import { filmSummary } from './lib/frames.mjs';
 
-const usage = `node tools/crossing.mjs [--times 8] [--most 5400] [--film <folder>] [--only film] [--see 1.5] [--boat canoe|raft]
+const usage = `node tools/crossing.mjs [--times 8] [--most 5400] [--film <folder>] [--film-from middle|round] [--only film] [--see 1.5] [--boat canoe|raft]
     a line each way, then "crossing: as meant" or "crossing: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -15,6 +15,8 @@ const times = Number(flag('--times', 8));
 const most = Number(flag('--most', 5400));
 const film = flag('--film', null);
 const onlyFilm = flag('--only', '') === 'film';
+const filmFrom = flag('--film-from', 'middle');
+if (!['middle', 'round'].includes(filmFrom)) { console.error(usage); process.exit(2); }
 const clearSee = Number(flag('--see', 1.5));
 const craft = flag('--boat', 'canoe');
 if (!['canoe', 'raft'].includes(craft)) { console.error(usage); process.exit(2); }
@@ -31,9 +33,9 @@ let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
 
 async function sail(outbound) {
-  const from = outbound ? (canoe ? 'Castaway.CrossingFrom(seed) + (Castaway.ForestLanding(seed) - Castaway.CrossingFrom(seed)).normalized * 100f' : 'Castaway.CrossingFrom(seed)') : canoe ? 'Castaway.ForestOff(seed)' : 'Castaway.ForestLanding(seed)';
+  const from = outbound ? (canoe ? 'Castaway.CrossingFrom(seed) + (Castaway.CrossingWay(seed, true)[0] - Castaway.CrossingFrom(seed)).normalized * 100f' : 'Castaway.CrossingFrom(seed)') : canoe ? 'Castaway.ForestOff(seed)' : 'Castaway.ForestLanding(seed)';
   const to = outbound ? 'Castaway.ForestLanding(seed)' : 'Castaway.CrossingFrom(seed)';
-  const lay = `var r = Raft(); var a = ${from}; var b = ${to}; var way = b - a; way.y = 0f; var at = r.Floating(sea, a); c.Place(r, at, ${canoe ? 'UnityEngine.Quaternion.LookRotation(way.normalized, up)' : 'r.Level(sea, at, UnityEngine.Quaternion.LookRotation(way.normalized, up))'}); r.LayOnSeaAgain(); r.MakeFast(null, 0f); r.Anchor.Stow(); if (r.MastBroken) r.StepMast(); ${canoe ? '' : 'if (r.Cloth != SailCloth.Woven) r.Fit(SailCloth.Woven); s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero);'} r.Sail.set = ${sailSet}f; return 1;`;
+  const lay = `var r = Raft(); var a = ${from}; var b = Castaway.CrossingWay(seed, ${outbound})[0]; var way = b - a; way.y = 0f; var at = r.Floating(sea, a); c.Place(r, at, ${canoe ? 'UnityEngine.Quaternion.LookRotation(way.normalized, up)' : 'r.Level(sea, at, UnityEngine.Quaternion.LookRotation(way.normalized, up))'}); r.LayOnSeaAgain(); r.MakeFast(null, 0f); r.Anchor.Stow(); if (r.MastBroken) r.StepMast(); ${canoe ? '' : 'if (r.Cloth != SailCloth.Woven) r.Fit(SailCloth.Woven); s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero);'} r.Sail.set = ${sailSet}f; return 1;`;
   if (canoe) {
     await ev('var r = Raft(); r.row = 0f; r.Sail.set = 0f; s.Board(r, r.transform.position); s.TestLook(() => null); s.TestRest(); return 1;');
     await wait(2000);
@@ -50,7 +52,7 @@ async function sail(outbound) {
   const [mastWhole, area, set, aboard, resting] = whole.split(' ');
   check(mastWhole === 'True' && Number(area) > 0 && aboard === 'True', `${outbound ? 'out' : 'home'}: the leg starts with the mast whole ${mastWhole}, the sail ${area} m2 set ${set}, aboard ${aboard}, ${resting}`);
   const w0 = Number(await ev('return GameClock.World.ToString(inv);'));
-  await ev(`var b = ${to}; var a = Raft().transform.position; p.Begin("${outbound ? 'B155 out to the forest island' : 'B155 home to the village'}", b - a, Raft()); p.ArriveWithin = 60f; p.SteerTo(b); p.Hurry(${times}f, ${most}f); return 1;`);
+  await ev(`var b = ${to}; var a = Raft().transform.position; p.Begin("${outbound ? 'B155 out to the forest island' : 'B155 home to the village'}", b - a, Raft()); p.ArriveWithin = 60f; p.SteerBy(Castaway.CrossingWay(seed, ${outbound})); p.Hurry(${times}f, ${most}f); return 1;`);
   let closest = Infinity;
   for (;;) {
     await wait(3000);
@@ -102,6 +104,11 @@ GameClock.Ahead += best - now; return string.Format(inv, "{0:0} {1:0.0} {2:0} {3
       check(true, `the film's hour, picked from the weather ahead (WeatherAhead.At, as weather.mjs asks it): ${hour} h, ${ahead} s on; the air clear to ${see} m against the island ${far} m off, storm ${storm}, rain ${rain}, overcast ${overcast}, the sun ${sun} up`);
     }
     await ev('s.TestTake(null, UnityEngine.Vector2.zero); c.SkipToCrossing(); return 1;');
+    if (filmFrom === 'round') {
+      await editor.until('return Islands.Instance != null && Islands.Instance.Ready;', { seconds: 120 });
+      await ev(`var w = Castaway.CrossingWay(seed, true); var a = w[System.Math.Max(0, w.Count - 3)]; var b = w[w.Count - 2]; var r = Raft(); var way = b - a; way.y = 0f; c.Place(r, r.Floating(sea, a), UnityEngine.Quaternion.LookRotation(way.normalized, up)); r.LayOnSeaAgain(); r.MakeFast(null, 0f); r.Anchor.Stow(); r.row = 1f; return 1;`);
+      await wait(2000);
+    }
     await editor.until('return Islands.Instance != null && Islands.Instance.Ready;', { seconds: 120 });
     await ev('var r = Raft(); s.Board(r, r.transform.TransformPoint(new UnityEngine.Vector3(0f, 0.3f, r.design.length * 0.42f))); var t = Castaway.ForestLanding(seed); s.TestLook(() => t + up * 30f); return 1;');
     await wait(4000);
@@ -115,7 +122,8 @@ GameClock.Ahead += best - now; return string.Format(inv, "{0:0} {1:0.0} {2:0} {3
     for (const l of filmSummary(readFileSync(path.join(out, 'frames.csv'), 'utf8'))) console.log(`     ${l}`);
     console.log(`     film in ${out}`);
   }
-  const errs = (await editor.errors()).filter((m) => !/Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(m));
+  const { ours: errs, renderGraph } = await editor.gameErrors();
+  if (renderGraph) console.log(`     the Render Graph's errors and what they leave (B203's, not counted): ${renderGraph}`);
   check(errs.length === 0, `errors in the console: ${errs.length}${errs.length ? ` (${String(errs[0]).slice(0, 200)})` : ''}`);
 } catch (e) {
   console.error(e?.message ?? String(e));

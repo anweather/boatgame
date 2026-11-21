@@ -348,7 +348,32 @@ public static class QuickRun
 
     public static string Said(Way w) => string.Format(Inv, "B112 {0}: {1:0.00} m/s down the wind, {2:0.00} across it, heading {3:0} degrees off the wind at the end", w.name, w.down, w.across, w.heading);
 
-    public const float CrossingMost = 7200f, Arrives = 60f, WindEvery = 10f, OffHome = 60f;
+    public const float CrossingMost = 7200f, Arrives = 60f, WindEvery = 10f, OffHome = 60f, TurnsWithin = 80f;
+
+    public static List<Vector3> CrossingWay(int seed, bool outbound)
+    {
+        var home = HomeWater(seed);
+        var marks = IslandPlan.Forest(seed).tall.Approach(new Vector2(home.x, home.z));
+        var way = new List<Vector3>(marks.Count + 1);
+        foreach (var m in marks) way.Add(new Vector3(m.x, 0f, m.y));
+        if (outbound) return way;
+        way.Reverse();
+        way.RemoveAt(0);
+        way.Add(home);
+        return way;
+    }
+
+    public static float Length(Vector3 from, List<Vector3> way)
+    {
+        float sum = 0f;
+        var at = from;
+        foreach (var m in way)
+        {
+            sum += Flat(at, m);
+            at = m;
+        }
+        return sum;
+    }
 
     public enum Craft { RaftWoven, CanoePaddled, CanoePaddledAndSailed }
 
@@ -414,12 +439,14 @@ public static class QuickRun
     {
         var from = outbound ? HomeWater(seed) : ForestWater(seed);
         var to = outbound ? ForestWater(seed) : HomeWater(seed);
+        var marks = CrossingWay(seed, outbound);
+        int markAt = 0;
         var crossing = new CrossingSea(seed, PaceSettings.Default);
         crossing.At(from, world);
-        var boat = Afloat(craft, crossing.sea, from, Yaw(to - from));
+        var boat = Afloat(craft, crossing.sea, from, Yaw(marks[0] - from));
         boat.time = world;
         boat.LayOnSea();
-        var r = new Crossing { seed = seed, craft = craft, outbound = outbound, start = Flat(from, to), closest = Flat(from, to) };
+        var r = new Crossing { seed = seed, craft = craft, outbound = outbound, start = Length(from, marks), closest = Flat(from, to) };
         var track = Vector3.zero;
         float time = 0f, next = 0f, windSum = 0f;
         int winds = 0;
@@ -434,7 +461,8 @@ public static class QuickRun
                 windSum += felt.windStrength;
                 winds++;
             }
-            Helm(boat, to, ref track);
+            if (markAt < marks.Count - 1 && Flat(boat.body.position, marks[markAt]) <= TurnsWithin) markAt++;
+            Helm(boat, marks[markAt], ref track);
             boat.Tick(Dt);
             time += Dt;
             float tipped = Tipped(boat.body);
@@ -462,7 +490,7 @@ public static class QuickRun
         r.wind = winds > 0 ? windSum / winds : 0f;
         r.strain = boat.mostStrain;
         int t = (int)time;
-        r.line = string.Format(Inv, "B155 seed {0} {1}, {2}: {3} | {4:0} m to go at the start, {5:0} m at the closest, the wind level {6:0.0} on average, tilted {7:0} deg at most{10} | ended at ({8:0}, {9:0})",
+        r.line = string.Format(Inv, "B155 seed {0} {1}, {2}: {3} | {4:0} m to go at the start by the way round, {5:0} m at the closest, the wind level {6:0.0} on average, tilted {7:0} deg at most{10} | ended at ({8:0}, {9:0})",
             seed, outbound ? "out to the forest island" : "home to the village", Name(craft),
             r.capsized ? string.Format(Inv, "capsized after {0:0} min", time / 60f) : r.snapped ? string.Format(Inv, "a boom snapped after {0:0} min", time / 60f) : r.arrived ? string.Format(Inv, "arrived in {0:0} min {1:00} s ({2:0.00} m/s made good)", t / 60, t % 60, (r.start - Arrives) / Mathf.Max(time, 1f)) : string.Format(Inv, "not arrived in {0:0} min", time / 60f),
             r.start, r.closest, r.wind, r.tilt, r.end.x, r.end.z, boat.lashed.Count > 0 ? string.Format(Inv, ", the outrigger's booms at most {0:0.00} of their strength", r.strain) : "");

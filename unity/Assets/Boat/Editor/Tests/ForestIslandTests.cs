@@ -390,4 +390,37 @@ public class ForestIslandTests
         PalmGroves.Place(plan, worldSeed);
         return watch.Elapsed.TotalMilliseconds;
     }
+    static float Highest(TallLand t, Vector2 a, Vector2 b)
+    {
+        float most = float.MinValue, run = (b - a).magnitude;
+        for (float d = 0f; d <= run; d += 5f) most = Mathf.Max(most, t.Shape(Vector2.Lerp(a, b, run > 0f ? d / run : 0f), out _, out _, out _));
+        return most;
+    }
+
+    [Test]
+    public void TheWayToTheLandingRoundsTheIslandInDeepWaterAndComesInFromTheCovesMouth()
+    {
+        TestContext.Out?.WriteLine("seed | the straight line's highest ground m | marks | the way's shallowest before the mouth m | from the mouth in m");
+        foreach (int seed in Seeds)
+        {
+            var home = IslandPlan.Home(seed);
+            var from = home.DockHead + home.villageWay.normalized * 60f;
+            var t = IslandPlan.Forest(seed).tall;
+            var way = t.Approach(from);
+            float straight = Highest(t, from, t.landingWater), open = float.MinValue;
+            var at = from;
+            for (int i = 0; i < way.Count - 1; i++)
+            {
+                if (way[i] == t.Mouth) break;
+                open = Mathf.Max(open, Highest(t, at, way[i]));
+                at = way[i];
+            }
+            open = Mathf.Max(open, Highest(t, at, t.Mouth));
+            float cove = Highest(t, t.Mouth, t.landingWater);
+            TestContext.Out?.WriteLine($"{seed,4} | {straight,6:0.0} | {way.Count} | {-open,6:0.0} | {cove,6:0.0}");
+            Assert.AreEqual(t.landingWater, way[way.Count - 1]);
+            Assert.Less(open, -15f);
+            Assert.Less(cove, -0.9f);
+        }
+    }
 }

@@ -49,7 +49,11 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   the shore but the cove, and the falls' face. **Named places** (world x, z; `tall.Moved` with the plan over the seam):
   `top`, `cove`, `landing` (dry sand 1 m up) and `landingWater` (1 m deep, a boat's place), `streamMouth`, `spring`,
   `stream` (spring to mouth, 4 m apart), `waterfallFoot`, `waterfallTop`, `shrineLedge` (`shrineLevel`), `logFoot`,
-  `logTop`. **Kept clear:** `IslandPlan.For` gives no island to a square whose island's ground would come within
+  `logTop`. **The way in** (B155): `Mouth`, 250 m out from `landingWater` along the cove, and `Approach(from)`, the
+  marks from a far place to `landingWater`: round the island on an ellipse 1.2 times its size and 200 m wider
+  (`RoundClear`), a mark every 30 degrees of it from where the line from `from` touches it, then the mouth and the
+  landing's water. The straight line from the village crosses the island on seeds 1 to 5; the way keeps 60 m of
+  water under it until the mouth (`ForestIslandTests`). **Kept clear:** `IslandPlan.For` gives no island to a square whose island's ground would come within
   `ForestClear` (2 km) of its ground (`ForestHalf`); seed 3's flax island (square 0, 1) was one, so its flax island
   is now the next nearest. `Near` finds it as it finds the wreck island (over the seam too), so `Islands` builds it
   within `Reach.BuildWithin` (3.2 km) of the view like any other: its grid 301 points a side at 4 m. In the core (seed 1)

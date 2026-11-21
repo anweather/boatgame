@@ -704,6 +704,51 @@ public sealed class TallLand
         return p;
     }
 
+    public const float MouthOff = 250f, RoundClear = 200f, RoundStep = 30f, Rough = 1.2f;
+
+    public Vector2 Mouth => landingWater - (landing - landingWater).normalized * MouthOff;
+
+    public List<Vector2> Approach(Vector2 from)
+    {
+        float a = HalfLong * Rough + RoundClear, b = HalfWide * Rough + RoundClear;
+        Vector2 Round(Vector2 xz)
+        {
+            var l = Local(xz);
+            return new Vector2(l.x / a, l.y / b);
+        }
+        Vector2 Back(Vector2 r) => World(new Vector2(r.x * a, r.y * b));
+        var way = new List<Vector2>();
+        var f = Round(from);
+        var m = Round(Mouth);
+        var edge = m.magnitude < 1f ? m.normalized : m;
+        if (f.magnitude > 1f && Crosses(f, edge))
+        {
+            float df = f.magnitude, at = Mathf.Atan2(f.y, f.x), touch = Mathf.Acos(1f / df);
+            float toward = Mathf.Atan2(edge.y, edge.x);
+            float left = at + touch, right = at - touch;
+            float goLeft = Mathf.Repeat(toward - left, 2f * Mathf.PI), goRight = Mathf.Repeat(right - toward, 2f * Mathf.PI);
+            float start = goLeft <= goRight ? left : right, sweep = goLeft <= goRight ? goLeft : -goRight;
+            int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(sweep) * Mathf.Rad2Deg / RoundStep));
+            float out1 = 1f / Mathf.Cos(Mathf.Abs(sweep) / steps * 0.5f);
+            for (int i = 0; i < steps; i++)
+            {
+                float t = start + sweep * i / steps;
+                way.Add(Back(new Vector2(Mathf.Cos(t), Mathf.Sin(t)) * out1));
+            }
+        }
+        if (m.magnitude < 1f) way.Add(Back(edge));
+        way.Add(Mouth);
+        way.Add(landingWater);
+        return way;
+    }
+
+    static bool Crosses(Vector2 p, Vector2 q)
+    {
+        var d = q - p;
+        float t = Mathf.Clamp01(-Vector2.Dot(p, d) / Mathf.Max(d.sqrMagnitude, 1e-9f));
+        return (p + d * t).magnitude < 0.999f;
+    }
+
     public Vector2 World(Vector2 local) => centre + along * local.x + weather * local.y;
 
     public Vector2 Local(Vector2 xz)

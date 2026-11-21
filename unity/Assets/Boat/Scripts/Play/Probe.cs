@@ -89,7 +89,24 @@ public class Probe : MonoBehaviour
     {
         if (mark != null && at == null && raft != null) raft.steer = 0f;
         mark = at;
+        marks = null;
     }
+
+    public void SteerBy(IList<Vector3> way, float turnWithin = 80f)
+    {
+        SteerTo(way.Count > 0 ? way[0] : null);
+        marks = way.Count > 1 ? new List<Vector3>(way) : null;
+        markAt = 0;
+        turnsWithin = turnWithin;
+    }
+
+    public int MarkAt => markAt;
+
+    List<Vector3> marks;
+    int markAt;
+    float turnsWithin;
+
+    static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
     /// <summary>How near the mark counts as there (m).</summary>
     public float ArriveWithin { get => arriveWithin; set => arriveWithin = value; }
@@ -166,7 +183,9 @@ public class Probe : MonoBehaviour
             tilt = Mathf.Max(tilt, tipped);
             low = Mathf.Min(low, p.y);
             high = Mathf.Max(high, p.y);
-            if (mark is Vector3 m)
+            if (marks != null && markAt < marks.Count - 1 && Flat(marks[markAt], p) <= turnsWithin) mark = marks[++markAt];
+            bool atLast = marks == null || markAt == marks.Count - 1;
+            if (mark is Vector3 m && atLast)
             {
                 var to = new Vector3(m.x - p.x, 0f, m.z - p.z);
                 nearest = Mathf.Min(nearest, to.magnitude);
