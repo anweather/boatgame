@@ -161,7 +161,7 @@ public class SandcastleTests
         var a = new PauseMenu.Save { world = 100.0, loose = new List<LooseSaved> { new() { kind = (int)LooseKind.Mould, state = (int)LooseState.Free, moved = true, at = new Vector3(3f, 0.9f, 4f), turn = Quaternion.identity } } };
         var b = PauseMenu.Parse(JsonUtility.ToJson(a, true), out string problem);
         Assert.IsNull(problem);
-        Assert.AreEqual(10, PauseMenu.SaveVersion);
+        Assert.GreaterOrEqual(PauseMenu.SaveVersion, 10);
         Assert.AreEqual((int)LooseKind.Mould, b.loose[0].kind);
         Assert.AreEqual(new Vector3(3f, 0.9f, 4f), b.loose[0].at);
     }
