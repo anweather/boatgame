@@ -76,8 +76,10 @@ public class Boat : MonoBehaviour
             foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; hidden.Add(r); }
             foreach (var c in GetComponentsInChildren<Collider>(true)) if (c.enabled) { c.enabled = false; unsolid.Add(c); }
             if (Body != null) Body.isKinematic = true;
+            if (Hull != null) Hull.enabled = false;
             return;
         }
+        if (Hull != null) Hull.enabled = true;
         foreach (var r in hidden) if (r != null) r.enabled = true;
         foreach (var c in unsolid) if (c != null) c.enabled = true;
         if (Body != null && !remote)
@@ -661,6 +663,7 @@ public class Boat : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("Boat.LateUpdate");
+        if (Stowed) return;
         ShowBilge();
         ShowHandles();
         ShowAnchor();

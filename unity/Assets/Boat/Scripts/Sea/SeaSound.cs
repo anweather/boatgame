@@ -138,7 +138,7 @@ public class SeaSound : MonoBehaviour
         float best = 60f * 60f;
         foreach (var b in boats)
         {
-            if (b == null || b.LashedTo != null) continue;
+            if (b == null || b.Stowed || b.LashedTo != null) continue;
             float d = (b.transform.position - eye).sqrMagnitude;
             if (d < best) { best = d; near = b; }
         }
