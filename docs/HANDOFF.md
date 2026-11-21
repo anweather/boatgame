@@ -571,6 +571,7 @@ https://claude.ai/artifact/MEr98LF7EDpRLRqvt2bWYd. Merging the branch is the cur
 ## Loose ends
 
 - Overnight 2026-11-21: the PC merged B187, B192, B185, B186, B191 (a637afb; kept runs quick 12e4607a9c11, full f5335ff65be0) and is on B193, B194, B196, B188, B189; next PC batch B197, B198, B199, B184, T23. Questions for the user from it: should the tiller spring back to the middle while held, or only stay set when let go (B191)? Is a 700 N shove right, and should two players together get a raft off dry sand (B187)? Raft or canoe when the black showed in the waves, and does it still (B192)? Is the grey day better; a thin strip above the sea remains (B185, now B199)?
+- The Mac merged B183 and T22 (d1148b8; kept runs quick bbcadba9edd4, full 61e99ac24d49). B155 was blocked on the canoe rolling: the curator chose an outrigger (B200) over a wider dugout, with B201 (a seated paddler holds to 50 degrees) and B202 (the core canoe rolls as in play) before B155. Question for the user: the woven sail mast holds to wind level 5 and breaks at 6, outlasting the raft (which capsizes off the wind at 4 to 5); should it break lower, about 4.5 (B183)?
 
 - The PC's stash "PC Sky.mat drift before B44 check": the Editor rewrites `_CirrusCover` in `Sky.mat` each
   time it opens. Never commit it; the stash can be dropped.

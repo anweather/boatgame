@@ -72,8 +72,13 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B197 | Win back the frame rate lost since B181 (about 15%, likely the spare rafts) | S | ready | builder (pc) |  |  | `docs/backlog/B197-the-frame-rate-lost-since-b181.md` |
 | B198 | The open canoe does not hide the sea beyond it | S | ready | builder (pc) |  |  | `docs/backlog/B198-the-canoe-hides-the-sea-beyond-it.md` |
 | B199 | No thin even grey strip above the sea under overcast | S | ready | builder (pc) |  |  | `docs/backlog/B199-a-thin-grey-strip-under-overcast.md` |
+| B203 | No Render Graph errors in a Play run | S | ready | builder (pc) |  |  | `docs/backlog/B203-render-graph-errors-in-every-play-run.md` |
 | B195 | Sitting does not race with the waves (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B195-sitting-does-not-race-with-the-waves.md` |
 | B190 | Better sounds aboard: rowing a splash, the sail, footsteps on wood (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B190-better-sounds-aboard.md` |
+| B200 | The village canoe gets its outrigger, so it cannot roll over | M | ready | builder (mac) |  |  | `docs/backlog/B200-the-canoe-gets-its-outrigger.md` |
+| B202 | The core canoe rolls as the one in play does | S | ready | builder (mac) |  |  | `docs/backlog/B202-the-core-canoe-rolls-as-in-play.md` |
+| B201 | A seated paddler holds on to about 50 degrees of heel | S | ready | builder (mac) |  |  | `docs/backlog/B201-a-seated-paddler-holds-on.md` |
+| T24 | The Game view speaker gizmos do not show in films | S | ready | builder (mac) |  |  | `docs/backlog/T24-no-speaker-gizmos-in-films.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
 | B122 | A storm on the horizon reads as tall towers by day, not a grey ceiling or low veils (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B122-a-storm-on-the-horizon-reads-as-towers-by-day.md` |
@@ -237,7 +242,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B153 | The village builds the canoe from what is brought (the second island) | M | done | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
 | D05 | Decided: the village canoe, paddled, is how the crew gets to the forest island against the wind: the canoe, oars, the dawn breeze, or the island moved off the wind (found by B155) | S | done | user |  |  |  |
-| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | blocked | builder (mac) | B147, B148, D05, B183, B153 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
+| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | ready | builder (mac) | B147, B148, D05, B183, B153, B200, B201, B202 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | doing | builder (cloud) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (pc) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
 | B164 | Every island seen far off through its own haze, not lost in the fog at 2 km (found by B148) | S | done | builder (pc) | B148 |  | `docs/backlog/B164-every-island-seen-through-its-own-haze.md` |
