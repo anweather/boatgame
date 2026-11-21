@@ -488,7 +488,8 @@ and the sailing word follows once in brackets.
   ledge's lip 0.4 m or more over what is below) with the legs over it, facing
   out. Again, you **lie back**, and again you sit up. Walking, running, a
   jump, the water or the air stand you up. Seen by every player; a crew
-  sitting or lying low steadies a raft a little.
+  sitting or lying low steadies a raft a little. Crouched or sitting on sand and
+  looking down at it, you are **down at the sand** (B216).
 
 **Rocks** (on the land)
 : The boulders and outcrops on an island's land (B82): outcrops on the high
@@ -688,12 +689,22 @@ and the sailing word follows once in brackets.
   mound; the sea reaching a heap knocks its castle down and wears the mound
   away. Every player sees them; they are not saved (the moulds are).
 
+**Down at the sand**
+: Crouched or sitting on sand and looking down at it within reach (B216, D7's amendment): you kneel to it
+  and the sticks move your hands over it instead of your feet and eyes, as holding the tiller makes the
+  stick steer: the move keys (the left stick) the left hand, the look (the mouse, the right stick) the right.
+  A hand closed takes a **handful** (a fixed amount, D2) and opened pours it; open, it pushes the sand
+  ahead of it; a quick tap pats the sand firm. Standing up (a jump, or the rest key to lie back) gives the
+  sticks back.
+
 **Soft sand**
 : The beach's sand near a player, about 16 m round them, that takes the shape of what touches it (B209):
   a hand scooping digs where it reaches and heaps the sand it moves, feet press prints, a hull run up the
   beach ploughs its keel's line, and any slope steeper than sand stands slumps to it. Left behind, it sets
-  into the beach as it was and is still there when you come back; the sea smooths what it reaches. For
-  looks only, on each machine from what it already knows; not saved.
+  into the beach as it was and is still there when you come back; the sea smooths what it reaches. Down at
+  the sand the hands work it themselves (B216): pushed through it, closed on a **handful** and opened to
+  pour it, patted firm. Sand is moved, never made or lost. For looks only, on each machine from what it
+  already knows (and where each player's hands are on it); not saved.
 
 **Wash lines** and **berm**
 : The marks the sea leaves on a beach (B207): faint ridges lying along the shore where each wash stopped

@@ -104,7 +104,7 @@ public class Sandcastles : MonoBehaviour
                 nextScoop[h] = 0f;
                 continue;
             }
-            if (!afoot || s.Holding[h] != null || s.Laden[h] || (things != null && things.InHand(h) != null) || now < nextScoop[h]) continue;
+            if (!afoot || s.Digging || s.Holding[h] != null || s.Laden[h] || (things != null && things.InHand(h) != null) || now < nextScoop[h]) continue;
             if (!SandLooked(s, eye, out var at)) continue;
             nextScoop[h] = now + scoopEvery;
             if (keeper) Scoop(at);

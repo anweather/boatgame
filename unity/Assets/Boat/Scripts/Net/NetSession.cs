@@ -45,6 +45,7 @@ using UnityEngine;
 //   -net-test-prints       (both) begun wrecked, the joiner walks the beach above the waves and then along the wash; each logs the joiner's footprints it has (B94: NetPrintsTest)
 //   -net-test-castles      (both) begun wrecked, the joiner scoops a mound, stamps a castle on it with the wreck's mould and walks into it; each logs the heaps it has (B99: NetCastleTest)
 //   -net-test-hands        (both) aboard the raft at sea, the joiner takes and works each thing a hand holds in turn; the host watches, logs how far each of the joiner's hands is from its grip and pictures it (B208: NetHandsTest)
+//   -net-test-sand-hands   (both) begun wrecked, the joiner down at the sand digs three handfuls into a wall; the host watches from 3 m; each logs the sand's total and its deepest and highest (B216: NetSandHandsTest)
 //   -net-test-rest         (both) aboard the raft at sea, the joiner and then the host sit on its edge, lie back, sit up and stand; each logs and pictures the other's pose (B120: NetRestTest)
 //   -net-test-hurry        (both) aboard the raft 600 m off the village, both sit and the game hurries; then the host stands; each logs the multiplier and the raft (B131: NetHurryTest)
 //   -net-test-canoe        (both) the host lets timber and resin go by the canoe yard and moves the clock on to the launch; each logs the step it shows (B153: NetCanoeTest)
@@ -113,6 +114,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-jump") >= 0) gameObject.AddComponent<NetJumpTest>();
         if (Array.IndexOf(args, "-net-test-rest") >= 0) gameObject.AddComponent<NetRestTest>();
         if (Array.IndexOf(args, "-net-test-hands") >= 0) gameObject.AddComponent<NetHandsTest>();
+        if (Array.IndexOf(args, "-net-test-sand-hands") >= 0) gameObject.AddComponent<NetSandHandsTest>();
         if (Array.IndexOf(args, "-net-test-hurry") >= 0) gameObject.AddComponent<NetHurryTest>();
         if (Array.IndexOf(args, "-net-test-own") >= 0) gameObject.AddComponent<NetOwnRaftTest>();
         if (Array.IndexOf(args, "-net-test-haul") >= 0) gameObject.AddComponent<NetHaulTest>();

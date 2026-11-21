@@ -557,6 +557,22 @@ export function hands(logs) {
   return lines;
 }
 
+export function sandHands(logs) {
+  const lines = [];
+  for (const who of ['joiner', 'host']) {
+    const rows = linesOf(who === 'host' ? logs.host : logs.client).map((l) => /NET SAND clock=(\d+) (host|joiner): the joiner (digging|not digging), the sand moved (\S+) cm3 deepest (\S+) highest (\S+)/.exec(l)).filter(Boolean);
+    if (!rows.length) { lines.push(`sand hands: no NET SAND lines from the ${who}`); continue; }
+    const digging = rows.filter((r) => r[3] === 'digging');
+    const last = rows[rows.length - 1];
+    const from = digging.length ? Number(digging[0][4]) : NaN;
+    const held = digging.map((r) => Number(r[4]) - from);
+    lines.push(`sand hands, the ${who}'s copy: the joiner seen down at the sand in ${digging.length} of ${rows.length} seconds; from when it knelt the sand's total ${Math.min(...held).toFixed(1)} to ${Math.max(...held).toFixed(1)} cm3 (a handful in the hand is -500), at the end ${(Number(last[4]) - from).toFixed(1)}; at the end the deepest ${last[5]} m and the highest ${last[6]} m`);
+  }
+  const said = linesOf(logs.client).filter((l) => /NET SAND the joiner /.test(l)).map((l) => l.replace(/.*NET SAND the joiner /, ''));
+  lines.push(`sand hands: the joiner ${said.filter((w) => !/closes|carries|stops|opens|goes back|rests/.test(w)).join('; ')}`);
+  return lines;
+}
+
 export function rest(logs) {
   const pose = (t) => { const [p, edge, eyes] = t.split(','); return { p, edge, eyes: parseFloat(eyes) }; };
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET REST clock=([\d.]+) \w+ has the joiner (\S+) and the host (\S+)/.exec(l)).filter(Boolean).map((m) => [m[1], { joiner: pose(m[2]), host: pose(m[3]) }]));

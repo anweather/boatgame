@@ -308,6 +308,9 @@ Since the last handoff:
   sharp low down, wider up the dry sand, broken and wandering), a soft step under the weed line, short ripple marks
   in the wet sand at the water's edge, and fine grain up close; the forest island's black sand the same, its lines
   lighter. Shading only, no cost to the frame rate. `unity/docs/islands-and-land.md`; `tools/sand-views.txt`.
+- **Hands in the sand** (B216, the Mac): crouched or sitting on sand looking down, the sticks move the two hands over
+  it; a trigger closes a hand on a handful and opening pours it; open hands push the sand; a tap pats it. Sand is
+  moved, never made or lost (`SandHands`, `Play/SailorSand`; `tools/sand-hands.mjs`).
 - **Soft sand** (B209, the PC): the sand within about 12 m of you takes the shape of what touches it: everyone's
   footprints press real hollows, a scooped mound heaps up out of a moat dug where the hands reach from, a hull run up
   the beach ploughs its line, steep sides slump, and the sea smooths what it reaches. Walk away and come back and it

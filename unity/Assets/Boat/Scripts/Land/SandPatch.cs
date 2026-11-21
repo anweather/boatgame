@@ -147,6 +147,10 @@ public class SandPatch : MonoBehaviour
         return m;
     }
 
+    readonly List<SandPatchPlan.Stamp> touches = new();
+
+    public void Touch(SandPatchPlan.Stamp s) => touches.Add(s);
+
     public bool Shows(Vector3 at)
     {
         if (!Live || !shown) return false;
@@ -341,6 +345,9 @@ public class SandPatch : MonoBehaviour
             foreach (var id in heapsGone) heaps.Remove(id);
         }
         Furrows();
+        foreach (var s in touches)
+            if (Inside(s.at, SandPatchPlan.Reach(s))) stamps.Add(s);
+        touches.Clear();
     }
 
     Vector3 Scooper(Vector3 heap)

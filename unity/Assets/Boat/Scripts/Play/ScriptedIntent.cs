@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class ScriptedIntent
 {
     public Grip? grip;
-    public Vector2 move;
+    public Vector2 move, aim;
     public int hold;
     public System.Func<Vector3?> look;
     public bool jump, rest, run;
@@ -30,7 +30,7 @@ public sealed class ScriptedIntent
         if (hold == 0) return i;
         i.left = hold > 0 && hold != 3;
         i.right = hold == 2 || hold == 3 || (hold == 1 && look != null && leftHolds);
-        i.look = Vector2.zero;
+        i.look = aim;
         if (hold < 0) i.move = Vector2.zero;
         if (!grip.HasValue) i.move = move;
         var to = look?.Invoke();

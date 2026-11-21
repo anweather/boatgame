@@ -7036,3 +7036,37 @@ entry is in `docs/backlog/README.md`.
   tables were kept in the session's scratch (`t32/side-by-side.txt`, `t32/one-process.txt`). The tools' tests 103
   passed (`core.test.mjs`: the pairs split and put back in order).
 - Layers: the tools' tests; the runs above. Nothing in the game changed.
+## B216 Hands in the sand: kneel, move each hand with a stick, close it for a handful (2026-11-21, Done, the Mac)
+
+- Did: down at the sand (`Play/SailorSand`, a part of `Sailor`): crouched or sitting, hands empty, looking down (35
+  degrees or more) at sand in front of the knees, the move keys (left stick) move the left hand and the look (mouse,
+  right stick) the right, each within 0.25 m of where it rests in front of the knees; the view is held; the body's
+  hands go to the sand. The triggers close the hands. What they do is plain C# in the core (`Land/SandHands`):
+  closing takes a handful (0.5 litre, D2) as a hollow under the hand; held closed it carries it; opened it pours over
+  0.4 s where it is (a line if moving); a tap pats it back flatter and wider; open and moved it scrapes from behind
+  and heaps ahead. Every touch is a hollow stamp (a pour a negative one) sized by its volume on the soft sand's own
+  texels, so sand is moved and never made or lost. A jump stands up and gives the sticks back. Each player's hand
+  places and closed hands are shared (`NetSailor`: a Vector4 and an int), and every machine stamps its own soft sand
+  from them. D7's ADR amended, the glossary's Rest, Soft sand and a new "Down at the sand".
+- Proved: `SandHandsTests` (core, on a model of the texels stamped as the compute shader does): five handfuls dug,
+  carried and poured into a wall, and pushing, patting and a double handful, leave the total within a thousandth of a
+  handful. `node tools/sand-hands.mjs` (new; the GPU's square read back): four handfuls dug and poured into a wall
+  (a hollow 6 cm deep, a wall 6 cm high), a channel pushed, the wall patted, a double handful (1000 cm3) carried and
+  poured: the sand's total 0.0 cm3 from what it was after each; a jump stands up; no errors (the Editor's own render
+  graph ones aside, B203). Two players (`net.mjs <folder> 90 local sandhands`, new): the joiner kneels and digs three
+  handfuls into a wall; on both copies it is seen down at the sand, the total from when it knelt goes to -500 cm3
+  while a handful is in its hand and back to 0.0 on the joiner's own copy; the same hollow and wall on both (deepest
+  -0.061 and -0.059 m, highest 0.057 and 0.056). The host's copy ends 135 cm3 under: the host's own footprints as it
+  stepped round to watch (B209's prints press more than their rim raises).
+- Layers: lint; compile; the Editor's set; `dotnet test core`; the tools' tests; `sand-hands.mjs`; the quick scripted
+  run fc7f77145121, the same as the tip's (nothing in it kneels at the sand); build and two players (`sandhands`). Not the frame rate: nothing runs each frame unless someone is down at
+  the sand (one bool and a pose check), and digging adds a few stamps of B209's kind.
+- Not proved: how it feels is the user's. The film from one's own eyes: `docs/backlog/pictures/B216/sand-hands-eyes.mp4`
+  (twice as fast); the host's pictures of the joiner digging are from behind it, so they show the body kneeling,
+  not the hollow. Not built: a mould stamping a castle on a heap poured by hand (moulds work on B99's scooped
+  mounds, the host's book; a poured heap is soft sand only), "looking up off the sand" to leave (the look moves the
+  right hand; a jump or the rest key leaves), and the hands do not rise onto a heap (they sit on the beach's ground).
+- My calls: the pat is a quick tap (closing always takes a handful, so a closed empty hand cannot exist); the hands'
+  places go on the wire (the spec said nothing more on the wire, but another machine cannot dig the same sand
+  without them).
+- For the user: does the right hand on the mouse feel right, and are 0.5 litre handfuls the right size?

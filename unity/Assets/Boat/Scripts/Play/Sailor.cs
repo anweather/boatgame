@@ -410,6 +410,12 @@ public partial class Sailor : MonoBehaviour, ICrew
         }
         jumped = jump;
         restPressed = rest;
+        if (boat == null && DigAtSand(move, look, hand))
+        {
+            move = Vector2.zero;
+            look = Vector2.zero;
+            hand = new[] { false, false };
+        }
         yaw += look.x;
         if (Pose == Rest.Pose.Lying || OnEdge) yaw = Rest.Facing(yaw, BodyYaw);
         else BodyYaw = yaw;
@@ -645,7 +651,7 @@ public partial class Sailor : MonoBehaviour, ICrew
             else
             {
                 // Ashore: hands low and ready, the feet under you, striding as you go.
-                for (int i = 0; i < 2; i++) hand[i] = head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
+                for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
                 var hips = head + turned * new Vector3(0f, -0.72f, -0.16f);
                 var feet = new Vector3[2];
                 for (int i = 0; i < 2; i++)
@@ -663,7 +669,7 @@ public partial class Sailor : MonoBehaviour, ICrew
             {
                 // Hanging on: the hands that hold are on the boat's side. Diving: head first, the way it goes.
                 // Carrying: both hands under what is carried.
-                Vector3? Grip(int i) => HangingOn != null && held[i]
+                Vector3? Grip(int i) => Digging ? sandAt[i] : HangingOn != null && held[i]
                     ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
                     : Carrying != 0 ? head + turned * new Vector3(i == 0 ? -0.32f : 0.32f, -0.8f, 0.7f) : (Vector3?)null;
                 // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)

@@ -18,6 +18,14 @@ public class NetSailor : NetworkBehaviour, ICrew
     readonly NetworkVariable<Vector4> work = new(default, NetworkVariableReadPermission.Everyone, Mine);    // steer, throttle, oar port, oar starboard
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);             // what each hand holds (the boat's handle, +1), the tiller, bailing
     readonly NetworkVariable<Vector2> rest = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector4> sandHands = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<int> sandShut = new(0, NetworkVariableReadPermission.Everyone, Mine);
+    public readonly SandHands Sand = new();
+    public bool Digging => (sandShut.Value & 1) != 0;
+    readonly Vector2[] sandOffsets = new Vector2[2], sandFlat = new Vector2[2];
+    readonly Vector3[] sandAt = new Vector3[2];
+    readonly bool[] sandClosed = new bool[2];
+    static readonly System.Collections.Generic.List<SandPatchPlan.Stamp> sandStamps = new();
     readonly NetworkVariable<NetworkBehaviourReference> shoving = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector3> shoveForce = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector3> shoveAt = new(default, NetworkVariableReadPermission.Everyone, Mine);
@@ -277,12 +285,31 @@ public class NetSailor : NetworkBehaviour, ICrew
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
             signIn.Value = Unity.Services.Authentication.AuthenticationService.Instance.PlayerId;
         if (h != hands.Value) hands.Value = h;
+        var sh = s.Digging ? new Vector4(s.SandOffset(0).x, s.SandOffset(0).y, s.SandOffset(1).x, s.SandOffset(1).y) : Vector4.zero;
+        if ((sh - sandHands.Value).sqrMagnitude > 1e-6f) sandHands.Value = sh;
+        int shut = s.Digging ? 1 | (s.SandShut(0) ? 2 : 0) | (s.SandShut(1) ? 4 : 0) : 0;
+        if (shut != sandShut.Value) sandShut.Value = shut;
         var cam = Camera.main;
         if (cam != null) Eyes = cam.transform.position;
     }
 
     // Someone else's player: its body, where it says it is.
     float steadyEyes;
+
+    void DigAtSand(Vector3 feet, Quaternion body)
+    {
+        var v = sandHands.Value;
+        sandOffsets[0] = new Vector2(v.x, v.y);
+        sandOffsets[1] = new Vector2(v.z, v.w);
+        sandClosed[0] = (sandShut.Value & 2) != 0;
+        sandClosed[1] = (sandShut.Value & 4) != 0;
+        Sailor.PlaceSandHands(feet, body, sandOffsets, sandAt, sandFlat);
+        var patch = SandPatch.Instance;
+        if (patch == null || !patch.Live) return;
+        Sand.Step(sandFlat, sandClosed, GameClock.Step, patch.Corner, sandStamps);
+        foreach (var s in sandStamps) patch.Touch(s);
+        sandStamps.Clear();
+    }
 
     void LateUpdate()
     {
@@ -366,8 +393,12 @@ public class NetSailor : NetworkBehaviour, ICrew
             float going = dt > 1e-4f ? (shown - was).magnitude / dt : 0f;
             var before = was;
             was = shown;
+            bool digging = Digging && on == null && !swims;
+            if (digging) DigAtSand(feet, Quaternion.Euler(0f, bodyYaw, 0f));
+            else Sand.Reset();
             Vector3? Held(int i)
             {
+                if (digging) return sandAt[i];
                 int index = (hands.Value >> (i * 8) & 0xFF) - 1;
                 var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
                 if (h != null && !h.carried) return h.HandAt(robot.Shoulder(i, eyes, Quaternion.Euler(0f, bodyYaw, 0f)), robot.ArmLength(i) * 0.95f);

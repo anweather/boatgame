@@ -44,3 +44,10 @@
   long at 4 times) and every sound lifts a little in pitch (1.12 times at 4
   times), from the shared multiplier alone, so every machine shows the same;
   the sky and the sea already move with the clock. No words on the screen.
+- **Amended (2026-11-21, B216): down at the sand, the sticks move the hands.** Not a key: the user, on the
+  soft sand, "Maybe if you crouch down, you can use either stick to move your hands and use the trigger to
+  close your hand to grab sand?" Crouched or sitting on sand and looking down at it, the move keys (the left
+  stick) move the left hand over the sand and the look (the mouse, the right stick) the right, as the
+  tiller makes the stick steer; the triggers (the mouse buttons) close each hand on a handful and open it to
+  pour. Standing up gives the sticks back. The actions stay move, look, jump, rest and two hands
+  (`docs/GLOSSARY.md`, "Down at the sand").

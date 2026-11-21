@@ -495,6 +495,29 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   and its moat near and far read back from the square), walked through, 40 m away and back (kept), a mound low on
   the beach under the swell (smoothed away). `SandPatchPlanTests` (core).
 
+### Hands in the sand (B216, `SandHands`, `Play/SailorSand`; GLOSSARY: down at the sand)
+
+- **Down at the sand:** crouched or sitting, not holding or carrying anything, looking down (`Sailor.SandLooksDown`,
+  35 degrees) at sand in front of the knees (`LandLook.SandAt` there, as the soft sand finds sand), the player is
+  `Digging`: the move keys (left stick) move the left hand and the look (mouse, right stick; `SandAimBy`, 1 cm a
+  degree) the right, each within `SandReach` (0.25 m) of where it rests in front of the knees (`SandHome`), the view
+  held; the triggers close and open the hands. A jump stands up (the rest key to lie back also ends it). The empty
+  hand's mound scooping (B99) does not run while digging. The body's hands go to the sand (`RobotBody`'s hands, or
+  `Arms`).
+- **What a hand does** (`SandHands.Step`, plain C# in the core): closing takes a `Handful` (0.5 litre, D2) as a
+  hollow 9 cm round under it; held closed it carries it; opened it pours over `PourSeconds` (0.4 s) where it is (a
+  line if moving); a tap shorter than `TapSeconds` (0.25 s) pats it straight back flatter and `PatSpread` wider; open
+  and moved it scrapes as much from behind it as it heaps `PushAhead` in front. Every touch is a `Hollow` stamp (a
+  pour a negative one) whose depth is set from its volume on the soft sand's own texels (`SandHands.Depth`, from the
+  live square's corner), so the sand's total is unchanged to the float (`SandHandsTests`: digging, carrying, pouring,
+  pushing, patting, a double handful). Stamps go in through `SandPatch.Touch`.
+- **Shared:** each player's hand places (in its body's frame) and closed hands (`NetSailor`'s `sandHands`,
+  `sandShut`); every machine steps its own `SandHands` for the other players from them and stamps its own soft sand,
+  as B209 stamps prints and heaps.
+- **Not built:** a mould stamping a castle on a heap poured by hand (moulds work on B99's scooped mounds, which are
+  the host's book; a poured heap is soft sand only).
+- `node tools/sand-hands.mjs [--film <folder>]`; `node tools/net.mjs <folder> 90 local sandhands`.
+
 ### Checks
 
 - `node tools/flax.mjs [--times 2] [--sail 200] [--verbose]` (Play mode, the
