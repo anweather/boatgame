@@ -6564,3 +6564,23 @@ entry is in `docs/backlog/README.md`.
   10 s, not blended every second as play does, to keep the core run near an hour (now about 78 min). (5) B155's
   way round is merged although B155 is Blocked: it is proven in play, works where the old straight line ran the
   canoe onto the island, and passed every layer. What blocks it is a new design question, not broken code.
+## B206 The open-sea skip goes where storms come (2026-11-21, Done, the PC)
+- Did: F9 and the debug panel's "sea F9" now call `Castaway.SkipToOpenSea`: the raft in the weather as it is,
+  2 km past the home waters (`homeKm` 6 plus `homeFadeKm` 4 km) on `StormAt`'s bearing from the home island's
+  middle, 12 km out, or the first place ring by ring from there with no land within 4 km (`OpenSeaAt`: fixed by
+  the seed, D2). `SkipToSea` stays at `StormAt` (3.7 to 3.9 km from home), for the tools, the scripted run and the
+  two-player test, which want the home waters' fixed weather; the kept runs do not move. `film-weather.mjs --met`
+  skips with `SkipToOpenSea`.
+- Proved: the landing, seeds 1, 2, 3, 7, 42: 12.0 km from the home island each (seed 1 at (-8935, -7711)), against
+  3.9 km before. The next storm by the weather's own clock (`WeatherKinds.Next`, no storm held), seeds 1 to 3 at
+  the world's clock 0, 3600 and 20000 s: from the new spot in 5 to 92 minutes every time (seed 1: 8, 15, 11);
+  from the old one none in 48 hours on seeds 1 and 3 (seed 2's 8 to 142 min). `film-weather.mjs --met 420
+  --seconds 600 --every 30` from the skip: the storm brought over the raft where it lay ((-8935, -7724), 12.0 km,
+  not moved out), its signs 6 min before (`docs/backlog/pictures/B206/`, a sheet and the time-lapse).
+- Layers: lint, compile; the batch's. No tool test touched.
+- Not proved: whether 12 km reads right to a playtester (no island in sight from there on seed 1?).
+  `tools/skip.mjs` still checks `SkipToSea`, not the new spot's floating.
+- Found on the way: in the time-lapse the follow camera lets the raft go far off by 240 s (the raft blown away
+  from a camera that stays?), as in T25's film; and the skip lands in rain already on seed 1 at clock 54 s.
+- For the user: F9 now lands 12 km out with no land within 4 km; is that the open sea you want for storms, or
+  nearer (any distance past 10 km gets storms)?

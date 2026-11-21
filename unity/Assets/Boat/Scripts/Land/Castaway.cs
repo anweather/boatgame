@@ -680,6 +680,38 @@ public class Castaway : MonoBehaviour
         PutOnSea(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
     }
 
+    public const float OpenSeaPastHomeWaters = 2000f;
+
+    public static Vector2 OpenSeaAt(int seed, PaceSettings pace)
+    {
+        var home = IslandPlan.Home(seed).centre;
+        var first = new Vector2(StormAt.x, StormAt.z) - home;
+        float from = Mathf.Max(first.magnitude, (pace[Storms.HomeKm] + pace[Storms.HomeFadeKm]) * 1000f + OpenSeaPastHomeWaters);
+        float bearing = Mathf.Atan2(first.x, first.y);
+        for (int ring = 0; ring < GlassRings; ring++)
+            for (int k = 0; k < GlassBearings; k++)
+            {
+                float r = from + ring * GlassRingStep, a = bearing + k * 2f * Mathf.PI / GlassBearings;
+                var at = home + new Vector2(Mathf.Round(r * Mathf.Sin(a)), Mathf.Round(r * Mathf.Cos(a)));
+                IslandPlan.Near(seed, at, GlassFromLand, glassNear);
+                if (glassNear.Count == 0) return at;
+            }
+        return home + first.normalized * from;
+    }
+
+    public void SkipToOpenSea()
+    {
+        if (!CanSkip) return;
+        SkipToRaft();
+        Storm(false);
+        BreezeUntil = double.NegativeInfinity;
+        SkipTheGust();
+        var at = OpenSeaAt(seed, Pace.Settings);
+        var to = new Vector3(at.x, StormAt.y, at.y);
+        var with = WindToward(to);
+        PutOnSea(to, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+    }
+
     public Vector3 WindToward(Vector3 at)
     {
         var sky = Sky.Instance;
@@ -849,7 +881,7 @@ public class Castaway : MonoBehaviour
             if (kb != null && kb.f9Key.wasPressedThisFrame)
             {
                 if (kb.shiftKey.isPressed) SkipToGlass();
-                else SkipToSea();
+                else SkipToOpenSea();
             }
             if (kb != null && kb.f11Key.wasPressedThisFrame) SkipToFlax();
             if (building && LogsPlaced >= Logs && MastPlaced)

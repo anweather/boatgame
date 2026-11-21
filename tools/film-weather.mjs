@@ -29,7 +29,7 @@ try {
   }
   if (o.met !== null) {
     await editor.begun();
-    await editor.evaluate('Castaway.Instance.SkipToSea(); return 1;');
+    await editor.evaluate('Castaway.Instance.SkipToOpenSea(); return 1;');
   }
   await editor.evaluate(holdWeather(o));
   const from = Number(await editor.evaluate('return UnityEngine.Time.time;'));

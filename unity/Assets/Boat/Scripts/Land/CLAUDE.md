@@ -25,9 +25,14 @@ mast, skip point, wash up, lost.
 ### The skip points
 
 F6, F7, F8, F9 (or `SkipToRaft`, `SkipToVillage`, `SkipToStorm`,
-`SkipToSea`): the raft built, the village, a storm at sea (a forced storm sky
+`SkipToOpenSea`): the raft built, the village, a storm at sea (a forced storm sky
 and a hurricane's sea by hand, 4 km from land), and the open sea in the
-weather as it is. F11 is the flax (`CLAUDE.md`). The skip points
+weather as it is. F9's open sea (B206, `OpenSeaAt`) is out past the home waters, where storms come: 2 km
+(`OpenSeaPastHomeWaters`) past `homeKm` plus `homeFadeKm` from the home island's middle (12 km by default),
+on `StormAt`'s bearing from it, or the first place ring by ring and bearing by bearing from there with no land
+within 4 km (`GlassFromLand`); fixed by the seed. `SkipToSea` (the tools, the scripted run, `NetSession`) is
+still `StormAt`, 3.7 km from home inside the home waters, where no storm comes overhead and the weather is
+the same in every run. F11 is the flax (`CLAUDE.md`). The skip points
 skip the gust (`SkipTheGust`: the mast whole, the spare back) and leave no
 starting wind. Each puts the raft where it floats on the sea there, still and
 level with the water under it (`PutOnSea`: `Boat.Floating` and `Boat.Level`, then laid again at its next physics step

@@ -166,7 +166,7 @@ public class HelmHud : MonoBehaviour
             if (!cast.Done && GUI.Button(new Rect(r.x + 80, r.y + 3, 92, 20), "raft built F6")) cast.SkipToRaft();
             if (GUI.Button(new Rect(r.x + 175, r.y + 3, 84, 20), "village F7")) cast.SkipToVillage();
             if (GUI.Button(new Rect(r.x + 262, r.y + 3, 84, 20), "storm F8")) cast.SkipToStorm();
-            if (GUI.Button(new Rect(r.x + 349, r.y + 3, 60, 20), "sea F9")) cast.SkipToSea();
+            if (GUI.Button(new Rect(r.x + 349, r.y + 3, 60, 20), "sea F9")) cast.SkipToOpenSea();
             if (GUI.Button(new Rect(r.x + 412, r.y + 3, 52, 20), "flax F11")) cast.SkipToFlax();
             if (GUI.Button(new Rect(r.x + 80, r.y + 26, 200, 20), "glass sea, " + Castaway.GlassNames[cast.GlassNext] + " (Shift F9)")) cast.SkipToGlass();
             if (GUI.Button(new Rect(r.x + 283, r.y + 26, 140, 20), "forest island (Shift F7)")) cast.SkipToForest();
