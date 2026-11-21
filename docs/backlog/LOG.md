@@ -6993,3 +6993,18 @@ entry is in `docs/backlog/README.md`.
   have 25 frames over 10 s), so the films are choppy both before and after; a build is smoother.
 - Found on the way: the oars' and paddles' stroke sound (`DeedSound`) still follows the live stroke, so hurried it
   splashes four times to each stroke drawn; bailing's dip still follows the game's clock.
+
+## B221 Whitecaps halfway: split the difference (2026-11-21, Done, the Mac)
+
+- Did: `SeaFoam.breaksUnder` set again so the whitecaps sit halfway between before B218 and B218's: 0.15, 0.5, 0.6,
+  0.55, 0.555, 0.65, 0.625 for levels 0 to 6 (B218: 0.15, 0.5, 0.63, 0.6, 0.61, 0.74, 0.7). The streaks still begin at
+  level 4 but come in more slowly (full at 6.5, was 5.5) and last 8 times as long on their lines (was 15): thinner.
+  The scene rebuilt (only those numbers in it). B218's way of measuring is now a tool, `tools/whitecaps.mjs`.
+- Proved (`node tools/whitecaps.mjs`, as B218 measured: a fair sky held at each level 400 m off the village's dock,
+  50 s, `tools/foam.cs` "thin or more"): levels 1 to 6 0.0, 1.4, 3.2, 9.4, 11.9, 12.7% (asked about 0, 1.5, 3.3, 8,
+  11, 12.5; B218 0.0, 2.8, 6.0, 14.8, 20.4, 22.8; thick foam 0.0, 0.1, 0.3, 1.8, 5.5, 4.2%). Level 4 is 1.4 over its
+  mark: the streaks keep some foam there. Pictures from over the dock's foot at levels 2, 3 and 4, B218 above and
+  B221 below: `docs/backlog/pictures/B221/beach-levels-2-3-4.jpg`.
+- Layers: lint, compile and the scene rebuilt; the frame rate not run (the same shader work, fewer foamy texels);
+  not the core, the scripted runs or two players (foam is for looks only).
+- For the user: is level 4 (the first streaks) right now from the beach?

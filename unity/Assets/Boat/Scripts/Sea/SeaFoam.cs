@@ -19,15 +19,15 @@ public class SeaFoam : MonoBehaviour
     [Tooltip("How fast a fold lays foam (a full fold fills a texel in 1 / this seconds).")]
     public float rate = 5f;
     [Tooltip("Foam starts where the surface's Jacobian is under this, for each wind strength (0 to 6): set so that as much of the sea is white as in a real one (tools/foam.cs).")]
-    public float[] breaksUnder = { 0.15f, 0.5f, 0.63f, 0.6f, 0.61f, 0.74f, 0.7f };
+    public float[] breaksUnder = { 0.15f, 0.5f, 0.6f, 0.55f, 0.555f, 0.65f, 0.625f };
     [Tooltip("How far under that is a full fold.")]
     public float foldWidth = 0.3f;
     [Tooltip("How much the small waves' squeeze sharpens a fold.")]
     public float small = 0.8f;
     [Tooltip("From this wind strength to the next number, old foam is drawn out into streaks along the wind.")]
-    public float streaksFrom = 4f, streaksFull = 5.5f;
+    public float streaksFrom = 4f, streaksFull = 6.5f;
     [Tooltip("Old foam on a streak lasts this many times as long; off one, it fades this many times as fast.")]
-    public float streakLasts = 15f, offStreakFades = 3f;
+    public float streakLasts = 8f, offStreakFades = 3f;
     [Tooltip("How fast foam drifts down the wind, as a share of the wind's speed.")]
     public float drift = 0.03f;
 

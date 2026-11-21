@@ -1686,16 +1686,16 @@ MonoBehaviour:
   breaksUnder:
   - 0.15
   - 0.5
-  - 0.63
   - 0.6
-  - 0.61
-  - 0.74
-  - 0.7
+  - 0.55
+  - 0.555
+  - 0.65
+  - 0.625
   foldWidth: 0.3
   small: 0.8
   streaksFrom: 4
-  streaksFull: 5.5
-  streakLasts: 15
+  streaksFull: 6.5
+  streakLasts: 8
   offStreakFades: 3
   drift: 0.03
 --- !u!114 &4915436364342006
