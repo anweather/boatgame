@@ -1,10 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The tall forest of the forest island (B150), as numbers from its plan (TallLand) and the world's seed (D2): straight timber trees 25 to 35 m close on the slopes and in the valley, fewer thick resin trees by the stream and at the forest's edge, and a few windfalls lying on the logs' slope above the cove, each log end to end for B152. Each tree's kind, foot and top (or a log's two ends), turn, height, trunk girth and lean; none in the water, on the cliffs or rock, on the beach, the landing, the way from it up the stream, the logs' chute, the stream or round the shrine's ledge and the falls. Plain arithmetic for the island's worker thread; Islands draws them.
+// The tall forest of the forest island (B150, B213), as numbers from its plan (TallLand) and the world's seed (D2): straight timber trees 25 to 35 m close on the slopes and in the valley, each where it would grow made a pine (on the dry ridges and the sea cliffs' tops), a spruce (in the damp valley by the stream) or an aspen (in stands, off the ridges) by its place, the same list order as before so B152's resin trees keep their numbers; under them bushes, ferns and young spruces, thicker where the canopy is open and thin under the spruces; fewer thick resin trees by the stream and at the forest's edge, and a few windfalls lying on the logs' slope above the cove, each log end to end for B152. Each tree's kind, foot and top (or a log's two ends), turn, height, trunk girth and lean; none in the water, on the cliffs or rock, on the beach, the landing, the way from it up the stream, the logs' chute, the stream or round the shrine's ledge and the falls. Plain arithmetic for the island's worker thread; Islands draws them.
 public static class ForestTrees
 {
-    public enum Kind { Timber, Resin, Windfall }
+    public enum Kind { Timber, Resin, Windfall, Pine, Spruce, Aspen, Bush, Fern, Sapling }
+
+    public const float PineShortest = 22f, PineTallest = 30f, SpruceShortest = 14f, SpruceTallest = 24f, AspenShortest = 11f, AspenTallest = 18f;
+    public const float RidgeFrom = 0.55f, CliffTop = 60f, AspenStands = 0.68f, SpruceShare = 0.6f, PineShare = 0.65f, AspenShare = 0.8f;
+    public const float UnderCell = 4f, UnderClear = 1.3f, UnderApart = 1.6f, CanopyNear = 7f, UnderSpruce = 4.5f;
+    public const int MostUnder = 24000;
+
+    public static bool Low(Kind k) => k == Kind.Bush || k == Kind.Fern || k == Kind.Sapling;
+
+    public static bool Standing(Kind k) => k != Kind.Windfall && !Low(k);
 
     public const float Cell = 7f, Apart = 5.5f, ValleyApart = 4f, ValleyReach = 40f, ResinApart = 9f, Shortest = 25f, Tallest = 35f, ResinShortest = 14f, ResinTallest = 22f;
     public const float OffGround = 0.6f, Dry = 4f, ShoreClear = 6f, Steepest = 1.2f, MostRock = 0.3f, Sink = 0.3f, WayClear = 3.5f, StreamClear = 3f, LandingClear = 18f, LedgeClear = TallLand.LedgeEased + 2f, FallsClear = 10f, ChuteClear = TallLand.LogEased;
@@ -73,14 +82,87 @@ public static class ForestTrees
                 var foot = xz - plan.centre;
                 if (Crowded(near, trees, foot, valley ? ValleyApart : Apart)) continue;
                 float shelter = 1f - Mathf.Clamp01((high - 0.3f) / 0.6f);
-                float height = Mathf.Lerp(Shortest, Tallest, Mathf.Clamp01(U(plan, index, 10) * 0.7f + shelter * 0.3f));
-                float girth = height * Mathf.Lerp(0.085f, 0.12f, U(plan, index, 11));
+                var kind = Habitat(plan, t, xz, high, valley, U(plan, index, 13));
+                float grow = Mathf.Clamp01(U(plan, index, 10) * 0.7f + shelter * 0.3f);
+                float height = kind switch
+                {
+                    Kind.Pine => Mathf.Lerp(PineShortest, PineTallest, grow),
+                    Kind.Spruce => Mathf.Lerp(SpruceShortest, SpruceTallest, grow),
+                    Kind.Aspen => Mathf.Lerp(AspenShortest, AspenTallest, grow),
+                    _ => Mathf.Lerp(Shortest, Tallest, grow),
+                };
+                float girth = height * Mathf.Lerp(0.085f, 0.12f, U(plan, index, 11)) * (kind == Kind.Aspen ? 0.6f : kind == Kind.Spruce ? 0.8f : 1f);
                 float lean = Mathf.Lerp(0f, 1.5f, U(plan, index, 12)) + slope * 1.5f;
-                Add(plan, t, Kind.Timber, xz, height, girth, lean, index, near, trees, n, step, drawn);
+                Add(plan, t, kind, xz, height, girth, lean, index, near, trees, n, step, drawn);
             }
 
         AddWindfalls(plan, t, trees, n, step, drawn);
+        AddUndergrowth(plan, t, trees, near, way, n, step, drawn);
         return trees;
+    }
+
+    public static Kind Habitat(IslandPlan plan, TallLand t, Vector2 xz, float high, bool valley, float roll)
+    {
+        plan.Shape(xz, out _, out _, out float ashore);
+        bool ridge = high > RidgeFrom && !valley;
+        bool cliffTop = t.OnTheWeatherSide(xz) && ashore < CliffTop;
+        bool aspens = IslandPlan.Noise(xz * 0.012f + new Vector2(311f, 77f)) + 0.5f > AspenStands && !ridge;
+        if (valley && roll < SpruceShare) return Kind.Spruce;
+        if ((ridge || cliffTop) && roll < PineShare) return Kind.Pine;
+        if (aspens && roll < AspenShare) return Kind.Aspen;
+        return Kind.Timber;
+    }
+
+    static void AddUndergrowth(IslandPlan plan, TallLand t, List<Tree> trees, Dictionary<long, List<int>> near, List<Vector2> way, int n, float step, Dictionary<int, float> drawn)
+    {
+        float reach = plan.half;
+        int cells = Mathf.CeilToInt(reach * 2f / UnderCell), index = 9000000, added = 0;
+        for (int cz = 0; cz < cells; cz++)
+            for (int cx = 0; cx < cells && added < MostUnder; cx++, index++)
+            {
+                var xz = plan.centre + new Vector2(-reach + (cx + U(plan, index, 40)) * UnderCell, -reach + (cz + U(plan, index, 41)) * UnderCell);
+                var foot = xz - plan.centre;
+                float roll = U(plan, index, 42);
+                if (roll >= 0.72f) continue;
+                int canopy = 0;
+                bool spruce = false, trunk = false;
+                Around(near, foot, CanopyNear, (k, d) =>
+                {
+                    var o = trees[k];
+                    if (!Standing(o.kind)) return;
+                    canopy++;
+                    if (o.kind == Kind.Spruce && d < UnderSpruce) spruce = true;
+                    if (d < UnderClear + o.Across * 0.5f) trunk = true;
+                }, trees);
+                if (trunk || canopy == 0 && plan.Height(xz) < Dry) continue;
+                float open = 1f - Mathf.Clamp01(canopy / 4f);
+                float chance = (0.12f + 0.6f * open) * (spruce ? 0.15f : 1f);
+                if (roll >= chance) continue;
+                if (Crowded(near, trees, foot, UnderApart)) continue;
+                if (!CanStand(plan, t, xz, way, out _, out _)) continue;
+                bool valley = FromPolyline(xz, t.stream) < ValleyReach;
+                float pick = U(plan, index, 43);
+                var kind = pick < (valley ? 0.6f : 0.4f) ? Kind.Fern : pick < 0.82f ? Kind.Bush : Kind.Sapling;
+                float grow = U(plan, index, 44);
+                float height = kind == Kind.Fern ? Mathf.Lerp(0.55f, 1.1f, grow) : kind == Kind.Bush ? Mathf.Lerp(0.8f, 1.9f, grow) : Mathf.Lerp(2f, 5.5f, grow);
+                Add(plan, t, kind, xz, height, height * 0.1f, Mathf.Lerp(0f, 4f, U(plan, index, 45)), index, near, trees, n, step, drawn);
+                added++;
+            }
+    }
+
+    static void Around(Dictionary<long, List<int>> near, Vector2 foot, float within, System.Action<int, float> each, List<Tree> trees)
+    {
+        int ci = Mathf.FloorToInt(foot.x / ResinApart), cj = Mathf.FloorToInt(foot.y / ResinApart);
+        for (int dj = -1; dj <= 1; dj++)
+            for (int di = -1; di <= 1; di++)
+            {
+                if (!near.TryGetValue(Key(ci + di, cj + dj), out var list)) continue;
+                foreach (int k in list)
+                {
+                    float d = (trees[k].Local - foot).magnitude;
+                    if (d < within) each(k, d);
+                }
+            }
     }
 
     public static List<Tree> Windfalls(IslandPlan plan)

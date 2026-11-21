@@ -92,6 +92,20 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   chute or the ledge (seeds 1 to 5), the windfalls on the slope, lying on the ground and reached on foot from the
   landing, the same every run, the cost. Seed 1: 2,852 timber, 36 resin, 5 windfalls on 34.6 ha of land (84
   standing a hectare); timber heights 25.1 / 31.1 / 35.0 m, 121 a hectare in the valley against 99 elsewhere.
+  **Its own kinds (B213):** each tall tree of the timber pass is made, by where it stands (`ForestTrees.Habitat`, its
+  place in the list kept, so B152's resin trees keep their numbers), a **pine** (on the high dry ground over 0.55 of
+  the peak and the weather cliffs' tops within 60 m of the shore, 65%: 22 to 30 m, a bare reddish trunk, a high flat
+  crown of dark needles), a **spruce** (in the valley within 40 m of the stream, 60%: 14 to 24 m, close tiers of
+  blue-green branches to the ground) or an **aspen** (in stands where a slow noise says, off the ridges, 80%: 11 to
+  18 m, a slender pale trunk with dark marks, a light green crown), else timber. After them the growth under the
+  trees (`AddUndergrowth`, a 4 m grid): bushes, ferns (more in the valley) and young spruces, likelier where the
+  canopy within 7 m is open and thin (15%) within 4.5 m of a spruce, none at a trunk. Seed 1: 1,888 timber, 483
+  pines (256 on the high ground), 56 spruces (all by the stream), 418 aspens, 36 resin, 5 windfalls; 3,073 bushes,
+  2,952 ferns, 1,335 young spruces; placed in 345 ms on the worker thread. `ForestStand` draws every kind
+  (`ForestShapes.Of`), the low ones only within 110 m (`LowDrawn`) and casting no shadow (the young spruces do);
+  `ForestFar` lays only the tall ones' crowns, so the island far off is the same dark peak. Trunks are solid as
+  before (the young spruces too; bushes and ferns are walked through). `ForestKindsTests` (core) prints the counts by
+  kind, wetness and height.
   **Drawn (B150):** `ForestShapes` (plain C#, in the core, `Scripts/Look/`) makes the shapes from numbers, colours in
   the vertices (alpha: how glossy): a timber tree (a 30 m reference: a straight grey trunk, five buttress roots
   flaring 1.9 to 2.8 m at its foot, a crown of eight heaped lumps from 0.6 of its height, 740 triangles; plain, 110),

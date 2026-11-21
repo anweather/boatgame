@@ -56,7 +56,7 @@ public static class ForestFar
         var tops = new List<Top>(trees.Count);
         foreach (var t in trees)
         {
-            if (t.kind == ForestTrees.Kind.Windfall) continue;
+            if (!ForestTrees.Standing(t.kind)) continue;
             tops.Add(new Top { tip = t.tip, crown = t.kind == ForestTrees.Kind.Resin ? CrownResin : CrownTimber, dip = CrownDip });
         }
         return Lay(plan, Step, tops, ColourAt);

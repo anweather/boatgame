@@ -92,7 +92,7 @@ public class ForestTreeTests
     {
         var plan = IslandPlan.Forest(Seed);
         var t = plan.tall;
-        var timber = Trees(Seed).Where(k => k.kind == ForestTrees.Kind.Timber).ToList();
+        var timber = Trees(Seed).Where(k => ForestTrees.Standing(k.kind) && k.kind != ForestTrees.Kind.Resin).ToList();
         var way = ForestTrees.Way(t);
         int valley = timber.Count(k => ForestTrees.FromPolyline(plan.centre + k.Local, t.stream) < ForestTrees.ValleyReach);
         float valleyRoom = 0f, room = 0f;

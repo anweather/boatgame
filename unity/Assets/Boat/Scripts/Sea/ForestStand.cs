@@ -1,26 +1,35 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The forest island's trees in the scene (B150): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (and casting the canopy's shadows), plain past it, none in a square out of the view unless it is near enough to shade it. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
+// The forest island's trees in the scene (B150, B213: every kind, the growth under them drawn only within LowDrawn of the eye): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (and casting the canopy's shadows), plain past it, none in a square out of the view unless it is near enough to shade it. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
 public sealed class ForestStand
 {
-    public const float Whole = 240f, Square = 64f, ShadeNear = 120f, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f;
-    const int Kinds = 3;
+    public const float Whole = 240f, Square = 64f, ShadeNear = 120f, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = 110f;
+    static readonly int Kinds = System.Enum.GetValues(typeof(ForestTrees.Kind)).Length;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
 
     sealed class Patch
     {
         public Bounds bounds;
-        public readonly List<Matrix4x4>[] kinds = { new(), new(), new() };
+        public readonly List<Matrix4x4>[] kinds = Lists();
     }
 
     static Mesh[] whole, plain;
     readonly List<Patch> patches = new();
     readonly Material material;
-    readonly List<Matrix4x4>[] near = { new(), new(), new() }, far = { new(), new(), new() };
+    readonly List<Matrix4x4>[] near = Lists(), far = Lists();
     readonly Plane[] planes = new Plane[6];
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * 2];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * 2];
+
+    static List<Matrix4x4>[] Lists()
+    {
+        var lists = new List<Matrix4x4>[Kinds];
+        for (int k = 0; k < Kinds; k++) lists[k] = new List<Matrix4x4>();
+        return lists;
+    }
+
+    public int[] Counts { get; } = new int[Kinds];
     Bounds extent;
 
     public int Count { get; }
@@ -46,6 +55,7 @@ public sealed class ForestStand
             p.kinds[(int)t.kind].Add(Matrix4x4.TRS(at, turn, size));
             extent.Encapsulate(p.bounds);
             Count++;
+            Counts[(int)t.kind]++;
         }
     }
 
@@ -54,13 +64,13 @@ public sealed class ForestStand
         var shade = new List<PalmPlan.Standing>();
         foreach (var t in trees)
         {
-            if (t.kind == ForestTrees.Kind.Windfall) continue;
+            if (!ForestTrees.Standing(t.kind)) continue;
             shade.Add(new PalmPlan.Standing
             {
                 foot = new Vector2(t.foot.x, t.foot.z),
                 crown = new Vector2(t.tip.x, t.tip.z),
                 footReach = t.Across * FootShade,
-                crownReach = t.kind == ForestTrees.Kind.Resin ? ResinShade : TimberShade,
+                crownReach = t.kind switch { ForestTrees.Kind.Resin => ResinShade, ForestTrees.Kind.Pine => PineShade, ForestTrees.Kind.Spruce => SpruceShade, ForestTrees.Kind.Aspen => AspenShade, _ => TimberShade },
             });
         }
         return shade;
@@ -74,6 +84,7 @@ public sealed class ForestStand
         for (int index = 0; index < trees.Count; index++)
         {
             var t = trees[index];
+            if (ForestTrees.Low(t.kind) && t.kind != ForestTrees.Kind.Sapling) continue;
             ForestShapes.Stand(t, plan.centre, out var at, out var turn, out _);
             var go = new GameObject("Trunk") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
             go.transform.SetParent(root.transform, false);
@@ -89,7 +100,7 @@ public sealed class ForestStand
             }
             else
             {
-                float tall = t.height * (t.kind == ForestTrees.Kind.Resin ? ForestShapes.ResinCrownFrom : ForestShapes.CrownFrom);
+                float tall = t.height * t.kind switch { ForestTrees.Kind.Resin => ForestShapes.ResinCrownFrom, ForestTrees.Kind.Pine => ForestShapes.PineCrownFrom, ForestTrees.Kind.Aspen => ForestShapes.AspenCrownFrom, ForestTrees.Kind.Spruce => 0.3f, ForestTrees.Kind.Sapling => 0.6f, _ => ForestShapes.CrownFrom };
                 c.height = tall;
                 c.center = new Vector3(0f, tall * 0.5f, 0f);
             }
@@ -104,8 +115,14 @@ public sealed class ForestStand
     static void Shapes()
     {
         if (whole != null && whole[0] != null) return;
-        whole = new[] { Make(ForestShapes.Timber(true), "Timber tree"), Make(ForestShapes.Resin(true), "Resin tree"), Make(ForestShapes.Log(true), "Windfall") };
-        plain = new[] { Make(ForestShapes.Timber(false), "Timber tree, far"), Make(ForestShapes.Resin(false), "Resin tree, far"), Make(ForestShapes.Log(false), "Windfall, far") };
+        whole = new Mesh[Kinds];
+        plain = new Mesh[Kinds];
+        for (int k = 0; k < Kinds; k++)
+        {
+            var kind = (ForestTrees.Kind)k;
+            whole[k] = Make(ForestShapes.Of(kind, true), kind.ToString());
+            plain[k] = Make(ForestShapes.Of(kind, false), kind + ", far");
+        }
     }
 
     static Mesh Make(ForestShapes.Shape s, string name)
@@ -136,11 +153,12 @@ public sealed class ForestStand
             float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
             if (away > ShadeNear && !GeometryUtility.TestPlanesAABB(planes, p.bounds)) continue;
             var into = away < Whole ? near : far;
-            for (int k = 0; k < Kinds; k++) into[k].AddRange(p.kinds[k]);
+            for (int k = 0; k < Kinds; k++)
+                if (!ForestTrees.Low((ForestTrees.Kind)k) || away < LowDrawn) into[k].AddRange(p.kinds[k]);
         }
         for (int k = 0; k < Kinds; k++)
         {
-            Drawn(k, whole[k], near[k], UnityEngine.Rendering.ShadowCastingMode.On);
+            Drawn(k, whole[k], near[k], ForestTrees.Low((ForestTrees.Kind)k) && k != (int)ForestTrees.Kind.Sapling ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On);
             Drawn(Kinds + k, plain[k], far[k], UnityEngine.Rendering.ShadowCastingMode.Off);
         }
     }

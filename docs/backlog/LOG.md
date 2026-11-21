@@ -7190,3 +7190,25 @@ entry is in `docs/backlog/README.md`.
 - Not proved: the fallen palms are few in the pictures' views (20 on the island); how the plants look up close and in
   motion is the user's. The ferns are simple folded fronds, not lacy.
 - For the user: more fallen palms, or bigger ferns? The plants read darker than the grass in full sun: brighter?
+
+## B213 The forest island's own trees: pines, spruces, aspens and the growth under them (2026-11-21, Done, the PC)
+- Did: the forest is a mix of kinds, each where it would grow (`ForestTrees.Habitat`): pines on the dry high ground
+  and the sea cliffs' tops (a bare reddish trunk, a high flat crown of dark needles), spruces in the damp valley by
+  the stream (close tiers of blue-green branches to the ground), aspens in stands off the ridges (slender pale trunks
+  with dark marks, a light green crown), the rest B150's timber trees. Under them bushes, ferns and young spruces,
+  thicker where the canopy is open, thin under the spruces (`AddUndergrowth`). All placed by fixed rules from the
+  island's height, the stream, the shore and the seed (D2), in plain C# the core tests (`ForestTrees`,
+  `ForestShapes`); drawn many at a time as before (`ForestStand`), the leaves moving in the wind as B177's. B150's
+  resin trees and windfalls are placed first and unchanged, so B152's gathering finds them where it did (the kinds
+  are chosen in the timber pass, its trees keeping their places in the list; the undergrowth comes after).
+- Proved: `ForestKindsTests` (core), seed 1: timber 1,888 (150 on high ground, 36 in the valley, median 31.2 m), pines
+  483 (256 high, none in the valley, 26.4 m), spruces 56 (all in the valley, 19.5 m), aspens 418 (15.5 m), resin 36,
+  windfalls 5 (the same as before; B152's logs beside them), bushes 3,073, ferns 2,952, young spruces 1,335; placed in
+  345 ms (`ForestTreeTests.CheapOnTheWorkerThread`, under 400). `ForestTreeTests` (its timber test now counts every
+  tall kind), `ForestFarTests`, `ForestShapeTests`, `HaulTests`, `ForestIslandTests`: 38 passed. Pictures before
+  above after from the cove, the stream, a ridge, the sea at 350 m and far off (the island still a dark peak):
+  `docs/backlog/pictures/B213/`.
+- Layers: lint, compile, the core's forest tests; the batch's (frame rate on the island views).
+- Not proved: aspens' leaves shiver only as the other crowns move (no shader of their own); how it reads in motion is
+  the user's.
+- For the user: more spruces (56 is few: the valley is narrow)? Aspen stands paler?
