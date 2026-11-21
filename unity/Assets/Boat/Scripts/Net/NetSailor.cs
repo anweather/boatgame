@@ -101,6 +101,24 @@ public class NetSailor : NetworkBehaviour, ICrew
 
     public void SharePrint(Vector3 at, Vector3 forward, bool left) => PrintRpc(at, forward, left);
 
+    public void AskOwnRaft(Vector3 feet, Vector2 facing) => OwnRaftRpc(feet, facing);
+
+    [Rpc(SendTo.Server)]
+    void OwnRaftRpc(Vector3 feet, Vector2 facing)
+    {
+        var own = OwnRafts.Instance;
+        if (own == null) return;
+        var raft = own.Give(OwnRafts.KeyOf(OwnerClientId, SignInId), feet, facing);
+        if (raft != null && raft.TryGetComponent(out NetBoat net)) OwnRaftGivenRpc(net);
+    }
+
+    [Rpc(SendTo.Owner)]
+    void OwnRaftGivenRpc(NetworkBehaviourReference raft)
+    {
+        if (raft.TryGet(out NetBoat net) && Sailor.Mine != null) Sailor.Mine.Board(net.Boat);
+        Debug.Log("NET OWN RAFT given: " + (net != null ? net.name : "none"));
+    }
+
     [Rpc(SendTo.NotOwner)]
     void PrintRpc(Vector3 at, Vector3 forward, bool left)
     {

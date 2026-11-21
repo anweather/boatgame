@@ -145,7 +145,17 @@ public class HelmHud : MonoBehaviour
         // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
         bool skips = cast != null && cast.CanSkip;
-        PaceRows(new Rect(8, 8 + tall + 4 + (skips ? 53 : 0), wide, 3f + 23f * (2 + KindRows())));
+        bool own = OwnRafts.Instance != null && OwnRafts.Instance.rafts.Length > 0 && Sailor.Mine != null;
+        float ownAt = 8 + tall + 4 + (skips ? 53 : 0);
+        if (own)
+        {
+            var o = new Rect(8, ownAt, wide, 26);
+            GUI.color = new Color(0f, 0f, 0f, 0.45f);
+            GUI.DrawTexture(o, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            if (GUI.Button(new Rect(o.x + 80, o.y + 3, 150, 20), "a raft of my own")) OwnRafts.Instance.Ask();
+        }
+        PaceRows(new Rect(8, ownAt + (own ? 30 : 0), wide, 3f + 23f * (2 + KindRows())));
         if (skips)
         {
             var r = new Rect(8, 8 + tall + 4, wide, 49);

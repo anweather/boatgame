@@ -112,6 +112,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-jump") >= 0) gameObject.AddComponent<NetJumpTest>();
         if (Array.IndexOf(args, "-net-test-rest") >= 0) gameObject.AddComponent<NetRestTest>();
         if (Array.IndexOf(args, "-net-test-hurry") >= 0) gameObject.AddComponent<NetHurryTest>();
+        if (Array.IndexOf(args, "-net-test-own") >= 0) gameObject.AddComponent<NetOwnRaftTest>();
         if (Array.IndexOf(args, "-net-test-haul") >= 0) gameObject.AddComponent<NetHaulTest>();
         if (Array.IndexOf(args, "-net-test-canoe") >= 0) gameObject.AddComponent<NetCanoeTest>();
         if (Array.IndexOf(args, "-net-test-prints") >= 0) gameObject.AddComponent<NetPrintsTest>();
@@ -285,7 +286,7 @@ public class NetSession : MonoBehaviour
         if (testTie && Village.Instance != null && Sailor.Mine != null && GameClock.Time > 10f)
         {
             Boat raft = null;
-            foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) raft = b;
+            foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b;
             var home = IslandPlan.Home(Village.Instance.seed);
             var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
             var side = new Vector3(way.z, 0f, -way.x);
@@ -483,7 +484,7 @@ public class NetSession : MonoBehaviour
         var village = Village.Instance;
         if (c == null || village == null || Sailor.Mine == null) return;
         Boat raft = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.design.awash) raft = b;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;
         if (raft == null) return;
         var inv = CultureInfo.InvariantCulture;
         var home = IslandPlan.Home(village.seed);
@@ -537,7 +538,7 @@ public class NetSession : MonoBehaviour
             Time.realtimeSinceStartup, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
             GameClock.Now, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f, GameClock.Multiplier));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0}", b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
+            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
                 Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.RudderBladeAngle));
         // (The wind the sails feel here, and the first breeze: blowing, let go at a time, or none. B35.)

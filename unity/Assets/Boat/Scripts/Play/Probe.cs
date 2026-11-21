@@ -56,7 +56,7 @@ public class Probe : MonoBehaviour
         label = name;
         raft = null;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash && !b.Stowed) raft = b;
+            if (b.IsTheRaft && !b.Stowed) raft = b;
         from = last = raft != null ? raft.transform.position : Vector3.zero;
         way.y = 0f;
         toward = way.sqrMagnitude > 1e-4f ? way.normalized : Vector3.zero;
@@ -284,7 +284,7 @@ public class Probe : MonoBehaviour
         var cam = Camera.main != null ? Camera.main.transform : null;
         Boat boat = null;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash) boat = b;
+            if (b.IsTheRaft) boat = b;
         if (s == null || c == null || cam == null || boat == null || !c.Begun || c.Done) yield break;
         var up = Vector3.up;
         var way = Vector3.ProjectOnPlane(c.Site - c.Camp, up).normalized;
@@ -394,7 +394,7 @@ public class Probe : MonoBehaviour
         var c = Castaway.Instance;
         Boat boat = null;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash && !b.Stowed) boat = b;
+            if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null) yield break;
         var up = Vector3.up;
         if (storm) c.SkipToStorm(); else c.SkipToSea();
@@ -449,7 +449,7 @@ public class Probe : MonoBehaviour
         var village = Village.Instance;
         Boat boat = null;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash && !b.Stowed) boat = b;
+            if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null || village == null) yield break;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         c.SkipToVillage();
@@ -563,7 +563,7 @@ public class Probe : MonoBehaviour
         var village = Village.Instance;
         Boat boat = null;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash && !b.Stowed) boat = b;
+            if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null || village == null) yield break;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         Begin("9 tied up at the village after the first trip", Vector3.zero);
@@ -630,7 +630,7 @@ public class Probe : MonoBehaviour
         var village = Village.Instance;
         Boat boat = null;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash && !b.Stowed) boat = b;
+            if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null || village == null || sky == null || sea == null) yield break;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         Begin("14 the new mast from the village", Vector3.zero);
@@ -742,7 +742,7 @@ public class Probe : MonoBehaviour
         var wash = WashUp.Instance;
         Boat boat = null;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash && !b.Stowed) boat = b;
+            if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null || wash == null) yield break;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         c.SkipToSea();

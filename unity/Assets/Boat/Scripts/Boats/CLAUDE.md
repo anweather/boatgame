@@ -98,6 +98,15 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):
   in a calm with the raft still, it hangs. Only on the machine running the
   boat; a copy's pennant stays as it was built.
+- **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
+  rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
+  (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
+  or "client <n>"; asked again, the same one), laid by `OwnRaftPlan.Where` 5 m to their right on water 1.2 m
+  deep with 3 m of room round it, or at the nearest such water off the shore they stand on (out to 400 m), facing
+  away from them, and puts them aboard; on a joiner the ask goes to the host (`NetSailor.AskOwnRaft`), who lays
+  it and has the joiner board. A spare is a raft as any other (floated by the host, sailed by whoever is
+  aboard); `Boat.IsTheRaft` (an awash design that is not a spare) is how the game, the tools and the tests find
+  *the* raft. `OwnRaftTests` (core); `net.mjs <folder> 1000 local own` (`../Net/CLAUDE.md`).
 - **Spares and stowing:** `Boat.Spare`, `HasSpare` (the raft starts with no
   spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.
 - **Laid on the sea at the start (B134):** at its first physics step a lone boat

@@ -93,6 +93,12 @@ stops only this clone's build, by its path, never another clone's.
   machine had the mound, whether each saw the castle stamped and knocked
   down, at how many moments of the shared clock both had the same heaps, and
   where each had the mould.
+- `own` (1000): each player asks for a raft of their own (B182, `Net/NetOwnRaftTest`), the joiner's ask going
+  to the host; the host sets a fresh wind by hand, runs the game twice over and sails both on opposite beam
+  reaches (`Autopilot`) until they are 1 km apart, each player aboard their own, then back until they meet.
+  Prints, by the shared clock, how far apart the two machines had each raft, how far the rafts got from each
+  other, and who ended on what; each saves a picture of the other's raft 70 m off
+  (`host-sees-the-joiners-raft.png`, `joiner-sees-the-hosts-raft.png`).
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

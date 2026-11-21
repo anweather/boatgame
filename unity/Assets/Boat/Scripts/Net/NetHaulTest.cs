@@ -19,7 +19,7 @@ public class NetHaulTest : MonoBehaviour
     static Boat Raft()
     {
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash && !b.Stowed) return b;
+            if (b.IsTheRaft && !b.Stowed) return b;
         return null;
     }
 

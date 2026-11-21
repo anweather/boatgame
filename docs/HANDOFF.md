@@ -288,6 +288,10 @@ Since the last handoff:
   dry sand higher up a little warmer and paler. Every player walking on sand leaves prints, left and right a stride
   apart, seen by everyone, until the sea reaches them or five minutes go by (`Land/Footprints`). `tools/beach.mjs`;
   net.mjs `prints`.
+- **A raft of one's own** (B182, the PC; a debug shortcut): the debug panel's "a raft of my own" lays a rigged
+  raft beside the player (or at the nearest water off the shore they stand on) and puts them aboard; pressed
+  again it brings it back. Three spares, one a player, seen and sailed on every machine, kept in a save.
+  `unity/Assets/Boat/Scripts/Boats/CLAUDE.md`; `net.mjs <folder> 1000 local own`.
 - **The wash up the beach** (B179, the PC): each wash runs up the sand as a thin sheet with a ragged, lobed front
   (further up in some places, held back in others, new each wash), fingers and notches down to a few centimetres
   that change through the wash, a line of foam riding its front, and the water thinning to nothing over the sand

@@ -280,3 +280,14 @@ test('the hurry check holds the multiplier and the raft on the two machines agai
     'hurry: at the end the joiner has the game at 1.00 times',
   ]);
 });
+
+test('the own-raft check holds both rafts on the two machines against each other by the shared clock', () => {
+  const host = 'NET OWN the host asks: aboard Own raft 1\nNET OWN clock=30.0 host a=(1.00,0.20,2.00) b=(10.00,0.20,2.00) shown=11 apart=9.0 on=Own_raft_1 times=1.0\nNET OWN clock=30.5 host a=(1.00,0.20,2.00) b=(910.00,0.20,2.00) shown=11 apart=909.0 on=Own_raft_1 times=4.0\nNET OWN met again, 40 m apart (closest 40 m)';
+  const client = 'NET OWN clock=30.0 joiner a=(1.50,0.20,2.00) b=(10.00,0.20,2.00) shown=11 apart=9.0 on=Own_raft_2 times=1.0\nNET OWN clock=30.5 joiner a=(1.00,0.20,2.00) b=(910.00,0.20,2.20) shown=11 apart=909.0 on=Own_raft_2 times=4.0';
+  assert.deepEqual(reports.own({ host, client }), [
+    'own: the host asks: aboard Own raft 1; met again, 40 m apart (closest 40 m)',
+    "own: at 2 moments of the shared clock with both rafts out on both machines: the host's raft at most 0.50 m apart, the joiner's 0.20 m; the two rafts at most 909 m from each other",
+    'own: at 0 of those moments both rafts were all but still (under 0.25 m in half a second): there at most 0.00 m apart on the two machines',
+    'own: at the end the host is on Own_raft_1 and the joiner on Own_raft_2, the rafts 909 m apart',
+  ]);
+});

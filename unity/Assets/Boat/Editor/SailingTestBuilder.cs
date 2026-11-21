@@ -173,7 +173,16 @@ public static class SailingTestBuilder
         var world = new GameObject("Net world");
         world.AddComponent<Unity.Netcode.NetworkObject>();
         world.AddComponent<NetWorld>();
-        foreach (var b in boats)
+        var ownRafts = new Boat[OwnRaftsInScene];
+        for (int i = 0; i < ownRafts.Length; i++)
+        {
+            ownRafts[i] = MakeBoat(BoatDesign.Raft, new Vector3(-30f - 8f * i, 0f, -20f), bark, sail, darkWood, bilge, mask);
+            ownRafts[i].name = OwnRafts.RaftName + " " + (i + 1);
+            ownRafts[i].ownRaft = true;
+            ownRafts[i].stowedAtStart = true;
+        }
+        new GameObject("Own rafts").AddComponent<OwnRafts>().rafts = ownRafts;
+        foreach (var b in System.Linq.Enumerable.Concat(boats, ownRafts))
         {
             b.gameObject.AddComponent<Unity.Netcode.NetworkObject>();
             var moved = b.gameObject.AddComponent<Unity.Netcode.Components.NetworkTransform>();
@@ -287,6 +296,7 @@ public static class SailingTestBuilder
 
     // One boat in the test, the raft, or all the designs.
     static readonly bool RaftOnly = true;
+    const int OwnRaftsInScene = 3;
 
     // The clouds' own render pass (CloudFeature) on each URP renderer, once.
     static void EnsureCloudFeature()

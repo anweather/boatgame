@@ -1,0 +1,128 @@
+// A test of a raft of one's own with two players (B182; tools/net.mjs <folder> 1000 local own), on both copies (-net-test-own; NetSession adds it). Both begin aboard the raft off the village; the host asks for a raft of its own, then the joiner for one (its ask goes to the host). The host sets a fresh wind by hand, hurries the game twice over and sails both rafts on opposite beam reaches (Autopilot) until they are 1 km apart, each player aboard their own, then back until they meet. Twice a second of the shared clock each copy logs a NET OWN line: where it has each own raft and who is aboard what; each saves a picture of the other's raft when they are 70 m apart.
+using System.Globalization;
+using Unity.Netcode;
+using UnityEngine;
+
+public class NetOwnRaftTest : MonoBehaviour
+{
+    public const float Apart = 1000f, Met = 60f, PictureAt = 70f, Wind = 3f, Times = 2f;
+
+    double nextLog;
+    int step;
+    float closest = float.MaxValue;
+    bool pictured;
+    float pictureAt = -1f;
+
+    NetworkManager Net => NetworkManager.Singleton;
+
+    void Update()
+    {
+        using var cost = Cost.Of("NetOwnRaftTest.Update");
+        var s = Sailor.Mine;
+        var own = OwnRafts.Instance;
+        if (Net == null || !Net.IsListening || s == null || own == null || own.rafts.Length < 2 || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        bool host = Net.IsServer;
+        Boat a = own.rafts[0], b = own.rafts[1];
+        float apart = Vector3.Distance(Flat(a.transform.position), Flat(b.transform.position));
+        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        {
+            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
+            var p = a.transform.position;
+            var q = b.transform.position;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN clock={0:0.0} {1} a=({2:0.00},{3:0.00},{4:0.00}) b=({5:0.00},{6:0.00},{7:0.00}) shown={8}{9} apart={10:0.0} on={11} times={12:0.0}",
+                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", p.x, p.y, p.z, q.x, q.y, q.z, a.Stowed ? 0 : 1, b.Stowed ? 0 : 1, apart, s.boat != null ? s.boat.name.Replace(' ', '_') : "none", GameClock.Multiplier));
+        }
+        if (step == 0 && host && GameClock.Time > 12f)
+        {
+            own.Ask();
+            Debug.Log("NET OWN the host asks: aboard " + (s.boat != null ? s.boat.name : "none"));
+            step = 1;
+            return;
+        }
+        if (step == 0 && !host && GameClock.Time > 18f)
+        {
+            own.Ask();
+            Debug.Log("NET OWN the joiner asks");
+            step = 1;
+            return;
+        }
+        if (!pictured && pictureAt < 0f && step >= 1 && !a.Stowed && !b.Stowed && apart > PictureAt && apart < PictureAt + 60f && s.boat != null)
+        {
+            var theirs = s.boat == a ? b : a;
+            s.TestLook(() => theirs.transform.position + Vector3.up * 1.2f);
+            pictureAt = GameClock.Time + 2f;
+        }
+        if (!pictured && pictureAt > 0f && GameClock.Time > pictureAt)
+        {
+            pictured = true;
+            string name = host ? "host-sees-the-joiners-raft" : "joiner-sees-the-hosts-raft";
+            var film = Film();
+            if (film != null) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(film, name + ".png"));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN a picture: {0}, {1:0} m apart{2}", name, apart, film != null ? "" : " (no film folder)"));
+            s.TestLook(null);
+        }
+        if (!host) return;
+        if (step == 1 && GameClock.Time > 28f && !a.Stowed && !b.Stowed && own.Book.OwnerOf(0) != null && own.Book.OwnerOf(1) != null)
+        {
+            if (Sky.Instance != null) Sky.Instance.driveSea = false;
+            var sea = Sea.Instance;
+            var w = sea.weather;
+            w.windStrength = Wind;
+            w.windToward = new Vector2(0f, -1f);
+            w.gusts = 0f;
+            sea.weather = w;
+            Sail(a, 90f);
+            Sail(b, -90f);
+            GameClock.SetMultiplier(Times);
+            Debug.Log("NET OWN the host sails both apart on beam reaches, the wind by hand, the game twice over");
+            step = 2;
+            return;
+        }
+        if (step == 2 && apart > Apart)
+        {
+            Sail(a, -90f);
+            Sail(b, 90f);
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN {0:0} m apart: back together", apart));
+            step = 3;
+            return;
+        }
+        if (step == 3)
+        {
+            closest = Mathf.Min(closest, apart);
+            if (apart < Met || closest < 3f * Met && apart > closest + 20f)
+            {
+                Stop(a);
+                Stop(b);
+                GameClock.SetMultiplier(1f);
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN met again, {0:0} m apart (closest {1:0} m)", apart, closest));
+                step = 4;
+            }
+        }
+    }
+
+    static Vector3 Flat(Vector3 p) => new(p.x, 0f, p.z);
+
+    static void Sail(Boat raft, float offWind)
+    {
+        var pilot = raft.GetComponent<Autopilot>();
+        if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
+        pilot.offWind = offWind;
+        pilot.enabled = true;
+        if (raft.Sail != null) raft.Sail.set = 1f;
+    }
+
+    static void Stop(Boat raft)
+    {
+        var pilot = raft.GetComponent<Autopilot>();
+        if (pilot != null) pilot.enabled = false;
+        raft.steer = 0f;
+        if (raft.Sail != null) raft.Sail.set = 0f;
+    }
+
+    static string Film()
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, "-net-film");
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+}

@@ -152,7 +152,7 @@ public class TourRunner : MonoBehaviour
         var p = Probe.Instance;
         var s = Sailor.Mine;
         Boat raft = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.design.awash) raft = b;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;
         var home = IslandPlan.Home(1);
         var wreck = IslandPlan.Wreck(1);
         var up = Vector3.up;

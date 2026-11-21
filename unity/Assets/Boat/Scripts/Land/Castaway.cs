@@ -280,8 +280,8 @@ public class Castaway : MonoBehaviour
         // the others are not in this game.
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
         {
-            if (raft == null && b.design.awash) raft = b;
-            else if (b.name != CanoeYard.CanoeName) b.gameObject.SetActive(false);
+            if (raft == null && b.IsTheRaft) raft = b;
+            else if (b.name != CanoeYard.CanoeName && !b.ownRaft) b.gameObject.SetActive(false);
         }
         if (raft != null)
         {

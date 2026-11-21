@@ -17,6 +17,9 @@ public class Boat : MonoBehaviour
     public BoatDesign design = BoatDesign.Canoe;
     public Material hullMaterial, sailMaterial, trimMaterial, waterMaterial, maskMaterial;
     public bool stowedAtStart;
+    public bool ownRaft;
+
+    public bool IsTheRaft => design.awash && !ownRaft;
 
     [Header("At the helm")]
     [Tooltip("Rowing: -1 back water .. 1 full ahead.")]

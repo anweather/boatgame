@@ -415,6 +415,13 @@ and the sailing word follows once in brackets.
   (**booms**). Pushed under, it holds the canoe up; lifted, its weight holds
   it down, so the canoe cannot roll over (D9).
 
+**Own raft** (a raft of one's own)
+: A debug shortcut for playtests of two players apart (B182, `OwnRafts`): the debug panel's "a raft of my own"
+  lays a built raft, rigged, on the water beside the player who presses it (or at the nearest water deep
+  enough off the shore they stand on) and puts them aboard; pressed again it brings that same raft back.
+  Three spares in the scene, one a player; each floated and sailed as any raft; kept in a save with its owner.
+  Not yet a way to play: who owns what is the story's, later.
+
 **Pace** (the world's)
 : The numbers that set how fast the world goes (B43, `Pace`): how long a day
   is (20 minutes unless set, B50), the hour the world begins at, how fast the

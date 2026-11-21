@@ -79,6 +79,7 @@ public class SaveGameTests
     static readonly Quaternion RaftTurn = new(0f, 0.3420201f, 0f, 0.9396926f), NewMastTurn = new(0f, 0.7071068f, 0f, 0.7071068f);
     static readonly Quaternion[] PartTurn = { new(0.1f, 0.2f, 0.3f, 0.9273618f), new(0f, 0f, 0f, 1f) };
     static readonly Vector2 GustPlace = new(12.5f, -7f);
+    static readonly Vector3 OwnRaftAt = new(310.5f, 0.25f, -42f);
     static readonly int[] LooseKinds = { 2, 3, 5 };
 
     static PaceSettings Pace()
@@ -142,6 +143,7 @@ public class SaveGameTests
         }
         if (version >= 7) n.Add("raftCloth", 1).Add("loomSince", LoomSince).Add("loomWoven", 5);
         if (version >= 12) n.Add("canoeLogs", 2).Add("canoeLumps", 3).Add("canoeLogsAt", CanoeLogsAt).Add("canoeLumpsAt", -1.0);
+        if (version >= 13) n.Add("ownRafts", new object[] { new Node().Add("owner", "client 1").Add("raft", 1).Add("at", V3(OwnRaftAt)).Add("turn", Q(PartTurn[0])) });
         return Text(n);
     }
 
@@ -206,6 +208,7 @@ public class SaveGameTests
             e.canoeLumps = 3;
             e.canoeLogsAt = CanoeLogsAt;
         }
+        if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0] });
         e.loomSince = version >= 7 ? LoomSince : World;
         return e;
     }
@@ -221,6 +224,7 @@ public class SaveGameTests
         save.crew ??= new List<SaveGame.CrewPlace>();
         save.loose ??= new List<LooseSaved>();
         save.pulls ??= new List<FlaxPull>();
+        save.ownRafts ??= new List<SaveGame.OwnRaft>();
         if (save.version < 7) save.loomSince = save.world;
         if (save.version < 8) save.pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), save.pace, out _, true);
         if (save.pace.KindGiven(Storms.Weather) && !json.Contains("worldRadiusKm")) save.pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;

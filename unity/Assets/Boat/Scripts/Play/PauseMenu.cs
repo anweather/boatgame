@@ -549,6 +549,7 @@ public class PauseMenu : MonoBehaviour
                 save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? -1.0 : yard.LogsAt;
                 save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? -1.0 : yard.LumpsAt;
             }
+            if (OwnRafts.Instance != null) save.ownRafts = OwnRafts.Instance.Saved();
             if (raft != null)
             {
                 save.tiedTo = raft.TiedTo != null ? raft.TiedTo.Index : -1;
@@ -615,7 +616,7 @@ public class PauseMenu : MonoBehaviour
     static Boat Raft()
     {
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.design.awash) return b;
+            if (b.IsTheRaft) return b;
         return null;
     }
 
@@ -661,6 +662,7 @@ public class PauseMenu : MonoBehaviour
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);
+        if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts);
         yield return null;
         // You.
 

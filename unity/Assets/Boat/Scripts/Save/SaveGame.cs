@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew. It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame : ISerializationCallbackReceiver
 {
-    public const int Version = 12;
+    public const int Version = 13;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -42,6 +42,7 @@ public class SaveGame : ISerializationCallbackReceiver
     public int loomWoven;
     public int canoeLogs, canoeLumps;
     public double canoeLogsAt = -1.0, canoeLumpsAt = -1.0;
+    public List<OwnRaft> ownRafts = new();
 
     public void OnBeforeSerialize() => weather = pace.Kept();
 
@@ -59,6 +60,15 @@ public class SaveGame : ISerializationCallbackReceiver
         public Vector3[] partAt;
         public Quaternion[] partTurn;
         public bool[] partLaid;
+    }
+
+    [System.Serializable]
+    public class OwnRaft
+    {
+        public string owner;
+        public int raft;
+        public Vector3 at;
+        public Quaternion turn;
     }
 
     [System.Serializable]
@@ -92,6 +102,7 @@ public class SaveGame : ISerializationCallbackReceiver
         crew ??= new List<CrewPlace>();
         loose ??= new List<LooseSaved>();
         pulls ??= new List<FlaxPull>();
+        ownRafts ??= new List<OwnRaft>();
         if (version < 7) loomSince = world;
         if (version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);
         if (pace.KindGiven(Storms.Weather) && !json.Contains("\"" + WorldShapes.RadiusKm.name + "\"")) pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;

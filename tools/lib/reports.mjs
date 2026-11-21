@@ -596,6 +596,35 @@ export function hurry(logs) {
   ];
 }
 
+export function own(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET OWN clock=([\d.]+) \w+ a=\(([\-\d.]+),([\-\d.]+),([\-\d.]+)\) b=\(([\-\d.]+),([\-\d.]+),([\-\d.]+)\) shown=(\d)(\d) apart=([\d.]+) on=(\S+)/.exec(l)).filter(Boolean).map((m) => [m[1], { a: [2, 3, 4].map((i) => parseFloat(m[i])), b: [5, 6, 7].map((i) => parseFloat(m[i])), shown: m[8] + m[9], apart: parseFloat(m[10]), on: m[11] }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['own: no NET OWN lines'];
+  let both = 0, apartA = 0, apartB = 0, widest = 0, still = 0, stillApart = 0, was = null;
+  for (const [clock, j] of onJoiner) {
+    const h = onHost.get(clock);
+    if (!h || h.shown !== '11' || j.shown !== '11') continue;
+    both++;
+    const da = Math.hypot(...h.a.map((x, i) => x - j.a[i])), db = Math.hypot(...h.b.map((x, i) => x - j.b[i]));
+    apartA = Math.max(apartA, da);
+    apartB = Math.max(apartB, db);
+    widest = Math.max(widest, h.apart);
+    if (was && Math.hypot(h.a[0] - was.a[0], h.a[2] - was.a[2]) < 0.25 && Math.hypot(h.b[0] - was.b[0], h.b[2] - was.b[2]) < 0.25) {
+      still++;
+      stillApart = Math.max(stillApart, da, db);
+    }
+    was = h;
+  }
+  const said = linesOf(logs.host).concat(linesOf(logs.client)).filter((l) => /NET OWN (the|met|\d+ m apart|a picture)/.test(l)).map((l) => /NET OWN (.*)$/.exec(l)[1]);
+  const lastHost = [...onHost.values()].pop(), lastJoiner = [...onJoiner.values()].pop();
+  return [
+    `own: ${said.join('; ')}`,
+    `own: at ${both} moments of the shared clock with both rafts out on both machines: the host's raft at most ${f(apartA, 2)} m apart, the joiner's ${f(apartB, 2)} m; the two rafts at most ${f(widest, 0)} m from each other`,
+    `own: at ${still} of those moments both rafts were all but still (under 0.25 m in half a second): there at most ${f(stillApart, 2)} m apart on the two machines`,
+    `own: at the end the host is on ${lastHost.on} and the joiner on ${lastJoiner.on}, the rafts ${f(lastHost.apart, 0)} m apart`,
+  ];
+}
+
 export function haul(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HAUL clock=([\d.]+) \w+ log=(\w+),(-?\d+),(-?\d+) at=\(([-\d.]+),([-\d.]+),([-\d.]+)\) raft=\(([-\d.]+),([-\d.]+)\) pace=([\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { state: m[2], who: +m[3], slot: +m[4], at: [5, 6, 7].map((i) => parseFloat(m[i])), raft: [8, 9].map((i) => parseFloat(m[i])), pace: parseFloat(m[10]) }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
