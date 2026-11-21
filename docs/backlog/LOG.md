@@ -5963,3 +5963,19 @@ entry is in `docs/backlog/README.md`.
 - For the user: was it in the forced storm (F8) or one met while sailing? If met, which way did the waves run
   against the rain? The rain curtains now slant steeply in a gale (67 to 71 degrees from upright at level 5.4,
   as the drops round you do): too much?
+
+## Batch on the PC: B193, B194, B196, B188, B189 (2026-11-21, merged; all Done)
+- Stacked on the Mac's batch (c23ed13: B183, T22, B155 handed back), rebased before the checks.
+- Layers: lint; compile; the Editor's default suite (23 classes, all passed) and `--only NightSkyTests,AirTests`
+  (one tolerance loosened in its own commit: the Editor's arc cosine reads 0.02 degree where the core's reads
+  under 0.01); `dotnet test core` (425) and its long set (42, 23 min; run on the batch before the rebase over the
+  Mac's, which ran its own); the tools' tests (89); the quick and full scripted runs; frame rate. Two players not
+  run: nothing here touches playing together, saves, settings or startup (the last batch ran it).
+- The kept runs: quick 12e4607a9c11 to 1589e35ee20e, full f5335ff65be0 to 991b1c0da266. Both are the hashes the
+  Mac's batch alone gives on this machine (c23ed13 run here before this batch's commits), so this batch moves no
+  line; the Mac's B183 moved them (the storm holding on 0.54 to 0.55 m/s; in the full run the storm scenes,
+  swimming, washed up and both sails before the wind). No regression to bisect.
+- Frame rate, one run each, a build of c23ed13 against the batch, 2560x1440: aboard-fair 267.6 (277.9), fair-sea
+  265.6 (272.5), storm-far 269.4 (270.1), sunset 233.4 (239.6), village-night 323.2 (335.2), the-storm 260.9
+  (261.9), fog-night 331.7 (346.0): 0.3 to 4.1% lower, within the 7% rule. Likely shares, not measured apart: the
+  cloud march's shorter strides far off (B194) and the foam square's spacing sum (B193).

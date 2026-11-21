@@ -64,11 +64,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B185 | By day the horizon is not a uniform grey band: the sky and clouds reach down to the sea (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B185-the-day-horizon-not-a-grey-band.md` |
 | B186 | The sail does not flip-flop side to side (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B186-the-sail-does-not-flip-flop.md` |
 | B191 | The rudder stays where you leave it (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B191-the-rudder-stays-where-you-leave-it.md` |
-| B193 | Far foam sits on the waves you see, not on waves not drawn (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B193-far-foam-on-the-waves-you-see.md` |
-| B194 | The far clouds are not streaked (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B194-far-clouds-not-streaked.md` |
-| B196 | The fire's glow is a sphere only in haze, not on a clear night (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B196-the-fire-glows-only-in-haze.md` |
-| B188 | The stars turn the same way as the sun (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B188-the-stars-turn-with-the-sun.md` |
-| B189 | A storm's rain, wind and waves agree (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B189-a-storm-s-rain-wind-and-waves-agree.md` |
+| B193 | Far foam sits on the waves you see, not on waves not drawn (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B193-far-foam-on-the-waves-you-see.md` |
+| B194 | The far clouds are not streaked (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B194-far-clouds-not-streaked.md` |
+| B196 | The fire's glow is a sphere only in haze, not on a clear night (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B196-the-fire-glows-only-in-haze.md` |
+| B188 | The stars turn the same way as the sun (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B188-the-stars-turn-with-the-sun.md` |
+| B189 | A storm's rain, wind and waves agree (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B189-a-storm-s-rain-wind-and-waves-agree.md` |
 | B197 | Win back the frame rate lost since B181 (about 15%, likely the spare rafts) | S | ready | builder (pc) |  |  | `docs/backlog/B197-the-frame-rate-lost-since-b181.md` |
 | B198 | The open canoe does not hide the sea beyond it | S | ready | builder (pc) |  |  | `docs/backlog/B198-the-canoe-hides-the-sea-beyond-it.md` |
 | B199 | No thin even grey strip above the sea under overcast | S | ready | builder (pc) |  |  | `docs/backlog/B199-a-thin-grey-strip-under-overcast.md` |
