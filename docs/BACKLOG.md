@@ -77,7 +77,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T25 | A storm brought to you at sea, and a film of the far sea from the deck | S | ready | builder (pc) |  |  | `docs/backlog/T25-a-storm-brought-to-you-at-sea.md` |
 | B195 | Sitting does not race with the waves (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B195-sitting-does-not-race-with-the-waves.md` |
 | B190 | Better sounds aboard: rowing a splash, the sail, footsteps on wood (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B190-better-sounds-aboard.md` |
-| T26 | A relaunched Editor does not hang on Recovering Scene Backups | S | doing | builder (mac) |  |  | `docs/backlog/T26-the-editor-hangs-recovering-backups.md` |
+| T26 | A relaunched Editor does not hang on Recovering Scene Backups | S | done | builder (mac) |  |  | `docs/backlog/T26-the-editor-hangs-recovering-backups.md` |
 | B200 | The village canoe gets its outrigger, so it cannot roll over | M | ready | builder (mac) |  |  | `docs/backlog/B200-the-canoe-gets-its-outrigger.md` |
 | B202 | The core canoe rolls as the one in play does | S | ready | builder (mac) |  |  | `docs/backlog/B202-the-core-canoe-rolls-as-in-play.md` |
 | B201 | A seated paddler holds on to about 50 degrees of heel | S | ready | builder (mac) |  |  | `docs/backlog/B201-a-seated-paddler-holds-on.md` |

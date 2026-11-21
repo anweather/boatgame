@@ -6073,3 +6073,26 @@ entry is in `docs/backlog/README.md`.
   and the scene rebuilt (ids only), the Editor's set all passed, the quick scripted run 5437d5df2d2c with every play
   number as before the rebase (frame times only).
 - Bisect: nothing failed.
+
+## T26 A relaunched Editor does not hang on Recovering Scene Backups (2026-11-21, Done, the Mac)
+
+- Did: `tools/reopen.mjs close|open|restart` (and `tools/lib/reopen.mjs`): quits this clone's Editor by its own pid
+  (`unity close`, then SIGTERM, then SIGKILL, each waited on with the pid), and opens it with no hang: a stale
+  `unity/Temp/__Backupscenes` (one left with no Editor on the project) is set aside whole in the system's temp
+  folder (`boatgame-scene-backups/__Backupscenes-<time>`, never deleted), then the project's Unity version is started
+  detached (so it outlives the shell that started it), on the closed Editor's `-logFile` (or `--log`), and waited on
+  until it answers. `stack.mjs --unity` sets the backup aside the same way (it deleted it before); `tests.mjs`'s
+  hung-class and long-uptime hints and the docs (`unity/docs/editor-driving.md`, `unity/CLAUDE.md`,
+  `tools/CLAUDE.md`) point at it.
+- Proved, on the Mac: a clean `reopen.mjs close` (7 s) leaves no `Temp` at all, so the backup is only left by a
+  kill. The hang made on purpose: the backup put back in `Temp`, Unity started by its command line: 2 min 40 s with
+  no instance in `unity status`, 0% CPU, its log silent after the licensing lines (as B195 and B190 saw); stopped by
+  its pid. Then `reopen.mjs open --log ...`: "a stale scene backup set aside: .../__Backupscenes-20261121T132301Z",
+  "the Editor answers (16 s)". `reopen.mjs restart`: closed pid 70258, started 70552 on the same `-logFile`,
+  answering in 15 s.
+- Layers: lint; the tools' tests (95 passed, 6 new in `reopen.test.mjs`: a backup is stale only with no Editor, set
+  aside whole and never over another, the Editor's path on each machine, the log file carried over, the pid of this
+  clone's Editor and not another's). No game code: the rest did not apply.
+- Not proved: the PC (its Editor path, `C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe`, and a
+  detached start on Windows): the PC's builder runs `node tools/reopen.mjs restart` once with a backup left.
+- For the user: none.
