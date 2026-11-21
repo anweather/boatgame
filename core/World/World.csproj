@@ -80,6 +80,7 @@
     <Compile Include="$(Game)Land/SandHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/DockDeck.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/KitPalette.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/ThatchShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Strewn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Haul.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CanoeBuild.cs" Link="Game/%(Filename)%(Extension)" />

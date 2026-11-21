@@ -1,4 +1,5 @@
-// The building kit's looks and themes (B223, KitPalette): the home village's theme is each look as painted, another theme tints every look and keeps it a true colour, wet wood is darker, and below the tide line is wet.
+// The building kit's looks and themes (B223, KitPalette): the home village's theme is each look as painted, another theme tints every look and keeps it a true colour, wet wood is darker, below the tide line is wet, and the thatch is laid in courses with a frayed fringe that stirs.
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -26,5 +27,19 @@ public class KitTests
     {
         Assert.IsTrue(KitPalette.Wet(0f));
         Assert.IsFalse(KitPalette.Wet(1f));
+    }
+
+    [TestCase(20)]
+    [TestCase(4)]
+    public void ThatchIsLayeredWithAFrayedFringe(int sides)
+    {
+        var s = ThatchShape.Build(sides, 1);
+        int moving = s.sway.Count(w => !w.Equals(Vector4.zero));
+        float lowest = s.verts.Min(v => v.y);
+        TestContext.Out?.WriteLine($"{sides} sides: {s.verts.Count} points, {s.Tris} triangles, {moving} moving in the wind, the fringe to {lowest:0.00} below the eaves");
+        Assert.That(moving, Is.GreaterThan(200), "strands that stir");
+        Assert.That(lowest, Is.LessThan(-0.03f), "strands hang past the eaves");
+        Assert.That(s.Tris, Is.LessThan(6000));
+        Assert.AreEqual(s.verts.Count, s.colors.Count);
     }
 }

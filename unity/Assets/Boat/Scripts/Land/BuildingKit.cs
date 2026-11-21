@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch, a woven wall panel and a stone footing. A structure is a recipe of parts.
+// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel and a stone footing. A structure is a recipe of parts.
 public class BuildingKit : MonoBehaviour
 {
     public Material[] looks = new Material[0];
@@ -9,7 +9,17 @@ public class BuildingKit : MonoBehaviour
     public static BuildingKit Instance { get; private set; }
 
     readonly Dictionary<(KitLook, KitTheme, bool), Material> made = new();
-    static Mesh cone, pyramid;
+    static Mesh roundRoof, squareRoof;
+    static readonly int TreesId = Shader.PropertyToID("_Trees");
+    readonly List<Matrix4x4>[] roofs = { new(), new() };
+    readonly GraphicsBuffer[] roofBuffers = new GraphicsBuffer[2];
+    readonly MaterialPropertyBlock[] roofBlocks = new MaterialPropertyBlock[2];
+    readonly bool[] roofsChanged = new bool[2];
+    Material straw;
+    Bounds roofBounds;
+    public const float RoofsDrawnTo = 600f;
+
+    public int Roofs => roofs[0].Count + roofs[1].Count;
 
     public IEnumerable<Material> Made
     {
@@ -25,6 +35,61 @@ public class BuildingKit : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+        for (int i = 0; i < roofBuffers.Length; i++)
+        {
+            roofBuffers[i]?.Release();
+            roofBuffers[i] = null;
+        }
+    }
+
+    void LateUpdate()
+    {
+        using var cost = Cost.Of("BuildingKit.LateUpdate");
+        var cam = Camera.main;
+        if (cam == null || Roofs == 0) return;
+        if (straw == null && Shader.Find(Islands.ForestTreeShader) is { } shader) straw = new Material(shader) { name = "Thatch, frayed", hideFlags = HideFlags.DontSave };
+        if (straw == null || (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
+        roundRoof ??= RoofMesh(ThatchShape.Build(20, 1), "Thatch, round");
+        squareRoof ??= RoofMesh(ThatchShape.Build(4, 2), "Thatch, four sides");
+        for (int k = 0; k < 2; k++)
+        {
+            var list = roofs[k];
+            if (list.Count == 0) continue;
+            if (roofBuffers[k] == null || roofsChanged[k])
+            {
+                roofBuffers[k]?.Release();
+                roofBuffers[k] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, list.Count, 64);
+                roofBuffers[k].SetData(list);
+                roofsChanged[k] = false;
+            }
+            var block = roofBlocks[k] ??= new MaterialPropertyBlock();
+            block.SetBuffer(TreesId, roofBuffers[k]);
+            var rp = new RenderParams(straw) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true, worldBounds = roofBounds, matProps = block };
+            Graphics.RenderMeshPrimitives(rp, k == 0 ? roundRoof : squareRoof, 0, list.Count);
+        }
+    }
+
+    static Mesh RoofMesh(ForestShapes.Shape s, string name)
+    {
+        var m = new Mesh { name = name, hideFlags = HideFlags.DontSave };
+        m.SetVertices(s.verts);
+        m.SetNormals(s.normals);
+        m.SetColors(s.colors);
+        m.SetUVs(3, s.sway);
+        m.SetTriangles(s.tris, 0);
+        m.RecalculateBounds();
+        return m;
+    }
+
+    void Roof(bool round, Matrix4x4 at)
+    {
+        int k = round ? 0 : 1;
+        var p = at.GetColumn(3);
+        var b = new Bounds(new Vector3(p.x, p.y, p.z), at.lossyScale * 2.5f);
+        if (Roofs == 0) roofBounds = b;
+        else roofBounds.Encapsulate(b);
+        roofs[k].Add(at);
+        roofsChanged[k] = true;
     }
 
     public Material For(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false)
@@ -74,14 +139,11 @@ public class BuildingKit : MonoBehaviour
 
     public static Transform Pitch(Transform parent, Vector3 at, Vector3 size, Quaternion turn, bool round, KitTheme theme = KitTheme.Home)
     {
-        cone ??= Cone(20);
-        pyramid ??= Cone(4);
         var go = new GameObject("Thatch");
         go.transform.SetParent(parent, false);
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = size;
-        go.AddComponent<MeshFilter>().sharedMesh = round ? cone : pyramid;
-        go.AddComponent<MeshRenderer>().sharedMaterial = Of(KitLook.Thatch, theme);
+        if (Instance != null) Instance.Roof(round, Matrix4x4.TRS(at, turn, size));
         return go.transform;
     }
 
@@ -138,39 +200,5 @@ public class BuildingKit : MonoBehaviour
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         go.AddComponent<MeshRenderer>().sharedMaterial = m;
         return go.transform;
-    }
-
-    public static Mesh Cone(int sides)
-    {
-        const int rings = 5;
-        var verts = new List<Vector3>();
-        var normals = new List<Vector3>();
-        var uvs = new List<Vector2>();
-        var tris = new List<int>();
-        for (int ring = 0; ring <= rings; ring++)
-        {
-            float f = ring / (float)rings;
-            float r = 1f - f, y = f - 0.12f * Mathf.Sin(f * Mathf.PI);
-            for (int i = 0; i <= sides; i++)
-            {
-                float a = i / (float)sides * Mathf.PI * 2f;
-                verts.Add(new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r));
-                normals.Add(new Vector3(Mathf.Cos(a), 0.8f, Mathf.Sin(a)).normalized);
-                uvs.Add(new Vector2(i / (float)sides * 6f, f * 2f));
-            }
-        }
-        for (int ring = 0; ring < rings; ring++)
-            for (int i = 0; i < sides; i++)
-            {
-                int a = ring * (sides + 1) + i, b = a + sides + 1;
-                tris.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1, a, a + 1, b, a + 1, b + 1, b });
-            }
-        var mesh = new Mesh { name = "Roof", hideFlags = HideFlags.DontSave };
-        mesh.SetVertices(verts);
-        mesh.SetNormals(normals);
-        mesh.SetUVs(0, uvs);
-        mesh.SetTriangles(tris, 0);
-        mesh.RecalculateBounds();
-        return mesh;
     }
 }

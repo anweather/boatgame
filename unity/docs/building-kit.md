@@ -27,7 +27,7 @@ makes a material of its own. Glossary: building kit.
 | `Lashing(parent, at, along, round, theme)` | a band of coir rope round a piece where another crosses it |
 | `Plank(parent, at, turn, length, wide, thick, strip, theme)` | one plank (WornPlank), its strip of the painted planks |
 | `Decking(parent, walkWidth, walkLength, headWidth, headDepth, seed, theme)` | a dock's deck: the walk's planks across it, the head's along it |
-| `Pitch(parent, at, size, turn, round, theme)` | a thatched roof, round (a hut's) or four-sided (a shelter's) |
+| `Pitch(parent, at, size, turn, round, theme)` | a thatched roof, round (a hut's) or four-sided (a shelter's): five courses of grass, each course's lower edge uneven, strands of different lengths hanging past it with gaps between (`ThatchShape`, core), the fringe stirring in the wind; every roof drawn at once by the kit with the forest trees' shader (`BuildingKit.LateUpdate`, within 600 m) |
 | `Panel(parent, at, size, turn, theme, look)` | a woven wall panel (Mat) |
 | `Footing(parent, at, reach, stones, seed, theme)` | a ring of stones a post stands in |
 
@@ -44,7 +44,8 @@ makes a material of its own. Glossary: building kit.
 
 - The dock (B222): decking, a bearer under each side of the walk and across the head, piles as posts (wet below the
   tide line) lashed under the deck. Its walk and head are solid by unseen boxes as before.
-- The shelter's posts (lashed at the top) and thatch, each hut's thatch.
+- The huts (the kit's second structure): their woven walls, dark doorways and frayed thatch; the shelter's posts
+  (lashed at the top) and its thatch.
 - The canoe yard's trestles (B153): a bar on two pairs of splayed legs, lashed.
 - A bench by the fire: two posts in stone footings, lashed, and a plank seat.
 - The village's own materials (`Village.thatch`, `wall`, `wood`, `bark`, `stone`) are filled from the kit when it

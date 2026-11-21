@@ -7212,3 +7212,18 @@ entry is in `docs/backlog/README.md`.
 - Not proved: aspens' leaves shiver only as the other crowns move (no shader of their own); how it reads in motion is
   the user's.
 - For the user: more spruces (56 is few: the valley is narrow)? Aspen stands paler?
+
+### B223's follow-up: the huts on the kit, their thatch frayed (2026-11-21, the PC)
+- The user on B223's pictures: "Add the huts to the kit ... the layered grass roof doesn't have a solid edge and is
+  kinda frayed like real grass." The huts are the kit's second structure: their woven walls and dark doorways were
+  already its looks; now their roofs (and the shelter's) are the kit's thatch (`ThatchShape`, core): five courses of
+  grass from the eaves up, each course's lower edge uneven, 420 strands round the eaves (fewer higher up) of
+  different lengths hanging up to a tenth of the roof's width past it with gaps the light shows through, the strands
+  stirring in the wind as the trees' leaves do, straw colours streaked a little lighter and darker. Every roof is drawn
+  at once by the kit with the forest trees' shader (`BuildingKit.LateUpdate`, within 600 m of the eye). `KitTests`
+  (core): a round roof 3,968 triangles, 3,068 points moving, the fringe 0.10 below the eaves; a four-sided one 3,252.
+  Pictures, before above after, close up and from the beach: `docs/backlog/pictures/B223/hut-close-before-above-after.jpg`,
+  `hut-from-the-beach-before-above-after.jpg`. The two new materials' legacy colour written again by a second build of
+  the scene (no change to how they look).
+- For the user: the new roofs read a little paler and smoother than the old textured cone from afar; darker, or
+  coarser streaks?
