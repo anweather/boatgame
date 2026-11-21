@@ -87,7 +87,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | done | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
 | B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | doing | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
-| T32 | sailing.mjs cross runs its legs side by side | S | ready | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
+| T32 | sailing.mjs cross runs its legs side by side | S | doing | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
 | B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | doing | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
 | B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | doing | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
