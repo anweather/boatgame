@@ -101,6 +101,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B146 | No hard-sided sectors along the horizon: the haze's colour changes smoothly with bearing (found checking B139) | S | done | builder (pc) |  |  | `docs/backlog/B146-no-hard-sectors-on-the-horizon.md` |
 | B180 | A raft's position goes NaN in a two-player game: find why and mend it (found by B152) | S | done | builder (mac) |  |  | `docs/backlog/B180-a-raft-reads-nan-in-two-players.md` |
 | B183 | The woven sail breaks the raft's mast in a moderate breeze: it should hold to a strong wind, with a warning first (found by B155) | S | done | builder (mac) |  |  | `docs/backlog/B183-the-woven-sail-breaks-the-mast-too-soon.md` |
+| T28 | The crossing weather in play matches the core at the same hour | S | ready | builder (mac) |  |  | `docs/backlog/T28-the-crossing-s-weather-in-play-matches-the-core.md` |
 | B156 | The storm sea's green only in thin backlit crests, not wide emerald patches (found on B144's pictures) | S | done | builder (pc) | B144 |  | `docs/backlog/B156-storm-green-only-in-thin-crests.md` |
 | B157 | Storm seas in long ridges, not lumps (the storm sea study) | S | done | builder (cloud) | B141 |  | `docs/backlog/B157-storm-seas-in-long-ridges-not-lumps.md` |
 | B158 | Storm waves come in sets (the storm sea study) | M | done | builder (cloud) | B157 |  | `docs/backlog/B158-storm-waves-come-in-sets.md` |
