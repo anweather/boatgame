@@ -29,7 +29,7 @@ public class NetHurryTest : MonoBehaviour
         {
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var p = raft.transform.position;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HURRY clock={0:0.0} {1} times={2:0.00} raft=({3:0.00},{4:0.00},{5:0.00}) {6}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", GameClock.Multiplier, p.x, p.y, p.z, s.Pose.ToString().ToLowerInvariant()));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HURRY clock={0:0.0} {1} times={2:0.00} raft=({3:0.00},{4:0.00},{5:0.00}) {6} lift={7:0.000} stretch={8:0.00}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", GameClock.Multiplier, p.x, p.y, p.z, s.Pose.ToString().ToLowerInvariant(), Voices.Lift, Hurry.Stretch(GameClock.Multiplier)));
         }
         if (step == 0 && host && GameClock.Time > 12f && Village.Instance != null)
         {

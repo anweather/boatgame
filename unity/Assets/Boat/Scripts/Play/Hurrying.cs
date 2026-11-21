@@ -26,6 +26,12 @@ public class Hurrying : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    void LateUpdate()
+    {
+        using var cost = Cost.Of("Hurrying.LateUpdate");
+        Voices.Lifted(Hurry.Lift(GameClock.Multiplier));
+    }
+
     void Update()
     {
         using var cost = Cost.Of("Hurrying.Update");

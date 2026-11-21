@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Hurrying a passage (B131): when every player aboard is sitting, the whole game eases up to Top times as fast; anyone standing or leaving, or a reason the crew must act (a warning sign, land ahead, the hull touching, tipping, water coming aboard, dawn or dusk), drops it back to once over a second, and a reason holds it there until the crew stands and sits again. Pure arithmetic, built and tested in the core; Hurrying finds the reasons in play.
+// Hurrying a passage (B131): when every player aboard is sitting, the whole game eases up to Top times as fast; anyone standing or leaving, or a reason the crew must act (a warning sign, land ahead, the hull touching, tipping, water coming aboard, dawn or dusk), drops it back to once over a second, and a reason holds it there until the crew stands and sits again. How it shows (B176): from the game's multiplier alone, the wake and the wind lines stretch and every sound lifts a little in pitch. Pure arithmetic, built and tested in the core; Hurrying finds the reasons in play.
 public sealed class Hurry
 {
     public enum Why { None, Standing, Left, Warning, Land, Touched, Tipped, Water, Light }
@@ -9,6 +9,7 @@ public sealed class Hurry
     public const float Top = 4f, Rises = 4f, Falls = 1f;
     public const float TipsAt = 20f, WaterAt = 0.02f, Shallow = -2f, AheadLeast = 150f, AheadFor = 60f, AheadStep = 10f;
     public const float Dawn = 6f, Dusk = 18f;
+    public const float StretchBy = 0.5f, LiftBy = 0.04f, MostLift = 1.25f;
 
     public float Times { get; private set; } = 1f;
     public Why Stopped { get; private set; }
@@ -49,6 +50,10 @@ public sealed class Hurry
     }
 
     public static bool Tipped(float angle) => angle > TipsAt;
+
+    public static float Stretch(float times) => 1f + Mathf.Max(0f, times - 1f) * StretchBy;
+
+    public static float Lift(float times) => Mathf.Min(MostLift, 1f + Mathf.Max(0f, times - 1f) * LiftBy);
 
     public static bool LightTurns(float hourWas, float hour)
     {

@@ -564,9 +564,19 @@ export function rest(logs) {
 }
 
 export function hurry(logs) {
-  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HURRY clock=([\d.]+) \w+ times=([\d.]+) raft=\(([-\d.]+),([-\d.]+),([-\d.]+)\) (\w+)/.exec(l)).filter(Boolean).map((m) => [m[1], { times: parseFloat(m[2]), raft: [3, 4, 5].map((i) => parseFloat(m[i])), pose: m[6] }]));
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HURRY clock=([\d.]+) \w+ times=([\d.]+) raft=\(([-\d.]+),([-\d.]+),([-\d.]+)\) (\w+)(?: lift=([\d.]+) stretch=([\d.]+))?/.exec(l)).filter(Boolean).map((m) => [m[1], { times: parseFloat(m[2]), raft: [3, 4, 5].map((i) => parseFloat(m[i])), pose: m[6], lift: m[7] ? parseFloat(m[7]) : NaN, stretch: m[8] ? parseFloat(m[8]) : NaN }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
   if (!onHost.size || !onJoiner.size) return ['hurry: no NET HURRY lines'];
+  let liftBoth = 0, liftAgree = 0, liftTop = 1, stretchTop = 1;
+  for (const [clock, j] of onJoiner) {
+    const h = onHost.get(clock);
+    if (!h || Number.isNaN(h.lift) || Number.isNaN(j.lift)) continue;
+    liftBoth++;
+    if (Math.abs(h.lift - j.lift) < 0.005 && Math.abs(h.stretch - j.stretch) < 0.03) liftAgree++;
+    liftTop = Math.max(liftTop, h.lift, j.lift);
+    stretchTop = Math.max(stretchTop, h.stretch, j.stretch);
+  }
+  const shows = liftBoth ? [`hurry: how it shows, at ${liftBoth} moments on both machines: the same pitch lift and stretch at ${liftAgree}; the most ${f(liftTop, 3)} times the pitch and ${f(stretchTop, 2)} times the wake and wind lines`] : [];
   const said = linesOf(logs.host).filter((l) => /HURRY (at the top|stopped)/.test(l)).map((l) => /(HURRY .*)$/.exec(l)[1]);
   let both = 0, agree = 0, apart = 0, top = 1;
   for (const [clock, j] of onJoiner) {
@@ -582,5 +592,6 @@ export function hurry(logs) {
     `hurry: the host ${said.join('; ') || 'never hurried'}`,
     `hurry: at ${both} moments of the shared clock on both machines: the same multiplier at ${agree}, the most ${f(top, 2)} times; the raft at most ${f(apart, 2)} m apart`,
     `hurry: at the end the joiner has the game at ${f(last.times, 2)} times`,
+    ...shows,
   ];
 }

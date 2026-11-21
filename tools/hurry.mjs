@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hurrying a passage, checked in play (B131): Play mode in the open Editor, aboard the raft. On the open sea (F9) the player sits: the whole game eases up to its top speed (how long it took, in real seconds); then the first trip's gust is called up there and its band stops it; standing and sitting again, it hurries again 600 m off the village's dock facing it, and the raft jumped to 140 m off stops it (land ahead); back on the open sea, standing up stops it. Each stop: why, the time and place, and how long the drop to once took. With nobody sitting it never hurries.
+// Hurrying a passage, checked in play (B131, and how it shows, B176): Play mode in the open Editor, aboard the raft. On the open sea (F9) the player sits: the whole game eases up to its top speed (how long it took, in real seconds); then the first trip's gust is called up there and its band stops it; standing and sitting again, it hurries again 600 m off the village's dock facing it, and the raft jumped to 140 m off stops it (land ahead); back on the open sea, standing up stops it. Each stop: why, the time and place, and how long the drop to once took. With nobody sitting it never hurries. At the top every sound's pitch is lifted and the wake and the wind lines stretched; standing, back to their own.
 import * as editor from './lib/editor.mjs';
 
 const usage = `node tools/hurry.mjs [--verbose]
@@ -71,6 +71,9 @@ try {
   check(pose === 'Sitting', `sitting (${pose}): the game at its top, 4 times, ${took.toFixed(1)} s after sitting`);
   await wait(3000);
   check(await times() === 4, `still at the top 3 s on (${await times()} times)`);
+  const shown = 'var loops = 0; var lifted = 0; foreach (var v in Voices.Loops) if (v.source != null && v.ownPitch > 0f) { loops++; if (UnityEngine.Mathf.Abs(v.source.pitch / v.ownPitch - Voices.Lift) < 0.002f) lifted++; } return string.Format(inv, "{0:0.000} {1:0.00} {2} {3}", Voices.Lift, Hurry.Stretch(GameClock.Multiplier), lifted, loops);';
+  const atTop = (await ev(shown)).split(' ');
+  check(Math.abs(Number(atTop[0]) - 1.12) < 0.005 && Number(atTop[1]) === 2.5 && atTop[2] === atTop[3], `how it shows at the top: every sound's pitch ${atTop[0]} times its own (${atTop[2]} of ${atTop[3]} loops), the wake and the wind lines ${atTop[1]} times as long`);
 
   await ev('var r = Raft(); Castaway.Instance.GustFollow(GameClock.World + 30.0, new UnityEngine.Vector2(r.transform.position.x, r.transform.position.z)); return 1;');
   const gustFrom = Date.now();
@@ -106,6 +109,8 @@ try {
   check(pose3 === 'Up' && /^Standing /.test(stood) && standDrop < 1.6, `standing up (${pose3}): stopped, ${stood}; once ${((Date.now() - standFrom) / 1000).toFixed(1)} s after the jump key`);
   await wait(3000);
   check(await times() === 1, `standing, it stays at once (${await times()} times)`);
+  const after = (await ev(shown)).split(' ');
+  check(Number(after[0]) === 1 && Number(after[1]) === 1 && after[2] === after[3], `stood: the pitch ${after[0]} times its own (${after[2]} of ${after[3]} loops), the wake and the wind lines ${after[1]} times`);
 
   const errs = (await editor.errors()).filter((m) => !/Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(m));
   check(errs.length === 0, `errors in the console: ${errs.length}${errs.length ? ` (${String(errs[0]).slice(0, 160)})` : ''}`);
