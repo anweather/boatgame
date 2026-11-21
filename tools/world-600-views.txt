@@ -1,0 +1,17 @@
+# A new world 600 km round (B181) beside the earth's 6,371 km, in clear air: the village's smoke seen from the starting island's beach (the first trip),
+# from the raft (the sand cay 4 km off and the forest island's peak), from the village's dock toward the starting island, and from the home hill
+# (the cay 7.9 km off and the forest island 6.2 km off).
+wreck-smoke-6371   2400  11   537.5  2.6  865.2  223.5  0.5  30  humidity=0.25,world=6371
+wreck-smoke-600    2400  11   537.5  2.6  865.2  223.5  0.5  30  humidity=0.25,world=600
+raft-low-6371      2400  11  2586   2 -2620  138.5  0.3  30  humidity=0.25,world=6371
+raft-low-600       2400  11  2586   2 -2620  138.5  0.3  30  humidity=0.25,world=600
+raft-high-6371     2400  11  1427   2  3044   26    0.5  40  humidity=0.25,world=6371
+raft-high-600      2400  11  1427   2  3044   26    0.5  40  humidity=0.25,world=600
+dock-6371          2400  11   159.4  3.0  325.3   35    0.5  50  humidity=0.25,world=6371
+dock-600           2400  11   159.4  3.0  325.3   35    0.5  50  humidity=0.25,world=600
+hill-low-6371      2400  11   -10  29   345  138.6 -0.5  30  humidity=0.25,world=6371
+hill-low-600       2400  11   -10  29   345  138.6 -0.5  30  humidity=0.25,world=600
+hill-high-6371     2400  11   -10  29   345  27     0.5  40  humidity=0.25,world=6371
+hill-high-600      2400  11   -10  29   345  27     0.5  40  humidity=0.25,world=600
+hill-sky-6371      2400  11   -10  29   345  80    25   70  humidity=0.55,world=6371
+hill-sky-600       2400  11   -10  29   345  80    25   70  humidity=0.55,world=600

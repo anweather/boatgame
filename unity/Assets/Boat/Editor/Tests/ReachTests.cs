@@ -67,8 +67,8 @@ public class ReachTests
 
     static float RisesOverTheHorizon(float eye, float top, float d)
     {
-        float toTop = (top - eye) / d - d / (2f * WorldShapes.EarthRadius);
-        float horizon = -Mathf.Sqrt(2f * eye / WorldShapes.EarthRadius);
+        float toTop = (top - eye) / d - d / (2f * WorldShapes.Now.Radius);
+        float horizon = -Mathf.Sqrt(2f * eye / WorldShapes.Now.Radius);
         return toTop - horizon;
     }
 

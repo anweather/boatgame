@@ -91,6 +91,7 @@ public class SaveGameTests
         p[Storms.StormMinutes] = 5f;
         p[Storms.SignMinutes] = 8f;
         p[Storms.QuietDays] = 0.5f;
+        p[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
         return p;
     }
 
@@ -222,6 +223,7 @@ public class SaveGameTests
         save.pulls ??= new List<FlaxPull>();
         if (save.version < 7) save.loomSince = save.world;
         if (save.version < 8) save.pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), save.pace, out _, true);
+        if (save.pace.KindGiven(Storms.Weather) && !json.Contains("worldRadiusKm")) save.pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
         return save;
     }
 

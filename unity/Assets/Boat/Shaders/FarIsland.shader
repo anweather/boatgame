@@ -13,6 +13,19 @@ Shader "Boat/Far Island"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "CloudShadow.hlsl"
         #include "Air.hlsl"
+
+        float _SeaLevel;
+
+        void ClipBehindTheSea(float3 trueWS)
+        {
+            float2 flat = trueWS.xz - _WorldSpaceCameraPos.xz;
+            float away = length(flat);
+            float eye = max(_WorldSpaceCameraPos.y - _SeaLevel, 0.05);
+            float bentY = trueWS.y - dot(flat, flat) * 0.5 * WorldBend();
+            float below = (_WorldSpaceCameraPos.y - bentY) / max(away, 1.0);
+            float met = SeaMetBy(below, eye);
+            clip(met > 0.0 && met < away ? -1.0 : 1.0);
+        }
         ENDHLSL
 
         Pass
@@ -52,6 +65,7 @@ Shader "Boat/Far Island"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                ClipBehindTheSea(input.trueWS);
                 float3 n = normalize(input.normalWS);
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
@@ -72,13 +86,21 @@ Shader "Boat/Far Island"
             #pragma vertex Vert
             #pragma fragment Frag
 
-            float4 Vert(float4 positionOS : POSITION) : SV_POSITION
+            struct DepthVaryings
             {
-                return TransformWorldToHClip(EarthBent(TransformObjectToWorld(positionOS.xyz)));
+                float4 positionCS : SV_POSITION;
+                float3 trueWS : TEXCOORD0;
+            };
+            DepthVaryings Vert(float4 positionOS : POSITION)
+            {
+                DepthVaryings o;
+                o.trueWS = TransformObjectToWorld(positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
+                return o;
             }
-
-            half4 Frag() : SV_Target
+            half4 Frag(DepthVaryings input) : SV_Target
             {
+                ClipBehindTheSea(input.trueWS);
                 return 0;
             }
             ENDHLSL
@@ -98,18 +120,21 @@ Shader "Boat/Far Island"
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
+                float3 trueWS : TEXCOORD1;
             };
 
             Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
             {
                 Varyings o;
-                o.positionCS = TransformWorldToHClip(EarthBent(TransformObjectToWorld(positionOS.xyz)));
+                o.trueWS = TransformObjectToWorld(positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
                 o.normalWS = TransformObjectToWorldNormal(normalOS);
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
+                ClipBehindTheSea(input.trueWS);
                 return half4(normalize(input.normalWS), 0.0);
             }
             ENDHLSL

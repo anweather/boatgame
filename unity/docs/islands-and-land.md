@@ -175,17 +175,24 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (plain C#, in the core): how far a point is drawn below where a flat world would put it (`Drop`), the horizon from a
   height (`Horizon`), the map's wrap (`World`), and the value the shaders get (`ForShaders`). `SphereWorld` is a ball
   of any radius (d^2 / 2R, sqrt(2 R h)), `FlatWorld` none (no drop, no horizon but the air's). `WorldShapes.Now` is
-  the one the pace's dial asks for, `worldRadiusKm` (the storms' settings, beside `swellStrength`): the earth's
-  6,371 km by default, so nothing changes until it is turned; 0 is flat; 0.5 to 20,000 km, stepped 0.5, 1, 2, 5, 10,
+  the one the pace's dial asks for, `worldRadiusKm` (the storms' settings, beside `swellStrength`): 600 km for
+  a new game (B181, `WorldShapes.NewGameKm`: a 10 m island seen from the raft to about 5 km, so low islands are
+  found by sailing; the earth's is 6,371 km); 0 is flat; 0.5 to 20,000 km, stepped 0.5, 1, 2, 5, 10,
   20, 38 (the map's own sphere, 240 km round), 60, 100, 200, 300, 600, 1,000, 2,000, 4,000, 6,371, 20,000. Set in
-  `pace.json`, by `-world-radius-km <km>`, live on the debug panel's storms row (`world 6,371 km`, `world flat`), and
-  kept in a save; a pace or a save from before reads the earth's. `Reach.Horizon` and so every reach that follows
+  `pace.json`, by `-world-radius-km <km>`, live on the debug panel's storms row (`world 600 km`, `world flat`), and
+  kept in a save. A `pace.json` without the dial reads 600 km; a save without it (from before B181, its storms
+  given) keeps the earth's 6,371 km (`SaveGame.Upgraded`); a save from before there was a pace at all takes the
+  world's own, as its storms do. `Reach.Horizon` and so every reach that follows
   from it (`OverHorizon`, `SeenTo`, `LooksTo`, `Wanted`: the far shapes' reach, B168) read it; `AirInPlay` writes
   `_WorldShape` (1/R, the clouds' shell, set) each frame and `Air.hlsl` (`WorldBend`, `WorldShell`, `EarthBent`,
   `SeaMetBy`), `Sea.shader`'s horizon haze and `SkyCommon.hlsl`'s clouds read it in place of their own constant
   (the earth's, while nothing has written it). The boats, the waves and the physics stay flat: the bend is in the
-  drawing only. The sky's own air (`Atmosphere`) stays the earth's. Pictures:
-  `node tools/sky.mjs <folder> tools/world-radius-views.txt` (the weather field `world=<km>` or `world=flat`).
+  drawing only. The sky's own air (`Atmosphere`) stays the earth's. A far shape whose line from the eye meets the bent sea
+  before it is hidden (`FarIsland.shader`'s `ClipBehindTheSea`, B181: past the sea mesh's edge nothing else hid
+  it, and at 600 km the cay from the home hill showed as a box standing on the horizon). Pictures:
+  `node tools/sky.mjs <folder> tools/world-radius-views.txt` (the weather field `world=<km>` or `world=flat`);
+  600 km beside 6,371 from the starting island's beach, the raft, the dock and the home hill:
+  `tools/world-600-views.txt`.
   `WorldShapeTests` (core) prints the reach of a 3, 10, 30 and 100 m island from the raft and the home hill in clear,
   damp and foggy air at 6,371, 600 and 38 km and flat.
 - **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an

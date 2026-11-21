@@ -94,6 +94,7 @@ public class SaveGame : ISerializationCallbackReceiver
         pulls ??= new List<FlaxPull>();
         if (version < 7) loomSince = world;
         if (version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);
+        if (pace.KindGiven(Storms.Weather) && !json.Contains("\"" + WorldShapes.RadiusKm.name + "\"")) pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
         return this;
     }
 
