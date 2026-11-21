@@ -6293,3 +6293,19 @@ entry is in `docs/backlog/README.md`.
   left to B155. (3) B202 Done on the outrigger canoe's numbers; the bare dugout still differs between the core and
   play, not chased. (4) This session's commit hook rejects the commit trailers (and subjects over 50 characters):
   from B200 on, the commits carry no Co-Authored-By or Claude-Session lines and have short subjects with a body.
+
+## T24 The Game view's speaker gizmos do not show in films (2026-11-21, Done, the Mac)
+
+- Did: `editor.play()` (`tools/lib/editor.mjs`) turns the Game view's gizmos off every time a tool begins Play
+  mode (and leaves them off); `editor.gizmos(on)` and `editor.gizmosShown()` for a tool that wants them. The six
+  tools that had their own copy of the switch (beach, canoe, looking-down, rest, sandcastle, torch) use it. The code
+  came in with the batch of B200 to B202 (a1b6bdd), so it ran through that batch's checks.
+- Proved: the gizmos turned on by hand, then `editor.play()`: on before, off in play. A film from each of the seven
+  filming tools, the gizmos turned on before each: `film.mjs`, `film-weather.mjs`, `hurry-film.mjs`, `seated.mjs
+  --film`, `storm.mjs film`, `calm.mjs --film`, `crossing.mjs --only film`; a frame of each in
+  `docs/backlog/pictures/T24/one-frame-a-tool.jpg` (in that order; the second is upside down, the rest turned over):
+  no speaker icons (the small ring in the seated one is the game's aim ring, in the middle of the view).
+- Layers: lint; the tools' tests (95); the seven films. No game code.
+- Found on the way: `Islands.Eyes` throws a NullReferenceException in edit mode when the Scene view has no camera
+  (`Islands.cs:345`, `scene.camera`), 12 in the console after Play mode stops; `crossing.mjs` counts them as errors.
+- For the user: none.
