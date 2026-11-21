@@ -93,6 +93,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | doing | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
 | B211 | The stormy seas lie beyond the home horizon | S | doing | builder (pc) |  |  | `docs/backlog/B211-the-stormy-seas-beyond-home-s-horizon.md` |
 | T30 | The film camera keeps the raft in view | S | doing | builder (pc) |  |  | `docs/backlog/T30-the-film-camera-keeps-the-raft.md` |
+| B212 | The home island plants drawn: ferns under the palms, fallen palms, bushes, the beach plants (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B212-the-home-island-s-plants-drawn.md` |
 | T31 | A rebuilt scene draws the beach view as fast as the old one | S | ready | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
 | B122 | A storm on the horizon reads as tall towers by day, not a grey ceiling or low veils (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B122-a-storm-on-the-horizon-reads-as-towers-by-day.md` |
@@ -249,6 +250,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
+| B213 | The forest island own trees: pines, spruces, aspens and the growth under them (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B213-the-forest-island-s-own-trees.md` |
+| B214 | Rocks on the forest island: boulders, outcrops, scree, stones in the stream (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B214-rocks-on-the-forest-island.md` |
 | B147 | The forest island: its place and its shape (the second island) | M | done | builder (cloud) |  |  | `docs/backlog/B147-the-forest-island-its-place-and-its-shape.md` |
 | B148 | The forest island seen from far off: a dark peak under its own cloud (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B148-the-forest-island-seen-from-far-off-a-dark-peak.md` |
 | B149 | The forest island's ground: black sand, dark rock, moss and fern (the second island) | S | done | builder (pc) | B147 |  | `docs/backlog/B149-the-forest-island-s-ground-black-sand-dark-rock.md` |
