@@ -382,6 +382,10 @@ free; the builder's runs were stopped). Start the fresh curator session with `/h
      flat, the dial (0 flat, 6,371 km default, 0.5 to 20,000 km). To do: the pace row, `Reach` reading it,
      one shader value in place of the three shaders' constant, the pictures, the frame rate.
    Then **B177** (the trees answer the wind's strength, one film stepping calm to great storm).
+   Builder relaunched 2026-11-20 evening after the restart with the batch and B177 in one brief. Then, from the
+   user's playtest: **B178** (black shapes on the horizon from the skip points: a regression, bisect from 0.0.7)
+   and **B179** (the water running up the beach unevenly, not a straight cut line). The user playtests again
+   after these land and will flag more.
 2. **The Mac** has B152 (timber and resin), B153 (the canoe built from them), B176 (the hurry's sign in the
    world) as one batch; it reports by a message when merged. Its messages wait for the user's approval there.
 3. **The cloud** is idle: the next core-only refactor is B171 (a network port and one list of boats), but it
