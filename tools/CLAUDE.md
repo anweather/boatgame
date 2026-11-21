@@ -18,6 +18,7 @@ from there.
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity") | about 1.5 min on 4 cores |
+| `crossing-sea.mjs [--leg 2700]` | the crossing's wind and waves in play and in the core side by side (T28; below) | about 2 min |
 | `sealook.mjs stats\|compare\|bench` | the storm sea's look without Unity: its steepness, folding, crest length and sets in numbers, and a browser bench to tune it by eye (below, "The storm sea's look") | seconds; the bench stays up |
 | `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
@@ -346,6 +347,16 @@ added to the core must not touch the engine; one that does breaks
   the islands, the sea built at once from the wind (`SeaWaves.Build`) rather than remembered, and the
   swell held at the scripted run's start. `QuickRunTests` (long) hold it within 15% of the Unity run's.
   It does not replace the Unity scripted run: it comes before it.
+- **The crossing's wind and sea (T28):** `sailing.mjs cross` (`QuickRun.Cross`) sails in `CrossingSea`
+  (`core/World`): every `WindEvery` (10 s) at the boat's place the wind as play's sky feels it
+  (`WeatherAhead.At`, then `WeatherHere.Felt`) and the waves the last minutes' wind there raised
+  (`SeaWaves.Remembered` on `WeatherHere.Past`, which play's `Sea` uses too), on the crossing's own seed;
+  the hour shift 0 and latitude 15, as the scene. `node tools/crossing-sea.mjs [--leg 2700]` (Play mode)
+  lays the village canoe at five points along the crossing, the clock put on to each point's share of a
+  leg, reads the sea's weather and the waves' height there, then asks the core at the same seed, hour and
+  place (`sailing.dll sea <seed> <hour shift> <world> <x> <z> ...`): within 0.3 of a wind level and 20% of
+  the waves' height. The Render Graph's errors (B203's) are counted aside. Play's numbers on 2026-11-21 are
+  `core/Tests/CrossingSeaTests.cs`'s.
 - After changing the weather or the sea, `node tools/weather.mjs kept` (out of
   Play mode) writes the Editor's answers again; commit them with the change.
 - A change there is still compiled and tested in the Editor before a merge
