@@ -5207,8 +5207,16 @@ entry is in `docs/backlog/README.md`.
   standing at 20 s, back to once by 22 s; six frames in `docs/backlog/pictures/B176/sheet.jpg` (the foam trail
   astern is longer at 4 times). The Editor's frames come out upside down and with the sound sources' gizmo icons
   over them (flipped for the sheet; the icons left).
-- Layers: lint (no errors); compile; the Editor's HurryTests; core HurryTests; the tools' tests (82). Two players
-  (`net.mjs ... hurry` now logs and compares each machine's lift and stretch, `reports.hurry`) and the frame rate
-  run once for the batch: see the batch's entry.
+- Layers: lint (no errors); compile; the Editor's HurryTests; core HurryTests (and `dotnet test core`, 389, with its
+  long set, 40, on the stack with B152); the tools' tests (82); the full EditMode suite on the stack with B152
+  (67 classes in 14 min, all passed once B152's SandcastleTests save-version check was fixed); on B176 alone at the
+  tip: the build and two players (`net.mjs <folder> 90 local hurry`, which now logs each machine's lift and
+  stretch): the host at the top at 36.5 s, stopped by Standing at 142.7 s; at 320 moments the same multiplier at
+  308 and the same lift and stretch at 314 (the rest in the ease, a report apart), at most 1.120 and 2.50; the raft
+  at most 0.43 m apart; the quick scripted run with nobody sitting: 90d6e117f3cf, the same as kept. Frame rate: one
+  run of `fair-sea` at 2560x1440 with the Editor open, 27.9 fps; no tip run beside it (the change each frame is a
+  loop over about 18 sounds and two multiplications). The full scripted run skipped: nothing runs differently
+  unless everyone sits.
+- Merged alone: B152 (built with it in one stack) is not merged, see its entry.
 - Not proved: whether the lift and the stretch are the right amount (the user's to hear and see; one number each,
   `Hurry.LiftBy`, `Hurry.StretchBy`).
