@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// The sound's checks for tools/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played at a distance in front of the ears as a voice through Vivox is (NetVoice.Configure, VoiceMeter), plain or through the horn, and every sound the game makes alone at one metre at its loudest; under water (B104), a place to swim over water of a depth, a watch on the dulling as it comes and goes, and a recording's largest jump between two samples (a click).
+// The sound's checks for tools/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played at a distance in front of the ears as a voice through Vivox is (NetVoice.Configure, VoiceMeter), plain or through the horn, and every sound the game makes alone at one metre at its loudest; under water (B104), a place to swim over water of a depth, a watch on the dulling as it comes and goes, and a recording's largest jump between two samples (a click); the sounds aboard alone, as the game plays them, mixed into short wav files for a person to judge (B190).
 public static class SoundCheck
 {
     public const float SpeechDb = -18f;
@@ -87,6 +87,7 @@ public static class SoundCheck
             ("Cry: frigatebird", "a frigatebird's or a hawk's cry", WorldSound.CryLevel),
             ("Step: sand", "a footstep on sand, each 0.75 m walked (1 m run); a jump's landing 1.4 times", DeedSound.StepLevel * 1.4f),
             ("Step: boards", "a footstep on boards, the dock or a deck", DeedSound.StepLevel * 1.4f),
+            ("Step: creak", "a deck's creak under every fourth step on boards", DeedSound.StepLevel * DeedSound.CreakShare),
             ("Wade", "wading, a step's swish and slosh, waist deep (a jump's landing in it 1.4 times)", DeedSound.StepLevel * DeedSound.WadeDeep * 1.4f),
             ("Into the water", "going into the water from a deck, a jump or a dive (wading in, half)", DeedSound.WaterLevel),
             ("Out of the water", "coming out of the water", DeedSound.WaterLevel * 0.7f),
@@ -327,5 +328,71 @@ public static class SoundCheck
             }
         }
         return ((float)low, (float)middle, (float)high);
+    }
+
+    public static string Aboard(string folder, float strokePeriod)
+    {
+        var clips = Resources.FindObjectsOfTypeAll<AudioClip>();
+        AudioClip[] Named(string name) => clips.Where(c => c.name == name).OrderBy(c => c.GetInstanceID()).ToArray();
+        var lines = new System.Text.StringBuilder();
+        var rowing = new System.Collections.Generic.List<(AudioClip clip, float at, float level, float pitch)>();
+        var dip = Named("Oar: dip").FirstOrDefault();
+        var pull = Named("Oar: pull").FirstOrDefault();
+        for (int i = 0; i < 5; i++)
+            for (int side = 0; side < 2; side++)
+            {
+                float start = 0.3f + i * strokePeriod;
+                rowing.Add((dip, start, DeedSound.OarLevel, 0.95f + 0.1f * side));
+                rowing.Add((pull, start + 0.12f * strokePeriod, DeedSound.OarLevel * 0.7f, 0.95f + 0.1f * side));
+            }
+        lines.AppendLine(Mix(System.IO.Path.Combine(folder, "rowing.wav"), rowing, 0.6f + 5f * strokePeriod));
+        var sail = new System.Collections.Generic.List<(AudioClip clip, float at, float level, float pitch)>();
+        var halyard = Named("Sail: halyard").FirstOrDefault();
+        var fill = Named("Sail: fill").FirstOrDefault();
+        for (float t = 0.3f; t < 4.3f; t += halyard != null ? halyard.length : 4f)
+            sail.Add((halyard, t, DeedSound.SailLevel * DeedSound.HalyardShare, 1f));
+        sail.Add((fill, 4.6f, DeedSound.SailLevel * 0.6f, 1f));
+        lines.AppendLine(Mix(System.IO.Path.Combine(folder, "sail-up.wav"), sail, 6f, 0.3f, 4.3f));
+        var steps = new System.Collections.Generic.List<(AudioClip clip, float at, float level, float pitch)>();
+        var boards = Named("Step: boards");
+        var creak = Named("Step: creak");
+        var sand = Named("Step: sand");
+        for (int i = 0; i < 8; i++)
+        {
+            float pitch = 0.95f + 0.05f * (i % 2);
+            if (boards.Length > 0) steps.Add((boards[i % boards.Length], 0.3f + i * 0.55f, DeedSound.StepLevel, pitch));
+            if (creak.Length > 0 && DeedSound.Creaks(i)) steps.Add((creak[i % creak.Length], 0.3f + i * 0.55f + 0.04f, DeedSound.StepLevel * DeedSound.CreakShare, pitch));
+        }
+        for (int i = 0; i < 5; i++)
+            if (sand.Length > 0) steps.Add((sand[i % sand.Length], 5.2f + i * 0.55f, DeedSound.StepLevel * DeedSound.SandShare, 0.95f + 0.05f * (i % 2)));
+        lines.AppendLine(Mix(System.IO.Path.Combine(folder, "steps-deck-then-sand.wav"), steps, 8.4f));
+        return lines.ToString().TrimEnd();
+    }
+
+    static string Mix(string path, System.Collections.Generic.List<(AudioClip clip, float at, float level, float pitch)> events, float seconds, float loopFrom = -1f, float loopTo = -1f)
+    {
+        int rate = Noise.Rate;
+        var mix = new float[(int)(seconds * rate)];
+        foreach (var (clip, at, level, pitch) in events)
+        {
+            if (clip == null) continue;
+            var d = Voices.Data(clip);
+            int from = (int)(at * rate);
+            for (int i = 0; from + i < mix.Length; i++)
+            {
+                float x = i * pitch;
+                int k = (int)x;
+                if (k + 1 >= d.Length) break;
+                float v = Mathf.Lerp(d[k], d[k + 1], x - k);
+                float t = (from + i) / (float)rate, edge = 1f;
+                if (loopFrom >= 0f) edge = Mathf.Clamp01((t - loopFrom) / 0.15f) * Mathf.Clamp01((loopTo - t) / 0.15f);
+                mix[from + i] += v * level * Voices.Master * edge;
+            }
+        }
+        SoundMeter.Wav(path, mix, 1, rate);
+        var (low, middle, high) = Spectrum(mix, rate);
+        float all = Mathf.Max(low + middle + high, 1e-12f);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}: {1:0.0} dB, peak {2:0.0} dB; energy below 1 kHz {3:0}%, 1 to 4 kHz {4:0}%, above 4 kHz {5:0}%",
+            System.IO.Path.GetFileName(path), Noise.Db(Noise.Rms(mix)), Noise.Db(mix.Max(Mathf.Abs)), 100f * low / all, 100f * middle / all, 100f * high / all);
     }
 }

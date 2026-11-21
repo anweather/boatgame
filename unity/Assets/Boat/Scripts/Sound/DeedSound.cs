@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sounds of what is done (B05): this machine's player's footsteps by the way walked, on sand, on boards (the dock, a deck), and wading in the shallows a low swish and slosh, deeper the deeper the water (B80), a heavier one landing from a jump; going into the water and coming out of it (not each time a wave lifts a wader off its feet), a swimming stroke by the way swum, and under water a low hum and one's own breath going out in bubbles, on the clock (B104); and from the boat nearest the ears, placed where each comes from, its sail flapping while it luffs and a thump as it fills, the line as the sail is hauled up or let down, the oars' dip and pull each stroke, the anchor's splash and its line running out; and the raft's logs and mast thudding on sand, knocking on each other and splashing in. Each a sound made from numbers (Sound/Noise).
+// The sounds of what is done (B05): this machine's player's footsteps by the way walked, on sand (quieter), on boards (the dock, a deck: a soft wooden thump, every fourth step with a creak, B190), and wading in the shallows a low swish and slosh, deeper the deeper the water (B80), a heavier one landing from a jump; going into the water and coming out of it (not each time a wave lifts a wader off its feet), a swimming stroke by the way swum, and under water a low hum and one's own breath going out in bubbles, on the clock (B104); and from the boat nearest the ears, placed where each comes from, its sail flapping while it luffs and a thump as it fills, the line as the sail is hauled up or let down (rope through hands, hand over hand, and the cloth), the oars' dip and pull each stroke (a soft splash and a wash, B190), the anchor's splash and its line running out; and the raft's logs and mast thudding on sand, knocking on each other and splashing in. Each a sound made from numbers (Sound/Noise).
 public class DeedSound : MonoBehaviour
 {
-    public const float StepLevel = 0.24f, WaterLevel = 0.5f, StrokeLevel = 0.3f, UnderLevel = 0.2f, BubbleLevel = 0.4f, SailLevel = 0.45f, OarLevel = 0.4f, AnchorLevel = 0.55f, LogLevel = 0.6f;
+    public const float HalyardShare = 0.5f, SandShare = 0.7f, CreakShare = 0.35f;
+    public const float StepLevel = 0.24f, WaterLevel = 0.5f, StrokeLevel = 0.3f, UnderLevel = 0.2f, BubbleLevel = 0.4f, SailLevel = 0.45f, OarLevel = 0.28f, AnchorLevel = 0.55f, LogLevel = 0.6f;
     public const float WadeShallow = 0.32f, WadeDeep = 0.6f, WadeKnee = 0.3f, WadeWaist = 0.7f, WadeAgain = 1.5f;
     public const float HumShare = 0.03f;
     public const float Stride = 0.75f, RunStride = 1f, SwimStroke = 1.1f;
 
-    AudioClip[] sand, boards;
+    AudioClip[] sand, boards, creak;
     AudioClip[][] wade;
     AudioClip[] bubbles;
     AudioClip into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash;
@@ -42,10 +43,19 @@ public class DeedSound : MonoBehaviour
         });
         boards = Three("Step: boards", 311u, (ref Maker m) =>
         {
-            m.a += (m.White() - m.a) * 0.2f;
-            float knock = Noise.Knock(m.t, 150f + 20f * m.e, 0.035f) + 0.5f * Noise.Knock(m.t, 410f, 0.015f);
-            return knock + m.a * Noise.Decay(m.t, 0.01f);
+            m.a += (m.White() - m.a) * 0.12f;
+            float soft = 1f - Noise.Decay(m.t, 0.004f);
+            float thump = Mathf.Sin(m.t * Mathf.PI * 2f * (95f + 12f * m.e)) * Noise.Decay(m.t, 0.05f) + 0.35f * Mathf.Sin(m.t * Mathf.PI * 2f * (240f + 15f * m.e)) * Noise.Decay(m.t, 0.025f);
+            return soft * thump + m.a * 0.6f * (1f - Noise.Decay(m.t, 0.002f)) * Noise.Decay(m.t, 0.02f);
         });
+        creak = Three("Step: creak", 315u, (ref Maker m) =>
+        {
+            m.c += (32f + 8f * m.e + 10f * Mathf.Sin(m.t * 9f)) / Noise.Rate;
+            if (m.c >= 1f) { m.c -= 1f; m.d = 0.6f + 0.4f * m.Unit(); }
+            m.d *= 1f - 1f / (0.012f * Noise.Rate);
+            float along = Mathf.Clamp01(m.t / 0.35f), swell = Mathf.Pow(Mathf.Sin(along * Mathf.PI), 1.5f);
+            return m.d * Mathf.Sin(m.t * Mathf.PI * 2f * (520f + 60f * m.e)) * swell;
+        }, 0.35f);
         wade = new[] { Wade(0.45f, 0.11f, 321u), Wade(0.6f, 0.075f, 324u), Wade(0.8f, 0.05f, 327u) };
         into = Noise.Once("Into the water", 1.2f, 331u, (ref Maker m) =>
         {
@@ -74,22 +84,26 @@ public class DeedSound : MonoBehaviour
         });
         fill = Noise.Once("Sail: fill", 0.6f, 361u, (ref Maker m) =>
         {
-            m.a += (m.White() - m.a) * 0.06f;
-            m.b += (m.White() - m.b) * 0.4f;
-            return m.a * 3f * (1f - Noise.Decay(m.t, 0.01f)) * Noise.Decay(m.t, 0.09f) + m.b * 0.3f * Noise.Decay(m.t, 0.2f);
+            m.a += (m.White() - m.a) * 0.04f;
+            m.b += (m.White() - m.b) * 0.2f;
+            return m.a * 3f * (1f - Noise.Decay(m.t, 0.03f)) * Noise.Decay(m.t, 0.12f) + m.b * 0.15f * (1f - Noise.Decay(m.t, 0.02f)) * Noise.Decay(m.t, 0.25f);
         });
-        dip = Noise.Once("Oar: dip", 0.35f, 371u, (ref Maker m) =>
+        dip = Noise.Once("Oar: dip", 0.4f, 371u, (ref Maker m) =>
         {
-            m.a += (m.White() - m.a) * 0.3f;
-            float plop = Mathf.Sin(m.t * Mathf.PI * 2f * (300f + 700f * Noise.Decay(m.t, 0.03f))) * Noise.Decay(m.t, 0.04f);
-            return plop * 0.8f + m.a * Noise.Decay(m.t, 0.08f);
+            m.a += (m.White() - m.a) * 0.25f;
+            m.b += (m.a - m.b) * 0.08f;
+            if (m.Unit() < 0.0015f * Noise.Decay(m.t - 0.05f, 0.15f)) { m.c = 0.25f; m.d = 900f + 900f * m.Unit(); }
+            m.e += m.d / Noise.Rate;
+            m.c *= 0.996f;
+            float body = (m.a * 0.5f + m.b * 2f) * (1f - Noise.Decay(m.t, 0.012f)) * Noise.Decay(m.t, 0.09f);
+            return body + 0.5f * m.c * Mathf.Sin(m.e * Mathf.PI * 2f);
         });
         pull = Noise.Once("Oar: pull", 0.9f, 381u, (ref Maker m) =>
         {
-            m.a += (m.White() - m.a) * 0.08f;
-            m.b += (m.a - m.b) * 0.1f;
+            m.a += (m.White() - m.a) * 0.12f;
+            m.b += (m.a - m.b) * 0.02f;
             float swell = Mathf.Sin(Mathf.Clamp01(m.t / 0.9f) * Mathf.PI);
-            return (m.a - m.b) * 2f * swell * (0.7f + 0.3f * Mathf.Sin(m.t * 40f));
+            return (m.a - m.b) * swell * swell * (0.8f + 0.2f * Mathf.Sin(m.t * Mathf.PI * 2f * 3f));
         });
         plunge = Noise.Once("Anchor: splash", 1.2f, 391u, (ref Maker m) =>
         {
@@ -143,9 +157,15 @@ public class DeedSound : MonoBehaviour
         }), transform, true, 2f, 80f);
         halyard = Voices.Loop("Sail", Noise.Loop("Sail: halyard", 2f, 451u, (ref Maker m) =>
         {
-            m.a += (m.White() - m.a) * 0.5f;
-            float rasp = 0.5f + 0.5f * Mathf.Sin(m.t * Mathf.PI * 2f * 17f);
-            return (m.White() - m.a) * rasp * rasp;
+            m.a += (m.White() - m.a) * 0.35f;
+            m.b += (m.a - m.b) * 0.08f;
+            m.c += (m.White() - m.c) * 0.03f;
+            float hand = Mathf.Repeat(m.t, 1f);
+            float slide = hand < 0.6f ? Mathf.Pow(Mathf.Sin(hand / 0.6f * Mathf.PI), 0.7f) : 0f;
+            float grain = 0.7f + 0.3f * Mathf.Sin(m.t * Mathf.PI * 2f * 55f);
+            float grab = hand >= 0.65f ? Noise.Knock(hand - 0.65f, 180f, 0.02f) * 0.3f : 0f;
+            float cloth = m.c * 2.5f * (0.5f + 0.5f * Mathf.Sin(m.t * Mathf.PI * 2f * 1.3f + 0.7f));
+            return (m.a - m.b) * slide * grain + grab + cloth;
         }), transform, false, 1.5f, 50f);
         line = Voices.Loop("Anchor", Noise.Loop("Anchor: line", 1.5f, 461u, (ref Maker m) =>
         {
@@ -157,6 +177,8 @@ public class DeedSound : MonoBehaviour
         }), transform, false, 1.5f, 50f);
         known = false;
     }
+
+    public static bool Creaks(int step) => step % 4 == 2;
 
     AudioClip[] Wade(float seconds, float body, uint seed) => Three("Wade", seed, (ref Maker m) =>
     {
@@ -195,7 +217,7 @@ public class DeedSound : MonoBehaviour
                 Voices.Forget(v);
             }
         var all = new List<AudioClip> { into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash };
-        foreach (var set in new[] { sand, boards, bubbles }) if (set != null) all.AddRange(set);
+        foreach (var set in new[] { sand, boards, creak, bubbles }) if (set != null) all.AddRange(set);
         if (wade != null) foreach (var set in wade) all.AddRange(set);
         foreach (var c in all) if (c != null) Destroy(c);
         parts.Clear();
@@ -274,13 +296,14 @@ public class DeedSound : MonoBehaviour
             float ground = isles != null ? isles.HeightAt(new Vector2(feet.x, feet.z)) : -100f;
             bool wading = depth > 0.05f && !aboard;
             var kind = wading ? WadeAt(depth) : aboard || feet.y > ground + 0.2f ? boards : sand;
-            float level = StepLevel * (wading ? Mathf.Lerp(WadeShallow, WadeDeep, Mathf.InverseLerp(0.05f, 1.1f, depth)) : 1f);
+            float level = StepLevel * (wading ? Mathf.Lerp(WadeShallow, WadeDeep, Mathf.InverseLerp(0.05f, 1.1f, depth)) : kind == sand ? SandShare : 1f);
             float pitch = wading ? 1.05f - 0.15f * Mathf.InverseLerp(0.05f, 1.1f, depth) : 1f;
             if (wasInAir) Voices.Play("Steps", kind[steps++ % 3], null, level * 1.4f, 0.8f * pitch);
             walked += way;
             if (walked > (s.Running ? RunStride : Stride))
             {
                 walked = 0f;
+                if (kind == boards && Creaks(steps)) Voices.Play("Steps", creak[steps % 3], null, level * CreakShare, pitch);
                 Voices.Play("Steps", kind[steps++ % 3], null, level * (s.Running ? 1.2f : 1f), pitch * (0.95f + 0.05f * (steps % 2)));
             }
             swum = 0f;
@@ -363,8 +386,8 @@ public class DeedSound : MonoBehaviour
             float hauled = Mathf.Abs(sail.set - setBefore) / dt;
             setBefore = sail.set;
             halyard.source.transform.position = t.TransformPoint(new Vector3(0f, 0.8f, boat.design.mastForward));
-            Fade(halyard, hauled > 0.05f ? SailLevel * 0.7f : 0f, dt);
-            halyard.source.pitch = 0.8f + Mathf.Clamp01(hauled) * 0.4f;
+            Fade(halyard, hauled > 0.05f ? SailLevel * HalyardShare : 0f, dt);
+            halyard.source.pitch = 0.9f + Mathf.Clamp01(hauled) * 0.2f;
         }
         else
         {

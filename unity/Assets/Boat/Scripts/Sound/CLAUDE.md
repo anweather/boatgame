@@ -37,8 +37,10 @@ Nobody has listened to it yet: the levels are sane by number only.
     `CryTests`, B63).
 - `DeedSound`:
   - this machine's player's footsteps (each 0.75 m walked, 1 m run): on a deck
-    as aboard; on sand; on boards when 0.2 m over the island's ground; a jump's
-    landing;
+    as aboard; on sand (`SandShare`, 0.7 as loud); on boards when 0.2 m over the island's ground; a jump's
+    landing. On boards a soft wooden thump (95 Hz and 240 Hz, a 4 ms attack, B190, the user: "sound
+    pretty bad"), and every fourth step (`DeedSound.Creaks`, a fixed choice, D2) a creak under it
+    (`Step: creak`, a stick-slip at about 32 a second through a 520 Hz ring, `CreakShare` 0.35);
   - wading (B80, the user's playtest: the old step in the shallows "tinkled"):
     in water a step is a low swish and slosh (`Wade`, low-passed noise, no
     tones and no clicks), its clip by the depth (ankle under 0.3 m, knee
@@ -55,8 +57,10 @@ Nobody has listened to it yet: the levels are sane by number only.
     clock (`Muffle.BreathAfter`). All three are in the voice group `Under`, so the meter can tell them from
     the world;
   - from the boat nearest the ears: its sail flapping while it is not pulling, filling,
-    the rope that raises the sail as it is hauled, the oars' dip and pull each
-    stroke, the anchor's splash and its line running;
+    the rope that raises the sail as it is hauled (B190: rope sliding through hands, hand over hand once a
+    second with a soft grab, over the cloth's rustle; `HalyardShare` 0.5; it was a rasp, half its energy over
+    4 kHz), the oars' dip and pull each stroke (B190, the user: "just a hit sound": the dip a soft splash
+    with a 12 ms attack and a few drops, the pull a wash; `OarLevel` 0.28, was 0.4), the anchor's splash and its line running;
   - the raft's free logs and mast thudding on sand, knocking on each other,
     splashing in.
 - Voices of players: `NetVoice` (`../Net/CLAUDE.md`).
@@ -119,6 +123,9 @@ On the listener (put there by `SeaSound` with the dulling under water).
   its spectrum; coming up (`surfacing.wav`, how soon the dulling clears, the largest jump between two
   samples, `SoundCheck.Jumps`); how often the dulling turned at the surface in the storm and diving off
   the raft (`SoundCheck.Watch`, `Watched`);
+- `node tools/aboard-sounds.mjs <folder> [--m4a]` (B190): the deck's sounds alone as the game plays
+  them (`SoundCheck.Aboard`): rowing, the sail hauled up and filling, steps on the deck then sand, as wav
+  files with their level and bands, for a person to judge;
 - ten seconds of the beach, wading knee deep and the storm as wav files, for
   a person to listen to, each with its level and spectrum
   (`SoundCheck.BandsOfWav`).
