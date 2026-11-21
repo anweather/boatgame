@@ -443,6 +443,7 @@ public static class QuickRun
         int markAt = 0;
         var crossing = new CrossingSea(seed, PaceSettings.Default);
         crossing.At(from, world);
+        crossing.Ahead(from, world);
         var boat = Afloat(craft, crossing.sea, from, Yaw(marks[0] - from));
         boat.time = world;
         boat.LayOnSea();
@@ -455,12 +456,11 @@ public static class QuickRun
             if (time >= next)
             {
                 next += WindEvery;
-                var p = boat.body.position;
-                var felt = crossing.At(p, boat.time);
-                boat.wind = felt.Wind;
-                windSum += felt.windStrength;
+                crossing.Ahead(boat.body.position, boat.time + WindEvery);
+                windSum += crossing.weather.windStrength;
                 winds++;
             }
+            boat.wind = crossing.Blend(boat.time);
             if (markAt < marks.Count - 1 && Flat(boat.body.position, marks[markAt]) <= TurnsWithin) markAt++;
             Helm(boat, marks[markAt], ref track);
             boat.Tick(Dt);
