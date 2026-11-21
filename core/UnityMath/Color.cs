@@ -1,4 +1,4 @@
-// A stand-in for Unity's Color (T12): the same fields, constructors and Lerp as UnityEngine.Color, in single precision, for the game's pure code that carries a colour among its numbers (a bird's back, a fish's belly).
+// A stand-in for Unity's Color (T12): the same fields, constructors, Lerp and products as UnityEngine.Color, in single precision, for the game's pure code that carries a colour among its numbers (a bird's back, a fish's belly).
 namespace UnityEngine
 {
     public struct Color : System.IEquatable<Color>
@@ -32,6 +32,10 @@ namespace UnityEngine
         }
 
         public static Color LerpUnclamped(Color a, Color b, float t) => new Color(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
+
+        public static Color operator *(Color a, float b) => new Color(a.r * b, a.g * b, a.b * b, a.a * b);
+        public static Color operator *(float b, Color a) => new Color(a.r * b, a.g * b, a.b * b, a.a * b);
+        public static Color operator *(Color a, Color b) => new Color(a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a);
 
         public bool Equals(Color other) => r.Equals(other.r) && g.Equals(other.g) && b.Equals(other.b) && a.Equals(other.a);
         public override bool Equals(object other) => other is Color c && Equals(c);

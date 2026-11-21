@@ -398,7 +398,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `unity command eval "return RockTests.Table(1);" --result-only`;
   `RockTests` checks each one sits on the ground. `-no-rocks` leaves them out (to
   compare a bench or a run without them).
-- `BeachPlants` (B95, the plan only; not drawn yet): the plants of the beach, as numbers from the island's
+- `BeachPlants` (B95; drawn since B212): the plants of the beach, as numbers from the island's
   ground as drawn (its heights grid, `BeachPlants.Heights` or the one `Islands` makes) and its seed, cheap
   enough for the island's worker thread (about 0.1 to 0.2 s for a big island in the core). On a 1.5 m grid:
   creeping vines rooted where the land's shader begins its grass (`LandLook.GreenAt` 0.3 to 0.85) and reaching
@@ -413,7 +413,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   to on each of 360 bearings (`WashUpSpots`, the same search). `BeachPlantTests` (in the core too): the same
   every run, none in the water, on the path or village, each on its own ground;
   `BeachPlantTests.Table(1)` prints the counts by island kind.
-- `InlandPlants` (B96, the plan only; not drawn yet): the plants behind the beach and inland, as numbers from the
+- `InlandPlants` (B96; drawn since B212): the plants behind the beach and inland, as numbers from the
   island's ground as drawn, its ground's layers (`GroundLayers.Map`, lush hollows and dry ridges), the palms standing
   (`PalmPlan.Standing`, optional), its beach plants and its seed; on a 2.5 m grid, cheap enough for the worker thread
   (under 0.1 s for a big island in the core). Behind the beach (up to 3 m over the high-water line, on the shader's
@@ -429,6 +429,17 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   for asking how dense they stand at a place; `InlandPlants.Keep(stand)` and `Drop(plan)` (for `Islands`, when it
   builds and drops an island) make `Footing.Underfoot` slow by it (`Footing.PlantsAt`, if set, still takes its
   place). `InlandPlantTests` (in the core too); `InlandPlantTests.Table(1)` prints the counts by island kind.
+- **The plants drawn (B212):** on every island but the forest island `Islands` places (on the worker thread) the
+  groves' floor first (`FallenPalms`: a grown palm now and then has a fallen fellow lying whole beside it, a share of
+  them rotting, and `FallenPalms.Ferns`: low ferns under every palm's crown, more under the taller), then
+  `BeachPlants` and `InlandPlants` clear of them, the ferns added to the island's `InlandPlants.Stand` (so they slow
+  walking as the others do). `PlantStand` draws them all many at a time with `Boat/Forest Tree` (as `ForestStand`
+  the forest), in 48 m squares: vines, sea grass, weed, shells and ferns within 90 m of the eye (no shadows), bushes,
+  screwpines, thickets and fallen palms within 220 m. Their shapes, a unit each scaled by the piece's size, are
+  `PlantShapes` (core), the leaves' share of the wind in uv3 as the trees' (B177). A fallen palm is solid to walk
+  into (a capsule), not carried. Seed 1's home island: 115 vines, 183 tufts of sea grass, 15 driftwood, 63 weed, 16
+  shells, 120 bushes and 54 flowering, 4 screwpines, 76 ferns in the hollows and 718 under the palms, 32 thickets,
+  20 fallen palms (5 rotting). `GroveFloorTests` (core).
 - `HillPath` (B81; GLOSSARY: hill path): the home island's path from the village to its top, in its plan
   (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeHome`). It leaves the clearing between
   two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each

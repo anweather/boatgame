@@ -7167,3 +7167,26 @@ entry is in `docs/backlog/README.md`.
 - Not proved: a few hair-thin pale lines are left where a sliver of a face turns to the sun; other islands' cliffs
   not looked at (the same rule applies to every island's ground, so steep slopes elsewhere are a little darker and
   more even than before).
+
+## B212 The home island's plants drawn: ferns under the palms, fallen palms, bushes, the beach plants (2026-11-21, Done, the PC)
+- Did: B95's beach plants and B96's plants inland (their placing was merged before, never drawn) are now placed with
+  each island (not the forest island) and drawn: creeping vines down the sand, tufts of sea grass, bleached
+  driftwood, weed and shells on the wrack line, bushes (some flowering), screwpines on stilt roots, ferns in the lush
+  hollows and thickets (`PlantShapes`, `PlantStand`, many at a time with the forest trees' shader, so they move in the
+  wind as B177's trees do). New: low ferns under every palm's crown (`FallenPalms.Ferns`) and fallen palms under the
+  groves, whole trunks lying beside a grown palm, some with their dry fronds, a share rotting dark into the sand,
+  solid to walk into (`FallenPalms`), all fixed by the island's seed (D2), none in the village, its way to the dock or
+  on the hill path. B97's groves were already merged and drawn. The plants slow walking where they stand thick
+  (`InlandPlants.Keep`, B96's rule, now live).
+- Proved: counts on seed 1's home island (high): 115 vines, 183 sea grass, 15 driftwood, 63 weed, 16 shells, 120
+  bushes, 54 flowering bushes, 4 screwpines, 76 ferns in hollows and 718 under palms, 32 thickets, 20 fallen palms (5
+  rotting); its cay (558, 895): 38 vines, 196 sea grass, 5 driftwood, 18 weed, 4 shells, 28 bushes, 13 flowering, 12
+  screwpines, no ferns or thickets. `GroveFloorTests` (core): fallen palms on dry ground, out of the way, never across
+  a palm's foot; ferns clear of the feet; the same every run; each shape under 1500 triangles, the leaves moving,
+  driftwood still. Pictures before above after: `docs/backlog/pictures/B212/` (two groves, behind the beach, the
+  village, the hill path, a valley).
+- Layers: lint, compile, the core's tests; the batch's (frame rate, the scripted runs: the plants slow walking, so the
+  beach walk may move).
+- Not proved: the fallen palms are few in the pictures' views (20 on the island); how the plants look up close and in
+  motion is the user's. The ferns are simple folded fronds, not lacy.
+- For the user: more fallen palms, or bigger ferns? The plants read darker than the grass in full sun: brighter?

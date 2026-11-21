@@ -49,6 +49,9 @@ public class Islands : MonoBehaviour
         public Unity.Mathematics.float4[] shoreWays;
         public List<PalmGroves.Palm> palms;
         public List<ForestTrees.Tree> trees;
+        public List<BeachPlants.Piece> beach;
+        public List<InlandPlants.Piece> inland;
+        public List<FallenPalms.Log> fallen;
         public PalmPlan.ShadeMap shade;
         public GroundLayers.Map layers;
         public List<Vector3> flax;
@@ -71,6 +74,7 @@ public class Islands : MonoBehaviour
         public MeshCollider collider, rockCollider;
         public GrassShells grass;
         public ForestStand stand;
+        public PlantStand plants;
         public Renderer[] parts;
         public Renderer ground;
         public List<Lods> lods;
@@ -143,7 +147,11 @@ public class Islands : MonoBehaviour
     {
         var cam = Camera.main;
         foreach (var b in built.Values)
-            if (b.stand != null && b.root != null && b.shown) b.stand.Draw(cam);
+        {
+            if (b.root == null || !b.shown) continue;
+            b.stand?.Draw(cam);
+            b.plants?.Draw(cam);
+        }
     }
 
     void ShowNearOrFar()
@@ -422,6 +430,18 @@ public class Islands : MonoBehaviour
         }
         foreach (var f in g.flax) clearOf.Add(new Vector2(f.x, f.z) - plan.centre);
         g.rocks = IslandRocks.Build(plan, g.heights, n, step, clearOf);
+        if (plan.tall == null)
+        {
+            g.fallen = FallenPalms.Place(plan, g.palms, g.heights, n, step);
+            var stems = new List<Vector2>(clearOf);
+            foreach (var f in g.fallen) stems.Add(f.Middle);
+            g.beach = BeachPlants.Build(plan, g.heights, n, step, stems);
+            var rounds = new List<InlandPlants.Round>();
+            foreach (var f in g.fallen)
+                for (int k = -2; k <= 2; k++) rounds.Add(new InlandPlants.Round { at = f.Middle + f.Way * (f.length * 0.25f * k), reach = f.length * 0.15f });
+            g.inland = InlandPlants.Build(plan, g.heights, n, step, g.layers, PalmGroves.Shade(g.palms), g.beach, rounds);
+            g.inland.AddRange(FallenPalms.Ferns(plan, g.palms, g.fallen, g.heights, n, step));
+        }
         if (plan.path != null) Worn(plan, g);
         return g;
     }
@@ -667,6 +687,24 @@ public class Islands : MonoBehaviour
             }
         }
 
+        if (g.beach != null && g.inland != null && g.fallen != null)
+        {
+            if (forestTree != null) b.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, forestTree);
+            InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));
+            var logs = new GameObject("Fallen palms") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+            logs.transform.SetParent(b.root.transform, false);
+            foreach (var f in g.fallen)
+            {
+                var log = new GameObject("Fallen palm") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+                log.transform.SetParent(logs.transform, false);
+                log.transform.SetPositionAndRotation(new Vector3(plan.centre.x, 0f, plan.centre.y) + f.middle, Quaternion.LookRotation(f.way, Vector3.up));
+                var c = log.AddComponent<CapsuleCollider>();
+                c.direction = 2;
+                c.radius = f.across * 0.5f;
+                c.height = f.length;
+            }
+        }
+
         if (palmLeaf != null && g.flax != null)
         {
             long key = Flax.Island(plan);
@@ -741,6 +779,9 @@ public class Islands : MonoBehaviour
         b.grass?.Release();
         b.stand?.Release();
         b.stand = null;
+        b.plants?.Release();
+        b.plants = null;
+        if (b.plan != null) InlandPlants.Drop(b.plan);
         b.grass = null;
         if (b.bed.cells.IsCreated) b.bed.cells.Dispose();
         if (b.bed.ways.IsCreated) b.bed.ways.Dispose();
