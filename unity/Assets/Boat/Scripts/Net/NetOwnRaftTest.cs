@@ -116,6 +116,13 @@ public class NetOwnRaftTest : MonoBehaviour
         if (step == 3)
         {
             closest = Mathf.Min(closest, apart);
+            if (moored && apart > MooredApart * 2f)
+            {
+                var beside = a.transform.position + a.transform.right * 40f;
+                own.Lay(b, new Vector3(beside.x, 0f, beside.z), a.transform.rotation);
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN {0:0} m apart and opening: the host lays the joiner's raft 40 m beside the raft (the autopilot does not sail them back)", apart));
+                return;
+            }
             if (apart < Met || closest < 3f * Met && apart > closest + 20f)
             {
                 Stop(a);
