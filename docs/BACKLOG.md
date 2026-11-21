@@ -28,8 +28,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T15 | A raft that moves in the core: a plain rigid body and the boat's step out of Boat.FixedUpdate | S | done | builder (pc) | T14 |  | `docs/backlog/T15-a-raft-that-moves-in-the-core.md` |
 | T16 | Sailing's quick run without Unity: the first trip, a calm, the swell, in seconds in the core | S | done | builder (pc) | T15 |  | `docs/backlog/T16-the-quick-run-without-unity.md` |
 | T17 | The core tests fast again (7 min now; slow ones behind a filter) and lint catches TestContext.WriteLine (found by the batch merge) | S | done | builder (pc) |  |  | `docs/backlog/T17-core-tests-fast-and-safe.md` |
-| T18 | Low-sun views come out the same every time, whatever was drawn before (found by B92) | S | ready | builder (pc) |  |  | `docs/backlog/T18-low-sun-views-repeat.md` |
-| T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | ready | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
+| T18 | Low-sun views come out the same every time, whatever was drawn before (found by B92) | S | done | builder (pc) |  |  | `docs/backlog/T18-low-sun-views-repeat.md` |
+| T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | blocked | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
 | T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | ready | builder (mac) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
 | T21 | Faster checks: Unity runs only the tests that need Unity, the long ones once in the core (the user) | S | done | builder (pc) |  |  | `docs/backlog/T21-faster-checks.md` |
 | T22 | The crossing tool's fixes: a whole mast each leg, the film at a clear hour past the mast (found by B155) | S | done | builder (mac) |  |  | `docs/backlog/T22-crossing-tool-fixes.md` |
@@ -83,15 +83,15 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B202 | The core canoe rolls as the one in play does | S | done | builder (mac) |  |  | `docs/backlog/B202-the-core-canoe-rolls-as-in-play.md` |
 | B201 | A seated paddler holds on to about 50 degrees of heel | S | done | builder (mac) |  |  | `docs/backlog/B201-a-seated-paddler-holds-on.md` |
 | T24 | The Game view speaker gizmos do not show in films | S | done | builder (mac) |  |  | `docs/backlog/T24-no-speaker-gizmos-in-films.md` |
-| B206 | The open-sea skip goes where storms come | S | ready | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
-| T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | ready | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
+| B206 | The open-sea skip goes where storms come | S | done | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
+| T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | done | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
 | B208 | Hands on everything they hold: the oars, the lines, the tiller, the paddle (the user) | M | doing | builder (mac) |  |  | `docs/backlog/B208-hands-on-everything-they-hold.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
 | B209 | Sand that moves under your hands and feet near you, frozen into the beach when you leave (the user) | M | ready | builder (pc) | B207 |  | `docs/backlog/B209-sand-that-moves-under-your-hands.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
 | B122 | A storm on the horizon reads as tall towers by day, not a grey ceiling or low veils (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B122-a-storm-on-the-horizon-reads-as-towers-by-day.md` |
-| B132 | One storm worth watching, not a crowd: light storms draw as showers, at most one or two towers in sight from home (found by B122) | S | ready | builder (pc) |  |  | `docs/backlog/B132-one-storm-on-the-horizon.md` |
+| B132 | One storm worth watching, not a crowd: light storms draw as showers, at most one or two towers in sight from home (found by B122) | S | done | builder (pc) |  |  | `docs/backlog/B132-one-storm-on-the-horizon.md` |
 | B133 | Leaving the village under sail works again (it runs aground and goes backwards since the 7:00 start or the swell) | S | done | builder (mac) |  |  | `docs/backlog/B133-leaving-the-village-under-sail.md` |
 | B123 | At a great storm's heart the sky closes all round: no blue or fair clouds beyond, no blocky white bits (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B123-the-sky-at-a-great-storm-s-heart.md` |
 | B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | S | ready | builder (mac) |  |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
