@@ -28,6 +28,11 @@ public sealed class BoatWeight
 
     public static Vector3 CrewAt(Vector3 place, float high) => place + Vector3.up * high;
 
+    public static Vector3 OnDeck(BoatDesign d, Vector3 place) => new(
+        Mathf.Clamp(place.x, -d.beam * 0.5f, d.beam * 0.5f),
+        Mathf.Clamp(place.y, -d.depth, d.depth + 1f),
+        Mathf.Clamp(place.z, -d.length * 0.5f, d.length * 0.5f));
+
     public void Clear()
     {
         parts.Clear();

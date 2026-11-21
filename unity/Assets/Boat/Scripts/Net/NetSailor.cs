@@ -129,6 +129,12 @@ public class NetSailor : NetworkBehaviour, ICrew
     public override void OnNetworkSpawn()
     {
         All.Add(this);
+        if (IsServer && !IsOwner)
+        {
+            aboard.OnValueChanged += Mustered;
+            look.OnValueChanged += Mustered;
+            place.OnValueChanged += Mustered;
+        }
         if (IsOwner)
         {
             // One who joins comes aboard the host's boat a step along the deck from the tiller (each
@@ -161,6 +167,9 @@ public class NetSailor : NetworkBehaviour, ICrew
     public override void OnNetworkDespawn()
     {
         All.Remove(this);
+        aboard.OnValueChanged -= Mustered;
+        look.OnValueChanged -= Mustered;
+        place.OnValueChanged -= Mustered;
         if (crewOf != null) crewOf.Crew.Remove(this);
         crewOf = null;
         if (body != null) Destroy(body.gameObject);
@@ -177,18 +186,19 @@ public class NetSailor : NetworkBehaviour, ICrew
             Tell();
             return;
         }
-        // On the host: one of the crew of the boat it is on.
-        if (IsServer)
-        {
-            var on = look.Value.w > 0.5f ? null : On; // (hanging on to its side is not being of its crew)
-            if (on != crewOf)
-            {
-                if (crewOf != null) crewOf.Crew.Remove(this);
-                crewOf = on;
-                if (crewOf != null) crewOf.Crew.Add(this);
-            }
-        }
+        if (IsServer) Muster();
     }
+
+    void Muster()
+    {
+        var on = look.Value.w > 0.5f ? null : On;
+        if (on == crewOf) return;
+        if (crewOf != null) crewOf.Crew.Remove(this);
+        crewOf = on;
+        if (crewOf != null) crewOf.Crew.Add(this);
+    }
+
+    void Mustered<T>(T was, T now) => Muster();
 
     // This machine's own player: what the others need to know of it.
     void Tell()

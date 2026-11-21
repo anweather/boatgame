@@ -56,7 +56,7 @@ public sealed class CoreBoat
     {
         weight.Clear();
         weight.Hull(BoatWeight.HullMass(design), dryCentre, step.Bilge.Mass, step.Bilge.Centre, dryInertia, design.mass);
-        foreach (var c in crew) weight.Load(BoatWeight.CrewMass, BoatWeight.CrewAt(c.Place, c.High));
+        foreach (var c in crew) weight.Load(BoatWeight.CrewMass, BoatWeight.CrewAt(BoatWeight.OnDeck(design, c.Place), c.High));
         weight.Sum();
         body.mass = weight.Mass;
         body.centerOfMass = weight.Centre;

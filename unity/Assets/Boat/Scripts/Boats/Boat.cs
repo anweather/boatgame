@@ -291,7 +291,7 @@ public class Boat : MonoBehaviour
         foreach (var b in Craft)
         {
             weight.Hull(b.HullMass, Local(b, b.dryCentre), b.Bilge.Mass, Local(b, b.Bilge.Centre), b.dryInertia, b.design.mass);
-            foreach (var c in b.Crew) weight.Load(CrewMass, Local(b, BoatWeight.CrewAt(c.Place, c.High)));
+            foreach (var c in b.Crew) weight.Load(CrewMass, Local(b, BoatWeight.CrewAt(BoatWeight.OnDeck(b.design, c.Place), c.High)));
             foreach (var load in b.Cargo) weight.Load(load.Mass, Local(b, load.transform.localPosition));
         }
         foreach (var beam in Beams) weight.Beam(Beam.Mass, beam.look.localPosition);
