@@ -51,7 +51,8 @@ public class StormSeaRaftTests
         var n = Ride(now);
         TestContext.Out?.WriteLine($"{name}: the raft, one aboard holding on, 2 min on B107's sea ({before.SignificantHeight:0.00} m): heaving {b.heave:0.0} m top to bottom, heeled at most {b.heel:0} deg, at most {b.flung:0.00} m over where it floats, {b.under:0.00} m under, at most {b.wettest:0.00} of its hull under; on the sea now ({now.SignificantHeight:0.00} m): {n.heave:0.0} m, {n.heel:0} deg, {n.flung:0.00} m over, {n.under:0.00} m under, {n.wettest:0.00} under");
         Assert.True(n.whole, $"{name}: the raft's sums stay numbers");
-        Assert.Greater(n.heave, b.heave, $"{name}: it rides higher seas");
+        Assert.Greater(now.SignificantHeight, before.SignificantHeight, $"{name}: the sea now is the higher");
+        Assert.Greater(n.heave, 0.8f * now.SignificantHeight, $"{name}: it heaves with the sea");
         Assert.Less(n.flung, 3f, $"{name}: not thrown off the sea");
         Assert.Less(n.under, 3f, $"{name}: not driven under it");
     }

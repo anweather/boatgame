@@ -6949,8 +6949,8 @@ entry is in `docs/backlog/README.md`.
   and B214's taking (game code came in: `Sailor`, `SailorHands`, the core's crossing); `LOG.md` kept both sides.
   The Editor closed and opened round each checkout.
 - Layers, once: lint (no errors); compile with the scene rebuilt (no change: B209's one object stays put); the
-  Editor's default suite (24 classes, all passed); `dotnet test core` (460 passed) and its long set (42 passed, on
-  the batch's head); tool tests (101 passed); `backlog.mjs check`; the quick and full scripted runs; build and two
+  Editor's default suite (24 classes, all passed); `dotnet test core` (460 passed) and its long set (on the batch's
+  head: 41 of 42, then 42 after the fix below); tool tests (101 passed); `backlog.mjs check`; the quick and full scripted runs; build and two
   players (`net.mjs` 30: 2 and 2 players, the raft at most 0.51 m apart, the rudder 35; `castles`: 54 of 54 moments
   the same heaps on both machines; `prints`: 2265 prints matched, 0.00 m apart). Frame rate per task, each build
   against the tip's build benched in turn (B210, B207, B209 above).
@@ -6959,4 +6959,9 @@ entry is in `docs/backlog/README.md`.
   (hands on what they hold, the body's arms drawn on other things) changed play everywhere a little (the first
   crossing 640 to 644 m, the raft tied to post 2 not 0 in the quick run, the storm scenes' tipping) and added a
   scene to the full run (`10 the body in the view`). Written again from the batch's head.
+- The long set found B211 out: `TheRaftRidesATenMetreSea("seas")` asked that the raft heave more on today's sea than
+  on B107's lower one at the biggest storm in the stormy seas; at the new seas' storm (B107's sea 7.92 m, today's
+  10.00 m) two minutes of it heaved 11.4 m on the lower and 10.1 m on the higher, by where the crests fell. Mended
+  in its own commit: the test now asks that today's sea be the higher and that the raft heave at least 0.8 of its
+  height (10.1 m on 10.0 m; the open sea's 9.3 m on 10.0 m), with not thrown off it nor driven under as before.
 - For the user: B207's and B209's pictures and film want eyes (`docs/backlog/pictures/B207/`, `B209/`).
