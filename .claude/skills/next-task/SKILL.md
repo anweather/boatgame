@@ -47,7 +47,10 @@ numbers and the look, say) is split before it is ready:
 
 ## Handing a task to a builder
 
-One builder a Unity Editor, one task each: the PC's (`take pc`, `boatgame`), the Mac's (`take mac`), and the
+Several tasks for one builder are merged as a batch, the slow checks once for the lot and a bisect on a
+regression: the `batch-merge` skill (the user, 2026-11-20).
+
+One builder a Unity Editor at a time: the PC's (`take pc`, `boatgame`), the Mac's (`take mac`), and the
 PC's second clone (`take pc2`, `boatgame-2`) only for light work, since two Editors with full checks run the
 PC's 31 GB out (2026-11-17).
 
