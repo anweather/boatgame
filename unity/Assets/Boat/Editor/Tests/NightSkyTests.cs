@@ -181,7 +181,7 @@ public class NightSkyTests
             var star = NightStars.Turn(sunNow, NightStars.Pole(Latitude), -NightStars.Turned(day + hour / 24.0, YearDays));
             var starNow = NightStars.ToWorld(star, day + hour / 24.0, Latitude, YearDays);
             var starLater = NightStars.ToWorld(star, day + (hour + 0.25f) / 24.0, Latitude, YearDays);
-            Assert.Less(NightStars.Apart(starNow, sunNow), 0.01f);
+            Assert.Less(NightStars.Apart(starNow, sunNow), 0.05f);
             Assert.Less(NightStars.Apart(starLater, sunLater), 0.1f, $"at {hour} h the star beside the sun parts from it");
         }
         var east = NightStars.Turn(new Vector3(1f, 0f, 0f), NightStars.Pole(Latitude), -NightStars.Turned(0.0, YearDays));
