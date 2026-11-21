@@ -111,7 +111,7 @@ public class Underwater : MonoBehaviour
         using var cost = Cost.Of("Underwater.LateUpdate");
         var sailor = Sailor.Mine;
         var cam = Camera.main;
-        float under = sailor != null && sailor.isActiveAndEnabled ? sailor.Under : 0f;
+        float under = cam == null ? 0f : UnderFor(cam.transform.position, sailor);
         if (under <= 0.05f || cam == null)
         {
             Above();
@@ -160,6 +160,16 @@ public class Underwater : MonoBehaviour
         for (int i = 0; i < Mathf.Min(short_, 12); i++)
             Speck(drift, eye.position + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 16f + eye.forward * 3f,
                 new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.06f, 4f + 5f * Next(), 0.012f + 0.02f * Next(), 0.22f * dim + 0.05f);
+    }
+
+    public const float OwnEyesWithin = 2.5f;
+
+    public static float UnderFor(Vector3 eye, Sailor sailor)
+    {
+        bool own = sailor != null && sailor.isActiveAndEnabled && (eye - sailor.transform.position).sqrMagnitude < OwnEyesWithin * OwnEyesWithin;
+        if (own) return sailor.Under;
+        var sea = Sea.Instance;
+        return sea != null ? Mathf.Max(0f, sea.HeightAt(eye) - eye.y) : 0f;
     }
 
     // The head is out: the air's haze and the sky again.

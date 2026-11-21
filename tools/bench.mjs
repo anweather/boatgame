@@ -5,6 +5,7 @@ import path from 'node:path';
 import { here, root, runGame } from './lib/machine.mjs';
 import { columns } from './lib/frames.mjs';
 import { take } from './lib/lock.mjs';
+import { waitForEditors } from './lib/beside.mjs';
 
 const usage = `node tools/bench.mjs [width height] [out.csv] [more arguments for the game]     (default 2560 1440)
   e.g. node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20
@@ -17,6 +18,7 @@ const drew = out.replace(/\.csv$/i, '') + '.weather.txt';
 const more = args.slice(3);
 if (!existsSync(here.game)) { console.log('no build: node tools/build.mjs first'); process.exit(1); }
 await take('bench.mjs');
+await waitForEditors();
 rmSync(out, { force: true });
 rmSync(drew, { force: true });
 await runGame(['-screen-width', w, '-screen-height', h, '-screen-fullscreen', '0', '-bench', out, '-logFile', path.join(root, 'unity', 'Builds', 'bench.log'), ...more]);

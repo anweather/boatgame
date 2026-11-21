@@ -3,6 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/loom.mjs [--times 2] [--pictures <folder>] [--verbose]
     each step's numbers, then "loom: as meant" or "loom: NOT as meant"`;
@@ -99,6 +100,7 @@ s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(-0.4f, 0f, -
 }
 
 try {
+  await take('loom.mjs');
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null && Loom.Instance != null' });

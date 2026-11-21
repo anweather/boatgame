@@ -95,6 +95,7 @@ return "the sky (rows " + skyFrom + " to " + h + " of " + h + "): edit against p
 try {
   await take('editview.mjs');
   await editor.ready();
+  await editor.answers();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { what: 'Play mode stopped' }); }
   await r(`GameClock.Source = () => (double)${clock}; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${editor.scene}"); return 1;`);
   await tick(6);

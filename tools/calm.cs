@@ -42,5 +42,5 @@ double swell = 0.0;
 int swells = sea.weather.swellHeight > 0.01f ? 3 : 0;
 for (int i = 0; i < swells; i++) swell += w.waves[i].a * w.waves[i].a;
 double swellHs = 4.0 * System.Math.Sqrt(swell / 2.0);
-return string.Format(inv, "{0:0.0} s: calm {1:0.000}, glass {2:0.000} (500 m upwind {3:0.000}, 1000 m {4:0.000}), wind {5:0.00} m/s, small waves {6:0.0} mm, foam {7:0.00}%, swell {8:0.000} m, sea {9:0.000} m",
+return string.Format(inv, "{0:0.0} s: calm {1:0.000}, glass {2:0.000} (500 m upwind {3:0.000}, 1000 m {4:0.000}), the waves' wind {5:0.00} m/s, small waves {6:0.0} mm, foam {7:0.00}%, swell {8:0.000} m, sea {9:0.000} m",
     GameClock.World, sky.CalmHere, glass, CalmWater.GlassAhead(500f), CalmWater.GlassAhead(1000f), sea.weather.WindSpeed, smallHs * 1000.0, 100.0 * thin / fpx.Length, swellHs, w.SignificantHeight);

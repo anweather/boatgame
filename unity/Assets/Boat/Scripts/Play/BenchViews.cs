@@ -64,6 +64,14 @@ public struct ViewWeather
         return w;
     }
 
+    public readonly ViewWeather WithSwell(float height, float length)
+    {
+        var w = this;
+        w.swellHeight = height;
+        w.swellLength = length;
+        return w;
+    }
+
     public readonly ViewWeather InFog()
     {
         var w = this;
@@ -128,6 +136,7 @@ public static class BenchViews
         new() { name = "deck",          clock = 1100, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 12f, weather = ViewWeather.Under(2f, Deck) },
         new() { name = "storm-far",     clock = 660,  hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 321f, pitch = 13f, weather = TheStartsStorm },
         new() { name = "storm-near",    clock = 660,  hour = 15.5f, at = new Vector3(-8000f, 4f, 12000f), yaw = 315f, pitch = 14f, weather = ViewWeather.Under(2f, HighVeil).WithStorm(14f, 315f, 0.75f) },
+        new() { name = "swell-sea",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
         new() { name = "sunset",        clock = 2400, hour = 18.1f, at = new Vector3(0f, 4f, 0f), yaw = 265f, pitch = 6f, weather = Fair },
         new() { name = "island",        clock = 2400, hour = 15.5f, at = new Vector3(0f, 3f, 0f), yaw = 0f, pitch = 2f, weather = Fair.WithStorm(20f, 20f, 0.5f) },
         new() { name = "island-ashore", clock = 2400, hour = 15.5f, at = new Vector3(0f, 6f, 300f), yaw = 200f, pitch = -6f, weather = Fair },

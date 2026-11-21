@@ -7,7 +7,7 @@ import { root } from './lib/machine.mjs';
 import { readViews, forced, held, flash, fog, worldKm } from './lib/views.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/sky.mjs <folder> [views file] [--stop]
+const usage = `node tools/sky.mjs <folder> [views file] [--keep]
   views file (default tools/sky-views.txt), one view a line:
     name  clock(s)  hour  x  y  z  yaw(deg, 0 north, 90 east)  pitch(deg up)  [fov  [weather]]
   weather sets the same weather everywhere by hand (Sky.force): the fields of WeatherCells.Local, e.g. high=0.8,humidity=0.2;
@@ -17,16 +17,16 @@ const usage = `node tools/sky.mjs <folder> [views file] [--stop]
     600 m over the cloud base (Lightning.Held); flash=off: none; the clock's own flashes are not drawn while either is given
     with fog=<0 to 1> a fog bank held over the camera at that amount (Sky.heldFog)
     with world=<km> (or world=flat) the world's radius in the drawing (B175, WorldShapes.RadiusKm; a new game's 600 km when not given, T27)
-  --stop leaves Play mode stopped (default: left running, for more shots).
+  --keep leaves Play mode running, for more shots (default: stopped when done, T09; --stop, as before, is the default).
   --air also writes air.txt in the folder: the air each view was drawn in, as the shaders get it (the scene's fog
     density and colour, _FarAir, _FogLook, _StormMurk), to the last bit, to compare two runs (B166).`;
 const all = process.argv.slice(2);
 const air = all.includes('--air');
-const args = all.filter((a) => a !== '--air');
+const keep = all.includes('--keep');
+const args = all.filter((a) => a !== '--air' && a !== '--keep' && a !== '--stop');
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
-let file = args[1], stop = args[2];
-if (file === '--stop') { stop = '--stop'; file = undefined; }
+let file = args[1];
 file = path.resolve(file ?? path.join(root, 'tools', 'sky-views.txt'));
 mkdirSync(out, { recursive: true });
 if (air) rmSync(path.join(out, 'air.txt'), { force: true });
@@ -66,5 +66,5 @@ return "density " + f(UnityEngine.RenderSettings.fogDensity) + " colour " + w(ne
 `);
   }
   await r(`var wp = Pace.Settings; wp[WorldShapes.RadiusKm] = ${worldBefore.replace(/"/g, '')}f; Pace.Change(wp); return 1;`);
-  if (stop === '--stop') { await r('GameClock.Source = null; Sky.Instance.held = null; Sky.Instance.heldFog = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
+  if (!keep) { await r('GameClock.Source = null; Sky.Instance.held = null; Sky.Instance.heldFog = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
 } catch (e) { editor.fail(e); }

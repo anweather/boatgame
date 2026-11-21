@@ -127,7 +127,9 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   filled a gale with soft white blobs and sheets.)
 - Under water: `Underwater` runs `Underwater.shader` and `Underwater.hlsl`
   (the water's colour by the way you look and how deep, and the sun's shafts),
-  with bubbles and specks.
+  with bubbles and specks. It follows the camera drawn (T09, `Underwater.UnderFor`): the player's own depth
+  while the camera is within 2.5 m of them, else the camera's own depth under the sea (a filming camera on the
+  hill is never drawn under water while the player swims).
 - **Green light through steep waves (B144, narrowed by B156):** `Sea.shader` lets the sky's light from
   beyond a wave through its thin top toward the eye, a greyish bottle green: only just under a crest
   (`ThroughCrestFrom` 0.25 to `ThroughCrestFull` 0.75 of half the sea's height there), only on a steep

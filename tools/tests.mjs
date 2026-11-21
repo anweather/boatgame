@@ -48,11 +48,17 @@ try {
       console.log(`FAIL ${name}: no answer in ${QuietMinutes} min (${e.message}); kill the Editor by its pid (${pid ?? 'unity status'}: taskkill //PID <pid> //F, or kill <pid>), then node tools/reopen.mjs open`);
       process.exit(1);
     }
+    let shown = 0;
     for (const l of out.split('\n')) {
       if (l.startsWith('class ')) counts.push(l);
-      else if (l.startsWith('FAIL ')) { failed++; console.log(l); }
+      else if (l.startsWith('FAIL ')) { failed++; shown++; console.log(l); }
       else if (l.startsWith('pass ') && !args.includes('--quiet')) console.log(l);
       else if (l.startsWith('  ') || (l && !/^(\d+ classes|all passed|\d+ failed)$/.test(l) && !l.startsWith('pass '))) console.log(l);
+    }
+    const said = Number(/^(\d+) failed$/m.exec(out)?.[1] ?? 0);
+    if (said > shown || !/^(all passed|\d+ failed)$/m.test(out)) {
+      console.log(`FAIL ${name}: ${said > shown ? `${said} failed but ${shown} FAIL lines came back` : 'no count came back'}; its whole answer:\n${out}`);
+      failed += Math.max(1, said - shown);
     }
   }
   for (const c of counts) console.log(c);

@@ -7,7 +7,7 @@ import * as editor from './lib/editor.mjs';
 import { here, root } from './lib/machine.mjs';
 import { difference } from './lib/tour.mjs';
 
-const usage = 'node tools/tour-editor.mjs [file to write, default this machine's: tools/tour.txt on the PC, tools/tour.mac.txt on the Mac]';
+const usage = "node tools/tour-editor.mjs [file to write, default this machine's: tools/tour.txt on the PC, tools/tour.mac.txt on the Mac]";
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const out = path.resolve(args[0] ?? here.tour);

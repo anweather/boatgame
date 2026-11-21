@@ -509,8 +509,8 @@ recompile (blocky clouds, the sea without its sky): run it again.
 
 ## Gotchas
 
-- **`Sky.mat` no longer drifts** (T27): `_CirrusCover` left the sky shader's properties (b5054a8), so
-  the stale value in the file is never written; set on the material and saved, the file keeps 0.85.
+- **`Sky.mat` no longer drifts** (T27): the sky sets `_CirrusCover` on it every frame, and a scene rebuild saved
+  that (0.3 in place of 0.85); `Editor/SkyMaterialKept.cs` puts the file's own value back before it is saved.
 - **A shader array keeps its first size:** Unity fixes a global array's
   length the first time it is set, until the Editor restarts (a warning in the
   console, "exceeds previous array size"). After growing one, rename it.
@@ -519,7 +519,7 @@ recompile (blocky clouds, the sea without its sky): run it again.
 
 ## Checks
 
-- `node tools/sky.mjs <folder> [views file] [--stop]`: the only way to judge
+- `node tools/sky.mjs <folder> [views file] [--keep]` (Play mode stopped when done unless `--keep`, T09; a view with no `world=` drawn at the 600 km a new game gets, T27): the only way to judge
   clouds. It reimports the sky shaders (printing their errors), starts Play
   mode, fixes `GameClock.Source` and `Sky.hour` for each view of
   `tools/sky-views.txt`, waits 90 frames for the kept clouds to settle and

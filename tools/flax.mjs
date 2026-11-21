@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Flax checked in play (B09): Play mode in the open Editor, the game begun and the raft jumped to the flax (F11). Seven bundles pulled from the stands by hand and let go on the raft's deck; the raft jumped to the open sea and sailed 200 m before the wind (every bundle where it was on the deck?); one taken up and let go over the side (does it float and fall astern?); the raft jumped to the village and six carried to the rack, two at a time; saved, three taken off again, loaded (six on the rack?).
 import * as editor from './lib/editor.mjs';
+import { take } from './lib/lock.mjs';
 
 const usage = `node tools/flax.mjs [--times 2] [--sail 200]
     each step's numbers, then "flax: as meant" or "flax: NOT as meant"`;
@@ -62,6 +63,7 @@ const deck = `var sb = new System.Text.StringBuilder(); foreach (var x in things
 const parse = (t) => Object.fromEntries(t.split(';').filter(Boolean).map((e) => { const [id, p] = e.split(':'); return [id, p.split(',').map(Number)]; }));
 
 try {
+  await take('flax.mjs');
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null' });

@@ -6404,3 +6404,44 @@ entry is in `docs/backlog/README.md`.
   to find a storm finds none. Worth a row if the skips are for playtesting storms.
 - For the user: the cross swell in a storm met at sea is 65 to 85 degrees off the wind: keep it (real), or should a
   storm's own sea take the swell over?
+
+## T09 Small tool fixes (2026-11-21, Done, the PC)
+- Did, item by item:
+  - `tour-editor.mjs` parses (its usage text in double quotes: `node --check` was a SyntaxError on "machine's").
+  - `flax.mjs` and `loom.mjs` take the graphics lock (they save and load in Play mode; two clones share the save).
+  - `bench.mjs` waits while any open Editor is in Play mode and then names each Editor left open, with the 8% an idle
+    one costs (`tools/lib/beside.mjs`, `beside.test.mjs`); it does not close them (another clone's is not ours to close).
+  - `editview.mjs` waits until the Editor answers after `ready` (a first run after a recompile met it mid-reload).
+    `surf.mjs shots` and `water.mjs` already used `BenchView` (no `FrameMeter.View` left in the tools).
+  - `sky.mjs` stops Play mode when done unless `--keep` (`--stop` still taken, now the default).
+  - `tools/calm.cs` labels the small waves' wind "the waves' wind" beside the sail's.
+  - `tests.mjs`: a class whose count says more failures than FAIL lines came back (or no count at all) is a failure
+    and its whole answer is printed, so no failure is lost.
+  - A bench view over the swell the game draws: `swell-sea` (`fair-sea` with the 1.1 m, 177 m swell; the other views
+    keep 0.6 m, 90 m).
+  - The skip's beginning: `editor.begun()` (`Castaway.Begin`, then wait for `CanSkip`) is the tools' one way to begin
+    before a skip (T25's `--met` uses it). Every tool that skips to the open sea already began first. The four that
+    only skip to the village (`calm.mjs`, `dock.mjs`, `lagoon.mjs`, `pace.mjs`) were left as they were: begun first,
+    `dock.mjs` measured nothing (the player not aboard, the raft never tipping: 0.0 degrees against 13.2 without it),
+    since `Begin` starts the castaway's opening; the Editor already starts aboard off the village, which is what they need.
+  - The under-water look follows the camera drawn (`Underwater.UnderFor`): the player's own `Under` while the camera
+    is within 2.5 m of the player, else the camera's own depth under the sea, so a filming camera on the hilltop is
+    not drawn under water while the player swims.
+  - Already so: the full run's kept file is rewritten whenever the full run is run (`tour.mjs` renames it over each
+    time); `tools/lib/machine.mjs` no longer throws on Linux when loaded (it defers the error, `here`).
+  - Not done: a changed component default in the open Editor's scene (it needs the scene rebuilt and reopened:
+    `compile.mjs build` does both; noted, not changed).
+- Proved, each tool run once: `node --check tools/tour-editor.mjs` and its `--help` print the usage; `flax.mjs`
+  "graphics lock: taken" then every line ok (7 bundles pulled, carried, sailed 206 m, six on the rack, saved and
+  loaded); `loom.mjs` "graphics lock: taken", 11 lines ok, then the woven sail let go at the mast was not fitted
+  (lying aboard, the raft's own sail still set) and the script after it threw: not from this task (it touches no
+  sail), inferred to be on the tip already; `editview.mjs` right after a recompile: its numbers at the first try;
+  `sky.mjs` without a flag: Play mode stopped after (`isPlaying` False); `tests.mjs` and `bench.mjs` in the batch's
+  run below (the bench printed each open Editor; `swell-sea` in its table); `tools/calm.cs` label by reading;
+  the under-water look by reading (no tool drives a filming camera past a swimmer). Tool tests: `beside.test.mjs` (2).
+- Layers: lint, tool tests, compile; the batch's.
+- Not proved: the under-water change in a picture (no view films a swimmer from afar); `tests.mjs`'s new guard has
+  not met a lost FAIL line (none came this batch).
+- Found on the way: `loom.mjs`'s woven sail is no longer fitted when let go at the mast (worth a row: check at the tip
+  and on the Mac). `editview.mjs`: the sea's mean colour edit against play is now 20 off (10 to 14 at B62).
+- For the user: none.
