@@ -6738,3 +6738,32 @@ entry is in `docs/backlog/README.md`.
   host lays the raft, as the rest run does.
 - For the user: holding the tiller, an oar or a line now moves you to it and lowers your view as you lean to it;
   is that the feel you want?
+## B155 The crossing to the forest island: the core's capsizes looked into (2026-11-21, still Blocked, the Mac)
+
+- Did: tested the two leads for the core's capsizes being its own artefacts, single legs at a time (`sailing.dll leg`,
+  new). **(a) The hour: real.** The core's home legs set off at `TourClock` (31 s), play's when the out leg ends. Seed
+  1 home at play's hour (from 2884 s of the world) arrives in 53 min 07 s, the wind level 0.4 on average, stepped
+  or blended; at 31 s it capsized after 45 to 46 min in level 2.4. `QuickRun.Both` now sails each home leg from the
+  moment its out leg ends (`HomeFrom`), and `cross` runs them as pairs. **(b) The 10 s steps: real but small.** The
+  core now reads its sea and wind at knots 10 s apart, the next knot ahead at the boat's place, and blends between
+  them every tick, as play blends its 1 s ticks (`CrossingSea.Ahead`, `Blend`). Seed 2 out, paddled and sailed:
+  stepped it capsized after 13 min, blended it arrives in 49 min 50 s. Seed 2 out paddled capsizes after 10 min
+  either way; seed 3 home sailed capsized after 25 min stepped, 36 min blended (at 31 s; at its real hour it
+  arrives). Two commits, each with a test (`CrossingSeaTests`: no step between knots; the home leg sets off when
+  the out leg ends).
+- Proved, the 18 legs again with both fixes (each pair its own process, about 20 min on 12 cores): **the canoe
+  makes 11 of 12 legs** (before: 6 of 12). Paddled and sailed, all six: seed 1 out 47:33 (33 deg), home 53:08 (14);
+  seed 2 out 49:50 (31), home 46:44 (20); seed 3 out 45:19 (36), home 55:56 (18). Paddled: seed 1 out 53:56 (29),
+  home 53:38 (14); **seed 2 out capsized after 10 min**; seed 2 home 48:08 (34, from 606 s, when the capsize
+  ended); seed 3 out 52:42 (26), home 56:17 (15). The raft under the woven sail: none of six (seeds 1 and 3 not
+  there in 2 h; seed 2 capsized out and home, seed 3 home). Seed 1 out still agrees with play (47:33 against 46:58).
+- The one canoe capsize, traced every 0.1 s: paddled into the wind sea (heading 165 to 175 deg off the wind's way,
+  the wind level 3.1, the waves 2.3 m, the swell 1.3 m), heel never past 25 deg, then in 1.5 s the bow rises and she
+  goes over **backwards, end over end** (pitched to 88 deg, 80 to 90% under water, the stern down), not rolled. The
+  outrigger holds her upright; what fails is pitch, head to a steep sea.
+- Layers: `dotnet test core` and the long set on the branch; tools' tests; lint. No Unity: core only.
+- Found on the way: (1) `sailing.mjs cross` ran its legs on one core (96% CPU, 9 jobs as tasks in one process: the
+  weather's work is serial there), which is why T28's run took 78 min. Run as separate processes the pairs take
+  about 20 min; `sailing.mjs cross` still uses the one process. (2) The raft makes no crossing in the core's sea.
+- For the user: (unchanged, the curator's) should the canoe cross in level 2.3 to 3.5 seas? Now it nearly always
+  does; the one loss is paddled head to a level 3 sea, going over end over end. The sailed canoe makes all six.
