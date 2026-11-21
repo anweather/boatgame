@@ -81,8 +81,9 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   `unity/` differ leaves it stuck ("ready" but answering nothing). Close it
   first (`unity close unity`).
 - **Kill a stuck Editor by its pid** from `unity status` in its own folder
-  (`taskkill //PID <pid> //F`), never by name; delete
-  `unity/Temp/__Backupscenes`, then `unity open unity`.
+  (`taskkill //PID <pid> //F`), never by name; then `node tools/reopen.mjs open`
+  (it sets a stale `unity/Temp/__Backupscenes` aside, which else hangs the next
+  Editor on "Recovering Scene Backups"). `reopen.mjs restart` does both.
 - **The Editor rewrites `_CirrusCover` in `Sky.mat`** each time it opens:
   never commit that change.
 - **PowerShell drops an empty `""` argument:** run such commands from Bash.

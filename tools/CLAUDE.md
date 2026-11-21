@@ -44,6 +44,9 @@ The rest, each in its area's file:
   camera; leaves Play mode stopped.
 - `python tools/sheet.py <folder>`: a contact sheet of a folder of
   screenshots (`sheet.png`).
+- `reopen.mjs close|open|restart`: this clone's Editor quit by its pid and opened again without the hang on
+  "Recovering Scene Backups" (a stale scene backup set aside, T26; `../unity/docs/editor-driving.md`).
+  `stack.mjs --unity` sets the backup aside the same way.
 - `backlog.mjs`: the backlog (`docs/backlog/README.md`).
 - `lint-install.mjs`: once a clone, has git refuse a commit that breaks the
   rules.

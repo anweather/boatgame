@@ -39,8 +39,14 @@ field's new default does nothing until the scene is rebuilt. A conflict in
   rebase while it is in Play mode or mid-import.
 - **Stuck anyway:** kill that Editor by its pid from `unity status` run in its
   own folder (`taskkill //PID <pid> //F`), **never by name**: the PC can have
-  two Editors (T07). Delete `unity/Temp/__Backupscenes` (else it opens on
-  "Recovering Scene Backups" and waits), then `unity open unity`.
+  two Editors (T07). Then open it with `node tools/reopen.mjs open`: an
+  Editor that did not quit cleanly leaves `unity/Temp/__Backupscenes`, and the
+  next one waits on "Recovering Scene Backups" with nothing in its log; the
+  tool sets that backup aside (in the system's temp folder, never deleted),
+  starts the project's Unity version detached and waits until it answers (T26).
+- **Restarting:** `node tools/reopen.mjs restart` quits this clone's Editor by
+  its pid (`unity close`, then SIGTERM, then SIGKILL, each waited on), and opens
+  it again on the same `-logFile`. `close` and `open` do each half.
 - **The Editor grows over a long day** (16 GB once): restart it when free
   memory is under 6 GB (with two Editors on the PC: under 3 GB, and restart
   only your own).

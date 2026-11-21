@@ -23,7 +23,7 @@ async function warnIfOld() {
   const pid = pidOf(r.out, unityDir);
   if (!pid) return null;
   const up = hoursUp(startedAt(pid));
-  if (up !== null && up > UpHours) console.log(`warning: the Editor (pid ${pid}) has been up ${up.toFixed(1)} h; it slows over hours of driving: restart it first (unity close unity, then unity open unity)`);
+  if (up !== null && up > UpHours) console.log(`warning: the Editor (pid ${pid}) has been up ${up.toFixed(1)} h; it slows over hours of driving: restart it first (node tools/reopen.mjs restart)`);
   return pid;
 }
 
@@ -45,7 +45,7 @@ try {
     let out;
     try { out = editor.text(await editor.script(fill(name, long, 'no'), { timeoutSeconds: QuietMinutes * 60 })); }
     catch (e) {
-      console.log(`FAIL ${name}: no answer in ${QuietMinutes} min (${e.message}); kill the Editor by its pid (${pid ?? 'unity status'}: taskkill //PID <pid> //F, or kill <pid>), delete unity/Temp/__Backupscenes, unity open unity`);
+      console.log(`FAIL ${name}: no answer in ${QuietMinutes} min (${e.message}); kill the Editor by its pid (${pid ?? 'unity status'}: taskkill //PID <pid> //F, or kill <pid>), then node tools/reopen.mjs open`);
       process.exit(1);
     }
     for (const l of out.split('\n')) {

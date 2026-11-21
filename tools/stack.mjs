@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // A batch of tasks stacked on the tip, checked once and bisected on a regression (T21; docs/backlog/README.md, "Unity tasks in a batch too"): lists the commits since a base, and runs one check at a commit (bisecting between the base and the head to the first commit where it fails). Moving between commits closes this clone's Editor first and opens it after, as the files under unity/ change (unity/CLAUDE.md, top gotchas); a check that needs it waits for it to be ready and compiles.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { root, unityDir } from './lib/machine.mjs';
 import { firstFailing } from './lib/stack.mjs';
+import { asideDir, setAside, staleBackup } from './lib/reopen.mjs';
 
 const usage = `node tools/stack.mjs list <base>
     the commits from <base> (not included) to HEAD, oldest first, one line each
@@ -31,8 +31,8 @@ function checkout(commit, withUnity) {
   if (withUnity) unity('close', 'unity');
   git('checkout', '-q', commit);
   if (withUnity) {
-    const backup = path.join(unityDir, 'Temp', '__Backupscenes');
-    if (existsSync(backup)) rmSync(backup, { recursive: true, force: true });
+    const backup = staleBackup(unityDir, false);
+    if (backup) setAside(backup, asideDir());
     unity('open', 'unity');
     unity('status', '--until-ready', '--timeout', '900');
     const c = spawnSync('node', [path.join(root, 'tools', 'compile.mjs')], { cwd: root, stdio: 'inherit' });
