@@ -570,6 +570,8 @@ https://claude.ai/artifact/MEr98LF7EDpRLRqvt2bWYd. Merging the branch is the cur
 
 ## Loose ends
 
+- Overnight 2026-11-21: the PC merged B187, B192, B185, B186, B191 (a637afb; kept runs quick 12e4607a9c11, full f5335ff65be0) and is on B193, B194, B196, B188, B189; next PC batch B197, B198, B199, B184, T23. Questions for the user from it: should the tiller spring back to the middle while held, or only stay set when let go (B191)? Is a 700 N shove right, and should two players together get a raft off dry sand (B187)? Raft or canoe when the black showed in the waves, and does it still (B192)? Is the grey day better; a thin strip above the sea remains (B185, now B199)?
+
 - The PC's stash "PC Sky.mat drift before B44 check": the Editor rewrites `_CirrusCover` in `Sky.mat` each
   time it opens. Never commit it; the stash can be dropped.
 - B50 has grown three times in a day (frequency, the stormy seas, storm sizes).
