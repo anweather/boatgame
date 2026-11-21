@@ -46,6 +46,7 @@ using UnityEngine;
 //   -net-test-castles      (both) begun wrecked, the joiner scoops a mound, stamps a castle on it with the wreck's mould and walks into it; each logs the heaps it has (B99: NetCastleTest)
 //   -net-test-rest         (both) aboard the raft at sea, the joiner and then the host sit on its edge, lie back, sit up and stand; each logs and pictures the other's pose (B120: NetRestTest)
 //   -net-test-hurry        (both) aboard the raft 600 m off the village, both sit and the game hurries; then the host stands; each logs the multiplier and the raft (B131: NetHurryTest)
+//   -net-test-haul         (both) off the forest island the two carry a timber log into the water, the host tows it 500 m and jumps off the village, the joiner drags it ashore there; each logs the log and the raft (B152: NetHaulTest)
 public class NetSession : MonoBehaviour
 {
     public const ushort Port = 7777;
@@ -110,6 +111,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-jump") >= 0) gameObject.AddComponent<NetJumpTest>();
         if (Array.IndexOf(args, "-net-test-rest") >= 0) gameObject.AddComponent<NetRestTest>();
         if (Array.IndexOf(args, "-net-test-hurry") >= 0) gameObject.AddComponent<NetHurryTest>();
+        if (Array.IndexOf(args, "-net-test-haul") >= 0) gameObject.AddComponent<NetHaulTest>();
         if (Array.IndexOf(args, "-net-test-prints") >= 0) gameObject.AddComponent<NetPrintsTest>();
         if (Array.IndexOf(args, "-net-test-castles") >= 0) gameObject.AddComponent<NetCastleTest>();
         if (Array.IndexOf(args, "-net-test-torch") >= 0) gameObject.AddComponent<NetTorchTest>();

@@ -15,15 +15,17 @@ public class PolarProbe : MonoBehaviour
     public static string Report { get; private set; } = "";
     public static bool Running { get; private set; }
 
+    const int TowedFrom = 900;
+
     static readonly float[] Angles = { 40f, 55f, 70f, 90f, 115f, 140f, 165f, 180f };
 
-    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f, int pair = 0, bool outrigger = false, bool woven = false)
+    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f, int pair = 0, bool outrigger = false, bool woven = false, bool tow = false)
     {
         var go = new GameObject("Polar probe");
-        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail, outrigger ? 2 : pair, outrigger, woven));
+        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail, outrigger ? 2 : pair, outrigger, woven, tow));
     }
 
-    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail, int pair, bool outrigger, bool woven)
+    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail, int pair, bool outrigger, bool woven, bool tow)
     {
         Running = true;
         Report = "";
@@ -33,6 +35,8 @@ public class PolarProbe : MonoBehaviour
         var wind = sea.weather.Wind;
         var from = -new Vector3(wind.x, 0f, wind.z).normalized;
         var boats = new List<Boat>();
+        var logs = new List<Loose>();
+        var things = LooseThings.Instance;
         for (int i = 0; i < Angles.Length; i++)
         {
             var at = new Vector3(-2500f + i * 80f, 0f, -2000f);
@@ -59,6 +63,14 @@ public class PolarProbe : MonoBehaviour
             pilot.row = rowing;
             b.Sail.set = sail;
             boats.Add(b);
+            if (tow && things != null)
+            {
+                var log = things.MakeTimber(TowedFrom + i, at - heading * Vector3.forward * 10f, heading);
+                things.DropAt(log, log.transform.position, heading, Vector3.zero);
+                things.TowBy(log, b);
+                if (log.TryGetComponent(out Tow line)) line.LayAstern();
+                logs.Add(log);
+            }
         }
 
         float oldScale = GameClock.Multiplier;
@@ -121,7 +133,7 @@ public class PolarProbe : MonoBehaviour
         GameClock.SetMultiplier(oldScale);
 
         var r = new StringBuilder();
-        r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}{(woven ? $", the woven sail ({design.sailArea * Boat.WovenSailShare:0} m2)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}\n");
+        r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}{(woven ? $", the woven sail ({design.sailArea * Boat.WovenSailShare:0} m2)" : "")}{(tow ? $", towing a timber log ({Haul.TimberLength:0} m, {Haul.TimberMass:0} kg)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}\n");
         r.Append("off wind | knots | heel | leeway | upwind kn | off course | most water | mast strain | beam strain\n");
         for (int i = 0; i < boats.Count; i++)
         {
@@ -131,6 +143,7 @@ public class PolarProbe : MonoBehaviour
             foreach (var c in new List<Boat>(boats[i].Craft)) if (c != boats[i]) Object.Destroy(c.gameObject);
             Object.Destroy(boats[i].gameObject);
         }
+        foreach (var log in logs) if (log != null) things.Remove(log);
         Report = r.ToString();
         Running = false;
         Object.Destroy(host);
