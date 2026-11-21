@@ -159,6 +159,8 @@ public class HelmHud : MonoBehaviour
             if (GUI.Button(new Rect(r.x + 349, r.y + 3, 60, 20), "sea F9")) cast.SkipToSea();
             if (GUI.Button(new Rect(r.x + 412, r.y + 3, 52, 20), "flax F11")) cast.SkipToFlax();
             if (GUI.Button(new Rect(r.x + 80, r.y + 26, 200, 20), "glass sea, " + Castaway.GlassNames[cast.GlassNext] + " (Shift F9)")) cast.SkipToGlass();
+            if (GUI.Button(new Rect(r.x + 283, r.y + 26, 140, 20), "forest island (Shift F7)")) cast.SkipToForest();
+            if (GUI.Button(new Rect(r.x + 426, r.y + 26, 120, 20), "crossing (Shift F8)")) cast.SkipToCrossing();
         }
     }
 

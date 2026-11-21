@@ -5476,3 +5476,26 @@ entry is in `docs/backlog/README.md`.
   stopped by `tour.mjs`'s 900 s limit for the run before 15 (washed up) and 16 (the two sails); the Mac's kept full
   run (`tools/tour.mac.txt`) is from B60, so there is no recent line to hold them against. Left as it was.
 - Bisect: nothing failed but the save tests, mended in their own commit.
+
+## B155 The crossing to the forest island (2026-11-20, Blocked, the Mac; branch `task/B155-crossing`)
+
+- Built: two skip points, Shift F7 to the forest island's landing and Shift F8 to the crossing's middle (debug panel
+  buttons; `Castaway.SkipToForest`, `SkipToCrossing`, `ForestLanding`, `CrossingFrom`). The crossing in the core
+  (`QuickRun.Cross`, `node tools/sailing.mjs cross`: a raft under the woven sail, the weather's wind where it is every
+  10 s, `WeatherAhead.At`, steered for the other side as the first trip is, two hours of the game at most) and in
+  play (`node tools/crossing.mjs [--film <folder>]`, steered by the scripted run's helmsman, `Probe.SteerTo`).
+- Found, and why blocked: **a raft cannot make the crossing out.** The forest island lies 6 km at 25 deg from the
+  village's dock, and in the first hours the weather's wind blows from the north-east toward the village (toward 215
+  to 250 deg); a raft makes no way to windward (its speed table: made good toward the wind negative at every angle,
+  B152's `polar.mjs`). In the core, seeds 1 to 3, both ways, 2 hours of the game each: out, seed 1 came no nearer
+  than 3603 m, seed 2 5674 m, seed 3 arrived in 39 min 19 s (the wind level 2.4 and fair); home, seed 1 3368 m, seed 2
+  638 m, seed 3 5405 m; the rafts drifted kilometres downwind (one ended at (-5883, 2193)). In play (seed 1, 30 min
+  of the game each way): out, 548 m sailed and -85 m the way meant, aground 258 s, the mast broken by the woven sail;
+  home not a fair try (the mast already broken). A film from the crossing's middle looking at the forest island
+  (`docs/backlog/pictures/B155/crossing-middle.jpg`): the island did not show through the haze at that hour, and the
+  raft's mast stood in the view.
+- For the curator, rows to make: (1) a way across for the crew: the village canoe (B153) if it points higher, oars,
+  a land breeze at dawn (it reaches 3 km), or the forest island placed off the wind (`IslandPlan.ForestBearing`);
+  the user's choice; (2) the woven sail breaking the raft's mast at wind level 2.7; (3) `tools/crossing.mjs` lays
+  the raft afresh each way but keeps a broken mast; (4) the film wants a clear hour and a view past the mast.
+- Layers: lint; compile; `dotnet build`; the core's crossing (above, 24 min on the Mac). Not merged.
