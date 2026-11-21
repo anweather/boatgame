@@ -73,6 +73,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `net.mjs <folder> 90 local rest` with two players.
+- **Shoving a boat (B187):** on foot, wading or ashore with nothing carried, walking into a boat's hull leans on it and
+  shoves it the way you walk (`Sailor.ShoveBoat`, `Shoving`; `../Boats/CLAUDE.md`, "Aground and off again").
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.

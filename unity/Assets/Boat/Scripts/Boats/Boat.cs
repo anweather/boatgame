@@ -21,6 +21,29 @@ public class Boat : MonoBehaviour
 
     public bool IsTheRaft => design.awash && !ownRaft;
 
+    public const float GroundGrip = 0.3f;
+
+    readonly Dictionary<object, (Vector3 force, Vector3 at, float until)> shoves = new();
+    readonly List<object> shovesDone = new();
+
+    public void Shove(object by, Vector3 force, Vector3 at) => shoves[by] = (force, at, GameClock.Time + 0.15f);
+
+    public bool Shoved => shoves.Count > 0;
+
+    void TakeShoves()
+    {
+        if (shoves.Count == 0) return;
+        foreach (var s in shoves)
+        {
+            if (GameClock.Time > s.Value.until) { shovesDone.Add(s.Key); continue; }
+            Body.AddForceAtPosition(s.Value.force, s.Value.at);
+        }
+        foreach (var k in shovesDone) shoves.Remove(k);
+        shovesDone.Clear();
+    }
+    static PhysicsMaterial wetWood;
+    static PhysicsMaterial WetWood => wetWood != null ? wetWood : wetWood = new PhysicsMaterial("Wet wood") { staticFriction = GroundGrip, dynamicFriction = GroundGrip * 0.8f, frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum };
+
     [Header("At the helm")]
     [Tooltip("Rowing: -1 back water .. 1 full ahead.")]
     [Range(-1f, 1f)] public float row;
@@ -215,6 +238,7 @@ public class Boat : MonoBehaviour
         if (!TryGetComponent(out MeshCollider collider)) collider = gameObject.AddComponent<MeshCollider>();
         collider.sharedMesh = HullShape.Collider(design);
         collider.convex = true;
+        collider.sharedMaterial = WetWood;
         SetUpBody();
         Hull.dragMass = design.mass;
         Hull.planingDrag = design.planingDrag;
@@ -282,6 +306,7 @@ public class Boat : MonoBehaviour
         Step.tieLength = TieLength;
         Step.painterCleat = painterCleat;
         if (Step.Step(design, row, throttle, steer, bailing, manned, dt)) BreakMast();
+        TakeShoves();
         if (TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
     }
 

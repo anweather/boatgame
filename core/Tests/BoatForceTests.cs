@@ -118,6 +118,34 @@ public class BoatForceTests
     }
 
     [Test]
+    public void InShallowWaterTheOarsBearOnTheBedAndShoveHarder()
+    {
+        var shallow = new Oars(BoatDesign.Raft) { port = -1f, starboard = -1f };
+        var deep = new Oars(BoatDesign.Raft) { port = -1f, starboard = -1f };
+        var onBed = new PlainBody { mass = 895f };
+        var afloat = new PlainBody { mass = 895f };
+        shallow.Apply(onBed, -0.2f, 2.2f / 4f, at => 0.5f);
+        deep.Apply(afloat, -0.2f, 2.2f / 4f, at => 5f);
+
+        float perSide = 150f * 2f * 0.5f * 1.85f;
+        Near(new Vector3(0f, 0f, -2f * perSide), afloat.Force, 1e-2f);
+        Near(new Vector3(0f, 0f, -2f * perSide * Oars.PoleBy), onBed.Force, 1e-2f);
+    }
+
+    [Test]
+    public void PolingNeverPushesLessThanRowing()
+    {
+        foreach (float speed in new[] { 0f, 0.5f, 1f, 1.5f, 2f, 2.5f })
+        {
+            var poled = new PlainBody { mass = 895f, velocity = new Vector3(0f, 0f, speed) };
+            var rowed = new PlainBody { mass = 895f, velocity = new Vector3(0f, 0f, speed) };
+            new Oars(BoatDesign.Raft) { port = 1f, starboard = 1f }.Apply(poled, -0.2f, 2.2f / 4f, at => 0.3f);
+            new Oars(BoatDesign.Raft) { port = 1f, starboard = 1f }.Apply(rowed, -0.2f, 2.2f / 4f);
+            Assert.GreaterOrEqual(poled.Force.z, rowed.Force.z - 1e-3f, $"at {speed} m/s");
+        }
+    }
+
+    [Test]
     public void OarsAtRestPushNothingAndTheStrokeStartsAgain()
     {
         var oars = new Oars(BoatDesign.Canoe) { port = 1f, starboard = 1f };

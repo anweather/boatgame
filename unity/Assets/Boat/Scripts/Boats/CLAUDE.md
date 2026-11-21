@@ -116,6 +116,14 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   at a fixed height, and under a swell's crest the starting raft was put wholly
   under the water, thrown 1.5 m out of it and turned over by the wind on its
   sail. `CoreBoat.LayOnSea` is the same in the core (`RaftTests`).
+- **Aground and off again (B187):** the hull slides on the ground as wet wood on wet sand (`Boat.GroundGrip`, 0.3,
+  its own physics material combined by the least, so the islands' 0.6 is not used). Where the bed is within
+  `Oars.PoleReach` (1.6 m) under an oar it bears on the bed as a pole: `Oars.PoleBy` (3) times its push, falling to
+  nothing at `Oars.PoleSpeed` (1.2 m/s), never less than rowing; so rowing astern shoves a raft off the sand in a few
+  seconds. A player on foot (wading or ashore, hands empty) who walks into a hull leans on it and shoves it
+  (`Sailor.ShoveBoat`: `Sailor.ShovePush`, 700 N, the way they walk, while within 0.3 m; `Boat.Shove`, taken each
+  physics step), a joiner's shove sent to the host (`NetSailor`'s `shoving`). `node tools/aground.mjs` runs the raft
+  in at the home beach, the wreck beach and the home reef (or lays it high, `--high`), rows astern, then shoves.
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
 

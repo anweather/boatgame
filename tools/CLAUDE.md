@@ -31,7 +31,7 @@ The rest, each in its area's file:
 - `sky.mjs`, `editview.mjs`, `fog.mjs`: `sky-and-light.md`.
 - `surf.mjs`, `lagoon.mjs`, `water.mjs`, `calm.mjs`, `swell.mjs`, `calm.cs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
   `surf.cs`: `sea-and-waves.md`.
-- `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`), `dock.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
+- `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`), `dock.mjs`, `aground.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `landing.mjs`, `washup.mjs`, `glass.mjs`, `skip.mjs` (the skip points in a high sea, B37): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`, `haul.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.

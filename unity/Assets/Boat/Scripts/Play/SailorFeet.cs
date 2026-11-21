@@ -117,6 +117,7 @@ public partial class Sailor
         Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, () => SitAshore(ground), () => LieAshore(ground));
 
         var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
+        if (ShoveBoat(heading)) heading = Vector3.zero;
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         float speed = Hauls * (Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
             : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth)));
@@ -231,6 +232,31 @@ public partial class Sailor
             }
             else Board(CouldBoard, where);
         }
+    }
+
+    public const float ShovePush = 700f, ShoveReach = 0.3f;
+    const float ShoveLow = -0.4f, ShoveHigh = 1.1f, ShoveWidth = 0.25f;
+    public Boat Shoving { get; private set; }
+    public Vector3 ShoveForce { get; private set; }
+    public Vector3 ShoveAt { get; private set; }
+
+    bool ShoveBoat(Vector3 heading)
+    {
+        Shoving = null;
+        if (Swimming || InAir || Carrying > 0 || heading.sqrMagnitude < 0.25f) return false;
+        var way = heading.normalized;
+        int n = Physics.CapsuleCastNonAlloc(at + Vector3.up * ShoveLow, at + Vector3.up * ShoveHigh, ShoveWidth, way, hits, ShoveReach, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var b = hits[i].collider.GetComponentInParent<Boat>();
+            if (b == null || b.Stowed) continue;
+            Shoving = b.Root;
+            ShoveForce = way * (ShovePush * Mathf.Clamp01(heading.magnitude));
+            ShoveAt = hits[i].distance > 0f ? hits[i].point : b.transform.position;
+            if (!Shoving.remote) Shoving.Shove(this, ShoveForce, ShoveAt);
+            return true;
+        }
+        return false;
     }
 
     void StandUp()

@@ -18,6 +18,9 @@ public class NetSailor : NetworkBehaviour, ICrew
     readonly NetworkVariable<Vector4> work = new(default, NetworkVariableReadPermission.Everyone, Mine);    // steer, throttle, oar port, oar starboard
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);             // what each hand holds (the boat's handle, +1), the tiller, bailing
     readonly NetworkVariable<Vector2> rest = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<NetworkBehaviourReference> shoving = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector3> shoveForce = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector3> shoveAt = new(default, NetworkVariableReadPermission.Everyone, Mine);
 
     readonly NetworkVariable<Unity.Collections.FixedString64Bytes> signIn = new(default, NetworkVariableReadPermission.Everyone, Mine); // its Unity sign-in id: its voice's too
 
@@ -204,7 +207,11 @@ public class NetSailor : NetworkBehaviour, ICrew
             Tell();
             return;
         }
-        if (IsServer) Muster();
+        if (IsServer)
+        {
+            Muster();
+            if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null) pushed.Boat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
+        }
     }
 
     void Muster()
@@ -234,6 +241,14 @@ public class NetSailor : NetworkBehaviour, ICrew
         if ((l - look.Value).sqrMagnitude > 1e-4f) look.Value = l;
         var w = new Vector4(s.Steer, s.Throttle, s.OarPort, s.OarStarboard);
         if ((w - work.Value).sqrMagnitude > 1e-6f) work.Value = w;
+        NetworkBehaviourReference pushing = s.Shoving != null && s.Shoving.TryGetComponent(out NetBoat shoved) && shoved.IsSpawned ? shoved : default;
+        if (!pushing.Equals(shoving.Value)) shoving.Value = pushing;
+        if (s.Shoving != null)
+        {
+            if ((s.ShoveForce - shoveForce.Value).sqrMagnitude > 1f) shoveForce.Value = s.ShoveForce;
+            var local = s.Shoving.transform.InverseTransformPoint(s.ShoveAt);
+            if ((local - shoveAt.Value).sqrMagnitude > 0.01f) shoveAt.Value = local;
+        }
         var r = new Vector2(Rest.Code(s.Pose, s.OnEdge), s.BodyYaw);
         if ((r - rest.Value).sqrMagnitude > 1e-4f) rest.Value = r;
         int h = 0;

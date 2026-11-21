@@ -30,6 +30,7 @@ public sealed class BoatStep
     readonly System.Func<Vector3, float> seaHeightAt;
     readonly System.Func<Vector2, float> bedAt;
     readonly System.Func<Vector3, Vector3> windAt;
+    readonly System.Func<Vector3, float> depthAt;
     float mastLoad;
 
     public BoatStep(BoatDesign d, float sailArea, HullWater hull, List<ICrew> crew, IBody body,
@@ -40,6 +41,7 @@ public sealed class BoatStep
         this.seaHeightAt = seaHeightAt;
         this.bedAt = bedAt;
         this.windAt = windAt;
+        depthAt = at => seaHeightAt(at) - bedAt(new Vector2(at.x, at.z));
         Crew = crew;
         Bilge = new Bilge(d, hull);
         Sail = new Sail(d);
@@ -87,7 +89,7 @@ public sealed class BoatStep
 
         Bilge.bailers = bailing + buckets;
         Bilge.Step(body, hull, dt);
-        Oars.Apply(body, WaterlineOf(design), dt);
+        Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);
         Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
         Moor();
