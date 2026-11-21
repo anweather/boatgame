@@ -59,6 +59,18 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B77 | See past the sail: aboard, the sail goes see-through (dithered) where it blocks the way ahead, for your own view only (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B77-see-past-the-sail.md` |
 | B78 | Lightning lights its own cloud, not the whole sky, and no strobing when the game runs faster (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B78-lightning-not-the-whole-sky.md` |
 | B80 | Wading sounds like wading: a low swish and slosh in the shallows in place of the tinkling (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B80-wading-sounds-right.md` |
+| B187 | A beached boat can be got off the shore: rowing astern or a push (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B187-a-beached-boat-can-be-got-off.md` |
+| B192 | Black gaps in the waves seen from the deck, now and then (the user's playtest) | S | ready | builder (pc) | B178 |  | `docs/backlog/B192-black-gaps-in-the-near-waves.md` |
+| B185 | By day the horizon is not a uniform grey band: the sky and clouds reach down to the sea (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B185-the-day-horizon-not-a-grey-band.md` |
+| B186 | The sail does not flip-flop side to side (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B186-the-sail-does-not-flip-flop.md` |
+| B191 | The rudder stays where you leave it (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B191-the-rudder-stays-where-you-leave-it.md` |
+| B193 | Far foam sits on the waves you see, not on waves not drawn (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B193-far-foam-on-the-waves-you-see.md` |
+| B194 | The far clouds are not streaked (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B194-far-clouds-not-streaked.md` |
+| B196 | The fire's glow is a sphere only in haze, not on a clear night (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B196-the-fire-glows-only-in-haze.md` |
+| B188 | The stars turn the same way as the sun (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B188-the-stars-turn-with-the-sun.md` |
+| B189 | A storm's rain, wind and waves agree (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B189-a-storm-s-rain-wind-and-waves-agree.md` |
+| B195 | Sitting does not race with the waves (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B195-sitting-does-not-race-with-the-waves.md` |
+| B190 | Better sounds aboard: rowing a splash, the sail, footsteps on wood (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B190-better-sounds-aboard.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
 | B122 | A storm on the horizon reads as tall towers by day, not a grey ceiling or low veils (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B122-a-storm-on-the-horizon-reads-as-towers-by-day.md` |
