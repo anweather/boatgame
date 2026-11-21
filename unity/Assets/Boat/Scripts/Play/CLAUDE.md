@@ -123,7 +123,18 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`WindLines`): 1 + 0.5 a step over once, 2.5 at 4 times; every sound's pitch is `Hurry.Lift` times its own
   (1 + 0.04 a step, 1.12 at 4 times, at most 1.25), set by `Hurrying.LateUpdate` through `Voices.Lifted` (a
   loop's own pitch kept as its owner last set it) and on every one-shot in `Voices.Play`. The sky and the sea
-  already move faster with the clock. `node tools/hurry.mjs` (Play mode), `node tools/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/net.mjs <folder> 90 local hurry`.
+  already move faster with the clock. The bodies do not race (B220): a seated body moves at the plain pace however
+  fast the world runs. Its motions (`RobotBody`: the idle, the walk, the run) play at `Hurry.BodyPace` (1 over the
+  multiplier) while seated; on a boat whose whole crew is seated with the multiplier over 1 (`Boat.CrewSeated`), what
+  the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `Boat.KeepPace`): an
+  oar's or a paddle's sweep (`Boat.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
+  hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace. The
+  tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
+  the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
+  one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.
+  `node tools/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
+  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `net.mjs <folder> 110 local hands`
+  ends with the joiner rowing seated at 4 times. `node tools/hurry.mjs` (Play mode), `node tools/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/net.mjs <folder> 90 local hurry`.
 
 ### The body (`Look/`)
 

@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk; how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone.
+// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk; how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone; and a seated body's stroke goes at the plain pace hurried and catches up without a jump after (B220).
 public class HurryTests
 {
     static void Run(Hurry h, int aboard, int seated, Hurry.Why why, float seconds)
@@ -136,5 +136,53 @@ public class HurryTests
         for (int i = 0; i < 200; i++) h.Step(2, 2, 2, Hurry.Why.None, 0.3f);
         Assert.AreEqual(Hurry.Least, h.Most, 1e-4f);
         Assert.AreEqual(Hurry.Least, h.Times, 1e-4f);
+    }
+
+    const float Frame = 1f / 30f;
+
+    static float Wrapped(float d) => Mathf.Repeat(d + 0.5f, 1f) - 0.5f;
+
+    [Test]
+    public void HurriedABodyStrokesAtThePlainPace()
+    {
+        float live = 0f, behind = 0f, shownWent = 0f, liveWent = 0f;
+        for (float t = 0f; t < 3f - 1e-4f; t += Frame)
+        {
+            float step = Frame * Hurry.Top, shownWas = live - behind;
+            live = Mathf.Repeat(live + step, 1f);
+            behind = Hurry.Behind(behind, step, 1f, Hurry.Top, Frame);
+            shownWent += Wrapped(live - behind - shownWas);
+            liveWent += step;
+        }
+        Assert.AreEqual(12f, liveWent, 0.01f);
+        Assert.AreEqual(3f, shownWent, 0.01f);
+    }
+
+    [Test]
+    public void StandingFromTheHurryCatchesUpWithoutAJump()
+    {
+        var h = new Hurry();
+        float live = 0f, behind = 0f, most = 0f;
+        for (int i = 0; i < 600; i++)
+        {
+            bool seated = i < 300;
+            h.Step(1, 1, seated ? 1 : 0, Hurry.Why.None, Frame);
+            float step = Frame * h.Times, shownWas = live - behind;
+            live = Mathf.Repeat(live + step, 1f);
+            behind = Hurry.Behind(behind, step, 1f, seated ? h.Times : 1f, Frame);
+            if (i > 0) most = Mathf.Max(most, Mathf.Abs(Wrapped(live - behind - shownWas)));
+        }
+        Assert.That(most, Is.LessThan(Frame * Hurry.Top + 0.04f));
+        Assert.That(Mathf.Abs(behind), Is.LessThan(1e-3f));
+    }
+
+    [Test]
+    public void NeverHurriedTheBodyKeepsTheLivePace()
+    {
+        float behind = 0f;
+        for (int i = 0; i < 100; i++) behind = Hurry.Behind(behind, Frame, 1f, 1f, Frame);
+        Assert.AreEqual(0f, behind);
+        Assert.AreEqual(1f, Hurry.BodyPace(1f));
+        Assert.AreEqual(0.25f, Hurry.BodyPace(4f));
     }
 }

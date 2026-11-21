@@ -20,6 +20,8 @@ public class Oars
     /// <summary>Where in the stroke the crew is (0..1).</summary>
     public float Stroke { get; private set; }
 
+    public float Strokes => period > 0f ? time / period : 0f;
+
     float time;
 
     public Oars(BoatDesign d)

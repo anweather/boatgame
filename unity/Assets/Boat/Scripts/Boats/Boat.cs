@@ -666,12 +666,18 @@ public class Boat : MonoBehaviour
 
     public Vector3 MastFoot => transform.TransformPoint(new Vector3(0f, design.awash ? 0f : -design.depth * 0.6f, design.mastForward));
 
+    void Update()
+    {
+        using var cost = Cost.Of("Boat.Update");
+        if (Stowed) return;
+        ShowHandles();
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("Boat.LateUpdate");
         if (Stowed) return;
         ShowBilge();
-        ShowHandles();
         ShowAnchor();
         ShowPainter();
         if (sailVisual == null) return;
@@ -720,19 +726,19 @@ public class Boat : MonoBehaviour
             case Grip.Sheet:
             {
                 var clew = sheetLine != null ? sheetLine.GetPosition(1) : at;
-                return (at, Vector3.Lerp(at, clew, SheetHeld), Sail != null ? Sail.sheet * 0.02f : 0f);
+                return (at, Vector3.Lerp(at, clew, SheetHeld), Sail != null ? Sail.sheet * 0.02f - sheetBehind : 0f);
             }
             case Grip.Halyard:
             {
                 var look = h.transform.parent;
-                return (look.TransformPoint(h.Rest - new Vector3(0f, 0.45f, 0f)), look.TransformPoint(h.Rest + new Vector3(0f, 1.1f, 0f)), Sail != null ? Sail.set * SailHeight : 0f);
+                return (look.TransformPoint(h.Rest - new Vector3(0f, 0.45f, 0f)), look.TransformPoint(h.Rest + new Vector3(0f, 1.1f, 0f)), Sail != null ? Sail.set * SailHeight - setBehind : 0f);
             }
             case Grip.Anchor:
             {
                 var anchor = Anchor;
                 if (anchor == null || anchor.Out <= 0f) return (at, at, 0f);
                 var toStone = anchor.Stone - at;
-                return (at, at + (toStone.sqrMagnitude > 1e-4f ? toStone.normalized : transform.forward) * 0.9f, anchor.Out);
+                return (at, at + (toStone.sqrMagnitude > 1e-4f ? toStone.normalized : transform.forward) * 0.9f, anchor.Out - outBehind);
             }
             default:
                 var held = at + Vector3.up * Grips.CarryOver;
@@ -746,14 +752,49 @@ public class Boat : MonoBehaviour
 
     // The tiller swings with the rudder; an oar sweeps with the stroke while it's pulled; the sheet runs
     // from its hand to the boom's end.
+    float strokeBehind, sheetBehind, setBehind, outBehind, strokeWas, sheetWas, setWas, outWas;
+    bool paced;
+
+    public float ShownStroke => Oars != null ? Mathf.Repeat(Oars.Stroke - strokeBehind, 1f) : 0f;
+
+    public bool CrewSeated
+    {
+        get
+        {
+            if (Crew.Count == 0) return false;
+            foreach (var c in Crew)
+                if (!(c is Sailor s ? Rest.Seated(s.Pose) : c is NetSailor n && Rest.Seated(n.Pose))) return false;
+            return true;
+        }
+    }
+
+    void KeepPace()
+    {
+        float stroke = Oars != null ? Oars.Strokes : 0f, sheet = Sail != null ? Sail.sheet * 0.02f : 0f, set = Sail != null ? Sail.set * SailHeight : 0f, line = Anchor != null ? Anchor.Out : 0f;
+        if (paced)
+        {
+            float times = GameClock.Multiplier > 1f && CrewSeated ? GameClock.Multiplier : 1f, real = GameClock.FrameTookSeconds;
+            strokeBehind = Hurry.Behind(strokeBehind, stroke >= strokeWas ? stroke - strokeWas : stroke, 1f, times, real);
+            sheetBehind = Hurry.Behind(sheetBehind, sheet - sheetWas, Grips.Stroke, times, real);
+            setBehind = Hurry.Behind(setBehind, set - setWas, Grips.Stroke, times, real);
+            outBehind = Hurry.Behind(outBehind, line - outWas, Grips.Stroke, times, real);
+        }
+        paced = true;
+        strokeWas = stroke;
+        sheetWas = sheet;
+        setWas = set;
+        outWas = line;
+    }
+
     void ShowHandles()
     {
+        KeepPace();
         if (tillerVisual != null) tillerVisual.localRotation = Quaternion.Euler(0f, -Rudder.angle, 0f);
         for (int i = 0; i < 2; i++)
         {
             if (oarVisual[i] == null) continue;
             float effort = i == 0 ? Oars.port : Oars.starboard;
-            float sweep = Mathf.Abs(effort) > 0.01f ? Mathf.Sin(Oars.Stroke * 2f * Mathf.PI) * 30f * Mathf.Sign(effort) : 0f;
+            float sweep = Mathf.Abs(effort) > 0.01f ? Mathf.Sin(ShownStroke * 2f * Mathf.PI) * 30f * Mathf.Sign(effort) : 0f;
             oarVisual[i].localRotation = Quaternion.Euler(0f, (i == 0 ? 1f : -1f) * sweep, 0f);
         }
         if (sheetLine != null && boomVisual != null)

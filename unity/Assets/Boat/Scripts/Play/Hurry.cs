@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Hurrying a passage (B131): when every player aboard is sitting, the whole game eases up to Top times as fast; anyone standing or leaving, or a reason the crew must act (a warning sign, land ahead, the hull touching, tipping, water coming aboard, dawn or dusk), drops it back to once over a second, and a reason holds it there until the crew stands and sits again. Frames that each carry more than a quarter second of the world for half a second of real time (a machine that cannot keep up, so the waves would jump) ease the top down by half a step, to twice as fast at the least, until the crew stands (B195). How it shows (B176): from the game's multiplier alone, the wake and the wind lines stretch and every sound lifts a little in pitch. Pure arithmetic, built and tested in the core; Hurrying finds the reasons in play.
+// Hurrying a passage (B131): when every player aboard is sitting, the whole game eases up to Top times as fast; anyone standing or leaving, or a reason the crew must act (a warning sign, land ahead, the hull touching, tipping, water coming aboard, dawn or dusk), drops it back to once over a second, and a reason holds it there until the crew stands and sits again. Frames that each carry more than a quarter second of the world for half a second of real time (a machine that cannot keep up, so the waves would jump) ease the top down by half a step, to twice as fast at the least, until the crew stands (B195). How it shows (B176): from the game's multiplier alone, the wake and the wind lines stretch and every sound lifts a little in pitch. The bodies do not race (B220): a body seated on a hurried boat moves at the plain pace, what its hands work (an oar's stroke, a line hauled hand over hand) shown falling behind the hurried world by all but a share of it, and caught up again over half a second once the hurry ends. Pure arithmetic, built and tested in the core; Hurrying finds the reasons in play.
 public sealed class Hurry
 {
     public enum Why { None, Standing, Left, Warning, Land, Touched, Tipped, Water, Light }
@@ -11,6 +11,7 @@ public sealed class Hurry
     public const float TipsAt = 20f, WaterAt = 0.02f, Shallow = -2f, AheadLeast = 150f, AheadFor = 60f, AheadStep = 10f;
     public const float Dawn = 6f, Dusk = 18f;
     public const float StretchBy = 0.5f, LiftBy = 0.04f, MostLift = 1.25f;
+    public const float CatchesUp = 0.5f;
 
     public float Times { get; private set; } = 1f;
     public Why Stopped { get; private set; }
@@ -77,6 +78,17 @@ public sealed class Hurry
     public static float Stretch(float times) => 1f + Mathf.Max(0f, times - 1f) * StretchBy;
 
     public static float Lift(float times) => Mathf.Min(MostLift, 1f + Mathf.Max(0f, times - 1f) * LiftBy);
+
+    public static float BodyPace(float times) => 1f / Mathf.Max(1f, times);
+
+    public static float Behind(float behind, float step, float cycle, float times, float realSeconds)
+    {
+        if (times > 1f) behind += step * (1f - BodyPace(times));
+        else behind = Within(behind, cycle) * Mathf.Exp(-Mathf.Max(0f, realSeconds) / CatchesUp);
+        return Within(behind, cycle);
+    }
+
+    static float Within(float behind, float cycle) => cycle > 0f ? Mathf.Repeat(behind + cycle * 0.5f, cycle) - cycle * 0.5f : behind;
 
     public static bool LightTurns(float hourWas, float hour)
     {

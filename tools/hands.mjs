@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// The hands on what they hold (B208): Play mode in the open Editor, aboard the raft off the village laid upright, then seated in the village canoe. For each hold in turn (the tiller, both oars, the sheet, the halyard, the anchor's line, the speaking horn; the canoe's two paddles) it takes hold and works it, and over a few seconds measures how far each hand of one's own body (the robot figure, or the plain arms without it) is from its grip, and how far the hand moved with the thing in the boat's own frame. With --film <folder>: each hold filmed from one's own eyes, then from a camera standing beside, as mp4s (ffmpeg), taking the graphics lock.
+// The hands on what they hold (B208): Play mode in the open Editor, aboard the raft off the village laid upright, then seated in the village canoe. For each hold in turn (the tiller, both oars, the sheet, the halyard, the anchor's line, the speaking horn; the canoe's two paddles) it takes hold and works it, and over a few seconds measures how far each hand of one's own body (the robot figure, or the plain arms without it) is from its grip, and how far the hand moved with the thing in the boat's own frame. With --times <n> (B220): seated aboard (the raft too), the game run n times as fast (the hurry's own easing off), and each line says how fast each hand went in the boat in real time, which is the plain pace's when the bodies do not race; --as-before shows them racing as before B220 (each frame the boat's shown strokes and lines kept on the live ones and the body's motions at the game's pace), for a film to set beside. With --film <folder>: each hold filmed from one's own eyes, then from a camera standing beside, as mp4s (ffmpeg), taking the graphics lock.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/hands.mjs [--film <folder>] [--seconds 4] [--only tiller,oar+oar,...,canoe] [--hold]
+const usage = `node tools/hands.mjs [--film <folder>] [--seconds 4] [--only tiller,oar+oar,...,canoe] [--hold] [--times 4 [--as-before]]
     a line for each hold, then "hands: as meant" (every hand, measured at the wrist, within 0.08 m of its grip: a hand's length) or "hands: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -14,6 +14,7 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i
 const film = flag('--film', null);
 const seconds = Number(flag('--seconds', 4));
 const only = flag('--only', null)?.split(',');
+const times = Number(flag('--times', 1));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const within = 0.08;
 
@@ -30,7 +31,8 @@ const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 const name = (hold) => hold.map((g) => g.toLowerCase()).join('+');
 
 async function encode(frames, mp4) {
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(frames, 'f%04d.jpg'), '-vf', process.platform === 'darwin' ? 'vflip' : 'null', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', mp4], { stdio: 'inherit' });
+  const shot = readdirSync(frames).filter((f) => /^f\d+\.jpg$/.test(f)).length;
+  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(Math.min(30, Math.max(1, shot / seconds)).toFixed(2)), '-i', path.join(frames, 'f%04d.jpg'), '-vf', process.platform === 'darwin' ? 'vflip' : 'null', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', mp4], { stdio: 'inherit' });
   if (r.status === 0) rmSync(frames, { recursive: true, force: true });
   return r.status === 0 ? mp4 : frames;
 }
@@ -55,6 +57,10 @@ async function hold(where, h) {
   const took = await ev(`bool ok = true; ${h.map((g, i) => `ok &= s.TestGrab(${i}, Grip.${g});`).join(' ')} s.TestMove(new UnityEngine.Vector2(${push(h, 1)})); return ok;`);
   if (!editor.yes(took)) return { line: `${where} ${name(h)}: not taken`, ok: false };
   await wait(1500);
+  await ev(`var went = new double[3]; var last = new UnityEngine.Vector3?[2]; int frame = -1; UnityEditor.EditorApplication.CallbackFunction f = null;
+f = () => { if (!UnityEngine.Application.isPlaying || s == null || s.boat == null) { UnityEditor.EditorApplication.update -= f; return; } if (UnityEngine.Time.frameCount == frame) return; frame = UnityEngine.Time.frameCount;
+  for (int i = 0; i < 2; i++) { if (s.Holding[i] == null) { last[i] = null; continue; } var here = s.boat.transform.InverseTransformPoint(Wrist(i)); if (last[i].HasValue) went[i] += (here - last[i].Value).magnitude; last[i] = here; } went[2] += UnityEngine.Time.unscaledDeltaTime; };
+System.AppDomain.CurrentDomain.SetData("hands.went", went); System.AppDomain.CurrentDomain.SetData("hands.wentf", f); UnityEditor.EditorApplication.update += f; return 1;`);
   const rows = [];
   const until = Date.now() + seconds * 1000;
   let flip = Date.now() + 1200, sign = 1;
@@ -67,6 +73,7 @@ async function hold(where, h) {
     rows.push((await ev('return Gap(0) + " " + Gap(1);')).split(' '));
     await wait(150);
   }
+  const pace = (await ev(`var f = (UnityEditor.EditorApplication.CallbackFunction)System.AppDomain.CurrentDomain.GetData("hands.wentf"); UnityEditor.EditorApplication.update -= f; var w = (double[])System.AppDomain.CurrentDomain.GetData("hands.went"); return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00}", w[0] / w[2], w[1] / w[2], GameClock.Multiplier);`)).split(' ').map(Number);
   let worst = 0;
   const moved = [];
   for (let i = 0; i < h.length; i++) {
@@ -84,7 +91,22 @@ async function hold(where, h) {
     console.log(`    films ${await encode(`${base}-eyes`, `${base}-eyes.mp4`)}, ${await encode(`${base}-beside`, `${base}-beside.mp4`)}`);
   }
   const ok = worst <= within;
-  return { line: `${where} ${name(h)}: the hands at most ${worst.toFixed(3)} m from their grips; each hand moved ${moved.map((m) => m.toFixed(2)).join(' and ')} m in the boat as it was worked${ok ? '' : ' (NOT on the grip)'}`, ok };
+  return { line: `${where} ${name(h)}: the hands at most ${worst.toFixed(3)} m from their grips; each hand moved ${moved.map((m) => m.toFixed(2)).join(' and ')} m in the boat as it was worked, going ${pace.slice(0, h.length).map((m) => m.toFixed(2)).join(' and ')} m a second of real time at ${pace[2].toFixed(2)} times${ok ? '' : ' (NOT on the grip)'}`, ok };
+}
+
+async function racing() {
+  await ev(`var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var paced = typeof(Boat).GetField("paced", bf); string[] playables = { "idle", "walk", "run" }; UnityEditor.EditorApplication.CallbackFunction f = null;
+f = () => { if (!UnityEngine.Application.isPlaying) { UnityEditor.EditorApplication.update -= f; return; }
+  foreach (var boat in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) paced.SetValue(boat, false);
+  foreach (var body in UnityEngine.Object.FindObjectsByType<RobotBody>(UnityEngine.FindObjectsSortMode.None)) foreach (var n in playables) { var p = (UnityEngine.Animations.AnimationClipPlayable)typeof(RobotBody).GetField(n, bf).GetValue(body); if (n != "walk") UnityEngine.Playables.PlayableExtensions.SetSpeed(p, 1.0); } };
+UnityEditor.EditorApplication.update += f; return 1;`);
+  console.log('  as before B220: the strokes, the lines and the body at the game\'s pace');
+}
+
+async function hurried() {
+  await ev(`var hurry = UnityEngine.Object.FindAnyObjectByType<Hurrying>(UnityEngine.FindObjectsInactive.Include); if (hurry != null) hurry.enabled = false; if (!Rest.Seated(s.Pose)) s.TestRest(); GameClock.SetMultiplier(${times}f); return 1;`);
+  await wait(1500);
+  console.log(`  seated (${await ev('return s.Pose.ToString();')}), the game ${await ev('return GameClock.Multiplier.ToString(inv);')} times as fast`);
 }
 
 let ok = true;
@@ -96,6 +118,8 @@ try {
   console.log(await ev(`var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var at = Village.Instance.DockHead + way * 70f; at.y = 0.2f; var turn = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(way.z, 0f, -way.x), UnityEngine.Vector3.up);
 b.MakeFast(null, 0f); b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; s.Board(b, b.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, 0f)));
 return "aboard " + b.name + ", " + (s.Robot != null ? "the robot figure" : "the plain arms");`));
+  if (times !== 1) await hurried();
+  if (args.includes('--as-before')) await racing();
   for (const h of raftHolds) {
     if (only && !only.includes(name(h))) continue;
     const r = await hold('raft', h);
@@ -107,6 +131,7 @@ return "aboard " + b.name + ", " + (s.Robot != null ? "the robot figure" : "the 
     await wait(1500);
     await ev('s.TestRest(); return 1;');
     await wait(2500);
+    if (times !== 1) await hurried();
     for (const h of canoeHolds) {
       const r = await hold('canoe', h);
       console.log(r.line + ` (seated: ${await ev('return s.Pose.ToString();')})`);
@@ -114,6 +139,7 @@ return "aboard " + b.name + ", " + (s.Robot != null ? "the robot figure" : "the 
     }
   }
   if (!args.includes('--hold')) await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); return 1;');
+  if (times !== 1) await ev('var hurry = UnityEngine.Object.FindAnyObjectByType<Hurrying>(UnityEngine.FindObjectsInactive.Include); if (hurry != null) hurry.enabled = true; GameClock.SetMultiplier(1f); return 1;');
 } catch (e) {
   console.error(e?.message ?? String(e));
   ok = false;

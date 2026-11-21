@@ -6965,3 +6965,31 @@ entry is in `docs/backlog/README.md`.
   in its own commit: the test now asks that today's sea be the higher and that the raft heave at least 0.8 of its
   height (10.1 m on 10.0 m; the open sea's 9.3 m on 10.0 m), with not thrown off it nor driven under as before.
 - For the user: B207's and B209's pictures and film want eyes (`docs/backlog/pictures/B207/`, `B209/`).
+
+## B220 Bodies do not race when the passage is hurried (2026-11-21, Done, the Mac)
+
+- Did: seated on a hurried boat, a body now moves at the plain pace. The robot's own motions (idle, walk, run) play at
+  1 over the multiplier while seated (`Hurry.BodyPace`); on a boat whose whole crew sits with the multiplier over 1
+  (`Boat.CrewSeated`), what the hands work is shown falling behind the live world by all but a quarter at 4 times
+  (`Hurry.Behind`, kept each frame in `Boat.KeepPace`): the oars' and paddles' sweep (`Boat.ShownStroke`, counted from
+  `Oars.Strokes` so slow frames do not alias it) and a line worked hand over hand (the sheet, the halyard, the
+  anchor's line). The hands stay on their grips: they follow the oar as it is drawn, and the tiller and the sheet's
+  length as the hold needs. Once anyone stands the shown strokes catch up over half a second of real time
+  (`Hurry.CatchesUp`), a change of pace, never a jump. Another player's body steadies its eyes seated as one's own
+  does (`NetSailor`, `Rest.Steady`), which eases its sway with the deck. The handles are now laid in `Boat.Update`,
+  before the hands are put on them (in `LateUpdate` the hands were a frame behind a sweeping paddle: 0.2 to 0.3 m off
+  at the Editor's 2 to 3 frames a second at 4 times).
+- Proved: `HurryTests` (core): at 4 times over 3 s a stroke shown 3 cycles while the live one goes 12; standing from
+  the hurry, no frame's shown step over the top live step plus 0.04 of a cycle and back on the live one within 10 s;
+  never hurried, nothing behind. `node tools/hands.mjs --times 4` (new flag; seated, the game held at 4 times, each
+  hand's speed in the boat in real time): the raft's oars 0.99 to 1.12 m/s (at once, not hurried: 0.95; as before,
+  `--as-before`: 3.02 to 3.24), the sheet 0.31 (as before 1.26), the canoe's paddles 0.29 to 0.45 (as before 0.13 to
+  0.20, aliased at the Editor's 2.5 frames a second); every hand at most 0.05 m from its grip, "hands: as meant".
+  Two players: see the batch's entry. Films seated at 4 times from beside, before and after, the raft's oars and the
+  canoe's paddles: `docs/backlog/pictures/B220/` (the eyes' films were made too and left out for size).
+- Layers: lint; compile; the Editor's set (24 classes) all passed; `dotnet test core`; the tools' tests; `hands.mjs`
+  at once and at 4 times; the quick scripted run and two players with the batch.
+- Not proved: how it looks is the user's. The Editor here runs 4 times at 2 to 8 frames a second (the canoe's films
+  have 25 frames over 10 s), so the films are choppy both before and after; a build is smoother.
+- Found on the way: the oars' and paddles' stroke sound (`DeedSound`) still follows the live stroke, so hurried it
+  splashes four times to each stroke drawn; bailing's dip still follows the game's clock.

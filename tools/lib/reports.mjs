@@ -536,22 +536,23 @@ export function prints(logs) {
 }
 
 export function hands(logs) {
-  const rows = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET HANDS clock=([\d.]+) (host|joiner) has the joiner holding (\S+): its hands (\S+) and (\S+) m from their grips/.exec(l)).filter(Boolean);
+  const rows = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET HANDS clock=([\d.]+) (host|joiner) has the joiner holding (\S+): its hands (\S+) and (\S+) m from their grips(?:, going (\S+) and (\S+) m a second)?/.exec(l)).filter(Boolean);
   if (!rows.length) return ['hands: no NET HANDS lines'];
   const most = new Map();
-  for (const [, clock, who, held, left, right] of rows) {
+  for (const [, clock, who, held, left, right, goL, goR] of rows) {
     const key = `${held}|${who}`;
     const gaps = [left, right].filter((g) => g !== '-').map(Number);
-    const m = most.get(key) ?? { held, who, from: Number(clock), n: 0, gap: 0, first: 0 };
+    const m = most.get(key) ?? { held, who, from: Number(clock), n: 0, gap: 0, first: 0, going: [] };
     if (Number(clock) < m.from + 1) m.first = Math.max(m.first, ...gaps);
     else {
       m.n++;
       m.gap = Math.max(m.gap, ...gaps);
+      if (goL !== undefined) m.going.push(Math.max(Number(goL), Number(goR)));
     }
     most.set(key, m);
   }
   const pictures = linesOf(logs.host).filter((l) => /NET HANDS a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
-  const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from a second after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)`);
+  const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from a second after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}`);
   lines.push(`hands: pictures ${pictures.join(', ') || 'none'}`);
   return lines;
 }

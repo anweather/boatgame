@@ -282,6 +282,8 @@ public class NetSailor : NetworkBehaviour, ICrew
     }
 
     // Someone else's player: its body, where it says it is.
+    float steadyEyes;
+
     void LateUpdate()
     {
         using var cost = Cost.Of("NetSailor.LateUpdate");
@@ -341,6 +343,8 @@ public class NetSailor : NetworkBehaviour, ICrew
                 oars++;
             }
         var eyes = feet + Vector3.up * (up - shownLow) + behind + (oars > 0 ? sway / oars : Vector3.zero);
+        steadyEyes = on != null && Rest.Seated(pose) ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
+        eyes.y = steadyEyes;
         Vector3 grip = feet;
         if (hangs)
         {

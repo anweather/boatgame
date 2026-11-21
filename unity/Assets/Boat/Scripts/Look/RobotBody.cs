@@ -238,7 +238,10 @@ public class RobotBody : MonoBehaviour
         mixer.SetInputWeight(0, 1f - w - r);
         mixer.SetInputWeight(1, w);
         mixer.SetInputWeight(2, r);
-        walk.SetSpeed(Mathf.Clamp(pace / 1.6f, 0.6f, 1.6f));
+        float shows = Rest.Seated(resting) ? Hurry.BodyPace(GameClock.Multiplier) : 1f;
+        idle.SetSpeed(shows);
+        run.SetSpeed(shows);
+        walk.SetSpeed(Mathf.Clamp(pace / 1.6f, 0.6f, 1.6f) * shows);
 
         // The whole figure: its feet under its eyes, standing, crouched or hanging in the water.
         var facing = Quaternion.Euler(0f, yaw, 0f);
