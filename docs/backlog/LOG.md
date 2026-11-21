@@ -5331,3 +5331,27 @@ entry is in `docs/backlog/README.md`.
   shape shows a pale box round it.
 - For the user: which radius? The pictures show 6,371 (as now), 600 (the "low ones hidden": a 10 m island from the raft
   at 5 km) and 38 km (the map's own sphere: hull-down within a kilometre).
+
+## B178 Black shapes on the horizon (2026-11-20, Done, the PC)
+- Did: filmed the horizon from the raft at the open-sea skip point turning (a broken dark line between the grey haze
+  and the sea, moving with the view); found by a bisect from 0.0.7 that B139 (6ca609d) brought it; mended it in
+  B139's own place, `Sky.shader`: the haze band the sea reads its far edge from (`UnderSeaHorizon`) is drawn before the
+  sky leaves black what the sea will cover (`_SeaHidesBelow`), never blacked out.
+- Proved: the commit: 6ca609d (B139, "the sea's far edge blends to the haze along its line of sight"), by `git bisect
+  run` over the first-parent line from 8700b70 (0.0.7) to the tip, each step a 4 s film from the raft turning,
+  judged by a count of near-black pixels just under light ones (0.0.7 32; cc6203b, the one before, 282; 6ca609d 1886;
+  the tip 1616 to 1938; with the sky's black turned off as a test, 431 and no line). It made the sea read its edge's
+  colour 0.004 rad under the horizon, where the sky had been black since 176dbb5 whenever the camera rides low against
+  the waves. Pictures, `docs/backlog/pictures/B178/`: `bisect-before-after.jpg` (cc6203b against 6ca609d),
+  `release-against-mended.jpg` (0.0.7 beside the mend: a grey day, a clear day, sunset, a great storm; and the tip
+  before the mend). After the mend: 382 on the grey day, 289 clear, 40 at sunset, 59 in a great storm, no line in any.
+  `tools/sky-horizon-views.txt` and `tools/far-islands-views.txt` taken before and after: every difference within
+  what two runs of the same code differ by (spray and the clouds), no black or cyan sea. The quick run's hash unchanged
+  (b73840736f9f). Frame rate against the tip: fair-sea 341.7 (341.2), aboard-fair 366.8 (367.8), storm-far 339.4
+  (341.3), sunset 264.4 (269.7), within 2%.
+- Layers: lint, compile, the Editor's default suite, the quick scripted run, frame rate, the pictures and films.
+- Not proved: in a build at the very spot the user played (the films are the Editor's, the raft moved to 2600, -2600
+  with the camera that follows it); the stills alone never showed it, only a moving camera low over the waves.
+- Found on the way: the films in `--storm 0 --sheet 0` still draw a grey sky at clock 2400 (the film tool's held sky
+  may keep a deck); the horizon's look differs from 0.0.7's for older reasons (B127's band, B167's air), not this.
+- For the user: the films, in the PC's scratch folder (named in the report): is the horizon right now when sailing?

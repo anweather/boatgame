@@ -338,7 +338,10 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   (B139, `Sky.shader`, `UnderSeaHorizon`, from 0.0005 to 0.008 rad under the line, for the game's camera):
   the sky as it is 0.004 rad over the horizon, its deck grey, fog and murk, the low sun's rays, and the
   rain between the eye and the sea's horizon (`AirToSeaHorizon`, 12 steps out to `sqrt(2 h R)`), but no
-  cloud, no rain beyond the horizon, no sun's disc, moon or stars. Before B139 it was the sky drawn over the
+  cloud, no rain beyond the horizon, no sun's disc, moon or stars. That band is drawn even where the sky leaves
+  black what the sea will cover (`_SeaHidesBelow`, `CloudFeature.SeaHidesBelow`): before B178 the black came first,
+  and with the camera low against the waves the band fell inside it, so the sea's far edge took black from it and a
+  dark broken line ran along the horizon, most while the view moved (`docs/backlog/pictures/B178/`). Before B139 it was the sky drawn over the
   horizon, so a far rain shaft standing there was copied into the water as a dark block with hard sides (the
   user's noon frame from the raft, `docs/backlog/pictures/B139/`).
 - `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;

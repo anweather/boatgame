@@ -164,8 +164,8 @@ Shader "Boat/Sky"
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 d = normalize(i.direction);
-                if (_CloudsFromPass > 0.5 && d.y < _SeaHidesBelow) return half4(0.0, 0.0, 0.0, 1.0);
                 bool hazeOnly = UnderSeaHorizon(d);
+                if (_CloudsFromPass > 0.5 && d.y < _SeaHidesBelow && !hazeOnly) return half4(0.0, 0.0, 0.0, 1.0);
                 if (hazeOnly) d = normalize(float3(normalize(d.xz + float2(1e-6, 0.0)), HazeSeenAt).xzy);
                 float3 sun = normalize(_SunDirection);
                 // Under a storm or a grey sheet the whole sky is duller.
