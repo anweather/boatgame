@@ -335,14 +335,14 @@ public class Islands : MonoBehaviour
 
     readonly List<Vector2> eyes = new();
 
-    static void Eyes(List<Vector2> into)
+    public static void Eyes(List<Vector2> into)
     {
         into.Clear();
         var main = Camera.main;
         if (Application.isPlaying || main != null) into.Add(main != null ? new Vector2(main.transform.position.x, main.transform.position.z) : Vector2.zero);
 #if UNITY_EDITOR
         var scene = UnityEditor.SceneView.lastActiveSceneView;
-        if (!Application.isPlaying && scene != null) into.Add(new Vector2(scene.camera.transform.position.x, scene.camera.transform.position.z));
+        if (!Application.isPlaying && scene != null && scene.camera != null) into.Add(new Vector2(scene.camera.transform.position.x, scene.camera.transform.position.z));
 #endif
         if (into.Count == 0) into.Add(Vector2.zero);
     }
