@@ -5934,3 +5934,32 @@ entry is in `docs/backlog/README.md`.
   film (the shader draws one pole star with no pointers yet, as before).
 - Layers: lint; compile; `dotnet test core` NightSkyTests; the batch's.
 - For the user: none.
+
+## B189 A storm's rain, wind and waves agree (2026-11-21, Done, the PC)
+- Did: measured the ways side by side (below). The wind, the rain round the view, the wind sea and the swell
+  already agreed in the forced storm; what did not was the sky's own rain, the curtains and shafts drawn in the
+  sky (`RainWithin`): their streaks stood upright and drifted the clouds' steering way (toward 293), 78 degrees
+  off the forced storm's wind (toward 215). Now they fall and slant as the rain round the view does
+  (`_RainFall`, from `Spray.RainFall`: 11 m/s down and the wind where you are, as the near rain's streaks),
+  carried at the game's own pace, not the weather's.
+- Proved, the ways each blows or runs toward (bearings), the forced storm (F8), wind level 5.4, 5 and 60 s after:
+  | | before | after |
+  |---|---|---|
+  | the wind (and at the eye) | 215 | 215 |
+  | the rain round the view (particles) | 215, slanting with the wind | 215 |
+  | the sky's rain curtains | upright, drifting toward 293 | toward 215, slanting 67 to 71 degrees |
+  | the wind sea (waves under 60 m) | 215 (0.97 together) | 215 |
+  | the long waves and the swell (60 m and over) | 215, 8.9 m | 215 |
+  | the clouds' drift (the storm's own way) | 293 | 293 |
+  At sea (F9, wind 0.8 to 1.9, no storm came): the wind 209 to 220, the wind sea 206 to 219 (a few degrees behind
+  as the wind turned), a 1.3 m swell 100 m long toward 271 crossing it, the sky's rain with the wind.
+  Films in a held storm (wind 5, storm 0.8, size 0.8) from the raft turning 30 degrees a second, before on top:
+  `docs/backlog/pictures/B189/`.
+- Not proved: a storm met at sea. Asking for one 90 s off (as `pace.json`'s storm-in does) after skipping to the
+  open sea brought none in 7 minutes. The forced storm's waves all run with its wind, so the user's three ways were
+  likely the sky's rain (steering way), the near rain (the wind) and either a swell or the raft's own heading;
+  inferred, not seen. Far rain shafts slant with the wind where you are, not the wind under them.
+- Layers: lint; compile; the batch's; frame rate (the sky's rain).
+- For the user: was it in the forced storm (F8) or one met while sailing? If met, which way did the waves run
+  against the rain? The rain curtains now slant steeply in a gale (67 to 71 degrees from upright at level 5.4,
+  as the drops round you do): too much?

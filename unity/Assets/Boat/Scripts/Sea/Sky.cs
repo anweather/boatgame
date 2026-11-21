@@ -221,7 +221,7 @@ public partial class Sky : MonoBehaviour
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
-        WindId = Shader.PropertyToID("_CloudWind"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
+        WindId = Shader.PropertyToID("_CloudWind"), RainFallId = Shader.PropertyToID("_RainFall"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
         CirrusId = Shader.PropertyToID("_CirrusCover"), SeaFlashId = Shader.PropertyToID("_SeaFlash"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
@@ -450,6 +450,8 @@ public partial class Sky : MonoBehaviour
         var cam = Camera.main;
         var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
         placeHere = at;
+        var fall = sea != null && cam != null ? Spray.RainFall(sea.WindAt(cam.transform.position), sea.weather.windStrength) : Vector3.down * 8f;
+        SetV(RainFallId, new Vector4(fall.x, fall.y, fall.z, (float)(GameClock.World % 1e5)));
         if (Application.isPlaying && cam != null && GameClock.Time > 2f && GameClock.SourceKind != GameClock.Kind.Host && Pace.StormInAsked(out float stormIn))
         {
             WeatherAhead.StormIn(seed, at, stormIn);

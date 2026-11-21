@@ -182,6 +182,8 @@ public class Spray : MonoBehaviour
         else Speck(spray, at, velocity, life, size, alpha);
     }
 
+    public static Vector3 RainFall(Vector3 wind, float strength) => Vector3.down * 11f + wind * Mathf.Lerp(0.55f, 1f, Mathf.Clamp01((strength - 4f) / 1.4f));
+
     void Update()
     {
         using var cost = Cost.Of("Spray.Update");
@@ -333,7 +335,7 @@ public class Spray : MonoBehaviour
         rainOwed += falling * rainDrops * dt;
         int drops = Mathf.Min((int)rainOwed, 400);
         rainOwed -= drops;
-        var fall = Vector3.down * 11f + wind * Mathf.Lerp(0.55f, 1f, spindrift);
+        var fall = RainFall(wind, strength);
         rainMaterial.SetVector(FallId, new Vector4(fall.x, fall.y, fall.z, rainStreak));
         sheetMaterial.SetVector(FallId, new Vector4(fall.x, fall.y, fall.z, sheetStreak * 0.9f));
         for (int i = 0; i < drops; i++)

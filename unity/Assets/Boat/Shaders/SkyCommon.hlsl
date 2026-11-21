@@ -46,6 +46,7 @@ float4 _CloudLand4[4];    // the islands near: x, z, 1 / (their cloud's reach sq
 float4 _CloudRegionRect;  // x0, z0, 1 / size (round the camera, in the world)
 float2 _CloudWindDir;     // the way the clouds drift (x, z), for their tops leaning downwind
 float4 _CloudWind;        // x, z: how far the clouds have drifted (m); y: how far they've boiled; w: time (s)
+float4 _RainFall;
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaHidesBelow;
@@ -855,6 +856,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 {
     float3 camera = _WorldSpaceCameraPos;
+    float3 fall = _RainFall.y < -0.1 ? _RainFall.xyz : float3(0.0, -8.0, 0.0);
+    float2 slant = fall.xz / -fall.y;
     float ds = upto / steps;
     float t = ds * jitter;
     float transmit = 1.0;
@@ -873,7 +876,8 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
             float rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
         if (rain > 0.0)
         {
-            float3 q = float3(p.x + _CloudWind.x, p.y + _CloudWind.w * 8.0, p.z + _CloudWind.z);
+            float3 r = p - fall * _RainFall.w;
+            float3 q = float3(r.x + slant.x * r.y, r.y, r.z + slant.y * r.y);
             float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / float3(1200.0, 3000.0, 1200.0), 0).r;
             float hazed = smoothstep(RainHazeFrom, RainHazeTo, t);
             float sigma = rain * (0.4 + 0.6 * streak) * 0.0003 * (1.0 - hazed);

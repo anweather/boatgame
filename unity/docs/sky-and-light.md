@@ -193,6 +193,9 @@ shaft under it, bright-topped, fair sky round it, darker as it nears
   (12 km) to `RainHazeTo` (50 km, where the rain's march ends) it thins to nothing and takes the colour of
   the air behind it, so a far shaft at the horizon is no grey rectangle with hard sides (before, at 40 km it
   was still half its own dark grey, and it stopped at 50 km with a hard far end).
+  Its streaks fall and slant as the rain round the view does (B189, `_RainFall`, `Spray.RainFall`: 11 m/s down
+  and the wind where the camera is, 0.55 to all of it from wind level 4 to 5.4), not upright and drifting the
+  clouds' steering way: in the forced storm the steering way is 78 degrees off the wind.
 - **The march** strides over empty air (2.5 steps at a time after 4 empty
   samples, stepping back on meeting cloud). Before B122 a view 15 degrees up
   had spent about 207 of its 220 steps by 30 km out, so a far tower's upper
