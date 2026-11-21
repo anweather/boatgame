@@ -40,6 +40,7 @@ Shader "Boat/Land"
         #include "GroundLayers.hlsl"
         #include "GrassWind.hlsl"
         #include "Air.hlsl"
+        #include "SandPatch.hlsl"
 
         // The sea over the ground (Sea.cs, SmallWaves.cs): its level, whether the view is under it, and
         // the small waves' squares (a: how they gather the light).
@@ -169,6 +170,8 @@ Shader "Boat/Land"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_local _ _SAND_OVERLAY
 
             struct Attributes
             {
@@ -190,11 +193,16 @@ Shader "Boat/Land"
             Varyings Vert(Attributes input)
             {
                 Varyings o;
+                #if defined(_SAND_OVERLAY)
+                o.positionWS = SandOverlayWorld(input.positionOS.xyz, o.normalWS);
+                o.local = o.positionWS.xz - _SandIslandOrigin.xz;
+                #else
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                o.color = input.color;
                 o.local = input.positionOS.xz;
+                #endif
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.color = input.color;
                 o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
                 return o;
             }
@@ -203,13 +211,25 @@ Shader "Boat/Land"
             {
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
+                SandCut(p);
+                #if defined(_SAND_OVERLAY)
+                SandOverlayCut(p.xz);
+                n = SandOverlayNormal(n, p.xz);
+                #endif
                 float2 q = input.local;
                 float rough = GroundRough(q);
                 float patchy = Noise(q * 0.06);
 
                 // Sand, darker where the sea wets it; a line of weed and shell where the waves leave off.
                 half3 color = _Sand.rgb * (0.86 + 0.24 * rough);
-                SandShape sandShape = SandShapeAt(q, p.y - _SeaLevel, 0.75 + 0.25 * patchy);
+                float softSand = 0.0;
+                #if defined(_SAND_OVERLAY)
+                softSand = SandPatchAt(p.xz).r;
+                #endif
+                SandShape sandShape = SandShapeAt(q, p.y - softSand - _SeaLevel, 0.75 + 0.25 * patchy);
+                float softFade = saturate(1.0 - abs(softSand) / 0.02);
+                sandShape.steepen *= softFade;
+                sandShape.washLine *= softFade;
                 color = SandGrain(color, q);
                 float sandBright = dot(_Sand.rgb, half3(0.3, 0.59, 0.11));
                 color = lerp(color, color * 0.86 + half3(0.05, 0.047, 0.042) * saturate(1.0 - 4.0 * sandBright), 0.65 * sandShape.washLine);
@@ -296,25 +316,45 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_local _ _SAND_OVERLAY
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
 
-            float4 Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL) : SV_POSITION
+            struct Shadowed
             {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+            };
+
+            Shadowed Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
+            {
+                #if defined(_SAND_OVERLAY)
+                float3 normalWS;
+                float3 positionWS = SandOverlayWorld(positionOS.xyz, normalWS);
+                #else
                 float3 positionWS = TransformObjectToWorld(positionOS.xyz);
                 float3 normalWS = TransformObjectToWorldNormal(normalOS);
+                #endif
                 float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
                 #if UNITY_REVERSED_Z
                 positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
                 #else
                 positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
                 #endif
-                return positionCS;
+                Shadowed o;
+                o.positionCS = positionCS;
+                o.positionWS = positionWS;
+                return o;
             }
 
-            half4 Frag() : SV_Target
+            half4 Frag(Shadowed input) : SV_Target
             {
+                SandCut(input.positionWS);
+                #if defined(_SAND_OVERLAY)
+                SandOverlayCut(input.positionWS.xz);
+                #endif
                 return 0;
             }
             ENDHLSL
@@ -331,14 +371,34 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_local _ _SAND_OVERLAY
 
-            float4 Vert(float4 positionOS : POSITION) : SV_POSITION
+            struct Deep
             {
-                return TransformObjectToHClip(positionOS.xyz);
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+            };
+
+            Deep Vert(float4 positionOS : POSITION)
+            {
+                Deep o;
+                #if defined(_SAND_OVERLAY)
+                float3 normalWS;
+                o.positionWS = SandOverlayWorld(positionOS.xyz, normalWS);
+                #else
+                o.positionWS = TransformObjectToWorld(positionOS.xyz);
+                #endif
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                return o;
             }
 
-            half4 Frag() : SV_Target
+            half4 Frag(Deep input) : SV_Target
             {
+                SandCut(input.positionWS);
+                #if defined(_SAND_OVERLAY)
+                SandOverlayCut(input.positionWS.xz);
+                #endif
                 return 0;
             }
             ENDHLSL
@@ -353,24 +413,38 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_local _ _SAND_OVERLAY
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
             };
 
             Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(positionOS.xyz);
+                #if defined(_SAND_OVERLAY)
+                o.positionWS = SandOverlayWorld(positionOS.xyz, o.normalWS);
+                #else
+                o.positionWS = TransformObjectToWorld(positionOS.xyz);
                 o.normalWS = TransformObjectToWorldNormal(normalOS);
+                #endif
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
-                return half4(normalize(input.normalWS), 0.0);
+                SandCut(input.positionWS);
+                float3 n = normalize(input.normalWS);
+                #if defined(_SAND_OVERLAY)
+                SandOverlayCut(input.positionWS.xz);
+                n = SandOverlayNormal(n, input.positionWS.xz);
+                #endif
+                return half4(n, 0.0);
             }
             ENDHLSL
         }

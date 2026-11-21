@@ -84,6 +84,7 @@ public static class SailingTestBuilder
         // Fish (D14): schools of prey and the packs that hunt them.
         new GameObject("Fish").AddComponent<Fish>().shader = Shader.Find("Boat/Fish");
         new GameObject("Footprints").AddComponent<Footprints>().shader = Shader.Find("Boat/Footprint");
+        new GameObject("Soft sand").AddComponent<SandPatch>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SandPatch.compute");
         new GameObject("Sandcastles").AddComponent<Sandcastles>().material = Mat("Heaped sand", Lit(), new Color(0.7f, 0.62f, 0.46f), smoothness: 0.08f);
         var bed = new GameObject("Islands").AddComponent<Islands>();
         // The ground coloured by what it is (sand, grass, rock, reef), and palms behind the beaches.

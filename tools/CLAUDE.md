@@ -40,6 +40,7 @@ The rest, each in its area's file:
 - `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
 - `sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `sand.mjs [--film <folder>]` (soft sand, B209: a scoop's mound and moat, prints, leaving and coming back, the sea over it): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sound.mjs`, `aboard-sounds.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
 - `jump.mjs`, `looking-down.mjs` (and `own-view.cs`), `wading.mjs`, `footing.mjs`, `rest.mjs`, `view-clear.mjs`, `hurry.mjs`, `seated.mjs`, `hurry-film.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.

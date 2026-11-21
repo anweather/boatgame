@@ -308,6 +308,10 @@ Since the last handoff:
   sharp low down, wider up the dry sand, broken and wandering), a soft step under the weed line, short ripple marks
   in the wet sand at the water's edge, and fine grain up close; the forest island's black sand the same, its lines
   lighter. Shading only, no cost to the frame rate. `unity/docs/islands-and-land.md`; `tools/sand-views.txt`.
+- **Soft sand** (B209, the PC): the sand within about 12 m of you takes the shape of what touches it: everyone's
+  footprints press real hollows, a scooped mound heaps up out of a moat dug where the hands reach from, a hull run up
+  the beach ploughs its line, steep sides slump, and the sea smooths what it reaches. Walk away and come back and it
+  is still there. Looks only, on each machine, not saved. `Land/SandPatch`; `tools/sand.mjs`.
 - **Sandcastles** (B99, the Mac): an empty hand held on a beach's sand scoops a mound; a mould (a small wooden tub,
   one by the village's dock and one by the wreck) let go on the mound stamps a castle and lies beside it; walking
   into a castle knocks it down to its mound, and the sea knocks it down and takes the mound. Kept by the host and

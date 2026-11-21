@@ -467,6 +467,34 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - `node tools/bench.mjs 2560 1440 "" -bench-views wreck-beach,castles`: the
   wreck's beach with and without six heaps (four castles) in the view.
 
+### Soft sand (B209, `SandPatch`, `SandPatchPlan`, `SandPatch.compute`; GLOSSARY: soft sand)
+
+- **The live square:** 32 m of sand at 3 cm (1024 texels, `SandPatchPlan.Texels`, `Texel`) round this machine's
+  player on foot (round the camera aboard), on the GPU: each texel the sand's height over the beach's ground (r)
+  and the ground (g, from the island's bed, `_SeaBed`). Live whenever the player is over an island's ground; it
+  moves when the player is 4 m from its middle (`MovesPast`), and its ground is worked out again when the bed
+  changes (another island).
+- **What touches it** (`Gather`, each frame, from what every machine already has; nothing on the wire): every
+  footprint (`Footprints`' list, everyone's) presses a print 1.8 cm deep with a low rim; a mound that grows
+  (`Sandcastles`' heaps, the host's and shared) heaps up a scoop's sand near its middle and digs as much from a
+  moat round it, deepest where the hands reach from (the nearest player), each scoop reaching a little round
+  (`SandPatchPlan.Heaped`: the moat's volume is the heap's); a heap first seen whole is laid whole; a boat's keel
+  below the ground ploughs its line (`Furrows`). Slopes steeper than sand stands (`Talus`, 0.67) slump, two
+  passes a frame over what was touched in the last 4 s (`Settle`). Where the sea stands now (`WetSand`'s square)
+  the sand smooths back to the beach in about 5 s (`SeaSmooths`).
+- **Lasting:** moving on, the square writes itself into lasting squares of 32 m at 10 cm (`Keep`, one texture each,
+  64 at most, the longest left go first), and a square moving over them takes its sand back (`Shift`); sand the
+  sea reaches (under 1 m over it) wears away there over half an hour (`LastingWears`). Not saved.
+- **Drawn:** a 24 m mesh at 6 cm (`drawn`, `spacing`) round the player with the ground's own material and its
+  property block (`_SAND_OVERLAY`: it stands on the square's heights and is left out where the sand is the
+  ground's), and the island's ground leaves out where the sand is dug lower than it (`_SAND_PATCH`, a global
+  keyword on only while the square is live). There the old drawing gives way: prints become hollows and the
+  mounds the sand's own (`Footprints` and `Sandcastles` skip what `SandPatch.Shows`); the castles, the moulds and
+  the sea taking them are as before. `shown` off: kept but not drawn, the old drawing back.
+- `node tools/sand.mjs [--film <folder>]` (Play mode, begun wrecked, the sea calmed): six scoops (the mound's middle
+  and its moat near and far read back from the square), walked through, 40 m away and back (kept), a mound low on
+  the beach under the swell (smoothed away). `SandPatchPlanTests` (core).
+
 ### Checks
 
 - `node tools/flax.mjs [--times 2] [--sail 200] [--verbose]` (Play mode, the

@@ -6909,3 +6909,37 @@ entry is in `docs/backlog/README.md`.
   scripted runs: the scripted runs' storms are forced, not the seed's).
 - Not proved: pictures from the hilltop (B132's views would now show only the watched storm, by the table).
 - For the user: the great storms are now 50 to 62 km out on one bearing from home: a day's sail and more. Right?
+
+## B209 Sand that moves under your hands and feet, near you (2026-11-21, Done, the PC)
+- Did: soft sand (`Land/SandPatch`, its numbers in `Land/SandPatchPlan`, `Shaders/SandPatch.compute` and
+  `SandPatch.hlsl`): a 32 m square of sand heights at 3 cm on the GPU round this machine's player, moved on when
+  they are 4 m from its middle. Everyone's footprints press into it (1.8 cm, a low rim), a growing mound heaps up
+  out of a moat dug round it, deepest on the side the hands reach from and a little further round each scoop (the
+  moat's volume the heap's), a keel run up the beach ploughs its line, slopes past sand's 34 degrees slump (two
+  passes a frame where something touched in the last 4 s), and where the sea stands now (the wet sand square) it
+  smooths back in about 5 s. Leaving, the square writes itself into lasting squares of 32 m at 10 cm (64 kept),
+  read back on return; what the sea reaches there wears away over half an hour. Drawn by a 24 m mesh at 6 cm with
+  the ground's own material (`_SAND_OVERLAY`), shown only where the sand differs from the ground, and the ground
+  leaves out where it is dug lower (`_SAND_PATCH`, on only while live). There the footprint decals and the round
+  mound mesh give way to it; the castles, moulds, knocking down and the sea taking them are unchanged, and so is
+  what is shared and saved (nothing new on the wire, not saved). The wash lines of B207 fade off dug and heaped
+  sand. New: `tools/sand.mjs`, `SandPatchPlanTests` (core, 5), `Vector2Int` in the core's maths, `Islands.GroundPartAt`.
+- Proved: `node tools/sand.mjs --film` (read back from the GPU's square): six scoops make the mound 0.35 m at its
+  middle (the heap 0.36), the moat -0.16 m on the scooper's side and -0.01 m on the far side; walking through it, 20
+  touches pressed; 40 m along the beach the square has moved on; back, the mound 0.345 m and the moat -0.162 m (kept
+  in the lasting sand); a mound low on the beach under the swell: 0.35 m, after 30 s of waves 0.002 m; no errors.
+  The film: `docs/backlog/pictures/B209/` (twice as fast; a sheet beside it). `node tools/sandcastle.mjs`: as meant.
+  Frame rate, this build against the tip's in turn, 2560x1440, 20 s, two runs each: aboard-fair 317.3, 320.9 (tip
+  318.8, 323.4), fair-sea 302.1, 304.1 (302.5, 307.6), island 255.3, 258.5 (255.7, 259.6), island-ashore 306.0,
+  305.4 (310.7, 310.8), wreck-beach 256.6, 260.5 (262.1, 265.2), castles 256.4, 260.6 (262.9, 266.6). The soft sand
+  costs the beach views 1.6 to 2.3%: 0.05 to 0.09 ms a frame (aimed under 0.3), most of it the ground's cut
+  (a ground that can leave out pixels loses the card's early depth test); its main thread 0.01 ms
+  (`SandPatch.LateUpdate` in the costs).
+- Layers: lint, compile, `dotnet test core --filter SandPatchPlanTests`, the scene rebuilt (one object added, no
+  id moved), frame rate; the batch's (the Editor's suite, the core and its long set, the scripted runs, two players).
+- Not proved: a hull run up the beach (the furrow) not filmed or measured; the forest island's black sand not
+  filmed; two players digging the same mound (each machine digs from the shared heap, so both should agree, by
+  reading). The film's camera is the player's own eye looking down; the mound still reads round from above (one
+  heap, the hands reaching round it by turns), and each scoop shows the moat's ring.
+- For the user: is digging a moat round the mound right (the sand has to come from somewhere), and the prints deep
+  enough at 1.8 cm? Should an empty hand on the sand also just dig (no mound) when not looking at a heap?

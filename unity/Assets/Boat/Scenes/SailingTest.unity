@@ -417,6 +417,56 @@ MonoBehaviour:
   seed: 1
   drawWithin: 1500
   larger: 1.7
+--- !u!1 &2542162129201000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2542162129201001}
+  - component: {fileID: 2542162129201002}
+  m_Layer: 0
+  m_Name: Soft sand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2542162129201001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2542162129201000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2542162129201002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2542162129201000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0d5ca4331f9de84da9c2b7854779a08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SandPatch
+  compute: {fileID: 7200000, guid: bd8b52b117b419b409adb46ab1e60f6e, type: 3}
+  drawn: 24
+  spacing: 0.0625
+  settles: 2
+  lasting: 64
+  shown: 1
 --- !u!1 &2931826120511000
 GameObject:
   m_ObjectHideFlags: 0
@@ -3256,6 +3306,7 @@ SceneRoots:
   - {fileID: 5627212531821001}
   - {fileID: 8464971134265001}
   - {fileID: 7757333536175001}
+  - {fileID: 2542162129201001}
   - {fileID: 8856561664262001}
   - {fileID: 6790576313305001}
   - {fileID: 7554466757027001}

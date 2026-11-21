@@ -137,13 +137,13 @@ public static class SandcastleShape
         return height * u * u;
     }
 
-    public static void Build(List<Heap> heaps, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    public static void Build(List<Heap> heaps, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris, System.Func<Heap, bool> moundDrawn = null)
     {
         verts.Clear();
         tris.Clear();
         foreach (var h in heaps)
         {
-            Mound(h, ground, verts, tris);
+            if (moundDrawn == null || moundDrawn(h)) Mound(h, ground, verts, tris);
             if (h.castle) Tower(h, verts, tris);
         }
     }

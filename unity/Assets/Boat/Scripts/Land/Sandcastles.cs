@@ -48,7 +48,7 @@ public class Sandcastles : MonoBehaviour
     float[] heights = new float[0];
     Vector3[] velocities = new Vector3[0];
     Mesh mesh;
-    int drawnVersion = -1;
+    int drawnVersion = -1, softSeen = -1;
     float seaAt;
 
     void OnEnable()
@@ -82,7 +82,10 @@ public class Sandcastles : MonoBehaviour
                 Wash();
             }
         }
-        if (Book.Version != drawnVersion) Rebuild();
+        var soft = SandPatch.Instance;
+        int softNow = soft != null ? soft.Version : -1;
+        if (Book.Version != drawnVersion || softNow != softSeen) Rebuild();
+        softSeen = softNow;
         if (drawn && material != null && Book.heaps.Count > 0)
         {
             var rp = new RenderParams(material) { worldBounds = mesh.bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, layer = gameObject.layer };
@@ -250,7 +253,8 @@ public class Sandcastles : MonoBehaviour
     {
         drawnVersion = Book.Version;
         var isles = Islands.Instance;
-        SandcastleShape.Build(Book.heaps, xz => isles != null ? isles.HeightAt(xz) : -100f, verts, tris);
+        var soft = SandPatch.Instance;
+        SandcastleShape.Build(Book.heaps, xz => isles != null ? isles.HeightAt(xz) : -100f, verts, tris, h => soft == null || !soft.Shows(h.at));
         mesh.Clear();
         mesh.SetVertices(verts);
         mesh.SetTriangles(tris, 0, true);

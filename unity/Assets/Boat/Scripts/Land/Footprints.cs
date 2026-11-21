@@ -34,6 +34,7 @@ public class Footprints : MonoBehaviour
     Mesh mesh;
     bool dirty;
     float seaAt;
+    int softSeen = -1;
     Vector3[] places = new Vector3[0];
     float[] heights = new float[0];
     Vector3[] velocities = new Vector3[0];
@@ -81,6 +82,9 @@ public class Footprints : MonoBehaviour
             Wash(now);
         }
         if (Book.Forget(now) > 0) dirty = true;
+        var soft = SandPatch.Instance;
+        int softNow = soft != null ? soft.Version : -1;
+        if (softNow != softSeen) { softSeen = softNow; dirty = true; }
         if (dirty || Book.Changing(now)) Rebuild(now);
         dirty = false;
         if (drawn && material != null && Book.prints.Count > 0)
@@ -166,10 +170,11 @@ public class Footprints : MonoBehaviour
         uvs.Clear();
         colors.Clear();
         tris.Clear();
+        var soft = SandPatch.Instance;
         foreach (var p in Book.prints)
         {
             float shown = Book.Shown(p, now);
-            if (shown <= 0f) continue;
+            if (shown <= 0f || soft != null && soft.Shows(p.at)) continue;
             var right = Vector3.Cross(p.up, p.forward).normalized;
             var lift = p.up * 0.012f;
             var back = p.at - p.forward * (length * 0.5f) + lift;

@@ -72,6 +72,7 @@ public class Islands : MonoBehaviour
         public GrassShells grass;
         public ForestStand stand;
         public Renderer[] parts;
+        public Renderer ground;
         public List<Lods> lods;
         public bool shown = true;
     }
@@ -196,6 +197,16 @@ public class Islands : MonoBehaviour
             if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.plan.Height(xz);
         }
         return -100f;
+    }
+
+    public Renderer GroundPartAt(Vector2 xz)
+    {
+        foreach (var b in built.Values)
+        {
+            var d = xz - b.plan.centre;
+            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half && b.ground != null) return b.ground;
+        }
+        return null;
     }
 
     public IslandPlan PlanAt(Vector2 xz)
@@ -536,6 +547,7 @@ public class Islands : MonoBehaviour
         b.mesh = MakeMesh("Island", g.verts, g.normals, g.colors, g.tris);
         b.far = MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris);
         var ground = Part(b.root.transform, "Ground", b.mesh, material);
+        b.ground = ground;
         var farGround = Part(b.root.transform, "Ground, far", b.far, material);
         var nearParts = new List<Renderer> { ground };
         var farParts = new List<Renderer> { farGround };
