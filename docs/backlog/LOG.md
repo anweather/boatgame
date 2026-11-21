@@ -5644,3 +5644,97 @@ entry is in `docs/backlog/README.md`.
   compiling; "did not compile" at B181 was not a real failure): bisected by hand instead. Reverting the rebuilt scene
   file under the open Editor left it unanswering (a reload dialog, likely): kill and reopen.
 - For the user: try "a raft of my own" with a friend (F2); it is a debug shortcut, not yet a way to play.
+
+## B187 A beached boat can be got off the shore (2026-11-21, Done, the PC)
+- Did: the oars bear on the bed as poles where it is within 1.6 m of an oar (`Oars.PoleReach`): three times the
+  push (`PoleBy`), falling to nothing at 1.2 m/s, never less than rowing. The hull slides on the ground as wet wood
+  on wet sand (`Boat.GroundGrip` 0.3, its own physics material, the least of the two; the islands' default was 0.6).
+  A player on foot with empty hands who walks into a hull leans on it and shoves it (`Sailor.ShoveBoat`, 700 N the
+  way they walk, within 0.3 m; `Boat.Shove`), and a joiner's shove goes to the host (`NetSailor`'s `shoving`). No new
+  button: walking into it is the push.
+- Proved: `node tools/aground.mjs` (new). Run in at 2.5 m/s with both oars ahead, then rowed full astern: the home
+  beach off in 4.2 s (13.0 s before the change), the wreck beach 3.3 s (16.1 s before; the before runs also drifted
+  back aground). Laid in 8 cm of water: rowing got it off in 6.0 s (home) and 2.6 s (wreck). Laid higher, where
+  rowing for 10 to 15 s did not move it: walking into the bow from the water got it off in 5.8 s (home, 0.15 m up the
+  beach) and 7.2 s (wreck, at the water's edge). Core: `BoatForceTests` (the bed under the oars, poling never weaker
+  than rowing).
+- Not proved: the home reef. At its shallowest coral (bearing 315, 0.22 m under the still sea) the raft, drawing
+  about 0.2 m, sailed over it in every run and never grounded, so there is no reef number. A raft fully up on dry
+  sand did not move for one player's shove (the home beach laid at the water's line, 1 m above a trough): one
+  person cannot push 820 kg up a beach. Two players shoving were not tried.
+- Layers: the batch's (below, B191).
+- Found on the way: `TestMove` alone does nothing unless a hand or a look is scripted too (`ScriptedIntent.Hands`
+  returns early when `hold` is 0); the tool closes the hands first.
+- For the user: is a 700 N shove right, and should two players together get a raft off dry sand?
+
+## B192 Black gaps in the waves seen from the deck (2026-11-21, Done, the PC)
+- Did: the sky under the line the sea covers (`_SeaHidesBelow`, B178) is drawn as the haze dimmed
+  (`SeaHiddenShade`, 0.55 of the air's colour), not black. Any gap in the sea, or anything the sea reads from the
+  picture behind it, now shows a dark grey-blue instead of a black hole. `film-weather.mjs --deck` films from the
+  player's own eyes on the raft.
+- Proved: with the sea turned off as a test, the view from the deck is black under the horizon before and grey-blue
+  after (`docs/backlog/pictures/B192/sea-gap-before-black-after-haze.jpg`).
+- Not proved: the black itself was never caught. Three 10 s films from the deck (fair at wind 2, fresh at wind 4,
+  wind 5 with a grey sky, turning 25 to 40 degrees a second) had black where the sea is in 0 of 900 frames (the
+  counter is `B192/black.py` in the PC's scratch folder, with the films). So the count before and after is 0 and 0,
+  and it proves nothing. Not judged by the user.
+- Layers: the batch's.
+- Found on the way: the open canoe's lid (`HullMask`) hides the sea behind it by stencil. Looking across an open hull
+  at a wave beyond the far side higher than the gunwale, that wave would not be drawn and the sky behind it would
+  show. If the user was in the canoe, that is a likely cause (not tried).
+- For the user: does the black still show? Were you on the raft or in the canoe when you saw it?
+
+## B185 By day the horizon is not a uniform grey band (2026-11-21, Done, the PC)
+- Did: the grey haze in front under a deck of cloud (B127's `HazeUnderDeck`) is full only under rain or a storm (the
+  storm or the rain sheet over the camera, full at 0.3, `WetDeckHazeFull`). Under a dry grey sheet it is
+  `DryDeckHaze` (0.12) of that, so the clouds carry down nearer the sea.
+- Proved: pictures all round from the raft's height, `docs/backlog/pictures/B185/` (pairs, before on top: clear,
+  fair, overcast north and south, sunrise, night). Overcast: the even band under the clouds about half as tall.
+  Clear, fair, sunrise and night are the same picture. The storm views do not move by construction (the haze is
+  full under a storm of 0.3 or rain of 0.3, and the far storm view has no deck near).
+- Not proved: a thin even strip, about a degree, is still there under overcast at both 0.3 and 0.12. It is not the
+  deck haze and not the clouds' 60 km reach (the world is 600 km round); its cause is not found.
+  `sky-horizon-views.txt` and the storm views were not taken again.
+- Layers: the batch's; frame rate.
+- For the user: is the grey day better? The thin strip just over the sea is still there.
+
+## B186 The sail does not flip-flop side to side (2026-11-21, Done, the PC)
+- Did: the sail goes over to the other side only when the wind has crossed the line of its yard or boom
+  (`180 - |Boom|` from dead astern; `Sail.TackBy`, 12 degrees, from dead ahead), as a real sail is backed. Before,
+  it went over 12 degrees off dead astern.
+- Proved: `core/Tests/SailSideTests.cs` (long), the core's raft at wind level 2. Steered at 60 to 180 degrees off
+  the wind, sheet 60 or 88: 0 crossings a minute (before 4 to 11). Left to itself before the wind with the yard
+  square: 0 (before 11.5). With the sheet at 60 and nobody steering, the raft itself turns through the wind about 3
+  times a minute and the sail goes over with it (before 10.5 to 12).
+- Not proved: in play by eye.
+- Layers: the batch's. The full scripted run's open sea before the wind (scene 5) made 90 m the way meant out of 106
+  (before 103 of 103), and the raft's own sail before the wind (scene 16) 104 of 108 (113 of 113): with the sail
+  held on one side, the steered raft runs a little off its line.
+- For the user: did the flip-flop come with nobody at the tiller? With B191 the tiller can now be left set.
+
+## B191 The rudder stays where you leave it (2026-11-21, Done, the PC)
+- Did: a hand on the tiller moves it while A or D is held (`Rudder.Turn`, 40 degrees a second, to 35 either way).
+  It stays where it is when the keys or the tiller are let go (`Rudder.set`), and taken up again it steers from
+  there. No new button. A helm's or a test's `Boat.steer` is laid on top as before. The host's rudder is every
+  machine's (`NetBoat`'s rig), and the raft's is saved (`SaveGame.rudder`, version 14).
+- Proved: `core/Tests/TillerTests.cs`: A held 0.25 s set it to 10.00 degrees; let go, it stayed; taken up again and
+  D held 0.5 s, -10.00. Set to 10 and let go, the crew at the mast, a wind level 2 abeam: the rudder 10.00 to 10.00
+  for a minute. The raft turned 32 degrees to port in that minute (27 with the rudder amidships): a set rudder only
+  slows a raft's turn off the wind. In play: set and let go (27.5 degrees, the eval's lag), the player walked
+  forward, and the rudder held 27.50 for a minute while the raft circled. `SaveGameTests` with version 14.
+- Layers (the batch of B187, B192, B185, B186, B191): lint; compile; the Editor's default suite (23 classes,
+  all passed); `dotnet test core` (422) and its long set (42, 23 min); the tools' tests (89); the quick and full
+  scripted runs; build and two players (`net.mjs 30`: the raft within 0.55 m on the two machines, the joiner's rudder
+  hard over at 35 on both); frame rate. No regression to bisect. The quick run's hash moved, 3b4158f82db6 to
+  12e4607a9c11 (the full run's ea5a6385b002 to f5335ff65be0). Line by line: the first crossing 6 min 03 s against
+  6 min 07 s (tipped 19 degrees against 39, aground 3 s against 2), the start aboard 70 m against 81, the new mast
+  aground 3 s against 7, the storm scenes chaotic as ever, no errors; the full run's before-the-wind scenes run a little
+  off their line (B186). Not bisected, so which task moved which line is inferred: the hull's grip and the oars on
+  the bed (B187) and the sail holding its side (B186); B191 leaves a held tiller with no keys where it was, so the
+  scripted helm steers as before. Frame rate, one run each against a build of the tip before the batch (b3a55f9),
+  2560x1440: aboard-fair 271.0 (277.9), fair-sea 266.3 (270.0), storm-far 262.8 (267.9), sunset 234.6 (237.3), 1 to
+  2.5% lower, within the 7% rule. Both are about 15% under B181's 600 km numbers (aboard-fair 329.5): that drop
+  came before this batch (`Hull.FixedUpdate` is 0.85 ms a frame, the most of ours; B182's three spare rafts?).
+  The kept runs are in their own commit.
+- For the user: before, the tiller sprang back to the middle as soon as you let go of A or D; now it stays where
+  you leave it. Is that right while you hold it too, or should it spring back while held and stay only when let go?

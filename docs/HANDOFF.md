@@ -292,6 +292,10 @@ Since the last handoff:
   raft beside the player (or at the nearest water off the shore they stand on) and puts them aboard; pressed
   again it brings it back. Three spares, one a player, seen and sailed on every machine, kept in a save.
   `unity/Assets/Boat/Scripts/Boats/CLAUDE.md`; `net.mjs <folder> 1000 local own`.
+- **From the playtest of 0.0.8** (B187, B192, B185, B186, B191, the PC): a raft run aground is rowed off (the oars
+  bear on the bed in shallow water) or shoved off by walking into it from the water; a gap in the sea shows dark haze,
+  not black; under a dry grey sky the grey band at the horizon is about half as tall; the sail goes over only when the
+  wind crosses its yard; the tiller stays where you leave it (saved, version 14). `tools/aground.mjs`; the log.
 - **The wash up the beach** (B179, the PC): each wash runs up the sand as a thin sheet with a ragged, lobed front
   (further up in some places, held back in others, new each wash), fingers and notches down to a few centimetres
   that change through the wash, a line of foam riding its front, and the water thinning to nothing over the sand

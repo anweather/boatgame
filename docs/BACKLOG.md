@@ -59,11 +59,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B77 | See past the sail: aboard, the sail goes see-through (dithered) where it blocks the way ahead, for your own view only (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B77-see-past-the-sail.md` |
 | B78 | Lightning lights its own cloud, not the whole sky, and no strobing when the game runs faster (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B78-lightning-not-the-whole-sky.md` |
 | B80 | Wading sounds like wading: a low swish and slosh in the shallows in place of the tinkling (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B80-wading-sounds-right.md` |
-| B187 | A beached boat can be got off the shore: rowing astern or a push (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B187-a-beached-boat-can-be-got-off.md` |
-| B192 | Black gaps in the waves seen from the deck, now and then (the user's playtest) | S | ready | builder (pc) | B178 |  | `docs/backlog/B192-black-gaps-in-the-near-waves.md` |
-| B185 | By day the horizon is not a uniform grey band: the sky and clouds reach down to the sea (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B185-the-day-horizon-not-a-grey-band.md` |
-| B186 | The sail does not flip-flop side to side (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B186-the-sail-does-not-flip-flop.md` |
-| B191 | The rudder stays where you leave it (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B191-the-rudder-stays-where-you-leave-it.md` |
+| B187 | A beached boat can be got off the shore: rowing astern or a push (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B187-a-beached-boat-can-be-got-off.md` |
+| B192 | Black gaps in the waves seen from the deck, now and then (the user's playtest) | S | done | builder (pc) | B178 |  | `docs/backlog/B192-black-gaps-in-the-near-waves.md` |
+| B185 | By day the horizon is not a uniform grey band: the sky and clouds reach down to the sea (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B185-the-day-horizon-not-a-grey-band.md` |
+| B186 | The sail does not flip-flop side to side (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B186-the-sail-does-not-flip-flop.md` |
+| B191 | The rudder stays where you leave it (the user's playtest) | S | done | builder (pc) |  |  | `docs/backlog/B191-the-rudder-stays-where-you-leave-it.md` |
 | B193 | Far foam sits on the waves you see, not on waves not drawn (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B193-far-foam-on-the-waves-you-see.md` |
 | B194 | The far clouds are not streaked (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B194-far-clouds-not-streaked.md` |
 | B196 | The fire's glow is a sphere only in haze, not on a clear night (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B196-the-fire-glows-only-in-haze.md` |
