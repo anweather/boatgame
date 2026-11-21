@@ -60,7 +60,7 @@ async function once(file, log) {
   rmSync(begun, { force: true });
   rmSync(file + '.new', { force: true });
   if (!from) await runGame(['-aboard', '-tour', begun, '-tour-start', ...(times ? ['-tour-times', times[0]] : []), ...small, '-logFile', log.replace(/(\.log)?$/, '-start.log')], { timeoutSeconds: 300 });
-  await runGame(['-tour', run, ...gameArgs, ...small, '-logFile', log], { timeoutSeconds: 900 });
+  await runGame(['-tour', run, ...gameArgs, ...small, '-logFile', log], { timeoutSeconds: 1500 });
   const start = from ? '' : read(begun) || '0 the start aboard: no line (the game did not write one)\n';
   writeFileSync(file + '.new', tourFile(commit(), start + read(run)));
   rmSync(run, { force: true });
