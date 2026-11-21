@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame : ISerializationCallbackReceiver
 {
-    public const int Version = 11;
+    public const int Version = 12;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -40,6 +40,8 @@ public class SaveGame : ISerializationCallbackReceiver
     public int raftCloth;
     public double loomSince;
     public int loomWoven;
+    public int canoeLogs, canoeLumps;
+    public double canoeLogsAt = -1.0, canoeLumpsAt = -1.0;
 
     public void OnBeforeSerialize() => weather = pace.Kept();
 

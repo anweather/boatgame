@@ -5420,3 +5420,32 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the Mac's Editor restart (step 0 of this session) helped some classes (CalmTests 258 s before,
   81 s after) but the full EditMode suite still took about 41 min (past `tests.mjs`'s 20 min wait); the PC's log
   says its suite takes about 20 min since the forest tests, so most of it is the suite's own growth.
+
+## B153 The village builds the canoe from what is brought (2026-11-20, Done, the Mac; in the batch with B180 and B152)
+
+- Did: a canoe yard of two trestles on the dry sand beside the village's dock (`CanoeBuild.Yard`, `CanoeYard`). On
+  the keeper it takes landed timber logs (B152) and lumps of resin let go on the village's shore, two and five, and
+  marks when the last of each came in; from those and the world's clock (`CanoeBuild.At`, core) every machine shows
+  the step: the logs waiting on the trestles, hollowing 6 hours, shaping 4, the shaped hull waiting empty for its
+  resin, sealing 2, launched. Launched, the village canoe (a `BoatDesign.Canoe` the scene builder adds, stowed
+  until then; the wrecked start now leaves it be) is laid afloat off the yard, the crew's to sail. Shared through
+  `NetWorld`, saved (version 12).
+- Proved: `CanoeBuildTests` (core and Editor, 4): the steps over the clock from the timber in at 1000 s and the
+  resin at 1200 s, an hour 50 s: waiting, hollowing from 0 h, shaping from 6 h, sealing from 10 h, launched at 12 h;
+  the shaped hull waits for late resin and is launched 2 hours after it; the same every run; the yard on dry sand
+  with water 12 to 14 m off it on seeds 1 to 3. `node tools/canoe.mjs --pictures` (Play mode): "canoe: as meant":
+  the yard empty and the canoe stowed; one log taken (one on the trestles), the second (hollowing); 3 hours on
+  hollowing 0.51; 8 hours on shaping 0.53; 14 hours on shaped 1.00 and waiting for resin; saved and loaded the
+  same; five lumps taken, sealing; 2 hours on launched, afloat 0.26 m over the sea 16 m from the yard, tilted 1
+  deg; the player boarded, sat, and the canoe sailed on its autopilot 104 m in 62 s (1.66 m/s), tilted at most 19
+  deg, the player still aboard; 0 errors. Pictures of each step from the beach:
+  `docs/backlog/pictures/B153/sheet.jpg`. Two players (`net.mjs <folder> 110 local canoe`, `Net/NetCanoeTest`):
+  at 190 moments of the shared clock both machines showed the same step, timber, resin and canoe (steps seen:
+  waiting, hollowing, shaping, sealing, launched), the launched canoe at most 0.10 m apart; the joiner ends seeing
+  it launched and afloat.
+- Not proved: the spec's "the quick scripted run's sailing line, on the canoe": the scripted run has no canoe line;
+  `canoe.mjs` sails it from beside the dock instead. How the steps look: plain shapes (a cylinder log, a dark
+  hollow, the canoe's own hull); the sealed hull is only darker. Who carries resin to the yard by hand (the tool
+  lets the lumps go there).
+- Layers: lint; compile and the scene rebuilt (`compile.mjs build`); the Editor's CanoeBuildTests; core
+  CanoeBuildTests; tools' tests (82); build and two players (above). The heavy checks once for the batch.

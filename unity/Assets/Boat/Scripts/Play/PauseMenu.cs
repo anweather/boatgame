@@ -541,6 +541,14 @@ public class PauseMenu : MonoBehaviour
                 save.loomSince = Loom.Instance.Since;
                 save.loomWoven = Loom.Instance.Woven;
             }
+            if (CanoeYard.Instance != null)
+            {
+                var yard = CanoeYard.Instance;
+                save.canoeLogs = yard.LogsIn;
+                save.canoeLumps = yard.LumpsIn;
+                save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? -1.0 : yard.LogsAt;
+                save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? -1.0 : yard.LumpsAt;
+            }
             if (raft != null)
             {
                 save.tiedTo = raft.TiedTo != null ? raft.TiedTo.Index : -1;
@@ -652,6 +660,7 @@ public class PauseMenu : MonoBehaviour
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved);
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
+        if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);
         yield return null;
         // You.
 

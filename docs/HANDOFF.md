@@ -301,6 +301,11 @@ Since the last handoff:
 - **The starting raft stays upright** (B134, the Mac): each boat is laid where it floats on the sea at its first
   physics step (`Boat.LayOnSea`, `HullWater.Afloat`), so a start under a swell's crest no longer throws the raft out
   of the water and over. The scripted run's line 0 starts a build aboard and fails the run if the raft tips to 15.
+- **The village builds the canoe** (B153, the Mac): two timber logs and five lumps of resin brought to the village's
+  shore are taken by its canoe yard beside the dock; over game hours the logs are hollowed, shaped, sealed and the
+  village canoe launched, the crew's to sail (`Land/CanoeBuild`, `Land/CanoeYard`; `tools/canoe.mjs`, `net.mjs ... canoe`).
+- **A raft no longer goes NaN when one of the crew steps ashore** (B180, the Mac): the host musters a crew mate as
+  its boat and place arrive, and weighs a place off the deck at its edge (`NetSailor.Muster`, `BoatWeight.OnDeck`).
 - **Timber and resin from the forest island** (B152, the Mac): a 6 m timber log lies beside each windfall; one
   player drags it (0.3 of walking), two lift it (0.75), it floats, and from aboard it is tied astern on a 5 m line
   and towed; brought ashore at the village it is landed (for B153). An empty hand at a resin tree gathers a lump,
