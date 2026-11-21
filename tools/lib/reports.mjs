@@ -621,3 +621,26 @@ export function haul(logs) {
     `haul: the paces the host had ${paces(onHost)}; the joiner ${paces(onJoiner)}`,
   ];
 }
+
+export function canoe(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CANOE clock=([\d.]+) \w+ step=(\w+) share=([\d.]+) timber=(\d+) resin=(\d+) canoe=(\w+) at=\(([-\d.]+),([-\d.]+)\)/.exec(l)).filter(Boolean).map((m) => [m[1], { step: m[2], share: parseFloat(m[3]), timber: +m[4], resin: +m[5], canoe: m[6], at: [parseFloat(m[7]), parseFloat(m[8])] }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['canoe: no NET CANOE lines'];
+  const did = linesOf(logs.host).filter((l) => /NET CANOE host /.test(l)).map((l) => /NET CANOE host (.*)$/.exec(l)[1]);
+  let both = 0, agree = 0, apart = 0;
+  const steps = new Set();
+  for (const [clock, j] of onJoiner) {
+    const h = onHost.get(clock);
+    if (!h) continue;
+    both++;
+    steps.add(h.step);
+    if (h.step === j.step && h.timber === j.timber && h.resin === j.resin && h.canoe === j.canoe) agree++;
+    if (h.canoe === 'afloat' && j.canoe === 'afloat') apart = Math.max(apart, Math.hypot(h.at[0] - j.at[0], h.at[1] - j.at[1]));
+  }
+  const last = [...onJoiner.values()].pop();
+  return [
+    `canoe: the host ${did.join('; ')}`,
+    `canoe: at ${both} moments of the shared clock on both machines: the same step, timber, resin and canoe at ${agree} (steps seen: ${[...steps].join(', ')}); the canoe afloat at most ${f(apart, 2)} m apart`,
+    `canoe: at the end the joiner sees ${last.step} with the canoe ${last.canoe}`,
+  ];
+}

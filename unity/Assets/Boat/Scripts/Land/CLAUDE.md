@@ -370,6 +370,28 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   a log into the water, the host tows it 500 m, the joiner drags it ashore at the village. `HaulTests`
   (core and Editor).
 
+### The village's canoe (B153, `CanoeBuild`, `CanoeYard`)
+
+- **The yard:** two trestles on the dry sand 14 m to the side of the dock's landward end (`CanoeBuild.Yard`:
+  the last ground 0.8 m up before water 1.2 m deep along the village's way to the sea; the yard 3 m back from
+  it), made by `Village`. On the keeper it takes a timber log the moment it is landed (B152) and a lump of resin
+  let go still on the village's shore, two and five (more are left lying), and marks when the second log and
+  the fifth lump came in (`LogsAt`, `LumpsAt`). `CANOE` lines in the log.
+- **The steps, from the world's clock** (`CanoeBuild.At`, core; an hour is the pace's day over 24): waiting (the
+  logs that are in on the trestles), hollowing for 6 hours from the second log (a log, its hollow growing), shaping
+  for 4 (the canoe's hull, widening), waiting shaped and empty for the resin if it is not in, sealing for 2 from
+  the later of the two (the hull dark), then launched: gone from the trestles and the **village canoe** (a
+  `BoatDesign.Canoe` in the scene, `CanoeYard.CanoeName`, stowed until then; the wrecked start leaves it alone)
+  laid afloat 4 m out past the yard's water, facing the sea, the crew's to sail. The village works while you
+  sail (D6): nothing needs anyone there.
+- Shared (`NetWorld`: what is in and when; the canoe's stowing and place as any boat's), saved (version 12:
+  `canoeLogs`, `canoeLumps`, `canoeLogsAt`, `canoeLumpsAt`, -1 for not yet).
+- `node tools/canoe.mjs [--pictures <folder>]` (Play mode): the yard empty, a log taken, both and the hollowing,
+  the clock moved on through it, the shaped hull waiting for resin, saved and loaded, five lumps taken, sealing,
+  launched afloat, then the player aboard sitting and the canoe sailed a minute on its autopilot.
+  `node tools/net.mjs <folder> 110 local canoe` (`Net/NetCanoeTest`): the host brings it all and moves the clock;
+  both machines' step held against each other. `CanoeBuildTests` (core and Editor).
+
 ### Sandcastles (B99, `Sandcastles`, `SandcastleBook`, `Moulds`)
 
 - **Scooping:** on foot on a beach, an empty hand held down looking at the

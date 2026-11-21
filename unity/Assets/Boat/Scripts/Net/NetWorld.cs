@@ -35,6 +35,9 @@ public class NetWorld : NetworkBehaviour
     readonly NetworkVariable<Quaternion> mastTurn = new(Quaternion.identity);
     readonly NetworkVariable<double> loomSince = new();
     readonly NetworkVariable<int> loomWoven = new();
+    readonly NetworkVariable<int> canoeHave = new();
+    readonly NetworkVariable<double> canoeLogsAt = new(double.NaN);
+    readonly NetworkVariable<double> canoeLumpsAt = new(double.NaN);
 
     NetworkList<LooseShared> loose;
     NetworkList<FlaxPull> pulls;
@@ -253,6 +256,14 @@ public class NetWorld : NetworkBehaviour
                 if (!loomSince.Value.Equals(loom.Since)) loomSince.Value = loom.Since;
                 if (loomWoven.Value != loom.Woven) loomWoven.Value = loom.Woven;
             }
+            var yard = CanoeYard.Instance;
+            if (yard != null)
+            {
+                int have = yard.LogsIn | (yard.LumpsIn << 4);
+                if (canoeHave.Value != have) canoeHave.Value = have;
+                if (!canoeLogsAt.Value.Equals(yard.LogsAt)) canoeLogsAt.Value = yard.LogsAt;
+                if (!canoeLumpsAt.Value.Equals(yard.LumpsAt)) canoeLumpsAt.Value = yard.LumpsAt;
+            }
             var mast = VillageMast.Instance;
             if (mast != null)
             {
@@ -287,6 +298,7 @@ public class NetWorld : NetworkBehaviour
         FollowLoose();
         if (Sandcastles.Instance != null) Sandcastles.Instance.Follow(heaps);
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
+        if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         GameClock.Speed = 1f;
         GameClock.Ahead = worldAhead.Value;

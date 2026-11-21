@@ -23,7 +23,7 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public static string SaveFile => Path.Combine(Application.persistentDataPath, "save.json");
-    public const int SaveVersion = 11;
+    public const int SaveVersion = 12;
 
     [System.Serializable]
     public class Save : ISerializationCallbackReceiver
@@ -59,6 +59,8 @@ public class PauseMenu : MonoBehaviour
         public int raftCloth;
         public double loomSince;
         public int loomWoven;
+        public int canoeLogs, canoeLumps;
+        public double canoeLogsAt = -1.0, canoeLumpsAt = -1.0;
 
         public void OnBeforeSerialize() => weather = pace.Kept();
 
@@ -643,6 +645,14 @@ public class PauseMenu : MonoBehaviour
                 save.loomSince = Loom.Instance.Since;
                 save.loomWoven = Loom.Instance.Woven;
             }
+            if (CanoeYard.Instance != null)
+            {
+                var yard = CanoeYard.Instance;
+                save.canoeLogs = yard.LogsIn;
+                save.canoeLumps = yard.LumpsIn;
+                save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? -1.0 : yard.LogsAt;
+                save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? -1.0 : yard.LumpsAt;
+            }
             if (raft != null)
             {
                 save.tiedTo = raft.TiedTo != null ? raft.TiedTo.Index : -1;
@@ -754,6 +764,7 @@ public class PauseMenu : MonoBehaviour
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.version >= 9, save.version >= 10, save.version >= 11);
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
+        if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);
         yield return null;
         // You.
 

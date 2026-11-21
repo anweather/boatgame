@@ -146,6 +146,7 @@ public class Village : MonoBehaviour
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeMoulds();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTimbers(seed);
+        CanoeYard.Make(plan, bark);
         var cast = Castaway.Instance;
         shrine = Shrine.Make(plan.path, seed, stone, wood, bark);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), bark, cast != null && cast.cloth != null ? cast.cloth : thatch, stone, smoke, seed);

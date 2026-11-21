@@ -640,6 +640,9 @@ and the sailing word follows once in brackets.
   island, with a raft to build from what washed up and the village's smoke to
   steer for.
 
+**Canoe yard**
+: Two trestles on the sand beside the village's dock where the village builds the canoe (B153, `Land/CanoeYard`) from two timber logs and five lumps of resin brought to its shore: hollowed, shaped, sealed and launched over game hours. The **village canoe** it launches is the crew's to sail.
+
 **Timber log**
 : A loose thing for both hands (B152, `Land/Haul`): a 6 m length of trunk, 0.6 m across and 240 kg, lying beside each windfall on the forest island's logs' slope. One player alone drags it, one end in the hands and the other trailing on the ground, at 0.3 of walking; two lift it, one at each end, at 0.75; in the water it floats, and a swimmer swims with it. Let go looking at it from aboard, it is **towed** astern on a 5 m line (slowing the boat and tugging at her stern in a sea); taken from the water or the land, it is cast off. Two logs build the canoe (B153).
 
