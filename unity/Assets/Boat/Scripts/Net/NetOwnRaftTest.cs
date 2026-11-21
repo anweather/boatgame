@@ -1,11 +1,14 @@
-// A test of a raft of one's own with two players (B182; tools/net.mjs <folder> 1000 local own), on both copies (-net-test-own; NetSession adds it). Both begin aboard the raft off the village; the host asks for a raft of its own, then the joiner for one (its ask goes to the host). The host sets a fresh wind by hand, hurries the game twice over and sails both rafts on opposite beam reaches (Autopilot) until they are 1 km apart, each player aboard their own, then back until they meet. Twice a second of the shared clock each copy logs a NET OWN line: where it has each own raft and who is aboard what; each saves a picture of the other's raft when they are 70 m apart.
+// A test of a raft of one's own with two players (B182; tools/net.mjs <folder> 1000 local own), on both copies (-net-test-own; NetSession adds it). Both begin aboard the raft off the village; the host asks for a raft of its own, then the joiner for one (its ask goes to the host). The host sets a fresh wind by hand, hurries the game twice over and sails both rafts on opposite beam reaches (Autopilot) until they are 1 km apart, each player aboard their own, then back until they meet. Twice a second of the shared clock each copy logs a NET OWN line: where it has each own raft and who is aboard what; each saves a picture of the other's raft when they are 70 m apart. Moored (B215; net.mjs ... moored, -net-test-moored): the host stays aboard the raft and the joiner walks onto the dock, boards a raft moored there and casts it off, making it theirs; sailed apart and back as before, then the host saves and loads with both aboard.
 using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
 public class NetOwnRaftTest : MonoBehaviour
 {
-    public const float Apart = 1000f, Met = 60f, PictureAt = 70f, Wind = 3f, Times = 2f;
+    public const float Apart = 1000f, MooredApart = 400f, Met = 60f, PictureAt = 70f, Wind = 3f, Times = 2f;
+
+    public bool moored;
+    float savedAt = -1f, loadedAt = -1f;
 
     double nextLog;
     int step;
@@ -22,7 +25,8 @@ public class NetOwnRaftTest : MonoBehaviour
         var own = OwnRafts.Instance;
         if (Net == null || !Net.IsListening || s == null || own == null || own.rafts.Length < 2 || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
         bool host = Net.IsServer;
-        Boat a = own.rafts[0], b = own.rafts[1];
+        Boat a = moored ? TheRaft() : own.rafts[0], b = own.rafts[1];
+        if (a == null) return;
         float apart = Vector3.Distance(Flat(a.transform.position), Flat(b.transform.position));
         if (GameClock.Now >= nextLog && GameClock.Time > 8f)
         {
@@ -31,6 +35,21 @@ public class NetOwnRaftTest : MonoBehaviour
             var q = b.transform.position;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN clock={0:0.0} {1} a=({2:0.00},{3:0.00},{4:0.00}) b=({5:0.00},{6:0.00},{7:0.00}) shown={8}{9} apart={10:0.0} on={11} times={12:0.0}",
                 System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", p.x, p.y, p.z, q.x, q.y, q.z, a.Stowed ? 0 : 1, b.Stowed ? 0 : 1, apart, s.boat != null ? s.boat.name.Replace(' ', '_') : "none", GameClock.Multiplier));
+        }
+        if (moored && step == 0)
+        {
+            if (host && b.TiedTo == null && b.Crew.Count > 0) step = 1;
+            if (host || GameClock.Time < 18f || b.TiedTo == null) return;
+            var village = Village.Instance;
+            if (village == null) return;
+            var plan = IslandPlan.Home(village.seed);
+            var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
+            s.Strand(new Vector3(plan.dockFrom.x, 1.1f, plan.dockFrom.y) + way * (plan.dockLength * 0.7f), Quaternion.LookRotation(way).eulerAngles.y);
+            s.Board(b);
+            b.MakeFast(null, 0f);
+            Debug.Log("NET OWN the joiner walks onto the dock, boards " + b.name + " and casts it off");
+            step = 1;
+            return;
         }
         if (step == 0 && host && GameClock.Time > 12f)
         {
@@ -62,7 +81,7 @@ public class NetOwnRaftTest : MonoBehaviour
             s.TestLook(null);
         }
         if (!host) return;
-        if (step == 1 && GameClock.Time > 28f && !a.Stowed && !b.Stowed && own.Book.OwnerOf(0) != null && own.Book.OwnerOf(1) != null)
+        if (step == 1 && GameClock.Time > 28f && !a.Stowed && !b.Stowed && (moored || own.Book.OwnerOf(0) != null) && own.Book.OwnerOf(1) != null)
         {
             if (Sky.Instance != null) Sky.Instance.driveSea = false;
             var sea = Sea.Instance;
@@ -71,6 +90,14 @@ public class NetOwnRaftTest : MonoBehaviour
             w.windToward = new Vector2(0f, -1f);
             w.gusts = 0f;
             sea.weather = w;
+            if (moored)
+            {
+                var village = Village.Instance;
+                var plan = IslandPlan.Home(village.seed);
+                var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
+                own.Lay(b, village.DockHead + way * 30f, Quaternion.LookRotation(way, Vector3.up));
+                Debug.Log("NET OWN the host tows the joiner's raft clear of the dock, 30 m off its head");
+            }
             Sail(a, 90f);
             Sail(b, -90f);
             GameClock.SetMultiplier(Times);
@@ -78,7 +105,7 @@ public class NetOwnRaftTest : MonoBehaviour
             step = 2;
             return;
         }
-        if (step == 2 && apart > Apart)
+        if (step == 2 && apart > (moored ? MooredApart : Apart))
         {
             Sail(a, -90f);
             Sail(b, 90f);
@@ -96,8 +123,38 @@ public class NetOwnRaftTest : MonoBehaviour
                 GameClock.SetMultiplier(1f);
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN met again, {0:0} m apart (closest {1:0} m)", apart, closest));
                 step = 4;
+                savedAt = GameClock.Time + 5f;
             }
         }
+        if (moored && step == 4 && GameClock.Time > savedAt)
+        {
+            FindFirstObjectByType<PauseMenu>().SaveNow();
+            Debug.Log("NET OWN the host saves: " + Who(a, b));
+            step = 5;
+            loadedAt = GameClock.Time + 5f;
+            return;
+        }
+        if (moored && step == 5 && GameClock.Time > loadedAt)
+        {
+            FindFirstObjectByType<PauseMenu>().LoadNow();
+            Debug.Log("NET OWN the host loads");
+            step = 6;
+            loadedAt = GameClock.Time + 6f;
+            return;
+        }
+        if (moored && step == 6 && GameClock.Time > loadedAt)
+        {
+            Debug.Log("NET OWN after the load: " + Who(a, b));
+            step = 7;
+        }
+    }
+
+    static string Who(Boat a, Boat b) => $"{a.name} has {a.Crew.Count} aboard, {b.name} {b.Crew.Count}, its owner {OwnRafts.Instance.Book.OwnerOf(1) ?? "none"}";
+
+    static Boat TheRaft()
+    {
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft) return b;
+        return null;
     }
 
     static Vector3 Flat(Vector3 p) => new(p.x, 0f, p.z);

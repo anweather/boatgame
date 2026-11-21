@@ -41,7 +41,7 @@ public class NetBoat : NetworkBehaviour
         {
             // No session (playing alone, or after leaving one): the boat is this machine's own to run.
             // (Netcode's rigidbody holds a body still until it is spawned.)
-            if (Boat.Body != null && Boat.Body.isKinematic && !Boat.Stowed) Boat.Body.isKinematic = false;
+            if (Boat.Body != null && Boat.Body.isKinematic && !Boat.Stowed && !Boat.Resting) Boat.Body.isKinematic = false;
             return;
         }
         if (Boat.Sail == null) return;

@@ -126,6 +126,17 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   it and has the joiner board. A spare is a raft as any other (floated by the host, sailed by whoever is
   aboard); `Boat.IsTheRaft` (an awash design that is not a spare) is how the game, the tools and the tests find
   *the* raft. `OwnRaftTests` (core); `net.mjs <folder> 1000 local own` (`../Net/CLAUDE.md`).
+- **Moored at the village dock (B215):** two of the spares (`OwnRaftPlan.Moored`, "Own raft 2" and "3") lie from the
+  start on the side of the dock away from the canoe's yard, one behind the other with 1.5 m between: one along the walk just short of the head, its bow shoreward to the walk's
+  post, the other beside the head, its bow to the head's corner post (`OwnRaftPlan.Moorings`, slid out to water 0.5 m under each corner), laid by
+  `OwnRafts.Moor` once the village stands and again on a load for any not in the save. Untied with someone aboard by a
+  player who owns none, it becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off"). The debug panel's ask takes a
+  stowed spare first (`OwnRaftBook.Take`'s `rather`). **Resting (B197's rule kept):** a moored raft rests
+  (`Boat.Rest`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
+  slope (`Boat.Ride`, five heights a step), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
+  something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
+  tied, empty and still. Only the host rests a boat (a copy is moved by the host). `landing.mjs moored`;
+  `net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).
 - **Spares and stowing:** `Boat.Spare`, `HasSpare` (the raft starts with no
   spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.
 - **Laid on the sea at the start (B134):** at its first physics step a lone boat

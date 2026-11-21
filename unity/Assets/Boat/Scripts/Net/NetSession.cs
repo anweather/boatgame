@@ -117,6 +117,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-sand-hands") >= 0) gameObject.AddComponent<NetSandHandsTest>();
         if (Array.IndexOf(args, "-net-test-hurry") >= 0) gameObject.AddComponent<NetHurryTest>();
         if (Array.IndexOf(args, "-net-test-own") >= 0) gameObject.AddComponent<NetOwnRaftTest>();
+        if (Array.IndexOf(args, "-net-test-moored") >= 0) gameObject.AddComponent<NetOwnRaftTest>().moored = true;
         if (Array.IndexOf(args, "-net-test-haul") >= 0) gameObject.AddComponent<NetHaulTest>();
         if (Array.IndexOf(args, "-net-test-canoe") >= 0) gameObject.AddComponent<NetCanoeTest>();
         if (Array.IndexOf(args, "-net-test-prints") >= 0) gameObject.AddComponent<NetPrintsTest>();

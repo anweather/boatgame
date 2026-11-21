@@ -211,19 +211,19 @@ public class Village : MonoBehaviour
         dock.SetPositionAndRotation(from, turn);
         // The walk and the head: boards, solid.
         Box(dock, "Walk", wood, new Vector3(0f, -0.06f, length * 0.5f), new Vector3(dockWidth, 0.12f, length), true);
-        Box(dock, "Head", wood, new Vector3(0f, -0.06f, length + 1.3f), new Vector3(7f, 0.12f, 2.6f), true);
+        Box(dock, "Head", wood, new Vector3(0f, -0.06f, length + 1.3f), new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 0.12f, 2.6f), true);
         DockHead = from + toSea * (length + 1.3f);
         // Below the boards, unseen: what a hull lies against. The boards stand a metre above the water and the
         // piles are drawn only, so a raft slid in under the head and the view went into its boards (B03).
         Fend(dock, "Under the walk", new Vector3(0f, -1.3f, length * 0.5f), new Vector3(dockWidth, 2.4f, length));
-        Fend(dock, "Under the head", new Vector3(0f, -1.3f, length + 1.3f), new Vector3(7f, 2.4f, 2.6f));
+        Fend(dock, "Under the head", new Vector3(0f, -1.3f, length + 1.3f), new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 2.4f, 2.6f));
         // Posts down to the bed, a pair every three metres; the head's corners stand above the deck.
         for (float z = 1.5f; z < length; z += 3f)
             for (int side = -1; side <= 1; side += 2)
                 Pile(plan, dock, new Vector3(side * (dockWidth * 0.5f - 0.1f), 0f, z), 0.15f);
         for (int i = 0; i < 4; i++)
         {
-            var at = new Vector3(i % 2 == 0 ? -3.4f : 3.4f, 0f, length + (i < 2 ? 0.1f : 2.5f));
+            var at = new Vector3(i % 2 == 0 ? -OwnRaftPlan.HeadPostOut : OwnRaftPlan.HeadPostOut, 0f, length + (i < 2 ? 0.1f : OwnRaftPlan.HeadPostAlong));
             var pile = Pile(plan, dock, at, i < 2 ? 0.15f : 1.9f);
             if (i >= 2)
             {
@@ -235,7 +235,7 @@ public class Village : MonoBehaviour
         // Two more along the walk's seaward half, 0.6 m above the boards, one a side.
         for (int side = -1; side <= 1; side += 2)
         {
-            var at = new Vector3(side * (dockWidth * 0.5f + 0.15f), 0f, length * 0.72f);
+            var at = new Vector3(side * (dockWidth * 0.5f + OwnRaftPlan.PostOut), 0f, length * OwnRaftPlan.WalkPost);
             TiePost(Pile(plan, dock, at, 0.6f), dock.TransformPoint(at), 0.6f);
         }
     }

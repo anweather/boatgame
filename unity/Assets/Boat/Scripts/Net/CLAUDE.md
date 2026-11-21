@@ -99,6 +99,9 @@ stops only this clone's build, by its path, never another clone's.
   Prints, by the shared clock, how far apart the two machines had each raft, how far the rafts got from each
   other, and who ended on what; each saves a picture of the other's raft 70 m off
   (`host-sees-the-joiners-raft.png`, `joiner-sees-the-hosts-raft.png`).
+- `moored` (1000, B215): the same with the host aboard the raft and the joiner walking onto the village dock,
+  boarding a raft moored there (`OwnRaftPlan.Moored`) and casting it off, so it becomes theirs; the host tows it 30 m off the dock's head (the autopilot cannot get it out from beside the dock) before both sail 400 m apart and back; after they meet
+  again the host saves and loads with both aboard (the NET OWN lines say who is aboard what after the load).
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

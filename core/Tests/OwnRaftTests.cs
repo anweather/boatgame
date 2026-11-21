@@ -1,4 +1,4 @@
-// A raft of one's own (B182, OwnRaftPlan): laid beside a player on deep enough water, or at the nearest such water off the shore they stand on, never on the sand; and each owner keeps their own raft, a second asking gets the same one, none is given twice.
+// A raft of one's own (B182, OwnRaftPlan): laid beside a player on deep enough water, or at the nearest such water off the shore they stand on, never on the sand; two moored along the village dock for a player to take (B215); and each owner keeps their own raft, a second asking gets the same one, none is given twice, the stowed ones first.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -49,5 +49,47 @@ public class OwnRaftTests
         Assert.AreEqual(1, book.Take("client 3"));
         book.Clear();
         Assert.AreEqual(-1, book.Of("host"));
+    }
+
+    [Test]
+    public void AskedForARaftTheStowedOnesGoFirst()
+    {
+        var book = new OwnRaftBook(3);
+        Assert.AreEqual(0, book.Take("host", i => i == 0));
+        Assert.AreEqual(1, book.Take("client 1", i => i == 0), "none stowed left: a moored one");
+    }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    [TestCase(5)]
+    [TestCase(6)]
+    [TestCase(7)]
+    [TestCase(8)]
+    public void TwoLieMooredAlongTheVillageDock(int seed)
+    {
+        var plan = IslandPlan.Home(seed);
+        const float width = 2.4f, length = 4f, beam = 2.4f, deep = OwnRaftPlan.MooredDeep;
+        var spots = OwnRaftPlan.Moorings(plan.dockFrom, plan.villageWay, plan.dockLength, width, length, beam, plan.Height, 0f);
+        Assert.AreEqual(OwnRaftPlan.Moored.Length, spots.Length);
+        var way = plan.villageWay.normalized;
+        var side = new Vector2(way.y, -way.x);
+        foreach (var m in spots)
+        {
+            var rel = m.at - plan.dockFrom;
+            float along = Vector2.Dot(rel, way), across = Vector2.Dot(rel, side);
+            bool besideTheHead = along + length * 0.5f > plan.dockLength;
+            Assert.That(-across - beam * 0.5f, Is.GreaterThan(besideTheHead ? OwnRaftPlan.HeadHalfWidth : width * 0.5f), "clear of the walk and the head, on the side away from the canoe's yard");
+            foreach (var end in new[] { -0.5f, 0.5f })
+                foreach (var edge in new[] { -0.5f, 0.5f })
+                {
+                    float ground = plan.Height(m.at + m.facing * (end * length) + side * (edge * beam));
+                    Assert.That(ground, Is.LessThan(-deep), $"afloat at each corner (seed {seed}: {ground:0.00})");
+                }
+            Assert.That((m.at + m.facing * (length * 0.5f) - m.post).magnitude, Is.LessThan(6f), "the bow within the mooring rope's reach of its post");
+            TestContext.Out?.WriteLine($"seed {seed}: moored at {along:0.0} m along the dock of {plan.dockLength:0.0}, {-across:0.0} m off it, the ground {plan.Height(m.at):0.00} m");
+        }
+        Assert.That((spots[0].at - spots[1].at).magnitude, Is.GreaterThan(length + 1f), "one behind the other along the dock, a metre and more between them");
     }
 }

@@ -7070,3 +7070,35 @@ entry is in `docs/backlog/README.md`.
   places go on the wire (the spec said nothing more on the wire, but another machine cannot dig the same sand
   without them).
 - For the user: does the right hand on the mouse feel right, and are 0.5 litre handfuls the right size?
+## B215 Rafts moored at the village dock, for a second player to take (2026-11-21, Done, the PC)
+- Did: two of B182's three spare rafts ("Own raft 2" and "3") now lie at the village dock from the start, built and
+  rigged, tied by their mooring ropes, on the side of the dock away from the canoe's yard: one along the walk just
+  short of the head (its bow to the walk's post), the other beside the head (its bow to the head's corner post), 1.5 m
+  between them so they do not knock together (`OwnRaftPlan.Moorings`, slid out until there is 0.5 m of water under
+  every corner; `OwnRafts.Moor`). A player walks aboard one, unties its mooring rope as any boat's, and it is theirs
+  (`OwnRafts.Update`, "OWN RAFT n cast off ... theirs"), shared and saved as B182's and B184's own rafts are; a load
+  moors again any not in the save. The debug panel's "a raft of my own" takes the stowed spare first. A moored raft
+  nobody is on rests (`Boat.Rest`, B197's rule kept): its hull off, its body kinematic, laid each physics step on the
+  sea's height and slope where it lies (five heights a step), its sail not shaped; it stirs (`Boat.Stir`) when someone
+  is aboard, something lies on it, it is untied, shoved or struck by a moving body, and an own raft rests again after
+  15 s tied, empty and still. No new button (D7). The glossary's **Own raft** says it is a way to play now.
+- Proved: `OwnRaftTests` (core, 13 passed): on seeds 1 to 8 both moorings clear of the walk and the head, afloat at
+  every corner (0.5 m or more), the bows within the mooring rope's reach (6 m) of their posts, a metre and more
+  apart; the stowed raft asked for first. `node tools/landing.mjs moored` (seed 1): at the start Own raft 2 at
+  (155.4, 327.4) tied to post 2 and Own raft 3 at (160.5, 330.5) tied to post 0, both resting; the player boards Own
+  raft 2 (it stirs, the other stays resting), casts it off: owner "client 0"; saved, the raft laid 100 m off and the
+  player put ashore, loaded: aboard Own raft 2, 0.12 m from where it was saved, Own raft 3 still moored. Two players
+  (`net.mjs <folder> 1000 local moored`, the build before the last spacing): the joiner walks onto the dock, boards Own
+  raft 2 and casts it off ("cast off from the dock by client 1: theirs"); the host aboard the raft; both sailed apart
+  on beam reaches: over 3906 moments of the shared clock the host's raft at most 1.10 m apart on the two machines, the
+  joiner's 1.02 m, 1384 m between the rafts; at the end the host on the raft and the joiner on Own raft 2. Picture:
+  `docs/backlog/pictures/B215/dock-moored.jpg`.
+- Layers: lint, compile, the core's `OwnRaftTests`, `landing.mjs moored`, two players; the batch's (below).
+- Not proved: the first two-player run did not come back together within its 1000 s (1000 m apart at twice the
+  speed was too far), so the save and load with both aboard was not reached there; the test now sails them 400 m
+  apart and the batch's run carries it. The autopilot cannot get a raft out from beside the dock, so the test tows
+  the joiner's raft 30 m off the head first: a player rows or poles it off (B187).
+- Found on the way: an own raft's mooring is not in the save (`SaveGame.OwnRaft` has no tie): an own raft tied up
+  when saved loads untied where it was. A row for a save version that keeps it.
+- For the user: is the side away from the canoe's yard the right one, and should a raft someone has taken and brought
+  back be moored again for the next player (now it stays theirs)?

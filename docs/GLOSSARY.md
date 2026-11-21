@@ -417,11 +417,12 @@ and the sailing word follows once in brackets.
   port (B200).
 
 **Own raft** (a raft of one's own)
-: A debug shortcut for playtests of two players apart (B182, `OwnRafts`): the debug panel's "a raft of my own"
-  lays a built raft, rigged, on the water beside the player who presses it (or at the nearest water deep
-  enough off the shore they stand on) and puts them aboard; pressed again it brings that same raft back.
-  Three spares in the scene, one a player; each floated and sailed as any raft; kept in a save with its owner.
-  Not yet a way to play: who owns what is the story's, later.
+: A raft for a second player (B182, B215, `OwnRafts`). Two lie moored at the village dock, built and rigged, tied
+  one behind the other along its far side from the canoe's yard: a player walks aboard one, unties its mooring rope and sails it as any raft, and cast off
+  by a player who has none it becomes theirs, kept in a save with them. The debug panel's "a raft of my own" still
+  lays one beside the player who presses it (the third spare first) and brings the same one back when pressed again.
+  Three spares in the scene, one a player. A moored raft nobody is aboard rests on the water (riding the waves
+  without working its hull) until someone boards it, unties it or strikes it.
 
 **Paddle**
 : The village canoe's oar (B155): held in a hand over the side, it drives the canoe as an oar does a raft (W/S;

@@ -66,9 +66,69 @@ public class Boat : MonoBehaviour
     readonly List<Renderer> hidden = new();
     readonly List<Collider> unsolid = new();
 
+    public bool Resting { get; private set; }
+    public const float RestAfter = 15f, RestStill = 0.3f;
+    Vector3 restAt;
+    float restYaw, restAfloat, stillSince = -1f;
+    int restShown;
+    bool wakeAsked;
+
+    public void Rest()
+    {
+        if (Stowed || remote || LashedTo != null || Body == null) return;
+        Weigh();
+        Resting = true;
+        restAt = transform.position;
+        restYaw = transform.eulerAngles.y;
+        restAfloat = Hull != null && Hull.Water.Loaded ? Hull.Water.Afloat(Body.mass) : 0f;
+        restShown = 0;
+        wakeAsked = false;
+        if (Hull != null) Hull.enabled = false;
+        Body.isKinematic = true;
+    }
+
+    public void Stir()
+    {
+        stillSince = -1f;
+        if (!Resting) return;
+        Resting = false;
+        wakeAsked = false;
+        if (Hull != null) Hull.enabled = true;
+        if (Body != null && !remote && !Stowed)
+        {
+            Body.isKinematic = false;
+            Body.linearVelocity = Vector3.zero;
+            Body.angularVelocity = Vector3.zero;
+        }
+    }
+
+    bool Roused => wakeAsked || Crew.Count > 0 || Cargo.Count > 0 || TiedTo == null || shoves.Count > 0;
+
+    void Ride(Sea sea)
+    {
+        var at = restAt;
+        at.y = sea.HeightAt(at) + restAfloat;
+        Body.MovePosition(at);
+        Body.MoveRotation(Level(sea, at, Quaternion.Euler(0f, restYaw, 0f)));
+    }
+
+    void RestWhenStill()
+    {
+        if (!ownRaft || TiedTo == null || Crew.Count > 0 || Cargo.Count > 0 || Body.isKinematic
+            || Body.linearVelocity.magnitude > RestStill || Body.angularVelocity.magnitude > RestStill)
+        {
+            stillSince = -1f;
+            return;
+        }
+        if (stillSince < 0f) stillSince = GameClock.Time;
+        else if (GameClock.Time - stillSince > RestAfter) Rest();
+    }
+
     public void Stow(bool stow)
     {
         if (stow == stowed) return;
+        Resting = false;
+        stillSince = -1f;
         stowed = stow;
         if (stow)
         {
@@ -283,6 +343,15 @@ public class Boat : MonoBehaviour
             return;
         }
         if (remote) return;
+        if (Resting)
+        {
+            if (!Roused)
+            {
+                Ride(sea);
+                return;
+            }
+            Stir();
+        }
         if (LashedTo == null)
         {
             Weigh();
@@ -311,6 +380,7 @@ public class Boat : MonoBehaviour
         if (Step.Step(design, row, throttle, steer, bailing, manned, dt)) BreakMast();
         TakeShoves();
         if (TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
+        RestWhenStill();
     }
 
     // The craft's weight and balance: every hull's own, the water in each, the beams. A lone boat's
@@ -549,6 +619,7 @@ public class Boat : MonoBehaviour
 
     void Touch(Collision hit)
     {
+        if (Resting && hit.rigidbody != null && !hit.rigidbody.isKinematic) wakeAsked = true;
         if (hit.rigidbody != null) return; // another boat: the beams' business
         if (GameClock.Time - touchedAt > 0.5f)
         {
@@ -677,6 +748,11 @@ public class Boat : MonoBehaviour
     {
         using var cost = Cost.Of("Boat.LateUpdate");
         if (Stowed) return;
+        if (Resting && !remote && restShown++ > 5)
+        {
+            ShowPainter();
+            return;
+        }
         ShowBilge();
         ShowAnchor();
         ShowPainter();

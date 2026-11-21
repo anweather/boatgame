@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The first landing checked in play (B39): a game begun at the start, the raft laid on the first crossing's line short of the village, sailed at the dock in the starting wind until the gust takes its mast. save saves between the mast breaking and landing, goes to the open sea's skip point and loads; sign takes pictures of the warning sign coming from astern. Both drive Play mode in the open Editor.
+// The first landing checked in play (B39): a game begun at the start, the raft laid on the first crossing's line short of the village, sailed at the dock in the starting wind until the gust takes its mast. save saves between the mast breaking and landing, goes to the open sea's skip point and loads; own and moored (B184, B215) one's own raft saved and loaded; sign takes pictures of the warning sign coming from astern. Both drive Play mode in the open Editor.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
@@ -14,6 +14,11 @@ node tools/landing.mjs own
     aboard one's own raft (B184): the debug panel's "a raft of my own" asked off the village, sailed 20 s, saved; the
     raft laid 100 m away and the player put ashore; the save loaded: whether the player is aboard their own raft,
     where, and how far it is from where it was saved (the save folder is put back after)
+node tools/landing.mjs moored [<folder>]
+    the rafts moored at the village dock (B215): where each lies, tied to which post, resting; a picture of the dock
+    (with a folder); the player put on the dock, boards the inner one, casts it off and rows it astern 20 s: whose it
+    is now, and the other still moored; saved; the raft laid 100 m away and the player put ashore; the save loaded:
+    aboard it, and the other moored again (the save folder is put back after)
 node tools/landing.mjs sign <folder> [--from 135] [--every 1]
     the same sail at the dock, the view looking astern from the raft: a picture every so many seconds of game time
     from the warning sign's start until the gust has passed (the folder gets them, and sheet.png if python is there)`;
@@ -109,6 +114,54 @@ Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f);
   }
 }
 
+async function moored(folder) {
+  const kept = setAside();
+  const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var s = Sailor.Mine; var t = "aboard " + (s.boat == null ? "nothing" : s.boat.name);
+for (int i = 0; i < o.rafts.Length; i++) { var r = o.rafts[i]; t += string.Format(inv, " | {0}{1} at ({2:0.0}, {3:0.0}){4}{5}, owner {6}", r.name, r.Stowed ? " stowed" : "", r.transform.position.x, r.transform.position.z,
+r.TiedTo != null ? " tied to post " + r.TiedTo.Index : "", r.Resting ? " resting" : "", o.Book.OwnerOf(i) ?? "none"); }
+return t;`;
+  try {
+    await editor.ready();
+    if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
+    await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
+    await editor.until('return OwnRafts.Instance.rafts[1].Resting;', { seconds: 30, what: 'the rafts moored' });
+    console.log(`at the start: ${editor.text(await editor.evaluate(state))}`);
+    await editor.evaluate(`var r = OwnRafts.Instance.rafts[1]; var p = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(p.villageWay.x, 0f, p.villageWay.y).normalized;
+var at = new UnityEngine.Vector3(p.dockFrom.x, 1.1f, p.dockFrom.y) + way * (p.dockLength * 0.45f);
+Sailor.Mine.Strand(at, UnityEngine.Quaternion.LookRotation(way).eulerAngles.y);
+Sailor.Mine.TestLook(() => OwnRafts.Instance.rafts[1].transform.position + (OwnRafts.Instance.rafts[2].transform.position - OwnRafts.Instance.rafts[1].transform.position) * 0.5f); return 1;`);
+    await editor.seconds(3);
+    if (folder) {
+      mkdirSync(path.resolve(folder), { recursive: true });
+      await editor.capture(path.join(path.resolve(folder), 'dock-moored.png'));
+      console.log(`picture: ${path.join(folder, 'dock-moored.png')}`);
+    }
+    console.log(`the player on the dock 3 s: ${editor.text(await editor.evaluate(state))}`);
+    await editor.evaluate('Sailor.Mine.TestLook(null); var r = OwnRafts.Instance.rafts[1]; Sailor.Mine.Board(r); return 1;');
+    await editor.seconds(2);
+    console.log(`boarded, still tied: ${editor.text(await editor.evaluate(state))}`);
+    await editor.evaluate('var r = OwnRafts.Instance.rafts[1]; r.MakeFast(null, 0f); r.Oars.port = -1f; r.Oars.starboard = -1f; return 1;');
+    await editor.seconds(20);
+    await editor.evaluate('var r = OwnRafts.Instance.rafts[1]; r.Oars.port = 0f; r.Oars.starboard = 0f; return 1;');
+    console.log(`cast off and rowed astern 20 s: ${editor.text(await editor.evaluate(state))}`);
+    const where = 'var r = OwnRafts.Instance.rafts[1]; return r.transform.position.x + "," + r.transform.position.z;';
+    const saved = editor.text(await editor.evaluate(where)).split(',').map(Number);
+    await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
+    await editor.evaluate(`var r = OwnRafts.Instance.rafts[1]; OwnRafts.Instance.Lay(r, r.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), r.transform.rotation);
+Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f); return 1;`);
+    await wait(1500);
+    console.log(`moved away: ${editor.text(await editor.evaluate(state))}`);
+    await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
+    await wait(4000);
+    console.log(`the save loaded: ${editor.text(await editor.evaluate(state))}`);
+    const back = editor.text(await editor.evaluate(where)).split(',').map(Number);
+    console.log(`the raft taken is ${Math.hypot(back[0] - saved[0], back[1] - saved[1]).toFixed(2)} m from where it was saved`);
+  } finally {
+    await stop();
+    putBack(kept);
+  }
+}
+
 async function sign(folder) {
   const out = path.resolve(folder);
   mkdirSync(out, { recursive: true });
@@ -135,6 +188,7 @@ try {
   await take(`landing.mjs ${mode}`);
   if (mode === 'save') await save();
   else if (mode === 'own') await own();
+  else if (mode === 'moored') await moored(args[1]);
   else if (mode === 'sign') await sign(args[1] ?? 'sign');
   else { console.log(usage); process.exit(1); }
 } catch (e) {
