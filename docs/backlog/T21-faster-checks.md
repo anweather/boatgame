@@ -26,6 +26,10 @@ driving (the Mac ten times) and has hung twice for 20 min before being killed.
 4. The core's long tests run in parallel where they share nothing (NUnit `Parallelizable` by fixture), if
    that keeps every printed table identical.
 
+5. The heavy layers once a batch of tasks, then bisect on a regression (the user, 2026-11-20; the rule is in
+   `docs/backlog/README.md`, "Unity tasks in a batch too"): `tools/` gains whatever makes that quick, for
+   example a script that runs a named check at each stacked task's commit and says the first that fails.
+
 ## Done when
 
 - The Editor's default run timed before and after on the PC, its class count both ways; `--all` still

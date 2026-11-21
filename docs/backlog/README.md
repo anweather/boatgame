@@ -124,6 +124,19 @@ test that fails only in the Editor's runner, a csproj listing) is fixed in its o
 Core tests print with `TestContext.Out?.WriteLine`, never `TestContext.WriteLine` (it throws in the
 Editor's runner, `tools/tests.cs`, but passes in `dotnet test`; `node tools/lint.mjs` fails it).
 
+### Unity tasks in a batch too (the user, 2026-11-20: "merge multiple things then bisect if we regress")
+
+A Unity builder given several tasks builds each on its own branch with its own proof (its **Done when**, the
+tests of the classes it touches, its pictures and its frame rate), but runs the heavy layers **once for the
+batch**, not once per task: stack the finished tasks one commit (or merge) each onto the tip, then run the
+full EditMode suite, `dotnet test core` and its long set, the quick and full scripted runs and two players on
+the whole. All pass: push the lot and set each done. A regression: **bisect** over the stacked tasks
+(`git bisect` with the check that failed, or drop half and check again) until the task at fault is found;
+push the tasks before it, fix that one or hand it back, and go on. Each task keeps its own commit and its
+own LOG.md entry, so a later bisect lands on one task. A rebase over another machine's merge before the
+batch's checks costs nothing extra; one after them needs only compile and the quick run unless game code
+came in.
+
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is
