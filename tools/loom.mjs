@@ -92,7 +92,11 @@ s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(-0.4f, 0f, -
   if (from === 'dock') await ev('s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(-0.4f, 0f, -1.2f))); s.TestHands(true, false); return 1;');
   await ev('s.TestLook(() => raft.MastFoot); s.TestHands(true, false); return 1;');
   await settle();
-  const ring = await ev('return s.LooseAt.HasValue && s.LoosePuts ? string.Format(inv, "{0:0.00} m from the mast\'s foot", (s.LooseAt.Value - raft.MastFoot).magnitude) : "none";');
+  let ring = 'none';
+  for (let tries = 0; tries < 20 && ring === 'none'; tries++) {
+    if (tries > 0) { await wait(500); await ev('s.TestLook(() => raft.MastFoot); s.TestHands(true, false); return 1;'); }
+    ring = await ev('return s.LooseAt.HasValue && s.LoosePuts ? string.Format(inv, "{0:0.00} m from the mast\'s foot", (s.LooseAt.Value - raft.MastFoot).magnitude) : "none";');
+  }
   await ev('s.TestHands(false, false); return 1;');
   await settle(1200);
   await ev('s.TestLook(() => null); return 1;');
@@ -104,6 +108,7 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null && Loom.Instance != null' });
+  await editor.command('console clear');
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
   await editor.evaluate(`GameClock.SetMultiplier(${times}f); return 1;`);

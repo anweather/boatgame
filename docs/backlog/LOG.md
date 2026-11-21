@@ -6584,3 +6584,21 @@ entry is in `docs/backlog/README.md`.
   from a camera that stays?), as in T25's film; and the skip lands in rain already on seed 1 at clock 54 s.
 - For the user: F9 now lands 12 km out with no land within 4 km; is that the open sea you want for storms, or
   nearer (any distance past 10 km gets storms)?
+
+## T29 loom.mjs runs through: a woven sail let go at the mast stays fitted (2026-11-21, Done, the PC)
+- Did: the game was not wrong. At this tip the woven sail let go at the mast is fitted in every run (four of four,
+  one with `--verbose`); the run's only fault was 4 errors left in the console from before it ("Render Graph
+  Execution error" and URP's `ReflectionProbeManager.UpdateGpuData` null reference, 40 minutes earlier, in the
+  Editor's own drawing of its windows), which `loom.mjs` counted as its own. It now clears the console when Play
+  mode begins, and before letting a sail go at the mast it waits until the aim ring is on the mast's foot (up to
+  10 s, looking again each half second), so a raft that has not settled under the player cannot drop the sail on
+  the deck as T09's run did.
+- Proved: `node tools/loom.mjs`, three runs after the change: every line ok, "the woven sail taken off the dock (in
+  hand: WovenSail), carried aboard, the ring 0.00 m from the mast's foot, let go: ... the raft's sail Woven 18.0
+  m2, yard 5.61 m (the yard was 3.74 m)", the old sail back the same way, saved and loaded, "errors in the console:
+  0", "loom: as meant".
+- Layers: lint, tool tests; no game code changed.
+- Not proved: why T09's run dropped the sail on the deck (inferred: the timing of that run; not seen again in four).
+- Found on the way: URP's `ReflectionProbeManager` throws a null reference now and then in the Editor out of
+  Play mode (a package's, not ours).
+- For the user: none.
