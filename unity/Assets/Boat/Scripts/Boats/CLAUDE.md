@@ -154,6 +154,14 @@ edges and the far parts still read as a sail; its shadow is the whole sail.
   through and with no sail, and the pixels the see-through changes from 10 m
   off and from another camera at the eye (none beyond drawing it twice).
 
+## The tiller stays where you leave it (B191)
+
+A hand on the tiller moves it while A or D is held (`Rudder.Turn`, `Rudder.TillerRate` 40 degrees a second, to
+`Rudder.Most` 35 either way), and it stays where it is when the keys or the tiller are let go (`Rudder.set`); no new
+button (D7). A helm's or a test's `Boat.steer` is laid on top of it as before. The host's rudder is every machine's
+(`NetBoat`'s rig), and the raft's is saved (`SaveGame.rudder`, version 14). `core/Tests/TillerTests.cs`: set 10 degrees
+and let go, the crew at the mast, it holds within 1 degree for a minute and the raft turns by it.
+
 ## The rudder seen (B36)
 
 On the tiller's pivot, so it turns with `Rudder.angle` about the same stock

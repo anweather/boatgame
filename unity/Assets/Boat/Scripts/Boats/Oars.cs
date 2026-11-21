@@ -5,7 +5,8 @@ using UnityEngine;
 // moves), so rowing has a top speed of its own. Pulling one side and backing the other turns the boat
 // on the spot. The stroke is a steady rhythm (no chance, D2): the push surges and eases each stroke.
 // Where the bed is within an oar's reach the blade bears on it as a pole does, harder than on the water and
-// with no water to slip through: a boat aground is shoved off (B187).
+// with no water to slip through: a boat aground is shoved off (B187). The rudder's tiller stays where the hand leaves
+// it (B191): a hand on it moves it while A or D is held, and letting go of it or of the keys leaves it set there.
 public class Oars
 {
     public const float PoleReach = 1.6f, PoleBy = 3f, PoleSpeed = 1.2f;
@@ -65,6 +66,11 @@ public class Oars
 public class Rudder
 {
     const float WaterDensity = 1025f;
+    public const float Most = 35f, TillerRate = 40f;
+
+    public float set;
+
+    public void Turn(float push, float dt) => set = Mathf.Clamp(set + Mathf.Clamp(push, -1f, 1f) * TillerRate * dt, -Most, Most);
 
     public float area, aft, low;
 

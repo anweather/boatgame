@@ -519,6 +519,7 @@ public class PauseMenu : MonoBehaviour
                 save.raftAt = raft.transform.position;
                 save.raftTurn = raft.transform.rotation;
                 if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
+                if (raft.Rudder != null) save.rudder = raft.Rudder.set;
                 save.mastBroken = raft.MastBroken;
                 save.raftCloth = (int)raft.Cloth;
                 save.spareGone = !raft.HasSpare;
@@ -654,6 +655,7 @@ public class PauseMenu : MonoBehaviour
             raft.Fit((SailCloth)save.raftCloth);
             raft.Spare(!save.spareGone);
             if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
+            if (raft.Rudder != null) raft.Rudder.set = raft.Rudder.angle = save.rudder;
             if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
             raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }

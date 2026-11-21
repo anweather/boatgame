@@ -35,7 +35,7 @@ public class Handle : MonoBehaviour
     /// <summary>What the controls do while it's held.</summary>
     public string Use => grip switch
     {
-        Grip.Tiller => motor ? "A/D steer, W/S the motor ahead / astern" : "A/D steer",
+        Grip.Tiller => motor ? "A/D move the tiller (it stays where you leave it), W/S the motor ahead / astern" : "A/D move the tiller (it stays where you leave it)",
         Grip.Oar => "W/S row (an oar in each hand: A/D turn)",
         Grip.Sheet => "W ease out / S haul in",
         Grip.Halyard => "W raise / S lower the sail",

@@ -66,19 +66,21 @@ public sealed class BoatStep
     public bool Step(BoatDesign design, float row, float throttle, float steer, int bailing, bool manned, float dt)
     {
         float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
+        bool held = false;
         int buckets = 0;
         float anchoring = 0f;
         foreach (var s in Crew)
         {
             anchoring += s.Anchoring;
-            if (s.HasTiller) { tiller = s.Steer; lever = s.Throttle; }
+            if (s.HasTiller) { held = true; tiller += s.Steer; lever = s.Throttle; }
             portHands += s.OarPort;
             starboardHands += s.OarStarboard;
             if (s.Bailing) buckets++;
         }
         float perSide = Mathf.Max(1f, design.rowers * 0.5f);
 
-        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(steer + tiller, -1f, 1f) * 35f, 90f * dt);
+        if (held) Rudder.Turn(tiller, dt);
+        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(Rudder.set + steer * Rudder.Most, -Rudder.Most, Rudder.Most), 90f * dt);
         Oars.port = Mathf.Clamp(row + steer * 0.6f + portHands / perSide, -1f, 1f);
         Oars.starboard = Mathf.Clamp(row - steer * 0.6f + starboardHands / perSide, -1f, 1f);
         if (Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && body.Velocity.magnitude < 0.6f)
