@@ -42,6 +42,8 @@ makes a material of its own. Glossary: building kit.
 
 ## Built from it
 
+- The dock (B222): decking, a bearer under each side of the walk and across the head, piles as posts (wet below the
+  tide line) lashed under the deck. Its walk and head are solid by unseen boxes as before.
 - The shelter's posts (lashed at the top) and thatch, each hut's thatch.
 - The canoe yard's trestles (B153): a bar on two pairs of splayed legs, lashed.
 - A bench by the fire: two posts in stone footings, lashed, and a plank seat.

@@ -222,8 +222,9 @@ public class Village : MonoBehaviour
         dock.SetParent(transform, false);
         dock.SetPositionAndRotation(from, turn);
         // The walk and the head: boards, solid.
-        Box(dock, "Walk", wood, new Vector3(0f, -0.06f, length * 0.5f), new Vector3(dockWidth, 0.12f, length), true);
-        Box(dock, "Head", wood, new Vector3(0f, -0.06f, length + 1.3f), new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 0.12f, 2.6f), true);
+        Fend(dock, "Walk", new Vector3(0f, -0.06f, length * 0.5f), new Vector3(dockWidth, 0.12f, length));
+        Fend(dock, "Head", new Vector3(0f, -0.06f, length + 1.3f), new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 0.12f, 2.6f));
+        Deck(dock, length);
         DockHead = from + toSea * (length + 1.3f);
         // Below the boards, unseen: what a hull lies against. The boards stand a metre above the water and the
         // piles are drawn only, so a raft slid in under the head and the view went into its boards (B03).
@@ -267,10 +268,22 @@ public class Village : MonoBehaviour
     {
         var top = dock.TransformPoint(local);
         float bed = Mathf.Max(plan.Height(new Vector2(top.x, top.z)), -8f) - 0.5f;
-        float high = top.y + above - bed;
-        var pile = Round("Pile", bark, new Vector3(top.x, bed + high * 0.5f, top.z), 0.22f, high, Quaternion.identity, false);
-        pile.SetParent(dock, true);
+        var pile = BuildingKit.Post(dock, new Vector3(top.x, bed, top.z), top + Vector3.up * above, 0.22f);
+        if (above < 0.3f) BuildingKit.Lashing(pile, top + Vector3.down * (DockDeck.Thick + 0.08f), Vector3.up, 0.22f);
         return pile;
+    }
+
+    void Deck(Transform dock, float length)
+    {
+        BuildingKit.Decking(dock, dockWidth, length, OwnRaftPlan.HeadHalfWidth * 2f, 2.6f, seed);
+        float under = -DockDeck.Thick - 0.08f;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float x = side * (dockWidth * 0.5f - 0.1f);
+            BuildingKit.Beam(dock, dock.TransformPoint(new Vector3(x, under, 0f)), dock.TransformPoint(new Vector3(x, under, length)), 0.16f, name: "Bearer");
+            float z = length + 1.3f + side * 1.1f;
+            BuildingKit.Beam(dock, dock.TransformPoint(new Vector3(-OwnRaftPlan.HeadHalfWidth, under, z)), dock.TransformPoint(new Vector3(OwnRaftPlan.HeadHalfWidth, under, z)), 0.16f, name: "Bearer");
+        }
     }
 
     void Bench(Vector3 at, float facing)
@@ -539,17 +552,6 @@ public class Village : MonoBehaviour
         go.transform.SetParent(parent, false);
         go.transform.localPosition = at;
         go.AddComponent<BoxCollider>().size = size;
-    }
-
-    static void Box(Transform parent, string name, Material m, Vector3 at, Vector3 size, bool solid)
-    {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = name;
-        if (!solid) Destroy(go.GetComponent<Collider>());
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = at;
-        go.transform.localScale = size;
-        go.GetComponent<MeshRenderer>().sharedMaterial = m;
     }
 
     Transform Shape(string name, Mesh mesh, Material m, Vector3 at, Vector3 size, Quaternion turn)

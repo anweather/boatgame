@@ -7128,3 +7128,23 @@ entry is in `docs/backlog/README.md`.
   nothing yet (the huts' round walls stay one cylinder of the kit's mat). The raft's and the boats' own materials are
   not the kit's (they are boats, not structures).
 - For the user: is the forest island's palette (darker wood, grey-blue basalt) the right start for its people?
+
+## B222 The village dock is made of planks (2026-11-21, Done, the PC)
+- Did: the dock is built from the building kit (B223) as its first user. Its deck is separate planks: the walk's
+  laid across it side by side, the head's laid along the dock, a finger's gap (2 cm) between where the sea shows
+  through, their ends a little uneven, each plank a strip of the painted worn planks chosen by the village's seed
+  (its own tone, grain and wear: paler down the middle where feet go, greener at the ends) (`BuildingKit.Decking`,
+  `DockDeck`: 89 planks, 1780 points). Under them a bearer each side of the walk and two across the head; the piles
+  are the kit's round posts, dark and wet below the tide line, the walk's lashed to the bearers with coir rope. Walking,
+  sitting on its edge and mooring are as before: its walk and head are still solid by unseen boxes of the same size,
+  and the posts a mooring rope is tied to are the same in the same order. The canoe yard's trestles (the spec's
+  third point) came with the kit (B223).
+- Proved: pictures before above after from the dock's end, the beach and the water:
+  `docs/backlog/pictures/B222/dock-end-before-above-after.jpg`, `dock-beach-...`, `dock-water-...`;
+  `DockDeckTests` (core); `kit.mjs` (124 renderers from the kit, the dock's included); B215's `landing.mjs moored`
+  with this dock (the rafts tied to posts 2 and 0 as before, boarded and cast off from it).
+- Layers: lint, compile, the core's tests, `kit.mjs`; the batch's (below; frame rate there).
+- Not proved: sitting on the dock's edge was not tried (the solid boxes are unchanged, so by reading it is as
+  before).
+- For the user: are the planks too pale far down the walk in strong sun (the worn middle reads grey-white from the
+  head)?
