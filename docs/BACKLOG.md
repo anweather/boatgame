@@ -69,6 +69,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B196 | The fire's glow is a sphere only in haze, not on a clear night (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B196-the-fire-glows-only-in-haze.md` |
 | B188 | The stars turn the same way as the sun (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B188-the-stars-turn-with-the-sun.md` |
 | B189 | A storm's rain, wind and waves agree (the user's playtest) | S | ready | builder (pc) |  |  | `docs/backlog/B189-a-storm-s-rain-wind-and-waves-agree.md` |
+| B197 | Win back the frame rate lost since B181 (about 15%, likely the spare rafts) | S | ready | builder (pc) |  |  | `docs/backlog/B197-the-frame-rate-lost-since-b181.md` |
+| B198 | The open canoe does not hide the sea beyond it | S | ready | builder (pc) |  |  | `docs/backlog/B198-the-canoe-hides-the-sea-beyond-it.md` |
+| B199 | No thin even grey strip above the sea under overcast | S | ready | builder (pc) |  |  | `docs/backlog/B199-a-thin-grey-strip-under-overcast.md` |
 | B195 | Sitting does not race with the waves (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B195-sitting-does-not-race-with-the-waves.md` |
 | B190 | Better sounds aboard: rowing a splash, the sail, footsteps on wood (the user's playtest) | S | ready | builder (mac) |  |  | `docs/backlog/B190-better-sounds-aboard.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
