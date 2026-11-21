@@ -1,10 +1,29 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Resting (B120) without Play mode: the rest key crouches moving and sits still, again lies back and sits up; walking, running, the water and the air stand you up; an edge is found where the ground drops away ahead, and not across a step up or a gentle slope; the eyes come down and the crew's middle with them.
+// Resting (B120) without Play mode: seated in a canoe you hold on to 50 degrees of heel, on a raft to 30 (B201); the rest key crouches moving and sits still, again lies back and sits up; walking, running, the water and the air stand you up; an edge is found where the ground drops away ahead, and not across a step up or a gentle slope; the eyes come down and the crew's middle with them.
 public class RestTests
 {
     static Rest.Pose Press(Rest.Pose now, bool walking = false, bool canLie = true) => Rest.Next(now, true, walking, false, true, true, canLie);
+
+    static bool HeldRolledSlowlyTo(BoatDesign d, float heel)
+    {
+        for (float a = 0f; a <= heel + 1e-3f; a += 0.5f)
+        {
+            var down = Quaternion.Euler(0f, 0f, -a) * Vector3.down;
+            if (!Rest.HoldsOn(d, down)) return false;
+        }
+        return true;
+    }
+
+    [Test]
+    public void SeatedInTheCanoeRolledSlowlyTo45DegreesYouHoldOnAndTo55YouDoNot()
+    {
+        Assert.IsTrue(HeldRolledSlowlyTo(BoatDesign.Canoe, 45f));
+        Assert.IsFalse(HeldRolledSlowlyTo(BoatDesign.Canoe, 55f));
+        Assert.IsTrue(HeldRolledSlowlyTo(BoatDesign.Raft, 25f));
+        Assert.IsFalse(HeldRolledSlowlyTo(BoatDesign.Raft, 35f));
+    }
 
     [Test]
     public void TheKeyCrouchesMovingAndSitsStill()

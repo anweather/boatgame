@@ -67,8 +67,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   into one's own neck; the view turned up to the sky; not where the ground or the deck does not reach the head,
   0.7 m back); again it sits up. Moving the feet (not steering or
   rowing: the hands still work seated), running, a jump (seated it only stands you up), wading over 0.3 m,
-  swimming or the air stand you up; both hands carrying sits no one. A deck tipping past `slipSeated` (30
-  degrees) tips you up. Seated aboard the head is steadied a little (B195, `Rest.Steady`, `Rest.TiltShare`): the eyes
+  swimming or the air stand you up; both hands carrying sits no one. A raft's deck tipping past 30 degrees tips you up;
+  seated in a hull with sides (a canoe) you hold on to 50 degrees (B201, `Rest.HoldsOn`), past which you are tipped
+  up and go over the side. Seated aboard the head is steadied a little (B195, `Rest.Steady`, `Rest.TiltShare`): the eyes
   follow the deck's rise and fall 0.15 s behind in real time, never over 0.06 m from it, and the view takes the hull's
   tilt divided by the game's multiplier (hurried, it no longer races with the waves); kneeling is as before. The crew's middle over the deck (`ICrew.High`) is 0.55 m kneeling, 0.36 sitting, 0.14
   lying. Shared (`NetSailor`'s `rest`: the pose, the edge and the body's way). `RestTests` (also in the core)

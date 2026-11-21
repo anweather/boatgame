@@ -29,6 +29,12 @@ public static class Rest
 
     public static bool Seated(Pose p) => p >= Pose.Sitting;
 
+    public const float HoldOnRaft = 0.5f, HoldInHull = 0.766f;
+
+    public static float Hold(BoatDesign d) => d.awash ? HoldOnRaft : HoldInHull;
+
+    public static bool HoldsOn(BoatDesign d, Vector3 downInBoat) => new Vector2(downInBoat.x, downInBoat.z).magnitude <= Hold(d);
+
     public static float Eyes(Pose p, bool aboard, float up) => p switch
     {
         Pose.Crouched => aboard ? CrouchEyesAboard : CrouchEyes,

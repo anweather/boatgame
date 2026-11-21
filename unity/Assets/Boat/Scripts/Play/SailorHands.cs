@@ -71,7 +71,7 @@ public partial class Sailor
         if (Rest.Seated(Pose))
         {
             var tipped = boat.transform.InverseTransformDirection(Vector3.down);
-            if (surefooted || new Vector2(tipped.x, tipped.z).magnitude <= slipSeated)
+            if (surefooted || Rest.HoldsOn(d, tipped))
             {
                 feet.y = Floor(d);
                 return;
@@ -132,8 +132,6 @@ public partial class Sailor
     [Header("Keeping your feet")]
     [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]
     public float slipRaft = 0.34f, slipHull = 0.5f;
-    [Tooltip("Sitting or lying on a deck: how far it must tip before it tips you up onto your feet (the sine of the angle).")]
-    public float slipSeated = 0.5f;
     [Tooltip("Never slides or falls (for a test's pictures in a gale).")]
     public bool surefooted;
     public bool Sliding { get; private set; }
