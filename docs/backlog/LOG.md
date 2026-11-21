@@ -6848,3 +6848,25 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: a batch's frame rate should always be judged against a build of the tip benched beside it
   in turn, never against an earlier day's logged numbers (this batch does so: `unity/Builds/Windows-tip`).
 - For the user: none.
+
+## B207 Sand that looks like sand: the wash's ridges on the beach (2026-11-21, Done, the PC)
+- Did: the land's shader gives sand the marks the sea leaves (`SandShapeAt`, `SandNormal`, `SandGrain`), in the
+  shading only: ridges along the shore by the height over the still sea, more and sharper low on the beach and
+  wider up the dry sand, broken and wandering by fixed noise, each line a touch darker (lighter on the forest
+  island's black sand, as shell and pumice); a soft step (the berm) just under the weed line; short-crested ripple
+  marks in the wet sand below 0.32 m; and 4 mm grain up close with a few white and dark grains, gone by about 6 m.
+  Each fades where it would be finer than a pixel, so nothing shimmers. `tools/sand-views.txt` for the pictures;
+  the glossary's **wash lines** and **berm**.
+- Proved: pictures of the home beach and the forest cove standing, close and from higher up, at 11:00 and in the
+  low sun of 7:20 (the evening low sun leaves the home beach in the hill's shadow), before and after, side by side:
+  `docs/backlog/pictures/B207/*-before-after.jpg`. Frame rate, a build of this against the tip's in turn,
+  2560x1440, 20 s, two runs each: aboard-fair 306.9, 307.6 (tip 310.0, 309.6), fair-sea 292.5, 295.7 (297.6,
+  297.4), island 248.4, 249.8 (251.0, 251.1), island-ashore 304.2, 303.3 (304.2, 304.6), wreck-beach 255.8, 255.7
+  (256.6, 257.5): all within 1.5%. The first version cost the beach views 8 to 9% (six noises a pixel on all land):
+  now one noise outside 1.9 m of the sea's height, four inside, the ripples only where they are.
+- Layers: lint; the shader compiled in the Editor (no errors; two "potentially uninitialized" warnings from the
+  early returns); frame rate; the batch's.
+- Not proved: whether it reads as sand to the user. The ripples are long-crested across a broad band in the low sun
+  (`home-close-low`); the black sand's lines may be too plain (`cove-stand`). The far view from the hill shows
+  little (fine marks fade with distance, as meant).
+- For the user: are the ridges subtle enough, and the ripple marks the right size (about 9 cm apart)?

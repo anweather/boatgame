@@ -304,6 +304,10 @@ Since the last handoff:
   rather than ending in an even white strip; the wet sand's edge is ragged too, and its width and darkness vary
   along the beach (it was a staircase of 0.3 m steps). Looks only: the floated-on sea is unchanged.
   `unity/docs/sea-and-waves.md`, "The wash up the sand".
+- **Sand that looks like sand** (B207, the PC): faint ridges along the beach where each wash stopped (close and
+  sharp low down, wider up the dry sand, broken and wandering), a soft step under the weed line, short ripple marks
+  in the wet sand at the water's edge, and fine grain up close; the forest island's black sand the same, its lines
+  lighter. Shading only, no cost to the frame rate. `unity/docs/islands-and-land.md`; `tools/sand-views.txt`.
 - **Sandcastles** (B99, the Mac): an empty hand held on a beach's sand scoops a mound; a mould (a small wooden tub,
   one by the village's dock and one by the wreck) let go on the mound stamps a castle and lies beside it; walking
   into a castle knocks it down to its mound, and the sea knocks it down and takes the mound. Kept by the host and

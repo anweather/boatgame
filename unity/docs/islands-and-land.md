@@ -308,6 +308,16 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   line of the beach, the band drying after a calm, prints kept above the
   waves and taken in the wash; `--pictures <folder>`); two players:
   `net.mjs <folder> 80 local prints`.
+- **Wash lines, the berm, ripple marks and grain (B207; GLOSSARY: wash lines and berm).** In `Land.shader`'s sand,
+  in the shading only (the normal tilted, no geometry), from the height over the still sea (`SandShapeAt`, only from
+  1.9 m under it to 1.9 m over): ridges along the shore at a spacing that widens up the beach (`14 * sqrt(h + 0.6)`
+  of them a metre of height, sharp low down, wide up the dry sand), each broken and wandering by fixed noise and its
+  line a little darker on pale sand and a little lighter on the forest island's black (shell and pumice); the berm, a
+  soft step just under the weed line; short-crested ripple marks below 0.32 m (`0.009` m of height a ripple, about
+  9 cm on a 1 in 10 beach). Each fades out where it would be finer than a pixel. Grain: 4 mm specks of light and
+  dark sand, a few white and a few dark grains, gone by about 6 m away (`SandGrain`). Pictures:
+  `node tools/sky.mjs <folder> tools/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
+  of 7:20).
 - `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
   (a flax stand): made from numbers, drawn with Unity's lit shader with back
   faces culled (`Palm trunk`, `Palm leaf`). A trunk's faces wind outward and

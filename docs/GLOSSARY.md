@@ -688,6 +688,18 @@ and the sailing word follows once in brackets.
   mound; the sea reaching a heap knocks its castle down and wears the mound
   away. Every player sees them; they are not saved (the moulds are).
 
+**Soft sand**
+: The beach's sand near a player, about 16 m round them, that takes the shape of what touches it (B209):
+  a hand scooping digs where it reaches and heaps the sand it moves, feet press prints, a hull run up the
+  beach ploughs its keel's line, and any slope steeper than sand stands slumps to it. Left behind, it sets
+  into the beach as it was and is still there when you come back; the sea smooths what it reaches. For
+  looks only, on each machine from what it already knows; not saved.
+
+**Wash lines** and **berm**
+: The marks the sea leaves on a beach (B207): faint ridges lying along the shore where each wash stopped
+  and dropped its sand, close and sharp low down and wider up the dry sand; the **berm**, a soft step at
+  the top of the highest wash; and small ripple marks in the wet sand below.
+
 **Tide**
 : The sea's level rising and falling on a fixed schedule. A gap in a reef may
   be passable only near high water; **slack water** is the still time

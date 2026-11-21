@@ -105,6 +105,58 @@ Shader "Boat/Land"
             float2 u = f * f * (3.0 - 2.0 * f);
             return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
         }
+
+        struct SandShape
+        {
+            float steepen;
+            float washLine;
+        };
+
+        SandShape SandShapeAt(float2 q, float above, float weedAt)
+        {
+            SandShape s;
+            s.steepen = 0.0;
+            s.washLine = 0.0;
+            float aboveStep = fwidth(above);
+            [branch] if (above > 1.9 || above < -1.9) return s;
+            float beachHeight = above + (Noise(q * 0.45 + 71.0) - 0.5) * 0.07;
+            float rise = sqrt(max(beachHeight + 0.6, 0.0));
+            float u = 14.0 * rise;
+            float width = lerp(0.07, 0.3, saturate(beachHeight / 1.1));
+            float f = frac(u) - 0.5;
+            float r = saturate(1.0 - abs(f) / width);
+            float held = smoothstep(0.3, 0.62, Noise(q * 0.35 + floor(u) * 13.1)) * smoothstep(1.7, 1.1, beachHeight) * smoothstep(-0.9, -0.45, beachHeight);
+            held *= saturate((0.45 - aboveStep * 7.0 / max(rise, 0.05)) / 0.25);
+            s.washLine = r * r * (3.0 - 2.0 * r) * held;
+            float lineSlope = -sign(f) * 6.0 * r * (1.0 - r) / width * 7.0 / max(rise, 0.05);
+            float bermT = saturate((above - weedAt + 0.16) / 0.2);
+            s.steepen = 0.012 * lineSlope * held + 1.2 * bermT * (1.0 - bermT);
+            [branch] if (above < 0.32 && above > -1.8)
+            {
+                float ripplePhase = (beachHeight + (Noise(q * 3.7 + 11.0) - 0.5) * 0.012) / 0.009;
+                float rippleHeld = smoothstep(0.32, 0.08, above) * smoothstep(-1.8, -0.7, above) * smoothstep(0.28, 0.62, Noise(q * 2.2 + 3.0)) * saturate((0.5 - aboveStep / 0.009) / 0.25);
+                s.steepen += 1.3962634 * cos(6.2831853 * ripplePhase) * rippleHeld;
+            }
+            return s;
+        }
+
+        float3 SandNormal(float3 n, float steepen)
+        {
+            float2 slope = n.xz / max(n.y, 0.3) * (1.0 + steepen);
+            return normalize(float3(slope.x, 1.0, slope.y));
+        }
+
+        half3 SandGrain(half3 color, float2 q)
+        {
+            float2 fine = q * 260.0;
+            float seen = saturate(1.0 - length(fwidth(fine)) * 0.8);
+            [branch] if (seen <= 0.0) return color;
+            float g = Hash(floor(fine));
+            float kind = frac(g * 61.7);
+            color *= 1.0 + (g - 0.5) * 0.42 * seen;
+            color = lerp(color, half3(0.92, 0.89, 0.82), step(0.94, kind) * 0.35 * seen);
+            return lerp(color, color * half3(0.35, 0.32, 0.3), step(kind, 0.05) * 0.5 * seen);
+        }
         ENDHLSL
 
         Pass
@@ -157,6 +209,10 @@ Shader "Boat/Land"
 
                 // Sand, darker where the sea wets it; a line of weed and shell where the waves leave off.
                 half3 color = _Sand.rgb * (0.86 + 0.24 * rough);
+                SandShape sandShape = SandShapeAt(q, p.y - _SeaLevel, 0.75 + 0.25 * patchy);
+                color = SandGrain(color, q);
+                float sandBright = dot(_Sand.rgb, half3(0.3, 0.59, 0.11));
+                color = lerp(color, color * 0.86 + half3(0.05, 0.047, 0.042) * saturate(1.0 - 4.0 * sandBright), 0.65 * sandShape.washLine);
                 float kept;
                 float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
                     + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
@@ -201,6 +257,8 @@ Shader "Boat/Land"
                 color *= lerp(1.0, 0.72, damp);
                 color = lerp(color, color * 0.35, puddle);
 
+                float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral);
+                n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 // The sun, through the clouds over this ground; and under water (seen from under it, on a
                 // dive) gathered by the waves into bright moving lines on a shallow bed.
@@ -213,7 +271,6 @@ Shader "Boat/Land"
                     sunHere *= gathered * gathered * 1.2;
                 }
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * (1.0 - palmShade.g);
-                float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral);
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = max(shine * sandy, max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
