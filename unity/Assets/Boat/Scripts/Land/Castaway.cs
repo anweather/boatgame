@@ -103,7 +103,7 @@ public class Castaway : MonoBehaviour
         Wake.Splash(Site, 0.5f, 0.2f);
     }
 
-    public const float LogsLaidWithin = 3.6f, MastSteppedWithin = 1.8f, LooksWithin = 30f, PlacesShownWithin = 25f;
+    public const float LogsLaidWithin = 3.6f, MastSteppedWithin = 1.8f, LooksWithin = 30f, PlacesShownWithin = 25f, CrossingOff = 60f;
 
     public Vector3 LogPlace(int i) => laid != null ? laid[i].position : Site;
     public Vector3 LogPlace(int i, float along) => LogPlace(i) + (frame != null ? frame.forward : Vector3.forward) * (along * logLength);
@@ -587,6 +587,46 @@ public class Castaway : MonoBehaviour
         PutOnSea(new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + 12f), Quaternion.LookRotation(-way, Vector3.up));
     }
 
+    public static Vector3 CrossingFrom(int seed)
+    {
+        var home = IslandPlan.Home(seed);
+        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+        return new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + CrossingOff);
+    }
+
+    public static Vector3 ForestLanding(int seed)
+    {
+        var t = IslandPlan.Forest(seed).tall;
+        return new Vector3(t.landingWater.x, 0.2f, t.landingWater.y);
+    }
+
+    public void SkipToForest()
+    {
+        if (!CanSkip) return;
+        SkipToRaft();
+        Storm(false);
+        BreezeUntil = double.NegativeInfinity;
+        SkipTheGust();
+        var t = IslandPlan.Forest(seed).tall;
+        var at = ForestLanding(seed);
+        var to = new Vector3(t.landing.x - at.x, 0f, t.landing.y - at.z);
+        PutOnSea(at, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward, Vector3.up));
+    }
+
+    public void SkipToCrossing()
+    {
+        if (!CanSkip) return;
+        SkipToRaft();
+        Storm(false);
+        BreezeUntil = double.NegativeInfinity;
+        SkipTheGust();
+        var from = CrossingFrom(seed);
+        var to = ForestLanding(seed);
+        var way = to - from;
+        way.y = 0f;
+        PutOnSea(Vector3.Lerp(from, to, 0.5f), Quaternion.LookRotation(way.normalized, Vector3.up));
+    }
+
     /// <summary>A storm at sea: aboard the raft far from any land, a hurricane's sea running, the storm overhead.</summary>
     public void SkipToStorm()
     {
@@ -751,8 +791,16 @@ public class Castaway : MonoBehaviour
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && kb.f6Key.wasPressedThisFrame) SkipToRaft();
-            if (kb != null && kb.f7Key.wasPressedThisFrame) SkipToVillage();
-            if (kb != null && kb.f8Key.wasPressedThisFrame) SkipToStorm();
+            if (kb != null && kb.f7Key.wasPressedThisFrame)
+            {
+                if (kb.shiftKey.isPressed) SkipToForest();
+                else SkipToVillage();
+            }
+            if (kb != null && kb.f8Key.wasPressedThisFrame)
+            {
+                if (kb.shiftKey.isPressed) SkipToCrossing();
+                else SkipToStorm();
+            }
             if (kb != null && kb.f9Key.wasPressedThisFrame)
             {
                 if (kb.shiftKey.isPressed) SkipToGlass();

@@ -330,4 +330,80 @@ public static class QuickRun
     public static string Said(Feel f) => string.Format(Inv, "H02 swell {0}: roll {1:0.00} deg rms ({2:0.0} at most), pitch {3:0.00} deg rms ({4:0.0} at most)", f.name, f.rollRms, f.rollMost, f.pitchRms, f.pitchMost);
 
     public static string Said(Way w) => string.Format(Inv, "B112 {0}: {1:0.00} m/s down the wind, {2:0.00} across it, heading {3:0} degrees off the wind at the end", w.name, w.down, w.across, w.heading);
+
+    public const float WovenShare = 1.5f, CrossingMost = 7200f, Arrives = 60f, WindEvery = 10f, OffHome = 60f;
+
+    public sealed class Crossing
+    {
+        public int seed;
+        public bool outbound, arrived;
+        public float time, closest, start, wind;
+        public Vector3 end;
+        public string line;
+    }
+
+    public static Vector3 HomeWater(int seed)
+    {
+        var home = IslandPlan.Home(seed);
+        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+        return new Vector3(home.DockHead.x, 0f, home.DockHead.y) + way * OffHome;
+    }
+
+    public static Vector3 ForestWater(int seed)
+    {
+        var t = IslandPlan.Forest(seed).tall;
+        return new Vector3(t.landingWater.x, 0f, t.landingWater.y);
+    }
+
+    public static Crossing Cross(int seed, bool outbound, double world = TourClock)
+    {
+        var from = outbound ? HomeWater(seed) : ForestWater(seed);
+        var to = outbound ? ForestWater(seed) : HomeWater(seed);
+        var pace = PaceSettings.Default;
+        var systems = new WeatherCells.Systems();
+        var weather = SeaWaves.WithFarSwell(default, seed, pace.Weather(world), pace[SeaWaves.SwellStrength]);
+        var sea = SeaOf(weather);
+        sea.waves.Advance(world);
+        var boat = Raft(sea, from, Yaw(to - from), out _);
+        boat.step.Sail.area = BoatDesign.Raft.sailArea * WovenShare;
+        boat.step.Sail.set = 1f;
+        boat.time = world;
+        boat.LayOnSea();
+        var r = new Crossing { seed = seed, outbound = outbound, start = Flat(from, to), closest = Flat(from, to) };
+        var track = Vector3.zero;
+        float time = 0f, next = 0f, windSum = 0f;
+        int winds = 0;
+        while (time < CrossingMost)
+        {
+            if (time >= next)
+            {
+                next += WindEvery;
+                var p = boat.body.position;
+                var m = WeatherAhead.At(seed, new Vector2(p.x, p.z), boat.time, pace, 0f, Sky.DefaultLatitude, systems);
+                var felt = new SeaWeather { windStrength = m.strength, still = m.still, windToward = m.wind };
+                boat.wind = felt.Wind;
+                windSum += m.strength;
+                winds++;
+            }
+            Helm(boat, to, ref track);
+            boat.Tick(Dt);
+            time += Dt;
+            float left = Flat(boat.body.position, to);
+            r.closest = Mathf.Min(r.closest, left);
+            if (left <= Arrives)
+            {
+                r.arrived = true;
+                break;
+            }
+        }
+        r.time = time;
+        r.end = boat.body.position;
+        r.wind = winds > 0 ? windSum / winds : 0f;
+        int t = (int)time;
+        r.line = string.Format(Inv, "B155 seed {0} {1}: {2} | {3:0} m to go at the start, {4:0} m at the closest, the wind level {5:0.0} on average | ended at ({6:0}, {7:0})",
+            seed, outbound ? "out to the forest island" : "home to the village",
+            r.arrived ? string.Format(Inv, "arrived in {0:0} min {1:00} s ({2:0.00} m/s made good)", t / 60, t % 60, (r.start - Arrives) / Mathf.Max(time, 1f)) : string.Format(Inv, "not arrived in {0:0} min", time / 60f),
+            r.start, r.closest, r.wind, r.end.x, r.end.z);
+        return r;
+    }
 }
