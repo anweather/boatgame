@@ -61,7 +61,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
 | B122 | A storm on the horizon reads as tall towers by day, not a grey ceiling or low veils (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B122-a-storm-on-the-horizon-reads-as-towers-by-day.md` |
 | B132 | One storm worth watching, not a crowd: light storms draw as showers, at most one or two towers in sight from home (found by B122) | S | ready | builder (pc) |  |  | `docs/backlog/B132-one-storm-on-the-horizon.md` |
-| B133 | Leaving the village under sail works again (it runs aground and goes backwards since the 7:00 start or the swell) | S | ready | builder (mac) |  |  | `docs/backlog/B133-leaving-the-village-under-sail.md` |
+| B133 | Leaving the village under sail works again (it runs aground and goes backwards since the 7:00 start or the swell) | S | doing | builder (mac) |  |  | `docs/backlog/B133-leaving-the-village-under-sail.md` |
 | B123 | At a great storm's heart the sky closes all round: no blue or fair clouds beyond, no blocky white bits (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B123-the-sky-at-a-great-storm-s-heart.md` |
 | B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | S | ready | builder (pc) |  |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
 | B124 | Storm seas not white as snow: foam in streaks and on crests, dark water between (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B124-storm-seas-not-white-as-snow.md` |
@@ -215,7 +215,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B152 | Timber and resin to gather and bring home (the second island) | M | done | builder (mac) | B150, B180 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |
 | B153 | The village builds the canoe from what is brought (the second island) | M | done | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
-| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | ready | builder (mac) | B147, B148 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
+| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | doing | builder (mac) | B147, B148 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | doing | builder (cloud) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (pc) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
 | B164 | Every island seen far off through its own haze, not lost in the fog at 2 km (found by B148) | S | done | builder (pc) | B148 |  | `docs/backlog/B164-every-island-seen-through-its-own-haze.md` |
