@@ -6833,3 +6833,18 @@ entry is in `docs/backlog/README.md`.
   36.7, the-storm 47.4 and 47.6: unchanged. Layers: lint, compile, the Editor's set, the frame rate; not the core (`SeaFoam` is drawing
   only), not the scripted runs or two players (foam is for looks: nothing played or shared changed).
 - For the user: is level 4 from the beach too white? (It reads "do not paddle out", which is the point.)
+## B210 Win back the open sea's frame rate (2026-11-21, Done, the PC)
+- Did: built the commit the drop was counted from (425bb7b, T27's batch) and the tip before this batch (0bfb041,
+  the same game code as bb23922) and benched the two builds in turn, the Editor closed, 2560x1440, 20 s a view.
+  Nothing to mend: the two builds draw the same today.
+- Proved: fair-sea 425bb7b 300.6 and 304.3, the tip 300.9 and 298.9 (the tip 0.9% under); island 258.0 and
+  261.6 against 257.9 and 258.1 (0.7% under). Both inside the 2% the spec asks. Later runs in the batch put the
+  tip's fair-sea at 294.6 to 306.6 and island at 245.7 to 258.1 between runs a few minutes apart: this PC's
+  noise is 4%. So the 319.3 and 267.2 logged after T27's batch were this machine on that day, not code: no
+  commit between 425bb7b and bb23922 is at fault, and nothing was bisected.
+- Layers: frame rate only (no code changed).
+- Not proved: why the machine reads about 6% lower than on the morning of T27's batch (a driver, the card's
+  warmth, another process: not looked into).
+- Found on the way: a batch's frame rate should always be judged against a build of the tip benched beside it
+  in turn, never against an earlier day's logged numbers (this batch does so: `unity/Builds/Windows-tip`).
+- For the user: none.
