@@ -5376,7 +5376,7 @@ entry is in `docs/backlog/README.md`.
   (`net.mjs` default 60 s three times, `hurry` 90 s twice): no NaN in either machine's report or log. B152's
   two-player haul on top of it: see B152's entry.
 - Layers: lint; compile; `dotnet test core` for the new test; build and two players. The rest in the batch.
-## B152 Timber and resin to gather and bring home (2026-11-20, the Mac; checks in the batch with B176)
+## B152 Timber and resin to gather and bring home (2026-11-20, Done, the Mac; on B180, in the batch with B180 and B153)
 
 - Did: a 6 m timber log (240 kg, a loose thing for both hands) lies beside each windfall on the forest island's
   logs' slope (`Haul.Timber`, from `ForestTrees.Windfalls`; ids 70 to 74 on every machine, lying still until
@@ -5405,6 +5405,16 @@ entry is in `docs/backlog/README.md`.
   (380 passed); the tools' tests (82 passed). Two players (`net.mjs <folder> 300 local haul`, `Net/NetHaulTest`),
   the full EditMode suite, the long core set and the scripted runs are run once for the batch (README, "Unity
   tasks in a batch too"): see the batch's entry.
+- Two players, on B180's mend (`net.mjs <folder> 480 local haul`, `Net/NetHaulTest`): the host takes the lower end
+  and the joiner lifts the upper (at 68 moments both holding it, the two machines' log at most 0.23 m apart),
+  they carry it down the logs' slope into the cove, the host lets go and the joiner drags it on, lets it go; the host
+  lays the raft by it, ties it astern, sails 500 m on the autopilot with the joiner aboard and jumps the raft off
+  the village's beach; the joiner swims to the log, casts it off at (197.0, 0.0, 308.9), drags it ashore alone and
+  it is landed 50 m from the village's fire at 502.6 s of the world's clock. At 1454 moments both machines had the
+  same state and holders at 1453 and the log within 0.68 m; no NaN in either machine's report or log. Four more
+  runs of 60 s (the lift and the carry, where the raft went NaN before B180): see the batch's entry. On the way the
+  test was mended: the one ahead now slows for the one behind (`Haul.Waits`), a hold reaches 9 m, the walk keeps to
+  the water once past the logs' foot, and the raft's sail is held up while it sails.
 - Not proved: how dragging and lifting look and feel (the log at the holders' side, no arms on it); a real crew
   carrying a log through the forest (the test strands players at its ends).
 - Found on the way: the Mac's Editor restart (step 0 of this session) helped some classes (CalmTests 258 s before,
