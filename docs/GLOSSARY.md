@@ -746,7 +746,8 @@ and the sailing word follows once in brackets.
   again the raft's own sail (18 m2 to 12), as tall and wider, on a longer
   yard. It lies rolled on the dock's head; carried aboard and let go at the
   mast it is fitted, and the sail the raft had is left rolled on the deck,
-  to be put back the same way. A bigger sail strains the mast more.
+  to be put back the same way. It is stepped on a stouter mast, which holds
+  it to wind level 5 and creaks before it breaks (B183).
 
 **World's wrap** and **the seam**
 : The world is 240 km around (40 of the islands' squares), east to west: sail

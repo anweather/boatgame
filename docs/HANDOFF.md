@@ -111,7 +111,7 @@ Since the last handoff:
 - **The village weaves the flax into a bigger sail** (B10, the Mac): twelve bundles on the rack become a woven sail
   in twelve hours of the day (a loom under the shelter, a small fire smoking while it works), rolled on the dock's
   head; let go at the raft's mast it is fitted (12 to 18 m2), the old one left on the deck. Shared and saved
-  (version 7). Only +14% before the wind, not the spec's 20%: a question for the user (`docs/backlog/LOG.md`).
+  (version 7). Only +14% before the wind, not the spec's 20%: a question for the user (`docs/backlog/LOG.md`). Its mast holds it to wind level 5, creaking first (B183).
 - **Every test file runs** (T05, the Mac): `tools/tests.cs` finds the test classes itself, so a new one needs no
   list; the storm tests now run (15 classes, 93 tests).
 - **Peaceful home waters** (B55): within about 6 km of the home island no storm comes overhead and the wind never

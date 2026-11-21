@@ -50,6 +50,12 @@ public sealed class CoreBoat
         step = new BoatStep(d, d.sailArea, water, crew, body, HeightAt, xz => -1000f, p => windAt != null ? windAt(p) : wind);
     }
 
+    public void Fit(SailCloth cloth)
+    {
+        step.MastStrength = design.MastStrengthUnder(cloth);
+        if (!step.MastBroken) step.Sail.area = design.SailAreaOf(cloth);
+    }
+
     float HeightAt(Vector3 at) => sea.HeightAt(at);
 
     public void Weigh()

@@ -15,6 +15,7 @@ public sealed class BoatStep
     public IBody body;
     public bool MastBroken { get; private set; }
     public float MastStrain { get; private set; }
+    public float MastStrength;
     public float Flying { get; private set; }
     public float LongestFlight { get; private set; }
     public float TimeFlying { get; private set; }
@@ -46,6 +47,7 @@ public sealed class BoatStep
         Bilge = new Bilge(d, hull);
         Sail = new Sail(d);
         Sail.area = sailArea;
+        MastStrength = d.MastStrength;
         Oars = new Oars(d);
         Motor = new Motor(d);
         Anchor = new Anchor();
@@ -102,7 +104,7 @@ public sealed class BoatStep
 
         float bending = MastBroken ? 0f : Sail.Force.magnitude * design.MastArm;
         mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
-        MastStrain = design.MastStrength > 0f ? mastLoad / design.MastStrength : 0f;
+        MastStrain = MastStrength > 0f ? mastLoad / MastStrength : 0f;
         return !MastBroken && MastStrain >= 1f;
     }
 

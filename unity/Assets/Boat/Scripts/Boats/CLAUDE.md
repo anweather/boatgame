@@ -53,7 +53,8 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   height, the bed and the wind as delegates made once in `Awake`), the beams'
   strain and snapping, the ground's touch and the look; `Boat.Sail`, `Oars`,
   `Rudder`, `Motor`, `Anchor`, `Bilge` and the flight and strain numbers are the
-  step's. In the core `core/World/CoreBody.cs` is a plain rigid body (Unity's
+  step's. The mast's limit is the step's `MastStrength`: the design's, or under the woven sail
+  `BoatDesign.MastStrengthUnder(SailCloth.Woven)` (B183; `Boat.Fit`, `CoreBoat.Fit`). In the core `core/World/CoreBody.cs` is a plain rigid body (Unity's
   mass, centre of mass and principal inertia, gravity, PhysX's damping, stepped
   by semi-implicit Euler at the project's 0.0125 s, no collisions; the dry
   inertia from the collider's shell, `HullPlan.Shell(d, 8, 3)`, about the
