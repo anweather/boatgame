@@ -1,6 +1,6 @@
 # Handoff
 
-Dated 2026-11-17, updated overnight (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
+Dated 2026-11-17, updated through 2026-11-20 (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
 `u1-sailing-test`, pushed. **Alpha 0.0.7 is released** (2026-11-18, at 8700b70: https://github.com/anweather/boatgame/releases/tag/v0.0.7-alpha; 0.0.6 at 3c93054, 0.0.5 at f988e4e); the next is 0.0.8, when the user asks. A release: set the version in `WindowsBuild.cs` and the notes in `tools/release.mjs`, then build, test and `node tools/release.mjs alpha` from a clean, pushed tree (about 40 minutes).
 
 ## Read first
@@ -361,6 +361,36 @@ now; releases only when asked). 2026-11-20: in clear air the horizon stays a sha
   gold-green.
 
 ## Next steps, in order
+
+**Handed off 2026-11-20 late, for a PC restart** (Windows' kernel pools had grown to 16 GB in 10 days up, 3 GB
+free; the builder's runs were stopped). Start the fresh curator session with `/handoff resume`. Nothing is lost:
+
+1. **One PC batch, the `batch-merge` skill** (`.claude/skills/batch-merge/`; the user: merge several, the slow
+   checks once, bisect on a regression). Three tasks, each its own commit:
+   - **B173, the save as a plain snapshot**: done and proved on `origin/task/B173-merge` (21955ca, then merges
+     of the tip). Adds `Save/Grisu.cs`, which writes numbers exactly as Unity's JsonUtility does (checked on
+     299,348 values). Lint, the Editor's 66 classes, `dotnet test core` 388, an old save loads the same,
+     `landing.mjs save`. Left for the batch: the scripted runs, the core's long set, two players.
+   - **T21, faster checks**: half done on `origin/task/T21-faster-checks` (f1c02a2, on top of B173): the Editor
+     runs by default only the 23 classes the core does not build and no long ones (`--all`, `--only A,B`),
+     each class its own call, 10 quiet minutes to give up, a warning past 3 hours up; `tools/stack.mjs`
+     bisects stacked commits. Not yet run in the Editor; the timings before (at 34d9c37) and after, and the
+     docs' `TIMES` placeholders, still to do. Part 4 (the core's long tests side by side): `WeatherKindTests`
+     renumbers every setting and must run alone.
+   - **B175, the world's radius as one dial**: drafts in `docs/backlog/drafts/B175/` on
+     `origin/task/B175-drafts` (its commit wrongly carries T21's message): the world-shape port, sphere and
+     flat, the dial (0 flat, 6,371 km default, 0.5 to 20,000 km). To do: the pace row, `Reach` reading it,
+     one shader value in place of the three shaders' constant, the pictures, the frame rate.
+   Then **B177** (the trees answer the wind's strength, one film stepping calm to great storm).
+2. **The Mac** has B152 (timber and resin), B153 (the canoe built from them), B176 (the hurry's sign in the
+   world) as one batch; it reports by a message when merged. Its messages wait for the user's approval there.
+3. **The cloud** is idle: the next core-only refactor is B171 (a network port and one list of boats), but it
+   touches what the PC batch touches; launch it after the batch lands.
+4. **Waiting on the user:** release 0.0.8 (never answered); whether to install the new skills kit
+   (`anweather/andrew-claude-kit`, private: the skills of both games as a plugin marketplace and the user's
+   working style in `working-style/ANDREW.md`) and drop the duplicate copies; the trees' sway judged on B177's
+   film. Decided: the sharp horizon in clear air; the radius dial in place of separate island dials; storms
+   that break trees (X04) for later.
 
 **Handed back 2026-11-19 16:50** by an Opus session that curated from 11:15 while this account was out (one Opus
 builder at a time, the same way). Merged and pushed, each with a LOG entry: B125 (rain), B126 (lightning glow),
