@@ -1,4 +1,4 @@
-// A raft of one's own (B182; the debug panel's "a raft of my own", for playtests of two players apart): spare rafts, rigged and stowed until asked for. Two of them lie moored at the village dock from the start (B215, OwnRaftPlan.Moorings), resting cheaply on the water (Boat.Rest) until someone boards one, and cast off by a player who has none it becomes theirs. The host (or a lone player) gives each player the one that is theirs (OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on (OwnRaftPlan), and puts them aboard; asked again, it brings the same raft back. Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner.
+// A raft of one's own (B182; the debug panel's "a raft of my own", for playtests of two players apart): spare rafts, rigged and stowed until asked for. Two of them lie moored at the village dock from the start (B215, OwnRaftPlan.Moorings), resting cheaply on the water (Boat.Settle) until someone boards one, and cast off by a player who has none it becomes theirs. The host (or a lone player) gives each player the one that is theirs (OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on (OwnRaftPlan), and puts them aboard; asked again, it brings the same raft back. Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -60,7 +60,7 @@ public class OwnRafts : MonoBehaviour
             if (d < best) { best = d; post = b; }
         }
         if (post != null) raft.ShowTie(post, (post.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude + 0.3f);
-        raft.Rest();
+        raft.Settle();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "OWN RAFT {0} moored at the dock at ({1:0.0}, {2:0.0}), tied to post {3}", i + 1, spot.at.x, spot.at.y, post != null ? post.Index : -1));
         return true;
     }

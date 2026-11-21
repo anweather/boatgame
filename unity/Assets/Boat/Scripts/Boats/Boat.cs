@@ -73,7 +73,7 @@ public class Boat : MonoBehaviour
     int restShown;
     bool wakeAsked;
 
-    public void Rest()
+    public void Settle()
     {
         if (Stowed || remote || LashedTo != null || Body == null) return;
         Weigh();
@@ -121,7 +121,7 @@ public class Boat : MonoBehaviour
             return;
         }
         if (stillSince < 0f) stillSince = GameClock.Time;
-        else if (GameClock.Time - stillSince > RestAfter) Rest();
+        else if (GameClock.Time - stillSince > RestAfter) Settle();
     }
 
     public void Stow(bool stow)

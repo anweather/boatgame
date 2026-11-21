@@ -132,7 +132,7 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   `OwnRafts.Moor` once the village stands and again on a load for any not in the save. Untied with someone aboard by a
   player who owns none, it becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off"). The debug panel's ask takes a
   stowed spare first (`OwnRaftBook.Take`'s `rather`). **Resting (B197's rule kept):** a moored raft rests
-  (`Boat.Rest`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
+  (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
   slope (`Boat.Ride`, five heights a step), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
   tied, empty and still. Only the host rests a boat (a copy is moved by the host). `landing.mjs moored`;
