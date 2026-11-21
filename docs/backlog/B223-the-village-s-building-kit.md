@@ -23,8 +23,11 @@ its own shapes built in its own builder.
    wall panel, a stone footing. A structure is a recipe of parts.
 3. **Themes:** the home village's (pale weathered wood, coral stone, palm thatch, coir rope) and the forest island's
    (dark wood, basalt, bark) as two palettes over the same parts; a later island adds a palette, not new parts.
-4. **Moved onto it:** the dock (B222 builds its planks from the kit) and at least one more (a hut or the canoe
-   yard), each looking as now or better, frame rate within 7%.
+4. **Moved onto it:** the dock (B222 builds its planks from the kit) and the village huts (the user, 2026-11-21:
+   "Add the huts to the kit"), each looking as now or better, frame rate within 7%. The huts' thatch is layered
+   grass with no solid edge: each course's lower edge frayed and uneven like real grass, strands of different
+   lengths hanging past it, light showing through the fringe (the user: "make sure the layered grass roof doesn't
+   have a solid edge and is kinda frayed like real grass"); it stirs in the wind as the trees do.
 5. **Written down:** a topic file `unity/docs/building-kit.md` (the parts, the materials, the themes, how to make a
    new structure from them), its line in unity/CLAUDE.md's map, an ADR for "built things come from the kit", and the
    glossary's word for it (**building kit**) before it is used.
