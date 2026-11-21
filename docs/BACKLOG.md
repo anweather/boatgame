@@ -95,6 +95,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T30 | The film camera keeps the raft in view | S | doing | builder (pc) |  |  | `docs/backlog/T30-the-film-camera-keeps-the-raft.md` |
 | B215 | Rafts moored at the village dock, for a second player to take (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B215-rafts-moored-at-the-village-dock.md` |
 | B212 | The home island plants drawn: ferns under the palms, fallen palms, bushes, the beach plants (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B212-the-home-island-s-plants-drawn.md` |
+| B216 | Hands in the sand: kneel, move each hand with a stick, close it to take a handful (the user) | M | ready | builder (pc) | B208, B209 |  | `docs/backlog/B216-hands-in-the-sand.md` |
 | T31 | A rebuilt scene draws the beach view as fast as the old one | S | ready | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
 | B130 | Taller grass, about knee height, and not in a grid: scattered, clumped, no rows (the user) | S | done | builder (pc) |  |  | `docs/backlog/B130-taller-grass.md` |
 | B122 | A storm on the horizon reads as tall towers by day, not a grey ceiling or low veils (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B122-a-storm-on-the-horizon-reads-as-towers-by-day.md` |
