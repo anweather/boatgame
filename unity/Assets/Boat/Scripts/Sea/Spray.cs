@@ -28,9 +28,11 @@ public class Spray : MonoBehaviour
     public float tearsFrom = 3.6f, tearsAll = 1f;
     [Tooltip("Any other spray: none this near the eye (m), all of it this much further on.")]
     public float sprayClear = 0.5f, sprayFull = 3f;
+    [Tooltip("Crest spray this far from the eye (m) starts to be drawn as a thin torn mist blown down the wind, and all of it is from this far.")]
+    public float mistFrom = 12f, mistAll = 25f;
 
-    ParticleSystem spray, rain, sheets, drift, torn;
-    Material material, driftMaterial, rainMaterial, sheetMaterial, tornMaterial;
+    ParticleSystem spray, rain, sheets, drift, torn, mist;
+    Material material, driftMaterial, rainMaterial, sheetMaterial, tornMaterial, mistMaterial;
     float tornShare;
     Hull[] hulls = new Hull[0];
     readonly Dictionary<Hull, Rigidbody> bodies = new();
@@ -67,6 +69,19 @@ public class Spray : MonoBehaviour
         var tornMain = torn.main;
         tornMain.gravityModifier = 0.7f;
         Fades(torn);
+        mistMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
+        mistMaterial.EnableKeyword("_MIST");
+        mistMaterial.SetVector(NearFadeId, new Vector4(mistFrom * 0.75f, mistFrom * 0.5f, 0f, 0f));
+        mist = Make("Crest mist", 6000, true, mistMaterial);
+        var mistDraw = mist.GetComponent<ParticleSystemRenderer>();
+        mistDraw.velocityScale = 0.25f;
+        mistDraw.lengthScale = 1.2f;
+        var mistMain = mist.main;
+        mistMain.gravityModifier = 0.03f;
+        Fades(mist);
+        var mistGrows = mist.sizeOverLifetime;
+        mistGrows.enabled = true;
+        mistGrows.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 1.6f));
         // Sheets of rain: tall soft veils that sweep by on the gusts.
         sheets = Make("Rain sheets", 600, true, sheetMaterial);
         Parallel(sheets);
@@ -96,14 +111,15 @@ public class Spray : MonoBehaviour
 
     void OnDisable()
     {
-        foreach (var ps in new[] { spray, rain, sheets, drift, torn })
+        foreach (var ps in new[] { spray, rain, sheets, drift, torn, mist })
             if (ps != null) Destroy(ps.gameObject);
         if (material != null) Destroy(material);
         if (driftMaterial != null) Destroy(driftMaterial);
         if (rainMaterial != null) Destroy(rainMaterial);
         if (sheetMaterial != null) Destroy(sheetMaterial);
         if (tornMaterial != null) Destroy(tornMaterial);
-        spray = rain = sheets = drift = torn = null;
+        if (mistMaterial != null) Destroy(mistMaterial);
+        spray = rain = sheets = drift = torn = mist = null;
     }
 
     static readonly int NearFadeId = Shader.PropertyToID("_NearFade");
@@ -227,6 +243,16 @@ public class Spray : MonoBehaviour
             var water = lookFlow[i];
             if (h - sea.level < hs * (0.5f - 0.2f * tearing)) continue;
             at.y = h + 0.1f;
+            float far = new Vector2(at.x - eye.x, at.z - eye.z).magnitude;
+            if (Next() < Mathf.InverseLerp(mistFrom, mistAll, far))
+            {
+                int wisps = 1 + Mathf.RoundToInt((tearing + spindrift) * 1.5f * Next());
+                for (int k = 0; k < wisps; k++)
+                    Speck(mist, at + new Vector3((Next() - 0.5f) * 3f, Next() * 0.3f, (Next() - 0.5f) * 3f),
+                        water * 0.4f + wind * (0.55f + 0.35f * Next()) + Vector3.up * (0.3f + 0.7f * Next()),
+                        1.4f + 1.4f * Next(), 0.7f + 1.1f * Next(), 0.07f + 0.07f * Next());
+                continue;
+            }
             int specks = 1 + Mathf.RoundToInt(tearing * 2f * Next());
             for (int k = 0; k < specks; k++)
                 Thrown(at + new Vector3(Next() - 0.5f, Next() * 0.3f, Next() - 0.5f) * 1.5f,

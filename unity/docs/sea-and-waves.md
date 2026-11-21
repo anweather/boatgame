@@ -100,7 +100,12 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   a half, none within `spindriftClear` (4 m) of the eye and all of them from
   `spindriftFull` (12 m) further on; the crests' own spray shrinks to 0.4 of
   its size as the spindrift comes in, and no spray is drawn within
-  `sprayClear` (0.5 m) of the eye (`_NearFade`). The rain is driven flatter
+  `sprayClear` (0.5 m) of the eye (`_NearFade`). Crest spray from `mistFrom` (12 m) off the eye, all of it from
+  `mistAll` (25 m), is a thin torn mist instead (B204, `Crest mist`, its own particle system, `Spray.shader`'s
+  `_MIST`): faint wisps 0.7 to 1.8 m wide (alpha 0.07 to 0.14) stretched along their flight down the wind, growing
+  as they go, soft across and fainter still past 40 m, so far crests show a faint smoke along them, never a ball
+  (before, round grey specks 0.8 to 2.6 m across out to 90 m: at wind 4, 307 round specks within 90 m of a still
+  eye in 3 s, now 41, all near). The rain is driven flatter
   down the wind the harder it blows. Rain and its sheets are drawn as streaks
   laid in the view's own plane along the rain's fall (`Spray.shader`'s
   `_FALLING`, the fall in `_Fall`): every streak on the screen is parallel,

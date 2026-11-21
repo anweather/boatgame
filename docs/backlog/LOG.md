@@ -6352,3 +6352,19 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint, compile; the batch's.
 - Found on the way: none.
 - For the user: none.
+
+## B204 Far spray reads as mist, not grey balls (2026-11-21, Done, the PC)
+- Did: crest spray from 12 m off the eye (all of it from 25 m) is no longer round specks but a thin torn mist
+  (`Spray`'s `Crest mist`, `Spray.shader`'s `_MIST`): faint wisps (alpha 0.07 to 0.14) stretched along their flight
+  down the wind, soft across, growing as they go and fainter past 40 m. Nearer than 12 m the spray is as before.
+- Proved: `film-weather.mjs --fair --wind <4|6> --at 0,4,0 --yaw 150 --pitch 1 --settle 30 --measure`, before and
+  after: at wind 4 the round specks within 90 m of the eye 307 a second before, 41 after (the near ones); at wind 6
+  none either way (the crests' spray is torn streaks from wind 4.6, B140), streaks 36 before and 71 after (chaos of
+  the scene). Pictures, before above after: `docs/backlog/pictures/B204/` (wind 4 and 6 whole, wind 4's far crests
+  zoomed: the round grey blobs along them are now a faint smear down the wind).
+- Not proved: whether it reads as the mist the user means; the wisps are counted nowhere (`--measure` counts round
+  specks and streaks only). The far crests at wind 6 in this view throw little spray at all, so it shows mostly at
+  wind 4 to 5. Frame rate: in the batch.
+- Layers: lint, compile, scene rebuilt (a new serialized default), pictures; the rest in the batch.
+- Found on the way: a scene rebuild saved the sky's cirrus into `Sky.mat` (fixed under T27).
+- For the user: does the far spray now read as mist? Too faint or too smeared?

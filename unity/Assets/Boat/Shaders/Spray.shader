@@ -1,4 +1,4 @@
-// Spray and rain (Spray.cs): soft round specks, lit by the sun and the sky, drawn over the sea; rain and its sheets drawn as streaks along their fall, each parallel to the view so none fan out from a point.
+// Spray and rain (Spray.cs): soft round specks, lit by the sun and the sky, drawn over the sea; far crest spray as thin torn wisps along their flight that fade into the air; rain and its sheets drawn as streaks along their fall, each parallel to the view so none fan out from a point.
 Shader "Boat/Spray"
 {
     SubShader
@@ -16,7 +16,7 @@ Shader "Boat/Spray"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ _FALLING
+            #pragma multi_compile_local _ _FALLING _MIST
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Air.hlsl"
@@ -69,8 +69,16 @@ Shader "Boat/Spray"
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 d = input.uv - 0.5;
+            #if defined(_MIST)
+                half across = saturate(1.0 - d.y * d.y * 4.0);
+                half along = saturate(1.0 - d.x * d.x * 4.0);
+                half wisp = across * across * across * along;
+                half thins = lerp(1.0, 0.45, saturate((input.airDist - 40.0) / 110.0));
+                return half4(AiredBy(input.color.rgb, input.airDist), input.color.a * wisp * thins * input.nearby);
+            #else
                 half soft = saturate(1.0 - dot(d, d) * 4.0);
                 return half4(AiredBy(input.color.rgb, input.airDist), input.color.a * soft * soft * input.nearby);
+            #endif
             }
             ENDHLSL
         }
