@@ -1,4 +1,4 @@
-// Storm towers in sight from home (B132): over three game days from the village and the hilltop, how many towers (middling and great storms' clouds built over 0.3, not the light ones' showers) stand within 40 km, with and without the stormy seas' own, and the share of the time with none, one, two or more.
+// Storm towers in sight from home (B132, B211): over three game days from the village and the hilltop, how many towers (middling and great storms' clouds built over 0.3, not the light ones' showers) stand within 40 km, with and without the stormy seas' own, and the share of the time with none, one, two or more.
 using System.Globalization;
 using NUnit.Framework;
 using UnityEngine;
@@ -58,7 +58,10 @@ public class StormSightTests
             var places = seed == 1 ? new[] { ("village", IslandPlan.Home(seed).DockHead), ("hilltop", HillTopSeed1) } : new[] { ("village", IslandPlan.Home(seed).DockHead) };
             foreach (var (name, at) in places)
             {
-                TestContext.Out?.WriteLine(Say("seed " + seed + " " + name + ", the stormy seas too", Count(seed, at, pace, false, true)));
+                var all = Count(seed, at, pace, false, true);
+                TestContext.Out?.WriteLine(Say("seed " + seed + " " + name + ", the stormy seas too", all));
+                Assert.That(all.most, Is.LessThanOrEqualTo(2), "seed " + seed + " " + name + ", the stormy seas too");
+                Assert.That((double)all.none / all.samples, Is.GreaterThanOrEqualTo(0.5), "seed " + seed + " " + name + ", the stormy seas too");
                 var s = Count(seed, at, pace, false, false);
                 TestContext.Out?.WriteLine(Say("seed " + seed + " " + name + ", the stormy seas left out", s));
                 Assert.That(s.most, Is.LessThanOrEqualTo(2), "seed " + seed + " " + name);

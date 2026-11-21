@@ -6885,3 +6885,27 @@ entry is in `docs/backlog/README.md`.
 - Layers: tool tests, lint; the film itself.
 - Not proved: `--met` with `--boat "Village canoe"` filmed (only its code checked by the test).
 - For the user: none.
+
+## B211 The stormy seas lie beyond home's horizon (2026-11-21, Done, the PC)
+- Did: the stormy seas' middle 56 km from the home island (`Storms.SeasKm`, 40 before), past the 44 km where the
+  storms round home come together and past home's horizon, so from home only the watched storm (B132) stands up as
+  a tower; the great storms are sailed to. `StormSightTests` now holds the count with the stormy seas counted too
+  (at most two towers, none at least half the time). Two tests that named the old place moved with it:
+  `TheSkyClosesOnlyUnderAGreatStormsRain` reads the seas' middle from `Storms.SeasMiddle` (it was a fixed point
+  40 km off), and `TheBiggestGreatStormsRaiseTenMetreSeasInTheOpenAndInTheStormySeas` looks for the open sea's
+  great storm from `seasout` (now 72 km out) and up to 12 km on along the same way, as the place 10 km past the
+  seas' edge no longer lies under any storm's heart (at most 0.87 there in 120 hours; 10.00 m seas at the one found).
+- Proved: towers in sight from home over three game days, the stormy seas counted (core, `StormSightTests`):
+  | place | before (40 km): none / one / two or more, most | after (56 km) |
+  |---|---|---|
+  | seed 1 village | 14.7% / 35.3% / 50.0%, 3 | 71.7% / 28.3% / 0%, 1 |
+  | seed 1 hilltop | (as the village, B132) | 71.7% / 28.3% / 0%, 1 |
+  | seed 2 village | 19.2% / 47.7% / 33.1% (B132's log) | 70.8% / 29.2% / 0%, 1 |
+  | seed 3 village | 9.4% / 44.8% / 45.8% (B132's log) | 71.7% / 28.3% / 0%, 1 |
+  With the stormy seas left out the table is as B132 left it: the seas now add nothing in sight.
+- The Editor's answers written again (`weather.mjs kept`): the pace's own words in every answer ("the stormy
+  seas 56 km off") and the `seas` and `seasout` places' numbers, which moved with the seas.
+- Layers: `dotnet test core` (448 passed), the Editor's answers; the batch's (long set, the Editor's suite, the
+  scripted runs: the scripted runs' storms are forced, not the seed's).
+- Not proved: pictures from the hilltop (B132's views would now show only the watched storm, by the table).
+- For the user: the great storms are now 50 to 62 km out on one bearing from home: a day's sail and more. Right?

@@ -113,14 +113,22 @@ public class GreatStormTests
     {
         var pace = PaceSettings.Default;
         var found = new List<(Vector2, string, WeatherAhead.Storm)>();
+        var home = IslandPlan.Home(Seed).centre;
         foreach (var name in new[] { "across60", "seasout", "seas" })
         {
-            var place = WeatherTables.Place(Seed, pace, name);
-            var biggest = default(WeatherAhead.Storm);
-            bool any = false;
-            foreach (var st in WeatherAhead.Storms(Seed, place, 0.0, 60 * 3600.0, pace))
-                if (Storms.Kind(st.size) == "great" && st.most > 0.99f && !double.IsNaN(st.leaves) && (!any || st.size > biggest.size)) { biggest = st; any = true; }
-            if (any) found.Add((place, name, biggest));
+            var first = WeatherTables.Place(Seed, pace, name);
+            var outward = (first - home).normalized;
+            for (int km = 0; km <= (name == "seasout" ? 12 : 0); km++)
+            {
+                var place = first + outward * (km * 1000f);
+                var biggest = default(WeatherAhead.Storm);
+                bool any = false;
+                foreach (var st in WeatherAhead.Storms(Seed, place, 0.0, 60 * 3600.0, pace))
+                    if (Storms.Kind(st.size) == "great" && st.most > 0.99f && !double.IsNaN(st.leaves) && (!any || st.size > biggest.size)) { biggest = st; any = true; }
+                if (!any) continue;
+                found.Add((place, name, biggest));
+                break;
+            }
         }
         return found;
     }
@@ -139,7 +147,7 @@ public class GreatStormTests
     public void TheBiggestGreatStormsRaiseTenMetreSeasInTheOpenAndInTheStormySeas()
     {
         var great = Hearts();
-        Assert.AreEqual(3, great.Count, "a great storm at each of three places");
+        Assert.AreEqual(3, great.Count, "a great storm at each of three places, found at " + string.Join(", ", great.ConvertAll(g => g.name)));
         foreach (var (place, name, storm, h) in great)
         {
             TestContext.Out?.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
@@ -319,7 +327,7 @@ public class GreatStormTests
         Assert.Less(Sky.Murk(Storm(1f, 0.6f)), 0.2f, "a middling storm's heart");
         Assert.Greater(Sky.Murk(Storm(1f, 0.85f)), 0.9f, "a great storm's heart");
         var s = new WeatherCells.Systems();
-        var seas = new Vector2(37310f, -14820f);
+        var seas = Storms.SeasMiddle(Seed, PaceSettings.Default);
         var here = default(WeatherCells.Local);
         double clock = Storms.QuietSeconds(PaceSettings.Default);
         for (; clock < 6 * 3600.0; clock += 10.0)

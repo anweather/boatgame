@@ -51,7 +51,7 @@ declare (`node tools/weather.mjs kinds` prints it from the code).
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
 | `swellStrength` | 1 | the swell dial (B119): scales the swell's height, its length kept; 0 takes it away, the sea only as the wind makes it (`sea-and-waves.md`) | `-swell-strength` |
-| `seasKm` | 40 (B101; 25 before) | the stormy seas' middle from the home island, out of sight of home (30 km) | `-seas-km` |
+| `seasKm` | 56 (B211; 40 from B101, 25 before) | the stormy seas' middle from the home island, beyond home's horizon and the 44 km where the storms round home come together, so from home only the watched storm stands in sight | `-seas-km` |
 | `seasWideKm` | 12 | the stormy seas across | `-seas-wide-km` |
 | `seasShare` | 0.8 | share of time a storm is overhead there; 0 takes them away | `-seas-share` |
 | `seasGreat` | 0.7 | share of great storms there | `-seas-great` |
@@ -364,7 +364,8 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   `tops`), its rain and grey under it as before. From the village and the hilltop over three game days (seed 1;
   `StormSightTests`, core): a tower in sight (within 40 km) 28% of the time, never two, none 72% (before: one
   or more 100% of the time, 23 on average, up to 63); about 22 showers in sight on average. The stormy seas
-  (40 km off) are their own and stand within 40 km too: with them, two or three towers 33 to 50% of the time.
+  stand 56 km off (B211; at 40 km their towers stood within 40 km too: two or three towers 33 to 50% of the
+  time), so from home the watched storm is the only tower, the stormy seas' included (seeds 1 to 3).
 - Storms drift with the wind (B105): each storm moves the steering way (the
   way the clouds go, `WeatherCells.Steering`), turned by up to `Veer` (25
   degrees) by the seed, at a speed set by its kind (`Storms.Speed`: light 6
