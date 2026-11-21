@@ -34,16 +34,18 @@ console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).si
 const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**New in 0.0.7**
-- **The sea in a calm turns to glass.** The small waves and the foam die away through oily patches until only the long swell is left, and the sky, the clouds and the islands stand in the water. At night it is close to a mirror, with the stars in it as bright as above. In a dead calm the sail, the pennant, the smoke and a torch's flame hang still. **Shift+F9** takes you straight to a glass sea; press it again for dusk, then night.
-- **Fog.** Now and then a fog bank drifts through the home waters, mostly round dawn and after rain: the sea closes in to 40 m at its thickest, the sun is a pale disc, and the village's fire glows through it.
-- **Storms.** From home a storm is in sight about a third of the time, not all the time. Storms drift with the wind and turn aside or die before they reach home. A weak storm has no lightning and a great one flashes every few seconds, and a flash lights only its own cloud, so the rest of the sky no longer flickers.
-- **A swell to steer by.** Out at sea a long swell runs from one quarter and turns only slowly, steep enough to feel under the raft, and the raft keeps its way through it.
-- **The island.** Rocks, boulders and stones on the hills and beaches. A path winds up the hill from the village to a shrine at the top, and it is the quick way up: you walk faster on it than straight up the slope. Palms are drawn right and sit in the ground, darker at the foot with shade under their crowns. The sand is wet and shining where the waves reach, and takes your footprints until the sea washes them out.
-- **Sandcastles.** Hold an empty hand on the sand to scoop a mound; let a mould (a small wooden tub by the dock and by the wreck) go on it to stamp a castle; walk through it to knock it down. The sea wears them away.
-- **A torch to carry.** The dock's torches and the spares on the rack by the fire can be carried. They go out in water, die in the rain, and light again at the fire.
-- **A raft tied at the dock rides out any storm.**
-- **From the first playtest:** it is plain where the logs and the mast go on the raft's frame; you can run while carrying; Space jumps between the dock, the shore and a boat; aboard, the sail turns see-through near your eyes so you can see past it; wading sounds like wading, and waist-deep water no longer flips between wading and swimming; looking down, your own body looks right.
+**New in 0.0.8**
+- **The forest island.** A tall dark island on the horizon from the village: a peak with grey cliffs under its own cloud, black sand at its cove, basalt columns, moss and ferns, and a tall forest of grey timber trees and gnarled resin trees weeping amber. Windfalls lie on its slopes.
+- **Timber and resin, and a canoe.** Drag a timber log alone, or lift it with a friend and carry it faster; it floats, and from aboard you can tow it home astern. Gather resin from the resin trees. Bring two logs and five lumps of resin to the village's shore and the village builds a canoe on the trestles by the dock over the following hours, then launches it for you to sail.
+- **Every island seen from far off**, each through its own haze, and **the world is smaller round**: a low island hides under the horizon until you are about 5 km off, so you find the low ones by sailing (a high one shows from much further). The debug panel's storms row has the world's size, to try others.
+- **The beach.** The water runs up the sand in a ragged, foaming sheet, further in some places than others and different every wave, and draws back over the wet sand, in place of a straight line where the sea met the land.
+- **Trees in the wind.** Palm fronds look like palm fronds now, and the palms and the forest move with the wind: still in a calm, fluttering in a breeze, and in a gale the trunks bent well over and every frond streaming to one side.
+- **Storm seas** come in long ridges and in sets of bigger waves with lulls between, with a thin bottle-green band under their crests.
+- **Sit down together to hurry a long passage.** When everyone aboard sits, the game speeds up to four times, and slows again when anyone stands or something needs you: weather coming, land ahead, the raft tipping. The wake stretches out and every sound lifts a little while it hurries.
+- **A raft of your own** (debug panel): in a game with friends, anyone can get a rigged raft of their own beside them, to sail apart; press it again to bring it back.
+- **Fixes:** no more black shapes on the horizon; your view no longer slips inside the raft when you swim beside it; the haze, fog and murk agree in every part of the picture; a skip point lays the raft on the water where it is and faces the wind; leaving the village under sail works again; a crew mate stepping ashore no longer throws the raft; saves keep everything new (timber, resin, the canoe, your own raft) and older saves still load.
+
+**New in 0.0.7**: the sea in a calm turns to glass, fog, fewer and wandering storms, a swell to steer by, rocks, a hill path and shrine, wet sand and footprints, sandcastles, torches to carry, a raft safe at the dock.
 
 **New in 0.0.6**: a calm lagoon behind the reef, calms when the wind dies away, rays of light at sunrise and sunset, no freeze climbing aboard far from home, land and sea breezes.
 
