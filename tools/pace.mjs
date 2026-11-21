@@ -526,7 +526,7 @@ return (ok && spells.Count > 0 ? "1" : "0") + " " + w0.ToString("0.000", inv) + 
     const row = (v) => { const [w, c, wind, start] = editor.text(v).split(' '); return `at ${w} s the calm ${c}, the wind ${wind} m/s, the weather's start ${start} s`; };
     console.log(`before saving: ${row(await editor.evaluate(now))}`);
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
-    console.log(`saved; the file's pace: ${editor.text(await editor.evaluate('var saved = PauseMenu.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), out string problem); return saved.pace.weatherStart.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s weather start";'))}`);
+    console.log(`saved; the file's pace: ${editor.text(await editor.evaluate('var saved = SaveGame.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), PauseMenu.Format, out string problem); return saved.pace.weatherStart.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s weather start";'))}`);
     await editor.evaluate('Pace.Use(PaceSettings.Default); return 1;');
     await wait(1500);
     console.log(`the pace changed to the default: ${row(await editor.evaluate(now))}`);
@@ -591,7 +591,7 @@ async function fogsave() {
     const row = (x) => { const [w, fg, see, still, start] = editor.text(x).split(' '); return `at ${w} s the fog ${fg}, seen ${see} m, the stillness ${still}, the weather's start ${start} s`; };
     console.log(`before saving: ${row(await editor.evaluate(fogNow))}`);
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
-    console.log(`saved; the file's pace: ${editor.text(await editor.evaluate('var saved = PauseMenu.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), out string problem); return saved.pace.weatherStart.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s weather start, fogDays " + saved.pace[Fog.FogDays].ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ", fogSee " + saved.pace[Fog.FogSee].ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);'))}`);
+    console.log(`saved; the file's pace: ${editor.text(await editor.evaluate('var saved = SaveGame.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), PauseMenu.Format, out string problem); return saved.pace.weatherStart.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s weather start, fogDays " + saved.pace[Fog.FogDays].ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ", fogSee " + saved.pace[Fog.FogSee].ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);'))}`);
     await editor.evaluate('Pace.Use(PaceSettings.Default); return 1;');
     await wait(1500);
     console.log(`the pace changed to the default: ${row(await editor.evaluate(fogNow))}`);
@@ -656,7 +656,7 @@ async function save() {
     const r = editor.text(await editor.evaluate(`var menu = UnityEngine.Object.FindFirstObjectByType<PauseMenu>();
 var made = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, [Storms.StormDays] = 3f, [Storms.StormMinutes] = 5f, [Storms.SignMinutes] = 8f, [Storms.QuietDays] = 0.5f, [Storms.GreatShare] = 0.4f, [Storms.StormDial] = 0.5f, [Storms.SeasKm] = 30f, [Storms.SeasWideKm] = 8f, [Storms.SeasShare] = 0.6f, [Storms.SeasGreat] = 0.5f, [Storms.HomeKm] = 4f, [Storms.HomeFadeKm] = 3f, [Storms.HomeShare] = 0.25f, [LandAndSeaBreeze.SeaBreeze] = 1.5f, [LandAndSeaBreeze.LandBreeze] = 2.5f, [LandAndSeaBreeze.BreezeKm] = 4f, [LandAndSeaBreeze.SeaBreezeFrom] = 10f, [LandAndSeaBreeze.SeaBreezeMost] = 14f, [LandAndSeaBreeze.SeaBreezeTo] = 19f, [LandAndSeaBreeze.LandBreezeFrom] = 22f, [LandAndSeaBreeze.LandBreezeMost] = 5f, [LandAndSeaBreeze.LandBreezeTo] = 10f };
 Pace.Use(made); menu.SaveNow();
-var saved = PauseMenu.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), out string problem);
+var saved = SaveGame.Parse(System.IO.File.ReadAllText(PauseMenu.SaveFile), PauseMenu.Format, out string problem);
 return "made with: " + made + " | in the file: " + saved.pace;`));
     console.log(r.split(' | ').join('\n'));
     await wait(1500);

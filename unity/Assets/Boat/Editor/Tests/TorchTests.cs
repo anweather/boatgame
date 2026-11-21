@@ -78,7 +78,7 @@ public class TorchTests
     [Test]
     public void ASaveKeepsATorchsPlaceAndFlame()
     {
-        var a = new PauseMenu.Save
+        var a = new SaveGame
         {
             world = 900.0,
             loose = new List<LooseSaved>
@@ -87,16 +87,16 @@ public class TorchTests
                 new() { kind = (int)LooseKind.Torch, state = (int)LooseState.Aboard, slot = -1, at = new Vector3(0.3f, 0.5f, 0.2f), turn = Torches.Upright(0f), flame = 0f },
             },
         };
-        var b = PauseMenu.Parse(JsonUtility.ToJson(a, true), out string problem);
+        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), PauseMenu.Format, out string problem);
         Assert.IsNull(problem);
-        Assert.AreEqual(PauseMenu.SaveVersion, b.version);
+        Assert.AreEqual(SaveGame.Version, b.version);
         Assert.AreEqual((int)LooseKind.Torch, b.loose[0].kind);
         Assert.AreEqual((int)LooseState.Stood, b.loose[0].state);
         Assert.AreEqual(3, b.loose[0].slot);
         Assert.AreEqual(0.4f, b.loose[0].flame);
         Assert.AreEqual(0f, b.loose[1].flame);
         Assert.IsTrue(LooseThings.Made((int)LooseKind.Torch));
-        var older = PauseMenu.Parse("{\"version\":8,\"world\":640.0}", out problem);
+        var older = SaveGame.Parse("{\"version\":8,\"world\":640.0}", PauseMenu.Format, out problem);
         Assert.IsNull(problem);
         Assert.Less(older.version, 9, "an older save has no torches: the village keeps its own");
     }

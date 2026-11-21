@@ -1,0 +1,394 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using NUnit.Framework;
+using UnityEngine;
+
+// The save as a plain snapshot (B173): a save of each version from 1 to 10, written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
+public class SaveGameTests
+{
+    static readonly ISaveFormat Json = new SaveJson();
+
+    sealed class Node
+    {
+        public readonly List<(string key, object value)> fields = new();
+
+        public Node Add(string key, object value)
+        {
+            fields.Add((key, value));
+            return this;
+        }
+    }
+
+    static Node V3(Vector3 v) => new Node().Add("x", v.x).Add("y", v.y).Add("z", v.z);
+
+    static Node V2(Vector2 v) => new Node().Add("x", v.x).Add("y", v.y);
+
+    static Node Q(Quaternion q) => new Node().Add("x", q.x).Add("y", q.y).Add("z", q.z).Add("w", q.w);
+
+    static void Pretty(StringBuilder r, object value, int depth)
+    {
+        string pad = new string(' ', depth * 4), inner = new string(' ', depth * 4 + 4);
+        switch (value)
+        {
+            case bool b: r.Append(b ? "true" : "false"); break;
+            case int i: r.Append(i); break;
+            case long l: r.Append(l); break;
+            case float f: r.Append(SaveJson.Number(f)); break;
+            case double d: r.Append(SaveJson.Number(d)); break;
+            case string s: r.Append('"').Append(s).Append('"'); break;
+            case object[] a:
+                if (a.Length == 0) { r.Append("[]"); break; }
+                r.Append("[\n");
+                for (int i = 0; i < a.Length; i++)
+                {
+                    r.Append(inner);
+                    Pretty(r, a[i], depth + 1);
+                    r.Append(i + 1 < a.Length ? ",\n" : "\n");
+                }
+                r.Append(pad).Append(']');
+                break;
+            case Node n:
+                r.Append("{\n");
+                for (int i = 0; i < n.fields.Count; i++)
+                {
+                    r.Append(inner).Append('"').Append(n.fields[i].key).Append("\": ");
+                    Pretty(r, n.fields[i].value, depth + 1);
+                    r.Append(i + 1 < n.fields.Count ? ",\n" : "\n");
+                }
+                r.Append(pad).Append('}');
+                break;
+        }
+    }
+
+    static string Text(Node n)
+    {
+        var r = new StringBuilder();
+        Pretty(r, n, 0);
+        return r.ToString();
+    }
+
+    const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5;
+    const string When = "2026-11-20T09:15:00";
+    const long Island = 528280977412L;
+    static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
+    static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), NewMastAt = new(20f, 1f, 30f);
+    static readonly Vector3[] PartAt = { new(7f, 0.5f, 8f), new(7.5f, 0.5f, 8.5f) };
+    static readonly Vector3[] LooseAt = { new(3f, 0.4f, -2f), new(-1.25f, 2.1f, 4f), new(0.5f, 0.1f, 0.75f) };
+    static readonly Quaternion RaftTurn = new(0f, 0.3420201f, 0f, 0.9396926f), NewMastTurn = new(0f, 0.7071068f, 0f, 0.7071068f);
+    static readonly Quaternion[] PartTurn = { new(0.1f, 0.2f, 0.3f, 0.9273618f), new(0f, 0f, 0f, 1f) };
+    static readonly Vector2 GustPlace = new(12.5f, -7f);
+    static readonly int[] LooseKinds = { 2, 3, 5 };
+
+    static PaceSettings Pace()
+    {
+        var p = PaceSettings.Default;
+        p.dayMinutes = 10f;
+        p.weatherPace = 2f;
+        p.weatherStart = 1234.5;
+        p[Storms.StormDays] = 2.5f;
+        p[Storms.StormMinutes] = 5f;
+        p[Storms.SignMinutes] = 8f;
+        p[Storms.QuietDays] = 0.5f;
+        return p;
+    }
+
+    static Node OldPace(int version)
+    {
+        var p = Pace();
+        var n = new Node().Add("dayMinutes", p.dayMinutes).Add("startHour", p.startHour).Add("weatherPace", p.weatherPace).Add("weatherStart", p.weatherStart);
+        if (version < 8)
+            foreach (var s in new[] { Storms.StormDays, Storms.StormMinutes, Storms.SignMinutes, Storms.QuietDays }) n.Add(s.name, p[s]);
+        return n;
+    }
+
+    static string OldSave(int version)
+    {
+        var castaway = new Node().Add("begun", true).Add("done", false).Add("storm", true).Add("mast", true);
+        if (version >= 4) castaway.Add("breeze", true);
+        if (version >= 5) castaway.Add("gusted", true).Add("gustHad", true).Add("gustAt", GustAt).Add("gustPlace", V2(GustPlace));
+        castaway.Add("logs", 4).Add("partAt", new object[] { V3(PartAt[0]), V3(PartAt[1]) }).Add("partTurn", new object[] { Q(PartTurn[0]), Q(PartTurn[1]) }).Add("partLaid", new object[] { true, false });
+        var n = new Node().Add("version", version).Add("when", When).Add("world", World).Add("hourShift", 1.25f).Add("raftThere", true)
+            .Add("raftAt", V3(RaftAt)).Add("raftTurn", Q(RaftTurn)).Add("sailSet", 0.5f).Add("sheet", 60f).Add("aboard", true)
+            .Add("feet", V3(Feet)).Add("standing", V3(Standing)).Add("yaw", 33.5f).Add("castaway", castaway);
+        if (version >= 2)
+            n.Add("anchorOut", 12.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true)
+                .Add("crew", new object[] { new Node().Add("id", "abc").Add("aboard", false).Add("feet", V3(Vector3.zero)).Add("standing", V3(CrewStanding)).Add("yaw", 90f) });
+        if (version >= 3) n.Add("tiedTo", 2).Add("tieLength", 3.5f);
+        if (version >= 4) n.Add("pace", OldPace(version));
+        if (version >= 8)
+        {
+            var kept = new List<object>();
+            foreach (var k in Pace().Kept()) kept.Add(new Node().Add("name", k.name).Add("value", k.value));
+            n.Add("weather", kept.ToArray());
+        }
+        if (version >= 5)
+            n.Add("mastBroken", true).Add("spareGone", true).Add("newMastUsed", false).Add("newMastMoved", true)
+                .Add("newMastAt", V3(NewMastAt)).Add("newMastTurn", Q(NewMastTurn));
+        if (version >= 6)
+        {
+            var loose = new List<object>();
+            for (int i = 0; i < LooseKinds.Length; i++)
+            {
+                var l = new Node().Add("kind", version >= 10 && i == 2 ? 7 : LooseKinds[i]).Add("state", i).Add("slot", i == 1 ? 5 : -1);
+                if (version >= 7) l.Add("moved", i != 2);
+                l.Add("at", V3(LooseAt[i])).Add("turn", Q(PartTurn[i % 2]));
+                if (version >= 9) l.Add("flame", 0.25f * i);
+                loose.Add(l);
+            }
+            n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
+        }
+        if (version >= 7) n.Add("raftCloth", 1).Add("loomSince", LoomSince).Add("loomWoven", 5);
+        return Text(n);
+    }
+
+    static SaveGame Expected(int version)
+    {
+        var e = new SaveGame
+        {
+            version = version, when = When, world = World, hourShift = 1.25f, raftThere = true, raftAt = RaftAt, raftTurn = RaftTurn,
+            sailSet = 0.5f, sheet = 60f, aboard = true, feet = Feet, standing = Standing, yaw = 33.5f,
+            castaway = new SaveGame.Beginning { begun = true, storm = true, mast = true, logs = 4, partAt = PartAt, partTurn = PartTurn, partLaid = new[] { true, false } },
+        };
+        if (version >= 4) e.castaway.breeze = true;
+        if (version >= 5)
+        {
+            e.castaway.gusted = e.castaway.gustHad = true;
+            e.castaway.gustAt = GustAt;
+            e.castaway.gustPlace = GustPlace;
+        }
+        if (version >= 2)
+        {
+            e.anchorOut = 12.5f;
+            e.anchorStone = AnchorStone;
+            e.anchorOnBed = true;
+            e.crew.Add(new SaveGame.CrewPlace { id = "abc", standing = CrewStanding, yaw = 90f });
+        }
+        if (version >= 3)
+        {
+            e.tiedTo = 2;
+            e.tieLength = 3.5f;
+        }
+        if (version >= 4)
+        {
+            var p = Pace();
+            if (version < 8)
+            {
+                var only = new PaceSettings { dayMinutes = p.dayMinutes, startHour = p.startHour, weatherPace = p.weatherPace, weatherStart = p.weatherStart };
+                foreach (var s in Storms.Weather.Settings) only[s] = p[s];
+                p = only;
+            }
+            e.pace = p;
+        }
+        if (version >= 5)
+        {
+            e.mastBroken = e.spareGone = e.newMastMoved = true;
+            e.newMastAt = NewMastAt;
+            e.newMastTurn = NewMastTurn;
+        }
+        if (version >= 6)
+        {
+            for (int i = 0; i < LooseKinds.Length; i++)
+                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f });
+            e.pulls.Add(new FlaxPull { island = Island, stand = 3, at = PulledAt });
+        }
+        if (version >= 7)
+        {
+            e.raftCloth = 1;
+            e.loomWoven = 5;
+        }
+        e.loomSince = version >= 7 ? LoomSince : World;
+        return e;
+    }
+
+    static SaveGame OldParse(string json, out string problem)
+    {
+        problem = null;
+        SaveGame save;
+        try { save = string.IsNullOrWhiteSpace(json) ? null : Json.Read(json); }
+        catch (System.Exception) { save = null; }
+        if (save == null || save.version <= 0) { problem = "The save will not read"; return null; }
+        if (save.version > 10) { problem = "Saved by a newer version"; return null; }
+        save.crew ??= new List<SaveGame.CrewPlace>();
+        save.loose ??= new List<LooseSaved>();
+        save.pulls ??= new List<FlaxPull>();
+        if (save.version < 7) save.loomSince = save.world;
+        if (save.version < 8) save.pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), save.pace, out _, true);
+        return save;
+    }
+
+    static string OldBackupOf(string path) => Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + ".bak");
+
+    static void OldWrite(string path, SaveGame save)
+    {
+        string tmp = path + ".tmp";
+        File.WriteAllText(tmp, Json.Write(save));
+        if (File.Exists(path))
+        {
+            if (OldParse(File.ReadAllText(path), out _) != null) File.Copy(path, OldBackupOf(path), true);
+            File.Delete(path);
+        }
+        File.Move(tmp, path);
+    }
+
+    static string Hash(string text)
+    {
+        using var sha = SHA256.Create();
+        var h = sha.ComputeHash(Encoding.UTF8.GetBytes(text));
+        var r = new StringBuilder();
+        for (int i = 0; i < 6; i++) r.Append(h[i].ToString("x2"));
+        return r.ToString();
+    }
+
+    [Test]
+    public void EveryVersionLoadsToTheSameSnapshot()
+    {
+        for (int v = 1; v <= SaveGame.Version; v++)
+        {
+            string old = OldSave(v);
+            var read = SaveGame.Parse(old, Json, out string problem);
+            Assert.IsNull(problem, $"v{v}");
+            var before = OldParse(old, out string oldProblem);
+            Assert.IsNull(oldProblem, $"v{v}");
+            string snapshot = Json.Write(read);
+            Assert.AreEqual(Json.Write(before), snapshot, $"v{v}: SaveGame loads it as the old PauseMenu.Parse did");
+            Assert.AreEqual(Json.Write(Expected(v)), snapshot, $"v{v}: the game it held");
+            Assert.AreEqual(v, read.version);
+            Assert.AreEqual(v >= 9, read.TorchesSaved, $"v{v}");
+            Assert.AreEqual(v >= 10, read.MouldsSaved, $"v{v}");
+            if (v == SaveGame.Version) Assert.AreEqual(old, snapshot, "today's save reads and writes back the same text");
+            TestContext.Out?.WriteLine($"v{v,-2} text {old.Length,5} chars {Hash(old)}  snapshot {snapshot.Length,5} chars {Hash(snapshot)}  loomSince {read.loomSince}  stormDays {read.pace[Storms.StormDays]}  loose {read.loose.Count}  crew {read.crew.Count}");
+        }
+    }
+
+    [Test]
+    public void OldUpgradesHold()
+    {
+        var v1 = SaveGame.Parse("{\"version\":1,\"world\":5.0,\"castaway\":{\"begun\":true,\"done\":true,\"logs\":6}}", Json, out string problem);
+        Assert.IsNull(problem);
+        Assert.IsFalse(v1.castaway.breeze, "a save from before the breeze has none");
+        Assert.AreEqual(5.0, v1.loomSince, "an older save's rack begins weaving when loaded");
+        Assert.AreEqual(-1, v1.tiedTo);
+        Assert.IsNotNull(v1.crew);
+        Assert.IsFalse(v1.pace.Given);
+        var v7 = SaveGame.Parse(OldSave(7), Json, out _);
+        Assert.AreEqual(2.5f, v7.pace[Storms.StormDays], "a save from before v8 kept its storms by their names");
+        Assert.IsFalse(v7.loose[2].moved, "from v7 a loose thing kept whether it was moved");
+        Assert.AreEqual(0f, v7.loose[2].flame);
+        var v6 = SaveGame.Parse(OldSave(6), Json, out _);
+        Assert.IsTrue(v6.loose.TrueForAll(l => l.moved), "before v7 every loose thing was moved");
+    }
+
+    [Test]
+    public void ANewerOrBrokenSaveIsRefused()
+    {
+        Assert.IsNull(SaveGame.Parse("{\"version\":11,\"world\":5.0}", Json, out string problem));
+        Assert.AreEqual(SaveGame.Newer, problem);
+        foreach (string bad in new[] { "", "   ", "{", "{\"version\":0}", "[1,2]", "not json", OldSave(10).Substring(0, OldSave(10).Length / 2) })
+        {
+            Assert.IsNull(SaveGame.Parse(bad, Json, out problem), bad);
+            Assert.AreEqual(SaveGame.WillNotRead, problem);
+        }
+    }
+
+    [Test]
+    public void ASaveGoesThroughTheMemoryStoreWhole()
+    {
+        var store = new MemorySaveStore();
+        Assert.IsFalse(SaveGame.Saved(store, "save.json"));
+        Assert.IsNull(SaveGame.Read(store, "save.json", Json, out string said));
+        Assert.AreEqual(SaveGame.NothingSaved, said);
+        var first = Expected(10);
+        first.world = 100.0;
+        SaveGame.Write(store, "save.json", first, Json);
+        Assert.IsTrue(SaveGame.Saved(store, "save.json"));
+        Assert.IsFalse(store.Has("save.bak"), "nothing to back up the first time");
+        var second = Expected(10);
+        second.world = 200.0;
+        SaveGame.Write(store, "save.json", second, Json);
+        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak" }, store.Texts.Keys, "nothing left half written");
+        Assert.AreEqual(Json.Write(first), store.Text("save.bak"), "the last good one is kept");
+        var read = SaveGame.Read(store, "save.json", Json, out said);
+        Assert.IsNull(said);
+        Assert.AreEqual(Json.Write(second), Json.Write(read), "read back, it is the same snapshot");
+        store.Put("save.json", store.Text("save.json").Substring(0, 200));
+        read = SaveGame.Read(store, "save.json", Json, out said);
+        Assert.AreEqual(SaveGame.Broken, said);
+        Assert.AreEqual(100.0, read.world, "a broken save gives way to the one before");
+        SaveGame.Write(store, "save.json", second, Json);
+        Assert.AreEqual(Json.Write(first), store.Text("save.bak"), "a broken save is not kept as the backup");
+        store.Put("save.json", "{\"version\":11}");
+        Assert.IsNull(SaveGame.Read(store, "save.json", Json, out said), "a newer save is not given way to its backup");
+        Assert.AreEqual(SaveGame.Newer, said);
+        foreach (int v in new[] { 1, 5, 8, 10 })
+        {
+            var old = new MemorySaveStore();
+            old.Put("save.json", OldSave(v));
+            var loaded = SaveGame.Read(old, "save.json", Json, out _);
+            SaveGame.Write(old, "save.json", loaded, Json);
+            Assert.AreEqual(OldSave(v), old.Text("save.bak"), $"v{v} kept as it was");
+            Assert.AreEqual(Json.Write(Expected(v)), old.Text("save.json"), $"v{v} written again as today's save of the same game");
+        }
+    }
+
+    [Test]
+    public void TheFileStoreWritesAsTheOldMenuDid()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "boat-save-core-" + System.Guid.NewGuid().ToString("N").Substring(0, 8));
+        string oldDir = dir + "-old";
+        Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(oldDir);
+        try
+        {
+            var store = new FileSaveStore(dir);
+            string oldPath = Path.Combine(oldDir, "save.json");
+            for (int v = 1; v <= SaveGame.Version; v++)
+            {
+                var save = SaveGame.Parse(OldSave(v), Json, out _);
+                OldWrite(oldPath, save);
+                SaveGame.Write(store, "save.json", save, Json);
+                CollectionAssert.AreEqual(File.ReadAllBytes(oldPath), File.ReadAllBytes(store.PathOf("save.json")), $"v{v}: byte for byte");
+                Assert.AreEqual(File.Exists(OldBackupOf(oldPath)), store.Has("save.bak"));
+                if (store.Has("save.bak")) CollectionAssert.AreEqual(File.ReadAllBytes(OldBackupOf(oldPath)), File.ReadAllBytes(store.PathOf("save.bak")), $"v{v}: its backup too");
+                Assert.AreEqual(Json.Write(save), Json.Write(SaveGame.Read(store, "save.json", Json, out _)));
+            }
+            Assert.AreEqual(OldBackupOf(oldPath), Path.Combine(oldDir, SaveGame.BackupOf("save.json")));
+            Assert.IsFalse(File.Exists(store.PathOf("save.json.tmp")));
+            TestContext.Out?.WriteLine($"file store: save.json {new FileInfo(store.PathOf("save.json")).Length} bytes {Hash(File.ReadAllText(store.PathOf("save.json")))}");
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+            Directory.Delete(oldDir, true);
+        }
+    }
+
+    [Test]
+    public void NumbersAreWrittenAsUnityWritesThem()
+    {
+        var cases = new (double v, string text)[]
+        {
+            (0.0, "0.0"), (1.0, "1.0"), (-3.0, "-3.0"), (1234.5, "1234.5"), (0.1f, "0.10000000149011612"), (0.5f, "0.5"),
+            (1e-7f, "1.0000000116860974e-7"), (1e21, "1e21"), (1e20, "100000000000000000000.0"), (123456789.0, "123456789.0"),
+            (0.000123, "0.000123"), (1.5e-7, "1.5e-7"), (-0.25, "-0.25"), (1e9f, "1000000000.0"), (3.4028234663852886e38, "3.4028234663852887e38"),
+            (0.3f, "0.30000001192092898"), (0.34202012f, "0.3420201241970062"),
+        };
+        foreach (var (v, text) in cases) Assert.AreEqual(text, SaveJson.Number(v), v.ToString("R"));
+        var unity = new (ulong bits, string text)[]
+        {
+            (0xAB7E2AAFDBE964C8UL, "-3.44802101949664e-99"), (0x40CDB09C60000000UL, "15201.2216796875"), (0x448778B7C0000000UL, "1.3855159872218932e22"),
+            (0x936270C28CCF151DUL, "-2.67463831558847e-215"), (0x43942A29A0000000UL, "363254899237978100.0"), (0x6F51760BBE8FF670UL, "1.654583715601353e228"),
+            (0x7B464BB55F8B5BE4UL, "6.630827368762066e285"), (0x918251BE5CC58B39UL, "-2.474584984676343e-224"),
+        };
+        foreach (var (bits, text) in unity) Assert.AreEqual(text, SaveJson.Number(System.BitConverter.Int64BitsToDouble(unchecked((long)bits))), bits.ToString("X16"));
+    }
+
+    [Test]
+    public void GrisusPowersOfTenAreRapidJsons()
+    {
+        Assert.AreEqual((0xfa8fd5a0081c0288UL, -1220), Grisu.CachedPower(0));
+        Assert.AreEqual((0x9c40000000000000UL, -50), Grisu.CachedPower(44));
+        Assert.AreEqual((0xaf87023b9bf0ee6bUL, 1066), Grisu.CachedPower(86));
+    }
+}

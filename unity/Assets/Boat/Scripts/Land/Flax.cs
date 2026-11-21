@@ -1,18 +1,7 @@
 using System.Collections.Generic;
-using Unity.Netcode;
 using UnityEngine;
 
 // Flax (GLOSSARY): where its stands grow, from each high island's seed and never on the home island or the starting island; how many bundles a stand has left by the world's clock (each pull grows back in a day); the bundle's own numbers; and the jump to the first island it grows on.
-[System.Serializable]
-public struct FlaxPull : INetworkSerializeByMemcpy, System.IEquatable<FlaxPull>
-{
-    public long island;
-    public int stand;
-    public double at;
-
-    public bool Equals(FlaxPull o) => island == o.island && stand == o.stand && at == o.at;
-}
-
 public static class Flax
 {
     public const int Bundles = 4, MostStands = 12;
