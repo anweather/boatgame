@@ -6681,3 +6681,22 @@ entry is in `docs/backlog/README.md`.
   sea's skip (B206, 12 km out) mostly meets showers there; a great storm is met past 44 km, in the stormy seas or
   under the watched one. Is that right? And should the stormy seas (40 km off, two or three towers in sight from
   home half the time) move out past 44 km (`seasKm` 56) so home's horizon has only the watched storm?
+
+### The PC's batch of B206, T29, T18, T19 and B132 (2026-11-21)
+- Stacked one commit a task, rebased over the Mac's B205, T28 and B155 (LOG.md kept both; game code came in:
+  `Castaway`, `Sea`, `SeaWaves`, `WeatherAhead`, `Probe`, `IslandPlan`), then the checks once on the whole.
+- Compile with the scene rebuilt (no change to any file: the rebuild keeps its ids, T19), the Editor's tests (24
+  classes, all passed), `weather.mjs kept` (no change after the rebase), `dotnet test core` (448 passed) and its
+  long set, lint (no errors), tool tests (100 passed), build and two players (`net.mjs` 30: 2 and 2 players, the
+  raft at most 0.60 m apart, the rudder 35).
+- The scripted runs, kept again: quick 493a6cbbcb74 (was 32bad13255ad), full 46368016fe96 (was 460d504790bd).
+  Line by line every distance, speed, time, tip and aboard the same as kept; only sound peaks moved by 1 dB
+  (quick: tied up -14 to -15; full: ten scenes' peaks 1 dB either way, the washed-up one 2 dB) and the slowest
+  frames. So T19's reordered scene (the objects load in a new order once) and B132's storms did not move play;
+  the forced storm of the storm scenes is not the seed's.
+- Frame rate (2560x1440, 20 s, an idle Editor beside): fair-sea 298.4, 297.6, 297.2; island 256.9, 255.9, 256.4;
+  storm-far 312.1, storm-near 331.1, the-storm 314.3. Against the last batch's logged fair-sea 319.3 and island
+  267.2 that is -6.8% and -4.0% (inside 7%, no tip build kept to set beside it). The same tip built with the
+  scene from before T19 gives fair-sea 295.8, 295.3, 295.1 and island 255.3, 255.6, 254.5: the scene's new order
+  is not it, and the bench's views hold their own weather, so B132 is not either; inferred the Mac's code or the
+  machine (not bisected: inside the rule).
