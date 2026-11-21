@@ -6602,3 +6602,19 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: URP's `ReflectionProbeManager` throws a null reference now and then in the Editor out of
   Play mode (a package's, not ours).
 - For the user: none.
+
+## T18 Low-sun views come out the same every time (2026-11-21, Done, the PC)
+- Did: nothing in the game or the tools needed changing: at this tip a view's picture depends only on its own
+  settings. Since B92 found it, `sky.mjs` fixes the shared clock for each view (`GameClock.Source`), holds or lets
+  go the weather, the fog and the flash every view, and waits for the far shapes; inferred that one of those (B166's
+  one air, T09's stops) took away what carried over. Added `tools/low-sun-views.txt`, the views used, for the next check.
+- Proved: four views of the hilltop palms (into the dawn sun, lit by it, by day, into the dusk sun; seed 1, the
+  seed's own weather) by `sky.mjs`, three runs in one Editor session (in order, reversed, in order) and three more
+  after the Editor was closed and opened again (the reverse; in order; and in order with a held storm at the world's
+  clock 90000 s and a far view at 300000 s drawn between them). Mean brightness, of 255: dawn-into 119.94 to 120.28,
+  dawn-lit 76.29 to 76.47, day-near 109.57 to 109.69, dusk-into 81.21 to 81.26: within 0.3% (the spec's mark 2%).
+  `docs/backlog/pictures/T18/` (each view in each of the six runs).
+- Layers: none touched (a views file only); lint.
+- Not proved: B85's own close-up views were not kept, so these are new views near the same palms, not the same ones.
+- Found on the way: none.
+- For the user: none.
