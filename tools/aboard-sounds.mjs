@@ -13,7 +13,7 @@ const out = path.resolve(args[0]);
 try {
   await editor.ready();
   if (!(await editor.playing())) await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && UnityEngine.Object.FindFirstObjectByType<DeedSound>() != null' });
-  const said = editor.text(await editor.evaluate(`float period = 1.6f; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && b.Oars != null) period = b.Oars.period; return "the raft's stroke " + period.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " s\\n" + SoundCheck.Aboard(@"${out}", period);`));
+  const said = editor.text(await editor.evaluate(`float period = 1.6f; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && b.Oars != null) period = b.Oars.period; return "the raft's stroke " + period.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " s\\n" + SoundCheck.Aboard(@"${out}", period);`));
   console.log(said);
   if (args.includes('--m4a'))
     for (const f of readdirSync(out).filter((n) => n.endsWith('.wav'))) {

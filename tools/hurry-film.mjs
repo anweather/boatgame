@@ -12,7 +12,7 @@ const out = path.resolve(args[0]);
 const seconds = Number(args[1] ?? 30), standAt = Number(args[2] ?? 20);
 mkdirSync(out, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const pre = 'var s = Sailor.Mine; var inv = System.Globalization.CultureInfo.InvariantCulture; Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) return b; return null; }';
+const pre = 'var s = Sailor.Mine; var inv = System.Globalization.CultureInfo.InvariantCulture; Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }';
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 
 try {

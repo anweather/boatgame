@@ -20,7 +20,7 @@ const measure = readFileSync(path.join(root, 'tools', 'own-view.cs'), 'utf8');
 const pre = `var s = Sailor.Mine; var cam = UnityEngine.Camera.main.transform; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
 UnityEngine.Vector3 Flat(UnityEngine.Vector3 v) { v.y = 0f; return v; }
 float Yaw(UnityEngine.Vector3 d) => UnityEngine.Mathf.Atan2(d.x, d.z) * UnityEngine.Mathf.Rad2Deg;
-Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) return b; return null; }
+Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 UnityEngine.Vector3? Down() { var f = Flat(cam.forward); if (f.sqrMagnitude < 1e-4f) f = s.transform.forward; return cam.position + f.normalized * 0.2f - up * 10f; }`;
 const ev = async (code) => {
   const said = editor.text(await editor.evaluate(`${pre} ${code}`));

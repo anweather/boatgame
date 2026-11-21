@@ -14,7 +14,7 @@ const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var sea = Sea.Instance;
-Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) return b; return null; }
+Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 string Off() { var r = Raft(); if (r == null) return "none"; var p = r.transform.position; return string.Format(inv, "{0:0.000} {1:0.000} {2:0.000} {3:0.000} {4:0.000}", p.y - sea.HeightAt(p) - r.Hull.Water.Afloat(r.Body.mass), r.Body.linearVelocity.y, UnityEngine.Vector3.Angle(r.transform.up, UnityEngine.Vector3.up), p.y, sea.HeightAt(p)); }`;
 const ev = async (code) => {
   const said = editor.text(await editor.evaluate(`${pre} ${code}`));

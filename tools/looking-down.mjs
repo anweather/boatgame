@@ -21,7 +21,7 @@ const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var things = LooseT
 UnityEngine.Vector3 Flat(UnityEngine.Vector3 v) { v.y = 0f; return v; }
 float Yaw(UnityEngine.Vector3 d) => UnityEngine.Mathf.Atan2(d.x, d.z) * UnityEngine.Mathf.Rad2Deg;
 var way = Flat(c.Site - c.Camp).normalized;
-Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash) return b; return null; }
+Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) return b; return null; }
 int Part(int kind) { for (int i = 0; i < c.PartCount; i++) if (c.PartKind(i) == kind && c.PartPlace(i).w == 0f) return i; return -1; }
 UnityEngine.Vector3? Down() { var f = Flat(cam.forward); if (f.sqrMagnitude < 1e-4f) f = s.transform.forward; return cam.position + f.normalized * 0.2f - up * 10f; }
 UnityEngine.Vector3 Sea(float deep) { for (float d = 0f; d < 200f; d += 0.5f) { var p = c.Site + way * d; if (plan.Height(new UnityEngine.Vector2(p.x, p.z)) < -deep) return new UnityEngine.Vector3(p.x, -deep, p.z); } return c.Site + way * 30f; }`;

@@ -17,7 +17,7 @@ const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const pre = `var s = Sailor.Mine; var things = LooseThings.Instance; var v = Village.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var home = IslandPlan.Home(v.seed);
-Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) return b; return null; }
+Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 Torch T(int id) { var x = things.Find(id); return x != null ? x.GetComponent<Torch>() : null; }
 UnityEngine.Vector3 Ground(UnityEngine.Vector3 p) { p.y = UnityEngine.Mathf.Max(home.Height(new UnityEngine.Vector2(p.x, p.z)), 0f); return p; }
 UnityEngine.Vector3 Flat(UnityEngine.Vector3 p) { p.y = 0f; return p; }

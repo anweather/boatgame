@@ -14,7 +14,7 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const minutes = Number(args[0] && !args[0].startsWith('--') ? args[0] : 6), times = flag('--times', 4), line = flag('--line', 3);
 const untied = args.includes('--untied');
-const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash) raft = b;';
+const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;';
 
 async function run() {
   await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');

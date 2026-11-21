@@ -18,7 +18,7 @@ const mode = args[0] === 'things' ? 'things' : 'cases';
 const pictures = (() => { const i = args.indexOf('--pictures'); return i >= 0 ? args[i + 1] : null; })();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) raft = b; var up = UnityEngine.Vector3.up; var s = Sailor.Mine; var w = WashUp.Instance;';
+const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; var up = UnityEngine.Vector3.up; var s = Sailor.Mine; var w = WashUp.Instance;';
 const state = `${raft} var p = s.transform.position; var d = raft.transform.position - p; d.y = 0f;
 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0}|{1:0.0}|{2}|{3}|{4:0.0}|{5}", GameClock.Time, w.Adrift, w.Times, w.Washing ? 1 : 0, d.magnitude, s.Aboard ? "aboard" : s.HangingOn != null ? "hanging on" : s.Swimming ? "swimming" : "standing");`;
 

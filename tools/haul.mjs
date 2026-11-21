@@ -13,7 +13,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const pre = `var s = Sailor.Mine; var things = LooseThings.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = Sea.Instance; var v = Village.Instance;
 var isle = IslandPlan.Forest(v.seed); var t = isle.tall;
-Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) return b; return null; }
+Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 UnityEngine.Vector3 W(UnityEngine.Vector2 p) => new UnityEngine.Vector3(p.x, isle.Height(p), p.y);
 UnityEngine.Vector3 Flat(UnityEngine.Vector3 d) { d.y = 0f; return d.normalized; }
 float Yaw(UnityEngine.Vector3 d) => UnityEngine.Mathf.Atan2(d.x, d.z) * UnityEngine.Mathf.Rad2Deg;

@@ -93,7 +93,7 @@ try {
     await measure('the raft at the village by night', `${still} Sky.Instance.SetHour(21f);`);
     await measure('the open sea', `${still} Sky.Instance.SetHour(11f); c.SkipToSea();`, { settle: 4 });
     await measure('the storm', `${still} c.SkipToStorm();`, { settle: 6 });
-    await measure('the storm, under water', `${still} Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) raft = b; s.Strand(raft.transform.position + raft.transform.right * 6f - UnityEngine.Vector3.up * 4f, s.Yaw);`,
+    await measure('the storm, under water', `${still} Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; s.Strand(raft.transform.position + raft.transform.right * 6f - UnityEngine.Vector3.up * 4f, s.Yaw);`,
       { keep: 's.TestLook(() => s.transform.position - UnityEngine.Vector3.up * 5f + s.transform.forward); s.TestMove(new UnityEngine.Vector2(0f, 1f));', settle: 1 });
   }
   if (doing.includes('voice')) {
@@ -160,7 +160,7 @@ ${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${ho
     const rows = [];
     for (const [place, setUp] of [
       ['beach', `${still} var said = SoundCheck.SwimAt(4f); if (said.StartsWith("no")) throw new System.Exception(said);`],
-      ['storm', `${still} c.SkipToStorm(); Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) raft = b; s.Strand(raft.transform.position + raft.transform.right * 6f, s.Yaw);`],
+      ['storm', `${still} c.SkipToStorm(); Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; s.Strand(raft.transform.position + raft.transform.right * 6f, s.Yaw);`],
     ]) {
       await editor.evaluate(`${setUp} return 1;`);
       await gameSeconds(place === 'storm' ? 6 : 2);

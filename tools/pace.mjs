@@ -78,7 +78,7 @@ const f = (x, n = 1) => (Number.isFinite(x) ? x.toFixed(n) : '-');
 
 const crossing = '0.5f * (IslandPlan.Wreck(1).dockFrom + IslandPlan.Home(1).DockHead)';
 const lane = 'IslandPlan.Home(1).DockHead - new UnityEngine.Vector2(WeatherCells.Steering(1).y, -WeatherCells.Steering(1).x) * 32000f';
-const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash) raft = b;';
+const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;';
 
 async function startPlay(times) {
   await editor.ready();

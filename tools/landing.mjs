@@ -24,7 +24,7 @@ if (!mode || args.includes('--help') || args.includes('-h')) { console.log(usage
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash) raft = b;';
+const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;';
 const way = 'var way = new UnityEngine.Vector3(Sky.Instance.breezeToward.x, 0f, Sky.Instance.breezeToward.y).normalized; var head = Village.Instance.DockHead;';
 
 async function begin(from) {

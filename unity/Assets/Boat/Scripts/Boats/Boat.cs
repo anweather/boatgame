@@ -19,7 +19,7 @@ public class Boat : MonoBehaviour
     public bool stowedAtStart;
     public bool ownRaft;
 
-    public bool IsTheRaft => design.awash && !ownRaft;
+    public bool IsTheRaft => design.awash && design.sailArea > 0f && !ownRaft;
 
     public const float GroundGrip = 0.3f;
 
@@ -341,7 +341,21 @@ public class Boat : MonoBehaviour
 
     bool laid;
 
-    public void LayOnSeaAgain() => laid = false;
+    public void LayOnSeaAgain()
+    {
+        laid = false;
+        Jumped();
+    }
+
+    public void Jumped()
+    {
+        lastPointVelocity.Clear();
+        foreach (var beam in Beams)
+        {
+            beam.Age = 0f;
+            beam.Load = 0f;
+        }
+    }
 
     public Vector3 Floating(Sea sea, Vector3 at)
     {
@@ -376,6 +390,11 @@ public class Boat : MonoBehaviour
     // them at their lashings. Shared by the beams between the pair, smoothed over a moment.
     void Strain(float dt)
     {
+        if (Body.isKinematic)
+        {
+            Jumped();
+            return;
+        }
         foreach (var b in Lashed)
         {
             var at = b.transform.TransformPoint(b.dryCentre);
@@ -475,6 +494,7 @@ public class Boat : MonoBehaviour
         Drop(beam.look);
         int left = 0;
         foreach (var other in Beams) if (other.other == beam.other) left++;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "BEAM snapped between the {0} and the {1} at {2:0.0} s, {3} left", design.name, beam.other.design.name, GameClock.Time, left));
         if (left == 0)
         {
             CutLoose(beam.other);

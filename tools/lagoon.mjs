@@ -39,7 +39,7 @@ async function raft() {
   const minutes = Number(args[1] && !args[1].startsWith('--') ? args[1] : 10), times = flag('--times', 4);
   await toHome();
   await wait(3000);
-  const tied = editor.text(await editor.evaluate(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash) raft = b;
+  const tied = editor.text(await editor.evaluate(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;
 var inv = System.Globalization.CultureInfo.InvariantCulture;
 Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.PainterCleat);
 foreach (var post in Bollard.All) { float e = (post.Top - bow).magnitude; if (e < d) { d = e; best = post; } }
@@ -53,7 +53,7 @@ return best.Index + " " + w.windStrength.ToString("0.00", inv);`)).split(' ');
   tied.push(editor.text(await editor.evaluate('var inv = System.Globalization.CultureInfo.InvariantCulture; return Sea.Instance.Waves.SignificantHeight.ToString("0.00", inv);')));
   console.log(`the raft made fast to post ${tied[0]} on 3 m of line, the sail down; the wind held at ${tied[1]} for a ${tied[2]} m sea outside, onshore; the whole game ${times} times as fast`);
   await editor.evaluate(`GameClock.SetMultiplier(${times}f);
-Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash) raft = b;
+Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;
 var rows = new System.Collections.Generic.List<UnityEngine.Vector4>();
 System.AppDomain.CurrentDomain.SetData("lagoon.rows", rows);
 UnityEditor.EditorApplication.CallbackFunction f = null;

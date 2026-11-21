@@ -14,7 +14,7 @@ const folder = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : nu
 const seconds = flag('--seconds', 40), wind = flag('--wind', 1);
 const r = async (code) => editor.text(await editor.evaluate(code));
 
-const raft = `var inv = System.Globalization.CultureInfo.InvariantCulture; Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash) raft = b;
+const raft = `var inv = System.Globalization.CultureInfo.InvariantCulture; Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;
 var body = raft.GetComponent<UnityEngine.Rigidbody>(); var sea = Sea.Instance;`;
 
 const meter = `${raft}

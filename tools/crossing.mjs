@@ -65,6 +65,11 @@ async function sail(outbound) {
   const t = Math.round(secs);
   check(arrived, `${outbound ? 'out to the forest island' : 'home to the village'} ${canoe ? (sailSet > 0 ? 'in the village canoe, paddled and sailed' : 'in the village canoe, paddled, the sail furled') : 'on the raft under the woven sail'}: ${arrived ? `arrived in ${Math.floor(t / 60)} min ${String(t % 60).padStart(2, '0')} s of the game` : `not arrived in ${Math.round(secs / 60)} min of the game`}; ${end}; closest ${closest} m`);
   console.log(`     ${report.split('\n')[0].slice(0, 300)}`);
+  if (canoe) {
+    const lashed = await ev('var r = Raft(); return string.Format(inv, "{0} {1}", r.Lashed.Count, r.Beams.Count);');
+    const [hulls, booms] = lashed.split(' ').map(Number);
+    check(hulls === 1 && booms === 2, `the outrigger still lashed at the end of the leg: the float ${hulls === 1 ? 'on' : 'lost'}, ${booms} of 2 booms`);
+  }
 }
 
 try {

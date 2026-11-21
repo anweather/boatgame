@@ -12,7 +12,7 @@ const times = flag('--times', 2);
 const sailFor = flag('--sail', 200);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const pre = `var s = Sailor.Mine; Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) raft = b;
+const pre = `var s = Sailor.Mine; Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b;
 var things = LooseThings.Instance; var c = Castaway.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;`;
 const verbose = args.includes('--verbose');
 const state = `var sb = new System.Text.StringBuilder(); sb.Append("hands " + s.Down(0) + "/" + s.Down(1) + " in " + (things.InHand(0)?.Id ?? -1) + "/" + (things.InHand(1)?.Id ?? -1) + " looking " + (s.LookingAt != null ? s.LookingAt.grip.ToString() : "-") + " holding " + (s.Holding[0]?.grip.ToString() ?? "-") + "/" + (s.Holding[1]?.grip.ToString() ?? "-") + (s.boat != null ? " aboard" : " off") + " |"); foreach (var x in things.All) if (x != null && x.OneHanded) sb.Append(" " + x.Id + ":" + x.State); return sb.ToString();`;

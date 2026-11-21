@@ -19,7 +19,7 @@ const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var up = UnityEngine.Vector3.up; var inv = System.Globalization.CultureInfo.InvariantCulture;
-Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.design.awash && !b.Stowed) return b; return null; }
+Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 var raft = Raft();`;
 const ev = async (code) => {
   const said = editor.text(await editor.evaluate(`${pre} ${code}`));
