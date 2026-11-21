@@ -31,6 +31,18 @@ after changing the builder (`node tools/compile.mjs build`). A serialized
 field's new default does nothing until the scene is rebuilt. A conflict in
 `Scenes/SailingTest.unity` is resolved by rebuilding it.
 
+**A rebuild writes the same file (T19).** Unity gives a new scene's objects random ids, so each rebuild
+renumbered every object (about 2,000 lines) and changed the order they load in, and with it the order physics
+takes them (the scripted run's storm scenes moved). After saving, the builder rewrites the ids
+(`Editor/SceneIds.cs`, `SceneIds.Stable`): a game object's id comes from its path of names in the scene (a
+second of the same name under one parent is `#1`, `#2` in the order built), its components take the next ids in
+the order it lists them, and the file is written sorted by id as Unity writes it; then it opens the scene
+again. Two rebuilds with no change give the same file; a change to one object changes only its own lines.
+Renaming or moving an object gives it a new id. `SceneIdsTests` (core) holds it on the committed scene.
+The order objects load in still moves the frame rate a little and nobody knows why: the scene committed
+before T19 drew `island-ashore` 311 fps against 301 to 302 for any rebuild (ids by path or by the order built),
+all of it the GPU's (2.00 ms against 2.08; the main thread the same); `flax` the same in all.
+
 ## Gotchas
 
 - **Changing branches or rebasing under an open Editor when files under

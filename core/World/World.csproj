@@ -92,5 +92,6 @@
     <Compile Include="$(Game)Save/SaveJson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/Grisu.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

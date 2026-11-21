@@ -247,9 +247,21 @@ public static class SailingTestBuilder
 
         EnsureCloudFeature();
         EditorSceneManager.SaveScene(scene, ScenePath);
+        KeepIdsStable();
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
         Debug.Log($"Built {ScenePath}");
+    }
+
+    static void KeepIdsStable()
+    {
+        var file = System.IO.Path.GetFullPath(ScenePath);
+        var was = System.IO.File.ReadAllText(file);
+        var made = SceneIds.Stable(was);
+        if (made == was) return;
+        System.IO.File.WriteAllText(file, made, new System.Text.UTF8Encoding(false));
+        AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
     }
 
     // The player every machine has one of (Net/NetSailor): made here, kept in git (its id must be the

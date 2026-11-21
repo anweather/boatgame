@@ -6618,3 +6618,26 @@ entry is in `docs/backlog/README.md`.
 - Not proved: B85's own close-up views were not kept, so these are new views near the same palms, not the same ones.
 - Found on the way: none.
 - For the user: none.
+
+## T19 A rebuilt scene keeps its ids (2026-11-21, Blocked: the rebuild is stable; the 3% on one view not found, the PC)
+- Did: after saving the scene the builder rewrites its object ids (`Editor/SceneIds.cs`): a game object's id from
+  its path of names (a hash, in thousands), its components the next ids in its own list's order, the file sorted
+  by id as Unity writes it, then the scene opened again. Linked into the core with `SceneIdsTests` (the committed
+  scene renumbered two ways comes out byte for byte the same; every reference finds its object; no object lost).
+  `unity/docs/editor-driving.md`. The scene is committed rebuilt once with them (every id renumbered, its load
+  order changed, this last time). The grass material and the `share` line the spec names were already in step.
+- Proved: two rebuilds in one Editor session, and a third in a new session after closing and opening the Editor:
+  the scene file the same to the byte (0 lines of diff). Frame rate (2560x1440, 20 s, three runs each, the build
+  of each scene, an idle Editor beside): the scene committed before, island-ashore 312.1, 311.4, 311.3, flax
+  289.3, 288.8, 288.7; a rebuild with path ids, island-ashore 301.7, 301.5, 302.6, flax 287.9, 288.3, 287.7; a
+  rebuild with ids in the order built, island-ashore 301.4, 306.5, 301.0, flax 287.4, 293.0, 287.4. So flax is
+  the same, island-ashore 3.1% slower in every rebuild (inside the 7% rule, outside the spec's 1%), and it is the
+  GPU's time (2.00 against 2.08 to 2.09 ms; the main thread 2.21 against 2.20; our own scripts' costs alike).
+- Blocked: what in the old scene's (random) load order drew island-ashore 3% faster was not found in the time
+  (inferred: the order of draws the GPU is handed among objects at equal sort, e.g. the transparent sea, foam and
+  spray; not checked). Committed anyway since a rebuild that keeps its ids is what later tasks need (B204's
+  rebuild moved the kept runs).
+- Layers: lint; `dotnet test core --filter SceneIdsTests`; compile and the scene rebuilt; the batch's.
+- Found on the way: changing the scene file under the open Editor (a `git checkout` of it) hung `compile.mjs`
+  on a dialog, as `unity/CLAUDE.md` warns: close the Editor first (`reopen.mjs close`).
+- For the user: none.
