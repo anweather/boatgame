@@ -24,7 +24,14 @@ export const usage = `node tools/film-weather.mjs <out.mp4> [options]
   --flash 1@0         a lightning flash held at full strength the whole film, this many km off the eye that way
                       (bearing in degrees, 0 north), 600 m over the cloud base (Lightning.Held)
   --fair              a fair sky (a few clouds, the sun) in place of the grey veil and its storm
-  --measure           once a second, the round spray specks, the streaks and the raft's wake foam (measure.txt beside the frames)`;
+  --measure           once a second, the round spray specks, the streaks and the raft's wake foam (measure.txt beside the frames)
+  --met 420           no weather held: the game begun and the raft skipped to the open sea (F9), then after the settle the
+                      seed's own next storm brought over it this many game seconds on (WeatherAhead.StormIn, by the
+                      weather's start: fixed by the seed, D2), met as one meets a storm at sea, its signs first
+  --every 1           keep one frame in this many (a time-lapse: --fps 30 --every 30 is a picture a game second)
+  --far               with --raft, the far sea from the deck: the eye where one stands at the bow, 1.7 m up, held level
+                      and never under the water, looking --yaw degrees off the raft's heading (past the sail, which is
+                      behind), --pitch up`;
 
 const numbers = (s, n, name) => {
   const v = String(s).split(',').map(Number);
@@ -36,13 +43,15 @@ export function parse(argv) {
   const o = {
     out: null, seconds: 12, fps: 30, wind: 5, toward: [0.8, 0.6], storm: 0.6, sheet: 0.3, size: 0,
     hour: 15.5, clock: 2400, raft: [-700, -700], at: null, yaw: 0, pitch: 8, turn: 0, settle: null, crf: 26, frames: null, measure: false, fair: false, flash: null, deck: false, boat: 'Log raft',
+    met: null, every: 1, far: false,
   };
-  const single = { seconds: 1, fps: 1, wind: 1, storm: 1, sheet: 1, size: 1, hour: 1, clock: 1, yaw: 1, pitch: 1, turn: 1, settle: 1, crf: 1 };
+  const single = { seconds: 1, fps: 1, wind: 1, storm: 1, sheet: 1, size: 1, hour: 1, clock: 1, yaw: 1, pitch: 1, turn: 1, settle: 1, crf: 1, met: 1, every: 1 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--measure') { o.measure = true; continue; }
     if (a === '--fair') { o.fair = true; continue; }
     if (a === '--deck') { o.deck = true; continue; }
+    if (a === '--far') { o.far = true; continue; }
     if (!a.startsWith('--')) { if (o.out) throw new Error(`one film at a time: "${a}"`); o.out = a; continue; }
     const key = a.slice(2), v = argv[++i];
     if (v === undefined) throw new Error(`${a} wants a value`);
@@ -57,13 +66,17 @@ export function parse(argv) {
   }
   if (!o.out) throw new Error('name the film');
   if (o.settle === null) o.settle = o.raft ? 45 : 5;
-  o.count = Math.round(o.seconds * o.fps);
+  if ((o.far || o.met !== null) && !o.raft) throw new Error(`${o.far ? '--far' : '--met'} films from the raft: leave out --at`);
+  if (o.far && o.deck) throw new Error('--far or --deck, not both');
+  if (!Number.isInteger(o.every) || o.every < 1) throw new Error('--every wants a whole number from 1');
+  o.count = Math.round((o.seconds * o.fps) / o.every);
   return o;
 }
 
 const f = (x) => `${Number(x)}f`;
 
 export function holdWeather(o) {
+  if (o.met !== null) return metWeather(o);
   const view = o.raft
     ? 'aboard = true'
     : `at = new UnityEngine.Vector3(${f(o.at[0])}, ${f(o.at[1])}, ${f(o.at[2])}), yaw = ${f(o.yaw)}, pitch = ${f(o.pitch)}`;
@@ -152,6 +165,54 @@ System.Action<int> measure = frame =>
 };
 `;
 
+function metWeather(o) {
+  return `var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
+var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
+Sky.Instance.SetHour(${f(o.hour)});
+var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(${o.deck}); if (h.overview != null) h.overview.enabled = false;
+return 1;`;
+}
+
+export const bringStorm = (o) => `UnityEngine.Rigidbody body = null;
+foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "${o.boat}") body = b.GetComponent<UnityEngine.Rigidbody>();
+var p = Pace.Settings; int seed = Sky.Instance.seed;
+var home = IslandPlan.Home(seed).centre;
+var from = new UnityEngine.Vector2(body.position.x, body.position.z);
+var way = (from - home).sqrMagnitude > 1f ? (from - home).normalized : UnityEngine.Vector2.up;
+float least = (p[Storms.HomeKm] + p[Storms.HomeFadeKm]) * 1000f + 2000f;
+var at = from; bool coming = false;
+foreach (float km in new[] { 0f, 2f, 4f, 7f, 10f, 15f, 20f })
+{
+    at = home + way * UnityEngine.Mathf.Max((from - home).magnitude, least) + way * (km * 1000f);
+    if (!double.IsNaN(WeatherKinds.Next(Storms.Weather, seed, at, GameClock.World, ${f(o.met)}, p, 48 * 3600.0, 30.0))) { coming = WeatherAhead.StormIn(seed, at, ${f(o.met)}); break; }
+}
+if (coming)
+{
+    var to = new UnityEngine.Vector3(at.x, body.position.y, at.y);
+    body.position = to; body.transform.position = to; body.linearVelocity = UnityEngine.Vector3.zero; body.angularVelocity = UnityEngine.Vector3.zero;
+    var s = Sailor.Mine; if (s != null) s.Board(body.GetComponent<Boat>());
+}
+return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1:0} {2:0} {3:0.0} {4:0.0} {5:0.0}", coming, at.x, at.y, GameClock.World, p[Storms.SignMinutes], (at - home).magnitude / 1000f);`;
+
+const farView = (o) => `UnityEngine.Rigidbody farBody = null; Hull farHull = null;
+foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "${o.boat}") { farBody = b.GetComponent<UnityEngine.Rigidbody>(); farHull = b.GetComponentInChildren<Hull>(); }
+var farCam = UnityEngine.Camera.main;
+foreach (var follow in UnityEngine.Object.FindObjectsByType<BoatCamera>(UnityEngine.FindObjectsSortMode.None)) follow.enabled = false;
+float farYaw = ${f(o.yaw)};
+System.Action place = () =>
+{
+    if (farBody == null) return;
+    var t = farBody.transform;
+    float bow = farHull != null && farHull.hullMesh != null ? farHull.hullMesh.bounds.max.z - 0.4f : 1.5f;
+    var heading = new UnityEngine.Vector3(t.forward.x, 0f, t.forward.z);
+    if (heading.sqrMagnitude < 1e-4f) heading = UnityEngine.Vector3.forward;
+    var stand = t.TransformPoint(new UnityEngine.Vector3(0f, 0f, bow));
+    var eye = new UnityEngine.Vector3(stand.x, t.position.y + 1.7f, stand.z);
+    eye.y = UnityEngine.Mathf.Max(eye.y, Sea.Instance.HeightAt(eye) + 1.2f);
+    farCam.transform.SetPositionAndRotation(eye, UnityEngine.Quaternion.Euler(-(${f(o.pitch)}), UnityEngine.Quaternion.LookRotation(heading).eulerAngles.y + farYaw, 0f));
+};
+System.Action<float> turn = d => farYaw += d;`;
+
 const holdFlash = (o) => {
   if (!o.flash) return '';
   const b = (o.flash[1] * Math.PI) / 180, d = o.flash[0] * 1000;
@@ -160,7 +221,9 @@ Lightning.Held = (new UnityEngine.Vector3(eye.x + ${f(Math.sin(b) * d)}, Sky.Ins
 };
 
 export function film(o, dir) {
-  const turn = o.raft
+  const turn = o.far
+    ? farView(o)
+    : o.raft
     ? `var follow = UnityEngine.Object.FindFirstObjectByType<BoatCamera>();
 var yawField = typeof(BoatCamera).GetField("yaw", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 System.Action<float> turn = d => { if (follow != null) yawField.SetValue(follow, (float)yawField.GetValue(follow) + d); };`
@@ -170,17 +233,21 @@ System.Action<float> turn = d => cam.transform.rotation = UnityEngine.Quaternion
 ${turn}
 ${o.measure ? measureCode(dir, o.boat) : 'System.Action<int> measure = frame => { };'}
 ${holdFlash(o)}
+${o.far ? '' : 'System.Action place = () => { };'}
 System.Collections.IEnumerator Run()
 {
     UnityEngine.Time.captureFramerate = ${o.fps};
+    place();
     for (int i = 0; i < ${o.count}; i++)
     {
+        ${o.every > 1 ? `for (int k = 1; k < ${o.every}; k++) { yield return null; turn(${f(o.turn / o.fps)}); place(); }` : ''}
         yield return new UnityEngine.WaitForEndOfFrame();
         var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture();
         System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(90));
-        if (i % ${o.fps} == 0) measure(i);
+        if (i % ${Math.max(1, Math.round(o.fps / o.every))} == 0) measure(i);
         UnityEngine.Object.Destroy(tex);
         turn(${f(o.turn / o.fps)});
+        place();
     }
     UnityEngine.Time.captureFramerate = 0;
 ${o.flash ? '    Lightning.Held = null;\n' : ''}}
@@ -190,7 +257,7 @@ fm.StartCoroutine(Run()); return 1;`;
 export const lastFrame = (o, dir) => `${dir}/f${String(o.count - 1).padStart(5, '0')}.jpg`;
 
 export const ffmpegArgs = (o, framesDir, out) => [
-  '-y', '-loglevel', 'error', '-framerate', String(o.fps), '-i', `${framesDir}/f%05d.jpg`,
+  '-y', '-loglevel', 'error', '-framerate', String(o.every > 1 ? 30 : o.fps), '-i', `${framesDir}/f%05d.jpg`,
   '-c:v', 'libx264', '-preset', 'slow', '-crf', String(o.crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out,
 ];
 

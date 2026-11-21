@@ -111,7 +111,7 @@ folder and one settings key.
   `boatgame-graphics.lock` in the user's temp folder
   (`%USERPROFILE%\AppData\Local\Temp` on the PC), naming its holder's folder,
   tool, pid and start time.
-- Taken before they begin by: `bench.mjs`, `film.mjs`, `film-weather.mjs`, `shots.mjs`,
+- Taken before they begin by: `bench.mjs`, `film.mjs`, `film-weather.mjs`, `shots.mjs`, `flax.mjs`, `loom.mjs` (T09: they save),
   `sky.mjs`, `fog.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
   pictures (`sizes`, `seas`, `horizon` with a folder) and its `net` and
   `save`, `landing.mjs`, `net.mjs` and `tour.mjs` (its slowest frames are
@@ -185,6 +185,9 @@ shows what changed.
 
 ## Frame rate
 
+- **Another Editor beside it (T09):** `bench.mjs` waits while any open Editor is in Play mode (it halved the
+  numbers) and names each one left open (an idle Editor costs the sea views about 8%; `tools/lib/beside.mjs`).
+  `swell-sea` is `fair-sea` over the swell the game draws (1.1 m, 177 m; the other views keep 0.6 m).
 - **Judged on a build, not in the Editor:** `node tools/build.mjs`, then
   `node tools/bench.mjs [width height] [out.csv] [more arguments for the game]`
   (default 2560 1440): the table of nineteen views (`FrameMeter`,
@@ -236,6 +239,14 @@ shows what changed.
   lightning flash at full strength that far off the eye the whole film (`Lightning.Held`). Takes the graphics lock and
   leaves Play mode stopped. E.g. rain ashore:
   `node tools/film-weather.mjs out/rain.mp4 --storm 0.8 --size 0.5 --at 0,6,300 --yaw 200 --turn 15`.
+  **A storm met at sea (T25):** `--met <s>` holds no weather: after the settle the seed's own next storm is
+  brought over the raft that many game seconds on (`WeatherAhead.StormIn`, by moving the weather's start, so
+  it is the seed's storm, D2), and it comes as one meets it at sea, its signs first (`signMinutes`, 6, before
+  it); `--every <n>` keeps one frame in n, a time-lapse (`--fps 30 --every 30`: a picture a game second, the
+  film played at 30). E.g. from its first sign: `--met 420 --seconds 600 --every 30` (the wind, the sky and the storm the seed's own).
+  **The far sea from the deck (T25):** `--far` with `--raft`: the eye where one stands at the bow, 1.7 m
+  over the raft, held level and never under 1.2 m over the water, looking `--yaw` degrees off the raft's
+  heading (the sail is behind), `--pitch` up; `--turn` turns it.
 
 ## The tests
 

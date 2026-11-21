@@ -6368,3 +6368,39 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint, compile, scene rebuilt (a new serialized default), pictures; the rest in the batch.
 - Found on the way: a scene rebuild saved the sky's cirrus into `Sky.mat` (fixed under T27).
 - For the user: does the far spray now read as mist? Too faint or too smeared?
+
+## T25 A storm brought to you at sea, and a film of the far sea from the deck (2026-11-21, Done, the PC)
+- Did: `film-weather.mjs --met <s>` holds no weather: the game is begun, the raft skipped to the open sea (F9), and
+  after the settle the seed's own next storm is brought over the raft that many game seconds on
+  (`WeatherAhead.StormIn`, which moves the weather's start: the seed's storm, D2), met as at sea, its signs 6 min
+  before it. The skip's open sea is inside the home waters (3.7 km from the home island; no storm comes within
+  `homeKm` 6 plus `homeFadeKm` 4 km), which is why B189's ask brought none: the raft is moved straight out to 2 km
+  past them (12 km; on to 32 km if none comes there in 48 hours of weather). `--every <n>` keeps one frame in n (a
+  time-lapse). `--far`: the eye at the bow where one stands, 1.7 m up, held level and at least 1.2 m over the water,
+  looking `--yaw` off the heading with the sail behind (the follow camera off).
+- Proved: `--met 420 --seconds 600 --every 30` from 12 km out: the signs (the sky closing, the far shafts) from about
+  60 s, the storm's rain over the raft at about 420 s (film and sheet below). `--far --wind 5 --yaw 40 --turn 6`: a
+  level view of the far sea from the bow for all 12 s, never in the water or the sail, against `--deck`'s (B192)
+  view of mostly water. Tool tests: 8 in `film-weather.test.mjs` (two new).
+- B189 in a storm met at sea (T25's `--met 420`, the measures every 30 s: bearings each runs toward; a scratch
+  script, the numbers from the sea's own wave list):
+  | game s | wind level | wind | near rain | sky's rain curtains | wind sea (<60 m) | long waves (60 m+) | far swell |
+  |---|---|---|---|---|---|---|---|
+  | 0 (skip) | 0.2 | 357 | 357 | 357 | 228, 0.2 m | 255, 1.8 m | 255, 1.3 m |
+  | 250 (signs) | 0.5 | 338 | 338 | 338 | 344, 0.2 m | 253, 1.8 m | 254, 1.3 m |
+  | 437 (overhead) | 4.4 | 337 | 337 | 337 | 336, 1.2 m | 263, 1.9 m | 253, 1.2 m |
+  | 500 | 4.4 | 334 | 334 | 334 | 333, 1.8 m | 303, 2.8 m | 252, 1.2 m |
+  | 626 | 4.4 | 325 | 325 | 325 | 328, 2.2 m | 313, 3.6 m | 252, 1.2 m |
+  | 689 (passing) | 4.1 | 318 | 318 | 318 | 326, 2.2 m | 313, 3.8 m | 251, 1.2 m |
+  Met at sea, the wind, the near rain, the sky's rain and the wind sea agree (the wind sea 1 to 8 degrees behind
+  as the storm's wind backs); the longer waves swing from the far swell's way to the wind's over three minutes; the
+  far swell, 1.2 m, keeps its own way, 65 to 85 degrees across the wind. So a sailor meeting a storm sees two ways in
+  the sea: the new wind sea with the rain, and the old swell across it. Inferred: that cross swell is the "third way"
+  the user saw; it is how a real sea is (a swell from far weather crossing a new storm's sea).
+- Not proved: whether the film reads as a storm coming, which only eyes can say (`docs/backlog/pictures/T25/`: the
+  time-lapse, its sheet, and wind 5 from the deck old and new). The table's storm is one storm of seed 1.
+- Layers: tool tests, lint; films. No game code.
+- Found on the way: F9's "open sea" lies in the home waters, where no storm ever comes overhead: a player using it
+  to find a storm finds none. Worth a row if the skips are for playtesting storms.
+- For the user: the cross swell in a storm met at sea is 65 to 85 degrees off the wind: keep it (real), or should a
+  storm's own sea take the swell over?

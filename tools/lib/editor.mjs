@@ -123,6 +123,11 @@ export async function play({ when = 'UnityEngine.Application.isPlaying && UnityE
   await until(when, { seconds, what: 'Play mode begun' });
 }
 
+export async function begun({ seconds = 120 } = {}) {
+  await evaluate('Castaway.Instance.Begin(); return 1;');
+  await until('return Castaway.Instance.CanSkip;', { seconds, what: 'the game begun and the skips ready' });
+}
+
 export async function frames(n) {
   const from = await evaluate('return UnityEngine.Time.frameCount;');
   await until(`return UnityEngine.Time.frameCount >= ${from + n};`, { seconds: 120, every: 100 });

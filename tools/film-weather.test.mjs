@@ -1,7 +1,7 @@
 // Tests of film-weather.mjs's command line and the C# it sends.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, holdWeather, film, ffmpegArgs, summary } from './lib/film-weather.mjs';
+import { parse, holdWeather, bringStorm, film, ffmpegArgs, summary } from './lib/film-weather.mjs';
 
 test('the defaults film the raft in a gale for 12 s at 30 frames a second', () => {
   const o = parse(['a.mp4']);
@@ -59,4 +59,29 @@ test('--fair films under a fair sky in place of the grey veil', () => {
   assert.equal(o.fair, true);
   assert.match(holdWeather(o), /ViewWeather\.Fair\(3f, 0\.4f\)/);
   assert.doesNotMatch(holdWeather(parse(['out.mp4'])), /ViewWeather\.Fair/);
+});
+
+test('--met holds no weather and brings the seed\'s next storm over the raft after the settle', () => {
+  const o = parse(['m.mp4', '--met', '420', '--seconds', '600', '--every', '30']);
+  assert.equal(o.met, 420);
+  assert.equal(o.count, 600);
+  assert.doesNotMatch(holdWeather(o), /FrameMeter\.Set|ViewWeather|rb\.position/);
+  assert.match(bringStorm(o), /WeatherAhead\.StormIn\(seed, at, 420f\)/);
+  assert.match(bringStorm(o), /Storms\.HomeKm\] \+ p\[Storms\.HomeFadeKm\]/);
+  assert.match(film(o, 'x'), /for \(int k = 1; k < 30; k\+\+\)/);
+  assert.equal(ffmpegArgs(o, 'd', 'm.mp4')[4], '30');
+  assert.throws(() => parse(['n.mp4', '--met', '60', '--at', '0,4,0']), /films from the raft/);
+  assert.throws(() => parse(['n.mp4', '--every', '0']), /whole number/);
+});
+
+test('--far stands the eye at the bow, held level and above the water, looking off the heading', () => {
+  const o = parse(['f.mp4', '--far', '--yaw', '30', '--pitch', '2', '--turn', '6']);
+  const code = film(o, 'x');
+  assert.match(code, /hullMesh\.bounds\.max\.z - 0\.4f/);
+  assert.match(code, /Sea\.Instance\.HeightAt\(eye\) \+ 1\.2f/);
+  assert.match(code, /float farYaw = 30f;/);
+  assert.match(code, /turn\(0\.2f\)/);
+  assert.match(code, /follow\.enabled = false/);
+  assert.throws(() => parse(['g.mp4', '--far', '--deck']), /not both/);
+  assert.throws(() => parse(['g.mp4', '--far', '--at', '0,4,0']), /films from the raft/);
 });

@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { take } from './lib/lock.mjs';
-import { usage, parse, holdWeather, film, lastFrame, ffmpegArgs, summary } from './lib/film-weather.mjs';
+import { usage, parse, holdWeather, bringStorm, film, lastFrame, ffmpegArgs, summary } from './lib/film-weather.mjs';
 
 const argv = process.argv.slice(2);
 if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') { console.log(usage); process.exit(argv.length ? 0 : 1); }
@@ -27,9 +27,18 @@ try {
     await editor.evaluate('CanoeYard.Instance.Load(2, 5, GameClock.World - 1e7, GameClock.World - 1e7); return 1;');
     await editor.until('foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "Village canoe") return !b.Stowed; return false;', { seconds: 30, what: 'the village canoe launched' });
   }
+  if (o.met !== null) {
+    await editor.begun();
+    await editor.evaluate('Castaway.Instance.SkipToSea(); return 1;');
+  }
   await editor.evaluate(holdWeather(o));
   const from = Number(await editor.evaluate('return UnityEngine.Time.time;'));
   await editor.until(`return UnityEngine.Time.time >= ${from + o.settle}f;`, { seconds: o.settle * 20 + 120, every: 500, what: 'the view settled' });
+  if (o.met !== null) {
+    const [coming, x, z, world, signs, km] = editor.text(await editor.evaluate(bringStorm(o), { timeoutSeconds: 600 })).split(' ');
+    if (coming !== 'True') throw new Error(`no storm over the open sea past the home waters on that way (out to ${km} km) in the seed's next 48 hours of weather`);
+    console.log(`a storm brought over the raft, moved out past the home waters to (${x}, ${z}), ${km} km from the home island, ${o.met} s after ${world} s of the world's clock; its signs come ${signs} min before it`);
+  }
   const t0 = Date.now();
   await editor.evaluate(film(o, dir));
   await editor.until(`return System.IO.File.Exists("${lastFrame(o, dir)}");`, { seconds: o.count * 10 + 300, every: 2000, what: 'the film' });
@@ -42,5 +51,5 @@ try {
 
 const made = spawnSync('ffmpeg', ffmpegArgs(o, framesDir, out), { stdio: 'inherit' });
 if (made.error || made.status !== 0) { console.error(`ffmpeg failed${made.error ? `: ${made.error.message}` : ''}; the frames are in ${framesDir}`); process.exit(1); }
-console.log(`${out}: ${o.seconds} s at ${o.fps} fps, ${(statSync(out).size / 1048576).toFixed(1)} MB`);
+console.log(`${out}: ${o.every > 1 ? `${o.seconds} s of the game in ${(o.count / 30).toFixed(0)} s at 30` : `${o.seconds} s at ${o.fps}`} fps, ${(statSync(out).size / 1048576).toFixed(1)} MB`);
 process.exit(0);
