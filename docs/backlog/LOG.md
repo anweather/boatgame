@@ -7261,3 +7261,10 @@ entry is in `docs/backlog/README.md`.
   not put back here: not B215's code by reading (it does not touch the main raft), a row to find it.
 - Found on the way: those shapes could be made on the worker thread with the island to take the one-frame hitch
   away (a row); an own raft's tie is not saved (B215); the host off the raft after a load in a session (above).
+- Rebased over the Mac's B220, B221, B216 and T32 (game code: the bodies when hurried, whitecaps, hands in the sand):
+  B220 brought the players' `Rest` into `Boat`'s own code, which met B215's `Boat.Rest`, and the Editor would not
+  compile: renamed `Boat.Settle` in its own commit. The Editor's suite again (24 classes, all passed), the core built,
+  the scene rebuilt (unchanged), the quick run again: quick d940848609c6. The first crossing now 654 m in 6 min 08 s
+  (644 m in 6 min 00 s before the rebase, the same as the kept run before the batch), so the Mac's work moved it,
+  not this batch (inferred: the Mac's tip was not run alone on the PC). The full run again from the head: 7b329273e3c6
+  (its first crossing 640 m in 6 min 09 s), no errors.
