@@ -5449,3 +5449,30 @@ entry is in `docs/backlog/README.md`.
   lets the lumps go there).
 - Layers: lint; compile and the scene rebuilt (`compile.mjs build`); the Editor's CanoeBuildTests; core
   CanoeBuildTests; tools' tests (82); build and two players (above). The heavy checks once for the batch.
+
+## Batch on the Mac: B180, B152 and B153 (2026-11-20, merged; all three Done)
+
+- Stacked on the tip, one commit (or two) a task: B180 (`fix: crew stepping ashore throws no raft`), B152 (its
+  feature, its fix, its two-player entry), B153 (its feature, `fix: the village canoe starts stowed`), then
+  `fix: the save tests know versions 11 and 12` (B173's `SaveGameTests` came in under the batch and held 10 as the
+  newest save; B152's timber is 11, B153's canoe 12) and the scene rebuilt over B173 (ids only, T19). Rebased once
+  over the PC's batch of B173, T21 and B175 (the save moved to `Save/SaveGame.cs`: B152's and B153's save fields
+  and versions moved with it).
+- The heavy layers, once: the Editor restarted (by its pid, waited on, relaunched) before the full EditMode suite:
+  68 classes, all passed, 15 min; after the rebase over T21 the Editor's own set, 23 classes in 1.8 min, all
+  passed. `dotnet test core` 395 before the rebase and 409 after, all passed; the long set 40, all passed (before
+  the rebase). Lint no errors; the tools' tests 82 passed. Two players on the stack: `net.mjs ... haul` 480 s (the
+  log lifted by both, carried into the water, towed 500 m, landed at the village at 501.2 s, and there at once
+  taken by B153's yard: "CANOE the village takes timber log 70: 1 of 2"; the two machines' log within 1.73 m at
+  973 moments, no NaN in either machine's report or log) and `net.mjs ... canoe` 110 s (the same step at 190 of
+  190 moments). After the rebase: `canoe.mjs` as meant (save and load through B173's `SaveGame`).
+- The quick scripted run moved from 90d6e117f3cf to f4aacd5b1f13 with B153's village canoe in the scene (a new
+  boat, stowed from its first frame); the same hash before and after the rebase over B173, T21 and B175. Line by
+  line: the first crossing 6 min 05 s (6 min 02), 642 m (640); tied up 4 s; the new mast 52 s (53), aground 3 s
+  (12; B133's known sensitive line), 134 m (136); the start, the wreck island and the storm the same but for the
+  slowest frame and a decibel of peak sound. f4aacd5b1f13 is a value the Mac's quick run has taken before (B131).
+  Kept in `tools/tour-quick.mac.txt`.
+- Not run whole: the full scripted run. On this Mac it ran 13 scenes (0 to 8, 9, 10, 11, 12, 13, 14) and was
+  stopped by `tour.mjs`'s 900 s limit for the run before 15 (washed up) and 16 (the two sails); the Mac's kept full
+  run (`tools/tour.mac.txt`) is from B60, so there is no recent line to hold them against. Left as it was.
+- Bisect: nothing failed but the save tests, mended in their own commit.
