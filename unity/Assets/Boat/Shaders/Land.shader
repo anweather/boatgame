@@ -211,6 +211,9 @@ Shader "Boat/Land"
             {
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
+                float3 faceN = normalize(cross(ddy(p), ddx(p)));
+                faceN *= sign(dot(faceN, n) + 1e-4);
+                n = normalize(lerp(n, faceN, 1.0 - smoothstep(0.35, 0.6, abs(faceN.y))));
                 SandCut(p);
                 #if defined(_SAND_OVERLAY)
                 SandOverlayCut(p.xz);
@@ -247,7 +250,8 @@ Shader "Boat/Land"
                 color *= lerp(half3(1.0, 1.0, 1.0), half3(1.07, 1.04, 0.95), smoothstep(0.8, 3.0, p.y - _SeaLevel) * (1.0 - wet) * wetting);
                 color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
                 // Grass and scrub above the beach, where the ground is gentle enough to hold soil.
-                float green = GroundGreen(p.y, n.y, rough, patchy);
+                float upright = min(n.y, abs(faceN.y));
+                float green = GroundGreen(p.y, upright, rough, patchy);
                 half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
                 GroundLayer layer = GroundLayersAt(q, _GroundLayersRect, n.y, palmShade.g);
                 half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
@@ -255,12 +259,12 @@ Shader "Boat/Land"
                 turf = GrassBent(turf, input.bend);
                 color = lerp(color, turf, green);
                 // Rock where it is steep, and where the mesh says so (the rocks in the water).
-                float bare = GroundBare(input.color.g, n.y, rough, p.y);
+                float bare = GroundBare(input.color.g, upright, rough, p.y);
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
                 float2 jointed = q * 0.55 + float2(0.5 * fmod(floor(q.y * 0.55), 2.0), 0.0);
                 float2 inCell = frac(jointed);
                 float joint = smoothstep(0.09, 0.0, min(min(inCell.x, 1.0 - inCell.x), min(inCell.y, 1.0 - inCell.y)));
-                float face = _Columns * bare * (1.0 - smoothstep(0.3, 0.6, n.y));
+                float face = _Columns * bare * (1.0 - smoothstep(0.3, 0.6, upright));
                 color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));

@@ -7148,3 +7148,22 @@ entry is in `docs/backlog/README.md`.
   before).
 - For the user: are the planks too pale far down the walk in strong sun (the worn middle reads grey-white from the
   head)?
+
+## B219 No white streaks down the forest island's cliffs (2026-11-21, Done, the PC)
+- Did: found it is the ground's lighting, not the trees. The island's ground is a grid of points 3 to 4 m apart; on
+  the weather cliffs one triangle runs from the cliff's lip (63 m) to its foot (-30 m), and the lip's points carry
+  the level top's normal (up 0.8 to 0.99, read by a ray at each streak). Smoothed down the triangle, the face was lit
+  and coloured as ground facing the sky: tan wedges tapering down from the lip, pale from the sea. `Land.shader` now
+  takes each triangle's own face (`ddx`/`ddy` of the point) where it stands steeper than about 55 degrees, for its
+  light and for its rock and grass. Also (the spec's first guess, which turned out a small part): a forest tree is no
+  longer planted where the drawn ground is over 0.6 m from the plan's ground (`ForestTrees.OffGround`): 7 of 2888
+  trees on seed 1 (2834 to 2825 on seed 2), those standing on the lip with their foot drawn down the face. Turning the
+  trees off left the streaks; that is how it was named.
+- Proved: pictures from the sea at 350 m and from 100 m, before above after
+  (`docs/backlog/pictures/B219/weather-cliffs-350-before-above-after.jpg`, `weather-cliffs-100-...`): the tan wedges
+  gone, the cliff dark basalt columns top to bottom, the forest's edge on the top as before. `ForestTreeTests` (core):
+  all passed.
+- Layers: lint, compile, the core's forest tests; the batch's (frame rate there: the land's shader is in every view).
+- Not proved: a few hair-thin pale lines are left where a sliver of a face turns to the sun; other islands' cliffs
+  not looked at (the same rule applies to every island's ground, so steep slopes elsewhere are a little darker and
+  more even than before).

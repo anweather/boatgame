@@ -206,7 +206,12 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   joints (`_Columns` 1). `Islands` sets them in the ground's and the grass's property blocks. `Land.shader` with
   `_Wet`: the ground under grass, rock and the trees' shade 0.72 as bright and glossy (rock most), puddles where the
   layer map's hollow is deep on flat ground (dark, mirroring the sky); with `_Columns` steep rock is cut into 1.8 m
-  cells along the ground's plan, each its own tone with dark joints, so a cliff shows columns. `Grass.shader`'s
+  cells along the ground's plan, each its own tone with dark joints, so a cliff shows columns. **Steep faces lit by their own face (B219):** where
+  a grid triangle stands steeper than about 55 degrees (`abs(faceN.y)` under 0.35 to 0.6) `Land.shader` lights and
+  colours it by the triangle's own face (`ddx`/`ddy` of the point), not the normal smoothed from the cliff's lip: the
+  lip's points face up, so the tall triangles hanging from them were lit as level ground, pale tan wedges down the
+  forest island's cliffs. A forest tree whose drawn ground is more than `ForestTrees.OffGround` (0.6 m) from the
+  plan's ground is not planted (it stood on the cliff's lip with its foot drawn down the face). `Grass.shader`'s
   `_GrassLook` (1, 1 by default: unchanged elsewhere). **Its rocks** (`IslandRocks`, `Kind.Column`, `Kind.Block`): on
   the forest island no round boulders or outcrops: at the waterline under a cliff (`WaterlineFrom` -4 to
   `WaterlineTo` 4 m, the top at least `AboveTheSea` out of the water) and at the foot of steep ground, hexagonal

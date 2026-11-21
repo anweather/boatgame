@@ -7,7 +7,7 @@ public static class ForestTrees
     public enum Kind { Timber, Resin, Windfall }
 
     public const float Cell = 7f, Apart = 5.5f, ValleyApart = 4f, ValleyReach = 40f, ResinApart = 9f, Shortest = 25f, Tallest = 35f, ResinShortest = 14f, ResinTallest = 22f;
-    public const float Dry = 4f, ShoreClear = 6f, Steepest = 1.2f, MostRock = 0.3f, Sink = 0.3f, WayClear = 3.5f, StreamClear = 3f, LandingClear = 18f, LedgeClear = TallLand.LedgeEased + 2f, FallsClear = 10f, ChuteClear = TallLand.LogEased;
+    public const float OffGround = 0.6f, Dry = 4f, ShoreClear = 6f, Steepest = 1.2f, MostRock = 0.3f, Sink = 0.3f, WayClear = 3.5f, StreamClear = 3f, LandingClear = 18f, LedgeClear = TallLand.LedgeEased + 2f, FallsClear = 10f, ChuteClear = TallLand.LogEased;
     public const float StreamFrom = 4f, StreamTo = 14f, StreamEvery = 10f, EdgeTo = 24f, EdgeCell = 14f, EdgeShare = 0.4f, StreamShare = 0.85f;
     public const float LogShortest = 12f, LogLongest = 22f, LogAcross = 10f, LogAside = 3.5f, LogsApart = 1.5f;
     public const int FewestLogs = 3, MostLogs = 5, MostTrees = 6000;
@@ -159,7 +159,9 @@ public static class ForestTrees
         float any = U(plan, index, 30) * 360f;
         float leanTurn = downhill.sqrMagnitude > 1e-4f ? Mathf.Repeat(Mathf.Atan2(downhill.x, downhill.y) * Mathf.Rad2Deg + (U(plan, index, 31) - 0.5f) * 80f, 360f) : any;
         var foot = xz - plan.centre;
-        float y = plan.DrawnAt(xz, n, step, drawn) - Sink;
+        float ground = plan.DrawnAt(xz, n, step, drawn);
+        if (Mathf.Abs(plan.Height(xz) - ground) > OffGround) return;
+        float y = ground - Sink;
         float r = lean * Mathf.Deg2Rad, a = leanTurn * Mathf.Deg2Rad;
         var tip = new Vector3(foot.x + Mathf.Sin(a) * Mathf.Sin(r) * height, y + Mathf.Cos(r) * height, foot.y + Mathf.Cos(a) * Mathf.Sin(r) * height);
         int at = trees.Count;
