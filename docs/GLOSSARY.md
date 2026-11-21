@@ -240,11 +240,11 @@ and the sailing word follows once in brackets.
   same wind. From the game's clock, so every player sees the same.
 
 **Trees in the wind**
-: How the palms and the forest's trees move (B165, `SwayPlan`): still in a
-  calm; in a breeze the fronds and leaves flutter and the trunks rock a
-  little; the stronger the wind the further the tops lean downwind, the more
-  they rock and the faster and wider the fronds flap and stream out; in a
-  storm they thrash. Stronger in a gust where the tree stands, from the
+: How the palms and the forest's trees move (B165, B177, `SwayPlan`): still in a
+  calm; in a light breeze the leaves move a little and the trunks barely sway;
+  each level of wind more; in a gale the trunks bend well over and swing, and
+  every frond is blown round to the lee side of its tree, streaming and
+  thrashing there; in a great storm more again. Stronger in a gust where the tree stands, from the
   game's clock and the shared wind, so every player sees the same.
 
 **Gust** and **lull**

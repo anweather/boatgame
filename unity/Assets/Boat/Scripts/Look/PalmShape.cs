@@ -21,6 +21,7 @@ public static class PalmShape
         var fronds = new List<int>();
         var round = new List<Vector3>();
         var sway = new List<Vector4>();
+        var crowns = new List<Vector4>();
 
         int rings = full ? 9 : 3, sides = full ? 7 : 4;
         var leanDir = PalmPlan.LeanWay(seed);
@@ -40,6 +41,7 @@ public static class PalmShape
                 verts.Add(at + outward * radius);
                 round.Add(outward);
                 sway.Add(SwayPlan.Vertex(t * height, height, 0f, 0f, 0f));
+                crowns.Add(SwayPlan.NoCrown);
                 uvs.Add(new Vector2(j / (float)sides, t * height / PalmPlan.BarkLength));
             }
         }
@@ -110,7 +112,10 @@ public static class PalmShape
                 }
             float phase = SwayPlan.FrondPhase(f, frond.way);
             for (int v = frondFrom; v < verts.Count; v++)
+            {
                 sway.Add(SwayPlan.Vertex(height, height, (verts[v] - top).magnitude / frond.length, phase, frond.length));
+                crowns.Add(SwayPlan.Crown(top, frond.way));
+            }
         }
 
         var mesh = new Mesh { name = "Palm", hideFlags = HideFlags.DontSave, subMeshCount = 2 };
@@ -118,6 +123,7 @@ public static class PalmShape
         mesh.SetVertices(verts);
         mesh.SetUVs(0, uvs);
         mesh.SetUVs(3, sway);
+        mesh.SetUVs(4, crowns);
         mesh.SetTriangles(trunk, 0);
         mesh.SetTriangles(fronds, 1);
         mesh.RecalculateNormals();

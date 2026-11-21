@@ -298,10 +298,16 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (`SwayPlan.Vertex`, set by `PalmShape` and `ForestShapes`: x how far the trunk's bend reaches it, the top's height
   times its height's share squared, the forest's stiffer by `ForestStiff`; y how far out along its frond, z its
   frond's phase, w the frond's length; a forest crown's leaves flutter as a 0.35 m frond). `Islands` sets
-  `_SwayBend`, `_SwayFlap` and `_SwayPhase` each frame from `SwayPlan.At(the game clock, the sea's wind speed)`:
-  the lean downwind and the rocking about it, the fronds streaming out and flapping (a slow and a fast flap, the
-  fast one taking over as the wind rises); nothing moves below 0.5 m/s; a 4 m frond's tip moves at most 0.2 m in
-  4 m/s, 0.7 m in 10 m/s, 1.8 m in 18 m/s, 2.8 m in 26 m/s; a 30 m timber tree's top about 1.4 m in a storm. Each
+  `_SwayBend`, `_SwayFlap` and `_SwayPhase` each frame from `SwayPlan.At(the game clock, the sea's wind speed)`,
+  a ladder by the wind's level (B177; `SeaWeather.Speeds`, calm 1 m/s to hurricane 37, eased between): the
+  trunk's lean downwind (`TrunkLean`, a share of the height at the top: 0, 0.003, 0.012, 0.03, 0.065, 0.1, 0.13)
+  and its swing about it (`TrunkSwing`), how far round to leeward each frond is swept (`FrondSweep`: 0, 0.04, 0.15,
+  0.42, 0.78, 0.9, 0.95 of the way: in a gale every frond streams on the lee side of its crown, flattened toward
+  level, `Swept`), and the flutter on top (`FrondFlutter`, a slow and a fast flap, the fast taking over as the wind
+  rises). A frond's vertex carries its crown in uv4 (`SwayPlan.Crown`; the trunk and the forest's leaves none), the
+  point it is swept round. Still in a calm. A 10 m palm's top leans 0.03 m in a light breeze, 0.12 m in a fresh
+  one, 0.65 m in a gale and 1 m in a storm, swinging 0.03, 0.08, 0.3 and 0.45 m either side; the forest's crowns
+  take the same ladder. Each
   tree takes its own phase from where it stands and the gust there (`SeaGust.hlsl`, the grass's). Shadows sway
   with them. `SwayPlanTests` (core). Film: `film-weather.mjs` from `--at -10,7,345 --yaw 148` (the home island's
   hilltop grove) and `--at 2623,1.7,5968 --yaw 116` (the forest's edge from the cove).

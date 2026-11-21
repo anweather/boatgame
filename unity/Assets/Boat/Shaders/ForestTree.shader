@@ -28,7 +28,7 @@ Shader "Boat/Forest Tree"
             float3 foot = TreePoint(float3(0, 0, 0), id);
             float tall = length(float3(_Trees[id]._m01, _Trees[id]._m11, _Trees[id]._m21));
             float2 way = SwayWay();
-            float3 moved = SwayMoved(float3(0, 0, 0), float4(sway.x * tall, sway.yzw), float3(way.x, 0, way.y), float3(0, 1, 0), GrassGust(foot.xz), SwayTreePhase(foot.xz));
+            float3 moved = SwayMoved(float3(0, 0, 0), float4(sway.x * tall, sway.yzw), float4(0, 0, 0, 0), float3(way.x, 0, way.y), float3(0, 1, 0), GrassGust(foot.xz), SwayTreePhase(foot.xz));
             return TreePoint(p, id) + moved;
         }
 

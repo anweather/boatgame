@@ -1,4 +1,4 @@
-// The palms' trunks and fronds (B165): URP's Lit, its forward, shadow and depth passes as they are, each vertex first moved in the wind by its share in uv3 (Sway.hlsl, SwayPlan.cs); no lightmaps, the palms are made in play.
+// The palms' trunks and fronds (B165): URP's Lit, its forward, shadow and depth passes as they are, each vertex first moved in the wind by its share in uv3 and a frond's crown in uv4 (Sway.hlsl, SwayPlan.cs); no lightmaps, the palms are made in play.
 Shader "Boat/Palm"
 {
     Properties
@@ -114,6 +114,7 @@ Shader "Boat/Palm"
                 float4 tangentOS : TANGENT;
                 float2 texcoord : TEXCOORD0;
                 float4 sway : TEXCOORD3;
+                float4 crown : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -122,7 +123,7 @@ Shader "Boat/Palm"
                 Attributes a = (Attributes)0;
                 UNITY_SETUP_INSTANCE_ID(p);
                 UNITY_TRANSFER_INSTANCE_ID(p, a);
-                a.positionOS = float4(PalmSwayed(p.positionOS.xyz, p.sway), 1.0);
+                a.positionOS = float4(PalmSwayed(p.positionOS.xyz, p.sway, p.crown), 1.0);
                 a.normalOS = p.normalOS;
                 a.tangentOS = p.tangentOS;
                 a.texcoord = p.texcoord;
@@ -160,6 +161,7 @@ Shader "Boat/Palm"
                 float3 normalOS : NORMAL;
                 float2 texcoord : TEXCOORD0;
                 float4 sway : TEXCOORD3;
+                float4 crown : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -168,7 +170,7 @@ Shader "Boat/Palm"
                 Attributes a = (Attributes)0;
                 UNITY_SETUP_INSTANCE_ID(p);
                 UNITY_TRANSFER_INSTANCE_ID(p, a);
-                a.positionOS = float4(PalmSwayed(p.positionOS.xyz, p.sway), 1.0);
+                a.positionOS = float4(PalmSwayed(p.positionOS.xyz, p.sway, p.crown), 1.0);
                 a.normalOS = p.normalOS;
                 a.texcoord = p.texcoord;
                 return ShadowPassVertex(a);
@@ -202,6 +204,7 @@ Shader "Boat/Palm"
                 float4 position : POSITION;
                 float2 texcoord : TEXCOORD0;
                 float4 sway : TEXCOORD3;
+                float4 crown : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -210,7 +213,7 @@ Shader "Boat/Palm"
                 Attributes a = (Attributes)0;
                 UNITY_SETUP_INSTANCE_ID(p);
                 UNITY_TRANSFER_INSTANCE_ID(p, a);
-                a.position = float4(PalmSwayed(p.position.xyz, p.sway), 1.0);
+                a.position = float4(PalmSwayed(p.position.xyz, p.sway, p.crown), 1.0);
                 a.texcoord = p.texcoord;
                 return DepthOnlyVertex(a);
             }
@@ -246,6 +249,7 @@ Shader "Boat/Palm"
                 float2 texcoord : TEXCOORD0;
                 float3 normal : NORMAL;
                 float4 sway : TEXCOORD3;
+                float4 crown : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -254,7 +258,7 @@ Shader "Boat/Palm"
                 Attributes a = (Attributes)0;
                 UNITY_SETUP_INSTANCE_ID(p);
                 UNITY_TRANSFER_INSTANCE_ID(p, a);
-                a.positionOS = float4(PalmSwayed(p.positionOS.xyz, p.sway), 1.0);
+                a.positionOS = float4(PalmSwayed(p.positionOS.xyz, p.sway, p.crown), 1.0);
                 a.tangentOS = p.tangentOS;
                 a.texcoord = p.texcoord;
                 a.normal = p.normal;
