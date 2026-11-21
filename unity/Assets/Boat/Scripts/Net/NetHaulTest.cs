@@ -11,6 +11,7 @@ public class NetHaulTest : MonoBehaviour
     float stepAt;
     int step;
     Vector3 towFrom;
+    bool pastFoot;
     string doing = "waiting";
 
     NetworkManager Net => NetworkManager.Singleton;
@@ -58,7 +59,7 @@ public class NetHaulTest : MonoBehaviour
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var p = x.transform.position;
             var r = raft.transform.position;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HAUL clock={0:0.0} {1} log={2},{3},{4} at=({5:0.00},{6:0.00},{7:0.00}) raft=({8:0.0},{9:0.0}) pace={10:0.00} doing={11}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", x.State, x.State == LooseState.Held ? x.Who : -1, x.State == LooseState.Held ? x.Slot : -1, p.x, p.y, p.z, r.x, r.z, s.Hauls, doing.Replace(' ', '_')));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HAUL clock={0:0.0} {1} log={2},{3},{4} at=({5:0.00},{6:0.00},{7:0.00}) raft=({8:0.0},{9:0.0}) pace={10:0.00} doing={11} me=({12:0.0},{13:0.0},{14:0.0}) swimming={15} sail={16:0.00} broken={17} speed={18:0.00} wind={19:0.0}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", x.State, x.State == LooseState.Held ? x.Who : -1, x.State == LooseState.Held ? x.Slot : -1, p.x, p.y, p.z, r.x, r.z, s.Hauls, doing.Replace(' ', '_'), s.transform.position.x, s.transform.position.y, s.transform.position.z, s.Swimming, raft.Sail.set, raft.MastBroken, raft.Body.linearVelocity.magnitude, Sea.Instance.weather.windStrength));
         }
         if (GameClock.Time < stepAt) return;
         if (host) Host(s, raft, things, x, plan, t, village);
@@ -79,7 +80,7 @@ public class NetHaulTest : MonoBehaviour
                 {
                     Ends(x, out var low, out var high);
                     var d = Flat(low - high);
-                    var at = low + d * 0.9f;
+                    var at = low + d * 0.6f;
                     at.y = plan.Height(new Vector2(at.x, at.z));
                     s.Strand(at, Yaw(-d));
                     s.TestLook(() => low);
@@ -96,7 +97,11 @@ public class NetHaulTest : MonoBehaviour
                 Next(2f, "carries it down with the joiner");
                 break;
             case 4:
-                if (!s.Swimming) return;
+                {
+                    var feet = s.transform.position;
+                    bool deep = Sea.Instance.HeightAt(feet) - plan.Height(new Vector2(feet.x, feet.z)) > 0.7f;
+                    if (!s.Swimming && !deep) return;
+                }
                 Next(3f, "in the water");
                 break;
             case 5:
@@ -150,6 +155,7 @@ public class NetHaulTest : MonoBehaviour
             case 11:
                 {
                     float gone = new Vector2(raft.transform.position.x - towFrom.x, raft.transform.position.z - towFrom.z).magnitude;
+                    raft.Sail.set = 1f;
                     if (gone < 500f) return;
                     Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HAUL host towed it {0:0} m, the log {1}", gone, x.State));
                     Destroy(raft.GetComponent<Autopilot>());
@@ -177,7 +183,7 @@ public class NetHaulTest : MonoBehaviour
                 {
                     Ends(x, out var low, out var high);
                     var d = Flat(high - low);
-                    var at = high + d * 0.9f;
+                    var at = high + d * 0.6f;
                     at.y = plan.Height(new Vector2(at.x, at.z));
                     s.Strand(at, Yaw(-d));
                     s.TestLook(() => high);
@@ -250,10 +256,11 @@ public class NetHaulTest : MonoBehaviour
         }
     }
 
-    static Vector3 Toward(Sailor s, IslandPlan plan, TallLand t)
+    Vector3 Toward(Sailor s, IslandPlan plan, TallLand t)
     {
         var foot = W(plan, t.logFoot);
-        var to = new Vector2(foot.x - s.transform.position.x, foot.z - s.transform.position.z).magnitude > 4f ? foot : W(plan, t.landingWater) - Vector3.up * 3f;
+        if (new Vector2(foot.x - s.transform.position.x, foot.z - s.transform.position.z).magnitude < 4f) pastFoot = true;
+        var to = pastFoot ? W(plan, t.landingWater) - Vector3.up * 3f : foot;
         return to + Vector3.up * 1.2f;
     }
 

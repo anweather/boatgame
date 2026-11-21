@@ -342,7 +342,8 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   Alone you drag it: that end at your side, the other trailing on the ground or the water
   (`Haul.Trail`, `LooseThings.Surface`), at `Haul.Dragged` (0.3) of your pace. A second player taking a
   log someone holds lifts the other end (`Loose.Slot`: the helper's client id, -1 none) and both go at
-  `Haul.Lifted` (0.75); swimming, `Haul.SwumWith` (0.6) (`Sailor.Hauls`). Over 7.5 m apart
+  `Haul.Lifted` (0.75), the one ahead slowing to let the other keep up (`Haul.Waits`); swimming,
+  `Haul.SwumWith` (0.6) (`Sailor.Hauls`). Over 9 m apart
   (`Haul.TooFar`) the helper loses it. Letting go (the hand opened, boarding, hanging on, diving): the
   helper lets go, or the holder hands it to the helper, or it falls where it is. While held it has no
   collider; holding it you cannot board, sit or take anything else (`Sailor.Carrying` 8).

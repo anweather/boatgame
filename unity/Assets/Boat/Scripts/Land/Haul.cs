@@ -6,7 +6,7 @@ public static class Haul
 {
     public const int FirstTimber = 70, MostTimber = ForestTrees.MostLogs, ResinFirst = 1000, ResinLumps = 3;
     public const float TimberLength = 6f, TimberRadius = 0.3f, TimberMass = 240f, ResinMass = 0.4f, ResinSize = 0.14f;
-    public const float Dragged = 0.3f, Lifted = 0.75f, SwumWith = 0.6f, ApartMost = 1.5f, TakeReach = 1.6f;
+    public const float Dragged = 0.3f, Lifted = 0.75f, SwumWith = 0.6f, ApartMost = 3f, TakeReach = 1.6f;
     public const float TowLine = 5f, TiesWithin = 3f, LineStiff = 3000f, LineDamp = 900f, LineFar = 30f;
     public const int Samples = 8;
     public const float StillBelow = 0.1f, StillFor = 2f;
@@ -108,6 +108,12 @@ public static class Haul
     }
 
     public static bool TooFar(Vector3 a, Vector3 b) => (a - b).magnitude > TimberLength + ApartMost;
+
+    public static float Waits(float apart, bool otherBehind)
+    {
+        if (!otherBehind) return 1f;
+        return Mathf.Lerp(1f, 0.2f, Mathf.Clamp01((apart - TimberLength) / ApartMost));
+    }
 
     public static float LinePull(float apart, float closing)
     {
