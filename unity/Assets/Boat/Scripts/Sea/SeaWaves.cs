@@ -169,6 +169,18 @@ public sealed partial class SeaWaves
         for (int i = 0; i < BankSize; i++) energy[i] *= scale;
     }
 
+    public void Remembered(System.Func<double, SeaWeather> past, double time, float[] into, float[] scratch)
+    {
+        System.Array.Clear(into, 0, into.Length);
+        var m = Memory;
+        for (int j = 0; j < Lags.Length; j++)
+        {
+            WindSea(past(System.Math.Max(0.0, time - Lags[j])), scratch);
+            for (int i = 0; i < into.Length; i++) into[i] += m[Band(i), j] * scratch[i];
+        }
+        Grown(into);
+    }
+
     public const float StormNarrowing = 7f, HurricaneNarrowing = 9f, StormSharpness = 0.95f;
 
     public static float WaysNarrowing(float strength) =>

@@ -16,6 +16,7 @@ public static partial class WeatherAhead
         public float hour, sunHeight, strength, seaStrength, storm, ownStrength, calm, still, fog, see;
         public Vector2 wind, own;
         public LandAndSeaBreeze.Here breeze;
+        public WeatherCells.Local local;
     }
 
     public const float StormOverhead = 0.5f, FireLit = 17.6f, FireOut = 6.4f, Near = 1000f, SignAt = 0.4f, TowersAt = 0.3f, FogHere = 0.5f;
@@ -35,7 +36,7 @@ public static partial class WeatherAhead
         {
             world = world, weather = weather, hour = hour, sunHeight = Sky.SunDirection(hour, latitude).y,
             strength = WeatherHere.FeltStrength(wind, l, still), seaStrength = WeatherHere.SeaStrength(wind, l, still), storm = l.storm, wind = wind, own = own, ownStrength = WeatherHere.FeltStrength(own, l, still), breeze = breeze, calm = calm,
-            still = still, fog = fog.fog, see = global::Fog.SeeFar(fog, pace),
+            still = still, fog = fog.fog, see = global::Fog.SeeFar(fog, pace), local = l,
         };
     }
 

@@ -4,6 +4,24 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+if (args.Length > 0 && args[0] == "sea")
+{
+    if (args.Length < 6 || (args.Length - 3) % 3 != 0)
+    {
+        Console.Error.WriteLine("sea <seed> <hour shift> <world> <x> <z> [<world> <x> <z> ...]");
+        return 2;
+    }
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    int seaSeed = int.Parse(args[1], inv);
+    var crossing = new CrossingSea(seaSeed, PaceSettings.Default, float.Parse(args[2], inv));
+    for (int i = 3; i < args.Length; i += 3)
+    {
+        double world = double.Parse(args[i], inv);
+        var place = new UnityEngine.Vector3(float.Parse(args[i + 1], inv), 0f, float.Parse(args[i + 2], inv));
+        Console.WriteLine(QuickRun.SeaSaid(crossing, place, world));
+    }
+    return 0;
+}
 var known = new[] { "trip", "calm", "swell", "way", "cross", "roll" };
 var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll").ToArray() : args;
 foreach (var a in asked)

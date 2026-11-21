@@ -401,16 +401,22 @@ public static class QuickRun
         return canoe;
     }
 
+    public static string SeaSaid(CrossingSea crossing, Vector3 place, double world)
+    {
+        var w = crossing.At(place, world);
+        return string.Format(Inv, "T28 {0:0.0} {1:0} {2:0}: the wind level {3:0.00} toward {4:0} deg, the sea's level {5:0.00}, the waves {6:0.00} m, the swell {7:0.00} m",
+            world, place.x, place.z, w.windStrength, Bearing(w.windToward), w.SeaStrength, crossing.sea.waves.SignificantHeight, w.swellHeight);
+    }
+
+    static float Bearing(Vector2 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg, 360f);
+
     public static Crossing Cross(int seed, bool outbound, Craft craft = Craft.RaftWoven, double world = TourClock)
     {
         var from = outbound ? HomeWater(seed) : ForestWater(seed);
         var to = outbound ? ForestWater(seed) : HomeWater(seed);
-        var pace = PaceSettings.Default;
-        var systems = new WeatherCells.Systems();
-        var weather = SeaWaves.WithFarSwell(default, seed, pace.Weather(world), pace[SeaWaves.SwellStrength]);
-        var sea = SeaOf(weather);
-        sea.waves.Advance(world);
-        var boat = Afloat(craft, sea, from, Yaw(to - from));
+        var crossing = new CrossingSea(seed, PaceSettings.Default);
+        crossing.At(from, world);
+        var boat = Afloat(craft, crossing.sea, from, Yaw(to - from));
         boat.time = world;
         boat.LayOnSea();
         var r = new Crossing { seed = seed, craft = craft, outbound = outbound, start = Flat(from, to), closest = Flat(from, to) };
@@ -423,10 +429,9 @@ public static class QuickRun
             {
                 next += WindEvery;
                 var p = boat.body.position;
-                var m = WeatherAhead.At(seed, new Vector2(p.x, p.z), boat.time, pace, 0f, Sky.DefaultLatitude, systems);
-                var felt = new SeaWeather { windStrength = m.strength, still = m.still, windToward = m.wind };
+                var felt = crossing.At(p, boat.time);
                 boat.wind = felt.Wind;
-                windSum += m.strength;
+                windSum += felt.windStrength;
                 winds++;
             }
             Helm(boat, to, ref track);

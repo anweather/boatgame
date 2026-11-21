@@ -297,17 +297,7 @@ public class Sea : MonoBehaviour, ISeaSurface
 
     // The sea at a tick: for each band, the wind seas of the last minutes' winds, weighted by how long
     // that band remembers.
-    void Remember(long tick, float[] into)
-    {
-        System.Array.Clear(into, 0, into.Length);
-        var memory = SeaWaves.Memory;
-        for (int j = 0; j < SeaWaves.Lags.Length; j++)
-        {
-            waves.WindSea(past(System.Math.Max(0.0, tick * Tick - SeaWaves.Lags[j])), scratch);
-            for (int i = 0; i < into.Length; i++) into[i] += memory[SeaWaves.Band(i), j] * scratch[i];
-        }
-        SeaWaves.Grown(into);
-    }
+    void Remember(long tick, float[] into) => waves.Remembered(past, tick * Tick, into, scratch);
 
     static bool Same(in SeaWeather a, in SeaWeather b) =>
         a.windStrength == b.windStrength && a.seaBelow == b.seaBelow && a.gusts == b.gusts && a.windToward == b.windToward && a.swellHeight == b.swellHeight
