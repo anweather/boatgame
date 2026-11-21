@@ -327,6 +327,12 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   Since B185 only under rain or a storm (`wet`: the region's storm or the rain sheet over the camera, full at 0.3,
   `WetDeckHazeFull`); under a dry grey sheet the haze in front is `DryDeckHaze` (0.12) of that, so by day the clouds
   carry down toward the horizon instead of ending on an even grey band (`docs/backlog/pictures/B185/`).
+  **The thin strip left (B199)** was the far sea past the sea's mesh, which the sky draws as the haze just over the
+  horizon (`Sky.shader`'s `hazeOnly` band, the sky at `HazeSeenAt`): it took the sky's own colour there but not the
+  clouds, so under a grey sheet it was the deck's flat grey under the clouds' lighter haze. It now takes the clouds
+  traced at that height too, and the few directions below level that still see over the sea's horizon are drawn as
+  the sky just over it (`OverSeaSeenAt`). `docs/backlog/pictures/B199/` (at 600 km; at the earth's 6,371 km the
+  clouds end 60 km off, `MaxDistance`, about a degree over the horizon, and the band under them stays).
 - **The fog's colour** (the far sea, `Sky.cs`) is dimmed the same way by the gloom where the camera is
   (`SkyFigures.FogDimmed`: `UnderDeck(gloom)` in linear light, or B123's `MurkDarkest` at a great storm's
   heart, whichever is darker; never both).

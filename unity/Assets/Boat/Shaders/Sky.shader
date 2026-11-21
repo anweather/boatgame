@@ -134,7 +134,7 @@ Shader "Boat/Sky"
             float4 _FogLook;
             float _SeaLevel;
             static const float MurkDepth = 0.4;
-            static const float UnderSeaFrom = 0.0005, UnderSeaTo = 0.008, HazeSeenAt = 0.004;
+            static const float UnderSeaFrom = 0.0005, UnderSeaTo = 0.008, HazeSeenAt = 0.004, OverSeaSeenAt = 0.0005;
             static const int RainToHorizonSteps = 12;
             static const float SeaHiddenShade = 0.55;
             static const float DryDeckHaze = 0.12, WetDeckHazeFull = 0.3;
@@ -169,6 +169,7 @@ Shader "Boat/Sky"
                 bool hazeOnly = UnderSeaHorizon(d);
                 if (_CloudsFromPass > 0.5 && d.y < _SeaHidesBelow && !hazeOnly) return half4(unity_FogColor.rgb * SeaHiddenShade, 1.0);
                 if (hazeOnly) d = normalize(float3(normalize(d.xz + float2(1e-6, 0.0)), HazeSeenAt).xzy);
+                else if (_CloudsFromPass > 0.5 && d.y < OverSeaSeenAt) d = normalize(float3(normalize(d.xz + float2(1e-6, 0.0)), OverSeaSeenAt).xzy);
                 float3 sun = normalize(_SunDirection);
                 // Under a storm or a grey sheet the whole sky is duller.
                 float4 here = Region(_WorldSpaceCameraPos.xz);
@@ -186,7 +187,15 @@ Shader "Boat/Sky"
                 float bands = 1.0;
                 bool inside;
                 float2 uv = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
-                [branch] if (hazeOnly) c = AirToSeaHorizon(d, uv, inside, air);
+                [branch] if (hazeOnly)
+                {
+                    c = AirToSeaHorizon(d, uv, inside, air);
+                    if (inside)
+                    {
+                        float4 far = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0);
+                        c = float4(c.rgb + c.a * far.rgb, c.a * far.a);
+                    }
+                }
                 else if (_CloudsFromPass > 0.5 && inside)
                 {
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0); // traced at low res, kept over frames
