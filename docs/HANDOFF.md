@@ -386,6 +386,12 @@ now; releases only when asked). 2026-11-20 night: a new world 600 km round (B181
 
 ## Next steps, in order
 
+**Overnight 2026-11-21 (the user: "work all of these overnight, hands off the wheel, be fast, don't get blocked").** The
+user's playtest of 0.0.8 is , twelve tasks. PC batch 1: B187, B192, B185,
+B186, B191; batch 2: B193, B194, B196, B188, B189; then B184, T23 and the ready list. Mac: B183, T22, B155, then B195,
+B190, then the ready list. Builders never wait on a question: they decide, note it in the log, and go on; a task
+stuck 40 minutes is pushed as far as proven and set blocked.
+
 **Handed off 2026-11-20 late, for a PC restart** (Windows' kernel pools had grown to 16 GB in 10 days up, 3 GB
 free; the builder's runs were stopped). Start the fresh curator session with `/handoff resume`. Nothing is lost:
 
