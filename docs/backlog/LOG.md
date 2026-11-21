@@ -5979,3 +5979,93 @@ entry is in `docs/backlog/README.md`.
   265.6 (272.5), storm-far 269.4 (270.1), sunset 233.4 (239.6), village-night 323.2 (335.2), the-storm 260.9
   (261.9), fog-night 331.7 (346.0): 0.3 to 4.1% lower, within the 7% rule. Likely shares, not measured apart: the
   cloud march's shorter strides far off (B194) and the foam square's spacing sum (B193).
+
+
+## B195 Sitting does not race with the waves (2026-11-21, Done, the Mac; in the batch with B190)
+
+- Cause, measured (`tools/seated.mjs`, new: the raft on the open sea (F9) at 10:00, the sea 1.86 m, frame by frame
+  for 20 s of real time kneeling, sitting at once with the hurry held off, and sitting hurried): the eyes rode the
+  deck exactly (their up-down speed 1.00 times the deck's, sitting and kneeling), so at once sitting was no faster
+  than kneeling. What raced was the hurry (B131): sitting alone hurries the game to 4 times, and on the Mac's
+  Editor at 4 times the frame rate fell to 3.6 a second (the physics' steps per frame spiral up to Unity's
+  maximum: 1.33 s of the world a frame), so the waves jumped: the eyes' up-down acceleration 8.18 m/s2 against 1.11
+  at once, the hull turning 19 deg/s against 9. Measured at 1, 2, 3, 4 times: 47, 59, 25, 3.6 frames a second.
+- Mend: (1) `Hurry` eases its top down on a machine that cannot keep up: frames each carrying over 0.25 s of the
+  world for 0.5 s of real time lower `Hurry.Most` by half a step, to 2 times at the least, until the crew stands
+  (`HURRY eased to` in the log); the host decides it, so a crew follows as before. (2) Seated aboard the head is
+  steadied a little (`Rest.Steady`, `Rest.TiltShare`): the eyes follow the deck's rise and fall 0.15 s behind in
+  real time, never over 0.06 m from it, and the view takes the hull's tilt divided by the multiplier. Kneeling is
+  as before (the scripted runs kneel).
+- Proved: the measure before and after (`seated.mjs`, the same place and hour):
+
+  | aboard | times | eyes up-down m/s | deck m/s | eyes m/s2 | deck m/s2 | view turns deg/s | hull turns deg/s | frames/s | world s a frame (95%) |
+  |---|---|---|---|---|---|---|---|---|---|
+  | before, kneeling | 1 | 0.400 | 0.400 | 0.64 | 0.64 | 2.3 | 7.5 | 63 | |
+  | before, sitting | 1 | 0.357 | 0.357 | 1.11 | 1.11 | 2.8 | 9.2 | 67 | |
+  | before, sitting hurried | 4 | 1.462 | 1.462 | 8.18 | 8.18 | 5.8 | 19.3 | 3 | (1.33) |
+  | after, kneeling | 1 | 0.398 | 0.398 | 0.61 | 0.61 | 2.1 | 7.0 | 63 | 0.018 |
+  | after, sitting | 1 | 0.349 | 0.356 | 0.69 | 0.87 | 4.0 | 13.4 | 68 | 0.017 |
+  | after, sitting hurried | 2.45 (eased from 4 at 3.0) | 1.055 | 1.087 | 5.13 | 6.09 | 3.8 | 31.2 | 43 | 0.101 |
+
+  Seated the eyes are now slower and steadier than the deck (0.98 of its speed at once, 0.97 hurried; the
+  acceleration 0.69 against 0.87, 5.13 against 6.09), the hurried view takes 0.12 of the hull's turning against
+  0.30 at once, and 95% of hurried frames carry 0.10 s of the world (1.33 before). `RestTests` (the steadying, the
+  tilt share) and `HurryTests` (slow frames ease the top until the crew stands; one hitch does not; never under 2)
+  in the core. `hurry.mjs` passes (its top now the eased one: 3.06 on this Editor) and `rest.mjs` passes (own
+  view looking down in every pose 0.00%).
+- The film seated and hurried in that sea: `docs/backlog/pictures/B195/seated-hurried.mp4` (12 s; the Editor eased
+  the hurry to 2 times while filming, the film itself costing frames; the pictures 12 a second) and a frame,
+  `seated-hurried-5s.jpg`. No film before: the numbers above are the before.
+- Not proved: how it feels (eyes); the hurry's top in a build on the PC (it eases only where frames are slow, so a
+  fast machine keeps 4 times; `bench.mjs` was not run hurried).
+- Decision for Andrew to review: the playtest note "moving too fast with the acceleration of the waves" read as
+  the hurry (sitting speeds the world up) jumping on a slow frame, as measured, more than the seated view itself;
+  both are mended. If what you meant is that 4 times is simply too fast in a sea, `Hurry.Top` is one number (3?).
+- Layers: lint; compile; the core's RestTests and HurryTests, then the batch's layers.
+
+## B190 Better sounds aboard: rowing a splash, the sail, footsteps on wood (2026-11-21, Done, the Mac; in the batch with B195)
+
+- Did: the oar's dip is a soft splash (a 12 ms attack, a few drops after) and the pull a wash of water, both
+  quieter (`OarLevel` 0.28 from 0.4); the old dip was a tonal plop sweeping 1 kHz to 300 Hz with no attack, the
+  "hit". Hauling the sail is rope sliding through hands, hand over hand once a second with a soft grab, over the
+  cloth's rustle (`HalyardShare` 0.5 from 0.7; it was a rasp, high-passed noise beating 17 times a second), and the
+  sail fills with a softer whump. Steps on the deck are a soft wooden thump (95 and 240 Hz, a 4 ms attack), every
+  fourth one with a creak under it (`Step: creak`, a stick-slip through a 520 Hz ring; `DeedSound.Creaks`, a fixed
+  choice, D2); steps on sand 0.7 as loud (`SandShare`).
+- Proved: `tools/aboard-sounds.mjs` (new; `SoundCheck.Aboard`) mixes the game's own clips as it plays them, alone:
+  five strokes of both oars at the raft's 2.2 s stroke, the sail hauled up 4 s then filling, eight steps on the
+  deck then five on sand. Before and after, for Andrew to listen to: `docs/backlog/pictures/B190/before/` and
+  `after/` (`rowing.m4a`, `sail-up.m4a`, `steps-deck-then-sand.m4a`). The numbers:
+
+  | | level | peak | below 1 kHz | 1 to 4 kHz | above 4 kHz | the first stroke's rise |
+  |---|---|---|---|---|---|---|
+  | rowing, before | -29.7 dB | -8.6 | 74% | 22% | 4% | 0 ms (a hit), its loudest 5 ms -14.6 dB |
+  | rowing, after | -32.2 dB | -11.7 | 76% | 21% | 3% | 15 ms, -19.0 dB |
+  | the sail hauled, before | -30.2 dB | -14.0 | 13% | 31% | 56% | |
+  | the sail hauled, after | -34.1 dB | -19.9 | 61% | 26% | 12% | |
+  | steps deck then sand, before | -37.3 dB | -16.4 | 91% | 7% | 2% | |
+  | steps deck then sand, after | -35.7 dB | -16.4 | 97% | 2% | 1% | |
+
+  `sound.mjs alone`: every clip made, the creak -38 dB at one metre.
+- Not proved: whether they sound right (ears: the recordings above). "Handling the boat's parts" taken as the steps
+  and the sail's line; the logs' knock and thud and the hull's landing are as they were.
+- Layers: lint; compile; `sound.mjs alone`; the batch's layers (the scripted runs' sound lines).
+
+## Batch on the Mac: B195 and B190 (2026-11-21, merged; both Done)
+
+- Stacked on the tip, one commit a task: B195 (`fix: sitting no longer races with the waves`), B190 (`feat: softer
+  sounds aboard`), then the kept runs and the scene rebuilt (ids only, T19). The tip did not move under the batch.
+- The heavy layers, once: the Editor restarted (quit by its pid, waited on with `kill -0`, relaunched with its
+  command line; no scene backups left), then `compile.mjs build`; the Editor's set (T21), 23 classes in 0.6 min, all
+  passed; `dotnet test core` 431 passed; the long set 42 passed (23 min); lint no errors; the tools' tests 89 passed.
+- The quick scripted run: 2059b46aba99 against bbcadba9edd4; every play number the same, only the slowest frames
+  (the first crossing's 222 ms, with the core tests running beside it). Kept in `tools/tour-quick.mac.txt`.
+- The full scripted run (768 s): 4be1b2937e23 against 61e99ac24d49; every play number the same; the beach walk's
+  sound 1 dB quieter at its quietest and its peak (the sand steps at 0.7, B190); frame times. 0 errors. Kept in
+  `tools/tour.mac.txt`.
+- Two players (`net.mjs <folder> 90 local hurry`, the hurry's shared clock changed in B195): the host at its top at
+  37.9 s (2.7 times: two builds on one Mac share its graphics, so the host eased the top, as meant), stopped by
+  Standing at 140.8 s; at 261 moments the same multiplier at 250 (the rest in the ease), the most 3.20; the raft
+  at most 0.59 m apart; the joiner ends at 1 times; the lift and stretch the same at 252. (The base line's "542 m
+  apart" is its interpolation across the host laying the raft 600 m out, as in B131's log.)
+- Bisect: nothing failed.
