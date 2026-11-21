@@ -118,8 +118,8 @@ public partial class Sailor
 
         var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
-        float speed = Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
-            : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth));
+        float speed = Hauls * (Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
+            : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth)));
         if (!InAir) fly = heading * speed;
         var step = fly * dt;
         var next = at + step;

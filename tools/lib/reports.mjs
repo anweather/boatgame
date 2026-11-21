@@ -595,3 +595,29 @@ export function hurry(logs) {
     ...shows,
   ];
 }
+
+export function haul(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HAUL clock=([\d.]+) \w+ log=(\w+),(-?\d+),(-?\d+) at=\(([-\d.]+),([-\d.]+),([-\d.]+)\) raft=\(([-\d.]+),([-\d.]+)\) pace=([\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { state: m[2], who: +m[3], slot: +m[4], at: [5, 6, 7].map((i) => parseFloat(m[i])), raft: [8, 9].map((i) => parseFloat(m[i])), pace: parseFloat(m[10]) }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['haul: no NET HAUL lines'];
+  const steps = (text, who) => linesOf(text).filter((l) => new RegExp(`NET HAUL ${who} `).test(l) && !/clock=/.test(l)).map((l) => new RegExp(`NET HAUL ${who} (.*)$`).exec(l)[1]);
+  const said = [...linesOf(logs.host)].filter((l) => /TIMBER \d+ /.test(l)).map((l) => /(TIMBER \d+ .*)$/.exec(l)[1]);
+  let both = 0, agree = 0, apart = 0, lifted = 0, liftedApart = 0;
+  for (const [clock, j] of onJoiner) {
+    const h = onHost.get(clock);
+    if (!h) continue;
+    both++;
+    if (h.state === j.state && h.who === j.who && h.slot === j.slot) agree++;
+    const d = Math.hypot(...h.at.map((x, i) => x - j.at[i]));
+    if (h.state === j.state) apart = Math.max(apart, d);
+    if (h.state === 'Held' && h.slot >= 0) { lifted++; liftedApart = Math.max(liftedApart, d); }
+  }
+  const paces = (rows) => [...new Set([...rows.values()].map((r) => r.pace.toFixed(2)))].join(', ');
+  return [
+    `haul: the host ${steps(logs.host, 'host').join('; ')}`,
+    `haul: the joiner ${steps(logs.client, 'joiner').join('; ')}`,
+    `haul: ${said.join('; ') || 'nothing taken'}`,
+    `haul: at ${both} moments of the shared clock on both machines: the same state and holders at ${agree}; the log at most ${f(apart, 2)} m apart where they agreed on its state (lifted by both at ${lifted} moments, at most ${f(liftedApart, 2)} m apart)`,
+    `haul: the paces the host had ${paces(onHost)}; the joiner ${paces(onJoiner)}`,
+  ];
+}

@@ -28,11 +28,16 @@ public class LooseThings : MonoBehaviour
     public readonly List<Loose> All = new();
     readonly Loose[] mine = new Loose[2];
     int nextId = FirstBundle;
-    bool pointed;
+    bool pointed, timberPointed;
+    Loose hauling;
+    readonly HashSet<int> landed = new();
+    readonly Dictionary<int, float> stillSince = new();
     static readonly RaycastHit[] hits = new RaycastHit[16];
 
     public Loose InHand(int hand) => mine[hand];
     public Loose HeldPart => mine[0] != null && mine[0].Part ? mine[0] : null;
+    public Loose Hauling => hauling;
+    public bool Landed(int id) => landed.Contains(id);
 
     void Awake() => Instance = this;
 
@@ -80,9 +85,403 @@ public class LooseThings : MonoBehaviour
         return x;
     }
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin;
+
+    static Material Wood()
+    {
+        var cast = Castaway.Instance;
+        var village = Village.Instance;
+        return cast != null && cast.bark != null ? cast.bark : village != null ? village.bark : null;
+    }
+
+    public Loose MakeTimber(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Timber log");
+        go.transform.SetPositionAndRotation(at, turn);
+        var solid = go.AddComponent<CapsuleCollider>();
+        solid.direction = 2;
+        solid.radius = Haul.TimberRadius;
+        solid.height = Haul.TimberLength;
+        var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        trunk.name = "Trunk";
+        DestroyImmediate(trunk.GetComponent<Collider>());
+        trunk.transform.SetParent(go.transform, false);
+        trunk.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        trunk.transform.localScale = new Vector3(Haul.TimberRadius * 2f, Haul.TimberLength * 0.5f, Haul.TimberRadius * 2f);
+        var wood = Wood();
+        if (wood != null) trunk.GetComponent<MeshRenderer>().sharedMaterial = wood;
+        var x = Add(go.transform, LooseKind.Timber, Haul.TimberMass, Haul.TimberRadius, id);
+        x.Body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+        x.Body.isKinematic = true;
+        x.Slot = -1;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public void MakeTimbers(int seed)
+    {
+        var plan = IslandPlan.Forest(seed);
+        var lying = Haul.Timber(plan, ForestTrees.Windfalls(plan));
+        for (int i = 0; i < lying.Count; i++)
+        {
+            int id = Haul.FirstTimber + i;
+            if (Find(id) != null) continue;
+            var turn = Quaternion.LookRotation(lying[i].along, Vector3.up);
+            var x = MakeTimber(id, lying[i].middle, turn);
+            PlaceStill(x, lying[i].middle, turn);
+        }
+        nextId = Mathf.Max(nextId, FirstBundle);
+    }
+
+    static readonly Color Amber = new(0.78f, 0.45f, 0.08f);
+
+    public Loose MakeResin(int id, Vector3 at, Quaternion turn)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = "Lump of resin";
+        go.transform.SetPositionAndRotation(at, turn);
+        go.transform.localScale = new Vector3(Haul.ResinSize, Haul.ResinSize * 0.75f, Haul.ResinSize);
+        DestroyImmediate(go.GetComponent<Collider>());
+        go.AddComponent<BoxCollider>().size = Vector3.one * 0.8f;
+        var drawn = go.GetComponent<MeshRenderer>();
+        var wood = Wood();
+        if (wood != null) drawn.sharedMaterial = wood;
+        drawn.material.color = Amber;
+        var x = Add(go.transform, LooseKind.Resin, Haul.ResinMass, Haul.ResinSize * 0.5f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public Loose Gather(long island, int tree, Vector3 at, int who, int hand)
+    {
+        int stand = Haul.ResinStand(tree);
+        if (Flax.Left(island, stand) <= 0) return null;
+        Flax.Pulls.Add(new FlaxPull { island = island, stand = stand, at = GameClock.World });
+        var x = MakeResin(nextId++, at, Quaternion.identity);
+        x.State = LooseState.Held;
+        x.Who = who;
+        x.Hand = hand;
+        if (x.Solid != null) x.Solid.enabled = false;
+        x.Body.isKinematic = true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "RESIN gathered lump {0} from resin tree {1} at {2:0.0} s of the world's clock by player {3}, {4} left", x.Id, tree, GameClock.World, who, Flax.Left(island, stand)));
+        return x;
+    }
+
+    static int NearEnd(Loose x, Vector3 from) => Vector3.Dot(from - x.transform.position, x.transform.forward) >= 0f ? 1 : 0;
+
+    static Vector3 End(Loose x, int end) => x.transform.position + x.transform.forward * ((end == 1 ? 0.5f : -0.5f) * Haul.TimberLength);
+
+    static string Said(Vector3 p) => string.Format(System.Globalization.CultureInfo.InvariantCulture, "({0:0.0}, {1:0.0}, {2:0.0})", p.x, p.y, p.z);
+
+    public void TakeTimberBy(Loose x, int who, Vector3 from)
+    {
+        if (x == null || !x.IsTimber) return;
+        if (x.State == LooseState.Held)
+        {
+            if (x.Who == who || x.Slot >= 0) return;
+            x.Slot = who;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} lifted at {1} by players {2} and {3} at {4:0.0} s of the world's clock", x.Id, Said(x.transform.position), x.Who, who, GameClock.World));
+            return;
+        }
+        if (x.State != LooseState.Free && x.State != LooseState.Towed) return;
+        bool wasTowed = x.State == LooseState.Towed;
+        Untow(x);
+        x.State = LooseState.Held;
+        x.Who = who;
+        x.Slot = -1;
+        x.Hand = NearEnd(x, from);
+        x.Moved = true;
+        x.Taken = GameClock.Time;
+        if (x.Solid != null) x.Solid.enabled = false;
+        x.Body.isKinematic = true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} taken at {1} by player {2}{3} at {4:0.0} s of the world's clock", x.Id, Said(x.transform.position), who, wasTowed ? ", cast off the tow" : "", GameClock.World));
+    }
+
+    public void ReleaseTimberBy(Loose x, int who)
+    {
+        if (x == null || !x.IsTimber || x.State != LooseState.Held) return;
+        if (x.Slot == who)
+        {
+            x.Slot = -1;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} let go by player {1}; player {2} drags it", x.Id, who, x.Who));
+            return;
+        }
+        if (x.Who != who) return;
+        if (x.Slot >= 0)
+        {
+            x.Who = x.Slot;
+            x.Slot = -1;
+            x.Hand = 1 - x.Hand;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} let go by player {1}; player {2} drags it", x.Id, who, x.Who));
+            return;
+        }
+        float lift = 0f;
+        for (int end = 0; end < 2; end++)
+        {
+            var e = End(x, end);
+            lift = Mathf.Max(lift, Surface(e) - e.y);
+        }
+        DropAt(x, x.transform.position + Vector3.up * (lift + 0.05f), x.transform.rotation, Vector3.zero);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} let go at {1} by player {2} at {3:0.0} s of the world's clock", x.Id, Said(x.transform.position), who, GameClock.World));
+    }
+
+    public void TowBy(Loose x, Boat boat)
+    {
+        if (x == null || !x.IsTimber || boat == null || x.State != LooseState.Free) return;
+        x.State = LooseState.Towed;
+        x.Moved = true;
+        x.Slot = -1;
+        if (x.Solid != null) x.Solid.enabled = true;
+        x.Body.isKinematic = false;
+        var tow = x.GetComponent<Tow>();
+        if (tow == null) tow = x.gameObject.AddComponent<Tow>();
+        tow.Tie(boat, NearEnd(x, boat.transform.TransformPoint(new Vector3(0f, 0f, -boat.design.length * 0.5f))));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} tied astern of the {1} at {2} at {3:0.0} s of the world's clock", x.Id, boat.design.name, Said(x.transform.position), GameClock.World));
+    }
+
+    static void Untow(Loose x)
+    {
+        if (x.TryGetComponent(out Tow tow)) Destroy(tow);
+    }
+
+    public static Boat TowedBy(Loose x) => x != null && x.State == LooseState.Towed && x.TryGetComponent(out Tow tow) ? tow.Boat : null;
+
+    bool HolderAt(int who, Camera cam, out Vector3 hands)
+    {
+        hands = Vector3.zero;
+        var s = Sailor.Mine;
+        if (who == Me && s != null && cam != null)
+        {
+            hands = Haul.Hands(cam.transform.position, cam.transform.eulerAngles.y, s.Swimming);
+            return true;
+        }
+        foreach (var other in NetSailor.All)
+            if (other != null && !other.IsOwner && (int)other.OwnerClientId == who)
+            {
+                var eyes = other.Eyes;
+                var sea = Sea.Instance;
+                hands = Haul.Hands(eyes, other.LookYaw, sea != null && sea.HeightAt(eyes) > eyes.y - 1f);
+                return true;
+            }
+        return false;
+    }
+
+    static float Surface(Vector3 at)
+    {
+        float ground = float.NegativeInfinity;
+        int n = Physics.RaycastNonAlloc(at + Vector3.up * 4f, Vector3.down, hits, 14f, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+            if (hits[i].collider.attachedRigidbody == null) ground = Mathf.Max(ground, hits[i].point.y);
+        var sea = Sea.Instance;
+        float water = sea != null ? sea.HeightAt(at) : float.NegativeInfinity;
+        if (water > ground + Haul.TimberRadius) return water;
+        return ground > float.NegativeInfinity ? ground + Haul.TimberRadius : at.y;
+    }
+
+    void PoseTimber(Loose x, bool keeper, Camera cam)
+    {
+        x.Moved = true;
+        if (!x.Body.isKinematic) x.Body.isKinematic = true;
+        if (x.Solid != null && x.Solid.enabled) x.Solid.enabled = false;
+        bool a = HolderAt(x.Who, cam, out var ha);
+        var hb = Vector3.zero;
+        bool b = x.Slot >= 0 && HolderAt(x.Slot, cam, out hb);
+        int held = x.Hand;
+        if (!a && b)
+        {
+            ha = hb;
+            a = true;
+            b = false;
+            held = 1 - x.Hand;
+            if (keeper)
+            {
+                x.Who = x.Slot;
+                x.Slot = -1;
+                x.Hand = held;
+            }
+        }
+        if (!a)
+        {
+            if (keeper) DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
+            return;
+        }
+        if (b && keeper && Haul.TooFar(ha, hb))
+        {
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} slips from player {1}'s hands, {2:0.0} m from player {3}", x.Id, x.Slot, (ha - hb).magnitude, x.Who));
+            x.Slot = -1;
+            b = false;
+        }
+        Vector3 middle, along;
+        if (b) Haul.Between(ha, hb, Haul.TimberLength, out middle, out along);
+        else
+        {
+            var far = Haul.Trail(ha, End(x, 1 - held), Haul.TimberLength);
+            far.y = Surface(far);
+            far = Haul.Trail(ha, far, Haul.TimberLength);
+            Haul.Between(ha, far, Haul.TimberLength, out middle, out along);
+        }
+        x.transform.SetPositionAndRotation(middle, Quaternion.LookRotation(held == 0 ? along : -along, Vector3.up));
+    }
+
+    Loose TimberLooked(Transform eye, float reach, out Vector3 point)
+    {
+        point = Vector3.zero;
+        Loose best = null;
+        float bestOff = Haul.TimberRadius + 0.35f;
+        foreach (var x in All)
+        {
+            if (x == null || !x.IsTimber) continue;
+            bool can = x.State == LooseState.Free || x.State == LooseState.Towed || (x.State == LooseState.Held && x.Who != Me && x.Slot < 0);
+            if (!can) continue;
+            var half = x.transform.forward * (Haul.TimberLength * 0.5f);
+            if (Toward(eye, x.transform.position - half, x.transform.position + half, reach, out var p, out float off) && off < bestOff)
+            {
+                bestOff = off;
+                best = x;
+                point = p;
+            }
+        }
+        return best;
+    }
+
+    void TakeTimber(Sailor s, Loose x, bool keeper)
+    {
+        hauling = x;
+        x.Taken = GameClock.Time;
+        if (keeper)
+        {
+            TakeTimberBy(x, Me, s.transform.position);
+            if (!(x.State == LooseState.Held && (x.Who == Me || x.Slot == Me))) hauling = null;
+            return;
+        }
+        if (x.State == LooseState.Held) x.Slot = Me;
+        else
+        {
+            Untow(x);
+            x.State = LooseState.Held;
+            x.Who = Me;
+            x.Slot = -1;
+            x.Hand = NearEnd(x, s.transform.position);
+        }
+        if (x.Solid != null) x.Solid.enabled = false;
+        NetWorld.Instance.HaulRpc(x.Id, true, s.transform.position);
+    }
+
+    void LetGoTimber(Loose x, bool keeper)
+    {
+        hauling = null;
+        if (keeper)
+        {
+            ReleaseTimberBy(x, Me);
+            return;
+        }
+        if (x.Slot == Me) x.Slot = -1;
+        else if (x.Who == Me)
+        {
+            if (x.Slot >= 0)
+            {
+                x.Who = x.Slot;
+                x.Slot = -1;
+                x.Hand = 1 - x.Hand;
+            }
+            else x.State = LooseState.Free;
+        }
+        NetWorld.Instance.HaulRpc(x.Id, false, x.transform.position);
+    }
+
+    void Tie(Loose x, Boat boat, bool keeper)
+    {
+        if (keeper)
+        {
+            TowBy(x, boat);
+            return;
+        }
+        if (!boat.TryGetComponent(out NetBoat net) || !net.IsSpawned) return;
+        x.State = LooseState.Towed;
+        NetWorld.Instance.TowRpc(x.Id, net);
+    }
+
+    void TimberHands(Sailor s, Camera cam, bool keeper)
+    {
+        if (timberPointed)
+        {
+            s.LooseAt = null;
+            s.Reaching = false;
+            timberPointed = false;
+        }
+        bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;
+        var x = hauling;
+        if (x != null)
+        {
+            bool still = x.State == LooseState.Held && (x.Who == Me || x.Slot == Me);
+            if (!still && GameClock.Time - x.Taken > 1.5f) hauling = null;
+            else if (!afoot || cam == null || !s.HandHeld) LetGoTimber(x, keeper);
+        }
+        else if (cam != null && mine[0] == null && mine[1] == null && HeldPart == null && s.Holding[0] == null && s.Holding[1] == null && (s.Carrying == 0 || s.Carrying == (int)LooseKind.Timber))
+        {
+            if (afoot)
+            {
+                var looked = TimberLooked(cam.transform, s.reach + Haul.TakeReach, out var point);
+                if (looked != null)
+                {
+                    s.LooseAt = point;
+                    s.Reaching = true;
+                    timberPointed = true;
+                    if (s.HandClosed) TakeTimber(s, looked, keeper);
+                }
+            }
+            else if (s.Aboard && s.boat != null && !s.boat.Stowed)
+            {
+                var looked = TimberLooked(cam.transform, s.reach + Haul.TiesWithin, out var point);
+                if (looked != null && looked.State == LooseState.Free)
+                {
+                    s.LooseAt = point;
+                    s.Reaching = true;
+                    timberPointed = true;
+                    if (s.HandClosed) Tie(looked, s.boat, keeper);
+                }
+            }
+        }
+        bool hauls = hauling != null;
+        if (hauls) s.Carrying = (int)LooseKind.Timber;
+        else if (s.Carrying == (int)LooseKind.Timber) s.Carrying = 0;
+        s.Hauls = hauls ? Haul.Pace(hauling.Slot >= 0 ? 2 : 1, s.Swimming) : 1f;
+    }
+
+    void Rests(Loose x)
+    {
+        var sea = Sea.Instance;
+        bool still = x.Moved && !x.Body.isKinematic && x.Body.linearVelocity.sqrMagnitude < Haul.StillBelow * Haul.StillBelow && sea != null && x.transform.position.y > sea.HeightAt(x.transform.position) + Haul.Ashore;
+        if (!still)
+        {
+            stillSince.Remove(x.Id);
+            return;
+        }
+        if (!stillSince.TryGetValue(x.Id, out float since))
+        {
+            stillSince[x.Id] = GameClock.Time;
+            return;
+        }
+        if (GameClock.Time - since < Haul.StillFor) return;
+        stillSince.Remove(x.Id);
+        x.Moved = false;
+        x.Body.isKinematic = true;
+    }
+
+    void LandedTimber(Loose x)
+    {
+        if (landed.Contains(x.Id) || x.Body.isKinematic || x.Body.linearVelocity.sqrMagnitude > 0.04f) return;
+        var village = Village.Instance;
+        var sea = Sea.Instance;
+        if (village == null || sea == null) return;
+        var p = x.transform.position;
+        if (!Haul.AtTheVillage(p, village.Hearth, sea.HeightAt(p))) return;
+        landed.Add(x.Id);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} landed at the village at {1}, {2:0} m from its fire, at {3:0.0} s of the world's clock", x.Id, Said(p), Vector3.Distance(p, village.Hearth), GameClock.World));
+    }
 
     public Loose MakeTorch(int id, Vector3 at, Quaternion turn)
     {
@@ -245,6 +644,7 @@ public class LooseThings : MonoBehaviour
     {
         if (x == null || x.State == LooseState.Used) return;
         OffBoat(x);
+        if (x.IsTimber) Untow(x);
         x.State = LooseState.Free;
         x.Moved = true;
         x.Slot = -1;
@@ -330,7 +730,10 @@ public class LooseThings : MonoBehaviour
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var held = new List<Loose>();
         foreach (var x in All)
-            if (x != null && x.State == LooseState.Held && x.Who == who) held.Add(x);
+            if (x != null && x.State == LooseState.Held && x.IsTimber && (x.Who == who || x.Slot == who)) ReleaseTimberBy(x, who);
+        if (who == Me) hauling = null;
+        foreach (var x in All)
+            if (x != null && x.State == LooseState.Held && x.Who == who && !x.IsTimber) held.Add(x);
         held.Sort((a, b) => a.Id.CompareTo(b.Id));
         var mast = VillageMast.Instance;
         bool mastHeld = mast != null && mast.State == 2 + who;
@@ -401,6 +804,8 @@ public class LooseThings : MonoBehaviour
         LooseKind.Flax => Flax.BundleThick * 0.4f,
         LooseKind.Torch => Torches.HeadThick * 0.5f,
         LooseKind.Mould => Moulds.Height * 0.5f,
+        LooseKind.Resin => Haul.ResinSize * 0.375f,
+        LooseKind.Timber => Haul.TimberRadius,
         _ => RolledSailThick * 0.5f,
     };
 
@@ -512,6 +917,21 @@ public class LooseThings : MonoBehaviour
                 x.gameObject.SetActive(x.State != LooseState.Used);
                 if (x.State == LooseState.Used) continue;
             }
+            if (x.IsTimber)
+            {
+                if (x.State == LooseState.Held) PoseTimber(x, keeper, cam);
+                else
+                {
+                    bool lies = !keeper || (x.State == LooseState.Free && !x.Moved);
+                    if (x.Body.isKinematic != lies) x.Body.isKinematic = lies;
+                    if (keeper && x.State == LooseState.Free)
+                    {
+                        LandedTimber(x);
+                        Rests(x);
+                    }
+                }
+                continue;
+            }
             if (x.State == LooseState.Free)
             {
                 bool still = !keeper || !x.Moved;
@@ -535,6 +955,7 @@ public class LooseThings : MonoBehaviour
         if (keeper) Burn();
         if (s == null) return;
         if (building) PartHands(s, cam, keeper);
+        TimberHands(s, cam, keeper);
         FlaxHands(s, cam, keeper);
         for (int h = 0; h < 2; h++) s.Laden[h] = mine[h] != null && mine[h].OneHanded;
     }
@@ -808,8 +1229,8 @@ public class LooseThings : MonoBehaviour
         int free = -1;
         for (int h = 1; h >= 0; h--) if (mine[h] == null && s.Holding[h] == null) free = h;
         if (free < 0) return;
-        var target = Looked(s, eye, out var stand, out var at);
-        if (target == null && stand == null) return;
+        var target = Looked(s, eye, out var stand, out var tree, out var at);
+        if (target == null && stand == null && tree == null) return;
         if (s.LookingAt != null && Vector3.Angle(eye.forward, s.LookingAt.transform.position - eye.position) <= Vector3.Angle(eye.forward, at - eye.position)) return;
         s.Reaching = true;
         if (!pointed)
@@ -822,6 +1243,19 @@ public class LooseThings : MonoBehaviour
         {
             if (!s.Closed(h) || mine[h] != null || s.Holding[h] != null) continue;
             if (target != null) TakeInHand(target, h);
+            else if (tree != null)
+            {
+                if (keeper)
+                {
+                    var x = Gather(tree.Island, tree.Index, at, Me, h);
+                    if (x != null)
+                    {
+                        x.Taken = GameClock.Time;
+                        mine[h] = x;
+                    }
+                }
+                else NetWorld.Instance.ResinRpc(tree.Island, tree.Index, h, at);
+            }
             else if (keeper)
             {
                 var x = Pull(stand.Island, stand.Index, Me, h);
@@ -892,9 +1326,10 @@ public class LooseThings : MonoBehaviour
         DropAt(x, beside, Quaternion.Euler(0f, yaw, 0f), Vector3.zero);
     }
 
-    Loose Looked(Sailor s, Transform eye, out FlaxStand stand, out Vector3 at)
+    Loose Looked(Sailor s, Transform eye, out FlaxStand stand, out ResinTree tree, out Vector3 at)
     {
         stand = null;
+        tree = null;
         at = Vector3.zero;
         Loose best = null;
         float bestOff = TakeWithin;
@@ -909,8 +1344,22 @@ public class LooseThings : MonoBehaviour
                 at = point;
             }
         }
-        if (best != null || Flax.Hidden) return best;
+        if (best != null) return best;
         float bestAngle = 25f;
+        foreach (var r in ResinTree.All)
+        {
+            if (r.Left <= 0) continue;
+            var look = r.Look(eye.position);
+            var to = look - eye.position;
+            float angle = Vector3.Angle(eye.forward, to);
+            if (to.magnitude < s.reach + Haul.ResinReach && angle < bestAngle)
+            {
+                bestAngle = angle;
+                tree = r;
+                at = look;
+            }
+        }
+        if (tree != null || Flax.Hidden) return null;
         foreach (var st in FlaxStand.All)
         {
             if (st.Left <= 0) continue;
@@ -946,6 +1395,8 @@ public class LooseThings : MonoBehaviour
         bool aboard = x.State == LooseState.Aboard && x.On != null;
         ulong on = 0;
         if (aboard && x.On.TryGetComponent(out NetBoat net) && net.IsSpawned) on = net.NetworkObjectId + 1;
+        var towing = TowedBy(x);
+        if (towing != null && towing.TryGetComponent(out NetBoat tn) && tn.IsSpawned) on = tn.NetworkObjectId + 1;
         return new LooseShared
         {
             id = x.Id, kind = (int)x.Kind, state = (int)x.State, who = x.Who, hand = x.Hand, slot = x.Slot, on = on,
@@ -962,6 +1413,11 @@ public class LooseThings : MonoBehaviour
             if (!Made(sh.kind)) return;
             x = MakeThing((LooseKind)sh.kind, sh.id, sh.at, sh.turn);
             x.Body.isKinematic = true;
+        }
+        if (x.IsTimber)
+        {
+            FollowTimber(x, sh);
+            return;
         }
         if (x.IsTorch && x.TryGetComponent(out Torch torch)) torch.Flame = sh.flame;
         var state = (LooseState)sh.state;
@@ -1028,8 +1484,37 @@ public class LooseThings : MonoBehaviour
         for (int i = All.Count - 1; i >= 0; i--)
         {
             var x = All[i];
-            if (x != null && x.OneHanded && !listed.Contains(x.Id)) Remove(x);
+            if (x != null && (x.OneHanded || x.IsTimber) && !listed.Contains(x.Id)) Remove(x);
         }
+    }
+
+    void FollowTimber(Loose x, LooseShared sh)
+    {
+        var state = (LooseState)sh.state;
+        if (x == hauling && GameClock.Time - x.Taken < 1.5f) return;
+        if (x == hauling && !(state == LooseState.Held && (sh.who == Me || sh.slot == Me))) hauling = null;
+        x.State = state;
+        x.Who = sh.who;
+        x.Hand = sh.hand;
+        x.Slot = sh.slot;
+        if (x.Solid != null) x.Solid.enabled = state != LooseState.Held;
+        if (state == LooseState.Towed)
+        {
+            Boat boat = null;
+            var spawned = NetWorld.Instance != null ? NetWorld.Instance.NetworkManager.SpawnManager.SpawnedObjects : null;
+            if (sh.on > 0 && spawned != null && spawned.TryGetValue(sh.on - 1, out var obj)) boat = obj.GetComponent<Boat>();
+            var tow = x.GetComponent<Tow>();
+            if (boat != null && (tow == null || tow.Boat != boat))
+            {
+                if (tow == null) tow = x.gameObject.AddComponent<Tow>();
+                tow.Tie(boat, NearEnd(x, boat.transform.TransformPoint(new Vector3(0f, 0f, -boat.design.length * 0.5f))));
+            }
+        }
+        else Untow(x);
+        if (state == LooseState.Held) return;
+        bool far = (sh.at - x.transform.position).sqrMagnitude > 9f;
+        float k = far ? 1f : 1f - Mathf.Exp(-GameClock.Step * 14f);
+        x.transform.SetPositionAndRotation(Vector3.Lerp(x.transform.position, sh.at, k), Quaternion.Slerp(x.transform.rotation, sh.turn, k));
     }
 
     public List<LooseSaved> Save(Boat raft)
@@ -1037,9 +1522,10 @@ public class LooseThings : MonoBehaviour
         var saved = new List<LooseSaved>();
         foreach (var x in All)
         {
-            if (x == null || !x.OneHanded) continue;
+            if (x == null || !(x.OneHanded || x.IsTimber)) continue;
             bool aboard = x.State == LooseState.Aboard && x.On != null && x.On == raft;
-            var state = aboard ? LooseState.Aboard : x.State == LooseState.Hung || x.State == LooseState.Stood ? x.State : LooseState.Free;
+            bool towed = raft != null && TowedBy(x) == raft;
+            var state = aboard ? LooseState.Aboard : towed ? LooseState.Towed : x.State == LooseState.Hung || x.State == LooseState.Stood ? x.State : LooseState.Free;
             saved.Add(new LooseSaved
             {
                 kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung || state == LooseState.Stood ? x.Slot : -1, moved = x.Moved,
@@ -1050,21 +1536,28 @@ public class LooseThings : MonoBehaviour
         return saved;
     }
 
-    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft, bool torchesSaved = true, bool mouldsSaved = true)
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true)
     {
         if (!Keeper) return;
+        hauling = null;
         for (int i = All.Count - 1; i >= 0; i--)
-            if (All[i] != null && All[i].OneHanded && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould)) Remove(All[i]);
+            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould)) Remove(All[i]);
+        if (timberSaved) landed.Clear();
         Flax.Pulls.Clear();
         if (pulls != null) Flax.Pulls.AddRange(pulls);
         if (saved == null) return;
         foreach (var s in saved)
         {
             var kind = (LooseKind)s.kind;
-            if (!Made(s.kind) || (kind == LooseKind.Torch && !torchesSaved) || (kind == LooseKind.Mould && !mouldsSaved)) continue;
+            if (!Made(s.kind) || (kind == LooseKind.Torch && !torchesSaved) || (kind == LooseKind.Mould && !mouldsSaved) || (kind == LooseKind.Timber && !timberSaved)) continue;
             var x = MakeThing(kind, nextId++, s.at, s.turn);
             if (x.TryGetComponent(out Torch torch)) torch.Flame = Mathf.Clamp01(s.flame);
-            if (s.state == (int)LooseState.Aboard && raft != null) PutAboard(x, raft, s.at, s.turn);
+            if (s.state == (int)LooseState.Towed && x.IsTimber)
+            {
+                DropAt(x, s.at, s.turn, Vector3.zero);
+                if (raft != null) TowBy(x, raft);
+            }
+            else if (s.state == (int)LooseState.Aboard && raft != null) PutAboard(x, raft, s.at, s.turn);
             else if (s.state == (int)LooseState.Stood && x.IsTorch)
             {
                 Stand(x, s.slot, s.at, s.turn);

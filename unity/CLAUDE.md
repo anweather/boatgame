@@ -21,7 +21,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | | the islands' plan and building | `docs/islands-and-land.md` |
 | `Scripts/Land/` | the village, its dock posts | `docs/islands-and-land.md` |
 | | the start, the starting wind, the gust, washing up | `Assets/Boat/Scripts/Land/CLAUDE.md` |
-| | loose things, flax, the rack, the loom, the woven sail | `Assets/Boat/Scripts/Land/CLAUDE.md` |
+| | loose things, flax, the rack, the loom, the woven sail, timber and resin | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/Play/` | the player and its hands, the menu, the aim ring | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | | saves, settings, playtest notes | `Assets/Boat/Scripts/Play/CLAUDE.md` |

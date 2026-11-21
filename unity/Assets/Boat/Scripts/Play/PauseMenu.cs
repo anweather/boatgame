@@ -649,7 +649,7 @@ public class PauseMenu : MonoBehaviour
             raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
-        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved);
+        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved);
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         yield return null;

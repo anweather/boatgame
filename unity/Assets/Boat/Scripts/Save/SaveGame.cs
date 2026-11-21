@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame : ISerializationCallbackReceiver
 {
-    public const int Version = 10;
+    public const int Version = 11;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -71,6 +71,8 @@ public class SaveGame : ISerializationCallbackReceiver
     public bool TorchesSaved => version >= 9;
 
     public bool MouldsSaved => version >= 10;
+
+    public bool TimberSaved => version >= 11;
 
     public static SaveGame Parse(string json, ISaveFormat format, out string problem)
     {

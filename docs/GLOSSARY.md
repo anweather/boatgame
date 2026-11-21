@@ -365,7 +365,7 @@ and the sailing word follows once in brackets.
 **Loose thing**
 : Something lying about that a hand takes, carries and lets go: the raft's
   logs and mast while it is being built (both hands), a bundle of flax, a
-  rolled sail or a torch (one hand). Let go, it falls where it is, or is laid at the
+  rolled sail, a torch, a mould or a lump of resin (one hand), a timber log (both hands, one or two players). Let go, it falls where it is, or is laid at the
   raft's frame, or lies on the deck it is let go over and rides with that
   boat, or hangs on the flax rack (a bundle), or is fitted to the mast it is
   let go at (a sail) (`Land/LooseThings`).
@@ -464,6 +464,9 @@ and the sailing word follows once in brackets.
 
 **Resin tree**
 : On the forest island (B150, `ForestTrees`): fewer and thicker than the timber trees, gnarled, 14 to 22 m, their bark scored with amber resin; they stand by the stream and at the forest's edge. The resin seals the canoe (B152, B153).
+
+**Resin** (a lump of)
+: A loose thing for one hand (B152, `Land/Haul`, `Land/ResinTree`): an empty hand at a resin tree's scored bark gathers a lump; a tree has three, each growing back in a day of the pace (counted on the flax's list of pulls). Five seal the canoe (B153).
 
 **Rest** (crouch, sit, lie back)
 : The rest key (C, the pad's east button; B120, D7's amendment). Moving, you
@@ -636,6 +639,9 @@ and the sailing word follows once in brackets.
 : How every new game begins (D16): the crew shipwrecked on the starting
   island, with a raft to build from what washed up and the village's smoke to
   steer for.
+
+**Timber log**
+: A loose thing for both hands (B152, `Land/Haul`): a 6 m length of trunk, 0.6 m across and 240 kg, lying beside each windfall on the forest island's logs' slope. One player alone drags it, one end in the hands and the other trailing on the ground, at 0.3 of walking; two lift it, one at each end, at 0.75; in the water it floats, and a swimmer swims with it. Let go looking at it from aboard, it is **towed** astern on a 5 m line (slowing the boat and tugging at her stern in a sea); taken from the water or the land, it is cast off. Two logs build the canoe (B153).
 
 **Timber tree**
 : The forest island's tall straight trees (B150, `ForestTrees`): grey trunks 25 to 35 m with buttress roots and a high dark canopy, close on the slopes and closest in the valley; a hull's trunk for the canoe. A fallen one is a **windfall**.

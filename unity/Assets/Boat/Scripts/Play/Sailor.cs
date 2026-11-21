@@ -310,6 +310,7 @@ public partial class Sailor : MonoBehaviour, ICrew
     /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast).</summary>
     public int Carrying { get; set; }
     public bool CarriesLoose => Carrying != 0 || Laden[0] || Laden[1];
+    public float Hauls { get; set; } = 1f;
     public float Going { get; private set; } = 1f;
     public float RunsBy => Running ? runs * (CarriesLoose ? carriedRuns : 1f) : 1f;
 

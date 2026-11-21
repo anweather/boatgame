@@ -1,4 +1,4 @@
-# Land: the start; flax and the loom
+# Land: the start; flax and the loom; timber and resin
 
 ## The start: wrecked, the starting wind, the gust, washing up
 
@@ -328,6 +328,46 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - `node tools/net.mjs <folder> 120 local torch` (`Net/NetTorchTest`).
 - `node tools/bench.mjs 2560 1440 "" -bench-views torch-night`: the
   village at night with a lit torch stood in the view.
+
+### Timber and resin (B152, `Haul`, `Tow`, `ResinTree`)
+
+- **Timber logs** (`LooseKind.Timber`, ids 70 to 74 on every machine, from 100 after a load): one beside
+  each windfall on the forest island's logs' slope (`Haul.Timber`, from `ForestTrees.Windfalls`: on the side
+  and at the place along it where it rests best on the drawn ground), lying still (no physics) until first
+  taken; made by `LooseThings.MakeTimbers` when the village is built. 6 m, 0.6 m across, 240 kg; they float.
+  A log let go ashore lies still again once it has come to rest for 2 s (`LooseThings.Rests`), so it stays
+  where it lies while its island is not built; in the water it keeps floating.
+- **Taking:** on foot or swimming, both hands empty, an empty hand closed looking at the log within reach
+  plus 1.6 m (the aim ring on it) takes the end nearer you (`Loose.Hand`: 0 the back end, 1 the front).
+  Alone you drag it: that end at your side, the other trailing on the ground or the water
+  (`Haul.Trail`, `LooseThings.Surface`), at `Haul.Dragged` (0.3) of your pace. A second player taking a
+  log someone holds lifts the other end (`Loose.Slot`: the helper's client id, -1 none) and both go at
+  `Haul.Lifted` (0.75); swimming, `Haul.SwumWith` (0.6) (`Sailor.Hauls`). Over 7.5 m apart
+  (`Haul.TooFar`) the helper loses it. Letting go (the hand opened, boarding, hanging on, diving): the
+  helper lets go, or the holder hands it to the helper, or it falls where it is. While held it has no
+  collider; holding it you cannot board, sit or take anything else (`Sailor.Carrying` 8).
+- **Towing:** aboard, both hands empty, a hand closed looking at a floating log within reach plus 3 m ties
+  its nearer end astern (`LooseState.Towed`, `Tow`): a 5 m line (`Haul.TowLine`) that pulls the log and
+  the stern toward each other when taut (`Haul.LinePull`: 3000 N a metre and 900 N a metre a second),
+  slowing the boat and tugging her stern; a boat jumped over 30 m (a skip point, `Place`) takes the log
+  along astern (`Tow.LayAstern`). Taken from the water or the land, it is cast off.
+- **Brought home:** a free log lying still ashore within `Haul.VillageShore` (90 m) of the village's fire
+  is landed (`LooseThings.Landed`, a `TIMBER ... landed at the village` line); the village takes it (B153).
+- **Resin** (`LooseKind.Resin`, one hand): an empty hand looking at a resin tree's bark within reach plus
+  1.5 m (`ResinTree.Look`: the trunk at 1.4 m, on your side) gathers a lump (`LooseThings.Gather`, a
+  `RESIN` line); three a tree (`Haul.ResinLumps`), each back in a day, kept on the flax's list of pulls at
+  `Haul.ResinStand` (1000 plus the tree's place in `ForestTrees.Place`'s list). `ResinTree`s are on the
+  resin trees' trunks (`ForestStand.Trunks`).
+- Shared: the loose list (a towed log's `on` is its boat), `HaulRpc`, `TowRpc`, `ResinRpc`. Saved
+  (version 11: the logs where they lie, a log in tow of the raft towed again; an older save leaves the logs
+  where they are). `TIMBER` and `RESIN` lines in the log.
+- `node tools/haul.mjs` (Play mode, one player): dragged down the slope (how fast against walking), let
+  go in the cove's water (floats), tied from the raft, towed 500 m on the autopilot, the raft jumped off
+  the village with it, cast off and dragged ashore there (landed), a resin tree gathered bare, saved and
+  loaded. `node tools/polar.mjs Raft --tow`: the raft's speed table towing a log (against
+  `node tools/polar.mjs Raft`). `node tools/net.mjs <folder> 300 local haul` (`Net/NetHaulTest`): two lift
+  a log into the water, the host tows it 500 m, the joiner drags it ashore at the village. `HaulTests`
+  (core and Editor).
 
 ### Sandcastles (B99, `Sandcastles`, `SandcastleBook`, `Moulds`)
 
