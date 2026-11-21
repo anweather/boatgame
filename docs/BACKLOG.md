@@ -31,6 +31,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T18 | Low-sun views come out the same every time, whatever was drawn before (found by B92) | S | ready | builder (pc) |  |  | `docs/backlog/T18-low-sun-views-repeat.md` |
 | T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | ready | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
 | T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | ready | builder (pc) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
+| T21 | Faster checks: Unity runs only the tests that need Unity, the long ones once in the core (the user) | S | ready | builder (pc) |  |  | `docs/backlog/T21-faster-checks.md` |
 | T08 | The weather and the sea's numbers run without Unity (a .NET build of the pure code), so machines without Unity can work on them | M | done | builder (mac) |  |  | `docs/backlog/T08-the-weather-without-unity.md` |
 | T05 | Every test file runs: the test runner finds the tests itself instead of a hand-kept list (the storm tests have never run) | S | done | builder (mac) |  |  | `docs/backlog/T05-every-test-runs.md` |
 | T06 | The frame-rate check's views fix their own weather, so a change to when storms come does not change what they draw (B55's island view lost 7.7% only because its sky cleared) | S | done | builder (pc) |  |  | `docs/backlog/T06-bench-views-hold-the-weather.md` |
