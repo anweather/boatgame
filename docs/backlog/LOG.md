@@ -7026,3 +7026,13 @@ entry is in `docs/backlog/README.md`.
   Two players: the build and `net.mjs <folder> 110 local hands` (B220's entry).
 - Bisect: nothing failed.
 
+
+## T32 sailing.mjs cross runs its legs side by side (2026-11-21, Done, the Mac)
+
+- Did: `sailing.mjs cross` runs its nine seed-and-mode pairs as separate processes side by side, up to the machine's
+  cores (`tools/lib/core.mjs`), instead of one after another in one process; the table comes out in the same order.
+- Proved: the same 18 legs' lines, to the last character, from a side-by-side run and a one-process run on this Mac
+  (12 cores): side by side 2041.7 s of the clock (34 min), one process 5418.5 s (90 min), 2.65 times as fast. The
+  tables were kept in the session's scratch (`t32/side-by-side.txt`, `t32/one-process.txt`). The tools' tests 103
+  passed (`core.test.mjs`: the pairs split and put back in order).
+- Layers: the tools' tests; the runs above. Nothing in the game changed.
