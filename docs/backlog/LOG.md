@@ -5611,3 +5611,36 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the quick run's first crossing had a 156 ms slowest frame (41 before; not in the hash): to watch
   in the batch's runs. From the home hill at 600 km the horizon line has a one-pixel step where the sea mesh ends.
 - For the user: 600 km to play; the dial is still on the debug panel's storms row.
+
+## B182 A raft of your own in a two-player game, from the debug panel (2026-11-20, Done, the PC)
+- Did: three spare rafts in the scene ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start; `OwnRafts`). The
+  debug panel's new row, "a raft of my own" (`OwnRafts.Ask`), gives the player the spare that is theirs
+  (`OwnRaftBook`, by sign-in id or "client <n>"; pressed again, the same one), laid by `OwnRaftPlan.Where` (core) 5 m
+  to their right on water 1.2 m deep with 3 m of room, or at the nearest such water off the shore they stand on (out
+  to 400 m), facing away from them, and puts them aboard. A joiner's press goes to the host (`NetSailor.AskOwnRaft`),
+  who lays it and has the joiner board. Each spare is a raft as any other (the host floats it, whoever is aboard sails
+  it, `NetBoat` shares it). Saved with its owner (`SaveGame.ownRafts`, version 13). Every place that found "the raft"
+  by its design (the scripted run, the save, the skip points, the two-player tests) now asks `Boat.IsTheRaft`, so a
+  spare is never taken for it; the wrecked start no longer hides the spares; the two-player status line names them.
+- Proved: `OwnRaftTests` (core: beside you on the sea, at the nearest deep water when ashore, none far inland, each
+  keeps their own); `SaveGameTests` with version 13. Two players (`net.mjs <folder> 1000 local own`, new: both ask,
+  the host sails both rafts on opposite reaches in a fresh wind with the game twice over until 1 km apart, then back):
+  at 3,237 moments of the shared clock both machines had the host's raft within 0.97 m and the joiner's within 0.98 m;
+  the rafts reached 1,009 m apart and met again 60 m apart, each player aboard their own; at the 50 moments both were
+  nearly still, within 0.22 m. Pictures, each player seeing the other's raft 75 m off: C:\Users\Andrew\AppData\Local\Temp\claude\e5b83e4534fed594\575cdf78-8d41-4f48-9562-406c2c4926d3\scratchpad\b182\own3hostfilmhost-sees-the-joiners-raft.png
+  and C:\Users\Andrew\AppData\Local\Temp\claude\e5b83e4534fed594\575cdf78-8d41-4f48-9562-406c2c4926d3\scratchpad\b182\own3clientfilmjoiner-sees-the-hosts-raft.png. In the Editor alone: asked aboard, laid 5 m off and boarded;
+  asked from the home island's middle, laid 64 m off at the nearest deep water; saved, stowed and loaded, laid again
+  with its owner (the user's own save set aside and put back).
+- Layers: lint, compile, the Editor's default suite, `dotnet test core` (418) and its long set (40, 20 min), the tools'
+  tests (89), the quick and full scripted runs, build and two players (`net.mjs 30`: the raft within 0.60 m on the two machines, the joiner's rudder hard over on both; and `own`), a save and load in the
+  Editor. The quick run's hash moved, 2fc8f92a6827 to 3b4158f82db6 (the full run's 0640dfe896f4 to ea5a6385b002), and
+  it is B182's three spare rafts in the scene: the tip before (with the Mac's B133) and B181 on it give 2fc8f92a6827;
+  B182's code with no spares in the scene gives 2fc8f92a6827 again; with them, even hidden away at the wrecked start,
+  3b4158f82db6. The start aboard is the same to the line; the first crossing goes 6 min 07 s against 6 min 11 s (641 m
+  against 646, the worst tip 39 degrees against 23, the gust 102.2 m from the dock's head against 104.3). The full run:
+  no errors, every scene as before but chaos in the details; leaving the village under sail now makes way (123 m, the
+  Mac's B133). Kept files written again in their own commit.
+- Found on the way: `stack.mjs bisect --unity` did not close this Editor before its first checkout (the Editor kept
+  compiling; "did not compile" at B181 was not a real failure): bisected by hand instead. Reverting the rebuilt scene
+  file under the open Editor left it unanswering (a reload dialog, likely): kill and reopen.
+- For the user: try "a raft of my own" with a friend (F2); it is a debug shortcut, not yet a way to play.
