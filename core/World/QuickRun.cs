@@ -254,14 +254,31 @@ public static class QuickRun
 
     public static readonly (string name, float turn)[] Headings = { ("ahead", 0f), ("on the bow", 45f), ("abeam", 90f), ("on the quarter", 135f), ("astern", 180f) };
 
-    public static List<Feel> Feels(float seconds = 40f)
+    public static CoreBoat SeatedCanoe(OpenSea sea, Vector3 at, float yaw, bool outrigger = true)
     {
-        SwellSaid(out var weather);
-        weather.windStrength = 0f;
+        var d = BoatDesign.Canoe;
+        var canoe = new CoreBoat(d, sea, at, yaw);
+        if (outrigger) canoe.Outrigger();
+        canoe.crew.Add(new Hand { Place = new Vector3(0f, 0f, -d.length * 0.25f), HasTiller = true, High = Rest.SitHigh });
+        canoe.Weigh();
+        return canoe;
+    }
+
+    public static string WeatherSaid(SeaWeather w) => string.Format(Inv, "the swell {0:0.00} m crest to trough, {1:0} m long, from {2:0} degrees; the wind level {3:0.0} from {4:0} degrees",
+        w.swellHeight, w.swellLength, (Mathf.Atan2(-w.swellToward.x, -w.swellToward.y) * Mathf.Rad2Deg + 360f) % 360f, w.windStrength, (Mathf.Atan2(-w.windToward.x, -w.windToward.y) * Mathf.Rad2Deg + 360f) % 360f);
+
+    public const float RollWind = 2.5f;
+
+    public static List<Feel> Feels(float seconds = 40f) => Feels(seconds, false, 0f, out _);
+
+    public static List<Feel> Feels(float seconds, bool canoe, float wind, out SeaWeather weather, bool outrigger = true)
+    {
+        SwellSaid(out weather);
+        weather.windStrength = wind;
         weather.gusts = 0f;
         weather.windToward = new Vector2(0f, 1f);
         var sea = SeaOf(weather);
-        var boat = Raft(sea, Vector3.zero, 0f, out _);
+        var boat = canoe ? SeatedCanoe(sea, Vector3.zero, 0f, outrigger) : Raft(sea, Vector3.zero, 0f, out _);
         boat.time = TourClock;
         boat.wind = weather.Wind;
         boat.step.Sail.set = 0f;

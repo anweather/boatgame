@@ -25,6 +25,10 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   `awash` like the raft but has no sail, so it is never `IsTheRaft` (tools find the raft by `IsTheRaft`, never by
   `design.awash`). A jump (`LayOnSeaAgain`, `Castaway`'s placing: `Boat.Jumped`) and a body held kinematic put no
   load on the beams (they settle again); a snapped beam logs a `BEAM` line.
+- **The canoe's roll, core beside play (B202):** `node tools/canoe-roll.mjs` (Play mode) holds the village canoe,
+  seated, its sail down, at each heading to the swell for 40 s, the wind's waves stilled and at level 2.5;
+  `node tools/sailing.mjs roll` prints the core's lines for the same (and the bare dugout's). With the outrigger the
+  two agree within a degree typical (rms) and a few at worst.
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
   of line out, and drags past what it holds.

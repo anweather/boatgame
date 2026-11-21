@@ -7,8 +7,8 @@ import * as core from './lib/core.mjs';
 import { root, here } from './lib/machine.mjs';
 import * as sailing from './lib/sailing.mjs';
 
-const usage = `node tools/sailing.mjs [trip] [calm] [swell] [way] [cross] [--unity <kept file>] [--raw]
-  the scenes (all four with none named): trip, the first crossing (the scripted run's scene 9); calm, coasting in a dead calm (B87); swell, roll and pitch by heading (H02); way, before the wind in the swell (B112); cross (only when named), the crossing to the forest island and back on seeds 1 to 3 in the village canoe paddled and sailed, paddled, and on the raft under the woven sail (B155, half an hour)
+const usage = `node tools/sailing.mjs [trip] [calm] [swell] [way] [cross] [roll] [--unity <kept file>] [--raw]
+  the scenes (all four with none named): trip, the first crossing (the scripted run's scene 9); calm, coasting in a dead calm (B87); swell, roll and pitch by heading (H02); way, before the wind in the swell (B112); cross (only when named), the crossing to the forest island and back on seeds 1 to 3 in the village canoe paddled and sailed, paddled, and on the raft under the woven sail (B155, half an hour); roll (only when named), the village canoe seated and held at each heading to the swell, the wind's waves stilled and at level 2.5, beside canoe-roll.mjs in play (B202)
   --unity: the scripted run's kept lines to set beside (default this machine's tools/tour-quick*.txt); --raw: the core's lines only`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -25,7 +25,7 @@ try {
   const took = (performance.now() - built) / 1000;
   console.log(text.trimEnd());
   console.log(`(the quick run without Unity took ${took.toFixed(1)} s on ${availableParallelism()} cores, and ${((built - began) / 1000).toFixed(1)} s to build)`);
-  if (args.includes('--raw') || (scenes.length && scenes.every((x) => x === 'cross'))) process.exit(0);
+  if (args.includes('--raw') || (scenes.length && scenes.every((x) => x === 'cross' || x === 'roll'))) process.exit(0);
   const ours = sailing.core(text);
   const unityLine = existsSync(kept) ? readFileSync(kept, 'utf8').split('\n').find((l) => l.startsWith('9 the first crossing')) : null;
   console.log('');

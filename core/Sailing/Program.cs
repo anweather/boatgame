@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-var known = new[] { "trip", "calm", "swell", "way", "cross" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll").ToArray() : args;
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way or cross");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross or roll");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -35,6 +35,19 @@ foreach (var a in asked)
                         var c = craft;
                         jobs.Add(() => QuickRun.Cross(sd, o, c).line);
                     }
+            break;
+        case "roll":
+            foreach (bool outrigger in new[] { true, false })
+                foreach (float wind in new[] { 0f, QuickRun.RollWind })
+                {
+                    float w = wind;
+                    bool o = outrigger;
+                    jobs.Add(() =>
+                    {
+                        var feels = QuickRun.Feels(40f, true, w, out var weather, o);
+                        return $"B202 the village canoe in the core{(o ? "" : " without its outrigger")}, seated, held at each heading, {(w > 0f ? "the wind's waves at level " + w.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "the wind's waves stilled")}: {QuickRun.WeatherSaid(weather)}\n" + string.Join("\n", feels.Select(QuickRun.Said));
+                    });
+                }
             break;
         case "way":
             for (int i = 0; i < QuickRun.Ways.Length; i++)
