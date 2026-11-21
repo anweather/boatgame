@@ -42,7 +42,11 @@ Shift F7 (`SkipToForest`, debug panel "forest island (Shift F7)", B155): aboard 
 island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
 (Shift F8)"): halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the forest
 island. Both as the other skip points: the storm and the starting wind gone, the raft laid on the sea.
-`node tools/crossing.mjs [--film <folder>]` (Play mode) sails the crossing both ways under the woven sail;
+`node tools/crossing.mjs [--film <folder>]` (Play mode) sails the crossing both ways under the woven sail, each
+leg from a whole mast (T22); its film moves the world's clock on to the first clear hour of the next two days
+(by day, no storm or fog, the air clear to 1.5 times the island's distance, `WeatherAhead.At`) and looks from
+the bow, past the mast. The film's frames come out upside down on the Mac (`FrameMeter`'s capture on Metal):
+turn them over (`sips -f vertical`) for pictures;
 `node tools/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`).
 
 Shift F9 (`SkipToGlass`, debug panel "glass sea, <day|dusk|night> (Shift F9)",
