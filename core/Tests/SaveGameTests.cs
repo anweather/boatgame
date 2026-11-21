@@ -69,7 +69,7 @@ public class SaveGameTests
         return r.ToString();
     }
 
-    const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5;
+    const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5, CanoeLogsAt = 1200.25;
     const string When = "2026-11-20T09:15:00";
     const long Island = 528280977412L;
     static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
@@ -140,6 +140,7 @@ public class SaveGameTests
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
         }
         if (version >= 7) n.Add("raftCloth", 1).Add("loomSince", LoomSince).Add("loomWoven", 5);
+        if (version >= 12) n.Add("canoeLogs", 2).Add("canoeLumps", 3).Add("canoeLogsAt", CanoeLogsAt).Add("canoeLumpsAt", -1.0);
         return Text(n);
     }
 
@@ -198,6 +199,12 @@ public class SaveGameTests
             e.raftCloth = 1;
             e.loomWoven = 5;
         }
+        if (version >= 12)
+        {
+            e.canoeLogs = 2;
+            e.canoeLumps = 3;
+            e.canoeLogsAt = CanoeLogsAt;
+        }
         e.loomSince = version >= 7 ? LoomSince : World;
         return e;
     }
@@ -209,7 +216,7 @@ public class SaveGameTests
         try { save = string.IsNullOrWhiteSpace(json) ? null : Json.Read(json); }
         catch (System.Exception) { save = null; }
         if (save == null || save.version <= 0) { problem = "The save will not read"; return null; }
-        if (save.version > 10) { problem = "Saved by a newer version"; return null; }
+        if (save.version > SaveGame.Version) { problem = "Saved by a newer version"; return null; }
         save.crew ??= new List<SaveGame.CrewPlace>();
         save.loose ??= new List<LooseSaved>();
         save.pulls ??= new List<FlaxPull>();
@@ -257,6 +264,7 @@ public class SaveGameTests
             Assert.AreEqual(v, read.version);
             Assert.AreEqual(v >= 9, read.TorchesSaved, $"v{v}");
             Assert.AreEqual(v >= 10, read.MouldsSaved, $"v{v}");
+            Assert.AreEqual(v >= 11, read.TimberSaved, $"v{v}");
             if (v == SaveGame.Version) Assert.AreEqual(old, snapshot, "today's save reads and writes back the same text");
             TestContext.Out?.WriteLine($"v{v,-2} text {old.Length,5} chars {Hash(old)}  snapshot {snapshot.Length,5} chars {Hash(snapshot)}  loomSince {read.loomSince}  stormDays {read.pace[Storms.StormDays]}  loose {read.loose.Count}  crew {read.crew.Count}");
         }
@@ -283,7 +291,7 @@ public class SaveGameTests
     [Test]
     public void ANewerOrBrokenSaveIsRefused()
     {
-        Assert.IsNull(SaveGame.Parse("{\"version\":11,\"world\":5.0}", Json, out string problem));
+        Assert.IsNull(SaveGame.Parse("{\"version\":" + (SaveGame.Version + 1) + ",\"world\":5.0}", Json, out string problem));
         Assert.AreEqual(SaveGame.Newer, problem);
         foreach (string bad in new[] { "", "   ", "{", "{\"version\":0}", "[1,2]", "not json", OldSave(10).Substring(0, OldSave(10).Length / 2) })
         {
@@ -318,7 +326,7 @@ public class SaveGameTests
         Assert.AreEqual(100.0, read.world, "a broken save gives way to the one before");
         SaveGame.Write(store, "save.json", second, Json);
         Assert.AreEqual(Json.Write(first), store.Text("save.bak"), "a broken save is not kept as the backup");
-        store.Put("save.json", "{\"version\":11}");
+        store.Put("save.json", "{\"version\":" + (SaveGame.Version + 1) + "}");
         Assert.IsNull(SaveGame.Read(store, "save.json", Json, out said), "a newer save is not given way to its backup");
         Assert.AreEqual(SaveGame.Newer, said);
         foreach (int v in new[] { 1, 5, 8, 10 })
