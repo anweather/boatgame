@@ -73,6 +73,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B198 | The open canoe does not hide the sea beyond it | S | ready | builder (pc) |  |  | `docs/backlog/B198-the-canoe-hides-the-sea-beyond-it.md` |
 | B199 | No thin even grey strip above the sea under overcast | S | ready | builder (pc) |  |  | `docs/backlog/B199-a-thin-grey-strip-under-overcast.md` |
 | B203 | No Render Graph errors in a Play run | S | ready | builder (pc) |  |  | `docs/backlog/B203-render-graph-errors-in-every-play-run.md` |
+| B204 | Far spray reads as mist, not grey balls | S | ready | builder (pc) |  |  | `docs/backlog/B204-far-spray-reads-as-mist.md` |
+| T25 | A storm brought to you at sea, and a film of the far sea from the deck | S | ready | builder (pc) |  |  | `docs/backlog/T25-a-storm-brought-to-you-at-sea.md` |
 | B195 | Sitting does not race with the waves (the user's playtest) | S | doing | builder (mac) |  |  | `docs/backlog/B195-sitting-does-not-race-with-the-waves.md` |
 | B190 | Better sounds aboard: rowing a splash, the sail, footsteps on wood (the user's playtest) | S | doing | builder (mac) |  |  | `docs/backlog/B190-better-sounds-aboard.md` |
 | B200 | The village canoe gets its outrigger, so it cannot roll over | M | ready | builder (mac) |  |  | `docs/backlog/B200-the-canoe-gets-its-outrigger.md` |
