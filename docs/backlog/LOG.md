@@ -5860,3 +5860,22 @@ entry is in `docs/backlog/README.md`.
   every machine as before; skip points and a tool); the Mac's batch of B180 to B153 ran it two merges ago.
 - Bisect: nothing failed.
 - The commit hook took the Co-Authored-By and Claude-Session trailers.
+## B193 Far foam sits on the waves you see (2026-11-21, Done, the PC)
+- Did: the foam square (`SeaFoam.compute`) works out where the sea folds from only the waves the sea's mesh draws
+  at each texel: a wave shorter than twice the mesh's spacing there fades as `SeaDisplace` fades it, and the small
+  waves' squeeze goes from about 65 m to 90 m off. The crests' spray leaves from the drawn surface: the waves the
+  mesh leaves out there (`Sea.UndrawnHeight`) are taken off the sampled height before a crest is judged high enough
+  to throw spray, and the spray starts there.
+- Proved: the foam square's thin share (over 0.15) by distance, held wind 4, fair sky, 40, 50 and 60 s in: 0 to 50 m
+  10, 5, 9% after against 11, 5, 9% before; 50 to 100 m 2.5, 2.5, 1.8% (11, 10, 11%); 100 to 150 m none (11 to 14%);
+  150 to 256 m none (10 to 16%). Films and pictures from 5 m over the sea, before on top:
+  `docs/backlog/pictures/B193/` (fresh, wind 4; fair, wind 3.5 from 2.6 m).
+- Not proved: whether it reads better to the eye. In the pictures the change far off is faint: the far square's foam
+  was already drawn soft. The spray's change is inferred from the code (a crest judged on the drawn height), not
+  measured. The round grey spray specks 50 to 90 m off (the "mist") still look like balls, not mist: their look was
+  not changed.
+- Layers: lint, compile, the batch's.
+- Found on the way: from the deck in a fresh wind (wind 4, `--deck`) the raft's sail fills most of the picture
+  and the camera is often in the water; `film-weather.mjs --deck` is a poor view for the far sea.
+- For the user: is far foam better? Is the "mist" you meant the round grey spray specks over the crests further off?
+  If so, that is their look (round soft specks), a task of its own.

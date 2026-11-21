@@ -194,6 +194,28 @@ public class Sea : MonoBehaviour, ISeaSurface
     /// <summary>The surface's height (world y) at a point.</summary>
     public float HeightAt(Vector3 at) => Sample(at).height;
 
+    public float MeshSpacingAt(Vector3 at)
+    {
+        float r = Mathf.Max(Mathf.Abs((float)(at.x - originX)), Mathf.Abs((float)(at.z - originZ)));
+        return fineStep + Mathf.Max(0f, r - fineHalf) * (growth - 1f);
+    }
+
+    public float UndrawnHeight(Vector3 at)
+    {
+        var w = Waves;
+        float spacing = MeshSpacingAt(at);
+        float x = (float)(at.x - originX), z = (float)(at.z - originZ);
+        float undrawn = 0f;
+        for (int i = 0; i < w.count; i++)
+        {
+            var wave = w.waves[i];
+            float missing = 1f - Mathf.Clamp01((2f * Mathf.PI / wave.k / spacing - 2f) * 0.5f);
+            if (missing <= 0f) continue;
+            undrawn += missing * wave.a * Mathf.Sin(wave.k * (wave.dir.x * x + wave.dir.y * z) - w.phase[i]);
+        }
+        return undrawn * Rough(at);
+    }
+
     void OnEnable()
     {
         Instance = this;

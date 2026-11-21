@@ -221,7 +221,7 @@ public class Spray : MonoBehaviour
         for (int i = 0; i < looks; i++)
         {
             var at = lookAt[i];
-            float h = lookHeight[i];
+            float h = lookHeight[i] - sea.UndrawnHeight(at);
             var water = lookFlow[i];
             if (h - sea.level < hs * (0.5f - 0.2f * tearing)) continue;
             at.y = h + 0.1f;

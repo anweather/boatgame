@@ -70,6 +70,13 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
     of the foam square that is white at wind 4, 5 and 6 (`tools/foam.cs`
     after a minute in that wind): about 10%, 13% and 20% "thin or more"
     (before B124: 27%, 63% and 90%).
+  - **Foam on the waves drawn (B193):** the foam square folds only the waves the sea's mesh draws at each texel
+    (the waves shorter than twice the mesh's spacing there fade, as in `SeaDisplace`; the small waves' squeeze
+    goes from about 65 m to 90 m off the mesh's middle), and the crests' spray leaves from the drawn surface
+    (`Sea.UndrawnHeight`, the waves the mesh leaves out there, taken off the sampled height). Before, the
+    square folded every wave down to 1 m everywhere, so foam lay 100 to 256 m off on waves not drawn there.
+    Measured at wind 4 (foam square's mean thin share): 0 to 50 m 10% before and after, 50 to 100 m 11% to 2%,
+    100 to 256 m 10 to 16% to none.
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor

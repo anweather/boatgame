@@ -1,6 +1,6 @@
 // Foam that stays (SeaFoam.cs, D12): a square of sea round the view that remembers where crests have
 // broken. Each frame, foam is laid wherever the surface folds over itself now (the wave bank's
-// Jacobian, as the sea's shader works it out, sharpened by the small waves' squeeze), and what was
+// Jacobian, as the sea's shader works it out from the waves its mesh draws there, sharpened by the small waves' squeeze), and what was
 // there fades. So a whitecap leaves a patch that thins into lace behind the crest that made it.
 //
 // The square is in the water's resting places, not where the waves have carried it: foam rides the
@@ -14,6 +14,7 @@
 float4 _SeaWaveSetA[SEA_MAX_WAVES]; // (dir.x, dir.z, k, a), as SeaWaves.hlsl
 float4 _SeaWaveSetB[SEA_MAX_WAVES]; // (Q, phase, omega, 0)
 int _SeaWaveCount;
+float4 _SeaFine;
 
 Texture2D<float> _Prev;
 RWTexture2D<float> _Next;
@@ -35,19 +36,21 @@ float4 _Drift;
 void Step(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
+    float r = max(abs(x0.x), abs(x0.y));
+    float spacing = max(_Window.z, _SeaFine.x + max(0.0, r - _SeaFine.y) * (_SeaFine.z - 1.0));
     float jxx = 1, jzz = 1, jxz = 0;
     for (int i = 0; i < _SeaWaveCount; i++)
     {
         float4 A = _SeaWaveSetA[i];
         float4 B = _SeaWaveSetB[i];
-        float fade = saturate((6.2831853 / A.z / _Window.z - 2.0) * 0.5);
+        float fade = saturate((6.2831853 / A.z / spacing - 2.0) * 0.5);
         float qaks = B.x * A.w * fade * A.z * sin(A.z * dot(A.xy, x0) - B.y);
         jxx -= qaks * A.x * A.x;
         jzz -= qaks * A.y * A.y;
         jxz -= qaks * A.x * A.y;
     }
     float jacobian = jxx * jzz - jxz * jxz;
-    jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w;
+    jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w * saturate(3.5 / spacing - 1.0);
     float fold = saturate((_Foaming.x - jacobian) / _Foaming.y);
 
     float2 world = x0 + _SeaOrigin.xy;
