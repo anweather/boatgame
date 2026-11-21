@@ -134,7 +134,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.
   `node tools/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
   the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `net.mjs <folder> 110 local hands`
-  ends with the joiner rowing seated at 4 times. `node tools/hurry.mjs` (Play mode), `node tools/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/net.mjs <folder> 90 local hurry`.
+  logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/hurry.mjs` (Play mode), `node tools/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/net.mjs <folder> 90 local hurry`.
 
 ### The body (`Look/`)
 

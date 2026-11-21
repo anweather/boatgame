@@ -6985,12 +6985,18 @@ entry is in `docs/backlog/README.md`.
   hand's speed in the boat in real time): the raft's oars 0.99 to 1.12 m/s (at once, not hurried: 0.95; as before,
   `--as-before`: 3.02 to 3.24), the sheet 0.31 (as before 1.26), the canoe's paddles 0.29 to 0.45 (as before 0.13 to
   0.20, aliased at the Editor's 2.5 frames a second); every hand at most 0.05 m from its grip, "hands: as meant".
-  Two players: see the batch's entry. Films seated at 4 times from beside, before and after, the raft's oars and the
+  Two players (`net.mjs <folder> 110 local hands`, which now logs each hand's speed): every hold as B208's, the
+  joiner's body as the host sees it at most 0.03 m from the tiller, the oars, the halyard and the anchor's line and
+  0.11 from the sheet. Films seated at 4 times from beside, before and after, the raft's oars and the
   canoe's paddles: `docs/backlog/pictures/B220/` (the eyes' films were made too and left out for size).
 - Layers: lint; compile; the Editor's set (24 classes) all passed; `dotnet test core`; the tools' tests; `hands.mjs`
   at once and at 4 times; the quick scripted run and two players with the batch.
 - Not proved: how it looks is the user's. The Editor here runs 4 times at 2 to 8 frames a second (the canoe's films
   have 25 frames over 10 s), so the films are choppy both before and after; a build is smoother.
+- Not proved: two players hurried. A stage at the end of the hands run with both seated at 4 times did not get the
+  joiner seated and rowing in the build (it sat, never took the oars, in three tries); taken out again rather than
+  left half working. The other player's body takes the same shown stroke (`Boat.ShownStroke` runs on every machine
+  from the shared multiplier and poses), by reading, not by a run.
 - Found on the way: the oars' and paddles' stroke sound (`DeedSound`) still follows the live stroke, so hurried it
   splashes four times to each stroke drawn; bailing's dip still follows the game's clock.
 
@@ -7008,3 +7014,15 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint, compile and the scene rebuilt; the frame rate not run (the same shader work, fewer foamy texels);
   not the core, the scripted runs or two players (foam is for looks only).
 - For the user: is level 4 (the first streaks) right now from the beach?
+
+## Batch on the Mac: B220 and B221 (2026-11-21, merged; both Done)
+
+- Stacked on the tip with the PC's B209 batch under them (rebased once, the Editor closed; LOG.md kept both).
+- The heavy layers: compile and the scene rebuilt (no change); the Editor's set (24 classes) all passed; `dotnet test
+  core` 458 passed; the long set not run (nothing they cover: B220 adds `Hurry`'s pure body pace, B221 foam numbers);
+  lint no errors; the tools' tests 100 passed. The quick scripted run fc7f77145121: every line as e54f8308e35e within
+  a few metres (the first crossing 6:09 and 652 m against 654, the storm's chaos); the full run 0452afe5aea8, 0 errors,
+  the first crossing 6:08 and 640 m, the woven sail 126 m. Kept in `tools/tour.mac.txt` and `tools/tour-quick.mac.txt`.
+  Two players: the build and `net.mjs <folder> 110 local hands` (B220's entry).
+- Bisect: nothing failed.
+

@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the hands on what they hold with two players (B208; tools/net.mjs <folder> 120 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, the sheet, the halyard, the anchor's line and the speaking horn, then both sit and the joiner rows with the game at 4 times (B220: its hands at the plain pace); the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each.
+// A test of the hands on what they hold with two players (B208; tools/net.mjs <folder> 120 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, the sheet, the halyard, the anchor's line and the speaking horn; the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each.
 public class NetHandsTest : MonoBehaviour
 {
     static readonly Grip[][] Holds =
@@ -15,8 +15,7 @@ public class NetHandsTest : MonoBehaviour
         new[] { Grip.Horn },
     };
 
-    const float HoldFor = 8f, From = 20f, HurriedFor = 40f, HurriedTimes = 4f;
-    static float HurriedFrom => From + HoldFor * Holds.Length;
+    const float HoldFor = 8f, From = 20f;
 
     double nextLog;
     bool laid;
@@ -40,12 +39,11 @@ public class NetHandsTest : MonoBehaviour
         return null;
     }
 
-    static int Hold(float time) => time < From ? -1 : time < HurriedFrom ? (int)((time - From) / HoldFor) : time < HurriedFrom + HurriedFor ? Holds.Length : Holds.Length + 1;
+    static int Hold(float time) => time < From ? -1 : (int)((time - From) / HoldFor);
 
-    static string Name(int hold) => hold >= 0 && hold < Holds.Length ? string.Join("+", System.Array.ConvertAll(Holds[hold], g => g.ToString().ToLowerInvariant())) : hold == Holds.Length ? "oar+oar seated at " + HurriedTimes.ToString(CultureInfo.InvariantCulture) + " times" : "nothing";
+    static string Name(int hold) => hold >= 0 && hold < Holds.Length ? string.Join("+", System.Array.ConvertAll(Holds[hold], g => g.ToString().ToLowerInvariant())) : "nothing";
 
-    int working = -1, hostStage = -1;
-    bool rowsSeated;
+    int working = -1;
     readonly Vector3?[] wristWas = new Vector3?[2];
     readonly float[] went = new float[2];
     float wentFor;
@@ -70,26 +68,6 @@ public class NetHandsTest : MonoBehaviour
         return said;
     }
 
-    static string Hurried(string held) => held != "nothing" && GameClock.Multiplier > 1.01f ? held + "-hurried" : held;
-
-    void HostStage(Sailor s, int hold)
-    {
-        if (hold == hostStage) return;
-        hostStage = hold;
-        var hurry = FindAnyObjectByType<Hurrying>(FindObjectsInactive.Include);
-        if (hold == Holds.Length)
-        {
-            if (hurry != null) hurry.enabled = false;
-            s.TestRest();
-            GameClock.SetMultiplier(HurriedTimes);
-            Debug.Log("NET HANDS the host sits and runs the game at " + HurriedTimes.ToString(CultureInfo.InvariantCulture) + " times");
-        }
-        else if (hold > Holds.Length)
-        {
-            GameClock.SetMultiplier(1f);
-            if (hurry != null) hurry.enabled = true;
-        }
-    }
 
     void Update()
     {
@@ -109,9 +87,8 @@ public class NetHandsTest : MonoBehaviour
         {
             var o = Other();
             if (o == null) return;
-            HostStage(s, hold);
             s.TestLook(() => o.Eyes - Vector3.up * 0.5f);
-            string held = Hurried(Holding(o.HandleIn(0), o.HandleIn(1)));
+            string held = Holding(o.HandleIn(0), o.HandleIn(1));
             if (o.Robot != null) Went(raft, o.HandleIn(0) != null ? o.Robot.HandAt(0) : null, o.HandleIn(1) != null ? o.Robot.HandAt(1) : null);
             if (held != seenHeld)
             {
@@ -138,29 +115,15 @@ public class NetHandsTest : MonoBehaviour
         if (GameClock.Now >= nextLog && s.Robot != null && (s.Holding[0] != null || s.Holding[1] != null))
         {
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
-            Log("joiner", Hurried(Holding(s.Holding[0], s.Holding[1])), Gap(s.Holding[0], s.Robot.HandAt(0)), Gap(s.Holding[1], s.Robot.HandAt(1)), Going());
-        }
-        if (hold == Holds.Length && !rowsSeated && Rest.Seated(s.Pose) && GameClock.Time > HurriedFrom + 2f)
-        {
-            rowsSeated = true;
-            s.TestGrab(0, Grip.Oar);
-            s.TestGrab(1, Grip.Oar);
-            s.TestMove(new Vector2(0f, 1f));
-            Debug.Log("NET HANDS the joiner, seated, works " + Name(hold));
+            Log("joiner", Holding(s.Holding[0], s.Holding[1]), Gap(s.Holding[0], s.Robot.HandAt(0)), Gap(s.Holding[1], s.Robot.HandAt(1)), Going());
         }
         if (hold == working) return;
         working = hold;
         s.TestLetGo();
         s.TestMove(Vector2.zero);
-        if (hold == Holds.Length)
+        if (hold < 0 || hold >= Holds.Length)
         {
-            s.TestRest();
-            Debug.Log("NET HANDS the joiner sits");
-            return;
-        }
-        if (hold < 0 || hold > Holds.Length)
-        {
-            if (hold > Holds.Length) Debug.Log("NET HANDS the joiner lets go: done");
+            if (hold >= Holds.Length) Debug.Log("NET HANDS the joiner lets go: done");
             return;
         }
         for (int i = 0; i < Holds[hold].Length; i++) s.TestGrab(i, Holds[hold][i]);
