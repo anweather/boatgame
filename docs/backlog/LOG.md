@@ -6331,3 +6331,22 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: views files tuned at the earth's radius (B185's horizon views among them) now draw at 600 km;
   any that need the earth say `world=6371`.
 - For the user: none.
+
+## B203 No Render Graph errors in a Play run (2026-11-21, Done, the PC; the Mac to confirm)
+- Did: the errors are URP's `ReflectionProbeManager.UpdateGpuData` meeting a visible reflection probe whose
+  component is gone (a `NullReferenceException` at its line 162, `probe.reflectionProbe.GetInstanceID()`, each logged
+  as "Render Graph Execution error" from the Game view's render). The only probe is the sky's own ("Sky
+  reflection"), and `Sky.OnDisable` destroyed it while it was still on: in play `Destroy` waits to the frame's end,
+  so a camera culled in between could still list it with its component already gone. Now the probe is switched off
+  and its object hidden before it is destroyed, so no camera lists it again.
+- Proved (the PC): the Editor's log held 6 such errors early this session (3 after a recompile, 3 after a
+  `sky.mjs` run, each with that `NullReferenceException`). After that none came back on the old code either: a fresh
+  Editor and two Play runs (start, 15 s, stop: 0, 0, 0 each), a build and a Play run, a recompile, a script reload,
+  a `sky.mjs` run, and `crossing.mjs` for 15 minutes (it was cut off there): 0. With the change: the batch's runs
+  below, 0.
+- Not proved: that this is the whole cause. The PC no longer shows the errors to order, so the fix rests on the
+  stack trace, not on a before and after; the Mac, which sees 6 to 16 a run, should say whether they are gone
+  (`crossing.mjs`'s error check).
+- Layers: lint, compile; the batch's.
+- Found on the way: none.
+- For the user: none.

@@ -282,8 +282,13 @@ public partial class Sky : MonoBehaviour
         storms = null;
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
         if (sun != null && sunBaseKept && Application.isPlaying) sun.color = sunBase;
-        if (probe != null && Application.isPlaying) Destroy(probe.gameObject);
-        else if (probe != null) DestroyImmediate(probe.gameObject);
+        if (probe != null)
+        {
+            probe.enabled = false;
+            probe.gameObject.SetActive(false);
+            if (Application.isPlaying) Destroy(probe.gameObject);
+            else DestroyImmediate(probe.gameObject);
+        }
         probe = null;
         probeRender = -1;
         ambient?.Dispose();
