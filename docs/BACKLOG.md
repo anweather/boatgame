@@ -219,8 +219,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B152 | Timber and resin to gather and bring home (the second island) | M | done | builder (mac) | B150, B180 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |
 | B153 | The village builds the canoe from what is brought (the second island) | M | done | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
 | B154 | The old shrine and its carving (the second island) | S | ready | builder (pc) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
-| D05 | How the crew gets to the forest island against the wind: the canoe, oars, the dawn breeze, or the island moved off the wind (found by B155) | S | decide | user |  |  |  |
-| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | blocked | builder (mac) | B147, B148, D05, B183 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
+| D05 | Decided: the village canoe, paddled, is how the crew gets to the forest island against the wind: the canoe, oars, the dawn breeze, or the island moved off the wind (found by B155) | S | done | user |  |  |  |
+| B155 | The crossing to the forest island can be made and is worth making (the second island) | S | ready | builder (mac) | B147, B148, D05, B183, B153 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam (the user, X03) | M | doing | builder (cloud) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (pc) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
 | B164 | Every island seen far off through its own haze, not lost in the fog at 2 km (found by B148) | S | done | builder (pc) | B148 |  | `docs/backlog/B164-every-island-seen-through-its-own-haze.md` |
