@@ -5589,3 +5589,25 @@ entry is in `docs/backlog/README.md`.
   the user's choice; (2) the woven sail breaking the raft's mast at wind level 2.7; (3) `tools/crossing.mjs` lays
   the raft afresh each way but keeps a broken mast; (4) the film wants a clear hour and a view past the mast.
 - Layers: lint; compile; `dotnet build`; the core's crossing (above, 24 min on the Mac). Not merged.
+
+## B181 A new world is 600 km round (2026-11-20, Done, the PC)
+- Did: `worldRadiusKm`'s default is 600 km (`WorldShapes.NewGameKm`); a `pace.json` without the dial reads 600; a save
+  without it whose storms are given keeps the earth's 6,371 km (`SaveGame.Upgraded`; a save from before there was a
+  pace at all takes the world's own, as its storms do). The pace's sentence names the radius when it is not the new
+  default. Checked at 600 km what assumed the earth: the village's smoke from the starting island, the far shapes,
+  the clouds overhead (no bunching at 600) and the cay from the home hill, which showed as a pale green box standing on
+  the horizon: past the sea mesh's edge nothing hid a far shape under the curve. Mended in `FarIsland.shader`
+  (`ClipBehindTheSea`: a far shape whose line from the eye meets the bent sea before it is not drawn, in its colour
+  and both depth passes). Tests that assumed the earth's radius now read the radius in use (`ReachTests`,
+  `WorldShapeTests`); `SaveGameTests`' saves of every version are made with the earth's radius, as they were.
+- Proved: the quick run at 600 km: the first crossing 6 min 11 s, the hash unchanged (2fc8f92a6827: the radius is in
+  the drawing only); the village's smoke still seen from the wreck island. Pictures, 600 beside 6,371 km from the
+  starting island's beach, the raft (a low and a high island), the dock and the home hill (low, high and the sky):
+  `docs/backlog/pictures/B181/600-km-beside-6371.jpg` (`tools/world-600-views.txt`; the frames in C:\Users\Andrew\AppData\Local\Temp\claude\e5b83e4534fed594\575cdf78-8d41-4f48-9562-406c2c4926d3\scratchpad\b181). Frame rate,
+  one build at 600 against `-world-radius-km 6371`, median of three at 2560x1440: aboard-fair 329.5 (321.2), fair-sea
+  316.5 (317.1), island 266.9 (266.4), sunset 271.8 (256.6): no slower.
+- Layers: lint, compile, the Editor's default suite, `dotnet test core` (414), the quick run, frame rate, pictures.
+  The long core set, the full run and two players once for the batch with B182.
+- Found on the way: the quick run's first crossing had a 156 ms slowest frame (41 before; not in the hash): to watch
+  in the batch's runs. From the home hill at 600 km the horizon line has a one-pixel step where the sea mesh ends.
+- For the user: 600 km to play; the dial is still on the debug panel's storms row.
