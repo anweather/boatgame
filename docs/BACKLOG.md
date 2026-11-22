@@ -30,7 +30,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T17 | The core tests fast again (7 min now; slow ones behind a filter) and lint catches TestContext.WriteLine (found by the batch merge) | S | done | builder (pc) |  |  | `docs/backlog/T17-core-tests-fast-and-safe.md` |
 | T18 | Low-sun views come out the same every time, whatever was drawn before (found by B92) | S | done | builder (pc) |  |  | `docs/backlog/T18-low-sun-views-repeat.md` |
 | T19 | A rebuilt scene draws 5% slower and renumbers every id: find why, make rebuilds stable (found by B98) | S | done | builder (pc) |  |  | `docs/backlog/T19-rebuilt-scene-slower.md` |
-| T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | ready | builder (mac) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
+| T20 | The core's quick run matches Unity's in a calm and in the swell (found merging T16) | S | doing | builder (mac) |  |  | `docs/backlog/T20-core-run-against-unity.md` |
 | T21 | Faster checks: Unity runs only the tests that need Unity, the long ones once in the core (the user) | S | done | builder (pc) |  |  | `docs/backlog/T21-faster-checks.md` |
 | T22 | The crossing tool's fixes: a whole mast each leg, the film at a clear hour past the mast (found by B155) | S | done | builder (mac) |  |  | `docs/backlog/T22-crossing-tool-fixes.md` |
 | T23 | The batch bisect closes the Editor before each step, so its answer is right (found by B182) | S | done | builder (pc) | T21 |  | `docs/backlog/T23-stack-closes-the-editor.md` |
@@ -93,7 +93,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B220 | Bodies do not race when the passage is hurried (the user) | S | done | builder (mac) |  |  | `docs/backlog/B220-no-hurried-bodies.md` |
 | B216 | Hands in the sand: kneel, move each hand with a stick, close it to take a handful (the user) | M | done | builder (mac) | B208, B209 |  | `docs/backlog/B216-hands-in-the-sand.md` |
 | B217 | Hands ashore on what they work: the loom, the canoe yard, the log places, the mast lashings | S | doing | builder (mac) |  |  | `docs/backlog/B217-hands-ashore-on-what-they-work.md` |
-| B224 | The mould stamps a castle on a heap made by hand; prints keep the sand volume | S | doing | builder (mac) |  |  | `docs/backlog/B224-the-mould-on-hand-made-heaps.md` |
+| B224 | The mould stamps a castle on a heap made by hand; prints keep the sand volume | S | ready | builder (mac) |  |  | `docs/backlog/B224-the-mould-on-hand-made-heaps.md` |
 | T32 | sailing.mjs cross runs its legs side by side | S | done | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
 | B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | done | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | done | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
