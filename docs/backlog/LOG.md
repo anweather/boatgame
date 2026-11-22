@@ -7803,3 +7803,74 @@ entry is in `docs/backlog/README.md`.
   251.3 to 247.5, island 235.7 to 233.9, village-night 319.0 to 315.9, the-storm 281.6 to 279.1, glass 297.5 to
   292.5, forest-sea 243.3 to 242.9: the sea's extra swell sums cost under 2.2%.
 - Bisect: nothing failed; the one full run at B114 above was to place the kept runs' move.
+
+## T39 The core tests slow on the Mac (2026-11-21, Done, the Mac)
+
+- Did: timed the default set test by test (trx): it does use `default.runsettings` (491 tests, no long one), but
+  runs one test after another and 13 tests took 7 s or more each, 234 s between them (the tiller's minute 31 s, the
+  great storms' seas 25, the mast's three 23 to 24, the raft's two 23 and 10, the whirlpool's drift 22, the ordinary
+  storms' seas 17, the first breeze 13, two of `StormTests` 8 and 7, the canoe let go heeled 8). They are marked long,
+  as the rule already said for a test over about 5 s. The docs now give the Mac's real times.
+- Proved: before 7 min 20 s (491 passed, 444 s wall); after 4 min 0 s (478 passed, 243 s wall). The long set gains
+  the 13: its time is in the batch below.
+- Tried and dropped: NUnit fixtures side by side (`Parallelizable(ParallelScope.Fixtures)`, 8 workers): five tests
+  failed (two timings, the forest island's plan kept a seed, the birds heard, the islands' lookup) and it then hung on
+  one core for over 80 minutes; `tools/CLAUDE.md` already said the PC found the same; the Mac's try is added there.
+- Layers: the core tests (before and after); lint; the batch's (below).
+- Not proved: the PC's time (the docs give the Mac's; the PC's "under a minute" line was replaced, not measured).
+- Found on the way: none.
+- For the user: none.
+
+## T38 The two-player hands run: the rafts far apart (2026-11-21, Done, the Mac)
+
+- Did: the gap was the measuring: the host lays the raft 70 m off the dock (from about 430 m away) about 12 s in, and
+  a joiner's moment that fell between the host's last line before the jump and its first after was set against a
+  point part way along the jump. `reports.compare` now leaves out a moment where either machine's raft moved faster
+  than 25 m/s between two lines (`JumpSpeed`), and says how many it left out.
+- Proved: the B230 run's own logs read 162.03 m before, 0.47 m now (1 moment left out). Three new hands runs
+  (`net.mjs <folder> 150 local hands`, the B236 batch's build being the tip's game code): 0.53, 0.50 and 0.52 m with
+  1 moment left out each, where the old reading of the same logs gave 13.12, 17.69 and 70.78 m. The plain run
+  (`net.mjs <folder> 30`): 0.68 m either way, nothing left out. `reports.test.mjs`: a jump left out (fails before:
+  161.77 m).
+- Layers: tool tests; lint; two players (above); the batch's (below).
+- Not proved: nothing beyond the reading changed in the game.
+- Found on the way: none.
+- For the user: none.
+
+## B236 A poured heap ready for a mould in 5 to 8 handfuls (2026-11-21, Done, the Mac)
+
+- Did: a heap poured by hand takes a castle from `SandcastleBook.PouredFrom`, 0.09 m, where it needed a mound's 0.18
+  m (`StampsFrom`, unchanged for a scooped mound). The handful is as it was (500 cm3) and the sand's volume is kept.
+  `poured-castle.mjs` pours until the heap stands 2 cm over the bar (`--until` sets another) and prints its height
+  after every two handfuls.
+- Proved: `node tools/poured-castle.mjs --film docs/backlog/pictures/B236`: after 2, 4 and 6 handfuls the patch's
+  highest 0.068, 0.093 and 0.110 m; after 6 a castle stamped on a poured heap of 0.092 m (the peak as the mould
+  reads it), 0.00 m from its middle; the sand's total 0.0 cm3 changed after the pour, the stamp, the knock and a walk
+  of 26 prints. Before, measured the same way to the old bar (`--until 0.18`): 30 handfuls (0.186 m; B224 counted 40
+  with a coarser check), and it stamped. Fewer handfuls: 4 give a peak about 0.08 m, under the bar, and
+  `SandcastleTests.AHeapPouredByHand...` has a pour just under `PouredFrom` make no castle (the mould shows no aim
+  ring there, as before). Film from one's own eyes and stills in `docs/backlog/pictures/B236/`.
+- Layers: lint; compile with the scene rebuilt; `SandcastleTests`; the batch's (below).
+- Not proved: how a castle on a 0.09 m heap looks is the user's (it is the same castle; `2-the-castle.jpg`).
+- Found on the way: the tool's console check counted 2 NullReferenceExceptions at Play mode's start (URP's
+  `ReflectionProbeManager.UpdateGpuData`, B69's, and `Sky.NightSky` from `Sky.OnEnable`, line 138, the night sky's
+  figure); both come as Play mode starts, before any sand is touched, and this change touches neither (not checked on
+  the tip without it). And rebuilding the scene on the
+  Mac rewrites `Materials/Kit resin.mat`'s `_Color` b 0.079999976 to 0.07999996 (B232's material, made on the PC):
+  a tracked file a rebuild changes (T27); left uncommitted.
+- For the user: is a castle on a heap of 6 handfuls right, or should a poured castle stand taller (a bigger handful)?
+
+## Batch on the Mac: T39, T38 and B236 (2026-11-22, merged; all Done)
+
+- Stacked one commit a task on the tip, then rebased over the PC's batch 9 and alpha 0.0.10 (game code came in:
+  B114's and B115's swells, B103, T36, T37).
+- Before the rebase, the heavy layers once on the whole: compile with the scene rebuilt; the Editor's set all passed;
+  `dotnet test core` 481 passed in 4 min 1 s and its long set 55 of 55 (27 min 6 s, with T39's 13); lint no errors;
+  the tools' tests 108 passed. The quick run e46b1d6b317f and the full run 40e3144a2b93, both the kept numbers (0
+  errors, the first crossing 6:08 and 640 m, the woven sail 125 m). Build and two players: `net.mjs <folder> 30` (2
+  and 2, the raft at most 0.62 m apart) and `castles` (45 of 45 moments the same heaps, the mould 0.00 m apart).
+- After the rebase: compile with the scene rebuilt, the Editor's set, `dotnet test core` (481, 4 min 2 s), lint; the
+  quick run moved to ae3e98b3be07 and the full to ed2842ed156f, both only from the PC's swells (the stack gave the
+  kept numbers just before the rebase; the start's raft 72 m where it went 70, the first crossing 647 m); kept as the
+  Mac's new numbers. T35: the kept quick hash e46b1d6b317f held until the PC's swells came in.
+- Bisect: nothing failed.
