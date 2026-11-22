@@ -34,25 +34,21 @@ console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).si
 const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**New in 0.0.9**
-- **Fixes from the first playtest.** A boat run up on the beach can be got off: in the shallows the oars push on the bottom as poles, and on foot with empty hands you shove a hull by walking into it. The sail no longer flips from side to side: it goes over only when the wind crosses it. The rudder stays where you leave it when you let go of the tiller or the keys. The stars rise in the east and set in the west, as the sun does. A storm's rain falls and slants with its own wind. The village fire's far glow is a small light in clear air (a soft ball only in haze). Far foam sits on the waves you see; far clouds are no longer streaked; far spray reads as mist, not grey balls. No even grey band along the horizon by day or under overcast, and no black gaps in the waves seen from the deck. The woven sail's mast holds in a strong wind, and sitting no longer races with the waves. After loading a save the raft is laid on the water as it is then, so nobody aboard is thrown into the sea.
-- **Smoother.** The frame rate lost in 0.0.8 is won back: the spare rafts cost nothing while nobody uses them.
-- **The canoe's outrigger, and the crossing to the forest island.** The village canoe now has a float lashed out to one side and cannot roll over; seated in it you hold on until it heels a long way. It is fit to make the crossing to the forest island.
-- **Two rafts moored at the dock for a second player.** Two spare rafts lie tied at the village dock from the start. Walk aboard one and untie its rope, and it is yours: everyone sees it, and the save keeps it.
-- **Hands on everything you hold.** Your hands sit on the tiller, the oars, the paddle and the ropes, and go hand over hand along a rope as you haul it.
-- **Calm bodies when hurried.** Sitting together to hurry a passage, bodies, oars and paddles move at an easy pace instead of racing.
-- **Sand that looks like sand, and moves.** Beaches carry the lines the waves leave, a soft step at the top of the wash, ripples in the wet sand and grain up close. Near you the sand gives: footprints press in, a scooped mound rises out of the hole dug round it, a keel ploughs a line.
-- **Hands in the sand.** Crouch or sit (C) on sand with empty hands and look down: WASD moves your left hand, the mouse your right, and the mouse buttons close them for a handful to carry and pour.
-- **The sea warns you.** More of the sea breaks white as the wind rises, and in a strong blow streaks of foam run down the wind.
-- **F9 now takes you to the open sea where the storms come**, past the home waters, in the weather as it is there.
-- **One storm worth watching.** From home a small storm is only a shower; one storm at a time stands up as a tall tower to watch, and the great storms lie out beyond the horizon, to be sailed to.
-- **The village.** The dock is built of separate planks with gaps you see the sea through, on wet posts lashed with rope. The huts and the shelter have layered thatch with frayed edges that stir in the wind. The canoe's trestles and a new bench by the fire are built the same way, from one set of the village's own materials.
-- **Plants and rocks.** On the home island, ferns under the palms, fallen palms, bushes (some in flower), screwpines on stilt roots, vines and sea grass on the sand, driftwood, weed and shells along the tide line. On the forest island, pines on the high ground, spruces in the damp valley and pale aspens, with bushes, ferns and young trees under them. Dark rock outcrops on the forest island's steep ground, scree under its cliffs, boulders on its black sand and stones in its stream; a few boulders on the home island's headlands.
-- **Better sounds aboard:** an oar's dip is a splash, hauling the sail is rope through hands, and steps on the deck are wood, now and then with a creak.
+**New in 0.0.10**
+- **Huts you can walk into.** The village's huts are bigger, with a doorway you walk through to an earth floor, rafters overhead, a hearth ring, mats, a net and flax inside. Indoors the wind and rain are quieter.
+- **Everything built from one set of materials.** The flax rack, the loom, the new mast, the torches and their rack, the fire's ring and seats, the canoe yard and the hut walls (woven panels round lashed posts) are built the same way as the dock; the boats, the wreck and what you carry take the same wood, rope, cloth and stone.
+- **Islands shape the swell.** Behind an island the swell is lower; beside it a bent swell crosses the open one. A storm's long swell now arrives before the storm itself: a warning to read.
+- **Hold on in a gust.** A strong gust throws someone standing empty-handed off the boat; holding the tiller, an oar, a line or a spar keeps you aboard. Its dark band comes down the wind from some 100 m off: time to take hold.
+- **The sky to steer by.** The pole star sits where it should, a little brighter than its neighbours, with three pointer stars leading to it, in the sky and in a glass sea. The low sun turns orange-red as it sinks.
+- **Sandcastles.** A shelf of moulds by the village beach (take one, put it back); a castle can be stamped on a heap you poured by hand.
+- **Together.** You see another player's bucket dip and their hands on what they carry ashore; hurried strokes splash.
+- **Fixed from 0.0.9:** a raft of your own tied up when you saved comes back tied after a load, and islands coming into view no longer pause the game.
 
 **Known**
-- A raft of your own that was tied up when you saved comes back untied after a load.
-- The first time new plants come into view the game may pause for one frame.
+- The sinking sun's disc is a flat, dull circle, darker than the glare round it: being reworked.
+- Swimming under the raft in a big swell, the view can dip into the logs for a moment.
+
+**New in 0.0.9**: fixes from the first playtest, the frame rate won back, the canoe's outrigger and the crossing to the forest island, two rafts moored at the dock for a second player, hands on everything you hold, calm bodies when hurried, sand that looks like sand and moves, hands in the sand, whitecaps, F9 to the stormy open sea, one storm worth watching, the plank dock and frayed thatch, plants and rocks on both islands.
 
 **New in 0.0.8**: the forest island, timber and resin and a canoe built by the village, every island seen from far off on a smaller world, the wash up the beach, trees in the wind, storm seas in sets, sitting together to hurry a passage, a raft of your own.
 
