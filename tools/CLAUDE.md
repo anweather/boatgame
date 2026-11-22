@@ -247,6 +247,12 @@ shows what changed.
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the
   PC's own noise is 4 to 7%; `docs/backlog/README.md`).
+- **The kept lines (T55):** `tools/bench-lines.txt` (the Mac's `bench-lines.mac.txt`) holds a line a view, the median
+  of three runs of a tip's build at 2560x1440 with no Editor open (`node tools/bench.mjs lines a.csv b.csv c.csv`
+  prints it). Run at that size, `bench.mjs` sets each view against its line and fails (exit 1) when one is more than
+  7% under it; the nightly judges its round against the lines too, not against the night before, so a slow slide of
+  5% a night fails on the second night (`lib/benchlines.mjs`, `benchlines.test.mjs`). The lines move only by the
+  curator's commit; a builder says what moved and why.
 - **What costs the main thread:** every Update, LateUpdate, FixedUpdate and
   OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
   (`Scripts/Play/Cost.cs`); the benchmark writes each view's costs beside its
@@ -363,7 +369,7 @@ them all (T52, above; `--editor`: the open Editor's Play mode, by the same code;
 ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
 `tools/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
 view's approved, taken and heat map side by side in `<folder>/compare/`; it exits 1 when any moved (a view with no
-approved picture yet waits, `WAITS`, and fails nothing); `--golden
+approved picture is `NOT APPROVED`: it compares nothing and fails nothing, and the nightly's line says how many, T55); `--golden
 <folder>` compares two takes. `sheet [folder] <out.jpg>` lays a take out for the user. `approve <view|all>
 [folder]` copies the taken one into `docs/golden/`: **only after the user has seen and approved it** (a builder
 never approves its own). Two takes of one tip agree (2026-11-22: every region within its limit, the worst the whitecaps'

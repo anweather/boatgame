@@ -96,7 +96,7 @@ export function compareFolders(taken, out, golden = goldenDir) {
 }
 
 export function sayResult(r) {
-  if (r.unapproved) return `WAITS ${r.name}: no approved picture yet (docs/golden/${r.name}.jpg)`;
+  if (r.unapproved) return `NOT APPROVED ${r.name}: no picture the user approved (docs/golden/${r.name}.jpg), so nothing compared`;
   if (r.missing) return `MOVED ${r.name}: no ${r.missing} picture`;
   const regions = Object.entries(r.regions).map(([k, x]) => `${k} ${x.mean.toFixed(1)}/${x.p95.toFixed(1)}`).join(', ');
   return `${r.pass ? 'PASS ' : 'MOVED'} ${r.name}: ${regions}${r.pass ? '' : ` (moved: ${r.moved.join(', ')})`}`;
@@ -118,7 +118,7 @@ async function main() {
       for (const r of results) console.log(sayResult(r));
       const moved = results.filter((r) => !r.pass);
       const waits = results.filter((r) => r.unapproved).length;
-      console.log(`\ngolden views: ${results.length - moved.length - waits} as approved, ${waits} not yet approved, ${moved.length} moved${moved.length ? ` (${moved.map((r) => r.name).join(', ')})` : ''} (a region moves past a mean delta E of ${limits.mean} or a 95th percentile of ${limits.p95})`);
+      console.log(`\ngolden views: ${results.length - moved.length - waits} as approved, ${waits} NOT APPROVED, ${moved.length} moved${moved.length ? ` (${moved.map((r) => r.name).join(', ')})` : ''} (a region moves past a mean delta E of ${limits.mean} or a 95th percentile of ${limits.p95})`);
       process.exit(moved.length ? 1 : 0);
     } else if (what === 'sheet') {
       const folder = plain.length > 1 ? path.resolve(plain[0]) : takeDir;

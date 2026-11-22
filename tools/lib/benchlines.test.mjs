@@ -1,0 +1,27 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readLines, judgeLines, linesFrom, sayLine } from './benchlines.mjs';
+
+const kept = readLines('# the frame rate lines\n# size 2560x1440\naboard-fair 236\nfair-sea   191\n');
+
+test('a view at its line passes, one 10% under fails, one with no line is named', () => {
+  assert.equal(kept.size, '2560x1440');
+  assert.deepEqual(kept.views, { 'aboard-fair': 236, 'fair-sea': 191 });
+  const held = judgeLines({ 'aboard-fair': 236, 'fair-sea': 180, 'new-view': 99 }, kept);
+  assert.equal(held.failed.length, 0);
+  assert.deepEqual(held.unlined, ['new-view']);
+  const raised = readLines('aboard-fair 262.2\nfair-sea 191\n');
+  const r = judgeLines({ 'aboard-fair': 236, 'fair-sea': 191 }, raised);
+  assert.deepEqual(r.failed.map((x) => x.view), ['aboard-fair']);
+  assert.match(sayLine(r.failed[0]), /^FAIL aboard-fair: 236 fps against its line 262 \(10\.0% under/);
+});
+
+test('a slow slide fails against the line though each night is within 7% of the last', () => {
+  let fps = 236;
+  for (let night = 0; night < 5; night++) fps *= 0.95;
+  assert.equal(judgeLines({ 'aboard-fair': fps }, kept).failed.length, 1);
+});
+
+test('the lines are the median of three runs', () => {
+  assert.deepEqual(linesFrom([{ a: 100, b: 10 }, { a: 120, b: 30 }, { a: 90, b: 20 }]), { a: 100, b: 20 });
+});

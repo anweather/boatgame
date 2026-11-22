@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holder, stale, lockFile } from './lib/lock.mjs';
 import { report, summaryLine, nightOf, gitChanges } from './lib/nightly.mjs';
+import { linesFile, loadLines } from './lib/benchlines.mjs';
 
 const usage = `node tools/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,net,bench] [--no-fetch] [--prepare]
     the nightly run (T42); started by Windows Task Scheduler at 03:00 (node tools/nightly-install.mjs).
@@ -155,7 +156,7 @@ async function inside() {
   const minutes = (Date.now() - t0) / 60000;
   const before = last.folder && existsSync(last.folder) ? last.folder : null;
   const commits = last.commit ? git('log', '--format=%h %s', `${last.commit}..${tip}`) : git('log', '-10', '--format=%h %s');
-  const r = report({ out, before, night, tip, commits, steps, minutes, clone });
+  const r = report({ out, before, night, tip, commits, steps, minutes, clone, lines: loadLines(linesFile(clone)) });
   writeFileSync(path.join(out, 'index.html'), r.html);
   writeFileSync(path.join(out, 'night.json'), JSON.stringify(r.night, null, 1));
   appendFileSync(summary, `${summaryLine(r.night, out)}\n`);

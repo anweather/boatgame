@@ -102,6 +102,68 @@ function jumpsAt(rows, clock) {
   return false;
 }
 
+export const Agree = { metres: 2, degrees: 10, rudder: 10, hours: 0.05 };
+
+export function twinRows(text) {
+  const out = [];
+  for (const line of linesOf(text)) {
+    const m = /clock=([\d.]+)/.exec(line);
+    if (!m) continue;
+    const hour = /hour=([\d.]+)/.exec(line);
+    const boats = {}, players = {};
+    for (const b of line.matchAll(/\| ([^|]+?) at \(([-\d.]+),([-\d.]+),([-\d.]+)\) water=[-\d.]+ heading=(\d+) rudder=(-?\d+)/g)) boats[b[1]] = { at: [Number(b[2]), Number(b[3]), Number(b[4])], heading: Number(b[5]), rudder: Number(b[6]) };
+    for (const p of line.matchAll(/\| player (\d+)(?: \(me\))? at \(([-\d.]+),([-\d.]+),([-\d.]+)\)/g)) players[p[1]] = [Number(p[2]), Number(p[3]), Number(p[4])];
+    out.push({ clock: parseFloat(m[1]), hour: hour ? parseFloat(hour[1]) : NaN, boats, players });
+  }
+  return out;
+}
+
+const turnOf = (a, b) => ((b - a + 540) % 360) - 180;
+const flatApart = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+
+export function agree(hostText, clientText, limits = Agree) {
+  const host = twinRows(hostText), client = twinRows(clientText);
+  const rafts = [raftRows(hostText), raftRows(clientText)];
+  const worst = { boat: { v: 0 }, heading: { v: 0 }, rudder: { v: 0 }, player: { v: 0 }, hour: { v: 0 } };
+  const note = (k, v, what, clock) => { if (v > worst[k].v) worst[k] = { v, what, clock }; };
+  let n = 0;
+  const leapt = (rows, k, pick) => [k - 1, k + 1].some((j) => {
+    const o = rows[j], a = o && pick(o), b = pick(rows[k]);
+    return a && b && flatApart(a, b) / Math.max(Math.abs(o.clock - rows[k].clock), 1e-3) > JumpSpeed;
+  });
+  for (const [k, c] of client.entries()) {
+    const h = lerpAt(host, c.clock, (a, b, t) => ({ a, b, t }));
+    if (!h) continue;
+    if (jumpsAt(rafts[0], c.clock) || rafts[1].some((r, i) => i > 0 && Math.abs(r.clock - c.clock) < 1.5 && jumped(rafts[1][i - 1], r))) continue;
+    n++;
+    for (const [name, mine] of Object.entries(c.boats)) {
+      const was = h.a.boats[name], then = h.b.boats[name];
+      if (!was || !then) continue;
+      if (flatApart(was.at, then.at) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed) continue;
+      const at = was.at.map((x, i) => x + (then.at[i] - x) * h.t);
+      note('boat', flatApart(at, mine.at), name, c.clock);
+      note('heading', Math.abs(turnOf(was.heading + turnOf(was.heading, then.heading) * h.t, mine.heading)), name, c.clock);
+      note('rudder', Math.max(0, Math.min(was.rudder, then.rudder) - mine.rudder, mine.rudder - Math.max(was.rudder, then.rudder)), name, c.clock);
+    }
+    for (const [id, mine] of Object.entries(c.players)) {
+      const was = h.a.players[id], then = h.b.players[id];
+      if (!was || !then) continue;
+      if (flatApart(was, then) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed || leapt(client, k, (r) => r.players[id])) continue;
+      note('player', flatApart(was.map((x, i) => x + (then[i] - x) * h.t), mine), `player ${id}`, c.clock);
+    }
+    if (!Number.isNaN(c.hour) && !Number.isNaN(h.a.hour)) note('hour', Math.abs(turnOf((h.a.hour + (h.b.hour - h.a.hour) * h.t) * 15, c.hour * 15)) / 15, 'the hour', c.clock);
+  }
+  const over = [
+    ['boat', limits.metres, 'm'], ['heading', limits.degrees, 'degrees'], ['rudder', limits.rudder, 'degrees'], ['player', limits.metres, 'm'], ['hour', limits.hours, 'h'],
+  ].filter(([k, lim]) => worst[k].v > lim);
+  const say = (k, unit, d) => `${f(worst[k].v, d)} ${unit}${worst[k].what ? ` (${worst[k].what} at ${f(worst[k].clock, 1)} s)` : ''}`;
+  const ok = n > 0 && over.length === 0;
+  return {
+    ok, n, worst,
+    lines: [`the two copies at ${n} moments: boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)`],
+  };
+}
+
 export function compare(hostText, clientText) {
   const host = raftRows(hostText), client = raftRows(clientText);
   if (!host.length || !client.length) return { ok: false, lines: [`no report from ${host.length ? 'the joiner' : 'the host'}`] };
@@ -125,7 +187,9 @@ export function compare(hostText, clientText) {
     const heard = max(client.filter((r) => r.voice).map((r) => parseFloat(r.voice[3])));
     lines.push(`voice on the host: ${host.at(-1).voice?.[0]}; on the joiner: ${cv[0]}, ${cv[1]} other voice(s), ${cv[2]} placed at a body; loudest it heard the host: ${f(heard, 4)} (0 is silence)`);
   }
-  return { ok: true, lines, hostPlayers: host.at(-1).players, clientPlayers: client.at(-1).players, rudder: Math.trunc(host.at(-1).raft[5]) };
+  const a = agree(hostText, clientText);
+  lines.push(...a.lines);
+  return { ok: a.ok, agree: a, lines, hostPlayers: host.at(-1).players, clientPlayers: client.at(-1).players, rudder: Math.trunc(host.at(-1).raft[5]) };
 }
 
 export function warp(texts) {

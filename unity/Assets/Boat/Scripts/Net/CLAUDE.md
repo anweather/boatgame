@@ -42,7 +42,10 @@ GameObjects, one player hosting.
 `node tools/net.mjs <folder> [seconds] [local | online] [mode]` runs two
 copies of the build on this machine (build first, `node tools/build.mjs`), one
 hosting and one joining (the joiner takes the tiller), and prints whether they
-agree. It passes `-aboard`, copies the save folder and the settings aside
+agree: at each moment of the joiner's report against the host's at the same clock, every boat both name within 2 m,
+its heading within 10 degrees and its rudder within 10 of the host's (the host's between its two reports), every
+player within 2 m, the hour within 0.05 h (`reports.agree`, T55; a moment across a skip or a raft's jump left out);
+one over fails the run (exit 1). Before T55 it passed whenever both wrote a report. It passes `-aboard`, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 

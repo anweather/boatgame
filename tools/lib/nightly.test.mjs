@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, report, summaryLine } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine } from './nightly.mjs';
 import { cmdFile } from '../nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -48,4 +48,13 @@ test("the scheduler's command file carries the PATH and appends to the log", () 
   const c = cmdFile({ node: 'C:\\node\\node.exe', script: 'C:\\N\\boatgame\\tools\\nightly.mjs', home: 'C:\\N', pathEnv: 'C:\\a;C:\\b' });
   assert.match(c, /set "PATH=C:\\a;C:\\b"/);
   assert.match(c, /"C:\\node\\node.exe" "C:\\N\\boatgame\\tools\\nightly.mjs" --home "C:\\N" >> "C:\\N\\scheduler.log" 2>&1/);
+});
+
+test('the frame rate held to the kept lines, not to last night, and the golden views not approved named (T55)', () => {
+  const lines = { size: '2560x1440', views: { island: 158, 'fair-sea': 191 } };
+  assert.deepEqual(lineDrops({ island: 160, 'fair-sea': 171 }, lines).map((d) => d.view), ['fair-sea']);
+  assert.deepEqual(lineDrops({ island: 158 * 0.9 }, lines).map((d) => d.view), ['island']);
+  assert.equal(goldenHeadline([{ name: 'a', pass: true, unapproved: true }, { name: 'b', pass: true, unapproved: true }]), 'golden views 0 of 2 as approved, 2 NOT APPROVED');
+  assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: false }, { name: 'c', pass: true, unapproved: true }]), 'golden views 1 of 3 as approved, 1 NOT APPROVED, moved: b');
+  assert.equal(goldenHeadline([]), 'golden views not taken');
 });

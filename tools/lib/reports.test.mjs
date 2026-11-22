@@ -37,7 +37,30 @@ test('the thirty-second run: two players, the rudder hard over, the blade drawn 
     'host sees 2 players, client sees 2',
     "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
     "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
+    'the two copies at 23 moments: boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.56 m (player 1 at 18.7 s), the hour 0.001 h (the hour at 25.9 s); agree (limits 2 m, 10 and 10 degrees, 0.05 h)',
   ]);
+  assert.equal(reports.compare(host, client).ok, true);
+});
+
+test('two copies that disagree fail: a boat moved 20 m, a rudder turned, a player moved, the hour put on (T55)', () => {
+  const { host, client } = run('net30');
+  const moved = (pick, by) => client.replace(pick, (m, ...g) => by(m, ...g));
+  const boat = moved(/(\| Log raft at \()([-\d.]+)/g, (m, a, x) => `${a}${(Number(x) + 20).toFixed(2)}`);
+  const r = reports.compare(host, boat);
+  assert.equal(r.ok, false);
+  assert.match(r.lines.at(-1), /NOT agreeing: boat over 2 m/);
+  assert.equal(reports.compare(host, moved(/(\| Log raft at [^|]*? rudder=)(-?\d+)/g, (m, a) => `${a}-35`)).ok, false);
+  assert.equal(reports.compare(host, moved(/(\| player 1 \(me\) at \()([-\d.]+)/g, (m, a, x) => `${a}${(Number(x) + 5).toFixed(2)}`)).ok, false);
+  assert.equal(reports.compare(host, moved(/(hour=)([\d.]+)/g, (m, a, x) => `${a}${(Number(x) + 0.2).toFixed(3)}`)).ok, false);
+  assert.equal(reports.compare(host, client.replace(/clock=([\d.]+)/g, (m, c) => `clock=${(Number(c) + 500).toFixed(2)}`)).ok, false);
+});
+
+test('a player who leaps (a skip) is left out at the leap, but a copy that lags by metres is not (T55)', () => {
+  const r = reports.agree(read('netwarp', 'host.txt'), read('netwarp', 'client.txt'));
+  assert.equal(r.ok, false);
+  assert.equal(r.worst.player.what, 'player 1');
+  assert.ok(r.worst.player.v > 5);
+  assert.ok(r.worst.boat.v < 1);
 });
 
 test('no report from one side says which', () => {

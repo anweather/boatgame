@@ -24,6 +24,10 @@ export function benchRows(csv) {
   return Object.fromEntries(lines.slice(1).map((l) => l.split(',')).filter((r) => r[0]).map((r) => [r[0], Number(r[fi])]));
 }
 
+export function lineDrops(now, lines, share = 0.07) {
+  return Object.entries(now).filter(([v, fps]) => lines.views[v] && fps < lines.views[v] * (1 - share)).map(([v, fps]) => ({ view: v, fps, before: lines.views[v], against: 'its line' }));
+}
+
 export function benchDrops(now, before, share = 0.07) {
   return Object.entries(now).filter(([v, fps]) => before[v] && fps < before[v] * (1 - share)).map(([v, fps]) => ({ view: v, fps, before: before[v] }));
 }
@@ -35,7 +39,7 @@ function logs(folder) {
   return found;
 }
 
-export function nightData({ out, before, night, tip, steps, minutes }) {
+export function nightData({ out, before, night, tip, steps, minutes, lines = null }) {
   const guards = readJson(path.join(out, 'guards', 'guards.json'), { results: [] }).results;
   const lastGuards = before ? readJson(path.join(before, 'guards', 'guards.json'), { results: [] }).results : [];
   const golden = readJson(path.join(out, 'golden', 'compare', 'compare.json'), { results: [] }).results;
@@ -51,7 +55,7 @@ export function nightData({ out, before, night, tip, steps, minutes }) {
     golden,
     stops,
     net,
-    bench, lastBench, drops: benchDrops(bench, lastBench),
+    bench, lastBench, lines: lines?.views ?? null, drops: lines ? lineDrops(bench, lines) : benchDrops(bench, lastBench),
     errors: errorLogs,
     steps: Object.fromEntries(Object.entries(steps).map(([k, v]) => [k, { code: v.code, minutes: Math.round(v.minutes * 10) / 10 }])),
   };
@@ -63,28 +67,34 @@ export function failures(n) {
   for (const g of n.guards.filter((x) => !x.pass)) f.push(`guard ${g.name}${g.task ? ` (${g.task})` : ''}${g.change === 'broke' ? ', broken since last night' : ''}: ${g.error ? `could not be measured: ${g.error}` : `${g.value}${g.unit ? ` ${g.unit}` : ''}`}`);
   for (const v of n.golden.filter((x) => !x.pass)) f.push(`golden view ${v.name} moved${v.moved ? ` (${v.moved.join(', ')})` : v.missing ? ` (no ${v.missing} picture)` : ''}`);
   for (const [m, code] of Object.entries(n.net)) if (code !== 0) f.push(`two players, ${m}: did not agree`);
-  for (const d of n.drops) f.push(`frame rate ${d.view}: ${d.fps.toFixed(0)} fps against ${d.before.toFixed(0)} last night`);
+  for (const d of n.drops) f.push(`frame rate ${d.view}: ${d.fps.toFixed(0)} fps against ${d.before.toFixed(0)} ${d.against ?? 'last night'}`);
   for (const s of n.stops.filter((x) => x.error)) f.push(`playthrough stop ${s.name}: ${s.error}`);
   const errs = n.errors.reduce((a, e) => a + e.found.length, 0);
   if (errs) f.push(`${errs} errors of ours in the logs`);
-  for (const [k, s] of Object.entries(n.steps)) if (s.code !== 0 && !['guards', 'golden'].includes(k) && !k.startsWith('net-')) f.push(`step ${k} ended ${s.code}`);
+  for (const [k, s] of Object.entries(n.steps)) if (s.code !== 0 && !['guards', 'golden', ...(n.lines ? ['bench'] : [])].includes(k) && !k.startsWith('net-')) f.push(`step ${k} ended ${s.code}`);
   return f;
+}
+
+export function goldenHeadline(golden) {
+  if (!golden.length) return 'golden views not taken';
+  const moved = golden.filter((g) => !g.pass).map((g) => g.name);
+  const unapproved = golden.filter((g) => g.unapproved).length;
+  const held = golden.length - moved.length - unapproved;
+  return `golden views ${held} of ${golden.length} as approved${unapproved ? `, ${unapproved} NOT APPROVED` : ''}${moved.length ? `, moved: ${moved.join(', ')}` : ''}`;
 }
 
 export function summaryLine(n, out) {
   const f = failures(n);
   const failedGuards = n.guards.filter((g) => !g.pass).map((g) => g.name);
-  const moved = n.golden.filter((g) => !g.pass).map((g) => g.name);
-  const waiting = n.golden.filter((g) => g.unapproved).length;
-  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; golden views ${moved.length ? `moved: ${moved.join(', ')}` : waiting ? `${waiting} waiting for the user to approve` : 'as approved'}; two players ${Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : 'held'}; ${path.join(out, 'index.html')}`;
+  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; ${goldenHeadline(n.golden)}; two players ${Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : n.lines ? 'held to its lines' : 'held against last night (no kept lines)'}; ${path.join(out, 'index.html')}`;
 }
 
 function video(src) {
   return src ? `<video src="${esc(src)}" controls muted loop preload="none"></video>` : '<div class="none">no film</div>';
 }
 
-export function report({ out, before, night, tip, commits, steps, minutes }) {
-  const n = nightData({ out, before, night, tip, steps, minutes });
+export function report({ out, before, night, tip, commits, steps, minutes, lines = null }) {
+  const n = nightData({ out, before, night, tip, steps, minutes, lines });
   const f = failures(n);
   const lastStops = before ? readJson(path.join(before, 'films', 'stops.json'), []) : [];
   const lastOf = (name) => lastStops.find((s) => s.name === name);
@@ -124,7 +134,7 @@ ${guardRows}</table>
 <table><tr><th>stop</th><th>tonight (eyes, beside)</th><th>last night</th></tr>
 ${stopRows}</table>
 <h2>Golden views</h2>
-<p>${n.golden.filter((g) => g.pass && !g.unapproved).length} of ${n.golden.length} as approved${n.golden.some((g) => g.unapproved) ? `, ${n.golden.filter((g) => g.unapproved).length} waiting for the user to approve their first picture` : ''}. <a href="golden/">all tonight's</a></p>
+<p>${n.golden.filter((g) => g.pass && !g.unapproved).length} of ${n.golden.length} as approved${n.golden.some((g) => g.unapproved) ? `, ${n.golden.filter((g) => g.unapproved).length} NOT APPROVED (no picture the user approved yet: these compare nothing)` : ''}. <a href="golden/">all tonight's</a></p>
 ${goldenRows}
 <h2>Two players</h2>
 <table>${netRows}</table>

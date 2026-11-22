@@ -240,7 +240,7 @@ change touches; the table says which. Say in the log which layers you ran
 | Build and two players (`build.mjs`, `net.mjs <folder> 30`) | 5 to 10 min | a build that will not start, two machines that disagree, saves | the change touches playing together, saves, settings, startup, the scene's builder, or adds a MonoBehaviour or an asset; and when no merge on your machine has run it in the last three merged tasks (the log's "Layers:" lines say) |
 | The guards (`guards.mjs`, T44) | about 25 min | a playtest problem come back; a proof a task once made that no longer holds | once a batch, and every night (T42); while working, the guards of what the task touches (`guards.mjs walk jump`) |
 | The golden views (`golden.mjs take`, then `compare`, T43) | about 5 min | a look that changed: the horizon, the fog, the light, a palm | once a batch, and every night; a view that moved goes in the log with its compare picture |
-| Frame rate (`bench.mjs`) | 1 to 2 min a view | a slower frame | the change touches drawing or work done every frame: the views it touches, once; three times only if the first is within 7% of the line (the median of three may not be more than 7% below the tip's) |
+| Frame rate (`bench.mjs`) | 1 to 2 min a view | a slower frame | the change touches drawing or work done every frame: the views it touches, once; three times only if the first is within 7% of the line (the median of three may not be more than 7% below the tip's, nor any view more than 7% under its kept line, `tools/bench-lines.txt`, T55) |
 | The spec's own "Done when" | varies | whether the task does what was asked | always |
 | Eyes and ears (pictures, recordings) | the user | how it looks and sounds | when the spec asks; never a reason to skip the numbers |
 

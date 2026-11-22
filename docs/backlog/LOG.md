@@ -8787,3 +8787,38 @@ entry is in `docs/backlog/README.md`.
   sea's screen copy reaching it; not looked into. The underwater look follows the swimmer's own depth for one's own
   eyes, so a player flown below the sea sees no water (known from the audit); views under the sea take the camera.
 - For the user: none.
+
+## T55 The checks that cannot fail are made to fail (2026-11-22, Done)
+- Did: two players now compare the two copies' numbers (`reports.agree`): at each moment of the joiner's report
+  against the host's at the same clock, every boat both name within 2 m, its heading within 10 degrees, its rudder
+  within 10 degrees of the host's (the host's between its two reports, so a turning tiller's lag is not a fault),
+  every player within 2 m and the hour within 0.05 h, leaving out a moment across a raft's jump or a player's skip;
+  one over fails `net.mjs` (exit 1) and so the batch and the nightly. The frame rate has kept lines
+  (`tools/bench-lines.txt`, `lib/benchlines.mjs`): `bench.mjs` at their size (2560x1440) fails a view more than 7%
+  under its line, and the nightly judges against the lines, not last night (`bench lines a.csv b.csv c.csv` prints a
+  new file from three runs; the lines move only by the curator's commit). A golden view with no approved picture is
+  `NOT APPROVED` (it was `WAITS`), and the nightly's line says "golden views 0 of 24 as approved, 24 NOT APPROVED"
+  where it said "24 waiting" or "as approved".
+- Proved:
+  - A report with one boat moved 20 m fails two players: `reports.test.mjs` ("two copies that disagree fail"): the
+    Mac's net30 run with the joiner's raft moved 20 m fails ("NOT agreeing: boat over 2 m"), as do the rudder turned
+    to -35, the joiner moved 5 m, the hour put on 0.2 h and the clocks 500 s apart; the run as it was agrees (boats
+    at most 0.54 m, headings 2.7 degrees, rudders 0, players 0.56 m, the hour 0.001 h). Of the kept runs the
+    netwarp fixture fails: the host had the joiner 7.1 m from where the joiner was, at 41.3 s in a storm sea (a
+    real disagreement, the kind the old check passed).
+  - A view's line raised 10% fails the bench: `benchlines.test.mjs` (aboard-fair at 236 fps against a line of 262:
+    FAIL, 10.0% under); and a slide of 5% a night fails against the line by the second night.
+  - `tools/bench-lines.txt`: the median of three runs of the build of the tip and T52 (T52's code runs only with
+    `-views`) at 2560x1440, the Editor closed, 10 s a view (`unity/Builds/lines-1.csv` to `-3`): aboard-fair 230,
+    fair-sea 189, deck 230, storm-far 211, storm-near 211, swell-sea 189, sunset 150, island 156, island-ashore 207,
+    hurricane 217, looking-down 381, wreck-beach 183, village-night 221, dock-night 195, reef-under 243, the-storm
+    214, surf 194, flax 207, glass 194, glass-night 198, torch-night 221, fog-sea 188, fog-island 156, fog-night 228,
+    forest-under 175, forest-sea 161, castles 184. The three runs within 1.6% of each other on those views
+    (aboard-fair 229.4, 230.0, 233.1; fair-sea 189.1, 188.0, 190.6; island 155.8, 155.1, 156.8).
+- Layers: the tools' tests (`reports.test.mjs`, `benchlines.test.mjs`, `nightly.test.mjs`, `golden.test.mjs`);
+  lint; two players and the bench in the batch below.
+- Not proved: the 2 m and 10 degree limits against more than the kept runs and the batch's own; T50 (the Mac's: two
+  players' rafts 4 to 7 m apart at skip points) would now fail two players where it happens.
+- Found on the way: the pennant comparison's verdict is still printed and thrown away by `net.mjs` (left as it was:
+  not in this task's spec).
+- For the user: none.
