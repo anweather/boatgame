@@ -98,6 +98,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B103 | Gusts you see coming as a dark band racing over the water; a strong one throws an empty-handed player off, holding on keeps you aboard (the user) | S | done | builder (pc) |  |  | `docs/backlog/B103-gusts-you-see-coming.md` |
 | T36 | Arriving at an island in a build: the slowest frames measured, and the tree sort and collision shape off that frame (found by T34) | M | done | builder (pc) |  |  | `docs/backlog/T36-arriving-at-an-island-in-a-build.md` |
 | T37 | The tools clean up after themselves: a stopped compile or build ends its own work, no stray run file (found by the PC batch 8) | S | done | builder (pc) |  |  | `docs/backlog/T37-tools-clean-up-after-themselves.md` |
+| B237 | The boats, the wreck and the carried things made of kit parts, not bare cubes and cylinders (found by B232) | M | ready | builder (pc) | B232 |  | `docs/backlog/B237-boats-and-carried-things-of-kit-parts.md` |
+| T40 | The view kept out of the raft logs when swimming under it in the bigger swell (found by B114) | S | ready | builder (pc) |  |  | `docs/backlog/T40-the-view-out-of-the-raft-s-logs.md` |
 | B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90 |  | `docs/backlog/B116-swell-under-a-calm.md` |
 | B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | ready | builder (pc) |  |  | `docs/backlog/B118-swell-crests-readable.md` |
 | B159 | A storm's own light: a cold colour grade and the near crests clear (the storm sea study) | S | ready | builder (pc) |  |  | `docs/backlog/B159-a-storm-s-own-light-a-cold-colour-grade.md` |
