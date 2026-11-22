@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The menu's Debug page worked with a controller (B249): Play mode in the open Editor, begun wrecked on the starting island (so the page has its jumps). A gamepad made by the Input System (no hands on a real one) presses Start, moves down the menu to Debug with the d-pad, takes it with the south button, and works its rows: the debug panel shown, time made faster with right and back to normal with left, the hour moved on, the wind's strength by hand and given back to the weather, then a jump to the open sea taken from the page. After each press: the menu's page, the chosen row, and what the row changed in the game. With --film <folder>: an MP4 of the menu as it is worked (every other frame) and a still of the page.
+// The menu's Debug page worked with a controller (B249): Play mode in the open Editor, begun wrecked on the starting island (so the page has its jumps). A gamepad made by the Input System (no hands on a real one) presses Start, moves down the menu to Debug with the d-pad, takes it with the south button, and checks the page holds only a few one-press actions (the places, the times of day, a storm) and Advanced, takes noon, then on the Advanced page works the dials: the debug panel shown, time made faster with right and back to normal with left, the wind's strength by hand and given back to the weather; then a jump to the open sea taken from the Debug page. After each press: the menu's page, the chosen row, and what the row changed in the game. With --film <folder>: an MP4 of the menu as it is worked (every third frame) and a still of the page.
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -29,8 +29,8 @@ const state = async () => {
 };
 
 async function press(button) {
-  await ev(`var p = Pad(); UnityEngine.InputSystem.InputSystem.QueueStateEvent(p, new UnityEngine.InputSystem.LowLevel.GamepadState().WithButton(UnityEngine.InputSystem.LowLevel.GamepadButton.${button})); return 1;`);
-  await editor.frames(1);
+  const from = Number(await ev(`var p = Pad(); UnityEngine.InputSystem.InputSystem.QueueStateEvent(p, new UnityEngine.InputSystem.LowLevel.GamepadState().WithButton(UnityEngine.InputSystem.LowLevel.GamepadButton.${button})); return UnityEngine.Time.frameCount;`));
+  while (Number(await ev('return UnityEngine.Time.frameCount;')) < from + 2) await wait(15);
   await ev('var p = Pad(); UnityEngine.InputSystem.InputSystem.QueueStateEvent(p, new UnityEngine.InputSystem.LowLevel.GamepadState()); return 1;');
   await editor.frames(2);
   await wait(250);
@@ -62,7 +62,7 @@ try {
     const dir = framesDir.replace(/\\/g, '/');
     await ev(`var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 new UnityEngine.GameObject("DebugMenuFilm");
-System.Collections.IEnumerator Run() { int i = 0; while (UnityEngine.GameObject.Find("DebugMenuFilm") != null && i < 12000) { yield return new UnityEngine.WaitForEndOfFrame(); if (UnityEngine.Time.frameCount % 2 != 0) continue; var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); i++; } }
+System.Collections.IEnumerator Run() { int i = 0; while (UnityEngine.GameObject.Find("DebugMenuFilm") != null && i < 12000) { yield return new UnityEngine.WaitForEndOfFrame(); if (UnityEngine.Time.frameCount % 3 != 0) continue; var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); i++; } }
 fm.StartCoroutine(Run()); return 1;`);
     filming = true;
   }
@@ -78,8 +78,23 @@ fm.StartCoroutine(Run()); return 1;`);
   if (filmTo) await editor.capture(path.join(path.resolve(filmTo), '1-the-debug-page.png'));
   const labels = (await ev('return string.Join("|", menu.DebugLabels);')).split('|');
   console.log(`     its rows: ${labels.join(', ')}`);
-  check(labels.some((l) => /^Debug panel/.test(l)) && labels.some((l) => /^Jump to the village/.test(l)) && labels.some((l) => /^Time x/.test(l)) && labels.some((l) => /^Hour/.test(l)) && labels.some((l) => /^Wind strength/.test(l)) && labels.some((l) => /^A day/.test(l)) && labels.some((l) => /^A storm in 10 min/.test(l)), 'the page holds the panel, the jumps, the time, the hour, the wind and the pace');
+  check(labels.length <= 11 && !labels.includes('A raft of my own') && labels.includes('Go to the village') && labels.includes('Go to the forest island') && labels.includes('Go to the open sea') && ['dawn', 'noon', 'dusk', 'night'].every((h) => labels.includes(`Time: ${h}`)) && labels.includes('A storm in 10 minutes') && labels.at(-1) === 'Advanced', `the page holds a few one-press actions and Advanced (${labels.length} rows, none a dial)`);
+  check(!labels.some((l) => /^A day|^Wind|^Weather|^Pace/.test(l)), 'no pace or weather dial on the Debug page');
 
+  s = await downTo('Time: noon');
+  await press('South');
+  s = await state();
+  const noon = Number(await ev('return Sky.Instance.hour;'));
+  check(!s.open && Math.abs(noon - 12) < 0.1, `south on "Time: noon": the menu shut, the hour ${noon.toFixed(2)}`);
+  await press('Start');
+  await downTo('Debug');
+  await press('South');
+  s = await downTo('Advanced');
+  await press('South');
+  s = await state();
+  check(s.page === 'Advanced', `south on Advanced: the ${s.page} page`);
+  const more = (await ev('return string.Join("|", menu.DebugLabels);')).split('|');
+  console.log(`     Advanced's rows: ${more.join(', ')}`);
   await press('South');
   check(editor.yes(await ev('return hud.show;')), `south on "${s.chosen}": the debug panel shown (${await ev('return hud.show;')})`);
   s = await downTo('Time x');
@@ -92,12 +107,6 @@ fm.StartCoroutine(Run()); return 1;`);
   await press('DpadLeft');
   const speed3 = Number(await ev('return GameClock.Speed;'));
   check(speed3 === 1, `left: time back to x${speed3}`);
-  s = await downTo('Hour');
-  const hour0 = Number(await ev('return Sky.Instance.hour;'));
-  await press('DpadRight');
-  await press('DpadRight');
-  const hour2 = Number(await ev('return Sky.Instance.hour;'));
-  check(Math.abs(hour2 - hour0 - 1) < 0.05, `right twice on the hour: ${hour0.toFixed(2)} to ${hour2.toFixed(2)} h`);
   s = await downTo('Wind strength');
   const wind0 = Number(await ev('return UnityEngine.Mathf.Round(Sea.Instance.weather.windStrength);'));
   await press('DpadRight');
@@ -106,8 +115,11 @@ fm.StartCoroutine(Run()); return 1;`);
   check(wind1 === Math.min(wind0 + 1, 12) && editor.yes(byHand), `right on the wind: strength ${wind0} to ${wind1}, by hand ${byHand}`);
   await press('South');
   check(editor.yes(await ev('return Sky.Instance.driveSea;')), 'south on the wind: given back to the weather');
-  if (filmTo) await editor.capture(path.join(path.resolve(filmTo), '2-rows-changed.png'));
+  if (filmTo) await editor.capture(path.join(path.resolve(filmTo), '2-advanced.png'));
 
+  await press('East');
+  s = await state();
+  check(s.open && s.page === 'Debug', `east: back to the Debug page (${s.page})`);
   await press('East');
   s = await state();
   check(s.open && s.page === 'Main', `east: back to the first page (${s.page})`);
@@ -119,8 +131,8 @@ fm.StartCoroutine(Run()); return 1;`);
   await press('Start');
   await downTo('Debug');
   await press('South');
-  s = await downTo('Jump to the open sea');
-  check(s.chosen === 'Jump to the open sea', `d-pad down to "${s.chosen}"`);
+  s = await downTo('Go to the open sea');
+  check(s.chosen === 'Go to the open sea', `d-pad down to "${s.chosen}"`);
   await press('South');
   await wait(4000);
   s = await state();

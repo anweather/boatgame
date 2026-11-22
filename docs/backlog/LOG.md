@@ -7991,21 +7991,22 @@ entry is in `docs/backlog/README.md`.
   scheduler starts the tip's own `nightly.mjs`.
 ## B249 The debug panel in the menu, worked with a controller (2026-11-22, Done, the Mac)
 
-- Did: the menu has a Debug page (`DebugMenu`, drawn by `PauseMenu.DrawDebug`) with every job of the debug panel
-  as a row: the panel and frame times shown or hidden, a raft of one's own, the eight jumps (when the start can
-  skip), time faster and the whole game faster, the hour, the wind's strength and way by hand, every pace setting,
-  a storm in 10 min, the pace's defaults and keep. Up and down choose (eleven rows shown round the chosen one), the
-  south button takes, left and right change a value (`-` and `+` for the mouse); a row that moves you shuts the
-  menu first. F2 still opens the panel. Flying, the view and the ship (B243, B244, B247) will be rows here.
+- Did: the menu has a Debug page (`DebugMenu`, drawn by `PauseMenu.DrawDebug`), reshaped to the user's word ("simple,
+  not every dial"): nine one-press actions (go to the village, the forest island, the open sea; the time of day:
+  dawn, noon, dusk, night; a storm in 10 minutes) and Advanced, a second page with every job of the debug panel (the
+  panel and frame times, the jumps, time faster, the hour, the wind by hand, every pace setting, left and right
+  changing a value). Up and down choose, south takes, east goes back a page; a row that moves you shuts the menu
+  first. F2 still opens the panel. "A raft of my own" is left off (the dock's bell, B255).
 - Proved: `node tools/debug-menu.mjs --film docs/backlog/pictures/B249`, with a gamepad made by the Input System
   (`InputSystem.AddDevice<Gamepad>`, no hands on a real one): Start opens the menu, the d-pad goes down to Debug,
-  south opens the page (47 rows with the jumps), south shows the panel, right twice makes time x3 and left puts it
-  back to x1, right twice moves the hour 10:00 to 11:00, right on the wind makes it 2 to 3 by hand and south gives
-  it back to the weather, east goes back a page, Start shuts it; then down to "Jump to the open sea" and south: the
-  menu shut and the raft jumped 12771 m. 0 errors in the console. Film and stills in `docs/backlog/pictures/B249/`.
+  south opens it: nine actions and Advanced, no dial; south on "Time: noon" shuts the menu with the hour 12.00;
+  Advanced: south shows the panel, right twice makes time x3 and left x1, right on the wind 2 to 3 by hand and south
+  gives it back to the weather; east twice back to the first page, Start shuts it; then Debug, "Go to the open sea",
+  south: the menu shut and the raft jumped 12771 m. 0 errors. Film and stills in `docs/backlog/pictures/B249/`.
 - Layers: lint; compile; the tool above; the batch's (below).
-- Not proved: a real controller in the user's hands (the pad here is the Input System's own, pressed by script);
-  how the page reads at a sofa's distance is the user's.
+- Not proved: a real controller in the user's hands (the pad here is the Input System's own, pressed by script).
+  The pace's dials are still in the game, behind Advanced (the spec's second choice); they can also be set from the
+  command line (`-fog-days` and the rest, `weather-and-storms.md`).
 - Found on the way: the menu stops Unity's capture clock (`GameClock.Hold` sets `captureDeltaTime` to 0), so a film
   that steps by `captureFramerate` stops when the menu opens; `debug-menu.mjs` films every other frame instead.
 - For the user: none.

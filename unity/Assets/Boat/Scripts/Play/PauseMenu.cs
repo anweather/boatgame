@@ -24,7 +24,7 @@ public class PauseMenu : MonoBehaviour
     public static ISaveStore Store => new FileSaveStore(Application.persistentDataPath);
     public static readonly ISaveFormat Format = new UnitySaveJson();
 
-    enum Page { Main, Together, Keys, Code, Settings, Debug }
+    enum Page { Main, Together, Keys, Code, Settings, Debug, Advanced }
 
     // A row of the Settings page: its word, how to read and set its value, its range and a step for the keys
     // and the pad (left and right), and whether it is a two-way toggle.
@@ -174,7 +174,7 @@ public class PauseMenu : MonoBehaviour
     public void Side(int way)
     {
         if (page == Page.Settings && chosen < rows.Count && way != 0) Nudge(rows[chosen], way);
-        if (page == Page.Debug && debugRows != null && chosen < debugRows.Count && way != 0) debugRows[chosen].side?.Invoke(way);
+        if ((page == Page.Debug || page == Page.Advanced) && debugRows != null && chosen < debugRows.Count && way != 0) debugRows[chosen].side?.Invoke(way);
     }
 
     void Update()
@@ -229,6 +229,7 @@ public class PauseMenu : MonoBehaviour
     public void Back()
     {
         if (page == Page.Code) page = Page.Together;
+        else if (page == Page.Advanced) page = Page.Debug;
         else if (page != Page.Main) page = Page.Main;
         else Show(false);
         chosen = 0;
@@ -397,7 +398,7 @@ public class PauseMenu : MonoBehaviour
         const float wide = 420f;
         float x = (Screen.width - wide) * 0.5f, y = Mathf.Max(40f, Screen.height * 0.5f - 250f);
         GUILayout.BeginArea(new Rect(x, y, wide, Screen.height - y - 20f));
-        GUILayout.Label(page == Page.Main ? "Boat" : page == Page.Keys ? "Keys" : page == Page.Settings ? "Settings" : page == Page.Debug ? "Debug" : "Play together", title);
+        GUILayout.Label(page == Page.Main ? "Boat" : page == Page.Keys ? "Keys" : page == Page.Settings ? "Settings" : page == Page.Debug ? "Debug" : page == Page.Advanced ? "Advanced" : "Play together", title);
         GUILayout.Space(14f);
 
         if (page == Page.Main)
@@ -445,7 +446,7 @@ public class PauseMenu : MonoBehaviour
             GUILayout.EndArea();
             return;
         }
-        else if (page == Page.Debug)
+        else if (page == Page.Debug || page == Page.Advanced)
         {
             DrawDebug();
             GUILayout.EndArea();
@@ -522,7 +523,7 @@ public class PauseMenu : MonoBehaviour
 
     void DrawDebug()
     {
-        debugRows = DebugMenu.Rows();
+        debugRows = page == Page.Advanced ? DebugMenu.AdvancedRows() : DebugMenu.Rows(() => { page = Page.Advanced; chosen = 0; });
         int total = debugRows.Count + 1;
         if (chosen >= total) chosen = total - 1;
         int first = Mathf.Clamp(chosen - DebugRowsSeen / 2, 0, Mathf.Max(0, total - DebugRowsSeen));
@@ -530,7 +531,7 @@ public class PauseMenu : MonoBehaviour
         {
             bool back = i == debugRows.Count;
             var row = back ? null : debugRows[i];
-            System.Action act = back ? () => { page = Page.Main; chosen = 0; } : () => DebugTake(row);
+            System.Action act = back ? () => { page = page == Page.Advanced ? Page.Debug : Page.Main; chosen = 0; } : () => DebugTake(row);
             items.Add((back ? "Back" : row.label, act));
             if (i < first || i >= first + DebugRowsSeen) continue;
             GUILayout.BeginHorizontal();

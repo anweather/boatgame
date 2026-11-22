@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The menu's Debug page (B249): every job of the debug panel (F2) as a row a controller reaches with the stick
-// and works with its buttons: the south button takes a row, left and right change its value.
+// The menu's Debug page (B249): a few plain actions, one press each (go to a place, a time of
+// day, a storm in 10 minutes), and behind Advanced every job of the debug panel (F2) as a row a controller reaches
+// with the stick and works with its buttons: the south button takes a row, left and right change its value.
 public static class DebugMenu
 {
     public sealed class Row
@@ -20,7 +21,33 @@ public static class DebugMenu
 
     static string Shown(bool on) => on ? "shown" : "hidden";
 
-    public static List<Row> Rows()
+    public static readonly (string name, float hour)[] Hours = { ("dawn", 6f), ("noon", 12f), ("dusk", 18.5f), ("night", 23f) };
+
+    public static List<Row> Rows(System.Action advanced)
+    {
+        rows.Clear();
+        var cast = Castaway.Instance;
+        if (cast != null && cast.CanSkip)
+        {
+            Add("Go to the village", cast.SkipToVillage, shuts: true);
+            Add("Go to the forest island", cast.SkipToForest, shuts: true);
+            Add("Go to the open sea", cast.SkipToOpenSea, shuts: true);
+        }
+        var sky = Sky.Instance;
+        if (sky != null)
+            foreach (var (name, hour) in Hours)
+            {
+                float to = hour;
+                Add("Time: " + name, () => sky.ShiftHour(Mathf.DeltaAngle(sky.hour * 15f, to * 15f) / 15f), shuts: true);
+            }
+        var cam = Camera.main;
+        if (cam != null && sky != null && GameClock.SourceKind != GameClock.Kind.Host)
+            Add("A storm in 10 minutes", () => WeatherAhead.StormIn(sky.seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f), shuts: true);
+        Add("Advanced", advanced);
+        return rows;
+    }
+
+    public static List<Row> AdvancedRows()
     {
         rows.Clear();
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -28,8 +55,6 @@ public static class DebugMenu
         if (hud != null) Add("Debug panel: " + Shown(hud.show), () => hud.show = !hud.show, _ => hud.show = !hud.show);
         var meter = Object.FindFirstObjectByType<FrameMeter>();
         if (meter != null) Add("Frame times: " + Shown(meter.show), () => meter.show = !meter.show, _ => meter.show = !meter.show);
-        if (OwnRafts.Instance != null && OwnRafts.Instance.rafts.Length > 0 && Sailor.Mine != null)
-            Add("A raft of my own", OwnRafts.Instance.Ask, shuts: true);
         Places();
         Clock(inv);
         Wind();
