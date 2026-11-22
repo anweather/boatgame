@@ -49,13 +49,18 @@ float4 _CloudWind;        // x, z: how far the clouds have drifted (m); y: how f
 float4 _RainFall;
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
-float _SeaHidesBelow;
+float _SeaLevel;
 float3 _SunDirection, _SunColor;
 float _SunDisc;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
 #include "Air.hlsl"
 #define Earth WorldShell()
+
+bool UnderTheHorizon(float3 d)
+{
+    return d.y < -HorizonDip(EyeOver(_SeaLevel));
+}
 static const float LowSunBody = 0.35;
 static const float MaxDistance = 60000.0;
 static const int EmptyBeforeStriding = 4;

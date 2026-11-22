@@ -335,12 +335,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   Since B185 only under rain or a storm (`wet`: the region's storm or the rain sheet over the camera, full at 0.3,
   `WetDeckHazeFull`); under a dry grey sheet the haze in front is `DryDeckHaze` (0.12) of that, so by day the clouds
   carry down toward the horizon instead of ending on an even grey band (`docs/backlog/pictures/B185/`).
-  **The thin strip left (B199)** was the far sea past the sea's mesh, which the sky draws as the haze just over the
-  horizon (`Sky.shader`'s `hazeOnly` band, the sky at `HazeSeenAt`): it took the sky's own colour there but not the
-  clouds, so under a grey sheet it was the deck's flat grey under the clouds' lighter haze. It now takes the clouds
-  traced at that height too, and the few directions below level that still see over the sea's horizon are drawn as
-  the sky just over it (`OverSeaSeenAt`). `docs/backlog/pictures/B199/` (at 600 km; at the earth's 6,371 km the
-  clouds end 60 km off, `MaxDistance`, about a degree over the horizon, and the band under them stays).
+  The thin strip B199 gave clouds is gone since F04 (below).
 - **The fog's colour** (the far sea, `Sky.cs`) is dimmed the same way by the gloom where the camera is
   (`SkyFigures.FogDimmed`: `UnderDeck(gloom)` in linear light, or B123's `MurkDarkest` at a great storm's
   heart, whichever is darker; never both).
@@ -354,23 +349,16 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   to `DeckAlongTop` (0.4, about 24 degrees up). Before, where a sample crossed the base (about 3.5, 7, 14
   and 27 degrees up) and at 0.4 the sky stepped from the deck's grey to the clear air: hard grey arcs across
   the sky under a patchy deck (`tools/sky-break-views.txt`'s pictures before B138).
-- **The sea's far edge** (`Sea.shader`, `IntoHorizonHaze`): the sea near the horizon line is mixed toward the
-  haze along that line of sight by what the air hides where the line meets the curved sea (B167, "The air"; before,
-  everything within 0.7 degrees of the line), so the sea meets the sky without a step in thick air and with a sharp
-  line in clear air. The haze is read from the camera's
-  picture `HorizonHazeBelow` (0.004 rad) under the horizon line on the same bearing (the fog's colour where
-  that is off the screen or behind land): there, hidden behind the sea, the skybox draws only the air
-  (B139, `Sky.shader`, `UnderSeaHorizon`, from 0.0005 to 0.008 rad under the line, for the game's camera):
-  the sky as it is 0.004 rad over the horizon, its deck grey, fog and murk, the low sun's rays, and the
-  rain between the eye and the sea's horizon (`AirToSeaHorizon`, 12 steps out to `sqrt(2 h R)`), but no
-  cloud, no rain beyond the horizon, no sun's disc, moon or stars. That band is drawn even where the sky leaves
-  black what the sea will cover (`_SeaHidesBelow`, `CloudFeature.SeaHidesBelow`): before B178 the black came first,
-  and with the camera low against the waves the band fell inside it, so the sea's far edge took black from it and a
-  dark broken line ran along the horizon, most while the view moved (`docs/backlog/pictures/B178/`). Since B192 the sky there is
-  not black but the haze dimmed (`SeaHiddenShade`, 0.55 of `unity_FogColor`), so any gap in the sea (a fold, a seam, a
-  frame the sea lags) shows a dark grey-blue, not a black hole in the waves (`docs/backlog/pictures/B192/`). Before B139 it was the sky drawn over the
-  horizon, so a far rain shaft standing there was copied into the water as a dark block with hard sides (the
-  user's noon frame from the raft, `docs/backlog/pictures/B139/`).
+- **Under the horizon the sky is the far haze (F04, D20).** Every direction under the horizon line (`UnderTheHorizon`,
+  `SkyCommon.hlsl`: lower than `HorizonDip` from the eye over the sea) is drawn as `FarHaze` on its bearing ("The far
+  haze", below), for every camera, and the cloud pass traces nothing more than 0.02 rad under the line
+  (`CloudPass.shader`, `CloudsUnderTheHorizon`). The sky's murk, fog and the storm's shield grey toward the far haze on
+  the pixel's bearing, not toward one fog colour. Gone with it: the dark fill under the line that the sea was trusted
+  to cover (`_SeaHidesBelow`, `CloudFeature.SeaHidesBelow`, the 0.55 haze since B192, black before), the thin strip
+  under the line drawn only for the sea to copy (B139's `UnderSeaHorizon`, its rain to the horizon, B178's order,
+  B199's clouds in it) and the directions just below level drawn as the sky over it (`OverSeaSeenAt`). A gap in the
+  sea now shows the haze it stands in front of, never a dark or black shape (B178, B192). The pictures with the sea not
+  drawn: `tools/horizon-nosea-views.txt` (`layer=nosea`), `docs/backlog/pictures/F04/`.
 - `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
@@ -455,8 +443,8 @@ the core at 256 bearings), and `AiredToward(colour, place)` hazes toward it. Sin
 the forest's far rain and the fog wall (its grey from the haze behind it, `_FogWallBright`) ask it. `FarHazeTests`: the
 ring, between its bearings, is the sky's own sum 0.06 degrees over the horizon within 2 of 255 a channel at 16
 bearings and 8 hours in fair, grey and storm-edge weather (64 bearings left 5 of 255 by the setting sun). Lint
-(`tools/lib/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`; `Sky.shader` (until F04) and `Sea.shader` (until F06)
-are warnings.
+(`tools/lib/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`; `Sea.shader` (until F06) is
+a warning.
 
 ## Fog as it looks (B66)
 

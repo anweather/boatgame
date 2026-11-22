@@ -55,6 +55,8 @@ Shader "Hidden/Boat/Cloud Pass"
                 float rays : SV_Target1;
             };
 
+            static const float CloudsUnderTheHorizon = 0.02;
+
             Traced Trace(Varyings i)
             {
                 Traced o;
@@ -63,7 +65,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
                 o.clouds = float4(0.0, 0.0, 0.0, 1.0);
                 o.rays = 1.0;
-                if (d.y < _SeaHidesBelow - 0.02) return o;
+                if (UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0))) return o;
                 float3 sun = normalize(_SunDirection);
                 // Jimenez's interleaved gradient noise, moved on each frame.
                 float2 pixel = whole + 0.5 + _CloudFrame * 5.588238;

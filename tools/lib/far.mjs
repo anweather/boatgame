@@ -5,7 +5,6 @@ export const fogColour = /\bunity_FogColor\b/;
 const declared = /^\s*(?:float|half)4\s+unity_FogColor\s*;/;
 
 export const waiting = new Map([
-  ['unity/Assets/Boat/Shaders/Sky.shader', 'F04'],
   ['unity/Assets/Boat/Shaders/Sea.shader', 'F06'],
 ]);
 

@@ -130,27 +130,8 @@ Shader "Boat/Sky"
             };
 
             float4 _FogLook;
-            float _SeaLevel;
             static const float MurkDepth = 0.4;
-            static const float UnderSeaFrom = 0.0005, UnderSeaTo = 0.008, HazeSeenAt = 0.004, OverSeaSeenAt = 0.0005;
-            static const int RainToHorizonSteps = 12;
-            static const float SeaHiddenShade = 0.55;
             static const float DryDeckHaze = 0.12, WetDeckHazeFull = 0.3;
-
-            float SeaHeight() { return EyeOver(_SeaLevel); }
-
-            bool UnderSeaHorizon(float3 d)
-            {
-                float dip = HorizonDip(SeaHeight());
-                return _CloudsFromPass > 0.5 && d.y < -dip - UnderSeaFrom && d.y > -dip - UnderSeaTo;
-            }
-
-            float4 AirToSeaHorizon(float3 d, float2 uv, bool inside, float3 air)
-            {
-                float4 rain = RainWithin(d, 0.5, HorizonAway(SeaHeight()), RainToHorizonSteps, air);
-                if (inside) rain.a *= RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
-                return rain;
-            }
             static const float BreakHazeInFront = 0.6, BreakHazePhase = 0.8;
 
             Varyings Vert(Attributes v)
@@ -164,10 +145,8 @@ Shader "Boat/Sky"
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 d = normalize(i.direction);
-                bool hazeOnly = UnderSeaHorizon(d);
-                if (_CloudsFromPass > 0.5 && d.y < _SeaHidesBelow && !hazeOnly) return half4(unity_FogColor.rgb * SeaHiddenShade, 1.0);
-                if (hazeOnly) d = normalize(float3(normalize(d.xz + float2(1e-6, 0.0)), HazeSeenAt).xzy);
-                else if (_CloudsFromPass > 0.5 && d.y < OverSeaSeenAt) d = normalize(float3(normalize(d.xz + float2(1e-6, 0.0)), OverSeaSeenAt).xzy);
+                half3 haze = FarHaze(d);
+                if (UnderTheHorizon(d)) return half4(haze, 1.0);
                 float3 sun = normalize(_SunDirection);
                 // Under a storm or a grey sheet the whole sky is duller.
                 float4 here = Region(_WorldSpaceCameraPos.xz);
@@ -178,23 +157,14 @@ Shader "Boat/Sky"
                 float breaks = SunBreaksThrough(sun);
                 float open = breaks * TowardSunLobe(d, sun) * (1.0 - beyond);
                 float shut = 1.0 - open;
-                float3 atmos = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun, hazeOnly ? 0.0 : _SunDisc);
+                float3 atmos = Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun, _SunDisc);
                 float3 air = ShadedByDeck(atmos, under * shut);
-                float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, Night(d, air, hazeOnly ? 0.0 : 1.0))) * lerp(1.0, 0.55, gloom * shut), DeckGrey(atmos), deck * shut);
+                float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, Night(d, air, 1.0))) * lerp(1.0, 0.55, gloom * shut), DeckGrey(atmos), deck * shut);
                 float4 c;
                 float bands = 1.0;
                 bool inside;
                 float2 uv = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
-                [branch] if (hazeOnly)
-                {
-                    c = AirToSeaHorizon(d, uv, inside, air);
-                    if (inside)
-                    {
-                        float4 far = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0);
-                        c = float4(c.rgb + c.a * far.rgb, c.a * far.a);
-                    }
-                }
-                else if (_CloudsFromPass > 0.5 && inside)
+                [branch] if (_CloudsFromPass > 0.5 && inside)
                 {
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0); // traced at low res, kept over frames
                     bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
@@ -206,20 +176,20 @@ Shader "Boat/Sky"
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
                 }
-                sky = lerp(sky, unity_FogColor.rgb, smoothstep(0.0, MurkShieldFull, _StormMurk));
+                sky = lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk));
                 float wet = saturate(max(here.b, sheets.b) / WetDeckHazeFull);
                 float3 seen = HazeUnderDeck(c.rgb + sky * c.a, d, atmos, near * shut * lerp(DryDeckHaze, 1.0, wet));
-                [branch] if (breaks > 0.0 && !hazeOnly)
+                [branch] if (breaks > 0.0)
                     seen += SunAt(0.0, sun) * (BreakHazeInFront * breaks * saturate(1.0 - c.a) * bands * Phase(dot(d, sun), BreakHazePhase) / Phase(1.0, BreakHazePhase));
                 if (_FogLook.z > 0.0)
                 {
                     float through = exp(-_FogLook.z / max(d.y, 0.02));
-                    seen = lerp(unity_FogColor.rgb, seen, through);
+                    seen = lerp(haze, seen, through);
                 }
                 if (_StormMurk > 0.0)
                 {
                     float far = MurkDepth * _StormMurk / max(d.y, 0.02);
-                    seen = lerp(unity_FogColor.rgb, seen, exp(-far * far));
+                    seen = lerp(haze, seen, exp(-far * far));
                 }
                 return half4(seen, 1.0);
             }
