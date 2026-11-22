@@ -78,7 +78,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T46 | footing.mjs running line reads 0.84 on open ground: what does the run hit (found by B245) | S | doing | builder (mac) |  |  | `docs/backlog/T46-footing-s-running-line.md` |
 | T50 | Two players rafts 4 to 7 m apart at skip points in a calm (found by B91) | S | doing | builder (mac) |  |  | `docs/backlog/T50-two-players-apart-at-skip-points-in-a-calm.md` |
 | B250 | No error at Play start from Sky.NightSky in OnEnable (found by the Mac batch) | S | doing | builder (pc) |  |  | `docs/backlog/B250-no-errors-at-play-start.md` |
-| T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | ready | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |
+| T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | doing | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |
 | B75 | Picking up the mast and where it goes are obvious: the aim ring finds it where it lies; holding it, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
 | B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
 | B79 | Jump between the dock and the boat: a jump onto the dock from aboard, a real jump off the dock, never a dive into the dock (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B79-jump-between-dock-and-boat.md` |
