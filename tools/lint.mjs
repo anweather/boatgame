@@ -5,7 +5,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writers as globalWriters, findings as globalFindings, list as globalList } from './lib/globals.mjs';
 import { dipFindings } from './lib/dips.mjs';
-import { farFindings, bendFindings } from './lib/far.mjs';
+import { farFindings, bendFindings, screenFindings } from './lib/far.mjs';
+import { readRows, layerOf } from './lib/layers.mjs';
 
 const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
 The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
@@ -267,6 +268,10 @@ function main() {
   const bend = bendFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...bend.errors);
   console.log(`the world's drop written in the shaders: ${bend.sums} times`);
+  const layerRows = readRows(readFileSync(join(root, 'tools', 'layers.txt'), 'utf8'));
+  const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
+  errors.push(...screen.errors);
+  console.log(`the screen read in far and sky code: ${screen.errors.length} lines; in the sea's shader: ${screen.sea.length} lines (${[...new Set(screen.sea.map((x) => x.split(' ')[1]))].join(', ')})`);
   for (const path of files) {
     const text = texts.get(path);
     if (text === undefined) continue;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { farFindings, bendFindings } from './far.mjs';
+import { farFindings, bendFindings, screenFindings } from './far.mjs';
 
 const air = ['unity/Assets/Boat/Shaders/Air.hlsl', 'half3 AiredBy(half3 c, float d) { return lerp(unity_FogColor.rgb, c, AirSeen(d)); }'];
 
@@ -26,4 +26,14 @@ test('the drop written once, in Air.hlsl, passes; a copy, or the bend asked in a
   assert.match(copy.errors[1], /written 2 times/);
   assert.equal(bendFindings([drop, ['unity/Assets/Boat/Scripts/Sea/Sea.cs', 'float d = x * x / (2f * radius);']]).errors.length, 1);
   assert.deepEqual(bendFindings([drop, ['unity/Assets/Boat/Scripts/Sea/SphereWorld.cs', 'public float Drop(float d, float h) => d * d / (2f * radius);']]).errors, []);
+});
+
+test('a far or sky shader that reads the screen fails; the sea screen reads are listed by function', () => {
+  const layer = (p) => (p.endsWith('Sea.shader') ? ['near', 'far'] : p.endsWith('Sky.shader') ? ['sky'] : ['far']);
+  const sky = screenFindings([['unity/Assets/Boat/Shaders/Sky.shader', 'half4 Frag(V i)\n{\n  half3 c = SampleSceneColor(uv);\n}']], layer);
+  assert.equal(sky.errors.length, 1);
+  assert.match(sky.errors[0], /Sky\.shader:3: the screen read in far or sky code/);
+  const sea = screenFindings([['unity/Assets/Boat/Shaders/Sea.shader', 'half4 Mirrored(float3 f)\n{\n  x = SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, s, uv, 0);\n}']], layer);
+  assert.deepEqual(sea, { errors: [], sea: ['3 Mirrored'] });
+  assert.deepEqual(screenFindings([['unity/Assets/Boat/Shaders/Air.hlsl', '#include "DeclareDepthTexture.hlsl"']], layer).errors, []);
 });

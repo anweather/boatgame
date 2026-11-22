@@ -118,7 +118,6 @@ Shader "Boat/Sea"
             static const float FarWhiteMost = 0.35;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35, ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4, ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
             static const float3 ThroughGreenAbsorbs = float3(0.05, 0.0, 0.2);
-            static const float HorizonHazeBelow = 0.004, HorizonLandFrom = 1500.0, HorizonMirrorOver = 0.0003, SeaEdgeHazedFrom = 4000.0, SeaEdgeHazedTo = 5800.0;
             float4 _SeaStreakA, _SeaStreakB;
             float4 _SeaCalmBy[64];
             float4 _SeaCalm, _SeaCalmWay;
@@ -393,47 +392,6 @@ Shader "Boat/Sea"
             #endif
                 if (!open) return 0.0;
                 return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb, inside);
-            }
-
-            float2 HorizonUV(float3 dir, float3 p, float2 screen, out bool onScreen)
-            {
-                float3 far = _WorldSpaceCameraPos + normalize(dir) * 50000.0;
-                onScreen = LinearEyeDepth(far, GetWorldToViewMatrix()) >= 1.0;
-                float2 uv = ComputeNormalizedDeviceCoordinates(far, GetWorldToHClipMatrix());
-                if (ScreenFlipped(p, screen)) uv.y = 1.0 - uv.y;
-                onScreen = onScreen && all(uv >= 0.0) && all(uv <= 1.0);
-                return uv;
-            }
-
-            half3 IntoHorizonHaze(half3 color, float3 p, float2 screen)
-            {
-                float3 view = normalize(p - _WorldSpaceCameraPos);
-                float height = EyeOver(_SeaLevel);
-                float dip = HorizonDip(height);
-                float under = max(-view.y - dip, 0.0);
-                float met = SeaMetBy(-view.y, height);
-                float share = max(met > 0.0 ? 1.0 - AirSeen(met) : 1.0, smoothstep(SeaEdgeHazedFrom, SeaEdgeHazedTo, length(p.xz - _WorldSpaceCameraPos.xz)));
-                if (share < 0.01) return color;
-                float level = max(length(view.xz), 1e-4);
-                bool onScreen;
-                float2 uv = HorizonUV(float3(view.x / level, -dip - HorizonHazeBelow, view.z / level), p, screen, onScreen);
-                if (!onScreen) return lerp(color, unity_FogColor.rgb, share);
-                float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
-            #if UNITY_REVERSED_Z
-                bool open = raw <= 1e-6;
-            #else
-                bool open = raw >= 1.0 - 1e-6;
-            #endif
-                half3 sky = open ? SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb : unity_FogColor.rgb;
-                bool mirrored;
-                float2 above = HorizonUV(float3(view.x / level, -dip + under + HorizonMirrorOver, view.z / level), p, screen, mirrored);
-                if (mirrored)
-                {
-                    float land = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, above, 0).r;
-                    if (LinearEyeDepth(land, _ZBufferParams) > HorizonLandFrom && LinearEyeDepth(land, _ZBufferParams) < _ProjectionParams.z * 0.999)
-                        sky = SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, above, 0).rgb;
-                }
-                return lerp(color, sky, share);
             }
 
             half3 WithoutStars(float2 uv, half3 here, float aside)
@@ -891,7 +849,7 @@ Shader "Boat/Sea"
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
-                half3 drawn = IntoHorizonHaze(Aired(color, p), p, screen);
+                half3 drawn = AiredToward(color, p);
                 return half4(lerp(SampleSceneColor(screen), drawn, wetShown), 1.0);
             }
             ENDHLSL

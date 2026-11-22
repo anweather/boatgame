@@ -525,23 +525,17 @@ In `Sea.shader`, looks only:
   lower in the water than at the next and the count from 2 to 25 degrees
   moves with it (B90: 0.79 to 1.00 of the sky's from moment to moment). The far lightning:
   `node tools/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`.
-- **The far edge meets the sky (B127, B139, B167).** The water near the horizon is mixed toward the haze along that line
-  of sight by as much as the air hides at the distance where that line meets the curved sea (`SeaMetBy`, `sqrt(2 h R)`
-  at the horizon, `1 - AirSeen`; B167: before, by the angle under the horizon, 0.7 degrees, whatever the air), so in
-  clear air the horizon is a sharp line and in damp air, rain and fog a soft one; the haze is
-  line of sight (`IntoHorizonHaze`, read from the camera's picture just under the horizon line on the same
-  bearing, where the skybox draws only the air and the rain nearer than the horizon, never a cloud or a far
-  rain shaft; the fog's colour where that is off the screen or behind land), so there is no step
-  between the sea and the sky and nothing is mirrored into it. The scene's fog does not reach the drawn sea (B127 drew the sea's fog share as a colour: nothing,
-  at every distance; why is not known), so before this the far edge stayed the water's own colour. More: `sky-and-light.md`, "The horizon under a deck".
-- **One air for the water and the land (B164).** Where the far air is set (`_FarAir`, from `Air` by `AirInPlay`) the sea is
-  hazed by it (`Aired` from `Air.hlsl`), as the islands' ground and far shapes are, so water and
-  land at the same distance in the same air take the same haze. **Far land in the water:** within the horizon haze, the
-  water reflects what stands over the horizon on its bearing (sampled `HorizonMirrorOver` above the mirrored angle): if
-  that is land farther than `HorizonLandFrom` (1.5 km), the water there takes the land's drawn colour rather than the
-  haze's, so a far island meets a darker reflection of itself, not a pale band. Toward the sea mesh's edge
-  (`SeaEdgeHazedFrom` 4 km to `SeaEdgeHazedTo` 5.8 km off) the water goes into the horizon haze, so from high ground
-  (the forest island's peak) the mesh's edge does not show. `tools/far-islands-views.txt` (with `sky.mjs`).
+- **The far sea is hazed by its own distance (F06, D20).** The sea's last step is `Air.hlsl`'s `AiredToward`: the
+  water's own colour, at every distance, is drawn toward the far haze on its bearing (`FarHaze`, `sky-and-light.md`
+  "The far haze") by what the air leaves at its distance from the eye in three dimensions (`AirSeen`), as the land is.
+  Its far edge is the bent sea's own edge at the true horizon (F05), so a crest standing against the sky is the sea's
+  own colour, hazed, and a near thing in front of the horizon changes nothing behind it. Gone: the copy of the
+  picture just under the horizon on the pixel's bearing (`IntoHorizonHaze`, B127, B139, B167), its fall-back to the
+  fog colour off the screen or behind a near thing (B239's flat grey), its open-sky depth test, the far land copied
+  into the water over it (`HorizonMirrorOver`, `HorizonLandFrom`) and the forced haze toward the old mesh's edge
+  (`SeaEdgeHazedFrom` and `To`, 4 to 5.8 km). The sea's screen reads left (12 lines, 16 before; lint lists them by
+  function): seeing through near water, the wash at the shore, and the reflections found on the screen (the sharp
+  sky and the stars on calm water, with their own open-sky depth test, and things mirrored), for F11 to F14.
 
 ## The surf (B06)
 
