@@ -13,6 +13,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | ready | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
 | T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
 | T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
 | T42 | The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user) | M | done | builder (pc) | T44, T43 |  | `docs/backlog/T42-the-nightly-run.md` |
@@ -57,6 +58,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| B258 | Seated at the oars, the thighs clear of the cross beam (the body guard fails at random) | S | ready | builder (mac) |  |  | `docs/backlog/B258-the-seated-oars-clear-of-the-beam.md` |
 | B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | done | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
 | B253 | An autopilot on the boat: a peg by the tiller that holds the heading (the user) | S | done | builder (pc) |  |  | `docs/backlog/B253-an-autopilot.md` |
 | B254 | The world own switches: a gong for the time of day, a storm shrine, a calm stone (the user) | M | done | builder (pc) |  |  | `docs/backlog/B254-the-world-s-own-switches.md` |

@@ -9,6 +9,8 @@
     { "id": "later", "name": "Later" }
   ],
   "tasks": [
+    { "id": "B258", "name": "Seated at the oars, the thighs clear of the cross beam (the body guard fails at random)", "group": "M1", "size": "S", "status": "ready", "who": "builder", "lane": "mac", "needs": [], "spec": "docs/backlog/B258-the-seated-oars-clear-of-the-beam.md" },
+    { "id": "T51", "name": "The tied guard checks the rope reach over time, not one moment (fails at random)", "group": "process", "size": "S", "status": "ready", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/T51-the-tied-guard-reads-the-rope.md" },
     { "id": "T44", "name": "Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user)", "group": "process", "size": "M", "status": "done", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/T44-guards.md" },
     { "id": "T43", "name": "Golden views: the look the user approved, compared each night and each batch (the user)", "group": "process", "size": "M", "status": "done", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/T43-golden-views.md" },
     { "id": "T42", "name": "The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user)", "group": "process", "size": "M", "status": "done", "who": "builder", "lane": "pc", "needs": ["T44", "T43"], "spec": "docs/backlog/T42-the-nightly-run.md" },
