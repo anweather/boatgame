@@ -254,9 +254,10 @@ MonoBehaviour:
     mastForward: 0.3
     squareSail: 1
     mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 29de98b479e60dc44b1cb7297d10676d, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 91b8feb68eb6d54428d39bbd51cfe94a, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  hullMaterial: {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
+  sailMaterial: {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  trimMaterial: {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
   stowedAtStart: 0
@@ -685,9 +686,10 @@ MonoBehaviour:
     mastForward: 0.3
     squareSail: 1
     mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 29de98b479e60dc44b1cb7297d10676d, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 91b8feb68eb6d54428d39bbd51cfe94a, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  hullMaterial: {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
+  sailMaterial: {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  trimMaterial: {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
   stowedAtStart: 1
@@ -1195,9 +1197,10 @@ MonoBehaviour:
     mastForward: 0.9
     squareSail: 0
     mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 768d22775783aff4395c034e7d0980c0, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 91b8feb68eb6d54428d39bbd51cfe94a, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  hullMaterial: {fileID: 2100000, guid: af5c0c50cfacf3f408ad48e0733c24ee, type: 2}
+  sailMaterial: {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  trimMaterial: {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
   stowedAtStart: 1
@@ -1445,9 +1448,10 @@ MonoBehaviour:
     mastForward: 0.3
     squareSail: 1
     mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 29de98b479e60dc44b1cb7297d10676d, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 91b8feb68eb6d54428d39bbd51cfe94a, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  hullMaterial: {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
+  sailMaterial: {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  trimMaterial: {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
   stowedAtStart: 1
@@ -1957,9 +1961,10 @@ MonoBehaviour:
     mastForward: 0.3
     squareSail: 1
     mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 29de98b479e60dc44b1cb7297d10676d, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 91b8feb68eb6d54428d39bbd51cfe94a, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  hullMaterial: {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
+  sailMaterial: {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  trimMaterial: {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
   stowedAtStart: 1
@@ -2693,9 +2698,10 @@ MonoBehaviour:
     mastForward: 0.4
     squareSail: 0
     mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 768d22775783aff4395c034e7d0980c0, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 91b8feb68eb6d54428d39bbd51cfe94a, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  hullMaterial: {fileID: 2100000, guid: af5c0c50cfacf3f408ad48e0733c24ee, type: 2}
+  sailMaterial: {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  trimMaterial: {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
   stowedAtStart: 0
@@ -2972,9 +2978,10 @@ MonoBehaviour:
     mastForward: 0.4
     squareSail: 0
     mastStrength: 0
-  hullMaterial: {fileID: 2100000, guid: 768d22775783aff4395c034e7d0980c0, type: 2}
-  sailMaterial: {fileID: 2100000, guid: 91b8feb68eb6d54428d39bbd51cfe94a, type: 2}
-  trimMaterial: {fileID: 2100000, guid: 6b14bf6d8632e4f479ccfc6dadc2aa63, type: 2}
+  hullMaterial: {fileID: 2100000, guid: af5c0c50cfacf3f408ad48e0733c24ee, type: 2}
+  sailMaterial: {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  trimMaterial: {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
   stowedAtStart: 0
@@ -3135,7 +3142,7 @@ MonoBehaviour:
   idle: {fileID: -3100369314251171874, guid: 12e52e465ed793a4d801955e9f964a82, type: 3}
   walk: {fileID: 1657602633327794031, guid: 8269a9f8cf495034c817722ac21f309f, type: 3}
   run: {fileID: 6564411413370888346, guid: 16114d403eabb53438de032c6f0d1deb, type: 3}
-  cloth: {fileID: 2100000, guid: 1d74fcfff1f858e4db931be4bdcb88a5, type: 2}
+  cloth: {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
   straw: {fileID: 2100000, guid: be3c32d0571b7314588253fa42affd8f, type: 2}
 --- !u!1 &8464971134265000
 GameObject:
@@ -3230,9 +3237,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f03a2c71010f15846a160a55f6bb39ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Castaway
-  bark: {fileID: 2100000, guid: 29de98b479e60dc44b1cb7297d10676d, type: 2}
-  cloth: {fileID: 2100000, guid: 1d74fcfff1f858e4db931be4bdcb88a5, type: 2}
-  wood: {fileID: 2100000, guid: 9a8000d0ed09eeb408e2e6226b62842f, type: 2}
+  bark: {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
+  cloth: {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
+  wood: {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
   seed: 1
 --- !u!114 &8668016970556003
 MonoBehaviour:
@@ -3302,6 +3309,9 @@ MonoBehaviour:
   - {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
   - {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
   - {fileID: 2100000, guid: 825465f89e1a19f4d96aac73601849e6, type: 2}
+  - {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  - {fileID: 2100000, guid: eb8d82319adc53443b406a105b993fb1, type: 2}
+  - {fileID: 2100000, guid: 84547a2839dcf07459b12369922355af, type: 2}
 --- !u!1 &8856561664262000
 GameObject:
   m_ObjectHideFlags: 0

@@ -45,8 +45,12 @@ public class Torch : MonoBehaviour
         head.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         head.transform.localScale = new Vector3(Torches.HeadThick, Torches.HeadLong * 0.5f, Torches.HeadThick);
         var headLook = head.GetComponent<MeshRenderer>();
-        if (wrap != null) headLook.sharedMaterial = wrap;
-        headLook.material.color = new Color(0.12f, 0.09f, 0.07f);
+        if (BuildingKit.Of(KitLook.Sealed) is { } soaked) headLook.sharedMaterial = soaked;
+        else
+        {
+            if (wrap != null) headLook.sharedMaterial = wrap;
+            headLook.material.color = new Color(0.12f, 0.09f, 0.07f);
+        }
         var fire = new GameObject("Flame");
         fire.transform.SetParent(t.transform, false);
         fire.transform.localPosition = Vector3.forward * (Torches.Length * 0.5f);

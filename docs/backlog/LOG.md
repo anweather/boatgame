@@ -7606,3 +7606,21 @@ entry is in `docs/backlog/README.md`.
   the same heaps, the mould 0.00 m apart: the changed `StampRpc` on B99's path), `hands` (B230) and `shelf` (B231).
 - Bisect: nothing failed.
 - T35 (the quick run's hash): this batch's quick run gives the kept e46b1d6b317f, nothing new on it.
+## B232 The boats, the wreck and the carried things take the kit's materials (2026-11-21, Done)
+- Did: the scene's builder makes no boat material of its own any more (Wood, Dark wood, Planking, Bark, Sail cloth
+  and Sail are gone): the raft's logs are the kit's Log, the canoes' hulls and floats its Pole, the spars, oars,
+  rudder and motor its Sealed wood (now grained, not barked), every line and coil its Rope (a new `Boat.ropeMaterial`),
+  the anchor its Stone, the sail a new kit look, Sail (the kit cloth's colour and weave on the sail's own shader). The
+  wreck's `bark`, `cloth` and `wood` are the kit's Log, Cloth and FreshPlank, and with them what it lends the
+  village. The carried things take the kit's: timber Log, the mould's tub Pole, resin a new Resin look (no more a
+  copied material per lump), a flax bundle a new Flax look, a rolled sail Cloth, a torch's head Sealed. The kit's
+  cloth is drawn both sides now (it is the wraps' and the rag's). `BuildingKit.Of` finds the kit when asked before
+  the kit's own `OnEnable` (the boats are made first: their anchors fell back to a copied material).
+- Proved: `node tools/kit.mjs` now walks every boat, the wreck's parts (laid out by `Castaway.Begin`), one of each
+  loose thing and the village: 373 renderers drawn with the kit's 15 materials, the clearing's earth, the fire's glow,
+  the bilge's water and the hull's mask listed as left out on purpose; one left not from the kit, the shrine's
+  shells, which is B233's. Pictures before and after (`tools/kit-shots.mjs`, new): `docs/backlog/pictures/B232/`
+  (the raft, its deck, the motor canoe, the wreck's frame, mast, planks and rag): as before, the oars and rudder a
+  little redder (sealed), the canoe's hull a little paler, the wreck's planks now show their boards.
+- Layers: lint; compile with the scene rebuilt; the kit's check; the pictures; the batch's (below).
+- Not proved: how it looks is the user's.

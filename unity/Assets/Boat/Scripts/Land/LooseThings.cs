@@ -77,7 +77,7 @@ public class LooseThings : MonoBehaviour
         go.name = "Bundle of flax";
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = new Vector3(Flax.BundleThick, Flax.BundleThick * 0.8f, Flax.BundleLength);
-        var leaf = Islands.Instance != null ? Islands.Instance.palmLeaf : null;
+        var leaf = BuildingKit.Of(KitLook.Flax) ?? (Islands.Instance != null ? Islands.Instance.palmLeaf : null);
         if (leaf != null) go.GetComponent<MeshRenderer>().sharedMaterial = leaf;
         var x = Add(go.transform, LooseKind.Flax, Flax.BundleMass, Flax.BundleThick * 0.5f, id);
         x.Moved = true;
@@ -91,6 +91,7 @@ public class LooseThings : MonoBehaviour
 
     static Material Wood()
     {
+        if (BuildingKit.Of(KitLook.Log) is { } log) return log;
         var cast = Castaway.Instance;
         var village = Village.Instance;
         return cast != null && cast.bark != null ? cast.bark : village != null ? village.bark : null;
@@ -146,9 +147,14 @@ public class LooseThings : MonoBehaviour
         DestroyImmediate(go.GetComponent<Collider>());
         go.AddComponent<BoxCollider>().size = Vector3.one * 0.8f;
         var drawn = go.GetComponent<MeshRenderer>();
-        var wood = Wood();
-        if (wood != null) drawn.sharedMaterial = wood;
-        drawn.material.color = Amber;
+        var resin = BuildingKit.Of(KitLook.Resin);
+        if (resin != null) drawn.sharedMaterial = resin;
+        else
+        {
+            var wood = Wood();
+            if (wood != null) drawn.sharedMaterial = wood;
+            drawn.material.color = Amber;
+        }
         var x = Add(go.transform, LooseKind.Resin, Haul.ResinMass, Haul.ResinSize * 0.5f, id);
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
@@ -536,7 +542,7 @@ public class LooseThings : MonoBehaviour
         tub.transform.localScale = new Vector3(Moulds.Width, Moulds.Height * 0.5f, Moulds.Width);
         var village = Village.Instance;
         var cast = Castaway.Instance;
-        var wood = village != null && village.bark != null ? village.bark : cast != null ? cast.bark : null;
+        var wood = BuildingKit.Of(KitLook.Pole) ?? (village != null && village.bark != null ? village.bark : cast != null ? cast.bark : null);
         if (wood != null) tub.GetComponent<MeshRenderer>().sharedMaterial = wood;
         var x = Add(go.transform, LooseKind.Mould, Moulds.Mass, Moulds.Width * 0.5f, id);
         x.Body.isKinematic = true;
@@ -594,7 +600,7 @@ public class LooseThings : MonoBehaviour
         roll.transform.SetParent(go.transform, false);
         roll.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         roll.transform.localScale = new Vector3(RolledSailThick, RolledSailLength * 0.5f, RolledSailThick);
-        var cloth = Castaway.Instance != null ? Castaway.Instance.cloth : null;
+        var cloth = BuildingKit.Of(KitLook.Cloth) ?? (Castaway.Instance != null ? Castaway.Instance.cloth : null);
         if (cloth != null) roll.GetComponent<MeshRenderer>().sharedMaterial = cloth;
         var x = Add(go.transform, kind, kind == LooseKind.WovenSail ? WovenSailMass : OldSailMass, RolledSailThick * 0.5f, id);
         nextId = Mathf.Max(nextId, id + 1);

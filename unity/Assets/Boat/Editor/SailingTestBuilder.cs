@@ -109,32 +109,32 @@ public static class SailingTestBuilder
         var village = new GameObject("Village").AddComponent<Village>();
         var building = new GameObject("Building kit").AddComponent<BuildingKit>();
         building.looks = new Material[KitPalette.Looks];
+        var grain = Tex(Paint.Grain());
         building.looks[(int)KitLook.WornPlank] = Mat("Dock planks", Lit(), new Color(0.56f, 0.49f, 0.4f), smoothness: 0.08f, texture: Tex(Paint.DockPlanks()));
         building.looks[(int)KitLook.FreshPlank] = Mat("Dock boards", Lit(), new Color(0.5f, 0.42f, 0.32f), smoothness: 0.1f, texture: Tex(Paint.Planks()));
         building.looks[(int)KitLook.Log] = Mat("Village bark", Lit(), new Color(0.42f, 0.33f, 0.24f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
-        building.looks[(int)KitLook.Pole] = Mat("Kit pole", Lit(), new Color(0.55f, 0.44f, 0.32f), smoothness: 0.1f, texture: Tex(Paint.Grain()));
+        building.looks[(int)KitLook.Pole] = Mat("Kit pole", Lit(), new Color(0.55f, 0.44f, 0.32f), smoothness: 0.1f, texture: grain);
         building.looks[(int)KitLook.Rope] = Mat("Coir rope", Lit(), new Color(0.5f, 0.38f, 0.24f), smoothness: 0.02f, texture: Tex(Paint.Bark()));
         building.looks[(int)KitLook.Thatch] = Mat("Thatch", Lit(), new Color(0.74f, 0.62f, 0.36f), smoothness: 0.02f, texture: Tex(Paint.Bark()));
         building.looks[(int)KitLook.Mat] = Mat("Reed wall", Lit(), new Color(0.6f, 0.5f, 0.33f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
         building.looks[(int)KitLook.Stone] = Mat("Hearth stone", Lit(), new Color(0.38f, 0.37f, 0.35f), smoothness: 0.1f);
-        building.looks[(int)KitLook.Cloth] = Mat("Kit cloth", Lit(), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
-        building.looks[(int)KitLook.Sealed] = Mat("Sealed wood", Lit(), new Color(0.32f, 0.17f, 0.06f), smoothness: 0.35f, texture: Tex(Paint.Bark()));
+        var cloth = building.looks[(int)KitLook.Cloth] = Mat("Kit cloth", Lit(), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
+        cloth.SetFloat("_Cull", 0f);
+        building.looks[(int)KitLook.Sealed] = Mat("Sealed wood", Lit(), new Color(0.32f, 0.17f, 0.06f), smoothness: 0.35f, texture: grain);
         building.looks[(int)KitLook.Opening] = Mat("Doorway", Lit(), new Color(0.07f, 0.055f, 0.04f), smoothness: 0f);
+        var sail = building.looks[(int)KitLook.Sail] = Mat("Kit sail", Shader.Find("Boat/Sail"), cloth.GetColor("_BaseColor"), smoothness: 0.05f, texture: cloth.GetTexture("_BaseMap") as Texture2D);
+        sail.SetFloat("_Cull", 0f);
+        building.looks[(int)KitLook.Resin] = Mat("Kit resin", Lit(), new Color(0.78f, 0.45f, 0.08f), smoothness: 0.6f);
+        building.looks[(int)KitLook.Flax] = Mat("Kit flax", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
         village.earth = Mat("Trodden earth", Lit(), new Color(0.6f, 0.5f, 0.36f), smoothness: 0.02f);
         village.flame = Shader.Find("Boat/Flame");
         village.smoke = Shader.Find("Boat/Smoke");
 
-        // The boats, side by side, bows toward the island.
-        // Painted wood, bark and cloth (Paint): the hull's texture repeats every 2 m along it.
-        var grain = Tex(Paint.Grain());
-        var wood = Mat("Wood", Lit(), new Color(0.5f, 0.36f, 0.24f), smoothness: 0.2f, texture: grain);
-        var darkWood = Mat("Dark wood", Lit(), new Color(0.36f, 0.24f, 0.15f), smoothness: 0.2f, texture: grain);
-        var planking = Mat("Planking", Lit(), new Color(0.42f, 0.29f, 0.18f), smoothness: 0.2f, texture: Tex(Paint.Planks()));
-        var bark = Mat("Bark", Lit(), new Color(0.5f, 0.4f, 0.3f), smoothness: 0.05f, texture: Tex(Paint.Bark()));
-        var cloth = Mat("Sail cloth", Lit(), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
-        cloth.SetFloat("_Cull", 0f); // both sides
-        var sail = Mat("Sail", Shader.Find("Boat/Sail"), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: cloth.GetTexture("_BaseMap") as Texture2D);
-        sail.SetFloat("_Cull", 0f);
+        var wood = building.looks[(int)KitLook.Pole];
+        var darkWood = building.looks[(int)KitLook.Sealed];
+        var planking = building.looks[(int)KitLook.FreshPlank];
+        var bark = building.looks[(int)KitLook.Log];
+        var rope = building.looks[(int)KitLook.Rope];
         var bilge = Mat("Bilge water", Lit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f);
         var mask = Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white);
         // The raft alone for now (the user, 2026-11-14): the water, the weather and the effects are got
@@ -142,32 +142,32 @@ public static class SailingTestBuilder
         // (And the motor canoe beside it, Tab: the test's own, to feel the sea at speed.)
         var boats = RaftOnly ? new[]
         {
-            MakeBoat(BoatDesign.Raft, new Vector3(0f, 0f, 0f), bark, sail, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.MotorCanoe, new Vector3(7f, 0f, 0f), wood, sail, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.Canoe, new Vector3(-14f, 0f, 0f), wood, sail, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Raft, new Vector3(0f, 0f, 0f), bark, sail, darkWood, rope, bilge, mask),
+            MakeBoat(BoatDesign.MotorCanoe, new Vector3(7f, 0f, 0f), wood, sail, darkWood, rope, bilge, mask),
+            MakeBoat(BoatDesign.Canoe, new Vector3(-14f, 0f, 0f), wood, sail, darkWood, rope, bilge, mask),
         } : new[]
         {
-            MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, sail, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), bark, sail, darkWood, bilge, mask),
-            MakeBoat(BoatDesign.Longship, new Vector3(28f, 0f, -8f), planking, sail, wood, bilge, mask),
+            MakeBoat(BoatDesign.Canoe, new Vector3(0f, 0f, 0f), wood, sail, darkWood, rope, bilge, mask),
+            MakeBoat(BoatDesign.Raft, new Vector3(-22f, 0f, -4f), bark, sail, darkWood, rope, bilge, mask),
+            MakeBoat(BoatDesign.Longship, new Vector3(28f, 0f, -8f), planking, sail, wood, rope, bilge, mask),
             // A second canoe alongside the first, to lash into a catamaran with a spar (D9).
-            MakeBoat(BoatDesign.Canoe, new Vector3(3.2f, 0f, 0f), wood, sail, darkWood, bilge, mask),
+            MakeBoat(BoatDesign.Canoe, new Vector3(3.2f, 0f, 0f), wood, sail, darkWood, rope, bilge, mask),
             // An outrigger canoe: a canoe with a float lashed out to port on two booms (D9).
-            MakeBoat(Named(BoatDesign.Canoe, "Outrigger canoe"), new Vector3(-10f, 0f, 6f), wood, sail, darkWood, bilge, mask),
+            MakeBoat(Named(BoatDesign.Canoe, "Outrigger canoe"), new Vector3(-10f, 0f, 6f), wood, sail, darkWood, rope, bilge, mask),
         };
         if (RaftOnly)
         {
             boats[2].name = CanoeYard.CanoeName;
             boats[2].stowedAtStart = true;
             var floatAt = boats[2].transform.position + LashPlan.OutriggerAt(BoatDesign.Canoe);
-            var lashing = MakeBoat(BoatDesign.Float, floatAt, wood, sail, darkWood, bilge, mask).gameObject.AddComponent<LashedAtStart>();
+            var lashing = MakeBoat(BoatDesign.Float, floatAt, wood, sail, darkWood, rope, bilge, mask).gameObject.AddComponent<LashedAtStart>();
             lashing.to = boats[2];
             lashing.beams = LashPlan.OutriggerBooms;
         }
         if (!RaftOnly)
         {
             boats[3].name = "Second canoe";
-            var outrigger = MakeBoat(BoatDesign.Float, new Vector3(-12.1f, 0f, 6.2f), wood, sail, darkWood, bilge, mask);
+            var outrigger = MakeBoat(BoatDesign.Float, new Vector3(-12.1f, 0f, 6.2f), wood, sail, darkWood, rope, bilge, mask);
             var lash = outrigger.gameObject.AddComponent<LashedAtStart>();
             lash.to = boats[4];
             lash.beams = 2;
@@ -189,7 +189,7 @@ public static class SailingTestBuilder
         var ownRafts = new Boat[OwnRaftsInScene];
         for (int i = 0; i < ownRafts.Length; i++)
         {
-            ownRafts[i] = MakeBoat(BoatDesign.Raft, new Vector3(-30f - 8f * i, 0f, -20f), bark, sail, darkWood, bilge, mask);
+            ownRafts[i] = MakeBoat(BoatDesign.Raft, new Vector3(-30f - 8f * i, 0f, -20f), bark, sail, darkWood, rope, bilge, mask);
             ownRafts[i].name = OwnRafts.RaftName + " " + (i + 1);
             ownRafts[i].ownRaft = true;
             ownRafts[i].stowedAtStart = true;
@@ -297,7 +297,7 @@ public static class SailingTestBuilder
         return null;
     }
 
-    static Boat MakeBoat(BoatDesign design, Vector3 at, Material hull, Material sail, Material trim, Material water, Material mask)
+    static Boat MakeBoat(BoatDesign design, Vector3 at, Material hull, Material sail, Material trim, Material rope, Material water, Material mask)
     {
         var go = new GameObject(design.name);
         go.transform.position = at;
@@ -308,6 +308,7 @@ public static class SailingTestBuilder
         boat.hullMaterial = hull;
         boat.sailMaterial = sail;
         boat.trimMaterial = trim;
+        boat.ropeMaterial = rope;
         boat.waterMaterial = water;
         boat.maskMaterial = mask;
         return boat;

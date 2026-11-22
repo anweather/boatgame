@@ -50,6 +50,7 @@ The rest, each in its area's file:
 - `sound.mjs`, `aboard-sounds.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
 - `jump.mjs`, `looking-down.mjs` (and `own-view.cs`), `wading.mjs`, `footing.mjs`, `rest.mjs`, `view-clear.mjs`, `hurry.mjs`, `seated.mjs`, `hurry-film.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
+- `kit.mjs` and `kit-shots.mjs <folder> [boats|wreck|village|huts]` (the building kit checked in play, and a picture of each built thing): `../unity/docs/building-kit.md`.
 - `shots.mjs <folder>`: screenshots aboard each boat and from the overview
   camera; leaves Play mode stopped.
 - `python tools/sheet.py <folder>`: a contact sheet of a folder of

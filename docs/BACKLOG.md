@@ -88,7 +88,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T34 | New plant and roof shapes are built before they are first seen | S | done | builder (pc) |  |  | `docs/backlog/T34-new-shapes-built-off-the-main-thread.md` |
 | T33 | Lint: nothing that touches Unity in a field initializer | S | done | builder (pc) |  |  | `docs/backlog/T33-lint-unity-in-field-initializers.md` |
 | T31 | A rebuilt scene draws the beach view as fast as the old one | S | done | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
-| B232 | The boats, the wreck and the carried things take the kit materials (the user audit) | M | ready | builder (pc) |  |  | `docs/backlog/B232-boats-and-carried-things-from-the-kit.md` |
+| B232 | The boats, the wreck and the carried things take the kit materials (the user audit) | M | doing | builder (pc) |  |  | `docs/backlog/B232-boats-and-carried-things-from-the-kit.md` |
 | B233 | The village other built things are made of the kit parts: flax rack, loom, mast, torches, shrine, hut walls, mould tub (the user audit) | M | ready | builder (pc) | B232 |  | `docs/backlog/B233-the-village-s-other-things-from-kit-parts.md` |
 | B234 | Walk into the huts, and the huts bigger (the user) | M | ready | builder (pc) | B233 |  | `docs/backlog/B234-walk-into-the-huts.md` |
 | B235 | The low sun orange-red, still a crisp disc (the user, on H03) | S | ready | builder (pc) |  |  | `docs/backlog/B235-the-low-sun-orange-red.md` |

@@ -19,7 +19,7 @@ public class Tow : MonoBehaviour
         var go = new GameObject("Tow line");
         go.transform.SetParent(transform, false);
         line = go.AddComponent<LineRenderer>();
-        line.sharedMaterial = boat != null ? boat.trimMaterial : null;
+        line.sharedMaterial = boat != null ? boat.RopeLook : null;
         line.widthMultiplier = 0.035f;
         line.positionCount = 6;
         line.useWorldSpace = true;

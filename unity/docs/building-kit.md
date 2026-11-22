@@ -7,12 +7,13 @@ makes a material of its own. Glossary: building kit.
 ## Where it is
 
 - `Scripts/Land/KitPalette.cs` (plain, in the core): `KitLook` (WornPlank, FreshPlank, Log, Pole, Rope, Thatch,
-  Mat, Stone, Cloth, Sealed, Opening), `KitTheme` (Home, Forest), `KitPalette.Tint` (a theme's tint for a look; Home is the look as
+  Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax), `KitTheme` (Home, Forest), `KitPalette.Tint` (a theme's tint for a look; Home is the look as
   painted), `KitPalette.Of` (a colour for a look, theme and wetness), `TideLine` (0.35 m: below it wood is wet and
   dark, `WetBy`). `KitTests` (core).
 - `Scripts/Land/BuildingKit.cs` (the scene's "Building kit", made by `SailingTestBuilder`): `looks`, one painted
   material a look (Dock planks, Dock boards, Village bark, Kit pole, Coir rope, Thatch, Reed wall, Hearth stone,
-  Kit cloth, Sealed wood, Doorway); `For(look, theme, wet)` gives the look's material, a theme's or a wet one made once and kept (`Made`
+  Kit cloth (both sides drawn), Sealed wood, Doorway, Kit sail (the cloth's colour and weave on the sail's own
+  shader), Kit resin, Kit flax); `For(look, theme, wet)` gives the look's material, a theme's or a wet one made once and kept (`Made`
   lists every material the kit has given).
 - `Scripts/Land/DockDeck.cs` (plain, in the core): a plank's box whose faces take one strip of
   `Paint.DockPlanks` (16 planks, each its own tone and grain, worn pale down its middle and green at its ends), and a
@@ -37,8 +38,10 @@ makes a material of its own. Glossary: building kit.
 2. Put it together from the parts above, in world positions, on one parent `GameObject` named for it.
 3. Colliders are the structure's own (a box or capsule where it should be solid); the parts are drawn only.
 4. Nothing random (D2): any choice (a plank's strip, a stone's turn) from the island's or village's seed.
-5. Check: `node tools/kit.mjs` (Play mode) says every renderer of the village's structures draws with a material the
-   kit gave.
+5. Check: `node tools/kit.mjs` (Play mode: the wreck laid out and one of each loose thing made) says every renderer
+   of the village's structures, every boat, the wreck's parts and the carried things draws with a material the kit
+   gave; the clearing's earth, the fire's glow, the bilge's water and the hull's mask are listed as left out on purpose.
+   `node tools/kit-shots.mjs <folder> [boats|wreck|village|huts]` takes a picture of each, for before and after.
 
 ## Built from it
 
@@ -48,5 +51,12 @@ makes a material of its own. Glossary: building kit.
   (lashed at the top) and its thatch.
 - The canoe yard's trestles (B153): a bar on two pairs of splayed legs, lashed.
 - A bench by the fire: two posts in stone footings, lashed, and a plank seat.
+- The boats (B232): the raft's logs a Log, the canoes' hulls and floats a Pole, the rig's spars, oars, rudder and
+  motor Sealed, every line and coil Rope, the anchor a Stone, the sail the kit's Sail (`SailingTestBuilder` makes no
+  boat material of its own; the bilge's water and the hull's mask are not looks of a thing built).
+- The wreck (B232): `Castaway.bark`, `cloth` and `wood` are the kit's Log, Cloth and FreshPlank, so what it lends the
+  village (the new mast, the torches, the loom) is the kit's too.
+- The carried things (B232): timber a Log, the mould's tub a Pole, resin Resin, a bundle of flax Flax, a rolled sail
+  Cloth, a torch's stick a Log and its head Sealed (soaked in resin).
 - The village's own materials (`Village.thatch`, `wall`, `wood`, `bark`, `stone`) are filled from the kit when it
   builds, so what it hands on (the shrine, the loom, the flax rack, the new mast) draws with the kit's looks.

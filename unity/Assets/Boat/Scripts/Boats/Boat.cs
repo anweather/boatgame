@@ -15,7 +15,9 @@ using UnityEngine;
 public class Boat : MonoBehaviour
 {
     public BoatDesign design = BoatDesign.Canoe;
-    public Material hullMaterial, sailMaterial, trimMaterial, waterMaterial, maskMaterial;
+    public Material hullMaterial, sailMaterial, trimMaterial, ropeMaterial, waterMaterial, maskMaterial;
+
+    public Material RopeLook => ropeMaterial != null ? ropeMaterial : trimMaterial;
     public bool stowedAtStart;
     public bool ownRaft;
 
@@ -1136,7 +1138,7 @@ public class Boat : MonoBehaviour
             sheetHandle = AddHandle(look, Grip.Sheet, 0, new Vector3(beamHalf * 0.5f, 0.05f, -half + Mathf.Min(1.4f, design.length * 0.25f)));
             Part(sheetHandle.transform, "Cleat", trimMaterial, Vector3.zero, new Vector3(0.12f, 0.05f, 0.05f));
             sheetLine = sheetHandle.gameObject.AddComponent<LineRenderer>();
-            sheetLine.sharedMaterial = trimMaterial;
+            sheetLine.sharedMaterial = RopeLook;
             sheetLine.widthMultiplier = 0.02f;
             sheetLine.positionCount = 2;
             sheetLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -1146,7 +1148,7 @@ public class Boat : MonoBehaviour
                 var second = new GameObject("Other sheet");
                 second.transform.SetParent(look, false);
                 otherSheet = second.AddComponent<LineRenderer>();
-                otherSheet.sharedMaterial = trimMaterial;
+                otherSheet.sharedMaterial = RopeLook;
                 otherSheet.widthMultiplier = 0.02f;
                 otherSheet.positionCount = 2;
                 otherSheet.useWorldSpace = true;
@@ -1154,7 +1156,7 @@ public class Boat : MonoBehaviour
             }
 
             var halyard = AddHandle(look, Grip.Halyard, 0, new Vector3(0.12f, floor + 0.7f, design.mastForward));
-            Part(halyard.transform, "Line", trimMaterial, Vector3.zero, new Vector3(0.03f, 0.25f, 0.03f));
+            Part(halyard.transform, "Line", RopeLook, Vector3.zero, new Vector3(0.03f, 0.25f, 0.03f));
         }
 
         if (!design.awash)
@@ -1168,7 +1170,7 @@ public class Boat : MonoBehaviour
         Anchor.cleat = new Vector3(0f, floor + 0.3f, design.length * 0.38f);
         var post = AddHandle(look, Grip.Anchor, 0, Anchor.cleat);
         Round(post.transform, "Post", trimMaterial, new Vector3(0f, -0.12f, 0f), 0.09f, 0.4f, Quaternion.identity);
-        Round(post.transform, "Coil", trimMaterial, new Vector3(0f, -0.26f, 0f), 0.3f, 0.07f, Quaternion.identity);
+        Round(post.transform, "Coil", RopeLook, new Vector3(0f, -0.26f, 0f), 0.3f, 0.07f, Quaternion.identity);
         anchorRest = Anchor.cleat + new Vector3(Mathf.Min(0.35f, beamHalf * 0.4f), -0.14f, -0.15f);
         var stone = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         stone.name = "Anchor stone";
@@ -1176,13 +1178,17 @@ public class Boat : MonoBehaviour
         stone.transform.SetParent(look, false);
         stone.transform.localPosition = anchorRest;
         stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
-        stone.GetComponent<MeshRenderer>().sharedMaterial = trimMaterial;
-        stone.GetComponent<MeshRenderer>().material.color = new Color(0.36f, 0.35f, 0.33f);
+        if (BuildingKit.Of(KitLook.Stone) is { } kitStone) stone.GetComponent<MeshRenderer>().sharedMaterial = kitStone;
+        else
+        {
+            stone.GetComponent<MeshRenderer>().sharedMaterial = trimMaterial;
+            stone.GetComponent<MeshRenderer>().material.color = new Color(0.36f, 0.35f, 0.33f);
+        }
         anchorStone = stone.transform;
         var rope = new GameObject("Anchor line");
         rope.transform.SetParent(look, false);
         anchorLine = rope.AddComponent<LineRenderer>();
-        anchorLine.sharedMaterial = trimMaterial;
+        anchorLine.sharedMaterial = RopeLook;
         anchorLine.widthMultiplier = 0.035f;
         anchorLine.positionCount = 8;
         anchorLine.useWorldSpace = true;
@@ -1195,11 +1201,11 @@ public class Boat : MonoBehaviour
         painterRest = painterCleat + new Vector3(0f, -0.05f, -0.12f);
         painter = AddHandle(look, Grip.Painter, 0, painterRest);
         painter.carried = true;
-        Round(painter.transform, "Painter coil", trimMaterial, Vector3.zero, 0.26f, 0.06f, Quaternion.identity);
+        Round(painter.transform, "Painter coil", RopeLook, Vector3.zero, 0.26f, 0.06f, Quaternion.identity);
         var painterRope = new GameObject("Painter");
         painterRope.transform.SetParent(look, false);
         painterLine = painterRope.AddComponent<LineRenderer>();
-        painterLine.sharedMaterial = trimMaterial;
+        painterLine.sharedMaterial = RopeLook;
         painterLine.widthMultiplier = 0.03f;
         painterLine.positionCount = 6;
         painterLine.useWorldSpace = true;

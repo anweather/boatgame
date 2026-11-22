@@ -104,7 +104,9 @@ public class BuildingKit : MonoBehaviour
         return m;
     }
 
-    public static Material Of(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => Instance != null ? Instance.For(look, theme, wet) : null;
+    public static Material Of(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => Found != null ? Found.For(look, theme, wet) : null;
+
+    static BuildingKit Found => Instance != null ? Instance : Instance = FindFirstObjectByType<BuildingKit>();
 
     public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, KitTheme theme = KitTheme.Home, KitLook look = KitLook.Log)
     {
