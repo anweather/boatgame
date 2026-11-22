@@ -8597,3 +8597,16 @@ entry is in `docs/backlog/README.md`.
   (the scripted runs' build or the Editor's tests) wrote 11 of them back to the rounded values (0.37999994 for 0.38,
   ...), so T41's fix is not whole: something besides the builder rewrites `_Color` from `_BaseColor`. Left on the T41
   branch's tree, uncommitted, for when T41 is picked up again.
+## B250 No errors at Play start: Sky.NightSky (2026-11-22, Done)
+
+- Did: the night sky's star figure (the pole star and its pointers) was kept between frames with the seed and the
+  latitude it was made for. Entering Play mode reloads the scripts, and the Editor carried the seed and the latitude
+  over the reload but not the figure itself (a struct holding an array it does not keep), so the first frame found a
+  figure "already made" with no pointer stars and threw. The three fields are now never carried over a reload
+  (`[System.NonSerialized]`), so the figure is made again on the first frame. A build never reloads, so never threw.
+- Proved: Play begun in the Editor with the console cleared: before, `NullReferenceException at Sky.NightSky
+  (Sky.cs:138)` from `OnEnable`; after, none of ours (URP's own `ReflectionProbeManager` and Render Graph errors, B69,
+  remain). The figure is made by the same `NightStars.Plan(seed, latitude)` as before, so the night sky draws the same.
+- Layers: lint, compile; the batch's.
+- Not proved: a night picture beside one from before (the code that draws it did not change; the golden views of the
+  batch stand for it).

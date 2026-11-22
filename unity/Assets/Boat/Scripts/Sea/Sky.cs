@@ -602,9 +602,9 @@ public partial class Sky : MonoBehaviour
         Shader.SetGlobalFloat(id, v);
     }
 
-    NightStars.Figure figure;
-    int figureSeed = int.MinValue;
-    float figureLatitude = float.NaN;
+    [System.NonSerialized] NightStars.Figure figure;
+    [System.NonSerialized] int figureSeed = int.MinValue;
+    [System.NonSerialized] float figureLatitude = float.NaN;
 
     public NightStars.Figure Figure()
     {
