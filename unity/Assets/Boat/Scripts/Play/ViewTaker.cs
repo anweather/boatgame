@@ -10,7 +10,7 @@ public class ViewTaker : MonoBehaviour
 {
     public const int Width = 1280, Height = 720;
     public const double Clock = 2400.0;
-    public const float SettleSeconds = 2f;
+    public const float SettleSeconds = 3f;
     public const int SettleFrames = 90;
     const int OutlineLayer = 31, AloneLayer = 30;
 
@@ -19,7 +19,9 @@ public class ViewTaker : MonoBehaviour
 
     string file, folder;
     bool quit;
+    int detailAsSet;
     readonly StringBuilder log = new();
+    readonly List<string> pictures = new();
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public static void Run(string file, string folder, bool quit)
@@ -59,7 +61,7 @@ public class ViewTaker : MonoBehaviour
         if (hud != null) hud.enabled = false;
         var meter = FindFirstObjectByType<FrameMeter>();
         if (meter != null) meter.show = false;
-        int detailWas = Settings.Detail;
+        int detailWas = detailAsSet = Settings.Detail;
         float fovWas = Settings.Fov;
         float kmWas = Pace.Settings[WorldShapes.RadiusKm];
         Say($"{views.Count} views from {file}, {Screen.width}x{Screen.height} saved as {Width}x{Height}, {(Application.isEditor ? "the Editor" : "the build")}");
@@ -81,6 +83,7 @@ public class ViewTaker : MonoBehaviour
     IEnumerator Done()
     {
         var sky = Sky.Instance;
+        GameClock.Hold(false);
         GameClock.Source = null;
         if (sky != null) { sky.force = null; sky.held = null; sky.heldFog = null; sky.driveSea = true; }
         Lightning.Held = null;
@@ -118,7 +121,7 @@ public class ViewTaker : MonoBehaviour
         var cam = Camera.main;
         GameClock.Source = () => Clock;
         sky.SetHour(v.hour);
-        Settings.Detail = v.detail ?? Settings.Detail;
+        Settings.Detail = v.detail ?? detailAsSet;
         Settings.Fov = v.fov;
         Settings.Apply(false);
         WorldRadius(v.worldKm ?? WorldShapes.NewGameKm);
@@ -163,9 +166,12 @@ public class ViewTaker : MonoBehaviour
             }
             Put(v, w, yaw, m);
             if (thing != null && (v.with == "figure" || v.with == "beside")) Near(v, w);
+            bool apart = v.apart && thing != null;
+            if (apart) GameClock.Hold(true);
             yield return null;
             yield return Shot(v, name);
-            if (v.apart && thing != null)
+            Record(v, name, apart);
+            if (apart)
             {
                 Seen(thing, false);
                 yield return null;
@@ -173,6 +179,7 @@ public class ViewTaker : MonoBehaviour
                 Seen(thing, true);
                 yield return null;
                 Outline(thing, Path.Combine(folder, name + "-outline.png"));
+                GameClock.Hold(false);
             }
         }
         var c = cam.transform.position;
@@ -182,6 +189,39 @@ public class ViewTaker : MonoBehaviour
         if (thing != null && thing.name == "View figure") Seen(thing, false);
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
+    }
+
+    void Record(ViewSpec v, string name, bool apart)
+    {
+        var cam = Camera.main;
+        var sea = Sea.Instance;
+        float eyeUp = cam.transform.position.y - (sea != null ? sea.level : 0f);
+        var rows = HorizonRows(cam, WorldShapes.Now.HorizonDip(eyeUp));
+        var sun = RenderSettings.sun != null ? -RenderSettings.sun.transform.forward.y : 0f;
+        string Q(string t) => "\"" + t + "\"";
+        pictures.Add("{" + string.Join(", ",
+            "\"name\": " + Q(name), "\"view\": " + Q(v.name), "\"file\": " + Q(name + ".png"),
+            string.Format(Inv, "\"hour\": {0}, \"fov\": {1}, \"pitch\": {2}, \"eye\": {3:0.00}, \"sun\": {4:0.000}, \"world\": {5}", v.hour, cam.fieldOfView, v.pitch, eyeUp, sun, WorldShapes.Now.Radius / 1000f > 1e9f ? 0f : WorldShapes.Now.Radius / 1000f),
+            string.Format(Inv, "\"rows\": [{0:0.0000}, {1:0.0000}, {2:0.0000}]", rows.x, rows.y, rows.z),
+            "\"layer\": " + Q(v.layer), "\"with\": " + Q(v.with), "\"high\": " + (v.high ? "true" : "false"), "\"flown\": " + (v.flown ? "true" : "false"), "\"loose\": " + v.loose.ToString(Inv),
+            "\"without\": " + (apart ? Q(name + "-without.png") : "null"), "\"outline\": " + (apart ? Q(name + "-outline.png") : "null")) + "}");
+        try { File.WriteAllText(Path.Combine(folder, "pictures.json"), "[\n" + string.Join(",\n", pictures) + "\n]\n"); } catch (IOException) { }
+    }
+
+    public static Vector3 HorizonRows(Camera cam, float dip)
+    {
+        var eye = cam.transform.position;
+        float Row(float x)
+        {
+            var ray = cam.ViewportPointToRay(new Vector3(x, 0.5f, 0f)).direction;
+            ray.y = 0f;
+            if (ray.sqrMagnitude < 1e-6f) ray = cam.transform.up;
+            ray.y = 0f;
+            if (ray.sqrMagnitude < 1e-6f) return -9f;
+            var p = cam.WorldToViewportPoint(eye + ray.normalized * 1000f + Vector3.down * (1000f * dip));
+            return p.z <= 0f ? -9f : 1f - p.y;
+        }
+        return new Vector3(Row(0f), Row(0.5f), Row(1f));
     }
 
     static IEnumerator Settle(int frames, float seconds)

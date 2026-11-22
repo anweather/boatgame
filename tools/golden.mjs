@@ -22,7 +22,8 @@ node tools/golden.mjs sheet [folder] <out.jpg>
 node tools/golden.mjs approve <view|all> [folder]
     copies the taken view into docs/golden/ as the approved one: only after the user has seen and approved it`;
 
-export const limits = { mean: 3.5, p95: 14 };
+import { limits } from './lib/limits.mjs';
+export { limits };
 export const columns = ['name', 'hour', 'place', 'yaw', 'pitch', 'fov', 'weather', 'with', 'near'];
 export const viewsFile = path.join(root, 'tools', 'golden-views.txt');
 export const goldenDir = path.join(root, 'docs', 'golden');

@@ -8886,3 +8886,31 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the golden view grey-day came out with a bluer sea in one full take of five (T52's view taker: the
   grey sky's sea weather may not have settled in its 2 s; it passed in the four others).
 - For the user: none.
+
+## T53 The horizon set: 86 views of where the sea meets the sky (2026-11-22, Done)
+- Did: `tools/horizon-views.txt`, in T52's syntax: from 300 m off the dock at eye height, 8 hours (0, 5.5, 6.3, 10,
+  12, 16, 17.9, 20) by 5 weathers (fair, grey, fog 0.3, a storm's edge 12 km off, wind level 4); 6 heights (2, 15, 60,
+  250, 500 m, and 3,000 m marked `high=1`) level, 30 degrees down and straight down (85 degrees: the flown player's
+  look stops there) at noon, flown; over the home and forest islands looking 60 degrees down from 60, 300 and 500 m;
+  under the sea at 0.5, 3, 10 and 30 m (the camera there: a flown player under the sea sees no water, the audit's
+  finding); a player, a palm, a sail and a mast across the horizon at noon and sunset, rocking as on a raft in a 1 m
+  swell, three pictures each 2 s apart, with and without the thing and its outline; ten of those again at detail 0.
+  The view taker now writes `pictures.json` (each picture's horizon row at its left, middle and right, the eye's
+  height, the sun's height: what T54 judges by), holds the game's time while it takes a near thing apart, settles 3 s
+  a view (2 s let grey-day's sea come out bluer once in five), and puts the detail back between views (a view after
+  a `detail=0` one kept it). `views.mjs compare` and `sheet`.
+- Proved:
+  - The whole set from the build in 5 min 42 s (`unity/Builds/horizon/takeA`, 158 pictures; 86 views in 325 s), and
+    again (`takeB`). The two takes, each picture against its other (`node tools/views.mjs compare takeA takeB`): all
+    104 main pictures within the golden limits; the worst of those at plain limits alt-3000m-level (95th percentile
+    2.9), under-3m (2.5), d0-hz-1754-fair (2.4). Marked `loose` and named: the storm's edge and wind level 4 views
+    (1.6, as the golden views), and the 27 rocking near pictures (3: the raft afloat and the figure's own motion are
+    not the same from one take to the next; the worst near-mast-noon-3's sea, 95th percentile 37 under its 42).
+  - The contact sheet: `docs/backlog/pictures/T53/horizon-set-sheet.jpg`.
+- Layers (`layers.mjs`: near, shared; game code in the view taker only, run with `-views`): compile, build,
+  `dotnet test core --filter ViewListTests` (the horizon set reads), lint, the tools' tests; the batch's below.
+- Not proved: what each picture should look like (T54's rules and the user's eyes).
+- Found on the way: the under-sea views at 3 and 10 m are one flat colour (no texture: T54's never-flat fails them,
+  as the plan's stage 3.3 expects); the 30 m one sees the seabed. Taking an earlier take with the time running, the
+  with and without pictures of a rocking raft differed by the raft's own motion: held now.
+- For the user: none.

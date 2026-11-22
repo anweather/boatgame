@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 
-// A list of views for the game to take pictures of (T52, tools/views.mjs; the golden views' syntax, tools/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set) and the pictures it makes.
+// A list of views for the game to take pictures of (T52, tools/views.mjs; the golden views' syntax, tools/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high) and the pictures it makes.
 public sealed class ViewSpec
 {
     public string name, place, yaw, with, near;
@@ -15,7 +15,7 @@ public sealed class ViewSpec
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
-    public bool flown, apart;
+    public bool flown, apart, high;
 
     public const float RockPeriod = 6f;
     public const int RockMoments = 3;
@@ -133,6 +133,7 @@ public static class ViewList
                     v.flown = value == "flown";
                     break;
                 case "apart": v.apart = value != "0"; break;
+                case "high": v.high = value != "0"; break;
                 default:
                     if (typeof(WeatherCells.Local).GetField(key) == null) throw new System.FormatException($"{v.name}: no such weather: {key}");
                     v.sky[key] = Number(value, v.name);

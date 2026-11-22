@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The game takes its own pictures of a list of views (T52): node tools/views.mjs <views file> <folder> runs the build with -views (ViewTaker, ViewList; the golden views' syntax), which goes to each view, holds its clock and weather, waits for the islands and far shapes, saves its own frame as a PNG and quits; --editor runs the same code in the open Editor's Play mode, so the two can be set side by side.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame, stopGames } from './lib/machine.mjs';
 import { take as lock } from './lib/lock.mjs';
@@ -10,7 +11,12 @@ import { views as parseViews } from './lib/views.mjs';
 const usage = `node tools/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep]
     the build (node tools/build.mjs first) takes each view's picture into <folder> as <view>.png (1280x720), and
     views.txt says where each was taken from and how long it took; --editor takes them in the open Editor's Play
-    mode instead, by the same code (ViewTaker); --only takes the views named; --keep leaves the folder's other files`;
+    mode instead, by the same code (ViewTaker); --only takes the views named; --keep leaves the folder's other files
+node tools/views.mjs compare <folder a> <folder b> [out]
+    each picture of b beside a by region (the golden views' sums, tools/golden.py, the horizon from pictures.json; the
+    limits times the view's loose=): a line a picture, compare.json and the pictures side by side in out; exits 1 when any moved
+node tools/views.mjs sheet <folder> <out.jpg> [title]
+    a contact sheet of a take's pictures (not their -without and -outline)`;
 
 export const width = 1280, height = 720;
 
@@ -54,8 +60,60 @@ export async function takeViews(file, folder, { editor: inEditor = false, only =
   return { folder: out, seconds, said, pictures, asked: viewNames(readFileSync(list, 'utf8')) };
 }
 
+const py = (args) => spawnSync(here.python, [path.join(root, 'tools', 'golden.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+
+export const mainPictures = (pictures) => pictures.filter((p) => !/-(without|outline)$/.test(p.name));
+
+function jpgsOf(folder, names, into) {
+  rmSync(into, { recursive: true, force: true });
+  mkdirSync(into, { recursive: true });
+  for (const n of names) if (existsSync(path.join(folder, `${n}.png`))) copyFileSync(path.join(folder, `${n}.png`), path.join(into, `${n}.png`));
+  const j = py(['jpg', into]);
+  if (j.status !== 0) throw new Error(`golden.py jpg: ${j.stderr}`);
+}
+
+export async function comparePictures(a, b, out) {
+  const { limits } = await import('./lib/limits.mjs');
+  const pictures = mainPictures(JSON.parse(readFileSync(path.join(b, 'pictures.json'), 'utf8')));
+  const names = pictures.map((p) => p.name);
+  jpgsOf(a, names, path.join(out, 'a'));
+  jpgsOf(b, names, path.join(out, 'b'));
+  const vj = path.join(out, 'views.json');
+  writeFileSync(vj, JSON.stringify(pictures.map((p) => ({ name: p.name, horizon: p.rows[1] >= 0 && p.rows[1] <= 1 ? p.rows[1] : null, near: null })), null, 1));
+  const c = py(['compare', path.join(out, 'b'), path.join(out, 'a'), out, vj]);
+  if (c.status !== 0) throw new Error(`golden.py compare: ${c.stderr}`);
+  const loose = Object.fromEntries(pictures.map((p) => [p.name, p.loose ?? 1]));
+  const results = JSON.parse(c.stdout).map((r) => {
+    if (r.missing) return { ...r, pass: false };
+    const l = loose[r.name] ?? 1;
+    const moved = Object.entries(r.regions).filter(([, x]) => x.mean > limits.mean * l || x.p95 > limits.p95 * l).map(([k]) => k);
+    return { ...r, loose: l, pass: !moved.length, moved };
+  });
+  writeFileSync(path.join(out, 'compare.json'), JSON.stringify({ limits, results }, null, 1));
+  return results;
+}
+
 async function main() {
   const args = process.argv.slice(2);
+  if (args[0] === 'compare') {
+    const out = path.resolve(args[3] ?? path.join(args[2], 'compare'));
+    const results = await comparePictures(path.resolve(args[1]), path.resolve(args[2]), out);
+    for (const r of results) console.log(`${r.pass ? 'PASS ' : 'MOVED'} ${r.name}${r.loose > 1 ? ` (loose ${r.loose})` : ''}: ${r.missing ? `no ${r.missing} picture` : Object.entries(r.regions).map(([k, x]) => `${k} ${x.mean.toFixed(1)}/${x.p95.toFixed(1)}`).join(', ')}`);
+    const moved = results.filter((r) => !r.pass);
+    console.log(`${results.length - moved.length} of ${results.length} within the golden limits${moved.length ? `; moved: ${moved.map((r) => r.name).join(', ')}` : ''}; side by side in ${out}`);
+    process.exit(moved.length ? 1 : 0);
+  }
+  if (args[0] === 'sheet') {
+    const folder = path.resolve(args[1]);
+    const names = mainPictures(JSON.parse(readFileSync(path.join(folder, 'pictures.json'), 'utf8'))).map((p) => p.name);
+    const tmp = path.join(folder, 'sheet-jpgs');
+    jpgsOf(folder, names, tmp);
+    const s = py(['sheet', tmp, path.resolve(args[2]), args[3] ?? path.basename(folder)]);
+    if (s.status !== 0) throw new Error(s.stderr);
+    rmSync(tmp, { recursive: true, force: true });
+    console.log(path.resolve(args[2]));
+    return;
+  }
   if (args.length < 2 || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args.length < 2 ? 1 : 0); }
   const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
   const plain = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--only');
