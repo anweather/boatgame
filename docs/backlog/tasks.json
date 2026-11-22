@@ -9,6 +9,9 @@
     { "id": "later", "name": "Later" }
   ],
   "tasks": [
+    { "id": "T44", "name": "Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user)", "group": "process", "size": "M", "status": "ready", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/T44-guards.md" },
+    { "id": "T43", "name": "Golden views: the look the user approved, compared each night and each batch (the user)", "group": "process", "size": "M", "status": "ready", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/T43-golden-views.md" },
+    { "id": "T42", "name": "The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user)", "group": "process", "size": "M", "status": "ready", "who": "builder", "lane": "pc", "needs": ["T44", "T43"], "spec": "docs/backlog/T42-the-nightly-run.md" },
     { "id": "B246", "name": "The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10)", "group": "M1", "size": "S", "status": "doing", "who": "builder", "lane": "mac", "needs": [], "spec": "docs/backlog/B246-the-dock-rafts-flicker.md", "by": "mac" },
     { "id": "B242", "name": "Much less fog: see about twice as far on clear and grey days (the user, 0.0.10)", "group": "M1", "size": "S", "status": "doing", "who": "builder", "lane": "mac", "needs": [], "spec": "docs/backlog/B242-less-fog.md", "by": "mac" },
     { "id": "B239", "name": "The horizon clean behind near things: no mud round a player or a tree (the user, 0.0.10)", "group": "M1", "size": "M", "status": "ready", "who": "builder", "lane": "mac", "needs": [], "spec": "docs/backlog/B239-the-horizon-behind-near-things.md" },
