@@ -7384,3 +7384,27 @@ entry is in `docs/backlog/README.md`.
   Editor; left alone. `git switch -c` at the same commit under the open Editor was used once (no file moved). The
   Editor hung once on a scene rebuild after the PC's batch came in under it (the menu never answered; `reopen.mjs
   restart` cleared it with SIGTERM).
+
+## T35 Why the quick run's storm scene moved, 4 m against 28 (2026-11-21, Done, the PC)
+- Did: ran the quick scripted run on the PC at the tip (585b54c) before any change, and read where each machine's
+  kept file was made. Nothing between e571bd3 and the tip moves play on the PC: the tip gives d940848609c6, the PC's
+  kept hash since e571bd3, every line the same but the slowest frames and the wall time. The spec set the PC's hash
+  beside the Mac's; the two machines' runs differ (T03), so the Mac's move is judged against the Mac's own last kept
+  file. That file (fc7f77145121) was made at 70bcc88, before the PC's batch of B215, B223, B222, B219, B212 and B213
+  came in; its next kept file (e46b1d6b317f, at 4c26902) is the first made after that batch. So the Mac's storm
+  scene moved with the PC's batch, and with B215 in it as the PC's own kept file did when that batch was merged:
+  B215's two rafts moored at the dock now lie at the posts beside the raft's berth, the tie-up after the first trip
+  ends a moment apart (the PC: 4 m not 7), and every later scene meets the sea a moment apart. The storm's holding
+  on is the run's most chaotic line (B204's batch saw 1 m against 90): on the PC it went 24 to 13 m with that batch
+  and 20 m since; on the Mac 28 to 4 m. Meant, not a fault: nothing to mend, and both machines' kept files are right.
+- Proved: the quick run at the tip on the PC: d940848609c6 (as kept). At B215's parent 2196faa on the PC:
+  e575a6270376 (the storm's holding on 22 m, tipped 45 degrees), not the batch's d9e5a4bc76c3; the PC's batch's head
+  gave d9e5a4bc76c3 (13 m), and the kept files since. The Mac's kept files' commits read from their first lines
+  (70bcc88 then 4c26902; `git merge-base --is-ancestor 5229b6f 70bcc88`: B215 not in the older one).
+- Not proved: B215's own commit alone was not run: the Editor did not answer within 15 minutes when opened at
+  5229b6f (it was closed and the task went on), so which commit of the PC's batch moved the storm line is inferred
+  (the batch's log reasoned the same; no other task in it touches the dock or the sea).
+- Layers: the quick scripted run (twice: the tip and B215's parent); no code changed.
+- Found on the way: a curator's spec that sets one machine's hash beside the other's will always see a move; the
+  kept file's first line names the commit it was made at, and is the one to bisect from.
+- For the user: none.
