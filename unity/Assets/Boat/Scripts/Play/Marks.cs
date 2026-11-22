@@ -21,6 +21,7 @@ public static class Marks
         Grip.Horn => Mark.Horn,
         Grip.Anchor => Mark.Anchor,
         Grip.Painter => Mark.Painter,
+        Grip.Peg => Mark.Tiller,
         _ => Mark.None,
     };
 

@@ -207,6 +207,19 @@ button (D7). A helm's or a test's `Boat.steer` is laid on top of it as before. T
 (`NetBoat`'s rig), and the raft's is saved (`SaveGame.rudder`, version 14). `core/Tests/TillerTests.cs`: set 10 degrees
 and let go, the crew at the mast, it holds within 1 degree for a minute and the raft turns by it.
 
+## The autopilot peg (B253)
+
+A peg on the stern by the tiller on every boat with a sail (`Grip.Peg`, a handle: look at it and close a hand, D7).
+Taken, it lashes the tiller (a rope from the peg to the tiller shows, the same on every machine) and the boat holds the
+compass heading it had then (`Boat.Peg`, `PegHeading`): each physics step `Boat.HoldPeg` puts the tiller over by
+`PegPlan.Steer` (a plain helm with a little damping, as `Autopilot`'s) and trims every sail of the craft to
+`Helm.BestSheet`. It lets go (a wooden knock, and `PegLetGo` says why) when the peg is taken again, when a hand takes
+the tiller, or when land is within 100 m (`PegPlan.LandNear`, sixteen bearings at 25, 50, 75 and 100 m, once a second):
+it never steers onto a shore. Only the host steers; a joiner's taking goes to the host (`NetBoat.AskPeg`) and the
+lashing is shared (`NetBoat`'s `pegged`). `PegTests` (core); `node tools/peg.mjs [--minutes 5] [--film <folder>]`: the
+raft in the open sea in a fresh wind, the peg taken, the player walking the deck while the heading is read every 2 s,
+then the tiller taken, the peg worked twice, and the raft laid 60 m off the dock head (it lets go).
+
 ## The rudder seen (B36)
 
 On the tiller's pivot, so it turns with `Rudder.angle` about the same stock

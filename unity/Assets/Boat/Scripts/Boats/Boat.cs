@@ -379,6 +379,7 @@ public class Boat : MonoBehaviour
         if (Step.tied) Step.post = TiedTo.Top;
         Step.tieLength = TieLength;
         Step.painterCleat = painterCleat;
+        if (Pegged) HoldPeg(sea);
         if (Step.Step(design, row, throttle, steer, bailing, manned, dt)) BreakMast();
         TakeShoves();
         if (TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
@@ -1232,6 +1233,14 @@ public class Boat : MonoBehaviour
         anchorLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         anchorLine.enabled = false;
 
+        if (design.sailArea > 0f)
+        {
+            var peg = AddHandle(look, Grip.Peg, 0, new Vector3(-Mathf.Min(0.55f, beamHalf * 0.6f), design.sheer + 0.12f, -half + 0.5f * size));
+            Round(peg.transform, "Peg", trimMaterial, new Vector3(0f, -0.06f, 0f), 0.05f, 0.24f, Quaternion.identity);
+            pegLashing = Round(peg.transform, "Peg lashing", RopeLook, new Vector3(0.28f, 0.02f, 0f), 0.025f, 0.56f, Quaternion.Euler(0f, 0f, 90f));
+            pegLashing.gameObject.SetActive(Pegged);
+        }
+
         // The painter: a coil of line beside the anchor's post, its end made fast aboard; carried to a post on
         // the dock and let go looking at it, the boat is made fast there (B03).
         painterCleat = Anchor.cleat + new Vector3(-Mathf.Min(0.4f, beamHalf * 0.5f), -0.15f, -0.05f);
@@ -1263,6 +1272,64 @@ public class Boat : MonoBehaviour
     }
 
     Handle spareSpar;
+
+    public bool Pegged { get; private set; }
+    public float PegHeading { get; private set; }
+    public string PegLetGo { get; private set; }
+    Transform pegLashing;
+    float pegLookAt = -1f;
+    static AudioClip pegKnock;
+
+    public void AskPeg()
+    {
+        if (remote && TryGetComponent(out NetBoat shared)) shared.AskPeg(!Pegged);
+        else Peg(!Pegged, Pegged ? "worked again" : null);
+    }
+
+    public void Peg(bool on, string why = null)
+    {
+        if (on == Pegged) return;
+        Pegged = on;
+        PegHeading = PegPlan.Heading(transform.forward);
+        PegLetGo = on ? null : why;
+        if (!on) steer = 0f;
+        ShowPeg(on);
+        pegKnock ??= Noise.Once("Peg: knock", 0.3f, 443u, (ref Maker m) => Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f));
+        if (pegLashing != null) Voices.Play("Peg", pegKnock, pegLashing.position, 0.6f, 1f, 2f, 40f);
+        if (on) Tell("The tiller lashed: the boat holds this heading.");
+        else if (why == PegPlan.Land) Tell("The peg let go: land near.");
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, on ? "PEG {0} lashed at {1:0} deg" : "PEG {0} let go at {1:0} deg: {2}", name, PegPlan.Heading(transform.forward), why));
+    }
+
+    public void ShowPeg(bool on)
+    {
+        if (pegLashing != null && pegLashing.gameObject.activeSelf != on) pegLashing.gameObject.SetActive(on);
+        if (remote) Pegged = on;
+    }
+
+    void HoldPeg(Sea sea)
+    {
+        foreach (var c in Crew)
+            if (c.HasTiller)
+            {
+                Peg(false, "the tiller taken");
+                return;
+            }
+        if (GameClock.Time >= pegLookAt)
+        {
+            pegLookAt = GameClock.Time + PegPlan.CheckEvery;
+            var at = transform.position;
+            if (PegPlan.LandNear(new Vector2(at.x, at.z), bedAt, sea.level))
+            {
+                Peg(false, PegPlan.Land);
+                return;
+            }
+        }
+        float now = PegPlan.Heading(transform.forward);
+        steer = PegPlan.Steer(PegHeading, now, Body.angularVelocity.y * Mathf.Rad2Deg);
+        foreach (var b in Root.Craft)
+            if (b.Sail != null) b.Sail.sheet = Mathf.MoveTowards(b.Sail.sheet, Helm.BestSheet(b.Sail), 40f * GameClock.PhysicsStep);
+    }
 
     public bool HasSpare => spareSpar != null && Handles.Contains(spareSpar);
 

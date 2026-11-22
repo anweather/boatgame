@@ -29,6 +29,10 @@ and the sailing word follows once in brackets.
 : A ring of reef round a deep lagoon, with low sandy islets on parts of the
   ring and no land in the middle. One of the four kinds of island (D13).
 
+**Autopilot peg**
+: A peg by the tiller (B253): take it and it lashes the tiller, and the boat holds the heading it had, trimming its
+  sail; take it again, or the tiller, and it lets go. It lets go by itself within about 100 m of land.
+
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
   two beams make a catamaran.
