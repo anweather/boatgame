@@ -11,6 +11,8 @@ public sealed class FlatWorld : IWorldShape
 
     public float Horizon(float height) => float.PositiveInfinity;
 
+    public float HorizonDip(float height) => 0f;
+
     public float Wrap(float x) => World.Wrap(x);
 
     public Vector2 Offset(Vector2 from, Vector2 to) => World.Offset(from, to);

@@ -408,8 +408,8 @@ Shader "Boat/Sea"
             half3 IntoHorizonHaze(half3 color, float3 p, float2 screen)
             {
                 float3 view = normalize(p - _WorldSpaceCameraPos);
-                float height = max(_WorldSpaceCameraPos.y - _SeaLevel, 0.5);
-                float dip = sqrt(2.0 * height * WorldBend());
+                float height = EyeOver(_SeaLevel);
+                float dip = HorizonDip(height);
                 float under = max(-view.y - dip, 0.0);
                 float met = SeaMetBy(-view.y, height);
                 float share = max(met > 0.0 ? 1.0 - AirSeen(met) : 1.0, smoothstep(SeaEdgeHazedFrom, SeaEdgeHazedTo, length(p.xz - _WorldSpaceCameraPos.xz)));

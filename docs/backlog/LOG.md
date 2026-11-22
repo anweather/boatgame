@@ -8858,3 +8858,31 @@ entry is in `docs/backlog/README.md`.
   Boats and Play folders as near, Look as middle but the body, Land and Life as middle).
 - Found on the way: none.
 - For the user: none.
+
+## F03 The horizon's dip worked out in one place (2026-11-22, Done)
+- Did: the dip of the horizon below level, sqrt(2 h / R), is worked out once: `IWorldShape.HorizonDip(height)`
+  (`SphereWorld`, `FlatWorld`: none) in the core and `HorizonDip` in `Air.hlsl` (with `HorizonAway`, the distance
+  sqrt(2 h R) the sky's rain is traced to, and `EyeOver`, the eye over the sea), each from an eye no lower than one
+  floor, `WorldShapes.LowestEye` and the shaders' `LowestEye`, 0.5 m. The three copies ask it: the sea's horizon
+  haze (`Sea.shader`, its floor 0.5 m), the sky's fill under the horizon and its rain (`Sky.shader`, 0.5 m) and the
+  far islands' clip behind the bent sea (`FarIsland.shader` through `SeaMetBy`, 0.05 m before: an eye under 0.5 m
+  over the sea, a swimmer's, now clips far islands as from 0.5 m). Lint fails a second copy of the sum
+  (`lib/dips.mjs`: `sqrt(2.0 *` in a shader outside `Air.hlsl`, the dip written other than once, or the C# dip
+  outside `SphereWorld`); with the old `Sky.shader` it gives three errors.
+- Proved:
+  - `HorizonDipTests` (core, 6): at 600, 2,000 and 6,371 km, from 0.5, 1, 1.7, 2, 15, 60, 250 and 500 m, the dip
+    equals the slope from the eye to the horizon by the shape's own `Horizon` and `Drop` within 1 part in 10,000
+    (2 m at 2,000 km: the horizon 2,828 m off, 0.081 degrees down); flat: no dip; an eye under the floor (0.1 m,
+    under the sea) is taken at the floor; the shaders' `LowestEye` is the core's and `HorizonDip` is written once.
+  - The golden views before (the T52 build, `unity/Builds/golden/t52-build1`) and after (`f03-after2`): all 24
+    within the golden limits. A first take after (`f03-after`) moved grey-day (horizon 6.1 / 13.1, below 9.0 / 12.6:
+    the sea bluer all over); two more takes of it and a second full take passed (0.5 / 1.4, 0.6 / 1.5, 0.2 / 0.9),
+    and the change is the same sum for any eye over 0.5 m: a view that does not always settle (below).
+- Layers (`node tools/layers.mjs`: far, sky, near, shared): compile, the shaders' messages (no new one: the sea's two
+  integer-divide warnings and the sky's `DeckTowardSun` were there before), `tests.mjs --only WorldShapeTests,ReachTests`,
+  `dotnet test core --filter HorizonDipTests`, lint, the tools' tests, the build, the golden views twice; the horizon
+  set and its rules come with T53 and T54 in this batch.
+- Not proved: a swimmer's view of a far island (the one place the floor moved).
+- Found on the way: the golden view grey-day came out with a bluer sea in one full take of five (T52's view taker: the
+  grey sky's sea weather may not have settled in its 2 s; it passed in the four others).
+- For the user: none.

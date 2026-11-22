@@ -13,6 +13,8 @@ public sealed class SphereWorld : IWorldShape
 
     public float Horizon(float height) => Mathf.Sqrt(2f * radius * Mathf.Max(0f, height));
 
+    public float HorizonDip(float height) => Mathf.Sqrt(2f * Mathf.Max(height, WorldShapes.LowestEye) / radius);
+
     public float Wrap(float x) => World.Wrap(x);
 
     public Vector2 Offset(Vector2 from, Vector2 to) => World.Offset(from, to);

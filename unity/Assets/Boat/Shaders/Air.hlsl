@@ -43,12 +43,29 @@ float3 EarthBent(float3 positionWS)
     return far > drawn ? _WorldSpaceCameraPos + rel * (drawn / far) : positionWS;
 }
 
+static const float LowestEye = 0.5;
+
+float EyeOver(float level)
+{
+    return max(_WorldSpaceCameraPos.y - level, LowestEye);
+}
+
+float HorizonDip(float height)
+{
+    return sqrt(2.0 * max(height, LowestEye) * WorldBend());
+}
+
+float HorizonAway(float height)
+{
+    return sqrt(2.0 * max(height, LowestEye) * WorldShell());
+}
+
 float SeaMetBy(float below, float height)
 {
     float bend = WorldBend();
     if (bend <= 0.0) return below > 0.0 ? height / below : -1.0;
-    float dip2 = 2.0 * height * bend;
-    float k = below * below - dip2;
+    float dip = HorizonDip(height);
+    float k = below * below - dip * dip;
     return k > 0.0 ? WorldShell() * (below - sqrt(k)) : -1.0;
 }
 

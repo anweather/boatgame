@@ -199,7 +199,11 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
 - **The world's radius (B175; one dial).** The world's shape as the drawing sees it is one port, `IWorldShape`
   (plain C#, in the core): how far a point is drawn below where a flat world would put it (`Drop`), the horizon from a
   height (`Horizon`), the map's wrap (`World`), and the value the shaders get (`ForShaders`). `SphereWorld` is a ball
-  of any radius (d^2 / 2R, sqrt(2 R h)), `FlatWorld` none (no drop, no horizon but the air's). `WorldShapes.Now` is
+  of any radius (d^2 / 2R, sqrt(2 R h)), `FlatWorld` none (no drop, no horizon but the air's). The horizon's dip, as a
+  slope, sqrt(2 h / R), is worked out once (F03): `IWorldShape.HorizonDip` and `Air.hlsl`'s `HorizonDip` (with
+  `HorizonAway`, sqrt(2 h R), and `EyeOver`), from an eye no lower than `WorldShapes.LowestEye` (0.5 m, the shaders'
+  `LowestEye`, held equal by `HorizonDipTests`); the sea's haze, the sky's fill and the far islands' clip ask it, and
+  lint fails a second copy (`lib/dips.mjs`). `WorldShapes.Now` is
   the one the pace's dial asks for, `worldRadiusKm` (the storms' settings, beside `swellStrength`): 600 km for
   a new game (B181, `WorldShapes.NewGameKm`: a 10 m island seen from the raft to about 5 km, so low islands are
   found by sailing; the earth's is 6,371 km); 0 is flat; 0.5 to 20,000 km, stepped 0.5, 1, 2, 5, 10,

@@ -137,17 +137,17 @@ Shader "Boat/Sky"
             static const float SeaHiddenShade = 0.55;
             static const float DryDeckHaze = 0.12, WetDeckHazeFull = 0.3;
 
-            float SeaHeight() { return max(_WorldSpaceCameraPos.y - _SeaLevel, 0.5); }
+            float SeaHeight() { return EyeOver(_SeaLevel); }
 
             bool UnderSeaHorizon(float3 d)
             {
-                float dip = sqrt(2.0 * SeaHeight() * WorldBend());
+                float dip = HorizonDip(SeaHeight());
                 return _CloudsFromPass > 0.5 && d.y < -dip - UnderSeaFrom && d.y > -dip - UnderSeaTo;
             }
 
             float4 AirToSeaHorizon(float3 d, float2 uv, bool inside, float3 air)
             {
-                float4 rain = RainWithin(d, 0.5, sqrt(2.0 * SeaHeight() * Earth), RainToHorizonSteps, air);
+                float4 rain = RainWithin(d, 0.5, HorizonAway(SeaHeight()), RainToHorizonSteps, air);
                 if (inside) rain.a *= RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
                 return rain;
             }
