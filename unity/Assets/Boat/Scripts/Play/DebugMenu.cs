@@ -37,6 +37,7 @@ public static class DebugMenu
         }
         var me = Sailor.Mine;
         if (me != null) Add(me.Flying ? "Stop flying" : "Fly", () => me.Fly(!me.Flying), shuts: true);
+        Add(Settings.ThirdPerson ? "First person" : "Third person", ThirdPersonToggled, shuts: true);
         var sky = Sky.Instance;
         if (sky != null)
             foreach (var (name, hour) in Hours)
@@ -70,6 +71,12 @@ public static class DebugMenu
         Wind();
         PaceRows(inv);
         return rows;
+    }
+
+    public static void ThirdPersonToggled()
+    {
+        Settings.ThirdPerson = !Settings.ThirdPerson;
+        Settings.Save();
     }
 
     static void Places()

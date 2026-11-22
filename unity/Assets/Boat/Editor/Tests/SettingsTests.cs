@@ -49,6 +49,7 @@ public class SettingsTests
             Assert.AreEqual(0, Settings.Width);
             Assert.AreEqual(1, Settings.Detail);
             Assert.AreEqual(60f, Settings.Fov);
+            Assert.IsFalse(Settings.ThirdPerson);
         }
         finally { PutBack(kept); }
     }
@@ -61,7 +62,7 @@ public class SettingsTests
         {
             Settings.Reset();
             Settings.Sound = 0.2f; Settings.Voices = 0.4f; Settings.Mouse = 0.5f; Settings.Pad = 2.5f; Settings.InvertY = true;
-            Settings.FullScreen = false; Settings.Width = 1280; Settings.Height = 720; Settings.Detail = 2; Settings.Fov = 85f;
+            Settings.FullScreen = false; Settings.Width = 1280; Settings.Height = 720; Settings.Detail = 2; Settings.Fov = 85f; Settings.ThirdPerson = true;
             Settings.Save();
             Settings.Reset();
             Settings.Load();
@@ -75,6 +76,7 @@ public class SettingsTests
             Assert.AreEqual(720, Settings.Height);
             Assert.AreEqual(2, Settings.Detail);
             Assert.AreEqual(85f, Settings.Fov, 1e-6f);
+            Assert.IsTrue(Settings.ThirdPerson);
         }
         finally { PutBack(kept); }
     }

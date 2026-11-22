@@ -86,6 +86,20 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.
+- **Third person** (B244, the user; `ThirdPerson`, plain C# built in the core, `ThirdPersonTests`; `ThirdPersonView`):
+  the menu's "Third person" row (and the Debug page's "Third person" / "First person") sets `Settings.ThirdPerson`,
+  kept in the settings. `Sailor` still puts the camera at the eyes every frame, so everything worked out from it
+  (what is looked at, taken hold of, the aim, the tools' and tests' reads of `Camera.main`) is the eyes', as in first
+  person; `Sailor.PlaceDrawnView` then works out `DrawnFrom`: `ThirdPerson.Over` (0.45 m) over the eyes and
+  `ThirdPerson.Back` (3 m) back along the look, pulled in `Room` (0.25 m) short of any collider (a sphere cast of
+  0.12 m: walls, the ground, a hull, a mast), a sail's cloth (`Boat.SailCut`, every mast's) and, with the eyes in a hut,
+  the hut's wall and wall top (`ThirdPerson.InRoom`); pulled in at once, eased back out over `EasesOut` (0.35 s); and
+  never under `AboveSea` (0.35 m) over the sea. `ThirdPersonView` moves the camera there just before it draws
+  (`RenderPipelineManager.beginCameraRendering`) and back to the eyes after; the aim ring and the raft frame's empty
+  places are put where the drawn camera sees them (`ThirdPersonView.Seen`); under water is never drawn in third person.
+  One's own head, its hat and chest band are drawn (`RobotBody.ShowsHead`). `node tools/third-person.mjs [--film
+  <folder>] [--only village,rowing,sailing,swimming,hut]` checks it in play and films each scene; it puts the setting
+  back as it found it.
 - **The view kept out of the hulls** (B41, B34; `ViewClear`, pure C# built in the core): off a deck (swimming,
   under a deck's edge, hanging on, climbing aboard, wading or ashore beside a boat) the eyes are moved out to
   `ViewClear.Clear` (0.17 m) from every boat's hull (`Sailor.ClearOfHulls`), measured against the hull as drawn

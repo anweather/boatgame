@@ -684,6 +684,12 @@ and the sailing word follows once in brackets.
   island, with a raft to build from what washed up and the village's smoke to
   steer for.
 
+**Third person** and **first person**
+: How one's own view is drawn, a setting in the menu (B244, `Settings.ThirdPerson`). First person: from one's
+  own eyes. Third person: from about 3 m behind and a little above one's own body, looking the way the eyes look,
+  pulled in when a wall, a sail or the ground is in the way, and never under the sea. Only the picture moves: what
+  is looked at, taken hold of and aimed at is the eyes' in both.
+
 **Canoe yard**
 : Two trestles on the sand beside the village's dock where the village builds the canoe (B153, `Land/CanoeYard`) from two timber logs and five lumps of resin brought to its shore: hollowed, shaped, sealed and launched over game hours. The **village canoe** it launches is the crew's to sail.
 

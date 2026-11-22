@@ -292,9 +292,10 @@ public class HelmHud : MonoBehaviour
         if (can) ringMark = Marks.For(s);
         var at = middle;
         var cam = Camera.main;
+        if (cam != null && !thing.HasValue && ThirdPersonView.Draws(cam)) thing = cam.transform.position + cam.transform.forward * 2f;
         if (thing.HasValue && cam != null)
         {
-            var seen = cam.WorldToScreenPoint(thing.Value);
+            var seen = ThirdPersonView.Seen(cam, thing.Value);
             if (seen.z > 0f) at = new Vector2(seen.x, Screen.height - seen.y);
         }
         float effort = s.HangingOn != null ? s.Climb : s.Pulling != null ? s.PullShare : 0f;
@@ -335,7 +336,7 @@ public class HelmHud : MonoBehaviour
             {
                 var place = cast.LogPlace(i, k * 0.18f);
                 if (s.LooseAt.HasValue && (s.LooseAt.Value - place).sqrMagnitude < 0.01f) continue;
-                var seen = cam.WorldToScreenPoint(place);
+                var seen = ThirdPersonView.Seen(cam, place);
                 if (seen.z <= 0f || BehindCarried(cam.transform.position, place, carried)) continue;
                 Ring(new Vector2(seen.x, Screen.height - seen.y), size, 0.65f * placesShown);
             }

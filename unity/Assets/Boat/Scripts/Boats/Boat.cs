@@ -1073,6 +1073,22 @@ public class Boat : MonoBehaviour
             if (o.pennant != null && pennant != null) o.pennant.localRotation = pennant.localRotation;
         }
     }
+    public float SailCut(Vector3 from, Vector3 to)
+    {
+        float cut = 1f;
+        if (sailMesh == null || sailPoints == null || sailVisual == null || !sailVisual.gameObject.activeInHierarchy) return cut;
+        cut = Mathf.Min(cut, CutBy(sailVisual, from, to));
+        foreach (var o in otherRigs)
+        {
+            var cloth = o.boom != null ? o.boom.Find("Sail") : null;
+            if (cloth != null && cloth.gameObject.activeInHierarchy) cut = Mathf.Min(cut, CutBy(cloth, from, to));
+        }
+        return cut;
+    }
+
+    float CutBy(Transform cloth, Vector3 from, Vector3 to) =>
+        Mathf.Min(1f, ThirdPerson.GridCut(cloth.InverseTransformPoint(from), cloth.InverseTransformPoint(to), sailPoints, SailAcross, SailUp));
+
     float SailFoot => Mathf.Max(0.4f, design.sailHeight - SailHeight * 0.5f);
 
     // The look: the hull faceted, a mast, a boom that swings with its sail, and a pennant at the top.

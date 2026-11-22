@@ -1,4 +1,4 @@
-// The village's huts (B234, HutPlan): on twenty seeds every hut is as big as the user asked (6.5 to 8 m across, the wall 2.3 to 2.6 m, the eaves 2.1 m or more, the peak 5 to 6 m), its inner edge where the smaller huts' was, no two roofs touching, the doorway tall enough to walk in, and inside is within the wall and under the roof.
+// The village's huts (B234, HutPlan): on twenty seeds every hut is as big as the user asked (6.5 to 8 m across, the wall 2.3 to 2.6 m, the eaves 2.1 m or more, the peak 5 to 6 m), its inner edge where the smaller huts' was, no two roofs touching, the doorway tall enough to walk in, and inside is within the wall and under the roof, on raised ground too.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -35,6 +35,8 @@ public class HutTests
         Assert.IsTrue(HutPlan.Inside(h, Vector3.Lerp(h.middle, h.Door, 0.8f) + Vector3.up * 1.6f));
         Assert.IsFalse(HutPlan.Inside(h, h.Door + (h.Door - h.middle).normalized * 0.5f + Vector3.up * 1.6f));
         Assert.IsFalse(HutPlan.Inside(h, h.middle + Vector3.up * 7f));
+        Assert.IsTrue(HutPlan.Inside(h, h.middle + Vector3.up * (h.peak - 0.2f)), "under the peak of a hut on raised ground");
+        Assert.IsFalse(HutPlan.Inside(h, h.middle + Vector3.up * (h.peak + 0.2f)), "over its peak");
         Assert.That(HutPlan.Panels(h.r), Is.GreaterThan(12));
     }
 }

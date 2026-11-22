@@ -8542,3 +8542,39 @@ entry is in `docs/backlog/README.md`.
   (`net.mjs` plain: the raft within 0.62 m, pennants within 6.3 degrees; `fly`: as above).
 - Not run: the guards as a set and the golden views (`golden.py` needs numpy, not on this Mac); frame rate (nothing
   drawn changed beyond the pennant's turn, one transform a boat).
+
+## B244 A third-person view, from the menu (2026-11-22, Done, the Mac)
+
+- Did: a "Third person" row in the menu's settings and "Third person" / "First person" on the Debug page set
+  `Settings.ThirdPerson`, kept with the other settings. The camera is still put at the eyes every frame, so all that is
+  worked out from it (what is looked at, taken hold of, the aim, the tools' reads of `Camera.main`) is the eyes', as
+  before; only for drawing (`ThirdPersonView`, on URP's begin and end of the camera's drawing) is it moved to
+  `Sailor.DrawnFrom`: 0.45 m over the eyes and 3 m back along the look (`ThirdPerson`, core), pulled in 0.25 m short of
+  any collider, a sail's cloth (`Boat.SailCut`) and, in a hut, its wall and wall top, eased back out over 0.35 s, and
+  never under 0.35 m over the sea. One's own head, a hat on it and the chest band are drawn (`RobotBody.ShowsHead`);
+  the aim ring is put where the drawn camera sees the thing; under water is not drawn in third person.
+- Proved (`node tools/third-person.mjs --film docs/backlog/pictures/B244`, all "ok"): the menu's row kept (1 in the
+  settings, read back as third person); looking at the tiller it is the tiller in first and third person, and outside
+  drawing the camera is at the eyes (1.000 m over the feet in both); the aim ring on the tiller at (964, 536) of
+  2418x1262 as drawn, (972, 575) from the eyes; one's own head drawn in every sample of every scene (131); rowing
+  (the oars in hand, 10 s) and sailing (2.1 m/s): the camera 3.00 m back but where the boom's sail swings behind the
+  rower or helmsman (to 0.37 and 0.00); forward of the mast looking ahead the sail 0.20 m back on the camera's way and
+  the camera at most 0.37 m back; swimming 5 s, diving 6 s and coming up 4 s: never under the sea, 0.35 m over it at
+  the least (the eyes under it); walking the village: 2.94 to 3.00 m back; the back to a hut's outside wall 0.95 m
+  off: 0.29 m; inside a hut looking each way: the camera inside the wall and under its top in 16 of 16 samples, 1.40
+  to 2.03 m back (the hut 7.4 m across); no errors but the known `Sky.NightSky` one (B250). `ThirdPersonTests` (core,
+  6) and `SettingsTests` (kept and read back). Films: `pictures/B244/village.mp4`, `rowing.mp4`, `sailing.mp4`,
+  `swimming.mp4`, `hut.mp4`, a still of each.
+- Not proved: how it looks and feels to play (the user's: the films); two players each in third person (only one's own
+  view moves; nothing is shared); a gamepad's turning in third person; the ship's three sails (the cut counts every
+  mast's, not run); the camera snapping in as the boom's sail swings across behind the helmsman is as specified but
+  may feel busy.
+- Found and mended in the task (it blocked the hut's camera): `HutPlan.Inside` took the peak as a height over the sea,
+  not over the hut's floor, so in a hut on ground higher than about 4 m the eyes were never "indoors" (the camera
+  then went out through the wall, and `SeaSound` did not dull the wind there). `HutTests.InsideIsWithinTheWall` now
+  checks a hut on raised ground (failed before the fix).
+- Layers: lint; compile; the Editor's `SettingsTests`, `ThirdPersonTests`, `MarksTests`; the core's `ThirdPersonTests`
+  and `HutTests`; the quick scripted run in first person: ab5bf6d60cc0, the kept run to the bit (before the hut fix);
+  the batch's below.
+- For the user: in third person nothing marks where the eyes look but the aim ring on what a hand can take: wanted a
+  faint dot in the middle? Should the camera ignore the sail swinging behind the helmsman (it pulls in, as asked)?

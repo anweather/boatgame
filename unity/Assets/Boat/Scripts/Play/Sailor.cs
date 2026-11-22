@@ -659,6 +659,64 @@ public partial class Sailor : MonoBehaviour, ICrew
     {
         using var cost = Cost.Of("Sailor.LateUpdate");
         if (view == null) return;
+        PlaceEyesAndBody();
+        PlaceDrawnView();
+    }
+
+    public bool ThirdPersonNow => Settings.ThirdPerson;
+    public Vector3 DrawnFrom { get; private set; }
+    public float DrawnBack => drawnBack;
+    float drawnBack;
+    const float ViewRound = 0.12f;
+
+    void PlaceDrawnView()
+    {
+        bool third = ThirdPersonNow;
+        if (robot != null) robot.ShowsHead(third);
+        var eye = view.transform;
+        var eyes = eye.position;
+        if (!third)
+        {
+            DrawnFrom = eyes;
+            drawnBack = 0f;
+            return;
+        }
+        float over = ThirdPerson.Allowed(ThirdPerson.Over, OpenTo(eyes, Vector3.up, ThirdPerson.Over + ThirdPerson.Room));
+        var pivot = eyes + Vector3.up * over;
+        var behind = ThirdPerson.Behind(eye.rotation);
+        float open = OpenTo(pivot, behind, ThirdPerson.Back + ThirdPerson.Room);
+        var village = Village.Instance;
+        if (village != null)
+            foreach (var h in village.Huts)
+                if (HutPlan.Inside(h, eyes)) open = Mathf.Min(open, ThirdPerson.InRoom(pivot, behind, open, h.middle, h.r - ThirdPerson.Room, h.middle.y + h.wall) + ThirdPerson.Room);
+        drawnBack = ThirdPerson.Eased(drawnBack, ThirdPerson.Allowed(ThirdPerson.Back, open), GameClock.FrameTookSeconds);
+        var at = pivot + behind * drawnBack;
+        var sea = Sea.Instance;
+        DrawnFrom = sea != null ? ThirdPerson.OverTheSea(at, sea.HeightAt(at)) : at;
+    }
+
+    float OpenTo(Vector3 from, Vector3 way, float most)
+    {
+        float open = most;
+        int n = Physics.SphereCastNonAlloc(from, ViewRound, way, hits, most, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+            if (hits[i].distance > 0f) open = Mathf.Min(open, hits[i].distance);
+        if (GameClock.Time - boatsFound > 2f || GameClock.Time < boatsFound)
+        {
+            boatsFound = GameClock.Time;
+            boatsNear = FindObjectsByType<Boat>(FindObjectsSortMode.InstanceID);
+        }
+        foreach (var b in boatsNear)
+            if (b != null && (b.transform.position - from).sqrMagnitude < (most + 30f) * (most + 30f))
+                open = Mathf.Min(open, b.SailCut(from, from + way * most) * most);
+        return open;
+    }
+
+    Boat[] boatsNear = System.Array.Empty<Boat>();
+    float boatsFound = -100f;
+
+    void PlaceEyesAndBody()
+    {
         float up = boat != null ? eyeHeight : standHeight, settles = 1f - Mathf.Exp(-GameClock.StepAtMost(0.05f) / 0.3f);
         restLowered = up - Rest.Eyes(Pose, boat != null, up);
         lowered = Mathf.Lerp(lowered, restLowered + (boat != null ? lean : 0f), settles);

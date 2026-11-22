@@ -111,7 +111,7 @@ public class Underwater : MonoBehaviour
         using var cost = Cost.Of("Underwater.LateUpdate");
         var sailor = Sailor.Mine;
         var cam = Camera.main;
-        float under = cam == null ? 0f : UnderFor(cam.transform.position, sailor);
+        float under = cam == null || ThirdPersonView.Draws(cam) ? 0f : UnderFor(cam.transform.position, sailor);
         if (under <= 0.05f || cam == null)
         {
             Above();

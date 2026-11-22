@@ -48,6 +48,6 @@ public static class HutPlan
     public static bool Inside(Hut h, Vector3 p)
     {
         var flat = new Vector2(p.x - h.middle.x, p.z - h.middle.z);
-        return flat.magnitude < h.r - 0.05f && p.y > h.middle.y - 0.5f && p.y < h.peak;
+        return flat.magnitude < h.r - 0.05f && p.y > h.middle.y - 0.5f && p.y < h.middle.y + h.peak;
     }
 }

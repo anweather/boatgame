@@ -94,6 +94,7 @@ public class RobotBody : MonoBehaviour
         }
         // One's own head would be in the way of one's own eyes: it is shrunk away (its shadow with it).
         if (own && head != null) head.localScale = Vector3.one * 0.001f;
+        if (own) ownHead = head;
         back = own ? 0.26f : 0.1f; // (one's own chest stands back from one's own eyes, to see past it looking down)
         foreach (var r in GetComponentsInChildren<Renderer>())
         {
@@ -126,7 +127,12 @@ public class RobotBody : MonoBehaviour
         var up = transform.up;
         float belt = own ? OwnBeltRound : BeltRound;
         dyed.Add(Wear("Belt", Tube(belt, belt + 0.008f, BeltHigh, false), kit.cloth, dye, hips, hips.position + up * BeltOver, transform.rotation));
-        if (!own && chest != null) dyed.Add(Wear("Chest band", Tube(ChestBandRound, ChestBandRound + 0.01f, ChestBandHigh, false), kit.cloth, dye, chest, chest.position + up * ChestBandOver, transform.rotation));
+        if (chest != null)
+        {
+            var band = Wear("Chest band", Tube(ChestBandRound, ChestBandRound + 0.01f, ChestBandHigh, false), kit.cloth, dye, chest, chest.position + up * ChestBandOver, transform.rotation);
+            dyed.Add(band);
+            if (own) { seenBand = band; band.enabled = false; }
+        }
         for (int i = 0; i < 2; i++)
             if (upperArm[i] != null && lowerArm[i] != null)
             {
@@ -138,8 +144,32 @@ public class RobotBody : MonoBehaviour
         if (head != null && kit.straw != null)
         {
             var hat = Wear("Hat", Tube(0.03f, 0.28f, 0.13f), kit.straw, Color.white, own && chest != null ? chest : head, head.position + up * HatOver, transform.rotation);
-            if (own) hat.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            if (own)
+            {
+                hat.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                shadowHat = hat;
+                var shrunk = head.localScale;
+                head.localScale = Vector3.one;
+                seenHat = Wear("Hat seen", Tube(0.03f, 0.28f, 0.13f), kit.straw, Color.white, head, head.position + up * HatOver, transform.rotation);
+                head.localScale = shrunk;
+                seenHat.enabled = false;
+            }
         }
+    }
+
+    Transform ownHead;
+    MeshRenderer shadowHat, seenHat, seenBand;
+
+    public bool HeadShown { get; private set; }
+
+    public void ShowsHead(bool on)
+    {
+        if (ownHead == null || on == HeadShown) return;
+        HeadShown = on;
+        ownHead.localScale = Vector3.one * (on ? 1f : 0.001f);
+        if (shadowHat != null) shadowHat.enabled = !on;
+        if (seenHat != null) seenHat.enabled = on;
+        if (seenBand != null) seenBand.enabled = on;
     }
 
     /// <summary>The parts of the body that can come into its own eyes' view (both shoulders, both upper arms at

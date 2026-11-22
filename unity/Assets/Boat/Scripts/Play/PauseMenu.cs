@@ -88,6 +88,7 @@ public class PauseMenu : MonoBehaviour
         rows.Add(new Row { name = "Size", get = () => SizeIndex(), set = SetSize, min = 0f, max = Mathf.Max(0, sizes.Length - 1), step = 1f });
         rows.Add(new Row { name = "Detail", get = () => Settings.Detail, set = v => Settings.Detail = Mathf.RoundToInt(v), min = 0f, max = 2f, step = 1f });
         rows.Add(new Row { name = "View", get = () => Settings.Fov, set = v => Settings.Fov = Mathf.Round(v), min = 60f, max = 100f, step = 5f });
+        rows.Add(new Row { name = "Third person", get = () => Settings.ThirdPerson ? 1f : 0f, set = v => Settings.ThirdPerson = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
     }
 
     /// <summary>Changes a setting by its row (a test's or the keys'): the value, kept and applied.</summary>

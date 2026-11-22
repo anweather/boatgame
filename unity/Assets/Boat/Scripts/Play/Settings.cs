@@ -4,7 +4,7 @@ using UnityEngine.Rendering.Universal;
 
 // What a player sets in the menu and keeps between runs (B14): how loud the world and the voices are, how
 // fast the mouse and the pad turn the view and whether up is down, full screen or a window and its size,
-// how much detail the picture has, and how wide the view is. Kept in PlayerPrefs; pushed to where each acts
+// how much detail the picture has, how wide the view is, and first or third person (B244). Kept in PlayerPrefs; pushed to where each acts
 // by Apply (at the start, from PauseMenu, and after every change).
 public static class Settings
 {
@@ -27,6 +27,7 @@ public static class Settings
     public static int Detail = DetailDefault;
     /// <summary>The view's width (degrees, up and down).</summary>
     public static float Fov = FovDefault;
+    public static bool ThirdPerson;
 
     /// <summary>The size was given on the command line (the tools do): it is not the settings' to change.</summary>
     public static bool SizeGiven
@@ -53,6 +54,7 @@ public static class Settings
         if (Width < 320 || Height < 200) Width = Height = 0;
         Detail = Mathf.Clamp(PlayerPrefs.GetInt(Key + "detail", DetailDefault), 0, 2);
         Fov = Mathf.Clamp(PlayerPrefs.GetFloat(Key + "fov", FovDefault), 60f, 100f);
+        ThirdPerson = PlayerPrefs.GetInt(Key + "third", 0) != 0;
         var args = System.Environment.GetCommandLineArgs();
         // (A test: a window of a size, kept as the menu would keep it.)
         int k = System.Array.IndexOf(args, "-settings-window");
@@ -81,6 +83,7 @@ public static class Settings
         PlayerPrefs.SetInt(Key + "height", Height);
         PlayerPrefs.SetInt(Key + "detail", Detail);
         PlayerPrefs.SetFloat(Key + "fov", Fov);
+        PlayerPrefs.SetInt(Key + "third", ThirdPerson ? 1 : 0);
         PlayerPrefs.Save();
     }
 
@@ -88,11 +91,11 @@ public static class Settings
     public static void Reset()
     {
         Sound = SoundDefault; Voices = VoicesDefault; Mouse = MouseDefault; Pad = PadDefault; InvertY = false;
-        FullScreen = true; Width = Height = 0; Detail = DetailDefault; Fov = FovDefault;
+        FullScreen = true; Width = Height = 0; Detail = DetailDefault; Fov = FovDefault; ThirdPerson = false;
     }
 
     /// <summary>Every key the settings keep (for a test that must leave PlayerPrefs as it found them).</summary>
-    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov" };
+    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov", "third" };
     public static string KeyOf(string name) => Key + name;
 
 #if UNITY_EDITOR
