@@ -25,6 +25,7 @@ public sealed class DeviceIntent : IIntentSource
             else if (mouse.leftButton.wasPressedThisFrame && !PauseMenu.Open) Cursor.lockState = CursorLockMode.Locked;
             i.left |= mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
             i.right |= mouse.rightButton.isPressed;
+            i.up |= mouse.middleButton.isPressed;
         }
         if (pad != null)
         {
@@ -32,6 +33,7 @@ public sealed class DeviceIntent : IIntentSource
             i.look += pad.rightStick.ReadValue() * (sailor.padLook * Settings.Pad) * GameClock.Step * new Vector2(1f, 1f);
             i.left |= pad.leftTrigger.ReadValue() > 0.4f;
             i.right |= pad.rightTrigger.ReadValue() > 0.4f;
+            i.up |= pad.rightShoulder.isPressed;
             i.runToggled = pad.leftStickButton.wasPressedThisFrame;
         }
         i.runHeld = kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);

@@ -281,6 +281,7 @@ public class NetSailor : NetworkBehaviour, ICrew
         if (s.Anchoring < -0.3f) h |= 0x100000;
         if (s.Carrying == 1) h |= 0x200000;
         if (s.Carrying == 2) h |= 0x400000;
+        h |= FreeHands.Bits(s.FreeArms);
         // (Its sign-in id, once it has one: an online session's.)
         if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
@@ -414,7 +415,7 @@ public class NetSailor : NetworkBehaviour, ICrew
                     return carry + Vector3.up * Grips.CarryOver;
                 }
                 var turnedBody = Quaternion.Euler(0f, bodyYaw, 0f);
-                return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody);
+                return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
             if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));

@@ -8270,3 +8270,22 @@ entry is in `docs/backlog/README.md`.
   called where the joiner is placed aboard, `NetSailor.OnNetworkSpawn`'s owner branch; the batch's `net.mjs` run
   checks nothing about colour). How it looks is the user's: a plain band, the kit's cloth.
 - Found on the way: none.
+
+## B252 Free hands: arms out ahead, above, to the sides (2026-11-22, Done, the Mac)
+
+- Did: with both hands empty and nothing aimed at (no aim ring), the right trigger (right mouse button) holds the
+  arms out ahead, the right bumper (middle mouse button, a new `SailorIntent.up`) above the head, both out to the
+  sides; let go and they fall back (`FreeHands`, `Sailor.FreeArms`). The pose rides in the hands' bits to the others
+  (`NetSailor`), whose copy of you raises its arms the same way.
+- Proved: `FreeHandsTests` (core, 4): the buttons to the pose, only with empty hands and nothing aimed at, the bits
+  through the network word untouched, each hand at arm's length the pose's way. In play on the dock (wrist from
+  shoulder, in the body's frame, m): at rest (-0.08,-0.50,0.02); ahead (0.06,0.02,0.50); above (0.08,0.49,0.04); to
+  the sides (-0.50,0.03,0.03) and (0.50,0.03,0.03); let go, back to (-0.08,-0.50,0.03). Holding the sheet: no pose.
+  Pictures from one's eyes and from a camera in front: `docs/backlog/pictures/B252/ahead-above-aside-eyes-and-beside.jpg`.
+- Layers: lint; compile; core `FreeHandsTests`, `SailorIntentTests`; the probe above; the batch's.
+- Not proved: the pose stopped by an aim ring in play (the test look did not turn the view onto the tiller; the rule
+  is in the core test); another player seeing it (no two-player film; the bits are the same word the held handles
+  ride in); a real gamepad's bumper (the Input System's `rightShoulder`, not pressed by hand here).
+- Calls made: the mouse has no bumper, so the middle mouse button stands for it (the spec: "the keyboard and mouse get
+  the same with their hand buttons").
+- Found on the way: none.

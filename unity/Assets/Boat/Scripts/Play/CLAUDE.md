@@ -195,6 +195,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   stands on, set by `Sailor` and `NetSailor`). The `body` guard (`tools/guards/body.mjs`) measures how deep any bone
   goes into the logs, beams, mast or yard at each hold, kneeling and seated (0.03 m).
 
+- **Free hands (B252, the user; `FreeHands`, plain C# built in the core):** with both hands empty (nothing held,
+  carried or dug, not hanging on, pulling or swimming) and nothing aimed at (`Sailor.AimsAtSomething`: no aim ring),
+  the right hand's button holds the arms out ahead (the right trigger, the right mouse button), the right bumper (the
+  middle mouse button, `SailorIntent.up`) holds them above the head, and both together out to the sides; let go and
+  they fall back. Each hand goes to arm's length from its shoulder (`FreeHands.Hand`). The others see it: the pose
+  rides in `NetSailor`'s hands bits (`FreeHands.Bits`). `Sailor.TestFree(pose)` sets it from a test. The bumpers
+  still trim the sail at the helm (`Helm`), where the hands are full.
+
 ### What the screen shows
 
 - The aim ring on what a hand can take, with its grab icon (`HelmHud.Dot`,

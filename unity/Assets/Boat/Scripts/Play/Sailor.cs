@@ -283,6 +283,15 @@ public partial class Sailor : MonoBehaviour, ICrew
     readonly bool[] closedNow = new bool[2];
     /// <summary>A loose thing on the ground a hand could take now, or the place the thing carried goes (Land/Castaway).</summary>
     public Vector3? LooseAt { get; set; }
+
+    public FreePose FreeArms { get; private set; }
+    FreePose? testFree;
+
+    public void TestFree(FreePose? pose) => testFree = pose;
+
+    public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
+
+    Vector3? FreeHand(int i, Vector3 eyes, Quaternion body) => robot != null ? FreeHands.Hand(FreeArms, i, robot.Shoulder(i, eyes, body), body, robot.ArmLength(i) * 0.95f) : null;
     /// <summary>With the painter in hand: the head of the post it would be made fast to if let go now (B03).</summary>
     public Vector3? TieAt { get; private set; }
     Bollard tieTo;
@@ -398,6 +407,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         var move = Vector2.ClampMagnitude(intent.move, 1f);
         var look = intent.look;
         bool[] hand = { intent.left, intent.right };
+        FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.right, intent.up), Holding[0] == null && Holding[1] == null && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming, AimsAtSomething);
         bool jump = intent.jump, rest = intent.rest;
         Moving = move;
         if (intent.runToggled) runOn = !runOn;
@@ -681,7 +691,7 @@ public partial class Sailor : MonoBehaviour, ICrew
                 // Carrying: both hands under what is carried.
                 Vector3? Grip(int i) => Digging ? sandAt[i] : HangingOn != null && held[i]
                     ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
-                    : Swimming ? null : HeldOn(i, head, turned);
+                    : Swimming ? null : HeldOn(i, head, turned) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f));
                 // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
                 // (Swimming too: leaning into its stroke, its shoulders would come up through the view.)
                 var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
@@ -755,7 +765,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         if (robot != null)
         {
             // (A hand pulling a crew mate out of the water reaches down to them.)
-            Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : (Vector3?)null;
+            Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
             robot.Deck = boat;
             robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
         }
