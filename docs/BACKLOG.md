@@ -101,6 +101,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B237 | The boats, the wreck and the carried things made of kit parts, not bare cubes and cylinders (found by B232) | M | doing | builder (pc) | B232 |  | `docs/backlog/B237-boats-and-carried-things-of-kit-parts.md` |
 | T40 | The view kept out of the raft logs when swimming under it in the bigger swell (found by B114) | S | doing | builder (pc) |  |  | `docs/backlog/T40-the-view-out-of-the-raft-s-logs.md` |
 | B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90 |  | `docs/backlog/B116-swell-under-a-calm.md` |
+| B238 | A low sun that glows, squashed and soft-edged, not a flat brown circle (the user, on B235) | S | ready | builder (pc) | B235 |  | `docs/backlog/B238-a-low-sun-that-glows.md` |
 | B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | doing | builder (pc) |  |  | `docs/backlog/B118-swell-crests-readable.md` |
 | B159 | A storm's own light: a cold colour grade and the near crests clear (the storm sea study) | S | doing | builder (pc) |  |  | `docs/backlog/B159-a-storm-s-own-light-a-cold-colour-grade.md` |
 | B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (mac) | B157 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
