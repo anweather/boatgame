@@ -56,6 +56,7 @@ The rest, each in its area's file:
 - `peg.mjs [--minutes 5] [--film <folder>]` (B253: the autopilot peg holds a heading while the player walks the deck, and lets go for the tiller, for a second taking and near land): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `bell.mjs [--film <folder>]` (B255: the dock's bell struck by hand brings a raft to the berth, flat while one lies there) and `landing.mjs moored` (the berth's rafts saved and loaded): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `net.mjs` and its modes (`--three`: a second joiner, three players, B246): `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
+- `switches.mjs [--film <folder>]` (B254: the gong, the storm shrine and the calm stone worked by hand, and the Debug page's time and storm rows): `../unity/docs/islands-and-land.md`.
 - `hut.mjs [--hour h] [--film <folder>]` (walking into a hut, B234): `../unity/docs/islands-and-land.md`.
 - `kit.mjs` and `kit-shots.mjs <folder> [boats|wreck|village|huts]` (the building kit checked in play, and a picture of each built thing): `../unity/docs/building-kit.md`.
 - `shots.mjs <folder>`: screenshots aboard each boat and from the overview

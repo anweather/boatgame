@@ -228,6 +228,11 @@ and the sailing word follows once in brackets.
   for a second player, or on a fixed step a frame in a scripted run, so the
   run gives the same numbers every time.
 
+**Gong**, **storm shrine** and **calm stone**
+: The world's own switches (B254), each worked with a hand: the gong in the village moves the day on to the next of
+  dawn, noon, dusk and night; an offering at the storm shrine on the hill brings the next storm in about ten minutes,
+  its signs first; the calm stone beside it sends the storm on.
+
 **Grab icon**
 : The small picture inside the aim ring showing what a hand would take hold
   of: a lever for the tiller, arrows for the sail ropes, an anchor, an open

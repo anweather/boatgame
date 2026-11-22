@@ -68,6 +68,23 @@ public class NetWorld : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
+    public void SwitchRpc(int kind)
+    {
+        var w = WorldSwitch.Of((WorldSwitch.Kind)kind);
+        if (w != null) w.WorkHere();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    public void SwitchSoundRpc(int kind)
+    {
+        var w = WorldSwitch.Of((WorldSwitch.Kind)kind);
+        if (w != null) w.Sound();
+    }
+
+    [Rpc(SendTo.Server)]
+    public void DeedRpc(int deed, float hour, Vector2 place) => WorldDeeds.Here((WorldDeeds.Deed)deed, hour, place);
+
+    [Rpc(SendTo.Server)]
     public void TakeRpc(int id, int hand, RpcParams from = default)
     {
         if (LooseThings.Instance != null) LooseThings.Instance.TakeBy(id, (int)from.Receive.SenderClientId, hand);

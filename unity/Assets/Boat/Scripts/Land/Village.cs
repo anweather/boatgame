@@ -154,6 +154,7 @@ public class Village : MonoBehaviour
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTimbers(seed);
         CanoeYard.Make(plan, bark);
         shrine = Shrine.Make(plan.path, seed);
+        Switches(plan, middle, toSea);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), smoke, seed);
     }
 
@@ -390,6 +391,53 @@ public class Village : MonoBehaviour
         BuildingKit.Tub(dock, bell + Vector3.up * 0.18f, 0.34f, 0.36f, Quaternion.Euler(180f, 0f, 0f));
         var rung = dock.gameObject.AddComponent<DockBell>();
         rung.Bell = bell;
+    }
+
+    public const float GongOut = 5.5f, GongHigh = 1.55f, ShrineAside = 3.6f;
+
+    void Switches(IslandPlan plan, Vector3 middle, Vector3 toSea)
+    {
+        var side = new Vector3(toSea.z, 0f, -toSea.x);
+        var gong = new GameObject("Gong").transform;
+        gong.SetParent(transform, false);
+        var at = middle - side * GongOut + toSea * 1.5f;
+        for (int end = -1; end <= 1; end += 2)
+        {
+            var foot = at + toSea * (end * 0.7f);
+            BuildingKit.Post(gong, foot, foot + Vector3.up * (GongHigh + 0.45f), 0.12f);
+            BuildingKit.Lashing(gong, foot + Vector3.up * (GongHigh + 0.38f), Vector3.up, 0.12f);
+        }
+        var bar = at + Vector3.up * (GongHigh + 0.38f);
+        BuildingKit.Beam(gong, bar - toSea * 0.8f, bar + toSea * 0.8f, 0.08f, name: "Gong bar");
+        var drum = at + Vector3.up * GongHigh * 0.62f;
+        BuildingKit.Beam(gong, bar, drum + Vector3.up * 0.3f, 0.015f, look: KitLook.Rope, name: "Gong rope");
+        BuildingKit.Tub(gong, drum, 0.6f, 0.22f, Quaternion.FromToRotation(Vector3.up, side));
+        Switch(gong, WorldSwitch.Kind.Gong, drum);
+
+        if (plan.path == null) return;
+        var top = plan.path.top;
+        Vector3 Ground(Vector3 p) => new(p.x, plan.Height(new Vector2(p.x, p.z)), p.z);
+        var storm = new GameObject("Storm shrine").transform;
+        storm.SetParent(transform, false);
+        var altar = Ground(top + Vector3.right * ShrineAside);
+        BuildingKit.Footing(storm, altar + Vector3.up * 0.04f, 0.55f, 7, seed * 13 + 5, size: 1.1f);
+        BuildingKit.Post(storm, altar, altar + Vector3.up * 0.75f, 0.22f);
+        var bowl = altar + Vector3.up * 0.8f;
+        BuildingKit.Tub(storm, bowl, 0.5f, 0.18f, Quaternion.identity);
+        Switch(storm, WorldSwitch.Kind.Storm, bowl + Vector3.up * 0.1f);
+
+        var calm = new GameObject("Calm stone").transform;
+        calm.SetParent(transform, false);
+        var stone = Ground(top - Vector3.right * ShrineAside);
+        BuildingKit.Footing(calm, stone + Vector3.up * 0.25f, 0.05f, 1, seed * 17 + 3, size: 4.5f);
+        Switch(calm, WorldSwitch.Kind.Calm, stone + Vector3.up * 0.5f);
+    }
+
+    static void Switch(Transform on, WorldSwitch.Kind kind, Vector3 at)
+    {
+        var w = on.gameObject.AddComponent<WorldSwitch>();
+        w.kind = kind;
+        w.At = at;
     }
 
     void Spares(Vector3 middle, Vector3 toSea, float facing)

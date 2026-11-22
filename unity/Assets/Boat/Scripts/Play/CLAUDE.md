@@ -215,7 +215,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   together, save and load, settings, keys, debug, quit (`CLAUDE.md`).
 - **The menu's Debug page** (B249, `DebugMenu`, drawn by `PauseMenu.DrawDebug`; the user: simple, not every dial): a
   few plain actions, one press each: go to the village, the forest island or the open sea (when the start can skip),
-  the time of day (dawn, noon, dusk, night: the day runs on from there), a storm in 10 minutes; and **Advanced**, a
+  the time of day (dawn, noon, dusk, night: the day runs on from there), a storm in 10 minutes and "Send the storm on" (the world's own switches' deeds, `WorldDeeds`, B254, a joiner's going to the host), a ship by the dock (B247, host or alone); and **Advanced**, a
   second page with every job of the debug panel (the panel and frame times, the jumps, time faster, the hour, the
   wind by hand, every pace setting: left and right change a value, `-` and `+` for the mouse). Up and down choose
   (eleven rows shown round the chosen one), the south button takes, east goes back a page. A row that moves you

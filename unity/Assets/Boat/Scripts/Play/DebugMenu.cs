@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The menu's Debug page (B249): a few plain actions, one press each (go to a place, a time of
-// day, a storm in 10 minutes, a ship by the dock), and behind Advanced every job of the debug panel (F2) as a row a controller reaches
+// day, a storm in 10 minutes or sent on, the same deeds as the world's own switches: WorldDeeds, B254; a ship by the dock), and behind Advanced every job of the debug panel (F2) as a row a controller reaches
 // with the stick and works with its buttons: the south button takes a row, left and right change its value.
 public static class DebugMenu
 {
@@ -21,7 +21,9 @@ public static class DebugMenu
 
     static string Shown(bool on) => on ? "shown" : "hidden";
 
-    public static readonly (string name, float hour)[] Hours = { ("dawn", 6f), ("noon", 12f), ("dusk", 18.5f), ("night", 23f) };
+    public static (string name, float hour)[] Hours => SwitchPlan.Hours;
+
+    static Vector2 Here(Camera cam) => new Vector2(cam.transform.position.x, cam.transform.position.z);
 
     public static List<Row> Rows(System.Action advanced)
     {
@@ -38,11 +40,14 @@ public static class DebugMenu
             foreach (var (name, hour) in Hours)
             {
                 float to = hour;
-                Add("Time: " + name, () => sky.ShiftHour(Mathf.DeltaAngle(sky.hour * 15f, to * 15f) / 15f), shuts: true);
+                Add("Time: " + name, () => WorldDeeds.Do(WorldDeeds.Deed.TimeTo, to, default), shuts: true);
             }
         var cam = Camera.main;
-        if (cam != null && sky != null && GameClock.SourceKind != GameClock.Kind.Host)
-            Add("A storm in 10 minutes", () => WeatherAhead.StormIn(sky.seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f), shuts: true);
+        if (cam != null && sky != null)
+        {
+            Add("A storm in 10 minutes", () => WorldDeeds.Do(WorldDeeds.Deed.Storm, 0f, Here(cam)), shuts: true);
+            Add("Send the storm on", () => WorldDeeds.Do(WorldDeeds.Deed.Calm, 0f, Here(cam)), shuts: true);
+        }
         var berth = OwnRafts.Instance;
         if (berth != null && berth.ship != null && GameClock.SourceKind != GameClock.Kind.Host)
             Add("A ship by the dock", berth.ShipForMe, shuts: true);
@@ -144,7 +149,7 @@ public static class DebugMenu
             }
         var cam = Camera.main;
         if (cam != null && Sky.Instance != null)
-            Add("A storm in 10 min", () => WeatherAhead.StormIn(Sky.Instance.seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f));
+            Add("A storm in 10 min", () => WorldDeeds.Do(WorldDeeds.Deed.Storm, 0f, Here(cam)));
         Add("Pace: the defaults", () => Pace.Use(PaceSettings.Default));
         Add("Pace: keep it", Pace.Keep);
     }

@@ -520,6 +520,17 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   12 dB quieter and dulled inside (`SeaSound.Sheltered`, `Muffle`'s gain and cutoff). `node tools/hut.mjs [--hour h]
   [--film <folder>]` walks in, looks round, sits, lies, walks at the back wall and out;
 - solid to walk on and into; nobody lives there yet;
+- the world's own switches (B254, `WorldSwitch`, built by `Village.Switches` from the kit), each worked with an empty
+  hand as the dock's bell is (look at it, close a hand; the ring shows on it): a wooden gong hung between two lashed
+  posts 5.5 m to the side of the fire (`Village.GongOut`) moves the day on to the next of dawn, noon, dusk and night
+  (`SwitchPlan`, core, `SwitchTests`); on the hill, 3.6 m either side of the shrine (`ShrineAside`), an offering bowl
+  on a post in a ring of stones calls the seed's next storm here in ten minutes, its signs as any storm's
+  (`WeatherAhead.StormIn`; the home waters have no storm of their own, so the bowl opens them, `homeShare` 1), and a
+  great calm stone sends it on (the home waters closed again, the next calm here in a minute). What they do is
+  `WorldDeeds`, which the menu's Debug page's time and storm rows call too. The host does it; a crew member's
+  stroke goes to the host (`NetWorld.SwitchRpc`, `DeedRpc`) and every machine hears it (`SwitchSoundRpc`; a gong, a
+  knock in the bowl, a click on the stone). `node tools/switches.mjs [--film <folder>]`: the gong struck four times,
+  the storm called and watched for 10.5 min of the world's clock, sent on, and the Debug page's rows;
 - also by `Village`: the shrine at the top of the hill path (`Shrine`, B81; not under the village, its own
   object): a dry-stone platform 3.4 by 2.4 m and 0.55 m high with a standing stone, two carved posts and a
   beam before it, shells, small carved figures and smooth stones at its foot, facing east; solid (the
