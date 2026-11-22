@@ -5,7 +5,8 @@ using UnityEngine;
 // dry-laid stone with a standing stone on it, two carved posts before it under a beam, and offerings on the
 // ground at its foot (shells, small carved figures, a few smooth stones). It faces east, the sunrise and the
 // open sea. Made from numbers like the rest of the land, its stones' sizes and the offerings' places from the
-// world's seed (D2); solid to walk into, no words and nothing to do: a place to stand.
+// world's seed (D2); solid to walk into, no words and nothing to do: a place to stand. Drawn in the building kit's
+// looks in an island's theme (B233: stone, fresh wood, log and shell; the forest island's old shrine passes Forest).
 public static class Shrine
 {
     public const float Wide = 3.4f, Deep = 2.4f, High = 0.55f, PostsApart = 4f, PostHeight = 2.5f;
@@ -84,7 +85,7 @@ public static class Shrine
         }
     }
 
-    public static GameObject Make(HillPath path, int seed, Material stone, Material wood, Material bark)
+    public static GameObject Make(HillPath path, int seed, KitTheme theme = KitTheme.Home)
     {
         if (path == null) return null;
         var root = new GameObject("Shrine") { hideFlags = HideFlags.DontSave };
@@ -179,12 +180,11 @@ public static class Shrine
 
         var renderers = new List<Renderer>
         {
-            Part(root.transform, "Stones", stones.Make("Shrine stones"), stone),
-            Part(root.transform, "Beams", timber.Make("Shrine beams"), wood),
-            Part(root.transform, "Carvings", carved.Make("Shrine carvings"), bark),
+            Part(root.transform, "Stones", stones.Make("Shrine stones"), BuildingKit.Of(KitLook.Stone, theme)),
+            Part(root.transform, "Beams", timber.Make("Shrine beams"), BuildingKit.Of(KitLook.FreshPlank, theme)),
+            Part(root.transform, "Carvings", carved.Make("Shrine carvings"), BuildingKit.Of(KitLook.Log, theme)),
         };
-        var shell = new Material(stone) { name = "Shells", hideFlags = HideFlags.DontSave, color = new Color(0.93f, 0.88f, 0.8f) };
-        var shellPart = Part(root.transform, "Shells", shells.Make("Shrine shells"), shell);
+        var shellPart = Part(root.transform, "Shells", shells.Make("Shrine shells"), BuildingKit.Of(KitLook.Shell, theme));
         shellPart.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderers.Add(shellPart);
 

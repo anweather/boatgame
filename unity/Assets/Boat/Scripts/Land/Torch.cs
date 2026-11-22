@@ -25,32 +25,14 @@ public class Torch : MonoBehaviour
 
     public static float Flicker(float t, int i) => 0.82f + 0.12f * Mathf.Sin(t * 13f + i * 2f) + 0.07f * Mathf.Sin(t * 27.1f + i) + 0.05f * Mathf.Sin(t * 6.1f + i * 0.7f);
 
-    public static Torch Make(Loose thing, Material flame, Material wood, Material wrap, uint seed)
+    public static Torch Make(Loose thing, Material flame, uint seed)
     {
         var t = thing.gameObject.AddComponent<Torch>();
         t.Thing = thing;
         t.index = thing.Id;
-        var stick = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        stick.name = "Stick";
-        DestroyImmediate(stick.GetComponent<Collider>());
-        stick.transform.SetParent(t.transform, false);
-        stick.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        stick.transform.localScale = new Vector3(Torches.Thick, Torches.Length * 0.5f, Torches.Thick);
-        if (wood != null) stick.GetComponent<MeshRenderer>().sharedMaterial = wood;
-        var head = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        head.name = "Head";
-        DestroyImmediate(head.GetComponent<Collider>());
-        head.transform.SetParent(t.transform, false);
-        head.transform.localPosition = Vector3.forward * (Torches.Length * 0.5f - Torches.HeadLong * 0.5f);
-        head.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        head.transform.localScale = new Vector3(Torches.HeadThick, Torches.HeadLong * 0.5f, Torches.HeadThick);
-        var headLook = head.GetComponent<MeshRenderer>();
-        if (BuildingKit.Of(KitLook.Sealed) is { } soaked) headLook.sharedMaterial = soaked;
-        else
-        {
-            if (wrap != null) headLook.sharedMaterial = wrap;
-            headLook.material.color = new Color(0.12f, 0.09f, 0.07f);
-        }
+        var tt = t.transform;
+        BuildingKit.Beam(tt, tt.TransformPoint(Vector3.back * (Torches.Length * 0.5f)), tt.TransformPoint(Vector3.forward * (Torches.Length * 0.5f)), Torches.Thick, name: "Stick");
+        BuildingKit.Beam(tt, tt.TransformPoint(Vector3.forward * (Torches.Length * 0.5f - Torches.HeadLong)), tt.TransformPoint(Vector3.forward * (Torches.Length * 0.5f)), Torches.HeadThick, look: KitLook.Sealed, name: "Head");
         var fire = new GameObject("Flame");
         fire.transform.SetParent(t.transform, false);
         fire.transform.localPosition = Vector3.forward * (Torches.Length * 0.5f);

@@ -100,7 +100,7 @@ public class FlaxTests
     [Test]
     public void TheRackHasAPlaceForEach()
     {
-        var rack = FlaxRack.Make(new Vector3(10f, 1f, 20f), Vector3.right, null);
+        var rack = FlaxRack.Make(new Vector3(10f, 1f, 20f), Vector3.right);
         try
         {
             var at = new List<Vector3>();

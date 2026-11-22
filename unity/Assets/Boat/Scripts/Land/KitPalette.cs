@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// The building kit's looks and themes (B223; GLOSSARY: building kit), as numbers: the few looks every built thing is made of (worn and fresh plank, a log with its bark, a pole without, coir rope, thatch, a woven mat, stone, cloth, wood sealed dark with resin, the dark of a doorway, a sail's cloth, a lump of resin and a bundle of flax), and each island's people's theme as a tint over them (the home village's pale weathered wood, coral stone, palm thatch and coir rope as the looks are painted; the forest island's dark wood, basalt and bark), so a later island adds a palette, not new parts. Wet below the tide line. BuildingKit makes the materials; KitTests (core) proves it.
-public enum KitLook { WornPlank, FreshPlank, Log, Pole, Rope, Thatch, Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax }
+// The building kit's looks and themes (B223; GLOSSARY: building kit), as numbers: the few looks every built thing is made of (worn and fresh plank, a log with its bark, a pole without, coir rope, thatch, a woven mat, stone, cloth, wood sealed dark with resin, the dark of a doorway, a sail's cloth, a lump of resin, a bundle of flax and a shell), and each island's people's theme as a tint over them (the home village's pale weathered wood, coral stone, palm thatch and coir rope as the looks are painted; the forest island's dark wood, basalt and bark), so a later island adds a palette, not new parts. Wet below the tide line. BuildingKit makes the materials; KitTests (core) proves it.
+public enum KitLook { WornPlank, FreshPlank, Log, Pole, Rope, Thatch, Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell }
 
 public enum KitTheme { Home, Forest }
 

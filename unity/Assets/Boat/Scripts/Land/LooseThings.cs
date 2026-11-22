@@ -507,9 +507,8 @@ public class LooseThings : MonoBehaviour
         solid.radius = Torches.HeadThick * 0.5f;
         solid.height = Torches.Length;
         var village = Village.Instance;
-        var cast = Castaway.Instance;
         var x = Add(go.transform, LooseKind.Torch, Torches.Mass, Torches.Thick, id);
-        Torch.Make(x, village != null ? village.FlameMaterial : null, cast != null && cast.bark != null ? cast.bark : village != null ? village.bark : null, village != null ? village.thatch : null, (uint)(id * 7919 + 17));
+        Torch.Make(x, village != null ? village.FlameMaterial : null, (uint)(id * 7919 + 17));
         x.Body.isKinematic = true;
         nextId = Mathf.Max(nextId, id + 1);
         return x;
@@ -535,15 +534,7 @@ public class LooseThings : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn);
         var solid = go.AddComponent<BoxCollider>();
         solid.size = new Vector3(Moulds.Width, Moulds.Height, Moulds.Width);
-        var tub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        tub.name = "Tub";
-        DestroyImmediate(tub.GetComponent<Collider>());
-        tub.transform.SetParent(go.transform, false);
-        tub.transform.localScale = new Vector3(Moulds.Width, Moulds.Height * 0.5f, Moulds.Width);
-        var village = Village.Instance;
-        var cast = Castaway.Instance;
-        var wood = BuildingKit.Of(KitLook.Pole) ?? (village != null && village.bark != null ? village.bark : cast != null ? cast.bark : null);
-        if (wood != null) tub.GetComponent<MeshRenderer>().sharedMaterial = wood;
+        BuildingKit.Tub(go.transform, at, Moulds.Width, Moulds.Height, turn);
         var x = Add(go.transform, LooseKind.Mould, Moulds.Mass, Moulds.Width * 0.5f, id);
         x.Body.isKinematic = true;
         nextId = Mathf.Max(nextId, id + 1);

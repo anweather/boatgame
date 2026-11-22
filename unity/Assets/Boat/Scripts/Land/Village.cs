@@ -117,17 +117,19 @@ public class Village : MonoBehaviour
 
         // The fire: a ring of stones, crossed logs; and logs to sit on round it.
         Fire = middle;
-        for (int i = 0; i < 9; i++)
-        {
-            var at = middle + Quaternion.Euler(0f, i * 40f, 0f) * Vector3.forward * 0.8f + Vector3.up * 0.1f;
-            Ball("Hearth stone", stone, at, new Vector3(0.36f, 0.24f, 0.3f) * Mathf.Lerp(0.8f, 1.2f, Hash(i + 40)), Quaternion.Euler(0f, i * 73f, 0f));
-        }
+        BuildingKit.Footing(transform, middle + Vector3.up * 0.1f, 0.8f, 9, seed * 11 + 3, size: 1.2f);
         for (int i = 0; i < 3; i++)
-            Round("Fire log", bark, middle + Vector3.up * 0.22f, 0.13f, 1.1f, Quaternion.Euler(0f, i * 60f, 72f), false);
+        {
+            var along = Quaternion.Euler(0f, i * 60f, 72f) * Vector3.up * 0.55f;
+            BuildingKit.Beam(transform, middle + Vector3.up * 0.22f - along, middle + Vector3.up * 0.22f + along, 0.13f, name: "Fire log");
+        }
         for (int i = 0; i < 4; i++)
         {
             float a = facing + 45f + i * 90f;
-            Round("Seat", bark, middle + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 2.6f + Vector3.up * 0.2f, 0.4f, 2.2f, Quaternion.Euler(0f, a + 90f, 90f), true);
+            var at = middle + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 2.6f + Vector3.up * 0.2f;
+            var across = Quaternion.Euler(0f, a, 0f) * Vector3.forward * 1.1f;
+            var seat = BuildingKit.Beam(transform, at - across, at + across, 0.4f, name: "Seat");
+            seat.gameObject.AddComponent<CapsuleCollider>();
         }
         AddFire(middle + Vector3.up * 0.35f, 1f);
         if (smoke != null) AddSmoke(middle + Vector3.up * 0.8f);
@@ -160,9 +162,8 @@ public class Village : MonoBehaviour
         if (LooseThings.Instance != null) LooseThings.Instance.MakeMoulds();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTimbers(seed);
         CanoeYard.Make(plan, bark);
-        var cast = Castaway.Instance;
-        shrine = Shrine.Make(plan.path, seed, stone, wood, bark);
-        Loom.Make(back, Quaternion.Euler(0f, facing, 0f), bark, cast != null && cast.cloth != null ? cast.cloth : thatch, stone, smoke, seed);
+        shrine = Shrine.Make(plan.path, seed);
+        Loom.Make(back, Quaternion.Euler(0f, facing, 0f), smoke, seed);
     }
 
     void PlaceMould(IslandPlan plan, Vector3 toSea)
@@ -212,37 +213,55 @@ public class Village : MonoBehaviour
         var side = new Vector3(toSea.z, 0f, -toSea.x);
         var foot = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 1.5f + side * (dockWidth * 0.5f + 1.3f);
         foot.y = Mathf.Max(plan.Height(new Vector2(foot.x, foot.z)), 0.2f);
-        var cast = Castaway.Instance;
-        VillageMast.Make(foot, -side, cast != null && cast.bark != null ? cast.bark : bark, cast != null && cast.cloth != null ? cast.cloth : thatch);
+        VillageMast.Make(foot, -side);
         var rackAt = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 3.5f - side * (dockWidth * 0.5f + 2.6f);
         rackAt.y = Mathf.Max(plan.Height(new Vector2(rackAt.x, rackAt.z)), 0.2f);
-        FlaxRack.Make(rackAt, toSea, bark);
+        FlaxRack.Make(rackAt, toSea);
     }
 
 
-    // A hut: a round wall of woven reed, a thatched roof that hangs well over it, a dark doorway.
+    public const float DoorWide = 1f, DoorHigh = 1.5f;
+
     void Hut(Vector3 at, float r, float doorTo, int i)
     {
         var hut = new GameObject("Hut").transform;
         hut.SetParent(transform, false);
         hut.position = at;
         float high = 1.8f + Hash(i + 60) * 0.3f;
-        var walls = Round("Wall", wall, at + Vector3.up * (high * 0.5f), r * 2f, high, Quaternion.identity, false);
-        walls.SetParent(hut, true);
-        // (Solid to someone walking: a post of its width.)
+        Wall(hut, at, r, high, doorTo, i);
         var solid = hut.gameObject.AddComponent<CapsuleCollider>();
         solid.radius = r;
         solid.height = high * 2f + r * 2f;
         BuildingKit.Pitch(hut, at + Vector3.up * (high - 0.25f), new Vector3(r + 0.8f, r * 1.25f, r + 0.8f), Quaternion.Euler(0f, i * 37f, 0f), true);
-        var door = Quaternion.Euler(0f, doorTo, 0f);
-        var way = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        way.name = "Doorway";
-        Destroy(way.GetComponent<Collider>());
-        way.transform.SetParent(hut, false);
-        way.transform.SetPositionAndRotation(at + door * Vector3.forward * (r - 0.04f) + Vector3.up * 0.75f, door);
-        way.transform.localScale = new Vector3(0.9f, 1.5f, 0.12f);
-        var m = way.GetComponent<MeshRenderer>();
-        m.sharedMaterial = BuildingKit.Of(KitLook.Opening) ?? wall;
+    }
+
+    static int WallPanels(float r) => Mathf.CeilToInt(Mathf.PI / Mathf.Asin(DoorWide * 0.5f / r));
+
+    void Wall(Transform hut, Vector3 at, float r, float high, float doorTo, int i)
+    {
+        int n = WallPanels(r);
+        float step = 360f / n, half = step * 0.5f * Mathf.Deg2Rad;
+        float chord = 2f * r * Mathf.Sin(half), inset = r * Mathf.Cos(half);
+        for (int k = 0; k < n; k++)
+        {
+            var turn = Quaternion.Euler(0f, doorTo + k * step, 0f);
+            var middle = at + turn * Vector3.forward * inset;
+            if (k == 0)
+            {
+                var doorway = new GameObject("Doorway").transform;
+                doorway.SetParent(hut, false);
+                doorway.SetPositionAndRotation(middle, turn);
+                BuildingKit.Beam(hut, middle + turn * new Vector3(-chord * 0.5f - 0.05f, DoorHigh, 0f), middle + turn * new Vector3(chord * 0.5f + 0.05f, DoorHigh, 0f), 0.09f, name: "Lintel");
+                BuildingKit.Panel(hut, middle + Vector3.up * ((DoorHigh + high) * 0.5f), new Vector3(chord + 0.06f, high - DoorHigh, 0.08f), turn);
+            }
+            else BuildingKit.Panel(hut, middle + Vector3.up * (high * 0.5f), new Vector3(chord + 0.06f, high, 0.08f), turn);
+            if (k % 2 == 0 || k == n - 1)
+            {
+                var foot = at + Quaternion.Euler(0f, doorTo + k * step + step * 0.5f, 0f) * Vector3.forward * (r + 0.02f);
+                BuildingKit.Post(hut, foot + Vector3.down * 0.2f, foot + Vector3.up * (high + 0.05f), 0.11f);
+                BuildingKit.Lashing(hut, foot + Vector3.up * (high - 0.15f), Vector3.up, 0.11f);
+            }
+        }
     }
 
     // The dock: planks on posts from the beach out to water a boat floats in, and a head across its end
@@ -291,9 +310,13 @@ public class Village : MonoBehaviour
     {
         var side = new Vector3(toSea.z, 0f, -toSea.x);
         var bar = middle - toSea * 4.2f;
-        Round("Torch rack", bark, bar + Vector3.up * 0.55f, 0.07f, 2.1f, Quaternion.FromToRotation(Vector3.up, side), false);
+        BuildingKit.Beam(transform, bar - side * 1.05f + Vector3.up * 0.55f, bar + side * 1.05f + Vector3.up * 0.55f, 0.07f, name: "Torch rack");
         for (int end = -1; end <= 1; end += 2)
-            Round("Torch rack post", bark, bar + side * (end * 1.05f) + Vector3.up * 0.3f, 0.08f, 0.6f, Quaternion.identity, false);
+        {
+            var foot = bar + side * (end * 1.05f);
+            BuildingKit.Post(transform, foot, foot + Vector3.up * 0.6f, 0.08f);
+            BuildingKit.Lashing(transform, foot + Vector3.up * 0.55f, Vector3.up, 0.08f);
+        }
         for (int i = 0; i < Torches.Spares; i++)
             Torches.SetPlace(Torches.OnPosts + i, bar + toSea * 0.08f + side * (-0.75f + i * 0.5f) + Vector3.up * (Torches.Length * 0.5f - Torches.SunkIn), Torches.Upright(facing + 180f));
     }
@@ -566,17 +589,6 @@ public class Village : MonoBehaviour
         go.transform.localScale = new Vector3(thickness, length * 0.5f, thickness);
         go.GetComponent<MeshRenderer>().sharedMaterial = m;
         return go.transform;
-    }
-
-    void Ball(string name, Material m, Vector3 at, Vector3 size, Quaternion turn)
-    {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        go.name = name;
-        Destroy(go.GetComponent<Collider>());
-        go.transform.SetParent(transform, false);
-        go.transform.SetPositionAndRotation(at, turn);
-        go.transform.localScale = size;
-        go.GetComponent<MeshRenderer>().sharedMaterial = m;
     }
 
     // A solid that is not drawn.

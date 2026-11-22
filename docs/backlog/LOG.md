@@ -7624,3 +7624,25 @@ entry is in `docs/backlog/README.md`.
   little redder (sealed), the canoe's hull a little paler, the wreck's planks now show their boards.
 - Layers: lint; compile with the scene rebuilt; the kit's check; the pictures; the batch's (below).
 - Not proved: how it looks is the user's.
+
+## B233 The village's other built things are made of the kit's parts (2026-11-21, Done)
+- Did: the flax rack (posts, bars, lashings), the loom (posts, beams, warp threads, its cloth a kit panel) and its
+  hearth (a footing's ring, two fire sticks), the village's new mast (a spar and a rolled sail, kit beams), the
+  torches (a stick and a resin-soaked head) and their rack by the fire, the fire's ring, logs and seats, the canoe
+  yard's logs and hollow, and the hut walls are all kit parts now. A hut's wall is a ring of woven panels (each as
+  wide as the doorway, 1 m) with a post lashed at every second seam, one panel left out for a real doorway under a
+  lintel at 1.5 m; the hut stays solid inside (walking in is B234). The kit has a new part, a carved tub
+  (`BuildingKit.Tub`, its shape `TubShape` in the core), for the mould, and a new look, Shell, for the shrine's
+  shells; `Footing` takes a stone size (the hearths). The shrine draws in the kit's looks of a theme
+  (`Shrine.Make(path, seed, theme)`), so the forest island's old shrine (B154) passes Forest. The kit knows each part
+  it made (`BuildingKit.IsPart`) and `tools/kit.mjs` fails a bare cube, cylinder or sphere in a built thing.
+- Proved: `node tools/kit.mjs`: 575 renderers drawn with the kit's 16 materials, no bare shape in a built thing,
+  "every built and carried thing from the kit" (185 bare shapes are left in the boats, the wreck and the other
+  carried things, counted, not checked: they are not this task's list). `KitTests` (core) with the tub: 560 points,
+  280 triangles, hollowed to a floor 0.12 above its foot. Pictures before and after: `docs/backlog/pictures/B233/`
+  (the rack, the loom, the new mast, the torch rack, the shrine, the mould's tub, a hut and its doorway).
+- Layers: lint; compile with the scene rebuilt; `KitTests`; the Editor's `CanoeBuildTests`, `FlaxTests`,
+  `HaulTests`, `LoomTests`, `SandcastleTests`, `TorchTests` (41 passed); the kit's check; the batch's (below).
+- Not proved: how it looks is the user's.
+- Found on the way: the boats, the wreck's logs and planks and the other carried things (timber, resin, bundles,
+  rolled sails) are still bare shapes in kit looks; a task could make them kit parts too.

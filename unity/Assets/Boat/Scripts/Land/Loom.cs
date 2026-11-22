@@ -72,57 +72,43 @@ public class Loom : MonoBehaviour
 
     public float ClothShare => Mathf.Clamp01((Woven + (weaving ? Progress(Since, GameClock.World, Racked(), SecondsABundle) : 0f)) / BundlesASail);
 
-    public static Loom Make(Vector3 under, Quaternion facing, Material bark, Material cloth, Material stone, Shader smoke, int seed)
+    public static Loom Make(Vector3 under, Quaternion facing, Shader smoke, int seed)
     {
         var go = new GameObject("Loom");
         go.transform.SetPositionAndRotation(under + facing * new Vector3(-1f, 0f, -0.45f), facing);
         var loom = go.AddComponent<Loom>();
+        var t = go.transform;
         for (int side = -1; side <= 1; side += 2)
-            Pole(go.transform, bark, new Vector3(side * 0.8f, 0.97f, 0f), new Vector3(0.08f, 0.97f, 0.08f), Quaternion.identity);
-        Pole(go.transform, bark, new Vector3(0f, Top + 0.06f, 0f), new Vector3(0.07f, 0.9f, 0.07f), Quaternion.Euler(0f, 0f, 90f));
-        Pole(go.transform, bark, new Vector3(0f, Top - ClothLong - 0.05f, 0.02f), new Vector3(0.05f, 0.85f, 0.05f), Quaternion.Euler(0f, 0f, 90f));
+        {
+            BuildingKit.Post(t, t.TransformPoint(new Vector3(side * 0.8f, 0f, 0f)), t.TransformPoint(new Vector3(side * 0.8f, 1.94f, 0f)), 0.08f);
+            BuildingKit.Lashing(t, t.TransformPoint(new Vector3(side * 0.8f, Top + 0.06f, 0f)), facing * Vector3.up, 0.08f);
+        }
+        BuildingKit.Beam(t, t.TransformPoint(new Vector3(-0.9f, Top + 0.06f, 0f)), t.TransformPoint(new Vector3(0.9f, Top + 0.06f, 0f)), 0.07f, name: "Loom beam");
+        BuildingKit.Beam(t, t.TransformPoint(new Vector3(-0.85f, Top - ClothLong - 0.05f, 0.02f)), t.TransformPoint(new Vector3(0.85f, Top - ClothLong - 0.05f, 0.02f)), 0.05f, name: "Cloth beam");
         for (int i = 0; i < 9; i++)
-            Pole(go.transform, cloth, new Vector3((i / 8f - 0.5f) * ClothWide, Top - ClothLong * 0.5f, 0.03f), new Vector3(0.008f, ClothLong * 0.5f, 0.008f), Quaternion.identity);
-        var woven = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        {
+            float x = (i / 8f - 0.5f) * ClothWide;
+            BuildingKit.Beam(t, t.TransformPoint(new Vector3(x, Top, 0.03f)), t.TransformPoint(new Vector3(x, Top - ClothLong, 0.03f)), 0.008f, look: KitLook.Cloth, name: "Warp");
+        }
+        var woven = BuildingKit.Panel(t, t.position, Vector3.one, facing, look: KitLook.Cloth);
         woven.name = "Cloth";
-        DestroyImmediate(woven.GetComponent<Collider>());
-        woven.transform.SetParent(go.transform, false);
-        woven.GetComponent<MeshRenderer>().sharedMaterial = cloth;
-        loom.cloth = woven.transform;
+        loom.cloth = woven;
         loom.Show(0f);
-        loom.Hearth(under + facing * new Vector3(3.4f, 0f, 0.5f), bark, stone, smoke, seed);
+        loom.Hearth(under + facing * new Vector3(3.4f, 0f, 0.5f), smoke, seed);
         return loom;
     }
 
-    static void Pole(Transform loom, Material m, Vector3 local, Vector3 size, Quaternion turn)
-    {
-        var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        pole.name = "Loom pole";
-        DestroyImmediate(pole.GetComponent<Collider>());
-        pole.transform.SetParent(loom, false);
-        pole.transform.localPosition = local;
-        pole.transform.localRotation = turn;
-        pole.transform.localScale = size;
-        pole.GetComponent<MeshRenderer>().sharedMaterial = m;
-    }
-
-    void Hearth(Vector3 at, Material bark, Material stone, Shader shader, int seed)
+    void Hearth(Vector3 at, Shader shader, int seed)
     {
         var hearth = new GameObject("Loom's fire").transform;
         hearth.SetParent(transform, true);
         hearth.position = at;
-        for (int i = 0; i < 6; i++)
-        {
-            var rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            rock.name = "Hearth stone";
-            DestroyImmediate(rock.GetComponent<Collider>());
-            rock.transform.SetParent(hearth, false);
-            rock.transform.localPosition = Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.42f + Vector3.up * 0.07f;
-            rock.transform.localScale = new Vector3(0.22f, 0.15f, 0.2f);
-            if (stone != null) rock.GetComponent<MeshRenderer>().sharedMaterial = stone;
-        }
+        BuildingKit.Footing(hearth, at + Vector3.up * 0.07f, 0.42f, 6, seed * 13 + 5, size: 0.75f);
         for (int i = 0; i < 2; i++)
-            Pole(hearth, bark, new Vector3(0f, 0.12f, 0f), new Vector3(0.08f, 0.35f, 0.08f), Quaternion.Euler(0f, i * 90f, 80f));
+        {
+            var along = Quaternion.Euler(0f, i * 90f, 0f) * new Vector3(0.34f, 0.06f, 0f);
+            BuildingKit.Beam(hearth, at + Vector3.up * 0.12f - along, at + Vector3.up * 0.12f + along, 0.08f, name: "Fire stick");
+        }
         if (shader == null) return;
         var go = new GameObject("Loom's smoke");
         go.transform.SetParent(hearth, false);

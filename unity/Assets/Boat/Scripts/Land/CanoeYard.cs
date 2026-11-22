@@ -68,13 +68,7 @@ public class CanoeYard : MonoBehaviour
             logs[i] = l;
         }
         hollow = Cylinder("Log being hollowed", new Vector3(0f, TrestleHigh + LogThick * 0.5f, 0f), LogThick * 1.3f, Haul.TimberLength);
-        var scoop = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        scoop.name = "Hollow";
-        Destroy(scoop.GetComponent<Collider>());
-        scoop.transform.SetParent(hollow, false);
-        scoop.transform.localPosition = new Vector3(0f, 0.36f, 0f);
-        scoop.transform.localScale = new Vector3(0.6f, 0.2f, 1f);
-        scoop.GetComponent<MeshRenderer>().sharedMaterial = sealedWood;
+        BuildingKit.Panel(hollow, hollow.TransformPoint(new Vector3(0f, 0.36f, 0f)), new Vector3(0.6f, 0.2f, 1f), hollow.rotation, look: KitLook.Sealed).name = "Hollow";
         var h = new GameObject("Canoe taking shape");
         h.transform.SetParent(transform, false);
         h.transform.localPosition = new Vector3(0f, TrestleHigh + BoatDesign.Canoe.depth, 0f);
@@ -91,18 +85,8 @@ public class CanoeYard : MonoBehaviour
         Show(CanoeBuild.Step.Waiting, 0f);
     }
 
-    Transform Cylinder(string name, Vector3 local, float thick, float length)
-    {
-        var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        c.name = name;
-        Destroy(c.GetComponent<Collider>());
-        c.transform.SetParent(transform, false);
-        c.transform.localPosition = local;
-        c.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        c.transform.localScale = new Vector3(thick, length * 0.5f, thick);
-        if (wood != null) c.GetComponent<MeshRenderer>().sharedMaterial = wood;
-        return c.transform;
-    }
+    Transform Cylinder(string name, Vector3 local, float thick, float length) =>
+        BuildingKit.Beam(transform, transform.TransformPoint(local - Vector3.forward * (length * 0.5f)), transform.TransformPoint(local + Vector3.forward * (length * 0.5f)), thick, name: name);
 
     public void Follow(int logsIn, int lumpsIn, double logsAt, double lumpsAt)
     {

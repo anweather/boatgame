@@ -7,13 +7,13 @@ makes a material of its own. Glossary: building kit.
 ## Where it is
 
 - `Scripts/Land/KitPalette.cs` (plain, in the core): `KitLook` (WornPlank, FreshPlank, Log, Pole, Rope, Thatch,
-  Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax), `KitTheme` (Home, Forest), `KitPalette.Tint` (a theme's tint for a look; Home is the look as
+  Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell), `KitTheme` (Home, Forest), `KitPalette.Tint` (a theme's tint for a look; Home is the look as
   painted), `KitPalette.Of` (a colour for a look, theme and wetness), `TideLine` (0.35 m: below it wood is wet and
   dark, `WetBy`). `KitTests` (core).
 - `Scripts/Land/BuildingKit.cs` (the scene's "Building kit", made by `SailingTestBuilder`): `looks`, one painted
   material a look (Dock planks, Dock boards, Village bark, Kit pole, Coir rope, Thatch, Reed wall, Hearth stone,
   Kit cloth (both sides drawn), Sealed wood, Doorway, Kit sail (the cloth's colour and weave on the sail's own
-  shader), Kit resin, Kit flax); `For(look, theme, wet)` gives the look's material, a theme's or a wet one made once and kept (`Made`
+  shader), Kit resin, Kit flax, Kit shell); `For(look, theme, wet)` gives the look's material, a theme's or a wet one made once and kept (`Made`
   lists every material the kit has given).
 - `Scripts/Land/DockDeck.cs` (plain, in the core): a plank's box whose faces take one strip of
   `Paint.DockPlanks` (16 planks, each its own tone and grain, worn pale down its middle and green at its ends), and a
@@ -30,7 +30,11 @@ makes a material of its own. Glossary: building kit.
 | `Decking(parent, walkWidth, walkLength, headWidth, headDepth, seed, theme)` | a dock's deck: the walk's planks across it, the head's along it |
 | `Pitch(parent, at, size, turn, round, theme)` | a thatched roof, round (a hut's) or four-sided (a shelter's): five courses of grass, each course's lower edge uneven, strands of different lengths hanging past it with gaps between (`ThatchShape`, core), the fringe stirring in the wind; every roof drawn at once by the kit with the forest trees' shader (`BuildingKit.LateUpdate`, within 600 m) |
 | `Panel(parent, at, size, turn, theme, look)` | a woven wall panel (Mat) |
-| `Footing(parent, at, reach, stones, seed, theme)` | a ring of stones a post stands in |
+| `Footing(parent, at, reach, stones, seed, theme, size)` | a ring of stones a post stands in, or a hearth's ring (`size` times a footing's stone) |
+| `Tub(parent, at, wide, high, turn, theme, look)` | a tub carved from one piece of wood, hollowed to a floor (`TubShape`, core; `KitTests`) |
+
+The kit knows every part it made (`BuildingKit.IsPart`): `tools/kit.mjs` fails a bare cube, cylinder or sphere in
+a built thing. A part a structure needs and the kit lacks is added to the kit (and this table), never made beside it.
 
 ## A new structure
 
@@ -47,7 +51,7 @@ makes a material of its own. Glossary: building kit.
 
 - The dock (B222): decking, a bearer under each side of the walk and across the head, piles as posts (wet below the
   tide line) lashed under the deck. Its walk and head are solid by unseen boxes as before.
-- The huts (the kit's second structure): their woven walls, dark doorways and frayed thatch; the shelter's posts
+- The huts (the kit's second structure): their woven walls and frayed thatch; the shelter's posts
   (lashed at the top) and its thatch.
 - The canoe yard's trestles (B153): a bar on two pairs of splayed legs, lashed.
 - A bench by the fire: two posts in stone footings, lashed, and a plank seat.
@@ -58,5 +62,14 @@ makes a material of its own. Glossary: building kit.
   village (the new mast, the torches, the loom) is the kit's too.
 - The carried things (B232): timber a Log, the mould's tub a Pole, resin Resin, a bundle of flax Flax, a rolled sail
   Cloth, a torch's stick a Log and its head Sealed (soaked in resin).
+- The village's other built things (B233): the flax rack (four posts, two bars lashed across), the loom (two posts,
+  a beam and a cloth beam, warp threads and its cloth of the kit's Cloth, a panel) and its hearth (a footing's ring,
+  two fire sticks), the new mast (a Log spar, a rolled sail of Cloth), the torches (a Log stick, a Sealed head) and
+  their rack by the fire (a bar on two lashed posts), the fire's ring (a footing), its logs and the seats round it,
+  the canoe yard's logs and hollow, the mould's tub (a `Tub`), and the hut walls: a ring of woven panels
+  (`Village.WallPanels`: as many as make one panel's width `DoorWide`, 1 m) with a post lashed at every second
+  seam, one panel left out for the doorway under a lintel at `DoorHigh` and a panel over it. The shrine's meshes
+  are its own shapes drawn in the kit's looks of a theme (`Shrine.Make(path, seed, theme)`: Stone, FreshPlank, Log,
+  and a Shell look for its shells), so the forest island's old shrine (B154) passes `KitTheme.Forest`.
 - The village's own materials (`Village.thatch`, `wall`, `wood`, `bark`, `stone`) are filled from the kit when it
   builds, so what it hands on (the shrine, the loom, the flax rack, the new mast) draws with the kit's looks.

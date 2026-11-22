@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel and a stone footing. A structure is a recipe of parts.
+// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel, a stone footing and a carved tub (TubShape). A structure is a recipe of parts, and the kit knows each part it made (IsPart), so a bare shape in a structure is found (tools/kit.mjs).
 public class BuildingKit : MonoBehaviour
 {
     public Material[] looks = new Material[0];
@@ -9,6 +9,7 @@ public class BuildingKit : MonoBehaviour
     public static BuildingKit Instance { get; private set; }
 
     readonly Dictionary<(KitLook, KitTheme, bool), Material> made = new();
+    readonly HashSet<Transform> parts = new();
     static Mesh roundRoof, squareRoof;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
     readonly List<Matrix4x4>[] roofs = { new(), new() };
@@ -108,6 +109,14 @@ public class BuildingKit : MonoBehaviour
 
     static BuildingKit Found => Instance != null ? Instance : Instance = FindFirstObjectByType<BuildingKit>();
 
+    public static bool IsPart(Transform t) => Found != null && Found.parts.Contains(t);
+
+    static Transform Mark(Transform t)
+    {
+        if (Found != null) Found.parts.Add(t);
+        return t;
+    }
+
     public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, KitTheme theme = KitTheme.Home, KitLook look = KitLook.Log)
     {
         var post = Round("Post", Of(look, theme), (foot + top) * 0.5f, thick, (top - foot).magnitude, Quaternion.FromToRotation(Vector3.up, top - foot), parent);
@@ -146,7 +155,7 @@ public class BuildingKit : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = size;
         if (Instance != null) Instance.Roof(round, Matrix4x4.TRS(at, turn, size));
-        return go.transform;
+        return Mark(go.transform);
     }
 
     public static Transform Panel(Transform parent, Vector3 at, Vector3 size, Quaternion turn, KitTheme theme = KitTheme.Home, KitLook look = KitLook.Mat)
@@ -158,10 +167,24 @@ public class BuildingKit : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = size;
         go.GetComponent<MeshRenderer>().sharedMaterial = Of(look, theme);
-        return go.transform;
+        return Mark(go.transform);
     }
 
-    public static void Footing(Transform parent, Vector3 at, float reach, int stones, int seed, KitTheme theme = KitTheme.Home)
+    public static Transform Tub(Transform parent, Vector3 at, float wide, float high, Quaternion turn, KitTheme theme = KitTheme.Home, KitLook look = KitLook.Pole)
+    {
+        tub ??= Mesh(TubShape.Build(TubShape.Sides), "Carved tub");
+        var go = new GameObject("Tub");
+        go.transform.SetParent(parent, false);
+        go.transform.SetPositionAndRotation(at, turn);
+        go.transform.localScale = new Vector3(wide, high, wide);
+        go.AddComponent<MeshFilter>().sharedMesh = tub;
+        go.AddComponent<MeshRenderer>().sharedMaterial = Of(look, theme);
+        return Mark(go.transform);
+    }
+
+    static Mesh tub;
+
+    public static void Footing(Transform parent, Vector3 at, float reach, int stones, int seed, KitTheme theme = KitTheme.Home, float size = 1f)
     {
         for (int i = 0; i < stones; i++)
         {
@@ -171,8 +194,9 @@ public class BuildingKit : MonoBehaviour
             Object.Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * reach, Quaternion.Euler(0f, a * Mathf.Rad2Deg * 1.7f, 0f));
-            go.transform.localScale = new Vector3(0.3f, 0.18f, 0.25f) * Mathf.Lerp(0.8f, 1.2f, Seeded.Sine(seed * 71 + i));
+            go.transform.localScale = new Vector3(0.3f, 0.18f, 0.25f) * (size * Mathf.Lerp(0.8f, 1.2f, Seeded.Sine(seed * 71 + i)));
             go.GetComponent<MeshRenderer>().sharedMaterial = Of(KitLook.Stone, theme);
+            Mark(go.transform);
         }
     }
 
@@ -185,7 +209,19 @@ public class BuildingKit : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = new Vector3(thick, length * 0.5f, thick);
         go.GetComponent<MeshRenderer>().sharedMaterial = m;
-        return go.transform;
+        return Mark(go.transform);
+    }
+
+    static Mesh Mesh(DockDeck.Shape s, string name)
+    {
+        var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave };
+        mesh.SetVertices(s.verts);
+        mesh.SetNormals(s.normals);
+        mesh.SetUVs(0, s.uvs);
+        mesh.SetTriangles(s.tris, 0);
+        mesh.RecalculateBounds();
+        mesh.RecalculateTangents();
+        return mesh;
     }
 
     static Transform Drawn(string name, DockDeck.Shape s, Material m, Transform parent)
@@ -201,6 +237,6 @@ public class BuildingKit : MonoBehaviour
         go.transform.SetParent(parent, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         go.AddComponent<MeshRenderer>().sharedMaterial = m;
-        return go.transform;
+        return Mark(go.transform);
     }
 }

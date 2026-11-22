@@ -27,21 +27,12 @@ public class VillageMast : MonoBehaviour
     static bool Keeper => NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || NetWorld.Instance.IsServer;
     static int Me => NetWorld.Instance != null && NetWorld.Instance.IsSpawned ? (int)NetWorld.Instance.NetworkManager.LocalClientId : 0;
 
-    public static VillageMast Make(Vector3 foot, Vector3 lean, Material bark, Material cloth)
+    public static VillageMast Make(Vector3 foot, Vector3 lean)
     {
         var go = new GameObject("Village's new mast");
         var mast = go.AddComponent<VillageMast>();
-        for (int i = 0; i < 2; i++)
-        {
-            var part = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            part.name = i == 0 ? "Spar" : "Rolled sail";
-            DestroyImmediate(part.GetComponent<Collider>());
-            part.transform.SetParent(go.transform, false);
-            part.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            part.transform.localPosition = new Vector3(0f, 0f, i == 0 ? 0f : 0.5f);
-            part.transform.localScale = i == 0 ? new Vector3(0.11f, Length * 0.5f, 0.11f) : new Vector3(0.26f, 1.1f, 0.26f);
-            part.GetComponent<MeshRenderer>().sharedMaterial = i == 0 ? bark : cloth;
-        }
+        BuildingKit.Beam(go.transform, new Vector3(0f, 0f, -Length * 0.5f), new Vector3(0f, 0f, Length * 0.5f), 0.11f, name: "Spar");
+        BuildingKit.Beam(go.transform, new Vector3(0f, 0f, 0.5f - 1.1f), new Vector3(0f, 0f, 0.5f + 1.1f), 0.26f, look: KitLook.Cloth, name: "Rolled sail");
         mast.StandsTurned = Quaternion.LookRotation(Vector3.up + lean * 0.12f, -lean);
         mast.Stands = foot + mast.StandsTurned * Vector3.forward * (Length * 0.5f - 0.05f);
         go.transform.SetPositionAndRotation(mast.Stands, mast.StandsTurned);
