@@ -1,12 +1,18 @@
-# B234. Walk into the huts
+# B234. Walk into the huts, and the huts bigger
 
 **Size:** M · **Milestone:** M1 · **Needs:** B233 · **The user, 2026-11-21**
 
 ## Goal
 
 The user: "Yea walk into huts." The village's huts are solid posts today, the doorway a dark panel. A player walks in
-through the doorway, stooping (it is 1.5 m, the player 1.75: the view lowers as through any low gap) and stands up
+through the doorway, ducking a little at the 1.85 m doorway and stands up
 inside under the thatch.
+
+The user, after: "Make the huts bigger while we are here." Today a hut is 4.2 to 5.4 m across, its wall 1.8 to 2.1 m,
+its eaves at about eye height and its doorway 1.5 m. Bigger, so a crew stands and moves inside and the eaves clear a
+head: 6.5 to 8 m across, the wall 2.3 to 2.6 m, the eaves 2.1 m or more, the peak about 5 to 6 m, the doorway 1.85 m
+(a tall player ducks a little). The ring of huts round the clearing widened to keep the clearing and the paths as
+they are (Village: the huts' ring 11.2 m now).
 
 ## Build
 
