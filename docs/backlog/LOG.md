@@ -8590,3 +8590,14 @@ entry is in `docs/backlog/README.md`.
 - Layers: compile with the scene rebuilt, twice; lint; the batch's.
 - Not proved: a rebuild on the PC leaves the tree clean (it should write the same literals; the nightly or the PC's
   next rebuild will say).
+
+## T46 footing.mjs's running line on open village ground (2026-11-22, Done: not reproduced, the Mac)
+
+- Did: nothing in the game; reproduced first, as a days-old row asks.
+- Proved: `node tools/footing.mjs` on the Mac, on the tip with B244 and T41 (neither touches walking: B244 only moves
+  the drawn camera in third person, T41 the materials' `_Color`): "open ground in the village, running: 1.000 of the
+  pace" (5.60 m/s, footing 1.000), walking 1.000, the path 1.000 and 0.996; every line of the tool ok. B245 read 0.84
+  there; what the run met then is no longer in its way (the village has been rebuilt from the kit since: B223, B234's
+  bigger huts, B254's switches), so the line is at the spec's 0.98 or more.
+- Layers: `footing.mjs`; the batch's.
+- Not proved: what the run met on B245's day (not found again, so not named); one run only.
