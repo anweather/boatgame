@@ -23,6 +23,7 @@ from there.
 | `tour.mjs [quick]` | the scripted run: has play got worse (below) | about 3 min on the PC (`quick` under 2), 11 on the Mac |
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
 | `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
+| `guards.mjs` | each playtest problem and each kept proof as a pass or a fail with a number (below, T44) | about 25 min |
 
 The rest, each in its area's file:
 
@@ -268,6 +269,49 @@ shows what changed.
   **The far sea from the deck (T25):** `--far` with `--raft`: the eye where one stands at the bow, 1.7 m
   over the raft, held level and never under 1.2 m over the water, looking `--yaw` degrees off the raft's
   heading (the sail is behind), `--pitch` up; `--turn` turns it.
+
+## Guards (T44)
+
+Each playtest problem, and each thing a task's own tool once proved that still matters, is a **guard**: a pass or a
+fail with a number against its limit. `node tools/guards.mjs [name ...] [--out <folder>] [--no-film] [--list]`
+runs them one after another (each is a small file in `tools/guards/`, its first line saying what it measures),
+prints `PASS` or `FAIL`, the number and the limit, and the time the set took; a failing guard leaves a short film (or
+pictures) of itself in `<folder>/<guard>/`; `guards.json` there holds the results; it exits 1 on any failure. The
+Editor must be open; the build guards need `node tools/build.mjs` first. `lib/guard.mjs` is what they share (Play mode
+begun afresh, a film from one's own eyes or from a camera beside, another tool run as a guard), `lib/guard.test.mjs`
+their tests. Films are turned upright on the way to MP4 (`FrameMeter.Record`'s pictures come out upside down on the
+PC too, not only on the Mac).
+
+| Guard | Task | The number (limit) |
+|---|---|---|
+| `body` | B241 | how deep one's own body (each bone as thick as its limb) goes into the raft's logs, beams, mast or yard, at every hold worked, kneeling and seated (0.03 m) |
+| `walk` | B245 | the walking pace the footing gives straight up the grassy hillside and up the path, against the flat path's (at least 0.95; the slowest tenth of samples, steps and edges, left out); and no grass drawn on the path |
+| `jump` | B240 | the shallowest water a jump off the raft went overboard into (at least 1.5 m): toward the shore into 0.6 and 1 m, out to sea into deep water (which must still dive) and off the dock's head |
+| `far` | B242 | how far half of a far shape is left on a clear and a grey day (`AirInPlay.Written.Seen`), against 0.0.10's 20.0 and 7.0 km (at least 1.8 times) |
+| `horizon` | B239 | how much the horizon round a player's outline differs with it from without it (a palm not yet: the golden views' palm views stand for it), at noon and at sunset, less the picture's own flicker (1.0 of 255); the pictures and a heat map in its folder |
+| `hands` | B208 | `hands.mjs`: a wrist's worst distance from its grip (0.08 m) |
+| `tied` | B226 | `landing.mjs tied`: tied to its post a minute after the load, and how far from where it was saved (1.5 m) |
+| `hut`, `gust`, `castle` | B234, B103, B224 | `hut.mjs`, `gust.mjs`, `poured-castle.mjs`: their checks not met (none) |
+| `moored` | B246 | three copies of the build (`-guard-watch`, `Play/GuardWatch.cs`): the worst jump frame to frame of a boat lying at the dock with nobody aboard, at the 99th percentile, on every copy (0.02 m); the joiner ends aboard the raft it took |
+| `arrive` | T36 | `bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (50 ms) |
+| `errors` | | exceptions of ours in the build's log, started as a player starts it and aboard, and in the Editor's console over the guards before it (none) |
+
+- **The rule (`docs/backlog/README.md`):** a playtest problem is done only with its guard in the set, failing
+  before the fix and passing after. A guard written before its fix fails until the fix lands; its limit is the
+  spec's (B245's 5%, B242's twice as far), or, where the spec gives none, set from the first failing number and
+  looked at again once the fix lands (`horizon`'s 1.0, `moored`'s 0.02 m).
+- **Left out, and why:** the tools that make pictures for eyes only (`sky.mjs`, `kit-shots.mjs`, `shots.mjs`,
+  `water.mjs`, `fog.mjs shots`: the golden views stand for them); those the scripted run (`tour.mjs`), the core
+  (`sailing.mjs`, `dotnet test core`) or the batch's two players already run every batch (`swell.mjs`, `glass.mjs`,
+  `calm.mjs`, `polar.mjs`, `landing.mjs save`, `washup.mjs`, `aground.mjs`, `dock.mjs`, `skip.mjs`); the slow or the
+  tuning ones (`crossing.mjs`, `crossing-sea.mjs`, `pace.mjs`, `storm.mjs`, `weather.mjs`, `sealook.mjs`, `sound.mjs`,
+  `aboard-sounds.mjs`, `whitecaps.mjs`); and the one-off proofs whose things nobody has seen break since (`flax.mjs`,
+  `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`, `haul.mjs`, `canoe.mjs`, the sand tools, `mould-shelf.mjs`,
+  `hands-ashore.mjs`, `rest.mjs`, `footing.mjs`, `wading.mjs`, `view-clear.mjs`, `looking-down.mjs`, the hurry tools,
+  `seated.mjs`, `beach.mjs`, `shrine.mjs`, `rudder.mjs`, `sail.mjs`, `kit.mjs`): each becomes a guard the day a
+  playtest finds its thing broken.
+- When B255 replaces the moored rafts with the bell post's raft, `moored` still watches whatever lies at the dock,
+  but its "taken by a joiner" part follows `net.mjs`'s moored mode and must follow that mode's replacement.
 
 ## The tests
 

@@ -215,9 +215,16 @@ change touches; the table says which. Say in the log which layers you ran
 | The quick scripted run (`tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04) |
 | The full scripted run (`tour.mjs`) | about 3 min | the scenes the quick run leaves out (storms, swimming, washed up, the woven sail) | the change touches one of those scenes, or the quick run moved; and as every task's starting baseline, which catches what the task before it let through |
 | Build and two players (`build.mjs`, `net.mjs <folder> 30`) | 5 to 10 min | a build that will not start, two machines that disagree, saves | the change touches playing together, saves, settings, startup, the scene's builder, or adds a MonoBehaviour or an asset; and when no merge on your machine has run it in the last three merged tasks (the log's "Layers:" lines say) |
+| The guards (`guards.mjs`, T44) | about 25 min | a playtest problem come back; a proof a task once made that no longer holds | once a batch, and every night (T42); while working, the guards of what the task touches (`guards.mjs walk jump`) |
 | Frame rate (`bench.mjs`) | 1 to 2 min a view | a slower frame | the change touches drawing or work done every frame: the views it touches, once; three times only if the first is within 7% of the line (the median of three may not be more than 7% below the tip's) |
 | The spec's own "Done when" | varies | whether the task does what was asked | always |
 | Eyes and ears (pictures, recordings) | the user | how it looks and sounds | when the spec asks; never a reason to skip the numbers |
+
+**A playtest problem is done only with its guard (the user, 2026-11-22, T44).** Each problem the user finds in a
+playtest becomes a guard in `tools/guards/` (`tools/CLAUDE.md`, "Guards"): a number with a limit that fails while the
+problem is there. The guard is written first (it may come in its own commit, failing), and the task that fixes the
+problem is `done` only when its guard passes and is in the set. The nightly run (T42) runs every guard against the
+tip; a guard that breaks becomes a task the next morning.
 
 **What runs where (T21):** `tests.mjs` runs by default only the Editor's test classes the core does not build
 (`core/Tests/Tests.csproj` names those, so a file moved into the core leaves the Editor's run by itself), and no

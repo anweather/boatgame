@@ -7885,3 +7885,43 @@ entry is in `docs/backlog/README.md`.
   roughness and `Sky.StormAt` read is untouched; `Ceilings` reads the drawn copy but lifts to the full sky only for
   a raw storm. Its tests (`core/Tests/GreatStormSpreadTests.cs`) and views (`tools/storm-spread-views.txt`) are in
   the commit; the views' before and after pictures and the bench are not taken.
+
+## T44 Guards: each playtest problem a check that fails while it is there (2026-11-22, the PC)
+
+- `node tools/guards.mjs`: thirteen guards in `tools/guards/`, each a pass or a fail with a number against its limit,
+  a film (or pictures) of each that fails, `guards.json`; `tools/CLAUDE.md`, "Guards", lists them and the tools left
+  out and why. The first six are 0.0.10's problems, written before their fixes (the Mac has B239 to B249):
+- At the tip (b6294ec plus this), the whole set in 25 min 47 s: 5 pass, 8 fail.
+  - `body` (B241) FAIL 0.265 m: the legs 0.23 to 0.27 m inside the deck's logs at the tiller, the oars, the sheet and
+    the anchor's line, kneeling and seated; the horn 0.12 m into a cross beam; the halyard clear by 0.05 m (the mast
+    itself is not entered here: the body stands beside it). Film: `body/body-tiller-beside.mp4`.
+  - `walk` (B245) FAIL 0.06 of the path's pace: the footing slows the climb to a sixteenth both straight up the
+    grassy hillside and up the path; no grass drawn on the path (0 of 4360 points). Limit 0.95 (the user's change:
+    no slowing, at most 5% uphill). Film: `walk/walk-straight-eyes.mp4`.
+  - `jump` (B240) FAIL: a jump toward the shore off the raft in the shallows dives, coming down on dry sand (-0.18 m
+    of water); deep water and off the dock's head dive as they should. Film: `jump/jump-shallow-beside.mp4`.
+  - `far` (B242) FAIL 1.00 times: half of a far shape left at 20.0 km on a clear day and 7.0 km on a grey one (these
+    are the 0.0.10 numbers the guard keeps; it asks 1.8 times). Pictures from the dock in `far/`.
+  - `horizon` (B239) FAIL 2.0 (limit 1.0): round another player's outline the horizon differs by 2.0 at noon and 1.5
+    at sunset over the picture's own 0.1; the heat maps show a smear beside the hat at the horizon. Pictures in
+    `horizon/`.
+  - `moored` (B246) PASS 0.005 m: three copies, the joiner taking a moored raft and the third asking for a raft of its
+    own (the lead in B246's spec): no boat at the dock flickered (at most 0.005 m frame to frame at the 99th
+    percentile on any copy). The playtest's flicker is not reproduced by this; B255 replaces the moored rafts.
+  - `errors` FAIL 106: no exception of ours in the build's log started either way; 106 in the Editor's console over
+    the guards, NullReferenceExceptions as Play mode begins (B236's log names `Sky.NightSky` from `Sky.OnEnable`).
+  - Kept proofs: `hands` PASS 0.039 m, `tied` PASS 0.59 m, `hut` PASS, `gust` PASS, `arrive` PASS 47.9 ms (the home
+    island's arrival; 50 the limit), `castle` FAIL only on the same Play mode NullReferenceExceptions (13 of its 14
+    checks met).
+- `GuardWatch.cs` (test-only: nothing is made without `-guard-watch <file>`) writes each frame where a build draws
+  every boat lying at the dock with nobody aboard; the films are turned upright (`FrameMeter.Record`'s pictures come
+  out upside down on the PC as on the Mac; `hands.mjs`'s own films are likely upside down on the PC: not changed).
+- The rule in `docs/backlog/README.md`: a playtest problem is done only with its guard in the set.
+- Layers: lint; compile; the tools' tests (124); the build and the guards (above).
+- Not proved: `horizon` and `moored`'s limits are set before their fixes, from the failing number; look at them again
+  when B239 and B255 land. The horizon guard frames a player, not yet a palm (the palm found by name is not where its
+  trunk is drawn); the golden views' palm views stand for it. `walk` leaves out the slowest tenth of its samples as
+  steps and edges.
+- Found on the way: the third copy's own `-net-test-own` and the moored mode together leave the joiner's raft, cast
+  off and towed by the host, seen with no crew by the third copy as it sails off (a boat away from the dock is no
+  longer watched).
