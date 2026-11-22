@@ -124,7 +124,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B216 | Hands in the sand: kneel, move each hand with a stick, close it to take a handful (the user) | M | done | builder (mac) | B208, B209 |  | `docs/backlog/B216-hands-in-the-sand.md` |
 | B217 | Hands ashore on what they work: the loom, the canoe yard, the log places, the mast lashings | S | done | builder (mac) |  |  | `docs/backlog/B217-hands-ashore-on-what-they-work.md` |
 | B224 | The mould stamps a castle on a heap made by hand; prints keep the sand volume | S | doing | builder (mac) |  |  | `docs/backlog/B224-the-mould-on-hand-made-heaps.md` |
-| B230 | Another player bucket dips | S | ready | builder (mac) |  |  | `docs/backlog/B230-another-player-s-bucket-dips.md` |
+| B230 | Another player bucket dips | S | doing | builder (mac) |  |  | `docs/backlog/B230-another-player-s-bucket-dips.md` |
 | B231 | A shelf of moulds by the village beach (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B231-a-shelf-of-moulds-by-the-beach.md` |
 | T32 | sailing.mjs cross runs its legs side by side | S | done | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
 | B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | done | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
