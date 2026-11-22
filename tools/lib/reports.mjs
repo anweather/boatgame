@@ -896,10 +896,13 @@ export function fly(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET FLY clock=([\d.]+) \w+ has the joiner at \(([-\d.]+),([-\d.]+),([-\d.]+)\)( flying)?( in the water)?/.exec(l)).filter(Boolean).map((m) => [m[1], { at: [+m[2], +m[3], +m[4]], flying: !!m[5], wet: !!m[6] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
   if (!onHost.size || !onJoiner.size) return ['fly: no NET FLY lines'];
-  let flown = 0, apart = 0, highest = -Infinity, seenHighest = -Infinity;
+  let flown = 0, apart = 0, highest = -Infinity, seenHighest = -Infinity, put = 0, was = null;
   for (const [clock, j] of onJoiner) {
     const h = onHost.get(clock);
+    const moved = was ? Math.hypot(j.at[0] - was[0], j.at[1] - was[1], j.at[2] - was[2]) : 0;
+    was = j.at;
     if (!h || !j.flying) continue;
+    if (moved > 5) { put++; continue; }
     flown++;
     apart = Math.max(apart, Math.hypot(h.at[0] - j.at[0], h.at[1] - j.at[1], h.at[2] - j.at[2]));
     highest = Math.max(highest, j.at[1]);
@@ -910,7 +913,7 @@ export function fly(logs) {
   const ok = flown > 0 && apart < 1.5 && lastJ.wet && lastH.wet && !lastJ.flying;
   return [
     `fly: the joiner ${did.join('; ') || 'did nothing'}`,
-    `fly: ${flown} moments flying: the joiner's feet as the host has them at most ${f(apart, 2)} m from where the joiner has them; highest ${f(highest, 1)} m (the host saw ${f(seenHighest, 1)} m)`,
+    `fly: ${flown} moments flying: the joiner's feet as the host has them at most ${f(apart, 2)} m from where the joiner has them; highest ${f(highest, 1)} m (the host saw ${f(seenHighest, 1)} m)${put ? `; ${put} just after the test put the joiner somewhere new left out` : ''}`,
     `fly: at the end the joiner ${lastJ.wet ? 'in the water' : 'not in the water'} on its own machine, ${lastH.wet ? 'in the water' : 'not in the water'} on the host's${ok ? '' : ' (NOT as meant)'}`,
   ];
 }
