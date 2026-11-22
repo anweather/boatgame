@@ -72,7 +72,7 @@ Shader "Boat/Far Rain"
                 float ragged = smoothstep(0.0, 0.25 + 0.2 * bands, uv.y) * smoothstep(1.0, 0.75, uv.y);
                 float body = saturate(sides * ragged * (0.55 + 0.6 * bands) * (0.75 + 0.25 * streaks));
                 float dist = length(input.trueWS - _WorldSpaceCameraPos);
-                half3 grey = lerp(unity_FogColor.rgb, SampleSH(float3(0, 1, 0)) * 0.55, 0.6);
+                half3 grey = lerp(FarHaze(input.trueWS - _WorldSpaceCameraPos), SampleSH(float3(0, 1, 0)) * 0.55, 0.6);
                 return half4(grey, saturate(body * _FarRain.x * AirSeen(dist)));
             }
             ENDHLSL

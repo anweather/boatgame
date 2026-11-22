@@ -156,6 +156,11 @@ and the sailing word follows once in brackets.
 : Everything beyond the middle band, in every direction: the far sea, the haze, far islands, storms and the sky's
   foot (D20). Owned by the air; drawn from the world, never from the picture already on the screen.
 
+**Far haze**
+: The colour of the air at the horizon on a bearing (F02, `FarHaze`, `Air.hlsl`'s `FarHaze`): the sky's own colour just
+  over the horizon that way, without its clouds or sun, gold toward a low sun and violet away from it, grey under a
+  cloud deck. Everything far off is hazed toward it, and its mean is the scene's fog colour.
+
 **Far shape**
 : An island as it is drawn from far off (B148, B164, B168, `FarShapes`): one coarse shape of its ground with its palms' or trees' tops on it, in the far air, sunk by the curve of the world. Every island has one, seen until its top goes under the horizon or the air hides it; nearer than its **hand-over** the island itself is drawn.
 

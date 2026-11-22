@@ -21,6 +21,10 @@ namespace UnityEngine
             a = 1f;
         }
 
+        public Color linear => new Color(Mathf.GammaToLinearSpace(r), Mathf.GammaToLinearSpace(g), Mathf.GammaToLinearSpace(b), a);
+        public Color gamma => new Color(Mathf.LinearToGammaSpace(r), Mathf.LinearToGammaSpace(g), Mathf.LinearToGammaSpace(b), a);
+        public float maxColorComponent => Mathf.Max(Mathf.Max(r, g), b);
+
         public static Color white => new Color(1f, 1f, 1f, 1f);
         public static Color black => new Color(0f, 0f, 0f, 1f);
         public static Color clear => new Color(0f, 0f, 0f, 0f);

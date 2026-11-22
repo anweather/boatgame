@@ -16,11 +16,11 @@ Shader "Boat/Fog Wall"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Air.hlsl"
 
-            float4 _FogWallColor;
-            float _FogWallHazed;
+            float _FogWallHazed, _FogWallBright;
+            static const half3 FogWallTint = half3(0.98, 1.0, 1.02);
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uvFog : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uvFog : TEXCOORD0; float3 toward : TEXCOORD1; };
 
             Varyings Vert(Attributes v)
             {
@@ -29,6 +29,7 @@ Shader "Boat/Fog Wall"
                 o.positionCS = TransformWorldToHClip(world);
                 o.color = v.color;
                 o.uvFog = float3(v.uv, length(world - _WorldSpaceCameraPos));
+                o.toward = world - _WorldSpaceCameraPos;
                 return o;
             }
 
@@ -41,7 +42,9 @@ Shader "Boat/Fog Wall"
             {
                 float y = i.uvFog.y, top = 0.75 + 0.25 * Ragged(i.uvFog.x);
                 float a = saturate(i.color.a * 1.5) * (1.0 - smoothstep(top * 0.8, top, y));
-                return half4(AiredBy(_FogWallColor.rgb, i.uvFog.z * _FogWallHazed), a);
+                half3 haze = FarHaze(i.toward);
+                half3 wall = dot(haze, half3(0.2126, 0.7152, 0.0722)) * FogWallTint * _FogWallBright;
+                return half4(lerp(haze, wall, AirSeen(i.uvFog.z * _FogWallHazed)), a);
             }
             ENDHLSL
         }

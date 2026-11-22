@@ -9,7 +9,7 @@ using UnityEngine;
 // The sky shader marches the sky per pixel with them; this marches it on the CPU too, for the horizon's
 // colour (the haze, the fog), the sky's light on the clouds, and the sun's colour where you are (gold
 // and dim at sunset). Units: km and 1/km.
-public static class Atmosphere
+public static partial class Atmosphere
 {
     public const float Ground = 6360f, Top = 6460f;
     public static readonly Vector3 RayleighScattering = new(0.005802f, 0.013558f, 0.0331f);
@@ -19,11 +19,7 @@ public static class Atmosphere
 
     public const int TransmittanceW = 256, TransmittanceH = 64, MultiW = 32, MultiH = 32;
 
-    static Texture2D transmittanceTex, multiTex;
     static Vector3[] transmittance, multi;
-
-    public static Texture2D TransmittanceTable { get { Make(); return transmittanceTex; } }
-    public static Texture2D MultipleScatteringTable { get { Make(); return multiTex; } }
 
     // The air at a height (km): Rayleigh and Mie scattering, and extinction (scattering, Mie's
     // absorption, ozone's).
@@ -53,7 +49,7 @@ public static class Atmosphere
 
     static void Make()
     {
-        if (transmittanceTex != null && multiTex != null) return;
+        if (transmittance != null && multi != null) return;
         // Transmittance, in Bruneton's parametrisation (fine near the horizon).
         transmittance = new Vector3[TransmittanceW * TransmittanceH];
         float H = Mathf.Sqrt(Top * Top - Ground * Ground);
@@ -66,7 +62,6 @@ public static class Atmosphere
                 float mu = d == 0f ? 1f : Mathf.Clamp((H * H - rho * rho - d * d) / (2f * r * d), -1f, 1f);
                 transmittance[j * TransmittanceW + i] = March(r, mu, d, 40);
             }
-        transmittanceTex = Table("Atmosphere transmittance", TransmittanceW, TransmittanceH, transmittance);
 
         // Multiple scattering (Hillaire's eq. 5-10): second-order light from every direction, assumed
         // isotropic, summed as a geometric series.
@@ -115,7 +110,6 @@ public static class Atmosphere
                 fms /= dirs;
                 multi[j * MultiW + i] = Div(second, Vector3.one - fms);
             }
-        multiTex = Table("Atmosphere multiple scattering", MultiW, MultiH, multi);
     }
 
     // Transmittance along a ray from r at mu for a distance d.
@@ -185,22 +179,6 @@ public static class Atmosphere
             T = Mul(T, step);
         }
         return L;
-    }
-
-    static Texture2D Table(string name, int w, int h, Vector3[] data)
-    {
-        var tex = new Texture2D(w, h, TextureFormat.RGBAHalf, false, true)
-        {
-            name = name,
-            wrapMode = TextureWrapMode.Clamp,
-            filterMode = FilterMode.Bilinear,
-            hideFlags = HideFlags.DontSave,
-        };
-        var px = new Color[data.Length];
-        for (int i = 0; i < data.Length; i++) px[i] = new Color(data[i].x, data[i].y, data[i].z, 1f);
-        tex.SetPixels(px);
-        tex.Apply(false, false);
-        return tex;
     }
 
     static Vector3 Sample(Vector3[] data, int w, int h, float u, float v)

@@ -438,6 +438,26 @@ shape as the scene's fog did (within 0.04 of it, `AirTests`); the sky's own murk
 far things are drawn"), drawn until the air leaves less than 1/255 of it (`Reach.AirSeenTo`); B167's fade-out of the
 islands with none is gone.
 
+## The far haze (F02, D20)
+
+**One colour for the far distance on each bearing.** `FarHaze` (`Scripts/Sea/FarHaze.cs`, plain C#, in the core;
+`FarHazeTests`) is the sky's own colour at the horizon without its clouds, sun disc, moon or stars, on a ring of
+`FarHaze.Ways` (128) bearings: the air marched toward the sun (`Atmosphere.Sky`, in the core since F02, its textures in
+`AtmosphereTables.cs`), the low sun's warmth, the night's glow, the gloom where the eye is, the cloud deck along the
+bearing (`FarHaze.Along`: the sky shader's `DeckAlong`, sampled from the weather where it is, `Sky.DeckAt`) and the haze
+under it, the storm's murk and the fog's greying toward the weather's grey (the old fog colour's sum, greyed by the
+fog's look). `Sky.FarHazeLit` marches the air and the deck every half second with the sky's other air (`Sky.Air`);
+`Sky.FarHazeNow` fills the ring each frame. `AirInPlay` writes it with the rest of the air as `_FarHaze` (under the
+water every bearing is the water's colour), and the ring's mean is the scene's fog colour (`Air.Hazed`,
+`RenderSettings.fogColor`, so `unity_FogColor` is `FarHaze.Mean`): the one colour URP's Lit things and `Aired` haze
+toward. `Air.hlsl`'s `FarHaze(direction)` reads the ring as `FarHaze.At` does (`FarHazeShaderTests`, the shaders against
+the core at 256 bearings), and `AiredToward(colour, place)` hazes toward it. Since F02 the far islands and their cap,
+the forest's far rain and the fog wall (its grey from the haze behind it, `_FogWallBright`) ask it. `FarHazeTests`: the
+ring, between its bearings, is the sky's own sum 0.06 degrees over the horizon within 2 of 255 a channel at 16
+bearings and 8 hours in fair, grey and storm-edge weather (64 bearings left 5 of 255 by the setting sun). Lint
+(`tools/lib/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`; `Sky.shader` (until F04) and `Sea.shader` (until F06)
+are warnings.
+
 ## Fog as it looks (B66)
 
 `SkyFog.cs` (the sky's part), drawn from how far the weather says you see

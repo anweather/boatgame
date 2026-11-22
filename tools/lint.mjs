@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writers as globalWriters, findings as globalFindings, list as globalList } from './lib/globals.mjs';
 import { dipFindings } from './lib/dips.mjs';
+import { farFindings } from './lib/far.mjs';
 
 const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
 The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
@@ -259,6 +260,10 @@ function main() {
   errors.push(...shaderGlobals.errors);
   for (const w of shaderGlobals.warnings) console.log('warning: shader global ' + w);
   errors.push(...dipFindings([...texts].filter(([p]) => p.startsWith(scripts) || p.startsWith('unity/Assets/Boat/Shaders/'))));
+  const far = farFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...far.errors);
+  for (const w of far.warnings) console.log('warning: ' + w);
+  console.log(`the fog colour read outside Air.hlsl: ${far.reads} lines`);
   for (const path of files) {
     const text = texts.get(path);
     if (text === undefined) continue;

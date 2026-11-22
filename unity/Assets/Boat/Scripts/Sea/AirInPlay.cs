@@ -5,7 +5,9 @@ using UnityEngine;
 [DefaultExecutionOrder(1000)]
 public class AirInPlay : MonoBehaviour
 {
-    public static readonly int AirId = Shader.PropertyToID("_Air"), FogLookId = Shader.PropertyToID("_FogLook"), StormMurkId = Shader.PropertyToID("_StormMurk"), WorldShapeId = Shader.PropertyToID("_WorldShape");
+    public static readonly int AirId = Shader.PropertyToID("_Air"), FogLookId = Shader.PropertyToID("_FogLook"), StormMurkId = Shader.PropertyToID("_StormMurk"), WorldShapeId = Shader.PropertyToID("_WorldShape"), FarHazeId = Shader.PropertyToID("_FarHaze");
+
+    static readonly FarHaze still = new();
 
     public static Air Written { get; private set; }
 
@@ -26,6 +28,14 @@ public class AirInPlay : MonoBehaviour
         Shader.SetGlobalVector(AirId, Vector4.zero);
     }
 
+    static FarHaze Ring(Air air)
+    {
+        if (!air.under && air.far != null) return air.far;
+        var haze = air.Haze.linear;
+        still.Fill(new Vector3(haze.r, haze.g, haze.b));
+        return still;
+    }
+
     static void Write(Air air, Material skybox)
     {
         Written = air;
@@ -35,6 +45,7 @@ public class AirInPlay : MonoBehaviour
         Shader.SetGlobalVector(FogLookId, air.FogLook);
         Shader.SetGlobalFloat(StormMurkId, air.murk);
         Shader.SetGlobalVector(WorldShapeId, WorldShapes.Now.ForShaders);
+        Shader.SetGlobalVectorArray(FarHazeId, Ring(air).ring);
         if (skybox != null) skybox.SetFloat(StormMurkId, air.murk);
     }
 }

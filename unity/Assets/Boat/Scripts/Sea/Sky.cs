@@ -189,6 +189,10 @@ public partial class Sky : MonoBehaviour
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
     Vector3 horizonLight, ambientTopLight, ambientBottomLight;
+    [System.NonSerialized] FarHaze far;
+    [System.NonSerialized] bool regionMade;
+
+    public FarHaze Far => far ??= new FarHaze();
     float adapt = 1f;
     static float noonHorizon = -1f;
 
@@ -543,6 +547,7 @@ public partial class Sky : MonoBehaviour
         if (hereLook.w > 0f && flash.x > 0f)
             fogColor = (fogColor.linear + new Color(flash.x, flash.y, flash.z) * (MurkFlash * hereLook.w)).gamma;
         ShowFog(dir, fogColor);
+        FarHazeNow(dir, sunLight, fogColor);
         if (Application.isPlaying && sun != null)
         {
             // The scene's sun is the sun through the air at sea level: white at noon, gold and dim at dusk.
@@ -593,6 +598,48 @@ public partial class Sky : MonoBehaviour
         ambientTopLight = Scale(topSum / 24f * exposure * 1.6f, s) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
+        FarHazeLit(dir);
+    }
+
+    void FarHazeLit(Vector3 dir)
+    {
+        var cam = Camera.main;
+        var eye = cam != null ? cam.transform.position : Vector3.zero;
+        float over = eye.y - (Sea.Instance != null ? Sea.Instance.level : 0f);
+        Far.Lit(dir, eye.y * 0.001f);
+        var shape = WorldShapes.Now;
+        var at = new Vector2(eye.x, eye.z);
+        Far.Decked(i => regionMade ? FarHaze.Along(FarHaze.Way(i), at, over, cloudBase, shape, DeckAt) : default);
+    }
+
+    float DeckAt(Vector2 xz)
+    {
+        var l = force is { } forced ? ForcedAt(forced, xz, seed) : WeatherCells.At(seed, xz, bakeDrift, systems);
+        return FarHaze.DeckOf(l.Dark, l.overcast, l.rainSheet, l.stratus);
+    }
+
+    void FarHazeNow(Vector3 dir, Vector4 sunLight, Color weatherGrey)
+    {
+        var cam = Camera.main;
+        var glow = (Vector4)(NightGlow * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f)));
+        var grey = Color.Lerp(weatherGrey, global::Air.Grey(weatherGrey), FogLook).linear;
+        Far.Fill(new FarHaze.Sky
+        {
+            sun = dir.normalized,
+            sunColor = sunLight,
+            exposure = exposure * adapt,
+            eyeKm = cam != null ? cam.transform.position.y * 0.001f : 0.001f,
+            nightGlow = glow,
+            night = Night,
+            horizon = horizonLight,
+            grey = new Vector3(grey.r, grey.g, grey.b),
+            gloom = hereLook.z,
+            wet = Mathf.Clamp01(Mathf.Max(Here.Dark, Here.rainSheet) / FarHaze.WetDeckHazeFull),
+            murk = hereLook.w,
+            fogDepth = AirHere.depth,
+        });
+        var mean = Far.Mean;
+        AirHere = AirHere.Hazed(new Color(mean.x, mean.y, mean.z).gamma, Far);
     }
 
     // Each setting goes on the skybox's material and out as a global, for the cloud pass (CloudFeature).
@@ -989,6 +1036,7 @@ public partial class Sky : MonoBehaviour
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
         bakeRow = -1;
+        regionMade = true;
         region.SetPixels32(px);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);

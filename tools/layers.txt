@@ -29,9 +29,11 @@ Scripts/Sound/                   shared
 Scripts/Sea/Air.cs               far
 Scripts/Sea/AirInPlay.cs         far
 Scripts/Sea/Atmosphere.cs        sky
+Scripts/Sea/AtmosphereTables.cs  sky
 Scripts/Sea/BeachPlants.cs       middle
 Scripts/Sea/CloudFeature.cs      sky
 Scripts/Sea/CloudNoise.cs        sky
+Scripts/Sea/FarHaze.cs           far
 Scripts/Sea/FarShapes.cs         far
 Scripts/Sea/FlatWorld.cs         far
 Scripts/Sea/Fog.cs               far

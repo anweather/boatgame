@@ -27,7 +27,7 @@ public partial class Sky
     public global::Air AirHere { get; private set; }
 
     float fogShare;
-    static readonly int FogWallColorId = Shader.PropertyToID("_FogWallColor"), FogWallHazedId = Shader.PropertyToID("_FogWallHazed");
+    static readonly int FogWallBrightId = Shader.PropertyToID("_FogWallBright"), FogWallHazedId = Shader.PropertyToID("_FogWallHazed");
 
     public static float ShareOf(float see, PaceSettings pace)
     {
@@ -56,9 +56,8 @@ public partial class Sky
         FogDensity = FogLook > 0f ? Told / FogSeen : 0f;
         FogAdded = global::Air.Beyond(FogDensity, clear);
         FogGrey = global::Air.Grey(seen);
-        var wall = FogGrey * WallBright;
         Shader.SetGlobalFloat(FogWallHazedId, WallHazed);
-        Shader.SetGlobalColor(FogWallColorId, new Color(Mathf.Clamp01(wall.r), Mathf.Clamp01(wall.g), Mathf.Clamp01(wall.b)).linear);
+        Shader.SetGlobalFloat(FogWallBrightId, Mathf.GammaToLinearSpace(WallBright));
         float depth = SkyDepthInFog * FogLook * FogLook * FogLook;
         SunThroughFog = Mathf.Exp(-depth / Mathf.Max(toSun.y, SunLowest));
         AirHere = global::Air.Of(clear, Here.Dark, Here.rainSheet, Here.humidity, FogDensity, FogLook, depth, hereLook.w, seen);

@@ -42,6 +42,8 @@ namespace UnityEngine
         }
 
         public static float Pow(float f, float p) => (float)System.Math.Pow(f, p);
+        public static float GammaToLinearSpace(float value) => value <= 0.04045f ? value / 12.92f : Pow((value + 0.055f) / 1.055f, 2.4f);
+        public static float LinearToGammaSpace(float value) => value <= 0.0031308f ? value * 12.92f : 1.055f * Pow(value, 1f / 2.4f) - 0.055f;
         public static float Exp(float power) => (float)System.Math.Exp(power);
         public static float Log(float f, float p) => (float)System.Math.Log(f, p);
         public static float Log(float f) => (float)System.Math.Log(f);

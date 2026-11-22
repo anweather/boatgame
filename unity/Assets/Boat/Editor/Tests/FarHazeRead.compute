@@ -1,0 +1,16 @@
+// The far haze as the shaders read it (F02, FarHazeShaderTests): Air.hlsl's FarHaze asked for a bearing a thread, written out for the test to set beside the core's FarHaze.At.
+#pragma kernel Read
+
+float4 unity_FogColor;
+float3 _WorldSpaceCameraPos;
+#include "../../Shaders/Air.hlsl"
+
+RWTexture2D<float4> _Out;
+float4 _Asked;
+
+[numthreads(64, 1, 1)]
+void Read(uint3 id : SV_DispatchThreadID)
+{
+    float a = (id.x + _Asked.y) / _Asked.x * 6.2831853;
+    _Out[uint2(id.x, 0)] = float4(FarHaze(float3(cos(a), _Asked.z, sin(a))), 1.0);
+}

@@ -7,6 +7,7 @@ public struct Air
 
     public float clear, weather, fog, look, depth, reach, murk;
     public Color colour;
+    public FarHaze far;
     public bool under;
     public Color underColour;
     public float underDensity;
@@ -80,6 +81,14 @@ public struct Air
     public Vector4 Shaders => new(Linear, Gaussian, Reach.DrawnAt, 0f);
 
     public Vector4 FogLook => new(look, Added, depth, 0f);
+
+    public Air Hazed(Color mean, FarHaze ring)
+    {
+        var a = this;
+        a.colour = mean;
+        a.far = ring;
+        return a;
+    }
 
     public Air Under(Color water, float density)
     {

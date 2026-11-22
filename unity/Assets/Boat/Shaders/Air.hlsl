@@ -5,6 +5,9 @@
 float4 _Air;
 float4 _WorldShape;
 
+static const int FarHazeWays = 128;
+float4 _FarHaze[FarHazeWays];
+
 static const float EarthUnwritten = 6371000.0;
 
 float WorldBend()
@@ -31,6 +34,21 @@ half3 AiredBy(half3 color, float dist)
 half3 Aired(half3 color, float3 positionWS)
 {
     return AiredBy(color, length(positionWS - _WorldSpaceCameraPos));
+}
+
+half3 FarHaze(float3 direction)
+{
+    float turn = atan2(direction.z, direction.x) * 0.15915494;
+    float way = frac(turn) * FarHazeWays;
+    int below = (int)floor(way) % FarHazeWays;
+    int above = (below + 1) % FarHazeWays;
+    return (half3)lerp(_FarHaze[below].rgb, _FarHaze[above].rgb, way - floor(way));
+}
+
+half3 AiredToward(half3 color, float3 trueWS)
+{
+    float3 toward = trueWS - _WorldSpaceCameraPos;
+    return lerp(FarHaze(toward), color, AirSeen(length(toward)));
 }
 
 float3 EarthBent(float3 positionWS)
