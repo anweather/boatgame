@@ -51,14 +51,14 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B246 | The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B246-the-dock-rafts-flicker.md` |
-| B242 | Much less fog: see about twice as far on clear and grey days (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B242-less-fog.md` |
+| B246 | The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10) | S | doing | builder (mac) |  |  | `docs/backlog/B246-the-dock-rafts-flicker.md` |
+| B242 | Much less fog: see about twice as far on clear and grey days (the user, 0.0.10) | S | doing | builder (mac) |  |  | `docs/backlog/B242-less-fog.md` |
 | B239 | The horizon clean behind near things: no mud round a player or a tree (the user, 0.0.10) | M | ready | builder (mac) |  |  | `docs/backlog/B239-the-horizon-behind-near-things.md` |
 | B241 | Hands and legs aboard rethought: never inside the mast or the boat, the legs at the rudder (the user, 0.0.10) | M | ready | builder (mac) |  |  | `docs/backlog/B241-hands-and-legs-rethought.md` |
 | B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | ready | builder (mac) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
-| B249 | The debug panel in the pause menu, worked with a controller (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B249-the-debug-menu-in-the-menu.md` |
-| B245 | Grass and hills slow you at most 15%; no grass on the path (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B245-walking-slowed-at-most-15-percent.md` |
-| B240 | Jumping off the boat sends you overboard only into deep water (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B240-jump-overboard-only-in-deep-water.md` |
+| B249 | The debug panel in the pause menu, worked with a controller (the user, 0.0.10) | S | doing | builder (mac) |  |  | `docs/backlog/B249-the-debug-menu-in-the-menu.md` |
+| B245 | Grass and hills slow you at most 15%; no grass on the path (the user, 0.0.10) | S | doing | builder (mac) |  |  | `docs/backlog/B245-walking-slowed-at-most-15-percent.md` |
+| B240 | Jumping off the boat sends you overboard only into deep water (the user, 0.0.10) | S | doing | builder (mac) |  |  | `docs/backlog/B240-jump-overboard-only-in-deep-water.md` |
 | B243 | A flying mode for getting around, from the debug menu (the user, 0.0.10) | S | ready | builder (mac) | B249 |  | `docs/backlog/B243-a-flying-mode.md` |
 | B244 | A third-person view, from the menu (the user, 0.0.10) | M | ready | builder (mac) | B249 |  | `docs/backlog/B244-a-third-person-view.md` |
 | B250 | No error at Play start from Sky.NightSky in OnEnable (found by the Mac batch) | S | ready | builder (mac) |  |  | `docs/backlog/B250-no-errors-at-play-start.md` |
