@@ -18,6 +18,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T42 | The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user) | M | done | builder (pc) | T44, T43 |  | `docs/backlog/T42-the-nightly-run.md` |
 | T47 | Films the right way up from every tool, turned in the recorder (found by T42) | S | done | builder (pc) |  |  | `docs/backlog/T47-films-the-right-way-up.md` |
 | T48 | The nightly test and the golden views run on the Mac too: path separators, no numpy (found by the Mac batch 3) | S | ready | builder (pc) |  |  | `docs/backlog/T48-the-tools-on-the-mac.md` |
+| T49 | The guards steady: fixed jump spots, the castle counting only its own errors, a two-player check of the peg and the switches (found by the PC batch) | S | ready | builder (pc) |  |  | `docs/backlog/T49-the-guards-steady.md` |
 | T01 | The backlog as a file with dependencies, and a script that says what is next | S | done | curator |  |  | `tools/backlog.mjs` |
 | C01 | No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones | S | done | curator | T01 |  | `tools/lint.mjs` |
 | T02 | The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder | L | done | mac |  |  | `docs/backlog/T02-tools-in-node.md` |
@@ -59,6 +60,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | done | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
 | B253 | An autopilot on the boat: a peg by the tiller that holds the heading (the user) | S | done | builder (pc) |  |  | `docs/backlog/B253-an-autopilot.md` |
 | B254 | The world own switches: a gong for the time of day, a storm shrine, a calm stone (the user) | M | done | builder (pc) |  |  | `docs/backlog/B254-the-world-s-own-switches.md` |
+| B256 | Each of the ship masts its own sail, sheet and halyard (found by B247) | S | ready | builder (pc) | B247 |  | `docs/backlog/B256-each-mast-its-own-sail.md` |
+| B257 | The ship saved and loaded (found by B247) | S | ready | builder (pc) | B247 |  | `docs/backlog/B257-the-ship-saved.md` |
 | B246 | The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B246-the-dock-rafts-flicker.md` |
 | B255 | A bell post at the dock end brings a raft when the berth is empty; replaces the moored rafts and the debug raft (the user) | M | done | builder (mac) |  |  | `docs/backlog/B255-a-boat-post-at-the-dock.md` |
 | B242 | Much less fog: see about twice as far on clear and grey days (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B242-less-fog.md` |
@@ -71,9 +74,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B240 | Jump off the boat freely: a dive in deep water, else a hop off; the deck edge holds you a little (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B240-jump-overboard-only-in-deep-water.md` |
 | B243 | A flying mode for getting around, from the debug menu (the user, 0.0.10) | S | doing | builder (mac) | B249 |  | `docs/backlog/B243-a-flying-mode.md` |
 | B244 | A third-person view, from the menu (the user, 0.0.10) | M | ready | builder (mac) | B249 |  | `docs/backlog/B244-a-third-person-view.md` |
-| T45 | The Editor tests leave the log clean: the kit uses DestroyImmediate out of Play mode (found by the errors guard) | S | ready | builder (mac) |  |  | `docs/backlog/T45-tests-that-leave-the-log-clean.md` |
+| T45 | The Editor tests leave the log clean: the kit uses DestroyImmediate out of Play mode (found by the errors guard) | S | ready | builder (pc) |  |  | `docs/backlog/T45-tests-that-leave-the-log-clean.md` |
 | T46 | footing.mjs running line reads 0.84 on open ground: what does the run hit (found by B245) | S | ready | builder (mac) |  |  | `docs/backlog/T46-footing-s-running-line.md` |
-| B250 | No error at Play start from Sky.NightSky in OnEnable (found by the Mac batch) | S | ready | builder (mac) |  |  | `docs/backlog/B250-no-errors-at-play-start.md` |
+| B250 | No error at Play start from Sky.NightSky in OnEnable (found by the Mac batch) | S | ready | builder (pc) |  |  | `docs/backlog/B250-no-errors-at-play-start.md` |
 | T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | ready | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |
 | B75 | Picking up the mast and where it goes are obvious: the aim ring finds it where it lies; holding it, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
 | B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
