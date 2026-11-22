@@ -294,7 +294,7 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 |---|---|---|
 | `body` | B241 | how deep one's own body (each bone as thick as its limb) goes into the raft's logs, beams, mast or yard, at every hold worked, kneeling and seated (0.03 m) |
 | `walk` | B245 | the walking pace the footing gives straight up the grassy hillside and up the path, against the flat path's (at least 0.95; the slowest tenth of samples, steps and edges, left out); and no grass drawn on the path |
-| `jump` | B240 | the shallowest water a jump off the raft went overboard into (at least 1.5 m): toward the shore into 0.3 to 0.9 m (the raft laid again until that water is under the jump, T49), out to sea into water over 2.5 m (which must still dive) and off the dock's head |
+| `jump` | B240 | the shallowest water a jump off the raft went overboard into (at least 1.5 m): toward the shore into 0.3 to 0.9 m (the raft anchored where it is laid and laid again until that water is under the jump, T49), out to sea into water over 2.5 m (which must still dive) and off the dock's head |
 | `far` | B242 | how far half of a far shape is left on a clear and a grey day (`AirInPlay.Written.Seen`), against 0.0.10's 20.0 and 7.0 km (at least 1.8 times) |
 | `horizon` | B239 | how much the horizon round a player's and a palm's outline differs with it from without it, at noon and at sunset, the game's time stopped for each set of pictures and the outline drawn from the thing alone (on magenta), less the picture's own flicker (1.0 of 255); the pictures, the outlines and a heat map in its folder |
 | `hands` | B208 | `hands.mjs`: a wrist's worst distance from its grip (0.08 m) |

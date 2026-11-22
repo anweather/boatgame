@@ -1,4 +1,4 @@
-// Guard (B240): a jump off the raft's side sends you overboard (a dive, or swimming) only into water at least 1.5 m deep; in the shallows it is a hop down onto your feet. The raft is laid off the village at two fixed spots the seed's ground gives (T49): one where a jump toward the shore comes down in still water 0.3 to 0.9 m deep anywhere from 1.5 to 7 m off the raft, one where a jump out to sea comes down in water over 2.5 m deep anywhere up to 8 m off, and alongside the dock's head (out to sea), and the player jumps off that side; the number is the shallowest water a jump sent you overboard into (the deep water's when only it did), and a jump in deep water must still go overboard.
+// Guard (B240): a jump off the raft's side sends you overboard (a dive, or swimming) only into water at least 1.5 m deep; in the shallows it is a hop down onto your feet. The raft is laid off the village at two fixed spots the seed's ground gives (T49): one where a jump toward the shore comes down in water 0.3 to 0.9 m deep (the raft anchored where it is laid on 1.5 m of line and laid again, up to five times, until the water 0.5 to 3.5 m off the side one stands at is so), one where a jump out to sea comes down in water over 2.5 m deep anywhere up to 8 m off, and alongside the dock's head (out to sea), and the player jumps off that side; the number is the shallowest water a jump sent you overboard into (the deep water's when only it did), and a jump in deep water must still go overboard.
 import * as editor from '../lib/editor.mjs';
 import { evaluator, fresh, film, wait } from '../lib/guard.mjs';
 
@@ -29,7 +29,7 @@ async function boardShallow(x, z) {
   let at = [Number(x), Number(z)];
   let said = '';
   for (let i = 0; i < 5; i++) {
-    await boardAt(place(at[0].toFixed(2), at[1].toFixed(2)), '-way');
+    await boardAt(`${place(at[0].toFixed(2), at[1].toFixed(2))} raft.Anchor.Restore(new UnityEngine.Vector3(at.x, plan.Height(new UnityEngine.Vector2(at.x, at.z)), at.z), 1.5f, true);`, '-way');
     said = await ev(`${band} var off = raft.transform.position - new UnityEngine.Vector3(${at[0]}f, 0f, ${at[1]}f); return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3:0.00}", lo, hi, off.x, off.z);`);
     const [lo, hi, ox, oz] = said.split(' ').map(Number);
     if (lo >= 0.3 && hi <= 0.9) return { lo, hi, tries: i + 1 };
