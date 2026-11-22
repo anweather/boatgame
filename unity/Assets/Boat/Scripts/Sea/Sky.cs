@@ -184,6 +184,8 @@ public partial class Sky : MonoBehaviour
     float bakeX0, bakeZ0;
     Vector2 bakeDrift;
     [System.NonSerialized] Color32[] px, px2; // (not kept over a reload of the scripts: they would come back empty)
+    [System.NonSerialized] float[] great, deckSpread, veilSpread;
+    [System.NonSerialized] uint[] drawnWeather, drawnSheets;
     float sunIntensity = -1f, sunFelt = -1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
@@ -900,19 +902,20 @@ public partial class Sky : MonoBehaviour
         for (int cj = 0; cj < CeilingCells; cj++)
             for (int ci = 0; ci < CeilingCells; ci++)
             {
-                byte tops = 0, storm = 0, rain = 0;
+                byte tops = 0, storm = 0, rain = 0, towering = 0;
                 for (int j = cj * per; j < (cj + 1) * per; j++)
                     for (int i = ci * per; i < (ci + 1) * per; i++)
                     {
                         int k = j * RegionTexels + i;
                         uint was = mapBlend != null ? mapBlend.FromWeather[k] : 0u, wasSheets = mapBlend != null ? mapBlend.FromSheets[k] : 0u;
                         tops = (byte)Mathf.Max(tops, px[k].g, (was >> 8) & 255u);
-                        storm = (byte)Mathf.Max(storm, px[k].b, (was >> 16) & 255u);
-                        rain = (byte)Mathf.Max(rain, px2[k].b, (wasSheets >> 16) & 255u);
+                        storm = (byte)Mathf.Max(storm, (drawnWeather[k] >> 16) & 255u, (was >> 16) & 255u);
+                        rain = (byte)Mathf.Max(rain, (drawnSheets[k] >> 16) & 255u, (wasSheets >> 16) & 255u);
+                        towering = (byte)Mathf.Max(towering, px[k].b, storms != null && storms.Length == px.Length ? storms[k] : (byte)0);
                     }
                 float share = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(Mathf.Min(1f, tops / 255f * TowersBroad) / 0.8f), 0.85f * Rise((storm / 255f - 0.03f) / 0.75f)));
                 if (rain > 0) share = Mathf.Max(share, 0.5f);
-                if (storm / 255f > 0.02f) share = 1f;
+                if (towering / 255f > 0.02f) share = 1f;
                 ceilingShare[cj * CeilingCells + ci] = share;
             }
         for (int cj = 0; cj < CeilingCells; cj++)
@@ -975,6 +978,7 @@ public partial class Sky : MonoBehaviour
         }
         px ??= new Color32[RegionTexels * RegionTexels];
         px2 ??= new Color32[RegionTexels * RegionTexels];
+        great ??= new float[RegionTexels * RegionTexels];
         float texel = MapSize / RegionTexels;
         int end = Mathf.Min(RegionTexels, bakeRow + rows);
         for (int j = bakeRow; j < end; j++)
@@ -985,15 +989,16 @@ public partial class Sky : MonoBehaviour
 
                 px2[j * RegionTexels + i] = new Color32(B(l.high), B(l.mid), B(l.rainSheet), B(l.stratus));
                 px[j * RegionTexels + i] = new Color32(B(l.humidity), B(l.tops), B(l.Dark), B(l.overcast));
+                great[j * RegionTexels + i] = GreatStormSpread.Greatness(l);
             }
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
         bakeRow = -1;
         region.SetPixels32(px);
         region.Apply(false, false);
+        Drawn(texel);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
-        mapBlend.Begin(System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, uint>(px), System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, uint>(px2),
-            Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
+        mapBlend.Begin(drawnWeather, drawnSheets, Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
         ShowWeatherMaps();
         Ceilings();
         SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
@@ -1004,6 +1009,25 @@ public partial class Sky : MonoBehaviour
         stormsZ0 = bakeZ0;
         Shader.SetGlobalTexture(StormsId, region);
         Shader.SetGlobalVector(StormsRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
+    }
+
+    void Drawn(float texel)
+    {
+        int n = RegionTexels * RegionTexels;
+        deckSpread ??= new float[n];
+        veilSpread ??= new float[n];
+        drawnWeather ??= new uint[n];
+        drawnSheets ??= new uint[n];
+        GreatStormSpread.Spread(great, RegionTexels, texel, GreatStormSpread.DeckReach, deckSpread);
+        GreatStormSpread.Spread(great, RegionTexels, texel, GreatStormSpread.VeilReach, veilSpread);
+        var weather = System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, uint>(px);
+        var sheets = System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, uint>(px2);
+        for (int k = 0; k < n; k++)
+        {
+            float deck = GreatStormSpread.Shade(deckSpread[k]);
+            drawnWeather[k] = GreatStormSpread.Weather(weather[k], deck);
+            drawnSheets[k] = GreatStormSpread.Sheets(sheets[k], deck, GreatStormSpread.Shade(veilSpread[k]));
+        }
     }
 
     void ShowWeatherMaps()

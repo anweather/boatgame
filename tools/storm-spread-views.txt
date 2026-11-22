@@ -1,0 +1,9 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# A great storm spreads wide (B135): a great storm (size 0.9) held 6, 12 and 25 km off to the west over fair
+# cumulus, by day, looking at it from a raft's height. Its low deck, rain and darkened sea should reach tens of
+# kilometres from its heart, shading out, and its high veil wider still; a light storm (0.3) at 12 km as before.
+great-6km   2400  15.5  -15 4  -2000  270  4  70  humidity=0.3,storm=6@270:0.9
+great-12km  2400  15.5  -15 4  -2000  270  4  70  humidity=0.3,storm=12@270:0.9
+great-25km  2400  15.5  -15 4  -2000  270  4  70  humidity=0.3,storm=25@270:0.9
+great-12up  2400  15.5  -15 4  -2000  270  30 70  humidity=0.3,storm=12@270:0.9
+light-12km  2400  15.5  -15 4  -2000  270  4  70  humidity=0.3,storm=12@270:0.3
