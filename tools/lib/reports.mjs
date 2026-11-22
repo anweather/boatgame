@@ -554,6 +554,16 @@ export function hands(logs) {
   const pictures = linesOf(logs.host).filter((l) => /NET HANDS a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
   const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from a second after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}`);
   lines.push(`hands: pictures ${pictures.join(', ') || 'none'}`);
+  const dips = { host: [], joiner: [] };
+  for (const l of [...linesOf(logs.host), ...linesOf(logs.client)]) {
+    const m = /NET HANDS clock=([\d.]+) (host|joiner) sees the joiner's bucket dip (\d+) times in a second/.exec(l);
+    if (m) dips[m[2]].push(Number(m[3]));
+  }
+  if (dips.host.length || dips.joiner.length) {
+    const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
+    const h = mean(dips.host), j = mean(dips.joiner);
+    lines.push(`hands: the bucket bailing dips ${f(j, 2)} times a second on the joiner's own body (${dips.joiner.join(' ')}), ${f(h, 2)} on the body the host sees (${dips.host.join(' ')}): ${Math.abs(h - j) <= 1 && h > 0 ? 'within one' : 'NOT within one'}`);
+  }
   return lines;
 }
 

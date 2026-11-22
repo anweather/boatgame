@@ -835,6 +835,8 @@ public class Boat : MonoBehaviour
 
     public float ShownBailClock => GameClock.Time - bailBehind;
 
+    public float BailDip(bool bailing) => bailing && Bilge != null ? Mathf.Abs(Mathf.Sin(ShownBailClock * Mathf.PI / Bilge.scoopPeriod)) * Grips.BailDip : 0f;
+
     public bool CrewSeated
     {
         get

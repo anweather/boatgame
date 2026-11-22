@@ -129,7 +129,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `Boat.KeepPace`): an
   oar's or a paddle's sweep (`Boat.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
   hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace; the
-  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `Boat.ShownBailClock` (B225). The
+  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `Boat.ShownBailClock` (B225); the bucket's dip as drawn is `Boat.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `net.mjs <folder> 150 local hands` counts its dips a second on both). The
   tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
   the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.

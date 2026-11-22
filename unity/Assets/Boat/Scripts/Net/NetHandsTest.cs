@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the hands on what they hold with two players (B208; tools/net.mjs <folder> 120 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, the sheet, the halyard, the anchor's line and the speaking horn; the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each.
+// A test of the hands on what they hold with two players (B208; tools/net.mjs <folder> 120 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, the sheet, the halyard, the anchor's line, the speaking horn and the bucket (bailing, aboard the village canoe the host launches for it); the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each. Once a second each logs how many times the joiner's bucket dipped, on its own body or the one the host sees (B230).
 public class NetHandsTest : MonoBehaviour
 {
     static readonly Grip[][] Holds =
@@ -13,12 +13,15 @@ public class NetHandsTest : MonoBehaviour
         new[] { Grip.Halyard },
         new[] { Grip.Anchor },
         new[] { Grip.Horn },
+        new[] { Grip.Bucket },
     };
+
+    public const float DipsBy = 0.05f;
 
     const float HoldFor = 8f, From = 20f;
 
     double nextLog;
-    bool laid;
+    bool laid, launched;
     string seenHeld = "nothing";
     float seenSince;
     readonly System.Collections.Generic.HashSet<string> pictured = new();
@@ -32,6 +35,15 @@ public class NetHandsTest : MonoBehaviour
         return null;
     }
 
+    static Boat Canoe()
+    {
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (!b.IsTheRaft && !b.Stowed && b.Handles.Exists(h => h.grip == Grip.Bucket)) return b;
+        return null;
+    }
+
+    static bool Bails(int hold) => hold >= 0 && hold < Holds.Length && Holds[hold][0] == Grip.Bucket;
+
     static NetSailor Other()
     {
         foreach (var o in NetSailor.All)
@@ -44,6 +56,51 @@ public class NetHandsTest : MonoBehaviour
     static string Name(int hold) => hold >= 0 && hold < Holds.Length ? string.Join("+", System.Array.ConvertAll(Holds[hold], g => g.ToString().ToLowerInvariant())) : "nothing";
 
     int working = -1;
+    float dipHigh = float.MinValue, dipLow = float.MaxValue;
+    bool dipping;
+    int dips;
+    double nextDips;
+
+    void SeeBucket(Boat raft, Handle left, Handle right)
+    {
+        var bucket = left != null && left.grip == Grip.Bucket ? left : right != null && right.grip == Grip.Bucket ? right : null;
+        if (bucket == null)
+        {
+            dipHigh = float.MinValue;
+            dipLow = float.MaxValue;
+            dips = 0;
+            return;
+        }
+        float y = (bucket.Boat != null ? bucket.Boat.transform : raft.transform).InverseTransformPoint(bucket.transform.position).y;
+        if (dipping)
+        {
+            dipLow = Mathf.Min(dipLow, y);
+            if (y > dipLow + DipsBy)
+            {
+                dips++;
+                dipping = false;
+                dipHigh = y;
+            }
+        }
+        else
+        {
+            dipHigh = Mathf.Max(dipHigh, y);
+            if (y < dipHigh - DipsBy)
+            {
+                dipping = true;
+                dipLow = y;
+            }
+        }
+    }
+
+    void LogDips(string who)
+    {
+        if (GameClock.Now < nextDips) return;
+        bool first = nextDips == 0.0;
+        nextDips = System.Math.Floor(GameClock.Now + 1.0);
+        if (!first && dipHigh > float.MinValue) Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDS clock={0:0.0} {1} sees the joiner's bucket dip {2} times in a second", System.Math.Round(GameClock.Now), who, dips));
+        dips = 0;
+    }
     readonly Vector3?[] wristWas = new Vector3?[2];
     readonly float[] went = new float[2];
     float wentFor;
@@ -83,13 +140,20 @@ public class NetHandsTest : MonoBehaviour
             s.Board(raft, raft.transform.TransformPoint(new Vector3(0f, 0f, 0.9f)));
         }
         int hold = Hold(GameClock.Time);
+        if (host && !launched && Bails(Hold(GameClock.Time + HoldFor)) && CanoeYard.Instance != null)
+        {
+            launched = true;
+            Debug.Log("NET HANDS the host launches the village canoe for the bucket: " + (CanoeYard.Instance.LaunchNow() != null ? "afloat" : "not afloat"));
+        }
         if (host)
         {
             var o = Other();
             if (o == null) return;
             s.TestLook(() => o.Eyes - Vector3.up * 0.5f);
             string held = Holding(o.HandleIn(0), o.HandleIn(1));
-            if (o.Robot != null) Went(raft, o.HandleIn(0) != null ? o.Robot.HandAt(0) : null, o.HandleIn(1) != null ? o.Robot.HandAt(1) : null);
+            SeeBucket(raft, o.HandleIn(0), o.HandleIn(1));
+            LogDips("host");
+            if (o.Robot != null) Went(o.OnBoat != null ? o.OnBoat : raft, o.HandleIn(0) != null ? o.Robot.HandAt(0) : null, o.HandleIn(1) != null ? o.Robot.HandAt(1) : null);
             if (held != seenHeld)
             {
                 seenHeld = held;
@@ -111,13 +175,27 @@ public class NetHandsTest : MonoBehaviour
             }
             return;
         }
-        if (s.Robot != null) Went(raft, s.Holding[0] != null ? s.Robot.HandAt(0) : null, s.Holding[1] != null ? s.Robot.HandAt(1) : null);
+        if (s.Robot != null) Went(s.boat != null ? s.boat : raft, s.Holding[0] != null ? s.Robot.HandAt(0) : null, s.Holding[1] != null ? s.Robot.HandAt(1) : null);
+        SeeBucket(raft, s.Holding[0], s.Holding[1]);
+        LogDips("joiner");
         if (GameClock.Now >= nextLog && s.Robot != null && (s.Holding[0] != null || s.Holding[1] != null))
         {
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Log("joiner", Holding(s.Holding[0], s.Holding[1]), Gap(s.Holding[0], s.Robot.HandAt(0)), Gap(s.Holding[1], s.Robot.HandAt(1)), Going());
         }
-        if (hold == working) return;
+        if (hold == working && !(Bails(hold) && s.Holding[0] == null && s.Holding[1] == null)) return;
+        if (hold == working)
+        {
+            var canoe = Canoe();
+            if (canoe == null) return;
+            if (s.boat != canoe) s.Board(canoe);
+            if (s.TestGrab(0, Grip.Bucket))
+            {
+                s.TestMove(new Vector2(0f, 1f));
+                Debug.Log("NET HANDS the joiner boards the canoe and bails");
+            }
+            return;
+        }
         working = hold;
         s.TestLetGo();
         s.TestMove(Vector2.zero);

@@ -408,7 +408,7 @@ public class NetSailor : NetworkBehaviour, ICrew
                 if (h != null && h.HeldBy == null)
                 {
                     var bodyTurn = Quaternion.Euler(0f, bodyYaw, 0f);
-                    var carry = robot.Shoulder(i, eyes, bodyTurn) + bodyTurn * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - Grips.CarryOver, Grips.CarryAhead);
+                    var carry = robot.Shoulder(i, eyes, bodyTurn) + bodyTurn * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - on.BailDip(Bailing) - Grips.CarryOver, Grips.CarryAhead);
                     h.transform.position = carry;
                     return carry + Vector3.up * Grips.CarryOver;
                 }
