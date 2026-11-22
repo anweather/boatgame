@@ -1,0 +1,3 @@
+NET SWITCHES joiner lashes the peg
+NET SWITCHES clock=25.0 joiner hour=10.00 pegged=1 heading=91 holds=90 aboard=1 gong=0 storm=0 calm=0 raft=(1.0,2.0)
+NET SWITCHES clock=50.0 joiner hour=12.00 pegged=0 heading=92 holds=90 aboard=1 gong=1 storm=1 calm=1 raft=(1.0,2.0)

@@ -77,6 +77,7 @@ try {
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Sailor.Mine != null && Sandcastles.Instance != null && SandPatch.Instance != null && LooseThings.Instance != null' });
+  await editor.command('console clear').catch(() => { });
   await ev('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip && Islands.Instance != null && Islands.Instance.Ready;', { seconds: 120, what: 'the start ready on the beach' });
   await ev(`${still} s.TestLook(() => null); Sky.Instance.SetHour(9.5f); Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 0f; w.gusts = 0f; w.swellHeight = 0f; sea.weather = w; return 1;`);
@@ -182,7 +183,7 @@ fm.StartCoroutine(Run()); return 1;`);
   await picture('3-after-the-walk');
   const { ours: all, renderGraph } = await editor.gameErrors();
   const ours = all.filter((m) => !/Pipeline: unhandled error serving/.test(m));
-  check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''} (the Editor's own render graph errors, B203: ${renderGraph})`);
+  check(ours.length === 0, `errors in the console since Play mode began: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''} (the Editor's own render graph errors, B203: ${renderGraph})`);
 } catch (e) {
   editor.fail(e);
   ok = false;

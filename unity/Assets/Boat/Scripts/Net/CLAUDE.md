@@ -120,6 +120,11 @@ stops only this clone's build, by its path, never another clone's.
 - `ship` (120, B247): the host lays the ship off the dock's head and boards it, the joiner boards it when it sees it
   laid, the host sets its sails and holds it 100 degrees off the wind (`Net/NetShipTest`). Prints at how many moments
   of the shared clock both had it laid, how far apart, both players aboard it on both machines, and its speed under sail.
+- `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
+  joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
+  lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `Boat.AskPeg`, as a hand does).
+  Prints whether the host had the peg lashed and how near it held its heading, how often each machine heard each
+  switch, that the host's day moved on and its storm was called and sent on, and how near the joiner's hour kept.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

@@ -1,0 +1,6 @@
+NET SWITCHES clock=20.0 host hour=10.00 pegged=0 heading=90 holds=0 aboard=1 gong=0 storm=0 calm=0 raft=(1.0,2.0)
+NET SWITCHES clock=25.0 host hour=10.00 pegged=1 heading=91 holds=90 aboard=1 gong=0 storm=0 calm=0 raft=(1.0,2.0)
+DEED the gong: the day on 2.0 h to noon (12.0 h)
+DEED a storm called at (1, 2): it comes in 10 minutes
+DEED the storm sent on from (1, 2): a calm in a minute
+NET SWITCHES clock=50.0 host hour=12.00 pegged=0 heading=92 holds=90 aboard=1 gong=1 storm=1 calm=1 raft=(1.0,2.0)

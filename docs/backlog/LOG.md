@@ -8623,3 +8623,25 @@ entry is in `docs/backlog/README.md`.
   `ZBinningJob`), which the guards leave out.
 - Layers: lint, compile, the Editor's set; the batch's.
 - Not proved: the 50 errors before the change were not counted again here (the Mac's batch 2 counted them).
+
+## T49 The guards steady: the jump's shallow spot, the castle's own errors, two players on the peg and switches (2026-11-22, Done)
+
+- Did: the `jump` guard looks for two spots once from the seed's ground: one where the water toward the shore is 0.3 to
+  0.9 m deep from 2 to 6 m off the raft with at least 0.7 m under it, and one where it is over 2.5 m deep out to
+  sea. Its old spread (1.0 to 1.5 m) came from the raft drifting 1.5 to 2.5 m out to sea in the seconds after it was
+  laid (the debug positions: laid at x 197.7, at the jump 200.2 to 200.6), so the guard now lays it again, shifted
+  back by its drift, until the water 0.5 to 3.5 m off the side one stands at is 0.3 to 0.9 m deep (up to five
+  times; it fails if it never is). `poured-castle.mjs` clears the console once its Play mode has begun, so it counts
+  only errors from its own work. A new two-player check, `net.mjs <folder> 60 local switches`
+  (`Net/NetSwitchesTest`, `reports.switches`), and the `switches` guard over it: the raft laid 600 m off (the peg
+  lets go within 100 m of land), the joiner lashes the peg, strikes the gong, makes an offering at the storm shrine,
+  touches the calm stone and lets the peg go; the host must see each.
+- Proved: `guards.mjs jump`: the shallow jump laid in 0.31 to 0.54 m (after 2 tries), came down in 0.55 m on its
+  feet; out to sea 3.77 m and the dock's head 3.52 m went overboard: PASS 3.52 m. `guards.mjs switches`: PASS, 0 of 8
+  checks not met; the host had the peg lashed 44 half-seconds, the raft at most 12 degrees off its heading, each switch
+  heard once on both machines, the day 7.16 h to 12.43 h, the storm called ("it comes in 10 minutes") and sent on
+  ("a calm in a minute"), the joiner's hour within 0.01 h of the host's at 84 moments. The tools' tests 127 (a new
+  one for `reports.switches` on a small fixture). The set three times: the batch's entry.
+- Layers: lint, compile, build, the tools' tests, the two guards; the batch's.
+- Not proved: the joiner works the switches and the peg by their calls (`WorldSwitch.Work`, `Boat.AskPeg`), not by
+  looking and closing a hand; `switches.mjs` and `peg.mjs` prove the hand in the Editor.

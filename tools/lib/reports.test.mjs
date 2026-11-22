@@ -330,3 +330,12 @@ test('fly: the joiner flying as both machines have it, then in the water (B243)'
   assert.doesNotMatch(out.join('\n'), /NOT as meant/);
   assert.match(reports.fly({ host: host.replace(' in the water', ''), client }).at(-1), /NOT as meant/);
 });
+
+test('the switches worked by a joiner: the peg, the gong, the shrine and the stone, each seen by the host', () => {
+  const logs = { host: read('switches', 'host.log'), client: read('switches', 'client.log') };
+  const lines = reports.switches(logs);
+  assert.equal(lines.filter((l) => /^switches: NOT/.test(l)).length, 0, lines.join('\n'));
+  assert.ok(lines.some((l) => /peg lashed at 1 moments/.test(l)));
+  const none = reports.switches({ host: logs.host.replace(/gong=1/g, 'gong=0'), client: logs.client });
+  assert.ok(none.some((l) => /^switches: NOT the gong heard 0/.test(l)));
+});

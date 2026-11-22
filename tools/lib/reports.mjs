@@ -917,3 +917,33 @@ export function fly(logs) {
     `fly: at the end the joiner ${lastJ.wet ? 'in the water' : 'not in the water'} on its own machine, ${lastH.wet ? 'in the water' : 'not in the water'} on the host's${ok ? '' : ' (NOT as meant)'}`,
   ];
 }
+
+export function switchRows(text) {
+  const re = /NET SWITCHES clock=([\d.]+) (\w+) hour=([-\d.]+) pegged=(\d) heading=(\d+) holds=(\d+) aboard=(\d) gong=(-?\d+) storm=(-?\d+) calm=(-?\d+)/;
+  return linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => ({ clock: parseFloat(m[1]), who: m[2], hour: parseFloat(m[3]), pegged: m[4] === '1', heading: +m[5], holds: +m[6], aboard: m[7] === '1', gong: +m[8], storm: +m[9], calm: +m[10] }));
+}
+
+export function switches(logs) {
+  const host = switchRows(logs.host), joiner = switchRows(logs.client);
+  if (!host.length || !joiner.length) return ['switches: NOT seen: no NET SWITCHES lines'];
+  const did = linesOf(logs.client).map((l) => /NET SWITCHES joiner (.*)$/.exec(l)?.[1]).filter(Boolean);
+  const deeds = linesOf(logs.host).map((l) => /DEED (.*)$/.exec(l)?.[1]).filter(Boolean);
+  const lines = [`switches: the joiner ${did.join('; ')}`, `switches: the host's deeds: ${deeds.join('; ') || 'none'}`];
+  const check = (good, what) => lines.push(`switches: ${good ? 'ok' : 'NOT'} ${what}`);
+  const pegged = host.filter((r) => r.pegged);
+  const off = pegged.length ? Math.max(...pegged.map((r) => Math.abs(((r.heading - r.holds + 540) % 360) - 180))) : NaN;
+  check(pegged.length > 0 && !host.at(-1).pegged, `the host had the peg lashed at ${pegged.length} moments and let go at the end; the raft at most ${Number.isNaN(off) ? '?' : off} degrees off the heading it held`);
+  check(joiner.filter((r) => r.pegged).length > 0, `the joiner saw the peg lashed at ${joiner.filter((r) => r.pegged).length} moments`);
+  for (const k of ['gong', 'storm', 'calm']) {
+    const h = host.at(-1)[k], j = joiner.at(-1)[k];
+    check(h === 1 && j === 1, `the ${k === 'gong' ? 'gong' : k === 'storm' ? 'storm shrine' : 'calm stone'} heard ${h} times on the host, ${j} on the joiner`);
+  }
+  const byClock = new Map(host.map((r) => [r.clock, r]));
+  let both = 0, apart = 0;
+  for (const r of joiner) { const h = byClock.get(r.clock); if (!h) continue; both++; apart = Math.max(apart, Math.abs(((r.hour - h.hour + 36) % 24) - 12)); }
+  const first = host[0].hour, last = host.at(-1).hour;
+  check(Math.abs(((last - first + 36) % 24) - 12) > 0.5 && deeds.some((d) => /^the gong/.test(d)), `the gong moved the host's day on: ${f(first, 2)} h to ${f(last, 2)} h`);
+  check(deeds.some((d) => /storm called .*it comes/.test(d)) && deeds.some((d) => /storm sent on/.test(d)), 'the host called the storm and sent it on');
+  check(both > 0 && apart < 0.1, `the joiner's hour within ${f(apart, 3)} h of the host's at ${both} moments of the shared clock`);
+  return lines;
+}

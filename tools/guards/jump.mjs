@@ -1,4 +1,4 @@
-// Guard (B240): a jump off the raft's side sends you overboard (a dive, or swimming) only into water at least 1.5 m deep; in the shallows it is a hop down onto your feet. The raft is laid off the village where a jump toward the shore comes down in still water about 0.6 m and 1.0 m deep, where one out to sea comes down in 4 m or more, and alongside the dock's head (out to sea), and the player jumps off that side; the number is the shallowest water a jump sent you overboard into (the deep water's when only it did), and a jump in deep water must still go overboard.
+// Guard (B240): a jump off the raft's side sends you overboard (a dive, or swimming) only into water at least 1.5 m deep; in the shallows it is a hop down onto your feet. The raft is laid off the village at two fixed spots the seed's ground gives (T49): one where a jump toward the shore comes down in still water 0.3 to 0.9 m deep anywhere from 1.5 to 7 m off the raft, one where a jump out to sea comes down in water over 2.5 m deep anywhere up to 8 m off, and alongside the dock's head (out to sea), and the player jumps off that side; the number is the shallowest water a jump sent you overboard into (the deep water's when only it did), and a jump in deep water must still go overboard.
 import * as editor from '../lib/editor.mjs';
 import { evaluator, fresh, film, wait } from '../lib/guard.mjs';
 
@@ -8,18 +8,39 @@ var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>();
 float Depth(UnityEngine.Vector3 p) => sea - plan.Height(new UnityEngine.Vector2(p.x, p.z));`);
 
 async function spots() {
-  const said = await ev(`var sb = new System.Text.StringBuilder(); foreach (float want in new[] { 0.6f, 1.0f, 4f }) { var found = UnityEngine.Vector3.zero; bool got = false; bool deep = want > 3f;
-  foreach (float off in new[] { 30f, -30f, 45f, -45f, 60f, -60f, 80f, -80f, 15f, -15f }) { for (float d = 0f; d < 400f && !got; d += 0.5f) { var p = v.DockHead - way * 60f + way * d + side * off; var land = deep ? p + way * 4f : p - way * 4f; float dl = Depth(land), dr = Depth(p);
-    if (deep ? (dr >= want && dl >= want) : (dl >= want && dl < want + 0.3f && dr >= 0.6f && Depth(p + way * 2.5f) >= 0.6f)) { found = p; got = true; } } if (got) break; }
+  const said = await ev(`var sb = new System.Text.StringBuilder(); foreach (bool deep in new[] { false, true }) { var found = UnityEngine.Vector3.zero; bool got = false;
+  bool Shallow(UnityEngine.Vector3 p) { for (float k = -2f; k <= 1.5f; k += 0.5f) if (Depth(p - way * k) < 0.7f) return false; for (float k = 2f; k <= 6f; k += 0.5f) { float d = Depth(p - way * k); if (d < 0.3f || d > 0.9f) return false; } return true; }
+  bool Deep(UnityEngine.Vector3 p) { for (float k = 0f; k <= 8f; k += 0.5f) if (Depth(p + way * k) < 2.5f) return false; return true; }
+  foreach (float off in new[] { 30f, -30f, 45f, -45f, 60f, -60f, 80f, -80f, 15f, -15f }) { for (float d = 0f; d < 400f && !got; d += 0.5f) { var p = v.DockHead - way * 60f + way * d + side * off; if (deep ? Deep(p) : Shallow(p)) { found = p; got = true; } } if (got) break; }
   sb.Append(got ? string.Format(inv, "{0:0.00},{1:0.00};", found.x, found.z) : "none;"); } return sb.ToString();`);
   return said.split(';').filter(Boolean);
 }
 
-async function jumpAt(placeCode, label, toward = 'way') {
+const band = 'float lo = 99f, hi = -99f; for (float k = 0.5f; k <= 3.5f; k += 0.25f) { float d = Depth(s.transform.position - way * k); lo = UnityEngine.Mathf.Min(lo, d); hi = UnityEngine.Mathf.Max(hi, d); }';
+
+async function boardAt(placeCode, toward) {
   await ev(`s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); ${placeCode} return 1;`);
   await wait(2000);
   await ev(`var go = ${toward}; var outward = raft.transform.InverseTransformDirection(go); outward.y = 0f; s.Board(raft, raft.transform.TransformPoint(outward.normalized * 5f)); var look = raft.transform.position + go * 8f + up * 0.6f; s.TestLook(() => look); return 1;`);
   await wait(1500);
+}
+
+async function boardShallow(x, z) {
+  let at = [Number(x), Number(z)];
+  let said = '';
+  for (let i = 0; i < 5; i++) {
+    await boardAt(place(at[0].toFixed(2), at[1].toFixed(2)), '-way');
+    said = await ev(`${band} var off = raft.transform.position - new UnityEngine.Vector3(${at[0]}f, 0f, ${at[1]}f); return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3:0.00}", lo, hi, off.x, off.z);`);
+    const [lo, hi, ox, oz] = said.split(' ').map(Number);
+    if (lo >= 0.3 && hi <= 0.9) return { lo, hi, tries: i + 1 };
+    at = [at[0] - ox, at[1] - oz];
+  }
+  const [lo, hi] = said.split(' ').map(Number);
+  return { lo, hi, tries: 5, missed: true };
+}
+
+async function jumpAt(placeCode, label, toward = 'way') {
+  if (placeCode) await boardAt(placeCode, toward);
   const aboard = await ev('return s.Aboard ? "1" : "0";');
   await ev('s.TestMove(new UnityEngine.Vector2(0f, 1f)); s.TestJump(); return 1;');
   await wait(150);
@@ -52,28 +73,28 @@ export default {
     await ev('c.SkipToVillage(); return 1;');
     await editor.until('return Islands.Instance.Ready && Sailor.Mine.Aboard;', { seconds: 120, what: 'aboard at the village' });
     await ev('Sky.Instance.SetHour(10f); return 1;');
-    const [shallow, middle, deep] = await spots();
+    const [shallow, deep] = await spots();
     const tries = [];
-    for (const [s, label] of [[shallow, 'about 0.6 m deep'], [middle, 'about 1 m deep'], [deep, 'deep water']]) {
-      if (s === 'none') { tries.push({ label, missing: true }); continue; }
-      const [x, z] = s.split(',');
-      tries.push(await jumpAt(place(x, z), label, label === 'deep water' ? 'way' : '-way'));
-    }
+    let shore = null;
+    if (shallow === 'none') tries.push({ label: 'shallow', missing: true });
+    else { shore = await boardShallow(...shallow.split(',')); tries.push({ ...(await jumpAt(null, 'shallow', '-way')), shore }); }
+    if (deep === 'none') tries.push({ label: 'deep water', missing: true });
+    else tries.push(await jumpAt(place(...deep.split(',')), 'deep water', 'way'));
     tries.push(await jumpAt(dock, "alongside the dock's head"));
     const overboard = tries.filter((t) => t.over);
     const shallowest = overboard.length ? Math.min(...overboard.map((t) => t.depth)) : 0;
     const deepTry = tries.find((t) => t.label === 'deep water');
     ctx.worst = overboard.filter((t) => t.depth < 1.5).sort((a, b) => a.depth - b.depth)[0] ?? null;
-    ctx.spots = { shallow, middle };
+    ctx.spots = { shallow };
     return {
       value: shallowest,
       min: 1.5,
-      pass: !!deepTry?.over,
-      lines: tries.map((t) => (t.missing ? `${t.label}: no such water found` : `${t.label}: landed in ${t.depth.toFixed(2)} m of water, ${t.over ? 'went overboard' : 'did not go overboard'}, ${t.on}${t.aboard ? '' : ' (was not aboard before the jump)'}`)),
+      pass: !!deepTry?.over && !!shore && !shore.missed,
+      lines: tries.map((t) => (t.missing ? `${t.label}: no such water found` : `${t.label}${t.shore ? ` (the water 0.5 to 3.5 m off the raft's side ${t.shore.lo.toFixed(2)} to ${t.shore.hi.toFixed(2)} m deep${t.shore.missed ? ', NOT found in 5 tries' : t.shore.tries > 1 ? `, after ${t.shore.tries} tries` : ''})` : ''}: landed in ${t.depth.toFixed(2)} m of water, ${t.over ? 'went overboard' : 'did not go overboard'}, ${t.on}${t.aboard ? '' : ' (was not aboard before the jump)'}`)),
     };
   },
   async film(ctx) {
-    const s = ctx.worst?.label === "alongside the dock's head" ? null : (ctx.worst?.label?.startsWith('about 0.6') ? ctx.spots.shallow : ctx.spots.middle);
+    const s = ctx.worst?.label === "alongside the dock's head" ? null : ctx.spots.shallow;
     const code = s && s !== 'none' ? place(...s.split(',')) : dock;
     await ev(`s.TestLetGo(); ${code} return 1;`);
     await wait(2000);

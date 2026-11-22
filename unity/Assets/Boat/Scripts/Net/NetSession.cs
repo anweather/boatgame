@@ -127,6 +127,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-haul") >= 0) gameObject.AddComponent<NetHaulTest>();
         if (Array.IndexOf(args, "-net-test-canoe") >= 0) gameObject.AddComponent<NetCanoeTest>();
         if (Array.IndexOf(args, "-net-test-ship") >= 0) gameObject.AddComponent<NetShipTest>();
+        if (Array.IndexOf(args, "-net-test-switches") >= 0) gameObject.AddComponent<NetSwitchesTest>();
         if (Array.IndexOf(args, "-net-test-prints") >= 0) gameObject.AddComponent<NetPrintsTest>();
         if (Array.IndexOf(args, "-net-test-castles") >= 0) gameObject.AddComponent<NetCastleTest>();
         if (Array.IndexOf(args, "-net-test-shelf") >= 0) gameObject.AddComponent<NetShelfTest>();

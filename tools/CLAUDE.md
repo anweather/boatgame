@@ -294,13 +294,14 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 |---|---|---|
 | `body` | B241 | how deep one's own body (each bone as thick as its limb) goes into the raft's logs, beams, mast or yard, at every hold worked, kneeling and seated (0.03 m) |
 | `walk` | B245 | the walking pace the footing gives straight up the grassy hillside and up the path, against the flat path's (at least 0.95; the slowest tenth of samples, steps and edges, left out); and no grass drawn on the path |
-| `jump` | B240 | the shallowest water a jump off the raft went overboard into (at least 1.5 m): toward the shore into 0.6 and 1 m, out to sea into deep water (which must still dive) and off the dock's head |
+| `jump` | B240 | the shallowest water a jump off the raft went overboard into (at least 1.5 m): toward the shore into 0.3 to 0.9 m (the raft laid again until that water is under the jump, T49), out to sea into water over 2.5 m (which must still dive) and off the dock's head |
 | `far` | B242 | how far half of a far shape is left on a clear and a grey day (`AirInPlay.Written.Seen`), against 0.0.10's 20.0 and 7.0 km (at least 1.8 times) |
 | `horizon` | B239 | how much the horizon round a player's and a palm's outline differs with it from without it, at noon and at sunset, the game's time stopped for each set of pictures and the outline drawn from the thing alone (on magenta), less the picture's own flicker (1.0 of 255); the pictures, the outlines and a heat map in its folder |
 | `hands` | B208 | `hands.mjs`: a wrist's worst distance from its grip (0.08 m) |
 | `tied` | B226 | `landing.mjs tied`: tied to its post a minute after the load, and how far from where it was saved (1.5 m) |
-| `hut`, `gust`, `castle` | B234, B103, B224 | `hut.mjs`, `gust.mjs`, `poured-castle.mjs`: their checks not met (none) |
+| `hut`, `gust`, `castle` | B234, B103, B224 | `hut.mjs`, `gust.mjs`, `poured-castle.mjs`: their checks not met (none); the castle counts only the errors logged after its own Play mode began (T49) |
 | `dock` | B246, B255 | `net.mjs <folder> 75 local dock --three`: three copies of the build, the bell struck, a raft brought to the berth, taken, towed off, a second brought and taken; the half-seconds any raft flickered on any copy (none) |
+| `switches` | T49 | `net.mjs <folder> 60 local switches`: the joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and lets the peg go; the host sees each and the joiner keeps the host's hour; its checks not met (none) |
 | `bell` | B255 | `bell.mjs`: the bell brings a raft to an empty berth and sounds flat while one lies there; its checks not met (none) |
 | `arrive` | T36 | `bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (50 ms) |
 | `errors` | | exceptions of ours in the build's log, started as a player starts it and aboard, and in the Editor's console over the guards before it (none) |
