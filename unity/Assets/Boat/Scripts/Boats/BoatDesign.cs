@@ -27,6 +27,8 @@ public class BoatDesign
     public float keelLength = 0.7f;
     [Tooltip("Carved from one log (a dugout, a float): smooth and thick-walled, rather than planked.")]
     public bool carved;
+    [Tooltip("A deck this far below the gunwale (m), walked on and drawn; 0 for none: the crew stand in the bottom.")]
+    public float deckBelow;
 
     [Header("Weight")]
     [Tooltip("Hull, gear and crew (kg).")]
@@ -167,12 +169,12 @@ public class BoatDesign
     {
         name = "Ship",
         length = 20f, beam = 5.5f, depth = 1.25f,
-        sectionSquareness = 2.6f, endSharpness = 1.5f, sheer = 0.6f, keelDepth = 1.3f, keelLength = 0.8f,
+        sectionSquareness = 2.6f, endSharpness = 1.5f, sheer = 0.2f, keelDepth = 1.3f, keelLength = 0.8f,
         mass = 14000f, centreOfMassHeight = 0.05f,
         slips = 0.1f,
         rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
         rudderArea = 1.6f,
         sailArea = 300f, sailHeight = 6f, mastForward = 0.5f, squareSail = true,
-        masts = 3, mastSpread = 6f, planingDrag = 0.008f,
+        masts = 3, mastSpread = 6f, planingDrag = 0.008f, deckBelow = 0.45f,
     };
 }

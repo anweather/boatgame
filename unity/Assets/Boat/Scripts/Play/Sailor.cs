@@ -382,7 +382,7 @@ public partial class Sailor : MonoBehaviour, ICrew
 
     // Where you stand or kneel: on the floorboards of an open hull, on top of a raft.
     /// <summary>The height a crew member's feet stand at on a boat's deck or floor, in its own frame.</summary>
-    public static float Floor(BoatDesign d) => d.awash ? 0.02f : -d.depth * 0.7f;
+    public static float Floor(BoatDesign d) => d.awash ? 0.02f : d.deckBelow > 0f ? -d.deckBelow : -d.depth * 0.7f;
 
     void Update()
     {

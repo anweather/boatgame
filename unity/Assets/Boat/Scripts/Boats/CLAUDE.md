@@ -117,17 +117,21 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):
   in a calm with the raft still, it hangs. Only on the machine running the
   boat; a copy's pennant stays as it was built.
-- **The ship (B247):** `BoatDesign.Ship`, a planked hull 20 m long, 5.5 m wide, 14 t with its ballast low (its centre of
-  mass 0.05 m over the bottom), a 1.3 m keel, three masts (`BoatDesign.masts`, `mastSpread` 6 m apart) and 300 m2 of
+- **The ship (B247):** `BoatDesign.Ship`, a planked hull 20 m long, 5.5 m wide and 1.25 m deep with little sheer
+  (0.2 m: with more, its ends rose over the eye and the sea showed inside the hull past the lid's mask), 14 t with its
+  ballast low (its centre of mass 0.05 m over the bottom), a 1.3 m keel, a deck 0.45 m under the gunwale that the crew
+  stand on and the handles sit on (`BoatDesign.deckBelow`, `Sailor.Floor`; drawn as the hull's lid brought down and in,
+  `Boat.DeckUp`; 0 on every other boat), three masts (`BoatDesign.masts`, `mastSpread` 6 m apart) and 300 m2 of
   square sail. The sail's physics is one `Sail` of the whole area at the middle mast; the other two rigs are copies of
   its look (`Boat.OtherRigs`, `FollowRigs`: each mast's yard, cloth and pennant as the middle one's, its own sail a
   third of the area). One sheet and one halyard work all three. In the scene stowed (`OwnRafts.ship`, made by the
   builder, shared as any boat by `NetBoat`); the menu's Debug page lays it off the dock's head on water 2.5 m deep
   over its keel and boards you (`OwnRafts.ShipForMe`, `LayShip`, `OwnRaftPlan.ShipOff`, host or alone). The dock's bell
   would bring it to the berth first (`OwnRafts.Brings`) once `OwnRafts.ShipUnlocked` is set, which it is not: the berth
-  is made for a raft and too small for it. Not saved. `polar.mjs Ship`: in a fresh wind (level 2) 8 to 10 knots
-  across the wind and 8 to 12 off it (the raft 4 to 4.7, the canoe 3.3 to 4); in a strong wind (level 3) 15 knots
-  across, 17 off it. `net.mjs <folder> 120 local ship` (`Net/NetShipTest`): both players aboard, the host sailing it
+  is made for a raft and too small for it. Not saved. `polar.mjs Ship`: in a fresh wind (level 2) 7 to 9.3 knots
+  (9.3 across the wind, 8.1 to 8.3 running; the raft 4 to 4.7, the canoe 1.8 to 4); in a strong wind (level 3) 12 to
+  17 knots (17 across and broad off it, 14 running; measured before the deck). The forest island's 6 km: about 22
+  minutes across a fresh wind and 25 running, about 12 across a strong one and 14 running. `net.mjs <folder> 120 local ship` (`Net/NetShipTest`): both players aboard, the host sailing it
   100 degrees off the wind.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"

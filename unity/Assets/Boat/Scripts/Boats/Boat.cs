@@ -1004,6 +1004,25 @@ public class Boat : MonoBehaviour
     Vector3 Force() => Sail != null ? Sail.Force : Vector3.zero;
 
     float MastWidth => 0.08f * Mathf.Max(1f, design.beam * 0.4f);
+    const float DeckIn = 0.82f;
+
+    static Mesh DeckUp(Mesh lid)
+    {
+        lid.RecalculateNormals();
+        var n = lid.normals;
+        float up = 0f;
+        foreach (var v in n) up += v.y;
+        if (up < 0f)
+        {
+            var t = lid.triangles;
+            for (int i = 0; i < t.Length; i += 3) (t[i + 1], t[i + 2]) = (t[i + 2], t[i + 1]);
+            lid.triangles = t;
+            lid.RecalculateNormals();
+        }
+        lid.uv = System.Array.ConvertAll(lid.vertices, v => new Vector2(v.x * 0.5f, v.z * 0.5f));
+        return lid;
+    }
+
     int Masts => Mathf.Max(1, design.masts);
     float SailHeight => Mathf.Sqrt(design.sailArea / Masts) * (design.squareSail ? 1f : 1.25f);
     float SailWidth => ClothArea / Masts / Mathf.Max(SailHeight, 0.01f);
@@ -1074,6 +1093,16 @@ public class Boat : MonoBehaviour
             water.SetActive(false);
         }
 
+        if (design.deckBelow > 0f)
+        {
+            var deck = new GameObject("Deck");
+            deck.transform.SetParent(look, false);
+            deck.transform.localPosition = new Vector3(0f, -design.deckBelow, 0f);
+            deck.transform.localScale = new Vector3(DeckIn, 1f, DeckIn + (1f - DeckIn) * 0.5f);
+            deck.AddComponent<MeshFilter>().sharedMesh = DeckUp(HullShape.Lid(design));
+            deck.AddComponent<MeshRenderer>().sharedMaterial = hullMaterial;
+        }
+
         BuildHandles(look);
         BuildRig(look);
     }
@@ -1137,7 +1166,7 @@ public class Boat : MonoBehaviour
     {
         Handles.Clear();
         if (design.rowers <= 0 && design.sailArea <= 0f) return; // a float: nothing to hold
-        float half = design.length * 0.5f, floor = design.awash ? 0.05f : -design.depth * 0.6f;
+        float half = design.length * 0.5f, floor = design.awash ? 0.05f : design.deckBelow > 0f ? -design.deckBelow : -design.depth * 0.6f;
         float beamHalf = HullShape.HalfWidth(design, 0f);
         float size = HandleSize;
 
