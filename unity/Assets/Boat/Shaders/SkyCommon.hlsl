@@ -391,7 +391,7 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
         float w = exp(-t / DeckReach) * (t - last);
         last = t;
         all += w;
-        float height = _WorldSpaceCameraPos.y + rise * t + t * t * 0.5 * WorldBend();
+        float height = _WorldSpaceCameraPos.y + rise * t + WorldDrop(t);
         float inside = saturate((_CloudBase - height) / DeckBaseFade);
         if (inside <= 0.0) continue;
         below += w * inside;

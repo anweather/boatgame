@@ -1,0 +1,29 @@
+# The sea's drawn edge (F05): the sea alone on magenta (layer=sea) from 2, 15, 60, 250 and 500 m up, level, on worlds
+# of 600, 2,000 and 6,371 km and a flat one, for tools/sea_edge.py to set each column's first row of sea beside the
+# horizon's row (pictures.json, IWorldShape.HorizonDip); and the forest island about 4 km off from 500 m up at each
+# radius, to see it sit on the sea. Taken by the built game: node tools/views.mjs tools/sea-edge-views.txt <folder>.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+edge-600-2m  12  sea:300,2  out  0  60  world=600,layer=sea  -  -
+edge-600-15m  12  sea:300,15  out  0  60  world=600,layer=sea  -  -
+edge-600-60m  12  sea:300,60  out  0  60  world=600,layer=sea  -  -
+edge-600-250m  12  sea:300,250  out  0  60  world=600,layer=sea  -  -
+edge-600-500m  12  sea:300,500  out  0  60  world=600,layer=sea  -  -
+edge-2000-2m  12  sea:300,2  out  0  60  world=2000,layer=sea  -  -
+edge-2000-15m  12  sea:300,15  out  0  60  world=2000,layer=sea  -  -
+edge-2000-60m  12  sea:300,60  out  0  60  world=2000,layer=sea  -  -
+edge-2000-250m  12  sea:300,250  out  0  60  world=2000,layer=sea  -  -
+edge-2000-500m  12  sea:300,500  out  0  60  world=2000,layer=sea  -  -
+edge-6371-2m  12  sea:300,2  out  0  60  world=6371,layer=sea  -  -
+edge-6371-15m  12  sea:300,15  out  0  60  world=6371,layer=sea  -  -
+edge-6371-60m  12  sea:300,60  out  0  60  world=6371,layer=sea  -  -
+edge-6371-250m  12  sea:300,250  out  0  60  world=6371,layer=sea  -  -
+edge-6371-500m  12  sea:300,500  out  0  60  world=6371,layer=sea  -  -
+edge-flat-2m  12  sea:300,2  out  0  60  world=flat,layer=sea  -  -
+edge-flat-15m  12  sea:300,15  out  0  60  world=flat,layer=sea  -  -
+edge-flat-60m  12  sea:300,60  out  0  60  world=flat,layer=sea  -  -
+edge-flat-250m  12  sea:300,250  out  0  60  world=flat,layer=sea  -  -
+edge-flat-500m  12  sea:300,500  out  0  60  world=flat,layer=sea  -  -
+island-600-500m  12  forest:5200,500  island  -4  60  world=600  -  -
+island-2000-500m  12  forest:5200,500  island  -4  60  world=2000  -  -
+island-6371-500m  12  forest:5200,500  island  -4  60  world=6371  -  -
+island-flat-500m  12  forest:5200,500  island  -4  60  world=flat  -  -

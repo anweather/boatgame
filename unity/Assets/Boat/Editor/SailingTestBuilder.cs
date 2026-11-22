@@ -236,7 +236,7 @@ public static class SailingTestBuilder
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
         var cam = camGo.AddComponent<Camera>();
         cam.nearClipPlane = 0.05f; // (close: the view is inside a body, beside hulls and logs)
-        cam.farClipPlane = 8000f;
+        cam.farClipPlane = Reach.CameraFar;
         camGo.AddComponent<AudioListener>();
         var overview = camGo.AddComponent<BoatCamera>();
         overview.helm = helm;

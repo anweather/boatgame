@@ -39,7 +39,7 @@ Shader "Boat/Footprint"
             {
                 Varyings o;
                 float3 p = TransformObjectToWorld(input.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(p);
+                o.positionCS = TransformWorldToHClip(WorldBent(p));
                 o.uv = input.uv;
                 o.color = input.color;
                 o.airDist = length(p - _WorldSpaceCameraPos);

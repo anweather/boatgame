@@ -73,12 +73,13 @@ public class Sea : MonoBehaviour, ISeaSurface
     bool settled, remembered, mixedFlat, hasTarget;
 
     Mesh mesh;
+    float meshReach = -1f, meshHeight = -1f;
     GameObject surface;
     MeshRenderer surfaceRenderer;
 
     static readonly int WaveAId = Shader.PropertyToID("_SeaWaveSetA"), WaveBId = Shader.PropertyToID("_SeaWaveSetB"),
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
-        FineId = Shader.PropertyToID("_SeaFine"), HsId = Shader.PropertyToID("_SeaHs"),
+        FineId = Shader.PropertyToID("_SeaFine"), FarId = Shader.PropertyToID("_SeaFar"), HsId = Shader.PropertyToID("_SeaHs"),
         SurfId = Shader.PropertyToID("_SeaSurf"), SurfPhaseId = Shader.PropertyToID("_SeaSurfPhase"), SurfWashId = Shader.PropertyToID("_SeaSurfWash");
     static float[] detailKept;
     static readonly int LaceId = Shader.PropertyToID("_SeaLace");
@@ -248,7 +249,7 @@ public class Sea : MonoBehaviour, ISeaSurface
     public float MeshSpacingAt(Vector3 at)
     {
         float r = Mathf.Max(Mathf.Abs((float)(at.x - originX)), Mathf.Abs((float)(at.z - originZ)));
-        return fineStep + Mathf.Max(0f, r - fineHalf) * (growth - 1f);
+        return SeaRings.Spacing(r, fineStep, fineHalf, growth, Mathf.Max(meshHeight, 0f));
     }
 
     public float UndrawnHeight(Vector3 at)
@@ -408,7 +409,8 @@ public class Sea : MonoBehaviour, ISeaSurface
         Shader.SetGlobalInt(CountId, w.drawn);
         Shader.SetGlobalVector(OriginId, new Vector4((float)originX, (float)originZ, 0f, 0f));
         Shader.SetGlobalFloat(LevelId, level);
-        Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, 0f));
+        Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, Mathf.Max(meshHeight, 0f)));
+        Shader.SetGlobalVector(FarId, new Vector4(Reach.SeaReach, SeaRings.FarGrowth - growth, meshReach, 0f));
         Shader.SetGlobalFloat(HsId, w.SignificantHeight);
         var surf = w.SurfNow(level);
         Shader.SetGlobalVector(SurfId, new Vector4(surf.periodA, surf.periodB, surf.blend, surf.on ? 1f : 0f));
@@ -601,6 +603,8 @@ public class Sea : MonoBehaviour, ISeaSurface
         if (surface == null) return;
         if (cam == null) return;
         var t = cam.transform;
+        float height = SeaRings.HeightStep(t.position.y - level), reach = SeaRings.ReachFor(WorldShapes.Now);
+        if (height != meshHeight || reach != meshReach) Rings(reach, height);
         var ahead = Vector3.ProjectOnPlane(t.forward, Vector3.up);
         ahead = ahead.sqrMagnitude > 1e-4f ? ahead.normalized : Vector3.zero;
         var centre = t.position + ahead * Mathf.Min(fineHalf * 0.4f, 20f);
@@ -624,7 +628,20 @@ public class Sea : MonoBehaviour, ISeaSurface
     {
         if (material == null) return;
         if (surface != null) return;
-        var stops = Stops(fineStep, fineHalf, Reach.SeaReach, growth);
+        surface = new GameObject("Sea surface") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+        surface.transform.SetParent(transform, false);
+        surface.AddComponent<MeshFilter>();
+        surfaceRenderer = surface.AddComponent<MeshRenderer>();
+        surfaceRenderer.sharedMaterial = material;
+        surfaceRenderer.shadowCastingMode = ShadowCastingMode.Off;
+        Rings(SeaRings.ReachFor(WorldShapes.Now), 0f);
+    }
+
+    void Rings(float reach, float height)
+    {
+        meshReach = reach;
+        meshHeight = height;
+        var stops = SeaRings.Stops(fineStep, fineHalf, reach, growth, height);
         int n = stops.Count;
         var positions = new Vector3[n * n];
         for (int j = 0; j < n; j++)
@@ -645,32 +662,18 @@ public class Sea : MonoBehaviour, ISeaSurface
             }
         var normals = new Vector3[positions.Length];
         System.Array.Fill(normals, Vector3.up);
+        var old = mesh;
         mesh = new Mesh { name = "Sea", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
         mesh.vertices = positions;
         mesh.normals = normals;
         mesh.triangles = triangles;
         // The waves lift and push the surface: keep it from being culled at the view's edges.
-        mesh.bounds = new Bounds(Vector3.zero, new Vector3(Reach.SeaReach * 2f, 40f, Reach.SeaReach * 2f));
-
-        surface = new GameObject("Sea surface") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
-        surface.transform.SetParent(transform, false);
-        surface.AddComponent<MeshFilter>().sharedMesh = mesh;
-        surfaceRenderer = surface.AddComponent<MeshRenderer>();
-        surfaceRenderer.sharedMaterial = material;
-        surfaceRenderer.shadowCastingMode = ShadowCastingMode.Off;
-    }
-
-    // Coordinates from -reach to reach: `fine` apart within fineHalf of the middle, growing by `growth` each step past it.
-    static List<float> Stops(float fine, float fineHalf, float reach, float growth)
-    {
-        var half = new List<float>();
-        for (float x = 0f; x < fineHalf; x += fine) half.Add(x);
-        float last = half[half.Count - 1];
-        for (float step = fine * growth, x = last + step; x < reach; step *= growth, x += step) half.Add(x);
-        half.Add(reach);
-        var stops = new List<float>(half.Count * 2);
-        for (int i = half.Count - 1; i > 0; i--) stops.Add(-half[i]);
-        stops.AddRange(half);
-        return stops;
+        mesh.bounds = new Bounds(Vector3.zero, new Vector3(reach * 2f, 40f + 2f * WorldShapes.Now.Drop(reach * 1.5f, 0f), reach * 2f));
+        surface.GetComponent<MeshFilter>().sharedMesh = mesh;
+        if (old != null)
+        {
+            if (Application.isPlaying) Destroy(old);
+            else DestroyImmediate(old);
+        }
     }
 }

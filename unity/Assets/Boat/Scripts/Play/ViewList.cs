@@ -48,7 +48,7 @@ public static class ViewList
 
     public static readonly string[] Withs = { "-", "figure", "beside", "palm", "sail", "mast" };
 
-    public static readonly string[] Layers = { "all", "far", "near" };
+    public static readonly string[] Layers = { "all", "far", "near", "sea", "nosea" };
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 

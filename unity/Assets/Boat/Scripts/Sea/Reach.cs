@@ -4,7 +4,7 @@ using UnityEngine;
 // How far things are drawn (B168, unity/docs/islands-and-land.md "How far things are drawn"): the one place for the world's distances; the horizon is the world's shape's (WorldShapes.Now, B175, the radius dial). Each island is drawn as itself within its hand-over (NearWithin) and as its far shape past it; a far shape is drawn while its top stands over the curve of the world from the eye and the air (Air.Seen) has left more than one step of colour of it; past DrawnAt every far shape is drawn nearer and smaller (Air.hlsl's EarthBent); the islands are built and dropped, their ground and palms drawn in full and coarse, at fixed distances, each turned into a share of the screen for the camera's own field of view.
 public static class Reach
 {
-    public const float SeaReach = 6000f, DrawnAt = 7000f, BoundsShrunkFrom = 6500f;
+    public const float SeaReach = 6000f, DrawnAt = 7000f, BoundsShrunkFrom = 6500f, CameraFar = 525000f;
     public const float TallNear = 1200f, LowNear = 2000f, BuildWithin = 3200f, DropBeyond = 4600f;
     public const float GroundNear = 800f, PalmNear = 140f, NearDrawnTo = 4200f, PalmsSimpleTo = NearDrawnTo * 0.6f;
     public const float Faintest = 1f / 255f, TallSeenTo = 60000f, LowSeenTo = 40000f, PalmsTallest = 16f, LowTallest = 96f, LooksFrom = 25f;

@@ -51,10 +51,35 @@ half3 AiredToward(half3 color, float3 trueWS)
     return lerp(FarHaze(toward), color, AirSeen(length(toward)));
 }
 
-float3 EarthBent(float3 positionWS)
+float WorldDrop(float flat)
+{
+    return flat * flat * 0.5 * WorldBend();
+}
+
+float WorldDropSlope(float flat)
+{
+    float nearer = max(flat - 1.0, 0.0), further = flat + 1.0;
+    return (WorldDrop(further) - WorldDrop(nearer)) / (further - nearer);
+}
+
+float3 WorldBent(float3 positionWS)
+{
+    positionWS.y -= WorldDrop(length(positionWS.xz - _WorldSpaceCameraPos.xz));
+    return positionWS;
+}
+
+float3 WorldBentNormal(float3 normalWS, float3 positionWS)
 {
     float2 flat = positionWS.xz - _WorldSpaceCameraPos.xz;
-    positionWS.y -= dot(flat, flat) * 0.5 * WorldBend();
+    float away = length(flat);
+    if (away < 1e-3) return normalWS;
+    float2 out2 = flat / away * WorldDropSlope(away);
+    return normalize(normalWS + float3(out2.x, 0.0, out2.y));
+}
+
+float3 EarthBent(float3 positionWS)
+{
+    positionWS = WorldBent(positionWS);
     float3 rel = positionWS - _WorldSpaceCameraPos;
     float far = length(rel);
     float drawn = _Air.z > 0.0 ? _Air.z : 7000.0;

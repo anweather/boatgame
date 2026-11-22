@@ -70,7 +70,7 @@ Shader "Boat/Forest Tree"
             {
                 Varyings o;
                 o.positionWS = SwayedTreePoint(input.positionOS.xyz, input.sway, id);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.normalWS = TreeNormal(input.normalOS, id);
                 float3 root = TreePoint(float3(0, 0, 0), id);
                 float tone = frac(sin(dot(root.xz, float2(12.9898, 78.233))) * 43758.5453);
@@ -154,7 +154,7 @@ Shader "Boat/Forest Tree"
 
             float4 Vert(Attributes input, uint id : SV_InstanceID) : SV_POSITION
             {
-                return TransformWorldToHClip(SwayedTreePoint(input.positionOS.xyz, input.sway, id));
+                return TransformWorldToHClip(WorldBent(SwayedTreePoint(input.positionOS.xyz, input.sway, id)));
             }
 
             half4 Frag() : SV_Target
@@ -190,7 +190,7 @@ Shader "Boat/Forest Tree"
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
             {
                 Varyings o;
-                o.positionCS = TransformWorldToHClip(SwayedTreePoint(input.positionOS.xyz, input.sway, id));
+                o.positionCS = TransformWorldToHClip(WorldBent(SwayedTreePoint(input.positionOS.xyz, input.sway, id)));
                 o.normalWS = TreeNormal(input.normalOS, id);
                 return o;
             }

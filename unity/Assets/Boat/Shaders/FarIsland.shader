@@ -21,7 +21,7 @@ Shader "Boat/Far Island"
             float2 flat = trueWS.xz - _WorldSpaceCameraPos.xz;
             float away = length(flat);
             float eye = EyeOver(_SeaLevel);
-            float bentY = trueWS.y - dot(flat, flat) * 0.5 * WorldBend();
+            float bentY = trueWS.y - WorldDrop(away);
             float below = (_WorldSpaceCameraPos.y - bentY) / max(away, 1.0);
             float met = SeaMetBy(below, eye);
             clip(met > 0.0 && met < away ? -1.0 : 1.0);

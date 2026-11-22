@@ -201,7 +201,7 @@ Shader "Boat/Land"
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.local = input.positionOS.xz;
                 #endif
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.color = input.color;
                 o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
                 return o;
@@ -393,7 +393,7 @@ Shader "Boat/Land"
                 #else
                 o.positionWS = TransformObjectToWorld(positionOS.xyz);
                 #endif
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 return o;
             }
 
@@ -436,7 +436,7 @@ Shader "Boat/Land"
                 o.positionWS = TransformObjectToWorld(positionOS.xyz);
                 o.normalWS = TransformObjectToWorldNormal(normalOS);
                 #endif
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 return o;
             }
 

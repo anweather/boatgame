@@ -37,7 +37,7 @@ void Step(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
     float r = max(abs(x0.x), abs(x0.y));
-    float spacing = max(_Window.z, _SeaFine.x + max(0.0, r - _SeaFine.y) * (_SeaFine.z - 1.0));
+    float spacing = max(_Window.z, _SeaFine.x + max(0.0, sqrt(r * r + _SeaFine.w * _SeaFine.w) - _SeaFine.y) * (_SeaFine.z - 1.0));
     float jxx = 1, jzz = 1, jxz = 0;
     for (int i = 0; i < _SeaWaveCount; i++)
     {

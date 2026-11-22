@@ -13,6 +13,7 @@ public class ViewTaker : MonoBehaviour
     public const float SettleSeconds = 3f;
     public const int SettleFrames = 90;
     const int OutlineLayer = 31, AloneLayer = 30;
+    public static readonly Color SeaAloneOn = new(1f, 0f, 1f);
 
     public static bool Finished { get; private set; }
     public static string Said { get; private set; } = "";
@@ -500,6 +501,9 @@ public class ViewTaker : MonoBehaviour
     static bool Keeps(Renderer r, string layer, Vector3 eye)
     {
         var t = r.transform;
+        bool sea = Sea.Instance != null && t.IsChildOf(Sea.Instance.transform);
+        if (layer == "sea") return sea;
+        if (layer == "nosea") return !sea;
         if (layer == "far")
         {
             foreach (var owner in new MonoBehaviour[] { Sea.Instance, Sky.Instance, Underwater.Instance })
@@ -528,10 +532,10 @@ public class ViewTaker : MonoBehaviour
             foreach (var r in Resources.FindObjectsOfTypeAll<Renderer>())
                 if (r.gameObject.scene.IsValid() && r.gameObject.layer != AloneLayer && Keeps(r, v.layer, eye)) { moved.Add((r.gameObject, r.gameObject.layer)); r.gameObject.layer = AloneLayer; }
             cam.cullingMask = 1 << AloneLayer;
-            if (v.layer == "near")
+            if (v.layer == "near" || v.layer == "sea")
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = new Color(0.5f, 0.5f, 0.5f);
+                cam.backgroundColor = v.layer == "sea" ? SeaAloneOn : new Color(0.5f, 0.5f, 0.5f);
             }
             yield return null;
             yield return null;

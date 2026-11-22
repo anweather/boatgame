@@ -527,6 +527,8 @@ Shader "Boat/Sea"
                 float jacobian;
                 float4 bed;
                 float3 p = SeaSurface(input.positionOS.xz, rest.xz, spacing, offset, n, jacobian, bed);
+                n = WorldBentNormal(n, p);
+                p = WorldBent(p);
                 float bedUnder = _SeaLevel - bed.x;
                 float seenFrom = length(p - _WorldSpaceCameraPos);
                 o.positionWS = p;

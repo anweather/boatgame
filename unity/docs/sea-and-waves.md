@@ -152,6 +152,28 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   `Village`) and the first trip's gust as a dark ruffled band (`Squall`, from
   `_SeaSquall`; `../Assets/Boat/Scripts/Land/CLAUDE.md`).
 
+## The sea reaches the horizon, bent by the world's shape (F05, D20)
+
+The sea's mesh is flat and follows the eye; its drawing is bent: `Sea.shader`'s vertex asks `Air.hlsl`'s `WorldBent`
+(and `WorldBentNormal` for the surface's tilt), which drops a point by the world's shape at its flat distance from the
+eye (`WorldDrop`, the one copy of the sum, from `_WorldShape`; `IWorldShape.Drop` in C#). Nothing in the sea's own code
+knows the shape is a ball: a world of another shape is a new `IWorldShape` and its `ForShaders`, not a new sea. The
+boats, the waves' sums, the foam and the physics stay flat. The same drop bends the islands' ground, their trees,
+grass, reef, footprints and palms (their forward and depth passes; not their shadows), so the land meets the bent sea;
+URP's Lit things (huts, boats, players) are not bent (within 2 km on a 2,000 km world a hut stands at most 1 m high,
+a third of a pixel at 720 rows). `SeaRings` (plain C#, in the core, `SeaRingsTests`) plans the mesh: it reaches 5%
+past the horizon of an eye 500 m up (`SeaRings.ReachFor`: 25.7 km at 600 km, 47.0 km at 2,000, 83.8 km at 6,371) or,
+on a flat world, 350 km (where an eye 500 m up sees its edge within a pixel of level); its rows are the old ones to
+5.8 km from the deck, to the bit, and grow 15% a row past `Reach.SeaReach` (6 km), where no wave is drawn; an eye 64 m
+or more over the sea (kept in steps of 64, 128 and 256 m) gets rows that thin with the distance in three dimensions
+(no fine middle under a high eye), and `SeaSpacing` (the shader, `_SeaFine.w`, `_SeaFar`), `Sea.MeshSpacingAt` and the
+foam's kernel take the same spacing. The mesh is made again when the eye crosses a step or the world's radius changes.
+The camera sees to `Reach.CameraFar` (525 km, the flat sea's corner) where it saw to 8 km; the far shapes are still drawn
+nearer and smaller past `Reach.DrawnAt`. Lint (`tools/lib/far.mjs`): the drop is written once in the shaders (three
+copies before: `EarthBent`, the far island's clip and the sky's deck), no other shader asks `WorldBend()`, and in C# the
+drop is written only in the world's shapes. The sea's drawn edge against the horizon: `tools/sea-edge-views.txt` (the sea
+alone on magenta, `layer=sea`, at four radii and five heights) and `python tools/sea_edge.py <take>`.
+
 ## The swell to steer by (H02)
 
 - On open water a long swell runs under the wind's waves from one quarter,

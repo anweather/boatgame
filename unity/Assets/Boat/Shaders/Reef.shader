@@ -55,7 +55,7 @@ Shader "Boat/Reef"
                 p.x += along * input.uv.x * 0.22;
                 p.z += across * input.uv.x * 0.22;
                 o.positionWS = TransformObjectToWorld(p);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.color = input.color;
                 return o;

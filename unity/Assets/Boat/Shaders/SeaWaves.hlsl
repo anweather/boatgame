@@ -342,10 +342,13 @@ float3 SeaSurface(float2 local, float2 restWorld, float spacing, out float3 offs
 }
 
 // The mesh's spacing at a point (object space from its middle), as Sea.Stops lays it.
+float4 _SeaFar;
+
 float SeaSpacing(float2 local)
 {
     float r = max(abs(local.x), abs(local.y));
-    return _SeaFine.x + max(0.0, r - _SeaFine.y) * (_SeaFine.z - 1.0);
+    float seen = sqrt(r * r + _SeaFine.w * _SeaFine.w);
+    return _SeaFine.x + max(0.0, seen - _SeaFine.y) * (_SeaFine.z - 1.0) + max(0.0, r - _SeaFar.x) * _SeaFar.y;
 }
 
 #endif

@@ -55,6 +55,7 @@ Scripts/Sea/PlantStand.cs        middle
 Scripts/Sea/Reach.cs             far
 Scripts/Sea/Sea.cs               near,far
 Scripts/Sea/SeaFoam.cs           near
+Scripts/Sea/SeaRings.cs          far
 Scripts/Sea/ShoreField.cs        middle
 Scripts/Sea/Sky.cs               sky
 Scripts/Sea/SkyAmbient.cs        sky

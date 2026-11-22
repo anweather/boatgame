@@ -359,8 +359,10 @@ the others and exits 1.
   aboard), `rock=<m>` (the camera rocks as on a raft in a swell that high: three pictures `<view>-1` to `-3`, 2 s of the
   clock apart; on `deck` the raft itself rides a swell that high and the view takes 0.6 of its tilt), `apart=1` (also
   `<view>-without.png`, the near thing hidden, and `<view>-outline.png`, the near thing alone on magenta),
-  `layer=far` (only the sea and the sky: no boats, players, islands or near things) or `layer=near` (only the boats
-  within 40 m and one's own body, on flat grey), and `loose=` (the golden limits' times). `with`: `figure`, `beside`
+  `layer=far` (only the sea and the sky: no boats, players, islands or near things), `layer=near` (only the boats
+  within 40 m and one's own body, on flat grey), `layer=sea` (the sea alone on magenta, F05: `tools/sea-edge-views.txt`
+  and `python tools/sea_edge.py <take>`, each column's first row of sea against the horizon's) or `layer=nosea`
+  (everything but the sea, F04), and `loose=` (the golden limits' times). `with`: `figure`, `beside`
   (another player), `palm`, `sail`, `mast` (the deck's raft, its sail up or down), `-`.
 - **Each picture's record:** `pictures.json` beside the pictures: its view, hour, field of view, pitch, the eye's height
   over the sea, the sun's height (its sine), the world's radius, and the horizon's row (a share of the picture's height
@@ -376,6 +378,8 @@ the others and exits 1.
   player, a palm, a sail and a mast across the horizon at noon and sunset, rocking (`loose=3`: the raft and the
   figure are not the same from one take to the next); ten again at detail 0. About 4.5 minutes from the build. Its
   rules: the `horizon-*` guards (T54).
+- **Near things before and after a far change:** `tools/near-views.txt` (the raft near only and whole, the village
+  about 100 m off), taken before and after and set side by side with `views.mjs compare` (F05).
 - Below the sea the underwater look comes on for a camera set there (`Underwater.UnderFor`: the sea over the eye), not
   for a player flown there (it reads the swimmer's own depth): views under the sea are taken with the camera.
 

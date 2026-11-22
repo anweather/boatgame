@@ -123,7 +123,7 @@ Shader "Boat/Palm"
                 Attributes a = (Attributes)0;
                 UNITY_SETUP_INSTANCE_ID(p);
                 UNITY_TRANSFER_INSTANCE_ID(p, a);
-                a.positionOS = float4(PalmSwayed(p.positionOS.xyz, p.sway, p.crown), 1.0);
+                a.positionOS = float4(PalmSwayedBent(p.positionOS.xyz, p.sway, p.crown), 1.0);
                 a.normalOS = p.normalOS;
                 a.tangentOS = p.tangentOS;
                 a.texcoord = p.texcoord;
@@ -213,7 +213,7 @@ Shader "Boat/Palm"
                 Attributes a = (Attributes)0;
                 UNITY_SETUP_INSTANCE_ID(p);
                 UNITY_TRANSFER_INSTANCE_ID(p, a);
-                a.position = float4(PalmSwayed(p.position.xyz, p.sway, p.crown), 1.0);
+                a.position = float4(PalmSwayedBent(p.position.xyz, p.sway, p.crown), 1.0);
                 a.texcoord = p.texcoord;
                 return DepthOnlyVertex(a);
             }
@@ -258,7 +258,7 @@ Shader "Boat/Palm"
                 Attributes a = (Attributes)0;
                 UNITY_SETUP_INSTANCE_ID(p);
                 UNITY_TRANSFER_INSTANCE_ID(p, a);
-                a.positionOS = float4(PalmSwayed(p.positionOS.xyz, p.sway, p.crown), 1.0);
+                a.positionOS = float4(PalmSwayedBent(p.positionOS.xyz, p.sway, p.crown), 1.0);
                 a.tangentOS = p.tangentOS;
                 a.texcoord = p.texcoord;
                 a.normal = p.normal;

@@ -3,6 +3,7 @@
 #define BOAT_PALM_SWAY
 
 #include "Sway.hlsl"
+#include "Air.hlsl"
 
 float3 PalmSwayed(float3 positionOS, float4 sway, float4 crown)
 {
@@ -11,6 +12,11 @@ float3 PalmSwayed(float3 positionOS, float4 sway, float4 crown)
     float3 downwind = TransformWorldToObjectDir(float3(way.x, 0.0, way.y));
     float3 up = TransformWorldToObjectDir(float3(0.0, 1.0, 0.0));
     return SwayMoved(positionOS, sway, crown, downwind, up, GrassGust(foot.xz), SwayTreePhase(foot.xz));
+}
+
+float3 PalmSwayedBent(float3 positionOS, float4 sway, float4 crown)
+{
+    return TransformWorldToObject(WorldBent(TransformObjectToWorld(PalmSwayed(positionOS, sway, crown))));
 }
 
 #endif

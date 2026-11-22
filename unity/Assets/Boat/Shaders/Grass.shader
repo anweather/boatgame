@@ -91,7 +91,7 @@ Shader "Boat/Grass"
                 float lay = (0.12 + 1.1 * wind.bend + 0.25 * sway) * tall * (0.5 + 0.9 * grown) * h * h;
                 float3 p = ground + n * (tall * h * (1.0 - (0.25 + 0.3 * grown) * wind.bend)) + float3(wind.way.x, 0.0, wind.way.y) * lay;
                 o.positionWS = p;
-                o.positionCS = TransformWorldToHClip(p);
+                o.positionCS = TransformWorldToHClip(WorldBent(p));
                 o.local = q;
                 half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
                 o.turf = GrassBent(turf, wind.bend * h) * (1.0 - palmShade.r);
