@@ -61,6 +61,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B240 | Jumping off the boat sends you overboard only into deep water (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B240-jump-overboard-only-in-deep-water.md` |
 | B243 | A flying mode for getting around, from the debug menu (the user, 0.0.10) | S | ready | builder (mac) | B249 |  | `docs/backlog/B243-a-flying-mode.md` |
 | B244 | A third-person view, from the menu (the user, 0.0.10) | M | ready | builder (mac) | B249 |  | `docs/backlog/B244-a-third-person-view.md` |
+| B250 | No error at Play start from Sky.NightSky in OnEnable (found by the Mac batch) | S | ready | builder (mac) |  |  | `docs/backlog/B250-no-errors-at-play-start.md` |
+| T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | ready | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |
 | B75 | Picking up the mast and where it goes are obvious: the aim ring finds it where it lies; holding it, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
 | B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
 | B79 | Jump between the dock and the boat: a jump onto the dock from aboard, a real jump off the dock, never a dive into the dock (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B79-jump-between-dock-and-boat.md` |
