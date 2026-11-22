@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Sandcastles as numbers (B99), for Sandcastles and its tests: an empty hand scooping on the sand heaps a mound a scoop at a time, up to a low mound's height; a mould let go on a mound tall enough stamps a castle on it; a walker's feet in a castle knock it down to its mound; water standing on a heap knocks its castle down at once and wears the mound away until it is gone. SandcastleShape makes the mesh of them all.
+// Sandcastles as numbers (B99), for Sandcastles and its tests: an empty hand scooping on the sand heaps a mound a scoop at a time, up to a low mound's height; a mould let go on a mound tall enough stamps a castle on it; a mould let go on sand heaped as high by hand stamps one there too, standing on the soft sand's own heap (poured); a walker's feet in a castle knock it down to its mound, or to the soft sand under a poured one; water standing on a heap knocks its castle down at once and wears the mound away until it is gone. SandcastleShape makes the mesh of them all.
 public struct Heap
 {
     public int id;
     public Vector3 at;
     public float height, yaw;
-    public bool castle;
+    public bool castle, poured;
 }
 
 public class SandcastleBook
@@ -71,10 +71,25 @@ public class SandcastleBook
         return true;
     }
 
+    public int Pour(Vector3 at, float height, float yaw)
+    {
+        if (height < StampsFrom) return -1;
+        if (heaps.Count >= most) heaps.RemoveAt(0);
+        heaps.Add(new Heap { id = NextId, at = at, height = height, yaw = yaw, castle = true, poured = true });
+        Version++;
+        return NextId++;
+    }
+
     public bool Knock(int id)
     {
         int i = Find(id);
         if (i < 0 || !heaps[i].castle) return false;
+        if (heaps[i].poured)
+        {
+            heaps.RemoveAt(i);
+            Version++;
+            return true;
+        }
         var h = heaps[i];
         h.castle = false;
         heaps[i] = h;
@@ -86,6 +101,12 @@ public class SandcastleBook
     {
         var h = heaps[i];
         castleFell = h.castle;
+        if (h.poured)
+        {
+            heaps.RemoveAt(i);
+            Version++;
+            return true;
+        }
         h.castle = false;
         h.height -= WashesBy * seconds;
         Version++;

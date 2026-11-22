@@ -74,4 +74,28 @@ public class SandPatchPlanTests
         Assert.That(p.kind, Is.EqualTo(SandPatchPlan.Kind.Print));
         Assert.That(SandPatchPlan.Reach(p), Is.GreaterThan(0.15f));
     }
+
+    [Test]
+    public void APrintPressesItsSandIntoItsRimOnTheSquaresTexels()
+    {
+        var corner = SandPatchPlan.Corner(new Vector2(40f, -12f));
+        foreach (var (at, forward, left) in new[] { (new Vector3(41.3f, 1f, -11.7f), new Vector3(0f, 0f, 1f), true), (new Vector3(39.01f, 1f, -12.37f), new Vector3(0.6f, 0f, -0.8f), false), (new Vector3(40.517f, 1f, -10.02f), new Vector3(-1f, 0f, 0.1f), true) })
+        {
+            var p = SandPatchPlan.Print(at, forward, left);
+            p.rim = SandPatchPlan.PrintRimFor(p, corner);
+            var from = SandPatchPlan.TexelsFrom(p, corner, out int size);
+            double moved = 0.0, pressed = 0.0;
+            for (int x = from.x; x < from.x + size; x++)
+                for (int z = from.y; z < from.y + size; z++)
+                {
+                    var w = new Vector2(corner.x + (x + 0.5f) * SandPatchPlan.Texel, corner.y + (z + 0.5f) * SandPatchPlan.Texel);
+                    float press = SandPatchPlan.PrintPressed(w - p.at, p.way, p.left, out float rim);
+                    moved += p.amount * (rim * p.rim - press);
+                    pressed += p.amount * press;
+                }
+            Assert.That(pressed, Is.GreaterThan(0.1));
+            Assert.That(System.Math.Abs(moved), Is.LessThan(pressed * 1e-5));
+            Assert.That(p.rim, Is.InRange(0.3f, 3f));
+        }
+    }
 }

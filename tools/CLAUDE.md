@@ -44,6 +44,7 @@ The rest, each in its area's file:
 - `hurried-deeds.mjs [--times 4] [--as-before]` (B225: seated and hurried, the oars' dip sounds to each stroke drawn and the bucket's dips a second): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `sand-hands.mjs [--film <folder>]` (down at the sand, B216: dig, carry and pour handfuls, push a channel, pat, a double handful, the sand's total read back after each) and `net.mjs <folder> 90 local sandhands` (the same seen by a second player): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `whitecaps.mjs [--levels 1,2,3] [--pictures <folder>]` (the share of the sea in whitecaps by wind level, B218, B221): `../unity/docs/sea-and-waves.md`.
+- `poured-castle.mjs [--film <folder>] [--handfuls 40]` (B224: a heap poured by hand, a castle stamped on it, knocked down, a walk over the patch, the sand's total after each): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sand.mjs [--film <folder>]` (soft sand, B209: a scoop's mound and moat, prints, leaving and coming back, the sea over it): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sound.mjs`, `aboard-sounds.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
 - `jump.mjs`, `looking-down.mjs` (and `own-view.cs`), `wading.mjs`, `footing.mjs`, `rest.mjs`, `view-clear.mjs`, `hurry.mjs`, `seated.mjs`, `hurry-film.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.

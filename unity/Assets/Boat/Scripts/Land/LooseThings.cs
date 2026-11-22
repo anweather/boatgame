@@ -1346,7 +1346,7 @@ public class LooseThings : MonoBehaviour
         if (keeper)
         {
             if (put.goes == Goes.Hangs) Hang(x);
-            else if (put.goes == Goes.Stamps) Stamp(x, put.slot, put.local, put.yaw);
+            else if (put.goes == Goes.Stamps) Stamp(x, put.slot, put.at, put.local, put.yaw);
             else if (put.goes == Goes.Stands) Stand(x, put.slot, put.at, put.turn);
             else if (put.goes == Goes.Fits) Fit(x, put.boat);
             else if (put.goes == Goes.Aboard) PutAboard(x, put.boat, put.local, put.turn);
@@ -1362,7 +1362,7 @@ public class LooseThings : MonoBehaviour
         {
             x.State = LooseState.Free;
             x.transform.position = put.local;
-            NetWorld.Instance.StampRpc(x.Id, put.slot, put.local, put.yaw);
+            NetWorld.Instance.StampRpc(x.Id, put.slot, put.at, put.local, put.yaw);
         }
         else if (put.goes == Goes.Stands)
         {
@@ -1388,10 +1388,10 @@ public class LooseThings : MonoBehaviour
         }
     }
 
-    public void Stamp(Loose x, int heap, Vector3 beside, float yaw)
+    public void Stamp(Loose x, int heap, Vector3 top, Vector3 beside, float yaw)
     {
         if (x == null || !x.IsMould || x.State == LooseState.Used) return;
-        if (Sandcastles.Instance != null) Sandcastles.Instance.Stamp(heap, yaw);
+        if (Sandcastles.Instance != null) Sandcastles.Instance.StampAt(heap, top, yaw);
         DropAt(x, beside, Quaternion.Euler(0f, yaw, 0f), Vector3.zero);
     }
 

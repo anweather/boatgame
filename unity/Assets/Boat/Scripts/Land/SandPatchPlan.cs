@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Soft sand's numbers (B209, GLOSSARY: soft sand): where the live square of sand round a player lies and when it moves, the lasting squares behind it, and the shape each touch stamps (a print, the heap a scoop makes and the moat round it it was dug from, a keel's furrow) so that a scoop moves sand and makes none. SandPatch does the drawing and the GPU's part.
+// Soft sand's numbers (B209, GLOSSARY: soft sand): where the live square of sand round a player lies and when it moves, the lasting squares behind it, and the shape each touch stamps (a print, the heap a scoop makes and the moat round it it was dug from, a keel's furrow) so that a scoop moves sand and makes none, and a print presses its sand into its rim on the square's own texels. SandPatch does the drawing and the GPU's part.
 public static class SandPatchPlan
 {
     public const int Texels = 1024;
@@ -13,7 +13,7 @@ public static class SandPatchPlan
     public const float Talus = 0.67f;
     public const float SeaSmooths = 5f;
     public const float LastingWears = 1800f;
-    public const float PrintDeep = 0.018f, PrintRim = 0.3f;
+    public const float PrintDeep = 0.018f, PrintRim = 0.3f, PrintHalfWide = 0.055f, PrintHalfLong = 0.135f, PrintToeIn = 0.012f;
     public const float ScoopReach = 0.4f, MoatHalfWidth = 0.3f, MoatEven = 0.2875f, ScoopsSpread = 110f, HeapsToward = 0.1f;
 
     public enum Kind { Print = 0, Hollow = 1, Heap = 2, Furrow = 3, Moat = 4 }
@@ -21,7 +21,7 @@ public static class SandPatchPlan
     public struct Stamp
     {
         public Vector2 at, way;
-        public float radius, amount;
+        public float radius, amount, rim;
         public Kind kind;
         public bool left;
     }
@@ -84,6 +84,42 @@ public static class SandPatchPlan
     {
         var way = new Vector2(forward.x, forward.z);
         return new Stamp { kind = Kind.Print, at = new Vector2(at.x, at.z), way = way.sqrMagnitude > 1e-6f ? way.normalized : Vector2.up, radius = 0.15f, amount = PrintDeep, left = left };
+    }
+
+    public static float Smooth(float from, float to, float x)
+    {
+        float t = Mathf.Clamp01((x - from) / (to - from));
+        return t * t * (3f - 2f * t);
+    }
+
+    public static float PrintPressed(Vector2 d, Vector2 way, bool left, out float rim)
+    {
+        var side = new Vector2(-way.y, way.x);
+        var local = new Vector2(Vector2.Dot(d, side) - (left ? PrintToeIn : -PrintToeIn), Vector2.Dot(d, way));
+        float e = new Vector2(local.x / PrintHalfWide, local.y / PrintHalfLong).magnitude;
+        rim = Smooth(1f, 1.12f, e) * Smooth(1.45f, 1.12f, e);
+        return Smooth(1f, 0.55f, e) * (0.75f + 0.25f * Smooth(0.2f, 0.9f, Mathf.Abs(local.y) / PrintHalfLong));
+    }
+
+    public static Vector2Int TexelsFrom(in Stamp s, Vector2 corner, out int size)
+    {
+        float reach = Reach(s);
+        size = Mathf.CeilToInt(reach * 2f / Texel) + 1;
+        return new Vector2Int(Mathf.FloorToInt((s.at.x - reach - corner.x) / Texel), Mathf.FloorToInt((s.at.y - reach - corner.y) / Texel));
+    }
+
+    public static float PrintRimFor(in Stamp s, Vector2 corner)
+    {
+        var from = TexelsFrom(s, corner, out int size);
+        double pressed = 0.0, rims = 0.0;
+        for (int x = Mathf.Max(from.x, 0); x < Mathf.Min(from.x + size, Texels); x++)
+            for (int z = Mathf.Max(from.y, 0); z < Mathf.Min(from.y + size, Texels); z++)
+            {
+                var w = new Vector2(corner.x + (x + 0.5f) * Texel, corner.y + (z + 0.5f) * Texel);
+                pressed += PrintPressed(w - s.at, s.way, s.left, out float rim);
+                rims += rim;
+            }
+        return rims > 1e-9 ? (float)(pressed / rims) : 0f;
     }
 
     public static Stamp Furrow(Vector3 keel, Vector3 forward, float beam) => new()

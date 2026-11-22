@@ -524,8 +524,18 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - **Shared:** each player's hand places (in its body's frame) and closed hands (`NetSailor`'s `sandHands`,
   `sandShut`); every machine steps its own `SandHands` for the other players from them and stamps its own soft sand,
   as B209 stamps prints and heaps.
-- **Not built:** a mould stamping a castle on a heap poured by hand (moulds work on B99's scooped mounds, which are
-  the host's book; a poured heap is soft sand only).
+- **A castle on a poured heap (B224):** a mould held over soft sand has the soft sand round where the look meets
+  the beach read back from the GPU every `SandPatch.SeenEvery` (0.2 s, `SandPatch.Watch`, a 2 m window); let go
+  looking at a peak at least `StampsFrom` (0.18 m) high within `Sandcastles.PouredWithin` (0.6 m) of there (and in
+  reach and 22 degrees, as a mound), it stamps a castle on it (`SandcastleBook.Pour`, a heap marked `poured`: the
+  sand is the soft sand's own, so the soft sand stamps none for it). Knocked down or reached by the sea, a poured
+  heap leaves the book at once and the soft sand is left as it is. A joiner's stamp sends the heap's top
+  (`StampRpc`'s `top`).
+- **Prints keep the sand (B224):** a print's rim is raised by as much as its hollow presses, summed over the
+  square's own texels (`SandPatchPlan.PrintRimFor`, `_StampC`), so walking neither makes nor loses sand (before,
+  a rim at 0.35 lost about 130 cm3 a print).
+- `node tools/poured-castle.mjs [--film <folder>]`: pour a heap by hand, stamp it, walk into it and over the patch,
+  the sand's total read back after each.
 - `node tools/sand-hands.mjs [--film <folder>]`; `node tools/net.mjs <folder> 90 local sandhands`.
 
 ### Checks

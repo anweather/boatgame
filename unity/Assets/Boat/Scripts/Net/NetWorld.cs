@@ -132,9 +132,9 @@ public class NetWorld : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    public void StampRpc(int mould, int heap, Vector3 beside, float yaw)
+    public void StampRpc(int mould, int heap, Vector3 top, Vector3 beside, float yaw)
     {
-        if (LooseThings.Instance != null) LooseThings.Instance.Stamp(LooseThings.Instance.Find(mould), heap, beside, yaw);
+        if (LooseThings.Instance != null) LooseThings.Instance.Stamp(LooseThings.Instance.Find(mould), heap, top, beside, yaw);
     }
 
     void ShareHeaps()

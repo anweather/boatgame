@@ -26,7 +26,7 @@ float4 _TileKept;
 RWTexture2D<float> _TileOut;
 float4 _TileRect;
 
-float4 _StampA, _StampB;
+float4 _StampA, _StampB, _StampC;
 int4 _From;
 
 float _Talus, _Flow, _Smooth;
@@ -124,7 +124,7 @@ void Stamp(uint3 id : SV_DispatchThreadID)
         float e = length(local / float2(0.055, 0.135));
         float pressed = smoothstep(1.0, 0.55, e) * (0.75 + 0.25 * smoothstep(0.2, 0.9, abs(local.y) / 0.135));
         float rim = smoothstep(1.0, 1.12, e) * smoothstep(1.45, 1.12, e);
-        here.x += _StampA.w * (rim * 0.35 - pressed);
+        here.x += _StampA.w * (rim * _StampC.x - pressed);
     }
     else if (kind == 1) here.x -= _StampA.w * Bowl(radius, r);
     else if (kind == 2) here.x += Mound(_StampA.w, r) - Mound(_StampB.x, r);

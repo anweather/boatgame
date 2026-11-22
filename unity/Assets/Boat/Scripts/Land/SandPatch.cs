@@ -58,7 +58,7 @@ public class SandPatch : MonoBehaviour
     static readonly int PrevId = Shader.PropertyToID("_Prev"), NextId = Shader.PropertyToID("_Next"), PatchId = Shader.PropertyToID("_Patch"), PatchInId = Shader.PropertyToID("_PatchIn"),
         BedId = Shader.PropertyToID("_Bed"), BedRectId = Shader.PropertyToID("_BedRect"), SeaLevelId = Shader.PropertyToID("_SeaLevel"), WindowId = Shader.PropertyToID("_Window"),
         MovedId = Shader.PropertyToID("_Moved"), TilesAtId = Shader.PropertyToID("_TilesAt"), TileKeptId = Shader.PropertyToID("_TileKept"), TileOutId = Shader.PropertyToID("_TileOut"),
-        TileRectId = Shader.PropertyToID("_TileRect"), StampAId = Shader.PropertyToID("_StampA"), StampBId = Shader.PropertyToID("_StampB"), FromId = Shader.PropertyToID("_From"),
+        TileRectId = Shader.PropertyToID("_TileRect"), StampAId = Shader.PropertyToID("_StampA"), StampBId = Shader.PropertyToID("_StampB"), StampCId = Shader.PropertyToID("_StampC"), FromId = Shader.PropertyToID("_From"),
         TalusId = Shader.PropertyToID("_Talus"), FlowId = Shader.PropertyToID("_Flow"), SmoothId = Shader.PropertyToID("_Smooth"), WetId = Shader.PropertyToID("_WetSand"), WetRectId = Shader.PropertyToID("_WetRect"),
         TexId = Shader.PropertyToID("_SandPatchTex"), RectId = Shader.PropertyToID("_SandPatchRect"), DrawRectId = Shader.PropertyToID("_SandDrawRect"), OriginId = Shader.PropertyToID("_SandIslandOrigin"),
         SeaBedId = Shader.PropertyToID("_SeaBed"), SeaBedRectId = Shader.PropertyToID("_SeaBedRect"), WetSandTexId = Shader.PropertyToID("_WetSandTex"), WetSandRectId = Shader.PropertyToID("_WetSandRect");
@@ -145,6 +145,53 @@ public class SandPatch : MonoBehaviour
         m.normals = up;
         m.bounds = new Bounds(new Vector3(quads * step * 0.5f, 0f, quads * step * 0.5f), new Vector3(quads * step, 400f, quads * step));
         return m;
+    }
+
+    public const int SeenTexels = 64;
+    public const float SeenEvery = 0.2f;
+
+    readonly Vector2[] seenSand = new Vector2[SeenTexels * SeenTexels];
+    Vector2 seenCorner;
+    Vector2Int seenFrom;
+    bool seenReady, seeing;
+    float seenAt = float.MinValue;
+
+    public void Watch(Vector2 at)
+    {
+        if (!Live || seeing || now == null || GameClock.Time < seenAt + SeenEvery) return;
+        int fx = Mathf.Clamp(Mathf.FloorToInt((at.x - corner.x) / SandPatchPlan.Texel) - SeenTexels / 2, 0, SandPatchPlan.Texels - SeenTexels);
+        int fz = Mathf.Clamp(Mathf.FloorToInt((at.y - corner.y) / SandPatchPlan.Texel) - SeenTexels / 2, 0, SandPatchPlan.Texels - SeenTexels);
+        var from = new Vector2Int(fx, fz);
+        var at0 = corner;
+        seeing = true;
+        seenAt = GameClock.Time;
+        AsyncGPUReadback.Request(now, 0, fx, SeenTexels, fz, SeenTexels, 0, 1, r =>
+        {
+            seeing = false;
+            if (this == null || r.hasError) return;
+            r.GetData<Vector2>().CopyTo(seenSand);
+            seenCorner = at0;
+            seenFrom = from;
+            seenReady = true;
+        });
+    }
+
+    public bool PeakNear(Vector2 at, float within, out Vector3 top, out float height)
+    {
+        top = Vector3.zero;
+        height = 0f;
+        if (!Live || !seenReady || seenCorner != corner) return false;
+        for (int z = 0; z < SeenTexels; z++)
+            for (int x = 0; x < SeenTexels; x++)
+            {
+                var w = new Vector2(seenCorner.x + (seenFrom.x + x + 0.5f) * SandPatchPlan.Texel, seenCorner.y + (seenFrom.y + z + 0.5f) * SandPatchPlan.Texel);
+                if ((w - at).sqrMagnitude > within * within) continue;
+                var v = seenSand[z * SeenTexels + x];
+                if (v.x <= height) continue;
+                height = v.x;
+                top = new Vector3(w.x, v.x + v.y, w.y);
+            }
+        return height > 0f;
     }
 
     readonly List<SandPatchPlan.Stamp> touches = new();
@@ -320,7 +367,9 @@ public class SandPatch : MonoBehaviour
                 newest = Mathf.Max(newest, p.id);
                 if (!float.IsNaN(p.taken)) continue;
                 var s = SandPatchPlan.Print(p.at, p.forward, p.left);
-                if (Inside(s.at, SandPatchPlan.Reach(s))) stamps.Add(s);
+                if (!Inside(s.at, SandPatchPlan.Reach(s))) continue;
+                s.rim = SandPatchPlan.PrintRimFor(s, corner);
+                stamps.Add(s);
             }
             lastPrint = newest;
         }
@@ -335,6 +384,11 @@ public class SandPatch : MonoBehaviour
                 var middle = new Vector2(h.at.x, h.at.z);
                 if (!Inside(middle, SandcastleBook.Radius(SandcastleBook.Tallest) + 0.6f)) continue;
                 bool seen = heaps.TryGetValue(h.id, out float was);
+                if (h.poured && !seen)
+                {
+                    heaps[h.id] = h.height;
+                    continue;
+                }
                 if (seen && h.height <= was) { heaps[h.id] = Mathf.Min(was, h.height); continue; }
                 bool fresh = !seen && h.height <= SandcastleBook.ScoopAdds + 1e-4f;
                 if (!seen) was = 0f;
@@ -412,13 +466,12 @@ public class SandPatch : MonoBehaviour
 
     void Press(SandPatchPlan.Stamp s)
     {
-        float reach = SandPatchPlan.Reach(s);
-        int size = Mathf.CeilToInt(reach * 2f / SandPatchPlan.Texel) + 1;
-        int fx = Mathf.FloorToInt((s.at.x - reach - corner.x) / SandPatchPlan.Texel);
-        int fz = Mathf.FloorToInt((s.at.y - reach - corner.y) / SandPatchPlan.Texel);
+        var from = SandPatchPlan.TexelsFrom(s, corner, out int size);
+        int fx = from.x, fz = from.y;
         compute.SetVector(WindowId, Window(corner));
         compute.SetVector(StampAId, new Vector4(s.at.x, s.at.y, s.radius, s.amount));
         compute.SetVector(StampBId, new Vector4(s.way.x, s.way.y, (float)s.kind, s.left ? 1f : 0f));
+        compute.SetVector(StampCId, new Vector4(s.rim, 0f, 0f, 0f));
         compute.SetInts(FromId, fx, fz, size, size);
         compute.SetTexture(stamp, PatchId, now);
         compute.Dispatch(stamp, Groups(size), Groups(size), 1);
