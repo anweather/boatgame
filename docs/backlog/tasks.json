@@ -9,6 +9,7 @@
     { "id": "later", "name": "Later" }
   ],
   "tasks": [
+    { "id": "B259", "name": "The ship sails only for speed: any set of them holds the heading (the user)", "group": "M1", "size": "S", "status": "ready", "who": "builder", "lane": "pc", "needs": ["B256"], "spec": "docs/backlog/B259-the-ship-s-sails-only-for-speed.md" },
     { "id": "B258", "name": "Seated at the oars, the thighs clear of the cross beam (the body guard fails at random)", "group": "M1", "size": "S", "status": "ready", "who": "builder", "lane": "mac", "needs": [], "spec": "docs/backlog/B258-the-seated-oars-clear-of-the-beam.md" },
     { "id": "T51", "name": "The tied guard checks the rope reach over time, not one moment (fails at random)", "group": "process", "size": "S", "status": "ready", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/T51-the-tied-guard-reads-the-rope.md" },
     { "id": "T44", "name": "Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user)", "group": "process", "size": "M", "status": "done", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/T44-guards.md" },

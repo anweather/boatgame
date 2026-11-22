@@ -58,6 +58,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| B259 | The ship sails only for speed: any set of them holds the heading (the user) | S | ready | builder (pc) | B256 |  | `docs/backlog/B259-the-ship-s-sails-only-for-speed.md` |
 | B258 | Seated at the oars, the thighs clear of the cross beam (the body guard fails at random) | S | ready | builder (mac) |  |  | `docs/backlog/B258-the-seated-oars-clear-of-the-beam.md` |
 | B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | done | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
 | B253 | An autopilot on the boat: a peg by the tiller that holds the heading (the user) | S | done | builder (pc) |  |  | `docs/backlog/B253-an-autopilot.md` |
