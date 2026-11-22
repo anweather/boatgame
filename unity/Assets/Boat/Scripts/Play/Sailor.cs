@@ -444,6 +444,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Sheet or Grip.Halyard or Grip.Anchor);
         bool bails = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Bucket) && Mathf.Abs(move.y) > 0.3f;
         Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, SitAboard, LieAboard);
+        if (GustThrows()) return;
         Work(move);
         transform.localPosition = feet;
         transform.localRotation = Quaternion.Euler(0f, yaw, 0f);

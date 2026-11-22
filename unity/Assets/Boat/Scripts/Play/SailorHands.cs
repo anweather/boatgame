@@ -198,6 +198,33 @@ public partial class Sailor
     public bool surefooted;
     public bool Sliding { get; private set; }
     public float Overboard { get; private set; } = -100f;
+    public const float GustThrowsFrom = 4f, GustThrowsWithin = 0.5f, GustThrowsOut = 2.5f;
+    public double ThrownBy { get; private set; } = double.NaN;
+    double gustJudged = double.NaN;
+
+    public static bool ThrownByGust(float gustStrength, double sinceStrike, bool holding) =>
+        !holding && gustStrength >= GustThrowsFrom && sinceStrike >= 0.0 && sinceStrike < GustThrowsWithin;
+
+    bool GustThrows()
+    {
+        var sky = Sky.Instance;
+        if (boat == null || sky == null || double.IsNaN(sky.gustStrikes) || gustJudged.Equals(sky.gustStrikes)) return false;
+        double since = GameClock.World - sky.gustStrikes;
+        if (since < 0.0 || since >= GustThrowsWithin) return false;
+        gustJudged = sky.gustStrikes;
+        bool holding = surefooted || System.Array.Exists(Holding, h => h != null);
+        if (!ThrownByGust(sky.gustStrength, since, holding)) return false;
+        var down = sky.breezeToward.sqrMagnitude > 0.01f ? sky.breezeToward.normalized : Vector2.up;
+        var downwind = new Vector3(down.x, 0f, down.y);
+        var local = boat.transform.InverseTransformDirection(downwind);
+        local.y = 0f;
+        Overboard = GameClock.Time;
+        ThrownBy = sky.gustStrikes;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GUST threw {0} off the {1} at {2:0.0} s, holding nothing", name, boat.name, GameClock.World));
+        Leave(local.sqrMagnitude > 1e-4f ? local : Vector3.right, HullShape.HalfWidth(boat.design, 0f) + 0.6f);
+        fly = downwind * GustThrowsOut;
+        return true;
+    }
 
     void Clear()
     {

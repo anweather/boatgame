@@ -7732,3 +7732,23 @@ entry is in `docs/backlog/README.md`.
   bring at either place in the Editor, so a storm's swell growing over its last two hours was not followed in play.
 - For the user: a storm's swell can come 50 degrees off the way to the storm now (from where it was when it raised
   the waves): is that the sign you want, or should it point at the storm?
+
+## B103 Gusts you see coming, and hold on for (2026-11-21, Done)
+- Reproduced first (the spec is days old): the first trip's gust already comes as a dark ruffled band running
+  down the wind at 14 m/s (`Sea.shader`'s `Squall`, B39's later work), shown from about 8 s before it strikes and
+  full from 6 s: item 1 needed nothing more for it. No other gust is a single event: a storm's edge has no gust of
+  its own to draw a band for (the wind's gusts are the sea's slow patches, `WindGusts`).
+- Did: a gust of strength 4 or more (the first trip's is 5) throws a player aboard holding nothing off the boat
+  as it strikes, downwind; one holding the tiller, an oar, a line, the bucket or a spar stays aboard
+  (`Sailor.GustThrows`, judged once a gust; a `GUST threw` line in the log).
+- Proved: `node tools/gust.mjs` (aboard the raft off the village, the gust brought 10 s ahead): the band 104 m
+  upwind 8 s before (fading in), 62 m at 5 s, 21 m at 2 s; both hands empty, thrown off; holding the tiller, still
+  aboard; "gust: as meant". Pictures of a third gust from 4 m over the raft looking upwind, 8, 5, 2 and 0 s before:
+  `docs/backlog/pictures/B103/` (in the Editor's rough sea the band is a darker strip far off, faint against the
+  whitecaps).
+- Layers: lint; compile; the gust's check; the batch's (the quick run's first crossing holds the tiller through the
+  gust, so its lines should not move from this task).
+- Not proved: a storm's edge gusts (there are none to draw: a new rule, the curator's); `net.mjs ... gust` (the
+  joiner fetching the new mast) was not run: a joiner standing empty-handed on the raft when the gust strikes is
+  now thrown off.
+- For the user: should a storm's edge bring single strong gusts with their own bands (none today)?

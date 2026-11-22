@@ -119,6 +119,11 @@ then the wind comes back as it would. `GLASS` lines in the log.
   (4 s), breaking a mast with its sail up through the mast's own load; then the
   starting wind at half (`GustLeaves`).
 - The sea's memory does not take the gust in (`Sky.Breeze(..., felt: false)`).
+- **Hold on (B103):** a gust of strength `Sailor.GustThrowsFrom` (4) or more throws a player aboard holding nothing
+  (no tiller, oar, line, bucket or spar in either hand) off the boat as it strikes, downwind (`Sailor.GustThrows`,
+  judged once a gust in its first `GustThrowsWithin`, 0.5 s; a `GUST threw` line); holding anything on the boat
+  keeps you aboard. The dark band is the warning that gives time to take hold: it starts some 110 m upwind, is
+  full 6 s before the gust and runs down at `Sky.GustRuns` (14 m/s). `node tools/gust.mjs [--pictures <folder>]`.
 - `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` turns it off):
   off, the gust breaks the mast even with the sail down.
 - The raft starts with no spare spar (`Boat.Spare`, `HasSpare`). The
