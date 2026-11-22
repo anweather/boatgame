@@ -170,8 +170,8 @@ public class SandcastleTests
     public void AHeapPouredByHandHighEnoughStandsACastleAndFallsAwayWhenKnockedOrWashed()
     {
         var book = new SandcastleBook();
-        Assert.AreEqual(-1, book.Pour(Here, SandcastleBook.StampsFrom - 0.01f, 0f));
-        int id = book.Pour(Here, SandcastleBook.StampsFrom + 0.02f, 30f);
+        Assert.AreEqual(-1, book.Pour(Here, SandcastleBook.PouredFrom - 0.01f, 0f));
+        int id = book.Pour(Here, SandcastleBook.PouredFrom + 0.01f, 30f);
         Assert.That(id, Is.GreaterThanOrEqualTo(0));
         Assert.IsTrue(book.heaps[0].castle && book.heaps[0].poured);
         Assert.AreEqual(1, book.Castles);

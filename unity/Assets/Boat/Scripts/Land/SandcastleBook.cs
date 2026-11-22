@@ -12,7 +12,7 @@ public struct Heap
 
 public class SandcastleBook
 {
-    public const float ScoopAdds = 0.06f, Tallest = 0.36f, StampsFrom = 0.18f, Joins = 0.6f, WashesBy = 0.12f, Gone = 0.02f;
+    public const float ScoopAdds = 0.06f, Tallest = 0.36f, StampsFrom = 0.18f, PouredFrom = 0.09f, Joins = 0.6f, WashesBy = 0.12f, Gone = 0.02f;
     public const float TowerRadius = 0.15f, TowerTop = 0.12f, TowerHigh = 0.24f, Merlon = 0.06f, Body = 0.25f;
 
     public int most = 40;
@@ -73,7 +73,7 @@ public class SandcastleBook
 
     public int Pour(Vector3 at, float height, float yaw)
     {
-        if (height < StampsFrom) return -1;
+        if (height < PouredFrom) return -1;
         if (heaps.Count >= most) heaps.RemoveAt(0);
         heaps.Add(new Heap { id = NextId, at = at, height = height, yaw = yaw, castle = true, poured = true });
         Version++;

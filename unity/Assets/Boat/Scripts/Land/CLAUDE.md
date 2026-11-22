@@ -541,7 +541,8 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   as B209 stamps prints and heaps.
 - **A castle on a poured heap (B224):** a mould held over soft sand has the soft sand round where the look meets
   the beach read back from the GPU every `SandPatch.SeenEvery` (0.2 s, `SandPatch.Watch`, a 2 m window); let go
-  looking at a peak at least `StampsFrom` (0.18 m) high within `Sandcastles.PouredWithin` (0.6 m) of there (and in
+  looking at a peak at least `PouredFrom` (0.09 m, B236: about 6 handfuls, where a mound's `StampsFrom` 0.18 m took
+  about 40 poured) high within `Sandcastles.PouredWithin` (0.6 m) of there (and in
   reach and 22 degrees, as a mound), it stamps a castle on it (`SandcastleBook.Pour`, a heap marked `poured`: the
   sand is the soft sand's own, so the soft sand stamps none for it). Knocked down or reached by the sea, a poured
   heap leaves the book at once and the soft sand is left as it is. A joiner's stamp sends the heap's top

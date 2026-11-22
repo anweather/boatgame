@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// A castle on a heap poured by hand, and prints that keep the sand (B224), checked in play: Play mode in the open Editor, begun wrecked, the sea calmed. The player sits on the dry sand looking down at it (down at the sand) and, with the sticks and the hands as a player would, digs handfuls from round the edge of the hands' reach and pours them in the middle until the heap stands at least as high as a mound a mould stamps on (SandcastleBook.StampsFrom). It stands, steps back, takes the mould and lets it go looking at the heap (a castle stamped on it), walks into it (knocked down), then walks back and forth over the patch. After each, the sand's total volume in the live square (read back from the GPU) against what it was before the first handful; and for the walk, what its prints would have made or lost as they were pressed before B224. With --film <folder>: an MP4 from one's own eyes (frames at 15 a second, played four times as fast) and stills of the heap, the castle and the patch after the walk.
+// A castle on a heap poured by hand, and prints that keep the sand (B224), checked in play: Play mode in the open Editor, begun wrecked, the sea calmed. The player sits on the dry sand looking down at it (down at the sand) and, with the sticks and the hands as a player would, digs handfuls from round the edge of the hands' reach and pours them in the middle until the heap stands at least as high as a mould stamps on a heap poured by hand (SandcastleBook.PouredFrom, B236; --until sets another), saying its height after each two handfuls. It stands, steps back, takes the mould and lets it go looking at the heap (a castle stamped on it), walks into it (knocked down), then walks back and forth over the patch. After each, the sand's total volume in the live square (read back from the GPU) against what it was before the first handful; and for the walk, what its prints would have made or lost as they were pressed before B224. With --film <folder>: an MP4 from one's own eyes (frames at 15 a second, played four times as fast) and stills of the heap, the castle and the patch after the walk.
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/poured-castle.mjs [--film <folder>] [--handfuls 40]
+const usage = `node tools/poured-castle.mjs [--film <folder>] [--handfuls 40] [--until <m>]
     a line for each step, then "poured castle: as meant" or "poured castle: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const filmTo = flag('--film', null);
 const most = Number(flag('--handfuls', '40'));
+const untilArg = flag('--until', null);
 
 const pre = `var s = Sailor.Mine; var sea = Sea.Instance; var isles = Islands.Instance; var soft = SandPatch.Instance; var castles = Sandcastles.Instance; var book = castles.Book; var things = LooseThings.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
 float Ground(UnityEngine.Vector3 p) => isles.HeightAt(new UnityEngine.Vector2(p.x, p.z));
@@ -105,8 +106,10 @@ fm.StartCoroutine(Run()); return 1;`);
   const first = await sand();
   start = first.v;
   corner = first.corner;
+  const bar = Number(untilArg ?? await ev('return SandcastleBook.PouredFrom.ToString(inv);'));
   let poured = 0, high = 0, worst = 0;
-  for (let k = 0; poured < most * 2 && high < 0.205; k++) {
+  const heights = [];
+  for (let k = 0; poured < most && high < bar + 0.02; k++) {
     const [l, r] = digAt(k);
     worst = Math.max(worst, await handsTo(l, r));
     await hands(true, true);
@@ -115,10 +118,12 @@ fm.StartCoroutine(Run()); return 1;`);
     await hands(false, false);
     await gameSeconds(0.6);
     poured += 2;
-    if (k % 4 === 3) high = (await sand()).high;
+    high = (await sand()).high;
+    heights.push(high);
   }
+  console.log(`the heap's height after each two handfuls: ${heights.map((h) => h.toFixed(3)).join(' ')} m`);
   const heap = await after(`${poured} handfuls dug from round the hands' reach and poured in the middle (the hands steered to within ${worst.toFixed(3)} m)`);
-  check(heap.high >= 0.18, `the heap stands ${heap.high} m high (a mould stamps on a mound from ${0.18} m)`);
+  check(heap.high >= bar, `the heap stands ${heap.high} m high after ${poured} handfuls (a mould stamps on a heap poured by hand from ${bar} m)`);
   const top = await ev(`var m = (s.SandHand(0) + s.SandHand(1)) * 0.5f; return string.Format(inv, "{0:0.000} {1:0.000} {2:0.000}", m.x, m.y, m.z);`);
   const [hx, hy, hz] = top.split(' ').map(Number);
   const heapAt = { x: hx, y: hy, z: hz };

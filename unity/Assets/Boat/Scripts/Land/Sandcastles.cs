@@ -214,7 +214,7 @@ public class Sandcastles : MonoBehaviour
         top = beside = Vector3.zero;
         var soft = SandPatch.Instance;
         if (soft == null || !SandLooked(s, eye, out var at)) return false;
-        if (!soft.PeakNear(new Vector2(at.x, at.z), PouredWithin, out top, out float height) || height < SandcastleBook.StampsFrom) return false;
+        if (!soft.PeakNear(new Vector2(at.x, at.z), PouredWithin, out top, out float height) || height < SandcastleBook.PouredFrom) return false;
         var to = top - eye.position;
         if (to.magnitude > s.reach + 1.2f || Vector3.Angle(eye.forward, to) >= 22f) return false;
         foreach (var h in Book.heaps)
