@@ -118,6 +118,8 @@ Shader "Boat/Sea"
             static const float FarWhiteMost = 0.35;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35, ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4, ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
             static const float3 ThroughGreenAbsorbs = float3(0.05, 0.0, 0.2);
+            static const int HorizonSearch = 12;
+            static const float HorizonSearchStep = 5.0;
             static const float HorizonHazeBelow = 0.004, HorizonLandFrom = 1500.0, HorizonMirrorOver = 0.0003, SeaEdgeHazedFrom = 4000.0, SeaEdgeHazedTo = 5800.0;
             float4 _SeaStreakA, _SeaStreakB;
             float4 _SeaCalmBy[64];
@@ -405,6 +407,16 @@ Shader "Boat/Sea"
                 return uv;
             }
 
+            bool OpenSky(float2 uv)
+            {
+                float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
+            #if UNITY_REVERSED_Z
+                return raw <= 1e-6;
+            #else
+                return raw >= 1.0 - 1e-6;
+            #endif
+            }
+
             half3 IntoHorizonHaze(half3 color, float3 p, float2 screen)
             {
                 float3 view = normalize(p - _WorldSpaceCameraPos);
@@ -418,13 +430,15 @@ Shader "Boat/Sea"
                 bool onScreen;
                 float2 uv = HorizonUV(float3(view.x / level, -dip - HorizonHazeBelow, view.z / level), p, screen, onScreen);
                 if (!onScreen) return lerp(color, unity_FogColor.rgb, share);
-                float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
-            #if UNITY_REVERSED_Z
-                bool open = raw <= 1e-6;
-            #else
-                bool open = raw >= 1.0 - 1e-6;
-            #endif
-                half3 sky = open ? SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb : unity_FogColor.rgb;
+                bool open = OpenSky(uv);
+                float2 aside = float2(HorizonSearchStep * _ScreenSize.z, 0.0);
+                [loop] for (int k = 1; k <= HorizonSearch && !open; k++)
+                {
+                    float2 left = uv - aside * k, right = uv + aside * k;
+                    if (left.x >= 0.0 && OpenSky(left)) { uv = left; open = true; }
+                    else if (right.x <= 1.0 && OpenSky(right)) { uv = right; open = true; }
+                }
+                half3 sky = open ? SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_PointClamp, uv, 0).rgb : unity_FogColor.rgb;
                 bool mirrored;
                 float2 above = HorizonUV(float3(view.x / level, -dip + under + HorizonMirrorOver, view.z / level), p, screen, mirrored);
                 if (mirrored)

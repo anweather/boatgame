@@ -215,6 +215,28 @@ public class Boat : MonoBehaviour
     float sailFill, sailShiver; // how full the wind has it (signed: + to starboard), and how much it is shivering
     Transform sailVisual, boomVisual, pennant, bilgeVisual, tillerVisual, rig;
     Vector3 pennantWay = Vector3.back;
+    Vector3 copyWasAt, copyGoing;
+    bool copyKnown;
+
+    public Vector3 PennantWay => pennantWay;
+
+    void FeelOnACopy()
+    {
+        var sea = Sea.Instance;
+        if (sea == null || Sail == null) return;
+        var mast = Sail.Mast(transform);
+        float dt = GameClock.Step;
+        if (copyKnown && dt > 1e-4f)
+        {
+            var moved = (mast - copyWasAt) / dt;
+            copyGoing = moved.magnitude < CopyJumps ? Vector3.Lerp(copyGoing, moved, 1f - Mathf.Exp(-dt / CopySmooth)) : copyGoing;
+        }
+        copyWasAt = mast;
+        copyKnown = true;
+        Sail.Feel(sea.WindAt(mast), copyGoing, transform);
+    }
+
+    public const float CopyJumps = 25f, CopySmooth = 0.3f;
     public const float PennantHangs = 80f, PennantLimpBelow = 0.2f, PennantStreamsFrom = 2f;
     Vector3 dryCentre, dryInertia;
     Quaternion dryInertiaRotation;
@@ -759,12 +781,12 @@ public class Boat : MonoBehaviour
         ShowAnchor();
         ShowPainter();
         if (sailVisual == null) return;
+        if (remote) FeelOnACopy();
         // The boom swings on its sheet; a luffing sail shakes it a little (a steady shake, not a random one).
         float flutter = Sail.Luffing ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
         boomVisual.localRotation = Quaternion.Euler(0f, -(Sail.Boom + flutter), 0f);
         ShapeSail(GameClock.Step);
         var w = new Vector3(Sail.ApparentWind.x, 0f, Sail.ApparentWind.z);
-        if (remote) return;
         if (w.sqrMagnitude > 0.01f) pennantWay = w.normalized;
         float droop = PennantHangs * Mathf.Deg2Rad * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PennantLimpBelow, PennantStreamsFrom, w.magnitude)));
         pennant.localRotation = Quaternion.LookRotation(pennantWay * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);

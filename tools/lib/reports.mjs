@@ -27,6 +27,35 @@ function lerpAt(rows, clock, pick) {
   return null;
 }
 
+export function pennantRows(text) {
+  const out = [];
+  for (const line of linesOf(text)) {
+    const m = /clock=([\d.]+)/.exec(line);
+    const p = /Log raft at \([^)]*\) .*?pennant=(-?[\d.]+)/.exec(line);
+    const w = /wind toward [\d.]+ at ([\d.]+)/.exec(line);
+    if (m && p) out.push({ clock: parseFloat(m[1]), pennant: parseFloat(p[1]), wind: w ? parseFloat(w[1]) : NaN });
+  }
+  return out;
+}
+
+const turned = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+
+export function pennant(hostText, clientText, since = 8) {
+  const host = pennantRows(hostText), client = pennantRows(clientText);
+  if (!host.length || !client.length) return { ok: false, lines: ['pennant: no pennant in the reports'] };
+  let n = 0, worst = 0, sum = 0;
+  for (const c of client) {
+    if (c.clock < since) continue;
+    const h = host.find((r) => Math.abs(r.clock - c.clock) < 0.6);
+    if (!h) continue;
+    const d = turned(h.pennant, c.pennant);
+    n++;
+    sum += d;
+    worst = Math.max(worst, d);
+  }
+  return { ok: n > 0, n, worst, lines: [`pennant: at ${n} moments the raft's pennant on the joiner's screen at most ${f(worst, 1)} degrees from the host's (mean ${f(n ? sum / n : 0, 1)})`] };
+}
+
 export function lastBlade(text) {
   let last = null;
   for (const line of linesOf(text)) {

@@ -43,6 +43,15 @@ public class Sail
     /// <summary>The boom where another machine has it (a copy of its boat).</summary>
     public void Show(float boom) => Boom = boom;
 
+    public void Feel(Vector3 wind, Vector3 going, Transform boat)
+    {
+        var local = boat.InverseTransformDirection(wind - going);
+        local.y = 0f;
+        ApparentWind = local;
+    }
+
+    public Vector3 Mast(Transform boat) => boat.TransformPoint(new Vector3(0f, height, forward));
+
     public bool Luffing => set > 0.01f && AngleOfAttack < 4f;
 
     public Sail(BoatDesign d)

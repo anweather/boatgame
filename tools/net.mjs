@@ -92,6 +92,7 @@ try {
   const r = reports.compare(texts.host, texts.client);
   for (const l of r.lines) console.log(l);
   if (!r.ok) code = 1;
+  for (const l of reports.pennant(texts.host, texts.client).lines) console.log(l);
   if (three) {
     const r2 = reports.compare(texts.host, texts.client2);
     for (const l of r2.lines) console.log(`the second joiner: ${l}`);
