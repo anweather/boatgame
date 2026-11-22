@@ -89,6 +89,7 @@ public partial class Sailor
             feet += walked;
         }
         KeepRoom();
+        feet = boat.AwayFromMast(feet, MastRoom);
         var down = boat.transform.InverseTransformDirection(Vector3.down);
         var slope = new Vector3(down.x, 0f, down.z);
         float steep = slope.magnitude, slipAt = d.awash ? slipRaft : slipHull;
@@ -149,7 +150,8 @@ public partial class Sailor
         var eyes = boat.transform.TransformPoint(feet) + Vector3.up * (eyeHeight - lowered);
         var body = Quaternion.Euler(0f, Heading(boat) + yaw, 0f);
         var step = Vector3.zero;
-        float leans = 0f;
+        float leans = 0f, gripsAt = 0f;
+        int grips = 0;
         for (int i = 0; i < 2; i++)
         {
             var h = Holding[i];
@@ -158,6 +160,8 @@ public partial class Sailor
             var hand = h.HandAt(shoulder, ArmReach(i), true);
             leans = Mathf.Max(leans, Grips.Lean(shoulder.y + (lowered - restLowered), hand.y, ArmReach(i)));
             step += Grips.Step(shoulder, hand, ArmReach(i));
+            gripsAt += boat.transform.InverseTransformPoint(hand).z;
+            grips++;
         }
         lean = leans;
         if (step.sqrMagnitude < 1e-8f) return;
@@ -167,7 +171,10 @@ public partial class Sailor
         float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
         feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
         feet.x = Mathf.Clamp(feet.x, -half, half);
+        feet = boat.AwayFromMast(boat.AwayFromCrossBeams(feet, Rest.Seated(Pose) ? CrossBeamRoomSeated : CrossBeamRoom, grips > 0 ? gripsAt / grips : float.NaN), MastRoom);
     }
+
+    public const float MastRoom = 0.5f, CrossBeamRoom = 0.3f, CrossBeamRoomSeated = 0.5f;
 
     [Header("Keeping your feet")]
     [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]

@@ -186,6 +186,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   canoe, and films each hold from one's own eyes and from beside; `net.mjs <folder> 120 local hands` with two
   players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
+- **Never inside the boat (B241, the user: "you end up in the middle of the mast"):** the feet keep `MastRoom` (0.5 m)
+  from the mast, walking or holding (`Boat.AwayFromMast`), and holding a fixed thing they keep `CrossBeamRoom`
+  (0.2 m; seated `CrossBeamRoomSeated`, 0.5 m) from a raft's cross beams, on the grips' side (`Boat.AwayFromCrossBeams`); the raft's oars sit `Boat.RowedAftOfMast` (0.8 m)
+  aft of the mast, so the rower is clear of it (the oars' push is still amidships, `Oars.forward`). The figure's hips
+  come down no lower than `RobotBody.CrouchedHipsLowest` (0.32 m over the feet) crouched and `SeatedHipsLowest`
+  (0.2 m) seated; the rest of a lowering is a lean forward from the spine (`LeanOver`, at most 75 degrees, less where
+  the head, chest or a shoulder would meet the mast or a cross beam). Its feet are slid off a cross beam to
+  the side behind it (`Boat.OffCrossBeams`; seated, set on top of it), and an elbow that would go into one is bent outward instead (`RobotBody.Deck`, the boat it
+  stands on, set by `Sailor` and `NetSailor`). The `body` guard (`tools/guards/body.mjs`) measures how deep any bone
+  goes into the logs, beams, mast or yard at each hold, kneeling and seated (0.03 m).
 
 ### What the screen shows
 

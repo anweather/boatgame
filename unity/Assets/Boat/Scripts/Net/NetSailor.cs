@@ -415,6 +415,7 @@ public class NetSailor : NetworkBehaviour, ICrew
                 var turnedBody = Quaternion.Euler(0f, bodyYaw, 0f);
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody);
             }
+            robot.Deck = hangs ? null : on;
             if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));
             else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
             else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - 1f : 0f) + shownLow, swims, pitch, Held(0), Held(1), null, pose, edge);

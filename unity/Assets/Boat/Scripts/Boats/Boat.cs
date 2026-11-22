@@ -1051,7 +1051,7 @@ public class Boat : MonoBehaviour
         rig = new GameObject("Rig").transform;
         rig.SetParent(look, false);
         rig.localPosition = new Vector3(0f, foot, design.mastForward);
-        Round(rig, "Mast", trimMaterial, new Vector3(0f, (mastHeight - foot) * 0.5f, 0f), mastWidth, mastHeight - foot, Quaternion.identity);
+        mastLook = Round(rig, "Mast", trimMaterial, new Vector3(0f, (mastHeight - foot) * 0.5f, 0f), mastWidth, mastHeight - foot, Quaternion.identity);
         var pivot = new GameObject("Boom").transform;
         pivot.SetParent(rig, false);
         pivot.localPosition = new Vector3(0f, -foot, 0f);
@@ -1125,7 +1125,7 @@ public class Boat : MonoBehaviour
             int side = i == 0 ? -1 : 1;
             var oar = new GameObject(side < 0 ? "Port oar" : "Starboard oar").transform;
             oar.SetParent(look, false);
-            oar.localPosition = new Vector3(side * beamHalf, 0.05f, 0f);
+            oar.localPosition = new Vector3(side * beamHalf, 0.05f, crossBeamLog > 0f ? design.mastForward - RowedAftOfMast : 0f);
             oarVisual[i] = oar;
             float length = Mathf.Clamp(design.beam * 1.4f, 2f, 4.2f);
             Round(oar, "Shaft", trimMaterial, new Vector3(side * length * 0.3f, -0.25f, 0f), 0.05f, length, Quaternion.Euler(0f, 0f, side * -18f + 90f));
@@ -1326,9 +1326,62 @@ public class Boat : MonoBehaviour
             Round(look, $"Log {i + 1}", hullMaterial, new Vector3(-design.beam * 0.5f + d * (i + 0.5f), -design.depth * 0.5f, wobble * design.length),
                 d * (0.96f + wobble), design.length * (1f - Mathf.Abs(wobble)), Quaternion.Euler(90f, 0f, 0f));
         }
+        crossBeamLog = n > 1 ? d : 0f;
         for (int i = 0; i < 2 && n > 1; i++)
             Round(look, "Cross beam", hullMaterial, new Vector3(0f, d * 0.12f, design.length * (i == 0 ? -0.32f : 0.32f)),
                 d * 0.5f, design.beam * 1.04f, Quaternion.Euler(0f, 0f, 90f));
+    }
+
+    float crossBeamLog;
+    public const float RowedAftOfMast = 0.8f;
+    Transform mastLook;
+
+    public Vector3 AwayFromMast(Vector3 local, float room)
+    {
+        if (mastLook == null || !mastLook.gameObject.activeInHierarchy) return local;
+        var mast = transform.InverseTransformPoint(mastLook.position);
+        if (IntoMast(transform.TransformPoint(new Vector3(local.x, mast.y, local.z)), room) <= 0f) return local;
+        var off = new Vector2(local.x - mast.x, local.z - mast.z);
+        if (off.sqrMagnitude < 1e-6f) off = Vector2.down;
+        off = off.normalized * (room + mastLook.lossyScale.x * 0.5f);
+        return new Vector3(mast.x + off.x, local.y, mast.z + off.y);
+    }
+
+    public float IntoMast(Vector3 world, float radius)
+    {
+        if (mastLook == null || !mastLook.gameObject.activeInHierarchy) return float.NegativeInfinity;
+        var p = mastLook.InverseTransformPoint(world);
+        if (Mathf.Abs(p.y) > 1f) return float.NegativeInfinity;
+        var size = mastLook.lossyScale;
+        return 0.5f * size.x + radius - new Vector2(p.x * size.x, p.z * size.z).magnitude;
+    }
+
+    public Vector3 OffCrossBeams(Vector3 world, float round, Vector3 ahead) => transform.TransformPoint(AwayFromCrossBeams(transform.InverseTransformPoint(world), round, transform.InverseTransformPoint(world + ahead).z));
+
+    public Vector3 AwayFromCrossBeams(Vector3 local, float room, float toward = float.NaN)
+    {
+        if (crossBeamLog <= 0f || Mathf.Abs(local.x) > design.beam * 0.52f + room) return local;
+        float r = crossBeamLog * 0.25f + room;
+        for (int i = 0; i < 2; i++)
+        {
+            float middle = design.length * (i == 0 ? -0.32f : 0.32f), dz = local.z - middle;
+            if (Mathf.Abs(dz) < r) local.z = middle + ((float.IsNaN(toward) ? dz : toward - middle) < 0f ? -r : r);
+        }
+        return local;
+    }
+
+    public float CrossBeamTopOver(Vector3 world, float round = 0f)
+    {
+        if (crossBeamLog <= 0f) return float.NegativeInfinity;
+        var p = transform.InverseTransformPoint(world);
+        if (Mathf.Abs(p.x) > design.beam * 0.52f) return float.NegativeInfinity;
+        float r = crossBeamLog * 0.25f + round, top = float.NegativeInfinity;
+        for (int i = 0; i < 2; i++)
+        {
+            float dz = p.z - design.length * (i == 0 ? -0.32f : 0.32f);
+            if (Mathf.Abs(dz) < r) top = Mathf.Max(top, crossBeamLog * 0.12f + Mathf.Sqrt(r * r - dz * dz));
+        }
+        return float.IsNegativeInfinity(top) ? top : transform.TransformPoint(new Vector3(p.x, top, p.z)).y;
     }
 
     // A round part (a cylinder) this thick and long, lying along local y turned by turn.

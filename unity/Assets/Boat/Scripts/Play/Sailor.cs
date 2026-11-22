@@ -598,6 +598,14 @@ public partial class Sailor : MonoBehaviour, ICrew
         return best;
     }
 
+    Vector3 LeanedAhead()
+    {
+        if (robot == null) return Vector3.zero;
+        var by = robot.HeadLeanedBy;
+        by.y = 0f;
+        return by;
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("Sailor.LateUpdate");
@@ -677,6 +685,7 @@ public partial class Sailor : MonoBehaviour, ICrew
                 // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
                 // (Swimming too: leaning into its stroke, its shoulders would come up through the view.)
                 var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
+                robot.Deck = null;
                 robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
             }
             return;
@@ -707,7 +716,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         // and the boat seems to roll under a head that floats), and opens a little with speed.
         var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), seated ? Rest.TiltShare(rideShare, GameClock.Multiplier) : rideShare);
         var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
-        view.transform.SetPositionAndRotation(eyes, turn);
+        view.transform.SetPositionAndRotation(eyes + LeanedAhead(), turn);
         var going = root.Body.linearVelocity; going.y = 0f;
         view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + Mathf.Clamp(going.magnitude - 3f, 0f, 9f) * widenBy, 1f - Mathf.Exp(-dt / 0.6f));
 
@@ -747,6 +756,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         {
             // (A hand pulling a crew mate out of the water reaches down to them.)
             Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : (Vector3?)null;
+            robot.Deck = boat;
             robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
         }
     }

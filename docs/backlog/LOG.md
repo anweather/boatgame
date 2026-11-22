@@ -8219,3 +8219,35 @@ entry is in `docs/backlog/README.md`.
   are taken but not compared.
 - For the user: where and how did the horizon look muddy (aboard and rocking, a player on another raft, which
   setting of Detail)? A screenshot would let the guard frame it.
+
+## B241 Hands and legs aboard: never inside the boat (2026-11-22, Done, the Mac)
+
+- Did: the body measured against the raft first (the `body` guard): before, at every hold but the halyard the legs
+  went 0.09 to 0.25 m into the logs or a cross beam, because a grip low under the shoulder lowered the whole figure
+  (its hips under the deck). Now the hips come down no lower than 0.32 m over the feet crouched (0.2 m seated) and
+  the rest of a lowering is a lean forward from the spine, less where the head, chest or a shoulder would meet the
+  mast or a cross beam (`RobotBody.LeanOver`); the feet keep 0.5 m from the mast walking or holding
+  (`Boat.AwayFromMast`), and holding a fixed thing keep clear of a raft's cross beams on the grips' side
+  (`Boat.AwayFromCrossBeams`); the figure's feet slide off a cross beam to the side behind it, seated feet go on top
+  of it, and an elbow that would go into one bends outward. The raft's oars sit 0.8 m aft of the mast (were abreast of
+  it, 0.3 m behind), so the rower is clear of it; the oars' push is still amidships (`Oars.forward`, unchanged). A
+  joiner's body seen by others does the same (`NetSailor` sets `RobotBody.Deck`). One's own view follows the
+  figure's lean forward (`RobotBody.HeadLeanedBy`, its forward part): without it the leaning torso came round the
+  eyes (`looking-down.mjs`: 98.65% of the view inside the body looking down while steering).
+- Proved: `node tools/guards.mjs body`, before (the tip, 0fba468) 0.250 m at worst: tiller 0.249 (thigh in a log),
+  both oars 0.224, sheet 0.218, anchor 0.236, horn 0.092 (foot in a cross beam), tiller seated 0.250, oars seated
+  0.168; halyard clear by 0.059. After: PASS, every hold clear (tiller by 0.094, oars 0.019, sheet 0.023, halyard
+  0.052, anchor 0.025, horn 0.027, tiller seated 0.044, oars seated 0.017). `node tools/hands.mjs`: as meant, every
+  wrist within 0.052 m of its grip (raft oars 0.026, canoe oars 0.052; the rest 0.000). `node tools/looking-down.mjs`:
+  steering and over each shoulder 0.00% inside (the whole set run with B251's belt). Films from beside and
+  from one's eyes of each hold after (`hands.mjs --film`); before only the guard's own film of the worst hold.
+  Pictures: `docs/backlog/pictures/B241/beside-before-and-each-hold-after.jpg` (first: before, the tiller seated, the
+  legs into the logs; then the tiller, oars, sheet, halyard, anchor, horn and the canoe's oars after), the tiller and
+  oars films after and the tiller seated before.
+- Layers: lint; compile; the `body` guard; `hands.mjs`; the batch's (two players among them).
+- Not proved: a joiner's body seen by the host (the batch's two-player run, not `net.mjs ... hands` with films). The
+  spec's "the hand slides along the line when it can't reach" is not built: every hold now reaches. The canoe and
+  the ship are not in the `body` guard (it lays the raft only). How the lean looks (up to 75 degrees over a low grip)
+  is the user's eyes.
+- Found on the way: the raft frame built on the beach (`Castaway`) has its own cross beams at 0.3 of its length; not
+  touched.

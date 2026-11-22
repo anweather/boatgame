@@ -23,7 +23,7 @@ public class RobotBody : MonoBehaviour
     PlayableGraph graph;
     AnimationMixerPlayable mixer;
     AnimationClipPlayable idle, walk, run;
-    Transform hips, head, chest, neck;
+    Transform hips, spine, head, chest, neck;
     readonly Transform[] shoulder = new Transform[2];
     bool swims;
     float moving, phase, tilt;
@@ -78,6 +78,7 @@ public class RobotBody : MonoBehaviour
 
         hips = animator.GetBoneTransform(HumanBodyBones.Hips);
         head = animator.GetBoneTransform(HumanBodyBones.Head);
+        spine = animator.GetBoneTransform(HumanBodyBones.Spine);
         chest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
         if (chest == null) chest = animator.GetBoneTransform(HumanBodyBones.Chest);
         neck = animator.GetBoneTransform(HumanBodyBones.Neck);
@@ -307,6 +308,7 @@ public class RobotBody : MonoBehaviour
         using var cost = Cost.Of("RobotBody.LateUpdate");
         if (laid || hips == null) return;
         laid = true;
+        HeadLeanedBy = Vector3.zero;
         if (swims && chest != null)
         {
             phase = (phase + GameClock.Step / Mathf.Lerp(TreadSeconds, StrokeSeconds, moving)) % 1f;
@@ -325,8 +327,10 @@ public class RobotBody : MonoBehaviour
         }
         if (resting == Rest.Pose.Sitting)
         {
-            hips.position += Vector3.down * stride;
+            float down = HipsDown(stride, SeatedHipsLowest);
+            hips.position += Vector3.down * down;
             Sit();
+            LeanOver(stride - down);
         }
         else if (resting == Rest.Pose.Lying)
         {
@@ -336,16 +340,73 @@ public class RobotBody : MonoBehaviour
         {
             // Crouched: the hips come down and back, the feet stay where they stood.
             var stood = new Vector3[2];
-            for (int i = 0; i < 2; i++) stood[i] = foot[i].position;
-            hips.position += Vector3.down * stride - transform.forward * (stride * 0.25f);
+            for (int i = 0; i < 2; i++) stood[i] = OverBeams(foot[i].position);
+            float down = HipsDown(stride, CrouchedHipsLowest);
+            hips.position += Vector3.down * down - transform.forward * (down * 0.25f);
             for (int i = 0; i < 2; i++) Reach(upperLeg[i], lowerLeg[i], foot[i], stood[i], transform.forward + transform.right * (i == 0 ? -0.2f : 0.2f));
+            LeanOver(stride - down);
         }
         for (int i = 0; i < 2; i++)
         {
             var to = hands[i] ?? (resting == Rest.Pose.Sitting && lowerLeg[i] != null ? lowerLeg[i].position + Vector3.up * 0.1f + transform.right * (i == 0 ? -0.04f : 0.04f) : (Vector3?)null);
-            if (to.HasValue) Reach(upperArm[i], lowerArm[i], hand[i], to.Value, -transform.up + transform.right * (i == 0 ? -0.6f : 0.6f) - transform.forward * 0.3f);
+            if (!to.HasValue) continue;
+            float side = i == 0 ? -1f : 1f;
+            Reach(upperArm[i], lowerArm[i], hand[i], to.Value, -transform.up + transform.right * (0.6f * side) - transform.forward * 0.3f);
+            if (Deck != null && lowerArm[i] != null && Deck.CrossBeamTopOver(lowerArm[i].position) + ElbowRound > lowerArm[i].position.y)
+                Reach(upperArm[i], lowerArm[i], hand[i], to.Value, transform.right * side + transform.up * 0.3f - transform.forward * 0.3f);
         }
         KeepShoulders();
+    }
+
+    public Boat Deck { get; set; }
+
+    public const float FootOverSole = 0.11f, HeadRound = 0.12f, ChestRound = 0.14f, ShoulderRound = 0.08f, ElbowRound = 0.05f, ShinRound = 0.06f;
+
+    Vector3 OverBeams(Vector3 at)
+    {
+        if (Deck == null) return at;
+        return Deck.OffCrossBeams(at, ShinRound, transform.forward);
+    }
+
+    Vector3 OntoBeams(Vector3 at)
+    {
+        if (Deck == null) return at;
+        float top = Deck.CrossBeamTopOver(at, ShinRound) + FootOverSole;
+        return top > at.y ? new Vector3(at.x, top, at.z) : at;
+    }
+
+    public const float CrouchedHipsLowest = 0.32f, SeatedHipsLowest = 0.2f, MostLeanOver = 75f;
+
+    float HipsDown(float wanted, float lowest) => Mathf.Clamp(hips.position.y - (transform.position.y + lowest), 0f, wanted);
+
+    void LeanOver(float drop)
+    {
+        if (drop <= 0.001f || spine == null || neck == null) return;
+        float tall = Mathf.Max(0.2f, neck.position.y - spine.position.y);
+        float angle = Mathf.Min(Mathf.Acos(Mathf.Clamp(1f - drop / tall, -1f, 1f)) * Mathf.Rad2Deg, MostLeanOver);
+        var headAt = head != null ? head.position : neck.position;
+        var chestAt = chest != null ? chest.position : neck.position;
+        while (angle > 0f && Deck != null && !(Clear(angle, headAt, HeadRound) && Clear(angle, chestAt, ChestRound) && ShouldersClear(angle)))
+            angle -= 5f;
+        if (angle <= 0f) return;
+        var turn = Quaternion.AngleAxis(angle, transform.right);
+        HeadLeanedBy = spine.position + turn * (headAt - spine.position) - headAt;
+        spine.rotation = turn * spine.rotation;
+    }
+
+    public Vector3 HeadLeanedBy { get; private set; }
+
+    bool ShouldersClear(float angle)
+    {
+        for (int i = 0; i < 2; i++)
+            if (shoulder[i] != null && !Clear(angle, shoulder[i].position, ShoulderRound)) return false;
+        return true;
+    }
+
+    bool Clear(float angle, Vector3 part, float round)
+    {
+        var at = spine.position + Quaternion.AngleAxis(angle, transform.right) * (part - spine.position);
+        return Deck.IntoMast(at, round) <= 0f && Deck.CrossBeamTopOver(at, round) <= at.y;
     }
 
     void Sit()
@@ -361,7 +422,7 @@ public class RobotBody : MonoBehaviour
             float sign = i == 0 ? -1f : 1f;
             var hip = upperLeg[i].position;
             if (onEdge) Reach(upperLeg[i], lowerLeg[i], foot[i], hip + ahead * ThighOut + Vector3.down * ShinDown + right * (sign * 0.03f), ahead + Vector3.up * 0.5f);
-            else Reach(upperLeg[i], lowerLeg[i], foot[i], hips.position + ahead * 0.3f - right * (sign * 0.1f) + Vector3.down * Mathf.Max(0f, seat - 0.05f), right * sign + Vector3.up * 0.8f + ahead * 0.2f);
+            else Reach(upperLeg[i], lowerLeg[i], foot[i], OntoBeams(hips.position + ahead * 0.3f - right * (sign * 0.1f) + Vector3.down * Mathf.Max(0f, seat - FootOverSole)), right * sign + Vector3.up * 0.8f + ahead * 0.2f);
         }
     }
 
