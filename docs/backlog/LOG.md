@@ -7874,3 +7874,14 @@ entry is in `docs/backlog/README.md`.
   kept numbers just before the rebase; the start's raft 72 m where it went 70, the first crossing 647 m); kept as the
   Mac's new numbers. T35: the kept quick hash e46b1d6b317f held until the PC's swells came in.
 - Bisect: nothing failed.
+
+## B135 A great storm spreads wide (2026-11-22, held, the Mac)
+
+- Held for the bug bash (the user, 2026-11-22) and set back to ready. Not built or proved. The work so far is on
+  `task/B135-a-great-storm-spreads-wide` (one WIP commit, compiled in .NET only, never run in the Editor):
+  `GreatStormSpread` (a great storm's greatness from `Local.storm` and `size` as `Sky.Murk` gates it, spread over the
+  128-texel map by a two-pass chamfer to 30 km for the deck, rain and grey veils and 55 km for the high veil), used
+  only in the drawn copy of the weather map (`Sky.Drawn`, before `WeatherMapBlend.Begin`); the raw map the sea's
+  roughness and `Sky.StormAt` read is untouched; `Ceilings` reads the drawn copy but lifts to the full sky only for
+  a raw storm. Its tests (`core/Tests/GreatStormSpreadTests.cs`) and views (`tools/storm-spread-views.txt`) are in
+  the commit; the views' before and after pictures and the bench are not taken.
