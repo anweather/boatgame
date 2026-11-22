@@ -8142,3 +8142,34 @@ entry is in `docs/backlog/README.md`.
   footing at 1.000: the run meets something in the village within its 1.5 s (not the ground); the check stays red
   for that line until the place it runs is moved.
 - For the user: is no slowing at all right for thick bush too?
+
+## Batch on the Mac: B249, B246, B255, B240, B242, B245 (2026-11-22, merged; all Done)
+
+- Stacked one commit a task (B249 two: the page, then the user's simpler page) on the tip, then put onto the PC's
+  T44, T43 and T42 (the guards, the golden views, the nightly run; game code came in: `GuardWatch`, only with
+  `-guard-watch`).
+- Before that, the heavy layers once on the whole: compile with the scene rebuilt (five spares now); the Editor's
+  set all passed (24 classes, 3.3 min); `dotnet test core` 485 passed (4 min) and its long set (below); lint no
+  errors; the tools' tests 112 passed. The long set: 51 of 55, the 4 that failed were the Editor's kept answers
+  (`fog village`, `fog across60`, `ahead crossing ... --storm-in 600`, `waves 100`), which B242 moves (fog sites
+  resting near home move the fogs and the light winds of their signs, and so the sea); written again from the Editor
+  (`weather.mjs kept`, 18 questions) and the 19 then passed (24 min 38 s for the set). Two players (`net.mjs <folder> 30`): 21 moments, the raft at most 0.65 m
+  apart, 2 and 2 players, the rudder 35 on both. Three players (`net.mjs <folder> 85 local dock --three`, B255's).
+- The kept runs moved: quick ae3e98b3be07 to 59c57f60b36f, full ed2842ed156f to 41f6ba170898. The quick run's
+  lines that moved are at the village's dock (tied up: the raft went 6 m, was 4; the new mast: aground 5 s, was 1,
+  aboard 75%, was 72%) and the storm (tipped 37 degrees, was 54; carried -7.9 to 9.3 m, was -6.7 to 7.4). Placed
+  by runs with a task taken out: without B240 and without B242 the quick run is 59c57f60b36f all the same, so the
+  move is B255's (the moored rafts gone from the dock, the bell post on its head, two more spares in the scene: the
+  storm scene is chaotic and moves with the scene's bodies, as T19's renumbering did) or B245's walking; not
+  separated further. The full run's lines move a little throughout the same way; "8 swimming at and under the raft"
+  has the view in the raft's logs 1.1% of frames (B115's batch found 1.0%: not new). First crossing 6 min 09 s and
+  647 m (quick), 6 min 17 s and 654 m (full), both as before; 0 errors.
+- After putting it on the PC's T44, T43 and T42: compile with the scene rebuilt (no change), the Editor's set all
+  passed, the quick run 59c57f60b36f again; the PC's guards for these tasks (`guards.mjs walk jump far tied
+  errors`): walk 0.950 of the path (no grass on the path's worn width, 0.0% of 4360 points), jump 3.51 m deep the
+  shallowest it went over in (0.9 and 1.26 m: on its feet), far 1.999 times 0.0.10's, tied 0.81 m; errors FAILED
+  with 50 in the Editor's console, all "Destroy may not be called from edit mode" from `BuildingKit.Round` under
+  the Editor's own `FlaxTests` run just before (not the guards' and not this batch's; the builds had 0). The
+  `moored` guard was not run: it drives B215's moored mode, which B255 replaced (the bell); `net.mjs ... dock
+  --three` stands for it.
+- Bisect: no check failed; the two runs above were to place the kept runs' move.
