@@ -37,7 +37,7 @@ public partial class Sky
 
     public static float LookOf(float share) => Mathf.Pow(Mathf.Clamp01(share), ShapeOfLook);
 
-    public static float SeenAt(float look, float clearSee, float thick) => look > 0f ? clearSee * Mathf.Pow(Mathf.Min(thick, clearSee) / clearSee, look) : Fog.Clear;
+    public static float SeenAt(float look, float clearSee, float thick) => Fog.DrawnSee(look, clearSee, thick);
 
     public static float ShapeLeft(float far, float seen) => Mathf.Exp(-(Told * far / seen) * (Told * far / seen));
 
@@ -50,7 +50,7 @@ public partial class Sky
         fogShare = Application.isPlaying ? Mathf.Lerp(fogShare, target, Mathf.Clamp01(GameClock.StepAtMost(0.25f) / CatchUp)) : target;
         if (Mathf.Abs(fogShare - target) < 1e-4f) fogShare = target;
         float clear = global::Air.Clear;
-        float clearSee = Told / Mathf.Max(clear, 1e-6f), thick = Mathf.Min(Mathf.Clamp(pace[Fog.FogSee], 1f, Fog.Clear), clearSee);
+        float clearSee = Told / Mathf.Max(clear, 1e-6f), thick = Mathf.Clamp(pace[Fog.FogSee], 1f, Fog.Clear);
         FogLook = LookOf(fogShare);
         FogSeen = SeenAt(FogLook, clearSee, thick);
         FogDensity = FogLook > 0f ? Told / FogSeen : 0f;

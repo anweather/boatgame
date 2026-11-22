@@ -3,7 +3,7 @@ using UnityEngine;
 // The air between the eye and what it sees (B166, B167, unity/docs/sky-and-light.md "The air"): one value made once a frame by the sky from the weather where the camera is (the clear haze, the weather's thickening in dark and rain, a fog bank's look, the storm's murk, the colour it all greys toward, the far air's reach in dry and damp air) and, under the water, the water's own; one model of how much of a shape is left at a distance (Seen, the same as Air.hlsl's AirSeen), which every shader draws by; AirInPlay alone writes it into the drawing, and URP's own fog for the Lit things (the boats, the palms, the village) is matched to it at LitMatchedAt.
 public struct Air
 {
-    public const float Clear = 0.0011f, Thickest = 4f, RainThickens = 0.7f, ClearReach = 30000f, DampReach = 9000f, LitMatchedAt = 1500f;
+    public const float Clear = 0.0011f, Thickest = 4f, SeeFurther = 2f, RainThickens = 0.7f, ClearReach = 60000f, DampReach = 18000f, LitMatchedAt = 1500f;
 
     public float clear, weather, fog, look, depth, reach, murk;
     public Color colour;
@@ -11,7 +11,19 @@ public struct Air
     public Color underColour;
     public float underDensity;
 
-    public static float Thickened(float clear, float dark, float rainSheet) => clear * Mathf.Lerp(1f, Thickest, Mathf.Max(dark, rainSheet * RainThickens));
+    public static float Thickening(float dark, float rainSheet) => Mathf.Lerp(1f, Thickest, Mathf.Max(dark, rainSheet * RainThickens));
+
+    public static float Thickened(float clear, float dark, float rainSheet)
+    {
+        float t = Thickening(dark, rainSheet);
+        return clear * Mathf.Sqrt(1f + (t * t - 1f) / (SeeFurther * SeeFurther));
+    }
+
+    public static float ThickeningOf(float weather, float clear)
+    {
+        float w = weather / Mathf.Max(clear, 1e-6f);
+        return Mathf.Sqrt(Mathf.Max(1f, 1f + (w * w - 1f) * SeeFurther * SeeFurther));
+    }
 
     public static float ReachIn(float humidity) => Mathf.Lerp(ClearReach, DampReach, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.9f, humidity)));
 
@@ -41,7 +53,7 @@ public struct Air
     {
         get
         {
-            float thickened = Mathf.Clamp01((weather / Mathf.Max(clear, 1e-6f) - 1f) / (Thickest - 1f));
+            float thickened = Mathf.Clamp01((ThickeningOf(weather, clear) - 1f) / (Thickest - 1f));
             float damp = Mathf.InverseLerp(ClearReach, DampReach, reach);
             return Mathf.Max(Mathf.Max(thickened, damp * damp), look);
         }

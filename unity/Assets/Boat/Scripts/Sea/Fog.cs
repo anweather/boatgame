@@ -11,7 +11,7 @@ public static class Fog
     public static readonly WeatherSetting FogSignMinutes = new("fogSignMinutes", 4f, 1f, 30f, "how long before a fog the wind falls light, in minutes (a haze from two thirds of it)");
     public static readonly WeatherSetting FogKm = new("fogKm", 6f, 2f, 50f, "how far apart the fog banks' middles are, in km (each bank 1.2 times as wide)");
 
-    public const float Clear = 30000f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 100f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
+    public const float Clear = 30000f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 300f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
         Nuclei = 600f, Grows = 12f, Stagger = 10f, Thickens = 20f, Clears = 60f, Eases = 60f, WallSeen = 1000f, DawnHour = 6f, AfterRain = 0.3f, DawnFrom = -1f, DawnSpan = 0.7f;
 
     public const int Anywhere = 0, AtDawn = 1, AfterRainStops = 2;
@@ -70,6 +70,17 @@ public static class Fog
         float share = Mathf.Max(a.fog, a.haze * Mathf.Log(Clear / HazeSee) / k);
         return Clear * Mathf.Exp(-k * Mathf.Clamp01(share));
     }
+
+    public const float DrawnFurther = 2f;
+
+    public static float DrawnSee(float look, float clearSee, float thick)
+    {
+        float from = DrawnFurther * clearSee;
+        return look > 0f ? from * Mathf.Pow(Mathf.Min(thick, from) / from, look) : Clear;
+    }
+
+    public static bool RestsNearHome(int seed, Vector2 site, long g, PaceSettings pace) =>
+        (g & 1L) != 0L && World.Distance(site, IslandPlan.Home(seed).centre) < (pace[Storms.HomeKm] + 0.5f * pace[Storms.HomeFadeKm]) * 1000f;
 
     public static float Eased(int seed, Vector2 xz, double weather, PaceSettings pace)
     {
@@ -332,6 +343,7 @@ public static class Fog
     static Planned Find(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
     {
         var none = new Planned { start = double.NaN };
+        if (RestsNearHome(seed, site, g, pace)) return none;
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0, hour = pace.DaySeconds / 24.0;
         double lo = (g + phase) * period, hi = lo + period;
         float least = Mathf.Min(pace[FogLeast], pace[FogMost]), most = Mathf.Max(pace[FogLeast], pace[FogMost]);

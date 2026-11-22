@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// How fog looks (B66): in clear air nothing is drawn differently; at a fog's thickest a dark shape is lost at the setting's distance (its contrast falls to 5% there) and is gone at three times it, while a light's glow is still a fifth of its strength at four times it; the haze before a fog sees between half a kilometre and the clear air's distance; and the distance falls steadily as the fog thickens.
+// How fog looks (B66): in clear air nothing is drawn differently; at a fog's thickest a dark shape is lost at the setting's distance (its contrast falls to 5% there) and is gone at three times it, while a light's glow is still a fifth of its strength at four times it; the haze before a fog sees between a kilometre and twice the clear air's distance (B242: before, about 760 m); and the distance falls steadily as the fog thickens.
 public class FogLookTests
 {
     const float ClearSee = 1573f;
@@ -36,8 +36,8 @@ public class FogLookTests
         var pace = PaceSettings.Default;
         float thick = pace[Fog.FogSee];
         float haze = Sky.SeenAt(Sky.LookOf(Sky.ShareOf(Fog.HazeSee, pace)), ClearSee, thick);
-        Assert.Greater(haze, 500f, $"in the haze {haze:0} m");
-        Assert.Less(haze, ClearSee, $"in the haze {haze:0} m");
+        Assert.Greater(haze, 1000f, $"in the haze {haze:0} m");
+        Assert.Less(haze, Fog.DrawnFurther * ClearSee, $"in the haze {haze:0} m");
         float before = float.MaxValue;
         for (float share = 0.05f; share <= 1.001f; share += 0.05f)
         {

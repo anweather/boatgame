@@ -1,12 +1,16 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The one air (B166, B167) against the formulas it took over from Sky, SkyFog, ForestBeacon and Underwater, kept here word for word: the weather's haze (the clear haze up to four times in dark and rain, or the fog's), the fog's added haze, the far air every shader now draws by, the fog colour greyed by the fog's look, bit for bit over a grid of weathers; URP's fog for the Lit things matched to it; rain and fog hiding a shape as the scene's fog did; and the water's own haze under the surface, as before.
+// The one air (B166, B167) against the formulas it took over from Sky, SkyFog, ForestBeacon and Underwater, kept here word for word but for B242's twice as far (the far air's reach doubled, the weather's added haze halved): the weather's haze (the clear haze thickened in dark and rain, or the fog's), the fog's added haze, the far air every shader now draws by, the fog colour greyed by the fog's look, bit for bit over a grid of weathers; URP's fog for the Lit things matched to it; fog hiding a shape as the scene's fog did (rain and a storm's dark now hide it half as near: SeeFarTests, B242); and the water's own haze under the surface, as before.
 public class AirTests
 {
     static class Old
     {
-        public static float HazeFelt(float fogDensity, float dark, float rainSheet) => fogDensity * Mathf.Lerp(1f, 4f, Mathf.Max(dark, rainSheet * 0.7f));
+        public static float HazeFelt(float fogDensity, float dark, float rainSheet)
+        {
+            float t = Mathf.Lerp(1f, 4f, Mathf.Max(dark, rainSheet * 0.7f));
+            return fogDensity * Mathf.Sqrt(1f + (t * t - 1f) / 4f);
+        }
 
         public static float SceneDensity(float hazeFelt, float fogDensity) => Mathf.Max(hazeFelt, fogDensity);
 
@@ -14,7 +18,7 @@ public class AirTests
 
         public static Vector4 FarAir(float humidity, float clear, float hazeFelt, float fogDensity)
         {
-            float reach = Mathf.Lerp(30000f, 9000f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.9f, humidity)));
+            float reach = Mathf.Lerp(60000f, 18000f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.9f, humidity)));
             float felt = Mathf.Max(hazeFelt >= 0f ? hazeFelt : clear, fogDensity);
             float extra = Mathf.Sqrt(Mathf.Max(0f, felt * felt - clear * clear));
             return new Vector4(1f / reach, extra, 7000f, 0f);
@@ -90,7 +94,7 @@ public class AirTests
     [Test]
     public void RainAndFogHideAShapeAsTheSceneFogDid()
     {
-        var weathers = new[] { (0f, 0.8f, 0f, "rain"), (1f, 0.8f, 0f, "a storm's dark"), (0f, 0f, 0.0144f, "fog"), (0f, 0f, 0.0432f, "thick fog") };
+        var weathers = new[] { (0f, 0f, 0.0144f, "fog"), (0f, 0f, 0.0432f, "thick fog") };
         foreach (var (dark, rain, fog, what) in weathers)
         {
             var air = Air.Of(Air.Clear, dark, rain, 0.9f, fog, fog > 0f ? 1f : 0f, 0f, 0f, Color.white);

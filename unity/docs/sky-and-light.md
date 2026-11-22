@@ -411,8 +411,8 @@ overhead). Where it is on:
 One owner of the haze: `Air` (`Scripts/Sea/Air.cs`, plain C#, in the core; `AirTests`) is the air between the eye and
 what it sees, made once a frame by the sky (`Sky.AirHere`, at the end of `ShowFog`) from the weather where the camera
 is: the clear haze (`Air.Clear`, 0.0011, the scene's own), the weather's thickening (`Thickened`: up to 4 times in the
-dark and in rain), a fog bank's look and density (`SkyFog`, below), the storm's murk, the far air's reach (`ReachIn`:
-30 km in dry air to 9 km in damp) and the colour the haze greys toward (`Grey`, by the fog's look). Under the water the
+dark and in rain, its added haze halved since B242, `SeeFurther`), a fog bank's look and density (`SkyFog`, below), the storm's murk, the far air's reach (`ReachIn`:
+60 km in dry air to 18 km in damp since B242, twice B166's) and the colour the haze greys toward (`Grey`, by the fog's look). Under the water the
 water's own colour and density stand in for it (`Air.Under`, from `Underwater.Showing`, `Level`, `Density`).
 
 `AirInPlay` (added to the sky's object at run time, `[DefaultExecutionOrder(1000)]`, late in each frame, in and out of
@@ -443,6 +443,14 @@ islands with none is gone.
 `SkyFog.cs` (the sky's part), drawn from how far the weather says you see
 where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
 
+- **Since B242 (the user: "way too much fog"):** clear and grey days and a storm's dark see twice as far (a dark
+  shape half lost at 41 km on a dry clear day, 12.5 km on a damp grey one, 457 m in a storm's dark and rain, against
+  21 km, 6.2 km and 229 m before); a fog's haze and edges are drawn from twice the clear air's distance
+  (`Fog.DrawnSee`, `DrawnFurther`): its haze sign half loses a shape at about 1 km, not 400 m; half way in at 353 m,
+  not 212; its thickest is still `fogSee`. A fog's edge is thinner (`Fog.Rim` 300 m, was 100), and a fog site
+  within the home waters (`homeKm` and half `homeFadeKm`) rests every other period (`Fog.RestsNearHome`: the village
+  0.45 of the set rate, was about 0.8). `SeeFarTests` (core) keeps the old model beside the new;
+  `tools/see-far-views.txt` the pictures.
 - **How thick:** the fog's share (`Sky.ShareOf`: 0 in clear air, 1 at
   `fogSee`, on B60's log scale) is followed over half a second, and its look
   is the share to the power 1.5 (`LookOf`; the haze's 3 km share of 0.35

@@ -8092,3 +8092,29 @@ entry is in `docs/backlog/README.md`.
   a joiner jumping off in two players (`net.mjs ... jump` not run; the batch's plain two-player run only).
 - Found on the way: none.
 - For the user: is 53 degrees of tip before you slide off right, or should a deck never tip you off at all?
+
+## B242 Much less fog (2026-11-22, Done, the Mac)
+
+- Did: measured how far a dark shape is half lost in the one air model (`Air.Seen`) on each kind of day, then:
+  the far air's reach doubled (`Air.ClearReach` 60 km, `DampReach` 18 km), the haze the weather adds in a storm's
+  dark and rain halved (`Air.SeeFurther`, so twice as far), a fog drawn from twice the clear air's distance
+  (`Fog.DrawnSee`) so its haze sign and its edges are thinner while its thickest stays `fogSee`, a fog's edge thinner
+  (`Fog.Rim` 300 m, was 100), and a fog site within the home waters rests every other period (`Fog.RestsNearHome`).
+  The warning signs stay (D2): the fog's haze still softens the horizon and fades far islands before it comes.
+- Proved: `SeeFarTests` (core), half lost before and now: a dry clear day 20582 m to 41164 m (2.00 times), a
+  middling day 13516 to 27033, a damp grey day 6238 to 12477, a grey day under a storm's edge 457 to 913, a storm's
+  dark and rain 229 to 457, the haze before a fog 397 to 1048 (2.64), half way into a fog 212 to 353 (1.67), a fog's
+  thickest 19.2 m both. `FogTests`: fogs at the village and the crossing 0.45 of the set rate (18 in 40 days), at 20
+  to 60 km out 0.55 to 0.73, 83 to 95% of them at dawn or after rain. `AirTests` (to B242's numbers), `FogLookTests`.
+  Pictures, before above after, from the dock's head and 1.3 km out, clear, grey, a storm's edge, the haze and fog:
+  `docs/backlog/pictures/B242/` (`node tools/sky.mjs <folder> tools/see-far-views.txt --air`; the old fog put back to
+  shoot the before, then this one).
+- Layers: core (`SeeFarTests`, `AirTests`, `FogTests`), lint, compile, the pictures; the batch's (the long set among
+  them: fog and storms).
+- Not proved: whether it is "about right" is the user's eyes; the frame rate (only constants changed). The fog's
+  haze begins later in its sign now (under a quarter of the way in the drawn haze is thinner than the clear air's
+  and adds nothing), so the horizon softens over the last two thirds of the sign rather than all of it.
+- Found on the way: at the default pace (a 20-minute day) "a fog every day at a place" is a fog every 20 minutes of
+  play at each site; with the 6 km lattice most places met one about every half hour, which is likely what the
+  playtest felt. Halved near home now; the pace's `fogDays` is the dial if it is still too often.
+- For the user: still too much? `fogDays` 2 would halve it again everywhere.
