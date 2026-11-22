@@ -8,7 +8,7 @@ public sealed class ForestStand
     static readonly int Kinds = System.Enum.GetValues(typeof(ForestTrees.Kind)).Length;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
 
-    sealed class Patch
+    internal sealed class Patch
     {
         public Bounds bounds;
         public readonly List<Matrix4x4>[] kinds = Lists();
@@ -34,11 +34,31 @@ public sealed class ForestStand
 
     public int Count { get; }
 
-    public ForestStand(IslandPlan plan, List<ForestTrees.Tree> trees, Material material)
+    public sealed class Laid
+    {
+        internal readonly List<Patch> patches = new();
+        internal readonly int[] counts = new int[Kinds];
+        internal Bounds extent;
+        internal int count;
+    }
+
+    public ForestStand(IslandPlan plan, List<ForestTrees.Tree> trees, Material material) : this(Lay(plan, trees), material) { }
+
+    public ForestStand(Laid laid, Material material)
     {
         this.material = material;
         Shapes();
-        extent = new Bounds(new Vector3(plan.centre.x, 0f, plan.centre.y), Vector3.one);
+        patches.AddRange(laid.patches);
+        extent = laid.extent;
+        Count = laid.count;
+        System.Array.Copy(laid.counts, Counts, Kinds);
+    }
+
+    public static Laid Lay(IslandPlan plan, List<ForestTrees.Tree> trees)
+    {
+        var laid = new Laid();
+        var patches = laid.patches;
+        var extent = new Bounds(new Vector3(plan.centre.x, 0f, plan.centre.y), Vector3.one);
         var bySquare = new Dictionary<long, Patch>();
         foreach (var t in trees)
         {
@@ -54,9 +74,11 @@ public sealed class ForestStand
             p.bounds.Encapsulate(new Bounds((at + new Vector3(t.tip.x - t.foot.x, t.tip.y - t.foot.y, t.tip.z - t.foot.z) * 0.5f), Vector3.one * (reach * 2f + 4f)));
             p.kinds[(int)t.kind].Add(Matrix4x4.TRS(at, turn, size));
             extent.Encapsulate(p.bounds);
-            Count++;
-            Counts[(int)t.kind]++;
+            laid.count++;
+            laid.counts[(int)t.kind]++;
         }
+        laid.extent = extent;
+        return laid;
     }
 
     public static List<PalmPlan.Standing> Shade(List<ForestTrees.Tree> trees)

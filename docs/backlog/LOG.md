@@ -7752,3 +7752,17 @@ entry is in `docs/backlog/README.md`.
   joiner fetching the new mast) was not run: a joiner standing empty-handed on the raft when the gust strikes is
   now thrown off.
 - For the user: should a storm's edge bring single strong gusts with their own bands (none today)?
+
+## T36 Arriving at an island in a build: measured, and its tree sort off that frame (2026-11-21, Done)
+- Did: three bench views that sail up to an island in a build (`arrive-home`, `arrive-wreck`, `arrive-forest`: from
+  5.2 km off, beyond where an island is dropped, in at 60 m/s to 1.4 km, so it is raised during the run), named
+  only so the plain bench is as it was. The forest's trees are now laid into their squares on the worker thread with
+  the island's ground (`ForestStand.Lay`), and the frame the island lands in only hands them over.
+- Proved (a build, 2560x1440, the Editor closed): the slowest frame arriving, before and after: the forest island
+  21.9 ms before, 12.0 and 13.6 ms after (two runs); the wreck island 8.6 and 8.8 ms; the home island 9.4 and 17.2
+  ms (one frame each run; the home island's raise is not touched by this, so the 17 ms is a frame of noise or of
+  something else: not looked into). No frame over 25 ms in any.
+- The collision shape: in play it is already baked on another thread (`Islands.Later`'s `baking`); only the "at
+  once" path (out of Play mode, scripted runs) bakes in the frame, which no player meets. Not moved.
+- Layers: lint; compile; the bench's arrival views twice for the forest; the batch's.
+- Not proved: what the home island's 17 ms frame was; arriving by the scripted run (it makes islands at once).

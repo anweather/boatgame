@@ -223,6 +223,9 @@ shows what changed.
 - **An idle Editor beside a bench** should draw nothing out of Play mode. If
   every view falls to about 100 fps, look at the Editor's use of the graphics
   card (B58's view drew without end until it was fixed).
+- **Arriving at an island (T36):** `-bench-views arrive-home,arrive-wreck,arrive-forest` (named only; not in the
+  plain run): the view comes in at 60 m/s from 5.2 km to 1.4 km off the island, so the island is raised in the
+  run; read the `worst_ms` and the hitches (`../unity/docs/islands-and-land.md`).
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the

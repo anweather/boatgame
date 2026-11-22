@@ -139,6 +139,14 @@ public class FrameMeter : MonoBehaviour
         }
         if (v.aboard) return;
         var cam = Camera.main;
+        if (v.arrive != null)
+        {
+            var p = BenchViews.Arriving(v.arrive, sky != null ? sky.seed : 1);
+            var at = BenchViews.ArriveAt(p, BenchViews.ArriveFrom, sea != null ? sea.level : 0f);
+            cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(new Vector3(p.centre.x - at.x, 0f, p.centre.y - at.z)) * Quaternion.Euler(-2f, 0f, 0f));
+            cam.fieldOfView = 60f;
+            return;
+        }
         if (v.place != null)
         {
             BenchViews.Place(v.place, sky != null ? sky.seed : 1, out var at, out float yaw, out float pitch);
@@ -266,7 +274,7 @@ public class FrameMeter : MonoBehaviour
         var drew = new StringBuilder();
         foreach (var v in BenchViews.All)
         {
-            if (only != null && !only.Contains("," + v.name + ",")) continue;
+            if (only != null ? !only.Contains("," + v.name + ",") : v.arrive != null) continue;
             benching = v.name;
             Set(v);
             // The islands near the view are built on other threads; the kept clouds settle.
@@ -274,7 +282,8 @@ public class FrameMeter : MonoBehaviour
             while (Time.realtimeSinceStartup < until || (Islands.Instance != null && !Islands.Instance.Ready && Time.realtimeSinceStartup < until + 30f)) yield return null;
             Begin();
             Cost.Report();
-            yield return new WaitForSecondsRealtime(seconds);
+            if (v.arrive != null) yield return Arrive(v);
+            else yield return new WaitForSecondsRealtime(seconds);
             var t = Stop();
             drew.AppendLine($"{v.name}: {BenchViews.Drawn(Sky.Instance, Sea.Instance, Camera.main.transform.position)}");
             File.WriteAllText(Path.ChangeExtension(benchFile, ".weather.txt"), drew.ToString());
@@ -286,6 +295,20 @@ public class FrameMeter : MonoBehaviour
             File.WriteAllText(benchFile, sb.ToString());
         }
         Application.Quit();
+    }
+
+    static IEnumerator Arrive(BenchView v)
+    {
+        var sky = Sky.Instance; var sea = Sea.Instance;
+        var p = BenchViews.Arriving(v.arrive, sky != null ? sky.seed : 1);
+        var cam = Camera.main.transform;
+        float start = Time.realtimeSinceStartup;
+        while (Time.realtimeSinceStartup - start < BenchViews.ArriveSeconds)
+        {
+            float from = BenchViews.ArriveFrom - (Time.realtimeSinceStartup - start) * BenchViews.ArriveSpeed;
+            cam.position = BenchViews.ArriveAt(p, from, sea != null ? sea.level : 0f);
+            yield return null;
+        }
     }
 
     static float Arg(string name, float otherwise)

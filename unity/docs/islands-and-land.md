@@ -24,7 +24,11 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   (`../Assets/Boat/Scripts/Land/CLAUDE.md`). The forest's and the plants' shapes are worked out with the ground on
   the other thread (`ForestStand.Prepare`, `PlantStand.Prepare`), and the forest's trunks and the palms are made
   after the island is raised, `Islands.TrunksAFrame` and `PalmsAFrame` a frame (`Islands.Later`, T34; at once out of
-  Play mode and in a scripted run); `Islands.Ready` waits for them.
+  Play mode and in a scripted run); `Islands.Ready` waits for them. The forest's trees are laid into their squares
+  on the other thread too (`ForestStand.Lay`, T36), so the frame it lands in only hands them over. Arriving is
+  measured in a build: `node tools/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
+  (`BenchViews.Arriving`: the view starts 5.2 km off the island, beyond where it is dropped, and comes in at 60 m/s
+  to 1.4 km, the worst frame and the hitches over 25 ms in the table; left out of the plain bench).
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as

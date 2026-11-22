@@ -51,6 +51,7 @@ public class Islands : MonoBehaviour
         public Unity.Mathematics.float4[] shoreWays;
         public List<PalmGroves.Palm> palms;
         public List<ForestTrees.Tree> trees;
+        public ForestStand.Laid laid;
         public List<BeachPlants.Piece> beach;
         public List<InlandPlants.Piece> inland;
         public List<FallenPalms.Log> fallen;
@@ -437,6 +438,7 @@ public class Islands : MonoBehaviour
         if (plan.tall != null)
         {
             g.trees = ForestTrees.Place(plan);
+            g.laid = ForestStand.Lay(plan, g.trees);
             ForestStand.Prepare();
             g.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
             foreach (var tree in g.trees) if (!ForestTrees.Low(tree.kind)) clearOf.Add(new Vector2(tree.foot.x, tree.foot.z));
@@ -645,7 +647,7 @@ public class Islands : MonoBehaviour
         Keep(b, new Lods { group = lod, near = nearParts.ToArray(), far = farParts.ToArray(), size = lod.size, nearTo = Reach.GroundNear, farTo = plan.tall != null ? float.MaxValue : Reach.NearDrawnTo });
         if (g.trees != null)
         {
-            b.stand = new ForestStand(plan, g.trees, forestTree);
+            b.stand = new ForestStand(g.laid ?? ForestStand.Lay(plan, g.trees), forestTree);
         }
 
         // The depths, a texel a point of the grid.

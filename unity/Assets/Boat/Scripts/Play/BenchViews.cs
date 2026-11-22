@@ -114,7 +114,7 @@ public struct BenchView
     public Vector3 at;
     public float yaw, pitch;
     public bool aboard, torch, castles;
-    public string place;
+    public string place, arrive;
     public ViewWeather weather;
 }
 
@@ -158,7 +158,28 @@ public static class BenchViews
         new() { name = "forest-under",  clock = 2400, hour = 15.5f, at = new Vector3(2692f, 8.7f, 5970f), yaw = 141f, pitch = 8f, weather = Fair },
         new() { name = "forest-sea",    clock = 2400, hour = 15.5f, at = new Vector3(2537f, 3f, 6409f), yaw = 169f, pitch = 6f, weather = Fair },
         new() { name = "castles",       clock = 60,   hour = 10f,   place = "wreck-beach",   castles = true, weather = TheFirstMorning },
+        new() { name = "arrive-home",   clock = 2400, hour = 15.5f, arrive = "home",   weather = Fair },
+        new() { name = "arrive-wreck",  clock = 2400, hour = 15.5f, arrive = "wreck",  weather = Fair },
+        new() { name = "arrive-forest", clock = 2400, hour = 15.5f, arrive = "forest", weather = Fair },
     };
+
+    public const float ArriveFrom = 5200f, ArriveTo = 1400f, ArriveSpeed = 60f;
+
+    public static float ArriveSeconds => (ArriveFrom - ArriveTo) / ArriveSpeed;
+
+    public static IslandPlan Arriving(string arrive, int seed) => arrive switch
+    {
+        "wreck" => IslandPlan.Wreck(seed),
+        "forest" => IslandPlan.Forest(seed),
+        _ => IslandPlan.Home(seed),
+    };
+
+    public static Vector3 ArriveAt(IslandPlan p, float from, float level)
+    {
+        var way = new Vector2(0.6f, -0.8f);
+        var at = p.centre + way * from;
+        return new Vector3(at.x, level + 3f, at.y);
+    }
 
     public static void Place(string place, int seed, out Vector3 at, out float yaw, out float pitch)
     {
