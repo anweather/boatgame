@@ -207,7 +207,7 @@ change touches; the table says which. Say in the log which layers you ran
 
 | Layer | Takes | Catches | Run it when |
 |---|---|---|---|
-| Lint (`node tools/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test | always (the commit hook runs it) |
+| Lint (`node tools/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test, Unity touched in a component's field initializer | always (the commit hook runs it) |
 | Compile and EditMode tests (`compile.mjs`, `tests.mjs --quiet`) | compile 1 to 2 min; the tests under a minute on the PC (`--all` about 13) | broken code, broken rules of the world | any C# or shader change: while working `tests.mjs --only` the classes touched; before a merge (or once for a batch) `tests.mjs`, the classes only Unity can run (T21) |
 | The core tests (`dotnet test core`) | under a minute; the long ones (`--settings core/Tests/long.runsettings`) about 7 min | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge |
 | Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |

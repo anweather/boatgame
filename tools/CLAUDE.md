@@ -12,7 +12,7 @@ from there.
 
 | Tool | What it proves | Takes |
 |---|---|---|
-| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test; ends "no errors" | seconds |
+| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty); ends "no errors" | seconds |
 | `compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
 | `tests.mjs [--quiet] [--all] [--only A,B]` | the EditMode tests (`tools/tests.cs`) only Unity can run (below, T21): a line a test, then "all passed"; exits 1 on a failure | under a minute on the PC; `--all` about 13 min |
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |

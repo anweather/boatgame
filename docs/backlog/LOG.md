@@ -7449,3 +7449,21 @@ entry is in `docs/backlog/README.md`.
   baking its collider in the frame (the "at once" branch); a build begins wrecked, so the home island is raised at
   the start, not on arrival.
 - For the user: none.
+
+## T33 Lint: nothing that touches Unity in a field initializer (2026-11-21, Done, the PC)
+- Did: `tools/lint.mjs` has a fourth rule, `initializer`: in a class made from MonoBehaviour, NetworkBehaviour,
+  ScriptableObject, StateMachineBehaviour or EditorWindow (or from one of ours that is, found across every file), a
+  field set where it is declared from something that touches Unity (`new MaterialPropertyBlock()`, `new Material`,
+  `Mesh`, a texture, a buffer or a `GameObject`, `Shader.Find`, `Resources.Load`, a `Find`, `Camera.main`,
+  `Application`, `Screen`, `QualitySettings`, `SystemInfo`, `Instantiate`) is an error on a new or changed line and a
+  warning on an old one. `Shader.PropertyToID` is left out (Unity allows it there, and 43 static ids use it), as are
+  consts, properties (`=>`), methods' bodies and nested plain classes.
+- Proved: `node --test tools/lint.test.mjs` (8 passed; 4 new: a MonoBehaviour's `new MaterialPropertyBlock()` and
+  `new(Shader.Find(...))` found on their lines; the same made in `Awake`, a plain class, a const, a property id, a
+  lazy property and a string not; a class made from one of ours found; a ScriptableObject and a NetworkBehaviour
+  checked). The lint on the tree: "0 initializer warning(s)", no errors (B209's case was already mended); a new file
+  with B209's line in it: "error: ...LintProbe.cs:6: initializer: new MaterialPropertyBlock ...", the run failed.
+  The tools' tests 107 passed.
+- Layers: lint; the tools' tests. No game code changed.
+- Not proved: the rule reads text, not C#: an initializer with a lambda body in braces is not looked into.
+- For the user: none.

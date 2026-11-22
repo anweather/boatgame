@@ -16,7 +16,11 @@ Rules:
                or a Stopwatch in game code, but in the places listed as the clock's exceptions (clockFree)
   print        a C# test (in a Tests folder, or a file named *Tests.cs) prints with TestContext.Out?.WriteLine, never
                TestContext.WriteLine: it passes in dotnet test but throws in the Editor's runner (tools/tests.cs);
-               an error on any line, old or new`;
+               an error on any line, old or new
+  initializer  a field of a MonoBehaviour or ScriptableObject (or a class made from one) is not set where it is
+               declared from something that touches Unity (new MaterialPropertyBlock(), new Material(...),
+               Shader.Find, Resources.Load, a Find, Camera.main ...): Unity runs such an initializer as it deserializes
+               the component, and it leaves every other field empty (B209); set it in Awake or OnEnable`;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const kinds = ['.cs', '.shader', '.hlsl', '.compute'];
@@ -59,6 +63,99 @@ export function unsafePrints(path, text) {
     if (comments.has(i + 1) && /^\s*(\/\/|\/\*|\*)/.test(row)) return;
     if (/\bTestContext\s*\.\s*WriteLine\s*\(/.test(codeOnly(row))) found.push(`${path}:${i + 1}: print: TestContext.WriteLine throws in the Editor's runner; use TestContext.Out?.WriteLine: ${row.trim().slice(0, 90)}`);
   });
+  return found;
+}
+export const unityBases = ['MonoBehaviour', 'NetworkBehaviour', 'ScriptableObject', 'StateMachineBehaviour', 'EditorWindow'];
+const touchesUnity = /\bnew\s+(?:UnityEngine\.)?(?:MaterialPropertyBlock|Material|Mesh|Texture2D|Texture3D|Texture2DArray|Cubemap|RenderTexture|ComputeBuffer|GraphicsBuffer|GameObject|AudioClip|PhysicsMaterial|CommandBuffer)\s*\(|\b(?:Shader\.Find|Resources\.Load\w*|(?:Object|GameObject)\.Find\w*|FindFirstObjectByType|FindAnyObjectByType|FindObjectsByType|Camera\.main|Application\.\w+|Screen\.\w+|QualitySettings\.\w+|SystemInfo\.\w+|Instantiate)\b/;
+
+export function blanked(text) {
+  const out = [];
+  const n = text.length;
+  const keep = (ch) => out.push(ch === '\n' ? '\n' : ' ');
+  let i = 0;
+  while (i < n) {
+    const c = text[i], d = text[i + 1];
+    if (c === '/' && d === '/') { while (i < n && text[i] !== '\n') keep(text[i++]); }
+    else if (c === '/' && d === '*') { const stop = text.indexOf('*/', i + 2); const to = stop < 0 ? n : stop + 2; while (i < to) keep(text[i++]); }
+    else if (c === '"' || c === "'" || ((c === '@' || c === '$') && (d === '"' || ((d === '@' || d === '$') && text[i + 2] === '"')))) {
+      let verbatim = false;
+      while (text[i] !== '"' && text[i] !== "'") { if (text[i] === '@') verbatim = true; out.push(text[i++]); }
+      const quote = text[i];
+      out.push(quote); i++;
+      while (i < n) {
+        if (verbatim && text[i] === '"' && text[i + 1] === '"') { keep(' '); keep(' '); i += 2; }
+        else if (!verbatim && text[i] === '\\') { keep(' '); keep(text[i + 1] ?? ' '); i += 2; }
+        else if (text[i] === quote) { out.push(quote); i++; break; }
+        else if (!verbatim && text[i] === '\n') break;
+        else keep(text[i++]);
+      }
+    }
+    else out.push(text[i++]);
+  }
+  return out.join('');
+}
+
+export function unityClasses(texts, bases = unityBases) {
+  const derived = new Set(bases);
+  const pairs = [];
+  for (const text of texts) {
+    for (const m of blanked(text).matchAll(/\bclass\s+(\w+)(?:\s*<[^>{]*>)?\s*:\s*([\w.<>, ]+?)\s*(?:where\b|\{)/g)) {
+      const first = m[2].split(',')[0].trim().replace(/<.*$/, '').split('.').pop();
+      pairs.push([m[1], first]);
+    }
+  }
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [name, base] of pairs) if (derived.has(base) && !derived.has(name)) { derived.add(name); grew = true; }
+  }
+  return derived;
+}
+
+export function unityInitializers(path, text, unity = new Set(unityBases)) {
+  if (!path.endsWith('.cs')) return [];
+  const code = blanked(text);
+  const found = [];
+  const stack = [];
+  let start = 0;
+  let line = 1;
+  const lineAt = [];
+  for (let i = 0; i < code.length; i++) {
+    lineAt.push(line);
+    if (code[i] === '\n') line++;
+  }
+  const statementBegins = (i) => { start = i + 1; };
+  for (let i = 0; i < code.length; i++) {
+    const ch = code[i];
+    if (ch === '{') {
+      const head = code.slice(start, i);
+      const cls = /\b(?:class|struct|record|interface)\s+(\w+)(?:\s*<[^>]*>)?\s*(?::\s*([\w.<>, ]+?))?\s*(?:where\b[^{]*)?$/.exec(head);
+      let kind = 'block';
+      if (cls) {
+        const base = (cls[2] ?? '').split(',')[0].trim().replace(/<.*$/, '').split('.').pop();
+        kind = /\bclass\b/.test(cls[0]) && (unity.has(base) || unity.has(cls[1])) ? 'unity' : 'type';
+      } else if (/\b(?:namespace)\b/.test(head)) kind = 'namespace';
+      stack.push(kind);
+      statementBegins(i);
+    } else if (ch === '}') {
+      stack.pop();
+      statementBegins(i);
+    } else if (ch === ';') {
+      if (stack[stack.length - 1] === 'unity') {
+        const statement = code.slice(start, i);
+        const eq = /(?<![=!<>+\-*\/%&|^?])=(?![=>])/.exec(statement);
+        if (eq && !/\bconst\b/.test(statement.slice(0, eq.index)) && !/[()]/.test(statement.slice(0, eq.index)) && !/=>/.test(statement.slice(0, eq.index))) {
+          const value = statement.slice(eq.index + 1);
+          const touch = touchesUnity.exec(value);
+          if (touch) {
+            const at = start + eq.index + 1 + touch.index;
+            const l = lineAt[at];
+            found.push({ line: l, said: `${path}:${l}: initializer: ${touch[0].replace(/\s*\($/, '')} in a field initializer of a MonoBehaviour or ScriptableObject runs as Unity deserializes it and leaves the other fields empty; set it in Awake or OnEnable: ${text.split('\n')[l - 1].trim().slice(0, 90)}` });
+          }
+        }
+      }
+      statementBegins(i);
+    }
+  }
   return found;
 }
 const clockAllowed = (path, row) => clockFree.some((e) => path.startsWith(e.path) && (!e.line || e.line.test(row)));
@@ -147,16 +244,26 @@ function main() {
   const changed = changedLines(from);
   const files = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((p) => p && isCode(p));
   const errors = [], warnings = new Map(), clockWarnings = new Map();
-  let warned = 0, clockWarned = 0;
+  let warned = 0, clockWarned = 0, initWarned = 0;
+  const texts = new Map();
   for (const path of files) {
-    let text;
-    try { text = staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8'); } catch { continue; }
+    try { texts.set(path, staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8')); } catch { }
+  }
+  const unity = unityClasses([...texts].filter(([p]) => p.endsWith('.cs')).map(([, t]) => t));
+  for (const path of files) {
+    const text = texts.get(path);
+    if (text === undefined) continue;
     const csharp = path.endsWith('.cs');
     const comments = commentLines(text, csharp);
     const header = headerEnds(text, comments, csharp);
     const rows = text.split('\n');
     const mine = changed.get(path);
     if (csharp) errors.push(...unsafePrints(path, text));
+    if (csharp)
+      for (const f of unityInitializers(path, text, unity)) {
+        if (mine === 'all' || mine?.has(f.line)) errors.push(f.said);
+        else { initWarned++; if (everyWarning) console.log('warning: ' + f.said); }
+      }
     for (const l of [...comments].sort((a, b) => a - b)) {
       if (l < header) continue;
       const said = `${path}:${l}: comment: ${rows[l - 1].trim().slice(0, 90)}`;
@@ -179,9 +286,10 @@ function main() {
   if (everyWarning) for (const list of clockWarnings.values()) console.log(list.map((w) => 'warning: ' + w).join('\n'));
   else for (const [path, list] of [...clockWarnings].sort((a, b) => b[1].length - a[1].length)) console.log(`warning: ${path}: ${list.length} direct read(s) of the time, not by GameClock`);
   console.log(`${clockWarned} clock warning(s) in ${clockWarnings.size} file(s): already in the code`);
+  console.log(`${initWarned} initializer warning(s): already in the code`);
   if (errors.length) {
     console.error(errors.map((e) => 'error: ' + e).join('\n'));
-    console.error(`${errors.length} error(s): new or changed lines since ${from.slice(0, 7)}, or prints that throw in the Editor, that break a rule (CLAUDE.md: no comments in code but one at the top of a file; the time read only from GameClock, D17; a test prints by TestContext.Out?.WriteLine). Take a comment out: say it with a name or a test, or in the docs. Read the time from GameClock.`);
+    console.error(`${errors.length} error(s): new or changed lines since ${from.slice(0, 7)}, or prints that throw in the Editor, that break a rule (CLAUDE.md: no comments in code but one at the top of a file; the time read only from GameClock, D17; a test prints by TestContext.Out?.WriteLine; nothing that touches Unity in a component's field initializer, T33). Take a comment out: say it with a name or a test, or in the docs. Read the time from GameClock.`);
     process.exit(1);
   }
   console.log('no errors');
