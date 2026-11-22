@@ -7267,4 +7267,5 @@ entry is in `docs/backlog/README.md`.
   the scene rebuilt (unchanged), the quick run again: quick d940848609c6. The first crossing now 654 m in 6 min 08 s
   (644 m in 6 min 00 s before the rebase, the same as the kept run before the batch), so the Mac's work moved it,
   not this batch (inferred: the Mac's tip was not run alone on the PC). The full run again from the head: 7b329273e3c6
-  (its first crossing 640 m in 6 min 09 s), no errors.
+  (its first crossing 640 m in 6 min 09 s), no errors. An empty `unity/Assets/Resources` folder appeared after the Editor
+  opened on the rebased tree (16:46, made by nothing of ours by a search; removed, not committed): worth a look (T27).
