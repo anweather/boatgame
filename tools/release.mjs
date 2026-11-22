@@ -34,16 +34,27 @@ console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).si
 const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**New in 0.0.8**
-- **The forest island.** A tall dark island on the horizon from the village: a peak with grey cliffs under its own cloud, black sand at its cove, basalt columns, moss and ferns, and a tall forest of grey timber trees and gnarled resin trees weeping amber. Windfalls lie on its slopes.
-- **Timber and resin, and a canoe.** Drag a timber log alone, or lift it with a friend and carry it faster; it floats, and from aboard you can tow it home astern. Gather resin from the resin trees. Bring two logs and five lumps of resin to the village's shore and the village builds a canoe on the trestles by the dock over the following hours, then launches it for you to sail.
-- **Every island seen from far off**, each through its own haze, and **the world is smaller round**: a low island hides under the horizon until you are about 5 km off, so you find the low ones by sailing (a high one shows from much further). The debug panel's storms row has the world's size, to try others.
-- **The beach.** The water runs up the sand in a ragged, foaming sheet, further in some places than others and different every wave, and draws back over the wet sand, in place of a straight line where the sea met the land.
-- **Trees in the wind.** Palm fronds look like palm fronds now, and the palms and the forest move with the wind: still in a calm, fluttering in a breeze, and in a gale the trunks bent well over and every frond streaming to one side.
-- **Storm seas** come in long ridges and in sets of bigger waves with lulls between, with a thin bottle-green band under their crests.
-- **Sit down together to hurry a long passage.** When everyone aboard sits, the game speeds up to four times, and slows again when anyone stands or something needs you: weather coming, land ahead, the raft tipping. The wake stretches out and every sound lifts a little while it hurries.
-- **A raft of your own** (debug panel): in a game with friends, anyone can get a rigged raft of their own beside them, to sail apart; press it again to bring it back.
-- **Fixes:** no more black shapes on the horizon; your view no longer slips inside the raft when you swim beside it; the haze, fog and murk agree in every part of the picture; a skip point lays the raft on the water where it is and faces the wind; leaving the village under sail works again; a crew mate stepping ashore no longer throws the raft; saves keep everything new (timber, resin, the canoe, your own raft) and older saves still load.
+**New in 0.0.9**
+- **Fixes from the first playtest.** A boat run up on the beach can be got off: in the shallows the oars push on the bottom as poles, and on foot with empty hands you shove a hull by walking into it. The sail no longer flips from side to side: it goes over only when the wind crosses it. The rudder stays where you leave it when you let go of the tiller or the keys. The stars rise in the east and set in the west, as the sun does. A storm's rain falls and slants with its own wind. The village fire's far glow is a small light in clear air (a soft ball only in haze). Far foam sits on the waves you see; far clouds are no longer streaked; far spray reads as mist, not grey balls. No even grey band along the horizon by day or under overcast, and no black gaps in the waves seen from the deck. The woven sail's mast holds in a strong wind, and sitting no longer races with the waves. After loading a save the raft is laid on the water as it is then, so nobody aboard is thrown into the sea.
+- **Smoother.** The frame rate lost in 0.0.8 is won back: the spare rafts cost nothing while nobody uses them.
+- **The canoe's outrigger, and the crossing to the forest island.** The village canoe now has a float lashed out to one side and cannot roll over; seated in it you hold on until it heels a long way. It is fit to make the crossing to the forest island.
+- **Two rafts moored at the dock for a second player.** Two spare rafts lie tied at the village dock from the start. Walk aboard one and untie its rope, and it is yours: everyone sees it, and the save keeps it.
+- **Hands on everything you hold.** Your hands sit on the tiller, the oars, the paddle and the ropes, and go hand over hand along a rope as you haul it.
+- **Calm bodies when hurried.** Sitting together to hurry a passage, bodies, oars and paddles move at an easy pace instead of racing.
+- **Sand that looks like sand, and moves.** Beaches carry the lines the waves leave, a soft step at the top of the wash, ripples in the wet sand and grain up close. Near you the sand gives: footprints press in, a scooped mound rises out of the hole dug round it, a keel ploughs a line.
+- **Hands in the sand.** Crouch or sit (C) on sand with empty hands and look down: WASD moves your left hand, the mouse your right, and the mouse buttons close them for a handful to carry and pour.
+- **The sea warns you.** More of the sea breaks white as the wind rises, and in a strong blow streaks of foam run down the wind.
+- **F9 now takes you to the open sea where the storms come**, past the home waters, in the weather as it is there.
+- **One storm worth watching.** From home a small storm is only a shower; one storm at a time stands up as a tall tower to watch, and the great storms lie out beyond the horizon, to be sailed to.
+- **The village.** The dock is built of separate planks with gaps you see the sea through, on wet posts lashed with rope. The huts and the shelter have layered thatch with frayed edges that stir in the wind. The canoe's trestles and a new bench by the fire are built the same way, from one set of the village's own materials.
+- **Plants and rocks.** On the home island, ferns under the palms, fallen palms, bushes (some in flower), screwpines on stilt roots, vines and sea grass on the sand, driftwood, weed and shells along the tide line. On the forest island, pines on the high ground, spruces in the damp valley and pale aspens, with bushes, ferns and young trees under them. Dark rock outcrops on the forest island's steep ground, scree under its cliffs, boulders on its black sand and stones in its stream; a few boulders on the home island's headlands.
+- **Better sounds aboard:** an oar's dip is a splash, hauling the sail is rope through hands, and steps on the deck are wood, now and then with a creak.
+
+**Known**
+- A raft of your own that was tied up when you saved comes back untied after a load.
+- The first time new plants come into view the game may pause for one frame.
+
+**New in 0.0.8**: the forest island, timber and resin and a canoe built by the village, every island seen from far off on a smaller world, the wash up the beach, trees in the wind, storm seas in sets, sitting together to hurry a passage, a raft of your own.
 
 **New in 0.0.7**: the sea in a calm turns to glass, fog, fewer and wandering storms, a swell to steer by, rocks, a hill path and shrine, wet sand and footprints, sandcastles, torches to carry, a raft safe at the dock.
 
@@ -58,7 +69,7 @@ writeFileSync(notes, `You begin wrecked on a small island. Build a raft from wha
 - Take hold of the raft to climb aboard. What you hold decides what WASD does: the rope at the mast raises the sail (W), the tiller steers (A/D), an oar rows, the post at the bow lets the anchor go (W) and hauls it in (S).
 - If the deck tips far enough with no hand on anything fixed, you slide off into the sea. Hold on.
 - Steer for the smoke by day, the fire's light by night. The village has a dock.
-- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea (hold on to something), F9 the open sea in fair weather, Shift F9 a glass calm** (or the buttons under the debug panel, F2). In a session they are the host's.
+- **To skip ahead: F6 the raft already built, F7 already at the village, F8 a storm far out at sea (hold on to something), F9 the open sea where the storms come, Shift F9 a glass calm** (or the buttons under the debug panel, F2). In a session they are the host's.
 
 **In the water**
 - Space at the boat's edge steps over the side; going forward, it is a dive.
