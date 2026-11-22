@@ -3,7 +3,9 @@ using UnityEngine;
 
 // The grass in the shader (B98), as numbers: the phases of the bands of light and dark that run down the wind over
 // the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock, on the hill
-// path or round the shrine); and the patch of the ground's grid near the view that the shells of grass are drawn on.
+// path or round the shrine; on the drawn grid, cleared a grid's diagonal wider, since the shells' grass is blended
+// between the grid's points and spilled over the path before, B245); and the patch of the ground's grid near the view
+// that the shells of grass are drawn on.
 public static class GrassPlan
 {
     public const int Shells = 8;
@@ -37,7 +39,9 @@ public static class GrassPlan
         return (float)((p - System.Math.Floor(p)) * 2.0 * System.Math.PI);
     }
 
-    public static float Clear(IslandPlan plan, Vector2 world)
+    public const float GridReach = 1.45f;
+
+    public static float Clear(IslandPlan plan, Vector2 world, float grid = 0f)
     {
         float clear = 1f;
         if (plan.villageRound > 0f)
@@ -52,7 +56,7 @@ public static class GrassPlan
         if (plan.path != null)
         {
             float from = plan.path.From(world);
-            if (from < float.MaxValue) clear = Mathf.Min(clear, Mathf.SmoothStep(0f, 1f, (from - HillPath.Worn - 0.15f) / PathFade));
+            if (from < float.MaxValue) clear = Mathf.Min(clear, Mathf.SmoothStep(0f, 1f, (from - HillPath.Worn - 0.15f - grid * GridReach) / PathFade));
             float top = (world - plan.path.Top).magnitude - HillPath.Pad * TopOut;
             clear = Mathf.Min(clear, Mathf.SmoothStep(0f, 1f, top / 2f));
         }
@@ -78,7 +82,7 @@ public static class GrassPlan
         {
             if (!clear.TryGetValue(k, out float c))
             {
-                c = verts[k].y < Lowest ? 0f : Clear(plan, plan.centre + new Vector2(verts[k].x, verts[k].z));
+                c = verts[k].y < Lowest ? 0f : Clear(plan, plan.centre + new Vector2(verts[k].x, verts[k].z), step);
                 clear[k] = c;
             }
             return c;

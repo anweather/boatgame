@@ -278,7 +278,9 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   per pixel; it shows from the sea as the moving lighter and darker green.
   **Shell grass:** `Look/GrassShells` (made by `Islands` with each island, drawn from `Islands.Update` with
   `Graphics.RenderMesh`) takes the cells of the ground's grid within `GrassPlan.Reach` + `MovedBy` (30 m) of the
-  view (`GrassPlan.Near`, plain C#, rebuilt when the view has moved `MovedBy`, 6 m) and draws them
+  view (`GrassPlan.Near`, plain C#, rebuilt when the view has moved `MovedBy`, 6 m; where grass may stand is set on
+  the grid's points and blended between them, so since B245 a point within the grid's diagonal of the hill path's
+  edge has none, `GrassPlan.GridReach`: on the 3 m grid the path was grassed over before) and draws them
   `GrassPlan.Shells` (8) times with `Grass.shader` (the `Grass` material, made by the builder), each shell
   `_GrassShell` of the grass's height up the ground's normal, the higher ones leaning down the wind and swaying
   (`_GrassSway`: a flutter phase from the clock, the height, and the fade from `FadeFrom` 12 m to `Reach` 24 m).

@@ -28,16 +28,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the mast, flax: `CarriesLoose`) is `carriedRuns` (0.8) of running empty-handed
   (`RunsBy`, ashore and on a deck; B76); a log or the mast gets no hard stroke in
   the water and no running dive off a deck. `node tools/carry.mjs` measures it.
-- **The pace on foot** (B100, `Footing`, pure C# built in the core): ashore the walking or running pace is
-  multiplied by `Sailor.Going`, from what is underfoot and the climb. Flat open ground (grass, sand, a dock) is
-  1, as before; the hill path's worn earth 1.08 (`Footing.Worn`), rock (the rock mesh underfoot, or the plan's
-  rock) 0.75, plants by their density through `Footing.PlantsAt` (0.5 at the densest; nothing sets it yet: B95,
-  B96, B98 will). The climb is the ground's rise over the next 0.6 m the way you move: no cost to a grade of
-  0.06, then `1 / (1 + ((grade - 0.06) / 0.2)^4)` up (half the pace at 0.26, a tenth at 0.42, never under 0.06)
-  and `1 / (1 + ((-grade - 0.06) / 0.42)^2)` down; a rise or drop steeper than 1.5 (a dock's end, a rock's face) is an edge, not a slope, and costs nothing (the step and the fall decide it). Not in the water (swimming) or in the air. Only one's own
-  player moves by it, so two machines need nothing new. `FootingTests` (also in the core) and `node
+- **The pace on foot** (B100, B245, `Footing`, pure C# built in the core): ashore the walking or running pace is
+  multiplied by `Sailor.Going`, from what is underfoot and the climb. Since B245 (the user: "you don't slow down in
+  grass... maybe very slightly going up a hill") no ground slows you: grass, plants, sand, rock, the path and a dock
+  are all 1 (`Footing.Worn`, `Rock`, `Thicket` are 1; the plants' density is still read through `Footing.PlantsAt`).
+  The climb is the ground's rise over the next 0.6 m the way you move: no cost to a grade of 0.06, then at most
+  `UphillMost` (5%) slower, reached at a grade of 0.6 (`Steep`, the path's steepest) on a smooth step; down and across
+  cost nothing; a rise or drop steeper than 1.5 (a dock's end, a rock's face) is an edge, not a slope. Not in the
+  water (swimming) or in the air. Only one's own player moves by it. `FootingTests` (also in the core) and `node
   tools/footing.mjs` (in play: flat speeds, and the climbs to the shrine by the path and straight up, walking and
-  running, empty-handed and with a torch).
+  running, empty-handed and with a torch; the slowest footing either way at least 0.95).
 - **Jumping** (B79): Space at a boat's edge looks `jumpReach` (3.5 m) ahead; with a
   dock, the shore or another boat there it is a real jump (`Sailor.JumpOff`: up at
   `jumpSpeed`, out at the speed that brings the feet down 0.5 m onto it, at most 1.6

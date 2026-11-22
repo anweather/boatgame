@@ -3,7 +3,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The pace on foot (B100) without Play mode: on the home island the hill path is the quick way to the shrine, at least a fifth quicker than the straight line up; on flat ground the path and the grass are within a tenth of each other; a gentle grade costs little, a steep one a lot, and steep ground down slows too, less. FootingTests.Table(1) prints the numbers.
+// The pace on foot (B100, B245) without Play mode: no ground slows you (the path, grass, plants and rock all walk at the walking pace); a gentle grade up costs nothing and the steepest at most 5%; down and across walk at the walking pace; so up the hill path to the shrine you are at most 5% slower than on the flat. FootingTests.Table(1) prints the numbers.
 public class FootingTests
 {
     public const float Walks = 3.2f;
@@ -49,45 +49,40 @@ public class FootingTests
     }
 
     [Test]
-    public void ThePathIsTheQuickWay()
+    public void UpTheHillPathYouAreAtMostAFewPercentSlower()
     {
         var w = Measure(1);
         Assert.Greater(w.pathLength, w.straightLength * 1.5f, "the path winds");
-        Assert.LessOrEqual(w.path, w.straight * 0.8f, $"by the path {w.path:0} s, straight up {w.straight:0} s");
+        Assert.LessOrEqual(w.path, w.pathLength / Walks / (1f - Footing.UphillMost) + 1e-3f, $"by the path {w.pathLength:0} m in {w.path:0} s");
+        Assert.GreaterOrEqual(w.path, w.pathLength / Walks - 1e-3f);
     }
 
     [Test]
-    public void OnFlatGroundThePathAndGrassAreNear()
+    public void OnFlatGroundThePathAndGrassWalkTheSame()
     {
         var w = Measure(1);
-        Assert.GreaterOrEqual(w.flatGrass, w.flatPath * 0.9f);
-        Assert.Less(w.flatGrass, w.flatPath, "the path is still the quickest");
         Assert.AreEqual(1f, w.flatGrass, 1e-6f, "flat open ground walks at the walking pace, as before");
+        Assert.AreEqual(1f, w.flatPath, 1e-6f, "the path too");
     }
 
     [Test]
-    public void TheClimbCostsByHowSteep()
+    public void TheClimbCostsAtMostFivePercent()
     {
         Assert.AreEqual(1f, Footing.Climb(0f), 1e-6f, "flat ground walks at the walking pace");
-        Assert.Greater(Footing.Climb(0.1f), 0.98f, "a gentle grade costs little");
-        Assert.Greater(Footing.Climb(-0.1f), 0.98f);
-        Assert.Less(Footing.Climb(0.4f), 0.3f, "a steep one a lot");
-        for (float g = 0f; g < 1f; g += 0.05f) Assert.LessOrEqual(Footing.Climb(g + 0.05f), Footing.Climb(g), "steeper is never quicker");
-        Assert.Less(Footing.Climb(-0.4f), 0.8f, "steep ground down slows");
-        Assert.Greater(Footing.Climb(-0.4f), Footing.Climb(0.4f), "down slows less than up");
+        Assert.AreEqual(1f, Footing.Climb(0.05f), 1e-6f, "a gentle grade costs nothing");
+        Assert.Greater(Footing.Climb(0.2f), 0.97f);
+        Assert.AreEqual(1f - Footing.UphillMost, Footing.Climb(1f), 1e-6f, "the steepest at most 5%");
+        for (float g = 0f; g < 1.4f; g += 0.05f) Assert.LessOrEqual(Footing.Climb(g + 0.05f), Footing.Climb(g), "steeper is never quicker");
+        for (float g = -1.4f; g <= 0f; g += 0.05f) Assert.AreEqual(1f, Footing.Climb(g), 1e-6f, "down walks at the walking pace");
         Assert.AreEqual(1f, Footing.Climb(-3f), 1e-6f, "a drop ahead (a dock's end) is an edge, not a slope: no slower walking to it");
         Assert.AreEqual(1f, Footing.Climb(3f), 1e-6f, "a face ahead is not a slope either");
     }
 
     [Test]
-    public void TheGroundSetsThePace()
+    public void NoGroundSlowsYou()
     {
-        float path = Footing.Ground(1f, 0f, 0f), grass = Footing.Ground(0f, 0f, 0f), rock = Footing.Ground(0f, 1f, 0f);
-        Assert.Greater(path, grass);
-        Assert.Greater(grass, rock);
-        Assert.Less(Footing.Ground(0f, 0f, 1f), Footing.Ground(0f, 0f, 0.5f), "the denser the plants, the slower");
-        Assert.Less(Footing.Ground(0f, 0f, 0.5f), grass);
-        Assert.Less(Footing.Ground(1f, 0f, 1f), path, "plants slow on the path too");
+        foreach (var (worn, rock, plants) in new[] { (1f, 0f, 0f), (0f, 0f, 0f), (0f, 1f, 0f), (0f, 0f, 0.5f), (0f, 0f, 1f), (1f, 0f, 1f) })
+            Assert.AreEqual(1f, Footing.Ground(worn, rock, plants), 1e-6f, $"worn {worn}, rock {rock}, plants {plants}: no ground slows you (B245)");
     }
 
     [Test]

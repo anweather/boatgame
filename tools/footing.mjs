@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// The pace on foot checked in play (B100): Play mode in the open Editor, on the home island. The speed on flat open ground and on the hill path's flat stretch in the village, against the walking pace (open ground as before, the path a little quicker); then the time from where the path leaves the village to the shrine's levelled ground by the path (looking a few metres ahead along it) and by the straight line (looking at the top), walking and running, empty-handed and carrying a spare torch from the rack by the fire (one a climb), as a table. The path must be at least 20% quicker each way, and flat open ground within 2% of the walking pace. Ends "footing: as meant" or "footing: NOT as meant".
+// The pace on foot checked in play (B100): Play mode in the open Editor, on the home island. The speed on flat open ground and on the hill path's flat stretch in the village, against the walking pace (open ground as before, the path a little quicker); then the time from where the path leaves the village to the shrine's levelled ground by the path (looking a few metres ahead along it) and by the straight line (looking at the top), walking and running, empty-handed and carrying a spare torch from the rack by the fire (one a climb), as a table. Since B245 (the user: no slowing in grass, a climb at most about 5%) the slowest footing either way must be at least --least (0.95) of the walking pace, and flat open ground and the path within 2% of it. Ends "footing: as meant" or "footing: NOT as meant".
 import * as editor from './lib/editor.mjs';
 
-const usage = `node tools/footing.mjs [--quicker 0.2] [--seconds <limit a climb, default 300>] [--walk-only] [--verbose]
+const usage = `node tools/footing.mjs [--least 0.95] [--seconds <limit a climb, default 300>] [--walk-only] [--verbose]
     flat speeds, then the climbs to the shrine by the path and straight up as a table, then each check`;
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
-const quicker = flag('--quicker', 0.2);
+const least = Number(flag('--least', 0.95));
 const limit = flag('--seconds', 300);
 const walkOnly = args.includes('--walk-only');
 const verbose = args.includes('--verbose');
@@ -121,22 +121,22 @@ try {
     rows.push({ running, carrying, byPath, straight, still });
   }
 
-  console.log('\n| to the shrine | by the path (s, m walked) | straight up (s, m walked) | the path quicker by | slowest footing straight up | sidesteps round things straight up |');
-  console.log('|---|---|---|---|---|---|');
+  console.log('\n| to the shrine | by the path (s, m walked) | straight up (s, m walked) | the path quicker by | slowest footing by the path | slowest footing straight up | sidesteps round things straight up |');
+  console.log('|---|---|---|---|---|---|---|');
   for (const r of rows) {
     const by = 1 - r.byPath.seconds / r.straight.seconds;
-    console.log(`| ${r.running ? 'running' : 'walking'}, ${r.carrying ? `carrying a torch (${r.still})` : 'empty-handed'} | ${r.byPath.seconds.toFixed(1)}, ${r.byPath.walked.toFixed(0)}${r.byPath.reached ? '' : ' (not there)'} | ${r.straight.seconds.toFixed(1)}, ${r.straight.walked.toFixed(0)}${r.straight.reached ? '' : ` (not there: stopped at ${r.straight.at[1].toFixed(1)}, ${r.straight.at[3].toFixed(1)})`} | ${(by * 100).toFixed(0)}% | ${r.straight.slowest.toFixed(2)} | ${r.straight.sidesteps} |`);
+    console.log(`| ${r.running ? 'running' : 'walking'}, ${r.carrying ? `carrying a torch (${r.still})` : 'empty-handed'} | ${r.byPath.seconds.toFixed(1)}, ${r.byPath.walked.toFixed(0)}${r.byPath.reached ? '' : ' (not there)'} | ${r.straight.seconds.toFixed(1)}, ${r.straight.walked.toFixed(0)}${r.straight.reached ? '' : ` (not there: stopped at ${r.straight.at[1].toFixed(1)}, ${r.straight.at[3].toFixed(1)})`} | ${(by * 100).toFixed(0)}% | ${r.byPath.slowest.toFixed(3)} | ${r.straight.slowest.toFixed(3)} | ${r.straight.sidesteps} |`);
   }
   console.log('(seconds by the game clock, from where the path leaves the village to within 5.5 m of the shrine)\n');
 
   for (const f of flat) {
     if (f.what.startsWith('open')) check(Math.abs(f.share - 1) <= 0.02, `${f.what}, ${f.running ? 'running' : 'walking'}: ${f.share.toFixed(3)} of the pace (as before, within 2%)`);
-    else check(f.share > 1 && f.share <= 1.1, `${f.what}, ${f.running ? 'running' : 'walking'}: ${f.share.toFixed(3)} of the pace (a little quicker, within 10%)`);
+    else check(Math.abs(f.share - 1) <= 0.02, `${f.what}, ${f.running ? 'running' : 'walking'}: ${f.share.toFixed(3)} of the pace (as open ground since B245, within 2%)`);
   }
   for (const r of rows) {
     const what = `${r.running ? 'running' : 'walking'}, ${r.carrying ? 'carrying' : 'empty-handed'}`;
     check(r.byPath.reached && r.straight.reached, `${what}: reached the shrine both ways`);
-    check(r.byPath.seconds <= r.straight.seconds * (1 - quicker), `${what}: the path at least ${(quicker * 100).toFixed(0)}% quicker (${r.byPath.seconds.toFixed(1)} s against ${r.straight.seconds.toFixed(1)} s)`);
+    check(Math.min(r.byPath.slowest, r.straight.slowest) >= least - 0.005, `${what}: the slowest footing ${r.byPath.slowest.toFixed(3)} by the path and ${r.straight.slowest.toFixed(3)} straight up, at least ${least} (B245: grass never slows, a climb at most 5%)`);
     if (r.carrying) check(r.still === 'in hand', `${what}: the torch still in hand after`);
   }
   const errs = (await editor.errors()).filter((e) => !/Starter Assets|RobotKit|^Failed to handle \/api\//.test(e));

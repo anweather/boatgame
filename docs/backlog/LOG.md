@@ -8118,3 +8118,27 @@ entry is in `docs/backlog/README.md`.
   play at each site; with the 6 km lattice most places met one about every half hour, which is likely what the
   playtest felt. Halved near home now; the pace's `fogDays` is the dial if it is still too often.
 - For the user: still too much? `fogDays` 2 would halve it again everywhere.
+
+## B245 Grass and hills: no slowing; no grass on the path (2026-11-22, Done, the Mac)
+
+- Did: to the user's reshaped spec ("you don't slow down in grass... maybe very slightly going up a hill"). No ground
+  slows you (`Footing`: the path, grass, plants and rock all 1; were 1.08, 1, down to 0.5 in a thicket, 0.75 on rock);
+  a climb costs nothing to a grade of 0.06 and at most 5% at the path's steepest (0.6) and beyond (`UphillMost`,
+  `Steep`); down and across cost nothing (were down to a tenth uphill at 0.42 and 0.6 downhill at 0.4). The grass:
+  where grass may stand is set on the ground's grid points and blended between them, and the grid is 3 m, so the
+  1.7 m path was grassed over between its points; now a grid point within the grid's diagonal of the path's edge has
+  none (`GrassPlan.GridReach`).
+- Proved: `FootingTests` (core and Editor): every ground 1, the climb at most 5%, down 1, up the hill path at most 5%
+  slower than its length at the walking pace. `node tools/footing.mjs` (in play, walking and running, empty-handed and
+  with a torch): the slowest footing up the path 0.954 to 0.971 and straight up 0.950 (before, B100's own numbers:
+  the climb straight up slowed to a tenth and grass with plants to a half); flat path 0.991 to 1.001 of the pace.
+  `GrassPlanTests.NoGrassIsBlendedOntoThePath`: of 799 grid points whose triangles reach the path, 783 had grass
+  before, 0 now. Pictures of the path clear: `docs/backlog/pictures/B245/` (`tools/path-grass-views.txt`).
+- Layers: core (`FootingTests`, `InlandPlantTests`, `GrassPlanTests`), lint, compile, `footing.mjs`, the pictures;
+  the batch's.
+- Not proved: a picture of the path before (the old grass was not shot); the bare strip is now about 4.5 m each side
+  of the path's middle, wider than the path looks (the grid's 3 m); whether that looks right is the user's.
+- Found on the way: `footing.mjs`'s "open ground in the village, running" reads 0.84 of the running pace with the
+  footing at 1.000: the run meets something in the village within its 1.5 s (not the ground); the check stays red
+  for that line until the place it runs is moved.
+- For the user: is no slowing at all right for thick bush too?

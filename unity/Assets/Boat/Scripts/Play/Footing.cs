@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// How quick the going is on foot (B100): a share of the walking pace set by what is underfoot and by the climb. Flat open ground (grass, sand, a dock) walks at the walking pace as before; the hill path's worn earth is a little quicker, rock slower, and plants slow by how dense they stand (InlandPlants' kept stands, or PlantsAt in their place); a gentle grade costs nothing, a steep one a lot, so on a hill the path's switchbacks beat the straight line up, and steep ground down slows too, less. A rise or drop steeper than Ledge is an edge (a dock's end, a rock's face), not ground to walk: the step and the fall decide it. Pure arithmetic on the island's plan, built and tested in the core.
+// How quick the going is on foot (B100, B245): a share of the walking pace set by what is underfoot and by the climb. Since the user's playtest of 0.0.10 ("you don't slow down in grass... maybe very slightly going up a hill") no ground slows you: grass, plants, sand, rock, the path and the dock all walk at the walking pace (the plants' density is still read, InlandPlants' kept stands or PlantsAt in their place, and weighs nothing); a gentle grade up costs nothing and the steepest climb at most UphillMost (5%); ground down and across the slope walks at the walking pace. A rise or drop steeper than Ledge is an edge (a dock's end, a rock's face), not ground to walk: the step and the fall decide it. Pure arithmetic on the island's plan, built and tested in the core.
 public static class Footing
 {
-    public const float Worn = 1.08f, Open = 1f, Rock = 0.75f, Thicket = 0.5f, Up = 0.2f, Down = 0.42f, Gentle = 0.06f, Slowest = 0.06f, Ahead = 0.6f, WornFades = 0.5f, Ledge = 1.5f;
+    public const float Worn = 1f, Open = 1f, Rock = 1f, Thicket = 1f, Gentle = 0.06f, Steep = 0.6f, UphillMost = 0.05f, Ahead = 0.6f, WornFades = 0.5f, Ledge = 1.5f;
 
     public static System.Func<Vector2, float> PlantsAt;
 
@@ -15,11 +15,8 @@ public static class Footing
 
     public static float Climb(float grade)
     {
-        if (Mathf.Abs(grade) > Ledge) return 1f;
-        float k = grade >= 0f ? Mathf.Max(0f, grade - Gentle) / Up : Mathf.Max(0f, -grade - Gentle) / Down;
-        k *= k;
-        if (grade > 0f) k *= k;
-        return Mathf.Max(Slowest, 1f / (1f + k));
+        if (Mathf.Abs(grade) > Ledge || grade <= Gentle) return 1f;
+        return 1f - UphillMost * Mathf.SmoothStep(0f, 1f, (grade - Gentle) / (Steep - Gentle));
     }
 
     public static float WornAt(IslandPlan plan, Vector2 xz)

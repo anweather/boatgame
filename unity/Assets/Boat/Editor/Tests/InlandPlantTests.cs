@@ -4,7 +4,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The plants inland (B96) as numbers, in the core and the Editor: the seed's and the same every run (D2), none in the water, on the beach or its plants, in the village, on its way to the dock, on the hill path, round the shrine or where a swimmer washes up, and each on its own ground: bushes and screwpines on the grass behind the beach, ferns and thickets in the lush hollows and under the palms, the dry ridges, worn spots and hilltop open. How dense each stands reaches the walking pace (Footing). InlandPlantTests.Table(1) prints the counts by island kind.
+// The plants inland (B96) as numbers, in the core and the Editor: the seed's and the same every run (D2), none in the water, on the beach or its plants, in the village, on its way to the dock, on the hill path, round the shrine or where a swimmer washes up, and each on its own ground: bushes and screwpines on the grass behind the beach, ferns and thickets in the lush hollows and under the palms, the dry ridges, worn spots and hilltop open. How dense each stands reaches the walking pace (Footing), which since B245 it no longer slows. InlandPlantTests.Table(1) prints the counts by island kind.
 public class InlandPlantTests
 {
     sealed class Built
@@ -286,8 +286,7 @@ public class InlandPlantTests
         {
             Assert.AreEqual(thicket.dense, InlandPlants.DenseAt(world), 1e-5f);
             Assert.AreEqual(before * Mathf.Lerp(1f, Footing.Thicket, thicket.dense), Footing.Underfoot(b.plan, world), 1e-5f);
-            Assert.Less(Footing.Underfoot(b.plan, fernWorld), fernBefore);
-            Assert.Greater(Footing.Underfoot(b.plan, fernWorld) / fernBefore, Footing.Underfoot(b.plan, world) / before);
+            Assert.AreEqual(fernBefore, Footing.Underfoot(b.plan, fernWorld), 1e-6f);
             Assert.AreEqual(0f, InlandPlants.DenseAt(b.plan.village));
             Assert.AreEqual(0f, InlandPlants.DenseAt(b.plan.path.Top));
         }
