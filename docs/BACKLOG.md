@@ -69,7 +69,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B249 | A simple Debug page in the pause menu, for a controller: a few one-press actions, the dials out of the game (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B249-the-debug-menu-in-the-menu.md` |
 | B245 | No slowing in grass, barely uphill (at most 5%); no grass on the path (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B245-walking-slowed-at-most-15-percent.md` |
 | B240 | Jump off the boat freely: a dive in deep water, else a hop off; the deck edge holds you a little (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B240-jump-overboard-only-in-deep-water.md` |
-| B243 | A flying mode for getting around, from the debug menu (the user, 0.0.10) | S | ready | builder (mac) | B249 |  | `docs/backlog/B243-a-flying-mode.md` |
+| B243 | A flying mode for getting around, from the debug menu (the user, 0.0.10) | S | doing | builder (mac) | B249 |  | `docs/backlog/B243-a-flying-mode.md` |
 | B244 | A third-person view, from the menu (the user, 0.0.10) | M | ready | builder (mac) | B249 |  | `docs/backlog/B244-a-third-person-view.md` |
 | T45 | The Editor tests leave the log clean: the kit uses DestroyImmediate out of Play mode (found by the errors guard) | S | ready | builder (mac) |  |  | `docs/backlog/T45-tests-that-leave-the-log-clean.md` |
 | T46 | footing.mjs running line reads 0.84 on open ground: what does the run hit (found by B245) | S | ready | builder (mac) |  |  | `docs/backlog/T46-footing-s-running-line.md` |
