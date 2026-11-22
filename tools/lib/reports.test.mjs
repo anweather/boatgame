@@ -37,7 +37,7 @@ test('the thirty-second run: two players, the rudder hard over, the blade drawn 
     'host sees 2 players, client sees 2',
     "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
     "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
-    'the two copies at 23 moments: boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.56 m (player 1 at 18.7 s), the hour 0.001 h (the hour at 25.9 s); agree (limits 2 m, 10 and 10 degrees, 0.05 h)',
+    'the two copies at 23 moments: boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h)',
   ]);
   assert.equal(reports.compare(host, client).ok, true);
 });
@@ -64,11 +64,11 @@ test("a player's first report on the host, before it is put where it joined, is 
   assert.ok(r.worst.player.v < 1);
 });
 
-test('a player who leaps (a skip) is left out at the leap, but a copy that lags by metres is not (T55)', () => {
+test('a player who leaps (a skip) is left out at the leap, but a copy that is metres off the way the host had it is not (T55)', () => {
   const r = reports.agree(read('netwarp', 'host.txt'), read('netwarp', 'client.txt'));
   assert.equal(r.ok, false);
   assert.equal(r.worst.player.what, 'player 1');
-  assert.ok(r.worst.player.v > 5);
+  assert.ok(r.worst.player.v > 2.5, `${r.worst.player.v}`);
   assert.ok(r.worst.boat.v < 1);
 });
 

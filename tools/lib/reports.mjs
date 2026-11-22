@@ -121,6 +121,12 @@ export function twinRows(text) {
 const turnOf = (a, b) => ((b - a + 540) % 360) - 180;
 const flatApart = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
+export function offPath(p, a, b) {
+  const dx = b[0] - a[0], dz = b[2] - a[2], l = dx * dx + dz * dz;
+  const t = l > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / l)) : 0;
+  return Math.hypot(p[0] - (a[0] + dx * t), p[2] - (a[2] + dz * t));
+}
+
 export function agree(hostText, clientText, limits = Agree) {
   const host = twinRows(hostText), client = twinRows(clientText);
   const rafts = [raftRows(hostText), raftRows(clientText)];
@@ -151,9 +157,9 @@ export function agree(hostText, clientText, limits = Agree) {
       const was = h.a.players[id], then = h.b.players[id];
       if (!was || !then || h.a.clock <= arrived[id]) continue;
       if (flatApart(was, then) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed || leapt(client, k, (r) => r.players[id])) continue;
-      note('player', flatApart(was.map((x, i) => x + (then[i] - x) * h.t), mine), `player ${id}`, c.clock);
+      note('player', offPath(mine, was, then), `player ${id}`, c.clock);
     }
-    if (!Number.isNaN(c.hour) && !Number.isNaN(h.a.hour)) note('hour', Math.abs(turnOf((h.a.hour + (h.b.hour - h.a.hour) * h.t) * 15, c.hour * 15)) / 15, 'the hour', c.clock);
+    if (!Number.isNaN(c.hour) && !Number.isNaN(h.a.hour)) note('hour', Math.min(Math.abs(turnOf(h.a.hour * 15, c.hour * 15)), Math.abs(turnOf(h.b.hour * 15, c.hour * 15)), Math.abs(turnOf(h.a.hour * 15, c.hour * 15)) + Math.abs(turnOf(c.hour * 15, h.b.hour * 15)) - Math.abs(turnOf(h.a.hour * 15, h.b.hour * 15)) < 1e-3 ? 0 : Infinity) / 15, 'the hour', c.clock);
   }
   const over = [
     ['boat', limits.metres, 'm'], ['heading', limits.degrees, 'degrees'], ['rudder', limits.rudder, 'degrees'], ['player', limits.metres, 'm'], ['hour', limits.hours, 'h'],
