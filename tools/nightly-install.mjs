@@ -14,7 +14,8 @@ const home = path.resolve(flag('--home', path.join(homedir(), 'Nightly')));
 const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function cmdFile({ node, script, home: h, pathEnv }) {
-  return ['@echo off', `set "PATH=${pathEnv}"`, `cd /d "${path.dirname(path.dirname(script))}"`, `echo %DATE% %TIME% started by the scheduler >> "${path.join(h, 'scheduler.log')}"`, `"${node}" "${script}" --home "${h}" >> "${path.join(h, 'scheduler.log')}" 2>&1`, ''].join('\r\n');
+  const win = path.win32;
+  return ['@echo off', `set "PATH=${pathEnv}"`, `cd /d "${win.dirname(win.dirname(script))}"`, `echo %DATE% %TIME% started by the scheduler >> "${win.join(h, 'scheduler.log')}"`, `"${node}" "${script}" --home "${h}" >> "${win.join(h, 'scheduler.log')}" 2>&1`, ''].join('\r\n');
 }
 
 const schtasks = (a) => execFileSync('schtasks', a, { encoding: 'utf8' });

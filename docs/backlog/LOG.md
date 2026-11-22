@@ -8645,3 +8645,15 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint, compile, build, the tools' tests, the two guards; the batch's.
 - Not proved: the joiner works the switches and the peg by their calls (`WorldSwitch.Work`, `Boat.AskPeg`), not by
   looking and closing a hand; `switches.mjs` and `peg.mjs` prove the hand in the Editor.
+
+## T48 The nightly's and the golden views' tools on the Mac (2026-11-22, Done on the PC; the Mac's run waits)
+
+- Did: `golden.py` compares without numpy: the Lab conversion, the regions, the mean and the 95th percentile (numpy's
+  linear one) and the heat map in plain Python with Pillow alone (the Mac's python3 has Pillow: the `horizon` guard's
+  `horizon.py` uses it there). The nightly's command file is written with Windows paths on any machine
+  (`path.win32` in `cmdFile`), so its test passes off Windows too.
+- Proved: the old (numpy) and the new `golden.py compare` on the same four pairs of pictures (with and without a
+  horizon and a near box): the same JSON to the last digit, the compare pictures the same to the pixel; 0.6 s against
+  0.7 s. The tools' tests 127 pass on the PC.
+- Layers: the tools' tests; the batch's golden views run through the new code.
+- Not proved: `node --test tools` and `golden.mjs compare` on the Mac itself (the Mac builder's next batch).

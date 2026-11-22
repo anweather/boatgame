@@ -1,9 +1,9 @@
-# The golden views' pictures (T43, tools/golden.mjs): jpg makes the small JPEGs of a take; compare sets each taken view beside its approved one region by region (the sky, the horizon's band, the sea or ground below it, and the near thing's box) as a perceptual difference (CIE76 delta E in Lab, on a picture 320 wide softened a little), with a picture of the approved, the taken and where they differ; sheet lays a folder's views out on one contact sheet with their names.
+# The golden views' pictures (T43, tools/golden.mjs): jpg makes the small JPEGs of a take; compare sets each taken view beside its approved one region by region (the sky, the horizon's band, the sea or ground below it, and the near thing's box) as a perceptual difference (CIE76 delta E in Lab, in plain Python with Pillow alone so it runs on the Mac's python3 too (T48), on a picture 320 wide softened a little), with a picture of the approved, the taken and where they differ; sheet lays a folder's views out on one contact sheet with their names.
 import json
+import math
 import os
 import sys
 
-import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 WIDTH = 640
@@ -21,13 +21,28 @@ def jpg(folder):
         os.remove(src)
 
 
+def linear(c):
+    c = c / 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+LINEAR = [linear(c) for c in range(256)]
+WHITE = (0.95047, 1.0, 1.08883)
+M = ((0.4124, 0.3576, 0.1805), (0.2126, 0.7152, 0.0722), (0.0193, 0.1192, 0.9505))
+
+
+def lab_f(t):
+    return t ** (1.0 / 3.0) if t > 0.008856 else 7.787 * t + 16 / 116
+
+
 def lab(im):
-    rgb = np.asarray(im, dtype=np.float64) / 255.0
-    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
-    m = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
-    xyz = lin @ m.T / np.array([0.95047, 1.0, 1.08883])
-    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
-    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], axis=-1)
+    out = []
+    data = im.tobytes()
+    for k in range(0, len(data), 3):
+        lr, lg, lb = LINEAR[data[k]], LINEAR[data[k + 1]], LINEAR[data[k + 2]]
+        fx, fy, fz = (lab_f((m[0] * lr + m[1] * lg + m[2] * lb) / w) for m, w in zip(M, WHITE))
+        out.append((116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)))
+    return out
 
 
 def small(path):
@@ -37,22 +52,35 @@ def small(path):
 
 
 def regions(h, w, horizon, near):
-    rows = np.arange(h)[:, None] / h
-    cols = np.arange(w)[None, :] / w
-    out = {}
-    near_mask = np.zeros((h, w), bool)
-    if near:
+    def near_at(i, j):
+        if not near:
+            return False
         l, t, r, b = near
-        near_mask = (cols >= l) & (cols <= r) & (rows >= t) & (rows <= b)
-        out["near"] = near_mask
+        return l <= j / w <= r and t <= i / h <= b
+
     band = 0.05
     if horizon is not None and -band < horizon < 1 + band:
-        out["sky"] = (rows < horizon - band) & ~near_mask
-        out["horizon"] = (rows >= horizon - band) & (rows <= horizon + band) & ~near_mask
-        out["below"] = (rows > horizon + band) & ~near_mask
+        def which(i):
+            row = i / h
+            return "sky" if row < horizon - band else "below" if row > horizon + band else "horizon"
     else:
-        out["all"] = ~near_mask
-    return {k: np.broadcast_to(v, (h, w)) for k, v in out.items() if np.broadcast_to(v, (h, w)).any()}
+        def which(i):
+            return "all"
+    out = {}
+    for i in range(h):
+        for j in range(w):
+            k = "near" if near_at(i, j) else which(i)
+            out.setdefault(k, []).append(i * w + j)
+    order = ["near", "sky", "horizon", "below", "all"]
+    return {k: out[k] for k in order if k in out}
+
+
+def percentile(values, q):
+    v = sorted(values)
+    at = (len(v) - 1) * q / 100.0
+    lo = math.floor(at)
+    hi = min(lo + 1, len(v) - 1)
+    return v[lo] + (v[hi] - v[lo]) * (at - lo)
 
 
 def compare(taken, golden, out, views_json):
@@ -69,13 +97,14 @@ def compare(taken, golden, out, views_json):
         a, b = small(a_path), small(b_path)
         if a.size != b.size:
             b = b.resize(a.size)
-        de = np.sqrt(((lab(a) - lab(b)) ** 2).sum(-1))
-        h, w = de.shape
+        de = [math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2) for p, q in zip(lab(a), lab(b))]
+        w, h = a.size
         found = {}
-        for k, mask in regions(h, w, v.get("horizon"), v.get("near")).items():
-            d = de[mask]
-            found[k] = {"mean": round(float(d.mean()), 2), "p95": round(float(np.percentile(d, 95)), 2)}
-        heat = Image.fromarray(np.clip(de * 12, 0, 255).astype(np.uint8))
+        for k, cells in regions(h, w, v.get("horizon"), v.get("near")).items():
+            d = [de[c] for c in cells]
+            found[k] = {"mean": round(sum(d) / len(d), 2), "p95": round(percentile(d, 95), 2)}
+        heat = Image.new("L", (w, h))
+        heat.putdata([int(min(max(x * 12, 0), 255)) for x in de])
         grey = b.convert("L").point(lambda x: x // 3)
         heat = Image.merge("RGB", (heat, grey, grey))
         trio = Image.new("RGB", (w * 3 + 8, h + 18), (20, 20, 20))

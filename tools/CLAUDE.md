@@ -331,7 +331,7 @@ another player in front or beside; the near thing's box). `node tools/golden.mjs
 Play mode in the open Editor (seed 1, the shared clock held at 2400 s) as 640-wide JPEGs (about 4 min);
 `compare [folder]` sets each beside `docs/golden/<view>.jpg` by region (the sky, the horizon's band, the sea or
 ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
-`tools/golden.py`): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
+`tools/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
 view's approved, taken and heat map side by side in `<folder>/compare/`; it exits 1 when any moved (a view with no
 approved picture yet waits, `WAITS`, and fails nothing); `--golden
 <folder>` compares two takes. `sheet [folder] <out.jpg>` lays a take out for the user. `approve <view|all>
