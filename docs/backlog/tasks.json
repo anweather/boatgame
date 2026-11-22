@@ -1,6 +1,14 @@
 {
   "about": "Every task of the boat game and what it depends on. This file is the source; docs/BACKLOG.md is made from it by `node tools/backlog.mjs render`. The order of the list is the order of work. status: ready, doing, done, blocked, decide (waits on an answer from the user), later (no spec yet). who: builder (an Opus agent), curator (the Fable session), user (Andrew), mac (the session on the Mac). needs: ids that must be done first.",
   "groups": [
+    { "id": "process", "name": "How we work" },
+    { "id": "M1", "name": "M1. The demo holds up" },
+    { "id": "M2", "name": "M2. A reason to go and a reason to come back" },
+    { "id": "M3", "name": "M3. Finding your way" },
+    { "id": "M4", "name": "M4. A game around it" },
+    { "id": "later", "name": "Later" }
+  ],
+  "tasks": [
     { "id": "B246", "name": "The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10)", "group": "M1", "size": "S", "status": "ready", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/B246-the-dock-rafts-flicker.md" },
     { "id": "B242", "name": "Much less fog: see about twice as far on clear and grey days (the user, 0.0.10)", "group": "M1", "size": "S", "status": "ready", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/B242-less-fog.md" },
     { "id": "B239", "name": "The horizon clean behind near things: no mud round a player or a tree (the user, 0.0.10)", "group": "M1", "size": "M", "status": "ready", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/B239-the-horizon-behind-near-things.md" },
@@ -11,14 +19,6 @@
     { "id": "B240", "name": "Jumping off the boat sends you overboard only into deep water (the user, 0.0.10)", "group": "M1", "size": "S", "status": "ready", "who": "builder", "lane": "mac", "needs": [], "spec": "docs/backlog/B240-jump-overboard-only-in-deep-water.md" },
     { "id": "B243", "name": "A flying mode for getting around, from the debug menu (the user, 0.0.10)", "group": "M1", "size": "S", "status": "ready", "who": "builder", "lane": "mac", "needs": ["B249"], "spec": "docs/backlog/B243-a-flying-mode.md" },
     { "id": "B244", "name": "A third-person view, from the menu (the user, 0.0.10)", "group": "M1", "size": "M", "status": "ready", "who": "builder", "lane": "mac", "needs": ["B249"], "spec": "docs/backlog/B244-a-third-person-view.md" },
-    { "id": "process", "name": "How we work" },
-    { "id": "M1", "name": "M1. The demo holds up" },
-    { "id": "M2", "name": "M2. A reason to go and a reason to come back" },
-    { "id": "M3", "name": "M3. Finding your way" },
-    { "id": "M4", "name": "M4. A game around it" },
-    { "id": "later", "name": "Later" }
-  ],
-  "tasks": [
     { "id": "T01", "name": "The backlog as a file with dependencies, and a script that says what is next", "group": "process", "size": "S", "status": "done", "who": "curator", "needs": [], "spec": "tools/backlog.mjs" },
     { "id": "C01", "name": "No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones", "group": "process", "size": "S", "status": "done", "who": "curator", "needs": ["T01"], "spec": "tools/lint.mjs" },
     { "id": "T02", "name": "The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder", "group": "process", "size": "L", "status": "done", "who": "mac", "needs": [], "spec": "docs/backlog/T02-tools-in-node.md" },
