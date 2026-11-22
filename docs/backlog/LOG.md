@@ -8998,3 +8998,7 @@ entry is in `docs/backlog/README.md`.
   palm, the sail or the mast.
 - For the user: is a night sea brighter than the sky above the horizon right (the clean set has it by up to 31 of
   255, so the rule allows 40)?
+- (T54, second commit) The old `horizon` guard (B239: a player and a palm, the time stopped, a mean round the outline,
+  limit 1.0, which read 0.06 while the muddy horizon was there) is removed: `horizon-near` measures the same with and
+  without, the worst pixels rather than the mean, over four near things rocking, and fails on the figure where it
+  passed.
