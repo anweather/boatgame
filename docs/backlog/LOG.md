@@ -8657,3 +8657,29 @@ entry is in `docs/backlog/README.md`.
   0.7 s. The tools' tests 127 pass on the PC.
 - Layers: the tools' tests; the batch's golden views run through the new code.
 - Not proved: `node --test tools` and `golden.mjs compare` on the Mac itself (the Mac builder's next batch).
+
+## B256 Each of the ship's masts its own sail, sheet and halyard (2026-11-22, Done)
+
+- Did: the boat's physics step holds a sail for each mast (`BoatStep.Sails`, a third of the area each at its own mast,
+  `MastOffset`); `Boat.Sail` stays the middle one's, `SailOf(m)` and `SetSails` reach the others. Each of the ship's
+  other two masts has its own sheet (the fore's cleat to starboard, the aft's to port, 1.6 m aft of its mast) and
+  halyard at its foot; a hand works the sail of the mast its handle names (the handle's `side`), as before (D7: no
+  new button). Each rig draws its own cloth, yard, boom and sheet line from its own sail (`ShapeSail` now takes the
+  sail and the rig). Shared per mast between machines (`NetBoat.rig2`, `rig3`; `TrimRpc` names the mast). The
+  autopilot, the peg, the debug helm and the polar measurer trim or set every sail. One-masted boats are as they were
+  (one sail, the whole area, at the mast). A mast's strain is the most any one sail pushes.
+- Proved: `polar.mjs Ship --wind 2 --masts 1|2|3` (new `--masts`): knots at 40 to 180 degrees off a fresh wind: one
+  sail 4.6, 4.8, 4.4, 5.7, 5.7, 4.7, 3.8, 2.8; two (middle and fore) 6.6, 6.6, 6.1, 5.4, 6.3, 7.3, 7.4, 6.8, and the
+  fore sail pulls the bow off upwind (57 to 104 degrees off course at 40 to 70); all three 6.6, 8.3, 8.8, 10.4, 9.1,
+  9.0, 8.9, 7.7 (the deck-era numbers in the Boats file: 8.1 to 9.3). Two players (`net.mjs <folder> 120 local
+  ship`): the host raises the middle sail by its halyard, the joiner the fore by its own; at the end both machines
+  have 1.00/1.00/0.00 (middle/fore/aft); the ship laid on both at 207 moments, at most 0.72 m apart, both aboard at
+  207, 6.4 kn over the second half. A film in the Editor of one player raising the fore sail and then the aft by
+  their own halyards, the middle furled: `pictures/B256/ship-each-mast-raised.mp4` and a sheet of stills.
+- Layers: lint, compile, the scene rebuilt (no change), the Editor's set, `dotnet test core` (497 passed), the tools'
+  tests, build, two players; the batch's.
+- Not proved: a film of two players at two masts (the two-player run proves it by numbers; the build's own film
+  frames are taken before the ship is laid). Whether the sails' look side-on suits a square rig is for the user.
+- Found on the way: the first two-player run showed the host's `SetSails(0)` overwriting the joiner's raise made a
+  moment before (a race in the test, fixed in the test); in play a host and a joiner each working their own mast's
+  halyard is the same path the test now takes.

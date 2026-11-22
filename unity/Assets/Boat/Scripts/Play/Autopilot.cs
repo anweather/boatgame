@@ -36,7 +36,7 @@ public class Autopilot : MonoBehaviour
         foreach (var b in boat.Root.Craft)
         {
             b.bailing = bail && b.Bilge.Fill > 0.01f ? (b.design.rowers > 4 ? 2 : 1) : 0;
-            if (trim) b.Sail.sheet = Mathf.MoveTowards(b.Sail.sheet, Helm.BestSheet(b.Sail), 40f * GameClock.Step);
+            if (trim) for (int m = 0; m < b.MastCount; m++) b.SailOf(m).sheet = Mathf.MoveTowards(b.SailOf(m).sheet, Helm.BestSheet(b.SailOf(m)), 40f * GameClock.Step);
         }
     }
 }

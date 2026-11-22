@@ -19,13 +19,13 @@ public class PolarProbe : MonoBehaviour
 
     static readonly float[] Angles = { 40f, 55f, 70f, 90f, 115f, 140f, 165f, 180f };
 
-    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f, int pair = 0, bool outrigger = false, bool woven = false, bool tow = false)
+    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f, int pair = 0, bool outrigger = false, bool woven = false, bool tow = false, int masts = 0)
     {
         var go = new GameObject("Polar probe");
-        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail, outrigger ? 2 : pair, outrigger, woven, tow));
+        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail, outrigger ? 2 : pair, outrigger, woven, tow, masts));
     }
 
-    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail, int pair, bool outrigger, bool woven, bool tow)
+    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail, int pair, bool outrigger, bool woven, bool tow, int masts)
     {
         Running = true;
         Report = "";
@@ -51,7 +51,7 @@ public class PolarProbe : MonoBehaviour
                 for (int k = 0; k < pair; k++) Boat.Lash(b, mate);
                 if (!outrigger)
                 {
-                    mate.Sail.set = sail;
+                    mate.SetSails(sail);
                     mate.Crew.Add(new CrewStub { Place = new Vector3(0f, Sailor.Floor(design), 0f) });
                 }
             }
@@ -61,7 +61,8 @@ public class PolarProbe : MonoBehaviour
             var pilot = b.gameObject.AddComponent<Autopilot>();
             pilot.offWind = Angles[i];
             pilot.row = rowing;
-            b.Sail.set = sail;
+            b.SetSails(sail);
+            for (int m = masts; masts > 0 && m < b.MastCount; m++) b.SailOf(m).set = 0f;
             boats.Add(b);
             if (tow && things != null)
             {
@@ -133,7 +134,7 @@ public class PolarProbe : MonoBehaviour
         GameClock.SetMultiplier(oldScale);
 
         var r = new StringBuilder();
-        r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}{(woven ? $", the woven sail ({design.sailArea * Boat.WovenSailShare:0} m2)" : "")}{(tow ? $", towing a timber log ({Haul.TimberLength:0} m, {Haul.TimberMass:0} kg)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}\n");
+        r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}{(woven ? $", the woven sail ({design.sailArea * Boat.WovenSailShare:0} m2)" : "")}{(tow ? $", towing a timber log ({Haul.TimberLength:0} m, {Haul.TimberMass:0} kg)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}{(masts > 0 ? $" on {masts} of its masts" : "")}\n");
         r.Append("off wind | knots | heel | leeway | upwind kn | off course | most water | mast strain | beam strain\n");
         for (int i = 0; i < boats.Count; i++)
         {

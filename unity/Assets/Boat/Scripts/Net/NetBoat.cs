@@ -17,10 +17,11 @@ public class NetBoat : NetworkBehaviour
     readonly NetworkVariable<bool> spare = new(true);
     readonly NetworkVariable<bool> pegged = new();
     readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
+    readonly NetworkVariable<Vector3> rig2 = new(), rig3 = new();
     readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f)); // the post its painter is on (-1: none), and the line's length
 
     Boat boat;
-    float sentSheet = float.NaN, sentSet = float.NaN;
+    readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
 
     public Boat Boat => boat != null ? boat : boat = GetComponent<Boat>();
 
@@ -51,6 +52,13 @@ public class NetBoat : NetworkBehaviour
         {
             var r = new Vector4(b.Sail.sheet, b.Sail.set, b.Sail.Boom, b.Rudder.angle);
             if ((r - rig.Value).sqrMagnitude > 1e-4f) rig.Value = r;
+            for (int k = 1; k < Mathf.Min(3, b.MastCount); k++)
+            {
+                var own = b.SailOf(k);
+                var o = new Vector3(own.sheet, own.set, own.Boom);
+                var v = k == 1 ? rig2 : rig3;
+                if ((o - v.Value).sqrMagnitude > 1e-4f) v.Value = o;
+            }
             var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
             if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
             if (mastBroken.Value != b.MastBroken) mastBroken.Value = b.MastBroken;
@@ -68,25 +76,30 @@ public class NetBoat : NetworkBehaviour
         // A copy: shown as the host has it. But the sheet and the halyard in this machine's own hands are
         // this machine's to work: what they are set to goes to the host.
         var mine = Sailor.Mine;
-        bool trimming = false;
-        if (mine != null && mine.boat == b)
-            foreach (var held in mine.Holding)
-                trimming |= held != null && (held.grip == Grip.Sheet || held.grip == Grip.Halyard);
-        if (trimming)
+        for (int m = 0; m < Mathf.Min(3, b.MastCount); m++)
         {
-            if (b.Sail.sheet != sentSheet || b.Sail.set != sentSet)
+            bool trimming = false;
+            if (mine != null && mine.boat == b)
+                foreach (var held in mine.Holding)
+                    trimming |= held != null && held.side == m && (held.grip == Grip.Sheet || held.grip == Grip.Halyard);
+            var own = b.SailOf(m);
+            var shown = m == 0 ? new Vector3(rig.Value.x, rig.Value.y, rig.Value.z) : m == 1 ? rig2.Value : rig3.Value;
+            if (trimming)
             {
-                sentSheet = b.Sail.sheet;
-                sentSet = b.Sail.set;
-                TrimRpc(sentSheet, sentSet);
+                if (own.sheet != sentSheet[m] || own.set != sentSet[m])
+                {
+                    sentSheet[m] = own.sheet;
+                    sentSet[m] = own.set;
+                    TrimRpc(m, own.sheet, own.set);
+                }
             }
+            else
+            {
+                own.sheet = shown.x;
+                own.set = shown.y;
+            }
+            own.Show(shown.z);
         }
-        else
-        {
-            b.Sail.sheet = rig.Value.x;
-            b.Sail.set = rig.Value.y;
-        }
-        b.Sail.Show(rig.Value.z);
         b.Rudder.angle = rig.Value.w;
         b.Oars.port = hull.Value.x;
         b.Oars.starboard = hull.Value.y;
@@ -124,9 +137,10 @@ public class NetBoat : NetworkBehaviour
     void PegRpc(bool on) => Boat.Peg(on, on ? null : "worked again");
 
     [Rpc(SendTo.Server)]
-    void TrimRpc(float sheet, float set)
+    void TrimRpc(int mast, float sheet, float set)
     {
-        Boat.Sail.sheet = Mathf.Clamp(sheet, Boat.Sail.minBoom, Boat.Sail.maxBoom);
-        Boat.Sail.set = Mathf.Clamp01(set);
+        var own = Boat.SailOf(mast);
+        own.sheet = Mathf.Clamp(sheet, own.minBoom, own.maxBoom);
+        own.set = Mathf.Clamp01(set);
     }
 }

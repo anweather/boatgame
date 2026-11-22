@@ -58,6 +58,13 @@ public class Boat : MonoBehaviour
 
     public BoatStep Step { get; private set; }
     public Sail Sail => Step?.Sail;
+    public int MastCount => Step != null ? Step.Sails.Length : 1;
+    public Sail SailOf(int mast) => Step == null ? null : Step.Sails[Mathf.Clamp(mast, 0, Step.Sails.Length - 1)];
+
+    public void SetSails(float set)
+    {
+        if (Step != null) Step.SetAll(set);
+    }
     public Oars Oars => Step?.Oars;
     public Motor Motor => Step?.Motor;
     public Anchor Anchor => Step?.Anchor;
@@ -739,7 +746,7 @@ public class Boat : MonoBehaviour
         if (cloth == Cloth || design.sailArea <= 0f) return;
         Cloth = cloth;
         Step.MastStrength = design.MastStrengthUnder(cloth);
-        if (!MastBroken) Sail.area = ClothArea;
+        if (!MastBroken) foreach (var s in Step.Sails) s.area = ClothArea / Step.Sails.Length;
         var look = transform.Find("Look");
         if (look == null) return;
         if (rig != null)
@@ -830,13 +837,16 @@ public class Boat : MonoBehaviour
             }
             case Grip.Sheet:
             {
-                var clew = sheetLine != null ? sheetLine.GetPosition(1) : at;
-                return (at, Vector3.Lerp(at, clew, SheetHeld), Sail != null ? Sail.sheet * 0.02f - sheetBehind : 0f);
+                var line = h.side > 0 ? SheetOf(h.side) : sheetLine;
+                var clew = line != null ? line.GetPosition(1) : at;
+                var own = SailOf(h.side);
+                return (at, Vector3.Lerp(at, clew, SheetHeld), own != null ? own.sheet * 0.02f - (h.side > 0 ? 0f : sheetBehind) : 0f);
             }
             case Grip.Halyard:
             {
                 var look = h.transform.parent;
-                return (look.TransformPoint(h.Rest - new Vector3(0f, 0.45f, 0f)), look.TransformPoint(h.Rest + new Vector3(0f, 1.1f, 0f)), Sail != null ? Sail.set * SailHeight - setBehind : 0f);
+                var own = SailOf(h.side);
+                return (look.TransformPoint(h.Rest - new Vector3(0f, 0.45f, 0f)), look.TransformPoint(h.Rest + new Vector3(0f, 1.1f, 0f)), own != null ? own.set * SailHeight - (h.side > 0 ? 0f : setBehind) : 0f);
             }
             case Grip.Anchor:
             {
@@ -928,29 +938,47 @@ public class Boat : MonoBehaviour
             }
             else sheetLine.SetPosition(1, boomVisual.TransformPoint(new Vector3(0f, SailFoot, -SailWidth)));
         }
+        foreach (var o in otherRigs)
+        {
+            if (o.sheet == null || o.boom == null || o.points == null) continue;
+            var cleat = o.sheet.transform.position;
+            o.sheet.SetPosition(0, cleat);
+            if (!design.squareSail)
+            {
+                o.sheet.SetPosition(1, o.boom.TransformPoint(new Vector3(0f, SailFoot, -SailWidth)));
+                continue;
+            }
+            var port = o.boom.TransformPoint(o.points[0]);
+            var starboard = o.boom.TransformPoint(o.points[SailAcross]);
+            o.sheet.SetPosition(1, (port - cleat).sqrMagnitude < (starboard - cleat).sqrMagnitude ? port : starboard);
+        }
     }
+
+    LineRenderer SheetOf(int mast) => mast >= 1 && mast - 1 < otherRigs.Count ? otherRigs[mast - 1].sheet : null;
 
     // The sail's cloth, each frame: held along the mast and its spars, and between them the wind
     // fills it. How full goes by the push on it for its size (it puffs out in a gust and falls slack
     // in a lull, a moment behind the wind); with no wind it hangs in folds; luffing, waves run back
     // through it from the mast; reefed, the yard comes down and there is less of it. For the eye
     // only: the push on the boat is Sail's own. A steady motion from the clock, nothing random (D2).
-    void ShapeSail(float dt)
+    void ShapeSail(float dt) => ShapeSail(Sail, sailMesh, sailPoints, boomVisual, yardVisual, ref sailFill, ref sailShiver, ref yardAhead, dt);
+
+    void ShapeSail(Sail sail, Mesh mesh, Vector3[] points, Transform boom, Transform yard, ref float fill, ref float shiver, ref float yardSide, float dt)
     {
-        if (sailMesh == null) return;
-        float set = Mathf.Max(Sail.set, 0.02f), wide = SailWidth, tall = SailHeight * set;
+        if (mesh == null || sail == null) return;
+        float set = Mathf.Max(sail.set, 0.02f), wide = SailWidth, tall = SailHeight * set;
         // The push across the sail, in the boom's frame, as a pressure (N/m^2): a fresh breeze fills it.
-        float across = Vector3.Dot(Force(), boomVisual.right);
-        float pressure = across / Mathf.Max(ClothArea * set, 0.1f);
+        float across = Vector3.Dot(sail.Force, boom.right);
+        float pressure = across / Mathf.Max(ClothArea / Masts * set, 0.1f);
         float want = Mathf.Sign(pressure) * Mathf.Clamp01(Mathf.Abs(pressure) / 22f);
-        if (MastBroken || Sail.set < 0.01f) want = 0f;
+        if (MastBroken || sail.set < 0.01f) want = 0f;
         float k = dt <= 0f ? 1f : 1f - Mathf.Exp(-dt / 0.22f);
-        sailFill = Mathf.Lerp(sailFill, want, k);
-        sailShiver = Mathf.Lerp(sailShiver, Sail.Luffing ? 1f : 0f, dt <= 0f ? 1f : 1f - Mathf.Exp(-dt / 0.3f));
-        float full = Mathf.Abs(sailFill), side = sailFill >= 0f ? 1f : -1f;
+        fill = Mathf.Lerp(fill, want, k);
+        shiver = Mathf.Lerp(shiver, sail.Luffing ? 1f : 0f, dt <= 0f ? 1f : 1f - Mathf.Exp(-dt / 0.3f));
+        float full = Mathf.Abs(fill), side = fill >= 0f ? 1f : -1f;
         float slack = 1f - full;
         float time = (float)(GameClock.Now % 1000.0);
-        float wind = Mathf.Clamp01(Sail.ApparentWind.magnitude / 12f);
+        float wind = Mathf.Clamp01(sail.ApparentWind.magnitude / 12f);
         bool square = design.squareSail;
         // A square sail's yard hangs on the mast's forward side, and the cloth with it: the mast is
         // behind the sail seen from ahead. Blown back against the mast (the wind from ahead: aback),
@@ -958,9 +986,9 @@ public class Boat : MonoBehaviour
         // (Which way along the sail's own x is toward the bow. Kept until the yard has properly swung
         // round: with the yard near fore and aft it is neither, and the cloth and the yard once jumped
         // from one side of the mast to the other and back every frame.)
-        float toBow = Vector3.Dot(boomVisual.right, transform.forward);
-        if (Mathf.Abs(toBow) > 0.2f) yardAhead = toBow > 0f ? 1f : -1f;
-        float ahead = yardAhead;
+        float toBow = Vector3.Dot(boom.right, transform.forward);
+        if (Mathf.Abs(toBow) > 0.2f) yardSide = toBow > 0f ? 1f : -1f;
+        float ahead = yardSide;
         float clear = square ? ahead * (MastWidth * 0.5f + 0.05f) : 0f;
         bool aback = square && side * ahead < 0f;
         // A square sail hangs from its yard with a loose foot; a fore-and-aft one is laced to its boom.
@@ -995,7 +1023,7 @@ public class Boat : MonoBehaviour
                 // Slack: it hangs in a few upright folds that sway.
                 x += slack * 0.035f * wide * free * Mathf.Sin(u * 9f + v * 1.3f + 0.9f * Mathf.Sin(time * 0.9f + v * 2f));
                 // Luffing: waves run through it, bigger toward the free edges.
-                x += sailShiver * wide * 0.07f * (0.3f + 0.7f * wind) * free * (Mathf.Sin(u * 11f - time * 17f + v * 2.5f) + 0.5f * Mathf.Sin(u * 19f - time * 29f - v * 4f));
+                x += shiver * wide * 0.07f * (0.3f + 0.7f * wind) * free * (Mathf.Sin(u * 11f - time * 17f + v * 2.5f) + 0.5f * Mathf.Sin(u * 19f - time * 29f - v * 4f));
                 // Full in a breeze: the free edge trembles.
                 float edge = square ? (1f - v) * (1f - v) : u * u * (1f - Mathf.Abs(2f * v - 1f) * 0.5f);
                 x += full * wind * wide * 0.012f * edge * Mathf.Sin((square ? u : v) * 14f - time * 21f + (square ? v : u) * 5f);
@@ -1011,16 +1039,13 @@ public class Boat : MonoBehaviour
                     float off = Mathf.Abs(2f * u - 1f);
                     x *= Mathf.Clamp01(off * 2.4f) * (0.6f + 0.4f * off);
                 }
-                sailPoints[j * (SailAcross + 1) + i] = new Vector3(x + clear, SailFoot + tall * v - droop + lift, -wide * along * drawn);
+                points[j * (SailAcross + 1) + i] = new Vector3(x + clear, SailFoot + tall * v - droop + lift, -wide * along * drawn);
             }
-        sailMesh.vertices = sailPoints;
-        sailMesh.RecalculateNormals();
-        sailMesh.RecalculateBounds();
-        if (yardVisual != null) yardVisual.localPosition = new Vector3(clear, SailFoot + tall, square ? 0f : -wide * 0.5f);
+        mesh.vertices = points;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        if (yard != null) yard.localPosition = new Vector3(clear, SailFoot + tall, square ? 0f : -wide * 0.5f);
     }
-
-    // The push on the sail now (world), smoothed by ShapeSail.
-    Vector3 Force() => Sail != null ? Sail.Force : Vector3.zero;
 
     float MastWidth => 0.08f * Mathf.Max(1f, design.beam * 0.4f);
     const float DeckIn = 0.82f;
@@ -1046,30 +1071,66 @@ public class Boat : MonoBehaviour
     float SailHeight => Mathf.Sqrt(design.sailArea / Masts) * (design.squareSail ? 1f : 1.25f);
     float SailWidth => ClothArea / Masts / Mathf.Max(SailHeight, 0.01f);
 
-    readonly List<(Transform rig, Transform boom, Transform yard, Transform pennant)> otherRigs = new();
+    sealed class OtherRig
+    {
+        public Transform rig, boom, yard, pennant;
+        public Mesh mesh;
+        public Vector3[] points;
+        public float fill, shiver, ahead = 1f;
+        public LineRenderer sheet;
+    }
+
+    readonly List<OtherRig> otherRigs = new();
+    readonly List<LineRenderer> otherSheets = new();
 
     void OtherRigs(Transform look)
     {
-        foreach (var o in otherRigs) if (o.rig != null) Gone(o.rig.gameObject);
+        foreach (var o in otherRigs)
+        {
+            if (o.rig != null) Gone(o.rig.gameObject);
+            if (o.mesh != null) Gone(o.mesh);
+        }
         otherRigs.Clear();
         if (rig == null) return;
         for (int m = 1; m < Masts; m++)
         {
             var copy = Instantiate(rig.gameObject, look).transform;
             copy.name = "Rig " + (m + 1);
-            copy.localPosition = rig.localPosition + new Vector3(0f, 0f, (m % 2 == 1 ? 1f : -1f) * ((m + 1) / 2) * design.mastSpread);
-            otherRigs.Add((copy, copy.Find("Boom"), copy.Find("Boom/Yard"), copy.Find("Pennant")));
+            copy.localPosition = rig.localPosition + new Vector3(0f, 0f, BoatStep.MastOffset(design, m));
+            var o = new OtherRig { rig = copy, boom = copy.Find("Boom"), yard = copy.Find("Boom/Yard"), pennant = copy.Find("Pennant"), sheet = m - 1 < otherSheets.Count ? otherSheets[m - 1] : null };
+            var cloth = copy.Find("Boom/Sail");
+            if (cloth != null && sailMesh != null)
+            {
+                o.mesh = Instantiate(sailMesh);
+                o.mesh.name = "Sail cloth " + (m + 1);
+                o.mesh.hideFlags = HideFlags.DontSave;
+                o.mesh.MarkDynamic();
+                o.points = (Vector3[])sailPoints.Clone();
+                cloth.GetComponent<MeshFilter>().sharedMesh = o.mesh;
+            }
+            otherRigs.Add(o);
         }
     }
 
     void FollowRigs()
     {
-        foreach (var o in otherRigs)
+        for (int i = 0; i < otherRigs.Count; i++)
         {
+            var o = otherRigs[i];
             if (o.rig == null) continue;
             o.rig.localRotation = rig.localRotation;
-            if (o.boom != null) o.boom.localRotation = boomVisual.localRotation;
-            if (o.yard != null && yardVisual != null) o.yard.localPosition = yardVisual.localPosition;
+            var own = MastCount > i + 1 ? SailOf(i + 1) : null;
+            if (o.boom != null && own != null && o.mesh != null)
+            {
+                float flutter = own.Luffing ? Mathf.Sin(GameClock.Time * 23f + i) * 2f + Mathf.Sin(GameClock.Time * 37f + i) * 1f : 0f;
+                o.boom.localRotation = Quaternion.Euler(0f, -(own.Boom + flutter), 0f);
+                ShapeSail(own, o.mesh, o.points, o.boom, o.yard, ref o.fill, ref o.shiver, ref o.ahead, GameClock.Step);
+            }
+            else
+            {
+                if (o.boom != null) o.boom.localRotation = boomVisual.localRotation;
+                if (o.yard != null && yardVisual != null) o.yard.localPosition = yardVisual.localPosition;
+            }
             if (o.pennant != null && pennant != null) o.pennant.localRotation = pennant.localRotation;
         }
     }
@@ -1259,6 +1320,22 @@ public class Boat : MonoBehaviour
 
             var halyard = AddHandle(look, Grip.Halyard, 0, new Vector3(0.12f, floor + 0.7f, design.mastForward));
             Part(halyard.transform, "Line", RopeLook, Vector3.zero, new Vector3(0.03f, 0.25f, 0.03f));
+            otherSheets.Clear();
+            for (int m = 1; m < Masts; m++)
+            {
+                float at = design.mastForward + BoatStep.MastOffset(design, m);
+                var sheet = AddHandle(look, Grip.Sheet, m, new Vector3((m % 2 == 1 ? 1f : -1f) * beamHalf * 0.5f, 0.05f, at - 1.6f));
+                Part(sheet.transform, "Cleat", trimMaterial, Vector3.zero, new Vector3(0.12f, 0.05f, 0.05f));
+                var line = sheet.gameObject.AddComponent<LineRenderer>();
+                line.sharedMaterial = RopeLook;
+                line.widthMultiplier = 0.02f;
+                line.positionCount = 2;
+                line.useWorldSpace = true;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                otherSheets.Add(line);
+                var raise = AddHandle(look, Grip.Halyard, m, new Vector3(0.12f, floor + 0.7f, at));
+                Part(raise.transform, "Line", RopeLook, Vector3.zero, new Vector3(0.03f, 0.25f, 0.03f));
+            }
         }
 
         if (!design.awash)
@@ -1392,7 +1469,7 @@ public class Boat : MonoBehaviour
         float now = PegPlan.Heading(transform.forward);
         steer = PegPlan.Steer(PegHeading, now, Body.angularVelocity.y * Mathf.Rad2Deg);
         foreach (var b in Root.Craft)
-            if (b.Sail != null) b.Sail.sheet = Mathf.MoveTowards(b.Sail.sheet, Helm.BestSheet(b.Sail), 40f * GameClock.PhysicsStep);
+            for (int m = 0; m < b.MastCount; m++) if (b.SailOf(m) != null) b.SailOf(m).sheet = Mathf.MoveTowards(b.SailOf(m).sheet, Helm.BestSheet(b.SailOf(m)), 40f * GameClock.PhysicsStep);
     }
 
     public bool HasSpare => spareSpar != null && Handles.Contains(spareSpar);

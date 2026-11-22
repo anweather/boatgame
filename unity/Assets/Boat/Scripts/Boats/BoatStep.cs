@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class BoatStep
 {
     public readonly Sail Sail;
+    public readonly Sail[] Sails;
     public readonly Oars Oars;
     public readonly Motor Motor;
     public readonly Anchor Anchor;
@@ -45,8 +46,14 @@ public sealed class BoatStep
         depthAt = at => seaHeightAt(at) - bedAt(new Vector2(at.x, at.z));
         Crew = crew;
         Bilge = new Bilge(d, hull);
-        Sail = new Sail(d);
-        Sail.area = sailArea;
+        Sails = new Sail[Mathf.Max(1, d.masts)];
+        for (int m = 0; m < Sails.Length; m++)
+        {
+            Sails[m] = new Sail(d);
+            Sails[m].area = sailArea / Sails.Length;
+            Sails[m].forward = d.mastForward + MastOffset(d, m);
+        }
+        Sail = Sails[0];
         MastStrength = d.MastStrength;
         Oars = new Oars(d);
         Motor = new Motor(d);
@@ -55,6 +62,13 @@ public sealed class BoatStep
     }
 
     public static float WaterlineOf(BoatDesign d) => -d.depth * 0.5f;
+
+    public static float MastOffset(BoatDesign d, int m) => m == 0 ? 0f : (m % 2 == 1 ? 1f : -1f) * ((m + 1) / 2) * d.mastSpread;
+
+    public void SetAll(float set)
+    {
+        foreach (var s in Sails) s.set = set;
+    }
 
     public void Fly(bool clear, float slam, float dt)
     {
@@ -99,10 +113,16 @@ public sealed class BoatStep
         Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
         Motor.Apply(body, seaHeightAt, Rudder.angle);
-        Sail.Spilled = !manned;
-        Sail.Apply(body, windAt(body.Position), dt);
+        var wind = windAt(body.Position);
+        float pushed = 0f;
+        foreach (var s in Sails)
+        {
+            s.Spilled = !manned;
+            s.Apply(body, wind, dt);
+            pushed = Mathf.Max(pushed, s.Force.magnitude);
+        }
 
-        float bending = MastBroken ? 0f : Sail.Force.magnitude * design.MastArm;
+        float bending = MastBroken ? 0f : pushed * design.MastArm;
         mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
         MastStrain = MastStrength > 0f ? mastLoad / MastStrength : 0f;
         return !MastBroken && MastStrain >= 1f;
@@ -124,15 +144,18 @@ public sealed class BoatStep
     public void BreakMast()
     {
         MastBroken = true;
-        Sail.area = 0f;
+        foreach (var s in Sails) s.area = 0f;
         mastLoad = 0f;
     }
 
     public void StepMast(float area)
     {
         MastBroken = false;
-        Sail.area = area;
-        Sail.set = 0f;
+        foreach (var s in Sails)
+        {
+            s.area = area / Sails.Length;
+            s.set = 0f;
+        }
         mastLoad = 0f;
     }
 }

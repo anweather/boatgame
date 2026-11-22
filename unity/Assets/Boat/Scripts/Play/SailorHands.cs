@@ -45,13 +45,19 @@ public partial class Sailor
                     anchored = true;
                     break;
                 case Grip.Sheet:
-                    sail.sheet = Mathf.Clamp(sail.sheet + move.y * 30f * GameClock.Step, sail.minBoom, sail.maxBoom);
+                {
+                    var own = boat.SailOf(h.side);
+                    own.sheet = Mathf.Clamp(own.sheet + move.y * 30f * GameClock.Step, own.minBoom, own.maxBoom);
                     anchored = true;
                     break;
+                }
                 case Grip.Halyard:
-                    sail.set = Mathf.Clamp01(sail.set + move.y * 0.35f * GameClock.Step);
+                {
+                    var own = boat.SailOf(h.side);
+                    own.set = Mathf.Clamp01(own.set + move.y * 0.35f * GameClock.Step);
                     anchored = true;
                     break;
+                }
                 case Grip.Bucket:
                     Bailing = Mathf.Abs(move.y) > 0.3f;
                     break;
@@ -241,10 +247,12 @@ public partial class Sailor
         }
     }
 
-    public bool TestGrab(int i, Grip grip)
+    public bool TestGrab(int i, Grip grip) => TestGrab(i, grip, int.MinValue);
+
+    public bool TestGrab(int i, Grip grip, int side)
     {
         if (boat == null || Holding[i] != null) return false;
-        var h = boat.Handles.Find(x => x.grip == grip && x.HeldBy == null && System.Array.IndexOf(Holding, x) < 0);
+        var h = boat.Handles.Find(x => x.grip == grip && (side == int.MinValue || x.side == side) && x.HeldBy == null && System.Array.IndexOf(Holding, x) < 0);
         if (h == null) return false;
         Grab(i, h);
         scripted.TakeHold(null, scripted.move);

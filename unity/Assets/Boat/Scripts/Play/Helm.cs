@@ -92,8 +92,8 @@ public class Helm : MonoBehaviour
             row += (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
             steer += (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
             trim += (kb.eKey.isPressed ? 1f : 0f) - (kb.qKey.isPressed ? 1f : 0f);
-            if (kb.rKey.wasPressedThisFrame) boat.Sail.set = Mathf.Min(1f, boat.Sail.set < 0.01f ? 0.5f : 1f);
-            if (kb.fKey.wasPressedThisFrame) boat.Sail.set = boat.Sail.set > 0.75f ? 0.5f : 0f;
+            if (kb.rKey.wasPressedThisFrame) boat.SetSails(Mathf.Min(1f, boat.Sail.set < 0.01f ? 0.5f : 1f));
+            if (kb.fKey.wasPressedThisFrame) boat.SetSails(boat.Sail.set > 0.75f ? 0.5f : 0f);
             if (kb.spaceKey.wasPressedThisFrame) autoTrim = !autoTrim;
             if (kb.backspaceKey.wasPressedThisFrame) Reset(current);
             Weather(kb);
@@ -104,8 +104,8 @@ public class Helm : MonoBehaviour
             row += stick.y;
             steer += stick.x;
             trim += (pad.rightShoulder.isPressed ? 1f : 0f) - (pad.leftShoulder.isPressed ? 1f : 0f);
-            if (pad.dpad.up.wasPressedThisFrame) boat.Sail.set = Mathf.Min(1f, boat.Sail.set < 0.01f ? 0.5f : 1f);
-            if (pad.dpad.down.wasPressedThisFrame) boat.Sail.set = boat.Sail.set > 0.75f ? 0.5f : 0f;
+            if (pad.dpad.up.wasPressedThisFrame) boat.SetSails(Mathf.Min(1f, boat.Sail.set < 0.01f ? 0.5f : 1f));
+            if (pad.dpad.down.wasPressedThisFrame) boat.SetSails(boat.Sail.set > 0.75f ? 0.5f : 0f);
             if (pad.buttonSouth.wasPressedThisFrame) autoTrim = !autoTrim;
         }
         bool motor = boat.design.motorPush > 0f;
@@ -114,9 +114,12 @@ public class Helm : MonoBehaviour
         boat.steer = Mathf.Clamp(steer, -1f, 1f);
         boat.bailing = bail ? 1 : 0;
 
-        var sail = boat.Sail;
-        if (autoTrim) sail.sheet = Mathf.MoveTowards(sail.sheet, BestSheet(sail), 40f * GameClock.Step);
-        else sail.sheet = Mathf.Clamp(sail.sheet + trim * 30f * GameClock.Step, sail.minBoom, sail.maxBoom);
+        for (int m = 0; m < boat.MastCount; m++)
+        {
+            var sail = boat.SailOf(m);
+            if (autoTrim) sail.sheet = Mathf.MoveTowards(sail.sheet, BestSheet(sail), 40f * GameClock.Step);
+            else sail.sheet = Mathf.Clamp(sail.sheet + trim * 30f * GameClock.Step, sail.minBoom, sail.maxBoom);
+        }
     }
 
     // What a good crew would trim to: the sail about 20 degrees off the apparent wind.

@@ -127,9 +127,14 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   ballast low (its centre of mass 0.05 m over the bottom), a 1.3 m keel, a deck 0.45 m under the gunwale that the crew
   stand on and the handles sit on (`BoatDesign.deckBelow`, `Sailor.Floor`; drawn as the hull's lid brought down and in,
   `Boat.DeckUp`; 0 on every other boat), three masts (`BoatDesign.masts`, `mastSpread` 6 m apart) and 300 m2 of
-  square sail. The sail's physics is one `Sail` of the whole area at the middle mast; the other two rigs are copies of
-  its look (`Boat.OtherRigs`, `FollowRigs`: each mast's yard, cloth and pennant as the middle one's, its own sail a
-  third of the area). One sheet and one halyard work all three. In the scene stowed (`OwnRafts.ship`, made by the
+  square sail. Each mast has its own `Sail`, a third of the area at its own mast (`BoatStep.Sails`, `MastOffset`; `Sail`
+  is the middle one's, `Boat.SailOf(m)`, `SetSails`), its own sheet and halyard (the handles' `side` is the mast: 0 the
+  middle, 1 the fore, 2 the aft; the fore's sheet to starboard, the aft's to port, each 1.6 m aft of its mast) and its own
+  drawn cloth, yard and sheet line (`Boat.OtherRigs`, `FollowRigs`; only the pennant follows the middle one's). The mast's
+  strain is the most any one sail pushes. Shared per mast (`NetBoat.rig`, `rig2`, `rig3`; `TrimRpc` names the mast); the
+  autopilot, the peg and the debug helm trim every sail. B256, `polar.mjs Ship --wind 2 --masts n` (fresh wind, knots
+  from 40 to 180 degrees off it): one sail 2.8 to 5.7; two (the middle and the fore) 5.4 to 7.4, and it pulls off its
+  course upwind (the fore sail pushes the bow away); all three 6.6 to 10.4 (before B256 8.1 to 9.3). In the scene stowed (`OwnRafts.ship`, made by the
   builder, shared as any boat by `NetBoat`); the menu's Debug page lays it off the dock's head on water 2.5 m deep
   over its keel and boards you (`OwnRafts.ShipForMe`, `LayShip`, `OwnRaftPlan.ShipOff`, host or alone). The dock's bell
   would bring it to the berth first (`OwnRafts.Brings`) once `OwnRafts.ShipUnlocked` is set, which it is not: the berth
