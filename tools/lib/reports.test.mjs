@@ -18,6 +18,13 @@ test('a report line gives the clock, the raft, its rudder and the players seen',
   assert.equal(row.voice, null);
 });
 
+test('a moment across a jump of the raft is left out, not read as the two far apart (T38)', () => {
+  const row = (clock, x) => `clock=${clock} player 1 player 2 | Log raft at (${x},0.50,0.00) water=0.40 heading=0 rudder=0 roll=0.0 blade=0.0`;
+  const host = [row('10.90', '0.00'), row('11.90', '0.50'), row('12.88', '429.50'), row('13.88', '430.00')].join('\n');
+  const client = [row('11.51', '0.30'), row('12.51', '429.30'), row('13.51', '429.80')].join('\n');
+  assert.equal(reports.compare(host, client).lines[0], '2 moments compared: the raft at most 0.01 m apart, its height over its own water at most 0.00 m apart; 1 across a jump of the raft left out');
+});
+
 test('CRLF lines read the same as LF ones', () => {
   const line = 'clock=1.00 | Log raft at (1.00,0.00,2.00) water=0.10 heading=5 rudder=-35 roll=0.0 blade=-35.0';
   assert.deepEqual(reports.raftRows(`${line}\r\n${line}\r\n`), reports.raftRows(`${line}\n${line}\n`));

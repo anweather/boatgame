@@ -36,19 +36,32 @@ export function lastBlade(text) {
   return last;
 }
 
+export const JumpSpeed = 25;
+
+function jumped(a, b) {
+  return !!a && b.clock > a.clock && Math.hypot(b.raft[0] - a.raft[0], b.raft[2] - a.raft[2]) / (b.clock - a.clock) > JumpSpeed;
+}
+
+function jumpsAt(rows, clock) {
+  for (let i = 0; i + 1 < rows.length; i++)
+    if (rows[i].clock <= clock && clock <= rows[i + 1].clock) return jumped(rows[i], rows[i + 1]);
+  return false;
+}
+
 export function compare(hostText, clientText) {
   const host = raftRows(hostText), client = raftRows(clientText);
   if (!host.length || !client.length) return { ok: false, lines: [`no report from ${host.length ? 'the joiner' : 'the host'}`] };
   const lines = [];
-  let worst = 0, floats = 0, n = 0;
-  for (const c of client) {
+  let worst = 0, floats = 0, n = 0, jumps = 0;
+  for (const [k, c] of client.entries()) {
     const h = lerpAt(host, c.clock, (a, b, t) => a.raft.map((x, i) => x + (b.raft[i] - x) * t));
     if (h === null || c.players < 2) continue;
+    if (jumpsAt(host, c.clock) || jumped(client[k - 1], c)) { jumps++; continue; }
     n++;
     worst = Math.max(worst, Math.hypot(c.raft[0] - h[0], c.raft[2] - h[2]));
     floats = Math.max(floats, Math.abs((c.raft[1] - c.raft[3]) - (h[1] - h[3])));
   }
-  lines.push(`${n} moments compared: the raft at most ${f(worst, 2)} m apart, its height over its own water at most ${f(floats, 2)} m apart`);
+  lines.push(`${n} moments compared: the raft at most ${f(worst, 2)} m apart, its height over its own water at most ${f(floats, 2)} m apart${jumps ? `; ${jumps} across a jump of the raft left out` : ''}`);
   lines.push(`host sees ${host.at(-1).players} players, client sees ${client.at(-1).players}`);
   lines.push(`the host's rudder with the joiner at the tiller: ${Math.trunc(host.at(-1).raft[5])} degrees (35 is hard over)`);
   const hb = lastBlade(hostText), cb = lastBlade(clientText);
