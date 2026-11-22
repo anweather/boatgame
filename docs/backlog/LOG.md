@@ -7925,3 +7925,29 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the third copy's own `-net-test-own` and the moored mode together leave the joiner's raft, cast
   off and towed by the host, seen with no crew by the third copy as it sails off (a boat away from the dock is no
   longer watched).
+
+## T43 Golden views: the look the user approved, compared each night and each batch (2026-11-22, the PC)
+
+- `tools/golden-views.txt`: 24 views, seed 1, the shared clock held at 2400 s: the horizon with another player in
+  front at noon and sunset, the palms at noon and sunset, the dock at noon and night, the village from the hill,
+  inside a hut, the raft's deck with the sail up, the low sun, dawn, the night sky north, the sky overhead, a grey
+  day, a fog bank, a storm's edge, the home island, the village and the forest and wreck islands from the sea, the
+  forest island's trees, the beach sand, the whitecaps at wind 4, another player beside you on the dock.
+- `tools/golden.mjs take|compare|sheet|approve` (`golden.py`): taken in the Editor in about 4 min as 640-wide JPEGs;
+  compared by region (sky, horizon band, below, the near thing's box) as CIE76 delta E on a picture 320 wide; a
+  region moves past a mean of 3.5 or a 95th percentile of 14 (times a view's `loose`); a heat map beside each.
+- Proved: two takes of the tip agree, every view; a fog bank laid over every view (`--tamper fog`) moves 22 of 24
+  (not the fog bank's own view or the beach sand looked down at); the palm nearest the dock moved 4 m (`--tamper
+  palm`) moves only the two palm views.
+- The goldens are not approved: the take is in `docs/backlog/pictures/T43/golden-views-to-approve.jpg` for the user;
+  `docs/golden/` stays empty until then, and a view with no approved picture waits (`WAITS`) and fails nothing.
+- The 0.0.10 problems where they show in the sheet: the grey day and the fog bank close in (B242); the horizon behind
+  the other player (B239; too small to see at this size, the `horizon` guard measures it); the whitecaps view shows
+  round white blots on the sea near the eye (spray specks? not looked into).
+- The batch-merge skill and the backlog's check layers name it: once a batch, a view that moved goes in the log with
+  its compare picture.
+- Layers: lint; the tools' tests; the takes above.
+- Not proved: that the user agrees each view is right (the sheet waits on them); the raft's deck view needed a spare
+  raft (Own raft 1) and `loose` 2.5: the scene's raft lost its mast in one take of two.
+- For the user: approve the sheet (or name the views to change); then `node tools/golden.mjs approve all` from the
+  same take.

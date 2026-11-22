@@ -23,7 +23,11 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
    rebasing or merging each in and resolving conflicts. A batch takes no new branch once its checks start.
 2. Run the slow layers on the whole, once: compile, the Editor's suite (`tests.mjs`), `dotnet test core`
    and its long set, lint, the quick and the full scripted runs, two players (`build.mjs`, `net.mjs`) when
-   any task touches play, saves or the network. Frame rate stays per task.
+   any task touches play, saves or the network, the guards (`node tools/guards.mjs`, T44) and the golden views
+   (`node tools/golden.mjs take`, then `compare`, T43). Frame rate stays per task. A guard that failed on the tip
+   before the batch (a problem not yet fixed) is no regression; one that passed and now fails is. A golden view
+   that moved is named in the log with its compare picture (`unity/Builds/golden/take/compare/<view>-compare.jpg`,
+   the approved, the taken and where they differ), meant or not; only the user approves a new golden picture.
 3. **All pass:** push the lot (fetch and rebase first; after a rebase over another machine's merge, compile
    and the quick run again only if game code came in), set each task `done`.
 4. **A regression: bisect.** Find the first task's commit where the failing check fails (`git bisect run`

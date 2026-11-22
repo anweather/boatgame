@@ -24,6 +24,7 @@ from there.
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
 | `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
 | `guards.mjs` | each playtest problem and each kept proof as a pass or a fail with a number (below, T44) | about 25 min |
+| `golden.mjs take`, then `compare` | the look against the pictures the user approved (below, T43) | about 4 min |
 
 The rest, each in its area's file:
 
@@ -312,6 +313,26 @@ PC too, not only on the Mac).
   playtest finds its thing broken.
 - When B255 replaces the moored rafts with the bell post's raft, `moored` still watches whatever lies at the dock,
   but its "taken by a joiner" part follows `net.mjs`'s moored mode and must follow that mode's replacement.
+
+## The golden views (T43)
+
+A fixed set of views, each with a picture the user approved, compared every night and in each batch.
+`tools/golden-views.txt` names them (a place by the dock, the hill, a hut, the raft's deck, a palm, the forest and
+wreck islands; an hour; a weather as `sky.mjs`'s, `wind=` for the sea, `loose=` for a view that moves by itself;
+another player in front or beside; the near thing's box). `node tools/golden.mjs take [folder]` takes them all in
+Play mode in the open Editor (seed 1, the shared clock held at 2400 s) as 640-wide JPEGs (about 4 min);
+`compare [folder]` sets each beside `docs/golden/<view>.jpg` by region (the sky, the horizon's band, the sea or
+ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
+`tools/golden.py`): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
+view's approved, taken and heat map side by side in `<folder>/compare/`; it exits 1 when any moved (a view with no
+approved picture yet waits, `WAITS`, and fails nothing); `--golden
+<folder>` compares two takes. `sheet [folder] <out.jpg>` lays a take out for the user. `approve <view|all>
+[folder]` copies the taken one into `docs/golden/`: **only after the user has seen and approved it** (a builder
+never approves its own). Two takes of one tip agree (2026-11-22: every region within its limit, the worst the whitecaps'
+sea, a 95th percentile of 18.4 under its `loose` 1.6); `take --tamper fog` (a fog bank over every view) moved 22 of the
+24 (not the fog bank's own view, nor the beach sand looked down at), `--tamper palm` (the palm nearest the dock moved
+4 m) only the two palm views. A batch runs `take` then `compare` once (the batch-merge skill): a view that moved is
+named in the log with its compare picture, before and after.
 
 ## The tests
 
