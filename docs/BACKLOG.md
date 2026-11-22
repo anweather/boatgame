@@ -73,11 +73,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B245 | No slowing in grass, barely uphill (at most 5%); no grass on the path (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B245-walking-slowed-at-most-15-percent.md` |
 | B240 | Jump off the boat freely: a dive in deep water, else a hop off; the deck edge holds you a little (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B240-jump-overboard-only-in-deep-water.md` |
 | B243 | A flying mode for getting around, from the debug menu (the user, 0.0.10) | S | done | builder (mac) | B249 |  | `docs/backlog/B243-a-flying-mode.md` |
-| B244 | A third-person view, from the menu (the user, 0.0.10) | M | ready | builder (mac) | B249 |  | `docs/backlog/B244-a-third-person-view.md` |
+| B244 | A third-person view, from the menu (the user, 0.0.10) | M | doing | builder (mac) | B249 |  | `docs/backlog/B244-a-third-person-view.md` |
 | T45 | The Editor tests leave the log clean: the kit uses DestroyImmediate out of Play mode (found by the errors guard) | S | doing | builder (pc) |  |  | `docs/backlog/T45-tests-that-leave-the-log-clean.md` |
-| T46 | footing.mjs running line reads 0.84 on open ground: what does the run hit (found by B245) | S | ready | builder (mac) |  |  | `docs/backlog/T46-footing-s-running-line.md` |
+| T46 | footing.mjs running line reads 0.84 on open ground: what does the run hit (found by B245) | S | doing | builder (mac) |  |  | `docs/backlog/T46-footing-s-running-line.md` |
 | B250 | No error at Play start from Sky.NightSky in OnEnable (found by the Mac batch) | S | doing | builder (pc) |  |  | `docs/backlog/B250-no-errors-at-play-start.md` |
-| T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | ready | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |
+| T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | doing | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |
 | B75 | Picking up the mast and where it goes are obvious: the aim ring finds it where it lies; holding it, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
 | B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
 | B79 | Jump between the dock and the boat: a jump onto the dock from aboard, a real jump off the dock, never a dive into the dock (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B79-jump-between-dock-and-boat.md` |
