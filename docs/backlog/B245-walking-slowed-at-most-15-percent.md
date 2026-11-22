@@ -17,3 +17,10 @@ Maybe at most 15%. Also the road sometimes has grass over it that slows us down.
 
 - The speeds before and after on each ground; a picture of the path clear.
 - The check layers the change touches.
+
+## Changed by the user (2026-11-22): no slowing at all
+
+The user: "Let's dial that all the way back on the speed so it's just normal speed. You don't slow down in grass.
+You don't slow down going up a hill. Maybe very slightly going up a hill... I don't want it to be this annoying
+problem." Grass: no slowing. Uphill: at most about 5% slower on the steepest part of the path; downhill and across
+the slope: normal. Grass still off the path.

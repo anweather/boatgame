@@ -18,3 +18,10 @@ Three players crowded a raft; they want a ship with room and speed.
 
 - A film of the net tool's players sailing it; its speed against the raft's and the canoe's.
 - The check layers the change touches; the two-player runs.
+
+## Why, from the user (2026-11-22)
+
+"You can see an island in the distance and you can't get to it... it's not tractable. The raft is intended to
+not really go anywhere; it's the thing you use until you get the better boat. The bigger boat will move faster."
+The raft stays as it is. The ship is what makes the far islands reachable: from the village to the forest island
+in a fair wind in about 5 to 10 minutes; say the time it takes in each point of sail.
