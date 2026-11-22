@@ -1,0 +1,142 @@
+// The nightly run's report (T42, tools/nightly.mjs): the night's name, which commits count as changes, and the page made from a night's folder against the last night's: what failed first, the guards' numbers against last night's, each stop's film beside last night's, the golden views that moved, two players, the frame rate, the errors in every log, the commits since; and the one line for summary.md.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { exceptions } from '../guards/errors.mjs';
+import { compare as compareGuards } from './guard.mjs';
+
+export function nightOf(d, taken = () => false) {
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return taken(day) ? `${day}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}` : day;
+}
+
+export const gitChanges = (log) => log.split(/\r?\n/).filter((l) => l.trim());
+
+const readJson = (f, d = null) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return d; } };
+const read = (f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } };
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const rel = (from, to) => path.relative(from, to).split(path.sep).join('/');
+
+export function benchRows(csv) {
+  const lines = csv.split(/\r?\n/).filter((l) => l && !l.startsWith('#'));
+  if (!lines.length) return {};
+  const keys = lines[0].split(',');
+  const fi = keys.indexOf('fps');
+  return Object.fromEntries(lines.slice(1).map((l) => l.split(',')).filter((r) => r[0]).map((r) => [r[0], Number(r[fi])]));
+}
+
+export function benchDrops(now, before, share = 0.07) {
+  return Object.entries(now).filter(([v, fps]) => before[v] && fps < before[v] * (1 - share)).map(([v, fps]) => ({ view: v, fps, before: before[v] }));
+}
+
+function logs(folder) {
+  const found = [];
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.log$/.test(e.name) && e.name !== 'nightly.log') found.push(p); } };
+  if (existsSync(folder)) walk(folder);
+  return found;
+}
+
+export function nightData({ out, before, night, tip, steps, minutes }) {
+  const guards = readJson(path.join(out, 'guards', 'guards.json'), { results: [] }).results;
+  const lastGuards = before ? readJson(path.join(before, 'guards', 'guards.json'), { results: [] }).results : [];
+  const golden = readJson(path.join(out, 'golden', 'compare', 'compare.json'), { results: [] }).results;
+  const stops = readJson(path.join(out, 'films', 'stops.json'), []);
+  const bench = benchRows(read(path.join(out, 'bench.csv')));
+  const lastBench = before ? benchRows(read(path.join(before, 'bench.csv'))) : {};
+  const errorLogs = logs(out).map((f) => ({ file: f, found: exceptions(read(f)) })).filter((x) => x.found.length);
+  const net = Object.fromEntries(Object.entries(steps).filter(([k]) => k.startsWith('net-')).map(([k, v]) => [k.slice(4), v.code]));
+  return {
+    night, tip, minutes: Math.round(minutes),
+    build: steps.build ? steps.build.code === 0 : null,
+    guards: compareGuards(guards, lastGuards),
+    golden,
+    stops,
+    net,
+    bench, lastBench, drops: benchDrops(bench, lastBench),
+    errors: errorLogs,
+    steps: Object.fromEntries(Object.entries(steps).map(([k, v]) => [k, { code: v.code, minutes: Math.round(v.minutes * 10) / 10 }])),
+  };
+}
+
+export function failures(n) {
+  const f = [];
+  if (n.build === false) f.push('the build failed');
+  for (const g of n.guards.filter((x) => !x.pass)) f.push(`guard ${g.name}${g.task ? ` (${g.task})` : ''}${g.change === 'broke' ? ', broken since last night' : ''}: ${g.error ? `could not be measured: ${g.error}` : `${g.value}${g.unit ? ` ${g.unit}` : ''}`}`);
+  for (const v of n.golden.filter((x) => !x.pass)) f.push(`golden view ${v.name} moved${v.moved ? ` (${v.moved.join(', ')})` : v.missing ? ` (no ${v.missing} picture)` : ''}`);
+  for (const [m, code] of Object.entries(n.net)) if (code !== 0) f.push(`two players, ${m}: did not agree`);
+  for (const d of n.drops) f.push(`frame rate ${d.view}: ${d.fps.toFixed(0)} fps against ${d.before.toFixed(0)} last night`);
+  for (const s of n.stops.filter((x) => x.error)) f.push(`playthrough stop ${s.name}: ${s.error}`);
+  const errs = n.errors.reduce((a, e) => a + e.found.length, 0);
+  if (errs) f.push(`${errs} errors of ours in the logs`);
+  for (const [k, s] of Object.entries(n.steps)) if (s.code !== 0 && !['guards', 'golden'].includes(k) && !k.startsWith('net-')) f.push(`step ${k} ended ${s.code}`);
+  return f;
+}
+
+export function summaryLine(n, out) {
+  const f = failures(n);
+  const failedGuards = n.guards.filter((g) => !g.pass).map((g) => g.name);
+  const moved = n.golden.filter((g) => !g.pass).map((g) => g.name);
+  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; golden views ${moved.length ? `moved: ${moved.join(', ')}` : 'as approved'}; two players ${Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : 'held'}; ${path.join(out, 'index.html')}`;
+}
+
+function video(src) {
+  return src ? `<video src="${esc(src)}" controls muted loop preload="none"></video>` : '<div class="none">no film</div>';
+}
+
+export function report({ out, before, night, tip, commits, steps, minutes }) {
+  const n = nightData({ out, before, night, tip, steps, minutes });
+  const f = failures(n);
+  const lastStops = before ? readJson(path.join(before, 'films', 'stops.json'), []) : [];
+  const lastOf = (name) => lastStops.find((s) => s.name === name);
+  const guardRows = n.guards.map((g) => `<tr class="${g.pass ? 'pass' : 'fail'}"><td>${g.pass ? 'PASS' : 'FAIL'}</td><td>${esc(g.name)}</td><td>${esc(g.task ?? '')}</td><td>${esc(g.what)}</td><td>${g.error ? `could not be measured: ${esc(g.error)}` : `${esc(typeof g.value === 'number' ? +g.value.toFixed(3) : g.value)} ${esc(g.unit ?? '')}`}</td><td>${esc(g.max !== undefined ? `at most ${g.max}` : g.min !== undefined ? `at least ${g.min}` : '')}</td><td>${esc(g.before !== undefined ? +Number(g.before).toFixed(3) : '')} ${g.change === 'broke' ? '<b>broke</b>' : g.change === 'mended' ? '<b>mended</b>' : ''}</td><td>${g.film ? (/\.mp4$/.test(g.film) ? video(rel(out, g.film)) : `<a href="${esc(rel(out, g.film))}">pictures</a>`) : ''}</td></tr><tr class="lines"><td></td><td colspan="7">${(g.lines ?? []).map(esc).join('<br>')}</td></tr>`).join('\n');
+  const stopRows = n.stops.map((s) => {
+    const l = lastOf(s.name);
+    const lastSrc = (file) => (l && file && before ? rel(out, path.join(before, 'films', file)) : null);
+    return `<tr><td>${esc(s.name)}${s.error ? `<br><span class="fail">${esc(s.error)}</span>` : ''}</td><td>${video(s.eyes && `films/${s.eyes}`)}${video(s.beside && `films/${s.beside}`)}</td><td>${video(lastSrc(l?.eyes))}${video(lastSrc(l?.beside))}</td></tr>`;
+  }).join('\n');
+  const goldenRows = n.golden.filter((g) => !g.pass).map((g) => `<div class="view"><b>${esc(g.name)}</b> moved: ${esc((g.moved ?? []).join(', ') || g.missing)}<br>${existsSync(path.join(out, 'golden', 'compare', `${g.name}-compare.jpg`)) ? `<img src="golden/compare/${esc(g.name)}-compare.jpg">` : ''}</div>`).join('\n');
+  const benchRowsHtml = Object.entries(n.bench).map(([v, fps]) => `<tr><td>${esc(v)}</td><td>${fps.toFixed(0)}</td><td>${n.lastBench[v] ? n.lastBench[v].toFixed(0) : ''}</td><td>${n.lastBench[v] ? `${(((fps / n.lastBench[v]) - 1) * 100).toFixed(1)}%` : ''}</td></tr>`).join('\n');
+  const netRows = Object.entries(n.net).map(([m, code]) => `<tr class="${code === 0 ? 'pass' : 'fail'}"><td>${esc(m)}</td><td>${code === 0 ? 'agree' : 'NOT agreeing'}</td><td><a href="net-${esc(m)}.log">log</a></td></tr>`).join('\n');
+  const errRows = n.errors.map((e) => `<tr><td>${esc(rel(out, e.file))}</td><td>${e.found.length}</td><td>${esc(e.found[0])}</td></tr>`).join('\n');
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nightly ${esc(night)}</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --fg: #1c1c1c; --muted: #666; --fail: #b3261e; --pass: #2e7d32; --line: #ddd; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161616; --fg: #e8e8e8; --muted: #999; --fail: #ff8a80; --pass: #81c784; --line: #333; } }
+body { background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 1400px; }
+h1 { font-size: 22px; } h2 { font-size: 18px; margin-top: 28px; border-bottom: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+.fail, tr.fail td:first-child { color: var(--fail); font-weight: 600; } tr.pass td:first-child { color: var(--pass); }
+tr.lines td { color: var(--muted); font-size: 13px; border-bottom: none; }
+video { width: 320px; max-width: 45vw; margin: 2px; background: #000; } img { max-width: 100%; }
+.none { color: var(--muted); display: inline-block; width: 320px; } ul.fail li { color: var(--fail); } .muted { color: var(--muted); }
+</style></head><body>
+<h1>Nightly ${esc(night)}</h1>
+<p>${esc(tip.slice(0, 7))} on u1-sailing-test, ${n.minutes} min${before ? `; against <a href="${esc(rel(out, path.join(before, 'index.html')))}">${esc(path.basename(before))}</a>` : '; the first night'}.</p>
+<h2>What failed</h2>
+${f.length ? `<ul class="fail">${f.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>Nothing.</p>'}
+<h2>Commits since last night</h2>
+<pre>${esc(commits || '(none)')}</pre>
+<h2>Guards</h2>
+<table><tr><th></th><th>guard</th><th>task</th><th>what</th><th>tonight</th><th>limit</th><th>last night</th><th>film</th></tr>
+${guardRows}</table>
+<h2>The playthrough: tonight, and last night</h2>
+<table><tr><th>stop</th><th>tonight (eyes, beside)</th><th>last night</th></tr>
+${stopRows}</table>
+<h2>Golden views</h2>
+<p>${n.golden.filter((g) => g.pass && !g.unapproved).length} of ${n.golden.length} as approved${n.golden.some((g) => g.unapproved) ? `, ${n.golden.filter((g) => g.unapproved).length} waiting for the user to approve their first picture` : ''}. <a href="golden/">all tonight's</a></p>
+${goldenRows}
+<h2>Two players</h2>
+<table>${netRows}</table>
+<h2>Frame rate (2560x1440, one round)</h2>
+<table><tr><th>view</th><th>fps tonight</th><th>last night</th><th>change</th></tr>
+${benchRowsHtml}</table>
+<p class="muted">One round, not the median of three: a drop over 7% is named above, to be measured again before it is believed.</p>
+<h2>Errors in the logs</h2>
+${errRows ? `<table><tr><th>log</th><th>ours</th><th>first</th></tr>${errRows}</table>` : '<p>None of ours.</p>'}
+<h2>Steps</h2>
+<table>${Object.entries(n.steps).map(([k, s]) => `<tr><td>${esc(k)}</td><td>exit ${s.code}</td><td>${s.minutes} min</td></tr>`).join('')}</table>
+<p class="muted"><a href="nightly.log">nightly.log</a></p>
+</body></html>
+`;
+  return { html, night: { ...n, failures: f } };
+}

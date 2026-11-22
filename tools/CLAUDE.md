@@ -25,6 +25,8 @@ from there.
 | `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
 | `guards.mjs` | each playtest problem and each kept proof as a pass or a fail with a number (below, T44) | about 25 min |
 | `golden.mjs take`, then `compare` | the look against the pictures the user approved (below, T43) | about 4 min |
+| `playthrough.mjs <folder>` | films of the problem areas, from one's own eyes and from beside (below, T42) | about 6 min |
+| `nightly.mjs` | all of it, unattended at 03:00 in its own clone, a report a night (below, T42) | about 75 min |
 
 The rest, each in its area's file:
 
@@ -333,6 +335,26 @@ sea, a 95th percentile of 18.4 under its `loose` 1.6); `take --tamper fog` (a fo
 24 (not the fog bank's own view, nor the beach sand looked down at), `--tamper palm` (the palm nearest the dock moved
 4 m) only the two palm views. A batch runs `take` then `compare` once (the batch-merge skill): a view that moved is
 named in the log with its compare picture, before and after.
+
+## The nightly run (T42)
+
+`node tools/nightly.mjs` runs on the PC at 03:00, started by Windows Task Scheduler (`node tools/nightly-install.mjs
+install [--at 03:00] | show | remove | run`: a task "Boatgame nightly", while the user is logged on, through
+`C:\Users\Andrew\Nightly\nightly.cmd`, which carries the PATH of the shell that installed it). It works in its own
+clone, `C:\Users\Andrew\Nightly\boatgame` (never a builder's; the robot figure copied in; its `Library` kept from
+night to night), and only when `origin/u1-sailing-test` has commits since the last night outside `docs/` (else a
+line "no changes, skipped" in the summary; `--force` runs it anyway). It waits up to an hour for the graphics lock
+(a builder's work) or skips the night and says so; then resets the clone to the tip, opens its own Editor, builds,
+and runs the guards, the playthrough (`tools/playthrough.mjs <folder>`: fifteen stops through the problem areas,
+each filmed from one's own eyes and from beside), the golden views, two players (`net.mjs` plain, moored and hands),
+one round of the frame rate, and counts the errors of ours in every log; each step has a deadline, and it closes its
+Editor and every game it started. A report a night in `C:\Users\Andrew\Nightly\<date>\index.html`: what failed
+first, the guards against last night's, each stop's films beside last night's, the golden views that moved, two
+players, the frame rate against last night's, the errors, the commits since. A line a night in
+`C:\Users\Andrew\Nightly\summary.md`. `lib/nightly.mjs` makes the page (`lib/nightly.test.mjs`).
+
+- **The curator, each morning:** read the summary's last line; for each failure open the report, make a task of it
+  (a guard that broke names its task; a stop's film shows what happened) and send the user the failing stops' films.
 
 ## The tests
 

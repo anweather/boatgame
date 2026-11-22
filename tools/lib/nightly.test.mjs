@@ -1,0 +1,49 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { nightOf, gitChanges, benchRows, benchDrops, report, summaryLine } from './nightly.mjs';
+import { cmdFile } from '../nightly-install.mjs';
+
+test("a night's name is its date, with the time when that date has a report already", () => {
+  const d = new Date(2026, 10, 23, 3, 0);
+  assert.equal(nightOf(d), '2026-11-23');
+  assert.equal(nightOf(d, () => true), '2026-11-23-0300');
+});
+
+test('only commits outside docs/ count as changes', () => {
+  assert.deepEqual(gitChanges(''), []);
+  assert.equal(gitChanges('abc fix\ndef more\n').length, 2);
+});
+
+test('the frame rate: a drop over 7% against last night is named', () => {
+  const now = benchRows('# card\nview,fps,frame_ms\nisland,250,4\nfair-sea,400,2.5\n');
+  assert.deepEqual(now, { island: 250, 'fair-sea': 400 });
+  assert.deepEqual(benchDrops(now, { island: 300, 'fair-sea': 410 }).map((d) => d.view), ['island']);
+});
+
+test('the report: failures first, films beside last night, a summary line', () => {
+  const home = mkdtempSync(path.join(tmpdir(), 'nightly-'));
+  const last = path.join(home, '2026-11-22'), out = path.join(home, '2026-11-23');
+  for (const d of [last, out]) { mkdirSync(path.join(d, 'guards'), { recursive: true }); mkdirSync(path.join(d, 'films'), { recursive: true }); }
+  writeFileSync(path.join(last, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', pass: true, value: 0.01 }] }));
+  writeFileSync(path.join(out, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', task: 'B241', pass: false, value: 0.2, max: 0.03, unit: 'm', film: path.join(out, 'guards', 'body', 'x.mp4') }, { name: 'walk', pass: true, value: 0.9, min: 0.85 }] }));
+  writeFileSync(path.join(last, 'films', 'stops.json'), JSON.stringify([{ name: 'rowing', eyes: 'rowing-eyes.mp4', beside: 'rowing-beside.mp4' }]));
+  writeFileSync(path.join(out, 'films', 'stops.json'), JSON.stringify([{ name: 'rowing', eyes: 'rowing-eyes.mp4', beside: 'rowing-beside.mp4' }]));
+  writeFileSync(path.join(out, 'net-moored.log'), 'NullReferenceException: boom\n  at Sailor.Update ()\n');
+  const r = report({ out, before: last, night: '2026-11-23', tip: 'abcdef123', commits: 'abc fix', steps: { build: { code: 0, minutes: 5 }, 'net-moored': { code: 1, minutes: 2 } }, minutes: 80 });
+  assert.match(r.html, /guard body \(B241\), broken since last night/);
+  assert.match(r.html, /\.\.\/2026-11-22\/films\/rowing-eyes\.mp4/);
+  assert.match(r.html, /two players, moored: did not agree/);
+  assert.match(r.html, /1 errors of ours in the logs/);
+  assert.ok(r.html.indexOf('What failed') < r.html.indexOf('Guards'));
+  const line = summaryLine(r.night, out);
+  assert.match(line, /^- 2026-11-23 at abcdef1, 80 min: \d+ failures; guards 1\/2 \(failed: body\)/);
+});
+
+test("the scheduler's command file carries the PATH and appends to the log", () => {
+  const c = cmdFile({ node: 'C:\\node\\node.exe', script: 'C:\\N\\boatgame\\tools\\nightly.mjs', home: 'C:\\N', pathEnv: 'C:\\a;C:\\b' });
+  assert.match(c, /set "PATH=C:\\a;C:\\b"/);
+  assert.match(c, /"C:\\node\\node.exe" "C:\\N\\boatgame\\tools\\nightly.mjs" --home "C:\\N" >> "C:\\N\\scheduler.log" 2>&1/);
+});

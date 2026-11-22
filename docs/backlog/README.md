@@ -238,6 +238,21 @@ classes named. A batch's regression is found with `node tools/stack.mjs bisect <
 After rebasing over another builder's merge: compile and the tests again,
 and the quick scripted run if game code came in.
 
+## The nightly run (T42, the user, 2026-11-22)
+
+At 03:00 the PC builds the tip in its own clone (`C:\Users\Andrew\Nightly\boatgame`) and runs the guards, a filmed
+playthrough of the problem areas, the golden views, two players, the frame rate and the logs' errors, when the tip
+has changed outside `docs/` since the last night (`tools/CLAUDE.md`, "The nightly run"). It never touches a builder's
+clone; it waits up to an hour for the graphics lock and otherwise skips the night, saying so in
+`C:\Users\Andrew\Nightly\summary.md`. Builders: leave nothing holding the lock overnight.
+
+**What to do with a failure (the curator, each morning):** read the summary's last line. For each failure in the
+night's `index.html` (what failed is first): a guard that broke since last night names its task, so reopen that task
+or make a new one with the guard's number and film; a guard that fails as it did (a problem not yet fixed) needs
+nothing; a golden view that moved is shown to the user beside its approved picture, and is either a task or, if the
+user likes it, approved (`golden.mjs approve <view>`); two players not agreeing, a frame rate down over 7% (one round:
+measure again before believing it) or an error of ours in a log is a task. Send the user the failing stops' films.
+
 ## The log
 
 `docs/backlog/LOG.md`, newest last, one entry a task:

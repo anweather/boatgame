@@ -7951,3 +7951,27 @@ entry is in `docs/backlog/README.md`.
   raft (Own raft 1) and `loose` 2.5: the scene's raft lost its mast in one take of two.
 - For the user: approve the sheet (or name the views to change); then `node tools/golden.mjs approve all` from the
   same take.
+
+## T42 The nightly run: the tip built, guarded and filmed each night, with a report (2026-11-22, the PC)
+
+- `tools/nightly.mjs`, started by Windows Task Scheduler at 03:00 (`tools/nightly-install.mjs install|show|remove|run`,
+  the task "Boatgame nightly", through `C:\Users\Andrew\Nightly\nightly.cmd`). Its own clone
+  (`C:\Users\Andrew\Nightly\boatgame`, the robot figure copied in, its Library kept). It runs only when
+  `origin/u1-sailing-test` has commits outside `docs/` since the last night (the user's change, 2026-11-22: else
+  "no changes, skipped" in the summary; `--force` runs it anyway); waits up to an hour for the graphics lock or skips
+  the night and says so; resets the clone, opens its Editor, builds, then the guards (T44), the playthrough, the
+  golden views (T43), two players (`net.mjs` plain 40 s, moored 120 s, hands 120 s), one round of the bench, the
+  errors in every log; each step with a deadline; closes its Editor and every game it started.
+- `tools/playthrough.mjs <folder>`: fifteen stops (the village path, up the hill, into a hut, onto the dock, a moored
+  raft taken, rowing, raising the sail, steering, a jump onto the dock and one into deep water, swimming under the
+  raft, toward the forest island, a sunset and a night at sea, a storm's edge), each filmed 6 s from one's own eyes
+  and 6 s from a camera beside the body: 15 of 15 filmed in 6 min in the nightly clone's Editor (`stops.json`).
+- The report a night: `C:\Users\Andrew\Nightly\<date>\index.html` (what failed first; the guards against last
+  night's, broken or mended; each stop's two films beside last night's; the golden views that moved with their
+  compare pictures; two players; the frame rate against last night's; the errors of ours by log; the commits since;
+  each step's minutes), `night.json`, and a line a night in `C:\Users\Andrew\Nightly\summary.md`. `lib/nightly.mjs`,
+  `lib/nightly.test.mjs`.
+- `docs/backlog/README.md`, "The nightly run": how it runs and what the curator does with a failure each morning.
+- Layers: lint; the tools' tests; the batch's (below, with T44 and T43).
+- Not proved here: the run started by the scheduler, and the second night compared with the first (its own entry
+  follows).
