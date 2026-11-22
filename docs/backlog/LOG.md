@@ -7779,3 +7779,27 @@ entry is in `docs/backlog/README.md`.
   run file and its folder removed (the tools' tests: all passed).
 - Layers: the tools' tests; the two runs above.
 - Not proved: on the Mac (`ps` and SIGTERM there; written, not run).
+
+### The PC's batch of B114, B115, B103, T36 and T37 (2026-11-21)
+- Stacked one commit a task on the pushed batch of B232 to B235 (42117d7).
+- Layers, once on the whole: lint (no errors); the tools' tests (110 passed); compile with the scene rebuilt (no
+  change); the Editor's default set (24 classes) and `SeaAndHullTests`, `StormSwellTests`, `SwellBendTests`,
+  `SailorIntentTests`, all passed; `dotnet test core` (494 passed) and its long set (42 of 42, 24.1 min); two players
+  (`net.mjs <folder> 30`: 20 moments, the raft at most 0.51 m apart, 2 and 2 players, the rudder 35 on both).
+- The kept runs moved, understood: quick d940848609c6 to c41ba77c0a2a, full 7b329273e3c6 to d5eb57ad1ee8. A full run
+  at B114 alone (1cf8728, 310c10e4f927) already moves every scene a little: the sea's swell is now lower behind
+  islands and crossed beside them, so the raft rides it differently (the first crossing 6 min 11 s against 6 min 09,
+  the start carried -0.7 to 1.2 m against -0.5 to 1.1). B115 adds the storm swells (off the village 0.73 m of them),
+  so at the head the start is carried -0.8 to 1.6 m and tips to 13 degrees (11), the first crossing 6 min 06 s (quick)
+  and 6 min 09 s (full), the storm scenes tip 35 and 26 degrees (47 and 34). B103 does not move a line (the run
+  holds the tiller through the gust). Line 0 stays upright and aboard 100%.
+- Found on the way: in "8 swimming at and under the raft" the view went inside the raft's logs 0.8% of frames at
+  B114 alone and 1.0% at the head (0% before), aboard 79% (100%), the raft tipping to 69 degrees at the head (26):
+  the swimmer's way under the raft meets the raft in a different sea; worth a task (the view kept out of the logs
+  when swimming under a raft that rides a bigger swell).
+- Frame rate: a build of the tip (42117d7) and of the batch's head benched in turn, the Editor closed, 2560x1440,
+  20 s a view, once each (the core's long set finished 3 min into the head's run): aboard-fair 295.7 to 289.3
+  (-2.2%, the most below), fair-sea 290.5 to 285.7, storm-near 323.1 to 320.2, swell-sea 289.3 to 285.2, sunset
+  251.3 to 247.5, island 235.7 to 233.9, village-night 319.0 to 315.9, the-storm 281.6 to 279.1, glass 297.5 to
+  292.5, forest-sea 243.3 to 242.9: the sea's extra swell sums cost under 2.2%.
+- Bisect: nothing failed; the one full run at B114 above was to place the kept runs' move.
