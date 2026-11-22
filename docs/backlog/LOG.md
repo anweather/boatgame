@@ -8683,3 +8683,21 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the first two-player run showed the host's `SetSails(0)` overwriting the joiner's raise made a
   moment before (a race in the test, fixed in the test); in play a host and a joiner each working their own mast's
   halyard is the same path the test now takes.
+
+## B257 The ship saved and loaded (2026-11-22, Done)
+
+- Did: the save (version 17) holds the ship: whether it is laid, where and how it lies, each mast's sail and sheet,
+  the post it is tied to and its line, whether you are aboard it, and for each of the crew whether they are
+  (`SaveGame.shipLaid` and on, `CrewPlace.onShip`; `OwnRafts.SaveShip`, `LoadShip`; `PauseMenu` saves and loads it
+  beside the own rafts). An older save loads with the ship stowed. Laying a boat now furls every one of its sails,
+  not only the middle one's (`OwnRafts.Lay`, `Castaway.Put`).
+- Proved: `node tools/landing.mjs ship` (new): saved at sea 400 m off the village, sails 1/0.5/0, aboard; stowed and
+  put ashore; loaded: laid 1.67 m from where it was saved (it sails on in the moment the load takes), sails
+  1.00/0.50/0.00, aboard. Saved at the dock made fast to post 1; laid 100 m away untied; loaded: 0.28 m from where it
+  was saved, tied to post 1, and 30 s later still tied, 0.29 m off. `dotnet test core --filter SaveGameTests`: every
+  version 1 to 17 loads to the same snapshot, today's reads and writes back the same text; the Editor's `SaveTests`
+  (the core's text is Unity's) pass.
+- Layers: lint, compile, the core's save tests, the Editor's `SaveTests`, `landing.mjs ship`; the batch's (two
+  players among them).
+- Not proved: a joiner aboard the ship at a save in a two-player session (the field is saved and loaded as an own
+  raft's is; not run with two players).

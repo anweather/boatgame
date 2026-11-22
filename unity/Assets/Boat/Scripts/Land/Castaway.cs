@@ -833,7 +833,7 @@ public class Castaway : MonoBehaviour
         b.Body.linearVelocity = Vector3.zero;
         b.Body.angularVelocity = Vector3.zero;
         b.Jumped();
-        if (b.Sail != null) b.Sail.set = 0f;
+        b.SetSails(0f);
         Jumps++;
     }
 

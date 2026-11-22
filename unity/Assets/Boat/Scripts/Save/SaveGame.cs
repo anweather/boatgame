@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), and the dock post each own raft is tied to (B226, version 16). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame : ISerializationCallbackReceiver
 {
-    public const int Version = 16;
+    public const int Version = 17;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -45,6 +45,14 @@ public class SaveGame : ISerializationCallbackReceiver
     public List<OwnRaft> ownRafts = new();
     public float rudder;
     public int aboardOwn = -1;
+    public bool shipLaid;
+    public Vector3 shipAt;
+    public Quaternion shipTurn;
+    public List<float> shipSets = new();
+    public List<float> shipSheets = new();
+    public int shipTiedTo = -1;
+    public float shipTieLength;
+    public bool aboardShip;
 
     public void OnBeforeSerialize() => weather = pace.Kept();
 
@@ -83,6 +91,7 @@ public class SaveGame : ISerializationCallbackReceiver
         public Vector3 feet, standing;
         public float yaw;
         public int ownRaft = -1;
+        public bool onShip;
     }
 
     public bool TorchesSaved => version >= 9;
@@ -108,6 +117,8 @@ public class SaveGame : ISerializationCallbackReceiver
         loose ??= new List<LooseSaved>();
         pulls ??= new List<FlaxPull>();
         ownRafts ??= new List<OwnRaft>();
+        shipSets ??= new List<float>();
+        shipSheets ??= new List<float>();
         if (version < 7) loomSince = world;
         if (version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);
         if (pace.KindGiven(Storms.Weather) && !json.Contains("\"" + WorldShapes.RadiusKm.name + "\"")) pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;

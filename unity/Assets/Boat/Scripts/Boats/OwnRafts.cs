@@ -245,7 +245,7 @@ public class OwnRafts : MonoBehaviour
         if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turned);
         raft.Body.linearVelocity = Vector3.zero;
         raft.Body.angularVelocity = Vector3.zero;
-        if (raft.Sail != null) raft.Sail.set = 0f;
+        raft.SetSails(0f);
         raft.LayOnSeaAgain();
     }
 
@@ -259,6 +259,41 @@ public class OwnRafts : MonoBehaviour
             list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = r.TiedTo != null ? r.TiedTo.Index : -1, tieLength = r.TieLength });
         }
         return list;
+    }
+
+    public void SaveShip(SaveGame save)
+    {
+        save.shipLaid = ship != null && !ship.Stowed;
+        if (!save.shipLaid) return;
+        save.shipAt = ship.transform.position;
+        save.shipTurn = ship.transform.rotation;
+        save.shipSets.Clear();
+        save.shipSheets.Clear();
+        for (int m = 0; m < ship.MastCount; m++)
+        {
+            save.shipSets.Add(ship.SailOf(m).set);
+            save.shipSheets.Add(ship.SailOf(m).sheet);
+        }
+        save.shipTiedTo = ship.TiedTo != null ? ship.TiedTo.Index : -1;
+        save.shipTieLength = ship.TieLength;
+    }
+
+    public void LoadShip(SaveGame save)
+    {
+        if (ship == null || ship.remote) return;
+        if (!save.shipLaid)
+        {
+            ship.Stow(true);
+            return;
+        }
+        Lay(ship, save.shipAt, save.shipTurn);
+        for (int m = 0; m < ship.MastCount; m++)
+        {
+            if (m < save.shipSets.Count) ship.SailOf(m).set = save.shipSets[m];
+            if (m < save.shipSheets.Count) ship.SailOf(m).sheet = save.shipSheets[m];
+        }
+        ship.ShowTie(Bollard.At(save.shipTiedTo), save.shipTieLength);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP loaded at ({0:0.0}, {1:0.0}){2}", save.shipAt.x, save.shipAt.z, save.shipTiedTo >= 0 ? " tied to post " + save.shipTiedTo : ""));
     }
 
     public void Load(List<SaveGame.OwnRaft> saved)

@@ -138,7 +138,8 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   builder, shared as any boat by `NetBoat`); the menu's Debug page lays it off the dock's head on water 2.5 m deep
   over its keel and boards you (`OwnRafts.ShipForMe`, `LayShip`, `OwnRaftPlan.ShipOff`, host or alone). The dock's bell
   would bring it to the berth first (`OwnRafts.Brings`) once `OwnRafts.ShipUnlocked` is set, which it is not: the berth
-  is made for a raft and too small for it. Not saved. `polar.mjs Ship`: in a fresh wind (level 2) 7 to 9.3 knots
+  is made for a raft and too small for it. Saved (B257, save version 17: `OwnRafts.SaveShip`, `LoadShip`;
+  `landing.mjs ship`). `polar.mjs Ship`: in a fresh wind (level 2) 7 to 9.3 knots
   (9.3 across the wind, 8.1 to 8.3 running; the raft 4 to 4.7, the canoe 1.8 to 4); in a strong wind (level 3) 12 to
   17 knots (17 across and broad off it, 14 running; measured before the deck). The forest island's 6 km: about 22
   minutes across a fresh wind and 25 running, about 12 across a strong one and 14 running. `net.mjs <folder> 120 local ship` (`Net/NetShipTest`): both players aboard, the host sailing it

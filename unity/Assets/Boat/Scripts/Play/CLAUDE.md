@@ -288,6 +288,10 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     main raft (`node tools/landing.mjs own`).
   - 16: the dock post each own raft is tied to and its line's length (B226, `SaveGame.OwnRaft.tiedTo`, -1
     none, and `tieLength`): a raft tied up when saved loads tied (`node tools/landing.mjs tied`).
+  - 17: the ship (B257): whether it is laid (`shipLaid`), where (`shipAt`, `shipTurn`), each mast's sail and sheet
+    (`shipSets`, `shipSheets`, middle, fore, aft), its tie (`shipTiedTo`, `shipTieLength`), whether you are aboard it
+    (`aboardShip`) and each of the crew (`CrewPlace.onShip`); an older save loads with the ship stowed
+    (`OwnRafts.SaveShip`, `LoadShip`; `node tools/landing.mjs ship`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

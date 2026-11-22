@@ -604,6 +604,7 @@ public class PauseMenu : MonoBehaviour
                 save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? -1.0 : yard.LumpsAt;
             }
             if (OwnRafts.Instance != null) save.ownRafts = OwnRafts.Instance.Saved();
+            if (OwnRafts.Instance != null) OwnRafts.Instance.SaveShip(save);
             if (raft != null)
             {
                 save.tiedTo = raft.TiedTo != null ? raft.TiedTo.Index : -1;
@@ -619,6 +620,7 @@ public class PauseMenu : MonoBehaviour
             {
                 save.aboard = s.Aboard && s.boat == raft;
                 save.aboardOwn = OwnRafts.Aboard(s.boat);
+                save.aboardShip = s.boat != null && OwnRafts.Instance != null && s.boat == OwnRafts.Instance.ship;
                 save.feet = s.Feet;
                 save.standing = s.transform.position;
                 save.yaw = s.Yaw;
@@ -630,8 +632,9 @@ public class PauseMenu : MonoBehaviour
                 {
                     if (o == null || o.IsOwner) continue;
                     int own = o.InWater ? -1 : OwnRafts.Aboard(o.OnBoat);
-                    bool aboard = (raft != null && o.OnBoat == raft || own >= 0) && !o.InWater;
-                    save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw, ownRaft = own });
+                    bool onShip = !o.InWater && o.OnBoat != null && OwnRafts.Instance != null && o.OnBoat == OwnRafts.Instance.ship;
+                    bool aboard = (raft != null && o.OnBoat == raft || own >= 0 || onShip) && !o.InWater;
+                    save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw, ownRaft = own, onShip = onShip });
                 }
             SaveGame.Write(Store, SaveName, save, Format);
             keeping = true;
@@ -736,6 +739,7 @@ public class PauseMenu : MonoBehaviour
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);
         if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts);
+        if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
         yield return null;
         // You.
 
@@ -743,7 +747,9 @@ public class PauseMenu : MonoBehaviour
         if (s != null)
         {
             var own = OwnRafts.Instance != null ? OwnRafts.Instance.Laid(save.aboardOwn) : null;
-            if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet)); }
+            var ship = OwnRafts.Instance != null && save.aboardShip && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : null;
+            if (ship != null) { s.Strand(ship.transform.position, save.yaw); s.Board(ship, ship.transform.TransformPoint(save.feet)); }
+            else if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet)); }
             else if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet)); }
             else s.Strand(save.standing, save.yaw);
         }
@@ -758,7 +764,7 @@ public class PauseMenu : MonoBehaviour
                 if (o == null || o.IsOwner) continue;
                 var at = save.crew.Find(c => c.id == CrewId(o));
                 if (at == null) continue;
-                var on = at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : raft;
+                var on = at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : raft;
                 o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
             }
         }

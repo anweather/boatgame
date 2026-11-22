@@ -80,6 +80,7 @@ public class SaveGameTests
     static readonly Quaternion[] PartTurn = { new(0.1f, 0.2f, 0.3f, 0.9273618f), new(0f, 0f, 0f, 1f) };
     static readonly Vector2 GustPlace = new(12.5f, -7f);
     static readonly Vector3 OwnRaftAt = new(310.5f, 0.25f, -42f);
+    static readonly Vector3 ShipAt = new(120.25f, 0.5f, 380.75f);
     static readonly int[] LooseKinds = { 2, 3, 5 };
 
     static PaceSettings Pace()
@@ -118,6 +119,7 @@ public class SaveGameTests
         {
             var mate = new Node().Add("id", "abc").Add("aboard", false).Add("feet", V3(Vector3.zero)).Add("standing", V3(CrewStanding)).Add("yaw", 90f);
             if (version >= 15) mate.Add("ownRaft", 2);
+            if (version >= 17) mate.Add("onShip", true);
             n.Add("anchorOut", 12.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true).Add("crew", new object[] { mate });
         }
         if (version >= 3) n.Add("tiedTo", 2).Add("tieLength", 3.5f);
@@ -154,6 +156,9 @@ public class SaveGameTests
         }
         if (version >= 14) n.Add("rudder", 12.5f);
         if (version >= 15) n.Add("aboardOwn", 1);
+        if (version >= 17)
+            n.Add("shipLaid", true).Add("shipAt", V3(ShipAt)).Add("shipTurn", Q(PartTurn[1])).Add("shipSets", new object[] { 1f, 0.5f, 0f })
+                .Add("shipSheets", new object[] { 45f, 60f, 38f }).Add("shipTiedTo", 4).Add("shipTieLength", 6.5f).Add("aboardShip", true);
         return Text(n);
     }
 
@@ -177,7 +182,7 @@ public class SaveGameTests
             e.anchorOut = 12.5f;
             e.anchorStone = AnchorStone;
             e.anchorOnBed = true;
-            e.crew.Add(new SaveGame.CrewPlace { id = "abc", standing = CrewStanding, yaw = 90f, ownRaft = version >= 15 ? 2 : -1 });
+            e.crew.Add(new SaveGame.CrewPlace { id = "abc", standing = CrewStanding, yaw = 90f, ownRaft = version >= 15 ? 2 : -1, onShip = version >= 17 });
         }
         if (version >= 3)
         {
@@ -221,6 +226,16 @@ public class SaveGameTests
         if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0], tiedTo = version >= 16 ? 3 : -1, tieLength = version >= 16 ? 4.5f : 0f });
         if (version >= 14) e.rudder = 12.5f;
         if (version >= 15) e.aboardOwn = 1;
+        if (version >= 17)
+        {
+            e.shipLaid = e.aboardShip = true;
+            e.shipAt = ShipAt;
+            e.shipTurn = PartTurn[1];
+            e.shipSets.AddRange(new[] { 1f, 0.5f, 0f });
+            e.shipSheets.AddRange(new[] { 45f, 60f, 38f });
+            e.shipTiedTo = 4;
+            e.shipTieLength = 6.5f;
+        }
         e.loomSince = version >= 7 ? LoomSince : World;
         return e;
     }
@@ -237,6 +252,8 @@ public class SaveGameTests
         save.loose ??= new List<LooseSaved>();
         save.pulls ??= new List<FlaxPull>();
         save.ownRafts ??= new List<SaveGame.OwnRaft>();
+        save.shipSets ??= new List<float>();
+        save.shipSheets ??= new List<float>();
         if (save.version < 7) save.loomSince = save.world;
         if (save.version < 8) save.pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), save.pace, out _, true);
         if (save.pace.KindGiven(Storms.Weather) && !json.Contains("worldRadiusKm")) save.pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
