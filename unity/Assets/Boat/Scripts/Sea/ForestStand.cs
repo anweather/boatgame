@@ -76,7 +76,7 @@ public sealed class ForestStand
         return shade;
     }
 
-    public static void Trunks(Transform parent, IslandPlan plan, List<ForestTrees.Tree> trees)
+    public static IEnumerable<int> Trunks(Transform parent, IslandPlan plan, List<ForestTrees.Tree> trees, int each)
     {
         var root = new GameObject("Trunks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         root.transform.SetParent(parent, false);
@@ -86,6 +86,7 @@ public sealed class ForestStand
             var t = trees[index];
             if (ForestTrees.Low(t.kind) && t.kind != ForestTrees.Kind.Sapling) continue;
             ForestShapes.Stand(t, plan.centre, out var at, out var turn, out _);
+            if (index > 0 && index % each == 0) yield return index;
             var go = new GameObject("Trunk") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
             go.transform.SetParent(root.transform, false);
             go.transform.SetPositionAndRotation(at, turn);
@@ -112,16 +113,37 @@ public sealed class ForestStand
         }
     }
 
+    static ForestShapes.Shape[] wholeShapes, plainShapes;
+    static readonly object shaping = new();
+
+    public static void Prepare()
+    {
+        lock (shaping)
+        {
+            if (wholeShapes != null) return;
+            var w = new ForestShapes.Shape[Kinds];
+            var p = new ForestShapes.Shape[Kinds];
+            for (int k = 0; k < Kinds; k++)
+            {
+                w[k] = ForestShapes.Of((ForestTrees.Kind)k, true);
+                p[k] = ForestShapes.Of((ForestTrees.Kind)k, false);
+            }
+            plainShapes = p;
+            wholeShapes = w;
+        }
+    }
+
     static void Shapes()
     {
         if (whole != null && whole[0] != null) return;
+        Prepare();
         whole = new Mesh[Kinds];
         plain = new Mesh[Kinds];
         for (int k = 0; k < Kinds; k++)
         {
             var kind = (ForestTrees.Kind)k;
-            whole[k] = Make(ForestShapes.Of(kind, true), kind.ToString());
-            plain[k] = Make(ForestShapes.Of(kind, false), kind + ", far");
+            whole[k] = Make(wholeShapes[k], kind.ToString());
+            plain[k] = Make(plainShapes[k], kind + ", far");
         }
     }
 

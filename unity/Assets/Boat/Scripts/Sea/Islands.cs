@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Collections;
@@ -9,7 +10,8 @@ using UnityEngine.Rendering;
 // apart, so only one or two are ever built at a time.
 //
 // Building never stops the game: an island's ground (a quarter of a million heights), its palms and
-// its collider are worked out on other threads, and only handed to Unity on this one. Far off an
+// its collider are worked out on other threads, and only handed to Unity on this one (the forest's and the plants'
+// shapes too, and its trunks and palms a few hundred a frame, T34). Far off an
 // island is drawn as a coarse copy of its ground and simple palms; near, in full; past the haze, not
 // at all. Boats hit the ground (a mesh collider, once it is baked). The nearest island's depths go to
 // the sea's shader, which draws pale water over the shallows and white water on the reef (its signs).
@@ -79,6 +81,7 @@ public class Islands : MonoBehaviour
         public Renderer ground;
         public List<Lods> lods;
         public bool shown = true;
+        public IEnumerator later;
     }
 
     sealed class Lods
@@ -137,6 +140,7 @@ public class Islands : MonoBehaviour
             built.Clear();
         }
         Look(!Application.isPlaying || GameClock.Scripted);
+        Later();
         ShowNearOrFar();
         LodsFollowTheView();
         Grass();
@@ -152,6 +156,14 @@ public class Islands : MonoBehaviour
             b.stand?.Draw(cam);
             b.plants?.Draw(cam);
         }
+    }
+
+    public const int TrunksAFrame = 250, PalmsAFrame = 40;
+
+    void Later()
+    {
+        foreach (var b in built.Values)
+            if (b.later != null && b.root != null && !b.later.MoveNext()) b.later = null;
     }
 
     void ShowNearOrFar()
@@ -270,7 +282,7 @@ public class Islands : MonoBehaviour
         get
         {
             foreach (var b in built.Values)
-                if (b.root == null || b.collider == null || (b.rocks != null && b.rockCollider == null)) return false;
+                if (b.root == null || b.collider == null || (b.rocks != null && b.rockCollider == null) || b.later != null) return false;
             return true;
         }
     }
@@ -425,6 +437,7 @@ public class Islands : MonoBehaviour
         if (plan.tall != null)
         {
             g.trees = ForestTrees.Place(plan);
+            ForestStand.Prepare();
             g.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
             foreach (var tree in g.trees) if (!ForestTrees.Low(tree.kind)) clearOf.Add(new Vector2(tree.foot.x, tree.foot.z));
         }
@@ -440,6 +453,7 @@ public class Islands : MonoBehaviour
             foreach (var f in g.fallen)
                 for (int k = -2; k <= 2; k++) rounds.Add(new InlandPlants.Round { at = f.Middle + f.Way * (f.length * 0.25f * k), reach = f.length * 0.15f });
             g.inland = InlandPlants.Build(plan, g.heights, n, step, g.layers, PalmGroves.Shade(g.palms), g.beach, rounds);
+            PlantStand.Prepare();
             g.inland.AddRange(FallenPalms.Ferns(plan, g.palms, g.fallen, g.heights, n, step));
         }
         if (plan.path != null) Worn(plan, g);
@@ -632,7 +646,6 @@ public class Islands : MonoBehaviour
         if (g.trees != null)
         {
             b.stand = new ForestStand(plan, g.trees, forestTree);
-            ForestStand.Trunks(b.root.transform, plan, g.trees);
         }
 
         // The depths, a texel a point of the grid.
@@ -655,37 +668,6 @@ public class Islands : MonoBehaviour
             cells = new NativeArray<Unity.Mathematics.float4>(g.shore, Allocator.Persistent), ways = new NativeArray<Unity.Mathematics.float4>(g.shoreWays, Allocator.Persistent), n = g.n, step = g.step,
             corner = new Unity.Mathematics.float2(b.mapRect.x, b.mapRect.y), present = true,
         };
-
-        if (palmTrunk != null && palmLeaf != null && g.palms.Count > 0)
-        {
-            if (palmShapes == null)
-            {
-                palmShapes = new Mesh[PalmPlan.Shapes];
-                palmFarShapes = new Mesh[PalmPlan.Shapes];
-                for (int i = 0; i < PalmPlan.Shapes; i++)
-                {
-                    palmShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), true);
-                    palmFarShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), false);
-                }
-            }
-            var materials = new[] { palmTrunk, palmFrond != null ? palmFrond : palmLeaf };
-            foreach (var p in g.palms)
-            {
-                var palm = new GameObject("Palm") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
-                palm.transform.SetParent(b.root.transform, false);
-                palm.transform.localPosition = p.at;
-                palm.transform.localRotation = Quaternion.Euler(0f, p.turn, 0f);
-                palm.transform.localScale = Vector3.one * p.size;
-                var full = Part(palm.transform, "Near", palmShapes[p.shape], null);
-                var simple = Part(palm.transform, "Far", palmFarShapes[p.shape], null);
-                full.sharedMaterials = materials;
-                simple.sharedMaterials = materials;
-                var group = palm.AddComponent<LODGroup>();
-                group.SetLODs(new[] { new LOD(1f, new Renderer[] { full }), new LOD(0.5f, new Renderer[] { simple }) });
-                group.RecalculateBounds();
-                Keep(b, new Lods { group = group, near = new Renderer[] { full }, far = new Renderer[] { simple }, size = group.size * p.size, nearTo = Reach.PalmNear, farTo = Reach.PalmsSimpleTo });
-            }
-        }
 
         if (g.beach != null && g.inland != null && g.fallen != null)
         {
@@ -712,6 +694,12 @@ public class Islands : MonoBehaviour
         }
 
         b.parts = b.root.GetComponentsInChildren<Renderer>();
+        b.later = Later(b, g);
+        if (atOnce)
+        {
+            while (b.later.MoveNext()) { }
+            b.later = null;
+        }
 
         // The collider: baked on another thread, so a quarter of a million triangles don't stop the game.
         if (atOnce)
@@ -731,6 +719,50 @@ public class Islands : MonoBehaviour
                 if (anyRocks) Physics.BakeMesh(rocksId, false);
             });
         }
+    }
+
+    IEnumerator Later(Built b, Ground g)
+    {
+        var plan = b.plan;
+        if (g.trees != null)
+            foreach (var _ in ForestStand.Trunks(b.root.transform, plan, g.trees, TrunksAFrame)) yield return null;
+        if (palmTrunk != null && palmLeaf != null && g.palms.Count > 0)
+        {
+            if (palmShapes == null)
+            {
+                palmShapes = new Mesh[PalmPlan.Shapes];
+                palmFarShapes = new Mesh[PalmPlan.Shapes];
+                for (int i = 0; i < PalmPlan.Shapes; i++)
+                {
+                    palmShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), true);
+                    palmFarShapes[i] = PalmShape.Build(PalmPlan.Seed(seed, i), PalmPlan.Height(i), false);
+                }
+            }
+            var materials = new[] { palmTrunk, palmFrond != null ? palmFrond : palmLeaf };
+            int made = 0;
+            foreach (var p in g.palms)
+            {
+                var palm = new GameObject("Palm") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+                palm.transform.SetParent(b.root.transform, false);
+                palm.transform.localPosition = p.at;
+                palm.transform.localRotation = Quaternion.Euler(0f, p.turn, 0f);
+                palm.transform.localScale = Vector3.one * p.size;
+                var full = Part(palm.transform, "Near", palmShapes[p.shape], null);
+                var simple = Part(palm.transform, "Far", palmFarShapes[p.shape], null);
+                full.sharedMaterials = materials;
+                simple.sharedMaterials = materials;
+                var group = palm.AddComponent<LODGroup>();
+                group.SetLODs(new[] { new LOD(1f, new Renderer[] { full }), new LOD(0.5f, new Renderer[] { simple }) });
+                group.RecalculateBounds();
+                Keep(b, new Lods { group = group, near = new Renderer[] { full }, far = new Renderer[] { simple }, size = group.size * p.size, nearTo = Reach.PalmNear, farTo = Reach.PalmsSimpleTo });
+                full.forceRenderingOff = simple.forceRenderingOff = !b.shown;
+                if (++made % PalmsAFrame == 0) yield return null;
+            }
+        }
+
+        b.parts = b.root.GetComponentsInChildren<Renderer>();
+        foreach (var part in b.parts)
+            if (part != null) part.forceRenderingOff = !b.shown;
     }
 
     static MeshCollider RockCollider(Built b)
@@ -776,6 +808,7 @@ public class Islands : MonoBehaviour
                 else DestroyImmediate(o);
             }
         b.root = null;
+        b.later = null;
         b.grass?.Release();
         b.stand?.Release();
         b.stand = null;

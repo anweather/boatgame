@@ -74,15 +74,29 @@ public sealed class PlantStand
         foreach (var f in fallen) Add(f.rotten ? Kind.RottenPalm : Kind.FallenPalm, c + f.middle + Vector3.down * f.across * 0.6f, Quaternion.LookRotation(f.way, Vector3.up), new Vector3(f.across, f.across, f.length));
     }
 
+    static ForestShapes.Shape[] shapes;
+    static readonly object shaping = new();
+    static readonly string[] Names = { "Vine", "Sea grass", "Driftwood", "Weed", "Shells", "Bush", "Flowering bush", "Screwpine", "Fern", "Thicket", "Fallen palm", "Rotten palm" };
+
+    public static void Prepare()
+    {
+        lock (shaping)
+        {
+            shapes ??= new[]
+            {
+                PlantShapes.Vine(), PlantShapes.SeaGrass(), PlantShapes.Driftwood(), PlantShapes.Weed(), PlantShapes.Shells(),
+                PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(),
+                PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true),
+            };
+        }
+    }
+
     static void Shapes()
     {
         if (meshes != null && meshes[0] != null) return;
-        meshes = new[]
-        {
-            Make(PlantShapes.Vine(), "Vine"), Make(PlantShapes.SeaGrass(), "Sea grass"), Make(PlantShapes.Driftwood(), "Driftwood"), Make(PlantShapes.Weed(), "Weed"), Make(PlantShapes.Shells(), "Shells"),
-            Make(PlantShapes.Bush(false), "Bush"), Make(PlantShapes.Bush(true), "Flowering bush"), Make(PlantShapes.Screwpine(), "Screwpine"), Make(PlantShapes.Fern(), "Fern"), Make(PlantShapes.Thicket(), "Thicket"),
-            Make(PlantShapes.FallenPalm(false), "Fallen palm"), Make(PlantShapes.FallenPalm(true), "Rotten palm"),
-        };
+        Prepare();
+        meshes = new Mesh[shapes.Length];
+        for (int k = 0; k < shapes.Length; k++) meshes[k] = Make(shapes[k], Names[k]);
     }
 
     static Mesh Make(ForestShapes.Shape s, string name)

@@ -21,7 +21,10 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   and drops them when the view has gone. In a scripted run an island's ground
   and collider are made in the frame they are asked for (D17), so the ground is
   there at the same step every run. It raises the flax stands with the ground
-  (`../Assets/Boat/Scripts/Land/CLAUDE.md`).
+  (`../Assets/Boat/Scripts/Land/CLAUDE.md`). The forest's and the plants' shapes are worked out with the ground on
+  the other thread (`ForestStand.Prepare`, `PlantStand.Prepare`), and the forest's trunks and the palms are made
+  after the island is raised, `Islands.TrunksAFrame` and `PalmsAFrame` a frame (`Islands.Later`, T34; at once out of
+  Play mode and in a scripted run); `Islands.Ready` waits for them.
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as

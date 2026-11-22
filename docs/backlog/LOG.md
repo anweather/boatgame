@@ -7426,3 +7426,26 @@ entry is in `docs/backlog/README.md`.
 - Not proved: a joiner's raft tied by the joiner and saved by the host was not run on two machines (the tie is the
   host's, `NetBoat`, so the host's save holds it; inferred).
 - For the user: none.
+
+## T34 New plant and roof shapes are built before they are first seen (2026-11-21, Done, the PC)
+- Did: measured first where an island's coming into view stops the game (the time `Islands.Raise` takes on the main
+  thread, timed in Play mode in the Editor). The shapes themselves were the smaller part: the plants' 12 shapes 1 ms,
+  the forest's 7 kinds 5 ms, the two thatch roofs 3 ms (the village's, made once at the start). The forest island's
+  raise took 54 ms, 35 of them making its trunks' colliders (a game object and a capsule each); the home island's 10 ms on coming back to it,
+  7 of them its palms. Now the forest's and the plants' shapes are worked out with the island's ground on the other
+  thread (`ForestStand.Prepare`, `PlantStand.Prepare`), and the trunks and the palms are made after the island is
+  raised, 250 trees' trunks and 40 palms a frame (`Islands.Later`); out of Play mode and in a scripted run they are made at
+  once as before, and `Islands.Ready` waits for them.
+- Proved (the Editor, Play mode, the raft laid 860 m off the forest island, then back off the village): the forest
+  island's raise 54.2 ms before, 14.9 and 15.3 ms after, then 17 frames of 0.4 to 6.4 ms (most 2.2) for its trunks;
+  the home island raised again 10.0 ms before, 4.4 ms after, then 7 frames of 0.2 to 1.6 ms for its palms.
+- Not proved: the slowest frame in a build coming into view of either island (the scripted run makes islands at once,
+  so its slowest frames do not show this; no tool films a build's arrival): the Editor's main-thread times stand for
+  it. What is left of the forest's raise (about 10 ms laying its trees into squares, `ForestStand`'s constructor)
+  was not moved.
+- Layers: lint; compile; the batch's (the Editor's set, the quick and full scripted runs: in them islands are made
+  at once, the trunks now after the palms, plants and flax, so the order of colliders in the scene changed).
+- Found on the way: in the Editor, an island raised at once (out of Play mode or at Play's start) spends 12 to 22 ms
+  baking its collider in the frame (the "at once" branch); a build begins wrecked, so the home island is raised at
+  the start, not on arrival.
+- For the user: none.
