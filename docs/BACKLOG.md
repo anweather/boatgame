@@ -15,7 +15,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 |---|---|---|---|---|---|---|---|
 | T52 | The built game writes its own pictures of a list of views (the audit) | M | doing | builder (pc) |  |  | `docs/backlog/T52-the-build-writes-its-own-pictures.md` |
 | T55 | The checks that cannot fail are made to fail: two players compared, frame rate against a fixed line, unapproved golden views named (the audit) | S | doing | builder (pc) |  |  | `docs/backlog/T55-the-checks-that-cannot-fail.md` |
-| T56 | Each folder and shader names its layer (near, middle, far, sky), and a tool says which a branch touches (the audit) | S | ready | builder (pc) |  |  | `docs/backlog/T56-each-piece-names-its-layer.md` |
+| T56 | Each folder and shader names its layer (near, middle, far, sky), and a tool says which a branch touches (the audit) | S | doing | builder (pc) |  |  | `docs/backlog/T56-each-piece-names-its-layer.md` |
 | T53 | The horizon set: about 80 views of where sea and sky meet, from the build (the audit) | S | ready | builder (pc) | T52 |  | `docs/backlog/T53-the-horizon-set.md` |
 | T54 | Four horizon rules as guards on the build's pictures: never black, never flat, the sea meets the haze, the same with a near thing (the audit) | M | ready | builder (pc) | T53 |  | `docs/backlog/T54-four-horizon-rules-as-guards.md` |
 | T57 | Approve the first set of golden pictures, each known fault noted beside its picture | S | decide | user | T52, F01 | the user: half an hour with the contact sheet, once T52 and F01 are in; until then the golden compare can fail nothing |  |
@@ -65,7 +65,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | F01 | A new game's world bends as one of 2,000 km radius: the horizon 2.8 km from the deck (the user) | S | ready | builder (pc) | T53 |  | `docs/backlog/F01-a-new-world-is-2000-km-round.md` |
-| F03 | The horizon's dip worked out in one place (the audit) | S | ready | builder (pc) |  |  | `docs/backlog/F03-one-horizon-dip.md` |
+| F03 | The horizon's dip worked out in one place (the audit) | S | doing | builder (pc) |  |  | `docs/backlog/F03-one-horizon-dip.md` |
 | F02 | One function gives the far haze's colour for any direction: the far field's owner (the audit) | M | ready | builder (pc) | T54 |  | `docs/backlog/F02-far-haze-by-direction.md` |
 | F04 | Under the horizon the sky draws the far haze, not a dark fill (the audit) | S | ready | builder (pc) | F02, F03 |  | `docs/backlog/F04-the-sky-fills-under-the-horizon-with-haze.md` |
 | F05 | The sea is bent by the world's shape and reaches the true horizon, to 500 m up (the user) | M | ready | builder (pc) | F03, T54 |  | `docs/backlog/F05-the-sea-is-bent-by-the-worlds-shape.md` |
