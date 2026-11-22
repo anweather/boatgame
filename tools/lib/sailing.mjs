@@ -2,16 +2,21 @@
 export const within = 0.15;
 
 export const unityKept = {
-  calm: { source: 'glass.mjs, B87 (LOG 2026-11-18; before H02 and B112)', madeGood: [1.04, 0.61, 0.39, 0.28, 0.22, 0.16] },
+  calm: { source: 'glass.mjs on the Mac, T20 (2026-11-21; the glass skip point\'s own sea, a 1.56 m swell)', madeGood: [1.11, 0.49, 0.29, 0.25, 0.29, 0.20] },
   feel: {
-    source: 'swell.mjs, H02 (LOG 2026-11-18, with B112)',
-    ahead: [0.82, 2.1, 1.58, 3.9],
-    'on the bow': [1.56, 4.0, 1.21, 2.7],
-    abeam: [1.70, 3.2, 0.59, 1.9],
-    'on the quarter': [1.33, 2.7, 1.40, 3.2],
-    astern: [0.91, 2.5, 1.63, 3.5],
+    source: 'swell.mjs on the Mac, T20 (2026-11-21)',
+    ahead: [1.04, 2.5, 1.61, 3.6],
+    'on the bow': [1.66, 4.2, 1.33, 3.2],
+    abeam: [1.67, 3.8, 0.57, 1.7],
+    'on the quarter': [1.18, 2.3, 1.21, 2.8],
+    astern: [0.90, 2.6, 1.93, 4.5],
   },
-  way: { source: 'swell.mjs, B112 (LOG 2026-11-18)', 'no swell': 1.09, 'the swell astern': 1.09, 'the swell on the quarter': 1.01, 'the swell abeam': 1.01 },
+  way: { source: 'swell.mjs on the Mac, T20 (2026-11-21)', 'no swell': 0.97, 'the swell astern': 0.90, 'the swell on the quarter': 0.89, 'the swell abeam': 0.91 },
+};
+
+export const named = {
+  'B87 coasting in a calm': 'named (T20): Unity\'s calm is the glass skip point\'s sea, not the core\'s',
+  'B112 before the wind in the swell': 'named (T20): Unity\'s raft goes slower and yaws further off since B112',
 };
 
 const num = (s) => Number(s);
@@ -106,7 +111,7 @@ export function table(list) {
   let scene = null;
   for (const row of list) {
     if (row.scene !== scene) { scene = row.scene; out.push(scene); }
-    const flag = !row.judged || !Number.isFinite(row.off) ? '' : Math.abs(row.off) <= within ? '  ok' : '  over 15%';
+    const flag = !row.judged || !Number.isFinite(row.off) ? '' : Math.abs(row.off) <= within ? '  ok' : named[row.scene] ? `  over 15%, ${named[row.scene]}` : '  over 15%';
     out.push(`  ${row.what.padEnd(46)} Unity ${(Number.isFinite(row.unity) ? row.shown(row.unity) : '-').padStart(12)}   core ${(Number.isFinite(row.core) ? row.shown(row.core) : '-').padStart(12)}   ${pct(row.off).padStart(5)}${flag}`);
   }
   return out.join('\n');

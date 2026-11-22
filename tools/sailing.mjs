@@ -36,10 +36,11 @@ try {
   const list = sailing.rows(sailing.trip(unityLine), ours);
   console.log(sailing.table(list));
   const judged = list.filter((r) => r.judged && Number.isFinite(r.off));
-  const over = judged.filter((r) => Math.abs(r.off) > sailing.within);
+  const over = judged.filter((r) => Math.abs(r.off) > sailing.within && !sailing.named[r.scene]);
+  const known = judged.filter((r) => Math.abs(r.off) > sailing.within && sailing.named[r.scene]);
   const s = sailing.shape(ours.feel);
-  if (s) console.log(`the swell's shape: roll abeam ${s.rollAbeamOverAhead.toFixed(2)} times roll ahead (Unity 2.07), pitch ahead ${s.pitchAheadOverAbeam.toFixed(2)} and astern ${s.pitchAsternOverAbeam.toFixed(2)} times pitch abeam (Unity 2.68, 2.76)`);
-  console.log(`times and speeds: ${judged.length - over.length} of ${judged.length} within 15% of the Unity run's${over.length ? `; over: ${over.map((r) => `${r.scene}, ${r.what}`).join('; ')}` : ''}`);
+  if (s) console.log(`the swell's shape: roll abeam ${s.rollAbeamOverAhead.toFixed(2)} times roll ahead (Unity ${(sailing.unityKept.feel.abeam[0] / sailing.unityKept.feel.ahead[0]).toFixed(2)}), pitch ahead ${s.pitchAheadOverAbeam.toFixed(2)} and astern ${s.pitchAsternOverAbeam.toFixed(2)} times pitch abeam (Unity ${(sailing.unityKept.feel.ahead[2] / sailing.unityKept.feel.abeam[2]).toFixed(2)}, ${(sailing.unityKept.feel.astern[2] / sailing.unityKept.feel.abeam[2]).toFixed(2)})`);
+  console.log(`times and speeds: ${judged.length - over.length - known.length} of ${judged.length} within 15% of the Unity run's${known.length ? `; ${known.length} over in the scenes named in docs/backlog/README.md (T20)` : ''}${over.length ? `; over: ${over.map((r) => `${r.scene}, ${r.what}`).join('; ')}` : ''}`);
 } catch (e) {
   console.error(e instanceof core.CoreError ? e.message : e.stack);
   process.exit(1);

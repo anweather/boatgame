@@ -42,7 +42,7 @@ test('how far apart, and which are judged', () => {
   assert.ok(!list.find((r) => r.what === 'tipped to (deg)').judged);
   const shown = table(list);
   assert.match(shown, /arrived in .*6 min 04 s .*6 min 10 s .*\+2% {2}ok/);
-  assert.match(shown, /made good 50 to 60 s .*over 15%/);
+  assert.match(shown, /made good 20 to 30 s .*over 15%, named \(T20\)/);
 });
 
 test("the swell's shape", () => {

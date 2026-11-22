@@ -351,6 +351,11 @@ added to the core must not touch the engine; one that does breaks
   the core's raft floats on the sea's physics surface (`SeaWaves.Sample`) with no surf or shoaling near
   the islands, the sea built at once from the wind (`SeaWaves.Build`) rather than remembered, and the
   swell held at the scripted run's start. `QuickRunTests` (long) hold it within 15% of the Unity run's.
+  Measured again in Unity on 2026-11-21 (T20, `swell.mjs` and `glass.mjs` on the Mac; `unityKept`): the swell held
+  within 20% of the core's at every heading but the roll on the quarter (+32%), astern (+24%) and the pitch abeam
+  (+40%, the smallest number); the calm and the way before the wind apart for the reasons `docs/backlog/README.md`'s
+  check layers name, and the table marks those lines "named (T20)". `QuickRunTests` still hold the core to its own
+  T16 agreement (the way 1.09 and 1.01, the calm's second 10 s 0.61).
   It does not replace the Unity scripted run: it comes before it.
 - **The crossing's wind and sea (T28):** `sailing.mjs cross` (`QuickRun.Cross`) sails in `CrossingSea`
   (`core/World`): every `WindEvery` (10 s) at the boat's place the wind as play's sky feels it
