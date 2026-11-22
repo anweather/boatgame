@@ -39,6 +39,7 @@ The rest, each in its area's file:
 - `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`, `haul.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
+- `mould-shelf.mjs [--pictures <folder>]` (B231: the shelf of moulds, a mould taken, used and put back, saved and loaded) and `net.mjs <folder> 60 local shelf`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `hands-ashore.mjs [--film <folder>]` (B217: each loose thing carried, every holding wrist against the drawn thing) and `net.mjs <folder> 100 local ashore`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `hurried-deeds.mjs [--times 4] [--as-before]` (B225: seated and hurried, the oars' dip sounds to each stroke drawn and the bucket's dips a second): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.

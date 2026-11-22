@@ -1146,7 +1146,7 @@ public class LooseThings : MonoBehaviour
         }
     }
 
-    enum Goes { Falls, Aboard, Hangs, Fits, Stands, Stamps }
+    enum Goes { Falls, Aboard, Hangs, Fits, Stands, Stamps, Shelves }
 
     struct Put
     {
@@ -1167,6 +1167,11 @@ public class LooseThings : MonoBehaviour
         }
         if (x.IsMould && Sandcastles.Instance != null && Sandcastles.Instance.Looked(s, eye, out int heap, out var top, out var beside))
             return new Put { goes = Goes.Stamps, slot = heap, at = top, local = beside, yaw = eye.eulerAngles.y };
+        if (x.IsMould)
+        {
+            int place = ShelfPlaceLooked(s, eye);
+            if (place >= 0) return new Put { goes = Goes.Shelves, slot = place, at = Moulds.ShelfAt(place) };
+        }
         if (x.IsTorch)
         {
             int place = TorchPlaceLooked(s, eye);
@@ -1211,6 +1216,49 @@ public class LooseThings : MonoBehaviour
         if (x.IsTorch && nearest < float.MaxValue && normal.y > 0.6f && Sea.Instance != null && point.y > Sea.Instance.HeightAt(point) + 0.05f)
             return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * (Torches.Length * 0.5f - Torches.SunkIn), turn = Torches.Upright(eye.eulerAngles.y) };
         return new Put { goes = Goes.Falls, at = toss };
+    }
+
+    int ShelfPlaceLooked(Sailor s, Transform eye)
+    {
+        if (!Moulds.Shelved) return -1;
+        int best = -1;
+        float angle = 25f;
+        for (int i = 0; i < Moulds.ShelfPlaces; i++)
+        {
+            if (ShelfTaken(i, null)) continue;
+            var to = Moulds.ShelfAt(i) - eye.position;
+            float a = Vector3.Angle(eye.forward, to);
+            if (to.magnitude < s.reach + 1.5f && a < angle)
+            {
+                angle = a;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    bool ShelfTaken(int place, Loose but)
+    {
+        foreach (var x in All)
+            if (x != null && x != but && x.IsMould && x.State == LooseState.Free && (x.transform.position - Moulds.ShelfAt(place)).sqrMagnitude < Moulds.ShelfSpacing * Moulds.ShelfSpacing * 0.25f) return true;
+        return false;
+    }
+
+    public void Shelve(Loose x, int place)
+    {
+        if (x == null || !x.IsMould || x.State == LooseState.Used || place < 0 || place >= Moulds.ShelfPlaces || !Moulds.Shelved) return;
+        if (ShelfTaken(place, x))
+        {
+            place = -1;
+            for (int i = 0; i < Moulds.ShelfPlaces && place < 0; i++)
+                if (!ShelfTaken(i, x)) place = i;
+            if (place < 0) return;
+        }
+        OffBoat(x);
+        Settle(x);
+        var turn = Quaternion.Euler(0f, x.transform.eulerAngles.y, 0f);
+        PlaceStill(x, Moulds.ShelfAt(place), turn);
+        if (x.Solid != null) x.Solid.enabled = true;
     }
 
     int TorchPlaceLooked(Sailor s, Transform eye)
@@ -1348,6 +1396,7 @@ public class LooseThings : MonoBehaviour
             if (put.goes == Goes.Hangs) Hang(x);
             else if (put.goes == Goes.Stamps) Stamp(x, put.slot, put.at, put.local, put.yaw);
             else if (put.goes == Goes.Stands) Stand(x, put.slot, put.at, put.turn);
+            else if (put.goes == Goes.Shelves) Shelve(x, put.slot);
             else if (put.goes == Goes.Fits) Fit(x, put.boat);
             else if (put.goes == Goes.Aboard) PutAboard(x, put.boat, put.local, put.turn);
             else DropAt(x, put.at, x.transform.rotation, Vector3.zero);
@@ -1363,6 +1412,12 @@ public class LooseThings : MonoBehaviour
             x.State = LooseState.Free;
             x.transform.position = put.local;
             NetWorld.Instance.StampRpc(x.Id, put.slot, put.at, put.local, put.yaw);
+        }
+        else if (put.goes == Goes.Shelves)
+        {
+            x.State = LooseState.Free;
+            x.transform.position = put.at;
+            NetWorld.Instance.ShelveRpc(x.Id, put.slot);
         }
         else if (put.goes == Goes.Stands)
         {

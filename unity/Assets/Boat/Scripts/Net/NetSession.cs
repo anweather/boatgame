@@ -44,6 +44,7 @@ using UnityEngine;
 //   -net-test-jump         (both) the host lays the raft alongside the dock's head and ties it; the joiner jumps from it onto the dock and back (B79: NetJumpTest)
 //   -net-test-prints       (both) begun wrecked, the joiner walks the beach above the waves and then along the wash; each logs the joiner's footprints it has (B94: NetPrintsTest)
 //   -net-test-castles      (both) begun wrecked, the joiner scoops a mound, stamps a castle on it with the wreck's mould and walks into it; each logs the heaps it has (B99: NetCastleTest)
+//   -net-test-shelf        (both) aboard off the village, each is set by the shelf of moulds and takes one, then the joiner puts its back (B231: NetShelfTest)
 //   -net-test-hands        (both) aboard the raft at sea, the joiner takes and works each thing a hand holds in turn; the host watches, logs how far each of the joiner's hands is from its grip and pictures it (B208: NetHandsTest)
 //   -net-test-sand-hands   (both) begun wrecked, the joiner down at the sand digs three handfuls into a wall; the host watches from 3 m; each logs the sand's total and its deepest and highest (B216: NetSandHandsTest)
 //   -net-test-rest         (both) aboard the raft at sea, the joiner and then the host sit on its edge, lie back, sit up and stand; each logs and pictures the other's pose (B120: NetRestTest)
@@ -123,6 +124,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-canoe") >= 0) gameObject.AddComponent<NetCanoeTest>();
         if (Array.IndexOf(args, "-net-test-prints") >= 0) gameObject.AddComponent<NetPrintsTest>();
         if (Array.IndexOf(args, "-net-test-castles") >= 0) gameObject.AddComponent<NetCastleTest>();
+        if (Array.IndexOf(args, "-net-test-shelf") >= 0) gameObject.AddComponent<NetShelfTest>();
         if (Array.IndexOf(args, "-net-test-torch") >= 0) gameObject.AddComponent<NetTorchTest>();
         if (testWashUp || Array.IndexOf(args, "-net-test-washup-host") >= 0) gameObject.AddComponent<NetWashUpTest>();
         if (Array.IndexOf(args, "-host-local") >= 0) Host();

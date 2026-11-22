@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) Modes: pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, rest, hands, ashore, sandhands, hurry, haul, canoe, own, moored; "online" meets through Relay and tries the voices.
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) Modes: pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, haul, canoe, own, moored; "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs';
 import * as reports from './lib/reports.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|castles|rest|hands|ashore|sandhands|hurry|haul|canoe|own|moored]
+const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|castles|shelf|rest|hands|ashore|sandhands|hurry|haul|canoe|own|moored]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -35,6 +35,7 @@ const flags = {
   torch: { joiner: ['-net-test-torch'], hoster: ['-net-test-torch', '-net-test-still'], aboard: true },
   prints: { joiner: ['-net-test-prints'], hoster: ['-net-test-prints', '-net-test-still'], aboard: false },
   castles: { joiner: ['-net-test-castles'], hoster: ['-net-test-castles', '-net-test-still'], aboard: false },
+  shelf: { joiner: ['-net-test-shelf'], hoster: ['-net-test-shelf'], aboard: true },
   rest: { joiner: ['-net-test-rest'], hoster: ['-net-test-rest'], aboard: true },
   hands: { joiner: ['-net-test-hands'], hoster: ['-net-test-hands'], aboard: true },
   sandhands: { joiner: ['-net-test-sand-hands'], hoster: ['-net-test-sand-hands', '-net-test-still'], aboard: false },
@@ -87,7 +88,7 @@ try {
   for (const l of r.lines) console.log(l);
   if (!r.ok) code = 1;
   {
-    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), castles: () => reports.castles(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), edge: () => reports.edge(logs, texts) }[mode];
+    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), edge: () => reports.edge(logs, texts) }[mode];
     if (more) for (const l of more()) console.log(l);
     for (const l of reports.events(logs, out, path.sep)) console.log(l);
   }

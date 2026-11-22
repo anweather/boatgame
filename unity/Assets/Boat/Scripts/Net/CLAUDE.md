@@ -93,6 +93,10 @@ stops only this clone's build, by its path, never another clone's.
   machine had the mound, whether each saw the castle stamped and knocked
   down, at how many moments of the shared clock both had the same heaps, and
   where each had the mould.
+- `shelf` (60): both aboard off the village; each is set by the shelf of moulds
+  and takes one by hand, then the joiner lets its own go at the shelf
+  (`Net/NetShelfTest`, B231). Prints which mould each took and which the other
+  saw in its hand, and how many lay on the shelf on each machine.
 - `own` (1000): each player asks for a raft of their own (B182, `Net/NetOwnRaftTest`), the joiner's ask going
   to the host; the host sets a fresh wind by hand, runs the game twice over and sails both on opposite beam
   reaches (`Autopilot`) until they are 1 km apart, each player aboard their own, then back until they meet.

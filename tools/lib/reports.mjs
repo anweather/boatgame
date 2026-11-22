@@ -468,6 +468,21 @@ export function torch(logs) {
   ];
 }
 
+export function shelf(logs) {
+  const rows = (text, who) => linesOf(text).map((l) => /NET SHELF clock=(\d+) (host|joiner) sees (\d+) on the shelf; its own hand (\S+), the other's (\S+)/.exec(l)).filter(Boolean).map((m) => ({ clock: Number(m[1]), who, on: Number(m[3]), mine: m[4], other: m[5] }));
+  const host = rows(logs.host, 'host'), joiner = rows(logs.client, 'joiner');
+  if (!host.length || !joiner.length) return ['shelf: no NET SHELF lines from both'];
+  const steps = [...linesOf(logs.host), ...linesOf(logs.client)].filter((l) => /NET SHELF the /.test(l)).map((l) => /NET SHELF the (.*)$/.exec(l)[1]);
+  const hostTook = host.find((r) => r.mine !== 'none')?.mine ?? 'none';
+  const joinerTook = joiner.find((r) => r.mine !== 'none')?.mine ?? 'none';
+  const hostSaw = host.find((r) => r.other !== 'none')?.other ?? 'none';
+  const joinerSaw = joiner.find((r) => r.other !== 'none')?.other ?? 'none';
+  const counts = (rs) => [...new Set(rs.map((r) => r.on))].join(' then ');
+  const ends = `${host.at(-1).on} and ${joiner.at(-1).on}`;
+  const good = hostTook !== 'none' && joinerTook !== 'none' && hostTook !== joinerTook && joinerSaw === hostTook && hostSaw === joinerTook && host.at(-1).on === 2 && joiner.at(-1).on === 2;
+  return [`shelf: ${steps.join('; ')}`, `shelf: the host took mould ${hostTook} (the joiner saw ${joinerSaw} in its hand), the joiner took ${joinerTook} (the host saw ${hostSaw}); on the shelf the host saw ${counts(host)}, the joiner ${counts(joiner)}, at the end ${ends}: ${good ? 'as meant' : 'NOT as meant'}`];
+}
+
 export function castles(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CASTLES clock=(\d+) \w+ has (\d+) heaps: (.*); the mould (\w+) (\S+)$/.exec(l)).filter(Boolean).map((m) => [m[1], { heaps: m[3] === '-' ? [] : m[3].split(';').map((t) => { const [id, height, kind, x, z] = t.split(','); return { id, height: parseFloat(height), castle: kind === 'castle', x: parseFloat(x), z: parseFloat(z) }; }), mould: m[4], mouldAt: m[5].split(',').map(Number) }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);

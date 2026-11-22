@@ -450,8 +450,18 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   go looking at a mound at least `StampsFrom` (0.18 m) high within reach plus
   1.2 m and 22 degrees of the look (the aim ring on its top) stamps a castle on
   it (a tower with four merlons, turned the way you look), and lies beside it.
-  The moulds lie still on the sand until first taken (`Moulds`: placed by
-  `Village` and `Castaway.BuildParts`, made by `LooseThings.MakeMoulds`).
+  The moulds lie still until first taken (`Moulds`: placed by `Village` and
+  `Castaway.BuildParts`, made by `LooseThings.MakeMoulds`).
+- **The shelf of moulds (B231):** a low shelf from the building kit (four posts,
+  two bearers, a plank; `Village.Shelf`) at the top of the village's beach by
+  the path from the dock (1.2 m over the still water), with three moulds on it
+  (ids 60, 62, 63; the wreck's, 61, stays by the wreck). A mould let go looking
+  at a free place on it (`ShelfPlaces`, 25 degrees and within reach plus 1.5 m;
+  the aim ring on it) goes back there, lying still (`LooseThings.Shelve`, a
+  joiner's by `ShelveRpc`); saved as any still loose thing. A save from before
+  B231 keeps its two moulds. `node tools/mould-shelf.mjs [--pictures <folder>]`;
+  `node tools/net.mjs <folder> 60 local shelf` (`NetShelfTest`: each player
+  takes one, the joiner puts its back).
 - **Knocking down:** any player's feet within the tower's radius plus 0.25 m
   of a castle (walking or coming down from a jump) knock it down to its
   mound (`SandcastleBook.Inside`).

@@ -132,6 +132,12 @@ public class NetWorld : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
+    public void ShelveRpc(int mould, int place)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Shelve(LooseThings.Instance.Find(mould), place);
+    }
+
+    [Rpc(SendTo.Server)]
     public void StampRpc(int mould, int heap, Vector3 top, Vector3 beside, float yaw)
     {
         if (LooseThings.Instance != null) LooseThings.Instance.Stamp(LooseThings.Instance.Find(mould), heap, top, beside, yaw);

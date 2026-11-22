@@ -168,9 +168,43 @@ public class Village : MonoBehaviour
     void PlaceMould(IslandPlan plan, Vector3 toSea)
     {
         var side = new Vector3(toSea.z, 0f, -toSea.x);
-        var at = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 2.2f + side * (dockWidth * 0.5f + 3.2f);
-        at.y = Mathf.Max(plan.Height(new Vector2(at.x, at.z)), 0.2f) + Moulds.Height * 0.5f + 0.05f;
-        Moulds.SetPlace(Moulds.AtTheVillage, at);
+        var at = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 2.4f + side * (dockWidth * 0.5f + 3.2f);
+        var turn = Quaternion.LookRotation(-side, Vector3.up);
+        float low = float.MaxValue;
+        for (int end = -1; end <= 1; end += 2)
+        {
+            var foot = at + turn * new Vector3(end * Moulds.ShelfLength * 0.4f, 0f, 0f);
+            low = Mathf.Min(low, plan.Height(new Vector2(foot.x, foot.z)));
+        }
+        at.y = Mathf.Max(low, 0.2f);
+        Shelf(at, turn);
+        Moulds.SetShelf(at, turn);
+        for (int i = 0; i < Moulds.Places; i++)
+        {
+            int place = Moulds.ShelfPlaceOf(i);
+            if (place >= 0) Moulds.SetPlace(i, Moulds.ShelfAt(place));
+        }
+    }
+
+    void Shelf(Vector3 at, Quaternion turn)
+    {
+        var shelf = new GameObject("Mould shelf").transform;
+        shelf.SetParent(transform, false);
+        shelf.SetPositionAndRotation(at, turn);
+        float top = Moulds.ShelfHigh;
+        for (int end = -1; end <= 1; end += 2)
+            for (int face = -1; face <= 1; face += 2)
+            {
+                var foot = at + turn * new Vector3(end * Moulds.ShelfLength * 0.4f, 0f, face * Moulds.ShelfDeep * 0.35f);
+                BuildingKit.Post(shelf, foot + Vector3.down * 0.15f, foot + Vector3.up * (top - 0.03f), 0.07f);
+                BuildingKit.Lashing(shelf, foot + Vector3.up * (top - 0.08f), Vector3.up, 0.07f);
+            }
+        for (int end = -1; end <= 1; end += 2)
+            BuildingKit.Beam(shelf, at + turn * new Vector3(end * Moulds.ShelfLength * 0.4f, top - 0.06f, -Moulds.ShelfDeep * 0.5f), at + turn * new Vector3(end * Moulds.ShelfLength * 0.4f, top - 0.06f, Moulds.ShelfDeep * 0.5f), 0.06f, name: "Shelf bearer");
+        BuildingKit.Plank(shelf, at + Vector3.up * top, turn, Moulds.ShelfLength, Moulds.ShelfDeep, 0.05f, DockDeck.StripOf(seed, 901));
+        var solid = shelf.gameObject.AddComponent<BoxCollider>();
+        solid.center = new Vector3(0f, top * 0.5f, 0f);
+        solid.size = new Vector3(Moulds.ShelfLength, top, Moulds.ShelfDeep);
     }
 
     void NewMast(IslandPlan plan, Vector3 toSea)
