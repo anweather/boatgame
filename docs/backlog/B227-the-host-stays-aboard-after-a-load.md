@@ -1,4 +1,4 @@
-# B225. In two players the host is put back aboard after a load
+# B227. In two players the host is put back aboard after a load
 
 **Size:** S · **Milestone:** M1 · **Needs:** nothing · **Found by B215**
 
