@@ -8289,3 +8289,27 @@ entry is in `docs/backlog/README.md`.
 - Calls made: the mouse has no bumper, so the middle mouse button stands for it (the spec: "the keyboard and mouse get
   the same with their hand buttons").
 - Found on the way: none.
+
+## The Mac's batch 3: B241, B251, B252 (2026-11-22, the Mac)
+
+- Stacked on 0fba468 (only backlog rows came in above it since): B241 (55661c0 before the rebase), B251, B252, each
+  its own commit.
+- Layers, once for the batch: lint (no errors); compile with the scene rebuilt; the Editor's tests (`tests.mjs`: 24
+  classes, all passed); `dotnet test core` (489 passed; the long set not run: nothing in this batch touches storms,
+  fog, calms, the weather's kinds or the path, and the core change is `FreeHands` alone); the tools' tests (125 pass,
+  1 fails: `nightly.test.mjs`'s Windows command file, `\` against `/` on the Mac, the PC's T42 tool, not this batch);
+  the `body` guard (PASS), `hands.mjs` (as meant), `looking-down.mjs` (as meant); two players
+  (`net.mjs <folder> 120 local hands`: the raft at most 0.54 m apart over 109 moments, each sees both; the joiner's
+  body as the host sees it within 0.02 to 0.09 m of each grip, in blue: the joiner's own colour,
+  `docs/backlog/pictures/B241/two-players-host-sees-the-joiner-each-hold.jpg`).
+- The scripted runs moved: quick 59c57f60b36f to ab5bf6d60cc0, full 41f6ba170898 to 288889bc5d54. Understood: the
+  crew's weight lies where the sailor stands (`Boat` loads `CrewMass` at each crew's place), and B241 moves where the
+  sailor stands (0.5 m from the mast walking or holding, clear of the cross beams holding, the oars 0.8 m aft), so
+  every crossing after the first seconds differs. Read line by line: no errors in any log; the first crossing 6 min
+  10 s (was 6 min 17 s; quick 6:03 against 6:09); tied to post 0 instead of 2 after it, so the walk to the new mast
+  is longer (20 m carried, was 10) and the view touched the dock head's fender 0.2% of frames in the quick run's
+  mast fetch (0.0% in the full run's); the storm holding on tipped to 45 degrees (was 30; quick 46, was 37) and with
+  hands empty 27 (was 39); overboard in the storm took hold in 2 s (was 6). Nothing out of family; not bisected per
+  task (all three touch where the body is, B241 alone where the feet are). Kept runs re-recorded.
+- Not run: the guards as a set (only `body` and `horizon`), the golden views (`golden.py` needs numpy, not on this
+  Mac), frame rate (no drawing changed beyond a few small meshes per body).
