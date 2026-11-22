@@ -91,7 +91,8 @@ public class OwnRaftTests
         var plan = IslandPlan.Home(seed);
         const float width = 2.4f, length = 4f, beam = 2.4f, deep = OwnRaftPlan.MooredDeep;
         var spots = OwnRaftPlan.Moorings(plan.dockFrom, plan.villageWay, plan.dockLength, width, length, beam, plan.Height, 0f);
-        Assert.AreEqual(OwnRaftPlan.Moored.Length, spots.Length);
+        Assert.AreEqual(2, spots.Length);
+        Assert.Less(OwnRaftPlan.Berth, spots.Length, "the bell's berth is one of them (B255)");
         var way = plan.villageWay.normalized;
         var side = new Vector2(way.y, -way.x);
         foreach (var m in spots)

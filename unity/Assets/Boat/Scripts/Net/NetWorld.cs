@@ -56,6 +56,18 @@ public class NetWorld : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
+    public void StrikeRpc()
+    {
+        if (DockBell.Instance != null) DockBell.Instance.StruckHere();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    public void BellRungRpc(bool brought)
+    {
+        if (DockBell.Instance != null) DockBell.Instance.Sound(brought);
+    }
+
+    [Rpc(SendTo.Server)]
     public void TakeRpc(int id, int hand, RpcParams from = default)
     {
         if (LooseThings.Instance != null) LooseThings.Instance.TakeBy(id, (int)from.Receive.SenderClientId, hand);

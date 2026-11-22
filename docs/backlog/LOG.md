@@ -8039,3 +8039,35 @@ entry is in `docs/backlog/README.md`.
   is spawned); harmless while it is a copy (`Boat.FixedUpdate` returns for a copy first), but worth a look if a
   copy is ever let go.
 - For the user: does the dock still flicker with three of you online?
+
+## B255 A bell at the dock's end that brings a raft (2026-11-22, Done, the Mac)
+
+- Did: a bell hangs on a post at the dock head's end (`DockBell`, the kit's post, arm, rope and a carved tub for a
+  wooden bell, `Village.Bell`). Struck with an empty hand (look at it: the ring shows on it; close a hand) while the
+  berth beside the head is empty, the first spare no one owns comes alongside, tied to the head's corner post and
+  resting (`OwnRafts.Strike`); while a raft lies there the bell sounds flat and nothing comes. Cast off by a player
+  with none, it is theirs and the berth is free. A joiner's stroke goes to the host (`NetWorld.StrikeRpc`); every
+  machine hears it (`BellRungRpc`; a bell and a flat knock made from numbers). This replaces the two rafts moored
+  from the start (B215) and the debug panel's "a raft of my own" (B182; `OwnRafts.Ask` stays for the tests). Five
+  spares in the scene (were three); what the berth brings is a list (`OwnRafts.Brings`, the raft now); every laid
+  spare is saved, owned or not. `NetOwnRaftTest`'s moored mode and `landing.mjs moored` and `tied` strike the bell.
+- Proved: `node tools/bell.mjs --film docs/backlog/pictures/B255` (Editor): nothing at the berth at the start (5 of 5
+  stowed); looking at the bell the ring shows on it (0.00 m off), a hand closed: rung 1, Own raft 1 at the berth
+  tied to post 0; struck again: flat 1, the same raft; boarded and cast off: owner client 0; taken 40 m out: the
+  berth empty; struck again: rung 2, Own raft 2 at the berth. 0 errors. `node tools/landing.mjs moored`: struck,
+  boarded, cast off (owner client 0), taken 35 m out, struck again (Own raft 2 brought), saved; both laid 100 m away;
+  loaded: aboard Own raft 1 2.18 m from where it was saved (it was drifting when saved), Own raft 2 0.28 m from its
+  place, tied to post 0, at the berth. Three players (`net.mjs <folder> 85 local dock --three`, B246's run):
+  joiner1 strikes (a raft comes), joiner2 strikes (flat), boards it and casts it off (theirs), the host sails it
+  away, joiner1 strikes again (a second comes) and boards it (theirs); each machine heard the bell rung 2 and flat 1;
+  each joiner had every raft within 0.53 m of the host's at 189 and 191 raft-moments; no flicker (4+ turns in half a
+  second) on any machine. Films from each machine and from one's own eyes, stills in `docs/backlog/pictures/B255/`.
+- Layers: core `OwnRaftTests`; lint; compile with the scene rebuilt; the tools above; build and three players; the
+  batch's (below).
+- Not proved: how the bell sounds and looks is the user's (a plain wooden bell from the kit's tub; the sound is a
+  first try); `net.mjs moored` (1000 s) not run, only the three-player dock run and `landing.mjs`. A save made before
+  this lays the old moored rafts (owned ones) as saved; unowned ones from an old save are simply not there.
+- Found on the way: B246's fault (a raft asked for on the dock laid on a moored one) came from the two together;
+  with no moored rafts and no ask button in play it cannot happen; `OwnRaftPlan.ClearOfDock`/`ClearOfBoats` still
+  guard `Give`. B246 closed with this.
+- For the user: is a wooden bell right, or a gong (B254 is a gong at the storm shrine)?

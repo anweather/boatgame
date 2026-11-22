@@ -1,4 +1,4 @@
-// A raft of one's own (B182), the plan without the engine: where to lay it for a player (beside them on water deep enough, or at the nearest such water off the shore they stand on, clear of the dock and of every other boat, B246), where the spares lie moored at the village dock for a player to take (B215), and which of the spare rafts is whose (OwnRaftBook). OwnRafts lays them; OwnRaftTests (core) proves it.
+// A raft of one's own (B182), the plan without the engine: where to lay it for a player (beside them on water deep enough, or at the nearest such water off the shore they stand on, clear of the dock and of every other boat, B246), where the berth at the village dock's end lies, beside its head, for a raft the dock's bell brings (B215's moorings, B255), and which of the spare rafts is whose (OwnRaftBook). OwnRafts lays them; OwnRaftTests (core) proves it.
 using System;
 using UnityEngine;
 
@@ -7,7 +7,8 @@ public static class OwnRaftPlan
     public const float Beside = 5f, Deep = 1.2f, Room = 3f, RoomDeep = 0.5f, Step = 2f, Farthest = 400f;
     public const int Bearings = 32;
     public const float WalkPost = 0.72f, PostOut = 0.15f, MooredClear = 0.35f, MooredApart = 1.5f, MooredDeep = 0.5f, MooredOutMost = 1.5f, HeadHalfWidth = 3.5f, HeadPostOut = 3.4f, HeadPostAlong = 2.5f;
-    public static readonly int[] Moored = { 1, 2 };
+    public const int Berth = 1;
+    public const float BerthTaken = 3f;
 
     public struct Mooring
     {

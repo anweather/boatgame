@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The first landing checked in play (B39): a game begun at the start, the raft laid on the first crossing's line short of the village, sailed at the dock in the starting wind until the gust takes its mast. save saves between the mast breaking and landing, goes to the open sea's skip point and loads; own and moored (B184, B215) one's own raft saved and loaded, tied (B226) one tied up when saved; sign takes pictures of the warning sign coming from astern. Both drive Play mode in the open Editor.
+// The first landing checked in play (B39): a game begun at the start, the raft laid on the first crossing's line short of the village, sailed at the dock in the starting wind until the gust takes its mast. save saves between the mast breaking and landing, goes to the open sea's skip point and loads; own and moored (B184, B215, B255: the berth's rafts) one's own raft saved and loaded, tied (B226) one tied up when saved; sign takes pictures of the warning sign coming from astern. Both drive Play mode in the open Editor.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
@@ -15,12 +15,13 @@ node tools/landing.mjs own
     raft laid 100 m away and the player put ashore; the save loaded: whether the player is aboard their own raft,
     where, and how far it is from where it was saved (the save folder is put back after)
 node tools/landing.mjs moored [<folder>]
-    the rafts moored at the village dock (B215): where each lies, tied to which post, resting; a picture of the dock
-    (with a folder); the player put on the dock, boards the inner one, casts it off and rows it astern 20 s: whose it
-    is now, and the other still moored; saved; the raft laid 100 m away and the player put ashore; the save loaded:
-    aboard it, and the other moored again (the save folder is put back after)
+    the berth at the village dock (B215, B255): the bell struck brings a raft, where it lies, tied to which post,
+    resting; a picture of the dock (with a folder); the player put on the dock boards it, casts it off and rows it
+    astern 20 s: whose it is now; it is taken 35 m out, the bell struck again brings a second to the berth; saved; both rafts laid 100 m away
+    and the player put ashore; the save loaded: aboard the first, how far each is from where it was saved, and the
+    second at the berth (the save folder is put back after)
 node tools/landing.mjs tied
-    a raft tied up when saved loads tied (B226): the player boards the inner moored raft, casts it off (it is theirs),
+    a raft tied up when saved loads tied (B226): the bell struck, the player boards the raft at the berth, casts it off (it is theirs),
     makes it fast again to its post and steps ashore; saved; the raft laid 100 m away, untied; the save loaded: tied to
     which post, where against where it was saved, and again a minute later (the save folder is put back after)
 node tools/landing.mjs sign <folder> [--from 135] [--every 1]
@@ -128,12 +129,14 @@ return t;`;
     await editor.ready();
     if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
     await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
-    await editor.until('return OwnRafts.Instance.rafts[1].Resting;', { seconds: 30, what: 'the rafts moored' });
+    await editor.until('return DockBell.Instance != null && Bollard.All.Count > 0;', { seconds: 30, what: 'the dock built' });
+    await editor.evaluate('var r = OwnRafts.Instance.Strike(); return r != null ? r.name : "none";');
+    await editor.until('return OwnRafts.Instance.rafts[0].Resting;', { seconds: 30, what: 'a raft brought to the berth' });
     console.log(`at the start: ${editor.text(await editor.evaluate(state))}`);
-    await editor.evaluate(`var r = OwnRafts.Instance.rafts[1]; var p = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(p.villageWay.x, 0f, p.villageWay.y).normalized;
+    await editor.evaluate(`var r = OwnRafts.Instance.rafts[0]; var p = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(p.villageWay.x, 0f, p.villageWay.y).normalized;
 var at = new UnityEngine.Vector3(p.dockFrom.x, 1.1f, p.dockFrom.y) + way * (p.dockLength * 0.45f);
 Sailor.Mine.Strand(at, UnityEngine.Quaternion.LookRotation(way).eulerAngles.y);
-Sailor.Mine.TestLook(() => OwnRafts.Instance.rafts[1].transform.position + (OwnRafts.Instance.rafts[2].transform.position - OwnRafts.Instance.rafts[1].transform.position) * 0.5f); return 1;`);
+Sailor.Mine.TestLook(() => OwnRafts.Instance.rafts[0].transform.position); return 1;`);
     await editor.seconds(3);
     if (folder) {
       mkdirSync(path.resolve(folder), { recursive: true });
@@ -141,17 +144,25 @@ Sailor.Mine.TestLook(() => OwnRafts.Instance.rafts[1].transform.position + (OwnR
       console.log(`picture: ${path.join(folder, 'dock-moored.png')}`);
     }
     console.log(`the player on the dock 3 s: ${editor.text(await editor.evaluate(state))}`);
-    await editor.evaluate('Sailor.Mine.TestLook(null); var r = OwnRafts.Instance.rafts[1]; Sailor.Mine.Board(r); return 1;');
+    await editor.evaluate('Sailor.Mine.TestLook(null); var r = OwnRafts.Instance.rafts[0]; Sailor.Mine.Board(r); return 1;');
     await editor.seconds(2);
     console.log(`boarded, still tied: ${editor.text(await editor.evaluate(state))}`);
-    await editor.evaluate('var r = OwnRafts.Instance.rafts[1]; r.MakeFast(null, 0f); r.Oars.port = -1f; r.Oars.starboard = -1f; return 1;');
+    await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; r.MakeFast(null, 0f); r.Oars.port = -1f; r.Oars.starboard = -1f; return 1;');
     await editor.seconds(20);
-    await editor.evaluate('var r = OwnRafts.Instance.rafts[1]; r.Oars.port = 0f; r.Oars.starboard = 0f; return 1;');
+    await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; r.Oars.port = 0f; r.Oars.starboard = 0f; return 1;');
     console.log(`cast off and rowed astern 20 s: ${editor.text(await editor.evaluate(state))}`);
-    const where = 'var r = OwnRafts.Instance.rafts[1]; return r.transform.position.x + "," + r.transform.position.z;';
+    await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; var p = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(p.villageWay.x, 0f, p.villageWay.y).normalized; OwnRafts.Instance.Lay(r, Village.Instance.DockHead + way * 35f, r.transform.rotation); Sailor.Mine.Board(r); return 1;');
+    await editor.seconds(2);
+    console.log(`taken 35 m out: ${editor.text(await editor.evaluate(state))}`);
+    console.log(`the bell struck again: ${editor.text(await editor.evaluate('var r = OwnRafts.Instance.Strike(); return r != null ? r.name + " brought" : "nothing brought";'))}`);
+    await editor.seconds(3);
+    const berthWhere = 'var r = OwnRafts.Instance.rafts[1]; return r.transform.position.x + "," + r.transform.position.z;';
+    const berthSaved = editor.text(await editor.evaluate(berthWhere)).split(',').map(Number);
+    const where = 'var r = OwnRafts.Instance.rafts[0]; return r.transform.position.x + "," + r.transform.position.z;';
     const saved = editor.text(await editor.evaluate(where)).split(',').map(Number);
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
-    await editor.evaluate(`var r = OwnRafts.Instance.rafts[1]; OwnRafts.Instance.Lay(r, r.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), r.transform.rotation);
+    await editor.evaluate(`var r = OwnRafts.Instance.rafts[0]; OwnRafts.Instance.Lay(r, r.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), r.transform.rotation);
+var q = OwnRafts.Instance.rafts[1]; OwnRafts.Instance.Lay(q, q.transform.position + new UnityEngine.Vector3(0f, 0f, 100f), q.transform.rotation);
 Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f); return 1;`);
     await wait(1500);
     console.log(`moved away: ${editor.text(await editor.evaluate(state))}`);
@@ -160,6 +171,8 @@ Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f);
     console.log(`the save loaded: ${editor.text(await editor.evaluate(state))}`);
     const back = editor.text(await editor.evaluate(where)).split(',').map(Number);
     console.log(`the raft taken is ${Math.hypot(back[0] - saved[0], back[1] - saved[1]).toFixed(2)} m from where it was saved`);
+    const berthBack = editor.text(await editor.evaluate(berthWhere)).split(',').map(Number);
+    console.log(`the raft at the berth is ${Math.hypot(berthBack[0] - berthSaved[0], berthBack[1] - berthSaved[1]).toFixed(2)} m from where it was saved; ${editor.text(await editor.evaluate('var b = OwnRafts.Instance.AtBerth(); return b != null ? b.name + " at the berth" : "none at the berth";'))}`);
   } finally {
     await stop();
     putBack(kept);
@@ -168,29 +181,31 @@ Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f);
 
 async function tied() {
   const kept = setAside();
-  const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var r = OwnRafts.Instance.rafts[1];
+  const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var r = OwnRafts.Instance.rafts[0];
 return string.Format(inv, "{0} at ({1:0.00}, {2:0.00}){3}{4}, owner {5}", r.name, r.transform.position.x, r.transform.position.z,
-r.TiedTo != null ? string.Format(inv, " tied to post {0} on {1:0.00} m", r.TiedTo.Index, r.TieLength) : " untied", r.Resting ? " resting" : "", OwnRafts.Instance.Book.OwnerOf(1) ?? "none");`;
-  const where = 'var r = OwnRafts.Instance.rafts[1]; return r.transform.position.x + "," + r.transform.position.z;';
+r.TiedTo != null ? string.Format(inv, " tied to post {0} on {1:0.00} m", r.TiedTo.Index, r.TieLength) : " untied", r.Resting ? " resting" : "", OwnRafts.Instance.Book.OwnerOf(0) ?? "none");`;
+  const where = 'var r = OwnRafts.Instance.rafts[0]; return r.transform.position.x + "," + r.transform.position.z;';
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2);
   try {
     await editor.ready();
     if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
     await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
-    await editor.until('return OwnRafts.Instance.rafts[1].Resting;', { seconds: 30, what: 'the rafts moored' });
+    await editor.until('return DockBell.Instance != null && Bollard.All.Count > 0;', { seconds: 30, what: 'the dock built' });
+    await editor.evaluate('var r = OwnRafts.Instance.Strike(); return r != null ? r.name : "none";');
+    await editor.until('return OwnRafts.Instance.rafts[0].Resting;', { seconds: 30, what: 'a raft brought to the berth' });
     console.log(`at the start: ${editor.text(await editor.evaluate(state))}`);
-    await editor.evaluate('var r = OwnRafts.Instance.rafts[1]; Sailor.Mine.Board(r); return 1;');
+    await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; Sailor.Mine.Board(r); return 1;');
     await editor.seconds(2);
-    const post = Number(await editor.evaluate('var r = OwnRafts.Instance.rafts[1]; int i = r.TiedTo.Index; float l = r.TieLength; r.MakeFast(null, 0f); return i * 100f + l;'));
+    const post = Number(await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; int i = r.TiedTo.Index; float l = r.TieLength; r.MakeFast(null, 0f); return i * 100f + l;'));
     await editor.seconds(3);
     console.log(`cast off: ${editor.text(await editor.evaluate(state))}`);
-    await editor.evaluate(`var r = OwnRafts.Instance.rafts[1]; r.MakeFast(Bollard.At(${Math.floor(post / 100)}), ${(post % 100).toFixed(3)}f);
+    await editor.evaluate(`var r = OwnRafts.Instance.rafts[0]; r.MakeFast(Bollard.At(${Math.floor(post / 100)}), ${(post % 100).toFixed(3)}f);
 Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f); return 1;`);
     await editor.seconds(20);
     console.log(`made fast again, the player ashore 20 s: ${editor.text(await editor.evaluate(state))}`);
     const saved = editor.text(await editor.evaluate(where)).split(',').map(Number);
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
-    await editor.evaluate('var r = OwnRafts.Instance.rafts[1]; OwnRafts.Instance.Lay(r, r.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), r.transform.rotation); return 1;');
+    await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; OwnRafts.Instance.Lay(r, r.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), r.transform.rotation); return 1;');
     await wait(1500);
     console.log(`moved away: ${editor.text(await editor.evaluate(state))}`);
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');

@@ -372,6 +372,24 @@ public class Village : MonoBehaviour
             var at = new Vector3(side * (dockWidth * 0.5f + OwnRaftPlan.PostOut), 0f, length * OwnRaftPlan.WalkPost);
             TiePost(Pile(plan, dock, at, 0.6f), dock.TransformPoint(at), 0.6f);
         }
+        Bell(dock, length);
+    }
+
+    public const float BellAcross = 1.7f, BellIn = 2.25f, BellPost = 1.9f, BellArm = 0.5f, BellHangs = 0.32f;
+
+    void Bell(Transform dock, float length)
+    {
+        var foot = dock.TransformPoint(new Vector3(BellAcross, 0f, length + BellIn));
+        var top = foot + Vector3.up * BellPost;
+        BuildingKit.Post(dock, foot, top, 0.11f);
+        var arm = top - dock.right * BellArm - Vector3.up * 0.08f;
+        BuildingKit.Beam(dock, top - Vector3.up * 0.08f + dock.right * 0.05f, arm, 0.06f, name: "Bell arm");
+        BuildingKit.Lashing(dock, top - Vector3.up * 0.08f, dock.right, 0.08f);
+        var bell = arm - Vector3.up * BellHangs;
+        BuildingKit.Beam(dock, arm, bell + Vector3.up * 0.15f, 0.015f, look: KitLook.Rope, name: "Bell rope");
+        BuildingKit.Tub(dock, bell + Vector3.up * 0.18f, 0.34f, 0.36f, Quaternion.Euler(180f, 0f, 0f));
+        var rung = dock.gameObject.AddComponent<DockBell>();
+        rung.Bell = bell;
     }
 
     void Spares(Vector3 middle, Vector3 toSea, float facing)

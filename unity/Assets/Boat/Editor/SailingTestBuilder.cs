@@ -323,7 +323,7 @@ public static class SailingTestBuilder
 
     // One boat in the test, the raft, or all the designs.
     static readonly bool RaftOnly = true;
-    const int OwnRaftsInScene = 3;
+    const int OwnRaftsInScene = 5;
 
     // The clouds' own render pass (CloudFeature) on each URP renderer, once.
     static void EnsureCloudFeature()

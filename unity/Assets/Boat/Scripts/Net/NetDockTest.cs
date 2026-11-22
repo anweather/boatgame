@@ -1,4 +1,4 @@
-// A test of the rafts moored at the village dock with three players (B246; tools/net.mjs <folder> 120 local dock --three), on every copy (-net-test-dock; NetSession adds it). All begin aboard the raft off the village. The host and the first joiner step onto the village dock at 9 and 13 s and there ask for a raft of their own, at 12 s and 16 s, as the playtest's players did; at 30 s the second joiner walks onto the dock, boards a raft still moored there and casts it off, making it theirs, and at 45 s the host tows it 30 m off the dock's head and sails it on a beam reach. Every frame each copy keeps where it has each own raft; twice a second of the shared clock it logs a NET DOCK line for each: where, whether stowed, its post, resting and kinematic, its owner, and over that half second how far it went frame to frame against how far it ended from where it began, its largest step in one frame and how often it turned back (a flicker turns back often). With -net-film each copy pictures the dock at 26 s and films it, 40 pictures 0.1 s apart.
+// A test of the berth at the village dock's end with three players (B246, B255; tools/net.mjs <folder> 75 local dock --three), on every copy (-net-test-dock; NetSession adds it). All begin aboard the raft off the village. At 12 s the first joiner stands by the dock's bell and strikes it: a raft comes to the berth; at 16 s the second joiner strikes it while the berth is taken (flat, nothing comes) and at 22 s boards the raft at the berth and casts it off, making it theirs; at 42 s (by its own clock: the joiners came in 6 and 10 s after it) the host tows it 30 m off the dock's head and sails it on a beam reach; at 44 s the first joiner strikes again, the berth empty, and at 50 s boards the second raft and casts it off. At 58 s each says how often it heard the bell rung and flat. Every frame each copy keeps where it has each own raft; twice a second of the shared clock it logs a NET DOCK line for each: where, whether stowed, its post, resting and kinematic, its owner, and over that half second how far it went frame to frame against how far it ended from where it began, its largest step in one frame and how often it turned back (a flicker turns back often). With -net-film each copy pictures the dock at 26 s and films it, 40 pictures 0.1 s apart.
 using System.Globalization;
 using System.Text;
 using Unity.Netcode;
@@ -6,10 +6,10 @@ using UnityEngine;
 
 public class NetDockTest : MonoBehaviour
 {
-    public const float HostAsks = 12f, JoinerAsks = 16f, Boards = 30f, Tows = 45f, Pictured = 26f;
+    public const float FirstStrike = 12f, SecondStrike = 16f, Boards = 22f, Tows = 42f, Pictured = 26f, StrikesAgain = 44f, BoardsAgain = 50f, Counted = 58f;
 
     double nextLog;
-    bool onDock;
+    bool counted;
     int step;
     bool pictured;
     Vector3[] last, lastStep, began;
@@ -40,41 +40,42 @@ public class NetDockTest : MonoBehaviour
             pictured = true;
             Picture(who, s);
         }
-        if (step == 0 && (host || me == 1) && !onDock && GameClock.Time > (host ? HostAsks : JoinerAsks) - 3f)
+        if (!host && me == 1 && step == 0 && GameClock.Time > FirstStrike)
         {
-            onDock = true;
-            OntoTheDock(s, host ? 0.9f : 0.5f);
-        }
-        if (host && step == 0 && GameClock.Time > HostAsks)
-        {
-            own.Ask();
-            Debug.Log("NET DOCK the host asks for a raft of its own: aboard " + (s.boat != null ? s.boat.name : "none"));
             step = 1;
+            AtTheBell(s);
+            DockBell.Instance?.Strike();
+            Debug.Log("NET DOCK joiner1 strikes the bell");
         }
-        if (!host && me == 1 && step == 0 && GameClock.Time > JoinerAsks)
+        if (!host && me == 2 && step == 0 && GameClock.Time > SecondStrike)
         {
-            own.Ask();
-            Debug.Log("NET DOCK joiner1 asks for a raft of its own");
             step = 1;
+            AtTheBell(s);
+            DockBell.Instance?.Strike();
+            Debug.Log("NET DOCK joiner2 strikes the bell while the berth is taken");
         }
-        if (!host && me == 2 && step == 0 && GameClock.Time > Boards)
-        {
-            var raft = StillMoored(own);
-            step = 1;
-            if (raft == null) { Debug.Log("NET DOCK joiner2: no raft moored at the dock to take"); return; }
-            var village = Village.Instance;
-            var plan = IslandPlan.Home(village.seed);
-            var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
-            s.Strand(new Vector3(plan.dockFrom.x, 1.1f, plan.dockFrom.y) + way * (plan.dockLength * 0.7f), Quaternion.LookRotation(way).eulerAngles.y);
-            s.Board(raft);
-            raft.MakeFast(null, 0f);
-            Debug.Log("NET DOCK joiner2 walks onto the dock, boards " + raft.name + " and casts it off");
-        }
-        if (host && step == 1 && GameClock.Time > Tows)
+        if (!host && me == 2 && step == 1 && GameClock.Time > Boards)
         {
             step = 2;
-            int i = TakenFromTheDock(own);
-            if (i < 0) { Debug.Log("NET DOCK the host: no raft taken from the dock to tow"); return; }
+            TakeFromTheBerth(s, own, "joiner2");
+        }
+        if (!host && me == 1 && step == 1 && GameClock.Time > StrikesAgain)
+        {
+            step = 2;
+            AtTheBell(s);
+            DockBell.Instance?.Strike();
+            Debug.Log("NET DOCK joiner1 strikes the bell again, the berth empty");
+        }
+        if (!host && me == 1 && step == 2 && GameClock.Time > BoardsAgain)
+        {
+            step = 3;
+            TakeFromTheBerth(s, own, "joiner1");
+        }
+        if (host && step == 0 && GameClock.Time > Tows)
+        {
+            step = 1;
+            int i = TakenFromTheBerth(own);
+            if (i < 0) { Debug.Log("NET DOCK the host: no raft taken from the berth to tow"); return; }
             var village = Village.Instance;
             var plan = IslandPlan.Home(village.seed);
             var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
@@ -94,33 +95,49 @@ public class NetDockTest : MonoBehaviour
             if (raft.Sail != null) raft.Sail.set = 1f;
             Debug.Log("NET DOCK the host tows " + raft.name + " 30 m off the dock's head and sails it on a beam reach, owner " + (own.Book.OwnerOf(i) ?? "none") + ", " + raft.Crew.Count + " aboard");
         }
+        if (host && step == 1 && GameClock.Time > Counted)
+        {
+            step = 2;
+            var bell = DockBell.Instance;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET DOCK the host heard the bell rung {0} times and flat {1}; at the berth: {2}", bell != null ? bell.Rung : -1, bell != null ? bell.Flat : -1, own.AtBerth() != null ? own.AtBerth().name : "none"));
+        }
+        if (!host && step >= 2 && !counted && GameClock.Time > Counted)
+        {
+            counted = true;
+            var bell = DockBell.Instance;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET DOCK {0} heard the bell rung {1} times and flat {2}", who, bell != null ? bell.Rung : -1, bell != null ? bell.Flat : -1));
+        }
     }
 
-    static void OntoTheDock(Sailor s, float along)
+    static void AtTheBell(Sailor s)
     {
+        var bell = DockBell.Instance;
         var village = Village.Instance;
-        if (village == null) return;
+        if (bell == null || village == null) return;
         var plan = IslandPlan.Home(village.seed);
         var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
-        s.Strand(new Vector3(plan.dockFrom.x, 1.1f, plan.dockFrom.y) + way * (plan.dockLength * along), Quaternion.LookRotation(way).eulerAngles.y);
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET DOCK {0} stands on the dock, {1:0}% along it", NetworkManager.Singleton.IsServer ? "the host" : "joiner" + NetworkManager.Singleton.LocalClientId, along * 100f));
+        var feet = bell.Bell - way * 1.1f;
+        feet.y = 1.1f;
+        s.Strand(feet, Quaternion.LookRotation(way).eulerAngles.y);
     }
 
-    static Boat StillMoored(OwnRafts own)
+    static void TakeFromTheBerth(Sailor s, OwnRafts own, string who)
     {
-        foreach (int i in OwnRaftPlan.Moored)
-        {
-            var r = own.rafts[i];
-            if (r != null && !r.Stowed && r.TiedTo != null && r.Crew.Count == 0) return r;
-        }
-        return null;
+        var raft = own.AtBerth();
+        if (raft == null) { Debug.Log("NET DOCK " + who + ": no raft at the berth to take"); return; }
+        var village = Village.Instance;
+        var plan = IslandPlan.Home(village.seed);
+        var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
+        s.Strand(village.DockHead - way * 0.5f + Vector3.up * 0.1f, Quaternion.LookRotation(way).eulerAngles.y);
+        s.Board(raft);
+        raft.MakeFast(null, 0f);
+        Debug.Log("NET DOCK " + who + " boards " + raft.name + " at the berth and casts it off");
     }
 
-    static int TakenFromTheDock(OwnRafts own)
+    static int TakenFromTheBerth(OwnRafts own)
     {
-        for (int k = OwnRaftPlan.Moored.Length - 1; k >= 0; k--)
+        for (int i = 0; i < own.rafts.Length; i++)
         {
-            int i = OwnRaftPlan.Moored[k];
             var r = own.rafts[i];
             if (r != null && !r.Stowed && r.TiedTo == null && r.Crew.Count > 0 && own.Book.OwnerOf(i) != null && own.Book.OwnerOf(i) != OwnRafts.MyKey) return i;
         }

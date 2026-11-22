@@ -1,4 +1,4 @@
-// A raft of one's own (B182; the debug panel's "a raft of my own", for playtests of two players apart): spare rafts, rigged and stowed until asked for. Two of them lie moored at the village dock from the start (B215, OwnRaftPlan.Moorings), resting cheaply on the water (Boat.Settle) until someone boards one, and cast off by a player who has none it becomes theirs. The host (or a lone player) gives each player the one that is theirs (OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought), and puts them aboard; asked again, it brings the same raft back. Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner and the dock post it is tied to (B226).
+// A raft of one's own (B182) and the berth at the village dock's end (B255): spare rafts, rigged and stowed until wanted. Striking the dock's bell (DockBell) while the berth beside the dock's head is empty brings the first spare no one owns alongside it, tied to the berth's post and resting cheaply on the water (Boat.Settle) until someone boards it (Strike); cast off by a player who has none, it becomes theirs, and the berth is empty for the next stroke. What the berth brings is a list (Brings: the raft now; a bigger boat later, with a bigger berth). For tests, the host (or a lone player) can still give a player the one that is theirs (Ask, Give; OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought). Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner, if any, and the dock post it is tied to (B226).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,54 +15,79 @@ public class OwnRafts : MonoBehaviour
 
     public OwnRaftBook Book => book ??= new OwnRaftBook(rafts.Length);
 
-    bool moored;
-
     void OnEnable() => Instance = this;
 
     void Update()
     {
         using var cost = Cost.Of("OwnRafts.Update");
-        if (!moored)
+        for (int i = 0; i < rafts.Length; i++)
         {
-            if (Village.Instance == null || Bollard.All.Count == 0 || Sea.Instance == null) return;
-            moored = true;
-            foreach (int i in OwnRaftPlan.Moored) if (Book.OwnerOf(i) == null) Moor(i);
-        }
-        foreach (int i in OwnRaftPlan.Moored)
-        {
-            var r = i < rafts.Length ? rafts[i] : null;
+            var r = rafts[i];
             if (r == null || r.remote || r.Stowed || r.Resting || r.TiedTo != null || r.Crew.Count == 0 || Book.OwnerOf(i) != null) continue;
             string key = KeyOfCrew(r.Crew[0]);
             if (Book.Of(key) >= 0) continue;
             Book.Set(i, key);
-            Debug.Log($"OWN RAFT {i + 1} cast off from the dock by {key}: theirs");
+            Debug.Log($"OWN RAFT {i + 1} cast off from the berth by {key}: theirs");
         }
     }
 
     static string KeyOfCrew(ICrew c) => c is NetSailor n ? KeyOf(n.OwnerClientId, n.SignInId) : MyKey;
 
-    public bool Moor(int i)
+    public static readonly string[] Brings = { "raft" };
+
+    public bool Berth(Boat raft, out Vector3 at, out Quaternion turned, out Bollard post)
     {
-        var raft = i >= 0 && i < rafts.Length ? rafts[i] : null;
+        at = Vector3.zero;
+        turned = Quaternion.identity;
+        post = null;
         var village = Village.Instance;
-        int k = System.Array.IndexOf(OwnRaftPlan.Moored, i);
-        if (raft == null || raft.remote || village == null || k < 0) return false;
+        if (raft == null || village == null) return false;
         var plan = IslandPlan.Home(village.seed);
         var sea = Sea.Instance;
         float level = sea != null ? sea.level : 0f;
-        var spot = OwnRaftPlan.Moorings(plan.dockFrom, plan.villageWay, plan.dockLength, village.dockWidth, raft.design.length, raft.design.beam, plan.Height, level)[k];
-        Lay(raft, new Vector3(spot.at.x, level, spot.at.y), Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up));
-        Bollard post = null;
+        var spot = OwnRaftPlan.Moorings(plan.dockFrom, plan.villageWay, plan.dockLength, village.dockWidth, raft.design.length, raft.design.beam, plan.Height, level)[OwnRaftPlan.Berth];
+        at = new Vector3(spot.at.x, level, spot.at.y);
+        turned = Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up);
         float best = float.MaxValue;
         foreach (var b in Bollard.All)
         {
             float d = (new Vector2(b.transform.position.x, b.transform.position.z) - spot.post).sqrMagnitude;
             if (d < best) { best = d; post = b; }
         }
+        return true;
+    }
+
+    public Boat AtBerth()
+    {
+        var any = System.Array.Find(rafts, r => r != null);
+        if (!Berth(any, out var at, out _, out _)) return null;
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        {
+            if (b.Stowed || b.LashedTo != null) continue;
+            var p = b.transform.position;
+            if (new Vector2(p.x - at.x, p.z - at.z).magnitude < OwnRaftPlan.BerthTaken) return b;
+        }
+        return null;
+    }
+
+    public Boat Strike()
+    {
+        if (AtBerth() != null) return null;
+        int i = -1;
+        for (int k = 0; k < rafts.Length && i < 0; k++)
+            if (rafts[k] != null && rafts[k].Stowed && !rafts[k].remote && Book.OwnerOf(k) == null) i = k;
+        if (i < 0)
+        {
+            Debug.Log("OWN RAFT none left to bring to the berth");
+            return null;
+        }
+        var raft = rafts[i];
+        if (!Berth(raft, out var at, out var turned, out var post)) return null;
+        Lay(raft, at, turned);
         if (post != null) raft.ShowTie(post, (post.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude + 0.3f);
         raft.Settle();
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "OWN RAFT {0} moored at the dock at ({1:0.0}, {2:0.0}), tied to post {3}", i + 1, spot.at.x, spot.at.y, post != null ? post.Index : -1));
-        return true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "OWN RAFT {0} brought to the berth at ({1:0.0}, {2:0.0}), tied to post {3}", i + 1, at.x, at.z, post != null ? post.Index : -1));
+        return raft;
     }
 
     void OnDisable()
@@ -197,8 +222,8 @@ public class OwnRafts : MonoBehaviour
         for (int i = 0; i < rafts.Length; i++)
         {
             var r = rafts[i];
-            if (r == null || r.Stowed || Book.OwnerOf(i) == null) continue;
-            list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i), raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = r.TiedTo != null ? r.TiedTo.Index : -1, tieLength = r.TieLength });
+            if (r == null || r.Stowed) continue;
+            list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = r.TiedTo != null ? r.TiedTo.Index : -1, tieLength = r.TieLength });
         }
         return list;
     }
@@ -215,6 +240,5 @@ public class OwnRafts : MonoBehaviour
                 Lay(rafts[o.raft], o.at, o.turn);
                 rafts[o.raft].ShowTie(Bollard.At(o.tiedTo), o.tieLength);
             }
-        foreach (int i in OwnRaftPlan.Moored) if (Book.OwnerOf(i) == null && moored) Moor(i);
     }
 }

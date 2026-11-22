@@ -126,12 +126,19 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   it and has the joiner board. A spare is a raft as any other (floated by the host, sailed by whoever is
   aboard); `Boat.IsTheRaft` (an awash design that is not a spare) is how the game, the tools and the tests find
   *the* raft. `OwnRaftTests` (core); `net.mjs <folder> 1000 local own` (`../Net/CLAUDE.md`).
-- **Moored at the village dock (B215):** two of the spares (`OwnRaftPlan.Moored`, "Own raft 2" and "3") lie from the
-  start on the side of the dock away from the canoe's yard, one behind the other with 1.5 m between: one along the walk just short of the head, its bow shoreward to the walk's
-  post, the other beside the head, its bow to the head's corner post (`OwnRaftPlan.Moorings`, slid out to water 0.5 m under each corner), laid by
-  `OwnRafts.Moor` once the village stands and again on a load for any not in the save. Untied with someone aboard by a
-  player who owns none, it becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off"). The debug panel's ask takes a
-  stowed spare first (`OwnRaftBook.Take`'s `rather`). **Resting (B197's rule kept):** a moored raft rests
+- **The berth and the bell at the village dock (B255, replacing B215's two moored rafts and the debug panel's
+  "a raft of my own"):** a bell hangs on a post at the dock head's end (`DockBell`, built by `Village.Bell` from the
+  kit's parts). Struck with an empty hand (look at it, close a hand: the ring shows on it) while the berth beside the
+  head is empty (`OwnRafts.AtBerth`: no boat within `OwnRaftPlan.BerthTaken`, 3 m, of it), the first spare no one
+  owns comes alongside, tied to the head's corner post and resting (`OwnRafts.Strike`, the berth is
+  `OwnRaftPlan.Moorings(...)[OwnRaftPlan.Berth]`, "OWN RAFT n brought to the berth"); while one lies there the bell
+  sounds flat and nothing comes. A crew member's stroke goes to the host (`NetWorld.StrikeRpc`); every machine hears
+  it (`NetWorld.BellRungRpc`, "BELL rung" or "BELL flat"). Untied with someone aboard by a player who owns none, it
+  becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off from the berth"), and the berth is free for another. The
+  scene has five spares (`SailingTestBuilder.OwnRaftsInScene`); what the berth brings is a list (`OwnRafts.Brings`:
+  the raft now). Every laid spare is saved, owned or not (an unowned one with owner ""). `OwnRafts.Ask` still gives
+  a player their own (the `own` and `dock` tests). `tools/bell.mjs [--film <folder>]`.
+  **Resting (B197's rule kept):** a moored raft rests
   (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
   slope (`Boat.Ride`, five heights a step), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
