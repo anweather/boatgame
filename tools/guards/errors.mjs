@@ -1,4 +1,4 @@
-// Guard: no exception from our code. The build started as a player starts it (wrecked on the starting island) and aboard off the village, a minute each, its log read; and the Editor's console after each guard run before it in the same set (the runner gathers them). The number is how many exceptions and errors of ours were logged; the Render Graph's own errors (B203) are counted aside.
+// Guard: no exception from our code. The build started as a player starts it (wrecked on the starting island) and aboard off the village, a minute each, its log read; and the Editor's console during each guard run before it in the same set (the runner clears the console before each guard and gathers what that guard's own run logged, so errors left by anything before the set, the Editor's tests for one, are not counted). The number is how many exceptions and errors of ours were logged; the Render Graph's own errors (B203) are counted aside.
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { here, runGame, setAside, putBack } from '../lib/machine.mjs';

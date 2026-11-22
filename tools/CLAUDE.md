@@ -296,14 +296,15 @@ PC too, not only on the Mac).
 | `hands` | B208 | `hands.mjs`: a wrist's worst distance from its grip (0.08 m) |
 | `tied` | B226 | `landing.mjs tied`: tied to its post a minute after the load, and how far from where it was saved (1.5 m) |
 | `hut`, `gust`, `castle` | B234, B103, B224 | `hut.mjs`, `gust.mjs`, `poured-castle.mjs`: their checks not met (none) |
-| `moored` | B246 | three copies of the build (`-guard-watch`, `Play/GuardWatch.cs`): the worst jump frame to frame of a boat lying at the dock with nobody aboard, at the 99th percentile, on every copy (0.02 m); the joiner ends aboard the raft it took |
+| `dock` | B246, B255 | `net.mjs <folder> 75 local dock --three`: three copies of the build, the bell struck, a raft brought to the berth, taken, towed off, a second brought and taken; the half-seconds any raft flickered on any copy (none) |
+| `bell` | B255 | `bell.mjs`: the bell brings a raft to an empty berth and sounds flat while one lies there; its checks not met (none) |
 | `arrive` | T36 | `bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (50 ms) |
 | `errors` | | exceptions of ours in the build's log, started as a player starts it and aboard, and in the Editor's console over the guards before it (none) |
 
 - **The rule (`docs/backlog/README.md`):** a playtest problem is done only with its guard in the set, failing
   before the fix and passing after. A guard written before its fix fails until the fix lands; its limit is the
   spec's (B245's 5%, B242's twice as far), or, where the spec gives none, set from the first failing number and
-  looked at again once the fix lands (`horizon`'s 1.0, `moored`'s 0.02 m).
+  looked at again once the fix lands (`horizon`'s 1.0).
 - **Left out, and why:** the tools that make pictures for eyes only (`sky.mjs`, `kit-shots.mjs`, `shots.mjs`,
   `water.mjs`, `fog.mjs shots`: the golden views stand for them); those the scripted run (`tour.mjs`), the core
   (`sailing.mjs`, `dotnet test core`) or the batch's two players already run every batch (`swell.mjs`, `glass.mjs`,
@@ -314,8 +315,7 @@ PC too, not only on the Mac).
   `hands-ashore.mjs`, `rest.mjs`, `footing.mjs`, `wading.mjs`, `view-clear.mjs`, `looking-down.mjs`, the hurry tools,
   `seated.mjs`, `beach.mjs`, `shrine.mjs`, `rudder.mjs`, `sail.mjs`, `kit.mjs`): each becomes a guard the day a
   playtest finds its thing broken.
-- When B255 replaces the moored rafts with the bell post's raft, `moored` still watches whatever lies at the dock,
-  but its "taken by a joiner" part follows `net.mjs`'s moored mode and must follow that mode's replacement.
+- The Editor's console is cleared before each guard, so `errors` counts only what the guards' own runs logged.
 
 ## The golden views (T43)
 
@@ -347,7 +347,7 @@ night to night), and only when `origin/u1-sailing-test` has commits since the la
 line "no changes, skipped" in the summary; `--force` runs it anyway). It waits up to an hour for the graphics lock
 (a builder's work) or skips the night and says so; then resets the clone to the tip, opens its own Editor, builds,
 and runs the guards, the playthrough (`tools/playthrough.mjs <folder>`: fifteen stops through the problem areas,
-each filmed from one's own eyes and from beside), the golden views, two players (`net.mjs` plain, moored and hands),
+each filmed from one's own eyes and from beside), the golden views, two players (`net.mjs` plain and hands; three at the dock are the `dock` guard),
 one round of the frame rate, and counts the errors of ours in every log; each step has a deadline, and it closes its
 Editor and every game it started. A report a night in `C:\Users\Andrew\Nightly\<date>\index.html`: what failed
 first, the guards against last night's, each stop's films beside last night's, the golden views that moved, two

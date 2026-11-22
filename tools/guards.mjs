@@ -39,6 +39,7 @@ for (const g of chosen) {
   const t0 = Date.now();
   const ctx = { shared, out, film: !args.includes('--no-film'), folder: path.join(out, g.name), say: (l) => console.log(`    ${l}`) };
   mkdirSync(ctx.folder, { recursive: true });
+  if (g.editor) await editor.command('console clear').catch(() => { });
   let r;
   try {
     r = verdict({ ...(await g.run(ctx)) });

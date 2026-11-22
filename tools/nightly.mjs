@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The nightly run (T42): unattended on the PC, in its own clone of origin/u1-sailing-test (C:\Users\Andrew\Nightly\boatgame, never a builder's), only when there were changes since the last night (commits touching more than docs/; --force runs it anyway): the clone reset to the tip, its own Editor opened, a build, then the guards, the playthrough of the problem areas filmed, the golden views, two players, the frame rate and the errors in every log, each step with a deadline; a report folder a night (C:\Users\Andrew\Nightly\<date>\index.html: what failed first, each stop's film beside last night's, the views that moved, the numbers against last night's, the commits since) and a line in summary.md. Takes the graphics lock (waiting at most an hour for a builder's work, else the night is skipped and says so) and leaves nothing running.
+// The nightly run (T42): unattended on the PC, in its own clone of origin/u1-sailing-test (C:\Users\Andrew\Nightly\boatgame, never a builder's), only when there were changes since the last night (commits touching more than docs/; --force runs it anyway): the clone reset to the tip, its own Editor opened, a build, then the guards, the playthrough of the problem areas filmed, the golden views, two players (three at the dock are a guard), the frame rate and the errors in every game's log, each step with a deadline; a report folder a night (C:\Users\Andrew\Nightly\<date>\index.html: what failed first, each stop's film beside last night's, the views that moved, the numbers against last night's, the commits since) and a line in summary.md. Takes the graphics lock (waiting at most an hour for a builder's work, else the night is skipped and says so) and leaves nothing running.
 import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -141,7 +141,7 @@ async function inside() {
     }
     await run('the Editor closed', 'reopen.mjs', ['close'], { timeoutMinutes: 5 });
     if (wanted('net') && built) {
-      for (const [mode, secs] of [['plain', 40], ['moored', 120], ['hands', 120]]) {
+      for (const [mode, secs] of [['plain', 40], ['hands', 120]]) {
         steps[`net-${mode}`] = await run(`two players, ${mode}`, 'net.mjs', [path.join(out, 'net', mode), String(secs), 'local', ...(mode === 'plain' ? [] : [mode])], { timeoutMinutes: 8, log: path.join(out, `net-${mode}.log`) });
       }
     }

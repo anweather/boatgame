@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { verdict, line, compare, notMet, limitText } from './guard.mjs';
-import { flicker, joinerOn } from '../guards/moored.mjs';
+import { flickered } from '../guards/dock.mjs';
 import { exceptions } from '../guards/errors.mjs';
 import { worstGap } from '../guards/hands.mjs';
 import { tiedAfter } from '../guards/tied.mjs';
@@ -37,16 +37,12 @@ test('a wrapped tool: its NOT lines counted', () => {
   assert.equal(notMet('it fell over', 1).value, 1);
 });
 
-test('the moored rafts: a flicker between two places is a big second difference, a slow bob a small one', () => {
-  const rows = ['frame,clock,raft,x,y,z,yaw,owned,crew'];
-  for (let f = 0; f < 200; f++) rows.push(`${f},0,1,${(0.001 * f).toFixed(4)},${(0.05 * Math.sin(f / 30)).toFixed(4)},0,0,0,0`);
-  for (let f = 0; f < 200; f++) rows.push(`${f},0,2,${f % 2 ? 0.3 : 0},0,0,0,0,0`);
-  for (let f = 0; f < 50; f++) rows.push(`${f},0,3,${f % 2 ? 5 : 0},0,0,0,1,1`);
-  const r = flicker(rows.join('\n'));
-  assert.equal(r.length, 2);
-  assert.ok(r.find((x) => x.raft === 1).p99 < 0.001);
-  assert.ok(r.find((x) => x.raft === 2).p99 > 0.5);
-  assert.equal(joinerOn('NET OWN clock=9.0 joiner a=(1,2,3) b=(1,2,3) shown=11 apart=1.0 on=Log_raft times=1.0\nNET OWN clock=9.5 joiner a=(1,2,3) b=(1,2,3) shown=11 apart=1.0 on=Own_raft_2 times=1.0'), 'Own_raft_2');
+test("the dock's rafts: the half-seconds any raft flickered on any copy, summed", () => {
+  const out = ['dock: BELL rung', 'dock: host (host): own raft 1 out 10 half-seconds, 5 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.010 m, most turns 1', 'dock: joiner (client2): own raft 1 out 10 half-seconds, 5 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 3 from clock 20; its largest step in a frame 0.400 m, most turns 6'].join('\n');
+  const r = flickered(out);
+  assert.equal(r.value, 3);
+  assert.match(r.lines[0], /2 rafts watched.*0\.400 m/);
+  assert.equal(flickered('dock: no NET DOCK lines').pass, false);
 });
 
 test("the build's log: exceptions of ours counted, the Render Graph's and the robot kit's not", () => {

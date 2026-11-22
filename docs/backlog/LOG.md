@@ -8173,3 +8173,21 @@ entry is in `docs/backlog/README.md`.
   `moored` guard was not run: it drives B215's moored mode, which B255 replaced (the bell); `net.mjs ... dock
   --three` stands for it.
 - Bisect: no check failed; the two runs above were to place the kept runs' move.
+
+## T44, T42 follow the Mac's batch 2 (B255 the dock's bell; B240, B242, B245 fixed) (2026-11-22, the PC)
+
+- The second night, started by the scheduler at 03:20 at 9a41618: 46 min, compared with the first
+  (`C:\Users\Andrew\Nightly\2026-11-22-0320\index.html`: each stop's films beside the first night's, the guards' numbers
+  beside its, against `../2026-11-22/`); the same guards failed as the night before, none broke or mended.
+- B255 replaced the moored rafts: the `moored` guard and `GuardWatch.cs` are gone. In their place `dock` (B246, B255:
+  `net.mjs <folder> 75 local dock --three`, the half-seconds any raft flickered on any of three copies, none) and
+  `bell` (`bell.mjs`'s checks). The playthrough takes the raft the bell brings; the nightly's two players are plain and
+  hands (three at the dock are the `dock` guard; net.mjs's moored mode needs the moored rafts).
+- The runner clears the Editor's console before each guard, so `errors` counts only what the guards' own runs logged
+  (not the FlaxTests' "Destroy may not be called from edit mode" left by the Editor's tests before it, the Mac's T45).
+- At the tip with the Mac's fixes (db688b4 plus this): `walk` PASS 0.95 (the path 0.99; no grass on it), `jump` PASS
+  (toward the shore in 0.9 and 1.4 m of water a hop onto your feet, deep water a dive), `far` PASS 2.0 times (40.0 km
+  clear, 14.1 km grey), `bell` PASS, `dock` PASS (no flicker on any copy; each joiner ends aboard the raft it took),
+  `errors` FAIL 3 (one NullReferenceException as each Play mode begins). So the guards written before the fixes turned
+  green with them: the proof they measure the problem, not the code.
+- Layers: lint; compile; build; the tools' tests (126); the guards above.
