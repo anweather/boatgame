@@ -119,7 +119,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B220 | Bodies do not race when the passage is hurried (the user) | S | done | builder (mac) |  |  | `docs/backlog/B220-no-hurried-bodies.md` |
 | B216 | Hands in the sand: kneel, move each hand with a stick, close it to take a handful (the user) | M | done | builder (mac) | B208, B209 |  | `docs/backlog/B216-hands-in-the-sand.md` |
 | B217 | Hands ashore on what they work: the loom, the canoe yard, the log places, the mast lashings | S | done | builder (mac) |  |  | `docs/backlog/B217-hands-ashore-on-what-they-work.md` |
-| B224 | The mould stamps a castle on a heap made by hand; prints keep the sand volume | S | ready | builder (mac) |  |  | `docs/backlog/B224-the-mould-on-hand-made-heaps.md` |
+| B224 | The mould stamps a castle on a heap made by hand; prints keep the sand volume | S | doing | builder (mac) |  |  | `docs/backlog/B224-the-mould-on-hand-made-heaps.md` |
 | T32 | sailing.mjs cross runs its legs side by side | S | done | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
 | B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | done | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | done | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
