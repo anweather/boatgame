@@ -28,8 +28,8 @@ const night = flag('--night', null) ?? nightOf(started, (n) => existsSync(path.j
 const out = path.join(home, night);
 const lastFile = path.join(home, 'last.json');
 const summary = path.join(home, 'summary.md');
-mkdirSync(out, { recursive: true });
-const logFile = path.join(out, 'nightly.log');
+mkdirSync(args.includes('--prepare') ? home : out, { recursive: true });
+const logFile = args.includes('--prepare') ? path.join(home, 'prepare.log') : path.join(out, 'nightly.log');
 const say = (l) => { const t = `${new Date().toTimeString().slice(0, 8)} ${l}`; console.log(t); appendFileSync(logFile, `${t}\n`); };
 const git = (...a) => execFileSync('git', a, { cwd: clone, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const node = process.execPath;
