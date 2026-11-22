@@ -37,7 +37,6 @@ public class RobotBody : MonoBehaviour
     float pace, stride, back;
 
     /// <summary>Makes a body from the kit: one's own (no head in the way of the view), or another player's.</summary>
-    /// <summary>The dyes a crew's wraps come in: each of the crew its own, so they are told apart across the water.</summary>
     static readonly Color[] Dyes =
     {
         new Color(0.55f, 0.24f, 0.17f), new Color(0.22f, 0.31f, 0.42f), new Color(0.68f, 0.52f, 0.22f),
@@ -103,10 +102,6 @@ public class RobotBody : MonoBehaviour
         }
     }
 
-    // The figure is a robot; the game's people are islanders. Until there is a figure of our own it is
-    // dressed as one: its plates and seams painted out for plain sun-browned skin, a wrap of dyed cloth
-    // round its hips (each of the crew its own dye), a band of the same on each upper arm, and a straw
-    // hat (not on one's own head: it would be in one's eyes).
     void Dress(RobotKit kit, bool own, int which)
     {
         var skin = new Color(0.6f, 0.4f, 0.28f);
@@ -129,14 +124,14 @@ public class RobotBody : MonoBehaviour
         if (kit.cloth == null || hips == null) return;
         var dye = Dyes[Mathf.Abs(which) % Dyes.Length];
         var up = transform.up;
-        // The wrap: from the waist to above the knee, wider at its hem.
-        Wear("Wrap", Tube(WrapTop, 0.25f, 0.44f), kit.cloth, dye, hips, hips.position + up * 0.1f, transform.rotation);
-        if (own) Wear("Waist", Tube(WaistTop, WrapTop + 0.012f, WaistHigh), kit.cloth, dye, hips, hips.position + up * (0.1f + WaistHigh), transform.rotation);
+        float belt = own ? OwnBeltRound : BeltRound;
+        dyed.Add(Wear("Belt", Tube(belt, belt + 0.008f, BeltHigh, false), kit.cloth, dye, hips, hips.position + up * BeltOver, transform.rotation));
+        if (!own && chest != null) dyed.Add(Wear("Chest band", Tube(ChestBandRound, ChestBandRound + 0.01f, ChestBandHigh, false), kit.cloth, dye, chest, chest.position + up * ChestBandOver, transform.rotation));
         for (int i = 0; i < 2; i++)
             if (upperArm[i] != null && lowerArm[i] != null)
             {
                 var along = (lowerArm[i].position - upperArm[i].position).normalized;
-                Wear("Arm band", Tube(0.062f, 0.062f, 0.05f, !own), kit.cloth, dye, upperArm[i], upperArm[i].position + along * 0.12f, Quaternion.FromToRotation(Vector3.down, along));
+                dyed.Add(Wear("Arm band", Tube(0.062f, 0.062f, 0.05f, !own), kit.cloth, dye, upperArm[i], upperArm[i].position + along * 0.12f, Quaternion.FromToRotation(Vector3.down, along)));
             }
         // The hat sits on the crown. One's own would be in one's eyes (and one's own head is shrunk away):
         // it rides on the chest's bone where the head would be, and is only its shadow.
@@ -167,7 +162,22 @@ public class RobotBody : MonoBehaviour
     /// <summary>How far over the head's bone the hat's point is (m): the crown is some 0.19 over it.</summary>
     public const float HatOver = 0.215f;
 
-    public const float WrapTop = 0.2f, WaistTop = 0.1f, WaistHigh = 0.1f;
+    public const float BeltRound = 0.175f, OwnBeltRound = 0.21f, BeltHigh = 0.07f, BeltOver = 0.08f, ChestBandRound = 0.16f, ChestBandHigh = 0.06f, ChestBandOver = 0.05f;
+
+    readonly System.Collections.Generic.List<MeshRenderer> dyed = new();
+
+    public int DyedParts => dyed.Count;
+
+    public Color DyeOf(int which) => Dyes[Mathf.Abs(which) % Dyes.Length];
+
+    public Color Dyed => dyed.Count > 0 && dyed[0] != null ? dyed[0].material.color : Color.clear;
+
+    public void Dye(int which)
+    {
+        var dye = DyeOf(which);
+        foreach (var r in dyed)
+            if (r != null) r.material.color = dye;
+    }
 
     MeshRenderer Wear(string name, Mesh mesh, Material material, Color tint, Transform on, Vector3 at, Quaternion turn)
     {

@@ -155,20 +155,17 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   Without it `Play/Arms` draws plain limbs, and the scripted run's lines leave
   out how near one's own body came to the view.
 - It is dressed as an islander until there is a figure of our own
-  (`RobotBody.Dress`: its plates painted out for skin, a dyed wrap and arm
-  bands in each player's own colour, a straw hat on the others).
+  (`RobotBody.Dress`: its plates painted out for skin; since B251 a belt, a band round the chest and a band on
+  each upper arm in the player's own colour, `RobotBody.Dye`, and a straw hat on the others; the cloth wrap round
+  the legs is gone). One's own body is made before the game knows who you are (dye 0); `NetSailor` dyes it to the
+  client id's colour when you join, the one the others see you in.
 - `RobotKit` in the scene holds the figure and its three motions. (It was once
   lost from a build by sharing a file: one MonoBehaviour a file.)
-- Its body seen looking down: `Arms` or the dressed robot. One's own wrap is
-  closed at its top by a fold of the same cloth up to the waist (`Waist`, B84;
-  not on another player's body, who is never seen from above): looking down you
-  see your belly, the wrap's front and your toes, never down into the wrap or
-  the legs inside it. `node tools/looking-down.mjs [--pictures <folder>]`
-  checks it in play: standing, walking, running, wading, swimming, carrying a log,
-  the mast, a torch and flax, aboard and steering, each looking straight down;
-  `tools/own-view.cs` casts rays over the view at one's own body and says the
-  share that goes down into the wrap or meets an inside face (0% in every pose),
-  and hiding the fold makes it see into the wrap again (the measure works).
+- Its body seen looking down: `Arms` or the dressed robot: your belly, your own colour's belt (a little wider on
+  one's own body, `OwnBeltRound`, so it shows round the belly) and your toes. `node tools/looking-down.mjs
+  [--pictures <folder>]` checks it in play: standing, walking, running, wading, swimming, carrying a log, the mast,
+  a torch and flax, aboard and steering, each looking straight down; `tools/own-view.cs` casts rays over the view at
+  one's own body and says the share that meets an inside face.
 - **Hands on what they hold (B208, `Boats/Grips`, plain C# built in the core):** each grip is a bar (the tiller,
   an oar's loom, a paddle's shaft), a line (the sheet, the halyard, the anchor's line) or a carried thing
   (`Grips.Of`; a new `Grip` with no place for the hand fails `GripsTests`). `Boat.GripLine` gives the bar or the
@@ -188,11 +185,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
 - **Never inside the boat (B241, the user: "you end up in the middle of the mast"):** the feet keep `MastRoom` (0.5 m)
   from the mast, walking or holding (`Boat.AwayFromMast`), and holding a fixed thing they keep `CrossBeamRoom`
-  (0.2 m; seated `CrossBeamRoomSeated`, 0.5 m) from a raft's cross beams, on the grips' side (`Boat.AwayFromCrossBeams`); the raft's oars sit `Boat.RowedAftOfMast` (0.8 m)
+  (0.3 m; seated `CrossBeamRoomSeated`, 0.5 m) from a raft's cross beams, on the grips' side (`Boat.AwayFromCrossBeams`); the raft's oars sit `Boat.RowedAftOfMast` (0.8 m)
   aft of the mast, so the rower is clear of it (the oars' push is still amidships, `Oars.forward`). The figure's hips
   come down no lower than `RobotBody.CrouchedHipsLowest` (0.32 m over the feet) crouched and `SeatedHipsLowest`
   (0.2 m) seated; the rest of a lowering is a lean forward from the spine (`LeanOver`, at most 75 degrees, less where
-  the head, chest or a shoulder would meet the mast or a cross beam). Its feet are slid off a cross beam to
+  the head, chest or a shoulder would meet the mast or a cross beam); one's own view moves forward with the lean
+  (`RobotBody.HeadLeanedBy`), so the torso never comes round the eyes. Its feet are slid off a cross beam to
   the side behind it (`Boat.OffCrossBeams`; seated, set on top of it), and an elbow that would go into one is bent outward instead (`RobotBody.Deck`, the boat it
   stands on, set by `Sailor` and `NetSailor`). The `body` guard (`tools/guards/body.mjs`) measures how deep any bone
   goes into the logs, beams, mast or yard at each hold, kneeling and seated (0.03 m).

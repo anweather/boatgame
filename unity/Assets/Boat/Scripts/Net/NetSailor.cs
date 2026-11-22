@@ -177,6 +177,7 @@ public class NetSailor : NetworkBehaviour, ICrew
             // One who joins comes aboard the host's boat a step along the deck from the tiller (each
             // after the first a step further), not on top of whoever is there.
             var me = Sailor.Mine;
+            if (me != null && me.Robot != null) me.Robot.Dye((int)OwnerClientId);
             if (!IsServer && me != null && me.boat != null)
                 me.Board(me.boat, me.boat.transform.TransformPoint(me.Feet + new Vector3(0.55f * (OwnerClientId % 2 == 0 ? -1f : 1f), 0f, 1.1f + 0.5f * (OwnerClientId / 2))));
             // (Wrecked together: beside the others on the beach, not in the same footprints.)

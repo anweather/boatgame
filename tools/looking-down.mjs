@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Looking down at one's own body, checked in play (B84): Play mode in the open Editor, the game begun wrecked. Standing, walking and running on the beach, wading, swimming, carrying a log and the mast, aboard the raft and holding its tiller, carrying a torch on the village's dock and a bundle of flax on its island, each looking straight down (and aboard, down and back over each shoulder): tools/own-view.cs's share of the view that sees into the wrap or the inside of a limb or a held thing, and whether the eyes are in a collider, three times a pose; all must be 0% and none. Then another player's body stood in front, whole (its head, hat and wrap drawn). With --pictures <folder>: the view in each pose.
+// Looking down at one's own body, checked in play (B84): Play mode in the open Editor, the game begun wrecked. Standing, walking and running on the beach, wading, swimming, carrying a log and the mast, aboard the raft and holding its tiller, carrying a torch on the village's dock and a bundle of flax on its island, each looking straight down (and aboard, down and back over each shoulder): tools/own-view.cs's share of the view that sees into the wrap or the inside of a limb or a held thing, and whether the eyes are in a collider, three times a pose; all must be 0% and none. Then another player's body stood in front, whole (its head, hat and belt drawn). With --pictures <folder>: the view in each pose.
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
@@ -137,16 +137,6 @@ try {
     await wait(p.settle ?? 900);
     await sample(p.name);
     await picture(p.name);
-    if (p.name === 'standing') {
-      const waist = 'var w = s.Robot.transform.GetComponentsInChildren<UnityEngine.MeshRenderer>(true); foreach (var r in w) if (r.name == "Waist") r.enabled = ';
-      if (await ev(`${waist} false; return w.Length;`)) {
-        await wait(300);
-        const open = await sample('standing, the waist hidden');
-        rows.pop();
-        await ev(`${waist} true; return 1;`);
-        check(open.into > 1, `the measure sees into the wrap with the waist hidden: ${open.into.toFixed(2)}% of the view`);
-      }
-    }
   }
 
   console.log('\n| pose | pitch | into the wrap | inside | body in view | nearest face | view in something | worst |');
@@ -159,7 +149,7 @@ try {
 
   if (!only) {
     const other = await ev('var o = RobotBody.Make("Crew test", false, 1); var at = cam.position + Flat(cam.forward).normalized * 3f; o.Pose(at, Yaw(-Flat(cam.forward)), 0f, 0f, false, 0f, null, null); s.TestLook(() => at - up * 0.6f); int n = 0; foreach (var r in o.GetComponentsInChildren<UnityEngine.Renderer>()) if (r.enabled && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) n++; var head = o.GetComponent<UnityEngine.Animator>().GetBoneTransform(UnityEngine.HumanBodyBones.Head); var names = new System.Collections.Generic.List<string>(); foreach (var r in o.GetComponentsInChildren<UnityEngine.MeshRenderer>()) names.Add(r.name); names.Sort(); return string.Format(inv, "{0} drawn, head {1:0.00}, {2}", n, head.localScale.x, string.Join(" ", names));');
-    check(/head 1\.00/.test(other) && /Hat/.test(other) && /Wrap/.test(other) && !/Waist/.test(other), `another player's body, whole: ${other}`);
+    check(/head 1\.00/.test(other) && /Hat/.test(other) && /Belt/.test(other) && !/Wrap/.test(other), `another player's body, whole: ${other}`);
     await wait(900);
     await picture('another-player');
     await ev('UnityEngine.Object.Destroy(UnityEngine.GameObject.Find("Crew test")); return 1;');

@@ -8251,3 +8251,22 @@ entry is in `docs/backlog/README.md`.
   is the user's eyes.
 - Found on the way: the raft frame built on the beach (`Castaway`) has its own cross beams at 0.3 of its length; not
   touched.
+
+## B251 A band in your own colour instead of the leg wrap (2026-11-22, Done, the Mac)
+
+- Did: the cloth wrap round the legs (and one's own waist fold, B84) is gone; each player's robot wears a belt, the
+  others' bodies also a band round the chest, with the bands on the upper arms, all in the player's colour (the
+  kit's cloth, `RobotBody.Dress`). One's own body was made with colour 0 (red) before the game knew who you are;
+  joining, `NetSailor` now dyes it to your client id's colour (`RobotBody.Dye`), the one the others see you in. One's
+  own belt is a little wider (`OwnBeltRound`, 0.21 m) so it shows round the belly looking down.
+- Proved: pictures (`docs/backlog/pictures/B251/looking-down-each-colour-and-three-players.jpg`): standing on the dock
+  looking down with colours 0, 1 and 2 (red, blue, yellow belt round the belly), and three players side by side on
+  the dock in red, blue and yellow. `RobotBody.DyedParts` 3 on one's own body (belt and two arm bands), 4 on another's.
+  `node tools/looking-down.mjs`: every pose 0.00% seen from inside (standing, walking, running, wading, swimming,
+  carrying, aboard, steering), another player's body whole (head, hat, belt, chest band, two arm bands); the tool's
+  own check that hid the waist fold is gone with the fold, and its check of another's body looks for the belt.
+- Layers: lint; compile; `looking-down.mjs`; the pictures; the batch's two players.
+- Not proved: the colour taken on joining is not seen in a two-player picture from the joiner's eyes (the dye is
+  called where the joiner is placed aboard, `NetSailor.OnNetworkSpawn`'s owner branch; the batch's `net.mjs` run
+  checks nothing about colour). How it looks is the user's: a plain band, the kit's cloth.
+- Found on the way: none.
