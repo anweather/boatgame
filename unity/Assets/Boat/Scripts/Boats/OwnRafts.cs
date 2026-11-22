@@ -1,4 +1,4 @@
-// A raft of one's own (B182; the debug panel's "a raft of my own", for playtests of two players apart): spare rafts, rigged and stowed until asked for. Two of them lie moored at the village dock from the start (B215, OwnRaftPlan.Moorings), resting cheaply on the water (Boat.Settle) until someone boards one, and cast off by a player who has none it becomes theirs. The host (or a lone player) gives each player the one that is theirs (OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on (OwnRaftPlan), and puts them aboard; asked again, it brings the same raft back. Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner and the dock post it is tied to (B226).
+// A raft of one's own (B182; the debug panel's "a raft of my own", for playtests of two players apart): spare rafts, rigged and stowed until asked for. Two of them lie moored at the village dock from the start (B215, OwnRaftPlan.Moorings), resting cheaply on the water (Boat.Settle) until someone boards one, and cast off by a player who has none it becomes theirs. The host (or a lone player) gives each player the one that is theirs (OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought), and puts them aboard; asked again, it brings the same raft back. Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner and the dock post it is tied to (B226).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -127,17 +127,37 @@ public class OwnRafts : MonoBehaviour
         var sea = Sea.Instance;
         float level = sea != null ? sea.level : 0f;
         var from = new Vector2(feet.x, feet.z);
-        if (!OwnRaftPlan.Where(from, facing, GroundAt, level, out var at))
+        var raft = rafts[i];
+        if (!OwnRaftPlan.Where(from, facing, GroundAt, level, p => Clear(raft, p), out var at))
         {
             if (had < 0) Book.Set(i, null);
             Debug.Log($"OWN RAFT no water near ({feet.x:0}, {feet.z:0}) for {owner}");
             return null;
         }
         var way = OwnRaftPlan.Facing(from, at);
-        var raft = rafts[i];
         Lay(raft, new Vector3(at.x, level, at.y), Quaternion.LookRotation(new Vector3(way.x, 0f, way.y), Vector3.up));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "OWN RAFT {0} to {1} at ({2:0.0}, {3:0.0}), {4:0.0} m from them", i + 1, owner, at.x, at.y, (at - from).magnitude));
         return raft;
+    }
+
+    readonly List<(Vector2 at, float halfLength)> others = new();
+
+    bool Clear(Boat raft, Vector2 at)
+    {
+        var village = Village.Instance;
+        if (village != null)
+        {
+            var plan = IslandPlan.Home(village.seed);
+            if (!OwnRaftPlan.ClearOfDock(at, plan.dockFrom, plan.villageWay, plan.dockLength, raft.design.length * 0.5f)) return false;
+        }
+        others.Clear();
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        {
+            if (b == raft || b.Stowed || b.LashedTo != null) continue;
+            var p = b.transform.position;
+            others.Add((new Vector2(p.x, p.z), b.design.length * 0.5f));
+        }
+        return OwnRaftPlan.ClearOfBoats(at, raft.design.length * 0.5f, others);
     }
 
     float GroundAt(Vector2 at)

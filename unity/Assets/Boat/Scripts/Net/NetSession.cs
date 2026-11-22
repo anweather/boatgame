@@ -50,6 +50,7 @@ using UnityEngine;
 //   -net-test-rest         (both) aboard the raft at sea, the joiner and then the host sit on its edge, lie back, sit up and stand; each logs and pictures the other's pose (B120: NetRestTest)
 //   -net-test-hurry        (both) aboard the raft 600 m off the village, both sit and the game hurries; then the host stands; each logs the multiplier and the raft (B131: NetHurryTest)
 //   -net-test-canoe        (both) the host lets timber and resin go by the canoe yard and moves the clock on to the launch; each logs the step it shows (B153: NetCanoeTest)
+//   -net-test-dock         (three) the host and the first joiner ask for rafts of their own, the second joiner takes one moored at the dock; each logs every own raft's steps frame to frame (B246: NetDockTest)
 //   -net-test-haul         (both) off the forest island the two carry a timber log into the water, the host tows it 500 m and jumps off the village, the joiner drags it ashore there; each logs the log and the raft (B152: NetHaulTest)
 public class NetSession : MonoBehaviour
 {
@@ -120,6 +121,7 @@ public class NetSession : MonoBehaviour
         if (Array.IndexOf(args, "-net-test-hurry") >= 0) gameObject.AddComponent<NetHurryTest>();
         if (Array.IndexOf(args, "-net-test-own") >= 0) gameObject.AddComponent<NetOwnRaftTest>();
         if (Array.IndexOf(args, "-net-test-moored") >= 0) gameObject.AddComponent<NetOwnRaftTest>().moored = true;
+        if (Array.IndexOf(args, "-net-test-dock") >= 0) gameObject.AddComponent<NetDockTest>();
         if (Array.IndexOf(args, "-net-test-haul") >= 0) gameObject.AddComponent<NetHaulTest>();
         if (Array.IndexOf(args, "-net-test-canoe") >= 0) gameObject.AddComponent<NetCanoeTest>();
         if (Array.IndexOf(args, "-net-test-prints") >= 0) gameObject.AddComponent<NetPrintsTest>();

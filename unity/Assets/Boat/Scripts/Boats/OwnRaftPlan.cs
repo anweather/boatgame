@@ -1,4 +1,4 @@
-// A raft of one's own (B182), the plan without the engine: where to lay it for a player (beside them on water deep enough, or at the nearest such water off the shore they stand on), where the spares lie moored at the village dock for a player to take (B215), and which of the spare rafts is whose (OwnRaftBook). OwnRafts lays them; OwnRaftTests (core) proves it.
+// A raft of one's own (B182), the plan without the engine: where to lay it for a player (beside them on water deep enough, or at the nearest such water off the shore they stand on, clear of the dock and of every other boat, B246), where the spares lie moored at the village dock for a player to take (B215), and which of the spare rafts is whose (OwnRaftBook). OwnRafts lays them; OwnRaftTests (core) proves it.
 using System;
 using UnityEngine;
 
@@ -43,21 +43,41 @@ public static class OwnRaftPlan
         return true;
     }
 
-    public static bool Where(Vector2 feet, Vector2 facing, Func<Vector2, float> groundAt, float level, out Vector2 at)
+    public const float ClearOfOthers = 0.8f, DockEndOut = 3f;
+
+    public static bool ClearOfDock(Vector2 at, Vector2 dockFrom, Vector2 toSea, float dockLength, float room)
+    {
+        var way = toSea.normalized;
+        var side = new Vector2(way.y, -way.x);
+        var rel = at - dockFrom;
+        float along = Vector2.Dot(rel, way), across = Mathf.Abs(Vector2.Dot(rel, side));
+        return along < -room || along > dockLength + DockEndOut + room || across > HeadHalfWidth + room;
+    }
+
+    public static bool ClearOfBoats(Vector2 at, float halfLength, System.Collections.Generic.IEnumerable<(Vector2 at, float halfLength)> others)
+    {
+        foreach (var o in others)
+            if ((o.at - at).magnitude < halfLength + o.halfLength + ClearOfOthers) return false;
+        return true;
+    }
+
+    public static bool Where(Vector2 feet, Vector2 facing, Func<Vector2, float> groundAt, float level, out Vector2 at) => Where(feet, facing, groundAt, level, null, out at);
+
+    public static bool Where(Vector2 feet, Vector2 facing, Func<Vector2, float> groundAt, float level, Func<Vector2, bool> clear, out Vector2 at)
     {
         var ahead = facing.sqrMagnitude > 1e-6f ? facing.normalized : new Vector2(0f, 1f);
         var right = new Vector2(ahead.y, -ahead.x);
         foreach (var way in new[] { right, -right, ahead, -ahead })
         {
             at = feet + way * Beside;
-            if (Afloat(at, groundAt, level)) return true;
+            if (Afloat(at, groundAt, level) && (clear == null || clear(at))) return true;
         }
         for (float r = Step; r <= Farthest; r += Step)
             for (int k = 0; k < Bearings; k++)
             {
                 float a = Mathf.Atan2(ahead.x, ahead.y) + 90f * Mathf.Deg2Rad + k * 2f * Mathf.PI / Bearings;
                 at = feet + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r;
-                if (Afloat(at, groundAt, level)) return true;
+                if (Afloat(at, groundAt, level) && (clear == null || clear(at))) return true;
             }
         at = feet;
         return false;

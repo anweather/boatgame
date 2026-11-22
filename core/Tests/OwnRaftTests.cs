@@ -1,4 +1,4 @@
-// A raft of one's own (B182, OwnRaftPlan): laid beside a player on deep enough water, or at the nearest such water off the shore they stand on, never on the sand; two moored along the village dock for a player to take (B215); and each owner keeps their own raft, a second asking gets the same one, none is given twice, the stowed ones first.
+// A raft of one's own (B182, OwnRaftPlan): laid beside a player on deep enough water, or at the nearest such water off the shore they stand on, never on the sand, nor on the dock or another raft (B246); two moored along the village dock for a player to take (B215); and each owner keeps their own raft, a second asking gets the same one, none is given twice, the stowed ones first.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -26,6 +26,25 @@ public class OwnRaftTests
         Assert.That(at.x, Is.InRange(32f, 34f), "the nearest water 1.2 m deep is 12 m past the shore line at 20 m");
         Assert.That((at - feet).magnitude, Is.LessThan(44.1f));
         TestContext.Out?.WriteLine($"ashore at ({feet.x}, {feet.y}): laid at ({at.x:0.0}, {at.y:0.0}), {(at - feet).magnitude:0.0} m off, the ground {Beach(at):0.00} m");
+    }
+
+    [Test]
+    public void AskedOnTheDockItLiesClearOfTheDockAndTheMooredRafts()
+    {
+        static float Deep(Vector2 p) => -4f;
+        var dockFrom = new Vector2(0f, 0f);
+        var toSea = new Vector2(1f, 0f);
+        const float dockLength = 20f, half = 2.3f;
+        var moored = new[] { (new Vector2(14f, -3.8f), half), (new Vector2(20f, -6f), half) };
+        var feet = new Vector2(18f, 0f);
+        bool Clear(Vector2 p) => OwnRaftPlan.ClearOfDock(p, dockFrom, toSea, dockLength, half) && OwnRaftPlan.ClearOfBoats(p, half, moored);
+        Assert.IsTrue(OwnRaftPlan.Where(feet, toSea, Deep, Level, out var before));
+        Assert.IsFalse(Clear(before), "without the check it lies on the dock or a moored raft, as in the playtest");
+        Assert.IsTrue(OwnRaftPlan.Where(feet, toSea, Deep, Level, Clear, out var at));
+        Assert.IsTrue(OwnRaftPlan.ClearOfDock(at, dockFrom, toSea, dockLength, half), $"({at.x:0.0}, {at.y:0.0}) off the dock");
+        foreach (var (m, h) in moored) Assert.That((at - m).magnitude, Is.GreaterThanOrEqualTo(half + h + OwnRaftPlan.ClearOfOthers), $"({at.x:0.0}, {at.y:0.0}) clear of the raft at ({m.x}, {m.y})");
+        Assert.That((at - feet).magnitude, Is.LessThan(20f), "still near");
+        TestContext.Out?.WriteLine($"asked on the dock at ({feet.x}, {feet.y}): laid at ({before.x:0.0}, {before.y:0.0}) before, ({at.x:0.0}, {at.y:0.0}) now, {(at - feet).magnitude:0.0} m off");
     }
 
     [Test]

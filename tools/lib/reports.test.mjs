@@ -298,3 +298,12 @@ test('the own-raft check holds both rafts on the two machines against each other
     'own: at the end the host is on Own_raft_1 and the joiner on Own_raft_2, the rafts 909 m apart',
   ]);
 });
+
+test('dock: a raft turning back and forth in a frame is a flicker, a still one is not (B246)', () => {
+  const line = (clock, who, path, most, turns) => `NET DOCK clock=${clock} ${who} on=Log_raft | raft1 at=(1.00,0.10,2.00) stowed=1 post=-1 resting=0 kinematic=1 remote=1 crew=0 owner=none path=0.000 net=0.000 most=0.000 turns=0 | raft2 at=(10.00,0.10,20.00) stowed=0 post=3 resting=0 kinematic=1 remote=1 crew=0 owner=none path=${path} net=0.010 most=${most} turns=${turns}`;
+  const shaking = { host: [line('10.0', 'host', '0.010', '0.001', '0'), line('10.5', 'host', '0.010', '0.001', '0')].join('\n'), client: [line('10.0', 'joiner1', '4.000', '0.400', '20'), line('10.5', 'joiner1', '4.000', '0.400', '20')].join('\n') };
+  const out = reports.dock(shaking).join('\n');
+  assert.match(out, /joiner1 \(client\): own raft 2 out 2 half-seconds, 2 of them tied at the dock; flickering .* in 2 from clock 10/);
+  assert.match(out, /host \(host\): own raft 2 out 2 half-seconds, 2 of them tied at the dock; flickering .* in 0;/);
+  assert.equal(reports.dockRows(shaking.client)[0].rafts.length, 2);
+});

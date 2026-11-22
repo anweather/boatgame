@@ -1,18 +1,20 @@
 #!/usr/bin/env node
-// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) Modes: pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, haul, canoe, own, moored; "online" meets through Relay and tries the voices.
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, haul, canoe, own, moored; "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs';
 import * as reports from './lib/reports.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|castles|shelf|rest|hands|ashore|sandhands|hurry|haul|canoe|own|moored]
+const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|castles|shelf|rest|hands|ashore|sandhands|hurry|haul|canoe|own|moored] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
-settings are copied aside first and put back after.`;
+settings are copied aside first and put back after. --three: a second joiner too (client2.txt, client2.log,
+client2film), set beside the host as the first is.`;
 
-const [folder, secondsArg, howArg, mode] = process.argv.slice(2);
+const three = process.argv.includes('--three');
+const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a) => a !== '--three');
 if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
 const run = Number(secondsArg ?? 40);
 const how = howArg ?? 'local';
@@ -43,6 +45,7 @@ const flags = {
   hurry: { joiner: ['-net-test-hurry'], hoster: ['-net-test-hurry'], aboard: true },
   own: { joiner: ['-net-test-own'], hoster: ['-net-test-own'], aboard: true },
   moored: { joiner: ['-net-test-moored'], hoster: ['-net-test-moored'], aboard: true },
+  dock: { joiner: ['-net-test-dock'], hoster: ['-net-test-dock'], aboard: true },
   haul: { joiner: ['-net-test-haul'], hoster: ['-net-test-haul'], aboard: true },
   canoe: { joiner: ['-net-test-canoe'], hoster: ['-net-test-canoe'], aboard: true },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
@@ -50,7 +53,7 @@ const flags = {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = path.resolve(folder);
 mkdirSync(out, { recursive: true });
-for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log', 'hostfilm', 'clientfilm']) rmSync(path.join(out, n), { recursive: true, force: true });
+for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log', 'hostfilm', 'clientfilm', 'client2.txt', 'client2.log', 'client2film']) rmSync(path.join(out, n), { recursive: true, force: true });
 if (!existsSync(here.game)) { console.log('no build: node tools/build.mjs first'); process.exit(1); }
 
 const at = (n) => path.join(out, n);
@@ -73,22 +76,29 @@ try {
     }
     console.log(`join code ${join}`);
     games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    if (three) { await wait(4000); games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('client2film'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
   } else {
     games.push(startGame([...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
     await wait(6000);
     games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('clientfilm'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    if (three) { await wait(4000); games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
   }
   await wait(run * 1000);
   stopGames(games);
   await wait(1000);
 
-  const texts = { host: read('host.txt'), client: read('client.txt') };
-  const logs = { host: read('host.log'), client: read('client.log') };
+  const texts = { host: read('host.txt'), client: read('client.txt'), ...(three ? { client2: read('client2.txt') } : {}) };
+  const logs = { host: read('host.log'), client: read('client.log'), ...(three ? { client2: read('client2.log') } : {}) };
   const r = reports.compare(texts.host, texts.client);
   for (const l of r.lines) console.log(l);
   if (!r.ok) code = 1;
+  if (three) {
+    const r2 = reports.compare(texts.host, texts.client2);
+    for (const l of r2.lines) console.log(`the second joiner: ${l}`);
+    if (!r2.ok) code = 1;
+  }
   {
-    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), edge: () => reports.edge(logs, texts) }[mode];
+    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), edge: () => reports.edge(logs, texts) }[mode];
     if (more) for (const l of more()) console.log(l);
     for (const l of reports.events(logs, out, path.sep)) console.log(l);
   }

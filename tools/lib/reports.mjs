@@ -701,6 +701,68 @@ export function own(logs) {
   ];
 }
 
+export const Flicker = { turns: 4, most: 0.05 };
+
+export function dockRows(text) {
+  const rows = [];
+  for (const l of linesOf(text)) {
+    const m = /NET DOCK clock=([\d.]+) (\w+) on=(\S+)((?: \| raft\d .*)+)$/.exec(l);
+    if (!m) continue;
+    const rafts = m[4].split(' | ').filter(Boolean).map((part) => {
+      const r = /raft(\d) at=\(([-\d.]+),([-\d.]+),([-\d.]+)\) stowed=(\d) post=(-?\d+) resting=(\d) kinematic=(\d) remote=(\d) crew=(\d+) owner=(\S+) path=([\d.]+) net=([\d.]+) most=([\d.]+) turns=(\d+)/.exec(part);
+      return r && { raft: +r[1], at: [2, 3, 4].map((i) => parseFloat(r[i])), stowed: r[5] === '1', post: +r[6], resting: r[7] === '1', kinematic: r[8] === '1', remote: r[9] === '1', crew: +r[10], owner: r[11], path: parseFloat(r[12]), net: parseFloat(r[13]), most: parseFloat(r[14]), turns: +r[15] };
+    }).filter(Boolean);
+    rows.push({ clock: parseFloat(m[1]), who: m[2], on: m[3], rafts });
+  }
+  return rows;
+}
+
+export const flickers = (r) => !r.stowed && r.turns >= Flicker.turns && r.most > Flicker.most;
+
+export function dock(logs) {
+  const lines = [];
+  const all = Object.entries(logs).map(([k, text]) => [k, dockRows(text)]).filter(([, rows]) => rows.length);
+  if (!all.length) return ['dock: no NET DOCK lines'];
+  for (const [k, rows] of all) {
+    const who = rows[0].who;
+    const per = new Map();
+    for (const row of rows)
+      for (const r of row.rafts) {
+        const p = per.get(r.raft) ?? { moments: 0, flicker: 0, mostStep: 0, mostTurns: 0, moored: 0, first: null };
+        if (!r.stowed) p.moments++;
+        if (r.post >= 0) p.moored++;
+        if (flickers(r)) { p.flicker++; p.first ??= row.clock; }
+        p.mostStep = Math.max(p.mostStep, r.most);
+        p.mostTurns = Math.max(p.mostTurns, r.turns);
+        per.set(r.raft, p);
+      }
+    for (const [raft, p] of [...per].sort((a, b) => a[0] - b[0]))
+      lines.push(`dock: ${who} (${k}): own raft ${raft} out ${p.moments} half-seconds, ${p.moored} of them tied at the dock; flickering (turned back ${Flicker.turns}+ times in half a second, a step over ${Flicker.most} m) in ${p.flicker}${p.first !== null ? ` from clock ${p.first}` : ''}; its largest step in a frame ${f(p.mostStep, 3)} m, most turns ${p.mostTurns}`);
+    const end = rows.at(-1);
+    lines.push(`dock: ${who} at the end on ${end.on}; ${end.rafts.map((r) => `raft ${r.raft} ${r.stowed ? 'stowed' : `at (${f(r.at[0], 1)}, ${f(r.at[2], 1)})${r.post >= 0 ? ` tied to ${r.post}` : ''}, ${r.crew} aboard, owner ${r.owner}${r.resting ? ', resting' : ''}${r.kinematic ? ', kinematic' : ''}`}`).join('; ')}`);
+  }
+  const host = all.find(([k]) => k === 'host')?.[1] ?? [];
+  for (const [k, rows] of all.filter(([key]) => key !== 'host')) {
+    let n = 0, worst = 0;
+    const byClock = new Map(host.map((r) => [r.clock, r]));
+    for (const row of rows) {
+      const h = byClock.get(row.clock);
+      if (!h) continue;
+      for (const r of row.rafts) {
+        const hr = h.rafts.find((x) => x.raft === r.raft);
+        if (!hr || hr.stowed || r.stowed || hr.path > 2 || r.path > 2) continue;
+        n++;
+        worst = Math.max(worst, Math.hypot(r.at[0] - hr.at[0], r.at[2] - hr.at[2]));
+      }
+    }
+    lines.push(`dock: ${rows[0].who} (${k}) against the host, at ${n} raft-moments where both had a raft out and moving under 2 m in half a second: at most ${f(worst, 2)} m apart`);
+  }
+  const said = [];
+  for (const [, text] of Object.entries(logs)) for (const l of linesOf(text)) { const m = /NET DOCK ((?!clock=).*)$/.exec(l); if (m) said.push(m[1]); }
+  lines.unshift(`dock: ${said.join('; ')}`);
+  return lines;
+}
+
 export function haul(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HAUL clock=([\d.]+) \w+ log=(\w+),(-?\d+),(-?\d+) at=\(([-\d.]+),([-\d.]+),([-\d.]+)\) raft=\(([-\d.]+),([-\d.]+)\) pace=([\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { state: m[2], who: +m[3], slot: +m[4], at: [5, 6, 7].map((i) => parseFloat(m[i])), raft: [8, 9].map((i) => parseFloat(m[i])), pace: parseFloat(m[10]) }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);

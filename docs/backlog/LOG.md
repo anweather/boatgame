@@ -8009,3 +8009,32 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the menu stops Unity's capture clock (`GameClock.Hold` sets `captureDeltaTime` to 0), so a film
   that steps by `captureFramerate` stops when the menu opens; `debug-menu.mjs` films every other frame instead.
 - For the user: none.
+
+## B246 The rafts at the dock flicker and can't be used (2026-11-22, Done, the Mac)
+
+- Did: `net.mjs` runs three players (`--three`: a second joiner) and has a `dock` mode (`NetDockTest`): the host and
+  the first joiner step onto the village dock and ask for a raft of their own there, as the playtest's players
+  likely did; the second joiner boards the raft still moored and casts it off; the host sails it off. The fault
+  found: a raft of one's own asked for on the dock was laid at the nearest deep water, which is where the moored
+  rafts lie: the host's raft 1 was laid at (155.7, 329.7), 2.3 m from moored raft 2's middle, the two inside each
+  other and tucked under the dock's head. A raft is now laid clear of the dock and of every other boat
+  (`OwnRaftPlan.ClearOfDock`, `ClearOfBoats`, used by `OwnRafts.Give`).
+- Proved: `node tools/net.mjs <folder> 75 local dock --three`, before and after, three copies of the build on this
+  Mac. Before: raft 1 laid 2.3 m from moored raft 2 (pictures `before-*-sees-the-dock.jpg`: the host stands under
+  the dock's head, joiner1 sees two rafts in one place). After: raft 1 laid at (159.6, 319.7), 8.9 m from raft 2
+  and 11.2 m from raft 3; raft 2 given to joiner1 at (147.9, 329.4); joiner2 boarded moored raft 3, cast it off
+  ("OWN RAFT 3 cast off from the dock by client 2: theirs") and the host sailed it 110 m with joiner2 aboard; each
+  joiner had every own raft within 0.55 m of the host's at 364 and 338 raft-moments. Films from each machine
+  (`after-*-dock-film.mp4`) and stills in `docs/backlog/pictures/B246/`. Core: `OwnRaftTests.AskedOnTheDock...`
+  (fails before: laid at (18.0, -5.0), on a moored raft; now (16.8, 5.9), 6.0 m off). `reports.test.mjs`: a
+  flicker counted.
+- Layers: core `OwnRaftTests`; the tools' tests; lint; compile; build and three players (above); the batch's.
+- Not proved: the rapid flicker itself was never seen here: no raft turned back 4 or more times in half a second on
+  any machine, before or after (the largest frame step of a moored raft 0.03 m on the host, 0.37 m on a joiner,
+  its jumps aside). The playtest was online through Relay with three machines; this ran three copies on one Mac by
+  address. The likely cause (two rafts laid inside each other, each pushed out by the other) is mended, but a
+  three-machine online game is the user's to try.
+- Found on the way: on a joiner the moored rafts' copies read `Resting` (each machine moors its own before its copy
+  is spawned); harmless while it is a copy (`Boat.FixedUpdate` returns for a copy first), but worth a look if a
+  copy is ever let go.
+- For the user: does the dock still flicker with three of you online?

@@ -107,6 +107,15 @@ stops only this clone's build, by its path, never another clone's.
   boarding a raft moored there (`OwnRaftPlan.Moored`) and casting it off, so it becomes theirs; the host tows it 30 m off the dock's head (the autopilot cannot get it out from beside the dock) before both sail 400 m apart and back (the autopilot does not bring them back: past 800 m the host lays the joiner's raft 40 m beside the raft); after they meet
   again the host saves and loads with both aboard (the NET OWN lines say who is aboard what after the load, and how far
   each player is from where they stood on their deck at the save: B227, within 0.3 m).
+- `dock` with `--three` (75, B246; `net.mjs <folder> 75 local dock --three`): three players, the second joiner's
+  files `client2.txt`, `client2.log`, `client2film` (`--three` works with any mode: a second joiner with the
+  joiner's flags, compared with the host as the first is). The host and the first joiner step onto the village dock
+  and there ask for a raft of their own; the second joiner boards the raft still moored there and casts it off; the
+  host sails it off on a beam reach (`Net/NetDockTest`). Each machine logs every own raft twice a second: where,
+  tied, resting, kinematic, owner, and over the half second its path frame to frame, its largest step and how often
+  it turned back (`reports.dock`: a flicker is 4 or more turns with a step over 5 cm), and films the dock (40
+  pictures 0.1 s apart from 26 s). A raft of one's own is laid clear of the dock and of every other boat
+  (`OwnRaftPlan.ClearOfDock`, `ClearOfBoats`): before B246 one asked for on the dock was laid on a moored raft.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).
