@@ -1,0 +1,74 @@
+// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, and a mistake in a line is said rather than passed over.
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+
+public class ViewListTests
+{
+    static string Repo()
+    {
+        var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "tools", "golden-views.txt"))) d = d.Parent;
+        Assert.That(d, Is.Not.Null, "the repo's root");
+        return d.FullName;
+    }
+
+    [Test]
+    public void EveryViewsFileReads()
+    {
+        foreach (var name in new[] { "golden-views.txt", "horizon-views.txt", "t52-views.txt" })
+        {
+            var file = Path.Combine(Repo(), "tools", name);
+            if (!File.Exists(file)) continue;
+            var views = ViewList.Parse(File.ReadAllText(file));
+            Assert.That(views, Is.Not.Empty, name);
+            Assert.That(views.Select(v => v.name).Distinct().Count(), Is.EqualTo(views.Count), name + ": each name once");
+        }
+    }
+
+    [Test]
+    public void TheGoldenViewsAre24()
+    {
+        var views = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "golden-views.txt")));
+        Assert.That(views.Count, Is.EqualTo(24));
+        var storm = views.Single(v => v.name == "storm-edge");
+        Assert.That(storm.storm, Is.True);
+        Assert.That(storm.stormKm, Is.EqualTo(12f));
+        Assert.That(storm.stormSize, Is.EqualTo(0.8f));
+        Assert.That(storm.loose, Is.EqualTo(1.6f));
+        Assert.That(storm.sky["humidity"], Is.EqualTo(0.3f));
+        var grey = views.Single(v => v.name == "grey-day");
+        Assert.That(ViewList.Sky(grey, 0f).overcast, Is.EqualTo(0.8f));
+        Assert.That(views.Single(v => v.name == "whitecaps").wind, Is.EqualTo(4f));
+        Assert.That(views.Single(v => v.name == "fog-bank").fog, Is.EqualTo(0.6f));
+        Assert.That(views.Single(v => v.name == "horizon-noon").with, Is.EqualTo("figure"));
+    }
+
+    [Test]
+    public void ARockingViewTakenApartMakesNinePictures()
+    {
+        var v = ViewList.Parse("mast-noon 12 deck bow 2 60 rock=1,apart=1,as=camera,detail=0,world=2000,layer=far mast -").Single();
+        Assert.That(v.Rocks, Is.True);
+        Assert.That(v.detail, Is.EqualTo(0));
+        Assert.That(v.worldKm, Is.EqualTo(2000f));
+        Assert.That(v.layer, Is.EqualTo("far"));
+        Assert.That(v.Pictures().ToArray(), Is.EqualTo(new[]
+        {
+            "mast-noon-1", "mast-noon-1-without", "mast-noon-1-outline",
+            "mast-noon-2", "mast-noon-2-without", "mast-noon-2-outline",
+            "mast-noon-3", "mast-noon-3-without", "mast-noon-3-outline",
+        }));
+        Assert.That(ViewList.Parse("flat 12 sea:300,2 out 0 60 world=flat - -").Single().worldKm, Is.EqualTo(0f));
+        Assert.That(ViewList.Parse("one 12 sea:300,2 out 0 60 - - -").Single().Pictures().ToArray(), Is.EqualTo(new[] { "one" }));
+    }
+
+    [Test]
+    public void AMistakeIsSaid()
+    {
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 humdity=0.4 - -"));
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 layer=middle - -"));
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 - boat -"));
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a noon sea:300,2 out 0 60 - - -"));
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 storm=12 - -"));
+    }
+}

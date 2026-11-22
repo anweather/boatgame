@@ -8738,3 +8738,52 @@ entry is in `docs/backlog/README.md`.
 - Not proved: `body` and `tied` green three runs in a row (above: both fail now and then at the tip too).
 - For the user: should the seated oars' pose be moved clear of the cross beam (a task for the Mac's body work), and
   should the `tied` guard read the raft against its line rather than one moment's place?
+
+## T52 The built game writes its own pictures of a list of views (2026-11-22, Done)
+- Did: the built game takes its own pictures: `-views <file> <folder>` (`Play/ViewTaker`, started from `FrameMeter`
+  as the scripted run is) reads a list of views (`Play/ViewList`, plain C# in the core, `ViewListTests`; the golden
+  views' columns), and for each holds the shared clock at 2400 s, the hour, the weather (the sky's fields, a storm in
+  sight, a flash, fog, the wind), the world's radius and the detail, puts the camera there (or, `as=flown`, the player
+  flown there), waits for the far shapes and the islands and at least 90 frames and 2 s, and saves the game's own frame
+  (`ScreenCapture` into a texture, cut to 16:9 and 1280x720; never the screen, so the firewall prompt over a new
+  `Boat.exe` cannot spoil it). A view can rock (`rock=<m>`: three pictures 2 s apart; on the deck the raft rides a
+  swell that high), take its near thing away (`apart=1`: `-without` and `-outline` pictures, the thing alone on
+  magenta) and draw one layer alone (`layer=far`: only the sea and the sky; `layer=near`: the boats within 40 m and
+  one's own body on flat grey, by the camera's culling mask, so things drawn without a renderer, the plants and the
+  huts' roofs, go too). `node tools/views.mjs <file> <folder> [--editor]` runs it on the build (graphics lock taken) or
+  in the Editor's Play mode by the same code (`ViewTaker.Run`); `golden.mjs take` now takes from the build
+  (`--editor` for the Editor; its place, yaw and weather code moved from the tool into `ViewTaker`).
+- Proved:
+  - The 24 golden views from the build twice (`unity/Builds/golden/t52-build1`, `t52-build2`; `golden.mjs compare
+    --golden`): every region of every view within the golden limits. The worst: whitecaps' sea 2.9 mean / 17.4 95th
+    percentile (its `loose` 1.6 allows 22.4), raft-deck-sail's sea 1.9 / 4.8; every other region at most 0.7 / 2.2.
+    A third take, after the waits were read from `GameClock` (lint), against the first: all 24 within the limits too.
+  - The same 24 from the Editor against the build (`t52-editor` against `t52-build1`): no view over the limits. Each
+    region's difference (mean / 95th percentile of delta E): horizon-noon near 0.9/2.2, sky 0.8/2.2, horizon 1.2/3.5,
+    below 0.6/1.5; horizon-sunset 1.1/2.5, 0.8/2.3, 1.4/3.5, 0.8/2.0; palm-noon sky 0.8/2.1, horizon 0.8/2.1, below
+    0.5/2.1; palm-sunset 0.9/2.2, 0.8/2.2, 0.4/1.7; dock-noon 0.8/2.2, 0.8/2.1, 0.7/3.4; dock-night 0.3/1.4, 0.4/1.6,
+    0.3/1.8; village-hill 1.0/2.7, 0.8/2.1, 0.1/0.8; hut-inside 0.2/1.2, 0.2/1.3, 0.3/1.2; raft-deck-sail 0.9/2.3,
+    1.4/3.4, 3.8/14.4 (the raft's foam; under its loose 2.5, over the plain mean 3.5); low-sun 0.8/2.6, 0.9/2.4,
+    0.8/1.9; dawn 1.0/3.0, 1.2/2.9, 0.8/2.0; night-north 0.2/0.9, 0.6/1.9, 0.6/2.4; sky-overhead 0.4/1.6; grey-day
+    0.7/1.8, 1.0/2.9, 0.7/2.4; fog-bank 0.5/1.3, 0.7/2.1, 0.8/3.4; storm-edge 0.7/2.1, 1.1/3.2, 1.5/5.4; home-from-sea
+    0.6/1.7, 1.4/4.4, 0.7/1.8; village-from-sea 0.8/2.3, 1.4/4.0, 0.5/1.3; forest-far 0.6/1.8, 0.8/2.0, 0.6/1.9;
+    forest-trees 0.5/1.8, 0.7/2.2, 0.4/1.3; wreck-island 0.8/2.0, 0.8/1.9, 1.2/6.0; beach-sand 0.2/1.0; whitecaps
+    0.8/2.1, 1.0/2.8, 2.8/11.6; second-player near 1.9/7.2, sky 0.7/2.2, horizon 0.8/1.8, below 0.7/1.8. The two
+    largest, with their compare pictures: `docs/backlog/pictures/T52/editor-vs-build-raft-deck-sail.jpg` (the foam
+    round the raft) and `editor-vs-build-second-player.jpg` (the other player's pose). On the horizon the Editor and
+    the build differ by about as much as two takes of the build (1.2 to 1.4 mean against 0.4 to 0.7): the Editor's Game
+    view was 1280x720 here, so the haze band had the same pixel height.
+  - Far only and near only of horizon-noon, from the build: `docs/backlog/pictures/T52/horizon-noon-far.jpg` (the sea
+    and the sky, no figure) and `horizon-noon-near.jpg` (flat grey: nothing near at 300 m off the dock), beside the
+    whole `horizon-noon.jpg`; and the raft's deck the same three ways (`deck-noon*.jpg`: far only no raft, near only
+    the raft and its sail on grey, no sea or sky).
+  - The 24 views from the build in 73 s from start to quit (58 s of views), three times; the Editor 77 s.
+- Layers: lint; compile; `dotnet test core --filter ViewListTests` (4); the tools' tests (`views.test.mjs`,
+  `golden.test.mjs`); the build; the batch's slow layers below.
+- Not proved: the build's frame under a firewall prompt (none came up on these runs: the build was not new to the
+  firewall); a Mac build (the frame is turned upright by `SystemInfo.graphicsUVStartsAtTop`, as the films are).
+- Found on the way: the raft's sail looks see-through against the sky in the whole picture (clouds show through it)
+  and opaque in the near-only picture (`deck-noon.jpg` against `deck-noon-near.jpg`): the sail's own look, or the
+  sea's screen copy reaching it; not looked into. The underwater look follows the swimmer's own depth for one's own
+  eyes, so a player flown below the sea sees no water (known from the audit); views under the sea take the camera.
+- For the user: none.

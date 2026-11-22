@@ -24,7 +24,8 @@ from there.
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
 | `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
 | `guards.mjs` | each playtest problem and each kept proof as a pass or a fail with a number (below, T44) | about 25 min |
-| `golden.mjs take`, then `compare` | the look against the pictures the user approved (below, T43) | about 4 min |
+| `views.mjs <views file> <folder> [--editor]` | the built game's own pictures of a list of views (below, T52) | about 3 s a view |
+| `golden.mjs take`, then `compare` | the look against the pictures the user approved, taken by the build (below, T43, T52) | about 2 min |
 | `playthrough.mjs <folder>` | films of the problem areas, from one's own eyes and from beside (below, T42) | about 6 min |
 | `nightly.mjs` | all of it, unattended at 03:00 in its own clone, a report a night (below, T42) | about 75 min |
 
@@ -322,13 +323,42 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
   playtest finds its thing broken.
 - The Editor's console is cleared before each guard, so `errors` counts only what the guards' own runs logged.
 
+## The game's own pictures (T52)
+
+The built game takes its own pictures: `node tools/views.mjs <views file> <folder> [--editor] [--only a,b]` starts the
+build (aboard, as the Editor starts; a 1280x720 window) with `-views <file> <folder>` (`Play/ViewTaker`, its list read by
+`Play/ViewList`, plain C# in the core, `ViewListTests`), which goes to each view, holds the shared clock (2400 s), the
+hour and the weather, puts the camera there (or the player, flown), waits for the far shapes and the islands to be
+made and at least 90 frames and 2 s, saves the game's own frame (`ScreenCapture` into a texture, never the screen: a
+firewall prompt over a new `Boat.exe` dims the screen, not the frame) as `<view>.png`, and quits; `views.txt` beside
+them says where each was taken from and how long it took. `--editor` runs the same code in the open Editor's Play mode
+(`ViewTaker.Run`), its Game view cut to 16:9 and scaled to 1280x720. Takes the graphics lock.
+
+- **A views file** is the golden views' (`tools/golden-views.txt`'s columns: `name hour place yaw pitch fov weather
+  with near`). Places: `sea:<out>,<up>[,<side>]` (from the dock's head; `<up>` below 0 is under the sea), `dock`,
+  `hill`, `hut`, `deck` (a spare raft laid 60 m off the dock, from its stern), `palm`, `home:<off>,<up>` (off the home
+  island's middle along the village's way), `forest:<off>,<up>`, `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`. The weather, a
+  list of `key=value`: the sky's fields (`humidity`, `overcast`, `mid`, ...: `WeatherCells.Local`'s), `storm=<km>@<bearing>:<size>`,
+  `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `world=<km>|flat` (the world's radius in the
+  drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=flown` (the player flown there, the
+  view its own eyes, so all that follows the player follows; else the camera is set there with the player left
+  aboard), `rock=<m>` (the camera rocks as on a raft in a swell that high: three pictures `<view>-1` to `-3`, 2 s of the
+  clock apart; on `deck` the raft itself rides a swell that high and the view takes 0.6 of its tilt), `apart=1` (also
+  `<view>-without.png`, the near thing hidden, and `<view>-outline.png`, the near thing alone on magenta),
+  `layer=far` (only the sea and the sky: no boats, players, islands or near things) or `layer=near` (only the boats
+  within 40 m and one's own body, on flat grey), and `loose=` (the golden limits' times). `with`: `figure`, `beside`
+  (another player), `palm`, `sail`, `mast` (the deck's raft, its sail up or down), `-`.
+- Below the sea the underwater look comes on for a camera set there (`Underwater.UnderFor`: the sea over the eye), not
+  for a player flown there (it reads the swimmer's own depth): views under the sea are taken with the camera.
+
 ## The golden views (T43)
 
 A fixed set of views, each with a picture the user approved, compared every night and in each batch.
 `tools/golden-views.txt` names them (a place by the dock, the hill, a hut, the raft's deck, a palm, the forest and
 wreck islands; an hour; a weather as `sky.mjs`'s, `wind=` for the sea, `loose=` for a view that moves by itself;
-another player in front or beside; the near thing's box). `node tools/golden.mjs take [folder]` takes them all in
-Play mode in the open Editor (seed 1, the shared clock held at 2400 s) as 640-wide JPEGs (about 4 min);
+another player in front or beside; the near thing's box). `node tools/golden.mjs take [folder]` has the build take
+them all (T52, above; `--editor`: the open Editor's Play mode, by the same code; seed 1, the shared clock held at
+2400 s) as 640-wide JPEGs;
 `compare [folder]` sets each beside `docs/golden/<view>.jpg` by region (the sky, the horizon's band, the sea or
 ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
 `tools/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
@@ -386,7 +416,7 @@ ends with a count a class and the number of classes.
 `dotnet test core` (from the repo's root, .NET 8 or later):
 
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
-  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
+  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Play/ViewList.cs` (T52), `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),

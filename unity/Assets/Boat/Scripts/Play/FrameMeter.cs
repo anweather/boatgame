@@ -33,6 +33,8 @@ public class FrameMeter : MonoBehaviour
         if (benchFile != null) StartCoroutine(Bench());
         // (The tour, run by the game itself: TourRunner.)
         if (System.Array.IndexOf(args, "-tour") >= 0) gameObject.AddComponent<TourRunner>();
+        int views = System.Array.IndexOf(args, "-views");
+        if (views >= 0 && views + 2 < args.Length) ViewTaker.Run(args[views + 1], args[views + 2], true);
     }
 
     void Update()
@@ -204,7 +206,7 @@ public class FrameMeter : MonoBehaviour
 
     static bool upsideDown => SystemInfo.graphicsUVStartsAtTop;
 
-    static void Upright(Unity.Collections.NativeArray<byte> px, int w, int h)
+    public static void Upright(Unity.Collections.NativeArray<byte> px, int w, int h)
     {
         int row = w * 3;
         for (int y = 0; y < h / 2; y++)

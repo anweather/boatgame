@@ -1,0 +1,569 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+// The game takes its own pictures of a list of views (T52; ViewList, tools/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, and a layer (far or near) can be drawn alone.
+public class ViewTaker : MonoBehaviour
+{
+    public const int Width = 1280, Height = 720;
+    public const double Clock = 2400.0;
+    public const float SettleSeconds = 2f;
+    public const int SettleFrames = 90;
+    const int OutlineLayer = 31, AloneLayer = 30;
+
+    public static bool Finished { get; private set; }
+    public static string Said { get; private set; } = "";
+
+    string file, folder;
+    bool quit;
+    readonly StringBuilder log = new();
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    public static void Run(string file, string folder, bool quit)
+    {
+        Finished = false;
+        Said = "";
+        var go = new GameObject("View taker");
+        var t = go.AddComponent<ViewTaker>();
+        t.file = file;
+        t.folder = folder;
+        t.quit = quit;
+    }
+
+    void Say(string line)
+    {
+        log.AppendLine(line);
+        Said = line;
+        Debug.Log("VIEWS " + line);
+        try { File.WriteAllText(Path.Combine(folder, "views.txt"), log.ToString()); } catch (IOException) { }
+    }
+
+    IEnumerator Start()
+    {
+        Application.runInBackground = true;
+        Directory.CreateDirectory(folder);
+        List<ViewSpec> views = null;
+        try { views = ViewList.Parse(File.ReadAllText(file)); }
+        catch (System.Exception e) { Say("could not read the views: " + e.Message); }
+        if (views == null)
+        {
+            yield return Done();
+            yield break;
+        }
+        float waitFrom = GameClock.Time;
+        while ((Village.Instance == null || Islands.Instance == null || Sky.Instance == null || Sea.Instance == null || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
+        var hud = FindFirstObjectByType<HelmHud>();
+        if (hud != null) hud.enabled = false;
+        var meter = FindFirstObjectByType<FrameMeter>();
+        if (meter != null) meter.show = false;
+        int detailWas = Settings.Detail;
+        float fovWas = Settings.Fov;
+        float kmWas = Pace.Settings[WorldShapes.RadiusKm];
+        Say($"{views.Count} views from {file}, {Screen.width}x{Screen.height} saved as {Width}x{Height}, {(Application.isEditor ? "the Editor" : "the build")}");
+        float began = GameClock.Time;
+        foreach (var v in views)
+        {
+            float from = GameClock.Time;
+            yield return Take(v);
+            Say(string.Format(Inv, "  {0:0.0} s", GameClock.Time - from));
+        }
+        Settings.Detail = detailWas;
+        Settings.Fov = fovWas;
+        Settings.Apply(false);
+        WorldRadius(kmWas);
+        Say(string.Format(Inv, "all {0} views in {1:0.0} s", views.Count, GameClock.Time - began));
+        yield return Done();
+    }
+
+    IEnumerator Done()
+    {
+        var sky = Sky.Instance;
+        GameClock.Source = null;
+        if (sky != null) { sky.force = null; sky.held = null; sky.heldFog = null; sky.driveSea = true; }
+        Lightning.Held = null;
+        var body = GameObject.Find("View figure");
+        if (body != null) Destroy(body);
+        Finished = true;
+        if (quit)
+        {
+            yield return null;
+            Application.Quit();
+        }
+        Destroy(gameObject);
+    }
+
+    static void WorldRadius(float km)
+    {
+        var wp = Pace.Settings;
+        if (wp[WorldShapes.RadiusKm] == km) return;
+        wp[WorldShapes.RadiusKm] = km;
+        Pace.Change(wp);
+    }
+
+    sealed class Where
+    {
+        public Vector3 eye, island, bow, door;
+        public Boat raft;
+        public Vector3 onRaft;
+        public GameObject thing;
+    }
+
+    IEnumerator Take(ViewSpec v)
+    {
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        var cam = Camera.main;
+        GameClock.Source = () => Clock;
+        sky.SetHour(v.hour);
+        Settings.Detail = v.detail ?? Settings.Detail;
+        Settings.Fov = v.fov;
+        Settings.Apply(false);
+        WorldRadius(v.worldKm ?? WorldShapes.NewGameKm);
+        yield return null;
+        yield return null;
+        if (v.Rocks && v.place == "deck")
+        {
+            sky.driveSea = false;
+            var sw = sea.weather;
+            sw.swellHeight = v.rock.Value;
+            sw.swellLength = 90f;
+            sea.weather = sw;
+        }
+        if (!Place(v, out var w, out string why))
+        {
+            Say($"{v.name}: {why}");
+            yield break;
+        }
+        float yaw = Yaw(v.yaw, w);
+        Put(v, w, yaw, 0);
+        Weather(v, w.eye);
+        if (v.Rocks && v.place == "deck") sky.driveSea = false;
+        GameObject thing = Near(v, w);
+        int frames = 0;
+        float until = GameClock.Time + 60f;
+        while (frames++ < 30) yield return null;
+        while (FarShapes.Instance != null && !FarShapes.Instance.Ready && GameClock.Time < until) yield return null;
+        bool farMade = FarShapes.Instance == null || FarShapes.Instance.Ready;
+        until = GameClock.Time + 60f;
+        while (Islands.Instance != null && !Islands.Instance.Ready && GameClock.Time < until) yield return null;
+        bool islandsMade = Islands.Instance == null || Islands.Instance.Ready;
+        yield return Settle(SettleFrames, SettleSeconds);
+        var moments = v.Rocks ? ViewSpec.RockMoments : 1;
+        for (int m = 0; m < moments; m++)
+        {
+            string name = v.Rocks ? $"{v.name}-{m + 1}" : v.name;
+            if (v.Rocks)
+            {
+                double at = Clock + v.RockClock(m);
+                GameClock.Source = () => at;
+                yield return Settle(10, 0.3f);
+            }
+            Put(v, w, yaw, m);
+            if (thing != null && (v.with == "figure" || v.with == "beside")) Near(v, w);
+            yield return null;
+            yield return Shot(v, name);
+            if (v.apart && thing != null)
+            {
+                Seen(thing, false);
+                yield return null;
+                yield return Shot(v, name + "-without");
+                Seen(thing, true);
+                yield return null;
+                Outline(thing, Path.Combine(folder, name + "-outline.png"));
+            }
+        }
+        var c = cam.transform.position;
+        float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+        Say(string.Format(Inv, "{0}: eye {1:0.0},{2:0.0},{3:0.0} looking {4:0} degrees, {5:0} up; {6}{7}{8}", v.name, c.x, c.y, c.z, yaw, up,
+            v.flown ? "the player flown there" : "the camera set there", farMade ? "" : "; far shapes NOT all made", islandsMade ? "" : "; islands NOT all made"));
+        if (thing != null && thing.name == "View figure") Seen(thing, false);
+        if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
+        if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
+    }
+
+    static IEnumerator Settle(int frames, float seconds)
+    {
+        float until = GameClock.Time + seconds;
+        for (int n = 0; n < frames || GameClock.Time < until; n++) yield return null;
+    }
+
+    static Vector3 Way(IslandPlan home) => new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+
+    static float Ground(IslandPlan home, Vector3 p, float sea)
+    {
+        float best = home.Height(new Vector2(p.x, p.z));
+        foreach (var hit in Physics.RaycastAll(p + Vector3.up * 60f, Vector3.down, 120f))
+            if (hit.rigidbody == null && hit.point.y > best) best = hit.point.y;
+        return Mathf.Max(best, sea);
+    }
+
+    static float[] Numbers(string place)
+    {
+        int colon = place.IndexOf(':');
+        if (colon < 0) return new float[0];
+        var parts = place.Substring(colon + 1).Split(',');
+        var n = new float[parts.Length];
+        for (int i = 0; i < parts.Length; i++) n[i] = float.Parse(parts[i], NumberStyles.Float, Inv);
+        return n;
+    }
+
+    static float N(float[] n, int i) => i < n.Length ? n[i] : 0f;
+
+    static bool Place(ViewSpec v, out Where w, out string why)
+    {
+        w = new Where();
+        why = null;
+        var village = Village.Instance;
+        int seed = village.seed;
+        var home = IslandPlan.Home(seed);
+        var way = Way(home);
+        var side = new Vector3(way.z, 0f, -way.x);
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        var n = Numbers(v.place);
+        string kind = v.place.Split(':')[0];
+        w.bow = w.door = way;
+        switch (kind)
+        {
+            case "sea":
+                w.eye = village.DockHead + way * N(n, 0) + side * N(n, 2);
+                w.eye.y = sea + N(n, 1);
+                break;
+            case "dock":
+                w.eye = village.DockHead + way * N(n, 0);
+                w.eye.y = Ground(home, w.eye, sea) + N(n, 1);
+                break;
+            case "hill":
+                {
+                    w.island = new Vector3(home.village.x, 0f, home.village.y);
+                    var dv = w.island - home.path.top;
+                    dv.y = 0f;
+                    w.eye = home.path.top + dv.normalized * N(n, 0);
+                    w.eye.y = Ground(home, w.eye, sea) + 1.7f;
+                    break;
+                }
+            case "hut":
+                {
+                    var h = village.Huts[(int)N(n, 0)];
+                    w.eye = h.middle + Vector3.up * (HutPlan.FloorUp + 1.6f);
+                    w.door = h.Door - h.middle;
+                    break;
+                }
+            case "deck":
+                {
+                    var rafts = OwnRafts.Instance;
+                    if (rafts == null || rafts.rafts.Length == 0) { why = "no spare raft"; return false; }
+                    w.raft = rafts.rafts[0];
+                    rafts.Lay(w.raft, village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
+                    if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
+                    w.eye = w.raft.transform.position - way * 1.6f;
+                    w.eye.y = sea + 1.9f;
+                    w.onRaft = (w.raft.transform.Find("Look") ?? w.raft.transform).InverseTransformPoint(w.eye);
+                    break;
+                }
+            case "palm":
+                {
+                    Transform best = null;
+                    float bd = float.MaxValue;
+                    foreach (var lg in Resources.FindObjectsOfTypeAll<LODGroup>())
+                    {
+                        var t = lg.transform;
+                        if (t.name != "Palm" || !t.gameObject.scene.IsValid()) continue;
+                        float d = (t.position - village.DockHead).magnitude;
+                        if (d < bd && d > 30f) { bd = d; best = t; }
+                    }
+                    if (best == null) { why = "no palm"; return false; }
+                    w.eye = best.position - way * 7f;
+                    w.eye.y = Ground(home, w.eye, sea) + 1.7f;
+                    w.island = best.position;
+                    w.thing = best.gameObject;
+                    break;
+                }
+            case "home":
+            case "forest":
+            case "wreck":
+                {
+                    var plan = kind == "home" ? home : kind == "forest" ? IslandPlan.Forest(seed) : IslandPlan.Wreck(seed);
+                    var c2 = plan.centre;
+                    var away = kind == "home" ? home.villageWay : (home.village - c2).normalized;
+                    var a2 = c2 + away * N(n, 0);
+                    w.eye = new Vector3(a2.x, sea + N(n, 1), a2.y);
+                    w.island = new Vector3(c2.x, 0f, c2.y);
+                    break;
+                }
+            case "xyz":
+                w.eye = new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                break;
+            default:
+                why = "no such place: " + v.place;
+                return false;
+        }
+        return true;
+    }
+
+    static float Yaw(string yaw, Where w)
+    {
+        int sign = yaw.IndexOfAny(new[] { '+', '-' }, 1);
+        string head = sign > 0 ? yaw.Substring(0, sign) : yaw;
+        float off = sign > 0 ? float.Parse(yaw.Substring(sign), NumberStyles.Float, Inv) : 0f;
+        var home = IslandPlan.Home(Village.Instance.seed);
+        var way = Way(home);
+        Vector3? dir = head switch
+        {
+            "out" => way,
+            "in" => -way,
+            "sun" => -RenderSettings.sun.transform.forward,
+            "village" => new Vector3(home.village.x, w.eye.y, home.village.y) - w.eye,
+            "island" => w.island - w.eye,
+            "bow" => w.bow,
+            "door" => w.door,
+            _ => null,
+        };
+        if (dir is { } d)
+        {
+            d.y = 0f;
+            return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + off;
+        }
+        return float.Parse(head, NumberStyles.Float, Inv) + off;
+    }
+
+    public const float RaftTiltShare = 0.6f;
+
+    static void Put(ViewSpec v, Where w, float yaw, int moment)
+    {
+        var cam = Camera.main;
+        var helm = FindFirstObjectByType<Helm>();
+        var eye = w.eye;
+        var turn = Quaternion.Euler(-v.pitch, yaw, 0f);
+        if (w.raft != null)
+        {
+            var t = w.raft.transform.Find("Look") ?? w.raft.transform;
+            if (v.Rocks)
+            {
+                eye = t.TransformPoint(w.onRaft);
+                turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, t.up), RaftTiltShare) * turn;
+            }
+            else
+            {
+                eye = t.position - Way(IslandPlan.Home(Village.Instance.seed)) * 1.6f;
+                eye.y = (Sea.Instance != null ? Sea.Instance.level : 0f) + 1.9f;
+            }
+        }
+        else if (v.Rocks)
+        {
+            float phase = 2f * Mathf.PI * v.RockClock(moment) / ViewSpec.RockPeriod;
+            eye += Vector3.up * (v.rock.Value * 0.5f * Mathf.Sin(phase));
+            turn = Quaternion.Euler(-v.pitch + 2f * v.rock.Value * Mathf.Sin(phase + 1.3f), yaw, 4f * v.rock.Value * Mathf.Sin(phase + 0.4f));
+        }
+        if (v.flown)
+        {
+            var s = Sailor.Mine;
+            if (s != null)
+            {
+                if (helm != null && helm.overview != null) helm.overview.enabled = false;
+                s.enabled = true;
+                s.Fly(true);
+                var look = turn * Vector3.forward;
+                s.Strand(eye - Vector3.up * s.standHeight, yaw);
+                s.TestLook(() => Camera.main.transform.position + look * 1000f);
+                return;
+            }
+        }
+        if (helm != null)
+        {
+            helm.Aboard(false);
+            if (helm.overview != null) helm.overview.enabled = false;
+        }
+        cam.transform.SetPositionAndRotation(eye, turn);
+        cam.fieldOfView = v.fov;
+    }
+
+    static void Weather(ViewSpec v, Vector3 eye)
+    {
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        var e2 = new Vector2(eye.x, eye.z);
+        sky.force = !v.storm && v.sky.Count > 0 ? ViewList.Sky(v, 0f) : null;
+        if (v.storm)
+        {
+            var hold = ViewWeather.Under(2f, ViewList.Sky(v, 0.4f)).WithStorm(v.stormKm, v.stormBearing, v.stormSize);
+            int seed = sky.seed;
+            sky.held = (at, into) =>
+            {
+                WeatherCells.Hold(seed, e2, hold.sky, into);
+                Storms.Hold(seed, hold.StormFrom(e2), v.stormSize, into, true);
+            };
+        }
+        else sky.held = null;
+        if (!v.flash) Lightning.Held = null;
+        else if (v.flashOff) Lightning.Held = (Vector3.zero, false, 0f);
+        else
+        {
+            float b = v.flashBearing * Mathf.Deg2Rad, d = v.flashKm * 1000f;
+            Lightning.Held = (new Vector3(eye.x + Mathf.Sin(b) * d, sky.cloudBase + 600f, eye.z + Mathf.Cos(b) * d), v.bolt, 1f);
+        }
+        sky.heldFog = v.fog is { } f ? new Fog.Amounts { fog = f } : null;
+        if (v.wind is { } wind)
+        {
+            sky.driveSea = false;
+            var sw = sea.weather;
+            sw.windStrength = wind;
+            sea.weather = sw;
+        }
+        else sky.driveSea = true;
+    }
+
+    static GameObject Near(ViewSpec v, Where w)
+    {
+        switch (v.with)
+        {
+            case "figure":
+            case "beside":
+                {
+                    var body = GameObject.Find("View figure");
+                    var rb = body != null ? body.GetComponent<RobotBody>() : RobotBody.Make("View figure", false, 2);
+                    if (rb == null) return null;
+                    var cam = Camera.main.transform;
+                    var f = cam.forward;
+                    f.y = 0f;
+                    f.Normalize();
+                    var r = new Vector3(f.z, 0f, -f.x);
+                    bool beside = v.with == "beside";
+                    var eyes = beside ? cam.position + r * 1.5f + f * 2.5f : cam.position + f * 4f;
+                    eyes.y = cam.position.y - 0.1f;
+                    var face = beside ? -f + r * 0.3f : r;
+                    rb.Pose(eyes, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, 0f, 0f, false, 0f, null, null);
+                    Seen(rb.gameObject, true);
+                    return rb.gameObject;
+                }
+            case "palm":
+                return w.thing;
+            case "sail":
+            case "mast":
+                return w.raft != null ? w.raft.gameObject : null;
+            default:
+                {
+                    var body = GameObject.Find("View figure");
+                    if (body != null) Seen(body, false);
+                    return null;
+                }
+        }
+    }
+
+    static void Seen(GameObject thing, bool on)
+    {
+        foreach (var r in thing.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
+    }
+
+    static bool Keeps(Renderer r, string layer, Vector3 eye)
+    {
+        var t = r.transform;
+        if (layer == "far")
+        {
+            foreach (var owner in new MonoBehaviour[] { Sea.Instance, Sky.Instance, Underwater.Instance })
+                if (owner != null && t.IsChildOf(owner.transform)) return true;
+            return false;
+        }
+        if ((t.position - eye).sqrMagnitude > 40f * 40f) return false;
+        var s = Sailor.Mine;
+        if (s != null && t.IsChildOf(s.transform)) return true;
+        if (r.GetComponentInParent<Arms>() != null) return true;
+        var body = r.GetComponentInParent<RobotBody>();
+        if (body != null && body.name != "View figure" && s != null && (body.transform.position - s.transform.position).sqrMagnitude < 9f) return true;
+        return r.GetComponentInParent<Boat>() != null;
+    }
+
+    IEnumerator Shot(ViewSpec v, string name)
+    {
+        var cam = Camera.main;
+        var moved = new List<(GameObject go, int layer)>();
+        var clearWas = cam.clearFlags;
+        var backWas = cam.backgroundColor;
+        int maskWas = cam.cullingMask;
+        if (v.layer != "all")
+        {
+            var eye = cam.transform.position;
+            foreach (var r in Resources.FindObjectsOfTypeAll<Renderer>())
+                if (r.gameObject.scene.IsValid() && r.gameObject.layer != AloneLayer && Keeps(r, v.layer, eye)) { moved.Add((r.gameObject, r.gameObject.layer)); r.gameObject.layer = AloneLayer; }
+            cam.cullingMask = 1 << AloneLayer;
+            if (v.layer == "near")
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.5f, 0.5f, 0.5f);
+            }
+            yield return null;
+            yield return null;
+        }
+        yield return new WaitForEndOfFrame();
+        Save(Path.Combine(folder, name + ".png"));
+        if (v.layer != "all")
+        {
+            foreach (var (go, layer) in moved) if (go != null) go.layer = layer;
+            cam.cullingMask = maskWas;
+            cam.clearFlags = clearWas;
+            cam.backgroundColor = backWas;
+        }
+    }
+
+    static void Save(string path)
+    {
+        int sw = Screen.width, sh = Screen.height;
+        var full = new RenderTexture(sw, sh, 0, RenderTextureFormat.ARGB32);
+        ScreenCapture.CaptureScreenshotIntoRenderTexture(full);
+        float aspect = (float)Width / Height;
+        var scale = Vector2.one;
+        if ((float)sw / sh > aspect) scale.x = sh * aspect / sw;
+        else scale.y = sw / aspect / sh;
+        var offset = new Vector2((1f - scale.x) * 0.5f, (1f - scale.y) * 0.5f);
+        var small = new RenderTexture(Width, Height, 0, RenderTextureFormat.ARGB32);
+        Graphics.Blit(full, small, scale, offset);
+        var read = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+        var was = RenderTexture.active;
+        RenderTexture.active = small;
+        read.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+        RenderTexture.active = was;
+        var px = read.GetPixelData<byte>(0);
+        if (SystemInfo.graphicsUVStartsAtTop) FrameMeter.Upright(px, Width, Height);
+        File.WriteAllBytes(path, read.EncodeToPNG());
+        full.Release();
+        small.Release();
+        Destroy(full);
+        Destroy(small);
+        Destroy(read);
+    }
+
+    static void Outline(GameObject thing, string path)
+    {
+        var cam = Camera.main;
+        var kept = new List<(GameObject go, int layer)>();
+        foreach (var t in thing.GetComponentsInChildren<Transform>(true))
+        {
+            kept.Add((t.gameObject, t.gameObject.layer));
+            t.gameObject.layer = OutlineLayer;
+        }
+        var c = new GameObject("View outline camera").AddComponent<Camera>();
+        c.CopyFrom(cam);
+        c.enabled = false;
+        c.cullingMask = 1 << OutlineLayer;
+        c.clearFlags = CameraClearFlags.SolidColor;
+        c.backgroundColor = Color.magenta;
+        var rt = new RenderTexture(Width, Height, 24);
+        c.aspect = (float)Width / Height;
+        c.targetTexture = rt;
+        c.Render();
+        var was = RenderTexture.active;
+        RenderTexture.active = rt;
+        var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+        RenderTexture.active = was;
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        foreach (var (go, layer) in kept) go.layer = layer;
+        c.targetTexture = null;
+        Destroy(c.gameObject);
+        Destroy(tex);
+        rt.Release();
+        Destroy(rt);
+    }
+}

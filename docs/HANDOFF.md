@@ -374,6 +374,10 @@ Since the last handoff:
 - **Plants on the home island** (B212, with B95 and B96's placing): beach vines, sea grass, driftwood and shells;
   bushes, screwpines, thickets; ferns under every palm; fallen palms. **The forest island's own trees** (B213):
   pines, spruces, aspens and bushes, ferns and young spruces under them.
+- **The built game takes its own pictures** (T52): `node tools/views.mjs <views file> <folder>` runs the build with
+  `-views`, which goes to each view of a list (the golden views' syntax, with the world's radius, the detail, the player
+  flown there, a rocking camera, a near thing taken away and its outline, far or near drawn alone), saves its own frame
+  and quits; `--editor` the same code in Play mode. `golden.mjs take` takes from the build (24 views in 73 s).
 
 ## Decisions from the user to keep
 

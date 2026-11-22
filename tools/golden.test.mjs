@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { horizonShare, judged, yawCode, placeCode, nearBox, limits, looseOf } from './golden.mjs';
+import { horizonShare, judged, nearBox, limits, looseOf, tampered } from './golden.mjs';
 
 test('the golden views: where the horizon falls, the regions judged, the places and ways read', () => {
   assert.equal(horizonShare(0, 60), 0.5);
@@ -14,12 +14,10 @@ test('the golden views: where the horizon falls, the regions judged, the places 
   assert.equal(judged({ name: 'a', missing: 'golden' }).pass, true);
   assert.equal(judged({ name: 'a', missing: 'golden' }).unapproved, true);
   assert.equal(judged({ name: 'a', missing: 'taken' }).pass, false);
-  assert.match(yawCode('out+40'), /var dir = way;.*\+ 40f/);
-  assert.match(yawCode('25'), /float yaw = 25f/);
-  assert.match(yawCode('out-60'), /\+ -60f/);
-  assert.throws(() => yawCode('up!'));
-  assert.match(placeCode('sea:300,1.7'), /way \* 300f/);
-  assert.throws(() => placeCode('moon:1'));
+  assert.equal(tampered('a 12 sea:300,2 out 0 60 - - -', 'fog'), 'a 12 sea:300,2 out 0 60 fog=0.5 - -');
+  assert.equal(tampered('a 12 sea:300,2 out 0 60 wind=4 - -', 'fog'), 'a 12 sea:300,2 out 0 60 wind=4,fog=0.5 - -');
+  assert.equal(tampered('a 12 sea:300,2 out 0 60 fog=0.6 - -', 'fog'), 'a 12 sea:300,2 out 0 60 fog=0.6 - -');
+  assert.equal(tampered('# a 12', 'fog'), '# a 12');
 });
 
 test("a view's own looseness read from its weather", () => {
