@@ -8578,3 +8578,15 @@ entry is in `docs/backlog/README.md`.
   the batch's below.
 - For the user: in third person nothing marks where the eyes look but the aim ring on what a hand can take: wanted a
   faint dot in the middle? Should the camera ignore the sail swinging behind the helmsman (it pulls in, as asked)?
+
+## T41 A scene rebuild writes the materials' colours exactly (2026-11-22, Done, the Mac)
+
+- Did: the builder's `Mat` sets the URP Lit material's old `_Color` from the same literal as `_BaseColor`. Before, Unity
+  left `_Color` worked out from `_BaseColor` by a sum that rounds by the machine (the Mac wrote `Kit resin.mat`'s b as
+  0.07999996, the PC 0.079999976); now every material made by the builder writes the colour as given (0.08).
+- Proved: the first rebuild on the Mac rewrote the 18 builder-made materials' `_Color` lines once each to the literal
+  (0.11999995 to 0.12, 0.079999976 to 0.08, ...), committed; a second `node tools/compile.mjs build` on the Mac left
+  the tree clean. `_Color` is not drawn by URP's Lit (it draws `_BaseColor`, unchanged), so nothing looks different.
+- Layers: compile with the scene rebuilt, twice; lint; the batch's.
+- Not proved: a rebuild on the PC leaves the tree clean (it should write the same literals; the nightly or the PC's
+  next rebuild will say).

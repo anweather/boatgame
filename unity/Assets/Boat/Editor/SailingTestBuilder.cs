@@ -380,6 +380,7 @@ public static class SailingTestBuilder
         }
         m.shader = shader;
         if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+        if (m.HasProperty("_Color")) m.SetColor("_Color", color);
         if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
         if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", texture);
         EditorUtility.SetDirty(m);
