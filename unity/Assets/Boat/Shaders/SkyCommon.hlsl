@@ -197,11 +197,15 @@ float3 AirSky(float3 view, float3 sun, out float3 through)
     return L;
 }
 
+static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0;
+
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
     float3 col = AirSky(d, sun, through) * _SkyExposure * _SunColor;
-    col += _SunColor * through * smoothstep(0.99955, 0.9998, dot(d, sun)) * 20.0 * disc;
+    float low = 1.0 - saturate(sun.y / SunLowFrom);
+    float edge = lerp(0.99955, SunLowEdge, low);
+    col += _SunColor * through * smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * 20.0 * lerp(1.0, SunLowBright, low) * disc;
     return col;
 }
 

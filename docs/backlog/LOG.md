@@ -7488,3 +7488,21 @@ entry is in `docs/backlog/README.md`.
   next build then waits on the Editor for ever; kill the tool's node process too (`reopen.mjs restart` cleared it).
   An interrupted build leaves `unity/Assets/Resources/PerformanceTestRunInfo.json` (the test framework's) in the tree.
 - For the user: none.
+
+## H03 The sun low down a clear disc and the pole star easy to find, the Unity half (2026-11-21, Done, the PC)
+- Did: the night sky draws NightStars' plan: the pole star where the plan puts it (0.4 degrees off the pole) at its
+  planned brightness, and its three pointer stars on their line (`Sky.Figure`, `_PoleStar`, `_StarPointer0` to `2`;
+  `StarField.hlsl`'s `FigureStars` in `Sky.shader`; the glass sea's mirror shows all four, `Sea.shader`); the old
+  fixed star exactly at the pole (`_StarPole`) is gone. The sun within about 6 degrees of the horizon is drawn with a
+  sharp edge and up to 6 times brighter (`SkyCommon.hlsl`, `SunLowFrom`, `SunLowEdge`, `SunLowBright`), so its disc
+  stands out of the glare round it. No words or markers. `tools/sun-pole-views.txt` (new) takes the pictures.
+- Proved: `NightSkyTests` (Editor, all passed: the plan's drift, brightness and line). As drawn: 19 pictures of one
+  night (19:30 to 04:30 every half hour, the clock and hour together), the pole star found in each: it stays within
+  0.78 degrees of where it was all night (under 1); stacked, every other star draws an arc round it
+  (`long-exposure-a-night.jpg`). Pictures before above after: `docs/backlog/pictures/H03/` (sunrise and sunset from
+  2 m over the sea, 2 degrees up: before a soft pale blob in the yellow glare, after a crisp round disc; the north
+  at night: before one bright star at the pole, after the pole star and its three pointers in a line under it).
+- Layers: lint; compile; `NightSkyTests`; the pictures; the batch's (the frame rate, below).
+- Not proved: how it looks is the user's. Whether one can hold a heading by them in play (a person at the helm).
+- For the user: the low sun's disc is drawn white with a crisp edge; would an orange-red low sun read better (it would
+  read less bright)? Are the three pointers bright enough to find without being told, or too bright for a natural sky?

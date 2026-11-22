@@ -503,7 +503,10 @@ Shader "Boat/Sea"
                     float3 a = abs(star);
                     seen += StarSpot(star, s, sx, sy, pixel, size * max(a.x, max(a.y, a.z)), flip);
                 }
-                seen += StarSpot(ToStars(_StarPole), s, sx, sy, pixel, size * 1.41421356, flip);
+                seen += StarSpot(_PoleStar.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
+                seen += StarSpot(_StarPointer0.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
+                seen += StarSpot(_StarPointer1.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
+                seen += StarSpot(_StarPointer2.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
                 return seen * kept;
             }
 

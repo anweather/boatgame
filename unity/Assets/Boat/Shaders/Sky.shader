@@ -88,9 +88,7 @@ Shader "Boat/Sky"
                 // The band of far stars across the sky: a faint mottled glow.
                 float band = dot(s, normalize(float3(0.45, 0.35, 0.82)));
                 col += float3(0.6, 0.7, 1.0) * 0.05 * exp(-band * band / 0.025) * (0.35 + 0.65 * Noise2(s.xz * 7.0 + s.y * 3.0, 0.37));
-                // The star at the pole: the one that stands still.
-                float away = 1.0 - dot(d, _StarPole);
-                col += float3(0.9, 0.95, 1.0) * 4.0 * exp(-away * 2.0 / (size * size * 2.0));
+                col += FigureStars(s, size);
                 return col;
             }
 

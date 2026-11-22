@@ -471,7 +471,8 @@ and the sailing word follows once in brackets.
 
 **Pole star**
 : The one star that stands still, over the north, as high as the latitude.
-  The rest of the night sky turns round it (D15).
+  The rest of the night sky turns round it (D15). A little brighter than the stars near it, and found by its
+  three **pointers**: three bright stars in a line that runs on to it (H03).
 
 **Pressure system**
 : A **low** or a **high**: a mass of air far bigger than a weather cell that

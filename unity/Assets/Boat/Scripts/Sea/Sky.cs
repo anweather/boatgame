@@ -100,9 +100,10 @@ public partial class Sky : MonoBehaviour
     public float Night { get; private set; }
 
     static readonly int NightId = Shader.PropertyToID("_Night"), StarXId = Shader.PropertyToID("_StarTurnX"), StarYId = Shader.PropertyToID("_StarTurnY"),
-        StarZId = Shader.PropertyToID("_StarTurnZ"), StarPoleId = Shader.PropertyToID("_StarPole"), NightGlowId = Shader.PropertyToID("_NightGlow"),
+        StarZId = Shader.PropertyToID("_StarTurnZ"), PoleStarId = Shader.PropertyToID("_PoleStar"), NightGlowId = Shader.PropertyToID("_NightGlow"),
         TrueSunId = Shader.PropertyToID("_TrueSun"), MoonDirId = Shader.PropertyToID("_MoonDir"), MoonSmallId = Shader.PropertyToID("_MoonSmall"),
         MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc");
+    static readonly int[] PointerIds = { Shader.PropertyToID("_StarPointer0"), Shader.PropertyToID("_StarPointer1"), Shader.PropertyToID("_StarPointer2") };
     static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
 
     // The night sky's own things (D15): the moon and its small moon where the day of the month puts
@@ -132,7 +133,9 @@ public partial class Sky : MonoBehaviour
         SetV(StarXId, toStars.GetRow(0));
         SetV(StarYId, toStars.GetRow(1));
         SetV(StarZId, toStars.GetRow(2));
-        SetV(StarPoleId, pole);
+        var figure = Figure();
+        SetV(PoleStarId, Star(figure.pole));
+        for (int i = 0; i < PointerIds.Length; i++) SetV(PointerIds[i], i < figure.pointers.Length ? Star(figure.pointers[i]) : Vector4.zero);
         float gloom = Mathf.Max(Mathf.Max(Here.Dark, Here.overcast), Mathf.Max(Here.rainSheet, Here.stratus));
         SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
         SetV(NightGlowId, (Vector4)(NightGlow * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
@@ -596,6 +599,23 @@ public partial class Sky : MonoBehaviour
         material.SetFloat(id, v);
         Shader.SetGlobalFloat(id, v);
     }
+
+    NightStars.Figure figure;
+    int figureSeed = int.MinValue;
+    float figureLatitude = float.NaN;
+
+    public NightStars.Figure Figure()
+    {
+        if (figureSeed != seed || figureLatitude != latitude)
+        {
+            figure = NightStars.Plan(seed, latitude);
+            figureSeed = seed;
+            figureLatitude = latitude;
+        }
+        return figure;
+    }
+
+    static Vector4 Star(NightStars.Star s) => new(s.place.x, s.place.y, s.place.z, s.peak);
 
     void SetV(int id, Vector4 v)
     {

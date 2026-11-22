@@ -1,13 +1,13 @@
-// The stars' places (D15, Sky.cs): a star in some cells of two sheets laid on a cube round the turning sky, and the star at the pole, each fixed by the seed; the sky draws them, the glass sea finds them again along its mirrored ray.
+// The stars' places (D15, Sky.cs): a star in some cells of two sheets laid on a cube round the turning sky, and the pole star and its three pointers (NightStars' plan, H03), each fixed by the seed; the sky draws them, the glass sea finds them again along its mirrored ray.
 #ifndef BOAT_STAR_FIELD_INCLUDED
 #define BOAT_STAR_FIELD_INCLUDED
 
 float4 _Night;
 float3 _StarTurnX, _StarTurnY, _StarTurnZ;
-float3 _StarPole;
+float4 _PoleStar, _StarPointer0, _StarPointer1, _StarPointer2;
 
 static const float StarCellsCoarse = 11.0, StarShareCoarse = 0.5, StarCellsFine = 42.0, StarShareFine = 0.55;
-static const float StarSmallest = 0.0016, StarCoarseLarger = 1.3;
+static const float StarSmallest = 0.0016, StarCoarseLarger = 1.3, StarFigureWidth = 1.3;
 
 float3 StarHash(float2 cell, float face)
 {
@@ -49,6 +49,20 @@ bool StarInCell(float2 uv, float face, float cells, float share, out float2 off,
     h = StarHash(floor(g), face);
     off = (frac(g) - (0.2 + 0.6 * h.xy)) * 2.0 / cells;
     return h.z <= share;
+}
+
+float3 FigureStar(float3 s, float4 star, float size)
+{
+    float c = dot(s, star.xyz);
+    if (c <= 0.0) return 0.0;
+    float off = (1.0 - c * c) / (c * c);
+    float wide = size * StarFigureWidth;
+    return float3(0.9, 0.95, 1.0) * star.w * exp(-off / (wide * wide));
+}
+
+float3 FigureStars(float3 s, float size)
+{
+    return FigureStar(s, _PoleStar, size) + FigureStar(s, _StarPointer0, size) + FigureStar(s, _StarPointer1, size) + FigureStar(s, _StarPointer2, size);
 }
 
 #endif

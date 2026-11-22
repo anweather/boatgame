@@ -39,8 +39,7 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   reads Unity's Perlin noise and passes it in) and the breeze's log line.
   The clouds' noise tables are `CloudNoise` (plain arrays; `Sky` only puts
   them in the textures). Change either in the core, with its tests.
-- The sky to steer by (H03; plan only so far, `NightStars.cs` and `SkyFigures.cs`,
-  proved by `NightSkyTests` in the core): `NightStars.Plan(seed, latitude)`
+- The sky to steer by (H03; `NightStars.cs` and `SkyFigures.cs`, proved by `NightSkyTests` in the core): `NightStars.Plan(seed, latitude)`
   gives the pole star (0.4 degrees off the pole, the way off from the seed:
   it drifts 0.8 degrees over a night; 1.25 times the shine of the brightest of
   its ten nearest stars and the pointers) and three pointer stars on one great
@@ -54,8 +53,14 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   `Sky.SunRiseAndSet(day, latitude, yearDays)` gives the hours and bearings of
   sunrise and sunset (6 h at 90 degrees, 18 h at 270 while `SeasonTilt` is 0),
   `Sky.SunBearingAt(altitude, rising, latitude)` the disc's bearing a few
-  degrees up (90.5 at 2, 91.3 at 5, 92.7 at 10). Not yet drawn: the shader
-  still puts its one pole star exactly at `_StarPole` with no pointers.
+  degrees up (90.5 at 2, 91.3 at 5, 92.7 at 10). **Drawn** (H03's Unity half): `Sky.Figure()` takes the plan
+  for the sky's seed and latitude and sets `_PoleStar` and `_StarPointer0` to `2` (each a place on the stars' sphere
+  and its peak); `StarField.hlsl`'s `FigureStars` draws them in `Sky.shader` as the sheets' stars are drawn (their
+  width `StarFigureWidth`, 1.3, the coarse sheet's), and the glass sea finds all four in its mirror (`Sea.shader`).
+  The low sun's disc (`SkyCommon.hlsl`, `Atmosphere`): below `SunLowFrom` (the sun 0.1 of the way up, about 6
+  degrees) its edge sharpens to `SunLowEdge` and it is drawn up to `SunLowBright` (6) times brighter, so it reads as
+  a disc above the glare round it. Pictures and the check: `node tools/sky.mjs <folder> tools/sun-pole-views.txt`
+  (sunrise, sunset, the north at night, and one night every half hour: stacked, the stars turn round the pole star).
 - Shaders:
   - `Sky.shader`: the skybox (the air, cirrus, and the clouds composited).
   - `SkyCommon.hlsl`: the shared air and cloud code.
