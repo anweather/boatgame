@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writers as globalWriters, findings as globalFindings } from './lib/globals.mjs';
 
 const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged]
 The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
@@ -250,6 +251,9 @@ function main() {
     try { texts.set(path, staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8')); } catch { }
   }
   const unity = unityClasses([...texts].filter(([p]) => p.endsWith('.cs')).map(([, t]) => t));
+  const shaderGlobals = globalFindings(globalWriters([...texts].filter(([p]) => p.endsWith('.cs') && p.startsWith(scripts))));
+  errors.push(...shaderGlobals.errors);
+  for (const w of shaderGlobals.warnings) console.log('warning: shader global ' + w);
   for (const path of files) {
     const text = texts.get(path);
     if (text === undefined) continue;

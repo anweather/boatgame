@@ -8822,3 +8822,39 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the pennant comparison's verdict is still printed and thrown away by `net.mjs` (left as it was:
   not in this task's spec).
 - For the user: none.
+
+## T56 Each folder and shader names its layer, and a tool says which a branch touches (2026-11-22, Done)
+- Did: `tools/layers.txt` gives every script folder, shader and include under `unity/Assets/Boat/` its layer (near,
+  middle, far, sky or shared; a file's own row over its folder's; `Scripts/Sea/` and `Shaders/` hold every layer, so
+  each of their files has its own row and a new one there is in no row until given one; `Sea.shader`, `Sea.cs` and
+  `SeaGust.hlsl` near and far). `node tools/layers.mjs [base]` sorts the branch's changed files by layer and prints
+  the checks each layer needs (far and sky: the horizon set and its rules; near: the body and hands guards; middle:
+  the islands' golden views; shared: the quick scripted run and the golden views), failing on a file in no row;
+  `--all` lists every script and shader, `--tasks 10` the last ten task commits. Lint now finds every shader global
+  with more than one writing class (`lib/globals.mjs`: `Shader.SetGlobal*` and a command buffer's `SetGlobal*`, by
+  name or by its `PropertyToID`): a new one is an error, the three known are warnings.
+- Proved:
+  - The last ten task commits before 533f8dda (`node tools/layers.mjs --tasks 10 533f8dda`):
+
+    | commit | layers | task |
+    |---|---|---|
+    | d00170b6 | none (tools only) | the jump guard anchors the raft |
+    | f36d4a9e | near, middle, shared | the ship saved and loaded |
+    | b45bd62b | near, shared | each of the ship's masts its own sail |
+    | 09f7b02c | none (tools only) | the golden views without numpy |
+    | 391eb09d | shared | the guards hold steady |
+    | d38b4aaa | middle | the building kit's colliders out of Play mode |
+    | 0c7fc5b9 | sky | the night sky's star figure |
+    | 54948ac5 | near, middle, shared | the third-person view (the Mac) |
+    | 04d1dc43 | none (tools only) | the fly report |
+    | ae7e15a8 | near, shared | flying from the Debug page (the Mac) |
+  - Every file under `Scripts/` and `Shaders/` has a layer: `node tools/layers.mjs --all`: 283 files, 85 near, 94
+    middle, 23 far, 15 sky, 69 shared (a two-layer file counted in each); 0 in no row.
+  - Lint's one writer for each shader global: 103 globals written by our C#; three with two writers, warned with their
+    writers: `_CloudStepScale` and `_CloudsFromPass` (CloudFeature and Sky), `_FlashColor` (Lightning and Sky); no
+    error. `globals.test.mjs`: a second writer of a new global is an error.
+- Layers: lint; the tools' tests (`layers.test.mjs`, `globals.test.mjs`); no game code changed.
+- Not proved: that the layer each file was given is the one the curator would give; the rows are a first cut (the
+  Boats and Play folders as near, Look as middle but the body, Land and Life as middle).
+- Found on the way: none.
+- For the user: none.

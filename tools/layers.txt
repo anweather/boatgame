@@ -1,0 +1,141 @@
+# Each piece of drawing and its layer (T56, D20; node tools/layers.mjs). A path under unity/Assets/Boat/, a folder ending
+# in /; the longest row that holds a file is its layer (a file's own row over its folder's). Scripts/Sea/ and Shaders/ hold
+# every layer, so each of their files has its own row and a new one there is in no row until it is given one. The layers:
+#   near    one's own hands, body and view, the raft and the deck one stands on, the water at the hull
+#   middle  the islands, other boats, plants, huts, players, birds and fish: what is seen out to about 2 km
+#   far     the far sea, the far islands' shapes, storms seen far off, the haze, the fog walls, the world's bend
+#   sky     the sky, the clouds, the sun, the moon and the stars, lightning
+#   shared  what every layer uses or nothing draws: the clock, the weather's numbers, the sea's sums, saves, sound,
+#           the network, the Editor's builder and tests, the scene and the materials
+# A row may name two layers (Sea.shader: near and far until F07 splits it).
+
+Editor/                          shared
+Scenes/                          shared
+Materials/                       shared
+Prefabs/                         shared
+Textures/                        shared
+
+Scripts/Boats/                   near
+Scripts/Land/                    middle
+Scripts/Life/                    middle
+Scripts/Look/                    middle
+Scripts/Look/RobotBody.cs        near
+Scripts/Look/RobotKit.cs         near
+Scripts/Net/                     shared
+Scripts/Play/                    near
+Scripts/Save/                    shared
+Scripts/Sound/                   shared
+
+Scripts/Sea/Air.cs               far
+Scripts/Sea/AirInPlay.cs         far
+Scripts/Sea/Atmosphere.cs        sky
+Scripts/Sea/BeachPlants.cs       middle
+Scripts/Sea/CloudFeature.cs      sky
+Scripts/Sea/CloudNoise.cs        sky
+Scripts/Sea/FarShapes.cs         far
+Scripts/Sea/FlatWorld.cs         far
+Scripts/Sea/Fog.cs               far
+Scripts/Sea/ForestBeacon.cs      far
+Scripts/Sea/ForestCap.cs         far
+Scripts/Sea/ForestFar.cs         far
+Scripts/Sea/ForestStand.cs       middle
+Scripts/Sea/ForestTrees.cs       middle
+Scripts/Sea/HillPath.cs          middle
+Scripts/Sea/InlandPlants.cs      middle
+Scripts/Sea/IslandFar.cs         far
+Scripts/Sea/IslandPlan.cs        middle
+Scripts/Sea/IslandRocks.cs       middle
+Scripts/Sea/Islands.cs           middle
+Scripts/Sea/IWorldShape.cs       far
+Scripts/Sea/Lightning.cs         sky
+Scripts/Sea/NightStars.cs        sky
+Scripts/Sea/PlantStand.cs        middle
+Scripts/Sea/Reach.cs             far
+Scripts/Sea/Sea.cs               near,far
+Scripts/Sea/SeaFoam.cs           near
+Scripts/Sea/ShoreField.cs        middle
+Scripts/Sea/Sky.cs               sky
+Scripts/Sea/SkyAmbient.cs        sky
+Scripts/Sea/SkyFigures.cs        sky
+Scripts/Sea/SkyFog.cs            far
+Scripts/Sea/SkyForestCap.cs      far
+Scripts/Sea/SmallWaves.cs        near
+Scripts/Sea/SphereWorld.cs       far
+Scripts/Sea/Spray.cs             near
+Scripts/Sea/Surf.cs              middle
+Scripts/Sea/Underwater.cs        near
+Scripts/Sea/Wake.cs              near
+Scripts/Sea/WetSand.cs           middle
+Scripts/Sea/Whirlpools.cs        middle
+Scripts/Sea/WindLines.cs         near
+Scripts/Sea/WorldShapes.cs       far
+Scripts/Sea/Calm.cs              shared
+Scripts/Sea/CalmWater.cs         shared
+Scripts/Sea/GameClock.cs         shared
+Scripts/Sea/ISeaSurface.cs       shared
+Scripts/Sea/LandAndSeaBreeze.cs  shared
+Scripts/Sea/OpenSea.cs           shared
+Scripts/Sea/Pace.cs              shared
+Scripts/Sea/PaceSettings.cs      shared
+Scripts/Sea/SeaSampler.cs        shared
+Scripts/Sea/SeaSound.cs          shared
+Scripts/Sea/SeaWaves.cs          shared
+Scripts/Sea/SeaWavesForJobs.cs   shared
+Scripts/Sea/Seeded.cs            shared
+Scripts/Sea/StartingWind.cs      shared
+Scripts/Sea/StormSwell.cs        shared
+Scripts/Sea/Storms.cs            shared
+Scripts/Sea/SurfPeriods.cs       shared
+Scripts/Sea/SwellBend.cs         shared
+Scripts/Sea/WeatherAhead.cs      shared
+Scripts/Sea/WeatherAheadInPlay.cs shared
+Scripts/Sea/WeatherCells.cs      shared
+Scripts/Sea/WeatherHere.cs       shared
+Scripts/Sea/WeatherKind.cs       shared
+Scripts/Sea/WeatherMapBlend.cs   shared
+Scripts/Sea/WindGusts.cs         shared
+Scripts/Sea/World.cs             shared
+
+Shaders/Air.hlsl                 far
+Shaders/Bird.shader              middle
+Shaders/Bolt.shader              sky
+Shaders/CloudPass.shader         sky
+Shaders/CloudShadow.hlsl         sky
+Shaders/FarCap.shader            far
+Shaders/FarIsland.shader         far
+Shaders/FarRain.shader           far
+Shaders/Fish.shader              middle
+Shaders/Flame.shader             middle
+Shaders/FoamStreaks.hlsl         near
+Shaders/FogWall.shader           far
+Shaders/Footprint.shader         middle
+Shaders/ForestTree.shader        middle
+Shaders/Grass.shader             middle
+Shaders/GrassWind.hlsl           middle
+Shaders/GroundLayers.hlsl        middle
+Shaders/HullMask.shader          near
+Shaders/Land.shader              middle
+Shaders/Palm.shader              middle
+Shaders/PalmSway.hlsl            middle
+Shaders/Reef.shader              middle
+Shaders/Sail.shader              near
+Shaders/SailSeeThrough.hlsl      near
+Shaders/SandPatch.compute        middle
+Shaders/SandPatch.hlsl           middle
+Shaders/Sea.shader               near,far
+Shaders/SeaFoam.compute          near
+Shaders/SeaGust.hlsl             near,far
+Shaders/SeaWaves.hlsl            shared
+Shaders/Sky.shader               sky
+Shaders/SkyAmbient.compute       sky
+Shaders/SkyCommon.hlsl           sky
+Shaders/SmallWaves.compute       near
+Shaders/Smoke.shader             middle
+Shaders/Spray.shader             near
+Shaders/StarField.hlsl           sky
+Shaders/Sway.hlsl                middle
+Shaders/Underwater.hlsl          near
+Shaders/Underwater.shader        near
+Shaders/Wake.shader              near
+Shaders/WetSand.compute          middle
+Shaders/WindLine.shader          near
