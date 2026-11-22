@@ -7506,3 +7506,26 @@ entry is in `docs/backlog/README.md`.
 - Not proved: how it looks is the user's. Whether one can hold a heading by them in play (a person at the helm).
 - For the user: the low sun's disc is drawn white with a crisp edge; would an orange-red low sun read better (it would
   read less bright)? Are the three pointers bright enough to find without being told, or too bright for a natural sky?
+
+### The PC's batch of T35, B226, T34, T33, T31 and H03 (2026-11-21)
+- Stacked one commit a task on the tip (585b54c), rebased over the curator's grooming (docs only: B231 to B234).
+- Layers, once on the whole: lint (no errors); the tools' tests (107 passed); compile with the scene rebuilt (no
+  change); the Editor's default set (24 classes, all passed) and `SaveTests`, `HaulTests`, `NightSkyTests`; `dotnet
+  test core` (490 passed) and its long set (42 of 42, 23.6 min, run beside the scripted runs); the quick scripted run
+  d940848609c6 and the full 7b329273e3c6, both as kept: no line moved but the slowest frames (the full run's start
+  30 to 89 ms and its open sea under the raft's own sail 14 to 93 ms, one frame each, with the core's long set busy
+  on every core beside it; not in the hash). The islands are made at once in a scripted run, so T34's change of when
+  the trunks are made moved nothing there. Two players: `net.mjs <folder> 30` (21 moments, the raft at most 0.55 m
+  apart, 2 and 2 players, the rudder 35 on both) and `net.mjs <folder> 50 local save` (the joiner 0.0 m from where
+  it was saved on both machines, the save written and loaded).
+- Frame rate: a build of the tip before the batch (585b54c) and of the batch's head benched in turn, 2560x1440, 20 s
+  a view, once each (every view's first run far inside 7%, so not three): aboard-fair 298.8 to 304.0 (+1.7%), fair-sea
+  291.4 to 295.8, deck 324.9 to 322.8 (-0.6%, the most below), sunset 252.7 to 257.3 (+1.8%), island 242.4 to 244.6,
+  island-ashore 290.3 to 295.3, village-night 321.8 to 329.5, glass-night 299.7 to 304.6, torch-night 320.5 to
+  324.2, fog-night 331.5 to 337.2, forest-under 259.5 to 264.0, forest-sea 242.2 to 245.9, the-storm 287.5 to 287.2,
+  castles 253.4 to 252.9; the other 13 views within -0.4 to +2.8%. H03's stars and low sun and T34's later trunks
+  cost nothing to see.
+- Bisect: nothing failed.
+- Found on the way: stopping a background shell (`TaskStop`) left its `node tools/compile.mjs` and `build.mjs`
+  running, and every later build waited on the Editor for ever until they were killed and the Editor restarted; and an
+  interrupted build leaves `unity/Assets/Resources/PerformanceTestRunInfo.json` in the tree (deleted by hand).
