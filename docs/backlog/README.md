@@ -149,6 +149,23 @@ came in.
   `tools/build.mjs`, `tools/net.mjs <folder> 30`. If the baseline itself
   fails, fix that first or stop: do not build on a broken base.
 
+## Sizes, from what tasks have taken (the curator, 2026-11-21)
+
+Measured over the batches of 2026-11-21 (seven PC batches, about 35 tasks; the Mac's alongside):
+
+- **S**: about 20 to 30 minutes of a builder's time, with its share of the batch's checks. Five make a batch of
+  about two hours. One look or one rule changed, one tool fixed, one bug found and mended. Most playtest fixes
+  were S.
+- **M**: about 60 to 120 minutes. A new system with its plan in the core and its drawing in Unity (the soft sand,
+  the hands in the sand, the building kit, a forest of new kinds), or a change that touches the network and the
+  save. One or two in a batch, with S tasks round them.
+- **L**: more than a batch. Split it into S and M tasks before it is `ready`; an L row is a marker for later.
+
+A builder that finds a task bigger than its size says so in the log, and the curator resizes or splits it.
+
+A `ready` row whose spec is days old was found on an older tip: reproduce it first, and if it no longer happens
+close it with the proof (the picture or the number) rather than building a fix.
+
 ## The order
 
 Take the `Ready` rows in the order `docs/ROADMAP.md` gives ("the first

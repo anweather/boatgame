@@ -20,3 +20,5 @@ nears (D2): colder water and air, more fog, the first ice floating, then the wal
 
 - Pictures sailing north: 30 km, 10 km, 2 km from the wall, and at its foot; by day and at night.
 - Frame rate on the sea views there (the 7% rule); the check layers the change touches.
+
+**Split (2026-11-21):** W03 is the ice wall, its colder sea, fog and the towering cliff; W05 is the drifting ice and the calving, with their warnings.

@@ -21,3 +21,5 @@ on the horizon, the sky going amber.
 
 - Pictures sailing south: 30 km, 5 km off, landing on the beach, walking into the sandstorm.
 - Frame rate (the 7% rule); the check layers the change touches.
+
+**Split (2026-11-21):** W04 is the sand coast and its dunes; W06 is the sandstorm beyond it that turns you back, with its warning.
