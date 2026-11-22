@@ -51,12 +51,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B246 | The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10) | S | ready | builder (pc) |  |  | `docs/backlog/B246-the-dock-rafts-flicker.md` |
-| B242 | Much less fog: see about twice as far on clear and grey days (the user, 0.0.10) | S | ready | builder (pc) |  |  | `docs/backlog/B242-less-fog.md` |
-| B239 | The horizon clean behind near things: no mud round a player or a tree (the user, 0.0.10) | M | ready | builder (pc) |  |  | `docs/backlog/B239-the-horizon-behind-near-things.md` |
-| B241 | Hands and legs aboard rethought: never inside the mast or the boat, the legs at the rudder (the user, 0.0.10) | M | ready | builder (pc) |  |  | `docs/backlog/B241-hands-and-legs-rethought.md` |
-| B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | ready | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
-| B249 | The debug panel in the pause menu, worked with a controller (the user, 0.0.10) | S | ready | builder (pc) |  |  | `docs/backlog/B249-the-debug-menu-in-the-menu.md` |
+| B246 | The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B246-the-dock-rafts-flicker.md` |
+| B242 | Much less fog: see about twice as far on clear and grey days (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B242-less-fog.md` |
+| B239 | The horizon clean behind near things: no mud round a player or a tree (the user, 0.0.10) | M | ready | builder (mac) |  |  | `docs/backlog/B239-the-horizon-behind-near-things.md` |
+| B241 | Hands and legs aboard rethought: never inside the mast or the boat, the legs at the rudder (the user, 0.0.10) | M | ready | builder (mac) |  |  | `docs/backlog/B241-hands-and-legs-rethought.md` |
+| B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | ready | builder (mac) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
+| B249 | The debug panel in the pause menu, worked with a controller (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B249-the-debug-menu-in-the-menu.md` |
 | B245 | Grass and hills slow you at most 15%; no grass on the path (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B245-walking-slowed-at-most-15-percent.md` |
 | B240 | Jumping off the boat sends you overboard only into deep water (the user, 0.0.10) | S | ready | builder (mac) |  |  | `docs/backlog/B240-jump-overboard-only-in-deep-water.md` |
 | B243 | A flying mode for getting around, from the debug menu (the user, 0.0.10) | S | ready | builder (mac) | B249 |  | `docs/backlog/B243-a-flying-mode.md` |
@@ -119,7 +119,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | M | ready | builder (mac) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
 | B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (mac) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
-| B91 | The masthead pennant moves on every player's screen, not only the one sailing the raft (found by B87) | S | ready | builder (pc) |  |  | `docs/backlog/B91-pennant-for-the-crew.md` |
+| B91 | The masthead pennant moves on every player's screen, not only the one sailing the raft (found by B87) | S | ready | builder (mac) |  |  | `docs/backlog/B91-pennant-for-the-crew.md` |
 | B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
 | B121 | No dark dashes on the glass near the horizon; stars as bright at the sides of a wide view (found by B90) | S | ready | builder (pc) |  |  | `docs/backlog/B121-glass-horizon-dashes.md` |
 | B69 | The Editor's view out of Play mode has drifted from the game's again (sky 2.7 a pixel, the sea's colour 10 to 14, against 0.5 and 1.5 when B58 finished), and the console shows a Render Graph error and a null reference in the reflection probe round entering and leaving Play mode | S | ready | builder (pc) | B58 |  | `docs/backlog/B69-editor-view-drift.md` |
