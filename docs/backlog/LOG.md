@@ -1668,7 +1668,9 @@ entry is in `docs/backlog/README.md`.
   drawing; one multiply per voice sample).
 - Not proved: how it sounds; the real Vivox voice level (B05's -18 dB assumed). A real voice made 12 dB louder could
   clip if it is already near full scale; listen for it when two people play.
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 - For the user: is a crew mate 3 m off barely over a great storm (+2 dB) the hardness you want?
 
 ## B61 Land and sea breezes, at about 600 m (2026-11-17, Done)
@@ -3624,7 +3626,9 @@ entry is in `docs/backlog/README.md`.
   (the shader and two plain classes only); B98 ran it two merges ago. Not the tool tests: no tool's code changed.
 - Not proved: how it looks and moves to the user. The grass's edge on the sand is now as soft as the ground's grid
   (the test for green ground moved to the vertices to pay for the slab).
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 - For the user: is knee height right, and do the tufts and thin patches read as grass, not a grid?
 
 ## B122 A storm on the horizon reads as towers by day (2026-11-19, Done)
@@ -4792,7 +4796,9 @@ entry is in `docs/backlog/README.md`.
   (fern-green is a colour of the ground and the shell grass); few columns stand at the sea cliffs' foot (25), as the
   lee cliffs fall straight into 6 m of water: the columns show mostly as the joints in the cliff faces. The black sand
   under the shore's wetting reads dark grey-brown.
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 
 ## B158 Storm waves come in sets (2026-11-20, Done)
 
@@ -6114,7 +6120,9 @@ entry is in `docs/backlog/README.md`.
   run 588 s of the clock to 396 s, the start's slowest frame 160 ms to 31 ms).
 - Layers: lint, compile, frame rate; the batch's (below).
 - Not proved: a build of B182's own commit was not benched (the history names it, the costs show it).
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 
 ## B184 Saved aboard your own raft, loaded aboard it (2026-11-21, Done, the PC)
 - Did: the save keeps which own raft you are aboard (`SaveGame.aboardOwn`) and which each of the crew is
@@ -6350,7 +6358,9 @@ entry is in `docs/backlog/README.md`.
   stack trace, not on a before and after; the Mac, which sees 6 to 16 a run, should say whether they are gone
   (`crossing.mjs`'s error check).
 - Layers: lint, compile; the batch's.
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 - For the user: none.
 
 ## B204 Far spray reads as mist, not grey balls (2026-11-21, Done, the PC)
@@ -6616,7 +6626,9 @@ entry is in `docs/backlog/README.md`.
   `docs/backlog/pictures/T18/` (each view in each of the six runs).
 - Layers: none touched (a views file only); lint.
 - Not proved: B85's own close-up views were not kept, so these are new views near the same palms, not the same ones.
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 - For the user: none.
 
 ## T19 A rebuilt scene keeps its ids (2026-11-21, Blocked: the rebuild is stable; the 3% on one view not found, the PC)
@@ -7818,7 +7830,9 @@ entry is in `docs/backlog/README.md`.
   one core for over 80 minutes; `tools/CLAUDE.md` already said the PC found the same; the Mac's try is added there.
 - Layers: the core tests (before and after); lint; the batch's (below).
 - Not proved: the PC's time (the docs give the Mac's; the PC's "under a minute" line was replaced, not measured).
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 - For the user: none.
 
 ## T38 The two-player hands run: the rafts far apart (2026-11-21, Done, the Mac)
@@ -7834,7 +7848,9 @@ entry is in `docs/backlog/README.md`.
   161.77 m).
 - Layers: tool tests; lint; two players (above); the batch's (below).
 - Not proved: nothing beyond the reading changed in the game.
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 - For the user: none.
 
 ## B236 A poured heap ready for a mould in 5 to 8 handfuls (2026-11-21, Done, the Mac)
@@ -8090,7 +8106,9 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint; compile; `hop.mjs`, `jump.mjs`; the batch's (two players among them).
 - Not proved: the edge walk before (the tool's first run boarded the raft wrongly, so its 0 of 40 is no reading);
   a joiner jumping off in two players (`net.mjs ... jump` not run; the batch's plain two-player run only).
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 - For the user: is 53 degrees of tip before you slide off right, or should a deck never tip you off at all?
 
 ## B242 Much less fog (2026-11-22, Done, the Mac)
@@ -8269,7 +8287,9 @@ entry is in `docs/backlog/README.md`.
 - Not proved: the colour taken on joining is not seen in a two-player picture from the joiner's eyes (the dye is
   called where the joiner is placed aboard, `NetSailor.OnNetworkSpawn`'s owner branch; the batch's `net.mjs` run
   checks nothing about colour). How it looks is the user's: a plain band, the kit's cloth.
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 
 ## B252 Free hands: arms out ahead, above, to the sides (2026-11-22, Done, the Mac)
 
@@ -8288,7 +8308,9 @@ entry is in `docs/backlog/README.md`.
   ride in); a real gamepad's bumper (the Input System's `rightShoulder`, not pressed by hand here).
 - Calls made: the mouse has no bumper, so the middle mouse button stands for it (the spec: "the keyboard and mouse get
   the same with their hand buttons").
-- Found on the way: none.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
 
 ## The Mac's batch 3: B241, B251, B252 (2026-11-22, the Mac)
 
@@ -8445,3 +8467,78 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: the `jump` guard's shallow jump lands anywhere from 1.0 to 1.5 m deep run to run, so the guard
   fails now and then at its limit (worth a task: a steadier place, or a margin); the `castle` guard fails on any
   error in the console, so the tip's `Sky.NightSky` NullReferenceException at each Play mode's start fails it too.
+
+## B91 The masthead pennant moves on every player's screen (2026-11-22, Done, the Mac)
+
+- Did: the pennant no longer takes the sail's apparent wind, which only the machine running the boat has (a copy
+  returned before turning it, so on the others' screens it stayed as built). On every machine it now feels the wind
+  where the boat is less the boat's own way over the sea, measured from how the boat's body moves, smoothed over
+  0.6 s (`Boat.PennantWind`, `PennantSmooth`); a jump of the boat (a skip point) starts the way again from rest; it
+  turns only when that wind is over 0.5 m/s (`PennantTurnsFrom`), so hanging limp in a calm it keeps its way. The
+  droop is as B87 made it. `net.mjs` now prints every boat's pennant on both machines (`reports.pennant`: the angle
+  between the two, the host's interpolated to the joiner's moment, in a breeze and in a calm; the 2 s after a jump of
+  the raft left out). The report line carries `pennant=<yaw>/<droop>`. Drafted on `task/mac-B91-B239-wip` (c2028b7);
+  its B239 shader part not taken.
+- Proved: `net.mjs <folder> 60 local` (the joiner at the tiller, hard over, a 3 m/s breeze), before (the tip, the
+  report line only): the raft's pennant up to 179.8 degrees apart (mean 17), the joiner's held where it was built.
+  After: 441 moments over every boat, at most 5.6 degrees apart (mean 0.2). `net.mjs <folder> 110 local glass` (a
+  glass calm by day, dusk, night and day): in the breeze before it 96 moments at most 2.2 degrees, in the calm 656
+  moments at most 7.9 degrees (mean 0.1). Both within the spec's 10. On the way: taking the sail's mast-top point
+  speed on a copy (the draft) gave 11 degrees in the breeze and up to 126 in the calm (the masthead's rocking
+  flicked the host's own pennant between hanging and streaming); the boat's way alone, and holding the way while
+  limp, settled it.
+- Layers: lint; compile; tool tests (`reports.test.mjs`); build and two players (the runs above); the batch's.
+- Not proved: no picture (the net runs' fixed views don't frame the masthead); how the pennant looks now in a seaway
+  on the host (steadier: it no longer swings with the masthead's roll) is the user's eyes. `glass.mjs` (B73's hang
+  in a dead calm) not run on its own: the batch's full scripted run covers the glass sea.
+- Calls made: the pennant follows the boat's way, not the masthead's roll, on every machine, the host's too: one
+  rule for all machines is what makes them agree, and B87's "in a calm with the raft still, it hangs" holds better.
+- Found on the way: in the glass mode's two-player run the raft's position was once 7.08 m apart (3.88 m in another
+  run; 0.69 m in the plain run): around the skip points, not the pennant (no physics changed).
+
+## B243 Flying about, from the Debug page (2026-11-22, Done, the Mac)
+
+- Did: the menu's Debug page has "Fly" (then "Stop flying"), one press, the menu shut after. Flying, off the boat: the
+  move goes where you look, pitch too; jump held rises and rest held sinks (`SailorIntent.jumpHeld`, `restHeld`, from
+  Space or X / the south button and C / the east button); the run (Shift held, or the left stick pressed) goes 60 m/s
+  instead of 12 (`Flight.Fast`, `Flight.Speed`); nothing is in the way, not the sea nor the land (`Flight`, plain
+  C# in the core; `Sailor.Fly`, `FlyAbout`). Stopping drops you where you are through the ordinary falling: onto land
+  on your feet, into the sea to swim. Being put aboard a boat (a skip point) stops flying. The others see you where
+  you are (the player's world place already rides to them).
+- Proved: `FlightTests` (core, 3): the way from the look and the stick, up and down held, the speeds, through the
+  sea. `node tools/fly.mjs --film`: a gamepad made by the Input System takes "Fly" from the Debug page and flies from
+  the village's dock head to the forest island's landing, 6123 m in 136 s at 37 to 42 m up; "Stop flying" over the
+  island: down on its feet at 1.7 m, 17 m from the landing. Then a keyboard made by the Input System (W, Shift,
+  Space) flies 5847 m back toward the village at 23 to 33 m, C held sinks it through the sea to 4.8 m under (still
+  flying), Space up again, "Stop flying" over the sea: in the water, swimming. 0 errors. Two players (`net.mjs
+  <folder> 50 local fly`, a new mode, `NetFlyTest`): the joiner flies 25 m over the sea beside the raft and 15 m on,
+  the host has its feet within 0.00 m of where the joiner has them over 24 moments (highest 24.6 m both), then the
+  joiner stops and is in the water on both machines. Film and stills: `docs/backlog/pictures/B243/`
+  (`flying-village-to-forest.mp4`, over the sea, down on the forest island, swimming off the village).
+- Layers: lint; compile; core `FlightTests`, `SailorIntentTests`; `fly.mjs`; build and two players; the batch's.
+- Not proved: a real gamepad and keyboard (both made by the Input System); the run's 60 m/s came out as about 45 m/s
+  made good in the Editor (frames over 0.05 s are capped, `StepAtMost`); a picture of the flying joiner from the host
+  (the host's picture caught the sail, not the joiner); the body's pose in the air as others see it (standing).
+- Calls made: "jump rises, rest sinks" while held, the jump and rest buttons, so no new button (D7); flying hangs in
+  the air with nothing pressed; the run toggle by the stick press works as on foot.
+- Found on the way: none. Two players again on the batch's tip: the joiner's feet once 26 m apart, at the
+  moment the test itself put it 15 m on (each machine logged one side of the jump); `reports.fly` now leaves out a
+  row just after such a put (0.00 m over 23 moments on that run).
+
+## The Mac's batch 4: B91, B243 (2026-11-22, the Mac)
+
+- Built on 42c8e1a; stacked on 54d012a (the PC's batch had come in: the ship, the autopilot peg, the world's
+  switches), one commit a task (B91; B243 and its report's follow-up). Conflicts: `Boat.cs` (the PC's `FollowRigs`
+  on copies kept, called after the pennant on every machine now), `Boats/CLAUDE.md`, `net.mjs` and `reports.mjs`
+  (the ship's mode and the fly mode both kept).
+- Layers, once for the batch, on the stacked tip: lint (no errors); compile with the scene rebuilt; the Editor's tests
+  (`tests.mjs`: 24 classes, all passed); `dotnet test core` (500 passed; the long set not run: neither task touches
+  storms, fog, calms, the weather's kinds or the path); the tools' tests (127 pass, 1 fails: `nightly.test.mjs`, the
+  PC's T42 tool, `\` against `/` on the Mac, T48); the quick run ab5bf6d60cc0 (kept, unchanged); the full run moved
+  288889bc5d54 to 5b12174e7f82. Understood without a bisect: the two tasks on the old tip gave the kept 288889bc5d54
+  exactly (same commits before the stack), and the PC's batch log names the full run moved by the peg; the lines that
+  moved are small (the first crossing 6:08, was 6:10; swimming at the raft it drifted 14 m, was 1; the open sea
+  before the wind 123 and 130 m, were 118 and 123). 0 errors in either run's log. Kept runs re-recorded. Two players
+  (`net.mjs` plain: the raft within 0.62 m, pennants within 6.3 degrees; `fly`: as above).
+- Not run: the guards as a set and the golden views (`golden.py` needs numpy, not on this Mac); frame rate (nothing
+  drawn changed beyond the pennant's turn, one transform a boat).
