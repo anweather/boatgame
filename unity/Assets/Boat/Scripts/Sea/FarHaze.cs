@@ -42,10 +42,22 @@ public sealed class FarHaze
     public Vector3 At(Vector3 direction)
     {
         float way = WayOf(direction);
-        int below = (int)Mathf.Floor(way) % Ways, above = (below + 1) % Ways;
+        int below = (int)Mathf.Floor(way) % Ways;
         float t = way - Mathf.Floor(way);
-        Vector4 a = ring[below], b = ring[above];
-        return new Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+        var c = Through(Ring(below - 1), Ring(below), Ring(below + 1), Ring(below + 2), t);
+        return new Vector3(Mathf.Max(c.x, 0f), Mathf.Max(c.y, 0f), Mathf.Max(c.z, 0f));
+    }
+
+    Vector3 Ring(int way)
+    {
+        var c = ring[(way + Ways) % Ways];
+        return new Vector3(c.x, c.y, c.z);
+    }
+
+    public static Vector3 Through(Vector3 before, Vector3 from, Vector3 to, Vector3 after, float t)
+    {
+        float t2 = t * t, t3 = t2 * t;
+        return 0.5f * (2f * from + (to - before) * t + (2f * before - 5f * from + 4f * to - after) * t2 + (3f * from - before - 3f * to + after) * t3);
     }
 
     public Vector3 Mean

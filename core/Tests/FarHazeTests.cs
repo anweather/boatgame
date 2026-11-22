@@ -107,16 +107,17 @@ public class FarHazeTests
     }
 
     [Test]
-    public void ABearingBetweenTwoWaysIsBetweenTheirColours()
+    public void ABearingBetweenTwoWaysFollowsASmoothCurveThroughFour()
     {
         var haze = Filled(SkyAt(17.9f, "fair"), "fair");
         for (int i = 0; i < FarHaze.Ways; i++)
         {
-            var a = haze.At(FarHaze.Way(i));
-            var b = haze.At(FarHaze.Way((i + 1) % FarHaze.Ways));
+            Vector3 Ring(int k) { var c = haze.ring[(k + FarHaze.Ways) % FarHaze.Ways]; return new Vector3(c.x, c.y, c.z); }
+            Assert.That((haze.At(FarHaze.Way(i)) - Ring(i)).magnitude, Is.LessThan(1e-5f), $"way {i}");
             float mid = (i + 0.5f) * 2f * Mathf.PI / FarHaze.Ways;
             var m = haze.At(new Vector3(Mathf.Cos(mid), 0.3f, Mathf.Sin(mid)));
-            Assert.That((m - (a + b) * 0.5f).magnitude, Is.LessThan(1e-4f), $"way {i}");
+            var curve = (Ring(i) * 9f + Ring(i + 1) * 9f - Ring(i - 1) - Ring(i + 2)) / 16f;
+            Assert.That((m - curve).magnitude, Is.LessThan(1e-4f), $"way {i}");
         }
     }
 
