@@ -8701,3 +8701,38 @@ entry is in `docs/backlog/README.md`.
   players among them).
 - Not proved: a joiner aboard the ship at a save in a two-player session (the field is saved and loaded as an own
   raft's is; not run with two players).
+
+## Batch on the PC: B250, T45, T49, T48, B256, B257 (2026-11-22, merged; all Done)
+
+- First: `guards.mjs body` at the tip (54d012a) passed (worst the oars, 0.007 m clear), so it was not the batch's first
+  job; but see the `body` line below.
+- Stacked on 4e34245 (the Mac's batch 4, B91 the pennant, B243 flying and the rest, came in before the checks; game
+  code: a rebase, `LOG.md` and three tool files' conflicts kept both sides): B250, T45, T49, T48, B256, B257, and a
+  second T49 commit (the jump guard's raft anchored, below).
+- Layers: compile with the scene rebuilt (no change); the Editor's set (24 classes) all passed; `dotnet test core` 500
+  passed, its long set 55 passed (24 min 53 s); lint; the tools' tests 129. The quick and the full scripted runs at
+  the head the tip's to the bit (c42270d57a05 and b5a26893676d, both also the tip's own run; the kept files written
+  again for their header and slowest frames only). Two players (`net.mjs <folder> 30`): 20 moments, the raft at most
+  0.51 m apart, 2 and 2 players, the rudder 35 on both; the save (`net.mjs ... 50 local save`): the joiner 0.0 m from
+  where it was on both machines. The ship with two players and the switches guard: the tasks' entries.
+- The guards (`guards.mjs`, 21 to 23 min each), three runs at the head: 13, 14 and 14 of 15 passed. `errors` passed
+  all three (0: B250 and T45 took out the night sky's error and the kit's Destroy errors), `castle` passed all three
+  (14 checks met), `switches` (new) passed all three. What failed:
+  - `jump` once (1.48 m: the raft, laid in the shallows, drifted out between being laid and the jump, five times over).
+    Fixed in its own commit: the guard anchors the raft where it lays it (1.5 m of line); three runs after, each
+    first try, the shallow jump in 0.30 to 0.32 m on its feet, PASS 3.48 to 3.50 m.
+  - `body` twice (0.041 and 0.065 m, limit 0.03: seated at the oars, the right thigh, once the hips, into the raft's
+    cross beam). Not this batch's: at the tip (4e34245) four runs gave 0.057, 0.029, 0.049, 0.025 m (two fail); at the
+    head six runs 0.041, pass, 0.065, 0.010, pass (clear by 0.019), 0.021. The seated oars' pose reaches the beam at
+    some moments of the stroke and the guard samples five seconds of it: a real problem near its limit, not noise in
+    the guard. Left for a task (the Mac's B241 area): not fixed here.
+  - `tied` once (1.89 m, limit 1.5; 0.96 and 1.35 m the other runs): the raft swings on its 3.04 m line and is read
+    at one moment a minute after the load. At the tip three runs gave 0.96, 1.78 (fail), 1.08: not this batch's.
+    Worth a task: read it against its line's reach from the post, or the most it strays over the minute.
+- The golden views: taken at the head; none of the 24 has an approved picture yet, so none can move (all `WAITS`).
+- Frame rate: a build of the tip (4e34245) and of the head benched in turn, the Editor closed, 2560x1440, 20 s a view,
+  once each: every view within 3.3% (reef-under 255.6 to 247.1, the most below; fair-sea 196.3 to 190.6, island
+  161.9 to 158.4, village-night 231.3 to 225.8, castles 187.6 to 186.3).
+- Not proved: `body` and `tied` green three runs in a row (above: both fail now and then at the tip too).
+- For the user: should the seated oars' pose be moved clear of the cross beam (a task for the Mac's body work), and
+  should the `tied` guard read the raft against its line rather than one moment's place?
