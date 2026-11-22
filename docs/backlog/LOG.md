@@ -8733,6 +8733,8 @@ entry is in `docs/backlog/README.md`.
 - Frame rate: a build of the tip (4e34245) and of the head benched in turn, the Editor closed, 2560x1440, 20 s a view,
   once each: every view within 3.3% (reef-under 255.6 to 247.1, the most below; fair-sea 196.3 to 190.6, island
   161.9 to 158.4, village-night 231.3 to 225.8, castles 187.6 to 186.3).
+- After rebasing over the Mac's B244 (the third-person view: game code): compile with the scene rebuilt (no change),
+  the Editor's set, lint, build; the quick run c42270d57a05 again.
 - Not proved: `body` and `tied` green three runs in a row (above: both fail now and then at the tip too).
 - For the user: should the seated oars' pose be moved clear of the cross beam (a task for the Mac's body work), and
   should the `tied` guard read the raft against its line rather than one moment's place?
