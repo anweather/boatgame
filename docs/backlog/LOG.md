@@ -7680,7 +7680,27 @@ entry is in `docs/backlog/README.md`.
   the glare near the sun and the sun's light, so the sea's sun path and what it lights, take the same warmth
   (`LowSunWarmth` in `SkyCommon.hlsl` and `Sky.SunWarmth`). The three pointer stars are as they were.
 - Proved: sunrise and sunset from `tools/sun-pole-views.txt`, before above after:
-  `docs/backlog/pictures/B235/` (the disc's middle at sunrise 255, 213, 141 after one try; the kept look is redder).
+  `docs/backlog/pictures/B235/`: the disc's middle at sunrise 255, 255, 255 before, 255, 188, 54 after; the glare
+  beside it 255, 255, 152 before, 255, 255, 120 after.
 - Layers: lint; compile; the core builds (`SkyFigures`); the pictures; the batch's (the frame rate on the sunset view).
 - Not proved: how it looks is the user's; the disc's colour after a higher sun (above 6 degrees it is as before).
 - For the user: orange as in the pictures, or deeper red?
+
+### The PC's batch of B232, B233, B234 and B235 (2026-11-21)
+- Stacked one commit a task on the tip (ac417bb), rebased over the Mac's batch (the shelf of moulds, the bucket's
+  dips, a castle on a poured heap): the log and the backlog's rows merged by hand, the scene rebuilt (no change).
+- Layers, once on the whole: lint (no errors); the tools' tests (107 passed); compile with the scene rebuilt; the
+  Editor's default set (24 classes, all passed) and `CanoeBuildTests`, `FlaxTests`, `HaulTests`, `LoomTests`,
+  `SandcastleTests`, `TorchTests`; `dotnet test core` (494 passed) and its long set (42 of 42, 24.4 min); `tools/kit.mjs`
+  (every built and carried thing from the kit); the quick scripted run d940848609c6 and the full 7b329273e3c6, both as
+  kept (only the slowest frames moved); two players (`net.mjs <folder> 30`: 20 moments, the raft at most 0.54 m apart,
+  2 and 2 players, the rudder 35 on both).
+- Frame rate: a build of the tip before the batch (ac417bb) and of the batch's head benched in turn, the Editor
+  closed, 2560x1440, 20 s a view, once each (each first run inside 7%): aboard-fair 301.0 to 298.2 (-0.9%), fair-sea
+  290.3 to 295.0, sunset 251.3 to 254.7, island 243.2 to 240.1 (-1.3%), island-ashore 291.3 to 290.6, wreck-beach
+  248.0 to 244.6 (-1.4%), village-night 323.9 to 321.1 (-0.9%), dock-night 277.3 to 265.1 (-4.4%, the most below:
+  the bigger huts and their insides, the rack and the kit's parts seen from the dock), torch-night 321.9 to 318.5,
+  forest-sea 243.8 to 242.3.
+- Bisect: nothing failed.
+- Found on the way: stopping a background bench chain (`TaskStop`) left nothing running this time, but a stale
+  `unity/Builds/Windows-head` folder from an earlier batch would have swallowed a `mv` of the build into it.
