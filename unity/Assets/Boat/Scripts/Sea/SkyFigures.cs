@@ -4,6 +4,12 @@ using UnityEngine;
 public partial class Sky
 {
     public const float MapSize = 120000f;
+    public const float SunLowFrom = 0.1f;
+    public static readonly Vector3 LowSunWarmth = new(1f, 0.62f, 0.36f);
+
+    public static float SunLow(float sunUp) => 1f - Mathf.Clamp01(sunUp / SunLowFrom);
+
+    public static Vector3 SunWarmth(float sunUp) => Vector3.Lerp(Vector3.one, LowSunWarmth, SunLow(sunUp));
     public const int DefaultSeed = 1;
     public const float DefaultLatitude = 15f, DefaultCloudBase = 1500f, DefaultCloudTop = 11000f;
 

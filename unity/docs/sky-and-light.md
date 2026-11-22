@@ -59,7 +59,10 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   width `StarFigureWidth`, 1.3, the coarse sheet's), and the glass sea finds all four in its mirror (`Sea.shader`).
   The low sun's disc (`SkyCommon.hlsl`, `Atmosphere`): below `SunLowFrom` (the sun 0.1 of the way up, about 6
   degrees) its edge sharpens to `SunLowEdge` and it is drawn up to `SunLowBright` (6) times brighter, so it reads as
-  a disc above the glare round it. Pictures and the check: `node tools/sky.mjs <folder> tools/sun-pole-views.txt`
+  a disc above the glare round it. As it sinks (B235, the user: "orange red") the disc turns to the glare round it
+  reddened (`LowSunDisc`, `SunLowGlow`), crisp and less glaring than the white, from the sun 0.1 up to fully at 0.04;
+  the glare near it and the sun's light (and so the sea's sun path) take the same warmth (`LowSunWarmth`, in the
+  shader and in `Sky.SunWarmth`, `SkyFigures.cs`). Pictures and the check: `node tools/sky.mjs <folder> tools/sun-pole-views.txt`
   (sunrise, sunset, the north at night, and one night every half hour: stacked, the stars turn round the pole star).
 - Shaders:
   - `Sky.shader`: the skybox (the air, cirrus, and the clouds composited).

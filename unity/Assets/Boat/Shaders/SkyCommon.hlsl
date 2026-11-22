@@ -197,15 +197,22 @@ float3 AirSky(float3 view, float3 sun, out float3 through)
     return L;
 }
 
-static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0;
+static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0, SunLowGlow = 1.6;
+static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36), LowSunDisc = float3(1.0, 0.2, 0.12);
 
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
     float3 col = AirSky(d, sun, through) * _SkyExposure * _SunColor;
     float low = 1.0 - saturate(sun.y / SunLowFrom);
+    float nu = saturate(dot(d, sun));
+    col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
     float edge = lerp(0.99955, SunLowEdge, low);
-    col += _SunColor * through * smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * 20.0 * lerp(1.0, SunLowBright, low) * disc;
+    float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
+    float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
+    float3 sinking = col * LowSunDisc * SunLowGlow * saturate(through.r * 50.0);
+    float sunk = smoothstep(0.0, 0.6, low);
+    col = lerp(col + high * shape * (1.0 - sunk), sinking, shape * sunk);
     return col;
 }
 

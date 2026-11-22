@@ -413,7 +413,8 @@ public partial class Sky : MonoBehaviour
         var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, playedWay.y);
         var above = playedLight / Mathf.Max(playedBase, 1e-4f);
         sun.transform.rotation = Quaternion.LookRotation(-playedWay);
-        sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z) * shadowWanted).gamma;
+        var warm = SunWarmth(playedWay.y);
+        sun.color = (new Color(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z) * shadowWanted).gamma;
         sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * SunThroughFog;
         Shader.SetGlobalFloat(ShadowHereId, shadowWanted);
     }
@@ -550,7 +551,8 @@ public partial class Sky : MonoBehaviour
             var above = lightNow / Mathf.Max(baseIntensity, 1e-4f);
             // (And through the cloud over the view: the shadows' own picture, CloudShadows.)
             CloudShadows(at);
-            sun.color = (new Color(above.x * t.x, above.y * t.y, above.z * t.z) * shadowHere).gamma;
+            var warm = SunWarmth(dir.y);
+            sun.color = (new Color(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z) * shadowHere).gamma;
         }
         else if (!Application.isPlaying)
         {

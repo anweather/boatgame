@@ -7673,3 +7673,14 @@ entry is in `docs/backlog/README.md`.
   it by day": the roof's shader casts a full shadow); the dimness inside is the scene's ambient light, not lit
   through the doorway only. How it looks and sounds is the user's.
 - For the user: inside, the eyes clear the lintel by 0.13 m (a tall player does not have to duck): lower it?
+
+## B235 The low sun orange-red (2026-11-21, Done)
+- Did: within about 6 degrees of the horizon the sun's disc turns orange-red as it sinks (the glare round it
+  reddened, so it stays crisp against the glare and is darker than the white it was), fully so below about 2 degrees;
+  the glare near the sun and the sun's light, so the sea's sun path and what it lights, take the same warmth
+  (`LowSunWarmth` in `SkyCommon.hlsl` and `Sky.SunWarmth`). The three pointer stars are as they were.
+- Proved: sunrise and sunset from `tools/sun-pole-views.txt`, before above after:
+  `docs/backlog/pictures/B235/` (the disc's middle at sunrise 255, 213, 141 after one try; the kept look is redder).
+- Layers: lint; compile; the core builds (`SkyFigures`); the pictures; the batch's (the frame rate on the sunset view).
+- Not proved: how it looks is the user's; the disc's colour after a higher sun (above 6 degrees it is as before).
+- For the user: orange as in the pictures, or deeper red?
