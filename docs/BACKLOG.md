@@ -88,6 +88,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T34 | New plant and roof shapes are built before they are first seen | S | doing | builder (pc) |  |  | `docs/backlog/T34-new-shapes-built-off-the-main-thread.md` |
 | T33 | Lint: nothing that touches Unity in a field initializer | S | doing | builder (pc) |  |  | `docs/backlog/T33-lint-unity-in-field-initializers.md` |
 | T31 | A rebuilt scene draws the beach view as fast as the old one | S | doing | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
+| B232 | The boats, the wreck and the carried things take the kit materials (the user audit) | M | ready | builder (pc) |  |  | `docs/backlog/B232-boats-and-carried-things-from-the-kit.md` |
+| B233 | The village other built things are made of the kit parts: flax rack, loom, mast, torches, shrine, hut walls, mould tub (the user audit) | M | ready | builder (pc) | B232 |  | `docs/backlog/B233-the-village-s-other-things-from-kit-parts.md` |
 | H03 | The sun low down a clear disc and the pole star easy to find, to steer by - the Unity half: the low sun disc and the pole star with its pointers drawn to steer by (its core part merged) | S | doing | builder (pc) | H01 |  | `docs/backlog/H03-sun-and-pole-star-to-read.md` |
 | B114 | Islands bend the swell: a lee behind, crossing seas beside, so land is felt before it is seen - the Unity half: the bent swell wired into SeaWaves and the sea shader (its core part merged) | M | ready | builder (pc) | H02 |  | `docs/backlog/B114-islands-bend-the-swell.md` |
 | B115 | A storm's swell arrives before the storm, from its quarter: an early warning - the Unity half: the storm swell wired into SeaWaves, seen and felt before the storm (its core part merged) | S | ready | builder (pc) | H02, B105 |  | `docs/backlog/B115-a-storms-swell-comes-first.md` |
@@ -282,7 +284,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B151 | The waterfall and the stream (the second island) | M | ready | builder (mac) | B147 |  | `docs/backlog/B151-the-waterfall-and-the-stream.md` |
 | B152 | Timber and resin to gather and bring home (the second island) | M | done | builder (mac) | B150, B180 |  | `docs/backlog/B152-timber-and-resin-to-gather-and-bring-home.md` |
 | B153 | The village builds the canoe from what is brought (the second island) | M | done | builder (mac) | B152 |  | `docs/backlog/B153-the-village-builds-the-canoe-from-what-is-brough.md` |
-| B154 | The old shrine and its carving (the second island) | S | ready | builder (mac) | B147, B151 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
+| B154 | The old shrine and its carving (the second island) | S | ready | builder (mac) | B147, B151, B233 |  | `docs/backlog/B154-the-old-shrine-and-its-carving.md` |
 | D05 | Decided: the village canoe, paddled, is how the crew gets to the forest island against the wind: the canoe, oars, the dawn breeze, or the island moved off the wind (found by B155) | S | done | user |  |  |  |
 | B155 | The crossing to the forest island can be made and is worth making (the second island) | S | done | builder (mac) | B147, B148, D05, B183, B153, B200, B201, B202 |  | `docs/backlog/B155-the-crossing-to-the-forest-island-can-be-made-an.md` |
 | B164 | Every island seen far off through its own haze, not lost in the fog at 2 km (found by B148) | S | done | builder (pc) | B148 |  | `docs/backlog/B164-every-island-seen-through-its-own-haze.md` |
