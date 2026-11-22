@@ -115,8 +115,13 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 - **The pennant (B87):** at the masthead it streams with the apparent wind,
   and droops toward hanging (80 degrees below level) as that falls from 2 m/s
   to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):
-  in a calm with the raft still, it hangs. Only on the machine running the
-  boat; a copy's pennant stays as it was built.
+  in a calm with the raft still, it hangs. The wind it feels (B91) is the
+  wind where the boat is less the boat's own way over the sea, measured from
+  how its body moves (`Boat.PennantWind`, smoothed over `PennantSmooth`), not
+  the sail's apparent wind: so a copy of a boat another machine runs feels
+  the same as the boat itself, and every player sees the same pennant
+  (`net.mjs` prints the pennants on both machines, `reports.pennant`); the
+  rocking of the masthead no longer flicks it in a calm.
 - **The ship (B247):** `BoatDesign.Ship`, a planked hull 20 m long, 5.5 m wide and 1.25 m deep with little sheer
   (0.2 m: with more, its ends rose over the eye and the sea showed inside the hull past the lid's mask), 14 t with its
   ballast low (its centre of mass 0.05 m over the bottom), a 1.3 m keel, a deck 0.45 m under the gunwale that the crew

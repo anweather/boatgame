@@ -215,6 +215,30 @@ public class Boat : MonoBehaviour
     float sailFill, sailShiver; // how full the wind has it (signed: + to starboard), and how much it is shivering
     Transform sailVisual, boomVisual, pennant, bilgeVisual, tillerVisual, rig;
     Vector3 pennantWay = Vector3.back;
+    Vector3 pennantWasAt, pennantGoing;
+    bool pennantKnown;
+
+    public Vector3 PennantPoints => pennant != null ? pennant.localRotation * Vector3.forward : pennantWay;
+
+    Vector3 PennantWind()
+    {
+        var at = transform.position;
+        float dt = GameClock.Step;
+        if (pennantKnown && dt > 1e-4f)
+        {
+            var moved = (at - pennantWasAt) / dt;
+            moved.y = 0f;
+            pennantGoing = moved.magnitude < PennantJumps ? Vector3.Lerp(pennantGoing, moved, 1f - Mathf.Exp(-dt / PennantSmooth)) : Vector3.zero;
+        }
+        pennantWasAt = at;
+        pennantKnown = true;
+        var wind = Sea.Instance != null ? Sea.Instance.WindAt(at) : Vector3.zero;
+        var local = transform.InverseTransformDirection(wind - pennantGoing);
+        local.y = 0f;
+        return local;
+    }
+
+    public const float PennantJumps = 25f, PennantSmooth = 0.6f, PennantTurnsFrom = 0.5f;
     public const float PennantHangs = 80f, PennantLimpBelow = 0.2f, PennantStreamsFrom = 2f;
     Vector3 dryCentre, dryInertia;
     Quaternion dryInertiaRotation;
@@ -766,13 +790,8 @@ public class Boat : MonoBehaviour
         float flutter = Sail.Luffing ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
         boomVisual.localRotation = Quaternion.Euler(0f, -(Sail.Boom + flutter), 0f);
         ShapeSail(GameClock.Step);
-        var w = new Vector3(Sail.ApparentWind.x, 0f, Sail.ApparentWind.z);
-        if (remote)
-        {
-            FollowRigs();
-            return;
-        }
-        if (w.sqrMagnitude > 0.01f) pennantWay = w.normalized;
+        var w = PennantWind();
+        if (w.magnitude > PennantTurnsFrom) pennantWay = w.normalized;
         float droop = PennantHangs * Mathf.Deg2Rad * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PennantLimpBelow, PennantStreamsFrom, w.magnitude)));
         pennant.localRotation = Quaternion.LookRotation(pennantWay * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);
         FollowRigs();

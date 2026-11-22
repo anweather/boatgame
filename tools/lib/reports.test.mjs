@@ -307,3 +307,17 @@ test('dock: a raft turning back and forth in a frame is a flicker, a still one i
   assert.match(out, /host \(host\): own raft 2 out 2 half-seconds, 2 of them tied at the dock; flickering .* in 0;/);
   assert.equal(reports.dockRows(shaking.client)[0].rafts.length, 2);
 });
+
+test('pennant: the joiner pennant against the host one, by the shared clock, in a breeze and a calm (B91)', () => {
+  const row = (clock, pennant, wind) => `t=1.0 host listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant} | wind toward 90.00 at ${wind} breeze none`;
+  const host = [row('9.50', '170.0/5.0', '3.000'), row('10.50', '170.0/5.0', '3.000'), row('10.90', '-175.0/5.0', '3.000'), row('11.10', '-175.0/5.0', '3.000'), row('11.90', '-175.0/80.0', '0.100'), row('12.10', '-175.0/80.0', '0.100')].join('\n');
+  const before = [row('10.00', '180.0/0.0', '3.000'), row('11.00', '180.0/0.0', '3.000'), row('12.00', '180.0/0.0', '0.100')].join('\n');
+  const after = [row('10.00', '172.0/5.0', '3.000'), row('11.00', '-176.0/5.0', '3.000'), row('12.00', '-170.0/79.0', '0.100'), row('10.70', '177.5/5.0', '3.000')].join('\n');
+  const was = reports.pennant(host, before), now = reports.pennant(host, after);
+  assert.equal(was.ok, false);
+  assert.ok(was.kinds.calm.worst > 75);
+  assert.ok(now.ok);
+  assert.equal(now.kinds.breeze.n, 3);
+  assert.equal(now.kinds.calm.n, 1);
+  assert.ok(now.worst < 2.1);
+});

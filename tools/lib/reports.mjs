@@ -27,6 +27,60 @@ function lerpAt(rows, clock, pick) {
   return null;
 }
 
+export function pennantRows(text) {
+  const out = [];
+  for (const line of linesOf(text)) {
+    const m = /clock=([\d.]+)/.exec(line);
+    if (!m) continue;
+    const boats = {};
+    for (const p of line.matchAll(/\| ([^|]+?) at \([^)]*\) [^|]*?pennant=(-?[\d.]+)\/(-?[\d.]+)/g)) boats[p[1]] = { yaw: parseFloat(p[2]), droop: parseFloat(p[3]) };
+    const w = /wind toward [-\d.]+ at ([\d.]+)/.exec(line);
+    if (Object.keys(boats).length) out.push({ clock: parseFloat(m[1]), boats, wind: w ? parseFloat(w[1]) : NaN });
+  }
+  return out;
+}
+
+const pointing = ({ yaw, droop }) => {
+  const y = (yaw * Math.PI) / 180, d = (droop * Math.PI) / 180;
+  return [Math.sin(y) * Math.cos(d), -Math.sin(d), Math.cos(y) * Math.cos(d)];
+};
+
+export const pennantApart = (a, b) => {
+  const u = pointing(a), v = pointing(b);
+  const dot = Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]));
+  return (Math.acos(dot) * 180) / Math.PI;
+};
+
+export const PennantSettles = 2;
+
+export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
+  const host = pennantRows(hostText), client = pennantRows(clientText);
+  if (!host.length || !client.length) return { ok: false, n: 0, worst: NaN, lines: ['pennant: no pennant in the reports'] };
+  const kinds = { breeze: { n: 0, worst: 0, sum: 0 }, calm: { n: 0, worst: 0, sum: 0 } };
+  const rafts = [raftRows(hostText), raftRows(clientText)];
+  const jumps = rafts.flatMap((rows) => rows.filter((r, i) => i > 0 && jumped(rows[i - 1], r)).map((r) => r.clock));
+  let settling = 0;
+  for (const c of client) {
+    if (c.clock < since) continue;
+    if (jumps.some((j) => c.clock >= j - 1 && c.clock <= j + PennantSettles)) { settling++; continue; }
+    const h = lerpAt(host, c.clock, (a, b, t) => ({ a, b, t }));
+    if (!h) continue;
+    const kind = kinds[h.a.wind < calmBelow ? 'calm' : 'breeze'];
+    for (const [name, mine] of Object.entries(c.boats)) {
+      const was = h.a.boats[name], then = h.b.boats[name];
+      if (!was || !then) continue;
+      const turn = ((then.yaw - was.yaw + 540) % 360) - 180;
+      const d = pennantApart({ yaw: was.yaw + turn * h.t, droop: was.droop + (then.droop - was.droop) * h.t }, mine);
+      kind.n++;
+      kind.sum += d;
+      kind.worst = Math.max(kind.worst, d);
+    }
+  }
+  const n = kinds.breeze.n + kinds.calm.n, worst = Math.max(kinds.breeze.worst, kinds.calm.worst);
+  const said = (k, name) => `${name} ${k.n} moments, at most ${f(k.worst, 1)} degrees apart (mean ${f(k.n ? k.sum / k.n : 0, 1)})`;
+  return { ok: n > 0 && worst <= 10, n, worst, kinds, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}`] };
+}
+
 export function lastBlade(text) {
   let last = null;
   for (const line of linesOf(text)) {
