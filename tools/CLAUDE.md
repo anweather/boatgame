@@ -52,8 +52,8 @@ The rest, each in its area's file:
 - `poured-castle.mjs [--film <folder>] [--handfuls 40]` (B224: a heap poured by hand, a castle stamped on it, knocked down, a walk over the patch, the sand's total after each): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sand.mjs [--film <folder>]` (soft sand, B209: a scoop's mound and moat, prints, leaving and coming back, the sea over it): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `sound.mjs`, `aboard-sounds.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
-- `jump.mjs`, `looking-down.mjs` (and `own-view.cs`), `wading.mjs`, `footing.mjs`, `rest.mjs`, `view-clear.mjs`, `hurry.mjs`, `seated.mjs`, `hurry-film.mjs`: `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
-- `net.mjs` and its modes: `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
+- `jump.mjs`, `looking-down.mjs` (and `own-view.cs`), `wading.mjs`, `footing.mjs`, `rest.mjs`, `view-clear.mjs`, `hurry.mjs`, `seated.mjs`, `hurry-film.mjs`, `debug-menu.mjs` (B249: the menu's Debug page worked with a gamepad made by the Input System): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
+- `net.mjs` and its modes (`--three`: a second joiner, three players, B246): `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
 - `hut.mjs [--hour h] [--film <folder>]` (walking into a hut, B234): `../unity/docs/islands-and-land.md`.
 - `kit.mjs` and `kit-shots.mjs <folder> [boats|wreck|village|huts]` (the building kit checked in play, and a picture of each built thing): `../unity/docs/building-kit.md`.
 - `shots.mjs <folder>`: screenshots aboard each boat and from the overview

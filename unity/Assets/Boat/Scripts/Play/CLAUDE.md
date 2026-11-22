@@ -191,7 +191,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - The debug panel (F2) and frame times (F3, `FrameMeter`) are shut until
   asked for. No words on the screen outside the menu and the debug panel.
 - The menu (`PauseMenu`, Esc or Start; mouse, keys or pad, B15): play
-  together, save and load, settings, keys, quit (`CLAUDE.md`).
+  together, save and load, settings, keys, debug, quit (`CLAUDE.md`).
+- **The menu's Debug page** (B249, `DebugMenu`, drawn by `PauseMenu.DrawDebug`): every job of the debug panel as a
+  row a controller works: up and down choose (eleven rows shown at a time round the chosen one), the south button
+  takes a row, left and right change its value (`<  >` round its name; `-` and `+` beside it for the mouse). The
+  panel and frame times shown or hidden, a raft of one's own, the jumps (when the start can skip), time faster and
+  the whole game faster, the hour, the wind's strength and way by hand (south gives it back to the weather), every
+  pace setting, a storm in 10 min, the pace's defaults and keep. A row that moves you (a jump, a raft of one's own)
+  shuts the menu first. F2 still opens the panel. A new debug job (flying, the view, the ship) is a row in
+  `DebugMenu.Rows`. `node tools/debug-menu.mjs [--film <folder>]` works it with a gamepad made by the Input System
+  (`InputSystem.AddDevice<Gamepad>`, no real pad needed) and checks each press.
 - F10 saves a playtest note (`CLAUDE.md`).
 
 ### For tests and tools

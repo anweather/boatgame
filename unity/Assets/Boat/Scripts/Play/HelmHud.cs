@@ -174,7 +174,7 @@ public class HelmHud : MonoBehaviour
         }
     }
 
-    static readonly float[] DayMinutes = { 5f, 10f, 20f, 30f, 48f, 60f, 90f, 120f, 240f }, WeatherPaces = { 0.25f, 0.5f, 1f, 2f, 4f, 8f };
+    public static readonly float[] DayMinutes = { 5f, 10f, 20f, 30f, 48f, 60f, 90f, 120f, 240f }, WeatherPaces = { 0.25f, 0.5f, 1f, 2f, 4f, 8f };
 
     const int ShownInARow = 3;
 
@@ -192,7 +192,7 @@ public class HelmHud : MonoBehaviour
         return rows;
     }
 
-    static float Along(float[] steps, float now, int by)
+    public static float Along(float[] steps, float now, int by)
     {
         int i = 0;
         for (int k = 0; k < steps.Length; k++) if (Mathf.Abs(steps[k] - now) < Mathf.Abs(steps[i] - now)) i = k;

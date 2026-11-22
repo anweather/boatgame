@@ -24,7 +24,7 @@ public class PauseMenu : MonoBehaviour
     public static ISaveStore Store => new FileSaveStore(Application.persistentDataPath);
     public static readonly ISaveFormat Format = new UnitySaveJson();
 
-    enum Page { Main, Together, Keys, Code, Settings }
+    enum Page { Main, Together, Keys, Code, Settings, Debug }
 
     // A row of the Settings page: its word, how to read and set its value, its range and a step for the keys
     // and the pad (left and right), and whether it is a two-way toggle.
@@ -174,6 +174,7 @@ public class PauseMenu : MonoBehaviour
     public void Side(int way)
     {
         if (page == Page.Settings && chosen < rows.Count && way != 0) Nudge(rows[chosen], way);
+        if (page == Page.Debug && debugRows != null && chosen < debugRows.Count && way != 0) debugRows[chosen].side?.Invoke(way);
     }
 
     void Update()
@@ -396,7 +397,7 @@ public class PauseMenu : MonoBehaviour
         const float wide = 420f;
         float x = (Screen.width - wide) * 0.5f, y = Mathf.Max(40f, Screen.height * 0.5f - 250f);
         GUILayout.BeginArea(new Rect(x, y, wide, Screen.height - y - 20f));
-        GUILayout.Label(page == Page.Main ? "Boat" : page == Page.Keys ? "Keys" : page == Page.Settings ? "Settings" : "Play together", title);
+        GUILayout.Label(page == Page.Main ? "Boat" : page == Page.Keys ? "Keys" : page == Page.Settings ? "Settings" : page == Page.Debug ? "Debug" : "Play together", title);
         GUILayout.Space(14f);
 
         if (page == Page.Main)
@@ -407,6 +408,7 @@ public class PauseMenu : MonoBehaviour
             if (!crew && SaveGame.Saved(Store, SaveName)) items.Add((Time.unscaledTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
             items.Add(("Settings", () => { page = Page.Settings; chosen = 0; }));
             items.Add(("Keys", () => { page = Page.Keys; chosen = 0; }));
+            items.Add(("Debug", () => { page = Page.Debug; chosen = 0; }));
             items.Add(("Quit", QuitNow));
         }
         else if (page == Page.Settings)
@@ -443,12 +445,18 @@ public class PauseMenu : MonoBehaviour
             GUILayout.EndArea();
             return;
         }
+        else if (page == Page.Debug)
+        {
+            DrawDebug();
+            GUILayout.EndArea();
+            return;
+        }
         else if (page == Page.Keys)
         {
             GUILayout.Label("Move  <b>WASD</b>      Run  <b>Shift</b>      Jump  <b>Space</b>      Rest  <b>C</b>\n" +
                 "Hands  <b>left and right mouse</b>: hold to take hold\n" +
                 "What you hold decides what WASD does\n" +
-                "Mute  <b>M</b>      Note a problem  <b>F10</b>      Debug  <b>F2</b>", note);
+                "Mute  <b>M</b>      Note a problem  <b>F10</b>      Debug  <b>F2</b>, or the menu's Debug page", note);
             GUILayout.Space(10f);
             items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
         }
@@ -496,6 +504,49 @@ public class PauseMenu : MonoBehaviour
         GUILayout.Space(16f);
         if (Time.unscaledTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
         GUILayout.EndArea();
+    }
+
+    List<DebugMenu.Row> debugRows;
+    public string PageName => page.ToString();
+    public string ChosenLabel => chosen < items.Count ? items[chosen].label : "";
+    public const int DebugRowsSeen = 11;
+
+    public IReadOnlyList<string> DebugLabels => debugRows != null ? debugRows.ConvertAll(r => r.label) : new List<string>();
+
+    void DebugTake(DebugMenu.Row row)
+    {
+        if (row.shuts) Show(false);
+        if (row.take != null) row.take();
+        else row.side?.Invoke(1);
+    }
+
+    void DrawDebug()
+    {
+        debugRows = DebugMenu.Rows();
+        int total = debugRows.Count + 1;
+        if (chosen >= total) chosen = total - 1;
+        int first = Mathf.Clamp(chosen - DebugRowsSeen / 2, 0, Mathf.Max(0, total - DebugRowsSeen));
+        for (int i = 0; i < total; i++)
+        {
+            bool back = i == debugRows.Count;
+            var row = back ? null : debugRows[i];
+            System.Action act = back ? () => { page = Page.Main; chosen = 0; } : () => DebugTake(row);
+            items.Add((back ? "Back" : row.label, act));
+            if (i < first || i >= first + DebugRowsSeen) continue;
+            GUILayout.BeginHorizontal();
+            string shown = back ? "Back" : row.side != null ? "<   " + row.label + "   >" : row.label;
+            if (GUILayout.Button(shown, i == chosen ? itemOn : item)) { chosen = i; act(); }
+            if (i == chosen) chosenAt = GUILayoutUtility.GetLastRect();
+            if (!back && row.side != null)
+            {
+                if (GUILayout.Button("-", item, GUILayout.Width(40f))) { chosen = i; row.side(-1); }
+                if (GUILayout.Button("+", item, GUILayout.Width(40f))) { chosen = i; row.side(1); }
+            }
+            GUILayout.EndHorizontal();
+        }
+        GUILayout.Space(8f);
+        GUILayout.Label($"{chosen + 1} of {total}", note);
+        Ring();
     }
 
     // ---------- Saving and loading ----------
