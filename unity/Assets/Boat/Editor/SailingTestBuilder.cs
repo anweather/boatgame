@@ -127,7 +127,7 @@ public static class SailingTestBuilder
         building.looks[(int)KitLook.Resin] = Mat("Kit resin", Lit(), new Color(0.78f, 0.45f, 0.08f), smoothness: 0.6f);
         building.looks[(int)KitLook.Flax] = Mat("Kit flax", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
         building.looks[(int)KitLook.Shell] = Mat("Kit shell", Lit(), new Color(0.93f, 0.88f, 0.8f), smoothness: 0.3f);
-        village.earth = Mat("Trodden earth", Lit(), new Color(0.6f, 0.5f, 0.36f), smoothness: 0.02f);
+        village.earth = building.looks[(int)KitLook.Earth] = Mat("Trodden earth", Lit(), new Color(0.6f, 0.5f, 0.36f), smoothness: 0.02f);
         village.flame = Shader.Find("Boat/Flame");
         village.smoke = Shader.Find("Boat/Smoke");
 

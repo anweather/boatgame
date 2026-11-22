@@ -89,16 +89,7 @@ public class Village : MonoBehaviour
         var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
         ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        // The huts: in a ring, their doors to the middle; the ring is open toward the sea, where the path
-        // to the dock leaves it.
-        const int huts = 6;
-        for (int i = 0; i < huts; i++)
-        {
-            float a = facing + 50f + i * (260f / (huts - 1));
-            var out_ = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-            float r = Mathf.Lerp(2.1f, 2.7f, Hash(i));
-            Hut(middle + out_ * (11.2f + Hash(i + 20) * 1.2f), r, a + 180f, i);
-        }
+        for (int i = 0; i < HutPlan.Huts; i++) Hut(HutPlan.Of(seed, middle, facing, i), i);
         // An open shelter on the landward side of the fire: four posts and a roof.
         var back = middle - toSea * 6.5f;
         var shelter = new GameObject("Shelter").transform;
@@ -220,47 +211,124 @@ public class Village : MonoBehaviour
     }
 
 
-    public const float DoorWide = 1f, DoorHigh = 1.5f;
+    readonly List<HutPlan.Hut> huts = new();
 
-    void Hut(Vector3 at, float r, float doorTo, int i)
+    public bool Indoors(Vector3 p)
     {
-        var hut = new GameObject("Hut").transform;
-        hut.SetParent(transform, false);
-        hut.position = at;
-        float high = 1.8f + Hash(i + 60) * 0.3f;
-        Wall(hut, at, r, high, doorTo, i);
-        var solid = hut.gameObject.AddComponent<CapsuleCollider>();
-        solid.radius = r;
-        solid.height = high * 2f + r * 2f;
-        BuildingKit.Pitch(hut, at + Vector3.up * (high - 0.25f), new Vector3(r + 0.8f, r * 1.25f, r + 0.8f), Quaternion.Euler(0f, i * 37f, 0f), true);
+        foreach (var h in huts)
+            if (HutPlan.Inside(h, p)) return true;
+        return false;
     }
 
-    static int WallPanels(float r) => Mathf.CeilToInt(Mathf.PI / Mathf.Asin(DoorWide * 0.5f / r));
+    public IReadOnlyList<HutPlan.Hut> Huts => huts;
 
-    void Wall(Transform hut, Vector3 at, float r, float high, float doorTo, int i)
+    void Hut(HutPlan.Hut h, int i)
     {
-        int n = WallPanels(r);
+        huts.Add(h);
+        var hut = new GameObject("Hut").transform;
+        hut.SetParent(transform, false);
+        hut.position = h.middle;
+        Wall(hut, h);
+        var floor = BuildingKit.Floor(hut, h.middle, h.r - 0.02f, HutPlan.FloorUp, look: KitLook.Earth);
+        var underfoot = floor.gameObject.AddComponent<MeshCollider>();
+        underfoot.convex = true;
+        BuildingKit.Pitch(hut, h.middle + Vector3.up * h.eaves, new Vector3(h.RoofReach, h.roofHigh, h.RoofReach), Quaternion.Euler(0f, i * 37f, 0f), true);
+        Inside(hut, h, i);
+    }
+
+    static float RoofAt(HutPlan.Hut h, float from)
+    {
+        float f = 1f - from / h.RoofReach;
+        return h.middle.y + h.eaves + h.roofHigh * (f - ThatchShape.Sag * Mathf.Sin(f * Mathf.PI));
+    }
+
+    static void Wall(Transform hut, HutPlan.Hut h)
+    {
+        var at = h.middle;
+        int n = HutPlan.Panels(h.r);
         float step = 360f / n, half = step * 0.5f * Mathf.Deg2Rad;
-        float chord = 2f * r * Mathf.Sin(half), inset = r * Mathf.Cos(half);
+        float chord = 2f * h.r * Mathf.Sin(half), inset = h.r * Mathf.Cos(half);
         for (int k = 0; k < n; k++)
         {
-            var turn = Quaternion.Euler(0f, doorTo + k * step, 0f);
+            var turn = Quaternion.Euler(0f, h.doorTo + k * step, 0f);
             var middle = at + turn * Vector3.forward * inset;
             if (k == 0)
             {
                 var doorway = new GameObject("Doorway").transform;
                 doorway.SetParent(hut, false);
                 doorway.SetPositionAndRotation(middle, turn);
-                BuildingKit.Beam(hut, middle + turn * new Vector3(-chord * 0.5f - 0.05f, DoorHigh, 0f), middle + turn * new Vector3(chord * 0.5f + 0.05f, DoorHigh, 0f), 0.09f, name: "Lintel");
-                BuildingKit.Panel(hut, middle + Vector3.up * ((DoorHigh + high) * 0.5f), new Vector3(chord + 0.06f, high - DoorHigh, 0.08f), turn);
+                BuildingKit.Beam(hut, middle + turn * new Vector3(-chord * 0.5f - 0.05f, HutPlan.DoorHigh, 0f), middle + turn * new Vector3(chord * 0.5f + 0.05f, HutPlan.DoorHigh, 0f), 0.09f, name: "Lintel");
+                BuildingKit.Panel(hut, middle + Vector3.up * ((HutPlan.DoorHigh + h.wall) * 0.5f), new Vector3(chord + 0.06f, h.wall - HutPlan.DoorHigh, 0.08f), turn);
+                float rise = HutPlan.FloorUp + 0.02f, run = 0.9f;
+                var ramp = BuildingKit.Plank(hut, middle + turn * new Vector3(0f, rise * 0.5f - 0.04f, run * 0.5f - 0.12f), turn * Quaternion.Euler(0f, 90f, Mathf.Atan2(rise, run) * Mathf.Rad2Deg), run + 0.1f, chord - 0.1f, 0.04f, 3);
+                ramp.name = "Threshold";
+                ramp.gameObject.AddComponent<BoxCollider>();
             }
-            else BuildingKit.Panel(hut, middle + Vector3.up * (high * 0.5f), new Vector3(chord + 0.06f, high, 0.08f), turn);
+            else BuildingKit.Panel(hut, middle + Vector3.up * (h.wall * 0.5f), new Vector3(chord + 0.06f, h.wall, 0.08f), turn).gameObject.AddComponent<BoxCollider>().size = new Vector3(1f, 1f, HutPlan.WallSolid / 0.08f);
             if (k % 2 == 0 || k == n - 1)
             {
-                var foot = at + Quaternion.Euler(0f, doorTo + k * step + step * 0.5f, 0f) * Vector3.forward * (r + 0.02f);
-                BuildingKit.Post(hut, foot + Vector3.down * 0.2f, foot + Vector3.up * (high + 0.05f), 0.11f);
-                BuildingKit.Lashing(hut, foot + Vector3.up * (high - 0.15f), Vector3.up, 0.11f);
+                var foot = at + Quaternion.Euler(0f, h.doorTo + k * step + step * 0.5f, 0f) * Vector3.forward * (h.r + 0.1f);
+                BuildingKit.Post(hut, foot + Vector3.down * 0.2f, foot + Vector3.up * (h.wall + 0.05f), 0.11f).gameObject.AddComponent<CapsuleCollider>();
+                BuildingKit.Lashing(hut, foot + Vector3.up * (h.wall - 0.15f), Vector3.up, 0.11f);
             }
+        }
+    }
+
+    void Inside(Transform hut, HutPlan.Hut h, int i)
+    {
+        var at = h.middle;
+        float floor = at.y + HutPlan.FloorUp;
+        const int rafters = 8;
+        var hung = new Vector3[rafters];
+        for (int k = 0; k < rafters; k++)
+        {
+            var way = Quaternion.Euler(0f, h.doorTo + (k + 0.5f) * 360f / rafters, 0f) * Vector3.forward;
+            float mid = h.RoofReach * 0.5f;
+            var foot = at + way * (h.r - 0.08f);
+            foot.y = RoofAt(h, h.r - 0.08f) - 0.1f;
+            var knee = at + way * mid;
+            knee.y = RoofAt(h, mid) - 0.12f;
+            var top = at + way * 0.15f;
+            top.y = RoofAt(h, 0.15f) - 0.15f;
+            BuildingKit.Beam(hut, foot, knee, 0.09f, name: "Rafter");
+            BuildingKit.Beam(hut, knee, top, 0.08f, name: "Rafter");
+            BuildingKit.Lashing(hut, knee, knee - foot, 0.09f);
+            hung[k] = Vector3.Lerp(foot, knee, 0.5f);
+        }
+        BuildingKit.Footing(hut, new Vector3(at.x, floor + 0.04f, at.z), 0.45f, 7, seed * 17 + i, size: 0.8f);
+        for (int m = 0; m < 3; m++)
+        {
+            float a = h.doorTo + 180f + (m - 1) * 55f + (Hash(i * 7 + m + 100) - 0.5f) * 12f;
+            var place = at + Quaternion.Euler(0f, a, 0f) * Vector3.forward * (h.r * 0.62f);
+            place.y = floor + 0.015f;
+            BuildingKit.Panel(hut, place, new Vector3(1.9f, 0.025f, 0.85f), Quaternion.Euler(0f, a + 90f, 0f));
+        }
+        var netAt = hung[(i + 2) % rafters];
+        var outward = netAt - new Vector3(at.x, netAt.y, at.z);
+        var along = Vector3.Cross(Vector3.up, outward).normalized;
+        var stick = netAt + Vector3.down * 0.3f;
+        BuildingKit.Beam(hut, netAt, stick, 0.012f, look: KitLook.Rope, name: "Net's cord");
+        BuildingKit.Beam(hut, stick - along * 0.5f, stick + along * 0.5f, 0.035f, name: "Net's stick");
+        for (int k = 0; k <= 6; k++)
+        {
+            var from = stick + along * (-0.42f + k * 0.14f);
+            float sag = 0.06f * Mathf.Sin(k / 6f * Mathf.PI);
+            BuildingKit.Beam(hut, from, from + Vector3.down * (0.75f + sag), 0.01f, look: KitLook.Rope, name: "Net");
+        }
+        for (int k = 1; k <= 5; k++)
+        {
+            var row = stick + Vector3.down * (k * 0.14f);
+            BuildingKit.Beam(hut, row - along * 0.42f, row + along * 0.42f, 0.01f, look: KitLook.Rope, name: "Net");
+        }
+        var flaxAt = hung[(i + 5) % rafters];
+        var tie = flaxAt + Vector3.down * 0.12f;
+        BuildingKit.Beam(hut, flaxAt, tie, 0.012f, look: KitLook.Rope, name: "Flax's cord");
+        BuildingKit.Lashing(hut, tie + Vector3.down * 0.06f, Vector3.up, 0.08f);
+        for (int k = 0; k < 9; k++)
+        {
+            float turn = k * 40f + i * 13f, spread = 0.04f + 0.05f * Hash(i * 11 + k + 200), length = 0.65f + 0.2f * Hash(i * 11 + k + 220);
+            var lean = Quaternion.Euler(0f, turn, 0f) * Vector3.forward * spread;
+            BuildingKit.Beam(hut, tie, tie + lean * 2f + Vector3.down * length, 0.028f, look: KitLook.Flax, name: "Flax leaf");
         }
     }
 

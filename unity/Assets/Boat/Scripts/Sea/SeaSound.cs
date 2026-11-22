@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak; each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) and, after it, the ears' meter (SoundMeter) on the listener.
+// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak (the wind and the rain dulled inside a hut as under water, Muffle, B234); each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) and, after it, the ears' meter (SoundMeter) on the listener.
 public class SeaSound : MonoBehaviour
 {
     [Range(0f, 1f)] public float volume = 0.7f;
@@ -15,6 +15,9 @@ public class SeaSound : MonoBehaviour
     UnderEar ear;
     Boat[] boats = new Boat[0];
     float nextLook;
+    AudioLowPassFilter windDulled, rainDulled;
+
+    public static float Sheltered { get; private set; }
 
     void OnEnable()
     {
@@ -125,14 +128,20 @@ public class SeaSound : MonoBehaviour
             nextLook = GameClock.Next(1f);
             boats = FindObjectsByType<Boat>(FindObjectsSortMode.None);
         }
-        Set(wind, WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop, 0.6f + air / 28f, dt);
+        var village = Village.Instance;
+        float indoors = village != null && village.Indoors(eye) ? 1f : 0f;
+        Sheltered = Mathf.Lerp(Sheltered, indoors, 1f - Mathf.Exp(-dt / 0.4f));
+        float shelter = Muffle.Gain(Sheltered);
+        Dull(ref windDulled, wind);
+        Dull(ref rainDulled, rain);
+        Set(wind, (WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop) * shelter, 0.6f + air / 28f, dt);
         float hs = sea.Waves.SignificantHeight, breaking = Mathf.Clamp01((sea.weather.windStrength - 1.5f) / 3.5f);
         var isles = Islands.Instance;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
         float ashore = Mathf.Lerp(AshoreShare, 1f, Mathf.InverseLerp(0.3f, 2.5f, deep));
         Set(wash, Mathf.Clamp01(WashFloor + hs * 0.07f + breaking * 0.3f) * ashore, 0.8f + breaking * 0.35f, dt);
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
-        Set(rain, falling * 0.65f, 1f, dt);
+        Set(rain, falling * 0.65f * shelter, 1f, dt);
 
         Boat near = null;
         float best = 60f * 60f;
@@ -170,6 +179,13 @@ public class SeaSound : MonoBehaviour
         Set(creak, Mathf.Max(strained, coming) * 0.5f * close, 0.9f + 0.2f * Mathf.Max(strained, coming), dt);
         Set(hull, Mathf.Clamp01(through / 9f) * 0.6f * close, 0.7f + through / 14f, dt);
         Set(motor, (throttle > 0.02f ? 0.25f + 0.45f * throttle : 0f) * close, 0.55f + 0.6f * throttle + 0.02f * through + 0.35f * racing * throttle, dt);
+    }
+
+    void Dull(ref AudioLowPassFilter filter, Voice voice)
+    {
+        if (filter == null) filter = voice.source.gameObject.AddComponent<AudioLowPassFilter>();
+        filter.enabled = Sheltered > 0.01f;
+        filter.cutoffFrequency = Muffle.Cutoff(Sheltered);
     }
 
     void Set(Voice voice, float loud, float pitch, float dt)

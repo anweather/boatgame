@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel, a stone footing and a carved tub (TubShape). A structure is a recipe of parts, and the kit knows each part it made (IsPart), so a bare shape in a structure is found (tools/kit.mjs).
+// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel, a stone footing, a floor and a carved tub (TubShape). A structure is a recipe of parts, and the kit knows each part it made (IsPart), so a bare shape in a structure is found (tools/kit.mjs).
 public class BuildingKit : MonoBehaviour
 {
     public Material[] looks = new Material[0];
@@ -168,6 +168,13 @@ public class BuildingKit : MonoBehaviour
         go.transform.localScale = size;
         go.GetComponent<MeshRenderer>().sharedMaterial = Of(look, theme);
         return Mark(go.transform);
+    }
+
+    public static Transform Floor(Transform parent, Vector3 at, float reach, float high, KitTheme theme = KitTheme.Home, KitLook look = KitLook.Earth)
+    {
+        var floor = Round("Floor", Of(look, theme), at + Vector3.up * (high * 0.5f), reach * 2f, high, Quaternion.identity, parent);
+        floor.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return floor;
     }
 
     public static Transform Tub(Transform parent, Vector3 at, float wide, float high, Quaternion turn, KitTheme theme = KitTheme.Home, KitLook look = KitLook.Pole)

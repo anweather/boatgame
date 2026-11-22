@@ -7646,3 +7646,30 @@ entry is in `docs/backlog/README.md`.
 - Not proved: how it looks is the user's.
 - Found on the way: the boats, the wreck's logs and planks and the other carried things (timber, resin, bundles,
   rolled sails) are still bare shapes in kit looks; a task could make them kit parts too.
+
+## B234 Walk into the huts, and the huts bigger (2026-11-21, Done)
+- Did: the huts are planned in plain C# (`HutPlan`, core) at the sizes the user approved and built from the kit: 6.5
+  to 8 m across, the wall 2.45 to 2.6 m, the thatch resting on the wall with its eaves over 2.1 m and its peak 5 to 6 m,
+  a doorway 1 m wide and 1.85 m high over a plank threshold up to a floor of trodden earth 0.1 m up (a new kit part,
+  `Floor`, and a look, Earth, which is now the clearing's too). Each hut's ring distance grew by as much as the hut,
+  so its inner edge, the clearing and the paths are where they were (the hill path passes 1.29 m from the nearest
+  eaves). Solid at the wall (its collider 0.6 m through: a thin one let a slow frame's long step pass it) and the posts
+  only. Inside, from the kit and the seed: rafters under the thatch lashed at the knee, a hearth ring (unlit), three
+  sleeping mats, a net and a bundle of flax hung from rafters. Inside a hut (`Village.Indoors`) the wind and the rain
+  are 12 dB quieter and dulled (`SeaSound.Sheltered` with `Muffle`'s gain and cutoff, a low-pass on those two voices).
+- Proved: `HutTests` (core, 20 seeds): every hut in the sizes asked, its inner edge where it was, no two roofs
+  touching; seed 1's six from 6.84 to 7.85 m across, eaves 2.18 to 2.31, peaks 5.18 to 5.58. `node tools/hut.mjs`
+  (hut 2, 7.39 m): walked in from 5 m out in 2.9 s of game time to the middle, the feet on the floor 0.1 m up, the
+  eyes 0.13 m under the lintel at the threshold; inside sheltered 0.98, the wind and rain -11.8 dB and cut above
+  480 Hz; sitting (eyes 0.80 m) and lying (0.42 m) inside; 6 s walking at the back wall stays inside (3.36 m from the
+  middle); walked out again. Films by day and at night with a second player's figure inside:
+  `docs/backlog/pictures/B234/hut-10h.mp4`, `hut-22h.mp4`; pictures before and after (outside, a figure in the doorway
+  for scale, the view inside to the door and the back) by day and night: `docs/backlog/pictures/B234/`. `tools/kit.mjs`:
+  every built thing from the kit.
+- Layers: lint; compile with the scene rebuilt; `HutTests`, `KitTests`; the hut's walk; the kit's check; the batch's
+  (below, with the frame rate inside and outside).
+- Not proved: two players inside together over the network (the films' second player is the other-player figure
+  stood inside, not a joined machine); the thatch lets no daylight through (the spec's "a little daylight through
+  it by day": the roof's shader casts a full shadow); the dimness inside is the scene's ambient light, not lit
+  through the doorway only. How it looks and sounds is the user's.
+- For the user: inside, the eyes clear the lintel by 0.13 m (a tall player does not have to duck): lower it?

@@ -505,6 +505,14 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke stands some 100 m over it day and night and leans with
   the wind, seen from about a kilometre (`Smoke.shader`); the fires show on the
   water (`Sea.shader`'s `_FireAt`);
+- the huts walked into (B234, `HutPlan`, core, `HutTests`): six, 6.5 to 8 m across, the wall 2.45 to 2.6 m, the
+  thatch resting on it with eaves over 2.1 m and the peak 5 to 6 m up, each hut's inner edge where the smaller huts'
+  was (their middles 12.5 to 13.5 m from the fire); a doorway 1 m wide and 1.85 m high over a plank threshold to a
+  floor of trodden earth 0.1 m up; solid at the wall (0.6 m through, so a long step never passes it) and the posts
+  only. Inside, all from the kit: the rafters under the thatch (lashed at the knee), a hearth ring (unlit), three
+  sleeping mats, a net and a bundle of flax hung from the rafters. `Village.Indoors(p)`: the wind and the rain are
+  12 dB quieter and dulled inside (`SeaSound.Sheltered`, `Muffle`'s gain and cutoff). `node tools/hut.mjs [--hour h]
+  [--film <folder>]` walks in, looks round, sits, lies, walks at the back wall and out;
 - solid to walk on and into; nobody lives there yet;
 - also by `Village`: the shrine at the top of the hill path (`Shrine`, B81; not under the village, its own
   object): a dry-stone platform 3.4 by 2.4 m and 0.55 m high with a standing stone, two carved posts and a
