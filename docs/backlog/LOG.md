@@ -7408,3 +7408,21 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: a curator's spec that sets one machine's hash beside the other's will always see a move; the
   kept file's first line names the commit it was made at, and is the one to bisect from.
 - For the user: none.
+
+## B226 A raft tied up when saved loads tied (2026-11-21, Done, the PC)
+- Did: each own raft in the save now keeps the dock post it is tied to and its line's length
+  (`SaveGame.OwnRaft.tiedTo`, -1 none, and `tieLength`; the save's version 16, an older save's own rafts load untied
+  as before); `OwnRafts.Saved` writes them and `OwnRafts.Load` ties the raft again after laying it. The main raft's
+  tie was already saved (version 3); B215's two moored rafts nobody has taken are moored again on a load as before.
+- Proved: `node tools/landing.mjs tied` (new): the player boards Own raft 2 at the dock, casts it off (it is theirs),
+  makes it fast again to post 2 on 1.99 m and steps ashore; saved; the raft laid 100 m off, untied; loaded. Before
+  (the same check on the code without the change): loaded "untied", 0.40 m from where it was saved, a minute later
+  still untied (0.25 m: the starting calm did not move it). After: loaded "tied to post 2 on 1.99 m", 0.27 m from
+  where it was saved, and a minute later still tied, resting again, 1.25 m from it (swinging on its line).
+  `SaveGameTests` (core, 7 passed): every version 1 to 16 loads to the same snapshot, version 16 with the own raft
+  tied to post 3 on 4.5 m, older ones untied.
+- Layers: lint; compile; `dotnet test core --filter SaveGameTests`; `landing.mjs tied` before and after; the batch's
+  (the Editor's `SaveTests`, two players: it touches saves).
+- Not proved: a joiner's raft tied by the joiner and saved by the host was not run on two machines (the tie is the
+  host's, `NetBoat`, so the host's save holds it; inferred).
+- For the user: none.

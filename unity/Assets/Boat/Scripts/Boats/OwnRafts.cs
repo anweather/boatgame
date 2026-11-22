@@ -1,4 +1,4 @@
-// A raft of one's own (B182; the debug panel's "a raft of my own", for playtests of two players apart): spare rafts, rigged and stowed until asked for. Two of them lie moored at the village dock from the start (B215, OwnRaftPlan.Moorings), resting cheaply on the water (Boat.Settle) until someone boards one, and cast off by a player who has none it becomes theirs. The host (or a lone player) gives each player the one that is theirs (OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on (OwnRaftPlan), and puts them aboard; asked again, it brings the same raft back. Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner.
+// A raft of one's own (B182; the debug panel's "a raft of my own", for playtests of two players apart): spare rafts, rigged and stowed until asked for. Two of them lie moored at the village dock from the start (B215, OwnRaftPlan.Moorings), resting cheaply on the water (Boat.Settle) until someone boards one, and cast off by a player who has none it becomes theirs. The host (or a lone player) gives each player the one that is theirs (OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on (OwnRaftPlan), and puts them aboard; asked again, it brings the same raft back. Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner and the dock post it is tied to (B226).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -178,7 +178,7 @@ public class OwnRafts : MonoBehaviour
         {
             var r = rafts[i];
             if (r == null || r.Stowed || Book.OwnerOf(i) == null) continue;
-            list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i), raft = i, at = r.transform.position, turn = r.transform.rotation });
+            list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i), raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = r.TiedTo != null ? r.TiedTo.Index : -1, tieLength = r.TieLength });
         }
         return list;
     }
@@ -193,6 +193,7 @@ public class OwnRafts : MonoBehaviour
                 if (o.raft < 0 || o.raft >= rafts.Length || rafts[o.raft] == null) continue;
                 Book.Set(o.raft, o.owner);
                 Lay(rafts[o.raft], o.at, o.turn);
+                rafts[o.raft].ShowTie(Bollard.At(o.tiedTo), o.tieLength);
             }
         foreach (int i in OwnRaftPlan.Moored) if (Book.OwnerOf(i) == null && moored) Moor(i);
     }

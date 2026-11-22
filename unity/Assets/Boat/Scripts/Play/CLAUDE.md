@@ -235,6 +235,8 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   - 15: which own raft you are aboard (B184, `SaveGame.aboardOwn`, and each of the crew's
     `CrewPlace.ownRaft`; -1 none): a load puts you back aboard it where you stood on its deck, as on the
     main raft (`node tools/landing.mjs own`).
+  - 16: the dock post each own raft is tied to and its line's length (B226, `SaveGame.OwnRaft.tiedTo`, -1
+    none, and `tieLength`): a raft tied up when saved loads tied (`node tools/landing.mjs tied`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

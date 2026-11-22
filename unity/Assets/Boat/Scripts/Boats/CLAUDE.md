@@ -135,7 +135,7 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
   slope (`Boat.Ride`, five heights a step), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
-  tied, empty and still. Only the host rests a boat (a copy is moved by the host). `landing.mjs moored`;
+  tied, empty and still. Only the host rests a boat (a copy is moved by the host). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `landing.mjs tied`). `landing.mjs moored`;
   `net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).
 - **Spares and stowing:** `Boat.Spare`, `HasSpare` (the raft starts with no
   spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.

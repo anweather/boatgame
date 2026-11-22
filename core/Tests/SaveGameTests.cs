@@ -146,7 +146,12 @@ public class SaveGameTests
         }
         if (version >= 7) n.Add("raftCloth", 1).Add("loomSince", LoomSince).Add("loomWoven", 5);
         if (version >= 12) n.Add("canoeLogs", 2).Add("canoeLumps", 3).Add("canoeLogsAt", CanoeLogsAt).Add("canoeLumpsAt", -1.0);
-        if (version >= 13) n.Add("ownRafts", new object[] { new Node().Add("owner", "client 1").Add("raft", 1).Add("at", V3(OwnRaftAt)).Add("turn", Q(PartTurn[0])) });
+        if (version >= 13)
+        {
+            var own = new Node().Add("owner", "client 1").Add("raft", 1).Add("at", V3(OwnRaftAt)).Add("turn", Q(PartTurn[0]));
+            if (version >= 16) own.Add("tiedTo", 3).Add("tieLength", 4.5f);
+            n.Add("ownRafts", new object[] { own });
+        }
         if (version >= 14) n.Add("rudder", 12.5f);
         if (version >= 15) n.Add("aboardOwn", 1);
         return Text(n);
@@ -213,7 +218,7 @@ public class SaveGameTests
             e.canoeLumps = 3;
             e.canoeLogsAt = CanoeLogsAt;
         }
-        if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0] });
+        if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0], tiedTo = version >= 16 ? 3 : -1, tieLength = version >= 16 ? 4.5f : 0f });
         if (version >= 14) e.rudder = 12.5f;
         if (version >= 15) e.aboardOwn = 1;
         e.loomSince = version >= 7 ? LoomSince : World;
