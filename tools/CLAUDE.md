@@ -112,6 +112,14 @@ starting and stopping it, the save folder and the build's settings.
 `--project-path`, so another open Editor is never sent a command. Still in
 shell: `release.sh`.
 
+## One tool driving the Editor (T37)
+
+`compile.mjs` and `build.mjs` write their pid to `unity/Temp/boat-driver.json` (`lib/driver.mjs`). A run that finds
+another's file whose node process still runs (a shell stopped under it, which does not stop the node it started)
+ends it and what it started, by its pid (`taskkill /T` on the PC), then goes on; the file goes when its tool ends. A
+build removes a stray `unity/Assets/Resources/PerformanceTestRunInfo.json` (an interrupted build's) before it starts
+and when it ends. `lib/driver.test.mjs`.
+
 ## The graphics lock (T07)
 
 The PC has two clones with an Editor each, sharing one graphics card, one save

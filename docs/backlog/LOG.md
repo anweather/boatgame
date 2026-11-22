@@ -7766,3 +7766,16 @@ entry is in `docs/backlog/README.md`.
   once" path (out of Play mode, scripted runs) bakes in the frame, which no player meets. Not moved.
 - Layers: lint; compile; the bench's arrival views twice for the forest; the batch's.
 - Not proved: what the home island's 17 ms frame was; arriving by the scripted run (it makes islands at once).
+
+## T37 The tools clean up after themselves (2026-11-21, Done)
+- Did: `compile.mjs` and `build.mjs` keep their pid in `unity/Temp/boat-driver.json` (`tools/lib/driver.mjs`); a run
+  that finds another one's still running (left by a stopped shell) ends it and its children by its pid, never by
+  name, and only when it is a node process started in the last 12 hours; a build removes a stray
+  `PerformanceTestRunInfo.json` (and its empty `Resources` folder) before it starts and when it ends.
+- Proved: each tool started detached (as a stopped shell leaves it) and then run again: the second compile ended
+  the first ("ending compile.mjs (pid 3240)"), compiled in 27 s, the first gone; the second build ended the first
+  and built ("Succeeded") in 23 s, the first gone; the tree clean after each (no run-info file, no driver file).
+  `driver.test.mjs`: a left node ended by its pid, nothing ended for its own, a dead, a foreign or an old file, the
+  run file and its folder removed (the tools' tests: all passed).
+- Layers: the tools' tests; the two runs above.
+- Not proved: on the Mac (`ps` and SIGTERM there; written, not run).
