@@ -7467,3 +7467,24 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint; the tools' tests. No game code changed.
 - Not proved: the rule reads text, not C#: an initializer with a lambda body in braces is not looked into.
 - For the user: none.
+
+## T31 A rebuilt scene draws the beach view as fast as the old one (2026-11-21, Done: not found at this tip, the PC)
+- Did: the spec is from T19's numbers (an older tip, the scene before T19 against its first rebuilds); the scene
+  before T19 cannot be built with today's code, so the question was put the way it can be asked now: does the order
+  the scene's objects load in still cost the graphics card at island-ashore? Built the batch's scene in four orders
+  (the ids as they are, and three others: the builder's id hash salted "s1", "s2", "s3", which reorders every object
+  in the file, 1527 lines each) and benched each build in turn, three rounds, 2560x1440, 20 s, the Editor idle.
+- Proved: the graphics card's time is the old scene's in every order: 2.01, 2.02, 2.01 ms (as built), 2.02 (s1),
+  1.99 to 2.00 (s2), 2.01 (s3), against T19's 2.00 for the scene before it and 2.08 to 2.09 for its rebuilds. The
+  frame rate: as built 294.4, 294.2, 293.4; s1 295.4, 295.6, 295.4; s2 297.7, 297.9, 297.6; s3 290.2, 290.8, 291.4.
+  Each order repeats within 0.4%; the four lie within 2.6% of each other, the difference in the frame's whole time
+  (3.36 to 3.45 ms) with the main thread (2.36 to 2.39) and the graphics card alike: not the card. Nothing to give the
+  scene: the fastest order is 1.3% faster on this one view, and taking it would renumber every object and move every
+  kept run (T19) for less than this machine's noise elsewhere.
+- Not proved: the 311 fps of the scene before T19 cannot be set beside today's (the game drew 294 here today with far
+  more on the island: B212's plants, B213's forest, B222's dock, B223's kit).
+- Layers: the frame rate (12 benches); compile and the scene rebuilt five times, the last as committed (no change).
+- Found on the way: a `TaskStop` of a shell script leaves its `node tools/compile.mjs`/`build.mjs` running, and the
+  next build then waits on the Editor for ever; kill the tool's node process too (`reopen.mjs restart` cleared it).
+  An interrupted build leaves `unity/Assets/Resources/PerformanceTestRunInfo.json` (the test framework's) in the tree.
+- For the user: none.
