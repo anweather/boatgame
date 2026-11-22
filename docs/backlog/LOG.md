@@ -7299,3 +7299,88 @@ entry is in `docs/backlog/README.md`.
 - Not proved: one run with the change, at one wave's phase; the failing phase was not forced (the run before the
   change, unchanged code, did not fail either). The slide or the fall that put the host in the water was not
   caught frame by frame: read from the once-a-second report.
+
+## B225 Hurried, the strokes' sound and the bailing follow the drawn pace (2026-11-21, Done, the Mac)
+
+- Did: B220's find. The oars' and paddles' dip and pull sounds now play from the stroke as it is drawn
+  (`Boat.ShownStroke`, in `DeedSound`), and the bucket's dip as one bails follows a bailing clock that falls behind
+  the hurried one as B220's strokes do (`Boat.ShownBailClock`, kept by `Hurry.Behind` in `Boat.KeepPace` with the
+  bilge's scoop period as its cycle) and catches up over half a second when the hurry ends. The bilge itself keeps
+  the world's pace. The task row and spec were made by this builder (the user's brief asked for it; the PC renumbered
+  its own B225 to B227).
+- Proved: `node tools/hurried-deeds.mjs` (new; seated, the game held at 4 times, the sound meter held off so no shot
+  is pruned, the played shots counted): the raft's oars 6 strokes drawn in 12.4 s against 22.3 in the live world, 12
+  dip sounds over the two sides, 1.00 a side to each stroke drawn (0.97 a second, as at once: 8 in 8.3 s); the
+  canoe's paddles 9 drawn, 37.2 live, 18 dips, 1.00; the canoe's bucket 10 dips as drawn in 12.3 s, 0.81 a second
+  (the plain pace 0.77, the live world 3.08). `--as-before` (the shown strokes and bailing kept on the live ones):
+  44 dips on the raft (3.6 a second) and the bucket 3.10 a second. Run again after the rebase: as meant.
+- Layers: lint; compile; the batch's (below). Not the frame rate: one float more a frame.
+- Not proved: how it sounds is the user's; no recording made. Two players hurried not run (B220's stage for it does
+  not work in the build); another player's bucket does not dip at all (it did not before).
+
+## B217 Hands ashore on what they carry (2026-11-21, Done, the Mac)
+
+- Did: ashore there is no hold of B208's kind (the loom and the canoe yard work by themselves): what the hands do
+  at the loom, the canoe yard, the log places and the mast is carry loose things (flax to the rack, timber and resin
+  to the yard, the raft's logs to their places, its mast and the village's new mast). My call: B217 is every loose
+  thing in hand. Before, the robot's hands went to a fixed place under a carried log or mast, 0.97 m from its
+  shoulders with arms of 0.53 m, and floated free with anything one-handed. Now every loose thing is carried where
+  the arms reach it (`LooseThings.Carry`: a log or mast across the chest, a one-handed thing at the side, a torch's
+  head up ahead; the village's new mast as a part), and each holding hand takes it at the point of its drawn surface
+  nearest to where the hand reaches from, low in front of its shoulder (`LooseGrips`, plain C# in the core: an axis
+  for every `LooseKind`, a new kind with none fails; `Loose.HandOn` the kind's length and thickness; a hauled timber
+  log at its held end). One's own body (the robot and the plain arms, ashore and aboard) and another player's
+  (`NetSailor`) place what they carry again after their eyes are set (`CarryMine`, `CarryFor`), so the hands are not
+  a frame behind. `LooseKind` moved into `LooseGrips.cs` for the core.
+- Proved: `node tools/hands-ashore.mjs` (new; begun wrecked, each wrist measured against the thing's drawn cylinders,
+  boxes and balls, not the code's grip; a point 1 m over the log's middle reads 0.800 m, its radius off): standing and
+  walking, every holding wrist at most 0.000 m from the raft's log (also carried to its place and laid there: 2 logs
+  laid, then 3), the raft's mast, flax, a rolled sail and resin in either hand; a torch 0.011, the mould 0.025, a
+  timber log hauled by its end 0.019, the village's new mast 0.000: "hands ashore: as meant". `LooseGripsTests` (core,
+  5). `carry.mjs` as meant (running with each 0.80 of empty, the log laid, the mast and flax let go near the feet),
+  `mast.mjs` as meant. Two players (`net.mjs <folder> 100 local ashore`, new, `NetAshoreHandsTest`): the joiner takes
+  up a log, the mould and the mast, stands, walks and stops; its body as the host sees it at most 0.00 m from each
+  over 14, 6 and 14 moments from a second after taking hold, and its own body the same.
+- Films from one's own eyes and beside, and the host's pictures of the joiner: `docs/backlog/pictures/B217/`
+  (`stills.jpg` a sheet of them).
+- Layers: lint; compile; core; the batch's (below). Not the frame rate: a loop over the loose things a frame each
+  body (about a hundred).
+- Not proved: how it looks is the user's. Carried things now sit lower and nearer (under the view looking ahead, as
+  B208's bucket); a log's carry is through the robot's forearms by a few cm. Swimming with a hauled timber log keeps
+  the stroke's hands. The side films for the log stand close and are crowded by it.
+- For the user: is carrying things out of one's own view (look down to see them) right, as the bucket already is?
+
+## T20 The core's quick run beside Unity's, measured again (2026-11-21, Done, the Mac)
+
+- Did: measured Unity again on the tip (`swell.mjs`, `glass.mjs` on the Mac) and wrote its numbers as `unityKept`
+  (`tools/lib/sailing.mjs`). The two scenes that stay apart are named in `docs/backlog/README.md`'s check layers with
+  their reason, and `sailing.mjs` marks their lines "named (T20)". Built before the curator's note dropping T20 from
+  the Mac's queue reached me; tools and docs only.
+- Proved: the core against today's Unity: the swell held within 20% at every heading but the roll on the quarter
+  (+32%) and astern (+24%) and the pitch abeam (+40%, its smallest number); the shape (roll abeam over ahead) 1.37
+  against Unity's 1.61, was 2.07. The calm: Unity 1.11, 0.49, 0.29, 0.25, 0.29, 0.20 m/s, the core 1.23, 0.63, 0.45,
+  0.34, 0.30, 0.22: the first 10 s and the last 20 within 15%, 10 to 40 s over by 29 to 55% (Unity's calm is the
+  glass skip point's own sea, a 1.56 m swell whose to and fro floors its tail; the core's the scripted run's 1.29 m).
+  The way before the wind: Unity now 0.97, 0.90, 0.89, 0.91 m/s (B112 had 1.09 to 1.01) and ends 31 to 37 degrees off
+  the wind, the core 1.12, 1.05, 1.13, 1.10 and 3 to 21 degrees: over by 15 to 27%. Tools' tests 103 passed.
+- Not proved: why Unity's raft goes slower before the wind than at B112 (not found; the player's place aboard since
+  B208 a guess). `QuickRunTests` keep the T16 numbers.
+- For the user: none.
+
+## Batch on the Mac: B225, B217 and T20 (2026-11-21, merged; all Done)
+
+- Stacked one commit a task on the tip, rebased over the PC's batch (B215 to B213, B227, 0.0.9; game code came in, the
+  Editor closed round the rebase and reopened) and the curator's grooming (docs).
+- The heavy layers, once on the whole: compile with the scene rebuilt (no change); the Editor's set (24 classes) all
+  passed; `dotnet test core` 490 passed and its long set 42 of 42 (24.5 min); lint no errors; the tools' tests 103
+  passed. The quick scripted run e46b1d6b317f, and the same e46b1d6b317f on the tip under the batch (4c26902, run
+  alone to judge it): the batch moves nothing in it; it moved from fc7f77145121 with the PC's batch (the new mast's
+  scene aground 3 s not 5, the storm's raft 4 m not 28, the run 10 s longer). The full run 40e3144a2b93, 0 errors, the
+  first crossing 6:08 and 640 m, the woven sail 125 m (was 126). Kept in `tools/tour.mac.txt`, `tour-quick.mac.txt`.
+  Two players: `net.mjs <folder> 30` (2 and 2, the raft at most 0.63 m apart, the rudder 35 on both) and `ashore`
+  (B217's entry).
+- Bisect: nothing failed.
+- Found on the way: a stray Unity on this clone (pid 91914, started 12:37, before this session) sits idle beside the
+  Editor; left alone. `git switch -c` at the same commit under the open Editor was used once (no file moved). The
+  Editor hung once on a scene rebuild after the PC's batch came in under it (the menu never answered; `reopen.mjs
+  restart` cleared it with SIGTERM).
