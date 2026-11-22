@@ -8191,3 +8191,31 @@ entry is in `docs/backlog/README.md`.
   `errors` FAIL 3 (one NullReferenceException as each Play mode begins). So the guards written before the fixes turned
   green with them: the proof they measure the problem, not the code.
 - Layers: lint; compile; build; the tools' tests (126); the guards above.
+
+## B239 The horizon clean behind near things (2026-11-22, Blocked, the Mac)
+
+- Did: tried to reproduce first, and found the `horizon` guard measuring its own noise, not the horizon. Its three
+  pictures were 45 frames apart with the sea's time running, so the whitecaps moved between them (without and without
+  again differed by 11 of 255 on average left of the figure), and its outline was "where the pictures differ by over
+  60", which leaves most of the figure's body in the ring it measures. Reworked the guard: the game's time stopped
+  (`Time.timeScale` 0) for each set of three pictures (after 90 frames running), the near thing's outline drawn from
+  the thing alone on magenta by a second camera, and the palm framed by where its trunk is drawn (its LOD's renderers'
+  bounds, not its transform), so it measures a player and a palm, at noon and at sunset.
+- Proved: on the tip (db688b4, shader unchanged) the reworked guard reads 0.06 of 255 at worst (a player at noon
+  0.00, at sunset 0.06; the palm 0.04 and 0.03; at most 16 of about 9500 ring pixels differ by more than 8), against
+  the old guard's 3.84 on the same tip. Held still, no muddy horizon round a player or a palm is seen in the Editor.
+  The draft fix (`task/mac-B91-B239-wip`, the sea looking sideways along the horizon for open sky) read 3.80 under the
+  old guard, the same as the tip: the old guard could not see it either way. Painting the haze's fall-back (flat fog
+  grey where a near thing covers the horizon's sky sample) magenta shows it is only a line a pixel or two high where a
+  trunk's or a hat's edge crosses the horizon (`docs/backlog/pictures/B239/haze-fallback-in-magenta.jpg`).
+- Layers: lint; the guard run on the tip, before and after its rework. No game code changed.
+- Not proved: the user's muddy horizon is not reproduced. Not tried: a build at Low detail (render scale 0.75), a
+  rocking camera aboard, another player's raft some 20 to 100 m off, three players online. The draft shader fix is
+  not merged (no measure shows it doing anything); it stays on `task/mac-B91-B239-wip`.
+- Pictures: `docs/backlog/pictures/B239/held-tip-with-without-heat.jpg` (the reworked guard on the tip: with,
+  without, heat; a player and a palm, noon and sunset), `old-guard-sea-moving.jpg` (the old guard's pictures: the
+  foam moved between them).
+- Found on the way: `golden.mjs take` stops on this Mac at `golden.py` (no numpy in the system python3); the pictures
+  are taken but not compared.
+- For the user: where and how did the horizon look muddy (aboard and rocking, a player on another raft, which
+  setting of Detail)? A screenshot would let the guard frame it.
