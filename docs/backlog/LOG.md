@@ -8610,3 +8610,16 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint, compile; the batch's.
 - Not proved: a night picture beside one from before (the code that draws it did not change; the golden views of the
   batch stand for it).
+
+## T45 The Editor tests leave the log clean: Destroy in edit mode (2026-11-22, Done)
+
+- Did: the building kit takes the collider off each part it makes through one new `BuildingKit.Drop`: `Destroy` in
+  Play mode as before, `DestroyImmediate` out of it (the Editor's tests build huts, racks and footings out of Play
+  mode, where `Destroy` logs "Destroy may not be called from edit mode"). The village's own non-solid parts use it
+  too. The second half of the spec was already so: `guards.mjs` clears the Editor's console before each guard and
+  the `errors` guard counts only what the guards' own runs logged (line 42 and 55 of `tools/guards.mjs`).
+- Proved: the console cleared, then the Editor's set (`tests.mjs`, 24 classes, all passed): no "Destroy may not be
+  called" in the console or the Editor's log; what is left is URP's own (Render Graph, `ReflectionProbeManager`,
+  `ZBinningJob`), which the guards leave out.
+- Layers: lint, compile, the Editor's set; the batch's.
+- Not proved: the 50 errors before the change were not counted again here (the Mac's batch 2 counted them).

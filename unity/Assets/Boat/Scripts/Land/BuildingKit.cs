@@ -162,7 +162,7 @@ public class BuildingKit : MonoBehaviour
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = "Panel";
-        Object.Destroy(go.GetComponent<Collider>());
+        Drop(go.GetComponent<Collider>());
         go.transform.SetParent(parent, false);
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = size;
@@ -198,7 +198,7 @@ public class BuildingKit : MonoBehaviour
             float a = (i + 0.3f * Seeded.Sine(seed * 53 + i)) / stones * Mathf.PI * 2f;
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "Footing stone";
-            Object.Destroy(go.GetComponent<Collider>());
+            Drop(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * reach, Quaternion.Euler(0f, a * Mathf.Rad2Deg * 1.7f, 0f));
             go.transform.localScale = new Vector3(0.3f, 0.18f, 0.25f) * (size * Mathf.Lerp(0.8f, 1.2f, Seeded.Sine(seed * 71 + i)));
@@ -207,11 +207,18 @@ public class BuildingKit : MonoBehaviour
         }
     }
 
+    public static void Drop(Object thing)
+    {
+        if (thing == null) return;
+        if (Application.isPlaying) Object.Destroy(thing);
+        else Object.DestroyImmediate(thing);
+    }
+
     static Transform Round(string name, Material m, Vector3 at, float thick, float length, Quaternion turn, Transform parent)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = name;
-        Object.Destroy(go.GetComponent<Collider>());
+        Drop(go.GetComponent<Collider>());
         go.transform.SetParent(parent, false);
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = new Vector3(thick, length * 0.5f, thick);

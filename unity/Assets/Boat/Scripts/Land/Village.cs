@@ -717,7 +717,7 @@ public class Village : MonoBehaviour
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = name;
-        if (!solid) Destroy(go.GetComponent<Collider>());
+        if (!solid) BuildingKit.Drop(go.GetComponent<Collider>());
         go.transform.SetParent(transform, false);
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = new Vector3(thickness, length * 0.5f, thickness);
