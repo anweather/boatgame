@@ -94,11 +94,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90 |  | `docs/backlog/B116-swell-under-a-calm.md` |
 | B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | ready | builder (pc) |  |  | `docs/backlog/B118-swell-crests-readable.md` |
 | B159 | A storm's own light: a cold colour grade and the near crests clear (the storm sea study) | S | ready | builder (pc) |  |  | `docs/backlog/B159-a-storm-s-own-light-a-cold-colour-grade.md` |
-| B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
-| B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (pc) | B157 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
-| B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | M | ready | builder (pc) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
-| B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (pc) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
-| B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
+| B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (mac) | B157 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
+| B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (mac) | B157 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
+| B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | M | ready | builder (mac) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
+| B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (mac) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
+| B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | B91 | The masthead pennant moves on every player's screen, not only the one sailing the raft (found by B87) | S | ready | builder (pc) |  |  | `docs/backlog/B91-pennant-for-the-crew.md` |
 | B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
 | B121 | No dark dashes on the glass near the horizon; stars as bright at the sides of a wide view (found by B90) | S | ready | builder (pc) |  |  | `docs/backlog/B121-glass-horizon-dashes.md` |
@@ -265,7 +265,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 |---|---|---|---|---|---|---|---|
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam - the Unity half: the whirlpools drawn and felt in play (its core part merged) | M | ready | builder (pc) | B157 |  | `docs/backlog/B162-whirlpools.md` |
-| B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (pc) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
+| B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (mac) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
 | W02 | The world wraps east to west - check in play that sailing past the edge wraps, and close it (its core part merged) | S | ready | builder (pc) |  |  | `docs/backlog/W02-the-world-wraps.md` |
 | B214 | Rocks on the forest island: boulders, outcrops, scree, stones in the stream (the user) | S | done | builder (mac) |  |  | `docs/backlog/B214-rocks-on-the-forest-island.md` |
 | B219 | No white streaks down the forest island cliffs (the user) | S | done | builder (pc) |  |  | `docs/backlog/B219-white-streaks-down-the-forest-cliffs.md` |
