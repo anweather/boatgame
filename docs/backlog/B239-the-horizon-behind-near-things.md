@@ -21,3 +21,7 @@ the far sea's blend, the fog, a blur or upscale) is taking the near thing's dept
 
 - The pictures before and after, and the check passing.
 - The check layers the change touches, and the frame rate within the 7% rule.
+
+## Lead (the Mac, 2026-11-22)
+
+When a near thing covers the horizon's sky sample, the sea shader falls back to flat fog grey.
