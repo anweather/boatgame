@@ -89,8 +89,7 @@ return (ok && spells.Count > 0 ? "1" : "0") + " " + w0.ToString("0.0", inv) + " 
     for (const l of filmSummary(readFileSync(path.join(filmAt, 'frames.csv'), 'utf8'))) console.log(l);
     const seen1 = (await r('var inv = System.Globalization.CultureInfo.InvariantCulture; int n = 0; float near = float.MaxValue, far = 0f; foreach (var kv in Lightning.Seen) { n += kv.Value.count; near = UnityEngine.Mathf.Min(near, kv.Value.distance); far = UnityEngine.Mathf.Max(far, kv.Value.distance); } return n + " " + (n > 0 ? near : 0f).ToString("0", inv) + " " + far.ToString("0", inv);')).split(' ').map(Number);
     console.log(`lightning while filming: ${seen1[0] - seen0[0]} flashes (all seen so far: ${seen1[1]} to ${seen1[2]} m off)`);
-    const flipped = (await r('return UnityEngine.SystemInfo.graphicsUVStartsAtTop ? "1" : "0";')) === '1';
-    console.log(execFileSync(here.python, [path.join(root, 'tools', 'reflect.py'), 'flash', filmAt, '0.394', ...(flipped ? ['flipped'] : [])], { encoding: 'utf8' }).trim());
+    console.log(execFileSync(here.python, [path.join(root, 'tools', 'reflect.py'), 'flash', filmAt, '0.394'], { encoding: 'utf8' }).trim());
     moments.length = 0;
   }
   const pictures = new Set(['coming', 'middle', 'back-coming', 'back']);

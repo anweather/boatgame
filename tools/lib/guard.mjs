@@ -66,7 +66,7 @@ export async function stop() {
 export function encode(frames, mp4, fps = 30) {
   const n = existsSync(frames) ? readdirSync(frames).filter((f) => /^f\d+\.jpg$/.test(f)).length : 0;
   if (!n) return null;
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(frames, 'f%04d.jpg'), '-vf', 'vflip', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', mp4], { stdio: 'inherit' });
+  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(frames, 'f%04d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', mp4], { stdio: 'inherit' });
   if (r.status !== 0) return null;
   rmSync(frames, { recursive: true, force: true });
   return mp4;

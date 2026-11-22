@@ -118,7 +118,7 @@ async function film(folder, seconds) {
   execFileSync(machine.python, ['-c', `import glob, os
 from PIL import Image
 fs = sorted(glob.glob(os.path.join(r"${each}", "s*.jpg")))
-for f in fs: Image.open(f).transpose(Image.FLIP_TOP_BOTTOM).save(f[:-4] + ".png")`], { stdio: 'ignore' });
+for f in fs: Image.open(f).save(f[:-4] + ".png")`], { stdio: 'ignore' });
   execFileSync(machine.python, [path.join(root, 'tools', 'sheet.py'), each], { stdio: 'ignore' });
   console.log(path.join(each, 'sheet.png'));
 }

@@ -32,7 +32,7 @@ const name = (hold) => hold.map((g) => g.toLowerCase()).join('+');
 
 async function encode(frames, mp4) {
   const shot = readdirSync(frames).filter((f) => /^f\d+\.jpg$/.test(f)).length;
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(Math.min(30, Math.max(1, shot / seconds)).toFixed(2)), '-i', path.join(frames, 'f%04d.jpg'), '-vf', process.platform === 'darwin' ? 'vflip' : 'null', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', mp4], { stdio: 'inherit' });
+  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(Math.min(30, Math.max(1, shot / seconds)).toFixed(2)), '-i', path.join(frames, 'f%04d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', mp4], { stdio: 'inherit' });
   if (r.status === 0) rmSync(frames, { recursive: true, force: true });
   return r.status === 0 ? mp4 : frames;
 }

@@ -285,8 +285,9 @@ prints `PASS` or `FAIL`, the number and the limit, and the time the set took; a 
 pictures) of itself in `<folder>/<guard>/`; `guards.json` there holds the results; it exits 1 on any failure. The
 Editor must be open; the build guards need `node tools/build.mjs` first. `lib/guard.mjs` is what they share (Play mode
 begun afresh, a film from one's own eyes or from a camera beside, another tool run as a guard), `lib/guard.test.mjs`
-their tests. Films are turned upright on the way to MP4 (`FrameMeter.Record`'s pictures come out upside down on the
-PC too, not only on the Mac).
+their tests. `FrameMeter.Record` turns its pictures the right way up itself where the graphics API captures them upside down
+(`SystemInfo.graphicsUVStartsAtTop`: Direct3D on the PC and Metal on the Mac; T47), so no tool turns a film, and
+`frames.csv`'s near, far and sky patches are where they say.
 
 | Guard | Task | The number (limit) |
 |---|---|---|

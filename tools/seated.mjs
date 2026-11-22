@@ -127,7 +127,7 @@ try {
     await ev(`var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; fm.Record(@"${frames}", 12f, 30f); return 1;`);
     await editor.until('return !UnityEngine.Object.FindFirstObjectByType<FrameMeter>().IsRecording;', { seconds: 400, what: 'the film finished' });
     const mp4 = path.join(out, 'seated-hurried.mp4');
-    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(frames, 'f%04d.jpg'), '-vf', process.platform === 'darwin' ? 'vflip' : 'null', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', mp4], { stdio: 'inherit' });
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(frames, 'f%04d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', mp4], { stdio: 'inherit' });
     console.log(r.status === 0 ? `    the film ${mp4} (${await ev('return string.Format(inv, "{0:0.00} times as fast", GameClock.Multiplier);')})` : '    ffmpeg failed: the frames are in ' + frames);
   }
 } catch (e) {

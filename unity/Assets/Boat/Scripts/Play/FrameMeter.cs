@@ -202,6 +202,18 @@ public class FrameMeter : MonoBehaviour
 
     public bool IsRecording { get; private set; }
 
+    static bool upsideDown => SystemInfo.graphicsUVStartsAtTop;
+
+    static void Upright(Unity.Collections.NativeArray<byte> px, int w, int h)
+    {
+        int row = w * 3;
+        for (int y = 0; y < h / 2; y++)
+        {
+            int a = y * row, b = (h - 1 - y) * row;
+            for (int i = 0; i < row; i++) (px[a + i], px[b + i]) = (px[b + i], px[a + i]);
+        }
+    }
+
     IEnumerator Recording(string folder, float seconds, float perSecond)
     {
         IsRecording = true;
@@ -225,6 +237,7 @@ public class FrameMeter : MonoBehaviour
             read.ReadPixels(new Rect(0, 0, w, h), 0, 0);
             RenderTexture.active = was;
             var px = read.GetPixelData<byte>(0);
+            if (upsideDown) Upright(px, w, h);
             float Patch(int x0, int y0, int x1, int y1)
             {
                 long sum = 0;
@@ -232,7 +245,6 @@ public class FrameMeter : MonoBehaviour
                     for (int x = x0; x < x1; x++) { int i = (y * w + x) * 3; sum += px[i] + px[i + 1] + px[i + 2]; }
                 return sum / (3f * (x1 - x0) * (y1 - y0));
             }
-            // (The capture is upside down on some graphics APIs: the patches are named by where they are in the file.)
             float t = Time.realtimeSinceStartup - from;
             var sea = Sea.Instance;
             rows.AppendLine(string.Format(inv, "{0},{1:0.0000},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.000},{7:0.00},{8:0.00},{9},{10:0.000}",
