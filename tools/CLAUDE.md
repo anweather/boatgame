@@ -32,7 +32,7 @@ The rest, each in its area's file:
 - `weather.mjs`, `pace.mjs`, `storm.mjs`, `tools/weather.cs`:
   `weather-and-storms.md`.
 - `sky.mjs`, `editview.mjs`, `fog.mjs`: `sky-and-light.md`.
-- `surf.mjs`, `lagoon.mjs`, `water.mjs`, `calm.mjs`, `swell.mjs`, `calm.cs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
+- `surf.mjs`, `lagoon.mjs`, `water.mjs`, `calm.mjs`, `swell.mjs`, `swell-lee.mjs`, `calm.cs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
   `surf.cs`: `sea-and-waves.md`.
 - `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`), `dock.mjs`, `aground.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `landing.mjs`, `washup.mjs`, `glass.mjs`, `skip.mjs` (the skip points in a high sea, B37): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.

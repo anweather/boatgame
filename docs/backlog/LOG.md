@@ -7704,3 +7704,16 @@ entry is in `docs/backlog/README.md`.
 - Bisect: nothing failed.
 - Found on the way: stopping a background bench chain (`TaskStop`) left nothing running this time, but a stale
   `unity/Builds/Windows-head` folder from an earlier batch would have swallowed a `mv` of the build into it.
+## B114 Islands bend the swell, the Unity half (2026-11-21, Done)
+- Did: the core's `SwellBend` wired into play: the sea finds the swell's islands near the view (every 2 s or 250 m),
+  the far swell's three waves are lower in an island's lee and two bent swells an island cross the open swell beside
+  and behind it, the same in what boats float on (`SeaWaves`' samples and `SeaSampler`'s packed waves) and in what is
+  drawn (`SeaWaves.hlsl`, the wave's tag in `_SeaWaveSetB.w`, the islands in `_SeaBend`).
+- Proved: `node tools/swell-lee.mjs --seconds 40` (seed 1, the swell 1.29 m and 101 m long, the home island 380 m
+  across it): the sea as boats float on it 2.40 m significant upswell in the open (4.8 km out), 0.56 m 1 km behind the
+  island in its lee (the swell's share 0.31 there), 1.97 m beside the lee where the bent swell crosses (crossing share
+  0.28); the core's table is `SwellBendTests`' (the core half). Pictures from 2 m over the water at the three places:
+  `docs/backlog/pictures/B114/` (stills show little: the raft's motion is the sign).
+- Layers: lint; compile; the sea shader compiles; the batch's (below).
+- Not proved: the open and the lee places are 6 km apart and the wind's sea is not the same at both (the swell
+  alone is not separated); `tools/float.cs` and the foam do not take the share (both in `sea-and-waves.md`).

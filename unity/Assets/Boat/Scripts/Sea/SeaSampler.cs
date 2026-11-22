@@ -119,7 +119,7 @@ public static class SeaSampler
     {
         Room(1);
         var waves = sea.Waves;
-        waves.Pack(a, b);
+        waves.Pack(a, b, new Vector2(place.x, place.z));
         var (ox, oz) = sea.Origin;
         float4 r = Point(a, b, waves.count, 4, new float2((float)(place.x - ox), (float)(place.z - oz)), sea.Rough(place), new float2((float)ox, (float)oz), BedAt(place), waves.SurfNow(sea.level));
         double world = GameClock.World;
@@ -133,7 +133,7 @@ public static class SeaSampler
         if (n <= 0) return;
         Room(n);
         var waves = sea.Waves;
-        waves.Pack(a, b);
+        waves.Pack(a, b, new Vector2(places[0].x, places[0].z));
         var (ox, oz) = sea.Origin;
         for (int i = 0; i < n; i++)
             at[i] = new float3((float)(places[i].x - ox), (float)(places[i].z - oz), sea.Rough(places[i]));

@@ -4,7 +4,6 @@
 // The sea's waves, the same maths as SeaWaves.cs (D3, D12). Sea.cs sets these globals every frame; each
 // wave's phase comes from the shared clock, worked out on the CPU in double precision, at the sea
 // mesh's place: points are measured from there (the mesh's own x and z), not from the world's middle.
-//   _SeaWaveSetA[i] = (dir.x, dir.z, k, a)      _SeaWaveSetB[i] = (Q, phase, omega, 0)
 #define SEA_MAX_WAVES 64
 float4 _SeaWaveSetA[SEA_MAX_WAVES];
 float4 _SeaWaveSetB[SEA_MAX_WAVES];
@@ -26,6 +25,49 @@ float4 _SeaStormsRect;  // corner x, z, 1 / side; 1 when there is one
 float4 _SeaRoughHere;   // the storm over the view
 float _SeaRoughBy9[9];  // how many times as high, for a storm 1 less than the view's .. 1 more, by quarters
 float4 _SeaOrigin;      // the sea mesh's place (x, z): the waves are measured from there
+float4 _SeaBend[6];
+
+float SeaBendLee(int i, float2 world)
+{
+    float4 P = _SeaBend[i * 2], Q = _SeaBend[i * 2 + 1];
+    if (Q.y < 0.5) return 1.0;
+    float2 d = world - P.xy;
+    if (dot(d, d) >= Q.x * Q.x) return 1.0;
+    float along = dot(d, Q.zw), across = abs(Q.z * d.y - Q.w * d.x);
+    float w = P.z, u = saturate(along / P.w);
+    float behind = smoothstep(-0.5 * w, 0.5 * w, along);
+    float shadow = w * (1.0 - 0.5 * u), edge = 0.4 * w + 0.15 * max(along, 0.0);
+    float inside = 1.0 - smoothstep(shadow - edge, shadow + edge, across);
+    return 1.0 - 0.85 * (1.0 - u * u) * behind * inside;
+}
+
+float SeaBendBent(int i, float side, float2 world)
+{
+    float4 P = _SeaBend[i * 2], Q = _SeaBend[i * 2 + 1];
+    if (Q.y < 0.5) return 0.0;
+    float2 d = world - P.xy;
+    float r2 = dot(d, d);
+    if (r2 >= Q.x * Q.x) return 0.0;
+    float along = dot(d, Q.zw), across = side * (Q.z * d.y - Q.w * d.x);
+    float r = sqrt(r2), w = P.z;
+    float angle = degrees(atan2(across, along));
+    float round = saturate((angle + 30.0) / 40.0) * 0.3 + saturate((angle - 10.0) / 30.0) * 0.7;
+    round *= 1.0 - saturate((angle - 110.0) / 40.0);
+    float reach = lerp(0.6 * P.w, Q.x, saturate(along / max(r, 1.0)));
+    float off = smoothstep(0.5 * w, w, r);
+    float fall = 1.0 / (1.0 + max(r - w, 0.0) / (4.0 * w));
+    float fade = 1.0 - smoothstep(0.5 * reach, reach, r);
+    return 0.5 * round * off * fall * fade;
+}
+
+float SeaShare(float tag, float2 world)
+{
+    if (tag < 0.5) return 1.0;
+    if (tag < 1.5) return SeaBendLee(0, world) * SeaBendLee(1, world) * SeaBendLee(2, world);
+    int n = (int)(tag + 0.5) - 2;
+    int island = n / 2;
+    return island < 3 ? SeaBendBent(island, (n & 1) == 0 ? 1.0 : -1.0, world) : 0.0;
+}
 
 float SeaStorm(float2 world)
 {
@@ -224,6 +266,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     offset = 0;
     float2 slope = 0;
     float jxx = 1, jzz = 1, jxz = 0;
+    float2 world = x0 + _SeaOrigin.xy;
     for (int i = 0; i < _SeaWaveCount; i++)
     {
         float4 A = _SeaWaveSetA[i];
@@ -232,7 +275,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
         float k = A.z;
         float wavelength = 6.2831853 / k;
         float fade = saturate((wavelength / spacing - 2.0) * 0.5);
-        float a = A.w * fade;
+        float a = A.w * fade * SeaShare(B.w, world);
         float q = B.x;
         float f = k * dot(d, x0) - B.y;
         float c = cos(f), s = sin(f);
@@ -266,8 +309,9 @@ float3 SeaLongSlope(float2 x0, float shortest)
     {
         float4 A = _SeaWaveSetA[i];
         if (A.z > 6.2831853 / shortest) continue;
-        slopeAndBend.xy += A.xy * A.w * A.z * cos(A.z * dot(A.xy, x0) - _SeaWaveSetB[i].y);
-        slopeAndBend.z += A.w * A.z * A.z;
+        float a = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy);
+        slopeAndBend.xy += A.xy * a * A.z * cos(A.z * dot(A.xy, x0) - _SeaWaveSetB[i].y);
+        slopeAndBend.z += a * A.z * A.z;
     }
     return slopeAndBend * SeaRough(x0 + _SeaOrigin.xy);
 }

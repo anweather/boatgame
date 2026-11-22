@@ -137,6 +137,21 @@ public sealed class SwellBend
 
     public static float BentWave(int island, float side) => 2f + 2f * island + (side > 0f ? 0f : 1f);
 
+    public bool Same(SwellBend other)
+    {
+        if (other == null || other.count != count || other.toward != toward) return false;
+        for (int i = 0; i < count; i++)
+            if (other.islands[i].centre != islands[i].centre || other.islands[i].width != islands[i].width) return false;
+        return true;
+    }
+
+    public void CopyFrom(SwellBend other)
+    {
+        toward = other.toward;
+        count = other.count;
+        for (int i = 0; i < count; i++) islands[i] = other.islands[i];
+    }
+
     public float Share(float tag, Vector2 world)
     {
         if (tag < 0.5f) return 1f;

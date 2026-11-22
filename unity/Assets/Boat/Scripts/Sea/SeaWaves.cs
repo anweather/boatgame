@@ -26,7 +26,7 @@ public sealed partial class SeaWaves
     /// The same: a boat must float on the water that's drawn (D3). Floating on fewer left the hull tens of
     /// centimetres off the surface.</summary>
     public const int MaxDrawn = 64, MaxWaves = 64;
-    const int SwellWaves = 3;
+    const int SwellWaves = 3 + SwellBend.MostIslands * 2;
     const float Gravity = 9.81f, FirstLength = 1.6f, BandRatio = 1.55f;
     public const float SetFirstLength = 80f, SetRatio = 1.13f, SetsFrom = 0.3f, SetsTaper = 0.12f, SetsWidth = 0.08f;
 
@@ -34,8 +34,13 @@ public sealed partial class SeaWaves
     public struct Wave
     {
         public Vector2 dir;
-        public float k, a, q, omega, phase0;
+        public float k, a, q, omega, phase0, tag;
     }
+
+    public SwellBend bend;
+    double atX, atZ;
+    readonly float[] shareNow = new float[MaxDrawn];
+    int shared;
 
     /// <summary>The waves the shader draws (<see cref="drawn"/> of them): the swell's, then the bank's highest
     /// first. The CPU floats boats on the first <see cref="count"/>.</summary>
@@ -236,6 +241,15 @@ public sealed partial class SeaWaves
             AddSwell(angle, weather.swellLength, a * 0.84f, Seeded.Unit(bankSeed, 99));
             AddSwell(angle + 6f, weather.swellLength * 1.12f, a * 0.42f, Seeded.Unit(bankSeed, 98));
             AddSwell(angle - 5f, weather.swellLength * 0.9f, a * 0.35f, Seeded.Unit(bankSeed, 97));
+            for (int i = 0; i < swellCount; i++) swell[i].tag = SwellBend.FarSwellWave;
+            if (bend != null)
+                for (int i = 0; i < bend.count; i++)
+                    for (int side = 1; side >= -1; side -= 2)
+                    {
+                        var way = SwellBend.BentToward(bend.toward, side);
+                        AddSwell(Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg, weather.swellLength, a * 0.84f, SwellBend.BentPhase(bend.islands[i], side) / 6.2831853f);
+                        swell[swellCount - 1].tag = SwellBend.BentWave(i, side);
+                    }
         }
 
         // The bank's waves, highest first.
@@ -255,6 +269,7 @@ public sealed partial class SeaWaves
         {
             waves[drawn] = swell[i];
             floatA[drawn++] = swell[i].a;
+            if (swell[i].tag > 1.5f) continue;
             steep += swell[i].a * swell[i].k * swell[i].a * swell[i].k;
             sumSq += swell[i].a * swell[i].a;
         }
@@ -277,13 +292,13 @@ public sealed partial class SeaWaves
         float weighed = 0f, periods = 0f;
         for (int i = 0; i < drawn; i++)
         {
-            float e = waves[i].a * waves[i].a;
+            float e = waves[i].tag > 1.5f ? 0f : waves[i].a * waves[i].a;
             weighed += e;
             periods += e * 2f * Mathf.PI / waves[i].omega;
         }
         meanPeriod = weighed > 1e-9f ? periods / weighed : Surf.FirstPeriod;
         meanToward = Vector2.zero;
-        for (int i = 0; i < drawn; i++) meanToward += waves[i].dir * (waves[i].a * waves[i].a);
+        for (int i = 0; i < drawn; i++) if (waves[i].tag < 1.5f) meanToward += waves[i].dir * (waves[i].a * waves[i].a);
         if (weighed > 1e-9f) meanToward /= weighed;
         // Sharpness: the same for every wave. Points crowd toward a crest by the sum of Q a k sin f, which
         // over so many waves is seldom far from nothing: Q makes three times its usual size the chop, so
@@ -299,7 +314,7 @@ public sealed partial class SeaWaves
     void AddSwell(float angle, float wavelength, float a, float phase)
     {
         float k = 2f * Mathf.PI / Mathf.Max(wavelength, 1f), r = angle * Mathf.Deg2Rad;
-        swell[swellCount++] = new Wave { dir = new Vector2(Mathf.Cos(r), Mathf.Sin(r)), k = k, a = a, omega = Mathf.Sqrt(Gravity * k), phase0 = phase * 6.2831853f };
+        swell[swellCount++] = new Wave { dir = new Vector2(Mathf.Cos(r), Mathf.Sin(r)), k = k, a = a, omega = Mathf.Sqrt(Gravity * k), phase0 = phase * 6.2831853f, tag = SwellBend.OrdinaryWave };
     }
 
     /// <summary>The sea a steady wind and swell would raise, all at once: for tests and a sea set by hand.</summary>
@@ -353,6 +368,8 @@ public sealed partial class SeaWaves
     /// so a long session and a far place keep their precision. Points are then measured from the origin.</summary>
     public void Advance(double time, double originX = 0.0, double originZ = 0.0)
     {
+        atX = originX;
+        atZ = originZ;
         for (int i = 0; i < drawn; i++)
         {
             ref var w = ref waves[i];
@@ -376,12 +393,34 @@ public sealed partial class SeaWaves
     /// <summary>Where the sea moves a point resting at x0 (measured from the origin), as an offset from it (x, height, z).</summary>
     public Vector3 Displacement(Vector2 x0)
     {
+        Shares(x0);
+        return Displaced(x0);
+    }
+
+    public float Share(int i, Vector2 world) => bend == null || i >= drawn || waves[i].tag < 0.5f ? 1f : bend.Share(waves[i].tag, world);
+
+    void Shares(Vector2 x0)
+    {
+        shared = 0;
+        if (bend == null) return;
+        var world = new Vector2((float)(atX + x0.x), (float)(atZ + x0.y));
+        for (int i = 0; i < count && waves[i].tag > 0.5f; i++)
+        {
+            shareNow[i] = bend.Share(waves[i].tag, world);
+            shared = i + 1;
+        }
+    }
+
+    float ShareNow(int i) => i < shared ? shareNow[i] : 1f;
+
+    Vector3 Displaced(Vector2 x0)
+    {
         Vector3 o = Vector3.zero;
         for (int i = 0; i < count; i++)
         {
             ref var w = ref waves[i];
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
-            float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i];
+            float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i] * ShareNow(i);
             o.x += w.q * a * w.dir.x * c;
             o.z += w.q * a * w.dir.y * c;
             o.y += a * s;
@@ -392,12 +431,13 @@ public sealed partial class SeaWaves
     /// <summary>The water's own velocity (its orbit) at the surface point that rests at x0.</summary>
     public Vector3 Velocity(Vector2 x0)
     {
+        Shares(x0);
         Vector3 v = Vector3.zero;
         for (int i = 0; i < count; i++)
         {
             ref var w = ref waves[i];
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
-            float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i];
+            float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i] * ShareNow(i);
             v.x += a * w.dir.x * w.omega * s;
             v.z += a * w.dir.y * w.omega * s;
             v.y -= a * w.omega * c;
@@ -414,9 +454,10 @@ public sealed partial class SeaWaves
     {
         Vector2 x0 = xz;
         Vector3 d = Vector3.zero;
+        Shares(xz);
         for (int i = 0; i < iterations; i++)
         {
-            d = Displacement(x0) * rough; // (every wave that many times as high there: Sea.Rough)
+            d = Displaced(x0) * rough;
             x0 = xz - new Vector2(d.x, d.z);
         }
         // The height and the velocity at the resting point, in one pass over the waves.
@@ -426,7 +467,7 @@ public sealed partial class SeaWaves
         {
             ref var w = ref waves[i];
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
-            float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i];
+            float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i] * ShareNow(i);
             height += a * s;
             v.x += a * w.dir.x * w.omega * s;
             v.z += a * w.dir.y * w.omega * s;

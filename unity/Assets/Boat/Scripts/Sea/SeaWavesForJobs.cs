@@ -7,12 +7,12 @@ public sealed partial class SeaWaves
         phaseA = (float)surfPhaseA, phaseB = (float)surfPhaseB, washA = (float)surfWashA, washB = (float)surfWashB, on = drawn > 0, toward = new Unity.Mathematics.float2(meanToward.x, meanToward.y),
     };
 
-    public void Pack(Unity.Collections.NativeArray<Unity.Mathematics.float4> a, Unity.Collections.NativeArray<Unity.Mathematics.float4> b)
+    public void Pack(Unity.Collections.NativeArray<Unity.Mathematics.float4> a, Unity.Collections.NativeArray<Unity.Mathematics.float4> b, UnityEngine.Vector2 world)
     {
         for (int i = 0; i < count; i++)
         {
             ref var w = ref waves[i];
-            a[i] = new Unity.Mathematics.float4(w.dir.x, w.dir.y, w.k, floatA[i]);
+            a[i] = new Unity.Mathematics.float4(w.dir.x, w.dir.y, w.k, floatA[i] * Share(i, world));
             b[i] = new Unity.Mathematics.float4(w.q, phase[i], w.omega, 0f);
         }
     }

@@ -167,6 +167,29 @@ public class Sea : MonoBehaviour, ISeaSurface
     // they are felt. A few long waves of "more wind, less wind" fixed by the seed, on the shared clock:
     // the same gust for every player, and the same in the shader (dark ruffled patches).
     readonly WindGusts windGusts = new WindGusts();
+    readonly SwellBend bend = new SwellBend(), bendFound = new SwellBend();
+    readonly float[] bendPacked = new float[SwellBend.MostIslands * SwellBend.NumbersPerIsland * 4];
+    readonly Vector4[] bendShown = new Vector4[SwellBend.MostIslands * SwellBend.NumbersPerIsland];
+    static readonly int BendId = Shader.PropertyToID("_SeaBend");
+    double bendLooked = double.NegativeInfinity;
+    Vector2 bendView = new(float.MaxValue, float.MaxValue);
+    public const float BendLooksEvery = 2f, BendLooksPast = 250f;
+
+    public SwellBend Bend => bend;
+
+    void FindBend(Camera cam)
+    {
+        if (cam == null) return;
+        var view = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        double now = GameClock.World;
+        if (now - bendLooked < BendLooksEvery && (view - bendView).sqrMagnitude < BendLooksPast * BendLooksPast && bendView.x != float.MaxValue) return;
+        bendLooked = now;
+        bendView = view;
+        var isles = Islands.Instance;
+        bendFound.Find(isles != null ? isles.seed : seed, view, weather.swellToward);
+        if (!bend.Same(bendFound)) bend.CopyFrom(bendFound);
+        waves.bend = weather.swellHeight > 0.01f && !flat ? bend : null;
+    }
     Vector4[] gust => windGusts.waves;
     double gustsAt = double.NaN;
 
@@ -307,6 +330,7 @@ public class Sea : MonoBehaviour, ISeaSurface
     {
         using var cost = Cost.Of("Sea.Update");
         Instance = this;
+        FindBend(ViewCamera());
         Follow(ViewCamera());
         Publish();
     }
@@ -334,7 +358,7 @@ public class Sea : MonoBehaviour, ISeaSurface
             {
                 var wave = w.waves[i];
                 waveA[i] = new Vector4(wave.dir.x, wave.dir.y, wave.k, wave.a);
-                waveB[i] = new Vector4(wave.q, w.phase[i], wave.omega, 0f);
+                waveB[i] = new Vector4(wave.q, w.phase[i], wave.omega, wave.tag);
             }
             else
             {
@@ -344,6 +368,10 @@ public class Sea : MonoBehaviour, ISeaSurface
         }
         Shader.SetGlobalVectorArray(WaveAId, waveA);
         Shader.SetGlobalVectorArray(WaveBId, waveB);
+        if (w.bend != null) w.bend.Pack(bendPacked);
+        else System.Array.Clear(bendPacked, 0, bendPacked.Length);
+        for (int i = 0; i < bendShown.Length; i++) bendShown[i] = new Vector4(bendPacked[i * 4], bendPacked[i * 4 + 1], bendPacked[i * 4 + 2], bendPacked[i * 4 + 3]);
+        Shader.SetGlobalVectorArray(BendId, bendShown);
         Shader.SetGlobalInt(CountId, w.drawn);
         Shader.SetGlobalVector(OriginId, new Vector4((float)originX, (float)originZ, 0f, 0f));
         Shader.SetGlobalFloat(LevelId, level);

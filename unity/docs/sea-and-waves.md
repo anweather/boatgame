@@ -256,45 +256,24 @@ built yet** (below).
   unchanged beyond, the dial at 0, the swell's surface in the lee, beside it
   and in the open, and the same seed the same numbers.
 
-### The Unity part (to build: the rest of B114, on a Unity machine)
+### The Unity part (B114, built on the PC)
 
-The drawn and the floated sea must agree (`tools/float.cs`), so the CPU and
-every shader that sums the waves take the same share for each wave, worked
-out at the same point (the wave's resting point x0, in the world: x0 +
-`_SeaOrigin`, as `SeaRough`):
-
-1. **`SeaWaves`:** after the three far-swell waves, add 2 a kept island (the
-   main swell's k and omega, `BentToward(toward, side)`, `phase0` =
-   `BentPhase`, a = the main swell's whole a, 0.5 x `swellHeight`; the share
-   scales it), taken from the bank's room (`room` and `floatRoom` less 2 an
-   island). Give each wave its tag (a new `tag` in `Wave`, or a parallel
-   array). `Displacement`, `Velocity` and `Sample` multiply each wave's a by
-   `Share(tag, x0 + origin)` (worked out once a place and a pass, not once a
-   wave: the lee once, each bent wave once). `FloatedHeight` and
-   `SignificantHeight` stay the open sea's (the view's share can scale them).
-2. **`SeaSampler.Point`** (Burst): the same: the kept islands' 8 numbers each
-   (`Pack`) in a `NativeArray<float>` or a small struct, the lee and the bent
-   shares worked out with `math` (or `Mathf` as Burst allows) at x0 + origin
-   each pass, times each wave's a by its tag.
-3. **`Sea.Publish`:** `_SeaWaveSetB[i].w` = the wave's tag; `_SeaSwellBend`
-   (float4[6]) = `Pack`'s numbers as 3 pairs ((centre x, z, half-width, lee),
-   (reach, kept 1/0, toward x, z)); `Find` again when the view has moved
-   500 m or the swell turned 1 degree.
-4. **`SeaWaves.hlsl`:** `SwellLee(float2 world)` and `SwellBent(int island,
-   float side, float2 world)`, line for line as `SwellBend.Lee` and `Bent`
-   (smoothstep is the same as `Mathf.SmoothStep` on 0..1 with the
-   `InverseLerp` in front); `SwellShare(float tag, float2 world)` as `Share`.
-   In `SeaDisplace` and `SeaLongSlope`, `a *= SwellShare(B.w, x0 +
-   _SeaOrigin.xy)` per wave (work the lee and the 6 bent shares out once
-   before the loop). `SeaFoam.compute` (its own copy of the wave sums) the
-   same, or its foam will show the open swell's folds in the lee.
-5. **`tools/float.cs`:** its own sum of the drawn waves must take the share
-   too (`wave.a * sea.Bend.Share(tag, x0 + surface xz)`), and add a line in the
-   lee and beside an island, or it still passes only in the open.
-6. **Look and cost:** pictures from the raft in the lee, in the crossing seas
-   and in the open (`tools/swell.mjs` with a place); the frame rate on the sea
-   and island views (the 7% rule): the shader's extra is about 30 flops a
-   vertex for 3 islands, and 6 more waves out of the 64.
+- **`Sea.FindBend`:** `SwellBend.Find` again every `BendLooksEvery` (2 s of the world's clock) or when the view
+  has moved `BendLooksPast` (250 m); the swell's islands are handed to `SeaWaves.bend` (none when the swell is
+  under 1 cm or the sea is flat). `Sea.Bend` is what was found.
+- **`SeaWaves`:** each wave has a `tag`; after the three far-swell waves (tag 1) two a kept island (tags 2 and up:
+  the main swell's length, `BentToward`, `BentPhase`, its whole a) come out of the bank's room. `Displacement`,
+  `Velocity` and `Sample` take each tagged wave's a times its share at the place (`Share`, worked out once a
+  place and a pass). The significant height, mean period and way leave the bent waves out (the open sea's).
+- **Floating** (`SeaSampler`): the waves are packed with each tagged wave's share at the boat's first point
+  (a hull's points are a few metres apart; the lee changes over hundreds).
+- **Drawn:** `_SeaWaveSetB[i].w` is the tag and `_SeaBend` (float4[6]) the islands (`Pack`); `SeaWaves.hlsl`'s
+  `SeaShare` is `Share` line for line, in `SeaDisplace` and `SeaLongSlope`. `SeaFoam.compute` sums the swell at
+  its full height (it barely folds anywhere: no foam to differ in the lee).
+- **Not taken in:** `tools/float.cs` still sums the waves without the share (it checks the open sea).
+- `node tools/swell-lee.mjs [--seconds 60] [--pictures <folder>]` (Play mode): the sea's height as boats float on
+  it, sampled at the open sea upswell, in the home island's lee and where the bent swell crosses beside it, with
+  the core's shares there.
 
 ## A storm's swell comes first (B115)
 
