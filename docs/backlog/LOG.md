@@ -8313,3 +8313,131 @@ entry is in `docs/backlog/README.md`.
   task (all three touch where the body is, B241 alone where the feet are). Kept runs re-recorded.
 - Not run: the guards as a set (only `body` and `horizon`), the golden views (`golden.py` needs numpy, not on this
   Mac), frame rate (no drawing changed beyond a few small meshes per body).
+## B247 A bigger, faster ship: three masts (2026-11-22, Done, the PC)
+
+- Did: `BoatDesign.Ship`, a planked hull 20 m by 5.5 m, 1.25 m deep with a deck 0.45 m under the gunwale
+  (`deckBelow`, the crew's floor and the handles'), 14 t ballasted low, a 1.3 m keel, three masts 6 m apart
+  (`masts`, `mastSpread`) and 300 m2 of square sail, all in the kit's looks (planks, sealed wood, the kit's sail and
+  rope). The sail's physics is one `Sail` of the whole area at the middle mast; the fore and mizzen rigs are copies of
+  its look (`Boat.OtherRigs`, `FollowRigs`), each sail a third of the area. One sheet and one halyard work all three.
+  In the scene stowed (`OwnRafts.ship`, shared by `NetBoat` like the raft); the Debug page's "A ship by the dock" lays it
+  off the dock's head on water 2.5 m deep over its keel and boards you (`OwnRafts.ShipForMe`, `OwnRaftPlan.ShipOff`).
+  The bell's list (`OwnRafts.Brings`) has the ship first behind `OwnRafts.ShipUnlocked`, off by default: the berth is
+  made for a raft and too small for it. `net.mjs <folder> 120 local ship` (`NetShipTest`).
+- Proved: the speeds (`polar.mjs Ship|Raft|Canoe --wind 2 --seconds 120`): in a fresh wind the ship 7.0 to 9.3 knots
+  (9.3 across the wind, 8.1 to 8.8 broad and running), the raft 4.0 to 4.7, the canoe 1.8 to 4.0: about twice the
+  raft. In a strong wind (level 3, the design before the deck) 8.9 to 17.4 knots (17.0 across, 17.3 to 17.4 broad,
+  14.2 dead before it), heeling to 16 degrees and shipping at most 3%. The forest island's 6 km: about 22 minutes
+  across a fresh wind, 25 running; about 12 across a strong one and 14 running. Two players (`net.mjs ... 120 local
+  ship`, at the ship's first commit): at 208 moments of the shared clock, laid on both at 207, at most 1.08 m apart,
+  both players aboard it on both machines at 207, under sail at 195 at 5.12 m/s (10 knots) over the second half.
+  `OwnRaftTests.TheShipLiesOffTheDockHeadOnWaterDeepEnoughForItsKeel` (core). Films: `pictures/B247/ship-beside.mp4`
+  (12 s from a camera 30 m off its quarter, 500 m off the village in a fresh wind) and `ship-eyes.mp4` (8 s from
+  the deck), with a still of each (`ship-beside.jpg`, `ship-from-the-deck.jpg`).
+- Found and mended in the task (its own commit): standing in the bottom by the waterline and below the high ends, one
+  saw the sea inside the hull past the lid's mask; a deck and 0.2 m of sheer (0.6 before) mend it. With 1 m sides it
+  swamped across a strong wind; with 1.25 m it does not.
+- Layers: the batch's (below); lint; the core's `OwnRaftTests`; the tools' tests.
+- Not proved: the spec's 5 to 10 minutes to the forest island in a fair wind: the physics gives about 22 minutes in a
+  fresh wind and 12 in a strong one (faster than the wind across it in a fresh wind would need a hull with no skin
+  friction). Each mast's own sail and sheet worked by its own player (one sheet and one halyard work the three: three
+  sails each its own `Sail` reach into `BoatStep`, the core and `NetBoat`); a big tiller (the tiller is the design's,
+  scaled by `HandleSize`, at most 1.6); the ship is not saved; four walking its deck (room is there, not tried with
+  four players); how it looks and sails, by eye.
+- Found on the way: the polar autopilot's 40 to 70 degrees is a poor test of a square-rigger (leeway 30 degrees).
+- For the user: is "a fair wind" a fresh wind (level 2: about 22 min to the forest island) or a strong one (about 12)?
+  Faster than that needs a speed the sails and hull cannot give honestly: a knob for it?
+
+## B253 An autopilot peg by the tiller (2026-11-22, Done, the PC)
+
+- Did: a peg on the stern by the tiller of every boat with a sail (`Grip.Peg`, a handle, D7; its own mark in the
+  ring). Taken, it lashes the tiller (a rope from the peg to the tiller shows, on every machine) and the boat holds the
+  compass heading it had: `Boat.HoldPeg` puts the tiller over by `PegPlan.Steer` and trims every sail to
+  `Helm.BestSheet`, on the host. It lets go with a wooden knock (and a word on the debug panel) when taken again, when a
+  hand takes the tiller, or with land within 100 m (`PegPlan.LandNear`, once a second). A joiner's taking goes to the
+  host (`NetBoat.AskPeg`); the lashing is shared (`pegged`).
+- Proved (`node tools/peg.mjs --film pictures/B253`): the raft in the open sea in a fresh wind, 172 degrees off the
+  wind, pegged at 212.5 degrees; five minutes while the player walked the deck fore and aft: at most 9.7 degrees off
+  its heading, 2.8 on the average; the tiller taken: it let go; taken again: lashed; once more: let go; laid 60 m off
+  the dock head heading in: it let go at once (land within 100 m, the nearest 64 m off). `PegTests` (core). Film:
+  `pictures/B253/peg-eyes.mp4` (a frame every 2 s of play, through the whole run).
+- Layers: the batch's; lint; the core's `PegTests`; the Editor's `MarksTests` (failed first: the peg shared the
+  tiller's mark; mended in its own commit).
+- Not proved: two players with the peg (the batch's two players do not take it; its sharing is by `NetBoat` as the
+  sheet's is); the ship pegged; how the peg looks.
+- For the user: a word on the screen when it lets go near land? (Only the knock and the debug panel now: no words
+  outside the menu and the panel.)
+
+## B254 The world's own switches: a gong, a storm shrine, a calm stone (2026-11-22, Done, the PC)
+
+- Did: built from the kit by `Village.Switches`, each worked with an empty hand like the dock's bell (`WorldSwitch`):
+  a wooden gong hung between two lashed posts beside the fire moves the day on to the next of dawn, noon, dusk, night
+  (`SwitchPlan`, core); on the hill 3.6 m either side of the shrine, an offering bowl on a post in a ring of stones
+  calls the seed's next storm here in ten minutes, its signs as any storm's (`WeatherAhead.StormIn`), and a great calm
+  stone sends it on (the next calm here in a minute). What they do is `WorldDeeds`; the Debug page's time rows and
+  "A storm in 10 minutes" call it, and it gains "Send the storm on" (a joiner's deed goes to the host,
+  `NetWorld.DeedRpc`, where before a joiner's time rows moved only its own sky). The host does it; a crew member's
+  stroke goes to the host (`NetWorld.SwitchRpc`) and every machine hears it (`SwitchSoundRpc`).
+- Found: the home waters have no storm of their own (`homeShare` 0): the Debug page's "A storm in 10 minutes" at the
+  village said "no storm in the next 48 hours" and nothing came. An offering now opens the home waters to storms
+  (`homeShare` 1, as the docs foresaw "a story's storm could raise it later") and the calm stone closes them.
+- Proved (`node tools/switches.mjs --film pictures/B254`): the gong struck four times from 03:00: 06:05, 12:05, 18:35,
+  23:05; the offering, the nearest storm 17.8 km off: 5 min on 8.3 km (a storm on the horizon), 9 min on 1.3 km, 10.5
+  min on 0.7 km with 0.58 of a storm overhead; the calm stone, 90 s on: wind level 0, no storm overhead; the Debug
+  page's "Time: noon" 12:03, "A storm in 10 minutes" 10.5 min on 0.51 overhead, "Send the storm on" wind 0; each
+  switch heard once a stroke; no errors. `SwitchTests` (core). Pictures: `pictures/B254/sheet.jpg` (the gong at
+  dawn, noon, dusk and night; the storm called, at 5, 9 and 10.5 minutes; the calm stone).
+- Layers: the batch's; lint; the core's `SwitchTests` and the core's weather tests (the long set too).
+- Not proved: two players working them (the batch's two players do not; the sharing is through the host's pace and
+  hour, as the Debug page's always was, and two RPCs); the wind under the storm on the hilltop stays at level 2.9
+  (the home waters' wind is eased, `Storms.Calmed`); a film of each in motion (stills only).
+- For the user: the gong's "night" is 23:00 and its dawn 06:00, the Debug page's hours; and the calm stone also ends
+  the home waters' storms for good until the next offering: as meant?
+
+## T47 Films the right way up from every tool (2026-11-22, Done, the PC)
+
+- Did: `FrameMeter.Record` turns its pictures upright itself where the capture comes upside down
+  (`SystemInfo.graphicsUVStartsAtTop`), so `frames.csv`'s near, far and sky patches are where they say; the turns in
+  `lib/guard.mjs`, `hands.mjs`, `hands-ashore.mjs`, `seated.mjs`, `storm.mjs` and `calm.mjs` are gone.
+- Proved: `film.mjs` (3 s): upright, the near patch 41 and the sky 124 (before T47 they read the other way on the
+  PC); `hands.mjs --film`: each hold's films from one's own eyes and from beside upright
+  (`pictures/T47/hands-mjs-frames.jpg`); the batch's guard films and two players' pictures upright (below). The tools
+  that capture with `ScreenCapture.CaptureScreenshotAsTexture` (bell, hop, sand, peg, ...) were upright already.
+- Layers: lint; the tools' tests (126); the batch's.
+- Not proved: on the Mac (Metal); `storm.mjs`, `calm.mjs`, `seated.mjs`, `hands-ashore.mjs`, `hurry-film.mjs` and
+  `crossing.mjs` films not run (they use the same recorder).
+
+## Batch on the PC: B247, B253, B254, T47 (2026-11-22, merged; all Done)
+
+- Stacked on 0fba468 (the Mac's horizon guard and B241 taken came in before the checks; tools only): B247 the ship,
+  B253 the peg, B254 the switches, T47 the films, B247's deck (its own commit) and B253's mark (its own commit, the
+  Editor's `MarksTests` having failed on the peg sharing the tiller's mark).
+- Layers: compile with the scene rebuilt; the Editor's set (`tests.mjs`, 24 classes) all passed after the mark; `dotnet test
+  core` 493 passed, its long set 55 passed (24 min); lint; the tools' tests 126.
+- The quick scripted run: 4840ce6dbbe8, the tip's to the bit. The full run moved: a550ef5547e4 (the tip, run at the
+  start of the batch) to c5f76504528e, the same on a second run of the head's build (so not noise); the first
+  crossing 6 min 11 s (6 min 09 s), the storm scenes and the swim moved as chaotic scenes do.
+- Bisect (`stack.mjs bisect 0fba468 --unity` with the full run's hash): B247 alone gives the tip's a550ef5547e4; B253
+  (the peg) is the first that moves it. With the peg's handle switched off at the head (`SetActive(false)`, not kept)
+  the full run is a550ef5547e4 again, and no PEG line is in the run's log: the peg is never taken. So the move is a
+  new handle on the raft's stern that the scripted player's eye can now rest on (`Sailor.FindLookingAt`; a loose thing
+  is not taken while a handle is looked at more squarely, `LooseThings`), so a scene's player does a thing a moment
+  differently and the chaotic scenes move. Understood; the PC's kept full run re-recorded as c5f76504528e.
+- Two players (`net.mjs <folder> 30`): 20 moments, the raft at most 0.55 m apart, 2 and 2 players, the rudder 35 on
+  both. The ship with two players (`net.mjs ... 120 local ship`): B247's entry.
+- The guards (`guards.mjs`, 22 min 42 s): 10 passed, 4 failed. At the tip `body` (0.246 m, limit 0.03) and `errors`
+  (11, every one `Sky.NightSky`'s NullReferenceException as a Play mode begins, the tip's own) fail as before;
+  `castle` failed on that same error in its console check (13 checks met, 1 not), not on the castle; `jump` failed
+  once at 1.46 m (limit 1.5: the jump meant for "about 0.6 m deep" came down in 1.46 m and went over; on the reruns it came down in 1.03 m on its feet) and passed twice after at the head (1.56,
+  1.55 m): it sits on its limit. `horizon` passed (0.093 of 255), with the Mac's new guard. Their films are upright
+  (T47).
+- The golden views: all 24 still wait for the user's approval, so none can move against one. Not compared
+  with a take of the tip (no time left in the batch): the views that could have moved are the village hill (the storm
+  shrine's bowl and the calm stone 3.6 m either side of the shrine) and a view of the village by the fire (the gong);
+  the ship is stowed, the peg is small. The take is in the batch's scratch folder, not kept.
+- Frame rate: a build of the tip (d313722) and of the head benched in turn, the Editor closed, 2560x1440, 20 s a view,
+  once each: every view within 3.4% (reef-under 239.7 to 231.5, the most below; island 154.0 to 150.6, fair-sea
+  185.0 to 179.9, village-night 218.2 to 213.9, dock-night 192.6 to 188.6, castles 182.0 to 181.7).
+- Found on the way: the `jump` guard's shallow jump lands anywhere from 1.0 to 1.5 m deep run to run, so the guard
+  fails now and then at its limit (worth a task: a steadier place, or a margin); the `castle` guard fails on any
+  error in the console, so the tip's `Sky.NightSky` NullReferenceException at each Play mode's start fails it too.
