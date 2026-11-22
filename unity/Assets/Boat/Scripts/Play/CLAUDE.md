@@ -41,8 +41,13 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **Jumping** (B79): Space at a boat's edge looks `jumpReach` (3.5 m) ahead; with a
   dock, the shore or another boat there it is a real jump (`Sailor.JumpOff`: up at
   `jumpSpeed`, out at the speed that brings the feet down 0.5 m onto it, at most 1.6
-  times `jumpOut`, with the boat's own motion), and only open water ahead gives a
-  dive. Walking off the edge into a dock higher than 0.4 m stops at the edge. Space
+  times `jumpOut`, with the boat's own motion). Open water ahead (B240, the user): a jump always goes over;
+  where the water is `DiveDeep` (1.5 m) deep or more from 1 to 3 m out it is a dive (`DeepEnoughToDive`), else an
+  ordinary hop down onto the bottom 1.4 m out, on your feet (`Bottom`). Walking never takes you over: the deck's
+  edge holds you (B240: the old walk-off after 0.3 s pushing at the edge is gone), and a deck tipping in a swell
+  slides you to the edge, not over, unless it tips past `TippedOffFrom` (0.8, about 53 degrees); only a jump or a
+  gust with empty hands (B103) takes you over. `node tools/hop.mjs [--film <folder>]`: a dive in deep water, a hop
+  onto the dock, into the shallows and onto the beach, and 20 s walking hard at the edge in a swell. Space
   on the ground with a boat's deck ahead (the way you move, or face) jumps for its
   deck; a jump that comes down on any boat's deck is aboard it (`Board`). In the air
   the way and speed are kept from the take-off (no steering), feet up to `scramble`

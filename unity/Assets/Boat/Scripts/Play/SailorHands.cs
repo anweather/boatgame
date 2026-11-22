@@ -98,7 +98,7 @@ public partial class Sailor
             Sliding = true;
             feet += slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * GameClock.Step);
             bool past = Mathf.Abs(feet.x) > half || Mathf.Abs(feet.z) > d.length * 0.42f;
-            if (past && steep > slipAt + (d.awash ? 0f : 0.14f))
+            if (past && steep > Mathf.Max(slipAt + (d.awash ? 0f : 0.14f), TippedOffFrom))
             {
                 Sliding = false;
                 Overboard = GameClock.Time;
@@ -106,32 +106,10 @@ public partial class Sailor
                 return;
             }
         }
-        float end = d.length * 0.42f;
-        var over = new Vector3(Mathf.Abs(feet.x) >= half - 0.005f && walked.x * feet.x > 0f ? Mathf.Sign(feet.x) : 0f, 0f,
-            Mathf.Abs(feet.z) >= end - 0.005f && walked.z * feet.z > 0f ? Mathf.Sign(feet.z) : 0f);
-        edgePush = over != Vector3.zero && move.magnitude > 0.5f ? edgePush + GameClock.Step : 0f;
-        if (edgePush > 0.3f)
-        {
-            edgePush = 0f;
-            var from = boat.transform.TransformPoint(feet);
-            var beyond = Ahead(from, boat.transform.TransformDirection(over), boat, true, out var to, out _);
-            if (beyond == Beyond.Water)
-            {
-                Leap(over, Running && Carrying == 0);
-                return;
-            }
-            if (to.y - from.y < 0.4f)
-            {
-                Leap(over, false);
-                return;
-            }
-        }
         feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
         feet.x = Mathf.Clamp(feet.x, -half, half);
         feet.y = Floor(d);
     }
-
-    float edgePush;
 
     public static Vector3 Shoulder(Vector3 eyes, Quaternion body, int i) => eyes + body * new Vector3(i == 0 ? -0.2f : 0.2f, -0.24f, -0.04f);
 
@@ -194,6 +172,7 @@ public partial class Sailor
     [Header("Keeping your feet")]
     [Tooltip("How far a deck must tip before you slide on it (the sine of the angle): a raft, and a hull with sides. 0.34 is 20 degrees, 0.5 is 30.")]
     public float slipRaft = 0.34f, slipHull = 0.5f;
+    public const float TippedOffFrom = 0.8f;
     [Tooltip("Never slides or falls (for a test's pictures in a gale).")]
     public bool surefooted;
     public bool Sliding { get; private set; }

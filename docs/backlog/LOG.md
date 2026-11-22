@@ -8071,3 +8071,24 @@ entry is in `docs/backlog/README.md`.
   with no moored rafts and no ask button in play it cannot happen; `OwnRaftPlan.ClearOfDock`/`ClearOfBoats` still
   guard `Give`. B246 closed with this.
 - For the user: is a wooden bell right, or a gong (B254 is a gong at the storm shrine)?
+
+## B240 Jumping off the boat: a dive only into deep water, a hop elsewhere (2026-11-22, Done, the Mac)
+
+- Did: to the user's reshaped spec. A jump at the raft's edge always goes over: with the dock, the shore or a boat
+  ahead it is the jump onto it as before (B79); over water it is a dive where the water is 1.5 m deep or more from 1
+  to 3 m out (`Sailor.DeepEnoughToDive`, `DiveDeep`), else an ordinary hop down onto the bottom 1.4 m out, on your
+  feet (`JumpOff` to `Bottom`). Before, over water it was a dive only when pushing forward, else a drop in. Walking
+  never takes you over now: the walk-off after 0.3 s pushing at the edge is gone, and a deck tipping in a swell
+  slides you to the edge, not over, unless it tips past about 53 degrees (`TippedOffFrom` 0.8; was 20 degrees on the
+  raft). A gust with empty hands (B103) still throws you.
+- Proved: `node tools/hop.mjs --film docs/backlog/pictures/B240`, before and after. Deep water 40 m off the dock
+  (7.7 m deep): before no dive (a drop in), now dived and swimming. Alongside the dock's head: before came down
+  swimming in 3.3 m of water, now on its feet on the dock. In the shallows (0.8 m): a hop, on its feet in 0.79 m,
+  before and after. Onto the beach: on its feet on the sand, before and after. Walking hard at the raft's side for
+  20 s in a 0.6 m swell (tipping to 16 degrees): aboard at 40 of 40 looks. `node tools/jump.mjs` (B79): all 21
+  checks as before. Films before and after and stills in `docs/backlog/pictures/B240/`.
+- Layers: lint; compile; `hop.mjs`, `jump.mjs`; the batch's (two players among them).
+- Not proved: the edge walk before (the tool's first run boarded the raft wrongly, so its 0 of 40 is no reading);
+  a joiner jumping off in two players (`net.mjs ... jump` not run; the batch's plain two-player run only).
+- Found on the way: none.
+- For the user: is 53 degrees of tip before you slide off right, or should a deck never tip you off at all?

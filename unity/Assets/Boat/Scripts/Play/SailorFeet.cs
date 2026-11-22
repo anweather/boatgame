@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The player on its own feet (B170, split from Sailor.cs): stepping, diving or jumping off a boat's edge, walking, wading and swimming ashore and in the shallows, climbing aboard a boat taken hold of, crouching, sitting and lying, the pace underfoot.
+// The player on its own feet (B170, split from Sailor.cs): stepping, diving or jumping off a boat's edge (B240: a jump at the edge always goes over; into water DiveDeep deep or more under where you would land it is a dive, else an ordinary hop down onto the bottom, the sand or the dock, on your feet), walking, wading and swimming ashore and in the shallows, climbing aboard a boat taken hold of, crouching, sitting and lying, the pace underfoot.
 public partial class Sailor
 {
     void Leap(Vector3 way, bool dive)
@@ -13,6 +13,29 @@ public partial class Sailor
         Diving = true;
         diveWet = false;
         diveSpeed = new Vector3(push.x, 0f, push.z) + out_.normalized * diveOut + Vector3.up * diveUp;
+    }
+
+    public const float DiveDeep = 1.5f, DiveFrom = 1f, DiveTo = 3f, HopOut = 1.4f;
+
+    public bool DeepEnoughToDive(Vector3 from, Vector3 way)
+    {
+        var sea = Sea.Instance;
+        if (sea == null) return true;
+        way.y = 0f;
+        way.Normalize();
+        for (float d = DiveFrom; d <= DiveTo + 0.01f; d += 0.5f)
+        {
+            var p = from + way * d;
+            if (sea.HeightAt(p) - Ground(p) < DiveDeep) return false;
+        }
+        return true;
+    }
+
+    Vector3 Bottom(Vector3 from, Vector3 way)
+    {
+        way.y = 0f;
+        var p = from + way.normalized * HopOut;
+        return new Vector3(p.x, Ground(p), p.z);
     }
 
     enum Beyond { Water, Land, Boat }

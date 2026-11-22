@@ -470,16 +470,16 @@ public partial class Sailor : MonoBehaviour, ICrew
             Debug.Log("NET PULL a crew mate out of the water");
         }
 
-        // Jump at the edge: over the side, the way you are going (or looking). Not with a tiller, an
-        // oar or a line in hand.
         if (jump && !HasTiller && System.Array.TrueForAll(Holding, h => h == null || h.carried))
         {
             var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
             var probe = feet + way.normalized * 0.7f;
             if ((Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f)
             {
-                if (Ahead(transform.position, boat.transform.TransformDirection(way), boat, true, out var to, out _) != Beyond.Water) JumpOff(way, to);
-                else Leap(way, move.y > 0.5f);
+                var over = boat.transform.TransformDirection(way);
+                if (Ahead(transform.position, over, boat, true, out var to, out _) != Beyond.Water) JumpOff(way, to);
+                else if (DeepEnoughToDive(transform.position, over)) Leap(way, true);
+                else JumpOff(way, Bottom(transform.position, over));
             }
         }
     }
