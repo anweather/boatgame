@@ -8438,6 +8438,10 @@ entry is in `docs/backlog/README.md`.
 - Frame rate: a build of the tip (d313722) and of the head benched in turn, the Editor closed, 2560x1440, 20 s a view,
   once each: every view within 3.4% (reef-under 239.7 to 231.5, the most below; island 154.0 to 150.6, fair-sea
   185.0 to 179.9, village-night 218.2 to 213.9, dock-night 192.6 to 188.6, castles 182.0 to 181.7).
+- After rebasing over the Mac's batch 3 (B241 the body out of the raft, B251, B252 free hands: game code): compile
+  with the scene rebuilt (no change), the Editor's set all passed, lint; the quick run 4840ce6dbbe8 to c42270d57a05 and
+  the full c5f76504528e to b5a26893676d (the first crossing 6 min 03 s quick, 6 min 07 s full), moved by the body's
+  new holds as the Mac's own kept runs moved; written as the PC's kept runs.
 - Found on the way: the `jump` guard's shallow jump lands anywhere from 1.0 to 1.5 m deep run to run, so the guard
   fails now and then at its limit (worth a task: a steadier place, or a margin); the `castle` guard fails on any
   error in the console, so the tip's `Sky.NightSky` NullReferenceException at each Play mode's start fails it too.
