@@ -26,10 +26,10 @@ float4 _SeaRoughHere;   // the storm over the view
 float _SeaRoughBy9[9];  // how many times as high, for a storm 1 less than the view's .. 1 more, by quarters
 float4 _SeaOrigin;      // the sea mesh's place (x, z): the waves are measured from there
 float4 _SeaBend[6];
+float4 _SeaStormBend[18];
 
-float SeaBendLee(int i, float2 world)
+float SeaLeeOf(float4 P, float4 Q, float2 world)
 {
-    float4 P = _SeaBend[i * 2], Q = _SeaBend[i * 2 + 1];
     if (Q.y < 0.5) return 1.0;
     float2 d = world - P.xy;
     if (dot(d, d) >= Q.x * Q.x) return 1.0;
@@ -39,6 +39,17 @@ float SeaBendLee(int i, float2 world)
     float shadow = w * (1.0 - 0.5 * u), edge = 0.4 * w + 0.15 * max(along, 0.0);
     float inside = 1.0 - smoothstep(shadow - edge, shadow + edge, across);
     return 1.0 - 0.85 * (1.0 - u * u) * behind * inside;
+}
+
+float SeaBendLee(int i, float2 world)
+{
+    return SeaLeeOf(_SeaBend[i * 2], _SeaBend[i * 2 + 1], world);
+}
+
+float SeaStormLee(int swell, float2 world)
+{
+    int at = swell * 6;
+    return SeaLeeOf(_SeaStormBend[at], _SeaStormBend[at + 1], world) * SeaLeeOf(_SeaStormBend[at + 2], _SeaStormBend[at + 3], world) * SeaLeeOf(_SeaStormBend[at + 4], _SeaStormBend[at + 5], world);
 }
 
 float SeaBendBent(int i, float side, float2 world)
@@ -64,6 +75,7 @@ float SeaShare(float tag, float2 world)
 {
     if (tag < 0.5) return 1.0;
     if (tag < 1.5) return SeaBendLee(0, world) * SeaBendLee(1, world) * SeaBendLee(2, world);
+    if (tag > 7.5) return SeaStormLee(min((int)(tag + 0.5) - 8, 5) / 2, world);
     int n = (int)(tag + 0.5) - 2;
     int island = n / 2;
     return island < 3 ? SeaBendBent(island, (n & 1) == 0 ? 1.0 : -1.0, world) : 0.0;

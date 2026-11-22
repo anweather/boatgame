@@ -177,6 +177,34 @@ public class Sea : MonoBehaviour, ISeaSurface
 
     public SwellBend Bend => bend;
 
+    readonly StormSwell storms = new StormSwell();
+    readonly float[] stormPacked = new float[StormSwell.MostSwells * StormSwell.NumbersPerSwell];
+    readonly Vector4[] stormShown = new Vector4[StormSwell.MostSwells * StormSwell.NumbersPerSwell / 4];
+    static readonly int StormBendId = Shader.PropertyToID("_SeaStormBend");
+    double stormsLooked = double.NegativeInfinity;
+    public const float StormsLookEvery = 5f;
+
+    public StormSwell Storms => storms;
+
+    void FollowStorms(Camera cam)
+    {
+        var sky = Sky.Instance;
+        if (cam == null || sky == null || !sky.driveSea || flat || !Application.isPlaying)
+        {
+            waves.storms = null;
+            return;
+        }
+        var view = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        double now = GameClock.World;
+        if (now - stormsLooked >= StormsLookEvery || now < stormsLooked)
+        {
+            stormsLooked = now;
+            storms.Find(sky.seed, Pace.WeatherNow, Pace.Settings, view);
+        }
+        else storms.Follow(Pace.WeatherNow, Pace.Settings, view);
+        waves.storms = storms.count > 0 ? storms : null;
+    }
+
     void FindBend(Camera cam)
     {
         if (cam == null) return;
@@ -331,6 +359,7 @@ public class Sea : MonoBehaviour, ISeaSurface
         using var cost = Cost.Of("Sea.Update");
         Instance = this;
         FindBend(ViewCamera());
+        FollowStorms(ViewCamera());
         Follow(ViewCamera());
         Publish();
     }
@@ -372,6 +401,10 @@ public class Sea : MonoBehaviour, ISeaSurface
         else System.Array.Clear(bendPacked, 0, bendPacked.Length);
         for (int i = 0; i < bendShown.Length; i++) bendShown[i] = new Vector4(bendPacked[i * 4], bendPacked[i * 4 + 1], bendPacked[i * 4 + 2], bendPacked[i * 4 + 3]);
         Shader.SetGlobalVectorArray(BendId, bendShown);
+        if (w.storms != null) w.storms.Pack(stormPacked);
+        else System.Array.Clear(stormPacked, 0, stormPacked.Length);
+        for (int i = 0; i < stormShown.Length; i++) stormShown[i] = new Vector4(stormPacked[i * 4], stormPacked[i * 4 + 1], stormPacked[i * 4 + 2], stormPacked[i * 4 + 3]);
+        Shader.SetGlobalVectorArray(StormBendId, stormShown);
         Shader.SetGlobalInt(CountId, w.drawn);
         Shader.SetGlobalVector(OriginId, new Vector4((float)originX, (float)originZ, 0f, 0f));
         Shader.SetGlobalFloat(LevelId, level);

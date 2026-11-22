@@ -26,7 +26,7 @@ public sealed partial class SeaWaves
     /// The same: a boat must float on the water that's drawn (D3). Floating on fewer left the hull tens of
     /// centimetres off the surface.</summary>
     public const int MaxDrawn = 64, MaxWaves = 64;
-    const int SwellWaves = 3 + SwellBend.MostIslands * 2;
+    const int SwellWaves = 3 + SwellBend.MostIslands * 2 + StormSwell.MostSwells * StormSwell.Bands;
     const float Gravity = 9.81f, FirstLength = 1.6f, BandRatio = 1.55f;
     public const float SetFirstLength = 80f, SetRatio = 1.13f, SetsFrom = 0.3f, SetsTaper = 0.12f, SetsWidth = 0.08f;
 
@@ -38,6 +38,9 @@ public sealed partial class SeaWaves
     }
 
     public SwellBend bend;
+    public StormSwell storms;
+
+    static bool Bent(float tag) => tag > 1.5f && tag < StormSwell.FirstTag - 0.5f;
     double atX, atZ;
     readonly float[] shareNow = new float[MaxDrawn];
     int shared;
@@ -251,6 +254,15 @@ public sealed partial class SeaWaves
                         swell[swellCount - 1].tag = SwellBend.BentWave(i, side);
                     }
         }
+        if (storms != null)
+            for (int i = 0; i < storms.count; i++)
+                for (int band = 0; band < StormSwell.Bands; band++)
+                {
+                    var (toward, length, a, phase) = storms.Wave(i, band);
+                    if (a < 1e-3f) continue;
+                    AddSwell(Mathf.Atan2(toward.y, toward.x) * Mathf.Rad2Deg, length, a, phase / 6.2831853f);
+                    swell[swellCount - 1].tag = StormSwell.Tag(i, band);
+                }
 
         // The bank's waves, highest first.
         for (int i = 0; i < BankSize; i++)
@@ -269,7 +281,7 @@ public sealed partial class SeaWaves
         {
             waves[drawn] = swell[i];
             floatA[drawn++] = swell[i].a;
-            if (swell[i].tag > 1.5f) continue;
+            if (Bent(swell[i].tag)) continue;
             steep += swell[i].a * swell[i].k * swell[i].a * swell[i].k;
             sumSq += swell[i].a * swell[i].a;
         }
@@ -292,13 +304,13 @@ public sealed partial class SeaWaves
         float weighed = 0f, periods = 0f;
         for (int i = 0; i < drawn; i++)
         {
-            float e = waves[i].tag > 1.5f ? 0f : waves[i].a * waves[i].a;
+            float e = Bent(waves[i].tag) ? 0f : waves[i].a * waves[i].a;
             weighed += e;
             periods += e * 2f * Mathf.PI / waves[i].omega;
         }
         meanPeriod = weighed > 1e-9f ? periods / weighed : Surf.FirstPeriod;
         meanToward = Vector2.zero;
-        for (int i = 0; i < drawn; i++) if (waves[i].tag < 1.5f) meanToward += waves[i].dir * (waves[i].a * waves[i].a);
+        for (int i = 0; i < drawn; i++) if (!Bent(waves[i].tag)) meanToward += waves[i].dir * (waves[i].a * waves[i].a);
         if (weighed > 1e-9f) meanToward /= weighed;
         // Sharpness: the same for every wave. Points crowd toward a crest by the sum of Q a k sin f, which
         // over so many waves is seldom far from nothing: Q makes three times its usual size the chop, so
@@ -397,16 +409,23 @@ public sealed partial class SeaWaves
         return Displaced(x0);
     }
 
-    public float Share(int i, Vector2 world) => bend == null || i >= drawn || waves[i].tag < 0.5f ? 1f : bend.Share(waves[i].tag, world);
+    public float Share(int i, Vector2 world) => i >= drawn ? 1f : Share(waves[i].tag, world);
+
+    float Share(float tag, Vector2 world)
+    {
+        if (tag < 0.5f) return 1f;
+        if (StormSwell.IsStormWave(tag)) return storms != null ? storms.Share(tag, world) : 1f;
+        return bend != null ? bend.Share(tag, world) : 1f;
+    }
 
     void Shares(Vector2 x0)
     {
         shared = 0;
-        if (bend == null) return;
+        if (bend == null && storms == null) return;
         var world = new Vector2((float)(atX + x0.x), (float)(atZ + x0.y));
         for (int i = 0; i < count && waves[i].tag > 0.5f; i++)
         {
-            shareNow[i] = bend.Share(waves[i].tag, world);
+            shareNow[i] = Share(waves[i].tag, world);
             shared = i + 1;
         }
     }

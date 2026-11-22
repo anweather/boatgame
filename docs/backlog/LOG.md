@@ -7717,3 +7717,18 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint; compile; the sea shader compiles; the batch's (below).
 - Not proved: the open and the lee places are 6 km apart and the wind's sea is not the same at both (the swell
   alone is not separated); `tools/float.cs` and the foam do not take the share (both in `sea-and-waves.md`).
+
+## B115 A storm's swell arrives before the storm, the Unity half (2026-11-21, Done)
+- Did: the core's `StormSwell` wired into play: the sea keeps the three storm swells felt at the view (found every
+  5 s, followed every frame) and adds each one's two bands (16 s and 12 s) as waves under the steady swell, drawn
+  and floated, each lowered in its own islands' lee as B114's swell is.
+- Proved: `node tools/storm-swell.mjs` (seed 1): off the village 3 storm swells, 0.73 m together in a 2.01 m sea, the
+  biggest 0.52 m at 14.2 s from 77 degrees while its storm, 4.6 km off and overhead in 99 min of the weather, bears
+  26 degrees (the swell comes from where the storm raised it); at the open sea's skip point the biggest 0.36 m at
+  15.3 s from 106 degrees, its storm bearing 109 degrees (3 off), 2.9 km off and overhead in 98 min. The core's own
+  table of three storms' arrival against their clouds is `StormSwellTests`' (the core half).
+- Layers: lint; compile; the sea shader compiles; the batch's (below).
+- Not proved: when their clouds come in sight in play (not measured here); `WeatherAhead.StormIn` found no storm to
+  bring at either place in the Editor, so a storm's swell growing over its last two hours was not followed in play.
+- For the user: a storm's swell can come 50 degrees off the way to the storm now (from where it was when it raised
+  the waves): is that the sign you want, or should it point at the storm?
