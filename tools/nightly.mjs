@@ -10,7 +10,8 @@ import { report, summaryLine, nightOf, gitChanges } from './lib/nightly.mjs';
 
 const usage = `node tools/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,net,bench] [--no-fetch] [--prepare]
     the nightly run (T42); started by Windows Task Scheduler at 03:00 (node tools/nightly-install.mjs).
-    --prepare only makes the clone (and copies the robot figure into it)
+    --prepare only makes the clone (and copies the robot figure into it) and sets it to the tip, so the scheduler
+    starts the tip's own nightly.mjs
     --force runs even with no new commits since the last night; --only runs those steps alone (with build among them for a
     new build), for trying it by hand; the report goes in <home>/<date>/ (default C:\\Users\\Andrew\\Nightly)`;
 const args = process.argv.slice(2);
@@ -85,7 +86,13 @@ function stopAll() {
 }
 
 async function main() {
-  if (args.includes('--prepare')) { freshClone(); say(`the clone ready: ${clone}`); return 0; }
+  if (args.includes('--prepare')) {
+    freshClone();
+    git('fetch', '--quiet', 'origin', branch);
+    git('reset', '--hard', '--quiet', `origin/${branch}`);
+    say(`the clone ready at ${git('rev-parse', '--short', 'HEAD')}: ${clone}`);
+    return 0;
+  }
   if (!args.includes('--inside')) {
     freshClone();
     if (!args.includes('--no-fetch')) {
