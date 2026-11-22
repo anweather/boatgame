@@ -195,8 +195,11 @@ public static class SailingTestBuilder
             ownRafts[i].ownRaft = true;
             ownRafts[i].stowedAtStart = true;
         }
-        new GameObject("Own rafts").AddComponent<OwnRafts>().rafts = ownRafts;
-        foreach (var b in System.Linq.Enumerable.Concat(boats, ownRafts))
+        var berth = new GameObject("Own rafts").AddComponent<OwnRafts>();
+        berth.rafts = ownRafts;
+        berth.ship = MakeBoat(BoatDesign.Ship, new Vector3(-30f, 0f, -60f), planking, sail, darkWood, rope, bilge, mask);
+        berth.ship.stowedAtStart = true;
+        foreach (var b in System.Linq.Enumerable.Concat(System.Linq.Enumerable.Concat(boats, ownRafts), new[] { berth.ship }))
         {
             b.gameObject.AddComponent<Unity.Netcode.NetworkObject>();
             var moved = b.gameObject.AddComponent<Unity.Netcode.Components.NetworkTransform>();

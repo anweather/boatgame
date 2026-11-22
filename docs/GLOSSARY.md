@@ -547,6 +547,11 @@ and the sailing word follows once in brackets.
   dry stone with a standing stone, two carved posts under a beam, shells and carved figures at its foot,
   facing the sunrise and the open sea. A place to stand and watch the weather come; nothing to do there.
 
+**Ship**
+: The bigger, faster boat (B247, `BoatDesign.Ship`): a planked hull 20 m long with three masts in a line, a square
+  sail on each, room on deck for four, about twice the raft's speed. It is what makes the far islands reachable; the
+  raft stays the first boat. For now it is laid off the village dock's head from the menu's Debug page.
+
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small.
 

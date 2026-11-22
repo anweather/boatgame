@@ -811,3 +811,29 @@ export function canoe(logs) {
     `canoe: at the end the joiner sees ${last.step} with the canoe ${last.canoe}`,
   ];
 }
+
+export function ship(logs) {
+  const re = /NET SHIP clock=([\d.]+) \w+ ship=(\w+) mine=(\w+) crew=(\d+) at=\(([-\d.]+),([-\d.]+)\) speed=([\d.]+) set=([\d.]+) heading=(\d+)/;
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { ship: m[2], mine: m[3], crew: +m[4], at: [parseFloat(m[5]), parseFloat(m[6])], speed: parseFloat(m[7]), set: parseFloat(m[8]) }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['ship: no NET SHIP lines'];
+  const did = linesOf(logs.host).filter((l) => /NET SHIP host /.test(l)).map((l) => /NET SHIP host (.*)$/.exec(l)[1]);
+  let both = 0, laid = 0, apart = 0, aboard = 0, sailing = 0, speeds = [];
+  for (const [clock, j] of onJoiner) {
+    const h = onHost.get(clock);
+    if (!h) continue;
+    both++;
+    if (h.ship !== 'laid' || j.ship !== 'laid') continue;
+    laid++;
+    apart = Math.max(apart, Math.hypot(h.at[0] - j.at[0], h.at[1] - j.at[1]));
+    if (h.mine === 'aboard' && j.mine === 'aboard' && h.crew >= 2 && j.crew >= 2) aboard++;
+    if (h.set > 0.9) { sailing++; speeds.push(h.speed); }
+  }
+  const tail = speeds.slice(Math.floor(speeds.length / 2));
+  const mean = tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : 0;
+  return [
+    `ship: the host ${did.join('; ')}`,
+    `ship: at ${both} moments of the shared clock on both machines; the ship laid on both at ${laid}, at most ${f(apart, 2)} m apart; both players aboard it, as each machine saw it, at ${aboard}`,
+    `ship: under sail at ${sailing} moments; its speed over the second half ${f(mean, 2)} m/s (${f(mean * 1.944, 1)} kn)`,
+  ];
+}

@@ -694,6 +694,7 @@ public class Boat : MonoBehaviour
         Step.BreakMast();
         brokenLee = Vector3.Dot(Sail.Force, transform.right) >= 0f ? 1f : -1f;
         if (rig != null) rig.localRotation = Quaternion.Euler(0f, 0f, -brokenLee * 70f);
+        FollowRigs();
         Tell("The mast broke! Step a spare spar in its place.");
     }
 
@@ -702,6 +703,7 @@ public class Boat : MonoBehaviour
     {
         Step.StepMast(ClothArea);
         if (rig != null) rig.localRotation = Quaternion.identity;
+        FollowRigs();
         Tell("A new mast. Raise the sail on the halyard.");
     }
 
@@ -764,10 +766,15 @@ public class Boat : MonoBehaviour
         boomVisual.localRotation = Quaternion.Euler(0f, -(Sail.Boom + flutter), 0f);
         ShapeSail(GameClock.Step);
         var w = new Vector3(Sail.ApparentWind.x, 0f, Sail.ApparentWind.z);
-        if (remote) return;
+        if (remote)
+        {
+            FollowRigs();
+            return;
+        }
         if (w.sqrMagnitude > 0.01f) pennantWay = w.normalized;
         float droop = PennantHangs * Mathf.Deg2Rad * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PennantLimpBelow, PennantStreamsFrom, w.magnitude)));
         pennant.localRotation = Quaternion.LookRotation(pennantWay * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);
+        FollowRigs();
     }
 
     // The water in the hull: a level surface as high as it's filled, run to the low side. A crew can
@@ -996,8 +1003,37 @@ public class Boat : MonoBehaviour
     Vector3 Force() => Sail != null ? Sail.Force : Vector3.zero;
 
     float MastWidth => 0.08f * Mathf.Max(1f, design.beam * 0.4f);
-    float SailHeight => Mathf.Sqrt(design.sailArea) * (design.squareSail ? 1f : 1.25f);
-    float SailWidth => ClothArea / Mathf.Max(SailHeight, 0.01f);
+    int Masts => Mathf.Max(1, design.masts);
+    float SailHeight => Mathf.Sqrt(design.sailArea / Masts) * (design.squareSail ? 1f : 1.25f);
+    float SailWidth => ClothArea / Masts / Mathf.Max(SailHeight, 0.01f);
+
+    readonly List<(Transform rig, Transform boom, Transform yard, Transform pennant)> otherRigs = new();
+
+    void OtherRigs(Transform look)
+    {
+        foreach (var o in otherRigs) if (o.rig != null) Gone(o.rig.gameObject);
+        otherRigs.Clear();
+        if (rig == null) return;
+        for (int m = 1; m < Masts; m++)
+        {
+            var copy = Instantiate(rig.gameObject, look).transform;
+            copy.name = "Rig " + (m + 1);
+            copy.localPosition = rig.localPosition + new Vector3(0f, 0f, (m % 2 == 1 ? 1f : -1f) * ((m + 1) / 2) * design.mastSpread);
+            otherRigs.Add((copy, copy.Find("Boom"), copy.Find("Boom/Yard"), copy.Find("Pennant")));
+        }
+    }
+
+    void FollowRigs()
+    {
+        foreach (var o in otherRigs)
+        {
+            if (o.rig == null) continue;
+            o.rig.localRotation = rig.localRotation;
+            if (o.boom != null) o.boom.localRotation = boomVisual.localRotation;
+            if (o.yard != null && yardVisual != null) o.yard.localPosition = yardVisual.localPosition;
+            if (o.pennant != null && pennant != null) o.pennant.localRotation = pennant.localRotation;
+        }
+    }
     float SailFoot => Mathf.Max(0.4f, design.sailHeight - SailHeight * 0.5f);
 
     // The look: the hull faceted, a mast, a boom that swings with its sail, and a pennant at the top.
@@ -1091,6 +1127,7 @@ public class Boat : MonoBehaviour
         pennant = p;
         float flag = Mathf.Clamp(design.sailHeight * 0.18f, 0.2f, 0.8f);
         Part(p, "Cloth", sailMaterial, new Vector3(0f, 0f, flag * 0.5f), new Vector3(0.015f, flag * 0.2f, flag));
+        OtherRigs(look);
     }
 
     // What the crew's hands take hold of, each with a look: a tiller over the stern, an oar each side

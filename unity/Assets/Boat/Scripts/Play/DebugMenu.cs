@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The menu's Debug page (B249): a few plain actions, one press each (go to a place, a time of
-// day, a storm in 10 minutes), and behind Advanced every job of the debug panel (F2) as a row a controller reaches
+// day, a storm in 10 minutes, a ship by the dock), and behind Advanced every job of the debug panel (F2) as a row a controller reaches
 // with the stick and works with its buttons: the south button takes a row, left and right change its value.
 public static class DebugMenu
 {
@@ -43,6 +43,9 @@ public static class DebugMenu
         var cam = Camera.main;
         if (cam != null && sky != null && GameClock.SourceKind != GameClock.Kind.Host)
             Add("A storm in 10 minutes", () => WeatherAhead.StormIn(sky.seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f), shuts: true);
+        var berth = OwnRafts.Instance;
+        if (berth != null && berth.ship != null && GameClock.SourceKind != GameClock.Kind.Host)
+            Add("A ship by the dock", berth.ShipForMe, shuts: true);
         Add("Advanced", advanced);
         return rows;
     }

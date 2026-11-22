@@ -1,4 +1,4 @@
-// A raft of one's own (B182) and the berth at the village dock's end (B255): spare rafts, rigged and stowed until wanted. Striking the dock's bell (DockBell) while the berth beside the dock's head is empty brings the first spare no one owns alongside it, tied to the berth's post and resting cheaply on the water (Boat.Settle) until someone boards it (Strike); cast off by a player who has none, it becomes theirs, and the berth is empty for the next stroke. What the berth brings is a list (Brings: the raft now; a bigger boat later, with a bigger berth). For tests, the host (or a lone player) can still give a player the one that is theirs (Ask, Give; OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought). Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner, if any, and the dock post it is tied to (B226).
+// A raft of one's own (B182) and the berth at the village dock's end (B255): spare rafts, rigged and stowed until wanted. Striking the dock's bell (DockBell) while the berth beside the dock's head is empty brings the first spare no one owns alongside it, tied to the berth's post and resting cheaply on the water (Boat.Settle) until someone boards it (Strike); cast off by a player who has none, it becomes theirs, and the berth is empty for the next stroke. What the berth brings is a list (Brings: the raft; the ship, B247, first once ShipUnlocked, which is off: the berth is made for a raft and too small for it). The ship is laid off the dock's head for now (LayShip, the Debug page's "A ship by the dock"). For tests, the host (or a lone player) can still give a player the one that is theirs (Ask, Give; OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought). Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner, if any, and the dock post it is tied to (B226).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,6 +7,9 @@ public class OwnRafts : MonoBehaviour
     public const string RaftName = "Own raft";
 
     public Boat[] rafts = new Boat[0];
+    public Boat ship;
+
+    public static bool ShipUnlocked;
 
     public static OwnRafts Instance { get; private set; }
 
@@ -33,7 +36,36 @@ public class OwnRafts : MonoBehaviour
 
     static string KeyOfCrew(ICrew c) => c is NetSailor n ? KeyOf(n.OwnerClientId, n.SignInId) : MyKey;
 
-    public static readonly string[] Brings = { "raft" };
+    public static string[] Brings => ShipUnlocked ? new[] { "ship", "raft" } : new[] { "raft" };
+
+    public Boat LayShip()
+    {
+        var village = Village.Instance;
+        if (ship == null || village == null) return null;
+        var plan = IslandPlan.Home(village.seed);
+        var sea = Sea.Instance;
+        float level = sea != null ? sea.level : 0f;
+        var spot = OwnRaftPlan.ShipOff(plan.dockFrom, plan.villageWay, plan.dockLength, ship.design.length, ship.design.beam, GroundAt, level);
+        Lay(ship, new Vector3(spot.at.x, level, spot.at.y), Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP laid off the dock's head at ({0:0.0}, {1:0.0})", spot.at.x, spot.at.y));
+        return ship;
+    }
+
+    public void ShipForMe()
+    {
+        var laid = LayShip();
+        var s = Sailor.Mine;
+        if (laid != null && s != null) s.Board(laid);
+    }
+
+    Boat BringShip()
+    {
+        if (!Berth(ship, out var at, out var turned, out var post)) return null;
+        Lay(ship, at, turned);
+        if (post != null) ship.ShowTie(post, (post.Top - ship.transform.TransformPoint(ship.PainterCleat)).magnitude + 0.3f);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP brought to the berth at ({0:0.0}, {1:0.0}): the berth is made for a raft, too small for it", at.x, at.z));
+        return ship;
+    }
 
     public bool Berth(Boat raft, out Vector3 at, out Quaternion turned, out Bollard post)
     {
@@ -73,6 +105,7 @@ public class OwnRafts : MonoBehaviour
     public Boat Strike()
     {
         if (AtBerth() != null) return null;
+        if (ShipUnlocked && ship != null && ship.Stowed && !ship.remote) return BringShip();
         int i = -1;
         for (int k = 0; k < rafts.Length && i < 0; k++)
             if (rafts[k] != null && rafts[k].Stowed && !rafts[k].remote && Book.OwnerOf(k) == null) i = k;

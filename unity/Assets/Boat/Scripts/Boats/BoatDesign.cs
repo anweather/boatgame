@@ -77,6 +77,9 @@ public class BoatDesign
     public bool squareSail;
     [Tooltip("The most bending the mast takes at its foot (N m); 0 for a spar sized to its sail: it holds a reefed sail in a gale, or a full one running before it, but not a full one across the wind.")]
     public float mastStrength;
+    [Tooltip("Masts in a line along the hull, the sail's area shared among them; the first at mastForward, the others this far fore and aft of it (m).")]
+    public int masts = 1;
+    public float mastSpread;
 
     /// <summary>The sail's push acts this high above the mast's foot (m).</summary>
     public float MastArm => sailHeight + depth * 0.5f;
@@ -158,5 +161,18 @@ public class BoatDesign
         rowers = 12, pushPerRower = 140f, strokeSpeed = 3.6f, strokePeriod = 2.0f,
         rudderArea = 0.6f,
         sailArea = 45f, sailHeight = 4.5f, mastForward = 0.5f, squareSail = true,
+    };
+
+    public static BoatDesign Ship => new()
+    {
+        name = "Ship",
+        length = 20f, beam = 5.5f, depth = 1.25f,
+        sectionSquareness = 2.6f, endSharpness = 1.5f, sheer = 0.6f, keelDepth = 1.3f, keelLength = 0.8f,
+        mass = 14000f, centreOfMassHeight = 0.05f,
+        slips = 0.1f,
+        rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
+        rudderArea = 1.6f,
+        sailArea = 300f, sailHeight = 6f, mastForward = 0.5f, squareSail = true,
+        masts = 3, mastSpread = 6f, planingDrag = 0.008f,
     };
 }
