@@ -56,6 +56,7 @@
     <Compile Include="$(Game)../Editor/Tests/SwayPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/SailorIntentTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/GripsTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/LooseGripsTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/FrondPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/GroundPaletteTests.cs" Link="Game/%(Filename)%(Extension)" />
     <None Include="editor-numbers.txt" CopyToOutputDirectory="PreserveNewest" />

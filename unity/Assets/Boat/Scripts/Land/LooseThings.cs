@@ -884,12 +884,15 @@ public class LooseThings : MonoBehaviour
         if (!Keeper) NetWorld.Instance.TakeRpc(x.Id, hand);
     }
 
+    public static readonly Vector3 PartCarried = new(0f, -0.5f, 0.12f), TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
+
     static void Carry(Loose x, Vector3 eyes, Quaternion look)
     {
-        var flat = Quaternion.Euler(0f, look.eulerAngles.y, 0f) * Vector3.forward;
+        var upright = Quaternion.Euler(0f, look.eulerAngles.y, 0f);
+        var flat = upright * Vector3.forward;
         if (x.Part)
         {
-            var at = eyes + flat * 1.0f - Vector3.up * 0.85f;
+            var at = eyes + upright * PartCarried;
             var across = Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up);
             x.transform.SetPositionAndRotation(at, x.Kind == LooseKind.Log ? across * Quaternion.Euler(90f, 0f, 0f) : across);
             return;
@@ -897,11 +900,68 @@ public class LooseThings : MonoBehaviour
         float side = x.Hand == 0 ? -1f : 1f;
         if (x.IsTorch)
         {
-            var upright = Quaternion.Euler(0f, look.eulerAngles.y, 0f);
-            x.transform.SetPositionAndRotation(eyes + upright * new Vector3(side * 0.45f, -0.68f, 0.5f), upright * Quaternion.Euler(-55f, side * 12f, 0f));
+            x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(TorchCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(-35f, side * 8f, 0f));
             return;
         }
-        x.transform.SetPositionAndRotation(eyes + look * new Vector3(side * 0.24f, -0.42f, 0.55f), look * Quaternion.Euler(-35f, side * 10f, 0f));
+        x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(OneCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(x.IsMould ? 0f : -20f, side * 6f, 0f));
+    }
+
+    public void CarryMine(Vector3 eyes, Quaternion look)
+    {
+        var cam = Camera.main;
+        foreach (var x in All)
+            if (x != null && x.IsTimber && x.State == LooseState.Held && (x.Who == Me || x.Slot == Me)) PoseTimber(x, Keeper, cam);
+        for (int h = 0; h < 2; h++)
+        {
+            var x = mine[h];
+            if (x == null || x.IsTimber || x.State != LooseState.Held || (h == 1 && mine[0] == x)) continue;
+            Carry(x, eyes, look);
+        }
+    }
+
+    public void CarryFor(NetSailor holder)
+    {
+        int who = (int)holder.OwnerClientId;
+        foreach (var x in All)
+            if (x != null && x.IsTimber && x.State == LooseState.Held && (x.Who == who || x.Slot == who)) PoseTimber(x, Keeper, Camera.main);
+            else if (x != null && x.State == LooseState.Held && x.Who == who && x != mine[0] && x != mine[1])
+                Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.OnBoat != null ? Heading(holder.OnBoat) : 0f), 0f));
+        var mast = VillageMast.Instance;
+        if (mast != null) mast.CarryFor(who, holder.Eyes, holder.LookYaw);
+    }
+
+    public bool HandOn(int who, int hand, Vector3 from, out Vector3 on)
+    {
+        on = from;
+        Loose held = null;
+        if (who == Me) held = mine[hand];
+        if (held == null)
+            foreach (var x in All)
+            {
+                if (x == null || x.State != LooseState.Held) continue;
+                bool hers = x.IsTimber ? x.Who == who || x.Slot == who : x.Who == who && (x.Part || x.Hand == hand || x.Hand < 0);
+                if (hers) { held = x; break; }
+            }
+        if (held != null)
+        {
+            on = held.IsTimber ? TimberHandOn(held, who, from) : held.HandOn(from);
+            return true;
+        }
+        var mast = VillageMast.Instance;
+        if (mast != null && mast.HeldBy(who))
+        {
+            on = mast.HandOn(from);
+            return true;
+        }
+        return false;
+    }
+
+    static Vector3 TimberHandOn(Loose x, int who, Vector3 from)
+    {
+        int end = x.Who == who ? x.Hand : 1 - x.Hand;
+        var e = End(x, end);
+        var inward = x.transform.position - e;
+        return LooseGrips.Hand(e + inward.normalized * 0.3f, inward, 0.6f, Haul.TimberRadius, from - Vector3.up * LooseGrips.ReachesFrom.y);
     }
 
     static float Heading(Boat b)

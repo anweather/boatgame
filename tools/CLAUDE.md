@@ -40,6 +40,7 @@ The rest, each in its area's file:
 - `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
 - `sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `hands-ashore.mjs [--film <folder>]` (B217: each loose thing carried, every holding wrist against the drawn thing) and `net.mjs <folder> 100 local ashore`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `hurried-deeds.mjs [--times 4] [--as-before]` (B225: seated and hurried, the oars' dip sounds to each stroke drawn and the bucket's dips a second): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `sand-hands.mjs [--film <folder>]` (down at the sand, B216: dig, carry and pour handfuls, push a channel, pat, a double handful, the sand's total read back after each) and `net.mjs <folder> 90 local sandhands` (the same seen by a second player): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `whitecaps.mjs [--levels 1,2,3] [--pictures <folder>]` (the share of the sea in whitecaps by wind level, B218, B221): `../unity/docs/sea-and-waves.md`.
@@ -277,7 +278,7 @@ ends with a count a class and the number of classes.
 `dotnet test core` (from the repo's root, .NET 8 or later):
 
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
-  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
+  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),

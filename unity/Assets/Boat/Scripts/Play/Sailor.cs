@@ -616,6 +616,7 @@ public partial class Sailor : MonoBehaviour, ICrew
             view.transform.SetPositionAndRotation(head, facing);
             if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-GameClock.Step / 0.6f));
             var turned = Quaternion.Euler(0f, yaw, 0f);
+            CarryNow(head, facing);
             var hand = new Vector3[2];
             if (Swimming)
             {
@@ -651,7 +652,7 @@ public partial class Sailor : MonoBehaviour, ICrew
             else
             {
                 // Ashore: hands low and ready, the feet under you, striding as you go.
-                for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
+                for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : HeldOn(i, head, turned) ?? head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
                 var hips = head + turned * new Vector3(0f, -0.72f, -0.16f);
                 var feet = new Vector3[2];
                 for (int i = 0; i < 2; i++)
@@ -671,7 +672,7 @@ public partial class Sailor : MonoBehaviour, ICrew
                 // Carrying: both hands under what is carried.
                 Vector3? Grip(int i) => Digging ? sandAt[i] : HangingOn != null && held[i]
                     ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
-                    : Carrying != 0 ? head + turned * new Vector3(i == 0 ? -0.32f : 0.32f, -0.8f, 0.7f) : (Vector3?)null;
+                    : Swimming ? null : HeldOn(i, head, turned);
                 // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
                 // (Swimming too: leaning into its stroke, its shoulders would come up through the view.)
                 var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
@@ -713,6 +714,8 @@ public partial class Sailor : MonoBehaviour, ICrew
         // into the bilge as you bail. The arms follow them.
         var at = new Vector3[2];
         var body = Quaternion.Euler(0f, heading + yaw, 0f);
+        CarryNow(eyes, turn);
+        var loose = new bool[2];
         for (int i = 0; i < 2; i++)
         {
             var h = Holding[i];
@@ -724,6 +727,11 @@ public partial class Sailor : MonoBehaviour, ICrew
                 at[i] = carry + Vector3.up * Grips.CarryOver;
             }
             else if (h != null) at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i));
+            else if (HeldOn(i, eyes, body) is Vector3 on)
+            {
+                at[i] = on;
+                loose[i] = true;
+            }
             else at[i] = eyes + turn * new Vector3(i == 0 ? -0.24f : 0.24f, -0.24f, 0.5f); // low in view, ready
         }
         if (arms != null)
@@ -737,7 +745,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         if (robot != null)
         {
             // (A hand pulling a crew mate out of the water reaches down to them.)
-            Vector3? Hand(int i) => Holding[i] != null ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : (Vector3?)null;
+            Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : (Vector3?)null;
             robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
         }
     }

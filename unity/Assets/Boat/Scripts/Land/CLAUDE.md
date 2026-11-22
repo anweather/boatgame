@@ -263,6 +263,16 @@ A thing is one of:
 - stood (a torch: in a holder on the dock's head or the rack by the fire,
   a slot, or in the ground or upright on a deck).
 
+The hands on what they carry (B217): every loose thing is carried within the arms' reach (`LooseThings.Carry`:
+`PartCarried`, a log or the mast across in front at the chest; `OneCarried`, a one-handed thing at the side,
+`TorchCarried` a torch's head up ahead; the village's new mast as a part), and each holding hand goes on it at the
+point of its surface nearest to where the hand reaches from, low in front of its shoulder (`LooseGrips`, plain C# in
+the core: every `LooseKind` has an axis, a new kind with none fails `LooseGripsTests`; `Loose.HandOn` gives each kind's
+length and thickness, `LooseThings.HandOn` finds what a player holds, a hauled timber log by its end). One's own body
+(`Sailor`, ashore and aboard) and another's (`NetSailor`) re-place what they carry after their eyes are set each frame
+(`CarryMine`, `CarryFor`), so the hands are never a frame behind it. `node tools/hands-ashore.mjs [--film <folder>]`
+measures each wrist against the drawn thing; `net.mjs <folder> 100 local ashore` the same seen by a second player.
+
 Let go: on the rack if looked at within reach, else on the deck looked at or
 under the hand, else it falls from where the look goes (at most `TossedTo`,
 1.2 m).

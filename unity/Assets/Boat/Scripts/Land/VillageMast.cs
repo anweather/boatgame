@@ -55,6 +55,20 @@ public class VillageMast : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    public bool HeldBy(int who) => who == Me ? mine : State == 2 + who;
+
+    public Vector3 HandOn(Vector3 from) => LooseGrips.Hand(transform.position, transform.forward, Length, Thick, from);
+
+    public void CarryMine(Vector3 eyes, float yaw)
+    {
+        if (mine) Carry(eyes, yaw);
+    }
+
+    public void CarryFor(int who, Vector3 eyes, float yaw)
+    {
+        if (who != Me && State == 2 + who) Carry(eyes, yaw);
+    }
+
     public Vector4 Place { get { var p = transform.position; return new Vector4(p.x, p.y, p.z, State); } }
     public Quaternion Turn => transform.rotation;
 
@@ -299,7 +313,7 @@ public class VillageMast : MonoBehaviour
     void Carry(Vector3 eyes, float yaw)
     {
         var flat = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-        var at = eyes + flat * 1.0f - Vector3.up * 0.85f;
+        var at = eyes + Quaternion.Euler(0f, yaw, 0f) * LooseThings.PartCarried;
         transform.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up));
     }
 }

@@ -1,8 +1,6 @@
 using UnityEngine;
 
 // A loose thing (GLOSSARY): something lying about that a hand takes, carries and lets go, kept by LooseThings: a log or the mast of the raft, a bundle of flax, a rolled sail, a torch, a sandcastle mould, a timber log from the forest island and a lump of its resin.
-public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5, Torch = 6, Mould = 7, Timber = 8, Resin = 9 }
-
 public enum LooseState { Free, Used, Held, Aboard, Hung, Stood, Towed }
 
 public class Loose : MonoBehaviour
@@ -29,6 +27,22 @@ public class Loose : MonoBehaviour
     public bool IsResin => Kind == LooseKind.Resin;
     public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
     public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsTimber ? Haul.TimberLength : Flax.BundleLength;
+
+    public Vector3 HandOn(Vector3 from)
+    {
+        var (length, radius) = Kind switch
+        {
+            LooseKind.Log => (Castaway.Instance != null ? Castaway.Instance.LogLength : 4f, (Castaway.Instance != null ? Castaway.Instance.LogThick : 0.4f) * 0.5f),
+            LooseKind.Mast => (VillageMast.Length, VillageMast.Thick),
+            LooseKind.Mould => (Moulds.Height, Moulds.Width * 0.5f),
+            LooseKind.Resin => (0f, Haul.ResinSize * 0.4f),
+            LooseKind.Timber => (Haul.TimberLength, Haul.TimberRadius),
+            LooseKind.Torch => (Torches.Length, Torches.Thick * 0.5f),
+            LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
+            _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
+        };
+        return LooseGrips.Hand(transform.position, transform.rotation * LooseGrips.Axis(Kind), length, radius, from);
+    }
 
     public static LooseKind RolledSail(SailCloth cloth) => cloth == SailCloth.Woven ? LooseKind.WovenSail : LooseKind.OldSail;
 

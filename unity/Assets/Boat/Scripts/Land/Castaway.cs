@@ -75,6 +75,8 @@ public class Castaway : MonoBehaviour
     Transform[] laid;
     Transform parts, frame;
     float logThick = 0.4f, logLength = 4f, mastForward = 0.3f;
+    public float LogThick => logThick;
+    public float LogLength => logLength;
 
     Loose[] items = new Loose[0];
     LooseThings things;

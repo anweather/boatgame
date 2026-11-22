@@ -137,6 +137,19 @@ public partial class Sailor
 
     Vector3 ShoulderOf(Vector3 eyes, Quaternion body, int i) => robot != null ? robot.Shoulder(i, eyes, Quaternion.Euler(0f, body.eulerAngles.y + Body - yaw, 0f)) : Shoulder(eyes, body, i);
 
+    Vector3? HeldOn(int i, Vector3 eyes, Quaternion body)
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return null;
+        return things.HandOn(LooseThings.Me, i, LooseGrips.From(ShoulderOf(eyes, body, i), body), out var on) ? on : null;
+    }
+
+    void CarryNow(Vector3 eyes, Quaternion look)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.CarryMine(eyes, look);
+        if (VillageMast.Instance != null) VillageMast.Instance.CarryMine(eyes, look.eulerAngles.y);
+    }
+
     float ArmReach(int i) => robot != null ? robot.ArmLength(i) * 0.95f : Grips.Reach;
 
     Vector3 Swayed()
