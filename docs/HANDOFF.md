@@ -602,23 +602,9 @@ https://claude.ai/artifact/MEr98LF7EDpRLRqvt2bWYd. Merging the branch is the cur
 
 ## Loose ends
 
-- Overnight 2026-11-21 (the user: "hands off the wheel"), what merged and its open questions for the user:
-  - PC: B187, B192, B185, B186, B191; B193, B194, B196, B188, B189; B197, B184, T23, B198, B199; T27, B203, B204,
-    T25, T09; B206, T29, T18, T19, B132 (bb23922; kept runs quick 493a6cbbcb74, full 46368016fe96).
-  - Mac: B183, T22, B195, B190, T26, B200 (the outrigger, the curator's call over a wider dugout), B201, B202, T24,
-    B205, T28. B155: 11 of 12 core legs after two core fixes; the loss (paddled, wind level 3.1, 2.3 m waves,
-    pitchpoled) taken by the curator as a danger read; to finish after B208.
-  - Now: the PC on B210, B207, B209, B211, T30; the Mac on B208, B155, T32, T20, B135, B151.
-  - When the PC batch (B210 to T30) and the Mac's B208 and B155 are merged, and then the plants (the PC: B215 the rafts at the dock, B212, B213; the Mac: B214, then B220 no hurried bodies and B216 the hands in the sand; the PC B219 the cliff streaks; the user held the release for them, to play tonight): cut 0.0.9 and tell the user, who will
-    playtest again (the user, 2026-11-21).
-  - Questions for the user: the tiller springing back while held (B191); the 700 N shove and two players off dry
-    sand (B187); raft or canoe when the black showed (B192); the woven mast breaking lower, about level 4.5 (B183);
-    far foam and spray as mist (B193, B204); far clouds still streaked (B194); how damp before the fire's halo
-    (B196, now from humidity 0.5, full at 0.9); the old swell crossing a storm's sea, and the sky rain slanting 67
-    to 71 degrees in a gale (B189); F9 12 km out (B206); storms near home showers but the one watched, the stormy
-    seas moved to 56 km (B132, B211); the sand plan (B209: a GPU live patch 32 m round you, a coarse lasting map
-    behind); the canoe lost in a rough paddled sea a danger to read (B155); Hurry.Top if 4x is simply too fast
-    (B195); the new sounds (B190).
+- Alpha 0.0.9 released 2026-11-21 (v0.0.9-alpha, tag on 638c57f): the playtest fixes, the outrigger canoe and the crossing, hands on what you hold, soft sand and hands in the sand, whitecaps, rafts moored at the dock, the building kit (D18), the islands plants and rocks. The user playtests it tonight; turn what they find into tasks as before (docs/playtests/). The next release is 0.0.10.
+  - Open questions for the user from the build-up to 0.0.9: the tiller springing back while held (B191); the shove and two players off dry sand (B187); the woven mast breaking lower (B183); far spray, clouds, fire halo, storm rain slant (B204, B194, B196, B189); the old swell crossing a storm sea; F9 12 km out and the great storms 56 km out (B206, B211); the sand ridges, moat, prints (B207, B209); the canoe lost in a rough paddled sea as a danger read (B155); the moored rafts side of the dock and whether a returned raft frees (B215); roofs pale from afar, more fallen palms or spruces, the forest palette (B223, B212, B213); rocks paler or bigger (B214); walk-in huts (asked, not answered).
+  - In hand: the Mac on B225 (hurried strokes sound), B217, B224, T20, B135, B151; the PC lane ready list: T31, T33, B226, T34, T10 and the storm study tasks.
 
 - The PC's stash "PC Sky.mat drift before B44 check": the Editor rewrites `_CirrusCover` in `Sky.mat` each
   time it opens. Never commit it; the stash can be dropped.
