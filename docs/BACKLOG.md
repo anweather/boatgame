@@ -62,9 +62,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B255 | A bell post at the dock end brings a raft when the berth is empty; replaces the moored rafts and the debug raft (the user) | M | done | builder (mac) |  |  | `docs/backlog/B255-a-boat-post-at-the-dock.md` |
 | B242 | Much less fog: see about twice as far on clear and grey days (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B242-less-fog.md` |
 | B239 | The horizon clean behind near things: no mud round a player or a tree (the user, 0.0.10) | M | blocked | builder (mac) |  |  | `docs/backlog/B239-the-horizon-behind-near-things.md` |
-| B241 | Hands and legs aboard rethought: never inside the mast or the boat, the legs at the rudder (the user, 0.0.10) | M | doing | builder (mac) |  |  | `docs/backlog/B241-hands-and-legs-rethought.md` |
-| B251 | The body leg wrap replaced by a simple band in your colour; your own colour when you look down (the user, 0.0.10) | S | doing | builder (mac) |  |  | `docs/backlog/B251-the-body-s-wrap-and-colour.md` |
-| B252 | Free hands: arms out in front, above, to the side on the trigger and bumper (the user, 0.0.10) | S | doing | builder (mac) |  |  | `docs/backlog/B252-free-hands-poses.md` |
+| B241 | Hands and legs aboard rethought: never inside the mast or the boat, the legs at the rudder (the user, 0.0.10) | M | done | builder (mac) |  |  | `docs/backlog/B241-hands-and-legs-rethought.md` |
+| B251 | The body leg wrap replaced by a simple band in your colour; your own colour when you look down (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B251-the-body-s-wrap-and-colour.md` |
+| B252 | Free hands: arms out in front, above, to the side on the trigger and bumper (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B252-free-hands-poses.md` |
 | B249 | A simple Debug page in the pause menu, for a controller: a few one-press actions, the dials out of the game (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B249-the-debug-menu-in-the-menu.md` |
 | B245 | No slowing in grass, barely uphill (at most 5%); no grass on the path (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B245-walking-slowed-at-most-15-percent.md` |
 | B240 | Jump off the boat freely: a dive in deep water, else a hop off; the deck edge holds you a little (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B240-jump-overboard-only-in-deep-water.md` |
