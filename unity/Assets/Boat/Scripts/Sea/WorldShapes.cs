@@ -1,7 +1,7 @@
-// The world's shape the pace asks for (B175, unity/docs/islands-and-land.md "The world's radius"): the dial worldRadiusKm (600 km for a new game since B181, so a low island is found by sailing; a save from before the dial keeps the earth's 6,371 km; 0 flat, 0.5 to 20,000 km; pace.json, -world-radius-km, the debug panel's storms row, kept in a save), and the shape it makes, kept until the dial moves.
+// The world's shape the pace asks for (B175, unity/docs/islands-and-land.md "The world's radius"): the dial worldRadiusKm (2,000 km for a new game since F01, the horizon 2.8 km from the deck and a low island found by sailing, 600 km from B181; a save keeps the radius it was made with; a save from before the dial keeps the earth's 6,371 km; 0 flat, 0.5 to 20,000 km; pace.json, -world-radius-km, the debug panel's storms row, kept in a save), and the shape it makes, kept until the dial moves.
 public static class WorldShapes
 {
-    public const float EarthKm = 6371f, EarthRadius = EarthKm * 1000f, MostKm = 20000f, NewGameKm = 600f;
+    public const float EarthKm = 6371f, EarthRadius = EarthKm * 1000f, MostKm = 20000f, NewGameKm = 2000f;
 
     public const float LowestEye = 0.5f;
 

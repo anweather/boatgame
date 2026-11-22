@@ -535,7 +535,7 @@ recompile (blocky clouds, the sea without its sky): run it again.
 
 ## Checks
 
-- `node tools/sky.mjs <folder> [views file] [--keep]` (Play mode stopped when done unless `--keep`, T09; a view with no `world=` drawn at the 600 km a new game gets, T27): the only way to judge
+- `node tools/sky.mjs <folder> [views file] [--keep]` (Play mode stopped when done unless `--keep`, T09; a view with no `world=` drawn at the radius a new game gets, `WorldShapes.NewGameKm`, 2,000 km since F01, T27): the only way to judge
   clouds. It reimports the sky shaders (printing their errors), starts Play
   mode, fixes `GameClock.Source` and `Sky.hour` for each view of
   `tools/sky-views.txt`, waits 90 frames for the kept clouds to settle and

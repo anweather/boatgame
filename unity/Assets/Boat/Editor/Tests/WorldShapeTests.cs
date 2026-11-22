@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// The world's shape (B175, IWorldShape) in the core and the Editor: the earth's sphere bends and finds horizons as the drawing did before the dial, to the bit; flat bends nothing and has no horizon; every shape wraps as World does; the reach of low and high islands from the raft and the home hill in clear, damp and foggy air at each radius the user tries, printed; a new game is 600 km round (B181), a pace.json from before the dial too, and a save from before the dial keeps the earth's radius.
+// The world's shape (B175, IWorldShape) in the core and the Editor: the earth's sphere bends and finds horizons as the drawing did before the dial, to the bit; flat bends nothing and has no horizon; every shape wraps as World does; the reach of low and high islands from the raft and the home hill in clear, damp and foggy air at each radius the user tries, printed; a new game is 2,000 km round (F01; 600 from B181): the horizon 2.8 km from the deck and a 10 m palm top seen from about 9 km, a pace.json from before the dial too, and a save from before the dial keeps the earth's radius.
 public class WorldShapeTests
 {
     const int Seed = 1;
@@ -106,11 +106,16 @@ public class WorldShapeTests
     }
 
     [Test]
-    public void ANewGameIs600KmAndASaveFromBeforeTheDialKeepsTheEarth()
+    public void ANewGameIs2000KmAndASaveFromBeforeTheDialKeepsTheEarth()
     {
-        Assert.AreEqual(600f, WorldShapes.NewGameKm);
+        Assert.AreEqual(2000f, WorldShapes.NewGameKm);
         Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Default[WorldShapes.RadiusKm]);
-        Assert.AreEqual(600000f, WorldShapes.Of(PaceSettings.Default).Radius);
+        var shape = WorldShapes.Of(PaceSettings.Default);
+        Assert.AreEqual(2000000f, shape.Radius);
+        float horizon = shape.Horizon(2f), palm = Reach.OverHorizon(shape, 2f, 10f);
+        TestContext.Out?.WriteLine($"a new game: from the deck (eye 2 m) the horizon {horizon:0} m off, a 10 m palm top first seen {palm:0} m off");
+        Assert.That(horizon, Is.EqualTo(2828f).Within(1f));
+        Assert.That(palm, Is.EqualTo(9153f).Within(2f));
         string json = PaceSettings.Default.ToJson();
         Assert.IsTrue(json.Contains("\"worldRadiusKm\""));
         var without = string.Join("\n", System.Array.FindAll(json.Split('\n'), l => !l.Contains("\"worldRadiusKm\"")));
@@ -119,7 +124,7 @@ public class WorldShapeTests
         var format = new SaveJson();
         var save = new SaveGame { version = SaveGame.Version, pace = PaceSettings.Default };
         string written = format.Write(save);
-        Assert.AreEqual(WorldShapes.NewGameKm, SaveGame.Parse(written, format, out _).pace[WorldShapes.RadiusKm], "a new game's save keeps 600 km");
+        Assert.AreEqual(WorldShapes.NewGameKm, SaveGame.Parse(written, format, out _).pace[WorldShapes.RadiusKm], "a new game's save keeps 2,000 km");
         var before = written.Replace("worldRadiusKm", "aSettingNotYetMade");
         Assert.IsFalse(before.Contains("worldRadiusKm"));
         Assert.AreEqual(WorldShapes.EarthKm, SaveGame.Parse(before, format, out string problem).pace[WorldShapes.RadiusKm], "a save from before the dial keeps the earth's: " + problem);

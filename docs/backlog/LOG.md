@@ -8914,3 +8914,29 @@ entry is in `docs/backlog/README.md`.
   as the plan's stage 3.3 expects); the 30 m one sees the seabed. Taking an earlier take with the time running, the
   with and without pictures of a rocking raft differed by the raft's own motion: held now.
 - For the user: none.
+
+## F01 A new game's world bends as one of 2,000 km radius (2026-11-22, Done)
+- Did: `WorldShapes.NewGameKm` is 2,000 (600 since B181): a new game, and a `pace.json` without the dial, draws its
+  world bent as a ball of 2,000 km. A save keeps the radius it was made with (the pace writes every setting, so a
+  600 km save holds its 600). The boats, the waves and the sailed world are as they were.
+- Proved:
+  - From the deck (eye 2 m) the horizon 2,828 m off and a 10 m palm top first seen 9,153 m off (`WorldShapes.Of(
+    PaceSettings.Default)`: `Horizon(2)` and `Reach.OverHorizon(shape, 2, 10)`, asked in the Editor and held by
+    `WorldShapeTests.ANewGameIs2000KmAndASaveFromBeforeTheDialKeepsTheEarth`; 1.5 km and 5 km at 600 km).
+  - A save made at 600 km loads at 600 km: `SaveGameTests.ASaveMadeAt600KmLoadsAt600Km` (failed first, before the
+    change: "Expected 2000, but was 600" on the new game's radius; a 600 km save written and read back keeps 600, a
+    new game's 2,000).
+  - The horizon set's deck views before (`unity/Builds/horizon/takeA`, 600 km) and after (`takeC1`, 2,000 km):
+    `docs/backlog/pictures/F01/deck-views-600-and-2000-km.jpg` (noon, sunset, 2 m and 15 m up): the horizon a little
+    higher, nothing else moved.
+  - Numbers typed again for the new radius: none. The sea's hazed edge (`SeaEdgeHazedFrom`, `To`: 4 and 5.8 km) is the
+    sea mesh's reach, not the radius; the sky's hidden strip (`CloudFeature.SeaHidesBelow`) and the far islands'
+    rise (`Reach.Horizon`, `OverHorizon`) already ask the shape.
+- Layers (`layers.mjs`: far, shared): compile, `tests.mjs --only WorldShapeTests,ReachTests,ForestIslandTests`,
+  `dotnet test core --filter WorldShapeTests|SaveGameTests|HorizonDipTests` (21), build, the horizon set three times
+  (T54's); the batch's below.
+- Not proved: the user's eye on the 2,000 km horizon (T57's golden set will be taken at it); the forest island's and
+  the wreck's first sight from the raft at 2,000 km (`WorldShapeTests` prints the reaches at 600 and 6,371 only).
+- Found on the way: at 2,000 km the 500 m views' smear band sits lower (T54: they fail never-flat, where at 600 km they
+  failed both never-flat and the haze rule).
+- For the user: none.

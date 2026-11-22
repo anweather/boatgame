@@ -204,12 +204,14 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `HorizonAway`, sqrt(2 h R), and `EyeOver`), from an eye no lower than `WorldShapes.LowestEye` (0.5 m, the shaders'
   `LowestEye`, held equal by `HorizonDipTests`); the sea's haze, the sky's fill and the far islands' clip ask it, and
   lint fails a second copy (`lib/dips.mjs`). `WorldShapes.Now` is
-  the one the pace's dial asks for, `worldRadiusKm` (the storms' settings, beside `swellStrength`): 600 km for
+  the one the pace's dial asks for, `worldRadiusKm` (the storms' settings, beside `swellStrength`): 2,000 km for a new game since F01 (the user:
+  the horizon 1.5 km off "feels a little close"; from the deck, eye 2 m, it is 2.8 km off and a 10 m palm top shows from
+  about 9 km, `WorldShapeTests`; a save keeps the radius it was made with, `SaveGameTests`); before it 600 km for
   a new game (B181, `WorldShapes.NewGameKm`: a 10 m island seen from the raft to about 5 km, so low islands are
   found by sailing; the earth's is 6,371 km); 0 is flat; 0.5 to 20,000 km, stepped 0.5, 1, 2, 5, 10,
   20, 38 (the map's own sphere, 240 km round), 60, 100, 200, 300, 600, 1,000, 2,000, 4,000, 6,371, 20,000. Set in
   `pace.json`, by `-world-radius-km <km>`, live on the debug panel's storms row (`world 600 km`, `world flat`), and
-  kept in a save. A `pace.json` without the dial reads 600 km; a save without it (from before B181, its storms
+  kept in a save. A `pace.json` without the dial reads a new game's 2,000 km; a save without it (from before B181, its storms
   given) keeps the earth's 6,371 km (`SaveGame.Upgraded`); a save from before there was a pace at all takes the
   world's own, as its storms do. `Reach.Horizon` and so every reach that follows
   from it (`OverHorizon`, `SeenTo`, `LooksTo`, `Wanted`: the far shapes' reach, B168) read it; `AirInPlay` writes

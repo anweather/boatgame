@@ -434,4 +434,21 @@ public class SaveGameTests
         Assert.AreEqual((0x9c40000000000000UL, -50), Grisu.CachedPower(44));
         Assert.AreEqual((0xaf87023b9bf0ee6bUL, 1066), Grisu.CachedPower(86));
     }
+
+    [Test]
+    public void ASaveMadeAt600KmLoadsAt600Km()
+    {
+        Assert.AreEqual(2000f, WorldShapes.NewGameKm, "a new game's world bends as one of 2,000 km (F01)");
+        Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Default[WorldShapes.RadiusKm], "a new game's pace");
+        var store = new MemorySaveStore();
+        var made = Expected(SaveGame.Version);
+        made.pace[WorldShapes.RadiusKm] = 600f;
+        SaveGame.Write(store, "save.json", made, Json);
+        var read = SaveGame.Read(store, "save.json", Json, out string said);
+        Assert.IsNull(said);
+        Assert.AreEqual(600f, read.pace[WorldShapes.RadiusKm], "the radius it was made with");
+        made.pace[WorldShapes.RadiusKm] = WorldShapes.NewGameKm;
+        SaveGame.Write(store, "save.json", made, Json);
+        Assert.AreEqual(2000f, SaveGame.Read(store, "save.json", Json, out said).pace[WorldShapes.RadiusKm]);
+    }
 }
