@@ -9002,3 +9002,33 @@ entry is in `docs/backlog/README.md`.
   limit 1.0, which read 0.06 while the muddy horizon was there) is removed: `horizon-near` measures the same with and
   without, the worst pixels rather than the mean, over four near things rocking, and fails on the figure where it
   passed.
+- (T55, from the batch) Two players' first run on the batch's build failed where the copies agreed: the joiner's first
+  moment on the host (put at the world's middle before it is placed: 10.4 m) and, in the dock and switches guards, a
+  joiner boarding a raft (a 7 m step between two reports: 4.6 m off the line drawn between them) and the gong moving
+  the day on (1.2 h). Each player is now set against the way the host had it between its two reports and the hour
+  against the host's span, a joiner's arrival left out (two commits, with tests); the batch's two players, dock and
+  switches then pass (players 0.43 m, 0.23 m, 0.69 m) and the kept netwarp run still fails (2.7 m).
+
+## The PC's batch: T52, T55, T56, F03, T53, F01, T54 (2026-11-22)
+- Stacked on the tip (f3740154, only this batch's own taking commits since 533f8dda), a commit or two a task; the slow
+  checks once on the head:
+- Compile; the Editor's set (24 classes) all passed; `dotnet test core` 517 passed, its long set 55 passed (26 min
+  48 s); lint; the tools' tests 144.
+- The quick and the full scripted runs on the head: c42270d57a05 and b5a26893676d, the tip's own to the bit (the kept
+  files only rewritten for their header and slowest frames, and not committed: rule 8).
+- Two players (`net.mjs <folder> 30`): the raft at most 0.51 m apart, 2 and 2 players, the rudder 35 on both; the new
+  agreement (T55): boats 0.51 m, headings 5.5 degrees, rudders 0, players 0.43 m, the hour within the host's: agree.
+  The first run failed on a joiner's first moment (T55's own fault, above, fixed in its own commit).
+- The guards (`guards.mjs`, 27 min 46 s): 11 passed, 7 failed. `body` (0.057 m) and `tied` (1.70 m): fail now and then
+  at the tip too (B258, T51). `horizon-flat` (10 views), `horizon-haze` (3), `horizon-near` (3): T54's, failing where
+  they are meant to (the same views as T54's three takes). `dock` and `switches`: T55's agreement read a boarding and
+  the gong's jump of the day as a disagreement; after the fix both pass (`guards.mjs dock switches`). `hands` passed at
+  0.057 m (0.038 to 0.042 m in the batches before, limit 0.08): not this batch's code, worth a look.
+- The golden views on the head: 0 as approved, 24 NOT APPROVED (none approved yet; T57). Against T52's first take
+  from the build (600 km): 16 moved, every one in its horizon band (and the sky near it): F01's 2,000 km world. Taken
+  again on the head at 600 km (`world=600` on every view): 23 of 24 within the limits, village-from-sea's horizon at
+  a 95th percentile of 15.3 (the surf's foam on the reef, which runs on: T53's 3 s settle catches it at another
+  moment). Compare pictures: `unity/Builds/batch/golden-vs-t52/<view>-compare.jpg`, `golden600-vs-t52/`.
+- Frame rate: the head's build at 2560x1440, the Editor closed, against the kept lines (T55): every view passes, 0.8%
+  under (looking-down) to 4.8% over (island-ashore).
+- Not proved: `body` and `tied` green (not this batch's).

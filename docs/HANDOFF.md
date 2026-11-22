@@ -378,6 +378,16 @@ Since the last handoff:
   `-views`, which goes to each view of a list (the golden views' syntax, with the world's radius, the detail, the player
   flown there, a rocking camera, a near thing taken away and its outline, far or near drawn alone), saves its own frame
   and quits; `--editor` the same code in Play mode. `golden.mjs take` takes from the build (24 views in 73 s).
+- **The checks that could not fail can** (T55): two players compare where each boat and player is, the headings, the
+  rudders and the hour (2 m, 10 degrees, 0.05 h); the frame rate is held to kept lines a view (`tools/bench-lines.txt`,
+  moved only by the curator); a golden view with no approved picture says `NOT APPROVED`.
+- **Each script and shader names its layer** (T56, D20): `tools/layers.txt`, `node tools/layers.mjs` (the layers a
+  branch touches and their checks); lint holds one writer to each shader global (three known two-writer ones warn).
+- **The horizon's dip worked out once** (F03): `IWorldShape.HorizonDip` and `Air.hlsl`'s, one eye floor (0.5 m).
+- **The horizon set** (T53): `tools/horizon-views.txt`, 86 views from the build in under 6 minutes; **four horizon
+  rules as guards** (T54: `horizon-black`, `-flat`, `-haze`, `-near`): the views flown at 250 and 500 m fail, the
+  under-sea ones at 3 and 10 m fail, and a player across the horizon fails the near rule (B239's muddy horizon, seen).
+- **A new game's world is 2,000 km round** (F01): the horizon 2.8 km from the deck, a 10 m palm top seen from 9 km.
 
 ## Decisions from the user to keep
 
