@@ -236,6 +236,7 @@ public class RaftTests
     }
 
     [Test]
+    [Category("Long")]
     public void UnderSailBeforeAWindLevelOneTheRaftMakesTheScriptedRunsSpeed()
     {
         var (speed, _, heel, _) = BeforeTheWind(1f);
@@ -244,6 +245,7 @@ public class RaftTests
     }
 
     [Test]
+    [Category("Long")]
     public void UnderSailBeforeAWindLevelTwoTheRaftIsFaster()
     {
         var (one, _, _, _) = BeforeTheWind(1f);

@@ -15,7 +15,7 @@ from there.
 | `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty); ends "no errors" | seconds |
 | `compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
 | `tests.mjs [--quiet] [--all] [--only A,B]` | the EditMode tests (`tools/tests.cs`) only Unity can run (below, T21): a line a test, then "all passed"; exits 1 on a failure | under a minute on the PC; `--all` about 13 min |
-| `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | under a minute; the long ones about 7 min |
+| `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | about 4 min on the Mac (T39); the long ones about 28 min there |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity"); `cross` the forest island's crossings, each home leg setting off when its out leg ends, the sea blended between 10 s knots as play blends it (B155, about 25 min on the Mac); one leg alone: `dotnet core/Sailing/bin/Release/net8.0/sailing.dll leg <seed> <out\|home> <sailed\|paddled\|raft> [<world s>]` | about 1.5 min on 4 cores |
 | `crossing-sea.mjs [--leg 2700]` | the crossing's wind and waves in play and in the core side by side (T28; below) | about 2 min |
@@ -319,8 +319,11 @@ ends with a count a class and the number of classes.
 The long ones (T17): tests marked `[Category("Long")]` (`FogTests`, `CalmTests`, and single tests
 over about 5 s) and the slow questions in `EditorNumbersTests`' `LongQuestions` are left out by
 `core/Tests/default.runsettings` (`Tests.csproj`'s `RunSettingsFilePath`), so the plain command takes
-under a minute; `dotnet test core --settings core/Tests/long.runsettings` runs only them. The Editor's
-runner (`tools/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21). On the PC (2026-11-20) the long set took 19 min (40 tests; `FogTests.AFogLastsItsMinutes` 4.2 min, `WorldWrapTests`' hand-over 2.0, the weather across the seam 1.8). Run side by side a fixture a core (NUnit `Parallelizable`, the pace- and kind-changing fixtures alone) it was slower, not faster: over 31 min and not done, one core busy (the weather's caches are kept a thread each, `[ThreadStatic]`, so each worker makes them again); so it runs one at a time.
+about 4 minutes on the Mac (T39: it was 7 min 20 s with 491 tests, one after another; the 13 that took 7 s or more
+there, 234 s between them, are now long: the tiller's minute, the mast's three, the raft's two, the whirlpool's
+drift, the first breeze, the canoe let go heeled, the great and ordinary storms' seas and two of `StormTests`); `dotnet test core --settings core/Tests/long.runsettings` runs only them. The Editor's
+runner (`tools/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21). On the PC (2026-11-20) the long set took 19 min (40 tests; `FogTests.AFogLastsItsMinutes` 4.2 min, `WorldWrapTests`' hand-over 2.0, the weather across the seam 1.8). Run side by side a fixture a core (NUnit `Parallelizable`, the pace- and kind-changing fixtures alone) it was slower, not faster: over 31 min and not done, one core busy (the weather's caches are kept a thread each, `[ThreadStatic]`, so each worker makes them again); so it runs one at a time. Tried again on the Mac (T39, fixtures side by side, 8 workers): five tests failed
+(timings and a plan kept by the seed) and it hung on one core for over 80 min.
 
 What reaches into the engine stays apart in its own file of the same class:
 `Sky.cs` beside `SkyFigures.cs`, `WeatherHere.cs` and `CloudNoise.cs`, `Pace.cs` beside `PaceSettings.cs`,

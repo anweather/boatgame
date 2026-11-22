@@ -40,6 +40,7 @@ public class StormTests
     };
 
     [Test]
+    [Category("Long")]
     public void EveryPlaceMeetsOneAboutEveryInterval()
     {
         var pace = Anywhere;
@@ -225,6 +226,7 @@ public class StormTests
     }
 
     [Test]
+    [Category("Long")]
     public void NoStormOverTheHomeWatersButWhenAsStormyAsAnywhere()
     {
         foreach (var at in HomePlaces)

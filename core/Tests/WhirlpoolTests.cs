@@ -100,6 +100,7 @@ public class WhirlpoolTests
     });
 
     [Test]
+    [Category("Long")]
     public void ARaftAdriftNearTheMiddleIsDrawnInFurtherOutCarriedRoundAndPastTheEdgeLeftAlone()
     {
         var near = Runs.Value["adrift 50"];

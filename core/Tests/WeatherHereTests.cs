@@ -407,6 +407,7 @@ public class WeatherHereTests
     }
 
     [Test]
+    [Category("Long")]
     public void TheFirstBreezeIsQuickRunsWind()
     {
         var wreck = IslandPlan.Wreck(Seed);

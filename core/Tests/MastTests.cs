@@ -90,6 +90,7 @@ public class MastTests
     }
 
     [Test]
+    [Category("Long")]
     public void SailingUnderTheWovenSailAtWindLevel27TheMastDoesNotCreak()
     {
         var (broken, most, _) = Across(2.7f, 120f);
@@ -98,6 +99,7 @@ public class MastTests
     }
 
     [Test]
+    [Category("Long")]
     public void HeldStillUnderTheWovenSailAtWindLevel5TheMastCreaksAndHolds()
     {
         var (broken, most, _) = Across(5f, 120f, held: true);
@@ -106,6 +108,7 @@ public class MastTests
     }
 
     [Test]
+    [Category("Long")]
     public void HeldStillUnderTheOldSailAtWindLevel5TheMastBreaksAsBefore()
     {
         var (broken, _, _) = Across(5f, 120f, cloth: SailCloth.Own, held: true);

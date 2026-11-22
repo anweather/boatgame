@@ -61,6 +61,7 @@ public class OutriggerTests
     }
 
     [Test]
+    [Category("Long")]
     public void LetGoHeeledSixtyDegreesEitherWayTheCanoeComesBackUpright()
     {
         foreach (float heel in new[] { 45f, -45f, 60f, -60f })

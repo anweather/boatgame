@@ -144,6 +144,7 @@ public class GreatStormTests
     }
 
     [Test]
+    [Category("Long")]
     public void TheBiggestGreatStormsRaiseTenMetreSeasInTheOpenAndInTheStormySeas()
     {
         var great = Hearts();
@@ -187,6 +188,7 @@ public class GreatStormTests
     }
 
     [Test]
+    [Category("Long")]
     public void OrdinaryStormsBlowAndRaiseTheirSeasAsBefore()
     {
         for (int i = 0; i <= 300; i++)

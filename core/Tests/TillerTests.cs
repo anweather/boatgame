@@ -62,6 +62,7 @@ public class TillerTests
     }
 
     [Test]
+    [Category("Long")]
     public void SetTenDegreesAndLetGoTheTillerHoldsForAMinute()
     {
         var boat = Raft(out var hand);

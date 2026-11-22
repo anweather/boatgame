@@ -93,8 +93,8 @@ machine with .NET 8 or later and git but no Unity can work on them.
   Editor's own answers (`core/Tests/editor-numbers.txt`).
 - **The long ones (T17):** a test or class marked `[Category("Long")]` (and the slow questions in
   `EditorNumbersTests`' `LongQuestions`) is skipped by the plain `dotnet test core`
-  (`core/Tests/default.runsettings`, under a minute), and run alone by
-  `dotnet test core --settings core/Tests/long.runsettings` (about 7 minutes). Mark a new core test
+  (`core/Tests/default.runsettings`; about 4 minutes on the Mac since T39, one test after another), and run alone by
+  `dotnet test core --settings core/Tests/long.runsettings` (about 28 minutes on the Mac). Mark a new core test
   long when it takes over about 5 s, or when its class's shared tables do; never weaken one to make
   it fast. The Editor's runner (`tools/tests.cs`) ignores the category and runs every test.
 - Tests print with `TestContext.Out?.WriteLine`; `node tools/lint.mjs` fails `TestContext.WriteLine(`
@@ -209,7 +209,7 @@ change touches; the table says which. Say in the log which layers you ran
 |---|---|---|---|
 | Lint (`node tools/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test, Unity touched in a component's field initializer | always (the commit hook runs it) |
 | Compile and EditMode tests (`compile.mjs`, `tests.mjs --quiet`) | compile 1 to 2 min; the tests under a minute on the PC (`--all` about 13) | broken code, broken rules of the world | any C# or shader change: while working `tests.mjs --only` the classes touched; before a merge (or once for a batch) `tests.mjs`, the classes only Unity can run (T21) |
-| The core tests (`dotnet test core`) | under a minute; the long ones (`--settings core/Tests/long.runsettings`) about 7 min | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge |
+| The core tests (`dotnet test core`) | about 4 min on the Mac (T39); the long ones (`--settings core/Tests/long.runsettings`) about 28 min there | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge |
 | Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |
 | Sailing's quick run without Unity (`node tools/sailing.mjs`, T16) | about 1.5 min on 4 cores, no Unity | sailing that got worse before an Editor is opened: the first crossing's time, speed and gust, a calm's coasting, the swell's roll and pitch by heading and the raft's way in it, each beside the Unity run's | any change to the boats, the hulls, the sea's waves or the starting wind; on a cloud builder it stands where the quick scripted run cannot; within 15% of the Unity run's times and speeds is the mark, but for two scenes named by T20 (measured again on 2026-11-21): the calm's coasting (Unity's is the glass skip point's own sea, a 1.56 m swell whose to and fro floors its tail, the core's the scripted run's 1.29 m swell: 10 to 40 s over by 29 to 55%, the first 10 s and the last 20 within 15%) and the way before the wind (Unity's raft now makes 0.89 to 0.97 m/s down the wind and ends 31 to 37 degrees off it, where B112 measured 1.09 to 1.01; the core's 1.05 to 1.13 and 3 to 21 degrees: over by 15 to 27%, the cause in Unity not found). The table marks those lines "named (T20)". Not a stand-in for the Unity run: no land, dock or players' feet |
 | The quick scripted run (`tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04) |
