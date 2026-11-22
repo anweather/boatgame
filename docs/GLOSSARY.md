@@ -33,6 +33,11 @@ and the sailing word follows once in brackets.
 : A peg by the tiller (B253): take it and it lashes the tiller, and the boat holds the heading it had, trimming its
   sail; take it again, or the tiller, and it lets go. It lets go by itself within about 100 m of land.
 
+**Band**
+: One of the four reaches of the view, measured from the eye in 3D (D20): the near (hands, deck, one's own body), the
+  middle (islands and boats about), the far (the horizon, far islands, storms) and the sky. Each thing drawn says
+  what it draws in each.
+
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
   two beams make a catamaran.
@@ -147,6 +152,10 @@ and the sailing word follows once in brackets.
 **Far air**
 : The haze between the eye and anything far off (B148, B164, B167, `Air.hlsl`): clear dry air keeps an island in sight for tens of kilometres, damp air less, rain and a fog bank hide it. The islands' ground, their far shapes and the sea all take it, so land and water at the same distance look equally hazed.
 
+**Far field**
+: Everything beyond the middle band, in every direction: the far sea, the haze, far islands, storms and the sky's
+  foot (D20). Owned by the air; drawn from the world, never from the picture already on the screen.
+
 **Far shape**
 : An island as it is drawn from far off (B148, B164, B168, `FarShapes`): one coarse shape of its ground with its palms' or trees' tops on it, in the far air, sunk by the curve of the world. Every island has one, seen until its top goes under the horizon or the air hides it; nearer than its **hand-over** the island itself is drawn.
 
@@ -258,6 +267,10 @@ and the sailing word follows once in brackets.
   you, knee-high grass (**shell grass**: a few thin copies of the ground
   stacked just above it, cut into scattered blades) leaning and swaying with the
   same wind. From the game's clock, so every player sees the same.
+
+**Layer**
+: Which band a piece of drawing code belongs to (near, middle, far, sky, or shared), listed in `tools/layers.txt`
+  (D20, T56). A task names the layer it touches before it starts.
 
 **Trees in the wind**
 : How the palms and the forest's trees move (B165, B177, `SwayPlan`): still in a

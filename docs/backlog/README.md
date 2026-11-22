@@ -137,6 +137,29 @@ own LOG.md entry, so a later bisect lands on one task. A rebase over another mac
 batch's checks costs nothing extra; one after them needs only compile and the quick run unless game code
 came in.
 
+## Rules from the audit (the user, 2026-11-22)
+
+The audit (`docs/studies/audit-2026-11-22/report.md`) found that nothing looked at the built game's picture, and
+that faults were closed without having been seen. From now:
+
+1. **Seen wrong first.** A playtest fault is shown, in a build, before its fix is done: the picture, the film or
+   the failing number goes in the log. A fault that cannot be shown is `Blocked` with what was tried, never `Done`.
+2. **A look measure fails on the old code first.** A task that changes how something looks gives the number before
+   and after, from a measure that failed before.
+3. **Looks are judged from the build.** Pictures for a "Done when" come from the built game
+   (`node tools/views.mjs`, T52), not the Editor's Play mode.
+4. **Each task names its layer** (near, middle, far, sky; `tools/layers.txt`, D20). `node tools/layers.mjs` says
+   which layers a branch touches and their checks. A task whose spec names one layer and whose changes touch
+   another stops and says so.
+5. **The sea and the horizon are drawn from the world, never from the screen** (D20). Only the near-water part of
+   the sea may read the screen. One writer for each shader global.
+6. **No new look of the sea or the sky** is built until the far field has its one owner (F06 done).
+7. **"Not proved" is the curator's to close:** each such line becomes a task or is struck by the user at the end
+   of the batch.
+8. **The scripted run's kept answers and the frame rate's lines move only by the curator's commit**, never in the
+   task that moved them: the builder says what moved and why.
+9. **A release:** build, then the guards, the golden views and the horizon set on that build, then the tag.
+
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is

@@ -13,6 +13,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| T52 | The built game writes its own pictures of a list of views (the audit) | M | ready | builder (pc) |  |  | `docs/backlog/T52-the-build-writes-its-own-pictures.md` |
+| T55 | The checks that cannot fail are made to fail: two players compared, frame rate against a fixed line, unapproved golden views named (the audit) | S | ready | builder (pc) |  |  | `docs/backlog/T55-the-checks-that-cannot-fail.md` |
+| T56 | Each folder and shader names its layer (near, middle, far, sky), and a tool says which a branch touches (the audit) | S | ready | builder (pc) |  |  | `docs/backlog/T56-each-piece-names-its-layer.md` |
+| T53 | The horizon set: about 80 views of where sea and sky meet, from the build (the audit) | S | ready | builder (pc) | T52 |  | `docs/backlog/T53-the-horizon-set.md` |
+| T54 | Four horizon rules as guards on the build's pictures: never black, never flat, the sea meets the haze, the same with a near thing (the audit) | M | ready | builder (pc) | T53 |  | `docs/backlog/T54-four-horizon-rules-as-guards.md` |
+| T57 | Approve the first set of golden pictures, each known fault noted beside its picture | S | decide | user | T52, F01 | the user: half an hour with the contact sheet, once T52 and F01 are in; until then the golden compare can fail nothing |  |
 | T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | ready | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
 | T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
 | T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
@@ -58,6 +64,28 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| F01 | A new game's world bends as one of 2,000 km radius: the horizon 2.8 km from the deck (the user) | S | ready | builder (pc) | T53 |  | `docs/backlog/F01-a-new-world-is-2000-km-round.md` |
+| F03 | The horizon's dip worked out in one place (the audit) | S | ready | builder (pc) |  |  | `docs/backlog/F03-one-horizon-dip.md` |
+| F02 | One function gives the far haze's colour for any direction: the far field's owner (the audit) | M | ready | builder (pc) | T54 |  | `docs/backlog/F02-far-haze-by-direction.md` |
+| F04 | Under the horizon the sky draws the far haze, not a dark fill (the audit) | S | ready | builder (pc) | F02, F03 |  | `docs/backlog/F04-the-sky-fills-under-the-horizon-with-haze.md` |
+| F05 | The sea is bent by the world's shape and reaches the true horizon, to 500 m up (the user) | M | ready | builder (pc) | F03, T54 |  | `docs/backlog/F05-the-sea-is-bent-by-the-worlds-shape.md` |
+| F06 | The far sea takes its colour from the world, not the screen: the horizon copy removed (the user) | M | ready | builder (pc) | F02, F04, F05 |  | `docs/backlog/F06-the-far-sea-is-hazed-by-its-own-distance.md` |
+| F10 | Check: the black gaps in the waves (B192) and the muddy horizon (B239) are gone | S | ready | builder (pc) | F06 |  | `docs/backlog/F10-the-black-gaps-and-the-mud-are-gone.md` |
+| F07 | The far sea's drawing sits apart from the near sea's, each testable alone (the audit) | M | ready | builder (pc) | F06 |  | `docs/backlog/F07-the-far-sea-in-its-own-file.md` |
+| F08 | Boats, players, palms and sails take the same air as the land and sea: one fog law (the audit) | M | ready | builder (pc) | F02 |  | `docs/backlog/F08-one-fog-law-for-near-things.md` |
+| F09 | Far whitecaps only where a wave is drawn (the user, 0.0.8) | S | ready | builder (pc) | F07 |  | `docs/backlog/F09-far-whitecaps-where-a-wave-is.md` |
+| F11 | The sky's reflection in the sea from the sky itself, not the screen (the user) | M | later | builder (pc) | F06 |  |  |
+| F12 | Far islands and storms reflected from the far field's own shapes (the user) | M | later | builder (pc) | F11 |  |  |
+| F13 | Docks, rafts, players and animals reflected from the world by a small mirrored view, smeared by the waves (the user) | M | later | builder (pc) | F11 |  |  |
+| F14 | The on-screen reflection search taken out; seeing through the water the one screen read left, fenced to near water (the user) | S | later | builder (pc) | F12, F13 |  |  |
+| F15 | One table of distance bands (near, middle, far, sky) and one distance: from the eye, in 3D (the user) | M | later | builder (pc) | F06 |  |  |
+| F16 | The island hand-over to its far shape fades, with slack, by the bands table | M | later | builder (pc) | F15 |  |  |
+| F17 | Palms, plants, thatch and the ground thin by the bands table: no hard pop flying up over the home island | M | later | builder (pc) | F15 |  |  |
+| F18 | Clouds seen from above and beside, to 500 m and from a hilltop | M | later | builder (pc) | F15 |  |  |
+| F19 | The underwater look follows the eye, not the swimmer's state | S | later | builder (pc) | F15 |  |  |
+| F20 | A budget for each band in the bench: triangles, draw calls and milliseconds, each with a line | M | later | builder (pc) | F15, T55 |  |  |
+| F21 | Bench views for three players, flying fast and low over the forest, a dive and a storm arriving | S | later | builder (pc) | T55 |  |  |
+| F22 | Above 500 m, to 8 km and beyond: a simpler level of detail made for height (the user) | M | later | builder (pc) | F15, F18 |  |  |
 | B259 | The ship sails only for speed: any set of them holds the heading (the user) | S | ready | builder (pc) | B256 |  | `docs/backlog/B259-the-ship-s-sails-only-for-speed.md` |
 | B258 | Seated at the oars, the thighs clear of the cross beam (the body guard fails at random) | S | ready | builder (mac) |  |  | `docs/backlog/B258-the-seated-oars-clear-of-the-beam.md` |
 | B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | done | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
@@ -131,18 +159,18 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T37 | The tools clean up after themselves: a stopped compile or build ends its own work, no stray run file (found by the PC batch 8) | S | done | builder (pc) |  |  | `docs/backlog/T37-tools-clean-up-after-themselves.md` |
 | B237 | The boats, the wreck and the carried things made of kit parts, not bare cubes and cylinders (found by B232) | M | ready | builder (pc) | B232 |  | `docs/backlog/B237-boats-and-carried-things-of-kit-parts.md` |
 | T40 | The view kept out of the raft logs when swimming under it in the bigger swell (found by B114) | S | ready | builder (pc) |  |  | `docs/backlog/T40-the-view-out-of-the-raft-s-logs.md` |
-| B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90 |  | `docs/backlog/B116-swell-under-a-calm.md` |
-| B238 | A low sun that glows, squashed and soft-edged, not a flat brown circle (the user, on B235) | S | ready | builder (pc) | B235 |  | `docs/backlog/B238-a-low-sun-that-glows.md` |
-| B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | ready | builder (pc) |  |  | `docs/backlog/B118-swell-crests-readable.md` |
-| B159 | A storm's own light: a cold colour grade and the near crests clear (the storm sea study) | S | ready | builder (pc) |  |  | `docs/backlog/B159-a-storm-s-own-light-a-cold-colour-grade.md` |
-| B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (mac) | B157 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
-| B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (mac) | B157 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
-| B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | M | ready | builder (mac) | B66 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
+| B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90, F06 |  | `docs/backlog/B116-swell-under-a-calm.md` |
+| B238 | A low sun that glows, squashed and soft-edged, not a flat brown circle (the user, on B235) | S | ready | builder (pc) | B235, F06 |  | `docs/backlog/B238-a-low-sun-that-glows.md` |
+| B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | ready | builder (pc) | F06 |  | `docs/backlog/B118-swell-crests-readable.md` |
+| B159 | A storm's own light: a cold colour grade and the near crests clear (the storm sea study) | S | ready | builder (pc) | F06 |  | `docs/backlog/B159-a-storm-s-own-light-a-cold-colour-grade.md` |
+| B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (mac) | B157, F06 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
+| B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (mac) | B157, F06 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
+| B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | M | ready | builder (mac) | B66, F06 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
 | B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | ready | builder (mac) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
 | B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | ready | builder (mac) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | B91 | The masthead pennant moves on every player's screen, not only the one sailing the raft (found by B87) | S | done | builder (mac) |  |  | `docs/backlog/B91-pennant-for-the-crew.md` |
-| B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) |  |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
-| B121 | No dark dashes on the glass near the horizon; stars as bright at the sides of a wide view (found by B90) | S | ready | builder (pc) |  |  | `docs/backlog/B121-glass-horizon-dashes.md` |
+| B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) | F06 |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
+| B121 | No dark dashes on the glass near the horizon; stars as bright at the sides of a wide view (found by B90) | S | ready | builder (pc) | F06 |  | `docs/backlog/B121-glass-horizon-dashes.md` |
 | B69 | The Editor's view out of Play mode has drifted from the game's again (sky 2.7 a pixel, the sea's colour 10 to 14, against 0.5 and 1.5 when B58 finished), and the console shows a Render Graph error and a null reference in the reflection probe round entering and leaving Play mode | S | ready | builder (pc) | B58 |  | `docs/backlog/B69-editor-view-drift.md` |
 | B71 | A 51 ms hitch about two minutes before a storm reaches the village (in the Editor; likely the wind stepping up), and 57 to 64 ms when a tool sets the weather: find and smooth it, judged in a build | S | ready | builder (pc) | B56 |  | `docs/backlog/B71-hitch-before-a-storm.md` |
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
@@ -182,7 +210,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T38 | The two-player hands run reads the rafts 13 to 162 m apart: the host jump or a real lag (found by B230) | S | done | builder (mac) |  |  | `docs/backlog/T38-the-hands-run-s-raft-gap.md` |
 | T39 | The core tests take 7 min on the Mac, not under a minute (found by the Mac batch) | S | done | builder (mac) |  |  | `docs/backlog/T39-the-core-tests-slow-on-the-mac.md` |
 | B236 | A poured heap ready for a mould in 5 to 8 handfuls, not 40 (the user, on B224) | S | done | builder (mac) |  |  | `docs/backlog/B236-a-poured-heap-in-a-few-handfuls.md` |
-| B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | M | ready | builder (mac) |  |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
+| B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | M | ready | builder (mac) | F06 |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
 | B124 | Storm seas not white as snow: foam in streaks and on crests, dark water between (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B124-storm-seas-not-white-as-snow.md` |
 | B136 | The broad white smears and ice-like far patches in the gale film (the user): find the effect, make it fine spray and broken foam | S | done | builder (pc) |  |  | `docs/backlog/B136-the-gale-film-smears.md` |
 | B125 | Rain falls along the wind, not fanning out like a jump to light speed (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B125-rain-falls-not-a-jump-to-light-speed.md` |
