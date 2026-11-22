@@ -14,7 +14,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | T52 | The built game writes its own pictures of a list of views (the audit) | M | doing | builder (pc) |  |  | `docs/backlog/T52-the-build-writes-its-own-pictures.md` |
-| T55 | The checks that cannot fail are made to fail: two players compared, frame rate against a fixed line, unapproved golden views named (the audit) | S | ready | builder (pc) |  |  | `docs/backlog/T55-the-checks-that-cannot-fail.md` |
+| T55 | The checks that cannot fail are made to fail: two players compared, frame rate against a fixed line, unapproved golden views named (the audit) | S | doing | builder (pc) |  |  | `docs/backlog/T55-the-checks-that-cannot-fail.md` |
 | T56 | Each folder and shader names its layer (near, middle, far, sky), and a tool says which a branch touches (the audit) | S | ready | builder (pc) |  |  | `docs/backlog/T56-each-piece-names-its-layer.md` |
 | T53 | The horizon set: about 80 views of where sea and sky meet, from the build (the audit) | S | ready | builder (pc) | T52 |  | `docs/backlog/T53-the-horizon-set.md` |
 | T54 | Four horizon rules as guards on the build's pictures: never black, never flat, the sea meets the haze, the same with a near thing (the audit) | M | ready | builder (pc) | T53 |  | `docs/backlog/T54-four-horizon-rules-as-guards.md` |
