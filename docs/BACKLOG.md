@@ -13,9 +13,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | ready | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
-| T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | ready | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
-| T42 | The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user) | M | ready | builder (pc) | T44, T43 |  | `docs/backlog/T42-the-nightly-run.md` |
+| T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | doing | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
+| T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | doing | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
+| T42 | The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user) | M | doing | builder (pc) | T44, T43 |  | `docs/backlog/T42-the-nightly-run.md` |
 | T01 | The backlog as a file with dependencies, and a script that says what is next | S | done | curator |  |  | `tools/backlog.mjs` |
 | C01 | No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones | S | done | curator | T01 |  | `tools/lint.mjs` |
 | T02 | The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder | L | done | mac |  |  | `docs/backlog/T02-tools-in-node.md` |
