@@ -83,6 +83,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B202 | The core canoe rolls as the one in play does | S | done | builder (mac) |  |  | `docs/backlog/B202-the-core-canoe-rolls-as-in-play.md` |
 | B201 | A seated paddler holds on to about 50 degrees of heel | S | done | builder (mac) |  |  | `docs/backlog/B201-a-seated-paddler-holds-on.md` |
 | T24 | The Game view speaker gizmos do not show in films | S | done | builder (mac) |  |  | `docs/backlog/T24-no-speaker-gizmos-in-films.md` |
+| T35 | Why the quick run storm scene moved (4 m against 28) | S | ready | builder (pc) |  |  | `docs/backlog/T35-the-quick-run-s-storm-scene-moved.md` |
 | B226 | A raft tied up when saved loads tied | S | ready | builder (pc) |  |  | `docs/backlog/B226-a-tied-raft-loads-tied.md` |
 | T34 | New plant and roof shapes are built before they are first seen | S | ready | builder (pc) |  |  | `docs/backlog/T34-new-shapes-built-off-the-main-thread.md` |
 | T33 | Lint: nothing that touches Unity in a field initializer | S | ready | builder (pc) |  |  | `docs/backlog/T33-lint-unity-in-field-initializers.md` |
@@ -120,6 +121,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B216 | Hands in the sand: kneel, move each hand with a stick, close it to take a handful (the user) | M | done | builder (mac) | B208, B209 |  | `docs/backlog/B216-hands-in-the-sand.md` |
 | B217 | Hands ashore on what they work: the loom, the canoe yard, the log places, the mast lashings | S | done | builder (mac) |  |  | `docs/backlog/B217-hands-ashore-on-what-they-work.md` |
 | B224 | The mould stamps a castle on a heap made by hand; prints keep the sand volume | S | doing | builder (mac) |  |  | `docs/backlog/B224-the-mould-on-hand-made-heaps.md` |
+| B230 | Another player bucket dips | S | ready | builder (mac) |  |  | `docs/backlog/B230-another-player-s-bucket-dips.md` |
 | T32 | sailing.mjs cross runs its legs side by side | S | done | builder (mac) |  |  | `docs/backlog/T32-the-core-crossings-run-side-by-side.md` |
 | B210 | Win back the open sea frame rate (6.8 percent since the batch of T27) | S | done | builder (pc) |  |  | `docs/backlog/B210-the-open-sea-frame-rate-drop.md` |
 | B207 | Sand that looks like sand: the wash ridges along the beach, grain, ripple marks (the user) | S | done | builder (pc) |  |  | `docs/backlog/B207-sand-that-looks-like-sand.md` |
