@@ -16,7 +16,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
 | T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
 | T42 | The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user) | M | done | builder (pc) | T44, T43 |  | `docs/backlog/T42-the-nightly-run.md` |
-| T47 | Films the right way up from every tool, turned in the recorder (found by T42) | S | ready | builder (pc) |  |  | `docs/backlog/T47-films-the-right-way-up.md` |
+| T47 | Films the right way up from every tool, turned in the recorder (found by T42) | S | doing | builder (pc) |  |  | `docs/backlog/T47-films-the-right-way-up.md` |
 | T01 | The backlog as a file with dependencies, and a script that says what is next | S | done | curator |  |  | `tools/backlog.mjs` |
 | C01 | No comments in code but one at the top of a file: the rule, and a check that warns about old ones and fails new ones | S | done | curator | T01 |  | `tools/lint.mjs` |
 | T02 | The checks (build, tests, scripted run, two-player check) run on the Mac and the PC from the same scripts, ported from shell to Node, so the Mac can be a second builder | L | done | mac |  |  | `docs/backlog/T02-tools-in-node.md` |
@@ -55,9 +55,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | ready | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
-| B253 | An autopilot on the boat: a peg by the tiller that holds the heading (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B253-an-autopilot.md` |
-| B254 | The world own switches: a gong for the time of day, a storm shrine, a calm stone (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B254-the-world-s-own-switches.md` |
+| B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | doing | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
+| B253 | An autopilot on the boat: a peg by the tiller that holds the heading (the user) | S | doing | builder (pc) |  |  | `docs/backlog/B253-an-autopilot.md` |
+| B254 | The world own switches: a gong for the time of day, a storm shrine, a calm stone (the user) | M | doing | builder (pc) |  |  | `docs/backlog/B254-the-world-s-own-switches.md` |
 | B246 | The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B246-the-dock-rafts-flicker.md` |
 | B255 | A bell post at the dock end brings a raft when the berth is empty; replaces the moored rafts and the debug raft (the user) | M | done | builder (mac) |  |  | `docs/backlog/B255-a-boat-post-at-the-dock.md` |
 | B242 | Much less fog: see about twice as far on clear and grey days (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B242-less-fog.md` |
