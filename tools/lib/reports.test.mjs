@@ -55,6 +55,15 @@ test('two copies that disagree fail: a boat moved 20 m, a rudder turned, a playe
   assert.equal(reports.compare(host, client.replace(/clock=([\d.]+)/g, (m, c) => `clock=${(Number(c) + 500).toFixed(2)}`)).ok, false);
 });
 
+test("a player's first report on the host, before it is put where it joined, is left out (T55)", () => {
+  const row = (clock, me, p1) => `clock=${clock} hour=7.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0${me ? '' : ' (me)'} at (1.00,1.00,1.00) on Log raft${p1 ? ` | player 1${me ? ' (me)' : ''} at (${p1},1.60,0.00) on Log raft` : ''}`;
+  const host = [row('5.00', false, null), row('6.00', false, '0.00'), row('7.00', false, '20.00'), row('8.00', false, '20.50')].join('\n');
+  const client = [row('6.50', true, '19.80'), row('7.50', true, '20.20')].join('\n');
+  const r = reports.agree(host, client);
+  assert.equal(r.ok, true, r.lines[0]);
+  assert.ok(r.worst.player.v < 1);
+});
+
 test('a player who leaps (a skip) is left out at the leap, but a copy that lags by metres is not (T55)', () => {
   const r = reports.agree(read('netwarp', 'host.txt'), read('netwarp', 'client.txt'));
   assert.equal(r.ok, false);

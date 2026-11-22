@@ -131,6 +131,8 @@ export function agree(hostText, clientText, limits = Agree) {
     const o = rows[j], a = o && pick(o), b = pick(rows[k]);
     return a && b && flatApart(a, b) / Math.max(Math.abs(o.clock - rows[k].clock), 1e-3) > JumpSpeed;
   });
+  const arrived = {};
+  for (const r of host) for (const id of Object.keys(r.players)) arrived[id] ??= r.clock;
   for (const [k, c] of client.entries()) {
     const h = lerpAt(host, c.clock, (a, b, t) => ({ a, b, t }));
     if (!h) continue;
@@ -147,7 +149,7 @@ export function agree(hostText, clientText, limits = Agree) {
     }
     for (const [id, mine] of Object.entries(c.players)) {
       const was = h.a.players[id], then = h.b.players[id];
-      if (!was || !then) continue;
+      if (!was || !then || h.a.clock <= arrived[id]) continue;
       if (flatApart(was, then) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed || leapt(client, k, (r) => r.players[id])) continue;
       note('player', flatApart(was.map((x, i) => x + (then[i] - x) * h.t), mine), `player ${id}`, c.clock);
     }
