@@ -7529,3 +7529,80 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: stopping a background shell (`TaskStop`) left its `node tools/compile.mjs` and `build.mjs`
   running, and every later build waited on the Editor for ever until they were killed and the Editor restarted; and an
   interrupted build leaves `unity/Assets/Resources/PerformanceTestRunInfo.json` in the tree (deleted by hand).
+
+## B224 The mould stamps a castle on a heap made by hand; prints keep the sand's volume (2026-11-21, Done, the Mac)
+
+- Did: a mould held over soft sand has a 2 m window of the soft sand round where the look meets the beach read back
+  from the GPU every 0.2 s (`SandPatch.Watch`, `PeakNear`); let go looking at a peak at least `StampsFrom` (0.18 m)
+  high within 0.6 m of there, it stamps a castle on it, a heap marked `poured` in the book (`SandcastleBook.Pour`)
+  whose sand is the soft sand's own (the soft sand stamps none for it). Knocked down or reached by the sea, a poured
+  heap leaves the book and the soft sand stays as it is. A joiner's stamp sends the heap's top (`StampRpc`). A
+  print's rim now takes as much as its hollow presses, summed on the square's own texels (`SandPatchPlan.PrintRimFor`,
+  the shader's `_StampC`); its weight comes out 0.72 to 1.24 where it was a fixed 0.35.
+- Proved: `node tools/poured-castle.mjs --film docs/backlog/pictures/B224` (new; begun wrecked, the sea calmed, seated
+  down at the sand, both hands steered by the sticks with feedback): 40 handfuls dug from round the hands' reach and
+  poured in the middle, the sand's total 0.0 cm3 from before; the heap 0.199 m high; stood, took the mould looking
+  up (no scoop), let it go looking at the heap: the aim ring on it, a castle on a 0.184 m poured heap 0.01 m from its
+  middle (12.7 cm3 moved from the first handful, the stamp itself adding none); walked into it: knocked down 0.25 m
+  from its middle, the poured heap gone from the book; then 12 legs back and forth over the patch, 25 prints: the
+  sand's total 0.0 cm3 from before the walk, where those 25 prints as pressed before B224 would have lost 3188 cm3
+  (about 128 cm3 a print). `SandPatchPlanTests.APrintPressesItsSandIntoItsRimOnTheSquaresTexels` (core: three prints,
+  what moves under 1e-5 of what is pressed), `SandcastleTests.AHeapPouredByHand...` (Editor). `sand.mjs` as meant.
+  Film from one's own eyes (four times as fast) and stills: `docs/backlog/pictures/B224/`.
+- Layers: lint; compile; the core and Editor tests of the classes; the batch's (below). Not the frame rate: one 64 by
+  64 readback every 0.2 s only while a mould is in hand.
+- Not proved: two players stamping a poured heap (the joiner's path sends the top it read from its own soft sand,
+  which follows the same hands; not run, `castles` mode below runs the old path through the changed `StampRpc`). How
+  it looks is the user's.
+- Found on the way: an empty hand closed while standing looking at sand scoops a B99 mound; a tool taking a mould must
+  look away first (`sandcastle.mjs` closes looking at the mound and so scoops once more).
+- For the user: a heap poured by hand needs about 40 handfuls to reach the 0.18 m a mould needs (the sand slumps at
+  its slope); lower the bar for poured heaps?
+
+## B230 Another player's bucket dips (2026-11-21, Done, the Mac)
+
+- Did: the bucket's dip as drawn is one method, `Boat.BailDip` (from the shown bailing clock, B225), used by one's own
+  body (`Sailor`) and now by another player's (`NetSailor`), which carried the bucket at a fixed height before.
+- Proved: `node tools/net.mjs <folder> 150 local hands` (`NetHandsTest` now ends with the bucket: the host launches
+  the village canoe, the joiner boards it, takes the bucket and bails; each copy counts the bucket's dips a second,
+  5 cm either way, in the boat's frame): the joiner's own body 0 1 1 1 0 1 1 1 (0.75 a second), the body the host
+  sees 0 1 0 1 1 1 1 0 (0.63): within one each second. The other holds as before.
+- Layers: lint; compile; build and two players; the batch's (below).
+- Not proved: the count before the change (it was flat by the code: no dip term); no picture.
+- Found on the way: the raft has no bucket (awash), so the hands test bails in the canoe. `hands` mode's "raft at
+  most N m apart" ran 125, 13 and 162 m over three runs: the host's laying of the raft 70 m off the dock jumps it
+  while the other copy compares; not this task.
+- For the user: none.
+
+## B231 A shelf of moulds by the village beach (2026-11-21, Done, the Mac)
+
+- Did: a low shelf from the building kit (four posts in the sand, two bearers, a plank: `Village.Shelf`) at the top of
+  the village beach by the path from the dock, where the village's mould lay, with three moulds on it (the village's
+  and two more, ids 62 and 63, one look: my call, a second shape was "if cheap" and is not). A mould let go looking at
+  a free place on it goes back there, lying still (`LooseThings.Shelve`, a joiner's by `ShelveRpc`, the aim ring on
+  the place); the wreck's mould stays by the wreck. Saved as any still loose thing.
+- Proved: `node tools/mould-shelf.mjs --pictures docs/backlog/pictures/B231` (new): three moulds on the shelf; the
+  shelf's ground 1.19 m over the still water, 5 m from where the dock meets the land; a mould taken by hand (2 left),
+  a castle stamped with it 3 m down the beach, taken up again, let go at the shelf (the aim ring on a shelf place, 0.00
+  m off): back on it, Free, 0.000 m from its place, lying still, 3 on the shelf; saved, one moved, loaded: the moulds
+  where they were, 3 on the shelf. Two players (`net.mjs <folder> 60 local shelf`, new `NetShelfTest`): the host took
+  mould 60 (the joiner saw 60 in its hand), the joiner took 63 (the host saw 63); the shelf 3, 2, 1 on both, and 2 on
+  both after the joiner put its own back. Pictures from the dock, close up and put back.
+- Layers: lint; compile with the scene rebuilt; build and two players; the batch's (below).
+- Not proved: how it looks is the user's. A save from before B231 keeps its two moulds and the shelf stands with one.
+  The wreck start was not run (the wreck's mould is placed as before).
+- Found on the way: a mould taken by hand right after one was let go needs the hand opened first in a scripted run.
+- For the user: none.
+
+## Batch on the Mac: B224, B230 and B231 (2026-11-21, merged; all Done)
+
+- Stacked one commit a task on the tip (rebased over the curator's docs; no game code came in).
+- The heavy layers, once on the whole: compile with the scene rebuilt (no tracked file changed); the Editor's set (24
+  classes) all passed; `dotnet test core` 491 passed (7 min 20 s on this Mac) and its long set 42 of 42 (23.6 min);
+  lint no errors; the tools' tests 103 passed. The quick scripted run e46b1d6b317f, the kept number (the shelf by
+  the dock path moves nothing in it); the full run 40e3144a2b93, as the last batch's, 0 errors, the first crossing
+  6:08 and 640 m, the woven sail 125 m. Kept in `tools/tour.mac.txt`, `tour-quick.mac.txt`. Two players:
+  `net.mjs <folder> 30` (2 and 2, the raft at most 0.58 m apart, the rudder 35 on both), `castles` (55 of 55 moments
+  the same heaps, the mould 0.00 m apart: the changed `StampRpc` on B99's path), `hands` (B230) and `shelf` (B231).
+- Bisect: nothing failed.
+- T35 (the quick run's hash): this batch's quick run gives the kept e46b1d6b317f, nothing new on it.
