@@ -623,6 +623,19 @@ public class PauseMenu : MonoBehaviour
         return null;
     }
 
+    public const float OpenWaterUnder = 1f;
+
+    public static (Vector3 at, Quaternion turned) OnTheSeaNow(Boat raft, Vector3 at, Quaternion turned)
+    {
+        var sea = Sea.Instance;
+        var islands = Islands.Instance;
+        if (sea == null) return (at, turned);
+        float ground = islands != null ? islands.HeightAt(new Vector2(at.x, at.z)) : float.NegativeInfinity;
+        if (ground > sea.HeightAt(at) - OpenWaterUnder) return (at, turned);
+        var afloat = raft.Floating(sea, at);
+        return (afloat, raft.Level(sea, afloat, turned));
+    }
+
     IEnumerator Loading(SaveGame save)
     {
         loading = true;
@@ -644,14 +657,17 @@ public class PauseMenu : MonoBehaviour
         var raft = Raft();
         if (raft != null && save.raftThere && !raft.Stowed && !raft.remote)
         {
-            if (cast != null && cast.Begun) cast.Place(save.raftAt, save.raftTurn);
+            var (raftAt, raftTurn) = OnTheSeaNow(raft, save.raftAt, save.raftTurn);
+            if (cast != null && cast.Begun) cast.Place(raftAt, raftTurn);
             else
             {
-                raft.Body.position = save.raftAt;
-                raft.Body.rotation = save.raftTurn;
-                raft.transform.SetPositionAndRotation(save.raftAt, save.raftTurn);
+                raft.Body.position = raftAt;
+                raft.Body.rotation = raftTurn;
+                raft.transform.SetPositionAndRotation(raftAt, raftTurn);
+                if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(raftAt, raftTurn);
                 raft.Body.linearVelocity = Vector3.zero;
                 raft.Body.angularVelocity = Vector3.zero;
+                raft.Jumped();
             }
             raft.ShowMast(save.mastBroken);
             raft.Fit((SailCloth)save.raftCloth);

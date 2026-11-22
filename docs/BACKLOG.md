@@ -104,7 +104,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B223 | The building kit: the village materials and parts, reused by every structure (the user) | M | done | builder (pc) |  |  | `docs/backlog/B223-the-village-s-building-kit.md` |
 | B222 | The village dock is made of planks (the user) | S | done | builder (pc) | B223 |  | `docs/backlog/B222-the-dock-made-of-planks.md` |
 | B212 | The home island plants drawn: ferns under the palms, fallen palms, bushes, the beach plants (the user) | M | done | builder (pc) |  |  | `docs/backlog/B212-the-home-island-s-plants-drawn.md` |
-| B227 | In two players the host is put back aboard after a load | S | ready | builder (pc) |  |  | `docs/backlog/B227-the-host-stays-aboard-after-a-load.md` |
+| B227 | In two players the host is put back aboard after a load | S | done | builder (pc) |  |  | `docs/backlog/B227-the-host-stays-aboard-after-a-load.md` |
 | B226 | A raft tied up when saved loads tied | S | ready | builder (pc) |  |  | `docs/backlog/B226-a-tied-raft-loads-tied.md` |
 | T34 | New plant and roof shapes are built before they are first seen | S | ready | builder (pc) |  |  | `docs/backlog/T34-new-shapes-built-off-the-main-thread.md` |
 | T31 | A rebuilt scene draws the beach view as fast as the old one | S | ready | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |

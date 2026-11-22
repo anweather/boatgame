@@ -653,7 +653,7 @@ export function own(logs) {
     }
     was = h;
   }
-  const said = linesOf(logs.host).concat(linesOf(logs.client)).filter((l) => /NET OWN (the|met|\d+ m apart|a picture)/.test(l)).map((l) => /NET OWN (.*)$/.exec(l)[1]);
+  const said = linesOf(logs.host).concat(linesOf(logs.client)).filter((l) => /NET OWN (the|met|after the load|back aboard|\d+ m apart|a picture)/.test(l)).map((l) => /NET OWN (.*)$/.exec(l)[1]);
   const lastHost = [...onHost.values()].pop(), lastJoiner = [...onJoiner.values()].pop();
   return [
     `own: ${said.join('; ')}`,

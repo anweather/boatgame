@@ -7269,3 +7269,33 @@ entry is in `docs/backlog/README.md`.
   not this batch (inferred: the Mac's tip was not run alone on the PC). The full run again from the head: 7b329273e3c6
   (its first crossing 640 m in 6 min 09 s), no errors. An empty `unity/Assets/Resources` folder appeared after the Editor
   opened on the rebased tree (16:46, made by nothing of ours by a search; removed, not committed): worth a look (T27).
+
+## B227 In two players the host is put back aboard after a load (2026-11-21, Done, the PC)
+- Cause: not B215's moored rafts, and older than them. A load puts the world's clock back to the save's, but the
+  waves run on the shared clock, which a load does not move; the main raft was then set at its saved height and
+  tilt on a sea some seconds on. In the batch's run (`net.mjs ... moored`, the host's report) the raft was saved
+  on a crest and loaded 1.29 m over a trough (y 0.78 over water -0.51), fell 1.2 m in the next second, and the
+  host, aboard on its deck a second after the load, was in the water the second after that, 2.3 m off the raft's
+  middle (`on (swimming)`); the joiner's own raft never fell, as `OwnRafts.Lay` sets an own raft afloat on the
+  sea as it is. So it came and went with where on a wave the raft lay at the save: the first run of this task on
+  the tip, unchanged, kept the host aboard.
+- Did: the load lays the main raft on the sea as it is now (`PauseMenu.OnTheSeaNow`): over open water (the
+  ground more than `OpenWaterUnder`, 1 m, below the sea's surface there) afloat at the sea's height and level on
+  its slope where it was saved, its heading kept; over the shallows or aground it keeps its saved place, as
+  before. Both ways of placing it (begun wrecked and begun aboard) take it; begun aboard, the raft's copies on
+  the crew's machines now jump there (`NetBoat.Jump`) instead of sliding, and its beams' memory is cleared
+  (`Boat.Jumped`), as the wrecked way did. The two-player check says where each stood: it keeps each player's
+  place on their deck at the save and prints, after the load, how far from it each is (`NET OWN back aboard`,
+  in `net.mjs`'s report). Written down in `unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
+- Proved: `net.mjs <folder> 700 local moored` on the build with it: the host saves aboard the raft and the joiner
+  aboard Own raft 2, the host loads: "the host on Log raft, 0.00 m from where it stood; the joiner on Own raft 2,
+  0.00 m from where it stood"; the raft laid 0.23 m over the water where it lay (a raft's own floating height),
+  where before the load it was set at the saved height. 1 aboard each after the load.
+- Layers: lint (no errors), compile, the Editor's suite (24 classes, all passed), `dotnet test core` (484 of 485
+  passed, run while two games and the scripted run shared the machine: `ForestTreeTests.CheapOnTheWorkerThread`,
+  a timing, 415 ms against its 400; alone after, its class passed), tool tests (103 passed), the quick scripted
+  run (d940848609c6, the kept number: no scene saves and loads), two players (`net.mjs <folder> 30`: 2 and 2, the
+  raft at most 0.60 m apart, the rudder 35 with the joiner at the tiller; and `moored` above).
+- Not proved: one run with the change, at one wave's phase; the failing phase was not forced (the run before the
+  change, unchanged code, did not fail either). The slide or the fall that put the host in the water was not
+  caught frame by frame: read from the once-a-second report.

@@ -232,6 +232,12 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   - 15: which own raft you are aboard (B184, `SaveGame.aboardOwn`, and each of the crew's
     `CrewPlace.ownRaft`; -1 none): a load puts you back aboard it where you stood on its deck, as on the
     main raft (`node tools/landing.mjs own`).
+- **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
+  clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
+  wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat
+  and level on the sea where it was saved, as an own raft is (`OwnRafts.Lay`); over the shallows it keeps
+  its saved place. Before, a raft saved on a crest could be dropped a metre onto a trough, and the
+  host was in the water a second later (`net.mjs <folder> 700 local moored`).
 - The starting wind is saved as `SaveGame.Beginning.breeze`.
 - `pace.json` beside the save holds the host's pace (`keep` on the debug
   panel).

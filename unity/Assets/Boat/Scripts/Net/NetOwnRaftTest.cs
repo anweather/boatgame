@@ -9,6 +9,7 @@ public class NetOwnRaftTest : MonoBehaviour
 
     public bool moored;
     float savedAt = -1f, loadedAt = -1f;
+    Vector3 hostStood, joinerStood;
 
     double nextLog;
     int step;
@@ -136,6 +137,8 @@ public class NetOwnRaftTest : MonoBehaviour
         if (moored && step == 4 && GameClock.Time > savedAt)
         {
             FindFirstObjectByType<PauseMenu>().SaveNow();
+            hostStood = s.Feet;
+            joinerStood = Joiner() != null ? Joiner().Place : Vector3.zero;
             Debug.Log("NET OWN the host saves: " + Who(a, b));
             step = 5;
             loadedAt = GameClock.Time + 5f;
@@ -152,11 +155,21 @@ public class NetOwnRaftTest : MonoBehaviour
         if (moored && step == 6 && GameClock.Time > loadedAt)
         {
             Debug.Log("NET OWN after the load: " + Who(a, b));
+            var j = Joiner();
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN back aboard: the host on {0}, {1:0.00} m from where it stood; the joiner on {2}, {3:0.00} m from where it stood",
+                s.boat != null ? s.boat.name : "none", s.boat != null ? (s.Feet - hostStood).magnitude : -1f,
+                j != null && j.OnBoat != null ? j.OnBoat.name : "none", j != null && j.OnBoat != null ? (j.Place - joinerStood).magnitude : -1f));
             step = 7;
         }
     }
 
     static string Who(Boat a, Boat b) => $"{a.name} has {a.Crew.Count} aboard, {b.name} {b.Crew.Count}, its owner {OwnRafts.Instance.Book.OwnerOf(1) ?? "none"}";
+
+    static NetSailor Joiner()
+    {
+        foreach (var o in NetSailor.All) if (o != null && !o.IsOwner) return o;
+        return null;
+    }
 
     static Boat TheRaft()
     {
