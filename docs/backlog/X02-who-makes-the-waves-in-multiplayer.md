@@ -25,3 +25,7 @@ master** for an area, with the first player to arrive in an area with none becom
 From B145's numbers: whether far boats ride the wrong waves today, and how much CPU a second region's wave set
 costs. The curator's lean: way 1, since the decisions already promise it and it needs no hand-over; a wave
 master only if way 1's cost is too high.
+
+## Decided (the user, 2026-11-21)
+
+A wave master a domain, each player the master of their own when apart, one picked when together, a reconcile when they meet: D19, built by B228 and B229.

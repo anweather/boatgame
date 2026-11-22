@@ -107,6 +107,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
 | B38 | The scripted run only marks the game as built once the build worked | S | ready | builder (pc) |  |  | `docs/backlog/B38-built-only-if-built.md` |
 | B171 | A network port and one list of boats (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
+| B228 | A wave master for each domain: far apart, each player masters their own sea (D19, the user) | M | ready | builder (pc) | B145, B171 |  | `docs/backlog/B228-a-wave-master-for-each-domain.md` |
+| B229 | Wave masters meet and part without a jump (D19, the user) | M | ready | builder (pc) | B228 |  | `docs/backlog/B229-wave-masters-meet-and-part.md` |
 | B206 | The open-sea skip goes where storms come | S | done | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
 | T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | done | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
@@ -168,7 +170,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B181 | A new world is 600 km round, so low islands are found by sailing (the user) | S | done | builder (pc) | B175 |  | `docs/backlog/B181-a-world-of-600-km.md` |
 | B182 | A raft of your own in a two-player game, from the debug panel, so players can sail apart (the user) | S | done | builder (pc) |  |  | `docs/backlog/B182-a-boat-of-your-own-in-two-players.md` |
 | B184 | Saved aboard your own raft, loaded aboard it (found by B182) | S | done | builder (pc) | B182 |  | `docs/backlog/B184-saved-aboard-your-own-raft.md` |
-| X02 | Who makes the waves when players are far apart: every machine from the seed, or a wave master an area (the user) | S | decide | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
+| X02 | Who makes the waves when players are far apart: decided, each player the wave master of their own domain (D19) | S | done | user (pc) | B145 |  | `docs/backlog/X02-who-makes-the-waves-in-multiplayer.md` |
 | B140 | In a gale no soft round spray specks, and a slamming raft's wake a narrow trail, not a wide lacy patch (the user, after B136) | S | done | builder (pc) |  |  | `docs/backlog/B140-gale-specks-and-wake.md` |
 | B141 | The biggest great storms raise 10 m seas, in the open sea too (the user) | S | done | builder (cloud) |  |  | `docs/backlog/B141-great-storms-reach-10-m.md` |
 | B142 | Storms come at uneven times, not on an exact beat, always from the seed (the user) | S | done | builder (cloud) |  |  | `docs/backlog/B142-storms-at-uneven-times.md` |

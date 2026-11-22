@@ -20,3 +20,4 @@
 | D16 | [The game begins wrecked, and finding the way is learned in steps](adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md) | Proposed |
 | D17 | [One game clock](adr/0017-one-game-clock.md) | Accepted |
 | D18 | [Built things come from the building kit](adr/0018-built-things-come-from-the-building-kit.md) | Accepted |
+| D19 | [Each player is the wave master of their own sea](adr/0019-each-player-is-the-wave-master-of-their-own-sea.md) | Accepted |
