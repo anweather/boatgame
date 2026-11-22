@@ -146,6 +146,8 @@ async function inside() {
       }
     }
     if (wanted('bench') && built) steps.bench = await run('the frame rate', 'bench.mjs', ['2560', '1440', path.join(out, 'bench.csv')], { timeoutMinutes: 15, log: path.join(out, 'bench.log') });
+    const gameBench = path.join(clone, 'unity', 'Builds', 'bench.log');
+    if (steps.bench && existsSync(gameBench)) cpSync(gameBench, path.join(out, 'game-bench.log'));
   } finally {
     stopAll();
     release();

@@ -7975,3 +7975,17 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint; the tools' tests; the batch's (below, with T44 and T43).
 - Not proved here: the run started by the scheduler, and the second night compared with the first (its own entry
   follows).
+
+## T42 The nightly run, started by the scheduler (2026-11-22, the PC)
+
+- Installed with the task set to fire a few minutes ahead (`nightly-install.mjs install --at 02:27`); Task Scheduler
+  started it at 02:27:00 (`C:\Users\Andrew\Nightly\scheduler.log`), at 9b77242, the first night. 48 min in all: the
+  Editor 0.3, the build 2.4, the guards 24.8, the playthrough 6.0 (15 of 15 stops filmed), the golden views 2.3, two
+  players 0.8 + 2.1 + 2.1 (all agree), the bench 7.4. It closed its Editor and left no game running.
+- Its report: `C:\Users\Andrew\Nightly\2026-11-22\index.html`; the summary line: guards 6 of 13 (failed: body, walk,
+  jump, far, horizon, castle, errors, as at the tip by hand), the golden views all waiting for the user's approval,
+  two players agree, the frame rate held (no night before it).
+- Mended after it: the report counted the tools' own output (`guards.log` quoting the console) as a game's errors; it
+  now reads only the games' logs (the night's subfolders and `game-bench.log`, the build's own bench log copied
+  in); the summary says how many golden views wait to be approved. The installer sets the clone to the tip, so the
+  scheduler starts the tip's own `nightly.mjs`.

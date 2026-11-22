@@ -1,4 +1,4 @@
-// The nightly run's report (T42, tools/nightly.mjs): the night's name, which commits count as changes, and the page made from a night's folder against the last night's: what failed first, the guards' numbers against last night's, each stop's film beside last night's, the golden views that moved, two players, the frame rate, the errors in every log, the commits since; and the one line for summary.md.
+// The nightly run's report (T42, tools/nightly.mjs): the night's name, which commits count as changes, and the page made from a night's folder against the last night's: what failed first, the guards' numbers against last night's, each stop's film beside last night's, the golden views that moved, two players, the frame rate, the errors in every game's log (those the games wrote in the night's subfolders and game-*.log, not the tools' own output), the commits since; and the one line for summary.md.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { exceptions } from '../guards/errors.mjs';
@@ -42,7 +42,7 @@ export function nightData({ out, before, night, tip, steps, minutes }) {
   const stops = readJson(path.join(out, 'films', 'stops.json'), []);
   const bench = benchRows(read(path.join(out, 'bench.csv')));
   const lastBench = before ? benchRows(read(path.join(before, 'bench.csv'))) : {};
-  const errorLogs = logs(out).map((f) => ({ file: f, found: exceptions(read(f)) })).filter((x) => x.found.length);
+  const errorLogs = logs(out).filter((f) => path.dirname(f) !== out || /^game-/.test(path.basename(f))).map((f) => ({ file: f, found: exceptions(read(f)) })).filter((x) => x.found.length);
   const net = Object.fromEntries(Object.entries(steps).filter(([k]) => k.startsWith('net-')).map(([k, v]) => [k.slice(4), v.code]));
   return {
     night, tip, minutes: Math.round(minutes),
@@ -75,7 +75,8 @@ export function summaryLine(n, out) {
   const f = failures(n);
   const failedGuards = n.guards.filter((g) => !g.pass).map((g) => g.name);
   const moved = n.golden.filter((g) => !g.pass).map((g) => g.name);
-  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; golden views ${moved.length ? `moved: ${moved.join(', ')}` : 'as approved'}; two players ${Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : 'held'}; ${path.join(out, 'index.html')}`;
+  const waiting = n.golden.filter((g) => g.unapproved).length;
+  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; golden views ${moved.length ? `moved: ${moved.join(', ')}` : waiting ? `${waiting} waiting for the user to approve` : 'as approved'}; two players ${Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : 'held'}; ${path.join(out, 'index.html')}`;
 }
 
 function video(src) {

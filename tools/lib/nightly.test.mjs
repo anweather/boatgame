@@ -31,7 +31,9 @@ test('the report: failures first, films beside last night, a summary line', () =
   writeFileSync(path.join(out, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', task: 'B241', pass: false, value: 0.2, max: 0.03, unit: 'm', film: path.join(out, 'guards', 'body', 'x.mp4') }, { name: 'walk', pass: true, value: 0.9, min: 0.85 }] }));
   writeFileSync(path.join(last, 'films', 'stops.json'), JSON.stringify([{ name: 'rowing', eyes: 'rowing-eyes.mp4', beside: 'rowing-beside.mp4' }]));
   writeFileSync(path.join(out, 'films', 'stops.json'), JSON.stringify([{ name: 'rowing', eyes: 'rowing-eyes.mp4', beside: 'rowing-beside.mp4' }]));
-  writeFileSync(path.join(out, 'net-moored.log'), 'NullReferenceException: boom\n  at Sailor.Update ()\n');
+  mkdirSync(path.join(out, 'net', 'moored'), { recursive: true });
+  writeFileSync(path.join(out, 'net', 'moored', 'host.log'), 'NullReferenceException: boom\n  at Sailor.Update ()\n');
+  writeFileSync(path.join(out, 'guards.log'), 'NullReferenceException: only the tool saying so\n');
   const r = report({ out, before: last, night: '2026-11-23', tip: 'abcdef123', commits: 'abc fix', steps: { build: { code: 0, minutes: 5 }, 'net-moored': { code: 1, minutes: 2 } }, minutes: 80 });
   assert.match(r.html, /guard body \(B241\), broken since last night/);
   assert.match(r.html, /\.\.\/2026-11-22\/films\/rowing-eyes\.mp4/);
