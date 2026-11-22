@@ -23,7 +23,7 @@ const folder = path.join(root, 'tools', 'guards');
 const all = [];
 for (const f of readdirSync(folder).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs')).sort()) {
   const g = (await import(pathToFileURL(path.join(folder, f)))).default;
-  if (g?.name) all.push(g);
+  for (const one of [].concat(g ?? [])) if (one?.name) all.push(one);
 }
 all.sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
 if (args.includes('--list')) { for (const g of all) console.log(`${g.name.padEnd(16)} ${g.task ?? ''}  ${g.what}`); process.exit(0); }

@@ -8940,3 +8940,61 @@ entry is in `docs/backlog/README.md`.
 - Found on the way: at 2,000 km the 500 m views' smear band sits lower (T54: they fail never-flat, where at 600 km they
   failed both never-flat and the haze rule).
 - For the user: none.
+
+## T54 Four horizon rules as guards, read from the build's pictures (2026-11-22, Done)
+- Did: `tools/guards/horizon-rules.mjs` (four guards, one file: `guards.mjs` now takes an array) has the build take
+  the horizon set (T53) once for the four and judges every picture with `horizon_rules.py` (Pillow alone): **never
+  black** (by day, where no near thing stands: the share of the pixels within 3 degrees of the horizon darker than a
+  third of the haze just above it and than half the sea's own middle brightness under the line), **never flat** (the
+  largest patch with no change from one row to the next, from 2 degrees over the horizon to 10 under it, or anywhere
+  with no horizon in the picture: a smear or a blank block), **the sea meets the haze** (by day, how much of the step
+  from the haze above the line to the sea 3 to 5 degrees under it has not yet come 0.5 to 1.5 degrees under it: a
+  sky-coloured gap between the line and the drawn sea; at night, how much brighter the sea is than the sky over it),
+  **the same with a near thing** (the 99th percentile of the difference with and without the thing, within 2 to 12
+  pixels of its outline and 3 degrees of the line, less the same far from it, the worst of the three rocking
+  pictures). A guard's number is how many views break its rule (limit none); the failing pictures and a heat map each
+  go in its folder. The horizon is where the camera puts it (`pictures.json`, `IWorldShape.HorizonDip`), not found
+  in the picture. Views marked `high` (3,000 m) are listed and not counted (D20). The old `horizon` guard (B239) goes
+  in this task's second commit.
+- Limits: never black 0.004, never flat 0.018, the gap by day 0.55, the sea over the sky at night 40 of 255: each
+  about 1.3 times the worst of the 74 deck-height pictures the audit found clean (`work/me/horizon/`, the same sums:
+  0.0025 hz-17.9-fair-sun, 0.0138 hz-0008-fog, 0.42 hz-0012-storm, 31.3 hz-0000-storm), so those pass. Two changes
+  from the spec's wording, both because the plain sum could not fail a fault the clean set has no limit against: never
+  black also asks the pixel to be darker than half the sea's own middle (by the spec's sum alone the clean low-sun
+  pictures read up to 0.31, a dark sea under a bright sky, and a black wave across 30% of the line read 0.05); and the
+  haze rule judges by day the gap under the line (the step itself, clean 42 to 135 by day, is smallest where the
+  fault is: 0.5 to 14 in the audit's 250 m pictures). The near thing's limit, 8 of 255, has no clean set to come
+  from: the sail and the mast read 0.4 to 6.3, the palm 0.
+- Proved:
+  - Every view against each rule, from the tip's build (the batch's head, F01's 2,000 km): the table in
+    `docs/backlog/pictures/T54/table-tip-build.md`. Failing: never flat: alt-250m-level 0.031, alt-250m-down30 0.026,
+    alt-500m-level 0.035, alt-500m-down30 0.026, over-home-500m 0.022, over-forest-500m 0.043, under-3m 0.131,
+    under-10m 0.147, d0-alt-250m-level 0.030, d0-alt-500m-level 0.033 (and, not counted, alt-3000m-level 0.198 and
+    -down30 0.052); the sea meets the haze: alt-250m-level 0.96, alt-250m-down30 0.99, d0-alt-250m-level 0.97; the same
+    with a near thing: near-figure-noon 33.9, near-figure-sunset 43.0, d0-near-figure-noon 32.8; never black: none.
+  - The views flown at 250 m and above fail where the horizon is in the picture: level and 30 degrees down at 250
+    and 500 m fail never flat (and at 250 m the haze rule), at both detail levels; the band of streaks between the
+    sky and the drawn sea, `never-flat-alt-250m-level-heat.jpg`, `haze-alt-250m-down30.jpg`. Three views flown at
+    250 m and above pass, and show no smear or blank block to my eye: straight down at 250 and 500 m (no horizon in
+    the picture, the sea and one's own hands) and over the islands from 300 m (the island and the sea round it); the
+    islands from 500 m fail never flat. Before F01, at 600 km (takes A and B), the same views failed, 500 m by both rules.
+  - The near rule found the muddy horizon behind a near thing (B239, blocked as not reproduced): with the player across
+    the horizon, a box the width of the hat's brim either side of it at the line differs with and without the figure
+    (`near-figure-noon-with-without-difference.jpg`, `near-figure-sunset-with-without-difference.jpg`, at 600 km: 8.5
+    and 44.9; at 2,000 km 33.9 and 43.0). The sail and the mast pass.
+  - Tampered pictures fail each rule (`node tools/guards/horizon-rules.mjs --tamper unity/Builds/horizon/takeC1`, on
+    the take's own hz-1200-fair and near-figure-noon-1): a black wave across the line 0.0495 (clean 0.0000, limit
+    0.004); a flat grey band under it 0.0278 (clean 0.0000, limit 0.018); a 6-pixel smear beside the figure 132.5
+    (clean 1.1, limit 8). Heat maps: `tampered-*-heat.jpg`.
+  - Three runs on one build give the same pass and fail for every view: takes C1, C2 and C3 of the head's build
+    (2,000 km), every view's verdict on every rule the same (`unity/Builds/horizon/rules-C1.txt` to `-C3`); and the two
+    takes A and B before F01 the same as each other.
+  - The old `horizon` guard: kept until the new ones had failed where they should; removed in the second commit.
+- Layers: the tools' tests (`horizon-rules.test.mjs`); lint; the guards in the batch below.
+- Not proved: that every view that passes looks right (the user's eyes, T57); the near rule's limit against a clean
+  near set (none exists).
+- Found on the way: the under-sea views at 3 and 10 m are one flat colour; the plan's stage 3.3 (the underwater look
+  follows the eye) is to make them pass. B239's fault is seen here at noon and at sunset with the figure, not with the
+  palm, the sail or the mast.
+- For the user: is a night sea brighter than the sky above the horizon right (the clean set has it by up to 31 of
+  255, so the rule allows 40)?
