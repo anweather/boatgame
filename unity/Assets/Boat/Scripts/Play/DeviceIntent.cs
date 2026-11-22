@@ -17,6 +17,8 @@ public sealed class DeviceIntent : IIntentSource
         {
             jump = kb != null && (kb.spaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame,
             rest = kb != null && kb.cKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame,
+            jumpHeld = kb != null && (kb.spaceKey.isPressed || kb.xKey.isPressed) || pad != null && pad.buttonSouth.isPressed,
+            restHeld = kb != null && kb.cKey.isPressed || pad != null && pad.buttonEast.isPressed,
         };
         if (kb != null) i.move += new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
         if (mouse != null)

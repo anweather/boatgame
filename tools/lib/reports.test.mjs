@@ -321,3 +321,12 @@ test('pennant: the joiner pennant against the host one, by the shared clock, in 
   assert.equal(now.kinds.calm.n, 1);
   assert.ok(now.worst < 2.1);
 });
+
+test('fly: the joiner flying as both machines have it, then in the water (B243)', () => {
+  const host = ['NET FLY clock=20.0 host has the joiner at (1.00,25.00,2.00)', 'NET FLY clock=30.0 host has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');
+  const client = ['NET FLY the joiner flies, 25 m over the sea beside the raft', 'NET FLY clock=20.0 joiner has the joiner at (1.20,25.00,2.00) flying', 'NET FLY clock=30.0 joiner has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');
+  const out = reports.fly({ host, client });
+  assert.match(out[1], /1 moments flying: .* at most 0\.20 m .* highest 25\.0 m \(the host saw 25\.0 m\)/);
+  assert.doesNotMatch(out.join('\n'), /NOT as meant/);
+  assert.match(reports.fly({ host: host.replace(' in the water', ''), client }).at(-1), /NOT as meant/);
+});

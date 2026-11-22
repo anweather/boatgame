@@ -102,11 +102,12 @@ public class SailorIntentTests
     {
         var i = Devices();
         i.jump = i.rest = i.left = true;
+        i.jumpHeld = i.restHeld = true;
         i.runHeld = true;
         var gated = MenuGate.Gate(i, true);
         Assert.AreEqual(Vector2.zero, gated.move);
         Assert.AreEqual(Vector2.zero, gated.look);
-        Assert.IsFalse(gated.left || gated.right || gated.jump || gated.rest);
+        Assert.IsFalse(gated.left || gated.right || gated.jump || gated.rest || gated.jumpHeld || gated.restHeld);
         Assert.IsTrue(gated.runHeld);
         Assert.AreEqual(i.move, MenuGate.Gate(i, false).move);
     }

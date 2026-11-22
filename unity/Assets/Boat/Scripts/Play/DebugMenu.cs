@@ -35,6 +35,8 @@ public static class DebugMenu
             Add("Go to the forest island", cast.SkipToForest, shuts: true);
             Add("Go to the open sea", cast.SkipToOpenSea, shuts: true);
         }
+        var me = Sailor.Mine;
+        if (me != null) Add(me.Flying ? "Stop flying" : "Fly", () => me.Fly(!me.Flying), shuts: true);
         var sky = Sky.Instance;
         if (sky != null)
             foreach (var (name, hour) in Hours)

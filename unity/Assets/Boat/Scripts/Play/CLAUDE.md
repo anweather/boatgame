@@ -222,6 +222,13 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   shuts the menu first. F2 still opens the panel. A raft of one's own is the dock's bell now (B255). New debug jobs
   (flying, the view) are rows in `DebugMenu.Rows`. `node tools/debug-menu.mjs [--film <folder>]` works it with a
   gamepad made by the Input System (`InputSystem.AddDevice<Gamepad>`, no real pad needed) and checks each press.
+- **Flying** (B243, the Debug page's "Fly", then "Stop flying"; `Sailor.Fly`, `Flight`): off the boat, the move goes
+  where you look (pitch too), jump held rises, rest held sinks (`SailorIntent.jumpHeld`, `restHeld`), the run (Shift,
+  or the stick pressed) goes `Flight.Fast` (60 m/s) instead of `Flight.Speed` (12); nothing is in the way, not the sea
+  nor the land. Stopping drops you where you are: onto the land on your feet, into the sea to swim. Boarding a boat
+  (a skip point) stops it. The others see you where you are (`NetSailor`'s place). `node tools/fly.mjs [--film
+  <folder>]` flies the village to the forest island with a gamepad and back with a keyboard, both made by the Input
+  System; `net.mjs <folder> 50 local fly` has the joiner fly, seen by the host, and drop into the sea.
 - F10 saves a playtest note (`CLAUDE.md`).
 
 ### For tests and tools

@@ -240,6 +240,7 @@ public partial class Sailor : MonoBehaviour, ICrew
     {
         for (int i = 0; i < 2; i++) LetGo(i);
         if (boat != null) boat.Crew.Remove(this);
+        Flying = false;
         boat = b;
         boat.Crew.Add(this);
         StandUp();
@@ -344,6 +345,39 @@ public partial class Sailor : MonoBehaviour, ICrew
 
     public void Leave(Vector3 way) => Leave(way, 0.9f);
 
+    public bool Flying { get; private set; }
+
+    public void Fly(bool on)
+    {
+        if (on == Flying) return;
+        Flying = on;
+        if (on && boat != null) Leave(Vector3.up, 0.3f);
+        HangingOn = null;
+        Diving = false;
+        Climb = 0f;
+        Under = 0f;
+        Swimming = false;
+        StandUp();
+        InAir = true;
+        rise = 0f;
+        fly = Vector3.zero;
+        Debug.Log(on ? "FLY on, from " + at.ToString("F1") : "FLY off, dropping from " + at.ToString("F1"));
+    }
+
+    void FlyAbout(Vector2 move, bool up, bool down)
+    {
+        float dt = GameClock.StepAtMost(0.05f);
+        if (boat != null) Leave(Vector3.up, 0.3f);
+        at = Flight.Step(at, yaw, pitch, move, up, down, Running, dt);
+        moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
+        LookingAt = null;
+        CouldHelp = Pulling = null;
+        CouldBoard = null;
+        Swimming = false;
+        InAir = true;
+        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+    }
+
     void Leave(Vector3 way, float outBy)
     {
         if (boat == null) return;
@@ -420,7 +454,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         }
         jumped = jump;
         restPressed = rest;
-        if (boat == null && DigAtSand(move, look, hand))
+        if (boat == null && !Flying && DigAtSand(move, look, hand))
         {
             move = Vector2.zero;
             look = Vector2.zero;
@@ -437,6 +471,11 @@ public partial class Sailor : MonoBehaviour, ICrew
         held[0] = hand[0];
         held[1] = hand[1];
         HandClosed = took;
+        if (Flying)
+        {
+            FlyAbout(move, intent.jumpHeld, intent.restHeld);
+            return;
+        }
         if (boat == null)
         {
             Afoot(move, took);
