@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What the ring holds inside it (B08): a mark for the kind of thing a hand is about to take.</summary>
-public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter }
+public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg }
 
 // The marks inside the ring (B08): no words, a few soft white strokes each, so a new player can tell the
 // tiller from the halyard from the anchor before taking hold, and, once it is in hand, which way the move
@@ -21,7 +21,7 @@ public static class Marks
         Grip.Horn => Mark.Horn,
         Grip.Anchor => Mark.Anchor,
         Grip.Painter => Mark.Painter,
-        Grip.Peg => Mark.Tiller,
+        Grip.Peg => Mark.Peg,
         _ => Mark.None,
     };
 
@@ -132,6 +132,11 @@ public static class Marks
                 Line(0.22f, -0.42f, 0.32f, 0.22f);
                 Line(-0.32f, 0.22f, 0f, 0.48f, 0.1f);
                 Line(0f, 0.48f, 0.32f, 0.22f, 0.1f);
+                break;
+            case Mark.Peg:
+                Line(0f, -0.46f, 0f, 0.2f, 0.18f);
+                Line(-0.42f, 0.2f, 0.42f, 0.2f, 0.1f);
+                Line(-0.42f, 0.2f, -0.42f, 0.2f, 0.26f);
                 break;
             case Mark.Spar: // a plain pole, lying level
                 Line(-0.5f, 0f, 0.5f, 0f, 0.22f);
