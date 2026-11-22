@@ -8578,3 +8578,22 @@ entry is in `docs/backlog/README.md`.
   the batch's below.
 - For the user: in third person nothing marks where the eyes look but the aim ring on what a hand can take: wanted a
   faint dot in the middle? Should the camera ignore the sail swinging behind the helmsman (it pulls in, as asked)?
+
+## Batch on the Mac: B244 (2026-11-22, merged; Done)
+
+- The plan changed mid-batch (the curator: B244 alone, then hold for an audit): T41 and T46 were built and their
+  checks ran in this batch on top of B244, but they are not merged; they wait on `task/mac-T41-T46` (pushed).
+- Layers, on B244 with T41 and T46 on top (T41 touches only the materials' unused `_Color`, T46 is a log entry): compile
+  with the scene rebuilt; the Editor's set (`tests.mjs`, 24 classes) all passed; `dotnet test core` 505 of 506, the
+  one `CheapOnTheWorkerThread` (a timing test, run while the scripted run played) passing when run again alone; the
+  long set not run (B244 touches no weather, sea or storm); lint no errors; the tools' tests 127 of 128, the one
+  `lib/nightly.test.mjs` (known on the Mac); the quick scripted run ab5bf6d60cc0 and the full 5b12174e7f82, the Mac's
+  kept runs to the bit (first person plays as before; the kept files written again, their first line the batch's
+  head 29175582); two players (`net.mjs <folder> 30`): 19 moments, the raft at most 0.62 m apart, 2 and 2 players,
+  the rudder 35 on both; the guards `body` (0.029 m, limit 0.030) and `hut` (0 checks not met) passed.
+- Not run: the full guards and the golden views (golden.py needs numpy, not on the Mac); the frame rate (third person
+  adds two sphere casts and a sail test a frame only when on; first person adds nothing, not benched).
+- Found on the way: after T41's builder fix wrote the materials' `_Color` as exact literals, a later step of the batch
+  (the scripted runs' build or the Editor's tests) wrote 11 of them back to the rounded values (0.37999994 for 0.38,
+  ...), so T41's fix is not whole: something besides the builder rewrites `_Color` from `_BaseColor`. Left on the T41
+  branch's tree, uncommitted, for when T41 is picked up again.
