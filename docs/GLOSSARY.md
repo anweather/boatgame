@@ -132,6 +132,10 @@ and the sailing word follows once in brackets.
 : The village's walkway of boards on posts out into the lagoon, where a boat
   is brought in. Two torches burn at its end by night.
 
+**Domain** (of the sea)
+: The sea round a player or a crew together, and the boats on it (D19). Players far apart each have their own;
+  players near each other share one. Its **wave master** works it out.
+
 **Dock post** (bollard)
 : A post on the dock that a boat's mooring rope is tied to: one at each
   outer corner of the dock's end and two along the walkway (B03).
@@ -749,6 +753,11 @@ and the sailing word follows once in brackets.
 : Sand the waves have reached: darker and a little shiny where the water has
   just drawn back, drying back to pale over a minute or so behind the
   water's edge (B94). For looks only.
+
+**Wave master**
+: The machine whose sums count for a domain's sea and its boats (D19): far apart, each player's own; together,
+  one picked by a fixed rule (the host if among them, else the lowest player number). When two domains meet, the
+  other side is eased onto the master's over a few seconds.
 
 **Wave group**
 : A few big waves travelling together. A rogue wave is one placed where seas
