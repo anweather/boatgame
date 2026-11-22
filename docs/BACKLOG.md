@@ -83,12 +83,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B202 | The core canoe rolls as the one in play does | S | done | builder (mac) |  |  | `docs/backlog/B202-the-core-canoe-rolls-as-in-play.md` |
 | B201 | A seated paddler holds on to about 50 degrees of heel | S | done | builder (mac) |  |  | `docs/backlog/B201-a-seated-paddler-holds-on.md` |
 | T24 | The Game view speaker gizmos do not show in films | S | done | builder (mac) |  |  | `docs/backlog/T24-no-speaker-gizmos-in-films.md` |
-| T35 | Why the quick run storm scene moved (4 m against 28) | S | ready | builder (pc) |  |  | `docs/backlog/T35-the-quick-run-s-storm-scene-moved.md` |
-| B226 | A raft tied up when saved loads tied | S | ready | builder (pc) |  |  | `docs/backlog/B226-a-tied-raft-loads-tied.md` |
-| T34 | New plant and roof shapes are built before they are first seen | S | ready | builder (pc) |  |  | `docs/backlog/T34-new-shapes-built-off-the-main-thread.md` |
-| T33 | Lint: nothing that touches Unity in a field initializer | S | ready | builder (pc) |  |  | `docs/backlog/T33-lint-unity-in-field-initializers.md` |
-| T31 | A rebuilt scene draws the beach view as fast as the old one | S | ready | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
-| H03 | The sun low down a clear disc and the pole star easy to find, to steer by - the Unity half: the low sun disc and the pole star with its pointers drawn to steer by (its core part merged) | S | ready | builder (pc) | H01 |  | `docs/backlog/H03-sun-and-pole-star-to-read.md` |
+| T35 | Why the quick run storm scene moved (4 m against 28) | S | doing | builder (pc) |  |  | `docs/backlog/T35-the-quick-run-s-storm-scene-moved.md` |
+| B226 | A raft tied up when saved loads tied | S | doing | builder (pc) |  |  | `docs/backlog/B226-a-tied-raft-loads-tied.md` |
+| T34 | New plant and roof shapes are built before they are first seen | S | doing | builder (pc) |  |  | `docs/backlog/T34-new-shapes-built-off-the-main-thread.md` |
+| T33 | Lint: nothing that touches Unity in a field initializer | S | doing | builder (pc) |  |  | `docs/backlog/T33-lint-unity-in-field-initializers.md` |
+| T31 | A rebuilt scene draws the beach view as fast as the old one | S | doing | builder (pc) |  |  | `docs/backlog/T31-a-rebuilt-scene-draws-the-beach-slower.md` |
+| H03 | The sun low down a clear disc and the pole star easy to find, to steer by - the Unity half: the low sun disc and the pole star with its pointers drawn to steer by (its core part merged) | S | doing | builder (pc) | H01 |  | `docs/backlog/H03-sun-and-pole-star-to-read.md` |
 | B114 | Islands bend the swell: a lee behind, crossing seas beside, so land is felt before it is seen - the Unity half: the bent swell wired into SeaWaves and the sea shader (its core part merged) | M | ready | builder (pc) | H02 |  | `docs/backlog/B114-islands-bend-the-swell.md` |
 | B115 | A storm's swell arrives before the storm, from its quarter: an early warning - the Unity half: the storm swell wired into SeaWaves, seen and felt before the storm (its core part merged) | S | ready | builder (pc) | H02, B105 |  | `docs/backlog/B115-a-storms-swell-comes-first.md` |
 | B103 | Gusts you see coming as a dark band racing over the water; a strong one throws an empty-handed player off, holding on keeps you aboard (the user) | S | ready | builder (pc) |  |  | `docs/backlog/B103-gusts-you-see-coming.md` |
