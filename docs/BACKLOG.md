@@ -145,6 +145,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B132 | One storm worth watching, not a crowd: light storms draw as showers, at most one or two towers in sight from home (found by B122) | S | done | builder (pc) |  |  | `docs/backlog/B132-one-storm-on-the-horizon.md` |
 | B133 | Leaving the village under sail works again (it runs aground and goes backwards since the 7:00 start or the swell) | S | done | builder (mac) |  |  | `docs/backlog/B133-leaving-the-village-under-sail.md` |
 | B123 | At a great storm's heart the sky closes all round: no blue or fair clouds beyond, no blocky white bits (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B123-the-sky-at-a-great-storm-s-heart.md` |
+| T38 | The two-player hands run reads the rafts 13 to 162 m apart: the host jump or a real lag (found by B230) | S | ready | builder (mac) |  |  | `docs/backlog/T38-the-hands-run-s-raft-gap.md` |
+| T39 | The core tests take 7 min on the Mac, not under a minute (found by the Mac batch) | S | ready | builder (mac) |  |  | `docs/backlog/T39-the-core-tests-slow-on-the-mac.md` |
 | B135 | A great storm spreads wide: its deck and rain over tens of km, not a small dark cloud (found by B123) | M | ready | builder (mac) |  |  | `docs/backlog/B135-a-great-storm-spreads-wide.md` |
 | B124 | Storm seas not white as snow: foam in streaks and on crests, dark water between (found filming) | S | done | builder (pc) |  |  | `docs/backlog/B124-storm-seas-not-white-as-snow.md` |
 | B136 | The broad white smears and ice-like far patches in the gale film (the user): find the effect, make it fine spray and broken foam | S | done | builder (pc) |  |  | `docs/backlog/B136-the-gale-film-smears.md` |
