@@ -357,7 +357,25 @@ public static class QuickRun
         masts = 3, mastSpread = 6f, planingDrag = 0.008f, deckBelow = 0.45f,
     };
 
-    public const float ShipMeasured = 300f;
+    public const float ShipMeasured = 300f, PlanSettle = 600f, PlanMeasured = 900f;
+    public static readonly double[] PlanStarts = { 0, 1000, 2000 };
+
+    public static (float knots, float least, float most, float wheel, string line) ShipAtThePlansSpeed(BoatDesign d, int course)
+    {
+        var ways = new List<ShipWay>();
+        foreach (var at in PlanStarts) ways.Add(ShipSailed(d, course, 2f, PlanSettle + PlanMeasured, true, PlanMeasured, at));
+        float sum = 0f, least = float.MaxValue, most = 0f;
+        foreach (var w in ways)
+        {
+            sum += w.knots;
+            least = Mathf.Min(least, w.knots);
+            most = Mathf.Max(most, w.knots);
+        }
+        float knots = sum / ways.Count, planned = ShipPlan.PlannedKnots[course];
+        string line = string.Format(Inv, "B283 {0} {1} ({2:0} degrees off a fresh wind), the wheel held, {3:0} s after {4:0} s under way, {5} starts: {6:0.0} knots ({7:0.0} to {8:0.0}); the plan's {9:0.0}: {10:+0;-0}%",
+            d.name, ShipCourses[course].name, ShipCourses[course].off, PlanMeasured, PlanSettle, ways.Count, knots, least, most, planned, (knots / planned - 1f) * 100f);
+        return (knots, least, most, 0f, line);
+    }
 
     public static readonly (string name, float off)[] ShipCourses = { ("across", 90f), ("broad", 135f), ("running", 180f) };
 
@@ -377,7 +395,7 @@ public static class QuickRun
         return ship;
     }
 
-    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f, bool held = false)
+    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f, bool held = false, float measured = ShipMeasured, double startAt = 0)
     {
         var (name, off) = ShipCourses[course];
         SwellSaid(out var w);
@@ -388,10 +406,10 @@ public static class QuickRun
         var from = new Vector3(0f, 0f, -1f);
         var want = Quaternion.Euler(0f, off, 0f) * from;
         var ship = ShipAfloat(d, sea, Yaw(want));
-        ship.time = TourClock;
+        ship.time = TourClock + startAt;
         ship.wind = w.Wind;
         ship.step.SetAll(1f);
-        int steps = Mathf.RoundToInt(seconds / Dt), settled = Mathf.RoundToInt((seconds - ShipMeasured) / Dt);
+        int steps = Mathf.RoundToInt(seconds / Dt), settled = Mathf.RoundToInt((seconds - measured) / Dt);
         Vector3 start = Vector3.zero, heading = Vector3.zero;
         double heel = 0, n = 0;
         float water = 0f, strain = 0f;
@@ -439,7 +457,7 @@ public static class QuickRun
             water = water, strain = strain,
         };
         r.line = string.Format(Inv, "{10} {0} {1} ({2:0} degrees off a wind level {3:0.0}, {4:0} m/s){11}: {5:0.0} knots, heeled {6:0.0} deg, leeway {7:0} deg, at most {8:P0} water, the mast's strain {9:P0}",
-            d.name, name, off, wind, w.WindSpeed, r.knots, r.heel, r.leeway, r.water, r.strain, held ? "B270" : "B260", held ? string.Format(Inv, ", the wheel held at {0:+0.0;-0.0;0.0} degrees for the last 5 minutes", helm / helmed) : "");
+            d.name, name, off, wind, w.WindSpeed, r.knots, r.heel, r.leeway, r.water, r.strain, held ? "B270" : "B260", held ? string.Format(Inv, ", the wheel held at {0:+0.0;-0.0;0.0} degrees for the last {1}", helm / helmed, measured == 300f ? "5 minutes" : string.Format(Inv, "{0:0} s", measured)) : "");
         return r;
     }
 

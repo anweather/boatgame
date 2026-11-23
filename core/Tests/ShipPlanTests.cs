@@ -413,10 +413,9 @@ public class ShipPlanTests
         foreach (var p in ShipPlan.Weights) TestContext.Out?.WriteLine($"{p.name}: {p.mass:0} kg at {p.high:0.00} m");
     }
 
-    static readonly float[] B278Knots = { 8.5f, 8.8f, 7.5f };
 
     [Test, Category("Long")]
-    public void SheSailsWithinATenthOfB278sSpeedsBesideB247sShip()
+    public void SheSailsAtThePlansSpeedsBesideB247sShip()
     {
         var jobs = new List<System.Threading.Tasks.Task<QuickRun.ShipWay>>();
         foreach (var d in new[] { BoatDesign.Ship, QuickRun.ShipOf247 })
@@ -426,13 +425,19 @@ public class ShipPlanTests
                 int cc = c;
                 jobs.Add(System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.ShipSailed(dd, cc, held: dd.name == "Ship"), System.Threading.Tasks.TaskCreationOptions.LongRunning));
             }
+        var plans = Enumerable.Range(0, QuickRun.ShipCourses.Length).Select(c => System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.ShipAtThePlansSpeed(BoatDesign.Ship, c), System.Threading.Tasks.TaskCreationOptions.LongRunning)).ToArray();
         var ways = jobs.Select(j => j.Result).ToList();
         int n = QuickRun.ShipCourses.Length;
         for (int c = 0; c < n; c++)
         {
+            var p = plans[c].Result;
+            TestContext.Out?.WriteLine(p.line);
+            Assert.That(p.knots / ShipPlan.PlannedKnots[c], Is.InRange(1f - ShipPlan.PlannedWithin, 1f + ShipPlan.PlannedWithin), $"{QuickRun.ShipCourses[c].name}: within a twentieth of the plan's");
+        }
+        for (int c = 0; c < n; c++)
+        {
             TestContext.Out?.WriteLine(ways[c].line);
             TestContext.Out?.WriteLine(ways[n + c].line);
-            Assert.That(ways[c].knots / B278Knots[c], Is.InRange(0.9f, 1.1f), $"{ways[c].course}: within a tenth of B278's");
             Assert.That(ways[c].heel, Is.LessThan(12f), $"{ways[c].course}: heeled");
             Assert.That(ways[c].water, Is.LessThan(0.02f), $"{ways[c].course}: no water shipped");
         }

@@ -212,6 +212,11 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   she leans about 7 degrees, across a strong one 15 with her rail 0.24 m over the sea at the least and never under,
   and only a gale puts it under, 20 s after she first rolls past 20 to leeward. `node tools/sailing.mjs warns`
   (`QuickRun.ShipWarns`: sails set over 30 s after lying 30).
+- **Her speeds are judged against the plan (B283):** `ShipPlan.PlannedKnots` (9.4, 8.8, 7.6 across, broad and running
+  in a fresh wind, B260's) within `ShipPlan.PlannedWithin` (a twentieth), measured by `QuickRun.ShipAtThePlansSpeed`:
+  the wheel held, 900 s measured after 600 s under way, the mean of three starts (`PlanStarts`). The older 5 minutes
+  after 5 from a standstill catch her still gathering way and the held wheel set from a helm still working: 8.0
+  across where she settles at 9.1. `ShipPlanTests.SheSailsAtThePlansSpeedsBesideB247sShip`.
 - **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws, worked out from
   `ShipPlan` as building-kit parts (`ShipParts.All`: kind, `KitLook`, shape, middle, size, turn and the thing it
   belongs to): the keel, a curved stem and the sternpost; 16 strakes a side that follow her lines from the keel to
