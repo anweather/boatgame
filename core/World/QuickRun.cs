@@ -884,7 +884,7 @@ public static class QuickRun
     public sealed class Ride
     {
         public string line;
-        public float rollRms, rollMost, pitchRms, pitchMost, heel, knots, portsUnder, portsDeepest, railUnder, water;
+        public float rollRms, rollMost, pitchRms, pitchMost, heel, knots, total, portsUnder, portsDeepest, railUnder, water;
         public bool over;
         public float tPort = -1f, tRail = -1f, tWater = -1f, tOver = -1f, tHeel = -1f;
         public float[] tilt, speed, lurch;
@@ -1030,7 +1030,10 @@ public static class QuickRun
         var ports = new List<Vector3>(ShipPlan.OarPorts());
         var (gunPort, gunStar) = HullPlan.Gunwale();
         var r = new Ride();
-        float most = 0f, fastest = 0f, rudder = 0f;
+        float most = 0f, fastest = 0f, rudder = 0f, held = 0f, through = 0f;
+        double sum = 0;
+        int window = Mathf.RoundToInt(10f / Dt);
+        var back = ship.body.position;
         for (int i = 0; i < Mathf.RoundToInt(seconds / Dt) && r.tOver < 0f; i++)
         {
             foreach (var sail in all) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
@@ -1043,10 +1046,22 @@ public static class QuickRun
             most = Mathf.Max(most, Mathf.Abs(Roll(ship.body)));
             fastest = Mathf.Max(fastest, Knots(ship));
             rudder = Mathf.Max(rudder, Mathf.Abs(ship.step.Rudder.angle));
+            sum += Vector3.Dot(ship.body.velocity - ship.water.WaterVelocity, ship.body.Forward);
+            if ((i + 1) % window == 0)
+            {
+                if (i + 1 > window) through = Mathf.Max(through, (float)(sum / window) * 1.94384f);
+                sum = 0;
+                var gone = ship.body.position - back;
+                gone.y = 0f;
+                if (i + 1 > window) held = Mathf.Max(held, gone.magnitude / 10f * 1.94384f);
+                back = ship.body.position;
+            }
         }
         r.rollMost = most;
-        r.line = string.Format(Inv, "B277 {0} {1}, {2:0} degrees off a wind level {3:0.0} ({4:0.0} m sea), steered, {5:0} s: rolled at most {6:0} degrees, {7:0.0} knots at the fastest, the rudder at most {8:0} degrees; first (s): heeled past 20 {9}, a port under {10}, the rail under {11}, water in her {12}, over {13}",
-            d.name, SetsSaid(sails), off, wind, SeaOf(w).waves.SignificantHeight, seconds, most, fastest, rudder, Said(r.tHeel), Said(r.tPort), Said(r.tRail), Said(r.tWater), Said(r.tOver));
+        r.knots = through;
+        r.total = held;
+        r.line = string.Format(Inv, "B277 {0} {1}, {2:0} degrees off a wind level {3:0.0} ({4:0.0} m sea), steered, {5:0} s: rolled at most {6:0} degrees, {15:0.0} knots through the water at the fastest over 10 s ({14:0.0} over the ground, {7:0.0} for a moment on a wave), the rudder at most {8:0} degrees; first (s): heeled past 20 {9}, a port under {10}, the rail under {11}, water in her {12}, over {13}",
+            d.name, SetsSaid(sails), off, wind, SeaOf(w).waves.SignificantHeight, seconds, most, fastest, rudder, Said(r.tHeel), Said(r.tPort), Said(r.tRail), Said(r.tWater), Said(r.tOver), held, through);
         return r;
     }
 

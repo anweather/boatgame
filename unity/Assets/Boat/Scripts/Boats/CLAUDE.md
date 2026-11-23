@@ -188,6 +188,12 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 - **The ship in heavy weather (B277, measured only):** `node tools/sailing.mjs weather` (`QuickRun.ShipRides`,
   `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipFeels`, `RaftFeels`); the tables and the user's
   page in `docs/backlog/pictures/B277/`.
+- **The ship's speed has a limit (B278):** `BoatDesign.speedWall` (the ship's 0.2, `ShipPlan.SpeedWall`; 0 on every
+  other boat) adds to `HullWater`'s wave-making drag, past the planing cap, that share of her weight times the Froude
+  number over 0.4 to the 24th power (`HullWater.WallSteepness`): nothing at her cruising speeds, a wall at her hull
+  speed. Her waterline is the plan's (`BoatDesign.waterline`, `ShipPlan.WaterlineOf`, 25.7 m: hull speed 12.3
+  knots; every other boat's `WaterlineLength` is its length's as before). `node tools/sailing.mjs limit`;
+  `core/Tests/ShipSpeedTests.cs`; the tables in `docs/backlog/pictures/B278/`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

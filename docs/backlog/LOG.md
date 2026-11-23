@@ -9642,3 +9642,35 @@ entry is in `docs/backlog/README.md`.
   a danger; what a great storm costs (now: any sail set loses her in seconds, sails down she lives).
 - Not proved: anything in Unity; the inferred "ships of her kind made 10 to 12 knots" is history, not measured.
 - Layers: near; `dotnet test core` 550 passed, as on B273's branch; lint no errors.
+
+## B278 The ship's speed has a limit: the waves she makes hold her near 12 knots (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B278-the-ships-speed-has-a-limit`, from `task/B277-the-ship-in-heavy-weather` (B273's line, not B274's).
+  Layer: near.
+- Seen wrong first (B277): under sail in a strong wind or a gale 20 to 44 knots. The cause: B260 capped her
+  wave-making drag at B247's force (`planingDrag` 0.008 x 14 t / 143 t, 0.08% of her weight), so the wall a
+  displacement hull meets at her hull speed was gone.
+- The mend, for hulls that state it only: `BoatDesign.speedWall` (the ship's 0.2, `ShipPlan.SpeedWall`) adds to the
+  wave-making drag, after the planing cap, that share of her weight times (Froude number / 0.4) to the 24th power
+  (`HullWater.WallSteepness`): 0.0002% of her weight at 8.5 knots, 20% at her hull speed, 64% at 13 knots. Her
+  waterline is the plan's, where her bottom is under the plan's waterline (`ShipPlan.WaterlineOf`, 25.7 m; hull speed
+  12.3 knots); `BoatDesign.WaterlineLength` is every other boat's length as before (`Boat`, `CoreBoat`).
+- Her greatest speed through the water over any 10 s, wind level 3, 4 and 5, across, broad and running, under one
+  sail, two and three (`node tools/sailing.mjs limit`, `pictures/B278/limit-after.txt`): 8.6 to 11.3 knots in a
+  strong wind, 10.8 to 11.9 in a gale, 11.2 to 12.3 in a storm (before: 9.0 to 44 knots over the ground, B277). Over
+  the ground the storm's sea carries her faster: 13.6 to 16.2 knots over 10 s under two sails in a storm (one of
+  them while she went over), and for a moment on a wave face up to 19.5.
+- Fresh wind, the wheel held: 8.5, 8.8, 7.5 knots across, broad, running (B273's 8.7, 9.0, 7.4: -2%, -2%, +1%;
+  B260's 9.4, 8.8, 7.6: across 0.90 of it, the test's edge). Rowed: 3.0, 3.8, 4.3 knots as before.
+- B277's weather table made again (`pictures/B278/weather-before.txt`, `weather-after.txt`): under all sail she no
+  longer goes over in a gale (across 11.4 knots, rolls to 31; broad 11.3, to 41; running 11.3, to 17; before over
+  across and broad); in a great storm under all sail she still goes over on every wind. Across a gale with two or
+  three sails water comes aboard after 24 to 46 s and she lives; at storm force under all three across and broad she
+  goes over in 5 to 9 s, running in 22 s, under one sail across in 26 s, two across in 39 s. Her heel under sail as
+  before (the sails still push only along her line: B280). Lying still and rowed: as before.
+- Layers: near; `dotnet test core` 551 passed; long, the boats' classes 74 passed, `ShipSpeedTests` 2 passed;
+  the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line as on
+  B260's branch.
+- Unity side changed, NOT compiled in Unity: `HullWater.cs` (`speedWall`, `WallSteepness`), `Hull.cs` and `Boat.cs`
+  (passing them, `WaterlineLength`), `BoatDesign.cs` (`waterline`, `speedWall`, `WaterlineLength`), `ShipPlan.cs`
+  (`SpeedWall`, `WaterlineOf`).

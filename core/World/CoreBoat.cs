@@ -71,9 +71,10 @@ public sealed class CoreBoat
         }
         var w = new HullWater
         {
-            waterlineLength = d.length * (d.endSharpness > 0f ? 0.9f : 1f),
+            waterlineLength = d.WaterlineLength,
             dragMass = d.mass,
             planingDrag = d.planingDrag,
+            speedWall = d.speedWall,
             slips = d.slips,
             slipsAcross = d.slipsAcross,
         };

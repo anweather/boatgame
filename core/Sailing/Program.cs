@@ -1,4 +1,4 @@
-// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll] [ship] [course] [oars] [weather]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg; `plan`, the ship's plan as JSON for tools/ship-plan.py) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
+// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll] [ship] [course] [oars] [weather] [limit]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg; `plan`, the ship's plan as JSON for tools/ship-plan.py) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -49,12 +49,12 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit").ToArray() : args;
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars or weather");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather or limit");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -188,6 +188,27 @@ foreach (var a in asked)
                 jobs.Add(() => QuickRun.ShipFeels(BoatDesign.Ship, ss, 90f) + "\n" + QuickRun.RaftFeels(ss, 90f));
                 jobs.Add(() => QuickRun.ShipFeels(BoatDesign.Ship, ss, 0f) + "\n" + QuickRun.RaftFeels(ss, 0f));
             }
+            break;
+        case "limit":
+            foreach (float wind in new[] { 3f, 4f, 5f })
+                foreach (var set in new[] { "m", "mf", "mfa" })
+                    foreach (float off in new[] { 90f, 135f, 180f })
+                    {
+                        float ww = wind, oo = off;
+                        string q = set;
+                        jobs.Add(() => QuickRun.ShipSailsInto(BoatDesign.Ship, ww, q, oo).line);
+                    }
+            for (int c = 0; c < QuickRun.ShipCourses.Length; c++)
+            {
+                int cc = c;
+                jobs.Add(() => QuickRun.ShipSailed(BoatDesign.Ship, cc, held: true).line);
+            }
+            for (int n = 1; n <= 3; n++)
+            {
+                int nn = n;
+                jobs.Add(() => QuickRun.ShipRowedInACalm(BoatDesign.Ship, nn).line);
+            }
+            jobs.Add(() => "B278 the ship's waterline " + BoatDesign.Ship.WaterlineLength.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " m, her hull speed " + (0.4f * UnityEngine.Mathf.Sqrt(9.81f * BoatDesign.Ship.WaterlineLength) * 1.94384f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " knots");
             break;
         case "way":
             for (int i = 0; i < QuickRun.Ways.Length; i++)

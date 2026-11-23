@@ -73,6 +73,11 @@ public class BoatDesign
     public float motorSpeed = 12f;
     [Tooltip("The most the wave-making drag grows to, as a share of the boat's weight: past its hull speed a fast boat climbs onto its bow wave and planes. 0: no limit (a hull that can't).")]
     public float planingDrag;
+    [Tooltip("Her waterline's length (m) where the plan gives it; 0: from her length.")]
+    public float waterline;
+    [Tooltip("The wave-making drag at her hull speed (a Froude number of 0.4) as a share of her weight, rising steeply past it and never capped: a displacement hull that cannot climb onto its bow wave. 0: none.")]
+    public float speedWall;
+    public float WaterlineLength => waterline > 0f ? waterline : length * (endSharpness > 0f ? 0.9f : 1f);
 
     [Header("Steering")]
     [Tooltip("The rudder or steering oar's area under water (m^2).")]
