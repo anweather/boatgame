@@ -16,7 +16,7 @@
 #   land     the islands raised, their plants and rocks, the village, the things lying about and carried, the start
 #   life     the birds, the fish and the reef
 #   boats    the raft, the canoe and every boat's hull, sail, grips, oars and step
-#   ship     the ship (B247): today inside the boats' files (BoatDesign.Ship, Boat's masts); its own files from B260
+#   ship     the ship (B247): today inside the boats' files (BoatDesign.Ship, Boat's masts); her plan and parts list (ShipPlan, ShipParts) are the boats' (the curator, 2026-11-23)
 #   player   the sailor: moving, hands, feet, the view, the helm, the hurry
 #   sound    every sound: the sea's, the deeds', the voices
 #   net      the network: the session, the networked world, sailor and boat, the voice chat
@@ -51,6 +51,8 @@ Shaders/                           sea
 
 Scripts/Boats/                     boats
 Scripts/Boats/Ship*                ship
+Scripts/Boats/ShipPlan.cs          boats
+Scripts/Boats/ShipParts.cs         boats
 Scripts/Ship/                      ship
 Scripts/Land/                      land
 Scripts/Life/                      life

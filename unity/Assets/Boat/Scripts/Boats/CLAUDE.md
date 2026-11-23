@@ -122,7 +122,7 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   the same as the boat itself, and every player sees the same pennant
   (`net.mjs` prints the pennants on both machines, `reports.pennant`); the
   rocking of the masthead no longer flicks it in a calm.
-- **The ship (B247):** `BoatDesign.Ship`, a planked hull 20 m long, 5.5 m wide and 1.25 m deep with little sheer
+- **The ship (B247; since B260 its hull, weight and masts are the plan's, below, and the numbers here are B247's):** `BoatDesign.Ship`, a planked hull 20 m long, 5.5 m wide and 1.25 m deep with little sheer
   (0.2 m: with more, its ends rose over the eye and the sea showed inside the hull past the lid's mask), 14 t with its
   ballast low (its centre of mass 0.05 m over the bottom), a 1.3 m keel, a deck 0.45 m under the gunwale that the crew
   stand on and the handles sit on (`BoatDesign.deckBelow`, `Sailor.Floor`; drawn as the hull's lid brought down and in,
@@ -144,6 +144,19 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   17 knots (17 across and broad off it, 14 running; measured before the deck). The forest island's 6 km: about 22
   minutes across a fresh wind and 25 running, about 12 across a strong one and 14 running. `net.mjs <folder> 120 local ship` (`Net/NetShipTest`): both players aboard, the host sailing it
   100 degrees off the wind.
+- **The ship's plan (B260, D21):** `ShipPlan` (plain, in the core) is the pirate-ship hull `BoatDesign.Ship` takes its
+  hull, weight and masts from (`ShipPlan.Lined`): 28 m by 7 m, 4.6 m from gunwale to bottom with a 0.5 m keel and a flat
+  stern (`BoatDesign.transom`, `HullPlan.HalfWidthAt`, `TopAt`, `BottomAt`), 143 t from a table of parts with the
+  ballast the rest (`ShipPlan.Weights`), three masts 6 m apart with the middle tallest and two yards each (424 m2). In
+  the hull's frame: the lower deck's floor -2.8 m (2.0 m headroom, 24 oar ports, three rowing places), the main deck
+  -0.6 m (`deckBelow`), the stern room and the cabin under the wheel deck (+2.2 m) and the fore deck (+1.6 m), the
+  waterline -2.9 m. Its rooms, stairs, doors, rails, masts, crow's nest, rope ladders, pole over the bow, wheel,
+  windows, portholes and beds are plain shapes for B261 to draw and walk. Its rules: `core/Tests/ShipPlanTests.cs`
+  (headroom, every place reached by a walker 0.9 m wide, stairs, the sight from the wheel, the oar ports over the
+  water, floating level, coming back from 40 degrees; its speeds against B247's ship, long). A body heavier than
+  B247's ship is damped as that ship is, not by its weight (`BoatDesign.LinearDamping`: PhysX's 0.01 a second on
+  143 t was a 4 kN brake), and its wave-making drag is capped at B247's force (`planingDrag`). `sailing.mjs ship`
+  sails both in the core; `python tools/ship-plan.py` draws the plan (`docs/backlog/pictures/B260/ship-plan.png`).
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

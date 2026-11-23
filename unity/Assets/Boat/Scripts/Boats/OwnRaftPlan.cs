@@ -46,7 +46,7 @@ public static class OwnRaftPlan
 
     public const float ClearOfOthers = 0.8f, DockEndOut = 3f;
 
-    public const float ShipClear = 4f, ShipDeep = 2.5f;
+    public const float ShipClear = 4f, ShipDeep = ShipPlan.Draft + 0.5f;
 
     public static Mooring ShipOff(Vector2 dockFrom, Vector2 toSea, float dockLength, float length, float beam, Func<Vector2, float> groundAt, float level)
     {
