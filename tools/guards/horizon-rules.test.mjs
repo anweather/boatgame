@@ -1,34 +1,93 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { judge, table, guardResult, limits } from './horizon-rules.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { judge, table, guardResult, limits, readKnown, missingViews, withoutPictures } from './horizon-rules.mjs';
+import { here } from '../lib/machine.mjs';
 
+const own = path.dirname(fileURLToPath(import.meta.url));
+const fixtures = path.join(own, 'fixtures', 'horizon');
 const day = { layer: 'all', sun: 0.9 }, night = { layer: 'all', sun: -0.5 };
-const clean = { seen: true, black: { share: 0 }, flat: 0.001, meets: { gap: 0.1, brighter: -50 } };
+const clean = { seen: true, black: { share: 0 }, flat: { lit: 0.5, dark: 0 }, block: 0, meets: { gap: 0, off: 0, brighter: -50 } };
 
-test('each rule judged where it applies: black and the gap by day, the sea over the sky at night, the near thing where taken apart', () => {
+test('each rule judged where it applies, a rule of several sums judged by the worst against its limit', () => {
   const d = judge(day, clean);
-  assert.deepEqual(Object.keys(d).sort(), ['black', 'flat', 'haze']);
+  assert.deepEqual(Object.keys(d).sort(), ['black', 'block', 'flat', 'haze']);
   assert.ok(Object.values(d).every((r) => r.pass));
-  const n = judge(night, { ...clean, meets: { gap: 0.9, brighter: limits.brighterNight + 1 } });
-  assert.equal(n.black, undefined);
-  assert.equal(n.haze.pass, false);
-  assert.equal(judge(day, { ...clean, meets: { gap: limits.gapDay + 0.01, brighter: 0 } }).haze.pass, false);
-  assert.equal(judge(day, { ...clean, near: { value: limits.near + 1 } }).near.pass, false);
+  assert.equal(judge(night, { ...clean, meets: { gap: 0, off: 0, brighter: limits.brighter + 1 } }).haze.pass, false);
+  assert.equal(judge(day, { ...clean, meets: { gap: 0, off: 0, brighter: 60 } }).haze.pass, true);
+  assert.equal(judge(day, { ...clean, meets: { gap: limits.gap + 0.1, off: 0, brighter: -9 } }).haze.pass, false);
+  assert.equal(judge(day, { ...clean, flat: { lit: 0, dark: limits.flatDark + 1 } }).flat.pass, false);
+  assert.equal(judge(day, { ...clean, near: { ring: 1, everywhere: limits.everywhere + 1 } }).near.pass, false);
   assert.deepEqual(judge({ layer: 'far', sun: 1 }, clean), {});
 });
 
 test('a view takes its worst picture, high views are listed but not counted', () => {
-  const pictures = [
-    { ...day, name: 'a-1', view: 'a' }, { ...day, name: 'a-2', view: 'a' },
-    { ...day, name: 'h', view: 'h', high: true },
-  ];
-  const measures = [
-    { name: 'a-1', ...clean }, { name: 'a-2', ...clean, flat: limits.flat * 2 },
-    { name: 'h', ...clean, flat: 0.5 },
-  ];
+  const pictures = [{ ...day, name: 'a-1', view: 'a' }, { ...day, name: 'a-2', view: 'a' }, { ...day, name: 'h', view: 'h', high: true }];
+  const measures = [{ name: 'a-1', ...clean }, { name: 'a-2', ...clean, flat: { lit: limits.flatLit * 2, dark: 0 } }, { name: 'h', ...clean, flat: { lit: 500, dark: 0 } }];
   const rows = table(pictures, measures);
   assert.equal(rows.find((v) => v.view === 'a').rules.flat.picture, 'a-2');
   const r = guardResult(rows, 'flat');
   assert.equal(r.value, 1);
   assert.match(r.lines.join('\n'), /over 500 m \(not counted, D20\): h/);
+});
+
+test('the kept table of views that fail today: red only for a new failure or a known one that now passes', () => {
+  const rows = table([{ ...day, name: 'a', view: 'a' }, { ...day, name: 'b', view: 'b' }], [{ name: 'a', ...clean, block: 1 }, { name: 'b', ...clean }]);
+  assert.equal(guardResult(rows, 'block', { known: readKnown('a block a pale wall\n') }).value, 0);
+  const mended = guardResult(rows, 'block', { known: readKnown('# a header\na block a pale wall\nb block it was a wall\n') });
+  assert.equal(mended.value, 1);
+  assert.match(mended.lines.join('\n'), /MENDED b/);
+  assert.equal(guardResult(rows, 'block').value, 1);
+});
+
+test('a take that took fewer pictures than its views file asked fails, naming them; so does a view not all made', () => {
+  const pictures = [{ name: 'a', view: 'a', file: 'a.png' }, { name: 'b', view: 'b', file: 'b.png', without: 'b-without.png', outline: 'b-outline.png' }];
+  const there = new Set(['a.png', 'b.png', 'b-outline.png']);
+  const missing = missingViews(['a', 'b', 'c'], pictures, 'a: eye 1,2,3 looking 0 degrees, 0 up; the camera set there; islands NOT all made\n', (f) => there.has(f));
+  assert.deepEqual(missing.map((m) => m.view).sort(), ['a', 'b', 'c']);
+  assert.match(missing.find((m) => m.view === 'b').why, /b-without\.png/);
+  const rows = table([{ ...day, name: 'x', view: 'x' }], [{ name: 'x', ...clean }]);
+  const r = guardResult(rows, 'black', { missing });
+  assert.equal(r.value, 3);
+  assert.match(r.lines.join('\n'), /NOT TAKEN c: no picture/);
+  assert.deepEqual(withoutPictures(pictures).map((p) => p.name), ['a', 'b', 'b-without']);
+});
+
+const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
+
+test("the picture sums: each of the review's tampered pictures fails its rule, the clean pictures under them pass but for the night sea, and the tip's blank blocks fail by name", () => {
+  const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-'));
+  const py = (args) => { const r = spawnSync(here.python, [path.join(own, 'horizon_rules.py'), ...args], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
+  const list = path.join(out, 'tampered.json');
+  py(['tamper', fixtures, out, list]);
+  const tampered = JSON.parse(readFileSync(list, 'utf8'));
+  const recs = JSON.parse(readFileSync(path.join(fixtures, 'pictures.json'), 'utf8'));
+  const abs = (f) => (f ? path.join(fixtures, f) : null);
+  const plain = withoutPictures(recs).map((p) => ({ ...p, file: abs(p.file), without: abs(p.without), outline: abs(p.outline) }));
+  const items = [...tampered, ...plain];
+  writeFileSync(list, JSON.stringify(items));
+  const res = path.join(out, 'measures.json');
+  py(['measure', list, res]);
+  const measures = JSON.parse(readFileSync(res, 'utf8'));
+  const verdict = (name) => judge(items.find((i) => i.name === name), measures.find((m) => m.name === name));
+  for (const [k, rule] of Object.entries(expected)) assert.equal(verdict(`tamper-${k}`)[rule]?.pass, false, `${k} passes ${rule}: ${JSON.stringify(verdict(`tamper-${k}`))}`);
+  const fails = (name) => Object.entries(verdict(name)).filter(([, x]) => !x.pass).map(([k]) => k);
+  for (const name of ['hz-1200-fair', 'hz-1754-fair', 'near-figure-noon-1', 'near-figure-noon-1-without']) assert.deepEqual(fails(name), [], name);
+  assert.deepEqual(fails('hz-0000-fair'), ['haze']);
+  assert.ok(fails('near-figure-noon-3-without').includes('block'));
+});
+
+test("the audit's 74 clean deck-height pictures pass every rule but the faults named: the night sea brighter than the sky, the dawn's grey sea black, a flat band in the dusk's fog", () => {
+  const clean74 = JSON.parse(readFileSync(path.join(fixtures, 'clean-74.json'), 'utf8'));
+  assert.equal(clean74.length, 74);
+  const named = new Set(['hz-0000-fair haze', 'hz-0000-fog haze', 'hz-0000-storm haze', 'hz-0000-wind4 haze', 'hz-0003-fair haze', 'hz-0003-storm haze', 'hz-0003-wind4 haze',
+    'hz-0020-fair haze', 'hz-0020-fog haze', 'hz-0020-storm haze', 'hz-0020-wind4 haze', 'hz-0023-fair haze', 'hz-0023-fog haze', 'hz-0023-storm haze', 'hz-0023-wind4 haze',
+    'hz-05.5-storm haze', 'hz-18.5-fair haze', 'hz-05.5-grey black', 'hz-18.5-fog block']);
+  const failing = new Set(clean74.flatMap((p) => Object.entries(judge(p, p.measure)).filter(([, x]) => !x.pass).map(([k]) => `${p.name} ${k}`)));
+  assert.deepEqual([...failing].sort(), [...named].sort());
+  for (const p of clean74.filter((x) => failing.has(`${x.name} haze`))) assert.match(judge(p, p.measure).haze.what, /brighter/);
 });

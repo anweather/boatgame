@@ -6,8 +6,8 @@ export const Layers = ['near', 'middle', 'far', 'sky', 'shared'];
 export const checks = {
   near: ['the body and hands guards: node tools/guards.mjs body hands'],
   middle: ['the golden views of the islands: node tools/golden.mjs take, then compare (palm, village, hut, forest, wreck, beach views)'],
-  far: ['the horizon set: node tools/views.mjs tools/horizon-views.txt <folder>', 'its rules: node tools/guards.mjs horizon-black horizon-flat horizon-haze horizon-near'],
-  sky: ['the horizon set: node tools/views.mjs tools/horizon-views.txt <folder>', 'its rules: node tools/guards.mjs horizon-black horizon-flat horizon-haze horizon-near', 'the golden views: node tools/golden.mjs take, then compare'],
+  far: ['the horizon set: node tools/views.mjs tools/horizon-views.txt <folder>', 'its rules: node tools/guards.mjs horizon-black horizon-flat horizon-haze horizon-near horizon-block'],
+  sky: ['the horizon set: node tools/views.mjs tools/horizon-views.txt <folder>', 'its rules: node tools/guards.mjs horizon-black horizon-flat horizon-haze horizon-near horizon-block', 'the golden views: node tools/golden.mjs take, then compare'],
   shared: ['the quick scripted run: node tools/tour.mjs quick', 'the golden views: node tools/golden.mjs take, then compare'],
 };
 

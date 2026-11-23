@@ -9032,3 +9032,71 @@ entry is in `docs/backlog/README.md`.
 - Frame rate: the head's build at 2560x1440, the Editor closed, against the kept lines (T55): every view passes, 0.8%
   under (looking-down) to 4.8% over (island-ashore).
 - Not proved: `body` and `tied` green (not this batch's).
+
+## T58 The horizon's rules have no holes (2026-11-22, Done, by the PC's second clone)
+- Did: the horizon's sums rewritten (`tools/guards/horizon_rules.py`, `horizon-rules.mjs`). Every picture is judged,
+  a near thing's with its outline masked and its picture without the thing as a plain view; day, dusk-and-dawn and
+  night by the sun's sine (over 0.2, -0.2 to 0.2, under -0.2: the old line, 0.05, made sunset "night"). **Never
+  black**: a pixel 0.2 to 3 degrees under the line darker than a tenth of the haze above it on its own bearing (the
+  sea's own median is gone), at night darker than a third of the night sea round it. **Never untextured**: the
+  largest patch of sea with no second difference in its 3x3 over half a level (a smooth gradient is untextured;
+  black is not exempt, a patch too dark for 8 bits has its own limit). **The sea meets the haze**, two-sided and per
+  bearing: how far under the line the sea begins, how thick a band paler or darker than both, and at dusk, dawn and
+  night the sea no brighter than the sky over it. **The same with a near thing**: the worst 3x3 of the difference
+  from the outline itself out, and the median difference everywhere else (a whole-picture change). **No blank block**
+  (new, its own guard `horizon-block`, a fifth column): how high a block of one flat colour stands on the line. A run
+  that took fewer pictures than asked, lost a picture, or wrote "NOT all made" fails every horizon guard, naming the
+  views. `tools/guards/horizon-known.txt` holds the views failing today: a guard is red only for a view failing and
+  not in it, or one in it that passes ("MENDED: take it out"). The limits and where each comes from: `tools/CLAUDE.md`,
+  "Guards".
+- What changed in how it is run: the four guards keep their names and command line; a fifth, `horizon-block`; the
+  table printed by `node tools/guards/horizon-rules.mjs --from <take>` has a fifth column (no blank block) and the
+  tool now exits 1 when a guard would fail; a guard's number is no longer "views over the limit" but "views new,
+  mended or not taken" (the known ones are listed apart, "known, still failing"); `--tamper` paints the review's
+  fifteen faults, not three. `layers.mjs` names the fifth guard.
+- Proved:
+  - The review's tampered pictures (`review1/A.png` .. `S1.png`, measured as they are), against the rules:
+    A black band to 3.2 degrees: black 1.0, untextured 283, haze 3.0 (band). A2 to 6 degrees and A3 the whole sea:
+    black 1.0, untextured 565 and 1042. B grey band 1.2 degrees: untextured 71. C smooth gradient: untextured 1042.
+    D small black wave: black 0.0082. F white band: haze 1.33 (gap). H sky 0.9 degrees under: haze 0.83. H2 smear:
+    untextured 45, haze 1.33. I quarter-width sky block: haze 2.83. S1 black wave at sunset: black 0.061. N1 flat
+    grey night sea: untextured 989, haze 38.6. N2 black void at night: black 1.0, untextured 989. E halo: near 67.6.
+    G whole picture darker: near 40.0 (everywhere). None passes. The same fifteen painted on the take's own pictures:
+    `docs/backlog/pictures/T58/tampered-takeC1.md`, heat maps `tampered-heat-sheet.jpg`.
+  - The tip's blank blocks fail by name: `near-figure-noon-3-without` no blank block 0.37 (limit 0.2), with the
+    figure too; `blank-block-near-figure-noon-3-without.jpg`.
+  - The kept take (takeC1, the tip's build) against the rules: `docs/backlog/pictures/T58/table-takeC1.md`; C2 and C3
+    give every view the same verdict, A and B (600 km) the same but for alt-60m (passes at 600 km), alt-250m-level
+    and d0-alt-250m-level untextured, alt-500m-down30 haze. The views failing, each looked at, in horizon-known.txt:
+    - the night sea brighter than the sky just over the line, by 10 to 28 of 255: hz-0000 and hz-2000 in fair, fog,
+      storm, wind 4, and d0-hz-0000-fair (haze); at dawn in the storm by 6 (hz-0530-storm);
+    - the sea near black (4 of 255) under the dawn's red glow (24): hz-0530-grey (black, 0.022);
+    - the far sea a smooth streaky smear with no waves: alt-60m level and 30 down (untextured 10.4, 9.1; NEW, milder
+      than at 250 m), alt-250m and 500m level and 30 down, alt-500m-down, over-home-500m, over-forest-500m, d0-alt-250
+      and 500m; with a band of sky-coloured smear under the line (haze) and a pale flat band standing on it (block)
+      at 250 and 500 m;
+    - under the sea one flat colour or a flat band, no water (under-0.5m, -3m, -10m, -30m: T60);
+    - pale blank blocks standing on the horizon in moment 3 (eye 1.27 m, rolled), noon and sunset and at detail 0
+      (block), which the figure cuts a hole in (near: moments 1 and 2 of the figure read 3.2 to 5.7, under the limit).
+    No view fails where I see no fault, but see "Not proved".
+  - `node --test "tools/**/*.test.mjs"`: 148 pass, with `horizon-rules.test.mjs`'s six: the fifteen faults painted on
+    small pictures in `tools/guards/fixtures/horizon/` (1.1 MB) each fail their rule, the clean pictures under them
+    pass but for the night sea, the blank block fails `block`, and the audit's 74 clean pictures' numbers
+    (`clean-74.json`) fail only the faults named below.
+  - A take with five pictures deleted fails every horizon guard, naming them (`NOT TAKEN hz-1200-fair: no
+    hz-1200-fair.png`, alt-15m-level, under-3m, near-sail-noon (its -2-without), d0-hz-1754-fair).
+- Where "every wrong picture fails" and "every clean picture passes" pulled against each other:
+  - Of the audit's 74 "clean" pictures 19 fail: 17 the night (and dawn-storm, dusk) sea brighter than the sky (4.9 to
+    28.8 of 255, the fault the review names), hz-05.5-grey the black dawn sea (0.0049), hz-18.5-fog a flat band 1.5
+    degrees tall standing on the line in dusk fog (block 0.27; Play mode at 600 km). I call all three faults.
+  - Thin margins: no blank block, clean 0.155 (hz-0618-fog) against the faults' 0.29; the band under the line, clean
+    storm foam 0.83 degrees against the spec's 1 degree; a textured band paler than both over under half the width
+    passes. Grey nights' seas (luma 3 to 4) hold no 8-bit texture: patches that dark are judged against 200 square
+    degrees, so a black band at night thinner than that is caught only by never black.
+- Layers: tools only (`layers.mjs`: outside the drawing); the tools' tests; lint. Not run: the guards on a build
+  (no Editor or build on this clone; the other builder holds them).
+- Not proved: that alt-60m's smooth far sea is a fault and not what a sea 20 km off looks like at this size; the
+  dawn grey sea's black and the night sea's brightness as faults rather than looks the user wants (the user's
+  question in T54 still stands). The rules have not been run on a fresh take from the build.
+- For the user: is a night sea brighter than the sky just over it wrong (the rules now say so, limit 4 of 255)? Is the
+  near-black sea under the dawn's glow in grey weather wrong?

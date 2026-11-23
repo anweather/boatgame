@@ -1,27 +1,46 @@
-# The horizon's four rules as sums over a picture (T54, tools/guards/horizon-rules.mjs), in plain Python with Pillow alone so the Mac's python3 runs it: never black (by day, the share of the pixels within 3 degrees of the horizon darker than a third of the haze just above it and than half the sea's own middle brightness under the line: a black shape, not a sea dark against a bright sky), never flat (the largest patch with no change from one row to the next in the band from 2 degrees over the horizon to 10 under it, or anywhere in a picture with no horizon in it, as a share of the picture), the sea meets the haze (by day, how much of the step from the haze above the line to the sea 3 to 5 degrees under it has not yet come 0.5 to 1.5 degrees under it: a gap of sky-coloured smear between the line and the drawn sea; at night, how much brighter the sea is than the sky above it), and the same with a near thing (how much the horizon round the thing's outline differs with it and without it, the worst pixels and not the mean, less the same far from it). measure writes the numbers of every picture in a list; tamper makes the three faults painted on a clean picture; heat draws where a rule found its fault.
+# The horizon's rules as sums over a picture (T54, T58; tools/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the 75th percentile across the width, in degrees). The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
 import json
 import math
+import os
 import sys
+from multiprocessing import Pool
 
 from PIL import Image, ImageDraw
 
 W, H = 640, 360
+DAY_SUN, NIGHT_SUN = 0.2, -0.2
 BAND_DEGREES = 3.0
-FLAT_OVER = 2.0
+BLACK_FROM = 0.2
+BLACK_OF_HAZE = 0.1
+BLACK_OF_NIGHT_SEA = 1 / 3
+TEXTURE_STEP = 0.5
+SEA_FROM, SEA_TO = 0.3, 10.0
+TOO_DARK = 10.0
+CLIPPED = 245.0
+SEA_BLUE = 4
 FLAT_STEP = 0.5
-FLAT_DARK = 24.0
-FLAT_UNDER = 10.0
-RING_FROM, RING_TO = 2, 12
-GAP_LEAST = 20.0
+BLOCK_START = 0.5
+BLOCK_UP = 8.0
+BLOCK_ALLOWED = 0.5
+STEP_LEAST = 10.0
+OFF_BY = 10.0
+GAP_SHARE = 0.8
+RING_TO = 12
+SMOOTH = 4
+
+
+def regime(sun):
+    return "day" if sun > DAY_SUN else "night" if sun < NIGHT_SUN else "low"
+
+
+def small(path):
+    im = Image.open(path).convert("RGB")
+    return im if im.size == (W, H) else im.resize((W, H), Image.BOX)
 
 
 def luma(im):
     r, g, b = im.split()
     return [0.2126 * x + 0.7152 * y + 0.0722 * z for x, y, z in zip(r.getdata(), g.getdata(), b.getdata())]
-
-
-def small(path):
-    return Image.open(path).convert("RGB").resize((W, H), Image.BOX)
 
 
 def line_at(rows, x, w, h):
@@ -31,216 +50,404 @@ def line_at(rows, x, w, h):
     return share * h
 
 
-def per_degree(fov, h):
-    return h / fov
+def thing(path):
+    im = Image.open(path).convert("RGB")
+    solid = Image.new("L", im.size)
+    solid.putdata([0 if r > 200 and g < 60 and b > 200 else 255 for r, g, b in im.getdata()])
+    if solid.size != (W, H):
+        solid = solid.resize((W, H), Image.BOX)
+    return bytearray(1 if v > 4 else 0 for v in solid.getdata())
 
 
-def band_rows(rows, x, w, h, fov, lo, hi):
-    y = line_at(rows, x, w, h)
-    d = per_degree(fov, h)
-    return int(math.floor(y + lo * d)), int(math.ceil(y + hi * d))
+def grown(mask, n):
+    m = bytearray(mask)
+    for _ in range(n):
+        o = bytearray(m)
+        for i in range(W * H):
+            if m[i]:
+                x = i % W
+                if x > 0: o[i - 1] = 1
+                if x < W - 1: o[i + 1] = 1
+                if i >= W: o[i - W] = 1
+                if i < W * H - W: o[i + W] = 1
+        m = o
+    return m
 
 
-def black(px, rows, fov):
-    def values(lo, hi):
-        v = []
-        for x in range(W):
-            a, b = band_rows(rows, x, W, H, fov, lo, hi)
-            v.extend(px[y * W + x] for y in range(max(a, 0), min(b, H)))
-        return v
-    above, sea = values(-1.5, -0.5), sorted(values(0.5, BAND_DEGREES))
-    if not above or not sea:
-        return None
-    haze = sum(above) / len(above)
-    under = min(haze / 3.0, sea[len(sea) // 2] / 2.0)
-    band = values(-BAND_DEGREES, BAND_DEGREES)
-    dark = sum(1 for p in band if p < under)
-    return {"share": dark / len(band) if band else 0.0, "haze": haze, "under": under}
+def median(v):
+    s = sorted(v)
+    return s[len(s) // 2] if s else None
 
 
-def flat_patch(px, rows, mask, fov):
-    flat = bytearray(W * H)
-    over, under = FLAT_OVER * per_degree(fov, H), FLAT_UNDER * per_degree(fov, H)
-    seen_line = any(0.0 <= v <= 1.0 for v in rows)
+def share_of(v, q):
+    s = sorted(v)
+    return s[min(len(s) - 1, int(len(s) * q))] if s else None
+
+
+def mean(v):
+    return sum(v) / len(v) if v else None
+
+
+def smooth(vals, k=SMOOTH):
+    out = []
+    for x in range(len(vals)):
+        s = [v for v in vals[max(0, x - k):x + k + 1] if v is not None]
+        out.append(sum(s) / len(s) if s else None)
+    return out
+
+
+class Picture:
+    def __init__(self, path, rows, fov, outline=None):
+        im = small(path)
+        self.p = luma(im)
+        self.bluish = [b - r for r, g, b in im.getdata()]
+        self.d = H / fov
+        self.rows = rows
+        self.ys = [line_at(rows, x, W, H) for x in range(W)]
+        self.seen = any(0.0 <= v <= 1.0 for v in rows)
+        self.mask = grown(thing(outline), 1) if outline else bytearray(W * H)
+
+    def rows_of(self, x, lo, hi):
+        a, b = int(math.floor(self.ys[x] + lo * self.d)), int(math.ceil(self.ys[x] + hi * self.d))
+        return range(max(a, 0), min(b, H))
+
+    def column(self, x, lo, hi):
+        return [self.p[y * W + x] for y in self.rows_of(x, lo, hi) if not self.mask[y * W + x]]
+
+    def haze(self):
+        return smooth([mean(self.column(x, -1.5, -0.5)) for x in range(W)])
+
+    def sea(self):
+        return smooth([median(self.column(x, 3.0, 5.0)) for x in range(W)])
+
+
+def black(pic, sun, haze):
+    night = regime(sun) == "night"
+    round_it = median([pic.p[y * W + x] for x in range(W) for y in range(max(int(pic.ys[x] + BAND_DEGREES * pic.d), 0), H) if not pic.mask[y * W + x]]) if night else None
+    dark = n = 0
+    pixels = []
     for x in range(W):
-        y0 = line_at(rows, x, W, H)
-        top, bottom = (max(1, int(y0 - over)), min(H - 1, int(y0 + under))) if seen_line else (1, H - 1)
-        for y in range(top, bottom):
+        if haze[x] is None: continue
+        ref = (round_it or 0.0) * BLACK_OF_NIGHT_SEA if night else haze[x] * BLACK_OF_HAZE
+        for y in pic.rows_of(x, BLACK_FROM, BAND_DEGREES):
             i = y * W + x
-            p = px[i]
-            if FLAT_DARK < p and abs(px[i + W] - p) < FLAT_STEP and abs(p - px[i - W]) < FLAT_STEP and not (mask and mask[i]):
-                flat[i] = 1
-    best = []
+            if pic.mask[i]: continue
+            n += 1
+            if pic.p[i] < ref:
+                dark += 1
+                pixels.append(i)
+    return {"share": dark / n if n else 0.0, "night_sea": round_it, "pixels": pixels}
+
+
+def texture(p):
+    lap = [0.0] * (W * H)
+    for y in range(1, H - 1):
+        r = y * W
+        for x in range(1, W - 1):
+            i = r + x
+            v = p[i] - (p[i - 1] + p[i + 1] + p[i - W] + p[i + W]) * 0.25
+            lap[i] = v if v >= 0 else -v
+    tex = [1e9] * (W * H)
+    for y in range(2, H - 2):
+        r = y * W
+        for x in range(2, W - 2):
+            i = r + x
+            tex[i] = max(lap[i - W - 1], lap[i - W], lap[i - W + 1], lap[i - 1], lap[i], lap[i + 1], lap[i + W - 1], lap[i + W], lap[i + W + 1])
+    return tex
+
+
+def patches(flag):
     seen = bytearray(W * H)
-    for start in range(W * H):
-        if not flat[start] or seen[start]:
-            continue
-        seen[start] = 1
-        stack, part = [start], []
+    for s in range(W * H):
+        if not flag[s] or seen[s]: continue
+        seen[s] = 1
+        stack, part = [s], []
         while stack:
             i = stack.pop()
             part.append(i)
             x = i % W
             for j in (i - 1 if x > 0 else -1, i + 1 if x < W - 1 else -1, i - W, i + W):
-                if 0 <= j < W * H and flat[j] and not seen[j]:
+                if 0 <= j < W * H and flag[j] and not seen[j]:
                     seen[j] = 1
                     stack.append(j)
-        if len(part) > len(best):
-            best = part
-    return best
+        yield part
 
 
-def never_flat(px, rows, mask, fov):
-    part = flat_patch(px, rows, mask, fov)
-    return {"share": len(part) / (W * H), "pixels": part}
+def untextured(pic):
+    tex = texture(pic.p)
+    region = bytearray(W * H)
+    for x in range(W):
+        rng = pic.rows_of(x, SEA_FROM, SEA_TO) if pic.seen else range(H)
+        for y in rng:
+            i = y * W + x
+            if not pic.mask[i] and tex[i] < TEXTURE_STEP and pic.p[i] < CLIPPED and (pic.seen or pic.bluish[i] >= SEA_BLUE):
+                region[i] = 1
+    best = {"lit": [], "dark": []}
+    for part in patches(region):
+        kind = "dark" if mean([pic.p[i] for i in part]) < TOO_DARK else "lit"
+        if len(part) > len(best[kind]):
+            best[kind] = part
+    area = lambda part: len(part) / (pic.d * pic.d)
+    return {"lit": area(best["lit"]), "dark": area(best["dark"]), "pixels": best["lit"] if area(best["lit"]) >= area(best["dark"]) / 50 else best["dark"]}
 
 
-def meets(px, rows, fov):
-    def mean(lo, hi):
-        s = n = 0
-        for x in range(W):
-            a, b = band_rows(rows, x, W, H, fov, lo, hi)
-            for y in range(max(a, 0), min(b, H)):
-                s += px[y * W + x]
-                n += 1
-        return s / n if n else None
-    above, below, far = mean(-1.5, -0.5), mean(0.5, 1.5), mean(3.0, 5.0)
-    if above is None or below is None:
-        return None
-    r = {"above": above, "below": below, "step": abs(above - below), "brighter": below - above}
-    if far is not None:
-        total = abs(above - far)
-        r["far"] = far
-        r["gap"] = (total - abs(above - below)) / max(total, GAP_LEAST)
-    return r
+def block(pic):
+    p = pic.p
+    heights, pixels = [], []
+    for x in range(1, W - 1):
+        y = int(math.floor(pic.ys[x]))
+        top = int(pic.ys[x] - BLOCK_UP * pic.d)
+        start = int(pic.ys[x] - BLOCK_START * pic.d)
+        run, first = [], None
+        while y > max(top, 1):
+            i = y * W + x
+            v = p[i]
+            level = not pic.mask[i] and (abs(v - p[i - 1]) < FLAT_STEP or abs(v - p[i + 1]) < FLAT_STEP)
+            if first is None:
+                if level and abs(v - p[i - W]) < FLAT_STEP:
+                    first = v
+                    run.append(i)
+                elif y < start:
+                    break
+            elif level and abs(v - first) < FLAT_STEP:
+                run.append(i)
+            else:
+                break
+            y -= 1
+        if first is not None and first < TOO_DARK:
+            run = []
+        heights.append(max(0.0, len(run) / pic.d - BLOCK_ALLOWED))
+        pixels.extend(run)
+    return {"height": mean(heights), "pixels": pixels}
 
 
-def outline_mask(path, w, h):
-    im = Image.open(path).convert("RGB").resize((w, h), Image.NEAREST)
-    return [not (r > 200 and g < 60 and b > 200) for r, g, b in im.getdata()]
+def meets(pic, haze, sea):
+    gaps, offs, brighter = [], [], []
+    for x in range(W):
+        h_ = haze[x]
+        under = mean(pic.column(x, 0.5, 1.5))
+        if h_ is not None and under is not None:
+            brighter.append(under - h_)
+        s_ = sea[x]
+        if h_ is None or s_ is None or abs(h_ - s_) < STEP_LEAST: continue
+        prof = []
+        for y in pic.rows_of(x, 0.0, BAND_DEGREES):
+            if y < pic.ys[x]: continue
+            vs = [pic.p[y * W + xx] for xx in range(max(0, x - 2), min(W, x + 3)) if not pic.mask[y * W + xx]]
+            prof.append(sum(vs) / len(vs) if vs else None)
+        if h_ > s_:
+            gap = len(prof)
+            for j, q in enumerate(prof):
+                if q is not None and abs(q - s_) <= abs(q - h_):
+                    gap = j
+                    break
+            gaps.append(gap / pic.d)
+        run = most = 0
+        for q in prof:
+            if q is not None and (q > max(h_, s_) + OFF_BY or q < min(h_, s_) - OFF_BY):
+                run += 1
+                most = max(most, run)
+            else:
+                run = 0
+        offs.append(most / pic.d)
+    judged = len(offs) >= W * 0.2
+    return {
+        "gap": share_of(gaps, GAP_SHARE) if len(gaps) >= W * 0.2 else None,
+        "off": median(offs) if judged else None,
+        "brighter": median(brighter) if brighter else None,
+        "bearings": len(offs),
+    }
 
 
 def near(with_path, without_path, outline_path, rows, fov):
-    a = Image.open(with_path).convert("RGB")
-    w, h = a.size
-    pa, pb = luma(a), luma(Image.open(without_path).convert("RGB"))
-    thing = outline_mask(outline_path, w, h)
-    reach = [None] * (w * h)
-    frontier = [i for i in range(w * h) if thing[i]]
+    pa, pb = luma(small(with_path)), luma(small(without_path))
+    solid = thing(outline_path)
+    reach = [None] * (W * H)
+    frontier = [i for i in range(W * H) if solid[i]]
     for i in frontier:
         reach[i] = 0
     d = 0
-    while frontier and d < 60:
+    while frontier and d < RING_TO:
         d += 1
         nxt = []
         for i in frontier:
-            x, y = i % w, i // w
-            for j in ((i - 1) if x > 0 else None, (i + 1) if x < w - 1 else None, (i - w) if y > 0 else None, (i + w) if y < h - 1 else None):
-                if j is not None and reach[j] is None:
+            x = i % W
+            for j in (i - 1 if x > 0 else -1, i + 1 if x < W - 1 else -1, i - W, i + W):
+                if 0 <= j < W * H and reach[j] is None:
                     reach[j] = d
                     nxt.append(j)
         frontier = nxt
-    ring, far = [], []
-    scale = w / W
-    for x in range(w):
-        lo, hi = band_rows(rows, x, w, h, fov, -BAND_DEGREES, BAND_DEGREES)
-        for y in range(max(lo, 0), min(hi, h)):
-            i = y * w + x
-            r = reach[i]
-            if r is not None and RING_FROM * scale <= r <= RING_TO * scale:
-                ring.append(abs(pa[i] - pb[i]))
-            elif r is None:
-                far.append(abs(pa[i] - pb[i]))
-    if not ring:
-        return None
-
-    def p99(v):
-        s = sorted(v)
-        return s[min(len(s) - 1, int(len(s) * 0.99))] if s else 0.0
-    return {"ring": p99(ring), "far": p99(far), "value": max(0.0, p99(ring) - p99(far)), "pixels": len(ring), "worst": max(ring)}
+    diff = [abs(a - b) for a, b in zip(pa, pb)]
+    per = H / fov
+    worst, at = 0.0, None
+    for x in range(1, W - 1):
+        y0 = line_at(rows, x, W, H)
+        for y in range(max(int(y0 - BAND_DEGREES * per), 1), min(int(y0 + BAND_DEGREES * per), H - 1)):
+            i = y * W + x
+            if not reach[i]: continue
+            around = [diff[j] for j in (i - W - 1, i - W, i - W + 1, i - 1, i, i + 1, i + W - 1, i + W, i + W + 1) if not solid[j]]
+            v = sum(around) / len(around)
+            if v > worst:
+                worst, at = v, i
+    rest = [diff[i] for i in range(W * H) if reach[i] is None]
+    ringed = any(reach[i] for i in range(W * H))
+    return {"ring": worst if ringed else None, "at": at, "everywhere": median(rest) if rest else 0.0}
 
 
-def mask_small(path):
-    return outline_mask(path, W, H) if path else None
+def measure_one(it):
+    pic = Picture(it["file"], it["rows"], it["fov"], it.get("outline"))
+    r = {"name": it["name"], "view": it["view"], "seen": pic.seen, "regime": regime(it["sun"])}
+    u = untextured(pic)
+    r["flat"] = {"lit": u["lit"], "dark": u["dark"]}
+    if pic.seen:
+        haze, sea = pic.haze(), pic.sea()
+        b = black(pic, it["sun"], haze)
+        r["black"] = {"share": b["share"], "night_sea": b["night_sea"]}
+        r["block"] = block(pic)["height"]
+        r["meets"] = meets(pic, haze, sea)
+    if it.get("without") and it.get("outline"):
+        n = near(it["file"], it["without"], it["outline"], it["rows"], it["fov"])
+        r["near"] = {"ring": n["ring"], "everywhere": n["everywhere"]}
+    return r
 
 
-def measure(items):
-    out = []
-    for it in items:
-        im = small(it["file"])
-        px = luma(im)
-        rows, fov = it["rows"], it["fov"]
-        r = {"name": it["name"], "view": it["view"]}
-        visible = any(0.0 <= v <= 1.0 for v in rows)
-        r["seen"] = visible
-        if visible:
-            r["black"] = black(px, rows, fov)
-            r["meets"] = meets(px, rows, fov)
-        f = never_flat(px, rows, mask_small(it.get("outline")), fov)
-        r["flat"] = f["share"]
-        if it.get("without") and it.get("outline"):
-            r["near"] = near(it["file"], it["without"], it["outline"], rows, fov)
-        out.append(r)
+def measure(items, workers=None):
+    if len(items) < 3:
+        return [measure_one(it) for it in items]
+    with Pool(workers or max(1, min(os.cpu_count() or 1, 12))) as pool:
+        return pool.map(measure_one, items, chunksize=1)
+
+
+def review_faults(im, rec):
+    w, h = im.size
+    d = h / rec["fov"]
+    y = line_at(rec["rows"], w / 2, w, h)
+    out = {}
+
+    def drawn(fn):
+        a = im.copy()
+        fn(a, ImageDraw.Draw(a))
+        return a
+
+    out["A"] = drawn(lambda a, dr: dr.rectangle([0, int(y), w, int(y + 3.2 * d)], fill=(4, 5, 6)))
+    out["A2"] = drawn(lambda a, dr: dr.rectangle([0, int(y), w, int(y + 6 * d)], fill=(4, 5, 6)))
+    out["A3"] = drawn(lambda a, dr: dr.rectangle([0, int(y), w, h], fill=(4, 5, 6)))
+    out["B"] = drawn(lambda a, dr: dr.rectangle([0, int(y), w, int(y + 1.2 * d)], fill=(150, 155, 160)))
+
+    def gradient(a, dr):
+        for yy in range(int(y), h):
+            t = min(1, (yy - y) / (h - y))
+            v = int(200 - 120 * t)
+            dr.line([(0, yy), (w, yy)], fill=(v, v + 3, v + 6))
+    out["C"] = drawn(gradient)
+
+    def wave(lo, hi, colour):
+        def f(a, dr):
+            for x in range(int(w * lo), int(w * hi)):
+                mid = y + 0.2 * d + 0.5 * d * math.sin(x * 1280 / w / 9.0)
+                dr.line([(x, mid - 0.5 * d), (x, mid + 0.5 * d)], fill=colour)
+        return f
+    out["D"] = drawn(wave(0.48, 0.52, (6, 8, 10)))
+    out["F"] = drawn(lambda a, dr: dr.rectangle([0, int(y), w, int(y + 1.4 * d)], fill=(255, 255, 255)))
+
+    def sky_down(a, dr):
+        strip = im.crop((0, int(y - 0.9 * d) - 1, w, int(y) - 1))
+        a.paste(strip.transpose(Image.FLIP_TOP_BOTTOM), (0, int(y)))
+    out["H"] = drawn(sky_down)
+
+    def smear(a, dr):
+        row = im.crop((0, int(y) - 2, w, int(y) - 1))
+        for yy in range(int(y), int(y + 1.4 * d)):
+            a.paste(row, (0, yy))
+    out["H2"] = drawn(smear)
+
+    def quarter(a, dr):
+        a.paste(im.crop((0, int(y - 3 * d), w // 4, int(y))), (0, int(y)))
+    out["I"] = drawn(quarter)
+    out["S1"] = drawn(wave(0.3, 0.6, (0, 0, 0)))
+    out["N1"] = drawn(lambda a, dr: dr.rectangle([0, int(y), w, int(y + 10 * d)], fill=(44, 46, 48)))
+    out["N2"] = drawn(lambda a, dr: dr.rectangle([0, int(y - 3 * d), w, int(y + 10 * d)], fill=(0, 0, 0)))
     return out
 
 
-def tamper(src, outline, folder, rows, fov):
-    import os
-    im = Image.open(src).convert("RGB")
+def near_faults(im, outline_path):
     w, h = im.size
-    d = per_degree(fov, h)
-    y = line_at(rows, w / 2, w, h)
-    wave = im.copy()
-    dr = ImageDraw.Draw(wave)
-    for x in range(int(w * 0.3), int(w * 0.6)):
-        mid = y + 0.2 * d + 0.5 * d * math.sin(x / 9.0)
-        dr.line([(x, mid - 0.5 * d), (x, mid + 0.5 * d)], fill=(6, 8, 10))
-    wave.save(os.path.join(folder, "tamper-black.png"))
-    band = im.copy()
-    ImageDraw.Draw(band).rectangle([0, int(y + 0.5 * d), w, int(y + 2.5 * d)], fill=(128, 132, 136))
-    band.save(os.path.join(folder, "tamper-flat.png"))
-    smear = im.copy()
-    if outline:
-        thing = outline_mask(outline, w, h)
-        xs = [i % w for i in range(w * h) if thing[i] and abs(i // w - y) < 2 * d]
-        if xs:
-            x0 = min(max(xs) + 6, w - 8)
-            row = int(y - 2 * d)
-            for dx in range(6):
-                c = tuple(min(255, v + 40) for v in im.getpixel((x0 + dx, row)))
-                for yy in range(row, int(y + 2 * d)):
-                    smear.putpixel((x0 + dx, yy), c)
-    smear.save(os.path.join(folder, "tamper-near.png"))
+    solid = Image.open(outline_path).convert("RGB").resize((w, h), Image.NEAREST)
+    mask = [not (r > 200 and g < 60 and b > 200) for r, g, b in solid.getdata()]
+    reach = max(1, round(3 * w / 1280))
+    halo = im.copy()
+    px = halo.load()
+    for yy in range(1, h - 1):
+        for x in range(reach, w - reach):
+            i = yy * w + x
+            if not mask[i] and any(mask[i + k] for k in range(-reach, reach + 1) if k):
+                r, g, b = px[x, yy]
+                px[x, yy] = (min(255, r + 90), min(255, g + 90), min(255, b + 90))
+    return {"E": halo, "G": Image.eval(im, lambda v: max(0, v - 40))}
 
 
-def heat(item, result, rule, out):
-    im = small(item["file"])
-    px = luma(im)
-    rows, fov = item["rows"], item["fov"]
+FAULTS = {
+    "A": ("hz-1200-fair", "a black band from the line to 3.2 degrees under it, full width"),
+    "A2": ("hz-1200-fair", "a black band from the line to 6 degrees under it"),
+    "A3": ("hz-1200-fair", "the whole sea black"),
+    "B": ("hz-1200-fair", "a flat grey band 1.2 degrees thick under the line"),
+    "C": ("hz-1200-fair", "the whole sea a smooth gradient with no texture"),
+    "D": ("hz-1200-fair", "a small black wave on the line"),
+    "F": ("hz-1200-fair", "a white band 1.4 degrees under the line"),
+    "H": ("hz-1200-fair", "the sky repeated 0.9 degrees under the line"),
+    "H2": ("hz-1200-fair", "the line's row smeared 1.4 degrees down"),
+    "I": ("hz-1200-fair", "a block of sky 3 degrees tall under the line over a quarter of the width"),
+    "S1": ("hz-1754-fair", "a black wave across the line at sunset"),
+    "N1": ("hz-0000-fair", "a night sea of flat grey 46 under a sky of 7"),
+    "N2": ("hz-0000-fair", "a black void from 3 degrees over the line to 10 under it at night"),
+    "E": ("near-figure-noon-1", "a halo 3 pixels wide and 90 brighter all round the figure"),
+    "G": ("near-figure-noon-1", "the picture with the figure 40 darker everywhere"),
+}
+
+
+def tamper(folder, out):
+    recs = {p["name"]: p for p in json.load(open(os.path.join(folder, "pictures.json"), encoding="utf8"))}
+    os.makedirs(out, exist_ok=True)
+    items = []
+    made = {}
+    for base in sorted({b for b, _ in FAULTS.values()}):
+        rec = recs[base]
+        im = Image.open(os.path.join(folder, rec["file"])).convert("RGB")
+        made.setdefault(base, {}).update(review_faults(im, rec) if not rec.get("outline") else near_faults(im, os.path.join(folder, rec["outline"])))
+    for k, (base, what) in FAULTS.items():
+        rec = dict(recs[base])
+        f = os.path.join(out, f"tamper-{k}.png")
+        made[base][k].save(f)
+        items.append({**rec, "name": f"tamper-{k}", "view": f"tamper-{k}", "what": what, "base": base, "file": f,
+                      "without": os.path.join(folder, rec["without"]) if rec.get("without") else None,
+                      "outline": os.path.join(folder, rec["outline"]) if rec.get("outline") else None})
+    return items
+
+
+def heat(item, rule, out):
+    pic = Picture(item["file"], item["rows"], item["fov"], item.get("outline"))
     over = Image.new("RGB", (W, H), (0, 0, 0))
-    dr = ImageDraw.Draw(over)
+    put = lambda i, c: over.putpixel((i % W, i // W), c)
     if rule == "flat":
-        for i in never_flat(px, rows, mask_small(item.get("outline")), fov)["pixels"]:
-            over.putpixel((i % W, i // W), (255, 0, 0))
-    elif rule == "black" and result.get("black"):
-        under = result["black"]["under"]
+        for i in untextured(pic)["pixels"]: put(i, (255, 0, 0))
+    elif rule == "block" and pic.seen:
+        for i in block(pic)["pixels"]: put(i, (255, 0, 255))
+    elif rule == "black" and pic.seen:
+        for i in black(pic, item["sun"], pic.haze())["pixels"]: put(i, (255, 0, 0))
+    elif rule == "haze" and pic.seen:
         for x in range(W):
-            a, b = band_rows(rows, x, W, H, fov, -BAND_DEGREES, BAND_DEGREES)
-            for y in range(max(a, 0), min(b, H)):
-                if px[y * W + x] < under:
-                    over.putpixel((x, y), (255, 0, 0))
+            for y in pic.rows_of(x, 0.0, 1.5):
+                over.putpixel((x, y), (0, 160, 255))
     elif rule == "near" and item.get("without"):
-        a, b = small(item["file"]), small(item["without"])
-        pa, pb = luma(a), luma(b)
+        pa, pb = luma(small(item["file"])), luma(small(item["without"]))
         for i in range(W * H):
             v = min(255, int(abs(pa[i] - pb[i]) * 8))
-            if v:
-                over.putpixel((i % W, i // W), (v, 0, 0))
+            if v: put(i, (v, 0, 0))
     for x in range(0, W, 4):
-        yy = line_at(rows, x, W, H)
+        yy = line_at(item["rows"], x, W, H)
         if 0 <= yy < H:
             over.putpixel((x, int(yy)), (255, 255, 0))
-    Image.blend(im, over, 0.45).save(out, quality=85)
+    Image.blend(small(item["file"]), over, 0.45).save(out, quality=85)
 
 
 if __name__ == "__main__":
@@ -249,7 +456,6 @@ if __name__ == "__main__":
         items = json.load(open(sys.argv[2], encoding="utf8"))
         json.dump(measure(items), open(sys.argv[3], "w", encoding="utf8"), indent=1)
     elif what == "tamper":
-        tamper(sys.argv[2], sys.argv[3] if sys.argv[3] != "-" else None, sys.argv[4], json.loads(sys.argv[5]), float(sys.argv[6]))
+        json.dump(tamper(sys.argv[2], sys.argv[3]), open(sys.argv[4], "w", encoding="utf8"), indent=1)
     elif what == "heat":
-        item, result = json.loads(open(sys.argv[2], encoding="utf8").read()), json.loads(open(sys.argv[3], encoding="utf8").read())
-        heat(item, result, sys.argv[4], sys.argv[5])
+        heat(json.loads(open(sys.argv[2], encoding="utf8").read()), sys.argv[3], sys.argv[4])
