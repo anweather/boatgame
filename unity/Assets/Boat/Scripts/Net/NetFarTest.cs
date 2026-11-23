@@ -1,0 +1,87 @@
+using Unity.Netcode;
+using UnityEngine;
+
+public class NetFarTest : MonoBehaviour
+{
+    public static readonly Vector3 StormPlace = new(0f, 0f, -24700f);
+    public const double StormOverhead = 37252.3, Ripened = 90.0, Measured = 120.0, Every = 5.0;
+
+    bool swap, laid, settled;
+    double nextLog = double.NaN;
+
+    NetworkManager Net => NetworkManager.Singleton;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Join()
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        if (System.Array.IndexOf(args, "-net-test-far") < 0) return;
+        var go = new GameObject("Net far test");
+        DontDestroyOnLoad(go);
+        go.AddComponent<NetFarTest>().swap = System.Array.IndexOf(args, "-net-test-far-swap") >= 0;
+    }
+
+    static Boat Raft()
+    {
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (b.IsTheRaft && !b.Stowed) return b;
+        return null;
+    }
+
+    double Target => StormOverhead + Ripened;
+
+    void Update()
+    {
+        using var cost = Cost.Of("NetFarTest.Update");
+        var s = Sailor.Mine;
+        var raft = Raft();
+        if (Net == null || !Net.IsListening || s == null || raft == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        bool host = Net.IsServer;
+        bool stormy = host == swap;
+        if (GameClock.Time < 14f) return;
+        if (host && !laid)
+        {
+            laid = true;
+            GameClock.Ahead += Target - GameClock.World;
+            var at = StormPlace;
+            at.y = Sea.Instance != null ? Sea.Instance.level + 0.3f : 0.3f;
+            var body = raft.GetComponent<Rigidbody>();
+            raft.transform.SetPositionAndRotation(at, Quaternion.identity);
+            if (body != null)
+            {
+                body.position = at;
+                body.rotation = Quaternion.identity;
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            Debug.Log($"NET FAR the host laid the raft at {at:F0} and moved the world's clock to {GameClock.World:F1} s");
+        }
+        if (!settled && GameClock.World > Target - 30.0 && (raft.transform.position - StormPlace).magnitude < 200f)
+        {
+            settled = true;
+            if (stormy) s.TestTake(Grip.Tiller, Vector2.zero);
+            else if (Village.Instance != null) s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+            Debug.Log($"NET FAR {(host ? "host" : "joiner")} {(stormy ? "holds on aboard in the storm" : "stands on the village's dock")}");
+            nextLog = System.Math.Ceiling(GameClock.World / Every) * Every;
+        }
+        if (!settled || double.IsNaN(nextLog) || GameClock.World < nextLog || GameClock.World > Target + Measured + 1.0) return;
+        nextLog += Every;
+        Log(host, s, raft);
+    }
+
+    static void Log(bool host, Sailor s, Boat raft)
+    {
+        var sea = Sea.Instance;
+        var sky = Sky.Instance;
+        var p = raft.transform.position;
+        float tilt = Vector3.Angle(raft.transform.up, Vector3.up);
+        float bank = sea != null ? sea.Waves.SignificantHeight : 0f;
+        float rough = sea != null ? sea.Rough(p) : 1f;
+        float storm = sky != null && sky.HasStorms ? sky.StormAt(new Vector2(p.x, p.z)) : -1f;
+        var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+        float water = sea != null ? sea.HeightAt(p) : 0f;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "NET FAR {0} world={1:0.0} raft={2:0.00},{3:0.00},{4:0.00} tilt={5:0.0} water={6:0.00} hsRaft={7:0.00} hsHere={8:0.00} rough={9:0.00} stormAtRaft={10:0.00} eye={11:0},{12:0} aboard={13} remote={14}",
+            host ? "host" : "joiner", GameClock.World, p.x, p.y, p.z, tilt, water, bank * rough, bank, rough, storm, eye.x, eye.z, s.Aboard ? 1 : 0, raft.remote ? 1 : 0));
+    }
+}

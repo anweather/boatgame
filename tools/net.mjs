@@ -6,7 +6,7 @@ import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs
 import * as reports from './lib/reports.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|castles|shelf|rest|hands|ashore|sandhands|hurry|haul|canoe|ship|switches|own|moored|fly] [--three]
+const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|castles|shelf|rest|hands|ashore|sandhands|hurry|haul|canoe|ship|switches|own|moored|fly|far|farswap] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -50,6 +50,8 @@ const flags = {
   canoe: { joiner: ['-net-test-canoe'], hoster: ['-net-test-canoe'], aboard: true },
   ship: { joiner: ['-net-test-ship'], hoster: ['-net-test-ship'], aboard: true },
   fly: { joiner: ['-net-test-fly'], hoster: ['-net-test-fly'], aboard: true },
+  far: { joiner: ['-net-test-far'], hoster: ['-net-test-far'], aboard: true },
+  farswap: { joiner: ['-net-test-far', '-net-test-far-swap'], hoster: ['-net-test-far', '-net-test-far-swap'], aboard: true },
   switches: { joiner: ['-net-test-switches'], hoster: ['-net-test-switches'], aboard: true },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
 
