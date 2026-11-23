@@ -31,6 +31,7 @@ Scripts/Look/RobotBody.cs        near
 Scripts/Look/RobotKit.cs         near
 Scripts/Net/                     shared
 Scripts/Play/                    near
+Scripts/Play/StartScene.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 

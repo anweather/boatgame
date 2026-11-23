@@ -73,6 +73,7 @@ Scripts/Play/Probe.cs              measure
 Scripts/Play/Settings.cs           world
 Scripts/Play/SettingsApplied.cs    menu
 Scripts/Play/Shared.cs             world
+Scripts/Play/StartScene.cs         measure
 Scripts/Play/Every.cs              world
 Scripts/Play/TourRunner.cs         measure
 Scripts/Play/ViewList.cs           measure
