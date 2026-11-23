@@ -34,3 +34,18 @@ test('a view with a kept line and no row in the table is not measured and fails;
   assert.deepEqual(judgeLines({ 'aboard-fair': 236 }, kept, undefined, expectedViews(kept, ['-bench-views', 'aboard-fair'])).missing, []);
   assert.deepEqual(expectedViews(kept, []), ['aboard-fair', 'fair-sea']);
 });
+
+test('--rounds 3 runs three rounds into numbered tables and the view is judged by their median (T62)', async () => {
+  const { roundsAsked, roundFiles } = await import('./benchlines.mjs');
+  const a = roundsAsked(['2560', '1440', 'x.csv', '-bench-views', 'fair-sea', '--rounds', '3']);
+  assert.equal(a.rounds, 3);
+  assert.deepEqual(a.args, ['2560', '1440', 'x.csv', '-bench-views', 'fair-sea']);
+  assert.deepEqual(roundsAsked(['2560']), { rounds: 1, args: ['2560'] });
+  assert.ok(roundsAsked(['--rounds', 'two']).error);
+  assert.deepEqual(roundFiles('b/head.csv', 3), ['b/head-1.csv', 'b/head-2.csv', 'b/head-3.csv']);
+  assert.deepEqual(roundFiles('b/head.csv', 1), ['b/head.csv']);
+  const median = linesFrom([{ 'fair-sea': 100 }, { 'fair-sea': 80 }, { 'fair-sea': 97 }]);
+  const lined = readLines('# size 2560x1440\nfair-sea 100\n');
+  assert.equal(judgeLines(median, lined).failed.length, 0);
+  assert.equal(judgeLines({ 'fair-sea': 80 }, lined).failed.length, 1, 'one slow round alone would fail');
+});

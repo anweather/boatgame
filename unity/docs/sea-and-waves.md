@@ -167,7 +167,7 @@ on a flat world, 350 km (where an eye 500 m up sees its edge within a pixel of l
 5.8 km from the deck, to the bit, and grow 15% a row past `Reach.SeaReach` (6 km), where no wave is drawn; an eye 64 m
 or more over the sea (kept in steps of 64, 128 and 256 m) gets rows that thin with the distance in three dimensions
 (no fine middle under a high eye), and `SeaSpacing` (the shader, `_SeaFine.w`, `_SeaFar`), `Sea.MeshSpacingAt` and the
-foam's kernel take the same spacing. The mesh is made again when the eye crosses a step or the world's radius changes.
+foam's kernel take the same spacing. The mesh is made again when the eye crosses a step (by 10% of the step, `SeaRings.HeightSlack`, so an eye bobbing about a step does not make it again each crossing, T62) or the world's radius changes.
 The camera sees to `Reach.CameraFar` (525 km, the flat sea's corner) where it saw to 8 km; the far shapes are still drawn
 nearer and smaller past `Reach.DrawnAt`. Lint (`tools/lib/far.mjs`): the drop is written once in the shaders (three
 copies before: `EarthBent`, the far island's clip and the sky's deck), no other shader asks `WorldBend()`, and in C# the

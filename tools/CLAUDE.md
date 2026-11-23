@@ -12,7 +12,7 @@ from there.
 
 | Tool | What it proves | Takes |
 |---|---|---|
-| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `lib/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `lib/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function), no new reach across the module map (R01, D22: `lib/modules.mjs`; the old ones in `modules-known.txt`, the curator's, their count printed); ends "no errors" | seconds |
+| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `lib/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `lib/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads` (12), a number that may only fall: one more fails, fewer asks for it to be lowered), no new reach across the module map (R01, D22: `lib/modules.mjs`; the old ones in `modules-known.txt`, the curator's, their count printed); ends "no errors" | seconds |
 | `layers.mjs [base]` | which layers (near, middle, far, sky, shared; `tools/layers.txt`, T56, D20) the branch's changes touch since base, and the checks each needs; a file under `unity/Assets/Boat/` in no row fails it; `--all` every script and shader with its layer, `--tasks 10` the last ten task commits | seconds |
 | `modules.mjs [base]` | the module map (R01, D22; `tools/modules.txt`): module by module what each uses and what uses it, the cycles, the twenty worst reaches by count and by cost (commits touching both ends, from git), the module pairs by cost, the functions most tasks edit, the values with several writers, and what the method does not see; with a base, the modules (and layers) the branch touches; `--reaches <from> [to]` every reach out of a module, `--known` the list `modules-known.txt` holds (the curator's). The write-up of 2026-11-22: `docs/studies/modules-2026-11-22.md` | seconds |
 | `compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
@@ -248,7 +248,9 @@ shows what changed.
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the
-  PC's own noise is 4 to 7%; `docs/backlog/README.md`).
+  PC's own noise is 4 to 7%; `docs/backlog/README.md`). `--rounds 3` (T62) runs the game three times
+  (`out-1.csv` to `out-3.csv`, logs `bench-1.log` ...) and holds each view's median of the three to its kept line:
+  the way a batch measures (`node tools/bench.mjs 2560 1440 unity/Builds/<batch>/bench.csv --rounds 3`).
 - **The kept lines (T55):** `tools/bench-lines.txt` (the Mac's `bench-lines.mac.txt`) holds a line a view, the median
   of three runs of a tip's build at 2560x1440 with no Editor open (`node tools/bench.mjs lines a.csv b.csv c.csv`
   prints it). Run at that size, `bench.mjs` sets each view against its line and fails (exit 1) when one is more than
@@ -373,12 +375,13 @@ the others and exits 1.
 - **Two takes side by side:** `node tools/views.mjs compare <folder a> <folder b> [out]` (the golden views' sums,
   `tools/golden.py`, by region, the horizon from `pictures.json`, the limits `lib/limits.mjs` times the view's
   `loose=`); `node tools/views.mjs sheet <folder> <out.jpg>` a contact sheet.
-- **The horizon set (T53):** `tools/horizon-views.txt`, 98 views: 300 m off the dock at eye height at 8 hours by 5
+- **The horizon set (T53):** `tools/horizon-views.txt`, 116 views: 300 m off the dock at eye height at 8 hours by 5
   weathers; 6 heights (2, 15, 60, 250, 500 m, 3,000 m marked `high=1`) level, 30 degrees down and straight down (85
   degrees flown); over the home and forest islands from 60, 300 and 500 m; a swimmer under the sea at 0.5, 3, 10 and 30 m (the last held at 25 m, the deepest play dives); a
   player, a palm, a sail and a mast across the horizon at noon and sunset, rocking (`loose=3`: the raft and the
   figure are not the same from one take to the next); ten again at detail 0; from 60, 250 and 500 m at sunset and
-  midnight, toward the sun and away (F26). About 6 minutes from the build. Its
+  midnight, toward the sun and away (F26); and the other radii the menu gives (T62), 600 km, 6,371 km and flat, each
+  from the deck, 60 m and 500 m at noon and sunset. About 7 minutes from the build. Its
   rules: the `horizon-*` guards (T54).
 - **Near things before and after a far change:** `tools/near-views.txt` (the raft near only and whole, the village
   about 100 m off), taken before and after and set side by side with `views.mjs compare` (F05).
