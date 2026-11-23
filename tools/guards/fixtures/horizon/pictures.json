@@ -187,5 +187,58 @@
   "loose": 1,
   "without": null,
   "outline": null
+ },
+ {
+  "name": "f24-hz-0000-fair",
+  "view": "f24-hz-0000-fair",
+  "file": "f24-hz-0000-fair.png",
+  "hour": 0,
+  "fov": 60,
+  "pitch": 0,
+  "eye": 1.7,
+  "sun": -0.966,
+  "world": 2000,
+  "rows": [
+   0.5016,
+   0.5011,
+   0.5016
+  ],
+  "sunAt": [
+   -2.5757,
+   21.1608
+  ],
+  "under": 0.0,
+  "layer": "all",
+  "with": "-",
+  "high": false,
+  "flown": false,
+  "loose": 1,
+  "without": null,
+  "outline": null
+ },
+ {
+  "name": "f24-alt-250m-0000-away",
+  "view": "f24-alt-250m-0000-away",
+  "file": "f24-alt-250m-0000-away.png",
+  "hour": 0,
+  "fov": 60,
+  "pitch": 0,
+  "eye": 250.02,
+  "sun": -0.966,
+  "world": 2000,
+  "rows": [
+   0.5196,
+   0.5137,
+   0.5196
+  ],
+  "sunAt": null,
+  "under": 0.0,
+  "layer": "all",
+  "with": "-",
+  "high": false,
+  "flown": true,
+  "loose": 1,
+  "without": null,
+  "outline": null
  }
 ]

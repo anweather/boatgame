@@ -9571,3 +9571,37 @@ entry is in `docs/backlog/README.md`.
 - F25: 28 numbers typed twice down to 0; its picture test fails because the far haze has no cloud in it. It waits on F28 and takes the far cloud band into the haze.
 - F26 merged alone: the sun from 500 m 32 by 46 pixels before, 32 by 32 now.
 
+
+## T66 The blank-block rule does not fail a smooth night sky (2026-11-23, Done)
+- Built on F24's own rule change, taken from its branch as its own commit (`d8dedf45`, cherry-picked: the drift rule,
+  the tip's 250 and 500 m pictures as fixtures, five known lines), because the spec's "the tip's 250 and 500 m
+  pictures still fail" needs that rule and those fixtures; F24's look stays on its branch.
+- The rule (`tools/guards/horizon_rules.py` `block`): a run standing on the line is not a block where the sky over it
+  runs on from it with no edge: no step of 4 of 255 from one row to the next for 1.5 degrees over the run's top, read
+  in the median of five columns (so a star is not an edge); only where those 1.5 degrees are in the picture, the run
+  is not clipped white, and the eye is not under the sea. No limit changed (0.2 degree, the drift, the flat step).
+  Under the line nothing is excused; the rule still reads runs from the line up, as before (it did not and does not
+  scan the sea's side for runs of its own).
+- Seen wrong first, F24's take (`g-batch/merge`, copied to `unity/Builds/t66/f24`): block FAIL on the 15 night views.
+  Before and after: hz-0000-fair 0.4984 to 0.0071, hz-0000-fog 0.6238 to 0, hz-0000-storm 0.5567 to 0.1567,
+  hz-0000-wind4 0.2403 to 0.0034, hz-2000-fair 0.4026 to 0.0465, hz-2000-fog 0.5350 to 0.0724, hz-2000-storm 0.5682 to
+  0.1374, hz-2000-wind4 0.2829 to 0.0026, d0-hz-0000-fair 0.5384 to 0.0039, alt-60m-0000-sun 0.6842 to 0,
+  alt-60m-0000-away 0.9357 to 0, alt-250m-0000-sun 0.8785 to 0, alt-250m-0000-away 1.1134 to 0, alt-500m-0000-sun
+  0.9310 to 0.0057, alt-500m-0000-away 1.1847 to 0.0073. The block guard on that take: 15 new before, 0 after (the
+  five MENDED lines are F24's to take out when it merges; the four under-sea views still fail).
+- Nothing that failed passes: on the tip's take before the batch (`g-batch/tip`, 117 views) and on F26's (the tip's
+  look now, `g-batch/f26`, 98 views) the views failing the block rule are the same before and after (13 and 12:
+  the 250 and 500 m bands, alt-500m-down30, the under-sea four, w6371-500m-noon on the older take, the high
+  alt-3000m-down30, hz-1000-storm and hz-1600-storm). Fixtures: the review's J and the new K (a block of the glow's
+  own colour 3 degrees tall on F24's night line) fail (K 1.07 before, 0.67 after); alt-250m-level 0.3655 and
+  alt-500m-level 0.2591 still fail; the clipped dawn sun with no sun known still fails (why clipped white is never
+  excused); the night fixtures `f24-hz-0000-fair` (0.4984 before, 0.0071 after) and `f24-alt-250m-0000-away` (1.1134,
+  0) pass. Added fixtures 263 KB, 640 by 360.
+- For the curator (the known list is yours): with the drift rule on the tip, hz-1000-storm (0.2166) and
+  hz-1600-storm (0.2597) fail the block rule on the tip's look: a pale clipped-white band on the line either side of
+  the storm under cloudless sky, the band F24 mends (they pass on F24's take). I added both to
+  `tools/guards/horizon-known.txt` so the next batch's horizon guard is not red for a rule change; take them out
+  with F24.
+- Not proved: the audit's hz-18.5-fog (a flat band in dusk fog, kept only as numbers in `clean-74.json`) was not
+  measured again: its picture is not on this machine. The test still judges its kept numbers.
+- Checks: `node --test "tools/**/*.test.mjs"`, lint. Tools only: no layer touched.

@@ -1,4 +1,4 @@
-# The horizon's rules as sums over a picture (T54, T58; tools/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the mean across the width, in degrees), its colour level across and changing by under half a level a row and under 4 of 255 in all (F24: a band with a slight slope is still a block). The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
+# The horizon's rules as sums over a picture (T54, T58; tools/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the mean across the width, in degrees), its colour level across and changing by under half a level a row and under 4 of 255 in all (F24: a band with a slight slope is still a block); a run is not a block where the sky over it runs on from it with no edge, no step of 4 of 255 from one row to the next for 1.5 degrees over its top in the median of five columns, and the sky is there to see and not clipped white (T66: the night's smooth glow down to the line), never from under the sea. The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
 import json
 import math
 import os
@@ -23,6 +23,9 @@ BLOCK_START = 0.5
 BLOCK_UP = 8.0
 BLOCK_ALLOWED = 0.5
 BLOCK_DRIFT = 4.0
+BLOCK_SKY = 1.5
+BLOCK_EDGE = 4.0
+BLOCK_ACROSS = 2
 SUN_OVER_LINE = 6.0
 SUN_GLOW = 12.0
 STEP_LEAST = 10.0
@@ -205,7 +208,18 @@ def sun_glow(pic):
     return sx if -1.0 <= over <= SUN_OVER_LINE else None
 
 
-def block(pic):
+def sky_runs_on(pic, x, top):
+    n = int(round(BLOCK_SKY * pic.d))
+    if top - n < 0:
+        return False
+    def across(y):
+        v = sorted(pic.p[y * W + c] for c in range(max(0, x - BLOCK_ACROSS), min(W, x + BLOCK_ACROSS + 1)) if not pic.mask[y * W + c])
+        return v[len(v) // 2] if v else pic.p[y * W + x]
+    col = [across(y) for y in range(top, top - n - 1, -1)]
+    return all(abs(col[k] - col[k + 1]) < BLOCK_EDGE for k in range(n))
+
+
+def block(pic, under=0.0):
     p = pic.p
     heights, pixels = [], []
     glow = sun_glow(pic)
@@ -233,6 +247,8 @@ def block(pic):
         if first is not None and first < TOO_DARK:
             run = []
         if first is not None and first >= CLIPPED and glow is not None and abs(x - glow) <= SUN_GLOW * pic.d:
+            run = []
+        if run and under <= 0 and first < CLIPPED and sky_runs_on(pic, x, min(i // W for i in run)):
             run = []
         heights.append(max(0.0, len(run) / pic.d - BLOCK_ALLOWED))
         pixels.extend(run)
@@ -321,7 +337,7 @@ def measure_one(it):
         haze, sea = pic.haze(), pic.sea()
         b = black(pic, it["sun"], haze)
         r["black"] = {"share": b["share"], "night_sea": b["night_sea"]}
-        r["block"] = block(pic)["height"]
+        r["block"] = block(pic, it.get("under") or 0.0)["height"]
         r["meets"] = meets(pic, haze, sea)
     if it.get("without") and it.get("outline"):
         n = near(it["file"], it["without"], it["outline"], it["rows"], it["fov"])
@@ -386,9 +402,16 @@ def review_faults(im, rec):
 
     def beside_sun(a, dr):
         sx = rec["sunAt"][0] * w if rec.get("sunAt") else w / 2
-        right = int(sx - 20 * d)
-        dr.rectangle([max(0, right - w // 4), int(y - 3 * d), right, int(y)], fill=(200, 200, 200))
+        right = min(w, int(sx - 20 * d))
+        left = max(0, right - w // 4)
+        if right > left:
+            dr.rectangle([left, int(y - 3 * d), right, int(y)], fill=(200, 200, 200))
     out["J"] = drawn(beside_sun)
+
+    def on_the_glow(a, dr):
+        colour = im.getpixel((w // 2, int(y) - 1))
+        dr.rectangle([w // 3, int(y - 3 * d), w // 3 + w // 4, int(y)], fill=colour)
+    out["K"] = drawn(on_the_glow)
     out["N1"] = drawn(lambda a, dr: dr.rectangle([0, int(y), w, int(y + 10 * d)], fill=(44, 46, 48)))
     out["N2"] = drawn(lambda a, dr: dr.rectangle([0, int(y - 3 * d), w, int(y + 10 * d)], fill=(0, 0, 0)))
     return out
@@ -423,6 +446,7 @@ FAULTS = {
     "I": ("hz-1200-fair", "a block of sky 3 degrees tall under the line over a quarter of the width"),
     "S1": ("hz-1754-fair", "a black wave across the line at sunset"),
     "J": ("hz-0618-fog", "a blank block 3 degrees tall on the line over a quarter of the width, 20 degrees from the sun in the dawn fog"),
+    "K": ("f24-hz-0000-fair", "a blank block 3 degrees tall on the night's line over a quarter of the width, the colour of the glow just over the line"),
     "N1": ("hz-0000-fair", "a night sea of flat grey 46 under a sky of 7"),
     "N2": ("hz-0000-fair", "a black void from 3 degrees over the line to 10 under it at night"),
     "E": ("near-figure-noon-1", "a halo 3 pixels wide and 90 brighter all round the figure"),
@@ -456,7 +480,7 @@ def heat(item, rule, out):
     if rule == "flat":
         for i in untextured(pic)["pixels"]: put(i, (255, 0, 0))
     elif rule == "block" and pic.seen:
-        for i in block(pic)["pixels"]: put(i, (255, 0, 255))
+        for i in block(pic, item.get("under") or 0.0)["pixels"]: put(i, (255, 0, 255))
     elif rule == "black" and pic.seen:
         for i in black(pic, item["sun"], pic.haze())["pixels"]: put(i, (255, 0, 0))
     elif rule == "haze" and pic.seen:
