@@ -1,4 +1,4 @@
-# The horizon's rules as sums over a picture (T54, T58; tools/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the 75th percentile across the width, in degrees). The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
+# The horizon's rules as sums over a picture (T54, T58; tools/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the mean across the width, in degrees), its colour level across and changing by under half a level a row and under 4 of 255 in all (F24: a band with a slight slope is still a block). The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
 import json
 import math
 import os
@@ -22,6 +22,7 @@ FLAT_STEP = 0.5
 BLOCK_START = 0.5
 BLOCK_UP = 8.0
 BLOCK_ALLOWED = 0.5
+BLOCK_DRIFT = 4.0
 SUN_OVER_LINE = 6.0
 SUN_GLOW = 12.0
 STEP_LEAST = 10.0
@@ -212,19 +213,20 @@ def block(pic):
         y = int(math.floor(pic.ys[x]))
         top = int(pic.ys[x] - BLOCK_UP * pic.d)
         start = int(pic.ys[x] - BLOCK_START * pic.d)
-        run, first = [], None
+        run, first, last = [], None, None
         while y > max(top, 1):
             i = y * W + x
             v = p[i]
             level = not pic.mask[i] and (abs(v - p[i - 1]) < FLAT_STEP or abs(v - p[i + 1]) < FLAT_STEP)
             if first is None:
                 if level and abs(v - p[i - W]) < FLAT_STEP:
-                    first = v
+                    first = last = v
                     run.append(i)
                 elif y < start:
                     break
-            elif level and abs(v - first) < FLAT_STEP:
+            elif level and abs(v - last) < FLAT_STEP and abs(v - first) < BLOCK_DRIFT:
                 run.append(i)
+                last = v
             else:
                 break
             y -= 1

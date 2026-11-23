@@ -25,3 +25,8 @@ under-0.5m flat a swimmer under the surface: water with no seabed or fish to giv
 under-0.5m block a swimmer under the surface: the underside of the surface as a pale flat band (F19)
 under-30m block a swimmer at 25 m: near black, no seabed (F19)
 d0-alt-250m-level flat the far sea smooth from 250 m at the low detail (F23); reads 7.0 to 8.5 by what the clouds did in the views before it (T62)
+alt-250m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
+alt-500m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
+alt-500m-down30 block a pale band standing on the line from height: no cloud drawn at or under level (F24)
+d0-alt-250m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
+d0-alt-500m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)

@@ -80,6 +80,7 @@ test("the picture sums: each of the review's tampered pictures fails its rule, t
   assert.deepEqual(fails('hz-0000-fair'), ['haze']);
   assert.ok(fails('near-figure-noon-3-without').includes('block'));
   assert.deepEqual(fails('hz-0618-fog'), []);
+  for (const name of ['alt-250m-level', 'alt-500m-level']) assert.ok(fails(name).includes('block'), `${name}: the far field's batch's band standing on the line from height, its slope 4 of 255, is a blank block (F24)`);
   const fog = items.find((i) => i.name === 'hz-0618-fog');
   const sunless = path.join(out, 'sunless.json');
   writeFileSync(sunless, JSON.stringify([{ ...fog, sunAt: null }]));
