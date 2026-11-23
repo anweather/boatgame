@@ -1,0 +1,163 @@
+// A raft of one's own (B182), the plan without the engine: where to lay it for a player (beside them on water deep enough, or at the nearest such water off the shore they stand on, clear of the dock and of every other boat, B246), where the berth at the village dock's end lies, beside its head, for a raft the dock's bell brings (B215's moorings, B255), where a ship is laid off the dock's head on water deep enough for its keel (B247), and which of the spare rafts is whose (OwnRaftBook). OwnRafts lays them; OwnRaftTests (core) proves it.
+using System;
+using UnityEngine;
+
+public static class OwnRaftPlan
+{
+    public const float Beside = 5f, Deep = 1.2f, Room = 3f, RoomDeep = 0.5f, Step = 2f, Farthest = 400f;
+    public const int Bearings = 32;
+    public const float WalkPost = 0.72f, PostOut = 0.15f, MooredClear = 0.35f, MooredApart = 1.5f, MooredDeep = 0.5f, MooredOutMost = 1.5f, HeadHalfWidth = 3.5f, HeadPostOut = 3.4f, HeadPostAlong = 2.5f;
+    public const int Berth = 1;
+    public const float BerthTaken = 3f;
+
+    public struct Mooring
+    {
+        public Vector2 at, facing, post;
+    }
+
+    public static Mooring[] Moorings(Vector2 dockFrom, Vector2 toSea, float dockLength, float dockWidth, float raftLength, float raftBeam, Func<Vector2, float> groundAt, float level)
+    {
+        var way = toSea.normalized;
+        var side = new Vector2(way.y, -way.x);
+        var post = dockFrom + way * (dockLength * WalkPost) - side * (dockWidth * 0.5f + PostOut);
+        float ahead = dockLength - raftLength * 0.5f - MooredClear, beyond = ahead + raftLength + MooredApart;
+        var headPost = dockFrom + way * (dockLength + HeadPostAlong) - side * HeadPostOut;
+        Vector2 a = default, b = default;
+        for (float wider = 0f; wider <= MooredOutMost; wider += Step * 0.25f)
+        {
+            a = dockFrom + way * ahead - side * (dockWidth * 0.5f + raftBeam * 0.5f + MooredClear + wider);
+            b = dockFrom + way * beyond - side * (HeadHalfWidth + raftBeam * 0.5f + MooredClear + wider);
+            if (DeepUnder(a, way, side, raftLength, raftBeam, groundAt, level) && DeepUnder(b, way, side, raftLength, raftBeam, groundAt, level)) break;
+        }
+        return new[]
+        {
+            new Mooring { at = a, facing = -way, post = post },
+            new Mooring { at = b, facing = -way, post = headPost },
+        };
+    }
+
+    static bool DeepUnder(Vector2 at, Vector2 way, Vector2 side, float length, float beam, Func<Vector2, float> groundAt, float level)
+    {
+        for (int end = -1; end <= 1; end += 2)
+            for (int edge = -1; edge <= 1; edge += 2)
+                if (groundAt(at + way * (end * length * 0.5f) + side * (edge * beam * 0.5f)) > level - MooredDeep) return false;
+        return true;
+    }
+
+    public const float ClearOfOthers = 0.8f, DockEndOut = 3f;
+
+    public const float ShipClear = 4f, ShipDeep = 2.5f;
+
+    public static Mooring ShipOff(Vector2 dockFrom, Vector2 toSea, float dockLength, float length, float beam, Func<Vector2, float> groundAt, float level)
+    {
+        var way = toSea.normalized;
+        var side = new Vector2(way.y, -way.x);
+        var at = dockFrom;
+        for (float out_ = 0f; out_ <= Farthest; out_ += Step)
+        {
+            at = dockFrom + way * (dockLength + DockEndOut + ShipClear + length * 0.5f + out_) + side * (HeadHalfWidth + beam * 0.5f + ShipClear);
+            if (DeepFor(at, way, side, length, beam, groundAt, level - ShipDeep)) break;
+        }
+        return new Mooring { at = at, facing = way, post = dockFrom + way * dockLength };
+    }
+
+    static bool DeepFor(Vector2 at, Vector2 way, Vector2 side, float length, float beam, Func<Vector2, float> groundAt, float below)
+    {
+        for (int end = -1; end <= 1; end++)
+            for (int edge = -1; edge <= 1; edge += 2)
+                if (groundAt(at + way * (end * length * 0.5f) + side * (edge * beam * 0.5f)) > below) return false;
+        return true;
+    }
+
+    public static bool ClearOfDock(Vector2 at, Vector2 dockFrom, Vector2 toSea, float dockLength, float room)
+    {
+        var way = toSea.normalized;
+        var side = new Vector2(way.y, -way.x);
+        var rel = at - dockFrom;
+        float along = Vector2.Dot(rel, way), across = Mathf.Abs(Vector2.Dot(rel, side));
+        return along < -room || along > dockLength + DockEndOut + room || across > HeadHalfWidth + room;
+    }
+
+    public static bool ClearOfBoats(Vector2 at, float halfLength, System.Collections.Generic.IEnumerable<(Vector2 at, float halfLength)> others)
+    {
+        foreach (var o in others)
+            if ((o.at - at).magnitude < halfLength + o.halfLength + ClearOfOthers) return false;
+        return true;
+    }
+
+    public static bool Where(Vector2 feet, Vector2 facing, Func<Vector2, float> groundAt, float level, out Vector2 at) => Where(feet, facing, groundAt, level, null, out at);
+
+    public static bool Where(Vector2 feet, Vector2 facing, Func<Vector2, float> groundAt, float level, Func<Vector2, bool> clear, out Vector2 at)
+    {
+        var ahead = facing.sqrMagnitude > 1e-6f ? facing.normalized : new Vector2(0f, 1f);
+        var right = new Vector2(ahead.y, -ahead.x);
+        foreach (var way in new[] { right, -right, ahead, -ahead })
+        {
+            at = feet + way * Beside;
+            if (Afloat(at, groundAt, level) && (clear == null || clear(at))) return true;
+        }
+        for (float r = Step; r <= Farthest; r += Step)
+            for (int k = 0; k < Bearings; k++)
+            {
+                float a = Mathf.Atan2(ahead.x, ahead.y) + 90f * Mathf.Deg2Rad + k * 2f * Mathf.PI / Bearings;
+                at = feet + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r;
+                if (Afloat(at, groundAt, level) && (clear == null || clear(at))) return true;
+            }
+        at = feet;
+        return false;
+    }
+
+    public static bool Afloat(Vector2 at, Func<Vector2, float> groundAt, float level)
+    {
+        if (groundAt(at) > level - Deep) return false;
+        foreach (var d in new[] { new Vector2(Room, 0f), new Vector2(-Room, 0f), new Vector2(0f, Room), new Vector2(0f, -Room) })
+            if (groundAt(at + d) > level - RoomDeep) return false;
+        return true;
+    }
+
+    public static Vector2 Facing(Vector2 feet, Vector2 at)
+    {
+        var away = at - feet;
+        return away.sqrMagnitude > 1e-6f ? away.normalized : new Vector2(0f, 1f);
+    }
+}
+
+public sealed class OwnRaftBook
+{
+    readonly string[] owners;
+
+    public OwnRaftBook(int count) => owners = new string[count];
+
+    public int Count => owners.Length;
+
+    public string OwnerOf(int raft) => owners[raft];
+
+    public int Of(string owner)
+    {
+        if (string.IsNullOrEmpty(owner)) return -1;
+        for (int i = 0; i < owners.Length; i++) if (owners[i] == owner) return i;
+        return -1;
+    }
+
+    public int Take(string owner, Func<int, bool> rather = null)
+    {
+        if (string.IsNullOrEmpty(owner)) return -1;
+        int had = Of(owner);
+        if (had >= 0) return had;
+        for (int pass = rather != null ? 0 : 1; pass < 2; pass++)
+            for (int i = 0; i < owners.Length; i++)
+                if (owners[i] == null && (pass == 1 || rather(i)))
+                {
+                    owners[i] = owner;
+                    return i;
+                }
+        return -1;
+    }
+
+    public void Set(int raft, string owner) => owners[raft] = string.IsNullOrEmpty(owner) ? null : owner;
+
+    public void Clear()
+    {
+        for (int i = 0; i < owners.Length; i++) owners[i] = null;
+    }
+}

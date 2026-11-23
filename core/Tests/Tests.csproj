@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Boat.World.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/default.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)../Editor/Tests/StormTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/GreatStormTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/WeatherTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/IslandTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/BreezeTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/WeatherKindTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/CalmTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/FogTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/AirTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ReachTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/WorldShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/PathEverySeedTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/BirdTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/FishTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/PalmPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/PalmGroveTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/GroundLayersTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/GrassPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/SeaAndHullTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/FootingTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/RestTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/HurryTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/CryTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ViewClearTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/BeachPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/InlandPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/NightSkyTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/MuffleTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/WeatherMapBlendTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/SwellBendTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/StormSwellTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/WorldWrapTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/HomeWindTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/StrewnTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ForestIslandTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ForestTreeTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/HaulTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/CanoeBuildTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ForestCapTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ForestFarTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/IslandFarTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ForestShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/SwayPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/SailorIntentTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/FreeHandsTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/FlightTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/ThirdPersonTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/GripsTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/LooseGripsTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/FrondPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/GroundPaletteTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <None Include="editor-numbers.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../World/World.csproj" />
+    <ProjectReference Include="../Weather/Weather.csproj" />
+    <ProjectReference Include="../SeaLook/SeaLook.csproj" />
+  </ItemGroup>
+</Project>

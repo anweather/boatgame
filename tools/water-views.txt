@@ -1,0 +1,9 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov]      Close water, for judging its look (tools/water.mjs).
+# Fair weather behind the cold front (clock 2400). The sun at 15.5 h is in the west.
+sunward     2400  15.5   0 2.5  0  262  -6
+downsun     2400  15.5   0 2.5  0   82  -6
+across      2400  15.5   0 2.5  0  172  -10
+down        2400  15.5   0 2.5  0  172  -40
+horizon     2400  15.5   0 2.5  0  240  -1
+mast        2400  15.5   0 9    0  240  -14
+low-sun     2400  17.9   0 2.5  0  270  -4

@@ -1,0 +1,138 @@
+# The horizon set (T53, T54): views of where the sea meets the sky, taken by the built game (node tools/views.mjs
+# tools/horizon-views.txt <folder>; the syntax: tools/CLAUDE.md, "The game's own pictures"), judged by the horizon's rules
+# (tools/guards/horizon-rules.mjs). Seed 1, the shared clock held at 2400 s. high=1 marks a view over 500 m, where D20
+# has a simpler level of detail take over later; straight down is 85 degrees for a player flown there (the look's limit).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+
+# 300 m off the dock at eye height: 8 hours by 5 weathers
+hz-0000-fair          0     sea:300,1.7    out     0     60  -                                             -       -
+hz-0000-grey          0     sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
+hz-0000-fog           0     sea:300,1.7    out     0     60  fog=0.3                                       -       -
+hz-0000-storm         0     sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+hz-0000-wind4         0     sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+hz-0530-fair          5.5   sea:300,1.7    out     0     60  -                                             -       -
+hz-0530-grey          5.5   sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
+hz-0530-fog           5.5   sea:300,1.7    out     0     60  fog=0.3                                       -       -
+hz-0530-storm         5.5   sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+hz-0530-wind4         5.5   sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+hz-0618-fair          6.3   sea:300,1.7    out     0     60  -                                             -       -
+hz-0618-grey          6.3   sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
+hz-0618-fog           6.3   sea:300,1.7    out     0     60  fog=0.3                                       -       -
+hz-0618-storm         6.3   sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+hz-0618-wind4         6.3   sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+hz-1000-fair          10    sea:300,1.7    out     0     60  -                                             -       -
+hz-1000-grey          10    sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
+hz-1000-fog           10    sea:300,1.7    out     0     60  fog=0.3                                       -       -
+hz-1000-storm         10    sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+hz-1000-wind4         10    sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+hz-1200-fair          12    sea:300,1.7    out     0     60  -                                             -       -
+hz-1200-grey          12    sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
+hz-1200-fog           12    sea:300,1.7    out     0     60  fog=0.3                                       -       -
+hz-1200-storm         12    sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+hz-1200-wind4         12    sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+hz-1600-fair          16    sea:300,1.7    out     0     60  -                                             -       -
+hz-1600-grey          16    sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
+hz-1600-fog           16    sea:300,1.7    out     0     60  fog=0.3                                       -       -
+hz-1600-storm         16    sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+hz-1600-wind4         16    sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+hz-1754-fair          17.9  sea:300,1.7    out     0     60  -                                             -       -
+hz-1754-grey          17.9  sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
+hz-1754-fog           17.9  sea:300,1.7    out     0     60  fog=0.3                                       -       -
+hz-1754-storm         17.9  sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+hz-1754-wind4         17.9  sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+hz-2000-fair          20    sea:300,1.7    out     0     60  -                                             -       -
+hz-2000-grey          20    sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
+hz-2000-fog           20    sea:300,1.7    out     0     60  fog=0.3                                       -       -
+hz-2000-storm         20    sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+hz-2000-wind4         20    sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+
+# 6 heights at noon, flown there: level, 30 degrees down and straight down
+alt-2m-level          12    sea:300,2      out     0     60  as=flown                                      -       -
+alt-2m-down30         12    sea:300,2      out     -30   60  as=flown                                      -       -
+alt-2m-down           12    sea:300,2      out     -85   60  as=flown                                      -       -
+alt-15m-level         12    sea:300,15     out     0     60  as=flown                                      -       -
+alt-15m-down30        12    sea:300,15     out     -30   60  as=flown                                      -       -
+alt-15m-down          12    sea:300,15     out     -85   60  as=flown                                      -       -
+alt-60m-level         12    sea:300,60     out     0     60  as=flown                                      -       -
+alt-60m-down30        12    sea:300,60     out     -30   60  as=flown                                      -       -
+alt-60m-down          12    sea:300,60     out     -85   60  as=flown                                      -       -
+alt-250m-level        12    sea:300,250    out     0     60  as=flown                                      -       -
+alt-250m-down30       12    sea:300,250    out     -30   60  as=flown                                      -       -
+alt-250m-down         12    sea:300,250    out     -85   60  as=flown                                      -       -
+alt-500m-level        12    sea:300,500    out     0     60  as=flown                                      -       -
+alt-500m-down30       12    sea:300,500    out     -30   60  as=flown                                      -       -
+alt-500m-down         12    sea:300,500    out     -85   60  as=flown                                      -       -
+alt-3000m-level       12    sea:300,3000   out     0     60  as=flown,high=1                               -       -
+alt-3000m-down30      12    sea:300,3000   out     -30   60  as=flown,high=1                               -       -
+alt-3000m-down        12    sea:300,3000   out     -85   60  as=flown,high=1                               -       -
+
+# over the home and forest islands looking down, flown there
+over-home-60m         12    home:0,60      out     -60   60  as=flown                                      -       -
+over-home-300m        12    home:0,300     out     -60   60  as=flown                                      -       -
+over-home-500m        12    home:0,500     out     -60   60  as=flown                                      -       -
+over-forest-60m       12    forest:0,60    out     -60   60  as=flown                                      -       -
+over-forest-300m      12    forest:0,300   out     -60   60  as=flown                                      -       -
+over-forest-500m      12    forest:0,500   out     -60   60  as=flown                                      -       -
+
+# below the surface: the player swimming under, the eyes held at the depth (play stops a dive at 25 m, and 0.7 m over the seabed)
+under-0.5m            12    sea:300,-0.5   out     0     60  as=swimmer                                    -       -
+under-3m              12    sea:300,-3     out     0     60  as=swimmer                                    -       -
+under-10m             12    sea:300,-10    out     0     60  as=swimmer                                    -       -
+under-30m             12    sea:300,-30    out     0     60  as=swimmer                                    -       -
+
+# a near thing across the horizon, the camera rocking as on a raft in a 1 m swell: three pictures each, with and
+# without the thing and its outline (apart=1)
+near-figure-noon      12    sea:300,1.7    out     0     60  rock=1,apart=1,loose=3                        figure  -
+near-palm-noon        12    palm           out     2     60  rock=1,apart=1,loose=3                        palm    -
+near-sail-noon        12    deck           bow     3     70  rock=1,apart=1,loose=3                        sail    -
+near-mast-noon        12    deck           bow     3     70  rock=1,apart=1,loose=3                        mast    -
+near-figure-sunset    17.9  sea:300,1.7    out     0     60  rock=1,apart=1,loose=3                        figure  -
+near-palm-sunset      17.9  palm           out     2     60  rock=1,apart=1,loose=3                        palm    -
+near-sail-sunset      17.9  deck           bow     3     70  rock=1,apart=1,loose=3                        sail    -
+near-mast-sunset      17.9  deck           bow     3     70  rock=1,apart=1,loose=3                        mast    -
+
+# ten of the above at the lowest detail (the menu's 0: drawn at 75% size)
+d0-hz-0000-fair       0     sea:300,1.7    out     0     60  detail=0                                      -       -
+d0-hz-0618-fair       6.3   sea:300,1.7    out     0     60  detail=0                                      -       -
+d0-hz-1200-fair       12    sea:300,1.7    out     0     60  detail=0                                      -       -
+d0-hz-1754-fair       17.9  sea:300,1.7    out     0     60  detail=0                                      -       -
+d0-hz-1200-grey       12    sea:300,1.7    out     0     60  detail=0,humidity=0.8,overcast=0.8,mid=0.6    -       -
+d0-hz-1200-fog        12    sea:300,1.7    out     0     60  detail=0,fog=0.3                              -       -
+d0-alt-15m-level      12    sea:300,15     out     0     60  detail=0,as=flown                             -       -
+d0-alt-250m-level     12    sea:300,250    out     0     60  detail=0,as=flown                             -       -
+d0-alt-500m-level     12    sea:300,500    out     0     60  detail=0,as=flown                             -       -
+d0-near-figure-noon   12    sea:300,1.7    out     0     60  detail=0,rock=1,apart=1,loose=3               figure  -
+
+# from a height at sunset and at midnight, toward the sun (the moon at midnight) and away (F26)
+alt-60m-sunset-sun    17.9  sea:300,60     sun     0     60  as=flown                                      -       -
+alt-60m-sunset-away   17.9  sea:300,60     sun+180 0     60  as=flown                                      -       -
+alt-60m-0000-sun      0     sea:300,60     sun     0     60  as=flown                                      -       -
+alt-60m-0000-away     0     sea:300,60     sun+180 0     60  as=flown                                      -       -
+alt-250m-sunset-sun   17.9  sea:300,250    sun     0     60  as=flown                                      -       -
+alt-250m-sunset-away  17.9  sea:300,250    sun+180 0     60  as=flown                                      -       -
+alt-250m-0000-sun     0     sea:300,250    sun     0     60  as=flown                                      -       -
+alt-250m-0000-away    0     sea:300,250    sun+180 0     60  as=flown                                      -       -
+alt-500m-sunset-sun   17.9  sea:300,500    sun     0     60  as=flown                                      -       -
+alt-500m-sunset-away  17.9  sea:300,500    sun+180 0     60  as=flown                                      -       -
+alt-500m-0000-sun     0     sea:300,500    sun     0     60  as=flown                                      -       -
+alt-500m-0000-away    0     sea:300,500    sun+180 0     60  as=flown                                      -       -
+
+# the other radii the menu gives (T62): the deck, 60 m and 500 m at noon and sunset at 600 km, 6,371 km and flat
+w600-deck-noon        12    sea:300,1.7    out     0     60  world=600                                     -       -
+w600-deck-sunset      17.9  sea:300,1.7    out     0     60  world=600                                     -       -
+w600-60m-noon         12    sea:300,60     out     0     60  world=600,as=flown                            -       -
+w600-60m-sunset       17.9  sea:300,60     out     0     60  world=600,as=flown                            -       -
+w600-500m-noon        12    sea:300,500    out     0     60  world=600,as=flown                            -       -
+w600-500m-sunset      17.9  sea:300,500    out     0     60  world=600,as=flown                            -       -
+w6371-deck-noon       12    sea:300,1.7    out     0     60  world=6371                                    -       -
+w6371-deck-sunset     17.9  sea:300,1.7    out     0     60  world=6371                                    -       -
+w6371-60m-noon        12    sea:300,60     out     0     60  world=6371,as=flown                           -       -
+w6371-60m-sunset      17.9  sea:300,60     out     0     60  world=6371,as=flown                           -       -
+w6371-500m-noon       12    sea:300,500    out     0     60  world=6371,as=flown                           -       -
+w6371-500m-sunset     17.9  sea:300,500    out     0     60  world=6371,as=flown                           -       -
+flat-deck-noon        12    sea:300,1.7    out     0     60  world=flat                                    -       -
+flat-deck-sunset      17.9  sea:300,1.7    out     0     60  world=flat                                    -       -
+flat-60m-noon         12    sea:300,60     out     0     60  world=flat,as=flown                           -       -
+flat-60m-sunset       17.9  sea:300,60     out     0     60  world=flat,as=flown                           -       -
+flat-500m-noon        12    sea:300,500    out     0     60  world=flat,as=flown                           -       -
+flat-500m-sunset      17.9  sea:300,500    out     0     60  world=flat,as=flown                           -       -

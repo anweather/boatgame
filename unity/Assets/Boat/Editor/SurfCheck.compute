@@ -1,0 +1,23 @@
+// The drawn sea's surface at given resting places, as the sea's vertex stage works it out (SeaWaves.hlsl's SeaSurface): for tools/surf.cs to hold against Sea.Sample (B06).
+#pragma kernel Surface
+
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+SAMPLER(sampler_LinearClamp);
+#include "../Shaders/SeaWaves.hlsl"
+
+StructuredBuffer<float2> _Rest;
+RWStructuredBuffer<float4> _Drawn;
+float _Spacing;
+int _Count;
+
+[numthreads(32, 1, 1)]
+void Surface(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Count) return;
+    float2 local = _Rest[id.x];
+    float3 offset, normal;
+    float jacobian;
+    float4 bed;
+    float3 p = SeaSurface(local, local + _SeaOrigin.xy, _Spacing, offset, normal, jacobian, bed);
+    _Drawn[id.x] = float4(p, _SeaLevel - bed.x);
+}

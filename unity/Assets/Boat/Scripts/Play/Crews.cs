@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public interface IHere
+{
+    Transform transform { get; }
+    bool Aboard { get; }
+    bool Hanging { get; }
+    bool Diving { get; }
+    bool Swimming { get; }
+    bool InAir { get; }
+    bool HandClosed { get; }
+    bool HandsEmpty { get; }
+    float ArmsReach { get; }
+    Vector3? LooseAt { get; set; }
+}
+
+public interface IShared
+{
+    bool IsSpawned { get; }
+    bool IsOwner { get; }
+    bool IsServer { get; }
+    Vector3 Feet { get; }
+    string Key { get; }
+    int Who { get; }
+    bool InWater { get; }
+    Vector3 Eyes { get; }
+    float LookYaw { get; }
+    Transform Deck { get; }
+    void AskOwnRaft(Vector3 feet, Vector2 facing);
+    void SharePrint(Vector3 at, Vector3 forward, bool left);
+}
+
+public static class Crews
+{
+    static IHere here;
+
+    public static IHere Here
+    {
+        get => Alive(here) ? here : null;
+        set => here = value;
+    }
+
+    public static readonly List<IShared> Shared = new();
+
+    public static bool Alive(object member) => member != null && (member is not Object o || o != null);
+}

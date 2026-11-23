@@ -1,0 +1,69 @@
+---
+name: next-task
+description: Take the next task off the boat game's backlog. Use when asked what is next, to start the next task, to add a task or a dependency, or to hand a task to a builder. The curating session (Fable) runs this; builders are Opus agents it starts one at a time.
+---
+
+# Next task
+
+The backlog is `docs/backlog/tasks.json`: every task, its status, who does it and what it needs.
+`docs/BACKLOG.md` is made from it. The script is `tools/backlog.mjs`.
+
+## What is next
+
+1. `node tools/backlog.mjs check`, then `node tools/backlog.mjs next`. It lists what is in hand, what can
+   be started (status `ready`, everything it needs `done`) in the order of work, and what waits on the user.
+2. Tell the user in plain words: each task by what it does, with its id after, never the id alone.
+
+## Adding or changing a task
+
+Edit `docs/backlog/tasks.json` (one task a line; its place in the list is its place in the order), then
+`node tools/backlog.mjs check` and `node tools/backlog.mjs render`. A task for a builder is `later` until
+it has a spec in `docs/backlog/` with a "Done when" made of numbers and scripts; then `ready`. A question
+only the user can answer is a task with status `decide`.
+
+## Writing a spec short (the user, 2026-11-17)
+
+- **Goal** (the user's words if they asked for it), **Build** (numbered, what not how), **Done when** (at most
+  six lines, each a number, a table or a picture the user will judge), **Not in this task**. A "Now" section
+  only when the builder would otherwise have to find it again.
+- The last "Done when" line is "The check layers the change touches" (`docs/backlog/README.md`, "The checks,
+  in layers"); never list the standard checks again.
+- `node tools/backlog.mjs check` fails on a ready builder task of size L or a spec with more than six "Done
+  when" lines.
+
+## Splitting a big spec (a split node)
+
+A task too big for one builder in one go (size L, more than six "Done when" lines, or two kinds of work: the
+numbers and the look, say) is split before it is ready:
+
+1. Add a curator task "Split <id>" (status `doing`) that the big task needs, so nothing takes it meanwhile.
+2. Cut it into parts that each prove themselves: typically the numbers (in the core without Unity, T08, where
+   they can be), then what is drawn, then what is heard or played. Each part a task with its own short spec,
+   the later ones needing the earlier.
+3. **Normalize:** look across the parts and the other ready tasks for the same piece of work done twice (the
+   same settings plumbing, the same tool, the same measurement). Make that its own task and make each that
+   uses it need it. Calm and fog (D02) share W01 this way.
+4. Set the split task `done`, the parts `ready`, and say in each part's Goal what it was split from.
+
+## Handing a task to a builder
+
+Several tasks for one builder are merged as a batch, the slow checks once for the lot and a bisect on a
+regression: the `batch-merge` skill (the user, 2026-11-20).
+
+One builder a Unity Editor at a time: the PC's (`take pc`, `boatgame`), the Mac's (`take mac`), and the
+PC's second clone (`take pc2`, `boatgame-2`) only for light work, since two Editors with full checks run the
+PC's 31 GB out (2026-11-17).
+
+1. The repository is on `u1-sailing-test`, clean, pushed; `unity status` answers.
+2. Start one agent on Opus (the Agent tool, `model: opus`) with: the task's id and plain name; its spec's
+   path; the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/backlog/README.md`, then the spec and the
+   topic files in `unity/docs/` it touches; what is
+   already known that it need not find again; the commit trailers; the rule that it changes no task but
+   its own; and what to report (done or blocked, the number or file behind each "Done when" line, what it
+   found on the way, questions for the user, checked apart from inferred).
+3. When it reports: read its entry in `docs/backlog/LOG.md` and `git diff` against the spec, run
+   `node tools/lint.mjs --base <the commit before the task>`, and check the status it set. Turn what
+   it found into tasks. Then tell the user what was proved, what was not, and what waits on them.
+
+The curating session does not build. It may change the docs, the specs, `tasks.json` and this tooling,
+from a working copy of its own when a builder is using the repository's folder.

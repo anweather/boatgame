@@ -1,0 +1,84 @@
+using UnityEngine;
+
+// The building kit's thatch (B223, the user: "the layered grass roof doesn't have a solid edge and is kinda frayed like real grass"), as numbers: a roof a unit wide at its foot and a unit high, round (a hut's) or of a few sides (a shelter's), laid in courses of grass from the eaves up, each course's lower edge uneven and frayed, strands of different lengths hanging past it with gaps the light comes through, the fringe stirring in the wind (its share in uv3 as the trees' leaves, SwayPlan). Straw colours in the vertices, each course a little lighter or darker, the undersides darker. Plain arithmetic for the core; BuildingKit draws the roofs many at a time.
+public static class ThatchShape
+{
+    public const int Courses = 5, StrandsARound = 420, Streaks = 90;
+    public const float Sag = 0.12f, Overlap = 0.05f, StrandFrom = 0.025f, StrandTo = 0.11f, StrandWide = 0.0055f, Ragged = 0.03f;
+    public static readonly Color Straw = new(0.5f, 0.39f, 0.2f, 0f), StrawDark = new(0.3f, 0.22f, 0.1f, 0f), StrawPale = new(0.66f, 0.54f, 0.3f, 0f);
+
+    public static ForestShapes.Shape Build(int sides, int seed)
+    {
+        var s = new ForestShapes.Shape();
+        int round = sides < 8 ? sides * 20 : Streaks;
+        for (int c = 0; c < Courses; c++)
+        {
+            float f0 = (float)c / Courses - (c == 0 ? 0f : Overlap), f1 = Mathf.Min(1f, (c + 1f) / Courses + Overlap * 0.5f);
+            var tone = Color.Lerp(StrawDark, StrawPale, 0.35f + 0.3f * Seeded.Short(seed + 3, c));
+            int first = s.verts.Count;
+            for (int i = 0; i <= round; i++)
+            {
+                float a = 2f * Mathf.PI * i / round;
+                float ragged = Ragged * (Seeded.Short(seed * 7 + c, i % round) - 0.5f) * 2f;
+                var low = At(sides, a, f0, ragged);
+                var high = At(sides, a, f1, 0f);
+                var n = Normal(sides, a);
+                var streak = Color.Lerp(tone, Seeded.Short(seed * 29 + c, i % round) > 0.5f ? StrawPale : StrawDark, 0.45f * Seeded.Short(seed * 31 + c, i % round));
+                s.verts.Add(low); s.normals.Add(n); s.colors.Add(Color.Lerp(streak, StrawDark, 0.45f)); s.sway.Add(Vector4.zero);
+                s.verts.Add(high); s.normals.Add(n); s.colors.Add(streak); s.sway.Add(Vector4.zero);
+            }
+            for (int i = 0; i < round; i++)
+            {
+                int a = first + i * 2, b = a + 2;
+                s.tris.Add(a); s.tris.Add(a + 1); s.tris.Add(b);
+                s.tris.Add(b); s.tris.Add(a + 1); s.tris.Add(b + 1);
+            }
+            int strands = Mathf.RoundToInt(StrandsARound * (1f - f0 * 0.75f) * (sides < 8 ? 0.8f : 1f));
+            for (int k = 0; k < strands; k++)
+            {
+                float a = 2f * Mathf.PI * (k + 0.5f * Seeded.Short(seed * 11 + c, k)) / strands;
+                float length = Mathf.Lerp(StrandFrom, StrandTo, Seeded.Short(seed * 13 + c, k)) * (1f - f0 * 0.5f);
+                float ragged = Ragged * (Seeded.Short(seed * 7 + c, Mathf.RoundToInt(a / (2f * Mathf.PI) * round) % round) - 0.5f) * 2f;
+                var root = At(sides, a, f0 + 0.03f, ragged);
+                var n = Normal(sides, a);
+                var down = (new Vector3(n.x, 0f, n.z) * Mathf.Lerp(0.3f, 0.9f, Seeded.Short(seed * 37 + c, k)) + Vector3.down).normalized;
+                var tip = root + down * length;
+                var side = Vector3.Cross(Vector3.up, n).normalized * StrandWide * Mathf.Lerp(0.7f, 1.3f, Seeded.Short(seed * 17 + c, k));
+                var col = Color.Lerp(tone, Seeded.Short(seed * 19 + c, k) > 0.5f ? StrawPale : StrawDark, 0.4f * Seeded.Short(seed * 23 + c, k));
+                int at = s.verts.Count;
+                s.verts.Add(root - side); s.verts.Add(root + side); s.verts.Add(tip + side * 0.7f); s.verts.Add(tip - side * 0.7f);
+                for (int q = 0; q < 4; q++) { s.normals.Add(n); s.colors.Add(q < 2 ? Color.Lerp(col, StrawDark, 0.3f) : col); }
+                s.sway.Add(Vector4.zero); s.sway.Add(Vector4.zero);
+                s.sway.Add(SwayPlan.Leaves(1f, 1f, tip)); s.sway.Add(SwayPlan.Leaves(1f, 1f, tip));
+                s.tris.Add(at); s.tris.Add(at + 1); s.tris.Add(at + 2);
+                s.tris.Add(at); s.tris.Add(at + 2); s.tris.Add(at + 3);
+            }
+        }
+        return s;
+    }
+
+    static Vector3 At(int sides, float a, float f, float ragged)
+    {
+        float r = (1f - f) * Reach(sides, a) * (1f + ragged);
+        float y = f - Sag * Mathf.Sin(f * Mathf.PI) - ragged * 0.6f;
+        return new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r);
+    }
+
+    static float Reach(int sides, float a)
+    {
+        if (sides >= 8) return 1f;
+        float wedge = 2f * Mathf.PI / sides;
+        float off = Mathf.Repeat(a, wedge) - wedge * 0.5f;
+        return Mathf.Cos(wedge * 0.5f) / Mathf.Cos(off);
+    }
+
+    static Vector3 Normal(int sides, float a)
+    {
+        if (sides < 8)
+        {
+            float wedge = 2f * Mathf.PI / sides;
+            a = (Mathf.Floor(a / wedge) + 0.5f) * wedge;
+        }
+        return new Vector3(Mathf.Cos(a), 0.8f, Mathf.Sin(a)).normalized;
+    }
+}

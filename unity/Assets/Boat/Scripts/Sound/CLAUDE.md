@@ -1,0 +1,145 @@
+# The sound (B05)
+
+Code in `Assets/Boat/Scripts/Sound/` and `Scripts/Sea/SeaSound`. All made from
+numbers, no recordings (`Noise`: `Maker`, `Loop`, `Once`, fixed seeds, D2).
+Nobody has listened to it yet: the levels are sane by number only.
+
+## The voices (`Voices`)
+
+- Keeps every sound the game plays: loops (`Voices.Loop`, turned up and down
+  each frame by their owner) and one-shots from a pool of 40 (`Voices.Play`).
+- Each is placed where it comes from and falls off with distance
+  (`Voices.Fall`: full within its near distance, then near over distance, gone
+  at its far) unless it is the player's own; or by a fall of its own
+  (`Voice.fall`, a crew mate's voice by `NetVoice`'s curve) and made louder
+  by `Voice.loud`.
+- **Nothing ducks** (B64, the user: hard hearing in a storm is the point):
+  the wind, wash, hull, rain, surf, thunder and sail are as loud whoever is
+  speaking. A crew mate is heard by distance alone (`../Net/CLAUDE.md`).
+- Thunder (`Lightning`) and `SeaSound` play through `Voices` too.
+
+## A sound asked for by name (`Sounds`, R12, D22)
+
+- The land, the boats and the player do not build their sounds: they ask
+  `Sounds.Once(name, at, volume, pitch, near, far)` (`Sounds.cs`, the world's
+  module in `tools/modules.txt`, so any module may ask), and the hurry's lift is
+  `Sounds.Lifted`. The sound module answers (`AskedSounds`, registered at load
+  in a build and in the Editor): each name's recipe and the voice group it plays
+  in (the bell's `Bell: rung` and `Bell: flat`, the switches' `Gong`, `Offering`
+  and `Calm stone`, the peg's `Peg: knock`), the clip made once on the first ask.
+  A name it does not know is a warning, not a sound. A new one-shot is a recipe
+  in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
+- Thunder (`Lightning`, the sky's) still plays its own through `Voices`.
+
+## What plays
+
+- `SeaSound`: wind, wash, water along the hull, rain, landings, the motor,
+  each a loop of noise made from numbers; the mast's creak (at a mast strained
+  past 55%, and in the first trip's gust, `../Land/CLAUDE.md`). It puts the dulling
+  under water (`UnderEar`) and the meter on the listener.
+- `WorldSound`:
+  - each village fire (a crackle and a roar by its size, a third by day);
+  - the surf at the shore nearest the ears, placed there, crashing and running
+    out with the breaking waves' period (`Surf.Behind` at 25 m off the shore),
+    louder with the breakers' height, `Surf.Lee`; behind a reef the breakers
+    are a fifth as high (`SurfBed.ShelterAt`, B53);
+  - birds' cries from colonies within 260 m (`Colony.At`, each bird at moments
+    from the seed and the clock, none roosting or sheltering); the colonies are
+    those of the islands within 2.5 km of the ears (`WorldSound.ColoniesWithin`),
+    which holds every bird: none flies over 1.65 km from its roost (`Colony.Far`;
+    `CryTests`, B63).
+- `DeedSound`:
+  - this machine's player's footsteps (each 0.75 m walked, 1 m run): on a deck
+    as aboard; on sand (`SandShare`, 0.7 as loud); on boards when 0.2 m over the island's ground; a jump's
+    landing. On boards a soft wooden thump (95 Hz and 240 Hz, a 4 ms attack, B190, the user: "sound
+    pretty bad"), and every fourth step (`DeedSound.Creaks`, a fixed choice, D2) a creak under it
+    (`Step: creak`, a stick-slip at about 32 a second through a 520 Hz ring, `CreakShare` 0.35);
+  - wading (B80, the user's playtest: the old step in the shallows "tinkled"):
+    in water a step is a low swish and slosh (`Wade`, low-passed noise, no
+    tones and no clicks), its clip by the depth (ankle under 0.3 m, knee
+    under 0.7 m, waist), louder and lower the deeper (`WadeShallow` to
+    `WadeDeep`);
+  - into the water from a deck, a jump or a dive, and out of it onto a deck,
+    with their bubbles and drips. A wave lifting a wader off its feet (deeper
+    than `Sailor.swimDepth`, 1.25 m, for a moment) or a swimmer finding their
+    feet is a deep slosh instead, at most once each 1.5 s (`WadeAgain`): it
+    was "into" and "out of" the water with every wave, the tinkle;
+  - a stroke each 1.1 m swum (under water quieter);
+  - under water a low rumble and hum (70 Hz and 140 Hz) and one's own breath going out in bubbles
+    (`Bubbles`), the first 1.4 s after going under, then each 2.8 to 4.2 s by a fixed list on the game
+    clock (`Muffle.BreathAfter`). All three are in the voice group `Under`, so the meter can tell them from
+    the world;
+  - from the boat nearest the ears: its sail flapping while it is not pulling, filling,
+    the rope that raises the sail as it is hauled (B190: rope sliding through hands, hand over hand once a
+    second with a soft grab, over the cloth's rustle; `HalyardShare` 0.5; it was a rasp, half its energy over
+    4 kHz), the oars' dip and pull each stroke (B190, the user: "just a hit sound": the dip a soft splash
+    with a 12 ms attack and a few drops, the pull a wash; `OarLevel` 0.28, was 0.4; from the stroke as drawn,
+    `Boat.ShownStroke`, so a hurried passage splashes at the plain pace, B225), the anchor's splash and its line running;
+  - the raft's free logs and mast thudding on sand, knocking on each other,
+    splashing in.
+- Voices of players: `NetVoice` (`../Net/CLAUDE.md`).
+
+## Under water (B104, the user: "a dull, distant hum")
+
+`UnderEar`, on the listener before the meter, takes all that reaches the ears (the world, a crew mate's
+voice, one's own sounds) about 12 dB down and through a two-pole low-pass at 450 Hz while the head is
+under (`Muffle`, a plain class with its tests in `Editor/Tests/MuffleTests`, also run by `dotnet test core`):
+
+- under when `Sailor.Under` passes 0.25 m, back up only when it drops under 0.05 m, and held 0.35 s after
+  each turn, so a swimmer at the surface (`Under` 0), a wave at the eyes or a diver held near the surface by
+  the shallows never flicks it; 90% dulled within about 0.15 s going under, clear (under 5%) within about
+  0.4 s coming up;
+- the filter runs in `OnAudioFilterRead` on the audio thread, the gain and the cutoff moved sample by
+  sample from one block to the next (no click), and above water it leaves the samples untouched;
+- the meter's own mix dulls each voice group with the same filter (`Dulling`) at its own rate, so its
+  numbers follow what is heard; one's own sounds under water are made louder to be heard through it.
+
+## The meter (`SoundMeter`)
+
+On the listener (put there by `SeaSound` with the dulling under water).
+
+- Heard: the mix as sent to the speakers, RMS and peak over the last second
+  of real time (`HeardDb`, `HeardPeakDb`), and `Record(path, seconds)` to a
+  wav.
+- Worked out, while `Measuring`: the voices mixed again on the game clock at
+  the settings' own sound level (0.7) and the speakers' pan (-3 dB), so the
+  scripted run's numbers are the same every run (`LevelDb`, `PeakDb`,
+  `GroupsDb` each voice, `Playing()`).
+- A test scene's sound: `BeginStretch`, `Stretch()`; the line the scripted run
+  prints: its level, the quietest and loudest second, the peak, the loudest
+  voice over the rest, and any voice 15 dB over the rest for two seconds or
+  more. The scripted run's lines end with each test scene's sound.
+
+## Check
+
+`node tools/sound.mjs [levels] [voice] [alone] [wade] [record <folder>] [--seconds 10]`
+(Play mode):
+
+- the level at the ears worked out and heard at the starting island's beach
+  standing and walking, the raft at the village by day and night, the open
+  sea, the storm and under water, and each voice's level;
+- `voice`: a still day, a fair day and a great storm with a crew mate's
+  voice (a voice made from numbers at -18 dB, `Editor/SoundCheck.Speech`, a
+  stand-in for one through Vivox; `SoundCheck.Speak(distance, horn)`) at 1,
+  3, 8 and 20 m, and through the horn at 100 m too: a table of the voice's
+  level and how far over the rest, and the rest with nobody speaking and
+  with a crew mate speaking at 1 m (the same, but for the weather's own
+  change from one stretch to the next);
+- every sound alone at one metre at its loudest (`SoundCheck.Alone`);
+- `wade`: wading along the starting island's shore ankle, knee and waist deep
+  (`SoundCheck.Wade(depth)` finds the nearest ground that deep and walks along
+  it), each voice's level, and the wading clips' level and spectrum
+  (`SoundCheck.Bands`: energy above 4 kHz against below 1 kHz, and the shares
+  above 4 kHz and from 1 to 4 kHz, where a tinkle sits);
+- `under`: off the wreck beach (4 m of water, `SoundCheck.SwimAt`) and beside the raft in the storm,
+  swimming at the surface and then under water: the level of all and of the world (all but the `Under`
+  group), each recorded (`beach-above.wav`, `beach-under.wav`, `storm-above.wav`, `storm-under.wav`) with
+  its spectrum; coming up (`surfacing.wav`, how soon the dulling clears, the largest jump between two
+  samples, `SoundCheck.Jumps`); how often the dulling turned at the surface in the storm and diving off
+  the raft (`SoundCheck.Watch`, `Watched`);
+- `node tools/aboard-sounds.mjs <folder> [--m4a]` (B190): the deck's sounds alone as the game plays
+  them (`SoundCheck.Aboard`): rowing, the sail hauled up and filling, steps on the deck then sand, as wav
+  files with their level and bands, for a person to judge;
+- ten seconds of the beach, wading knee deep and the storm as wav files, for
+  a person to listen to, each with its level and spectrum
+  (`SoundCheck.BandsOfWav`).

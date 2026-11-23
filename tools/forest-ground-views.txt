@@ -1,0 +1,13 @@
+# The forest island's ground (B149) beside the same views on the home island (seed 1, by day): the beach (the cove's
+# black sand; the home island's south beach), the forest floor (moss, fern and wet ground; the home island's grassy
+# slope), the cliff's foot (dark columns and blocks at the waterline; the home island's rocks from the sea).
+# node tools/sky.mjs <folder> tools/forest-ground-views.txt
+# name             clock(s)  hour  x      y     z      yaw  pitch  fov  weather
+forest-cove        2400  11   2618   3.2   5990   185  -14   65   humidity=0.25
+forest-floor       2400  11   2692   8.7   5970   141  -18   70   humidity=0.25
+forest-floor-pm    2400  15.5 2692   8.7   5970   141  -18   70   humidity=0.25
+forest-cliff-foot  2400  11   2372   3     5700   75   4    60   humidity=0.25
+forest-blocks      2400  11   2570   4     5975   200  -15  65   humidity=0.25
+home-beach         2400  11   0      3.9   215    0    10    65   humidity=0.25
+home-slope         2400  11   60     10.6  250    200  -12   65   humidity=0.25
+home-from-sea      2400  11   -480   4     360    95   1     50   humidity=0.25

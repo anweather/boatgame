@@ -1,0 +1,305 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { writers as globalWriters, findings as globalFindings, list as globalList } from './lib/globals.mjs';
+import { dipFindings } from './lib/dips.mjs';
+import { farFindings, bendFindings, screenFindings, MostFarPixelReads } from './lib/far.mjs';
+import { readRows, layerOf } from './lib/layers.mjs';
+import { blanked } from './lib/csharp.mjs';
+import { reachFindings } from './lib/modules.mjs';
+
+export { blanked };
+
+const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
+The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
+error, failing the run, where it is new or changed: in the working copy since the base (default: where the
+branch left origin/u1-sailing-test), or with --staged in what is about to be committed (since HEAD).
+  --warnings   list every warning, not only how many each file has
+  --globals    print every shader global our C# writes and the class that writes it (D20)
+Rules:
+  comment      no comments in C# or shader code (the game's, unity/Assets/Boat, and the .NET build's, core/), but for
+               one at the top of the file, above its first type
+  clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now
+               or a Stopwatch in game code, but in the places listed as the clock's exceptions (clockFree)
+  print        a C# test (in a Tests folder, or a file named *Tests.cs) prints with TestContext.Out?.WriteLine, never
+               TestContext.WriteLine: it passes in dotnet test but throws in the Editor's runner (tools/tests.cs);
+               an error on any line, old or new
+  initializer  a field of a MonoBehaviour or ScriptableObject (or a class made from one) is not set where it is
+               declared from something that touches Unity (new MaterialPropertyBlock(), new Material(...),
+               Shader.Find, Resources.Load, a Find, Camera.main ...): Unity runs such an initializer as it deserializes
+               the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
+  module       a reference from one module to another that tools/modules.txt does not allow (R01, D22) and that is not
+               among the old ones in tools/modules-known.txt: an error wherever it is; the old ones' count is printed`;
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const kinds = ['.cs', '.shader', '.hlsl', '.compute'];
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
+const staged = args.includes('--staged');
+const everyWarning = args.includes('--warnings');
+const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
+const isCode = (path) => kinds.some((k) => path.endsWith(k)) && (path.startsWith('unity/Assets/Boat/') || path.startsWith('core/'));
+const scripts = 'unity/Assets/Boat/Scripts/';
+const clockFree = [
+  { path: 'unity/Assets/Boat/Editor/', why: "the Editor's own code: the builders and the tests" },
+  { pattern: /^unity\/Assets\/Boat\/Scripts\/[^/]+\/Editor\//, why: "a module's own Editor code: its scene parts (R02)" },
+  { path: scripts + 'Sea/GameClock.cs', why: 'the clock itself' },
+  { path: scripts + 'Play/PauseMenu.cs', why: 'the menu' },
+  { path: scripts + 'Play/Settings.cs', why: 'the menu' },
+  { path: scripts + 'Play/FrameMeter.cs', why: 'the frame meter' },
+  { path: scripts + 'Play/Cost.cs', why: 'the cost lines' },
+  { path: scripts + 'Net/NetVoice.cs', why: 'the voices' },
+  { path: scripts + 'Play/HelmHud.cs', line: /DateTime\.Now/, why: "the playtest notes' file names" },
+  { path: scripts + 'Play/Probe.cs', line: /\basked\b/, why: "a test's own timeout: a stretch nobody asks about ends" },
+  { path: scripts + 'Play/TourRunner.cs', line: /\bbegan\b/, why: "a test's own wall time" },
+  { path: scripts + 'Net/NetSession.cs', line: /nextReport|realtimeSinceStartup,/, why: "a test's own report, a second of real time apart" },
+];
+const clockReads = [
+  /(?<![\w.])(?:UnityEngine\.)?Time\.\w+/,
+  /\brealtimeSinceStartup\w*/,
+  /\bunscaled(?:Delta)?Time\w*/,
+  /\bDateTime\.(?:Now|UtcNow)\b/,
+  /\bStopwatch\b/,
+  /\bWaitForSecondsRealtime\b/,
+  /\bEnvironment\.TickCount/,
+];
+const codeOnly = (row) => row.replace(/@?\$?"(?:[^"\\]|\\.)*"/g, '""').replace(/\/\/.*$/, '');
+export const isTestFile = (path) => path.endsWith('.cs') && (/(^|\/)Tests\//.test(path) || /Tests\.cs$/.test(path));
+export function unsafePrints(path, text) {
+  if (!isTestFile(path)) return [];
+  const comments = commentLines(text, true);
+  const found = [];
+  text.split('\n').forEach((row, i) => {
+    if (comments.has(i + 1) && /^\s*(\/\/|\/\*|\*)/.test(row)) return;
+    if (/\bTestContext\s*\.\s*WriteLine\s*\(/.test(codeOnly(row))) found.push(`${path}:${i + 1}: print: TestContext.WriteLine throws in the Editor's runner; use TestContext.Out?.WriteLine: ${row.trim().slice(0, 90)}`);
+  });
+  return found;
+}
+export const unityBases = ['MonoBehaviour', 'NetworkBehaviour', 'ScriptableObject', 'StateMachineBehaviour', 'EditorWindow'];
+const touchesUnity = /\bnew\s+(?:UnityEngine\.)?(?:MaterialPropertyBlock|Material|Mesh|Texture2D|Texture3D|Texture2DArray|Cubemap|RenderTexture|ComputeBuffer|GraphicsBuffer|GameObject|AudioClip|PhysicsMaterial|CommandBuffer)\s*\(|\b(?:Shader\.Find|Resources\.Load\w*|(?:Object|GameObject)\.Find\w*|FindFirstObjectByType|FindAnyObjectByType|FindObjectsByType|Camera\.main|Application\.\w+|Screen\.\w+|QualitySettings\.\w+|SystemInfo\.\w+|Instantiate)\b/;
+
+export function unityClasses(texts, bases = unityBases) {
+  const derived = new Set(bases);
+  const pairs = [];
+  for (const text of texts) {
+    for (const m of blanked(text).matchAll(/\bclass\s+(\w+)(?:\s*<[^>{]*>)?\s*:\s*([\w.<>, ]+?)\s*(?:where\b|\{)/g)) {
+      const first = m[2].split(',')[0].trim().replace(/<.*$/, '').split('.').pop();
+      pairs.push([m[1], first]);
+    }
+  }
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [name, base] of pairs) if (derived.has(base) && !derived.has(name)) { derived.add(name); grew = true; }
+  }
+  return derived;
+}
+
+export function unityInitializers(path, text, unity = new Set(unityBases)) {
+  if (!path.endsWith('.cs')) return [];
+  const code = blanked(text);
+  const found = [];
+  const stack = [];
+  let start = 0;
+  let line = 1;
+  const lineAt = [];
+  for (let i = 0; i < code.length; i++) {
+    lineAt.push(line);
+    if (code[i] === '\n') line++;
+  }
+  const statementBegins = (i) => { start = i + 1; };
+  for (let i = 0; i < code.length; i++) {
+    const ch = code[i];
+    if (ch === '{') {
+      const head = code.slice(start, i);
+      const cls = /\b(?:class|struct|record|interface)\s+(\w+)(?:\s*<[^>]*>)?\s*(?::\s*([\w.<>, ]+?))?\s*(?:where\b[^{]*)?$/.exec(head);
+      let kind = 'block';
+      if (cls) {
+        const base = (cls[2] ?? '').split(',')[0].trim().replace(/<.*$/, '').split('.').pop();
+        kind = /\bclass\b/.test(cls[0]) && (unity.has(base) || unity.has(cls[1])) ? 'unity' : 'type';
+      } else if (/\b(?:namespace)\b/.test(head)) kind = 'namespace';
+      stack.push(kind);
+      statementBegins(i);
+    } else if (ch === '}') {
+      stack.pop();
+      statementBegins(i);
+    } else if (ch === ';') {
+      if (stack[stack.length - 1] === 'unity') {
+        const statement = code.slice(start, i);
+        const eq = /(?<![=!<>+\-*\/%&|^?])=(?![=>])/.exec(statement);
+        if (eq && !/\bconst\b/.test(statement.slice(0, eq.index)) && !/[()]/.test(statement.slice(0, eq.index)) && !/=>/.test(statement.slice(0, eq.index))) {
+          const value = statement.slice(eq.index + 1);
+          const touch = touchesUnity.exec(value);
+          if (touch) {
+            const at = start + eq.index + 1 + touch.index;
+            const l = lineAt[at];
+            found.push({ line: l, said: `${path}:${l}: initializer: ${touch[0].replace(/\s*\($/, '')} in a field initializer of a MonoBehaviour or ScriptableObject runs as Unity deserializes it and leaves the other fields empty; set it in Awake or OnEnable: ${text.split('\n')[l - 1].trim().slice(0, 90)}` });
+          }
+        }
+      }
+      statementBegins(i);
+    }
+  }
+  return found;
+}
+const clockAllowed = (path, row) => clockFree.some((e) => (e.pattern ? e.pattern.test(path) : path.startsWith(e.path)) && (!e.line || e.line.test(row)));
+
+function base() {
+  const at = args.indexOf('--base');
+  if (at >= 0) return args[at + 1];
+  if (staged) return 'HEAD';
+  for (const from of ['origin/u1-sailing-test', 'u1-sailing-test']) {
+    try { return git('merge-base', 'HEAD', from).trim(); } catch { }
+  }
+  return 'HEAD';
+}
+
+export function commentLines(text, csharp) {
+  const lines = new Set();
+  let line = 1, i = 0;
+  const n = text.length;
+  const skipTo = (end) => {
+    const stop = text.indexOf(end, i);
+    const to = stop < 0 ? n : stop + end.length;
+    for (; i < to; i++) if (text[i] === '\n') line++;
+  };
+  while (i < n) {
+    const c = text[i], d = text[i + 1];
+    if (c === '\n') { line++; i++; }
+    else if (c === '/' && d === '/') { lines.add(line); while (i < n && text[i] !== '\n') i++; }
+    else if (c === '/' && d === '*') {
+      const from = line;
+      i += 2;
+      skipTo('*/');
+      for (let l = from; l <= line; l++) lines.add(l);
+    }
+    else if (csharp && c === '"' && d === '"' && text[i + 2] === '"') { i += 3; skipTo('"""'); }
+    else if (csharp && c === '@' && d === '"' || csharp && c === '@' && d === '$' && text[i + 2] === '"' || csharp && c === '$' && d === '@' && text[i + 2] === '"') {
+      i = text.indexOf('"', i) + 1;
+      while (i < n) {
+        if (text[i] === '"' && text[i + 1] === '"') i += 2;
+        else if (text[i] === '"') { i++; break; }
+        else { if (text[i] === '\n') line++; i++; }
+      }
+    }
+    else if (c === '"') {
+      i++;
+      while (i < n && text[i] !== '"' && text[i] !== '\n') i += text[i] === '\\' ? 2 : 1;
+      i++;
+    }
+    else if (csharp && c === "'") {
+      i++;
+      while (i < n && text[i] !== "'" && text[i] !== '\n') i += text[i] === '\\' ? 2 : 1;
+      i++;
+    }
+    else i++;
+  }
+  return lines;
+}
+
+function headerEnds(text, comments, csharp) {
+  const rows = text.split('\n');
+  for (let l = 1; l <= rows.length; l++) {
+    const row = rows[l - 1];
+    if (comments.has(l) && /^\s*(\/\/|\/\*|\*)/.test(row)) continue;
+    if (csharp ? /\b(class|struct|interface|enum|record|namespace)\s+\w/.test(row) : row.trim() !== '') return l;
+  }
+  return rows.length + 1;
+}
+
+function changedLines(from) {
+  const changed = new Map();
+  const diff = git('diff', '--unified=0', ...(staged ? ['--cached'] : []), from, '--', ...kinds.map((k) => '*' + k));
+  let path = null;
+  for (const row of diff.split('\n')) {
+    if (row.startsWith('+++ ')) { path = row === '+++ /dev/null' ? null : row.slice(6); continue; }
+    const hunk = /^@@ -\S+ \+(\d+)(?:,(\d+))?/.exec(row);
+    if (!hunk || path === null) continue;
+    if (!changed.has(path)) changed.set(path, new Set());
+    const count = hunk[2] === undefined ? 1 : Number(hunk[2]);
+    for (let l = Number(hunk[1]); l < Number(hunk[1]) + count; l++) changed.get(path).add(l);
+  }
+  if (!staged) for (const path of git('ls-files', '--others', '--exclude-standard').split('\n')) if (path) changed.set(path, 'all');
+  return changed;
+}
+
+function main() {
+  const from = base();
+  const changed = changedLines(from);
+  const files = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((p) => p && isCode(p));
+  const errors = [], warnings = new Map(), clockWarnings = new Map();
+  let warned = 0, clockWarned = 0, initWarned = 0;
+  const texts = new Map();
+  for (const path of files) {
+    try { texts.set(path, staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8')); } catch { }
+  }
+  const unity = unityClasses([...texts].filter(([p]) => p.endsWith('.cs')).map(([, t]) => t));
+  const byGlobal = globalWriters([...texts].filter(([p]) => p.endsWith('.cs') && p.startsWith(scripts)));
+  if (args.includes('--globals')) for (const l of globalList(byGlobal)) console.log(l);
+  const shaderGlobals = globalFindings(byGlobal);
+  errors.push(...shaderGlobals.errors);
+  for (const w of shaderGlobals.warnings) console.log('warning: shader global ' + w);
+  errors.push(...dipFindings([...texts].filter(([p]) => p.startsWith(scripts) || p.startsWith('unity/Assets/Boat/Shaders/'))));
+  const far = farFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...far.errors);
+  for (const w of far.warnings) console.log('warning: ' + w);
+  console.log(`the fog colour read outside Air.hlsl: ${far.reads} lines`);
+  const bend = bendFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...bend.errors);
+  console.log(`the world's drop written in the shaders: ${bend.sums} times`);
+  const layerRows = readRows(readFileSync(join(root, 'tools', 'layers.txt'), 'utf8'));
+  const reach = reachFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor|Shaders)\//.test(p))), readFileSync(join(root, 'tools', 'modules.txt'), 'utf8'), readFileSync(join(root, 'tools', 'modules-known.txt'), 'utf8'));
+  errors.push(...reach.errors);
+  console.log(`reaches across the module map (tools/modules.txt): ${reach.old} old, listed in tools/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new`);
+  const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
+  errors.push(...screen.errors);
+  for (const w of screen.warnings) console.log('warning: ' + w);
+  console.log(`the screen read on far pixels (a shader both near and far, T62): ${screen.farPixels.length} lines, at most ${MostFarPixelReads}`);
+  console.log(`the screen read in far and sky code: ${screen.errors.filter((e) => !e.startsWith('the screen read on far pixels')).length} lines; in the sea's near water (SeaNear.hlsl, F07): ${screen.sea.length} lines (${[...new Set(screen.sea.map((x) => x.split(' ')[1]))].join(', ')})`);
+  for (const path of files) {
+    const text = texts.get(path);
+    if (text === undefined) continue;
+    const csharp = path.endsWith('.cs');
+    const comments = commentLines(text, csharp);
+    const header = headerEnds(text, comments, csharp);
+    const rows = text.split('\n');
+    const mine = changed.get(path);
+    if (csharp) errors.push(...unsafePrints(path, text));
+    if (csharp)
+      for (const f of unityInitializers(path, text, unity)) {
+        if (mine === 'all' || mine?.has(f.line)) errors.push(f.said);
+        else { initWarned++; if (everyWarning) console.log('warning: ' + f.said); }
+      }
+    for (const l of [...comments].sort((a, b) => a - b)) {
+      if (l < header) continue;
+      const said = `${path}:${l}: comment: ${rows[l - 1].trim().slice(0, 90)}`;
+      if (mine === 'all' || mine?.has(l)) errors.push(said);
+      else { warned++; if (!warnings.has(path)) warnings.set(path, []); warnings.get(path).push(said); }
+    }
+    for (let l = 1; l <= rows.length; l++) {
+      if (comments.has(l) && /^\s*(\/\/|\/\*|\*)/.test(rows[l - 1])) continue;
+      const code = codeOnly(rows[l - 1]);
+      const read = clockReads.map((r) => r.exec(code)).find((m) => m);
+      if (!read || clockAllowed(path, rows[l - 1])) continue;
+      const said = `${path}:${l}: clock: ${read[0]} in ${rows[l - 1].trim().slice(0, 90)}`;
+      if (mine === 'all' || mine?.has(l)) errors.push(said);
+      else { clockWarned++; if (!clockWarnings.has(path)) clockWarnings.set(path, []); clockWarnings.get(path).push(said); }
+    }
+  }
+  if (everyWarning) for (const list of warnings.values()) console.log(list.map((w) => 'warning: ' + w).join('\n'));
+  else for (const [path, list] of [...warnings].sort((a, b) => b[1].length - a[1].length)) console.log(`warning: ${path}: ${list.length} comment line(s) below the top of the file`);
+  console.log(`${warned} warning(s) in ${warnings.size} file(s): already in the code, to be taken out (task C02)`);
+  if (everyWarning) for (const list of clockWarnings.values()) console.log(list.map((w) => 'warning: ' + w).join('\n'));
+  else for (const [path, list] of [...clockWarnings].sort((a, b) => b[1].length - a[1].length)) console.log(`warning: ${path}: ${list.length} direct read(s) of the time, not by GameClock`);
+  console.log(`${clockWarned} clock warning(s) in ${clockWarnings.size} file(s): already in the code`);
+  console.log(`${initWarned} initializer warning(s): already in the code`);
+  if (errors.length) {
+    console.error(errors.map((e) => 'error: ' + e).join('\n'));
+    console.error(`${errors.length} error(s): new or changed lines since ${from.slice(0, 7)}, or prints that throw in the Editor, that break a rule (CLAUDE.md: no comments in code but one at the top of a file; the time read only from GameClock, D17; a test prints by TestContext.Out?.WriteLine; nothing that touches Unity in a component's field initializer, T33). Take a comment out: say it with a name or a test, or in the docs. Read the time from GameClock.`);
+    process.exit(1);
+  }
+  console.log('no errors');
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

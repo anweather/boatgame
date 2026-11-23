@@ -1,21 +1,29 @@
 # Boat Game (working title)
 
-A co-op exploring game in Unity. Explore a small island, build a boat, and
-sail a long way to a new island you have to chart yourself. The vibe is
-Valheim's (moody weather, building, friends together), but the game is about
-boats, the sea and mapping rather than fighting.
+A co-op exploring game in Unity. Build boats from what your village makes of
+the things you bring home, sail a long way to new islands you chart
+yourself, and follow the verses of an old song toward an island no one has
+seen in generations. The vibe is Valheim's (moody weather, building, friends
+together), but the game is about boats, the sea and mapping, and there is no
+combat (D5).
 
 There is **no chance** in the game: the sea, the weather and the islands are
 fixed by the map and the world's seed. The danger is what you haven't seen
 yet, and whether your boat is good enough for it (D2).
 
-We are in the **paper prototype** phase, with the **water and boat core**
-built and tested outside Unity (`core/`, `docs/design/water-and-boats.md`).
-Nothing is built in Unity yet.
+There is an **alpha** in `unity/` (0.0.5 built, 0.0.4 released): it begins
+wrecked on a small island, the raft is built by hand from what washed up, and
+it is sailed to a village's smoke, by one player or two together with their
+voices. Nothing yet happens after arriving. Where it goes next is
+`docs/ROADMAP.md`; the paper prototypes (`docs/PROTOTYPES.md`) guard the parts
+not built.
 
 | Read | For |
 |---|---|
 | `docs/IDEAS.md` | The game: the water, boats, risk, charting, multiplayer |
+| `docs/ROADMAP.md` | Where it is going, in milestones, and the questions still open |
+| `docs/BACKLOG.md` | Every task and its state; the specs are in `docs/backlog/` |
+| `docs/HANDOFF.md` | Where the work stands now |
 | `docs/PROTOTYPES.md` | What to prototype, in what order, and what each one answers |
 | `docs/paper/` | Rules for the three paper prototypes, ready to play |
 | `docs/design/water-and-boats.md` | How the sea and the boats work: the model, the numbers, what each boat does |
@@ -23,11 +31,4 @@ Nothing is built in Unity yet.
 | `core/` | The engine-free C# core (`Sea`), its tests and a scenario runner |
 | `docs/DECISIONS.md` | Decisions (ADRs in `docs/adr/`) |
 | `docs/GLOSSARY.md` | The words we use |
-
-## Commands
-
-```sh
-dotnet test core/Sea.sln                                 # the core's tests (about 3 minutes)
-dotnet run --project core/Sea.Runner -- all              # every scenario, every boat
-dotnet run --project core/Sea.Runner -- weather dugout   # one scenario, one boat
-```
+| `unity/CLAUDE.md` | The Unity project's map: where things are, and the topic files in `unity/docs/` |

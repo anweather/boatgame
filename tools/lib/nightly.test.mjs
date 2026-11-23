@@ -1,0 +1,106 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml } from './nightly.mjs';
+import { cmdFile } from '../nightly-install.mjs';
+
+test("a night's name is its date, with the time when that date has a report already", () => {
+  const d = new Date(2026, 10, 23, 3, 0);
+  assert.equal(nightOf(d), '2026-11-23');
+  assert.equal(nightOf(d, () => true), '2026-11-23-0300');
+});
+
+test('only commits outside docs/ count as changes', () => {
+  assert.deepEqual(gitChanges(''), []);
+  assert.equal(gitChanges('abc fix\ndef more\n').length, 2);
+});
+
+test('the frame rate: a drop over 7% against last night is named', () => {
+  const now = benchRows('# card\nview,fps,frame_ms\nisland,250,4\nfair-sea,400,2.5\n');
+  assert.deepEqual(now, { island: 250, 'fair-sea': 400 });
+  assert.deepEqual(benchDrops(now, { island: 300, 'fair-sea': 410 }).map((d) => d.view), ['island']);
+});
+
+test('the report: failures first, films beside last night, a summary line', () => {
+  const home = mkdtempSync(path.join(tmpdir(), 'nightly-'));
+  const last = path.join(home, '2026-11-22'), out = path.join(home, '2026-11-23');
+  for (const d of [last, out]) { mkdirSync(path.join(d, 'guards'), { recursive: true }); mkdirSync(path.join(d, 'films'), { recursive: true }); }
+  writeFileSync(path.join(last, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', pass: true, value: 0.01 }] }));
+  writeFileSync(path.join(out, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', task: 'B241', pass: false, value: 0.2, max: 0.03, unit: 'm', film: path.join(out, 'guards', 'body', 'x.mp4') }, { name: 'walk', pass: true, value: 0.9, min: 0.85 }] }));
+  writeFileSync(path.join(last, 'films', 'stops.json'), JSON.stringify([{ name: 'rowing', eyes: 'rowing-eyes.mp4', beside: 'rowing-beside.mp4' }]));
+  writeFileSync(path.join(out, 'films', 'stops.json'), JSON.stringify([{ name: 'rowing', eyes: 'rowing-eyes.mp4', beside: 'rowing-beside.mp4' }]));
+  mkdirSync(path.join(out, 'net', 'moored'), { recursive: true });
+  writeFileSync(path.join(out, 'net', 'moored', 'host.log'), 'NullReferenceException: boom\n  at Sailor.Update ()\n');
+  writeFileSync(path.join(out, 'guards.log'), 'NullReferenceException: only the tool saying so\n');
+  const r = report({ out, before: last, night: '2026-11-23', tip: 'abcdef123', commits: 'abc fix', steps: { build: { code: 0, minutes: 5 }, 'net-moored': { code: 1, minutes: 2 } }, minutes: 80 });
+  assert.match(r.html, /guard body \(B241\), broken since last night/);
+  assert.match(r.html, /\.\.\/2026-11-22\/films\/rowing-eyes\.mp4/);
+  assert.match(r.html, /two players, moored: did not agree/);
+  assert.match(r.html, /1 errors of ours in the logs/);
+  assert.ok(r.html.indexOf('What failed') < r.html.indexOf('Guards'));
+  const line = summaryLine(r.night, out);
+  assert.match(line, /^- 2026-11-23 at abcdef1, 80 min: \d+ failures; guards 1\/2 \(failed: body\)/);
+});
+
+test("the scheduler's command file carries the PATH and appends to the log", () => {
+  const c = cmdFile({ node: 'C:\\node\\node.exe', script: 'C:\\N\\boatgame\\tools\\nightly.mjs', home: 'C:\\N', pathEnv: 'C:\\a;C:\\b' });
+  assert.match(c, /set "PATH=C:\\a;C:\\b"/);
+  assert.match(c, /"C:\\node\\node.exe" "C:\\N\\boatgame\\tools\\nightly.mjs" --home "C:\\N" >> "C:\\N\\scheduler.log" 2>&1/);
+});
+
+test('the frame rate held to the kept lines, not to last night, and the golden views not approved named (T55)', () => {
+  const lines = { size: '2560x1440', views: { island: 158, 'fair-sea': 191 } };
+  assert.deepEqual(lineDrops({ island: 160, 'fair-sea': 171 }, lines).map((d) => d.view), ['fair-sea']);
+  assert.deepEqual(lineDrops({ island: 158 * 0.9 }, lines).map((d) => d.view), ['island']);
+  assert.equal(goldenHeadline([{ name: 'a', pass: true, unapproved: true }, { name: 'b', pass: true, unapproved: true }]), 'golden views 0 of 2 as approved, 2 NOT APPROVED');
+  assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: false }, { name: 'c', pass: true, unapproved: true }]), 'golden views 1 of 3 as approved, 1 NOT APPROVED, moved: b');
+  assert.equal(goldenHeadline([]), 'golden views not taken');
+});
+
+test('a bench that crashed is not held to its lines: each lined view with no row is NOT measured, and a failed bench step says so (T59)', () => {
+  const lines = { size: '2560x1440', views: { 'aboard-fair': 230, 'fair-sea': 189 } };
+  const empty = mkdtempSync(path.join(tmpdir(), 'night-'));
+  const n = nightData({ out: empty, before: null, night: 'n', tip: 'abcdef1234', steps: { bench: { code: 1, minutes: 1 } }, minutes: 5, lines });
+  assert.deepEqual(failures(n), ['frame rate aboard-fair: NOT measured', 'frame rate fair-sea: NOT measured']);
+  assert.match(summaryLine(n, empty), /frame rate NOT measured in 2 views/);
+  writeFileSync(path.join(empty, 'bench.csv'), 'view,fps\naboard-fair,231\nfair-sea,190\n');
+  const crashedLate = nightData({ out: empty, before: null, night: 'n', tip: 'abcdef1234', steps: { bench: { code: 1, minutes: 1 } }, minutes: 5, lines });
+  assert.deepEqual(failures(crashedLate), ['step bench ended 1']);
+  assert.match(summaryLine(crashedLate, empty), /frame rate NOT held: the bench failed/);
+  const held = nightData({ out: empty, before: null, night: 'n', tip: 'abcdef1234', steps: { bench: { code: 0, minutes: 1 } }, minutes: 5, lines });
+  assert.deepEqual(failures(held), []);
+  assert.match(summaryLine(held, empty), /frame rate held to its lines/);
+});
+
+test('after a batch: each check that fails is bisected from where it last passed, and passing ones move up', () => {
+  const n = {
+    steps: { build: { code: 0 }, core: { code: 1 }, tour: { code: 0 }, bench: { code: 0 } },
+    guards: [{ name: 'tied', pass: false, editor: true }, { name: 'arrive', pass: true, build: true }, { name: 'walk', pass: false, editor: true }],
+    golden: [{ name: 'dock', pass: true }],
+    net: { plain: 0, 'plain-three': 1 },
+    drops: [], unmeasured: [],
+  };
+  const checks = checksOf(n);
+  assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['core long', 'guard tied', 'guard walk', 'net plain-three']);
+  assert.equal(checks.find((c) => c.name === 'guard arrive').command, 'node tools/build.mjs && node tools/guards.mjs arrive --no-film');
+  assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/build.mjs && node tools/net.mjs unity/Builds/bisect-net 40 local --three');
+  const { plans, passes } = bisectPlan(checks, { 'guard tied': 'aaaaaaaaaaaa1111', 'core long': 'bbbbbbbbbbbb' }, 'cccccccccccc');
+  assert.equal(plans.find((p) => p.check === 'guard tied').command, 'node tools/stack.mjs bisect aaaaaaaaaa --unity -- node tools/guards.mjs tied --no-film');
+  assert.equal(plans.find((p) => p.check === 'core long').command, 'node tools/stack.mjs bisect bbbbbbbbbb -- dotnet test core --settings core/Tests/long.runsettings');
+  assert.equal(plans.find((p) => p.check === 'guard walk').command, null);
+  assert.match(plans.find((p) => p.check === 'net plain-three').command ?? 'none', /none/);
+  assert.equal(passes['guard tied'], 'aaaaaaaaaaaa1111');
+  assert.equal(passes['guard arrive'], 'cccccccccccc');
+  assert.equal(passes.tour, 'cccccccccccc');
+  assert.match(bisectHtml(plans, (b) => (b ? '3' : 'all')), /never here/);
+  assert.equal(bisectHtml([], () => ''), '<p>Nothing to bisect.</p>');
+});
+
+test('a run that left out two players and the frame rate says so, not that they passed', () => {
+  const n = { night: 'n', tip: 'abcdef0', minutes: 3, guards: [{ name: 'tied', pass: true }], golden: [], net: {}, bench: {}, drops: [], unmeasured: [], errors: [], stops: [], steps: { guards: { code: 0 } }, lines: { views: { a: 1 } } };
+  const line = summaryLine(n, 'out');
+  assert.match(line, /two players not run/);
+  assert.match(line, /frame rate not measured/);
+});

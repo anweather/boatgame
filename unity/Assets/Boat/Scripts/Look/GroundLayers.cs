@@ -1,0 +1,110 @@
+using UnityEngine;
+
+// The ground's layers as numbers (B93), made with an island's ground on its thread: from the heights and the side the
+// weather comes from, how lush each place is (hollows), how dry (ridges, the weather side, the heights), its large soft
+// patches and its bare worn spots from the island's seed. Land.shader reads the map (GroundLayers.hlsl) to colour the
+// grass, and the grass that grows from it takes the same weights.
+public static class GroundLayers
+{
+    public const float HollowReach = 24f, HollowDeep = 2.5f, RidgeHigh = 2.5f, Felt = 0f, FullyFacing = 0.35f;
+    public const float RidgeDries = 0.45f, WeatherDries = 0.4f, HeightDries = 0.25f, HighFrom = 0.4f;
+    public const float PatchWide = 110f, PatchNear = 38f, WornWide = 22f, WornMost = 0.8f;
+
+    public struct Layers
+    {
+        public float lush, dry, patch, worn;
+    }
+
+    public sealed class Map
+    {
+        public Vector2 corner;
+        public float texel;
+        public int width, height;
+        public byte[] rgba;
+
+        public Vector2 Per => new Vector2(1f / (texel * width), 1f / (texel * height));
+
+        public Layers At(Vector2 local)
+        {
+            int i = Mathf.Clamp(Mathf.RoundToInt((local.x - corner.x) / texel - 0.5f), 0, width - 1);
+            int j = Mathf.Clamp(Mathf.RoundToInt((local.y - corner.y) / texel - 0.5f), 0, height - 1);
+            int k = (j * width + i) * 4;
+            return new Layers { lush = rgba[k] / 255f, dry = rgba[k + 1] / 255f, patch = rgba[k + 2] / 255f, worn = rgba[k + 3] / 255f };
+        }
+    }
+
+    public static Vector2 WeatherFrom(int worldSeed) => -WeatherCells.Steering(worldSeed);
+
+    public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed)
+    {
+        var ground = new float[n * n];
+        float top = 0f;
+        for (int k = 0; k < ground.Length; k++)
+        {
+            ground[k] = Mathf.Max(heights[k], 0f);
+            top = Mathf.Max(top, ground[k]);
+        }
+        int reach = Mathf.Max(1, Mathf.RoundToInt(HollowReach * 0.5f / step));
+        var around = Blur(Blur(ground, n, reach), n, reach);
+        var from = weatherFrom.normalized;
+        var wide = new Vector2(Seeded.Unit(seed, 1) * 1000f, Seeded.Unit(seed, 2) * 1000f);
+        var near = new Vector2(Seeded.Unit(seed, 3) * 1000f, Seeded.Unit(seed, 4) * 1000f);
+        var bare = new Vector2(Seeded.Unit(seed, 5) * 1000f, Seeded.Unit(seed, 6) * 1000f);
+        var map = new Map { corner = new Vector2(-half - step * 0.5f, -half - step * 0.5f), texel = step, width = n, height = n, rgba = new byte[n * n * 4] };
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                int k = j * n + i;
+                var at = new Vector2(-half + i * step, -half + j * step);
+                float h = ground[k];
+                int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
+                var downhill = -new Vector2((around[j * n + r] - around[j * n + l]) / ((r - l) * step), (around[u * n + i] - around[d * n + i]) / ((u - d) * step));
+                float lush = Smooth(0f, HollowDeep, around[k] - h);
+                float ridge = Smooth(0f, RidgeHigh, h - around[k]);
+                float facing = Smooth(Felt, FullyFacing, Vector2.Dot(downhill, from));
+                float high = top > 0f ? Smooth(HighFrom, 1f, h / top) : 0f;
+                float dry = Mathf.Clamp01(RidgeDries * ridge + WeatherDries * facing + HeightDries * high);
+                float patch = Mathf.Clamp01(0.5f + IslandPlan.Noise(at / PatchWide + wide) * 1.1f + IslandPlan.Noise(at / PatchNear + near) * 0.6f);
+                float worn = Smooth(0.12f, 0.32f, IslandPlan.Noise(at / WornWide + bare)) * Smooth(0.2f, 0.6f, dry) * WornMost;
+                map.rgba[k * 4] = Byte(lush);
+                map.rgba[k * 4 + 1] = Byte(dry);
+                map.rgba[k * 4 + 2] = Byte(patch);
+                map.rgba[k * 4 + 3] = Byte(worn);
+            }
+        return map;
+    }
+
+    static float[] Blur(float[] from, int n, int reach)
+    {
+        var across = new float[n * n];
+        var sums = new float[n + 1];
+        for (int j = 0; j < n; j++)
+        {
+            for (int i = 0; i < n; i++) sums[i + 1] = sums[i] + from[j * n + i];
+            for (int i = 0; i < n; i++)
+            {
+                int a = Mathf.Max(i - reach, 0), b = Mathf.Min(i + reach, n - 1);
+                across[j * n + i] = (sums[b + 1] - sums[a]) / (b - a + 1);
+            }
+        }
+        var both = new float[n * n];
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++) sums[j + 1] = sums[j] + across[j * n + i];
+            for (int j = 0; j < n; j++)
+            {
+                int a = Mathf.Max(j - reach, 0), b = Mathf.Min(j + reach, n - 1);
+                both[j * n + i] = (sums[b + 1] - sums[a]) / (b - a + 1);
+            }
+        }
+        return both;
+    }
+
+    static byte Byte(float x) => (byte)Mathf.RoundToInt(Mathf.Clamp01(x) * 255f);
+
+    static float Smooth(float a, float b, float x)
+    {
+        float t = Mathf.Clamp01((x - a) / (b - a));
+        return t * t * (3f - 2f * t);
+    }
+}

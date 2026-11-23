@@ -1,0 +1,12 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# The forest island's tall forest (B150): under the canopy in the valley 15 m from the stream (the ground 7 m up),
+# looking up the valley and up into the crowns; at the forest's edge from the cove's landing; from the sea 450 m off
+# the cove and 1 km off the island's middle (inside the 1.2 km where the island itself is drawn); by day in dry air,
+# and under the canopy in the afternoon sun.
+under-day        2400  11   2692  8.7  5970  141  8    70  humidity=0.25
+under-up         2400  11   2692  8.7  5970  141  45   70  humidity=0.25
+under-afternoon  2400  15.5 2692  8.7  5970  141  8    70  humidity=0.25
+edge-day         2400  11   2623  2.7  5968  116  8    70  humidity=0.25
+sea-450-day      2400  11   2537  3    6409  169  6    60  humidity=0.25
+sea-1km-day      2400  11   2600  3    6800  175  4    60  humidity=0.25
+sea-1km-damp     2400  11   2600  3    6800  175  4    60  humidity=0.75

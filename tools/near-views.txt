@@ -1,0 +1,7 @@
+# Near things before and after a far change (F05): the raft from its own stern, near only (layer=near: the boats within
+# 40 m on grey) and whole, and the dock and the village's huts about 100 m off, for views.mjs compare to show that
+# nothing near moved. Taken by the built game: node tools/views.mjs tools/near-views.txt <folder>.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+raft-near      12  deck  bow      -8  60  layer=near   -  -
+raft-whole     12  deck  bow      -8  60  -            -  -
+village-100m   12  dock  village  -3  60  -            -  -

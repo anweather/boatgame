@@ -2,15 +2,15 @@
 
 **Question:** is making a map fun as a main goal?
 
-**Players:** a **keeper** and 1 to 4 explorers.
+**Players:** a **chart holder** and 1 to 4 explorers.
 
-**You need:** the keeper's **true island** on hex paper; for the explorers,
+**You need:** the chart holder's **true island** on hex paper; for the explorers,
 plain or squared paper (not the hex grid, so they must measure), a ruler, a
 pencil, and a compass rose drawn on a card.
 
 ## The true island
 
-The keeper draws an island about 16 × 12 hexes before play, and fixes it:
+The chart holder draws an island about 16 × 12 hexes before play, and fixes it:
 
 - **Coast:** beach, cliff or rocks on each coastal hex.
 - **Height:** hills and peaks, each with a height of 1 to 3.
@@ -26,11 +26,13 @@ Explorers move together or split up. Each turn, each explorer either walks or
 looks.
 
 - **Walk:** say a direction (one of the six sides) and a distance. Walking is
-  1 hex per turn; going up a hill costs 2 turns per height. The keeper moves
-  you on the true island and tells you what you reach ("the beach ends at a
-  cliff"). You draw it from what you think your distance and direction were.
-- **Look:** the keeper names everything you can see, with its bearing (to the
-  nearest side) and near, middle or far (2 or less, 3 to 5, 6 or more).
+  1 hex per turn; going up a hill costs 2 turns per height. The chart holder
+  moves you on the true island and tells you what you reach ("the beach ends
+  at a cliff"). You draw it from what you think your distance and direction
+  were.
+- **Look:** the chart holder names everything you can see, with its bearing
+  (to the nearest side) and near, middle or far (2 or less, 3 to 5, 6 or
+  more).
 
 | Where you stand | What you see |
 |---|---|
@@ -43,7 +45,7 @@ are where they cross.
 
 A day is 12 turns. The explorers have **3 days**, then they sail.
 
-## Signs worth finding
+## Warning signs worth finding
 
 - Green valleys and birds lead to fresh water.
 - White water off a beach is a reef; a darker break in it is the gap.
@@ -51,8 +53,8 @@ A day is 12 turns. The explorers have **3 days**, then they sail.
 
 ## Scoring
 
-At the end, the keeper lays the true island (traced onto thin paper) over the
-explorers' chart, matching two landmarks.
+At the end, the chart holder lays the true island (traced onto thin paper)
+over the explorers' chart, matching two landmarks.
 
 - Count the coastal hexes drawn within 1 hex of the true coast.
 - Count the landmarks drawn within 1 hex of their true place.

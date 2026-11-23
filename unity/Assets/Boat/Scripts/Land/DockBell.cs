@@ -1,0 +1,76 @@
+using UnityEngine;
+
+// The bell at the village dock's end (B255): struck with an empty hand (look at it, close a hand: D7), it brings a new raft alongside the berth by the dock's head, tied to the berth's post (OwnRafts.Strike), when the berth is empty; while a raft lies there it sounds flat and brings nothing. The host (or a lone player) decides; a crew member's stroke goes to the host (NetWorld.StrikeRpc) and every machine hears the bell (NetWorld.BellRungRpc). Its look is the building kit's (D18): a post, a crossbar and a hanging wooden bell.
+public class DockBell : MonoBehaviour
+{
+    public const float Reach = 1.6f, Round = 0.35f, BellLevel = 0.7f;
+
+    public static DockBell Instance { get; private set; }
+
+    public Vector3 Bell { get; set; }
+
+    bool pointed, wasClosed;
+
+    public int Rung { get; private set; }
+    public int Flat { get; private set; }
+
+    void OnEnable() => Instance = this;
+
+    void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    bool LookedAt(Transform eye, float reach)
+    {
+        var to = Bell - eye.position;
+        float t = Vector3.Dot(to, eye.forward);
+        if (t < 0f || t > reach) return false;
+        return (eye.position + eye.forward * t - Bell).magnitude < Round;
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("DockBell.Update");
+        var s = Crews.Here;
+        if (pointed && s != null) s.LooseAt = null;
+        pointed = false;
+        var cam = Camera.main;
+        if (s == null || cam == null) return;
+        bool afoot = !s.Aboard && !s.Hanging && !s.Diving && !s.Swimming;
+        bool empty = s.HandsEmpty;
+        bool closed = s.HandClosed;
+        if (afoot && empty && LookedAt(cam.transform, s.ArmsReach + Reach))
+        {
+            s.LooseAt = Bell;
+            pointed = true;
+            if (closed && !wasClosed) Strike();
+        }
+        wasClosed = closed;
+    }
+
+    public void Strike()
+    {
+        if (Shared.Crew)
+        {
+            Shared.Send.Strike();
+            return;
+        }
+        StruckHere();
+    }
+
+    public void StruckHere()
+    {
+        bool brought = OwnRafts.Instance != null && OwnRafts.Instance.Strike() != null;
+        if (Shared.Together) Shared.Send.BellRung(brought);
+        else Sound(brought);
+    }
+
+    public void Sound(bool brought)
+    {
+        if (brought) Rung++;
+        else Flat++;
+        Sounds.Once(brought ? "Bell: rung" : "Bell: flat", Bell, BellLevel, 1f, 3f, 150f);
+        Debug.Log(brought ? "BELL rung: a raft comes to the berth" : "BELL flat: the berth is taken");
+    }
+}

@@ -1,0 +1,383 @@
+# Working the backlog unattended
+
+For an agent (or a person) taking tasks from the backlog (`docs/backlog/tasks.json`; `node tools/backlog.mjs next`) with nobody
+to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
+`docs/HANDOFF.md`, then the spec of the task and the topic files in
+`unity/docs/` it touches.
+
+## Who does what (the user, 2026-11-16)
+
+- **The curator** (the user's own session, on Fable) keeps the backlog: which
+  tasks are in it and in what order, each task's spec and its "Done when",
+  the questions that are the user's, and the roadmap. It starts a builder
+  for one task at a time, and when the builder is done it reads the log
+  entry and the diff, checks the numbers against the spec, and says to the
+  user what was proved and what waits on them. **It does not build.**
+- **The builder** (an agent on Opus, started by the curator for one task)
+  builds that task as this file says, proves it, merges it or marks it
+  `Blocked`, and writes its log entry. **It does not change a spec's goal,
+  the order, or any row but its own task's**; what it finds goes in the
+  log under "Found on the way" and the curator makes the rows.
+- **The user** judges what needs eyes, ears and hands, and answers the
+  questions.
+
+## Two builders, two machines (the user, 2026-11-17)
+
+The PC and the Mac each have a builder working through the backlog at the
+same time, each with its own Unity Editor, both merging into
+`u1-sailing-test`. A task's `lane` in `tasks.json` says which machine
+builds it (none: either).
+
+- **Take a task** with `node tools/backlog.mjs take pc` (or `mac`): it marks
+  the first task your machine can start as `doing`, by you. Commit that
+  one change and push it to `u1-sailing-test` at once, before any work,
+  so the other builder sees it. If the push is refused, pull, and take
+  again.
+- **Your machine's numbers are your own.** The scripted run repeats
+  exactly on each machine but the two machines differ from each other.
+  Judge your change against a run made on your machine, from the tip you
+  branched from, at the start of your task; keep that run. The kept files
+  are `tools/tour.txt` and `tools/tour-quick.txt` (the PC's) and
+  `tools/tour.mac.txt` and `tools/tour-quick.mac.txt` (the Mac's): write
+  only your own machine's. `tools/tour.mjs` (and `tools/tour-editor.mjs`)
+  picks the machine's file by itself (`tools/lib/machine.mjs`).
+- **Before you merge:** `git fetch`, rebase your task branch onto the tip
+  of `u1-sailing-test`, and if the other builder's work came in under you,
+  compile and run the tests again (and the quick scripted run if game
+  code came in). Then fast-forward and push. If the push is refused, the
+  other builder got there first: fetch, rebase, check, push again.
+- **Conflicts in the made files:** `docs/BACKLOG.md` is made from
+  `tasks.json`: resolve it with `node tools/backlog.mjs render`. In
+  `docs/backlog/LOG.md` keep both entries. In `tasks.json` keep both
+  builders' changes (one task a line). The scene
+  (`unity/Assets/Boat/Scenes/SailingTest.unity`) is made by the builder
+  script: resolve it by rebuilding it (`node tools/compile.mjs build`).
+- **When your task is done or blocked, take the next.** Stop when
+  `take` says nothing can be started, or when the same kind of failure
+  has blocked two tasks in a row.
+- **A second builder on the PC (T07):** the PC has a second clone,
+  `C:\Users\Andrew\Development\boatgame-2`, with its own Editor (open it
+  from that folder by its full path: `unity open "<the clone>\unity"`; the
+  `unity` command and the tools find the Editor by the folder they are run
+  in), its own `Library` and its own build. Its builder takes with
+  `node tools/backlog.mjs take pc2`: the first startable `pc` task not in
+  hand, marked `by pc2`; the first clone's builder takes with `take pc`.
+  Work only in your own clone: never run git, `unity` or a tool in the
+  other's folder, and stop only your own Editor (by the pid `unity status`
+  shows for your project, never by name). The two clones are one machine:
+  they share the PC's kept files (`tools/tour.txt`, `tools/tour-quick.txt`),
+  and the scripted run's hash is the same from both on one commit. Copy the
+  robot figure (`unity/Assets/Starter Assets`, not in git) into a new clone
+  before its first import, or the scripted run's body lines differ. The
+  clones also share the graphics card, the save folder and the settings, so
+  every tool that measures frame times or takes pictures, or sets the save
+  folder aside, takes the **graphics lock** first (`tools/CLAUDE.md`): the
+  second waits, saying for whom, and goes on when the first is done.
+  Compiling, the tests and an import are not locked: a measurement made
+  while the other clone compiles or imports can be slower; run it again if
+  it breaks the 7% rule.
+- **Never run git commands that move files under an open Editor**
+  (`stash`, `checkout` of another branch, `rebase`) while it is in Play
+  mode or mid-import: wait for `unity status` to say ready, and rebuild
+  the scene after if the scene file changed.
+
+## Without Unity (T08)
+
+The weather, the storms, the sea's waves, the pace and the islands' plan
+build and test with .NET alone (`core/`, the glossary's **core**): a
+machine with .NET 8 or later and git but no Unity can work on them.
+
+- `dotnet test core` builds the game's own files from `unity/Assets/`
+  (linked, not copied) with stand-ins for Unity's maths (`core/UnityMath/`),
+  and runs the Editor's pure tests (storms, weather, islands) and checks the
+  Editor's own answers (`core/Tests/editor-numbers.txt`).
+- **The long ones (T17):** a test or class marked `[Category("Long")]` (and the slow questions in
+  `EditorNumbersTests`' `LongQuestions`) is skipped by the plain `dotnet test core`
+  (`core/Tests/default.runsettings`; about 4 minutes on the Mac since T39, one test after another), and run alone by
+  `dotnet test core --settings core/Tests/long.runsettings` (about 28 minutes on the Mac). Mark a new core test
+  long when it takes over about 5 s, or when its class's shared tables do; never weaken one to make
+  it fast. The Editor's runner (`tools/tests.cs`) ignores the category and runs every test.
+- Tests print with `TestContext.Out?.WriteLine`; `node tools/lint.mjs` fails `TestContext.WriteLine(`
+  in a test file (it throws in the Editor's runner).
+- `node tools/weather.mjs ... --core` prints the weather's tables (`storms`,
+  `home`, `waves`, `script`, the weather ahead) from the .NET build.
+- `node tools/sailing.mjs` (T16) sails the core's raft on the core's sea: the first crossing as the
+  scripted run sails it, a calm's coasting (B87), the swell's feel and way (H02, B112), each set beside
+  the Unity run's (`tools/CLAUDE.md`).
+- **It is still checked in the Editor before a merge.** A change to that
+  code is compiled and tested in the Editor and, if it changes the numbers,
+  the kept answers are written again from the Editor (`node
+  tools/weather.mjs kept`) and committed; `weather.mjs ... --both` says
+  where the two differ. Anything that needs the engine (the sea as it is in
+  play, the hulls, the sky's look, the scripted run) needs a Unity machine.
+
+### Merging branches built without Unity, in a batch (the user, 2026-11-18)
+
+Cloud and core builders push `claude/<id>-...` or `task/<id>-...` branches and never merge. A Unity
+machine merges them **as a batch**: put every waiting branch onto the tip together (rebase or merge each
+in, resolving conflicts), then run the checks **once** on the whole: compile, EditMode tests, `dotnet
+test core` and its long ones (`dotnet test core --settings core/Tests/long.runsettings`), lint, the quick scripted run (and the full run and two players when any of them touches
+play). If all pass, push the lot. If something fails, **bisect**: drop half the branches, check again,
+and so on until the one at fault is found; merge the rest and hand that one back to the curator. A batch
+waits for no new branch once its checks have started. A failure the merger can fix in a line or two (a
+test that fails only in the Editor's runner, a csproj listing) is fixed in its own commit, not bisected.
+Core tests print with `TestContext.Out?.WriteLine`, never `TestContext.WriteLine` (it throws in the
+Editor's runner, `tools/tests.cs`, but passes in `dotnet test`; `node tools/lint.mjs` fails it).
+
+### Unity tasks in a batch too (the user, 2026-11-20: "merge multiple things then bisect if we regress")
+
+A Unity builder given several tasks builds each on its own branch with its own proof (its **Done when**, the
+tests of the classes it touches, its pictures and its frame rate), but runs the heavy layers **once for the
+batch**, not once per task: stack the finished tasks one commit (or merge) each onto the tip, then run the
+full EditMode suite, `dotnet test core` and its long set, the quick and full scripted runs and two players on
+the whole. All pass: push the lot and set each done. A regression: **bisect** over the stacked tasks
+(`git bisect` with the check that failed, or drop half and check again) until the task at fault is found;
+push the tasks before it, fix that one or hand it back, and go on. Each task keeps its own commit and its
+own LOG.md entry, so a later bisect lands on one task. A rebase over another machine's merge before the
+batch's checks costs nothing extra; one after them needs only compile and the quick run unless game code
+came in.
+
+## Rules from the audit (the user, 2026-11-22)
+
+The audit (`docs/studies/audit-2026-11-22/report.md`) found that nothing looked at the built game's picture, and
+that faults were closed without having been seen. From now:
+
+1. **Seen wrong first.** A playtest fault is shown, in a build, before its fix is done: the picture, the film or
+   the failing number goes in the log. A fault that cannot be shown is `Blocked` with what was tried, never `Done`.
+2. **A look measure fails on the old code first.** A task that changes how something looks gives the number before
+   and after, from a measure that failed before.
+3. **Looks are judged from the build.** Pictures for a "Done when" come from the built game
+   (`node tools/views.mjs`, T52), not the Editor's Play mode.
+4. **Each task names its layer** (near, middle, far, sky; `tools/layers.txt`, D20). `node tools/layers.mjs` says
+   which layers a branch touches and their checks. A task whose spec names one layer and whose changes touch
+   another stops and says so.
+5. **The sea and the horizon are drawn from the world, never from the screen** (D20). Only the near-water part of
+   the sea may read the screen. One writer for each shader global.
+6. **No new look of the sea or the sky** is built until the far field has its one owner (F06 done).
+7. **"Not proved" is the curator's to close:** each such line becomes a task or is struck by the user at the end
+   of the batch.
+8. **The scripted run's kept answers and the frame rate's lines move only by the curator's commit**, never in the
+   task that moved them: the builder says what moved and why.
+9. **A release:** build, then the guards, the golden views and the horizon set on that build, then the tag.
+
+## Before you start
+
+- **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is
+  driven through the `unity` CLI against the open Editor; there is no
+  headless path. If `unity status` does not answer, stop and say so in
+  `docs/backlog/LOG.md`: nothing else can be done.
+- **One agent at a time in a clone.** Each clone has one Editor and one build folder; the PC has two clones (above).
+- `git status` is clean and you are on `u1-sailing-test`, up to date.
+- Run the baseline once and keep its output: the tests (`node tools/tests.mjs`), the scripted run (`tools/tour.mjs`),
+  `tools/build.mjs`, `tools/net.mjs <folder> 30`. If the baseline itself
+  fails, fix that first or stop: do not build on a broken base.
+
+## Sizes, from what tasks have taken (the curator, 2026-11-21)
+
+Measured over the batches of 2026-11-21 (seven PC batches, about 35 tasks; the Mac's alongside):
+
+- **S**: about 20 to 30 minutes of a builder's time, with its share of the batch's checks. Five make a batch of
+  about two hours. One look or one rule changed, one tool fixed, one bug found and mended. Most playtest fixes
+  were S.
+- **M**: about 60 to 120 minutes. A new system with its plan in the core and its drawing in Unity (the soft sand,
+  the hands in the sand, the building kit, a forest of new kinds), or a change that touches the network and the
+  save. One or two in a batch, with S tasks round them.
+- **L**: more than a batch. Split it into S and M tasks before it is `ready`; an L row is a marker for later.
+
+A builder that finds a task bigger than its size says so in the log, and the curator resizes or splits it.
+
+A `ready` row whose spec is days old was found on an older tip: reproduce it first, and if it no longer happens
+close it with the proof (the picture or the number) rather than building a fix.
+
+## The order
+
+Take the `Ready` rows in the order `docs/ROADMAP.md` gives ("the first
+batch": M1, then M2). A task that needs another (the tracker's "Needs") waits
+until that one is `Done`; if that one is `Blocked`, skip both. Skip `Decide`, `Blocked` and `Later` rows: do not answer the user's
+questions for them. A spec "written to the recommended answer" is for after
+the user has said yes.
+
+## One task
+
+1. `node tools/backlog.mjs set <id> doing` (it rewrites `docs/BACKLOG.md`; never edit that file by hand).
+2. Branch from the tip of `u1-sailing-test`: `task/B07-the-storm-looks-it`.
+3. Build what the spec's **Build** says, inside its **Not in this task**.
+4. Prove every line of **Done when**, with the commands it names. Keep the
+   outputs.
+5. Run the check layers your change touches ("The checks, in layers", below), and say which in
+   the log. Commit your machine's new kept file of the scripted run if you ran it (`tools/tour.txt` on the
+   PC, `tools/tour.mac.txt` on the Mac).
+6. Update the docs the change touches: the topic file in `unity/docs/` (where
+   things are, how to check them; `unity/CLAUDE.md` is only the map), `docs/GLOSSARY.md` for a new word, the ADR's "As
+   built" if a decision's state changed, `docs/HANDOFF.md`'s "What is built".
+7. Commit on the task's branch, in the repository's style (a sentence saying
+   what the game now does), with the trailers the session gives.
+8. **If every check passed:** merge into `u1-sailing-test` (fast-forward),
+   push, `node tools/backlog.mjs set <id> done`.
+   **If not, after an honest try:** push the branch as it is, mark the row
+   `Blocked`, and do not merge. Go on to the next task from a clean
+   `u1-sailing-test`.
+9. Add an entry to `docs/backlog/LOG.md` (below).
+
+## The batch's regression test (the user, 2026-11-22: "Swiss cheese. Large changes in batches. Regression test the batch. Bisect to find regressions.")
+
+This is the rule now; where the table under "The checks, in layers" below says otherwise, this wins. A batch's
+checks had grown to over an hour (the long core set, every guard, two players, three rounds of frame rate), and
+the slow ones caught nothing a batch needed to know before it merged. The layers still all exist; what changes is
+**when** each runs.
+
+**1. Each task, while it is built:** its own "Done when", the tests of what it touches, lint. Nothing slow.
+
+**2. The batch, before it merges: the regression test, about 15 minutes.** Stack the tasks, then once on the lot:
+
+| Always | Takes |
+|---|---|
+| lint, compile, the Editor's tests (`tests.mjs`), the tools' tests | about 3 min |
+| `dotnet test core` (not its long set) | about 4 min |
+| the quick scripted run (`tour.mjs quick`) | under 2 min |
+
+| By the layers the batch touches (`node tools/layers.mjs <base>` names them) | Takes |
+|---|---|
+| far or sky: the horizon set and its rules (`views.mjs tools/horizon-views.txt`, `guards.mjs horizon-black horizon-flat horizon-haze horizon-near horizon-block`), and one round of the sea views' frame rate | about 8 min |
+| middle: the golden views (`golden.mjs take`, `compare`) | about 2 min |
+| near: the `body` and `hands` guards | about 4 min |
+| the network, saves, startup, the scene's builder, a new MonoBehaviour or asset: build and two players | 5 to 10 min |
+| the weather, storms, fog, calms, the path: the core's long set, the classes touched only (`--filter`) | minutes |
+
+Frame rate is one round against the kept lines; three rounds (`bench.mjs --rounds 3`) only for a view that lands
+within 7% under its line. A check that fails at random is not run again and again: say so in the log, name its
+task, go on.
+
+**3. All pass: push.** A regression: **bisect** over the stacked tasks with the check that failed (`node
+tools/stack.mjs bisect <base> [--unity] -- <the check>`), push the tasks before the one at fault, fix that one if it
+is a line or two, else push its branch and mark it blocked.
+
+**4. After the merge, off the builder's clock: the slow set.** The core's whole long set, every guard, the full
+scripted run, two and three players, the playthrough's films, three rounds of frame rate and every picture run in
+the nightly's own clone (`node tools/nightly.mjs`, T42; after each batch as well as at 03:00 once T64 is in). It
+names the range of commits since its last pass. A failure there is a regression in a merged batch: the curator
+starts a bisect over that range the same hour, and the task at fault is fixed or backed out before new work is
+stacked on it.
+
+**5. A release** runs the slow set on the release build before the tag (rule 9 of the audit's rules).
+
+**Batches may be large.** A big change goes in as several tasks in one batch; the regression test is run on the
+batch, never once a task.
+
+**An independent review** (a reader that did not build it) follows a batch that changes the structure of the sea
+or the sky, and the first task of a new kind of thing; it reads beside the next batch and blocks nothing.
+
+## The checks, in layers (the user, 2026-11-17)
+
+No single check catches everything, and running every check on every task
+cost half of each task's time. The checks are layers, like slices of Swiss
+cheese: each has holes, and a fault has to get through every layer the
+change passes to reach the user. Run the layers that cover what your
+change touches; the table says which. Say in the log which layers you ran
+("Layers:"), and why any you skipped did not apply.
+
+| Layer | Takes | Catches | Run it when |
+|---|---|---|---|
+| Lint (`node tools/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test, Unity touched in a component's field initializer | always (the commit hook runs it) |
+| Compile and EditMode tests (`compile.mjs`, `tests.mjs --quiet`) | compile 1 to 2 min; the tests under a minute on the PC (`--all` about 13) | broken code, broken rules of the world | any C# or shader change: while working `tests.mjs --only` the classes touched; before a merge (or once for a batch) `tests.mjs`, the classes only Unity can run (T21) |
+| The core tests (`dotnet test core`) | about 4 min on the Mac (T39); the long ones (`--settings core/Tests/long.runsettings`) about 28 min there | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge |
+| Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |
+| Sailing's quick run without Unity (`node tools/sailing.mjs`, T16) | about 1.5 min on 4 cores, no Unity | sailing that got worse before an Editor is opened: the first crossing's time, speed and gust, a calm's coasting, the swell's roll and pitch by heading and the raft's way in it, each beside the Unity run's | any change to the boats, the hulls, the sea's waves or the starting wind; on a cloud builder it stands where the quick scripted run cannot; within 15% of the Unity run's times and speeds is the mark, but for two scenes named by T20 (measured again on 2026-11-21): the calm's coasting (Unity's is the glass skip point's own sea, a 1.56 m swell whose to and fro floors its tail, the core's the scripted run's 1.29 m swell: 10 to 40 s over by 29 to 55%, the first 10 s and the last 20 within 15%) and the way before the wind (Unity's raft now makes 0.89 to 0.97 m/s down the wind and ends 31 to 37 degrees off it, where B112 measured 1.09 to 1.01; the core's 1.05 to 1.13 and 3 to 21 degrees: over by 15 to 27%, the cause in Unity not found). The table marks those lines "named (T20)". Not a stand-in for the Unity run: no land, dock or players' feet |
+| The quick scripted run (`tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04) |
+| The full scripted run (`tour.mjs`) | about 3 min | the scenes the quick run leaves out (storms, swimming, washed up, the woven sail) | the change touches one of those scenes, or the quick run moved; and as every task's starting baseline, which catches what the task before it let through |
+| Build and two players (`build.mjs`, `net.mjs <folder> 30`) | 5 to 10 min | a build that will not start, two machines that disagree, saves | the change touches playing together, saves, settings, startup, the scene's builder, or adds a MonoBehaviour or an asset; and when no merge on your machine has run it in the last three merged tasks (the log's "Layers:" lines say) |
+| The guards (`guards.mjs`, T44) | about 25 min | a playtest problem come back; a proof a task once made that no longer holds | once a batch, and every night (T42); while working, the guards of what the task touches (`guards.mjs walk jump`) |
+| The golden views (`golden.mjs take`, then `compare`, T43) | about 5 min | a look that changed: the horizon, the fog, the light, a palm | once a batch, and every night; a view that moved goes in the log with its compare picture |
+| Frame rate (`bench.mjs`) | 1 to 2 min a view | a slower frame | the change touches drawing or work done every frame: the views it touches, once; three times only if the first is within 7% of the line (the median of three may not be more than 7% below the tip's, nor any view more than 7% under its kept line, `tools/bench-lines.txt`, T55) |
+| The spec's own "Done when" | varies | whether the task does what was asked | always |
+| Eyes and ears (pictures, recordings) | the user | how it looks and sounds | when the spec asks; never a reason to skip the numbers |
+
+**A playtest problem is done only with its guard (the user, 2026-11-22, T44).** Each problem the user finds in a
+playtest becomes a guard in `tools/guards/` (`tools/CLAUDE.md`, "Guards"): a number with a limit that fails while the
+problem is there. The guard is written first (it may come in its own commit, failing), and the task that fixes the
+problem is `done` only when its guard passes and is in the set. The nightly run (T42) runs every guard against the
+tip; a guard that breaks becomes a task the next morning.
+
+**What runs where (T21):** `tests.mjs` runs by default only the Editor's test classes the core does not build
+(`core/Tests/Tests.csproj` names those, so a file moved into the core leaves the Editor's run by itself), and no
+`[Category("Long")]` test; `dotnet test core` runs the rest, and its long set (`--settings
+core/Tests/long.runsettings`) runs the long ones, once before a merge (not again after a rebase that brought
+nothing they cover). `tests.mjs --all` runs every class and long test in the Editor, as before T21: for a change to
+the Editor's own maths (`core/UnityMath/` against Unity's), or when in doubt. `tests.mjs --only A,B` runs the
+classes named. A batch's regression is found with `node tools/stack.mjs bisect <base> [--unity] -- <the check>`.
+
+After rebasing over another builder's merge: compile and the tests again,
+and the quick scripted run if game code came in.
+
+## The nightly run (T42, the user, 2026-11-22)
+
+At 03:00 the PC builds the tip in its own clone (`C:\Users\Andrew\Nightly\boatgame`) and runs the guards, a filmed
+playthrough of the problem areas, the golden views, two players, the frame rate and the logs' errors, when the tip
+has changed outside `docs/` since the last night (`tools/CLAUDE.md`, "The nightly run"). It never touches a builder's
+clone; it waits up to an hour for the graphics lock and otherwise skips the night, saying so in
+`C:\Users\Andrew\Nightly\summary.md`. Builders: leave nothing holding the lock overnight.
+
+**What to do with a failure (the curator, each morning):** read the summary's last line. For each failure in the
+night's `index.html` (what failed is first): a guard that broke since last night names its task, so reopen that task
+or make a new one with the guard's number and film; a guard that fails as it did (a problem not yet fixed) needs
+nothing; a golden view that moved is shown to the user beside its approved picture, and is either a task or, if the
+user likes it, approved (`golden.mjs approve <view>`); two players not agreeing, a frame rate down over 7% (one round:
+measure again before believing it) or an error of ours in a log is a task. Send the user the failing stops' films.
+
+## The log
+
+`docs/backlog/LOG.md`, newest last, one entry a task:
+
+```
+## B07 The storm looks like a storm (2026-11-16, Done)
+- Did: three sentences.
+- Proved: each "Done when" line and the number or file that shows it.
+- Layers: the check layers run, and why any skipped did not apply.
+- Not proved: what only a person can judge, and where the pictures are.
+- Found on the way: anything broken or surprising outside the task (do not fix
+  it in this task unless it blocks; add a row to the tracker instead).
+- For the user: questions, in one line each.
+```
+
+Pictures for the user to judge go in `docs/backlog/pictures/<task>/` (small
+jpgs or one contact sheet from `tools/sheet.py`; not more than 2 MB a task).
+
+## What you may not do
+
+- **Publish a release** (`tools/release.sh`), or push to `main`.
+- **Decide a question that is the user's** (the roadmap's Q1 to Q8, or
+  anything a spec marks "the user's"). Build the recommended answer only
+  where the spec says to, behind one number or flag, and say so in the log.
+- **Break the project's rules** (`CLAUDE.md`): no chance (D2: nothing random
+  in play; particles and such take a fixed seed), no combat (D5), no new
+  button for a new job (D7: move, look, jump and two hands), no words on the
+  screen outside the menu and the debug panel, the glossary's words, LF line
+  endings, scenes built by the builder and never by hand.
+- **Add a package, an asset pack or a dependency** without the spec saying so.
+- **Delete or rewrite what you did not need to.** Other tasks build on it.
+- **Claim what was not checked.** "Not proved" is an honest section; use it.
+
+## Things that cost time before (do this instead)
+
+- **Shell heredocs mangle C#** (`\n` in strings, apostrophes): write an edit
+  script or a file with the Write tool, then run it.
+- **One MonoBehaviour a file, named as the file.** A second one works in the
+  Editor and is lost from a build, and then the build's scene will not load
+  ("level0 is corrupted").
+- **A serialized field's new default** does nothing until the scene is
+  rebuilt (`Boat > Build Sailing Test`; `compile.mjs build` in the handoff).
+- **`unity command eval`**: decimals need an `f` (`1.5f`); read answers with
+  `--result-only`; a failed eval prints `}`. Check it before trusting a
+  silent `>/dev/null`.
+- **A shader that will not compile draws magenta** and says nothing in the
+  console: ask `ShaderUtil.GetShaderMessages` (the handoff has the line).
+- **A build starts wrecked on the starting island; the Editor and the tools start
+  aboard off the village.** `-aboard` makes a build do the same;
+  `Castaway.Instance.Begin()` makes the Editor begin wrecked.
+- **Netcode's rigidbody holds a body kinematic until spawned.** Anything
+  measured from a boat's body at startup must allow for it (`Boat.SetUpBody`).
+- **A gamepad left plugged in drifts** and moves the player in the Editor.
+  Tests that need stillness use `Sailor.TestLook` (it zeroes other input).
+- **Stills can't show a flicker or a hitch**: `tools/film.mjs`.
+- **The scripted run is the cheap check.** About three minutes (`quick`: under two), numbers only, run by a build. Run it before
+  looking at any picture.

@@ -1,0 +1,10 @@
+using UnityEngine;
+
+public interface ISharedBoat
+{
+    bool IsSpawned { get; }
+    ulong Id { get; }
+    void AskMoor(int post, float length);
+    void AskPeg(bool on);
+    void Jump(Vector3 to, Quaternion turned);
+}

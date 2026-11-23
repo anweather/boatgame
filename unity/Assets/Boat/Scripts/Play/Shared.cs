@@ -1,0 +1,86 @@
+using UnityEngine;
+
+public interface ISharedWorld
+{
+    bool Joined { get; }
+    bool Together { get; }
+    bool Host { get; }
+    int Me { get; }
+    void Take(int id, int hand);
+    void Drop(int id, Vector3 at, Quaternion turn, Vector3 going);
+    void Lay(int id);
+    void PutAboard(int id, ulong boat, Vector3 local, Quaternion turn);
+    void Hang(int id);
+    void Stand(int id, int slot, Vector3 at, Quaternion turn);
+    void Fit(int id, ulong boat);
+    void Pull(long island, int stand, int hand);
+    void Resin(long island, int tree, int hand, Vector3 at);
+    void Haul(int id, bool take, Vector3 at);
+    void Tow(int id, ulong boat);
+    void Scoop(Vector3 at);
+    void Shelve(int mould, int place);
+    void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw);
+    void WashedUp(Vector3 cameTo);
+    void TakeMast();
+    void DropMast(Vector3 at, Quaternion turn);
+    void StepMast(Vector3 from);
+    void Strike();
+    void BellRung(bool brought);
+    void Switch(int kind);
+    void SwitchSound(int kind);
+    void Deed(int deed, float hour, Vector2 place);
+}
+
+public sealed class Alone : ISharedWorld
+{
+    public static readonly Alone Here = new();
+
+    public bool Joined => false;
+    public bool Together => false;
+    public bool Host => true;
+    public int Me => 0;
+    public void Take(int id, int hand) { }
+    public void Drop(int id, Vector3 at, Quaternion turn, Vector3 going) { }
+    public void Lay(int id) { }
+    public void PutAboard(int id, ulong boat, Vector3 local, Quaternion turn) { }
+    public void Hang(int id) { }
+    public void Stand(int id, int slot, Vector3 at, Quaternion turn) { }
+    public void Fit(int id, ulong boat) { }
+    public void Pull(long island, int stand, int hand) { }
+    public void Resin(long island, int tree, int hand, Vector3 at) { }
+    public void Haul(int id, bool take, Vector3 at) { }
+    public void Tow(int id, ulong boat) { }
+    public void Scoop(Vector3 at) { }
+    public void Shelve(int mould, int place) { }
+    public void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw) { }
+    public void WashedUp(Vector3 cameTo) { }
+    public void TakeMast() { }
+    public void DropMast(Vector3 at, Quaternion turn) { }
+    public void StepMast(Vector3 from) { }
+    public void Strike() { }
+    public void BellRung(bool brought) { }
+    public void Switch(int kind) { }
+    public void SwitchSound(int kind) { }
+    public void Deed(int deed, float hour, Vector2 place) { }
+}
+
+public static class Shared
+{
+    static ISharedWorld session;
+
+    public static ISharedWorld Send
+    {
+        get => Crews.Alive(session) ? session : Alone.Here;
+        set => session = value;
+    }
+
+    public static bool Joined => Send.Joined;
+
+    public static bool Keeper => !Send.Joined || Send.Host;
+
+    public static int Me => Send.Joined ? Send.Me : 0;
+
+    public static bool Together => Send.Together;
+
+    public static bool Crew => Send.Together && !Send.Host;
+}

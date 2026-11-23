@@ -1,0 +1,409 @@
+using Unity.Netcode;
+using UnityEngine;
+
+// The world's time and the test's own weather, shared (D3): everything else about the world (the
+// waves, the weather, the islands, the birds and fish) comes out of the seed and the clock the same
+// on every machine, so only the clock is sent. The host's clock is the clock: how far it is from the
+// network's own time and how fast it runs against it (the game clock's multiplier, Shift F5), how far the
+// world's time has been hurried ahead of it (F5), how far the day has been moved (9, 0), and the world's pace (Pace). And the wind when it
+// has been taken over by hand ([ ] , .), which is the host's to set.
+public struct HostClock : INetworkSerializeByMemcpy, System.IEquatable<HostClock>
+{
+    public double now, server;
+    public float times;
+
+    public double At(double serverNow) => now + (serverNow - server) * times;
+
+    public bool Equals(HostClock o) => now == o.now && server == o.server && times == o.times;
+}
+
+public struct HourNext : INetworkSerializeByMemcpy, System.IEquatable<HourNext>
+{
+    public float to;
+    public double at;
+
+    public bool Equals(HourNext o) => to == o.to && at == o.at;
+}
+
+public class NetWorld : NetworkBehaviour, ISharedWorld
+{
+    const string TheHost = "the host";
+
+    readonly NetworkVariable<HostClock> hostClock = new(new HostClock { times = 1f });
+    readonly NetworkVariable<double> worldAhead = new();
+    readonly NetworkVariable<float> hourShift = new();
+    readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
+    readonly NetworkVariable<PaceSettings> pace = new(PaceSettings.Default);
+    readonly NetworkVariable<bool> byHand = new();
+    readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
+    readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead
+
+    readonly NetworkVariable<Vector4> seaByHand = new();   // with the wind by hand: its gusts, the swell's height and length, and 1 for the storm forced overhead
+    readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity); // the first breeze (Castaway.BreezeUntil, B35)
+    readonly NetworkVariable<double> gustStrikes = new(double.NaN);
+    readonly NetworkVariable<Vector2> gustPlace = new();
+    readonly NetworkVariable<Vector4> mastPlace = new();
+    readonly NetworkVariable<Quaternion> mastTurn = new(Quaternion.identity);
+    readonly NetworkVariable<double> loomSince = new();
+    readonly NetworkVariable<int> loomWoven = new();
+    readonly NetworkVariable<int> canoeHave = new();
+    readonly NetworkVariable<double> canoeLogsAt = new(double.NaN);
+    readonly NetworkVariable<double> canoeLumpsAt = new(double.NaN);
+
+    NetworkList<LooseShared> loose;
+    NetworkList<FlaxPull> pulls;
+    NetworkList<HeapShared> heaps;
+    int heapsShared = -1;
+    readonly System.Collections.Generic.HashSet<int> listed = new();
+
+    public static NetWorld Instance { get; private set; }
+
+    void Awake()
+    {
+        Instance = this;
+        Shared.Send = this;
+        loose = new NetworkList<LooseShared>();
+        pulls = new NetworkList<FlaxPull>();
+        heaps = new NetworkList<HeapShared>();
+    }
+
+    public bool Joined => IsSpawned;
+    public bool Together => Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening;
+    public bool Host => Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsServer;
+    public int Me => (int)NetworkManager.LocalClientId;
+
+    NetBoat BoatOf(ulong id) =>
+        NetworkManager != null && NetworkManager.SpawnManager != null && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(id, out var o) && o.TryGetComponent(out NetBoat b) ? b : null;
+
+    public void Take(int id, int hand) => TakeRpc(id, hand);
+    public void Drop(int id, Vector3 at, Quaternion turn, Vector3 going) => DropRpc(id, at, turn, going);
+    public void Lay(int id) => LayRpc(id);
+    public void PutAboard(int id, ulong boat, Vector3 local, Quaternion turn) => PutAboardRpc(id, BoatOf(boat), local, turn);
+    public void Hang(int id) => HangRpc(id);
+    public void Stand(int id, int slot, Vector3 at, Quaternion turn) => StandRpc(id, slot, at, turn);
+    public void Fit(int id, ulong boat) => FitRpc(id, BoatOf(boat));
+    public void Pull(long island, int stand, int hand) => PullRpc(island, stand, hand);
+    public void Resin(long island, int tree, int hand, Vector3 at) => ResinRpc(island, tree, hand, at);
+    public void Haul(int id, bool take, Vector3 at) => HaulRpc(id, take, at);
+    public void Tow(int id, ulong boat) => TowRpc(id, BoatOf(boat));
+    public void Scoop(Vector3 at) => ScoopRpc(at);
+    public void Shelve(int mould, int place) => ShelveRpc(mould, place);
+    public void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw) => StampRpc(mould, heap, top, beside, yaw);
+    public void WashedUp(Vector3 cameTo) => WashedUpRpc(cameTo);
+    public void TakeMast() => TakeMastRpc();
+    public void DropMast(Vector3 at, Quaternion turn) => DropMastRpc(at, turn);
+    public void StepMast(Vector3 from) => StepMastRpc(from);
+    public void Strike() => StrikeRpc();
+    public void BellRung(bool brought) => BellRungRpc(brought);
+    public void Switch(int kind) => SwitchRpc(kind);
+    public void SwitchSound(int kind) => SwitchSoundRpc(kind);
+    public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
+
+    [Rpc(SendTo.Server)]
+    public void StrikeRpc()
+    {
+        if (DockBell.Instance != null) DockBell.Instance.StruckHere();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    public void BellRungRpc(bool brought)
+    {
+        if (DockBell.Instance != null) DockBell.Instance.Sound(brought);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void SwitchRpc(int kind)
+    {
+        var w = WorldSwitch.Of((WorldSwitch.Kind)kind);
+        if (w != null) w.WorkHere();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    public void SwitchSoundRpc(int kind)
+    {
+        var w = WorldSwitch.Of((WorldSwitch.Kind)kind);
+        if (w != null) w.Sound();
+    }
+
+    [Rpc(SendTo.Server)]
+    public void DeedRpc(int deed, float hour, Vector2 place) => WorldDeeds.Here((WorldDeeds.Deed)deed, hour, place);
+
+    [Rpc(SendTo.Server)]
+    public void TakeRpc(int id, int hand, RpcParams from = default)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.TakeBy(id, (int)from.Receive.SenderClientId, hand);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void DropRpc(int id, Vector3 at, Quaternion turn, Vector3 going)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.DropAt(LooseThings.Instance.Find(id), at, turn, going);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void LayRpc(int id)
+    {
+        if (Castaway.Instance != null && LooseThings.Instance != null) Castaway.Instance.LayPart(LooseThings.Instance.Find(id));
+    }
+
+    [Rpc(SendTo.Server)]
+    public void PutAboardRpc(int id, NetworkBehaviourReference onto, Vector3 local, Quaternion turn)
+    {
+        if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.PutAboard(LooseThings.Instance.Find(id), net.Boat, local, turn);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void HangRpc(int id)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Hang(LooseThings.Instance.Find(id));
+    }
+
+    [Rpc(SendTo.Server)]
+    public void StandRpc(int id, int slot, Vector3 at, Quaternion turn)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Stand(LooseThings.Instance.Find(id), slot, at, turn);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void FitRpc(int id, NetworkBehaviourReference onto)
+    {
+        if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.Fit(LooseThings.Instance.Find(id), net.Boat);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void PullRpc(long island, int stand, int hand, RpcParams from = default)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Pull(island, stand, (int)from.Receive.SenderClientId, hand);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void ResinRpc(long island, int tree, int hand, Vector3 at, RpcParams from = default)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Gather(island, tree, at, (int)from.Receive.SenderClientId, hand);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void HaulRpc(int id, bool take, Vector3 at, RpcParams from = default)
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        int who = (int)from.Receive.SenderClientId;
+        if (take) things.TakeTimberBy(things.Find(id), who, at);
+        else things.ReleaseTimberBy(things.Find(id), who);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void TowRpc(int id, NetworkBehaviourReference onto)
+    {
+        if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.TowBy(LooseThings.Instance.Find(id), net.Boat);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void ScoopRpc(Vector3 at)
+    {
+        if (Sandcastles.Instance != null) Sandcastles.Instance.Scoop(at);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void ShelveRpc(int mould, int place)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Shelve(LooseThings.Instance.Find(mould), place);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void StampRpc(int mould, int heap, Vector3 top, Vector3 beside, float yaw)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.Stamp(LooseThings.Instance.Find(mould), heap, top, beside, yaw);
+    }
+
+    void ShareHeaps()
+    {
+        var castles = Sandcastles.Instance;
+        if (castles == null || castles.Book.Version == heapsShared) return;
+        heapsShared = castles.Book.Version;
+        heaps.Clear();
+        foreach (var h in castles.Book.heaps) heaps.Add(HeapShared.Of(h));
+    }
+
+    [Rpc(SendTo.Server)]
+    public void WashedUpRpc(Vector3 cameTo, RpcParams from = default)
+    {
+        if (LooseThings.Instance != null) LooseThings.Instance.WashAshore((int)from.Receive.SenderClientId, cameTo);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void TakeMastRpc(RpcParams from = default)
+    {
+        if (VillageMast.Instance != null) VillageMast.Instance.TakeBy((int)from.Receive.SenderClientId);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void DropMastRpc(Vector3 at, Quaternion turn)
+    {
+        if (VillageMast.Instance != null) VillageMast.Instance.DropAt(at, turn);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void StepMastRpc(Vector3 from)
+    {
+        if (VillageMast.Instance != null) VillageMast.Instance.StepBy(from);
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        if (!IsServer) GameClock.UseHost(() => hostClock.Value.At(NetworkManager.ServerTime.Time));
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (!IsServer)
+        {
+            GameClock.GiveUpSpeed(TheHost);
+            GameClock.GiveUpAhead(TheHost);
+            GameClock.UseReal();
+            GameClock.SetMultiplier(1f);
+            Pace.Use(Pace.Mine);
+        }
+    }
+
+    void ShareLoose()
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        int n = things.All.Count;
+        bool same = loose.Count == n;
+        for (int i = 0; same && i < n; i++) same = things.All[i] != null && loose[i].id == things.All[i].Id;
+        if (!same)
+        {
+            loose.Clear();
+            foreach (var x in things.All) if (x != null) loose.Add(things.ShareOf(x));
+        }
+        else
+            for (int i = 0; i < n; i++)
+            {
+                var now = things.ShareOf(things.All[i]);
+                var was = loose[i];
+                if (now.state != was.state || now.who != was.who || now.hand != was.hand || now.slot != was.slot || now.on != was.on
+                    || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f
+                    || Mathf.Abs(now.flame - was.flame) > 0.02f || (now.flame > 0f) != (was.flame > 0f)) loose[i] = now;
+            }
+        bool pulled = pulls.Count == Flax.Pulls.Count;
+        for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Equals(Flax.Pulls[i]);
+        if (pulled) return;
+        pulls.Clear();
+        foreach (var p in Flax.Pulls) pulls.Add(p);
+    }
+
+    void FollowLoose()
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        listed.Clear();
+        for (int i = 0; i < loose.Count; i++)
+        {
+            listed.Add(loose[i].id);
+            things.Follow(loose[i]);
+        }
+        things.FollowGone(listed);
+        bool pulled = pulls.Count == Flax.Pulls.Count;
+        for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Equals(Flax.Pulls[i]);
+        if (pulled) return;
+        Flax.Pulls.Clear();
+        foreach (var p in pulls) Flax.Pulls.Add(p);
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("NetWorld.Update");
+        if (!IsSpawned) return;
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        var cast = Castaway.Instance;
+        if (IsServer)
+        {
+            if (cast != null && cast.Begun)
+            {
+                int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | ((cast.Jumps & 0xFF) << 10);
+                if (raftParts.Value != parts) raftParts.Value = parts;
+                if (!breezeUntil.Value.Equals(cast.BreezeUntil)) breezeUntil.Value = cast.BreezeUntil;
+                if (!gustStrikes.Value.Equals(cast.GustStrikes)) gustStrikes.Value = cast.GustStrikes;
+                if (gustPlace.Value != cast.GustPlace) gustPlace.Value = cast.GustPlace;
+            }
+            ShareLoose();
+            ShareHeaps();
+            var loom = Loom.Instance;
+            if (loom != null)
+            {
+                if (!loomSince.Value.Equals(loom.Since)) loomSince.Value = loom.Since;
+                if (loomWoven.Value != loom.Woven) loomWoven.Value = loom.Woven;
+            }
+            var yard = CanoeYard.Instance;
+            if (yard != null)
+            {
+                int have = yard.LogsIn | (yard.LumpsIn << 4);
+                if (canoeHave.Value != have) canoeHave.Value = have;
+                if (!canoeLogsAt.Value.Equals(yard.LogsAt)) canoeLogsAt.Value = yard.LogsAt;
+                if (!canoeLumpsAt.Value.Equals(yard.LumpsAt)) canoeLumpsAt.Value = yard.LumpsAt;
+            }
+            var mast = VillageMast.Instance;
+            if (mast != null)
+            {
+                var place = mast.Place;
+                if (place.w != mastPlace.Value.w || ((Vector3)place - (Vector3)mastPlace.Value).sqrMagnitude > 0.0009f) mastPlace.Value = place;
+                if (Quaternion.Angle(mast.Turn, mastTurn.Value) > 1.5f) mastTurn.Value = mast.Turn;
+            }
+            double server = NetworkManager.ServerTime.Time;
+            if (hostClock.Value.times != GameClock.Multiplier || System.Math.Abs(GameClock.Now - hostClock.Value.At(server)) > 0.02)
+                hostClock.Value = new HostClock { now = GameClock.Now, server = server, times = GameClock.Multiplier };
+            if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;
+            if (!pace.Value.Equals(Pace.Settings)) pace.Value = Pace.Settings;
+            if (sky != null)
+            {
+                if (hourShift.Value != sky.HourShift) hourShift.Value = sky.HourShift;
+                var next = new HourNext { to = sky.NextShift.to, at = sky.NextShift.at };
+                if (!hourNext.Value.Equals(next)) hourNext.Value = next;
+                if (byHand.Value == sky.driveSea) byHand.Value = !sky.driveSea;
+            }
+            if (sea != null && byHand.Value)
+            {
+                var w = new Vector3(sea.weather.windStrength, sea.weather.windToward.x, sea.weather.windToward.y);
+                if ((w - wind.Value).sqrMagnitude > 1e-6f) wind.Value = w;
+                var more = new Vector4(sea.weather.gusts, sea.weather.swellHeight, sea.weather.swellLength, cast != null && cast.Storming ? 1f : 0f);
+                if ((more - seaByHand.Value).sqrMagnitude > 1e-6f) seaByHand.Value = more;
+            }
+            return;
+        }
+        if (cast != null && (raftParts.Value & 512) != 0) cast.BreezeFollow(breezeUntil.Value);
+        if (cast != null && (raftParts.Value & 512) != 0) cast.GustFollow(gustStrikes.Value, gustPlace.Value);
+        if (VillageMast.Instance != null && mastPlace.Value != Vector4.zero) VillageMast.Instance.Show(mastPlace.Value, mastTurn.Value);
+
+        if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
+        FollowLoose();
+        if (Sandcastles.Instance != null) Sandcastles.Instance.Follow(heaps);
+        if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
+        if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
+        // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
+        GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
+        GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
+        if (!Pace.Settings.Equals(pace.Value)) Pace.Use(pace.Value);
+        if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
+        if (sky != null)
+        {
+            sky.HourShift = hourShift.Value;
+            sky.ShiftTo(hourNext.Value.to, hourNext.Value.at);
+            sky.driveSea = !byHand.Value;
+        }
+        if (cast != null && cast.Begun) cast.Storm(byHand.Value && seaByHand.Value.w > 0.5f);
+        if (sea != null && byHand.Value)
+        {
+            var w = sea.weather;
+            w.windStrength = wind.Value.x;
+            w.windToward = new Vector2(wind.Value.y, wind.Value.z);
+            w.gusts = seaByHand.Value.x;
+            w.swellHeight = seaByHand.Value.y;
+            w.swellLength = seaByHand.Value.z;
+            w.swellToward = w.windToward;
+            sea.weather = w;
+        }
+    }
+}

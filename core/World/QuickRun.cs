@@ -1,0 +1,508 @@
+// Sailing's quick run without Unity (T16): on the core's open sea and the core's raft (CoreBoat), the first trip from the wreck to the village in the starting wind with the first trip's gust, steered as the scripted run's helm steers (Play/Probe, Play/TourRunner); a calm's coasting (B87, tools/glass.mjs); the swell's roll and pitch against heading and the raft's way in it (H02, B112, tools/swell.mjs). No land, no dock, no players' feet: the raft alone on the waves.
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+public static class QuickRun
+{
+    public const int Seed = 1;
+    public const double TourClock = 31.0;
+    const float Dt = CoreBody.PhysicsStep;
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    sealed class Hand : ICrew
+    {
+        public Vector3 Place { get; set; }
+        public bool HasTiller { get; set; }
+        public float Steer { get; set; }
+        public float Throttle => 0f;
+        public float OarPort => 0f;
+        public float OarStarboard => 0f;
+        public bool Bailing => false;
+        public float Anchoring => 0f;
+        public float High { get; set; } = BoatWeight.CrewHigh;
+    }
+
+    public sealed class Trip
+    {
+        public bool arrived;
+        public float time, went, wayMeant, tilt, low, high, signFrom = -1f, struckFrom = -1f, brokeFrom = -1f;
+        public double brokeInto = double.NaN, rowedFor = double.NaN;
+        public string line;
+    }
+
+    public sealed class Coast
+    {
+        public readonly List<float> madeGood = new List<float>(), speed = new List<float>(), wind = new List<float>();
+        public string line;
+    }
+
+    public sealed class Feel
+    {
+        public string name;
+        public float rollRms, rollMost, pitchRms, pitchMost;
+    }
+
+    public sealed class Way
+    {
+        public string name;
+        public float down, across, heading;
+    }
+
+    static float Yaw(Vector3 way) => Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+
+    static CoreBoat Raft(OpenSea sea, Vector3 at, float yaw, out Hand hand)
+    {
+        var d = BoatDesign.Raft;
+        var boat = new CoreBoat(d, sea, at, yaw);
+        hand = new Hand { Place = new Vector3(0f, 0f, -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f)), HasTiller = true };
+        boat.crew.Add(hand);
+        boat.Weigh();
+        return boat;
+    }
+
+    static SeaWeather Swell(double world)
+    {
+        var pace = PaceSettings.Default;
+        return SeaWaves.WithFarSwell(default, Seed, pace.Weather(world), pace[SeaWaves.SwellStrength]);
+    }
+
+    static OpenSea SeaOf(SeaWeather w)
+    {
+        var waves = new SeaWaves();
+        waves.Build(Seed, w);
+        return new OpenSea(waves);
+    }
+
+    static float Tipped(CoreBody b)
+    {
+        var down = b.InverseTransformDirection(Vector3.down);
+        return down.y > 0f ? 180f : Mathf.Asin(Mathf.Clamp01(new Vector2(down.x, down.z).magnitude)) * Mathf.Rad2Deg;
+    }
+
+    static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+
+    public static Trip FirstTrip()
+    {
+        var wreck = IslandPlan.Wreck(Seed);
+        var home = IslandPlan.Home(Seed);
+        var wreckWay = new Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y);
+        var dockHead = new Vector3(home.DockHead.x, 0f, home.DockHead.y);
+        var site = new Vector3(wreck.dockFrom.x, 0.02f, wreck.dockFrom.y);
+
+        var weather = Swell(TourClock);
+        weather.windStrength = IslandPlan.BreezeStrength;
+        weather.windToward = wreck.villageWay.normalized;
+        weather.gusts = 0.15f;
+        weather.still = 0f;
+        weather.seaBelow = 0f;
+        var sea = SeaOf(weather);
+        sea.waves.Advance(TourClock);
+        site.y = sea.waves.Sample(new Vector2(site.x, site.z)).height + 0.15f;
+
+        var boat = Raft(sea, site, Yaw(wreckWay), out _);
+        boat.body.position = site;
+        boat.time = TourClock;
+        boat.step.Sail.set = 1f;
+
+        var gusts = new WindGusts();
+        double strikes = double.NaN;
+        bool gustDue = true, struck = false, broken = false;
+        var felt = weather;
+        boat.windAt = p =>
+        {
+            gusts.Set(Seed, boat.time);
+            return felt.Wind * gusts.At(p, felt.gusts);
+        };
+
+        var r = new Trip { low = float.MaxValue, high = float.MinValue };
+        var from = boat.body.position;
+        var track = Vector3.zero;
+        double brokeAt = double.NaN;
+        float time = 0f;
+        while (time < 2400f)
+        {
+            double world = boat.time;
+            var p = boat.body.position;
+            float dock = Flat(p, dockHead);
+            if (gustDue && dock < StartingWind.GustAt)
+            {
+                gustDue = false;
+                strikes = world + StartingWind.Warns;
+                r.signFrom = dock;
+            }
+            if (!struck && !double.IsNaN(strikes) && world >= strikes && world < strikes + StartingWind.Holds)
+            {
+                struck = true;
+                r.struckFrom = dock;
+            }
+            if (boat.step.MastBroken && !broken)
+            {
+                broken = true;
+                brokeAt = world;
+                r.brokeFrom = dock;
+                r.brokeInto = world - TourClock;
+            }
+            felt.windStrength = StartingWind.Strength(world, strikes, IslandPlan.BreezeStrength, StartingWind.GustStrength, StartingWind.GustLeaves, true);
+            if (boat.step.MastBroken) boat.row = 1f;
+
+            Helm(boat, dockHead, ref track);
+            boat.Tick(Dt);
+            time += Dt;
+
+            p = boat.body.position;
+            r.tilt = Mathf.Max(r.tilt, Tipped(boat.body));
+            r.low = Mathf.Min(r.low, p.y);
+            r.high = Mathf.Max(r.high, p.y);
+            if (Flat(p, dockHead) <= 10f)
+            {
+                r.arrived = true;
+                break;
+            }
+        }
+        var made = boat.body.position - from;
+        made.y = 0f;
+        r.time = time;
+        r.went = made.magnitude;
+        r.wayMeant = Vector3.Dot(made, wreckWay.normalized);
+        if (!double.IsNaN(brokeAt)) r.rowedFor = boat.time - brokeAt;
+        int t = (int)time;
+        r.line = (r.arrived ? string.Format(Inv, "9 the first crossing: arrived in {0:0} min {1:00} s", t / 60, t % 60) : string.Format(Inv, "9 the first crossing: not arrived in {0:0} min", time / 60f))
+            + string.Format(Inv, " | raft went {0:0} m ({1:0.00} m/s), {2:0} m the way meant | tipped to {3:0} deg | carried {4:0.0} to {5:0.0} m", r.went, r.went / time, r.wayMeant, r.tilt, r.low, r.high);
+        if (r.signFrom < 0f) r.line += " | no gust";
+        else
+        {
+            r.line += string.Format(Inv, " | the warning sign {0:0.0} m from the dock's head, the gust {1:0.0} m", r.signFrom, r.struckFrom);
+            if (double.IsNaN(r.brokeInto)) r.line += ", the mast held";
+            else
+            {
+                int into = (int)r.brokeInto;
+                r.line += string.Format(Inv, ", the mast broke {0:0.0} m, {1:0} min {2:00} s into the trip; within 10 m of the dock's head {3:0} s after it broke", r.brokeFrom, into / 60, into % 60, r.rowedFor);
+            }
+        }
+        return r;
+    }
+
+    static void Helm(CoreBoat boat, Vector3 mark, ref Vector3 track)
+    {
+        var p = boat.body.position;
+        var to = new Vector3(mark.x - p.x, 0f, mark.z - p.z);
+        var fwd = Vector3.ProjectOnPlane(boat.body.Forward, Vector3.up);
+        var going = boat.body.velocity;
+        going.y = 0f;
+        track = Vector3.Lerp(track, going, 1f - Mathf.Exp(-Dt / 3f));
+        if (track.magnitude > 0.4f && Vector3.Angle(track, fwd) < 70f) fwd = track;
+        if (to.sqrMagnitude < 0.01f || fwd.sqrMagnitude < 1e-4f) return;
+        var sail = boat.step.Sail;
+        sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
+        float yawRate = boat.body.angularVelocity.y * Mathf.Rad2Deg;
+        boat.steer = Mathf.Clamp(Vector3.SignedAngle(fwd, to, Vector3.up) / 40f - yawRate / 60f, -1f, 1f);
+    }
+
+    static void Run(CoreBoat boat, float seconds, System.Action each = null)
+    {
+        int steps = Mathf.RoundToInt(seconds / Dt);
+        for (int i = 0; i < steps; i++)
+        {
+            each?.Invoke();
+            boat.Tick(Dt);
+        }
+    }
+
+    public static Coast Calm()
+    {
+        var weather = Swell(TourClock);
+        weather.windStrength = 0f;
+        weather.still = 1f;
+        weather.gusts = 0f;
+        weather.windToward = new Vector2(0f, 1f);
+        var sea = SeaOf(weather);
+        var boat = Raft(sea, Vector3.zero, 0f, out _);
+        boat.time = TourClock;
+        boat.wind = weather.Wind;
+        boat.step.Sail.set = 1f;
+        Run(boat, 20f);
+        var fwd = Vector3.ProjectOnPlane(boat.body.Forward, Vector3.up).normalized;
+        boat.body.velocity = fwd * 2f;
+        var c = new Coast();
+        var was = boat.body.position;
+        var line = new System.Text.StringBuilder("B87 the raft under full sail set going at 2 m/s in a dead calm, made good each 10 s:");
+        for (int k = 1; k <= 6; k++)
+        {
+            Run(boat, 10f);
+            var p = boat.body.position;
+            float made = Flat(p, was) / 10f;
+            was = p;
+            var v = boat.body.velocity;
+            v.y = 0f;
+            c.madeGood.Add(made);
+            c.speed.Add(v.magnitude);
+            c.wind.Add(boat.wind.magnitude);
+            line.Append(string.Format(Inv, "{0} {1:0.00}", k == 1 ? "" : ",", made));
+        }
+        line.Append(string.Format(Inv, " m/s | the wind on the sail {0:0.000} m/s | its speed at the end {1:0.00} m/s", boat.wind.magnitude, c.speed[c.speed.Count - 1]));
+        c.line = line.ToString();
+        return c;
+    }
+
+    public static string SwellSaid(out SeaWeather w)
+    {
+        w = Swell(TourClock);
+        float from = Mathf.Atan2(-w.swellToward.x, -w.swellToward.y) * Mathf.Rad2Deg;
+        return string.Format(Inv, "H02 the swell {0:0.00} m crest to trough, {1:0} m long ({2:0.0} s), from {3:0} degrees", w.swellHeight, w.swellLength, SeaWaves.Period(w.swellLength), (from + 360f) % 360f);
+    }
+
+    public static readonly (string name, float turn)[] Headings = { ("ahead", 0f), ("on the bow", 45f), ("abeam", 90f), ("on the quarter", 135f), ("astern", 180f) };
+
+    public static CoreBoat SeatedCanoe(OpenSea sea, Vector3 at, float yaw, bool outrigger = true)
+    {
+        var d = BoatDesign.Canoe;
+        var canoe = new CoreBoat(d, sea, at, yaw);
+        if (outrigger) canoe.Outrigger();
+        canoe.crew.Add(new Hand { Place = new Vector3(0f, 0f, -d.length * 0.25f), HasTiller = true, High = Rest.SitHigh });
+        canoe.Weigh();
+        return canoe;
+    }
+
+    public static string WeatherSaid(SeaWeather w) => string.Format(Inv, "the swell {0:0.00} m crest to trough, {1:0} m long, from {2:0} degrees; the wind level {3:0.0} from {4:0} degrees",
+        w.swellHeight, w.swellLength, (Mathf.Atan2(-w.swellToward.x, -w.swellToward.y) * Mathf.Rad2Deg + 360f) % 360f, w.windStrength, (Mathf.Atan2(-w.windToward.x, -w.windToward.y) * Mathf.Rad2Deg + 360f) % 360f);
+
+    public const float RollWind = 2.5f;
+
+    public static List<Feel> Feels(float seconds = 40f) => Feels(seconds, false, 0f, out _);
+
+    public static List<Feel> Feels(float seconds, bool canoe, float wind, out SeaWeather weather, bool outrigger = true)
+    {
+        SwellSaid(out weather);
+        weather.windStrength = wind;
+        weather.gusts = 0f;
+        weather.windToward = new Vector2(0f, 1f);
+        var sea = SeaOf(weather);
+        var boat = canoe ? SeatedCanoe(sea, Vector3.zero, 0f, outrigger) : Raft(sea, Vector3.zero, 0f, out _);
+        boat.time = TourClock;
+        boat.wind = weather.Wind;
+        boat.step.Sail.set = 0f;
+        Run(boat, 20f);
+        var r = new List<Feel>();
+        float swellYaw = Mathf.Atan2(-weather.swellToward.x, -weather.swellToward.y) * Mathf.Rad2Deg;
+        foreach (var (name, turn) in Headings)
+        {
+            boat.body.freezeYaw = false;
+            boat.body.rotation = Quaternion.Euler(0f, swellYaw + turn, 0f);
+            boat.body.angularVelocity = Vector3.zero;
+            boat.body.velocity = Vector3.zero;
+            boat.body.freezeYaw = true;
+            Run(boat, 8f);
+            double n = 0, rr = 0, pp = 0;
+            float rm = 0f, pm = 0f;
+            Run(boat, seconds, () =>
+            {
+                var b = boat.body;
+                float pitch = Mathf.Asin(Mathf.Clamp(-b.Forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+                float roll = Mathf.Atan2(b.Right.y, b.Up.y) * Mathf.Rad2Deg;
+                n++;
+                rr += roll * roll;
+                pp += pitch * pitch;
+                rm = Mathf.Max(rm, Mathf.Abs(roll));
+                pm = Mathf.Max(pm, Mathf.Abs(pitch));
+            });
+            r.Add(new Feel { name = name, rollRms = (float)System.Math.Sqrt(rr / n), rollMost = rm, pitchRms = (float)System.Math.Sqrt(pp / n), pitchMost = pm });
+        }
+        return r;
+    }
+
+    public static readonly (string name, float off, bool swell)[] Ways = { ("no swell", 0f, false), ("the swell astern", 0f, true), ("the swell on the quarter", 45f, true), ("the swell abeam", 90f, true) };
+
+    public static List<Way> Sailed(float seconds = 40f, float wind = 1f)
+    {
+        var r = new List<Way>();
+        for (int i = 0; i < Ways.Length; i++) r.Add(Sailed(i, seconds, wind));
+        return r;
+    }
+
+    public static Way Sailed(int which, float seconds = 40f, float wind = 1f)
+    {
+        SwellSaid(out var own);
+        var (name, off, swell) = Ways[which];
+        var w = own;
+        w.windStrength = wind;
+        w.gusts = 0f;
+        w.windToward = new Vector2(0f, 1f);
+        w.swellHeight = swell ? own.swellHeight : 0f;
+        float a = (90f + off) * Mathf.Deg2Rad;
+        w.swellToward = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+        var sea = SeaOf(w);
+        var boat = Raft(sea, Vector3.zero, 0f, out _);
+        boat.time = TourClock;
+        boat.wind = w.Wind;
+        boat.step.Sail.set = 1f;
+        void Trim() => boat.step.Sail.sheet = Mathf.MoveTowards(boat.step.Sail.sheet, boat.step.Sail.BestSheet(), 40f * Dt);
+        Run(boat, 15f, Trim);
+        var from = boat.body.position;
+        Run(boat, seconds, Trim);
+        var to = boat.body.position;
+        return new Way { name = name, down = (to.z - from.z) / seconds, across = (to.x - from.x) / seconds, heading = Mathf.DeltaAngle(0f, boat.Yaw) };
+    }
+
+    public static string Said(Feel f) => string.Format(Inv, "H02 swell {0}: roll {1:0.00} deg rms ({2:0.0} at most), pitch {3:0.00} deg rms ({4:0.0} at most)", f.name, f.rollRms, f.rollMost, f.pitchRms, f.pitchMost);
+
+    public static string Said(Way w) => string.Format(Inv, "B112 {0}: {1:0.00} m/s down the wind, {2:0.00} across it, heading {3:0} degrees off the wind at the end", w.name, w.down, w.across, w.heading);
+
+    public const float CrossingMost = 7200f, Arrives = 60f, WindEvery = 10f, OffHome = 60f, TurnsWithin = 80f;
+
+    public static List<Vector3> CrossingWay(int seed, bool outbound)
+    {
+        var home = HomeWater(seed);
+        var marks = IslandPlan.Forest(seed).tall.Approach(new Vector2(home.x, home.z));
+        var way = new List<Vector3>(marks.Count + 1);
+        foreach (var m in marks) way.Add(new Vector3(m.x, 0f, m.y));
+        if (outbound) return way;
+        way.Reverse();
+        way.RemoveAt(0);
+        way.Add(home);
+        return way;
+    }
+
+    public static float Length(Vector3 from, List<Vector3> way)
+    {
+        float sum = 0f;
+        var at = from;
+        foreach (var m in way)
+        {
+            sum += Flat(at, m);
+            at = m;
+        }
+        return sum;
+    }
+
+    public enum Craft { RaftWoven, CanoePaddled, CanoePaddledAndSailed }
+
+    public static string Name(Craft c) => c switch
+    {
+        Craft.RaftWoven => "the raft under the woven sail",
+        Craft.CanoePaddled => "the village canoe paddled",
+        _ => "the village canoe paddled and sailed",
+    };
+
+    public sealed class Crossing
+    {
+        public int seed;
+        public Craft craft;
+        public bool outbound, arrived, capsized, snapped;
+        public float time, closest, start, wind, tilt, strain;
+        public double from;
+        public Vector3 end;
+        public string line;
+    }
+
+    public static Vector3 HomeWater(int seed)
+    {
+        var home = IslandPlan.Home(seed);
+        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+        return new Vector3(home.DockHead.x, 0f, home.DockHead.y) + way * OffHome;
+    }
+
+    public static Vector3 ForestWater(int seed)
+    {
+        var t = IslandPlan.Forest(seed).tall;
+        return new Vector3(t.landingWater.x, 0f, t.landingWater.y);
+    }
+
+    static CoreBoat Afloat(Craft craft, OpenSea sea, Vector3 at, float yaw)
+    {
+        if (craft == Craft.RaftWoven)
+        {
+            var raft = Raft(sea, at, yaw, out _);
+            raft.Fit(SailCloth.Woven);
+            raft.step.Sail.set = 1f;
+            return raft;
+        }
+        var d = BoatDesign.Canoe;
+        var canoe = new CoreBoat(d, sea, at, yaw);
+        canoe.Outrigger();
+        canoe.crew.Add(new Hand { Place = new Vector3(0f, 0f, -d.length * 0.25f), HasTiller = true, High = Rest.SitHigh });
+        canoe.row = 1f;
+        canoe.step.Sail.set = craft == Craft.CanoePaddledAndSailed ? 1f : 0f;
+        canoe.Weigh();
+        return canoe;
+    }
+
+    public static string SeaSaid(CrossingSea crossing, Vector3 place, double world)
+    {
+        var w = crossing.At(place, world);
+        return string.Format(Inv, "T28 {0:0.0} {1:0} {2:0}: the wind level {3:0.00} toward {4:0} deg, the sea's level {5:0.00}, the waves {6:0.00} m, the swell {7:0.00} m",
+            world, place.x, place.z, w.windStrength, Bearing(w.windToward), w.SeaStrength, crossing.sea.waves.SignificantHeight, w.swellHeight);
+    }
+
+    static float Bearing(Vector2 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg, 360f);
+
+    public static (Crossing there, Crossing home) Both(int seed, Craft craft, double world = TourClock, float most = CrossingMost)
+    {
+        var o = Cross(seed, true, craft, world, most);
+        return (o, Cross(seed, false, craft, HomeFrom(o), most));
+    }
+
+    public static double HomeFrom(Crossing there) => there.from + there.time;
+
+    public static Crossing Cross(int seed, bool outbound, Craft craft = Craft.RaftWoven, double world = TourClock, float most = CrossingMost)
+    {
+        var from = outbound ? HomeWater(seed) : ForestWater(seed);
+        var to = outbound ? ForestWater(seed) : HomeWater(seed);
+        var marks = CrossingWay(seed, outbound);
+        int markAt = 0;
+        var crossing = new CrossingSea(seed, PaceSettings.Default);
+        crossing.At(from, world);
+        crossing.Ahead(from, world);
+        var boat = Afloat(craft, crossing.sea, from, Yaw(marks[0] - from));
+        boat.time = world;
+        boat.LayOnSea();
+        var r = new Crossing { seed = seed, craft = craft, outbound = outbound, from = world, start = Length(from, marks), closest = Flat(from, to) };
+        var track = Vector3.zero;
+        float time = 0f, next = 0f, windSum = 0f;
+        int winds = 0;
+        while (time < most)
+        {
+            if (time >= next)
+            {
+                next += WindEvery;
+                crossing.Ahead(boat.body.position, boat.time + WindEvery);
+                windSum += crossing.weather.windStrength;
+                winds++;
+            }
+            boat.wind = crossing.Blend(boat.time);
+            if (markAt < marks.Count - 1 && Flat(boat.body.position, marks[markAt]) <= TurnsWithin) markAt++;
+            Helm(boat, marks[markAt], ref track);
+            boat.Tick(Dt);
+            time += Dt;
+            float tipped = Tipped(boat.body);
+            r.tilt = Mathf.Max(r.tilt, tipped);
+            if (tipped > 90f)
+            {
+                r.capsized = true;
+                break;
+            }
+            if (boat.BeamSnapped)
+            {
+                r.snapped = true;
+                break;
+            }
+            float left = Flat(boat.body.position, to);
+            r.closest = Mathf.Min(r.closest, left);
+            if (left <= Arrives)
+            {
+                r.arrived = true;
+                break;
+            }
+        }
+        r.time = time;
+        r.end = boat.body.position;
+        r.wind = winds > 0 ? windSum / winds : 0f;
+        r.strain = boat.mostStrain;
+        int t = (int)time;
+        r.line = string.Format(Inv, "B155 seed {0} {1}, {2}, from {11:0} s of the world: {3} | {4:0} m to go at the start by the way round, {5:0} m at the closest, the wind level {6:0.0} on average, tilted {7:0} deg at most{10} | ended at ({8:0}, {9:0})",
+            seed, outbound ? "out to the forest island" : "home to the village", Name(craft),
+            r.capsized ? string.Format(Inv, "capsized after {0:0} min", time / 60f) : r.snapped ? string.Format(Inv, "a boom snapped after {0:0} min", time / 60f) : r.arrived ? string.Format(Inv, "arrived in {0:0} min {1:00} s ({2:0.00} m/s made good)", t / 60, t % 60, (r.start - Arrives) / Mathf.Max(time, 1f)) : string.Format(Inv, "not arrived in {0:0} min", time / 60f),
+            r.start, r.closest, r.wind, r.tilt, r.end.x, r.end.z, boat.lashed.Count > 0 ? string.Format(Inv, ", the outrigger's booms at most {0:0.00} of their strength", r.strain) : "", world);
+        return r;
+    }
+}

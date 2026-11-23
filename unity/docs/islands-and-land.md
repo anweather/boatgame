@@ -1,0 +1,563 @@
+# The islands and the village
+
+Islands: D13, `docs/adr/0013-islands-come-from-the-seed-far-apart.md`. The
+village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
+
+## The islands (`Scripts/Sea/`)
+
+- `IslandPlan`: one island as numbers, its kind, place and shape from the
+  seed, 6 km apart. It builds without Unity (`../../tools/CLAUDE.md`). Named
+  places on it: `IslandPlan.Home` (the home island's village, below),
+  `IslandPlan.Wreck` (the starting island), `IslandPlan.Forest` (the forest island, below), `IslandPlan.Tunnels` (the tunnels
+  under the reef), `IslandPlan.BreezeStrength` (the starting wind,
+  `../Assets/Boat/Scripts/Land/CLAUDE.md`).
+- **The world wraps** (W02, `World`): 40 squares (240 km) around east to west. `IslandPlan.For` gives a square
+  past the seam as the square 40 along, `Moved` by `World.Around` (the same island, its ground read from the
+  original; `MovedBy`, `Original`), and `Near` finds islands over the seam where they are seen from this side.
+  The seam is a squares' edge (`World.East` 117 km, `World.West` -123 km); `World.North` and `World.South`
+  are named for W03 and W04. `WorldWrapTests` (core). The Unity part (moving a raft over the seam):
+  `../../docs/backlog/W02-the-world-wraps.md`.
+- `Islands`: builds the ones near the view on other threads, coarser far off,
+  and drops them when the view has gone. In a scripted run an island's ground
+  and collider are made in the frame they are asked for (D17), so the ground is
+  there at the same step every run. It raises the flax stands with the ground
+  (`../Assets/Boat/Scripts/Land/CLAUDE.md`). The forest's and the plants' shapes are worked out with the ground on
+  the other thread (`ForestStand.Prepare`, `PlantStand.Prepare`), and the forest's trunks and the palms are made
+  after the island is raised, `ForestStep.TrunksAFrame` and `PalmsStep.PalmsAFrame` a frame (`Islands.Later`, T34; at once out of
+  Play mode and in a scripted run); `Islands.Ready` waits for them. The forest's trees are laid into their squares
+  on the other thread too (`ForestStand.Lay`, T36), so the frame it lands in only hands them over. Arriving is
+  measured in a build: `node tools/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
+  (`BenchViews.Arriving`: the view starts 5.2 km off the island, beyond where it is dropped, and comes in at 60 m/s
+  to 1.4 km, the worst frame and the hitches over 25 ms in the table; left out of the plain bench).
+- **Raising steps (R05, D22):** `Islands` names no land feature but the materials the scene's builder hands it. Each feature is a `RaisingStep` in its own file
+  in `Scripts/Land/Raising/` (the ground, the surf's bed, the palms, the forest, the flax, the rocks, the plants, the
+  hill path, the ground's look, the grass, the far shapes), found by reflection, each saying what it adds and when:
+  `MakeOrder` for its work on the other thread (into `RaisedIsland`: the ground's points, its layers and shade, and
+  `standing`, what the rocks keep clear of), `RaiseOrder` for its part of the raising on the main thread, its
+  `Later` (a few a frame), the meshes it makes solid (`Solid`, `Collide`), its drawing each frame (`DrawRound`) and
+  its `Drop`. A step keeps its own numbers on the island (`island.Of<T>()`) and what it keeps for every island on
+  `Islands` (`Kept<T>()`); what other modules ask of a feature (`IsRock`, `BedAt`, `RocksOf`) is a `partial class
+  Islands` in that step's file. A new feature is a new file. The orders are those of the code before R05, so the
+  islands are raised the same to the bit (the scripted runs' hashes).
+- `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
+  reef.
+- **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
+  `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
+  (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
+  0). **Its place, fixed by rule:** its middle `ForestAway` (6 km) from the village's dock head on `ForestBearing` (25,
+  north-north-east, so the crossing passes the wreck island 650 m out), the same for every seed. The bearing is the
+  rule's answer for seed 1 (as `WreckBearing` was): of the bearings 5 degrees apart whose first kilometre from the dock
+  stays off the home island's land, those whose swell (`SeaWaves.FarSwell`) never comes within 30 degrees of dead ahead
+  or astern over the world's first 12 hours, the one with the most of the dock's wind (by strength, `WeatherAhead`)
+  45 to 135 degrees off: a reach both ways, 0.67 of those hours, the swell never nearer than 30 degrees.
+  **Its shape:** in its own frame, `along` its length and `weather` (toward `-WeatherCells.Steering`, as
+  `GroundLayers.WeatherFrom`) across it, an oval 900 by 500 m (`TallLand.Long`, `Wide`, a shore ragged by noise); a
+  ridge `RidgeOff` toward the weather with a peak `Peak` (150 m) on it, gullied; on the weather side the shore is a
+  cliff `WeatherCliff` (about 55 m) that falls in `CliffFall` (2.5 m) to `WeatherFoot` (30 m) and on to `Deep` (60 m);
+  the lee shore lower cliffs (`LeeCliff` 10 m) into 6 m of water; on the lee one cove (`CoveRound` 70 m round, biting
+  `CoveBite` 90 m in) with the island's only beach, `BeachRise` (0.07) up from the water for `BeachRun` (22 m) on a
+  shelving sandy floor (5 m deep 50 m out). A valley runs from the cove's head (the stream's mouth) to under the peak
+  (the spring, `SpringShare` of the way, `SpringBelow` 12 m under the ground there), its floor rising `ValleyRise`
+  (0.16), its sides `ValleySides` times the distance squared; at `FallsShare` of it (90 to 140 m up from the mouth)
+  the floor steps up `StepHigh` (18 m) sheer for `FallsWide` (12 m) each side of the stream, eased into a walkable
+  ramp beyond (`FallsRamp`): the waterfall's step (B151). Beside the falls, `LedgeAside` (30 m) on the seed's side,
+  the shrine's ledge levelled at `LedgeShare` of the step (B154); on the cove's other side the logs' slope (B152), a
+  straight chute from the beach up whichever of `LogAngles` climbs `LogRise` (30 m) soonest. `rock` is the cliffs and
+  the shore but the cove, and the falls' face. **Named places** (world x, z; `tall.Moved` with the plan over the seam):
+  `top`, `cove`, `landing` (dry sand 1 m up) and `landingWater` (1 m deep, a boat's place), `streamMouth`, `spring`,
+  `stream` (spring to mouth, 4 m apart), `waterfallFoot`, `waterfallTop`, `shrineLedge` (`shrineLevel`), `logFoot`,
+  `logTop`. **The way in** (B155): `Mouth`, 250 m out from `landingWater` along the cove, and `Approach(from)`, the
+  marks from a far place to `landingWater`: round the island on an ellipse 1.2 times its size and 200 m wider
+  (`RoundClear`), a mark every 30 degrees of it from where the line from `from` touches it, then the mouth and the
+  landing's water. The straight line from the village crosses the island on seeds 1 to 5; the way keeps 60 m of
+  water under it until the mouth (`ForestIslandTests`). **Kept clear:** `IslandPlan.For` gives no island to a square whose island's ground would come within
+  `ForestClear` (2 km) of its ground (`ForestHalf`); seed 3's flax island (square 0, 1) was one, so its flax island
+  is now the next nearest. `Near` finds it as it finds the wreck island (over the seam too), so `Islands` builds it
+  within `Reach.BuildWithin` (3.2 km) of the view like any other: its grid 301 points a side at 4 m. In the core (seed 1)
+  its ground, layers and palms take about 80 ms against the home island's 400 (its palms). `ForestIslandTests`
+  (core): place and bearing for seeds 1 to 5, the bearing's rule, size and peak, the weather cliffs and the water 20 m
+  out, the one beach, the named places on land and reached on foot from the landing (`HillPath.WalkableDrawn` on the
+  drawn grid), the stream running down over the step, 2 km clear, found by `Near`, the curve of the world over the
+  crossing, the cost. **By the curve of the world** (the Earth's radius, as the shaders draw the horizon) both islands
+  stand over a raft's horizon from the whole crossing: the peak sinks only 48.6 km off, the home hill 20.9 km.
+- **The tall forest (B150, the plan only; not drawn yet; GLOSSARY: timber tree, resin tree, windfall).**
+  `ForestTrees.Place(plan)` (plain C#, in the core) gives the forest island's trees from its plan (`plan.tall`) and
+  its seed, nothing for any other island; cheap enough for the island's worker thread (seed 1: about 170 ms in the
+  core for 2,890 trees), so `Islands` can call it beside the palms. Each `Tree`: its `kind` (`Timber`, `Resin`,
+  `Windfall`), `foot` and `tip` (the island's own frame, as the palms: x, z from `plan.centre`, y world height; a
+  standing tree's foot `Sink` 0.3 m under the ground as drawn, `IslandPlan.DrawnAt` on its grid, its tip up its
+  trunk; a windfall's two ends lying on the drawn ground, its radius up, end to end for B152's loose logs), `turn`
+  (degrees about up, for the drawing's variety; a log's way along), `height` (a log's length), `girth` (round the
+  trunk, m; `Across` its thickness) and `lean` (degrees off upright, toward `leanTurn`, mostly downhill; 90 for a
+  log). **Timber:** on a jittered `Cell` (7 m) grid, 25 to 35 m (taller where sheltered, lower down), girth 0.085
+  to 0.12 of the height, lean under about 3 degrees; trunks at least `Apart` (5.5 m) apart, `ValleyApart` (4 m)
+  within `ValleyReach` (40 m) of the stream, where nearly every cell has one; fewer on the weather side and the
+  high ground (from 0.6 of the peak's height, down to half). **Resin:** placed first, `ResinApart` (9 m) from any
+  tree: 4 to 14 m either side of the stream (`StreamShare` of every 8 m) and at the forest's edge on the lee
+  (`ShoreClear` to `EdgeTo`, 6 to 24 m inside the shore, a share `EdgeShare` of a 14 m grid); 14 to 22 m, girth
+  3.5 to 6 m, lean 3 to 10 degrees. **Where none stand** (`CanStand`, `InTheWay`): under `Dry` (4 m) or within 6 m
+  of the shore (so none in the water nor on the beach), on rock (`MostRock` 0.3: the cliffs and the falls' face) or
+  ground steeper than `Steepest` (1.2), within `LandingClear` (18 m) of the landing, `WayClear` (3.5 m) of the way
+  (`Way`: the landing, the stream's mouth, up beside the stream to the waterfall's foot and on to the shrine's
+  ledge; the forest island has no drawn path yet), `StreamClear` (3 m) of the stream, `FallsClear` (10 m) of the
+  falls, `LedgeClear` of the shrine's ledge, or `ChuteClear` (12 m) of the logs' chute (left open for B152's
+  logs to come down). **Windfalls:** `FewestLogs` to `MostLogs` (3 to 5) from the seed, 12 to 22 m long, lying
+  within `LogAcross` (10 degrees) of straight down the logs' slope and `LogAside` (3.5 m) of its line, none through
+  another; more after a great storm is not built. `ForestTreeTests` (core): the table by kind
+  (`ForestTreeTests.Table(1)`), timber closer in the valley than elsewhere and on the slopes, the resin trees only
+  by the stream and at the edge, none in the water, on the cliffs, the beach, the way, the landing, the stream, the
+  chute or the ledge (seeds 1 to 5), the windfalls on the slope, lying on the ground and reached on foot from the
+  landing, the same every run, the cost. Seed 1: 2,852 timber, 36 resin, 5 windfalls on 34.6 ha of land (84
+  standing a hectare); timber heights 25.1 / 31.1 / 35.0 m, 121 a hectare in the valley against 99 elsewhere.
+  **Its own kinds (B213):** each tall tree of the timber pass is made, by where it stands (`ForestTrees.Habitat`, its
+  place in the list kept, so B152's resin trees keep their numbers), a **pine** (on the high dry ground over 0.55 of
+  the peak and the weather cliffs' tops within 60 m of the shore, 65%: 22 to 30 m, a bare reddish trunk, a high flat
+  crown of dark needles), a **spruce** (in the valley within 40 m of the stream, 60%: 14 to 24 m, close tiers of
+  blue-green branches to the ground) or an **aspen** (in stands where a slow noise says, off the ridges, 80%: 11 to
+  18 m, a slender pale trunk with dark marks, a light green crown), else timber. After them the growth under the
+  trees (`AddUndergrowth`, a 4 m grid): bushes, ferns (more in the valley) and young spruces, likelier where the
+  canopy within 7 m is open and thin (15%) within 4.5 m of a spruce, none at a trunk. Seed 1: 1,888 timber, 483
+  pines (256 on the high ground), 56 spruces (all by the stream), 418 aspens, 36 resin, 5 windfalls; 3,073 bushes,
+  2,952 ferns, 1,335 young spruces; placed in 345 ms on the worker thread. `ForestStand` draws every kind
+  (`ForestShapes.Of`), the low ones only within 110 m (`LowDrawn`) and casting no shadow (the young spruces do);
+  `ForestFar` lays only the tall ones' crowns, so the island far off is the same dark peak. Trunks are solid as
+  before (the young spruces too; bushes and ferns are walked through). `ForestKindsTests` (core) prints the counts by
+  kind, wetness and height.
+  **Drawn (B150):** `ForestShapes` (plain C#, in the core, `Scripts/Look/`) makes the shapes from numbers, colours in
+  the vertices (alpha: how glossy): a timber tree (a 30 m reference: a straight grey trunk, five buttress roots
+  flaring 1.9 to 2.8 m at its foot, a crown of eight heaped lumps from 0.6 of its height, 740 triangles; plain, 110),
+  a resin tree (18 m: a thick gnarled trunk with two bands of glossy amber resin weeping down its lower 8 m, a wide low
+  crown; 642 and 120), a windfall (a trunk mossy on top with its root plate; 48 and 30); `ForestShapes.Stand` turns
+  each of `ForestTrees`' trees into a place, a turn (up its trunk, about it by its `turn`) and a size (its height over
+  the reference; a log its length and girth). `ForestStand` (made by `Islands` with the forest island, its trees
+  placed on the island's worker thread with its ground) keeps them in 64 m squares and each frame draws the squares in
+  view (and any within 120 m, for their shadows) with `Shaders/ForestTree.shader` from a buffer of their places
+  (`Graphics.RenderMeshPrimitives`, `_Trees`; no instancing variants, which a build strips when no material asks
+  for them): whole within 240 m (casting the canopy's shadows, so it is dim under it with the sun's patches through
+  the gaps), plain past it; drawn only while the island itself is shown (within 1.2 km, `Islands.TallShown`), past
+  that `ForestBeacon's` far shape carries the canopy. The shader: lit by the sun through the shadows and the clouds'
+  shadows and by the sky (less low on the trunk), each tree a little lighter or darker from its place, the amber
+  glinting, hazed by the far air. The material is made at run time from the shader by name (`Islands.ForestTreeShader`;
+  `Land.shader`'s fallback chain carries it into a build). The ground under the forest is shaded by the trees
+  (`ForestStand.Shade`: the palms' shade map, `PalmPlan.Map`, from each trunk's foot and crown). Trunks and logs
+  are solid (`ForestStand.Trunks`: a capsule each, up to the crown). `ForestShapeTests` (core). Pictures:
+  `node tools/sky.mjs <folder> tools/forest-trees-views.txt`; bench views `forest-under` and `forest-sea`.
+- **The forest island from far off (B148; GLOSSARY: forest island, cloud cap).** The one island tall enough to be a
+  beacon across the crossing (D04), so it is drawn from wherever it stands over the horizon, not only within the 4.2 km
+  the other islands are drawn to. `ForestFar.Make(plan, trees)` (plain C#, in the core) makes its far shape on a
+  worker thread: an 8 m grid of its ground with each tree's crown laid over it as high as its top (`ForestTrees`), so
+  the forest is one dark mass (`Forest`, `ForestLit`, mottled), the cliffs and the falls' face grey wet rock (`Rock`,
+  `RockPale`, paler the steeper), the cove's sand black; nothing under the sea (seed 1: 22,801 points, 11,418
+  triangles, highest 184 m). `FarShapes` (B168, below) draws it with `Shaders/FarIsland.shader` past `Reach.TallNear`
+  (1.2 km) from the island's middle; nearer, `Islands` shows the island itself (the forest island's far LOD is never
+  culled, its renderers are turned off past the hand-over). `ForestBeacon` (added to the Islands object when it starts,
+  not in the scene; it makes its materials from the shaders by name, which reach a build as `Land.shader`'s fallbacks:
+  Land, Far Island, Far Cap, Far Rain) draws its cloud cap and rain. **The far air** (`Shaders/Air.hlsl`,
+  `_FarAir`, from `Air`, written by `AirInPlay` each frame, `sky-and-light.md` "The air"): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
+  `Air.ClearReach` (30 km) in dry air down to `Air.DampReach` (9 km) in damp air (the humidity where the camera is), times the
+  weather's own thicker haze over the clear air's (`Air.Extra`: rain, a fog bank), instead of
+  the scene's fog, which hides anything past about 2 km; every island's own ground takes the same (`Land.shader`), so
+  the hand-over does not change its haze. Each point is sunk by the
+  curve of the world (`d^2 / 2R`) and, past `Reach.DrawnAt` (7 km), drawn nearer and smaller toward the eye so the camera's
+  8 km reach never clips it; it is drawn to `Reach.TallSeenTo` (60 km) at most. **The cloud cap** (`ForestCap`, plain C#, in the core):
+  from the weather over the peak (`Sky.WeatherAt`, forced or held too; `Sky.Cap`, worked out with the region's bake,
+  `SkyForestCap.cs`), `amount` = how damp (`DampFrom` 0.4 to `DampFull` 0.8 of humidity) x how much the wind lifts the
+  air over the ridge (`StillLift` 0.35 in no wind to 1 at `LiftWind` 7 m/s) x none under a storm's own cloud
+  (`StormFrom` 0.3 to `StormGone` 0.6); it streams downwind `StreamShortest` (500 m) + `StreamPerWind` (160 m) a m/s of
+  wind; `rain` from `RainFrom` (0.7) to `RainFull` (0.95) of the amount. Drawn by `ForestBeacon` as `capHeaps` (10)
+  lumpy heaps (`Shaders/FarCap.shader`: soft, ragged at the rims, white lit on the sunward side, grey beneath) lying on
+  the summit and streaming off downwind along the cap's length, thinner downstream; not in the sky's cloud layer, whose
+  base stands at 1.5 km. The rain hangs on the weather side (`Shaders/FarRain.shader`): a streaked grey curtain round
+  the peak's upwind flank from the sea to the cap. Seed 1 over the world's first 8 days (`ForestCapTests.Table`): a cap
+  15.9 hours of 24 (none on the two dry days, 2 and 3), rain on its weather side 5.4 hours of 24 (most of the first
+  two, damp, days). **Its seabirds** (`Colony`): the forest island (`IslandKind.Tall`) keeps terns, boobies and
+  frigatebirds, no hawk; its boobies roost on its weather cliffs (rock over 0.5, `CliffLow` 15 to `CliffHigh` 70 m up)
+  in a colony `CliffColony` (3) times the usual (seed 1: 45 at 2937, 45, 5735), and fly home there at dusk as every
+  colony does. `ForestCapTests`, `ForestFarTests` (core). Pictures: `node tools/sky.mjs <folder>
+  tools/forest-far-views.txt` (from the dock, the crossing's middle, 1.4 km off, 20 km off, its weather side and its
+  cliffs; by day and dusk, damp and dry air).
+- **The home island and the wreck island from far off (B164).** Drawn as the forest island is, past
+  `Reach.LowNear` (2 km) of each one's middle, so they no longer vanish in the scene's fog at 2 km.
+  `IslandFar.Make(plan, palms)` (plain C#, in the core) makes each far shape on `ForestFar.Lay`'s grid (shared with
+  the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) laid over it as high as its top,
+  coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark green; only dry land is
+  drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990 triangles (240 palms),
+  the wreck island 726 (10 palms). The palms, the huts and the dock are URP Lit, matched to the air (B167).
+  `IslandFarTests` (core). Pictures: `node tools/sky.mjs <folder> tools/far-islands-views.txt` (from the raft's eye, 2
+  m up: the crossing's middle and further out, looking home and at the forest island, dry, damp and rain; narrow crops
+  at the waterline; either side of the hand-over; a small cay from 1.5 to 6 km; either side of the forest island's).
+- **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`
+  (plain C#, in the core): the earth's radius, the sea's reach (`SeaReach`, 6 km, the sea mesh), where far shapes are
+  drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to
+  its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's),
+  building and dropping (`BuildWithin` 3.2 km, `DropBeyond` 4.6 km), and the near ground and palms' detail
+  (`GroundNear` 800 m, `PalmNear` 140 m, the coarse palms to `PalmsSimpleTo` 2.52 km, the coarse ground to
+  `NearDrawnTo` 4.2 km) as shares of the screen worked out for the camera's own field of view (`Share`; `Islands`
+  sets them again when the view widens or narrows by a degree, so a wider view no longer brings the coarse ground
+  nearer). The quality level's LOD bias (2 on the PC's) still stretches those last ones. **Every island has a far
+  shape** (`IslandFar.For`: the forest island's by `ForestFar`, every other's by `IslandFar`), drawn by one drawer,
+  `FarShapes` (added to the Islands object when it starts): which islands want one is `Reach.Wanted`, every island
+  whose top (`Tallest`: its peak and its palms) could stand over the curve of the world from 25 m above the eye
+  (`LooksTo`; seed 1, from the dock: 97), nearest first; each is made on a worker (two at once in play, all at once
+  out of it) and packed to the points its triangles use (`ForestFar.Shape.Packed`, about a twentieth of the grid);
+  it is drawn where `Islands` does not show the island itself (`Islands.ShowsNear`: within its hand-over and built;
+  and the island itself stays shown past its hand-over until its far shape is made, `FarShapes.Has`), out to
+  `Reach.SeenTo`: the nearest of its top going under the curve of the world (`OverHorizon`), the air leaving less than
+  1/255 of it (`AirSeenTo`, against `Air.Seen`) and `LowSeenTo` (40 km; the forest island's 60). A shape is dropped
+  past 1.2 times how far it is looked for. The near-only fade at 2.25 to 2.5 km (B167) is gone. `FarShapes.Ready`:
+  every wanted shape made (`tools/sky.mjs` waits for it). `ReachTests`, `IslandFarTests` (core).
+- **The world's radius (B175; one dial).** The world's shape as the drawing sees it is one port, `IWorldShape`
+  (plain C#, in the core): how far a point is drawn below where a flat world would put it (`Drop`), the horizon from a
+  height (`Horizon`), the map's wrap (`World`), and the value the shaders get (`ForShaders`). `SphereWorld` is a ball
+  of any radius (d^2 / 2R, sqrt(2 R h)), `FlatWorld` none (no drop, no horizon but the air's). The horizon's dip, as a
+  slope, sqrt(2 h / R), is worked out once (F03): `IWorldShape.HorizonDip` and `Air.hlsl`'s `HorizonDip` (with
+  `HorizonAway`, sqrt(2 h R), and `EyeOver`), from an eye no lower than `WorldShapes.LowestEye` (0.5 m, the shaders'
+  `LowestEye`, held equal by `HorizonDipTests`); the sea's haze, the sky's fill and the far islands' clip ask it, and
+  lint fails a second copy (`lib/dips.mjs`). `WorldShapes.Now` is
+  the one the pace's dial asks for, `worldRadiusKm` (the storms' settings, beside `swellStrength`): 2,000 km for a new game since F01 (the user:
+  the horizon 1.5 km off "feels a little close"; from the deck, eye 2 m, it is 2.8 km off and a 10 m palm top shows from
+  about 9 km, `WorldShapeTests`; a save keeps the radius it was made with, `SaveGameTests`); before it 600 km for
+  a new game (B181, `WorldShapes.NewGameKm`: a 10 m island seen from the raft to about 5 km, so low islands are
+  found by sailing; the earth's is 6,371 km); 0 is flat; 0.5 to 20,000 km, stepped 0.5, 1, 2, 5, 10,
+  20, 38 (the map's own sphere, 240 km round), 60, 100, 200, 300, 600, 1,000, 2,000, 4,000, 6,371, 20,000. Set in
+  `pace.json`, by `-world-radius-km <km>`, live on the debug panel's storms row (`world 600 km`, `world flat`), and
+  kept in a save. A `pace.json` without the dial reads a new game's 2,000 km; a save without it (from before B181, its storms
+  given) keeps the earth's 6,371 km (`SaveGame.Upgraded`); a save from before there was a pace at all takes the
+  world's own, as its storms do. `Reach.Horizon` and so every reach that follows
+  from it (`OverHorizon`, `SeenTo`, `LooksTo`, `Wanted`: the far shapes' reach, B168) read it; `AirInPlay` writes
+  `_WorldShape` (1/R, the clouds' shell, set) each frame and `Air.hlsl` (`WorldBend`, `WorldShell`, `EarthBent`,
+  `SeaMetBy`), `Sea.shader`'s horizon haze and `SkyCommon.hlsl`'s clouds read it in place of their own constant
+  (the earth's, while nothing has written it). The boats, the waves and the physics stay flat: the bend is in the
+  drawing only. The sky's own air (`Atmosphere`) stays the earth's. A far shape whose line from the eye meets the bent sea
+  before it is hidden (`FarIsland.shader`'s `ClipBehindTheSea`, B181: past the sea mesh's edge nothing else hid
+  it, and at 600 km the cay from the home hill showed as a box standing on the horizon). Pictures:
+  `node tools/sky.mjs <folder> tools/world-radius-views.txt` (the weather field `world=<km>` or `world=flat`);
+  600 km beside 6,371 from the starting island's beach, the raft, the dock and the home hill:
+  `tools/world-600-views.txt`.
+  `WorldShapeTests` (core) prints the reach of a 3, 10, 30 and 100 m island from the raft and the home hill in clear,
+  damp and foggy air at 6,371, 600 and 38 km and flat.
+- **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an
+  island's colours by its kind: `Home` is the land material's own (every island but the forest island draws as before),
+  `Forest` (`IslandKind.Tall`) black sand, moss (`_Grass`, `_Lush`), fern-green (`_Dry`), dark humus (`_Earth`), dark
+  basalt (`_Rock`), how wet (`_Wet` 1), the shell grass's height and cover (`_GrassLook` 0.35, 0.35) and basalt
+  joints (`_Columns` 1). `Islands` sets them in the ground's and the grass's property blocks. `Land.shader` with
+  `_Wet`: the ground under grass, rock and the trees' shade 0.72 as bright and glossy (rock most), puddles where the
+  layer map's hollow is deep on flat ground (dark, mirroring the sky); with `_Columns` steep rock is cut into 1.8 m
+  cells along the ground's plan, each its own tone with dark joints, so a cliff shows columns. **Steep faces lit by their own face (B219):** where
+  a grid triangle stands steeper than about 55 degrees (`abs(faceN.y)` under 0.35 to 0.6) `Land.shader` lights and
+  colours it by the triangle's own face (`ddx`/`ddy` of the point), not the normal smoothed from the cliff's lip: the
+  lip's points face up, so the tall triangles hanging from them were lit as level ground, pale tan wedges down the
+  forest island's cliffs. A forest tree whose drawn ground is more than `ForestTrees.OffGround` (0.6 m) from the
+  plan's ground is not planted (it stood on the cliff's lip with its foot drawn down the face). `Grass.shader`'s
+  `_GrassLook` (1, 1 by default: unchanged elsewhere). **Its rocks** (`IslandRocks`, `Kind.Column`, `Kind.Block`): on
+  the forest island no round boulders or outcrops: at the waterline under a cliff (`WaterlineFrom` -4 to
+  `WaterlineTo` 4 m, the top at least `AboveTheSea` out of the water) and at the foot of steep ground, hexagonal
+  columns (1 to 2 m across, 2 to 4.5 times as tall, in clumps of two to four) and tumbled blocks; blocks on the
+  steep slopes and the high ground; pebbles on the beach as elsewhere (seed 1: 1,016 rocks, 450 columns, 534 blocks,
+  25 at the waterline, `MostTall` 1,600). **More rocks (B214):** dark basalt outcrops (`Kind.Outcrop`) on ground
+  steeper than `OutcropSteep` (1.2, too steep for trees) and on the high ground; at the cliffs' foot, scree and
+  fallen boulders among the columns and blocks (a share each by the roll); rounded boulders along the cove's black
+  sand (`OnTheCove`: within the cove's round plus `CoveOut` 25 m, up to 1.5 m over the beach's top, `LandingClear`
+  14 m off the landing and its water, `MouthClear` 8 m off the stream's mouth); stones in the stream's bed every
+  `StreamEvery` (1.5 m) along it, up to `StreamBed` (0.6 m) aside (`InTheStream`; none within `PoolClear` 16 m of
+  the waterfall's foot, its pool is B151's). On the home island a few boulders of its own pale rock on its
+  headlands (`OnTheHeadlands`: ground 0.5 to 6 m up with sea 30 m off in 7 of 12 ways, at most `MostHeadland` 40,
+  never in the village by `Clear`). `MostTall` is 2,600 (seed 1: 1,152 rocks, 306 blocks, 276 columns, 80 outcrops,
+  229 scree, 214 boulders, 47 stones; the home island 173). Pictures: `node tools/sky.mjs <folder>
+  tools/rock-views.txt` (the weather cliffs, the ridge, the cove, the stream, the home island's west headland).
+  `GroundPaletteTests` (core), `RockTests.TheForestIslandHas...`, `RockTests.TheHomeIslandHasAFewRocksOnItsHeadlands`. Pictures:
+  `node tools/sky.mjs <folder> tools/forest-ground-views.txt` (the forest island's cove, floor and cliff's foot
+  beside the home island's beach, slope and shore). Not built: mist in the valley (B149's item 2), ferns as plants.
+- **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
+  island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
+  ground lies below its surroundings, blurred over `HollowReach`, 24 m: full at `HollowDeep`, 2.5 m), g dry (ridges
+  standing up to `RidgeHigh` above their surroundings, slopes facing the side the weather comes from,
+  `GroundLayers.WeatherFrom`: against `WeatherCells.Steering`, and the top share of the island's height), b large soft
+  patches from the island's seed (110 m and 38 m), a bare worn spots on dry ground. `Islands` hands it to the ground,
+  its rocks and the hill path (`_GroundLayers`, `_GroundLayersRect`, the same property block as the palm shade).
+  `Shaders/GroundLayers.hlsl` turns it into the grass's weights (`GroundLayersAt`: lush, dry, earth, patch, tone;
+  the palms' crown shade adds lush, noise of 12 m, 5 m and 2 m breaks the patches up, earth where the ground is
+  steeper than about 0.6, `n.y` 0.86 to 0.68) and colour (`GroundTurf`: `_Grass`, `_Lush`, `_Dry`, `_Earth`, set
+  by the builder); the shell grass (B98) includes the same file. Where the grass, sand and rock
+  begin is as before (`LandLook` unchanged). `GroundLayersTests` (core). Pictures: `node tools/sky.mjs <folder>
+  tools/ground-views.txt` (the home island from 300 m, 1 km and from the west, a slope ashore, a slope from above,
+  the hilltop two ways).
+- **The grass in the wind (B98; GLOSSARY: grass in the wind).** All in shaders, nothing per blade on the CPU.
+  `Shaders/GrassWind.hlsl` (included by `Land.shader` and `Grass.shader`): how far the blades are laid over at a place
+  (`GrassWindAt(...).bend`, 0 to 1) from the sea's wind (`_SeaWind`: the wind the sail feels, with its gusts
+  `_SeaGust`/`_SeaGusts` as `Sea.Gust` has them, and the first trip's gust band `_SeaSquall` as `Sea.shader`'s
+  `Squall`), times bands of value noise 9 m along the wind and 45 m across it that run downwind. The bands' phases
+  are `_GrassBands`, four layers moving at 1.5, 3, 6 and 12 m/s (`GrassPlan.BandSpeeds`), worked out from
+  `GameClock.Now` in double precision and wrapped every 256 cells (the noise wraps with them, so nothing jumps);
+  the shader blends the two layers either side of the wind's speed. `GrassBent` lightens and pales the grass's
+  colour by it. The land's shader works it out per vertex of the ground (`bend`), so it costs next to nothing
+  per pixel; it shows from the sea as the moving lighter and darker green.
+  **Shell grass:** `Look/GrassShells` (made by `Islands` with each island, drawn from `Islands.Update` with
+  `Graphics.RenderMesh`) takes the cells of the ground's grid within `GrassPlan.Reach` + `MovedBy` (30 m) of the
+  view (`GrassPlan.Near`, plain C#, rebuilt when the view has moved `MovedBy`, 6 m; where grass may stand is set on
+  the grid's points and blended between them, so since B245 a point within the grid's diagonal of the hill path's
+  edge has none, `GrassPlan.GridReach`: on the 3 m grid the path was grassed over before) and draws them
+  `GrassPlan.Shells` (8) times with `Grass.shader` (the `Grass` material, made by the builder), each shell
+  `_GrassShell` of the grass's height up the ground's normal, the higher ones leaning down the wind and swaying
+  (`_GrassSway`: a flutter phase from the clock, the height, and the fade from `FadeFrom` 12 m to `Reach` 24 m).
+  **How tall (B130):** about knee height: `Tall` (0.45 m) in the lush hollows, two thirds of it (0.30 m) on the dry
+  ground, down to a third by paths and bare earth (the same cover that thins it), and a soft clumping noise (at
+  about 4 and 9 m) makes stands taller and shorter; taller grass is laid over further by the wind. **No gaps
+  between the shells:** each shell is drawn as a slab `Slab` (an eighth) of the height deep: the blade is tested
+  along the view's ray from the shell down to the one below (`_GrassSlab`, at most 9 cm of ground), so from a
+  low angle the shells join into solid blades. **Not in a grid:** the blades come from three lattices of unrelated
+  size and turn (17, 13.3 and 21.7 cells a metre, turned 0, 35 and 105 degrees), each blade jittered in its cell,
+  with its own height, turn and lean from the cell's hash (nothing random), in tufts and thin patches from a noise
+  at about 0.7 m. The test for green ground is made at the vertices (cheaper; the grass's edge on the sand is
+  as soft as the ground's grid). Each blade tapers, coloured by the ground's layers (`GroundTurf`) and the wind,
+  darker at the foot. None where the land's shader has
+  no grass (`GroundGreen`, `GroundBare`, the layers' bare earth, the reef), and none where `GrassPlan.Clear` says
+  (the patch's vertex colour a): the village (1.25 times its round), the way to the dock, the hill path and round the
+  shrine, under 0.9 m. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
+  without them). `GrassPlanTests` (core). Pictures: `node tools/sky.mjs <folder> tools/grass-views.txt`.
+- **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**
+  `Sea/WetSand` (on the sea, `WetSand.compute`) keeps a square of 512 texels
+  of 0.3 m round the view (154 m) that remembers how long ago the drawn sea
+  last stood over each place: each frame the sea's height there as its
+  vertex stage works it out (`SeaWaves.hlsl`'s `SeaSurface`) against the
+  island's bed (`_SeaBed`, the ground's grid), only on the band from 0.6 m
+  under the still water to 2 m over it; -1 where no island's bed is known.
+  Each frame it hands the kernel the sea's textures itself (`_SeaBed`,
+  `_SeaShoreWay`, `_SeaStorms`, `WetSand.BindSeaTextures`), a black one for
+  any not there: an island's bed is dropped when the island goes out of
+  reach (a skip to the flax island) and is not made yet at the start, and
+  a kernel run without it says "Property (_SeaBed) ... is not set" (B113,
+  `WetSandBindingTests`).
+  `Land.shader` reads it (`_WetSandTex`, `_WetSandRect`, `_WetSandLook`):
+  read smoothly (a cubic B-spline of four filtered reads, `WetSandSmooth`, B179: read as stored, its edge was a
+  staircase of 0.3 m texels along the beach) and raggedly (`sea-and-waves.md`, "The wash up the sand"),
+  the sand darker the sooner the sea left it, dry after `dries` (75 s), and
+  shiny for the first few seconds (`shineLasts`, 5 s: the sun's glint and the
+  sky in the water's film); dry sand higher up a little warmer and paler.
+  Beyond the square, or with `WetSand.drawn` off, the sand is as before B94
+  (darker under 0.7 m by height alone). For looks only, on each machine.
+  `Land/Footprints` (its numbers in `Land/FootprintBook`): every player
+  walking on sand leaves a print a stride along its way (0.7 m walking, to 1.25 m running),
+  left and right in turn 0.1 m either side; only on an island's ground where
+  the land's shader draws sand (`LandLook.SandAt`, its numbers ported), not on
+  rocks, grass, the dock or a deck. Five times a second every print is held
+  against the sea's height (`Sea.SampleMany`): one the water reaches is
+  smoothed away over 1.2 s; one it never reaches fades after five minutes
+  (`life`, `fades`); 600 at most, the oldest first. All drawn as one mesh
+  multiplied into the ground (`Footprint.shader`: the hollow darker, its rim
+  lighter). Each machine lays its own player's prints and sends each to the
+  others (`NetSailor.SharePrint`), who lay it on their own ground at the same
+  place; one who joins later does not see those made before. Not saved. `FootprintTests`; `node tools/beach.mjs`
+  (Play mode, begun wrecked: the wet sand against the sea's own height up a
+  line of the beach, the band drying after a calm, prints kept above the
+  waves and taken in the wash; `--pictures <folder>`); two players:
+  `net.mjs <folder> 80 local prints`.
+- **Wash lines, the berm, ripple marks and grain (B207; GLOSSARY: wash lines and berm).** In `Land.shader`'s sand,
+  in the shading only (the normal tilted, no geometry), from the height over the still sea (`SandShapeAt`, only from
+  1.9 m under it to 1.9 m over): ridges along the shore at a spacing that widens up the beach (`14 * sqrt(h + 0.6)`
+  of them a metre of height, sharp low down, wide up the dry sand), each broken and wandering by fixed noise and its
+  line a little darker on pale sand and a little lighter on the forest island's black (shell and pumice); the berm, a
+  soft step just under the weed line; short-crested ripple marks below 0.32 m (`0.009` m of height a ripple, about
+  9 cm on a 1 in 10 beach). Each fades out where it would be finer than a pixel. Grain: 4 mm specks of light and
+  dark sand, a few white and a few dark grains, gone by about 6 m away (`SandGrain`). Pictures:
+  `node tools/sky.mjs <folder> tools/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
+  of 7:20).
+- `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
+  (a flax stand): made from numbers, drawn with Unity's lit shader with back
+  faces culled (`Palm trunk`, `Palm leaf`). A trunk's faces wind outward and
+  its normals point out from its spine; every leaflet and flax blade is built
+  twice, a face each side with its own normal, so each side is lit as itself
+  (B85: the trunks were wound inside out, so one saw the inside of the far
+  side, and the leaves' undersides were lit as their tops). Checked by
+  `PlantShapeTests`; a new generated shape can be checked the same way.
+- **The trees in the wind (B165; GLOSSARY: trees in the wind).** The palms (their trunk and frond materials on
+  `Shaders/Palm.shader`, URP's Lit passes with each vertex moved first, no lightmaps) and the forest's trees
+  (`ForestTree.shader`) move on the graphics card by `Shaders/Sway.hlsl`: each vertex carries its share in uv3
+  (`SwayPlan.Vertex`, set by `PalmShape` and `ForestShapes`: x how far the trunk's bend reaches it, the top's height
+  times its height's share squared, the forest's stiffer by `ForestStiff`; y how far out along its frond, z its
+  frond's phase, w the frond's length; a forest crown's leaves flutter as a 0.35 m frond). `Islands` sets
+  `_SwayBend`, `_SwayFlap` and `_SwayPhase` each frame from `SwayPlan.At(the game clock, the sea's wind speed)`,
+  a ladder by the wind's level (B177; `SeaWeather.Speeds`, calm 1 m/s to hurricane 37, eased between): the
+  trunk's lean downwind (`TrunkLean`, a share of the height at the top: 0, 0.003, 0.012, 0.03, 0.065, 0.1, 0.13)
+  and its swing about it (`TrunkSwing`), how far round to leeward each frond is swept (`FrondSweep`: 0, 0.04, 0.15,
+  0.42, 0.78, 0.9, 0.95 of the way: in a gale every frond streams on the lee side of its crown, flattened toward
+  level, `Swept`), and the flutter on top (`FrondFlutter`, a slow and a fast flap, the fast taking over as the wind
+  rises). A frond's vertex carries its crown in uv4 (`SwayPlan.Crown`; the trunk and the forest's leaves none), the
+  point it is swept round. Still in a calm. A 10 m palm's top leans 0.03 m in a light breeze, 0.12 m in a fresh
+  one, 0.65 m in a gale and 1 m in a storm, swinging 0.03, 0.08, 0.3 and 0.45 m either side; the forest's crowns
+  take the same ladder. Each
+  tree takes its own phase from where it stands and the gust there (`SeaGust.hlsl`, the grass's). Shadows sway
+  with them. `SwayPlanTests` (core). Film: `film-weather.mjs` from `--at -10,7,345 --yaw 148` (the home island's
+  hilltop grove) and `--at 2623,1.7,5968 --yaw 116` (the forest's edge from the cove).
+- Where the palms stand and each one's numbers (B97, `Look/PalmGroves`, plain C# in the core; `Islands` calls
+  `PalmGroves.Place` on the island's thread). Groves from a 30 m grid (`GroveCell`), each 6 to 15 m across, more
+  and fuller low behind the beach, with lone palms and pairs between and gaps elsewhere; at most `Most` (240) an
+  island, whole groves in the seed's order. In a grove the old stand tall in the middle and the young round its
+  edge: heights `Shortest` 2.2 to `Tallest` 13 m, trunks `Apart` (1.6 m plus a quarter of their mean height).
+  Within `CoastTo` (34 m) of the shore they lean to the sea (`Seaward`, within 35 degrees) and further (about a
+  fifth of their height; inland a tenth, any way). Each has its crown's reach (`crown`, m) and 0 to 4 clusters of
+  coconuts (none under `BearsFrom`, 5 m). `CanStand`: dry (1.25 m up), 4 m behind the shore, not on rock or ground
+  steeper than 0.55, not in the village, its way to the dock, on the hill path or by the shrine
+  (`InTheWay`), and 2 m from where a swimmer washes up (`ByALanding`, `WashUp`'s way of finding it). Until the
+  palm's mesh takes these numbers, each is drawn by the nearest of `PalmPlan`'s five shapes, scaled to its
+  height and turned to lean its way (`shape`, `size`, `turn`); its shade (`PalmGroves.Shade`) follows its own
+  numbers. No colliders on palms. `PalmGroveTests` (core); `PalmGroveTests.Table(1)` prints the table by island
+  kind (heights, grove sizes, nearest neighbours and Clark and Evans' ratio before and after).
+- Palms sit in the ground (B92, `Look/PalmPlan`, plain C# in the core): not real shadows, only weight. The
+  trunk's bark (`Paint.PalmBark`, `Palm bark.png`, a tenth of its height a metre, clamped up the trunk) darkens to
+  `FootDark` (0.42) at the foot over `FootRise` (1.6 m). The fronds (`Palm frond`, its own material, white, so the flax
+  and its bundles keep `Palm leaf`): **palm leaves with structure (B143, `Look/FrondPlan`, plain C# in the core)**:
+  each palm 9 to 12 fronds from its seed, the young standing and the old hanging, a few dead brown ones hanging
+  lowest, each its own length, droop, age (fresh green, ripe, yellowing, dead) and how torn; each frond a midrib
+  bending under its weight with two rows of narrow folded leaflets (26 a side whole, 7 plain), longest toward its
+  middle, drooping to their tips, some torn short or torn away in runs. `Frond.png` (`Paint.Frond` =
+  `FrondPlan.Painted`) holds the colours: u the face (top half, underside half `Underside` as bright and greyer) and
+  the age, v from the midrib to a leaflet's tip (darker by the midrib, a yellower tip). `FrondPlanTests` (core).
+  Pictures: `node tools/sky.mjs <folder> tools/palm-views.txt`. Each island's palms lay a shade map (`PalmPlan.Map`, made with the
+  ground on its thread; texels of 0.5 m over the palms, at most 1024 a side; RG8): r darkens the earth round
+  each foot (`FootDeep` 0.5 at the trunk, gone by `FootReach` 2.1 m times the palm's size), g keeps the sky's
+  light off the ground under each crown (`CrownDeep` 0.28, over the crown's reach, centred where the trunk
+  leans to); palms together add up to 1.25 times one. `Land.shader` reads it (`_PalmShade`,
+  `_PalmShadeRect`, given to the island's ground, rocks and path by a property block; without it, nothing).
+  `PalmPlanTests` (core), `PlantShapeTests` (the crown over the trunk's top, each leaflet a top and an
+  underside).
+- `IslandRocks` (B82): the rocks on the land, built with the ground on the
+  same thread. Outcrops on the high ground, boulders on steep slopes (and a
+  few lone ones on the grass), scree at the foot of steep ground, stones on
+  the beaches; none on a cay, few on an atoll's islets, many on an islet's
+  crag; none in the village, on its way to the dock, by a palm or a flax
+  stand, nor on the line where a swimmer washes up (`WashUp.AboveSea`). Each
+  is a faceted lump made from numbers (the 5e game's `RockSpire`, reworked),
+  its foot set just under the drawn ground (`IslandRocks.GroundAt`, the
+  ground mesh's own triangles): its lowest point within 0.28 m of it. All
+  of an island's rocks are one mesh drawn with the land's material (its
+  colour's g says rock, a little less on tops so grass or sand shows), with
+  one mesh collider baked beside the ground's; far off only those 2 m across
+  or more (`FarFrom`). The counts by island kind:
+  `unity command eval "return RockTests.Table(1);" --result-only`;
+  `RockTests` checks each one sits on the ground. `-no-rocks` leaves them out (to
+  compare a bench or a run without them).
+- `BeachPlants` (B95; drawn since B212): the plants of the beach, as numbers from the island's
+  ground as drawn (its heights grid, `BeachPlants.Heights` or the one `Islands` makes) and its seed, cheap
+  enough for the island's worker thread (about 0.1 to 0.2 s for a big island in the core). On a 1.5 m grid:
+  creeping vines rooted where the land's shader begins its grass (`LandLook.GreenAt` 0.3 to 0.85) and reaching
+  1.5 to 5 m down the slope onto the sand (`SandAt` 0.5 or more at the tip); tufts of sea grass on the dry upper
+  beach (green 0.2 at most, sand 0.6 or more, 0.4 m over the high-water line); the wrack line, driftwood, weed
+  and shells lying along the shore within 0.08 m of the drawn line of weed and shell (`LandLook.HighWaterAt`,
+  `Land.shader`'s line at 0.75 to 1 m). Each `Piece`: its kind, place (on the drawn ground, the island's own
+  frame), turn (degrees about up: a vine's way down, the wrack's along the shore), size (across, high, along)
+  and a shape number 0 to 3. None where the ground is 0.3 m or less, in the village or on its way to the dock,
+  on the hill path or by its top, within 1.5 m of a stem it is given (`clearOf`: the palms and flax stands),
+  across the line where a swimmer washes up (as `IslandRocks`), nor within 0.6 m of where `WashUp` brings one
+  to on each of 360 bearings (`WashUpSpots`, the same search). `BeachPlantTests` (in the core too): the same
+  every run, none in the water, on the path or village, each on its own ground;
+  `BeachPlantTests.Table(1)` prints the counts by island kind.
+- `InlandPlants` (B96; drawn since B212): the plants behind the beach and inland, as numbers from the
+  island's ground as drawn, its ground's layers (`GroundLayers.Map`, lush hollows and dry ridges), the palms standing
+  (`PalmPlan.Standing`, optional), its beach plants and its seed; on a 2.5 m grid, cheap enough for the worker thread
+  (under 0.1 s for a big island in the core). Behind the beach (up to 3 m over the high-water line, on the shader's
+  grass, `GreenAt` 0.45 or more, or on an atoll's or cay's crest 0.7 m over it): low bushes, some flowering (by a
+  noise patch), and screwpines on stilt roots (up to 2.2 m over it). Inland (on full grass, 0.85): ferns in the
+  hollows (`lush` 0.3 or more) and under a palm's crown, thickets in the deepest (`lush` 0.6, `dry` 0.3 at most).
+  Open grass, none: the dry ridges (`dry` over 0.55), the worn spots (`worn` over 0.25) and a high island's top (over
+  0.78 of its peak). Each `Piece`: kind, place (the island's own frame), turn, size (across, high, along), a shape
+  number 0 to 3 and `dense` (bush 0.45, screwpine 0.2, fern 0.3, thicket 0.85). None where the ground is 0.3 m or
+  less, in the village or its way to the dock, within 0.8 m of the hill path or by its top (the shrine), within 0.4 m
+  of a beach plant, of a `Round` it is given (rocks, flax: place and reach) or of a palm's foot, across the wash-up
+  line or by where a swimmer comes to (`BeachPlants.WashUpSpots`). `InlandPlants.Stand` keeps an island's pieces
+  for asking how dense they stand at a place; `InlandPlants.Keep(stand)` and `Drop(plan)` (for `Islands`, when it
+  builds and drops an island) make `Footing.Underfoot` slow by it (`Footing.PlantsAt`, if set, still takes its
+  place). `InlandPlantTests` (in the core too); `InlandPlantTests.Table(1)` prints the counts by island kind.
+- **The plants drawn (B212):** on every island but the forest island `Islands` places (on the worker thread) the
+  groves' floor first (`FallenPalms`: a grown palm now and then has a fallen fellow lying whole beside it, a share of
+  them rotting, and `FallenPalms.Ferns`: low ferns under every palm's crown, more under the taller), then
+  `BeachPlants` and `InlandPlants` clear of them, the ferns added to the island's `InlandPlants.Stand` (so they slow
+  walking as the others do). `PlantStand` draws them all many at a time with `Boat/Forest Tree` (as `ForestStand`
+  the forest), in 48 m squares: vines, sea grass, weed, shells and ferns within 90 m of the eye (no shadows), bushes,
+  screwpines, thickets and fallen palms within 220 m. Their shapes, a unit each scaled by the piece's size, are
+  `PlantShapes` (core), the leaves' share of the wind in uv3 as the trees' (B177). A fallen palm is solid to walk
+  into (a capsule), not carried. Seed 1's home island: 115 vines, 183 tufts of sea grass, 15 driftwood, 63 weed, 16
+  shells, 120 bushes and 54 flowering, 4 screwpines, 76 ferns in the hollows and 718 under the palms, 32 thickets,
+  20 fallen palms (5 rotting). `GroveFloorTests` (core).
+- `HillPath` (B81; GLOSSARY: hill path): the home island's path from the village to its top, in its plan
+  (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeHome`). It leaves the clearing between
+  two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each
+  leg (20 to 38 m, longer on steep ground, `LegsApart`) and never climbing the natural ground faster than its
+  grade (0.15, else 0.12, 0.18, 0.1, 0.21: the first that winds at least 1.5 times the straight line and is
+  nowhere steeper than `Walkable`, 0.6, on the graded ground, nor `WalkableDrawn`, 0.75, on the ground as drawn,
+  `SteepestDrawn`: the plan's heights on the island's own grid, `IslandPlan.GridPoints`, `DrawnAt`); its bends
+  at most `Bend` (18 degrees a metre).
+  Its last `Pad` x 2 m go straight to the top. Its level is the ground smoothed along it, held to its grade
+  plus 0.04 (`Approach`, 0.35, near the top). `IslandPlan.Shape` cuts and fills the ground to it: flat for
+  `Flat` (3 m) each side, eased over `Eased` (3.5 m), where two legs come near their levels blended; the top is
+  levelled for `Pad` (5.5 m) round the shrine. `Islands` draws its worn earth as a strip on the ground (the
+  land's colour b, `Land.shader`'s `_Worn`), and a worn patch round the shrine; no palms within 4.5 m of it nor
+  near the top; `IslandRocks` keeps rocks off it (`PathClear`) and the top (`TopClear`) and lays some beside
+  it (`BesideEvery`, about 9 m). Seed 1: 217 m for 121 m of straight line, 7 hairpins, steepest 0.53 on the
+  ground as drawn. `PathTests` (it winds, steepest 0.75 at most, rocks beside it and none on it);
+  `unity command eval "return PathTests.Table(1);" --result-only`.
+- When that walker finds no way (B88: 16 of the first 50 seeds; it gets stuck on a lower hill short of a saddle,
+  the clearing is cut into a slope too steep to climb straight out of, or what it finds winds too much, too
+  little, or is too steep as drawn), `HillPath.Searched` looks for one on a 2 m grid of the ground (`Ground`,
+  A* over 16 headings): never climbing nor falling faster than the grade (`Approach` near the top), never
+  below 2 m (the shore), keeping out of the clearing and its bank but for the way out between the huts, each
+  change of heading costing (`Turning`), so it lays long legs and hairpins. It eases its limits a step at a
+  time and takes the first that holds: the grade (`Easier`: 0.15, 0.12, 0.18, 0.1, 0.21, 0.24, 0.27, 0.08,
+  0.3), then the bank round the clearing opened to it, then up to 4.5 times the straight line, then any
+  length, and last legs more than 40 m apart along it allowed nearer than 9 m (`Apart`). Every seed's path
+  the walker found and that is walkable as drawn is as it was (seed 1 among them). `PathEverySeedTests`
+  (in the core too): seeds 1 to 50 each have a path and the shrine, at least 1.5 times the straight line,
+  steepest 0.75 on the ground as drawn, and seed 1's path unchanged;
+  `PathEverySeedTests.Table(1, 50)` prints each. Finding it by search takes up to about a second (seed 40,
+  once, when the home plan is made).
+- What grows on the sea bed (`Reef`), and the birds and fish round an island:
+  `../Assets/Boat/Scripts/Life/CLAUDE.md`. The surf on the shores: `sea-and-waves.md`.
+
+## The village (`Scripts/Land/`, D6)
+
+`Village` builds the home village as it looks:
+
+- huts round a clearing, a shelter, a fire, and a dock into the lagoon, solid
+  below its boards for a hull to lie against, with four dock posts a boat's
+  mooring rope is tied to (`Bollard`, B03);
+- sited by `IslandPlan.Home`, which levels its ground (`village`, `dockFrom`,
+  `dockLength`);
+- the fire and the dock's torches are lit from dusk to dawn by the shared
+  hour (the torches are loose things a hand takes, with four spares on a rack
+  by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke stands some 100 m over it day and night and leans with
+  the wind, seen from about a kilometre (`Smoke.shader`); the fires show on the
+  water (`Sea.shader`'s `_FireAt`);
+- the huts walked into (B234, `HutPlan`, core, `HutTests`): six, 6.5 to 8 m across, the wall 2.45 to 2.6 m, the
+  thatch resting on it with eaves over 2.1 m and the peak 5 to 6 m up, each hut's inner edge where the smaller huts'
+  was (their middles 12.5 to 13.5 m from the fire); a doorway 1 m wide and 1.85 m high over a plank threshold to a
+  floor of trodden earth 0.1 m up; solid at the wall (0.6 m through, so a long step never passes it) and the posts
+  only. Inside, all from the kit: the rafters under the thatch (lashed at the knee), a hearth ring (unlit), three
+  sleeping mats, a net and a bundle of flax hung from the rafters. `Village.Indoors(p)`: the wind and the rain are
+  12 dB quieter and dulled inside (`SeaSound.Sheltered`, `Muffle`'s gain and cutoff). `node tools/hut.mjs [--hour h]
+  [--film <folder>]` walks in, looks round, sits, lies, walks at the back wall and out;
+- solid to walk on and into; nobody lives there yet;
+- the world's own switches (B254, `WorldSwitch`, built by `Village.Switches` from the kit), each worked with an empty
+  hand as the dock's bell is (look at it, close a hand; the ring shows on it): a wooden gong hung between two lashed
+  posts 5.5 m to the side of the fire (`Village.GongOut`) moves the day on to the next of dawn, noon, dusk and night
+  (`SwitchPlan`, core, `SwitchTests`); on the hill, 3.6 m either side of the shrine (`ShrineAside`), an offering bowl
+  on a post in a ring of stones calls the seed's next storm here in ten minutes, its signs as any storm's
+  (`WeatherAhead.StormIn`; the home waters have no storm of their own, so the bowl opens them, `homeShare` 1), and a
+  great calm stone sends it on (the home waters closed again, the next calm here in a minute). What they do is
+  `WorldDeeds`, which the menu's Debug page's time and storm rows call too. The host does it; a crew member's
+  stroke goes to the host (`NetWorld.SwitchRpc`, `DeedRpc`) and every machine hears it (`SwitchSoundRpc`; a gong, a
+  knock in the bowl, a click on the stone). `node tools/switches.mjs [--film <folder>]`: the gong struck four times,
+  the storm called and watched for 10.5 min of the world's clock, sent on, and the Debug page's rows;
+- also by `Village`: the shrine at the top of the hill path (`Shrine`, B81; not under the village, its own
+  object): a dry-stone platform 3.4 by 2.4 m and 0.55 m high with a standing stone, two carved posts and a
+  beam before it, shells, small carved figures and smooth stones at its foot, facing east; solid (the
+  platform, the stone, the posts), drawn to about 700 m. `node tools/shrine.mjs` (Play mode) walks the path
+  by script from the village to it: the time by the game clock, the length against the straight line, the
+  steepest stretch underfoot, how far the feet strayed. Pictures: `node tools/sky.mjs <folder>
+  tools/shrine-views.txt` (the path from below, a bend, the shrine, the view from the top by day, at sunrise
+  and with towers of cloud and a storm out to sea);
+- also by `Village`: the flax rack by the dock's foot and the loom under the
+  shelter (`../Assets/Boat/Scripts/Land/CLAUDE.md`), and the new mast by the dock's landward end
+  (`Land/VillageMast`, `../Assets/Boat/Scripts/Land/CLAUDE.md`).
+
+How a game begins (the start, the starting wind, the gust, the skip points,
+washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.

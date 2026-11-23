@@ -1,0 +1,34 @@
+using UnityEngine;
+
+// Where a hand goes on a loose thing it carries (B217): every loose thing is a bar along one of its own axes with a thickness (a log or the mast of the raft, a timber log, a rolled sail, a torch, a bundle of flax, a mould stood on end) or a lump (resin); a hand takes it at the point of its surface nearest to where the hand reaches from, low in front of its shoulder.
+public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5, Torch = 6, Mould = 7, Timber = 8, Resin = 9 }
+
+public static class LooseGrips
+{
+    public static readonly Vector3 ReachesFrom = new(0f, -0.5f, 0.15f);
+
+    public static Vector3 Axis(LooseKind kind) => kind switch
+    {
+        LooseKind.Log => Vector3.up,
+        LooseKind.Mast => Vector3.forward,
+        LooseKind.Flax => Vector3.forward,
+        LooseKind.OldSail => Vector3.forward,
+        LooseKind.WovenSail => Vector3.forward,
+        LooseKind.Torch => Vector3.forward,
+        LooseKind.Mould => Vector3.up,
+        LooseKind.Timber => Vector3.forward,
+        LooseKind.Resin => Vector3.up,
+        _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "a loose thing with no place for the hand"),
+    };
+
+    public static Vector3 From(Vector3 shoulder, Quaternion body) => shoulder + body * ReachesFrom;
+
+    public static Vector3 Hand(Vector3 middle, Vector3 axis, float length, float radius, Vector3 from)
+    {
+        var half = axis.normalized * (length * 0.5f);
+        var on = Grips.Nearest(middle - half, middle + half, from);
+        var outward = from - on;
+        float d = outward.magnitude;
+        return d <= radius ? from : on + outward / d * radius;
+    }
+}

@@ -1,0 +1,124 @@
+# The Unity project
+
+Unity **6000.3.27f1** (6.3 LTS, URP), the version in
+`ProjectSettings/ProjectVersion.txt` (D1). Never open it with another Editor
+version: it upgrades the project. Our code is all under `Assets/Boat/`.
+
+This file is the map. The detail sits with the code: each code folder has
+its own `CLAUDE.md`, loaded when you work in that folder, and the tools
+have `../tools/CLAUDE.md`. `Scripts/Sea/` still holds five areas, so its
+detail is in `docs/` beside this file until it is split into subfolders
+(T10).
+
+## Where things are
+
+| Folder | What lives there | Detail |
+|---|---|---|
+| `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray, whirlpools | `docs/sea-and-waves.md` |
+| | the game clock | `docs/game-clock.md` |
+| | the weather, the storms, the pace, the weather ahead, lightning | `docs/weather-and-storms.md` |
+| | the sky, the clouds, the day and the night | `docs/sky-and-light.md` |
+| | the islands' plan and building | `docs/islands-and-land.md` |
+| `Scripts/Land/` | the village, its dock posts | `docs/islands-and-land.md` |
+| | the start, the starting wind, the gust, washing up | `Assets/Boat/Scripts/Land/CLAUDE.md` |
+| | loose things, flax, the rack, the loom, the woven sail, timber and resin, the village's canoe | `Assets/Boat/Scripts/Land/CLAUDE.md` |
+| | the building kit: the looks and parts every built thing is made from (B223, D18) | `docs/building-kit.md` |
+| `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
+| `Scripts/Play/` | the player and its hands, the menu, the aim ring | `Assets/Boat/Scripts/Play/CLAUDE.md` |
+| | saves, settings, playtest notes | `Assets/Boat/Scripts/Play/CLAUDE.md` |
+| `Scripts/Save/` | the save as a plain snapshot, its stores and its text | `Assets/Boat/Scripts/Save/CLAUDE.md` |
+| | the measurers and the frame meter | `../tools/CLAUDE.md` |
+| `Scripts/Life/` | birds, fish, the reef's growth | `Assets/Boat/Scripts/Life/CLAUDE.md` |
+| `Scripts/Look/` | shapes and textures from numbers, the players' body | `Assets/Boat/Scripts/Life/CLAUDE.md`, `Assets/Boat/Scripts/Play/CLAUDE.md` |
+| `Scripts/Sound/` | every sound, made from numbers; the sound meter | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
+| `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
+| `Shaders/` | each shader is listed in its area's file | |
+| `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02), and the tests | `docs/editor-driving.md` |
+
+## Driving the Editor, in short
+
+Everything goes through the `unity` CLI against the open Editor, with
+`UNITY_PROJECT_PATH` set to this folder's full path. From the repo's root:
+
+```sh
+unity status --until-ready      # wait out imports and domain reloads
+node tools/compile.mjs [build]  # compile, print C# errors; build also rebuilds the scene
+node tools/tests.mjs            # the EditMode tests, then "all passed"
+node tools/lint.mjs             # ends "no errors"
+node tools/tour.mjs [quick]     # the scripted run against this machine's kept numbers
+node tools/build.mjs; node tools/net.mjs <folder> 30   # the build starts, two players
+```
+
+Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
+
+## Always
+
+- **Scenes are built by the builder, never edited by hand** (D1). After
+  changing the builder or a serialized default: `node tools/compile.mjs build`.
+- **Tell the time by `GameClock`, never Unity's `Time`** (D17;
+  `docs/game-clock.md`); `lint.mjs` fails a new direct read.
+- **No comments in code** but one at the top of a file (root `CLAUDE.md`).
+- **One MonoBehaviour a file, named as the file:** a second one is lost from a
+  build, and its scene then will not load ("level0 is corrupted").
+- **Every Update, LateUpdate, FixedUpdate and OnGUI of ours** opens with
+  `using var cost = Cost.Of("Class.Method");`.
+- **New code: the plan in plain C#, the Unity part thin** (T12). The numbers,
+  the placing and the rules go in a plain class that uses only what
+  `core/UnityMath/` gives (`Vector2`, `Vector3`, `Mathf`, `Color`), added to
+  `core/World/World.csproj` with its tests in `core/Tests/Tests.csproj`, so
+  `dotnet test core` proves it without an Editor; the component, the mesh,
+  the drawing and the physics only call it (`HullPlan` and `HullShape`,
+  `Colony` and `Birds`). The list: `../tools/CLAUDE.md`, ".NET build".
+- **A number from the seed comes from `Seeded`** (`Scripts/Sea/Seeded.cs`,
+  B169), never a new private hash; a new variant goes there, with its old
+  copy beside it in `core/Tests/SeededTests.cs` if it replaces one.
+- **Frame rate is judged on a build** (`tools/bench.mjs`), never in the Editor.
+- **Tools that draw or measure frames take the graphics lock**
+  (`../tools/CLAUDE.md`); stop only your own clone's Editor and build.
+
+## Top gotchas
+
+- **Changing branches or rebasing under an open Editor** when files under
+  `unity/` differ leaves it stuck ("ready" but answering nothing). Close it
+  first (`unity close unity`).
+- **Kill a stuck Editor by its pid** from `unity status` in its own folder
+  (`taskkill //PID <pid> //F`), never by name; then `node tools/reopen.mjs open`
+  (it sets a stale `unity/Temp/__Backupscenes` aside, which else hangs the next
+  Editor on "Recovering Scene Backups"). `reopen.mjs restart` does both.
+- **A build or an Editor opening leaves the tree clean** (T27): a changed file after
+  either is a fault. A new `WindowsBuild.Version` goes in with `bundleVersion` in
+  `ProjectSettings.asset` (`tools/build-version.test.mjs`).
+- **PowerShell drops an empty `""` argument:** run such commands from Bash.
+- **`unity command test run` never returns** here: use `tools/tests.mjs`.
+- **A build starts wrecked on the starting island; the Editor and the tools
+  start aboard off the village** (`-aboard` makes a build do the same).
+
+## Where the detail is: read the one your task touches
+
+- `../tools/CLAUDE.md`: proving a task (every tool, the scripted run, the
+  bench, the graphics lock, the tests, the .NET build).
+- `docs/editor-driving.md`: a `unity` command hangs or misbehaves.
+- `docs/game-clock.md`: anything timed.
+- `docs/sea-and-waves.md`: the waves, surf, foam, wake, spray, whirlpools.
+- `docs/weather-and-storms.md`: wind, storms, the pace's settings and flags.
+- `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.
+- `docs/islands-and-land.md`: the islands and the village.
+- `Assets/Boat/Scripts/Land/CLAUDE.md`: the start, the starting wind, the
+  gust, washing up; carrying things, flax, the woven sail.
+- `Assets/Boat/Scripts/Boats/CLAUDE.md`: hulls, sails, rudder, anchor.
+- `Assets/Boat/Scripts/Play/CLAUDE.md`: moving, hands, the body, the
+  screen; saves, settings, playtest notes.
+- `Assets/Boat/Scripts/Save/CLAUDE.md`: what a save holds, its versions, its stores.
+- `Assets/Boat/Scripts/Life/CLAUDE.md`: birds, fish, the reef.
+- `Assets/Boat/Scripts/Sound/CLAUDE.md`: any sound, and measuring it.
+- `Assets/Boat/Scripts/Net/CLAUDE.md`: two players, the voices.
+
+When a task changes how a thing works or is checked, update the `CLAUDE.md`
+of the folder it lives in (a new folder gets its own, and a line here).
+
+## What's in git
+
+The scene and materials are generated but committed (text YAML). `Library/`,
+`Temp/`, `Logs/`, `UserSettings/`, `Builds/` and the IDE files are ignored, as
+is the robot figure (`Assets/Starter Assets`, copied in by hand). Line endings
+are LF; Windows tools that write CRLF need fixing before a commit.

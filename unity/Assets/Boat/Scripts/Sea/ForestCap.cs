@@ -1,0 +1,97 @@
+using System.Text;
+using UnityEngine;
+
+// The forest island's cloud cap (B148), as numbers from the weather model: damp air carried over the island's ridge is lifted, cools and heaps into a cloud that stands over the peak while the rest drift by, streaming off downwind, thinning to nothing in dry air and lost in a storm's own cloud; when it is thick, rain hangs on the island's weather side. Plain arithmetic for the core; Sky works it out over the peak, ForestBeacon draws the cap and the rain.
+public static class ForestCap
+{
+    public const float DampFrom = 0.4f, DampFull = 0.8f, StillLift = 0.35f, LiftWind = 7f, StormFrom = 0.3f, StormGone = 0.6f;
+    public const float StreamShortest = 500f, StreamPerWind = 160f, StreamLongest = 3200f, RainFrom = 0.7f, RainFull = 0.95f, Seen = 0.25f, Rains = 0.2f;
+    public const int DaySteps = 96;
+
+    public struct Cap
+    {
+        public float amount, rain, length, humidity, wind;
+        public Vector2 over, downwind;
+    }
+
+    public static Cap Of(IslandPlan forest, WeatherCells.Local l, Vector2 wind)
+    {
+        var t = forest.tall;
+        float speed = wind.magnitude;
+        float damp = Smooth(DampFrom, DampFull, l.humidity);
+        float lift = Mathf.Lerp(StillLift, 1f, Mathf.Clamp01(speed / LiftWind));
+        float mine = 1f - Smooth(StormFrom, StormGone, l.storm);
+        float amount = damp * lift * mine;
+        var downwind = speed > 0.1f ? wind / speed : t != null ? -t.weather : Vector2.right;
+        return new Cap
+        {
+            amount = amount,
+            rain = Smooth(RainFrom, RainFull, amount),
+            length = Mathf.Clamp(StreamShortest + StreamPerWind * speed, StreamShortest, StreamLongest),
+            over = t != null ? t.top : forest.centre,
+            downwind = downwind,
+            humidity = l.humidity,
+            wind = speed,
+        };
+    }
+
+    public static Cap At(int seed, double world, PaceSettings pace, WeatherCells.Systems s)
+    {
+        var forest = IslandPlan.Forest(seed);
+        var at = forest.tall != null ? forest.tall.top : forest.centre;
+        double weather = pace.Weather(world);
+        WeatherCells.Now(seed, weather, pace, at, s, WeatherAhead.Near);
+        var drifted = WeatherCells.Steering(seed) * 8f;
+        var l = WeatherCells.At(seed, at, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
+        var wind = WeatherCells.Wind(seed, at, s);
+        return Of(forest, l, wind);
+    }
+
+    public static Cap[] Day(int seed, PaceSettings pace, int day = 0)
+    {
+        var s = new WeatherCells.Systems();
+        var caps = new Cap[DaySteps];
+        double from = day * pace.DaySeconds;
+        for (int i = 0; i < DaySteps; i++) caps[i] = At(seed, from + (i + 0.5) * pace.DaySeconds / DaySteps, pace, s);
+        return caps;
+    }
+
+    public static string Table(int seed, PaceSettings pace, int days = 1)
+    {
+        var text = new StringBuilder();
+        text.AppendLine($"seed {seed}: the forest island's cloud cap (B148), a day of the world in {DaySteps} steps from the world's start ({pace.startHour:0} h)");
+        text.AppendLine("hour  | humidity | wind m/s | cap  | streams m | rain");
+        float capped = 0f, rained = 0f;
+        for (int d = 0; d < days; d++)
+        {
+            var caps = Day(seed, pace, d);
+            float dayCapped = 0f, dayRained = 0f, damp = 0f;
+            foreach (var c in caps)
+            {
+                if (c.amount >= Seen) dayCapped += 24f / DaySteps;
+                if (c.rain >= Rains) dayRained += 24f / DaySteps;
+                damp += c.humidity / DaySteps;
+            }
+            text.AppendLine($"day {d}: humidity {damp:0.00} on the day, a cap {dayCapped:0.0} h, rain {dayRained:0.0} h");
+            for (int i = 0; i < caps.Length; i++)
+            {
+                var c = caps[i];
+                if (c.amount >= Seen) capped += 24f / DaySteps;
+                if (c.rain >= Rains) rained += 24f / DaySteps;
+                if (d == 0 && i % 4 == 0)
+                {
+                    float hour = (pace.startHour + 24f * (i + 0.5f) / DaySteps) % 24f;
+                    text.AppendLine($"{hour,5:0.0} | {c.humidity,8:0.00} | {c.wind,8:0.0} | {c.amount,4:0.00} | {c.length,9:0} | {c.rain,4:0.00}");
+                }
+            }
+        }
+        text.AppendLine($"hours with a cap (at least {Seen:0.00}): {capped / days:0.0} of 24; with rain on the weather side (at least {Rains:0.00}): {rained / days:0.0} of 24 (over {days} day(s))");
+        return text.ToString();
+    }
+
+    static float Smooth(float from, float to, float x)
+    {
+        float k = Mathf.Clamp01((x - from) / (to - from));
+        return k * k * (3f - 2f * k);
+    }
+}

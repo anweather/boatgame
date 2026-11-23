@@ -1,0 +1,76 @@
+// The village canoe's outrigger in the core (B200): the float lies out to port on two booms where LashPlan puts it (as Boat.Lash does in play), it adds its weight and the booms', and in still water the canoe and its seated paddler, let go heeled 60 degrees either way (the float pressed under or lifted clear), come back upright, where the bare dugout let go at the same heel goes over.
+using NUnit.Framework;
+using UnityEngine;
+
+public class OutriggerTests
+{
+    sealed class Hand : ICrew
+    {
+        public Vector3 Place { get; set; }
+        public bool HasTiller { get; set; }
+        public float Steer { get; set; }
+        public float Throttle => 0f;
+        public float OarPort => 0f;
+        public float OarStarboard => 0f;
+        public bool Bailing => false;
+        public float Anchoring => 0f;
+        public float High => 0.36f;
+    }
+
+    static CoreBoat Canoe(bool outrigger)
+    {
+        var d = BoatDesign.Canoe;
+        var boat = new CoreBoat(d, new OpenSea(new SeaWaves()), Vector3.zero);
+        if (outrigger) boat.Outrigger();
+        boat.crew.Add(new Hand { Place = new Vector3(0f, 0f, -d.length * 0.25f) });
+        boat.LayOnSea();
+        for (int i = 0; i < 800; i++) boat.Tick();
+        return boat;
+    }
+
+    static float LetGoHeeled(CoreBoat boat, float heel, float seconds = 20f)
+    {
+        boat.body.rotation = Quaternion.Euler(0f, 0f, heel) * boat.body.rotation;
+        boat.body.velocity = Vector3.zero;
+        boat.body.angularVelocity = Vector3.zero;
+        float most = 0f;
+        for (int i = 0; i < seconds / CoreBody.PhysicsStep; i++)
+        {
+            boat.Tick();
+            most = Mathf.Max(most, boat.Heel);
+        }
+        TestContext.Out?.WriteLine($"let go at {heel:0} deg: at most {most:0} deg, {boat.Heel:0.0} deg after {seconds:0} s");
+        return boat.Heel;
+    }
+
+    [Test]
+    public void TheFloatLiesOutToPortOnTwoBoomsAcrossBothGunwales()
+    {
+        var boat = new CoreBoat(BoatDesign.Canoe, new OpenSea(new SeaWaves()), Vector3.zero);
+        var bare = boat.body.mass;
+        boat.Weigh();
+        bare = boat.body.mass;
+        var l = boat.Outrigger();
+        boat.Weigh();
+        Assert.AreEqual(-LashPlan.OutriggerOut, l.at.x, 1e-4f);
+        Assert.AreEqual(2, l.beams.Count);
+        Assert.Greater(l.beams[0].z, 0.5f);
+        Assert.Less(l.beams[1].z, -0.5f);
+        Assert.AreEqual(bare + BoatDesign.Float.mass + 2 * LashPlan.BeamMass, boat.body.mass, 0.01f);
+        Assert.Less(boat.body.centerOfMass.x, 0f);
+    }
+
+    [Test]
+    [Category("Long")]
+    public void LetGoHeeledSixtyDegreesEitherWayTheCanoeComesBackUpright()
+    {
+        foreach (float heel in new[] { 45f, -45f, 60f, -60f })
+            Assert.Less(LetGoHeeled(Canoe(true), heel), 10f, $"let go at {heel} deg");
+    }
+
+    [Test]
+    public void WithoutItTheDugoutLetGoAtTheSameHeelGoesOver()
+    {
+        Assert.Greater(LetGoHeeled(Canoe(false), 70f), 60f);
+    }
+}

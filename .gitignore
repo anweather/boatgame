@@ -1,5 +1,31 @@
-bin/
-obj/
-*.user
+# Unity (unity/)
+unity/[Ll]ibrary/
+unity/[Tt]emp/
+unity/[Oo]bj/
+unity/[Ll]ogs/
+unity/[Bb]uilds/
+unity/[Uu]ser[Ss]ettings/
+unity/*.csproj
+unity/*.sln
+unity/*.slnx
+unity/.vs/
+unity/.vsconfig
 .vs/
-TestResults/
+.idea/
+.DS_Store
+
+# The unity CLI's per-Editor server settings (com.unity.pipeline).
+unity/ProjectSettings/Packages/com.unity.pipeline/EditorPipelineConfig.json
+
+# Agents' git worktrees (Claude Code)
+.claude/worktrees/
+
+# The robot the players wear (Unity's Starter Assets: from the Asset Store, not ours to hand on;
+# copied in by hand, as the 5e game does; without it a plain body is drawn)
+unity/Assets/Starter Assets/
+unity/Assets/Starter Assets.meta
+
+# the look bench's generated wave bank and local reference pictures
+tools/sealook/data.js
+tools/sealook/refs/
+__pycache__/

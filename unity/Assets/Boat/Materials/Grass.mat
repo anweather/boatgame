@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Grass
+  m_Shader: {fileID: 4800000, guid: b3c516ce65bc43e479ad2745907ae367, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _GroundLayers:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PalmShade:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _GrassShell: 0.5
+    - _GrassSlab: 0.125
+    m_Colors:
+    - _Dry: {r: 0.52, g: 0.5, b: 0.27, a: 1}
+    - _Earth: {r: 0.43, g: 0.34, b: 0.23, a: 1}
+    - _Grass: {r: 0.19999996, g: 0.32999998, b: 0.11999995, a: 1}
+    - _GrassLook: {r: 1, g: 1, b: 0, a: 0}
+    - _GroundLayersRect: {r: 0, g: 0, b: 0, a: 0}
+    - _Lush: {r: 0.09, g: 0.22, b: 0.07, a: 1}
+    - _PalmShadeRect: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,410 @@
+// The parsing of the game's report and log lines in a two-player check, on real runs from the Mac (node --test tools).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as reports from './reports.mjs';
+
+const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
+const read = (run, name) => readFileSync(path.join(fixtures, run, name), 'utf8');
+const run = (name) => ({ host: read(name, 'host.txt'), client: read(name, 'client.txt') });
+
+test('a report line gives the clock, the raft, its rudder and the players seen', () => {
+  const [row] = reports.raftRows('t=29.4 client listening=True clients=-1 clock=26.87 world=26.87 hour=10.224 | Log raft at (-21.12,-0.03,-27.43) water=-0.44 heading=217 rudder=35 roll=-3.5 blade=35.0 | player 0 at (-20.40,0.84,-26.48) on Log raft | player 1 (me) at (-21.50,0.95,-26.98) on Log raft');
+  assert.equal(row.clock, 26.87);
+  assert.deepEqual(row.raft, [-21.12, -0.03, -27.43, -0.44, 217, 35]);
+  assert.equal(row.players, 2);
+  assert.equal(row.voice, null);
+});
+
+test('a moment across a jump of the raft is left out, not read as the two far apart (T38)', () => {
+  const row = (clock, x) => `clock=${clock} player 1 player 2 | Log raft at (${x},0.50,0.00) water=0.40 heading=0 rudder=0 roll=0.0 blade=0.0`;
+  const host = [row('10.90', '0.00'), row('11.90', '0.50'), row('12.88', '429.50'), row('13.88', '430.00')].join('\n');
+  const client = [row('11.51', '0.30'), row('12.51', '429.30'), row('13.51', '429.80')].join('\n');
+  assert.equal(reports.compare(host, client).lines[0], '2 moments compared: the raft at most 0.01 m apart, its height over its own water at most 0.00 m apart; 1 across a jump of the raft left out');
+});
+
+test('a short skip the host counts as a jump is left out, though under the jump speed (T50: the glass sea is a few metres off)', () => {
+  const row = (clock, x, jumps) => `clock=${clock} jumps=${jumps} player 1 player 2 | Log raft at (${x},0.50,0.00) water=0.40 heading=0 rudder=0 roll=0.0 blade=0.0`;
+  const host = [row('1.00', '0.00', 3), row('2.00', '8.00', 4), row('3.00', '8.00', 4)].join('\n');
+  const client = [row('1.00', '0.00', 3), row('1.50', '0.00', 3), row('2.50', '8.00', 4), row('3.00', '8.00', 4)].join('\n');
+  assert.equal(reports.compare(host, client).lines[0], '1 moments compared: the raft at most 0.00 m apart, its height over its own water at most 0.00 m apart; 3 across a jump of the raft left out');
+  const old = (t) => t.replace(/ jumps=\d+/g, '');
+  assert.match(reports.compare(old(host), old(client)).lines[0], /at most 4\.00 m apart/);
+});
+
+test('CRLF lines read the same as LF ones', () => {
+  const line = 'clock=1.00 | Log raft at (1.00,0.00,2.00) water=0.10 heading=5 rudder=-35 roll=0.0 blade=-35.0';
+  assert.deepEqual(reports.raftRows(`${line}\r\n${line}\r\n`), reports.raftRows(`${line}\n${line}\n`));
+});
+
+test('the thirty-second run: two players, the rudder hard over, the blade drawn with it', () => {
+  const { host, client } = run('net30');
+  assert.deepEqual(reports.compare(host, client).lines, [
+    '21 moments compared: the raft at most 0.54 m apart, its height over its own water at most 0.19 m apart',
+    'host sees 2 players, client sees 2',
+    "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
+    "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
+    "the two copies at 23 moments, 46 boat and 41 player comparisons (31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h)",
+  ]);
+  assert.equal(reports.compare(host, client).ok, true);
+});
+
+test('two copies that disagree fail: a boat moved 20 m, a rudder turned, a player moved, the hour put on (T55)', () => {
+  const { host, client } = run('net30');
+  const moved = (pick, by) => client.replace(pick, (m, ...g) => by(m, ...g));
+  const boat = moved(/(\| Log raft at \()([-\d.]+)/g, (m, a, x) => `${a}${(Number(x) + 20).toFixed(2)}`);
+  const r = reports.compare(host, boat);
+  assert.equal(r.ok, false);
+  assert.match(r.lines.at(-1), /NOT agreeing: boat over 2 m/);
+  assert.equal(reports.compare(host, moved(/(\| Log raft at [^|]*? rudder=)(-?\d+)/g, (m, a) => `${a}-35`)).ok, false);
+  assert.equal(reports.compare(host, moved(/(\| player 1 \(me\) at \()([-\d.]+)/g, (m, a, x) => `${a}${(Number(x) + 5).toFixed(2)}`)).ok, false);
+  assert.equal(reports.compare(host, moved(/(hour=)([\d.]+)/g, (m, a, x) => `${a}${(Number(x) + 0.2).toFixed(3)}`)).ok, false);
+  assert.equal(reports.compare(host, client.replace(/clock=([\d.]+)/g, (m, c) => `clock=${(Number(c) + 500).toFixed(2)}`)).ok, false);
+});
+
+test("a player's first report on the host, before it is put where it joined, is left out (T55)", () => {
+  const row = (clock, me, p1) => `clock=${clock} hour=7.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0${me ? '' : ' (me)'} at (1.00,1.00,1.00) on Log raft${p1 ? ` | player 1${me ? ' (me)' : ''} at (${p1},1.60,0.00) on Log raft` : ''}`;
+  const host = [row('5.00', false, null), row('6.00', false, '0.00'), row('7.00', false, '20.00'), row('8.00', false, '20.50')].join('\n');
+  const client = [row('6.50', true, '19.80'), row('7.50', true, '20.20')].join('\n');
+  const r = reports.agree(host, client);
+  assert.equal(r.ok, true, r.lines[0]);
+  assert.ok(r.worst.player.v < 1);
+});
+
+test('a player who leaps (a skip) is left out at the leap, but a copy that is metres off the way the host had it is not (T55)', () => {
+  const r = reports.agree(read('netwarp', 'host.txt'), read('netwarp', 'client.txt'));
+  assert.equal(r.ok, false);
+  assert.equal(r.worst.player.what, 'player 1');
+  assert.ok(r.worst.player.v > 2.5, `${r.worst.player.v}`);
+  assert.ok(r.worst.boat.v < 1);
+});
+
+const twin = (clock, boat, players) => `clock=${clock.toFixed(2)} hour=7.000${boat ? ` | ${boat} at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0` : ''}${players.map(([id, x, me]) => ` | player ${id}${me ? ' (me)' : ''} at (${x.toFixed(2)},1.60,0.00) on Log raft`).join('')}`;
+
+test('two copies that share no boat or no player do not agree; what was compared is counted (T59)', () => {
+  const host = [5, 6, 7, 8, 9].map((c) => twin(c, 'Log raft', [[0, 1, true]])).join('\n');
+  const alone = [5.5, 6.5, 7.5, 8.5].map((c) => twin(c, 'Log raft', [[1, 50, true]])).join('\n');
+  const a = reports.agree(host, alone);
+  assert.equal(a.ok, false);
+  assert.match(a.lines[0], /0 player comparisons.*NOT compared: no player in both copies/);
+  const otherRaft = [5.5, 6.5, 7.5, 8.5].map((c) => twin(c, 'Log raft 2', [[0, 1, false]])).join('\n');
+  const b = reports.agree(host, otherRaft);
+  assert.equal(b.ok, false);
+  assert.match(b.lines[0], /0 boat and [1-9]\d* player comparisons.*NOT compared: no boat in both copies/);
+});
+
+test('a walker whose copy trails 5 m behind along the way the host had it, for 10 s, fails; one that steps aboard between two reports does not (T59)', () => {
+  const walk = (c) => 6 * c;
+  const host = Array.from({ length: 16 }, (_, k) => 5 + k).map((c) => twin(c, 'Log raft', [[0, 1, true], [1, walk(c), false]])).join('\n');
+  const trailing = Array.from({ length: 10 }, (_, k) => 7.5 + k).map((c) => twin(c, 'Log raft', [[0, 1, false], [1, walk(c) - 5, true]])).join('\n');
+  const r = reports.agree(host, trailing);
+  assert.equal(r.ok, false, r.lines[0]);
+  assert.ok(r.worst.player.v > 3, `${r.worst.player.v}`);
+  const step = (c) => (c < 9.6 ? 0 : 7);
+  const boarding = Array.from({ length: 10 }, (_, k) => 5 + k).map((c) => twin(c, 'Log raft', [[0, 1, true], [1, step(c), false]])).join('\n');
+  const joiner = [6.5, 7.5, 8.5, 9.3, 9.8, 10.5, 11.5].map((c) => twin(c, 'Log raft', [[0, 1, false], [1, c < 9.5 ? 0 : 7, true]])).join('\n');
+  const b = reports.agree(boarding, joiner);
+  assert.equal(b.ok, true, b.lines[0]);
+});
+
+test('no report from one side says which', () => {
+  assert.deepEqual(reports.compare('', run('net30').client).lines, ['no report from the host']);
+  assert.equal(reports.compare(run('net30').host, '').ok, false);
+});
+
+test('the save run: where the joiner was at the save, after the jump and at the end', () => {
+  const texts = run('netsave');
+  const logs = { host: read('netsave', 'host.log'), client: read('netsave', 'client.log') };
+  assert.deepEqual(reports.save(logs, texts), [
+    "save: on the host's machine the joiner was at (536.4, 865.9) (ashore) at the save, Log after the jump, and at the end at (536.4, 865.9) (ashore): 0.0 m from where it was",
+    "save: on the joiner's machine the joiner was at (536.4, 865.9) (ashore) at the save, Log after the jump, and at the end at (536.4, 865.9) (ashore): 0.0 m from where it was",
+    'NET PUT BACK ashore at (536.39,1.18,865.90)',
+    'SAVE written, 1 of the crew',
+    'SAVE loaded',
+    'NET SAVE loaded at clock 32.20',
+  ]);
+  assert.deepEqual(reports.events(logs, '/x'), ['      1 NET WARPED with the host, aboard the Log raft']);
+});
+
+test('a build line gives the parts, what is carried and the raft', () => {
+  const line = 'NET BUILD clock=12.50 host doing=took_part_2 | logs=3 mast=False done=False held=2 | parts 0:2@1.00,0.50,2.00 1:0@3.00,0.20,4.00 2:1@5.00,0.30,6.00 | carried 0:0.85 | raft 10.00,0.10,20.00 stowed=False';
+  const [r] = reports.buildRows(line);
+  assert.equal(r.clock, 12.5);
+  assert.equal(r.doing, 'took_part_2');
+  assert.equal(r.logs, 3);
+  assert.equal(r.held, 2);
+  assert.deepEqual(r.parts[1], [1, 0, 3, 0.2, 4]);
+  assert.deepEqual(r.carried, [[0, 0.85]]);
+  assert.deepEqual(r.raft, [10, 20]);
+  assert.equal(r.stowed, 'False');
+});
+
+test('the build check prints Python-style lists and the end state', () => {
+  const h = 'NET BUILD clock=1.00 host doing=idle | logs=1 mast=False done=False held=-1 | parts 0:0@1.00,0.00,1.00 1:1@2.00,0.00,2.00 | carried | raft 5.00,0.00,6.00 stowed=True';
+  const j = 'NET BUILD clock=1.10 joiner doing=idle | logs=1 mast=False done=False held=-1 | parts 0:0@1.00,0.00,1.00 1:2@2.00,0.00,2.00 | carried 1:0.40';
+  const lines = reports.build(h, j);
+  assert.equal(lines[0], "build: the two agreed on every part's state and the logs laid at 0 of 1 moments; the longest disagreement 0.5 s (at clock 1.0: host [0, 1] logs 1, joiner [0, 2] logs 1)");
+  assert.equal(lines[4], 'build: the host at the end: done=False logs=1 raft at (5.0, 6.0) stowed=True');
+  assert.equal(lines[5], 'build: the joiner at the end: done=False logs=1 raft at None stowed=None');
+});
+
+test('the wind lines and the breeze state, with the wind interpolated across north', () => {
+  const host = 'world=10.00 | wind toward 359.00 at 1.600 breeze blowing\nworld=12.00 | wind toward 1.00 at 1.600 breeze blowing\n';
+  const client = 'world=11.00 | wind toward 0.50 at 1.590 breeze blowing\n';
+  const lines = reports.breeze({ host: '' }, { host, client });
+  assert.equal(lines[0], "breeze: while it blows: 1 moments compared, the joiner's wind at most 0.50 deg and 0.010 of strength from the host's");
+  assert.equal(lines[1], "breeze: after it is let go: 0 moments compared, the joiner's wind at most 0.00 deg and 0.000 of strength from the host's");
+});
+
+test('the edge check averages the roll before and after', () => {
+  const host = Array.from({ length: 20 }, (_, i) => `clients=2 | Log raft at (0,0,0) water=0 heading=0 rudder=0 roll=${i < 10 ? '0.0' : '-4.0'} blade=0.0`).join('\n');
+  assert.deepEqual(reports.edge({ client: 'NET EDGE this player stands at the Log raft\'s starboard edge' }, { host }), [
+    "edge: the host's raft's roll with the joiner in the middle +0.0 deg (6 looks), at the starboard edge -4.0 deg (10 looks)",
+  ]);
+});
+
+test('the join code comes out of the host log', () => {
+  assert.equal(reports.joinCode('x\nNET JOIN CODE AB12CD\n'), 'AB12CD');
+  assert.equal(reports.joinCode('nothing'), '');
+});
+
+test('the voice to send is twenty seconds of 16-bit mono at 48 kHz', () => {
+  const w = reports.voiceWav();
+  assert.equal(w.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(w.readUInt32LE(24), 48000);
+  assert.equal(w.length, 44 + 48000 * 20 * 2);
+});
+
+test('the build run: the lines the old Python printed for the same logs', () => {
+  assert.deepEqual(reports.build(read('netbuild', 'host.log'), read('netbuild', 'client.log')), [
+    "build: the two agreed on every part's state and the logs laid at 165 of 166 moments; the longest disagreement 0.5 s (at clock 30.0: host [1, 1, 0, 0, 0] logs 4, joiner [1, 1, 2, 0, 0] logs 4)",
+    "build: a part lying still, the two had it at most 0.00 m apart (208 looks)",
+    "build: on the host's machine the part the other carried was at most 1.31 m from the other's eyes (7 looks)",
+    "build: on the joiner's machine the part the other carried was at most 1.31 m from the other's eyes (20 looks)",
+    "build: the host at the end: done=True logs=6 raft at (531.46, 853.05) stowed=False",
+    "build: the joiner at the end: done=True logs=6 raft at (531.47, 852.97) stowed=False",
+    "build: the raft 0.08 m apart at the end",
+    "build: the race, on the host's machine 2 to 3.5 s after: part 2's state 2,2,2,0; in its own hands 2,2,2,-1",
+    "build: the race, on the joiner's machine 2 to 3.5 s after: part 2's state 2,2,2,2; in its own hands -1,-1,-1,-1",
+  ]);
+});
+
+test('the tie run: the lines the old shell printed for the same reports', () => {
+  assert.deepEqual(reports.tie({ host: read('nettie', 'host.log'), client: read('nettie', 'client.log') }, run('nettie')), [
+    "NET TIE the joiner lets go of the painter looking at post 1: holding Painter/Halyard, aboard Log raft, the bow 2.6 m fro",
+    "NET TIE the host lays the raft at the dock's head (again every 2 s until it is tied)",
+    "NET MOOR made fast to post 1 on 2.6 m",
+    "tie: on the host's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
+    "tie: on the client's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
+  ]);
+});
+
+test('the warp run: how fast each clock ran while the whole game was hurried, as the old Python said it', () => {
+  assert.deepEqual(reports.clockRates(run('netwarp')), [
+    "host: the whole game at x2 for 3 s of real time: the shared clock ran 2.02 s a second, the world's 24.21",
+    "client: the whole game at x2 for 2 s of real time: the shared clock ran 1.95 s a second, the world's 23.32",
+  ]);
+  assert.equal(reports.warp(run('netwarp')).length, 6);
+});
+
+test('a warp run never hurried says how few lines it had at times 2', () => {
+  const still = 't=1.0 host listening=True clients=1 clock=1.00 world=1.00 hour=10.000 times=1.0 | Log raft at (0,0,0)';
+  assert.deepEqual(reports.clockRates({ host: still, client: '' }), [
+    'host: the whole game was never hurried (0 lines at times 2)',
+    'client: the whole game was never hurried (0 lines at times 2)',
+  ]);
+});
+
+test('the gust on both machines: when the mast broke and was stepped again, and how far apart', () => {
+  const host = "MAST the mast broke at 120.50 s of the world's clock, the raft 103.0 m from the dock's head\nMAST a mast stepped again at 200.00 s of the world's clock\n";
+  const client = "MAST the mast broke at 120.58 s of the world's clock, the raft 103.1 m from the dock's head\nMAST the village's new mast taken up at 180.25 s of the world's clock\n";
+  const lines = reports.gust({ host, client });
+  assert.equal(lines[0], "gust: the mast broke on the host at 120.50 s, on the joiner at 120.58 s of the world's clock: 0.08 s apart");
+  assert.equal(lines[1], 'gust: a mast stepped again on the host at 200.00 s, on the joiner never');
+  assert.equal(lines[2], "gust: the joiner took the village's new mast up at 180.25 s");
+});
+
+test('washing up in a session: the joiner from swimming to ashore on each machine, the host not moved', () => {
+  const row = (clock, hour, joiner) => `t=1 host listening=True clients=2 clock=${clock} world=${clock} hour=${hour} times=1.0 | player 0 (me) at (10.00,1.60,5.00) on Log raft | player 1 at ${joiner}`;
+  const host = [row('100.00', '10.000', '(900.00,0.20,150.00) on (swimming)'), row('101.00', '10.020', '(900.00,0.10,150.00) on (swimming)'), row('102.00', '10.040', '(540.00,2.70,640.00) on (ashore)')].join('\n');
+  const client = host.replaceAll('player 0 (me)', 'player 0').replaceAll('player 1 at', 'player 1 (me) at');
+  const lines = reports.washup({ host: 'x', client: 'WASHUP came to at (540.0, 640.0, 1.05) facing 210 degrees, 628 m from where lost; the hour not moved' }, { host, client });
+  assert.equal(lines[0], 'washup: on the host\'s machine the joiner was swimming at (900.0, 150.0) at clock 101.0, then ashore at (540.0, 640.0, eyes 2.70) at 102.0: 608 m away');
+  assert.equal(lines[1], 'washup: on the joiner\'s machine the joiner was swimming at (900.0, 150.0) at clock 101.0, then ashore at (540.0, 640.0, eyes 2.70) at 102.0: 608 m away');
+  assert.equal(lines[2], 'washup: the host was on Log throughout; its hour went from 10.00 to 10.04, at most 0.02 h between reports');
+  assert.equal(lines[3], 'joiner: WASHUP came to at (540.0, 640.0, 1.05) facing 210 degrees, 628 m from where lost; the hour not moved');
+});
+
+test('washing up with things: each machine\'s bundles at the end, held against each other', () => {
+  const host = 'NET THINGS at clock 140.0: bundles 2 | 901 Free (540.2, 1.35, 652.0) | 902 Aboard (12.0, 0.30, 4.0)';
+  const client = 'NET THINGS at clock 140.0: bundles 2 | 901 Free (540.2, 1.36, 652.1) | 902 Aboard (12.0, 0.30, 4.0)';
+  const lines = reports.washedThings({ host, client });
+  assert.equal(lines[0], 'washup things: the host has 2 bundles at clock 140.0, the joiner 2 at 140.0');
+  assert.equal(lines[1], 'washup things: bundle 901 Free at (540.2, 1.35, 652.0) on the host; Free 0.10 m from there on the joiner');
+  assert.equal(lines[2], 'washup things: bundle 902 Aboard at (12.0, 0.30, 4.0) on the host; Aboard 0.00 m from there on the joiner');
+  const moved = reports.washedThings({ host, client: client.replace('bundles 2', 'bundles 3').replace('(540.2, 1.36, 652.1)', '(530.0, 1.36, 652.1)') + ' | 903 Free (1.0, 1.00, 1.0)' });
+  assert.match(moved[0], /NOT the same/);
+  assert.match(moved[1], /NOT the same/);
+  assert.equal(moved[3], 'washup things: bundle 903 on the joiner, NOT on the host');
+});
+
+test('the flax check: what each machine has on the raft at the end, and when the joiner first held a bundle', () => {
+  const host = [
+    'NET FLAX clock=40.00 host doing=at_the_flax | left=4 aboard=0 | bundles',
+    'NET FLAX clock=44.50 host doing=at_the_flax | left=3 aboard=0 | bundles 100:Held:1@-5800.10,2.10,-60.20',
+    'FLAX pulled bundle 100 from stand 3 at 44.4 s of the world\'s clock by player 1, 3 left',
+    'NET FLAX clock=48.00 host doing=at_the_flax | left=3 aboard=1 | bundles 100:Aboard:-1@0.35,0.08,0.90',
+  ].join('\n');
+  const client = 'NET FLAX clock=48.10 joiner doing=lets_it_go_on_the_deck | left=3 aboard=1 | bundles 100:Aboard:-1@0.35,0.08,0.90\nNET FLAX joiner pulls a bundle';
+  const lines = reports.flax({ host, client });
+  assert.equal(lines[0], 'flax: on the host\'s machine at the end the stand has 3 left and 1 bundle(s) lie on the raft: 100 aboard at (0.35, 0.08, 0.90); first seen held by the joiner at clock 44.50, on the deck at 48.00');
+  assert.equal(lines[1], 'flax: on the joiner\'s machine at the end the stand has 3 left and 1 bundle(s) lie on the raft: 100 aboard at (0.35, 0.08, 0.90); first seen held by the joiner at clock -, on the deck at 48.10');
+  assert.equal(lines[2], 'host: FLAX pulled bundle 100 from stand 3 at 44.4 s of the world\'s clock by player 1, 3 left');
+  assert.equal(lines[3], 'joiner: NET FLAX joiner pulls a bundle');
+});
+
+test('the sail check: what each machine has of the loom and the raft\'s sail at the end, and when', () => {
+  const host = [
+    'NET SAIL clock=40.00 host doing=twelve_hung | rack=12 woven=0 | raft=Own area=12.0 | sails',
+    'NET SAIL clock=44.50 host doing=six_hours_on | rack=6 woven=6 | raft=Own area=12.0 | sails',
+    'LOOM a woven sail made, thing 112, rolled on the dock\'s head at 1240.0 s of the world\'s clock',
+    'NET SAIL clock=52.00 host doing=lets_it_go_at_the_mast | rack=0 woven=0 | raft=Woven area=18.0 | sails 113:OldSail:Aboard:-1@0.54,0.13,-0.60',
+  ].join('\n');
+  const client = 'NET SAIL clock=52.10 joiner doing=lets_it_go_at_the_mast | rack=0 woven=0 | raft=Woven area=18.0 | sails 113:OldSail:Aboard:-1@0.54,0.13,-0.60\nNET SAIL joiner takes it up';
+  const lines = reports.sail({ host, client });
+  assert.equal(lines[0], 'sail: on the host\'s machine at the end the rack has 0, the loom 0 woven, the raft\'s sail Woven 18.0 m2; rolled sails: 113 old aboard at (0.54, 0.13, -0.60); six woven seen at clock 44.50, the woven sail fitted at 52.00');
+  assert.equal(lines[1], 'sail: on the joiner\'s machine at the end the rack has 0, the loom 0 woven, the raft\'s sail Woven 18.0 m2; rolled sails: 113 old aboard at (0.54, 0.13, -0.60); six woven seen at clock -, the woven sail fitted at 52.10');
+  assert.equal(lines[2], 'host: LOOM a woven sail made, thing 112, rolled on the dock\'s head at 1240.0 s of the world\'s clock');
+  assert.equal(lines[3], 'joiner: NET SAIL joiner takes it up');
+});
+
+test('glass reads each press on both machines', () => {
+  const row = (clock, hour, sun, calm, on) => `t=1.0 host listening=True clients=2 clock=${clock} world=${clock} hour=${hour} times=1.0 | Log raft at (-1600.00,0.30,-5966.00) water=0.00 heading=0 rudder=0 roll=0.0 blade=0.0 | wind toward 10.00 at 0.000 breeze none | pace day=20 kinds calm=${calm} fog=0.0000 see=99999.0 sun=${sun} windspeed=1.00 | player 1 at (-1600.00,1.80,-5966.00) on ${on} | voice off others=0 placed=0 heard=0.0000`;
+  const host = [row('10.00', '12.000', '60.0', '0.0000', 'Log raft'), row('20.00', '13.100', '66.0', '1.0000', 'Log raft')].join('\n');
+  const client = [row('20.50', '13.100', '66.0', '1.0000', 'Log raft')].join('\n');
+  const lines = reports.glass({ host: 'NET GLASS pressed at clock 11.00', client: '' }, { host, client });
+  assert.equal(lines[0], 'glass: press 1 at 11.0, the host\'s machine at 20.0: hour 13.10, the sun 66.0 deg, calm 1.000, the sails\' wind 1.00 m/s, the raft at (-1600, -5966), the joiner on Log raft');
+  assert.equal(lines[1], 'glass: press 1 at 11.0, the joiner\'s machine at 20.5: hour 13.10, the sun 66.0 deg, calm 1.000, the sails\' wind 1.00 m/s, the raft at (-1600, -5966), the joiner on Log raft');
+});
+
+test('the jump check pairs the two machines by the shared clock', () => {
+  const client = ['NET JUMP the joiner came down on the dock at 1.00,1.00,2.00, having risen 0.93 m', 'NET JUMP clock=30.0 joiner has the joiner raft at 1.00,0.20,2.00', 'NET JUMP clock=30.5 joiner has the joiner ashore at 1.50,1.00,2.00'].join('\n');
+  const host = ['NET JUMP clock=30.0 host has the joiner raft at 1.10,0.20,2.00', 'NET JUMP clock=30.5 host has the joiner raft at 1.50,1.00,2.30'].join('\n');
+  assert.deepEqual(reports.jump({ host, client }), [
+    'jump 1: the joiner came down on the dock at 1.00,1.00,2.00, having risen 0.93 m',
+    'jump: at 2 moments of the shared clock on both machines, the host had the joiner where it was (raft, ashore, water) at 1, at most 0.30 m apart flat (joiner/host: ashore/raft, raft/raft)',
+  ]);
+  assert.deepEqual(reports.jump({ host: '', client: '' }), ['jump: the joiner never jumped']);
+});
+
+test('the torch check pairs every torch on the two machines by the shared clock', () => {
+  const client = ['NET TORCH the joiner takes it', 'NET TORCH clock=30.0 joiner 50:Held:-1:1.00:1.00,1.00,2.00 52:Stood:2:0.00:5.00,1.00,5.00', 'NET TORCH clock=30.5 joiner 50:Free:-1:0.00:1.00,0.00,2.00 52:Stood:2:0.00:5.00,1.00,5.00'].join('\n');
+  const host = ['NET TORCH the host saves', 'TORCH 50 out in the water at 30.2 s of the world\'s clock (Free)', 'NET TORCH clock=30.0 host 50:Held:-1:1.00:1.40,1.00,2.00 52:Stood:2:0.00:5.00,1.00,5.00', 'NET TORCH clock=30.5 host 50:Free:-1:0.00:1.20,0.00,2.00 52:Stood:2:0.00:5.00,1.00,5.00'].join('\n');
+  assert.deepEqual(reports.torch({ host, client }), [
+    'torch: the joiner takes it',
+    'torch: the host saves',
+    'torch: on the host\'s machine 50 out in the water',
+    'torch: at 2 moments of the shared clock on both machines, every torch in the same state and place at 2, flames apart by more than 0.05 0 times, those not in a hand at most 0.20 m apart flat; the joiner saw: Free out, Held burning, Stood out',
+  ]);
+  assert.deepEqual(reports.torch({ host: '', client: '' }), ['torch: the joiner did nothing']);
+});
+
+test('the prints check pairs the joiner\'s footprints on the two machines by the shared clock', () => {
+  const client = ['NET PRINTS the joiner walks along the beach above the waves', "NET PRINTS clock=30 joiner has 2 of the joiner's prints, 0 being taken; laid here 2, taken here 0; at 1.00,0.90,2.00,L;1.70,0.90,2.00,R", "NET PRINTS clock=31 joiner has 1 of the joiner's prints, 1 being taken; laid here 3, taken here 1; at 1.00,0.90,2.00,L"].join('\n');
+  const host = ["NET PRINTS clock=30 host has 1 of the joiner's prints, 0 being taken; laid here 1, taken here 0; at 1.10,0.90,2.10,L", "NET PRINTS clock=31 host has 1 of the joiner's prints, 0 being taken; laid here 2, taken here 1; at 1.00,0.90,2.30,L"].join('\n');
+  assert.deepEqual(reports.prints({ host, client }), [
+    'prints: the joiner walks along the beach above the waves',
+    'prints: at 2 moments of the shared clock on both machines, the joiner had up to 2 of its prints and the host up to 1 of them, at most 1 apart in number',
+    "prints: 2 of the joiner's prints matched one of the same foot on the host's machine, 0.22 m apart on average and at most 0.30 m; 1 not within 0.5 m",
+    "prints: at the end the joiner had laid 3 and seen the sea take 1, keeping 1; the host laid 2, saw 1 taken and kept 1 of the joiner's",
+  ]);
+  assert.deepEqual(reports.prints({ host: '', client: '' }), ['prints: the joiner did nothing']);
+});
+
+test('the castles check holds the heaps of the two machines against each other by the shared clock', () => {
+  const client = ['NET CASTLES the joiner scoops a mound', 'NET CASTLES clock=30 joiner has 1 heaps: 0,0.24,mound,1.00,2.00; the mould Free 5.00,0.90,6.00', 'NET CASTLES clock=31 joiner has 1 heaps: 0,0.36,castle,1.00,2.00; the mould Free 5.00,0.90,6.00', 'NET CASTLES clock=32 joiner has 1 heaps: 0,0.36,mound,1.00,2.00; the mould Free 1.50,0.90,2.00'].join('\n');
+  const host = ['NET CASTLES clock=30 host has 1 heaps: 0,0.18,mound,1.00,2.00; the mould Free 5.00,0.90,6.00', 'NET CASTLES clock=31 host has 1 heaps: 0,0.36,castle,1.00,2.00; the mould Free 5.00,0.90,6.00', 'NET CASTLES clock=32 host has 1 heaps: 0,0.36,mound,1.00,2.00; the mould Free 1.50,0.90,2.10'].join('\n');
+  assert.deepEqual(reports.castles({ host, client }), [
+    'castles: the joiner scoops a mound',
+    "castles: on the joiner's machine heaped to 0.36 m, a castle stamped, then knocked down; on the host's heaped to 0.36 m, a castle stamped, then knocked down",
+    'castles: at 2 of 3 moments of the shared clock both machines had the same heaps (ids, heights, castle or mound), the same heap at most 0.00 m apart',
+    "castles: at the end the joiner had 1 heaps and the host 1; the mould Free on the joiner's, Free on the host's, 0.10 m apart",
+  ]);
+  assert.deepEqual(reports.castles({ host: '', client: '' }), ['castles: the joiner did nothing']);
+});
+
+test('the rest check holds each player\'s pose on the two machines against each other by the shared clock', () => {
+  const client = ['NET REST the joiner is sitting,edge,0.78 aboard', 'NET REST clock=30.0 joiner has the joiner sitting,edge,0.78 and the host up,ground,1.00', 'NET REST clock=30.5 joiner has the joiner lying,edge,0.24 and the host up,ground,1.00', 'NET REST a picture: joiner-sees-the-host-lying-on-the-edge'].join('\n');
+  const host = ['NET REST clock=30.0 host has the joiner sitting,edge,0.80 and the host up,ground,1.00', 'NET REST clock=30.5 host has the joiner sitting,edge,0.78 and the host up,ground,1.00'].join('\n');
+  assert.deepEqual(reports.rest({ host, client }), [
+    'rest: the joiner is sitting,edge,0.78 aboard',
+    "rest: the joiner's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 1, the eyes' height over the feet at most 0.02 m apart where they agreed (it was sitting on the edge, lying on the edge)",
+    "rest: the host's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 2, the eyes' height over the feet at most 0.00 m apart where they agreed (it was up)",
+    'rest: pictures joiner-sees-the-host-lying-on-the-edge',
+  ]);
+  assert.deepEqual(reports.rest({ host: '', client: '' }), ['rest: nobody rested']);
+});
+
+test('the hurry check holds the multiplier and the raft on the two machines against each other by the shared clock', () => {
+  const host = 'NET HURRY clock=20.0 host times=1.00 raft=(1.00,0.10,2.00) sitting\nHURRY at the top, the whole game 4 times as fast at (1, 2)\nNET HURRY clock=20.5 host times=4.00 raft=(1.00,0.10,2.00) sitting\nHURRY stopped: Standing at (1, 2)\n';
+  const client = 'NET HURRY clock=20.0 joiner times=1.00 raft=(1.30,0.10,2.40) sitting\nNET HURRY clock=20.5 joiner times=4.00 raft=(1.00,0.10,2.00) sitting\nNET HURRY clock=21.0 joiner times=1.00 raft=(1.00,0.10,2.00) up\n';
+  assert.deepEqual(reports.hurry({ host, client }), [
+    'hurry: the host HURRY at the top, the whole game 4 times as fast at (1, 2); HURRY stopped: Standing at (1, 2)',
+    'hurry: at 2 moments of the shared clock on both machines: the same multiplier at 2, the most 4.00 times; the raft at most 0.50 m apart',
+    'hurry: at the end the joiner has the game at 1.00 times',
+  ]);
+});
+
+test('the own-raft check holds both rafts on the two machines against each other by the shared clock', () => {
+  const host = 'NET OWN the host asks: aboard Own raft 1\nNET OWN clock=30.0 host a=(1.00,0.20,2.00) b=(10.00,0.20,2.00) shown=11 apart=9.0 on=Own_raft_1 times=1.0\nNET OWN clock=30.5 host a=(1.00,0.20,2.00) b=(910.00,0.20,2.00) shown=11 apart=909.0 on=Own_raft_1 times=4.0\nNET OWN met again, 40 m apart (closest 40 m)';
+  const client = 'NET OWN clock=30.0 joiner a=(1.50,0.20,2.00) b=(10.00,0.20,2.00) shown=11 apart=9.0 on=Own_raft_2 times=1.0\nNET OWN clock=30.5 joiner a=(1.00,0.20,2.00) b=(910.00,0.20,2.20) shown=11 apart=909.0 on=Own_raft_2 times=4.0';
+  assert.deepEqual(reports.own({ host, client }), [
+    'own: the host asks: aboard Own raft 1; met again, 40 m apart (closest 40 m)',
+    "own: at 2 moments of the shared clock with both rafts out on both machines: the host's raft at most 0.50 m apart, the joiner's 0.20 m; the two rafts at most 909 m from each other",
+    'own: at 0 of those moments both rafts were all but still (under 0.25 m in half a second): there at most 0.00 m apart on the two machines',
+    'own: at the end the host is on Own_raft_1 and the joiner on Own_raft_2, the rafts 909 m apart',
+  ]);
+});
+
+test('dock: a raft turning back and forth in a frame is a flicker, a still one is not (B246)', () => {
+  const line = (clock, who, path, most, turns) => `NET DOCK clock=${clock} ${who} on=Log_raft | raft1 at=(1.00,0.10,2.00) stowed=1 post=-1 resting=0 kinematic=1 remote=1 crew=0 owner=none path=0.000 net=0.000 most=0.000 turns=0 | raft2 at=(10.00,0.10,20.00) stowed=0 post=3 resting=0 kinematic=1 remote=1 crew=0 owner=none path=${path} net=0.010 most=${most} turns=${turns}`;
+  const shaking = { host: [line('10.0', 'host', '0.010', '0.001', '0'), line('10.5', 'host', '0.010', '0.001', '0')].join('\n'), client: [line('10.0', 'joiner1', '4.000', '0.400', '20'), line('10.5', 'joiner1', '4.000', '0.400', '20')].join('\n') };
+  const out = reports.dock(shaking).join('\n');
+  assert.match(out, /joiner1 \(client\): own raft 2 out 2 half-seconds, 2 of them tied at the dock; flickering .* in 2 from clock 10/);
+  assert.match(out, /host \(host\): own raft 2 out 2 half-seconds, 2 of them tied at the dock; flickering .* in 0;/);
+  assert.equal(reports.dockRows(shaking.client)[0].rafts.length, 2);
+});
+
+test('pennant: the joiner pennant against the host one, by the shared clock, in a breeze and a calm (B91)', () => {
+  const row = (clock, pennant, wind) => `t=1.0 host listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant} | wind toward 90.00 at ${wind} breeze none`;
+  const host = [row('9.50', '170.0/5.0', '3.000'), row('10.50', '170.0/5.0', '3.000'), row('10.90', '-175.0/5.0', '3.000'), row('11.10', '-175.0/5.0', '3.000'), row('11.90', '-175.0/80.0', '0.100'), row('12.10', '-175.0/80.0', '0.100')].join('\n');
+  const before = [row('10.00', '180.0/0.0', '3.000'), row('11.00', '180.0/0.0', '3.000'), row('12.00', '180.0/0.0', '0.100')].join('\n');
+  const after = [row('10.00', '172.0/5.0', '3.000'), row('11.00', '-176.0/5.0', '3.000'), row('12.00', '-170.0/79.0', '0.100'), row('10.70', '177.5/5.0', '3.000')].join('\n');
+  const was = reports.pennant(host, before), now = reports.pennant(host, after);
+  assert.equal(was.ok, false);
+  assert.ok(was.kinds.calm.worst > 75);
+  assert.ok(now.ok);
+  assert.equal(now.kinds.breeze.n, 3);
+  assert.equal(now.kinds.calm.n, 1);
+  assert.ok(now.worst < 2.1);
+});
+
+test('fly: the joiner flying as both machines have it, then in the water (B243)', () => {
+  const host = ['NET FLY clock=20.0 host has the joiner at (1.00,25.00,2.00)', 'NET FLY clock=30.0 host has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');
+  const client = ['NET FLY the joiner flies, 25 m over the sea beside the raft', 'NET FLY clock=20.0 joiner has the joiner at (1.20,25.00,2.00) flying', 'NET FLY clock=30.0 joiner has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');
+  const out = reports.fly({ host, client });
+  assert.match(out[1], /1 moments flying: .* at most 0\.20 m .* highest 25\.0 m \(the host saw 25\.0 m\)/);
+  assert.doesNotMatch(out.join('\n'), /NOT as meant/);
+  assert.match(reports.fly({ host: host.replace(' in the water', ''), client }).at(-1), /NOT as meant/);
+});
+
+test('the switches worked by a joiner: the peg, the gong, the shrine and the stone, each seen by the host', () => {
+  const logs = { host: read('switches', 'host.log'), client: read('switches', 'client.log') };
+  const lines = reports.switches(logs);
+  assert.equal(lines.filter((l) => /^switches: NOT/.test(l)).length, 0, lines.join('\n'));
+  assert.ok(lines.some((l) => /peg lashed at 1 moments/.test(l)));
+  const none = reports.switches({ host: logs.host.replace(/gong=1/g, 'gong=0'), client: logs.client });
+  assert.ok(none.some((l) => /^switches: NOT the gong heard 0/.test(l)));
+});

@@ -1,0 +1,159 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
+[System.Serializable]
+public class SaveGame : ISerializationCallbackReceiver
+{
+    public const int Version = 17;
+    public const string Newer = "Saved by a newer version";
+    public const string WillNotRead = "The save will not read";
+    public const string NothingSaved = "Nothing saved";
+    public const string Broken = "The save was broken: loaded the one before it";
+
+    public int version = Version;
+    public string when;
+    public double world;
+    public float hourShift;
+    public bool raftThere;
+    public Vector3 raftAt;
+    public Quaternion raftTurn;
+    public float sailSet, sheet;
+    public bool aboard;
+    public Vector3 feet, standing;
+    public float yaw;
+    public Beginning castaway;
+    public float anchorOut;
+    public Vector3 anchorStone;
+    public bool anchorOnBed;
+    public List<CrewPlace> crew = new();
+    public int tiedTo = -1;
+    public float tieLength;
+    public PaceSettings pace;
+    public List<PaceSettings.Named> weather = new();
+    public bool mastBroken, spareGone;
+    public bool newMastUsed, newMastMoved;
+    public Vector3 newMastAt;
+    public Quaternion newMastTurn;
+    public List<LooseSaved> loose = new();
+    public List<FlaxPull> pulls = new();
+    public int raftCloth;
+    public double loomSince;
+    public int loomWoven;
+    public int canoeLogs, canoeLumps;
+    public double canoeLogsAt = -1.0, canoeLumpsAt = -1.0;
+    public List<OwnRaft> ownRafts = new();
+    public float rudder;
+    public int aboardOwn = -1;
+    public bool shipLaid;
+    public Vector3 shipAt;
+    public Quaternion shipTurn;
+    public List<float> shipSets = new();
+    public List<float> shipSheets = new();
+    public int shipTiedTo = -1;
+    public float shipTieLength;
+    public bool aboardShip;
+
+    public void OnBeforeSerialize() => weather = pace.Kept();
+
+    public void OnAfterDeserialize() => pace = pace.WithKept(weather);
+
+    [System.Serializable]
+    public class Beginning
+    {
+        public bool begun, done, storm, mast;
+        public bool breeze;
+        public bool gusted, gustHad;
+        public double gustAt;
+        public Vector2 gustPlace;
+        public int logs;
+        public Vector3[] partAt;
+        public Quaternion[] partTurn;
+        public bool[] partLaid;
+    }
+
+    [System.Serializable]
+    public class OwnRaft
+    {
+        public string owner;
+        public int raft;
+        public Vector3 at;
+        public Quaternion turn;
+        public int tiedTo = -1;
+        public float tieLength;
+    }
+
+    [System.Serializable]
+    public class CrewPlace
+    {
+        public string id;
+        public bool aboard;
+        public Vector3 feet, standing;
+        public float yaw;
+        public int ownRaft = -1;
+        public bool onShip;
+    }
+
+    public bool TorchesSaved => version >= 9;
+
+    public bool MouldsSaved => version >= 10;
+
+    public bool TimberSaved => version >= 11;
+
+    public static SaveGame Parse(string json, ISaveFormat format, out string problem)
+    {
+        problem = null;
+        SaveGame save;
+        try { save = string.IsNullOrWhiteSpace(json) ? null : format.Read(json); }
+        catch (System.Exception) { save = null; }
+        if (save == null || save.version <= 0) { problem = WillNotRead; return null; }
+        if (save.version > Version) { problem = Newer; return null; }
+        return save.Upgraded(json);
+    }
+
+    SaveGame Upgraded(string json)
+    {
+        crew ??= new List<CrewPlace>();
+        loose ??= new List<LooseSaved>();
+        pulls ??= new List<FlaxPull>();
+        ownRafts ??= new List<OwnRaft>();
+        shipSets ??= new List<float>();
+        shipSheets ??= new List<float>();
+        if (version < 7) loomSince = world;
+        if (version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);
+        if (pace.KindGiven(Storms.Weather) && !json.Contains("\"" + WorldShapes.RadiusKm.name + "\"")) pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
+        return this;
+    }
+
+    public static string BackupOf(string name)
+    {
+        int dot = name.LastIndexOf('.');
+        return (dot > 0 ? name.Substring(0, dot) : name) + ".bak";
+    }
+
+    public static void Write(ISaveStore store, string name, SaveGame save, ISaveFormat format)
+    {
+        string tmp = name + ".tmp";
+        store.Put(tmp, format.Write(save));
+        if (store.Has(name))
+        {
+            if (Parse(store.Text(name), format, out _) != null) store.Copy(name, BackupOf(name));
+            store.Remove(name);
+        }
+        store.Move(tmp, name);
+    }
+
+    public static SaveGame Read(ISaveStore store, string name, ISaveFormat format, out string said)
+    {
+        said = null;
+        var save = store.Has(name) ? Parse(store.Text(name), format, out said) : null;
+        if (save != null || said == Newer) return save;
+        string bak = BackupOf(name);
+        var before = store.Has(bak) ? Parse(store.Text(bak), format, out _) : null;
+        if (before != null) { said = Broken; return before; }
+        said ??= NothingSaved;
+        return null;
+    }
+
+    public static bool Saved(ISaveStore store, string name) => store.Has(name) || store.Has(BackupOf(name));
+}

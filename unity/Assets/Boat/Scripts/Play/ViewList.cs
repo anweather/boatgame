@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using System.Globalization;
+
+// A list of views for the game to take pictures of (T52, tools/views.mjs; the golden views' syntax, tools/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high) and the pictures it makes.
+public sealed class ViewSpec
+{
+    public string name, place, yaw, with, near;
+    public float hour, pitch, fov;
+    public readonly Dictionary<string, float> sky = new();
+    public bool storm;
+    public float stormKm, stormBearing, stormSize;
+    public bool flash, bolt, flashOff;
+    public float flashKm, flashBearing;
+    public float? fog, wind, worldKm, rock;
+    public int? detail;
+    public float loose = 1f;
+    public string layer = "all";
+    public bool flown, swimmer, apart, high;
+
+    public const float RockPeriod = 6f;
+    public const int RockMoments = 3;
+
+    public bool Rocks => rock is > 0f;
+
+    public bool HasNear => with != "-" && with != "";
+
+    public IEnumerable<string> Pictures()
+    {
+        int moments = Rocks ? RockMoments : 1;
+        for (int m = 0; m < moments; m++)
+        {
+            string at = Rocks ? $"{name}-{m + 1}" : name;
+            yield return at;
+            if (apart && HasNear)
+            {
+                yield return at + "-without";
+                yield return at + "-outline";
+            }
+        }
+    }
+
+    public float RockClock(int moment) => moment * RockPeriod / RockMoments;
+}
+
+public static class ViewList
+{
+    public static readonly string[] Columns = { "name", "hour", "place", "yaw", "pitch", "fov", "weather", "with", "near" };
+
+    public static readonly string[] Withs = { "-", "figure", "beside", "palm", "sail", "mast" };
+
+    public static readonly string[] Layers = { "all", "far", "near", "sea", "nosea" };
+
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    static float Number(string s, string what)
+    {
+        if (!float.TryParse(s, NumberStyles.Float, Inv, out float f)) throw new System.FormatException($"{what}: not a number: {s}");
+        return f;
+    }
+
+    public static List<ViewSpec> Parse(string text)
+    {
+        var views = new List<ViewSpec>();
+        foreach (var raw in text.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith("#")) continue;
+            var f = line.Split((char[])null, System.StringSplitOptions.RemoveEmptyEntries);
+            if (f.Length < 7) throw new System.FormatException($"a view needs at least 7 fields: {line}");
+            var v = new ViewSpec
+            {
+                name = f[0],
+                hour = Number(f[1], f[0] + "'s hour"),
+                place = f[2],
+                yaw = f[3],
+                pitch = Number(f[4], f[0] + "'s pitch"),
+                fov = Number(f[5], f[0] + "'s field of view"),
+                with = f.Length > 7 ? f[7] : "-",
+                near = f.Length > 8 ? f[8] : "-",
+            };
+            if (System.Array.IndexOf(Withs, v.with) < 0) throw new System.FormatException($"{v.name}: no such near thing: {v.with}");
+            Weather(v, f[6]);
+            views.Add(v);
+        }
+        return views;
+    }
+
+    static void Weather(ViewSpec v, string weather)
+    {
+        if (weather == "-") return;
+        foreach (var part in weather.Split(','))
+        {
+            if (part.Length == 0) continue;
+            int eq = part.IndexOf('=');
+            if (eq < 0) throw new System.FormatException($"{v.name}: not key=value: {part}");
+            string key = part.Substring(0, eq), value = part.Substring(eq + 1);
+            switch (key)
+            {
+                case "storm":
+                    {
+                        int at = value.IndexOf('@'), colon = value.IndexOf(':');
+                        if (at < 0 || colon < at) throw new System.FormatException($"{v.name}: storm=<km>@<bearing>:<size>: {value}");
+                        v.storm = true;
+                        v.stormKm = Number(value.Substring(0, at), v.name);
+                        v.stormBearing = Number(value.Substring(at + 1, colon - at - 1), v.name);
+                        v.stormSize = Number(value.Substring(colon + 1), v.name);
+                        break;
+                    }
+                case "flash":
+                case "bolt":
+                    {
+                        v.flash = true;
+                        v.bolt = key == "bolt";
+                        if (value == "off") { v.flashOff = true; break; }
+                        int at = value.IndexOf('@');
+                        if (at < 0) throw new System.FormatException($"{v.name}: {key}=<km>@<bearing>|off: {value}");
+                        v.flashKm = Number(value.Substring(0, at), v.name);
+                        v.flashBearing = Number(value.Substring(at + 1), v.name);
+                        break;
+                    }
+                case "fog": v.fog = Number(value, v.name); break;
+                case "wind": v.wind = Number(value, v.name); break;
+                case "world": v.worldKm = value == "flat" ? 0f : Number(value, v.name); break;
+                case "loose": v.loose = Number(value, v.name); break;
+                case "detail": v.detail = (int)Number(value, v.name); break;
+                case "rock": v.rock = Number(value, v.name); break;
+                case "layer":
+                    if (System.Array.IndexOf(Layers, value) < 0) throw new System.FormatException($"{v.name}: no such layer: {value}");
+                    v.layer = value;
+                    break;
+                case "as":
+                    if (value != "flown" && value != "camera" && value != "swimmer") throw new System.FormatException($"{v.name}: as=flown|swimmer|camera: {value}");
+                    v.flown = value == "flown";
+                    v.swimmer = value == "swimmer";
+                    break;
+                case "apart": v.apart = value != "0"; break;
+                case "high": v.high = value != "0"; break;
+                default:
+                    if (typeof(WeatherCells.Local).GetField(key) == null) throw new System.FormatException($"{v.name}: no such weather: {key}");
+                    v.sky[key] = Number(value, v.name);
+                    break;
+            }
+        }
+    }
+
+    public static WeatherCells.Local Sky(ViewSpec v, float humidityIfNone)
+    {
+        object sky = new WeatherCells.Local();
+        if (v.sky.Count == 0) typeof(WeatherCells.Local).GetField("humidity").SetValue(sky, humidityIfNone);
+        foreach (var kv in v.sky) typeof(WeatherCells.Local).GetField(kv.Key).SetValue(sky, kv.Value);
+        return (WeatherCells.Local)sky;
+    }
+}

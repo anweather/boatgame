@@ -1,0 +1,166 @@
+# The game's modules and which others each may use (R01, D22; node tools/modules.mjs, the lint). A path under
+# unity/Assets/Boat/, a folder ending in /, a * for any run of a name's letters; the longest row that holds a file is
+# its module. "module <name> uses <others>" says what a module may use; * is every module. A reference the map does
+# not allow is a reach: the lint fails a new one, and the old ones are listed in tools/modules-known.txt (the
+# curator's), whose count may only fall. The map says where the game is going, not where it is: each "uses" is
+# a way the modules are meant to lean, so every cycle has a side that is a reach.
+#
+#   world    the clock, the world's size and seed, the cost lines, the player's settings, the sounds asked for by name, the crew's face (who is here, who is shared): what every module may use
+#   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
+#            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
+#   save     the saved game as plain values and its stores
+#   far      the far field: the air between, the far haze, the world's shape and bend, the far islands' shapes, fog walls
+#   sky      the sky and the weather: the world's pace, the weather's plans, the storms, the calms, the fog, the wind, the sky's drawing
+#   sea      the water: the waves' sums, the sea's mesh and drawing, foam, wake, spray, surf, the wet sand, under water
+#   look     the shapes and paints things are drawn with: palms, grass, plants, fish, birds, the robot's body
+#   land     the islands raised, their plants and rocks, the village, the things lying about and carried, the start
+#   life     the birds, the fish and the reef
+#   boats    the raft, the canoe and every boat's hull, sail, grips, oars and step
+#   ship     the ship (B247): today inside the boats' files (BoatDesign.Ship, Boat's masts); its own files from B260
+#   player   the sailor: moving, hands, feet, the view, the helm, the hurry
+#   sound    every sound: the sea's, the deeds', the voices
+#   net      the network: the session, the networked world, sailor and boat, the voice chat
+#   menu     the menu, the settings, the debug page and the on-screen readout
+#   measure  the measurers and test players: probes, the scripted run, the bench, the views, the two-player tests
+#   editor   the scene's builder and the Editor's checks
+#   tests    the Editor's tests
+
+module world    uses
+module landplan uses world
+module save     uses world
+module far      uses world landplan
+module sky      uses world landplan far
+module sea      uses world landplan sky far
+module look     uses world landplan sky far sea
+module land     uses world landplan save sky far sea look
+module life     uses world landplan sky far sea look land
+module boats    uses world landplan save sky far sea look land
+module ship     uses world landplan save sky far sea look land boats
+module player   uses world landplan save sky far sea look land life boats ship
+module sound    uses world landplan sky far sea land life boats ship player
+module net      uses world landplan save sky far sea look land life boats ship player sound
+module menu     uses world landplan save sky far sea look land life boats ship player sound net
+module measure  uses *
+module editor   uses *
+module tests    uses *
+
+Editor/                            editor
+Editor/Tests/                      tests
+Scripts/*/Editor/                  editor
+Shaders/                           sea
+
+Scripts/Boats/                     boats
+Scripts/Boats/Ship*                ship
+Scripts/Ship/                      ship
+Scripts/Land/                      land
+Scripts/Life/                      life
+Scripts/Look/                      look
+Scripts/Net/                       net
+Scripts/Net/Net*Test.cs            measure
+Scripts/Net/VoiceMeter.cs          measure
+Scripts/Play/                      player
+Scripts/Play/BenchViews.cs         measure
+Scripts/Play/Cost.cs               world
+Scripts/Play/Crews.cs              world
+Scripts/Play/DebugMenu.cs          menu
+Scripts/Play/FrameMeter.cs         measure
+Scripts/Play/HelmHud.cs            menu
+Scripts/Play/Marks.cs              menu
+Scripts/Play/OldSaves.cs           save
+Scripts/Play/PauseMenu.cs          menu
+Scripts/Play/PolarProbe.cs         measure
+Scripts/Play/Probe.cs              measure
+Scripts/Play/Settings.cs           world
+Scripts/Play/SettingsApplied.cs    menu
+Scripts/Play/Shared.cs             world
+Scripts/Play/Every.cs              world
+Scripts/Play/TourRunner.cs         measure
+Scripts/Play/ViewList.cs           measure
+Scripts/Play/ViewTaker.cs          measure
+Scripts/Save/                      save
+Scripts/Sound/                     sound
+Scripts/Sound/SoundMeter.cs        measure
+Scripts/Sound/Sounds.cs            world
+Scripts/Sea/                       sea
+Scripts/Sea/Air.cs                 far
+Scripts/Sea/AirInPlay.cs           far
+Scripts/Sea/Atmosphere.cs          sky
+Scripts/Sea/AtmosphereTables.cs    sky
+Scripts/Sea/BeachPlants.cs         landplan
+Scripts/Sea/Calm.cs                sky
+Scripts/Sea/CloudFeature.cs        sky
+Scripts/Sea/CloudNoise.cs          sky
+Scripts/Sea/FarHaze.cs             far
+Scripts/Sea/FarShapes.cs           far
+Scripts/Sea/FlatWorld.cs           far
+Scripts/Sea/Fog.cs                 sky
+Scripts/Sea/ForestBeacon.cs        far
+Scripts/Sea/ForestCap.cs           far
+Scripts/Sea/ForestFar.cs           far
+Scripts/Sea/ForestStand.cs         land
+Scripts/Sea/ForestTrees.cs         landplan
+Scripts/Sea/GameClock.cs           world
+Scripts/Sea/HillPath.cs            landplan
+Scripts/Sea/IWorldShape.cs         far
+Scripts/Sea/InlandPlants.cs        landplan
+Scripts/Sea/IslandFar.cs           far
+Scripts/Sea/IslandPlan.cs          landplan
+Scripts/Sea/IslandRocks.cs         landplan
+Scripts/Sea/Islands.cs             land
+Scripts/Sea/LandAndSeaBreeze.cs    sky
+Scripts/Sea/Lightning.cs           sky
+Scripts/Sea/NightStars.cs          sky
+Scripts/Sea/Pace.cs                sky
+Scripts/Sea/PaceSettings.cs        sky
+Scripts/Sea/PlantStand.cs          land
+Scripts/Sea/Reach.cs               far
+Scripts/Sea/SeaSound.cs            sound
+Scripts/Sea/Seeded.cs              world
+Scripts/Sea/Sky.cs                 sky
+Scripts/Sea/SkyAmbient.cs          sky
+Scripts/Sea/SkyFigures.cs          sky
+Scripts/Sea/SkyFog.cs              sky
+Scripts/Sea/SkyForestCap.cs        sky
+Scripts/Sea/SphereWorld.cs         far
+Scripts/Sea/StartingWind.cs        sky
+Scripts/Sea/Storms.cs              sky
+Scripts/Sea/WeatherAhead.cs        sky
+Scripts/Sea/WeatherAheadInPlay.cs  sky
+Scripts/Sea/WeatherCells.cs        sky
+Scripts/Sea/WeatherHere.cs         sky
+Scripts/Sea/WeatherKind.cs         sky
+Scripts/Sea/WeatherMapBlend.cs     sky
+Scripts/Sea/WindGusts.cs           sky
+Scripts/Sea/World.cs               world
+Scripts/Sea/WorldShapes.cs         far
+Shaders/Air.hlsl                   far
+Shaders/Bird.shader                look
+Shaders/Bolt.shader                sky
+Shaders/CloudPass.shader           sky
+Shaders/CloudShadow.hlsl           sky
+Shaders/FarCap.shader              far
+Shaders/FarIsland.shader           far
+Shaders/FarRain.shader             far
+Shaders/Fish.shader                look
+Shaders/Flame.shader               land
+Shaders/FogWall.shader             far
+Shaders/Footprint.shader           land
+Shaders/ForestTree.shader          look
+Shaders/Grass.shader               look
+Shaders/GrassWind.hlsl             look
+Shaders/GroundLayers.hlsl          look
+Shaders/HullMask.shader            boats
+Shaders/Land.shader                land
+Shaders/Palm.shader                look
+Shaders/PalmSway.hlsl              look
+Shaders/Reef.shader                life
+Shaders/Sail.shader                boats
+Shaders/SailSeeThrough.hlsl        boats
+Shaders/SandPatch.compute          land
+Shaders/SandPatch.hlsl             land
+Shaders/Sky.shader                 sky
+Shaders/SkyAmbient.compute         sky
+Shaders/SkyCommon.hlsl             sky
+Shaders/Smoke.shader               land
+Shaders/StarField.hlsl             sky
+Shaders/Sway.hlsl                  look

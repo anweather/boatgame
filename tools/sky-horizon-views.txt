@@ -1,0 +1,21 @@
+# The horizon (B127): node tools/sky.mjs <folder> tools/sky-horizon-views.txt --stop
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# Where the sea meets the sky, by day, at sunset and under a storm: no hard bright band. From the raft's
+# height off the start and from the home island's hilltop (-15, 357, the ground 21 m up), a little over
+# the horizon so it crosses the picture's lower third.
+noon-sea      2400  12     0  4    0  150  3  60
+noon-hill     2400  12   -15 23  357  240  3  60  humidity=0.3
+sunset-sea    2400  17.9   0  4    0  270  3  60
+sunset-hill   2400  17.9 -15 23  357  270  4  60  humidity=0.6
+# Under a storm at 15:30 from the hilltop toward the sun (the user's frame, B125's film's weather):
+# the deck everywhere, a storm's darkness 0.6. The rays and the glow must not show where the deck hides
+# the sun; the horizon is the dimmest grey of the haze. Then a great storm (its heart closes the sky,
+# B123), the same looking away from the sun, and a great storm 15 km off toward the sun in fair sky.
+storm-hill    2400  15.5 -15 23  357  240  6  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=0.6
+storm-great   2400  15.5 -15 23  357  240  6  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=1,size=0.96
+storm-away    2400  15.5 -15 23  357   60  6  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=0.6
+storm-15km    2400  16   -15 23  357  250  6  60  humidity=0.3,storm=15@250:0.9
+# The sun 7 degrees up (the low sun's rays shown): under the storm's deck they must not show (the deck
+# hides the sun); under fair cumulus with the sun clear they still do.
+storm-dusk    2400  17.5 -15 23  357  268  6  60  humidity=0.94,overcast=0.6,high=1,mid=1,cirrus=0.8,rainSheet=0.3,storm=0.6
+rays-clear    2400  17.5 -15 23  357  268  6  60  humidity=0.6

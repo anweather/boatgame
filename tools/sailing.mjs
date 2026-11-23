@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// Sailing's quick run without Unity (T16): the .NET build of the game's own boat and sea code (core/Sailing, QuickRun) sails the first trip from the wreck to the village in the starting wind with the first trip's gust, steered as the scripted run steers; a raft coasting in a dead calm (B87); the swell's roll and pitch against heading and the raft's way in it (H02, B112); then each number beside the Unity run's (the scripted run's kept first crossing, tools/tour-quick.txt, and the Editor tools' last measured numbers) and how far apart. No Unity, no Editor: seconds to a minute or two.
+import { readFileSync, existsSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import path from 'node:path';
+import * as core from './lib/core.mjs';
+import { root, here } from './lib/machine.mjs';
+import * as sailing from './lib/sailing.mjs';
+
+const usage = `node tools/sailing.mjs [trip] [calm] [swell] [way] [cross] [roll] [--unity <kept file>] [--raw] [--one-process]
+  the scenes (all four with none named): trip, the first crossing (the scripted run's scene 9); calm, coasting in a dead calm (B87); swell, roll and pitch by heading (H02); way, before the wind in the swell (B112); cross (only when named), the crossing to the forest island and back on seeds 1 to 3 in the village canoe paddled and sailed, paddled, and on the raft under the woven sail (B155: each home leg sets off when its out leg ends, as in play; the nine pairs side by side, a process each up to the machine's cores, about 20 minutes on 12, T32); roll (only when named), the village canoe seated and held at each heading to the swell, the wind's waves stilled and at level 2.5, beside canoe-roll.mjs in play (B202)
+  --one-process: cross's pairs in the one process, one after another, as before T32 (about 78 minutes)
+  --unity: the scripted run's kept lines to set beside (default this machine's tools/tour-quick*.txt); --raw: the core's lines only`;
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
+const at = args.indexOf('--unity');
+const keptArg = at >= 0 ? args[at + 1] : null;
+const scenes = args.filter((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1));
+const kept = keptArg ? path.resolve(keptArg) : (() => { try { return here.tourQuick; } catch { return path.join(root, 'tools', 'tour-quick.txt'); } })();
+
+try {
+  const began = performance.now();
+  core.build(core.sailingProject);
+  const built = performance.now();
+  const rest = scenes.filter((x) => x !== 'cross' || args.includes('--one-process'));
+  const text = (rest.length || !scenes.length ? core.sail(rest) : '') + (scenes.includes('cross') && !args.includes('--one-process') ? await core.sailSideBySide(core.crossPairs()) : '');
+  const took = (performance.now() - built) / 1000;
+  console.log(text.trimEnd());
+  console.log(`(the quick run without Unity took ${took.toFixed(1)} s on ${availableParallelism()} cores, and ${((built - began) / 1000).toFixed(1)} s to build)`);
+  if (args.includes('--raw') || (scenes.length && scenes.every((x) => x === 'cross' || x === 'roll'))) process.exit(0);
+  const ours = sailing.core(text);
+  const unityLine = existsSync(kept) ? readFileSync(kept, 'utf8').split('\n').find((l) => l.startsWith('9 the first crossing')) : null;
+  console.log('');
+  console.log(`Beside the Unity run (the first crossing from ${path.relative(root, kept)}; the calm from ${sailing.unityKept.calm.source}; the swell from ${sailing.unityKept.feel.source}; the way from ${sailing.unityKept.way.source}):`);
+  if (unityLine) console.log(`Unity: ${unityLine}`);
+  const list = sailing.rows(sailing.trip(unityLine), ours);
+  console.log(sailing.table(list));
+  const judged = list.filter((r) => r.judged && Number.isFinite(r.off));
+  const over = judged.filter((r) => Math.abs(r.off) > sailing.within && !sailing.named[r.scene]);
+  const known = judged.filter((r) => Math.abs(r.off) > sailing.within && sailing.named[r.scene]);
+  const s = sailing.shape(ours.feel);
+  if (s) console.log(`the swell's shape: roll abeam ${s.rollAbeamOverAhead.toFixed(2)} times roll ahead (Unity ${(sailing.unityKept.feel.abeam[0] / sailing.unityKept.feel.ahead[0]).toFixed(2)}), pitch ahead ${s.pitchAheadOverAbeam.toFixed(2)} and astern ${s.pitchAsternOverAbeam.toFixed(2)} times pitch abeam (Unity ${(sailing.unityKept.feel.ahead[2] / sailing.unityKept.feel.abeam[2]).toFixed(2)}, ${(sailing.unityKept.feel.astern[2] / sailing.unityKept.feel.abeam[2]).toFixed(2)})`);
+  console.log(`times and speeds: ${judged.length - over.length - known.length} of ${judged.length} within 15% of the Unity run's${known.length ? `; ${known.length} over in the scenes named in docs/backlog/README.md (T20)` : ''}${over.length ? `; over: ${over.map((r) => `${r.scene}, ${r.what}`).join('; ')}` : ''}`);
+} catch (e) {
+  console.error(e instanceof core.CoreError ? e.message : e.stack);
+  process.exit(1);
+}

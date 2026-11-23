@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The groves' floor (B212), as numbers: low ferns under each palm's crown, more under the taller, none at a foot, on a fallen trunk or in the way; and fallen palms: now and then a grown palm's fellow lies as a whole trunk on the ground beside it, fallen away from the sea or along the slope, some with their dry fronds still on and some rotting into the sand, each fixed by the island's seed (D2); none in the water, on ground too steep to lie on, in the village or its way to the dock, on the hill path, nor across a standing palm's foot or another fallen one. Plain arithmetic for the island's worker thread; Islands draws them (PlantStand) and makes each solid to walk into.
+public static class FallenPalms
+{
+    public const float Share = 0.22f, RottenShare = 0.35f, FromFoot = 2.5f, Across = 0.34f, Steepest = 0.35f, ClearOfFoot = 0.9f, Dry = 1.2f, Apart = 3f;
+    public const float FernsUnder = 0.7f, FernClear = 0.7f, FernApart = 1.1f, FernDry = 1.4f;
+    public const int FernsAPalm = 7;
+
+    public struct Log
+    {
+        public Vector3 middle, way;
+        public float length, across;
+        public bool rotten;
+
+        public Vector2 Middle => new Vector2(middle.x, middle.z);
+        public Vector2 Way => new Vector2(way.x, way.z).normalized;
+    }
+
+    public static List<Log> Place(IslandPlan plan, List<PalmGroves.Palm> palms, float[] heights, int n, float step)
+    {
+        var logs = new List<Log>();
+        if (palms == null) return logs;
+        float Ground(Vector2 local) => BeachPlants.GroundAt(heights, n, step, plan.half, local);
+        for (int i = 0; i < palms.Count; i++)
+        {
+            var palm = palms[i];
+            if (palm.height < 6f || U(plan, i, 1) >= Share) continue;
+            float length = palm.height * Mathf.Lerp(0.7f, 0.95f, U(plan, i, 2));
+            float a = U(plan, i, 3) * Mathf.PI * 2f;
+            var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            var foot = palm.Foot + new Vector2(Mathf.Cos(a + 1.3f), Mathf.Sin(a + 1.3f)) * FromFoot;
+            var mid = foot + way * (length * 0.5f);
+            if (!Lies(plan, foot, foot + way * length, Ground, palms, logs)) continue;
+            float hFoot = Ground(foot), hTip = Ground(foot + way * length);
+            var dir = new Vector3(way.x * length, hTip - hFoot, way.y * length).normalized;
+            logs.Add(new Log { middle = new Vector3(mid.x, (hFoot + hTip) * 0.5f + Across * 0.5f, mid.y), way = dir, length = length, across = Across, rotten = U(plan, i, 4) < RottenShare });
+        }
+        return logs;
+    }
+
+    public static List<InlandPlants.Piece> Ferns(IslandPlan plan, List<PalmGroves.Palm> palms, List<Log> logs, float[] heights, int n, float step)
+    {
+        var ferns = new List<InlandPlants.Piece>();
+        if (palms == null) return ferns;
+        float Ground(Vector2 local) => BeachPlants.GroundAt(heights, n, step, plan.half, local);
+        var near = new Dictionary<long, List<Vector2>>();
+        for (int i = 0; i < palms.Count; i++)
+        {
+            var palm = palms[i];
+            float reach = Mathf.Max(1.5f, palm.crown * FernsUnder);
+            int want = Mathf.RoundToInt(FernsAPalm * Mathf.Clamp01(palm.height / 8f));
+            for (int k = 0; k < want; k++)
+            {
+                int salt = i * 16 + k;
+                float r = reach * Mathf.Sqrt(U(plan, salt, 11)), a = U(plan, salt, 12) * Mathf.PI * 2f;
+                var at = palm.Crown + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                float h = Ground(at);
+                if (h < FernDry || PalmGroves.InTheWay(plan, plan.centre + at)) continue;
+                if (Mathf.Abs(Ground(at + new Vector2(0.8f, 0f)) - Ground(at - new Vector2(0.8f, 0f))) > 0.8f || Mathf.Abs(Ground(at + new Vector2(0f, 0.8f)) - Ground(at - new Vector2(0f, 0.8f))) > 0.8f) continue;
+                bool clear = true;
+                foreach (var p in palms) if ((p.Foot - at).sqrMagnitude < FernClear * FernClear) { clear = false; break; }
+                foreach (var l in logs) if (ForestTrees.FromLine(at, l.Middle - l.Way * (l.length * 0.5f), l.Middle + l.Way * (l.length * 0.5f)) < FernClear) { clear = false; break; }
+                long key = ((long)Mathf.FloorToInt(at.x / 4f) << 32) ^ (uint)Mathf.FloorToInt(at.y / 4f);
+                for (int dz = -1; dz <= 1 && clear; dz++)
+                    for (int dx = -1; dx <= 1 && clear; dx++)
+                        if (near.TryGetValue(((long)(Mathf.FloorToInt(at.x / 4f) + dx) << 32) ^ (uint)(Mathf.FloorToInt(at.y / 4f) + dz), out var list))
+                            foreach (var o in list) if ((o - at).sqrMagnitude < FernApart * FernApart) { clear = false; break; }
+                if (!clear) continue;
+                if (!near.TryGetValue(key, out var mine)) near[key] = mine = new List<Vector2>();
+                mine.Add(at);
+                float wide = Mathf.Lerp(0.8f, 1.6f, U(plan, salt, 13));
+                ferns.Add(new InlandPlants.Piece { kind = InlandPlants.Kind.Fern, at = new Vector3(at.x, h, at.y), size = new Vector3(wide, Mathf.Lerp(0.5f, 1.1f, U(plan, salt, 14)), wide), turn = U(plan, salt, 15) * 360f, dense = InlandPlants.DenseOf(InlandPlants.Kind.Fern) });
+            }
+        }
+        return ferns;
+    }
+
+    static bool Lies(IslandPlan plan, Vector2 from, Vector2 to, System.Func<Vector2, float> ground, List<PalmGroves.Palm> palms, List<Log> logs)
+    {
+        for (int k = 0; k <= 6; k++)
+        {
+            var at = Vector2.Lerp(from, to, k / 6f);
+            if (ground(at) < Dry) return false;
+            if (PalmGroves.InTheWay(plan, plan.centre + at)) return false;
+        }
+        float rise = Mathf.Abs(ground(to) - ground(from)) / Mathf.Max((to - from).magnitude, 0.1f);
+        if (rise > Steepest) return false;
+        foreach (var p in palms)
+            if (ForestTrees.FromLine(p.Foot, from, to) < ClearOfFoot) return false;
+        foreach (var l in logs)
+        {
+            var b = l.Middle - l.Way * (l.length * 0.5f);
+            var e = l.Middle + l.Way * (l.length * 0.5f);
+            if (ForestTrees.FromLine(Vector2.Lerp(from, to, 0.5f), b, e) < Apart || ForestTrees.FromLine(from, b, e) < Apart || ForestTrees.FromLine(to, b, e) < Apart) return false;
+        }
+        return true;
+    }
+
+    static float U(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 41 + salt * 2141, 1700000 + index);
+}

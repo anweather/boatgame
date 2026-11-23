@@ -1,0 +1,580 @@
+# Land: the start; flax and the loom; timber and resin
+
+The land asks for this machine's player through its own face, `ILandCrew` (`LandCrew.cs`, R16, D22): an `IHere` with
+the deck stood on (a `Component`), whether it can board, what it looks at, its hands, weariness, sinking and what it
+carries; `LandCrew.Mine` is `Crews.Here`. `Sailor` is one; no land file names `Sailor`.
+
+## The start: wrecked, the starting wind, the gust, washing up
+
+Code in `Assets/Boat/Scripts/Land/` (`Castaway`, `WashUp`) and `Sky`. The
+decision: D16, `docs/adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md`.
+Glossary: the start, starting island, starting wind, first trip's gust, new
+mast, skip point, wash up, lost.
+
+### How a game begins (`Castaway`, D16)
+
+- Wrecked on the starting island (`IslandPlan.Wreck`), with logs and a mast
+  on the beach to carry to the shallows and lay into a raft. The raft itself
+  waits there hidden until needed (`Boat.Stow`) until it is built. The logs
+  and the mast are loose things (`CLAUDE.md`).
+- **A played build begins this way. Play mode in the Editor and every tool
+  begin aboard the raft off the village** (a build too, with `-aboard`;
+  `tools/net.mjs` passes it).
+- To try the beginning in the Editor: in Play mode,
+  `unity command eval "Castaway.Instance.Begin(); return 1;"`.
+  `Begin` lets a forced storm go first (`Storm(false)`, B63), as the other skip
+  points do, so a game begun after F8 has no storm overhead (`tools/skip.mjs`'s
+  last line).
+
+### The skip points
+
+F6, F7, F8, F9 (or `SkipToRaft`, `SkipToVillage`, `SkipToStorm`,
+`SkipToOpenSea`): the raft built, the village, a storm at sea (a forced storm sky
+and a hurricane's sea by hand, 4 km from land), and the open sea in the
+weather as it is. F9's open sea (B206, `OpenSeaAt`) is out past the home waters, where storms come: 2 km
+(`OpenSeaPastHomeWaters`) past `homeKm` plus `homeFadeKm` from the home island's middle (12 km by default),
+on `StormAt`'s bearing from it, or the first place ring by ring and bearing by bearing from there with no land
+within 4 km (`GlassFromLand`); fixed by the seed. `SkipToSea` (the tools, the scripted run, `NetSession`) is
+still `StormAt`, 3.7 km from home inside the home waters, where no storm comes overhead and the weather is
+the same in every run. F11 is the flax (`CLAUDE.md`). The skip points
+skip the gust (`SkipTheGust`: the mast whole, the spare back) and leave no
+starting wind. Each puts the raft where it floats on the sea there, still and
+level with the water under it (`PutOnSea`: `Boat.Floating` and `Boat.Level`, then laid again at its next physics step
+by `Boat.LayOnSea`, B37), never at a fixed height that a high sea's crest or
+trough would throw it out of; F6 lays the raft it has just built. A load and
+the tools' `Place` still put it where they say. `node tools/skip.mjs` (Play
+mode) checks it in a 4 m swell and the storm's sea: F6, then F9 and F8 three
+times each, the raft within 0.2 m of its floating height at the skip, under
+0.5 m off it and under 30 deg of tilt over the next 5 s.
+
+Shift F7 (`SkipToForest`, debug panel "forest island (Shift F7)", B155): aboard the village canoe (launched by
+the skip if the village has not built it yet, `CanoeYard.LaunchNow`; the raft if there is no canoe) in the forest
+island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
+(Shift F8)"): the same, halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the
+forest island. Both as the other skip points: the storm and the starting wind gone, the boat laid on the sea.
+The canoe is the way across (D05): a raft makes no way against the wind of the first hours.
+`node tools/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
+village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
+the dock, home from 60 m off the landing out along the cove, `Castaway.ForestOff`), or the raft under the woven sail,
+steered by the way round (`Castaway.CrossingWay`, `TallLand.Approach`, B155: the straight line to the cove crosses
+the island on every seed, so the way rounds it 200 m off its widest shore, turning at each mark within 80 m,
+`Probe.SteerBy`, and comes in from the cove's mouth, `TallLand.Mouth`, 250 m out along the cove), each leg from
+a whole mast (T22); its film moves the world's clock on to the first clear hour of the next two days
+(by day, no storm or fog, the air clear to 1.5 times the island's distance, `WeatherAhead.At`) and looks from
+the bow, past the mast. The film's frames come out upside down on the Mac (`FrameMeter`'s capture on Metal):
+turn them over (`sips -f vertical`) for pictures;
+`node tools/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`, by the same way round,
+`QuickRun.CrossingWay`, in play's wind and sea, `CrossingSea`, T28): the canoe paddled and sailed, paddled, and the
+raft under the woven sail.
+
+Shift F9 (`SkipToGlass`, debug panel "glass sea, <day|dusk|night> (Shift F9)",
+B73): the glass sea for playtests. The raft on the open sea in the middle of a
+calm, `GlassInto` (30 s) into its dead wind, by day (13 h); pressed again
+straight after, the same place at dusk (17.9 h: the sun setting), at night
+(0 h), by day again (`GlassNext`, `GlassHours`). The place (`GlassPlace`,
+`GlassAt`) is the first, ring by ring and bearing by bearing from `StormAt`'s,
+with no land within `GlassFromLand` (4 km) and a calm coming within
+`GlassLooks` (6 h of the clock): some calm sites never calm (`StormAt`'s
+among them, seed 1). The calm is brought as `-calm-in` brings one
+(`WeatherAhead.CalmIn`, moving the weather's start: nothing random), the hour
+moved on with `Sky.ShiftHour`; both are the host's and shared, and a crew
+aboard comes along. It holds for the rest of the dead wind (3.5 to 7.5 min),
+then the wind comes back as it would. `GLASS` lines in the log.
+
+- `node tools/glass.mjs [folder]` (Play mode): presses it four times; after
+  each, the hour, the sun's height, the weather's wind, the wind the sails
+  feel (under 0.2 m/s, B87) and `tools/calm.cs`'s small waves, and a picture
+  from the raft; then the raft under full sail set going at 2 m/s, its speed,
+  the wind on its sail and its pennant's droop every 10 s for a minute
+  (`--no-sail` leaves it out); then the end of the dead wind and the wind back (the game 8 times as fast).
+  `--reflect` measures the glass's reflection instead (`../../../../docs/sea-and-waves.md`, B74 and B90),
+  `--moments <n>` the night's glass at n moments.
+- `node tools/net.mjs <folder> 130 local glass`: begun wrecked, the raft made
+  with both aboard, the host presses four times 20 s apart; each machine's
+  hour, sun, calm and raft 8 s after each press, and where the joiner is.
+
+### The starting wind (B35)
+
+- Blows from the moment you are wrecked, 1.6 straight for the village's dock
+  (`IslandPlan.BreezeStrength`, the starting island's `villageWay`), whatever
+  the weather, until you have landed.
+- Landed (B39): the raft tied to a dock post, or one of the crew on the home
+  island's ground or the dock (`Castaway.Landed`; `BREEZE let go ... : <how>`
+  in the log).
+- `Castaway.BreezeUntil`, `Blow()`, the host's. In `Sky`:
+  `Sky.breezeToward`, `breezeStrength`, `breezeUntil`, `Breeze()`, for the
+  wind now and the wind the sea remembers, giving way over `Sky.BreezeFades`
+  (90 s). `BREEZE` lines in the log, a minute apart while it blows and at 0 to
+  100 s after it is let go.
+- Shared by `NetWorld`, saved as `SaveGame.Beginning.breeze`; none after a skip point.
+
+### The first trip's gust (B39)
+
+- Its numbers and the wind's strength through it are plain C# (`Sea/StartingWind.cs`, T16):
+  `Castaway`'s and `Sky`'s constants are its, `Sky` blows `StartingWind.Strength`, and the core's
+  quick run (`node tools/sailing.mjs trip`, `../../../../../tools/CLAUDE.md`) blows the same.
+- The first time the raft comes within `Castaway.GustAt` (120 m) of the dock's
+  head with the starting wind blowing, the warning sign comes for
+  `Sky.GustWarns` (8 s): a dark ruffled band coming down the wind from astern
+  (`Sea.shader`'s `Squall`, from `_SeaSquall`, set by `Sky.Gust`), the wind's
+  sound rising and the mast creaking (`SeaSound`'s creak, which also creaks at
+  a mast strained past 55%).
+- Then the starting wind at `Castaway.GustStrength` (5) for `Sky.GustHolds`
+  (4 s), breaking a mast with its sail up through the mast's own load; then the
+  starting wind at half (`GustLeaves`).
+- The sea's memory does not take the gust in (`Sky.Breeze(..., felt: false)`).
+- **Hold on (B103):** a gust of strength `Sailor.GustThrowsFrom` (4) or more throws a player aboard holding nothing
+  (no tiller, oar, line, bucket or spar in either hand) off the boat as it strikes, downwind (`Sailor.GustThrows`,
+  judged once a gust in its first `GustThrowsWithin`, 0.5 s; a `GUST threw` line); holding anything on the boat
+  keeps you aboard. The dark band is the warning that gives time to take hold: it starts some 110 m upwind, is
+  full 6 s before the gust and runs down at `Sky.GustRuns` (14 m/s). `node tools/gust.mjs [--pictures <folder>]`.
+- `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` turns it off):
+  off, the gust breaks the mast even with the sail down.
+- The raft starts with no spare spar (`Boat.Spare`, `HasSpare`). The
+  village's new mast (`Land/VillageMast`, by the dock's landward end, no
+  physics body until it is let go somewhere) is carried and let go looking at
+  the broken mast's step.
+- `GUST` and `MAST` lines in the log.
+- Shared (`NetWorld`: the gust's moment and place, the new mast; `NetBoat`:
+  the spare), saved (version 5: the mast broken, the spare, the gust, the new
+  mast).
+
+### The first landing, checked
+
+- The scripted run's first crossing is the first trip: it sails at the dock,
+  the gust breaks the mast at about 103 m, it rows the rest (to within 10 m of
+  the dock's head), then `9 tied up at the village after the first trip` (the
+  mooring rope on a post: the starting wind let go then) and
+  `14 the new mast from the village` (fetched from the dock by script,
+  stepped, sailed). `TOUR_ARGS="-tour-lower-sail 3"` lowers the sail 3 s into
+  the warning sign.
+- `node tools/landing.mjs save [--from 150]` (Play mode): a save between the
+  mast breaking and landing, then the open sea's skip point, then the save
+  loaded: whether the mast is broken, the gust due again, the starting wind
+  blowing (the save folder is put back after).
+- `node tools/landing.mjs sign <folder> [--from 135] [--every 1]`: pictures of
+  the sign from the raft, looking astern.
+- `node tools/net.mjs <folder> 120 local gust`: two players; the mast breaks
+  on both, the joiner fetches and steps the new mast.
+- `node tools/net.mjs <folder> 170 local breeze`: both begin wrecked, make the
+  raft with both aboard and then lay it off the dock's head, and print how far
+  apart the two have the wind while the starting wind blows and after it is
+  let go (each report line has the wind and the starting wind).
+
+### Washing up (B11)
+
+`WashUp` (on the Castaway object) watches this machine's player:
+
+- Lost: swimming, not hanging on, with no boat within `WashUp.BoatWithin`
+  (60 m) and no ground under `ShallowDepth` (1.5 m) of water within
+  `ShallowWithin` (150 m, by the plans, `ShallowsNear`, looked at once a
+  second) for `LostAfter` (90 s).
+- From `SignFrom` (45 s) the view darkens at its edges and the strokes slow
+  (`Sailor.Weary`, to half speed).
+- Then the screen goes dark over 2 s as the player goes under
+  (`Sailor.Sinking`, so a crew mate sees them go down), and they come to on
+  the nearest point of any island's beach (`WashUp.Shores`: 360 bearings an
+  island, the first ground a metre above the sea, found on a worker thread
+  while the screen darkens; the next nearest if the place is inside
+  something), facing inland, the screen lightening over 2 s.
+- The hour moves on 3 (`Sky.ShiftHour`) only on the host's machine (alone, or
+  the host) and only when no other player is aboard a boat; a joiner washing up
+  never moves it.
+- The boat is left where it was, with its load (a bundle on its deck stays
+  there).
+- **What they held (B57, `Strewn`, `LooseThings.WashAshore`):** half of it,
+  rounded down (`Strewn.LostOf`: two held, one lost; three, one), is lost to
+  the sea: gone from the world (`LooseThings.Remove`). The rest lie strewn
+  along the beach where they come to, still (no physics until taken, so they
+  lie the same on a host far off whose island is not built), on dry sand: 5
+  to 40 m from the player (`Nearest`, `Furthest`), `Apart` (3 m) from each
+  other and from what already lies there, above the high water by
+  `AboveHighWater` (0.4 m), off the rocks, on ground upright to `Upright`
+  (0.85), not by the village or its dock (`Strewn.DrySand`, by the island's
+  plan, not its colliders). A beach with no such room within 40 m lays the
+  rest beside the player. They come to with empty hands.
+- Which are lost and where the rest lie come from the world's seed, the place
+  come to (to the metre) and the things' ids (D2): the same loss gives the
+  same beach. A part of the raft (it takes both hands, so it is always held
+  alone) and the village's new mast are never lost: without them there is no
+  going on.
+- In a session the host decides: a joiner coming to lets go of its things and
+  tells the host where (`NetWorld.WashedUpRpc`); the host strews them, and the
+  joiner follows its list as for any loose thing. Saved as loose things are
+  (a strewn thing is saved unmoved, and loads lying still).
+- `WASHUP` lines in the log: what was held, what lost, and each strewn thing's
+  place, its distance from where come to and its height above the sea.
+
+Checks:
+
+- `node tools/washup.mjs` (Play mode, the whole game 8 times as fast): a
+  swimmer 20 m from the raft for five minutes, one hanging on, one in the
+  village's shallows and one in its lagoon (none lost), and one 300 m off
+  (lost at 90 s, and where it came to).
+- `node tools/washup.mjs things [--pictures <folder>]` (B57, Play mode, 8
+  times as fast): lost off the starting island holding a log, then the mast,
+  then 300 m off the open sea's raft holding nothing, one and two bundles (one
+  more on the raft's deck), torches, moulds, rolled sails, a bundle and a
+  torch, the new mast, and three (two bundles and the new mast), that last
+  twice: how many were lost, and for each kept thing its distance from where
+  the player came to, its height above the sea, the collider under it
+  (ground, not rock), the sand there, anything it is inside; then saved,
+  moved and loaded. `StrewnTests` (core and Editor) holds the rules on every
+  island of seed 1.
+- `node tools/net.mjs <folder> 140 local washup`: the joiner 900 m off the
+  raft, holding two bundles the host laid on its deck (`Net/NetWashUpTest`,
+  a third stays aboard); prints its place going from the sea to the beach on
+  both machines, the host's hour, and each machine's bundles at the end, held
+  against each other.
+- The scripted run's `15 washed up`.
+
+## Loose things, flax, the loom and the woven sail
+
+Code in `Assets/Boat/Scripts/Land/`. Glossary: loose thing, flax, flax rack,
+loom, woven sail.
+
+### Loose things (B09)
+
+`LooseThings` (on the Castaway object, ticked by `Castaway.Update`) keeps
+every `Loose`:
+
+- the raft's logs and mast while it is built: ids 0 to 4, both hands
+  (`Castaway.LayPart`, `LaysAt`; `Castaway.PartPlace` and the rest read them).
+  Where each goes (B75): holding a log, the aim ring sits on the next empty
+  log place (`LogPlace(LogsPlaced)`) when looked at within `LooksWithin`
+  (30 degrees) and reach plus 2.5 m, or anywhere within `LogsLaidWithin`
+  (3.6 m) of the frame, and letting go there lays it; holding the mast with
+  every log laid, the same on the mast's socket (`Socket`, on the middle
+  logs at the raft's `mastForward`), or within `MastSteppedWithin` (1.8 m) of
+  it, and letting go steps it. Carrying either within `PlacesShownWithin`
+  (25 m) of the frame with a log missing, each empty log place shows a row of
+  five small faint rings (`ShowsEmptyPlaces`, drawn by `HelmHud`), and the socket shows
+  nothing. `node tools/mast.mjs [--pictures <folder>]` checks it in play.
+  Carrying any loose thing, Shift runs at 0.8 of running empty-handed (B76,
+  `Sailor.carriedRuns`); `node tools/carry.mjs` measures walking and running
+  with each and checks it is still in hand and laid or let go as before;
+- bundles of flax: ids from 100, one a hand (`Sailor.Laden`, `Down`,
+  `Closed`). A handle looked at more squarely than a bundle wins the hand;
+- torches: ids 50 to 55 as the village makes them (from 100 after a load),
+  one a hand (below).
+- sandcastle moulds: ids 60 (by the village's dock) and 61 (by the wreck),
+  from 100 after a load, one a hand (below).
+
+A thing is one of:
+
+- free (the host's physics, `Flotsam`);
+- used (laid);
+- held (by a client, in a hand or both);
+- aboard a boat (a child of it, its collider off, weighed where it lies:
+  `Boat.Cargo`, 8 kg a bundle; a free bundle that lands on a deck goes aboard
+  too);
+- hung on the rack (a slot);
+- stood (a torch: in a holder on the dock's head or the rack by the fire,
+  a slot, or in the ground or upright on a deck).
+
+The hands on what they carry (B217): every loose thing is carried within the arms' reach (`LooseThings.Carry`:
+`PartCarried`, a log or the mast across in front at the chest; `OneCarried`, a one-handed thing at the side,
+`TorchCarried` a torch's head up ahead; the village's new mast as a part), and each holding hand goes on it at the
+point of its surface nearest to where the hand reaches from, low in front of its shoulder (`LooseGrips`, plain C# in
+the core: every `LooseKind` has an axis, a new kind with none fails `LooseGripsTests`; `Loose.HandOn` gives each kind's
+length and thickness, `LooseThings.HandOn` finds what a player holds, a hauled timber log by its end). One's own body
+(`Sailor`, ashore and aboard) and another's (`NetSailor`) re-place what they carry after their eyes are set each frame
+(`CarryMine`, `CarryFor`), so the hands are never a frame behind it. `node tools/hands-ashore.mjs [--film <folder>]`
+measures each wrist against the drawn thing; `net.mjs <folder> 100 local ashore` the same seen by a second player.
+
+Let go: on the rack if looked at within reach, else on the deck looked at or
+under the hand, else it falls from where the look goes (at most `TossedTo`,
+1.2 m).
+
+Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
+`DropRpc`, `LayRpc`, `PutAboardRpc`, `HangRpc`, `PullRpc`). Saved (version 6:
+`SaveGame.loose`, `SaveGame.pulls`; held things as lying where they are).
+
+### Flax (`Flax`)
+
+- Stands from each high island's seed but the home island's (`Flax.Stands`:
+  at most 12, 14 m apart, 0.8 to 4 m up and 6 to 45 m behind the shore).
+  `Islands` raises them as `FlaxStand`s with the ground.
+- Four bundles a stand; each pull grows back after a day of the pace
+  (`Flax.Pulls`, `Left`).
+- The first island it grows on: `Flax.FirstIsland` (seed 1: the high island
+  5.9 km west); the water off its handiest stand: `Flax.Landing`.
+- `-no-flax` hides the stands.
+- The rack (`FlaxRack`): built by `Village` by the dock's foot, 24 slots on
+  two bars.
+- The skip point F11 (`SkipToFlax`, debug panel "flax F11"): aboard the raft
+  in that water, `FlaxStandAt` the stand.
+
+### The loom and the woven sail (B10)
+
+- `Loom` (made by `Village` under the shelter, no colliders) weaves the flax
+  hung on the rack, one bundle an hour of the world's clock
+  (`Loom.SecondsABundle`, `HoursABundle`: 50 s at a day of 20 minutes).
+- By arithmetic from the clock on the host's machine (`Loom.Step`, `WovenBy`,
+  `Progress`): the moment it began (`Since`) and the bundles in the cloth
+  (`Woven`). Idle hours with an empty rack do not count. A bundle leaves the
+  rack, the highest slot first, when it is woven. `LOOM` lines in the log.
+- The cloth on the frame shows `ClothShare`; a small fire beside the shelter
+  smokes while the rack has flax.
+- Twelve (`BundlesASail`) make a woven sail: a rolled sail
+  (`LooseKind.WovenSail`, 15 kg, one hand; the raft's own rolled is `OldSail`,
+  10 kg) lying still on the dock's head until taken.
+- Carried aboard and let go looking at a mast's foot within reach (the aim ring
+  there; `LooseThings.Fit`, `Fits`, `FitWithin`), it is fitted:
+  `Boat.Fit(SailCloth)` (`Boat.Cloth`, `ClothArea`). The woven sail is
+  `WovenSailShare`, half again: 18 m2 on the raft, as tall and wider, the yard
+  longer; the rig is rebuilt (`BuildRig`). The village steps it on a mast sized
+  for it (B183, `BoatDesign.MastStrengthUnder`, `WovenMastHoldsWind`): it holds
+  the woven sail stalled square across a wind of 36 m/s, so to wind level 5 in
+  its gusts, where the raft's own mast broke under it short of level 4 (and at
+  2.7 in play, B155); it creaks from 0.55 of that (`SeaSound`), the warning
+  sign. The old sail keeps its mast as it was. `core/Tests/MastTests.cs` has the
+  table by wind level. The sail it had is left rolled on the deck. `SAIL` lines
+  in the log.
+- Shared (`NetWorld`: `loomSince`, `loomWoven`, `FitRpc`; `NetBoat`: the
+  cloth), saved (version 7: `raftCloth`, `loomSince`, `loomWoven`, a rolled
+  sail's `moved`; an older save's rack begins weaving when loaded).
+
+### Torches (B83, `Torch`, `Torches`)
+
+- Made by `Village`: two in holders beside the dock head's outer posts (their
+  heads where the dock's two fires were, 2.1 m over the boards) and four on a
+  low rack 4.2 m landward of the fire (`Torches.SetPlace`, slots 0 to 5;
+  `LooseThings.MakeTorches`, ids 50 to 55 on every machine).
+- A torch on a dock post burns from dusk to dawn and is out by day, as the
+  dock's torches did. Anywhere else it keeps its own flame (`Torch.Flame`, 1
+  burning well, 0 out), decided by the keeper of the loose things each frame
+  (`LooseThings.Burn`):
+  - out at once when its head is under the sea (`Torches.Drowned`: dropped
+    over the side, or carried under);
+  - in rain (`Sky.WeatherAt` at the torch, looked at once a second) it shrinks
+    by `rain / SteadyRain` (at most 1) of its flame every `RainOutSeconds`
+    (60 s by default; `-torch-rain-out <s>`): out in 60 s of steady rain, a
+    drizzle under `Drizzle` does nothing; out of the rain it never grows back;
+  - lit again (to 1) with its head within `FireWithin` (1.6 m) of the
+    village's fire while it is lit, or within `TorchWithin` (1 m) of another
+    torch burning at least half when either of the two is in a hand.
+- Its flame (specks, a fixed seed, always simulated) shrinks with it and leans
+  with the wind; its light (`Lamp`, `PostLamp` on a post) is on at night only.
+  The village feeds the water's light (`_FireAt`) its fire and the three
+  burning torches nearest the view; each burning torch crackles
+  (`WorldSound`).
+- The village's fire seen from 80 m to `seenFrom` at night (B196): in clear air a small light where its flames
+  are (1 m up, 1.2 m or a quarter of a degree across), a halo 4 m up only as much as the air holds a glow
+  (`Air.HoldsGlow`: damp haze, the air thickened by dark cloud or rain, a fog's look; 0 in dry clear air).
+- In fog (B66) the fire and every burning torch glow through it as blurs,
+  seen further than shapes (`Village.TorchGlows`, `Sky.GlowThrough`;
+  `../../../../docs/sky-and-light.md`, "Fog as it looks").
+- Carried low at the side of the hand that holds it. Let go looking at an
+  empty holder within reach it stands in it; looking at a deck, it stands
+  upright on it and rides with the boat; looking at the ground within reach,
+  it stands in it; otherwise it falls, and floats.
+- Shared (`LooseShared.flame`, `StandRpc`), saved (version 9: `flame`, the
+  state and slot; a save older than 9 leaves the village's torches as they
+  are). `TORCH` lines in the log.
+- `node tools/torch.mjs [--pictures <folder>] [--rain-out 12]` (Play mode, at
+  night): the dock's lit, the spares out; a lit torch from the dock carried
+  aboard (its light on the deck), stood on the deck, let go over the side (out
+  within a second), a spare lit at the fire and another from it, in steady
+  rain (shrinking, out within the set time, not back after), relit at the
+  fire, stood in the ground, saved and loaded.
+- `node tools/net.mjs <folder> 120 local torch` (`Net/NetTorchTest`).
+- `node tools/bench.mjs 2560 1440 "" -bench-views torch-night`: the
+  village at night with a lit torch stood in the view.
+
+### Timber and resin (B152, `Haul`, `Tow`, `ResinTree`)
+
+- **Timber logs** (`LooseKind.Timber`, ids 70 to 74 on every machine, from 100 after a load): one beside
+  each windfall on the forest island's logs' slope (`Haul.Timber`, from `ForestTrees.Windfalls`: on the side
+  and at the place along it where it rests best on the drawn ground), lying still (no physics) until first
+  taken; made by `LooseThings.MakeTimbers` when the village is built. 6 m, 0.6 m across, 240 kg; they float.
+  A log let go ashore lies still again once it has come to rest for 2 s (`LooseThings.Rests`), so it stays
+  where it lies while its island is not built; in the water it keeps floating.
+- **Taking:** on foot or swimming, both hands empty, an empty hand closed looking at the log within reach
+  plus 1.6 m (the aim ring on it) takes the end nearer you (`Loose.Hand`: 0 the back end, 1 the front).
+  Alone you drag it: that end at your side, the other trailing on the ground or the water
+  (`Haul.Trail`, `LooseThings.Surface`), at `Haul.Dragged` (0.3) of your pace. A second player taking a
+  log someone holds lifts the other end (`Loose.Slot`: the helper's client id, -1 none) and both go at
+  `Haul.Lifted` (0.75), the one ahead slowing to let the other keep up (`Haul.Waits`); swimming,
+  `Haul.SwumWith` (0.6) (`Sailor.Hauls`). Over 9 m apart
+  (`Haul.TooFar`) the helper loses it. Letting go (the hand opened, boarding, hanging on, diving): the
+  helper lets go, or the holder hands it to the helper, or it falls where it is. While held it has no
+  collider; holding it you cannot board, sit or take anything else (`Sailor.Carrying` 8).
+- **Towing:** aboard, both hands empty, a hand closed looking at a floating log within reach plus 3 m ties
+  its nearer end astern (`LooseState.Towed`, `Tow`): a 5 m line (`Haul.TowLine`) that pulls the log and
+  the stern toward each other when taut (`Haul.LinePull`: 3000 N a metre and 900 N a metre a second),
+  slowing the boat and tugging her stern; a boat jumped over 30 m (a skip point, `Place`) takes the log
+  along astern (`Tow.LayAstern`). Taken from the water or the land, it is cast off.
+- **Brought home:** a free log lying still ashore within `Haul.VillageShore` (90 m) of the village's fire
+  is landed (`LooseThings.Landed`, a `TIMBER ... landed at the village` line); the village takes it (B153).
+- **Resin** (`LooseKind.Resin`, one hand): an empty hand looking at a resin tree's bark within reach plus
+  1.5 m (`ResinTree.Look`: the trunk at 1.4 m, on your side) gathers a lump (`LooseThings.Gather`, a
+  `RESIN` line); three a tree (`Haul.ResinLumps`), each back in a day, kept on the flax's list of pulls at
+  `Haul.ResinStand` (1000 plus the tree's place in `ForestTrees.Place`'s list). `ResinTree`s are on the
+  resin trees' trunks (`ForestStand.Trunks`).
+- Shared: the loose list (a towed log's `on` is its boat), `HaulRpc`, `TowRpc`, `ResinRpc`. Saved
+  (version 11: the logs where they lie, a log in tow of the raft towed again; an older save leaves the logs
+  where they are). `TIMBER` and `RESIN` lines in the log.
+- `node tools/haul.mjs` (Play mode, one player): dragged down the slope (how fast against walking), let
+  go in the cove's water (floats), tied from the raft, towed 500 m on the autopilot, the raft jumped off
+  the village with it, cast off and dragged ashore there (landed), a resin tree gathered bare, saved and
+  loaded. `node tools/polar.mjs Raft --tow`: the raft's speed table towing a log (against
+  `node tools/polar.mjs Raft`). `node tools/net.mjs <folder> 300 local haul` (`Net/NetHaulTest`): two lift
+  a log into the water, the host tows it 500 m, the joiner drags it ashore at the village. `HaulTests`
+  (core and Editor).
+
+### The village's canoe (B153, `CanoeBuild`, `CanoeYard`)
+
+- **The yard:** two trestles on the dry sand 14 m to the side of the dock's landward end (`CanoeBuild.Yard`:
+  the last ground 0.8 m up before water 1.2 m deep along the village's way to the sea; the yard 3 m back from
+  it), made by `Village`. On the keeper it takes a timber log the moment it is landed (B152) and a lump of resin
+  let go still on the village's shore, two and five (more are left lying), and marks when the second log and
+  the fifth lump came in (`LogsAt`, `LumpsAt`). `CANOE` lines in the log.
+- **The steps, from the world's clock** (`CanoeBuild.At`, core; an hour is the pace's day over 24): waiting (the
+  logs that are in on the trestles), hollowing for 6 hours from the second log (a log, its hollow growing), shaping
+  for 4 (the canoe's hull, widening), waiting shaped and empty for the resin if it is not in, sealing for 2 from
+  the later of the two (the hull dark), then launched: gone from the trestles and the **village canoe** (a
+  `BoatDesign.Canoe` in the scene, `CanoeYard.CanoeName`, stowed until then, with its outrigger's float lashed to
+  port, B200; the wrecked start leaves both alone)
+  laid afloat 4 m out past the yard's water, facing the sea, the crew's to sail. The village works while you
+  sail (D6): nothing needs anyone there.
+- Shared (`NetWorld`: what is in and when; the canoe's stowing and place as any boat's), saved (version 12:
+  `canoeLogs`, `canoeLumps`, `canoeLogsAt`, `canoeLumpsAt`, -1 for not yet).
+- `node tools/canoe.mjs [--pictures <folder>]` (Play mode): the yard empty, a log taken, both and the hollowing,
+  the clock moved on through it, the shaped hull waiting for resin, saved and loaded, five lumps taken, sealing,
+  launched afloat, then the player aboard sitting and the canoe sailed a minute on its autopilot.
+  `node tools/net.mjs <folder> 110 local canoe` (`Net/NetCanoeTest`): the host brings it all and moves the clock;
+  both machines' step held against each other. `CanoeBuildTests` (core and Editor).
+
+### Sandcastles (B99, `Sandcastles`, `SandcastleBook`, `Moulds`)
+
+- **Scooping:** on foot on a beach, an empty hand held down looking at the
+  sand within reach (and at nothing a hand could take: a handle, a loose
+  thing, a stand of flax, a boat to board) scoops a mound where the look meets
+  the sand, a scoop (`ScoopAdds`, 6 cm) every `scoopEvery` (0.45 s), to
+  `Tallest` (0.36 m); a scoop within `Joins` (0.6 m) of a mound heaps that one.
+  Not on grass or rock (`LandLook.SandAt`), not under the water, not at your
+  own feet (0.6 m off). No aim ring: the mound is the sign.
+- **Stamping:** a mould (`LooseKind.Mould`, a carved wooden tub, one hand) let
+  go looking at a mound at least `StampsFrom` (0.18 m) high within reach plus
+  1.2 m and 22 degrees of the look (the aim ring on its top) stamps a castle on
+  it (a tower with four merlons, turned the way you look), and lies beside it.
+  The moulds lie still until first taken (`Moulds`: placed by `Village` and
+  `Castaway.BuildParts`, made by `LooseThings.MakeMoulds`).
+- **The shelf of moulds (B231):** a low shelf from the building kit (four posts,
+  two bearers, a plank; `Village.Shelf`) at the top of the village's beach by
+  the path from the dock (1.2 m over the still water), with three moulds on it
+  (ids 60, 62, 63; the wreck's, 61, stays by the wreck). A mould let go looking
+  at a free place on it (`ShelfPlaces`, 25 degrees and within reach plus 1.5 m;
+  the aim ring on it) goes back there, lying still (`LooseThings.Shelve`, a
+  joiner's by `ShelveRpc`); saved as any still loose thing. A save from before
+  B231 keeps its two moulds. `node tools/mould-shelf.mjs [--pictures <folder>]`;
+  `node tools/net.mjs <folder> 60 local shelf` (`NetShelfTest`: each player
+  takes one, the joiner puts its back).
+- **Knocking down:** any player's feet within the tower's radius plus 0.25 m
+  of a castle (walking or coming down from a jump) knock it down to its
+  mound (`SandcastleBook.Inside`).
+- **The sea:** every `seaEvery` (0.2 s) the heaps are held against the sea's
+  height at their middle; water there knocks a castle down at once and wears
+  the mound away at `WashesBy` (0.12 m a second under water: about 3 s for a
+  full one), until it is gone.
+- At most `most` (40) heaps; the oldest go first. Drawn as one mesh of damp
+  sand (`Heaped sand.mat`, rebuilt only when a heap changes).
+- **Shared:** the host keeps the heaps (`NetWorld`'s `heaps` list,
+  `HeapShared`); a joiner's scoop and stamp go to it (`ScoopRpc`, `StampRpc`),
+  and the host judges knocking down by every player's feet and the sea.
+  **Not saved** (a load clears them); the moulds are loose things, saved as
+  the rest (save version 10; an older save leaves the moulds where they are).
+  `SANDCASTLE` lines in the log.
+- `node tools/sandcastle.mjs [--pictures <folder>]` (Play mode, begun
+  wrecked): with the sea calmed, a mound just above the still water and a
+  castle on it, another higher up, the low one walked into, then the swell
+  back: the sea takes the low mound, the high castle stands.
+- `node tools/net.mjs <folder> 70 local castles` (`Net/NetCastleTest`): the
+  joiner scoops, stamps with the wreck's mould and walks into it; the two
+  machines' heaps held against each other once a second.
+- `node tools/bench.mjs 2560 1440 "" -bench-views wreck-beach,castles`: the
+  wreck's beach with and without six heaps (four castles) in the view.
+
+### Soft sand (B209, `SandPatch`, `SandPatchPlan`, `SandPatch.compute`; GLOSSARY: soft sand)
+
+- **The live square:** 32 m of sand at 3 cm (1024 texels, `SandPatchPlan.Texels`, `Texel`) round this machine's
+  player on foot (round the camera aboard), on the GPU: each texel the sand's height over the beach's ground (r)
+  and the ground (g, from the island's bed, `_SeaBed`). Live whenever the player is over an island's ground; it
+  moves when the player is 4 m from its middle (`MovesPast`), and its ground is worked out again when the bed
+  changes (another island).
+- **What touches it** (`Gather`, each frame, from what every machine already has; nothing on the wire): every
+  footprint (`Footprints`' list, everyone's) presses a print 1.8 cm deep with a low rim; a mound that grows
+  (`Sandcastles`' heaps, the host's and shared) heaps up a scoop's sand near its middle and digs as much from a
+  moat round it, deepest where the hands reach from (the nearest player), each scoop reaching a little round
+  (`SandPatchPlan.Heaped`: the moat's volume is the heap's); a heap first seen whole is laid whole; a boat's keel
+  below the ground ploughs its line (`Furrows`). Slopes steeper than sand stands (`Talus`, 0.67) slump, two
+  passes a frame over what was touched in the last 4 s (`Settle`). Where the sea stands now (`WetSand`'s square)
+  the sand smooths back to the beach in about 5 s (`SeaSmooths`).
+- **Lasting:** moving on, the square writes itself into lasting squares of 32 m at 10 cm (`Keep`, one texture each,
+  64 at most, the longest left go first), and a square moving over them takes its sand back (`Shift`); sand the
+  sea reaches (under 1 m over it) wears away there over half an hour (`LastingWears`). Not saved.
+- **Drawn:** a 24 m mesh at 6 cm (`drawn`, `spacing`) round the player with the ground's own material and its
+  property block (`_SAND_OVERLAY`: it stands on the square's heights and is left out where the sand is the
+  ground's), and the island's ground leaves out where the sand is dug lower than it (`_SAND_PATCH`, a global
+  keyword on only while the square is live). There the old drawing gives way: prints become hollows and the
+  mounds the sand's own (`Footprints` and `Sandcastles` skip what `SandPatch.Shows`); the castles, the moulds and
+  the sea taking them are as before. `shown` off: kept but not drawn, the old drawing back.
+- `node tools/sand.mjs [--film <folder>]` (Play mode, begun wrecked, the sea calmed): six scoops (the mound's middle
+  and its moat near and far read back from the square), walked through, 40 m away and back (kept), a mound low on
+  the beach under the swell (smoothed away). `SandPatchPlanTests` (core).
+
+### Hands in the sand (B216, `SandHands`, `Play/SailorSand`; GLOSSARY: down at the sand)
+
+- **Down at the sand:** crouched or sitting, not holding or carrying anything, looking down (`Sailor.SandLooksDown`,
+  35 degrees) at sand in front of the knees (`LandLook.SandAt` there, as the soft sand finds sand), the player is
+  `Digging`: the move keys (left stick) move the left hand and the look (mouse, right stick; `SandAimBy`, 1 cm a
+  degree) the right, each within `SandReach` (0.25 m) of where it rests in front of the knees (`SandHome`), the view
+  held; the triggers close and open the hands. A jump stands up (the rest key to lie back also ends it). The empty
+  hand's mound scooping (B99) does not run while digging. The body's hands go to the sand (`RobotBody`'s hands, or
+  `Arms`).
+- **What a hand does** (`SandHands.Step`, plain C# in the core): closing takes a `Handful` (0.5 litre, D2) as a
+  hollow 9 cm round under it; held closed it carries it; opened it pours over `PourSeconds` (0.4 s) where it is (a
+  line if moving); a tap shorter than `TapSeconds` (0.25 s) pats it straight back flatter and `PatSpread` wider; open
+  and moved it scrapes as much from behind it as it heaps `PushAhead` in front. Every touch is a `Hollow` stamp (a
+  pour a negative one) whose depth is set from its volume on the soft sand's own texels (`SandHands.Depth`, from the
+  live square's corner), so the sand's total is unchanged to the float (`SandHandsTests`: digging, carrying, pouring,
+  pushing, patting, a double handful). Stamps go in through `SandPatch.Touch`.
+- **Shared:** each player's hand places (in its body's frame) and closed hands (`NetSailor`'s `sandHands`,
+  `sandShut`); every machine steps its own `SandHands` for the other players from them and stamps its own soft sand,
+  as B209 stamps prints and heaps.
+- **A castle on a poured heap (B224):** a mould held over soft sand has the soft sand round where the look meets
+  the beach read back from the GPU every `SandPatch.SeenEvery` (0.2 s, `SandPatch.Watch`, a 2 m window); let go
+  looking at a peak at least `PouredFrom` (0.09 m, B236: about 6 handfuls, where a mound's `StampsFrom` 0.18 m took
+  about 40 poured) high within `Sandcastles.PouredWithin` (0.6 m) of there (and in
+  reach and 22 degrees, as a mound), it stamps a castle on it (`SandcastleBook.Pour`, a heap marked `poured`: the
+  sand is the soft sand's own, so the soft sand stamps none for it). Knocked down or reached by the sea, a poured
+  heap leaves the book at once and the soft sand is left as it is. A joiner's stamp sends the heap's top
+  (`StampRpc`'s `top`).
+- **Prints keep the sand (B224):** a print's rim is raised by as much as its hollow presses, summed over the
+  square's own texels (`SandPatchPlan.PrintRimFor`, `_StampC`), so walking neither makes nor loses sand (before,
+  a rim at 0.35 lost about 130 cm3 a print).
+- `node tools/poured-castle.mjs [--film <folder>]`: pour a heap by hand, stamp it, walk into it and over the patch,
+  the sand's total read back after each.
+- `node tools/sand-hands.mjs [--film <folder>]`; `node tools/net.mjs <folder> 90 local sandhands`.
+
+### Checks
+
+- `node tools/flax.mjs [--times 2] [--sail 200] [--verbose]` (Play mode, the
+  whole game twice as fast): pulls seven bundles by hand and lays them on the
+  deck, skips to the open sea and sails 200 m (each where it was?), lets one go
+  over the side (floats, falls astern?), skips to the village, hangs six on the
+  rack, saves, takes three off and loads (six on the rack?).
+- `node tools/net.mjs <folder> 90 local flax` (`NetFlaxTest`): the joiner pulls
+  a bundle and lays it on the deck; the host sees it there.
+- `node tools/loom.mjs [--pictures <folder>]` (Play mode, twice as fast):
+  twelve hung and the clock moved on six and twelve hours at the village and
+  4 km off, the sail carried from the dock and fitted by hand, the old one put
+  back, a save between the steps.
+- `node tools/net.mjs <folder> 100 local sail` (`NetSailTest`): the host hangs
+  twelve, moves the clock on twelve hours and puts the sail aboard; the joiner
+  fits it.
+- `node tools/polar.mjs Raft --woven`: the raft's boat speed table under the
+  woven sail.
+- The scripted run's `16` lines: the open sea before the wind held by hand,
+  under each sail in turn (the whole run only).

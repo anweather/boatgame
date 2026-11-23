@@ -1,0 +1,457 @@
+// The ground (SeaBed.cs): the sea's bed, the reef and the island, coloured by what it is. Sand at the
+// shore and under the water (darker where it is wet), grass and scrub above the beach where the ground
+// is gentle, bare rock where it is steep, and coral brown on the reef and the coral heads (the mesh's
+// colour says where: r reef, g rock, b the hill path's worn earth). Lit by the sun and the sky, with shadows.
+// Palms shade it (B92, PalmPlan): the island's palm shade map darkens the earth round each trunk's foot (r)
+// and keeps the sky's light off the ground under each crown (g).
+// The grass in layers (B93, GroundLayers.hlsl): lush, dry and bare earth from the island's layer map.
+// The grass's colour moves with the wind (B98, GrassWind.hlsl): bands of the blades' pale side running downwind.
+// Each island its own colours (B149, GroundPalette): the forest island's black sand, moss, fern and dark basalt come
+// in a property block, with how wet it is (_Wet): darker damp ground, glossy rock and puddles in the flat hollows;
+// its cliffs jointed into basalt columns (_Columns).
+Shader "Boat/Land"
+{
+    Properties
+    {
+        _Sand ("Sand", Color) = (0.78, 0.71, 0.54, 1)
+        _Grass ("Grass and scrub", Color) = (0.2, 0.33, 0.12, 1)
+        _Lush ("Lush grass", Color) = (0.09, 0.22, 0.07, 1)
+        _Dry ("Dry grass", Color) = (0.52, 0.5, 0.27, 1)
+        _Earth ("Bare earth", Color) = (0.43, 0.34, 0.23, 1)
+        _Rock ("Rock", Color) = (0.3, 0.27, 0.24, 1)
+        _Reef ("Reef", Color) = (0.42, 0.33, 0.24, 1)
+        _Worn ("Worn earth", Color) = (0.47, 0.39, 0.29, 1)
+        _PalmShade ("Palm shade", 2D) = "black" {}
+        _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
+        _GroundLayers ("Ground's layers", 2D) = "black" {}
+        _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
+        _Wet ("How wet the ground is", Float) = 0
+        _Columns ("Basalt columns in the cliffs", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "CloudShadow.hlsl"
+        #include "Underwater.hlsl"
+        #include "GroundLayers.hlsl"
+        #include "GrassWind.hlsl"
+        #include "Air.hlsl"
+        #include "SandPatch.hlsl"
+
+        // The sea over the ground (Sea.cs, SmallWaves.cs): its level, whether the view is under it, and
+        // the small waves' squares (a: how they gather the light).
+        float _SeaLevel, _SeaUnder;
+        TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+        TEXTURE2D(_SeaSmall1);
+        TEXTURE2D(_WetSandTex);
+        TEXTURE2D(_PalmShade);
+        float4 _WetSandRect, _WetSandLook;
+
+        float WetSandAt(float2 texelAt, float2 size)
+        {
+            return SAMPLE_TEXTURE2D_LOD(_WetSandTex, sampler_LinearClamp, texelAt / size, 0).r;
+        }
+
+        float WetSandSmooth(float2 uv)
+        {
+            float w, h;
+            _WetSandTex.GetDimensions(w, h);
+            float2 size = float2(w, h);
+            float2 st = uv * size - 0.5;
+            float2 i = floor(st), f = st - i;
+            float2 f2 = f * f, f3 = f2 * f;
+            float2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0;
+            float2 w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;
+            float2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0;
+            float2 w3 = f3 / 6.0;
+            float2 g0 = w0 + w1, g1 = w2 + w3;
+            float2 h0 = i - 0.5 + w1 / g0, h1 = i + 1.5 + w3 / g1;
+            return g0.y * (g0.x * WetSandAt(h0, size) + g1.x * WetSandAt(float2(h1.x, h0.y), size))
+                + g1.y * (g0.x * WetSandAt(float2(h0.x, h1.y), size) + g1.x * WetSandAt(h1, size));
+        }
+
+        float WetSandSince(float2 xz, out float kept)
+        {
+            kept = 0.0;
+            if (_WetSandRect.w < 0.5) return -1.0;
+            float2 uv = (xz - _WetSandRect.xy) * _WetSandRect.z;
+            float edge = max(abs(uv.x - 0.5), abs(uv.y - 0.5));
+            if (edge >= 0.5) return -1.0;
+            float since = SAMPLE_TEXTURE2D_LOD(_WetSandTex, sampler_LinearClamp, uv, 0).r;
+            kept = since >= 0.0 ? smoothstep(0.5, 0.44, edge) : 0.0;
+            return since >= 0.0 ? max(WetSandSmooth(uv), 0.0) : since;
+        }
+
+        CBUFFER_START(UnityPerMaterial)
+        half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn;
+        float4 _PalmShadeRect, _GroundLayersRect;
+        float _Wet, _Columns;
+        CBUFFER_END
+
+        float Hash(float2 p)
+        {
+            p = frac(p * float2(0.1031, 0.1030));
+            p += dot(p, p.yx + 33.33);
+            return frac((p.x + p.y) * p.y);
+        }
+
+        // Smooth noise, 0 to 1 (the ground is near the world's middle, so this keeps its precision).
+        float Noise(float2 p)
+        {
+            float2 i = floor(p), f = frac(p);
+            float2 u = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
+        }
+
+        struct SandShape
+        {
+            float steepen;
+            float washLine;
+        };
+
+        SandShape SandShapeAt(float2 q, float above, float weedAt)
+        {
+            SandShape s;
+            s.steepen = 0.0;
+            s.washLine = 0.0;
+            float aboveStep = fwidth(above);
+            [branch] if (above > 1.9 || above < -1.9) return s;
+            float beachHeight = above + (Noise(q * 0.45 + 71.0) - 0.5) * 0.07;
+            float rise = sqrt(max(beachHeight + 0.6, 0.0));
+            float u = 14.0 * rise;
+            float width = lerp(0.07, 0.3, saturate(beachHeight / 1.1));
+            float f = frac(u) - 0.5;
+            float r = saturate(1.0 - abs(f) / width);
+            float held = smoothstep(0.3, 0.62, Noise(q * 0.35 + floor(u) * 13.1)) * smoothstep(1.7, 1.1, beachHeight) * smoothstep(-0.9, -0.45, beachHeight);
+            held *= saturate((0.45 - aboveStep * 7.0 / max(rise, 0.05)) / 0.25);
+            s.washLine = r * r * (3.0 - 2.0 * r) * held;
+            float lineSlope = -sign(f) * 6.0 * r * (1.0 - r) / width * 7.0 / max(rise, 0.05);
+            float bermT = saturate((above - weedAt + 0.16) / 0.2);
+            s.steepen = 0.012 * lineSlope * held + 1.2 * bermT * (1.0 - bermT);
+            [branch] if (above < 0.32 && above > -1.8)
+            {
+                float ripplePhase = (beachHeight + (Noise(q * 3.7 + 11.0) - 0.5) * 0.012) / 0.009;
+                float rippleHeld = smoothstep(0.32, 0.08, above) * smoothstep(-1.8, -0.7, above) * smoothstep(0.28, 0.62, Noise(q * 2.2 + 3.0)) * saturate((0.5 - aboveStep / 0.009) / 0.25);
+                s.steepen += 1.3962634 * cos(6.2831853 * ripplePhase) * rippleHeld;
+            }
+            return s;
+        }
+
+        float3 SandNormal(float3 n, float steepen)
+        {
+            float2 slope = n.xz / max(n.y, 0.3) * (1.0 + steepen);
+            return normalize(float3(slope.x, 1.0, slope.y));
+        }
+
+        half3 SandGrain(half3 color, float2 q)
+        {
+            float2 fine = q * 260.0;
+            float seen = saturate(1.0 - length(fwidth(fine)) * 0.8);
+            [branch] if (seen <= 0.0) return color;
+            float g = Hash(floor(fine));
+            float kind = frac(g * 61.7);
+            color *= 1.0 + (g - 0.5) * 0.42 * seen;
+            color = lerp(color, half3(0.92, 0.89, 0.82), step(0.94, kind) * 0.35 * seen);
+            return lerp(color, color * half3(0.35, 0.32, 0.3), step(kind, 0.05) * 0.5 * seen);
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_local _ _SAND_OVERLAY
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                half4 color : COLOR;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                half4 color : COLOR;
+                float bend : TEXCOORD4;
+                float2 local : TEXCOORD3; // the place on the island (from its middle): the ground's patterns are read here, so they keep their precision far out at sea
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o;
+                #if defined(_SAND_OVERLAY)
+                o.positionWS = SandOverlayWorld(input.positionOS.xyz, o.normalWS);
+                o.local = o.positionWS.xz - _SandIslandOrigin.xz;
+                #else
+                o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.local = input.positionOS.xz;
+                #endif
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
+                o.color = input.color;
+                o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
+                return o;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                float3 p = input.positionWS;
+                float3 n = normalize(input.normalWS);
+                float3 faceN = normalize(cross(ddy(p), ddx(p)));
+                faceN *= sign(dot(faceN, n) + 1e-4);
+                n = normalize(lerp(n, faceN, 1.0 - smoothstep(0.35, 0.6, abs(faceN.y))));
+                SandCut(p);
+                #if defined(_SAND_OVERLAY)
+                SandOverlayCut(p.xz);
+                n = SandOverlayNormal(n, p.xz);
+                #endif
+                float2 q = input.local;
+                float rough = GroundRough(q);
+                float patchy = Noise(q * 0.06);
+
+                // Sand, darker where the sea wets it; a line of weed and shell where the waves leave off.
+                half3 color = _Sand.rgb * (0.86 + 0.24 * rough);
+                float softSand = 0.0;
+                #if defined(_SAND_OVERLAY)
+                softSand = SandPatchAt(p.xz).r;
+                #endif
+                SandShape sandShape = SandShapeAt(q, p.y - softSand - _SeaLevel, 0.75 + 0.25 * patchy);
+                float softFade = saturate(1.0 - abs(softSand) / 0.02);
+                sandShape.steepen *= softFade;
+                sandShape.washLine *= softFade;
+                color = SandGrain(color, q);
+                float sandBright = dot(_Sand.rgb, half3(0.3, 0.59, 0.11));
+                color = lerp(color, color * 0.86 + half3(0.05, 0.047, 0.042) * saturate(1.0 - 4.0 * sandBright), 0.65 * sandShape.washLine);
+                float kept;
+                float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
+                    + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
+                    + float2(Noise(q * 11.0 + 3.0) - 0.5, Noise(q * 11.0 + 29.0) - 0.5) * 0.08;
+                float since = WetSandSince(p.xz + wetWarp, kept);
+                float driesBy = _WetSandLook.x * lerp(0.55, 1.35, Noise(q * 0.21 + 13.0));
+                float wetDark = lerp(0.7, 1.0, Noise(q * 0.35 + 57.0));
+                float wet = lerp(1.0 - smoothstep(0.1, 0.7, p.y), pow(saturate(1.0 - max(since, 0.0) / driesBy), 1.5) * wetDark, kept);
+                float shine = kept * exp(-max(since, 0.0) / max(_WetSandLook.y, 0.01)) * smoothstep(_SeaLevel - 0.3, _SeaLevel + 0.1, p.y);
+                float wetting = step(0.5, _WetSandRect.w);
+                color *= lerp(half3(1.0, 1.0, 1.0), lerp(half3(0.72, 0.72, 0.72), half3(0.6, 0.56, 0.5), wetting), wet);
+                color *= lerp(half3(1.0, 1.0, 1.0), half3(1.07, 1.04, 0.95), smoothstep(0.8, 3.0, p.y - _SeaLevel) * (1.0 - wet) * wetting);
+                color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
+                // Grass and scrub above the beach, where the ground is gentle enough to hold soil.
+                float upright = min(n.y, abs(faceN.y));
+                float green = GroundGreen(p.y, upright, rough, patchy);
+                half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
+                GroundLayer layer = GroundLayersAt(q, _GroundLayersRect, n.y, palmShade.g);
+                half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
+                turf = lerp(turf, _Lush.rgb * half3(0.8, 0.85, 0.8), smoothstep(0.58, 0.72, Noise(q * 0.16)) * 0.55 * (1.0 - layer.dry) * (1.0 - layer.earth));
+                turf = GrassBent(turf, input.bend);
+                color = lerp(color, turf, green);
+                // Rock where it is steep, and where the mesh says so (the rocks in the water).
+                float bare = GroundBare(input.color.g, upright, rough, p.y);
+                color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
+                float2 jointed = q * 0.55 + float2(0.5 * fmod(floor(q.y * 0.55), 2.0), 0.0);
+                float2 inCell = frac(jointed);
+                float joint = smoothstep(0.09, 0.0, min(min(inCell.x, 1.0 - inCell.x), min(inCell.y, 1.0 - inCell.y)));
+                float face = _Columns * bare * (1.0 - smoothstep(0.3, 0.6, upright));
+                color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
+                float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
+                half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
+                color = lerp(color, trodden, worn);
+                // Coral: brown and blotched, under the water.
+                float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
+                color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
+
+                color *= 1.0 - palmShade.r;
+                float hollow = GroundLayerMap(q, _GroundLayersRect).r;
+                float flat = smoothstep(0.93, 0.985, n.y);
+                float puddle = _Wet * flat * smoothstep(0.62, 0.8, hollow + (Noise(q * 0.35) - 0.5) * 0.35) * smoothstep(1.2, 2.0, p.y) * (1.0 - worn);
+                float damp = _Wet * saturate(green + bare + palmShade.g * 2.0);
+                color *= lerp(1.0, 0.72, damp);
+                color = lerp(color, color * 0.35, puddle);
+
+                float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral);
+                n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
+                Light light = GetMainLight(TransformWorldToShadowCoord(p));
+                // The sun, through the clouds over this ground; and under water (seen from under it, on a
+                // dive) gathered by the waves into bright moving lines on a shallow bed.
+                float sunHere = CloudShadow(p.xz);
+                float deep = _SeaLevel - p.y;
+                if (_SeaUnder > 0.5 && deep > 0.0)
+                {
+                    float squeeze = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, p.xz / 37.0).a + SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, p.xz / 7.3).a;
+                    float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
+                    sunHere *= gathered * gathered * 1.2;
+                }
+                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * (1.0 - palmShade.g);
+                float3 view = normalize(_WorldSpaceCameraPos - p);
+                float sheen = max(shine * sandy, max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
+                half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
+                // (Seen from under the water, the ground fades into the water as it looks that way: dark
+                // looking down, lighter looking up, not one colour all round.)
+                if (_SeaUnder > 0.5)
+                {
+                    float3 toward = normalize(p - _WorldSpaceCameraPos);
+                    return half4(lerp(UnderWater(toward, _Time.y), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                }
+                return half4(Aired(color * lit + glint * sheen, p), 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_local _ _SAND_OVERLAY
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+
+            struct Shadowed
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+            };
+
+            Shadowed Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
+            {
+                #if defined(_SAND_OVERLAY)
+                float3 normalWS;
+                float3 positionWS = SandOverlayWorld(positionOS.xyz, normalWS);
+                #else
+                float3 positionWS = TransformObjectToWorld(positionOS.xyz);
+                float3 normalWS = TransformObjectToWorldNormal(normalOS);
+                #endif
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
+                #if UNITY_REVERSED_Z
+                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                Shadowed o;
+                o.positionCS = positionCS;
+                o.positionWS = positionWS;
+                return o;
+            }
+
+            half4 Frag(Shadowed input) : SV_Target
+            {
+                SandCut(input.positionWS);
+                #if defined(_SAND_OVERLAY)
+                SandOverlayCut(input.positionWS.xz);
+                #endif
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        // The sea reads the camera's depth to see the bed through the water: the ground must be in it.
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_local _ _SAND_OVERLAY
+
+            struct Deep
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+            };
+
+            Deep Vert(float4 positionOS : POSITION)
+            {
+                Deep o;
+                #if defined(_SAND_OVERLAY)
+                float3 normalWS;
+                o.positionWS = SandOverlayWorld(positionOS.xyz, normalWS);
+                #else
+                o.positionWS = TransformObjectToWorld(positionOS.xyz);
+                #endif
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
+                return o;
+            }
+
+            half4 Frag(Deep input) : SV_Target
+            {
+                SandCut(input.positionWS);
+                #if defined(_SAND_OVERLAY)
+                SandOverlayCut(input.positionWS.xz);
+                #endif
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_local _ _SAND_OVERLAY
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+            };
+
+            Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
+            {
+                Varyings o;
+                #if defined(_SAND_OVERLAY)
+                o.positionWS = SandOverlayWorld(positionOS.xyz, o.normalWS);
+                #else
+                o.positionWS = TransformObjectToWorld(positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(normalOS);
+                #endif
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
+                return o;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                SandCut(input.positionWS);
+                float3 n = normalize(input.normalWS);
+                #if defined(_SAND_OVERLAY)
+                SandOverlayCut(input.positionWS.xz);
+                n = SandOverlayNormal(n, input.positionWS.xz);
+                #endif
+                return half4(n, 0.0);
+            }
+            ENDHLSL
+        }
+    }
+    Fallback "Boat/Forest Tree"
+}

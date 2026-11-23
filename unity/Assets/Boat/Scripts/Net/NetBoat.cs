@@ -1,0 +1,148 @@
+using Unity.Netcode;
+using UnityEngine;
+
+// A boat, shared (D1): the host runs it (its hull in the water, its sail, its oars), and every other
+// machine has a copy that is only moved (a NetworkTransform, the host's) and shown: the sail's trim
+// and how much of it is set, the boom, the rudder, the oars, the water in it. What a crew member on
+// another machine does to it goes to the host: their steering, rowing and bailing with their own
+// sailor (NetSailor), and the sheet and the halyard from here while they have them in hand.
+[RequireComponent(typeof(Boat))]
+public class NetBoat : NetworkBehaviour, ISharedBoat
+{
+    readonly NetworkVariable<Vector4> rig = new();   // sheet, set, boom, rudder
+    readonly NetworkVariable<Vector4> hull = new();  // oars port and starboard, water in it, throttle
+    readonly NetworkVariable<bool> mastBroken = new();
+    readonly NetworkVariable<int> cloth = new();
+    readonly NetworkVariable<bool> stowed = new();   // not in the world yet (a raft not yet built)
+    readonly NetworkVariable<bool> spare = new(true);
+    readonly NetworkVariable<bool> pegged = new();
+    readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
+    readonly NetworkVariable<Vector3> rig2 = new(), rig3 = new();
+    readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f)); // the post its painter is on (-1: none), and the line's length
+
+    Boat boat;
+    readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
+
+    public Boat Boat => boat != null ? boat : boat = GetComponent<Boat>();
+
+    public ulong Id => NetworkObjectId;
+
+    public override void OnNetworkSpawn()
+    {
+        // Only the host's copy feels the water.
+        Boat.remote = !IsServer;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (boat != null) boat.remote = false;
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("NetBoat.Update");
+        if (!IsSpawned)
+        {
+            // No session (playing alone, or after leaving one): the boat is this machine's own to run.
+            // (Netcode's rigidbody holds a body still until it is spawned.)
+            if (Boat.Body != null && Boat.Body.isKinematic && !Boat.Stowed && !Boat.Resting) Boat.Body.isKinematic = false;
+            return;
+        }
+        if (Boat.Sail == null) return;
+        var b = Boat;
+        if (IsServer)
+        {
+            var r = new Vector4(b.Sail.sheet, b.Sail.set, b.Sail.Boom, b.Rudder.angle);
+            if ((r - rig.Value).sqrMagnitude > 1e-4f) rig.Value = r;
+            for (int k = 1; k < Mathf.Min(3, b.MastCount); k++)
+            {
+                var own = b.SailOf(k);
+                var o = new Vector3(own.sheet, own.set, own.Boom);
+                var v = k == 1 ? rig2 : rig3;
+                if ((o - v.Value).sqrMagnitude > 1e-4f) v.Value = o;
+            }
+            var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
+            if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
+            if (mastBroken.Value != b.MastBroken) mastBroken.Value = b.MastBroken;
+            if (cloth.Value != (int)b.Cloth) cloth.Value = (int)b.Cloth;
+            if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
+            if (spare.Value != b.HasSpare) spare.Value = b.HasSpare;
+            if (pegged.Value != b.Pegged) pegged.Value = b.Pegged;
+            var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
+            if (b.Anchor.Out <= 0f) a = Vector4.zero;
+            if ((a - anchor.Value).sqrMagnitude > 1e-4f) anchor.Value = a;
+            var m = new Vector2(b.TiedTo != null ? b.TiedTo.Index : -1, b.TieLength);
+            if ((m - moor.Value).sqrMagnitude > 1e-4f) moor.Value = m;
+            return;
+        }
+        // A copy: shown as the host has it. But the sheet and the halyard in this machine's own hands are
+        // this machine's to work: what they are set to goes to the host.
+        var mine = Sailor.Mine;
+        for (int m = 0; m < Mathf.Min(3, b.MastCount); m++)
+        {
+            bool trimming = false;
+            if (mine != null && mine.boat == b)
+                foreach (var held in mine.Holding)
+                    trimming |= held != null && held.side == m && (held.grip == Grip.Sheet || held.grip == Grip.Halyard);
+            var own = b.SailOf(m);
+            var shown = m == 0 ? new Vector3(rig.Value.x, rig.Value.y, rig.Value.z) : m == 1 ? rig2.Value : rig3.Value;
+            if (trimming)
+            {
+                if (own.sheet != sentSheet[m] || own.set != sentSet[m])
+                {
+                    sentSheet[m] = own.sheet;
+                    sentSet[m] = own.set;
+                    TrimRpc(m, own.sheet, own.set);
+                }
+            }
+            else
+            {
+                own.sheet = shown.x;
+                own.set = shown.y;
+            }
+            own.Show(shown.z);
+        }
+        b.Rudder.angle = rig.Value.w;
+        b.Oars.port = hull.Value.x;
+        b.Oars.starboard = hull.Value.y;
+        b.Bilge.Show(hull.Value.z);
+        b.Motor.throttle = hull.Value.w;
+        if (stowed.Value != b.Stowed) b.Stow(stowed.Value);
+        if (spare.Value != b.HasSpare) b.Spare(spare.Value);
+        b.ShowPeg(pegged.Value);
+
+        b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
+        if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
+        if (cloth.Value != (int)b.Cloth) b.Fit((SailCloth)cloth.Value);
+        b.ShowTie(Bollard.At(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);
+    }
+
+    /// <summary>A crew member makes the boat fast to a post (its number), or casts it off (-1).</summary>
+    public void AskMoor(int post, float length) => MoorRpc(post, length);
+
+    [Rpc(SendTo.Server)]
+    void MoorRpc(int post, float length)
+    {
+        Boat.ShowTie(Bollard.At(post), length);
+        Debug.Log(post >= 0 ? $"NET MOOR made fast to post {post} on {length:0.0} m" : "NET MOOR cast off");
+    }
+
+    /// <summary>The host puts the boat somewhere else at once (a jump ahead): the copies jump too, and don't slide there.</summary>
+    public void Jump(Vector3 to, Quaternion turned)
+    {
+        if (IsSpawned && IsServer && TryGetComponent(out Unity.Netcode.Components.NetworkTransform moved)) moved.Teleport(to, turned, transform.localScale);
+    }
+
+    public void AskPeg(bool on) => PegRpc(on);
+
+    [Rpc(SendTo.Server)]
+    void PegRpc(bool on) => Boat.Peg(on, on ? null : "worked again");
+
+    [Rpc(SendTo.Server)]
+    void TrimRpc(int mast, float sheet, float set)
+    {
+        var own = Boat.SailOf(mast);
+        own.sheet = Mathf.Clamp(sheet, own.minBoom, own.maxBoom);
+        own.set = Mathf.Clamp01(set);
+    }
+}

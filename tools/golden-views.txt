@@ -1,0 +1,39 @@
+# The golden views (T43): node tools/golden.mjs take|compare|approve. Seed 1, the shared clock held at 2400 s.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+#   place: sea:<out>,<up>[,<side>] (from the dock's head, out along the village's way, metres up, to the right);
+#          dock:<along>,<up> (along the dock from its head, negative toward the shore); hill:<toward> (the shrine at the
+#          path's top, so many metres toward the village); hut:<n> (inside hut n, standing); deck (a spare raft, Own raft 1, laid 60 m off the dock,
+#          its sail up, from its stern); palm (7 m inland of the palm nearest the dock); forest:<off>,<up> (off the forest island's
+#          middle toward the village); wreck:<off>,<up> (off the wreck
+#          island's middle toward the village); xyz:<x>,<y>,<z>
+#   yaw: out, in (the village's way and back), sun, village, island (toward the place's own island), bow, door,
+#        or degrees from north; each may take +n or -n
+#   weather: as tools/sky.mjs's (- a fair sky as the seed has it), wind=<level> for the sea's waves, and
+#            loose=<x>: the view's limits times x, where it moves by itself between two takes (foam, a raft afloat)
+#   with: figure (another player standing 4 m ahead across the horizon), beside (another player 1.5 m to the
+#         right, facing the view), -
+#   near: the near thing's box in the picture (left,top,right,bottom as shares), compared as its own region, or -
+horizon-noon      12    sea:300,1.7      out        0    60  -                                 figure  0.40,0.35,0.60,1
+horizon-sunset    17.9  sea:300,1.7      out        0    60  -                                 figure  0.40,0.35,0.60,1
+palm-noon         12    palm             out        2    60  -                                 -       -
+palm-sunset       17.9  palm             out        2    60  -                                 -       -
+dock-noon         12    dock:-30,1.7     out        -3   60  -                                 -       -
+dock-night        22    dock:-30,1.7     out        -3   60  -                                 -       -
+village-hill      10    hill:6           village    -12  60  -                                 -       -
+hut-inside        10    hut:2            door       0    70  -                                 -       -
+raft-deck-sail    10    deck             bow        5    70  loose=2.5                         -       -
+low-sun           17.5  sea:300,1.7      sun        2    60  -                                 -       -
+dawn              6.3   sea:300,1.7      sun        2    60  -                                 -       -
+night-north       23    sea:300,1.7      0          25   70  -                                 -       -
+sky-overhead      11    sea:300,1.7      out        60   70  -                                 -       -
+grey-day          11    sea:300,1.7      in         0    60  humidity=0.8,overcast=0.8,mid=0.6 -       -
+fog-bank          11    sea:300,1.7      in         0    60  fog=0.6                           -       -
+storm-edge        14    sea:300,1.7      0          4    60  humidity=0.3,storm=12@0:0.8,loose=1.6 -       -
+home-from-sea     10    sea:1500,2       in         2    50  -                                 -       -
+village-from-sea  10    sea:120,1.7      in         2    60  -                                 -       -
+forest-far        10    forest:2500,3    island     3    50  -                                 -       -
+forest-trees      10    forest:700,2     island     6    60  -                                 -       -
+wreck-island      10    wreck:1500,2     island     2    60  -                                 -       -
+beach-sand        10    palm             out        -35  60  -                                 -       -
+whitecaps         11    sea:400,3        out        -6   60  wind=4,loose=1.6                  -       -
+second-player     10    dock:-10,1.7     out+40     -5   60  -                                 beside  0.55,0.1,1,1

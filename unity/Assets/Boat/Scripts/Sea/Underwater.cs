@@ -1,0 +1,189 @@
+using UnityEngine;
+
+// Under the water (a dive: Sailor.Under), what there is to see where there is nothing: the water's own
+// colour all round (brighter up toward the surface, dark below, darker the deeper you go: there is no
+// bed to draw out in the deep), the sun's shafts slanting down, your own breath going up as bubbles,
+// a burst of them where you went under, and specks adrift in the water, so you can tell you are moving.
+// The haze is the water's colour down here, so anything real (a hull from below, the bed near a
+// shore, fish) fades into the same water with distance. The sea's shader draws its own underside.
+//
+// For the eye only. Where each bubble and speck starts is a fixed scatter (no dice, D2).
+public class Underwater : MonoBehaviour
+{
+    public Shader shader, specks;
+    [Tooltip("The water's colour level with the eye, in full daylight just under the surface.")]
+    public Color water = new(0.03f, 0.2f, 0.24f);
+    [Tooltip("How far down the light falls to a third (m).")]
+    public float lightFalls = 8f;
+    [Tooltip("How far you can see through the water (m), about.")]
+    public float seeFor = 22f;
+
+    Material material, speckMaterial;
+    GameObject ball;
+    ParticleSystem bubbles, drift;
+    float breathIn, was;
+    uint scatter = 3141592653u;
+
+    static readonly int UnderId = Shader.PropertyToID("_SeaUnder"), ColorId = Shader.PropertyToID("_UnderColor"), SunId = Shader.PropertyToID("_UnderSun");
+
+    public static Underwater Instance { get; private set; }
+
+    public bool Showing { get; private set; }
+
+    public Color Level { get; private set; }
+
+    public float Density => 1.2f / Mathf.Max(seeFor, 1f);
+
+    void OnEnable()
+    {
+        if (shader == null) { enabled = false; return; }
+        Instance = this;
+        material = new Material(shader) { hideFlags = HideFlags.DontSave };
+        ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        ball.name = "Under water";
+        ball.hideFlags = HideFlags.DontSave;
+        Destroy(ball.GetComponent<Collider>());
+        var r = ball.GetComponent<MeshRenderer>();
+        r.sharedMaterial = material;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
+        ball.transform.localScale = Vector3.one * 60f;
+        ball.SetActive(false);
+        if (specks != null)
+        {
+            speckMaterial = new Material(specks) { hideFlags = HideFlags.DontSave };
+            bubbles = Make("Bubbles", 400, -0.35f);
+            drift = Make("Specks adrift", 300, 0f);
+        }
+    }
+
+    void OnDisable()
+    {
+        Above();
+        if (Instance == this) Instance = null;
+        if (ball != null) Destroy(ball);
+        foreach (var ps in new[] { bubbles, drift })
+            if (ps != null) Destroy(ps.gameObject);
+        if (material != null) Destroy(material);
+        if (speckMaterial != null) Destroy(speckMaterial);
+    }
+
+    ParticleSystem Make(string name, int most, float gravity)
+    {
+        var go = new GameObject(name) { hideFlags = HideFlags.DontSave };
+        go.transform.SetParent(transform, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.loop = true;
+        main.playOnAwake = false;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = most;
+        main.startSpeed = 0f;
+        main.gravityModifier = gravity; // (bubbles fall upward)
+        var emission = ps.emission;
+        emission.enabled = false;
+        var shape = ps.shape;
+        shape.enabled = false;
+        var draw = go.GetComponent<ParticleSystemRenderer>();
+        draw.sharedMaterial = speckMaterial;
+        draw.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        draw.receiveShadows = false;
+        return ps;
+    }
+
+    float Next()
+    {
+        scatter ^= scatter << 13;
+        scatter ^= scatter >> 17;
+        scatter ^= scatter << 5;
+        return (scatter >> 8) / 16777216f;
+    }
+
+    void Speck(ParticleSystem ps, Vector3 at, Vector3 velocity, float life, float size, float alpha)
+    {
+        ps.Emit(new ParticleSystem.EmitParams { position = at, velocity = velocity, startLifetime = life, startSize = size, startColor = new Color(0.85f, 0.95f, 1f, alpha) }, 1);
+    }
+
+    // After the sailor has moved and the sky has set the air's haze for this frame.
+    void LateUpdate()
+    {
+        using var cost = Cost.Of("Underwater.LateUpdate");
+        var sailor = Sailor.Mine;
+        var cam = Camera.main;
+        float under = cam == null || ThirdPersonView.Draws(cam) ? 0f : UnderFor(cam.transform.position, sailor);
+        if (under <= 0.05f || cam == null)
+        {
+            Above();
+            was = 0f;
+            return;
+        }
+        float dt = GameClock.StepAtMost(0.05f);
+        var eye = cam.transform;
+
+        // The light down here: the day's, less with depth.
+        var light = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.gray;
+        float day = Mathf.Clamp(light.maxColorComponent * 2.2f, 0.06f, 1f), dim = Mathf.Exp(-under / lightFalls);
+        var level = water * (day * dim);
+        // The haze is the water; the sky is the ball.
+        Showing = true;
+        Level = level;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = level;
+        ball.SetActive(true);
+        ball.transform.position = eye.position;
+        var sun = Sky.Instance != null && Sky.Instance.sun != null ? -Sky.Instance.sun.transform.forward : Vector3.up;
+        float shafts = Mathf.Clamp01(sun.y * 3f) * (Sky.Instance != null ? Mathf.Clamp01(Sky.Instance.SunThroughHere * 1.2f - 0.2f) : 1f) * Mathf.Exp(-under / (lightFalls * 1.6f));
+        Shader.SetGlobalFloat(UnderId, 1f);
+        Shader.SetGlobalVector(ColorId, new Vector4(level.r, level.g, level.b, under));
+        Shader.SetGlobalVector(SunId, new Vector4(sun.x, sun.y, sun.z, shafts));
+
+        if (bubbles == null) return;
+        // Going under: a burst of bubbles dragged down with you.
+        if (was <= 0.05f)
+            for (int i = 0; i < 46; i++)
+                Speck(bubbles, eye.position + new Vector3(Next() - 0.5f, Next() * 0.9f - 0.2f, Next() - 0.5f) * 1.3f,
+                    new Vector3(Next() - 0.5f, -0.6f * Next(), Next() - 0.5f) * 0.8f, Mathf.Min(0.8f + under / 0.5f, 2.5f) * (0.6f + 0.6f * Next()), 0.012f + 0.03f * Next(), 0.6f);
+        was = under;
+        // Your breath: a few bubbles from the mouth now and then, wobbling up until they reach the surface.
+        breathIn -= dt;
+        if (breathIn <= 0f)
+        {
+            breathIn = 2.2f + 1.6f * Next();
+            int n = 3 + (int)(Next() * 5f);
+            for (int i = 0; i < n; i++)
+                Speck(bubbles, eye.position + eye.forward * 0.4f - eye.up * 0.16f + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.1f,
+                    eye.forward * 0.3f + new Vector3(Next() - 0.5f, 0.6f, Next() - 0.5f) * 0.3f, Mathf.Clamp(under / 0.45f, 0.4f, 7f), 0.01f + 0.02f * Next(), 0.7f);
+        }
+        // Specks adrift in the water all round, so the water has a depth to it and moving shows.
+        int short_ = 160 - drift.particleCount;
+        for (int i = 0; i < Mathf.Min(short_, 12); i++)
+            Speck(drift, eye.position + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 16f + eye.forward * 3f,
+                new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.06f, 4f + 5f * Next(), 0.012f + 0.02f * Next(), 0.22f * dim + 0.05f);
+    }
+
+    public const float OwnEyesWithin = 2.5f;
+
+    public static float UnderFor(Vector3 eye, Sailor sailor)
+    {
+        bool own = sailor != null && sailor.isActiveAndEnabled && (eye - sailor.transform.position).sqrMagnitude < OwnEyesWithin * OwnEyesWithin;
+        if (own) return sailor.Under;
+        var sea = Sea.Instance;
+        return sea != null ? Mathf.Max(0f, sea.HeightAt(eye) - eye.y) : 0f;
+    }
+
+    // The head is out: the air's haze and the sky again.
+    void Above()
+    {
+        Shader.SetGlobalFloat(UnderId, 0f);
+        if (ball != null && ball.activeSelf) ball.SetActive(false);
+        if (Showing)
+        {
+            Showing = false;
+            var cam = Camera.main;
+            if (cam != null) cam.clearFlags = CameraClearFlags.Skybox;
+            if (bubbles != null) bubbles.Clear();
+            if (drift != null) drift.Clear();
+        }
+    }
+}

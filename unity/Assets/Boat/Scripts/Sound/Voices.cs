@@ -1,0 +1,179 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Every sound the game plays, kept in one place (B05) so the ears' meter (SoundMeter) can say how loud each is where the listener is: voices that go round, turned up and down each frame by whoever owns them, and one-shots from a shared pool; each placed in the world and falling off with distance unless it is the player's own, or by a fall of its own (a crew mate's voice, Net/NetVoice).
+public sealed class Voice
+{
+    public string group;
+    public AudioSource source;
+    public bool weather, placed;
+    public float near, far, position, loud = 1f, ownPitch = 1f, written = -1f;
+    public System.Func<float, float> fall;
+}
+
+public struct Shot
+{
+    public string group;
+    public AudioClip clip;
+    public float start, volume, pitch, near, far;
+    public Vector3 at;
+    public bool placed;
+}
+
+public static class Voices
+{
+    public const float Master = Settings.SoundDefault, Pan = 0.7071f;
+
+    public static readonly List<Voice> Loops = new();
+    public static readonly List<Shot> Shots = new();
+    public static bool Tracking { get; set; }
+    public static float Lift { get; private set; } = 1f;
+
+    static readonly Dictionary<AudioClip, float[]> data = new();
+    static readonly Dictionary<long, AnimationCurve> curves = new();
+    static AudioSource[] pool;
+    static Transform root;
+    static int next;
+
+    static void MakePool()
+    {
+        if (pool != null && root != null) return;
+        root = new GameObject("Sounds") { hideFlags = HideFlags.DontSave }.transform;
+        pool = new AudioSource[40];
+        for (int i = 0; i < pool.Length; i++)
+        {
+            var go = new GameObject("Sound: one-shot") { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(root, false);
+            pool[i] = go.AddComponent<AudioSource>();
+            pool[i].playOnAwake = false;
+            pool[i].dopplerLevel = 0f;
+        }
+    }
+
+    public static Voice Loop(string group, AudioClip clip, Transform parent, bool weather, float near = 0f, float far = 0f)
+    {
+        MakePool();
+        var go = new GameObject("Sound: " + group) { hideFlags = HideFlags.DontSave };
+        go.transform.SetParent(parent, false);
+        var source = go.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = true;
+        source.volume = 0f;
+        source.clip = clip;
+        source.dopplerLevel = 0f;
+        Place(source, near, far);
+        var voice = new Voice { group = group, source = source, weather = weather, placed = far > 0f, near = near, far = far };
+        if (clip != null) source.Play();
+        Loops.Add(voice);
+        return voice;
+    }
+
+    public static void Forget(Voice voice)
+    {
+        if (voice == null) return;
+        Loops.Remove(voice);
+        if (voice.source != null) Object.Destroy(voice.source.gameObject);
+    }
+
+    public static void Play(string group, AudioClip clip, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f)
+    {
+        if (clip == null || volume <= 1e-4f) return;
+        MakePool();
+        AudioSource s = null;
+        for (int k = 0; k < pool.Length && s == null; k++)
+        {
+            var c = pool[(next + k) % pool.Length];
+            if (!c.isPlaying) s = c;
+        }
+        if (s == null) s = pool[next % pool.Length];
+        next = (next + 1) % pool.Length;
+        bool placed = at.HasValue;
+        Place(s, near, placed ? far : 0f);
+        if (placed) s.transform.position = at.Value;
+        s.clip = clip;
+        s.volume = Mathf.Clamp01(volume);
+        s.pitch = Mathf.Clamp(pitch * Lift, 0.3f, 2.5f);
+        s.Play();
+        if (Tracking)
+            Shots.Add(new Shot { group = group, clip = clip, start = GameClock.Time, volume = s.volume, pitch = s.pitch, near = near, far = far, at = placed ? at.Value : Vector3.zero, placed = placed });
+    }
+
+    public static void Lifted(float lift)
+    {
+        Lift = lift;
+        foreach (var v in Loops)
+        {
+            if (v.source == null) continue;
+            if (v.written < 0f || !Mathf.Approximately(v.source.pitch, v.written)) v.ownPitch = v.source.pitch;
+            float pitch = v.ownPitch * lift;
+            if (!Mathf.Approximately(v.source.pitch, pitch)) v.source.pitch = pitch;
+            v.written = v.source.pitch;
+        }
+    }
+
+    public static float Fall(float near, float far, float distance, float steep = 1f)
+    {
+        if (far <= 0f) return 1f;
+        if (distance >= far) return 0f;
+        float g = distance <= near ? 1f : Mathf.Pow(near / distance, steep);
+        float edge = Mathf.InverseLerp(far * 0.6f, far, distance);
+        return g * (1f - edge * edge * (3f - 2f * edge));
+    }
+
+    public static float Gain(Voice v, Vector3 ear)
+    {
+        if (!v.placed) return v.loud;
+        float distance = (v.source.transform.position - ear).magnitude;
+        return v.loud * (v.fall != null ? v.fall(distance) : Fall(v.near, v.far, distance));
+    }
+
+    public static float[] Data(AudioClip clip)
+    {
+        if (clip == null) return null;
+        if (!data.TryGetValue(clip, out var d))
+        {
+            d = new float[clip.samples * clip.channels];
+            clip.GetData(d, 0);
+            data[clip] = d;
+        }
+        return d;
+    }
+
+    static void Place(AudioSource s, float near, float far)
+    {
+        if (far <= 0f)
+        {
+            s.spatialBlend = 0f;
+            return;
+        }
+        s.spatialBlend = 1f;
+        s.rolloffMode = AudioRolloffMode.Custom;
+        s.minDistance = Mathf.Max(near, 0.1f);
+        s.maxDistance = far;
+        s.spread = 30f;
+        s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Curve(near, far));
+    }
+
+    public static AnimationCurve Curve(float near, float far, float steep = 1f)
+    {
+        long key = ((long)Mathf.RoundToInt(near * 100f) << 40) ^ ((long)Mathf.RoundToInt(far * 100f) << 12) ^ Mathf.RoundToInt(steep * 1000f);
+        if (!curves.TryGetValue(key, out var curve))
+        {
+            var keys = new Keyframe[40];
+            for (int i = 0; i < keys.Length; i++)
+            {
+                float x = Mathf.Pow(i / (keys.Length - 1f), 2f);
+                keys[i] = new Keyframe(x, Fall(near, far, x * far, steep));
+            }
+            for (int i = 0; i < keys.Length; i++)
+            {
+                int a = Mathf.Max(i - 1, 0), b = Mathf.Min(i + 1, keys.Length - 1);
+                float slope = (keys[b].value - keys[a].value) / Mathf.Max(keys[b].time - keys[a].time, 1e-6f);
+                keys[i].inTangent = keys[i].outTangent = slope;
+            }
+            curve = new AnimationCurve(keys);
+            curves[key] = curve;
+        }
+        return curve;
+    }
+}

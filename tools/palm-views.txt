@@ -1,0 +1,7 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# Palm leaves (B143): the grove just below the home island's hilltop (palms at -5, 337 and round it, the ground
+# 17 to 21 m up), from above the hilltop looking down on the crowns, from under them looking up, and up close at the
+# crowns' height; by day in dry air.
+hill-down    2400  11  -16   34  356  147  -40  60  humidity=0.25
+hill-near    2400  11  -10   27  345  148  -10  50  humidity=0.25
+under-up     2400  11   -4   21  333    0   50  70  humidity=0.25

@@ -1,0 +1,132 @@
+using UnityEngine;
+
+// Foam that stays (D12): a square of sea round the view that remembers where crests have broken
+// (SeaFoam.compute). Foam is laid where the surface folds over itself and fades over some tens of
+// seconds, so a whitecap leaves a patch that thins to lace behind the crest that made it; the harder
+// it blows, the sooner a crest breaks. The sea's shader whitens the water by it; beyond the square
+// it falls back on where the surface is folding now.
+//
+// For looks only, on each machine (what is in the square depends on where the view has been). The
+// waves that make it are the same for everyone, so two crews see whitecaps on the same crests.
+public class SeaFoam : MonoBehaviour
+{
+    public ComputeShader compute;
+    [Tooltip("Texels a side, and a texel's size (m).")]
+    public int size = 1024;
+    public float texel = 0.5f;
+    [Tooltip("How long foam lasts (s): what is left falls to a third in this time.")]
+    public float life = 9f;
+    [Tooltip("How fast a fold lays foam (a full fold fills a texel in 1 / this seconds).")]
+    public float rate = 5f;
+    [Tooltip("Foam starts where the surface's Jacobian is under this, for each wind strength (0 to 6): set so that as much of the sea is white as in a real one (tools/foam.cs).")]
+    public float[] breaksUnder = { 0.15f, 0.5f, 0.6f, 0.55f, 0.555f, 0.65f, 0.625f };
+    [Tooltip("How far under that is a full fold.")]
+    public float foldWidth = 0.3f;
+    [Tooltip("How much the small waves' squeeze sharpens a fold.")]
+    public float small = 0.8f;
+    [Tooltip("From this wind strength to the next number, old foam is drawn out into streaks along the wind.")]
+    public float streaksFrom = 4f, streaksFull = 6.5f;
+    [Tooltip("Old foam on a streak lasts this many times as long; off one, it fades this many times as fast.")]
+    public float streakLasts = 8f, offStreakFades = 3f;
+    [Tooltip("How fast foam drifts down the wind, as a share of the wind's speed.")]
+    public float drift = 0.03f;
+
+    RenderTexture now, next;
+    int step;
+    long atX, atZ;
+    bool placed;
+
+    static readonly int PrevId = Shader.PropertyToID("_Prev"), NextId = Shader.PropertyToID("_Next"), SmallId = Shader.PropertyToID("_Small"),
+        WindowId = Shader.PropertyToID("_Window"), MovedId = Shader.PropertyToID("_Moved"), FoamingId = Shader.PropertyToID("_Foaming"),
+        SmallAtId = Shader.PropertyToID("_SmallAt"), StreakingId = Shader.PropertyToID("_Streaking"), DriftId = Shader.PropertyToID("_Drift"),
+        StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB"), TexId = Shader.PropertyToID("_SeaFoamTex"), FoldId = Shader.PropertyToID("_SeaFoamFold"), RectId = Shader.PropertyToID("_SeaFoamRect");
+
+    public static SeaFoam Instance { get; private set; }
+
+    /// <summary>The foam now (r: 0 none, 1 thick), for checks.</summary>
+    public RenderTexture Texture => now;
+
+    /// <summary>Where a crest starts to break (the Jacobian it folds under) at a wind strength.</summary>
+    public float FoldAt(float strength)
+    {
+        float at = Mathf.Clamp(strength, 0f, breaksUnder.Length - 1.001f);
+        return Mathf.Lerp(breaksUnder[(int)at], breaksUnder[(int)at + 1], at - (int)at);
+    }
+
+    public float Streaking(float strength) => Mathf.Clamp01((strength - streaksFrom) / (streaksFull - streaksFrom)) * (1f - CalmWater.GlassHere);
+
+    void OnEnable()
+    {
+        if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
+        Instance = this;
+        step = compute.FindKernel("Step");
+        now = Make("Sea foam A");
+        next = Make("Sea foam B");
+        placed = false;
+    }
+
+    RenderTexture Make(string name)
+    {
+        var t = new RenderTexture(size, size, 0, RenderTextureFormat.RHalf, RenderTextureReadWrite.Linear)
+        {
+            name = name, enableRandomWrite = true, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
+        };
+        t.Create();
+        var was = RenderTexture.active;
+        RenderTexture.active = t;
+        GL.Clear(false, true, Color.clear);
+        RenderTexture.active = was;
+        return t;
+    }
+
+    void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+        Shader.SetGlobalVector(RectId, Vector4.zero);
+        foreach (var t in new[] { now, next })
+            if (t != null) { t.Release(); DestroyImmediate(t); }
+        now = next = null;
+    }
+
+    // After the sea has set this frame's waves and the small waves are made.
+    void LateUpdate()
+    {
+        using var cost = Cost.Of("SeaFoam.LateUpdate");
+        var sea = Sea.Instance;
+        var cam = Camera.main;
+        if (sea == null || cam == null || now == null) return;
+        // The square follows the view a whole texel at a time, so the foam in it never blurs.
+        long x = (long)System.Math.Floor(cam.transform.position.x / texel), z = (long)System.Math.Floor(cam.transform.position.z / texel);
+        int movedX = placed ? (int)System.Math.Clamp(x - atX, -size, size) : size, movedZ = placed ? (int)System.Math.Clamp(z - atZ, -size, size) : size;
+        atX = x; atZ = z; placed = true;
+        var origin = sea.Origin;
+        var corner = new Vector2((float)((x - size / 2) * (double)texel - origin.x), (float)((z - size / 2) * (double)texel - origin.z));
+
+        float dt = GameClock.StepAtMost(0.05f);
+        float strength = sea.weather.windStrength;
+        compute.SetVector(WindowId, new Vector4(corner.x, corner.y, texel, size));
+        compute.SetVector(MovedId, new Vector4(movedX, movedZ, 0f, 0f));
+        compute.SetVector(FoamingId, new Vector4(FoldAt(strength), foldWidth, rate * dt, Mathf.Pow(1f / 3f, dt / life)));
+        compute.SetVector(StreakingId, new Vector4(Streaking(strength), 1f / streakLasts, offStreakFades, 0f));
+        var downwind = sea.weather.windToward.normalized * (drift * sea.weather.WindSpeed * dt / texel);
+        compute.SetVector(DriftId, new Vector4(downwind.x, downwind.y, 0f, 0f));
+        compute.SetVector(StreakAId, Shader.GetGlobalVector(StreakAId));
+        compute.SetVector(StreakBId, Shader.GetGlobalVector(StreakBId));
+        var smallWaves = GetComponent<SmallWaves>();
+        var square = smallWaves != null && smallWaves.isActiveAndEnabled ? smallWaves.Square(0) : null;
+        float side = SmallWaves.Sizes[0];
+        float steep = square != null ? small * Mathf.Sqrt(0.85f * CalmWater.SlopeVariance(sea.weather.WindSpeed, 0f, CalmWater.GlassHere)) : 0f;
+        compute.SetVector(SmallAtId, new Vector4(1f / side, (float)(Mod(origin.x, side) / side), (float)(Mod(origin.z, side) / side), steep));
+        compute.SetTexture(step, SmallId, square != null ? square : Texture2D.blackTexture);
+        compute.SetTexture(step, PrevId, now);
+        compute.SetTexture(step, NextId, next);
+        compute.Dispatch(step, size / 8, size / 8, 1);
+        (now, next) = (next, now);
+
+        Shader.SetGlobalVector(FoldId, new Vector4(FoldAt(strength), foldWidth, Streaking(strength), 0f));
+        Shader.SetGlobalTexture(TexId, now);
+        Shader.SetGlobalVector(RectId, new Vector4(corner.x, corner.y, 1f / (size * texel), 1f));
+    }
+
+    static double Mod(double a, double b) => a - System.Math.Floor(a / b) * b;
+}

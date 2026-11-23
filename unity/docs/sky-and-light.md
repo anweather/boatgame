@@ -1,0 +1,610 @@
+# The sky, the clouds and the light
+
+Code in `Assets/Boat/Scripts/Sea/` (`Sky`, `Atmosphere`, `CloudFeature`),
+shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
+`docs/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md`.
+
+## What is where
+
+- `Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables,
+  the sky marched per pixel, the sun coloured by the air, the view adjusting
+  at dusk.
+- The weather the clouds read (`Sky.StartRegion`, `Region`): 128 by 128
+  texels a kilometre across round the camera, baked every 0.5 s of game time
+  (16 rows a frame). A bake is never shown at once (B129, `WeatherMapBlend`,
+  plain C#, `WeatherMapBlendTests`): the maps the clouds, the cloud shadows
+  and the sea's colour read (`_CloudRegion`, `_CloudRegion2`) go from what
+  was shown to the new bake over the next 0.5 s (`BakesBlendOver`), the old
+  one moved with the map when the camera crosses a texel; the roof the march
+  stops under (`Ceilings`) is the higher of the two. The cirrus, the veils'
+  dimming of the sun and the fog's grey follow the weather where the camera is
+  over 0.25 s (`HereFollows`). The first bake, a bake out of Play mode, a jump
+  of the weather's clock of more than 300 s (`WeatherJumpSnaps`, a tool
+  setting the clock) and a change of `force` or `held` show at once. The
+  sea's own storm map (`_SeaStorms`, `StormAt`) still takes each bake as it
+  comes, so the waves and the boats are as before. Before B129 each bake
+  stepped the clouds: at the clock hurried ten times a 0.5 s jump of up to
+  20 grey levels in a patch of sky, every bake.
+- The day and the night (D15, in `Sky`): the hour from the shared clock, as
+  long a day as the pace says (20 minutes by default, `weather-and-storms.md`);
+  the moon, its small moon and the stars. `9` and `0` move the day on or back.
+  A tool that wants one hour calls `Sky.SetHour`; `Sky.ShiftHour` moves it on.
+- `Sky`: the sky and its clouds, from the seed, drifting with the wind.
+  `Sky.cs` reaches into the engine; `SkyFigures.cs` beside it builds without
+  Unity. The weather a sailor feels is `WeatherHere` (B172, plain, core-built):
+  the felt and sea strengths (`Sky.FeltStrength` and the rest forward to it),
+  `Felt` (the sea's weather for a wind), `Breeze` (the first breeze and the
+  gust, from `Sky.FirstBreezeNow`), `Past` (what the waves remember),
+  `Summary` (the readout's words), `ForcedAt` (the weather set by hand; `Sky`
+  reads Unity's Perlin noise and passes it in) and the breeze's log line.
+  The clouds' noise tables are `CloudNoise` (plain arrays; `Sky` only puts
+  them in the textures). Change either in the core, with its tests.
+- The sky to steer by (H03; `NightStars.cs` and `SkyFigures.cs`, proved by `NightSkyTests` in the core): `NightStars.Plan(seed, latitude)`
+  gives the pole star (0.4 degrees off the pole, the way off from the seed:
+  it drifts 0.8 degrees over a night; 1.25 times the shine of the brightest of
+  its ten nearest stars and the pointers) and three pointer stars on one great
+  circle through it, 5, 8 and 11 degrees out (3 apart, the pole star one and
+  two thirds steps on), its bearing round the pole from the seed.
+  `NightStars.Scatter(seed)` is `Sky.shader`'s two sheets of stars worked out
+  on the CPU (`StarHash`, `StarSheet`): change one, change the other.
+  `NightStars.ToWorld` turns a star by the day as `Sky.NightSky` does: the same way as the sun, rising in the
+  east and setting in the west (B188; before, the sky turned backward, the stars rising in the west).
+  `NightSkyTests.TheStarsTurnTheSameWayAsTheSun` holds a star set on the sun to it through a day.
+  `Sky.SunRiseAndSet(day, latitude, yearDays)` gives the hours and bearings of
+  sunrise and sunset (6 h at 90 degrees, 18 h at 270 while `SeasonTilt` is 0),
+  `Sky.SunBearingAt(altitude, rising, latitude)` the disc's bearing a few
+  degrees up (90.5 at 2, 91.3 at 5, 92.7 at 10). **Drawn** (H03's Unity half): `Sky.Figure()` takes the plan
+  for the sky's seed and latitude and sets `_PoleStar` and `_StarPointer0` to `2` (each a place on the stars' sphere
+  and its peak); `StarField.hlsl`'s `FigureStars` draws them in `Sky.shader` as the sheets' stars are drawn (their
+  width `StarFigureWidth`, 1.3, the coarse sheet's), and the glass sea finds all four in its mirror (`Sea.shader`).
+  The low sun's disc (`SkyCommon.hlsl`, `Atmosphere`): below `SunLowFrom` (the sun 0.1 of the way up, about 6
+  degrees) its edge sharpens to `SunLowEdge` and it is drawn up to `SunLowBright` (6) times brighter, so it reads as
+  a disc above the glare round it. As it sinks (B235, the user: "orange red") the disc turns to the glare round it
+  reddened (`LowSunDisc`, `SunLowGlow`), crisp and less glaring than the white, from the sun 0.1 up to fully at 0.04;
+  the glare near it and the sun's light (and so the sea's sun path) take the same warmth (`LowSunWarmth`, in the
+  shader and in `Sky.SunWarmth`, `SkyFigures.cs`). Pictures and the check: `node tools/sky.mjs <folder> tools/sun-pole-views.txt`
+  (sunrise, sunset, the north at night, and one night every half hour: stacked, the stars turn round the pole star).
+- Shaders:
+  - `Sky.shader`: the skybox (the air, cirrus, and the clouds composited).
+  - `SkyCommon.hlsl`: the shared air and cloud code.
+  - `CloudPass.shader`: the clouds traced at half resolution and kept over
+    frames by `CloudFeature`, a URP Render Graph feature the builder adds to
+    the renderers. Its scale and blend are on the renderer asset; `quarter`
+    traces one pixel in four of that picture a frame and keeps the rest. `CloudFeature.Still` holds it: no tracing, the clouds last made handed on unchanged, so two pictures taken frames apart have the same clouds (the game taking its own pictures of a near thing with and without, T61).
+    Cloud detail and step size scale with distance.
+  - `CloudShadow.hlsl`: the clouds' shadows on the sea and the land. `Sky`
+    keeps a picture from above of how much sun gets through, traced by
+    `CloudPass.shader`'s third pass, and dims the scene's sun by the cloud
+    over the view.
+  - Rays at sunrise and sunset (B62, B68; `SkyCommon.hlsl`, `RaysShade`):
+    the clouds' shadows in the air and on the cirrus, from the sun 6
+    degrees below the horizon to 15 up (gone by 20; none by moonlight).
+    The cloud pass (and the skybox's own march) marches the view ray
+    through the sunlit air below 12 km, beyond the earth's shadow, and asks
+    at each step how much sun gets past the clouds toward it
+    (`SunPastClouds`: where the sun's ray, on the curved earth, crosses four
+    heights: the cumulus at 300 and 1000 m above the cloud base, the
+    altocumulus at 5175 m (read alone, `MidLayerAt`, cheaper than the whole
+    density) and the towers' middle at 3000 m above the base; each crossing
+    one density read times the path through that layer, so a far cloud
+    casts as sharp a shadow as a near one). With the sun up no point above
+    5.4 km (`ShadowedBelow`) can be in a cloud's shadow, so the 24 shadow
+    steps cover the air below it and 4 cheap steps the air above. The
+    weights are the air's sunlit scattering (strongest toward the sun, by
+    the haze's phase) with a damp haze round the clouds' heights
+    (`DampHaze`, 2.8 to 6 km). The shadowed share `d` darkens the sky
+    behind the clouds by `RaysDarkest * (1 - exp(-depth * d /
+    RaysDarkest))`: about `depth` times `d` for a faint shadow, never more
+    than `RaysDarkest` (0.5) of the sky, where `depth` is `RaysDepth` (10)
+    near 7 degrees up and above, `RaysDeepestAtHorizon` (1.5) times that at
+    the horizon and below. These are chosen, not worked out from the air
+    (B68 chose them deeper to look like the user's photograph; B70 took
+    them down at the user's word that they were overdone). The shadowed
+    air's own faint light and the multiple scattering
+    are counted at `UnshadedScattering` (0.01) of the tables' value, so the
+    rays fade out smoothly where the earth's shadow takes the air. The
+    cirrus's own sunlight goes where its point is in a cloud's shadow.
+    The geometry is real: the rays fan from the sun and meet again at the
+    point opposite (anticrepuscular rays). From a field of altocumulus near
+    the sun (10 km and more toward it) they fan up from behind it; from
+    under the field they lie close under it.
+  - The rays have their own picture in the cloud pass (B68): the trace
+    writes the rays' darkening to a second target, and the resolve blurs it
+    over 3x3 traced pixels and keeps it over more frames
+    (`CloudFeature.raysBlend`, 0.03, against the clouds' 0.15), without the
+    clouds' clamp to the new frame's neighbourhood; the skybox multiplies
+    the clouds' alpha by it (`_CloudRaysTex`). A single march is grainy
+    (the shadows of puffs smaller than its steps); kept apart, the rays are
+    smooth in a still and steady in motion.
+  - Rays against the sky round them (B70): the skybox darkens each point
+    only by how much darker its rays' picture is than the mean of the
+    picture round it (`RaysAgainstAround` in `Sky.shader`: 12 taps,
+    `RaysAround` (0.05 rad, about 3 degrees) and twice that out, held to
+    the screen and above the sea; never lighter). Under a deck over the
+    sun's way none show at all (B127, below). So a band darker than
+    the sky beside it stays, and the even dimming a field of cloud casts
+    over all the air under it (the open sky above a patch went slate-grey
+    under B68) does not. A pixel whose rays' picture is 1 (noon, night)
+    skips it. A camera with no cloud pass (a reflection probe) draws no
+    rays. Measured (`tools/sky-rays-views.txt`): with one patch toward the
+    sun the shadowed share of the air is 2 to 6%, about as much as under a
+    sky full of cloud (2 to 3%), and the bands as deep, so no strength
+    makes the full sky's rays deep and the lone patch's faint.
+  - The clouds in a low sun (B68): with the sun under about 15 degrees (the
+    rays' span), the light scattered round inside a cloud and the light
+    seeping through it are dimmed to `LowSunBody` (0.35), the light
+    straight from the sun not: bodies greyer, the edges toward the sun
+    bright. Noon draws as before.
+  - `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by
+    the sky as it is).
+- The storm's sky and lightning: `weather-and-storms.md`.
+- A flash's light in the clouds (B126, after B78; `SkyCommon.hlsl`, `FlashInCloud`): the light comes from
+  a vertical channel from 300 m under the flash's place to 3 km over it (`FlashBelow`, `FlashAbove`, so a
+  tower's body lights, not only the deck), falls off as `exp(-d / FlashReach)` with the distance `d` from
+  the channel (`FlashReach` 1500 m: 37% at 1.5 km, 14% at 3 km, under 3% at 5.5 km, `FlashFarthest`, past
+  which nothing), and is dimmed by the cloud between the point and the channel as light that scatters
+  through it, `1 / (1 + FlashThrough * depth)` (`FlashThrough` 0.05, three density samples on the way;
+  only while a flash is on), times `FlashGain` (3). So a flash glows softly through its cloud, brighter
+  where there is less cloud in the way, following the cloud's lumps, never a flat hard-edged oval (B78's
+  `exp(-d^2 / 1500^2)` from one point made one). The rain curtains take `FlashGlow` (no cloud in the way)
+  times `RainFlash` (0.35). Under a great storm's rain (`Sky.Murk`) the fog's colour, so the rain round the
+  eye, the closed sky and the far sea, brightens with a near flash: the sea's flash (`_SeaFlash`) times
+  `Sky.MurkFlash` (0.2) times the murk, added in linear light (`Sky.cs`). A far storm's flash still lights
+  nothing of the sky away from it (`storm.mjs glow`: 20 km off, +0.1% looking away). The sea's flash
+  (`_SeaFlash`) and the lightning's lamp on the boat are not the sky's: `weather-and-storms.md`.
+- `tools/sky-flash-views.txt` (B126): a great storm 8 km off from the hilltop with a flash held at its
+  middle (night, dusk with a bolt, day; unlit beside each), and under a great storm's heart a flash 2.5 km
+  off (night, day, looking up, a bolt, looking away; unlit). A view's weather holds a flash with
+  `flash=<km>@<bearing>` (`bolt=` strikes the sea; `flash=off` holds none), `Lightning.Held`.
+
+## A storm's tower (B122)
+
+A storm on the horizon by day stands as a tall anvilled tower with a rain
+shaft under it, bright-topped, fair sky round it, darker as it nears
+(`SkyCommon.hlsl`, `Density`, `Anvil`, `Clouds`, `Rain`):
+
+- **The tower** follows the regional tops round where the storm is now
+  (`Site.at`, a bump about 2.5 km across): its top rises steeply from the
+  storm's foot (`StormFoot`, 0.08 of the cloud layer) to its summit
+  (`StormSummit`: 0.62 of the layer, about 7.4 km, for a light storm to 0.92,
+  about 10.2 km, for a great one, read from the storm's darkness, which
+  carries its size). Its sides are a skin (`StormSkin`, narrower for a
+  smaller storm) the noise carves into lumps, more of the 1.5 km lumps on a
+  great one (`StormLumps`), less deep on a light one (`StormCarveLight`), and
+  never through its heart (`StormHeartWhole`). Over the rest of the storm's
+  ground only a low dark deck (`StormDeck`, about 2.5 km); before B122 the
+  whole ground was one flat-topped mass up to 6 km and more with vertical
+  walls (the "grey ceiling"), and the low deck's footprint now stops at the
+  deck's own top inside a storm.
+- **Which tops are a storm's:** the regional map is also read blurred over 4 km
+  (`RegionWide`: the shown map has mipmaps, read at mip 2). The tops a tower
+  stands by are read through `StormWobble` (900 m), not the clouds' large
+  wobble (up to 4.5 km, from the billowy noise, which has creases): through
+  the full wobble a narrow tower is folded into slivers (thin pillars) and
+  stands up to 4.5 km off where the storm and its lightning are. Since B89
+  that is every tall cloud's field (`towers`, below), and it also tints the
+  storm's darkness round a tower. A storm's rain and darkness stay on its own ground while it
+  drifts (B105), so the tower is judged a storm's by the blurred map, which
+  reaches it; the old building cell's terms (`tower`, `mass`) give way there.
+- **The anvil** (`Anvil`): a sheet at the storm's summit, 0.1 of the layer
+  under it to 0.03 over, where the blurred tops and darkness 2.5 km upwind
+  (`AnvilDownwind`) say a tower stands, so it spreads downwind of the tower.
+- **The light:** under a storm the low cloud is shaded by the cloud over it
+  (`StormShadeDepth`, 0.75 of the sun, fading out from 2 to 6 km above the
+  base, `StormShadeBelow`; the storm's darkness counts in full there,
+  `StormBaseShade`), and the sky's light on it dims the same way, so the base
+  is dark and the top bright. Far clouds melt into the haze less the higher
+  they stand (`HazeLessHigh`, 0.6 less from 2.5 to 9 km up), so a far tower's
+  top stays crisp.
+- **The rain shaft** (`Rain`): heaviest under the tower (`RainShaft`, 2.5
+  times), a darker grey there (`RainShaftGrey`). Far rain melts into the haze (B139): from `RainHazeFrom`
+  (12 km) to `RainHazeTo` (50 km, where the rain's march ends) it thins to nothing and takes the colour of
+  the air behind it, so a far shaft at the horizon is no grey rectangle with hard sides (before, at 40 km it
+  was still half its own dark grey, and it stopped at 50 km with a hard far end).
+  Its streaks fall and slant as the rain round the view does (B189, `_RainFall`, `Spray.RainFall`: 11 m/s down
+  and the wind where the camera is, 0.55 to all of it from wind level 4 to 5.4), not upright and drifting the
+  clouds' steering way: in the forced storm the steering way is 78 degrees off the wind.
+- **The march** strides over empty air (2.5 steps at a time after 4 empty
+  samples, stepping back on meeting cloud). Before B122 a view 15 degrees up
+  had spent about 207 of its 220 steps by 30 km out, so a far tower's upper
+  half was never reached ("far ones only low ragged cloud").
+  A stride is at most `EmptyStrideMost` (250 m) or one step, whichever is longer (B194): far off, where a
+  step is 400 m, a 1 km stride stepped over small far puffs or into them by where each march began, and the
+  kept picture held that as horizontal streaks across the far clouds (`docs/backlog/pictures/B194/`).
+- `tools/sky-storm-views.txt`: from the home island's hilltop, a great storm
+  held exactly 30, 15 and 5 km off, a light and a middling one at 20 km, the
+  great one at 40 km, toward the sun, at 11 h and among more cumulus.
+
+## Tall clouds billow (B89)
+
+Every tall cloud (a storm's tower, a building weather cell's heads, an
+island's day cloud) is shaped from one field, `towers` in `Density`:
+
+- **Read without folding.** The weather map's tops are read through the
+  storms' small wobble (`StormWobble`, 900 m), not the clouds' large one
+  (9 km). The large wobble's noise has creases, and 9 km of it folds the
+  map over on itself: a tower 3 km across was pressed into a sliver with
+  straight sides, which drew as the flat pale blocks with vertical streaks
+  near the horizon and the thin pillars (most of those were light storms'
+  towers far off). The low clouds still read the map through the large
+  wobble, as before.
+- **Broad.** The map is read at its mip 1 (2 km) and made 1.6 times stronger
+  (`TowersBroad`), so a tower stands about twice as wide as the weather's
+  spot, a mountain rather than a chimney. `Sky.Ceilings` allows for the
+  1.6 (the march's roof must stay over every top).
+- **Billowing sides.** Above 4% of the cloud layer (`TallBulgeFrom`, full by
+  15%) the place the field is read at is pushed sideways by up to about
+  800 m by 3D noise 3 km across (`TallBulge`, `TallBulgeSize`), the way it
+  pushes turning with height (`TallBulgeTurns`): the side bulges in and out
+  up the height of the tower, as heaped billows, instead of standing as a
+  wall pulled straight up from a flat outline. It is one noise read, paid
+  only near towers (the blurred map says tops or a storm's tower, or an
+  island's day cloud is within the push); the tops' second read only where
+  the blurred map says tops or a storm are near. Two reads (a push each way)
+  cost storm-near 8% of its frame rate.
+- **Rounded tops.** A tall cloud narrows toward its top (`TallTaper`, by the
+  square of how far up it is), so its tops are domes.
+- **A softer base.** The base of a tall cloud and of a storm's low deck
+  curls up toward its edges (`BaseCurl`, about 500 m) and comes in over
+  `BaseSoft`; the deck's outline is broken by the 3 km cells
+  (`DeckRagged`), so the deck is lumps under the tower, not a slab with a
+  straight front.
+- **A feathered anvil:** the anvil's edge is carved by 1.5 km and 600 m
+  noise as well as its 8 km (`AnvilFeather`, `AnvilCarve`) and comes in over
+  a wider edge (`AnvilEdge`).
+- `tools/sky-tall-views.txt`: B122's great storm at 30, 15 and 5 km and the
+  light one at 20 km, toward the sun, B81's shrine view, the towers east of
+  the hilltop, tall clouds at noon from the hilltop, and a tower close up.
+
+## A great storm's heart (B123)
+
+Under a great storm's rain the whole sky closes (`Sky.Murk`, `SkyFigures.cs`; `_StormMurk`): the rain where
+the camera is (`Local.Rain`) times how great the storm is (none under size `MurkFromSize`, 0.55, all from
+`MurkFullSize`, 0.8, so a light storm's heart is as before and a middling one's barely changes), followed
+with the rest of the weather where the camera is (`HereFollows`). A storm's ground is about 8 km across,
+so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond showed under it. Now:
+
+- **No blue:** the clear air behind the clouds goes to the fog's colour (full by murk 0.6,
+  `MurkShieldFull` in `Sky.shader`): the storm's high shield over all, so gaps in the deck show grey and the
+  sun's disc is hidden.
+- **No fair clouds:** the sun on every cloud is cut by `MurkSun` (0.9) and the sky's light on them by
+  `MurkSkyLight` (0.3) (`SkyCommon.hlsl`, `Clouds`): far cumulus and the towers' sides are dull grey, not
+  white. A flash still lights the cloud round it.
+- **Rain to the horizon:** the sky is mixed toward the fog's colour by `exp(-(MurkDepth * murk / up)^2)`
+  (`MurkDepth` 0.4; `up` the view's height, at least 0.02): about 9% shows through at 15 degrees up, 60%
+  at 35, 85% overhead, so the deck overhead keeps its shape and the horizon is rain.
+- **Darker:** the scene's fog colour (the far sea and the murk) is taken down to `MurkDarkest` (0.5) of
+  its brightness.
+- `tools/sky-heart-views.txt`: the stormy seas at clock 2000 (a great storm, 0.96) looking north, east,
+  south, west and up, a great storm held over the eye looking west and east, and 6 and 12 km out looking
+  back (the open sky there as before).
+
+## A storm's deck that varies (B137)
+
+A deck (where the low clouds are stratus, `type` under 0.625; all of a storm's low deck) is varied from beneath by
+slow noise, not by the weather map, so it varies even when the weather is held the same everywhere (a bench view,
+`film-weather.mjs`) (`SkyCommon.hlsl`, `Density`, `DeckHeavyAt`, `ScudAt`):
+
+- **Heavy and thin** (`DeckHeavyAt`: noise 15 km across and the 3 km noise that pushes the deck's cells): the deck's density goes from `DeckThin` (0.8) in
+  the thin stretches to `DeckDense` (1.2) in the heavy masses, and the lumps are carved less deep where it is
+  smooth (`DeckSmooth` 0.75) and deeper where it is rough (`DeckRough` 1.35, by the heavy masses and the broad lumps).
+- **Lumps of different sizes in clumps**: the deck's smaller lumps are the 1 km or the 2.4 km noise, chosen by the 24 km
+  noise (`coarse`; both only where it changes from one to the other), in place of the one 1.5 km noise every cloud has, and every lump of a deck is read pushed
+  about by up to 5 km (`DeckWander`, the 24 km noise) and 500 m (`DeckPush`, the 3 km noise), so the noise's tiles
+  (it repeats every 1.5 km) never line up into a grid. Before, the deck's base was one 1.5 km noise everywhere: an
+  even grid of the same rounded bumps from overhead to the horizon.
+- **Scud**: where the 24 km and 3 km noises say so (`ScudFrom`, `ScudFull`; no reads of their own), the deck's base is lifted up to `DeckLift`
+  (0.02 of the layer, about 190 m, never more than 0.4 of the deck) and the gap holds ragged fragments
+  (`ScudAt`: 1.5 km and 600 m noise, `ScudCover` 0.55 at most), gone past 30 km. The lifted deck is made denser by
+  as much as it is thinner, so it is not paler there.
+- **A great storm's heart stays whole:** by the storm's size where its core is (`whole`), the deck goes to heavy
+  (`DeckHeartWhole` 0.7) and its carving to the plain depth, so no holes open in it (B123).
+- **No island's day cloud under a storm** (`Sky.LandClouds`): an island's own cloud is stilled by the storm where the
+  camera is, as the sea breeze is (`LandAndSeaBreeze.Stilled`). Before, it hung under the deck as a smooth dark lens
+  with a hard outline (the dark oval in the user's 15:30 frame).
+- `tools/sky-deck-views.txt`: from the hilltop and the raft under a light storm (B125's film's weather, the user's
+  15:30 view among them) and a great one, looking along and up, the deck at noon, and a great storm's heart overhead.
+  The user's own frame is `film-weather.mjs --at -15,23,357 --yaw 240` (held weather, the islands' clouds on).
+
+## The horizon under a deck (B127)
+
+Under a deck of cloud the low air is lit only by the deck, so the horizon is the dimmest grey of the haze,
+not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `Sky.shader`):
+
+- **The deck along a view** (`DeckAlong`): the weather map read at 1.5, 3, 6, 12, 24 and 48 km along the
+  view's bearing (`DeckAt`: the same "gloom" as the sky's own, the storm's darkness, the grey sheet, the
+  rain sheet and the stratus, full at `DeckFull` 0.3), each weighted by `exp(-t / DeckReach)` (25 km) and
+  counted only where the view is still under the cloud base there. It gives the deck over the whole view
+  (the sky behind the clouds goes to the grey by it), the deck over the air under the base alone (the haze
+  the far clouds melt into, in the cloud pass and the skybox's own march), and the deck over the first
+  6 km (`near`).
+- **No sectors along the horizon** (B146): the samples are read from the weather map's mipmaps, coarser the
+  farther out (`DeckAcross`: mip 1 out to 12 km, then 2 at 24 km and 3 at 48 km, so a texel is about a sixth
+  of the distance, about 9 degrees of bearing), plainly bilinear. Before, every sample read mip 1 through
+  `Smooth` (flat over each 2 km texel, then a quick ramp), and `DeckOf`'s gain (`/ DeckFull`) sharpened a
+  front in the map into a few hundred metres: at 24 and 48 km that is under a degree, so the horizon's haze
+  stood in flat sectors with hard vertical sides, greyer where a far sample fell in a patch of stratus or a
+  rain sheet (at noon from the raft a paler sector 10 degrees wide, at sunset grey-pink sectors across the
+  orange; `docs/backlog/pictures/B146/`). Now the deck's grey changes over several degrees.
+- **The grey** (`DeckGrey`): the horizon's light (`_HorizonColor`) as a grey times `UnderDeckLight` (0.12),
+  never brighter than the air it replaces (so night is untouched).
+- **The haze in front** (`HazeUnderDeck`): when the eye is under the deck (`near`), the picture is mixed
+  toward the grey by `exp(-(DeckHazeDepth * near / up)^2)` (`DeckHazeDepth` 0.04): all grey at the
+  horizon, 37% of the picture left at 2.3 degrees up, 90% at 7 degrees, so the deck overhead keeps its
+  shape. A storm seen from fair air (`near` 0) keeps its rain shaft against the lit horizon.
+  Since B185 only under rain or a storm (`wet`: the region's storm or the rain sheet over the camera, full at 0.3,
+  `WetDeckHazeFull`); under a dry grey sheet the haze in front is `DryDeckHaze` (0.12) of that, so by day the clouds
+  carry down toward the horizon instead of ending on an even grey band (`docs/backlog/pictures/B185/`).
+  The thin strip B199 gave clouds is gone since F04 (below).
+- **The fog's colour** (the far sea, `Sky.cs`) is dimmed the same way by the gloom where the camera is
+  (`SkyFigures.FogDimmed`: `UnderDeck(gloom)` in linear light, or B123's `MurkDarkest` at a great storm's
+  heart, whichever is darker; never both).
+- **The low sun's rays** (`RaysShade`) are multiplied by `1 - DeckTowardSun`: the deck where the sun's line
+  from the eye crosses the cloud base and 1 and 2 km over it (no lower than 0.02 rad, at most 60 km off).
+  Under a deck over the sun's way there are none; a field of fair cumulus (no gloom) still casts them
+  (B68). A gap in the deck toward the sun lets them through (B138, below).
+- **No steps in the grey** (B138): each of `DeckAlong`'s six samples fades out over the last `DeckBaseFade`
+  (400 m) under the cloud base instead of dropping out at it, the share under the deck is taken over at
+  least `DeckBelowLeast` (0.15) of the view's weight, and the whole fades out from `DeckAlongFadeFrom` (0.25)
+  to `DeckAlongTop` (0.4, about 24 degrees up). Before, where a sample crossed the base (about 3.5, 7, 14
+  and 27 degrees up) and at 0.4 the sky stepped from the deck's grey to the clear air: hard grey arcs across
+  the sky under a patchy deck (`tools/sky-break-views.txt`'s pictures before B138).
+- **Under the horizon the sky is the far haze (F04, D20).** Every direction under the horizon line (`UnderTheHorizon`,
+  `SkyCommon.hlsl`: lower than `HorizonDip` from the eye over the sea) is drawn as `FarHaze` on its bearing ("The far
+  haze", below), for every camera, and the cloud pass traces nothing more than 0.02 rad under the line
+  (`CloudPass.shader`, `CloudsUnderTheHorizon`). The sky's murk, fog and the storm's shield grey toward the far haze on
+  the pixel's bearing, not toward one fog colour. The air's own sum (`Atmosphere`, its brightest at level) reaches down to the world's
+  horizon, not to level (`OverTheHorizon`: from the line to twice the dip over it, the directions are spread over the
+  air's level to twice the dip), so from high up there is no even band of the level sky's colour between level and the
+  horizon line; only the air is spread so: `Atmosphere` asks the air at the spread direction and draws the sun's disc
+  where the sun is, so from a hill or 500 m a setting sun keeps its shape (F26; the moon and stars were never moved); at the line the sky is the far haze's own colour (`FarHaze` is the air at level). Gone with it: the dark fill under the line that the sea was trusted
+  to cover (`_SeaHidesBelow`, `CloudFeature.SeaHidesBelow`, the 0.55 haze since B192, black before), the thin strip
+  under the line drawn only for the sea to copy (B139's `UnderSeaHorizon`, its rain to the horizon, B178's order,
+  B199's clouds in it) and the directions just below level drawn as the sky over it (`OverSeaSeenAt`). A gap in the
+  sea now shows the haze it stands in front of, never a dark or black shape (B178, B192). The pictures with the sea not
+  drawn: `tools/horizon-nosea-views.txt` (`layer=nosea`), `docs/backlog/pictures/F04/`.
+- **Far clouds reach the horizon (F24).** The clouds are marched down to the horizon the eye sees (`Clouds`: nothing
+  under `UnderTheHorizon`, no cut at 60 km or at level), so from the deck and from 500 m alike the cloud layer runs on
+  under eye level to the line, and no cloudless strip or pale band stands between the far cloud and the line. Past the
+  weather map (128 km across round the camera) the clouds take the map's own mean weather (`RegionBeyond`, over a
+  quarter of the map past its edge, the maps' smallest mip), not its edge texels stretched outward into streaks. A
+  far cloud melts (12 to 58 km, at most 0.92) into the lit air on its own bearing and height with the night's glow in
+  it (`behind + NightGlowAt(d)`; `NightGlowAt` in `StarField.hlsl`, shared by the sky's own night), so at night far
+  cloud is the glow's colour, not a black bank. The night's glow reaches the horizon (no fade toward level: under the
+  line the sky is the far haze since F04, which holds the full glow too). Before: at midnight the 2 degrees over the
+  line read 2 to 7 of 255 against the sky's 28 at 10 degrees up; after, 24 to 29 (`docs/backlog/pictures/F24/`).
+- **The far cloud band, drawn cheaply (F28).** Marching every pixel of the band from level to the line through cloud
+  60 to 370 km off cost 9 to 15% of the frame (F24). Past `FarBandFrom` (60 km, where the far cloud has already
+  melted 0.92 into the air) the march takes `FarBandStrides` (10) equal strides to where the ray leaves the cloud
+  layer, each jittered as the near march is, and lights each sample by one look toward the sun
+  (`FarBandSunSamples`, 1) instead of three: fewer, longer steps, not a coarser picture or one kept over frames,
+  because what is left of a far cloud's own light there is 8% of it and the rest is the air behind it on its own
+  bearing, which a stride of tens of kilometres does not streak. The near march is as it was before F24, up to
+  60 km. At night, under a deck on that bearing (`DeckAlong`), a far cloud melts into its own light, not into the
+  glowing air (`FarCloudMeltsInto`: the air and the night's glow where the sky is open, the cloud's own light as the
+  deck closes, by night only): the air under a night deck is lit only as the deck is, so an overcast night has
+  neither a pale glow band at the line nor a dark one, and by day nothing changes.
+- `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
+  under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
+  storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
+  (rays).
+
+## The setting sun under a storm's edge (B138)
+
+When a deck is overhead but the sun's way is clear, the low sun shines in under the deck's edge
+(`SkyCommon.hlsl`, `SunBreaksThrough`): the deck where the camera is (`DeckAt`), times the sun's way clear
+(`1 - DeckTowardSun`, B127's three crossings), times a low sun (from 3.4 degrees below the horizon,
+`BreakSetFrom`, to 17 up, gone by 24, `BreakHighFrom`, `BreakHighTo`), times no great storm's murk
+(`1 - murk / MurkShieldFull`: at a great storm's heart none of it, B123). Fair skies are untouched (no deck
+overhead). Where it is on:
+
+- **The slot** (`Sky.shader`): toward the sun (`TowardSunLobe`, `((1 + cos)/2)^3` of the bearing off the sun's:
+  0.42 at 45 degrees, 0.13 at 90) and where the deck does not go on far along the view (`beyond`, the
+  deck's share in `DeckAlong`'s samples from 6 km out), the sky is not greyed or dimmed under the deck
+  (B127's `DeckGrey`, the haze in front, the gloom's dimming): the clear sunset sky and the sun's disc
+  show under the deck's edge. The cloud pass's air behind the clouds (`UnderDeck`) opens the same way.
+- **The rays**: B127's cut by `DeckTowardSun` lets B68's rays through; nothing new.
+- **The deck lit from below** (`Clouds`): the storm's shading from above (`StormShadeDepth`) is lifted by the
+  break, so the deck near its edge takes the low sun; and its lower third takes a warm light from beneath
+  (`BreakUnderGlow`, 1 times the sun at sea level, fading into the cloud by `exp(-BreakGlowThrough * od)`,
+  0.15, with the cloud toward the sun, by half the clouds' phase).
+- **The haze in front** (`Sky.shader`): over cloud near the sun, the sun's light scattered by the air in
+  front (`BreakHazeInFront` 0.6, a phase of 0.8 scaled to 1 at the sun), times the rays' bands.
+- **The sea** (`Sea.shader`, `SunWayLight`): the sun's light on the water and its glitter take the weather
+  where the sun's line from the water crosses 700 m over the cloud base (`SunWayAbove`, at most 60 km off),
+  with a sun under about 17 degrees and no murk; it only ever brightens (never darker than the weather
+  overhead). So the water under the deck catches the path of light from the gap.
+- `tools/sky-break-views.txt`: a middling storm (0.5) held over the eye in damp air, its edge a few km off,
+  from the raft and the hill at sunset and an hour before, looking up, looking away (B127's grey stays);
+  under a full great storm (the deck everywhere) and a great storm held over the eye (its heart), none.
+  The sea's picture of the sky lags a view in `sky.mjs`, so the closed views come first.
+
+## The air (B166)
+
+One owner of the haze: `Air` (`Scripts/Sea/Air.cs`, plain C#, in the core; `AirTests`) is the air between the eye and
+what it sees, made once a frame by the sky (`Sky.AirHere`, at the end of `ShowFog`) from the weather where the camera
+is: the clear haze (`Air.Clear`, 0.0011, the scene's own), the weather's thickening (`Thickened`: up to 4 times in the
+dark and in rain, its added haze halved since B242, `SeeFurther`), a fog bank's look and density (`SkyFog`, below), the storm's murk, the far air's reach (`ReachIn`:
+60 km in dry air to 18 km in damp since B242, twice B166's) and the colour the haze greys toward (`Grey`, by the fog's look). Under the water the
+water's own colour and density stand in for it (`Air.Under`, from `Underwater.Showing`, `Level`, `Density`).
+
+`AirInPlay` (added to the sky's object at run time, `[DefaultExecutionOrder(1000)]`, late in each frame, in and out of
+Play mode) is the only thing that writes it into the drawing: `_Air` (`Air.hlsl`, below), `RenderSettings.fogColor` (the
+colour every shader greys toward) and `fogDensity` (URP's own fog, for the Lit things only), `_FogLook` and `_StormMurk` (the
+global and the skybox's). Nothing
+else sets them: before B166 three components wrote the fog's density each frame (the sky twice, the fog, the water,
+each keeping and putting back the others' value) and the forest island's far drawer set the far air for the whole game.
+Out of Play mode the Editor's view now takes the same air as play (the thickened haze too), not only while a camera
+draws. `node tools/sky.mjs <folder> <views> --air` writes `air.txt`, the air each view was drawn in to the last bit, to
+compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera (`Sky.heldFog`).
+
+**One model in every shader (B167).** `Shaders/Air.hlsl` (was `FarAir.hlsl`): what is left of a shape at a distance is
+`AirSeen(d) = exp(-d / reach) * exp(-(extra * d)^2)` (`_Air` = 1/reach, extra, where far shapes are drawn nearer, `Reach.DrawnAt`); under the water it is the water's own `exp(-(density * d)^2)`. `Aired` and
+`AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `EarthBent` sinks a far shape by the curve of the
+world (one radius, the pace's dial, B175: `_WorldShape` from `WorldShapes.Now`, read by `WorldBend` and `WorldShell`, also `SkyCommon`'s `Earth`; `islands-and-land.md`, "The world's radius"). Every shader of ours draws by it in place of URP's `MixFog`: bird,
+fish, grass, the ground, reef, spray, footprints, smoke, the fog wall, the sea, the far island, its cap, its rain and the
+forest's trees. URP's Lit things (the boats, the players, the palms, the village) still take URP's fog, its density
+matched to the air at `Air.LitMatchedAt` (1.5 km: `sqrt(1/(reach * 1500) + extra^2)`, within 0.05 of the air to 2 km;
+`AirTests`), so the palms between 1 and 2 km of the home island are no longer paler than its ground. Rain and fog hide a
+shape as the scene's fog did (within 0.04 of it, `AirTests`); the sky's own murk and fog (`Sky.shader`) are as they were.
+`Air.Seen(d)` is the same model in C#. Since B168 every island has a far shape (`FarShapes`, `islands-and-land.md` "How
+far things are drawn"), drawn until the air leaves less than 1/255 of it (`Reach.AirSeenTo`); B167's fade-out of the
+islands with none is gone.
+
+## The far haze (F02, D20)
+
+**One colour for the far distance on each bearing.** `FarHaze` (`Scripts/Sea/FarHaze.cs`, plain C#, in the core;
+`FarHazeTests`) is the sky's own colour at the horizon without its clouds, sun disc, moon or stars, on a ring of
+`FarHaze.Ways` (128) bearings: the air marched toward the sun (`Atmosphere.Sky`, in the core since F02, its textures in
+`AtmosphereTables.cs`), the low sun's warmth, the night's glow, the gloom where the eye is, the cloud deck along the
+bearing (`FarHaze.Along`: the sky shader's `DeckAlong`, sampled from the weather where it is, `Sky.DeckAt`) and the haze
+under it, the storm's murk and the fog's greying toward the weather's grey (the old fog colour's sum, greyed by the
+fog's look). `Sky.FarHazeLit` marches the air and the deck every half second with the sky's other air (`Sky.Air`);
+`Sky.FarHazeNow` fills the ring each frame. `AirInPlay` writes it with the rest of the air as `_FarHaze` (under the
+water every bearing is the water's colour), and the ring's mean is the scene's fog colour (`Air.Hazed`,
+`RenderSettings.fogColor`, so `unity_FogColor` is `FarHaze.Mean`): the one colour URP's Lit things and `Aired` haze
+toward. `Air.hlsl`'s `FarHaze(direction)` reads the ring as `FarHaze.At` does (`FarHazeShaderTests`, the shaders against
+the core at 256 bearings), and `AiredToward(colour, place)` hazes toward it. Since F02 the far islands and their cap,
+the forest's far rain and the fog wall (its grey from the haze behind it, `_FogWallBright`) ask it. `FarHazeTests`: the
+ring, between its bearings, is the sky's own sum 0.06 degrees over the horizon within 2 of 255 a channel at 16
+bearings and 8 hours in fair, grey and storm-edge weather (64 bearings left 5 of 255 by the setting sun). Lint
+(`tools/lib/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`; `Sea.shader` (until F06) is
+a warning.
+
+## Fog as it looks (B66)
+
+`SkyFog.cs` (the sky's part), drawn from how far the weather says you see
+where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
+
+- **Since B242 (the user: "way too much fog"):** clear and grey days and a storm's dark see twice as far (a dark
+  shape half lost at 41 km on a dry clear day, 12.5 km on a damp grey one, 457 m in a storm's dark and rain, against
+  21 km, 6.2 km and 229 m before); a fog's haze and edges are drawn from twice the clear air's distance
+  (`Fog.DrawnSee`, `DrawnFurther`): its haze sign half loses a shape at about 1 km, not 400 m; half way in at 353 m,
+  not 212; its thickest is still `fogSee`. A fog's edge is thinner (`Fog.Rim` 300 m, was 100), and a fog site
+  within the home waters (`homeKm` and half `homeFadeKm`) rests every other period (`Fog.RestsNearHome`: the village
+  0.45 of the set rate, was about 0.8). `SeeFarTests` (core) keeps the old model beside the new;
+  `tools/see-far-views.txt` the pictures.
+- **How thick:** the fog's share (`Sky.ShareOf`: 0 in clear air, 1 at
+  `fogSee`, on B60's log scale) is followed over half a second, and its look
+  is the share to the power 1.5 (`LookOf`; the haze's 3 km share of 0.35
+  draws 0.2). The distance drawn (`SeenAt`, `FogSeen`) goes from the clear
+  air's own (the scene's haze, 1.6 km) to `fogSee` along the same log scale,
+  and the scene's fog (exponential squared) is set so a dark shape's
+  contrast falls to 5% there (`Told`, 1.73 over the distance). The scene's
+  fog is the larger of that and the weather's own haze (rain, dark).
+- **Its colour:** the scene's fog colour goes toward a flat grey of the same
+  brightness as the look grows; the sun's light is cut by the fog over it,
+  `exp(-depth / sin(sun's height))` with `depth` `SkyDepthInFog` (3) times
+  the look cubed (`SunThroughFog`), so by day the light is flat and comes
+  from the grey sky.
+- **The sky** (`Sky.shader`) is mixed toward the fog's colour by the same
+  depth along the view (`_FogLook.z`), so the sky closes over in fog, its
+  horizon softens in the haze, and the sun shows as a pale disc. In clear air
+  the depth is 0 and nothing changes.
+- **What is lost as a shape:** the flames' specks (`Flame.shader`), the smoke
+  (`Smoke.shader`) and a fire's light on the water (`Sea.shader`) fade with
+  the fog's added density (`_FogLook.y`, `FogAdded`: the part above the clear
+  air's, so nothing changes out of fog).
+- **Lights glow** (`Village`): the fire's glow (`GlowThrough`, `GlowAt`:
+  the look times `exp(-distance / (GlowReach * FogSeen))`, `GlowReach` 2.5)
+  is drawn round it as a blur `GlowWide` (0.08) of the distance across, and
+  so is each burning torch's (half as bright, 0.6 as wide). The glow's
+  material (`_FogThrough` 1) is not faded with the shapes.
+- **The grey wall** (`FogWall`, `Boat/Fog Wall`): while a haze is up where
+  the camera is (`Sky.BankHere.haze`), 32 ways round it are each searched
+  out to 1.2 km for fog (`Fog.At`, two ways a frame), and a band 80 m high
+  stands on the water where the fog first reaches 0.5, in a grey a little
+  darker than the fog's (`WallBright`), hazed by half the scene's fog
+  (`WallHazed`), with ragged tops. It fades as the fog closes in round the
+  camera (by the look). `Sky.WallAt(way, out far)` reads it.
+- **Bench views** (`BenchViews`): `fog-sea`, `fog-island` and `fog-night`
+  hold a fog at its thickest (`Sky.heldFog`).
+- `node tools/fog.mjs tell`: a fog brought over the raft and held at its
+  thickest; a dark post on the sea at 20 to 200 m, its contrast against the
+  fog beside it, and where it is told (5%) against the setting.
+  `fog.mjs glow`: the raft set 40 to 320 m out from the village's fire, lit,
+  and how much brighter the glow is than the fog round it.
+  `fog.mjs shots <folder>`: the grey wall coming, the village and the sun in
+  it, the fire through it at night.
+
+## The Editor's view out of Play mode (B58)
+
+It draws as the game does. Out of Play mode nothing ticks but when the scene
+changes, so these are set up for each Game or Scene view camera as it is drawn
+(`RenderPipelineManager.beginCameraRendering`, edit mode only):
+
+- the sea's mesh and waves follow that camera (`Sea.DrawnFor`), with the wind
+  the weather gives there (`Sky.WeatherAsPlayed`) and the remembered sea;
+- the nearest island's depths to it (`Islands.DrawnFor`);
+- the sun turned, coloured and dimmed and the haze thickened as in play, for
+  that draw only and put back after it (`Sky.ShowAsPlayed`, `PutBack`), so
+  nothing in the scene file changes;
+- the ambient light from `DynamicGI.UpdateEnvironment` and a hidden sky probe
+  like play's, redrawn every 5 s of the Editor's clock
+  (`Sky.EnvironmentAsPlayed`);
+- the cloud shadows, worked out once every 5 s of the Editor's clock (reading
+  them back from the graphics card asks the Editor for another update, so
+  doing it at every update made an idle Editor draw without end), and the
+  clouds traced 32 times a draw as play's history would build them
+  (`CloudFeature`).
+
+The sky probe needs the realtime reflection probes on, and turning them on
+marks the quality settings changed. `Sky` turns them on once and leaves them
+on (Play mode does too) and clears the mark then; `Editor/SkyBeforeBuild`
+clears it again before a build, so a build does not rewrite
+`ProjectSettings/QualitySettings.asset`. An idle Editor out of Play mode draws
+no frames. `tools/editview.mjs` fails now and then on its first run after a
+recompile (blocky clouds, the sea without its sky): run it again.
+
+## Gotchas
+
+- **`Sky.mat` no longer drifts** (T27): the sky sets `_CirrusCover` on it every frame, and a scene rebuild saved
+  that (0.3 in place of 0.85); `Editor/SkyMaterialKept.cs` puts the file's own value back before it is saved.
+- **A shader array keeps its first size:** Unity fixes a global array's
+  length the first time it is set, until the Editor restarts (a warning in the
+  console, "exceeds previous array size"). After growing one, rename it.
+- **A shader that will not compile draws magenta** and says nothing in the
+  console: ask `ShaderUtil.GetShaderMessages`.
+
+## Checks
+
+- `node tools/sky.mjs <folder> [views file] [--keep]` (Play mode stopped when done unless `--keep`, T09; a view with no `world=` drawn at the radius a new game gets, `WorldShapes.NewGameKm`, 2,000 km since F01, T27): the only way to judge
+  clouds. It reimports the sky shaders (printing their errors), starts Play
+  mode, fixes `GameClock.Source` and `Sky.hour` for each view of
+  `tools/sky-views.txt`, waits 90 frames for the kept clouds to settle and
+  captures the Game view. Compare its sheet before and after a change.
+  A view's weather can be a storm held exactly so far off on a bearing from
+  the camera, at its height (`storm=<km>@<bearing>:<size>` among the fields,
+  `Storms.Hold(..., there: true)`, the storm sites moved with it):
+  `tools/sky-storm-views.txt` (B122). A flash can be held too
+  (`flash=<km>@<bearing>`, `bolt=`, `flash=off`; `tools/sky-flash-views.txt`, B126).
+  `tools/sky-dawn-views.txt` holds the rays' views (B62): three mornings at
+  sunrise and sunset with an altocumulus field, one looking away from the
+  sun, the start's cirrus at sunset, and three at noon.
+  `tools/sky-rays-views.txt` (B68): the first of those mornings from 10 km
+  west, the field between the eye and the sun, at 2 degrees below the
+  horizon and 2, 5 and 10 up, the second morning, looking away, under the
+  field itself, and two at noon; and (B70) a sky full of cloud (`full-*`:
+  the damp air's cumulus all round, the field above and toward the sun, a
+  high veil and cirrus) at 2 below, 2, 5 and 10 up. sky.mjs leaves Play
+  mode running unless given `--stop`: stop it before a bench, or the bench
+  is slowed.
+- Clouds that jump (B129): film a still view with the clock stepped one
+  physics step a frame, every frame, and measure the change from frame to
+  frame over the sky, the worst 24-pixel patch of a 480 by 270 picture
+  against its median; a step every 0.5 s of game time means the bakes. A
+  bird or the village smoke in the view makes peaks of its own; lightning
+  makes the biggest (keep it off: `Lightning` disabled, `_FlashColor` 0).
+- `node tools/storm.mjs glow <folder> [--hours 15,21]`: how much a flash
+  brightens the sky (B78). Lightning off and the clock held, a flash set by
+  hand at full light 3 km off in the forced storm, and at the middle of a
+  storm held 20 km off over the open sea; for each, looking away from it,
+  toward it and up, the mean of the picture's top 45% (the sky) and of its
+  lowest band, 3 to 8 degrees up (the far sky), unlit, lit and unlit
+  again (the last says the noise), and the pictures.
+- `node tools/editview.mjs <folder> [--clock 600]`: opens the scene afresh
+  with the clock held, takes the Game view from the scene's camera
+  (`edit.png`), then the same camera, clock and hour in Play mode twice, 30
+  frames apart (`play-1.png`, `play-2.png`, the boats and the fires' smoke
+  hidden), and prints how far the clouds and the sea's colour differ and the
+  drawn sea's highest point in view against the waves' highest crest.

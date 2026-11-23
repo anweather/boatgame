@@ -1,0 +1,184 @@
+// The clouds traced at low resolution and kept from frame to frame (CloudFeature; the technique is the
+// shipped one, reports/Realistic sky and weather.md, phase 2):
+//   0 Trace: march the clouds and the rain for each texel of a half-resolution view, starting each
+//     march at a different offset every frame (an animated interleaved-gradient pattern: fixed, not
+//     random, so it doesn't break D2);
+//   1 Resolve: blend the new trace into what was kept, found where it was last frame by the camera's
+//     turning alone (the sky is at infinity), clamped to the new frame's neighbourhood so moving clouds
+//     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
+//     The rays at sunrise and sunset go to a second picture, blurred and kept over more frames.
+Shader "Hidden/Boat/Cloud Pass"
+{
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" }
+        Cull Off
+        ZWrite Off
+        ZTest Always
+
+        HLSLINCLUDE
+        #pragma target 3.5
+        #include "SkyCommon.hlsl"
+
+        struct Varyings
+        {
+            float4 positionCS : SV_POSITION;
+            float2 uv : TEXCOORD0;
+        };
+
+        Varyings Vert(uint id : SV_VertexID)
+        {
+            Varyings o;
+            o.positionCS = GetFullScreenTriangleVertexPosition(id);
+            o.uv = GetFullScreenTriangleTexCoord(id);
+            return o;
+        }
+
+        float _CloudFrame;
+        float4 _CloudTexel;   // the kept picture: 1 / width, 1 / height, width, height
+        float4 _CloudSparse;  // which pixel of each block is traced this frame (x, y), and the block's side (1: every pixel)
+
+        // The traced picture's size (a block of the kept picture's pixels to each of its own).
+        float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
+        ENDHLSL
+
+        Pass
+        {
+            Name "Trace"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Trace
+
+            struct Traced
+            {
+                float4 clouds : SV_Target0;
+                float rays : SV_Target1;
+            };
+
+            static const float CloudsUnderTheHorizon = 0.02;
+
+            Traced Trace(Varyings i)
+            {
+                Traced o;
+                // The pixel of the kept picture this one is traced for: this frame's one of its block.
+                float2 whole = floor(i.uv * TracedSize()) * _CloudSparse.z + _CloudSparse.xy;
+                float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
+                o.clouds = float4(0.0, 0.0, 0.0, 1.0);
+                o.rays = 1.0;
+                if (UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0))) return o;
+                float3 sun = normalize(_SunDirection);
+                // Jimenez's interleaved gradient noise, moved on each frame.
+                float2 pixel = whole + 0.5 + _CloudFrame * 5.588238;
+                float jitter = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
+                float3 air = UnderDeck(d, Atmosphere(d, sun), sun);
+                o.clouds = CloudsAndRain(d, sun, whole + 0.5, jitter, air);
+                o.rays = RaysShade(d, sun, jitter, air);
+                return o;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Resolve"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Resolve
+
+            TEXTURE2D(_CloudTraced); SAMPLER(sampler_CloudTraced);
+            TEXTURE2D(_CloudHistory); SAMPLER(sampler_CloudHistory);
+            TEXTURE2D(_CloudRaysTraced); SAMPLER(sampler_CloudRaysTraced);
+            TEXTURE2D(_CloudRaysHistory); SAMPLER(sampler_CloudRaysHistory);
+            float _CloudBlend;    // how much of the new frame goes in
+            float _CloudRaysBlend;
+            float _CloudHistoryValid;
+
+            struct Resolved
+            {
+                float4 clouds : SV_Target0;
+                float rays : SV_Target1;
+            };
+
+            float RaysNow(float2 at, float2 size)
+            {
+                float sum = 0.0, weight = 0.0;
+                [unroll] for (int y = -1; y <= 1; y++)
+                [unroll] for (int x = -1; x <= 1; x++)
+                {
+                    float w = (2.0 - abs(x)) * (2.0 - abs(y));
+                    sum += w * SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, (at + float2(x, y)) / size, 0).r;
+                    weight += w;
+                }
+                return sum / weight;
+            }
+
+            Resolved Resolve(Varyings i)
+            {
+                Resolved o;
+                // This pixel's block in the traced picture, and whether this frame traced this very pixel.
+                float2 size = TracedSize();
+                float2 pixel = floor(i.uv * _CloudTexel.zw);
+                float2 block = floor(pixel / _CloudSparse.z);
+                bool traced = all(abs(pixel - block * _CloudSparse.z - _CloudSparse.xy) < 0.5);
+                float2 smooth = (pixel - _CloudSparse.xy) / _CloudSparse.z + 0.5;
+                float4 now = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5) / size, 0);
+                // (Where there is nothing kept to go by: the traced picture, smoothed up to size.)
+                float4 rough = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, smooth / size, 0);
+                float rays = RaysNow(smooth, size);
+                o.clouds = rough;
+                o.rays = rays;
+                if (_CloudHistoryValid < 0.5) return o;
+                bool inside;
+                float2 before = ViewUV(ViewDirection(i.uv), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
+                if (!inside) return o;
+                // The new frame's neighbourhood: the kept value may not leave it.
+                float4 lo = now, hi = now;
+                [unroll] for (int y = -1; y <= 1; y++)
+                [unroll] for (int x = -1; x <= 1; x++)
+                {
+                    float4 n = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5 + float2(x, y)) / size, 0);
+                    lo = min(lo, n);
+                    hi = max(hi, n);
+                }
+                float4 kept = clamp(SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), lo, hi);
+                float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
+                // Traced anew this frame: some of the new goes in. Not its turn: it keeps what it had.
+                o.clouds = traced ? lerp(kept, now, _CloudBlend) : kept;
+                o.rays = traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
+                return o;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            // The clouds' shadows from above (Sky.cs): for each place round the view, how much of the sun
+            // gets through the clouds between it and the sun.
+            Name "Shadow"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Shadow
+
+            float4 _CloudShadowRect; // corner x, z; 1 / side
+
+            float4 Shadow(Varyings i) : SV_Target
+            {
+                float3 sun = normalize(_SunDirection);
+                if (sun.y < 0.06) return 1.0;
+                float3 p = float3(_CloudShadowRect.x + i.uv.x / _CloudShadowRect.z, 2.0, _CloudShadowRect.y + i.uv.y / _CloudShadowRect.z);
+                // Up the sun's ray through the cloud layer: close steps low down, where most cloud is.
+                float depth = 0.0, height = _CloudBase + 80.0, step = 260.0;
+                for (int j = 0; j < 7; j++)
+                {
+                    float l, s;
+                    depth += Density(p + sun * ((height - p.y) / sun.y), -1.0, l, s) * step / sun.y;
+                    height += step;
+                    step *= 1.55;
+                }
+                // (Never quite black: the light that comes round and through a cloud.)
+                return max(exp(-depth * _CloudDensity * 0.45), 0.2);
+            }
+            ENDHLSL
+        }
+    }
+}

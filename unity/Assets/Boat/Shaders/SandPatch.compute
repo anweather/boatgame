@@ -1,0 +1,193 @@
+// Soft sand (SandPatch.cs, SandPatchPlan, B209): the live square of sand round a player, each texel how far the sand stands above (or below) the beach's own ground and that ground's height. Shift moves the square with the player, keeping what stays inside it and taking the rest from the lasting squares behind; Keep writes the square into a lasting square; Stamp presses one touch into it; Settle lets any slope steeper than sand stands slump (Settle into the next, then Copy back); Wash smooths what the sea stands on back toward the beach.
+#pragma kernel Shift
+#pragma kernel Keep
+#pragma kernel Stamp
+#pragma kernel Settle
+#pragma kernel Copy
+#pragma kernel Wash
+
+Texture2D<float2> _Prev;
+RWTexture2D<float2> _Next;
+RWTexture2D<float2> _Patch;
+Texture2D<float2> _PatchIn;
+SamplerState sampler_LinearClamp;
+
+Texture2D<float4> _Bed;
+float4 _BedRect;
+float _SeaLevel;
+
+float4 _Window;
+int4 _Moved;
+
+Texture2D<float> _Tile00, _Tile10, _Tile01, _Tile11;
+float4 _TilesAt;
+float4 _TileKept;
+
+RWTexture2D<float> _TileOut;
+float4 _TileRect;
+
+float4 _StampA, _StampB, _StampC;
+int4 _From;
+
+float _Talus, _Flow, _Smooth;
+Texture2D<float> _WetSand;
+float4 _WetRect;
+
+float GroundAt(float2 world)
+{
+    if (_BedRect.w < 0.5) return -100.0;
+    float2 uv = (world - _BedRect.xy) * _BedRect.z;
+    if (any(uv < 0.0) || any(uv > 1.0)) return -100.0;
+    uint w, h;
+    _Bed.GetDimensions(w, h);
+    float2 g = uv * float2(w, h) - 0.5;
+    int2 i = clamp((int2)floor(g), int2(0, 0), int2(w, h) - 2);
+    float2 f = saturate(g - i);
+    float a = _Bed.Load(int3(i, 0)).x, b = _Bed.Load(int3(i + int2(1, 0), 0)).x;
+    float c = _Bed.Load(int3(i + int2(0, 1), 0)).x, d = _Bed.Load(int3(i + int2(1, 1), 0)).x;
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
+float2 WorldOf(uint2 id)
+{
+    return _Window.xy + (id + 0.5) * _Window.z;
+}
+
+float LastingAt(float2 world, float ground)
+{
+    float2 inTiles = (world - _TilesAt.xy) / _TilesAt.z;
+    float2 uv = frac(inTiles);
+    int2 which = clamp((int2)floor(inTiles), int2(0, 0), int2(1, 1));
+    float kept = which.x == 0 ? (which.y == 0 ? _TileKept.x : _TileKept.z) : (which.y == 0 ? _TileKept.y : _TileKept.w);
+    float d;
+    if (which.x == 0 && which.y == 0) d = _Tile00.SampleLevel(sampler_LinearClamp, uv, 0);
+    else if (which.x == 1 && which.y == 0) d = _Tile10.SampleLevel(sampler_LinearClamp, uv, 0);
+    else if (which.x == 0) d = _Tile01.SampleLevel(sampler_LinearClamp, uv, 0);
+    else d = _Tile11.SampleLevel(sampler_LinearClamp, uv, 0);
+    return ground < _SeaLevel + 1.0 ? d * kept : d;
+}
+
+[numthreads(8, 8, 1)]
+void Shift(uint3 id : SV_DispatchThreadID)
+{
+    int n = (int)_Window.w;
+    if ((int)id.x >= n || (int)id.y >= n) return;
+    int2 from = (int2)id.xy + _Moved.xy;
+    bool kept = _Moved.z > 0 && from.x >= 0 && from.y >= 0 && from.x < n && from.y < n;
+    float2 world = WorldOf(id.xy);
+    float ground = GroundAt(world);
+    _Next[id.xy] = float2(kept ? _Prev[from].x : LastingAt(world, ground), ground);
+}
+
+[numthreads(8, 8, 1)]
+void Keep(uint3 id : SV_DispatchThreadID)
+{
+    float2 world = _TileRect.xy + (id.xy + 0.5) * _TileRect.z;
+    float2 uv = (world - _Window.xy) / (_Window.z * _Window.w);
+    float margin = 2.0 / _Window.w;
+    if (any(uv < margin) || any(uv > 1.0 - margin)) return;
+    float2 o = float2(0.75, 0.75) / _Window.w;
+    float d = _PatchIn.SampleLevel(sampler_LinearClamp, uv + float2(o.x, o.y), 0).x + _PatchIn.SampleLevel(sampler_LinearClamp, uv + float2(-o.x, o.y), 0).x
+        + _PatchIn.SampleLevel(sampler_LinearClamp, uv + float2(o.x, -o.y), 0).x + _PatchIn.SampleLevel(sampler_LinearClamp, uv - o, 0).x;
+    _TileOut[id.xy] = d * 0.25;
+}
+
+float Bowl(float radius, float r)
+{
+    float t = saturate(r / max(radius, 1e-4));
+    float u = 1.0 - t * t;
+    return u * u;
+}
+
+float Mound(float height, float r)
+{
+    return height > 0.0 ? height * Bowl(0.3 + height * 1.4, r) : 0.0;
+}
+
+[numthreads(8, 8, 1)]
+void Stamp(uint3 id : SV_DispatchThreadID)
+{
+    int2 at = _From.xy + (int2)id.xy;
+    int n = (int)_Window.w;
+    if (at.x < 0 || at.y < 0 || at.x >= n || at.y >= n || (int)id.x >= _From.z || (int)id.y >= _From.z) return;
+    float2 world = WorldOf((uint2)at);
+    float2 here = _Patch[at];
+    float2 d = world - _StampA.xy;
+    float r = length(d);
+    int kind = (int)_StampB.z;
+    float radius = _StampA.z;
+    if (kind == 0)
+    {
+        float2 way = _StampB.xy;
+        float2 side = float2(-way.y, way.x);
+        float2 local = float2(dot(d, side) - (_StampB.w > 0.5 ? 0.012 : -0.012), dot(d, way));
+        float e = length(local / float2(0.055, 0.135));
+        float pressed = smoothstep(1.0, 0.55, e) * (0.75 + 0.25 * smoothstep(0.2, 0.9, abs(local.y) / 0.135));
+        float rim = smoothstep(1.0, 1.12, e) * smoothstep(1.45, 1.12, e);
+        here.x += _StampA.w * (rim * _StampC.x - pressed);
+    }
+    else if (kind == 1) here.x -= _StampA.w * Bowl(radius, r);
+    else if (kind == 2) here.x += Mound(_StampA.w, r) - Mound(_StampB.x, r);
+    else if (kind == 4)
+    {
+        float facing = r > 1e-4 ? max(dot(d / r, _StampB.xy), 0.0) : 0.0;
+        here.x -= _StampA.w * Bowl(0.3, abs(r - radius)) * (0.05 + 0.95 * facing * facing);
+    }
+    else if (kind == 3)
+    {
+        float2 way = _StampB.xy;
+        float across = abs(dot(d, float2(-way.y, way.x)));
+        float along = abs(dot(d, way));
+        float w = smoothstep(radius, radius * 0.4, across) * smoothstep(radius * 2.0, radius, along);
+        float top = here.x + here.y;
+        float cut = max(top - _StampA.w, 0.0) * w;
+        here.x -= cut;
+    }
+    _Patch[at] = here;
+}
+
+float Over(float2 a, float2 b)
+{
+    float drop = (b.x + b.y) - (a.x + a.y);
+    float holds = max(_Talus, abs(b.y - a.y) + 0.002);
+    return max(drop - holds, 0.0);
+}
+
+[numthreads(8, 8, 1)]
+void Settle(uint3 id : SV_DispatchThreadID)
+{
+    int2 at = _From.xy + (int2)id.xy;
+    int n = (int)_Window.w;
+    if (at.x < 1 || at.y < 1 || at.x >= n - 1 || at.y >= n - 1 || (int)id.x >= _From.z || (int)id.y >= _From.w) return;
+    float2 c = _Prev[at];
+    float2 l = _Prev[at + int2(-1, 0)], r = _Prev[at + int2(1, 0)], dn = _Prev[at + int2(0, -1)], up = _Prev[at + int2(0, 1)];
+    float gain = Over(c, l) + Over(c, r) + Over(c, dn) + Over(c, up);
+    float loss = Over(l, c) + Over(r, c) + Over(dn, c) + Over(up, c);
+    c.x += _Flow * (gain - loss);
+    _Next[at] = c;
+}
+
+[numthreads(8, 8, 1)]
+void Copy(uint3 id : SV_DispatchThreadID)
+{
+    int2 at = _From.xy + (int2)id.xy;
+    int n = (int)_Window.w;
+    if (at.x < 0 || at.y < 0 || at.x >= n || at.y >= n || (int)id.x >= _From.z || (int)id.y >= _From.w) return;
+    _Patch[at] = _PatchIn[at];
+}
+
+[numthreads(8, 8, 1)]
+void Wash(uint3 id : SV_DispatchThreadID)
+{
+    int n = (int)_Window.w;
+    if ((int)id.x >= n || (int)id.y >= n) return;
+    float2 here = _Patch[id.xy];
+    if (abs(here.x) < 1e-5) return;
+    if (_WetRect.w < 0.5) return;
+    float2 uv = (WorldOf(id.xy) - _WetRect.xy) * _WetRect.z;
+    if (any(uv < 0.0) || any(uv > 1.0)) return;
+    float since = _WetSand.SampleLevel(sampler_LinearClamp, uv, 0);
+    if (since < 0.0 || since > 0.35) return;
+    here.x *= _Smooth;
+    _Patch[id.xy] = here;
+}

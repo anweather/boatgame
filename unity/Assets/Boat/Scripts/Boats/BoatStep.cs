@@ -1,0 +1,161 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A boat's physics step as plain C# (T15): the crew's hands on the tiller, the oars, the buckets and the anchor's line; the bilge, the oars, the rudder, the anchor, the mooring line, the motor and the sail pushing its body in that order; how long it has flown and how hard it has landed; the mast's strain. Boat runs it in the game each physics step, and the core runs it on a plain body.
+public sealed class BoatStep
+{
+    public readonly Sail Sail;
+    public readonly Sail[] Sails;
+    public readonly Oars Oars;
+    public readonly Motor Motor;
+    public readonly Anchor Anchor;
+    public readonly Rudder Rudder;
+    public readonly Bilge Bilge;
+    public readonly List<ICrew> Crew;
+
+    public IBody body;
+    public bool MastBroken { get; private set; }
+    public float MastStrain { get; private set; }
+    public float MastStrength;
+    public float Flying { get; private set; }
+    public float LongestFlight { get; private set; }
+    public float TimeFlying { get; private set; }
+    public float Slam { get; private set; }
+    public float HardestSlam { get; private set; }
+
+    public bool tied;
+    public Vector3 post;
+    public float tieLength;
+    public Vector3 painterCleat;
+
+    readonly HullWater hull;
+    readonly System.Func<Vector3, float> seaHeightAt;
+    readonly System.Func<Vector2, float> bedAt;
+    readonly System.Func<Vector3, Vector3> windAt;
+    readonly System.Func<Vector3, float> depthAt;
+    float mastLoad;
+
+    public BoatStep(BoatDesign d, float sailArea, HullWater hull, List<ICrew> crew, IBody body,
+        System.Func<Vector3, float> seaHeightAt, System.Func<Vector2, float> bedAt, System.Func<Vector3, Vector3> windAt)
+    {
+        this.hull = hull;
+        this.body = body;
+        this.seaHeightAt = seaHeightAt;
+        this.bedAt = bedAt;
+        this.windAt = windAt;
+        depthAt = at => seaHeightAt(at) - bedAt(new Vector2(at.x, at.z));
+        Crew = crew;
+        Bilge = new Bilge(d, hull);
+        Sails = new Sail[Mathf.Max(1, d.masts)];
+        for (int m = 0; m < Sails.Length; m++)
+        {
+            Sails[m] = new Sail(d);
+            Sails[m].area = sailArea / Sails.Length;
+            Sails[m].forward = d.mastForward + MastOffset(d, m);
+        }
+        Sail = Sails[0];
+        MastStrength = d.MastStrength;
+        Oars = new Oars(d);
+        Motor = new Motor(d);
+        Anchor = new Anchor();
+        Rudder = new Rudder(d);
+    }
+
+    public static float WaterlineOf(BoatDesign d) => -d.depth * 0.5f;
+
+    public static float MastOffset(BoatDesign d, int m) => m == 0 ? 0f : (m % 2 == 1 ? 1f : -1f) * ((m + 1) / 2) * d.mastSpread;
+
+    public void SetAll(float set)
+    {
+        foreach (var s in Sails) s.set = set;
+    }
+
+    public void Fly(bool clear, float slam, float dt)
+    {
+        Flying = clear ? Flying + dt : 0f;
+        if (clear) TimeFlying += dt;
+        LongestFlight = Mathf.Max(LongestFlight, Flying);
+        Slam = slam / (body.Mass * 9.81f);
+        HardestSlam = Mathf.Max(HardestSlam, Slam);
+    }
+
+    public bool Step(BoatDesign design, float row, float throttle, float steer, int bailing, bool manned, float dt)
+    {
+        float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
+        bool held = false;
+        int buckets = 0;
+        float anchoring = 0f;
+        foreach (var s in Crew)
+        {
+            anchoring += s.Anchoring;
+            if (s.HasTiller) { held = true; tiller += s.Steer; lever = s.Throttle; }
+            portHands += s.OarPort;
+            starboardHands += s.OarStarboard;
+            if (s.Bailing) buckets++;
+        }
+        float perSide = Mathf.Max(1f, design.rowers * 0.5f);
+
+        if (held) Rudder.Turn(tiller, dt);
+        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(Rudder.set + steer * Rudder.Most, -Rudder.Most, Rudder.Most), 90f * dt);
+        Oars.port = Mathf.Clamp(row + steer * 0.6f + portHands / perSide, -1f, 1f);
+        Oars.starboard = Mathf.Clamp(row - steer * 0.6f + starboardHands / perSide, -1f, 1f);
+        if (Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && body.Velocity.magnitude < 0.6f)
+        {
+            Oars.port = steer * 0.7f;
+            Oars.starboard = -steer * 0.7f;
+        }
+
+        Bilge.bailers = bailing + buckets;
+        Bilge.Step(body, hull, dt);
+        Oars.Apply(body, WaterlineOf(design), dt, depthAt);
+        Rudder.Apply(body, hull.WaterVelocity);
+        Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
+        Moor();
+        Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
+        Motor.Apply(body, seaHeightAt, Rudder.angle);
+        var wind = windAt(body.Position);
+        float pushed = 0f;
+        foreach (var s in Sails)
+        {
+            s.Spilled = !manned;
+            s.Apply(body, wind, dt);
+            pushed = Mathf.Max(pushed, s.Force.magnitude);
+        }
+
+        float bending = MastBroken ? 0f : pushed * design.MastArm;
+        mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
+        MastStrain = MastStrength > 0f ? mastLoad / MastStrength : 0f;
+        return !MastBroken && MastStrain >= 1f;
+    }
+
+    void Moor()
+    {
+        if (!tied) return;
+        var at = body.TransformPoint(painterCleat);
+        var to = post - at;
+        float far = to.magnitude;
+        if (far <= tieLength || far < 1e-3f) return;
+        var along = to / far;
+        float k = body.Mass * 6f, c = body.Mass * 3.5f;
+        float pull = Mathf.Max(0f, k * (far - tieLength) - c * Vector3.Dot(body.GetPointVelocity(at), along));
+        body.AddForceAtPosition(along * pull, at);
+    }
+
+    public void BreakMast()
+    {
+        MastBroken = true;
+        foreach (var s in Sails) s.area = 0f;
+        mastLoad = 0f;
+    }
+
+    public void StepMast(float area)
+    {
+        MastBroken = false;
+        foreach (var s in Sails)
+        {
+            s.area = area / Sails.Length;
+            s.set = 0f;
+        }
+        mastLoad = 0f;
+    }
+}
