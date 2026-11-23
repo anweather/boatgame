@@ -89,7 +89,7 @@ export function goldenHeadline(golden) {
 export function summaryLine(n, out) {
   const f = failures(n);
   const failedGuards = n.guards.filter((g) => !g.pass).map((g) => g.name);
-  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; ${goldenHeadline(n.golden)}; two players ${Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : (n.unmeasured ?? []).length ? `NOT measured in ${n.unmeasured.length} views` : n.steps.bench && n.steps.bench.code !== 0 ? 'NOT held: the bench failed' : n.lines ? 'held to its lines' : 'held against last night (no kept lines)'}; ${path.join(out, 'index.html')}`;
+  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; ${goldenHeadline(n.golden)}; two players ${!Object.keys(n.net).length ? 'not run' : Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${!n.steps.bench && !Object.keys(n.bench).length ? 'not measured' : n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : (n.unmeasured ?? []).length ? `NOT measured in ${n.unmeasured.length} views` : n.steps.bench && n.steps.bench.code !== 0 ? 'NOT held: the bench failed' : n.lines ? 'held to its lines' : 'held against last night (no kept lines)'}; ${path.join(out, 'index.html')}`;
 }
 
 function video(src) {

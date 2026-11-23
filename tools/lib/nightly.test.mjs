@@ -97,3 +97,10 @@ test('after a batch: each check that fails is bisected from where it last passed
   assert.match(bisectHtml(plans, (b) => (b ? '3' : 'all')), /never here/);
   assert.equal(bisectHtml([], () => ''), '<p>Nothing to bisect.</p>');
 });
+
+test('a run that left out two players and the frame rate says so, not that they passed', () => {
+  const n = { night: 'n', tip: 'abcdef0', minutes: 3, guards: [{ name: 'tied', pass: true }], golden: [], net: {}, bench: {}, drops: [], unmeasured: [], errors: [], stops: [], steps: { guards: { code: 0 } }, lines: { views: { a: 1 } } };
+  const line = summaryLine(n, 'out');
+  assert.match(line, /two players not run/);
+  assert.match(line, /frame rate not measured/);
+});

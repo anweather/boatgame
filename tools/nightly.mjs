@@ -37,7 +37,7 @@ const night = flag('--night', null) ?? nightOf(started, (n) => existsSync(path.j
 const out = path.join(home, night);
 const lastFile = path.join(home, 'last.json');
 const summary = path.join(home, 'summary.md');
-const runningFile = path.join(home, 'after-batch.running');
+const runningFile = path.join(home, 'clone.running');
 const passesFile = path.join(home, 'passes.json');
 mkdirSync(args.includes('--prepare') ? home : out, { recursive: true });
 const logFile = args.includes('--prepare') ? path.join(home, 'prepare.log') : path.join(out, 'nightly.log');
@@ -122,18 +122,25 @@ async function main() {
       say('no changes since the last night (but in docs/): skipped');
       return 0;
     }
+    const other = runningNow();
+    if (other) {
+      appendFileSync(summary, `- ${night}: skipped: a run is already in the clone (pid ${other.pid}, since ${other.started})\n`);
+      say(`skipped: a run is already in the clone (pid ${other.pid}, since ${other.started})`);
+      return 0;
+    }
     const free = await lockFree(60);
     if (free !== true) {
       appendFileSync(summary, `- ${night}: skipped: ${free}\n`);
       say(`skipped: ${free}`);
       return 0;
     }
+    writeFileSync(runningFile, JSON.stringify({ pid: process.pid, started: new Date().toISOString() }));
     stopAll();
-    git('reset', '--hard', tip);
+    git('checkout', '--quiet', '--force', '-B', branch, tip);
     git('clean', '-ffdxq', '-e', 'unity/Library', '-e', 'unity/Assets/Starter Assets', '-e', 'unity/Assets/Starter Assets.meta', '-e', 'unity/UserSettings', '-e', 'unity/Logs');
     say(`the clone at ${tip.slice(0, 7)}: ${git('log', '-1', '--format=%s', tip).slice(0, 120)}`);
     const inner = spawn(node, [path.join(clone, 'tools', 'nightly.mjs'), '--inside', '--home', home, '--night', night, ...(only ? ['--only', only.join(',')] : [])], { cwd: clone, stdio: 'inherit', windowsHide: true });
-    return new Promise((r) => inner.on('exit', (c) => r(c ?? 1)));
+    return new Promise((r) => inner.on('exit', (c) => { try { unlinkSync(runningFile); } catch { } r(c ?? 1); }));
   }
   return afterBatch ? insideAfterBatch() : inside();
 }
@@ -147,8 +154,8 @@ function runningNow() {
 async function outsideAfterBatch() {
   const other = runningNow();
   if (other) {
-    appendFileSync(summary, `- ${night}: after a batch, skipped: one already running (pid ${other.pid}, since ${other.started})\n`);
-    say(`skipped: an after-batch run is already running (pid ${other.pid}, since ${other.started})`);
+    appendFileSync(summary, `- ${night}: after a batch, skipped: a run is already in the clone (pid ${other.pid}, since ${other.started})\n`);
+    say(`skipped: a run is already in the clone (pid ${other.pid}, since ${other.started})`);
     return 0;
   }
   writeFileSync(runningFile, JSON.stringify({ pid: process.pid, started: new Date().toISOString() }));
