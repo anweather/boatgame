@@ -10324,7 +10324,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - The regression test once on the lot (`layers.mjs 389d6bb0`: near, middle, shared):
   - lint no errors, 136 old reaches, 0 new;
   - compile and the scene rebuilt (the committed scene to the byte, with R02's builder);
-  - the Editor's tests 29 classes, all passed; the tools' tests 167 passed;
+  - the Editor's tests 29 classes, all passed; the tools' tests 173 passed;
   - `dotnet test core` 536 of 537, the one failure `CheapOnTheWorkerThread` (the known timing test);
   - the quick run ab5bf6d60cc0, the tip's to the bit;
   - the golden views 24 of 24 within their limits against batch 7's take (the same game code as the tip), 0 moved;
@@ -10391,7 +10391,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Proved: the same failure with the new `build.mjs` exits 1, "no "Mac build" line in the console since this build
   began". `tour.mjs` run twice on it: each time "building first", "the build did not succeed", no tour run, and no
   stamp left. The tool tests `B38: ...` (2 tests: a build line before the mark does not count, Failed is no build,
-  a missing stamp or a newer source builds again); all 167 tool tests pass; lint clean. The log of it:
+  a missing stamp or a newer source builds again); all 173 tool tests pass on the rebased stack; lint clean. The log of it:
   the Mac's `boatgame-logs/b8/B38.txt`.
 - Layers: tools only (lint, the tools' tests).
 
