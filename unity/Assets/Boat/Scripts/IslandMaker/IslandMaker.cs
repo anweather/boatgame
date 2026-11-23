@@ -5,7 +5,7 @@ using UnityEngine;
 public static class IslandMaker
 {
     public const int Tries = 6, MostPatches = 7;
-    public const float FarmedLandPerPatch = 120000f;
+    public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f;
 
     public static IslandShape For(int worldSeed, int i, int j) => Fitted(IslandRecipe.Roll(worldSeed, i, j), out _);
 
@@ -49,12 +49,7 @@ public static class IslandMaker
             {
                 case SiteWork.City:
                     shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * 0.85f, rim = r * 0.45f, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = s });
-                    var shore = NearestLanding(shape, site.at);
-                    if (shore.HasValue)
-                    {
-                        var seaward = (shore.Value - site.at).sqrMagnitude > 1f ? (shore.Value - site.at).normalized : Vector2.up;
-                        shape.works.Add(new Earthwork { kind = EarthworkKind.Harbour, at = shore.Value + seaward * 45f, radius = r * 0.7f, depth = 4f });
-                    }
+                    Port(shape, site.at, r);
                     break;
                 case SiteWork.Crag:
                     shape.works.Add(new Earthwork { kind = EarthworkKind.Crag, at = site.at, radius = r * 1.1f, level = Mathf.Max(ground + 14f, 22f), seed = s });
@@ -74,7 +69,6 @@ public static class IslandMaker
                     break;
             }
         }
-        if (shape.works.Count > 0 && !IslandCheck.Fit(shape)) shape.works.RemoveAll(w => w.kind == EarthworkKind.Harbour);
         Farmland(shape, plan);
         Ways(shape, plan);
         if (shape.ways.Count > 0 && !IslandCheck.Fit(shape)) shape.ways.Clear();
@@ -102,6 +96,25 @@ public static class IslandMaker
             shape.fields.Add(new FieldPatch { at = p, radius = Mathf.Lerp(70f, 150f, Seeded.Plan(recipe.seed, 950 + k)), turn = Seeded.Plan(recipe.seed, 960 + k) * Mathf.PI, seed = recipe.seed + k * 7919, plotLong = Mathf.Lerp(34f, 64f, Seeded.Plan(recipe.seed, 970 + k)) });
             k++;
         }
+    }
+
+    static void Port(IslandShape shape, Vector2 city, float r)
+    {
+        var landings = IslandCheck.Landings(shape);
+        landings.Sort((a, b) => (a.shore - city).sqrMagnitude.CompareTo((b.shore - city).sqrMagnitude));
+        foreach (float reach in new[] { 0.7f, 1f })
+            foreach (var l in landings)
+            {
+                var seaward = IslandShape.Compass(l.bearing);
+                var harbour = new Earthwork { kind = EarthworkKind.Harbour, at = l.shore + seaward * 45f, radius = Mathf.Max(r * reach, 90f), depth = HarbourDepth };
+                var channel = new Earthwork { kind = EarthworkKind.Channel, at = l.shore, to = l.shore + seaward * (shape.recipe.Reach + ShipAccess.Swing), radius = ShipAccess.Swing, depth = HarbourDepth };
+                shape.works.Add(harbour);
+                shape.works.Add(channel);
+                var best = ShipAccess.Best(shape);
+                if (best != null && best.quay && IslandCheck.Fit(shape)) return;
+                shape.works.Remove(harbour);
+                shape.works.Remove(channel);
+            }
     }
 
     static Vector2? NearestLanding(IslandShape shape, Vector2 to)

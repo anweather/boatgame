@@ -396,7 +396,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B266 | How the canoe and then the ship are earned: the steps from the raft (the user: raft, then a canoe, then the ship) | M | decide | user | B261 | the user: how each boat is earned; until then the ship comes from the debug menu and the dock's bell |  |
+| B266 | How the canoe and then the ship are earned: the steps from the raft (the user: raft, then a canoe, then the ship) | M | decide | user | B261 | the user: how each boat is earned (a proposal: D32, the canoe from the village, the ship from a great city's shipyard); until then the ship comes from the debug menu and the dock's bell |  |
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam - the Unity half: the whirlpools drawn and felt in play (its core part merged) | M | ready | builder (pc) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (mac) | B158 |  | `docs/backlog/B163-rogue-waves.md` |

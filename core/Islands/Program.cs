@@ -109,6 +109,8 @@ public static class Program
         var greats = new Dictionary<string, int>();
         var ws = Sites(seed);
         var greatAt = new List<Vector2Int>();
+        int berths = 0, anchors = 0, smallOnly = 0;
+        var rows = new List<float>();
         var scales = new Dictionary<IslandScale, int>();
         var lands = new List<float>();
         for (int j = -10; j < 10; j++)
@@ -127,6 +129,11 @@ public static class Program
                 landings += IslandCheck.Landings(shape).Count;
                 var plan = IslandMaker.Settle(shape, ws.GrantOf(i, j));
                 if (plan.Count(SiteTier.Great) > 0) greatAt.Add(new Vector2Int(i, j));
+                var anchorage = ShipAccess.Best(shape);
+                if (anchorage != null && (anchorage.quay || anchorage.close)) berths++;
+                else if (anchorage != null && anchorage.row <= ShipAccess.LongestRow) anchors++;
+                else smallOnly++;
+                if (anchorage != null) rows.Add(anchorage.row);
                 profiles[plan.profile] = profiles.TryGetValue(plan.profile, out var pc) ? pc + 1 : 1;
                 sizes[plan.size] = sizes.TryGetValue(plan.size, out var sc) ? sc + 1 : 1;
                 points += plan.Points;
@@ -145,6 +152,7 @@ public static class Program
         Console.WriteLine("profiles: " + string.Join(", ", profiles.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")));
         Console.WriteLine($"an island: {points / (float)islands:0.0} points, {minors / (float)islands:0.0} minor and {majors / (float)islands:0.0} major sites; islands breaking a site rule: {faulty}");
         Console.WriteLine("great sites: " + string.Join(", ", greats.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {k.Value}")));
+        Console.WriteLine($"the ship (draws {ShipAccess.Draft} m, swings {ShipAccess.Swing * 2f:0} m): a quay or a deep landing at {berths} islands, an anchorage within {ShipAccess.LongestRow:0} m of a landing at {anchors}, small boats only at {smallOnly} of {islands}; rows to the beach median {(rows.Count > 0 ? rows.OrderBy(x => x).ElementAt(rows.Count / 2) : 0):0} m");
         int touching = 0;
         for (int a = 0; a < greatAt.Count; a++)
             for (int b = a + 1; b < greatAt.Count; b++)
@@ -157,6 +165,13 @@ public static class Program
         {
             var shape = IslandMaker.For(seed, c.x, c.y);
             Console.WriteLine($"({c.x},{c.y}) {World.Distance(Vector2.zero, WorldSites.Middle(c)) / 1000f:0} km from home: {shape.recipe.biome.name}, {shape.recipe.form}, {shape.recipe.radius:0} m");
+        }
+        foreach (var c in ws.cities)
+        {
+            var shape = IslandMaker.For(seed, c.x, c.y);
+            IslandMaker.Settle(shape, SiteGrant.City);
+            var a = ShipAccess.Best(shape);
+            Console.WriteLine($"  city ({c.x},{c.y}): {(a == null ? "no anchorage" : a.quay ? $"a quay, {a.depth:0.0} m" : a.close ? $"a deep landing, no quay, {a.depth:0.0} m" : $"anchors {a.row:0} m off, {a.depth:0.0} m")}");
         }
         foreach (var l in ws.lanes) Console.WriteLine($"lane ({l.from.x},{l.from.y}) to ({l.to.x},{l.to.y}): {l.km:0} km, {l.traders} trader{(l.traders == 1 ? "" : "s")}, a round trip {ws.Round(l) / 86400f:0.0} game days");
     }

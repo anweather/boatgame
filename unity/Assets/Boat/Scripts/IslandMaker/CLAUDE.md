@@ -56,6 +56,10 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   square, centre, `Seascape`, recipe); `SeaOf(seed, i, j)`; `IslandRecipe.Roll(seed, i, j, k, scale, biomeRoll)`
   for the k-th island of a square. `WorldSites.Make(seed, placed)` grants great sites by distance.
 
+- **The ship** (D32): `ShipAccess.All(shape)` and `Best(shape)` (`Anchorage`: where she lies, the landing, the
+  depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). A city's
+  harbour and its channel are `IslandMaker.Port`'s.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -69,6 +73,7 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
 - Every biome within half and twice its share; home's neighbours ordinary (`BiomeBalanceTests`).
 - Seascapes hold their shares, no land touches, great sites keep 9 km apart (`IslandLayoutTests`); `horizon`
   for what a crew sees.
+- Every great city has a quay, every island an anchorage (`ShipAccessTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
   fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.

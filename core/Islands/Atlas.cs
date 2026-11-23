@@ -160,6 +160,8 @@ public static class Atlas
             pts.Add($"{F(centre.x + last.x)},{F(centre.y + last.z)}");
             return $"{{\"k\":{Q(w.kind.ToString())},\"steps\":{w.steps},\"p\":[{string.Join(",", pts)}]}}";
         })) + "],");
+        var anchor = ShipAccess.Best(shape);
+        if (anchor != null) sb.Append($"\"ship\":{{\"at\":[{F(centre.x + anchor.at.x)},{F(centre.y + anchor.at.y)}],\"to\":[{F(centre.x + anchor.landing.x)},{F(centre.y + anchor.landing.y)}],\"row\":{F(anchor.row)},\"depth\":{F(anchor.depth)},\"quay\":{(anchor.quay ? "true" : "false")},\"close\":{(anchor.close ? "true" : "false")}}},");
         sb.Append("\"landings\":[" + string.Join(",", IslandCheck.Landings(shape).Select(l => $"[{F(centre.x + l.shore.x)},{F(centre.y + l.shore.y)}]")) + "]}");
         return new Made { square = at, centre = centre, reach = reach, size = n, rgba = rgba, json = sb.ToString() };
     }

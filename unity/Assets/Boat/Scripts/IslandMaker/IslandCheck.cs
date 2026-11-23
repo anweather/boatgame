@@ -64,7 +64,8 @@ public static class IslandCheck
         var inland = way * (t - InlandLook);
         float up = shape.Height(inland);
         if (up > HighestBeach || up <= 0f) return false;
-        return shape.GroundAt(way * (t - 2f)) == IslandGround.Beach;
+        var ground = shape.GroundAt(way * (t - 2f));
+        return ground == IslandGround.Beach || ground == IslandGround.Road;
     }
 
     public static List<string> Faults(IslandShape shape, IslandDraft draft)

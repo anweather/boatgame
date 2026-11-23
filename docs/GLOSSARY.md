@@ -21,6 +21,11 @@ and the sailing word follows once in brackets.
   hauls it in. It holds best with three times the water's depth of rope out,
   and drags when the pull is more than it can hold.
 
+**Anchorage**, **deep landing** and **quay**
+: Where the ship can lie off an island (D32): an anchorage is water 4.5 m deep with room to swing; a deep landing
+  brings that depth within 40 m of a beach; a quay is a deep landing in a great city's dredged harbour, where she
+  lies alongside. Not the same as the dock's **berth**, where a raft is held.
+
 **Apparent wind**
 : The wind a moving boat feels: the true wind minus the boat's own motion.
   The sail works in it, and the flag at the top of the mast shows it.

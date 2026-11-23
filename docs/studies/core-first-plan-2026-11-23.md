@@ -47,7 +47,7 @@ Each step is core work unless it says Unity. The order puts what decides the mos
 | # | Step | Decides | See it with |
 |---|---|---|---|
 | K01 | **The world's layout decided**: the seascapes' shares and pattern, the world radius (above), the world's size (240 × 120 km, or bigger with the same island count); archipelagos as regions with a people of their own and a biome family | how voyages feel; how many islands there are | `horizon`, the chart |
-| K02 | **The bridge into the islands' plan**: `IslandPlan` answering height, grounds and plants from an `IslandShape` for every placed island, home, the wreck and the forest island kept; tested in the core height for height | that Unity raises exactly what the chart shows | `dotnet test core`; then Unity raises it (I01) |
+| K02 | **The bridge into the islands' plan**: `IslandPlan` answering height, grounds and plants from an `IslandShape` for every placed island, home, the wreck and the forest island kept; tested in the core height for height. In Unity it lands as raising steps (`Scripts/Land/Raising/`, one file a feature, ADR 0022): the ground step reads the plan as now, and new steps bring the biome's grounds, the sites, the ways, the fields and the anchorage's buoy; only the cave mouth needs one hook in the ground step, to leave its cut cells out | that Unity raises exactly what the chart shows | `dotnet test core`; then Unity raises it (I01) |
 | K03 | **Site interiors as plans**: a graph of rooms, passages and levels for every site kind (a cave network's chambers and sea mouth, a castle's halls and keep, a tower's floors, a city's districts, streets and blocks, a village's houses), each room's size and what is in it, laid on the island's ground | what every place holds before anyone builds it | the chart's close-up as floor plans |
 | K04 | **People and their days**: who lives at each settlement (a number by its size), their jobs, where each is at each hour (a timetable from the seed, D2), what they ask (D23's board filled from them); the traders' cargo and prices along the lanes; the hirelings at each dock | a living world that is the same for every player | a table by settlement; the chart's people layer |
 | K05 | **The economy run for a year**: every stall, trader and village working day by day from the seed; prices settle, nothing runs away; the cowries a crew could earn an hour by each ask kind | that money means something | a year's report |
@@ -61,9 +61,21 @@ Each step is core work unless it says Unity. The order puts what decides the mos
 What stays Unity's even in the core-first plan: anything judged by eye or hand (looks, sound, the feel of
 sailing and walking), frame rate, and two players on two machines.
 
+## Facts from the curator session (2026-11-23) the plan now fits
+
+- The world wraps at 240 km and is drawn on a 2,000 km radius (ADR 0020): the census's default.
+- The ship (ADR 0021) draws 2.9 m and turns in about 115 m: D32 gives every island an anchorage and every great
+  city a quay, and proposes how the canoe and the ship are earned (B266).
+- Islands are raised in steps (ADR 0022): K02 lands as new steps.
+- A far boat rides its host's sea (B271) and the sea doesn't yet repeat exactly at the seam (a fade of about 20 km
+  either side): traders on the lanes (K04, I06) should be drawn as far boats only once B271 is mended, and on seed 1's
+  seascapes the nearest great city stands 20.7 km from the seam, just outside the fade (worth a rule if the seam
+  stays faded).
+
 ## What the user decides first
 
 1. **K01:** the world radius (600 km for empty horizons, 2,000 km for the far field's look with more in sight)
    and whether the world grows.
 2. **D25:** combat (creatures only is recommended), because K04 and K06 depend on what beasts do.
-3. **D23, D24, D26 to D31:** accept or change; each is in `docs/adr/`.
+3. **B266, by D32's proposal:** the canoe from the village, the ship from a great city's shipyard.
+4. **D23, D24, D26 to D32:** accept or change; each is in `docs/adr/`.
