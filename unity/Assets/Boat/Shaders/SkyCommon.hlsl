@@ -820,12 +820,12 @@ float RaysShown(float3 sun)
     return smoothstep(-0.1, -0.04, sun.y) * (1.0 - smoothstep(0.26, 0.34, sun.y));
 }
 
-float3 NightGlowPastTheDeck(float3 d)
+float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
 {
     float3 glow = NightGlowAt(d);
-    if (glow.r + glow.g + glow.b <= 0.0) return glow;
+    if (glow.r + glow.g + glow.b <= 0.0) return behind;
     float under, near, beyond;
-    return glow * (1.0 - DeckAlong(d, under, near, beyond));
+    return lerp(behind + glow, own, DeckAlong(d, under, near, beyond) * saturate(_Night.x));
 }
 
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
@@ -914,7 +914,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float far = weight > 0.0 ? weighted / weight : start;
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
-    light = lerp(light, (behind + NightGlowPastTheDeck(d)) * (1.0 - transmit), haze);
+    float3 own = light / max(1.0 - transmit, 1e-4);
+    light = lerp(light, FarCloudMeltsInto(d, behind, own) * (1.0 - transmit), haze);
     return float4(light, transmit);
 }
 

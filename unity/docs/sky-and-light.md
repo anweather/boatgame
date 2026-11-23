@@ -380,9 +380,10 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   (`FarBandSunSamples`, 1) instead of three: fewer, longer steps, not a coarser picture or one kept over frames,
   because what is left of a far cloud's own light there is 8% of it and the rest is the air behind it on its own
   bearing, which a stride of tens of kilometres does not streak. The near march is as it was before F24, up to
-  60 km. At night the glow a far cloud melts into is hidden as the sky's own is under a deck on that bearing
-  (`NightGlowPastTheDeck`: `NightGlowAt` times one less `DeckAlong`), so an overcast night has no pale glow band
-  at the line.
+  60 km. At night, under a deck on that bearing (`DeckAlong`), a far cloud melts into its own light, not into the
+  glowing air (`FarCloudMeltsInto`: the air and the night's glow where the sky is open, the cloud's own light as the
+  deck closes, by night only): the air under a night deck is lit only as the deck is, so an overcast night has
+  neither a pale glow band at the line nor a dark one, and by day nothing changes.
 - `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
