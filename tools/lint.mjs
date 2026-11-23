@@ -38,6 +38,7 @@ const isCode = (path) => kinds.some((k) => path.endsWith(k)) && (path.startsWith
 const scripts = 'unity/Assets/Boat/Scripts/';
 const clockFree = [
   { path: 'unity/Assets/Boat/Editor/', why: "the Editor's own code: the builders and the tests" },
+  { pattern: /^unity\/Assets\/Boat\/Scripts\/[^/]+\/Editor\//, why: "a module's own Editor code: its scene parts (R02)" },
   { path: scripts + 'Sea/GameClock.cs', why: 'the clock itself' },
   { path: scripts + 'Play/PauseMenu.cs', why: 'the menu' },
   { path: scripts + 'Play/Settings.cs', why: 'the menu' },
@@ -163,7 +164,7 @@ export function unityInitializers(path, text, unity = new Set(unityBases)) {
   }
   return found;
 }
-const clockAllowed = (path, row) => clockFree.some((e) => path.startsWith(e.path) && (!e.line || e.line.test(row)));
+const clockAllowed = (path, row) => clockFree.some((e) => (e.pattern ? e.pattern.test(path) : path.startsWith(e.path)) && (!e.line || e.line.test(row)));
 
 function base() {
   const at = args.indexOf('--base');

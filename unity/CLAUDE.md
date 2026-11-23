@@ -33,7 +33,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | `Scripts/Sound/` | every sound, made from numbers; the sound meter | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
 | `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
 | `Shaders/` | each shader is listed in its area's file | |
-| `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**) and the tests | `docs/editor-driving.md` |
+| `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02), and the tests | `docs/editor-driving.md` |
 
 ## Driving the Editor, in short
 
