@@ -1,6 +1,6 @@
 # D5. No combat (2026-11-14)
 
-**Status:** Accepted
+**Status:** Superseded by D24 (2026-11-23)
 
 - **Decision:** players never fight. There are no weapons, no health bars to
   whittle down and no bosses. Dangers are the sea, the weather, the land and

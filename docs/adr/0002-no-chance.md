@@ -1,6 +1,6 @@
 # D2. No chance (2026-11-14)
 
-**Status:** Accepted
+**Status:** Accepted, amended by D23 (2026-11-23): a few rare chance moments, each seen while it is undecided
 
 - **Decision:** nothing in the game, or its paper prototypes, is decided by
   chance: no dice, no shuffled cards, no random rolls. What's unknown (the

@@ -95,6 +95,12 @@ and the sailing word follows once in brackets.
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water
   a long way out. One of the four kinds of island (D13).
 
+**Chance moment**
+: One of the few things left to chance (D23): it shows that it may happen while
+  it is undecided (St Elmo's fire on the mastheads before lightning, a fraying
+  line before it parts), then shows what happened. Rare: about one in ten
+  minutes of play.
+
 **Chart**
 : A map the players make. It is a thing to carry: it can be copied, given
   away, and be wrong. The **true chart** is the world as it really is.
@@ -546,6 +552,10 @@ and the sailing word follows once in brackets.
   water while they find their feet. The one tower 30 km off still storms, as
   the warning sign.
 
+**Ram** (ramming)
+: Striking another boat or a creature with your own hull (D24). The hull's
+  strike decides what it does: struck hard enough, a hull is holed.
+
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
 
@@ -602,6 +612,11 @@ and the sailing word follows once in brackets.
   line of numbers for each, to see whether the game has become harder to
   play or worse without looking at pictures. Its closing line gives the run's
   hash.
+
+**Sea anchor** (drogue)
+: A cone of sailcloth streamed from the bow on the anchor's line in deep
+  water. It hangs where the waves barely move the water, so it holds the bow
+  into the sea in a storm (`docs/studies/boat-in-water-and-weather.md`, 4).
 
 **Shrine**
 : The small built place at the top of the home island where the **hill path** ends (B81): a low platform of
@@ -795,6 +810,10 @@ and the sailing word follows once in brackets.
   the sand the hands work it themselves (B216): pushed through it, closed on a **handful** and opened to
   pour it, patted firm. Sand is moved, never made or lost. For looks only, on each machine from what it
   already knows (and where each player's hands are on it); not saved.
+
+**Weapon**
+: A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
+  club. Holding it decides what the hand does, as with any held thing (D7).
 
 **Wash lines** and **berm**
 : The marks the sea leaves on a beach (B207): faint ridges lying along the shore where each wash stopped
