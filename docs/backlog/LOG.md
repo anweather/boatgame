@@ -10874,3 +10874,9 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   hour, the Editor closed); against the Mac's new lines the tip fails five of five.
 - The tools' tests need `dotnet` on the PATH (`tools/sealook/spectrum.test.mjs`: six fail with ENOENT without it).
 - `tests.mjs --only WorldWrapTests` times out in the Editor (its long tests, over 10 min); `dotnet test core` runs it.
+
+## The Mac's batch 10, the curator's ruling (2026-11-23)
+- R16, T68, W11 accepted; R06's first two steps accepted, its last two written at the spec's foot (the view taker and frame meter work without a player or helm). `tools/modules-known.txt` made again, 131 down to 128. What a player sees: within 20 km of the seam the far swell stands lower (0.93 of the whole sea's height) and slowly beats.
+- The Mac's lines are not made again: the tenth the PC's batch 2 cost the Mac's sea views is a regression to win back (F29).
+- The Mac's lane is paused after this batch (the Mac's word: the user is moving it to another project). No batch 11 until the user says.
+
