@@ -70,6 +70,7 @@ Scripts/Sea/SkyAmbient.cs        sky
 Scripts/Sea/SkyFigures.cs        sky
 Scripts/Sea/SkyFog.cs            far
 Scripts/Sea/SkyForestCap.cs      far
+Scripts/Sea/SkyInTheNetReport.cs shared
 Scripts/Sea/SmallWaves.cs        near
 Scripts/Sea/SphereWorld.cs       far
 Scripts/Sea/Spray.cs             near
@@ -88,6 +89,7 @@ Scripts/Sea/LandAndSeaBreeze.cs  shared
 Scripts/Sea/OpenSea.cs           shared
 Scripts/Sea/Pace.cs              shared
 Scripts/Sea/PaceSettings.cs      shared
+Scripts/Sea/PacePanel.cs         shared
 Scripts/Sea/SeaSampler.cs        shared
 Scripts/Sea/SeaSound.cs          shared
 Scripts/Sea/SeaWaves.cs          shared

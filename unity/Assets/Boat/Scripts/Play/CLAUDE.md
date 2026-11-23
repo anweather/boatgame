@@ -224,9 +224,18 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - The aim ring on what a hand can take, with its grab icon (`HelmHud.Dot`,
   `Marks`, B08): the only thing the game draws, but for the small faint rings
   on the raft frame's empty log places while a log or the mast is carried
-  near it (`HelmHud.EmptyPlaces`, B75; `../Land/CLAUDE.md`).
+  near it (`Land/CastawayPanel.EmptyPlaces`, a mark registered with `PanelRows`, B75; `../Land/CLAUDE.md`).
 - The debug panel (F2) and frame times (F3, `FrameMeter`) are shut until
   asked for. No words on the screen outside the menu and the debug panel.
+- **The panel draws what is registered (R03, D22, `PanelRows`):** each module adds its rows with a static
+  `Register` run at load, at a place in the panel: the readout's lines (the boat 100 and its strains 400,
+  `Boats/BoatReadout`; birds 200 and fish 210, `Life/LifeReadout`; the hands 300, the game's speed 500 and the
+  keys 600, `HelmHud`; together 700 and the voice 710, `Net/NetReadout`), the blocks under it (the skip points
+  100, `Land/CastawayPanel`; the pace 200, `Sea/PacePanel`), what the panel needs (a sea and a boat with a sail),
+  what covers the screen (wrecked and waiting), what is drawn over it (washing up), the hands' marks (the empty
+  log places) and the parts of a playtest note (the hour and the wind, `PacePanel`; the start, `CastawayPanel`).
+  `HelmHud` names no other module's thing (0 lines, from 34); a new row is a new registration, not an edit of
+  `HelmHud.OnGUI`.
 - The menu (`PauseMenu`, Esc or Start; mouse, keys or pad, B15): play
   together, save and load, settings, keys, debug, quit (`CLAUDE.md`).
 - **The menu's Debug page** (B249, `DebugMenu`, drawn by `PauseMenu.DrawDebug`; the user: simple, not every dial): a

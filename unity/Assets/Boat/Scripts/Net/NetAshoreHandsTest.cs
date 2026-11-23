@@ -5,6 +5,9 @@ using UnityEngine;
 // A test of the hands on what they carry ashore with two players (B217; tools/net.mjs <folder> 100 local ashore), on both copies (-net-test-ashore-hands; NetSession adds it). Both begin wrecked on the starting island. The joiner takes up, in turn, a log of the raft (both hands), the sandcastle mould by the wreck (the left hand) and the raft's mast (both hands), and with each stands, then walks inland and stops; the host stands 3 m off watching it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner carries and how far each holding wrist is from the drawn thing's surface, on its own body (the joiner) or the body it sees (the host); with -net-film the host saves a picture of each.
 public class NetAshoreHandsTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetAshoreHandsTest>("-net-test-ashore-hands");
+
     const float From = 20f, Each = 12f;
 
     float stepAt;
