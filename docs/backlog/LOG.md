@@ -10474,3 +10474,6 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 ## B277, the curator's ruling (2026-11-23)
 - Accepted as measured (`origin/task/B277-the-ship-in-heavy-weather`, c9e1a924). Her speed having no limit (20 to 44 knots in a gale) is a fault: B278. The four choices (her roll, sails that lean her or reefing, the oar ports, a great storm's cost) are the user's: B279.
 
+## B279, the user's answers (2026-11-23)
+- Her roll: fine for now; a number so it can be changed later. Sails in a strong wind: lean her as real ones do. The oar ports: lids, shutting themselves for now, with the mechanic there so a player must do it later. A great storm's cost: fine as it is, tuned later. "Two-way decisions": make the parameter, decide the value later. Built by B280.
+
