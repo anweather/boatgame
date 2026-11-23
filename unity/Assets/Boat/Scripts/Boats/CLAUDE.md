@@ -215,7 +215,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   a 1 m swell's height; the game has no tide) everywhere she can swing on a `ShipRope` (4 m) from it, her length and
   half her beam round (`OwnRaftPlan.ShipMooring`, `DeepAround`, `SwingReach`; the swing clear of the dock); she lies
   her rope and half her length off the pile, bow to it. A save names the pile as `OwnRafts.TiedToHerMooring` (-2), so
-  no post's number moves. One reaches her from the dock by swimming out from its head and climbing her side.
+  no post's number moves; loaded tied with no one aboard she rests where she was saved (`Boat.Settle`) until boarded or cast off, as a raft at the berth does. One reaches her from the dock by swimming out from its head and climbing her side.
   Before, laid off the dock's head and tied to its post with the 6 m painter, she lay aground (her keel in 1.1 to
   3.3 m of water). `node tools/landing.mjs ship --times 10 --aboard`: the water under her keel along her when laid,
   after each of ten loads (each within 0.5 m of where she was saved) and a minute later (0.5 m at least), then the
