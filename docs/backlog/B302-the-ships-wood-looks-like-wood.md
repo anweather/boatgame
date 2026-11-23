@@ -1,4 +1,4 @@
-# B285. The ship's wood is darker and looks like wood, not a brown slab
+# B302. The ship's wood is darker and looks like wood, not a brown slab
 
 **Size:** S · **Milestone:** M1 · **Needs:** B261 · **The user, 2026-11-23, on the ship's first pictures**
 
@@ -15,7 +15,7 @@ The user: "the color is off for sure. The redness is very good. Let's make it da
 
 ## Done when
 
-- Pictures from the build for the user to judge, before beside after: beside her at 50 m, her side at 5 m, the main deck underfoot, the stern: `docs/backlog/pictures/B285/`.
+- Pictures from the build for the user to judge, before beside after: beside her at 50 m, her side at 5 m, the main deck underfoot, the stern: `docs/backlog/pictures/B302/`.
 - A hut and the dock before and after, if the kit moved.
 - Her triangles and the frame rate from her wheel, before and after.
 - The check layers the change touches.
