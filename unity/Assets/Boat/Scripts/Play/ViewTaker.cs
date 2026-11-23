@@ -85,6 +85,7 @@ public class ViewTaker : MonoBehaviour
     {
         var sky = Sky.Instance;
         GameClock.Hold(false);
+        CloudFeature.Still = false;
         GameClock.Source = null;
         if (sky != null) { sky.force = null; sky.held = null; sky.heldFog = null; sky.driveSea = true; }
         Lightning.Held = null;
@@ -169,6 +170,7 @@ public class ViewTaker : MonoBehaviour
             if (thing != null && (v.with == "figure" || v.with == "beside")) Near(v, w);
             bool apart = v.apart && thing != null;
             if (apart) GameClock.Hold(true);
+            if (apart) CloudFeature.Still = true;
             yield return null;
             yield return Shot(v, name);
             Record(v, name, apart);
@@ -180,6 +182,7 @@ public class ViewTaker : MonoBehaviour
                 Seen(thing, true);
                 yield return null;
                 Outline(thing, Path.Combine(folder, name + "-outline.png"));
+                CloudFeature.Still = false;
                 GameClock.Hold(false);
             }
         }
@@ -199,11 +202,13 @@ public class ViewTaker : MonoBehaviour
         float eyeUp = cam.transform.position.y - (sea != null ? sea.level : 0f);
         var rows = HorizonRows(cam, WorldShapes.Now.HorizonDip(eyeUp));
         var sun = RenderSettings.sun != null ? -RenderSettings.sun.transform.forward.y : 0f;
+        var sunAt = RenderSettings.sun != null ? cam.WorldToViewportPoint(cam.transform.position - RenderSettings.sun.transform.forward * 1000f) : Vector3.back;
         string Q(string t) => "\"" + t + "\"";
         pictures.Add("{" + string.Join(", ",
             "\"name\": " + Q(name), "\"view\": " + Q(v.name), "\"file\": " + Q(name + ".png"),
             string.Format(Inv, "\"hour\": {0}, \"fov\": {1}, \"pitch\": {2}, \"eye\": {3:0.00}, \"sun\": {4:0.000}, \"world\": {5}", v.hour, cam.fieldOfView, v.pitch, eyeUp, sun, WorldShapes.Now.Radius / 1000f > 1e9f ? 0f : WorldShapes.Now.Radius / 1000f),
             string.Format(Inv, "\"rows\": [{0:0.0000}, {1:0.0000}, {2:0.0000}]", rows.x, rows.y, rows.z),
+            sunAt.z > 0f ? string.Format(Inv, "\"sunAt\": [{0:0.0000}, {1:0.0000}]", sunAt.x, 1f - sunAt.y) : "\"sunAt\": null",
             "\"layer\": " + Q(v.layer), "\"with\": " + Q(v.with), "\"high\": " + (v.high ? "true" : "false"), "\"flown\": " + (v.flown ? "true" : "false"), "\"loose\": " + v.loose.ToString(Inv),
             "\"without\": " + (apart ? Q(name + "-without.png") : "null"), "\"outline\": " + (apart ? Q(name + "-outline.png") : "null")) + "}");
         try { File.WriteAllText(Path.Combine(folder, "pictures.json"), "[\n" + string.Join(",\n", pictures) + "\n]\n"); } catch (IOException) { }

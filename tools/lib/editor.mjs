@@ -151,11 +151,16 @@ export async function errors(level = 'error') {
 export const renderGraphs = (e) => /Render Graph Execution error|ZBinningJob/.test(e.message ?? '') || /ReflectionProbeManager/.test(e.stackTrace ?? '');
 const notOurs = (e) => /Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(`${e.message ?? ''}\n${e.stackTrace ?? ''}`);
 
+export const withWhere = (e) => {
+  const where = (e.stackTrace ?? '').split('\n').find((l) => /\(at Assets\/Boat\//.test(l));
+  return `${e.message ?? ''}${where ? ` [${where.trim()}]` : ''}`;
+};
+
 export async function gameErrors() {
   const r = await command('console get', ['--level', 'error'], { timeoutSeconds: 60 });
   let entries = [];
   try { entries = (JSON.parse(r.out).entries ?? []).filter((e) => !notOurs(e)); } catch { }
-  return { ours: entries.filter((e) => !renderGraphs(e)).map((e) => e.message ?? ''), renderGraph: entries.filter(renderGraphs).length };
+  return { ours: entries.filter((e) => !renderGraphs(e)).map(withWhere), renderGraph: entries.filter(renderGraphs).length };
 }
 
 export async function allLogs() {

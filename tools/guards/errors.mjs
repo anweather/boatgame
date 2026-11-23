@@ -48,7 +48,7 @@ export default {
     }
     const editorErrors = ctx.shared?.editorErrors ?? [];
     count += editorErrors.length;
-    lines.push(`the Editor's console over the guards before: ${editorErrors.length} of ours${editorErrors.length ? ` (first, in ${editorErrors[0].guard}: ${editorErrors[0].message.slice(0, 160)})` : ''}`);
+    lines.push(`the Editor's console over the guards before: ${editorErrors.length} of ours${editorErrors.length ? ` (first, in ${editorErrors[0].guard}: ${editorErrors[0].message.slice(0, 300)})` : ''}`);
     return { value: count, max: 0, lines };
   },
 };

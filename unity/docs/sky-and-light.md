@@ -70,7 +70,7 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   - `CloudPass.shader`: the clouds traced at half resolution and kept over
     frames by `CloudFeature`, a URP Render Graph feature the builder adds to
     the renderers. Its scale and blend are on the renderer asset; `quarter`
-    traces one pixel in four of that picture a frame and keeps the rest.
+    traces one pixel in four of that picture a frame and keeps the rest. `CloudFeature.Still` holds it: no tracing, the clouds last made handed on unchanged, so two pictures taken frames apart have the same clouds (the game taking its own pictures of a near thing with and without, T61).
     Cloud detail and step size scale with distance.
   - `CloudShadow.hlsl`: the clouds' shadows on the sea and the land. `Sky`
     keeps a picture from above of how much sun gets through, traced by

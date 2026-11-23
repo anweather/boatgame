@@ -25,6 +25,7 @@ public class CloudFeature : ScriptableRendererFeature
     public bool quarter = true;
     /// <summary>The player's detail is high (Play/Settings): every pixel every frame, whatever quarter says.</summary>
     public static bool FullDetail;
+    public static bool Still;
     const int TracesInEditor = 32;
     public Shader shader;
 
@@ -136,6 +137,11 @@ public class CloudFeature : ScriptableRendererFeature
             width = w;
             height = h;
 
+            if (Still && valid)
+            {
+                Hold(renderGraph);
+                return;
+            }
             var view = View.Of(cameraData.camera);
             if (traces > 1) valid = false;
             if (!valid) before = view;
@@ -226,6 +232,26 @@ public class CloudFeature : ScriptableRendererFeature
                 write = 1 - write;
                 valid = true;
             }
+        }
+
+        class HeldData { }
+
+        void Hold(RenderGraph renderGraph)
+        {
+            var clouds = renderGraph.ImportTexture(history[1 - write]);
+            var rays = renderGraph.ImportTexture(raysHistory[1 - write]);
+            using var builder = renderGraph.AddUnsafePass<HeldData>("Clouds: held still", out _);
+            builder.UseTexture(clouds, AccessFlags.Read);
+            builder.UseTexture(rays, AccessFlags.Read);
+            builder.AllowGlobalStateModification(true);
+            builder.AllowPassCulling(false);
+            builder.SetGlobalTextureAfterPass(clouds, CloudsId);
+            builder.SetGlobalTextureAfterPass(rays, RaysId);
+            builder.SetRenderFunc((HeldData d, UnsafeGraphContext ctx) =>
+            {
+                ctx.cmd.SetGlobalFloat(FromPassId, 1f);
+                ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
+            });
         }
 
         public void Release()

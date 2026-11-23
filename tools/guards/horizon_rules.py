@@ -22,6 +22,8 @@ FLAT_STEP = 0.5
 BLOCK_START = 0.5
 BLOCK_UP = 8.0
 BLOCK_ALLOWED = 0.5
+SUN_OVER_LINE = 6.0
+SUN_GLOW = 12.0
 STEP_LEAST = 10.0
 OFF_BY = 10.0
 GAP_SHARE = 0.8
@@ -97,8 +99,9 @@ def smooth(vals, k=SMOOTH):
 
 
 class Picture:
-    def __init__(self, path, rows, fov, outline=None):
+    def __init__(self, path, rows, fov, outline=None, sun_at=None):
         im = small(path)
+        self.sun_at = sun_at
         self.p = luma(im)
         self.bluish = [b - r for r, g, b in im.getdata()]
         self.d = H / fov
@@ -191,9 +194,20 @@ def untextured(pic):
     return {"lit": area(best["lit"]), "dark": area(best["dark"]), "pixels": best["lit"] if area(best["lit"]) >= area(best["dark"]) / 50 else best["dark"]}
 
 
+def sun_glow(pic):
+    if not pic.sun_at:
+        return None
+    sx, sy = pic.sun_at[0] * W, pic.sun_at[1] * H
+    if not 0 <= sx < W:
+        return None
+    over = (line_at(pic.rows, sx, W, H) - sy) / pic.d
+    return sx if -1.0 <= over <= SUN_OVER_LINE else None
+
+
 def block(pic):
     p = pic.p
     heights, pixels = [], []
+    glow = sun_glow(pic)
     for x in range(1, W - 1):
         y = int(math.floor(pic.ys[x]))
         top = int(pic.ys[x] - BLOCK_UP * pic.d)
@@ -215,6 +229,8 @@ def block(pic):
                 break
             y -= 1
         if first is not None and first < TOO_DARK:
+            run = []
+        if first is not None and first >= CLIPPED and glow is not None and abs(x - glow) <= SUN_GLOW * pic.d:
             run = []
         heights.append(max(0.0, len(run) / pic.d - BLOCK_ALLOWED))
         pixels.extend(run)
@@ -295,7 +311,7 @@ def near(with_path, without_path, outline_path, rows, fov):
 
 
 def measure_one(it):
-    pic = Picture(it["file"], it["rows"], it["fov"], it.get("outline"))
+    pic = Picture(it["file"], it["rows"], it["fov"], it.get("outline"), it.get("sunAt"))
     r = {"name": it["name"], "view": it["view"], "seen": pic.seen, "regime": regime(it["sun"])}
     u = untextured(pic)
     r["flat"] = {"lit": u["lit"], "dark": u["dark"]}
@@ -365,6 +381,12 @@ def review_faults(im, rec):
         a.paste(im.crop((0, int(y - 3 * d), w // 4, int(y))), (0, int(y)))
     out["I"] = drawn(quarter)
     out["S1"] = drawn(wave(0.3, 0.6, (0, 0, 0)))
+
+    def beside_sun(a, dr):
+        sx = rec["sunAt"][0] * w if rec.get("sunAt") else w / 2
+        right = int(sx - 20 * d)
+        dr.rectangle([max(0, right - w // 4), int(y - 3 * d), right, int(y)], fill=(200, 200, 200))
+    out["J"] = drawn(beside_sun)
     out["N1"] = drawn(lambda a, dr: dr.rectangle([0, int(y), w, int(y + 10 * d)], fill=(44, 46, 48)))
     out["N2"] = drawn(lambda a, dr: dr.rectangle([0, int(y - 3 * d), w, int(y + 10 * d)], fill=(0, 0, 0)))
     return out
@@ -398,6 +420,7 @@ FAULTS = {
     "H2": ("hz-1200-fair", "the line's row smeared 1.4 degrees down"),
     "I": ("hz-1200-fair", "a block of sky 3 degrees tall under the line over a quarter of the width"),
     "S1": ("hz-1754-fair", "a black wave across the line at sunset"),
+    "J": ("hz-0618-fog", "a blank block 3 degrees tall on the line over a quarter of the width, 20 degrees from the sun in the dawn fog"),
     "N1": ("hz-0000-fair", "a night sea of flat grey 46 under a sky of 7"),
     "N2": ("hz-0000-fair", "a black void from 3 degrees over the line to 10 under it at night"),
     "E": ("near-figure-noon-1", "a halo 3 pixels wide and 90 brighter all round the figure"),
@@ -425,7 +448,7 @@ def tamper(folder, out):
 
 
 def heat(item, rule, out):
-    pic = Picture(item["file"], item["rows"], item["fov"], item.get("outline"))
+    pic = Picture(item["file"], item["rows"], item["fov"], item.get("outline"), item.get("sunAt"))
     over = Image.new("RGB", (W, H), (0, 0, 0))
     put = lambda i, c: over.putpixel((i % W, i // W), c)
     if rule == "flat":

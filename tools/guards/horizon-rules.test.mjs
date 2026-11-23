@@ -57,7 +57,7 @@ test('a take that took fewer pictures than its views file asked fails, naming th
   assert.deepEqual(withoutPictures(pictures).map((p) => p.name), ['a', 'b', 'b-without']);
 });
 
-const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
+const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', J: 'block', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
 
 test("the picture sums: each of the review's tampered pictures fails its rule, the clean pictures under them pass but for the night sea, and the tip's blank blocks fail by name", () => {
   const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-'));
@@ -79,6 +79,12 @@ test("the picture sums: each of the review's tampered pictures fails its rule, t
   for (const name of ['hz-1200-fair', 'hz-1754-fair', 'near-figure-noon-1', 'near-figure-noon-1-without']) assert.deepEqual(fails(name), [], name);
   assert.deepEqual(fails('hz-0000-fair'), ['haze']);
   assert.ok(fails('near-figure-noon-3-without').includes('block'));
+  assert.deepEqual(fails('hz-0618-fog'), []);
+  const fog = items.find((i) => i.name === 'hz-0618-fog');
+  const sunless = path.join(out, 'sunless.json');
+  writeFileSync(sunless, JSON.stringify([{ ...fog, sunAt: null }]));
+  py(['measure', sunless, res]);
+  assert.equal(judge(fog, JSON.parse(readFileSync(res, 'utf8'))[0]).block.pass, false, "the dawn fog's clipped sun glow is a blank block when the sun is not known");
 });
 
 test("the audit's 74 clean deck-height pictures pass every rule but the faults named: the night sea brighter than the sky, the dawn's grey sea black, a flat band in the dusk's fog", () => {

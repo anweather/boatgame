@@ -498,9 +498,16 @@ public class RobotBody : MonoBehaviour
     static void Reach(Transform upper, Transform lower, Transform end, Vector3 to, Vector3 bend)
     {
         if (upper == null || lower == null || end == null) return;
+        if (!Finite(to) || !Finite(bend) || !Finite(upper.position) || !Finite(lower.position) || !Finite(end.position))
+        {
+            Debug.LogError($"REACH not finite: {upper.name} to {to:F3} bending {bend:F3}, from {upper.position:F3} {lower.position:F3} {end.position:F3}");
+            return;
+        }
         float a = (lower.position - upper.position).magnitude, b = (end.position - lower.position).magnitude;
         var joint = Arms.Joint(upper.position, to, bend, a, b);
         upper.rotation = Quaternion.FromToRotation(lower.position - upper.position, joint - upper.position) * upper.rotation;
         lower.rotation = Quaternion.FromToRotation(end.position - lower.position, to - lower.position) * lower.rotation;
     }
+
+    static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
 }
