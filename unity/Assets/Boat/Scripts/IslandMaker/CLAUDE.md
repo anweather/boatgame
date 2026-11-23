@@ -65,6 +65,8 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   `IMadeGround` for an island's ground); `IslandPlan.Near` then finds made islands (and home, the wreck and the
   forest island, the plan's own), each an `IslandPlan` whose `made` is a `MadeGround` over its `IslandShape`, so
   every system that asks the plan (raising, reef, fish, birds, sky, swell, the far view) gets the made island.
+  A `MadeGround` is worked out once on the ground mesh's own grid (`IslandPlan.GridPoints`), in tiles of 32 x 32
+  points as they are first asked for, and read between them by the mesh's own triangles; `Exactly` reads the shape.
   `SitesOf(seed, key)` is its sites. `MadeIslands.Stop()` gives the plan's own squares back. Nothing installs it
   in play yet (I01).
 

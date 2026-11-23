@@ -1,4 +1,4 @@
-// The bridge from the island maker into the islands' plan (K02): with the made islands installed, every island the plan finds is a made one (but home, the wreck cay and the forest island, its own), its height is the made island's height for height, it is found again a world's width east or west, and taking the source away gives the plan's own squares back.
+// The bridge from the island maker into the islands' plan (K02): with the made islands installed, every island the plan finds is a made one (but home, the wreck cay and the forest island, its own), its height is the made island's height for height on the ground mesh's grid (and the mesh's own triangles between), it is found again a world's width east or west, and taking the source away gives the plan's own squares back.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -23,11 +23,15 @@ public class MadeIslandsTests
             Assert.IsNotNull(plan, p.recipe.Line());
             var shape = IslandMaker.Fitted(p.recipe, out _);
             var settled = IslandMaker.Settle(shape, WorldSites.Make(1, placed).GrantOf(p));
+            plan.GridPoints(out float step);
+            var ground = (MadeGround)plan.made;
             for (int k = 0; k < 40; k++)
             {
-                var local = new Vector2((k % 8 - 3.5f) * shape.recipe.radius * 0.4f, (k / 8 - 2f) * shape.recipe.radius * 0.4f);
-                var at = p.centre + local;
-                Assert.AreEqual(shape.Height(at - p.centre), plan.Height(at), 1e-5f, p.recipe.Line());
+                var local = new Vector2(-plan.half + (k * 37 % 200 + 10) * step, -plan.half + (k * 53 % 200 + 10) * step);
+                if (Mathf.Abs(local.x) >= plan.half || Mathf.Abs(local.y) >= plan.half) continue;
+                Assert.AreEqual(shape.Height(local), plan.Height(p.centre + local), 0.02f, "on the ground mesh's grid: " + p.recipe.Line());
+                var between = local + new Vector2(step * 0.3f, step * 0.2f);
+                Assert.AreEqual(ground.Shape(between, out _, out _, out _), plan.Height(p.centre + between), 0.02f);
             }
             Assert.IsNotNull(source.SitesOf(1, p.key));
             Assert.AreEqual(settled.sites.Count, source.SitesOf(1, p.key).sites.Count);
