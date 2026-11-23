@@ -158,6 +158,8 @@ public static class BenchViews
         new() { name = "forest-under",  clock = 2400, hour = 15.5f, at = new Vector3(2692f, 8.7f, 5970f), yaw = 141f, pitch = 8f, weather = Fair },
         new() { name = "forest-sea",    clock = 2400, hour = 15.5f, at = new Vector3(2537f, 3f, 6409f), yaw = 169f, pitch = 6f, weather = Fair },
         new() { name = "castles",       clock = 60,   hour = 10f,   place = "wreck-beach",   castles = true, weather = TheFirstMorning },
+        new() { name = "seam-sea",      clock = 2400, hour = 15.5f, at = new Vector3(World.East, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
+        new() { name = "seam-off",      clock = 2400, hour = 15.5f, at = new Vector3(World.East - World.SeamBand - 5000f, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
         new() { name = "arrive-home",   clock = 2400, hour = 15.5f, arrive = "home",   weather = Fair },
         new() { name = "arrive-wreck",  clock = 2400, hour = 15.5f, arrive = "wreck",  weather = Fair },
         new() { name = "arrive-forest", clock = 2400, hour = 15.5f, arrive = "forest", weather = Fair },
