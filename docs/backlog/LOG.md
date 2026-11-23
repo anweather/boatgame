@@ -11525,3 +11525,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - `origin/task/B283-the-ships-speed-across-the-wind` (7ac262ad) merged on the tip (its conflict the log, both kept):
   `dotnet test core` 573 of 573; compiled in Unity, the scene rebuilt the same; lint no errors; the Editor's tests
   (29 classes) passed.
+
+## The world-design session's branch, the curator's ruling (2026-11-23)
+- `origin/claude/boat-game-gameplay-loop-kdgtlr` (b1b477ba: the island maker, goals, ADRs renumbered 0025 to 0036, tasks I07 to I10) checked without Unity: merges onto 8fcc8da8 with no conflict, 472 tasks and the check clean, lint no errors, the module rules hold with 131 known reaches. Not compiled in Unity: the PC's builder merges it as a step of its batch, then builds I07 (the made islands at sea behind a switch) ahead of the ship's frame rate, since the user wants to see the islands in play.
+- For the user to read side by side: the root CLAUDE.md's combat line now joins D24 (the hands and the hull) with D27 (combat reopened: creatures and boats).
