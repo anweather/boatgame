@@ -21,6 +21,7 @@ from there.
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity"); `cross` the forest island's crossings, each home leg setting off when its out leg ends, the sea blended between 10 s knots as play blends it (B155, about 25 min on the Mac); one leg alone: `dotnet core/Sailing/bin/Release/net8.0/sailing.dll leg <seed> <out\|home> <sailed\|paddled\|raft> [<world s>]` | about 1.5 min on 4 cores |
 | `python tools/ship-plan.py [out.png]` | the ship's plan drawn from `ShipPlan`'s numbers: side, top, midships and each level (B260; `docs/backlog/pictures/B260/ship-plan.png`) | seconds |
+| `python tools/ship-plan.py parts [out.png]` | the ship drawn from her parts (`ShipParts`, `sailing.dll parts`): from starboard, the starboard bow and the starboard quarter, in the kit's colours (B268; `docs/backlog/pictures/B268/ship-parts.png`) | seconds |
 | `crossing-sea.mjs [--leg 2700]` | the crossing's wind and waves in play and in the core side by side (T28; below) | about 2 min |
 | `sealook.mjs stats\|compare\|bench` | the storm sea's look without Unity: its steepness, folding, crest length and sets in numbers, and a browser bench to tune it by eye (below, "The storm sea's look") | seconds; the bench stays up |
 | `tour.mjs [quick]` | the scripted run: has play got worse (below); it builds first only when code changed since a build that said it succeeded (B38: the build's line is read only from after this build began, and a failed build leaves no stamp, so the next run builds again); `TOUR_ARGS`: `-tour-post <n>` ties the first trip at that dock post (B110), `-tour-swim` the swim under the raft alone, `-tour-wrap` a crossing of the world's seam alone (W02), `-tour-shots <folder>` pictures of the swim under the raft at 0.5, 0.6, 2, 5 and 10 s (T40) | about 3 min on the PC (`quick` under 2), 11 on the Mac; the full run 23 min on the Mac |
@@ -467,7 +468,7 @@ ends with a count a class and the number of classes.
 
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
   `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Play/ViewList.cs` (T52), `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
-  `Boats/BoatDesign.cs`, `HullPlan.cs`, `ShipPlan.cs` (B260), `ICrew.cs`, `CrewStub.cs`,
+  `Boats/BoatDesign.cs`, `HullPlan.cs`, `ShipPlan.cs` (B260), `ShipParts.cs` (B268), `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
