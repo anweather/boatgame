@@ -10880,3 +10880,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - The Mac's lines are not made again: the tenth the PC's batch 2 cost the Mac's sea views is a regression to win back (F29).
 - The Mac's lane is paused after this batch (the Mac's word: the user is moving it to another project). No batch 11 until the user says.
 
+## B281, the curator's ruling (2026-11-23)
+- Accepted (`origin/task/B281-oars-that-work-in-a-fresh-sea`, e21e46dc, with B268's parts merged in): the oar ports 1.4 m over the lower deck's floor, the oars worked the whole minute in a fresh sea, the rail clear in a strong wind and under 20 s after 20 degrees in a gale. The PC's builder merges this branch for the ship (it holds B277, B278, B280 and B268).
+- Not accepted as a habit: her speed across the wind has gone 9.4, 8.7, 8.5, 8.0 knots, each "within a tenth" of the task before, and the speed test moved each time. B283 puts it back and judges her against the plan.
+
