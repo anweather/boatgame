@@ -262,7 +262,7 @@ async function sounds() {
   const see = await thickest();
   console.log(`steering by sound in fog (see ${see} m); each line: the sound's level and the rest's, then where it is placed:`);
   let all = true;
-  const lay = (at, face) => `${raft} var at = ${at}; at.y = Sea.Instance.level; var face = ${face}; face.y = 0f; raft.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(face)); raft.GetComponent<UnityEngine.Rigidbody>().position = at; s.TestLook(() => null);`;
+  const lay = (at, face) => `var at = ${at}; at.y = Sea.Instance.level; var face = ${face}; face.y = 0f; raft.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(face)); raft.GetComponent<UnityEngine.Rigidbody>().position = at; s.TestLook(() => null);`;
   await r('Sky.Instance.SetHour(11f); return 1;');
   for (const bearing of [20, 80, 220, 300]) {
     const out = await r(`${raft} var home = IslandPlan.Home(1); var way = new UnityEngine.Vector2(UnityEngine.Mathf.Sin(${bearing}f * UnityEngine.Mathf.Deg2Rad), UnityEngine.Mathf.Cos(${bearing}f * UnityEngine.Mathf.Deg2Rad));
