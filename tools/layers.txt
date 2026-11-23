@@ -10,6 +10,14 @@
 # A row may name two layers (Sea.shader: near and far until F07 splits it).
 
 Editor/                          shared
+Scripts/Boats/Editor/            shared
+Scripts/Land/Editor/             shared
+Scripts/Life/Editor/             shared
+Scripts/Look/Editor/             shared
+Scripts/Net/Editor/              shared
+Scripts/Play/Editor/             shared
+Scripts/Sea/Editor/              shared
+Scripts/Sound/Editor/            shared
 Scenes/                          shared
 Materials/                       shared
 Prefabs/                         shared

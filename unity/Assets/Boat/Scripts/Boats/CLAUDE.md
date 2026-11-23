@@ -162,7 +162,7 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   sounds flat and nothing comes. A crew member's stroke goes to the host (`NetWorld.StrikeRpc`); every machine hears
   it (`NetWorld.BellRungRpc`, "BELL rung" or "BELL flat"). Untied with someone aboard by a player who owns none, it
   becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off from the berth"), and the berth is free for another. The
-  scene has five spares (`SailingTestBuilder.OwnRaftsInScene`); what the berth brings is a list (`OwnRafts.Brings`:
+  scene has five spares (`OwnRaftsPart.OwnRaftsInScene`); what the berth brings is a list (`OwnRafts.Brings`:
   the raft now). Every laid spare is saved, owned or not (an unowned one with owner ""). `OwnRafts.Ask` still gives
   a player their own (the `own` and `dock` tests). `tools/bell.mjs [--film <folder>]`.
   **Resting (B197's rule kept):** a moored raft rests

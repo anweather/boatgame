@@ -10,7 +10,7 @@ makes a material of its own. Glossary: building kit.
   Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell, Earth), `KitTheme` (Home, Forest), `KitPalette.Tint` (a theme's tint for a look; Home is the look as
   painted), `KitPalette.Of` (a colour for a look, theme and wetness), `TideLine` (0.35 m: below it wood is wet and
   dark, `WetBy`). `KitTests` (core).
-- `Scripts/Land/BuildingKit.cs` (the scene's "Building kit", made by `SailingTestBuilder`): `looks`, one painted
+- `Scripts/Land/BuildingKit.cs` (the scene's "Building kit", made by `VillagePart`, R02): `looks`, one painted
   material a look (Dock planks, Dock boards, Village bark, Kit pole, Coir rope, Thatch, Reed wall, Hearth stone,
   Kit cloth (both sides drawn), Sealed wood, Doorway, Kit sail (the cloth's colour and weave on the sail's own
   shader), Kit resin, Kit flax, Kit shell, Trodden earth (the clearing's too)); `For(look, theme, wet)` gives the look's material, a theme's or a wet one made once and kept (`Made`
@@ -57,7 +57,7 @@ a built thing. A part a structure needs and the kit lacks is added to the kit (a
 - The canoe yard's trestles (B153): a bar on two pairs of splayed legs, lashed.
 - A bench by the fire: two posts in stone footings, lashed, and a plank seat.
 - The boats (B232): the raft's logs a Log, the canoes' hulls and floats a Pole, the rig's spars, oars, rudder and
-  motor Sealed, every line and coil Rope, the anchor a Stone, the sail the kit's Sail (`SailingTestBuilder` makes no
+  motor Sealed, every line and coil Rope, the anchor a Stone, the sail the kit's Sail (`BoatsPart` makes no
   boat material of its own; the bilge's water and the hull's mask are not looks of a thing built).
 - The wreck (B232): `Castaway.bark`, `cloth` and `wood` are the kit's Log, Cloth and FreshPlank, so what it lends the
   village (the new mast, the torches, the loom) is the kit's too.
