@@ -9460,7 +9460,7 @@ entry is in `docs/backlog/README.md`.
   `HullPlan.cs`, `ShipPlan.cs` and its `.meta`, `Boat.cs` (one line: `Body.linearDamping = design.LinearDamping`),
   `OwnRaftPlan.cs` (`ShipDeep`). The ship in play is now 28 m and 143 t with the old drawing (B261 draws it): the
   Debug page's laying, `net.mjs ... ship`, `landing.mjs ship` and the guards' body layer want a look in the merge.
-- Layers: near (`layers.mjs`: the body and hands guards, a Unity machine's); `dotnet test core` 545 passed; lint no errors; the
+- Layers: near (`layers.mjs`: the body and hands guards, a Unity machine's); `dotnet test core` 545 passed, and with the long settings the boats' classes (QuickRun, Raft, Outrigger, SailSide, Tiller, Mast, Peg, ShipPlan) 65 passed (the whole long set not run); lint no errors; the
   tools' tests (159 passed).
 - Not proved: anything in Unity; the stairs and ladders walked (B261); the sight line with the sails set (the mizzen's
   course hides the way ahead from the wheel: B77's see-through, or raise its foot); rowing with one place (`rowers` is
