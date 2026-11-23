@@ -12,36 +12,13 @@ hz-2000-storm haze the night sea brighter than the sky just over the line
 hz-2000-wind4 haze the night sea brighter than the sky just over the line
 alt-60m-level flat the far sea under the line a smooth streaky smear with no waves (the 250 m fault, milder)
 alt-60m-down30 flat the far sea under the line a smooth streaky smear with no waves (the 250 m fault, milder)
-alt-250m-level flat the far sea a smooth smear with no waves
-alt-250m-level haze a band of sky-coloured smear between the line and the drawn sea
-alt-250m-level block a pale flat band of one colour standing on the line
-alt-250m-down30 flat the far sea a smooth smear with no waves
-alt-250m-down30 haze a band of sky-coloured smear between the line and the drawn sea
-alt-250m-down30 block a pale flat band of one colour standing on the line
-alt-500m-level flat the far sea a smooth smear with no waves
-alt-500m-level haze a band of sky-coloured smear between the line and the drawn sea
-alt-500m-level block a pale flat band of one colour standing on the line
-alt-500m-down30 flat the far sea a smooth smear with no waves
-alt-500m-down30 block a pale flat band of one colour standing on the line
 alt-500m-down flat the far sea a smooth smear with no waves
 over-home-500m flat the far sea a smooth smear with no waves
 over-forest-500m flat the far sea a smooth smear with no waves
-under-0.5m block seen from under the sea, a flat band standing on the line, not water (T60)
 under-3m flat one flat colour, no water to be seen (T60)
 under-3m block seen from under the sea, a flat band standing on the line, not water (T60)
 under-10m flat one flat colour, no water to be seen (T60)
 under-10m block seen from under the sea, a flat band standing on the line, not water (T60)
 under-30m flat one flat colour, no water to be seen (T60)
 near-figure-noon near the figure cuts a hole in the blank block of moment 3: the difference is the block, not a fault at the figure (review finding 3)
-near-figure-noon block pale blank blocks standing on the horizon in moment 3 (the eye at 1.27 m, rolled), with and without the figure
-near-figure-sunset near the figure cuts a hole in the blank block of moment 3: the difference is the block, not a fault at the figure (review finding 3)
-near-figure-sunset block pale blank blocks standing on the horizon in moment 3 (the eye at 1.27 m, rolled), with and without the figure
 d0-hz-0000-fair haze the night sea brighter than the sky just over the line
-d0-alt-250m-level flat the far sea a smooth smear with no waves
-d0-alt-250m-level haze a band of sky-coloured smear between the line and the drawn sea
-d0-alt-250m-level block a pale flat band of one colour standing on the line
-d0-alt-500m-level flat the far sea a smooth smear with no waves
-d0-alt-500m-level haze a band of sky-coloured smear between the line and the drawn sea
-d0-alt-500m-level block a pale flat band of one colour standing on the line
-d0-near-figure-noon near the figure cuts a hole in the blank block of moment 3: the difference is the block, not a fault at the figure (review finding 3)
-d0-near-figure-noon block pale blank blocks standing on the horizon in moment 3 (the eye at 1.27 m, rolled), with and without the figure
