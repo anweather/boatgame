@@ -80,7 +80,8 @@ public class Sea : MonoBehaviour, ISeaSurface
     static readonly int WaveAId = Shader.PropertyToID("_SeaWaveSetA"), WaveBId = Shader.PropertyToID("_SeaWaveSetB"),
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), FarId = Shader.PropertyToID("_SeaFar"), HsId = Shader.PropertyToID("_SeaHs"),
-        SurfId = Shader.PropertyToID("_SeaSurf"), SurfPhaseId = Shader.PropertyToID("_SeaSurfPhase"), SurfWashId = Shader.PropertyToID("_SeaSurfWash");
+        SurfId = Shader.PropertyToID("_SeaSurf"), SurfPhaseId = Shader.PropertyToID("_SeaSurfPhase"), SurfWashId = Shader.PropertyToID("_SeaSurfWash"),
+        SeamId = Shader.PropertyToID("_SeaSeam"), SeamTurnId = Shader.PropertyToID("_SeaWaveSeam");
     static float[] detailKept;
     static readonly int LaceId = Shader.PropertyToID("_SeaLace");
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
@@ -99,7 +100,7 @@ public class Sea : MonoBehaviour, ISeaSurface
     static readonly int GustId = Shader.PropertyToID("_SeaGust"), GustsId = Shader.PropertyToID("_SeaGusts");
     static readonly int StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB");
 
-    readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn];
+    readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn], seamTurn = new Vector4[SeaWaves.MaxDrawn];
 
     /// <summary>The waves as they are now on the shared clock.</summary>
     public SeaWaves Waves
@@ -389,15 +390,20 @@ public class Sea : MonoBehaviour, ISeaSurface
                 var wave = w.waves[i];
                 waveA[i] = new Vector4(wave.dir.x, wave.dir.y, wave.k, wave.a);
                 waveB[i] = new Vector4(wave.q, w.phase[i], wave.omega, wave.tag);
+                seamTurn[i] = w.SeamTurn(i);
             }
             else
             {
                 waveA[i] = new Vector4(1f, 0f, 1f, 0f);
                 waveB[i] = Vector4.zero;
+                seamTurn[i] = new Vector4(1f, 0f, 0f, 0f);
             }
         }
         Shader.SetGlobalVectorArray(WaveAId, waveA);
         Shader.SetGlobalVectorArray(WaveBId, waveB);
+        Shader.SetGlobalVectorArray(SeamTurnId, seamTurn);
+        bool seamSeen = System.Math.Abs(originX + (w.SeamEast ? 0.0 : World.Around) - World.East) < World.SeamBand + Reach.SeaReach;
+        Shader.SetGlobalVector(SeamId, new Vector4(World.East - World.SeamBand, 0.5f / World.SeamBand, w.SeamEast ? 0f : World.Around, seamSeen ? (w.SeamEast ? 1f : -1f) : 0f));
         if (w.bend != null) w.bend.Pack(bendPacked);
         else System.Array.Clear(bendPacked, 0, bendPacked.Length);
         for (int i = 0; i < bendShown.Length; i++) bendShown[i] = new Vector4(bendPacked[i * 4], bendPacked[i * 4 + 1], bendPacked[i * 4 + 2], bendPacked[i * 4 + 3]);

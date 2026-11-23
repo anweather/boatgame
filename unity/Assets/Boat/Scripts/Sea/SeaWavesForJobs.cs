@@ -9,11 +9,20 @@ public sealed partial class SeaWaves
 
     public void Pack(Unity.Collections.NativeArray<Unity.Mathematics.float4> a, Unity.Collections.NativeArray<Unity.Mathematics.float4> b, UnityEngine.Vector2 world)
     {
+        float other = SeamShare(world.x);
         for (int i = 0; i < count; i++)
         {
             ref var w = ref waves[i];
-            a[i] = new Unity.Mathematics.float4(w.dir.x, w.dir.y, w.k, floatA[i] * Share(i, world));
-            b[i] = new Unity.Mathematics.float4(w.q, phase[i], w.omega, 0f);
+            float height = floatA[i] * Share(i, world), at = other >= 1f ? phaseOther[i] : phase[i];
+            if (other > 0f && other < 1f)
+            {
+                var turn = SeamTurn(i);
+                float c = 1f - other + other * turn.x, s = other * turn.y;
+                height *= UnityEngine.Mathf.Sqrt(c * c + s * s);
+                at -= UnityEngine.Mathf.Atan2(s, c);
+            }
+            a[i] = new Unity.Mathematics.float4(w.dir.x, w.dir.y, w.k, height);
+            b[i] = new Unity.Mathematics.float4(w.q, at, w.omega, 0f);
         }
     }
 }
