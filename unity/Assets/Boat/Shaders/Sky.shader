@@ -128,8 +128,7 @@ Shader "Boat/Sky"
             };
 
             float4 _FogLook;
-            static const float MurkDepth = 0.4;
-            static const float DryDeckHaze = 0.12, WetDeckHazeFull = 0.3;
+            float4 _SkyHere;
             static const float BreakHazeInFront = 0.6, BreakHazePhase = 0.8;
 
             Varyings Vert(Attributes v)
@@ -147,9 +146,7 @@ Shader "Boat/Sky"
                 if (UnderTheHorizon(d)) return half4(haze, 1.0);
                 float3 sun = normalize(_SunDirection);
                 // Under a storm or a grey sheet the whole sky is duller.
-                float4 here = Region(_WorldSpaceCameraPos.xz);
-                float4 sheets = Region2(_WorldSpaceCameraPos.xz);
-                float gloom = max(max(here.b, here.a * 0.6), max(sheets.b * 0.8, sheets.a * 0.7));
+                float gloom = _SkyHere.x;
                 float under, near, beyond;
                 float deck = DeckAlong(d, under, near, beyond);
                 float breaks = SunBreaksThrough(sun);
@@ -157,7 +154,7 @@ Shader "Boat/Sky"
                 float shut = 1.0 - open;
                 float3 atmos = Atmosphere(d, sun, _SunDisc);
                 float3 air = ShadedByDeck(atmos, under * shut);
-                float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, Night(d, air, 1.0))) * lerp(1.0, 0.55, gloom * shut), DeckGrey(atmos), deck * shut);
+                float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, Night(d, air, 1.0))) * lerp(1.0, GloomDims, gloom * shut), DeckGrey(atmos), deck * shut);
                 float4 c;
                 float bands = 1.0;
                 bool inside;
@@ -175,18 +172,18 @@ Shader "Boat/Sky"
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, air);
                 }
                 sky = lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk));
-                float wet = saturate(max(here.b, sheets.b) / WetDeckHazeFull);
+                float wet = _SkyHere.y;
                 float3 seen = HazeUnderDeck(c.rgb + sky * c.a, d, atmos, near * shut * lerp(DryDeckHaze, 1.0, wet));
                 [branch] if (breaks > 0.0)
                     seen += SunAt(0.0, sun) * (BreakHazeInFront * breaks * saturate(1.0 - c.a) * bands * Phase(dot(d, sun), BreakHazePhase) / Phase(1.0, BreakHazePhase));
                 if (_FogLook.z > 0.0)
                 {
-                    float through = exp(-_FogLook.z / max(d.y, 0.02));
+                    float through = exp(-_FogLook.z / max(d.y, LowestRise));
                     seen = lerp(haze, seen, through);
                 }
                 if (_StormMurk > 0.0)
                 {
-                    float far = MurkDepth * _StormMurk / max(d.y, 0.02);
+                    float far = MurkDepth * _StormMurk / max(d.y, LowestRise);
                     seen = lerp(haze, seen, exp(-far * far));
                 }
                 return half4(seen, 1.0);

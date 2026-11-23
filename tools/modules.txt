@@ -119,6 +119,7 @@ Scripts/Sea/SkyAmbient.cs          sky
 Scripts/Sea/SkyFigures.cs          sky
 Scripts/Sea/SkyFog.cs              sky
 Scripts/Sea/SkyForestCap.cs        sky
+Scripts/Sea/SkySums.cs             far
 Scripts/Sea/SphereWorld.cs         far
 Scripts/Sea/StartingWind.cs        sky
 Scripts/Sea/Storms.cs              sky
@@ -159,6 +160,7 @@ Shaders/SandPatch.hlsl             land
 Shaders/Sky.shader                 sky
 Shaders/SkyAmbient.compute         sky
 Shaders/SkyCommon.hlsl             sky
+Shaders/SkySums.hlsl               far
 Shaders/Smoke.shader               land
 Shaders/StarField.hlsl             sky
 Shaders/Sway.hlsl                  look

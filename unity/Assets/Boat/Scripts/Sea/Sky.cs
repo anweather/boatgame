@@ -224,7 +224,7 @@ public partial class Sky : MonoBehaviour
         }
     }
 
-    static readonly int Region2Id = Shader.PropertyToID("_CloudRegion2"), SunDimId = Shader.PropertyToID("_SunDim");
+    static readonly int Region2Id = Shader.PropertyToID("_CloudRegion2"), SunDimId = Shader.PropertyToID("_SunDim"), SkyHereId = Shader.PropertyToID("_SkyHere");
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
@@ -512,7 +512,7 @@ public partial class Sky : MonoBehaviour
         if (bakeRow >= 0) Region(Application.isPlaying && region != null ? 16 : RegionTexels);
         ShowWeatherMaps();
         var hereWanted = new Vector4(force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus), Veiled(Here),
-            Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f)), Murk(Here));
+            SkySums.Gloom(Here.Dark, Here.overcast, Here.rainSheet, Here.stratus), Murk(Here));
         hereLook = hereLookKnown && bakeSmooth ? Vector4.Lerp(hereLook, hereWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : hereWanted;
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
@@ -532,6 +532,7 @@ public partial class Sky : MonoBehaviour
         var sunLight = lightNow * adapt;
         // Under a veil the sun reaching the lower clouds is dimmer.
         SetF(SunDimId, hereLook.y);
+        SetV(SkyHereId, new Vector4(hereLook.z, WetHere, 0f, 0f));
         BreezeWater(at);
         SetV(SunDirId, dir);
         SetV(SunColorId, sunLight);
@@ -634,7 +635,7 @@ public partial class Sky : MonoBehaviour
             horizon = horizonLight,
             grey = new Vector3(grey.r, grey.g, grey.b),
             gloom = hereLook.z,
-            wet = Mathf.Clamp01(Mathf.Max(Here.Dark, Here.rainSheet) / FarHaze.WetDeckHazeFull),
+            wet = WetHere,
             murk = hereLook.w,
             fogDepth = AirHere.depth,
         });
@@ -643,6 +644,8 @@ public partial class Sky : MonoBehaviour
     }
 
     // Each setting goes on the skybox's material and out as a global, for the cloud pass (CloudFeature).
+    float WetHere => Mathf.Clamp01(Mathf.Max(Here.Dark, Here.rainSheet) / SkySums.WetDeckHazeFull);
+
     void SetF(int id, float v)
     {
         material.SetFloat(id, v);

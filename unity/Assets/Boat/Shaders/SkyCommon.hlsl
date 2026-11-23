@@ -197,7 +197,7 @@ float3 AirMulti(float r, float muS)
 // much of the view gets through (for the sun's disc).
 float3 AirSky(float3 view, float3 sun, out float3 through)
 {
-    float r = AtmoGround + max(_WorldSpaceCameraPos.y * 0.001, 0.001);
+    float r = AtmoGround + max(_WorldSpaceCameraPos.y * 0.001, EyeKmLeast);
     float mu = view.y;
     float tg = ToGround(r, mu), tt = ToSphere(r, mu, AtmoTop);
     float len = tg > 0.0 ? tg : tt;
@@ -209,10 +209,9 @@ float3 AirSky(float3 view, float3 sun, out float3 through)
     float phaseM = 3.0 / (8.0 * PI) * (1.0 - g * g) * (1.0 + nu * nu) / ((2.0 + g * g) * pow(max(1.0 + g * g - 2.0 * g * nu, 1e-4), 1.5));
     float3 T = 1.0, L = 0.0;
     float last = 0.0;
-    const int steps = 24;
-    for (int s = 0; s < steps; s++)
+    for (int s = 0; s < AirSteps; s++)
     {
-        float f = (s + 1.0) / steps, t = len * f * f, dt = t - last;
+        float f = (s + 1.0) / AirSteps, t = len * f * f, dt = t - last;
         float tm = last + dt * 0.5;
         last = t;
         float3 p = float3(0.0, r, 0.0) + view * tm;
@@ -231,8 +230,8 @@ float3 AirSky(float3 view, float3 sun, out float3 through)
     return L;
 }
 
-static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0, SunLowGlow = 1.6;
-static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36), LowSunDisc = float3(1.0, 0.2, 0.12);
+static const float SunLowEdge = 0.99962, SunLowBright = 6.0, SunLowGlow = 1.6;
+static const float3 LowSunDisc = float3(1.0, 0.2, 0.12);
 
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
@@ -377,19 +376,9 @@ float ScudAt(float3 q, float h, float amount, float dist)
     return saturate((n * profile - (1.0 - amount * ScudCover)) * 5.0) * ScudDense * fade;
 }
 
-static const float DeckFull = 0.3;
-static const float UnderDeckLight = 0.12;
-static const float DeckReach = 25000.0;
-static const float DeckHazeDepth = 0.04;
-static const int DeckNearSamples = 3;
 static const int DeckFineSamples = 3;
-static const float3 DeckGreyTint = float3(0.94, 1.0, 1.08);
-static const float3 Luminance709 = float3(0.2126, 0.7152, 0.0722);
 static const float DeckAlongTop = 0.4;
 static const float DeckAlongFadeFrom = 0.25;
-static const float DeckBaseFade = 400.0;
-static const float DeckBelowLeast = 0.15;
-static const float MurkShieldFull = 0.6;
 static const float BreakSetFrom = -0.06, BreakSetTo = -0.02;
 static const float BreakHighFrom = 0.3, BreakHighTo = 0.4;
 static const float BreakLobe = 3.0;
@@ -398,7 +387,7 @@ static const float BreakGlowThrough = 0.15;
 
 float DeckOf(float4 here, float4 sheets)
 {
-    return saturate(max(max(here.b, here.a * 0.6), max(sheets.b * 0.8, sheets.a * 0.7)) / DeckFull);
+    return saturate(max(max(here.b, here.a * GloomOvercast), max(sheets.b * GloomRainSheet, sheets.a * GloomStratus)) / DeckFull);
 }
 
 float DeckAt(float2 xz)
@@ -422,9 +411,9 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
     float2 way = d.xz / level;
     float rise = max(d.y, 0.0) / level;
     float shaded = 0.0, all = 0.0, below = 0.0, last = 0.0, farShaded = 0.0, farBelow = 0.0;
-    [unroll] for (int k = 0; k < 6; k++)
+    [unroll] for (int k = 0; k < DeckSamples; k++)
     {
-        float t = 1500.0 * exp2(k);
+        float t = DeckFirst * exp2(k);
         float w = exp(-t / DeckReach) * (t - last);
         last = t;
         all += w;
@@ -481,7 +470,7 @@ float TowardSunLobe(float3 d, float3 sun)
 float3 DeckGrey(float3 air)
 {
     float3 grey = dot(_HorizonColor, Luminance709) * UnderDeckLight * DeckGreyTint;
-    return grey * min(1.0, dot(air, Luminance709) / max(dot(grey, Luminance709), 1e-6));
+    return grey * min(1.0, dot(air, Luminance709) / max(dot(grey, Luminance709), GreyLeast));
 }
 
 float3 ShadedByDeck(float3 c, float deck)
@@ -492,7 +481,7 @@ float3 ShadedByDeck(float3 c, float deck)
 float3 HazeUnderDeck(float3 seen, float3 d, float3 atmos, float near)
 {
     if (near <= 0.0) return seen;
-    float far = DeckHazeDepth * near / max(d.y, 0.005);
+    float far = DeckHazeDepth * near / max(d.y, HazeRise);
     return lerp(DeckGrey(atmos), seen, exp(-far * far));
 }
 
@@ -919,8 +908,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 }
 
 // Rain under a storm: grey curtains from the cloud base to the sea, streaking down.
-float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
+float4 RainWithin(float3 d, float jitter, float upto, int steps)
 {
+    float3 air = FarHaze(d);
     float3 camera = _WorldSpaceCameraPos;
     float3 fall = _RainFall.y < -0.1 ? _RainFall.xyz : float3(0.0, -8.0, 0.0);
     float2 slant = fall.xz / -fall.y;
@@ -948,7 +938,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
             float hazed = smoothstep(RainHazeFrom, RainHazeTo, t);
             float sigma = rain * (0.4 + 0.6 * streak) * 0.0003 * (1.0 - hazed);
             float tr = exp(-sigma * ds);
-            float3 haze = lerp(_HorizonColor, DeckGrey(_HorizonColor), DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0)));
+            float3 haze = lerp(air, DeckGrey(air), DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0)));
             float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), haze * 0.8,smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + FlashGlow(p) * RainFlash;
             light += transmit * lerp(col, air, hazed) * (1.0 - tr);
             transmit *= tr;
@@ -958,9 +948,9 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     return float4(light, transmit);
 }
 
-float4 Rain(float3 d, float jitter, float3 air)
+float4 Rain(float3 d, float jitter)
 {
-    return RainWithin(d, jitter, d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, 24, air);
+    return RainWithin(d, jitter, d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, 24);
 }
 
 // Cirrus: a thin sheet high up, streaked along the wind.
@@ -1166,7 +1156,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
 float4 CloudsAndRain(float3 d, float3 sun, float2 pixel, float jitter, float3 air)
 {
     float4 c = Clouds(d, sun, pixel, jitter, air);
-    float4 rain = Rain(d, jitter, air);
+    float4 rain = Rain(d, jitter);
     return float4(rain.rgb + rain.a * c.rgb, rain.a * c.a);
 }
 

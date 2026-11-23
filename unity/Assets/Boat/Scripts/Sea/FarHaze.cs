@@ -4,13 +4,8 @@ using UnityEngine;
 // The far haze (F02, D20, unity/docs/sky-and-light.md "The far haze"): the colour of the air at the horizon on every bearing, the one answer to "what colour is the far distance" that the sky under the horizon, the far sea, the far islands, their rain and cap and the fog wall all ask (Air.hlsl's FarHaze). It is the sky's own sums at the horizon without its clouds, sun disc, moon and stars (Sky.shader's: the air marched toward the sun, the low sun's warmth, the night's glow, the gloom where the eye is, the cloud deck along the bearing, the haze under it, a storm's murk and a fog's greying toward the weather's grey), worked out on a ring of bearings, the expensive part every half second and the rest each frame; the shaders read the same ring (AirInPlay writes it, _FarHaze) and its mean is the scene's fog colour.
 public sealed class FarHaze
 {
-    public const int Ways = 128;
-    public const int AirSteps = 24;
-    public const float DeckFull = 0.3f, UnderDeckLight = 0.12f, DeckReach = 25000f, DeckHazeDepth = 0.04f, DeckBaseFade = 400f, DeckBelowLeast = 0.15f;
-    public const float DryDeckHaze = 0.12f, WetDeckHazeFull = 0.3f, MurkShieldFull = 0.6f, MurkDepth = 0.4f, LowestRise = 0.02f, HazeRise = 0.005f;
-    public const float SunLowFrom = 0.1f, GloomDims = 0.55f;
-    public const int DeckSamples = 6, DeckNearSamples = 3;
-    public static readonly Vector3 LowSunWarmth = new(1f, 0.62f, 0.36f), DeckGreyTint = new(0.94f, 1f, 1.08f), Luminance709 = new(0.2126f, 0.7152f, 0.0722f);
+    public const int Ways = SkySums.FarHazeWays;
+    public const int AirSteps = SkySums.AirSteps;
 
     public struct Sky
     {
@@ -70,7 +65,7 @@ public sealed class FarHaze
         }
     }
 
-    public static Vector3 AirToward(Vector3 way, Vector3 sun, float eyeKm, int steps = AirSteps) => Atmosphere.Sky(way, sun, Mathf.Max(eyeKm, 0.001f), steps);
+    public static Vector3 AirToward(Vector3 way, Vector3 sun, float eyeKm, int steps = AirSteps) => Atmosphere.Sky(way, sun, Mathf.Max(eyeKm, SkySums.EyeKmLeast), steps);
 
     public void Lit(Vector3 sun, float eyeKm)
     {
@@ -99,46 +94,46 @@ public sealed class FarHaze
     public static Deck Along(Vector3 way, Vector2 eye, float eyeHeight, float cloudBase, IWorldShape shape, Func<Vector2, float> deckAt)
     {
         float shaded = 0f, all = 0f, below = 0f, last = 0f, near = 0f;
-        for (int k = 0; k < DeckSamples; k++)
+        for (int k = 0; k < SkySums.DeckSamples; k++)
         {
-            float t = 1500f * Mathf.Pow(2f, k);
-            float w = Mathf.Exp(-t / DeckReach) * (t - last);
+            float t = SkySums.DeckFirst * Mathf.Pow(2f, k);
+            float w = Mathf.Exp(-t / SkySums.DeckReach) * (t - last);
             last = t;
             all += w;
             float height = eyeHeight + shape.Drop(t, 0f);
-            float inside = Mathf.Clamp01((cloudBase - height) / DeckBaseFade);
+            float inside = Mathf.Clamp01((cloudBase - height) / SkySums.DeckBaseFade);
             if (inside <= 0f) continue;
             below += w * inside;
             float here = deckAt(eye + new Vector2(way.x, way.z) * t);
             shaded += w * inside * here;
-            if (k < DeckNearSamples) near += here * inside / DeckNearSamples;
+            if (k < SkySums.DeckNearSamples) near += here * inside / SkySums.DeckNearSamples;
         }
-        return new Deck { deck = shaded / all, under = shaded / Mathf.Max(below, DeckBelowLeast * all), near = near };
+        return new Deck { deck = shaded / all, under = shaded / Mathf.Max(below, SkySums.DeckBelowLeast * all), near = near };
     }
 
     public static float DeckOf(float dark, float overcast, float rainSheet, float stratus) =>
-        Mathf.Clamp01(Mathf.Max(Mathf.Max(dark, overcast * 0.6f), Mathf.Max(rainSheet * 0.8f, stratus * 0.7f)) / DeckFull);
+        Mathf.Clamp01(SkySums.Gloom(dark, overcast, rainSheet, stratus) / SkySums.DeckFull);
 
     public static Vector3 Seen(Vector3 airToward, Vector3 way, Sky s, Deck k)
     {
         var atmos = Mul(airToward * s.exposure, s.sunColor);
-        float low = 1f - Mathf.Clamp01(s.sun.y / SunLowFrom);
+        float low = 1f - Mathf.Clamp01(s.sun.y / SkySums.SunLowFrom);
         float nu = Mathf.Clamp01(Vector3.Dot(way, s.sun));
-        atmos = Mul(atmos, Vector3.Lerp(Vector3.one, LowSunWarmth, low * nu * nu * nu * nu));
+        atmos = Mul(atmos, Vector3.Lerp(Vector3.one, SkySums.LowSunWarmth, low * nu * nu * nu * nu));
         var lit = k.under > 0f ? Vector3.Lerp(atmos, DeckGrey(atmos, s.horizon), k.under) : atmos;
         lit += s.nightGlow * s.night;
-        var sky = Vector3.Lerp(lit * Mathf.Lerp(1f, GloomDims, s.gloom), DeckGrey(atmos, s.horizon), k.deck);
-        sky = Vector3.Lerp(sky, s.grey, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(s.murk / MurkShieldFull)));
-        float near = k.near * Mathf.Lerp(DryDeckHaze, 1f, s.wet);
+        var sky = Vector3.Lerp(lit * Mathf.Lerp(1f, SkySums.GloomDims, s.gloom), DeckGrey(atmos, s.horizon), k.deck);
+        sky = Vector3.Lerp(sky, s.grey, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(s.murk / SkySums.MurkShieldFull)));
+        float near = k.near * Mathf.Lerp(SkySums.DryDeckHaze, 1f, s.wet);
         if (near > 0f)
         {
-            float deep = DeckHazeDepth * near / HazeRise;
+            float deep = SkySums.DeckHazeDepth * near / SkySums.HazeRise;
             sky = Vector3.Lerp(DeckGrey(atmos, s.horizon), sky, Mathf.Exp(-deep * deep));
         }
-        if (s.fogDepth > 0f) sky = Vector3.Lerp(s.grey, sky, Mathf.Exp(-s.fogDepth / LowestRise));
+        if (s.fogDepth > 0f) sky = Vector3.Lerp(s.grey, sky, Mathf.Exp(-s.fogDepth / SkySums.LowestRise));
         if (s.murk > 0f)
         {
-            float far = MurkDepth * s.murk / LowestRise;
+            float far = SkySums.MurkDepth * s.murk / SkySums.LowestRise;
             sky = Vector3.Lerp(s.grey, sky, Mathf.Exp(-far * far));
         }
         return sky;
@@ -146,8 +141,8 @@ public sealed class FarHaze
 
     public static Vector3 DeckGrey(Vector3 air, Vector3 horizon)
     {
-        var grey = DeckGreyTint * (Vector3.Dot(horizon, Luminance709) * UnderDeckLight);
-        return grey * Mathf.Min(1f, Vector3.Dot(air, Luminance709) / Mathf.Max(Vector3.Dot(grey, Luminance709), 1e-6f));
+        var grey = SkySums.DeckGreyTint * (Vector3.Dot(horizon, SkySums.Luminance709) * SkySums.UnderDeckLight);
+        return grey * Mathf.Min(1f, Vector3.Dot(air, SkySums.Luminance709) / Mathf.Max(Vector3.Dot(grey, SkySums.Luminance709), SkySums.GreyLeast));
     }
 
     static Vector3 Mul(Vector3 a, Vector3 b) => new(a.x * b.x, a.y * b.y, a.z * b.z);

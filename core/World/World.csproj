@@ -17,6 +17,7 @@
     <Compile Include="$(Game)Sea/Air.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Atmosphere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/FarHaze.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SkySums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaRings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Reach.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/IWorldShape.cs" Link="Game/%(Filename)%(Extension)" />
