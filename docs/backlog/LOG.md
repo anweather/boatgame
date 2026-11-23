@@ -9709,3 +9709,88 @@ entry is in `docs/backlog/README.md`.
 - Layers: the tool itself; lint (no errors).
 - For the curator: the line is not the footing (1.000 throughout, and the probe's runner reaches full pace on that
   ground); whether running pace is lost after a walk (the order in the tool) is the next thing to look at.
+
+## T41 A save after a rebuild keeps every material's colour as written (2026-11-23, Done, the Mac)
+
+- Seen wrong first: on the tip with the builder's own fix (cd0a5cac, carried here from `task/mac-T41-T46`), a
+  `compile.mjs build` left the tree clean, but every builder-made material was then dirty in memory with `_Color`
+  rounded (`EditorUtility.IsDirty`: 18 of them, Thatch's b 0.359999955), and the next `AssetDatabase.SaveAssets()` (as
+  the build's, the tests' or an Editor's own) wrote 18 materials back to rounded values (`Thatch.mat` 0.36 to
+  0.35999998, `Doorway.mat` 0.07 to 0.06999998). That is the "later step" the worktree caught (its 11 kit materials
+  written at the build's start, 09:36:42 in `editor-wt.log`).
+- The cause: URP's Lit `ValidateMaterial` (`BaseShaderGUI.SetMaterialKeywords`) sets `_Color` from
+  `GetColor("_BaseColor")` on every import of the material, and `GetColor` gives the colour back through the colour
+  space's sums, which round by the machine's CPU. So each save imports, each import re-dirties, and the save after
+  writes the machine's rounding.
+- Did: `Editor/MaterialColorKept.cs`, an `AssetModificationProcessor` like T27's `SkyMaterialKept`: before any material
+  is saved, its `_Color` is written as its `_BaseColor` is stored (read and written through `SerializedObject`, no
+  colour sums). `Palm trunk.mat` (Boat/Palm, not in cd0a5cac) written once to its literal (0.4699999 to 0.47).
+- Proved: `MaterialColorKeptTests` (a Lit material made, saved, `_Color` set as URP sets it, saved again: the file's
+  `_Color` equals `_BaseColor`, `{r: 0.74, g: 0.62, b: 0.36, a: 1}`) fails without the processor ("But was: ... b:
+  0.35999998") and passes with it. On the Mac: `compile.mjs build`, then three `SaveAssets`: the tree clean (before:
+  18 materials written). Rebased on the tip with F26 and rebuilt, then the Editor's tests, a build, the quick scripted run, two players, the body and hands guards and the golden views: the tree clean after each (only the scripted run's own kept file changed, as always).
+- Layers: lint, compile with the scene rebuilt, `tests.mjs --only MaterialColorKeptTests`, the batch's.
+- Not proved: the PC's rebuild (it writes the literal the same way: no colour sum is left between the builder's
+  number and the file; the nightly or the PC's next rebuild will say).
+
+## B258 Seated at the oars, the hips and thighs clear of the cross beam (2026-11-23, Done, the Mac)
+
+- Layer: near (one's own body on the raft).
+- Seen wrong first: `node tools/guards.mjs body` on the tip: FAIL 0.057 m, "oar+oar seated: 0.057 m deep (Hips in
+  the Cross beam)" (limit 0.03). Watched in play (a probe of the seated rower's places, boat-local): the place the
+  feet keep stays at z -0.39 to -0.50, clear of the aft beam (at -1.28) by the seated room, but the drawn body
+  wandered aft to -1.14 over a few strokes. The body sways with the oars' handles (`SailorHands.Swayed`, the handle
+  against its place at rest, by `Grips.Sway`), and when the oars' sweep drifts toward the end of the stroke the
+  sway is -0.38 m: the hips (0.26 m behind the eyes) lean back into the beam. Whether it happens depends on where the
+  stroke has wandered when the guard looks: the random 2 of 4 on the PC.
+- Did: the sway stops at the same room from a cross beam that the feet keep (`Boat.AwayFromCrossBeams` on the swayed
+  place, toward the feet's side; seated `CrossBeamRoomSeated`, standing `CrossBeamRoom`). Boats with no cross beams
+  are as before. `Play/CLAUDE.md`'s "Never inside the boat" says so.
+- Then a second fault under the first: with the beam mended, the body guard passed 9 of 10 and the tenth failed
+  at 0.048 m, the right thigh in the log under it (and 0.007 to 0.028 m in five of the nine). The seated body is laid
+  from the eyes, which are steadied (B195) and lag the deck's rise by a few centimetres, so the whole figure sank
+  that far into the deck. Did: seated aboard, the drawn body is kept on the deck's floor (`RobotBody.KeepOnDeck`);
+  the view is not moved.
+- Proved: the same probe after the first fix: the body stops at -0.94 (hips -0.94 to -0.95) with the sway at -0.39.
+  The body guard ten runs in a row after both: all PASS, the worst 0 m every run (the oars seated clear by 0.030 to
+  0.031 m, the tiller seated by 0.070 to 0.096 m, before 0.036 to 0.052).
+- Layers: lint, compile, the body guard ten times after each fix; the batch's (the scripted runs, two players).
+- Not proved: a film (the guard's own film covers the worst hold when it fails; it passed).
+
+## T50 Two players' rafts at skip points in a calm: the reports took a short skip for sailing (2026-11-23, Done, the Mac)
+
+- Layer: none drawn (the two-player check's measure, and one field on the report line).
+- Seen wrong first: `net.mjs <folder> 110 local glass` on the tip: "the raft at most 4.94 m apart", headings 63.3
+  degrees, both at 41.3 s and 60.7 s, just before the second and third skip points (pressed at 41.4 and 61.4). Each
+  moment over a metre apart was a joiner's report compared against the host's two reports either side of the skip.
+- The cause: the glass sea's skip puts the raft where the calm is found, the same place each time, so from the second
+  skip on the raft moves only 6 to 14 m. The reports (`reports.mjs`, `jumped`) knew a jump only by a speed over 25
+  m/s between two reports a second apart, so these short skips were read as the raft sailing there, and the moment
+  across them as the two machines 3 to 5 m apart. The machines themselves agreed.
+- Did: each machine's report line carries the skips the castaway has counted (`jumps=`, `Castaway.Jumps`, which the
+  joiner has from the host); a change in it between two reports is a jump, whatever the distance (`raftRows`,
+  `jumped`); lines without it are read by speed as before. `reports.test.mjs`: a skip of 8 m in a second is left out
+  with the count, and read as 4 m apart without it.
+- Proved: after, the same run: "93 moments compared: the raft at most 0.28 m apart ... 6 across a jump of the raft
+  left out", and the boats at most 0.17 m apart over 88 moments (agree). Before 4.94 m; the spec's mark under a metre.
+- Layers: lint; the tools' tests (reports 39 passed); compile; build and two players (the glass runs above, and the
+  batch's `net.mjs 30`).
+- Found on the way: the pennant line still fails in the glass run (in a calm at most 18.4 degrees apart; 35.5 before
+  this, when the moments across short skips were counted too). B91 read 7.9 there; after a short skip the host's and
+  the joiner's pennants keep different ways in a dead calm. Not this task's; for the curator.
+
+## The Mac's batch 5: the far field on the Mac, T41, B258, T50; T46 and B259 blocked (2026-11-23)
+
+- The tip at the start: 1d7f1042, built and run as the baseline (the Editor's tests all passed; the full scripted
+  run the kept answers to the bit, only the slowest frames moved; two players 0.62 m, agree). Stacked one commit
+  (or two) a task, then rebased over the PC's F26 and docs (8c7c6b76; `LOG.md` and `tasks.json` conflicts kept both
+  sides, the takes set again with `backlog.mjs`).
+- The batch's regression test on the head (the new rule; `layers.mjs`: near and shared, and the network's report
+  line): lint no errors; compile with the scene rebuilt (the tree clean); the Editor's tests 26 classes, all passed;
+  the tools' tests 166 passed; `dotnet test core` 531 of 532 passed, the one failed `CheapOnTheWorkerThread` (401.9
+  ms against 400: the known timing test, not run again); the quick scripted run ab5bf6d60cc0, the kept answers to
+  the bit (its kept file not committed); build and two players (`net.mjs 30`): the raft at most 0.61 m apart, agree;
+  the `body` and `hands` guards passed (0 m, 0.064 m); the golden views: 24 NOT APPROVED, 0 moved.
+- Not run (after the merge, the nightly's: the slow set): the core's long set, every guard, the full scripted run.
+- Statuses: T41, B258, T50 done; T46 and B259 blocked, their branches pushed (`task/T46-footing-wip`,
+  `task/B259-sails-along`).

@@ -125,7 +125,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B263 | Many oars worked from one rowing place on the lower deck; more players add power (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B263-many-oars-from-one-rowing-place.md` |
 | B264 | Rope ladders up the masts and a crow's nest to stand in (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B264-rope-ladders-and-the-crows-nest.md` |
 | B265 | The ship's inside: no sea within the hull, light below, the cabin's beds and portholes (the user) | M | ready | builder (pc) | B261, F07 |  | `docs/backlog/B265-the-ships-inside.md` |
-| B258 | Seated at the oars, the thighs clear of the cross beam (the body guard fails at random) | S | doing | builder (mac) |  |  | `docs/backlog/B258-the-seated-oars-clear-of-the-beam.md` |
+| B258 | Seated at the oars, the thighs clear of the cross beam (the body guard fails at random) | S | done | builder (mac) |  |  | `docs/backlog/B258-the-seated-oars-clear-of-the-beam.md` |
 | B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | done | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
 | B253 | An autopilot on the boat: a peg by the tiller that holds the heading (the user) | S | done | builder (pc) |  |  | `docs/backlog/B253-an-autopilot.md` |
 | B254 | The world own switches: a gong for the time of day, a storm shrine, a calm stone (the user) | M | done | builder (pc) |  |  | `docs/backlog/B254-the-world-s-own-switches.md` |
@@ -145,9 +145,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B244 | A third-person view, from the menu (the user, 0.0.10) | M | done | builder (mac) | B249 |  | `docs/backlog/B244-a-third-person-view.md` |
 | T45 | The Editor tests leave the log clean: the kit uses DestroyImmediate out of Play mode (found by the errors guard) | S | done | builder (pc) |  |  | `docs/backlog/T45-tests-that-leave-the-log-clean.md` |
 | T46 | footing.mjs running line reads 0.84 on open ground: what does the run hit (found by B245) | S | blocked | builder (mac) |  |  | `docs/backlog/T46-footing-s-running-line.md` |
-| T50 | Two players rafts 4 to 7 m apart at skip points in a calm (found by B91) | S | doing | builder (mac) |  |  | `docs/backlog/T50-two-players-apart-at-skip-points-in-a-calm.md` |
+| T50 | Two players rafts 4 to 7 m apart at skip points in a calm (found by B91) | S | done | builder (mac) |  |  | `docs/backlog/T50-two-players-apart-at-skip-points-in-a-calm.md` |
 | B250 | No error at Play start from Sky.NightSky in OnEnable (found by the Mac batch) | S | done | builder (pc) |  |  | `docs/backlog/B250-no-errors-at-play-start.md` |
-| T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | doing | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |
+| T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | done | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |
 | B75 | Picking up the mast and where it goes are obvious: the aim ring finds it where it lies; holding it, the aim ring shows on its socket on the raft, and logs show their empty places (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B75-the-mast-goes-here.md` |
 | B76 | Run while carrying a log, the mast or flax, a little slower than empty-handed (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B76-run-while-carrying.md` |
 | B79 | Jump between the dock and the boat: a jump onto the dock from aboard, a real jump off the dock, never a dive into the dock (the user's playtest) | S | done | builder (mac) |  |  | `docs/backlog/B79-jump-between-dock-and-boat.md` |
