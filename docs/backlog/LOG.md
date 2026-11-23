@@ -9133,3 +9133,11 @@ entry is in `docs/backlog/README.md`.
   (not in the spec). `unity/Assets/Boat/Scripts/Net/CLAUDE.md` may still describe the old player comparison (not
   changed: nothing under unity/Assets in this task).
 - For the user: none.
+
+## The PC's second clone's batch: T58, T59 (2026-11-22)
+- Each on its own commit on the tip (bb2d745f): T58, then T59. Tools only (`layers.mjs`: outside the drawing), so the
+  batch's slow layers are the tools' tests (160, 154 pass, 6 skipped) and lint (no errors), both on the head. No build,
+  Editor, guards, golden views or two players were run: this clone has none, and the other builder holds the Editor.
+- For the other builder: the horizon guards keep their names and command line; there is a fifth, `horizon-block`;
+  `horizon-rules.mjs --from <take>` prints a fifth column and exits 1 when a guard would; a guard's number is now the
+  views failing that `tools/guards/horizon-known.txt` does not list, those it lists that pass, and those not taken.
