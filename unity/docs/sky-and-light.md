@@ -457,8 +457,23 @@ the core at 256 bearings), and `AiredToward(colour, place)` hazes toward it. Sin
 the forest's far rain and the fog wall (its grey from the haze behind it, `_FogWallBright`) ask it. `FarHazeTests`: the
 ring, between its bearings, is the sky's own sum 0.06 degrees over the horizon within 2 of 255 a channel at 16
 bearings and 8 hours in fair, grey and storm-edge weather (64 bearings left 5 of 255 by the setting sun). Lint
-(`tools/lib/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`; `Sea.shader` (until F06) is
-a warning.
+(`tools/lib/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`.
+
+**One set of sums (F25).** The numbers the far haze and the sky's shaders share (the deck's reach and grey, the gloom's
+weights, the haze under a deck, the murk, the fog, the low sun's warmth, the night's glow at full at the horizon since
+F24, the air's 24 steps) are typed once, in `SkySums` (`Scripts/Sea/SkySums.cs`, core); the shaders read
+`Shaders/SkySums.hlsl`, made from it (`SkySums.Hlsl`) and included by `Air.hlsl`: never edit it by hand
+(`SkySumsTests` fails when it is out of date; `BOAT_WRITE_SKY_SUMS=1 dotnet test core --filter SkySumsTests` writes
+it). The gloom and the wet the sky's shader dims and hazes by are the sky's own (`Sky.cs`, `SkySums.Gloom`), handed to
+it as `_SkyHere`, so the ring and the sky take the same number at the same moment. Lint fails a number typed in
+both `FarHaze.cs` and `Sky.shader` or `SkyCommon.hlsl` (`twiceFindings`: 28 before, 0 since; whole numbers under 10
+and 0.5 left out). The sky's rain greys toward the far haze on its bearing, and so do the far clouds and storm
+towers (F24); near land (the ground, grass, reef, the forest's trees) greys toward the haze on its own bearing
+(`Aired` is `AiredToward`), not the ring's mean; birds, fish, spray, smoke and URP's Lit things keep the mean.
+The check against the build: `node tools/views.mjs tools/sky-haze-views.txt <folder>` (the sea not drawn, so
+under the line is the far haze itself; 16 bearings, 4 hours, fair, grey and a storm), then
+`python tools/sky_haze.py <folder>`: the sky 2 to 4 pixels over the line against the haze under it, within 6 of 255
+a channel.
 
 ## Fog as it looks (B66)
 

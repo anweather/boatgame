@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writers as globalWriters, findings as globalFindings, list as globalList } from './lib/globals.mjs';
 import { dipFindings } from './lib/dips.mjs';
-import { farFindings, bendFindings, screenFindings } from './lib/far.mjs';
+import { farFindings, bendFindings, screenFindings, twiceFindings } from './lib/far.mjs';
 import { readRows, layerOf } from './lib/layers.mjs';
 
 const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
@@ -268,6 +268,9 @@ function main() {
   const bend = bendFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...bend.errors);
   console.log(`the world's drop written in the shaders: ${bend.sums} times`);
+  const twice = twiceFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...twice.errors);
+  console.log(`the numbers typed in both the far haze and the sky's shader: ${twice.twice.length} (F25: once, in SkySums.cs)`);
   const layerRows = readRows(readFileSync(join(root, 'tools', 'layers.txt'), 'utf8'));
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);

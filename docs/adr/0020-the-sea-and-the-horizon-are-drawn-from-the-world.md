@@ -35,3 +35,7 @@ is fine.")
   `IWorldShape.Drop`), written once (lint, `tools/lib/far.mjs`); the sea, the islands' ground, trees, grass, reef and
   palms take it; URP's Lit things do not. No far or sky shader reads the screen (lint); the sea's own screen reads
   left are the near water's and the calm water's reflections (F11 to F14).
+- **As built (2026-11-22, F24, F25, F26):** far clouds, storm towers and the sky's rain melt toward `FarHaze` on their
+  bearing (the night's glow in it) and are drawn down to the horizon; the far haze and the sky's shaders share one table
+  of numbers (`SkySums`, its HLSL made from it, lint holding it); near land greys toward the haze on its own bearing.
+  The air is spread down to the world's horizon inside the air's own sum, the sun's disc drawn where the sun is.

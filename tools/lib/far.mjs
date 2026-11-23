@@ -62,3 +62,38 @@ export function screenFindings(files, layerOf) {
   }
   return { errors, sea };
 }
+
+export const shaderSums = ['unity/Assets/Boat/Shaders/Sky.shader', 'unity/Assets/Boat/Shaders/SkyCommon.hlsl'];
+export const farHazeFile = 'unity/Assets/Boat/Scripts/Sea/FarHaze.cs';
+const literal = /(?<![\w.])(\d+\.\d+(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+|\d+)[fF]?(?![\w.])/g;
+const plain = (v) => v === 0.5 || (Number.isInteger(v) && v < 10);
+
+export function numbersIn(text) {
+  const found = new Map();
+  blank(text).split('\n').forEach((l, i) => {
+    if (/^\s*#/.test(l)) return;
+    for (const m of l.replace(/"[^"]*"/g, '').matchAll(literal)) {
+      const v = Number(m[1]);
+      if (plain(v)) continue;
+      if (!found.has(v)) found.set(v, []);
+      found.get(v).push(i + 1);
+    }
+  });
+  return found;
+}
+
+export function twiceFindings(files) {
+  const texts = new Map(files);
+  const errors = [];
+  const haze = texts.get(farHazeFile);
+  if (haze === undefined) return { errors, twice: [] };
+  const inShaders = new Map();
+  for (const p of shaderSums) for (const [v, lines] of numbersIn(texts.get(p) ?? '')) inShaders.set(v, [...(inShaders.get(v) ?? []), `${p.split('/').pop()}:${lines[0]}`]);
+  const twice = [];
+  for (const [v, lines] of numbersIn(haze)) {
+    if (!inShaders.has(v)) continue;
+    twice.push(v);
+    errors.push(`${farHazeFile}:${lines[0]}: the number ${v} is typed in the far haze and in the sky's shader too (${inShaders.get(v).join(', ')}): F25, type it once in SkySums.cs`);
+  }
+  return { errors, twice };
+}

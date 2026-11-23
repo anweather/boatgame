@@ -37,3 +37,14 @@ test('a far or sky shader that reads the screen fails; the sea screen reads are 
   assert.deepEqual(sea, { errors: [], sea: ['3 Mirrored'] });
   assert.deepEqual(screenFindings([['unity/Assets/Boat/Shaders/Air.hlsl', '#include "DeclareDepthTexture.hlsl"']], layer).errors, []);
 });
+
+test('a number typed in both the far haze and the sky shader fails; plain small numbers and the shared table do not (F25)', async () => {
+  const { twiceFindings, numbersIn } = await import('./far.mjs');
+  const haze = 'unity/Assets/Boat/Scripts/Sea/FarHaze.cs', sky = 'unity/Assets/Boat/Shaders/Sky.shader', common = 'unity/Assets/Boat/Shaders/SkyCommon.hlsl';
+  const typed = twiceFindings([[haze, 'float g = Mathf.Max(a * 0.6f, b * 2f) / 0.3f;'], [sky, 'float gloom = max(a * 0.6, b);'], [common, 'static const float DeckFull = 0.3;']]);
+  assert.deepEqual(typed.twice.sort(), [0.3, 0.6]);
+  assert.match(typed.errors[0], /FarHaze\.cs:1: the number 0\.6 is typed in the far haze and in the sky's shader too \(Sky\.shader:1\)/);
+  const once = twiceFindings([[haze, 'float g = SkySums.Gloom(a, b, c, d) / SkySums.DeckFull * 0.5f;'], [common, '#include "SkySums.hlsl"\nfloat x = 0.3;']]);
+  assert.deepEqual(once.errors, []);
+  assert.deepEqual([...numbersIn('x = 1e-6f + 2f + 25000f; // 0.7').keys()], [0.000001, 25000]);
+});

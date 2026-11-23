@@ -62,6 +62,7 @@ Scripts/Sea/SkyAmbient.cs        sky
 Scripts/Sea/SkyFigures.cs        sky
 Scripts/Sea/SkyFog.cs            far
 Scripts/Sea/SkyForestCap.cs      far
+Scripts/Sea/SkySums.cs           far,sky
 Scripts/Sea/SmallWaves.cs        near
 Scripts/Sea/SphereWorld.cs       far
 Scripts/Sea/Spray.cs             near
@@ -132,6 +133,7 @@ Shaders/SeaWaves.hlsl            shared
 Shaders/Sky.shader               sky
 Shaders/SkyAmbient.compute       sky
 Shaders/SkyCommon.hlsl           sky
+Shaders/SkySums.hlsl             far,sky
 Shaders/SmallWaves.compute       near
 Shaders/Smoke.shader             middle
 Shaders/Spray.shader             near
