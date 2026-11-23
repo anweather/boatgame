@@ -128,7 +128,7 @@ public sealed class BoatStep
         else Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);
         if (design.fins != null)
-            foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity);
+            foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity, seaHeightAt);
         Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
         Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);

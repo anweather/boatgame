@@ -113,4 +113,53 @@ public static partial class QuickRun
             r.overAt >= 0f ? string.Format(Inv, "OVER at {0:0} s", r.overAt) : r.filledAt >= 0f ? string.Format(Inv, "FILLED at {0:0} s", r.filledAt) : "lived");
         return r;
     }
+    public static readonly float[] ReachOffs = { 40f, 45f, 50f, 60f, 75f, 90f, 135f, 180f };
+
+    public sealed class Reach
+    {
+        public string boat, line;
+        public float off, knots, leeway, toWindward, heel;
+    }
+
+    public static Reach SailsAt(int boat, float off, float wind = 2f)
+    {
+        var w = HeavyWeather(wind, 0f);
+        var want = Quaternion.Euler(0f, off, 0f) * new Vector3(0f, 0f, -1f);
+        var b = SeaBoat(boat, SeaOf(w), Yaw(want));
+        b.time = TourClock;
+        b.wind = w.Wind;
+        b.step.SetAll(1f);
+        b.body.velocity = b.body.Forward * (boat == 3 ? 2f : 1f);
+        float settle = boat == 3 ? 240f : 60f, measured = boat == 3 ? 180f : 120f;
+        void Helm()
+        {
+            foreach (var sail in b.step.Sails) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
+            var fwd = Vector3.ProjectOnPlane(b.body.Forward, Vector3.up).normalized;
+            float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+            b.steer = Mathf.Clamp(error / 25f - b.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+        }
+        Run(b, settle, Helm);
+        var from = b.body.position;
+        var heading = Vector3.zero;
+        double heel = 0;
+        int n = 0;
+        Run(b, measured, () =>
+        {
+            Helm();
+            heading += Vector3.ProjectOnPlane(b.body.Forward, Vector3.up).normalized;
+            heel += Mathf.Abs(Heeled(b.body));
+            n++;
+        });
+        var moved = b.body.position - from;
+        moved.y = 0f;
+        heading.y = 0f;
+        var r = new Reach { boat = SeaBoats[boat], off = off };
+        r.knots = moved.magnitude / measured * 1.94384f;
+        r.leeway = moved.magnitude > 0.5f ? Mathf.Abs(Vector3.SignedAngle(heading.normalized, moved.normalized, Vector3.up)) : 90f;
+        r.toWindward = -moved.z / measured * 1.94384f;
+        r.heel = (float)(heel / n);
+        r.line = string.Format(Inv, "B285 {0} {1:0} degrees off a wind level {2:0.0}, every sail set, steered: {3:0.00} knots through the water, sliding {4:0.0} degrees off its heading, {5:+0.00;-0.00;0.00} knots made good to windward, heeled {6:0.0} on average",
+            r.boat, off, wind, r.knots, r.leeway, r.toWindward, r.heel);
+        return r;
+    }
 }

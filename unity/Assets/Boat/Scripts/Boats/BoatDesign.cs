@@ -125,7 +125,7 @@ public class BoatDesign
         : MastStrength;
 
     // A raft of logs: square, flat, heavy, can't sink, slides sideways, a small square sail. Draws little.
-    public static BoatDesign Raft => new()
+    public static BoatDesign Raft => Finned(new()
     {
         name = "Log raft",
         length = 4f, beam = 2.4f, depth = 0.4f,
@@ -140,11 +140,11 @@ public class BoatDesign
         rowers = 2, pushPerRower = 150f, strokeSpeed = 2.6f, strokePeriod = 2.2f,
         rudderArea = 0.25f,
         sailArea = 12f, sailHeight = 1.9f, mastForward = 0.3f, squareSail = true,
-    };
+    });
 
     // A dugout canoe: long, narrow, round: fast and light, tippy, paddles well; a little sail. Carved from
     // one log, so its sides run full most of its length and round into ends that sweep up.
-    public static BoatDesign Canoe => new()
+    public static BoatDesign Canoe => Finned(new()
     {
         name = "Dugout canoe",
         length = 5.5f, beam = 0.8f, depth = 0.42f, carved = true,
@@ -154,12 +154,12 @@ public class BoatDesign
         rowers = 2, pushPerRower = 130f, strokeSpeed = 3.4f, strokePeriod = 1.3f,
         rudderArea = 0.08f,
         sailArea = 2.0f, sailHeight = 1.2f, mastForward = 0.9f, squareSail = false,
-    };
+    });
 
     // The sailing test's motor canoe: the dugout with an outboard and no sail, a little wider and
     // heavier so it stays upright at speed, and it sheds the water it ships (at full speed into a
     // fresh breeze's waves an open canoe fills in half a minute). Not one of the game's boats.
-    public static BoatDesign MotorCanoe => new()
+    public static BoatDesign MotorCanoe => Finned(new()
     {
         name = "Motor canoe",
         length = 5.5f, beam = 1.15f, depth = 0.5f, carved = true,
@@ -169,7 +169,7 @@ public class BoatDesign
         rudderArea = 0.08f,
         sailArea = 0f,
         motorPush = 2600f, motorSpeed = 16f, planingDrag = 0.12f, shedsWater = true,
-    };
+    });
 
     // An outrigger's float: a small log, pointed at both ends, lashed out to one side of a canoe with two
     // booms (Boat.Lash, D9). Solid, so it never fills. Pressed under, it holds the canoe up; lifted, its
@@ -185,7 +185,7 @@ public class BoatDesign
 
     // A clinker longship: big, seaworthy, a deep keel and a big square sail, many oars. Draws a metre:
     // it can't cross the shallows the canoe can.
-    public static BoatDesign Longship => new()
+    public static BoatDesign Longship => Finned(new()
     {
         name = "Longship",
         length = 14f, beam = 3.2f, depth = 1.05f,
@@ -194,7 +194,18 @@ public class BoatDesign
         rowers = 12, pushPerRower = 140f, strokeSpeed = 3.6f, strokePeriod = 2.0f,
         rudderArea = 0.6f,
         sailArea = 45f, sailHeight = 4.5f, mastForward = 0.5f, squareSail = true,
-    };
+    });
+
+    public const float RudderAspect = 2f;
+
+    public static BoatDesign Finned(BoatDesign d)
+    {
+        var (verts, tris) = HullPlan.Shell(d);
+        var water = new HullWater();
+        water.Load(verts.ToArray(), tris.ToArray(), d.length);
+        d.fins = Fin.LateralPlane(d, -water.Afloat(d.mass), Mathf.Clamp(Mathf.RoundToInt(d.length / 2f), 3, ShipPlan.PlaneStrips));
+        return d;
+    }
 
     public static BoatDesign Ship => ShipPlan.Lined(new()
     {

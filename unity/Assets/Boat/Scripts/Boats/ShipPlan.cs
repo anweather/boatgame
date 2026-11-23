@@ -588,29 +588,7 @@ public static class ShipPlan
     public const float SlipsAcross = 1f;
     public const float RudderArea = 2.4f;
 
-    public static float UnderAt(BoatDesign d, float z)
-    {
-        float hull = Mathf.Max(0f, Waterline - HullPlan.BottomAt(d, z));
-        bool keel = Mathf.Abs(z) <= d.length * 0.5f * d.keelLength;
-        return hull > 0f && keel ? hull + d.keelDepth : hull;
-    }
+    public static float UnderAt(BoatDesign d, float z) => Fin.UnderAt(d, Waterline, z);
 
-    public static Fin[] LateralPlane(BoatDesign d)
-    {
-        var strips = new List<(float z, float span)>();
-        float step = d.length / PlaneStrips, area = 0f, deepest = 0f;
-        for (int i = 0; i < PlaneStrips; i++)
-        {
-            float z = -d.length * 0.5f + step * (i + 0.5f);
-            float span = UnderAt(d, z);
-            if (span <= 0f) continue;
-            strips.Add((z, span));
-            area += span * step;
-            deepest = Mathf.Max(deepest, span);
-        }
-        float slope = Fin.SlopeOf(deepest, area / Mathf.Max(deepest, 1e-3f));
-        var fins = new List<Fin>();
-        foreach (var (z, span) in strips) fins.Add(new Fin(z, Waterline - span * 0.5f, span * step, slope));
-        return fins.ToArray();
-    }
+    public static Fin[] LateralPlane(BoatDesign d) => Fin.LateralPlane(d, Waterline, PlaneStrips);
 }

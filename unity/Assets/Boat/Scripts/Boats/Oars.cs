@@ -159,7 +159,7 @@ public class Oars
 public class Rudder
 {
     const float WaterDensity = 1025f;
-    public const float Most = 35f, TillerRate = 40f, WheelRate = 14f;
+    public const float Most = 35f, TillerRate = 40f, WheelRate = 14f, Profile = 0.01f;
 
     public float set;
 
@@ -167,7 +167,7 @@ public class Rudder
 
     public void Turn(float push, float dt) => set = Mathf.Clamp(set + Mathf.Clamp(push, -1f, 1f) * rate * dt, -Most, Most);
 
-    public float area, aft, low;
+    public float area, aft, low, slope, aspect;
 
     /// <summary>The rudder's angle (degrees, + turns the bow to starboard).</summary>
     public float angle;
@@ -178,6 +178,9 @@ public class Rudder
         rate = d.wheel ? WheelRate : TillerRate;
         aft = -d.length * 0.5f;
         low = -d.depth * 0.8f;
+        float span = Mathf.Sqrt(Mathf.Max(area, 0f) * BoatDesign.RudderAspect), chord = span / BoatDesign.RudderAspect;
+        slope = Fin.SlopeOf(span, chord);
+        aspect = Fin.AspectOf(span, chord);
     }
 
     public void Apply(IBody body, Vector3 water)
@@ -188,15 +191,14 @@ public class Rudder
         flow.y = 0f;
         float speed = flow.magnitude;
         if (speed < 0.05f || area <= 0f) return;
-        // The blade's chord, turned by the rudder; the flow's angle to it, stalling past 25 degrees.
-        // (Turning the bow to starboard: the blade's trailing edge goes to starboard, the water pushes the stern to port.)
         float rad = -angle * Mathf.Deg2Rad;
         Vector3 chord = new(Mathf.Sin(rad), 0f, Mathf.Cos(rad));
         Vector3 f = flow / speed;
-        float alpha = Mathf.Asin(Mathf.Clamp(chord.x * f.z - chord.z * f.x, -1f, 1f)); // signed angle flow -> chord
-        float cl = 2f * Mathf.PI * Mathf.Sin(alpha) * Mathf.Clamp01(1.6f - Mathf.Abs(alpha) * Mathf.Rad2Deg / 25f);
-        Vector3 lift = new Vector3(f.z, 0f, -f.x) * (0.5f * WaterDensity * speed * speed * area * cl);
-        Vector3 drag = f * (0.5f * WaterDensity * speed * speed * area * (0.02f + 0.6f * Mathf.Sin(alpha) * Mathf.Sin(alpha)));
+        float alpha = Mathf.Asin(Mathf.Clamp(chord.x * f.z - chord.z * f.x, -1f, 1f));
+        float q = 0.5f * WaterDensity * speed * speed * area;
+        float cl = Fin.LiftOf(slope, alpha);
+        Vector3 lift = new Vector3(f.z, 0f, -f.x) * (q * cl);
+        Vector3 drag = f * (q * (Profile + Fin.DragOf(cl, aspect, alpha)));
         body.AddForceAtPosition(body.TransformDirection(lift + drag), at);
     }
 }

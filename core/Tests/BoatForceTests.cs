@@ -167,7 +167,7 @@ public class BoatForceTests
         rudder.Apply(body, Vector3.zero);
 
         Assert.AreEqual(1, body.Pushes.Count);
-        Near(new Vector3(0f, 0f, -0.5f * 1025f * 4f * 0.25f * 0.02f), body.Force, 1e-3f);
+        Near(new Vector3(0f, 0f, -0.5f * 1025f * 4f * 0.25f * Rudder.Profile), body.Force, 1e-3f);
         Near(new Vector3(0f, -0.32f, -2f), body.Pushes[0].at, 1e-5f);
     }
 
@@ -178,10 +178,10 @@ public class BoatForceTests
         var body = new PlainBody { mass = 820f, velocity = new Vector3(0f, 0f, 2f) };
         rudder.Apply(body, Vector3.zero);
 
-        float alpha = 20f * Mathf.Deg2Rad, s = Mathf.Sin(alpha), qa = 0.5f * 1025f * 4f * 0.25f;
-        float cl = 2f * Mathf.PI * s * (1.6f - 20f / 25f);
-        Near(new Vector3(-qa * cl, 0f, -qa * (0.02f + 0.6f * s * s)), body.Force, 0.05f);
-        Assert.AreEqual(-881.1f, body.Force.x, 0.1f);
+        float alpha = 20f * Mathf.Deg2Rad, qa = 0.5f * 1025f * 4f * 0.25f;
+        float cl = Fin.LiftOf(rudder.slope, alpha);
+        Near(new Vector3(-qa * cl, 0f, -qa * (Rudder.Profile + Fin.DragOf(cl, rudder.aspect, alpha))), body.Force, 0.05f);
+        Assert.AreEqual(-qa * rudder.slope * Fin.StallAt * Mathf.Deg2Rad / Mathf.Sin(2f * Fin.StallAt * Mathf.Deg2Rad) * Mathf.Sin(2f * alpha), body.Force.x, 0.1f);
         Assert.Greater(body.Torque.y, 0f);
     }
 
@@ -195,7 +195,7 @@ public class BoatForceTests
 
         var b = new PlainBody { mass = 820f };
         new Rudder(BoatDesign.Raft).Apply(b, new Vector3(0f, 0f, -2f));
-        Near(new Vector3(0f, 0f, -0.5f * 1025f * 4f * 0.25f * 0.02f), b.Force, 1e-3f);
+        Near(new Vector3(0f, 0f, -0.5f * 1025f * 4f * 0.25f * Rudder.Profile), b.Force, 1e-3f);
     }
 
     [Test]
