@@ -9,6 +9,7 @@ public enum WayKind
     MainStreet,
     Ramp,
     Bridge,
+    Track,
 }
 
 public sealed class Way
@@ -21,9 +22,9 @@ public sealed class Way
     public readonly List<Vector3> points = new();
     Vector2 min, max;
 
-    public static float HalfWidthOf(WayKind kind) => kind == WayKind.Bridge ? 0.9f : kind == WayKind.MainStreet ? 5f : kind == WayKind.Street ? 3f : kind == WayKind.Ramp ? 2.5f : 1.2f;
+    public static float HalfWidthOf(WayKind kind) => kind == WayKind.Track ? 0.6f : kind == WayKind.Bridge ? 0.9f : kind == WayKind.MainStreet ? 5f : kind == WayKind.Street ? 3f : kind == WayKind.Ramp ? 2.5f : 1.2f;
 
-    public static float GradeOf(WayKind kind) => kind == WayKind.MainStreet ? 0.08f : kind == WayKind.Street ? 0.12f : kind == WayKind.Ramp ? 0.14f : 0.2f;
+    public static float GradeOf(WayKind kind) => kind == WayKind.Track ? 0.4f : kind == WayKind.MainStreet ? 0.08f : kind == WayKind.Street ? 0.12f : kind == WayKind.Ramp ? 0.14f : 0.2f;
 
     public float Length
     {
@@ -79,7 +80,8 @@ public sealed class Way
         float bank = Mathf.Min(BankBase + Mathf.Abs(h - target) * BankPerMetre, WidestBank);
         float w = 1f - IslandShape.Edge(halfWidth, halfWidth + bank, d);
         if (w <= 0f) return h;
-        float level = Mathf.Clamp(Mathf.Max(target, IslandShape.LandFloor), h - WayFinder.MostCut, h + WayFinder.MostFill);
+        float cut = kind == WayKind.Track ? WayFinder.TrackCut : WayFinder.MostCut, fill = kind == WayKind.Track ? WayFinder.TrackCut : WayFinder.MostFill;
+        float level = Mathf.Clamp(Mathf.Max(target, IslandShape.LandFloor), h - cut, h + fill);
         return Mathf.Lerp(h, level, w);
     }
 
@@ -91,7 +93,7 @@ public static class WayFinder
     static float GradeOf(WayKind kind) => Way.GradeOf(kind);
 
     public const int MostCells = 170;
-    public const float MostCut = 3f, MostFill = 2.5f, Wander = 0.6f, MeanderScale = 40f, TurnCost = 30f;
+    public const float MostCut = 3f, MostFill = 2.5f, TrackCut = 0.3f, Wander = 0.6f, MeanderScale = 40f, TurnCost = 30f;
     public const float Lowest = 0.2f, SteepCost = 900f, ClimbCost = 6f;
 
     static readonly int[] Dx = { 1, -1, 0, 0, 1, 1, -1, -1, 2, 2, -2, -2, 1, 1, -1, -1 };

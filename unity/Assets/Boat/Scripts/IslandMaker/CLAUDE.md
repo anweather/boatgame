@@ -74,6 +74,13 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   views. `WayFinder.Span` is a rope bridge (`WayKind.Bridge`, never touching the ground), `WayFinder.Along` a way
   along a given line (the rim walk).
 
+- **Views** (D34): `SightTypes.All` (`SightType`: where it stands as `SightPlace`, its size, how far it is seen, its
+  `tell`, when it `shows`, the `VantageKind`s it is seen from, its biomes; `flat` ones seen only from above); a biome's
+  `canopy` hides what lies beyond the forest. `Views.Plan(shape, sites, lay)` (run by `IslandMaker.Shape` after the
+  ways) gives `IslandViews` (`plan.views`): each `Sight` with its `Vantage`, its `ApproachKind` (`Trail` to its vantage,
+  `Track` to the sight, `Wild`), whether a way `reached` it, how it is `found`, and its `reveal`; `Faults(shape)`.
+  `Views.AcrossTheSea` and `SeenMetres` for what a summit sees on other islands.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -90,6 +97,9 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
 - Every great city has a quay, every island an anchorage (`ShipAccessTests`).
 - From every gorge's bridge the lip and the pool are in sight, the lip about 20 m up and the river about twice as
   far down; rivers run downhill; the trail reaches the rim and the bridge (`GorgeTests`).
+- An island's first sight has a way; every sight is in sight from its vantage and big enough in the eye; nothing is
+  found by luck alone; at most one island in ten has no vantage showing something out of reach; the bridge looks down
+  on a cave (`ViewsTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
   fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.

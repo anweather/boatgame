@@ -96,6 +96,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
     <button class="chip" id="l-traders" aria-pressed="true"><span class="dot" style="background:var(--trader)"></span>Traders</button>
     <button class="chip" id="l-sites" aria-pressed="true"><span class="dot" style="background:var(--major)"></span>Sites</button>
     <button class="chip" id="l-seas" aria-pressed="true"><span class="dot" style="background:#2b4a6b"></span>Seascapes</button>
+    <button class="chip" id="l-views" aria-pressed="true"><span class="dot" style="background:#3fbf55"></span>Views</button>
     <button class="chip" id="l-squares" aria-pressed="false"><span class="dot" style="border:1px solid var(--lane)"></span>6 km squares</button>
     <button class="chip" id="home">Home</button>
   </div>
@@ -120,7 +121,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
   const status = document.getElementById('status');
   let world, islands = [], sheets = [], dpr = 1;
   const cam = { x: 0, z: 0, s: 0.004 };
-  const layers = { great: true, cities: true, traders: true, sites: true, squares: false, seas: true };
+  const layers = { great: true, cities: true, traders: true, sites: true, squares: false, seas: true, views: true };
   let selected = null, hover = null, biomeFilter = null, day = 0, playing = false;
   const DAY = 86400;
 
@@ -271,6 +272,20 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
       }
       for (const m of t.mouths || []) { const [mx, my] = toScreen(m[0] + (x - isl.x), m[1]); ctx.fillStyle = '#111'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, 3 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     }
+    if (layers.views) for (const v of isl.views || []) {
+      const [vx, vy] = toScreen(v.x + (x - isl.x), v.z);
+      const col = v.a === 'Trail' ? '#3fbf55' : v.a === 'Track' ? '#e0a21a' : '#e0443a';
+      if (v.v && size > 140) {
+        const [ex, ey] = toScreen(v.v[0] + (x - isl.x), v.v[1]);
+        ctx.strokeStyle = 'rgba(255,214,60,0.85)'; ctx.lineWidth = 1 * dpr; ctx.setLineDash([2 * dpr, 3 * dpr]);
+        if (!v.sky) { ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(vx, vy); ctx.stroke(); }
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(ex, ey, 2.4 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      if (v.sky) continue;
+      star(vx, vy, 4.2 * dpr, col);
+      if (size > 520) label(v.n, vx, vy - 9 * dpr, 10, C.ink, false);
+    }
     if (isl.gorge) {
       const [ax, ay] = toScreen(isl.gorge.a[0] + (x - isl.x), isl.gorge.a[1]), [bx, by] = toScreen(isl.gorge.b[0] + (x - isl.x), isl.gorge.b[1]);
       ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(2 * dpr, 1.8 * s); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
@@ -284,6 +299,12 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
       anchorMark(ax, ay, isl.ship.quay);
     }
     label(isl.special ? isl.name : isl.name, px, py - size / 2 - 6 * dpr, 15, C.ink, true);
+  }
+
+  function star(x, y, r, colour) {
+    ctx.fillStyle = colour; ctx.strokeStyle = '#111'; ctx.lineWidth = 1 * dpr; ctx.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
   function anchorMark(x, y, quay) {
@@ -381,6 +402,8 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
       ${isl.draw ? `<p class="draw"><strong>${esc(isl.draw)}</strong>${isl.why ? ': ' + esc(isl.why) : ''}</p>` : ''}
       <p>${esc(isl.oddity)}</p>
       ${tiers}
+      ${isl.views && isl.views.length ? `<div class="tier"><h3>Views</h3>${isl.views.map(v => `<div class="site"><span class="mark" style="background:${v.a === 'Trail' ? '#3fbf55' : v.a === 'Track' ? '#e0a21a' : '#e0443a'}"></span><div>${esc(v.line)}</div></div>`).join('')}</div>` : ''}
+      ${isl.far && isl.far.length ? `<div class="meta"><strong>From the summit, across the sea</strong>: ${isl.far.map(esc).join('; ')}</div>` : ''}
       ${isl.gorge ? `<div class="meta"><strong>The gorge</strong>: a trail along the rim to a rope bridge; from its middle the falls' lip is ${isl.gorge.above} m above you and the river ${isl.gorge.below} m below (the falls drop ${isl.gorge.drop} m)</div>` : ''}
       ${isl.ship ? `<div class="meta"><strong>The ship</strong>: ${isl.ship.quay ? `lies alongside the quay (${isl.ship.depth} m)` : isl.ship.close ? `comes in to a deep landing (${isl.ship.depth} m)` : `anchors ${isl.ship.row} m off in ${isl.ship.depth} m; the crew rows in`}</div>` : isl.special ? '' : `<div class="meta"><strong>The ship</strong>: no anchorage; small boats only</div>`}
       ${ways ? `<div class="meta">${ways}, ${isl.landings.length} landing${isl.landings.length === 1 ? '' : 's'}</div>` : ''}
@@ -448,7 +471,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
     else if (e.key === 'Escape') show(null);
   });
 
-  for (const [id, key] of [['l-great', 'great'], ['l-cities', 'cities'], ['l-traders', 'traders'], ['l-sites', 'sites'], ['l-squares', 'squares'], ['l-seas', 'seas']]) {
+  for (const [id, key] of [['l-great', 'great'], ['l-cities', 'cities'], ['l-traders', 'traders'], ['l-sites', 'sites'], ['l-squares', 'squares'], ['l-seas', 'seas'], ['l-views', 'views']]) {
     const b = document.getElementById(id);
     b.addEventListener('click', () => { layers[key] = !layers[key]; b.setAttribute('aria-pressed', layers[key]); draw(); });
   }

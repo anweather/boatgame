@@ -49,6 +49,10 @@ public static class Program
             case "gorge":
                 GorgePictures(seed, args.Length > 2 ? args[2] : "gorge.png");
                 return 0;
+            case "views":
+                if (args.Length > 2 && args[2] == "counts") ViewsTool.Counts(seed, args.Length > 3 ? int.Parse(args[3]) : 88);
+                else ViewsTool.Pictures(seed, args.Length > 2 ? args[2] : "views.png");
+                return 0;
             case "closeup":
                 Closeup(seed, args.Length > 2 ? args[2] : "closeup.png");
                 return 0;
@@ -409,7 +413,7 @@ public static class Program
         Console.WriteLine($"wrote {path}");
     }
 
-    static void Close(Picture pic, IslandShape shape, Vector2 centre, float mpp, int ox, int oy, int size)
+    public static void Close(Picture pic, IslandShape shape, Vector2 centre, float mpp, int ox, int oy, int size)
     {
         var biome = shape.recipe.biome;
         var h = new float[(size + 1) * (size + 1)];

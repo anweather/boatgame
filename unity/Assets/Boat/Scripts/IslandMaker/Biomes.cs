@@ -249,6 +249,13 @@ public static class Biomes
     {
         foreach (var id in new[] { "palms", "downs", "pines", "moor" }) Find(id).share = 1.4f;
         foreach (var id in new[] { "giant", "geode", "glass", "rust" }) Find(id).share = 0.7f;
+        Find("jungle").canopy = 25f;
+        Find("pines").canopy = 18f;
+        Find("bamboo").canopy = 14f;
+        Find("fungus").canopy = 14f;
+        Find("palms").canopy = 12f;
+        Find("glowmoss").canopy = 10f;
+        Find("mangrove").canopy = 8f;
     }
 
     public static Biome Find(string id)

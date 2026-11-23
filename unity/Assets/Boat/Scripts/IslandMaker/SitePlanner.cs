@@ -37,6 +37,7 @@ public sealed class IslandSites
     public float land;
     public readonly List<IslandSite> sites = new();
     public IslandSite draw;
+    public IslandViews views = new();
 
     public int Points
     {

@@ -694,6 +694,32 @@ up to nothing; a stone hand out of the hill; a second, upside-down island reflec
   sight (`Gorge.Sees` generalised), picks the approach by the rules above, lays trails and tracks with `WayFinder`,
   and checks hide-then-show and "every vantage shows something you can't reach"; `ViewsTests` hold the rules; the
   island tool draws each island's sights and vantages with their sight lines, and the chart's card lists them.
+**V1 built (2026-11-23, the user: "Step 1 now"):** `Sights.cs` (the catalogue: 95 sights, at least three a biome, a
+few for any ordinary island and five for the strangest) and `Views.cs` (the planner), run by `IslandMaker.Shape` after
+the ways, so every settled island has `plan.views`. What it does, and what it found:
+
+- **The forest hides things.** Wooded ground (a biome's `canopy`: the jungle's 25 m, the pines' 18 m, the palms' 12 m)
+  stands in every line of sight beyond a clearing of 12 m round the eye and the sight, but not on cliffs. So in the
+  jungle a sight is found by its tell or from a summit, a cliff edge or a climbed tree (whose eye is put above the
+  canopy), which is the discovery the user asked for.
+- **Flat sights are seen from above** (a lagoon, a pink lake, a ring fort, a blue hole): the eye must look down on
+  them by at least 3 in 100. The horizon (the green flash, the aurora, a sea of cloud) is a sight seen level from a
+  summit or headland that faces it.
+- **Out of reach** means no way goes to it: from a ridge the ring fort 130 m off, which no path reaches; an island's
+  own sites with no path count too (the ruin seen from the summit). Where nothing is, a cave mouth is put in a cliff in
+  view. Islets are spared: what their summit shows is the next island.
+- **Across the sea:** the chart lists, for each island, the sights on other islands its summit can see (a plume 40 km
+  off, a lone tree 5 km, a lagoon's colours 7 km), within the curve of a 2,000 km world.
+- **The rope bridge looks down on a cave** in the gorge's wall below it, with no way down (the user's example).
+
+Over 176 islands (seed 1; `islands views 1 counts 176`): 2.6 sights an island (an islet 1.2, a small island 2.2, a
+medium 3.1, a large 3.8); 55% reached by a trail, 14% by a track, 31% wild; 87% of the vantages a way reaches show
+something out of reach; 5 islands where none does. A trail's sight is in view along about a third to three fifths of
+the trail before its last 40 m (the median, by world), and nearly half of trails hide it for three quarters of the
+way. Nine of them, from above (green a trail, gold a track, red wild; the lookouts white, the lines of sight gold):
+
+![Views on nine islands](gameplay-loop-2026-11-23/views.png)
+
 - **V2: sights that shape the ground:** the arch, the sinkhole, the crater, the stair of falls, the terraced pools, the
   stone window, as earthworks.
 - **V3: the tells and the timed sights** as data for the game (where the sound, the plume or the glow is, and when).

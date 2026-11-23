@@ -76,6 +76,13 @@ public static class IslandMaker
         Farmland(shape, plan);
         Ways(shape, plan);
         if (shape.ways.Count > 0 && !IslandCheck.Fit(shape)) shape.ways.Clear();
+        int laid = shape.ways.Count;
+        plan.views = Views.Plan(shape, plan, (to, kind) => Keeps(shape, () => Add(shape, Joint(shape, to), to, kind)));
+        if (shape.ways.Count > laid && !IslandCheck.Fit(shape))
+        {
+            shape.ways.RemoveRange(laid, shape.ways.Count - laid);
+            plan.views = Views.Plan(shape, plan, (_, _) => false);
+        }
         foreach (var site in plan.sites) site.height = shape.Height(site.at);
     }
 
@@ -165,6 +172,15 @@ public static class IslandMaker
         foreach (var l in landings)
             if (Add(shape, Inland(shape, l.shore, to), to, WayKind.Path)) return true;
         return Add(shape, Joint(shape, to), to, WayKind.Path);
+    }
+
+    static bool Keeps(IslandShape shape, System.Func<bool> lay)
+    {
+        int before = shape.ways.Count;
+        if (!lay()) return false;
+        if (shape.ways.Count == before || IslandCheck.Landings(shape).Count > 0) return true;
+        shape.ways.RemoveRange(before, shape.ways.Count - before);
+        return false;
     }
 
     static Vector2 OnLand(IslandShape shape, Vector2 from, Vector2 to)

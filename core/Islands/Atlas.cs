@@ -23,6 +23,9 @@ public static class Atlas
         public byte[] rgba;
         public string json;
         public int sheet, sx, sy;
+        public string name;
+        public float summit;
+        public readonly List<(string name, Vector3 top, float seen)> sights = new();
     }
 
     static string F(float v) => Mathf.RoundToInt(v).ToString(CultureInfo.InvariantCulture);
@@ -56,6 +59,7 @@ public static class Atlas
             Hand(IslandPlan.Wreck(seed), new Vector2Int(int.MinValue, 0), "wreck", "The wreck cay"),
             Hand(IslandPlan.Forest(seed), new Vector2Int(int.MinValue, 1), "forest", "The forest island"),
         };
+        Far(made);
         var all = made.Concat(extra).ToList();
         int sheets = Pack(all);
         for (int s = 0; s < sheets; s++) SaveSheet(all.Where(m => m.sheet == s).ToList(), Path.Combine(folder, $"atlas-{s}.png"));
@@ -66,6 +70,38 @@ public static class Atlas
         if (page != null) File.Copy(page, Path.Combine(folder, "index.html"), true);
         long bytes = new DirectoryInfo(folder).GetFiles().Sum(f => f.Length);
         Console.WriteLine($"wrote {all.Count} islands on {sheets} sheets and world.json to {folder}: {bytes / 1e6:0.0} MB");
+    }
+
+    const float FarLeast = 1500f, FarMost = 45000f;
+    const int MostFar = 6;
+
+    static void Far(Made[] made)
+    {
+        Parallel.For(0, made.Length, k =>
+        {
+            var a = made[k];
+            var seen = new List<(float, string)>();
+            foreach (var b in made)
+            {
+                if (b == a || (b.centre - a.centre).magnitude > FarMost) continue;
+                foreach (var s in b.sights)
+                {
+                    var at = new Vector2(s.top.x, s.top.z);
+                    float d = (at - a.centre).magnitude;
+                    if (d > s.seen || !Views.AcrossTheSea(a.summit, s.top.y, d, Horizon.WorldRadius)) continue;
+                    seen.Add((d, $"{s.name} on the {b.name.ToLowerInvariant()} island, {d / 1000f:0.0} km {Compass(at - a.centre)}"));
+                }
+            }
+            seen.Sort((x, y) => x.Item1.CompareTo(y.Item1));
+            string far = "\"far\":[" + string.Join(",", seen.Take(MostFar).Select(x => Q(x.Item2))) + "],";
+            a.json = a.json.Replace("\"views\":[", far + "\"views\":[");
+        });
+    }
+
+    static string Compass(Vector2 d)
+    {
+        string[] names = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };
+        return names[Mathf.RoundToInt(IslandShape.Bearing(d) / 45f) % 8];
     }
 
     static string Page()
@@ -160,6 +196,12 @@ public static class Atlas
             pts.Add($"{F(centre.x + last.x)},{F(centre.y + last.z)}");
             return $"{{\"k\":{Q(w.kind.ToString())},\"steps\":{w.steps},\"p\":[{string.Join(",", pts)}]}}";
         })) + "],");
+        sb.Append("\"views\":[" + string.Join(",", plan.views.sights.Select(v =>
+        {
+            var at = v.type.place == SightPlace.Sky ? v.at : new Vector2(v.top.x, v.top.z);
+            string from = v.vantage == null ? "" : $",\"v\":[{F(centre.x + v.vantage.At.x)},{F(centre.y + v.vantage.At.y)}]";
+            return $"{{\"n\":{Q(v.type.name)},\"x\":{F(centre.x + at.x)},\"z\":{F(centre.y + at.y)},\"a\":{Q(v.approach.ToString())},\"line\":{Q(v.Line())},\"sky\":{(v.type.place == SightPlace.Sky ? "true" : "false")}{from}}}";
+        })) + "],");
         if (shape.gorge != null)
         {
             var g = shape.gorge;
@@ -169,7 +211,10 @@ public static class Atlas
         var anchor = ShipAccess.Best(shape);
         if (anchor != null) sb.Append($"\"ship\":{{\"at\":[{F(centre.x + anchor.at.x)},{F(centre.y + anchor.at.y)}],\"to\":[{F(centre.x + anchor.landing.x)},{F(centre.y + anchor.landing.y)}],\"row\":{F(anchor.row)},\"depth\":{F(anchor.depth)},\"quay\":{(anchor.quay ? "true" : "false")},\"close\":{(anchor.close ? "true" : "false")}}},");
         sb.Append("\"landings\":[" + string.Join(",", IslandCheck.Landings(shape).Select(l => $"[{F(centre.x + l.shore.x)},{F(centre.y + l.shore.y)}]")) + "]}");
-        return new Made { square = at, centre = centre, reach = reach, size = n, rgba = rgba, json = sb.ToString() };
+        var result = new Made { square = at, centre = centre, reach = reach, size = n, rgba = rgba, json = sb.ToString(), name = r.biome.name, summit = r.peak + Views.Eye };
+        foreach (var v in plan.views.sights)
+            if (v.type.place != SightPlace.Sky && Views.SeenMetres(v.type) >= FarLeast) result.sights.Add((v.type.name, new Vector3(centre.x + v.top.x, v.top.y, centre.y + v.top.z), Views.SeenMetres(v.type)));
+        return result;
     }
 
     static Made Hand(IslandPlan plan, Vector2Int at, string id, string name)
