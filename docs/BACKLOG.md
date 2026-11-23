@@ -16,7 +16,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | R01 | The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user) | M | done | builder (pc2) |  |  | `docs/backlog/R01-the-module-map.md` |
 | R02 | The scene is built from parts each module brings, not one shared function (the user) | M | doing | builder (pc) |  |  | `docs/backlog/R02-the-scene-is-built-from-parts.md` |
 | R03 | Two-player tests and debug rows register themselves, not listed in shared files (the user) | S | doing | builder (pc) |  |  | `docs/backlog/R03-tests-and-debug-rows-register-themselves.md` |
-| R09 | The weather here and now as one plain value in the core, with tests: R04's half that needs no Unity (the user) | S | doing | builder (pc2) |  |  | `docs/backlog/R09-the-weathers-frame-in-the-core.md` |
+| R09 | The weather here and now as one plain value in the core, with tests: R04's half that needs no Unity (the user) | S | done | builder (pc2) |  |  | `docs/backlog/R09-the-weathers-frame-in-the-core.md` |
 | R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01, R09 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
 | R10 | The boats and the land ask a crew interface, not the player's own class (found by R01: the boat and the player changed together in 28 commits) | M | later | builder (pc) | R01 |  |  |
 | R11 | The carried things and the wrecked start are modules of their own, out of the land's code (found by R01: 53 reaches out of the land) | M | later | builder (pc) | R01 |  |  |
