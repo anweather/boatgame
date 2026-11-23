@@ -1,18 +1,10 @@
 # The views of the horizon set that fail a rule today (T58): a line a view and rule, then what its picture shows.
 # The guards are red only for a view that fails and is not here, or one here that now passes. Moved only by the curator's commit.
-hz-0000-fair haze the night sea brighter than the sky just over the line
-hz-0000-fog haze the night sea brighter than the sky just over the line
 hz-0000-storm haze the night sea brighter than the sky just over the line
-hz-0000-wind4 haze the night sea brighter than the sky just over the line
 hz-0530-grey black the sea near black (4 of 255) under the dawn glow (24): its darkest specks under a tenth of the glow
-hz-0530-storm haze at dawn in the storm the sea, its foam bright, brighter than the sky just over the line
-hz-2000-fair haze the night sea brighter than the sky just over the line
-hz-2000-fog haze the night sea brighter than the sky just over the line
 hz-2000-storm haze the night sea brighter than the sky just over the line
-hz-2000-wind4 haze the night sea brighter than the sky just over the line
 alt-60m-level flat the far sea under the line a smooth streaky smear with no waves (the 250 m fault, milder)
 alt-60m-down30 flat the far sea under the line a smooth streaky smear with no waves (the 250 m fault, milder)
-alt-500m-down flat the far sea a smooth smear with no waves
 over-home-500m flat the far sea a smooth smear with no waves
 over-forest-500m flat the far sea a smooth smear with no waves
 under-3m flat one flat colour, no water to be seen (T60)
@@ -20,16 +12,12 @@ under-3m block seen from under the sea, a flat band standing on the line, not wa
 under-10m flat one flat colour, no water to be seen (T60)
 under-10m block seen from under the sea, a flat band standing on the line, not water (T60)
 under-30m flat one flat colour, no water to be seen (T60)
-d0-hz-0000-fair haze the night sea brighter than the sky just over the line
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
 under-0.5m block a swimmer under the surface: the underside of the surface as a pale flat band (F19)
 under-30m block a swimmer at 25 m: near black, no seabed (F19)
-d0-alt-250m-level flat the far sea smooth from 250 m at the low detail (F23); reads 7.0 to 8.5 by what the clouds did in the views before it (T62)
-alt-250m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
-alt-500m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
-alt-500m-down30 block a pale band standing on the line from height: no cloud drawn at or under level (F24)
-d0-alt-250m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
-d0-alt-500m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
 hz-1000-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
 hz-1600-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
 d0-alt-500m-level flat the far sea smooth from 500 m at the low detail (F23); 8.33 on the Mac in two takes, 7.25 on the PC
+hz-0000-storm block the night storm's smooth glow down to the line with stars over it (0.255 against 0.2): the rule's, not the picture's (T71)
+hz-2000-storm block the night storm's smooth glow down to the line with stars over it (0.218 against 0.2): the rule's, not the picture's (T71)
+w600-60m-noon flat reads 7.9 to 10.1 by the views taken before it; 8.19 alone on the tip (T65)

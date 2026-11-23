@@ -10755,3 +10755,9 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 ## B278 and B280, the curator's ruling (2026-11-23)
 - B278 accepted (`origin/task/B278-the-ships-speed-has-a-limit`, 156d15e1): 12.3 knots at most through the water in a storm. B280's mechanics accepted (`origin/task/B280-the-ship-leans-under-sail-and-shuts-her-ports`, 135896c3): the four numbers and the setting as the user asked. Two of its values are wrong and are B281: the oars work 3% of the time rowed in a fresh sea, and the rail goes under 4 s after 20 degrees across a strong wind.
 
+## The PC's batch 2 and the ship's merges, the curator's ruling (2026-11-23)
+- F24, F28 and F07 accepted. The frame rate was judged against the tip beside it on the same machine (0.3% under to 2.4% over), not three rounds against the kept lines, because the slow set's Editor was open beside it: accepted for the night; the next quiet three rounds say it again. The night sea is still brighter than its sky by 2 to 15 of 255: F11, now free to start.
+- `tools/guards/horizon-known.txt`: 15 lines off (the eight night haze views and the dawn storm, the pale band from 250 and 500 m, two smooth far seas), 3 on (the night storm's glow under the block rule, T71; `w600-60m-noon`, T65).
+- The ship: `task/ships-info` (B260, B268, B273 with B270, B269, B259) compiles and the dock check passes with B273's hull; it merges in the PC's next batch. Her drift in Unity with the helm centred from a standstill (up to 30 degrees in two minutes under one or two sails) is not B270's measure (steered, then the wheel held at its balance); B269 and B270 are done on the core's numbers, and the held wheel is proved in Unity by B262 (the wheel). She rests aground at her berth: B282.
+- T64's slow set held the lock 34 minutes and left its Editor open: T69. The build-stamp test fails 2 in 5 on Windows: T70. F25 goes back to ready with what is left of it written at its foot.
+
