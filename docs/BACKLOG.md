@@ -14,8 +14,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
 | R01 | The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user) | M | done | builder (pc2) |  |  | `docs/backlog/R01-the-module-map.md` |
-| R02 | The scene is built from parts each module brings, not one shared function (the user) | M | doing | builder (pc) |  |  | `docs/backlog/R02-the-scene-is-built-from-parts.md` |
-| R03 | Two-player tests and debug rows register themselves, not listed in shared files (the user) | S | doing | builder (pc) |  |  | `docs/backlog/R03-tests-and-debug-rows-register-themselves.md` |
+| R02 | The scene is built from parts each module brings, not one shared function (the user) | M | done | builder (pc) |  |  | `docs/backlog/R02-the-scene-is-built-from-parts.md` |
+| R03 | Two-player tests and debug rows register themselves, not listed in shared files (the user) | S | blocked | builder (pc) |  |  | `docs/backlog/R03-tests-and-debug-rows-register-themselves.md` |
 | R09 | The weather here and now as one plain value in the core, with tests: R04's half that needs no Unity (the user) | S | done | builder (pc2) |  |  | `docs/backlog/R09-the-weathers-frame-in-the-core.md` |
 | R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01, R09 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
 | R10 | The boats and the land ask a crew interface, not the player's own class (found by R01: the boat and the player changed together in 28 commits) | M | done | builder (mac) | R01 |  | `docs/backlog/R10-a-crew-interface.md` |
@@ -29,8 +29,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | R06 | Each module has its own small scene, views and frame-rate line: the sea and sky alone, the ship alone, an island alone (the user) | M | ready | builder (pc) | R02 |  | `docs/backlog/R06-a-scene-for-each-module.md` |
 | R08 | The player's moving, hands and view are parts that do not edit each other (the user) | M | done | builder (mac) | R01 |  | `docs/backlog/R08-the-player-in-parts.md` |
 | R07 | The compiler holds the module map: an assembly a module (the user) | M | ready | builder (pc) | R01, R04 |  | `docs/backlog/R07-an-assembly-for-each-module.md` |
-| T64 | The slow checks run after each batch in the nightly's own clone, a step at a time, and name the range to bisect (the user) | S | doing | builder (pc) |  |  | `docs/backlog/T64-the-slow-set-after-each-batch.md` |
-| T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | doing | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
+| T64 | The slow checks run after each batch in the nightly's own clone, a step at a time, and name the range to bisect (the user) | S | done | builder (pc) |  |  | `docs/backlog/T64-the-slow-set-after-each-batch.md` |
+| T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | done | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
 | T61 | The near-thing rule holds the clouds still between its two pictures, a clipped sun glow is not a blank block, and the errors guard's assertion in the arm reach is found (found by the far field's batch) | S | done | builder (pc) |  |  | `docs/backlog/T61-the-near-thing-rule-holds-the-clouds-still.md` |
 | T58 | The horizon's four rules have no holes: a black sea, a flat sea, a band, a halo and a short run all fail (found by the review) | M | done | builder (pc2) |  |  | `docs/backlog/T58-the-horizon-rules-have-no-holes.md` |
 | T59 | A crashed or short run fails, and two players who shared nothing do not agree (found by the review) | S | done | builder (pc2) |  |  | `docs/backlog/T59-a-crashed-or-short-run-fails.md` |
@@ -41,7 +41,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T53 | The horizon set: about 80 views of where sea and sky meet, from the build (the audit) | S | done | builder (pc) | T52 |  | `docs/backlog/T53-the-horizon-set.md` |
 | T54 | Four horizon rules as guards on the build's pictures: never black, never flat, the sea meets the haze, the same with a near thing (the audit) | M | done | builder (pc) | T53 |  | `docs/backlog/T54-four-horizon-rules-as-guards.md` |
 | T57 | Approve the first set of golden pictures, each known fault noted beside its picture | S | decide | user | T52, F01 | the user: half an hour with the contact sheet, once T52 and F01 are in; until then the golden compare can fail nothing |  |
-| T62 | The far field's standing checks: views at every radius, the frame rate from three rounds, and a count of screen reads on far pixels that may only fall (found by the review) | S | doing | builder (pc) |  |  | `docs/backlog/T62-the-far-fields-standing-checks.md` |
+| T62 | The far field's standing checks: views at every radius, the frame rate from three rounds, and a count of screen reads on far pixels that may only fall (found by the review) | S | done | builder (pc) |  |  | `docs/backlog/T62-the-far-fields-standing-checks.md` |
 | T66 | The blank-block rule does not fail a smooth night sky (found by F24) | S | done | builder (pc2) |  |  | `docs/backlog/T66-the-block-rule-and-a-smooth-night-sky.md` |
 | T65 | A view taken alone is the same picture as in the whole set: foam, smoke and reflections begin from the view's own state (split from T62) | M | ready | builder (pc) |  |  | `docs/backlog/T65-a-view-alone-is-the-view-in-the-set.md` |
 | T63 | The ship is the test vehicle: the golden, horizon and bench views from her decks, and a start aboard her (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/T63-the-ship-as-the-test-vehicle.md` |
@@ -121,7 +121,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | F22 | Above 500 m, to 8 km and beyond: a simpler level of detail made for height (the user) | M | later | builder (pc) | F15, F18 |  |  |
 | B269 | The ship holds her course with the wheel centred: the hull's own shape, not a force added (found by B259) | M | ready | builder (pc) | B260 |  | `docs/backlog/B269-the-ship-holds-her-course.md` |
 | B259 | The ship sails only for speed: any set of them holds the heading (the user) | S | blocked | builder (mac) | B256, B269 |  | `docs/backlog/B259-the-ship-s-sails-only-for-speed.md` |
-| B260 | The ship's plan: a pirate-ship hull of three levels (lower deck, main deck, wheel deck and fore deck over a cabin) that floats and sails, in the core (the user) | M | doing | builder (pc2) |  |  | `docs/backlog/B260-the-ships-plan-of-three-levels.md` |
+| B260 | The ship's plan: a pirate-ship hull of three levels (lower deck, main deck, wheel deck and fore deck over a cabin) that floats and sails, in the core (the user) | M | blocked | builder (pc2) |  |  | `docs/backlog/B260-the-ships-plan-of-three-levels.md` |
 | B268 | The ship's parts list: every plank, rail and stair as kit parts, and the floors a walker meets, in the core: B261's half that needs no Unity (the user) | M | doing | builder (pc) | B260 |  | `docs/backlog/B268-the-ships-parts-in-the-core.md` |
 | B261 | The ship drawn from the kit and walked on every level (the user) | M | ready | builder (pc) | B260, B269, B268 |  | `docs/backlog/B261-the-ship-drawn-and-walked.md` |
 | B270 | The ship is balanced by a small held wheel on every wind and turns in five of her lengths, in the core (found by B269) | M | doing | builder (pc2) | B269 |  | `docs/backlog/B270-the-ship-balanced-by-a-held-wheel.md` |

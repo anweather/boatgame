@@ -10157,3 +10157,157 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Accepted (`origin/task/B270-the-ship-balanced-by-a-held-wheel`, 32786753): the skeg off, the rudder 2.4 m2, the turning circle 115 m, balanced across, broad and running within 2.6 degrees of wheel. At 40 degrees off the wind 11 to 15 degrees of wheel at 2.1 to 2.8 knots is accepted: a square-rigged ship does not sail there; she is rowed (B273). No sail in a swell, falling off beam on: not a fault. The PC's builder merges B270's branch (it holds B269 and B259) and compiles it; B269 and B270 are done when their numbers hold in Unity.
 - The buoyancy mend is B274; its kept lines move, which is the curator's to accept.
 
+
+## T62 The far field's standing checks (2026-11-23, Done: the curator's cut, without the view-state change)
+- Did (rebased as `e211b91e`): the horizon set's eighteen views at 600 km, 6,371 km and flat (the deck, 60 m and
+  500 m, noon and sunset); the sea's mesh keeps its height step within 10% of the step (`SeaRings.HeightStep(eye,
+  held)`, `HeightSlack`); `bench.mjs --rounds 3`; the lint's count of screen reads on far pixels
+  (`MostFarPixelReads`, 12). The spec's fifth line is T65 (the curator's ruling of 2026-11-22).
+- Proved:
+  - The eighteen views against the rules (the batch's take, the same verdicts as T62's own table,
+    `docs/backlog/pictures/T62/radii-table.md`): the deck views pass every rule at all three radii; never
+    untextured fails from 60 m (noon on 6,371 km and flat, sunset on all three) and from 500 m at sunset on all
+    three (11.4 to 389.5 square degrees: the far sea smooth from height, F23's); the sea meets the haze fails at
+    flat-500m noon and sunset (the flat world's sea from 500 m, the review's finding 13, no task yet); no blank block
+    fails at w6371-500m-noon (0.29). None is on `tools/guards/horizon-known.txt` (the curator's list), so the
+    horizon guards name them as new.
+  - The mesh's slack: `SeaRingsTests.AnEyeBobbingAboutAStepRebuildsTheMeshOnce` in `dotnet test core` (553 passed).
+  - Lint: 12 screen reads on far pixels; a thirteenth added to `Sea.shader` on purpose fails ("13 lines, at most
+    12"), run again on the batch.
+- Layers: the batch's (below).
+
+## T51 The tied guard checks the rope's reach, not one moment (2026-11-23, Done)
+- Did (`209b22ff`): `landing.mjs tied` reads the minute after the load as often as the Editor answers (about every
+  0.4 s on the PC): tied at every sample, and how far the bow's cleat came past the rope's length from the post;
+  the guard passes at 0.25 m past at most (`RopeGive`); `--cut` casts the raft off after the load.
+- Proved, ten runs in a row on the batch, all PASS, tied at every sample: 0, 0.02, 0.07, 0.03, 0, 0.01, 0, 0, 0, 0
+  m past the rope (the cleat at most 2.85 to 3.12 m from the post on ropes of 2.92 to 3.21 m). Cut loose on purpose
+  (`landing.mjs tied --cut`): tied in 0 of 661 samples, the cleat 4.59 m out on a 3.04 m rope; the guard's own sum
+  on that run: FAIL, 1.55 m past.
+- Layers: tools; the batch's.
+
+## T64 The slow set runs after each batch, in the nightly's clone (2026-11-23, Done; one line not proved)
+- Did (`ba51fb01`, `2270494c`): `node tools/nightly.mjs --after-batch`: the slow set a step at a time (the graphics
+  lock a guard at a time, `guards.mjs --each`; the frame rate only when no other clone's tool held the lock in the
+  last ten minutes); each failing check named with the commits since it last passed here and the bisect command;
+  one line a run in `summary.md`; a run already in the clone (`clone.running`) skips with a line, and the night's
+  run checks out its branch rather than moving another.
+- Proved:
+  - Beside a builder's tool: the run of 01:03 (`C:\Users\Andrew\Nightly\2026-11-23\guards.log`) waited for this
+    clone's `tour.mjs` (pid 22516) and then two `views.mjs` takes (pids 34648, 28616), took the lock at 01:23:23
+    after 18 min 33 s and freed it at 01:25:22; every tool finished.
+  - A guard broken on purpose (scratch branch `scratch/t64-bisect`: a harmless commit, the tied guard's limit set
+    to -1 m in 246459cb, a harmless commit after): the run of 02:05 failed the guard and named "since its last pass
+    here: 3 (e6b4999..156bfd2)" and `node tools/stack.mjs bisect e6b49994bf --unity -- node tools/guards.mjs tied
+    --no-film` (`C:\Users\Andrew\Nightly\2026-11-23-0204\nightly.log` and its `summary.md` line); that bisect, run,
+    printed "the first that fails: 246459cb scratch (T64 test): the tied guard broken on purpose".
+  - **Not proved: the run's time alone on the PC.** Both runs were of one guard (22 and 8 min), each beside a
+    builder's tools; the first whole `--after-batch` run is the one started after this batch's push (its line in
+    `summary.md`).
+- Found: the 01:03 run's `summary.md` line says "two players agree; frame rate held to its lines" for a run that ran
+  neither (`net` and `bench` empty in its `night.json`); the code on the tip says "not run" and "not measured" for
+  such a run, so it was the first commit's wording; nothing to do.
+- Layers: tools.
+
+## R02 The scene is built from parts each module brings (2026-11-23, Done)
+- Did (`79d43b21`): a `ScenePart` is a small class a module keeps in its own `Editor` folder, with its order;
+  `SailingTestBuilder` finds every part itself and runs them in order, and `Build` names no module's thing.
+- Proved:
+  - The scene rebuilt on the stack is the tip's to the byte (0 lines differ); on the batch the rebuild differs only
+    by B260's ship (its own commit, `fcc63996`: the new `transom` on every boat's design and the ship's numbers).
+  - Both scripted runs on the stack, each against the tip (09b2f13b) on its own build: quick c42270d57a05 and full
+    b5a26893676d, the same to the bit; on the batch after the rebase onto fa4c96cc, quick c42270d57a05.
+  - The golden views and the horizon set within their limits against the tip's take (`unity/Builds/base/`): the
+    horizon set 134 of 134; the golden views 23 of 24, `whitecaps` past its sea's limit (p95 27.5 against 22.4) by
+    the spray blobs in front of the camera at a different moment (the compare picture in
+    `docs/backlog/pictures/R02/whitecaps-compare.jpg`); the stack's own take before the rebase moved the same way
+    against the tip, and mine against it passes. Two players agree (below).
+  - A new part added in a test appears without `SailingTestBuilder.cs` changing:
+    `ScenePartTests.APartAddedElsewhereIsLaidInTheScene` and `EveryPartIsFoundInItsOrder` pass.
+- Layers: the batch's.
+
+## R03 Two-player tests and debug rows register themselves (2026-11-23, Blocked: two players disagree after the rebase onto the Mac's batch 7)
+- Did (`a837d6f7`): each `-net-test-*` switch is named in its own test's file (`NetTests.Add`); the tests that lived
+  inside `NetSession` are their own components; the report's pieces and the debug panel's rows, blocks, marks and
+  note parts are registered by the module that owns them (`PanelRows`) and drawn in a stated order.
+- Proved:
+  - The switches still start their tests: on the batch `net.mjs` plain (three runs in a row agree: boats 0.46 to
+    0.49 m, headings 4.7 to 6.0 degrees, players 0.37 to 0.44 m), `tie` (tied on both machines in 28 reports, the
+    line 2.2 m), `hands` (agree: boats 0.41 m, headings 6.3 degrees, players 0.56 m; every hold on the joiner's own
+    body within 0.07 m) and `ship` (below). The Mac's new `-net-test-far` (B145) starts itself from its own file.
+  - The panel's rows in the same order: `docs/backlog/pictures/R03/panel-before-after.jpg` (the tip on the left).
+  - Lines in `NetSession.cs` and `HelmHud.cs` that name another module's thing: 69 and 34 before, 0 after.
+  - Both scripted runs to the bit, the golden views and the horizon set: R02's lines (the same stack).
+- **Blocked.** Rebased onto 7e9a5266 (the Mac's batch 7: R10's crew face, R12, R13, R14), two players no longer
+  agree: `net.mjs` plain failed 5 times in 5 on the rebased batch (players 15.3 to 17.5 m apart 6.9 to 8.0 s in,
+  player 0; a boat 2.17 m; one run with no player in both copies; headings 10.4). On the same machine within the
+  hour the tip alone (623c93da) agreed 3 in 3 and the rebased batch up to R02 (6a3031fa) 3 in 3, so R03's commit
+  on the new tip is at fault. The cause not found; the Mac's batch changed `NetSailor` (`ICrewMember`,
+  `Crews.Shared`) and `NetWorld` (the host's clock asked), which R03's report pieces and tests read. Branch pushed:
+  `task/R03-blocked` (R03 on the new tip, with the warp test asking `GameClock.SpeedNormal()`, R13's way).
+- Found: two players fail at random, at the start or under load. In this batch's run the plain one failed once on
+  a heading of 11.6 degrees 3.3 s in and agreed three times after; on the stack before the rebase (with the nightly's
+  Editor busy beside it) `tie` failed on a player 16 m apart 7.4 s in and `hands` on the raft 4.9 m apart at a jump
+  of the raft; both agreed on the batch. The previous builder saw the same (players 10.35 m at 7.1 s, then agree).
+  Named, not run again and again.
+- Layers: the batch's.
+
+## B260 The ship's plan, merged and compiled in Unity (2026-11-23, the PC's first clone; Blocked: the ship saved tied at the dock loads metres away)
+- Merged `origin/task/B260-the-ships-plan` (90639787) into the batch with `tools/modules.txt` naming `ShipPlan.cs`
+  and `ShipParts.cs` the boats' module's (the curator's ruling); compiled in Unity for the first time without error;
+  the scene rebuilt for the ship's new numbers. Not pushed: the merge and the scene are on the PC's local branch
+  `task/batch-pc1` (4485b05f, fcc63996), pushed as `task/B260-merged-blocked`.
+- In Unity: `net.mjs ... 60 local ship`: the ship laid on both machines at 81 of 81 moments, at most 0.45 m apart,
+  both players aboard, under sail at 67 moments, 2.29 m/s over the second half, each mast's sail the same on both.
+  `landing.mjs ship`: at sea as meant (laid 0.40 m from where it was saved, its sails 1.00/0.50/0.00, the player
+  aboard); **at the dock NOT as meant**: tied to post 1 as saved but 9.06 m from where it was saved, and 9.06 m 30 s
+  later. A probe of it (positions every 0.5 s after the load): saved at rest (0.00 m/s) 6.11 m from the post on a
+  6.00 m line; laid back by the load at the saved place, it is moving 9.8 m/s half a second later, and comes to rest
+  2.9 m from the post 4.1 m from where it was saved. On the tip without B260 (fa4c96cc, the same check): at the dock as meant, 0.42 m from where it was saved and
+  0.60 m 30 s later. So the merge brings it in; the 28 m, 143 t hull laid back by the load at its berth beside the
+  dock is thrown off it (a guess, not proved: the deeper hull laid level into the dock or the bed and pushed out).
+  More than a line or two: B260 blocked, not merged; B268 and B269 wait on it.
+- The body and hands guards pass on the batch (0 m, 0.055 m).
+- `docs/backlog/pictures/B260/ship-deck-editor-unmerged.jpg`: the ship's deck in the Editor before the merge, the
+  old 20 m hull, from the previous builder.
+- B260's row: blocked (it was taken by the second clone; this batch's brief put its merge here).
+
+## The PC's batch: T62, T51, T64, R02; R03 and B260 blocked (2026-11-23)
+- Rebased onto fa4c96cc (the Mac's R05 and R08 came in under it: no conflict in `Islands.cs`, `Sailor.cs` or
+  `tools/modules-known.txt`), B260 merged, then the batch's regression test once on the lot, by its layers (near,
+  middle, far, sky, shared: `layers.mjs fa4c96cc`), 03:14 to 04:19 with the ten tied runs (about 40 minutes of it):
+  - lint no errors; compile; the Editor's tests (27 classes) all passed; the tools' tests passed; `dotnet test core`
+    553 passed (and with B268 and B269 the boats' long classes 66, below in batch 2);
+  - the quick scripted run c42270d57a05, the kept answer to the bit (the slowest frames only moved: the machine was
+    loaded; `tools/tour-quick.txt` not rewritten);
+  - near: `body` 0 m, `hands` 0.055 m, both PASS;
+  - middle: the golden views against the tip's take, 23 of 24 within the limits, `whitecaps` moved by its spray (R02);
+    the user has approved no golden picture yet (`docs/golden/` empty: 24 NOT APPROVED);
+  - far and sky: the horizon set, 116 views; its rules: near PASS; black, flat, haze and block FAIL on the same
+    views and verdicts as the tip's take (`unity/Builds/base/horizon`, judged by the same rules: no view's verdict
+    differs). The new ones are F26's and T62's views, neither on the known list (F26: black alt-250m-0000-sun 0.0132,
+    alt-500m-0000-sun 0.0105; flat on its twelve views; haze on its six midnight views, 24.9 to 26.0; T62: above);
+    MENDED d0-alt-500m-level (flat; on the tip's take too). The pictures against the tip's take: 134 of 134 within
+    the golden limits;
+  - frame rate, one round of the sea views, the Editor closed: fair-sea 2.7% under, swell-sea 2.8, sunset 3.3, glass
+    3.5, glass-night 3.6, fog-sea 3.2; aboard-fair 20.4% under as the first view of the round, and 4.6% under
+    measured again second in a round (fair-sea 5.7, deck 1.1): the first view of a run is slow;
+  - build and two players: above (R03, B260).
+  - B260 at fault in `landing.mjs ship` (above): the batch pushed without it, rebased onto 7e9a5266 (the Mac's batch 7,
+    R10, R12, R13, R14: game code). R03's move of the warp test met R13's clock: `NetWarpTest` now asks
+    `GameClock.SpeedNormal()` where `NetSession` set `GameClock.Speed = 1f` (the Mac's change carried into the file
+    R03 moved it to). After the rebase, with R03: compile, the scene rebuilt the same to the byte, lint no errors (0 new reaches), the Editor's
+    tests (29 classes) and the tools' tests passed, the quick scripted run c42270d57a05 to the bit, the warp test
+    (`net.mjs ... warp`) warps both players; two players plain NOT agreeing in 5 of 5: R03 at fault (its entry),
+    pushed without it. Without R03 (6a3031fa and T64's second commit): two players plain agree 3 in 3; the scene
+    rebuilt the same to the byte.
+- Found on the way:
+  - The previous builder's proof script was still running in this clone when this builder began (the full scripted
+    run and two players on the stack); it was let finish and its numbers are used above.
+  - **The save folder.** A probe of mine (the ship at the dock) failed to put the save folder back (the folder was
+    still in use as it stopped Play mode: ENOTEMPTY), and the next tool set aside what was left, so the machine's
+    save folder (`%USERPROFILE%\AppData\LocalLow\anweather\Boat`) lost `save.json` and `save.bak` of 2026-11-21,
+    `Player.log` and the playtest notes folder (`notes/`: notes.txt and one picture of 20261121-233841). A copy as it
+    was at 03:04 (the nightly clone's own set-aside) is kept in `unity/Builds/saves-kept-0304/` of this clone; I was
+    not allowed to copy it back myself. The user's to put back (copy that folder's contents into the save folder).
+- Statuses: T62, T51, T64, R02 done; R03 and B260 blocked.
