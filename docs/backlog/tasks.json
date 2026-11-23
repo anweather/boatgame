@@ -9,7 +9,7 @@
     { "id": "later", "name": "Later" }
   ],
   "tasks": [
-    { "id": "R01", "name": "The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user)", "group": "process", "size": "M", "status": "ready", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/R01-the-module-map.md" },
+    { "id": "R01", "name": "The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user)", "group": "process", "size": "M", "status": "doing", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/R01-the-module-map.md", "by": "pc2" },
     { "id": "R02", "name": "The scene is built from parts each module brings, not one shared function (the user)", "group": "process", "size": "M", "status": "doing", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/R02-the-scene-is-built-from-parts.md", "by": "pc" },
     { "id": "R03", "name": "Two-player tests and debug rows register themselves, not listed in shared files (the user)", "group": "process", "size": "S", "status": "doing", "who": "builder", "lane": "pc", "needs": [], "spec": "docs/backlog/R03-tests-and-debug-rows-register-themselves.md", "by": "pc" },
     { "id": "R04", "name": "The weather is read by those who need it, not pushed into them by the sky's one file (the user)", "group": "process", "size": "M", "status": "ready", "who": "builder", "lane": "pc", "needs": ["R01"], "spec": "docs/backlog/R04-the-weather-is-read-not-pushed.md" },

@@ -13,7 +13,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| R01 | The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user) | M | ready | builder (pc) |  |  | `docs/backlog/R01-the-module-map.md` |
+| R01 | The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user) | M | doing | builder (pc2) |  |  | `docs/backlog/R01-the-module-map.md` |
 | R02 | The scene is built from parts each module brings, not one shared function (the user) | M | doing | builder (pc) |  |  | `docs/backlog/R02-the-scene-is-built-from-parts.md` |
 | R03 | Two-player tests and debug rows register themselves, not listed in shared files (the user) | S | doing | builder (pc) |  |  | `docs/backlog/R03-tests-and-debug-rows-register-themselves.md` |
 | R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
