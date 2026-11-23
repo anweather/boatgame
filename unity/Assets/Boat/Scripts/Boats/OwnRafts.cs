@@ -71,7 +71,7 @@ public class OwnRafts : MonoBehaviour
         var foot = new Vector3(at.x, GroundAt(at), at.y);
         var top = new Vector3(at.x, level + PileOver, at.y);
         pile.position = foot;
-        BuildingKit.Post(pile, foot, top, PileThick);
+        BuildingKit.Beam(pile, foot, top, PileThick, KitTheme.Home, KitLook.Log, "Pile");
         mooring = new GameObject("Bollard").AddComponent<Bollard>();
         mooring.transform.SetParent(pile, true);
         mooring.transform.position = top;
