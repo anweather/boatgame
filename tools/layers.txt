@@ -88,6 +88,7 @@ Scripts/Sea/LandAndSeaBreeze.cs  shared
 Scripts/Sea/OpenSea.cs           shared
 Scripts/Sea/Pace.cs              shared
 Scripts/Sea/PaceSettings.cs      shared
+Scripts/Sea/PaceRecord.cs        shared
 Scripts/Sea/SeaSampler.cs        shared
 Scripts/Sea/SeaSound.cs          shared
 Scripts/Sea/SeaWaves.cs          shared
