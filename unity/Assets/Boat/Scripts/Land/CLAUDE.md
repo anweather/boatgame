@@ -1,5 +1,9 @@
 # Land: the start; flax and the loom; timber and resin
 
+The land asks for this machine's player through its own face, `ILandCrew` (`LandCrew.cs`, R16, D22): an `IHere` with
+the deck stood on (a `Component`), whether it can board, what it looks at, its hands, weariness, sinking and what it
+carries; `LandCrew.Mine` is `Crews.Here`. `Sailor` is one; no land file names `Sailor`.
+
 ## The start: wrecked, the starting wind, the gust, washing up
 
 Code in `Assets/Boat/Scripts/Land/` (`Castaway`, `WashUp`) and `Sky`. The
