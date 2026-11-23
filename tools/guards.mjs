@@ -4,14 +4,15 @@ import { readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { root } from './lib/machine.mjs';
-import { take } from './lib/lock.mjs';
+import { release, take } from './lib/lock.mjs';
 import * as editor from './lib/editor.mjs';
 import { verdict, line, stop } from './lib/guard.mjs';
 
-const usage = `node tools/guards.mjs [name ...] [--out <folder>] [--no-film] [--list] [--skip a,b]
+const usage = `node tools/guards.mjs [name ...] [--out <folder>] [--no-film] [--list] [--skip a,b] [--each]
     every guard in tools/guards/ (or those named), a line each: PASS or FAIL, its number and its limit, a film of
     each that fails (in the folder, default unity/Builds/guards); guards.json there; exits 1 on any failure.
-    A build guard needs node tools/build.mjs first.`;
+    A build guard needs node tools/build.mjs first. --each takes the graphics lock a guard at a time and frees it between
+    them, so another clone's tool takes its turn (the slow set after a batch, T64).`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -31,11 +32,13 @@ const chosen = all.filter((g) => (!named.length || named.includes(g.name)) && !s
 if (!chosen.length) { console.log(`no guard named ${named.join(', ')}: node tools/guards.mjs --list`); process.exit(1); }
 
 mkdirSync(out, { recursive: true });
-await take('guards.mjs');
+const each = args.includes('--each');
+if (!each) await take('guards.mjs');
 const began = Date.now();
 const results = [];
 const shared = { editorErrors: [] };
 for (const g of chosen) {
+  if (each) await take(`guards.mjs ${g.name}`);
   const t0 = Date.now();
   const ctx = { shared, out, film: !args.includes('--no-film'), folder: path.join(out, g.name), say: (l) => console.log(`    ${l}`) };
   mkdirSync(ctx.folder, { recursive: true });
@@ -46,7 +49,7 @@ for (const g of chosen) {
   } catch (e) {
     r = { pass: false, error: (e?.message ?? String(e)).split('\n')[0].slice(0, 300) };
   }
-  r = { name: g.name, task: g.task, what: g.what, unit: g.unit, ...r };
+  r = { name: g.name, task: g.task, what: g.what, unit: g.unit, build: g.build || undefined, editor: g.editor || undefined, ...r };
   if (!r.pass && ctx.film && g.film && !r.film) {
     try { r.film = await g.film(ctx, r); } catch (e) { r.filmError = (e?.message ?? String(e)).slice(0, 200); }
   }
@@ -56,6 +59,7 @@ for (const g of chosen) {
     await stop();
   }
   r.seconds = Math.round((Date.now() - t0) / 1000);
+  if (each) release();
   results.push(r);
   console.log(`${line(r)} [${r.seconds} s]`);
   for (const l of r.lines ?? []) console.log(`    ${l}`);
