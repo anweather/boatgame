@@ -10471,3 +10471,6 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - B273 (`origin/task/B273-the-ships-oars-in-the-core`, 6f16e0b2) accepted: one player 3.0 knots in a calm, two 3.8, three 4.3; a turn on the spot in 254 s; 1.1 knots straight upwind. Her speeds under sail without the old steering-driven oars (8.7, 9.0, 7.4 knots) are within a tenth of B260's and stand. The renamed speed test stands. The PC's builder merges it with B270.
 - B274 (`origin/task/B274-buoyancy-where-the-water-pushes`, e34c7537) is held on its branch, blocked: the mend is right (the false turn at rest gone on every hull) but it changes how every boat rides, moves Unity's kept answers and puts the ship 14% under her speed across the wind. Not for a night's batch: it merges alone, with the user awake, after the ship is in Unity, and the ship's plan gets her speed back in the same change.
 
+## B277, the curator's ruling (2026-11-23)
+- Accepted as measured (`origin/task/B277-the-ship-in-heavy-weather`, c9e1a924). Her speed having no limit (20 to 44 knots in a gale) is a fault: B278. The four choices (her roll, sails that lean her or reefing, the oar ports, a great storm's cost) are the user's: B279.
+
