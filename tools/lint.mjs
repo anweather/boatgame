@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writers as globalWriters, findings as globalFindings, list as globalList } from './lib/globals.mjs';
 import { dipFindings } from './lib/dips.mjs';
-import { farFindings, bendFindings, screenFindings } from './lib/far.mjs';
+import { farFindings, bendFindings, screenFindings, MostFarPixelReads } from './lib/far.mjs';
 import { readRows, layerOf } from './lib/layers.mjs';
 import { blanked } from './lib/csharp.mjs';
 import { reachFindings } from './lib/modules.mjs';
@@ -253,7 +253,9 @@ function main() {
   console.log(`reaches across the module map (tools/modules.txt): ${reach.old} old, listed in tools/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
-  console.log(`the screen read in far and sky code: ${screen.errors.length} lines; in the sea's shader: ${screen.sea.length} lines (${[...new Set(screen.sea.map((x) => x.split(' ')[1]))].join(', ')})`);
+  for (const w of screen.warnings) console.log('warning: ' + w);
+  console.log(`the screen read on far pixels (a shader both near and far, T62): ${screen.farPixels.length} lines, at most ${MostFarPixelReads}`);
+  console.log(`the screen read in far and sky code: ${screen.errors.filter((e) => !e.startsWith('the screen read on far pixels')).length} lines; in the sea's shader: ${screen.sea.length} lines (${[...new Set(screen.sea.map((x) => x.split(' ')[1]))].join(', ')})`);
   for (const path of files) {
     const text = texts.get(path);
     if (text === undefined) continue;

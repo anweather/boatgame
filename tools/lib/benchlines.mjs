@@ -48,3 +48,13 @@ export function linesFrom(runs) {
     return [v, s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2];
   }));
 }
+
+export function roundsAsked(given) {
+  const at = given.indexOf('--rounds');
+  if (at < 0) return { rounds: 1, args: given };
+  const rounds = Number(given[at + 1]);
+  const args = given.filter((_, i) => i !== at && i !== at + 1);
+  return Number.isInteger(rounds) && rounds >= 1 ? { rounds, args } : { rounds: 0, args, error: '--rounds wants a whole number, 1 or more' };
+}
+
+export const roundFiles = (out, rounds) => (rounds === 1 ? [out] : Array.from({ length: rounds }, (_, i) => (/\.csv$/i.test(out) ? out.replace(/\.csv$/i, `-${i + 1}.csv`) : `${out}-${i + 1}.csv`)));
