@@ -10751,3 +10751,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
     Her turning circle in Unity: not measured (no tool turns her hard over).
 - B269 and B270 left as they are: their Unity numbers do not hold as the core's in this measure; B260, B268 and B273's
   rows also, for the curator (the dock check passes with B273 on it).
+
+## B278 and B280, the curator's ruling (2026-11-23)
+- B278 accepted (`origin/task/B278-the-ships-speed-has-a-limit`, 156d15e1): 12.3 knots at most through the water in a storm. B280's mechanics accepted (`origin/task/B280-the-ship-leans-under-sail-and-shuts-her-ports`, 135896c3): the four numbers and the setting as the user asked. Two of its values are wrong and are B281: the oars work 3% of the time rowed in a fresh sea, and the rail goes under 4 s after 20 degrees across a strong wind.
+
