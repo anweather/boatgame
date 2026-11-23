@@ -67,7 +67,7 @@ public sealed class Picture
         Chunk(file, "IEND", new byte[0]);
     }
 
-    static void Big(Stream s, int v)
+    internal static void Big(Stream s, int v)
     {
         s.WriteByte((byte)(v >> 24));
         s.WriteByte((byte)(v >> 16));
@@ -75,7 +75,7 @@ public sealed class Picture
         s.WriteByte((byte)v);
     }
 
-    static void Chunk(Stream s, string type, byte[] data)
+    internal static void Chunk(Stream s, string type, byte[] data)
     {
         Big(s, data.Length);
         var t = System.Text.Encoding.ASCII.GetBytes(type);

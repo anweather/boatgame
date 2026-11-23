@@ -490,3 +490,14 @@ island (40 km), a huge smoking cone (51 km) and a whalefall crescent (89 km), jo
 **Known:** the Risen reef biome takes 148 of 518 islands (its warmth, wetness and middling strangeness fit most of
 the sea); a castle's approach can still cut a short trench through its crag's rim; a tower on a mesa climbs mostly
 by stairs.
+
+## 14. Biomes balanced, and the world as a chart (added 2026-11-23, D29, D30)
+
+**Balanced biomes.** The biome of a square is now drawn by weight (its climate fit to the 12th power, times a
+balance worked out for the world so each biome holds its share). On seed 1 every biome holds 17 to 36 islands
+(Risen reef held 148 before); palm isles, pine fells and green downs most, the geode, glass dunes and the sleeping
+giant fewest; the nearest green downs 12 km from home.
+
+**The chart.** `atlas` renders all 521 islands in 47 s into 11 picture sheets and a line of data an island; the
+page in `tools/atlas/` pans, zooms and wraps east to west, shows great sites, the five cities, their sea lanes and
+traders moving with a day slider, and a card for each island with its draw and every site.

@@ -1,0 +1,254 @@
+// The world atlas (D30): every island of a world rendered once from above, its deep water clear, packed into a few picture sheets, with one line of data an island (where it is, its biome and size, its sites, ways, cave mouths and landings) and a first line for the world (its size, the great cities, the sea lanes and their traders' timetables), for the HTML chart in tools/atlas/.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using UnityEngine;
+
+public static class Atlas
+{
+    public const int Sheet = 2048, MostPixels = 256, LeastPixels = 24;
+    public const float FinestMetres = 2f, ClearBelow = -7f;
+
+    sealed class Made
+    {
+        public Vector2Int square;
+        public Vector2 centre;
+        public float reach;
+        public int size;
+        public byte[] rgba;
+        public string json;
+        public int sheet, sx, sy;
+    }
+
+    static string F(float v) => Mathf.RoundToInt(v).ToString(CultureInfo.InvariantCulture);
+
+    static string Q(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+
+    public static void Write(int seed, string folder)
+    {
+        Directory.CreateDirectory(folder);
+        var ws = WorldSites.Make(seed, (i, j) => IslandPlan.For(seed, i, j) != null);
+        var squares = new List<(Vector2Int at, IslandPlan plan)>();
+        for (int j = -World.SquaresNorthSouth / 2; j < World.SquaresNorthSouth / 2; j++)
+            for (int i = -World.SquaresAround / 2; i < World.SquaresAround / 2; i++)
+            {
+                var p = IslandPlan.For(seed, i, j);
+                if (p != null) squares.Add((new Vector2Int(i, j), p));
+            }
+        var made = new Made[squares.Count];
+        int done = 0;
+        Parallel.For(0, squares.Count, k =>
+        {
+            var (at, plan) = squares[k];
+            made[k] = at.x == 0 && at.y == 0 ? Hand(plan, at, "home", "Home") : Island(seed, at, plan.centre, ws);
+            int n = System.Threading.Interlocked.Increment(ref done);
+            if (n % 50 == 0) Console.WriteLine($"{n} of {squares.Count} islands");
+        });
+        var extra = new List<Made>
+        {
+            Hand(IslandPlan.Wreck(seed), new Vector2Int(int.MinValue, 0), "wreck", "The wreck cay"),
+            Hand(IslandPlan.Forest(seed), new Vector2Int(int.MinValue, 1), "forest", "The forest island"),
+        };
+        var all = made.Concat(extra).ToList();
+        int sheets = Pack(all);
+        for (int s = 0; s < sheets; s++) SaveSheet(all.Where(m => m.sheet == s).ToList(), Path.Combine(folder, $"atlas-{s}.png"));
+        var lines = new List<string> { WorldLine(seed, ws, squares, sheets) };
+        foreach (var m in all) lines.Add(m.json.Replace("\"SHEET\":0", $"\"sheet\":{m.sheet},\"sx\":{m.sx},\"sy\":{m.sy},\"sw\":{m.size}"));
+        File.WriteAllText(Path.Combine(folder, "world.json"), "[\n" + string.Join(",\n", lines) + "\n]\n");
+        var page = Page();
+        if (page != null) File.Copy(page, Path.Combine(folder, "index.html"), true);
+        long bytes = new DirectoryInfo(folder).GetFiles().Sum(f => f.Length);
+        Console.WriteLine($"wrote {all.Count} islands on {sheets} sheets and world.json to {folder}: {bytes / 1e6:0.0} MB");
+    }
+
+    static string Page()
+    {
+        for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir != null; dir = dir.Parent)
+        {
+            var path = Path.Combine(dir.FullName, "tools", "atlas", "index.html");
+            if (File.Exists(path)) return path;
+        }
+        return null;
+    }
+
+    static string WorldLine(int seed, WorldSites ws, List<(Vector2Int at, IslandPlan plan)> squares, int sheets)
+    {
+        Vector2 CentreOf(Vector2Int sq) => squares.First(s => s.at == sq).plan.centre;
+        var sb = new StringBuilder();
+        sb.Append($"{{\"world\":{seed},\"west\":{F(World.West)},\"east\":{F(World.East)},\"south\":{F(World.South)},\"north\":{F(World.North)},\"square\":{F(IslandRecipe.Square)},\"sheets\":{sheets},");
+        sb.Append("\"cities\":[" + string.Join(",", ws.cities.Select(c => $"[{F(CentreOf(c).x)},{F(CentreOf(c).y)}]")) + "],");
+        sb.Append("\"lanes\":[" + string.Join(",", ws.lanes.Select(l =>
+        {
+            float sail = l.km * 1000f / WorldSites.TraderMetresASecond;
+            float basePhase = Seeded.Unit(seed, l.from.x * 97 + l.to.x, 65 + l.to.y);
+            return $"{{\"a\":[{F(CentreOf(l.from).x)},{F(CentreOf(l.from).y)}],\"b\":[{F(CentreOf(l.to).x)},{F(CentreOf(l.to).y)}],\"km\":{F(l.km)},\"traders\":{l.traders},\"round\":{F(ws.Round(l))},\"dwell\":{F(WorldSites.DwellSeconds)},\"sail\":{F(sail)},\"phase\":{basePhase.ToString("0.0000", CultureInfo.InvariantCulture)}}}";
+        })) + "]}");
+        return sb.ToString();
+    }
+
+    static int PixelsFor(float reach) => Mathf.Clamp(Mathf.CeilToInt(2f * reach / FinestMetres), LeastPixels, MostPixels);
+
+    static Made Island(int seed, Vector2Int at, Vector2 centre, WorldSites ws)
+    {
+        var shape = IslandMaker.For(seed, at.x, at.y);
+        var grant = ws.GrantOf(at.x, at.y);
+        var plan = IslandMaker.Settle(shape, grant);
+        float reach = shape.recipe.Reach;
+        int n = PixelsFor(reach);
+        float mpp = 2f * reach / n;
+        var biome = shape.recipe.biome;
+        var h = new float[(n + 1) * (n + 1)];
+        for (int y = 0; y <= n; y++)
+            for (int x = 0; x <= n; x++) h[y * (n + 1) + x] = shape.Height(new Vector2(-reach + (x + 0.5f) * mpp, reach - (y + 0.5f) * mpp));
+        var rgba = new byte[n * n * 4];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float z = h[y * (n + 1) + x];
+                if (z < ClearBelow) continue;
+                var p = new Vector2(-reach + (x + 0.5f) * mpp, reach - (y + 0.5f) * mpp);
+                var g = shape.GroundAt(p, Mathf.Max(1f, mpp));
+                Color c;
+                float a = 1f;
+                if (g == IslandGround.Deep || g == IslandGround.Shallows)
+                {
+                    float t = Mathf.Clamp01(-z / -ClearBelow);
+                    c = Color.Lerp(Biomes.ShallowWater.colour, Biomes.DeepWater.colour, Mathf.Sqrt(t));
+                    a = 1f - t * t;
+                }
+                else
+                {
+                    c = biome.Look(g).colour;
+                    if (g == IslandGround.Field && shape.FieldAt(p, out int crop, out bool hedge)) c = hedge ? (biome.hedge ?? Biomes.Hedgerow).colour : biome.Crops[crop % biome.Crops.Length].colour;
+                    if (g != IslandGround.Lake && g != IslandGround.Reef)
+                    {
+                        float dx = h[y * (n + 1) + x + 1] - z, dz = h[(y + 1) * (n + 1) + x] - z;
+                        float light = Mathf.Clamp(1f + (-dx + dz) / mpp * 0.45f, 0.55f, 1.35f);
+                        c = new Color(c.r * light, c.g * light, c.b * light, 1f);
+                    }
+                }
+                Put(rgba, n, x, y, c, a);
+            }
+        var sb = new StringBuilder();
+        var r = shape.recipe;
+        sb.Append($"{{\"i\":{at.x},\"j\":{at.y},\"x\":{F(centre.x)},\"z\":{F(centre.y)},\"r\":{F(reach)},\"SHEET\":0,");
+        sb.Append($"\"col\":{Q(Hex(r.biome.Look(IslandGround.Low).colour))},\"beach\":{Q(Hex(r.biome.beach.colour))},");
+        sb.Append($"\"name\":{Q(r.biome.name)},\"bid\":{Q(r.biome.id)},\"scale\":{Q(r.scale.ToString())},\"form\":{Q(r.form.ToString())},\"peak\":{F(r.peak)},\"ha\":{(r.EstimatedLand / 1e4f).ToString("0.0", CultureInfo.InvariantCulture)},");
+        sb.Append($"\"reef\":{Q(r.reef.ToString())},\"profile\":{Q(plan.profile.ToString())},\"grant\":{Q(grant.ToString())},\"points\":{plan.Points},\"oddity\":{Q(r.biome.oddity)},");
+        sb.Append($"\"goods\":[{string.Join(",", r.biome.goods.Select(Q))}],\"fish\":[{string.Join(",", r.biome.fish.Select(Q))}],\"hunts\":[{string.Join(",", r.biome.hunts.Select(Q))}],\"signs\":[{string.Join(",", r.biome.signs.Select(Q))}],");
+        sb.Append($"\"draw\":{Q(plan.draw?.type.name)},\"why\":{Q(plan.draw?.type.gives)},");
+        sb.Append("\"sites\":[" + string.Join(",", plan.sites.OrderByDescending(s => s.type.tier).Select(s =>
+            $"{{\"t\":{Q(s.type.tier.ToString())},\"n\":{Q(s.type.name)},\"x\":{F(centre.x + s.at.x)},\"z\":{F(centre.y + s.at.y)},\"rad\":{F(s.type.radius)},\"rooms\":{s.rooms},\"word\":{Q(s.type.roomWord)},\"levels\":{s.levels},\"gives\":{Q(s.type.gives)},\"parts\":[{string.Join(",", s.parts.Select(Q))}],\"mouths\":[{string.Join(",", s.mouths.Select(m => $"[{F(centre.x + m.at.x)},{F(centre.y + m.at.y)}]"))}]}}")) + "],");
+        sb.Append("\"ways\":[" + string.Join(",", shape.ways.Select(w =>
+        {
+            var pts = new List<string>();
+            for (int k = 0; k < w.points.Count; k += 2) pts.Add($"{F(centre.x + w.points[k].x)},{F(centre.y + w.points[k].z)}");
+            var last = w.points[w.points.Count - 1];
+            pts.Add($"{F(centre.x + last.x)},{F(centre.y + last.z)}");
+            return $"{{\"k\":{Q(w.kind.ToString())},\"steps\":{w.steps},\"p\":[{string.Join(",", pts)}]}}";
+        })) + "],");
+        sb.Append("\"landings\":[" + string.Join(",", IslandCheck.Landings(shape).Select(l => $"[{F(centre.x + l.shore.x)},{F(centre.y + l.shore.y)}]")) + "]}");
+        return new Made { square = at, centre = centre, reach = reach, size = n, rgba = rgba, json = sb.ToString() };
+    }
+
+    static Made Hand(IslandPlan plan, Vector2Int at, string id, string name)
+    {
+        float reach = plan.half;
+        int n = PixelsFor(reach);
+        float mpp = 2f * reach / n;
+        var rgba = new byte[n * n * 4];
+        var sand = new Color(0.86f, 0.80f, 0.62f, 1f);
+        var grass = new Color(0.22f, 0.44f, 0.16f, 1f);
+        var rock = new Color(0.45f, 0.43f, 0.38f, 1f);
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                var p = plan.centre + new Vector2(-reach + (x + 0.5f) * mpp, reach - (y + 0.5f) * mpp);
+                float z = plan.Height(p);
+                if (z < ClearBelow) continue;
+                if (z < 0f)
+                {
+                    float t = Mathf.Clamp01(-z / -ClearBelow);
+                    Put(rgba, n, x, y, Color.Lerp(Biomes.ShallowWater.colour, Biomes.DeepWater.colour, Mathf.Sqrt(t)), 1f - t * t);
+                    continue;
+                }
+                float zx = plan.Height(p + new Vector2(mpp, 0f)), zz = plan.Height(p + new Vector2(0f, mpp));
+                float slope = Mathf.Sqrt((zx - z) * (zx - z) + (zz - z) * (zz - z)) / mpp;
+                var c = z < 1.6f ? sand : slope > 0.7f ? rock : grass;
+                float light = Mathf.Clamp(1f + (-(zx - z) - (zz - z)) / mpp * 0.45f, 0.55f, 1.35f);
+                Put(rgba, n, x, y, new Color(c.r * light, c.g * light, c.b * light, 1f), 1f);
+            }
+        string json = $"{{\"i\":null,\"j\":null,\"x\":{F(plan.centre.x)},\"z\":{F(plan.centre.y)},\"r\":{F(reach)},\"SHEET\":0,\"col\":\"#3f7a2c\",\"beach\":\"#dbcc9e\",\"name\":{Q(name)},\"bid\":{Q(id)},\"scale\":\"\",\"form\":\"\",\"peak\":{F(plan.peak)},\"ha\":0,\"reef\":\"\",\"profile\":\"Hand-made\",\"grant\":\"None\",\"points\":0,\"oddity\":{Q(id == "home" ? "the village, where every voyage starts" : id == "wreck" ? "where the game begins, wrecked" : "tall forest, timber and resin, the song's first verse")},\"goods\":[],\"fish\":[],\"hunts\":[],\"signs\":[],\"draw\":{Q(id == "home" ? "the village" : id == "wreck" ? "the wreck" : "the old shrine by the waterfall")},\"why\":\"\",\"sites\":[],\"ways\":[],\"landings\":[],\"special\":{Q(id)}}}";
+        return new Made { square = at, centre = plan.centre, reach = reach, size = n, rgba = rgba, json = json };
+    }
+
+    static string Hex(Color c) => "#" + B(c.r).ToString("x2") + B(c.g).ToString("x2") + B(c.b).ToString("x2");
+
+    static void Put(byte[] rgba, int n, int x, int y, Color c, float a)
+    {
+        int k = (y * n + x) * 4;
+        rgba[k] = B(c.r);
+        rgba[k + 1] = B(c.g);
+        rgba[k + 2] = B(c.b);
+        rgba[k + 3] = B(a);
+    }
+
+    static byte B(float v) => (byte)(v <= 0f ? 0 : v >= 1f ? 255 : (int)(v * 255f + 0.5f));
+
+    static int Pack(List<Made> all)
+    {
+        int sheet = 0, x = 0, y = 0, row = 0;
+        foreach (var m in all.OrderByDescending(m => m.size))
+        {
+            if (x + m.size > Sheet)
+            {
+                x = 0;
+                y += row;
+                row = 0;
+            }
+            if (y + m.size > Sheet)
+            {
+                sheet++;
+                x = 0;
+                y = 0;
+                row = 0;
+            }
+            m.sheet = sheet;
+            m.sx = x;
+            m.sy = y;
+            x += m.size + 1;
+            row = Math.Max(row, m.size + 1);
+        }
+        return sheet + 1;
+    }
+
+    static void SaveSheet(List<Made> on, string path)
+    {
+        int w = Sheet, h = 0;
+        foreach (var m in on) h = Math.Max(h, m.sy + m.size);
+        var px = new byte[w * h * 4];
+        foreach (var m in on)
+            for (int y = 0; y < m.size; y++) Array.Copy(m.rgba, y * m.size * 4, px, ((m.sy + y) * w + m.sx) * 4, m.size * 4);
+        using var file = File.Create(path);
+        file.Write(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+        var head = new MemoryStream();
+        Picture.Big(head, w);
+        Picture.Big(head, h);
+        head.Write(new byte[] { 8, 6, 0, 0, 0 });
+        Picture.Chunk(file, "IHDR", head.ToArray());
+        var raw = new MemoryStream();
+        using (var z = new ZLibStream(raw, CompressionLevel.SmallestSize, true))
+            for (int y = 0; y < h; y++)
+            {
+                z.WriteByte(0);
+                z.Write(px, y * w * 4, w * 4);
+            }
+        Picture.Chunk(file, "IDAT", raw.ToArray());
+        Picture.Chunk(file, "IEND", new byte[0]);
+    }
+}
