@@ -6,7 +6,7 @@ public static class Rest
     public enum Pose { Up, Crouched, Sitting, Lying }
 
     public const float CrouchEyes = 1.1f, CrouchEyesAboard = 0.9f, SitEyes = 0.78f, LieEyes = 0.4f, LieBack = 0.36f, HeadAt = 0.7f, Lies = 0.16f, CrouchPace = 0.5f;
-    public const float KneelHigh = 0.55f, SitHigh = 0.36f, LieHigh = 0.14f;
+    public const float KneelHigh = CrewSums.KneelHigh, SitHigh = 0.36f, LieHigh = 0.14f;
     public const float EdgeDrop = 0.4f, EdgeReach = 0.8f, EdgeStep = 0.05f, EdgeIn = 0.12f, Level = 0.15f, Wet = 0.3f, LieLevel = 0.35f;
     public const float Turns = 120f, LieLooks = -40f, LieLowest = 40f;
     public const float SteadyTakes = 0.15f, SteadyGive = 0.06f;

@@ -26,7 +26,7 @@ public class Tow : MonoBehaviour
         line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
-    public Vector3 Stern => Boat.transform.TransformPoint(new Vector3(0f, Sailor.Floor(Boat.design), -Boat.design.length * 0.5f));
+    public Vector3 Stern => Boat.transform.TransformPoint(new Vector3(0f, Boat.Floor, -Boat.design.length * 0.5f));
 
     public Vector3 Tied => transform.TransformPoint(new Vector3(0f, 0f, (End == 1 ? 0.5f : -0.5f) * Haul.TimberLength));
 

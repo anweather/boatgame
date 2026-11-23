@@ -34,7 +34,7 @@ public static class SailSeeThrough
 
     public static bool Sees(Camera camera) =>
         On && Application.isPlaying && camera != null && camera == Camera.main && camera.cameraType == CameraType.Game
-        && Sailor.Mine != null && Sailor.Mine.Aboard;
+        && Crews.Here != null && Crews.Here.Aboard;
 
     static void ForCamera(ScriptableRenderContext context, Camera camera)
     {

@@ -11,7 +11,7 @@ public sealed class Hurry
     public const float TipsAt = 20f, WaterAt = 0.02f, Shallow = -2f, AheadLeast = 150f, AheadFor = 60f, AheadStep = 10f;
     public const float Dawn = 6f, Dusk = 18f;
     public const float StretchBy = 0.5f, LiftBy = 0.04f, MostLift = 1.25f;
-    public const float CatchesUp = 0.5f;
+    public const float CatchesUp = CrewSums.CatchesUp;
 
     public float Times { get; private set; } = 1f;
     public Why Stopped { get; private set; }
@@ -79,16 +79,9 @@ public sealed class Hurry
 
     public static float Lift(float times) => Mathf.Min(MostLift, 1f + Mathf.Max(0f, times - 1f) * LiftBy);
 
-    public static float BodyPace(float times) => 1f / Mathf.Max(1f, times);
+    public static float BodyPace(float times) => CrewSums.BodyPace(times);
 
-    public static float Behind(float behind, float step, float cycle, float times, float realSeconds)
-    {
-        if (times > 1f) behind += step * (1f - BodyPace(times));
-        else behind = Within(behind, cycle) * Mathf.Exp(-Mathf.Max(0f, realSeconds) / CatchesUp);
-        return Within(behind, cycle);
-    }
-
-    static float Within(float behind, float cycle) => cycle > 0f ? Mathf.Repeat(behind + cycle * 0.5f, cycle) - cycle * 0.5f : behind;
+    public static float Behind(float behind, float step, float cycle, float times, float realSeconds) => CrewSums.Behind(behind, step, cycle, times, realSeconds);
 
     public static bool LightTurns(float hourWas, float hour)
     {

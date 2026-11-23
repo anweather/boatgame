@@ -68,7 +68,7 @@ public class Footprints : MonoBehaviour
         float now = GameClock.Time;
         float dt = GameClock.Step;
         seen.Clear();
-        var me = Sailor.Mine;
+        var me = Crews.Here;
         if (me != null) Walk(Mine, me.transform.position, !me.Aboard && !me.Swimming && !me.InAir && !me.Diving, now, dt);
         if (trails.Count > seen.Count)
         {
@@ -102,8 +102,8 @@ public class Footprints : MonoBehaviour
         if (!trail.Step(feet, dt, out var at, out var forward, out bool left)) return;
         if (!Ground(at, 0.6f, out var hit, out float sand) || sand < 0.35f) return;
         Lay(walker, hit, forward, left, sand, now);
-        foreach (var mine in NetSailor.All)
-            if (mine != null && mine.IsOwner && mine.IsSpawned) mine.SharePrint(hit.point, forward, left);
+        foreach (var mine in Crews.Shared)
+            if (Crews.Alive(mine) && mine.IsOwner && mine.IsSpawned) mine.SharePrint(hit.point, forward, left);
     }
 
     public void Remote(int walker, Vector3 at, Vector3 forward, bool left)

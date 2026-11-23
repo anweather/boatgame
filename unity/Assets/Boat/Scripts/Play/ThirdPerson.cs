@@ -31,34 +31,7 @@ public static class ThirdPerson
         return Mathf.Min(best, Mathf.Max(0f, t));
     }
 
-    public static float Cut(Vector3 from, Vector3 to, Vector3 a, Vector3 b, Vector3 c)
-    {
-        var way = to - from;
-        Vector3 ab = b - a, ac = c - a;
-        var p = Vector3.Cross(way, ac);
-        float det = Vector3.Dot(ab, p);
-        if (Mathf.Abs(det) < 1e-9f) return float.PositiveInfinity;
-        float inv = 1f / det;
-        var s = from - a;
-        float u = Vector3.Dot(s, p) * inv;
-        if (u < 0f || u > 1f) return float.PositiveInfinity;
-        var q = Vector3.Cross(s, ab);
-        float v = Vector3.Dot(way, q) * inv;
-        if (v < 0f || u + v > 1f) return float.PositiveInfinity;
-        float t = Vector3.Dot(ac, q) * inv;
-        return t >= 0f && t <= 1f ? t : float.PositiveInfinity;
-    }
+    public static float Cut(Vector3 from, Vector3 to, Vector3 a, Vector3 b, Vector3 c) => CrewSums.Cut(from, to, a, b, c);
 
-    public static float GridCut(Vector3 from, Vector3 to, Vector3[] points, int across, int up)
-    {
-        float best = float.PositiveInfinity;
-        if (points == null || points.Length < (across + 1) * (up + 1)) return best;
-        for (int j = 0; j < up; j++)
-            for (int i = 0; i < across; i++)
-            {
-                int a = j * (across + 1) + i, b = a + 1, c = a + across + 1, d = c + 1;
-                best = Mathf.Min(best, Mathf.Min(Cut(from, to, points[a], points[c], points[b]), Cut(from, to, points[b], points[c], points[d])));
-            }
-        return best;
-    }
+    public static float GridCut(Vector3 from, Vector3 to, Vector3[] points, int across, int up) => CrewSums.GridCut(from, to, points, across, up);
 }

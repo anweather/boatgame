@@ -25,7 +25,7 @@ using UnityEngine;
 // Space or X jump (on the ground a jump; at a boat's edge, over the side). Shift held, or the left stick
 // pressed (it stays on until you stop), runs. Gamepad: left stick, right stick, left / right trigger, the
 // south button.
-public partial class Sailor : MonoBehaviour, ICrew
+public partial class Sailor : MonoBehaviour, IHere, ICrewMember, IBoards
 {
     public Boat boat;
     public Camera view;
@@ -41,6 +41,14 @@ public partial class Sailor : MonoBehaviour, ICrew
 
     /// <summary>What each hand holds (0 left, 1 right), or null.</summary>
     public readonly Handle[] Holding = new Handle[2];
+
+    public float ArmsReach => reach;
+
+    public bool Seated => Rest.Seated(Pose);
+
+    public bool Hanging => HangingOn != null;
+
+    public bool HandsEmpty => Carrying == 0 && !Laden[0] && !Laden[1] && Holding[0] == null && Holding[1] == null;
 
     /// <summary>What you'd take hold of now.</summary>
     public Handle LookingAt { get; private set; }
@@ -116,7 +124,17 @@ public partial class Sailor : MonoBehaviour, ICrew
     public bool Sinking { get; set; }
     public void Rested() => Breath = 1f;
     /// <summary>The player's own sailor, for what goes by where its head is (the water's look from below, the sound).</summary>
-    public static Sailor Mine { get; private set; }
+    static Sailor mine;
+
+    public static Sailor Mine
+    {
+        get => mine;
+        private set
+        {
+            mine = value;
+            Crews.Here = value;
+        }
+    }
 
     float moving;        // how much it is moving on its own feet or arms (0 still, 1 at its pace)
 
@@ -383,7 +401,7 @@ public partial class Sailor : MonoBehaviour, ICrew
 
     // Where you stand or kneel: on the floorboards of an open hull, on top of a raft.
     /// <summary>The height a crew member's feet stand at on a boat's deck or floor, in its own frame.</summary>
-    public static float Floor(BoatDesign d) => d.awash ? 0.02f : d.deckBelow > 0f ? -d.deckBelow : -d.depth * 0.7f;
+    public static float Floor(BoatDesign d) => CrewSums.Floor(d);
 
     void Update()
     {

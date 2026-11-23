@@ -237,7 +237,7 @@ public partial class Sailor
         foreach (var h in b.Handles)
         {
             if (!h.isActiveAndEnabled) continue;
-            if (h.HeldBy != null && h.HeldBy != this) continue;
+            if (h.HeldBy != null && !ReferenceEquals(h.HeldBy, this)) continue;
             if (System.Array.IndexOf(Holding, h) >= 0) continue;
             var to = h.transform.position - eye.position;
             if (to.magnitude > reach) continue;

@@ -9,7 +9,7 @@ using UnityEngine;
 // Where a sailor is goes by the boat it is on: its place on the deck, not in the world. The boat
 // moves under everyone the same (NetBoat), so a crew mate on a pitching deck stands still on it on
 // every machine, with nothing to jitter. Off a boat (ashore, swimming) it is a place in the world.
-public class NetSailor : NetworkBehaviour, ICrew
+public class NetSailor : NetworkBehaviour, IShared, ICrewMember
 {
     const NetworkVariableWritePermission Mine = NetworkVariableWritePermission.Owner;
     readonly NetworkVariable<NetworkBehaviourReference> aboard = new(default, NetworkVariableReadPermission.Everyone, Mine);
@@ -94,6 +94,10 @@ public class NetSailor : NetworkBehaviour, ICrew
     public bool OnEdge => Rest.EdgeOf(Mathf.RoundToInt(rest.Value.x));
     public float High => Rest.High(Pose);
 
+    public bool Seated => Rest.Seated(Pose);
+
+    public string Key => OwnRafts.KeyOf(OwnerClientId, SignInId);
+
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
     /// <summary>The boat it is on, or hanging on to the side of (null ashore or swimming).</summary>
     public Boat OnBoat => On;
@@ -166,6 +170,7 @@ public class NetSailor : NetworkBehaviour, ICrew
     public override void OnNetworkSpawn()
     {
         All.Add(this);
+        Crews.Shared.Add(this);
         if (IsServer && !IsOwner)
         {
             aboard.OnValueChanged += Mustered;
@@ -205,6 +210,7 @@ public class NetSailor : NetworkBehaviour, ICrew
     public override void OnNetworkDespawn()
     {
         All.Remove(this);
+        Crews.Shared.Remove(this);
         aboard.OnValueChanged -= Mustered;
         look.OnValueChanged -= Mustered;
         place.OnValueChanged -= Mustered;

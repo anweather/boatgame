@@ -5,7 +5,7 @@ using UnityEngine;
 public class CrewStub : ICrew
 {
     public Vector3 Place { get; set; }
-    public float High { get; set; } = Rest.KneelHigh;
+    public float High { get; set; } = CrewSums.KneelHigh;
     public bool HasTiller => false;
     public float Steer => 0f;
     public float Throttle => 0f;

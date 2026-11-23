@@ -876,13 +876,15 @@ public class Boat : MonoBehaviour
 
     public float BailDip(bool bailing) => bailing && Bilge != null ? Mathf.Abs(Mathf.Sin(ShownBailClock * Mathf.PI / Bilge.scoopPeriod)) * Grips.BailDip : 0f;
 
+    public float Floor => CrewSums.Floor(design);
+
     public bool CrewSeated
     {
         get
         {
             if (Crew.Count == 0) return false;
             foreach (var c in Crew)
-                if (!(c is Sailor s ? Rest.Seated(s.Pose) : c is NetSailor n && Rest.Seated(n.Pose))) return false;
+                if (!(c is ICrewMember m && m.Seated)) return false;
             return true;
         }
     }
@@ -893,11 +895,11 @@ public class Boat : MonoBehaviour
         if (paced)
         {
             float times = GameClock.Multiplier > 1f && CrewSeated ? GameClock.Multiplier : 1f, real = GameClock.FrameTookSeconds;
-            strokeBehind = Hurry.Behind(strokeBehind, stroke >= strokeWas ? stroke - strokeWas : stroke, 1f, times, real);
-            sheetBehind = Hurry.Behind(sheetBehind, sheet - sheetWas, Grips.Stroke, times, real);
-            setBehind = Hurry.Behind(setBehind, set - setWas, Grips.Stroke, times, real);
-            outBehind = Hurry.Behind(outBehind, line - outWas, Grips.Stroke, times, real);
-            bailBehind = Hurry.Behind(bailBehind, GameClock.Time - clockWas, Bilge != null ? Bilge.scoopPeriod : 0f, times, real);
+            strokeBehind = CrewSums.Behind(strokeBehind, stroke >= strokeWas ? stroke - strokeWas : stroke, 1f, times, real);
+            sheetBehind = CrewSums.Behind(sheetBehind, sheet - sheetWas, Grips.Stroke, times, real);
+            setBehind = CrewSums.Behind(setBehind, set - setWas, Grips.Stroke, times, real);
+            outBehind = CrewSums.Behind(outBehind, line - outWas, Grips.Stroke, times, real);
+            bailBehind = CrewSums.Behind(bailBehind, GameClock.Time - clockWas, Bilge != null ? Bilge.scoopPeriod : 0f, times, real);
         }
         paced = true;
         strokeWas = stroke;
@@ -1148,7 +1150,7 @@ public class Boat : MonoBehaviour
     }
 
     float CutBy(Transform cloth, Vector3 from, Vector3 to) =>
-        Mathf.Min(1f, ThirdPerson.GridCut(cloth.InverseTransformPoint(from), cloth.InverseTransformPoint(to), sailPoints, SailAcross, SailUp));
+        Mathf.Min(1f, CrewSums.GridCut(cloth.InverseTransformPoint(from), cloth.InverseTransformPoint(to), sailPoints, SailAcross, SailUp));
 
     float SailFoot => Mathf.Max(0.4f, design.sailHeight - SailHeight * 0.5f);
 
@@ -1467,7 +1469,7 @@ public class Boat : MonoBehaviour
         float now = PegPlan.Heading(transform.forward);
         steer = PegPlan.Steer(PegHeading, now, Body.angularVelocity.y * Mathf.Rad2Deg);
         foreach (var b in Root.Craft)
-            for (int m = 0; m < b.MastCount; m++) if (b.SailOf(m) != null) b.SailOf(m).sheet = Mathf.MoveTowards(b.SailOf(m).sheet, Helm.BestSheet(b.SailOf(m)), 40f * GameClock.PhysicsStep);
+            for (int m = 0; m < b.MastCount; m++) if (b.SailOf(m) != null) b.SailOf(m).sheet = Mathf.MoveTowards(b.SailOf(m).sheet, b.SailOf(m).BestSheet(), 40f * GameClock.PhysicsStep);
     }
 
     public bool HasSpare => spareSpar != null && Handles.Contains(spareSpar);

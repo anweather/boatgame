@@ -32,15 +32,15 @@ public class DockBell : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("DockBell.Update");
-        var s = Sailor.Mine;
+        var s = Crews.Here;
         if (pointed && s != null) s.LooseAt = null;
         pointed = false;
         var cam = Camera.main;
         if (s == null || cam == null) return;
-        bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving && !s.Swimming;
-        bool empty = s.Carrying == 0 && !s.Laden[0] && !s.Laden[1] && s.Holding[0] == null && s.Holding[1] == null;
+        bool afoot = !s.Aboard && !s.Hanging && !s.Diving && !s.Swimming;
+        bool empty = s.HandsEmpty;
         bool closed = s.HandClosed;
-        if (afoot && empty && LookedAt(cam.transform, s.reach + Reach))
+        if (afoot && empty && LookedAt(cam.transform, s.ArmsReach + Reach))
         {
             s.LooseAt = Bell;
             pointed = true;

@@ -210,7 +210,7 @@ public class SandPatch : MonoBehaviour
         using var cost = Cost.Of("SandPatch.LateUpdate");
         var isles = Islands.Instance;
         var cam = Camera.main;
-        var me = Sailor.Mine;
+        var me = Crews.Here;
         Vector3 focus = me != null && !me.Aboard ? me.transform.position : cam != null ? cam.transform.position : Vector3.zero;
         var focusXZ = new Vector2(focus.x, focus.z);
         var ground = isles != null ? isles.GroundPartAt(focusXZ) : null;
@@ -408,15 +408,15 @@ public class SandPatch : MonoBehaviour
     {
         Vector3 best = heap + Vector3.back;
         float nearest = float.MaxValue;
-        var me = Sailor.Mine;
+        var me = Crews.Here;
         if (me != null)
         {
             nearest = (me.transform.position - heap).sqrMagnitude;
             best = me.transform.position;
         }
-        foreach (var other in NetSailor.All)
+        foreach (var other in Crews.Shared)
         {
-            if (other == null || !other.IsSpawned || other.IsOwner) continue;
+            if (!Crews.Alive(other) || !other.IsSpawned || other.IsOwner) continue;
             float d = (other.Feet - heap).sqrMagnitude;
             if (d < nearest) { nearest = d; best = other.Feet; }
         }

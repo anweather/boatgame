@@ -16,7 +16,13 @@ public class Handle : MonoBehaviour
     public bool paddle;
 
     /// <summary>Who holds it now, if anyone.</summary>
-    public Sailor HeldBy { get; set; }
+    ICrew heldBy;
+
+    public ICrew HeldBy
+    {
+        get => Crews.Alive(heldBy) ? heldBy : null;
+        set => heldBy = value;
+    }
 
     /// <summary>Where it rests on the boat (local), for a carried thing put down.</summary>
     public Vector3 Rest { get; set; }

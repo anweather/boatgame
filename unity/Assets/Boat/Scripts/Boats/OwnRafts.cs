@@ -34,7 +34,7 @@ public class OwnRafts : MonoBehaviour
         }
     }
 
-    static string KeyOfCrew(ICrew c) => c is NetSailor n ? KeyOf(n.OwnerClientId, n.SignInId) : MyKey;
+    static string KeyOfCrew(ICrew c) => c is IShared n ? n.Key : MyKey;
 
     public static string[] Brings => ShipUnlocked ? new[] { "ship", "raft" } : new[] { "raft" };
 
@@ -54,8 +54,8 @@ public class OwnRafts : MonoBehaviour
     public void ShipForMe()
     {
         var laid = LayShip();
-        var s = Sailor.Mine;
-        if (laid != null && s != null) s.Board(laid);
+        var s = Crews.Here;
+        if (laid != null && s is IBoards b) b.Board(laid);
     }
 
     Boat BringShip()
@@ -134,18 +134,17 @@ public class OwnRafts : MonoBehaviour
     {
         get
         {
-            foreach (var o in NetSailor.All)
-                if (o != null && o.IsSpawned && o.IsOwner) return KeyOf(o.OwnerClientId, o.SignInId);
-            return KeyOf(0, null);
+            var o = MyShared;
+            return o != null ? o.Key : KeyOf(0, null);
         }
     }
 
-    public static NetSailor MyNetSailor
+    public static IShared MyShared
     {
         get
         {
-            foreach (var o in NetSailor.All)
-                if (o != null && o.IsSpawned && o.IsOwner) return o;
+            foreach (var o in Crews.Shared)
+                if (Crews.Alive(o) && o.IsSpawned && o.IsOwner) return o;
             return null;
         }
     }
@@ -158,19 +157,19 @@ public class OwnRafts : MonoBehaviour
 
     public void Ask()
     {
-        var s = Sailor.Mine;
+        var s = Crews.Here;
         if (s == null) return;
         var feet = s.transform.position;
         var ahead = s.transform.forward;
         var facing = new Vector2(ahead.x, ahead.z);
-        var mine = MyNetSailor;
+        var mine = MyShared;
         if (mine != null && !mine.IsServer)
         {
             mine.AskOwnRaft(feet, facing);
             return;
         }
         var raft = Give(MyKey, feet, facing);
-        if (raft != null) s.Board(raft);
+        if (raft != null && s is IBoards b) b.Board(raft);
     }
 
     public Boat Give(string owner, Vector3 feet, Vector2 facing)

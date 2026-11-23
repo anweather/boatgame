@@ -17,3 +17,8 @@ public interface ICrew
     Vector3 Place { get; }
     float High { get; }
 }
+
+public interface ICrewMember : ICrew
+{
+    bool Seated { get; }
+}

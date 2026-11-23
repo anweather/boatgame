@@ -4,6 +4,26 @@ Code in `Assets/Boat/Scripts/Boats/`. Boats are boat stats sailed by one
 model (D4, `docs/adr/0004-boats-are-designs-sailed-by-one-model.md`) and made
 of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
 
+## The crew's face (R10, D22)
+
+The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `Hurry`, `Rest`, `ThirdPerson`,
+`Helm`); they ask faces the player and the network's sailor are:
+
+- `ICrew` (each physics step's hands) and `ICrewMember` (`Seated`), in `ICrew.cs`: a boat's `Crew` list; a boat
+  hurries its hands' work only when every member is seated (`Boat.CrewSeated`).
+- `Crews` (`Scripts/Play/Crews.cs`, the world's module, so the land may ask it too): `Crews.Here`, the player on
+  this machine (`IHere`: where its body is, aboard, hanging on, diving, swimming, in the air, the hand closed, the
+  hands empty, its reach, what it points at as `LooseAt`), set with `Sailor.Mine`; `Crews.Shared`, every player's
+  networked sailor in the session (`IShared`: spawned, owned, the host's, its feet, its key for its own raft, asking
+  the host for a raft, sharing a footprint), kept beside `NetSailor.All`. `Crews.Alive` is Unity's null for a face.
+- `IBoards` (`Board(Boat)`): what `OwnRafts` puts aboard a raft it gives.
+- `Handle.HeldBy` is an `ICrew`.
+- The plain sums a boat shares with the player are `CrewSums` (in the core): the kneeling height, the deck's floor
+  for a design (`Boat.Floor`), the hands falling behind a hurried world, a line's cut through a sail's grid; `Rest`,
+  `Hurry`, `ThirdPerson` and `Sailor.Floor` give the same numbers from it.
+- Still reaching the player by name, for the curator: `Castaway`, `LooseThings`, `Sandcastles`, `VillageMast` and
+  `WashUp` (their own task: what they ask is wider, the weariness, the sinking, a carried thing in each hand).
+
 ## The parts
 
 - `BoatDesign`: a boat's stats. `HullPlan`: its hull's shell as numbers (in the core); `HullShape`: the meshes made from it.
