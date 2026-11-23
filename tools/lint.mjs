@@ -7,6 +7,10 @@ import { writers as globalWriters, findings as globalFindings, list as globalLis
 import { dipFindings } from './lib/dips.mjs';
 import { farFindings, bendFindings, screenFindings } from './lib/far.mjs';
 import { readRows, layerOf } from './lib/layers.mjs';
+import { blanked } from './lib/csharp.mjs';
+import { reachFindings } from './lib/modules.mjs';
+
+export { blanked };
 
 const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
 The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
@@ -25,7 +29,9 @@ Rules:
   initializer  a field of a MonoBehaviour or ScriptableObject (or a class made from one) is not set where it is
                declared from something that touches Unity (new MaterialPropertyBlock(), new Material(...),
                Shader.Find, Resources.Load, a Find, Camera.main ...): Unity runs such an initializer as it deserializes
-               the component, and it leaves every other field empty (B209); set it in Awake or OnEnable`;
+               the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
+  module       a reference from one module to another that tools/modules.txt does not allow (R01, D22) and that is not
+               among the old ones in tools/modules-known.txt: an error wherever it is; the old ones' count is printed`;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const kinds = ['.cs', '.shader', '.hlsl', '.compute'];
@@ -72,33 +78,6 @@ export function unsafePrints(path, text) {
 }
 export const unityBases = ['MonoBehaviour', 'NetworkBehaviour', 'ScriptableObject', 'StateMachineBehaviour', 'EditorWindow'];
 const touchesUnity = /\bnew\s+(?:UnityEngine\.)?(?:MaterialPropertyBlock|Material|Mesh|Texture2D|Texture3D|Texture2DArray|Cubemap|RenderTexture|ComputeBuffer|GraphicsBuffer|GameObject|AudioClip|PhysicsMaterial|CommandBuffer)\s*\(|\b(?:Shader\.Find|Resources\.Load\w*|(?:Object|GameObject)\.Find\w*|FindFirstObjectByType|FindAnyObjectByType|FindObjectsByType|Camera\.main|Application\.\w+|Screen\.\w+|QualitySettings\.\w+|SystemInfo\.\w+|Instantiate)\b/;
-
-export function blanked(text) {
-  const out = [];
-  const n = text.length;
-  const keep = (ch) => out.push(ch === '\n' ? '\n' : ' ');
-  let i = 0;
-  while (i < n) {
-    const c = text[i], d = text[i + 1];
-    if (c === '/' && d === '/') { while (i < n && text[i] !== '\n') keep(text[i++]); }
-    else if (c === '/' && d === '*') { const stop = text.indexOf('*/', i + 2); const to = stop < 0 ? n : stop + 2; while (i < to) keep(text[i++]); }
-    else if (c === '"' || c === "'" || ((c === '@' || c === '$') && (d === '"' || ((d === '@' || d === '$') && text[i + 2] === '"')))) {
-      let verbatim = false;
-      while (text[i] !== '"' && text[i] !== "'") { if (text[i] === '@') verbatim = true; out.push(text[i++]); }
-      const quote = text[i];
-      out.push(quote); i++;
-      while (i < n) {
-        if (verbatim && text[i] === '"' && text[i + 1] === '"') { keep(' '); keep(' '); i += 2; }
-        else if (!verbatim && text[i] === '\\') { keep(' '); keep(text[i + 1] ?? ' '); i += 2; }
-        else if (text[i] === quote) { out.push(quote); i++; break; }
-        else if (!verbatim && text[i] === '\n') break;
-        else keep(text[i++]);
-      }
-    }
-    else out.push(text[i++]);
-  }
-  return out.join('');
-}
 
 export function unityClasses(texts, bases = unityBases) {
   const derived = new Set(bases);
@@ -269,6 +248,9 @@ function main() {
   errors.push(...bend.errors);
   console.log(`the world's drop written in the shaders: ${bend.sums} times`);
   const layerRows = readRows(readFileSync(join(root, 'tools', 'layers.txt'), 'utf8'));
+  const reach = reachFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor|Shaders)\//.test(p))), readFileSync(join(root, 'tools', 'modules.txt'), 'utf8'), readFileSync(join(root, 'tools', 'modules-known.txt'), 'utf8'));
+  errors.push(...reach.errors);
+  console.log(`reaches across the module map (tools/modules.txt): ${reach.old} old, listed in tools/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
   console.log(`the screen read in far and sky code: ${screen.errors.length} lines; in the sea's shader: ${screen.sea.length} lines (${[...new Set(screen.sea.map((x) => x.split(' ')[1]))].join(', ')})`);

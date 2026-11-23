@@ -402,6 +402,11 @@ Since the last handoff:
   glows to the line and the night sea is no longer brighter than it, but the far cloud march costs 9 to 15% of the
   frame rate), T62 (the other radii, three rounds, the far-pixel count; a view alone and in the set still differ on
   the sea) and F25 (one set of sums; the ring has no far cloud).
+- **The module map** (R01, D22): every game file and shader in one of 15 modules (`tools/modules.txt`), each with
+  the modules it may use; `node tools/modules.mjs` says who uses whom, the cycles, the reaches by count and by cost
+  in changes, the functions most tasks edit; the lint fails a new reach across the map, and the 187 old ones
+  (`tools/modules-known.txt`, the curator's) may only fall. Today every module is in one knot and half the game's
+  commits change two modules or more (`docs/studies/modules-2026-11-22.md`).
 
 ## Decisions from the user to keep
 

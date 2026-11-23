@@ -9571,3 +9571,36 @@ entry is in `docs/backlog/README.md`.
 - F25: 28 numbers typed twice down to 0; its picture test fails because the far haze has no cloud in it. It waits on F28 and takes the far cloud band into the haze.
 - F26 merged alone: the sun from 500 m 32 by 46 pixels before, 32 by 32 now.
 
+
+## R01 The module map: who uses whom, written down, measured, and held by lint (2026-11-22, Done)
+- Built: `tools/modules.txt` (15 modules with game code, plus the measurers, the builder and the tests; each with the
+  modules it may use, in one order from the world up to the menu), `tools/lib/modules.mjs` (types defined at a file's
+  top and named in another file, outside comments and strings; shader includes, shader globals against the C# that
+  writes them, shaders loaded by name), `node tools/modules.mjs [base]` (the report; with a base, the modules a branch
+  touches beside its layers), the lint's new rule (a reach across the map not in `tools/modules-known.txt` is an
+  error), `blanked` moved from `lint.mjs` to `tools/lib/csharp.mjs` for both. The write-up:
+  `docs/studies/modules-2026-11-22.md`. No game code moved.
+- The map adds one module the spec's list did not name: **the islands' plan** (`landplan`: `IslandPlan`, `HillPath`,
+  `IslandRocks`, `ForestTrees`, `BeachPlants`, `InlandPlants`), because the sea, the sky, the far field and the shapes
+  read where land is and that plan is already plain; `Pace` and `PaceSettings` are the sky's (the weather's pace),
+  `SkyFog` and `SkyForestCap` the sky's (they are parts of the partial class `Sky`), `RobotBody` stays in the shapes
+  (it reads the player: named as a reach). The ship has rows ready (`Scripts/Boats/Ship*`, `Scripts/Ship/`) and no
+  files yet. The map is the curator's to change.
+- Numbers (on 8c7c6b76): 371 files, 7,121 references between modules, **187 old reaches listed (494 uses)**; all 15
+  modules in one knot, none left with the reaches cut; 189 of 381 game commits (50%) touched two game modules or more.
+  The five costliest couplings (commits touching both sides): the network session to the test players 30, the boat
+  to the player 28, the land to the network 25, the network to the menu 25, the sky to the sea 23. The functions most
+  tasks edit: the scene builder's `Build` 31, `Islands.Raise` 22, `NetSession.Arg` 19, `Sky.Apply` 19, `HelmHud.OnGUI` 16.
+- Spot check: twenty reaches read by hand at their lines, all real (listed in the write-up); one false one found
+  while reading (`SeaWaves.Sample`, a method, taken for the sound's `Sample`), fixed before the list was kept; 15 of
+  the 258 dropped same-name tokens read, all members, not types.
+- Misses (in the write-up): finds by a string (38), material properties set by name (7), types inside interpolated
+  strings (16), what the scene wires; no extension methods, reflection or same-named types in the game today.
+- Checks: `node --test "tools/**/*.test.mjs"` (the module map's five: a reach added fails, one taken out lowers the
+  count, the kept map holds every file and the tip has no new reach), lint no errors ("188 old" before the fix above,
+  187 after). Tools and docs only: no layer touched (`node tools/layers.mjs`), so no Unity check.
+- For the curator: `tools/modules-known.txt` is made by `node tools/modules.mjs --known` and is yours from now. R02
+  and R03 (in hand on the PC) will add files: a file under a module's folder takes that module, a scene part under any
+  `Scripts/*/Editor/` is the builder's, a new `Net*Test.cs` is a test player's; a new reach in them fails the lint and
+  needs a face or a change to the map. Order I would take R02 to R08 in, and three missing tasks (a crew face, the
+  things carried and the start as modules of their own, sounds asked for not made): the write-up's last section.
