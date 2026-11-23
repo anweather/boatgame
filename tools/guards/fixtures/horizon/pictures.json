@@ -141,5 +141,51 @@
   "loose": 1,
   "without": null,
   "outline": null
+ },
+ {
+  "name": "alt-250m-level",
+  "view": "alt-250m-level",
+  "file": "alt-250m-level.png",
+  "hour": 12,
+  "fov": 60,
+  "pitch": 0,
+  "eye": 250.0,
+  "sun": 0.966,
+  "world": 2000,
+  "rows": [
+   0.5196,
+   0.5137,
+   0.5196
+  ],
+  "layer": "all",
+  "with": "-",
+  "high": false,
+  "flown": true,
+  "loose": 1,
+  "without": null,
+  "outline": null
+ },
+ {
+  "name": "alt-500m-level",
+  "view": "alt-500m-level",
+  "file": "alt-500m-level.png",
+  "hour": 12,
+  "fov": 60,
+  "pitch": 0,
+  "eye": 500.0,
+  "sun": 0.966,
+  "world": 2000,
+  "rows": [
+   0.5277,
+   0.5194,
+   0.5277
+  ],
+  "layer": "all",
+  "with": "-",
+  "high": false,
+  "flown": true,
+  "loose": 1,
+  "without": null,
+  "outline": null
  }
 ]
