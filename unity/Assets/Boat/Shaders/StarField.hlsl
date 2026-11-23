@@ -3,6 +3,12 @@
 #define BOAT_STAR_FIELD_INCLUDED
 
 float4 _Night;
+float3 _NightGlow;
+
+float3 NightGlowAt(float3 d)
+{
+    return _NightGlow * (1.0 - 0.5 * saturate(d.y)) * _Night.x;
+}
 float3 _StarTurnX, _StarTurnY, _StarTurnZ;
 float4 _PoleStar, _StarPointer0, _StarPointer1, _StarPointer2;
 

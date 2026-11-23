@@ -126,8 +126,7 @@ public sealed class FarHaze
         float nu = Mathf.Clamp01(Vector3.Dot(way, s.sun));
         atmos = Mul(atmos, Vector3.Lerp(Vector3.one, LowSunWarmth, low * nu * nu * nu * nu));
         var lit = k.under > 0f ? Vector3.Lerp(atmos, DeckGrey(atmos, s.horizon), k.under) : atmos;
-        float above = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.01f, 0.03f, 0f));
-        lit += s.nightGlow * (s.night * above);
+        lit += s.nightGlow * s.night;
         var sky = Vector3.Lerp(lit * Mathf.Lerp(1f, GloomDims, s.gloom), DeckGrey(atmos, s.horizon), k.deck);
         sky = Vector3.Lerp(sky, s.grey, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(s.murk / MurkShieldFull)));
         float near = k.near * Mathf.Lerp(DryDeckHaze, 1f, s.wet);
