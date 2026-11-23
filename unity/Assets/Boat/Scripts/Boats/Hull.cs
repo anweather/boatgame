@@ -14,6 +14,7 @@ public class Hull : MonoBehaviour
     [Header("Pressure drag (Kerner's C_PD1, C_PD2, f_P) and suction (C_SD1, C_SD2, f_S)")]
     [Tooltip("How much of the pressure drag and suction this hull feels (1: all of it). Less for a hull that is to go faster than its shape would (the game's raft: a real one makes half a knot).")]
     public float slips = 1f;
+    public float slipsAcross = -1f;
     public float pressureLinear = 100f;
     public float pressureQuadratic = 520f;
     [Range(0.1f, 3f)] public float pressureFalloff = 2f;
@@ -89,6 +90,7 @@ public class Hull : MonoBehaviour
         var sea = Sea.Instance;
         if (sea == null || !water.Loaded) return;
         water.slips = slips;
+        water.slipsAcross = slipsAcross;
         water.pressureLinear = pressureLinear;
         water.pressureQuadratic = pressureQuadratic;
         water.pressureFalloff = pressureFalloff;

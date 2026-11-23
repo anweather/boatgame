@@ -18,7 +18,7 @@ from there.
 | `tests.mjs [--quiet] [--all] [--only A,B]` | the EditMode tests (`tools/tests.cs`) only Unity can run (below, T21): a line a test, then "all passed"; exits 1 on a failure | under a minute on the PC; `--all` about 13 min |
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | about 4 min on the Mac (T39); the long ones about 28 min there |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
-| `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity"); `cross` the forest island's crossings, each home leg setting off when its out leg ends, the sea blended between 10 s knots as play blends it (B155, about 25 min on the Mac); one leg alone: `dotnet core/Sailing/bin/Release/net8.0/sailing.dll leg <seed> <out\|home> <sailed\|paddled\|raft> [<world s>]` | about 1.5 min on 4 cores |
+| `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity"); `cross` the forest island's crossings, each home leg setting off when its out leg ends, the sea blended between 10 s knots as play blends it (B155, about 25 min on the Mac); `course` the ship with the helm left centred, her heading's drift under each set of sails and lying in a swell, and her turn hard over (B269, about 8 min on 16 cores); one leg alone: `dotnet core/Sailing/bin/Release/net8.0/sailing.dll leg <seed> <out\|home> <sailed\|paddled\|raft> [<world s>]` | about 1.5 min on 4 cores |
 | `python tools/ship-plan.py [out.png]` | the ship's plan drawn from `ShipPlan`'s numbers: side, top, midships and each level (B260; `docs/backlog/pictures/B260/ship-plan.png`) | seconds |
 | `crossing-sea.mjs [--leg 2700]` | the crossing's wind and waves in play and in the core side by side (T28; below) | about 2 min |
 | `sealook.mjs stats\|compare\|bench` | the storm sea's look without Unity: its steepness, folding, crest length and sets in numbers, and a browser bench to tune it by eye (below, "The storm sea's look") | seconds; the bench stays up |
@@ -451,7 +451,7 @@ ends with a count a class and the number of classes.
 
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
   `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Play/ViewList.cs` (T52), `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
-  `Boats/BoatDesign.cs`, `HullPlan.cs`, `ShipPlan.cs` (B260), `ICrew.cs`, `CrewStub.cs`,
+  `Boats/BoatDesign.cs`, `HullPlan.cs`, `ShipPlan.cs` (B260), `Fin.cs` (B269), `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),

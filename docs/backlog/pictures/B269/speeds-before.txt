@@ -1,0 +1,7 @@
+B260 the ship in still water: her waterline at -2.91 m from the gunwale's middle (the plan -2.90), the lowest oar port's sill 0.76 m over it; let go heeled 40 degrees: under 5 degrees after 1.6 s, over the other way to -24.6, every 5 s 6.6, -0.4, -2.2, -2.9, -3.0, -2.7, -2.2, -1.7, -1.2, -0.8, -0.4 degrees; at most 0 % water
+B260 Ship across (90 degrees off a wind level 2.0, 8 m/s): 9.3 knots, heeled 7.4 deg, leeway 5 deg, at most 0 % water, the mast's strain 10 %
+B260 Ship broad (135 degrees off a wind level 2.0, 8 m/s): 8.9 knots, heeled 4.8 deg, leeway 8 deg, at most 0 % water, the mast's strain 4 %
+B260 Ship running (180 degrees off a wind level 2.0, 8 m/s): 7.7 knots, heeled 3.8 deg, leeway 2 deg, at most 0 % water, the mast's strain 2 %
+B260 Ship (B247) across (90 degrees off a wind level 2.0, 8 m/s): 10.5 knots, heeled 4.0 deg, leeway 12 deg, at most 0 % water, the mast's strain 8 %
+B260 Ship (B247) broad (135 degrees off a wind level 2.0, 8 m/s): 8.6 knots, heeled 2.2 deg, leeway 12 deg, at most 0 % water, the mast's strain 3 %
+B260 Ship (B247) running (180 degrees off a wind level 2.0, 8 m/s): 8.8 knots, heeled 1.9 deg, leeway 10 deg, at most 0 % water, the mast's strain 3 %

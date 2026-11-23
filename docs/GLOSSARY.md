@@ -286,6 +286,11 @@ and the sailing word follows once in brackets.
 : Which band a piece of drawing code belongs to (near, middle, far, sky, or shared), listed in `tools/layers.txt`
   (D20, T56). A task names the layer it touches before it starts.
 
+**Lateral plane**
+: A hull's underwater side seen from abeam: her body below the waterline, her keel and her skeg. Water meeting it at
+  a slant pushes it sideways, as a low wing, in proportion to the slant (`Fin`, B269); the further aft its middle, the
+  better she keeps her line.
+
 **Lower deck**
 : The ship's inside level under the main deck (D21): the oars out through its sides and the rowing place.
 
@@ -604,6 +609,9 @@ and the sailing word follows once in brackets.
 
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small.
+
+**Skeg**
+: A fixed fin under the stern, ahead of the rudder: lateral plane aft, so a ship left to herself keeps her line (B269).
 
 **Skip point**
 : A debug shortcut past the beginning, for playing it again: F6 the raft

@@ -339,6 +339,7 @@ public class Boat : MonoBehaviour
         Hull.dragMass = design.mass;
         Hull.planingDrag = design.planingDrag;
         Hull.slips = design.slips;
+        Hull.slipsAcross = design.slipsAcross;
         Step = new BoatStep(design, ClothArea, Hull.Water, Crew, forces, seaHeightAt, bedAt, windAt);
         BuildLook(shape);
     }

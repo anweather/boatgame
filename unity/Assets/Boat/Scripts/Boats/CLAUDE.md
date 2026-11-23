@@ -157,6 +157,19 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   B247's ship is damped as that ship is, not by its weight (`BoatDesign.LinearDamping`: PhysX's 0.01 a second on
   143 t was a 4 kN brake), and its wave-making drag is capped at B247's force (`planingDrag`). `sailing.mjs ship`
   sails both in the core; `python tools/ship-plan.py` draws the plan (`docs/backlog/pictures/B260/ship-plan.png`).
+- **The ship keeps her line by her shape (B269):** each of a many-masted boat's sails pushes only along her line
+  (`Sail.drivesAlong`, B259), so what holds her heading with the helm centred is her underwater shape. `HullWater`'s
+  faces give the water's push as the square of its slant (falloff 2), so a few degrees of slide or turn meet almost
+  nothing, and `slips` 0.1 cut that to a tenth across her as well as along: the long hull wandered 2 to 20 degrees a
+  minute in a fresh sea and lay still in a swell turning 9 to 20 a minute. Now `BoatDesign.fins` (`Fin`, plain, in the
+  core) are her **lateral plane** as strips, each a low wing pushing against the slant in proportion to it
+  (Helmbold's slope for the plane's aspect ratio, a plate's drag square across): `ShipPlan.LateralPlane` makes 12
+  strips from her body under the waterline and her keel, and a **skeg** 4 m long and 1.8 m deep 3 m forward of the
+  stern (`SkegDepth`, `SkegChord`, `SkegAft`), its centre aft of her middle; and `BoatDesign.slipsAcross` (the ship's
+  1, `ShipPlan.SlipsAcross`; below 0 on every other boat: as `slips`, bit for bit) lets her faces feel the water
+  across her line in full while `slips` stays her ease ahead. Every other boat has no fins and is as it was. The
+  numbers: `node tools/sailing.mjs course` (`QuickRun.ShipHolds`, `ShipInSwell`, `ShipTurns`), the kept tables in
+  `docs/backlog/pictures/B269/`; `core/Tests/ShipSailsTests.cs`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
