@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The pace on foot checked in play (B100): Play mode in the open Editor, on the home island. The speed on flat open ground and on the hill path's flat stretch in the village, against the walking pace (open ground as before, the path a little quicker); then the time from where the path leaves the village to the shrine's levelled ground by the path (looking a few metres ahead along it) and by the straight line (looking at the top), walking and running, empty-handed and carrying a spare torch from the rack by the fire (one a climb), as a table. Since B245 (the user: no slowing in grass, a climb at most about 5%) the slowest footing either way must be at least --least (0.95) of the walking pace, and flat open ground and the path within 2% of it. Ends "footing: as meant" or "footing: NOT as meant".
+// The pace on foot checked in play (B100): Play mode in the open Editor, on the home island. The speed on flat open ground and on the hill path's flat stretch in the village, against the walking pace (open ground as before, the path a little quicker), each over 4 m once 6 m under way, the open ground's run begun 4 m back from the fire's seats (T46: it began at the fire, still gathering pace when it met a hut's wall 10 m ahead); then the time from where the path leaves the village to the shrine's levelled ground by the path (looking a few metres ahead along it) and by the straight line (looking at the top), walking and running, empty-handed and carrying a spare torch from the rack by the fire (one a climb), as a table. Since B245 (the user: no slowing in grass, a climb at most about 5%) the slowest footing either way must be at least --least (0.95) of the walking pace, and flat open ground and the path within 2% of it. Ends "footing: as meant" or "footing: NOT as meant".
 import * as editor from './lib/editor.mjs';
 
 const usage = `node tools/footing.mjs [--least 0.95] [--seconds <limit a climb, default 300>] [--walk-only] [--verbose]
@@ -27,14 +27,23 @@ let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
 const where = async () => (await ev('var p = s.transform.position; return string.Format(inv, "{0:0.000} {1:0.000} {2:0.000} {3:0.000} {4:0.000} {5}", GameClock.Time, p.x, p.y, p.z, s.Going, s.Laden[0] ? 1 : 0);')).split(' ').map(Number);
 
+const UpToPace = 6, Clear = 4;
+
 async function pace(placeAndWay, running, hands) {
   await ev(`${placeAndWay} s.Strand(at, Yaw(to)); var ahead = at + to.normalized * 60f + up * 1.6f; s.TestLook(() => ahead); s.TestHands(${hands}); s.TestRun(false); s.TestMove(UnityEngine.Vector2.zero); return 1;`);
   await wait(500);
   await ev(`s.TestRun(${running}); s.TestMove(new UnityEngine.Vector2(0f, 1f)); return 1;`);
-  await wait(300);
-  const a = await where();
-  await wait(1200);
-  const b = await where();
+  const from = await where();
+  const after = async (p0, metres) => {
+    let p = p0;
+    for (const end = Date.now() + 4000; Date.now() < end && Math.hypot(p[1] - p0[1], p[3] - p0[3]) < metres; ) {
+      await wait(50);
+      p = await where();
+    }
+    return p;
+  };
+  const a = await after(from, UpToPace);
+  const b = await after(a, Clear);
   await ev('s.TestMove(UnityEngine.Vector2.zero); s.TestRun(false); return 1;');
   return { speed: Math.hypot(b[1] - a[1], b[3] - a[3]) / (b[0] - a[0]), going: b[4] };
 }
@@ -94,7 +103,7 @@ try {
 
   const landSpeed = Number(await ev('return s.landSpeed.ToString(inv);'));
   const runs = Number(await ev('return s.runs.ToString(inv);'));
-  const openGround = 'var at = path.points[0]; var side = path.Side(0); var aside = new UnityEngine.Vector2(at.x, at.z) - (path.Start - plan.village).normalized * 6f; at = On(aside); var to = new UnityEngine.Vector3(side.x, 0f, side.y);';
+  const openGround = 'const float RunUp = 4f; var at = path.points[0]; var side = path.Side(0); var aside = new UnityEngine.Vector2(at.x, at.z) - (path.Start - plan.village).normalized * 6f - side.normalized * RunUp; at = On(aside); var to = new UnityEngine.Vector3(side.x, 0f, side.y);';
   const flatPath = 'var at = On(path.Start); var to = path.points[6] - path.points[0]; to.y = 0f;';
   const flat = [];
   for (const [what, place] of [['open ground in the village', openGround], ['the path leaving the village', flatPath]])
