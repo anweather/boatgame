@@ -805,6 +805,9 @@ static const float RainHazeFrom = 12000.0;
 static const float RainHazeTo = 50000.0;
 static const float HazeHighFrom = 2500.0;
 static const float HazeHighTo = 9000.0;
+static const float FarBandFrom = 60000.0;
+static const int FarBandStrides = 10;
+static const int FarBandSunSamples = 1;
 
 float StormShadeBelow(float y)
 {
@@ -815,6 +818,14 @@ float RaysShown(float3 sun)
 {
     if (_SunDisc < 0.5) return 0.0;
     return smoothstep(-0.1, -0.04, sun.y) * (1.0 - smoothstep(0.26, 0.34, sun.y));
+}
+
+float3 NightGlowPastTheDeck(float3 d)
+{
+    float3 glow = NightGlowAt(d);
+    if (glow.r + glow.g + glow.b <= 0.0) return glow;
+    float under, near, beyond;
+    return glow * (1.0 - DeckAlong(d, under, near, beyond));
 }
 
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
@@ -828,7 +839,10 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     // where a cloud is a few pixels. Fewer steps all round for the skybox's own march (_CloudStepScale).
     float scale = 1.0 / max(_CloudStepScale, 0.1);
     float ds = clamp(25.0 + start * 0.006, 25.0, 400.0) * scale;
-    float t = start + ds * jitter;
+    float farFrom = max(start, FarBandFrom);
+    float farStride = max(end - farFrom, 0.0) / FarBandStrides;
+    bool inFarBand = start >= FarBandFrom;
+    float t = inFarBand ? farFrom + farStride * jitter : start + ds * jitter;
 
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
@@ -841,9 +855,14 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     int empty = 0;
     for (int i = 0; i < 220; i++)
     {
+        if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
+        {
+            inFarBand = true;
+            t = farFrom + farStride * jitter;
+        }
         if (t > end || transmit < 0.01) break;
-        ds = clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
-        float stride = empty >= EmptyBeforeStriding ? max(ds, min(ds * EmptyStride, EmptyStrideMost)) : ds;
+        ds = inFarBand ? farStride : clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
+        float stride = !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * EmptyStride, EmptyStrideMost)) : ds;
         float3 pc = o + d * t;
         float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
         if (AboveEveryCloud(p))
@@ -868,7 +887,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         }
         empty = 0;
         {
-            float od = TowardSun(p, sun, t < 20000.0 ? 6 : 3);
+            float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
             // Sunlight through the cloud, the light scattered round inside it (the slower
             // fall-off), and the sky's light from above, dimmer at the base and under a storm.
             float sunlit = max(exp(-od), 0.65 * exp(-0.22 * od) * body) * phase;
@@ -895,7 +914,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float far = weight > 0.0 ? weighted / weight : start;
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
-    light = lerp(light, (behind + NightGlowAt(d)) * (1.0 - transmit), haze);
+    light = lerp(light, (behind + NightGlowPastTheDeck(d)) * (1.0 - transmit), haze);
     return float4(light, transmit);
 }
 
