@@ -1,5 +1,5 @@
 // The machine-wide graphics lock (T07): one tool at a time that measures frame times or takes pictures, across every clone on this machine; a file in the user's temp folder naming its holder, freed on exit, and taken over when its holder has died or stopped beating.
-import { closeSync, existsSync, openSync, readFileSync, statSync, unlinkSync, utimesSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, statSync, unlinkSync, utimesSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir, hostname, tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -7,6 +7,8 @@ import { root } from './machine.mjs';
 
 export const lockFile = () => process.env.BOAT_GRAPHICS_LOCK
   ?? path.join(process.platform === 'win32' ? path.join(homedir(), 'AppData', 'Local', 'Temp') : tmpdir(), 'boatgame-graphics.lock');
+
+export const lastFile = (file = lockFile()) => `${file}.last`;
 
 export const staleSeconds = 20 * 60;
 const beatSeconds = 30;
@@ -79,7 +81,11 @@ export async function take(tool, { file = lockFile(), every = 2000, say = consol
   process.env.BOAT_GRAPHICS_LOCK_TOKEN = mine.token;
   const beat = setInterval(() => { try { const t = new Date(); utimesSync(file, t, t); } catch { } }, beatSeconds * 1000);
   beat.unref();
-  const free = () => { clearInterval(beat); removeIf(file, mine.token); };
+  const free = () => {
+    clearInterval(beat);
+    removeIf(file, mine.token);
+    try { writeFileSync(lastFile(file), JSON.stringify({ folder: mine.folder, tool, pid: mine.pid, started: mine.started, freed: new Date().toISOString() })); } catch { }
+  };
   watchExit();
   held = { file, token: mine.token, depth: 1, free, say };
   return held;
@@ -104,3 +110,15 @@ export function release() {
 }
 
 export const lockedHere = (file = lockFile()) => existsSync(file) && holder(file)?.token === held?.token;
+
+export function heldBesides(folder, minutes, { file = lockFile(), now = Date.now() } = {}) {
+  const same = (f) => f && path.resolve(f).toLowerCase() === path.resolve(folder).toLowerCase();
+  const h = holder(file);
+  if (h && !h.broken && !stale(h, { now }) && !same(h.folder)) return `${h.folder} (${h.tool}) holds it now`;
+  try {
+    const l = JSON.parse(readFileSync(lastFile(file), 'utf8'));
+    const ago = (now - Date.parse(l.freed)) / 60000;
+    if (!same(l.folder) && ago < minutes) return `${l.folder} (${l.tool}) held it until ${Math.round(ago)} min ago`;
+  } catch { }
+  return null;
+}

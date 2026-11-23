@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { holder, release, stale, take } from './lock.mjs';
+import { heldBesides, holder, lastFile, release, stale, take } from './lock.mjs';
 
 const lib = path.dirname(fileURLToPath(import.meta.url));
 const lockUrl = new URL('./lock.mjs', import.meta.url).href;
@@ -113,4 +113,29 @@ console.log(h.inherited ? 'shared' : 'own'); release();`;
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).tool, 'parent');
   release();
   assert.equal(existsSync(file), false);
+});
+
+test('who held the lock besides a folder lately: the holder now, or the last to free it within the minutes', async () => {
+  const file = freshFile();
+  const mine = 'C:\\Users\\Andrew\\Nightly\\boatgame';
+  assert.equal(heldBesides(mine, 10, { file }), null);
+  fake(file, { pid: process.pid });
+  assert.match(heldBesides(mine, 10, { file }), /elsewhere.*holds it now/);
+  assert.equal(heldBesides('C:\\elsewhere\\boatgame', 10, { file }), null);
+  const now = Date.now();
+  writeFileSync(lastFile(file), JSON.stringify({ folder: 'C:\\elsewhere\\boatgame', tool:'views.mjs', freed: new Date(now - 4 * 60000).toISOString() }));
+  unlinkSync(file);
+  assert.match(heldBesides(mine, 10, { file, now }), /views\.mjs.*until 4 min ago/);
+  assert.equal(heldBesides(mine, 10, { file, now: now + 7 * 60000 }), null);
+  writeFileSync(lastFile(file), JSON.stringify({ folder: mine, tool: 'guards.mjs', freed: new Date(now).toISOString() }));
+  assert.equal(heldBesides(mine, 10, { file, now }), null);
+});
+
+test('freeing the lock writes who held it last', async () => {
+  const file = freshFile();
+  await take('views.mjs', { file, say: () => { } });
+  release();
+  const l = JSON.parse(readFileSync(lastFile(file), 'utf8'));
+  assert.equal(l.tool, 'views.mjs');
+  assert.ok(Date.now() - Date.parse(l.freed) < 5000);
 });
