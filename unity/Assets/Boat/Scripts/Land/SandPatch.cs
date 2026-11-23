@@ -42,7 +42,7 @@ public class SandPatch : MonoBehaviour
     List<SandPatchPlan.Stamp> stamps;
     Dictionary<int, float> heaps;
     List<int> heapsGone;
-    Boat[] boats;
+    System.Collections.Generic.IReadOnlyList<Boat> boats;
     List<Collider> colliders;
     float boatsAt = -1f;
     int lastPrint = -1;
@@ -429,7 +429,7 @@ public class SandPatch : MonoBehaviour
         if (clock >= boatsAt)
         {
             boatsAt = clock + 2f;
-            boats = Object.FindObjectsByType<Boat>(FindObjectsSortMode.InstanceID);
+            boats = Every<Boat>.All;
         }
         var isles = Islands.Instance;
         if (isles == null) return;

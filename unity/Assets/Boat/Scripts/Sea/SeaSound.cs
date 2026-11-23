@@ -13,7 +13,7 @@ public class SeaSound : MonoBehaviour
     bool had;
     float lastLanding, lastStruck, moving;
     UnderEar ear;
-    Boat[] boats = new Boat[0];
+    System.Collections.Generic.IReadOnlyList<Boat> boats = new Boat[0];
     float nextLook;
     AudioLowPassFilter windDulled, rainDulled;
 
@@ -126,7 +126,7 @@ public class SeaSound : MonoBehaviour
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(1f);
-            boats = FindObjectsByType<Boat>(FindObjectsSortMode.None);
+            boats = Every<Boat>.All;
         }
         var village = Village.Instance;
         float indoors = village != null && village.Indoors(eye) ? 1f : 0f;

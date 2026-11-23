@@ -8,10 +8,9 @@ public static class WorldDeeds
 
     public static void Do(Deed deed, float hour, Vector2 place)
     {
-        var net = Unity.Netcode.NetworkManager.Singleton;
-        if (net != null && net.IsListening && !net.IsServer)
+        if (Shared.Crew)
         {
-            if (NetWorld.Instance != null) NetWorld.Instance.DeedRpc((int)deed, hour, place);
+            Shared.Send.Deed((int)deed, hour, place);
             return;
         }
         Here(deed, hour, place);

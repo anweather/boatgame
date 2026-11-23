@@ -491,7 +491,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, IBoards
     {
         Boat near = null;
         float best = 8f;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
         {
             float d = (b.transform.position - transform.position).magnitude;
             if (d < best) { best = d; near = b; }

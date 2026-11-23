@@ -26,7 +26,7 @@ public class DeedSound : MonoBehaviour
     bool wasLuffing;
     float setBefore, strokeBefore, outBefore, stoneBefore;
     float nextBoats;
-    Boat[] boats = new Boat[0];
+    System.Collections.Generic.IReadOnlyList<Boat> boats = new Boat[0];
 
     readonly Dictionary<Loose, (Vector3 at, Vector3 speed, bool wet, float said)> parts = new();
     readonly List<Loose> gone = new();
@@ -340,7 +340,7 @@ public class DeedSound : MonoBehaviour
         if (GameClock.Reached(nextBoats))
         {
             nextBoats = GameClock.Next(1f);
-            boats = FindObjectsByType<Boat>(FindObjectsSortMode.None);
+            boats = Every<Boat>.All;
         }
         Boat near = null;
         float best = 60f * 60f;

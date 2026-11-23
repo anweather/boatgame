@@ -30,14 +30,14 @@ public class NetHandsTest : MonoBehaviour
 
     static Boat Raft()
     {
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.IsTheRaft && !b.Stowed) return b;
         return null;
     }
 
     static Boat Canoe()
     {
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (!b.IsTheRaft && !b.Stowed && b.Handles.Exists(h => h.grip == Grip.Bucket)) return b;
         return null;
     }

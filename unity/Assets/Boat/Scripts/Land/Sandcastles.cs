@@ -114,7 +114,7 @@ public class Sandcastles : MonoBehaviour
             if (!SandLooked(s, eye, out var at)) continue;
             nextScoop[h] = now + scoopEvery;
             if (keeper) Scoop(at);
-            else if (NetWorld.Instance != null && NetWorld.Instance.IsSpawned) NetWorld.Instance.ScoopRpc(at);
+            else if (Shared.Joined) Shared.Send.Scoop(at);
         }
     }
 
@@ -230,8 +230,8 @@ public class Sandcastles : MonoBehaviour
     {
         var me = Sailor.Mine;
         if (me != null && !me.Aboard && !me.Swimming) KnockAt(me.transform.position, "this machine's player");
-        foreach (var other in NetSailor.All)
-            if (other != null && other.IsSpawned && !other.IsOwner && other.OnBoat == null && !other.InWater) KnockAt(other.Feet, "player " + other.OwnerClientId);
+        foreach (var other in Crews.Shared)
+            if (Crews.Alive(other) && other.IsSpawned && !other.IsOwner && other.Deck == null && !other.InWater) KnockAt(other.Feet, "player " + other.Who);
     }
 
     void KnockAt(Vector3 feet, string by)

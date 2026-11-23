@@ -91,7 +91,7 @@ public partial class Sailor
         if (GameClock.Time - boatsFound > 2f || GameClock.Time < boatsFound)
         {
             boatsFound = GameClock.Time;
-            boatsNear = FindObjectsByType<Boat>(FindObjectsSortMode.InstanceID);
+            boatsNear = Every<Boat>.All;
         }
         foreach (var b in boatsNear)
             if (b != null && (b.transform.position - from).sqrMagnitude < (most + 30f) * (most + 30f))
@@ -99,6 +99,6 @@ public partial class Sailor
         return open;
     }
 
-    Boat[] boatsNear = System.Array.Empty<Boat>();
+    System.Collections.Generic.IReadOnlyList<Boat> boatsNear = System.Array.Empty<Boat>();
     float boatsFound = -100f;
 }

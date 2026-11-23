@@ -50,7 +50,7 @@ public class WashUp : MonoBehaviour
     public static float NearestBoat(Vector3 at)
     {
         float best = float.MaxValue;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
         {
             if (b.Stowed || !b.isActiveAndEnabled) continue;
             var d = b.transform.position - at;
@@ -204,18 +204,17 @@ public class WashUp : MonoBehaviour
         }
         things.LetGoOfAll();
         if (VillageMast.Instance != null) VillageMast.Instance.Release();
-        NetWorld.Instance.WashedUpRpc(cameTo);
+        Shared.Send.WashedUp(cameTo);
     }
 
     static bool Clear(Vector3 feet) => !Physics.CheckCapsule(feet + Vector3.up * 0.45f, feet + Vector3.up * 1.6f, 0.3f, ~0, QueryTriggerInteraction.Ignore);
 
     static bool MovesTheHour()
     {
-        var world = NetWorld.Instance;
-        if (world == null || !world.IsSpawned) return true;
-        if (!world.IsServer) return false;
-        foreach (var o in NetSailor.All)
-            if (o != null && !o.IsOwner && o.OnBoat != null) return false;
+        if (!Shared.Joined) return true;
+        if (!Shared.Send.Host) return false;
+        foreach (var o in Crews.Shared)
+            if (Crews.Alive(o) && !o.IsOwner && o.Deck != null) return false;
         return true;
     }
 

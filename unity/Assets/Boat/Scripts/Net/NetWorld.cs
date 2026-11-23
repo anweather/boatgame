@@ -17,7 +17,7 @@ public struct HostClock : INetworkSerializeByMemcpy, System.IEquatable<HostClock
     public bool Equals(HostClock o) => now == o.now && server == o.server && times == o.times;
 }
 
-public class NetWorld : NetworkBehaviour
+public class NetWorld : NetworkBehaviour, ISession
 {
     const string TheHost = "the host";
 
@@ -52,10 +52,43 @@ public class NetWorld : NetworkBehaviour
     void Awake()
     {
         Instance = this;
+        Shared.Send = this;
         loose = new NetworkList<LooseShared>();
         pulls = new NetworkList<FlaxPull>();
         heaps = new NetworkList<HeapShared>();
     }
+
+    public bool Joined => IsSpawned;
+    public bool Together => Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening;
+    public bool Host => Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsServer;
+    public int Me => (int)NetworkManager.LocalClientId;
+
+    NetBoat BoatOf(ulong id) =>
+        NetworkManager != null && NetworkManager.SpawnManager != null && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(id, out var o) && o.TryGetComponent(out NetBoat b) ? b : null;
+
+    public void Take(int id, int hand) => TakeRpc(id, hand);
+    public void Drop(int id, Vector3 at, Quaternion turn, Vector3 going) => DropRpc(id, at, turn, going);
+    public void Lay(int id) => LayRpc(id);
+    public void PutAboard(int id, ulong boat, Vector3 local, Quaternion turn) => PutAboardRpc(id, BoatOf(boat), local, turn);
+    public void Hang(int id) => HangRpc(id);
+    public void Stand(int id, int slot, Vector3 at, Quaternion turn) => StandRpc(id, slot, at, turn);
+    public void Fit(int id, ulong boat) => FitRpc(id, BoatOf(boat));
+    public void Pull(long island, int stand, int hand) => PullRpc(island, stand, hand);
+    public void Resin(long island, int tree, int hand, Vector3 at) => ResinRpc(island, tree, hand, at);
+    public void Haul(int id, bool take, Vector3 at) => HaulRpc(id, take, at);
+    public void Tow(int id, ulong boat) => TowRpc(id, BoatOf(boat));
+    public void Scoop(Vector3 at) => ScoopRpc(at);
+    public void Shelve(int mould, int place) => ShelveRpc(mould, place);
+    public void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw) => StampRpc(mould, heap, top, beside, yaw);
+    public void WashedUp(Vector3 cameTo) => WashedUpRpc(cameTo);
+    public void TakeMast() => TakeMastRpc();
+    public void DropMast(Vector3 at, Quaternion turn) => DropMastRpc(at, turn);
+    public void StepMast(Vector3 from) => StepMastRpc(from);
+    public void Strike() => StrikeRpc();
+    public void BellRung(bool brought) => BellRungRpc(brought);
+    public void Switch(int kind) => SwitchRpc(kind);
+    public void SwitchSound(int kind) => SwitchSoundRpc(kind);
+    public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
 
     [Rpc(SendTo.Server)]
     public void StrikeRpc()
@@ -234,12 +267,12 @@ public class NetWorld : NetworkBehaviour
         if (!same)
         {
             loose.Clear();
-            foreach (var x in things.All) if (x != null) loose.Add(things.Shared(x));
+            foreach (var x in things.All) if (x != null) loose.Add(things.ShareOf(x));
         }
         else
             for (int i = 0; i < n; i++)
             {
-                var now = things.Shared(things.All[i]);
+                var now = things.ShareOf(things.All[i]);
                 var was = loose[i];
                 if (now.state != was.state || now.who != was.who || now.hand != was.hand || now.slot != was.slot || now.on != was.on
                     || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f

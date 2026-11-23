@@ -22,6 +22,11 @@ public interface IShared
     bool IsServer { get; }
     Vector3 Feet { get; }
     string Key { get; }
+    int Who { get; }
+    bool InWater { get; }
+    Vector3 Eyes { get; }
+    float LookYaw { get; }
+    Transform Deck { get; }
     void AskOwnRaft(Vector3 feet, Vector2 facing);
     void SharePrint(Vector3 at, Vector3 forward, bool left);
 }

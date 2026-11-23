@@ -184,7 +184,7 @@ public class NetOwnRaftTest : MonoBehaviour
 
     static Boat TheRaft()
     {
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft) return b;
+        foreach (var b in Every<Boat>.All) if (b.IsTheRaft) return b;
         return null;
     }
 

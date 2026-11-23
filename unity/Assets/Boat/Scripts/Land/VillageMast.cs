@@ -24,8 +24,8 @@ public class VillageMast : MonoBehaviour
     bool moved, mine, pointed, hidden;
     float taken;
 
-    static bool Keeper => NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || NetWorld.Instance.IsServer;
-    static int Me => NetWorld.Instance != null && NetWorld.Instance.IsSpawned ? (int)NetWorld.Instance.NetworkManager.LocalClientId : 0;
+    static bool Keeper => Shared.Keeper;
+    static int Me => Shared.Me;
 
     public static VillageMast Make(Vector3 foot, Vector3 lean)
     {
@@ -181,7 +181,7 @@ public class VillageMast : MonoBehaviour
     {
         Boat best = null;
         float d = within;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
         {
             if (b.Stowed || !b.MastBroken) continue;
             float far = (b.MastFoot - at).magnitude;
@@ -238,9 +238,9 @@ public class VillageMast : MonoBehaviour
         else if (!mine)
         {
             if (body != null) body.isKinematic = true;
-            NetSailor holder = null;
-            foreach (var other in NetSailor.All)
-                if (other != null && !other.IsOwner && (int)other.OwnerClientId == State - 2) holder = other;
+            IShared holder = null;
+            foreach (var other in Crews.Shared)
+                if (Crews.Alive(other) && !other.IsOwner && other.Who == State - 2) holder = other;
             if (holder != null) Carry(holder.Eyes, holder.LookYaw);
             else if (keeper) DropAt(transform.position, transform.rotation);
         }
@@ -275,7 +275,7 @@ public class VillageMast : MonoBehaviour
         taken = GameClock.Time;
         State = 2 + Me;
         moved = true;
-        if (!Keeper) NetWorld.Instance.TakeMastRpc();
+        if (!Keeper) Shared.Send.TakeMast();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "MAST the village's new mast taken up at {0:0.00} s of the world's clock", GameClock.World));
     }
 
@@ -289,7 +289,7 @@ public class VillageMast : MonoBehaviour
             else
             {
                 State = 1;
-                NetWorld.Instance.StepMastRpc(Camera.main.transform.position);
+                Shared.Send.StepMast(Camera.main.transform.position);
             }
             return;
         }
@@ -297,7 +297,7 @@ public class VillageMast : MonoBehaviour
         else
         {
             State = 0;
-            NetWorld.Instance.DropMastRpc(at, transform.rotation);
+            Shared.Send.DropMast(at, transform.rotation);
         }
     }
 

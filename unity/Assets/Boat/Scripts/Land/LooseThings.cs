@@ -22,8 +22,8 @@ public class LooseThings : MonoBehaviour
 
     public static LooseThings Instance { get; private set; }
 
-    public static bool Keeper => NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || NetWorld.Instance.IsServer;
-    public static int Me => NetWorld.Instance != null && NetWorld.Instance.IsSpawned ? (int)NetWorld.Instance.NetworkManager.LocalClientId : 0;
+    public static bool Keeper => global::Shared.Keeper;
+    public static int Me => global::Shared.Me;
 
     public readonly List<Loose> All = new();
     readonly Loose[] mine = new Loose[2];
@@ -253,6 +253,13 @@ public class LooseThings : MonoBehaviour
         if (x.TryGetComponent(out Tow tow)) Destroy(tow);
     }
 
+    static Boat SpawnedBoat(ulong id)
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b.Shared is { IsSpawned: true } s && s.Id == id) return b;
+        return null;
+    }
+
     public static Boat TowedBy(Loose x) => x != null && x.State == LooseState.Towed && x.TryGetComponent(out Tow tow) ? tow.Boat : null;
 
     bool HolderAt(int who, Camera cam, out Vector3 hands)
@@ -264,8 +271,8 @@ public class LooseThings : MonoBehaviour
             hands = Haul.Hands(cam.transform.position, cam.transform.eulerAngles.y, s.Swimming);
             return true;
         }
-        foreach (var other in NetSailor.All)
-            if (other != null && !other.IsOwner && (int)other.OwnerClientId == who)
+        foreach (var other in Crews.Shared)
+            if (Crews.Alive(other) && !other.IsOwner && other.Who == who)
             {
                 var eyes = other.Eyes;
                 var sea = Sea.Instance;
@@ -373,7 +380,7 @@ public class LooseThings : MonoBehaviour
             x.Hand = NearEnd(x, s.transform.position);
         }
         if (x.Solid != null) x.Solid.enabled = false;
-        NetWorld.Instance.HaulRpc(x.Id, true, s.transform.position);
+        Shared.Send.Haul(x.Id, true, s.transform.position);
     }
 
     void LetGoTimber(Loose x, bool keeper)
@@ -395,7 +402,7 @@ public class LooseThings : MonoBehaviour
             }
             else x.State = LooseState.Free;
         }
-        NetWorld.Instance.HaulRpc(x.Id, false, x.transform.position);
+        Shared.Send.Haul(x.Id, false, x.transform.position);
     }
 
     void Tie(Loose x, Boat boat, bool keeper)
@@ -405,9 +412,9 @@ public class LooseThings : MonoBehaviour
             TowBy(x, boat);
             return;
         }
-        if (!boat.TryGetComponent(out NetBoat net) || !net.IsSpawned) return;
+        if (boat.Shared is not { IsSpawned: true } net) return;
         x.State = LooseState.Towed;
-        NetWorld.Instance.TowRpc(x.Id, net);
+        Shared.Send.Tow(x.Id, net.Id);
     }
 
     void TimberHands(Sailor s, Camera cam, bool keeper)
@@ -878,7 +885,7 @@ public class LooseThings : MonoBehaviour
         if (x.Solid != null) x.Solid.enabled = false;
         x.Slot = -1;
         TakeLocally(x, hand);
-        if (!Keeper) NetWorld.Instance.TakeRpc(x.Id, hand);
+        if (!Keeper) Shared.Send.Take(x.Id, hand);
     }
 
     public static readonly Vector3 PartCarried = new(0f, -0.5f, 0.12f), TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
@@ -916,13 +923,13 @@ public class LooseThings : MonoBehaviour
         }
     }
 
-    public void CarryFor(NetSailor holder)
+    public void CarryFor(IShared holder)
     {
-        int who = (int)holder.OwnerClientId;
+        int who = holder.Who;
         foreach (var x in All)
             if (x != null && x.IsTimber && x.State == LooseState.Held && (x.Who == who || x.Slot == who)) PoseTimber(x, Keeper, Camera.main);
             else if (x != null && x.State == LooseState.Held && x.Who == who && x != mine[0] && x != mine[1])
-                Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.OnBoat != null ? Heading(holder.OnBoat) : 0f), 0f));
+                Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.Deck != null ? Heading(holder.Deck) : 0f), 0f));
         var mast = VillageMast.Instance;
         if (mast != null) mast.CarryFor(who, holder.Eyes, holder.LookYaw);
     }
@@ -961,9 +968,9 @@ public class LooseThings : MonoBehaviour
         return LooseGrips.Hand(e + inward.normalized * 0.3f, inward, 0.6f, Haul.TimberRadius, from - Vector3.up * LooseGrips.ReachesFrom.y);
     }
 
-    static float Heading(Boat b)
+    static float Heading(Transform b)
     {
-        var fwd = Vector3.ProjectOnPlane(b.transform.forward, Vector3.up);
+        var fwd = Vector3.ProjectOnPlane(b.forward, Vector3.up);
         return fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
     }
 
@@ -1012,10 +1019,10 @@ public class LooseThings : MonoBehaviour
                 if (cam != null) Carry(x, cam.transform.position, cam.transform.rotation);
                 continue;
             }
-            NetSailor holder = null;
-            foreach (var other in NetSailor.All)
-                if (other != null && !other.IsOwner && (int)other.OwnerClientId == x.Who) holder = other;
-            if (holder != null) Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.OnBoat != null ? Heading(holder.OnBoat) : 0f), 0f));
+            IShared holder = null;
+            foreach (var other in Crews.Shared)
+                if (Crews.Alive(other) && !other.IsOwner && other.Who == x.Who) holder = other;
+            if (holder != null) Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.Deck != null ? Heading(holder.Deck) : 0f), 0f));
             else if (keeper) DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
         }
         if (keeper) Burn();
@@ -1107,7 +1114,7 @@ public class LooseThings : MonoBehaviour
             if (looked != null && s.HandClosed)
             {
                 TakeLocally(looked, -1);
-                if (!keeper) NetWorld.Instance.TakeRpc(looked.Id, -1);
+                if (!keeper) Shared.Send.Take(looked.Id, -1);
             }
         }
         else if (part != null)
@@ -1131,7 +1138,7 @@ public class LooseThings : MonoBehaviour
             {
                 part.State = LooseState.Used;
                 part.Taken = GameClock.Time;
-                NetWorld.Instance.LayRpc(part.Id);
+                Shared.Send.Lay(part.Id);
             }
             return;
         }
@@ -1139,7 +1146,7 @@ public class LooseThings : MonoBehaviour
         else
         {
             part.State = LooseState.Free;
-            NetWorld.Instance.DropRpc(part.Id, part.transform.position, part.transform.rotation, Vector3.zero);
+            Shared.Send.Drop(part.Id, part.transform.position, part.transform.rotation, Vector3.zero);
         }
     }
 
@@ -1281,7 +1288,7 @@ public class LooseThings : MonoBehaviour
     {
         Boat best = null;
         float angle = 30f;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
         {
             if (!Fits(b, cloth)) continue;
             var to = b.MastFoot - eye.position;
@@ -1368,7 +1375,7 @@ public class LooseThings : MonoBehaviour
                         mine[h] = x;
                     }
                 }
-                else NetWorld.Instance.ResinRpc(tree.Island, tree.Index, h, at);
+                else Shared.Send.Resin(tree.Island, tree.Index, h, at);
             }
             else if (keeper)
             {
@@ -1379,7 +1386,7 @@ public class LooseThings : MonoBehaviour
                     mine[h] = x;
                 }
             }
-            else NetWorld.Instance.PullRpc(stand.Island, stand.Index, h);
+            else Shared.Send.Pull(stand.Island, stand.Index, h);
             break;
         }
     }
@@ -1402,41 +1409,41 @@ public class LooseThings : MonoBehaviour
         if (put.goes == Goes.Hangs)
         {
             x.State = LooseState.Hung;
-            NetWorld.Instance.HangRpc(x.Id);
+            Shared.Send.Hang(x.Id);
         }
         else if (put.goes == Goes.Stamps)
         {
             x.State = LooseState.Free;
             x.transform.position = put.local;
-            NetWorld.Instance.StampRpc(x.Id, put.slot, put.at, put.local, put.yaw);
+            Shared.Send.Stamp(x.Id, put.slot, put.at, put.local, put.yaw);
         }
         else if (put.goes == Goes.Shelves)
         {
             x.State = LooseState.Free;
             x.transform.position = put.at;
-            NetWorld.Instance.ShelveRpc(x.Id, put.slot);
+            Shared.Send.Shelve(x.Id, put.slot);
         }
         else if (put.goes == Goes.Stands)
         {
             Stand(x, put.slot, put.at, put.turn);
-            NetWorld.Instance.StandRpc(x.Id, put.slot, put.at, put.turn);
+            Shared.Send.Stand(x.Id, put.slot, put.at, put.turn);
         }
-        else if (put.goes == Goes.Fits && put.boat.TryGetComponent(out NetBoat mastOn) && mastOn.IsSpawned)
+        else if (put.goes == Goes.Fits && put.boat.Shared is { IsSpawned: true } mastOn)
         {
             x.State = LooseState.Used;
             x.Taken = GameClock.Time;
-            NetWorld.Instance.FitRpc(x.Id, mastOn);
+            Shared.Send.Fit(x.Id, mastOn.Id);
         }
-        else if (put.goes == Goes.Aboard && put.boat.TryGetComponent(out NetBoat net) && net.IsSpawned)
+        else if (put.goes == Goes.Aboard && put.boat.Shared is { IsSpawned: true } net)
         {
             PutAboard(x, put.boat, put.local, put.turn);
-            NetWorld.Instance.PutAboardRpc(x.Id, net, put.local, put.turn);
+            Shared.Send.PutAboard(x.Id, net.Id, put.local, put.turn);
         }
         else
         {
             x.State = LooseState.Free;
             x.transform.position = put.at;
-            NetWorld.Instance.DropRpc(x.Id, put.at, x.transform.rotation, Vector3.zero);
+            Shared.Send.Drop(x.Id, put.at, x.transform.rotation, Vector3.zero);
         }
     }
 
@@ -1511,13 +1518,13 @@ public class LooseThings : MonoBehaviour
         return t > 0f && t < reach;
     }
 
-    public LooseShared Shared(Loose x)
+    public LooseShared ShareOf(Loose x)
     {
         bool aboard = x.State == LooseState.Aboard && x.On != null;
         ulong on = 0;
-        if (aboard && x.On.TryGetComponent(out NetBoat net) && net.IsSpawned) on = net.NetworkObjectId + 1;
+        if (aboard && x.On.Shared is { IsSpawned: true } net) on = net.Id + 1;
         var towing = TowedBy(x);
-        if (towing != null && towing.TryGetComponent(out NetBoat tn) && tn.IsSpawned) on = tn.NetworkObjectId + 1;
+        if (towing != null && towing.Shared is { IsSpawned: true } tn) on = tn.Id + 1;
         return new LooseShared
         {
             id = x.Id, kind = (int)x.Kind, state = (int)x.State, who = x.Who, hand = x.Hand, slot = x.Slot, on = on,
@@ -1564,9 +1571,7 @@ public class LooseThings : MonoBehaviour
         x.Slot = sh.slot;
         if (state == LooseState.Aboard)
         {
-            Boat boat = null;
-            var spawned = NetWorld.Instance != null ? NetWorld.Instance.NetworkManager.SpawnManager.SpawnedObjects : null;
-            if (sh.on > 0 && spawned != null && spawned.TryGetValue(sh.on - 1, out var obj)) boat = obj.GetComponent<Boat>();
+            var boat = sh.on > 0 ? SpawnedBoat(sh.on - 1) : null;
             if (boat == null) return;
             if (x.On != boat)
             {
@@ -1621,9 +1626,7 @@ public class LooseThings : MonoBehaviour
         if (x.Solid != null) x.Solid.enabled = state != LooseState.Held;
         if (state == LooseState.Towed)
         {
-            Boat boat = null;
-            var spawned = NetWorld.Instance != null ? NetWorld.Instance.NetworkManager.SpawnManager.SpawnedObjects : null;
-            if (sh.on > 0 && spawned != null && spawned.TryGetValue(sh.on - 1, out var obj)) boat = obj.GetComponent<Boat>();
+            var boat = sh.on > 0 ? SpawnedBoat(sh.on - 1) : null;
             var tow = x.GetComponent<Tow>();
             if (boat != null && (tow == null || tow.Boat != boat))
             {

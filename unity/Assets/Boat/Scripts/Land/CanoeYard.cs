@@ -134,7 +134,7 @@ public class CanoeYard : MonoBehaviour
 
     static Boat FindCanoe()
     {
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.name == CanoeName) return b;
         return null;
     }
@@ -201,7 +201,7 @@ public class CanoeYard : MonoBehaviour
         canoe.transform.SetPositionAndRotation(at, turn);
         canoe.Body.linearVelocity = canoe.Body.angularVelocity = Vector3.zero;
         canoe.LayOnSeaAgain();
-        if (canoe.TryGetComponent(out NetBoat shared) && shared.IsSpawned) shared.Jump(at, turn);
+        canoe.Jump(at, turn);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CANOE launched at ({0:0.0}, {1:0.0}) at {2:0.0} s of the world's clock", at.x, at.z, GameClock.World));
     }
 }

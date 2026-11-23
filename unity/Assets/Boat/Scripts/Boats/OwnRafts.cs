@@ -93,7 +93,7 @@ public class OwnRafts : MonoBehaviour
     {
         var any = System.Array.Find(rafts, r => r != null);
         if (!Berth(any, out var at, out _, out _)) return null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
         {
             if (b.Stowed || b.LashedTo != null) continue;
             var p = b.transform.position;
@@ -208,7 +208,7 @@ public class OwnRafts : MonoBehaviour
             if (!OwnRaftPlan.ClearOfDock(at, plan.dockFrom, plan.villageWay, plan.dockLength, raft.design.length * 0.5f)) return false;
         }
         others.Clear();
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
         {
             if (b == raft || b.Stowed || b.LashedTo != null) continue;
             var p = b.transform.position;
@@ -241,7 +241,7 @@ public class OwnRafts : MonoBehaviour
         raft.Body.position = at;
         raft.Body.rotation = turned;
         raft.transform.SetPositionAndRotation(at, turned);
-        if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turned);
+        raft.Jump(at, turned);
         raft.Body.linearVelocity = Vector3.zero;
         raft.Body.angularVelocity = Vector3.zero;
         raft.SetSails(0f);

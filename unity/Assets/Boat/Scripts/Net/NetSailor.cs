@@ -102,6 +102,10 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     /// <summary>The boat it is on, or hanging on to the side of (null ashore or swimming).</summary>
     public Boat OnBoat => On;
 
+    public int Who => (int)OwnerClientId;
+
+    public Transform Deck => On != null ? On.transform : null;
+
     public RobotBody Robot => robot;
 
     public Handle HandleIn(int i)

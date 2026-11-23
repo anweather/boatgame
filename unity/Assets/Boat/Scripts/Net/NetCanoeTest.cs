@@ -22,7 +22,7 @@ public class NetCanoeTest : MonoBehaviour
         {
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Boat canoe = null;
-            foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.name == CanoeYard.CanoeName) canoe = b;
+            foreach (var b in Every<Boat>.All) if (b.name == CanoeYard.CanoeName) canoe = b;
             var c = canoe != null ? canoe.transform.position : Vector3.zero;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CANOE clock={0:0.0} {1} step={2} share={3:0.00} timber={4} resin={5} canoe={6} at=({7:0.0},{8:0.0})", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", yard.Step, yard.Share, yard.LogsIn, yard.LumpsIn, canoe == null ? "none" : canoe.Stowed ? "stowed" : "afloat", c.x, c.z));
         }

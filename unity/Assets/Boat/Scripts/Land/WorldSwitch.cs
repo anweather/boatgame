@@ -54,10 +54,9 @@ public class WorldSwitch : MonoBehaviour
 
     public void Work()
     {
-        var net = Unity.Netcode.NetworkManager.Singleton;
-        if (net != null && net.IsListening && !net.IsServer)
+        if (Shared.Crew)
         {
-            if (NetWorld.Instance != null) NetWorld.Instance.SwitchRpc((int)kind);
+            Shared.Send.Switch((int)kind);
             return;
         }
         WorkHere();
@@ -67,8 +66,7 @@ public class WorldSwitch : MonoBehaviour
     {
         var deed = kind switch { Kind.Gong => WorldDeeds.Deed.Gong, Kind.Storm => WorldDeeds.Deed.Storm, _ => WorldDeeds.Deed.Calm };
         WorldDeeds.Here(deed, 0f, new Vector2(At.x, At.z));
-        var net = Unity.Netcode.NetworkManager.Singleton;
-        if (net != null && net.IsListening && NetWorld.Instance != null) NetWorld.Instance.SwitchSoundRpc((int)kind);
+        if (Shared.Together) Shared.Send.SwitchSound((int)kind);
         else Sound();
     }
 

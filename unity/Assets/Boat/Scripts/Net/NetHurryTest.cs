@@ -13,7 +13,7 @@ public class NetHurryTest : MonoBehaviour
 
     static Boat Raft()
     {
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.IsTheRaft && !b.Stowed) return b;
         return null;
     }

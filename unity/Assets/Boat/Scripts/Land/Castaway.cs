@@ -241,8 +241,8 @@ public class Castaway : MonoBehaviour
         if (raft.TiedTo != null) return "the raft made fast to post " + raft.TiedTo.Index;
         var s = Sailor.Mine;
         if (s != null && !s.Aboard && !s.Swimming && !s.InAir && s.HangingOn == null && !s.Diving && AtHome(s.transform.position)) return "this machine's player stepped ashore";
-        foreach (var o in NetSailor.All)
-            if (o != null && !o.IsOwner && o.OnBoat == null && !o.InWater && AtHome(o.Feet)) return "player " + o.OwnerClientId + " stepped ashore";
+        foreach (var o in Crews.Shared)
+            if (Crews.Alive(o) && !o.IsOwner && o.Deck == null && !o.InWater && AtHome(o.Feet)) return "player " + o.Who + " stepped ashore";
         return null;
     }
 
@@ -280,7 +280,7 @@ public class Castaway : MonoBehaviour
     {
         // The boats of the sailing test: the raft is not built yet (it waits, unseen, where it will be);
         // the others are not in this game.
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
         {
             if (raft == null && b.IsTheRaft) raft = b;
             else if (b.name != CanoeYard.CanoeName && !b.ownRaft && b.LashedTo == null && !b.TryGetComponent(out LashedAtStart _)) b.gameObject.SetActive(false);
@@ -805,7 +805,7 @@ public class Castaway : MonoBehaviour
             sky.force = on ? StormSky : (WeatherCells.Local?)null;
             sky.driveSea = !on;
         }
-        if (on && sea != null && (NetWorld.Instance == null || !NetWorld.Instance.IsSpawned || NetWorld.Instance.IsServer))
+        if (on && sea != null && Shared.Keeper)
         {
             // A hurricane's sea: waves some ten metres high and more, a long heavy swell under them.
             var w = sea.weather;
@@ -829,7 +829,7 @@ public class Castaway : MonoBehaviour
         b.Body.position = at;
         b.Body.rotation = turned;
         b.transform.SetPositionAndRotation(at, turned);
-        if (b.TryGetComponent(out NetBoat shared)) shared.Jump(at, turned);
+        b.Jump(at, turned);
         b.Body.linearVelocity = Vector3.zero;
         b.Body.angularVelocity = Vector3.zero;
         b.Jumped();

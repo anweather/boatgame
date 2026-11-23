@@ -51,11 +51,9 @@ public class DockBell : MonoBehaviour
 
     public void Strike()
     {
-        var net = Unity.Netcode.NetworkManager.Singleton;
-        bool together = net != null && net.IsListening;
-        if (together && !net.IsServer)
+        if (Shared.Crew)
         {
-            if (NetWorld.Instance != null) NetWorld.Instance.StrikeRpc();
+            Shared.Send.Strike();
             return;
         }
         StruckHere();
@@ -64,8 +62,7 @@ public class DockBell : MonoBehaviour
     public void StruckHere()
     {
         bool brought = OwnRafts.Instance != null && OwnRafts.Instance.Strike() != null;
-        var net = Unity.Netcode.NetworkManager.Singleton;
-        if (net != null && net.IsListening && NetWorld.Instance != null) NetWorld.Instance.BellRungRpc(brought);
+        if (Shared.Together) Shared.Send.BellRung(brought);
         else Sound(brought);
     }
 

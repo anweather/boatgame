@@ -7,7 +7,7 @@ using UnityEngine;
 // another machine does to it goes to the host: their steering, rowing and bailing with their own
 // sailor (NetSailor), and the sheet and the halyard from here while they have them in hand.
 [RequireComponent(typeof(Boat))]
-public class NetBoat : NetworkBehaviour
+public class NetBoat : NetworkBehaviour, ISharedBoat
 {
     readonly NetworkVariable<Vector4> rig = new();   // sheet, set, boom, rudder
     readonly NetworkVariable<Vector4> hull = new();  // oars port and starboard, water in it, throttle
@@ -24,6 +24,8 @@ public class NetBoat : NetworkBehaviour
     readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
 
     public Boat Boat => boat != null ? boat : boat = GetComponent<Boat>();
+
+    public ulong Id => NetworkObjectId;
 
     public override void OnNetworkSpawn()
     {

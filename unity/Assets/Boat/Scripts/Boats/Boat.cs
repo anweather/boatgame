@@ -268,7 +268,7 @@ public class Boat : MonoBehaviour
     {
         if (remote)
         {
-            if (TryGetComponent(out NetBoat net)) net.AskMoor(post != null ? post.Index : -1, length);
+            Shared?.AskMoor(post != null ? post.Index : -1, length);
             return;
         }
         ShowTie(post, length);
@@ -318,6 +318,14 @@ public class Boat : MonoBehaviour
         // Put in the water a little high, so it settles down onto its waterline rather than up to it.
         transform.position += Vector3.up * design.depth * 0.4f;
     }
+
+    void OnEnable() => Every<Boat>.Join(this);
+
+    void OnDisable() => Every<Boat>.Leave(this);
+
+    public ISharedBoat Shared => TryGetComponent(out ISharedBoat s) ? s : null;
+
+    public void Jump(Vector3 to, Quaternion turned) => Shared?.Jump(to, turned);
 
     void Start()
     {
@@ -1424,7 +1432,7 @@ public class Boat : MonoBehaviour
 
     public void AskPeg()
     {
-        if (remote && TryGetComponent(out NetBoat shared)) shared.AskPeg(!Pegged);
+        if (remote && Shared != null) Shared.AskPeg(!Pegged);
         else Peg(!Pegged, Pegged ? "worked again" : null);
     }
 

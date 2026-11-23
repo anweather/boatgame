@@ -58,7 +58,7 @@ public class Probe : MonoBehaviour
         label = name;
         raft = on;
         if (raft == null)
-            foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            foreach (var b in Every<Boat>.All)
                 if (b.IsTheRaft && !b.Stowed) raft = b;
         from = last = raft != null ? raft.transform.position : Vector3.zero;
         way.y = 0f;
@@ -305,7 +305,7 @@ public class Probe : MonoBehaviour
         var c = Castaway.Instance;
         var cam = Camera.main != null ? Camera.main.transform : null;
         Boat boat = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.IsTheRaft) boat = b;
         if (s == null || c == null || cam == null || boat == null || !c.Begun || c.Done) yield break;
         var up = Vector3.up;
@@ -415,7 +415,7 @@ public class Probe : MonoBehaviour
         var s = Sailor.Mine;
         var c = Castaway.Instance;
         Boat boat = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null) yield break;
         var up = Vector3.up;
@@ -470,7 +470,7 @@ public class Probe : MonoBehaviour
         var c = Castaway.Instance;
         var village = Village.Instance;
         Boat boat = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null || village == null) yield break;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -584,7 +584,7 @@ public class Probe : MonoBehaviour
         var c = Castaway.Instance;
         var village = Village.Instance;
         Boat boat = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null || village == null) yield break;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -651,7 +651,7 @@ public class Probe : MonoBehaviour
         var sea = Sea.Instance;
         var village = Village.Instance;
         Boat boat = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null || village == null || sky == null || sea == null) yield break;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -763,7 +763,7 @@ public class Probe : MonoBehaviour
         var c = Castaway.Instance;
         var wash = WashUp.Instance;
         Boat boat = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        foreach (var b in Every<Boat>.All)
             if (b.IsTheRaft && !b.Stowed) boat = b;
         if (s == null || c == null || boat == null || wash == null) yield break;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
