@@ -77,6 +77,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | F07 | The far sea's drawing sits apart from the near sea's, each testable alone (the audit) | M | ready | builder (pc) | F06 |  | `docs/backlog/F07-the-far-sea-in-its-own-file.md` |
 | F08 | Boats, players, palms and sails take the same air as the land and sea: one fog law (the audit) | M | ready | builder (pc) | F02 |  | `docs/backlog/F08-one-fog-law-for-near-things.md` |
 | F09 | Far whitecaps only where a wave is drawn (the user, 0.0.8) | S | ready | builder (pc) | F07 |  | `docs/backlog/F09-far-whitecaps-where-a-wave-is.md` |
+| F23 | From high up the far sea keeps its waves, drawn cheaply as a pattern that follows the real swell and wind, not a smooth smear (the user) | M | ready | builder (pc) | F06, F07 |  | `docs/backlog/F23-the-far-sea-keeps-its-waves-from-high-up.md` |
 | F11 | The sky's reflection in the sea from the sky itself, not the screen (the user) | M | later | builder (pc) | F06 |  |  |
 | F12 | Far islands and storms reflected from the far field's own shapes (the user) | M | later | builder (pc) | F11 |  |  |
 | F13 | Docks, rafts, players and animals reflected from the world by a small mirrored view, smeared by the waves (the user) | M | later | builder (pc) | F11 |  |  |
