@@ -11,6 +11,8 @@ using UnityEngine;
 //     f_P and C_SD1, C_SD2, f_S, scaled so a face square-on feels about a flat plate's push and a fine one very little,
 //   - eddies off it as the hull turns (B284): the part of the piece's motion square to its face that comes from the turning
 //     alone, v_r, pushed against as rho A eddy |v_r| v_r, so a hull's rolling dies in the water and not by a fixed damping,
+//   - breaking crests (B286): where the sea it floats on knows them (IBreakingSea), the water under each station surges with
+//     the crest, Breakers.Surge of its speed times how hard it breaks at that side's gunwale, fading with depth,
 //   - slamming: a face that goes under fast (a hull coming down off a crest) is stopped hard, the harder the faster
 //     its wetted area grows, up to the push that stops its share of the boat in one step, never past slamMost weights,
 //   - and along its length the wave-making drag, climbing steeply near the hull speed (a Froude number of 0.4).
@@ -50,6 +52,10 @@ public sealed class HullWater
     public readonly Vector3[] TorqueByKind = new Vector3[4];
 
     public bool Loaded => local != null;
+    public Vector3 CrestVelocity { get; private set; }
+    public bool Breaking { get; private set; }
+    public float BreakingOf(int vertex) => breaking != null && vertex < breaking.Length ? breaking[vertex] : 0f;
+    public float BreakingAt(Vector3 at) => Breaking && breakers != null ? breakers.BreakingAt(at) : 0f;
     public float DepthOf(int vertex) => depth != null && vertex < depth.Length ? depth[vertex] : -1f;
     public Vector3 CornerOf(int vertex) => world[vertex];
 
@@ -68,6 +74,8 @@ public sealed class HullWater
     Vector3[] world;
     float[] depth;
     Vector3[] flow;
+    float[] breaking;
+    IBreakingSea breakers;
     float totalArea, length;
     float[] wetNow, wetBefore;
     Vector3[] wentBefore;
@@ -80,6 +88,7 @@ public sealed class HullWater
         world = new Vector3[local.Length];
         depth = new float[local.Length];
         flow = new Vector3[local.Length];
+        breaking = new float[local.Length];
         wetNow = new float[tris.Length / 3];
         wetBefore = new float[tris.Length / 3];
         wentBefore = new Vector3[tris.Length / 3];
@@ -140,6 +149,7 @@ public sealed class HullWater
         for (int i = 0; i < local.Length; i++) world[i] = m.MultiplyPoint3x4(local[i]);
         sea.SampleMany(world, local.Length, depth, flow);
         for (int i = 0; i < local.Length; i++) depth[i] -= world[i].y;
+        Surge(sea);
 
         Cut();
 
@@ -224,6 +234,34 @@ public sealed class HullWater
         WettedArea = wet;
         Submerged = totalArea > 0f ? wet / totalArea : 0f;
         WaterVelocity = wet > 0f ? waterSum / wet : Vector3.zero;
+    }
+
+    void Surge(ISeaSurface sea)
+    {
+        breakers = sea as IBreakingSea;
+        int ring = HullPlan.HalfSection * 2 + 1, stations = HullPlan.Stations;
+        Breaking = breakers != null && breakers.Breaks && local.Length >= (stations + 1) * ring;
+        if (!Breaking)
+        {
+            CrestVelocity = Vector3.zero;
+            return;
+        }
+        CrestVelocity = breakers.CrestVelocity;
+        for (int s = 0; s <= stations; s++)
+        {
+            int port = s * ring, starboard = port + ring - 1;
+            float bp = breakers.BreakingAt(world[port]), bs = breakers.BreakingAt(world[starboard]);
+            breaking[port] = bp;
+            breaking[starboard] = bs;
+            if (bp <= 0f && bs <= 0f) continue;
+            for (int j = 0; j < ring; j++)
+            {
+                int i = port + j;
+                if (depth[i] <= 0f) continue;
+                float b = j < HullPlan.HalfSection ? bp : j > HullPlan.HalfSection ? bs : Mathf.Max(bp, bs);
+                flow[i] += CrestVelocity * Breakers.SurgeShare(b, depth[i]);
+            }
+        }
     }
 
     Vector3 Slamming(IBody body, Vector3 centre, float dt)
