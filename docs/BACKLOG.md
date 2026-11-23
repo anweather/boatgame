@@ -485,6 +485,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | K08 | Sailing times between every pair of islands by raft, canoe and ship in the seed's weather (the quick run), lanes bent round land, shown on the chart | M | decide | user | K01 | K01 decided |  |
 | K09 | A crew played by the core: a bot takes asks, sails by K08's times, earns, hires, buys the ship, finds verses over a hundred game days; a pacing report | L | decide | user | K05, K06, K08 | K05, K06 and K08 done |  |
 | K10 | One save and lockstep for the world's new state: the journal, hoards, charts, people and the world's changes in SaveGame, and a per-tick hash shared between peers | M | decide | user | K09 | the systems above settled |  |
+| K11 | Views from the ground as it is: each island's sights with their vantages found by line of sight, a trail, a track or none to each, every wild sight findable, every vantage showing something out of reach, drawn by the island tool and listed on the chart (D34) | M | decide | user |  | D34 accepted |  |
 
 ## Ideas with no task yet
 
