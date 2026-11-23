@@ -3,10 +3,10 @@
 | # | Decision | Status |
 |---|---|---|
 | D1 | [Unity infrastructure comes from the 5e game](adr/0001-unity-infrastructure-from-the-5e-game.md) | Accepted |
-| D2 | [No chance](adr/0002-no-chance.md) | Accepted |
+| D2 | [No chance](adr/0002-no-chance.md) | Accepted, amended by D23 |
 | D3 | [The sea is one function on a shared clock](adr/0003-the-sea-runs-on-a-shared-clock.md) | Proposed |
 | D4 | [Boats are their stats, sailed by one water model](adr/0004-boats-are-designs-sailed-by-one-model.md) | Proposed |
-| D5 | [No combat](adr/0005-no-combat.md) | Accepted |
+| D5 | [No combat](adr/0005-no-combat.md) | Superseded by D24 |
 | D6 | [The village works while you sail](adr/0006-the-village-works-while-you-sail.md) | Proposed |
 | D7 | [Two hands, few actions](adr/0007-two-hands-few-actions.md) | Proposed |
 | D8 | [The song leads to the island](adr/0008-the-song-leads-to-the-island.md) | Proposed |
@@ -24,3 +24,5 @@
 | D20 | [The sea and the horizon are drawn from the world, not from the screen](adr/0020-the-sea-and-the-horizon-are-drawn-from-the-world.md) | Accepted |
 | D21 | [The ship is the boat the game is played from](adr/0021-the-ship-is-the-boat-the-game-is-played-from.md) | Accepted |
 | D22 | [Every system is a module that moves alone](adr/0022-every-system-is-a-module-that-moves-alone.md) | Accepted |
+| D23 | [Chance is rare, and seen when it happens](adr/0023-chance-is-rare-and-seen.md) | Accepted |
+| D24 | [There is combat: the hands and the hull fight](adr/0024-combat-the-hands-and-the-hull-fight.md) | Accepted |
