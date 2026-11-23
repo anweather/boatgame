@@ -10680,3 +10680,36 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Unity side changed, NOT compiled in Unity: `ShipPlan.cs` (`RudderArea`, the skeg gone), `BoatDesign.cs` (the
   ship's rudder from the plan; a tooltip); with B269's and B259's. The ship's design is serialized in the scene:
   rebuild it. The held wheel in play is B262's.
+
+## B273 The ship under oars, in the core (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B273-the-ships-oars-in-the-core`, from `task/B270-the-ship-balanced-by-a-held-wheel`. Layer: near.
+  Kept table: `docs/backlog/pictures/B273/oars-and-speeds.txt` (`node tools/sailing.mjs oars ship`).
+- Built: a design with `oarBlades` is rowed by its blades (`Oars.ApplyBlades`, in the game's oar code beside the
+  crew's push the raft and canoes keep). The ship's 24 blades (`ShipPlan.OarBlades`): each an oar's outboard (3.8 m of
+  its 5.4) from its port, its middle 0.25 m under still water, 0.2 m2 by 0.5 m. In the drive (half of each 2.2 s
+  stroke) every wet blade is swept aft as fast as the players' power allows: per side, the sweep found by bisection
+  so that the blades' plate drag (1.2) at their speed through the water, times the sweep, is that side's share of
+  8 kW a player (`ShipPlan.PlacePower`); each blade pushes at its own place, so one side backing turns her, and a
+  blade half out of the sea pulls half. Every hand rowing is a player at a rowing place working every oar
+  (`Oars.pullers`); `Oars.Catches` and `Dips` count the blades in the water at mid-stroke. For a bladed boat the helm's
+  steer no longer rows her unless she is rowed (before, any steer worked the ship's old 4 x 160 N oars).
+- In a calm: one player 3.0 knots, two 3.8, three 4.3. Port pulling and starboard backing from a standstill: round
+  360 degrees in 254 s, her middle wandering 0.3 m: she turns within 29 m (her own length and a metre). From 3 knots,
+  backing every oar: stopped in 46 s and 30 m (let coast: 901 s and 371 m).
+- Where the sails fail, a fresh wind (about 2 m of sea), sails furled, one player: straight into the wind 1.1 knots,
+  40 degrees off it 1.0 (65 to 71% of the blades in the water at mid-stroke; she makes way). Under sail and rowing,
+  steered: 9.3 knots across, 9.2 broad (steered under sail alone 8.5, 8.8).
+- A 1 m swell 101 m long, no wind, one player: 96% of the blades in the water at mid-stroke abeam, 99 to 100% from
+  ahead, the bow, the quarter and astern (2616 strokes of each oar), 3.0 to 3.1 knots.
+- Her speeds under sail, the wheel held (B270's way): 8.7 knots across, 9.0 broad, 7.4 running (B270's 9.1, 9.5, 7.5;
+  B260's 9.4, 8.8, 7.6: -7%, +2%, -3%). The drop is the helm no longer rowing her while she gathered way. B270's held
+  wheels and drifts as before within 0.4 degrees and 1 a minute (`AWheelHeld...` passed); the turn 114 m.
+  `ShipPlanTests.SheSailsWithinATenthOfB260sSpeedsBesideB247sShip` (was `SheSailsAsB247sShipDid`) now holds her to a
+  tenth of B260's speeds: B247's ship, whose helm still works its oars, prints beside her.
+- Layers: near; `dotnet test core` 550 passed; long, the boats' classes and `ShipOarsTests` 74 passed (with the
+  renamed speed test run again alone); the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft
+  and the canoes) line for line as on B260's branch.
+- Unity side changed, NOT compiled in Unity: `Oars.cs` (`ApplyBlades` and its fields), `BoatStep.cs` (the bladed
+  path), `BoatDesign.cs` (`oarBlades`, `bladeArea`, `bladeHigh`, `placePower`), `ShipPlan.cs` (`OarBlades`, the
+  numbers). Drawing the oars, the rowing places' hands and their sound are B263's.

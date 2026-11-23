@@ -257,6 +257,18 @@ public static class ShipPlan
         }
     }
 
+    public const float OarInboard = 1.6f, BladeDeep = 0.25f, BladeArea = 0.2f, BladeHigh = 0.5f, PlacePower = 8000f;
+
+    public static IEnumerable<Vector3> OarBlades()
+    {
+        foreach (var p in OarPorts())
+        {
+            float outboard = OarLength - OarInboard, drop = p.y - (Waterline - BladeDeep);
+            float reach = Mathf.Sqrt(Mathf.Max(0f, outboard * outboard - drop * drop));
+            yield return new Vector3(p.x + Mathf.Sign(p.x) * reach, Waterline - BladeDeep, p.z);
+        }
+    }
+
     public static IEnumerable<(Vector3 a, Vector3 b)> Rails()
     {
         foreach (var r in Sides(Break, Forecastle, MainDeck + Rail)) yield return r;
@@ -501,6 +513,10 @@ public static class ShipPlan
         d.planingDrag = WaveDragOf247 * MassOf247 / Mass;
         d.slipsAcross = SlipsAcross;
         d.rudderArea = RudderArea;
+        d.oarBlades = new List<Vector3>(OarBlades()).ToArray();
+        d.bladeArea = BladeArea;
+        d.bladeHigh = BladeHigh;
+        d.placePower = PlacePower;
         d.fins = LateralPlane(d);
         return d;
     }
