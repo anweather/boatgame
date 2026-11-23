@@ -23,6 +23,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T53 | The horizon set: about 80 views of where sea and sky meet, from the build (the audit) | S | done | builder (pc) | T52 |  | `docs/backlog/T53-the-horizon-set.md` |
 | T54 | Four horizon rules as guards on the build's pictures: never black, never flat, the sea meets the haze, the same with a near thing (the audit) | M | done | builder (pc) | T53 |  | `docs/backlog/T54-four-horizon-rules-as-guards.md` |
 | T57 | Approve the first set of golden pictures, each known fault noted beside its picture | S | decide | user | T52, F01 | the user: half an hour with the contact sheet, once T52 and F01 are in; until then the golden compare can fail nothing |  |
+| T62 | The far field's standing checks: views at every radius, the frame rate from three rounds, and a count of screen reads on far pixels that may only fall (found by the review) | S | ready | builder (pc) |  |  | `docs/backlog/T62-the-far-fields-standing-checks.md` |
 | T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | ready | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
 | T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
 | T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
@@ -75,12 +76,16 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | F05 | The sea is bent by the world's shape and reaches the true horizon, to 500 m up (the user) | M | done | builder (pc) | F03, T54 |  | `docs/backlog/F05-the-sea-is-bent-by-the-worlds-shape.md` |
 | F06 | The far sea takes its colour from the world, not the screen: the horizon copy removed (the user) | M | done | builder (pc) | F02, F04, F05 |  | `docs/backlog/F06-the-far-sea-is-hazed-by-its-own-distance.md` |
 | F10 | Check: the black gaps in the waves (B192) and the muddy horizon (B239) are gone | S | done | builder (pc) | F06 |  | `docs/backlog/F10-the-black-gaps-and-the-mud-are-gone.md` |
+| F24 | Far clouds reach the horizon by day and night: no black bank over the night sea, no band on the line from 250 m up (found by the review) | M | ready | builder (pc) |  |  | `docs/backlog/F24-far-clouds-reach-the-horizon.md` |
+| F11 | The sea reflects the sky from the sky itself, and at night is never brighter than the sky over it (the user) | M | ready | builder (pc) | F06, F24 |  | `docs/backlog/F11-the-skys-reflection-from-the-sky-itself.md` |
+| F26 | From a height the setting sun keeps its shape: the air reaches the horizon, the sun stays put (found by the review) | S | ready | builder (pc) |  |  | `docs/backlog/F26-the-sun-is-not-moved-by-the-air.md` |
+| F25 | The far haze and the sky are one set of sums, not two copies; storms, rain and near land ask it by bearing (found by the review) | M | ready | builder (pc) |  |  | `docs/backlog/F25-the-far-haze-and-the-sky-share-one-sum.md` |
 | F07 | The far sea's drawing sits apart from the near sea's, each testable alone (the audit) | M | ready | builder (pc) | F06 |  | `docs/backlog/F07-the-far-sea-in-its-own-file.md` |
 | F08 | Boats, players, palms and sails take the same air as the land and sea: one fog law (the audit) | M | ready | builder (pc) | F02 |  | `docs/backlog/F08-one-fog-law-for-near-things.md` |
+| F27 | Boats, players, built things, the bolt and the fog wall bend with the sea (found by the review; F05's unmet line) | M | ready | builder (pc) | F08 |  | `docs/backlog/F27-everything-bends-with-the-sea.md` |
+| F12 | Far islands and storms mirrored in calm water from their own shapes; they lost their reflection when the far plane moved (the user; found by the review) | M | ready | builder (pc) | F11 |  | `docs/backlog/F12-far-islands-reflected-from-their-own-shapes.md` |
 | F09 | Far whitecaps only where a wave is drawn (the user, 0.0.8) | S | ready | builder (pc) | F07 |  | `docs/backlog/F09-far-whitecaps-where-a-wave-is.md` |
 | F23 | From high up the far sea keeps its waves, drawn cheaply as a pattern that follows the real swell and wind, not a smooth smear (the user) | M | ready | builder (pc) | F06, F07 |  | `docs/backlog/F23-the-far-sea-keeps-its-waves-from-high-up.md` |
-| F11 | The sea reflects the sky from the sky itself, and at night is never brighter than the sky over it (the user) | M | ready | builder (pc) | F06 |  | `docs/backlog/F11-the-skys-reflection-from-the-sky-itself.md` |
-| F12 | Far islands and storms reflected from the far field's own shapes (the user) | M | later | builder (pc) | F11 |  |  |
 | F13 | Docks, rafts, players and animals reflected from the world by a small mirrored view, smeared by the waves (the user) | M | later | builder (pc) | F11 |  |  |
 | F14 | The on-screen reflection search taken out; seeing through the water the one screen read left, fenced to near water (the user) | S | later | builder (pc) | F12, F13 |  |  |
 | F15 | One table of distance bands (near, middle, far, sky) and one distance: from the eye, in 3D (the user) | M | later | builder (pc) | F06 |  |  |

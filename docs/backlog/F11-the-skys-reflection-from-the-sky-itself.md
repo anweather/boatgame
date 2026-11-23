@@ -1,6 +1,6 @@
 # F11. The sea reflects the sky from the sky itself, and at night is never brighter than it
 
-**Size:** M · **Milestone:** M1 · **Needs:** F06 · **The user, 2026-11-22** (D20; `docs/studies/audit-2026-11-22/plan.md`, stage 2)
+**Size:** M · **Milestone:** M1 · **Needs:** F06, F24 · **The user, 2026-11-22** (D20; `docs/studies/audit-2026-11-22/plan.md`, stage 2)
 
 ## Goal
 
@@ -15,13 +15,18 @@ direction; and the night sky draws a darker band just over the line than above i
 
 ## Build
 
-1. Find the cause first, with numbers: at midnight, dusk and noon, what the sea just under the line takes as its
-   reflected sky against what the sky draws in the mirrored direction and just over the line. In the log.
+The review (`docs/studies/audit-2026-11-22/review-batch2.md`, finding 2) found the night fault is mostly the sky's far clouds (F24, which this
+needs), and that the sea (28, 31, 34 of 255) is brighter than even the clearest night sky in red: it has light
+beyond its reflection of the sky, and which term was not measured.
+
+1. Find the cause first, with numbers: at midnight, dusk and noon, each term of the far sea's colour just under the
+   line (the reflected sky, the light from within the water, foam, glitter, the haze) against what the sky draws in
+   the mirrored direction. In the log, with the term that carries the excess named.
 2. The sea's reflection of the sky asks the sky itself for the mirrored direction (the sky's own sums or a picture
    of the sky made from them, clouds, sun, moon and stars in it), roughened by the waves. No read of the screen.
-3. The night sky has no darker band just over the horizon than the sky above it, unless the air's haze puts one
-   there by day and night alike.
-4. Near the horizon the reflected light can never exceed the light of the sky it reflects.
+3. Every other term of the sea's colour is lit by the sky and the sun as they are at that hour, so that with no sun,
+   moon or lightning the sea cannot be brighter than the sky it lies under. By mending the term at fault, not by a
+   clamp on the sum: a clamp would pass the rule with the cause left in.
 
 ## Done when
 
