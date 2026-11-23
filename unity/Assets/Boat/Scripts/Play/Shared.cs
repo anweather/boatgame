@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public interface ISession
+public interface ISharedWorld
 {
     bool Joined { get; }
     bool Together { get; }
@@ -31,7 +31,7 @@ public interface ISession
     void Deed(int deed, float hour, Vector2 place);
 }
 
-public sealed class Alone : ISession
+public sealed class Alone : ISharedWorld
 {
     public static readonly Alone Here = new();
 
@@ -66,9 +66,9 @@ public sealed class Alone : ISession
 
 public static class Shared
 {
-    static ISession session;
+    static ISharedWorld session;
 
-    public static ISession Send
+    public static ISharedWorld Send
     {
         get => Crews.Alive(session) ? session : Alone.Here;
         set => session = value;

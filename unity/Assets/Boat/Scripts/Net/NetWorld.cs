@@ -17,7 +17,7 @@ public struct HostClock : INetworkSerializeByMemcpy, System.IEquatable<HostClock
     public bool Equals(HostClock o) => now == o.now && server == o.server && times == o.times;
 }
 
-public class NetWorld : NetworkBehaviour, ISession
+public class NetWorld : NetworkBehaviour, ISharedWorld
 {
     const string TheHost = "the host";
 
