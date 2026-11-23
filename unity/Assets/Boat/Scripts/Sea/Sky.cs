@@ -101,6 +101,8 @@ public partial class Sky : MonoBehaviour
 
     public double Days => Pace.Settings.Days(GameClock.World, Shift);
 
+    public Vector2 PlaceHere => placeHere;
+
     /// <summary>Puts the hour by hand, and it stands there (a tool's view).</summary>
     public void SetHour(float h)
     {
