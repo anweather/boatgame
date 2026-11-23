@@ -9637,3 +9637,31 @@ entry is in `docs/backlog/README.md`.
 - Not proved: the audit's hz-18.5-fog (a flat band in dusk fog, kept only as numbers in `clean-74.json`) was not
   measured again: its picture is not on this machine. The test still judges its kept numbers.
 - Checks: `node --test "tools/**/*.test.mjs"`, lint. Tools only: no layer touched.
+
+## The far field on the Mac (2026-11-22, a check: a report, the Mac)
+
+- Did: built the tip (1d7f1042) on the Mac (Metal), took the horizon set from that build twice (`node tools/views.mjs
+  tools/horizon-views.txt <folder>`: 86 views, 158 pictures, 362 s; a second take by `horizon-rules.mjs`'s own take),
+  judged both by the five horizon rules (`node tools/guards/horizon-rules.mjs --from <take>`) and took the golden views
+  from the same build. Nothing changed in a shader.
+- **Upright on Metal, seen:** every picture has the sky at the top and the sea at the bottom, and the horizon where
+  `pictures.json` puts it (`pictures/mac-far-field/hz-1200-fair-upright.jpg`; the whole take,
+  `sheet-mac.jpg`). `ViewTaker` turns the frame by `SystemInfo.graphicsUVStartsAtTop` (true on Metal), so the
+  review's inference holds.
+- **The Mac against the PC's known list (`tools/guards/horizon-known.txt`):** black 72 views judged, 1 over (known:
+  hz-0530-grey 0.041); haze 67 judged, 10 over, all 10 known (the night seas 16 to 31, hz-0530-storm 6.5); near 9
+  judged, none over (worst d0-near-figure-noon 3.6 of 16); block 72 judged, 4 over, all known (the four under-sea
+  views); **flat 83 judged, 11 over, 10 known and one new: d0-alt-500m-level 8.33 (limit 8)** in both Mac takes,
+  where the PC's F06 take read it 7.25. Its picture and heat map: `pictures/mac-far-field/d0-alt-500m-level.jpg`,
+  `d0-alt-500m-level-flat-heat.jpg`: a small smooth patch at the right edge just under the line, the far sea at
+  detail 0 from 500 m, the same kind as the known d0-alt-250m-level (12.2 on the Mac, T62's). No known view passes
+  on the Mac. The table: `pictures/mac-far-field/table-mac.md`.
+- **Two Mac takes agree:** every view on the same side of every limit; the numbers within the clouds' noise
+  (hz-0530-storm's haze 6.5 and 7.6, d0-alt-250m-level 12.2 and 12.5, d0-alt-500m-level 8.33 both).
+- **The golden views:** `node tools/golden.mjs take` from the Mac's build: all 24 taken (97 s), `compare`: 24 NOT
+  APPROVED, 0 moved (`docs/golden/` has no approved picture yet, T57), so nothing could be compared; `golden.py` runs
+  on the Mac's python3 (Pillow alone).
+- Not proved: the PC's own numbers for d0-alt-500m-level on today's tip (F06's 7.25 is from before T60 and T61); whether
+  8.33 is the Mac's GPU or the clouds before it (T62 names the clouds for d0-alt-250m-level).
+- For the curator: d0-alt-500m-level fails "never untextured" on the Mac only, by 0.33 square degrees; a line in
+  `horizon-known.txt` or T62's scope.
