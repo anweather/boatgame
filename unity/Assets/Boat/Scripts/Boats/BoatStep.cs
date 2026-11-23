@@ -52,6 +52,7 @@ public sealed class BoatStep
             Sails[m] = new Sail(d);
             Sails[m].area = sailArea / Sails.Length;
             Sails[m].forward = d.mastForward + MastOffset(d, m);
+            Sails[m].drivesAlong = d.masts > 1;
         }
         Sail = Sails[0];
         MastStrength = d.MastStrength;

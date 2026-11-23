@@ -19,13 +19,13 @@ public class PolarProbe : MonoBehaviour
 
     static readonly float[] Angles = { 40f, 55f, 70f, 90f, 115f, 140f, 165f, 180f };
 
-    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f, int pair = 0, bool outrigger = false, bool woven = false, bool tow = false, int masts = 0)
+    public static void Begin(BoatDesign design, float seconds = 60f, float rowing = 0f, float timeScale = 4f, float sail = 1f, int pair = 0, bool outrigger = false, bool woven = false, bool tow = false, int masts = 0, int sails = 0, bool free = false)
     {
         var go = new GameObject("Polar probe");
-        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail, outrigger ? 2 : pair, outrigger, woven, tow, masts));
+        go.AddComponent<PolarProbe>().StartCoroutine(Run(go, design, seconds, rowing, timeScale, sail, outrigger ? 2 : pair, outrigger, woven, tow, masts, sails, free));
     }
 
-    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail, int pair, bool outrigger, bool woven, bool tow, int masts)
+    static IEnumerator Run(GameObject host, BoatDesign design, float seconds, float rowing, float timeScale, float sail, int pair, bool outrigger, bool woven, bool tow, int masts, int sails, bool free)
     {
         Running = true;
         Report = "";
@@ -61,8 +61,10 @@ public class PolarProbe : MonoBehaviour
             var pilot = b.gameObject.AddComponent<Autopilot>();
             pilot.offWind = Angles[i];
             pilot.row = rowing;
+            pilot.steers = !free;
             b.SetSails(sail);
             for (int m = masts; masts > 0 && m < b.MastCount; m++) b.SailOf(m).set = 0f;
+            for (int m = 0; sails > 0 && m < b.MastCount; m++) b.SailOf(m).set = (sails >> m & 1) != 0 ? sail : 0f;
             boats.Add(b);
             if (tow && things != null)
             {
@@ -135,12 +137,14 @@ public class PolarProbe : MonoBehaviour
 
         var r = new StringBuilder();
         r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}{(woven ? $", the woven sail ({design.sailArea * Boat.WovenSailShare:0} m2)" : "")}{(tow ? $", towing a timber log ({Haul.TimberLength:0} m, {Haul.TimberMass:0} kg)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}{(masts > 0 ? $" on {masts} of its masts" : "")}\n");
-        r.Append("off wind | knots | heel | leeway | upwind kn | off course | most water | mast strain | beam strain\n");
+        r.Append("off wind | knots | heel | leeway | upwind kn | off course | most water | mast strain | beam strain" + (free ? $" | heading drift over {seconds:0} s, the helm left centred" : "") + "\n");
         for (int i = 0; i < boats.Count; i++)
         {
             float kn = speed[i] / n * 1.94384f;
             r.Append($"{Angles[i],7:0}° | {kn,5:0.0} | {heel[i] / n,3:0}° | {leeway[i] / n,5:0}° | {made[i] * 1.94384f,6:0.0} | {off[i] / n,4:0}° | {water[i],5:P0}{(boats[i].Bilge.Swamped ? " swamped" : "")} | {mast[i],4:P0}{(Broken(boats[i]) ? " broke" : "")} | ");
-            r.Append(pair > 0 ? $"{beam[i],4:P0}{(boats[i].Beams.Count < beamsAtStart[i] ? $" {beamsAtStart[i] - boats[i].Beams.Count} snapped" : "")}\n" : "-\n");
+            r.Append(pair > 0 ? $"{beam[i],4:P0}{(boats[i].Beams.Count < beamsAtStart[i] ? $" {beamsAtStart[i] - boats[i].Beams.Count} snapped" : "")}" : "-");
+            if (free) r.Append($" | {Mathf.Abs(Mathf.DeltaAngle(Vector3.SignedAngle(from, Vector3.ProjectOnPlane(boats[i].transform.forward, Vector3.up), Vector3.up), Angles[i])),5:0.0}°");
+            r.Append("\n");
             foreach (var c in new List<Boat>(boats[i].Craft)) if (c != boats[i]) Object.Destroy(c.gameObject);
             Object.Destroy(boats[i].gameObject);
         }

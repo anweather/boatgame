@@ -19,6 +19,7 @@ public class Sail
     const float AirDensity = 1.225f;
 
     public float area, height, forward;
+    public bool drivesAlong;
     public float minBoom, maxBoom, normalCoefficient;
     public const float TackBy = 12f;
 
@@ -120,7 +121,7 @@ public class Sail
         float q = 0.5f * AirDensity * local.sqrMagnitude;
         Vector3 pushLocal = normal * (q * area * set * cn) + w * (q * area * set * 0.05f);
         Force = body.TransformDirection(pushLocal);
-        body.AddForceAtPosition(Force, at);
+        body.AddForceAtPosition(drivesAlong ? body.TransformDirection(new Vector3(0f, 0f, pushLocal.z)) : Force, at);
     }
 }
 
