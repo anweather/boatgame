@@ -10054,3 +10054,96 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - B145 (the Mac): a far boat rides the host's sea, not its own (B271). B67 waits on the user (B272).
 - The PC's first night builder was cut off by a server error with T62, T51, T64, R02 and R03 committed and not pushed; a second builder finishes the batch.
 
+
+## The Mac's batch 7: R13, R14, R12, R10 done (2026-11-23)
+
+- Taken on the curator's word: the four rows set `doing` by id, `by mac` (f21ab253), and pushed before any work.
+- The tip at the start: f21ab253; the baseline from it on this Mac: the quick run ab5bf6d60cc0 (the kept answer to
+  the bit), the golden views (24, taken from the build), two players (`net.mjs 30`: boats at most 0.66 m apart,
+  agree), the `body` and `hands` guards (0.021 m, 0.052 m). Each task its own commit, stacked in the order given;
+  the new files' metas in one commit at the head.
+- The batch's regression test on the stack of four (`layers.mjs`: near and shared): lint no errors, 154 old reaches,
+  0 new; compile; the Editor's tests 28 classes, all passed (`ClockAsksTests` 5, `AskedSoundsTests` 2,
+  `SettingsTests` 3); the tools' tests 165 passed; `dotnet test core` 536 of 537, the one failure
+  `CheapOnTheWorkerThread` (400.6 ms against 400, the known timing test; not run again); the quick run
+  ab5bf6d60cc0, the tip's to the bit, every line the same but the slowest frames and the commit; the golden views 24
+  of 24 within their limits against the tip's take, 0 moved (`docs/golden/` holds no approved picture on this tip,
+  so none was compared against one); two players agree (boats at most 0.52 m); the guards `body` 0 m, `hands`
+  0.052 m, `bell` 0 checks not met, all passing (`body` is Play mode in real time and moves run to run).
+  How long: compile and the Editor's tests 1 min, the quick run 12 min (it is 11 on this Mac, not the 2 the table
+  says), the golden take 2 min, two players 0.6 min, three guards 4 min, third person 1 min, core 4 min: 24 min.
+- Module map: 187 lines in `tools/modules-known.txt` before, 154 left in the code after (33 off, per task below);
+  `modules-known.txt` not edited (the curator's). The map (`tools/modules.txt`) was changed for the four new or
+  moved world files: `Scripts/Play/Settings.cs` from menu to world, rows added for `Scripts/Play/SettingsApplied.cs`
+  (menu), `Scripts/Sound/Sounds.cs` (world) and `Scripts/Play/Crews.cs` (world): the specs put these faces in the
+  world's module, which holds files by row only. For the curator to keep or move.
+- Not run (after the merge, the nightly's): the full run, the horizon set (no far or sky layer touched), the core's
+  long set, every other guard, three players.
+
+## R13 The clock's speed has one owner (2026-11-23, Done, the Mac)
+- Did: `GameClock` owns its speed, its `Ahead` and its source: a module asks with a name and a rank
+  (`GameClock.Rank`: the network's over the menu's over a measurer's) and gives it up (`AskSpeed`/`GiveUpSpeed`,
+  `AskAhead`/`GiveUpAhead`, `AskSource`/`GiveUpSource`); the highest rank's ask stands, of one rank the latest. A
+  crew member's machine asks the host's speed and `Ahead` as the network and gives them up on leaving; F5 and the
+  Debug page ask as the menu (`Faster`, `SpeedNormal`); the bench, the views and the tools' scripts as measurers. A
+  one-off move of the world's time (a save loaded, a test's hours on) is `MoveAhead`, `MoveAheadTo`, `MoveWorldTo`.
+  An `Ahead` given up leaves the world's time where it stood. The Debug page's time row says who holds the speed
+  ("Time x3, the menu's"; as before when nobody asks).
+- Proved: writers of `GameClock.Speed`, `Ahead` and `Source` outside the clock (`grep -rnE
+  "GameClock\.(Speed|Ahead|Source)\s*([-+*/]?=[^=]|\+\+|--)" unity/Assets core tools`): 29 before (21 in the game,
+  8 in `tools/*.cs`), 0 after. `ClockAsksTests`: two askers, the higher wins, giving up restores the other; of one
+  rank the latest; the clock's speed the standing ask; an `Ahead` given up never jumps back; an asked source over the
+  clock's own. Nothing seen or heard changed: the batch's quick run, golden views, two players.
+- Behaviour kept on purpose, said: `NetSession`'s warp test still hurries by `Faster` four times (only its reset line
+  changed, to keep clear of the PC's test registration there). After leaving a session, a speed the joiner asked by
+  F5 while joined now stands (before, the host's 1 was left until F5 was pressed again).
+- Layers: the batch's. Module map: 0 lines off (the clock is the world's; its writers were allowed uses, not reaches).
+- Not done: `Sky.driveSea`, `Colony.hourStandsStill` (not in this task).
+
+## R14 The player's settings are a plain value low in the map (2026-11-23, Done, the Mac)
+- Did: `Settings` (`Scripts/Play/Settings.cs`) is the world's module: the plain values and what loads, saves and
+  resets them, with nothing of the drawing. Pushing them to where they act (the listener's volume, the screen, the
+  picture's scale, the clouds' detail) moved whole to the menu's `SettingsApplied.Apply` (`SettingsApplied.cs`),
+  called by `PauseMenu` and the views. Every reader unchanged.
+- Proved: reaches to the menu for `Settings` in `modules-known.txt`: 5 lines (18 uses: `Pace.cs` 9, `NetVoice.cs` 3,
+  `Sailor.cs` 3, `DeviceIntent.cs` 2, `Voices.cs` 1) before, 0 after. A setting changed in the menu, saved, read back:
+  `node tools/third-person.mjs --only village`: "the menu's row kept: 1 in the settings, read back as third person
+  True" (`Settings.Load` from PlayerPrefs, as a start does; not a build restarted). Nothing seen or heard changed.
+- Not done: `SaveGame.cs`'s `PaceSettings` (save>sky, 4 uses): the pace's settings are the sky's, and moving
+  `PaceSettings.cs` lower would make its weather kinds reaches; for the curator. The `Settings.cs` header comment
+  still says "pushed by Apply": a changed comment line fails the lint, so it was left.
+
+## R12 A sound is asked of the sound module, not built by the land and boat code (2026-11-23, Done, the Mac)
+- Did: `Sounds` (`Scripts/Sound/Sounds.cs`, the world's module): one plain call, `Sounds.Once(name, at, volume,
+  pitch, near, far)`, and the hurry's `Sounds.Lifted`. The sound module answers (`AskedSounds`, registered at load in
+  a build and in the Editor): each name's recipe, moved whole with its seed, and its voice group (`Bell: rung`,
+  `Bell: flat`, `Gong`, `Offering`, `Calm stone`, `Peg: knock`), the clip made once at the first ask. The dock's bell,
+  the world's switches and the boat's peg ask it; `Hurrying` lifts through it.
+- Proved: reaches between the sound and the land, boats and player in `modules-known.txt`: 10 lines (38 uses) before,
+  0 after. The sounds' levels: the quick run's sound line of every scene the same to the bit (its hash), the `bell`
+  guard passing (0 of its checks unmet); `AskedSoundsTests` (each asked name made, its length, its group, made once).
+  No separate sound guard exists for B05's levels: the scripted run's sound lines are them.
+- Not done: "held" sounds (no caller in the land or boats wants one), and item 2, the land told to the sound module
+  through a registered list: the 8 uses are allowed (the map lets sound use land), so no line comes off the list,
+  and they place the surf B67 found misplaced (B272, the user's). Thunder (`Lightning`, the sky's) still plays
+  through `Voices`.
+- Not proved: the switches' sounds heard by a second player (`net.mjs ... switches`, the `switches` guard): not run.
+
+## R10 The boats and the land ask a crew interface, not the player's own class (2026-11-23, Done, the Mac)
+- Did: the boats and part of the land ask faces the player and the network's sailor are: `ICrewMember` (`Seated`,
+  in `ICrew.cs`), `IBoards` (`Board(Boat)`), and `Crews` (`Scripts/Play/Crews.cs`, the world's module, so the land
+  may ask it): `Crews.Here`, the player on this machine (`IHere`, set with `Sailor.Mine`), and `Crews.Shared`, the
+  networked sailors (`IShared`, kept beside `NetSailor.All`); `Crews.Alive` keeps Unity's null. `Handle.HeldBy` is an
+  `ICrew`. The plain sums a boat shares with the player moved to `CrewSums` (in the core): the kneeling height, the
+  deck's floor (`Boat.Floor`), the hands behind a hurried world, a line's cut through a sail's grid; `Rest`, `Hurry`,
+  `ThirdPerson` and `Sailor.Floor` give them from there. `Helm.BestSheet` became the sail's own `BestSheet`.
+- Proved: reaches from the boats to the player and the network's sailor: 11 lines before, 0 after (`Boat.cs` Helm,
+  Hurry, NetSailor, Rest, Sailor, ThirdPerson; `CrewStub` Rest; `Handle` Sailor; `OwnRafts` Sailor, NetSailor;
+  `SailSeeThrough` Sailor). From the land: 17 lines before, 10 after (off: `DockBell`, `WorldSwitch`, `Tow` Sailor;
+  `Footprints`, `SandPatch` Sailor and NetSailor; left: `Castaway`, `LooseThings`, `Sandcastles`, `VillageMast`,
+  `WashUp`). `node tools/modules.mjs`: no new reach. Nothing seen or heard changed: the quick run to the bit, the
+  golden views, two players (0.52 m), `body` and `hands`.
+- Not done, for the curator: the five land files left ask more of the player than a face should carry today (the
+  weariness and sinking set by `WashUp`, a carried thing in each hand and the mast's holder's eyes, the castaway's
+  start): their own task.
+- Layers: the batch's.
