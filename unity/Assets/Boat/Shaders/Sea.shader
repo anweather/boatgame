@@ -103,6 +103,7 @@ Shader "Boat/Sea"
             float _SeaSpeedBy7[7], _SeaFoldBy7[7]; // the wind's speed, and the Jacobian crests break under, at each strength
             float4 _SeaFoamRect; // its corner from the sea mesh's place (x, z); 1 / its side; 1 when there is one
             float _SeaDetailKept[10]; // the share of the small waves' slope variance left in each smaller copy of the texture
+            float _SeaTerm;
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
             float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
             float _SeaGusts; // how gusty the wind is, 0 to 1
@@ -530,8 +531,11 @@ Shader "Boat/Sea"
                 float mirrorMost = lerp(GlassMirrorMost, NightMirrorMost, night);
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
+                half3 termWater = color * (1.0 - mirrorShare), termSky = sky * mirrorShare, termSkyAll = sky;
                 color = lerp(color, sky, mirrorShare);
                 color += points;
+                half3 termPoints = points;
+                half3 beforeGlint = color;
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
                 float d = nh * nh * (mss - 1.0) + 1.0;
@@ -545,6 +549,7 @@ Shader "Boat/Sea"
                 // than their share of the sun's light alone), not as the water tinted by a dim sun.
                 float wideness = saturate((alpha - 0.12) / 0.2);
                 half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness);
+                half3 termGlint = 0.0;
                 color += glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
 
                 // A fire's light on the water: its glitter, as the sun's is, drawn out toward the eye by the
@@ -661,7 +666,14 @@ Shader "Boat/Sea"
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
+                half3 foamLight = _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash);
                 half3 drawn = AiredToward(color, p);
+                [branch] if (_SeaTerm > 0.5)
+                {
+                    int k = (int)round(_SeaTerm);
+                    half3 t = k == 1 ? termWater : k == 2 ? termSky : k == 3 ? termSkyAll : k == 4 ? foamLight * foam : k == 5 ? color : k == 6 ? drawn - color : k == 7 ? half3(mirrorShare, mirrorShare, mirrorShare) : k == 8 ? color - beforeGlint - foamLight * foam : drawn;
+                    return half4(saturate(t), 1.0);
+                }
                 return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }
             ENDHLSL

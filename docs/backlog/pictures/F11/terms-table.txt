@@ -1,0 +1,32 @@
+hz-0000-fair   before the air       sky over the line   28.4  sea under it   30.8  sky 10 up   28.1
+hz-0000-fair   drawn                sky over the line   28.4  sea under it   30.8  sky 10 up   28.1
+hz-0000-fair   foam x its light     sky over the line   28.4  sea under it    0.2  sky 10 up   28.1
+hz-0000-fair   mirror share x255    sky over the line   28.4  sea under it  126.0  sky 10 up   28.2
+hz-0000-fair   sky mirrored (all)   sky over the line   28.4  sea under it   63.2  sky 10 up   28.1
+hz-0000-fair   sky x mirror         sky over the line   28.4  sea under it   26.0  sky 10 up   28.1
+hz-0000-fair   the air added        sky over the line   28.4  sea under it    0.0  sky 10 up   28.1
+hz-0000-fair   water x (1-mirror)   sky over the line   28.3  sea under it    7.4  sky 10 up   28.1
+hz-0000-fog    before the air       sky over the line   28.7  sea under it   30.8  sky 10 up   28.2
+hz-0000-fog    drawn                sky over the line   28.7  sea under it   30.8  sky 10 up   28.2
+hz-0000-fog    foam x its light     sky over the line   28.7  sea under it    1.0  sky 10 up   28.3
+hz-0000-fog    mirror share x255    sky over the line   28.7  sea under it  126.0  sky 10 up   28.1
+hz-0000-fog    sky mirrored (all)   sky over the line   28.7  sea under it   63.1  sky 10 up   28.2
+hz-0000-fog    sky x mirror         sky over the line   28.7  sea under it   25.7  sky 10 up   28.2
+hz-0000-fog    the air added        sky over the line   28.7  sea under it    0.0  sky 10 up   28.2
+hz-0000-fog    water x (1-mirror)   sky over the line   28.7  sea under it    7.4  sky 10 up   28.2
+hz-1200-fair   before the air       sky over the line  227.0  sea under it  117.8  sky 10 up  196.4
+hz-1200-fair   drawn                sky over the line  227.0  sea under it  118.1  sky 10 up  196.4
+hz-1200-fair   foam x its light     sky over the line  227.1  sea under it   15.5  sky 10 up  196.4
+hz-1200-fair   mirror share x255    sky over the line  227.2  sea under it  123.4  sky 10 up  196.3
+hz-1200-fair   sky mirrored (all)   sky over the line  227.0  sea under it  178.1  sky 10 up  196.3
+hz-1200-fair   sky x mirror         sky over the line  227.1  sea under it   83.8  sky 10 up  196.3
+hz-1200-fair   the air added        sky over the line  227.0  sea under it    2.6  sky 10 up  196.4
+hz-1200-fair   water x (1-mirror)   sky over the line  227.0  sea under it   55.7  sky 10 up  196.3
+hz-1754-fair   before the air       sky over the line  160.4  sea under it   56.5  sky 10 up  174.5
+hz-1754-fair   drawn                sky over the line  160.5  sea under it   56.9  sky 10 up  174.5
+hz-1754-fair   foam x its light     sky over the line  160.5  sea under it    4.3  sky 10 up  174.7
+hz-1754-fair   mirror share x255    sky over the line  160.4  sea under it  122.1  sky 10 up  174.7
+hz-1754-fair   sky mirrored (all)   sky over the line  160.4  sea under it  109.5  sky 10 up  174.5
+hz-1754-fair   sky x mirror         sky over the line  160.5  sea under it   48.2  sky 10 up  174.5
+hz-1754-fair   the air added        sky over the line  160.4  sea under it    1.5  sky 10 up  174.7
+hz-1754-fair   water x (1-mirror)   sky over the line  160.4  sea under it   15.9  sky 10 up  174.6
