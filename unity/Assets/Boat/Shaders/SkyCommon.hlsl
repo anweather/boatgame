@@ -215,9 +215,10 @@ static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36), LowSunDisc = float3(
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
-    float3 col = AirSky(d, sun, through) * _SkyExposure * _SunColor;
+    float3 air = OverTheHorizon(d);
+    float3 col = AirSky(air, sun, through) * _SkyExposure * _SunColor;
     float low = 1.0 - saturate(sun.y / SunLowFrom);
-    float nu = saturate(dot(d, sun));
+    float nu = saturate(dot(air, sun));
     col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
     float edge = lerp(0.99955, SunLowEdge, low);
     float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;

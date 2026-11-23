@@ -157,7 +157,7 @@ Shader "Boat/Sky"
                 float breaks = SunBreaksThrough(sun);
                 float open = breaks * TowardSunLobe(d, sun) * (1.0 - beyond);
                 float shut = 1.0 - open;
-                float3 atmos = Atmosphere(OverTheHorizon(d), sun, _SunDisc);
+                float3 atmos = Atmosphere(d, sun, _SunDisc);
                 float3 air = ShadedByDeck(atmos, under * shut);
                 float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, Night(d, air, 1.0))) * lerp(1.0, 0.55, gloom * shut), DeckGrey(atmos), deck * shut);
                 float4 c;
