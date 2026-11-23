@@ -145,9 +145,9 @@ public static class DebugMenu
             Add(string.Format(inv, "Pace: the host's, a day {0:0.##} min", p.dayMinutes));
             return;
         }
-        Pair(string.Format(inv, "A day {0:0.##} min", p.dayMinutes), q => { q.dayMinutes = HelmHud.Along(HelmHud.DayMinutes, q.dayMinutes, -1); return q; }, q => { q.dayMinutes = HelmHud.Along(HelmHud.DayMinutes, q.dayMinutes, 1); return q; });
+        Pair(string.Format(inv, "A day {0:0.##} min", p.dayMinutes), q => { q.dayMinutes = PanelRows.Along(PanelRows.DayMinutes, q.dayMinutes, -1); return q; }, q => { q.dayMinutes = PanelRows.Along(PanelRows.DayMinutes, q.dayMinutes, 1); return q; });
         Pair(string.Format(inv, "The day begins {0:0.#} h", p.startHour), q => { q.startHour -= 1f; return q; }, q => { q.startHour += 1f; return q; });
-        Pair(string.Format(inv, "Weather x{0:0.##}", p.weatherPace), q => { q.weatherPace = HelmHud.Along(HelmHud.WeatherPaces, q.weatherPace, -1); return q; }, q => { q.weatherPace = HelmHud.Along(HelmHud.WeatherPaces, q.weatherPace, 1); return q; });
+        Pair(string.Format(inv, "Weather x{0:0.##}", p.weatherPace), q => { q.weatherPace = PanelRows.Along(PanelRows.WeatherPaces, q.weatherPace, -1); return q; }, q => { q.weatherPace = PanelRows.Along(PanelRows.WeatherPaces, q.weatherPace, 1); return q; });
         Pair(string.Format(inv, "Weather from {0:0.#} min", p.weatherStart / 60.0), q => { q.weatherStart -= 600.0; return q; }, q => { q.weatherStart += 600.0; return q; });
         foreach (var kind in WeatherKinds.All)
             foreach (var s in kind.Settings)

@@ -5,6 +5,9 @@ using UnityEngine;
 // A test of hauling timber with two players (B152; tools/net.mjs <folder> 300 local haul), on both copies (-net-test-haul; NetSession adds it). Both begin aboard the raft; the host lays it off the forest island's landing. The host takes a timber log's lower end and the joiner its upper end, and the two carry it down the logs' slope into the cove's water and let it go; the host lays the raft by it, ties it astern and sails 500 m on the autopilot with the joiner aboard, then jumps the raft off the village's beach; the joiner swims to the log, casts it off by taking it and drags it ashore at the village alone. Twice a second of the shared clock each copy logs a NET HAUL line: the log's state, its holders and its place, the raft's place and this player's pace.
 public class NetHaulTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetHaulTest>("-net-test-haul");
+
     const int Log = Haul.FirstTimber;
 
     double nextLog;

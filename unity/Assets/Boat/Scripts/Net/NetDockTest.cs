@@ -6,6 +6,9 @@ using UnityEngine;
 
 public class NetDockTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetDockTest>("-net-test-dock");
+
     public const float FirstStrike = 12f, SecondStrike = 16f, Boards = 22f, Tows = 42f, Pictured = 26f, StrikesAgain = 44f, BoardsAgain = 50f, Counted = 58f;
 
     double nextLog;

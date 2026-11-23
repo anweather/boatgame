@@ -5,6 +5,9 @@ using UnityEngine;
 // A test of jumping between the dock and the raft with two players (B79; tools/net.mjs <folder> 70 local jump), on both copies (-net-test-jump; NetSession adds it). Both begin aboard the raft; once the joiner is in, the host lays the raft alongside the dock's head and ties it, and stands still. The joiner jumps from the raft's edge onto the dock, then from the dock's edge back onto the raft, and logs where it came down each time. Twice a second of the shared clock each copy logs a NET JUMP line: where it has the joiner (on the raft, ashore, in the water) and its feet in the world.
 public class NetJumpTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetJumpTest>("-net-test-jump");
+
     float stepAt;
     double nextLog;
     int step;
