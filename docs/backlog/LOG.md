@@ -11435,3 +11435,6 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
     in front), and the ship's 22 m pile drew one 225 m tall; the pile is a kit beam now. A land task.
   - The ship sails 2.2 knots across the wind under two sails in the two-player test (B283's in hand).
   - The nightly's 09:47 run: its frame rate failed with every view down (this clone's checks and builds beside it).
+
+## B283, the curator's ruling (2026-11-23)
+- Accepted (`origin/task/B283-the-ships-speed-across-the-wind`, 7ac262ad): the ship is unchanged; most of the 1.4 knots was the measure (a 143 t ship still gathering way after 5 minutes, and a short measure that moves 0.3 to 0.5 knots between like runs). On the longer measure she makes 9.1, 9.0 and 7.7 knots against the plan's 9.4, 8.8 and 7.6, and the speed test now judges her against the plan's numbers written in the plan. The PC's builder merges it.
