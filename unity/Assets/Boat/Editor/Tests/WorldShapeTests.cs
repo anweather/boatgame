@@ -122,12 +122,14 @@ public class WorldShapeTests
         var read = PaceSettings.FromJson(without, PaceSettings.Default, out _);
         Assert.AreEqual(WorldShapes.NewGameKm, read[WorldShapes.RadiusKm], "a pace.json from before the dial: a new game's");
         var format = new SaveJson();
-        var save = new SaveGame { version = SaveGame.Version, pace = PaceSettings.Default };
+        var save = new SaveGame { version = SaveGame.Version, pace = PaceSettings.Default.Record, weather = PaceSettings.Default.Kept() };
         string written = format.Write(save);
-        Assert.AreEqual(WorldShapes.NewGameKm, SaveGame.Parse(written, format, out _).pace[WorldShapes.RadiusKm], "a new game's save keeps 2,000 km");
+        var made = SaveGame.Parse(written, format, out _);
+        Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Of(made.pace, made.weather)[WorldShapes.RadiusKm], "a new game's save keeps 2,000 km");
         var before = written.Replace("worldRadiusKm", "aSettingNotYetMade");
         Assert.IsFalse(before.Contains("worldRadiusKm"));
-        Assert.AreEqual(WorldShapes.EarthKm, SaveGame.Parse(before, format, out string problem).pace[WorldShapes.RadiusKm], "a save from before the dial keeps the earth's: " + problem);
+        var older = SaveGame.Parse(before, format, out string problem);
+        Assert.AreEqual(WorldShapes.EarthKm, PaceSettings.Of(older.pace, older.weather)[WorldShapes.RadiusKm], "a save from before the dial keeps the earth's: " + problem);
         var flat = PaceSettings.Default;
         flat[WorldShapes.RadiusKm] = 0f;
         Assert.AreEqual(0f, PaceSettings.FromJson(flat.ToJson(), PaceSettings.Default, out _)[WorldShapes.RadiusKm], "flat kept in pace.json");

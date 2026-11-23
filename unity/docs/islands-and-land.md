@@ -222,7 +222,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   20, 38 (the map's own sphere, 240 km round), 60, 100, 200, 300, 600, 1,000, 2,000, 4,000, 6,371, 20,000. Set in
   `pace.json`, by `-world-radius-km <km>`, live on the debug panel's storms row (`world 600 km`, `world flat`), and
   kept in a save. A `pace.json` without the dial reads a new game's 2,000 km; a save without it (from before B181, its storms
-  given) keeps the earth's 6,371 km (`SaveGame.Upgraded`); a save from before there was a pace at all takes the
+  given) keeps the earth's 6,371 km (`PaceSettings.Of`, R16: the save keeps the pace as a plain `PaceRecord` and its dials by name, and the sky makes its pace from them); a save from before there was a pace at all takes the
   world's own, as its storms do. `Reach.Horizon` and so every reach that follows
   from it (`OverHorizon`, `SeenTo`, `LooksTo`, `Wanted`: the far shapes' reach, B168) read it; `AirInPlay` writes
   `_WorldShape` (1/R, the clouds' shell, set) each frame and `Air.hlsl` (`WorldBend`, `WorldShell`, `EarthBent`,

@@ -240,5 +240,86 @@
   "loose": 1,
   "without": null,
   "outline": null
+ },
+ {
+  "name": "t71-hz-0000-storm",
+  "view": "hz-0000-storm",
+  "file": "t71-hz-0000-storm.png",
+  "hour": 0,
+  "fov": 60,
+  "pitch": 0,
+  "eye": 1.7,
+  "sun": -0.966,
+  "world": 2000,
+  "rows": [
+   0.5016,
+   0.5011,
+   0.5016
+  ],
+  "sunAt": [
+   0.5,
+   3.732
+  ],
+  "under": 0.0,
+  "layer": "all",
+  "with": "-",
+  "high": false,
+  "flown": false,
+  "loose": 1.6,
+  "without": null,
+  "outline": null
+ },
+ {
+  "name": "t71-hz-2000-storm",
+  "view": "hz-2000-storm",
+  "file": "t71-hz-2000-storm.png",
+  "hour": 20,
+  "fov": 60,
+  "pitch": 0,
+  "eye": 1.7,
+  "sun": -0.483,
+  "world": 2000,
+  "rows": [
+   0.5016,
+   0.5011,
+   0.5016
+  ],
+  "sunAt": [
+   -2.76,
+   3.7321
+  ],
+  "under": 0.0,
+  "layer": "all",
+  "with": "-",
+  "high": false,
+  "flown": false,
+  "loose": 1.6,
+  "without": null,
+  "outline": null
+ },
+ {
+  "name": "t71-hz-1600-storm",
+  "view": "hz-1600-storm",
+  "file": "t71-hz-1600-storm.png",
+  "hour": 16,
+  "fov": 60,
+  "pitch": 0,
+  "eye": 1.7,
+  "sun": 0.483,
+  "world": 2000,
+  "rows": [
+   0.5016,
+   0.5011,
+   0.5016
+  ],
+  "sunAt": null,
+  "under": 0.0,
+  "layer": "all",
+  "with": "-",
+  "high": false,
+  "flown": false,
+  "loose": 1.6,
+  "without": null,
+  "outline": null
  }
 ]

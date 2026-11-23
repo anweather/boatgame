@@ -22,6 +22,8 @@ public class BoatDesign
     public float endSharpness = 1.6f;
     [Tooltip("How much the gunwale rises at the ends.")]
     public float sheer = 0.1f;
+    [Tooltip("A flat stern (a transom): the share of the stern's half-length its narrowing is cut short by; 0 pointed.")]
+    public float transom;
     [Tooltip("A keel fin under the hull: how deep (m, 0 for none) and how much of the length it runs.")]
     public float keelDepth;
     public float keelLength = 0.7f;
@@ -47,6 +49,8 @@ public class BoatDesign
     [Header("Oars")]
     [Tooltip("How much of the water's pressure drag the hull feels (Hull.slips): 1 as its shape has it.")]
     public float slips = 1f;
+    [Tooltip("How much of it the hull feels moving across her line (sideways, and her ends in a turn), when that differs from slips; below 0: as slips.")]
+    public float slipsAcross = -1f;
     [Tooltip("People rowing or paddling.")]
     public int rowers = 2;
     [Tooltip("Average push of one rower (N) at a standstill.")]
@@ -55,6 +59,12 @@ public class BoatDesign
     public float strokeSpeed = 3.2f;
     [Tooltip("Seconds per stroke.")]
     public float strokePeriod = 1.6f;
+    [Tooltip("Oars pulled through the water by their blades (Oars.ApplyBlades): each blade's middle in the hull's frame at still water; none: the crew's push (rowers).")]
+    public Vector3[] oarBlades = new Vector3[0];
+    [Tooltip("Each blade's area (m^2) and height (m).")]
+    public float bladeArea = 0.2f, bladeHigh = 0.5f;
+    [Tooltip("The power one player at a rowing place puts through every oar in the drive (W).")]
+    public float placePower;
 
     [Header("Motor (the sailing test's own)")]
     [Tooltip("The motor's push at a standstill (N); 0 for none.")]
@@ -63,10 +73,25 @@ public class BoatDesign
     public float motorSpeed = 12f;
     [Tooltip("The most the wave-making drag grows to, as a share of the boat's weight: past its hull speed a fast boat climbs onto its bow wave and planes. 0: no limit (a hull that can't).")]
     public float planingDrag;
+    [Tooltip("Her waterline's length (m) where the plan gives it; 0: from her length.")]
+    public float waterline;
+    [Tooltip("The wave-making drag at her hull speed (a Froude number of 0.4) as a share of her weight, rising steeply past it and never capped: a displacement hull that cannot climb onto its bow wave. 0: none.")]
+    public float speedWall;
+    [Tooltip("A many-masted boat's sails lean her (0: they push only along her line; 1: across her as a real sail, at the sail's height and her middle).")]
+    public float sailLean;
+    [Tooltip("Ports in her side, each at its sill in the hull's frame: open and under the sea they let water in.")]
+    public Vector3[] ports = new Vector3[0];
+    [Tooltip("Each port's opening (m^2), and how much of an open port's flow comes in (1 all, 0 none).")]
+    public float portArea, portLeak = 1f;
+    [Tooltip("The ports' lids shut themselves when the sea comes near a sill and open again in an easier sea; off, they stay as a player leaves them.")]
+    public bool portsShutThemselves = true;
+    public float WaterlineLength => waterline > 0f ? waterline : length * (endSharpness > 0f ? 0.9f : 1f);
 
     [Header("Steering")]
     [Tooltip("The rudder or steering oar's area under water (m^2).")]
     public float rudderArea = 0.12f;
+    [Tooltip("The strips of the hull's lateral plane felt as a low wing (Fin): her underwater side and keel; none on a boat whose faces alone hold her.")]
+    public Fin[] fins = new Fin[0];
 
     [Header("Sail")]
     [Tooltip("Sail area (m^2); 0 for none.")]
@@ -77,6 +102,7 @@ public class BoatDesign
     public float mastForward = 0.4f;
     [Tooltip("A square sail can't be trimmed as close to the centreline as a fore-and-aft one, so it can't point as high.")]
     public bool squareSail;
+    public bool levels;
     [Tooltip("The most bending the mast takes at its foot (N m); 0 for a spar sized to its sail: it holds a reefed sail in a gale, or a full one running before it, but not a full one across the wind.")]
     public float mastStrength;
     [Tooltip("Masts in a line along the hull, the sail's area shared among them; the first at mastForward, the others this far fore and aft of it (m).")]
@@ -85,6 +111,8 @@ public class BoatDesign
 
     /// <summary>The sail's push acts this high above the mast's foot (m).</summary>
     public float MastArm => sailHeight + depth * 0.5f;
+    public const float Damping = 0.01f, DampedUpTo = ShipPlan.MassOf247;
+    public float LinearDamping => Damping * Mathf.Min(1f, DampedUpTo / Mathf.Max(mass, 1f));
     public float MastStrength => mastStrength > 0f ? mastStrength : sailArea * MastArm * (squareSail ? 1.15f : 1.3f) * 230f;
 
     public const float WovenSailShare = 1.5f, WovenMastHoldsWind = 36f;
@@ -165,16 +193,11 @@ public class BoatDesign
         sailArea = 45f, sailHeight = 4.5f, mastForward = 0.5f, squareSail = true,
     };
 
-    public static BoatDesign Ship => new()
+    public static BoatDesign Ship => ShipPlan.Lined(new()
     {
         name = "Ship",
-        length = 20f, beam = 5.5f, depth = 1.25f,
-        sectionSquareness = 2.6f, endSharpness = 1.5f, sheer = 0.2f, keelDepth = 1.3f, keelLength = 0.8f,
-        mass = 14000f, centreOfMassHeight = 0.05f,
         slips = 0.1f,
         rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
-        rudderArea = 1.6f,
-        sailArea = 300f, sailHeight = 6f, mastForward = 0.5f, squareSail = true,
-        masts = 3, mastSpread = 6f, planingDrag = 0.008f, deckBelow = 0.45f,
-    };
+        squareSail = true,
+    });
 }

@@ -151,6 +151,14 @@ public class FrameMeter : MonoBehaviour
             cam.fieldOfView = 60f;
             return;
         }
+        if (v.ship && OwnRafts.Instance != null && OwnRafts.Instance.LayShip() is { } ship)
+        {
+            ship.Settle();
+            var eye = ship.transform.TransformPoint(ShipPlan.HelmEye);
+            cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(ship.transform.forward) * Quaternion.Euler(8f, 0f, 0f));
+            cam.fieldOfView = 60f;
+            return;
+        }
         if (v.place != null)
         {
             BenchViews.Place(v.place, sky != null ? sky.seed : 1, out var at, out float yaw, out float pitch);
@@ -290,7 +298,7 @@ public class FrameMeter : MonoBehaviour
         var drew = new StringBuilder();
         foreach (var v in BenchViews.All)
         {
-            if (only != null ? !only.Contains("," + v.name + ",") : v.arrive != null) continue;
+            if (only != null ? !only.Contains("," + v.name + ",") : v.arrive != null || v.ship) continue;
             benching = v.name;
             Set(v);
             // The islands near the view are built on other threads; the kept clouds settle.

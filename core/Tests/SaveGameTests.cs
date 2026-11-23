@@ -198,7 +198,8 @@ public class SaveGameTests
                 foreach (var s in Storms.Weather.Settings) only[s] = p[s];
                 p = only;
             }
-            e.pace = p;
+            e.pace = p.Record;
+            e.weather = p.Kept();
         }
         if (version >= 5)
         {
@@ -237,7 +238,7 @@ public class SaveGameTests
             e.shipTieLength = 6.5f;
         }
         e.loomSince = version >= 7 ? LoomSince : World;
-        return e;
+        return Loaded(e);
     }
 
     static SaveGame OldParse(string json, out string problem)
@@ -255,8 +256,21 @@ public class SaveGameTests
         save.shipSets ??= new List<float>();
         save.shipSheets ??= new List<float>();
         if (save.version < 7) save.loomSince = save.world;
-        if (save.version < 8) save.pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), save.pace, out _, true);
-        if (save.pace.KindGiven(Storms.Weather) && !json.Contains("worldRadiusKm")) save.pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
+        var pace = new PaceSettings { dayMinutes = save.pace.dayMinutes, startHour = save.pace.startHour, weatherPace = save.pace.weatherPace, weatherStart = save.pace.weatherStart }.WithKept(save.weather);
+        if (save.version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);
+        if (pace.KindGiven(Storms.Weather) && !json.Contains("worldRadiusKm")) pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
+        save.pace = pace.Record;
+        save.weather = pace.Kept();
+        return save;
+    }
+
+    static PaceSettings PaceOf(SaveGame save) => PaceSettings.Of(save.pace, save.weather);
+
+    static SaveGame Loaded(SaveGame save)
+    {
+        var pace = PaceOf(save);
+        save.pace = pace.Record;
+        save.weather = pace.Kept();
         return save;
     }
 
@@ -291,6 +305,8 @@ public class SaveGameTests
             string old = OldSave(v);
             var read = SaveGame.Parse(old, Json, out string problem);
             Assert.IsNull(problem, $"v{v}");
+            var pace = PaceOf(read);
+            Loaded(read);
             var before = OldParse(old, out string oldProblem);
             Assert.IsNull(oldProblem, $"v{v}");
             string snapshot = Json.Write(read);
@@ -301,7 +317,7 @@ public class SaveGameTests
             Assert.AreEqual(v >= 10, read.MouldsSaved, $"v{v}");
             Assert.AreEqual(v >= 11, read.TimberSaved, $"v{v}");
             if (v == SaveGame.Version) Assert.AreEqual(old, snapshot, "today's save reads and writes back the same text");
-            TestContext.Out?.WriteLine($"v{v,-2} text {old.Length,5} chars {Hash(old)}  snapshot {snapshot.Length,5} chars {Hash(snapshot)}  loomSince {read.loomSince}  stormDays {read.pace[Storms.StormDays]}  loose {read.loose.Count}  crew {read.crew.Count}");
+            TestContext.Out?.WriteLine($"v{v,-2} text {old.Length,5} chars {Hash(old)}  snapshot {snapshot.Length,5} chars {Hash(snapshot)}  loomSince {read.loomSince}  stormDays {pace[Storms.StormDays]}  loose {read.loose.Count}  crew {read.crew.Count}");
         }
     }
 
@@ -314,9 +330,9 @@ public class SaveGameTests
         Assert.AreEqual(5.0, v1.loomSince, "an older save's rack begins weaving when loaded");
         Assert.AreEqual(-1, v1.tiedTo);
         Assert.IsNotNull(v1.crew);
-        Assert.IsFalse(v1.pace.Given);
+        Assert.IsFalse(PaceOf(v1).Given);
         var v7 = SaveGame.Parse(OldSave(7), Json, out _);
-        Assert.AreEqual(2.5f, v7.pace[Storms.StormDays], "a save from before v8 kept its storms by their names");
+        Assert.AreEqual(2.5f, PaceOf(v7)[Storms.StormDays], "a save from before v8 kept its storms by their names");
         Assert.IsFalse(v7.loose[2].moved, "from v7 a loose thing kept whether it was moved");
         Assert.AreEqual(0f, v7.loose[2].flame);
         var v6 = SaveGame.Parse(OldSave(6), Json, out _);
@@ -368,7 +384,7 @@ public class SaveGameTests
         {
             var old = new MemorySaveStore();
             old.Put("save.json", OldSave(v));
-            var loaded = SaveGame.Read(old, "save.json", Json, out _);
+            var loaded = Loaded(SaveGame.Read(old, "save.json", Json, out _));
             SaveGame.Write(old, "save.json", loaded, Json);
             Assert.AreEqual(OldSave(v), old.Text("save.bak"), $"v{v} kept as it was");
             Assert.AreEqual(Json.Write(Expected(v)), old.Text("save.json"), $"v{v} written again as today's save of the same game");
@@ -388,13 +404,13 @@ public class SaveGameTests
             string oldPath = Path.Combine(oldDir, "save.json");
             for (int v = 1; v <= SaveGame.Version; v++)
             {
-                var save = SaveGame.Parse(OldSave(v), Json, out _);
+                var save = Loaded(SaveGame.Parse(OldSave(v), Json, out _));
                 OldWrite(oldPath, save);
                 SaveGame.Write(store, "save.json", save, Json);
                 CollectionAssert.AreEqual(File.ReadAllBytes(oldPath), File.ReadAllBytes(store.PathOf("save.json")), $"v{v}: byte for byte");
                 Assert.AreEqual(File.Exists(OldBackupOf(oldPath)), store.Has("save.bak"));
                 if (store.Has("save.bak")) CollectionAssert.AreEqual(File.ReadAllBytes(OldBackupOf(oldPath)), File.ReadAllBytes(store.PathOf("save.bak")), $"v{v}: its backup too");
-                Assert.AreEqual(Json.Write(save), Json.Write(SaveGame.Read(store, "save.json", Json, out _)));
+                Assert.AreEqual(Json.Write(save), Json.Write(Loaded(SaveGame.Read(store, "save.json", Json, out _))));
             }
             Assert.AreEqual(OldBackupOf(oldPath), Path.Combine(oldDir, SaveGame.BackupOf("save.json")));
             Assert.IsFalse(File.Exists(store.PathOf("save.json.tmp")));
@@ -442,13 +458,16 @@ public class SaveGameTests
         Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Default[WorldShapes.RadiusKm], "a new game's pace");
         var store = new MemorySaveStore();
         var made = Expected(SaveGame.Version);
-        made.pace[WorldShapes.RadiusKm] = 600f;
+        var p = PaceOf(made);
+        p[WorldShapes.RadiusKm] = 600f;
+        made.weather = p.Kept();
         SaveGame.Write(store, "save.json", made, Json);
         var read = SaveGame.Read(store, "save.json", Json, out string said);
         Assert.IsNull(said);
-        Assert.AreEqual(600f, read.pace[WorldShapes.RadiusKm], "the radius it was made with");
-        made.pace[WorldShapes.RadiusKm] = WorldShapes.NewGameKm;
+        Assert.AreEqual(600f, PaceOf(read)[WorldShapes.RadiusKm], "the radius it was made with");
+        p[WorldShapes.RadiusKm] = WorldShapes.NewGameKm;
+        made.weather = p.Kept();
         SaveGame.Write(store, "save.json", made, Json);
-        Assert.AreEqual(2000f, SaveGame.Read(store, "save.json", Json, out said).pace[WorldShapes.RadiusKm]);
+        Assert.AreEqual(2000f, PaceOf(SaveGame.Read(store, "save.json", Json, out said))[WorldShapes.RadiusKm]);
     }
 }

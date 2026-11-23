@@ -1,5 +1,5 @@
 // The machine-wide graphics lock (T07): one tool at a time that measures frame times or takes pictures, across every clone on this machine; a file in the user's temp folder naming its holder, freed on exit, and taken over when its holder has died or stopped beating.
-import { closeSync, existsSync, openSync, readFileSync, statSync, unlinkSync, utimesSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, unlinkSync, utimesSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir, hostname, tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -10,7 +10,10 @@ export const lockFile = () => process.env.BOAT_GRAPHICS_LOCK
 
 export const lastFile = (file = lockFile()) => `${file}.last`;
 
+export const queueDir = (file = lockFile()) => `${file}.queue`;
+
 export const staleSeconds = 20 * 60;
+export const queueStaleSeconds = 60;
 const beatSeconds = 30;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clock = (ms) => new Date(ms).toTimeString().slice(0, 8);
@@ -55,7 +58,39 @@ function removeIf(file, token) {
   if (h && h.token === token) { try { unlinkSync(file); } catch { } }
 }
 
+function entryOf(dir, name) {
+  try {
+    const e = JSON.parse(readFileSync(path.join(dir, name), 'utf8'));
+    return { ...e, name, beat: statSync(path.join(dir, name)).mtimeMs };
+  } catch { return null; }
+}
+
+export function queue(file = lockFile(), { now = Date.now(), isAlive = alive, staleAfter = queueStaleSeconds } = {}) {
+  const dir = queueDir(file);
+  let names = [];
+  try { names = readdirSync(dir).filter((n) => n.endsWith('.json')).sort(); } catch { return []; }
+  const live = [];
+  for (const n of names) {
+    const e = entryOf(dir, n);
+    const gone = !e || now - e.beat > staleAfter * 1000 || (e.host === hostname() && !isAlive(e.pid));
+    if (gone) { try { unlinkSync(path.join(dir, n)); } catch { } continue; }
+    live.push(e);
+  }
+  return live;
+}
+
+function join(file, mine, asked) {
+  const dir = queueDir(file);
+  mkdirSync(dir, { recursive: true });
+  const name = `${String(asked).padStart(15, '0')}-${String(mine.pid).padStart(8, '0')}-${mine.token}.json`;
+  writeFileSync(path.join(dir, name), JSON.stringify(mine));
+  const leave = () => { try { unlinkSync(path.join(dir, name)); } catch { } };
+  const beat = () => { try { const t = new Date(); utimesSync(path.join(dir, name), t, t); } catch { } };
+  return { name, leave, beat };
+}
+
 let held = null;
+let waiting = null;
 
 export async function take(tool, { file = lockFile(), every = 2000, say = console.log, staleAfter = staleSeconds } = {}) {
   if (held) { held.depth++; return held; }
@@ -64,17 +99,35 @@ export async function take(tool, { file = lockFile(), every = 2000, say = consol
   const mine = { folder: root, tool, pid: process.pid, host: hostname(), started: new Date().toISOString(), token: randomUUID() };
   const asked = Date.now();
   let told = null;
-  for (;;) {
-    if (tryCreate(file, mine)) break;
-    const h = holder(file);
-    if (stale(h, { staleAfter })) {
-      if (h && !h.broken) say(`graphics lock: ${h.folder} (${h.tool}, pid ${h.pid}) left it at ${clock(Date.parse(h.started))} and has gone; taking it`);
-      try { unlinkSync(file); } catch { }
-      continue;
+  const place = join(file, mine, asked);
+  waiting = place;
+  watchExit();
+  try {
+    for (;;) {
+      place.beat();
+      const ahead = queue(file).filter((e) => e.name < place.name);
+      if (!ahead.length && tryCreate(file, mine)) break;
+      const h = holder(file);
+      if (!h && ahead.length) {
+        const first = ahead[0];
+        const who = `${first.folder} (${first.tool}, pid ${first.pid}), which asked first`;
+        if (who !== told) { say(`graphics lock: waiting for ${who}`); told = who; }
+        await sleep(every);
+        continue;
+      }
+      if (!h) continue;
+      if (stale(h, { staleAfter })) {
+        if (h && !h.broken) say(`graphics lock: ${h.folder} (${h.tool}, pid ${h.pid}) left it at ${clock(Date.parse(h.started))} and has gone; taking it`);
+        try { unlinkSync(file); } catch { }
+        continue;
+      }
+      const who = h.broken ? 'a holder being written' : `${h.folder} (${h.tool}, pid ${h.pid}) since ${clock(Date.parse(h.started))}`;
+      if (who !== told) { say(`graphics lock: waiting for ${who}`); told = who; }
+      await sleep(every);
     }
-    const who = h.broken ? 'a holder being written' : `${h.folder} (${h.tool}, pid ${h.pid}) since ${clock(Date.parse(h.started))}`;
-    if (who !== told) { say(`graphics lock: waiting for ${who}`); told = who; }
-    await sleep(every);
+  } finally {
+    place.leave();
+    waiting = null;
   }
   const waited = Math.round((Date.now() - asked) / 1000);
   say(`graphics lock: taken at ${clock(Date.now())}${told ? `, after waiting ${minutes(waited)}` : ''} (${file})`);
@@ -86,7 +139,6 @@ export async function take(tool, { file = lockFile(), every = 2000, say = consol
     removeIf(file, mine.token);
     try { writeFileSync(lastFile(file), JSON.stringify({ folder: mine.folder, tool, pid: mine.pid, started: mine.started, freed: new Date().toISOString() })); } catch { }
   };
-  watchExit();
   held = { file, token: mine.token, depth: 1, free, say };
   return held;
 }
@@ -95,8 +147,8 @@ let watching = false;
 function watchExit() {
   if (watching) return;
   watching = true;
-  process.on('exit', () => { if (held && !held.inherited) held.free(); });
-  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { if (held && !held.inherited) held.free(); process.exit(130); });
+  process.on('exit', () => { waiting?.leave(); if (held && !held.inherited) held.free(); });
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { waiting?.leave(); if (held && !held.inherited) held.free(); process.exit(130); });
 }
 
 export function release() {

@@ -7,6 +7,7 @@ public static class World
     public const float Around = SquaresAround * IslandPlan.Square, NorthSouth = SquaresNorthSouth * IslandPlan.Square, Half = Around * 0.5f;
     public const float West = -20.5f * IslandPlan.Square, East = West + Around;
     public const float South = -10.5f * IslandPlan.Square, North = South + NorthSouth;
+    public const float SeamBand = 20000f;
 
     public static float Wrap(float x)
     {

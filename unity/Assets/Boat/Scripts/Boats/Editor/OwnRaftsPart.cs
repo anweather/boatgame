@@ -22,6 +22,7 @@ public class OwnRaftsPart : ScenePart
         berth.rafts = ownRafts;
         berth.ship = BoatsPart.Make(scene, BoatDesign.Ship, new Vector3(-30f, 0f, -60f), kit.looks[(int)KitLook.FreshPlank]);
         berth.ship.stowedAtStart = true;
+        berth.ship.gameObject.AddComponent<ShipLook>();
         scene.Networked.AddRange(ownRafts);
         scene.Networked.Add(berth.ship);
     }

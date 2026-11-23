@@ -83,18 +83,24 @@ public partial class Sailor
             var tipped = boat.transform.InverseTransformDirection(Vector3.down);
             if (surefooted || Rest.HoldsOn(d, tipped))
             {
-                feet.y = Floor(d);
+                feet.y = FloorHere(d);
                 return;
             }
             StandUp();
         }
         var walked = Vector3.zero;
+        var stoodAt = feet;
         if (!Bailing)
         {
             walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
             feet += walked;
         }
         KeepRoom();
+        if (ShipWalk.Walks(d))
+        {
+            feet = ShipWalk.Step(stoodAt, feet);
+            return;
+        }
         feet = boat.AwayFromMast(feet, MastRoom);
         var down = boat.transform.InverseTransformDirection(Vector3.down);
         var slope = new Vector3(down.x, 0f, down.z);
@@ -176,6 +182,11 @@ public partial class Sailor
         if (step.sqrMagnitude < 1e-8f) return;
         var local = boat.transform.InverseTransformVector(step);
         local.y = 0f;
+        if (ShipWalk.Walks(d))
+        {
+            feet = ShipWalk.Step(feet, feet + Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step));
+            return;
+        }
         feet += Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step);
         float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
         feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);

@@ -62,9 +62,6 @@ Scripts/Play/Sailor.cs type:PauseMenu  1  player>menu
 Scripts/Play/SailorHands.cs type:NetSailor  2  player>net
 Scripts/Save/SaveGame.cs type:FlaxPull  2  save>land
 Scripts/Save/SaveGame.cs type:LooseSaved  2  save>land
-Scripts/Save/SaveGame.cs type:PaceSettings  4  save>sky
-Scripts/Save/SaveGame.cs type:Storms  1  save>sky
-Scripts/Save/SaveGame.cs type:WorldShapes  3  save>far
 Scripts/Sea/AirInPlay.cs type:Sky  1  far>sky
 Scripts/Sea/AirInPlay.cs type:Underwater  1  far>sea
 Scripts/Sea/BeachPlants.cs type:LandLook  4  landplan>land

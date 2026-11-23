@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { heldBesides, holder, lastFile, release, stale, take } from './lock.mjs';
+import { heldBesides, holder, lastFile, queue, queueDir, release, stale, take } from './lock.mjs';
 
 const lib = path.dirname(fileURLToPath(import.meta.url));
 const lockUrl = new URL('./lock.mjs', import.meta.url).href;
@@ -138,4 +138,48 @@ test('freeing the lock writes who held it last', async () => {
   const l = JSON.parse(readFileSync(lastFile(file), 'utf8'));
   assert.equal(l.tool, 'views.mjs');
   assert.ok(Date.now() - Date.parse(l.freed) < 5000);
+});
+
+test('a tool that asked first goes first: a free lock is not taken past a live waiter ahead in the queue (T69)', async () => {
+  const file = freshFile();
+  const sleeper = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 10000)']);
+  mkdirSync(queueDir(file), { recursive: true });
+  const ahead = path.join(queueDir(file), `${String(1).padStart(15, '0')}-${String(sleeper.pid).padStart(8, '0')}-theirs.json`);
+  writeFileSync(ahead, JSON.stringify({ folder: 'C:/elsewhere/boatgame', tool: 'tour.mjs', pid: sleeper.pid, host: hostname(), token: 'theirs' }));
+  const s = said();
+  const asked = Date.now();
+  setTimeout(() => unlinkSync(ahead), 400);
+  await take('nightly step', { file, every: 50, say: s.say });
+  assert.ok(Date.now() - asked >= 380, `took it after ${Date.now() - asked} ms`);
+  assert.match(s.lines[0], /waiting for .*elsewhere.boatgame \(tour\.mjs, pid \d+\), which asked first/);
+  release();
+  assert.deepEqual(readdirSync(queueDir(file)), []);
+  sleeper.kill();
+});
+
+test("a dead waiter's place in the queue is dropped and does not hold anyone back (T69)", async () => {
+  const file = freshFile();
+  mkdirSync(queueDir(file), { recursive: true });
+  writeFileSync(path.join(queueDir(file), `${String(1).padStart(15, '0')}-00000001-dead.json`), JSON.stringify({ folder: 'x', tool: 'gone', pid: deadPid(), host: hostname(), token: 'dead' }));
+  const asked = Date.now();
+  await take('next', { file, every: 50, say: () => { } });
+  assert.ok(Date.now() - asked < 300);
+  assert.deepEqual(queue(file), []);
+  release();
+});
+
+test('the holder freeing and asking again waits behind the one that waited (T69)', async () => {
+  const file = freshFile();
+  await take('slow set step 1', { file, every: 50, say: () => { } });
+  const waiter = holdInChild(file, 200);
+  for (let i = 0; i < 200 && !waiter.out().includes('waiting for'); i++) await new Promise((r) => setTimeout(r, 25));
+  release();
+  const asked = Date.now();
+  const s = said();
+  await take('slow set step 2', { file, every: 50, say: s.say });
+  await waiter.done;
+  assert.match(waiter.out(), /taken at/);
+  assert.ok(Date.now() - asked >= 150, `step 2 took it after ${Date.now() - asked} ms`);
+  assert.match(s.lines.join('\n'), /waiting for /);
+  release();
 });

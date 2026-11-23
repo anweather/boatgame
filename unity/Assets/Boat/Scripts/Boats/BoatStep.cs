@@ -52,6 +52,8 @@ public sealed class BoatStep
             Sails[m] = new Sail(d);
             Sails[m].area = sailArea / Sails.Length;
             Sails[m].forward = d.mastForward + MastOffset(d, m);
+            Sails[m].drivesAlong = d.masts > 1;
+            Sails[m].lean = d.masts > 1 ? d.sailLean : 0f;
         }
         Sail = Sails[0];
         MastStrength = d.MastStrength;
@@ -93,22 +95,37 @@ public sealed class BoatStep
             starboardHands += s.OarStarboard;
             if (s.Bailing) buckets++;
         }
-        float perSide = Mathf.Max(1f, design.rowers * 0.5f);
+        float perSide = Mathf.Max(1f, design.rowers * 0.5f), helm = steer;
+        bool blades = Oars.Bladed;
+        if (blades)
+        {
+            int pullers = 0;
+            foreach (var s in Crew)
+                if (Mathf.Abs(s.OarPort) + Mathf.Abs(s.OarStarboard) > 0.01f) pullers++;
+            bool rowing = Mathf.Abs(row) > 0.01f;
+            Oars.pullers = Mathf.Max(pullers, rowing ? 1 : 0);
+            perSide = Mathf.Max(1, pullers);
+            if (!rowing) steer = 0f;
+        }
 
         if (held) Rudder.Turn(tiller, dt);
-        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(Rudder.set + steer * Rudder.Most, -Rudder.Most, Rudder.Most), 90f * dt);
+        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(Rudder.set + helm * Rudder.Most, -Rudder.Most, Rudder.Most), 90f * dt);
         Oars.port = Mathf.Clamp(row + steer * 0.6f + portHands / perSide, -1f, 1f);
         Oars.starboard = Mathf.Clamp(row - steer * 0.6f + starboardHands / perSide, -1f, 1f);
-        if (Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && body.Velocity.magnitude < 0.6f)
+        if (!blades && Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && body.Velocity.magnitude < 0.6f)
         {
             Oars.port = steer * 0.7f;
             Oars.starboard = -steer * 0.7f;
         }
 
         Bilge.bailers = bailing + buckets;
+        Bilge.ported = Ports(design, dt);
         Bilge.Step(body, hull, dt);
-        Oars.Apply(body, WaterlineOf(design), dt, depthAt);
+        if (blades && !PortsShut) Oars.ApplyBlades(body, dt, seaHeightAt, hull.WaterVelocity);
+        else Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);
+        if (design.fins != null)
+            foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity);
         Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
         Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
@@ -126,6 +143,45 @@ public sealed class BoatStep
         mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
         MastStrain = MastStrength > 0f ? mastLoad / MastStrength : 0f;
         return !MastBroken && MastStrain >= 1f;
+    }
+
+    public const float PortsNear = 0f, PortsClear = 0.1f, PortsOpenAfter = 6f, PortFlow = 0.6f;
+
+    public bool PortsShut;
+    public float PortsInflow { get; private set; }
+    public float PortsWater { get; private set; }
+    float portsClearFor;
+
+    float Ports(BoatDesign d, float dt)
+    {
+        PortsInflow = 0f;
+        if (d.ports == null || d.ports.Length == 0) return 0f;
+        float nearest = float.MinValue, flow = 0f;
+        foreach (var p in d.ports)
+        {
+            var at = body.TransformPoint(p);
+            float deep = seaHeightAt(at) - at.y;
+            nearest = Mathf.Max(nearest, deep);
+            if (deep > 0f) flow += PortFlow * d.portArea * Mathf.Sqrt(2f * 9.81f * deep);
+        }
+        if (d.portsShutThemselves)
+        {
+            if (nearest > -PortsNear)
+            {
+                PortsShut = true;
+                portsClearFor = 0f;
+            }
+            else if (PortsShut && nearest < -PortsClear)
+            {
+                portsClearFor += dt;
+                if (portsClearFor >= PortsOpenAfter) PortsShut = false;
+            }
+            else portsClearFor = 0f;
+        }
+        if (PortsShut) return 0f;
+        PortsInflow = flow * d.portLeak;
+        PortsWater += PortsInflow * dt;
+        return PortsInflow;
     }
 
     void Moor()

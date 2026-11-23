@@ -13,7 +13,7 @@ const usage = `node tools/bench.mjs [width height] [out.csv] [more arguments for
   e.g. node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20
   -bench-own-weather   the sky from the seed's weather (storms, home waters, pace) as before T06, to compare
   --rounds 3           the game run that many times (out-1.csv, out-2.csv, ...), each view judged by its median of the rounds (T62)
-  at the lines' size each view is held to its kept line (tools/bench-lines.txt, T55): more than 7% under it fails (exit 1)
+  at the lines' size each view is held to its kept line (tools/bench-lines.txt on the PC, tools/bench-lines.mac.txt on the Mac, T55, T68): more than 7% under it fails (exit 1)
 node tools/bench.mjs lines <a.csv> <b.csv> <c.csv>   the lines a kept file would hold: each view's median of the three runs`;
 const asked = roundsAsked(process.argv.slice(2));
 const args = asked.args;
@@ -51,12 +51,14 @@ for (const [i, file] of outs.entries()) {
   }
 }
 const measured = linesFrom(outs.map((f) => benchRows(readFileSync(f, 'utf8'))));
-const lines = loadLines(linesFile(root));
-if (!lines) console.log('\nno kept lines (tools/bench-lines.txt): nothing judged');
+const linesPath = linesFile(root);
+const lines = loadLines(linesPath);
+const linesName = path.relative(root, linesPath).split(path.sep).join('/');
+if (!lines) console.log(`\nno kept lines (${linesName}): nothing judged`);
 else if (lines.size !== `${w}x${h}`) console.log(`\nthe kept lines are at ${lines.size}, this run at ${w}x${h}: nothing judged`);
 else {
   const j = judgeLines(measured, lines, undefined, expectedViews(lines, more));
-  console.log(`\nagainst the kept lines (tools/bench-lines.txt)${outs.length > 1 ? `, each view the median of ${outs.length} rounds` : ''}:`);
+  console.log(`\nagainst the kept lines (${linesName})${outs.length > 1 ? `, each view the median of ${outs.length} rounds` : ''}:`);
   for (const r of j.rows) console.log(`  ${sayLine(r)}`);
   if (j.unlined.length) console.log(`  no line yet: ${j.unlined.join(', ')}`);
   for (const v of j.missing) console.log(`  FAIL ${v}: NOT measured (a line kept and no row in the table)`);
