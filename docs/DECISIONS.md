@@ -32,3 +32,4 @@
 | D28 | [Islands are shaped by the people who live there, come in every size, and some are farmed](adr/0028-islands-are-shaped-by-their-people.md) | Proposed |
 | D29 | [Biomes are balanced over the world](adr/0029-biomes-are-balanced-over-the-world.md) | Proposed |
 | D30 | [The world atlas is a chart in a browser](adr/0030-the-world-atlas-is-a-chart-in-a-browser.md) | Proposed |
+| D31 | [The sea has seascapes: open ocean, scattered seas and archipelagos](adr/0031-the-sea-has-seascapes.md) | Proposed |

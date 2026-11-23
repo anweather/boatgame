@@ -42,17 +42,22 @@ public sealed class IslandRecipe
         return r;
     }
 
-    public static IslandRecipe Roll(int worldSeed, int i, int j)
+    public static IslandRecipe Roll(int worldSeed, int i, int j) => Roll(worldSeed, i, j, 0, IslandScale.Unset, -1f);
+
+    public static IslandRecipe Roll(int worldSeed, int i, int j, int island, IslandScale scale, float biomeRoll)
     {
         int square = Key(i, j);
-        float U(int k) => Seeded.Unit(worldSeed, square, 40 + k);
+        int own = island == 0 ? square : square * 16 + island;
+        float U(int k) => Seeded.Unit(worldSeed, own, 40 + k);
         var climate = ClimateOf(worldSeed, i, j);
         float warm = climate.x, wet = climate.y, strange = climate.z;
-        var best = BiomeChoice.Draw(worldSeed, warm, wet, strange, U(10));
-        var r = new IslandRecipe { seed = (int)(U(3) * 1e9f), biome = best, warmth = warm, wetness = wet, strangeness = strange };
+        var best = BiomeChoice.Draw(worldSeed, warm, wet, strange, biomeRoll >= 0f ? biomeRoll : U(10));
+        var r = new IslandRecipe { seed = (int)(U(3) * 1e9f), biome = best, warmth = warm, wetness = wet, strangeness = strange, scale = scale };
         r.Fill();
         return r;
     }
+
+    public float LandReach => radius * (form == Landform.Twins ? 1.4f : stretch) * (1f + rough * 1.6f);
 
     public static Vector3 ClimateOf(int worldSeed, int i, int j)
     {
@@ -71,10 +76,9 @@ public sealed class IslandRecipe
 
     public static int Key(int i, int j) => (i + 4096) * 8192 + (j + 4096);
 
-    static float Broad(int worldSeed, float x, float z, int salt)
+    public static float Broad(int worldSeed, float x, float z, int salt, float cell = 30000f)
     {
-        const float Cell = 30000f;
-        float fx = x / Cell, fz = z / Cell;
+        float fx = x / cell, fz = z / cell;
         int ix = Mathf.FloorToInt(fx), iz = Mathf.FloorToInt(fz);
         float tx = fx - ix, tz = fz - iz;
         tx = tx * tx * (3f - 2f * tx);

@@ -27,8 +27,11 @@ public static class Program
             case "cities":
                 Cities(seed, args.Length > 2 ? args[2] : "cities.png");
                 return 0;
+            case "horizon":
+                Horizon.Report(seed);
+                return 0;
             case "atlas":
-                Atlas.Write(seed, args.Length > 2 ? args[2] : "tools/atlas/out");
+                Atlas.Write(seed, args.Length > 2 ? args[2] : "tools/atlas/out", !(args.Length > 3 && args[3] == "squares"));
                 return 0;
             case "lineup":
                 Lineup(seed, args.Length > 2 ? args[2] : "lineup.png");

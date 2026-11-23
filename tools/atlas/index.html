@@ -95,6 +95,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
     <button class="chip" id="l-cities" aria-pressed="true"><span class="dot" style="background:var(--city)"></span>Cities &amp; lanes</button>
     <button class="chip" id="l-traders" aria-pressed="true"><span class="dot" style="background:var(--trader)"></span>Traders</button>
     <button class="chip" id="l-sites" aria-pressed="true"><span class="dot" style="background:var(--major)"></span>Sites</button>
+    <button class="chip" id="l-seas" aria-pressed="true"><span class="dot" style="background:#2b4a6b"></span>Seascapes</button>
     <button class="chip" id="l-squares" aria-pressed="false"><span class="dot" style="border:1px solid var(--lane)"></span>6 km squares</button>
     <button class="chip" id="home">Home</button>
   </div>
@@ -119,7 +120,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
   const status = document.getElementById('status');
   let world, islands = [], sheets = [], dpr = 1;
   const cam = { x: 0, z: 0, s: 0.004 };
-  const layers = { great: true, cities: true, traders: true, sites: true, squares: false };
+  const layers = { great: true, cities: true, traders: true, sites: true, squares: false, seas: true };
   let selected = null, hover = null, biomeFilter = null, day = 0, playing = false;
   const DAY = 86400;
 
@@ -158,6 +159,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
     ctx.fillStyle = 'rgba(255,255,255,0.03)';
     if (yN > 0) ctx.fillRect(0, 0, W, yN);
     if (yS < H) ctx.fillRect(0, yS, W, H - yS);
+    if (layers.seas && world.seas && world.layout === 'seascapes') seascapes();
     if (layers.squares || s > 0.0008) grid(s);
     const copies = [-1, 0, 1].map(k => k * around());
     if (layers.cities) lanes(copies);
@@ -172,6 +174,23 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
     if (layers.traders && layers.cities) traders(copies);
     for (const off of copies) for (const isl of islands) marks(isl, isl.x + off, s);
     foot();
+  }
+
+  function seascapes() {
+    const sq = world.square, cols = Math.round(around() / sq), rows = world.seas.length / cols;
+    const [x0, z0] = toWorld(0, 0), [x1, z1] = toWorld(innerWidth, innerHeight);
+    for (let x = Math.floor((x0 + sq / 2) / sq) * sq; x <= x1 + sq; x += sq) {
+      const col = ((Math.round(x / sq) + cols / 2) % cols + cols) % cols;
+      for (let z = Math.floor((z1 + sq / 2) / sq) * sq; z <= z0 + sq; z += sq) {
+        const row = rows / 2 - 1 - Math.round(z / sq);
+        if (row < 0 || row >= rows) continue;
+        const c = world.seas[row * cols + col];
+        if (c === 'S') continue;
+        ctx.fillStyle = c === 'O' ? 'rgba(0,0,0,0.28)' : 'rgba(120,170,210,0.10)';
+        const [a, b] = toScreen(x - sq / 2, z + sq / 2), [e, f] = toScreen(x + sq / 2, z - sq / 2);
+        ctx.fillRect(a, b, e - a + 1, f - b + 1);
+      }
+    }
   }
 
   function grid(s) {
@@ -354,6 +373,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
       <h2>${islands.length} islands</h2>
       <div class="meta">${((world.east - world.west) / 1000).toFixed(0)} × ${((world.north - world.south) / 1000).toFixed(0)} km, wrapping east to west · five great cities on ${world.lanes.length} sea lanes · ${islands.filter(i => i.sites.some(s => s.t === 'Great')).length} great sites</div>
       <p>Pick an island for its sites. Pick a biome to pick it out on the chart.</p>
+      ${world.layout === 'seascapes' ? `<div class="legend"><h3>Seascapes</h3>${[['Open', 'Open ocean, a lone landmark now and then', 'rgba(0,0,0,0.5)'], ['Scattered', 'Scattered seas', '#2b4a6b'], ['Archipelago', 'Archipelagos, clusters of three to seven', '#78aad2']].map(([k, t, c]) => `<div class="row"><span class="dot" style="background:${c}"></span><span>${t}</span><span>${islands.filter(i => i.sea === k).length}</span></div>`).join('')}</div>` : ''}
       <div class="legend"><h3>The five great cities</h3>${islands.filter(i => i.grant === 'City').map((c, k) => `<button data-c="${k}" class="row"><span class="dot" style="border:2px solid var(--city)"></span><span>City on the ${esc(c.name)}</span><span>${(Math.hypot(nearX(c.x, 0), c.z) / 1000).toFixed(0)} km</span></button>`).join('')}</div>
       <div class="legend"><h3>Biomes</h3>${rows}</div>`;
     const cities = islands.filter(i => i.grant === 'City');
@@ -404,7 +424,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
     else if (e.key === 'Escape') show(null);
   });
 
-  for (const [id, key] of [['l-great', 'great'], ['l-cities', 'cities'], ['l-traders', 'traders'], ['l-sites', 'sites'], ['l-squares', 'squares']]) {
+  for (const [id, key] of [['l-great', 'great'], ['l-cities', 'cities'], ['l-traders', 'traders'], ['l-sites', 'sites'], ['l-squares', 'squares'], ['l-seas', 'seas']]) {
     const b = document.getElementById(id);
     b.addEventListener('click', () => { layers[key] = !layers[key]; b.setAttribute('aria-pressed', layers[key]); draw(); });
   }

@@ -29,35 +29,37 @@ public static class Atlas
 
     static string Q(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
 
-    public static void Write(int seed, string folder)
+    public static void Write(int seed, string folder, bool seascapes = true)
     {
         Directory.CreateDirectory(folder);
-        var ws = WorldSites.Make(seed, (i, j) => IslandPlan.For(seed, i, j) != null);
-        var squares = new List<(Vector2Int at, IslandPlan plan)>();
-        for (int j = -World.SquaresNorthSouth / 2; j < World.SquaresNorthSouth / 2; j++)
-            for (int i = -World.SquaresAround / 2; i < World.SquaresAround / 2; i++)
-            {
-                var p = IslandPlan.For(seed, i, j);
-                if (p != null) squares.Add((new Vector2Int(i, j), p));
-            }
-        var made = new Made[squares.Count];
+        var placed = new List<PlacedIsland>();
+        if (seascapes) placed = IslandLayout.All(seed, Horizon.Avoid(seed));
+        else
+            for (int j = -World.SquaresNorthSouth / 2; j < World.SquaresNorthSouth / 2; j++)
+                for (int i = -World.SquaresAround / 2; i < World.SquaresAround / 2; i++)
+                {
+                    var p = IslandPlan.For(seed, i, j);
+                    if (p != null && !(i == 0 && j == 0)) placed.Add(new PlacedIsland { key = IslandRecipe.Key(i, j) * 16, i = i, j = j, centre = p.centre, sea = Seascape.Scattered, recipe = IslandRecipe.Roll(seed, i, j) });
+                }
+        var ws = WorldSites.Make(seed, placed);
+        var made = new Made[placed.Count];
         int done = 0;
-        Parallel.For(0, squares.Count, k =>
+        Parallel.For(0, placed.Count, k =>
         {
-            var (at, plan) = squares[k];
-            made[k] = at.x == 0 && at.y == 0 ? Hand(plan, at, "home", "Home") : Island(seed, at, plan.centre, ws);
+            made[k] = Island(seed, placed[k], ws);
             int n = System.Threading.Interlocked.Increment(ref done);
-            if (n % 50 == 0) Console.WriteLine($"{n} of {squares.Count} islands");
+            if (n % 100 == 0) Console.WriteLine($"{n} of {placed.Count} islands");
         });
         var extra = new List<Made>
         {
+            Hand(IslandPlan.Home(seed), new Vector2Int(0, 0), "home", "Home"),
             Hand(IslandPlan.Wreck(seed), new Vector2Int(int.MinValue, 0), "wreck", "The wreck cay"),
             Hand(IslandPlan.Forest(seed), new Vector2Int(int.MinValue, 1), "forest", "The forest island"),
         };
         var all = made.Concat(extra).ToList();
         int sheets = Pack(all);
         for (int s = 0; s < sheets; s++) SaveSheet(all.Where(m => m.sheet == s).ToList(), Path.Combine(folder, $"atlas-{s}.png"));
-        var lines = new List<string> { WorldLine(seed, ws, squares, sheets) };
+        var lines = new List<string> { WorldLine(seed, ws, sheets, seascapes) };
         foreach (var m in all) lines.Add(m.json.Replace("\"SHEET\":0", $"\"sheet\":{m.sheet},\"sx\":{m.sx},\"sy\":{m.sy},\"sw\":{m.size}"));
         File.WriteAllText(Path.Combine(folder, "world.json"), "[\n" + string.Join(",\n", lines) + "\n]\n");
         var page = Page();
@@ -76,27 +78,33 @@ public static class Atlas
         return null;
     }
 
-    static string WorldLine(int seed, WorldSites ws, List<(Vector2Int at, IslandPlan plan)> squares, int sheets)
+    static string WorldLine(int seed, WorldSites ws, int sheets, bool seascapes)
     {
-        Vector2 CentreOf(Vector2Int sq) => squares.First(s => s.at == sq).plan.centre;
         var sb = new StringBuilder();
-        sb.Append($"{{\"world\":{seed},\"west\":{F(World.West)},\"east\":{F(World.East)},\"south\":{F(World.South)},\"north\":{F(World.North)},\"square\":{F(IslandRecipe.Square)},\"sheets\":{sheets},");
-        sb.Append("\"cities\":[" + string.Join(",", ws.cities.Select(c => $"[{F(CentreOf(c).x)},{F(CentreOf(c).y)}]")) + "],");
+        var seas = new StringBuilder();
+        for (int j = World.SquaresNorthSouth / 2 - 1; j >= -World.SquaresNorthSouth / 2; j--)
+            for (int i = -World.SquaresAround / 2; i < World.SquaresAround / 2; i++)
+                seas.Append(!seascapes ? 'S' : IslandLayout.SeaOf(seed, i, j) == Seascape.Open ? 'O' : IslandLayout.SeaOf(seed, i, j) == Seascape.Archipelago ? 'A' : 'S');
+        sb.Append($"{{\"seas\":\"{seas}\",\"layout\":\"{(seascapes ? "seascapes" : "squares")}\",");
+        sb.Append($"\"world\":{seed},\"west\":{F(World.West)},\"east\":{F(World.East)},\"south\":{F(World.South)},\"north\":{F(World.North)},\"square\":{F(IslandRecipe.Square)},\"sheets\":{sheets},");
+        sb.Append("\"cities\":[" + string.Join(",", ws.cityKeys.Select(c => $"[{F(ws.CentreOf(c).x)},{F(ws.CentreOf(c).y)}]")) + "],");
         sb.Append("\"lanes\":[" + string.Join(",", ws.lanes.Select(l =>
         {
             float sail = l.km * 1000f / WorldSites.TraderMetresASecond;
             float basePhase = Seeded.Unit(seed, l.from.x * 97 + l.to.x, 65 + l.to.y);
-            return $"{{\"a\":[{F(CentreOf(l.from).x)},{F(CentreOf(l.from).y)}],\"b\":[{F(CentreOf(l.to).x)},{F(CentreOf(l.to).y)}],\"km\":{F(l.km)},\"traders\":{l.traders},\"round\":{F(ws.Round(l))},\"dwell\":{F(WorldSites.DwellSeconds)},\"sail\":{F(sail)},\"phase\":{basePhase.ToString("0.0000", CultureInfo.InvariantCulture)}}}";
+            return $"{{\"a\":[{F(l.a.x)},{F(l.a.y)}],\"b\":[{F(l.b.x)},{F(l.b.y)}],\"km\":{F(l.km)},\"traders\":{l.traders},\"round\":{F(ws.Round(l))},\"dwell\":{F(WorldSites.DwellSeconds)},\"sail\":{F(sail)},\"phase\":{basePhase.ToString("0.0000", CultureInfo.InvariantCulture)}}}";
         })) + "]}");
         return sb.ToString();
     }
 
     static int PixelsFor(float reach) => Mathf.Clamp(Mathf.CeilToInt(2f * reach / FinestMetres), LeastPixels, MostPixels);
 
-    static Made Island(int seed, Vector2Int at, Vector2 centre, WorldSites ws)
+    static Made Island(int seed, PlacedIsland placed, WorldSites ws)
     {
-        var shape = IslandMaker.For(seed, at.x, at.y);
-        var grant = ws.GrantOf(at.x, at.y);
+        var at = new Vector2Int(placed.i, placed.j);
+        var centre = placed.centre;
+        var shape = IslandMaker.Fitted(placed.recipe, out _);
+        var grant = ws.GrantOf(placed);
         var plan = IslandMaker.Settle(shape, grant);
         float reach = shape.recipe.Reach;
         int n = PixelsFor(reach);
@@ -136,7 +144,7 @@ public static class Atlas
             }
         var sb = new StringBuilder();
         var r = shape.recipe;
-        sb.Append($"{{\"i\":{at.x},\"j\":{at.y},\"x\":{F(centre.x)},\"z\":{F(centre.y)},\"r\":{F(reach)},\"SHEET\":0,");
+        sb.Append($"{{\"i\":{at.x},\"j\":{at.y},\"x\":{F(centre.x)},\"z\":{F(centre.y)},\"r\":{F(reach)},\"SHEET\":0,\"sea\":{Q(placed.sea.ToString())},");
         sb.Append($"\"col\":{Q(Hex(r.biome.Look(IslandGround.Low).colour))},\"beach\":{Q(Hex(r.biome.beach.colour))},");
         sb.Append($"\"name\":{Q(r.biome.name)},\"bid\":{Q(r.biome.id)},\"scale\":{Q(r.scale.ToString())},\"form\":{Q(r.form.ToString())},\"peak\":{F(r.peak)},\"ha\":{(r.EstimatedLand / 1e4f).ToString("0.0", CultureInfo.InvariantCulture)},");
         sb.Append($"\"reef\":{Q(r.reef.ToString())},\"profile\":{Q(plan.profile.ToString())},\"grant\":{Q(grant.ToString())},\"points\":{plan.Points},\"oddity\":{Q(r.biome.oddity)},");

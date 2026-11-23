@@ -10,7 +10,7 @@ public class WorldSitesTests
     static WorldSites Sites() => world ??= WorldSites.Make(1, (i, j) => IslandPlan.For(1, i, j) != null);
 
     [Test]
-    public void NoGreatSitesInNeighbouringSquares()
+    public void NoTwoGreatSitesWithinNineKilometres()
     {
         var w = Sites();
         var great = new List<Vector2Int>();
@@ -19,7 +19,7 @@ public class WorldSitesTests
         Assert.Greater(great.Count, 30);
         for (int a = 0; a < great.Count; a++)
             for (int b = a + 1; b < great.Count; b++)
-                Assert.Greater(WorldSites.Apart(great[a], great[b]), WorldSites.GreatClear, $"{great[a]} and {great[b]}");
+                Assert.GreaterOrEqual(World.Distance(WorldSites.Middle(great[a]), WorldSites.Middle(great[b])), WorldSites.GreatClearKm * 1000f, $"{great[a]} and {great[b]}");
     }
 
     [Test]
