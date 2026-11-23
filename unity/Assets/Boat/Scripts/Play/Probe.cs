@@ -575,6 +575,16 @@ public class Probe : MonoBehaviour
         return best;
     }
 
+    static Bollard WantedPost()
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        for (int i = 0; i + 1 < args.Length; i++)
+            if (args[i] == "-tour-post" && int.TryParse(args[i + 1], out int n)) return Bollard.At(n);
+        return null;
+    }
+
+    static Bollard PostFor(Boat boat) => WantedPost() ?? NearestPost(boat);
+
     static float OffPost(Boat boat, Bollard post) => post == null ? -1f : (post.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude;
 
     IEnumerator TyingUp()
@@ -593,15 +603,16 @@ public class Probe : MonoBehaviour
         bool blew = c.Breezing;
         boat.Sail.set = 0f;
         arriveWithin = 0f;
-        SteerTo(village.DockHead);
+        var wanted = WantedPost();
+        SteerTo(wanted != null ? wanted.Top : village.DockHead);
         boat.row = 1f;
-        while (run == mine && OffPost(boat, NearestPost(boat)) > Boat.PainterReach - 1.5f && time < 120f) yield return null;
+        while (run == mine && OffPost(boat, PostFor(boat)) > Boat.PainterReach - 1.5f && time < 120f) yield return null;
         SteerTo(null);
         arriveWithin = 30f;
         nearest = float.MaxValue;
         boat.row = 0f;
         yield return new WaitForSeconds(1f);
-        var post = NearestPost(boat);
+        var post = PostFor(boat);
         if (run != mine) yield break;
         if (OffPost(boat, post) > Boat.PainterReach)
         {
