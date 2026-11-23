@@ -14,7 +14,8 @@ export function raftRows(text) {
     const m = /clock=([\d.]+)/.exec(line);
     const raft = /Log raft at \(([-\d.]+),([-\d.]+),([-\d.]+)\) water=([-\d.]+) heading=(\d+) rudder=(-?\d+)/.exec(line);
     const voice = /voice (.*?) others=(\d+) placed=(\d+) heard=([\d.]+)/.exec(line);
-    if (m && raft) out.push({ clock: parseFloat(m[1]), raft: raft.slice(1).map(Number), players: (line.match(/player \d+/g) ?? []).length, voice: voice ? voice.slice(1) : null });
+    const jumps = /jumps=(-?\d+)/.exec(line);
+    if (m && raft) out.push({ clock: parseFloat(m[1]), raft: raft.slice(1).map(Number), players: (line.match(/player \d+/g) ?? []).length, voice: voice ? voice.slice(1) : null, jumps: jumps ? Number(jumps[1]) : NaN });
   }
   return out;
 }
@@ -93,7 +94,9 @@ export function lastBlade(text) {
 export const JumpSpeed = 25;
 
 function jumped(a, b) {
-  return !!a && b.clock > a.clock && Math.hypot(b.raft[0] - a.raft[0], b.raft[2] - a.raft[2]) / (b.clock - a.clock) > JumpSpeed;
+  if (!a || b.clock <= a.clock) return false;
+  if (Number.isFinite(a.jumps) && Number.isFinite(b.jumps) && a.jumps !== b.jumps) return true;
+  return Math.hypot(b.raft[0] - a.raft[0], b.raft[2] - a.raft[2]) / (b.clock - a.clock) > JumpSpeed;
 }
 
 function jumpsAt(rows, clock) {

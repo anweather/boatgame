@@ -25,6 +25,15 @@ test('a moment across a jump of the raft is left out, not read as the two far ap
   assert.equal(reports.compare(host, client).lines[0], '2 moments compared: the raft at most 0.01 m apart, its height over its own water at most 0.00 m apart; 1 across a jump of the raft left out');
 });
 
+test('a short skip the host counts as a jump is left out, though under the jump speed (T50: the glass sea is a few metres off)', () => {
+  const row = (clock, x, jumps) => `clock=${clock} jumps=${jumps} player 1 player 2 | Log raft at (${x},0.50,0.00) water=0.40 heading=0 rudder=0 roll=0.0 blade=0.0`;
+  const host = [row('1.00', '0.00', 3), row('2.00', '8.00', 4), row('3.00', '8.00', 4)].join('\n');
+  const client = [row('1.00', '0.00', 3), row('1.50', '0.00', 3), row('2.50', '8.00', 4), row('3.00', '8.00', 4)].join('\n');
+  assert.equal(reports.compare(host, client).lines[0], '1 moments compared: the raft at most 0.00 m apart, its height over its own water at most 0.00 m apart; 3 across a jump of the raft left out');
+  const old = (t) => t.replace(/ jumps=\d+/g, '');
+  assert.match(reports.compare(old(host), old(client)).lines[0], /at most 4\.00 m apart/);
+});
+
 test('CRLF lines read the same as LF ones', () => {
   const line = 'clock=1.00 | Log raft at (1.00,0.00,2.00) water=0.10 heading=5 rudder=-35 roll=0.0 blade=-35.0';
   assert.deepEqual(reports.raftRows(`${line}\r\n${line}\r\n`), reports.raftRows(`${line}\n${line}\n`));
