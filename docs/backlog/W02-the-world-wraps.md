@@ -157,3 +157,19 @@ What the Unity side must do, so a raft crosses the seam and nothing is seen or f
    numbers (`node tools/tour.mjs`), the core run against Unity (T20) and the Editor's weather answers must be
    kept again on the Unity machine; the first crossing itself should match (the starting wind), the legs
    after it in the world's wind will not.
+
+## Checked in play (2026-11-23, the Mac, batch 8)
+
+`TOUR_ARGS="-tour-wrap" node tools/tour.mjs <file>` (`TourRunner.Wrap`): the raft laid 200 m west of `World.East`
+at the home island's z, wind level 3 blowing east by hand, sailed east by the helmsman for 240 s in a build.
+- It crossed the seam 64 s in and ended 508 m east of it: no jump. Frame to frame at the seam its ride over the sea
+  moved 0.001 m, roll 0.05 and pitch 0.04 degrees, its step off its own speed 0.001 m (the worst frames anywhere on
+  the leg: 0.008 m, 0.26, 0.46 degrees, 0.012 m).
+- The six islands within 12 km past the seam are the copies of those past the west edge (centre moved by `Around`,
+  the same kind): 6 of 6. The wind at x and x - 240 km is the same (0.000 m/s apart).
+- **The sea at x and x - 240 km differs by up to 0.54 m** (41 points along the seam): the far swell and the islands'
+  bent swell do not repeat (item 3 above). So positions are not wrapped yet (the raft keeps going east past `East`,
+  which is seamless because everything past it is the copy), and a move by `Around` would lurch the swell.
+- Not built: item 1 (positions kept between the edges, the move with everything near), 2 (the move sent to every
+  machine), 3 (the far swell made to repeat), and two players across the seam (a two-player test is added through
+  `NetSession`, which R03 is changing).
