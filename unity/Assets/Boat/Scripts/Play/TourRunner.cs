@@ -130,6 +130,98 @@ public class TourRunner : MonoBehaviour
         sky.driveSea = true;
     }
 
+    public const float WrapFrom = 200f, WrapWind = 3f, WrapSeconds = 240f;
+
+    IEnumerator Wrap(Probe p, Castaway c, Sailor s, Boat raft)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        var up = Vector3.up;
+        c.SkipToSea();
+        yield return Seconds(1f);
+        sky.driveSea = false;
+        var w = sea.weather;
+        w.windStrength = WrapWind;
+        w.windToward = Vector2.right;
+        w.gusts = 0.15f;
+        sea.weather = w;
+        s.TestLook(() => null);
+        s.TestMove(Vector2.zero);
+        s.Strand(s.transform.position, s.Yaw);
+        s.Board(raft, raft.transform.position);
+        raft.MakeFast(null, 0f);
+        var east = Vector3.right;
+        var start = new Vector3(World.East - WrapFrom, 0f, IslandPlan.Home(1).centre.y);
+        start.y = sea.HeightAt(start) + 0.15f;
+        c.Place(start, Quaternion.LookRotation(east, up));
+        raft.Sail.set = 1f;
+        s.TestTake(Grip.Tiller, Vector2.zero);
+        yield return Seconds(5f);
+        p.SteerTo(start + east * 5000f);
+        p.Begin("W02 across the world's seam going east", east);
+        p.Hurry(1f, WrapSeconds);
+        float lastRide = float.NaN, lastRoll = 0f, lastPitch = 0f, worstRide = 0f, worstRoll = 0f, worstPitch = 0f, worstStep = 0f;
+        float atSeamRide = 0f, atSeamRoll = 0f, atSeamPitch = 0f, atSeamStep = 0f, crossedAt = -1f;
+        var lastAt = raft.transform.position;
+        float sinceBegun = 0f;
+        while (!p.Finished)
+        {
+            yield return null;
+            sinceBegun += GameClock.Step;
+            var at = raft.transform.position;
+            float ride = at.y - sea.HeightAt(at);
+            float roll = Mathf.Atan2(raft.transform.right.y, raft.transform.up.y) * Mathf.Rad2Deg;
+            float pitch = Mathf.Atan2(raft.transform.forward.y, raft.transform.up.y) * Mathf.Rad2Deg;
+            var moved = at - lastAt;
+            float step = Mathf.Abs(moved.magnitude - raft.Body.linearVelocity.magnitude * GameClock.Step);
+            if (!float.IsNaN(lastRide))
+            {
+                float dRide = Mathf.Abs(ride - lastRide), dRoll = Mathf.Abs(Mathf.DeltaAngle(roll, lastRoll)), dPitch = Mathf.Abs(Mathf.DeltaAngle(pitch, lastPitch));
+                worstRide = Mathf.Max(worstRide, dRide);
+                worstRoll = Mathf.Max(worstRoll, dRoll);
+                worstPitch = Mathf.Max(worstPitch, dPitch);
+                worstStep = Mathf.Max(worstStep, step);
+                if (crossedAt < 0f && at.x >= World.East)
+                {
+                    crossedAt = sinceBegun;
+                    atSeamRide = dRide;
+                    atSeamRoll = dRoll;
+                    atSeamPitch = dPitch;
+                    atSeamStep = step;
+                }
+            }
+            lastRide = ride;
+            lastRoll = roll;
+            lastPitch = pitch;
+            lastAt = at;
+        }
+        p.SteerTo(null);
+        var end = raft.transform.position;
+        float seaApart = 0f, windApart = 0f;
+        for (int k = -20; k <= 20; k++)
+        {
+            var here = new Vector3(World.East + k * 5f, 0f, end.z);
+            var there = here - east * World.Around;
+            seaApart = Mathf.Max(seaApart, Mathf.Abs(sea.HeightAt(here) - sea.HeightAt(there)));
+            windApart = Mathf.Max(windApart, (sea.WindAt(here) - sea.WindAt(there)).magnitude);
+        }
+        var near = new System.Collections.Generic.List<IslandPlan>();
+        var copies = new System.Collections.Generic.List<IslandPlan>();
+        IslandPlan.Near(1, new Vector2(World.East + 3000f, end.z), 12000f, near);
+        IslandPlan.Near(1, new Vector2(World.West + 3000f, end.z), 12000f, copies);
+        int same = 0;
+        foreach (var a in near)
+            foreach (var b in copies)
+                if ((a.centre - new Vector2(World.Around, 0f) - b.centre).magnitude < 0.01f && a.kind == b.kind) { same++; break; }
+        Line(p.Report() + string.Format(inv,
+            " | {0} the seam {1:0.0} s in, at {2:0.0} m east of it at the end | each frame at most: ride {3:0.000} m, roll {4:0.00} deg, pitch {5:0.00} deg, off its speed {6:0.000} m; at the seam {7:0.000} m, {8:0.00}, {9:0.00}, {10:0.000} m | the sea at x and x - {11:0} km apart by at most {12:0.000} m, the wind {13:0.000} m/s | islands within 12 km past the seam {14}, the same as their copies {15}",
+            crossedAt >= 0f ? "crossed" : "never crossed", crossedAt, end.x - World.East, worstRide, worstRoll, worstPitch, worstStep,
+            atSeamRide, atSeamRoll, atSeamPitch, atSeamStep, World.Around / 1000f, seaApart, windApart, near.Count, same));
+        s.TestTake(null, Vector2.zero);
+        sky.driveSea = true;
+    }
+
     IEnumerator Leg(Probe p)
 
     {
@@ -179,6 +271,17 @@ public class TourRunner : MonoBehaviour
             var q = Quaternion.LookRotation(way, up);
             raft.Body.rotation = q;
             raft.transform.rotation = q;
+        }
+
+        if (System.Array.IndexOf(args, "-tour-wrap") >= 0)
+        {
+            Clear();
+            yield return Wrap(p, c, s, raft);
+            Line($"errors in the log: {errors}");
+            Active = false;
+            GameClock.UseReal();
+            Application.Quit();
+            yield break;
         }
 
         if (!quick)
