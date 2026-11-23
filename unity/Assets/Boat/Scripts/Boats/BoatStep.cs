@@ -53,6 +53,7 @@ public sealed class BoatStep
             Sails[m].area = sailArea / Sails.Length;
             Sails[m].forward = d.mastForward + MastOffset(d, m);
             Sails[m].drivesAlong = d.masts > 1;
+            Sails[m].lean = d.masts > 1 ? d.sailLean : 0f;
         }
         Sail = Sails[0];
         MastStrength = d.MastStrength;
@@ -118,8 +119,9 @@ public sealed class BoatStep
         }
 
         Bilge.bailers = bailing + buckets;
+        Bilge.ported = Ports(design, dt);
         Bilge.Step(body, hull, dt);
-        if (blades) Oars.ApplyBlades(body, dt, seaHeightAt, hull.WaterVelocity);
+        if (blades && !PortsShut) Oars.ApplyBlades(body, dt, seaHeightAt, hull.WaterVelocity);
         else Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);
         if (design.fins != null)
@@ -141,6 +143,45 @@ public sealed class BoatStep
         mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
         MastStrain = MastStrength > 0f ? mastLoad / MastStrength : 0f;
         return !MastBroken && MastStrain >= 1f;
+    }
+
+    public const float PortsNear = 0f, PortsClear = 0.1f, PortsOpenAfter = 6f, PortFlow = 0.6f;
+
+    public bool PortsShut;
+    public float PortsInflow { get; private set; }
+    public float PortsWater { get; private set; }
+    float portsClearFor;
+
+    float Ports(BoatDesign d, float dt)
+    {
+        PortsInflow = 0f;
+        if (d.ports == null || d.ports.Length == 0) return 0f;
+        float nearest = float.MinValue, flow = 0f;
+        foreach (var p in d.ports)
+        {
+            var at = body.TransformPoint(p);
+            float deep = seaHeightAt(at) - at.y;
+            nearest = Mathf.Max(nearest, deep);
+            if (deep > 0f) flow += PortFlow * d.portArea * Mathf.Sqrt(2f * 9.81f * deep);
+        }
+        if (d.portsShutThemselves)
+        {
+            if (nearest > -PortsNear)
+            {
+                PortsShut = true;
+                portsClearFor = 0f;
+            }
+            else if (PortsShut && nearest < -PortsClear)
+            {
+                portsClearFor += dt;
+                if (portsClearFor >= PortsOpenAfter) PortsShut = false;
+            }
+            else portsClearFor = 0f;
+        }
+        if (PortsShut) return 0f;
+        PortsInflow = flow * d.portLeak;
+        PortsWater += PortsInflow * dt;
+        return PortsInflow;
     }
 
     void Moor()

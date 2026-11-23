@@ -286,6 +286,10 @@ and the sailing word follows once in brackets.
 : Which band a piece of drawing code belongs to (near, middle, far, sky, or shared), listed in `tools/layers.txt`
   (D20, T56). A task names the layer it touches before it starts.
 
+**Lid** (an oar port's)
+: The shutter on each of the ship's oar ports (B280). Shut, the sea cannot come in through the port and the oars
+  cannot be worked; for now the lids shut themselves when the sea reaches a sill.
+
 **Lateral plane**
 : A hull's underwater side seen from abeam: her body below the waterline and her keel. Water meeting it at a slant
   pushes it sideways, as a low wing, in proportion to the slant (`Fin`, B269): it resists her turning and her sliding.

@@ -358,7 +358,7 @@ public class Boat : MonoBehaviour
     {
         var shape = HullShape.Build(design);
         Hull.SetShape(shape);
-        Hull.waterlineLength = design.length * (design.endSharpness > 0f ? 0.9f : 1f);
+        Hull.waterlineLength = design.WaterlineLength;
 
         if (!TryGetComponent(out MeshCollider collider)) collider = gameObject.AddComponent<MeshCollider>();
         collider.sharedMesh = HullShape.Collider(design);
@@ -367,6 +367,7 @@ public class Boat : MonoBehaviour
         SetUpBody();
         Hull.dragMass = design.mass;
         Hull.planingDrag = design.planingDrag;
+        Hull.speedWall = design.speedWall;
         Hull.slips = design.slips;
         Hull.slipsAcross = design.slipsAcross;
         Step = new BoatStep(design, ClothArea, Hull.Water, Crew, forces, seaHeightAt, bedAt, windAt);

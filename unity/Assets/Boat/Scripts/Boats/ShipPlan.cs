@@ -250,7 +250,7 @@ public static class ShipPlan
     {
         for (int k = 0; k < PortsASide; k++)
         {
-            float z = PortsFrom + k * PortSpacing, y = LowerDeck + 0.8f;
+            float z = PortsFrom + k * PortSpacing, y = LowerDeck + PortRise;
             float x = HullPlan.HalfWidthAt(Lines, z, y);
             yield return new Vector3(-x, y, z);
             yield return new Vector3(x, y, z);
@@ -514,6 +514,15 @@ public static class ShipPlan
         d.planingDrag = WaveDragOf247 * MassOf247 / Mass;
         d.slipsAcross = SlipsAcross;
         d.rudderArea = RudderArea;
+        d.centreOfMassHeight -= BallastLower;
+        d.sailLean = SailLean;
+        d.ports = new List<Vector3>(PortSills()).ToArray();
+        d.portArea = PortHigh * PortWide;
+        d.portLeak = PortLeak;
+        d.portsShutThemselves = PortsShutThemselves;
+        d.mastStrength = d.MastStrength * MastHolds;
+        d.waterline = WaterlineOf(d);
+        d.speedWall = SpeedWall;
         d.oarBlades = new List<Vector3>(OarBlades()).ToArray();
         d.bladeArea = BladeArea;
         d.bladeHigh = BladeHigh;
@@ -523,6 +532,27 @@ public static class ShipPlan
     }
 
     public const int PlaneStrips = 14;
+    public const float BallastLower = 0f, PortLeak = 1f, MastHolds = 1f;
+    public const float SailLean = 0.55f, PortRise = 1.4f;
+    public const bool PortsShutThemselves = true;
+
+    public static IEnumerable<Vector3> PortSills()
+    {
+        foreach (var p in OarPorts()) yield return p + Vector3.down * PortHigh * 0.5f;
+    }
+    public const float SpeedWall = 0.2f;
+
+    public static float WaterlineOf(BoatDesign d)
+    {
+        float aft = 0f, fore = 0f;
+        for (float z = -d.length * 0.5f; z <= d.length * 0.5f; z += 0.05f)
+            if (Waterline > HullPlan.BottomAt(d, z))
+            {
+                if (aft == 0f) aft = z;
+                fore = z;
+            }
+        return fore - aft;
+    }
     public const float SlipsAcross = 1f;
     public const float RudderArea = 2.4f;
 

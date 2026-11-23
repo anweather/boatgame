@@ -181,21 +181,6 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   B247's ship is damped as that ship is, not by its weight (`BoatDesign.LinearDamping`: PhysX's 0.01 a second on
   143 t was a 4 kN brake), and its wave-making drag is capped at B247's force (`planingDrag`). `sailing.mjs ship`
   sails both in the core; `python tools/ship-plan.py` draws the plan (`docs/backlog/pictures/B260/ship-plan.png`).
-- **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws, worked out from
-  `ShipPlan` as building-kit parts (`ShipParts.All`: kind, `KitLook`, shape, middle, size, turn and the thing it
-  belongs to): the keel, a curved stem and the sternpost; 16 strakes a side that follow her lines from the keel to
-  the **sheer** (`ShipParts.Sheer`), which sweeps up from 0.45 m over the main deck midships to the wheel deck aft and
-  the fore deck forward, two of them wales, and the castles' sides above it to `CastleTop`; the flat stern's planks
-  round its four windows and their frames; each deck's boards 0.2 m apart with a 1 cm gap, a waterway along each side
-  and a collar round each mast, beams under them; the stairs' treads, stringers and hand rails; the hatch's coaming;
-  turned posts every 0.3 m and rails along every open edge; the bulkheads of the stern room, the cabin and the lower
-  deck with their doors; portholes and oar ports with frames; the masts (lower and top), yards and furled sails, the
-  crow's nest, the rope ladders' ropes and rungs, the pole over the bow, the wheel on its stand and a flag at each
-  mast's top. Beside them, what a walker meets: `Floors` (each deck and the nest, with the hatch as a hole), `Walls`
-  (walls, bulkheads and rails as segments with a bottom and a top) and `Openings` (doors, the hatch, windows,
-  portholes, oar ports). About 2,800 parts and 48,500 triangles (`TrianglesAll`, estimated a shape at a time:
-  a box 12, a round 28, a turned post 44, a ring 128; the budget 60,000). Its rules: `core/Tests/ShipPartsTests.cs`;
-  `python tools/ship-plan.py parts` draws her from the parts (`docs/backlog/pictures/B268/ship-parts.png`).
 - **The ship keeps her line by her shape (B269):** each of a many-masted boat's sails pushes only along her line
   (`Sail.drivesAlong`, B259), so what holds her heading with the helm centred is her underwater shape. `HullWater`'s
   faces give the water's push as the square of its slant (falloff 2), so a few degrees of slide or turn meet almost
@@ -249,6 +234,48 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   up the hatch, aft to the wheel, forward to the fore deck and into the cabin; `ShipMeshTests`. The game's own pictures
   of her: `tools/ship-views.txt` (the place `ship:<x>,<y>,<z>`, in her frame, lays her at her mooring and holds her
   resting). Not yet: the rope ladders climbed to the crow's nest, and the sea kept out of her lower deck (B265).
+- **The ship in heavy weather (B277, measured only):** `node tools/sailing.mjs weather` (`QuickRun.ShipRides`,
+  `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipFeels`, `RaftFeels`); the tables and the user's
+  page in `docs/backlog/pictures/B277/`.
+- **The ship's speed has a limit (B278):** `BoatDesign.speedWall` (the ship's 0.2, `ShipPlan.SpeedWall`; 0 on every
+  other boat) adds to `HullWater`'s wave-making drag, past the planing cap, that share of her weight times the Froude
+  number over 0.4 to the 24th power (`HullWater.WallSteepness`): nothing at her cruising speeds, a wall at her hull
+  speed. Her waterline is the plan's (`BoatDesign.waterline`, `ShipPlan.WaterlineOf`, 25.7 m: hull speed 12.3
+  knots; every other boat's `WaterlineLength` is its length's as before). `node tools/sailing.mjs limit`;
+  `core/Tests/ShipSpeedTests.cs`; the tables in `docs/backlog/pictures/B278/`.
+- **The ship's four numbers and the ports' setting (B280, the user's B279 answers; each to be tuned later):** in
+  `ShipPlan`: `BallastLower` (0 m: how far her weight's centre is lowered; her roll as it is), `SailLean` (0.55, B281:
+  `BoatDesign.sailLean`, the share of each sail's push across her that leans her, at the sail's height and her
+  middle so it heels her and does not turn her; 0 is B259's sails along her line only), `PortLeak` (1:
+  `BoatDesign.portLeak`, the share of an open port's flow, 0.6 x its opening x the square root of 2 g times the sea
+  over its sill, that comes in), `MastHolds` (1: the share of her sized mast strength, the wind that carries a sail
+  away), and `PortsShutThemselves` (on: `BoatDesign.portsShutThemselves`; the lids shut when the sea reaches a sill
+  and open after 6 s with every sill 0.1 m clear: `BoatStep.PortsNear`, `PortsClear`, `PortsOpenAfter`; off, they
+  stay as `BoatStep.PortsShut` is left). With the lids shut no water comes in and the oars cannot be worked.
+  `QuickRun.AsToday` sets the ship as B278 left her (no lean, no port water, the lids never shutting):
+  `node tools/sailing.mjs weather today` is B278's table to the line. `node tools/sailing.mjs lean`.
+- **Rowed in a fresh sea, warned by a strong wind (B281):** the oar ports sit 1.4 m over the lower deck's floor
+  (`ShipPlan.PortRise`, 0.8 before; their sills 1.36 m over still water, 0.75 before; the lower deck and its 2.0 m of
+  headroom as they were; the blades shorter in reach with the steeper oars), so rowed in the fresh sea the lids stay
+  open and the oars work the whole minute; in a gale they shut. `SailLean` 0.55: across a fresh wind under all sail
+  she leans about 7 degrees, across a strong one 15 with her rail 0.24 m over the sea at the least and never under,
+  and only a gale puts it under, 20 s after she first rolls past 20 to leeward. `node tools/sailing.mjs warns`
+  (`QuickRun.ShipWarns`: sails set over 30 s after lying 30).
+- **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws, worked out from
+  `ShipPlan` as building-kit parts (`ShipParts.All`: kind, `KitLook`, shape, middle, size, turn and the thing it
+  belongs to): the keel, a curved stem and the sternpost; 16 strakes a side that follow her lines from the keel to
+  the **sheer** (`ShipParts.Sheer`), which sweeps up from 0.45 m over the main deck midships to the wheel deck aft and
+  the fore deck forward, two of them wales, and the castles' sides above it to `CastleTop`; the flat stern's planks
+  round its four windows and their frames; each deck's boards 0.2 m apart with a 1 cm gap, a waterway along each side
+  and a collar round each mast, beams under them; the stairs' treads, stringers and hand rails; the hatch's coaming;
+  turned posts every 0.3 m and rails along every open edge; the bulkheads of the stern room, the cabin and the lower
+  deck with their doors; portholes and oar ports with frames; the masts (lower and top), yards and furled sails, the
+  crow's nest, the rope ladders' ropes and rungs, the pole over the bow, the wheel on its stand and a flag at each
+  mast's top. Beside them, what a walker meets: `Floors` (each deck and the nest, with the hatch as a hole), `Walls`
+  (walls, bulkheads and rails as segments with a bottom and a top) and `Openings` (doors, the hatch, windows,
+  portholes, oar ports). About 2,800 parts and 48,500 triangles (`TrianglesAll`, estimated a shape at a time:
+  a box 12, a round 28, a turned post 44, a ring 128; the budget 60,000). Its rules: `core/Tests/ShipPartsTests.cs`;
+  `python tools/ship-plan.py parts` draws her from the parts (`docs/backlog/pictures/B268/ship-parts.png`).
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

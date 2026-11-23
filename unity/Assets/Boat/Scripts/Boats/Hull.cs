@@ -41,6 +41,7 @@ public class Hull : MonoBehaviour
     public float dragMass;
     [Tooltip("The most the wave-making drag grows to, as a share of the weight (a hull that planes); 0: no limit.")]
     public float planingDrag;
+    public float speedWall;
 
     public float Submerged => water.Submerged;
     public float WettedArea => water.WettedArea;
@@ -105,6 +106,7 @@ public class Hull : MonoBehaviour
         water.referenceSpeed = referenceSpeed;
         water.dragMass = dragMass;
         water.planingDrag = planingDrag;
+        water.speedWall = speedWall;
         water.Step(body, sea, ownBody, GameClock.PhysicsStep);
     }
 

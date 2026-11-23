@@ -33,6 +33,8 @@ public sealed class HullWater
     public float referenceSpeed = 1f;
     public float dragMass;
     public float planingDrag;
+    public float speedWall;
+    public const float WallSteepness = 24f;
 
     public float Submerged { get; private set; }
     public float WettedArea { get; private set; }
@@ -254,6 +256,7 @@ public sealed class HullWater
         float x = fn / 0.4f;
         float share = waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
         if (planingDrag > 0f) share = Mathf.Min(share, planingDrag);
+        if (speedWall > 0f) share += speedWall * Mathf.Pow(x, WallSteepness);
         float drag = (dragMass > 0f ? dragMass : body.Mass) * Gravity * share;
         if (ownBody) body.AddForce(-Mathf.Sign(along) * drag * fwd);
         else body.AddForceAtPosition(-Mathf.Sign(along) * drag * fwd, body.Position);
