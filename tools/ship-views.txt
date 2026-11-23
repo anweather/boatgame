@@ -1,5 +1,5 @@
 # The ship's views (B261): node tools/views.mjs tools/ship-views.txt <folder>. The ship laid at her mooring and held
-# resting (place ship:<x>,<y>,<z>, in her own frame: +z to the bow, +x to starboard, her gunwale's middle at y = 0).
+# resting (place ship:<x>,<y>,<z>, in her own frame: +z to the bow, +x to starboard, her gunwale's middle at y = 0). A yaw of ship looks toward her.
 # name  hour  place  yaw  pitch  fov  weather  with  near
 ship-laid          10    ship:-60,6,0           island     0    55  -   -   -
 ship-side          10    ship:-34,3,0           island     0    55  -   -   -
@@ -11,4 +11,4 @@ ship-fore-deck     10    ship:-1.2,3.2,11.5     bow+180    -10  70  -   -   -
 ship-lower-deck    10    ship:0.8,-1.2,-7       bow        -2   75  -   -   -
 ship-cabin         10    ship:0.6,1.0,11.8      bow+180    -6   75  -   -   -
 ship-nest          10    ship:0.9,12.0,0.75     bow        -28  75  -   -   -
-ship-from-dock     10    dock:0,1.7             out        0    55  -   -   -
+ship-from-dock     10    dock:0,1.7             ship       0    55  -   -   -

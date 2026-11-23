@@ -383,6 +383,7 @@ public class ViewTaker : MonoBehaviour
             "island" => w.island - w.eye,
             "bow" => w.bow,
             "door" => w.door,
+            "ship" => OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship.transform.position - w.eye : null,
             _ => null,
         };
         if (dir is { } d)
