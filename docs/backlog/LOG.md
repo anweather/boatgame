@@ -10601,3 +10601,122 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - B276 and B275 accepted, with what a player now sees: in a session the day moves 0.5 to 1.5 s after the gong; a boat over 250 m off flies its pennant in its own wind. `tools/modules-known.txt` made again, 136 down to 131.
 - R16: the save keeps the pace settings as a plain record the sky reads; no reach from the save to the sky. W11: a fade in a band at the seam, not swells rounded to whole counts. R06: split as the Mac proposed. The Mac gets its own frame-rate lines (T68).
 
+## F28 The far cloud band drawn cheaply (2026-11-23, Done; the three rounds against the kept lines not proved)
+- Did: F24's branch taken as the start (merged first, its own commit). Past `FarBandFrom` (60 km, where F24's far cloud
+  has already melted 0.92 into the air) the cloud march takes `FarBandStrides` (10) equal strides to where the ray
+  leaves the cloud layer, each jittered as the near march is and lit by one look toward the sun (`FarBandSunSamples`)
+  instead of three; the near march to 60 km is as it was before F24. Chosen over a coarser picture or a band kept
+  over frames: what is left of a far cloud's own light there is 8%, the rest is the air behind it on its bearing, so
+  long strides cost nothing to the look and keep the cloud pass's one picture and its history as they are. Under a
+  deck at night a far cloud melts into its own light, not the glowing air (`FarCloudMeltsInto`, by night and by the
+  deck on that bearing only): F24 left the overcast night a pale glow band at the line, and taking the glow away
+  alone (the first try) left it a dark one (the line 8.1 against 13.1 at 10 degrees up).
+- Proved:
+  - The night table (`docs/backlog/pictures/F28/night-before.md`, `night-after.md`; `F24/night_band.py`, the horizon
+    set's take): the 2 degrees over the line, its darkest row and mean, against the sky 10 degrees up,
+    before (batch 1's take, the tip) and after: midnight fair 1.9/7.3 to 25.7/27.9 (28.1 up); fog 12.9/14.4 to
+    27.5/28.5 (28.2); storm 9.1/18.9 to 26.8/27.5 (27.6); wind 3.1/9.4 to 27.5/29.4 (28.4); overcast (grey)
+    0.1/2.3 to 5.1/13.4 (13.1: the mean no longer under the sky up; F24 alone left it 17.9/25.2, a pale band); 20:00
+    the same within 0.1 but wind 2.1/8.3 to 25.7/28.1; detail 0 1.9/7.4 to 25.7/27.9. The sea 0.5 to 1.5 degrees
+    under: 30.5 to 31.0 fair, 30.4 to 30.7 fog, 36.3 to 42.3 storm (F11's: the night sea still brighter than its sky
+    in fair, fog and storm, by 2 to 15).
+  - From 250 and 500 m, level and 30 degrees down, the block and untextured rules: block 0.3665, 0.2576, 0.4135 (alt-250m-level, alt-500m-level, alt-500m-down30)
+    to 0.0010, 0.0000, 0.0005, and at detail 0 0.3584, 0.2453 to 0.0029, 0.0013 (limit 0.2); untextured from 250 and
+    500 m level and 30 down 2.1 to 5.3 (limit 8), alt-500m-down 11.9 to 4.1, d0-alt-250m-level 8.47 to 6.94.
+  - Frame rate. **Not proved against the kept lines:** the three rounds (`bench.mjs --rounds 3`, this clone's Editor
+    closed) ran beside the nightly clone's Editor, left open by the slow set (its pid 5464, open since 05:04), and
+    another agent's `sailing.dll limit` run; rounds 1 and 3 fell to 2 to 70 fps in most views, round 2 was 3 to 19%
+    under the lines in every view. Measured instead against the tip in turn on the same machine within 15 minutes
+    (`bench.mjs ... -bench-views`, ten views with an open horizon, each build its own: tip, batch, batch, tip):
+    the batch against the tip beside it 0.3% under to 2.4% over on every view (aboard-fair 217.0/216.6,
+    fair-sea 178.6/179.1, swell-sea 178.7/178.7, sunset 141.7/138.4, glass 183.3/183.1, glass-night 185.8/186.8,
+    village-night 209.9/209.6, fog-sea 178.4/178.3, fog-night 215.9/215.2, storm-far 203.3/208.3, 2.4% under), where
+    F24 alone was 9 to 15% under its lines; over both pairs, 3.2 to 4.7% under, the first tip run being taken before
+    the other agent's run slowed the machine. The far clouds not streaked (B194): the noon view by eye at full size,
+    `day-before-after.jpg`.
+  - The far-cloud views before and after, for the user: `docs/backlog/pictures/F28/` (`day-before-after.jpg`: noon, sunset, the storm's edge and a grey day, the tip on the left; `night-before-after.jpg` and `night-storm-grey-before-after.jpg`, brightened 3 and 4 times).
+- Layers: sky (`SkyCommon.hlsl`), far (F24's `FarHaze.cs`); the batch's below.
+
+## F24 Far clouds reach the horizon, by day and by night (2026-11-23, Done, with F28)
+- Merged with F28 as the curator ruled (its block rule's change was already on the tip with T66's and is kept).
+  Its numbers on the batch: the night table and the 250 and 500 m rules above (F28's entry).
+
+## F07 The far sea's drawing sits apart from the near sea's (2026-11-23, Done)
+- Did: what the sea reads from the screen is in its near water's include, `Shaders/SeaNear.hlsl` (layer near):
+  seeing through to a hull or the bed (`SeenThrough`), the wash's edge (`WetEdge`), things mirrored (`Mirrored`),
+  the sharp sky and the stars in calm water (`SkyOnScreen`, `StarsInWater`), and the wake (`Wake`); each is asked
+  only where `NearWaterShare` is over 0 (1 at 2 km from the eye, 0 at 3 km) and fades with it. Past it the water is
+  drawn from the world alone: `Shaders/SeaFar.hlsl` (layer far: the far whitecaps `FarWhite`, a far flash
+  `FarFlashAlong`, `FarWaterAlong`), the sky in the water from the reflection probe. Lint: a screen read in the
+  sea's files outside `SeaNear.hlsl` fails, one in `SeaFar.hlsl` fails as far code, `MostFarPixelReads` 0.
+- Proved:
+  - The screen reads that can run on a far pixel: 12 before, 0 after (lint); one added to `SeaFar.hlsl` on purpose
+    fails ("the screen read in far or sky code"), one added to `Sea.shader` fails ("outside its near water's
+    include").
+  - F07 alone against the tip, both built and taken within the hour (`task/f07-only`; the views the batch moved or
+    whose verdict changed: hz-1200-fair, hz-1600-storm, alt-60m-down30, alt-500m-level, alt-3000m-level, w600, w6371
+    and flat from 60 m at noon): 8 of 8 within the golden limits, the sea's region 0.0 to 0.3 mean, and every rule's
+    number the same to the second figure. With F24 and F28 the batch moved the night horizons, the storm views' sea
+    and a few rocking views (the batch's entry): none of it is F07's.
+  - The two tables (`f07-views.txt`: four near-only views, all the sea seen within 1 km; four far-only views,
+    `layer=far` from 250 and 500 m): the far whitecaps doubled in `SeaFar.hlsl`: the far-only views from 500 m moved (the sea under the line 3.7 to 3.9 mean, past 3.5; from 250 m 3.1),
+    the near-only views within the limits as two takes of one build are (0.6 to 2.7 mean); the wake's foam off in
+    `SeaNear.hlsl`: every far-only view's sea 0.0 (the same to the bit), the near-only views within the limits (the
+    raft and the village have no wake in a still view, so this table proves only that the near include leaves the far
+    water alone).
+- Layers: near and far (the sea), the batch's below.
+
+## F25 The far haze and the sky are one set of sums (2026-11-23, Blocked again: the sky over the line differs from the haze by up to 79 of 255)
+- Merged on F28 for the batch's run (`task/F25-on-F28-blocked`, with `SkySums` placed in the far module), not pushed
+  to the tip: its picture test (`tools/sky-haze-views.txt`, `python tools/sky_haze.py`, the build's own pictures, 16
+  bearings by 4 hours by 3 weathers) on the batch's build: fair worst 37 of 255 (sh-1200-fair-000), grey 79
+  (sh-0618-grey-090), storm 75 (sh-1754-storm-000), against the limit 6 (on F25's own branch before F28: 50 and
+  100). The far haze still has no far cloud in it; F28 makes the far cloud nearly the air but the ring under the line
+  is not the sky over it. Its numbers typed twice stay 0 and its lint passes. Not done: the far haze taking in the
+  far cloud band on its bearing (the spec's Build 1 as the curator re-wrote it); bigger than this batch.
+
+## The PC's batch 2: F24, F28, F07; F25 blocked; the ship's merges blocked behind B260 (2026-11-23)
+- Stacked on 32c44a8e (batch 1): F24 merged (e6eb0a97), F28 (0c881095), F07 (d06c2b94), F28's night deck (bf1570d1),
+  F07's metas (80cf876c). F25 was in the first stack (on F28) and came out when its picture test failed; R04 not
+  started.
+- The regression test (layers near, far, sky, shared; 05:43 to 07:57 with the slow set after batch 1 running beside
+  it, most of it waiting for the graphics lock): lint no errors (0 new reaches, 0 screen reads on far pixels); compile
+  and every shader of ours without error (24); the Editor's tests (29 classes) and the tools' tests passed; `dotnet
+  test core` 539 of 540, `ForestTreeTests.CheapOnTheWorkerThread` 425 ms against 400 with the slow set's core run
+  beside it (it passed in the batch's first run, 542 of 542; a timing test under load, named); the quick scripted run
+  c42270d57a05 to the bit; `body` 0 m, `hands` 0.051 m; two players agree (boats 0.44 m, headings 5.2, players 0.43).
+  - The golden views against batch 1's take: 22 of 24 within the limits; moved dock-night and night-north, both at the
+    horizon (the black bank of far cloud gone: `pictures/F28/night-before-after.jpg`; the user's to approve).
+  - The horizon set against batch 1's take: 107 of 134 within the golden limits. Moved: the night horizons (F24's
+    look, the views at midnight and 20:00 and the 60 to 500 m midnight views), the storm views' sea at 10:00 to 17:54
+    (its foam lit and torn differently: F24 and F28, not F07, which leaves them as they were), the rocking near-thing
+    views (loose 3), alt-3000m (high), alt-15m-down and alt-60m-down (the flown body and a foam patch), under-0.5m's
+    sky, flat-deck-sunset and flat-60m-sunset at the line.
+  - The horizon rules against batch 1's take, every verdict that changed: haze mended on the eight
+    night views (hz-0000 and hz-2000 fair, fog, wind4, d0-hz-0000-fair: 16.2 to 24.5 before, -1.5 to 3.8 after) and
+    hz-0530-storm (6.15 to 0.33); block mended at 250 and 500 m (above) and w6371-500m-noon (0.29 to 0.00);
+    untextured mended at alt-500m-down (11.9 to 4.1) and d0-alt-250m-level. New: block at hz-0000-storm 0.255 and
+    hz-2000-storm 0.218 (limit 0.2: the night storm's smooth glow down to the line with stars over it,
+    `pictures/F28/night-storm-grey-before-after.jpg`; hz-1600-storm reads 0.27 on the tip itself when taken alone);
+    untextured w600-60m-noon 7.86 to 10.1 (it reads 8.19 on the tip itself taken alone: the view depends on the views
+    before it, T65). The known list is the curator's: views to take off it (mended) and the night storm's two to look at.
+  - Frame rate: F28's entry.
+- B260, B268 and B273 (with B270, B269, B259): not merged; B260's fault blocks all of them. On a side branch
+  (`task/ships-info`, the tip with B260, B268 and B273 merged; pushed) `dotnet test core` 561 of 562 (the same timing
+  test), and the core's course numbers as B270 says: helm held, broad and running drift 0.0 to 2.0 degrees a minute
+  over 5 minutes on every set of sails; across 0.0 to 2.1; 40 degrees off 0.3 to 3.2 (worst minute 24 to 33); lying
+  still in a 1 m swell 2.5 to 16.1; turning circle hard over at 5.8 knots 115 m. In Unity: the ship run on that branch follows in its own entry.
+- Found on the way:
+  - **T64's slow set holds the graphics lock from its horizon guards on.** In the run after batch 1 (`guards.mjs
+    --each`) the lock was freed between the first four guards and then held from horizon-black (05:50:43) to the end of
+    the guards (06:24:17): this clone's quick scripted run waited 38 minutes. Its later steps (the full scripted run,
+    the golden views, two players, the frame rate) each took the lock again before a waiting builder's tool could.
+  - **The slow set left its Editor open** (the nightly clone's Unity, pid 5464, open since 05:04, still open at 08:00
+    after the run ended at 07:33, though its log says "the Editor closed: exit 0" at 06:52). An idle Editor beside a
+    bench costs the sea views about 8%; it was beside every frame rate measured after it.
+  - The slow set's own two players plain "failed" by waiting 8 minutes for this clone's horizon take (the step's
+    deadline), not by disagreeing; its frame rate fell to 26 to 38 fps from torch-night on while this clone ran the
+    core's tests and the course numbers: both are this builder's doing, not the batch's.
+  - Another agent ran `core/Sailing/bin/Release/net8.0/sailing.dll limit` from 07:56 (not this clone's), during this
+    batch's three rounds.
+- Statuses: F24, F28, F07 done; F25 blocked; R04 not started.
