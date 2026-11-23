@@ -10467,3 +10467,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - The PC's batch: T62, T51, T64, R02 done. R03 blocked (two players disagree once it meets the Mac's batch 7) and B260 blocked (the ship saved tied at the dock loads metres away): both stay with the PC's builder.
 - The PC's builder's probe emptied the machine's save folder (a copy is in `unity/Builds/saves-kept-0304/` of the PC's clone): the user's to put back; told.
 
+## B273 and B274, the curator's ruling (2026-11-23)
+- B273 (`origin/task/B273-the-ships-oars-in-the-core`, 6f16e0b2) accepted: one player 3.0 knots in a calm, two 3.8, three 4.3; a turn on the spot in 254 s; 1.1 knots straight upwind. Her speeds under sail without the old steering-driven oars (8.7, 9.0, 7.4 knots) are within a tenth of B260's and stand. The renamed speed test stands. The PC's builder merges it with B270.
+- B274 (`origin/task/B274-buoyancy-where-the-water-pushes`, e34c7537) is held on its branch, blocked: the mend is right (the false turn at rest gone on every hull) but it changes how every boat rides, moves Unity's kept answers and puts the ship 14% under her speed across the wind. Not for a night's batch: it merges alone, with the user awake, after the ship is in Unity, and the ship's plan gets her speed back in the same change.
+
