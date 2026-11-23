@@ -1,9 +1,9 @@
-# The ship's plan drawn from its numbers (B260): builds core/Sailing, asks `sailing.dll plan` for ShipPlan as JSON and draws her side, her top, her midship section and each level's floor (the lower deck; the main deck with the stern room and the cabin; the wheel deck and the fore deck) to a PNG. python tools/ship-plan.py [out.png] (default docs/backlog/pictures/B260/ship-plan.png)
+# The ship's plan drawn from its numbers (B260): builds core/Sailing, asks `sailing.dll plan` for ShipPlan as JSON and draws her side, her top, her midship section and each level's floor (the lower deck; the main deck with the stern room and the cabin; the wheel deck and the fore deck) to a PNG. python tools/ship-plan.py [out.png] (default docs/backlog/pictures/B260/ship-plan.png); python tools/ship-plan.py parts [out.png] (B268) draws her instead from her parts (`sailing.dll parts`, ShipParts): from the side and three-quarter from the bow, each part's faces shaded and laid back to front in the kit's colours (default docs/backlog/pictures/B268/ship-parts.png)
 import json, math, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, 'docs', 'backlog', 'pictures', 'B260', 'ship-plan.png')
+out = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != 'parts' else os.path.join(root, 'docs', 'backlog', 'pictures', 'B260', 'ship-plan.png')
 project = os.path.join(root, 'core', 'Sailing', 'Sailing.csproj')
 subprocess.run(['dotnet', 'build', project, '-c', 'Release', '-nologo', '-v', 'q'], check=True, stdout=subprocess.DEVNULL)
 dll = os.path.join(root, 'core', 'Sailing', 'bin', 'Release', 'net8.0', 'sailing.dll')
@@ -23,6 +23,163 @@ small, label, big = font(14), font(18), font(28)
 PAPER, INK, HULL, DECK, WATER, SEA, WOOD, SAIL, ROPE, BLOCK, PLACE, STAIR, RED = (
     (247, 244, 236), (40, 36, 32), (74, 52, 38), (196, 170, 128), (120, 170, 210), (205, 225, 240),
     (110, 80, 55), (236, 228, 205), (150, 120, 80), (170, 160, 150), (40, 120, 60), (200, 120, 40), (190, 50, 40))
+def draw_parts(out):
+    q = json.loads(subprocess.run(['dotnet', dll, 'parts'], check=True, capture_output=True, text=True).stdout)
+    looks = {
+        'Sealed': (0.32, 0.17, 0.06), 'FreshPlank': (0.5, 0.42, 0.32), 'WornPlank': (0.56, 0.49, 0.4), 'Log': (0.42, 0.33, 0.24),
+        'Pole': (0.55, 0.44, 0.32), 'Rope': (0.5, 0.38, 0.24), 'Cloth': (0.93, 0.87, 0.74), 'Sail': (0.93, 0.87, 0.74),
+        'Opening': (0.07, 0.055, 0.04), 'Stone': (0.38, 0.37, 0.35),
+    }
+    lift = 1.25
+
+    def colour(look, shade):
+        r, g_, b = looks.get(look, (0.5, 0.5, 0.5))
+        return tuple(int(max(0, min(255, 255 * min(1.0, c * lift) * shade))) for c in (r, g_, b))
+
+    def add(v, a):
+        return (v[0] + a[0], v[1] + a[1], v[2] + a[2])
+
+    def mul(v, k):
+        return (v[0] * k, v[1] * k, v[2] * k)
+
+    def faces(part):
+        kind, look, shape, at, size, r, u, f = part
+        out_ = []
+        if shape in ('Round', 'Turned', 'Ring'):
+            n = {'Round': 8, 'Turned': 6, 'Ring': 16}[shape]
+            ring0, ring1 = [], []
+            for k in range(n):
+                a = 2 * math.pi * k / n
+                off = add(mul(r, math.cos(a) * size[0] / 2), mul(u, math.sin(a) * size[1] / 2))
+                ring0.append(add(add(at, off), mul(f, -size[2] / 2)))
+                ring1.append(add(add(at, off), mul(f, size[2] / 2)))
+            for k in range(n):
+                out_.append([ring0[k], ring0[(k + 1) % n], ring1[(k + 1) % n], ring1[k]])
+            if shape != 'Ring':
+                out_.append(ring0[::-1])
+                out_.append(ring1)
+            else:
+                inner0 = [add(at, mul(add(ring0[k], mul(at, -1)), 0.8)) for k in range(n)]
+                for k in range(n):
+                    out_.append([ring0[k], ring0[(k + 1) % n], inner0[(k + 1) % n], inner0[k]])
+            return out_
+        c = []
+        for i in range(8):
+            v = at
+            v = add(v, mul(r, (1 if i & 1 else -1) * size[0] / 2))
+            v = add(v, mul(u, (1 if i & 2 else -1) * size[1] / 2))
+            v = add(v, mul(f, (1 if i & 4 else -1) * size[2] / 2))
+            c.append(v)
+        for quad in ((0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6), (0, 1, 3, 2), (4, 6, 7, 5)):
+            out_.append([c[i] for i in quad])
+        return out_
+
+    def normal(poly):
+        a, b, c = poly[0], poly[1], poly[2]
+        e1 = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+        e2 = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
+        n = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+        m = math.sqrt(sum(x * x for x in n)) or 1
+        return (n[0] / m, n[1] / m, n[2] / m)
+
+    polys = []
+    for part in q['parts']:
+        for poly in faces(part):
+            polys.append((part[1], poly, normal(poly), part[0]))
+
+
+    def clip(poly, wl, keep_above):
+        res = []
+        n = len(poly)
+        for i in range(n):
+            a, b = poly[i], poly[(i + 1) % n]
+            ina = (a[1] >= wl) == keep_above
+            inb = (b[1] >= wl) == keep_above
+            if ina:
+                res.append(a)
+            if ina != inb and abs(b[1] - a[1]) > 1e-9:
+                t = (wl - a[1]) / (b[1] - a[1])
+                res.append((a[0] + (b[0] - a[0]) * t, wl, a[2] + (b[2] - a[2]) * t))
+        return res
+
+    def render(yaw, pitch, w, h, scale, centre, sea=True):
+        cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+
+        def view(v):
+            x, y, z = v
+            rx = x * cy - z * sy
+            rz = x * sy + z * cy
+            ry = y * cp - rz * sp
+            depth = y * sp + rz * cp
+            return rx, ry, depth
+
+        sw, sh = w * 2, h * 2
+        sky, water = (214, 228, 238), (120, 160, 185)
+        im = Image.new('RGB', (sw, sh), sky)
+        dr = ImageDraw.Draw(im)
+        wl = q['waterline']
+
+        def screen(p_):
+            return (sw / 2 + (p_[0] - centre[0]) * scale * 2, sh / 2 - (p_[1] - centre[1]) * scale * 2)
+
+        if sea:
+            dr.polygon([screen(view(v)) for v in ((-200, wl, -200), (200, wl, -200), (200, wl, 200), (-200, wl, 200))], fill=water)
+        toward = view((0, 0, 0))
+        fwd = (math.sin(math.radians(yaw)) * math.cos(math.radians(pitch)), 0, math.cos(math.radians(yaw)))
+        lit = (-fwd[0] * 0.6 + 0.35, 0.75, -fwd[2] * 0.6 + 0.2)
+        lm_ = math.sqrt(sum(x * x for x in lit))
+        lit = tuple(x / lm_ for x in lit)
+        items = []
+        for look, poly, n, kind in polys:
+            vn = view(n)
+            if vn[2] > 0.02:
+                continue
+            shade = 0.42 + 0.58 * max(0.0, n[0] * lit[0] + n[1] * lit[1] + n[2] * lit[2])
+            col = colour(look, shade)
+            pieces = [(poly, col)] if not sea else [(clip(poly, wl, True), col), (clip(poly, wl, False), tuple(int(c * 0.35 + w_ * 0.65) for c, w_ in zip(col, water)))]
+            for piece, c in pieces:
+                if len(piece) < 3:
+                    continue
+                pts = [view(v) for v in piece]
+                d = sum(p_[2] for p_ in pts) / len(pts)
+                items.append((d, [screen(p_) for p_ in pts], c))
+        items.sort(key=lambda t: -t[0])
+        for d, pts, col in items:
+            dr.polygon(pts, fill=col)
+        return im.resize((w, h), Image.LANCZOS)
+
+    W2, H2 = 2400, 3700
+    canvas = Image.new('RGB', (W2, H2), PAPER)
+    cg = ImageDraw.Draw(canvas)
+    canvas.paste(render(-90, 0, 2300, 1050, 2300 / 62, (0.5, 8.3)), (50, 110))
+    canvas.paste(render(-130, -16, 2300, 1300, 2300 / 52, (0, 6.0)), (50, 1220))
+    canvas.paste(render(-35, -22, 2300, 1000, 2300 / 40, (0, 5.5)), (50, 2580))
+    cg.text((50, 20), "The ship drawn from her parts (B268): every plank, rail, stair and spar ShipParts lists, in the building kit's looks", font=big, fill=INK)
+    cg.text((50, 62), f"{q['count']} parts, about {q['triangles']:,} triangles (budget {q['budget']:,}). From starboard; from the starboard bow, a little above; from the starboard quarter, nearer. "
+            "Kit colours as the builder paints them, without their textures; under the waterline seen through the sea.", font=small, fill=INK)
+    cg.text((50, 1185), "From the starboard bow, a little above", font=label, fill=INK)
+    cg.text((50, 2545), "From the starboard quarter: the flat stern and its windows, the wheel deck, the stairs down", font=label, fill=INK)
+    kinds = ", ".join(f"{k} {v}" for k, v in q['kinds'].items())
+    lines, line = [], ''
+    for word in kinds.split(' '):
+        if len(line) + len(word) > 230:
+            lines.append(line)
+            line = ''
+        line += word + ' '
+    lines.append(line)
+    for i, l in enumerate(lines):
+        cg.text((50, H2 - 70 + i * 20), l, font=small, fill=INK)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    canvas.save(out)
+    print(out)
+
+
+if len(sys.argv) > 1 and sys.argv[1] == 'parts':
+    draw_parts(sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, 'docs', 'backlog', 'pictures', 'B268', 'ship-parts.png'))
+    sys.exit(0)
+
+
 S = 42
 W, H = 2100, 3700
 img = Image.new('RGB', (W, H), PAPER)

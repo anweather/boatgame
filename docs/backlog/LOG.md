@@ -9467,3 +9467,49 @@ entry is in `docs/backlog/README.md`.
   still B247's 4 x 160 N: B263).
 - For the user: GM 0.57 m makes her roll slow and deep (to 26 degrees after a 40 degree knock); stiffer means more
   ballast and a deeper hull. The stern room under the wheel deck is a new room (glossary): what is it for?
+
+## B268 The ship's parts list: every plank, rail and stair as kit parts, in the core (2026-11-23, Doing: waits for a Unity merge)
+- Did: `ShipParts` (`unity/Assets/Boat/Scripts/Boats/ShipParts.cs`, plain C#, built by `core/World/World.csproj`, the
+  ship's module by `Scripts/Boats/Ship*`) lists every part of the ship from `ShipPlan` (B260) as a building-kit part
+  with its look, shape, middle, size, turn and the thing it belongs to, and beside them the floors, walls and rails,
+  and openings a walker meets. The look: 16 strakes a side that follow her lines from the keel to the sheer, the sheer
+  sweeping up (a cube of the distance from midships) from 0.45 m over the main deck to the wheel deck at the stern and
+  the fore deck at the bow, two of the strakes thicker wales; the castles' sides above it; a curved stem, a keel that
+  follows her bottom and thins to its ends, and a sternpost, where the plan's first drawing had straight sides and a
+  slab keel; the flat stern planked round its four windows; turned posts and rails along every open edge; masts in
+  two pieces with a cap, yards with the sails furled along them, the crow's nest, rope ladders, the pole over the
+  bow, the wheel and a flag at each top. An original ship drawn from this plan's numbers, copying no named ship.
+  `sailing.dll parts` writes it as JSON (`core/Sailing/ShipPartsJson.cs`), and `python tools/ship-plan.py parts`
+  draws her from the parts. Branched from `task/B260-the-ships-plan` (B260 not yet merged on the tip at 09b2f13b).
+- The parts by kind (2,792): strakes 812, wales 116, castle sides 126, keel 23, stem 10, sternpost 2, the flat
+  stern's planks 35, deck boards 295, waterways 216, mast collars 7, beams 61, treads 61, stringers 10, stair hand
+  rails 10, the hatch's coaming 3, rail posts 353, rails 147, rail caps 113, bulkhead boards 88, door frames 6, doors 2,
+  windows 4 and their frames 20, portholes 4 and frames 4, oar ports 24 and frames 48, mast pieces 9, yards 6, furled
+  sails 6, the nest's bearers 2 and rim 16, the pole over the bow 1, ladder ropes 12, rungs 124, the wheel's stand 3,
+  wheel 1, spokes and hub 9, flags 3.
+- The triangles: about 48,240, against a budget of 60,000 (`ShipParts.BudgetTriangles`), each part counted as its
+  shape would be made (a box 12, a round of 8 sides 28, a turned post 44, a ring 128, a cloth 16). Beside them: a
+  hut's round thatched roof alone is 3,968 (B233's log) and the raft's hull shell 494 (`HullPlan.Shell`), so the ship
+  is about twelve huts' roofs: she is the one thing always near the eye. Strakes and posts are most of it (10k and
+  15.5k); B261 can lay each strake as one strip and cut that by half.
+- Proved: `dotnet test core` (`ShipPartsTests`, 6 tests): no part stands within 0.45 m of any of the plan's places
+  from 0.1 to 1.8 m over its floor, in a doorway or in a stair's way up (but the place's own ladder, stair, wheel or
+  door); every floor (the lower, main, wheel and fore decks and the crow's nest) covered by boards, waterways and
+  collars with no gap over 2 cm, read on 1,450 lines across and along; a rail or wall at least 0.9 m over the floor
+  within 0.35 m of every one of 727 edge points with a drop over 0.5 m, but at 100 by a stair's or a rope ladder's
+  head or the hatch; the sheer rising to the ends and the strakes' tops 1.5 m higher at the stern and 1 m at the bow
+  than midships; every kind there in a kit look with a size, the counts matching the plan's (a flag a mast, a furled
+  sail a yard, a tread a riser less a stair, every window, porthole, oar port and door); the count under 4,000 and the
+  triangles under the budget. Each rule seen to fail first on a broken list: the fore deck's front rail taken away
+  (two open edges), a door leaf hung in its doorway (both doors), the mast collars taken away (an 81 cm gap) and the
+  boards' gap made 2.5 cm (a 2.5 cm gap).
+- The drawing: `docs/backlog/pictures/B268/ship-parts.png`, from starboard, from the starboard bow a little above and
+  from the starboard quarter nearer, in the kit's colours without their textures.
+- Layers: the core (`dotnet test core`), lint, the tools' tests; on the tip with B260 under it, the module map's lint.
+  No Unity file but the new `ShipParts.cs` and its `.meta`: no Editor has compiled it, so it waits for a Unity
+  machine's merge (with B260's). No compile, scripted run or drawing layer here.
+- Not proved: how it looks in the game: the drawing is boxes and prisms in flat colours, not the kit's materials.
+  Ports and portholes lie over the planks, not cut through them (B261 cuts them). The furled sails are rounds, not
+  cloth. The rails' and stairs' walls are what a walker meets as the plan has them; walking them is B261's.
+- For the user: does the sweep look right (it is set by `SweepPower`, 3, and the ends' heights)? The flags are the
+  kit's pale cloth: want a colour of their own?
