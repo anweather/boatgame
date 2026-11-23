@@ -13,6 +13,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| T64 | The slow checks run after each batch in the nightly's own clone, a step at a time, and name the range to bisect (the user) | S | ready | builder (pc) |  |  | `docs/backlog/T64-the-slow-set-after-each-batch.md` |
+| T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | ready | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
 | T61 | The near-thing rule holds the clouds still between its two pictures, a clipped sun glow is not a blank block, and the errors guard's assertion in the arm reach is found (found by the far field's batch) | S | done | builder (pc) |  |  | `docs/backlog/T61-the-near-thing-rule-holds-the-clouds-still.md` |
 | T58 | The horizon's four rules have no holes: a black sea, a flat sea, a band, a halo and a short run all fail (found by the review) | M | done | builder (pc2) |  |  | `docs/backlog/T58-the-horizon-rules-have-no-holes.md` |
 | T59 | A crashed or short run fails, and two players who shared nothing do not agree (found by the review) | S | done | builder (pc2) |  |  | `docs/backlog/T59-a-crashed-or-short-run-fails.md` |
@@ -25,7 +27,6 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T57 | Approve the first set of golden pictures, each known fault noted beside its picture | S | decide | user | T52, F01 | the user: half an hour with the contact sheet, once T52 and F01 are in; until then the golden compare can fail nothing |  |
 | T62 | The far field's standing checks: views at every radius, the frame rate from three rounds, and a count of screen reads on far pixels that may only fall (found by the review) | S | doing | builder (pc) |  |  | `docs/backlog/T62-the-far-fields-standing-checks.md` |
 | T63 | The ship is the test vehicle: the golden, horizon and bench views from her decks, and a start aboard her (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/T63-the-ship-as-the-test-vehicle.md` |
-| T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | ready | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
 | T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
 | T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
 | T42 | The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user) | M | done | builder (pc) | T44, T43 |  | `docs/backlog/T42-the-nightly-run.md` |

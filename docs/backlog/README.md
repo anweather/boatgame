@@ -219,6 +219,54 @@ the user has said yes.
    `u1-sailing-test`.
 9. Add an entry to `docs/backlog/LOG.md` (below).
 
+## The batch's regression test (the user, 2026-11-22: "Swiss cheese. Large changes in batches. Regression test the batch. Bisect to find regressions.")
+
+This is the rule now; where the table under "The checks, in layers" below says otherwise, this wins. A batch's
+checks had grown to over an hour (the long core set, every guard, two players, three rounds of frame rate), and
+the slow ones caught nothing a batch needed to know before it merged. The layers still all exist; what changes is
+**when** each runs.
+
+**1. Each task, while it is built:** its own "Done when", the tests of what it touches, lint. Nothing slow.
+
+**2. The batch, before it merges: the regression test, about 15 minutes.** Stack the tasks, then once on the lot:
+
+| Always | Takes |
+|---|---|
+| lint, compile, the Editor's tests (`tests.mjs`), the tools' tests | about 3 min |
+| `dotnet test core` (not its long set) | about 4 min |
+| the quick scripted run (`tour.mjs quick`) | under 2 min |
+
+| By the layers the batch touches (`node tools/layers.mjs <base>` names them) | Takes |
+|---|---|
+| far or sky: the horizon set and its rules (`views.mjs tools/horizon-views.txt`, `guards.mjs horizon-black horizon-flat horizon-haze horizon-near horizon-block`), and one round of the sea views' frame rate | about 8 min |
+| middle: the golden views (`golden.mjs take`, `compare`) | about 2 min |
+| near: the `body` and `hands` guards | about 4 min |
+| the network, saves, startup, the scene's builder, a new MonoBehaviour or asset: build and two players | 5 to 10 min |
+| the weather, storms, fog, calms, the path: the core's long set, the classes touched only (`--filter`) | minutes |
+
+Frame rate is one round against the kept lines; three rounds (`bench.mjs --rounds 3`) only for a view that lands
+within 7% under its line. A check that fails at random is not run again and again: say so in the log, name its
+task, go on.
+
+**3. All pass: push.** A regression: **bisect** over the stacked tasks with the check that failed (`node
+tools/stack.mjs bisect <base> [--unity] -- <the check>`), push the tasks before the one at fault, fix that one if it
+is a line or two, else push its branch and mark it blocked.
+
+**4. After the merge, off the builder's clock: the slow set.** The core's whole long set, every guard, the full
+scripted run, two and three players, the playthrough's films, three rounds of frame rate and every picture run in
+the nightly's own clone (`node tools/nightly.mjs`, T42; after each batch as well as at 03:00 once T64 is in). It
+names the range of commits since its last pass. A failure there is a regression in a merged batch: the curator
+starts a bisect over that range the same hour, and the task at fault is fixed or backed out before new work is
+stacked on it.
+
+**5. A release** runs the slow set on the release build before the tag (rule 9 of the audit's rules).
+
+**Batches may be large.** A big change goes in as several tasks in one batch; the regression test is run on the
+batch, never once a task.
+
+**An independent review** (a reader that did not build it) follows a batch that changes the structure of the sea
+or the sky, and the first task of a new kind of thing; it reads beside the next batch and blocks nothing.
+
 ## The checks, in layers (the user, 2026-11-17)
 
 No single check catches everything, and running every check on every task

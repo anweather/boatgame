@@ -21,13 +21,16 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
 
 1. Stack every finished task (and every waiting `claude/...` or `task/...` branch) onto a fresh tip,
    rebasing or merging each in and resolving conflicts. A batch takes no new branch once its checks start.
-2. Run the slow layers on the whole, once: compile, the Editor's suite (`tests.mjs`), `dotnet test core`
-   and its long set, lint, the quick and the full scripted runs, two players (`build.mjs`, `net.mjs`) when
-   any task touches play, saves or the network, the guards (`node tools/guards.mjs`, T44) and the golden views
-   (`node tools/golden.mjs take`, then `compare`, T43). Frame rate stays per task. A guard that failed on the tip
-   before the batch (a problem not yet fixed) is no regression; one that passed and now fails is. A golden view
-   that moved is named in the log with its compare picture (`unity/Builds/golden/take/compare/<view>-compare.jpg`,
-   the approved, the taken and where they differ), meant or not; only the user approves a new golden picture.
+2. Run **the batch's regression test** on the whole, once, about 15 minutes (`docs/backlog/README.md`, "The
+   batch's regression test"; the user, 2026-11-22): always lint, compile, the Editor's tests, the tools' tests,
+   `dotnet test core` (not its long set) and the quick scripted run; then only what the batch's layers call for
+   (`node tools/layers.mjs <base>`): far or sky, the horizon set and its rules and one round of the sea views' frame
+   rate; middle, the golden views; near, the `body` and `hands` guards; the network, saves, startup or the scene,
+   build and two players; the weather, the long tests of the classes touched. **Not** the whole long set, every
+   guard, the full scripted run or three rounds of frame rate: those run after the merge in the nightly's clone,
+   and a failure there is bisected over the batch. A guard listed as failing on the tip is no regression; a check
+   that fails at random is named in the log and not run again. A golden view that moved is named in the log with
+   its compare picture; only the user approves a new golden picture.
 3. **All pass:** push the lot (fetch and rebase first; after a rebase over another machine's merge, compile
    and the quick run again only if game code came in), set each task `done`.
 4. **A regression: bisect.** Find the first task's commit where the failing check fails (`git bisect run`
@@ -39,5 +42,5 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
 ## For the curator writing a brief
 
 Give a builder several tasks in one brief, in order, and say: "each on its own commit with its own proof;
-the slow checks once for the batch; bisect on a regression" and point it at this skill. Cloud branches that
+the batch's regression test once for the batch (about 15 minutes, by its layers); bisect on a regression" and point it at this skill. Cloud branches that
 touch the same files as a running Unity task wait for the next batch instead of a merge of their own.
