@@ -11,6 +11,7 @@ public class Autopilot : MonoBehaviour
     [Tooltip("Row as well (-1..1).")]
     public float row;
     public bool trim = true;
+    public bool steers = true;
     [Tooltip("Bail when there's water in the hull, as a crew would (one bailer, two on a big boat).")]
     public bool bail = true;
 
@@ -30,7 +31,7 @@ public class Autopilot : MonoBehaviour
         var fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         float error = Vector3.SignedAngle(fwd, want, Vector3.up);
         float yawRate = boat.Body.angularVelocity.y * Mathf.Rad2Deg;
-        boat.steer = Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f);
+        boat.steer = steers ? Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f) : 0f;
         boat.row = row;
         // Every hull of a lashed craft: its sail trimmed, its water bailed.
         foreach (var b in boat.Root.Craft)

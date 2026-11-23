@@ -368,6 +368,7 @@ public class Boat : MonoBehaviour
         Hull.dragMass = design.mass;
         Hull.planingDrag = design.planingDrag;
         Hull.slips = design.slips;
+        Hull.slipsAcross = design.slipsAcross;
         Step = new BoatStep(design, ClothArea, Hull.Water, Crew, forces, seaHeightAt, bedAt, windAt);
         BuildLook(shape);
     }
@@ -380,7 +381,7 @@ public class Boat : MonoBehaviour
         bool held = Body.isKinematic;
         Body.isKinematic = false;
         Body.mass = design.mass;
-        Body.linearDamping = 0.01f;
+        Body.linearDamping = design.LinearDamping;
         Body.angularDamping = 0.05f;
         Body.interpolation = RigidbodyInterpolation.Interpolate;
         Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;

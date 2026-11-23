@@ -51,6 +51,8 @@ Shaders/                           sea
 
 Scripts/Boats/                     boats
 Scripts/Boats/Ship*                ship
+Scripts/Boats/ShipPlan.cs          boats
+Scripts/Boats/ShipParts.cs         boats
 Scripts/Ship/                      ship
 Scripts/Land/                      land
 Scripts/Life/                      life

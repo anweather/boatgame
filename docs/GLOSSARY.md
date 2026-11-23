@@ -286,6 +286,10 @@ and the sailing word follows once in brackets.
 : Which band a piece of drawing code belongs to (near, middle, far, sky, or shared), listed in `tools/layers.txt`
   (D20, T56). A task names the layer it touches before it starts.
 
+**Lateral plane**
+: A hull's underwater side seen from abeam: her body below the waterline and her keel. Water meeting it at a slant
+  pushes it sideways, as a low wing, in proportion to the slant (`Fin`, B269): it resists her turning and her sliding.
+
 **Lower deck**
 : The ship's inside level under the main deck (D21): the oars out through its sides and the rowing place.
 
@@ -614,9 +618,11 @@ and the sailing word follows once in brackets.
   `Alone`; in a session `NetWorld`.
 
 **Ship**
-: The bigger, faster boat (B247, `BoatDesign.Ship`): a planked hull 20 m long with three masts in a line, a square
-  sail on each, room on deck for four, about twice the raft's speed. It is what makes the far islands reachable; the
-  raft stays the first boat. For now it is laid off the village dock's head from the menu's Debug page.
+: The boat most of the game is played from (D21; B247, `BoatDesign.Ship`, its plan `ShipPlan` since B260): a dark
+  planked hull 28 m long and 7 m wide in a pirate ship's style, of three levels (the **lower deck**, the **main deck**,
+  and the **wheel deck** and **fore deck** at the ends over the **stern room** and the **cabin**), three masts in a
+  line with the middle tallest, a square sail on each. It is what makes the far islands reachable; the raft stays
+  the first boat. For now it is laid off the village dock's head from the menu's Debug page.
 
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small.
@@ -638,6 +644,14 @@ and the sailing word follows once in brackets.
   **verse** is found on an island and describes warning signs and landmarks,
   and several verses together point the way (D8).
 
+**Sheer**
+: The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her
+  waist toward the bow and the stern, and her planks follow it.
+
+**Ship's parts**
+: Every plank, rail, stair and spar the ship is drawn from, each a building-kit part with its look, place, size and
+  turn, and the floors, walls and openings a walker meets (B268, `ShipParts`), worked out from her plan.
+
 **Spar**
 : A pole on a boat: a mast or a beam. A boat carries a spare to mend a broken
   mast or to lash on another boat.
@@ -657,6 +671,9 @@ and the sailing word follows once in brackets.
   home island or the dock: B39), whatever the weather is doing. Then it gives
   way to the weather, so no weather can stop the first trip (the user,
   2026-11-16).
+
+**Stern room**
+: The ship's room under the wheel deck, at the main deck's level (B260): the windows in her flat stern.
 
 **Storehouse**
 : Where the village keeps its materials and goods. Villagers take from it and
@@ -706,6 +723,10 @@ and the sailing word follows once in brackets.
   nearest and before its clouds are in sight, growing as it nears; one that
   passes far off or beside sends less (B115, `StormSwell`). The swell dial scales
   it too. Not the **swell** that runs from one quarter all the time.
+
+**Strake** and **wale**
+: A strake is one line of planks along a hull from end to end (B268); a wale is a thicker strake that stands out
+  from the others, a dark band along her side.
 
 **Strain**
 : How hard a part is working: its load over what it can take. At 100% it
