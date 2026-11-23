@@ -10719,4 +10719,10 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
     core's tests and the course numbers: both are this builder's doing, not the batch's.
   - Another agent ran `core/Sailing/bin/Release/net8.0/sailing.dll limit` from 07:56 (not this clone's), during this
     batch's three rounds.
+- After rebasing onto the Mac's batches 8 and 9 (game code: B171's port and list of boats, the land's player face, the
+  gong's shared moment): compile, the scene rebuilt the same, lint, the Editor's tests (29) passed; the tools' tests 172
+  of 173, `tour.test.mjs`'s B38 test (the Mac's, new) failing 2 runs in 5 on this machine (the stamp and the changed
+  file written within the file system's time step); the quick scripted run c42270d57a05; two players: three runs from
+  one build of 09:09 never got past the scene's load in either copy ("no report"), the tip's own build agreed 2 in 2,
+  and the batch built again agreed 4 in 5 (once a player 13.3 m apart 6.1 s in, the start's known flake).
 - Statuses: F24, F28, F07 done; F25 blocked; R04 not started.
