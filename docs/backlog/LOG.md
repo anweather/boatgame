@@ -10311,3 +10311,151 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
     was at 03:04 (the nightly clone's own set-aside) is kept in `unity/Builds/saves-kept-0304/` of this clone; I was
     not allowed to copy it back myself. The user's to put back (copy that folder's contents into the save folder).
 - Statuses: T62, T51, T64, R02 done; R03 and B260 blocked.
+
+## The Mac's batch 8: B171, B38, B110, T40 done; W02 blocked (2026-11-23)
+
+- Taken on the curator's word: B171, B38, B110, W02 and T40 (lane pc) set `doing`, `by mac`, by id (7e9a5266), and
+  pushed before any work.
+- The tip at the start: 7e9a5266 (389d6bb0 and the taking). Its baseline on this Mac: the quick run ab5bf6d60cc0 and
+  the full run 5b12174e7f82, both the kept answers to the bit; stretch 8 of the full run (swimming at and under the
+  raft) "view in something 1.1% of frames (Log raft)", T40 seen.
+- Each task its own commits, stacked in the order given, then rebased over the PC's batch (32c44a8e: T62, T51, T64,
+  R02) before the regression test; no conflict.
+- The regression test once on the lot (`layers.mjs 389d6bb0`: near, middle, shared):
+  - lint no errors, 136 old reaches, 0 new;
+  - compile and the scene rebuilt (the committed scene to the byte, with R02's builder);
+  - the Editor's tests 29 classes, all passed; the tools' tests 167 passed;
+  - `dotnet test core` 536 of 537, the one failure `CheapOnTheWorkerThread` (the known timing test);
+  - the quick run ab5bf6d60cc0, the tip's to the bit;
+  - the golden views 24 of 24 within their limits against batch 7's take (the same game code as the tip), 0 moved;
+  - the `body` (0.030 m) and `hands` (0.062 m) guards passing;
+  - build and two players (`net.mjs 30`: boats at most 0.54 m, 2 players each, rudder 35);
+  - `net.mjs` hands, castles, washup, switches, haul and tie (the port's sends): see B171.
+  - How long: compile and the Editor's tests 1 min, the quick run 12 min, the golden take 2 min, the two guards
+    3.4 min, two players 0.6 min, six net modes 6.8 min, core 4 min: about 30 min.
+- Not run (the nightly's): the full run after the rebase (it ran on the stack before it: below), the horizon set
+  (no far or sky layer), the core's long set, every other guard, three players.
+
+## B171 A network port and one list of boats (2026-11-23, Done, the Mac)
+- Did: the land and the boats reach the network only through faces low in the map.
+  - `Shared` (`Scripts/Play/Shared.cs`, the world's module): `Keeper`, `Me`, `Joined`, `Together`, `Crew` and `Send`.
+    `Send` is an `ISharedWorld`: every send the land makes (take, drop, lay, put aboard, hang, stand, fit, pull,
+    gather, haul, tow, scoop, shelve, stamp, washed up, the mast's take, drop and step, the bell, the switches, the
+    deeds). Two adapters: `Alone` (the keeper, sends nothing) and `NetWorld`, which sets itself as the port in
+    `Awake`. The three copied keeper checks (`LooseThings`, `VillageMast`, `Castaway`) are now `Shared.Keeper`; the
+    four "together and not the host" checks (`DockBell`, `WorldSwitch`, `WorldDeeds`) are `Shared.Crew`.
+  - A boat's port, `ISharedBoat` (`Boat.Shared`: spawned, its id, a mooring asked, the peg asked, a jump), which
+    `NetBoat` is. A boat named over the network goes as that id, and the `NetWorld` adapter finds its `NetBoat`.
+  - The networked sailors the land asks for are `Crews.Shared` (`IShared` gained `Who`, `InWater`, `Eyes`,
+    `LookYaw`, `Deck`), not `NetSailor.All`; the same list, kept in the same place.
+  - One list of boats: `Every<Boat>.All` (`Scripts/Play/Every.cs`, the world's module, so the land may use it). A
+    boat joins in `OnEnable` and leaves in `OnDisable`. It is kept in instance-id order and made anew at each change,
+    so a list held is a snapshot and the land, sound and player's caches of it every 1 to 2 s keep their timing.
+- Named apart from the spec: the list is `Every<Boat>.All`, not `Boats.All`; a `Boats` class in the boats' module
+  would be a new reach from the land (lint), and the world's module may not name `Boat`. The port's interface is
+  `ISharedWorld` (`ISession` is Unity Multiplayer's).
+- Proved:
+  - Reaches off `modules-known.txt`: 154 before, 136 after, 18 lines off, every land>net and boats>net line:
+    `Boat.cs` and `OwnRafts.cs` NetBoat; `CanoeYard.cs` NetBoat; `Castaway.cs` NetBoat, NetSailor, NetWorld;
+    `DockBell.cs` NetWorld; `LooseThings.cs` NetBoat, NetSailor, NetWorld; `Sandcastles.cs` NetSailor, NetWorld;
+    `VillageMast.cs` NetSailor, NetWorld; `WashUp.cs` NetSailor, NetWorld; `WorldDeeds.cs` and `WorldSwitch.cs`
+    NetWorld. The land↔net and boats↔net cycles are broken. Left: the player's 3 (`Hurrying`, `Sailor`,
+    `SailorHands` NetSailor). `modules-known.txt` not edited.
+  - The scene searches for boats: 40 `FindObjectsByType<Boat>` before, 4 after (all in `NetSession`, kept clear of
+    R03); `PolarProbe`'s `FindFirstObjectByType<Boat>` left.
+  - Nothing seen or felt changed: the full run on the stack (B171, B38, B110's option, W02's stretch)
+    5b12174e7f82, the tip's to the bit; the quick run ab5bf6d60cc0; the golden views; two players.
+  - The port's sends in two players (`net.mjs`): hands (each grip held on the joiner's body, at most 0.10 m); castles
+    (45 of 45 moments the same heaps, stamped and knocked down on both); haul (89 of 89 moments the same state and
+    holders); tie (tied on both, 2.5 m); switches (the peg, the gong, the shrine and the calm stone worked by the
+    joiner, each heard once on both, the host's day moved on); washup (the bundles held and aboard on both).
+  - Two checks failed, and the same on the tip without B171, built and run here: switches' "the joiner's hour
+    within 0.05 h of the host's" failed 2 times of 3 on the batch and 1 of 3 on the tip. Each time it was one
+    shared-clock moment (0.5 s) where the joiner's hour followed the gong a moment after the host's. washup's "the
+    joiner never went from swimming to ashore" and its pennant check (73 degrees) failed the same on both. Neither
+    is from this task; for the curator (below).
+- Not done: `NetSession`'s 4 boat searches (R03 is changing that file); the player's reaches to `NetSailor`.
+- Layers: the batch's. The bench was not run: the change takes away a scene search every 1 to 2 s in four places,
+  not every frame.
+
+## B38 The scripted run marks the game built only when the build worked (2026-11-23, Done, the Mac)
+- Did: `build.mjs` logs a mark ("the build begun, <time>") into the Editor's console before the build. It reads
+  the build's line only from after that mark (`lib/tour.mjs` `buildSaid`, `buildWorked`). Before, it took the last
+  "Mac build" line in the console, which could be an earlier build's "Succeeded". `tour.mjs` takes the build's exit
+  code, removes its stamp before building, and writes it back only after a build that worked, dated from when the
+  build began, so a file changed during the build makes the next run build again (`needsBuild`).
+- Seen wrong first: after one good build in the Editor's session, the Mac build was made to fail on purpose. A
+  `throw` in `BuildMac` while `unity/Temp/b38-fail` existed; not committed, and removed. The old `build.mjs` said
+  "Mac build: Succeeded, 175 MB, 25 s, 0 errors" (the earlier build's line) and exited 0: the tour would have
+  stamped it built and run the old build.
+- Proved: the same failure with the new `build.mjs` exits 1, "no "Mac build" line in the console since this build
+  began". `tour.mjs` run twice on it: each time "building first", "the build did not succeed", no tour run, and no
+  stamp left. The tool tests `B38: ...` (2 tests: a build line before the mark does not count, Failed is no build,
+  a missing stamp or a newer source builds again); all 167 tool tests pass; lint clean. The log of it:
+  the Mac's `boatgame-logs/b8/B38.txt`.
+- Layers: tools only (lint, the tools' tests).
+
+## B110 The scripted run does not hang on the order things are made (2026-11-23, Done, the Mac: no longer happens)
+- Reproduced first, on today's tip (the spec is from B66, five days old):
+  - Three scene rebuilds in a row (`compile.mjs build`), no change: the scene file the committed one to the byte
+    each time (sha 86616b927c3c, `git diff` empty). T19 (2026-11-21) made the builder give each object an id from its
+    path, so a rebuild no longer renumbers the scene, and with R02 (the scene built from parts) it is still the same
+    to the byte. The full run after the three rebuilds: 5b12174e7f82, the kept answer.
+  - The mast scene from each post: post 0 in the kept full run ("made fast to post 0 ... let go on the mast's step;
+    the mast stepped"). Post 1, by a new option for the scripted run (`TOUR_ARGS="-tour-post 1"`: the first trip
+    rows to that post and makes fast there; nothing changes without it), in the quick run: "made fast to post 1 in
+    7 s ... the new mast fetched ... let go on the mast's step; the mast stepped". So the mast scene steps the mast
+    from either post today. What left it unstepped at post 1 in B66's time was not found; the Fetch walk has
+    changed since.
+- Did: the `-tour-post <n>` option (`Probe.WantedPost`, `PostFor`). The lists the scripted run reads in load order
+  now follow a fixed order where B171 gave one: every boat's list is in instance-id order, made from a scene
+  whose ids no longer move.
+- Not proved: three full runs after three rebuilds (one was run; the scene and the build's input were the same each
+  time, so the run was not repeated).
+- Layers: the quick run with the option; the batch's.
+
+## W02 The world wraps east to west (2026-11-23, Blocked, the Mac)
+- Did: a scripted crossing of the seam in a build, `TOUR_ARGS="-tour-wrap" node tools/tour.mjs <file>`
+  (`TourRunner.Wrap`; nothing changes without it): the raft laid 200 m west of `World.East`, wind level 3 east by
+  hand, sailed east for 240 s.
+- Proved (in the spec, "Checked in play"):
+  - The raft crossed the seam 64 s in and ended 508 m past it.
+  - Frame to frame at the seam: its ride 0.001 m, roll 0.05 and pitch 0.04 degrees, 0.001 m off its speed (the
+    worst anywhere on the leg 0.008 m, 0.26, 0.46 degrees, 0.012 m).
+  - The 6 islands within 12 km past the seam are the copies of those past the west edge (6 of 6); the wind at x
+    and x - 240 km the same.
+- Blocked, with the reason:
+  - The sea at x and x - 240 km differs by up to 0.54 m: the far swell and the islands' bent swell do not repeat
+    round the world (the spec's Unity part, item 3).
+  - So positions are not kept between the edges, and the move by `World.Around` (items 1, 2) is not built; built
+    now, it would lurch the swell at each move.
+  - The crossing is seamless today only because nothing moves: past `East` the raft sails on into the copies.
+  - Two players across the seam needs a new two-player test, added through `NetSession` (R03's file today).
+  - Each is larger than this S task: for the curator to split (the far swell made to repeat in the core; the move
+    with everything near; two players).
+- Layers: the run in the build; the batch's.
+
+## T40 The view kept out of the raft's logs when swimming under it (2026-11-23, Done, the Mac)
+- Seen wrong first: the full run's stretch 8, "view in something 1.1% of frames (Log raft)", on the tip.
+  - A diagnostic build (not committed) logged each touching frame. All 17 were in its first 0.7 s, hanging on, the
+    raft moving 4 to 6 m/s.
+  - The camera was 0.170 m from the hull by `Collider.ClosestPoint`, as `ClearOfHulls` meant. But it was within
+    0.12 m of the hull as physics has it (the scripted run's overlap test).
+  - The body's pose and the drawn pose were 0.05 to 0.07 m apart (interpolation), and `Collider.ClosestPoint` did
+    not answer for the pose `ClearOfHulls` meant.
+- Did: `ClearOfHullsOnce` clears the eyes against each pose given explicitly (`Physics.ClosestPoint` with a pose):
+  the hull as drawn, as the body has it, and the body a frame on. Only the view and the body drawn under it move,
+  as before.
+- Proved:
+  - Stretch 8 1.1% before, 0.0% after; full run 5b12174e7f82 before, f5ff21b138dc after.
+  - Every other line the same, but stretch 16 (before the wind under the raft's own sail): 123 m to 124 m (2.05 to
+    2.07 m/s), its loudest peak -14 to -13 dB. Not traced; the likely way is the view's path in the scenes before,
+    which feeds what the sea looks up near the view (the bent swell's islands, every 2 s or 250 m). The quick run is
+    the tip's to the bit (no scene of it is off a deck).
+  - The kept full run is not written again (the curator's).
+- Pictures, from the build, the scripted run's own (`TOUR_ARGS="-tour-shots <folder>"`: the swim under the raft at
+  0.5, 0.6, 2, 5 and 10 s): `docs/backlog/pictures/T40/` before and after at 0.5, 0.6 and 2 s. At 0.5 and 0.6 s
+  the view sits a few centimetres higher off the log's edge.
+- Also: `TOUR_ARGS="-tour-swim"` runs the swim alone. It does not show the fault: alone, the raft is still and the
+  swimmer never hangs on, so the fault needs the storm scenes before it.
+- Layers: the full run before and after; the batch's.
