@@ -54,12 +54,12 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns").ToArray() : args;
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit or lean (today: weather as before B280)");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean or warns (today: weather as before B280)");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -243,6 +243,20 @@ foreach (var a in asked)
                 int cc = c;
                 jobs.Add(() => QuickRun.ShipSailed(BoatDesign.Ship, cc, held: true).line);
             }
+            break;
+        case "warns":
+            foreach (float wind in new[] { 2f, 3f, 4f })
+            {
+                float ww = wind;
+                jobs.Add(() => QuickRun.ShipWarns(BoatDesign.Ship, ww));
+            }
+            foreach (int sea in new[] { 1, 2 })
+                foreach (float off in new[] { 0f, 90f })
+                {
+                    int ss = sea;
+                    float oo = off;
+                    jobs.Add(() => QuickRun.ShipPortsInASea(BoatDesign.Ship, ss, oo, true, true));
+                }
             break;
         case "way":
             for (int i = 0; i < QuickRun.Ways.Length; i++)

@@ -1015,6 +1015,60 @@ public static class QuickRun
         if (r.tOver < 0f && ship.body.Up.y < 0.17f) r.tOver = now;
     }
 
+    public const float SettingSail = 30f, LyingFirst = 30f, WarnMeasured = 300f;
+
+    public static string ShipWarns(BoatDesign d, float wind, float off = 90f)
+    {
+        var w = HeavyWeather(wind, 0f);
+        var want = Quaternion.Euler(0f, off, 0f) * new Vector3(0f, 0f, -1f);
+        var (ship, _) = Manned(d, SeaOf(w), Yaw(want), 0);
+        ship.time = TourClock;
+        ship.wind = w.Wind;
+        var all = ship.step.Sails;
+        var (gp, gs) = HullPlan.Gunwale();
+        int lie = Mathf.RoundToInt(LyingFirst / Dt), steps = lie + Mathf.RoundToInt(WarnMeasured / Dt), window = Mathf.RoundToInt(10f / Dt);
+        var rolls = new float[steps];
+        float t20 = -1f, tRoll20 = -1f, tRail = -1f, over = -1f, nearest = float.MaxValue;
+        double run = 0, steady = 0, clear = 0;
+        int counted = 0, under = 0;
+        for (int i = 0; i < steps && over < 0f; i++)
+        {
+            float t = (i - lie + 1) * Dt;
+            ship.step.SetAll(i < lie ? 0f : Mathf.Clamp01(t / SettingSail));
+            foreach (var sail in all) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
+            ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
+            var fwd = Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up).normalized;
+            float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+            ship.steer = Mathf.Clamp(error / 25f - ship.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+            ship.Tick(Dt);
+            float roll = Roll(ship.body);
+            rolls[i] = roll;
+            run += roll;
+            if (i >= window) run -= rolls[i - window];
+            if (i < lie) continue;
+            float lean = (float)(run / window);
+            if (t20 < 0f && Mathf.Abs(lean) > 20f) t20 = t;
+            if (tRoll20 < 0f && Mathf.Abs(roll) > 20f && roll * lean > 0f && t > SettingSail * 0.5f) tRoll20 = t;
+            float deepest = float.MinValue;
+            foreach (int v in gp) deepest = Mathf.Max(deepest, ship.water.DepthOf(v));
+            foreach (int v in gs) deepest = Mathf.Max(deepest, ship.water.DepthOf(v));
+            if (tRail < 0f && deepest > 0f) tRail = t;
+            if (ship.body.Up.y < 0.17f) over = t;
+            if (t > WarnMeasured - 180f)
+            {
+                steady += roll;
+                clear += -deepest;
+                nearest = Mathf.Min(nearest, -deepest);
+                if (deepest > 0f) under++;
+                counted++;
+            }
+        }
+        float n = Mathf.Max(1, counted);
+        string gap = tRail < 0f ? "the rail never under" : tRoll20 < 0f ? string.Format(Inv, "the rail under {0:0} s after sail was set, before she rolled past 20", tRail) : string.Format(Inv, "the rail under {0:0} s after she first rolled past 20 to leeward", tRail - tRoll20);
+        return string.Format(Inv, "B281 {0} all sail set over {1:0} s, {2:0} degrees off a wind level {3:0.0} ({4:0.0} m sea): leaning {5:0.0} degrees on average over the last 3 minutes; the lowest point of her rail {6:0.00} m over the sea on average, {7:0.00} at the least, under {8:P0} of the time; first rolled past 20 to leeward {9} s after sail was set, her lean (over 10 s) past 20 {10}; {11}{12}",
+            d.name, SettingSail, off, wind, SeaOf(w).waves.SignificantHeight, Mathf.Abs((float)(steady / n)), clear / n, nearest, under / n, Said(tRoll20), Said(t20), gap, over >= 0f ? string.Format(Inv, "; SHE WENT OVER at {0:0} s", over) : "");
+    }
+
     public static Ride ShipSailsInto(BoatDesign d, float wind, string sails, float off, float seconds = 240f)
     {
         var w = HeavyWeather(wind, 0f);
@@ -1065,9 +1119,14 @@ public static class QuickRun
         return r;
     }
 
-    public static string ShipUnderEachSet(BoatDesign d, int sea, string sails)
+    public static string ShipUnderEachSet(BoatDesign d, int sea, string sails, float windOver = -1f)
     {
         var (seaName, wind, swell) = HeavySeas[sea];
+        if (windOver >= 0f)
+        {
+            wind = windOver;
+            seaName = string.Format(Inv, "a wind level {0:0.0}'s sea", windOver);
+        }
         var w = HeavyWeather(wind, swell);
         var want = Quaternion.Euler(0f, 90f, 0f) * new Vector3(0f, 0f, -1f);
         var (ship, _) = Manned(d, SeaOf(w), Yaw(want), 0);
@@ -1078,8 +1137,10 @@ public static class QuickRun
         all[1].set = sails.Contains("f") ? 1f : 0f;
         all[2].set = sails.Contains("a") ? 1f : 0f;
         ship.body.velocity = ship.body.Forward * 3f;
-        double heel = 0, signed = 0;
-        float most = 0f, strain = 0f;
+        double heel = 0, signed = 0, clear = 0;
+        float most = 0f, strain = 0f, nearest = float.MaxValue;
+        int under = 0;
+        var (gp, gs) = HullPlan.Gunwale();
         int n = 0, settle = Mathf.RoundToInt(240f / Dt), steps = settle + Mathf.RoundToInt(RideMeasured / Dt);
         for (int i = 0; i < steps; i++)
         {
@@ -1095,10 +1156,16 @@ public static class QuickRun
             signed += ro;
             most = Mathf.Max(most, Mathf.Abs(ro));
             strain = Mathf.Max(strain, ship.step.MastStrain);
+            float deepest = float.MinValue;
+            foreach (int v in gp) deepest = Mathf.Max(deepest, ship.water.DepthOf(v));
+            foreach (int v in gs) deepest = Mathf.Max(deepest, ship.water.DepthOf(v));
+            clear += -deepest;
+            nearest = Mathf.Min(nearest, -deepest);
+            if (deepest > 0f) under++;
             n++;
         }
-        return string.Format(Inv, "B277 {0} {1}, across {2} (wind level {3:0}): heeled {4:+0.0;-0.0;0.0} deg to leeward on average (the sea's roll {5:0.0} on average either way, {6:0.0} at most); the masts' strain at most {7:P0}{8}",
-            d.name, SetsSaid(sails), seaName, wind, -signed / n, heel / n, most, strain, ship.step.MastBroken ? "; A MAST BROKE" : "");
+        return string.Format(Inv, "B277 {0} {1}, across {2} (wind level {3:0.0}): heeled {4:+0.0;-0.0;0.0} deg to leeward on average (the sea's roll {5:0.0} on average either way, {6:0.0} at most); the lowest point of her rail {9:0.00} m over the sea on average, {10:0.00} at the least, under {11:P0} of the time; the masts' strain at most {7:P0}{8}",
+            d.name, SetsSaid(sails), seaName, wind, -signed / n, heel / n, most, strain, ship.step.MastBroken ? "; A MAST BROKE" : "", clear / n, nearest, (float)under / n);
     }
 
     public static string ShipRollsInStillWater(BoatDesign d, float from = 10f)

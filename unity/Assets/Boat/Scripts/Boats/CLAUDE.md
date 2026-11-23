@@ -195,7 +195,7 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   knots; every other boat's `WaterlineLength` is its length's as before). `node tools/sailing.mjs limit`;
   `core/Tests/ShipSpeedTests.cs`; the tables in `docs/backlog/pictures/B278/`.
 - **The ship's four numbers and the ports' setting (B280, the user's B279 answers; each to be tuned later):** in
-  `ShipPlan`: `BallastLower` (0 m: how far her weight's centre is lowered; her roll as it is), `SailLean` (0.5:
+  `ShipPlan`: `BallastLower` (0 m: how far her weight's centre is lowered; her roll as it is), `SailLean` (0.55, B281:
   `BoatDesign.sailLean`, the share of each sail's push across her that leans her, at the sail's height and her
   middle so it heels her and does not turn her; 0 is B259's sails along her line only), `PortLeak` (1:
   `BoatDesign.portLeak`, the share of an open port's flow, 0.6 x its opening x the square root of 2 g times the sea
@@ -205,6 +205,13 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   stay as `BoatStep.PortsShut` is left). With the lids shut no water comes in and the oars cannot be worked.
   `QuickRun.AsToday` sets the ship as B278 left her (no lean, no port water, the lids never shutting):
   `node tools/sailing.mjs weather today` is B278's table to the line. `node tools/sailing.mjs lean`.
+- **Rowed in a fresh sea, warned by a strong wind (B281):** the oar ports sit 1.4 m over the lower deck's floor
+  (`ShipPlan.PortRise`, 0.8 before; their sills 1.36 m over still water, 0.75 before; the lower deck and its 2.0 m of
+  headroom as they were; the blades shorter in reach with the steeper oars), so rowed in the fresh sea the lids stay
+  open and the oars work the whole minute; in a gale they shut. `SailLean` 0.55: across a fresh wind under all sail
+  she leans about 7 degrees, across a strong one 15 with her rail 0.24 m over the sea at the least and never under,
+  and only a gale puts it under, 20 s after she first rolls past 20 to leeward. `node tools/sailing.mjs warns`
+  (`QuickRun.ShipWarns`: sails set over 30 s after lying 30).
 - **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws, worked out from
   `ShipPlan` as building-kit parts (`ShipParts.All`: kind, `KitLook`, shape, middle, size, turn and the thing it
   belongs to): the keel, a curved stem and the sternpost; 16 strakes a side that follow her lines from the keel to

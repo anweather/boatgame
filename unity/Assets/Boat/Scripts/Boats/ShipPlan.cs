@@ -250,7 +250,7 @@ public static class ShipPlan
     {
         for (int k = 0; k < PortsASide; k++)
         {
-            float z = PortsFrom + k * PortSpacing, y = LowerDeck + 0.8f;
+            float z = PortsFrom + k * PortSpacing, y = LowerDeck + PortRise;
             float x = HullPlan.HalfWidthAt(Lines, z, y);
             yield return new Vector3(-x, y, z);
             yield return new Vector3(x, y, z);
@@ -531,7 +531,8 @@ public static class ShipPlan
     }
 
     public const int PlaneStrips = 14;
-    public const float BallastLower = 0f, SailLean = 0.5f, PortLeak = 1f, MastHolds = 1f;
+    public const float BallastLower = 0f, PortLeak = 1f, MastHolds = 1f;
+    public const float SailLean = 0.55f, PortRise = 1.4f;
     public const bool PortsShutThemselves = true;
 
     public static IEnumerable<Vector3> PortSills()

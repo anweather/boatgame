@@ -9757,3 +9757,34 @@ entry is in `docs/backlog/README.md`.
   cloth. The rails' and stairs' walls are what a walker meets as the plan has them; walking them is B261's.
 - For the user: does the sweep look right (it is set by `SweepPower`, 3, and the ends' heights)? The flags are the
   kit's pale cloth: want a colour of their own?
+
+## B281 The ship can be rowed in a fresh sea, and a strong wind warns before it puts her rail under (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B281-oars-that-work-in-a-fresh-sea`, from `task/B280-the-ship-leans-under-sail-and-shuts-her-ports`,
+  with `origin/task/B268-the-ships-parts` merged in (its rules run on the moved plan). Layer: near. Tables:
+  `docs/backlog/pictures/B281/`.
+- Moved in the plan: the oar ports from 0.8 to 1.4 m over the lower deck's floor (`ShipPlan.PortRise`): their middles
+  at -1.40 m (the main deck's beams under -0.80, the ports' tops at -1.25), the lowest sill 1.36 m over still water
+  (0.75 before); the oars as long, their blades at the same depth, so they lie steeper and reach 3.4 m out of the
+  side (3.6 before). The lower deck's floor and its 2.0 m of headroom are as they were; a rower's handles now come
+  well under the port (B263 to draw). B268's parts follow the ports (`ShipParts` lays the ports and their frames
+  from `OarPorts`); its rules (`ShipPartsTests`: no part in a walkway or doorway, every floor boarded, a rail or wall on every open edge) pass on the moved plan.
+- Rowed in the fresh sea with the lids shutting themselves (`node tools/sailing.mjs lean`): the oars worked 100% of
+  the minute ahead and abeam (B280: 85% ahead, 3% abeam), no water in; lying still abeam 100% (B280 47%). In a gale
+  the lids shut: 62% of the minute ahead, 100% abeam (lying abeam 75%). With the lids left open, a gale abeam lets in
+  1.6 to 2.5 m3 a minute (B280 18 to 31): the sills are higher.
+- `SailLean` from 0.5 to 0.55 (`node tools/sailing.mjs warns`: all sail set over 30 s after lying 30, across):
+  - a fresh wind: leaning 6.7 degrees on average, the rail 1.21 m over the sea at the least;
+  - a strong wind (level 3): settled leaning 14.7, the rail 1.83 m over the sea on average and 0.24 at the least,
+    never under in 5 minutes; she first rolls past 20 to leeward 28 s after sail is set;
+  - a gale: leaning 17.3, past 20 to leeward 20 s after sail is set and the rail under 20 s after that, under 2% of
+    the last 3 minutes; she does not go over.
+  Lean 0.6 put the rail under in a strong wind (once, 107 s after 20 degrees), 0.8 put her over in a gale.
+- Her speeds, the wheel held, fresh wind: 8.0, 9.0, 7.3 knots (B278's 8.5, 8.8, 7.5: -6%, +2%, -3%); the long test now
+  holds her to a tenth of B278's (`SheSailsWithinATenthOfB278sSpeedsBesideB247sShip`, was B260's: across 0.85 of
+  B260's 9.4). One player in a calm 3.0 knots, two 3.8, three 4.3; round on the spot 258 s; stopped from 3 knots in
+  46 s. Her turn hard over at 6.1 knots: 116 m (B270's 114 to 116).
+- Layers: near; `dotnet test core` 557 passed; long, the boats' classes with `ShipParts`, `ShipSpeed`: 82 passed;
+  the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line as on
+  B260's branch.
+- Unity side changed, NOT compiled in Unity: `ShipPlan.cs` (`PortRise`, `SailLean`); with B268's `ShipParts.cs`.
