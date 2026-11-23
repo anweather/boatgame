@@ -10153,3 +10153,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Accepted though it changes behaviour: after a joiner leaves, a clock speed it asked for while joined takes effect (a debug key).
 - Left over: the land's 10 reaches to the player and the save's to the pace settings (R16); R12's second item (the land registering where its sounds are) waits on B272.
 
+## B270's core half, the curator's ruling (2026-11-23)
+- Accepted (`origin/task/B270-the-ship-balanced-by-a-held-wheel`, 32786753): the skeg off, the rudder 2.4 m2, the turning circle 115 m, balanced across, broad and running within 2.6 degrees of wheel. At 40 degrees off the wind 11 to 15 degrees of wheel at 2.1 to 2.8 knots is accepted: a square-rigged ship does not sail there; she is rowed (B273). No sail in a swell, falling off beam on: not a fault. The PC's builder merges B270's branch (it holds B269 and B259) and compiles it; B269 and B270 are done when their numbers hold in Unity.
+- The buoyancy mend is B274; its kept lines move, which is the curator's to accept.
+
