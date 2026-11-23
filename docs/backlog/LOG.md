@@ -10467,3 +10467,55 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - The PC's batch: T62, T51, T64, R02 done. R03 blocked (two players disagree once it meets the Mac's batch 7) and B260 blocked (the ship saved tied at the dock loads metres away): both stay with the PC's builder.
 - The PC's builder's probe emptied the machine's save folder (a copy is in `unity/Builds/saves-kept-0304/` of the PC's clone): the user's to put back; told.
 
+## B260 The ship's plan: a pirate-ship hull of three levels that floats and sails, in the core (2026-11-22, the PC's second clone; waits for a Unity merge)
+
+- Did: `ShipPlan` (core, `Scripts/Boats/ShipPlan.cs`): the hull's lines and every level as plain shapes, and
+  `BoatDesign.Ship` takes its hull, weight and masts from it (`ShipPlan.Lined`). The numbers and why:
+  - 28 m by 7 m (four to one, the user's picture), 4.6 m from gunwale to bottom, a 0.5 m keel, sections fuller than
+    B247's (squareness 3.4) and fuller ends (1.2), a flat stern for the windows (`BoatDesign.transom` 0.25, new:
+    `HullPlan` cuts the stern's narrowing short; 0 on every other boat, so they are as they were). Sheer 0.4.
+  - Heights from the gunwale's middle: the lower deck's floor -2.8 with 2.0 m to the main deck's beams (the 1.95 rule
+    and a bob); the main deck -0.6 (`deckBelow`, a 0.6 m bulwark and a rail to 1.0 m over it); the wheel deck +2.2
+    over the stern room (2.6 m inside) and the fore deck +1.6 over the cabin (2.0 m): the wheel deck higher so the
+    helm sees the sea over the fore deck's rail (equal decks: about 200 m of hidden sea ahead; this: 116 m).
+  - The waterline -2.9: 2.2 m of main deck over the water, the oar ports' sills 0.76 m over it; draws 2.2 m.
+  - 143 t, the water the hull puts aside at that waterline, from a table of parts (hull 46 t, decks, the rooms, masts
+    and yards by their size in wood, rigging, stores) with the ballast the rest (46 t of stone along the bottom); its
+    centre 1.73 m under the gunwale, 1.17 m over the water. GM 0.57 m; righting arm 0.33 m at 40 degrees, most 0.38
+    at 60, gone at about 90 (fixed heel, trim level).
+  - Masts at -5.25, 0.75 and 6.75 m (the sails' centre a little forward of the hull's middle: with the masts centred the
+    ship rounded up broad off a strong wind); the main 21 m over the deck, the fore 18.5, the mizzen 16; a course and a
+    topsail yard on each, 424 m2 in all (the physics still shares it in thirds, B256), its centre 8.3 m over the
+    gunwale. The crow's nest 11 m up the main mast, 2.6 m across. The pole over the bow 9 m at 14 degrees.
+  - 12 oar ports a side, 1.2 m apart; three rowing places on the lower deck's middle (one now, room for two more);
+    the hatch and its stair between the mizzen and the main mast; two stairs a side to each raised deck; doors to the
+    stern room and the cabin; two beds and four portholes in the cabin; four stern windows; the wheel 1.2 m across on
+    the wheel deck, its rim under the helm's eyes; rope ladders from the rails to the crow's nest and up the others.
+- Found and changed: PhysX's damping (0.01 a second, on every boat) was a 4.3 kN brake on 143 t at 3 m/s, half the
+  sails' drive; a boat heavier than B247's ship is now damped as that ship is (`BoatDesign.LinearDamping`; `Boat` and
+  `CoreBoat` use it; every lighter boat to the bit as before). The wave-making drag's cap is B247's force
+  (`planingDrag` 0.008 x 14 t / 143 t). `OwnRaftPlan.ShipDeep` is the plan's draft and 0.5 m (2.7).
+- Proved (`dotnet test core --filter ShipPlanTests`, 14 tests, one long): headroom 2.00 / 2.60 / 2.00 m and over every
+  stair tread; every place on each level (stairs' feet and heads, doors, the rowing places, the wheel, the rope
+  ladders, the beds) reached by a walker 0.9 m wide on a 5 cm grid, and every level from every other by stairs and
+  doors; stairs: the hatch 12 risers of 0.183 m going 0.22 (39.8 degrees), the wheel deck's 15 of 0.187 going 0.25
+  (36.7), the fore deck's 12 of 0.183 going 0.25 (36.3); from the wheel (eyes 6.72 m over the water) the sea seen at
+  102 of 121 bearings within 15 degrees of the bow, at worst 109 m past the bow, the masts hiding 4.8 degrees;
+  afloat at -2.908 (plan -2.900), trimmed 0.21 degrees, heeled 0.15; four aboard the lowest sill 0.72 m over still
+  water, heeled 8 degrees the lee sills 0.28 m; let go at 40 degrees, under 5 after 1.5 s, over to 26 the other
+  way, upright (0.6) after a minute, no water shipped.
+- Speeds (`node tools/sailing.mjs ship`, the core, a fresh wind, 10 minutes each, the last 5 measured): the ship 9.4
+  knots across, 8.8 broad, 7.6 running (heeled 7.5, 5.4, 3.6 degrees); B247's ship on the same sea 8.8, 9.2, 8.3
+  (Unity's polar had 9.3, 8.1 to 8.8): +7%, -4%, -8%. A strong wind (once, by hand): 16.5 across, heeled 18.
+- Plan drawing: `docs/backlog/pictures/B260/ship-plan.png` (`python tools/ship-plan.py`).
+- Unity side changed, NOT compiled in Unity: `BoatDesign.cs` (`transom`, `LinearDamping`, `Ship` from the plan),
+  `HullPlan.cs`, `ShipPlan.cs` and its `.meta`, `Boat.cs` (one line: `Body.linearDamping = design.LinearDamping`),
+  `OwnRaftPlan.cs` (`ShipDeep`). The ship in play is now 28 m and 143 t with the old drawing (B261 draws it): the
+  Debug page's laying, `net.mjs ... ship`, `landing.mjs ship` and the guards' body layer want a look in the merge.
+- Layers: near (`layers.mjs`: the body and hands guards, a Unity machine's); `dotnet test core` 545 passed, and with the long settings the boats' classes (QuickRun, Raft, Outrigger, SailSide, Tiller, Mast, Peg, ShipPlan) 65 passed (the whole long set not run); lint no errors; the
+  tools' tests (159 passed).
+- Not proved: anything in Unity; the stairs and ladders walked (B261); the sight line with the sails set (the mizzen's
+  course hides the way ahead from the wheel: B77's see-through, or raise its foot); rowing with one place (`rowers` is
+  still B247's 4 x 160 N: B263).
+- For the user: GM 0.57 m makes her roll slow and deep (to 26 degrees after a 40 degree knock); stiffer means more
+  ballast and a deeper hull. The stern room under the wheel deck is a new room (glossary): what is it for?

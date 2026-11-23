@@ -614,9 +614,11 @@ and the sailing word follows once in brackets.
   `Alone`; in a session `NetWorld`.
 
 **Ship**
-: The bigger, faster boat (B247, `BoatDesign.Ship`): a planked hull 20 m long with three masts in a line, a square
-  sail on each, room on deck for four, about twice the raft's speed. It is what makes the far islands reachable; the
-  raft stays the first boat. For now it is laid off the village dock's head from the menu's Debug page.
+: The boat most of the game is played from (D21; B247, `BoatDesign.Ship`, its plan `ShipPlan` since B260): a dark
+  planked hull 28 m long and 7 m wide in a pirate ship's style, of three levels (the **lower deck**, the **main deck**,
+  and the **wheel deck** and **fore deck** at the ends over the **stern room** and the **cabin**), three masts in a
+  line with the middle tallest, a square sail on each. It is what makes the far islands reachable; the raft stays
+  the first boat. For now it is laid off the village dock's head from the menu's Debug page.
 
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small.
@@ -657,6 +659,9 @@ and the sailing word follows once in brackets.
   home island or the dock: B39), whatever the weather is doing. Then it gives
   way to the weather, so no weather can stop the first trip (the user,
   2026-11-16).
+
+**Stern room**
+: The ship's room under the wheel deck, at the main deck's level (B260): the windows in her flat stern.
 
 **Storehouse**
 : Where the village keeps its materials and goods. Villagers take from it and

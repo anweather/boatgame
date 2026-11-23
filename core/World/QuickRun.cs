@@ -344,6 +344,134 @@ public static class QuickRun
         return new Way { name = name, down = (to.z - from.z) / seconds, across = (to.x - from.x) / seconds, heading = Mathf.DeltaAngle(0f, boat.Yaw) };
     }
 
+    public static BoatDesign ShipOf247 => new()
+    {
+        name = "Ship (B247)",
+        length = 20f, beam = 5.5f, depth = 1.25f,
+        sectionSquareness = 2.6f, endSharpness = 1.5f, sheer = 0.2f, keelDepth = 1.3f, keelLength = 0.8f,
+        mass = 14000f, centreOfMassHeight = 0.05f,
+        slips = 0.1f,
+        rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
+        rudderArea = 1.6f,
+        sailArea = 300f, sailHeight = 6f, mastForward = 0.5f, squareSail = true,
+        masts = 3, mastSpread = 6f, planingDrag = 0.008f, deckBelow = 0.45f,
+    };
+
+    public const float ShipMeasured = 300f;
+
+    public static readonly (string name, float off)[] ShipCourses = { ("across", 90f), ("broad", 135f), ("running", 180f) };
+
+    public sealed class ShipWay
+    {
+        public string design, course;
+        public float off, knots, heel, leeway, water, strain;
+        public string line;
+    }
+
+    public static CoreBoat ShipAfloat(BoatDesign d, OpenSea sea, float yaw)
+    {
+        var ship = new CoreBoat(d, sea, Vector3.zero, yaw);
+        var helm = d.name == "Ship" ? ShipPlan.Helm : new Vector3(0f, -d.deckBelow, -d.length * 0.4f);
+        ship.crew.Add(new Hand { Place = helm, HasTiller = true });
+        ship.LayOnSea();
+        return ship;
+    }
+
+    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f)
+    {
+        var (name, off) = ShipCourses[course];
+        SwellSaid(out var w);
+        w.windStrength = wind;
+        w.gusts = 0f;
+        w.windToward = new Vector2(0f, 1f);
+        var sea = SeaOf(w);
+        var from = new Vector3(0f, 0f, -1f);
+        var want = Quaternion.Euler(0f, off, 0f) * from;
+        var ship = ShipAfloat(d, sea, Yaw(want));
+        ship.time = TourClock;
+        ship.wind = w.Wind;
+        ship.step.SetAll(1f);
+        int steps = Mathf.RoundToInt(seconds / Dt), settled = Mathf.RoundToInt((seconds - ShipMeasured) / Dt);
+        Vector3 start = Vector3.zero, heading = Vector3.zero;
+        double heel = 0, n = 0;
+        float water = 0f, strain = 0f;
+        for (int i = 0; i < steps; i++)
+        {
+            var fwd = Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up).normalized;
+            float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+            float yawRate = ship.body.angularVelocity.y * Mathf.Rad2Deg;
+            ship.steer = Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f);
+            foreach (var sail in ship.step.Sails) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
+            ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
+            ship.Tick(Dt);
+            if (i == settled) start = ship.body.position;
+            if (i < settled) continue;
+            n++;
+            heel += Mathf.Abs(Vector3.SignedAngle(Vector3.ProjectOnPlane(Vector3.up, ship.body.Forward), ship.body.Up, ship.body.Forward));
+            heading += fwd;
+            water = Mathf.Max(water, ship.step.Bilge.Fill);
+            strain = Mathf.Max(strain, ship.step.MastStrain);
+        }
+        var moved = ship.body.position - start;
+        moved.y = 0f;
+        float time = (steps - settled) * Dt;
+        var r = new ShipWay
+        {
+            design = d.name, course = name, off = off,
+            knots = moved.magnitude / time * 1.94384f,
+            heel = (float)(heel / n),
+            leeway = Mathf.Abs(Vector3.SignedAngle(heading, moved, Vector3.up)),
+            water = water, strain = strain,
+        };
+        r.line = string.Format(Inv, "B260 {0} {1} ({2:0} degrees off a wind level {3:0.0}, {4:0} m/s): {5:0.0} knots, heeled {6:0.0} deg, leeway {7:0} deg, at most {8:P0} water, the mast's strain {9:P0}",
+            d.name, name, off, wind, w.WindSpeed, r.knots, r.heel, r.leeway, r.water, r.strain);
+        return r;
+    }
+
+    public sealed class Righting
+    {
+        public float waterline, portsOver, backUnder5, rolledTo, water;
+        public readonly List<float> each5 = new List<float>();
+        public string line;
+    }
+
+    public static Righting ShipRights(float from = 40f, float seconds = 60f)
+    {
+        var d = BoatDesign.Ship;
+        var sea = new OpenSea(new SeaWaves());
+        var ship = ShipAfloat(d, sea, 0f);
+        Run(ship, 30f);
+        var r = new Righting { waterline = -ship.body.position.y };
+        float lowest = float.MaxValue;
+        foreach (var p in ShipPlan.OarPorts()) lowest = Mathf.Min(lowest, p.y - ShipPlan.PortHigh * 0.5f);
+        r.portsOver = lowest - r.waterline;
+        ship.body.rotation = Quaternion.Euler(0f, 0f, from);
+        ship.body.velocity = Vector3.zero;
+        ship.body.angularVelocity = Vector3.zero;
+        r.backUnder5 = -1f;
+        float t = 0f, next = 5f, least = 0f;
+        bool crossed = false;
+        Run(ship, seconds, () =>
+        {
+            float roll = Mathf.Atan2(ship.body.Right.y, ship.body.Up.y) * Mathf.Rad2Deg;
+            if (roll * from < 0f) crossed = true;
+            if (crossed && Mathf.Abs(roll) > Mathf.Abs(least) && roll * from < 0f) least = roll;
+            if (r.backUnder5 < 0f && Mathf.Abs(roll) < 5f) r.backUnder5 = t;
+            if (t >= next)
+            {
+                r.each5.Add(roll);
+                next += 5f;
+            }
+            r.water = Mathf.Max(r.water, ship.step.Bilge.Fill);
+            t += Dt;
+        });
+        r.rolledTo = least;
+        r.line = string.Format(Inv, "B260 the ship in still water: her waterline at {0:0.00} m from the gunwale's middle (the plan {1:0.00}), the lowest oar port's sill {2:0.00} m over it; let go heeled {3:0} degrees: under 5 degrees after {4:0.0} s, over the other way to {5:0.0}, every 5 s {6} degrees; at most {7:P0} water",
+            r.waterline, ShipPlan.Waterline, r.portsOver, from, r.backUnder5, r.rolledTo, string.Join(", ", r.each5.ConvertAll(x => x.ToString("0.0", Inv))), r.water);
+        return r;
+    }
+
+
     public static string Said(Feel f) => string.Format(Inv, "H02 swell {0}: roll {1:0.00} deg rms ({2:0.0} at most), pitch {3:0.00} deg rms ({4:0.0} at most)", f.name, f.rollRms, f.rollMost, f.pitchRms, f.pitchMost);
 
     public static string Said(Way w) => string.Format(Inv, "B112 {0}: {1:0.00} m/s down the wind, {2:0.00} across it, heading {3:0} degrees off the wind at the end", w.name, w.down, w.across, w.heading);
