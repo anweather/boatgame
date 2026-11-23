@@ -79,5 +79,6 @@ sailing and walking), frame rate, and two players on two machines.
 - **The sea (D31):** seascapes: open ocean, scattered seas, archipelagos.
 - **The money (D23):** metal coins, bronze, silver and gold.
 - **Islands, sites, great sites, shaping, balance (D24, D26 to D29):** accepted as they stand.
-- **Next:** the bridge into the game (K02).
+- **Next:** the bridge into the game (K02): its core half is built (`MadeIslands`, `IslandPlan.Source`,
+  `MadeIslandsTests`: every island the plan finds is the made one, height for height); the Unity half is I01.
 - **Open:** the world radius (K01), asked of the lead: can a new game go back to 600 km without huge rework?

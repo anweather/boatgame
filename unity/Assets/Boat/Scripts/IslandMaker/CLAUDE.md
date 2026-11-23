@@ -60,6 +60,14 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). A city's
   harbour and its channel are `IslandMaker.Port`'s.
 
+- **Into the game** (K02): `MadeIslands.Use()` installs the made islands as `IslandPlan.Source`
+  (`Scripts/Sea/IslandSource.cs`, the landplan module's two hooks: `IIslandSource` for a square's islands and
+  `IMadeGround` for an island's ground); `IslandPlan.Near` then finds made islands (and home, the wreck and the
+  forest island, the plan's own), each an `IslandPlan` whose `made` is a `MadeGround` over its `IslandShape`, so
+  every system that asks the plan (raising, reef, fish, birds, sky, swell, the far view) gets the made island.
+  `SitesOf(seed, key)` is its sites. `MadeIslands.Stop()` gives the plan's own squares back. Nothing installs it
+  in play yet (I01).
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -79,6 +87,11 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.
 
 ## Not yet
+
+Installing the source in play, as raising steps (I01): the ground step already reads the plan; new steps bring
+the biome's grounds and colours, the sites, the ways, the fields and the anchorage; the cave mouth needs one hook
+in the ground step to leave its cut cells out.
+
 
 The bridge into play: an `IslandPlan` whose height comes from an `IslandShape`, the land shader's colours from the
 biome's grounds, plants from its growth list, the far shape (`IslandFar`) from the draft. Known faults: faint radial
