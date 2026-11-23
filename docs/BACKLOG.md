@@ -16,7 +16,14 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | R01 | The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user) | M | done | builder (pc2) |  |  | `docs/backlog/R01-the-module-map.md` |
 | R02 | The scene is built from parts each module brings, not one shared function (the user) | M | doing | builder (pc) |  |  | `docs/backlog/R02-the-scene-is-built-from-parts.md` |
 | R03 | Two-player tests and debug rows register themselves, not listed in shared files (the user) | S | doing | builder (pc) |  |  | `docs/backlog/R03-tests-and-debug-rows-register-themselves.md` |
-| R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
+| R09 | The weather here and now as one plain value in the core, with tests: R04's half that needs no Unity (the user) | S | ready | builder (pc) |  |  | `docs/backlog/R09-the-weathers-frame-in-the-core.md` |
+| R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01, R09 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
+| R10 | The boats and the land ask a crew interface, not the player's own class (found by R01: the boat and the player changed together in 28 commits) | M | later | builder (pc) | R01 |  |  |
+| R11 | The carried things and the wrecked start are modules of their own, out of the land's code (found by R01: 53 reaches out of the land) | M | later | builder (pc) | R01 |  |  |
+| R12 | A sound is asked of the sound module, not built by the land and boat code (found by R01) | S | later | builder (pc) | R01 |  |  |
+| R13 | The clock's speed has one owner (found by R01: written from four modules) | S | later | builder (pc) | R01 |  |  |
+| R14 | The player's settings are a plain value low in the map (found by R01) | S | later | builder (pc) | R01 |  |  |
+| R15 | The air's sums live in one module: the far view and the sky no longer loop through each other (found by R01) | M | later | builder (pc) | F25 |  |  |
 | R05 | An island is raised in steps each land feature brings (the user) | M | ready | builder (pc) | R01 |  | `docs/backlog/R05-raising-an-island-in-steps-each-feature-brings.md` |
 | R06 | Each module has its own small scene, views and frame-rate line: the sea and sky alone, the ship alone, an island alone (the user) | M | ready | builder (pc) | R02 |  | `docs/backlog/R06-a-scene-for-each-module.md` |
 | R08 | The player's moving, hands and view are parts that do not edit each other (the user) | M | ready | builder (pc) | R01 |  | `docs/backlog/R08-the-player-in-parts.md` |
@@ -81,6 +88,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| B171 | A network port and one list of boats (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
 | F01 | A new game's world bends as one of 2,000 km radius: the horizon 2.8 km from the deck (the user) | S | done | builder (pc) | T53 |  | `docs/backlog/F01-a-new-world-is-2000-km-round.md` |
 | F03 | The horizon's dip worked out in one place (the audit) | S | done | builder (pc) |  |  | `docs/backlog/F03-one-horizon-dip.md` |
 | F02 | One function gives the far haze's colour for any direction: the far field's owner (the audit) | M | done | builder (pc) | T54 |  | `docs/backlog/F02-far-haze-by-direction.md` |
@@ -111,7 +119,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | F22 | Above 500 m, to 8 km and beyond: a simpler level of detail made for height (the user) | M | later | builder (pc) | F15, F18 |  |  |
 | B259 | The ship sails only for speed: any set of them holds the heading (the user) | S | ready | builder (pc) | B256 |  | `docs/backlog/B259-the-ship-s-sails-only-for-speed.md` |
 | B260 | The ship's plan: a pirate-ship hull of three levels (lower deck, main deck, wheel deck and fore deck over a cabin) that floats and sails, in the core (the user) | M | doing | builder (pc2) |  |  | `docs/backlog/B260-the-ships-plan-of-three-levels.md` |
-| B261 | The ship drawn from the kit and walked on every level (the user) | M | ready | builder (pc) | B260, B259 |  | `docs/backlog/B261-the-ship-drawn-and-walked.md` |
+| B268 | The ship's parts list: every plank, rail and stair as kit parts, and the floors a walker meets, in the core: B261's half that needs no Unity (the user) | M | ready | builder (pc) | B260 |  | `docs/backlog/B268-the-ships-parts-in-the-core.md` |
+| B261 | The ship drawn from the kit and walked on every level (the user) | M | ready | builder (pc) | B260, B259, B268 |  | `docs/backlog/B261-the-ship-drawn-and-walked.md` |
 | B262 | The wheel on the wheel deck steers the ship and holds where it is left (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B262-the-wheel.md` |
 | B263 | Many oars worked from one rowing place on the lower deck; more players add power (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B263-many-oars-from-one-rowing-place.md` |
 | B264 | Rope ladders up the masts and a crow's nest to stand in (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B264-rope-ladders-and-the-crows-nest.md` |
@@ -204,7 +213,6 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B71 | A 51 ms hitch about two minutes before a storm reaches the village (in the Editor; likely the wind stepping up), and 57 to 64 ms when a tool sets the weather: find and smooth it, judged in a build | S | ready | builder (pc) | B56 |  | `docs/backlog/B71-hitch-before-a-storm.md` |
 | B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
 | B38 | The scripted run only marks the game as built once the build worked | S | ready | builder (pc) |  |  | `docs/backlog/B38-built-only-if-built.md` |
-| B171 | A network port and one list of boats (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
 | B228 | A wave master for each domain: far apart, each player masters their own sea (D19, the user) | M | ready | builder (pc) | B145, B171 |  | `docs/backlog/B228-a-wave-master-for-each-domain.md` |
 | B229 | Wave masters meet and part without a jump (D19, the user) | M | ready | builder (pc) | B228 |  | `docs/backlog/B229-wave-masters-meet-and-part.md` |
 | B206 | The open-sea skip goes where storms come | S | done | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
