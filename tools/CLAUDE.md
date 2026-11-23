@@ -354,7 +354,7 @@ the others and exits 1.
   island's middle along the village's way), `forest:<off>,<up>`, `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`. The weather, a
   list of `key=value`: the sky's fields (`humidity`, `overcast`, `mid`, ...: `WeatherCells.Local`'s), `storm=<km>@<bearing>:<size>`,
   `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `world=<km>|flat` (the world's radius in the
-  drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=flown` (the player flown there, the
+  drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=swimmer` (the player swimming at the place, held that far under the surface over it, so the underwater look comes on as in play: T60), `as=flown` (the player flown there, the
   view its own eyes, so all that follows the player follows; else the camera is set there with the player left
   aboard), `rock=<m>` (the camera rocks as on a raft in a swell that high: three pictures `<view>-1` to `-3`, 2 s of the
   clock apart; on `deck` the raft itself rides a swell that high and the view takes 0.6 of its tilt), `apart=1` (also
@@ -374,14 +374,15 @@ the others and exits 1.
   `loose=`); `node tools/views.mjs sheet <folder> <out.jpg>` a contact sheet.
 - **The horizon set (T53):** `tools/horizon-views.txt`, 86 views: 300 m off the dock at eye height at 8 hours by 5
   weathers; 6 heights (2, 15, 60, 250, 500 m, 3,000 m marked `high=1`) level, 30 degrees down and straight down (85
-  degrees flown); over the home and forest islands from 60, 300 and 500 m; under the sea at 0.5, 3, 10 and 30 m; a
+  degrees flown); over the home and forest islands from 60, 300 and 500 m; a swimmer under the sea at 0.5, 3, 10 and 30 m (the last held at 25 m, the deepest play dives); a
   player, a palm, a sail and a mast across the horizon at noon and sunset, rocking (`loose=3`: the raft and the
   figure are not the same from one take to the next); ten again at detail 0. About 4.5 minutes from the build. Its
   rules: the `horizon-*` guards (T54).
 - **Near things before and after a far change:** `tools/near-views.txt` (the raft near only and whole, the village
   about 100 m off), taken before and after and set side by side with `views.mjs compare` (F05).
-- Below the sea the underwater look comes on for a camera set there (`Underwater.UnderFor`: the sea over the eye), not
-  for a player flown there (it reads the swimmer's own depth): views under the sea are taken with the camera.
+- Below the sea the underwater look comes on as in play for a swimmer (`as=swimmer`: `Underwater.UnderFor` reads the
+  swimmer's own depth), not for a player flown there; a camera set there gets it from the sea over the eye, a path no
+  player takes. `pictures.json`'s `under` is the depth the look was drawn for.
 
 ## The golden views (T43)
 

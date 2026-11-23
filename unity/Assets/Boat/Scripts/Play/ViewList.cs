@@ -15,7 +15,7 @@ public sealed class ViewSpec
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
-    public bool flown, apart, high;
+    public bool flown, swimmer, apart, high;
 
     public const float RockPeriod = 6f;
     public const int RockMoments = 3;
@@ -129,8 +129,9 @@ public static class ViewList
                     v.layer = value;
                     break;
                 case "as":
-                    if (value != "flown" && value != "camera") throw new System.FormatException($"{v.name}: as=flown|camera: {value}");
+                    if (value != "flown" && value != "camera" && value != "swimmer") throw new System.FormatException($"{v.name}: as=flown|swimmer|camera: {value}");
                     v.flown = value == "flown";
+                    v.swimmer = value == "swimmer";
                     break;
                 case "apart": v.apart = value != "0"; break;
                 case "high": v.high = value != "0"; break;

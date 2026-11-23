@@ -19,7 +19,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   scripted run's hooks (`TestTake`, `TestLook`, `TestLookAndHold`, `TestClose`, `TestHands`, `TestMove`, `TestRun`,
   `TestHaul`, `TestHang`, `TestJump`, `TestRest`) set a `ScriptedIntent` laid over it in two steps, as before (the
   thing to take, which Sailor takes, then the hands and the look, which need to know if the left hand holds); then
-  `MenuGate` stills hands and feet while the menu is open. `SailorIntent`, `ScriptedIntent`, `MenuGate` and `Grip`
+  `MenuGate` stills hands and feet while the menu is open. `TestDepth(m)` (T60, the game's own pictures under the sea)
+  holds a swimmer's eyes that far under the surface over it, within play's own limits (25 m, and 0.7 m over the
+  seabed), breath kept full; `null` lets go. `SailorIntent`, `ScriptedIntent`, `MenuGate` and `Grip`
   are plain C# in the core (`SailorIntentTests`).
 - **Aboard:** it slides off a deck tilted past 20 degrees on a raft, 30 on a
   hull, unless a hand is on something fixed; it steps aside from crew nearer

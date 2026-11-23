@@ -577,6 +577,14 @@ public partial class Sailor : MonoBehaviour, ICrew
 
     public void TestMove(Vector2 move) => scripted.move = move;
 
+    float? testDepth;
+
+    public void TestDepth(float? under)
+    {
+        testDepth = under;
+        if (under != null && Sea.Instance != null) floatAt = Sea.Instance.HeightAt(at);
+    }
+
     public void TestRun(bool on) => scripted.run = on;
 
     public void TestHaul() => scripted.Haul(true);

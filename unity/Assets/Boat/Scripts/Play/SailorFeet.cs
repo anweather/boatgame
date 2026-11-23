@@ -179,6 +179,11 @@ public partial class Sailor
             else if (Under > 0f) down -= 0.3f;
             if (Sinking) down = 1.2f;
             Under = Mathf.Clamp(Under + down * dt, 0f, Mathf.Min(deepest, Mathf.Max(0f, depth - 0.7f)));
+            if (testDepth is { } held)
+            {
+                Under = Mathf.Clamp(held, 0f, Mathf.Min(deepest, Mathf.Max(0f, depth - 0.7f)));
+                Breath = 1f;
+            }
             if (Under > 0.05f)
             {
                 float eyeNow = floatAt + headAbove - Under;

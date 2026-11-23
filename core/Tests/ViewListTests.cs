@@ -63,6 +63,16 @@ public class ViewListTests
     }
 
     [Test]
+    public void ASwimmerUnderTheSeaIsNeitherFlownNorACamera()
+    {
+        var v = ViewList.Parse("under-3m 12 sea:300,-3 out 0 60 as=swimmer - -").Single();
+        Assert.That(v.swimmer, Is.True);
+        Assert.That(v.flown, Is.False);
+        Assert.That(ViewList.Parse("a 12 sea:300,2 out 0 60 as=flown - -").Single().swimmer, Is.False);
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 as=diver - -"));
+    }
+
+    [Test]
     public void AMistakeIsSaid()
     {
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 humdity=0.4 - -"));

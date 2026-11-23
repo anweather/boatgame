@@ -166,7 +166,7 @@ public class ViewTaker : MonoBehaviour
                 GameClock.Source = () => at;
                 yield return Settle(10, 0.3f);
             }
-            Put(v, w, yaw, m);
+            if (!v.swimmer) Put(v, w, yaw, m);
             if (thing != null && (v.with == "figure" || v.with == "beside")) Near(v, w);
             bool apart = v.apart && thing != null;
             if (apart) GameClock.Hold(true);
@@ -189,10 +189,11 @@ public class ViewTaker : MonoBehaviour
         var c = cam.transform.position;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
         Say(string.Format(Inv, "{0}: eye {1:0.0},{2:0.0},{3:0.0} looking {4:0} degrees, {5:0} up; {6}{7}{8}", v.name, c.x, c.y, c.z, yaw, up,
-            v.flown ? "the player flown there" : "the camera set there", farMade ? "" : "; far shapes NOT all made", islandsMade ? "" : "; islands NOT all made"));
+            v.flown ? "the player flown there" : v.swimmer ? "the player swimming there" : "the camera set there", farMade ? "" : "; far shapes NOT all made", islandsMade ? "" : "; islands NOT all made"));
         if (thing != null && thing.name == "View figure") Seen(thing, false);
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
+        if (v.swimmer && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.TestDepth(null); }
     }
 
     void Record(ViewSpec v, string name, bool apart)
@@ -209,6 +210,7 @@ public class ViewTaker : MonoBehaviour
             string.Format(Inv, "\"hour\": {0}, \"fov\": {1}, \"pitch\": {2}, \"eye\": {3:0.00}, \"sun\": {4:0.000}, \"world\": {5}", v.hour, cam.fieldOfView, v.pitch, eyeUp, sun, WorldShapes.Now.Radius / 1000f > 1e9f ? 0f : WorldShapes.Now.Radius / 1000f),
             string.Format(Inv, "\"rows\": [{0:0.0000}, {1:0.0000}, {2:0.0000}]", rows.x, rows.y, rows.z),
             sunAt.z > 0f ? string.Format(Inv, "\"sunAt\": [{0:0.0000}, {1:0.0000}]", sunAt.x, 1f - sunAt.y) : "\"sunAt\": null",
+            string.Format(Inv, "\"under\": {0:0.00}", Underwater.UnderFor(cam.transform.position, Sailor.Mine)),
             "\"layer\": " + Q(v.layer), "\"with\": " + Q(v.with), "\"high\": " + (v.high ? "true" : "false"), "\"flown\": " + (v.flown ? "true" : "false"), "\"loose\": " + v.loose.ToString(Inv),
             "\"without\": " + (apart ? Q(name + "-without.png") : "null"), "\"outline\": " + (apart ? Q(name + "-outline.png") : "null")) + "}");
         try { File.WriteAllText(Path.Combine(folder, "pictures.json"), "[\n" + string.Join(",\n", pictures) + "\n]\n"); } catch (IOException) { }
@@ -402,6 +404,22 @@ public class ViewTaker : MonoBehaviour
             float phase = 2f * Mathf.PI * v.RockClock(moment) / ViewSpec.RockPeriod;
             eye += Vector3.up * (v.rock.Value * 0.5f * Mathf.Sin(phase));
             turn = Quaternion.Euler(-v.pitch + 2f * v.rock.Value * Mathf.Sin(phase + 1.3f), yaw, 4f * v.rock.Value * Mathf.Sin(phase + 0.4f));
+        }
+        if (v.swimmer)
+        {
+            var s = Sailor.Mine;
+            if (s != null)
+            {
+                if (helm != null && helm.overview != null) helm.overview.enabled = false;
+                s.enabled = true;
+                s.Fly(false);
+                float level = Sea.Instance != null ? Sea.Instance.level : 0f, water = Sea.Instance != null ? Sea.Instance.HeightAt(eye) : level;
+                var look = turn * Vector3.forward;
+                s.Strand(new Vector3(eye.x, water + s.headAbove - s.standHeight, eye.z), yaw);
+                s.TestDepth(Mathf.Max(0f, level - eye.y) + s.headAbove);
+                s.TestLook(() => Camera.main.transform.position + look * 1000f);
+                return;
+            }
         }
         if (v.flown)
         {

@@ -74,11 +74,11 @@ over-forest-60m       12    forest:0,60    out     -60   60  as=flown           
 over-forest-300m      12    forest:0,300   out     -60   60  as=flown                                      -       -
 over-forest-500m      12    forest:0,500   out     -60   60  as=flown                                      -       -
 
-# below the surface (the camera there: the underwater look follows the sea over the eye)
-under-0.5m            12    sea:300,-0.5   out     0     60  -                                             -       -
-under-3m              12    sea:300,-3     out     0     60  -                                             -       -
-under-10m             12    sea:300,-10    out     0     60  -                                             -       -
-under-30m             12    sea:300,-30    out     0     60  -                                             -       -
+# below the surface: the player swimming under, the eyes held at the depth (play stops a dive at 25 m, and 0.7 m over the seabed)
+under-0.5m            12    sea:300,-0.5   out     0     60  as=swimmer                                    -       -
+under-3m              12    sea:300,-3     out     0     60  as=swimmer                                    -       -
+under-10m             12    sea:300,-10    out     0     60  as=swimmer                                    -       -
+under-30m             12    sea:300,-30    out     0     60  as=swimmer                                    -       -
 
 # a near thing across the horizon, the camera rocking as on a raft in a 1 m swell: three pictures each, with and
 # without the thing and its outline (apart=1)
