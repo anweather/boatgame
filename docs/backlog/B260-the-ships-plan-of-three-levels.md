@@ -1,6 +1,6 @@
 # B260. The ship's plan: a hull of three levels that floats and sails, in the core
 
-**Size:** M · **Milestone:** M1 · **Needs:** B259 · **The user, 2026-11-22** (D21)
+**Size:** M · **Milestone:** M1 · **Needs:** nothing · **The user, 2026-11-22** (D21)
 
 ## Goal
 
@@ -8,7 +8,7 @@ The user's ship (D21): a pirate-ship style hull with a lower deck for the oars, 
 
 ## Now
 
-`BoatDesign.Ship` (B247) is 20 m by 5.5 m, 1.25 m deep, 14 t, three masts 6 m apart, 300 m2 of square sail, the sail's physics one `Sail` at the middle mast; B256 gave each mast its own sail, sheet and halyard; B257 saves it; B259 (needed first) makes the sails only for speed. `HullPlan` and `HullShape` are the pattern of a plan and its Unity part; `core/World/QuickRun.cs` and `tools/sailing.mjs` sail a boat without Unity.
+`BoatDesign.Ship` (B247) is 20 m by 5.5 m, 1.25 m deep, 14 t, three masts 6 m apart, 300 m2 of square sail, the sail's physics one `Sail` at the middle mast; B256 gave each mast its own sail, sheet and halyard; B257 saves it; B259 (not yet built; B261 needs it) makes the sails only for speed. `HullPlan` and `HullShape` are the pattern of a plan and its Unity part; `core/World/QuickRun.cs` and `tools/sailing.mjs` sail a boat without Unity.
 
 ## Build
 
