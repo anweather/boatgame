@@ -434,8 +434,8 @@ players, the frame rate against last night's, the errors, the commits since. A l
   playthrough films). It takes the lock a step at a time (`guards.mjs --each`: a guard at a time), so a builder's tool
   waits for one step, not the set. For each check that fails it names the commits since that check last passed here
   (`C:\Users\Andrew\Nightly\passes.json`, by branch) and prints the bisect command (`node tools/stack.mjs bisect
-  <base> [--unity] -- <the check>`) in its log, its page ("To bisect") and its line in `summary.md`. One already
-  running: a line "skipped" and nothing else; a tip already run: skipped unless `--force`. `--branch <b>` runs another
+  <base> [--unity] -- <the check>`) in its log, its page ("To bisect") and its line in `summary.md`. A run already
+  in the clone (another after a batch, or the 03:00 night's, which skips the same way: `clone.running`): a line "skipped" and nothing else; a tip already run: skipped unless `--force`. `--branch <b>` runs another
   branch's tip, `--only build,core,guards,tour,golden,net,bench` and `--guards a,b` a part of it.
 - **The curator, each morning:** read the summary's last line; for each failure open the report, make a task of it
   (a guard that broke names its task; a stop's film shows what happened) and send the user the failing stops' films.
