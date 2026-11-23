@@ -1,4 +1,4 @@
-// Breaking crests come aboard (B286): the sea breaks where the foam is laid, from the same number (Breakers, SeaFoam); a swell with no wind never breaks; where a crest breaks near a gunwale on the side the sea comes from it pours in, and its water surges into the hull's own. Lying three minutes with the sails down and the crew bailing: the dugout lives a fresh sea beam-on and is lost in a strong one, head to sea it lives the strong one; the raft never fills; the ship in a gale with her ports shut takes under 1 m3.
+// Breaking crests come aboard (B286): the sea breaks where the foam is laid, from the same number (Breakers, SeaFoam); a swell with no wind never breaks; where a crest breaks near a gunwale on the side the sea comes from it pours in, and its water surges into the hull's own. Lying three minutes with the sails down and the crew bailing: the dugout lives a fresh sea beam-on and is lost in a strong one, head to sea on its sea anchor it lives the strong one (held there by its turn alone, with the wind on it since B287, it goes over at about 150 s); the raft never fills; the ship in a gale with her ports shut takes under 1 m3.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -69,7 +69,7 @@ public class BreakingCrestsTests
     {
         var fresh = QuickRun.Lies(1, 0, 90f);
         var strong = QuickRun.Lies(1, 1, 90f);
-        var head = QuickRun.Lies(1, 1, 0f);
+        var head = QuickRun.Streams(1, 1, true);
         TestContext.Out?.WriteLine(fresh.line + "\n" + strong.line + "\n" + head.line);
         Assert.IsTrue(fresh.Lived, "fresh, beam-on");
         Assert.Greater(fresh.broke, 0.05f, "fresh, beam-on: the crests' water");

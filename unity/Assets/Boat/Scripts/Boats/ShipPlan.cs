@@ -544,6 +544,8 @@ public static class ShipPlan
         d.planingDrag = WaveDragOf247 * MassOf247 / Mass;
         d.slipsAcross = SlipsAcross;
         d.rudderArea = RudderArea;
+        d.seaAnchorArea = SeaAnchorArea;
+        d.windage = Windage;
         d.centreOfMassHeight -= BallastLower;
         d.sailLean = SailLean;
         d.ports = new List<Vector3>(PortSills()).ToArray();
@@ -586,7 +588,7 @@ public static class ShipPlan
         return fore - aft;
     }
     public const float SlipsAcross = 1f;
-    public const float RudderArea = 2.4f;
+    public const float RudderArea = 2.4f, SeaAnchorArea = 7f, Windage = 120f;
 
     public static float UnderAt(BoatDesign d, float z) => Fin.UnderAt(d, Waterline, z);
 

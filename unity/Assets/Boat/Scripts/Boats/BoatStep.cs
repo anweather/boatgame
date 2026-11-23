@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A boat's physics step as plain C# (T15): the crew's hands on the tiller, the oars, the buckets and the anchor's line; the bilge, the oars, the rudder, the anchor, the mooring line, the motor and the sail pushing its body in that order; how long it has flown and how hard it has landed; the mast's strain. Boat runs it in the game each physics step, and the core runs it on a plain body.
+// A boat's physics step as plain C# (T15): the crew's hands on the tiller, the oars, the buckets and the anchor's line; the bilge, the oars, the rudder, the anchor (or the sea anchor bent on its line in its place, B287), the mooring line, the motor, the wind on her hull and rigging (her windage, B287) and the sail pushing its body in that order; how long it has flown and how hard it has landed; the mast's strain. Boat runs it in the game each physics step, and the core runs it on a plain body.
 public sealed class BoatStep
 {
     public readonly Sail Sail;
@@ -9,6 +9,8 @@ public sealed class BoatStep
     public readonly Oars Oars;
     public readonly Motor Motor;
     public readonly Anchor Anchor;
+    public readonly SeaAnchor SeaAnchor;
+    public bool ConeOnLine;
     public readonly Rudder Rudder;
     public readonly Bilge Bilge;
     public readonly List<ICrew> Crew;
@@ -63,6 +65,7 @@ public sealed class BoatStep
         Oars = new Oars(d);
         Motor = new Motor(d);
         Anchor = new Anchor();
+        SeaAnchor = new SeaAnchor(d);
         Rudder = new Rudder(d);
     }
 
@@ -129,11 +132,13 @@ public sealed class BoatStep
         Rudder.Apply(body, hull.WaterVelocity);
         if (design.fins != null)
             foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity, seaHeightAt);
-        Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
+        if (ConeOnLine) SeaAnchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), seaHeightAt, dt);
+        else Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
         Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
         Motor.Apply(body, seaHeightAt, Rudder.angle);
         var wind = windAt(body.Position);
+        Windage(design, wind);
         float pushed = 0f;
         foreach (var s in Sails)
         {
@@ -146,6 +151,20 @@ public sealed class BoatStep
         mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
         MastStrain = MastStrength > 0f ? mastLoad / MastStrength : 0f;
         return !MastBroken && MastStrain >= 1f;
+    }
+
+    public const float AirDensity = 1.225f;
+    public Vector3 WindageForce { get; private set; }
+
+    void Windage(BoatDesign d, Vector3 wind)
+    {
+        float set = 0f;
+        foreach (var s in Sails)
+            if (s.area > 0f) set = Mathf.Max(set, s.set);
+        var apparent = wind - body.Velocity;
+        apparent.y = 0f;
+        WindageForce = 0.5f * AirDensity * d.windage * (1f - set) * apparent.magnitude * apparent;
+        if (d.windage > 0f) body.AddForceAtPosition(WindageForce, body.TransformPoint(Vector3.zero));
     }
 
     public const float PortsNear = 0f, PortsClear = 0.1f, PortsOpenAfter = 6f, PortFlow = 0.6f;
