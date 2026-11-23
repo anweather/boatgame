@@ -53,6 +53,9 @@ public static class Program
                 if (args.Length > 2 && args[2] == "counts") ViewsTool.Counts(seed, args.Length > 3 ? int.Parse(args[3]) : 88);
                 else ViewsTool.Pictures(seed, args.Length > 2 ? args[2] : "views.png");
                 return 0;
+            case "spectacle":
+                ViewsTool.Spectacles(seed, args.Length > 2 ? args[2] : "spectacles");
+                return 0;
             case "closeup":
                 Closeup(seed, args.Length > 2 ? args[2] : "closeup.png");
                 return 0;

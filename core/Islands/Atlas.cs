@@ -32,9 +32,14 @@ public static class Atlas
 
     static string Q(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
 
+    static string shots;
+    const float ShotShare = 0.06f;
+
     public static void Write(int seed, string folder, bool seascapes = true)
     {
         Directory.CreateDirectory(folder);
+        foreach (var old in Directory.GetFiles(folder, "view-*.png")) File.Delete(old);
+        shots = folder;
         var placed = new List<PlacedIsland>();
         if (seascapes) placed = IslandLayout.All(seed, Horizon.Avoid(seed));
         else
@@ -202,6 +207,23 @@ public static class Atlas
             string from = v.vantage == null ? "" : $",\"v\":[{F(centre.x + v.vantage.At.x)},{F(centre.y + v.vantage.At.y)}]";
             return $"{{\"n\":{Q(v.type.name)},\"x\":{F(centre.x + at.x)},\"z\":{F(centre.y + at.y)},\"a\":{Q(v.approach.ToString())},\"line\":{Q(v.Line())},\"sky\":{(v.type.place == SightPlace.Sky ? "true" : "false")}{from}}}";
         })) + "],");
+        var chosen = new List<Sight>();
+        if (shape.gorge != null) chosen.AddRange(plan.views.sights.Where(v => v.type.id == "falls" || v.type.id == "gorgecave"));
+        else if (r.scale >= IslandScale.Medium && Seeded.Unit(seed, placed.key, 77) < ShotShare)
+        {
+            var lead = plan.views.sights.FirstOrDefault(v => !v.type.teaser);
+            if (lead != null) chosen.Add(lead);
+            var far = plan.views.sights.FirstOrDefault(v => v != lead && !v.reached && !v.type.teaser);
+            if (far != null) chosen.Add(far);
+        }
+        var files = new List<string>();
+        for (int k = 0; k < chosen.Count; k++)
+        {
+            string file = $"view-{placed.key}-{k}.png";
+            Spectacle.Draw(shape, chosen[k], Path.Combine(shots, file));
+            files.Add($"{{\"f\":{Q(file)},\"cap\":{Q(chosen[k].Line())}}}");
+        }
+        if (files.Count > 0) sb.Append("\"shots\":[" + string.Join(",", files) + "],");
         if (shape.gorge != null)
         {
             var g = shape.gorge;

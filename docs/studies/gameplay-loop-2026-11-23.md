@@ -720,6 +720,11 @@ way. Nine of them, from above (green a trail, gold a track, red wild; the lookou
 
 ![Views on nine islands](gameplay-loop-2026-11-23/views.png)
 
+**Mock-ups of the intent (2026-11-23):** the chart's ringed islands open with pictures of what a crew would see
+from the lookout: the island's own ground and forest, the sea and the sky at the sight's hour, the sight sketched in
+(a falls, a plume, stacks, a tree, an arch, a cave mouth, a lake's colour, a glow). `islands spectacle 1 <folder>` draws
+a set; `Spectacle.cs` is a guide to the intent, not the game's picture.
+
 - **V2: sights that shape the ground:** the arch, the sinkhole, the crater, the stair of falls, the terraced pools, the
   stone window, as earthworks.
 - **V3: the tells and the timed sights** as data for the game (where the sound, the plume or the glow is, and when).

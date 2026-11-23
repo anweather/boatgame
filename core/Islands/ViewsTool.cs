@@ -132,4 +132,34 @@ public static class ViewsTool
         Console.WriteLine($"islands with a fault: {faulty}");
         foreach (var x in faults.OrderByDescending(x => x.Value)) Console.WriteLine($"  {x.Value} {x.Key}");
     }
+
+    public static void Spectacles(int seed, string folder)
+    {
+        System.IO.Directory.CreateDirectory(folder);
+        int n = 0;
+        for (int k = 0; k < 60; k++)
+        {
+            var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find(k % 2 == 0 ? "jungle" : "bamboo"), 300 + k * 17, k % 3 == 0 ? IslandScale.Huge : IslandScale.Large), out _);
+            var plan = SitePlanner.Plan(shape, SiteGrant.Own);
+            if (!plan.sites.Any(x => x.type.work == SiteWork.Gorge)) continue;
+            IslandMaker.Shape(shape, plan);
+            if (shape.gorge == null) continue;
+            Spectacle.Draw(shape, plan.views.sights[0], System.IO.Path.Combine(folder, $"{n++}-gorge.png"));
+            break;
+        }
+        foreach (var id in Shown)
+            for (int k = 0; k < 12; k++)
+            {
+                var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find(id), seed * 400 + k * 37, IslandScale.Large), out _);
+                var plan = IslandMaker.Settle(shape, SiteGrant.Own);
+                if (plan.views.sights.Count < 3) continue;
+                foreach (var s in plan.views.sights.Take(2))
+                {
+                    Spectacle.Draw(shape, s, System.IO.Path.Combine(folder, $"{n}-{id}-{s.type.id}.png"));
+                    Console.WriteLine($"{n++}: {s.Line()}");
+                }
+                break;
+            }
+    }
 }
+

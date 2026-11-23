@@ -45,7 +45,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
 .clock input { width: 140px; accent-color: var(--trader); }
 .clock button { font: 600 0.78rem var(--body); color: var(--ink); background: var(--paper-edge); border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
 .card {
-  position: fixed; z-index: 6; right: 0; top: 0; bottom: 0; width: min(380px, 100%);
+  position: fixed; z-index: 6; right: 0; top: 0; bottom: 0; width: min(420px, 100%);
   padding-top: calc(env(safe-area-inset-top, 0px) + 72px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
   padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px));
   background: var(--paper); border-left: 1px solid var(--paper-edge); overflow-y: auto;
@@ -57,6 +57,9 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
 .card p { margin: 0; line-height: 1.5; font-size: 0.9rem; max-width: 60ch; }
 .card .draw { border-left: 3px solid var(--gold); padding-left: 10px; }
 .tier { display: flex; flex-direction: column; gap: 6px; }
+.shot { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.shot img { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; border: 1px solid var(--paper-edge); background: var(--paper-edge); }
+.shot figcaption, .tier .note { font-size: 0.78rem; color: var(--ink-dim); line-height: 1.35; }
 .site { font-size: 0.86rem; line-height: 1.4; display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: baseline; }
 .site small { color: var(--ink-dim); display: block; }
 .mark { width: 10px; height: 10px; display: inline-block; }
@@ -248,6 +251,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
     const great = isl.sites.find(t => t.t === 'Great');
     if (size < 60) {
       if (isl.special) label(isl.name, px, py - 7 * dpr, 13, C.city, true);
+      if (layers.views && isl.shots) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(px, py, Math.max(size / 2 + 5 * dpr, 9 * dpr), 0, Math.PI * 2); ctx.stroke(); }
       if (layers.great && great && isl.grant !== 'City') { ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.arc(px, py, 5 * dpr, 0, Math.PI * 2); ctx.stroke(); }
       if (layers.cities && isl.grant === 'City') {
         ctx.strokeStyle = C.city; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(px, py, 8 * dpr, 0, Math.PI * 2); ctx.stroke();
@@ -402,6 +406,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
       ${isl.draw ? `<p class="draw"><strong>${esc(isl.draw)}</strong>${isl.why ? ': ' + esc(isl.why) : ''}</p>` : ''}
       <p>${esc(isl.oddity)}</p>
       ${tiers}
+      ${isl.shots ? `<div class="tier"><h3>What you would see</h3>${isl.shots.map(v => `<figure class="shot"><img src="${esc(v.f)}" alt="${esc(v.cap)}" loading="lazy"><figcaption>${esc(v.cap)}</figcaption></figure>`).join('')}<small class="note">Mock-ups of the intent, drawn from the island's own ground: the forest, the sea, the hour; the sight sketched in.</small></div>` : ''}
       ${isl.views && isl.views.length ? `<div class="tier"><h3>Views</h3>${isl.views.map(v => `<div class="site"><span class="mark" style="background:${v.a === 'Trail' ? '#3fbf55' : v.a === 'Track' ? '#e0a21a' : '#e0443a'}"></span><div>${esc(v.line)}</div></div>`).join('')}</div>` : ''}
       ${isl.far && isl.far.length ? `<div class="meta"><strong>From the summit, across the sea</strong>: ${isl.far.map(esc).join('; ')}</div>` : ''}
       ${isl.gorge ? `<div class="meta"><strong>The gorge</strong>: a trail along the rim to a rope bridge; from its middle the falls' lip is ${isl.gorge.above} m above you and the river ${isl.gorge.below} m below (the falls drop ${isl.gorge.drop} m)</div>` : ''}
@@ -420,6 +425,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
       <h2>${islands.length} islands</h2>
       <div class="meta">${((world.east - world.west) / 1000).toFixed(0)} × ${((world.north - world.south) / 1000).toFixed(0)} km, wrapping east to west · five great cities on ${world.lanes.length} sea lanes · ${islands.filter(i => i.sites.some(s => s.t === 'Great')).length} great sites</div>
       <p>Pick an island for its sites. Pick a biome to pick it out on the chart.</p>
+      <div class="legend"><h3>Views</h3><div class="row"><span class="dot" style="background:transparent;border:2px solid #fff"></span><span>Islands ringed white have mock-ups of their views: click one</span><span>${islands.filter(i => i.shots).length}</span></div></div>
       ${world.layout === 'seascapes' ? `<div class="legend"><h3>Seascapes</h3>${[['Open', 'Open ocean, a lone landmark now and then', 'rgba(0,0,0,0.5)'], ['Scattered', 'Scattered seas', '#2b4a6b'], ['Archipelago', 'Archipelagos, clusters of three to seven', '#78aad2']].map(([k, t, c]) => `<div class="row"><span class="dot" style="background:${c}"></span><span>${t}</span><span>${islands.filter(i => i.sea === k).length}</span></div>`).join('')}</div>` : ''}
       <div class="legend"><h3>The five great cities</h3>${islands.filter(i => i.grant === 'City').map((c, k) => `<button data-c="${k}" class="row"><span class="dot" style="border:2px solid var(--city)"></span><span>City on the ${esc(c.name)}</span><span>${(Math.hypot(nearX(c.x, 0), c.z) / 1000).toFixed(0)} km</span></button>`).join('')}</div>
       <div class="legend"><h3>Biomes</h3>${rows}</div>`;
