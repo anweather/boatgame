@@ -1,0 +1,181 @@
+ 1. Mangrove maze (mangrove), Crescent, 153 m x1.5, peak 4 m, 1 beach, cliffs 0.00, reef None; 1 landing
+    Small Barren, 4 points; draw: a blowhole: heard from the sea in a swell
+      Minor a blowhole
+      Minor a hermit's hut
+      Minor a lookout cairn
+      Minor a shell midden
+ 2. Palm isle (palms), Dome, 128 m x1.6, peak 50 m, 2 beaches, cliffs 0.12, reef Barrier; 8 landings
+    Medium Destination, 18 points; draw: a cave network: chambers and passages, a way through to the sea, an underground lake
+      Great a cave network, 24 rooms on 3 levels: sea mouth, great chamber, deep passage, underground lake, smugglers' store
+      Minor an old beacon post
+      Minor a shell midden
+      Minor a sea cave
+      Minor tide pools
+      Minor a standing stone
+      Minor a lookout cairn
+ 3. Mangrove maze (mangrove), Crescent, 184 m x1.2, peak 5 m, 1 beach, cliffs 0.12, reef Barrier; 5 landings
+    Medium Outpost, 15 points; draw: a drowned temple: dive for it: idols, a bell
+      Major a drowned temple, 2 rooms
+      Major a stargazer's tower, 3 rooms
+      Minor a shrine in the trees
+      Minor tide pools
+      Minor a giant old tree
+      Minor a fallen statue
+      Minor an abandoned camp
+      Minor an old well
+      Minor a fresh spring
+ 4. Singing bamboo (bamboo), Twins, 215 m x1.7, peak 61 m, 4 beaches, cliffs 0.14, reef None; 5 landings
+    Medium Outpost, 10 points; draw: an old mine: ore, lodestone, a collapsed tunnel
+      Major an old mine, 4 rooms
+      Minor a shrine on a hill
+      Minor a lone boat shed
+      Minor a sea cave
+      Minor a waterfall pool
+      Minor a stone fish weir
+      Minor a giant old tree
+ 5. Palm isle (palms), Dome, 202 m x1.2, peak 51 m, 2 beaches, cliffs 0.22, reef None; 3 landings
+    Medium Outpost, 10 points; draw: a ruined keep: a view over the island; a strongroom
+      Major a ruined keep, 4 rooms
+      Minor tide pools
+      Minor a carved rock
+      Minor an old beacon post
+      Minor a shell midden
+      Minor a hermit's hut
+      Minor a fallen statue
+ 6. Mangrove maze (mangrove), Crescent, 183 m x1.5, peak 5 m, 1 beach, cliffs 0.15, reef Fringing; 3 landings
+    Medium Destination, 24 points; draw: a stilt city over the channels: boats for streets; a market on the water
+      Great a stilt city over the channels, 5 walkways: water market, stilt houses, canoe yards, floating gardens
+      Major a drowned temple, 2 rooms
+      Minor a stone fish weir
+      Minor a giant old tree
+      Minor a blowhole
+      Minor a fallen statue
+      Minor a shrine in the trees
+      Minor a shrine on a hill
+      Minor a wreck on the beach
+      Minor an old well
+ 7. Mangrove maze (mangrove), Shelf, 152 m x1.3, peak 4 m, 3 beaches, cliffs 0.00, reef None; 1 landing
+    Medium Outpost, 13 points; draw: a small village: people, a stall, asks, hirelings
+      Major a small village, 7 houses
+      Minor a fresh spring
+      Minor a waterfall pool
+      Minor an old well
+      Minor a shell midden
+      Minor a giant old tree
+      Minor a fallen statue
+      Minor an abandoned camp
+      Minor a lookout cairn
+      Minor an old beacon post
+ 8. Palm isle (palms), Ridge, 199 m x1.2, peak 51 m, 1 beach, cliffs 0.17, reef Fringing; 11 landings
+    Medium Barren, 5 points; draw: a carved rock: a clue to a verse
+      Minor a carved rock
+      Minor a fallen statue
+      Minor an old well
+      Minor a fresh spring
+      Minor a shell midden
+ 9. Palm isle (palms), Crescent, 114 m x1.1, peak 51 m, 1 beach, cliffs 0.04, reef Barrier; 3 landings
+    Small Outpost, 15 points; draw: a ruined keep: a view over the island; a strongroom
+      Major a ruined keep, 3 rooms
+      Major a cave of a few rooms, 3 rooms
+      Minor tide pools
+      Minor a wreck on the beach
+      Minor a hermit's hut
+      Minor a standing stone
+      Minor an abandoned camp
+      Minor a fallen statue
+      Minor a fresh spring
+10. Palm isle (palms), Crescent, 181 m x1.0, peak 60 m, 1 beach, cliffs 0.03, reef Fringing; 3 landings
+    Medium Destination, 23 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news
+      Great a city with a port, 9 streets on 2 levels: port, commercial quarter, residential quarter, industrial quarter, old town, market square, gardens, citadel
+      Major pearl beds
+      Minor a seabird rookery
+      Minor a stone fish weir
+      Minor an old well
+      Minor a blowhole
+      Minor a giant old tree
+      Minor a fallen statue
+      Minor a fresh spring
+11. Palm isle (palms), Dome, 256 m x1.7, peak 53 m, 2 beaches, cliffs 0.03, reef Barrier; 12 landings
+    Large Outpost, 16 points; draw: a small village: people, a stall, asks, hirelings
+      Major a small village, 10 houses
+      Major pearl beds
+      Minor a grave mound
+      Minor a hermit's hut
+      Minor a giant old tree
+      Minor a standing stone
+      Minor an old beacon post
+      Minor a shrine in the trees
+      Minor tide pools
+      Minor an abandoned camp
+12. Palm isle (palms), Dome, 94 m x1.4, peak 41 m, 4 beaches, cliffs 0.11, reef Fringing; 2 landings
+    Small Outpost, 10 points; draw: a cliff monastery: charts and star lore, for a gift
+      Major a cliff monastery, 6 rooms
+      Minor a shell midden
+      Minor a sea cave
+      Minor an old well
+      Minor a hermit's hut
+      Minor a stone fish weir
+      Minor a wreck on the beach
+13. Singing bamboo (bamboo), Twins, 99 m x2.2, peak 43 m, 1 beach, cliffs 0.33, reef Fringing; 7 landings
+    Tiny Barren, 5 points; draw: a fallen statue: whose face? another island's people
+      Minor a fallen statue
+      Minor a stone fish weir
+      Minor a lookout cairn
+      Minor tide pools
+      Minor a shell midden
+14. Palm isle (palms), Ridge, 86 m x1.3, peak 30 m, 2 beaches, cliffs 0.00, reef Fringing; 6 landings
+    Small Barren, 4 points; draw: a carved rock: a clue to a verse
+      Minor a carved rock
+      Minor a sea cave
+      Minor a hermit's hut
+      Minor a waterfall pool
+15. Palm isle (palms), Dome, 81 m x1.1, peak 28 m, 2 beaches, cliffs 0.00, reef Fringing; 15 landings
+    Tiny Barren, 4 points; draw: a hermit's hut: a story, an ask, a trade
+      Minor a hermit's hut
+      Minor a seabird rookery
+      Minor a fallen statue
+      Minor a stone fish weir
+16. Singing bamboo (bamboo), Twins, 199 m x1.9, peak 54 m, 1 beach, cliffs 0.46, reef None; 3 landings
+    Small Outpost, 13 points; draw: a cliff monastery: charts and star lore, for a gift
+      Major a cliff monastery, 4 rooms
+      Major a quarry
+      Minor a wreck on the beach
+      Minor a carved rock
+      Minor a blowhole
+      Minor a shrine in the trees
+      Minor an abandoned camp
+17. Organ pipes (organ), Spires, 80 m x1.2, peak 65 m, 4 beaches, cliffs 1.00, reef None; 4 landings
+    Small Outpost, 13 points; draw: a cave of a few rooms: dark rooms, something kept there
+      Major a cave of a few rooms, 3 rooms
+      Major terraced gardens
+      Minor a grave mound
+      Minor a lone boat shed
+      Minor a waterfall pool
+      Minor an abandoned camp
+      Minor an old beacon post
+18. Thorn scrub (thorn), Dome, 81 m x1.2, peak 17 m, 1 beach, cliffs 0.33, reef Barrier; 9 landings
+    Tiny Barren, 5 points; draw: a grave mound: grave goods, and a reason to leave them
+      Minor a grave mound
+      Minor a sea cave
+      Minor a shrine in the trees
+      Minor a fallen statue
+      Minor a shrine on a hill
+19. Smoking cone (cone), Caldera, 187 m x1.2, peak 183 m, 1 beach, cliffs 0.21, reef None; 1 landing
+    Medium Outpost, 16 points; draw: a cliff monastery: charts and star lore, for a gift
+      Major a cliff monastery, 6 rooms
+      Major an islet in a crater lake
+      Minor a shrine in the trees
+      Minor a lookout cairn
+      Minor a blowhole
+      Minor a shrine on a hill
+      Minor a hot spring
+      Minor a hermit's hut
+      Minor a carved rock
+      Minor a standing stone
+20. Mangrove maze (mangrove), Crescent, 150 m x1.3, peak 5 m, 3 beaches, cliffs 0.00, reef None; 2 landings
+    Small Barren, 4 points; draw: a hermit's hut: a story, an ask, a trade
+      Minor a hermit's hut
+      Minor a giant old tree
+      Minor a stone fish weir
+      Minor a shrine in the trees
+wrote /tmp/claude-0/-home-user/10147137-b432-5725-b3eb-ec251d5778a9/scratchpad/sites-near.png

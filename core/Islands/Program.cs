@@ -78,7 +78,10 @@ public static class Program
         Console.WriteLine("# The island maker over today's squares");
         var biomes = new Dictionary<string, int>();
         var forms = new Dictionary<Landform, int>();
-        int tried = 0, forced = 0, beaches = 0, landings = 0, islands = 0;
+        int tried = 0, forced = 0, beaches = 0, landings = 0, islands = 0, points = 0, minors = 0, majors = 0, faulty = 0;
+        var profiles = new Dictionary<IslandProfile, int>();
+        var sizes = new Dictionary<SiteSize, int>();
+        var greats = new Dictionary<string, int>();
         for (int j = -10; j < 10; j++)
             for (int i = -20; i < 20; i++)
             {
@@ -91,10 +94,24 @@ public static class Program
                 forms[shape.recipe.form] = forms.TryGetValue(shape.recipe.form, out var f) ? f + 1 : 1;
                 beaches += shape.recipe.beaches;
                 landings += IslandCheck.Landings(shape).Count;
+                var plan = SitePlanner.Plan(shape);
+                profiles[plan.profile] = profiles.TryGetValue(plan.profile, out var pc) ? pc + 1 : 1;
+                sizes[plan.size] = sizes.TryGetValue(plan.size, out var sc) ? sc + 1 : 1;
+                points += plan.Points;
+                minors += plan.Count(SiteTier.Minor);
+                majors += plan.Count(SiteTier.Major);
+                if (plan.Count(SiteTier.Great) > 0) greats[plan.draw.type.name] = greats.TryGetValue(plan.draw.type.name, out var gc) ? gc + 1 : 1;
+                faulty += SiteRules.Faults(plan).Count > 0 ? 1 : 0;
             }
         Console.WriteLine($"{islands} islands shaped and checked; {tried / (float)islands:0.00} shapings each, {forced} given beaches by force; {beaches / (float)islands:0.0} beaches and {landings / (float)islands:0.0} landings an island");
         Console.WriteLine("biomes: " + string.Join(", ", biomes.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {k.Value}")));
         Console.WriteLine("landforms: " + string.Join(", ", forms.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {k.Value}")));
+        Console.WriteLine();
+        Console.WriteLine("# Sites (D26)");
+        Console.WriteLine("sizes: " + string.Join(", ", sizes.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")) + $" (land under {SiteRules.TinyLand / 1e4f:0.#} ha tiny, {SiteRules.SmallLand / 1e4f:0.#} small, {SiteRules.MediumLand / 1e4f:0.#} medium)");
+        Console.WriteLine("profiles: " + string.Join(", ", profiles.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")));
+        Console.WriteLine($"an island: {points / (float)islands:0.0} points, {minors / (float)islands:0.0} minor and {majors / (float)islands:0.0} major sites; islands breaking a site rule: {faulty}");
+        Console.WriteLine("great sites: " + string.Join(", ", greats.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {k.Value}")));
     }
 
     static void Asks(int seed, int days)
@@ -152,7 +169,12 @@ public static class Program
             Draw(pic, shapes[k], (k % Cols) * Tile, (k / Cols) * Tile, Tile);
             pic.Number((k % Cols) * Tile + 6, (k / Cols) * Tile + 6, k + 1, 3);
             var landings = IslandCheck.Landings(shapes[k]);
-            Console.WriteLine($"{k + 1,2}. {shapes[k].recipe.Line()}; {landings.Count} landing{(landings.Count == 1 ? "" : "s")}; {shapes[k].recipe.biome.oddity}");
+            var plan = SitePlanner.Plan(shapes[k]);
+            Console.WriteLine($"{k + 1,2}. {shapes[k].recipe.Line()}; {landings.Count} landing{(landings.Count == 1 ? "" : "s")}");
+            Console.WriteLine($"    {plan.size} {plan.profile}, {plan.Points} points; draw: {plan.Why}");
+            foreach (var site in plan.sites.OrderByDescending(x => x.type.tier)) Console.WriteLine($"      {site.Line()}");
+            var faults = SiteRules.Faults(plan);
+            if (faults.Count > 0) Console.WriteLine("    FAULTS: " + string.Join("; ", faults));
         }
         pic.Save(path);
         Console.WriteLine($"wrote {path}");
@@ -187,6 +209,13 @@ public static class Program
             int px = ox + (int)((l.shore.x + d.reach) / d.step), py = oy + tile - 1 - (int)((l.shore.y + d.reach) / d.step);
             pic.Dot(px, py, 3, 0.9f, 0.1f, 0.1f);
         }
+        foreach (var site in SitePlanner.Plan(shape).sites)
+        {
+            int px = ox + (int)((site.at.x + d.reach) / d.step), py = oy + tile - 1 - (int)((site.at.y + d.reach) / d.step);
+            if (site.type.tier == SiteTier.Great) Ring(pic, px, py, Mathf.Max(5, (int)(site.type.radius / d.step)), 1f, 0.82f, 0.1f);
+            else if (site.type.tier == SiteTier.Major) Square(pic, px, py, 3, 1f, 0.5f, 0.05f);
+            else pic.Dot(px, py, 2, 1f, 1f, 1f);
+        }
         int bar = Mathf.RoundToInt(100f / d.step);
         for (int x = 0; x < bar; x++)
             for (int t = 0; t < 2; t++) pic.Set(ox + 8 + x, oy + tile - 10 + t, 1f, 1f, 1f);
@@ -195,6 +224,24 @@ public static class Program
             pic.Set(ox + x, oy, 0f, 0f, 0f);
             pic.Set(ox, oy + x, 0f, 0f, 0f);
         }
+    }
+
+    static void Ring(Picture pic, int cx, int cy, int r, float cr, float cg, float cb)
+    {
+        for (int a = 0; a < 360; a += 2)
+            for (int t = 0; t < 2; t++)
+            {
+                float rad = a * Mathf.Deg2Rad;
+                pic.Set(cx + (int)Mathf.Round(Mathf.Cos(rad) * (r + t)), cy + (int)Mathf.Round(Mathf.Sin(rad) * (r + t)), cr, cg, cb);
+            }
+        pic.Dot(cx, cy, 2, cr, cg, cb);
+    }
+
+    static void Square(Picture pic, int cx, int cy, int r, float cr, float cg, float cb)
+    {
+        for (int y = -r; y <= r; y++)
+            for (int x = -r; x <= r; x++)
+                if (System.Math.Abs(x) == r || System.Math.Abs(y) == r) pic.Set(cx + x, cy + y, cr, cg, cb);
     }
 
     static void WorldMap(int seed, string path)

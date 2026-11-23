@@ -671,6 +671,16 @@ and the sailing word follows once in brackets.
 : A hull coming down hard on the water off a wave's top, measured in the
   boat's own weights (`Boat.Slam`). From 1 up it is felt.
 
+**Site**: **great**, **major**, **minor**
+: A place on an island worth going to (D26), in three tiers worth points: a **minor** site is a thing to find (a
+  shrine, a spring, a carved rock: 1), a **major** site a place of a few rooms or people (a small village, a cave of
+  two or three rooms, ruins: 4), a **great** site a set piece (a city with a port, a great tower, a cave network: 12).
+  At most one great site an island. Not the same as a **storm site**.
+
+**Site profile**: **barren**, **outpost**, **destination**
+: How much an island holds (D26): a barren island only a handful of minor sites, an outpost a major site or more,
+  a destination one great site. Every island has a **draw**, the site that is its reason to go there.
+
 **Song** and **verse**
 : A song tells the way to a place no one has seen in generations. Each
   **verse** is found on an island and describes warning signs and landmarks,

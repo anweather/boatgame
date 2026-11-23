@@ -386,3 +386,29 @@ grounds, plants from its growth list. The village and the home island stay hand-
 6. **Archipelagos** as a layout to try (census first).
 7. **D25's answer**, then creatures.
 8. **Diving and wrecks.**
+
+## 11. Sites: a reason for every island (added 2026-11-23, D26)
+
+The user's follow-up: every island needs a reason to exist. Each island now gets **sites** in three tiers (minor 1
+point, major 4, great 12), placed on the ground each needs, by rules in D26: at most one great site, majors by size
+(1 to 3), 5 to 10 minors (3 to 5 on a barren island), and a **draw** that is a real discovery.
+
+Over today's 518 squares (`census 1`): 56 tiny, 208 small, 199 medium and 55 large islands; 128 barren, 219
+outposts, 171 destinations; 14.3 points, 6.3 minor and 1.0 major sites an island; **no island breaks a rule**. The
+great sites: a city with a port 28, a ship graveyard 24, the great library 21, a half-drowned city 20, a great tower
+18, a giant castle 13, a temple complex 11, a cave network 10, the cliff city of the birds 8, then the rarer
+biome-only ones.
+
+Gold rings are great sites (drawn at their footprint), orange squares major, white dots minor. The full lists, room
+counts and parts are in `sites-biomes.txt` and `sites-near.txt` beside this file.
+
+![Sites on one island of each biome](gameplay-loop-2026-11-23/sites-biomes.png)
+
+![Sites on the islands nearest home](gameplay-loop-2026-11-23/sites-near.png)
+
+More site ideas, not in yet: a smugglers' cove (a cave with a hidden landing), a signal tower chain across
+islands, a giant's chessboard, a seed vault, a sunken lighthouse, a beached sea creature, an old observatory with a
+working orrery, a hanging bridge between twin peaks, a pirate's treasure hoard (a raise ask's target), a mapmakers'
+guild, a festival ground that fills on fixed days. Rules to try next: no two great sites of one kind in a region;
+the great site shapes the ground (a city levels its land, a castle sits on a crag); sites feed the asks (a village
+offers a board, a library sells charts, a lighthouse is a beacon to keep lit).

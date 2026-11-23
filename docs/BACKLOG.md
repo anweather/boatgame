@@ -460,6 +460,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | I02 | Islands in archipelagos: a layout of 12 km squares, most holding a group of 3 to 7 islands 1 to 3 km apart, with empty quarters, counted by the island tool's census before any change to the world (D24, the study's section 8) | M | decide | user |  | the user's choice of layout |  |
 | I03 | Twin islands: Seeded.Unit(seed, i, j, k) gives square (i, j) and (-i, -j) the same numbers, so 84 of 518 islands mirror another through home; a new Seeded variant for IslandPlan.For (moves every far island, so the golden views) | S | decide | curator |  | a spec, and whether to move every far island now or with I01 |  |
 | C10 | Combat reopened: choose none, creatures (hunt and be hunted, a held spear or torch), or creatures and boats against boats (D25) | S | decide | user |  | the user's choice in D25 |  |
+| I04 | Sites in play: an island's great, major and minor sites drawn on its ground (each a kit recipe or a marker at first), its draw seen from the sea, and the site rules kept as the islands are raised (D26) | L | decide | user | I01 | D24 and D26 accepted; then split by tier |  |
 
 ## Ideas with no task yet
 

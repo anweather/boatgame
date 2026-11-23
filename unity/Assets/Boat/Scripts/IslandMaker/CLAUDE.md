@@ -23,11 +23,19 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   `Fit`.
 - **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
   taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).
+- **Sites** (D26): `SiteTypes.All` (`SiteType`: tier, kind, the ground it needs as `SiteNeed`, footprint radius,
+  rooms and levels with the word for them, parts always and maybe, biomes, strangeness range, smallest island size,
+  weight, `lure`: whether it can be an island's reason to go); `SiteTypes.Points(tier)` (1, 4, 12).
+  `SitePlanner.Plan(shape)` gives `IslandSites`: size, profile, the sites (`IslandSite`: type, where, rooms, levels,
+  parts) and the draw. `SiteRules`: the size bands, majors and minors allowed by size and profile, and
+  `Faults(sites)`. A new site is an entry in `SiteTypes.All`; a biome-only one names its biome ids.
 
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
 - Every island it gives has a landing: a change that makes `EveryBiomesIslandsHaveALanding` fail is a broken maker.
+- Every island keeps the site rules (`SiteTests.EveryIslandKeepsTheSiteRules`; the census prints how many break one,
+  and must print 0).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail.
 

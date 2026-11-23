@@ -27,3 +27,4 @@
 | D23 | [Goals are asks made of deeds, and cowries pay for them](adr/0023-goals-are-asks-made-of-deeds.md) | Proposed |
 | D24 | [Islands are made from recipes and biomes, and every island has a beach](adr/0024-islands-are-made-from-recipes-and-biomes.md) | Proposed |
 | D25 | [Combat reopened: hunting, being hunted, and perhaps boats](adr/0025-combat-reopened.md) | Proposed (the user to choose) |
+| D26 | [Every island has sites in three tiers, and a reason to go there](adr/0026-every-island-has-sites-in-three-tiers.md) | Proposed |
