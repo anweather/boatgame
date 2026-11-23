@@ -26,12 +26,15 @@ node tools/landing.mjs tied
     which post, where against where it was saved; then for a minute, as often as the Editor answers (about every 0.4 s on the PC), whether it is still tied and how
     far its bow's cleat is from the post against the rope's length, "over the minute: ..." (T51; --cut casts it off
     after the load, to see the reach fail; the save folder is put back after)
-node tools/landing.mjs ship
+node tools/landing.mjs ship [--times <n>] [--aboard]
     the ship saved and loaded (B257): laid 400 m off the village with the player aboard, its sails set 1, 0.5 and 0
     (middle, fore, aft), saved; stowed and the player put ashore; loaded: laid, where against where it was saved, its
     sails, the player aboard. Then laid off the dock's head and made fast to the nearest post, the player ashore,
     saved; laid 100 m away untied; loaded: tied to which post, where against where it was saved; "ship: as meant" or
-    "ship: NOT as meant" (the save folder is put back after)
+    "ship: NOT as meant" (the save folder is put back after). At the dock (B282): she is laid at her mooring (a pile in
+    deep water off the dock's head) and tied to it, and the water under her keel along her is read when laid, after
+    each load and a minute later (0.5 m at least); --times loads her that many times (each within 0.5 m of where she
+    was saved); --aboard then swims from the dock's head to her side and climbs aboard
 node tools/landing.mjs sign <folder> [--from 135] [--every 1]
     the same sail at the dock, the view looking astern from the raft: a picture every so many seconds of game time
     from the warning sign's start until the gust has passed (the folder gets them, and sheet.png if python is there)`;
@@ -275,20 +278,57 @@ async function ship() {
 
     await ev('s.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f); o.LayShip(); Bollard best = null; float bd = float.MaxValue; foreach (var b in Bollard.All) { float d = (b.transform.position - sh.transform.position).sqrMagnitude; if (d < bd) { bd = d; best = b; } } sh.MakeFast(best, (best.Top - sh.transform.TransformPoint(sh.PainterCleat)).magnitude + 1f); return 1;');
     await editor.seconds(15);
+    const keel = 'float least = float.MaxValue; string where = ""; var d = sh.design; for (float z = -d.length * 0.5f + 0.5f; z <= d.length * 0.5f - 0.5f; z += 1f) foreach (float x in new[] { -0.5f, 0f, 0.5f }) { var p = sh.transform.TransformPoint(new UnityEngine.Vector3(x * HullPlan.HalfWidthAt(d, z, HullPlan.BottomAt(d, z) + 0.3f), HullPlan.BottomAt(d, z) - d.keelDepth, z)); float under = p.y - o.GroundAt(new UnityEngine.Vector2(p.x, p.z)); if (under < least) { least = under; where = z.ToString("0.0", inv); } } return least.ToString("0.00", inv) + "|" + where;';
+    const underKeel = async () => { const [m, z] = (await ev(keel)).split('|'); return { m: Number(m), z: Number(z) }; };
     const atDock = await read();
+    const laidUnder = await underKeel();
+    check(laidUnder.m >= 0.5, `at her mooring: the water under her keel ${laidUnder.m.toFixed(2)} m at its least (${laidUnder.z} m along her)`);
     await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
     console.log(`saved at the dock: ${JSON.stringify(atDock)}`);
-    await ev('o.Lay(sh, sh.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), sh.transform.rotation); return 1;');
-    await wait(1500);
-    console.log(`moved away: ${JSON.stringify(await read())}`);
-    await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
-    await wait(4000);
-    const back = await read();
-    check(back.laid === 'laid' && apart(back.at, atDock.at) < 3, `at the dock: the ship ${back.laid} ${apart(back.at, atDock.at).toFixed(2)} m from where it was saved`);
-    check(atDock.post >= 0 && back.post === atDock.post, `tied to post ${back.post} (saved tied to ${atDock.post})`);
-    await editor.seconds(30);
+    const times = Number(flag('--times', 1));
+    let worst = 0, worstUnder = Infinity;
+    for (let n = 1; n <= times; n++) {
+      await ev('o.Lay(sh, sh.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), sh.transform.rotation); return 1;');
+      await wait(1500);
+      if (n === 1) console.log(`moved away: ${JSON.stringify(await read())}`);
+      await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
+      await wait(4000);
+      const back = await read();
+      const under = await underKeel();
+      worst = Math.max(worst, apart(back.at, atDock.at));
+      worstUnder = Math.min(worstUnder, under.m);
+      check(back.laid === 'laid' && apart(back.at, atDock.at) < 0.5, `at the dock, load ${n} of ${times}: the ship ${back.laid} ${apart(back.at, atDock.at).toFixed(2)} m from where it was saved, ${under.m.toFixed(2)} m of water under her keel at its least`);
+      check(atDock.post >= 0 && back.post === atDock.post, `tied to post ${back.post} (saved tied to ${atDock.post})`);
+    }
+    if (times > 1) console.log(`over ${times} loads: at most ${worst.toFixed(2)} m from where she was saved, at least ${worstUnder.toFixed(2)} m under her keel`);
+    await editor.seconds(60);
     const later = await read();
-    check(later.post === atDock.post && apart(later.at, atDock.at) < 5, `30 s later: tied to ${later.post}, ${apart(later.at, atDock.at).toFixed(2)} m from where it was saved`);
+    const laterUnder = await underKeel();
+    check(later.post === atDock.post && apart(later.at, atDock.at) < 5, `a minute later: tied to ${later.post}, ${apart(later.at, atDock.at).toFixed(2)} m from where it was saved`);
+    check(laterUnder.m >= 0.5, `a minute later: the water under her keel ${laterUnder.m.toFixed(2)} m at its least (${laterUnder.z} m along her)`);
+    if (args.includes('--aboard')) {
+      await ev('sh.MakeFast(null, 0f); var head = Village.Instance.DockHead; var to = sh.transform.position - head; s.Strand(head + UnityEngine.Vector3.up * 1.2f, UnityEngine.Mathf.Atan2(to.x, to.z) * UnityEngine.Mathf.Rad2Deg); return 1;');
+      await editor.seconds(2);
+      await ev('s.TestLook(() => sh.transform.position + UnityEngine.Vector3.up * 0.5f); s.TestJump(); return 1;');
+      await editor.seconds(2);
+      await ev('s.TestLook(() => sh.transform.position - sh.transform.right * 3f); s.TestMove(new UnityEngine.Vector2(0f, 1f)); s.TestRun(true); return 1;');
+      const swim = 'var mid = sh.transform.position; var off = s.transform.position - mid; off.y = 0f; return off.magnitude.ToString("0.0", inv) + "|" + (s.Swimming ? "swimming" : s.boat == sh ? "aboard" : s.boat != null ? "on another boat" : "on foot");';
+      let reached = null;
+      for (let t = 0; t < 240; t += 2) {
+        const [d, how] = (await ev(swim)).split('|');
+        if (t % 20 === 0) console.log(`  the swim, ${t} s: ${d} m from her middle, ${how}`);
+        if (Number(d) < 6) { reached = { t, d, how }; break; }
+        await editor.seconds(2);
+      }
+      check(!!reached, reached ? `swum from the dock's head to her side in ${reached.t} s` : 'never reached her side in 4 minutes');
+      if (reached) {
+        await ev('s.TestMove(UnityEngine.Vector2.zero); s.TestRun(false); s.TestLook(() => sh.transform.position + UnityEngine.Vector3.up * 0.4f); s.TestHang(true); return 1;');
+        await editor.until('return Sailor.Mine.boat == OwnRafts.Instance.ship;', { seconds: 60, every: 200, what: 'aboard her' }).catch(() => { });
+        const on = await ev('return (s.boat == sh ? "aboard" : "not aboard") + "|" + (s.boat == sh ? s.transform.localPosition.y.ToString("0.00", inv) : "");');
+        const [was, y] = on.split('|');
+        check(was === 'aboard', `climbed her side: ${was}${y ? `, feet ${y} m in her frame (the main deck ${(-0.6).toFixed(2)})` : ''}`);
+      }
+    }
   } finally {
     await stop();
     putBack(kept);

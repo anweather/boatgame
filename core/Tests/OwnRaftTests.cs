@@ -48,19 +48,27 @@ public class OwnRaftTests
     }
 
     [Test]
-    public void TheShipLiesOffTheDockHeadOnWaterDeepEnoughForItsKeel()
+    public void TheShipIsMooredWhereEverySwingOfHerRopeIsDeepEnoughUnderHerKeel()
     {
         var dockFrom = new Vector2(0f, 0f);
         var toSea = new Vector2(1f, 0f);
-        const float dockLength = 20f, length = 20f, beam = 5f;
-        static float Shelf(Vector2 p) => 1f - 0.1f * p.x;
-        var ship = OwnRaftPlan.ShipOff(dockFrom, toSea, dockLength, length, beam, Shelf, Level);
-        Assert.IsTrue(OwnRaftPlan.ClearOfDock(ship.at, dockFrom, toSea, dockLength, length * 0.5f), $"({ship.at.x:0.0}, {ship.at.y:0.0}) clear of the dock");
-        Assert.That(Shelf(ship.at - toSea * (length * 0.5f)), Is.LessThanOrEqualTo(Level - OwnRaftPlan.ShipDeep), "its stern in water deep enough");
-        Assert.AreEqual(1f, Vector2.Dot(ship.facing, toSea), 1e-4f, "its bow to the sea");
-        var deep = OwnRaftPlan.ShipOff(dockFrom, toSea, dockLength, length, beam, _ => -10f, Level);
-        Assert.That(deep.at.x, Is.LessThan(ship.at.x), "nearer the dock where it is deep at once");
-        TestContext.Out?.WriteLine($"the ship off the dock: ({ship.at.x:0.0}, {ship.at.y:0.0}) on the shelf, ({deep.at.x:0.0}, {deep.at.y:0.0}) in deep water");
+        const float dockLength = 20f, length = 28f, beam = 7f, draft = 2.9f;
+        static float Shelf(Vector2 p) => 1f - 0.06f * p.x;
+        var m = OwnRaftPlan.ShipMooring(dockFrom, toSea, dockLength, length, beam, draft, Shelf, Level);
+        float reach = OwnRaftPlan.SwingReach(length, beam), below = Level - OwnRaftPlan.ShipDeep(draft);
+        Assert.IsTrue(OwnRaftPlan.DeepAround(m.post, reach, Shelf, below), "deep all round the pile");
+        for (float a = 0f; a < 360f; a += 5f)
+            for (float r = 0f; r <= reach; r += 1f)
+            {
+                var p = m.post + new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad)) * r;
+                Assert.That(Level - Shelf(p), Is.GreaterThanOrEqualTo(draft + OwnRaftPlan.ShipUnderKeel + OwnRaftPlan.LowestSea - 0.3f), $"water at {a} degrees, {r} m from the pile");
+                Assert.IsTrue(OwnRaftPlan.ClearOfDock(p, dockFrom, toSea, dockLength, 0f), $"her swing at {a} degrees, {r} m clear of the dock");
+            }
+        Assert.That((m.at - m.post).magnitude, Is.EqualTo(OwnRaftPlan.ShipRope + length * 0.5f).Within(1e-3f), "her middle a rope and half her length off the pile");
+        Assert.AreEqual(-1f, Vector2.Dot(m.facing, toSea), 1e-4f, "her bow to the pile");
+        var deep = OwnRaftPlan.ShipMooring(dockFrom, toSea, dockLength, length, beam, draft, _ => -10f, Level);
+        Assert.That(deep.post.x, Is.LessThan(m.post.x), "nearer the dock where it is deep at once");
+        TestContext.Out?.WriteLine($"the ship's pile: ({m.post.x:0.0}, {m.post.y:0.0}) on the shelf, ({deep.post.x:0.0}, {deep.post.y:0.0}) in deep water; swing {reach:0.0} m");
     }
 
     [Test]
