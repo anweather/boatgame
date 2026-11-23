@@ -1,0 +1,29 @@
+using UnityEngine;
+
+public interface ILandCrew : IHere
+{
+    Component Deck { get; }
+    bool CanBoard { get; }
+    Transform LookedAt { get; }
+    bool[] Laden { get; }
+    int Carrying { get; set; }
+    bool Reaching { get; set; }
+    bool LoosePuts { get; set; }
+    bool HandHeld { get; }
+    bool Digging { get; }
+    float Yaw { get; }
+    float Weary { get; set; }
+    bool Sinking { get; set; }
+    float Hauls { get; set; }
+    bool Holds(int hand);
+    bool Down(int hand);
+    bool Closed(int hand);
+    void Rested();
+    void Strand(Vector3 where, float facing);
+    void BoardAt(Component deck, Vector3 where);
+}
+
+public static class LandCrew
+{
+    public static ILandCrew Mine => Crews.Here as ILandCrew;
+}

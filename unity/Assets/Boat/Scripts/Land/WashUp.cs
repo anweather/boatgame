@@ -113,9 +113,9 @@ public class WashUp : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("WashUp.Update");
-        var s = Sailor.Mine;
+        var s = LandCrew.Mine;
         if (s == null || Washing) return;
-        bool open = InOpenWater(s.Swimming, s.HangingOn != null, s.Aboard);
+        bool open = InOpenWater(s.Swimming, s.Hanging, s.Aboard);
         if (!open)
         {
             Adrift = 0f;
@@ -134,7 +134,7 @@ public class WashUp : MonoBehaviour
         if (IsLost(Adrift)) StartCoroutine(Wash(s));
     }
 
-    IEnumerator Wash(Sailor s)
+    IEnumerator Wash(ILandCrew s)
     {
         Washing = true;
         LostAt = s.transform.position;
