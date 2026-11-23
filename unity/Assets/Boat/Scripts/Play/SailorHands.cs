@@ -147,7 +147,10 @@ public partial class Sailor
             sway += h.Sway();
             n++;
         }
-        return n > 0 ? sway / n : Vector3.zero;
+        if (n == 0) return Vector3.zero;
+        var swayed = feet + boat.transform.InverseTransformVector(sway / n);
+        var clear = boat.AwayFromCrossBeams(swayed, Rest.Seated(Pose) ? CrossBeamRoomSeated : CrossBeamRoom, feet.z);
+        return boat.transform.TransformVector(clear - feet);
     }
 
     void StepToGrips()
