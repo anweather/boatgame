@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the ship sailed by two players (B247, B256; tools/net.mjs <folder> 150 local ship), on both copies (-net-test-ship; NetSession adds it). Both begin aboard the raft off the village. Once the joiner is in, the host lays the ship off the dock's head as the Debug page does and boards it; the joiner boards it when it sees it laid. Each then raises a sail by its own mast's halyard, by hand: the host the middle mast's, the joiner the fore mast's; the aft one stays furled. Then the host holds it across the wind (Autopilot, 100 degrees off it). Twice a second of the shared clock each copy logs a NET SHIP line: whether it is laid, who is aboard, where it is, its speed and each mast's sail.
+// A test of the ship sailed by two players (B247, B256; tools/net.mjs <folder> 150 local ship), on both copies (-net-test-ship; NetSession adds it). Both begin aboard the raft off the village. Once the joiner is in, the host lays the ship off the dock's head as the Debug page does and boards it; the joiner boards it when it sees it laid. Each then raises a sail by its own mast's halyard, by hand: the host the middle mast's, the joiner the fore mast's; the aft one stays furled. Then the host holds it across the wind (Autopilot, 100 degrees off it). The joiner then stands on the lower deck at the rowers' place (B261), the host on the wheel deck where boarding put them. Twice a second of the shared clock each copy logs a NET SHIP line: whether it is laid, who is aboard, where it is, its speed, each mast's sail and each crew member's eyes' height in the ship's frame as this copy has them (levels).
 public class NetShipTest : MonoBehaviour
 {
     public const float OffWind = 100f;
@@ -32,8 +32,8 @@ public class NetShipTest : MonoBehaviour
             var at = ship.transform.position;
             var v = ship.Body != null ? ship.Body.linearVelocity : Vector3.zero;
             v.y = 0f;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP clock={0:0.0} {1} ship={2} mine={3} crew={4} at=({5:0.0},{6:0.0}) speed={7:0.00} set={8:0.00} heading={9:0} sets={10}",
-                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", s.boat == ship ? "aboard" : "not", crew, at.x, at.z, v.magnitude, ship.Sail != null ? ship.Sail.set : 0f, ship.transform.eulerAngles.y, Sets(ship)));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP clock={0:0.0} {1} ship={2} mine={3} crew={4} at=({5:0.0},{6:0.0}) speed={7:0.00} set={8:0.00} heading={9:0} sets={10} levels={11}",
+                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", s.boat == ship ? "aboard" : "not", crew, at.x, at.z, v.magnitude, ship.Sail != null ? ship.Sail.set : 0f, ship.transform.eulerAngles.y, Sets(ship), Levels(ship)));
         }
         if (!host)
         {
@@ -57,7 +57,14 @@ public class NetShipTest : MonoBehaviour
                 s.TestMove(Vector2.zero);
                 s.TestLetGo();
                 joinerStep = 2;
+                stepAt = GameClock.Time + 2f;
                 Debug.Log("NET SHIP joiner lets the fore halyard go: " + Sets(ship));
+            }
+            else if (joinerStep == 2 && GameClock.Time >= stepAt && s.boat == ship)
+            {
+                s.TestStand(ShipPlan.RowingPlaces[0]);
+                joinerStep = 3;
+                Debug.Log("NET SHIP joiner stands on the lower deck at the rowers' place");
             }
             return;
         }
@@ -86,6 +93,15 @@ public class NetShipTest : MonoBehaviour
                 Next(1f, "done: sailing");
                 break;
         }
+    }
+
+    static string Levels(Boat ship)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var o in NetSailor.All)
+            if (o != null && o.OnBoat == ship)
+                sb.Append(sb.Length > 0 ? "/" : "").Append(o.OwnerClientId).Append(o.IsOwner ? "me" : "").Append(':').Append(ship.transform.InverseTransformPoint(o.Eyes).y.ToString("0.00", CultureInfo.InvariantCulture));
+        return sb.ToString();
     }
 
     static string Sets(Boat ship)

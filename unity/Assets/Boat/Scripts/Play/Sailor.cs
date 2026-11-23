@@ -527,6 +527,14 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
 
     public void TestMove(Vector2 move) => scripted.move = move;
 
+    public void TestStand(Vector3 onDeck)
+    {
+        if (boat == null) return;
+        feet = onDeck;
+        if (ShipWalk.Walks(boat.design)) feet.y = ShipWalk.FloorUnder(onDeck + Vector3.up * 0.1f, onDeck.y);
+        OnDeck();
+    }
+
     float? testDepth;
 
     public void TestDepth(float? under)
