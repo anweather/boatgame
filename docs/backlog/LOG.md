@@ -10459,3 +10459,11 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Also: `TOUR_ARGS="-tour-swim"` runs the swim alone. It does not show the fault: alone, the raft is still and the
   swimmer never hangs on, so the fault needs the storm scenes before it.
 - Layers: the full run before and after; the batch's.
+
+## The Mac's batch 8 and the PC's first night batch, the curator's ruling (2026-11-23)
+- B171, B38, B110, T40 accepted; `Every<Boat>.All` and `ISharedWorld` in place of the spec's names stand; `tools/modules-known.txt` made again, 154 down to 136. T40 moved the full scripted run's answer (5b12174e7f82 to f5ff21b138dc; stretch 16's 123 to 124 m and -14 to -13 dB not traced): accepted, the slow set after the batch to say it again after the rebase.
+- W02 split as the Mac proposed: the sea repeats round the world (W11), then the move (W12), then two players (W13).
+- The washup check failing on the tip is B275; the switches check failing at random is B276.
+- The PC's batch: T62, T51, T64, R02 done. R03 blocked (two players disagree once it meets the Mac's batch 7) and B260 blocked (the ship saved tied at the dock loads metres away): both stay with the PC's builder.
+- The PC's builder's probe emptied the machine's save folder (a copy is in `unity/Builds/saves-kept-0304/` of the PC's clone): the user's to put back; told.
+
