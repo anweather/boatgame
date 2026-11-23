@@ -1,7 +1,7 @@
 // The scripted run's file (tools/tour.mjs): the commit line, the game's lines, and the closing line that sums the run up in one number, the same one tools/tour.sh made with sha1sum.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 export const wallLine = /^\(the tour took /;
@@ -41,6 +41,21 @@ export function changedSince(dir, since, kinds = ['.cs', '.shader', '.hlsl', '.c
     else if (kinds.some((k) => e.name.endsWith(k))) { try { if (statSync(p).mtimeMs > since) return true; } catch { } }
   }
   return false;
+}
+
+export const buildMark = (n) => `the build begun, ${n}`;
+
+export function buildSaid(logs, mark, name) {
+  let from = -1;
+  logs.forEach((m, i) => { if (m.includes(mark)) from = i; });
+  return logs.slice(from + 1).filter((m) => m.includes(`${name} build`)).pop() ?? null;
+}
+
+export const buildWorked = (said) => typeof said === 'string' && said.includes(' build: Succeeded');
+
+export function needsBuild(game, stamp, assets) {
+  if (!existsSync(game) || !existsSync(stamp)) return true;
+  return changedSince(assets, statSync(stamp).mtimeMs);
 }
 
 export function difference(a, b) {

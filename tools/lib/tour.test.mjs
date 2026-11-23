@@ -44,3 +44,29 @@ test('the build is due when code, a shader or the scene is newer than the stamp'
   assert.equal(tour.changedSince(dir, 500 * 1000), true);
   assert.equal(tour.changedSince(path.join(dir, 'none'), 0), false);
 });
+
+test('B38: only a build line said since this build began counts, and only Succeeded is a build', () => {
+  const mark = tour.buildMark(42);
+  const before = ['Mac build: Succeeded, 900 MB, 300 s, 0 errors', 'something else'];
+  assert.equal(tour.buildSaid([...before, mark, 'error CS1002: ; expected'], mark, 'Mac'), null);
+  assert.equal(tour.buildWorked(tour.buildSaid([...before, mark, 'error CS1002: ; expected'], mark, 'Mac')), false);
+  assert.equal(tour.buildWorked(tour.buildSaid([...before, mark, 'Mac build: Failed, 0 MB, 3 s, 2 errors'], mark, 'Mac')), false);
+  assert.equal(tour.buildWorked(tour.buildSaid([...before, mark, 'Mac build: Succeeded, 901 MB, 290 s, 0 errors'], mark, 'Mac')), true);
+  assert.equal(tour.buildWorked(tour.buildSaid(['Mac build: Succeeded, 901 MB, 290 s, 0 errors'], mark, 'Mac')), true);
+  assert.equal(tour.buildSaid([mark, 'Windows build: Succeeded, 1 MB, 1 s, 0 errors'], mark, 'Mac'), null);
+});
+
+test('B38: a run whose build failed leaves no stamp, so the next run builds again', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'built-'));
+  const game = path.join(dir, 'game'), stamp = path.join(dir, '.tour-built'), assets = path.join(dir, 'Assets');
+  mkdirSync(assets);
+  writeFileSync(path.join(assets, 'A.cs'), '');
+  const old = new Date(Date.now() - 60000);
+  utimesSync(path.join(assets, 'A.cs'), old, old);
+  writeFileSync(game, '');
+  assert.equal(tour.needsBuild(game, stamp, assets), true);
+  writeFileSync(stamp, '');
+  assert.equal(tour.needsBuild(game, stamp, assets), false);
+  writeFileSync(path.join(assets, 'A.cs'), 'changed');
+  assert.equal(tour.needsBuild(game, stamp, assets), true);
+});

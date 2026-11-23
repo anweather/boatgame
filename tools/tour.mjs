@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // The scripted run, played by the game itself in a build (Play/TourRunner, the game clock scripted, D17): the same test scenes every time and a line of numbers for each, compared with the last run on this machine (tools/tour.txt on the PC, tools/tour.mac.txt on the Mac); the build is made first if code, a shader or the scene changed since it was.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame } from './lib/machine.mjs';
-import { changedSince, difference, tourFile } from './lib/tour.mjs';
+import { difference, needsBuild, tourFile } from './lib/tour.mjs';
 import { take as takeLock } from './lib/lock.mjs';
 
 const usage = `node tools/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/tour.txt and tools/tour-quick.txt on the PC,
@@ -36,17 +36,19 @@ out = path.resolve(out);
 const gameArgs = [...quick, ...(from ? ['-tour-from', from[0]] : []), ...(times ? ['-tour-times', times[0]] : []), ...(process.env.TOUR_ARGS ?? '').split(/\s+/).filter(Boolean)];
 
 const stamp = path.join(here.folder, '.tour-built');
-const builtAt = existsSync(stamp) ? statSync(stamp).mtimeMs : -1;
-if (!existsSync(here.game) || builtAt < 0 || changedSince(path.join(root, 'unity', 'Assets'), builtAt)) {
+if (needsBuild(here.game, stamp, path.join(root, 'unity', 'Assets'))) {
   console.log('building first (code changed since the last build)');
+  rmSync(stamp, { force: true });
+  const began = new Date();
   const b = spawnSync(process.execPath, [path.join(root, 'tools', 'build.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const said = (b.stdout + b.stderr).trim().split('\n').pop() ?? '';
   console.log(said);
-  if (!said.includes('Succeeded')) {
+  if (b.status !== 0) {
     console.error('the build did not succeed (the Editor busy? build by hand: node tools/build.mjs): no tour run');
     process.exit(1);
   }
   writeFileSync(stamp, '');
+  utimesSync(stamp, began, began);
 }
 
 const commit = () => execFileSync('git', ['-C', root, 'log', '--oneline', '-1'], { encoding: 'utf8' }).trim().slice(0, 70);
