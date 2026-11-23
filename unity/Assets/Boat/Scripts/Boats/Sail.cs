@@ -20,6 +20,7 @@ public class Sail
 
     public float area, height, forward;
     public bool drivesAlong;
+    public float lean;
     public float minBoom, maxBoom, normalCoefficient;
     public const float TackBy = 12f;
 
@@ -122,6 +123,7 @@ public class Sail
         Vector3 pushLocal = normal * (q * area * set * cn) + w * (q * area * set * 0.05f);
         Force = body.TransformDirection(pushLocal);
         body.AddForceAtPosition(drivesAlong ? body.TransformDirection(new Vector3(0f, 0f, pushLocal.z)) : Force, at);
+        if (drivesAlong && lean > 0f) body.AddForceAtPosition(body.TransformDirection(new Vector3(pushLocal.x * lean, 0f, 0f)), body.TransformPoint(new Vector3(0f, height, 0f)));
     }
 }
 

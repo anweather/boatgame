@@ -77,6 +77,14 @@ public class BoatDesign
     public float waterline;
     [Tooltip("The wave-making drag at her hull speed (a Froude number of 0.4) as a share of her weight, rising steeply past it and never capped: a displacement hull that cannot climb onto its bow wave. 0: none.")]
     public float speedWall;
+    [Tooltip("A many-masted boat's sails lean her (0: they push only along her line; 1: across her as a real sail, at the sail's height and her middle).")]
+    public float sailLean;
+    [Tooltip("Ports in her side, each at its sill in the hull's frame: open and under the sea they let water in.")]
+    public Vector3[] ports = new Vector3[0];
+    [Tooltip("Each port's opening (m^2), and how much of an open port's flow comes in (1 all, 0 none).")]
+    public float portArea, portLeak = 1f;
+    [Tooltip("The ports' lids shut themselves when the sea comes near a sill and open again in an easier sea; off, they stay as a player leaves them.")]
+    public bool portsShutThemselves = true;
     public float WaterlineLength => waterline > 0f ? waterline : length * (endSharpness > 0f ? 0.9f : 1f);
 
     [Header("Steering")]

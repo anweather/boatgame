@@ -513,6 +513,13 @@ public static class ShipPlan
         d.planingDrag = WaveDragOf247 * MassOf247 / Mass;
         d.slipsAcross = SlipsAcross;
         d.rudderArea = RudderArea;
+        d.centreOfMassHeight -= BallastLower;
+        d.sailLean = SailLean;
+        d.ports = new List<Vector3>(PortSills()).ToArray();
+        d.portArea = PortHigh * PortWide;
+        d.portLeak = PortLeak;
+        d.portsShutThemselves = PortsShutThemselves;
+        d.mastStrength = d.MastStrength * MastHolds;
         d.waterline = WaterlineOf(d);
         d.speedWall = SpeedWall;
         d.oarBlades = new List<Vector3>(OarBlades()).ToArray();
@@ -524,6 +531,13 @@ public static class ShipPlan
     }
 
     public const int PlaneStrips = 14;
+    public const float BallastLower = 0f, SailLean = 0.5f, PortLeak = 1f, MastHolds = 1f;
+    public const bool PortsShutThemselves = true;
+
+    public static IEnumerable<Vector3> PortSills()
+    {
+        foreach (var p in OarPorts()) yield return p + Vector3.down * PortHigh * 0.5f;
+    }
     public const float SpeedWall = 0.2f;
 
     public static float WaterlineOf(BoatDesign d)

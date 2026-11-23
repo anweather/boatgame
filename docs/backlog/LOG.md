@@ -9674,3 +9674,40 @@ entry is in `docs/backlog/README.md`.
 - Unity side changed, NOT compiled in Unity: `HullWater.cs` (`speedWall`, `WallSteepness`), `Hull.cs` and `Boat.cs`
   (passing them, `WaterlineLength`), `BoatDesign.cs` (`waterline`, `speedWall`, `WaterlineLength`), `ShipPlan.cs`
   (`SpeedWall`, `WaterlineOf`).
+
+## B280 The ship leans under her sails and shuts her oar ports in a sea, each by a number (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B280-the-ship-leans-under-sail-and-shuts-her-ports`, from `task/B278-the-ships-speed-has-a-limit`.
+  Layer: near. Tables: `docs/backlog/pictures/B280/`.
+- The four numbers and the setting, in `ShipPlan` (the boats' topic file has them too), with their values now:
+  `BallastLower` 0 m (her roll as it is: lowers her weight's centre); `SailLean` 0.5 (the share of each sail's push
+  across her, at the sail's height and her middle, so it heels her and does not turn her; 0 was B259's); `PortLeak` 1
+  (the share of an open port's flow that comes in: 0.6 x 0.075 m2 x the square root of 2 g times the sea over the
+  sill); `MastHolds` 1 (the share of her sized mast strength: the wind that carries a sail away); and
+  `PortsShutThemselves`, on (the lids shut when the sea reaches a sill, open after 6 s with every sill 0.1 m clear).
+  A great storm's cost: as it was (under all sail in a great storm she goes over in 3 to 5 s; sails down she lives,
+  rolling to 33 to 50 degrees, 0 to 2% water); it turns on `SailLean`, `MastHolds` and `BallastLower`.
+- With every number at its as-today value (`QuickRun.AsToday`: no lean, no port water, the lids never shutting),
+  `node tools/sailing.mjs weather today` is B278's table to the line (`weather-as-today.txt` against
+  `B278/weather-after.txt`: no line differs).
+- Her lean across a fresh wind under all sail: 6.1 degrees on average (two sails 4.0, one 1.7); in a gale 17.1 (10.0
+  and 11.7). Across a strong wind under all sail: past 20 degrees after 2 s and the rail under after 4 s (rolling to
+  38): the rail at the water is the sign to take sail in; under one sail the same at wind 3, at 3.5 the rail after 39
+  s. In a gale under all sail she now lives (across water aboard after 12 s, rolling to 42; B278 to 31); at storm
+  force she goes over under three sails on every wind (3 to 46 s), under two across and running, under one never.
+- Her speeds, the wheel held, fresh wind: 8.6, 8.9, 7.3 knots (B278's 8.5, 8.8, 7.5; B273's 8.7, 9.0, 7.4), the wheel
+  across -3.6 degrees (B278's -2.0), leeway 3. Rowed: 3.0, 3.8, 4.3 knots as before; into a fresh wind 1.2, 40
+  degrees off it 0.9 (B278: 1.1, 1.0).
+- Ports, the fresh sea abeam: lids left open, 0.08 m3 in through the ports in a minute lying still, 1.25 rowed; in a
+  gale 18 and 31 m3 (8 to 12% of her hold). Lids shutting themselves: none, and the oars could be worked 47% of the
+  minute lying, 3% rowed (she rolls her lee sills under 14% of the time rowing); in a gale never. In a 1 m swell the
+  sills never go under and the lids stay open.
+- Layers: near; `dotnet test core` 550 passed but the stopwatch test (under the runs beside it); long, the boats'
+  classes and `ShipSpeedTests` 76 passed; the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line as on
+  B260's branch.
+- For the user: with the lids shutting themselves the oars are of little use in the fresh sea (3% of a minute rowed
+  abeam): when the mechanic is a player's, that is the choice they make; the lid's thresholds are named to tune.
+- Unity side changed, NOT compiled in Unity: `Sail.cs` (`lean`), `BoatStep.cs` (the ports and their lids, no oars
+  with the lids shut), `Bilge.cs` (`ported`), `BoatDesign.cs` (`sailLean`, `ports`, `portArea`, `portLeak`,
+  `portsShutThemselves`), `ShipPlan.cs` (the numbers, `PortSills`, `mastStrength` from `MastHolds`). Drawing the lids
+  and working them by hand: B263.

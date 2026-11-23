@@ -1214,6 +1214,53 @@ public static class QuickRun
         return string.Format(Inv, "B277 {0} in {1}, the sea {2}, lying still, what a walker feels: {3}", d.name, HeavySeas[sea].name, off == 0f ? "ahead" : off == 90f ? "abeam" : "astern", string.Join("; ", parts));
     }
 
+    public static BoatDesign AsToday(BoatDesign d)
+    {
+        d.sailLean = 0f;
+        d.portLeak = 0f;
+        d.portsShutThemselves = false;
+        return d;
+    }
+
+    public static string ShipPortsInASea(BoatDesign d, int sea, float off, bool shutThemselves, bool rowed)
+    {
+        d.portsShutThemselves = shutThemselves;
+        var (seaName, wind, swell) = HeavySeas[sea];
+        var w = HeavyWeather(wind, swell);
+        var want = Quaternion.Euler(0f, off, 0f) * new Vector3(0f, 0f, -1f);
+        var (ship, rowers) = Manned(d, SeaOf(w), Yaw(want), rowed ? 1 : 0);
+        ship.time = TourClock;
+        ship.wind = w.Wind;
+        ship.step.SetAll(0f);
+        Pull(rowers, 1f, 1f);
+        int settle = Mathf.RoundToInt(60f / Dt), steps = settle + Mathf.RoundToInt(60f / Dt), shut = 0;
+        float before = 0f, filled = 0f;
+        var from = Vector3.zero;
+        for (int i = 0; i < steps; i++)
+        {
+            if (rowed)
+            {
+                var fwd = Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up).normalized;
+                float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+                ship.steer = Mathf.Clamp(error / 25f - ship.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+            }
+            ship.Tick(Dt);
+            if (i == settle)
+            {
+                before = ship.step.PortsWater;
+                from = ship.body.position;
+            }
+            if (i < settle) continue;
+            if (ship.step.PortsShut) shut++;
+            filled = Mathf.Max(filled, ship.step.Bilge.Fill);
+        }
+        var moved = ship.body.position - from;
+        moved.y = 0f;
+        return string.Format(Inv, "B280 {0} in {1}, the sea {2}, {3}, the lids {4}: {5:0.00} m3 of water in through the ports in a minute, at most {6:P1} water in her; the lids shut {7:P0} of the minute (the oars worked {8:P0}); {9:0.0} knots",
+            d.name, seaName, off == 0f ? "ahead" : off == 90f ? "abeam" : "astern", rowed ? "rowed by one player" : "lying still", shutThemselves ? "shutting themselves" : "left open",
+            ship.step.PortsWater - before, filled, (float)shut / (steps - settle), 1f - (float)shut / (steps - settle), Vector3.Dot(moved, want) / 60f * 1.94384f);
+    }
+
     public sealed class Righting
     {
         public float waterline, portsOver, backUnder5, rolledTo, water;

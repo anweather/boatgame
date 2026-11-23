@@ -194,6 +194,17 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   speed. Her waterline is the plan's (`BoatDesign.waterline`, `ShipPlan.WaterlineOf`, 25.7 m: hull speed 12.3
   knots; every other boat's `WaterlineLength` is its length's as before). `node tools/sailing.mjs limit`;
   `core/Tests/ShipSpeedTests.cs`; the tables in `docs/backlog/pictures/B278/`.
+- **The ship's four numbers and the ports' setting (B280, the user's B279 answers; each to be tuned later):** in
+  `ShipPlan`: `BallastLower` (0 m: how far her weight's centre is lowered; her roll as it is), `SailLean` (0.5:
+  `BoatDesign.sailLean`, the share of each sail's push across her that leans her, at the sail's height and her
+  middle so it heels her and does not turn her; 0 is B259's sails along her line only), `PortLeak` (1:
+  `BoatDesign.portLeak`, the share of an open port's flow, 0.6 x its opening x the square root of 2 g times the sea
+  over its sill, that comes in), `MastHolds` (1: the share of her sized mast strength, the wind that carries a sail
+  away), and `PortsShutThemselves` (on: `BoatDesign.portsShutThemselves`; the lids shut when the sea reaches a sill
+  and open after 6 s with every sill 0.1 m clear: `BoatStep.PortsNear`, `PortsClear`, `PortsOpenAfter`; off, they
+  stay as `BoatStep.PortsShut` is left). With the lids shut no water comes in and the oars cannot be worked.
+  `QuickRun.AsToday` sets the ship as B278 left her (no lean, no port water, the lids never shutting):
+  `node tools/sailing.mjs weather today` is B278's table to the line. `node tools/sailing.mjs lean`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
