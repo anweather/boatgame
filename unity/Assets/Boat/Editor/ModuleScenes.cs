@@ -1,0 +1,43 @@
+// The modules' own small scenes (R06, D22): each a list of the scene parts it holds and a view to stand at, laid by the same builder as the sailing test (SailingTestBuilder.Lay) into Scenes/Modules/; the sea and the sky alone, and the home island alone under the sky. Boat > Build Module Scenes lays them all.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+public static class ModuleScenes
+{
+    public const string Folder = SceneKit.Folder + "/Scenes/Modules";
+
+    public sealed class Scene
+    {
+        public string name;
+        public Type[] parts;
+        public Func<StandPart> stand;
+
+        public string Path => Folder + "/" + name + ".unity";
+
+        public List<ScenePart> Parts()
+        {
+            var laid = parts.Select(t => (ScenePart)Activator.CreateInstance(t)).ToList();
+            laid.Add(stand());
+            return laid.OrderBy(p => p.Order).ThenBy(p => p.GetType().Name, StringComparer.Ordinal).ToList();
+        }
+    }
+
+    public static readonly Scene[] All =
+    {
+        new() { name = "SeaSky", parts = new[] { typeof(SkyPart), typeof(SeaPart), typeof(UnderSeaPart), typeof(CloudsPart) }, stand = () => new StandPart(new Vector3(0f, 6f, -4000f), new Vector3(0f, 0f, 0f)) },
+        new() { name = "Island", parts = new[] { typeof(SkyPart), typeof(IslandsPart), typeof(CloudsPart) }, stand = () => StandPart.Facing(IslandPlan.Home(Sky.DefaultSeed).centre, 450f, 60f) },
+    };
+
+    public static Scene Named(string name) => All.FirstOrDefault(s => s.name == name);
+
+    [MenuItem("Boat/Build Module Scenes")]
+    public static void BuildAll()
+    {
+        SceneKit.EnsureFolder(Folder);
+        foreach (var s in All) SailingTestBuilder.Lay(s.Path, s.Parts());
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene(SailingTestBuilder.ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+    }
+}
