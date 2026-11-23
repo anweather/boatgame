@@ -36,16 +36,16 @@ public readonly struct AskSeed
 
 public abstract class Archetype
 {
-    public const float CowriesPerKm = 6f, ShipMetresASecond = 4f;
+    public const float CoinsPerKm = 6f, ShipMetresASecond = 4f;
 
     public abstract string Id { get; }
     public virtual float Weight => 1f;
     public abstract Ask Make(AskSeed s, IAskWorld w);
 
-    protected Ask New(AskSeed s, string words, int cowries)
+    protected Ask New(AskSeed s, string words, int coins)
     {
         var a = new Ask { id = $"{s.place}:{s.day}:{s.slot}", archetype = Id, giver = s.place, words = words, offered = s.Start };
-        a.reward.cowries = cowries;
+        a.reward.coins = coins;
         a.reward.standing = 1;
         return a;
     }
@@ -61,7 +61,7 @@ public abstract class Archetype
         return ok.Count == 0 ? -1 : s.Pick(ok, k);
     }
 
-    protected static int Trip(IAskWorld w, int a, int b) => (int)(w.KmBetween(a, b) * CowriesPerKm);
+    protected static int Trip(IAskWorld w, int a, int b) => (int)(w.KmBetween(a, b) * CoinsPerKm);
 
     public static readonly Archetype[] All =
     {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Where cowries and goods are kept (D23): a purse on a player, the ship's strongbox, the village's chest. A purse goes where you go and half of it is lost when you wash up (as the things in your hands are, B57); the strongbox goes down with the ship and lies in its wreck to be raised; the chest is safe. Moving between them is whole or not at all.
+// Where coins and goods are kept (D23): a purse on a player, the ship's strongbox, the village's chest. A purse goes where you go and half of it is lost when you wash up (as the things in your hands are, B57); the strongbox goes down with the ship and lies in its wreck to be raised; the chest is safe. Moving between them is whole or not at all.
 public enum HoardKind
 {
     Purse,
@@ -11,7 +11,7 @@ public enum HoardKind
 public sealed class Hoard
 {
     public readonly HoardKind kind;
-    public int cowries;
+    public int coins;
     public readonly SortedDictionary<string, int> goods = new(System.StringComparer.Ordinal);
 
     public Hoard(HoardKind kind) => this.kind = kind;
@@ -35,15 +35,15 @@ public sealed class Hoard
 
     public bool Spend(int amount)
     {
-        if (amount < 0 || cowries < amount) return false;
-        cowries -= amount;
+        if (amount < 0 || coins < amount) return false;
+        coins -= amount;
         return true;
     }
 
-    public bool MoveCowries(Hoard to, int amount)
+    public bool MoveCoins(Hoard to, int amount)
     {
         if (!Spend(amount)) return false;
-        to.cowries += amount;
+        to.coins += amount;
         return true;
     }
 
@@ -56,7 +56,7 @@ public sealed class Hoard
 
     public void Receive(Reward reward)
     {
-        cowries += reward.cowries;
+        coins += reward.coins;
         foreach (var g in reward.goods) Add(g.Key, g.Value);
     }
 
@@ -64,8 +64,8 @@ public sealed class Hoard
     {
         var lost = new Hoard(kind);
         if (kind != HoardKind.Purse) return lost;
-        lost.cowries = cowries - cowries / 2;
-        cowries /= 2;
+        lost.coins = coins - coins / 2;
+        coins /= 2;
         foreach (var key in new List<string>(goods.Keys))
         {
             int n = goods[key], kept = n / 2;
@@ -78,9 +78,9 @@ public sealed class Hoard
 
     public Hoard Sunk()
     {
-        var wreck = new Hoard(HoardKind.Strongbox) { cowries = cowries };
+        var wreck = new Hoard(HoardKind.Strongbox) { coins = coins };
         foreach (var g in goods) wreck.Add(g.Key, g.Value);
-        cowries = 0;
+        coins = 0;
         goods.Clear();
         return wreck;
     }

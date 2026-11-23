@@ -1,6 +1,6 @@
 # D29. Biomes are balanced over the world (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "Yep, rebalance next.")
+**Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "Yep, rebalance next.")
 
 - **Decision:** a square's biome is drawn by the seed (D2) with weights, not taken as the best fit. A biome's
   weight is its fit to the square's warmth, wetness and strangeness raised to the 12th power (so climate decides

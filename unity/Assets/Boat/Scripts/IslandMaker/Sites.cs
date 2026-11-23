@@ -112,7 +112,7 @@ public static class SiteTypes
         Minor("hotspring", "a hot spring", SiteKind.Wonder, SiteNeed.Inland, "rest; spring salts", "cone", "ashgarden", "geode", "rust"),
         Minor("weir", "a stone fish weir", SiteKind.Work, SiteNeed.Shallows, "fish at the ebb"),
         Minor("seacave", "a sea cave", SiteKind.Underground, SiteNeed.Cliff, "shelter; something left inside"),
-        Minor("midden", "a shell midden", SiteKind.Ruin, SiteNeed.Shore, "cowries in the old heap"),
+        Minor("midden", "a shell midden", SiteKind.Ruin, SiteNeed.Shore, "coins in the old heap"),
         Minor("boatshed", "a lone boat shed", SiteKind.Work, SiteNeed.Landing, "a boat part, a canoe to borrow"),
         Minor("well", "an old well", SiteKind.Ruin, SiteNeed.Flat, "water, and what fell in"),
         Minor("waterfall", "a waterfall pool", SiteKind.Wonder, SiteNeed.Slope, "fresh water; behind it, sometimes, a ledge"),

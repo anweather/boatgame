@@ -1,4 +1,4 @@
-# Goals: deeds, asks, cowries (D23)
+# Goals: deeds, asks, coins (D23)
 
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
 tested there (`core/Tests/GoalsTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
@@ -19,6 +19,7 @@ yet. The study behind it: `docs/studies/gameplay-loop-2026-11-23.md`.
   only at the asker's place), `Standing(place)`.
 - **`Hoard`** (`Purse`, `Strongbox`, `Chest`): all-or-nothing moves; `WashedUp()` takes half a purse and returns what
   was lost (to strew on the beach); `Sunk()` empties a strongbox into the wreck's.
+- **`Coins`**: bronze, silver, gold (1, 10, 100 bronze); every sum is an int of bronze; `Coins.Say(sum)`.
 - **`Goods`**: value, weight, spoiling hours; an unlisted good is worth `Goods.Default`.
 - **`Stall`**: `Pays`, `AsksFor`, `Sell`, `Buy`; local goods at `Plenty`, others up to `Wanted` by the seed; a glut
   of `GlutStep` a unit, halving each day.

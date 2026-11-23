@@ -1,6 +1,6 @@
 # D27. Great sites are spread over the world, five great cities are joined by sea lanes, and a great site shapes its island (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "neighboring or adjacent islands shouldn't have great sites ... spread
+**Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "neighboring or adjacent islands shouldn't have great sites ... spread
 things out a little bit more evenly throughout the world ... create maybe five different large city great sites
 across the world ... spread out pretty evenly ... eventually ... people in the world doing jobs traveling around the
 world between cities ... the great sites should definitely shape the island ... a large city that's surrounded by

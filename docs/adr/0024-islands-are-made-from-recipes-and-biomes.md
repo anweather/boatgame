@@ -1,6 +1,6 @@
 # D24. Islands are made from recipes and biomes, and every island has a beach (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "start building an island generator, based on parameters for the
+**Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "start building an island generator, based on parameters for the
 island. Each island's biome can be unique, and even esoteric / bizarre, as long as it has at least one beach. We
 had some initial theme rules, but I'd like to throw those out.")
 

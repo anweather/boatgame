@@ -6,7 +6,7 @@
 | D2 | [No chance](adr/0002-no-chance.md) | Accepted |
 | D3 | [The sea is one function on a shared clock](adr/0003-the-sea-runs-on-a-shared-clock.md) | Proposed |
 | D4 | [Boats are their stats, sailed by one water model](adr/0004-boats-are-designs-sailed-by-one-model.md) | Proposed |
-| D5 | [No combat](adr/0005-no-combat.md) | Accepted |
+| D5 | [No combat](adr/0005-no-combat.md) | Superseded by D25 |
 | D6 | [The village works while you sail](adr/0006-the-village-works-while-you-sail.md) | Proposed |
 | D7 | [Two hands, few actions](adr/0007-two-hands-few-actions.md) | Proposed |
 | D8 | [The song leads to the island](adr/0008-the-song-leads-to-the-island.md) | Proposed |
@@ -24,13 +24,13 @@
 | D20 | [The sea and the horizon are drawn from the world, not from the screen](adr/0020-the-sea-and-the-horizon-are-drawn-from-the-world.md) | Accepted |
 | D21 | [The ship is the boat the game is played from](adr/0021-the-ship-is-the-boat-the-game-is-played-from.md) | Accepted |
 | D22 | [Every system is a module that moves alone](adr/0022-every-system-is-a-module-that-moves-alone.md) | Accepted |
-| D23 | [Goals are asks made of deeds, and cowries pay for them](adr/0023-goals-are-asks-made-of-deeds.md) | Proposed |
-| D24 | [Islands are made from recipes and biomes, and every island has a beach](adr/0024-islands-are-made-from-recipes-and-biomes.md) | Proposed |
-| D25 | [Combat reopened: hunting, being hunted, and perhaps boats](adr/0025-combat-reopened.md) | Proposed (the user to choose) |
-| D26 | [Every island has sites in three tiers, and a reason to go there](adr/0026-every-island-has-sites-in-three-tiers.md) | Proposed |
-| D27 | [Great sites are spread over the world, five great cities are joined by sea lanes, and a great site shapes its island](adr/0027-great-sites-shape-the-world-and-their-islands.md) | Proposed |
-| D28 | [Islands are shaped by the people who live there, come in every size, and some are farmed](adr/0028-islands-are-shaped-by-their-people.md) | Proposed |
-| D29 | [Biomes are balanced over the world](adr/0029-biomes-are-balanced-over-the-world.md) | Proposed |
+| D23 | [Goals are asks made of deeds, and coins pay for them](adr/0023-goals-are-asks-made-of-deeds.md) | Accepted |
+| D24 | [Islands are made from recipes and biomes, and every island has a beach](adr/0024-islands-are-made-from-recipes-and-biomes.md) | Accepted |
+| D25 | [Combat reopened: hunting, being hunted, and perhaps boats](adr/0025-combat-reopened.md) | Accepted: creatures and boats |
+| D26 | [Every island has sites in three tiers, and a reason to go there](adr/0026-every-island-has-sites-in-three-tiers.md) | Accepted |
+| D27 | [Great sites are spread over the world, five great cities are joined by sea lanes, and a great site shapes its island](adr/0027-great-sites-shape-the-world-and-their-islands.md) | Accepted |
+| D28 | [Islands are shaped by the people who live there, come in every size, and some are farmed](adr/0028-islands-are-shaped-by-their-people.md) | Accepted |
+| D29 | [Biomes are balanced over the world](adr/0029-biomes-are-balanced-over-the-world.md) | Accepted |
 | D30 | [The world atlas is a chart in a browser](adr/0030-the-world-atlas-is-a-chart-in-a-browser.md) | Proposed |
-| D31 | [The sea has seascapes: open ocean, scattered seas and archipelagos](adr/0031-the-sea-has-seascapes.md) | Proposed |
-| D32 | [Where the ship can lie, and how the canoe and the ship are earned](adr/0032-where-the-ship-can-lie-and-how-the-boats-are-earned.md) | Proposed |
+| D31 | [The sea has seascapes: open ocean, scattered seas and archipelagos](adr/0031-the-sea-has-seascapes.md) | Accepted |
+| D32 | [Where the ship can lie, and how the canoe and the ship are earned](adr/0032-where-the-ship-can-lie-and-how-the-boats-are-earned.md) | Accepted |

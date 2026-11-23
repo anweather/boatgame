@@ -29,11 +29,11 @@ public sealed class AskStep
 
 public sealed class Reward
 {
-    public int cowries, standing;
+    public int coins, standing;
     public List<KeyValuePair<string, int>> goods = new();
     public string unlock;
 
-    public override string ToString() => $"{cowries} cowries{(standing != 0 ? $", standing {standing:+0;-0}" : "")}{(goods.Count > 0 ? ", " + string.Join(", ", goods.ConvertAll(g => $"{g.Value} {g.Key}")) : "")}{(unlock != null ? $", {unlock}" : "")}";
+    public override string ToString() => $"{Coins.Say(coins)}{(standing != 0 ? $", standing {standing:+0;-0}" : "")}{(goods.Count > 0 ? ", " + string.Join(", ", goods.ConvertAll(g => $"{g.Value} {g.Key}")) : "")}{(unlock != null ? $", {unlock}" : "")}";
 }
 
 public sealed class Ask

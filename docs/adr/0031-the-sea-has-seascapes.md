@@ -1,6 +1,6 @@
 # D31. The sea has seascapes: open ocean, scattered seas and archipelagos (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "I'm wondering if we have too many islands ... what's the visual
+**Status:** Accepted by the user, 2026-11-23. The world radius stays open (K01). First proposed (the user, 2026-11-23: "I'm wondering if we have too many islands ... what's the visual
 distance that we see? I don't want to have just like 1 million islands on the horizon at all places, maybe it's
 an archipelago area that has more density of islands")
 

@@ -1,6 +1,6 @@
 # D26. Every island has sites in three tiers, and a reason to go there (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "each island needs to have a reason to be there and a reason for
+**Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "each island needs to have a reason to be there and a reason for
 existing ... categorize things in different ... tiers of sites ... major, minor, and great ... at most one great
 site ... per island ... Not everyone needs a great site ... up to two major sites or maybe two or three ...
 depending on the size of the island ... and then 5 to 10 minor sites ... assign point values ... there can be

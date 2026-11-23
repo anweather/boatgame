@@ -8,7 +8,9 @@ answer the question first.
 - **No chance** (D2): no dice, no shuffled decks, no random rolls. Anything
   unknown is fixed by the map or the world's seed and only *hidden*. Every
   danger has a warning sign the player can learn to read.
-- **No combat** (D5): dangers are read, avoided, outwitted or escaped.
+- **Combat is creatures and boats** (D25, the user 2026-11-23, in place of D5): creatures hunt and are hunted
+  with held tools (a thrown spear, a torch), boats ram and board; no health bars, no killing (a beaten crew
+  washes up), every danger with a warning sign, nothing decided by a roll.
 - **Few actions** (D7): move, look, jump and two hands; what a hand holds
   decides what it does. Don't add a button for a new job.
 - **Words:** use the words in `docs/GLOSSARY.md`; add one there before

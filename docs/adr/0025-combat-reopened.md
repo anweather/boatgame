@@ -1,6 +1,8 @@
 # D25. Combat reopened: hunting, being hunted, and perhaps boats (2026-11-23)
 
-**Status:** Proposed, for the user to choose (the user, 2026-11-23: "We could add boat combat or creatures on the
+**Status:** Accepted: **C, creatures and boats** (the user, 2026-11-23). Supersedes D5.
+
+Originally proposed for the user to choose (the user, 2026-11-23: "We could add boat combat or creatures on the
 island to hunt (or that hunt us) ... Also we can revisit the no combat.")
 
 - **The question:** D5 says players never fight. The user has reopened it. Three ways to go:

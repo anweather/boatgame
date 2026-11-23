@@ -53,7 +53,7 @@ public sealed class Stall
             glut[good] = Glut(good, now) + 1;
             glutAt[good] = now;
         }
-        from.cowries += paid;
+        from.coins += paid;
         return paid;
     }
 

@@ -1,6 +1,6 @@
 # D28. Islands are shaped by the people who live there, come in every size, and some are farmed (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "Keep the giant city, and add streets, ramps and paths. Definitely want
+**Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "Keep the giant city, and add streets, ramps and paths. Definitely want
 the reshaping to feel organic. Like someone worked hard to cut this island into a place where cities can be. I want
 a nice pastoral island too. Rolling grass hills. Farmland. Also give a wide variety in sizes of islands.")
 

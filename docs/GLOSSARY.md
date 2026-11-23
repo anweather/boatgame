@@ -147,9 +147,9 @@ and the sailing word follows once in brackets.
   the same files in `core/` (T08), so a machine with no Unity can work on it.
   The open Editor still checks it before a merge.
 
-**Cowrie**
-: The money (D23): a shell, held, counted in whole numbers. Kept in a **purse**, the **strongbox** or the **chest**
-  (see **Hoard**).
+**Coin**: **bronze**, **silver**, **gold**
+: The money (D23): metal coins minted by the great cities, ten bronze to a silver and ten silver to a gold; every
+  sum is counted in bronze. Kept in a **purse**, the **strongbox** or the **chest** (see **Hoard**).
 
 **Crew** and **jobs**
 : The players on one boat. Each one's job is what their hands are holding:
@@ -380,7 +380,7 @@ and the sailing word follows once in brackets.
   kinds of island (D13).
 
 **Hireling**
-: Crew for hire (D23), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in cowries
+: Crew for hire (D23), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
   paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.
 
 **Earthwork**
@@ -392,7 +392,7 @@ and the sailing word follows once in brackets.
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.
 
 **Hoard**: **purse**, **strongbox**, **chest**
-: Where cowries and goods are kept (D23). A **purse** is on a player and half of it is lost when they wash up; the
+: Where coins and goods are kept (D23). A **purse** is on a player and half of it is lost when they wash up; the
   ship's **strongbox** goes down with the ship and lies in its wreck; the village's **chest** is safe.
 
 **Hold**
@@ -742,7 +742,7 @@ and the sailing word follows once in brackets.
   It comes from the hull's shape and its load.
 
 **Stall** and **glut**
-: Where a place buys and sells goods for cowries (D23). It pays little for what its island has plenty of and much
+: Where a place buys and sells goods for coins (D23). It pays little for what its island has plenty of and much
   for what it lacks; every unit sold to it makes the next pay less (a **glut**), wearing off over days.
 
 **Standing**

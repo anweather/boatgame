@@ -20,7 +20,7 @@ public class GoalsTests
     {
         var a = new Ask { id = "t", archetype = "fetch", giver = 1, words = "Bring me 10 flax." };
         a.steps.Add(new AskStep { kind = DeedKind.Gave, what = "flax", where = 1, need = 10 });
-        a.reward.cowries = 45;
+        a.reward.coins = 45;
         a.reward.standing = 1;
         return a;
     }
@@ -66,7 +66,7 @@ public class GoalsTests
         Assert.AreEqual(AskState.Failed, a.state);
         var chest = new Hoard(HoardKind.Chest);
         Assert.IsFalse(j.Claim(a, 1, chest));
-        Assert.AreEqual(0, chest.cowries);
+        Assert.AreEqual(0, chest.coins);
     }
 
     [Test]
@@ -80,43 +80,43 @@ public class GoalsTests
         Assert.IsFalse(j.Claim(a, 2, purse));
         Assert.IsTrue(j.Claim(a, 1, purse));
         Assert.IsFalse(j.Claim(a, 1, purse));
-        Assert.AreEqual(45, purse.cowries);
+        Assert.AreEqual(45, purse.coins);
         Assert.AreEqual(1, j.Standing(1));
     }
 
     [Test]
     public void APurseLosesHalfWhenWashedUpAndAChestNothing()
     {
-        var purse = new Hoard(HoardKind.Purse) { cowries = 11 };
+        var purse = new Hoard(HoardKind.Purse) { coins = 11 };
         purse.Add("pearl", 3);
         var lost = purse.WashedUp();
-        Assert.AreEqual(5, purse.cowries);
-        Assert.AreEqual(6, lost.cowries);
+        Assert.AreEqual(5, purse.coins);
+        Assert.AreEqual(6, lost.coins);
         Assert.AreEqual(1, purse.Has("pearl"));
         Assert.AreEqual(2, lost.Has("pearl"));
-        var chest = new Hoard(HoardKind.Chest) { cowries = 11 };
+        var chest = new Hoard(HoardKind.Chest) { coins = 11 };
         chest.WashedUp();
-        Assert.AreEqual(11, chest.cowries);
+        Assert.AreEqual(11, chest.coins);
     }
 
     [Test]
     public void AStrongboxSunkLiesWholeInTheWreck()
     {
-        var box = new Hoard(HoardKind.Strongbox) { cowries = 90 };
+        var box = new Hoard(HoardKind.Strongbox) { coins = 90 };
         box.Add("lens", 1);
         var wreck = box.Sunk();
-        Assert.AreEqual(0, box.cowries);
-        Assert.AreEqual(90, wreck.cowries);
+        Assert.AreEqual(0, box.coins);
+        Assert.AreEqual(90, wreck.coins);
         Assert.AreEqual(1, wreck.Has("lens"));
     }
 
     [Test]
     public void MovingMoreThanThereIsMovesNothing()
     {
-        var a = new Hoard(HoardKind.Purse) { cowries = 5 };
+        var a = new Hoard(HoardKind.Purse) { coins = 5 };
         var b = new Hoard(HoardKind.Chest);
-        Assert.IsFalse(a.MoveCowries(b, 6));
-        Assert.AreEqual(5, a.cowries);
+        Assert.IsFalse(a.MoveCoins(b, 6));
+        Assert.AreEqual(5, a.coins);
         a.Add("salt", 2);
         Assert.IsFalse(a.MoveGood(b, "salt", 3));
         Assert.IsTrue(a.MoveGood(b, "salt", 2));
@@ -145,9 +145,9 @@ public class GoalsTests
         var crew = new Crewing();
         var h = Crewing.ForHire(1, 3, 0, 0);
         crew.Hire(h, 0);
-        var box = new Hoard(HoardKind.Strongbox) { cowries = h.wage };
+        var box = new Hoard(HoardKind.Strongbox) { coins = h.wage };
         Assert.AreEqual(0, crew.PayDay(box, Stall.Day).Count);
-        Assert.AreEqual(0, box.cowries);
+        Assert.AreEqual(0, box.coins);
         Assert.AreEqual(0, crew.PayDay(box, Stall.Day * 2.5).Count);
         Assert.AreEqual(1, crew.PayDay(box, Stall.Day * 4).Count);
         Assert.AreEqual(0, crew.hands.Count);
@@ -180,7 +180,7 @@ public class GoalsTests
             j.Take(ask, ask.offered);
             foreach (var s in ask.steps) j.Record(new Deed(s.kind, s.what == AskStep.AnyThing ? "x" : s.what, s.where, s.need, ask.offered + 1));
             Assert.AreEqual(AskState.Done, ask.state, kind.Id);
-            Assert.Greater(ask.reward.cowries, 0, kind.Id);
+            Assert.Greater(ask.reward.coins, 0, kind.Id);
             TestContext.Out?.WriteLine(ask.ToString());
         }
     }
