@@ -13,6 +13,11 @@ const usage = `node tools/fog.mjs tell [--hours 6.2,10] [--told 0.05]
 node tools/fog.mjs glow [--hours 5.5,6.2] [--told 0.05]
     the raft set 40 to 320 m out from the village's fire, lit, in the fog at its thickest: how much brighter the fire's glow is
     than the fog round it at each distance, and how far it is seen (at least four times the setting)
+node tools/fog.mjs sounds [--seconds 8]
+    steering by sound (B67): in the fog at its thickest, the raft held 150 m off the home island's reef on four bearings,
+    then a crew mate's horn 100 m off the bow's quarter, then 300 m off the village's fire by day and by night: each sound's
+    level at the ears and over the rest, and the bearing it is placed on against the true one (the nearest water under 1 m
+    for the surf, the speaker, the fire), within 20 degrees
 node tools/fog.mjs shots <folder>
     pictures: the grey wall coming, in the fog by day, the sun through it, the fire through it at night; and a contact sheet`;
 const args = process.argv.slice(2);
@@ -232,10 +237,57 @@ var at = v.Fire + way * 200f; at.y = Sea.Instance.level; raft.transform.SetPosit
   await r(`${raftSeen('true')} return 1;`);
 }
 
+async function heard(group, truth, label) {
+  await editor.seconds(2);
+  await r('var m = SoundMeter.Instance; SoundMeter.Measuring = true; m.BeginStretch(); return 1;');
+  const peaks = [];
+  const end = Date.now() + Number(flag('--seconds', 8)) * 1000;
+  while (Date.now() < end) {
+    await new Promise((res) => setTimeout(res, 900));
+    const playing = await r('return SoundMeter.Instance.Playing();');
+    const g = playing.split(', ').find((x) => x.slice(0, x.lastIndexOf(' ')) === group);
+    if (g) peaks.push(Number(g.slice(g.lastIndexOf(' ') + 1)));
+  }
+  const [own, rest] = (await r(`var m = SoundMeter.Instance; return m.StretchGroupDb("${group}").ToString("0.0", ${inv}) + "|" + m.StretchRestDb("${group}").ToString("0.0", ${inv});`)).split('|').map(Number);
+  const b = (await r(`return SoundCheck.Bearing("${group}", ${truth});`)).split('|');
+  const off = Number(b[3]);
+  const ok = b.length > 3 && off <= 20 && own > -119;
+  console.log(`  ${label.padEnd(34)} ${group.padEnd(6)} ${own.toFixed(1).padStart(6)} dB, the rest ${rest.toFixed(1).padStart(6)} dB, over it ${(own - rest).toFixed(1).padStart(6)} dB` +
+    (b.length > 3 ? ` | placed ${b[1]}, true ${b[2]}, off by ${b[3]} deg, ${b[4]} m placed, ${b[5]} m true, 3D ${b[6]}, ${b[8]} deg off the view` : ` | ${b[0]}`) + (ok ? '' : '  NOT'));
+  return ok;
+}
+
+async function sounds() {
+  await start();
+  const see = await thickest();
+  console.log(`steering by sound in fog (see ${see} m); each line: the sound's level and the rest's, then where it is placed:`);
+  let all = true;
+  const lay = (at, face) => `${raft} var at = ${at}; at.y = Sea.Instance.level; var face = ${face}; face.y = 0f; raft.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(face)); raft.GetComponent<UnityEngine.Rigidbody>().position = at; s.TestLook(() => null);`;
+  await r('Sky.Instance.SetHour(11f); return 1;');
+  for (const bearing of [20, 80, 220, 300]) {
+    const out = await r(`${raft} var home = IslandPlan.Home(1); var way = new UnityEngine.Vector2(UnityEngine.Mathf.Sin(${bearing}f * UnityEngine.Mathf.Deg2Rad), UnityEngine.Mathf.Cos(${bearing}f * UnityEngine.Mathf.Deg2Rad));
+float edge = home.reefAt; for (float d = home.reefAt - 60f; d < home.reefAt + 200f; d += 1f) if (home.Height(home.centre + way * d) > -1f) edge = d;
+var p = home.centre + way * (edge + 150f); var at3 = new UnityEngine.Vector3(p.x, 0f, p.y);
+${lay('at3', 'new UnityEngine.Vector3(way.y, 0f, -way.x)')} return (edge + 150f).ToString("0", ${inv});`);
+    all = await heard('Surf', 'SoundCheck.NearestShallow(IslandPlan.Home(1), UnityEngine.Camera.main.transform.position, 1f, 900f)', `surf, ${bearing} deg, ${out} m out`) && all;
+  }
+  await r(`${raft} var v = Village.Instance; var home = IslandPlan.Home(1); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y); ${lay('v.Fire + way * 700f', 'way')} SoundCheck.Speak(100f, true); return 1;`);
+  await r('var e = UnityEngine.Camera.main.transform; SoundCheck.SpeakFrom(e.position + UnityEngine.Quaternion.Euler(0f, 60f, 0f) * new UnityEngine.Vector3(e.forward.x, 0f, e.forward.z).normalized * 100f); return 1;');
+  all = await heard('Voice', 'SoundCheck.PlacedSpeaker', 'a crew mate\'s horn, 100 m, 60 deg off') && all;
+  await r('SoundCheck.Quiet(); return 1;');
+  for (const [hour, when] of [[11, 'by day'], [21, 'by night']]) {
+    await r(`Sky.Instance.SetHour(${hour}f); ${raft} var v = Village.Instance; var home = IslandPlan.Home(1); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y); ${lay('v.Fire + way * 300f', 'new UnityEngine.Vector3(way.z, 0f, -way.x)')} return 1;`);
+    all = await heard('Fire', 'Village.Instance.Fire', `the village's fire, 300 m, ${when}`) && all;
+  }
+  console.log(all ? 'every sound heard from within 20 degrees of its true bearing' : 'NOT every sound heard from its true bearing (NOT above)');
+  if (!all) process.exitCode = 1;
+}
+
 try {
   await take(`fog.mjs ${args[0]}`);
   if (args[0] === 'tell') await tell();
   else if (args[0] === 'glow') await glow();
+  else if (args[0] === 'sounds') await sounds();
   else if (args[0] === 'shots') await shots(args[1] ?? 'fog-shots');
   else { console.log(usage); process.exit(1); }
   await r(`GameClock.Source = null; GameClock.SetMultiplier(1f); ${raft} raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = false; return 1;`).catch(() => { });
