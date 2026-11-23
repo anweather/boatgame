@@ -1,0 +1,24 @@
+# R06. Each module has its own small scene, views and frame-rate line
+
+**Size:** M · **Milestone:** M1 · **Needs:** R02 · **The user, 2026-11-22** (D22)
+
+## Goal
+
+D22: a module's own place to stand. A task in the sea should be able to see and time the sea with nothing else there, in seconds, and a task on the ship the ship on a flat sea.
+
+## Build
+
+1. Small scenes made from the scene parts (R02): the sea and sky alone; the ship on a flat sea under a plain sky; the home island alone; the player on a plain floor with the things it holds. Built by the builder script, like the main scene.
+2. `views.mjs --scene <name>` and `bench.mjs --scene <name>` take a module's views and time it; each scene's kept views and its line.
+3. `layers.mjs` and `modules.mjs` name the scene and checks for what a branch touches.
+
+## Done when
+
+- Each scene from the build: its pictures on a contact sheet for the user, its frame rate, and how long its check takes (each under 3 minutes).
+- A change on purpose to the ship's hull moves only the ship scene's pictures; one to the sea's foam only the sea scene's and the main scene's (the two tables).
+- Nothing a player sees or does changes: both scripted runs' hashes the same to the bit, the golden views and the horizon set within their limits against the tip, two players agree.
+- The check layers the change touches.
+
+## Not in this task
+
+- Taking the main scene's checks out of a batch.

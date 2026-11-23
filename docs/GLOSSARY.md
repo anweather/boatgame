@@ -292,6 +292,9 @@ and the sailing word follows once in brackets.
 **Main deck**
 : The ship's open middle level (D21): the masts, the sails' ropes, the hatch down and the stairs up at each end.
 
+**Module**
+: One system of the game that can be changed and checked alone (D22): its folder, its face to the others, its plan in the core, its own small scene and checks. `tools/modules.txt` is the map.
+
 **Rope ladder** (ratlines)
 : The ladders of rope from the ship's rails up each mast (D21), climbed hand over hand.
 

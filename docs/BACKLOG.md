@@ -13,6 +13,14 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| R01 | The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user) | M | ready | builder (pc) |  |  | `docs/backlog/R01-the-module-map.md` |
+| R02 | The scene is built from parts each module brings, not one shared function (the user) | M | ready | builder (pc) |  |  | `docs/backlog/R02-the-scene-is-built-from-parts.md` |
+| R03 | Two-player tests and debug rows register themselves, not listed in shared files (the user) | S | ready | builder (pc) |  |  | `docs/backlog/R03-tests-and-debug-rows-register-themselves.md` |
+| R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
+| R05 | An island is raised in steps each land feature brings (the user) | M | ready | builder (pc) | R01 |  | `docs/backlog/R05-raising-an-island-in-steps-each-feature-brings.md` |
+| R06 | Each module has its own small scene, views and frame-rate line: the sea and sky alone, the ship alone, an island alone (the user) | M | ready | builder (pc) | R02 |  | `docs/backlog/R06-a-scene-for-each-module.md` |
+| R08 | The player's moving, hands and view are parts that do not edit each other (the user) | M | ready | builder (pc) | R01 |  | `docs/backlog/R08-the-player-in-parts.md` |
+| R07 | The compiler holds the module map: an assembly a module (the user) | M | ready | builder (pc) | R01, R04 |  | `docs/backlog/R07-an-assembly-for-each-module.md` |
 | T64 | The slow checks run after each batch in the nightly's own clone, a step at a time, and name the range to bisect (the user) | S | ready | builder (pc) |  |  | `docs/backlog/T64-the-slow-set-after-each-batch.md` |
 | T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | ready | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
 | T61 | The near-thing rule holds the clouds still between its two pictures, a clipped sun glow is not a blank block, and the errors guard's assertion in the arm reach is found (found by the far field's batch) | S | done | builder (pc) |  |  | `docs/backlog/T61-the-near-thing-rule-holds-the-clouds-still.md` |
