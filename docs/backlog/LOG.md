@@ -9794,3 +9794,8 @@ entry is in `docs/backlog/README.md`.
 - Not run (after the merge, the nightly's: the slow set): the core's long set, every guard, the full scripted run.
 - Statuses: T41, B258, T50 done; T46 and B259 blocked, their branches pushed (`task/T46-footing-wip`,
   `task/B259-sails-along`).
+- After the push's rebase over R01 (the module map, a lint rule): B258's `RobotBody.KeepOnDeck` read
+  `Sailor.Floor`, a reach from look to player the map does not allow; the floor is now handed to the body with its
+  deck by `Sailor` and `NetSailor` (`RobotBody.DeckFloor`). Then: lint no errors, the tools' tests 171 passed,
+  compile, the body guard passed (0 m; the oars seated clear by 0.030 m), build and two players (`net.mjs 30`: the
+  raft at most 0.70 m apart, agree).
