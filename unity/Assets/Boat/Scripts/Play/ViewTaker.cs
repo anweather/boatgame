@@ -11,7 +11,7 @@ public class ViewTaker : MonoBehaviour
     public const int Width = 1280, Height = 720;
     public const double Clock = 2400.0;
     public const float SettleSeconds = 3f;
-    public const int SettleFrames = 90;
+    public const int SettleFrames = 90, CloudFrames = 60;
     const int OutlineLayer = 31, AloneLayer = 30;
     public static readonly Color SeaAloneOn = new(1f, 0f, 1f);
 
@@ -44,6 +44,8 @@ public class ViewTaker : MonoBehaviour
         try { File.WriteAllText(Path.Combine(folder, "views.txt"), log.ToString()); } catch (IOException) { }
     }
 
+    Boat startedOn;
+
     IEnumerator Start()
     {
         Application.runInBackground = true;
@@ -58,6 +60,7 @@ public class ViewTaker : MonoBehaviour
         }
         float waitFrom = GameClock.Time;
         while ((Village.Instance == null || Islands.Instance == null || Sky.Instance == null || Sea.Instance == null || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
+        startedOn = Sailor.Mine != null ? Sailor.Mine.boat : null;
         var hud = FindFirstObjectByType<HelmHud>();
         if (hud != null) hud.enabled = false;
         var meter = FindFirstObjectByType<FrameMeter>();
@@ -168,6 +171,9 @@ public class ViewTaker : MonoBehaviour
             }
             if (!v.swimmer) Put(v, w, yaw, m);
             if (thing != null && (v.with == "figure" || v.with == "beside")) Near(v, w);
+            bool stepped = !GameClock.Scripted;
+            if (stepped) GameClock.ScriptSteps();
+            yield return Afresh();
             bool apart = v.apart && thing != null;
             if (apart) GameClock.Hold(true);
             if (apart) CloudFeature.Still = true;
@@ -185,6 +191,7 @@ public class ViewTaker : MonoBehaviour
                 CloudFeature.Still = false;
                 GameClock.Hold(false);
             }
+            if (stepped) Unstepped();
         }
         var c = cam.transform.position;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
@@ -194,6 +201,7 @@ public class ViewTaker : MonoBehaviour
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
         if (v.swimmer && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.TestDepth(null); }
+        if ((v.flown || v.swimmer) && Sailor.Mine != null && startedOn != null) Sailor.Mine.Board(startedOn);
     }
 
     void Record(ViewSpec v, string name, bool apart)
@@ -230,6 +238,21 @@ public class ViewTaker : MonoBehaviour
             return p.z <= 0f ? -9f : 1f - p.y;
         }
         return new Vector3(Row(0f), Row(0.5f), Row(1f));
+    }
+
+    static IEnumerator Afresh()
+    {
+        CloudFeature.Afresh();
+        if (SeaFoam.Instance != null) SeaFoam.Instance.Afresh();
+        if (Sky.Instance != null) Sky.Instance.ProbeAfresh();
+        for (int n = 0; n < CloudFrames; n++) yield return null;
+    }
+
+    static void Unstepped()
+    {
+        var source = GameClock.Source;
+        GameClock.UseReal();
+        GameClock.Source = source;
     }
 
     static IEnumerator Settle(int frames, float seconds)

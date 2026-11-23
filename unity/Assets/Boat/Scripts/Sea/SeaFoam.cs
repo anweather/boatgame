@@ -53,6 +53,8 @@ public class SeaFoam : MonoBehaviour
         return Mathf.Lerp(breaksUnder[(int)at], breaksUnder[(int)at + 1], at - (int)at);
     }
 
+    public void Afresh() => placed = false;
+
     public float Streaking(float strength) => Mathf.Clamp01((strength - streaksFrom) / (streaksFull - streaksFrom)) * (1f - CalmWater.GlassHere);
 
     void OnEnable()

@@ -351,6 +351,8 @@ public partial class Sky : MonoBehaviour
 
     float nextEnvironment, nextShadowsInEditor;
 
+    public void ProbeAfresh() => nextProbe = 0f;
+
     void EnvironmentAsPlayed()
     {
         if (Application.isPlaying || material == null || noAmbient) return;

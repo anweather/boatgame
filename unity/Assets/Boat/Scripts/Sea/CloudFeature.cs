@@ -26,6 +26,13 @@ public class CloudFeature : ScriptableRendererFeature
     /// <summary>The player's detail is high (Play/Settings): every pixel every frame, whatever quarter says.</summary>
     public static bool FullDetail;
     public static bool Still;
+    static int afreshes, afreshAt;
+    public static void Afresh()
+    {
+        afreshes++;
+        afreshAt = GameClock.Frame;
+    }
+    static int Traced => GameClock.Frame - afreshAt;
     const int TracesInEditor = 32;
     public Shader shader;
 
@@ -102,6 +109,7 @@ public class CloudFeature : ScriptableRendererFeature
         readonly RTHandle[] history = new RTHandle[2], raysHistory = new RTHandle[2];
         int write;
         bool valid;
+        int afreshSeen;
         View before;
         int width, height;
 
@@ -134,6 +142,12 @@ public class CloudFeature : ScriptableRendererFeature
                 RenderingUtils.ReAllocateHandleIfNeeded(ref raysHistory[i], raysDesc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: $"Rays kept {i}");
             }
             if (w != width || h != height) valid = false;
+            if (afreshSeen != afreshes)
+            {
+                valid = false;
+                write = 0;
+                afreshSeen = afreshes;
+            }
             width = w;
             height = h;
 
@@ -154,7 +168,7 @@ public class CloudFeature : ScriptableRendererFeature
             raysTracedDesc.height = tracedDesc.height;
             for (int t = 0; t < traces; t++)
             {
-                var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
+                var turn = quarter ? Turns[(Traced + t) % 4] : Vector2.zero;
                 var sparse = new Vector4(turn.x, turn.y, step, 0f);
                 var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
                 var kept = renderGraph.ImportTexture(history[1 - write]);
@@ -168,7 +182,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.material = material;
                     data.view = view;
                     data.before = before;
-                    data.frame = (GameClock.Frame + t) % 1024;
+                    data.frame = (Traced + t) % 1024;
                     data.sparse = sparse;
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     builder.SetRenderAttachment(traced, 0, AccessFlags.Write);

@@ -28,3 +28,4 @@ unity/Assets/Starter Assets.meta
 # the look bench's generated wave bank and local reference pictures
 tools/sealook/data.js
 tools/sealook/refs/
+__pycache__/
