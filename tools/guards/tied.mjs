@@ -1,7 +1,7 @@
 // Guard (B226, T51, wrapping tools/landing.mjs tied): a raft tied up at the dock when saved loads tied to its post and stays within its rope's reach of the post for the minute after the load; the number is the most its bow's cleat came past the rope's length in that minute.
 import { wrapped } from '../lib/guard.mjs';
 
-export const RopeGive = 0.25;
+export const RopeGive = -1;
 
 export function tiedAfter(out) {
   const line = out.split(/\r?\n/).find((l) => l.startsWith('over the minute:')) ?? '';
