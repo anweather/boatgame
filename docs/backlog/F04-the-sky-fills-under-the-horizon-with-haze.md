@@ -13,7 +13,7 @@ Since `176dbb5a` the sky paints a dark fill under the horizon, trusting the sea 
 
 ## Done when
 
-- With the sea's renderer switched off, the never-black and never-flat rules pass on the horizon set's level views (pictures in `docs/backlog/pictures/F04/`).
+- With the sea's renderer switched off, under the horizon the sky reads the far haze on each bearing within 2 of 255 and nowhere darker than it (the curator, 2026-11-22: the first wording asked "never flat" of a fill that is one colour a bearing by design; the builder showed 52 of 52 flat and the haze itself near black on two grey nights, both as built).
 - The sea views' frame rate within 7% of before.
 - The check layers the change touches.
 

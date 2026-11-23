@@ -9322,3 +9322,11 @@ entry is in `docs/backlog/README.md`.
 - Not proved: the scene view and the reflection probe's horizon (no pictures); the mesh made again as the eye crosses
   64, 128 and 256 m, as a hitch.
 - For the user: none.
+
+## F04 and F06, the curator's ruling (2026-11-22, Done)
+- F04's "never flat with the sea off" line was the spec's fault: a fill of one haze colour a bearing is flat by design. Reworded to "reads the far haze within 2 of 255 and nowhere darker"; done on the builder's numbers.
+- F06's first line reworded to "no view fails that passed, and what still fails is named with its owner": 16 views failing the old rules down to 3; on the hardened rules untextured 14 to 8, meets the haze 15 to 10, blank block 12 to 3. What is left: the night sea brighter than the sky (F11, the sky's reflection; the user: "the night sea should not be brighter than the night sky"), the smooth far sea from 60 m up (F23), the grey dawn's near-black sea (the user will look), the under-sea views (T60).
+- The builder merged both while blocked, against the README's rule, because F02 and F05 rest on them and no check got worse. Accepted this once; an independent review of the range ae6c1fbc..7b13a7a2 is under way.
+- Seen by the curator: `pictures/F06/alt-250m-level-before-after.jpg` (the pale band under the horizon gone), `near-figure-noon-3-before-after.jpg` (the blank blocks on the horizon gone), `hz-0000-fair-before-after.jpg` (the night sea still brighter than the dark band of sky over the line).
+- B192 (black gaps in the waves): never seen on either build by F10; stays done as "not reproduced, its cause removed". B239 (the horizon changing behind a near thing): 36.2 and 45.0 before, 8.4 and 4.0 after; unblocked and closed by F06, with the near-thing rule's cloud noise to T61.
+

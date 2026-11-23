@@ -13,7 +13,7 @@ The user (2026-11-22): reflections and the horizon "based on the world and not w
 
 ## Done when
 
-- Every rule of T54 passes on the whole horizon set from the build, at detail 2 and 0, but the views marked `high`; the table before and after.
+- The horizon set from the build against the hardened rules (T58), before and after, at detail 2 and 0: no view fails that passed, and what still fails is named with its owner (the curator, 2026-11-22, on the builder's table: the night sea brighter than the sky is the sky's reflection, F11; the smooth far sea from 60 m up is F23; the grey dawn's near-black sea waits on the user's eye; the under-sea views are T60).
 - The sea's far branch reads neither the screen's colour nor its depth (lint: the count of such lines in the far code is 0).
 - Films from the deck at noon and sunset, the camera rocking in a 1.5 m swell, 20 s each, for the user: `docs/backlog/pictures/F06/`.
 - The sea views' frame rate within 7% of before.

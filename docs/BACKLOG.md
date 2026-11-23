@@ -13,6 +13,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| T61 | The near-thing rule holds the clouds still between its two pictures, a clipped sun glow is not a blank block, and the errors guard's assertion in the arm reach is found (found by the far field's batch) | S | ready | builder (pc) |  |  | `docs/backlog/T61-the-near-thing-rule-holds-the-clouds-still.md` |
 | T58 | The horizon's four rules have no holes: a black sea, a flat sea, a band, a halo and a short run all fail (found by the review) | M | done | builder (pc2) |  |  | `docs/backlog/T58-the-horizon-rules-have-no-holes.md` |
 | T59 | A crashed or short run fails, and two players who shared nothing do not agree (found by the review) | S | done | builder (pc2) |  |  | `docs/backlog/T59-a-crashed-or-short-run-fails.md` |
 | T60 | The horizon set's under-sea views are a swimmer's, with the underwater look on (found by the review) | S | ready | builder (pc) | F06 |  | `docs/backlog/T60-the-under-sea-views-are-a-swimmers.md` |
@@ -70,15 +71,15 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | F01 | A new game's world bends as one of 2,000 km radius: the horizon 2.8 km from the deck (the user) | S | done | builder (pc) | T53 |  | `docs/backlog/F01-a-new-world-is-2000-km-round.md` |
 | F03 | The horizon's dip worked out in one place (the audit) | S | done | builder (pc) |  |  | `docs/backlog/F03-one-horizon-dip.md` |
 | F02 | One function gives the far haze's colour for any direction: the far field's owner (the audit) | M | done | builder (pc) | T54 |  | `docs/backlog/F02-far-haze-by-direction.md` |
-| F04 | Under the horizon the sky draws the far haze, not a dark fill (the audit) | S | blocked | builder (pc) | F02, F03 |  | `docs/backlog/F04-the-sky-fills-under-the-horizon-with-haze.md` |
+| F04 | Under the horizon the sky draws the far haze, not a dark fill (the audit) | S | done | builder (pc) | F02, F03 |  | `docs/backlog/F04-the-sky-fills-under-the-horizon-with-haze.md` |
 | F05 | The sea is bent by the world's shape and reaches the true horizon, to 500 m up (the user) | M | done | builder (pc) | F03, T54 |  | `docs/backlog/F05-the-sea-is-bent-by-the-worlds-shape.md` |
-| F06 | The far sea takes its colour from the world, not the screen: the horizon copy removed (the user) | M | blocked | builder (pc) | F02, F04, F05 |  | `docs/backlog/F06-the-far-sea-is-hazed-by-its-own-distance.md` |
+| F06 | The far sea takes its colour from the world, not the screen: the horizon copy removed (the user) | M | done | builder (pc) | F02, F04, F05 |  | `docs/backlog/F06-the-far-sea-is-hazed-by-its-own-distance.md` |
 | F10 | Check: the black gaps in the waves (B192) and the muddy horizon (B239) are gone | S | done | builder (pc) | F06 |  | `docs/backlog/F10-the-black-gaps-and-the-mud-are-gone.md` |
 | F07 | The far sea's drawing sits apart from the near sea's, each testable alone (the audit) | M | ready | builder (pc) | F06 |  | `docs/backlog/F07-the-far-sea-in-its-own-file.md` |
 | F08 | Boats, players, palms and sails take the same air as the land and sea: one fog law (the audit) | M | ready | builder (pc) | F02 |  | `docs/backlog/F08-one-fog-law-for-near-things.md` |
 | F09 | Far whitecaps only where a wave is drawn (the user, 0.0.8) | S | ready | builder (pc) | F07 |  | `docs/backlog/F09-far-whitecaps-where-a-wave-is.md` |
 | F23 | From high up the far sea keeps its waves, drawn cheaply as a pattern that follows the real swell and wind, not a smooth smear (the user) | M | ready | builder (pc) | F06, F07 |  | `docs/backlog/F23-the-far-sea-keeps-its-waves-from-high-up.md` |
-| F11 | The sky's reflection in the sea from the sky itself, not the screen (the user) | M | later | builder (pc) | F06 |  |  |
+| F11 | The sea reflects the sky from the sky itself, and at night is never brighter than the sky over it (the user) | M | ready | builder (pc) | F06 |  | `docs/backlog/F11-the-skys-reflection-from-the-sky-itself.md` |
 | F12 | Far islands and storms reflected from the far field's own shapes (the user) | M | later | builder (pc) | F11 |  |  |
 | F13 | Docks, rafts, players and animals reflected from the world by a small mirrored view, smeared by the waves (the user) | M | later | builder (pc) | F11 |  |  |
 | F14 | The on-screen reflection search taken out; seeing through the water the one screen read left, fenced to near water (the user) | S | later | builder (pc) | F12, F13 |  |  |
@@ -100,7 +101,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B246 | The rafts at the dock flicker fast and cannot be used with three players (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B246-the-dock-rafts-flicker.md` |
 | B255 | A bell post at the dock end brings a raft when the berth is empty; replaces the moored rafts and the debug raft (the user) | M | done | builder (mac) |  |  | `docs/backlog/B255-a-boat-post-at-the-dock.md` |
 | B242 | Much less fog: see about twice as far on clear and grey days (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B242-less-fog.md` |
-| B239 | The horizon clean behind near things: no mud round a player or a tree (the user, 0.0.10) | M | blocked | builder (mac) |  |  | `docs/backlog/B239-the-horizon-behind-near-things.md` |
+| B239 | The horizon clean behind near things: no mud round a player or a tree (the user, 0.0.10) | M | done | builder (mac) |  |  | `docs/backlog/B239-the-horizon-behind-near-things.md` |
 | B241 | Hands and legs aboard rethought: never inside the mast or the boat, the legs at the rudder (the user, 0.0.10) | M | done | builder (mac) |  |  | `docs/backlog/B241-hands-and-legs-rethought.md` |
 | B251 | The body leg wrap replaced by a simple band in your colour; your own colour when you look down (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B251-the-body-s-wrap-and-colour.md` |
 | B252 | Free hands: arms out in front, above, to the side on the trigger and bumper (the user, 0.0.10) | S | done | builder (mac) |  |  | `docs/backlog/B252-free-hands-poses.md` |
