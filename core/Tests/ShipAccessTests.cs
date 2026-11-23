@@ -1,4 +1,4 @@
-// Where the ship can lie (D32): every great city, in the squares and in the seascapes, has a quay the ship comes alongside from the open sea; an anchorage has the ship's depth and room to swing; a harbour and its channel leave the beach shallow; and every island the census makes has somewhere the ship can anchor.
+// Where the ship can lie (D34): every great city, in the squares and in the seascapes, has a quay the ship comes alongside from the open sea; an anchorage has the ship's depth and room to swing; a harbour and its channel leave the beach shallow; and every island the census makes has somewhere the ship can anchor.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;

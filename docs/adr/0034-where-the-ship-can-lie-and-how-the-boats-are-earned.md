@@ -1,4 +1,4 @@
-# D32. Where the ship can lie, and how the canoe and the ship are earned (2026-11-23)
+# D34. Where the ship can lie, and how the canoe and the ship are earned (2026-11-23)
 
 **Status:** Accepted by the user, 2026-11-23. The boats are earned as proposed (B266). First proposed (from the curator session's facts of 2026-11-23: the ship, ADR 0021, is 28 m by 7 m, 143 t,
 draws 2.9 m, turns in about 115 m, grounds at the present dock (1.1 to 3.3 m) and can't come onto a shallow beach;
@@ -21,14 +21,14 @@ how each boat is earned is open, B266, the user's)
   2. **The canoe:** the village builds it from the forest island's timber and resin (B153, built), so the first
      voyage out and back earns it.
   3. **The ship:** commissioned at the shipyards of the nearest great city (on the seascapes, the green downs city
-     22 km from home): about 6 gold (600 bronze; six to ten paid asks, D23), and from home ten timber, six resin and three
+     22 km from home): about 6 gold (600 bronze; six to ten paid asks, D25), and from home ten timber, six resin and three
      woven sails, and standing 5 with that city (its asks done). She is launched at the city's quay and sailed home.
      The home dock can't take her: she lies at anchor off the village until the village's own project, a dredged
      quay (D6's village works while you sail), is done.
   4. **The ship's boat:** the canoe rides on her deck and takes the crew ashore wherever she anchors off.
 - **Why:** the ship's draft makes most of the world an anchor-and-row world, which is good play (the canoe stays
   useful, landing is a small expedition); the cities become the places the ship belongs, which gives the five great
-  cities their job; earning the ship through the city ties the boats to the gameplay loop (D23) instead of to a menu.
+  cities their job; earning the ship through the city ties the boats to the gameplay loop (D25) instead of to a menu.
 - **Reopen if:** the row in is a chore (then more deep landings, or a launch carried aboard); 6 gold is too many or
   too few hours (K09's pacing run will say).
 - **Built by:** `Scripts/IslandMaker/ShipAccess.cs`, the channel in `Earthwork.cs`, `IslandMaker.Port`;

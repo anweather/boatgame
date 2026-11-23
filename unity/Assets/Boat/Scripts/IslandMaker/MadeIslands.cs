@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D31; the great sites and the five cities, D27), makes each island the first time it is asked for (shaped, its sites planned and its ground worked, D26 to D28, D32) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
+// The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (shaped, its sites planned and its ground worked, D28 to D30, D34) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
 public sealed class MadeGround : IMadeGround
 {
     public const int Tile = 32;

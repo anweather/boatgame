@@ -16,7 +16,7 @@ are tuned in the core, and a change there shows in play on the next run.
 - A switch, off by default: `-made-islands` on the command line, and a row on the menu's Debug page that takes effect
   on a new game. On: `MadeIslands.Use()` before the first `IslandPlan.Near`; home, the wreck cay and the forest
   island stay the plan's own. Off: nothing changes (the scripted run's lines and the golden views as before).
-- What is seen: the made islands' shapes, sizes and layout (the seascapes, D31), raised by today's steps with
+- What is seen: the made islands' shapes, sizes and layout (the seascapes, D33), raised by today's steps with
   today's colours and plants.
 - Proof: with the switch off, `tour.mjs quick` and the golden views unchanged. With it on: `bench.mjs` arrivals at
   three made islands (a city, a jungle island with a gorge, an islet; `islands atlas` gives their centres) with the

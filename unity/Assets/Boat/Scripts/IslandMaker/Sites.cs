@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The kinds of site an island can hold (D26): a site is a place on an island worth going to, in three tiers. A minor site is a thing to find (a shrine on a hill, a spring, a carved rock); a major site is a place with a few rooms or a few people (a small village, a cave of two or three rooms, a ruined keep); a great site is a set piece an island is known for (a city of districts and a port, a tower of many floors, a cave network, a giant castle). Each kind says what ground it needs, how much room it takes, how many rooms or levels it has, which biomes and how strange a sea it belongs to, and what it gives a crew.
+// The kinds of site an island can hold (D28): a site is a place on an island worth going to, in three tiers. A minor site is a thing to find (a shrine on a hill, a spring, a carved rock); a major site is a place with a few rooms or a few people (a small village, a cave of two or three rooms, a ruined keep); a great site is a set piece an island is known for (a city of districts and a port, a tower of many floors, a cave network, a giant castle). Each kind says what ground it needs, how much room it takes, how many rooms or levels it has, which biomes and how strange a sea it belongs to, and what it gives a crew.
 public enum SiteTier
 {
     Minor,

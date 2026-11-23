@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One island's ground from its recipe, as plain arithmetic (D24): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. Any thread, no scene.
+// One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. Any thread, no scene.
 public sealed class IslandShape
 {
     public const float BeachRise = 0.055f, BeachTop = 0.35f, LandFloor = 0.25f, GapWidth = 28f, LakeBelow = 0.6f, BeachDeep = 34f, CliffDeep = 60f, ShoreShelf = 70f, OpenSlope = 0.15f;

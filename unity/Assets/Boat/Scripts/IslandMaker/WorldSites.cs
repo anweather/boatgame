@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which islands may hold a great site, over the whole world (D27, D31). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time.
+// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time.
 public enum SiteGrant
 {
     Own,

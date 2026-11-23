@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The biomes an island can be (D24): a first set to judge on the island sheet, from the ordinary (palms, pine, moor) through the strange (mushroom wood, salt pans, whale bones) to the bizarre (glass dunes, a magnetic red rock, a sleeping giant). A new biome is a new entry here; each has warmth, wetness and strangeness that place it in the world, and a beach.
+// The biomes an island can be (D26): a first set to judge on the island sheet, from the ordinary (palms, pine, moor) through the strange (mushroom wood, salt pans, whale bones) to the bizarre (glass dunes, a magnetic red rock, a sleeping giant). A new biome is a new entry here; each has warmth, wetness and strangeness that place it in the world, and a beach.
 public static class Biomes
 {
     public static readonly GroundLook DeepWater = new("deep water", C(0.05f, 0.16f, 0.30f));

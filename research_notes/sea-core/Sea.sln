@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sea", "Sea\Sea.csproj", "{4F0202C2-EB5C-4BBA-AC92-656C724AECAC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sea.Runner", "Sea.Runner\Sea.Runner.csproj", "{E77D754A-EAE6-4CB5-95C1-85B5205B4F6E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sea.Tests", "Sea.Tests\Sea.Tests.csproj", "{1B5EAEB9-DEB0-4E1A-BF58-448474306F52}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4F0202C2-EB5C-4BBA-AC92-656C724AECAC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F0202C2-EB5C-4BBA-AC92-656C724AECAC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F0202C2-EB5C-4BBA-AC92-656C724AECAC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F0202C2-EB5C-4BBA-AC92-656C724AECAC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E77D754A-EAE6-4CB5-95C1-85B5205B4F6E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E77D754A-EAE6-4CB5-95C1-85B5205B4F6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E77D754A-EAE6-4CB5-95C1-85B5205B4F6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E77D754A-EAE6-4CB5-95C1-85B5205B4F6E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1B5EAEB9-DEB0-4E1A-BF58-448474306F52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1B5EAEB9-DEB0-4E1A-BF58-448474306F52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1B5EAEB9-DEB0-4E1A-BF58-448474306F52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1B5EAEB9-DEB0-4E1A-BF58-448474306F52}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The asks a place offers on a day (D23), and the crew's journal of the asks they took. The board is a sum of the seed, the place and the day (D2): every machine and every visit that day sees the same asks. The journal takes the game's deeds, moves the asks along, lets a lapsed one fail, and pays a done one into a hoard when the crew is back at the asker's place.
+// The asks a place offers on a day (D25), and the crew's journal of the asks they took. The board is a sum of the seed, the place and the day (D2): every machine and every visit that day sees the same asks. The journal takes the game's deeds, moves the asks along, lets a lapsed one fail, and pays a done one into a hoard when the crew is back at the asker's place.
 public static class AskBoard
 {
     public const int Slots = 3;

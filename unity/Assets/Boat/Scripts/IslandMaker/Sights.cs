@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The kinds of sight an island can show (D34): a sight is a thing worth seeing, about four to a biome and stranger on the strange islands. Each says where on the island it stands, how big it is in the eye, how far off it is seen at all, what gives it away from further (its tell), when it shows (fixed by the clock, the tide and the weather, never a roll: D2), and which places it is best seen from.
+// The kinds of sight an island can show (D36): a sight is a thing worth seeing, about four to a biome and stranger on the strange islands. Each says where on the island it stands, how big it is in the eye, how far off it is seen at all, what gives it away from further (its tell), when it shows (fixed by the clock, the tide and the weather, never a roll: D2), and which places it is best seen from.
 public enum SightPlace
 {
     Summit,

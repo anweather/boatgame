@@ -1,4 +1,4 @@
-# Goals: deeds, asks, coins (D23)
+# Goals: deeds, asks, coins (D25)
 
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
 tested there (`core/Tests/GoalsTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it

@@ -1,4 +1,4 @@
-// The goals module (D23): asks move only on the deeds they count, in order, fail when late and pay once at the asker's place; a purse loses half when washed up and a chest nothing; a stall pays less for a glut that wears off; hirelings leave when owed too long; the board is the same for the same seed, place and day.
+// The goals module (D25): asks move only on the deeds they count, in order, fail when late and pay once at the asker's place; a purse loses half when washed up and a chest nothing; a stall pays less for a glut that wears off; hirelings leave when owed too long; the board is the same for the same seed, place and day.
 using System.Collections.Generic;
 using NUnit.Framework;
 

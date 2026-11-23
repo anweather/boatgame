@@ -1,0 +1,232 @@
+# The boat in the water and the weather: what to add
+
+A study (2026-11-23) of how the sea and the weather should act on the boat, from
+the design session's own water and boat core (`research_notes/sea-core/`, 40
+tests, measured 2026-11-14) set against the game's (`Boats/HullWater`, `Bilge`,
+`Sail`, `Oars` (`Rudder`), `Anchor`, `core/World/CoreBody`). The game's core is
+ahead on most things: the wave bank, slamming, centre-of-pressure buoyancy
+(B274), the sheet-held sail, the stone anchor, the bilge's slosh and the
+oars. Five things it lacks change how a boat lives or dies in weather; each is
+below with what the player would see, the rule and its numbers, its warning
+sign, how to test it, and a task to build it. The world itself (islands,
+weather systems, life) is another session's; this is only what they do to the
+boat.
+
+## 1. Breaking crests come aboard
+
+**What the player sees.** In a strong sea a white crest tumbles into the canoe
+from the windward side, knocks it over and fills it. The ship takes green
+water through an open oar port or over the waist in a gale. Calm swell, however
+big, never does: the boat rides it like a cork.
+
+**Today.** `Bilge` takes water over a gunwale only where the gunwale is under
+the sea's smooth surface, and has a door for "a wave breaking aboard"
+(`Bilge.Pour`) that nothing opens. `SeaFoam` already finds the breaking crests,
+but only for the look. So a small open boat lying beam-on to a gale is as safe
+as in a swell, which the sea core found too: with the smooth surface only, no
+boat ever took water in a gale.
+
+**The rule.** Wherever a stretch of gunwale is near a breaking crest, on the side
+the sea comes from:
+
+| Number | Value | Meaning |
+|---|---|---|
+| Breaking | `(fold − J) / fold`, 0 to 1 | How hard it's breaking: J is the surface's Jacobian there, *fold* `SeaFoam.FoldAt` for the wind strength. The same number lays the foam |
+| Reach | 0.4 m | A gunwale up to this far above the crest still takes its water |
+| Inflow | 0.3 m³/s per metre of gunwale, times breaking, times how square that side faces the sea | The sheet of water a breaker dumps |
+| Surge | 0.6 of the crest's speed, times breaking, fading as e^(−depth / 0.4 m) | The breaking water itself moves: it shoves the hull's side (through HullWater's drag, as the water's velocity) and knocks a small boat down |
+
+The surge goes into the water's velocity that `HullWater` and `Rudder` already
+use, so the knock-down comes out of the existing drag, with no new force.
+
+**Warning sign.** The foam. Breaking is computed from the same number the foam
+is drawn from, so white water you can see is exactly the water that can come
+aboard (D2). In the sea core this broke about 1% of a fresh sea, 3% of a
+strong one and 5% of a gale.
+
+**Measured in the sea core** (three minutes beam-on, sail down, all but the
+helm bailing):
+
+| Boat | Fresh | Strong | Gale |
+|---|---|---|---|
+| Log raft | lives | lives | lives (can't fill) |
+| Coracle | lives | lost at 66 s | lost at 18 s |
+| Dugout canoe | lives | lost at 140 s | lost at 58 s |
+| Outrigger | lives | lives, 30% full | lost at 99 s |
+| Longship | lives | lives | lives |
+
+Without the surge and the bigger inflow, nothing was lost even in a gale; with
+crests made steep enough to break often (choppiness 2 to 3), boats rolled 40° in
+a fresh sea from the slope alone. Steep-enough-to-float-on and
+breaking-enough-to-fear came apart only once breaking had its own threshold.
+
+**For the ship.** Her gunwale is high, so breakers matter at her **oar ports**
+and her **waist** (the low middle of the main deck). An open oar port within the
+reach of a breaking crest takes its water as a short stretch of gunwale does:
+that is the reason to shut the lids (today automatic), and a sign to read if
+they become a hand's job.
+
+**Test.** A canoe beam-on to a strong sea fills within three minutes; head to
+sea it lives; the raft never fills; the ship in a gale with her ports shut
+takes under 1 m³. The table above, as a test per boat.
+
+**Task (proposed):** "Breaking crests come aboard: the foam's water fills the
+boat and knocks it down". Size M. Needs `SeaFoam.FoldAt` in the core.
+
+## 2. The keel makes lift
+
+**What the player sees.** The ship holds her course across the wind and slips
+only a few degrees sideways; the canoe, with no real keel, crabs sideways
+on a reach, and its paddler has to point it higher; the raft can't go upwind
+at all. Speed matters to it: a boat moving slowly slides off sideways, so it
+must keep way on to point high.
+
+**Today.** The rudder is a foil (`Rudder`: 2π sin α, stalling past 25°). The
+keel is a fin in the hull's mesh, so it only resists by pressure drag. Drag on
+a fin goes as cos^f of the angle between its face and the flow: at a leeway of
+5° that is almost nothing, so the hull slides until the leeway is large. A real
+keel makes lift at a few degrees, growing with speed.
+
+**The rule.** The keel (and any fin: a canoe's centreboard, a leeboard) is a foil
+too, at the middle of its area, its chord along the boat:
+
+- Lift coefficient 2π α / (1 + 2 / AR) up to the stall (15° to 20°), a flat plate
+  after it (sin 2α, scaled to meet it).
+- Drag 0.01 + C_L² / (π AR · 0.8) (induced drag), plus 1.2 sin² α once stalled.
+- Area = `keelDepth` × `keelLength` × `length`; aspect ratio AR =
+  keelDepth / (keelLength × length), with the hull's own lateral area counted
+  as a low-aspect foil (the ship's whole underwater side is her keel).
+- Counts only as far as it's under water.
+- The rudder gets the same aspect-ratio slope and induced drag.
+
+**In the sea core** this gave each boat's best gain to windward in a fresh
+wind: the raft −0.13 m/s (it loses ground), the coracle −0.13, the dugout
++0.47 at 45°, the outrigger +1.13 at 45°, the longship +0.44 at 60° (a square
+sail can't point high). The game's ship should come to "not closer than about
+40°" from this rather than from a tuned limit.
+
+**Warning sign.** The wake leaving at an angle to the hull; the helm needing a
+little weather helm.
+
+**Test.** Leeway under 8° for the ship on a close reach at 9 knots; over 20° for
+the raft on any heading; the canoe in between.
+
+**Task (proposed):** "The keel holds the boat across the wind: keels and the
+rudder are foils with lift". Size S.
+
+## 3. Rolling is damped by the water, not by a number
+
+**What the player sees.** A boat rolls in a beam sea and settles, and a big set
+of waves can roll it far, but not on and on. A heavy ship rolls slowly and
+long; a canoe quickly and briefly.
+
+**Today.** `CoreBody` (like PhysX) damps all turning by one figure,
+`angularDamping` 0.05 a second, the same for a canoe and a ship and the same
+for rolling and turning. HullWater's own damping comes from pressure drag,
+which a round hull rolling in its own section barely feels (its faces slide
+past the water).
+
+**The rule.** Eddy damping: on each submerged face, for the part of its motion
+square to the face that comes from the hull turning (v_r = (ω × r) · n), a push
+of ρ A c |v_r| v_r against it, c = 0.5. It never adds drag going ahead. Then
+take `angularDamping` down to near nothing so the water does the damping.
+
+**Why it matters.** In the sea core the boats were fine until a big set came
+through (the wave bank beating into sets, B158, will do the same), then rolled
+from 30° to 88° in one go. With eddy damping their rolls stayed bounded until
+the sea was truly too much. (The sea core's roll periods in a calm: raft 1.1 s,
+coracle 0.5 s, dugout 2.4 s, longship 3.9 s.)
+
+**Warning sign.** How far and how slowly the deck swings: a roll that doesn't
+die before the next wave is the sign the boat is lying wrong to the sea.
+
+**Test.** Heeled 15° and let go in a calm, each boat is back within 5° in 15 s;
+the ship's roll period is over 6 s.
+
+**Task (proposed):** "The water damps the roll: eddies off the hull, not a fixed
+damping". Size S. Retune the kept sailing lines after (the curator's B274 way).
+
+## 4. A sea anchor holds the bow into a storm
+
+**What the player sees.** In a great storm with the sails down, the crew throw
+a cone of sailcloth over the bow on a long line. The ship swings head to the
+sea and rides it, pitching instead of rolling. Without it she falls off
+beam-on and rolls her rail under.
+
+**Today.** The stone anchor holds only where its line reaches the bed. In deep
+water it holds nothing, which is when a storm comes.
+
+**The rule.** A sea anchor (drogue) is the anchor of deep water: the same line
+and hands as the stone anchor (D7: a line a hand pays out and hauls in), but a
+cone that hangs 2 m down where the waves' orbits are small, and pulls
+0.5 ρ C_d A |v| v against the boat's motion through that water, at the bow.
+
+| Boat | Cone (m²) | Pull at a 1 m/s drift |
+|---|---|---|
+| Canoe | 0.5 | 0.3 kN |
+| Longship (sea core) | 1.5 | 1.0 kN |
+| Ship (143 t) | 7 (a 3 m cone) | 4.7 kN, 19 kN at 2 m/s |
+
+C_d 1.3. The ship's gale windage on bare poles is about 0.5 × 1.225 × 17² ×
+120 m² ≈ 21 kN, so a 7 m² cone holds her at a drift of about 2 m/s: right for a
+storm.
+
+**In the sea core,** oars alone could not hold a longship's bow up to a gale (it
+fell off to 100° in 20 s); with the cone out it held within 25° and lived.
+
+**Warning sign.** The roll: a crew that feels her rolling her rail down knows
+to stream it. The line standing taut ahead is the sign it's holding.
+
+**Test.** The ship in a great storm, sails down: beam-on she ships green water;
+with the sea anchor out she lies within 30° of head to sea and ships under
+1 m³ in three minutes.
+
+**Task (proposed):** "A sea anchor for deep water: a cone on the anchor's line
+holds the bow to the sea". Size M. It's built from sailcloth and spars, so it is
+a thing to make (D18).
+
+## 5. One table of which boat lives in which sea
+
+**What it is.** A test that puts every boat in every sea (fresh, strong, gale,
+great storm) lying beam-on, and head to sea, sails down, with what the crew can
+do (bailing, the sea anchor, the ports shut), and writes the table above. It is
+the boats' promise to the player: the canoe is for fair weather, the ship
+lives through a storm handled well and dies in one handled badly. A change
+to the water that moves a cell of the table shows at once.
+
+**Test.** The table, with each cell held: the game's own `QuickRun` with the
+sea core's `Weather` scenario.
+
+**Task (proposed):** "Which boat lives in which sea: one table, held by a test".
+Size S. Needs 1 to 4 for the cells to mean what they say.
+
+## Smaller things the sea core did
+
+- **Holes in solid parts let no water in.** A hole in an outrigger's float or a
+  raft's log doesn't fill the hold.
+- **One strike is one hole.** A new hole within 0.75 m of an old one enlarges it,
+  so running along a reef doesn't make dozens.
+- **The water in a choppy crest still moves in real orbits.** Choppiness shapes
+  the surface; the water's speed stays as big as the wave's height (the game's
+  `SeaWaves.Velocity` already does this).
+- **A sail hand.** For a test, or a boat left to itself: eases the sheet past 15°
+  of heel and moves the crew's weight to windward. Without it every boat in the
+  sea core was knocked flat by a full sail from a standstill.
+
+## What the weather does to the boat, in one place
+
+| Weather | What it does to the boat | Its sign | Where |
+|---|---|---|---|
+| Wind | Drives the sail and heels it; on the hull and rigging, pushes the boat downwind | Wind lines on the water, the sail's lean | Built (`Sail`, windage) |
+| Gusts | Heel suddenly | Dark ruffled patches coming over the water | Built (`Sea.WindAt`); the ruffle is the world's |
+| Wind sea | Rolls and pitches it; slams the bow | The waves' size | Built |
+| Breaking crests | Fill it and knock it down | Foam | 1 |
+| Swell | Lifts it slowly; little harm | Long low waves, often before the wind | Built |
+| Great storm | All of the above at once; sails must come down | The storm's look (the world's) | 4, 5 |
+| Lightning | Strikes the tallest mast (chance, D23) | St Elmo's fire on the mastheads | D23 |
+
+## Order (the user's choice, 2026-11-23)
+
+3 (rolling) first: it changes every boat's numbers and the others are tuned on
+it. Then 2 (the keel), then 1 (breakers), 4 (the sea anchor), and 5 (the table)
+last, to hold them.

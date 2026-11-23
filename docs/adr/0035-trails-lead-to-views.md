@@ -1,4 +1,4 @@
-# D33. Rivers cut gorges, trails lead to views, and rope bridges cross them (2026-11-23)
+# D35. Rivers cut gorges, trails lead to views, and rope bridges cross them (2026-11-23)
 
 **Status:** Proposed (the user, 2026-11-23: "I want to be able to have meaningful roads and paths through the
 islands with meaningful sites ... I want to be able to have a view. Just take an example here: first path winds

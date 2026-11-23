@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Where coins and goods are kept (D23): a purse on a player, the ship's strongbox, the village's chest. A purse goes where you go and half of it is lost when you wash up (as the things in your hands are, B57); the strongbox goes down with the ship and lies in its wreck to be raised; the chest is safe. Moving between them is whole or not at all.
+// Where coins and goods are kept (D25): a purse on a player, the ship's strongbox, the village's chest. A purse goes where you go and half of it is lost when you wash up (as the things in your hands are, B57); the strongbox goes down with the ship and lies in its wreck to be raised; the chest is safe. Moving between them is whole or not at all.
 public enum HoardKind
 {
     Purse,

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// An island laid out on a grid from its shape (D24): heights and grounds at even steps over the square the island reaches across, for the island sheet, the far shape and the counts (land area, highest point, beach length) that the checks and the census read.
+// An island laid out on a grid from its shape (D26): heights and grounds at even steps over the square the island reaches across, for the island sheet, the far shape and the counts (land area, highest point, beach length) that the checks and the census read.
 public sealed class IslandDraft
 {
     public const int MostCells = 241;

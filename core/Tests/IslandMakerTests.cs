@@ -1,4 +1,4 @@
-// The island maker (D24): the same square always makes the same island, every biome's islands have a landing reached from the open sea, a beach is sand you can walk up, and the world's islands are cold toward the ice wall, warm toward the sand coast and stranger the farther from home.
+// The island maker (D26): the same square always makes the same island, every biome's islands have a landing reached from the open sea, a beach is sand you can walk up, and the world's islands are cold toward the ice wall, warm toward the sand coast and stranger the farther from home.
 using NUnit.Framework;
 using UnityEngine;
 

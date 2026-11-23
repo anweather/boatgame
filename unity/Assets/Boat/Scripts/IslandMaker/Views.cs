@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// An island's views (D34): its sights placed on the ground that suits them, each with the vantage it is best seen from, found by line of sight; then how a crew reaches each (a trail, a track or wild), so that the island's first sight has a trail (or a track where no trail can climb), nothing is found by luck alone (a wild sight is seen from somewhere a crew can stand or has a tell that reaches a way or a beach), and every vantage a trail leads to shows something out of reach, a cave in a cliff if nothing else. The same island always gets the same views (D2).
+// An island's views (D36): its sights placed on the ground that suits them, each with the vantage it is best seen from, found by line of sight; then how a crew reaches each (a trail, a track or wild), so that the island's first sight has a trail (or a track where no trail can climb), nothing is found by luck alone (a wild sight is seen from somewhere a crew can stand or has a tell that reaches a way or a beach), and every vantage a trail leads to shows something out of reach, a cave in a cliff if nothing else. The same island always gets the same views (D2).
 public sealed class Vantage
 {
     public VantageKind kind;

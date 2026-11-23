@@ -1,6 +1,6 @@
 # D13. Islands come from the seed, far apart (2026-11-14)
 
-**Status:** Proposed (the generator is built; see "As built"). Its four kinds are set aside by D24 (proposed)
+**Status:** Proposed (the generator is built; see "As built"). Its four kinds are set aside by D26 (proposed)
 
 - **Decision:** the world's seed fixes which islands there are, where, and
   the shape of each (D2): the same sea every time, to be learned and

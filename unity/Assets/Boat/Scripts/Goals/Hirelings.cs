@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Crew for hire (D23): a hireling has a knack (rowing, bailing, fishing, diving, lookout, mending), a day's wage, and is paid up to a time. Wages are owed as the days pass; at a dock they are paid from the strongbox, and a hireling owed more than two days' wages leaves at the next dock. A ship needs more hands than the players are, so the ship is what makes coins matter.
+// Crew for hire (D25): a hireling has a knack (rowing, bailing, fishing, diving, lookout, mending), a day's wage, and is paid up to a time. Wages are owed as the days pass; at a dock they are paid from the strongbox, and a hireling owed more than two days' wages leaves at the next dock. A ship needs more hands than the players are, so the ship is what makes coins matter.
 public enum Knack
 {
     Rows,

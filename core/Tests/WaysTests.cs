@@ -1,4 +1,4 @@
-// Streets, ramps, paths, farmland and island sizes (D28): a way up a steep hill winds rather than climbing straight, keeps to its grade but where it climbs as steps, never fills the sea and never cuts deeper than its cap; farmland is plots of more than one crop with hedges, kept out of a town's clearing; islands come in every size from islets to huge; one great city stands on a sleeping giant; a settled island keeps its landing and the site rules.
+// Streets, ramps, paths, farmland and island sizes (D30): a way up a steep hill winds rather than climbing straight, keeps to its grade but where it climbs as steps, never fills the sea and never cuts deeper than its cap; farmland is plots of more than one crop with hedges, kept out of a town's clearing; islands come in every size from islets to huge; one great city stands on a sleeping giant; a settled island keeps its landing and the site rules.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;

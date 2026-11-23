@@ -1,4 +1,4 @@
-# D23. Goals are asks made of deeds, and coins pay for them (2026-11-23)
+# D25. Goals are asks made of deeds, and coins pay for them (2026-11-23)
 
 **Status:** Accepted by the user, 2026-11-23. The money is **metal coins** in bronze, silver and gold, ten of each to the next (the user, 2026-11-23), not cowrie shells; every sum is counted in bronze (`Coins`). First proposed (the user, 2026-11-23: "Define a set of gameplay primitives and then build goals from these.
 It could be something like a quest - go get me 10 doodads. But then that also means we need some currency or quest

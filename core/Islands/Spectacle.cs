@@ -1,4 +1,4 @@
-// A mock-up of a view (D34): what a crew would see from a sight's vantage, drawn by marching rays over the island's ground (the forest's canopy on wooded ground, the sea beyond, the sky at the sight's hour), with the sight itself sketched on top: a falls, a plume of steam, rock stacks, a tree, an arch, a cave mouth, a glow. A guide to the intent for the game's drawing, not the game's picture.
+// A mock-up of a view (D36): what a crew would see from a sight's vantage, drawn by marching rays over the island's ground (the forest's canopy on wooded ground, the sea beyond, the sky at the sight's hour), with the sight itself sketched on top: a falls, a plume of steam, rock stacks, a tree, an arch, a cave mouth, a glow. A guide to the intent for the game's drawing, not the game's picture.
 using System;
 using System.Collections.Generic;
 using UnityEngine;

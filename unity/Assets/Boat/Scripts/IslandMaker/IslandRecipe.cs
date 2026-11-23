@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// An island's recipe (D24): the handful of numbers the island maker shapes one island from: its biome, landform, size, how long and ragged, how high, how many beaches (one at least) and how wide, how much of the rest of its shore is cliff, its reef. Rolled from the world's seed and the island's square: warmer to the south (the sand coast), colder to the north (the ice wall), stranger the farther from home.
+// An island's recipe (D26): the handful of numbers the island maker shapes one island from: its biome, landform, size, how long and ragged, how high, how many beaches (one at least) and how wide, how much of the rest of its shore is cliff, its reef. Rolled from the world's seed and the island's square: warmer to the south (the sand coast), colder to the north (the ice wall), stranger the farther from home.
 public enum ReefKind
 {
     None,

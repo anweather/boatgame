@@ -1,4 +1,4 @@
-// The island tool's views (D34): islands of several biomes drawn from above with their sights, the vantages they are seen from and the lines of sight, and the counts over many islands.
+// The island tool's views (D36): islands of several biomes drawn from above with their sights, the vantages they are seen from and the lines of sight, and the counts over many islands.
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,4 +1,4 @@
-# D24. Islands are made from recipes and biomes, and every island has a beach (2026-11-23)
+# D26. Islands are made from recipes and biomes, and every island has a beach (2026-11-23)
 
 **Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "start building an island generator, based on parameters for the
 island. Each island's biome can be unique, and even esoteric / bizarre, as long as it has at least one beach. We
@@ -24,7 +24,7 @@ had some initial theme rules, but I'd like to throw those out.")
     its islands into PNG sheets so they're judged without Unity.
 - **Why:** the user wants every island a new place, strange ones included; D13's kinds made a tropical sea of
   four looks. A ladder of biomes is also a ladder of play (Valheim): each gives goods the others lack, so stalls
-  make routes (D23).
+  make routes (D25).
 - **Reopen if:** the strange biomes read as random rather than as places (then fewer, each richer); a biome can't
   be drawn well from a height map (caves, arches, floating things need ground that isn't one); the landing check
   makes islands look alike.

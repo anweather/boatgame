@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What makes an island fit to play (D24): at least one landing, a beach a boat can come in to straight from the open sea, with nothing shoaler than a boat's draft on the way until the last stretch; some land; no land running off its own grid. The island maker rolls again until a recipe passes, so every island in the world has its beach.
+// What makes an island fit to play (D26): at least one landing, a beach a boat can come in to straight from the open sea, with nothing shoaler than a boat's draft on the way until the last stretch; some land; no land running off its own grid. The island maker rolls again until a recipe passes, so every island in the world has its beach.
 public sealed class Landing
 {
     public float bearing, arc;

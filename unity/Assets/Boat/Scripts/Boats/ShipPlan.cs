@@ -534,6 +534,8 @@ public static class ShipPlan
     public const int PlaneStrips = 14;
     public const float BallastLower = 0f, PortLeak = 1f, MastHolds = 1f;
     public const float SailLean = 0.55f, PortRise = 1.4f;
+    public static readonly float[] PlannedKnots = { 9.4f, 8.8f, 7.6f };
+    public const float PlannedWithin = 0.05f;
     public const bool PortsShutThemselves = true;
 
     public static IEnumerable<Vector3> PortSills()

@@ -1,4 +1,4 @@
-# D29. Biomes are balanced over the world (2026-11-23)
+# D31. Biomes are balanced over the world (2026-11-23)
 
 **Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "Yep, rebalance next.")
 

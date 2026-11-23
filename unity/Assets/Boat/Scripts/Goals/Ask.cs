@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// An ask (D23): what someone wants done, made of steps that each count one kind of deed (what, where, how many), taken in order or in any order, by a time or not, and what it pays. "Bring me ten bundles of flax" is one step, Gave flax x10 at the asker's island; "take this parcel to the forest island" is Got parcel here, then Gave parcel there.
+// An ask (D25): what someone wants done, made of steps that each count one kind of deed (what, where, how many), taken in order or in any order, by a time or not, and what it pays. "Bring me ten bundles of flax" is one step, Gave flax x10 at the asker's island; "take this parcel to the forest island" is Got parcel here, then Gave parcel there.
 public enum AskState
 {
     Offered,

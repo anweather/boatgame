@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What an island is made of and what lives on it (the islandmaker module, D24): its climate, how strange it is, the names and colours of its eight grounds, the landforms it likes, and what grows, roams and can be taken there. Every biome names a beach ground: every island has at least one beach.
+// What an island is made of and what lives on it (the islandmaker module, D26): its climate, how strange it is, the names and colours of its eight grounds, the landforms it likes, and what grows, roams and can be taken there. Every biome names a beach ground: every island has at least one beach.
 public enum IslandGround
 {
     Deep,

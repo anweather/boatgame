@@ -1,4 +1,4 @@
-// The island tool (D24): `census` counts the islands the world holds today and could hold, `sheet` draws generated islands seen from above into a PNG, `world` draws the island maker's whole world map.
+// The island tool (D26): `census` counts the islands the world holds today and could hold, `sheet` draws generated islands seen from above into a PNG, `world` draws the island maker's whole world map.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -163,7 +163,7 @@ public static class Program
         Console.WriteLine("scales: " + string.Join(", ", scales.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")) + $"; land from {lands.Min() / 1e4f:0.##} ha to {lands.Max() / 1e4f:0} ha, median {lands.OrderBy(x => x).ElementAt(lands.Count / 2) / 1e4f:0.#} ha");
         Console.WriteLine("landforms: " + string.Join(", ", forms.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {k.Value}")));
         Console.WriteLine();
-        Console.WriteLine("# Sites (D26)");
+        Console.WriteLine("# Sites (D28)");
         Console.WriteLine("sizes: " + string.Join(", ", sizes.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")) + $" (land under {SiteRules.TinyLand / 1e4f:0.#} ha tiny, {SiteRules.SmallLand / 1e4f:0.#} small, {SiteRules.MediumLand / 1e4f:0.#} medium)");
         Console.WriteLine("profiles: " + string.Join(", ", profiles.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")));
         Console.WriteLine($"an island: {points / (float)islands:0.0} points, {minors / (float)islands:0.0} minor and {majors / (float)islands:0.0} major sites; islands breaking a site rule: {faulty}");
@@ -176,7 +176,7 @@ public static class Program
         var nearest = greatAt.Select(a => greatAt.Where(b => b != a).Min(b => World.Distance(WorldSites.Middle(a), WorldSites.Middle(b))) / 1000f).OrderBy(x => x).ToList();
         Console.WriteLine($"great sites in neighbouring squares: {touching}; great site to its nearest great site: least {nearest[0]:0.0} km, median {nearest[nearest.Count / 2]:0.0} km");
         Console.WriteLine();
-        Console.WriteLine("# The great cities and their sea lanes (D27)");
+        Console.WriteLine("# The great cities and their sea lanes (D29)");
         foreach (var c in ws.cities)
         {
             var shape = IslandMaker.For(seed, c.x, c.y);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Streets, ramps and paths cut into an island (D28). A way is found across the ground by the cheapest route, where cost grows hard with any grade steeper than the way allows, so a way up a steep hill winds and switches back the way a path walked for centuries does, and every turn costs, so its switchbacks are long legs and not a saw; the route is rounded into curves, its levels kept to its grade, and it is cut into the ground and banked up where it runs above it, the banks the wider the deeper the cut or the higher the fill. No cut is deeper than 3 m nor fill higher than 2.5 m: where the grade can't be kept the way climbs as steps (counted in `steps`). The sea is never filled.
+// Streets, ramps and paths cut into an island (D30). A way is found across the ground by the cheapest route, where cost grows hard with any grade steeper than the way allows, so a way up a steep hill winds and switches back the way a path walked for centuries does, and every turn costs, so its switchbacks are long legs and not a saw; the route is rounded into curves, its levels kept to its grade, and it is cut into the ground and banked up where it runs above it, the banks the wider the deeper the cut or the higher the fill. No cut is deeper than 3 m nor fill higher than 2.5 m: where the grade can't be kept the way climbs as steps (counted in `steps`). The sea is never filled.
 public enum WayKind
 {
     Path,

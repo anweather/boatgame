@@ -1,4 +1,4 @@
-// An island's sites (D26): across the world's squares and every biome, no island has two great sites, majors stay within what its size allows, minors within their range, sites keep clear of each other, and every island has a draw worth the trip; the same island always gets the same sites; a city has its four quarters.
+// An island's sites (D28): across the world's squares and every biome, no island has two great sites, majors stay within what its size allows, minors within their range, sites keep clear of each other, and every island has a draw worth the trip; the same island always gets the same sites; a city has its four quarters.
 using System.Collections.Generic;
 using NUnit.Framework;
 

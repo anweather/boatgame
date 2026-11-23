@@ -1,4 +1,4 @@
-# D30. The world atlas is a chart in a browser (2026-11-23)
+# D32. The world atlas is a chart in a browser (2026-11-23)
 
 **Status:** Proposed (the user, 2026-11-23: "let's see what it would take to get a medium fidelity html version of
 the generated world map")
@@ -17,5 +17,5 @@ the generated world map")
   the data's lines drawn over it; the hand-made home, wreck and forest islands are drawn from their heights alone.
 - **Next, for high fidelity:** pictures in tiles at two or three levels (as a slippy map), the sea's depth and the
   lanes' routes round the land, the weather and the storms from the seed at the slider's hour, and the chart the
-  players draw (D23's charted share) laid over the true one.
+  players draw (D25's charted share) laid over the true one.
 - **Built by:** `core/Islands/Atlas.cs`, `tools/atlas/index.html`.

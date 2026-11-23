@@ -1,4 +1,4 @@
-// A deed (D23): one plain fact the game reports about what the crew did — got something, gave it, reached a place, sighted or charted an island, caught a fish, raised something from the bottom, hunted, escaped, rode out a storm, sounded a depth. Asks are made of steps that count deeds; nothing in the goals module reaches into the game, the game only tells it deeds.
+// A deed (D25): one plain fact the game reports about what the crew did — got something, gave it, reached a place, sighted or charted an island, caught a fish, raised something from the bottom, hunted, escaped, rode out a storm, sounded a depth. Asks are made of steps that count deeds; nothing in the goals module reaches into the game, the game only tells it deeds.
 public enum DeedKind
 {
     Got,

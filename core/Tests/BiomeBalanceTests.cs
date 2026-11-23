@@ -1,4 +1,4 @@
-// The biomes' balance over the world (D29): every biome holds within half and twice its share of the world's islands, and the islands nearest home are ordinary ones (strangeness low).
+// The biomes' balance over the world (D31): every biome holds within half and twice its share of the world's islands, and the islands nearest home are ordinary ones (strangeness low).
 using System.Collections.Generic;
 using NUnit.Framework;
 

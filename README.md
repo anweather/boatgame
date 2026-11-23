@@ -26,6 +26,9 @@ not built.
 | `docs/HANDOFF.md` | Where the work stands now |
 | `docs/PROTOTYPES.md` | What to prototype, in what order, and what each one answers |
 | `docs/paper/` | Rules for the three paper prototypes, ready to play |
+| `docs/design/water-and-boats.md` | How the sea and the boats work: the model, the numbers, what each boat does |
+| `rules/` | The sea and the boats as data (`sea.json`, `boats.json`) |
+| `core/` | The engine-free C# core (`Sea`), its tests and a scenario runner |
 | `docs/DECISIONS.md` | Decisions (ADRs in `docs/adr/`) |
 | `docs/GLOSSARY.md` | The words we use |
 | `unity/CLAUDE.md` | The Unity project's map: where things are, and the topic files in `unity/docs/` |

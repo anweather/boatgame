@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The kinds of ask (D23): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
+// The kinds of ask (D25): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
 public interface IAskWorld
 {
     IReadOnlyList<int> Near(int place, int most);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where an island's sites go and how many it has (D26). An island's size (its land) and a seeded draw make it barren (a handful of minor sites), an outpost (a major site or more, and minor sites) or a destination (one great site, majors and minors); the sites suited to its biome and strangeness are tried in a seeded order and each is put on the ground it needs, clear of the others. Every island has a draw, its reason to exist: the great site, else the first major, else its best minor. The rules (SiteRules) are checked on every island the tool and the tests make.
+// Where an island's sites go and how many it has (D28). An island's size (its land) and a seeded draw make it barren (a handful of minor sites), an outpost (a major site or more, and minor sites) or a destination (one great site, majors and minors); the sites suited to its biome and strangeness are tried in a seeded order and each is put on the ground it needs, clear of the others. Every island has a draw, its reason to exist: the great site, else the first major, else its best minor. The rules (SiteRules) are checked on every island the tool and the tests make.
 public enum IslandProfile
 {
     Barren,

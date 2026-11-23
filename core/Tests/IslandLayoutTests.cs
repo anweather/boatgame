@@ -1,4 +1,4 @@
-// The seascapes (D31): open ocean, scattered seas and archipelagos hold their shares of the sea; archipelagos hold most of the islands in clusters of three to seven; no two islands' land comes within 250 m of each other or of the hand-made islands; home's neighbours are scattered seas; every island has a landing; and the open ocean is the emptiest from the deck, the archipelagos the fullest.
+// The seascapes (D33): open ocean, scattered seas and archipelagos hold their shares of the sea; archipelagos hold most of the islands in clusters of three to seven; no two islands' land comes within 250 m of each other or of the hand-made islands; home's neighbours are scattered seas; every island has a landing; and the open ocean is the emptiest from the deck, the archipelagos the fullest.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;

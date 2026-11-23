@@ -1,4 +1,4 @@
-# D34. Views: sights, the places to see them from, the ways to reach them, and their tells (2026-11-23)
+# D36. Views: sights, the places to see them from, the ways to reach them, and their tells (2026-11-23)
 
 **Status:** Proposed (the user, 2026-11-23: more scenic views, themed by biome and strange on strange islands; not all
 on trails; discovery in the jungle, sights often seen first from far off; views that show you something else.)

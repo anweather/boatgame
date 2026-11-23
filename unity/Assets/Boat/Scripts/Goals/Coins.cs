@@ -1,4 +1,4 @@
-// The money (D23): metal coins minted by the great cities, bronze, silver and gold, ten of each to one of the next. Every price and every hoard is counted in bronze; Say puts a sum in the coins a hand would count out.
+// The money (D25): metal coins minted by the great cities, bronze, silver and gold, ten of each to one of the next. Every price and every hoard is counted in bronze; Say puts a sum in the coins a hand would count out.
 public static class Coins
 {
     public const int Bronze = 1, Silver = 10, Gold = 100;

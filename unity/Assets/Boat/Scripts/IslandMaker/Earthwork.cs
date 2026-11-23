@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// How a great site shapes its island's ground (D27, D32): a city levels its land in terraces stepping up toward the hills that stay round it, and dredges a harbour off its shore and a channel out through any reef, so the ship can come to its quay; a castle stands its land up into a flat-topped crag; a tower raises a knoll; a temple, a labyrinth or a library lays a level platform. Each is a change to the height at a point, applied after the island's own shape, so the ground, the checks and the drawing all see the same island.
+// How a great site shapes its island's ground (D29, D34): a city levels its land in terraces stepping up toward the hills that stay round it, and dredges a harbour off its shore and a channel out through any reef, so the ship can come to its quay; a castle stands its land up into a flat-topped crag; a tower raises a knoll; a temple, a labyrinth or a library lays a level platform. Each is a change to the height at a point, applied after the island's own shape, so the ground, the checks and the drawing all see the same island.
 public enum EarthworkKind
 {
     Level,

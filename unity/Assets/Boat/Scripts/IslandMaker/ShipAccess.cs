@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where the ship can lie off an island (D32). The ship draws 2.9 m and turns in about 115 m (ADR 0021), so she anchors where the water is 4.5 m deep with that much room round her to swing, come in from the open sea along a landing's bearing with that depth all the way, and her crew rows the rest; where 4.5 m of water comes within 40 m of a landing she can lie close in (a deep landing), and where that is a great city's dredged harbour she lies alongside its quay. An island with no anchorage within a long row is for small boats only.
+// Where the ship can lie off an island (D34). The ship draws 2.9 m and turns in about 115 m (ADR 0021), so she anchors where the water is 4.5 m deep with that much room round her to swing, come in from the open sea along a landing's bearing with that depth all the way, and her crew rows the rest; where 4.5 m of water comes within 40 m of a landing she can lie close in (a deep landing), and where that is a great city's dredged harbour she lies alongside its quay. An island with no anchorage within a long row is for small boats only.
 public sealed class Anchorage
 {
     public Vector2 at, landing;

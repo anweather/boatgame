@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Farmland laid over an island's gentle ground (D28): round a farmstead or a market town, plots of a few tens of metres, set at a slant to each other and bent a little so no two rows line up, each its own crop (wheat, barley, green crop, ploughed earth, hay, flax), with a hedgerow along every edge. The patch's edge is ragged, and fields stop where the ground grows steep or turns to beach.
+// Farmland laid over an island's gentle ground (D30): round a farmstead or a market town, plots of a few tens of metres, set at a slant to each other and bent a little so no two rows line up, each its own crop (wheat, barley, green crop, ploughed earth, hay, flax), with a hedgerow along every edge. The patch's edge is ragged, and fields stop where the ground grows steep or turns to beach.
 public sealed class FieldPatch
 {
     public const float SteepestField = 0.3f, HedgeWidth = 1.4f;

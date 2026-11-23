@@ -1,4 +1,4 @@
-# D26. Every island has sites in three tiers, and a reason to go there (2026-11-23)
+# D28. Every island has sites in three tiers, and a reason to go there (2026-11-23)
 
 **Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "each island needs to have a reason to be there and a reason for
 existing ... categorize things in different ... tiers of sites ... major, minor, and great ... at most one great

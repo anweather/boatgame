@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How a square's biome is chosen (D29). Each biome's fit to the square's warmth, wetness and strangeness is sharpened, so climate decides where a biome lives, and then scaled by a balance worked out once for the world: over every square's climate, the balances are adjusted a few rounds until each biome's expected part of the world is its share (ordinary biomes a little more, the bizarre a little less). One biome is then drawn by the seed (D2). So no biome whose climate is the sea's middle takes the sea, and every biome still lives where its climate is.
+// How a square's biome is chosen (D31). Each biome's fit to the square's warmth, wetness and strangeness is sharpened, so climate decides where a biome lives, and then scaled by a balance worked out once for the world: over every square's climate, the balances are adjusted a few rounds until each biome's expected part of the world is its share (ordinary biomes a little more, the bizarre a little less). One biome is then drawn by the seed (D2). So no biome whose climate is the sea's middle takes the sea, and every biome still lives where its climate is.
 public static class BiomeChoice
 {
     public const float Sharp = 12f;

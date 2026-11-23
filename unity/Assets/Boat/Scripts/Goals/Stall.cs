@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// A place's stall (D23): what it pays for a good and what it asks. What the island has is cheap there and what it lacks is dear, each island's leaning fixed by the seed (D2); every unit sold to it lowers what it pays for the next by a twentieth, and the glut wears off over days, so a hold full of one thing is worth less than a mixed one, and carrying goods to where they are wanted is the trade.
+// A place's stall (D25): what it pays for a good and what it asks. What the island has is cheap there and what it lacks is dear, each island's leaning fixed by the seed (D2); every unit sold to it lowers what it pays for the next by a twentieth, and the glut wears off over days, so a hold full of one thing is worth less than a mixed one, and carrying goods to where they are wanted is the trade.
 public sealed class Stall
 {
     public const float Plenty = 0.6f, Wanted = 1.5f, Margin = 0.25f, GlutStep = 0.05f, GlutLeftAfterADay = 0.5f, Day = 86400f;

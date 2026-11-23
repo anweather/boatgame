@@ -1,4 +1,4 @@
-// The world atlas (D30): every island of a world rendered once from above, its deep water clear, packed into a few picture sheets, with one line of data an island (where it is, its biome and size, its sites, ways, cave mouths and landings) and a first line for the world (its size, the great cities, the sea lanes and their traders' timetables), for the HTML chart in tools/atlas/.
+// The world atlas (D32): every island of a world rendered once from above, its deep water clear, packed into a few picture sheets, with one line of data an island (where it is, its biome and size, its sites, ways, cave mouths and landings) and a first line for the world (its size, the great cities, the sea lanes and their traders' timetables), for the HTML chart in tools/atlas/.
 using System;
 using System.Collections.Generic;
 using System.Globalization;

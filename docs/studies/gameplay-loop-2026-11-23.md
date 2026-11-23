@@ -10,17 +10,17 @@ those out. Also we can revisit the no combat. Be creative and don't worry about 
 
 What was built in this session (no Unity; all in the core, `dotnet test core`):
 
-- **The goals module** (`unity/Assets/Boat/Scripts/Goals/`, D23): deeds, asks of twelve kinds, the day's board
+- **The goals module** (`unity/Assets/Boat/Scripts/Goals/`, D25): deeds, asks of twelve kinds, the day's board
   at a place, rewards, cowries and the three places they are kept, a stall with prices, hired crew and wages.
   11 tests in `core/Tests/GoalsTests.cs`.
-- **The island maker** (`unity/Assets/Boat/Scripts/IslandMaker/`, D24): 20 biomes from ordinary to bizarre, a
+- **The island maker** (`unity/Assets/Boat/Scripts/IslandMaker/`, D26): 20 biomes from ordinary to bizarre, a
   recipe rolled from a square, a shape (eight landforms), a check that every island has a landing. 6 tests in
   `core/Tests/IslandMakerTests.cs`.
 - **The island tool** (`core/Islands`, `dotnet run --project core/Islands -- <command>`): `census` (how many
   islands fit), `sheet` (islands drawn from above into a PNG), `world` (the whole map, a dot an island),
   `asks` (home's board for some days), `faults` (why recipes fail the check).
-- Three proposed decisions: **D23** (goals are asks made of deeds; cowries), **D24** (islands from a maker of
-  recipes and biomes, each with a beach; D13's four kinds and the village themes set aside), **D25** (combat
+- Three proposed decisions: **D25** (goals are asks made of deeds; cowries), **D26** (islands from a maker of
+  recipes and biomes, each with a beach; D13's four kinds and the village themes set aside), **D27** (combat
   reopened: what's on the table).
 
 Nothing here is wired into the game yet. Each module only uses `world` (the seed and the world's size), so wiring
@@ -76,7 +76,7 @@ the goals module counts them. That is the whole coupling: the sea never knows an
 | Charted | (new: charts) | a stretch of a shore is traced onto a chart; counted in hundredths of the shore |
 | Caught | (new: fishing) | a fish comes aboard |
 | Raised | (new: diving) | a thing comes up from the bottom to the surface |
-| Hunted | (new: creatures, D25) | a creature is driven off or taken |
+| Hunted | (new: creatures, D27) | a creature is driven off or taken |
 | Escaped | (new: creatures) | a creature hunting you gives up |
 | Weathered | sky | a crew at sea while a storm's heart passes over |
 | Sounded | boats (lead line) | the lead touches bottom at a marked place |
@@ -107,7 +107,7 @@ boards):
 | chart | "Draw me its shore." | Charted 50 or 100 → Gave chart here | charting; pays chart copies to sell |
 | catch | "We feast tomorrow. 4 tuna, fresh." | Caught → Gave here, within a day | fishing; spoilage |
 | raise | "My grandfather's longship went down off that island. Bring up its anchor." | Raised there → Gave here | diving |
-| hunt | "The wolf on that island has taken two of ours. Drive it off." | Hunted there → Reached here | D25 |
+| hunt | "The wolf on that island has taken two of ours. Drive it off." | Hunted there → Reached here | D27 |
 | race | "My boat is faster than yours. There and back by sundown." | Reached there → Reached here, by a time | sailing well |
 | supply | "The hermit out there is out of water again." | Gave fresh water ×n there | standing; a regular run |
 | sound | "Is the gap in its reef deep enough for a ship?" | Sounded ×3 there → Reached here | the lead line; pays well, the ship needs it |
@@ -204,9 +204,9 @@ a hireling costs 2 to 7 a day; a pearl is 40, ambergris 120.
 - **Fishing fleets** that are themselves a sign of fish.
 - **Rivals** for races; the boat that asks you to race is at the dock the next day.
 - **A ghost ship** seen only in fog, on a fixed night; follow it and it leads to a wreck.
-- Whether any of them can harm you is D25.
+- Whether any of them can harm you is D27.
 
-### Creatures (D25)
+### Creatures (D27)
 
 - **That hunt us:** each biome lists them: salt-water crocodile (mangrove), wolf (pine fells), white bear (ice),
   tiger (bamboo), spore stalker (mushroom wood), glass scorpion (glass dunes), and the sleeping giant if woken.
@@ -226,7 +226,7 @@ a hireling costs 2 to 7 a day; a pearl is 40, ambergris 120.
 
 ## 6. Combat, revisited
 
-See D25 for the options. In short: **(A)** none, as D5; **(B)** creatures only: you can be hunted and you can
+See D27 for the options. In short: **(A)** none, as D5; **(B)** creatures only: you can be hunted and you can
 hunt, with held tools, and the worst a creature does is put you in the water or send you to wash up; **(C)** B and
 boats against boats (ram, board, take a strongbox), no killing: a crew that's beaten washes up. My recommendation
 is **B** now, C later if races and smugglers make you want it.
@@ -264,7 +264,7 @@ shown in a speech bubble or spoken).
 4. A landing on red sand. A lodestone in hand, heavy.
 5. Home: the village shipwright turns it over; next morning a compass sits on the ship's wheel.
 
-**E. Hunted on the Mushroom wood (D25 option B).**
+**E. Hunted on the Mushroom wood (D27 option B).**
 1. Dusk; the cap forest begins to glow. Something large moves between the stems, also glowing.
 2. It stops when you stop. Spores drift toward you: the warning (it hunts by scent, downwind).
 3. A friend shouts from the beach, holding up a torch; the stalker turns from the light.
@@ -384,13 +384,13 @@ grounds, plants from its growth list. The village and the home island stay hand-
 4. **Charting's Sighted and Charted deeds** (the far field already knows when an island is seen).
 5. **Stalls at a second village** (the forest island has none; a new people on a Palm isle near home).
 6. **Archipelagos** as a layout to try (census first).
-7. **D25's answer**, then creatures.
+7. **D27's answer**, then creatures.
 8. **Diving and wrecks.**
 
-## 11. Sites: a reason for every island (added 2026-11-23, D26)
+## 11. Sites: a reason for every island (added 2026-11-23, D28)
 
 The user's follow-up: every island needs a reason to exist. Each island now gets **sites** in three tiers (minor 1
-point, major 4, great 12), placed on the ground each needs, by rules in D26: at most one great site, majors by size
+point, major 4, great 12), placed on the ground each needs, by rules in D28: at most one great site, majors by size
 (1 to 3), 5 to 10 minors (3 to 5 on a barren island), and a **draw** that is a real discovery.
 
 Over today's 518 squares (`census 1`): 56 tiny, 208 small, 199 medium and 55 large islands; 128 barren, 219
@@ -413,7 +413,7 @@ guild, a festival ground that fills on fixed days. Rules to try next: no two gre
 the great site shapes the ground (a city levels its land, a castle sits on a crag); sites feed the asks (a village
 offers a board, a library sells charts, a lighthouse is a beacon to keep lit).
 
-## 12. Great sites over the world, five cities, and ground shaped for its site (added 2026-11-23, D27)
+## 12. Great sites over the world, five cities, and ground shaped for its site (added 2026-11-23, D29)
 
 The user's follow-up: no great sites on neighbouring islands; five great cities spread evenly, with people
 travelling between them; great sites shaping their islands; and caves that meet the height map with no gap.
@@ -451,10 +451,10 @@ their own meshes hung from the throat; a cave network's 2 to 4 mouths are its wa
 mouth.
 
 **Next:** lanes that go round islands and reefs; traders that stop at islands on the way and carry real goods
-(a stall that moves, D23); asks that send you along a lane; the cities' own asks and news; the cave's inside as a
+(a stall that moves, D25); asks that send you along a lane; the cities' own asks and news; the cave's inside as a
 graph of rooms from the site's room and level counts.
 
-## 13. Islands shaped by their people, a pastoral island, and every size (added 2026-11-23, D28)
+## 13. Islands shaped by their people, a pastoral island, and every size (added 2026-11-23, D30)
 
 The user's follow-up: keep the giant city; streets, ramps and paths; reshaping that feels organic, "like someone
 worked hard to cut this island into a place where cities can be"; a pastoral island of rolling grass hills and
@@ -491,7 +491,7 @@ island (40 km), a huge smoking cone (51 km) and a whalefall crescent (89 km), jo
 the sea); a castle's approach can still cut a short trench through its crag's rim; a tower on a mesa climbs mostly
 by stairs.
 
-## 14. Biomes balanced, and the world as a chart (added 2026-11-23, D29, D30)
+## 14. Biomes balanced, and the world as a chart (added 2026-11-23, D31, D32)
 
 **Balanced biomes.** The biome of a square is now drawn by weight (its climate fit to the 12th power, times a
 balance worked out for the world so each biome holds its share). On seed 1 every biome holds 17 to 36 islands
@@ -502,7 +502,7 @@ giant fewest; the nearest green downs 12 km from home.
 page in `tools/atlas/` pans, zooms and wraps east to west, shows great sites, the five cities, their sea lanes and
 traders moving with a day slider, and a card for each island with its draw and every site.
 
-## 15. A trail to a view: the gorge, the falls and the rope bridge (added 2026-11-23, D33)
+## 15. A trail to a view: the gorge, the falls and the rope bridge (added 2026-11-23, D35)
 
 The user's example, built: a trail winds through the jungle to a cliff edge, walks the gorge's rim, crosses a rope
 bridge, and from the bridge the falls come down from above you to the river twice as far below. On the left of each
@@ -511,7 +511,7 @@ rim orange); on the right, the gorge cut along the river with the two lines of s
 
 ![Three gorges](gameplay-loop-2026-11-23/gorge.png)
 
-## 16. Views: sights, the places to see them from, and the ways to reach them (added 2026-11-23, D34 proposed)
+## 16. Views: sights, the places to see them from, and the ways to reach them (added 2026-11-23, D36 proposed)
 
 The user: the bridge is one example. Make more views that inspire, themed by biome (and strange on the strange
 islands); not every one on a trail; some found in the jungle, often seen first from far off; and views that show you
@@ -568,7 +568,7 @@ Each line: the sight, from where you see it, and its tell. The strange islands g
 - A lone tree on the skyline: the island's mark from the sea.
 
 **Cloud jungle**
-- The gorge, the falls and the rope bridge (D33).
+- The gorge, the falls and the rope bridge (D35).
 - From the bridge, a cave mouth in the gorge's wall with no way down (wild; rule 3).
 - A stair of falls: pool after pool down a slope; the tell is the roar.
 - A temple swallowed by a fig tree, seen from above out of the canopy (from a climbed tree).

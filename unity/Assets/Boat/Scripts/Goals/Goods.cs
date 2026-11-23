@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The goods there are (D23): what each is worth in coins where it is common, its weight, whether it spoils and in how many game hours (a fish rots in a day unless salted, and the village salts it), and whether it is a fish, a beast's or a thing raised from the bottom. A good not listed is worth its default; a biome's goods (Biomes) name what an island has.
+// The goods there are (D25): what each is worth in coins where it is common, its weight, whether it spoils and in how many game hours (a fish rots in a day unless salted, and the village salts it), and whether it is a fish, a beast's or a thing raised from the bottom. A good not listed is worth its default; a biome's goods (Biomes) name what an island has.
 public sealed class GoodKind
 {
     public string id;
