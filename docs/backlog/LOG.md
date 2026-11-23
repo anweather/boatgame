@@ -10147,3 +10147,9 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   weariness and sinking set by `WashUp`, a carried thing in each hand and the mast's holder's eyes, the castaway's
   start): their own task.
 - Layers: the batch's.
+
+## The Mac's batch 7, the curator's ruling (2026-11-23)
+- R13, R14, R12, R10 accepted. `tools/modules.txt` as the Mac changed it stands (Settings, Sounds and Crews in the world's module, SettingsApplied in the menu's). `tools/modules-known.txt` made again: 187 reaches down to 154.
+- Accepted though it changes behaviour: after a joiner leaves, a clock speed it asked for while joined takes effect (a debug key).
+- Left over: the land's 10 reaches to the player and the save's to the pace settings (R16); R12's second item (the land registering where its sounds are) waits on B272.
+

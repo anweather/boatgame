@@ -1,22 +1,8 @@
 # The reaches across tools/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,
 # with its uses and the two modules. The lint fails a reach not listed here; one taken out of the code lowers the count
 # the lint prints. Moved only by the curator's commit (R01, D22). Made by node tools/modules.mjs --known.
-Scripts/Boats/Boat.cs type:Helm  1  boats>player
-Scripts/Boats/Boat.cs type:Hurry  5  boats>player
-Scripts/Boats/Boat.cs type:Maker  1  boats>sound
 Scripts/Boats/Boat.cs type:NetBoat  2  boats>net
-Scripts/Boats/Boat.cs type:NetSailor  1  boats>net
-Scripts/Boats/Boat.cs type:Noise  4  boats>sound
-Scripts/Boats/Boat.cs type:Rest  2  boats>player
-Scripts/Boats/Boat.cs type:Sailor  1  boats>player
-Scripts/Boats/Boat.cs type:ThirdPerson  1  boats>player
-Scripts/Boats/Boat.cs type:Voices  1  boats>sound
-Scripts/Boats/CrewStub.cs type:Rest  1  boats>player
-Scripts/Boats/Handle.cs type:Sailor  1  boats>player
 Scripts/Boats/OwnRafts.cs type:NetBoat  1  boats>net
-Scripts/Boats/OwnRafts.cs type:NetSailor  4  boats>net
-Scripts/Boats/OwnRafts.cs type:Sailor  2  boats>player
-Scripts/Boats/SailSeeThrough.cs type:Sailor  2  boats>player
 Scripts/Land/CanoeYard.cs type:Boat  4  land>boats
 Scripts/Land/CanoeYard.cs type:BoatDesign  2  land>boats
 Scripts/Land/CanoeYard.cs type:HullPlan  1  land>boats
@@ -27,14 +13,8 @@ Scripts/Land/Castaway.cs type:NetBoat  1  land>net
 Scripts/Land/Castaway.cs type:NetSailor  1  land>net
 Scripts/Land/Castaway.cs type:NetWorld  3  land>net
 Scripts/Land/Castaway.cs type:Sailor  16  land>player
-Scripts/Land/DockBell.cs type:Maker  2  land>sound
 Scripts/Land/DockBell.cs type:NetWorld  4  land>net
-Scripts/Land/DockBell.cs type:Noise  10  land>sound
 Scripts/Land/DockBell.cs type:OwnRafts  2  land>boats
-Scripts/Land/DockBell.cs type:Sailor  1  land>player
-Scripts/Land/DockBell.cs type:Voices  1  land>sound
-Scripts/Land/Footprints.cs type:NetSailor  1  land>net
-Scripts/Land/Footprints.cs type:Sailor  1  land>player
 Scripts/Land/Loom.cs type:SailCloth  1  land>boats
 Scripts/Land/Loose.cs type:Boat  2  land>boats
 Scripts/Land/Loose.cs type:SailCloth  5  land>boats
@@ -51,10 +31,7 @@ Scripts/Land/Sandcastles.cs type:NetSailor  1  land>net
 Scripts/Land/Sandcastles.cs type:NetWorld  3  land>net
 Scripts/Land/Sandcastles.cs type:Sailor  7  land>player
 Scripts/Land/SandPatch.cs type:Boat  4  land>boats
-Scripts/Land/SandPatch.cs type:NetSailor  1  land>net
-Scripts/Land/SandPatch.cs type:Sailor  2  land>player
 Scripts/Land/Tow.cs type:Boat  1  land>boats
-Scripts/Land/Tow.cs type:Sailor  1  land>player
 Scripts/Land/Village.cs type:OwnRaftPlan  10  land>boats
 Scripts/Land/VillageMast.cs type:Boat  3  land>boats
 Scripts/Land/VillageMast.cs type:NetSailor  2  land>net
@@ -65,11 +42,7 @@ Scripts/Land/WashUp.cs type:NetSailor  1  land>net
 Scripts/Land/WashUp.cs type:NetWorld  2  land>net
 Scripts/Land/WashUp.cs type:Sailor  2  land>player
 Scripts/Land/WorldDeeds.cs type:NetWorld  2  land>net
-Scripts/Land/WorldSwitch.cs type:Maker  3  land>sound
 Scripts/Land/WorldSwitch.cs type:NetWorld  4  land>net
-Scripts/Land/WorldSwitch.cs type:Noise  14  land>sound
-Scripts/Land/WorldSwitch.cs type:Sailor  1  land>player
-Scripts/Land/WorldSwitch.cs type:Voices  1  land>sound
 Scripts/Life/Fish.cs type:Sailor  1  life>player
 Scripts/Look/BirdShape.cs type:BirdKind  4  look>life
 Scripts/Look/FishShape.cs type:FishKind  3  look>life
@@ -77,7 +50,7 @@ Scripts/Look/Paint.cs type:DockDeck  1  look>land
 Scripts/Look/RobotBody.cs type:Arms  3  look>player
 Scripts/Look/RobotBody.cs type:Boat  1  look>boats
 Scripts/Look/RobotBody.cs type:Hurry  1  look>player
-Scripts/Look/RobotBody.cs type:Rest  13  look>player
+Scripts/Look/RobotBody.cs type:Rest  14  look>player
 Scripts/Net/NetSession.cs type:FrameMeter  1  net>measure
 Scripts/Net/NetSession.cs type:HelmHud  1  net>menu
 Scripts/Net/NetSession.cs type:NetAshoreHandsTest  1  net>measure
@@ -103,16 +76,12 @@ Scripts/Net/NetSession.cs type:NetTorchTest  1  net>measure
 Scripts/Net/NetSession.cs type:NetWashUpTest  1  net>measure
 Scripts/Net/NetSession.cs type:PauseMenu  1  net>menu
 Scripts/Net/NetSession.cs type:Probe  1  net>measure
-Scripts/Net/NetVoice.cs type:Settings  3  net>menu
 Scripts/Net/NetVoice.cs type:VoiceMeter  2  net>measure
 Scripts/Play/DebugMenu.cs type:FrameMeter  1  menu>measure
 Scripts/Play/DeviceIntent.cs type:PauseMenu  1  player>menu
-Scripts/Play/DeviceIntent.cs type:Settings  2  player>menu
 Scripts/Play/Hurrying.cs type:NetSailor  1  player>net
-Scripts/Play/Hurrying.cs type:Voices  1  player>sound
 Scripts/Play/Sailor.cs type:NetSailor  3  player>net
 Scripts/Play/Sailor.cs type:PauseMenu  1  player>menu
-Scripts/Play/Sailor.cs type:Settings  3  player>menu
 Scripts/Play/SailorHands.cs type:NetSailor  2  player>net
 Scripts/Save/SaveGame.cs type:FlaxPull  2  save>land
 Scripts/Save/SaveGame.cs type:LooseSaved  2  save>land
@@ -140,7 +109,6 @@ Scripts/Sea/IslandRocks.cs type:WashUp  2  landplan>land
 Scripts/Sea/LandAndSeaBreeze.cs type:SeaWeather  1  sky>sea
 Scripts/Sea/Lightning.cs type:Sea  2  sky>sea
 Scripts/Sea/Lightning.cs type:Voices  2  sky>sound
-Scripts/Sea/Pace.cs type:Settings  9  sky>menu
 Scripts/Sea/Sea.cs type:Islands  1  sea>land
 Scripts/Sea/SeaSampler.cs type:Islands  1  sea>land
 Scripts/Sea/SeaSound.cs type:SoundMeter  2  sound>measure
@@ -169,7 +137,6 @@ Scripts/Sea/World.cs type:IslandPlan  4  world>landplan
 Scripts/Sea/WorldShapes.cs type:Pace  1  far>sky
 Scripts/Sea/WorldShapes.cs type:PaceSettings  1  far>sky
 Scripts/Sea/WorldShapes.cs type:WeatherSetting  1  far>sky
-Scripts/Sound/Voices.cs type:Settings  1  sound>menu
 Shaders/FarIsland.shader global:_SeaLevel  1  far>sea
 Shaders/FarIsland.shader include:CloudShadow.hlsl  1  far>sky
 Shaders/FogWall.shader global:_FogWallBright  1  far>sky

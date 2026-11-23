@@ -20,6 +20,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01, R09 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
 | R10 | The boats and the land ask a crew interface, not the player's own class (found by R01: the boat and the player changed together in 28 commits) | M | done | builder (mac) | R01 |  | `docs/backlog/R10-a-crew-interface.md` |
 | R11 | The carried things and the wrecked start are modules of their own, out of the land's code (found by R01: 53 reaches out of the land) | M | later | builder (pc) | R01 |  |  |
+| R16 | The land's last 10 reaches to the player (weariness, sinking, held things, the mast holder's eyes) asked through the crew face or small faces of their own; the save's reach to the pace settings (left by R10 and R14) | S | later | builder (mac) | R10 |  |  |
 | R12 | A sound is asked of the sound module, not built by the land and boat code (found by R01) | S | done | builder (mac) | R01 |  | `docs/backlog/R12-a-sound-is-asked-not-built.md` |
 | R13 | The clock's speed has one owner (found by R01: written from four modules) | S | done | builder (mac) | R01 |  | `docs/backlog/R13-the-clocks-speed-has-one-owner.md` |
 | R14 | The player's settings are a plain value low in the map (found by R01) | S | done | builder (mac) | R01 |  | `docs/backlog/R14-the-players-settings-low-in-the-map.md` |
