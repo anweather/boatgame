@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml } from './nightly.mjs';
 import { cmdFile } from '../nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -72,4 +72,28 @@ test('a bench that crashed is not held to its lines: each lined view with no row
   const held = nightData({ out: empty, before: null, night: 'n', tip: 'abcdef1234', steps: { bench: { code: 0, minutes: 1 } }, minutes: 5, lines });
   assert.deepEqual(failures(held), []);
   assert.match(summaryLine(held, empty), /frame rate held to its lines/);
+});
+
+test('after a batch: each check that fails is bisected from where it last passed, and passing ones move up', () => {
+  const n = {
+    steps: { build: { code: 0 }, core: { code: 1 }, tour: { code: 0 }, bench: { code: 0 } },
+    guards: [{ name: 'tied', pass: false, editor: true }, { name: 'arrive', pass: true, build: true }, { name: 'walk', pass: false, editor: true }],
+    golden: [{ name: 'dock', pass: true }],
+    net: { plain: 0, 'plain-three': 1 },
+    drops: [], unmeasured: [],
+  };
+  const checks = checksOf(n);
+  assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['core long', 'guard tied', 'guard walk', 'net plain-three']);
+  assert.equal(checks.find((c) => c.name === 'guard arrive').command, 'node tools/build.mjs && node tools/guards.mjs arrive --no-film');
+  assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/build.mjs && node tools/net.mjs unity/Builds/bisect-net 40 local --three');
+  const { plans, passes } = bisectPlan(checks, { 'guard tied': 'aaaaaaaaaaaa1111', 'core long': 'bbbbbbbbbbbb' }, 'cccccccccccc');
+  assert.equal(plans.find((p) => p.check === 'guard tied').command, 'node tools/stack.mjs bisect aaaaaaaaaa --unity -- node tools/guards.mjs tied --no-film');
+  assert.equal(plans.find((p) => p.check === 'core long').command, 'node tools/stack.mjs bisect bbbbbbbbbb -- dotnet test core --settings core/Tests/long.runsettings');
+  assert.equal(plans.find((p) => p.check === 'guard walk').command, null);
+  assert.match(plans.find((p) => p.check === 'net plain-three').command ?? 'none', /none/);
+  assert.equal(passes['guard tied'], 'aaaaaaaaaaaa1111');
+  assert.equal(passes['guard arrive'], 'cccccccccccc');
+  assert.equal(passes.tour, 'cccccccccccc');
+  assert.match(bisectHtml(plans, (b) => (b ? '3' : 'all')), /never here/);
+  assert.equal(bisectHtml([], () => ''), '<p>Nothing to bisect.</p>');
 });

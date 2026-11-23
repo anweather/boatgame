@@ -154,3 +154,41 @@ ${errRows ? `<table><tr><th>log</th><th>ours</th><th>first</th></tr>${errRows}</
 `;
   return { html, night: { ...n, failures: f } };
 }
+
+const LongCore = 'dotnet test core --settings core/Tests/long.runsettings';
+
+export function checksOf(n) {
+  const checks = [];
+  const step = (k) => n.steps[k];
+  if (step('build')) checks.push({ name: 'build', pass: step('build').code === 0, command: 'node tools/build.mjs', unity: true });
+  if (step('core')) checks.push({ name: 'core long', pass: step('core').code === 0, command: LongCore, unity: false });
+  if (step('tour')) checks.push({ name: 'tour', pass: step('tour').code === 0, command: 'node tools/tour.mjs', unity: true });
+  for (const g of n.guards) {
+    const guard = `node tools/guards.mjs ${g.name} --no-film`;
+    checks.push({ name: `guard ${g.name}`, pass: !!g.pass, command: g.build ? `node tools/build.mjs && ${guard}` : guard, unity: true });
+  }
+  if (n.golden.length) checks.push({ name: 'golden', pass: n.golden.every((g) => g.pass), command: 'node tools/build.mjs && node tools/golden.mjs take unity/Builds/bisect-golden && node tools/golden.mjs compare unity/Builds/bisect-golden', unity: true });
+  for (const [mode, code] of Object.entries(n.net)) {
+    const [kind, ...more] = mode.split('-');
+    checks.push({ name: `net ${mode}`, pass: code === 0, command: `node tools/build.mjs && node tools/net.mjs unity/Builds/bisect-net 40 local${kind === 'plain' ? '' : ` ${kind}`}${more.includes('three') ? ' --three' : ''}`, unity: true });
+  }
+  if (step('bench')) checks.push({ name: 'bench', pass: !n.drops.length && !(n.unmeasured ?? []).length && step('bench').code === 0, command: 'node tools/build.mjs && node tools/bench.mjs 2560 1440 unity/Builds/bisect-bench.csv --rounds 3', unity: true });
+  return checks;
+}
+
+export function bisectPlan(checks, passes, tip) {
+  const kept = { ...passes };
+  const plans = [];
+  for (const c of checks) {
+    if (c.pass) { kept[c.name] = tip; continue; }
+    const base = passes[c.name] ?? null;
+    const quoted = c.command.includes('&&') ? `"${c.command}"` : c.command;
+    plans.push({ check: c.name, base, command: base ? `node tools/stack.mjs bisect ${base.slice(0, 10)}${c.unity ? ' --unity' : ''} -- ${quoted}` : null });
+  }
+  return { plans, passes: kept };
+}
+
+export function bisectHtml(plans, range) {
+  if (!plans.length) return '<p>Nothing to bisect.</p>';
+  return `<table><tr><th>check</th><th>last passed</th><th>commits since</th><th>bisect</th></tr>${plans.map((p) => `<tr><td>${esc(p.check)}</td><td>${esc(p.base ? p.base.slice(0, 7) : 'never here')}</td><td>${esc(range(p.base))}</td><td><code>${esc(p.command ?? '(no pass to bisect from: run it on an older commit first)')}</code></td></tr>`).join('')}</table>`;
+}
