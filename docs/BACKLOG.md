@@ -98,7 +98,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | F21 | Bench views for three players, flying fast and low over the forest, a dive and a storm arriving | S | later | builder (pc) | T55 |  |  |
 | F22 | Above 500 m, to 8 km and beyond: a simpler level of detail made for height (the user) | M | later | builder (pc) | F15, F18 |  |  |
 | B259 | The ship sails only for speed: any set of them holds the heading (the user) | S | ready | builder (pc) | B256 |  | `docs/backlog/B259-the-ship-s-sails-only-for-speed.md` |
-| B260 | The ship's plan: a pirate-ship hull of three levels (lower deck, main deck, wheel deck and fore deck over a cabin) that floats and sails, in the core (the user) | M | ready | builder (pc) |  |  | `docs/backlog/B260-the-ships-plan-of-three-levels.md` |
+| B260 | The ship's plan: a pirate-ship hull of three levels (lower deck, main deck, wheel deck and fore deck over a cabin) that floats and sails, in the core (the user) | M | doing | builder (pc2) |  |  | `docs/backlog/B260-the-ships-plan-of-three-levels.md` |
 | B261 | The ship drawn from the kit and walked on every level (the user) | M | ready | builder (pc) | B260, B259 |  | `docs/backlog/B261-the-ship-drawn-and-walked.md` |
 | B262 | The wheel on the wheel deck steers the ship and holds where it is left (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B262-the-wheel.md` |
 | B263 | Many oars worked from one rowing place on the lower deck; more players add power (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B263-many-oars-from-one-rowing-place.md` |
