@@ -45,7 +45,9 @@ export function bendFindings(files) {
 
 export const screenRead = /\b(_CameraOpaqueTexture|_CameraDepthTexture|SampleSceneColor|SampleSceneDepth|LoadSceneDepth)\b/;
 
-export const MostFarPixelReads = 12;
+export const MostFarPixelReads = 0;
+export const nearWater = /\/SeaNear\.hlsl$/;
+const seaOwn = /\/Sea(\w*)\.(shader|hlsl)$/;
 
 export function screenFindings(files, layerOf, most = MostFarPixelReads) {
   const errors = [], warnings = [], sea = [], farPixels = [];
@@ -62,11 +64,12 @@ export function screenFindings(files, layerOf, most = MostFarPixelReads) {
       if (farOnly) errors.push(`${path}:${i + 1}: the screen read in far or sky code: ${l.trim().slice(0, 90)} (D20: the far field is drawn from the world)`);
       else {
         if (onFarPixels) farPixels.push(`${path}:${i + 1} ${fn}`);
-        if (path.endsWith('/Sea.shader')) sea.push(`${i + 1} ${fn}`);
+        if (nearWater.test(path)) sea.push(`${i + 1} ${fn}`);
+        else if (seaOwn.test(path)) errors.push(`${path}:${i + 1}: the screen read in the sea outside its near water's include: ${l.trim().slice(0, 90)} (F07: only SeaNear.hlsl reads the screen)`);
       }
     });
   }
-  if (farPixels.length > most) errors.push(`the screen read on far pixels: ${farPixels.length} lines, at most ${most} (T62: a shader both near and far runs every line on far pixels too; the count may only fall until F07 gives the sea a far branch): ${farPixels.join(', ')}`);
+  if (farPixels.length > most) errors.push(`the screen read on far pixels: ${farPixels.length} lines, at most ${most} (T62, F07: a shader both near and far runs every line on far pixels too; the sea's screen reads are in its near water's include, SeaNear.hlsl, run only nearer than its reach): ${farPixels.join(', ')}`);
   else if (farPixels.length < most) warnings.push(`the screen read on far pixels: ${farPixels.length} lines, fewer than the ${most} kept: lower MostFarPixelReads in tools/lib/far.mjs to ${farPixels.length}`);
   return { errors, warnings, sea, farPixels };
 }
