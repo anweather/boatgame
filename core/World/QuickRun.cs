@@ -377,7 +377,7 @@ public static class QuickRun
         return ship;
     }
 
-    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f)
+    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f, bool held = false)
     {
         var (name, off) = ShipCourses[course];
         SwellSaid(out var w);
@@ -395,12 +395,27 @@ public static class QuickRun
         Vector3 start = Vector3.zero, heading = Vector3.zero;
         double heel = 0, n = 0;
         float water = 0f, strain = 0f;
+        double helm = 0;
+        int helmed = 0, helmFrom = settled / 2;
         for (int i = 0; i < steps; i++)
         {
             var fwd = Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up).normalized;
             float error = Vector3.SignedAngle(fwd, want, Vector3.up);
             float yawRate = ship.body.angularVelocity.y * Mathf.Rad2Deg;
-            ship.steer = Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f);
+            if (!held || i < settled)
+            {
+                ship.steer = Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f);
+                if (i >= helmFrom)
+                {
+                    helm += ship.step.Rudder.angle;
+                    helmed++;
+                }
+            }
+            else if (i == settled)
+            {
+                ship.steer = 0f;
+                ship.step.Rudder.set = (float)(helm / helmed);
+            }
             foreach (var sail in ship.step.Sails) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
             ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
             ship.Tick(Dt);
@@ -423,20 +438,21 @@ public static class QuickRun
             leeway = Mathf.Abs(Vector3.SignedAngle(heading, moved, Vector3.up)),
             water = water, strain = strain,
         };
-        r.line = string.Format(Inv, "B260 {0} {1} ({2:0} degrees off a wind level {3:0.0}, {4:0} m/s): {5:0.0} knots, heeled {6:0.0} deg, leeway {7:0} deg, at most {8:P0} water, the mast's strain {9:P0}",
-            d.name, name, off, wind, w.WindSpeed, r.knots, r.heel, r.leeway, r.water, r.strain);
+        r.line = string.Format(Inv, "{10} {0} {1} ({2:0} degrees off a wind level {3:0.0}, {4:0} m/s){11}: {5:0.0} knots, heeled {6:0.0} deg, leeway {7:0} deg, at most {8:P0} water, the mast's strain {9:P0}",
+            d.name, name, off, wind, w.WindSpeed, r.knots, r.heel, r.leeway, r.water, r.strain, held ? "B270" : "B260", held ? string.Format(Inv, ", the wheel held at {0:+0.0;-0.0;0.0} degrees for the last 5 minutes", helm / helmed) : "");
         return r;
     }
 
     public static readonly float[] HoldOffs = { 40f, 90f, 135f, 180f };
     public static readonly string[] HoldSets = { "m", "f", "a", "mf", "ma", "fa", "mfa" };
     public static readonly float[] SwellOffs = { 0f, 45f, 90f, 135f, 180f };
-    public const float HoldSettle = 240f, HoldFree = 300f, HoldWindow = 60f, HoldSmooth = 20f, HoldSwell = 1f, TurnWind = 2f;
+    public const float HoldSettle = 240f, HoldFree = 300f, HoldWindow = 60f, HoldSmooth = 20f, HoldSwell = 1f, TurnWind = 2f, TurnSet = 0.4f;
 
     public sealed class Hold
     {
         public string sails;
-        public float off, knots, worst, net, swing, total;
+        public float off, knots, worst, net, signed, swing, total, wheel;
+        public int tries;
         public string line;
     }
 
@@ -448,7 +464,7 @@ public static class QuickRun
         return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
     }
 
-    static CoreBoat ShipUnderSail(BoatDesign d, float off, string sails, float wind, out SeaWeather w, out System.Action trim)
+    static CoreBoat ShipUnderSail(BoatDesign d, float off, string sails, float wind, out SeaWeather w, out System.Action trim, out float helm, float set = 1f)
     {
         SwellSaid(out w);
         w.windStrength = wind;
@@ -460,9 +476,9 @@ public static class QuickRun
         ship.time = TourClock;
         ship.wind = w.Wind;
         var all = ship.step.Sails;
-        all[0].set = sails.Contains("m") ? 1f : 0f;
-        if (all.Length > 1) all[1].set = sails.Contains("f") ? 1f : 0f;
-        if (all.Length > 2) all[2].set = sails.Contains("a") ? 1f : 0f;
+        all[0].set = sails.Contains("m") ? set : 0f;
+        if (all.Length > 1) all[1].set = sails.Contains("f") ? set : 0f;
+        if (all.Length > 2) all[2].set = sails.Contains("a") ? set : 0f;
         ship.body.velocity = ship.body.Forward * 3f;
         trim = () =>
         {
@@ -470,6 +486,8 @@ public static class QuickRun
             ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
         };
         var t = trim;
+        int steps = Mathf.RoundToInt(HoldSettle / Dt), i = 0;
+        double held = 0;
         Run(ship, HoldSettle, () =>
         {
             t();
@@ -477,13 +495,15 @@ public static class QuickRun
             float error = Vector3.SignedAngle(fwd, want, Vector3.up);
             float yawRate = ship.body.angularVelocity.y * Mathf.Rad2Deg;
             ship.steer = Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f);
+            if (i++ >= steps / 2) held += ship.step.Rudder.angle;
         });
+        helm = (float)(held / (steps - steps / 2));
         return ship;
     }
 
     public static Hold ShipHolds(BoatDesign d, float off, string sails, float wind = 2f)
     {
-        var ship = ShipUnderSail(d, off, sails, wind, out _, out var trim);
+        var ship = ShipUnderSail(d, off, sails, wind, out _, out var trim, out _);
         ship.steer = 0f;
         var r = Left(ship, trim, HoldFree);
         r.sails = sails;
@@ -506,13 +526,59 @@ public static class QuickRun
         ship.time = TourClock;
         ship.step.SetAll(0f);
         Run(ship, 30f);
+        var from = new Vector3(-w.swellToward.x, 0f, -w.swellToward.y);
+        float OffSwell() => Vector3.Angle(Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up), from);
+        float began = OffSwell();
         var r = Left(ship, null, HoldFree);
         r.sails = "";
         r.off = off;
-        r.line = string.Format(Inv, "B269 {0} no sail, a {1:0.0} m swell ({2:0} m long) from {3:0} degrees off her bow, lying still: her heading (over {7:0} s) drifts {9:0.0} degrees a minute over {6:0} s, {4:0.0} in the worst minute, swinging {8:0.0} about it",
-            d.name, swell, w.swellLength, off, r.worst, r.total, HoldFree, HoldSmooth, r.swing, r.net);
+        r.line = string.Format(Inv, "B270 {0} no sail, the wheel centred, a {1:0.0} m swell ({2:0} m long), lying still: her bow from {3:0} to {10:0} degrees off the swell's coming in {6:0} s; her heading (over {7:0} s) drifts {9:0.0} degrees a minute, {4:0.0} in the worst minute, swinging {8:0.0} about it",
+            d.name, swell, w.swellLength, began, r.worst, r.total, HoldFree, HoldSmooth, r.swing, r.net, OffSwell());
         return r;
     }
+
+    public const float WheelMost = 10f;
+    public const int BalanceTries = 6;
+
+    static Hold HeldAt(BoatDesign d, float off, string sails, float wind, float? wheel, out float helm)
+    {
+        var ship = ShipUnderSail(d, off, sails, wind, out _, out var trim, out helm);
+        ship.steer = 0f;
+        ship.step.Rudder.set = wheel ?? helm;
+        var r = Left(ship, trim, HoldFree);
+        r.wheel = ship.step.Rudder.set;
+        return r;
+    }
+
+    public static Hold ShipBalanced(BoatDesign d, float off, string sails, float wind = 2f)
+    {
+        var a = HeldAt(d, off, sails, wind, null, out float helm);
+        var best = a;
+        best.tries = 1;
+        float step = a.signed > 0f ? -2f : 2f;
+        var b = HeldAt(d, off, sails, wind, Mathf.Clamp(a.wheel + step, -Rudder.Most, Rudder.Most), out _);
+        int tries = 2;
+        if (b.net < best.net) best = b;
+        while (tries < BalanceTries && best.net >= ShipSailsLimit)
+        {
+            float slope = (b.signed - a.signed) / (b.wheel - a.wheel);
+            float next = Mathf.Abs(slope) > 1e-3f ? b.wheel - b.signed / slope : b.wheel + step;
+            next = Mathf.Clamp(next, b.wheel - 8f, b.wheel + 8f);
+            next = Mathf.Clamp(next, -Rudder.Most, Rudder.Most);
+            a = b;
+            b = HeldAt(d, off, sails, wind, next, out _);
+            tries++;
+            if (b.net < best.net) best = b;
+        }
+        best.tries = tries;
+        best.sails = sails;
+        best.off = off;
+        best.line = string.Format(Inv, "B270 {0} {1}, {2:0} degrees off a wind level {3:0.0}, the wheel held at {4:+0.0;-0.0;0.0} degrees of rudder (steered: {5:+0.0;-0.0;0.0} on average; {6} tries): her heading (over {7:0} s) drifts {8:0.0} degrees a minute over {9:0} s, {10:0.0} in the worst minute, {11:0.0} knots",
+            d.name, SetsSaid(sails), off, wind, best.wheel, helm, tries, HoldSmooth, best.net, HoldFree, best.worst, best.knots);
+        return best;
+    }
+
+    public const float ShipSailsLimit = 5f;
 
     static Hold Left(CoreBoat ship, System.Action each, float seconds)
     {
@@ -543,23 +609,23 @@ public static class QuickRun
         for (int i = half; i <= steps - half; i++) swing = Mathf.Max(swing, Mathf.Abs(yaws[i] - smooth[i]));
         var moved = ship.body.position - start;
         moved.y = 0f;
-        float net = Mathf.Abs(smooth[steps - half] - smooth[half]) / ((steps - 2 * half) * Dt / 60f);
-        return new Hold { worst = worst, net = net, swing = swing, total = turned, knots = moved.magnitude / seconds * 1.94384f };
+        float signed = (smooth[steps - half] - smooth[half]) / ((steps - 2 * half) * Dt / 60f);
+        return new Hold { worst = worst, net = Mathf.Abs(signed), signed = signed, swing = swing, total = turned, knots = moved.magnitude / seconds * 1.94384f };
     }
 
     public sealed class Turning
     {
-        public float knots, tactical, advance, ninety, half;
+        public float knots, least, tactical, advance, ninety, half;
         public string line;
     }
 
-    public static Turning ShipTurns(BoatDesign d, float wind, string sails, float off = 90f, float seconds = 600f)
+    public static Turning ShipTurns(BoatDesign d, float wind, string sails, float off = 90f, float set = 1f, float seconds = 900f)
     {
-        var ship = ShipUnderSail(d, off, sails, wind, out var w, out var trim);
+        var ship = ShipUnderSail(d, off, sails, wind, out var w, out var trim, out _, set);
         var r = new Turning();
         var v = ship.body.velocity;
         v.y = 0f;
-        r.knots = v.magnitude * 1.94384f;
+        r.knots = r.least = v.magnitude * 1.94384f;
         var start = ship.body.position;
         var ahead = Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up).normalized;
         var side = Vector3.Cross(Vector3.up, ahead);
@@ -567,7 +633,7 @@ public static class QuickRun
         float last = FlatYaw(ship), turned = 0f, t = 0f;
         r.ninety = r.half = -1f;
         int steps = Mathf.RoundToInt(seconds / Dt);
-        for (int i = 0; i < steps && r.half < 0f; i++)
+        for (int i = 0; i < steps && Mathf.Abs(turned) < 180f; i++)
         {
             trim();
             ship.Tick(Dt);
@@ -576,21 +642,24 @@ public static class QuickRun
             turned += Mathf.DeltaAngle(last, now);
             last = now;
             var at = ship.body.position - start;
+            var flat = ship.body.velocity;
+            flat.y = 0f;
+            r.least = Mathf.Min(r.least, flat.magnitude * 1.94384f);
             if (r.ninety < 0f && Mathf.Abs(turned) >= 90f)
             {
                 r.ninety = t;
                 r.advance = Vector3.Dot(at, ahead);
             }
-            if (Mathf.Abs(turned) >= 180f)
+            if (r.half < 0f && Mathf.Abs(turned) >= 180f)
             {
                 r.half = t;
                 r.tactical = Mathf.Abs(Vector3.Dot(at, side));
             }
         }
         r.line = r.half < 0f
-            ? string.Format(Inv, "B269 {0} {1} at {2:0.0} knots, {3:0} degrees off a wind level {4:0.0}, the helm hard over away from the wind: not round 180 degrees in {5:0} s", d.name, SetsSaid(sails), r.knots, off, wind, seconds)
-            : string.Format(Inv, "B269 {0} {1} at {2:0.0} knots, {3:0} degrees off a wind level {4:0.0}, the helm hard over away from the wind: round 90 degrees in {5:0} s (advance {6:0} m), 180 in {7:0} s, the tactical diameter {8:0} m",
-                d.name, SetsSaid(sails), r.knots, off, wind, r.ninety, r.advance, r.half, r.tactical);
+            ? string.Format(Inv, "B270 {0} {1} at {2:0.0} knots, {3:0} degrees off a wind level {4:0.0}, the wheel hard over away from the wind: not round 180 degrees in {5:0} s", d.name, SetsSaid(sails), r.knots, off, wind, seconds)
+            : string.Format(Inv, "B270 {0} {1}{9} at {2:0.0} knots, {3:0} degrees off a wind level {4:0.0}, the wheel hard over away from the wind: round 90 degrees in {5:0} s (advance {6:0} m), 180 in {7:0} s: her turning circle (how far across she has come when round 180 degrees) {8:0} m, her speed down to {11:0.0} knots",
+                d.name, SetsSaid(sails), r.knots, off, wind, r.ninety, r.advance, r.half, r.tactical, set < 1f ? string.Format(Inv, " set {0:0.00}", set) : "", 0f, r.least);
         return r;
     }
 

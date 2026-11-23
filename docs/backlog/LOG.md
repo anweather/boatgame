@@ -9531,3 +9531,54 @@ entry is in `docs/backlog/README.md`.
   `Autopilot.cs`, `PolarProbe.cs`. `BoatDesign.fins` is serialized with the ship's design in the scene: the scene
   rebuilt. The third "Done when" (the drifts in Unity, `polar.mjs Ship --wind 2 --sails <set> --free`) is the Unity
   builder's.
+
+## B270 The ship balanced by a small held wheel, turning in five of her lengths, in the core (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B270-the-ship-balanced-by-a-held-wheel`, from `task/B269-the-ship-holds-her-course` (not merged yet).
+  Layer: near. Kept tables: `docs/backlog/pictures/B270/course.txt`, `speeds.txt`.
+- Seen first: B269's ship (skeg, 1.6 m2 rudder) turns 384 m across hard over; across the wind she drifts 8 to 11
+  degrees a minute with the wheel centred, always the same way (the sea's steady turn from the windward side: with
+  the wind on her other side the wheel that balances her changes sign, -2.6 against +0.5 across).
+- The rudder's grip, measured from its own sums and the lateral plane's (`ShipSailsTests.Grip`, a plain body at
+  6 and 8 knots, not reckoned): B269's 1.6 m2 rudder turned her 12.0 and 21.3 kN m a degree and resisted a turn at
+  3.1 and 4.2 MN m s (B269 reckoned 4 to 5 at 8 to 10 knots); her lateral plane with the skeg 2.7 and 3.7. Now (2.4
+  m2, no skeg): 18.0 and 32.0 kN m a degree, 4.7 and 6.3 MN m s; the plane 0.9 and 1.2, and sliding a degree it
+  turns her 0 (before, with the skeg, 9.1 and 16.2 kN m toward the slide).
+- Changed by the plan's numbers: the skeg taken off (`ShipPlan.LateralPlane` is her body and keel only) and the rudder
+  2.4 m2 (`ShipPlan.RudderArea`, from 1.6). Trials, hard over at about 6 knots, how far across when round 180
+  degrees: with the skeg 191 to 240 m (1.6 m2), 138 to 152 (2.4); without it 120 to 125 (1.6), 107 to 123 (2.0),
+  110 to 132 (2.4); 3.2 and 4.0 m2 made her slower at 40 degrees and needed no less wheel there. No force or damping
+  added.
+- Her turn: all three set at 0.4, 90 degrees off a fresh wind at 5.8 knots, hard over away from the wind: round 90
+  degrees in 45 s, 180 in 126 s, 115 m across (five lengths are 140); her speed falls to 1.4 knots in the turn.
+- The balancing wheel (`QuickRun.ShipBalanced`: the wheel held at her steered average, then the secant on the drift,
+  at most 6 tries; drift averaged over 20 s, over 5 minutes held), degrees of rudder / degrees a minute:
+  - 90: -0.6 to -2.6 / 0.0 to 2.1, 4.9 to 8.1 knots. 135: -0.8 to -1.3 / 0.1 to 1.0, 5.2 to 9.3 knots. 180: -0.3 to
+    +0.9 / 0.0 to 2.0, 5.3 to 7.2 knots. Every set within 3 degrees and under 5 a minute.
+  - 40: one sail 0.2 to 1.1 knots (under 2: not judged); two or three 2.1 to 2.8 knots, balanced at -10.6 to -14.8
+    (drift 0.3 to 3.2): over the 10 degree limit. Square yards at their 38 degree stop barely drive her there, and
+    the rudder's grip goes as the square of her speed, so the sea's steady turn needs 11 to 15 degrees at 2 to 3
+    knots. A bigger rudder did not help (slower again). Not met: for the curator.
+- No sail, a 1 m swell, wheel centred, lying still (the bow off the swell's coming, start to 5 minutes on):
+  4 to 82 (16.1 a minute), 41 to 28 (2.5), 88 to 64 (4.7), 131 to 77 (10.9), 176 to 111 (13.3). Head and stern to
+  the swell she falls off toward the beam, as a ship lying ahull does: with no way on nothing holds her but the
+  plate's drag of her lateral plane, which goes as the square of her turning. Not a fault of the hull's sums, but
+  not settled exactly beam on in 5 minutes either (88 to 64).
+- Speeds (`sailing.mjs ship`, 10 minutes, the last 5 measured): with the wheel held at her balance for the last 5
+  (one player's way, D21) 9.1 knots across, 9.5 broad, 7.5 running (B260's 9.4, 8.8, 7.6: -3%, +8%, -1%); steered
+  all the way by the test's helm (error / 25 less turn rate / 40), 7.9, 9.0, 7.3: without the skeg that helm works
+  the rudder hard in the sea and across loses 16%. `ShipPlanTests.SheSailsAsB247sShipDid` now sails her held.
+- The false turn at rest (buoyancy at each face's middle): mended in a trial (each face's push at its centre of
+  pressure, `HullWater`): the raft's and canoes' `sailing.mjs` lines move, all inside their limits (11 of 17 within
+  15% against 10): the first crossing 6 min 01 s in both, the gust 102.3 m from the dock against 100.9, rowed in 58 s
+  against 56; the calm 1.24, 0.67, 0.47 m/s against 1.23, 0.63, 0.45; the swell's roll on the quarter 1.64 against
+  1.56; before the wind the raft's heading at the end 3 degrees off with the swell astern against -16, 3 on the
+  quarter against -3, -12 abeam against -18 (the false turn turns the raft too). `dotnet test core` passed with it
+  but for the stopwatch test. Not mended: "the raft's and canoes' `sailing.mjs` lines unchanged" rules it out here.
+  For the curator: worth its own task (the raft's yaw before the wind is B112's named gap).
+- Layers: near; `dotnet test core` 548 passed; long, the boats' classes (ShipSails, ShipPlan, Raft, Outrigger,
+  QuickRun, Tiller, SailSide, Mast, Peg) 70 passed; the tools' tests 159 passed; lint no errors;
+  `node tools/sailing.mjs` (the raft and the canoes) line for line as on B260's branch.
+- Unity side changed, NOT compiled in Unity: `ShipPlan.cs` (`RudderArea`, the skeg gone), `BoatDesign.cs` (the
+  ship's rudder from the plan; a tooltip); with B269's and B259's. The ship's design is serialized in the scene:
+  rebuild it. The held wheel in play is B262's.

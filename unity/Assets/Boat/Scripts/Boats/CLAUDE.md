@@ -164,12 +164,17 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   minute in a fresh sea and lay still in a swell turning 9 to 20 a minute. Now `BoatDesign.fins` (`Fin`, plain, in the
   core) are her **lateral plane** as strips, each a low wing pushing against the slant in proportion to it
   (Helmbold's slope for the plane's aspect ratio, a plate's drag square across): `ShipPlan.LateralPlane` makes 12
-  strips from her body under the waterline and her keel, and a **skeg** 4 m long and 1.8 m deep 3 m forward of the
-  stern (`SkegDepth`, `SkegChord`, `SkegAft`), its centre aft of her middle; and `BoatDesign.slipsAcross` (the ship's
-  1, `ShipPlan.SlipsAcross`; below 0 on every other boat: as `slips`, bit for bit) lets her faces feel the water
-  across her line in full while `slips` stays her ease ahead. Every other boat has no fins and is as it was. The
-  numbers: `node tools/sailing.mjs course` (`QuickRun.ShipHolds`, `ShipInSwell`, `ShipTurns`), the kept tables in
-  `docs/backlog/pictures/B269/`; `core/Tests/ShipSailsTests.cs`.
+  strips from her body under the waterline and her keel; and `BoatDesign.slipsAcross` (the ship's 1,
+  `ShipPlan.SlipsAcross`; below 0 on every other boat: as `slips`, bit for bit) lets her faces feel the water across
+  her line in full while `slips` stays her ease ahead. Every other boat has no fins and is as it was.
+- **Balanced by a held wheel, turning in five lengths (B270):** across the wind the sea turns her steadily one way, so
+  she is sailed with the wheel held where it balances her (B262: it holds where it is left), within 3 degrees across,
+  broad and running. B269's skeg is gone (it made her turn 384 m across) and her rudder is 2.4 m2
+  (`ShipPlan.RudderArea`): hard over at 6 knots she comes round in 115 m. `QuickRun.ShipBalanced` finds the wheel by a
+  plain search (the steered average, then the secant on the drift); `ShipSailed(..., held: true)` measures her speeds
+  so; `ShipTurns`; `ShipInSwell`. The rudder's grip and her lateral plane's, from their own sums:
+  `ShipSailsTests.Grip`. `node tools/sailing.mjs course` and `ship`; the kept tables in `docs/backlog/pictures/B269/`
+  and `B270/`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

@@ -500,13 +500,14 @@ public static class ShipPlan
         d.mastSpread = MastSpread;
         d.planingDrag = WaveDragOf247 * MassOf247 / Mass;
         d.slipsAcross = SlipsAcross;
+        d.rudderArea = RudderArea;
         d.fins = LateralPlane(d);
         return d;
     }
 
     public const int PlaneStrips = 14;
     public const float SlipsAcross = 1f;
-    public const float SkegDepth = 1.8f, SkegChord = 4f, SkegAft = 3f;
+    public const float RudderArea = 2.4f;
 
     public static float UnderAt(BoatDesign d, float z)
     {
@@ -531,7 +532,6 @@ public static class ShipPlan
         float slope = Fin.SlopeOf(deepest, area / Mathf.Max(deepest, 1e-3f));
         var fins = new List<Fin>();
         foreach (var (z, span) in strips) fins.Add(new Fin(z, Waterline - span * 0.5f, span * step, slope));
-        if (SkegDepth > 0f) fins.Add(new Fin(Stern + SkegAft, Waterline - SkegDepth * 0.5f, SkegDepth * SkegChord, Fin.SlopeOf(SkegDepth, SkegChord)));
         return fins.ToArray();
     }
 }

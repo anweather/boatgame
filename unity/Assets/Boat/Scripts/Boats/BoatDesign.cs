@@ -71,7 +71,7 @@ public class BoatDesign
     [Header("Steering")]
     [Tooltip("The rudder or steering oar's area under water (m^2).")]
     public float rudderArea = 0.12f;
-    [Tooltip("The strips of the hull's lateral plane felt as a low wing (Fin): her underwater side, keel and skeg; none on a boat whose faces alone hold her.")]
+    [Tooltip("The strips of the hull's lateral plane felt as a low wing (Fin): her underwater side and keel; none on a boat whose faces alone hold her.")]
     public Fin[] fins = new Fin[0];
 
     [Header("Sail")]
@@ -178,7 +178,6 @@ public class BoatDesign
         name = "Ship",
         slips = 0.1f,
         rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
-        rudderArea = 1.6f,
         squareSail = true,
     });
 }

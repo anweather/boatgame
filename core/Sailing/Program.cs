@@ -105,6 +105,11 @@ foreach (var a in asked)
                     int cc = c;
                     jobs.Add(() => QuickRun.ShipSailed(dd, cc).line);
                 }
+            for (int c = 0; c < QuickRun.ShipCourses.Length; c++)
+            {
+                int cc = c;
+                jobs.Add(() => QuickRun.ShipSailed(BoatDesign.Ship, cc, held: true).line);
+            }
             break;
         case "course":
             foreach (var off in QuickRun.HoldOffs)
@@ -112,14 +117,14 @@ foreach (var a in asked)
                 {
                     float o = off;
                     string ss = sails;
-                    jobs.Add(() => QuickRun.ShipHolds(BoatDesign.Ship, o, ss).line);
+                    jobs.Add(() => QuickRun.ShipBalanced(BoatDesign.Ship, o, ss).line);
                 }
             foreach (var off in QuickRun.SwellOffs)
             {
                 float o = off;
                 jobs.Add(() => QuickRun.ShipInSwell(BoatDesign.Ship, o).line);
             }
-            jobs.Add(() => QuickRun.ShipTurns(BoatDesign.Ship, QuickRun.TurnWind, "m", 135f).line);
+            jobs.Add(() => QuickRun.ShipTurns(BoatDesign.Ship, QuickRun.TurnWind, "mfa", 90f, QuickRun.TurnSet).line);
             break;
         case "way":
             for (int i = 0; i < QuickRun.Ways.Length; i++)
