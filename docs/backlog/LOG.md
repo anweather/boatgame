@@ -9330,3 +9330,87 @@ entry is in `docs/backlog/README.md`.
 - Seen by the curator: `pictures/F06/alt-250m-level-before-after.jpg` (the pale band under the horizon gone), `near-figure-noon-3-before-after.jpg` (the blank blocks on the horizon gone), `hz-0000-fair-before-after.jpg` (the night sea still brighter than the dark band of sky over the line).
 - B192 (black gaps in the waves): never seen on either build by F10; stays done as "not reproduced, its cause removed". B239 (the horizon changing behind a near thing): 36.2 and 45.0 before, 8.4 and 4.0 after; unblocked and closed by F06, with the near-thing rule's cloud noise to T61.
 
+
+## T61 The near-thing rule holds the clouds still between its two pictures, a clipped sun glow is not a blank block (2026-11-22, Done)
+- Did: the game taking its own pictures of a near thing holds the clouds' pass still between the picture with the
+  thing and the one without (`CloudFeature.Still`, set with `GameClock.Hold`: the pass traces nothing and hands on
+  the clouds it last made, so both pictures are drawn with one set of clouds; not one frame). `pictures.json` gives the
+  sun's place in the picture (`sunAt`). The blank-block rule leaves out the sun's own glow, clipped white (245 of 255
+  or more), within 12 degrees of the sun where the sun stands from 1 under to 6 degrees over the line; anywhere else in
+  the picture a block still counts. No limit changed. The `errors` guard's lines name the first frame of our code in
+  each error's stack. `RobotBody.Reach` says which limb had a target or a bone not finite and leaves the pose as it
+  was.
+- Seen wrong first: in the far field's batch the near rule failed a different view in each of three takes (mast-noon
+  17.9, sail-sunset 23.8, none; limit 16), every differing pixel a cloud; `pictures/T61/near-sail-sunset-2-before-after.jpg`
+  (the difference x4: specks of cloud beside the sail before, none after). hz-0618-fog's block read 0.21 and 0.209
+  (limit 0.2); the same picture from this build without the sun's place reads 0.213.
+- Proved:
+  - Five takes of the eight near-thing views from the build (`unity/Builds/t61/near1` to `near5`): the same verdict in
+    all five, every view passing, the near rule 0.10 to 0.58 (limit 16): `pictures/T61/five-takes.md`. The clean sail,
+    mast and palm under 4 in all five (0.58 at most, mast-sunset). Nothing but the clouds differed: with them held,
+    the worst 3x3 of the difference by the thing is under 0.6 of 255.
+  - hz-0618-fog passes: block 0.0003 to 0.0008 in the five takes (sun 4.0 degrees over the line). A block 3 degrees
+    tall over a quarter of the width painted 20 degrees from the sun on that picture (`--tamper`'s J) reads 0.67 and
+    fails. `horizon-rules.test.mjs`: hz-0618-fog (a fixture now) passes every rule, J fails block, and the same
+    picture with no `sunAt` fails block.
+  - The `errors` guard's assertion: `Assertion failed on expression: 'CompareApproximately(det, 1.0F, .005f)'`. In the
+    Editor, `Quaternion.FromToRotation` raises exactly this for a NaN vector (with `fRoot >= Vector3f::epsilon` after
+    it) and nothing for a zero one; `Reach` is its only caller in the walk guard's figure. So a target or a bone of the
+    player's body went NaN during `walk`: ours. Not reproduced in two runs (walk alone; body then walk). Before, the
+    guard's line said only the message; now a NaN reaching `Reach` is logged as `REACH not finite: <limb> to ...
+    bending ...` with its frame `[RobotBody:Reach ... RobotBody.cs:503]`, and the `errors` guard still fails on it:
+    the next one names the limb and the input. Where the NaN starts is not found.
+- Layers: sky (`CloudFeature`, only while held), near (`RobotBody`), the tools. Checks: below, the batch.
+- Not proved: the NaN's source in the body (the next `errors` failure will say).
+- For the user: none.
+
+## T60 The horizon set's under-sea views are a swimmer's (2026-11-22, Done)
+- Did: a view's `as=swimmer` puts the player in the water at the place and holds its eyes that far under the surface
+  over it (`Sailor.TestDepth`, within play's own limits: a dive stops at 25 m and 0.7 m over the seabed), breath kept
+  full; the underwater look then comes on from the swimmer's own depth, as in play (`Underwater.UnderFor`). The four
+  `under-*` views use it. `pictures.json` says the depth the look was drawn for (`under`).
+- Seen wrong first (the far field's batch, a camera put under the sea's mean level): under-0.5m an ordinary picture of
+  sky and sea from above (the eye was in a trough), under-3m and -10m the underwater look, under-30m near black.
+- What is under the surface today, at noon in fair weather 300 m off the dock (`pictures/T60/under-*.jpg`,
+  `under-before-after.jpg`):
+  - 0.5 m (1.75 m under the mean level, in a trough): a teal haze, the sun's shafts slanting down, and a pale flat band
+    across the picture, the surface's underside seen edge on; mean 69 of 255.
+  - 3 m: the same teal, shafts fainter, the band fainter, the swimmer's breath bubbles rising; mean 61.
+  - 10 m: darker teal, faint shafts, no band; mean 40.
+  - 25 m (the view asks 30; play stops a dive at 25): near black teal, specks adrift; mean 12.
+  No seabed, fish, reef or hull is in sight at any depth here.
+- Rows against the horizon's rules (five takes and the guards' take, the same verdicts each time): never black 0 in all four; never untextured
+  894, 1042, 1043, 1042 (FAIL, limit 8); meets the haze 0 at 0.5 m, not judged below; blank block 1.88, 1.33, 2.53,
+  6.13 (FAIL, limit 0.2). The rules are made for a horizon in air: under the sea there is none, and a teal haze
+  with no texture and a flat band is what the underwater look draws. New against `horizon-known.txt`: under-0.5m
+  flat and block, under-30m block (the curator's list).
+- Found: d0-alt-250m-level, 20 views later in the set, reads never untextured 8.47 (limit 8) in every full take with
+  the swimmer views (three) and 7.03 with them as cameras or taken alone (four). Its sea differs by at most 2 of 255 on
+  a tenth of its pixels, its clouds visibly: the views before it take a different number of frames, so the clouds'
+  pass (traced afresh each frame and blended) is at another frame; the patch measure on that smooth far sea is 7 of
+  its 8. Putting the swimmer back at the surface after its view did not change it (8.47). A view's picture depends on
+  the views before it; not masked, named new in the guard.
+- Layers: near (the player, the views' code). Checks: below.
+- Not proved: a swimmer anywhere but open water 300 m off the dock.
+- For the user: should views under the sea be judged by the horizon's rules at all, or by their own (the underwater
+  look on, not black above 10 m)?
+
+## The PC's batch: T61, T60 (2026-11-22)
+- Stacked on the tip (083b2faf, the take of both; rebased over 7fa47cf3, docs only), one commit each; the slow checks once on the head (34f633df):
+- Compile; the Editor's set (25 classes) all passed; `dotnet test core` 532 passed (531 before, 1 new), its long set 55
+  passed (25 min); lint no errors; the tools' tests 159 passed.
+- The quick and the full scripted runs: c42270d57a05 and b5a26893676d, the kept answers to the bit (the kept files not
+  committed).
+- Two players (`net.mjs <folder> 30`): the raft at most 0.51 m apart, 2 and 2 players, the rudder 35 on both; agree.
+- The guards (27 min 5 s): 15 passed, 4 failed. `errors` passes (0; it failed in the last batch). `body` 0.042 m
+  (B258's, at random on the tip). `horizon-near`: near-figure-noon MENDED (T61: it read the blank block's hole). 
+  `horizon-flat`: under-0.5m NEW 889 (T60: the swimmer's teal water has no texture), d0-alt-250m-level NEW 8.47 (T60's
+  "Found"). `horizon-block`: under-0.5m NEW 1.59 and under-30m NEW 5.95 (T60). `horizon-black` and `-haze` pass.
+  Each is a view whose picture the batch meant to change or the frame-count effect named under T60; `horizon-known.txt`
+  is the curator's to move.
+- The golden views: 0 approved, 24 NOT APPROVED; against the last batch's take of the tip (`f-batch/golden`): none
+  moved.
+- Frame rate: not measured; neither task changes what play draws (the clouds held only while the game takes its own
+  pictures).
+- Statuses: T61 and T60 done.
+- For the user: none but T60's.

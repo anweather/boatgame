@@ -13,10 +13,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| T61 | The near-thing rule holds the clouds still between its two pictures, a clipped sun glow is not a blank block, and the errors guard's assertion in the arm reach is found (found by the far field's batch) | S | doing | builder (pc) |  |  | `docs/backlog/T61-the-near-thing-rule-holds-the-clouds-still.md` |
+| T61 | The near-thing rule holds the clouds still between its two pictures, a clipped sun glow is not a blank block, and the errors guard's assertion in the arm reach is found (found by the far field's batch) | S | done | builder (pc) |  |  | `docs/backlog/T61-the-near-thing-rule-holds-the-clouds-still.md` |
 | T58 | The horizon's four rules have no holes: a black sea, a flat sea, a band, a halo and a short run all fail (found by the review) | M | done | builder (pc2) |  |  | `docs/backlog/T58-the-horizon-rules-have-no-holes.md` |
 | T59 | A crashed or short run fails, and two players who shared nothing do not agree (found by the review) | S | done | builder (pc2) |  |  | `docs/backlog/T59-a-crashed-or-short-run-fails.md` |
-| T60 | The horizon set's under-sea views are a swimmer's, with the underwater look on (found by the review) | S | doing | builder (pc) | F06 |  | `docs/backlog/T60-the-under-sea-views-are-a-swimmers.md` |
+| T60 | The horizon set's under-sea views are a swimmer's, with the underwater look on (found by the review) | S | done | builder (pc) | F06 |  | `docs/backlog/T60-the-under-sea-views-are-a-swimmers.md` |
 | T52 | The built game writes its own pictures of a list of views (the audit) | M | done | builder (pc) |  |  | `docs/backlog/T52-the-build-writes-its-own-pictures.md` |
 | T55 | The checks that cannot fail are made to fail: two players compared, frame rate against a fixed line, unapproved golden views named (the audit) | S | done | builder (pc) |  |  | `docs/backlog/T55-the-checks-that-cannot-fail.md` |
 | T56 | Each folder and shader names its layer (near, middle, far, sky), and a tool says which a branch touches (the audit) | S | done | builder (pc) |  |  | `docs/backlog/T56-each-piece-names-its-layer.md` |
