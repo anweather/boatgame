@@ -144,7 +144,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B243 | A flying mode for getting around, from the debug menu (the user, 0.0.10) | S | done | builder (mac) | B249 |  | `docs/backlog/B243-a-flying-mode.md` |
 | B244 | A third-person view, from the menu (the user, 0.0.10) | M | done | builder (mac) | B249 |  | `docs/backlog/B244-a-third-person-view.md` |
 | T45 | The Editor tests leave the log clean: the kit uses DestroyImmediate out of Play mode (found by the errors guard) | S | done | builder (pc) |  |  | `docs/backlog/T45-tests-that-leave-the-log-clean.md` |
-| T46 | footing.mjs running line reads 0.84 on open ground: what does the run hit (found by B245) | S | doing | builder (mac) |  |  | `docs/backlog/T46-footing-s-running-line.md` |
+| T46 | footing.mjs running line reads 0.84 on open ground: what does the run hit (found by B245) | S | blocked | builder (mac) |  |  | `docs/backlog/T46-footing-s-running-line.md` |
 | T50 | Two players rafts 4 to 7 m apart at skip points in a calm (found by B91) | S | doing | builder (mac) |  |  | `docs/backlog/T50-two-players-apart-at-skip-points-in-a-calm.md` |
 | B250 | No error at Play start from Sky.NightSky in OnEnable (found by the Mac batch) | S | done | builder (pc) |  |  | `docs/backlog/B250-no-errors-at-play-start.md` |
 | T41 | The Mac scene rebuild rewrites Kit resin.mat by a float rounding (found by the Mac batch) | S | doing | builder (mac) |  |  | `docs/backlog/T41-the-mac-rebuild-rewrites-kit-resin.md` |

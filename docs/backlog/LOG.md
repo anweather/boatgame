@@ -9689,3 +9689,23 @@ entry is in `docs/backlog/README.md`.
 - Layers: lint (no errors), compile, the core's `ShipSailsTests` and `polar.mjs` on the branch; nothing merged, so no
   batch layer applies.
 - For the curator: which of the two above? The branch's drive-along change is ready to go in with either.
+
+## T46 footing.mjs's running line on open village ground (2026-11-23, Blocked: the line is real but not explained, the Mac)
+
+- Layer: near (a tool's measure; nothing in the game changed).
+- Seen wrong first: the earlier Mac worker read 1.000 once and closed it as not reproduced (its commit, 29175582,
+  was never pushed). On today's tip it came back twice: "open ground in the village, running: 0.845" (4.73 m/s,
+  footing 1.000), walking 0.977; and 0.825, walking 0.963.
+- Found: the open-ground run starts in the middle of the village fire's ring of four seats and heads along the
+  path's side; a hut stands 10.3 m ahead (its panels, post and floor at 10 to 11.5 m). A probe of the same run,
+  sampled every third of a second: the runner gathers pace over the first 5 m (2.5, 3.3, 4.9, 5.1 m/s) and then
+  stops against the hut's wall at 10.3 m, so the tool's fixed 1.5 s of wall time measured gathering pace and, on a
+  slow day, the wall. Begun 4 m back, the probe's runner holds 5.5 to 5.7 m/s from 5.5 m to 14 m: full pace, and the
+  seats are crossed with no slowing (height over the ground 0.03 m throughout).
+- Tried: `footing.mjs` measuring each flat speed over 4 m once 6 m under way, the open-ground run begun 4 m back
+  (`task/T46-footing-wip`, 1748fb16). Walking then reads 1.000 on both grounds and the path's running 1.000, but the
+  open ground's running still 0.826 (4.63 m/s), against the probe's 5.5 to 5.7 on the same line. Not resolved in
+  the time: something differs between the tool's run (just after its open-ground walk) and the probe's (alone).
+- Layers: the tool itself; lint (no errors).
+- For the curator: the line is not the footing (1.000 throughout, and the probe's runner reaches full pace on that
+  ground); whether running pace is lost after a walk (the order in the tool) is the next thing to look at.
