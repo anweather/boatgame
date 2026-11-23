@@ -1419,7 +1419,6 @@ public class Boat : MonoBehaviour
     public string PegLetGo { get; private set; }
     Transform pegLashing;
     float pegLookAt = -1f;
-    static AudioClip pegKnock;
 
     public void AskPeg()
     {
@@ -1435,8 +1434,7 @@ public class Boat : MonoBehaviour
         PegLetGo = on ? null : why;
         if (!on) steer = 0f;
         ShowPeg(on);
-        pegKnock ??= Noise.Once("Peg: knock", 0.3f, 443u, (ref Maker m) => Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f));
-        if (pegLashing != null) Voices.Play("Peg", pegKnock, pegLashing.position, 0.6f, 1f, 2f, 40f);
+        if (pegLashing != null) Sounds.Once("Peg: knock", pegLashing.position, 0.6f, 1f, 2f, 40f);
         if (on) Tell("The tiller lashed: the boat holds this heading.");
         else if (why == PegPlan.Land) Tell("The peg let go: land near.");
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, on ? "PEG {0} lashed at {1:0} deg" : "PEG {0} let go at {1:0} deg: {2}", name, PegPlan.Heading(transform.forward), why));

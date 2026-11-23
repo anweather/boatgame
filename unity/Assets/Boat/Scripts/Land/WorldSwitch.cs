@@ -19,7 +19,6 @@ public class WorldSwitch : MonoBehaviour
     public static WorldSwitch Of(Kind k) => all.Find(w => w != null && w.kind == k);
 
     bool pointed, wasClosed;
-    static readonly Dictionary<Kind, AudioClip> clips = new();
 
     void OnEnable() => all.Add(this);
 
@@ -76,20 +75,7 @@ public class WorldSwitch : MonoBehaviour
     public void Sound()
     {
         Heard++;
-        if (!clips.TryGetValue(kind, out var clip))
-        {
-            clip = kind switch
-            {
-                Kind.Gong => Noise.Once("Gong", 4f, 437u, (ref Maker m) =>
-                    Noise.Knock(m.t, 110f, 2.6f) + 0.7f * Noise.Knock(m.t, 167f, 1.9f) + 0.45f * Noise.Knock(m.t, 263f * 1.01f, 1.1f) + 0.25f * Noise.Knock(m.t, 410f, 0.5f) + 0.3f * m.White() * Noise.Decay(m.t, 0.006f)),
-                Kind.Storm => Noise.Once("Offering", 1.2f, 439u, (ref Maker m) =>
-                    Noise.Knock(m.t, 196f, 0.4f) + 0.5f * Noise.Knock(m.t, 98f, 0.8f) + 0.4f * m.White() * Noise.Decay(m.t, 0.02f)),
-                _ => Noise.Once("Calm stone", 0.8f, 441u, (ref Maker m) =>
-                    Noise.Knock(m.t, 620f, 0.08f) + 0.6f * Noise.Knock(m.t, 930f, 0.05f) + 0.5f * m.White() * Noise.Decay(m.t, 0.003f)),
-            };
-            clips[kind] = clip;
-        }
-        Voices.Play("Switch", clip, At, Level, 1f, 3f, kind == Kind.Gong ? 400f : 150f);
+        Sounds.Once(kind switch { Kind.Gong => "Gong", Kind.Storm => "Offering", _ => "Calm stone" }, At, Level, 1f, 3f, kind == Kind.Gong ? 400f : 150f);
         Debug.Log(kind switch { Kind.Gong => "SWITCH the gong struck", Kind.Storm => "SWITCH an offering at the storm shrine", _ => "SWITCH the calm stone touched" });
     }
 }

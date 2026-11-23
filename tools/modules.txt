@@ -5,7 +5,7 @@
 # curator's), whose count may only fall. The map says where the game is going, not where it is: each "uses" is
 # a way the modules are meant to lean, so every cycle has a side that is a reach.
 #
-#   world    the clock, the world's size and seed, the cost lines, the player's settings: what every module may use
+#   world    the clock, the world's size and seed, the cost lines, the player's settings, the sounds asked for by name: what every module may use
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
 #   save     the saved game as plain values and its stores
@@ -77,6 +77,7 @@ Scripts/Play/ViewTaker.cs          measure
 Scripts/Save/                      save
 Scripts/Sound/                     sound
 Scripts/Sound/SoundMeter.cs        measure
+Scripts/Sound/Sounds.cs            world
 Scripts/Sea/                       sea
 Scripts/Sea/Air.cs                 far
 Scripts/Sea/AirInPlay.cs           far

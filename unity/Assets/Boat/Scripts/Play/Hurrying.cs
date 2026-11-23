@@ -29,7 +29,7 @@ public class Hurrying : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("Hurrying.LateUpdate");
-        Voices.Lifted(Hurry.Lift(GameClock.Multiplier));
+        Sounds.Lifted(Hurry.Lift(GameClock.Multiplier));
     }
 
     void Update()

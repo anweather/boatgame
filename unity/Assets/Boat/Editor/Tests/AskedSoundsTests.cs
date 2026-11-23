@@ -1,0 +1,25 @@
+using NUnit.Framework;
+
+public class AskedSoundsTests
+{
+    [Test]
+    public void TheSoundModuleAnswersInTheEditor() => Assert.IsTrue(Sounds.Answered);
+
+    [Test]
+    public void EverySoundTheLandAndTheBoatsAskForIsMade()
+    {
+        string[] asked = { "Bell: rung", "Bell: flat", "Gong", "Offering", "Calm stone", "Peg: knock" };
+        string[] groups = { "Bell", "Bell", "Switch", "Switch", "Switch", "Peg" };
+        float[] seconds = { 2.6f, 0.35f, 4f, 1.2f, 0.8f, 0.3f };
+        for (int i = 0; i < asked.Length; i++)
+        {
+            var clip = AskedSounds.Clip(asked[i]);
+            Assert.IsNotNull(clip, asked[i]);
+            Assert.AreEqual(asked[i], clip.name);
+            Assert.AreEqual((int)(seconds[i] * Noise.Rate), clip.samples, asked[i]);
+            Assert.AreEqual(groups[i], AskedSounds.GroupOf(asked[i]));
+            Assert.AreSame(clip, AskedSounds.Clip(asked[i]), "made once");
+        }
+        Assert.IsNull(AskedSounds.Clip("no such sound"));
+    }
+}

@@ -18,6 +18,19 @@ Nobody has listened to it yet: the levels are sane by number only.
   speaking. A crew mate is heard by distance alone (`../Net/CLAUDE.md`).
 - Thunder (`Lightning`) and `SeaSound` play through `Voices` too.
 
+## A sound asked for by name (`Sounds`, R12, D22)
+
+- The land, the boats and the player do not build their sounds: they ask
+  `Sounds.Once(name, at, volume, pitch, near, far)` (`Sounds.cs`, the world's
+  module in `tools/modules.txt`, so any module may ask), and the hurry's lift is
+  `Sounds.Lifted`. The sound module answers (`AskedSounds`, registered at load
+  in a build and in the Editor): each name's recipe and the voice group it plays
+  in (the bell's `Bell: rung` and `Bell: flat`, the switches' `Gong`, `Offering`
+  and `Calm stone`, the peg's `Peg: knock`), the clip made once on the first ask.
+  A name it does not know is a warning, not a sound. A new one-shot is a recipe
+  in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
+- Thunder (`Lightning`, the sky's) still plays its own through `Voices`.
+
 ## What plays
 
 - `SeaSound`: wind, wash, water along the hull, rain, landings, the motor,

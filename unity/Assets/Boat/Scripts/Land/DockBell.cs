@@ -10,7 +10,6 @@ public class DockBell : MonoBehaviour
     public Vector3 Bell { get; set; }
 
     bool pointed, wasClosed;
-    static AudioClip rung, flat;
 
     public int Rung { get; private set; }
     public int Flat { get; private set; }
@@ -74,11 +73,7 @@ public class DockBell : MonoBehaviour
     {
         if (brought) Rung++;
         else Flat++;
-        rung ??= Noise.Once("Bell: rung", 2.6f, 431u, (ref Maker m) =>
-            Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f));
-        flat ??= Noise.Once("Bell: flat", 0.35f, 433u, (ref Maker m) =>
-            Noise.Knock(m.t, 260f, 0.05f) + 0.5f * Noise.Knock(m.t, 410f, 0.03f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f));
-        Voices.Play("Bell", brought ? rung : flat, Bell, BellLevel, 1f, 3f, 150f);
+        Sounds.Once(brought ? "Bell: rung" : "Bell: flat", Bell, BellLevel, 1f, 3f, 150f);
         Debug.Log(brought ? "BELL rung: a raft comes to the berth" : "BELL flat: the berth is taken");
     }
 }
